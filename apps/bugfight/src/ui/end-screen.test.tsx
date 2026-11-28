@@ -8,7 +8,6 @@ it("says that the game is won, and offers a new game and the title", async () =>
   const onQuit = vi.fn();
   render(<EndScreen won score={12} onAgain={onAgain} onQuit={onQuit} />);
   expect(screen.getByRole("heading", { level: 2, name: "Gewonnen" })).toBeVisible();
-  expect(screen.getByText("Die Party ist vorbei, Ameisen.")).toBeVisible();
   expect(screen.getByText("Pollen gesammelt: 12")).toBeVisible();
 
   const user = userEvent.setup();

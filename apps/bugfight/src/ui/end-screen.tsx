@@ -16,7 +16,8 @@ export function EndScreen({
 }) {
   return (
     <ScreenFrame
-      line={won ? "Die Party ist vorbei, Ameisen." : "Sieben Punkte. Alle weg."}
+      // Only the lost game has a line over the title.
+      {...(won ? {} : { line: "Sieben Punkte. Alle weg." })}
       title={won ? "Gewonnen" : "Verloren"}
       dim
     >
