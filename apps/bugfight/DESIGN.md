@@ -373,4 +373,4 @@ The debug panel and the frames tool grow with each step.
 
 ## Open questions
 
-None at this time.
+- The capsules come too often for a game with many waves. The rate of today (about each seventh dead enemy) is for the demo with one wave: the player must reach the double shot of level 4 in it. With many waves, the player would be at level 10 after two waves. Lower the two numbers in `CAPSULE` in `src/content/tuning.ts` when more waves come: about one capsule per wave.
