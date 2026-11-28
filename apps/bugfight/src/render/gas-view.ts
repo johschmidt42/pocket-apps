@@ -75,9 +75,9 @@ export function createGasView(): GasView {
     uniforms: {
       ...uniforms,
       // "Zitronella-Nebel": pale lemon with a cool rim.
-      light: { value: new Color("#fdffe6") },
-      body: { value: new Color("#e6f77c") },
-      rim: { value: new Color("#5cc4a4") },
+      light: { value: new Color("#f8fff0") },
+      body: { value: new Color("#cdf5a0") },
+      rim: { value: new Color("#3fbfb0") },
     },
   });
   const object = new InstancedMesh(geometry, material, MOST_PUFFS);

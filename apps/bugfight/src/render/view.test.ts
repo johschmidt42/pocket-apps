@@ -72,6 +72,14 @@ function fakeCanvas(webgl = false) {
     fill: vi.fn(),
     scale: vi.fn(),
     createRadialGradient: () => ({ addColorStop: vi.fn() }),
+    // The painter of the garden calls these.
+    setTransform: vi.fn(),
+    moveTo: vi.fn(),
+    quadraticCurveTo: vi.fn(),
+    bezierCurveTo: vi.fn(),
+    ellipse: vi.fn(),
+    closePath: vi.fn(),
+    drawImage: vi.fn(),
   };
   const loseContext = vi.fn();
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(((kind: string) => {

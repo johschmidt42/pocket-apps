@@ -1,20 +1,35 @@
 import {
   AdditiveBlending,
   CanvasTexture,
+  Color,
   Group,
   InstancedMesh,
   Matrix4,
   Mesh,
   MeshBasicMaterial,
+  NoColorSpace,
   PlaneGeometry,
   RepeatWrapping,
-  SRGBColorSpace,
+  ShaderMaterial,
+  Vector2,
 } from "three";
 import { FIELD } from "../sim/field.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
+import {
+  paintBlur,
+  paintDot,
+  paintGround,
+  paintNear,
+  paintPlants,
+  type Painting,
+} from "./garden-painter.ts";
 import { LAYER } from "./stage.ts";
 
-/** The garden behind the fight. It is out of focus and moves slowly down, which gives a feeling of flight. */
+/**
+ * The garden behind the fight, seen from above: a painted picture in four layers.
+ * Each layer moves down at its own speed. A layer that is nearer to the camera is faster.
+ * This gives the picture depth and a feeling of flight.
+ */
 export type Background = {
   object: Group;
   /** Moves the background by this time. */
@@ -22,140 +37,143 @@ export type Background = {
   dispose: () => void;
 };
 
-/** The painted garden is a square of this number of pixels. It repeats in the direction of the flight. */
-const TILE_PIXELS = 512;
-/** The square covers this number of field units. */
-const TILE_UNITS = FIELD.width;
-/** The speed of the garden and of the dust, in field units per second. Near things are faster. */
-const GARDEN_SPEED = 45;
-const DUST_COUNT = 46;
+/** The speed of the smallest dots of dust in field units per second. Larger dots are nearer and faster. */
+const DUST_SPEED = 70;
+const DUST_COUNT = 26;
 
-const GREENS = ["#245c2a", "#2f7031", "#3d8a37", "#5aa343", "#86bd52", "#b4d66a", "#1c4a27"];
-/** No red and no pink: red is the color of Seven, and hot pink is the color of enemy shots. */
-const FLOWERS = ["#ffffff", "#fff3a6", "#ffd84a", "#cdb8ff", "#9fc4ff", "#ffe9d6"];
+const VERTEX = `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
 
-function context2d(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
-  const context = canvas.getContext("2d");
-  if (context === null) throw new Error("The browser has no 2D canvas.");
-  return context;
-}
+// Shows one painted layer. The layer repeats in the direction of the flight, and "scroll" moves it.
+// The picture has its colors multiplied by its alpha (as the canvas keeps them). Thus the soft edge
+// of a shape has no dark line. The shader divides, converts the color and multiplies again.
+const FRAGMENT = `
+  uniform sampler2D map;
+  uniform vec2 scroll;
+  uniform float opacity;
+  varying vec2 vUv;
+  vec3 toLinear(vec3 color) {
+    vec3 low = color / 12.92;
+    vec3 high = pow((color + 0.055) / 1.055, vec3(2.4));
+    return mix(low, high, step(0.04045, color));
+  }
+  void main() {
+    vec4 paint = texture2D(map, vec2(vUv.x, vUv.y * scroll.x + scroll.y));
+    vec3 color = toLinear(paint.rgb / max(paint.a, 0.001));
+    float alpha = paint.a * opacity;
+    gl_FragColor = vec4(color * alpha, alpha);
+    #include <colorspace_fragment>
+  }
+`;
 
-/**
- * Paints the garden from above as soft spots: light and shade of the grass, flowers, round lights.
- * The Gaussian blur of the canvas puts each spot out of focus. The top edge fits the bottom edge.
- */
-function paintGarden(random: () => number): HTMLCanvasElement {
-  const canvas = document.createElement("canvas");
-  canvas.width = TILE_PIXELS;
-  canvas.height = TILE_PIXELS;
-  const context = context2d(canvas);
-  context.fillStyle = "#3a7d33";
-  context.fillRect(0, 0, TILE_PIXELS, TILE_PIXELS);
+// A thin dark haze over the garden and a dark frame around it. They are still, in front of all moving layers.
+// The haze makes the garden calm, most at the top, where the enemies are. The frame moves the eye to the center.
+// The top left and the bottom left corner are darker: the displays of the game lie on them.
+// It is a shader and not a painted picture: a canvas adds a fine pattern of dots to a soft change of color.
+const HAZE_FRAGMENT = `
+  uniform vec3 dark;
+  varying vec2 vUv;
+  void main() {
+    float haze = vUv.y > 0.4 ? mix(0.22, 0.3, (vUv.y - 0.4) / 0.6) : mix(0.12, 0.22, vUv.y / 0.4);
+    float frame = 0.72 * clamp((distance(vUv, vec2(0.5)) - 0.225) / 0.35, 0.0, 1.0);
+    float topLeft = 0.4 * clamp(1.0 - distance(vUv, vec2(0.0, 1.0)) / 0.34, 0.0, 1.0);
+    float bottomLeft = 0.45 * clamp(1.0 - distance(vUv, vec2(0.0)) / 0.4, 0.0, 1.0);
+    float alpha = 1.0 - (1.0 - haze) * (1.0 - frame) * (1.0 - topLeft) * (1.0 - bottomLeft);
+    gl_FragColor = vec4(dark * alpha, alpha);
+    #include <colorspace_fragment>
+  }
+`;
 
-  const pick = (colors: string[]) => colors[Math.floor(random() * colors.length)] ?? "#3a7d33";
-  const spots = (
-    count: number,
-    blur: number,
-    paint: () => { radius: number; color: string; alpha: number },
-  ) => {
-    context.filter = `blur(${String(blur)}px)`;
-    for (let i = 0; i < count; i++) {
-      const x = random() * TILE_PIXELS;
-      const y = random() * TILE_PIXELS;
-      const { radius, color, alpha } = paint();
-      context.fillStyle = color;
-      context.globalAlpha = alpha;
-      // A spot near the top or the bottom edge is painted a second time at the other edge.
-      for (const shift of [-TILE_PIXELS, 0, TILE_PIXELS]) {
-        const reach = radius + 3 * blur;
-        if (y + shift + reach < 0 || y + shift - reach > TILE_PIXELS) continue;
-        context.beginPath();
-        context.arc(x, y + shift, radius, 0, 2 * Math.PI);
-        context.fill();
-      }
-    }
+/** How a layer shows and moves. */
+type LayerLook = {
+  /** The distance from the camera, see `LAYER`. */
+  z: number;
+  /** Field units per second. */
+  speed: number;
+  /** False for the ground: it hides all that is behind it. */
+  transparent: boolean;
+  opacity: number;
+};
+
+/** From far to near. All layers are behind the gas and the figures: they never hide the fight. */
+const GROUND: LayerLook = { z: LAYER.background, speed: 30, transparent: false, opacity: 1 };
+const PLANTS: LayerLook = { z: LAYER.background + 60, speed: 50, transparent: true, opacity: 1 };
+const NEAR: LayerLook = { z: LAYER.background + 120, speed: 85, transparent: true, opacity: 0.9 };
+const BLUR: LayerLook = { z: LAYER.vignette + 50, speed: 190, transparent: true, opacity: 1 };
+
+type Layer = { mesh: Mesh; move: (time: number) => void; dispose: () => void };
+
+function createLayer(painting: Painting, look: LayerLook, geometry: PlaneGeometry): Layer {
+  const texture = new CanvasTexture(painting.canvas);
+  // The shader reads the colors as they are in the canvas and converts them itself.
+  texture.colorSpace = NoColorSpace;
+  texture.premultiplyAlpha = true;
+  texture.wrapT = RepeatWrapping;
+  // x: the part of the tile that the field shows. y: how far the layer moved, in tiles.
+  const scroll = new Vector2(FIELD.height / painting.tile, 0);
+  const material = new ShaderMaterial({
+    vertexShader: VERTEX,
+    fragmentShader: FRAGMENT,
+    transparent: look.transparent,
+    premultipliedAlpha: true,
+    depthWrite: !look.transparent,
+    uniforms: {
+      map: { value: texture },
+      scroll: { value: scroll },
+      opacity: { value: look.opacity },
+    },
+  });
+  const mesh = new Mesh(geometry, material);
+  mesh.position.z = look.z;
+  return {
+    mesh,
+    move(time) {
+      // Only the part after the point: the number stays small, also after hours. Thus the picture never jumps.
+      scroll.y = ((time * look.speed) / painting.tile) % 1;
+    },
+    dispose() {
+      texture.dispose();
+      material.dispose();
+    },
   };
-  spots(70, 20, () => ({
-    radius: 34 + random() * 70,
-    color: pick(GREENS),
-    alpha: 0.3 + random() * 0.35,
-  }));
-  spots(38, 9, () => ({
-    radius: 4 + random() * 9,
-    color: pick(FLOWERS),
-    alpha: 0.75 + random() * 0.2,
-  }));
-  spots(22, 3, () => ({
-    radius: 9 + random() * 18,
-    color: "#f6ffd8",
-    alpha: 0.07 + random() * 0.1,
-  }));
-  context.filter = "none";
-  context.globalAlpha = 1;
-  return canvas;
-}
-
-/** A dark frame around the picture. It moves the eye to the center. */
-function paintVignette(): HTMLCanvasElement {
-  const canvas = document.createElement("canvas");
-  canvas.width = 256;
-  canvas.height = 144;
-  const context = context2d(canvas);
-  context.scale(1, canvas.height / canvas.width);
-  const half = canvas.width / 2;
-  const shade = context.createRadialGradient(half, half, half * 0.45, half, half, half * 1.15);
-  shade.addColorStop(0, "rgba(6, 26, 12, 0)");
-  shade.addColorStop(1, "rgba(6, 26, 12, 0.72)");
-  context.fillStyle = shade;
-  context.fillRect(0, 0, canvas.width, canvas.width);
-  return canvas;
-}
-
-/** A soft white dot for the dust. */
-function paintDot(): HTMLCanvasElement {
-  const canvas = document.createElement("canvas");
-  canvas.width = 64;
-  canvas.height = 64;
-  const context = context2d(canvas);
-  const glow = context.createRadialGradient(32, 32, 0, 32, 32, 32);
-  glow.addColorStop(0, "rgba(255, 255, 240, 1)");
-  glow.addColorStop(0.4, "rgba(255, 255, 240, 0.5)");
-  glow.addColorStop(1, "rgba(255, 255, 240, 0)");
-  context.fillStyle = glow;
-  context.fillRect(0, 0, 64, 64);
-  return canvas;
 }
 
 export function createBackground(seed: number): Background {
   const random = cosmeticRandom(seed);
   const object = new Group();
+  const geometry = new PlaneGeometry(FIELD.width, FIELD.height);
 
-  const gardenTexture = new CanvasTexture(paintGarden(random));
-  gardenTexture.colorSpace = SRGBColorSpace;
-  gardenTexture.wrapT = RepeatWrapping;
-  gardenTexture.repeat.set(1, FIELD.height / TILE_UNITS);
-  const gardenGeometry = new PlaneGeometry(FIELD.width, FIELD.height);
-  const gardenMaterial = new MeshBasicMaterial({ map: gardenTexture });
-  const garden = new Mesh(gardenGeometry, gardenMaterial);
-  garden.position.z = LAYER.background;
-  object.add(garden);
+  const layers = [
+    createLayer(paintGround(random), GROUND, geometry),
+    createLayer(paintPlants(random), PLANTS, geometry),
+    createLayer(paintNear(random), NEAR, geometry),
+    createLayer(paintBlur(random), BLUR, geometry),
+  ];
+  for (const layer of layers) object.add(layer.mesh);
 
-  const vignetteTexture = new CanvasTexture(paintVignette());
-  const vignetteMaterial = new MeshBasicMaterial({
-    map: vignetteTexture,
+  const hazeMaterial = new ShaderMaterial({
+    vertexShader: VERTEX,
+    fragmentShader: HAZE_FRAGMENT,
     transparent: true,
+    premultipliedAlpha: true,
     depthWrite: false,
+    uniforms: { dark: { value: new Color(0.024, 0.1, 0.055) } },
   });
-  const vignette = new Mesh(gardenGeometry, vignetteMaterial);
-  vignette.position.z = LAYER.vignette;
-  object.add(vignette);
+  const haze = new Mesh(geometry, hazeMaterial);
+  haze.position.z = LAYER.vignette;
+  object.add(haze);
 
   const dotTexture = new CanvasTexture(paintDot());
   const dotGeometry = new PlaneGeometry(1, 1);
   const dotMaterial = new MeshBasicMaterial({
     map: dotTexture,
     transparent: true,
-    opacity: 0.4,
+    opacity: 0.2,
     blending: AdditiveBlending,
     depthWrite: false,
   });
@@ -169,8 +187,7 @@ export function createBackground(seed: number): Background {
       x: (random() - 0.5) * FIELD.width,
       y: (random() - 0.5) * FIELD.height,
       size,
-      // A larger dot is nearer to the camera and thus faster.
-      speed: GARDEN_SPEED * (1.6 + size / 12),
+      speed: DUST_SPEED * (1 + size / 20),
       sway: random() * 2 * Math.PI,
     };
   });
@@ -190,7 +207,7 @@ export function createBackground(seed: number): Background {
     object,
     update(seconds) {
       time += seconds;
-      gardenTexture.offset.y = (time * GARDEN_SPEED) / TILE_UNITS;
+      for (const layer of layers) layer.move(time);
       const bottom = -FIELD.height / 2 - 40;
       for (const dot of dots) {
         dot.y -= dot.speed * seconds;
@@ -199,11 +216,9 @@ export function createBackground(seed: number): Background {
       placeDust();
     },
     dispose() {
-      gardenTexture.dispose();
-      gardenGeometry.dispose();
-      gardenMaterial.dispose();
-      vignetteTexture.dispose();
-      vignetteMaterial.dispose();
+      for (const layer of layers) layer.dispose();
+      geometry.dispose();
+      hazeMaterial.dispose();
       dotTexture.dispose();
       dotGeometry.dispose();
       dotMaterial.dispose();
