@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { LOOT } from "../content/tuning.ts";
+import { CAPSULE, LOOT, MAX_LEVEL } from "../content/tuning.ts";
 import { FIRST_WAVE } from "../content/waves.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
@@ -22,6 +22,7 @@ function emptyField(): GameState {
 /** One grain of pollen at this place, with no speed. */
 function grainAt(x: number, y: number, grains = 1): Loot {
   return {
+    kind: "pollen",
     x,
     y,
     prevX: x,
@@ -35,6 +36,16 @@ function grainAt(x: number, y: number, grains = 1): Loot {
   };
 }
 
+/** A weapon capsule at this place. It sinks. */
+function capsuleAt(x: number, y: number): Loot {
+  return {
+    ...grainAt(x, y, 0),
+    kind: "capsule",
+    speedY: -CAPSULE.speed,
+    radius: CAPSULE.radius,
+  };
+}
+
 /** Runs the sim. A random number is never this small, so the ant does not spit. */
 function run(state: GameState, seconds: number): SimEvent[] {
   const events: SimEvent[] = [];
@@ -45,23 +56,87 @@ function run(state: GameState, seconds: number): SimEvent[] {
   return events;
 }
 
-test("about each fourth dead enemy drops pollen, most of the time one grain", () => {
+test("about each fourth dead enemy with no capsule drops pollen, most of the time one grain", () => {
   const state = emptyField();
   const deaths = 4000;
   for (let death = 0; death < deaths; death++) dropLoot(state, 0, 0);
-  expect(state.loot.length / deaths).toBeGreaterThan(LOOT.chance - 0.03);
-  expect(state.loot.length / deaths).toBeLessThan(LOOT.chance + 0.03);
+  const pollen = state.loot.filter((piece) => piece.kind === "pollen");
+  const capsules = state.loot.length - pollen.length;
+  const share = pollen.length / (deaths - capsules);
+  expect(share).toBeGreaterThan(LOOT.chance - 0.03);
+  expect(share).toBeLessThan(LOOT.chance + 0.03);
 
   const part = (grains: number) =>
-    state.loot.filter((clump) => clump.grains === grains).length / state.loot.length;
+    pollen.filter((clump) => clump.grains === grains).length / pollen.length;
   expect(part(1)).toBeCloseTo(0.6, 1);
   expect(part(2)).toBeCloseTo(0.25, 1);
   expect(part(3)).toBeCloseTo(0.1, 1);
   expect(part(4)).toBeCloseTo(0.05, 1);
   expect(part(1) + part(2) + part(3) + part(4)).toBeCloseTo(1);
   // A bigger clump has a bigger radius.
-  const radius = (grains: number) => state.loot.find((clump) => clump.grains === grains)!.radius;
+  const radius = (grains: number) => pollen.find((clump) => clump.grains === grains)!.radius;
   expect(radius(4)).toBeGreaterThan(radius(1));
+});
+
+test("a weapon capsule comes by chance, and for sure after some enemies with no capsule", () => {
+  const state = emptyField();
+  const deaths = 4000;
+  let longest = 0;
+  let since = 0;
+  for (let death = 0; death < deaths; death++) {
+    const before = state.loot.filter((piece) => piece.kind === "capsule").length;
+    dropLoot(state, 0, 0);
+    const dropped = state.loot.filter((piece) => piece.kind === "capsule").length > before;
+    since = dropped ? 0 : since + 1;
+    longest = Math.max(longest, since);
+  }
+  const capsules = state.loot.filter((piece) => piece.kind === "capsule").length;
+  // More than the chance alone, because of the capsule that comes for sure.
+  expect(capsules / deaths).toBeGreaterThan(CAPSULE.chance);
+  expect(capsules / deaths).toBeLessThan(CAPSULE.chance + 0.08);
+  expect(longest).toBe(CAPSULE.atLeastEvery - 1);
+});
+
+test("a capsule sinks straight down, does not hop and leaves the field at the bottom", () => {
+  const state = emptyField();
+  const capsule = capsuleAt(300, 0);
+  state.loot.push(capsule);
+  run(state, 1);
+  expect(capsule.x).toBe(300);
+  expect(capsule.y).toBeCloseTo(-CAPSULE.speed, 0);
+  expect(capsule.bounces).toBe(0);
+  run(state, 3);
+  expect(state.loot).toHaveLength(0);
+  expect(state.player.level).toBe(1);
+});
+
+test("a capsule makes the weapons one level stronger", () => {
+  const state = emptyField();
+  state.loot.push(capsuleAt(state.player.x + 10, state.player.y));
+  const events = run(state, 1 / TICKS_PER_SECOND);
+  expect(state.player.level).toBe(2);
+  expect(state.score).toBe(0);
+  expect(events).toContainEqual(expect.objectContaining({ type: "capsule-collected", level: 2 }));
+});
+
+test("the magnet pulls a capsule to Seven too", () => {
+  const state = emptyField();
+  state.loot.push(capsuleAt(state.player.x + LOOT.magnetDistance - 10, state.player.y + 20));
+  run(state, 0.4);
+  expect(state.loot).toHaveLength(0);
+  expect(state.player.level).toBe(2);
+});
+
+test("at the highest level, a capsule gives points", () => {
+  const state = emptyField();
+  state.player.level = MAX_LEVEL;
+  state.loot.push(capsuleAt(state.player.x, state.player.y));
+  const events = run(state, 1 / TICKS_PER_SECOND);
+  expect(state.player.level).toBe(MAX_LEVEL);
+  expect(state.score).toBe(CAPSULE.scoreAtMaxLevel);
+  expect(events).toContainEqual(
+    expect.objectContaining({ type: "capsule-collected", level: MAX_LEVEL }),
+  );
 });
 
 test("the shares of the clumps add up to all drops", () => {

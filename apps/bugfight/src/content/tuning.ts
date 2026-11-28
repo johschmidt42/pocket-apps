@@ -69,3 +69,18 @@ export const LOOT = {
   /** Seven collects a clump that is this near to his hit area. */
   catchDistance: 8,
 };
+
+/** The weapon capsule that dead enemies drop. All lengths are in field units, all times in seconds. */
+export const CAPSULE = {
+  /** This part of the dead enemies drops a capsule. */
+  chance: 0.1,
+  /** After this number of dead enemies with no capsule, the next one drops a capsule for sure. */
+  atLeastEvery: 9,
+  /** A capsule sinks straight down with this speed. It does not hop: thus it differs from pollen. */
+  speed: 150,
+  radius: 13,
+  /** A hit costs Seven this number of levels of the fire power. */
+  levelLoss: 1,
+  /** At the highest level, a capsule gives this number of points. */
+  scoreAtMaxLevel: 5,
+};

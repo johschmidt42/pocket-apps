@@ -1,4 +1,4 @@
-import { SEED_SHOOTER } from "../content/weapons.ts";
+import { SEED_SHOOTER, seedsOf } from "../content/weapons.ts";
 import { pair, type Figure, type FigureInput, type FigurePose, type Part } from "./model.ts";
 import {
   addPoses,
@@ -26,6 +26,9 @@ const DARK_STEEL = "#3a3a44";
 const TANK = "#f2c230";
 const GUNMETAL = "#4a4f5c";
 const STONE = "#f3d39a";
+
+/** Seven has at most this number of barrels: one for each stone of a shot at the highest level. */
+const MOST_BARRELS = 4;
 
 /** The number of cherry stones in the drum. */
 // The drum of the game holds 24 stones. That number of stones is too small to see on Seven.
@@ -222,22 +225,29 @@ const root: Part = {
       ],
     },
     {
-      // The barrel of the "Kernspucker". It is longer and thicker than the spray nozzle.
+      // The barrels of the "Kernspucker". Seven has one barrel for each stone of a shot: one at first,
+      // up to four at the highest level. A barrel is longer and thicker than the spray nozzle.
       name: "barrel",
       at: [0, 26, -1],
-      shape: { kind: "cylinder", radius: 2.6, length: 18 },
-      shapeAt: [0, 9, 0],
-      color: GUNMETAL,
-      parts: [
-        {
-          name: "muzzle",
-          at: [0, 18, 0],
-          turn: [Math.PI / 2, 0, 0],
-          shape: { kind: "torus", radius: 3, tube: 1.1 },
-          color: BRASS,
-          outline: false,
-        },
-      ],
+      parts: Array.from({ length: MOST_BARRELS }, (_, index): Part => {
+        const number = String(index + 1);
+        return {
+          name: `barrel-${number}`,
+          shape: { kind: "cylinder", radius: 2.6, length: 18 },
+          shapeAt: [0, 9, 0],
+          color: GUNMETAL,
+          parts: [
+            {
+              name: `muzzle-${number}`,
+              at: [0, 18, 0],
+              turn: [Math.PI / 2, 0, 0],
+              shape: { kind: "torus", radius: 3, tube: 1.1 },
+              color: BRASS,
+              outline: false,
+            },
+          ],
+        };
+      }),
     },
     ...pair({
       // The thin wing. At rest it lies straight back. In flight it stands out to the side and beats.
@@ -380,7 +390,15 @@ function spots(left: number, popTime: number | null): Pose {
 
 /** Shows the weapon that Seven carries and hides the other one. The drum shows the stones that are left. */
 function gear(input: FigureInput): Pose {
-  if (input.weapon !== "seeds") return { drum: { grow: 0 }, barrel: { grow: 0 } };
+  const level = input.level ?? 1;
+  if (input.weapon !== "seeds") {
+    // The spray head gets wider with each level: more streams of gas come out of it.
+    return {
+      drum: { grow: 0 },
+      barrel: { grow: 0 },
+      "nozzle-tip": { grow: [1 + 0.12 * (level - 1), 1, 1] },
+    };
+  }
   const full = SEED_SHOOTER.seeds;
   const ammo = input.ammo ?? full;
   /** The number of stones that the figure shows. */
@@ -391,6 +409,14 @@ function gear(input: FigureInput): Pose {
     nozzle: { grow: 0 },
     drum: { turn: [0, 0, (-(ammo / full) * STONES * 2 * Math.PI) / OUTER_STONES] },
   };
+  // One barrel for each stone of a shot, side by side as the stones fly.
+  const { count } = seedsOf(level);
+  for (let barrel = 1; barrel <= MOST_BARRELS; barrel++) {
+    pose[`barrel-${String(barrel)}`] =
+      barrel <= count
+        ? { move: [(barrel - 1 - (count - 1) / 2) * SEED_SHOOTER.gap, 0, 0] }
+        : { grow: 0 };
+  }
   for (let stone = 1; stone <= STONES; stone++) {
     // The stones with the low numbers are in the outer ring. They go first.
     if (stone <= STONES - shown) pose[`seed-${String(stone)}`] = { grow: 0 };

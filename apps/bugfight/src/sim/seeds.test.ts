@@ -124,17 +124,21 @@ test("one stone kills an ant, and the last ant wins the game", () => {
 });
 
 test("a higher level makes the stones stronger and adds stones side by side", () => {
-  expect(seedsOf(1)).toEqual({ count: 1, damage: 8 });
-  expect(seedsOf(3)).toEqual({ count: 1, damage: 12 });
+  expect(seedsOf(1)).toEqual({ count: 1, damage: 8, radius: SEED_SHOOTER.radius });
+  expect(seedsOf(3)).toMatchObject({ count: 1, damage: 12 });
   expect(seedsOf(4).count).toBe(2);
   expect(seedsOf(7).count).toBe(3);
-  expect(seedsOf(10)).toEqual({ count: 4, damage: 26 });
+  expect(seedsOf(10)).toMatchObject({ count: 4, damage: 26 });
+  // A stone gets a little larger with each level.
+  expect(seedsOf(2).radius).toBeGreaterThan(seedsOf(1).radius);
+  expect(seedsOf(10).radius).toBeCloseTo(SEED_SHOOTER.radius * 1.36);
 
   const state = withSeeds();
   state.player.x = 500;
   state.player.level = 7;
   step(state, FIRE);
-  expect(state.seeds.map((stone) => stone.x)).toEqual([484, 500, 516]);
+  expect(state.seeds.map((stone) => stone.x)).toEqual([488, 500, 512]);
+  expect(state.seeds[0]?.radius).toBe(seedsOf(7).radius);
   expect(state.player.seeds).toBe(SEED_SHOOTER.seeds - 1);
 });
 

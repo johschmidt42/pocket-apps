@@ -15,6 +15,8 @@ export type SimEvent =
   | { type: "enemy-died"; id: number; x: number; y: number }
   /** Seven collected a clump of pollen with this number of grains. */
   | { type: "loot-collected"; x: number; y: number; grains: number }
+  /** Seven collected a weapon capsule. `level` is the level of the fire power after it. */
+  | { type: "capsule-collected"; x: number; y: number; level: number }
   /** Seven lost a spot. */
   | { type: "player-hit" }
   /** Seven lost his last spot. The game is lost. */

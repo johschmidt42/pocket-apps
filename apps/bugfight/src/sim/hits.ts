@@ -1,5 +1,5 @@
 import { ANT } from "../content/enemies.ts";
-import { GAS_HITS_PER_SECOND, PLAYER } from "../content/tuning.ts";
+import { CAPSULE, GAS_HITS_PER_SECOND, PLAYER } from "../content/tuning.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { dropLoot } from "./loot.ts";
@@ -100,6 +100,8 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   // The drop that hit Seven is gone.
   if (drop !== -1) state.drops.splice(drop, 1);
   player.spots -= 1;
+  // A hit also costs fire power.
+  player.level = Math.max(player.level - CAPSULE.levelLoss, 1);
   player.safeTicks = Math.round(PLAYER.safeSeconds * TICKS_PER_SECOND);
   events.push({ type: "player-hit" });
   if (player.spots <= 0) {

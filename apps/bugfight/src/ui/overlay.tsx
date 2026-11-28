@@ -5,6 +5,7 @@ import { DebugPanel } from "./debug-panel.tsx";
 import { EndScreen } from "./end-screen.tsx";
 import { FullscreenButton } from "./fullscreen-button.tsx";
 import { Hud } from "./hud.tsx";
+import { LevelToast } from "./level-toast.tsx";
 import { PauseScreen } from "./pause-screen.tsx";
 import { Score } from "./score.tsx";
 import { TitleScreen } from "./title-screen.tsx";
@@ -39,6 +40,7 @@ export function Overlay({ game, fullscreen }: { game: Game; fullscreen: Fullscre
     <>
       {info.screen !== "title" && <Hud hud={info.hud} />}
       {info.screen !== "title" && <Score score={info.hud.score} />}
+      {info.screen !== "title" && <LevelToast level={info.hud.level} weapon={info.hud.weapon} />}
       {info.screen === "title" && <TitleScreen onStart={game.start} />}
       {info.screen === "paused" && <PauseScreen onResume={game.resume} onQuit={game.quit} />}
       {(info.screen === "won" || info.screen === "lost") && (

@@ -78,7 +78,7 @@ describe("bugfight", () => {
     expect(await lives(7)).toBeVisible();
     // Seven starts with the "Kernspucker".
     expect(screen.getByRole("img", { name: "Kerne: 24 von 24" })).toBeVisible();
-    expect(screen.getByText("Pollen: 0")).toBeVisible();
+    expect(screen.getByLabelText("Pollen: 0")).toBeVisible();
     expect(screen.queryByRole("heading", { name: "Bugfight" })).not.toBeInTheDocument();
   });
 

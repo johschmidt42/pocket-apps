@@ -159,7 +159,9 @@ export function createGame(
           rows: Math.min(Math.max(Math.round(options.rows), 1), FIRST_WAVE.rows),
         };
   const state = createState(games, wave);
-  state.player.level = levelOf(options.level ?? 1);
+  /** Each game starts with this level of the fire power. */
+  const startLevel = levelOf(options.level ?? 1);
+  state.player.level = startLevel;
   if (options.spots !== undefined) state.player.spots = options.spots;
   if (options.weapon !== undefined) state.player.weapon = options.weapon;
   const bot = createBot();
@@ -230,13 +232,13 @@ export function createGame(
     publish();
     return true;
   }
-  /** Puts the sim and the picture back to the start. The options of the debug panel stay. */
+  /** Puts the sim and the picture back to the start. The weapon and the option "no damage" stay. */
   const newGame = () => {
-    const { level, immortal, weapon } = state.player;
+    const { immortal, weapon } = state.player;
     games += 1;
     Object.assign(state, createState(games, wave));
     if (options.spots !== undefined) state.player.spots = options.spots;
-    state.player.level = level;
+    state.player.level = startLevel;
     state.player.immortal = immortal;
     state.player.weapon = weapon;
     view.reset();

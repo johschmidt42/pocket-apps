@@ -1,18 +1,31 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { ACTION_FONT } from "./action-font.ts";
 
-/** The score at the top left of the field: the grains of pollen that Seven collected. */
+/**
+ * The score at the top left of the field: the grains of pollen that Seven collected.
+ * The number pops when it changes.
+ */
 export function Score({ score }: { score: number }) {
   return (
     <p
+      aria-label={`Pollen: ${String(score)}`}
       className={cn(
         ACTION_FONT,
-        "absolute top-[2.5%] left-[1.5%] flex items-center gap-[0.6cqw] rounded-[0.8cqw] bg-[rgb(8_14_10/0.55)] px-[1cqw] py-[0.5cqw] text-[1.6cqw] tracking-wider",
+        "absolute top-[2%] left-[1.2%] flex items-center gap-[0.8cqw] rounded-[1cqw] border-t-[0.25cqw] border-[#ffcf3a] bg-[rgb(8_14_10/0.72)] px-[1.2cqw] py-[0.4cqw] tracking-wider",
       )}
     >
-      {/* A golden dot, as a grain of pollen in the game. */}
-      <span aria-hidden="true" className="size-[1.2cqw] rounded-full bg-[#ffcf3a]" />
-      Pollen: {score}
+      {/* A golden grain of pollen with a light spot, as in the game. */}
+      <svg viewBox="0 0 100 100" aria-hidden="true" className="size-[2.6cqw]">
+        <circle cx="50" cy="50" r="42" fill="#ffcf3a" stroke="#1a0d10" strokeWidth="8" />
+        <circle cx="36" cy="36" r="12" fill="#fff6c4" />
+      </svg>
+      <span
+        // A new key starts the animation again for each new score.
+        key={score}
+        className="inline-block animate-in bg-[linear-gradient(180deg,#fff9c9,#ffd83a_45%,#ff9a1f)] bg-clip-text pr-[0.15em] text-[3cqw] leading-none text-transparent italic duration-200 zoom-in-150"
+      >
+        {score}
+      </span>
     </p>
   );
 }

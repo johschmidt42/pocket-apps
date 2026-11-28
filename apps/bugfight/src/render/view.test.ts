@@ -231,7 +231,7 @@ describe("the picture of the game", () => {
     const { view, scene } = createView();
     const state = createState();
     const clump = { x: 50, y: 60, prevX: 50, prevY: 60, speedX: 0, speedY: 0, radius: 14 };
-    state.loot.push({ ...clump, grains: 3, bounces: 0, restTicks: 0 });
+    state.loot.push({ ...clump, kind: "pollen", grains: 3, bounces: 0, restTicks: 0 });
     show(view, state, 0.05, [{ type: "loot-collected", x: 0, y: 0, grains: 4 }]);
     const group = scene.children.find((child) => child.name === "loot")!;
     const picture = group.children[0]!;
@@ -252,6 +252,39 @@ describe("the picture of the game", () => {
     state.loot.length = 0;
     show(view, state, 0.05);
     expect(picture.visible).toBe(false);
+  });
+
+  it("shows a weapon capsule as a blue pill, and more barrels at a higher level", () => {
+    const { view, scene } = createView();
+    const state = createState();
+    const place = { x: -40, y: 90, prevX: -40, prevY: 90, speedX: 0, speedY: -150, radius: 13 };
+    state.loot.push({ ...place, kind: "capsule", grains: 0, bounces: 0, restTicks: 0 });
+    show(view, state, 0.05, [{ type: "capsule-collected", x: 0, y: 0, level: 2 }]);
+    const group = scene.children.find((child) => child.name === "loot")!;
+    const picture = group.children[0]!;
+    expect(picture.getObjectByName("capsule")!.visible).toBe(true);
+    // No golden grain shows with a capsule.
+    expect(picture.children.filter((part) => part.visible)).toHaveLength(1);
+    // The blue sparks of the new level.
+    expect(instanced(scene, "fade").count).toBeGreaterThan(20);
+
+    // Seven has one barrel for each stone of a shot: two at level 4.
+    const figure = seven(scene);
+    const barrels = () =>
+      [1, 2, 3, 4].filter(
+        (number) => figure.getObjectByName(`barrel-${String(number)}`)!.scale.x === 1,
+      );
+    expect(barrels()).toEqual([1]);
+    state.player.level = 4;
+    show(view, state, 0.05);
+    expect(barrels()).toEqual([1, 2]);
+    expect(figure.getObjectByName("barrel-1")!.position.x).toBeLessThan(0);
+    expect(figure.getObjectByName("barrel-2")!.position.x).toBeGreaterThan(0);
+
+    // The spray head gets wider with the level.
+    state.player.weapon = "spray";
+    show(view, state, 0.05);
+    expect(figure.getObjectByName("nozzle-tip")!.scale.x).toBeGreaterThan(1.3);
   });
 
   it("shakes the camera after a hit of Seven and comes to rest", () => {

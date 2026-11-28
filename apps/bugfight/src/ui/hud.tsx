@@ -1,16 +1,22 @@
-import { Progress } from "@pocket-apps/ui/components/progress";
 import { cn } from "@pocket-apps/ui/lib/utils";
-import { PLAYER } from "../content/tuning.ts";
-import { SEED_SHOOTER } from "../content/weapons.ts";
+import type { WeaponName } from "../content/weapons.ts";
 import type { Hud as HudValues } from "../game/game.ts";
 import { ACTION_FONT } from "./action-font.ts";
+import { DrumGauge } from "./drum-gauge.tsx";
+import { LevelStripes } from "./level-stripes.tsx";
+import { PressureGauge } from "./pressure-gauge.tsx";
+import { SpotsBadge } from "./spots-badge.tsx";
 
-const SPOTS = Array.from({ length: PLAYER.spots }, (_, index) => index + 1);
-const STONES = Array.from({ length: SEED_SHOOTER.seeds }, (_, index) => index + 1);
+/** The two weapons with their keys, in the order of the keys. */
+const WEAPONS: { name: WeaponName; key: string; label: string }[] = [
+  { name: "seeds", key: "1", label: "Kerne" },
+  { name: "spray", key: "2", label: "Gas" },
+];
 
 /**
- * The displays during the game, at the bottom left of the field: the spots of Seven,
- * and the tank pressure or the stones in the drum, for the weapon that he carries.
+ * The cockpit of Seven, at the bottom left of the field. It has three instruments:
+ * a small ladybug whose spots are the lives, the gauge of the weapon that he carries
+ * (the pressure of the gas tank, or the drum with the stones), and the level of the fire power.
  * The colors are fixed, as the colors of the picture are.
  */
 export function Hud({ hud }: { hud: HudValues }) {
@@ -19,61 +25,36 @@ export function Hud({ hud }: { hud: HudValues }) {
     <div
       className={cn(
         ACTION_FONT,
-        "absolute bottom-[2.5%] left-[1.5%] flex flex-col gap-[0.6cqw] rounded-[0.8cqw] bg-[rgb(8_14_10/0.55)] px-[1cqw] py-[0.8cqw] text-[1.2cqw] tracking-wider",
+        "absolute bottom-[2%] left-[1.2%] flex items-center gap-[1cqw] rounded-[1cqw] border-t-[0.25cqw] border-[#ff9a1f] bg-[rgb(8_14_10/0.62)] px-[1cqw] py-[0.6cqw] tracking-wider shadow-[0_0_1.6cqw_rgb(255_122_26/0.3)]",
       )}
     >
-      <p
-        role="img"
-        aria-label={`Leben: ${String(hud.spots)} von ${String(PLAYER.spots)} Punkten`}
-        className="flex gap-[0.4cqw]"
-      >
-        {SPOTS.map((spot) => (
-          <span
-            key={spot}
-            className={cn(
-              // One spot of Seven: a black dot on red. A lost spot is empty.
-              "size-[1.2cqw] rounded-full border-[0.28cqw]",
-              spot <= hud.spots ? "border-[#e0241b] bg-[#1b1b22]" : "border-[#5a2a28]",
-            )}
-          />
-        ))}
-      </p>
-      <div
-        className={cn("flex items-center gap-[0.8cqw]", locked && "animate-pulse text-[#ff5a4a]")}
-      >
+      <SpotsBadge spots={hud.spots} />
+      <div className="flex flex-col items-center gap-[0.3cqw]">
         {hud.weapon === "spray" ? (
-          <>
-            <span className="w-[6.5cqw]">{hud.tankLocked ? "Tank leer" : "Tank"}</span>
-            <Progress
-              aria-label="Druck im Tank"
-              // The component does not give its value to assistive tools. This attribute does it.
-              aria-valuenow={hud.pressure}
-              value={hud.pressure}
-              className="h-[1cqw] w-[11cqw] bg-[#1d2a20] *:bg-[#f2c230]"
-            />
-          </>
+          <PressureGauge pressure={hud.pressure} locked={hud.tankLocked} />
         ) : (
-          <>
-            <span className="w-[6.5cqw]">{hud.drumLocked ? "Lädt nach" : "Kerne"}</span>
-            <span
-              role="img"
-              aria-label={`Kerne: ${String(hud.seeds)} von ${String(SEED_SHOOTER.seeds)}`}
-              // At most 12 stones in one row. A larger drum has more rows.
-              className="grid grid-cols-12 gap-[0.25cqw]"
-            >
-              {STONES.map((stone) => (
-                <span
-                  key={stone}
-                  className={cn(
-                    "size-[0.8cqw] rounded-full",
-                    stone <= hud.seeds ? "bg-[#f3d39a]" : "bg-[#1d2a20]",
-                  )}
-                />
-              ))}
-            </span>
-          </>
+          <DrumGauge seeds={hud.seeds} locked={hud.drumLocked} />
+        )}
+        {locked ? (
+          <p className="animate-pulse text-[1cqw] text-[#ff5a4a]">
+            {hud.weapon === "spray" ? "Tank leer" : "Lädt nach"}
+          </p>
+        ) : (
+          // The two weapons with their keys. The weapon that Seven carries is bright.
+          <p className="flex gap-[0.7cqw] text-[1cqw]">
+            {WEAPONS.map(({ name, key, label }) => (
+              <span
+                key={name}
+                aria-current={name === hud.weapon}
+                className={name === hud.weapon ? "text-[#ffd83a]" : "text-[#6f8075]"}
+              >
+                {key} {label}
+              </span>
+            ))}
+          </p>
         )}
       </div>
+      <LevelStripes level={hud.level} weapon={hud.weapon} />
     </div>
   );
 }

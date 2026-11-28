@@ -106,8 +106,12 @@ export type Drop = {
   radius: number;
 };
 
-/** One grain of pollen or a clump of grains that a dead enemy dropped. Seven collects it. */
+/**
+ * Something that a dead enemy dropped and that Seven collects: pollen (one grain or a clump of grains),
+ * or a weapon capsule.
+ */
 export type Loot = {
+  kind: "pollen" | "capsule";
   x: number;
   y: number;
   prevX: number;
@@ -115,7 +119,7 @@ export type Loot = {
   /** The speed in field units per second. */
   speedX: number;
   speedY: number;
-  /** The number of grains, from 1 to 4. Each grain is one point of the score. */
+  /** Pollen: the number of grains, from 1 to 4. Each grain is one point of the score. A capsule has 0. */
   grains: number;
   radius: number;
   /** The number of contacts with the bottom edge. */
@@ -139,6 +143,8 @@ export type GameState = {
   loot: Loot[];
   /** The grains of pollen that Seven collected. */
   score: number;
+  /** The number of dead enemies since the last weapon capsule. */
+  sinceCapsule: number;
   /** `null` while the game runs. */
   over: "won" | "lost" | null;
 };
@@ -177,6 +183,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE): GameState {
     drops: [],
     loot: [],
     score: 0,
+    sinceCapsule: 0,
     over: null,
   };
 }

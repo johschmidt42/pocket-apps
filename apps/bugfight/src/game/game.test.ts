@@ -178,7 +178,8 @@ describe("the game", () => {
     const grains = events
       .filter((event) => event.type === "loot-collected")
       .reduce((sum, event) => sum + event.grains, 0);
-    expect(game.info().hud.score).toBe(grains);
+    // A capsule at the highest level gives points too.
+    expect(game.info().hud.score).toBeGreaterThanOrEqual(grains);
 
     // A new game: all ants are back, and the level of the debug panel stays.
     game.again();

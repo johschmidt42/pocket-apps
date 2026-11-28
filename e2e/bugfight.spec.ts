@@ -23,7 +23,7 @@ test.describe("bugfight", () => {
     await page.getByRole("button", { name: "Start" }).click();
     await expect(page.getByRole("img", { name: "Leben: 7 von 7 Punkten" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "Bugfight" })).toHaveCount(0);
-    await expect(page.getByText("Pollen: 0")).toBeVisible();
+    await expect(page.getByLabel("Pollen: 0")).toBeVisible();
 
     // Seven starts with the "Kernspucker". The space key shoots: the drum loses stones.
     await expect(page.getByRole("img", { name: "Kerne: 24 von 24" })).toBeVisible();

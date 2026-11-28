@@ -14,26 +14,46 @@ const FULL: HudValues = {
   score: 0,
 };
 
-it("shows the spots that Seven has left", () => {
-  render(<Hud hud={{ ...FULL, spots: 4 }} />);
-  expect(screen.getByRole("img", { name: "Leben: 4 von 7 Punkten" })).toBeVisible();
+it("shows the spots that Seven has left as a small ladybug", () => {
+  const { rerender } = render(<Hud hud={{ ...FULL, spots: 4 }} />);
+  const badge = screen.getByRole("img", { name: "Leben: 4 von 7 Punkten" });
+  expect(badge).toBeVisible();
+  expect(badge).not.toHaveClass("animate-pulse");
+  // With few spots left, the badge warns the player.
+  rerender(<Hud hud={{ ...FULL, spots: 2 }} />);
+  expect(screen.getByRole("img", { name: "Leben: 2 von 7 Punkten" })).toHaveClass("animate-pulse");
 });
 
-it("shows the pressure of the tank, and says when the tank is empty", () => {
+it("shows the pressure of the tank as a gauge, and says when the tank is empty", () => {
   const { rerender } = render(<Hud hud={{ ...FULL, pressure: 40 }} />);
-  expect(screen.getByText("Tank")).toBeVisible();
-  expect(screen.getByRole("progressbar", { name: "Druck im Tank" })).toHaveAttribute(
-    "aria-valuenow",
-    "40",
-  );
+  const gauge = screen.getByRole("progressbar", { name: "Druck im Tank" });
+  expect(gauge).toHaveAttribute("aria-valuenow", "40");
+  expect(gauge).toHaveTextContent("GAS");
+  // The gas is the weapon on the key 2. Seven carries it.
+  expect(screen.getByText("2 Gas")).toHaveAttribute("aria-current", "true");
+  expect(screen.getByText("1 Kerne")).toHaveAttribute("aria-current", "false");
+
   rerender(<Hud hud={{ ...FULL, pressure: 10, tankLocked: true }} />);
   expect(screen.getByText("Tank leer")).toBeVisible();
+  expect(screen.getByRole("progressbar", { name: "Druck im Tank" })).toHaveTextContent("LEER");
 });
 
-it("shows the stones of the drum, and says when the drum fills again", () => {
+it("shows the stones as the drum of a revolver, and says when the drum fills again", () => {
   const { rerender } = render(<Hud hud={{ ...FULL, weapon: "seeds", seeds: 9 }} />);
-  expect(screen.getByText("Kerne")).toBeVisible();
-  expect(screen.getByRole("img", { name: "Kerne: 9 von 24" })).toBeVisible();
+  const drum = screen.getByRole("img", { name: "Kerne: 9 von 24" });
+  expect(drum).toBeVisible();
+  expect(drum).not.toHaveClass("animate-spin");
+  expect(screen.getByText("1 Kerne")).toHaveAttribute("aria-current", "true");
+  expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+
   rerender(<Hud hud={{ ...FULL, weapon: "seeds", seeds: 3, drumLocked: true }} />);
   expect(screen.getByText("Lädt nach")).toBeVisible();
+  // The drum spins while it fills.
+  expect(screen.getByRole("img", { name: "Kerne: 3 von 24" })).toHaveClass("animate-spin");
+});
+
+it("shows the level of the fire power", () => {
+  render(<Hud hud={{ ...FULL, weapon: "seeds", level: 4 }} />);
+  const level = screen.getByRole("img", { name: "Feuerkraft: Stufe 4 von 10" });
+  expect(level).toHaveTextContent("Stufe4");
 });

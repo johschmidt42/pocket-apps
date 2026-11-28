@@ -86,14 +86,19 @@ export const SEED_SHOOTER = {
   // One stone kills an ant.
   damage: 8,
   /** Two stones of one shot fly side by side, with this distance. */
-  gap: 16,
+  gap: 12,
 };
 
 /**
  * The stones of one shot at a level of the fire power. Each level makes a stone stronger.
  * The levels 4, 7 and 10 add one stone that flies beside the others.
+ * A stone also gets a little larger with each level: the player sees that it is stronger.
  */
-export function seedsOf(level: number): { count: number; damage: number } {
+export function seedsOf(level: number): { count: number; damage: number; radius: number } {
   const steps = levelOf(level) - 1;
-  return { count: 1 + Math.floor(steps / 3), damage: SEED_SHOOTER.damage * (1 + 0.25 * steps) };
+  return {
+    count: 1 + Math.floor(steps / 3),
+    damage: SEED_SHOOTER.damage * (1 + 0.25 * steps),
+    radius: SEED_SHOOTER.radius * (1 + 0.04 * steps),
+  };
 }

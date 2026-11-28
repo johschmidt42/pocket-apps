@@ -80,6 +80,8 @@ export type FigureInput = {
   weapon?: WeaponName;
   /** Only Seven: the stones in the drum of the "Kernspucker". Without it, the drum is full. */
   ammo?: number;
+  /** Only Seven: the level of the fire power. It shows on his weapon. Without it, the level is 1. */
+  level?: number;
 };
 
 /** The pose of a figure at one moment. */

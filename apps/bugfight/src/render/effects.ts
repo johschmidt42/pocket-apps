@@ -65,6 +65,15 @@ const LOOT_SPARKS: Burst = {
   size: 4,
   seconds: 0.35,
 };
+/** Blue sparks around Seven when a capsule makes his weapons stronger. */
+const LEVEL_SPARKS: Burst = {
+  count: 26,
+  colors: [glow("#7fd0ff"), glow("#2f9bff"), glow("#ffffff")],
+  slowest: 120,
+  fastest: 520,
+  size: 5,
+  seconds: 0.5,
+};
 /** The flash at the end of the barrel. */
 const MUZZLE_FLASH: Burst = {
   count: 4,
@@ -116,6 +125,9 @@ export function createEffects(seed: number): Effects {
               ...LOOT_SPARKS,
               count: LOOT_SPARKS.count + 3 * event.grains,
             });
+            break;
+          case "capsule-collected":
+            particles.burst(player.x, player.y, LEVEL_SPARKS);
             break;
           case "seed-shot":
             particles.burst(player.x, player.y + MUZZLE_Y, MUZZLE_FLASH);

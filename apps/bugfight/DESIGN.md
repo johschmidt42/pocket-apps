@@ -4,29 +4,29 @@ Bugfight is a shoot 'em up for the PC. A ladybug with the name Seven fights swar
 
 This document holds each design decision and its reason. We decide one topic after the other. We write code only for topics that have a decision.
 
-- **Status:** version 2.0 of the app. It has one wave, two weapons, the effects, and pollen to collect with a score. Version 1.0 was the result of the five steps of the prototype.
+- **Status:** version 3.0 of the app. It has one wave, two weapons with a fire power that grows, the effects, pollen with a score, and a cockpit as the display. Sound and more waves wait: the user wants the demo and its feel complete first.
 - **Repository:** pocket-apps is a monorepo of small web apps. Each app is in `apps/<name>` and builds into one HTML file. `AGENTS.md` in the repository root has the rules for apps. Two apps are examples in this document: `attraktor` (a 3D picture with three.js) and `trainingsbuch` (a workout log with animated figures).
 - **Place:** the app is in `apps/bugfight/`. It began as a prototype in `prototypes/bugfight/` on the git branch `prototype/bugfight`. That branch is never merged into `main`. It keeps the tools that the app does not need: the model viewer, the frames tool and the balance tool (see topic 14). Use it as the workshop for new figures, then copy the files of a figure into the app.
 - **Reference game:** the series Chicken Invaders gives the game feel. We use the rules of the genre (waves, free flight, growing fire power). We do not copy names, figures, pictures, sounds or wave layouts. All content of Bugfight is our own.
 
 ## Topics
 
-| No. | Topic                 | Status                                 |
-| --- | --------------------- | -------------------------------------- |
-| 1   | Scope                 | Decided                                |
-| 2   | Play field and camera | Decided                                |
-| 3   | Architecture          | Decided                                |
-| 4   | Look of the figures   | Accepted by the user in step P2        |
-| 5   | Animation             | Accepted by the user in step P2        |
-| 6   | Effects               | Built in step P5, accepted             |
-| 7   | Controls              | Built in step P1, accepted             |
-| 8   | Weapons and hits      | Built: two weapons, hits (step P4)     |
-| 9   | Enemies and waves     | Built in step P4: the wave of ants     |
-| 10  | Bosses                | Later, not in the prototype            |
-| 11  | Progression           | Pollen and score built. The rest later |
-| 12  | Displays and menus    | Built                                  |
-| 13  | Saving                | Decided, not in the prototype          |
-| 14  | Tests and tools       | Built, but no replays yet              |
+| No. | Topic                 | Status                                    |
+| --- | --------------------- | ----------------------------------------- |
+| 1   | Scope                 | Decided                                   |
+| 2   | Play field and camera | Decided                                   |
+| 3   | Architecture          | Decided                                   |
+| 4   | Look of the figures   | Accepted by the user in step P2           |
+| 5   | Animation             | Accepted by the user in step P2           |
+| 6   | Effects               | Built in step P5, accepted                |
+| 7   | Controls              | Built in step P1, accepted                |
+| 8   | Weapons and hits      | Built: two weapons, hits (step P4)        |
+| 9   | Enemies and waves     | Built in step P4: the wave of ants        |
+| 10  | Bosses                | Later, not in the prototype               |
+| 11  | Progression           | Pollen, score, capsules built. Rest later |
+| 12  | Displays and menus    | Built                                     |
+| 13  | Saving                | Decided, not in the prototype             |
+| 14  | Tests and tools       | Built, but no replays yet                 |
 
 Parked: sound, phones, play with more than one player, a second ship.
 
@@ -277,6 +277,23 @@ The user asked for something that enemies drop and that the player collects: not
 - The numbers are in `LOOT` in `src/content/tuning.ts`, and the logic is in `src/sim/loot.ts`.
 - **Rejected:** aphids (ladybugs eat them, and ants keep them, but they are green as the garden), and drops of honeydew (too similar to the drops that the ants spit).
 
+### Weapon capsules and the fire power (built in version 3.0)
+
+- **What:** a dead enemy sometimes drops a blue capsule that glows. Blue is the color of the capsule only. Seven collects it, and the fire power of both weapons goes up one level.
+- **How often:** about each tenth dead enemy, and for sure after 9 dead enemies with no capsule. Thus one wave gives four to six capsules, and the player reaches the double shot of level 4 in the demo.
+- **Motion:** a capsule sinks slowly straight down and does not hop. Thus it differs from pollen. The magnet of the pollen works for it too.
+- **A hit** costs Seven one spot and one level, but never the first level. Each mistake hurts two times.
+- **At level 10,** a capsule gives 5 points.
+- A new game starts at level 1 again.
+- **Changed from the first plan:** there, a capsule of another color changed the weapon. The user changes the weapon with the keys, thus a capsule only adds a level, and the level is the same for both weapons.
+
+How the player sees the fire power (the user's questions):
+
+- **On Seven:** the "Kernspucker" has one barrel for each stone of a shot: one at first, two from level 4, three from level 7, four at level 10. The spray head of the gas gets wider with each level.
+- **In the cockpit:** the level as a big number, and one slanted stripe for each level.
+- **At the moment of the new level:** big blue words in the middle of the field, "Stufe 4" and what the level gives ("Doppelschuss", "Dreifachschuss", "Vierfachschuss", "Stärkere Kerne" or the number of gas streams), and blue sparks around Seven.
+- **The stones** get 4 % larger with each level, in the picture and in the hit area: at level 10 they are a third larger. More would make four stones side by side look like a wall.
+
 ### Later
 
 Not in the prototype. The rules follow the reference game. The numbers come when we build these parts:
@@ -290,7 +307,13 @@ Not in the prototype. The rules follow the reference game. The numbers come when
 
 ## 12. Displays and menus
 
-- Displays during the game are HTML on top of the picture: the score at the top left, and the spots and the tank pressure (or the stones of the drum) at the bottom left. HTML gives sharp text and can use the UI components of the repository.
+- The displays during the game are HTML and SVG on top of the picture. They give sharp text and shapes at each size.
+- **The cockpit** at the bottom left (the user asked for a display that is "much cooler", and gave the design to us). It has three instruments in place of bars and dots:
+  - A small ladybug with pilot goggles, seen from above. Its spots are the lives: a lost spot is only a pale mark, in the same order as on the figure. With two spots or fewer, it pulses.
+  - The gauge of the weapon that Seven carries. For the gas, a round pressure gauge with a needle and a red zone, as on a real gas bottle: red and pulsing with the word "LEER" while the tank is locked. For the "Kernspucker", the drum of a revolver from the front with one chamber per stone: it turns one chamber with each shot, and it spins while it fills again. Under the gauge are the two weapons with their keys, the carried one bright.
+  - The level of the fire power: a big number and ten slanted stripes, as on a uniform. With the "Kernspucker", the stripes of the levels 4, 7 and 10 are taller: these levels add a stone to each shot.
+- **The score** at the top left: a golden grain and the number, which pops when it changes.
+- The gauges are our own SVG pictures, as a chart is. `packages/ui` has a progress bar, but no gauge with a needle and no drum.
 - React draws them. They change only when a value changes, not at each picture.
 - The player also sees the spots on the back of Seven.
 - Screens: a title with the button "Start", a pause, and "won" and "lost" with the buttons "Nochmal" and "Hauptmenü". The Enter key does the same as the main button of a screen. The text on the screen is German.

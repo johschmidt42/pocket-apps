@@ -19,7 +19,7 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
     player.idleTicks = 0;
     // The player holds the button, but the last shot was a moment ago.
     if (player.shotTicks > 0) return;
-    const { count, damage } = seedsOf(player.level);
+    const { count, damage, radius } = seedsOf(player.level);
     for (let index = 0; index < count; index++) {
       const x = player.x + (index - (count - 1) / 2) * weapon.gap;
       const y = player.y + MUZZLE_Y;
@@ -29,7 +29,7 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
         prevX: x,
         prevY: y,
         speedY: weapon.speed,
-        radius: weapon.radius,
+        radius,
         damage,
       });
     }
