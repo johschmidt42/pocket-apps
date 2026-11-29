@@ -12,6 +12,7 @@
     "./fetch-json": "./src/fetch-json.ts",
     "./file-button": "./src/file-button.tsx",
     "./folder-button": "./src/folder-button.tsx",
+    "./language": "./src/language.ts",
     "./name-dialog": "./src/name-dialog.tsx",
     "./numbers": "./src/numbers.ts",
     "./one-of": "./src/one-of.ts",
