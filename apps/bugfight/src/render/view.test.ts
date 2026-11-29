@@ -9,7 +9,7 @@ import type {
   ShaderMaterial,
 } from "three";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { EnemyKindName } from "../content/enemies.ts";
+import { BEETLE, type EnemyKindName } from "../content/enemies.ts";
 import { WAVES } from "../content/waves.ts";
 import { createBot } from "../sim/bot.ts";
 import type { SimEvent } from "../sim/events.ts";
@@ -17,6 +17,7 @@ import { FIELD, TICK_SECONDS } from "../sim/field.ts";
 import { NO_INPUT } from "../sim/input.ts";
 import {
   createState,
+  type Beetle,
   type Caterpillar,
   type Earwig,
   type GameState,
@@ -373,6 +374,54 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
+  it("shows a beetle that loses its plates, turns its horn and rams", () => {
+    const { view, scene } = createView();
+    const state = createState(1, WAVES.beetles);
+    state.player.immortal = true;
+    const beetle = state.enemies.find((enemy): enemy is Beetle => enemy.kind === "beetle")!;
+    state.enemies = [beetle];
+    for (let tick = 0; tick < 300; tick++) step(state, NO_INPUT);
+    expect(beetle.state).toBe("hovering");
+    show(view, state, 0.5);
+    const figure = figures(scene).find((one) => one.getObjectByName("horn"))!;
+    /** The size of a plate of the armor in the picture. */
+    const size = (name: string) => {
+      const plate = figure.getObjectByName(name)!;
+      return plate.scale.x;
+    };
+    expect(size("cover-left")).toBeGreaterThan(0.5);
+
+    // Two plates break off: the left cover and then the right cover. The shield stays.
+    beetle.armor = BEETLE.plateArmor;
+    show(view, state, 0.05, [{ type: "armor-broke", id: beetle.id, x: beetle.x, y: beetle.y }]);
+    expect(instanced(scene, "fade").count).toBeGreaterThan(10);
+    expect(size("cover-left")).toBeLessThan(0.01);
+    expect(size("cover-right")).toBeLessThan(0.01);
+    expect(size("shield")).toBeGreaterThan(0.5);
+
+    // It blinks and rams: the figure turns at once to its target, straight down.
+    beetle.state = "warning";
+    beetle.stateTicks = 0;
+    beetle.aimX = 0;
+    beetle.aimY = -1;
+    view.update(state, { seconds: 0.01, alpha: 1, events: [], hitAreas: false });
+    expect(Math.cos(figure.rotation.z)).toBeCloseTo(-1, 5);
+    beetle.state = "ramming";
+    show(view, state, 0.1);
+    beetle.state = "stuck";
+    show(view, state, 0.1);
+
+    // It dies without its armor: its plates do not come back.
+    beetle.armor = 0;
+    state.enemies = [];
+    show(view, state, 0.05, [
+      { type: "enemy-died", id: beetle.id, kind: "beetle", x: beetle.x, y: beetle.y },
+    ]);
+    show(view, state, 0.1);
+    expect(size("shield")).toBeLessThan(0.01);
+    view.dispose();
+  });
+
   it("makes white sparks where a stone bounces off an earwig", () => {
     const { view, scene } = createView();
     const state = createState();
@@ -415,14 +464,18 @@ describe("the picture of the game", () => {
     expect(shown()).toHaveLength(3);
     expect(shown()[0]!.position.x).toBeLessThan(0);
 
-    // All four kinds: two at each side. The earwig at the bottom right turns its head to Seven.
-    title(["ant", "mosquito", "caterpillar", "earwig"]);
-    expect(shown()).toHaveLength(4);
-    expect(shown().filter((figure) => figure.position.x < 0)).toHaveLength(2);
+    // All five kinds: three at the left, two at the right. The earwig at the right turns its head to Seven.
+    title(["ant", "mosquito", "caterpillar", "earwig", "beetle"]);
+    expect(shown()).toHaveLength(5);
+    expect(shown().filter((figure) => figure.position.x < 0)).toHaveLength(3);
     const earwig = shown().find((figure) => figure.getObjectByName("pincer-left"))!;
     expect(earwig.position.x).toBeGreaterThan(0);
-    expect(earwig.position.y).toBeLessThan(0);
     expect(Math.cos(earwig.rotation.z)).toBeLessThan(0);
+    // The beetle at the bottom left turns its horn to Seven too.
+    const beetle = shown().find((figure) => figure.getObjectByName("horn"))!;
+    expect(beetle.position.x).toBeLessThan(0);
+    expect(beetle.position.y).toBeLessThan(0);
+    expect(beetle.rotation.z).not.toBe(0);
 
     title([]);
     expect(shown()).toHaveLength(0);

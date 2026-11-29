@@ -7,9 +7,8 @@ import { createFigureView, type FigureView } from "./figure-view.ts";
 
 /**
  * The enemies of the next game on the title screen. One kind: one big figure at each side of the title.
- * More kinds: two smaller figures at each side, one over the other. The first and the third kind are at the
- * left, the second and the fourth at the right. When the player chooses other enemies, the new figures pop
- * into the picture.
+ * More kinds: smaller figures in rows at both sides. The first, the third and the fifth kind are at the left,
+ * the others at the right. When the player chooses other enemies, the new figures pop into the picture.
  */
 export type ShowcaseView = {
   object: Group;
@@ -24,15 +23,17 @@ const TWO_PLACES: Place[] = [
   { x: -FIELD.width * 0.37, y: 40, size: 2.5 },
   { x: FIELD.width * 0.37, y: 40, size: 2.5 },
 ];
-/** With more kinds, two figures are at each side, a little smaller. */
-const FOUR_PLACES: Place[] = [
-  { x: -FIELD.width * 0.36, y: 150, size: 2 },
-  { x: FIELD.width * 0.36, y: 150, size: 2 },
-  { x: -FIELD.width * 0.4, y: -150, size: 2 },
-  { x: FIELD.width * 0.4, y: -150, size: 2 },
+/** With more kinds, the figures are smaller, in up to three rows at each side: left, right, left, and so on. */
+const ROW_PLACES: Place[] = [
+  { x: -FIELD.width * 0.36, y: 200, size: 1.8 },
+  { x: FIELD.width * 0.36, y: 200, size: 1.8 },
+  { x: -FIELD.width * 0.4, y: 10, size: 1.8 },
+  { x: FIELD.width * 0.4, y: 10, size: 1.8 },
+  { x: -FIELD.width * 0.37, y: -180, size: 1.8 },
+  { x: FIELD.width * 0.37, y: -180, size: 1.8 },
 ];
 /** The view has a slot for each place of the largest set. */
-const SLOTS = FOUR_PLACES.length;
+const SLOTS = ROW_PLACES.length;
 /** A new figure grows from nothing to its size in this time. */
 const POP_SECONDS = 0.35;
 /** The figures look at Seven, who waits at the bottom center. */
@@ -57,7 +58,7 @@ export function createShowcaseView(): ShowcaseView {
   return {
     object,
     update(kinds, seconds) {
-      const places = kinds.length > 1 ? FOUR_PLACES : TWO_PLACES;
+      const places = kinds.length > 1 ? ROW_PLACES : TWO_PLACES;
       for (let index = 0; index < SLOTS; index++) {
         const place = places[index];
         // One kind stands at both sides. More kinds take one place each.

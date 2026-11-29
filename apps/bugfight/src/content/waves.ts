@@ -1,8 +1,8 @@
 import type { EnemyKindName } from "./enemies.ts";
 
 /**
- * A wave as data: a block of flying ants, some squads of mosquitoes, some caterpillars on silk threads and
- * some earwigs at the side edges. The ants fly in from the two top corners, take their places in the block,
+ * A wave as data: a block of flying ants, some squads of mosquitoes, some caterpillars on silk threads,
+ * some earwigs at the side edges and a row of rhinoceros beetles. The ants fly in from the two top corners, take their places in the block,
  * and the block moves to the left and to the right. The mosquitoes come in from the top edge and float in
  * their squads. The caterpillars drift down from the top edge, one after the other. The earwigs sit on stems
  * at the left and the right edge.
@@ -34,6 +34,10 @@ export type Wave = {
   earwigs: number;
   /** The height of the top place of the earwigs. */
   earwigTop: number;
+  /** The number of rhinoceros beetles. They float in a row. */
+  beetles: number;
+  /** The height of the row of the beetles. */
+  beetleTop: number;
 };
 
 /** The wave of the prototype: 40 flying ants in 4 rows of 10. */
@@ -52,10 +56,19 @@ export const FIRST_WAVE: Wave = {
   caterpillars: 0,
   earwigs: 0,
   earwigTop: 200,
+  beetles: 0,
+  beetleTop: 250,
 };
 
 /** The enemies that the player can choose on the title screen of the demo. */
-export const ENEMY_CHOICES = ["ants", "mosquitoes", "caterpillars", "earwigs", "all"] as const;
+export const ENEMY_CHOICES = [
+  "ants",
+  "mosquitoes",
+  "caterpillars",
+  "earwigs",
+  "beetles",
+  "all",
+] as const;
 
 export type EnemyChoice = (typeof ENEMY_CHOICES)[number];
 
@@ -65,7 +78,8 @@ export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
   mosquitoes: ["mosquito"],
   caterpillars: ["caterpillar"],
   earwigs: ["earwig"],
-  all: ["ant", "mosquito", "caterpillar", "earwig"],
+  beetles: ["beetle"],
+  all: ["ant", "mosquito", "caterpillar", "earwig", "beetle"],
 };
 
 /** The wave for each choice. */
@@ -77,7 +91,10 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   caterpillars: { ...FIRST_WAVE, rows: 0, caterpillars: 14 },
   // 6 earwigs: 3 at each edge.
   earwigs: { ...FIRST_WAVE, rows: 0, earwigs: 6 },
-  // 30 ants, 2 squads of mosquitoes over the block, 8 caterpillars, and 2 earwigs under the block.
+  // 3 rhinoceros beetles in a row.
+  beetles: { ...FIRST_WAVE, rows: 0, beetles: 3 },
+  // 30 ants, 2 squads of mosquitoes over the block, 8 caterpillars, 2 earwigs under the block, and one
+  // beetle under the block: it catches the stones for the ants, as a shield.
   all: {
     ...FIRST_WAVE,
     rows: 3,
@@ -87,5 +104,7 @@ export const WAVES: Record<EnemyChoice, Wave> = {
     caterpillars: 8,
     earwigs: 2,
     earwigTop: 20,
+    beetles: 1,
+    beetleTop: 0,
   },
 };

@@ -20,7 +20,10 @@ import { outlineMaterial } from "./outline.ts";
 import { toonMaterial } from "./toon.ts";
 
 /** What the game knows about a figure at each picture. The view adds the times. */
-export type LiveInput = Pick<FigureInput, "lean" | "look" | "spots" | "weapon" | "ammo" | "level">;
+export type LiveInput = Pick<
+  FigureInput,
+  "lean" | "look" | "spots" | "weapon" | "ammo" | "level" | "plates"
+>;
 
 /** The picture of one figure: three.js objects, built from the data of the figure. */
 export type FigureView = {

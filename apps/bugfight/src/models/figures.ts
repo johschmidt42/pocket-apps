@@ -1,5 +1,6 @@
 import type { EnemyKindName } from "../content/enemies.ts";
 import { ant } from "./ant.ts";
+import { beetle } from "./beetle.ts";
 import { caterpillar } from "./caterpillar.ts";
 import { earwig } from "./earwig.ts";
 import type { Figure } from "./model.ts";
@@ -7,16 +8,22 @@ import { mosquito } from "./mosquito.ts";
 import { seven } from "./seven.ts";
 
 /** The figure of each kind of enemy. */
-export const ENEMY_FIGURES: Record<EnemyKindName, Figure> = { ant, mosquito, caterpillar, earwig };
+export const ENEMY_FIGURES: Record<EnemyKindName, Figure> = {
+  ant,
+  mosquito,
+  caterpillar,
+  earwig,
+  beetle,
+};
 
 /**
  * The kinds that the player sees from above. The view turns their figures in the plane of the screen.
  * The others hang upright and show their faces.
  */
-export const SEEN_FROM_ABOVE: readonly EnemyKindName[] = ["mosquito", "earwig"];
+export const SEEN_FROM_ABOVE: readonly EnemyKindName[] = ["mosquito", "earwig", "beetle"];
 
 /**
  * All figures of the game. A test checks each of them.
  * The model viewer of the prototype branch shows them in this order.
  */
-export const FIGURES: Figure[] = [seven, ant, mosquito, caterpillar, earwig];
+export const FIGURES: Figure[] = [seven, ant, mosquito, caterpillar, earwig, beetle];

@@ -1,11 +1,12 @@
 import { Group } from "three";
 import { ENEMY_FIGURES, SEEN_FROM_ABOVE } from "../models/figures.ts";
 import { clamp } from "../models/pose.ts";
+import { platesOf } from "../sim/beetles.ts";
 import { isChained } from "../sim/caterpillars.ts";
 import { isArmored } from "../sim/earwigs.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { TICKS_PER_SECOND } from "../sim/field.ts";
-import type { Ant, Earwig, Enemy, GameState, Mosquito } from "../sim/state.ts";
+import type { Ant, Beetle, Earwig, Enemy, GameState, Mosquito } from "../sim/state.ts";
 import { createFigureView, type FigureView } from "./figure-view.ts";
 
 /** The pictures of all enemies. */
@@ -42,15 +43,24 @@ const EARWIG_MOTION: Record<Earwig["state"], string> = {
   sweeping: "sweep",
   returning: "crawl",
 };
+const BEETLE_MOTION: Record<Beetle["state"], string> = {
+  waiting: "hover",
+  entering: "hover",
+  hovering: "hover",
+  warning: "warn",
+  ramming: "ram",
+  stuck: "stuck",
+  climbing: "hover",
+};
 /** These motions show an attack. A hit in the gas must not hide them. */
-const ATTACK_MOTIONS = new Set(["spit", "warn", "dive", "fuse", "chain", "snap", "sweep"]);
+const ATTACK_MOTIONS = new Set(["spit", "warn", "dive", "fuse", "chain", "snap", "sweep", "ram"]);
 /**
- * A mosquito or an earwig turns to its direction with this speed, in radians per second. In an attack, it turns
- * at once.
+ * An enemy that the player sees from above turns to its direction with this speed, in radians per second.
+ * In an attack, it turns at once.
  */
 const TURN_SPEED = 9;
 /** The enemies that the player sees from above. The view turns them to their direction. */
-type SeenFromAbove = Mosquito | Earwig;
+type SeenFromAbove = Mosquito | Earwig | Beetle;
 const isSeenFromAbove = (enemy: Enemy): enemy is SeenFromAbove =>
   SEEN_FROM_ABOVE.includes(enemy.kind);
 /** True if the enemy is in an attack. Then its direction is fixed, and the view shows it at once. */
@@ -60,6 +70,8 @@ function attacks(enemy: SeenFromAbove): boolean {
       return enemy.state === "warning" || enemy.state === "diving";
     case "earwig":
       return !isArmored(enemy);
+    case "beetle":
+      return enemy.state === "warning" || enemy.state === "ramming";
   }
 }
 /** The motion "spit" can start in this number of ticks after the sim began the spit. */
@@ -84,6 +96,8 @@ function motionOf(enemy: Enemy): string {
       return isChained(enemy) ? "chain" : "fuse";
     case "earwig":
       return EARWIG_MOTION[enemy.state];
+    case "beetle":
+      return BEETLE_MOTION[enemy.state];
   }
 }
 
@@ -165,6 +179,7 @@ export function createEnemiesView(): EnemiesView {
             clamp((state.player.y - enemy.y) / LOOK_DISTANCE, -1, 1),
           ],
           spots: 0,
+          ...(enemy.kind === "beetle" ? { plates: platesOf(enemy) } : {}),
         });
         place(
           figure,
@@ -183,7 +198,8 @@ export function createEnemiesView(): EnemiesView {
         }
         // The figure stays where it died, in its direction.
         const { x, y, z } = entry.figure.object.position;
-        entry.figure.update(seconds, { lean: [0, 0], look: [0, 0], spots: 0 });
+        // A beetle dies only without its armor: its plates do not come back.
+        entry.figure.update(seconds, { lean: [0, 0], look: [0, 0], spots: 0, plates: 0 });
         entry.figure.object.position.set(x, y, z);
         entry.figure.object.rotation.z = entry.heading;
         return true;

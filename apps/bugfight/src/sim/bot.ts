@@ -1,10 +1,11 @@
 import { CATERPILLAR } from "../content/enemies.ts";
 import type { WeaponName } from "../content/weapons.ts";
+import { hasArmor } from "./beetles.ts";
 import { isFusing } from "./caterpillars.ts";
 import { isArmored, isOpenEarwig } from "./earwigs.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import type { Input } from "./input.ts";
-import type { Enemy, GameState } from "./state.ts";
+import type { Beetle, Enemy, GameState, Mosquito } from "./state.ts";
 
 /** The speed of the bot in field units per second. A person with a mouse is much faster. */
 const SPEED = 700;
@@ -27,6 +28,23 @@ const BLAST_MARGIN = 40;
  * It flies under the nearest enemy, sprays in bursts, and moves away from drops, from the path of a mosquito,
  * from a caterpillar that swells and from the line of an earwig.
  */
+/**
+ * The weapon for a target. Stones bounce off the armor of an earwig: for it, the bot takes the gas. The gas
+ * cannot crack the armor of a beetle: for it, the bot takes the stones. Else it keeps its own weapon.
+ */
+function weaponFor(target: Enemy | undefined, own: WeaponName): WeaponName {
+  if (target?.kind === "earwig" && isArmored(target)) return "spray";
+  if (target?.kind === "beetle" && hasArmor(target)) return "seeds";
+  return own;
+}
+
+/** True if the enemy blinks or attacks in a straight line: a mosquito, or a beetle that rams. */
+function attacksInLine(enemy: Enemy): enemy is Mosquito | Beetle {
+  if (enemy.kind === "mosquito") return enemy.state === "warning" || enemy.state === "diving";
+  if (enemy.kind === "beetle") return enemy.state === "warning" || enemy.state === "ramming";
+  return false;
+}
+
 export function createBot(): (state: GameState) => Input {
   /** True while the bot waits for the tank. */
   let resting = false;
@@ -56,9 +74,7 @@ export function createBot(): (state: GameState) => Input {
       // An enemy on its way in comes near: go down, out of its way.
       if (Math.hypot(enemy.x - player.x, enemy.y - player.y) < 110) wantY = HEIGHT - 200;
     }
-    // Stones bounce off the armor of an earwig. For it, the bot takes the gas.
-    const armored = target?.kind === "earwig" && isArmored(target);
-    const weapon = armored ? "spray" : own;
+    const weapon = weaponFor(target, own);
     const aimed = nearest < 50;
     if (weapon === "spray" && wantY === HEIGHT) {
       const column = targets.filter((enemy) => Math.abs(enemy.x - wantX) < COLUMN_WIDTH);
@@ -74,11 +90,11 @@ export function createBot(): (state: GameState) => Input {
       }
     }
 
-    // A mosquito that blinks or stings: go to the side of its path. The nearest mosquito on its path comes first.
+    // A mosquito or a beetle that blinks or attacks: go to the side of its path. The nearest one on its path
+    // comes first.
     let nearestAhead = Infinity;
     for (const enemy of state.enemies) {
-      if (enemy.kind !== "mosquito") continue;
-      if (enemy.state !== "warning" && enemy.state !== "diving") continue;
+      if (!attacksInLine(enemy)) continue;
       const dx = player.x - enemy.x;
       const dy = player.y - enemy.y;
       const ahead = dx * enemy.aimX + dy * enemy.aimY;

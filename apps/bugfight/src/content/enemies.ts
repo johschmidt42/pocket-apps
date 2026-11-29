@@ -1,5 +1,5 @@
 /** The kinds of enemies. */
-export type EnemyKindName = "ant" | "mosquito" | "caterpillar" | "earwig";
+export type EnemyKindName = "ant" | "mosquito" | "caterpillar" | "earwig" | "beetle";
 
 /** What all kinds of enemies have. All lengths are in field units. */
 export type EnemyBody = {
@@ -130,11 +130,51 @@ export const EARWIG = {
   sweepSpeed: 850,
 };
 
+/**
+ * The rhinoceros beetle: big, heavy and covered by an armor of three plates (two wing covers and the neck
+ * shield). Stones and bursts break the plates one after the other. The gas cannot crack a shell: it hurts the
+ * beetle only when all plates are gone. The beetles float in a row at the top. In turn, one lowers its horn,
+ * blinks, and rams to the place where Seven was. It is stuck there for a moment, then it climbs back. Without
+ * its armor, it is angry and faster. All lengths are in field units, all times in seconds.
+ */
+export const BEETLE = {
+  radius: 30,
+  /** The soft body under the armor: 3 stones at level 1, or about 3.7 seconds in the gas. */
+  hitPoints: 24,
+  /**
+   * The armor has this many plates, and each plate takes this damage before it breaks off: 4 stones at level 1.
+   * The first try with 12 was much too weak: the bot shot all 3 beetles in 5 seconds, while they flew in.
+   */
+  plates: 3,
+  plateArmor: 30,
+  /** The row of the beetles uses this part of the width of the field. */
+  rowWidth: 0.6,
+  /** It flies in from the top edge to its place in this time. The beetles come one after the other. */
+  entrySeconds: 1.6,
+  entryGapSeconds: 0.6,
+  /** It floats this far to the sides of its place. */
+  floatX: 60,
+  /** The first attack comes after this time. Then one beetle attacks in each `attackEverySeconds`. */
+  firstAttackSeconds: 3,
+  attackEverySeconds: 3.2,
+  /** It lowers its horn and blinks. Its target is fixed now: the player can get out of the way. */
+  warnSeconds: 0.7,
+  /** The speed of the ram. It is heavy: slower than the sting of a mosquito. */
+  ramSpeed: 650,
+  /** After the ram, it is stuck for this time. */
+  stuckSeconds: 0.9,
+  /** It climbs back to its place at this speed. */
+  climbSpeed: 260,
+  /** Without its armor, it rams and climbs this much faster. */
+  angrySpeedUp: 1.4,
+};
+
 const BODIES: Record<EnemyKindName, EnemyBody> = {
   ant: ANT,
   mosquito: MOSQUITO,
   caterpillar: CATERPILLAR,
   earwig: EARWIG,
+  beetle: BEETLE,
 };
 
 /** The size and the hit points of a kind of enemy. */

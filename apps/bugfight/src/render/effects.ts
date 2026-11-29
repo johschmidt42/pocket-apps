@@ -46,11 +46,28 @@ const EARWIG_SPLINTERS: Burst = {
   count: 14,
   colors: [new Color("#9a5228"), new Color("#3b1d12"), new Color("#f2e7cf")],
 };
+/** The splinters of a dead beetle: its soft, light body and dark legs. */
+const BEETLE_SPLINTERS: Burst = {
+  ...ANT_SPLINTERS,
+  count: 16,
+  colors: [new Color("#e8b99a"), new Color("#c98f70"), new Color("#3a1708")],
+};
 const SPLINTERS: Record<EnemyKindName, Burst> = {
   ant: ANT_SPLINTERS,
   mosquito: MOSQUITO_SPLINTERS,
   caterpillar: CATERPILLAR_SPLINTERS,
   earwig: EARWIG_SPLINTERS,
+  beetle: BEETLE_SPLINTERS,
+};
+/** A plate of the armor of a beetle breaks off: big, glossy red-brown pieces that fall far. */
+const ARMOR_PIECES: Burst = {
+  count: 18,
+  colors: [new Color("#7a3517"), new Color("#4e200d"), new Color("#c4683a")],
+  slowest: 160,
+  fastest: 520,
+  size: 9,
+  seconds: 0.7,
+  fall: 900,
 };
 /** A stone bounces off the armor of an earwig: hard, white sparks that fly fast and go out soon. */
 const BOUNCE_SPARKS: Burst = {
@@ -128,7 +145,7 @@ const MUZZLE_FLASH: Burst = {
 };
 
 /** The trauma of the screen: 0 is calm, 1 is the strongest shake. An event adds to it, and time takes from it. */
-const TRAUMA = { enemyDied: 0.14, blast: 0.45, playerHit: 0.65, playerDied: 1 };
+const TRAUMA = { enemyDied: 0.14, armorBroke: 0.25, blast: 0.45, playerHit: 0.65, playerDied: 1 };
 const TRAUMA_PER_SECOND = 1.7;
 /** The longest move of the camera, in field units. */
 const SHAKE_UNITS = 16;
@@ -175,6 +192,11 @@ export function createEffects(seed: number): Effects {
             break;
           case "capsule-collected":
             particles.burst(player.x, player.y, LEVEL_SPARKS);
+            break;
+          case "armor-broke":
+            particles.burst(event.x, event.y, ARMOR_PIECES);
+            particles.burst(event.x, event.y, DEATH_SPARKS);
+            trauma += TRAUMA.armorBroke;
             break;
           case "seed-bounced":
             particles.burst(event.x, event.y, BOUNCE_SPARKS);

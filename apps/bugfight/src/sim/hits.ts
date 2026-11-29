@@ -1,5 +1,6 @@
 import { bodyOf, CATERPILLAR } from "../content/enemies.ts";
 import { CAPSULE, GAS_HITS_PER_SECOND, PLAYER } from "../content/tuning.ts";
+import { breakArmor, hasArmor } from "./beetles.ts";
 import { fuseIsOver, lightChain } from "./caterpillars.ts";
 import { earwigTargetRadius, isArmored } from "./earwigs.ts";
 import type { SimEvent } from "./events.ts";
@@ -21,6 +22,8 @@ function touch(ax: number, ay: number, bx: number, by: number, distance: number)
  * A dead caterpillar bursts: `blastHits()` makes the burst in the same tick.
  */
 function hurt(state: GameState, enemy: Enemy, damage: number, events: SimEvent[]): boolean {
+  // The armor of a beetle takes the damage first.
+  if (enemy.kind === "beetle" && breakArmor(enemy, damage, events)) return false;
   enemy.hitPoints -= damage;
   if (enemy.hitPoints <= 0) {
     events.push({ type: "enemy-died", id: enemy.id, kind: enemy.kind, x: enemy.x, y: enemy.y });
@@ -34,14 +37,15 @@ function hurt(state: GameState, enemy: Enemy, damage: number, events: SimEvent[]
 
 /**
  * The gas hurts the enemies. Gas is an area of damage: an enemy in a puff takes damage some times
- * per second, and more puffs on it do not hurt more.
+ * per second, and more puffs on it do not hurt more. The gas cannot crack the armor of a beetle.
  */
 export function gasHits(state: GameState, events: SimEvent[]): void {
   const pause = Math.round(TICKS_PER_SECOND / GAS_HITS_PER_SECOND);
   let kept = 0;
   for (const enemy of state.enemies) {
     if (enemy.gasTicks > 0) enemy.gasTicks -= 1;
-    if (enemy.state !== "waiting" && enemy.gasTicks === 0) {
+    const shielded = enemy.kind === "beetle" && hasArmor(enemy);
+    if (enemy.state !== "waiting" && enemy.gasTicks === 0 && !shielded) {
       const puff = state.puffs.find((candidate) =>
         touch(candidate.x, candidate.y, enemy.x, enemy.y, candidate.radius + targetRadiusOf(enemy)),
       );

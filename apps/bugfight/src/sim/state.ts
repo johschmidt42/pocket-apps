@@ -1,4 +1,4 @@
-import { EARWIG, MOSQUITO } from "../content/enemies.ts";
+import { BEETLE, EARWIG, MOSQUITO } from "../content/enemies.ts";
 import { PLAYER } from "../content/tuning.ts";
 import { SEED_SHOOTER, type WeaponName } from "../content/weapons.ts";
 import { FIRST_WAVE, type Wave } from "../content/waves.ts";
@@ -168,8 +168,33 @@ export type Earwig = EnemyBase & {
   aimY: number;
 };
 
+/** A rhinoceros beetle with its armor. */
+export type Beetle = EnemyBase & {
+  kind: "beetle";
+  /**
+   * - "waiting": over the field, before its start.
+   * - "entering": on the way from the top edge to its place in the row.
+   * - "hovering": at its place.
+   * - "warning": at its place, it lowers its horn to Seven and blinks. Its target is fixed now.
+   * - "ramming": it flies straight to its target.
+   * - "stuck": at its target, it is dizzy for a moment.
+   * - "climbing": on the way back to its place.
+   */
+  state: "waiting" | "entering" | "hovering" | "warning" | "ramming" | "stuck" | "climbing";
+  /** Its place in the row, from 0 at the left. */
+  slot: number;
+  /** The damage that its armor can still take. At 0, all plates are gone. `hitPoints` is the soft body. */
+  armor: number;
+  /** The place that it rams to. */
+  targetX: number;
+  targetY: number;
+  /** The direction of its horn: a vector of length 1. The view turns the figure to it. */
+  aimX: number;
+  aimY: number;
+};
+
 /** One enemy of the wave. */
-export type Enemy = Ant | Mosquito | Caterpillar | Earwig;
+export type Enemy = Ant | Mosquito | Caterpillar | Earwig | Beetle;
 
 /** A burst of a caterpillar in this tick. */
 export type Blast = { x: number; y: number };
@@ -228,6 +253,8 @@ export type GameState = {
   mosquitoAttack: { ticks: number; squad: number };
   /** The next attack of the earwigs: after `ticks`, an earwig at the edge `side` attacks (or one at the other edge). */
   earwigAttack: { ticks: number; side: Side };
+  /** The next attack of the beetles: after `ticks`, the beetle at `slot` attacks (or the next one that can). */
+  beetleAttack: { ticks: number; slot: number };
   /** The bursts of caterpillars in this tick. `step()` empties the list at the start of each tick. */
   blasts: Blast[];
   /** `null` while the game runs. */
@@ -271,6 +298,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE): GameState {
     sinceCapsule: 0,
     mosquitoAttack: { ticks: ticksOf(MOSQUITO.firstAttackSeconds), squad: 0 },
     earwigAttack: { ticks: ticksOf(EARWIG.firstAttackSeconds), side: -1 },
+    beetleAttack: { ticks: ticksOf(BEETLE.firstAttackSeconds), slot: 0 },
     blasts: [],
     over: null,
   };
