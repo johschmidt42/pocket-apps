@@ -10,6 +10,7 @@ import type {
 } from "three";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { BEETLE, type EnemyKindName } from "../content/enemies.ts";
+import type { SceneName } from "../content/scenes.ts";
 import { WAVES } from "../content/waves.ts";
 import { createBot } from "../sim/bot.ts";
 import type { SimEvent } from "../sim/events.ts";
@@ -80,7 +81,7 @@ vi.mock("three/addons/postprocessing/OutputPass.js", () => ({
   },
 }));
 
-/** jsdom has no 2D canvas. The garden paints into this fake. `webgl` says if the browser has WebGL 2. */
+/** jsdom has no 2D canvas. The scenes paint into this fake. `webgl` says if the browser has WebGL 2. */
 function fakeCanvas(webgl = false) {
   const context2d = {
     fillRect: vi.fn(),
@@ -89,9 +90,11 @@ function fakeCanvas(webgl = false) {
     fill: vi.fn(),
     scale: vi.fn(),
     createRadialGradient: () => ({ addColorStop: vi.fn() }),
-    // The painter of the garden calls these.
+    // The painters of the scenes call these.
     setTransform: vi.fn(),
     moveTo: vi.fn(),
+    lineTo: vi.fn(),
+    stroke: vi.fn(),
     quadraticCurveTo: vi.fn(),
     bezierCurveTo: vi.fn(),
     ellipse: vi.fn(),
@@ -108,7 +111,7 @@ function fakeCanvas(webgl = false) {
   return { context2d, loseContext, getContext };
 }
 
-function createView(): {
+function createView(painted: SceneName = "garden"): {
   view: View;
   container: HTMLElement;
   scene: Scene;
@@ -116,7 +119,7 @@ function createView(): {
 } {
   const container = document.createElement("div");
   document.body.append(container);
-  const view = webglViewFactory.create(container);
+  const view = webglViewFactory.create(container, painted);
   const pass = gpu.renderPasses.at(-1)!;
   return { view, container, scene: pass.scene, camera: pass.camera };
 }
@@ -231,6 +234,57 @@ describe("the picture of the game", () => {
     for (const layer of gardenLayers(scene)) {
       expect(layer.material.uniforms.map!.value).toHaveProperty("generateMipmaps", false);
     }
+  });
+
+  it("moves the four layers of the pond down: the deep water slower than the lawn of the garden", () => {
+    const { view, scene } = createView("pond");
+    const layers = gardenLayers(scene);
+    expect(layers).toHaveLength(4);
+    for (const layer of layers) expect(layer.position.z).toBeLessThan(0);
+    view.update(createState(), { seconds: 2, alpha: 1, events: [], hitAreas: false });
+    const [water, surface, reeds, leaves] = layers.map(movedDown);
+    expect(water).toBeCloseTo(48, 6);
+    expect(surface).toBeCloseTo(100, 6);
+    expect(reeds).toBeCloseTo(170, 6);
+    expect(leaves).toBeCloseTo(380, 6);
+    view.dispose();
+  });
+
+  it("changes the scene at once, and frees the layers of the scene before", () => {
+    const { getContext } = fakeCanvas();
+    const { view, scene } = createView();
+    const garden = gardenLayers(scene);
+    const paintings = garden.map((layer) =>
+      vi.spyOn(layer.material.uniforms.map!.value as { dispose: () => void }, "dispose"),
+    );
+    const callsBefore = getContext.mock.calls.length;
+
+    view.setScene("pond");
+    for (const dispose of paintings) expect(dispose).toHaveBeenCalledOnce();
+    const pond = gardenLayers(scene);
+    expect(pond).toHaveLength(4);
+    for (const layer of pond) expect(garden).not.toContain(layer);
+    // The pond paints on the CPU too.
+    const onCpu = getContext.mock.calls
+      .slice(callsBefore)
+      .filter(([, options]) => JSON.stringify(options) === '{"willReadFrequently":true}');
+    expect(onCpu.length).toBeGreaterThanOrEqual(4);
+    for (const layer of pond) {
+      expect(layer.material.uniforms.map!.value).toHaveProperty("generateMipmaps", false);
+    }
+
+    // The same scene again paints nothing new.
+    view.setScene("pond");
+    expect(gardenLayers(scene)).toEqual(pond);
+
+    // The new layers move, and the view frees them at the end.
+    view.update(createState(), { seconds: 1, alpha: 1, events: [], hitAreas: false });
+    expect(movedDown(pond[0]!)).toBeCloseTo(24, 6);
+    const last = pond.map((layer) =>
+      vi.spyOn(layer.material.uniforms.map!.value as { dispose: () => void }, "dispose"),
+    );
+    view.dispose();
+    for (const dispose of last) expect(dispose).toHaveBeenCalledOnce();
   });
 
   it("puts a canvas into the container, draws through the glow effect, and cleans up", () => {

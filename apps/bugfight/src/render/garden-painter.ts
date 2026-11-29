@@ -1,202 +1,45 @@
-import { FIELD } from "../sim/field.ts";
+import {
+  createSheet,
+  drawMoved,
+  fill,
+  FULL,
+  glow,
+  shadeOf,
+  soften,
+  softGround,
+  traceBlade,
+  traceBlob,
+  traceLeaf,
+  traceOval,
+  WIDTH,
+  type Painting,
+  type Sheet,
+} from "./paint-canvas.ts";
+import { flowAt, lightAt, pathCenter } from "./garden-shapes.ts";
 import {
   away,
   between,
   blade,
   blob,
   fan,
-  flowAt,
   hsl,
   leaf,
-  lightAt,
   moved,
   near,
-  pathCenter,
   tuft,
   wrapShifts,
   type Blade,
   type Leaf,
   type Point,
-} from "./garden-shapes.ts";
+} from "./paint-shapes.ts";
 
 /**
- * The painter of the garden. It paints each layer one time into a 2D canvas, with many soft brush shapes.
- * Each layer is as wide as the field and repeats in the direction of the flight after `tile` field units.
+ * The painter of the garden. It paints each layer one time into a 2D canvas, with the brushes of `paint-canvas.ts`.
  * A layer that is far from the camera or very near to it is small and blurred: it is out of focus.
  */
-export type Painting = { canvas: HTMLCanvasElement; tile: number };
 
-const WIDTH = FIELD.width;
-const FULL = 2 * Math.PI;
 /** The color of all shade: a very dark blue green. */
 const SHADE = hsl(160, 55, 5);
-
-/** A canvas on which the painter draws in field units. */
-type Sheet = { canvas: HTMLCanvasElement; context: CanvasRenderingContext2D; tile: number };
-
-function context2d(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
-  // The canvas paints on the CPU. On a computer without a graphics card, Chrome paints a canvas
-  // with WebGL in software, which needs seven times as long (1.2 seconds for the garden).
-  const context = canvas.getContext("2d", { willReadFrequently: true });
-  if (context === null) throw new Error("The browser has no 2D canvas.");
-  return context;
-}
-
-function createSheet(pixelsWide: number, pixelsHigh: number, tile: number): Sheet {
-  const canvas = document.createElement("canvas");
-  canvas.width = pixelsWide;
-  canvas.height = pixelsHigh;
-  const context = context2d(canvas);
-  context.setTransform(pixelsWide / WIDTH, 0, 0, pixelsHigh / tile, 0, 0);
-  return { canvas, context, tile };
-}
-
-/** Fills all that `trace` adds to the path with one color, or with colors that change from a center to the outside. */
-function fill(
-  context: CanvasRenderingContext2D,
-  color: string | CanvasGradient,
-  trace: () => void,
-): void {
-  context.fillStyle = color;
-  context.beginPath();
-  trace();
-  context.fill();
-}
-
-/** Adds a spot with a soft outline through the middle of each two corners. `shift` moves it down. */
-function traceBlob(context: CanvasRenderingContext2D, corners: Point[], shift: number): void {
-  corners.forEach((corner, index) => {
-    const next = corners[(index + 1) % corners.length] ?? corner;
-    const middle = { x: (corner.x + next.x) / 2, y: (corner.y + next.y) / 2 + shift };
-    if (index === 0) context.moveTo(middle.x, middle.y);
-    else context.quadraticCurveTo(corner.x, corner.y + shift, middle.x, middle.y);
-  });
-  const first = corners[0];
-  const second = corners[1];
-  if (first === undefined || second === undefined) return;
-  context.quadraticCurveTo(
-    first.x,
-    first.y + shift,
-    (first.x + second.x) / 2,
-    (first.y + second.y) / 2 + shift,
-  );
-  context.closePath();
-}
-
-function traceBlade(context: CanvasRenderingContext2D, shape: Blade, shift: number): void {
-  context.moveTo(shape.left.x, shape.left.y + shift);
-  context.quadraticCurveTo(shape.outer.x, shape.outer.y + shift, shape.tip.x, shape.tip.y + shift);
-  context.quadraticCurveTo(
-    shape.inner.x,
-    shape.inner.y + shift,
-    shape.right.x,
-    shape.right.y + shift,
-  );
-  context.closePath();
-}
-
-function traceLeaf(context: CanvasRenderingContext2D, shape: Leaf, shift: number): void {
-  context.moveTo(shape.base.x, shape.base.y + shift);
-  context.bezierCurveTo(
-    shape.outerNear.x,
-    shape.outerNear.y + shift,
-    shape.outerFar.x,
-    shape.outerFar.y + shift,
-    shape.tip.x,
-    shape.tip.y + shift,
-  );
-  context.bezierCurveTo(
-    shape.innerFar.x,
-    shape.innerFar.y + shift,
-    shape.innerNear.x,
-    shape.innerNear.y + shift,
-    shape.base.x,
-    shape.base.y + shift,
-  );
-}
-
-/** Adds an oval. The path starts new at its edge, so that no line joins it to the shape before. */
-function traceOval(
-  context: CanvasRenderingContext2D,
-  center: Point,
-  radiusX: number,
-  radiusY: number,
-  angle: number,
-  shift: number,
-): void {
-  context.moveTo(
-    center.x + Math.cos(angle) * radiusX,
-    center.y + shift + Math.sin(angle) * radiusX,
-  );
-  context.ellipse(center.x, center.y + shift, radiusX, radiusY, angle, 0, FULL);
-}
-
-/** Colors that change from the center of a plant to its edge: a plant is dark at its heart and light at its tips. */
-function glow(
-  context: CanvasRenderingContext2D,
-  center: Point,
-  shift: number,
-  radius: number,
-  colors: string[],
-): CanvasGradient {
-  const gradient = context.createRadialGradient(
-    center.x,
-    center.y + shift,
-    0,
-    center.x,
-    center.y + shift,
-    radius,
-  );
-  colors.forEach((color, index) => {
-    gradient.addColorStop(index / (colors.length - 1), color);
-  });
-  return gradient;
-}
-
-/**
- * Copies a sheet into a new canvas with a Gaussian blur. The blur goes around the seam:
- * the rows at the bottom edge are also drawn above the top edge, and the other way round.
- * The canvas adds these rows to the picture ("lighter"). Thus a row at the seam gets its full color:
- * one half from the picture and one half from the rows of the other edge.
- */
-function soften(sheet: Sheet, blurPixels: number): HTMLCanvasElement {
-  const { width, height } = sheet.canvas;
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const context = context2d(canvas);
-  const strip = Math.min(Math.ceil(blurPixels * 6), height);
-  context.filter = `blur(${blurPixels.toFixed(1)}px)`;
-  context.drawImage(sheet.canvas, 0, 0);
-  context.globalCompositeOperation = "lighter";
-  context.drawImage(sheet.canvas, 0, height - strip, width, strip, 0, -strip, width, strip);
-  context.drawImage(sheet.canvas, 0, 0, width, strip, 0, height, width, strip);
-  context.globalCompositeOperation = "source-over";
-  context.filter = "none";
-  return canvas;
-}
-
-/**
- * The shade that the shapes of a sheet cast: a small, soft, dark copy of the sheet.
- * `pixels` is the width of the copy. A smaller copy is faster to paint and softer.
- */
-function shadeOf(sheet: Sheet, pixels: number, blurPixels: number): HTMLCanvasElement {
-  const high = Math.round((pixels * sheet.canvas.height) / sheet.canvas.width);
-  const small = createSheet(pixels, high, sheet.tile);
-  small.context.drawImage(sheet.canvas, 0, 0, WIDTH, sheet.tile);
-  small.context.globalCompositeOperation = "source-in";
-  small.context.fillStyle = SHADE;
-  small.context.fillRect(0, 0, WIDTH, sheet.tile);
-  return soften(small, blurPixels);
-}
-
-/** Draws a picture of one tile on a sheet, moved by `by`. The part that leaves the tile at the bottom comes back at the top. */
-function drawMoved(sheet: Sheet, picture: HTMLCanvasElement, by: Point, alpha: number): void {
-  sheet.context.globalAlpha = alpha;
-  sheet.context.drawImage(picture, by.x, by.y, WIDTH, sheet.tile);
-  if (by.y > 0) sheet.context.drawImage(picture, by.x, by.y - sheet.tile, WIDTH, sheet.tile);
-  sheet.context.globalAlpha = 1;
-}
 
 /**
  * The light of the sun through the leaves of a tree: large areas of shade, and round spots of sun.
@@ -384,14 +227,7 @@ export function paintGround(random: () => number): Painting {
   }
 
   context.drawImage(paintLight(random, tile), 0, 0, WIDTH, tile);
-  const canvas = soften(sheet, 0.8);
-  // The blur makes the left and the right edge a little transparent. The ground must hide all behind it.
-  const soft = context2d(canvas);
-  soft.globalCompositeOperation = "destination-over";
-  soft.fillStyle = green;
-  soft.fillRect(0, 0, canvas.width, canvas.height);
-  soft.globalCompositeOperation = "source-over";
-  return { canvas, tile };
+  return { canvas: softGround(sheet, 0.8, green), tile };
 }
 
 /** Paints one tuft of grass: a dark heart, the blades from dark to light, and a light side on the front blades. */
@@ -652,9 +488,9 @@ export function paintPlants(random: () => number): Painting {
 
   // The shade of the low plants goes under them. The shade of the high plants also falls on the low plants.
   low.context.globalCompositeOperation = "destination-over";
-  drawMoved(low, shadeOf(low, 512, 1.5), { x: 5, y: 7 }, 0.5);
+  drawMoved(low, shadeOf(low, SHADE, 512, 1.5), { x: 5, y: 7 }, 0.5);
   low.context.globalCompositeOperation = "source-over";
-  drawMoved(low, shadeOf(high, 512, 2.5), { x: 11, y: 15 }, 0.5);
+  drawMoved(low, shadeOf(high, SHADE, 512, 2.5), { x: 11, y: 15 }, 0.5);
   drawMoved(low, high.canvas, { x: 0, y: 0 }, 1);
 
   // The light of the sun goes only on what is painted. It is moved, so that it does not fit the ground.
@@ -716,7 +552,7 @@ export function paintNear(random: () => number): Painting {
     }
   }
   context.globalCompositeOperation = "destination-over";
-  drawMoved(sheet, shadeOf(sheet, 256, 3), { x: 30, y: 42 }, 0.45);
+  drawMoved(sheet, shadeOf(sheet, SHADE, 256, 3), { x: 30, y: 42 }, 0.45);
   context.globalCompositeOperation = "source-over";
   return { canvas: soften(sheet, 1.4), tile };
 }
@@ -749,19 +585,4 @@ export function paintBlur(random: () => number): Painting {
     });
   }
   return { canvas: soften(sheet, 4), tile };
-}
-
-/** A soft white dot for the dust. */
-export function paintDot(): HTMLCanvasElement {
-  const canvas = document.createElement("canvas");
-  canvas.width = 64;
-  canvas.height = 64;
-  const context = context2d(canvas);
-  const glowing = context.createRadialGradient(32, 32, 0, 32, 32, 32);
-  glowing.addColorStop(0, "rgba(255, 255, 240, 1)");
-  glowing.addColorStop(0.4, "rgba(255, 255, 240, 0.5)");
-  glowing.addColorStop(1, "rgba(255, 255, 240, 0)");
-  context.fillStyle = glowing;
-  context.fillRect(0, 0, 64, 64);
-  return canvas;
 }

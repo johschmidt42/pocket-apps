@@ -4,7 +4,7 @@ Bugfight is a shoot 'em up for the PC. A ladybug with the name Seven fights swar
 
 This document holds each design decision and its reason. We decide one topic after the other. We write code only for topics that have a decision.
 
-- **Status:** version 9.0 of the app. It has one wave with a choice of the enemies (ants, mosquitoes, caterpillars, earwigs, rhinoceros beetles or all), two weapons with a fire power that grows, the effects, pollen with a score, a cockpit as the display, a painted garden as the background, and English and German texts. Sound and more waves wait: the user wants the demo and its feel complete first.
+- **Status:** version 10.0 of the app. It has one wave with a choice of the enemies (ants, mosquitoes, caterpillars, earwigs, rhinoceros beetles or all), two weapons with a fire power that grows, the effects, pollen with a score, a cockpit as the display, a choice of two painted backgrounds (a garden or a pond), and English and German texts. Sound and more waves wait: the user wants the demo and its feel complete first.
 - **Repository:** pocket-apps is a monorepo of small web apps. Each app is in `apps/<name>` and builds into one HTML file. `AGENTS.md` in the repository root has the rules for apps. Two apps are examples in this document: `attraktor` (a 3D picture with three.js) and `trainingsbuch` (a workout log with animated figures).
 - **Place:** the app is in `apps/bugfight/`. It began as a prototype in `prototypes/bugfight/` on the git branch `prototype/bugfight`. That branch is never merged into `main`. It keeps the tools that the app does not need: the model viewer, the frames tool and the balance tool (see topic 14). Use it as the workshop for new figures, then copy the files of a figure into the app.
 - **Reference game:** the series Chicken Invaders gives the game feel. We use the rules of the genre (waves, free flight, growing fire power). We do not copy names, figures, pictures, sounds or wave layouts. All content of Bugfight is our own.
@@ -200,16 +200,16 @@ Motions in the prototype:
 
 The effects live in `render/` and `game/`. All but two are cosmetic and use their own random numbers, so that they cannot change the game. The two others, hit stop and slow motion, change the time of the game. They belong to the loop (see topic 3).
 
-| Effect            | How                                                                                                                                            |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Gas               | The sim has puffs (circles). The picture draws each puff as a soft cartoon cloud with a shader.                                                |
-| Sparks, splinters | One particle system. All particles are drawn in one call. The computer moves them on the CPU.                                                  |
-| Glow              | Bloom after the render (`UnrealBloomPass`, as in `attraktor`), at half resolution.                                                             |
-| Screen shake      | A "trauma" value from 0 to 1. Big events add to it. It falls with time. The camera moves by its square.                                        |
-| Hit stop          | The loop holds the sim for 80 milliseconds after a hit of Seven, and for 160 milliseconds after his death.                                     |
-| Slow motion       | The time factor of the loop.                                                                                                                   |
-| Cinema bars, text | Later, with the bosses. They are HTML on top of the picture, not WebGL.                                                                        |
-| Background        | A painted garden from above in four layers that move down at different speeds. The picture is painted in code. See "The painted garden" below. |
+| Effect            | How                                                                                                                               |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Gas               | The sim has puffs (circles). The picture draws each puff as a soft cartoon cloud with a shader.                                   |
+| Sparks, splinters | One particle system. All particles are drawn in one call. The computer moves them on the CPU.                                     |
+| Glow              | Bloom after the render (`UnrealBloomPass`, as in `attraktor`), at half resolution.                                                |
+| Screen shake      | A "trauma" value from 0 to 1. Big events add to it. It falls with time. The camera moves by its square.                           |
+| Hit stop          | The loop holds the sim for 80 milliseconds after a hit of Seven, and for 160 milliseconds after his death.                        |
+| Slow motion       | The time factor of the loop.                                                                                                      |
+| Cinema bars, text | Later, with the bosses. They are HTML on top of the picture, not WebGL.                                                           |
+| Background        | A painted scene from above in four layers that move down at different speeds: a garden or a pond. See "The painted garden" below. |
 
 How the effects are built (step P5):
 
@@ -233,6 +233,7 @@ The layers, from far to near:
 
 - A near layer is faster than a far layer. This gives depth and a feeling of flight. The depths of the layers are in the table `LAYER` of `src/render/stage.ts`. The picture shows the garden 5 % larger than the field, so that the screen shake shows no edge. Thus the speeds on the screen are 5 % higher.
 - `src/render/garden-painter.ts` paints each layer one time at the start into a canvas. A frame only moves the texture. `src/render/garden-shapes.ts` has the math (places, outlines, colors) with no canvas calls, so that unit tests can check it.
+- Since version 10.0, the garden and the pond share their code. `src/render/paint-canvas.ts` has the brushes (canvases, outlines, fills, blur, shade). `src/render/paint-shapes.ts` has the shared math (blobs, blades, leaves, the seam). `src/render/background.ts` makes the layers, the haze and the dust for each scene from the table `SCENE_ART`.
 - A layer repeats in the direction of the flight. A shape near the top or the bottom edge of the tile is painted a second time at the other edge, and the paths, the light and the brush direction are waves that close after one tile. Thus the layer has no seam.
 - A still dark haze lies over the ground, the plants and the near blades, most at the top, where the enemies are. A dark frame moves the eye to the center. The top left and the bottom left corner are darker, because the displays lie on them. The large blurred leaves and the dots of dust pass in front of the haze. The dust has 26 faint dots: more dots, or brighter dots, look like things to collect.
 - The flowers must not look like pollen. A daisy has a dull yellow center with white petals around it, and it does not glow. A grain of pollen is larger, bright and has no petals.
@@ -240,6 +241,33 @@ The layers, from far to near:
 - The start: the painting needs about 170 milliseconds. The canvases paint on the CPU (`willReadFrequently`). Without this, Chrome paints a canvas with the graphics card: 30 milliseconds with a real card, but 1.2 seconds with WebGL in software. On the slow CI computer, this made the browser tests of bugfight so slow that one of them failed. The layers have no mipmaps, because the field shows them at about their own size.
 
 Known limits of the first painted garden: the plants look more like a clean drawing than the ground does, and the near blades are faint, so that most depth comes from the speeds and the shade. The large blurred leaves are nearly black and reach far into the field: an ant at the edge has less contrast on such a leaf.
+
+### The painted pond (built in version 10.0)
+
+The user asked for a second scene: a garden pond, seen from above, with water lilies, algae, lily pads and more. It has the same painted look and the same layer structure as the garden. A subagent painted it in its own worktree.
+
+The layers, from far to near:
+
+| Layer   | Speed (field units per second) | What it shows                                                                                                                                                                                                                        |
+| ------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Water   | 24                             | Deep water: darker and bluer in the middle, greener at the edges, brown mud in shallow places, plants and threads of algae under the water, a net of light on the bottom (caustics), wide rays of light, pale reflections of the sky |
+| Surface | 50                             | Lily pads in groups with veins, a light rim and sometimes a red rim, white and pink water lilies, drifts of duckweed, ripples, the dents of water striders. Each pad casts a soft shade on the water                                 |
+| Near    | 85                             | Reeds with long narrow blades and irises with broad leaves that come in from the left and the right edge, a little blurred                                                                                                           |
+| Blur    | 190                            | Large blurred lily pads and reed leaves at the edges                                                                                                                                                                                 |
+
+- The water is slower than the lawn of the garden (24 in place of 30). The bottom of a pond is farther from the surface than the lawn is from the plants.
+- `src/render/pond-painter.ts` paints the layers. `src/render/pond-shapes.ts` has the math of the pond only: the depth of the water, the outline of a pad with its cut, the lit part of its rim, the veins, the duckweed, the threads of algae, the grid of the caustics and the rings of a ripple. Its unit tests check the shapes and the seam.
+- The rules of the garden hold here too. The centers of the water lilies are dull olive and ochre, not golden: they must not look like pollen. The blue tones of the water stay dark and dull, and nothing is a bright blue dot: only the weapon capsule is bright blue. The pads are a dull blue green, darker than the bright yellow green of a caterpillar. The dark enemies (beetles, earwigs, mosquitoes) stand out on the teal water.
+- Most pads, flowers and drifts are at the sides of the field: the middle stays calm for the fight.
+- The haze of the pond has a dark teal color in place of the dark green of the garden.
+- Speed, measured on the computer of the user with the built file, the median of 3 to 5 starts of the title. With a graphics card (Metal): the Start button shows after 261 milliseconds with the pond and after 341 milliseconds with the garden. Both run at 60 pictures per second. The painting of the pond alone needs about 140 milliseconds, the garden about 200. With WebGL in software (SwiftShader, as on the CI computer): the Start button shows after 357 milliseconds with the pond and after 456 milliseconds with the garden. Both scenes have the same number of pictures per second. The pond is not slower than the garden.
+
+### The choice of the scene (built in version 10.0)
+
+- The title screen has a second choice next to the choice of the enemies: "Scene" with "Garden" and "Pond" (German "Szene", "Garten" and "Teich"). The two choices stand side by side. Thus the title keeps its height, and the text under the button "Start" stays free of Seven.
+- A change of the scene on the title paints the new background at once and frees the textures of the old one. The scene changes only the picture, never the sim: the game does not start again.
+- The choice stays for the next games until the player changes it on the title. The address option `?scene=pond` sets it at the start. The garden is the default.
+- Both choices share one component, `src/ui/title-choice.tsx`. Its items scale with the width of the field (`cqw`): a narrow field shows the same layout, only smaller.
 
 Measured on the computer of the user in step P4: 120 pictures per second with 40 ants, each ant drawn as its own group. Thus we do not need shared drawing (instancing) for the prototype.
 
@@ -454,7 +482,7 @@ Tools:
 | `pnpm check`                 | Typecheck, lint, format check and unit tests of the repository.                  |
 | `pnpm e2e`                   | Build all apps and run the browser tests. `e2e/bugfight.spec.ts` tests the game. |
 
-Options in the address: `?debug` opens the debug panel, `?hit` shows the hit areas, `?level=5` sets the level of the fire power, `?weapon=spray` starts with the gas spray, `?spots=1` sets the spots of Seven, `?rows=1` makes the block of ants smaller, `?enemies=mosquitoes` (or `ants`, `caterpillars`, `earwigs`, `beetles`, `all`) chooses the enemies, `?bot` lets the bot play.
+Options in the address: `?debug` opens the debug panel, `?hit` shows the hit areas, `?level=5` sets the level of the fire power, `?weapon=spray` starts with the gas spray, `?spots=1` sets the spots of Seven, `?rows=1` makes the block of ants smaller, `?enemies=mosquitoes` (or `ants`, `caterpillars`, `earwigs`, `beetles`, `all`) chooses the enemies, `?scene=pond` (or `garden`) chooses the scene, `?bot` lets the bot play.
 
 The model viewer, the frames tool (`tools/frames.mjs`) and the balance tool (`tools/balance.ts`) are on the branch `prototype/bugfight`, in `prototypes/bugfight/`. Its `DESIGN.md` says how to run them.
 

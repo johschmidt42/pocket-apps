@@ -16,6 +16,7 @@ function fakeFactory(supported = true) {
       update: vi.fn<View["update"]>(),
       draw: vi.fn<View["draw"]>(),
       reset: vi.fn<View["reset"]>(),
+      setScene: vi.fn<View["setScene"]>(),
       dispose: vi.fn<View["dispose"]>(),
     } satisfies View;
   }
@@ -196,6 +197,25 @@ describe("bugfight", () => {
     expect(screen.queryByRole("radiogroup", { name: "Enemies" })).not.toBeInTheDocument();
   });
 
+  it("lets the player choose the scene on the title", async () => {
+    const { user, views } = setup();
+    const choice = await screen.findByRole("radiogroup", { name: "Scene" });
+    expect(choice).toBeVisible();
+    expect(screen.getByRole("radio", { name: "Garden" })).toBeChecked();
+
+    await user.click(screen.getByRole("radio", { name: "Pond" }));
+    expect(screen.getByRole("radio", { name: "Pond" })).toBeChecked();
+    expect(views.at(-1)!.setScene).toHaveBeenCalledExactlyOnceWith("pond");
+    // A click on the scene that is on keeps it.
+    await user.click(screen.getByRole("radio", { name: "Pond" }));
+    expect(screen.getByRole("radio", { name: "Pond" })).toBeChecked();
+
+    // The choice is only on the title.
+    await user.click(screen.getByRole("button", { name: "Start" }));
+    await lives(7);
+    expect(screen.queryByRole("radiogroup", { name: "Scene" })).not.toBeInTheDocument();
+  });
+
   it("reads the options from the address", async () => {
     window.history.replaceState(null, "", "?debug&weapon=spray&spots=3");
     const { user } = setup();
@@ -240,6 +260,8 @@ describe("the language", () => {
     expect(screen.getByRole("radiogroup", { name: "Sprache" })).toBeVisible();
     expect(screen.getByRole("radiogroup", { name: "Gegner" })).toBeVisible();
     expect(screen.getByRole("radio", { name: "Mücken" })).toBeVisible();
+    expect(screen.getByRole("radiogroup", { name: "Szene" })).toBeVisible();
+    expect(screen.getByRole("radio", { name: "Teich" })).toBeVisible();
 
     // A click on the language that is already on changes nothing.
     await user.click(screen.getByRole("radio", { name: "DE – Deutsch" }));

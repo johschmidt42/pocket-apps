@@ -1,3 +1,4 @@
+import { DEFAULT_SCENE, SCENES, type SceneName } from "../content/scenes.ts";
 import { levelOf } from "../content/tuning.ts";
 import { ENEMY_CHOICES, KINDS_OF, WAVES, type EnemyChoice, type Wave } from "../content/waves.ts";
 import type { WeaponName } from "../content/weapons.ts";
@@ -56,6 +57,8 @@ export type GameInfo = {
   timeFactor: number;
   /** The enemies of the next game. The player chooses them on the title screen. */
   enemies: EnemyChoice;
+  /** The scene behind the fight. The player chooses it on the title screen. */
+  scene: SceneName;
   hud: Hud;
   stats: Stats;
 };
@@ -73,6 +76,8 @@ export type Game = {
   quit: () => void;
   /** Chooses the enemies. Only on the title screen. */
   setEnemies: (enemies: EnemyChoice) => void;
+  /** Chooses the scene. Only on the title screen. The background changes at once. */
+  setScene: (scene: SceneName) => void;
   toggleDebug: () => void;
   setHitAreas: (visible: boolean) => void;
   setTimeFactor: (factor: number) => void;
@@ -106,6 +111,8 @@ export type GameOptions = {
   rows?: number;
   /** The enemies at the start. */
   enemies?: EnemyChoice;
+  /** The scene at the start. */
+  scene?: SceneName;
 };
 
 /** The debug panel gets new numbers after this time. */
@@ -132,7 +139,7 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
 
 /**
  * Reads the options from the address: `?debug`, `?hit`, `?level=5`, `?weapon=spray`, `?spots=1`, `?rows=1`, `?bot`,
- * `?enemies=mosquitoes`.
+ * `?enemies=mosquitoes`, `?scene=pond`.
  */
 export function readOptions(search: string): GameOptions {
   const query = new URLSearchParams(search);
@@ -151,6 +158,8 @@ export function readOptions(search: string): GameOptions {
   if (weapon === "spray" || weapon === "seeds") options.weapon = weapon;
   const enemies = query.get("enemies");
   if (enemies !== null && isOneOf(ENEMY_CHOICES, enemies)) options.enemies = enemies;
+  const scene = query.get("scene");
+  if (scene !== null && isOneOf(SCENES, scene)) options.scene = scene;
   return options;
 }
 
@@ -161,13 +170,17 @@ function waveOf(enemies: EnemyChoice, rows: number | undefined): Wave {
   return { ...wave, rows: Math.min(Math.max(Math.round(rows), 1), wave.rows) };
 }
 
-/** Starts the picture loop. `createView` makes the picture in `container`. Tests give a fake. */
+/**
+ * Starts the picture loop. `createView` makes the picture in `container` with the background of a scene.
+ * Tests give a fake.
+ */
 export function createGame(
   container: HTMLElement,
   options: GameOptions,
-  createView: (container: HTMLElement) => View,
+  createView: (container: HTMLElement, scene: SceneName) => View,
 ): Game {
-  const view = createView(container);
+  let scene = options.scene ?? DEFAULT_SCENE;
+  const view = createView(container, scene);
   /** Each game has another seed. Thus the ants spit at other moments. */
   let games = 1;
   let enemies: EnemyChoice = options.enemies ?? "ants";
@@ -216,6 +229,7 @@ export function createGame(
     immortal: state.player.immortal,
     timeFactor: debugFactor,
     enemies,
+    scene,
     hud: readHud(),
     stats: {
       picturesPerSecond,
@@ -353,6 +367,12 @@ export function createGame(
       enemies = next;
       wave = waveOf(enemies, options.rows);
       newGame();
+      publish();
+    },
+    setScene(next) {
+      if (screen !== "title" || next === scene) return;
+      scene = next;
+      view.setScene(scene);
       publish();
     },
     toggleDebug() {
