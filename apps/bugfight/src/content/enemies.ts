@@ -30,10 +30,18 @@ export const ANT = {
  */
 export const MOSQUITO = {
   radius: 16,
-  /** Two cherry stones kill it (one at level 4 and more). In the gas, it lives about 1.8 seconds. */
+  /** Two cherry stones kill it (one from level 3). In the gas, it lives about 1.8 seconds. */
   hitPoints: 12,
-  /** The mosquitoes in one squad. They attack together. */
-  squadSize: 4,
+  /**
+   * The places of the mosquitoes in a squad, relative to the top center of the squad, in units of
+   * `spacingX` and `spacingY`: two rows of two. A squad has one mosquito for each place. They attack together.
+   */
+  slots: [
+    { x: -0.5, y: 0 },
+    { x: 0.5, y: 0 },
+    { x: -0.5, y: -1 },
+    { x: 0.5, y: -1 },
+  ],
   /** The distance between two mosquitoes of a squad, to the side and up. */
   spacingX: 80,
   spacingY: 55,
@@ -53,9 +61,13 @@ export const MOSQUITO = {
   /** Each mosquito floats a little around its place. */
   floatX: 40,
   floatY: 12,
+  /** While it floats, its sting points down and swings this far to each side (radians). */
+  swayAngle: 0.3,
 };
+
+const BODIES: Record<EnemyKindName, EnemyBody> = { ant: ANT, mosquito: MOSQUITO };
 
 /** The size and the hit points of a kind of enemy. */
 export function bodyOf(kind: EnemyKindName): EnemyBody {
-  return kind === "ant" ? ANT : MOSQUITO;
+  return BODIES[kind];
 }

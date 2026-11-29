@@ -292,18 +292,19 @@ The user asked for a second enemy: mosquitoes that attack with their sting. Some
 - **Seen from above:** the ant hangs upright and shows its face. A mosquito that flies with its sting first must show the direction of the sting in the plane of the screen. Thus the figure is seen from above (`src/models/mosquito.ts`), and the view turns the whole figure to its target. No pose moves its top part.
 - **Squads:** 4 mosquitoes form a squad. The squads float over the field and share its width. Each mosquito floats a little around its place, each in its own rhythm.
 - **The attack:** one squad after the other, each 2.5 seconds, the first after 2.5 seconds. The whole squad attacks together. Each mosquito aims from its own place, so the paths cross near Seven, and he must get out of the cross.
-  1. Aim, 0.9 second: the sting follows Seven. The mosquito pulls in its legs.
-  2. Warn, 0.5 second: it blinks white. Its direction is fixed now. This is the moment for the player to get out of the way.
+  1. Aim, 0.9 second: the mosquito turns its sting to Seven and follows him. It pulls in its legs. While it only floats, its sting points down and swings a little: thus the player sees which squad aims.
+  2. Warn, 0.5 second: it blinks white. Its direction is fixed now. This is the moment for the player to get out of the way. The blink and the sting have priority over the flash of a hit: in the gas, the blink stays visible.
   3. Sting: it flies straight in the fixed direction at 1150 units per second, until it is out of the field.
   4. Back: it comes in from the top edge to its place.
-- **Numbers:** 12 hit points (2 cherry stones at level 1, one from level 4; about 1.8 seconds in the gas). The first try with 4 hit points was too easy: the bot shot all 16 mosquitoes in 8 seconds, before they could attack.
+- **Numbers:** 12 hit points (2 cherry stones at level 1 and 2, one from level 3; about 1.8 seconds in the gas). The first try with 4 hit points was too easy: the bot shot all 16 mosquitoes in 8 seconds, before they could attack.
 - **A squad that is not at its place** (on its way back) lets the next squad attack. After the end of a game, no new attack starts.
-- The bot gets out of the way of each sting: it moves to the side of the path of a mosquito that blinks or stings. With it, a unit test proves that both new waves are possible. The bot needs about 11 seconds for the mosquitoes with the "Kernspucker" and 25 with the gas, and 19 to 38 seconds for both together.
+- The bot gets out of the way of each sting: it moves to the side of the path of the nearest mosquito that blinks or stings and flies at it. With it, a unit test proves that both new waves are possible. The bot needs about 11 seconds for the mosquitoes with the "Kernspucker" and 25 with the gas, and 19 to 38 seconds for both together.
 
 ### The choice of the enemies (built in version 6.0)
 
 - For the demo, the title screen has a choice: "Ants" (the block of 40), "Mosquitoes" (4 squads, 16 mosquitoes) and "Both" (30 ants in 3 rows, and 2 squads over the block).
 - A wave is data (`src/content/waves.ts`): a block of ants (0 rows for none) and a number of squads. `WAVES` has the wave for each choice.
+- The title shows the chosen enemies: one big figure at each side of the title (2.5 times the size in the game). With "Both", the ant is at the left and the mosquito at the right. The figures look at Seven. When the player chooses other enemies, the new figures pop in. The user asked to see the enemies already in the menu.
 - The choice stays for the next games until the player changes it on the title. The address option `?enemies=mosquitoes` sets it at the start. `?rows=1` makes only the block of ants smaller.
 - Ants fly because winged ants are real. Their attack is formic acid, which is real too.
 

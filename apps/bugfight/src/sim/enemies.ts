@@ -6,14 +6,6 @@ import type { Ant, Enemy, GameState, Mosquito } from "./state.ts";
 
 type Point = { x: number; y: number };
 
-/** The places of the mosquitoes in a squad, relative to the top center of the squad: two rows of two. */
-const SLOTS: Point[] = [
-  { x: -0.5, y: 0 },
-  { x: 0.5, y: 0 },
-  { x: -0.5, y: -1 },
-  { x: 0.5, y: -1 },
-];
-
 /** A mosquito comes in from this height over its place: over the top edge of the field. */
 const ABOVE_FIELD = FIELD.height / 2 + 80;
 
@@ -58,7 +50,7 @@ export function createEnemies(wave: Wave): Enemy[] {
     }
   }
   for (let squad = 0; squad < wave.squads; squad++) {
-    for (let slot = 0; slot < MOSQUITO.squadSize; slot++) {
+    for (let slot = 0; slot < MOSQUITO.slots.length; slot++) {
       enemies.push({
         kind: "mosquito",
         id: enemies.length + 1,
@@ -98,7 +90,7 @@ export function placeOf(wave: Wave, ant: Ant, tick: number): Point {
 export function squadPlaceOf(wave: Wave, mosquito: Mosquito, tick: number): Point {
   const width = FIELD.width * 0.8;
   const center = ((mosquito.squad + 0.5) / wave.squads - 0.5) * width;
-  const slot = SLOTS[mosquito.slot % SLOTS.length] ?? { x: 0, y: 0 };
+  const slot = MOSQUITO.slots[mosquito.slot] ?? { x: 0, y: 0 };
   const time = tick * TICK_SECONDS;
   return {
     x: center + slot.x * MOSQUITO.spacingX + Math.sin(time * 0.9 + mosquito.id) * MOSQUITO.floatX,
@@ -192,17 +184,21 @@ function moveMosquito(state: GameState, mosquito: Mosquito): void {
     case "waiting":
       if (mosquito.stateTicks < mosquito.delayTicks) return;
       setState(mosquito, "entering");
-      flyToPlace(state, mosquito, place);
+      flyToPlace(mosquito, place);
       return;
     case "entering":
     case "returning":
-      flyToPlace(state, mosquito, place);
+      flyToPlace(mosquito, place);
       return;
-    case "hovering":
+    case "hovering": {
       mosquito.x = place.x;
       mosquito.y = place.y;
-      aimAtPlayer(state, mosquito);
+      // The sting points down and swings a little. When the mosquito aims, the player sees it turn to Seven.
+      const sway = Math.sin(state.tick * TICK_SECONDS * 0.8 + mosquito.id) * MOSQUITO.swayAngle;
+      mosquito.aimX = Math.sin(sway);
+      mosquito.aimY = -Math.cos(sway);
       return;
+    }
     case "aiming":
       mosquito.x = place.x;
       mosquito.y = place.y;
@@ -234,13 +230,15 @@ function moveMosquito(state: GameState, mosquito: Mosquito): void {
 }
 
 /** The way from the top edge down to the place: fast at first, slow at the end. */
-function flyToPlace(state: GameState, mosquito: Mosquito, place: Point): void {
+function flyToPlace(mosquito: Mosquito, place: Point): void {
   const entryTicks = ticksOf(MOSQUITO.entrySeconds);
   const rest = 1 - Math.min(mosquito.stateTicks / entryTicks, 1);
   const part = 1 - rest * rest;
   mosquito.x = place.x;
   mosquito.y = ABOVE_FIELD + (place.y - ABOVE_FIELD) * part;
-  aimAtPlayer(state, mosquito);
+  // It flies in with the sting down.
+  mosquito.aimX = 0;
+  mosquito.aimY = -1;
   if (mosquito.stateTicks >= entryTicks) setState(mosquito, "hovering");
 }
 

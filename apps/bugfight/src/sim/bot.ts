@@ -56,7 +56,8 @@ export function createBot(): (state: GameState) => Input {
       }
     }
 
-    // A mosquito that blinks or stings: go to the side of its path.
+    // A mosquito that blinks or stings: go to the side of its path. The nearest mosquito on its path comes first.
+    let nearestAhead = Infinity;
     for (const enemy of state.enemies) {
       if (enemy.kind !== "mosquito") continue;
       if (enemy.state !== "warning" && enemy.state !== "diving") continue;
@@ -64,7 +65,8 @@ export function createBot(): (state: GameState) => Input {
       const dy = player.y - enemy.y;
       const ahead = dx * enemy.aimX + dy * enemy.aimY;
       const across = dy * enemy.aimX - dx * enemy.aimY;
-      if (ahead > 0 && Math.abs(across) < DODGE_DISTANCE) {
+      if (ahead > 0 && ahead < nearestAhead && Math.abs(across) < DODGE_DISTANCE) {
+        nearestAhead = ahead;
         const away = across >= 0 ? 1 : -1;
         wantX = player.x - enemy.aimY * away * DODGE_STEP;
         wantY = player.y + enemy.aimX * away * DODGE_STEP;

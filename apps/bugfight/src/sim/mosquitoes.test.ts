@@ -69,15 +69,18 @@ describe("the mosquitoes", () => {
     }
   });
 
-  test("turn their sting to Seven while they float", () => {
+  test("point their sting down while they float, with a small swing", () => {
     const state = mosquitoGame();
     state.player.x = 500;
     run(state, ENTRY_SECONDS + 0.05);
-    for (const mosquito of mosquitoesOf(state)) {
-      const dx = state.player.x - mosquito.x;
-      const dy = state.player.y - mosquito.y;
+    const floating = mosquitoesOf(state).filter((mosquito) => mosquito.state === "hovering");
+    expect(floating.length).toBeGreaterThan(0);
+    for (const mosquito of floating) {
       expect(Math.hypot(mosquito.aimX, mosquito.aimY)).toBeCloseTo(1);
-      expect(mosquito.aimX * dy - mosquito.aimY * dx).toBeCloseTo(0, 0);
+      // Down, at most the swing to the side. Seven at the right does not matter.
+      expect(Math.abs(Math.atan2(mosquito.aimX, -mosquito.aimY))).toBeLessThanOrEqual(
+        MOSQUITO.swayAngle + 1e-9,
+      );
     }
   });
 
@@ -95,6 +98,9 @@ describe("the mosquitoes", () => {
     state.player.x = -750;
     run(state, 0.2);
     expect(first.aimX).toBeLessThan(0);
+    const dx = state.player.x - first.x;
+    const dy = state.player.y - first.y;
+    expect(first.aimX * dy - first.aimY * dx).toBeCloseTo(0, 0);
 
     runUntil(state, () => first.state === "warning");
     const aim = { x: first.aimX, y: first.aimY };

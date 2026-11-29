@@ -1,3 +1,5 @@
+import type { EnemyKindName } from "./enemies.ts";
+
 /**
  * A wave as data: a block of flying ants and some squads of mosquitoes.
  * The ants fly in from the two top corners, take their places in the block, and the block moves
@@ -45,6 +47,13 @@ export const FIRST_WAVE: Wave = {
 export const ENEMY_CHOICES = ["ants", "mosquitoes", "both"] as const;
 
 export type EnemyChoice = (typeof ENEMY_CHOICES)[number];
+
+/** The kinds of enemies of each choice, in the order in which the title screen shows them. */
+export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
+  ants: ["ant"],
+  mosquitoes: ["mosquito"],
+  both: ["ant", "mosquito"],
+};
 
 /** The wave for each choice. */
 export const WAVES: Record<EnemyChoice, Wave> = {

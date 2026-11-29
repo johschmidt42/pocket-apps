@@ -1,4 +1,5 @@
 import { supportsWebGL2 } from "@pocket-apps/core/webgl";
+import type { EnemyKindName } from "../content/enemies.ts";
 import type { SimEvent } from "../sim/events.ts";
 import type { GameState } from "../sim/state.ts";
 import { createBackground } from "./background.ts";
@@ -11,6 +12,7 @@ import { addLights } from "./lights.ts";
 import { createPlayerView } from "./player-view.ts";
 import { createLootView } from "./loot-view.ts";
 import { createSeedsView } from "./seeds-view.ts";
+import { createShowcaseView } from "./showcase-view.ts";
 import { createStage } from "./stage.ts";
 
 /** What the picture needs for one update, in addition to the state of the sim. */
@@ -23,6 +25,8 @@ export type Moment = {
   events: SimEvent[];
   /** Show the hit areas and the limits of the field. */
   hitAreas: boolean;
+  /** The title screen shows the enemies of the next game: these kinds. Without it, the picture shows none. */
+  showcase?: EnemyKindName[];
 };
 
 /** The picture of the game. It reads the state of the sim and never changes it. */
@@ -57,10 +61,12 @@ function createView(container: HTMLElement): View {
   const loot = createLootView();
   const player = createPlayerView();
   const debug = createDebugOverlay();
+  const showcase = createShowcaseView();
   stage.scene.add(
     background.object,
     gas.object,
     enemies.object,
+    showcase.object,
     drops.object,
     seeds.object,
     loot.object,
@@ -75,6 +81,7 @@ function createView(container: HTMLElement): View {
       background.update(moment.seconds);
       gas.update(state.puffs, moment.alpha, moment.seconds);
       enemies.update(state, moment.alpha, moment.seconds, moment.events);
+      showcase.update(moment.showcase ?? [], moment.seconds);
       drops.update(state.drops, moment.alpha);
       seeds.update(state.seeds, moment.alpha);
       loot.update(state.loot, moment.alpha, moment.seconds);
@@ -94,6 +101,7 @@ function createView(container: HTMLElement): View {
       background.dispose();
       gas.dispose();
       enemies.dispose();
+      showcase.dispose();
       drops.dispose();
       seeds.dispose();
       loot.dispose();

@@ -116,9 +116,12 @@ export type Mosquito = EnemyBase & {
   state: "waiting" | "entering" | "hovering" | "aiming" | "warning" | "diving" | "returning";
   /** The number of its squad, from 0. */
   squad: number;
-  /** Its place in the squad, from 0 to `MOSQUITO.squadSize - 1`. */
+  /** Its place in the squad: an index into `MOSQUITO.slots`. */
   slot: number;
-  /** The direction of its sting: a vector of length 1. It points at Seven until the mosquito blinks. */
+  /**
+   * The direction of its sting: a vector of length 1. It points down while the mosquito floats,
+   * follows Seven while the mosquito aims, and is fixed from the blink on.
+   */
   aimX: number;
   aimY: number;
 };

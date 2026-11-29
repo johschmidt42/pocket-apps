@@ -237,8 +237,12 @@ describe("the game", () => {
   });
 
   it("lets the player choose the enemies on the title, and keeps them for the next game", async () => {
-    const { game, state, view } = setup();
+    const { game, state, view, user } = setup();
     expect(game.info().enemies).toBe("ants");
+    // The title shows the chosen enemies.
+    await vi.waitFor(() => {
+      expect(view.update.mock.lastCall![1].showcase).toEqual(["ant"]);
+    });
     game.setEnemies("mosquitoes");
     expect(game.info().enemies).toBe("mosquitoes");
     expect(view.reset).toHaveBeenCalledOnce();
@@ -246,12 +250,22 @@ describe("the game", () => {
     game.setEnemies("mosquitoes");
     expect(view.reset).toHaveBeenCalledOnce();
 
+    await vi.waitFor(() => {
+      expect(view.update.mock.lastCall![1].showcase).toEqual(["mosquito"]);
+    });
     game.start();
     await untilTick(state, 3);
     expect(state().enemies.every((enemy) => enemy.kind === "mosquito")).toBe(true);
+    // The game shows no enemies of the title.
+    expect(view.update.mock.lastCall![1].showcase).toEqual([]);
     // During the game, the choice does not change.
     game.setEnemies("ants");
     expect(game.info().enemies).toBe("mosquitoes");
+    // The next game has the same enemies.
+    await user.keyboard("{Escape}");
+    game.quit();
+    expect(game.info().screen).toBe("title");
+    expect(state().enemies.every((enemy) => enemy.kind === "mosquito")).toBe(true);
   });
 
   it("starts with the enemies of the option, and the rows make only the block of ants smaller", async () => {

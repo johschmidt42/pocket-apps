@@ -333,6 +333,40 @@ describe("the picture of the game", () => {
     expect(figures(scene)).toHaveLength(1);
   });
 
+  it("shows the chosen enemies big at the sides of the title, and nothing in the game", () => {
+    const { view, scene } = createView();
+    const state = createState();
+    const title = (showcase: ("ant" | "mosquito")[], seconds = 0.5) => {
+      view.update(state, { seconds, alpha: 1, events: [], hitAreas: false, showcase });
+    };
+    /** The figures of the title: all figures but Seven, from left to right. */
+    const shown = () =>
+      figures(scene)
+        .filter((figure) => figure.getObjectByName("tank") === undefined)
+        .sort((first, second) => first.position.x - second.position.x);
+    const kind = (figure: Object3D) => (figure.getObjectByName("sting") ? "mosquito" : "ant");
+
+    title(["ant"]);
+    expect(shown().map(kind)).toEqual(["ant", "ant"]);
+    expect(shown()[0]!.position.x).toBeLessThan(0);
+    expect(shown()[1]!.position.x).toBeGreaterThan(0);
+    // After the pop, a figure is larger than in the game.
+    expect(shown()[0]!.scale.x).toBeGreaterThan(2);
+
+    // Other enemies: the new figures pop in, small at first.
+    title(["ant", "mosquito"], 0);
+    expect(shown().map(kind)).toEqual(["ant", "mosquito"]);
+    expect(shown()[1]!.scale.x).toBeLessThan(1);
+    // The mosquito turns its sting down to Seven, at the bottom center.
+    title(["ant", "mosquito"]);
+    expect(Math.cos(shown()[1]!.rotation.z)).toBeLessThan(0);
+
+    title([]);
+    expect(shown()).toHaveLength(0);
+    title(["mosquito"]);
+    view.dispose();
+  });
+
   it("makes particles for a death and removes them after a moment", () => {
     const { view, scene } = createView();
     const state = createState();

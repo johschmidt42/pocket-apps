@@ -1,5 +1,6 @@
 import { Group } from "three";
 import { ant } from "../models/ant.ts";
+import type { Figure } from "../models/model.ts";
 import { mosquito } from "../models/mosquito.ts";
 import { clamp } from "../models/pose.ts";
 import type { SimEvent } from "../sim/events.ts";
@@ -32,6 +33,10 @@ const MOSQUITO_MOTION: Record<Mosquito["state"], string> = {
   diving: "dive",
   returning: "hover",
 };
+/** The figure of each kind of enemy. */
+const FIGURES: Record<Enemy["kind"], Figure> = { ant, mosquito };
+/** These motions show an attack. A hit in the gas must not hide them. */
+const ATTACK_MOTIONS = new Set(["spit", "warn", "dive"]);
 /** A mosquito turns to its target with this speed, in radians per second. While it blinks and stings, it turns at once. */
 const TURN_SPEED = 9;
 /** The motion "spit" can start in this number of ticks after the sim began the spit. */
@@ -70,7 +75,7 @@ export function createEnemiesView(): EnemiesView {
     let figure = alive.get(enemy.id);
     if (figure === undefined) {
       // Each enemy starts at another moment of its motion. Thus the wings do not all beat together.
-      figure = createFigureView(enemy.kind === "ant" ? ant : mosquito, enemy.id * 0.37);
+      figure = createFigureView(FIGURES[enemy.kind], enemy.id * 0.37);
       alive.set(enemy.id, figure);
       object.add(figure.object);
     }
@@ -108,6 +113,8 @@ export function createEnemiesView(): EnemiesView {
         if (wanted === "spit") {
           // Only at the start of the spit. Else a late picture starts the motion a second time.
           if (now !== "spit" && enemy.stateTicks < SPIT_START_TICKS) figure.play("spit");
+        } else if (ATTACK_MOTIONS.has(wanted)) {
+          if (now !== wanted) figure.play(wanted);
         } else if (hit.has(enemy.id)) {
           if (now !== "hit") figure.play("hit");
         } else if (now !== wanted && now !== "hit") {

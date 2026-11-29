@@ -1,5 +1,5 @@
 import { levelOf } from "../content/tuning.ts";
-import { ENEMY_CHOICES, WAVES, type EnemyChoice, type Wave } from "../content/waves.ts";
+import { ENEMY_CHOICES, KINDS_OF, WAVES, type EnemyChoice, type Wave } from "../content/waves.ts";
 import type { WeaponName } from "../content/weapons.ts";
 import type { View } from "../render/view.ts";
 import { createBot } from "../sim/bot.ts";
@@ -262,7 +262,9 @@ export function createGame(
     alpha = 1;
   };
   const update = (seconds: number, events: SimEvent[]) => {
-    view.update(state, { seconds, alpha, events, hitAreas });
+    // The title screen shows the enemies that the player chose.
+    const showcase = screen === "title" ? KINDS_OF[enemies] : [];
+    view.update(state, { seconds, alpha, events, hitAreas, showcase });
   };
 
   let handle = 0;
