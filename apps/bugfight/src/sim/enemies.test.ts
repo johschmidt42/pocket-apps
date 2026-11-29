@@ -4,8 +4,12 @@ import { FIRST_WAVE } from "../content/waves.ts";
 import { placeOf } from "./enemies.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT } from "./input.ts";
-import { createState, type GameState } from "./state.ts";
+import { createState, type Ant, type GameState } from "./state.ts";
 import { step } from "./step.ts";
+
+/** The ants of the state. The first wave has only ants. */
+const antsOf = (state: GameState): Ant[] =>
+  state.enemies.filter((enemy): enemy is Ant => enemy.kind === "ant");
 
 function run(state: GameState, seconds: number): void {
   for (let tick = 0; tick < Math.round(seconds * TICKS_PER_SECOND); tick++) step(state, NO_INPUT);
@@ -15,7 +19,8 @@ function run(state: GameState, seconds: number): void {
 const ENTRY_SECONDS = 19 * FIRST_WAVE.entryGapSeconds + FIRST_WAVE.entrySeconds;
 
 test("the wave has 40 ants that wait out of the field, 20 per corner", () => {
-  const { enemies } = createState();
+  const enemies = antsOf(createState());
+  expect(createState().enemies).toHaveLength(40);
   expect(enemies).toHaveLength(40);
   expect(new Set(enemies.map((enemy) => enemy.id)).size).toBe(40);
   expect(enemies.every((enemy) => enemy.state === "waiting")).toBe(true);
@@ -33,7 +38,7 @@ test("the ants fly in one after the other and take their places in the block", (
   expect(states).toEqual(new Set(["waiting", "entering"]));
 
   run(state, ENTRY_SECONDS - 1 + 0.1);
-  for (const enemy of state.enemies) {
+  for (const enemy of antsOf(state)) {
     expect(enemy.state === "formation" || enemy.state === "spitting").toBe(true);
     const place = placeOf(FIRST_WAVE, enemy, state.tick - 1);
     expect(enemy.x).toBeCloseTo(place.x);

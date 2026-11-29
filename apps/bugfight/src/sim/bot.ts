@@ -10,11 +10,15 @@ const HEIGHT = -140;
 const GAS_DISTANCE = 230;
 /** Two enemies are in the same column if their x places differ by less than this. */
 const COLUMN_WIDTH = 60;
+/** The bot gets out of the way of a mosquito whose path passes nearer than this. */
+const DODGE_DISTANCE = 90;
+/** The bot moves this far to the side of the path of a mosquito. */
+const DODGE_STEP = 150;
 
 /**
  * A simple written player. The tests use it to check that a wave is possible,
  * and the address `?bot` lets it play in the browser.
- * It flies under the nearest enemy, sprays in bursts, and moves away from drops.
+ * It flies under the nearest enemy, sprays in bursts, and moves away from drops and from the path of a mosquito.
  */
 export function createBot(): (state: GameState) => Input {
   /** True while the bot waits for the tank. */
@@ -49,6 +53,21 @@ export function createBot(): (state: GameState) => Input {
       const above = drop.y - player.y;
       if (above > -20 && above < 240 && Math.abs(drop.x - player.x) < 50) {
         wantX = drop.x + (player.x >= drop.x ? 95 : -95);
+      }
+    }
+
+    // A mosquito that blinks or stings: go to the side of its path.
+    for (const enemy of state.enemies) {
+      if (enemy.kind !== "mosquito") continue;
+      if (enemy.state !== "warning" && enemy.state !== "diving") continue;
+      const dx = player.x - enemy.x;
+      const dy = player.y - enemy.y;
+      const ahead = dx * enemy.aimX + dy * enemy.aimY;
+      const across = dy * enemy.aimX - dx * enemy.aimY;
+      if (ahead > 0 && Math.abs(across) < DODGE_DISTANCE) {
+        const away = across >= 0 ? 1 : -1;
+        wantX = player.x - enemy.aimY * away * DODGE_STEP;
+        wantY = player.y + enemy.aimX * away * DODGE_STEP;
       }
     }
 

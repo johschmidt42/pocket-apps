@@ -28,7 +28,9 @@ export function ScreenFrame({
     <section
       className={cn(
         // The content stays above Seven, who waits at the bottom center.
-        "absolute inset-0 flex flex-col items-center justify-center gap-[2cqw] pb-[9cqw] text-center",
+        "absolute inset-0 flex flex-col items-center justify-center pb-[9cqw] text-center",
+        // The title screen has more parts: they stand closer together.
+        large ? "gap-[1.4cqw]" : "gap-[2cqw]",
         dim && "bg-[rgb(4_12_6/0.6)]",
       )}
     >
@@ -42,7 +44,7 @@ export function ScreenFrame({
           ACTION_FONT,
           // The color of the text is a background. Without room at the sides, it cuts the slanted last letter.
           "-skew-x-6 bg-[linear-gradient(180deg,#fff9c9_0%,#ffd83a_32%,#ff7a1a_58%,#d0122a_78%,#5a0717_100%)] bg-clip-text px-[0.2em] leading-none tracking-wide text-transparent italic drop-shadow-[0_0.05em_0_#1a0508]",
-          large ? "text-[13cqw]" : "text-[8cqw]",
+          large ? "text-[11.5cqw]" : "text-[8cqw]",
         )}
       >
         {title}

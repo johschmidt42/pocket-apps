@@ -1,5 +1,5 @@
 import { BufferGeometry, Group, LineBasicMaterial, LineLoop, Vector3 } from "three";
-import { ANT } from "../content/enemies.ts";
+import { bodyOf } from "../content/enemies.ts";
 import { FIELD } from "../sim/field.ts";
 import { PLAYER_HIT_RADIUS, PLAYER_MARGIN, type GameState } from "../sim/state.ts";
 import { LAYER } from "./stage.ts";
@@ -91,7 +91,7 @@ export function createDebugOverlay(): DebugOverlay {
       showEnemies(
         state.enemies
           .filter((enemy) => enemy.state !== "waiting")
-          .map((enemy) => ({ x: enemy.x, y: enemy.y, radius: ANT.radius })),
+          .map((enemy) => ({ x: enemy.x, y: enemy.y, radius: bodyOf(enemy.kind).radius })),
       );
       showDrops(state.drops);
       showSeeds(state.seeds);

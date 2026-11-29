@@ -53,7 +53,13 @@ export function Overlay({
       {info.screen !== "title" && <Hud hud={info.hud} />}
       {info.screen !== "title" && <Score score={info.hud.score} />}
       {info.screen !== "title" && <LevelToast level={info.hud.level} weapon={info.hud.weapon} />}
-      {info.screen === "title" && <TitleScreen onStart={game.start} />}
+      {info.screen === "title" && (
+        <TitleScreen
+          enemies={info.enemies}
+          onEnemiesChange={game.setEnemies}
+          onStart={game.start}
+        />
+      )}
       {info.screen === "paused" && <PauseScreen onResume={game.resume} onQuit={game.quit} />}
       {(info.screen === "won" || info.screen === "lost") && (
         <EndScreen

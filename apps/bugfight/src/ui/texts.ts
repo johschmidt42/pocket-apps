@@ -27,6 +27,10 @@ const ENGLISH = {
   // The title and the menus.
   tagline: "Seven spots. Zero mercy.",
   start: "Start",
+  enemies: "Enemies",
+  enemyAnts: "Ants",
+  enemyMosquitoes: "Mosquitoes",
+  enemyBoth: "Both",
   controls: "Mouse: fly · Left click: fire · 1 and 2: switch weapon · Esc: pause",
   pause: "Paused",
   resume: "Resume",
@@ -85,6 +89,10 @@ export type Texts = typeof ENGLISH;
 const GERMAN: Texts = {
   tagline: "Sieben Punkte. Null Gnade.",
   start: "Start",
+  enemies: "Gegner",
+  enemyAnts: "Ameisen",
+  enemyMosquitoes: "Mücken",
+  enemyBoth: "Beide",
   controls: "Maus: fliegen · Linke Taste: Waffe · 1 und 2: Waffe wechseln · Esc: Pause",
   pause: "Pause",
   resume: "Weiter",

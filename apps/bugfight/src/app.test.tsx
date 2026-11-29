@@ -165,6 +165,30 @@ describe("bugfight", () => {
     expect(screen.queryByRole("complementary", { name: "Debug" })).not.toBeInTheDocument();
   });
 
+  it("lets the player choose the enemies on the title", async () => {
+    window.history.replaceState(null, "", "?debug");
+    const { user } = setup();
+    const panel = await screen.findByRole("complementary", { name: "Debug" });
+    const choice = screen.getByRole("radiogroup", { name: "Enemies" });
+    expect(choice).toBeVisible();
+    expect(screen.getByRole("radio", { name: "Ants" })).toBeChecked();
+    expect(panel).toHaveTextContent("Enemies40");
+
+    await user.click(screen.getByRole("radio", { name: "Mosquitoes" }));
+    expect(screen.getByRole("radio", { name: "Mosquitoes" })).toBeChecked();
+    expect(panel).toHaveTextContent("Enemies16");
+    await user.click(screen.getByRole("radio", { name: "Both" }));
+    expect(panel).toHaveTextContent("Enemies38");
+    // A click on the choice that is on keeps it.
+    await user.click(screen.getByRole("radio", { name: "Both" }));
+    expect(screen.getByRole("radio", { name: "Both" })).toBeChecked();
+
+    // The choice is only on the title.
+    await user.click(screen.getByRole("button", { name: "Start" }));
+    await lives(7);
+    expect(screen.queryByRole("radiogroup", { name: "Enemies" })).not.toBeInTheDocument();
+  });
+
   it("reads the options from the address", async () => {
     window.history.replaceState(null, "", "?debug&weapon=spray&spots=3");
     const { user } = setup();
@@ -207,6 +231,8 @@ describe("the language", () => {
     expect(screen.getByRole("main")).toHaveAttribute("lang", "de");
     expect(screen.getByText("Sieben Punkte. Null Gnade.")).toBeVisible();
     expect(screen.getByRole("radiogroup", { name: "Sprache" })).toBeVisible();
+    expect(screen.getByRole("radiogroup", { name: "Gegner" })).toBeVisible();
+    expect(screen.getByRole("radio", { name: "Mücken" })).toBeVisible();
 
     // A click on the language that is already on changes nothing.
     await user.click(screen.getByRole("radio", { name: "DE – Deutsch" }));

@@ -9,11 +9,12 @@ import type {
   ShaderMaterial,
 } from "three";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { WAVES } from "../content/waves.ts";
 import { createBot } from "../sim/bot.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { FIELD, TICK_SECONDS } from "../sim/field.ts";
 import { NO_INPUT } from "../sim/input.ts";
-import { createState, type GameState } from "../sim/state.ts";
+import { createState, type GameState, type Mosquito } from "../sim/state.ts";
 import { step } from "../sim/step.ts";
 import { webglViewFactory, type View } from "./view.ts";
 
@@ -286,6 +287,50 @@ describe("the picture of the game", () => {
     // After some time with no new death, only the living ants and Seven have a figure.
     show(view, state, 1);
     expect(figures(scene)).toHaveLength(state.enemies.length + 1);
+  });
+
+  it("turns each mosquito so that its sting points at its target", () => {
+    const { view, scene } = createView();
+    const state = createState(1, WAVES.mosquitoes);
+    state.player.immortal = true;
+    const mosquito = state.enemies.find((enemy): enemy is Mosquito => enemy.kind === "mosquito")!;
+    /** The direction of the sting of the figure on the screen, as a vector. */
+    const stingOf = () => {
+      const figure = figures(scene).find((one) => one.getObjectByName("sting"))!;
+      const angle = figure.rotation.z + Math.PI / 2;
+      return { x: Math.cos(angle), y: Math.sin(angle) };
+    };
+    const ticks = (count: number) => {
+      for (let tick = 0; tick < count; tick++) step(state, NO_INPUT);
+    };
+    // Only one mosquito: the figures of the others do not matter here.
+    state.enemies = [mosquito];
+
+    ticks(200);
+    show(view, state, 1);
+    // The figure turned to Seven, slowly, in the time of the pictures.
+    expect(stingOf().x).toBeCloseTo(mosquito.aimX, 1);
+    expect(stingOf().y).toBeCloseTo(mosquito.aimY, 1);
+
+    // In the attack, the figure turns at once to its fixed direction.
+    mosquito.state = "diving";
+    mosquito.aimX = 1;
+    mosquito.aimY = 0;
+    view.update(state, { seconds: 0.01, alpha: 1, events: [], hitAreas: false });
+    expect(stingOf().x).toBeCloseTo(1, 5);
+
+    // A dead mosquito keeps its direction while it dies. The sim removes it in the tick of its death.
+    state.enemies = [];
+    view.update(state, {
+      seconds: 0.05,
+      alpha: 1,
+      events: [{ type: "enemy-died", id: mosquito.id, x: mosquito.x, y: mosquito.y }],
+      hitAreas: false,
+    });
+    view.update(state, { seconds: 0.05, alpha: 1, events: [], hitAreas: false });
+    expect(stingOf().x).toBeCloseTo(1, 5);
+    show(view, state, 1);
+    expect(figures(scene)).toHaveLength(1);
   });
 
   it("makes particles for a death and removes them after a moment", () => {

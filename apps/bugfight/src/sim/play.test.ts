@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { FIRST_WAVE, WAVES, type Wave } from "../content/waves.ts";
 import type { WeaponName } from "../content/weapons.ts";
 import { createBot } from "./bot.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
@@ -12,8 +13,9 @@ function play(
   input: (state: GameState) => Input,
   mostSeconds: number,
   weapon: WeaponName = "seeds",
+  wave: Wave = FIRST_WAVE,
 ) {
-  const state = createState(seed);
+  const state = createState(seed, wave);
   state.player.weapon = weapon;
   while (state.over === null && state.tick < mostSeconds * TICKS_PER_SECOND) {
     step(state, input(state));
@@ -32,6 +34,37 @@ test.each(GAMES)("the bot wins the first wave with $weapon (seed $seed)", ({ wea
   // The wave is not over at once, and it does not take forever.
   expect(seconds).toBeGreaterThan(8);
   expect(seconds).toBeLessThan(120);
+});
+
+const WEAPON_SEEDS = (["seeds", "spray"] satisfies WeaponName[]).flatMap((weapon) =>
+  [1, 2, 3].map((seed) => ({ weapon, seed })),
+);
+
+test.each(WEAPON_SEEDS)(
+  "the bot wins against the mosquitoes with $weapon (seed $seed) and gets out of the way of each sting",
+  ({ weapon, seed }) => {
+    const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.mosquitoes);
+    expect(state.over).toBe("won");
+    expect(state.player.spots).toBe(7);
+    expect(seconds).toBeGreaterThan(5);
+    expect(seconds).toBeLessThan(120);
+  },
+);
+
+test.each(WEAPON_SEEDS)(
+  "the bot wins against ants and mosquitoes with $weapon (seed $seed)",
+  ({ weapon, seed }) => {
+    const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.both);
+    expect(state.over).toBe("won");
+    expect(state.player.spots).toBeGreaterThan(0);
+    expect(seconds).toBeGreaterThan(8);
+    expect(seconds).toBeLessThan(120);
+  },
+);
+
+test("a player that does nothing loses against the mosquitoes too", () => {
+  const { state } = play(1, () => NO_INPUT, 900, "seeds", WAVES.mosquitoes);
+  expect(state.over).toBe("lost");
 });
 
 test("a player that does nothing loses", () => {

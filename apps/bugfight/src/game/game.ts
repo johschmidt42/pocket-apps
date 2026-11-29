@@ -1,5 +1,5 @@
 import { levelOf } from "../content/tuning.ts";
-import { FIRST_WAVE } from "../content/waves.ts";
+import { ENEMY_CHOICES, WAVES, type EnemyChoice, type Wave } from "../content/waves.ts";
 import type { WeaponName } from "../content/weapons.ts";
 import type { View } from "../render/view.ts";
 import { createBot } from "../sim/bot.ts";
@@ -7,6 +7,7 @@ import type { SimEvent } from "../sim/events.ts";
 import { TICK_SECONDS } from "../sim/field.ts";
 import { NO_INPUT } from "../sim/input.ts";
 import { createState } from "../sim/state.ts";
+import { isOneOf } from "@pocket-apps/core/one-of";
 import { step } from "../sim/step.ts";
 import { createControls, type PointerMode } from "./controls.ts";
 import { nextScreen, type FlowEvent, type Screen } from "./flow.ts";
@@ -53,6 +54,8 @@ export type GameInfo = {
   /** Debug: nothing can hurt Seven. */
   immortal: boolean;
   timeFactor: number;
+  /** The enemies of the next game. The player chooses them on the title screen. */
+  enemies: EnemyChoice;
   hud: Hud;
   stats: Stats;
 };
@@ -68,6 +71,8 @@ export type Game = {
   resume: () => void;
   /** Ends the game and shows the title. */
   quit: () => void;
+  /** Chooses the enemies. Only on the title screen. */
+  setEnemies: (enemies: EnemyChoice) => void;
   toggleDebug: () => void;
   setHitAreas: (visible: boolean) => void;
   setTimeFactor: (factor: number) => void;
@@ -95,10 +100,12 @@ export type GameOptions = {
   /** The bot plays in place of the player. */
   bot?: boolean;
   /**
-   * The number of rows of the wave, from 1 to the rows of the full wave. A small wave is much less
+   * The number of rows of ants, from 1 to the rows of the full wave. A small wave is much less
    * work for a computer with no graphics card. The browser tests use it.
    */
   rows?: number;
+  /** The enemies at the start. */
+  enemies?: EnemyChoice;
 };
 
 /** The debug panel gets new numbers after this time. */
@@ -123,7 +130,10 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
   return Number.isFinite(value) ? value : undefined;
 }
 
-/** Reads the options from the address: `?debug`, `?hit`, `?level=5`, `?weapon=spray`, `?spots=1`, `?rows=1`, `?bot`. */
+/**
+ * Reads the options from the address: `?debug`, `?hit`, `?level=5`, `?weapon=spray`, `?spots=1`, `?rows=1`, `?bot`,
+ * `?enemies=mosquitoes`.
+ */
 export function readOptions(search: string): GameOptions {
   const query = new URLSearchParams(search);
   const options: GameOptions = {
@@ -139,7 +149,16 @@ export function readOptions(search: string): GameOptions {
   if (spots !== undefined) options.spots = spots;
   const weapon = query.get("weapon");
   if (weapon === "spray" || weapon === "seeds") options.weapon = weapon;
+  const enemies = query.get("enemies");
+  if (enemies !== null && isOneOf(ENEMY_CHOICES, enemies)) options.enemies = enemies;
   return options;
+}
+
+/** The wave for a choice of enemies. The option `rows` makes the block of ants smaller. */
+function waveOf(enemies: EnemyChoice, rows: number | undefined): Wave {
+  const wave = WAVES[enemies];
+  if (rows === undefined || wave.rows === 0) return wave;
+  return { ...wave, rows: Math.min(Math.max(Math.round(rows), 1), wave.rows) };
 }
 
 /** Starts the picture loop. `createView` makes the picture in `container`. Tests give a fake. */
@@ -151,13 +170,8 @@ export function createGame(
   const view = createView(container);
   /** Each game has another seed. Thus the ants spit at other moments. */
   let games = 1;
-  const wave =
-    options.rows === undefined
-      ? FIRST_WAVE
-      : {
-          ...FIRST_WAVE,
-          rows: Math.min(Math.max(Math.round(options.rows), 1), FIRST_WAVE.rows),
-        };
+  let enemies: EnemyChoice = options.enemies ?? "ants";
+  let wave = waveOf(enemies, options.rows);
   const state = createState(games, wave);
   /** Each game starts with this level of the fire power. */
   const startLevel = levelOf(options.level ?? 1);
@@ -201,6 +215,7 @@ export function createGame(
     hitAreas,
     immortal: state.player.immortal,
     timeFactor: debugFactor,
+    enemies,
     hud: readHud(),
     stats: {
       picturesPerSecond,
@@ -330,6 +345,13 @@ export function createGame(
       if (nextScreen(screen, "quit") === screen) return;
       newGame();
       change("quit");
+    },
+    setEnemies(next) {
+      if (screen !== "title" || next === enemies) return;
+      enemies = next;
+      wave = waveOf(enemies, options.rows);
+      newGame();
+      publish();
     },
     toggleDebug() {
       debug = !debug;

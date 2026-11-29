@@ -1,9 +1,11 @@
 /**
- * A wave as data: a block of enemies of one kind. They fly in from the two top corners,
- * take their places in the block, and the block moves to the left and to the right.
+ * A wave as data: a block of flying ants and some squads of mosquitoes.
+ * The ants fly in from the two top corners, take their places in the block, and the block moves
+ * to the left and to the right. The mosquitoes come in from the top edge and float in their squads.
  * All lengths are in field units, all times in seconds.
  */
 export type Wave = {
+  /** The block of ants. A wave with no ants has 0 rows. */
   columns: number;
   rows: number;
   /** The distance between two places of the block. */
@@ -18,6 +20,10 @@ export type Wave = {
   entrySeconds: number;
   /** The enemies of one corner start one after the other, with this time between two of them. */
   entryGapSeconds: number;
+  /** The number of squads of mosquitoes. 0 for a wave with no mosquitoes. */
+  squads: number;
+  /** The height of the top row of each squad. */
+  squadTop: number;
 };
 
 /** The wave of the prototype: 40 flying ants in 4 rows of 10. */
@@ -31,4 +37,20 @@ export const FIRST_WAVE: Wave = {
   swaySeconds: 6,
   entrySeconds: 2.2,
   entryGapSeconds: 0.12,
+  squads: 0,
+  squadTop: 300,
+};
+
+/** The enemies that the player can choose on the title screen of the demo. */
+export const ENEMY_CHOICES = ["ants", "mosquitoes", "both"] as const;
+
+export type EnemyChoice = (typeof ENEMY_CHOICES)[number];
+
+/** The wave for each choice. */
+export const WAVES: Record<EnemyChoice, Wave> = {
+  ants: FIRST_WAVE,
+  // 16 mosquitoes in 4 squads.
+  mosquitoes: { ...FIRST_WAVE, rows: 0, squads: 4, squadTop: 300 },
+  // 30 ants, and 2 squads of mosquitoes over the block.
+  both: { ...FIRST_WAVE, rows: 3, top: 280, squads: 2, squadTop: 395 },
 };

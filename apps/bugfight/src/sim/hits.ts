@@ -1,4 +1,4 @@
-import { ANT } from "../content/enemies.ts";
+import { bodyOf } from "../content/enemies.ts";
 import { CAPSULE, GAS_HITS_PER_SECOND, PLAYER } from "../content/tuning.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
@@ -37,7 +37,13 @@ export function gasHits(state: GameState, events: SimEvent[]): void {
     if (enemy.gasTicks > 0) enemy.gasTicks -= 1;
     if (enemy.state !== "waiting" && enemy.gasTicks === 0) {
       const puff = state.puffs.find((candidate) =>
-        touch(candidate.x, candidate.y, enemy.x, enemy.y, candidate.radius + ANT.radius),
+        touch(
+          candidate.x,
+          candidate.y,
+          enemy.x,
+          enemy.y,
+          candidate.radius + bodyOf(enemy.kind).radius,
+        ),
       );
       if (puff !== undefined) {
         enemy.gasTicks = pause;
@@ -57,7 +63,7 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
     const index = state.enemies.findIndex(
       (enemy) =>
         enemy.state !== "waiting" &&
-        touch(seed.x, seed.y, enemy.x, enemy.y, seed.radius + ANT.radius),
+        touch(seed.x, seed.y, enemy.x, enemy.y, seed.radius + bodyOf(enemy.kind).radius),
     );
     const enemy = state.enemies[index];
     if (enemy === undefined) {
@@ -77,7 +83,7 @@ export function checkWon(state: GameState, events: SimEvent[]): void {
   events.push({ type: "wave-cleared" });
 }
 
-/** A drop or the body of an enemy hurts Seven: he loses one spot. Without spots, the game is lost. */
+/** A drop or the body of an enemy (for example the sting of a mosquito) hurts Seven: he loses one spot. Without spots, the game is lost. */
 export function playerHits(state: GameState, events: SimEvent[]): void {
   const { player } = state;
   if (state.over !== null) return;
@@ -93,7 +99,13 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   const body = state.enemies.some(
     (enemy) =>
       enemy.state !== "waiting" &&
-      touch(enemy.x, enemy.y, player.x, player.y, ANT.radius * BODY_PART + PLAYER_HIT_RADIUS),
+      touch(
+        enemy.x,
+        enemy.y,
+        player.x,
+        player.y,
+        bodyOf(enemy.kind).radius * BODY_PART + PLAYER_HIT_RADIUS,
+      ),
   );
   if (drop === -1 && !body) return;
 

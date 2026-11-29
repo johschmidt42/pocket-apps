@@ -1,27 +1,46 @@
-import { ANT } from "../content/enemies.ts";
+import { ANT, MOSQUITO } from "../content/enemies.ts";
 import type { Wave } from "../content/waves.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
 import { random } from "./random.ts";
-import type { Enemy, GameState } from "./state.ts";
+import type { Ant, Enemy, GameState, Mosquito } from "./state.ts";
 
 type Point = { x: number; y: number };
 
-/** The corner out of the field from which an enemy comes. */
+/** The places of the mosquitoes in a squad, relative to the top center of the squad: two rows of two. */
+const SLOTS: Point[] = [
+  { x: -0.5, y: 0 },
+  { x: 0.5, y: 0 },
+  { x: -0.5, y: -1 },
+  { x: 0.5, y: -1 },
+];
+
+/** A mosquito comes in from this height over its place: over the top edge of the field. */
+const ABOVE_FIELD = FIELD.height / 2 + 80;
+
+/** A mosquito that is this far out of the field after an attack turns back. */
+const OUT_OF_FIELD = 80;
+
+/** The corner out of the field from which an ant comes. */
 function cornerOf(side: -1 | 1): Point {
   return { x: side * (FIELD.width / 2 + 120), y: FIELD.height / 2 + 80 };
 }
 
-/** The enemies of a wave at the start: all wait in their corner. */
+function ticksOf(seconds: number): number {
+  return Math.round(seconds * TICKS_PER_SECOND);
+}
+
+/** The enemies of a wave at the start: all wait out of the field. */
 export function createEnemies(wave: Wave): Enemy[] {
   const enemies: Enemy[] = [];
   const half = wave.columns / 2;
   for (let row = 0; row < wave.rows; row++) {
     for (let column = 0; column < wave.columns; column++) {
       const side = column < half ? -1 : 1;
-      // The enemies of one corner start row by row, the outer column first.
+      // The ants of one corner start row by row, the outer column first.
       const order = row * Math.ceil(half) + (side < 0 ? column : wave.columns - 1 - column);
       const corner = cornerOf(side);
       enemies.push({
+        kind: "ant",
         id: enemies.length + 1,
         x: corner.x,
         y: corner.y,
@@ -38,26 +57,66 @@ export function createEnemies(wave: Wave): Enemy[] {
       });
     }
   }
+  for (let squad = 0; squad < wave.squads; squad++) {
+    for (let slot = 0; slot < MOSQUITO.squadSize; slot++) {
+      enemies.push({
+        kind: "mosquito",
+        id: enemies.length + 1,
+        x: 0,
+        y: ABOVE_FIELD,
+        prevX: 0,
+        prevY: ABOVE_FIELD,
+        hitPoints: MOSQUITO.hitPoints,
+        state: "waiting",
+        stateTicks: 0,
+        squad,
+        slot,
+        // At the start, the sting points down.
+        aimX: 0,
+        aimY: -1,
+        delayTicks: ticksOf(squad * MOSQUITO.entryGapSeconds),
+        gasTicks: 0,
+      });
+    }
+  }
   return enemies;
 }
 
-/** The place of an enemy in the block at a tick. The block moves to the left and to the right. */
-export function placeOf(wave: Wave, enemy: Enemy, tick: number): Point {
+/** The place of an ant in the block at a tick. The block moves to the left and to the right. */
+export function placeOf(wave: Wave, ant: Ant, tick: number): Point {
   const sway = Math.sin((2 * Math.PI * tick * TICK_SECONDS) / wave.swaySeconds) * wave.swayDistance;
   return {
-    x: (enemy.column - (wave.columns - 1) / 2) * wave.spacingX + sway,
-    y: wave.top - enemy.row * wave.spacingY,
+    x: (ant.column - (wave.columns - 1) / 2) * wave.spacingX + sway,
+    y: wave.top - ant.row * wave.spacingY,
   };
 }
 
 /**
- * The way from the corner to the place: the enemy dives down into the field, then it climbs to its place.
+ * The place of a mosquito at a tick. The squads share the width of the field.
+ * Each mosquito floats a little around its place, each one in its own rhythm.
+ */
+export function squadPlaceOf(wave: Wave, mosquito: Mosquito, tick: number): Point {
+  const width = FIELD.width * 0.8;
+  const center = ((mosquito.squad + 0.5) / wave.squads - 0.5) * width;
+  const slot = SLOTS[mosquito.slot % SLOTS.length] ?? { x: 0, y: 0 };
+  const time = tick * TICK_SECONDS;
+  return {
+    x: center + slot.x * MOSQUITO.spacingX + Math.sin(time * 0.9 + mosquito.id) * MOSQUITO.floatX,
+    y:
+      wave.squadTop +
+      slot.y * MOSQUITO.spacingY +
+      Math.sin(time * 1.7 + mosquito.id * 1.3) * MOSQUITO.floatY,
+  };
+}
+
+/**
+ * The way of an ant from the corner to the place: the ant dives down into the field, then it climbs to its place.
  * `part` goes from 0 (corner) to 1 (place). The way is a Bezier curve with two control points.
  */
-function entryPoint(enemy: Enemy, place: Point, part: number): Point {
-  const start = cornerOf(enemy.side);
-  const dive = { x: enemy.side * 450, y: -480 };
-  const climb = { x: place.x - enemy.side * 150, y: place.y - 380 };
+function entryPoint(ant: Ant, place: Point, part: number): Point {
+  const start = cornerOf(ant.side);
+  const dive = { x: ant.side * 450, y: -480 };
+  const climb = { x: place.x - ant.side * 150, y: place.y - 380 };
   const rest = 1 - part;
   const a = rest * rest * rest;
   const b = 3 * rest * rest * part;
@@ -69,62 +128,156 @@ function entryPoint(enemy: Enemy, place: Point, part: number): Point {
   };
 }
 
-/** Moves each enemy for one tick, and lets enemies in the formation spit. */
-export function moveEnemies(state: GameState): void {
-  const { wave } = state;
-  const entryTicks = Math.round(wave.entrySeconds * TICKS_PER_SECOND);
-  const spitTicks = Math.round(ANT.spit.seconds * TICKS_PER_SECOND);
-  const leaveTick = Math.round(ANT.spit.leaveSeconds * TICKS_PER_SECOND);
-  const spitChance = TICK_SECONDS / ANT.spit.everySeconds;
+function setState<T extends Enemy>(enemy: T, state: T["state"]): void {
+  enemy.state = state;
+  enemy.stateTicks = 0;
+}
 
+/** Moves one ant for one tick. An ant in the formation can start to spit. */
+function moveAnt(state: GameState, ant: Ant): void {
+  const { wave } = state;
+  const place = placeOf(wave, ant, state.tick);
+
+  if (ant.state === "waiting") {
+    if (ant.stateTicks < ant.delayTicks) return;
+    setState(ant, "entering");
+  }
+  if (ant.state === "entering") {
+    const entryTicks = ticksOf(wave.entrySeconds);
+    // Fast at first, slow at the end.
+    const rest = 1 - Math.min(ant.stateTicks / entryTicks, 1);
+    const point = entryPoint(ant, place, 1 - rest * rest);
+    ant.x = point.x;
+    ant.y = point.y;
+    if (ant.stateTicks >= entryTicks) setState(ant, "formation");
+    return;
+  }
+
+  ant.x = place.x;
+  ant.y = place.y;
+  if (ant.state === "formation") {
+    if (state.over === null && random(state) < TICK_SECONDS / ANT.spit.everySeconds) {
+      setState(ant, "spitting");
+    }
+    return;
+  }
+  if (ant.stateTicks === ticksOf(ANT.spit.leaveSeconds)) {
+    const y = ant.y - ANT.radius * 0.6;
+    state.drops.push({
+      x: ant.x,
+      y,
+      prevX: ant.x,
+      prevY: y,
+      speedY: -ANT.spit.speed,
+      radius: ANT.spit.radius,
+    });
+  }
+  if (ant.stateTicks >= ticksOf(ANT.spit.seconds)) setState(ant, "formation");
+}
+
+/** Turns the sting of a mosquito to Seven. */
+function aimAtPlayer(state: GameState, mosquito: Mosquito): void {
+  const dx = state.player.x - mosquito.x;
+  const dy = state.player.y - mosquito.y;
+  const length = Math.hypot(dx, dy);
+  if (length < 1) return;
+  mosquito.aimX = dx / length;
+  mosquito.aimY = dy / length;
+}
+
+/** Moves one mosquito for one tick. */
+function moveMosquito(state: GameState, mosquito: Mosquito): void {
+  const place = squadPlaceOf(state.wave, mosquito, state.tick);
+  switch (mosquito.state) {
+    case "waiting":
+      if (mosquito.stateTicks < mosquito.delayTicks) return;
+      setState(mosquito, "entering");
+      flyToPlace(state, mosquito, place);
+      return;
+    case "entering":
+    case "returning":
+      flyToPlace(state, mosquito, place);
+      return;
+    case "hovering":
+      mosquito.x = place.x;
+      mosquito.y = place.y;
+      aimAtPlayer(state, mosquito);
+      return;
+    case "aiming":
+      mosquito.x = place.x;
+      mosquito.y = place.y;
+      aimAtPlayer(state, mosquito);
+      if (mosquito.stateTicks >= ticksOf(MOSQUITO.aimSeconds)) setState(mosquito, "warning");
+      return;
+    case "warning":
+      // The mosquito holds still and blinks. Its direction is fixed.
+      if (mosquito.stateTicks >= ticksOf(MOSQUITO.warnSeconds)) setState(mosquito, "diving");
+      return;
+    case "diving": {
+      const way = MOSQUITO.diveSpeed * TICK_SECONDS;
+      mosquito.x += mosquito.aimX * way;
+      mosquito.y += mosquito.aimY * way;
+      const out =
+        Math.abs(mosquito.x) > FIELD.width / 2 + OUT_OF_FIELD ||
+        Math.abs(mosquito.y) > FIELD.height / 2 + OUT_OF_FIELD;
+      if (out) {
+        // It comes back from the top edge, over its place.
+        setState(mosquito, "returning");
+        mosquito.x = place.x;
+        mosquito.y = ABOVE_FIELD;
+        mosquito.prevX = mosquito.x;
+        mosquito.prevY = mosquito.y;
+      }
+      return;
+    }
+  }
+}
+
+/** The way from the top edge down to the place: fast at first, slow at the end. */
+function flyToPlace(state: GameState, mosquito: Mosquito, place: Point): void {
+  const entryTicks = ticksOf(MOSQUITO.entrySeconds);
+  const rest = 1 - Math.min(mosquito.stateTicks / entryTicks, 1);
+  const part = 1 - rest * rest;
+  mosquito.x = place.x;
+  mosquito.y = ABOVE_FIELD + (place.y - ABOVE_FIELD) * part;
+  aimAtPlayer(state, mosquito);
+  if (mosquito.stateTicks >= entryTicks) setState(mosquito, "hovering");
+}
+
+/**
+ * The squads of mosquitoes attack one after the other. When it is time, all mosquitoes of the next squad
+ * that are at their place start to aim. A squad with no mosquito at its place lets the next squad go.
+ */
+function startAttacks(state: GameState): void {
+  const { attack, wave } = state;
+  if (wave.squads === 0 || state.over !== null) return;
+  attack.ticks -= 1;
+  if (attack.ticks > 0) return;
+  for (let tried = 0; tried < wave.squads; tried++) {
+    const squad = (attack.squad + tried) % wave.squads;
+    const ready = state.enemies.filter(
+      (enemy): enemy is Mosquito =>
+        enemy.kind === "mosquito" && enemy.squad === squad && enemy.state === "hovering",
+    );
+    if (ready.length === 0) continue;
+    for (const mosquito of ready) setState(mosquito, "aiming");
+    attack.squad = (squad + 1) % wave.squads;
+    attack.ticks = ticksOf(MOSQUITO.attackEverySeconds);
+    return;
+  }
+  // No squad is ready: try again soon.
+  attack.ticks = ticksOf(0.25);
+}
+
+/** Moves each enemy for one tick. Ants in the formation spit, and squads of mosquitoes attack. */
+export function moveEnemies(state: GameState): void {
+  startAttacks(state);
   for (const enemy of state.enemies) {
     enemy.prevX = enemy.x;
     enemy.prevY = enemy.y;
     enemy.stateTicks += 1;
-    const place = placeOf(wave, enemy, state.tick);
-
-    if (enemy.state === "waiting") {
-      if (enemy.stateTicks < enemy.delayTicks) continue;
-      enemy.state = "entering";
-      enemy.stateTicks = 0;
-    }
-    if (enemy.state === "entering") {
-      // Fast at first, slow at the end.
-      const rest = 1 - Math.min(enemy.stateTicks / entryTicks, 1);
-      const point = entryPoint(enemy, place, 1 - rest * rest);
-      enemy.x = point.x;
-      enemy.y = point.y;
-      if (enemy.stateTicks >= entryTicks) {
-        enemy.state = "formation";
-        enemy.stateTicks = 0;
-      }
-      continue;
-    }
-
-    enemy.x = place.x;
-    enemy.y = place.y;
-    if (enemy.state === "formation") {
-      if (state.over === null && random(state) < spitChance) {
-        enemy.state = "spitting";
-        enemy.stateTicks = 0;
-      }
-      continue;
-    }
-    if (enemy.stateTicks === leaveTick) {
-      const y = enemy.y - ANT.radius * 0.6;
-      state.drops.push({
-        x: enemy.x,
-        y,
-        prevX: enemy.x,
-        prevY: y,
-        speedY: -ANT.spit.speed,
-        radius: ANT.spit.radius,
-      });
-    }
-    if (enemy.stateTicks >= spitTicks) {
-      enemy.state = "formation";
-      enemy.stateTicks = 0;
-    }
+    if (enemy.kind === "ant") moveAnt(state, enemy);
+    else moveMosquito(state, enemy);
   }
 }
 

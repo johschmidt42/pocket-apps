@@ -4,7 +4,7 @@ Bugfight is a shoot 'em up for the PC. A ladybug with the name Seven fights swar
 
 This document holds each design decision and its reason. We decide one topic after the other. We write code only for topics that have a decision.
 
-- **Status:** version 5.0 of the app. It has one wave, two weapons with a fire power that grows, the effects, pollen with a score, a cockpit as the display, a painted garden as the background, and English and German texts. Sound and more waves wait: the user wants the demo and its feel complete first.
+- **Status:** version 6.0 of the app. It has one wave with a choice of the enemies (ants, mosquitoes or both), two weapons with a fire power that grows, the effects, pollen with a score, a cockpit as the display, a painted garden as the background, and English and German texts. Sound and more waves wait: the user wants the demo and its feel complete first.
 - **Repository:** pocket-apps is a monorepo of small web apps. Each app is in `apps/<name>` and builds into one HTML file. `AGENTS.md` in the repository root has the rules for apps. Two apps are examples in this document: `attraktor` (a 3D picture with three.js) and `trainingsbuch` (a workout log with animated figures).
 - **Place:** the app is in `apps/bugfight/`. It began as a prototype in `prototypes/bugfight/` on the git branch `prototype/bugfight`. That branch is never merged into `main`. It keeps the tools that the app does not need: the model viewer, the frames tool and the balance tool (see topic 14). Use it as the workshop for new figures, then copy the files of a figure into the app.
 - **Reference game:** the series Chicken Invaders gives the game feel. We use the rules of the genre (waves, free flight, growing fire power). We do not copy names, figures, pictures, sounds or wave layouts. All content of Bugfight is our own.
@@ -278,11 +278,33 @@ Gas is different from a bullet. This makes Bugfight its own game:
 ## 9. Enemies and waves
 
 - A kind of enemy is data in `content/`: figure, size, hit points, behavior, attack.
-- A wave is data too (`src/content/waves.ts`): the size of the block, the distances, how the block moves, the times of the entry. Version 1.0 has one wave of one kind of enemy. Thus the kind of the enemy and the curve of the entry are still in the code of `src/sim/enemies.ts`. They become data with the second wave: then a new wave must be a new data object, not new code.
+- A wave is data too (`src/content/waves.ts`): the size of the block, the distances, how the block moves, the times of the entry. Since version 6.0, a wave is a block of ants and a number of squads of mosquitoes. A new wave of these two kinds is a new data object. The behavior of each kind (the entry, the attack) is code in `src/sim/enemies.ts`: a new kind of enemy needs new code there.
 - The prototype wave: 40 flying ants in 4 rows of 10. They come in on two curves from the top corners, take their places, then move left and right as one block. Single ants spit a drop of acid straight down.
 - On its way in, an ant dives deep into the field, down to the height where Seven flies. The player must get out of its way: the body of an ant hurts Seven too.
 - An ant has 8 hit points: 1.3 seconds in the gas, or 1 cherry stone. The first numbers were 0.8 second and 2 stones. The user found the gas too strong and the "Kernspucker" much too weak. Each ant in the block spits one time in 30 seconds on average. Thus a full block spits more than a small rest.
-- A hit costs Seven one spot. Then nothing can hurt him for 1.5 seconds, and he blinks. Without spots, the game is lost. The game is won when the last ant is dead.
+- A hit costs Seven one spot. Then nothing can hurt him for 1.5 seconds, and he blinks. Without spots, the game is lost. The game is won when the last enemy is dead.
+
+### The mosquito (built in version 6.0)
+
+The user asked for a second enemy: mosquitoes that attack with their sting. Some mosquitoes aim at Seven, blink, and then fly with the sting first in a straight line at him.
+
+- **Look:** a tiger mosquito with black and white stripes, long thin legs, two narrow wings and a light sting, as a needle. The stripes and the dark body differ clearly from the red ants. The sting is light, so that the player sees where it points.
+- **Seen from above:** the ant hangs upright and shows its face. A mosquito that flies with its sting first must show the direction of the sting in the plane of the screen. Thus the figure is seen from above (`src/models/mosquito.ts`), and the view turns the whole figure to its target. No pose moves its top part.
+- **Squads:** 4 mosquitoes form a squad. The squads float over the field and share its width. Each mosquito floats a little around its place, each in its own rhythm.
+- **The attack:** one squad after the other, each 2.5 seconds, the first after 2.5 seconds. The whole squad attacks together. Each mosquito aims from its own place, so the paths cross near Seven, and he must get out of the cross.
+  1. Aim, 0.9 second: the sting follows Seven. The mosquito pulls in its legs.
+  2. Warn, 0.5 second: it blinks white. Its direction is fixed now. This is the moment for the player to get out of the way.
+  3. Sting: it flies straight in the fixed direction at 1150 units per second, until it is out of the field.
+  4. Back: it comes in from the top edge to its place.
+- **Numbers:** 12 hit points (2 cherry stones at level 1, one from level 4; about 1.8 seconds in the gas). The first try with 4 hit points was too easy: the bot shot all 16 mosquitoes in 8 seconds, before they could attack.
+- **A squad that is not at its place** (on its way back) lets the next squad attack. After the end of a game, no new attack starts.
+- The bot gets out of the way of each sting: it moves to the side of the path of a mosquito that blinks or stings. With it, a unit test proves that both new waves are possible. The bot needs about 11 seconds for the mosquitoes with the "Kernspucker" and 25 with the gas, and 19 to 38 seconds for both together.
+
+### The choice of the enemies (built in version 6.0)
+
+- For the demo, the title screen has a choice: "Ants" (the block of 40), "Mosquitoes" (4 squads, 16 mosquitoes) and "Both" (30 ants in 3 rows, and 2 squads over the block).
+- A wave is data (`src/content/waves.ts`): a block of ants (0 rows for none) and a number of squads. `WAVES` has the wave for each choice.
+- The choice stays for the next games until the player changes it on the title. The address option `?enemies=mosquitoes` sets it at the start. `?rows=1` makes only the block of ants smaller.
 - Ants fly because winged ants are real. Their attack is formic acid, which is real too.
 
 ## 10. Bosses and 11. Progression
@@ -386,7 +408,7 @@ Tools:
 | `pnpm check`                 | Typecheck, lint, format check and unit tests of the repository.                  |
 | `pnpm e2e`                   | Build all apps and run the browser tests. `e2e/bugfight.spec.ts` tests the game. |
 
-Options in the address: `?debug` opens the debug panel, `?hit` shows the hit areas, `?level=5` sets the level of the fire power, `?weapon=spray` starts with the gas spray, `?spots=1` sets the spots of Seven, `?rows=1` makes the wave smaller, `?bot` lets the bot play.
+Options in the address: `?debug` opens the debug panel, `?hit` shows the hit areas, `?level=5` sets the level of the fire power, `?weapon=spray` starts with the gas spray, `?spots=1` sets the spots of Seven, `?rows=1` makes the block of ants smaller, `?enemies=mosquitoes` (or `ants`, `both`) chooses the enemies, `?bot` lets the bot play.
 
 The model viewer, the frames tool (`tools/frames.mjs`) and the balance tool (`tools/balance.ts`) are on the branch `prototype/bugfight`, in `prototypes/bugfight/`. Its `DESIGN.md` says how to run them.
 

@@ -55,7 +55,9 @@ describe("the options in the address", () => {
   });
 
   it("come from the query", () => {
-    expect(readOptions("?debug&hit&bot&level=5&spots=1&rows=2&weapon=spray")).toEqual({
+    expect(
+      readOptions("?debug&hit&bot&level=5&spots=1&rows=2&weapon=spray&enemies=mosquitoes"),
+    ).toEqual({
       debug: true,
       hitAreas: true,
       bot: true,
@@ -63,9 +65,10 @@ describe("the options in the address", () => {
       spots: 1,
       rows: 2,
       weapon: "spray",
+      enemies: "mosquitoes",
     });
-    // An unknown weapon and a value that is no number are no options.
-    expect(readOptions("?weapon=laser&level=abc&spots=&rows=x")).toEqual({
+    // An unknown weapon or enemy and a value that is no number are no options.
+    expect(readOptions("?weapon=laser&level=abc&spots=&rows=x&enemies=wasps")).toEqual({
       debug: false,
       hitAreas: false,
       bot: false,
@@ -230,6 +233,36 @@ describe("the game", () => {
     const { state } = setup({ rows: 99 });
     await vi.waitFor(() => {
       expect(state().enemies).toHaveLength(40);
+    });
+  });
+
+  it("lets the player choose the enemies on the title, and keeps them for the next game", async () => {
+    const { game, state, view } = setup();
+    expect(game.info().enemies).toBe("ants");
+    game.setEnemies("mosquitoes");
+    expect(game.info().enemies).toBe("mosquitoes");
+    expect(view.reset).toHaveBeenCalledOnce();
+    // The same choice again changes nothing.
+    game.setEnemies("mosquitoes");
+    expect(view.reset).toHaveBeenCalledOnce();
+
+    game.start();
+    await untilTick(state, 3);
+    expect(state().enemies.every((enemy) => enemy.kind === "mosquito")).toBe(true);
+    // During the game, the choice does not change.
+    game.setEnemies("ants");
+    expect(game.info().enemies).toBe("mosquitoes");
+  });
+
+  it("starts with the enemies of the option, and the rows make only the block of ants smaller", async () => {
+    const both = setup({ enemies: "both", rows: 1 });
+    await vi.waitFor(() => {
+      expect(both.state().enemies).toHaveLength(10 + 8);
+    });
+    game?.dispose();
+    const mosquitoes = setup({ enemies: "mosquitoes", rows: 1 });
+    await vi.waitFor(() => {
+      expect(mosquitoes.state().enemies).toHaveLength(16);
     });
   });
 

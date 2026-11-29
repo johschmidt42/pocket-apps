@@ -1,8 +1,9 @@
+import { MOSQUITO } from "../content/enemies.ts";
 import { PLAYER } from "../content/tuning.ts";
 import { SEED_SHOOTER, type WeaponName } from "../content/weapons.ts";
 import { FIRST_WAVE, type Wave } from "../content/waves.ts";
 import { createEnemies } from "./enemies.ts";
-import { FIELD } from "./field.ts";
+import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 
 /** Seven, the ladybug of the player. */
 export type Player = {
@@ -67,14 +68,25 @@ export type Seed = {
   damage: number;
 };
 
-/** One enemy of the wave. */
-export type Enemy = {
+/** What all enemies have. */
+type EnemyBase = {
   id: number;
   x: number;
   y: number;
   prevX: number;
   prevY: number;
   hitPoints: number;
+  /** The ticks since the state began. */
+  stateTicks: number;
+  /** It starts after this number of ticks. */
+  delayTicks: number;
+  /** The gas can hurt it again after this number of ticks. */
+  gasTicks: number;
+};
+
+/** A flying ant of the block. */
+export type Ant = EnemyBase & {
+  kind: "ant";
   /**
    * - "waiting": out of the field, before its start.
    * - "entering": on the way from its corner to its place.
@@ -82,18 +94,37 @@ export type Enemy = {
    * - "spitting": at its place, while it spits one drop.
    */
   state: "waiting" | "entering" | "formation" | "spitting";
-  /** The ticks since the state began. */
-  stateTicks: number;
   /** The place in the block. */
   column: number;
   row: number;
   /** The corner from which it comes: -1 is the left one, 1 is the right one. */
   side: -1 | 1;
-  /** It starts after this number of ticks. */
-  delayTicks: number;
-  /** The gas can hurt it again after this number of ticks. */
-  gasTicks: number;
 };
+
+/** A mosquito of a squad. */
+export type Mosquito = EnemyBase & {
+  kind: "mosquito";
+  /**
+   * - "waiting": over the field, before its start.
+   * - "entering": on the way from the top edge to its place.
+   * - "hovering": at its place.
+   * - "aiming": at its place, it turns its sting to Seven.
+   * - "warning": it blinks. Its direction is fixed now.
+   * - "diving": it flies straight in its direction, until it is out of the field.
+   * - "returning": on the way from the top edge back to its place.
+   */
+  state: "waiting" | "entering" | "hovering" | "aiming" | "warning" | "diving" | "returning";
+  /** The number of its squad, from 0. */
+  squad: number;
+  /** Its place in the squad, from 0 to `MOSQUITO.squadSize - 1`. */
+  slot: number;
+  /** The direction of its sting: a vector of length 1. It points at Seven until the mosquito blinks. */
+  aimX: number;
+  aimY: number;
+};
+
+/** One enemy of the wave. */
+export type Enemy = Ant | Mosquito;
 
 /** One drop that an enemy spat. It falls straight down. */
 export type Drop = {
@@ -145,6 +176,8 @@ export type GameState = {
   score: number;
   /** The number of dead enemies since the last weapon capsule. */
   sinceCapsule: number;
+  /** The next attack of the mosquitoes: after `ticks`, the squad `squad` attacks (or the next squad that can). */
+  attack: { ticks: number; squad: number };
   /** `null` while the game runs. */
   over: "won" | "lost" | null;
 };
@@ -184,6 +217,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE): GameState {
     loot: [],
     score: 0,
     sinceCapsule: 0,
+    attack: { ticks: Math.round(MOSQUITO.firstAttackSeconds * TICKS_PER_SECOND), squad: 0 },
     over: null,
   };
 }

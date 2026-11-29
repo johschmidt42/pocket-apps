@@ -1,9 +1,10 @@
 import { Group } from "three";
 import { ant } from "../models/ant.ts";
+import { mosquito } from "../models/mosquito.ts";
 import { clamp } from "../models/pose.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { TICKS_PER_SECOND } from "../sim/field.ts";
-import type { Enemy, GameState } from "../sim/state.ts";
+import type { Ant, Enemy, GameState, Mosquito } from "../sim/state.ts";
 import { createFigureView, type FigureView } from "./figure-view.ts";
 
 /** The pictures of all enemies. */
@@ -16,7 +17,23 @@ export type EnemiesView = {
 };
 
 /** The motion of the figure for each state of the sim. A waiting enemy has no picture. */
-const MOTION = { waiting: "hover", entering: "enter", formation: "hover", spitting: "spit" };
+const ANT_MOTION: Record<Ant["state"], string> = {
+  waiting: "hover",
+  entering: "enter",
+  formation: "hover",
+  spitting: "spit",
+};
+const MOSQUITO_MOTION: Record<Mosquito["state"], string> = {
+  waiting: "hover",
+  entering: "hover",
+  hovering: "hover",
+  aiming: "aim",
+  warning: "warn",
+  diving: "dive",
+  returning: "hover",
+};
+/** A mosquito turns to its target with this speed, in radians per second. While it blinks and stings, it turns at once. */
+const TURN_SPEED = 9;
 /** The motion "spit" can start in this number of ticks after the sim began the spit. */
 const SPIT_START_TICKS = 30;
 /** The length of the motion "death" of the ant. */
@@ -30,7 +47,20 @@ export function createEnemiesView(): EnemiesView {
   const object = new Group();
   const alive = new Map<number, FigureView>();
   /** The figures of dead enemies. They play their death and go away. */
-  let dying: { figure: FigureView; seconds: number }[] = [];
+  let dying: { figure: FigureView; seconds: number; heading: number }[] = [];
+  /** The direction of each mosquito on the screen: the angle of its sting, 0 is up. */
+  const headings = new Map<number, number>();
+  const turnTo = (enemy: Mosquito, seconds: number): number => {
+    const target = Math.atan2(enemy.aimY, enemy.aimX) - Math.PI / 2;
+    const now = headings.get(enemy.id) ?? target;
+    // The shortest way to the target angle, from -PI to PI.
+    const gap = Math.atan2(Math.sin(target - now), Math.cos(target - now));
+    const fixed = enemy.state === "warning" || enemy.state === "diving";
+    const most = TURN_SPEED * seconds;
+    const next = fixed ? target : now + Math.min(Math.max(gap, -most), most);
+    headings.set(enemy.id, next);
+    return next;
+  };
 
   const remove = (figure: FigureView) => {
     object.remove(figure.object);
@@ -39,8 +69,8 @@ export function createEnemiesView(): EnemiesView {
   const figureOf = (enemy: Enemy): FigureView => {
     let figure = alive.get(enemy.id);
     if (figure === undefined) {
-      // Each ant starts at another moment of its motion. Thus the wings do not all beat together.
-      figure = createFigureView(ant, enemy.id * 0.37);
+      // Each enemy starts at another moment of its motion. Thus the wings do not all beat together.
+      figure = createFigureView(enemy.kind === "ant" ? ant : mosquito, enemy.id * 0.37);
       alive.set(enemy.id, figure);
       object.add(figure.object);
     }
@@ -65,13 +95,15 @@ export function createEnemiesView(): EnemiesView {
         if (figure === undefined) continue;
         alive.delete(event.id);
         figure.play("death");
-        dying.push({ figure, seconds: 0 });
+        dying.push({ figure, seconds: 0, heading: headings.get(event.id) ?? 0 });
+        headings.delete(event.id);
       }
 
       for (const enemy of state.enemies) {
         if (enemy.state === "waiting") continue;
         const figure = figureOf(enemy);
-        const wanted = MOTION[enemy.state];
+        const wanted =
+          enemy.kind === "ant" ? ANT_MOTION[enemy.state] : MOSQUITO_MOTION[enemy.state];
         const now = figure.motion();
         if (wanted === "spit") {
           // Only at the start of the spit. Else a late picture starts the motion a second time.
@@ -96,6 +128,7 @@ export function createEnemiesView(): EnemiesView {
           enemy.prevY + (enemy.y - enemy.prevY) * alpha,
           enemy.id,
         );
+        if (enemy.kind === "mosquito") figure.object.rotation.z = turnTo(enemy, seconds);
       }
 
       dying = dying.filter((entry) => {
@@ -104,16 +137,18 @@ export function createEnemiesView(): EnemiesView {
           remove(entry.figure);
           return false;
         }
-        // The figure stays where it died.
+        // The figure stays where it died, in its direction.
         const { x, y, z } = entry.figure.object.position;
         entry.figure.update(seconds, { lean: [0, 0], look: [0, 0], spots: 0 });
         entry.figure.object.position.set(x, y, z);
+        entry.figure.object.rotation.z = entry.heading;
         return true;
       });
     },
     reset() {
       for (const figure of alive.values()) remove(figure);
       alive.clear();
+      headings.clear();
       for (const entry of dying) remove(entry.figure);
       dying = [];
     },
