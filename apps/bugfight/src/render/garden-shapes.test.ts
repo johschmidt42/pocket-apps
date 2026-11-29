@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import {
+  away,
   between,
   blade,
   blob,
@@ -9,6 +10,8 @@ import {
   hsl,
   leaf,
   lightAt,
+  moved,
+  near,
   pathCenter,
   tuft,
   wrapShifts,
@@ -61,6 +64,19 @@ describe("the places of the garden", () => {
       expect(x).toBeGreaterThan(300);
       expect(x).toBeLessThan(1300);
     }
+  });
+
+  it("gives a place at a distance from a center", () => {
+    const place = away({ x: 10, y: 20 }, Math.PI / 2, 5);
+    expect(place.x).toBeCloseTo(10, 6);
+    expect(place.y).toBeCloseTo(25, 6);
+  });
+
+  it("gives a place near a center, and keeps it in the tile", () => {
+    // The lowest random number: the place is at the top left of the center, over the top edge of the tile.
+    expect(near(() => 0, { x: 100, y: 10 }, 30, TILE)).toEqual({ x: 70, y: TILE - 20 });
+    // The highest: at the bottom right, under the bottom edge.
+    expect(near(() => 1, { x: 100, y: TILE - 10 }, 30, TILE)).toEqual({ x: 130, y: 20 });
   });
 
   it("gives each place light from 0 to 1, with shade and with sun in the garden", () => {
@@ -131,11 +147,37 @@ describe("the shapes of the garden", () => {
     expect(shape.outerFar.x).toBeGreaterThan(shape.outerNear.x);
   });
 
+  it("makes a copy of a spot that is smaller and moved", () => {
+    const corners = [
+      { x: 10, y: 0 },
+      { x: 0, y: 10 },
+    ];
+    expect(moved(corners, { x: 0, y: 0 }, 0.5, { x: 1, y: 2 })).toEqual([
+      { x: 6, y: 2 },
+      { x: 1, y: 7 },
+    ]);
+  });
+
+  /** A random function that gives these numbers in this order. */
+  const numbers = (values: number[]) => {
+    let index = 0;
+    return () => values[index++]!;
+  };
+  const QUARTER = Math.PI / 2;
+
   it("spreads angles around a full circle", () => {
-    const angles = fan(() => 0.5, 4, 1);
-    expect(angles).toHaveLength(4);
-    const steps = angles.slice(1).map((angle, index) => angle - angles[index]!);
-    for (const step of steps) expect(step).toBeCloseTo(Math.PI / 2, 6);
+    // The first number is the start. With no jitter, the other numbers change nothing.
+    const angles = fan(numbers([0, 0.9, 0.1, 0.5, 0.3]), 4, 0);
+    [0, QUARTER, 2 * QUARTER, 3 * QUARTER].forEach((angle, index) => {
+      expect(angles[index]).toBeCloseTo(angle, 6);
+    });
+  });
+
+  it("moves each angle of a fan by less than a half step when it has jitter", () => {
+    const angles = fan(numbers([0, 0.9, 0.1, 0.5, 0.3]), 4, 1);
+    [0.4 * QUARTER, 0.6 * QUARTER, 2 * QUARTER, 2.8 * QUARTER].forEach((angle, index) => {
+      expect(angles[index]).toBeCloseTo(angle, 6);
+    });
   });
 
   it("makes a tuft of grass that leans in one direction", () => {

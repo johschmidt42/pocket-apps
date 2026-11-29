@@ -1,3 +1,5 @@
+import { FIELD } from "../sim/field.ts";
+
 /**
  * The math of the painted garden: places, outlines and colors. It has no canvas calls.
  * All lengths are in field units. x goes to the right and y goes down, as on a canvas.
@@ -48,10 +50,13 @@ export function wrapShifts(y: number, reach: number, tile: number): number[] {
   return shifts;
 }
 
-/** The middle of the garden path at the height `y`. The path swings to the left and to the right and fits at the seam. */
+/**
+ * The middle of the garden path at the height `y`. The path swings to the left and to the right
+ * of the middle of the field and fits at the seam.
+ */
 export function pathCenter(y: number, tile: number): number {
   const turn = (2 * Math.PI * y) / tile;
-  return 800 + 330 * Math.sin(turn + 1.3) + 110 * Math.sin(2 * turn + 4.1);
+  return FIELD.width / 2 + 330 * Math.sin(turn + 1.3) + 110 * Math.sin(2 * turn + 4.1);
 }
 
 /**
@@ -74,6 +79,30 @@ export function lightAt(x: number, y: number, tile: number): number {
 export function flowAt(x: number, y: number, tile: number): number {
   const turn = (2 * Math.PI * y) / tile;
   return 1.1 * Math.sin(2 * turn + x * 0.0042) + 0.8 * Math.sin(x * 0.0061 + 1 + turn);
+}
+
+/** A place at a distance from a center, in the direction of an angle. */
+export function away(center: Point, angle: number, distance: number): Point {
+  return { x: center.x + Math.cos(angle) * distance, y: center.y + Math.sin(angle) * distance };
+}
+
+/** A random place near a center, not farther than `reach` to each side. It stays in the tile. */
+export function near(random: () => number, center: Point, reach: number, tile: number): Point {
+  return {
+    x: center.x + between(random, -reach, reach),
+    y: (center.y + between(random, -reach, reach) + tile) % tile,
+  };
+}
+
+/**
+ * A copy of a spot, made smaller or larger around `center` by the factor `scale` and then moved by `by`.
+ * The painter uses it for the shade and the light of a stone.
+ */
+export function moved(corners: Point[], center: Point, scale: number, by: Point): Point[] {
+  return corners.map((corner) => ({
+    x: center.x + (corner.x - center.x) * scale + by.x,
+    y: center.y + (corner.y - center.y) * scale + by.y,
+  }));
 }
 
 /**

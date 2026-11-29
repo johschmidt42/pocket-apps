@@ -4,7 +4,7 @@ Bugfight is a shoot 'em up for the PC. A ladybug with the name Seven fights swar
 
 This document holds each design decision and its reason. We decide one topic after the other. We write code only for topics that have a decision.
 
-- **Status:** version 3.0 of the app. It has one wave, two weapons with a fire power that grows, the effects, pollen with a score, and a cockpit as the display. Sound and more waves wait: the user wants the demo and its feel complete first.
+- **Status:** version 4.0 of the app. It has one wave, two weapons with a fire power that grows, the effects, pollen with a score, a cockpit as the display, and a painted garden as the background. Sound and more waves wait: the user wants the demo and its feel complete first.
 - **Repository:** pocket-apps is a monorepo of small web apps. Each app is in `apps/<name>` and builds into one HTML file. `AGENTS.md` in the repository root has the rules for apps. Two apps are examples in this document: `attraktor` (a 3D picture with three.js) and `trainingsbuch` (a workout log with animated figures).
 - **Place:** the app is in `apps/bugfight/`. It began as a prototype in `prototypes/bugfight/` on the git branch `prototype/bugfight`. That branch is never merged into `main`. It keeps the tools that the app does not need: the model viewer, the frames tool and the balance tool (see topic 14). Use it as the workshop for new figures, then copy the files of a figure into the app.
 - **Reference game:** the series Chicken Invaders gives the game feel. We use the rules of the genre (waves, free flight, growing fire power). We do not copy names, figures, pictures, sounds or wave layouts. All content of Bugfight is our own.
@@ -160,12 +160,12 @@ Decision: the figures are made from simple shapes in code. There is no 3D progra
 - The ant hangs upright in the air, with its head at the top and its face to the player. It has angry brows. An insect that flies with its face to the camera shows only its head. Upright, the player sees the head, the body and the legs.
 - A figure is never disgusting: round shapes, no hair, no real mouth parts.
 
-Art direction (the user's wish, with the game "Ori and the Will of the Wisps" as the example): the background looks like a painted 2D picture, and Seven and the enemies look like 3D objects with light and shade. The contrast makes the figures stand out. Our structure gives this: the figures are 3D objects, and the background is a flat picture in layers. The prototype starts with the blurred garden of topic 6. A richer painted background in several layers that move at different speeds is a later step. The user accepted the blurred garden of step P1 with one condition for that later step: the player must see that the place is a garden or a lawn, for example by blades of grass, leaves or flowers that keep some shape.
+Art direction (the user's wish, with the game "Ori and the Will of the Wisps" as the example): the background looks like a painted 2D picture, and Seven and the enemies look like 3D objects with light and shade. The contrast makes the figures stand out. Our structure gives this: the figures are 3D objects, and the background is a flat picture in layers. The prototype started with a blurred garden. The user accepted it in step P1 with one condition for the later background: the player must see that the place is a garden or a lawn, for example by blades of grass, leaves or flowers that keep some shape. Version 4.0 has this painted garden in layers (see "The painted garden" in topic 6).
 
 Rules for a clear picture:
 
 - Enemy shots have a hot pink glow. Nothing else uses this color.
-- The gas of Seven has pale, cool colors and is partly transparent. The user finds that the colors do not fit the blurred garden. We choose them again when the background of the full game is there. It is drawn behind the enemies and behind enemy shots. Many puffs on top of each other hide what is behind them, and the player must always see each enemy and each shot.
+- The gas of Seven is partly transparent. Its colors are chosen for the painted garden: a pale lime body, which lets the golden pollen show in the cloud, and a cyan rim, which differs from the greens of the garden. (The user found that the first, cooler colors did not fit the blurred garden.) It is drawn behind the enemies and behind enemy shots. Many puffs on top of each other hide what is behind them, and the player must always see each enemy and each shot.
 - Seven is always drawn on top of all other objects.
 
 **Why:** Claude Code writes text. Shapes in code are text: we can read, change and compare them, and they fit into the one HTML file of an app. Insects consist of balls and tubes, so simple shapes are sufficient. A 3D program needs a person who models, and it makes files that we cannot read. Models from an AI service have no common style.
@@ -200,16 +200,16 @@ Motions in the prototype:
 
 The effects live in `render/` and `game/`. All but two are cosmetic and use their own random numbers, so that they cannot change the game. The two others, hit stop and slow motion, change the time of the game. They belong to the loop (see topic 3).
 
-| Effect            | How                                                                                                                                                                                                                    |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Gas               | The sim has puffs (circles). The picture draws each puff as a soft cartoon cloud with a shader.                                                                                                                        |
-| Sparks, splinters | One particle system. All particles are drawn in one call. The computer moves them on the CPU.                                                                                                                          |
-| Glow              | Bloom after the render (`UnrealBloomPass`, as in `attraktor`), at half resolution.                                                                                                                                     |
-| Screen shake      | A "trauma" value from 0 to 1. Big events add to it. It falls with time. The camera moves by its square.                                                                                                                |
-| Hit stop          | The loop holds the sim for 80 milliseconds after a hit of Seven, and for 160 milliseconds after his death.                                                                                                             |
-| Slow motion       | The time factor of the loop.                                                                                                                                                                                           |
-| Cinema bars, text | Later, with the bosses. They are HTML on top of the picture, not WebGL.                                                                                                                                                |
-| Background        | A garden from above, out of focus (Gaussian blur): greens, spots of flowers, round lights. It moves slowly down, which gives a feeling of flight. The picture is painted in code. The user decided the blurred garden. |
+| Effect            | How                                                                                                                                            |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Gas               | The sim has puffs (circles). The picture draws each puff as a soft cartoon cloud with a shader.                                                |
+| Sparks, splinters | One particle system. All particles are drawn in one call. The computer moves them on the CPU.                                                  |
+| Glow              | Bloom after the render (`UnrealBloomPass`, as in `attraktor`), at half resolution.                                                             |
+| Screen shake      | A "trauma" value from 0 to 1. Big events add to it. It falls with time. The camera moves by its square.                                        |
+| Hit stop          | The loop holds the sim for 80 milliseconds after a hit of Seven, and for 160 milliseconds after his death.                                     |
+| Slow motion       | The time factor of the loop.                                                                                                                   |
+| Cinema bars, text | Later, with the bosses. They are HTML on top of the picture, not WebGL.                                                                        |
+| Background        | A painted garden from above in four layers that move down at different speeds. The picture is painted in code. See "The painted garden" below. |
 
 How the effects are built (step P5):
 
@@ -217,6 +217,29 @@ How the effects are built (step P5):
 - The glow: the stage draws into a picture that keeps colors brighter than white. Only these colors glow. A color gets brighter than white with the factor `GLOW` of `src/render/stage.ts`. The sparks and the core of an enemy shot use it. The white flash of a hit adds white light to the color of the figure, which makes it brighter than white too. Thus the eyes of an ant and other white parts do not glow.
 - The hit stop is only for a hit of Seven (0.08 second) and for his death (0.16 second). A stop for each dead ant would make the game jerk, because the gas kills many ants in a short time.
 - Slow motion: after the last enemy, the game runs at about one eighth of its speed for 0.9 second and returns to the normal speed in 0.9 second more. The first version (a quarter of the speed, back to normal in one second) was nearly not visible for the user.
+
+### The painted garden (built in version 4.0)
+
+The first background was a garden out of focus (Gaussian blur). The user asked for a place that the player knows at once as a garden or a lawn, in the painted look of "Ori and the Will of the Wisps". A subagent painted it in its own worktree.
+
+The layers, from far to near:
+
+| Layer  | Speed (field units per second) | What it shows                                                                                                                  |
+| ------ | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| Ground | 30                             | The lawn as short brush strokes, a path of earth with flat stones, small pale flowers, shade, spots of sun                     |
+| Plants | 50                             | Short grass, clover, flat stars of leaves, tufts of long grass, daisies and small pale blossoms. Each plant casts a soft shade |
+| Near   | 85                             | Dark blades and leaves that come in from the left and the right edge, a little blurred                                         |
+| Blur   | 190                            | Large blurred leaves at the edges                                                                                              |
+
+- A near layer is faster than a far layer. This gives depth and a feeling of flight. The depths of the layers are in the table `LAYER` of `src/render/stage.ts`. The picture shows the garden 5 % larger than the field, so that the screen shake shows no edge. Thus the speeds on the screen are 5 % higher.
+- `src/render/garden-painter.ts` paints each layer one time at the start into a canvas. A frame only moves the texture. `src/render/garden-shapes.ts` has the math (places, outlines, colors) with no canvas calls, so that unit tests can check it.
+- A layer repeats in the direction of the flight. A shape near the top or the bottom edge of the tile is painted a second time at the other edge, and the paths, the light and the brush direction are waves that close after one tile. Thus the layer has no seam.
+- A still dark haze lies over the ground, the plants and the near blades, most at the top, where the enemies are. A dark frame moves the eye to the center. The top left and the bottom left corner are darker, because the displays lie on them. The large blurred leaves and the dots of dust pass in front of the haze. The dust has 26 faint dots: more dots, or brighter dots, look like things to collect.
+- The flowers must not look like pollen. A daisy has a dull yellow center with white petals around it, and it does not glow. A grain of pollen is larger, bright and has no petals.
+- All layers are behind the gas and the figures: the garden never hides the fight.
+- The start: the painting needs about 20 milliseconds with a graphics card, and about one second with WebGL in software.
+
+Known limits of the first painted garden: the plants look more like a clean drawing than the ground does, and the near blades are faint, so that most depth comes from the speeds and the shade. The large blurred leaves are nearly black and reach far into the field: an ant at the edge has less contrast on such a leaf.
 
 Measured on the computer of the user in step P4: 120 pictures per second with 40 ants, each ant drawn as its own group. Thus we do not need shared drawing (instancing) for the prototype.
 

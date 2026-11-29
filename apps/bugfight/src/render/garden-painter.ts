@@ -1,5 +1,6 @@
 import { FIELD } from "../sim/field.ts";
 import {
+  away,
   between,
   blade,
   blob,
@@ -8,6 +9,8 @@ import {
   hsl,
   leaf,
   lightAt,
+  moved,
+  near,
   pathCenter,
   tuft,
   wrapShifts,
@@ -124,27 +127,6 @@ function traceOval(
     center.y + shift + Math.sin(angle) * radiusX,
   );
   context.ellipse(center.x, center.y + shift, radiusX, radiusY, angle, 0, FULL);
-}
-
-/** Moves each corner to the center by `scale` and then by `by`: for the shade and the light of a stone. */
-function moved(corners: Point[], center: Point, scale: number, by: Point): Point[] {
-  return corners.map((corner) => ({
-    x: center.x + (corner.x - center.x) * scale + by.x,
-    y: center.y + (corner.y - center.y) * scale + by.y,
-  }));
-}
-
-/** A place at a distance from a center, in the direction of an angle. */
-function away(center: Point, angle: number, distance: number): Point {
-  return { x: center.x + Math.cos(angle) * distance, y: center.y + Math.sin(angle) * distance };
-}
-
-/** A place near a center, in the tile. */
-function near(random: () => number, center: Point, reach: number, tile: number): Point {
-  return {
-    x: center.x + between(random, -reach, reach),
-    y: (center.y + between(random, -reach, reach) + tile) % tile,
-  };
 }
 
 /** Colors that change from the center of a plant to its edge: a plant is dark at its heart and light at its tips. */
@@ -451,7 +433,7 @@ function paintTuft(
     hsl(hue - 8, 42, light + 7, 0.8),
     hsl(hue - 14, 46, light + 12, 0.8),
   ];
-  for (const shift of wrapShifts(center.y, size * 1.2, tile)) {
+  for (const shift of wrapShifts(center.y, size * 1.2 + width, tile)) {
     if (tall) {
       fill(context, hsl(150, 40, 7, 0.6), () => {
         traceBlob(context, heart, shift);
@@ -655,7 +637,8 @@ export function paintPlants(random: () => number): Painting {
   }
   // Flowers in small groups, most of them at the sides of the field: the middle stays calm for the fight.
   for (let group = 0; group < 12; group++) {
-    const side = random() < 0.5 ? between(random, 40, 420) : between(random, 1180, 1560);
+    const side =
+      random() < 0.5 ? between(random, 40, 420) : between(random, WIDTH - 420, WIDTH - 40);
     const middle = { x: random() < 0.75 ? side : random() * WIDTH, y: random() * tile };
     const look = group % 4 === 3 ? BLOSSOM : DAISY;
     const count = Math.floor(between(random, 2, 5));
@@ -720,10 +703,9 @@ export function paintNear(random: () => number): Painting {
     const light = between(random, 11, 16);
     const colors = [hsl(hue + 8, 40, light - 5), hsl(hue, 38, light), hsl(hue - 8, 36, light + 5)];
     for (const shift of wrapShifts(base.y, 560, tile)) {
+      // A group has blades or leaves, not the two.
       fill(context, glow(context, base, shift, 480, colors), () => {
         for (const one of blades) traceBlade(context, one, shift);
-      });
-      fill(context, glow(context, base, shift, 480, colors), () => {
         for (const one of leaves) traceLeaf(context, one, shift);
       });
       fill(context, hsl(118, 34, 24, 0.55), () => {

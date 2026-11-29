@@ -74,7 +74,7 @@ export function createGasView(): GasView {
     depthWrite: false,
     uniforms: {
       ...uniforms,
-      // "Zitronella-Nebel": pale lemon with a cool rim.
+      // "Zitronella-Nebel": pale lime with a cyan rim. The rim differs from the greens of the garden.
       light: { value: new Color("#f8fff0") },
       body: { value: new Color("#cdf5a0") },
       rim: { value: new Color("#3fbfb0") },

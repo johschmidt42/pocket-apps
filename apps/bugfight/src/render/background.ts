@@ -71,7 +71,8 @@ const FRAGMENT = `
   }
 `;
 
-// A thin dark haze over the garden and a dark frame around it. They are still, in front of all moving layers.
+// A thin dark haze over the garden and a dark frame around it. They are still, in front of the ground,
+// the plants and the near blades. Only the large blurred leaves and the dust pass in front of them.
 // The haze makes the garden calm, most at the top, where the enemies are. The frame moves the eye to the center.
 // The top left and the bottom left corner are darker: the displays of the game lie on them.
 // It is a shader and not a painted picture: a canvas adds a fine pattern of dots to a soft change of color.
@@ -102,9 +103,9 @@ type LayerLook = {
 
 /** From far to near. All layers are behind the gas and the figures: they never hide the fight. */
 const GROUND: LayerLook = { z: LAYER.background, speed: 30, transparent: false, opacity: 1 };
-const PLANTS: LayerLook = { z: LAYER.background + 60, speed: 50, transparent: true, opacity: 1 };
-const NEAR: LayerLook = { z: LAYER.background + 120, speed: 85, transparent: true, opacity: 0.9 };
-const BLUR: LayerLook = { z: LAYER.vignette + 50, speed: 190, transparent: true, opacity: 1 };
+const PLANTS: LayerLook = { z: LAYER.plants, speed: 50, transparent: true, opacity: 1 };
+const NEAR: LayerLook = { z: LAYER.nearPlants, speed: 85, transparent: true, opacity: 0.9 };
+const BLUR: LayerLook = { z: LAYER.leaves, speed: 190, transparent: true, opacity: 1 };
 
 type Layer = { mesh: Mesh; move: (time: number) => void; dispose: () => void };
 
@@ -165,7 +166,7 @@ export function createBackground(seed: number): Background {
     uniforms: { dark: { value: new Color(0.024, 0.1, 0.055) } },
   });
   const haze = new Mesh(geometry, hazeMaterial);
-  haze.position.z = LAYER.vignette;
+  haze.position.z = LAYER.haze;
   object.add(haze);
 
   const dotTexture = new CanvasTexture(paintDot());

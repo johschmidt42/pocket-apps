@@ -1,9 +1,17 @@
 import type * as Three from "three";
-import type { InstancedMesh, Object3D, OrthographicCamera, Scene } from "three";
+import type {
+  BufferGeometry,
+  InstancedMesh,
+  Mesh,
+  Object3D,
+  OrthographicCamera,
+  Scene,
+  ShaderMaterial,
+} from "three";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createBot } from "../sim/bot.ts";
 import type { SimEvent } from "../sim/events.ts";
-import { TICK_SECONDS } from "../sim/field.ts";
+import { FIELD, TICK_SECONDS } from "../sim/field.ts";
 import { NO_INPUT } from "../sim/input.ts";
 import { createState, type GameState } from "../sim/state.ts";
 import { step } from "../sim/step.ts";
@@ -139,9 +147,64 @@ function instanced(scene: Scene, attribute: string): InstancedMesh {
   return found as InstancedMesh;
 }
 
+type GardenLayer = Mesh<BufferGeometry, ShaderMaterial>;
+
+/** The layers of the garden, from far to near. Only their shader has the value "scroll". */
+function gardenLayers(scene: Scene): GardenLayer[] {
+  const found: GardenLayer[] = [];
+  scene.traverse((object) => {
+    const { material } = object as Partial<GardenLayer>;
+    if (material !== undefined && "uniforms" in material && "scroll" in material.uniforms) {
+      found.push(object as GardenLayer);
+    }
+  });
+  return found.sort((first, second) => first.position.z - second.position.z);
+}
+
+/** How far a layer of the garden moved down, in field units. */
+function movedDown(layer: GardenLayer): number {
+  const scroll = layer.material.uniforms.scroll!.value as { x: number; y: number };
+  // x is the part of the tile that the field shows, y is the way in tiles.
+  return (scroll.y * FIELD.height) / scroll.x;
+}
+
 describe("the picture of the game", () => {
   beforeEach(() => {
     fakeCanvas();
+  });
+
+  it("moves the four layers of the garden down, a near layer faster than a far layer", () => {
+    const { view, scene } = createView();
+    const layers = gardenLayers(scene);
+    expect(layers).toHaveLength(4);
+    expect(layers.map(movedDown)).toEqual([0, 0, 0, 0]);
+    // The garden is behind the figures (at 0).
+    for (const layer of layers) expect(layer.position.z).toBeLessThan(0);
+
+    view.update(createState(), { seconds: 2, alpha: 1, events: [], hitAreas: false });
+    const [ground, plants, near, leaves] = layers.map(movedDown);
+    expect(ground).toBeCloseTo(60, 6);
+    expect(plants).toBeCloseTo(100, 6);
+    expect(near).toBeCloseTo(170, 6);
+    expect(leaves).toBeCloseTo(380, 6);
+  });
+
+  it("shows the same garden after a long time: a layer starts again after one tile", () => {
+    const { view, scene } = createView();
+    const [ground] = gardenLayers(scene);
+    const tile = FIELD.height / (ground!.material.uniforms.scroll!.value as { x: number }).x;
+    // The ground moves 30 units per second. After one tile and 30 units more, it shows the place of 30 units.
+    view.update(createState(), { seconds: tile / 30 + 1, alpha: 1, events: [], hitAreas: false });
+    expect(movedDown(ground!)).toBeCloseTo(30, 4);
+  });
+
+  it("frees the painted layers of the garden at the end", () => {
+    const { view, scene } = createView();
+    const paintings = gardenLayers(scene).map((layer) =>
+      vi.spyOn(layer.material.uniforms.map!.value as { dispose: () => void }, "dispose"),
+    );
+    view.dispose();
+    for (const dispose of paintings) expect(dispose).toHaveBeenCalledOnce();
   });
 
   it("puts a canvas into the container, draws through the glow effect, and cleans up", () => {
