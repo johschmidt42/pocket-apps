@@ -100,7 +100,7 @@ Import boundaries (ESLint enforces them in `apps/` and `launcher/`):
 
 - Import only from `packages/*`. Never import from another app.
 - Use UI components only from `@pocket-apps/ui`. Never import a component library directly.
-- Access data only through `@pocket-apps/core/data-file`. Never use `localStorage`, `sessionStorage`, IndexedDB or the folder and file dialogs directly. The AI settings and the AI key are the only exception: `@pocket-apps/core/ai` keeps them.
+- Access data only through `@pocket-apps/core/data-file`. Never use `localStorage`, `sessionStorage`, IndexedDB or the folder and file dialogs directly. There are two exceptions: `@pocket-apps/core/ai` keeps the AI settings and the AI key, and `@pocket-apps/core/language` keeps the language of an app that also offers English.
 
 ## Rules
 
