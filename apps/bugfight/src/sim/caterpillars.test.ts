@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { CATERPILLAR, MOSQUITO } from "../content/enemies.ts";
+import { ANT, CATERPILLAR, MOSQUITO } from "../content/enemies.ts";
 import { WAVES } from "../content/waves.ts";
 import type { SimEvent } from "./events.ts";
 import { blastHits, playerHits } from "./hits.ts";
@@ -213,6 +213,7 @@ describe("the caterpillars", () => {
   });
 
   test("burst with a damage that kills an ant and a mosquito", () => {
+    expect(CATERPILLAR.blastDamage).toBeGreaterThanOrEqual(ANT.hitPoints);
     expect(CATERPILLAR.blastDamage).toBeGreaterThanOrEqual(MOSQUITO.hitPoints);
   });
 });

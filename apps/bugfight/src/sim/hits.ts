@@ -1,6 +1,6 @@
 import { bodyOf, CATERPILLAR } from "../content/enemies.ts";
 import { CAPSULE, GAS_HITS_PER_SECOND, PLAYER } from "../content/tuning.ts";
-import { fuseIsOver } from "./enemies.ts";
+import { fuseIsOver, lightChain } from "./enemies.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { dropLoot } from "./loot.ts";
@@ -99,7 +99,6 @@ export function blastHits(state: GameState, events: SimEvent[]): void {
   }
   state.enemies.length = kept;
 
-  const chainTicks = Math.round(CATERPILLAR.chainSeconds * TICKS_PER_SECOND);
   for (const blast of state.blasts) {
     events.push({ type: "blast", x: blast.x, y: blast.y });
     let near = 0;
@@ -114,12 +113,7 @@ export function blastHits(state: GameState, events: SimEvent[]): void {
           CATERPILLAR.blastRadius + bodyOf(enemy.kind).radius,
         );
       if (inBlast && enemy.kind === "caterpillar") {
-        const left = enemy.state === "fusing" ? enemy.fuseTicks - enemy.stateTicks : Infinity;
-        if (left > chainTicks) {
-          enemy.state = "fusing";
-          enemy.stateTicks = 0;
-          enemy.fuseTicks = chainTicks;
-        }
+        lightChain(enemy);
       } else if (inBlast && hurt(state, enemy, CATERPILLAR.blastDamage, events)) {
         continue;
       }

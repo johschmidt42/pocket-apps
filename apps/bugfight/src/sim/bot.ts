@@ -1,4 +1,5 @@
 import { CATERPILLAR } from "../content/enemies.ts";
+import { isFusing } from "./enemies.ts";
 import { TICK_SECONDS } from "./field.ts";
 import type { Input } from "./input.ts";
 import type { GameState } from "./state.ts";
@@ -79,7 +80,7 @@ export function createBot(): (state: GameState) => Input {
 
     // A caterpillar that swells: get out of the circle of its burst, straight away from it.
     for (const enemy of state.enemies) {
-      if (enemy.kind !== "caterpillar" || enemy.state !== "fusing") continue;
+      if (!isFusing(enemy)) continue;
       const dx = player.x - enemy.x;
       const dy = player.y - enemy.y;
       const distance = Math.hypot(dx, dy);

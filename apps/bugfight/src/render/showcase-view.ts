@@ -1,9 +1,6 @@
 import { Group } from "three";
 import type { EnemyKindName } from "../content/enemies.ts";
-import { ant } from "../models/ant.ts";
-import { caterpillar } from "../models/caterpillar.ts";
-import type { Figure } from "../models/model.ts";
-import { mosquito } from "../models/mosquito.ts";
+import { ENEMY_FIGURES } from "../models/figures.ts";
 import { ease } from "../models/pose.ts";
 import { FIELD } from "../sim/field.ts";
 import { createFigureView, type FigureView } from "./figure-view.ts";
@@ -21,18 +18,20 @@ export type ShowcaseView = {
   dispose: () => void;
 };
 
-const FIGURES: Record<EnemyKindName, Figure> = { ant, mosquito, caterpillar };
 type Place = { x: number; y: number; size: number };
 /** The places at the left and at the right of the title, in field units, and the size of the figures there. */
 const TWO_PLACES: Place[] = [
   { x: -FIELD.width * 0.37, y: 40, size: 2.5 },
   { x: FIELD.width * 0.37, y: 40, size: 2.5 },
 ];
+/** With three figures, they are a little smaller, so that two of them fit at the right. */
 const THREE_PLACES: Place[] = [
   { x: -FIELD.width * 0.37, y: 40, size: 2.3 },
   { x: FIELD.width * 0.35, y: 150, size: 2 },
   { x: FIELD.width * 0.4, y: -150, size: 2 },
 ];
+/** The view has a slot for each place of the largest set. */
+const SLOTS = THREE_PLACES.length;
 /** A new figure grows from nothing to its size in this time. */
 const POP_SECONDS = 0.35;
 /** The figures look at Seven, who waits at the bottom center. */
@@ -41,8 +40,10 @@ const SEVEN = { x: 0, y: -FIELD.height / 2 + 150 };
 export function createShowcaseView(): ShowcaseView {
   const object = new Group();
   /** The figure at each place, with its kind and its age. */
-  const shown: ({ kind: EnemyKindName; figure: FigureView; seconds: number } | null)[] =
-    THREE_PLACES.map(() => null);
+  const shown: ({ kind: EnemyKindName; figure: FigureView; seconds: number } | null)[] = Array.from(
+    { length: SLOTS },
+    () => null,
+  );
 
   const clear = (index: number) => {
     const entry = shown[index];
@@ -56,17 +57,17 @@ export function createShowcaseView(): ShowcaseView {
     object,
     update(kinds, seconds) {
       const places = kinds.length > 2 ? THREE_PLACES : TWO_PLACES;
-      THREE_PLACES.forEach((_, index) => {
+      for (let index = 0; index < SLOTS; index++) {
         const place = places[index];
         const kind = kinds[index % Math.max(kinds.length, 1)];
         if (kind === undefined || place === undefined) {
           clear(index);
-          return;
+          continue;
         }
         let entry = shown[index] ?? null;
         if (entry?.kind !== kind) {
           clear(index);
-          entry = { kind, figure: createFigureView(FIGURES[kind], index * 0.5), seconds: 0 };
+          entry = { kind, figure: createFigureView(ENEMY_FIGURES[kind], index * 0.5), seconds: 0 };
           shown[index] = entry;
           object.add(entry.figure.object);
         }
@@ -90,12 +91,10 @@ export function createShowcaseView(): ShowcaseView {
         // A mosquito turns its sting to Seven. The ant and the caterpillar hang upright, as in the game.
         figure.object.rotation.z =
           kind === "mosquito" ? Math.atan2(toSeven.y, toSeven.x) - Math.PI / 2 : 0;
-      });
+      }
     },
     dispose() {
-      THREE_PLACES.forEach((_, index) => {
-        clear(index);
-      });
+      for (let index = 0; index < SLOTS; index++) clear(index);
     },
   };
 }

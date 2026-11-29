@@ -8,6 +8,7 @@ import {
   type BufferGeometry,
 } from "three";
 import { CATERPILLAR } from "../content/enemies.ts";
+import { isFusing } from "../sim/enemies.ts";
 import type { SimEvent } from "../sim/events.ts";
 import type { Caterpillar, GameState } from "../sim/state.ts";
 import { GLOW, LAYER } from "./stage.ts";
@@ -39,6 +40,11 @@ type Warning = {
 };
 type Shock = { mesh: Mesh; material: MeshBasicMaterial; seconds: number };
 
+/** A material that the view can fade. It does not hide what is behind it. */
+function fadingMaterial(color: Color): MeshBasicMaterial {
+  return new MeshBasicMaterial({ color, transparent: true, depthWrite: false });
+}
+
 export function createBlastView(): BlastView {
   const object = new Group();
   // The warnings lie behind the enemies (at 0). The bursts are in front of them.
@@ -65,16 +71,8 @@ export function createBlastView(): BlastView {
   const warningOf = (caterpillar: Caterpillar): Warning => {
     let warning = shown.get(caterpillar.id);
     if (warning === undefined) {
-      const ringMaterial = new MeshBasicMaterial({
-        color: WARNING,
-        transparent: true,
-        depthWrite: false,
-      });
-      const areaMaterial = new MeshBasicMaterial({
-        color: WARNING,
-        transparent: true,
-        depthWrite: false,
-      });
+      const ringMaterial = fadingMaterial(WARNING);
+      const areaMaterial = fadingMaterial(WARNING);
       warning = {
         ring: new Mesh(ringGeometry, ringMaterial),
         area: new Mesh(areaGeometry, areaMaterial),
@@ -103,7 +101,7 @@ export function createBlastView(): BlastView {
     update(state, events, seconds) {
       const fusing = new Set<number>();
       for (const enemy of state.enemies) {
-        if (enemy.kind !== "caterpillar" || enemy.state !== "fusing") continue;
+        if (!isFusing(enemy)) continue;
         fusing.add(enemy.id);
         const warning = warningOf(enemy);
         warning.ring.position.set(enemy.x, enemy.y, 0);
@@ -118,11 +116,7 @@ export function createBlastView(): BlastView {
 
       for (const event of events) {
         if (event.type !== "blast") continue;
-        const material = new MeshBasicMaterial({
-          color: SHOCK,
-          transparent: true,
-          depthWrite: false,
-        });
+        const material = fadingMaterial(SHOCK);
         const mesh = new Mesh(shockGeometry, material);
         mesh.position.set(event.x, event.y, 0);
         shocks.add(mesh);

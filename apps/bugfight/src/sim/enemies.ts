@@ -290,6 +290,28 @@ export function fuseIsOver(caterpillar: Caterpillar): boolean {
   return caterpillar.state === "fusing" && caterpillar.stateTicks >= caterpillar.fuseTicks;
 }
 
+/** True if the enemy is a caterpillar whose fuse burns. */
+export function isFusing(enemy: Enemy): enemy is Caterpillar {
+  return enemy.kind === "caterpillar" && enemy.state === "fusing";
+}
+
+/** A burst lights the fuse of a caterpillar with this short time: a chain. */
+const CHAIN_TICKS = ticksOf(CATERPILLAR.chainSeconds);
+
+/** A burst reaches a caterpillar: its fuse burns for a short time. A fuse that ends sooner stays as it is. */
+export function lightChain(caterpillar: Caterpillar): void {
+  const left =
+    caterpillar.state === "fusing" ? caterpillar.fuseTicks - caterpillar.stateTicks : Infinity;
+  if (left <= CHAIN_TICKS) return;
+  setState(caterpillar, "fusing");
+  caterpillar.fuseTicks = CHAIN_TICKS;
+}
+
+/** True if a burst lit the fuse of the caterpillar: its fuse is shorter than the normal fuse. */
+export function isChained(caterpillar: Caterpillar): boolean {
+  return caterpillar.fuseTicks < ticksOf(CATERPILLAR.fuseSeconds);
+}
+
 /** The way from the top edge down to the place: fast at first, slow at the end. */
 function flyToPlace(mosquito: Mosquito, place: Point): void {
   const entryTicks = ticksOf(MOSQUITO.entrySeconds);

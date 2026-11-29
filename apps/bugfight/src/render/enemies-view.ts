@@ -1,10 +1,7 @@
 import { Group } from "three";
-import { CATERPILLAR } from "../content/enemies.ts";
-import { ant } from "../models/ant.ts";
-import { caterpillar } from "../models/caterpillar.ts";
-import type { Figure } from "../models/model.ts";
-import { mosquito } from "../models/mosquito.ts";
+import { ENEMY_FIGURES } from "../models/figures.ts";
 import { clamp } from "../models/pose.ts";
+import { isChained } from "../sim/enemies.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { TICKS_PER_SECOND } from "../sim/field.ts";
 import type { Ant, Enemy, GameState, Mosquito } from "../sim/state.ts";
@@ -35,8 +32,6 @@ const MOSQUITO_MOTION: Record<Mosquito["state"], string> = {
   diving: "dive",
   returning: "hover",
 };
-/** The figure of each kind of enemy. */
-const FIGURES: Record<Enemy["kind"], Figure> = { ant, mosquito, caterpillar };
 /** These motions show an attack. A hit in the gas must not hide them. */
 const ATTACK_MOTIONS = new Set(["spit", "warn", "dive", "fuse", "chain"]);
 /** A mosquito turns to its target with this speed, in radians per second. While it blinks and stings, it turns at once. */
@@ -60,7 +55,7 @@ function motionOf(enemy: Enemy): string {
     case "caterpillar":
       if (enemy.state !== "fusing") return "hover";
       // A short fuse is a chain: the caterpillar swells fast.
-      return enemy.fuseTicks < CATERPILLAR.fuseSeconds * TICKS_PER_SECOND ? "chain" : "fuse";
+      return isChained(enemy) ? "chain" : "fuse";
   }
 }
 
@@ -91,7 +86,7 @@ export function createEnemiesView(): EnemiesView {
     let figure = alive.get(enemy.id);
     if (figure === undefined) {
       // Each enemy starts at another moment of its motion. Thus the wings do not all beat together.
-      figure = createFigureView(FIGURES[enemy.kind], enemy.id * 0.37);
+      figure = createFigureView(ENEMY_FIGURES[enemy.kind], enemy.id * 0.37);
       alive.set(enemy.id, figure);
       object.add(figure.object);
     }

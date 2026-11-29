@@ -1,3 +1,4 @@
+import { CATERPILLAR } from "../content/enemies.ts";
 import { pair, type Figure, type FigureInput, type FigurePose, type Part } from "./model.ts";
 import { addPoses, bothSides, ease, keys, wave, type Pose } from "./pose.ts";
 
@@ -219,10 +220,10 @@ function pose(input: FigureInput): FigurePose {
   const t = input.motionTime;
   switch (input.motion) {
     case "fuse":
-      return fuse(input, Math.min(t, 1));
+      return fuse(input, Math.min(t / CATERPILLAR.fuseSeconds, 1));
     case "chain":
       // In a chain, the fuse is short: the same swell, but fast.
-      return fuse(input, Math.min(t / 0.15, 1));
+      return fuse(input, Math.min(t / CATERPILLAR.chainSeconds, 1));
     case "death": {
       // It bursts: it grows fast and is gone. The burst of the effects covers it.
       const size = keys(
