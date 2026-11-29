@@ -1,4 +1,4 @@
-import { MOSQUITO } from "../content/enemies.ts";
+import { EARWIG, MOSQUITO } from "../content/enemies.ts";
 import { PLAYER } from "../content/tuning.ts";
 import { SEED_SHOOTER, type WeaponName } from "../content/weapons.ts";
 import { FIRST_WAVE, type Wave } from "../content/waves.ts";
@@ -141,8 +141,31 @@ export type Caterpillar = EnemyBase & {
   fuseTicks: number;
 };
 
+/** An earwig on a stem at a side edge. */
+export type Earwig = EnemyBase & {
+  kind: "earwig";
+  /**
+   * Its wing covers are closed in all states but "snapping" and "sweeping". Then stones bounce off it.
+   * - "waiting": beside the field, before its start.
+   * - "entering": it crawls in from beside the field to its place.
+   * - "clinging": at its place on the stem.
+   * - "crawling": it crawls along its edge to the height of Seven.
+   * - "snapping": it holds still, opens its wings, curls its pincers over its back and blinks. Its height is fixed.
+   * - "sweeping": it flies straight across the field, until it is out of the field at the other side.
+   * - "returning": it crawls in again from beside the field, at its own edge.
+   */
+  state: "waiting" | "entering" | "clinging" | "crawling" | "snapping" | "sweeping" | "returning";
+  /** The edge of its place: -1 is the left edge, 1 is the right edge. */
+  side: -1 | 1;
+  /** The row of its place at its edge, from 0 at the top. */
+  row: number;
+  /** The direction of its head: a vector of length 1. The view turns the figure to it. */
+  aimX: number;
+  aimY: number;
+};
+
 /** One enemy of the wave. */
-export type Enemy = Ant | Mosquito | Caterpillar;
+export type Enemy = Ant | Mosquito | Caterpillar | Earwig;
 
 /** A burst of a caterpillar in this tick. */
 export type Blast = { x: number; y: number };
@@ -199,6 +222,8 @@ export type GameState = {
   sinceCapsule: number;
   /** The next attack of the mosquitoes: after `ticks`, the squad `squad` attacks (or the next squad that can). */
   attack: { ticks: number; squad: number };
+  /** The next attack of the earwigs: after `ticks`, an earwig at the edge `side` attacks (or one at the other edge). */
+  earwigAttack: { ticks: number; side: -1 | 1 };
   /** The bursts of caterpillars in this tick. `step()` empties the list at the start of each tick. */
   blasts: Blast[];
   /** `null` while the game runs. */
@@ -241,6 +266,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE): GameState {
     score: 0,
     sinceCapsule: 0,
     attack: { ticks: Math.round(MOSQUITO.firstAttackSeconds * TICKS_PER_SECOND), squad: 0 },
+    earwigAttack: { ticks: Math.round(EARWIG.firstAttackSeconds * TICKS_PER_SECOND), side: -1 },
     blasts: [],
     over: null,
   };

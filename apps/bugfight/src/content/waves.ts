@@ -1,10 +1,11 @@
 import type { EnemyKindName } from "./enemies.ts";
 
 /**
- * A wave as data: a block of flying ants, some squads of mosquitoes and some caterpillars on silk threads.
- * The ants fly in from the two top corners, take their places in the block, and the block moves
- * to the left and to the right. The mosquitoes come in from the top edge and float in their squads.
- * The caterpillars drift down from the top edge, one after the other.
+ * A wave as data: a block of flying ants, some squads of mosquitoes, some caterpillars on silk threads and
+ * some earwigs at the side edges. The ants fly in from the two top corners, take their places in the block,
+ * and the block moves to the left and to the right. The mosquitoes come in from the top edge and float in
+ * their squads. The caterpillars drift down from the top edge, one after the other. The earwigs sit on stems
+ * at the left and the right edge.
  * All lengths are in field units, all times in seconds.
  */
 export type Wave = {
@@ -29,6 +30,10 @@ export type Wave = {
   squadTop: number;
   /** The number of caterpillars. They come one after the other. */
   caterpillars: number;
+  /** The number of earwigs. They take turns at the left and the right edge. */
+  earwigs: number;
+  /** The height of the top place of the earwigs. */
+  earwigTop: number;
 };
 
 /** The wave of the prototype: 40 flying ants in 4 rows of 10. */
@@ -45,10 +50,12 @@ export const FIRST_WAVE: Wave = {
   squads: 0,
   squadTop: 300,
   caterpillars: 0,
+  earwigs: 0,
+  earwigTop: 200,
 };
 
 /** The enemies that the player can choose on the title screen of the demo. */
-export const ENEMY_CHOICES = ["ants", "mosquitoes", "caterpillars", "all"] as const;
+export const ENEMY_CHOICES = ["ants", "mosquitoes", "caterpillars", "earwigs", "all"] as const;
 
 export type EnemyChoice = (typeof ENEMY_CHOICES)[number];
 
@@ -57,7 +64,8 @@ export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
   ants: ["ant"],
   mosquitoes: ["mosquito"],
   caterpillars: ["caterpillar"],
-  all: ["ant", "mosquito", "caterpillar"],
+  earwigs: ["earwig"],
+  all: ["ant", "mosquito", "caterpillar", "earwig"],
 };
 
 /** The wave for each choice. */
@@ -67,6 +75,17 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   mosquitoes: { ...FIRST_WAVE, rows: 0, squads: 4, squadTop: 300 },
   // 14 caterpillars, one after the other.
   caterpillars: { ...FIRST_WAVE, rows: 0, caterpillars: 14 },
-  // 30 ants, 2 squads of mosquitoes over the block, and 8 caterpillars.
-  all: { ...FIRST_WAVE, rows: 3, top: 280, squads: 2, squadTop: 395, caterpillars: 8 },
+  // 6 earwigs: 3 at each edge.
+  earwigs: { ...FIRST_WAVE, rows: 0, earwigs: 6 },
+  // 30 ants, 2 squads of mosquitoes over the block, 8 caterpillars, and 2 earwigs under the block.
+  all: {
+    ...FIRST_WAVE,
+    rows: 3,
+    top: 280,
+    squads: 2,
+    squadTop: 395,
+    caterpillars: 8,
+    earwigs: 2,
+    earwigTop: 20,
+  },
 };

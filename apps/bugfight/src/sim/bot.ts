@@ -1,8 +1,10 @@
 import { CATERPILLAR } from "../content/enemies.ts";
+import type { WeaponName } from "../content/weapons.ts";
 import { isFusing } from "./caterpillars.ts";
-import { TICK_SECONDS } from "./field.ts";
+import { isArmored } from "./earwigs.ts";
+import { FIELD, TICK_SECONDS } from "./field.ts";
 import type { Input } from "./input.ts";
-import type { GameState } from "./state.ts";
+import type { Enemy, GameState } from "./state.ts";
 
 /** The speed of the bot in field units per second. A person with a mouse is much faster. */
 const SPEED = 700;
@@ -22,32 +24,45 @@ const BLAST_MARGIN = 40;
 /**
  * A simple written player. The tests use it to check that a wave is possible,
  * and the address `?bot` lets it play in the browser.
- * It flies under the nearest enemy, sprays in bursts, and moves away from drops, from the path of a mosquito
- * and from a caterpillar that swells.
+ * It flies under the nearest enemy, sprays in bursts, and moves away from drops, from the path of a mosquito,
+ * from a caterpillar that swells and from the line of an earwig.
  */
 export function createBot(): (state: GameState) => Input {
   /** True while the bot waits for the tank. */
   let resting = false;
+  /** The weapon at the start. The bot takes the gas only for an earwig with its armor. */
+  let own: WeaponName | null = null;
   return (state) => {
     const { player } = state;
+    own ??= player.weapon;
     if (player.pressure < 0.12) resting = true;
     if (player.pressure > 0.7) resting = false;
 
-    const targets = state.enemies.filter((enemy) => enemy.state !== "waiting");
+    // The bot does not follow an earwig that sweeps across the field: it only gets out of its line.
+    const targets = state.enemies.filter(
+      (enemy) =>
+        enemy.state !== "waiting" &&
+        !(enemy.kind === "earwig" && (enemy.state === "snapping" || enemy.state === "sweeping")),
+    );
     let wantX = player.x;
     let wantY = HEIGHT;
     let nearest = Infinity;
+    let target: Enemy | undefined;
     for (const enemy of targets) {
       const distance = Math.abs(enemy.x - player.x);
       if (distance < nearest) {
         nearest = distance;
         wantX = enemy.x;
+        target = enemy;
       }
       // An enemy on its way in comes near: go down, out of its way.
       if (Math.hypot(enemy.x - player.x, enemy.y - player.y) < 110) wantY = HEIGHT - 200;
     }
+    // Stones bounce off the armor of an earwig. For it, the bot takes the gas.
+    const armored = target?.kind === "earwig" && isArmored(target);
+    const weapon = armored ? "spray" : own;
     const aimed = nearest < 50;
-    if (player.weapon === "spray" && wantY === HEIGHT) {
+    if (weapon === "spray" && wantY === HEIGHT) {
       const column = targets.filter((enemy) => Math.abs(enemy.x - wantX) < COLUMN_WIDTH);
       const lowest = Math.min(...column.map((enemy) => enemy.y));
       if (Number.isFinite(lowest)) wantY = lowest - GAS_DISTANCE;
@@ -91,6 +106,23 @@ export function createBot(): (state: GameState) => Input {
       }
     }
 
+    // An earwig that crawls along its edge to the bot: go away from the edge, to the field.
+    // An earwig that snaps or sweeps: get out of its line, down if there is room. When it passes over the bot,
+    // its wings are open, and the stones hit it.
+    for (const enemy of state.enemies) {
+      if (enemy.kind !== "earwig") continue;
+      const onItsStem = Math.abs(player.x - enemy.x) < COLUMN_WIDTH + 20;
+      if (enemy.state === "crawling" && onItsStem && Math.abs(player.y - enemy.y) < 250) {
+        wantX = enemy.x - enemy.side * DODGE_STEP;
+      }
+      if (enemy.state !== "snapping" && enemy.state !== "sweeping") continue;
+      const passed = (player.x - enemy.x) * enemy.aimX < -40;
+      // The bot stays out of the line until the earwig passed. Else it flies back into it.
+      if (passed || Math.abs(player.y - enemy.y) > DODGE_STEP + 30) continue;
+      const roomBelow = enemy.y - DODGE_STEP > -FIELD.height / 2 + 60;
+      wantY = enemy.y + (roomBelow ? -DODGE_STEP : DODGE_STEP);
+    }
+
     const most = SPEED * TICK_SECONDS;
     const dx = wantX - player.x;
     const dy = wantY - player.y;
@@ -100,7 +132,7 @@ export function createBot(): (state: GameState) => Input {
       moveX: dx * part,
       moveY: dy * part,
       fire: aimed && !resting,
-      weapon: null,
+      weapon: weapon === player.weapon ? null : weapon,
     };
   };
 }

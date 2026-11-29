@@ -40,10 +40,26 @@ const CATERPILLAR_SPLINTERS: Burst = {
   count: 16,
   colors: [new Color("#86cf45"), new Color("#5e9e2f"), new Color("#ffd23a")],
 };
+/** The splinters of a dead earwig: brown pieces of its armor and bright bits of its fans. */
+const EARWIG_SPLINTERS: Burst = {
+  ...ANT_SPLINTERS,
+  count: 14,
+  colors: [new Color("#9a5228"), new Color("#3b1d12"), new Color("#f2e7cf")],
+};
 const SPLINTERS: Record<EnemyKindName, Burst> = {
   ant: ANT_SPLINTERS,
   mosquito: MOSQUITO_SPLINTERS,
   caterpillar: CATERPILLAR_SPLINTERS,
+  earwig: EARWIG_SPLINTERS,
+};
+/** A stone bounces off the armor of an earwig: hard, white sparks that fly fast and go out soon. */
+const BOUNCE_SPARKS: Burst = {
+  count: 6,
+  colors: [glow("#ffffff"), glow("#d9e4ff")],
+  slowest: 220,
+  fastest: 560,
+  size: 3,
+  seconds: 0.16,
 };
 /** The burst of a caterpillar: a cloud of bright acid that flies far, and fades. */
 const BLAST_ACID: Burst = {
@@ -159,6 +175,9 @@ export function createEffects(seed: number): Effects {
             break;
           case "capsule-collected":
             particles.burst(player.x, player.y, LEVEL_SPARKS);
+            break;
+          case "seed-bounced":
+            particles.burst(event.x, event.y, BOUNCE_SPARKS);
             break;
           case "seed-shot":
             particles.burst(player.x, player.y + MUZZLE_Y, MUZZLE_FLASH);

@@ -12,10 +12,11 @@ const NAME: Record<EnemyChoice, (texts: Texts) => string> = {
   ants: (texts) => texts.enemyAnts,
   mosquitoes: (texts) => texts.enemyMosquitoes,
   caterpillars: (texts) => texts.enemyCaterpillars,
+  earwigs: (texts) => texts.enemyEarwigs,
   all: (texts) => texts.enemyAll,
 };
 
-/** The choice of the enemies on the title screen of the demo: ants, mosquitoes, caterpillars, or all. */
+/** The choice of the enemies on the title screen of the demo: one kind, or all. */
 export function EnemyChoiceSwitch({
   enemies,
   onChange,

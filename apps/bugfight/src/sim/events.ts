@@ -15,6 +15,8 @@ export type SimEvent =
   | { type: "enemy-hit"; id: number }
   /** An enemy is dead. It is no longer in the state. */
   | { type: "enemy-died"; id: number; kind: EnemyKindName; x: number; y: number }
+  /** A cherry stone bounced off the closed wing covers of an earwig, here. */
+  | { type: "seed-bounced"; x: number; y: number }
   /** A caterpillar burst here. */
   | { type: "blast"; x: number; y: number }
   /** Seven collected a clump of pollen with this number of grains. */

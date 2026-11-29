@@ -15,7 +15,13 @@ import { createBot } from "../sim/bot.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { FIELD, TICK_SECONDS } from "../sim/field.ts";
 import { NO_INPUT } from "../sim/input.ts";
-import { createState, type Caterpillar, type GameState, type Mosquito } from "../sim/state.ts";
+import {
+  createState,
+  type Caterpillar,
+  type Earwig,
+  type GameState,
+  type Mosquito,
+} from "../sim/state.ts";
 import { step } from "../sim/step.ts";
 import { webglViewFactory, type View } from "./view.ts";
 
@@ -336,6 +342,46 @@ describe("the picture of the game", () => {
     expect(figures(scene)).toHaveLength(1);
   });
 
+  it("turns each earwig to its head, and at once to the line of its sweep", () => {
+    const { view, scene } = createView();
+    const state = createState(1, WAVES.earwigs);
+    state.player.immortal = true;
+    const earwig = state.enemies.find((enemy): enemy is Earwig => enemy.kind === "earwig")!;
+    state.enemies = [earwig];
+    /** The direction of the head of the figure on the screen, as a vector. */
+    const headOf = () => {
+      const figure = figures(scene).find((one) => one.getObjectByName("pincer-left"))!;
+      const angle = figure.rotation.z + Math.PI / 2;
+      return { x: Math.cos(angle), y: Math.sin(angle) };
+    };
+    for (let tick = 0; tick < 200; tick++) step(state, NO_INPUT);
+    expect(earwig.state).toBe("clinging");
+    show(view, state, 1);
+    // On its stem, its head is up.
+    expect(headOf().y).toBeCloseTo(1, 1);
+
+    // It blinks: the figure turns at once to the line of the sweep, to the right.
+    earwig.state = "snapping";
+    earwig.stateTicks = 0;
+    earwig.aimX = 1;
+    earwig.aimY = 0;
+    view.update(state, { seconds: 0.01, alpha: 1, events: [], hitAreas: false });
+    expect(headOf().x).toBeCloseTo(1, 5);
+    earwig.state = "sweeping";
+    show(view, state, 0.2);
+    expect(headOf().x).toBeCloseTo(1, 5);
+    view.dispose();
+  });
+
+  it("makes white sparks where a stone bounces off an earwig", () => {
+    const { view, scene } = createView();
+    const state = createState();
+    show(view, state, 0.05, [{ type: "seed-bounced", x: 10, y: 20 }]);
+    expect(instanced(scene, "fade").count).toBeGreaterThan(3);
+    show(view, state, 1);
+    expect(instanced(scene, "fade").count).toBe(0);
+  });
+
   it("shows the chosen enemies big at the sides of the title, and nothing in the game", () => {
     const { view, scene } = createView();
     const state = createState();
@@ -368,6 +414,15 @@ describe("the picture of the game", () => {
     title(["ant", "mosquito", "caterpillar"]);
     expect(shown()).toHaveLength(3);
     expect(shown()[0]!.position.x).toBeLessThan(0);
+
+    // All four kinds: two at each side. The earwig at the bottom right turns its head to Seven.
+    title(["ant", "mosquito", "caterpillar", "earwig"]);
+    expect(shown()).toHaveLength(4);
+    expect(shown().filter((figure) => figure.position.x < 0)).toHaveLength(2);
+    const earwig = shown().find((figure) => figure.getObjectByName("pincer-left"))!;
+    expect(earwig.position.x).toBeGreaterThan(0);
+    expect(earwig.position.y).toBeLessThan(0);
+    expect(Math.cos(earwig.rotation.z)).toBeLessThan(0);
 
     title([]);
     expect(shown()).toHaveLength(0);

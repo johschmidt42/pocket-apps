@@ -4,7 +4,7 @@ Bugfight is a shoot 'em up for the PC. A ladybug with the name Seven fights swar
 
 This document holds each design decision and its reason. We decide one topic after the other. We write code only for topics that have a decision.
 
-- **Status:** version 7.0 of the app. It has one wave with a choice of the enemies (ants, mosquitoes, caterpillars or all), two weapons with a fire power that grows, the effects, pollen with a score, a cockpit as the display, a painted garden as the background, and English and German texts. Sound and more waves wait: the user wants the demo and its feel complete first.
+- **Status:** version 8.0 of the app. It has one wave with a choice of the enemies (ants, mosquitoes, caterpillars, earwigs or all), two weapons with a fire power that grows, the effects, pollen with a score, a cockpit as the display, a painted garden as the background, and English and German texts. Sound and more waves wait: the user wants the demo and its feel complete first.
 - **Repository:** pocket-apps is a monorepo of small web apps. Each app is in `apps/<name>` and builds into one HTML file. `AGENTS.md` in the repository root has the rules for apps. Two apps are examples in this document: `attraktor` (a 3D picture with three.js) and `trainingsbuch` (a workout log with animated figures).
 - **Place:** the app is in `apps/bugfight/`. It began as a prototype in `prototypes/bugfight/` on the git branch `prototype/bugfight`. That branch is never merged into `main`. It keeps the tools that the app does not need: the model viewer, the frames tool and the balance tool (see topic 14). Use it as the workshop for new figures, then copy the files of a figure into the app.
 - **Reference game:** the series Chicken Invaders gives the game feel. We use the rules of the genre (waves, free flight, growing fire power). We do not copy names, figures, pictures, sounds or wave layouts. All content of Bugfight is our own.
@@ -278,7 +278,7 @@ Gas is different from a bullet. This makes Bugfight its own game:
 ## 9. Enemies and waves
 
 - A kind of enemy is data in `content/`: figure, size, hit points, behavior, attack.
-- A wave is data too (`src/content/waves.ts`): the size of the block, the distances, how the block moves, the times of the entry. Since version 6.0, a wave is a block of ants and a number of squads of mosquitoes. A new wave of these two kinds is a new data object. The behavior of each kind (the entry, the attack) is code in `src/sim/enemies.ts`: a new kind of enemy needs new code there.
+- A wave is data too (`src/content/waves.ts`): the size of the block, the distances, how the block moves, the times of the entry, and the number of enemies of each other kind. A new wave of the known kinds is a new data object. The behavior of each kind (the entry, the attack) is code: since version 8.0, each kind has its own file in `src/sim/` (`ants.ts`, `mosquitoes.ts`, `caterpillars.ts`, `earwigs.ts`), and `enemies.ts` only calls them. A new kind of enemy needs a new file there. The compiler then shows each other place that needs the new kind: the records of the figures, the motions and the splinters, and the switches on the kind.
 - The prototype wave: 40 flying ants in 4 rows of 10. They come in on two curves from the top corners, take their places, then move left and right as one block. Single ants spit a drop of acid straight down.
 - On its way in, an ant dives deep into the field, down to the height where Seven flies. The player must get out of its way: the body of an ant hurts Seven too.
 - An ant has 8 hit points: 1.3 seconds in the gas, or 1 cherry stone. The first numbers were 0.8 second and 2 stones. The user found the gas too strong and the "Kernspucker" much too weak. Each ant in the block spits one time in 30 seconds on average. Thus a full block spits more than a small rest.
@@ -311,11 +311,26 @@ The user asked for an enemy that explodes, "a flying larva or similar". No larva
 - **A hit** (one stone, or the gas) makes a caterpillar burst at once, where it is. Then it drops its loot. A caterpillar that bursts by itself drops nothing. A caterpillar in a chain also bursts by itself: it drops nothing too. Thus the player gains when he shoots a caterpillar early, or when he uses its burst against a group of enemies.
 - The bot leaves the circle of each caterpillar that swells. It wins the wave of caterpillars with no hit.
 
-### The choice of the enemies (built in version 6.0, larger in 7.0)
+### The earwig (built in version 8.0)
 
-- For the demo, the title screen has a choice: "Ants" (the block of 40), "Mosquitoes" (4 squads, 16 mosquitoes), "Caterpillars" (14, one after the other) and "All" (30 ants in 3 rows, 2 squads of mosquitoes over the block, and 8 caterpillars). Version 6.0 had "Both" in place of "All".
-- A wave is data (`src/content/waves.ts`): a block of ants (0 rows for none), a number of squads and a number of caterpillars. `WAVES` has the wave for each choice.
-- The title shows the chosen enemies: one big figure at each side of the title (2.5 times the size in the game). The view can also show two kinds: then the first is at the left and the second at the right. No choice has two kinds today. With "All", the ant is at the left (2.3 times the size), and the mosquito and the caterpillar are at the right, one over the other (2 times the size). The figures look at Seven. When the player chooses other enemies, the new figures pop in. The user asked to see the enemies already in the menu.
+The user asked for flying earwigs. I proposed three ideas: an earwig with armor, a grabber that holds Seven, and a pair that snaps from both sides. The user took the armor. Real earwigs can fly, but they seldom do: they fold their large wings many times under very short, hard wing covers, and they open them like a fan. Mostly they crawl. Their pincers are at the end of the back part, and they curl it over the back to defend themselves.
+
+- **Look:** a brown earwig, seen from above as the mosquito (`src/models/earwig.ts`): a dark head with big eyes, mean brows and long antennae, short orange-brown wing covers, a back part with dark rings, and red-brown pincers. The view turns the whole figure to its direction.
+- **Its places:** the earwigs sit on stems at the left and the right edge, 70 units from the edge, with their heads up. They take turns at the edges, in rows 130 units apart. They crawl in from beside the field, at the height of their place.
+- **The armor:** while the wing covers are closed, cherry stones bounce off them with white sparks. Only the gas hurts the earwig (18 hit points, about 2.8 seconds in the gas). This is the first enemy for which the choice of the weapon matters.
+- **The attack:** one earwig after the other, each 2.2 seconds, the first after 3 seconds, at the left and the right edge in turn. The earwig at that edge that is nearest to the height of Seven attacks.
+  1. Crawl: it runs along its edge to the height of Seven (450 units per second, at most 1.8 seconds). It follows him while it crawls. Its armor stays closed.
+  2. Snap, 0.55 second: it opens its fans, curls its pincers over its back, so that they point forward, and blinks. Its height is fixed now: the player can get out of the line.
+  3. Sweep: it flies straight across the field at that height, at 850 units per second, until it is out of the field at the other side. Then it crawls in again at its own edge.
+- **Open wings:** while it snaps and sweeps, one cherry stone kills it. The open fans are a larger target for the weapons (radius 34 units in place of 18). Its touch hurts Seven only in the small radius of its body.
+- **Why it crawls:** in the first version, it flew to the height of Seven with open wings. Then the bot waited under the edge and shot each earwig on its way: the armor had no effect. Crawling is also nearer to real earwigs.
+- The bot takes the gas for an earwig with armor, and its own weapon for all other enemies. It gets out of the line of each sweep and leaves the stem of an earwig that crawls to it. With this, it wins the wave of earwigs with no hit in about 27 seconds. With the stones alone, it killed no earwig in 150 seconds.
+
+### The choice of the enemies (built in version 6.0, larger in 7.0 and 8.0)
+
+- For the demo, the title screen has a choice: "Ants" (the block of 40), "Mosquitoes" (4 squads, 16 mosquitoes), "Caterpillars" (14, one after the other), "Earwigs" (6, 3 at each edge) and "All" (30 ants in 3 rows, 2 squads of mosquitoes over the block, 8 caterpillars and 2 earwigs under the block). Version 6.0 had "Both" in place of "All".
+- A wave is data (`src/content/waves.ts`): a block of ants (0 rows for none), a number of squads, a number of caterpillars and a number of earwigs. `WAVES` has the wave for each choice.
+- The title shows the chosen enemies: one big figure at each side of the title (2.5 times the size in the game). The view can also show two or three kinds: two kinds stand at the left and the right, and with three kinds the first is at the left (2.3 times the size) and the two others are at the right, one over the other (2 times the size). No choice has two or three kinds today. With "All", two figures stand at each side, one over the other (2 times the size): the ant and the caterpillar at the left, the mosquito and the earwig at the right. The figures look at Seven. When the player chooses other enemies, the new figures pop in. The user asked to see the enemies already in the menu.
 - The choice stays for the next games until the player changes it on the title. The address option `?enemies=mosquitoes` sets it at the start. `?rows=1` makes only the block of ants smaller.
 - Ants fly because winged ants are real. Their attack is formic acid, which is real too.
 
@@ -420,7 +435,7 @@ Tools:
 | `pnpm check`                 | Typecheck, lint, format check and unit tests of the repository.                  |
 | `pnpm e2e`                   | Build all apps and run the browser tests. `e2e/bugfight.spec.ts` tests the game. |
 
-Options in the address: `?debug` opens the debug panel, `?hit` shows the hit areas, `?level=5` sets the level of the fire power, `?weapon=spray` starts with the gas spray, `?spots=1` sets the spots of Seven, `?rows=1` makes the block of ants smaller, `?enemies=mosquitoes` (or `ants`, `caterpillars`, `all`) chooses the enemies, `?bot` lets the bot play.
+Options in the address: `?debug` opens the debug panel, `?hit` shows the hit areas, `?level=5` sets the level of the fire power, `?weapon=spray` starts with the gas spray, `?spots=1` sets the spots of Seven, `?rows=1` makes the block of ants smaller, `?enemies=mosquitoes` (or `ants`, `caterpillars`, `earwigs`, `all`) chooses the enemies, `?bot` lets the bot play.
 
 The model viewer, the frames tool (`tools/frames.mjs`) and the balance tool (`tools/balance.ts`) are on the branch `prototype/bugfight`, in `prototypes/bugfight/`. Its `DESIGN.md` says how to run them.
 

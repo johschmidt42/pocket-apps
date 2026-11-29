@@ -1,6 +1,7 @@
-import { bodyOf, CATERPILLAR } from "../content/enemies.ts";
+import { bodyOf, CATERPILLAR, EARWIG } from "../content/enemies.ts";
 import { CAPSULE, GAS_HITS_PER_SECOND, PLAYER } from "../content/tuning.ts";
 import { fuseIsOver, lightChain } from "./caterpillars.ts";
+import { isArmored } from "./earwigs.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { dropLoot } from "./loot.ts";
@@ -42,13 +43,7 @@ export function gasHits(state: GameState, events: SimEvent[]): void {
     if (enemy.gasTicks > 0) enemy.gasTicks -= 1;
     if (enemy.state !== "waiting" && enemy.gasTicks === 0) {
       const puff = state.puffs.find((candidate) =>
-        touch(
-          candidate.x,
-          candidate.y,
-          enemy.x,
-          enemy.y,
-          candidate.radius + bodyOf(enemy.kind).radius,
-        ),
+        touch(candidate.x, candidate.y, enemy.x, enemy.y, candidate.radius + targetRadiusOf(enemy)),
       );
       if (puff !== undefined) {
         enemy.gasTicks = pause;
@@ -61,21 +56,33 @@ export function gasHits(state: GameState, events: SimEvent[]): void {
   state.enemies.length = kept;
 }
 
-/** A stone hurts the first enemy that it touches. Then the stone is gone. */
+/** The radius in which a weapon hits an enemy. An earwig with open fans is a larger target. */
+function targetRadiusOf(enemy: Enemy): number {
+  if (enemy.kind === "earwig" && !isArmored(enemy)) return EARWIG.openRadius;
+  return bodyOf(enemy.kind).radius;
+}
+
+/**
+ * A stone hurts the first enemy that it touches. Then the stone is gone. A stone bounces off the closed wing
+ * covers of an earwig, and it kills an earwig with open wings.
+ */
 export function seedHits(state: GameState, events: SimEvent[]): void {
   let kept = 0;
   for (const seed of state.seeds) {
     const index = state.enemies.findIndex(
       (enemy) =>
         enemy.state !== "waiting" &&
-        touch(seed.x, seed.y, enemy.x, enemy.y, seed.radius + bodyOf(enemy.kind).radius),
+        touch(seed.x, seed.y, enemy.x, enemy.y, seed.radius + targetRadiusOf(enemy)),
     );
     const enemy = state.enemies[index];
     if (enemy === undefined) {
       state.seeds[kept] = seed;
       kept += 1;
-    } else if (hurt(state, enemy, seed.damage, events)) {
-      state.enemies.splice(index, 1);
+    } else if (enemy.kind === "earwig" && isArmored(enemy)) {
+      events.push({ type: "seed-bounced", x: seed.x, y: seed.y });
+    } else {
+      const damage = enemy.kind === "earwig" ? enemy.hitPoints : seed.damage;
+      if (hurt(state, enemy, damage, events)) state.enemies.splice(index, 1);
     }
   }
   state.seeds.length = kept;

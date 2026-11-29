@@ -35,7 +35,7 @@ const ENTRY_SECONDS =
   (WAVES.mosquitoes.squads - 1) * MOSQUITO.entryGapSeconds + MOSQUITO.entrySeconds;
 
 describe("the waves of the demo", () => {
-  test("have ants, mosquitoes, caterpillars, or all of them", () => {
+  test("have ants, mosquitoes, caterpillars, earwigs, or all of them", () => {
     const count = (state: GameState, kind: string) =>
       state.enemies.filter((enemy) => enemy.kind === kind).length;
     const ants = createState(1, WAVES.ants);
@@ -45,12 +45,15 @@ describe("the waves of the demo", () => {
     const caterpillars = createState(1, WAVES.caterpillars);
     expect(count(caterpillars, "caterpillar")).toBe(14);
     expect(caterpillars.enemies).toHaveLength(14);
+    const earwigs = createState(1, WAVES.earwigs);
+    expect(count(earwigs, "earwig")).toBe(6);
+    expect(earwigs.enemies).toHaveLength(6);
     const all = createState(1, WAVES.all);
-    expect([count(all, "ant"), count(all, "mosquito"), count(all, "caterpillar")]).toEqual([
-      30, 8, 8,
+    expect(["ant", "mosquito", "caterpillar", "earwig"].map((kind) => count(all, kind))).toEqual([
+      30, 8, 8, 2,
     ]);
     // Each enemy has its own number.
-    expect(new Set(all.enemies.map((enemy) => enemy.id)).size).toBe(46);
+    expect(new Set(all.enemies.map((enemy) => enemy.id)).size).toBe(48);
   });
 });
 

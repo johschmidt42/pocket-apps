@@ -1,5 +1,5 @@
 /** The kinds of enemies. */
-export type EnemyKindName = "ant" | "mosquito" | "caterpillar";
+export type EnemyKindName = "ant" | "mosquito" | "caterpillar" | "earwig";
 
 /** What all kinds of enemies have. All lengths are in field units. */
 export type EnemyBody = {
@@ -96,10 +96,45 @@ export const CATERPILLAR = {
   blastSpots: 2,
 };
 
+/**
+ * The earwig with its armor. It sits on a stem at the left or the right edge of the field, with its hard wing
+ * covers closed: cherry stones bounce off them, and only the gas hurts it. To attack, it crawls along the edge
+ * to the height of Seven, opens its fan wings, curls its pincers over its back, blinks, and sweeps across the
+ * field at that height. While its wings are open, one cherry stone kills it. All lengths are in field units,
+ * all times in seconds.
+ */
+export const EARWIG = {
+  radius: 18,
+  /** With its fans open, it is a larger target: a stone hits it in this radius. Its touch hurts Seven only in `radius`. */
+  openRadius: 34,
+  /** In the gas, it lives about 2.8 seconds. One stone kills it while its wings are open. */
+  hitPoints: 18,
+  /** Its place on the stem: this far from the side edge. The rows of places are this far apart. */
+  edgeDistance: 70,
+  rowSpacing: 130,
+  /** It crawls in from beside the field to its place in this time. The earwigs come one after the other. */
+  entrySeconds: 0.6,
+  entryGapSeconds: 0.4,
+  /** The first attack comes after this time. Then one earwig attacks in each `attackEverySeconds`. */
+  firstAttackSeconds: 3,
+  attackEverySeconds: 2.2,
+  /** It crawls along the edge to the height of Seven at this speed, for this time at most. */
+  crawlSpeed: 450,
+  crawlSeconds: 1.8,
+  /**
+   * It opens its wings, curls its pincers and blinks. Its height does not change any more: the player can get
+   * out of the way.
+   */
+  snapSeconds: 0.55,
+  /** The speed of the sweep across the field. */
+  sweepSpeed: 850,
+};
+
 const BODIES: Record<EnemyKindName, EnemyBody> = {
   ant: ANT,
   mosquito: MOSQUITO,
   caterpillar: CATERPILLAR,
+  earwig: EARWIG,
 };
 
 /** The size and the hit points of a kind of enemy. */

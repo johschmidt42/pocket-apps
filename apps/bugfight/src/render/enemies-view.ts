@@ -4,7 +4,7 @@ import { clamp } from "../models/pose.ts";
 import { isChained } from "../sim/caterpillars.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { TICKS_PER_SECOND } from "../sim/field.ts";
-import type { Ant, Enemy, GameState, Mosquito } from "../sim/state.ts";
+import type { Ant, Earwig, Enemy, GameState, Mosquito } from "../sim/state.ts";
 import { createFigureView, type FigureView } from "./figure-view.ts";
 
 /** The pictures of all enemies. */
@@ -32,10 +32,33 @@ const MOSQUITO_MOTION: Record<Mosquito["state"], string> = {
   diving: "dive",
   returning: "hover",
 };
+const EARWIG_MOTION: Record<Earwig["state"], string> = {
+  waiting: "crawl",
+  entering: "crawl",
+  clinging: "cling",
+  crawling: "crawl",
+  snapping: "snap",
+  sweeping: "sweep",
+  returning: "crawl",
+};
 /** These motions show an attack. A hit in the gas must not hide them. */
-const ATTACK_MOTIONS = new Set(["spit", "warn", "dive", "fuse", "chain"]);
-/** A mosquito turns to its target with this speed, in radians per second. While it blinks and stings, it turns at once. */
+const ATTACK_MOTIONS = new Set(["spit", "warn", "dive", "fuse", "chain", "snap", "sweep"]);
+/**
+ * A mosquito or an earwig turns to its direction with this speed, in radians per second. In an attack, it turns
+ * at once.
+ */
 const TURN_SPEED = 9;
+/** The enemies that the player sees from above. The view turns them to their direction. */
+type SeenFromAbove = Mosquito | Earwig;
+/** True if the enemy is in an attack. Then its direction is fixed, and the view shows it at once. */
+function attacks(enemy: SeenFromAbove): boolean {
+  switch (enemy.kind) {
+    case "mosquito":
+      return enemy.state === "warning" || enemy.state === "diving";
+    case "earwig":
+      return enemy.state === "snapping" || enemy.state === "sweeping";
+  }
+}
 /** The motion "spit" can start in this number of ticks after the sim began the spit. */
 const SPIT_START_TICKS = 30;
 /** The length of the motion "death" of the ant. */
@@ -56,6 +79,8 @@ function motionOf(enemy: Enemy): string {
       if (enemy.state !== "fusing") return "hover";
       // A short fuse is a chain: the caterpillar swells fast.
       return isChained(enemy) ? "chain" : "fuse";
+    case "earwig":
+      return EARWIG_MOTION[enemy.state];
   }
 }
 
@@ -64,16 +89,15 @@ export function createEnemiesView(): EnemiesView {
   const alive = new Map<number, FigureView>();
   /** The figures of dead enemies. They play their death and go away. */
   let dying: { figure: FigureView; seconds: number; heading: number }[] = [];
-  /** The direction of each mosquito on the screen: the angle of its sting, 0 is up. */
+  /** The direction of each enemy that the player sees from above: the angle of its front, 0 is up. */
   const headings = new Map<number, number>();
-  const turnTo = (enemy: Mosquito, seconds: number): number => {
+  const turnTo = (enemy: SeenFromAbove, seconds: number): number => {
     const target = Math.atan2(enemy.aimY, enemy.aimX) - Math.PI / 2;
     const now = headings.get(enemy.id) ?? target;
     // The shortest way to the target angle, from -PI to PI.
     const gap = Math.atan2(Math.sin(target - now), Math.cos(target - now));
-    const fixed = enemy.state === "warning" || enemy.state === "diving";
     const most = TURN_SPEED * seconds;
-    const next = fixed ? target : now + Math.min(Math.max(gap, -most), most);
+    const next = attacks(enemy) ? target : now + Math.min(Math.max(gap, -most), most);
     headings.set(enemy.id, next);
     return next;
   };
@@ -145,7 +169,9 @@ export function createEnemiesView(): EnemiesView {
           enemy.prevY + (enemy.y - enemy.prevY) * alpha,
           enemy.id,
         );
-        if (enemy.kind === "mosquito") figure.object.rotation.z = turnTo(enemy, seconds);
+        if (enemy.kind === "mosquito" || enemy.kind === "earwig") {
+          figure.object.rotation.z = turnTo(enemy, seconds);
+        }
       }
 
       dying = dying.filter((entry) => {

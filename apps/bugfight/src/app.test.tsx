@@ -178,9 +178,11 @@ describe("bugfight", () => {
     expect(screen.getByRole("radio", { name: "Mosquitoes" })).toBeChecked();
     expect(panel).toHaveTextContent("Enemies16");
     await user.click(screen.getByRole("radio", { name: "All" }));
-    expect(panel).toHaveTextContent("Enemies46");
+    expect(panel).toHaveTextContent("Enemies48");
     await user.click(screen.getByRole("radio", { name: "Caterpillars" }));
     expect(panel).toHaveTextContent("Enemies14");
+    await user.click(screen.getByRole("radio", { name: "Earwigs" }));
+    expect(panel).toHaveTextContent("Enemies6");
     await user.click(screen.getByRole("radio", { name: "All" }));
     // A click on the choice that is on keeps it.
     await user.click(screen.getByRole("radio", { name: "All" }));

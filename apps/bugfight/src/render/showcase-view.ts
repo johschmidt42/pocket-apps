@@ -30,8 +30,17 @@ const THREE_PLACES: Place[] = [
   { x: FIELD.width * 0.35, y: 150, size: 2 },
   { x: FIELD.width * 0.4, y: -150, size: 2 },
 ];
+/** With four figures, two are at each side: the first and the third at the left, the others at the right. */
+const FOUR_PLACES: Place[] = [
+  { x: -FIELD.width * 0.36, y: 150, size: 2 },
+  { x: FIELD.width * 0.36, y: 150, size: 2 },
+  { x: -FIELD.width * 0.4, y: -150, size: 2 },
+  { x: FIELD.width * 0.4, y: -150, size: 2 },
+];
+/** The places for each number of kinds. */
+const PLACES_FOR: Place[][] = [[], TWO_PLACES, TWO_PLACES, THREE_PLACES, FOUR_PLACES];
 /** The view has a slot for each place of the largest set. */
-const SLOTS = THREE_PLACES.length;
+const SLOTS = FOUR_PLACES.length;
 /** A new figure grows from nothing to its size in this time. */
 const POP_SECONDS = 0.35;
 /** The figures look at Seven, who waits at the bottom center. */
@@ -56,7 +65,7 @@ export function createShowcaseView(): ShowcaseView {
   return {
     object,
     update(kinds, seconds) {
-      const places = kinds.length > 2 ? THREE_PLACES : TWO_PLACES;
+      const places = PLACES_FOR[kinds.length] ?? FOUR_PLACES;
       for (let index = 0; index < SLOTS; index++) {
         const place = places[index];
         const kind = kinds[index % Math.max(kinds.length, 1)];
@@ -88,9 +97,9 @@ export function createShowcaseView(): ShowcaseView {
         figure.object.scale.setScalar(
           place.size * (0.3 + 0.7 * pop) * (1 + 0.15 * Math.sin(pop * Math.PI)),
         );
-        // A mosquito turns its sting to Seven. The ant and the caterpillar hang upright, as in the game.
-        figure.object.rotation.z =
-          kind === "mosquito" ? Math.atan2(toSeven.y, toSeven.x) - Math.PI / 2 : 0;
+        // A mosquito and an earwig turn their front to Seven. The ant and the caterpillar hang upright, as in the game.
+        const fromAbove = kind === "mosquito" || kind === "earwig";
+        figure.object.rotation.z = fromAbove ? Math.atan2(toSeven.y, toSeven.x) - Math.PI / 2 : 0;
       }
     },
     dispose() {
