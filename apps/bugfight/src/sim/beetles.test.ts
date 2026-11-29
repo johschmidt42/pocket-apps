@@ -181,6 +181,42 @@ describe("the rhinoceros beetles", () => {
     expect(rammed(0)).toBeCloseTo(rammed(BEETLE.plateArmor) * BEETLE.angrySpeedUp, 0);
   });
 
+  test("thrust three times in a burst when they are angry, each thrust short and aimed at Seven again", () => {
+    const state = beetleGame();
+    state.player.x = 0;
+    state.player.y = -350;
+    run(state, BEETLE.firstAttackSeconds - 0.2);
+    for (const beetle of beetlesOf(state)) beetle.armor = 0;
+    runUntil(state, () => beetlesOf(state).some((beetle) => beetle.state === "warning"));
+    const angry = beetlesOf(state).find((beetle) => beetle.state === "warning")!;
+    expect(angry.thrusts).toBe(BEETLE.angryThrusts);
+    const starts: { x: number; y: number }[] = [];
+    runUntil(
+      state,
+      () => {
+        if (angry.state === "ramming" && angry.stateTicks === 1) {
+          starts.push({ x: angry.prevX, y: angry.prevY });
+          // Seven moves between the thrusts: each thrust aims at his new place.
+          state.player.x += 120;
+        }
+        return angry.state === "stuck";
+      },
+      6,
+    );
+    expect(starts).toHaveLength(BEETLE.angryThrusts);
+    // Each thrust is short: from one start to the next is at most the reach of a thrust.
+    for (let index = 1; index < starts.length; index++) {
+      const way = Math.hypot(
+        starts[index]!.x - starts[index - 1]!.x,
+        starts[index]!.y - starts[index - 1]!.y,
+      );
+      expect(way).toBeLessThanOrEqual(BEETLE.thrustReach + 1);
+      expect(way).toBeGreaterThan(50);
+    }
+    // After the burst, it is dizzy for a shorter time.
+    runUntil(state, () => angry.state === "climbing", BEETLE.angryStuckSeconds + 0.1);
+  });
+
   test("do not attack after the end of the game", () => {
     const state = beetleGame();
     state.over = "lost";

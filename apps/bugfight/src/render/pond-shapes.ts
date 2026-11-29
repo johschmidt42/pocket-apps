@@ -2,16 +2,13 @@ import { FIELD } from "../sim/field.ts";
 import { away, between, type Point } from "./paint-shapes.ts";
 
 /**
- * The math of the painted pond only: the depth of the water, the lily pads, the duckweed, the algae,
- * the light on the bottom and the ripples. It has no canvas calls.
+ * The math of the painted pond only: the depth of the water, the lily pads, the duckweed and the algae.
+ * It has no canvas calls.
  * All lengths are in field units. x goes to the right and y goes down, as on a canvas.
  */
 
 /** One small round leaf of duckweed. */
 export type Frond = { center: Point; radius: number; angle: number };
-
-/** One ring of a ripple. A ring farther out is fainter. */
-export type Ring = { radius: number; alpha: number };
 
 /**
  * How deep the water is at a place, from 0 (shallow) to 1 (deep). The value changes slowly from place to place
@@ -135,12 +132,4 @@ export function thread(
     const on = away(start, angle, length * part);
     return away(on, side, wave * Math.sin(phase + part * turns * 2 * Math.PI));
   });
-}
-
-/** The rings of a ripple: `count` rings from `inner` outward, each `gap` farther. The outer rings are fainter. */
-export function ripple(inner: number, gap: number, count: number): Ring[] {
-  return Array.from({ length: count }, (_, index) => ({
-    radius: inner + gap * index,
-    alpha: 1 - index / count,
-  }));
 }

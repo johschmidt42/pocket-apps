@@ -32,7 +32,7 @@ import {
   type Leaf,
   type Point,
 } from "./paint-shapes.ts";
-import { depthAt, drift, lilyPad, litRim, padVeins, ripple, sideX, thread } from "./pond-shapes.ts";
+import { depthAt, drift, lilyPad, litRim, padVeins, sideX, thread } from "./pond-shapes.ts";
 
 /**
  * The painter of the pond: the camera looks down on the surface of a garden pond.
@@ -159,9 +159,10 @@ const WHITE_LILY: LilyLook = {
   inner: [hsl(70, 16, 64), hsl(40, 18, 80), hsl(30, 22, 86)],
 };
 
+/** A clear, soft pink. It is matte and not as hot as the pink of the enemy shots. */
 const PINK_LILY: LilyLook = {
-  outer: [hsl(345, 26, 50), hsl(338, 36, 64), hsl(335, 40, 74)],
-  inner: [hsl(345, 28, 60), hsl(338, 38, 72), hsl(335, 40, 80)],
+  outer: [hsl(342, 42, 52), hsl(336, 54, 66), hsl(332, 58, 76)],
+  inner: [hsl(342, 46, 62), hsl(336, 56, 74), hsl(332, 58, 82)],
 };
 
 /**
@@ -324,55 +325,32 @@ function paintAlgae(sheet: Sheet, random: () => number, center: Point, size: num
   }
 }
 
-/** Paints a ripple: thin pale rings around a place where something touched the water. */
-function paintRipple(sheet: Sheet, center: Point, inner: number, gap: number, count: number): void {
-  const { context, tile } = sheet;
-  for (const ring of ripple(inner, gap, count)) {
-    stroke(context, hsl(180, 20, 64, 0.15 * ring.alpha), 1.4, () => {
-      for (const shift of wrapShifts(center.y, ring.radius, tile)) {
-        traceOval(context, center, ring.radius, ring.radius * 0.92, 0, shift);
-      }
-    });
-  }
-}
-
 /**
- * The middle layer: what floats on the surface. Drifts of duckweed, clumps of algae and ripples lie flat
- * on the water. Lily pads in groups and water lilies lie on top of them. Most pads are at the sides of the field:
- * the middle stays calm for the fight. Each pad casts a soft shade on the water.
+ * The middle layer: what floats on the surface. Drifts of duckweed lie flat on the water. Lily pads in groups and
+ * water lilies lie on top of them. Most pads are at the sides of the field: the middle stays calm for the fight.
+ * Each pad casts a soft shade on the water. The first version also had ripples and the dents of water striders:
+ * their perfect round rings looked foreign (the user's remark).
  */
 export function paintSurface(random: () => number): Painting {
   const tile = 1600;
   const low = createSheet(2048, 2048, tile);
   const high = createSheet(2048, 2048, tile);
 
-  for (let index = 0; index < 5; index++) {
-    const center = { x: random() * WIDTH, y: random() * tile };
-    paintRipple(low, center, between(random, 16, 26), between(random, 18, 28), 3);
-  }
-  // A water strider stands on four feet: each foot makes a small dent with a ring.
-  for (let index = 0; index < 5; index++) {
-    const middle = { x: random() * WIDTH, y: random() * tile };
-    const turn = random() * FULL;
-    for (const foot of [0.6, 2.5, 3.8, 5.7]) {
-      paintRipple(low, away(middle, turn + foot, 18), 3.5, 5, 2);
-    }
-  }
-
   // Duckweed floats on the water and casts a small shade, as the pads do.
   for (let index = 0; index < 11; index++) {
     const center = { x: sideX(random, 0.6), y: random() * tile };
     paintDuckweed(high, random, center, between(random, 50, 120));
   }
-  // Lily pads in groups. Some groups have a water lily that rises a little over the pads.
+  // Lily pads in groups. Each second group has a water lily that rises a little over the pads: more pink ones
+  // than white ones (the user asked for pink water lilies).
   for (let group = 0; group < 14; group++) {
     const middle = { x: sideX(random, 0.8), y: random() * tile };
     const count = Math.floor(between(random, 2, 6));
     for (let index = 0; index < count; index++) {
       paintPad(high, random, near(random, middle, 110, tile), between(random, 32, 76));
     }
-    if (group % 3 === 0) {
-      const look = group % 2 === 0 ? WHITE_LILY : PINK_LILY;
+    if (group % 2 === 0) {
+      const look = (group / 2) % 3 === 0 ? WHITE_LILY : PINK_LILY;
       paintLily(high, random, near(random, middle, 50, tile), between(random, 26, 36), look);
     }
   }

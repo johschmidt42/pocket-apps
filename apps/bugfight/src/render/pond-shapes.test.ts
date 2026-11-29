@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FIELD } from "../sim/field.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
-import { depthAt, drift, lilyPad, litRim, padVeins, ripple, sideX, thread } from "./pond-shapes.ts";
+import { depthAt, drift, lilyPad, litRim, padVeins, sideX, thread } from "./pond-shapes.ts";
 
 const TILE = 1600;
 
@@ -38,15 +38,6 @@ describe("the water of the pond", () => {
     expect(middle.length).toBeLessThan(80);
     // With no chance for the sides, a place is anywhere.
     expect(sideX(() => 0.5, 0)).toBe(FIELD.width / 2);
-  });
-
-  it("makes ripples with fainter rings farther out", () => {
-    expect(ripple(10, 5, 4)).toEqual([
-      { radius: 10, alpha: 1 },
-      { radius: 15, alpha: 0.75 },
-      { radius: 20, alpha: 0.5 },
-      { radius: 25, alpha: 0.25 },
-    ]);
   });
 });
 

@@ -185,6 +185,8 @@ export type Beetle = EnemyBase & {
   slot: number;
   /** The damage that its armor can still take. At 0, all plates are gone. `hitPoints` is the soft body. */
   armor: number;
+  /** The thrusts left in this attack: 1 for a heavy ram, more for a burst in rage. */
+  thrusts: number;
   /** The place that it rams to. */
   targetX: number;
   targetY: number;

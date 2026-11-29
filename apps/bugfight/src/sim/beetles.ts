@@ -26,6 +26,7 @@ export function addBeetles(wave: Wave, enemies: Enemy[]): void {
       prevY: ABOVE_FIELD,
       hitPoints: BEETLE.hitPoints,
       armor: BEETLE.plates * BEETLE.plateArmor,
+      thrusts: 0,
       state: "waiting",
       stateTicks: 0,
       slot,
@@ -122,18 +123,30 @@ export function moveBeetle(state: GameState, beetle: Beetle): void {
       beetle.y = place.y;
       aimAt(beetle, state.player);
       return;
-    case "warning":
-      // It holds still, lowers its horn and blinks. Its target is fixed.
-      if (beetle.stateTicks >= ticksOf(BEETLE.warnSeconds)) setState(beetle, "ramming");
-      return;
-    case "ramming": {
-      const target = { x: beetle.targetX, y: beetle.targetY };
-      if (moveTo(beetle, target, speedOf(beetle, BEETLE.ramSpeed))) setState(beetle, "stuck");
+    case "warning": {
+      // It holds still, lowers its horn and blinks. Its target is fixed. An angry beetle blinks only shortly.
+      const warn = hasPlates(beetle) ? BEETLE.warnSeconds : BEETLE.thrustWarnSeconds;
+      if (beetle.stateTicks >= ticksOf(warn)) setState(beetle, "ramming");
       return;
     }
-    case "stuck":
-      if (beetle.stateTicks >= ticksOf(BEETLE.stuckSeconds)) setState(beetle, "climbing");
+    case "ramming": {
+      const target = { x: beetle.targetX, y: beetle.targetY };
+      if (!moveTo(beetle, target, speedOf(beetle, BEETLE.ramSpeed))) return;
+      beetle.thrusts -= 1;
+      // An angry beetle thrusts again at once, at the new place of Seven.
+      if (beetle.thrusts > 0 && state.over === null) {
+        setState(beetle, "warning");
+        aimThrust(state, beetle);
+      } else {
+        setState(beetle, "stuck");
+      }
       return;
+    }
+    case "stuck": {
+      const stuck = hasPlates(beetle) ? BEETLE.stuckSeconds : BEETLE.angryStuckSeconds;
+      if (beetle.stateTicks >= ticksOf(stuck)) setState(beetle, "climbing");
+      return;
+    }
     case "climbing":
       // It flies back up, with its horn still on Seven.
       aimAt(beetle, state.player);
@@ -157,7 +170,26 @@ export function startBeetleAttacks(state: GameState): void {
   );
   if (ready === undefined) return;
   setState(ready, "warning");
-  ready.targetX = state.player.x;
-  ready.targetY = state.player.y;
-  aimAt(ready, state.player);
+  if (hasPlates(ready)) {
+    // One heavy ram, all the way to the place of Seven.
+    ready.thrusts = 1;
+    ready.targetX = state.player.x;
+    ready.targetY = state.player.y;
+    aimAt(ready, state.player);
+  } else {
+    // In rage: a burst of short, fast thrusts.
+    ready.thrusts = BEETLE.angryThrusts;
+    aimThrust(state, ready);
+  }
+}
+
+/** Aims a short thrust of an angry beetle at Seven: at most `thrustReach` far, in his direction. */
+function aimThrust(state: GameState, beetle: Beetle): void {
+  aimAt(beetle, state.player);
+  const reach = Math.min(
+    Math.hypot(state.player.x - beetle.x, state.player.y - beetle.y),
+    BEETLE.thrustReach,
+  );
+  beetle.targetX = beetle.x + beetle.aimX * reach;
+  beetle.targetY = beetle.y + beetle.aimY * reach;
 }

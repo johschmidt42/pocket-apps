@@ -175,6 +175,15 @@ export const BEETLE = {
   climbSpeed: 260,
   /** Without its armor, it rams and climbs this much faster. */
   angrySpeedUp: 1.4,
+  /**
+   * Without its armor, it attacks in rage (the user's wish): a burst of this many short thrusts, each at most
+   * `thrustReach` far and aimed at Seven again, with a short blink before each one. After the burst, it is dizzy
+   * for a shorter time.
+   */
+  angryThrusts: 3,
+  thrustReach: 220,
+  thrustWarnSeconds: 0.22,
+  angryStuckSeconds: 0.45,
 };
 
 /**
