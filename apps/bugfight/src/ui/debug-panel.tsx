@@ -16,7 +16,7 @@ export function DebugPanel({ game, info }: { game: Game; info: GameInfo }) {
   const texts = useTexts();
   const { stats } = info;
   const numbers: [string, string][] = [
-    [texts.debugPicturesPerSecond, String(stats.picturesPerSecond)],
+    [texts.debugFramesPerSecond, String(stats.picturesPerSecond)],
     ["Tick", String(stats.tick)],
     ["Seven", `${String(Math.round(stats.x))} / ${String(Math.round(stats.y))}`],
     [texts.debugPuffs, String(stats.puffs)],

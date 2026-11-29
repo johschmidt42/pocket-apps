@@ -1,14 +1,22 @@
 import type { Language } from "@pocket-apps/core/language";
 import { createContext, useContext } from "react";
 
+/** The numbers of stones in one shot that have a name. */
+export type ShotStones = 2 | 3 | 4;
+
+/** True if a shot with this number of stones has a name. */
+export function isShotStones(stones: number): stones is ShotStones {
+  return stones === 2 || stones === 3 || stones === 4;
+}
+
 /** The names of a shot with 2, 3 and 4 stones. */
-const SHOTS_ENGLISH: Record<number, string> = {
+const SHOTS_ENGLISH: Record<ShotStones, string> = {
   2: "Double shot",
   3: "Triple shot",
   4: "Quad shot",
 };
 
-const SHOTS_GERMAN: Record<number, string> = {
+const SHOTS_GERMAN: Record<ShotStones, string> = {
   2: "Doppelschuss",
   3: "Dreifachschuss",
   4: "Vierfachschuss",
@@ -19,8 +27,8 @@ const ENGLISH = {
   // The title and the menus.
   tagline: "Seven spots. Zero mercy.",
   start: "Start",
-  controls: "Mouse: fly · Left button: fire · 1 and 2: change weapon · Esc: pause",
-  pause: "Pause",
+  controls: "Mouse: fly · Left click: fire · 1 and 2: switch weapon · Esc: pause",
+  pause: "Paused",
   resume: "Resume",
   mainMenu: "Main menu",
   won: "Victory",
@@ -29,11 +37,11 @@ const ENGLISH = {
   again: "Play again",
   pollenCollected: (score: number) => `Pollen collected: ${String(score)}`,
   language: "Language",
-  fullscreen: "Full screen",
-  exitFullscreen: "Exit full screen",
+  fullscreen: "Fullscreen",
+  exitFullscreen: "Exit fullscreen",
   noWebGlTitle: "The game needs WebGL 2",
   noWebGlText:
-    "Your browser cannot draw the picture of the game. Open the page in a current Chrome or Edge.",
+    "Your browser can't render the game. Open this page in an up-to-date Chrome or Edge.",
 
   // The cockpit.
   lives: (spots: number, all: number) => `Lives: ${String(spots)} of ${String(all)} spots`,
@@ -46,7 +54,7 @@ const ENGLISH = {
   weaponSeeds: "Seeds",
   weaponGas: "Gas",
   level: "Level",
-  firePower: (level: number, all: number) => `Fire power: level ${String(level)} of ${String(all)}`,
+  firePower: (level: number, all: number) => `Firepower: level ${String(level)} of ${String(all)}`,
   score: (score: number) => `Pollen: ${String(score)}`,
 
   // The words for a new level.
@@ -56,18 +64,18 @@ const ENGLISH = {
   gasStreams: (count: number) => `${String(count)} gas streams`,
 
   // The debug panel.
-  debugPicturesPerSecond: "Frames per second",
+  debugFramesPerSecond: "Frames per second",
   debugPuffs: "Gas clouds",
   debugEnemies: "Enemies",
   debugDrops: "Drops",
   debugPointer: "Mouse pointer",
   debugLocked: "locked",
   debugFree: "free",
-  debugHitAreas: "Show hit areas",
-  debugImmortal: "Immortal",
+  debugHitAreas: "Show hitboxes",
+  debugImmortal: "God mode",
   debugTime: "Time",
-  debugFirePower: "Fire power",
-  debugOneTick: "One tick forward",
+  debugFirePower: "Firepower",
+  debugOneTick: "Step one tick",
   debugPauseFirst: "For the buttons: pause with Esc first.",
 };
 
@@ -111,7 +119,7 @@ const GERMAN: Texts = {
   strongerSeeds: "Stärkere Kerne",
   gasStreams: (count) => `${String(count)} Gasstrahlen`,
 
-  debugPicturesPerSecond: "Bilder pro Sekunde",
+  debugFramesPerSecond: "Bilder pro Sekunde",
   debugPuffs: "Gaswolken",
   debugEnemies: "Gegner",
   debugDrops: "Tropfen",
@@ -134,8 +142,8 @@ export const TEXTS: Record<Language, Texts> = { en: ENGLISH, de: GERMAN };
 /** The name of each language in the language itself, for the language switch. */
 export const LANGUAGE_NAMES: Record<Language, string> = { en: "English", de: "Deutsch" };
 
-/** The texts of the language that the player picked. A component alone, as in a unit test, gets English. */
-export const TextsContext = createContext<Texts>(ENGLISH);
+/** The texts of the language that the player picked. A component alone, as in a unit test, gets the default language. */
+export const TextsContext = createContext<Texts>(TEXTS[DEFAULT_LANGUAGE]);
 
 export function useTexts(): Texts {
   return useContext(TextsContext);

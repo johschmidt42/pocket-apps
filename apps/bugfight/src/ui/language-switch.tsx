@@ -3,7 +3,10 @@ import { LANGUAGES, type Language } from "@pocket-apps/core/language";
 import { ToggleGroup, ToggleGroupItem } from "@pocket-apps/ui/components/toggle-group";
 import { LANGUAGE_NAMES, useTexts } from "./texts.ts";
 
-/** The choice of the language in the menus: "EN" and "DE". Each button has the name of its language. */
+/**
+ * The choice of the language in the menus: "EN" and "DE". The name of each button also has the name
+ * of its language, for example "EN – English". It starts with the visible text, so that voice control finds it.
+ */
 export function LanguageSwitch({
   language,
   onChange,
@@ -30,7 +33,7 @@ export function LanguageSwitch({
           key={one}
           value={one}
           lang={one}
-          aria-label={LANGUAGE_NAMES[one]}
+          aria-label={`${one.toUpperCase()} – ${LANGUAGE_NAMES[one]}`}
           title={LANGUAGE_NAMES[one]}
           // The language that is on has the colors of the main button of the game.
           className="font-semibold uppercase data-[state=on]:bg-[linear-gradient(180deg,#ffe45c,#ff9a1f)] data-[state=on]:text-[#1a0508] pointer-coarse:h-8"

@@ -2,7 +2,7 @@ import { cn } from "@pocket-apps/ui/lib/utils";
 import { useEffect, useRef, useState } from "react";
 import { seedsOf, type WeaponName } from "../content/weapons.ts";
 import { ACTION_FONT } from "./action-font.ts";
-import { useTexts, type Texts } from "./texts.ts";
+import { isShotStones, useTexts, type Texts } from "./texts.ts";
 
 /** The words on the field show for this time. */
 const SHOW_MILLISECONDS = 1600;
@@ -13,7 +13,8 @@ function gainOf(level: number, weapon: WeaponName, texts: Texts): string {
   const { count } = seedsOf(level);
   // A level that adds a stone to each shot is a big step. Each other level makes the stones stronger.
   const more = count > seedsOf(level - 1).count;
-  return more ? (texts.shots[count] ?? texts.moreSeeds) : texts.strongerSeeds;
+  if (!more) return texts.strongerSeeds;
+  return isShotStones(count) ? texts.shots[count] : texts.moreSeeds;
 }
 
 /**

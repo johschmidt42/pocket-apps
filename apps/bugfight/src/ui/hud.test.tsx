@@ -54,6 +54,6 @@ it("shows the stones as the drum of a revolver, and says when the drum fills aga
 
 it("shows the level of the fire power", () => {
   render(<Hud hud={{ ...FULL, weapon: "seeds", level: 4 }} />);
-  const level = screen.getByRole("img", { name: "Fire power: level 4 of 10" });
+  const level = screen.getByRole("img", { name: "Firepower: level 4 of 10" });
   expect(level).toHaveTextContent("Level4");
 });

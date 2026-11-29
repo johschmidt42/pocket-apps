@@ -43,16 +43,16 @@ test.describe("bugfight", () => {
 
     // Esc pauses the game: with a locked pointer, the browser ends the lock, else the game gets the key.
     await page.keyboard.press("Escape");
-    await expect(page.getByRole("heading", { level: 2, name: "Pause" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Paused" })).toBeVisible();
     await page.getByRole("button", { name: "Resume" }).click();
-    await expect(page.getByRole("heading", { level: 2, name: "Pause" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 2, name: "Paused" })).toHaveCount(0);
 
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Main menu" }).click();
     await expect(page.getByRole("button", { name: "Start" })).toBeVisible();
 
     // The game speaks English first. The player can change to German, and a reload keeps it.
-    await page.getByRole("radio", { name: "Deutsch" }).click();
+    await page.getByRole("radio", { name: "DE – Deutsch" }).click();
     await expect(page.getByText("Sieben Punkte. Null Gnade.")).toBeVisible();
     await page.reload();
     await expect(page.getByText("Sieben Punkte. Null Gnade.")).toBeVisible();

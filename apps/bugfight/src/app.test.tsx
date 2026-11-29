@@ -90,10 +90,10 @@ describe("bugfight", () => {
     await lives(7);
 
     await user.keyboard("{Escape}");
-    expect(await screen.findByRole("heading", { level: 2, name: "Pause" })).toBeVisible();
+    expect(await screen.findByRole("heading", { level: 2, name: "Paused" })).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Resume" }));
     await waitFor(() => {
-      expect(screen.queryByRole("heading", { name: "Pause" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("heading", { name: "Paused" })).not.toBeInTheDocument();
     });
     expect(await lives(7)).toBeVisible();
   });
@@ -137,10 +137,10 @@ describe("bugfight", () => {
     expect(panel).toHaveTextContent("Enemies40");
     expect(panel).toHaveTextContent("Mouse pointerfree");
 
-    const immortal = screen.getByRole("checkbox", { name: "Immortal" });
+    const immortal = screen.getByRole("checkbox", { name: "God mode" });
     await user.click(immortal);
     expect(immortal).toBeChecked();
-    const areas = screen.getByRole("checkbox", { name: "Show hit areas" });
+    const areas = screen.getByRole("checkbox", { name: "Show hitboxes" });
     await user.click(areas);
     expect(areas).toBeChecked();
 
@@ -151,11 +151,11 @@ describe("bugfight", () => {
     expect(screen.getByRole("button", { name: "7" })).toHaveAttribute("aria-pressed", "true");
 
     // A single tick is only possible in the pause.
-    const tick = screen.getByRole("button", { name: "One tick forward" });
+    const tick = screen.getByRole("button", { name: "Step one tick" });
     expect(tick).toBeDisabled();
     await user.click(screen.getByRole("button", { name: "Start" }));
     await user.keyboard("{Escape}");
-    await screen.findByRole("heading", { name: "Pause" });
+    await screen.findByRole("heading", { name: "Paused" });
     expect(tick).toBeEnabled();
     const before = panel.textContent;
     await user.click(tick);
@@ -197,31 +197,31 @@ describe("the language", () => {
 
   it("speaks English first, and German after a click on DE, also after a new start", async () => {
     const { user, unmount } = setup();
-    const english = await screen.findByRole("radio", { name: "English" });
+    const english = await screen.findByRole("radio", { name: "EN – English" });
     expect(english).toBeChecked();
     expect(screen.getByRole("main")).toHaveAttribute("lang", "en");
     expect(screen.getByText("Seven spots. Zero mercy.")).toBeVisible();
 
-    await user.click(screen.getByRole("radio", { name: "Deutsch" }));
-    expect(screen.getByRole("radio", { name: "Deutsch" })).toBeChecked();
+    await user.click(screen.getByRole("radio", { name: "DE – Deutsch" }));
+    expect(screen.getByRole("radio", { name: "DE – Deutsch" })).toBeChecked();
     expect(screen.getByRole("main")).toHaveAttribute("lang", "de");
     expect(screen.getByText("Sieben Punkte. Null Gnade.")).toBeVisible();
     expect(screen.getByRole("radiogroup", { name: "Sprache" })).toBeVisible();
 
     // A click on the language that is already on changes nothing.
-    await user.click(screen.getByRole("radio", { name: "Deutsch" }));
-    expect(screen.getByRole("radio", { name: "Deutsch" })).toBeChecked();
+    await user.click(screen.getByRole("radio", { name: "DE – Deutsch" }));
+    expect(screen.getByRole("radio", { name: "DE – Deutsch" })).toBeChecked();
 
     // The browser remembers the choice.
     unmount();
     setup();
-    expect(await screen.findByRole("radio", { name: "Deutsch" })).toBeChecked();
+    expect(await screen.findByRole("radio", { name: "DE – Deutsch" })).toBeChecked();
     expect(screen.getByText("Sieben Punkte. Null Gnade.")).toBeVisible();
   });
 
   it("shows the displays of the game in German", async () => {
     const { user } = setup();
-    await user.click(await screen.findByRole("radio", { name: "Deutsch" }));
+    await user.click(await screen.findByRole("radio", { name: "DE – Deutsch" }));
     await user.click(screen.getByRole("button", { name: "Start" }));
     expect(await screen.findByRole("img", { name: "Leben: 7 von 7 Punkten" })).toBeVisible();
     expect(screen.getByRole("img", { name: "Kerne: 24 von 24" })).toBeVisible();
@@ -248,26 +248,26 @@ describe("the full screen", () => {
     Object.defineProperty(document, "fullscreenEnabled", { configurable: true, value: false });
     setup();
     await screen.findByRole("button", { name: "Start" });
-    expect(screen.queryByRole("button", { name: "Full screen" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Fullscreen" })).not.toBeInTheDocument();
   });
 
   it("covers the page with the game, and a button leads back", async () => {
     fakeFullscreen();
     const { user } = setup();
-    await user.click(await screen.findByRole("button", { name: "Full screen" }));
-    expect(await screen.findByRole("button", { name: "Exit full screen" })).toBeVisible();
+    await user.click(await screen.findByRole("button", { name: "Fullscreen" }));
+    expect(await screen.findByRole("button", { name: "Exit fullscreen" })).toBeVisible();
     expect(screen.getByRole("main")).toHaveClass("fixed");
 
-    await user.click(screen.getByRole("button", { name: "Exit full screen" }));
-    expect(await screen.findByRole("button", { name: "Full screen" })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Exit fullscreen" }));
+    expect(await screen.findByRole("button", { name: "Fullscreen" })).toBeVisible();
     expect(screen.getByRole("main")).not.toHaveClass("fixed");
   });
 
   it("stays in the page when the browser refuses", async () => {
     fakeFullscreen({ refuse: true });
     const { user } = setup();
-    await user.click(await screen.findByRole("button", { name: "Full screen" }));
-    expect(screen.getByRole("button", { name: "Full screen" })).toBeVisible();
+    await user.click(await screen.findByRole("button", { name: "Fullscreen" }));
+    expect(screen.getByRole("button", { name: "Fullscreen" })).toBeVisible();
     expect(screen.getByRole("main")).not.toHaveClass("fixed");
   });
 
@@ -276,6 +276,6 @@ describe("the full screen", () => {
     const { user } = setup();
     await user.click(await screen.findByRole("button", { name: "Start" }));
     await lives(7);
-    expect(screen.queryByRole("button", { name: "Full screen" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Fullscreen" })).not.toBeInTheDocument();
   });
 });
