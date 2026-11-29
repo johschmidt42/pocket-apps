@@ -68,6 +68,7 @@ const ENGLISH = {
   shots: SHOTS_ENGLISH,
   moreSeeds: "More seeds",
   strongerSeeds: "Stronger seeds",
+  levelLost: "Firepower lost",
   gasStreams: (count: number) => `${String(count)} gas streams`,
 
   // The debug panel.
@@ -131,6 +132,7 @@ const GERMAN: Texts = {
   shots: SHOTS_GERMAN,
   moreSeeds: "Mehr Kerne",
   strongerSeeds: "Stärkere Kerne",
+  levelLost: "Feuerkraft verloren",
   gasStreams: (count) => `${String(count)} Gasstrahlen`,
 
   debugFramesPerSecond: "Bilder pro Sekunde",

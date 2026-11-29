@@ -2,10 +2,11 @@ import type { EnemyKindName } from "./enemies.ts";
 
 /**
  * A wave as data: a block of flying ants, some squads of mosquitoes, some caterpillars on silk threads,
- * some earwigs at the side edges and a row of rhinoceros beetles. The ants fly in from the two top corners, take their places in the block,
- * and the block moves to the left and to the right. The mosquitoes come in from the top edge and float in
- * their squads. The caterpillars drift down from the top edge, one after the other. The earwigs sit on stems
- * at the left and the right edge.
+ * some earwigs at the side edges and a row of rhinoceros beetles. The ants fly in from the two top corners,
+ * take their places in the block, and the block moves to the left and to the right. The mosquitoes come in
+ * from the top edge and float in their squads. The caterpillars drift down from the top edge, one after the
+ * other. The earwigs sit on stems at the left and the right edge. The beetles fly in from the top edge and
+ * float in a row.
  * All lengths are in field units, all times in seconds.
  */
 export type Wave = {

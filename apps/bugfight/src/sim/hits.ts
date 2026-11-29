@@ -1,6 +1,6 @@
 import { bodyOf, CATERPILLAR } from "../content/enemies.ts";
 import { CAPSULE, GAS_HITS_PER_SECOND, PLAYER } from "../content/tuning.ts";
-import { breakArmor, hasArmor } from "./beetles.ts";
+import { breakArmor, hasPlates } from "./beetles.ts";
 import { fuseIsOver, lightChain } from "./caterpillars.ts";
 import { earwigTargetRadius, isArmored } from "./earwigs.ts";
 import type { SimEvent } from "./events.ts";
@@ -44,7 +44,7 @@ export function gasHits(state: GameState, events: SimEvent[]): void {
   let kept = 0;
   for (const enemy of state.enemies) {
     if (enemy.gasTicks > 0) enemy.gasTicks -= 1;
-    const shielded = enemy.kind === "beetle" && hasArmor(enemy);
+    const shielded = enemy.kind === "beetle" && hasPlates(enemy);
     if (enemy.state !== "waiting" && enemy.gasTicks === 0 && !shielded) {
       const puff = state.puffs.find((candidate) =>
         touch(candidate.x, candidate.y, enemy.x, enemy.y, candidate.radius + targetRadiusOf(enemy)),

@@ -52,7 +52,10 @@ export function Overlay({
     <>
       {info.screen !== "title" && <Hud hud={info.hud} />}
       {info.screen !== "title" && <Score score={info.hud.score} />}
-      {info.screen !== "title" && <LevelToast level={info.hud.level} weapon={info.hud.weapon} />}
+      {/* Only in a running game: a new game sets the level back, and that is no loss. */}
+      {(info.screen === "playing" || info.screen === "paused") && (
+        <LevelToast level={info.hud.level} weapon={info.hud.weapon} />
+      )}
       {info.screen === "title" && (
         <TitleScreen
           enemies={info.enemies}

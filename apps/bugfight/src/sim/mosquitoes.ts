@@ -2,6 +2,7 @@ import { MOSQUITO } from "../content/enemies.ts";
 import type { Wave } from "../content/waves.ts";
 import {
   ABOVE_FIELD,
+  aimAt,
   OUT_OF_FIELD,
   RETRY_SECONDS,
   setState,
@@ -55,16 +56,6 @@ export function squadPlaceOf(wave: Wave, mosquito: Mosquito, tick: number): Poin
   };
 }
 
-/** Turns the sting of a mosquito to Seven. */
-function aimAtPlayer(state: GameState, mosquito: Mosquito): void {
-  const dx = state.player.x - mosquito.x;
-  const dy = state.player.y - mosquito.y;
-  const length = Math.hypot(dx, dy);
-  if (length < 1) return;
-  mosquito.aimX = dx / length;
-  mosquito.aimY = dy / length;
-}
-
 /** The way from the top edge down to the place: fast at first, slow at the end. */
 function flyToPlace(mosquito: Mosquito, place: Point): void {
   const entryTicks = ticksOf(MOSQUITO.entrySeconds);
@@ -103,7 +94,8 @@ export function moveMosquito(state: GameState, mosquito: Mosquito): void {
     case "aiming":
       mosquito.x = place.x;
       mosquito.y = place.y;
-      aimAtPlayer(state, mosquito);
+      // It turns its sting to Seven.
+      aimAt(mosquito, state.player);
       if (mosquito.stateTicks >= ticksOf(MOSQUITO.aimSeconds)) setState(mosquito, "warning");
       return;
     case "warning":

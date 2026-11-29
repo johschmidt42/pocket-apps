@@ -331,7 +331,7 @@ The user asked for flying earwigs. I proposed three ideas: an earwig with armor,
 
 The user asked for "a flying insect with an armor that the player must shoot off first". The earwig already has an armor, but its armor never breaks. Thus this enemy has an armor that breaks in pieces. The rhinoceros beetle fits: it is big, it flies, and its hard wing covers protect a soft back.
 
-- **Look:** a big, glossy, red-brown beetle with a long horn, seen from above as the mosquito (`src/models/beetle.ts`). It is 1.5 times the size of its parts: the biggest enemy. Its armor is three plates: the two wing covers and the neck shield. Under the covers is the soft, light pink back. In flight, the covers lift only a little: with full armor, the pink back must not show.
+- **Look:** a big beetle with golden brown wing covers, a glossy black neck shield and head, seen from above as the mosquito (`src/models/beetle.ts`). It is 1.5 times the size of its parts: the biggest enemy. **The horn** is its sign: it grows from the neck shield, as with real rhinoceros beetles, and reaches far forward, glossy black, with a fork at its tip and a light shine line on top. A short second horn sits on the head. The user sent a photo, because the first horn (short, on the head, dark on dark) was hard to see. The horn stays when the armor breaks. Its armor is three plates: the two wing covers and the neck shield. Under the covers is the soft, light pink back. In flight, the covers lift only a little: with full armor, the pink back must not show.
 - **The armor breaks:** stones and bursts break the plates one after the other: first the left cover, then the right cover, then the shield. Each plate takes 30 damage (4 stones at level 1) and breaks off with big red-brown splinters and a small shake of the screen. **The gas cannot crack a shell:** it hurts the beetle only when all plates are gone. This is the opposite of the earwig: there, the player needs the gas, here the stones. The body under the armor has 24 hit points (3 stones, or about 3.7 seconds in the gas).
 - **The attack:** the beetles float in a row at the top (3 in their wave). One after the other, in the order of the row, each 3.2 seconds, the first after 3 seconds:
   1. Warn, 0.7 second: it holds still, lowers its horn to the place of Seven, blinks and shakes. Its target is fixed now.
@@ -369,6 +369,7 @@ The user asked for something that enemies drop and that the player collects: not
 ### Weapon capsules and the fire power (built in version 3.0)
 
 - **What:** a dead enemy sometimes drops a blue capsule that glows. Blue is the color of the capsule only. Seven collects it, and the fire power of both weapons goes up one level.
+- **Look:** since version 9.0, the capsule is a blue, glowing dewdrop with a white arrow up in it, and it pulses a little. It fits the garden, and the arrow says "stronger". The user did not like the first look, a blue pill with a white band.
 - **How often:** about each tenth dead enemy, and for sure after 9 dead enemies with no capsule. Thus one wave gives four to six capsules, and the player reaches the double shot of level 4 in the demo.
 - **Motion:** a capsule sinks slowly straight down and does not hop. Thus it differs from pollen. The magnet of the pollen works for it too.
 - **A hit** costs Seven one spot and one level, but never the first level. Each mistake hurts two times.
@@ -381,6 +382,7 @@ How the player sees the fire power (the user's questions):
 - **On Seven:** the "Kernspucker" has one barrel for each stone of a shot: one at first, two from level 4, three from level 7, four at level 10. The spray head of the gas gets wider with each level.
 - **In the cockpit:** the level as a big number, and one slanted stripe for each level.
 - **At the moment of the new level:** big blue words in the middle of the field, "Stufe 4" and what the level gives ("Doppelschuss", "Dreifachschuss", "Vierfachschuss", "Stärkere Kerne" or the number of gas streams), and blue sparks around Seven.
+- **At the moment of a lost level** (since version 9.0): big red words, "Stufe 3 ▼" and "Feuerkraft verloren". The user asked that a hit reduces the level. It did since version 3.0, but nothing showed it. The words show only in a running game: a new game sets the level back to 1, and that is no loss.
 - **The stones** get 4 % larger with each level, in the picture and in the hit area: at level 10 they are a third larger. More would make four stones side by side look like a wall.
 
 ### Later

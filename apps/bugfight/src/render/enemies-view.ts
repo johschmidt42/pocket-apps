@@ -4,6 +4,7 @@ import { clamp } from "../models/pose.ts";
 import { platesOf } from "../sim/beetles.ts";
 import { isChained } from "../sim/caterpillars.ts";
 import { isArmored } from "../sim/earwigs.ts";
+import { attacksInLine } from "../sim/enemy-helpers.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { TICKS_PER_SECOND } from "../sim/field.ts";
 import type { Ant, Beetle, Earwig, Enemy, GameState, Mosquito } from "../sim/state.ts";
@@ -65,14 +66,7 @@ const isSeenFromAbove = (enemy: Enemy): enemy is SeenFromAbove =>
   SEEN_FROM_ABOVE.includes(enemy.kind);
 /** True if the enemy is in an attack. Then its direction is fixed, and the view shows it at once. */
 function attacks(enemy: SeenFromAbove): boolean {
-  switch (enemy.kind) {
-    case "mosquito":
-      return enemy.state === "warning" || enemy.state === "diving";
-    case "earwig":
-      return !isArmored(enemy);
-    case "beetle":
-      return enemy.state === "warning" || enemy.state === "ramming";
-  }
+  return enemy.kind === "earwig" ? !isArmored(enemy) : attacksInLine(enemy);
 }
 /** The motion "spit" can start in this number of ticks after the sim began the spit. */
 const SPIT_START_TICKS = 30;

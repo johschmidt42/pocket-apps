@@ -1,5 +1,5 @@
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
-import type { Enemy } from "./state.ts";
+import type { Beetle, Enemy, Mosquito } from "./state.ts";
 
 /** The helpers that all kinds of enemies use. Each kind has its own file: `ants.ts`, `mosquitoes.ts` and so on. */
 
@@ -16,6 +16,26 @@ export const RETRY_SECONDS = 0.25;
 
 export function ticksOf(seconds: number): number {
   return Math.round(seconds * TICKS_PER_SECOND);
+}
+
+/**
+ * True if the enemy blinks or attacks in a straight line: a mosquito that stings, or a beetle that rams. Its
+ * direction is fixed then.
+ */
+export function attacksInLine(enemy: Enemy): enemy is Mosquito | Beetle {
+  if (enemy.kind === "mosquito") return enemy.state === "warning" || enemy.state === "diving";
+  if (enemy.kind === "beetle") return enemy.state === "warning" || enemy.state === "ramming";
+  return false;
+}
+
+/** Turns the front of an enemy (its sting or its horn) to a point. */
+export function aimAt(enemy: Mosquito | Beetle, point: Point): void {
+  const dx = point.x - enemy.x;
+  const dy = point.y - enemy.y;
+  const length = Math.hypot(dx, dy);
+  if (length < 1) return;
+  enemy.aimX = dx / length;
+  enemy.aimY = dy / length;
 }
 
 /** Puts an enemy into a new state. Its time in the state starts at 0. */

@@ -17,21 +17,25 @@ function gainOf(level: number, weapon: WeaponName, texts: Texts): string {
   return isShotStones(count) ? texts.shots[count] : texts.moreSeeds;
 }
 
+/** The level that the words show, and if Seven won or lost it. */
+type Change = { level: number; rose: boolean; count: number };
+
 /**
- * Big words in the middle of the field when the fire power goes up one level, in the look of the title:
- * "Level 4" and what the level gives, for example "Double shot". A level that Seven loses shows no words.
+ * Big words in the middle of the field when the fire power changes, in the look of the title. One level more:
+ * blue words, "Level 4" and what the level gives, for example "Double shot". One level less after a hit: red
+ * words, "Level 3 ▼" and "Firepower lost".
  */
 export function LevelToast({ level, weapon }: { level: number; weapon: WeaponName }) {
   const texts = useTexts();
-  const [shown, setShown] = useState<number | null>(null);
+  const [shown, setShown] = useState<Change | null>(null);
   const before = useRef(level);
 
   // The words go away after a time: a timer of the browser.
   useEffect(() => {
-    const rose = level > before.current;
+    const old = before.current;
     before.current = level;
-    if (!rose) return;
-    setShown(level);
+    if (level === old) return;
+    setShown((last) => ({ level, rose: level > old, count: (last?.count ?? 0) + 1 }));
     const timer = window.setTimeout(() => {
       setShown(null);
     }, SHOW_MILLISECONDS);
@@ -44,18 +48,26 @@ export function LevelToast({ level, weapon }: { level: number; weapon: WeaponNam
   return (
     <p
       role="status"
-      // A new key starts the animation again for each new level.
-      key={shown}
+      // A new key starts the animation again for each change.
+      key={shown.count}
       className={cn(
         ACTION_FONT,
         "pointer-events-none absolute inset-x-0 top-[30%] flex animate-in flex-col items-center leading-none italic duration-300 zoom-in-50 fade-in",
       )}
     >
-      <span className="-skew-x-6 bg-[linear-gradient(180deg,#e9f7ff,#7fd0ff_45%,#2f9bff)] bg-clip-text px-[0.2em] text-[6cqw] text-transparent drop-shadow-[0_0.05em_0_#0b1a2a]">
-        {texts.level} {shown}
+      <span
+        className={cn(
+          "-skew-x-6 bg-clip-text px-[0.2em] text-[6cqw] text-transparent drop-shadow-[0_0.05em_0_#0b1a2a]",
+          shown.rose
+            ? "bg-[linear-gradient(180deg,#e9f7ff,#7fd0ff_45%,#2f9bff)]"
+            : "bg-[linear-gradient(180deg,#ffe1dc,#ff6b5a_45%,#c4160b)]",
+        )}
+      >
+        {texts.level} {shown.level}
+        {shown.rose ? "" : " ▼"}
       </span>
       <span className="text-[2.2cqw] tracking-[0.3em] [text-shadow:0_2px_8px_rgb(0_0_0/0.9)]">
-        {gainOf(shown, weapon, texts)}
+        {shown.rose ? gainOf(shown.level, weapon, texts) : texts.levelLost}
       </span>
     </p>
   );

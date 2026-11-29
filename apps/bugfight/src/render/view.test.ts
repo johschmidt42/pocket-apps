@@ -475,7 +475,7 @@ describe("the picture of the game", () => {
     const beetle = shown().find((figure) => figure.getObjectByName("horn"))!;
     expect(beetle.position.x).toBeLessThan(0);
     expect(beetle.position.y).toBeLessThan(0);
-    expect(beetle.rotation.z).not.toBe(0);
+    expect(Math.cos(beetle.rotation.z)).toBeLessThan(0);
 
     title([]);
     expect(shown()).toHaveLength(0);

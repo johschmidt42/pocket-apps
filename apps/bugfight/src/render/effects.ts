@@ -59,10 +59,10 @@ const SPLINTERS: Record<EnemyKindName, Burst> = {
   earwig: EARWIG_SPLINTERS,
   beetle: BEETLE_SPLINTERS,
 };
-/** A plate of the armor of a beetle breaks off: big, glossy red-brown pieces that fall far. */
+/** A plate of the armor of a beetle breaks off: big, glossy golden brown and black pieces that fall far. */
 const ARMOR_PIECES: Burst = {
   count: 18,
-  colors: [new Color("#7a3517"), new Color("#4e200d"), new Color("#c4683a")],
+  colors: [new Color("#b8741f"), new Color("#f0b860"), new Color("#1d1512")],
   slowest: 160,
   fastest: 520,
   size: 9,

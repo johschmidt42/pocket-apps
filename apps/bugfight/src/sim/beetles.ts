@@ -1,6 +1,13 @@
 import { BEETLE } from "../content/enemies.ts";
 import type { Wave } from "../content/waves.ts";
-import { ABOVE_FIELD, RETRY_SECONDS, setState, ticksOf, type Point } from "./enemy-helpers.ts";
+import {
+  ABOVE_FIELD,
+  aimAt,
+  RETRY_SECONDS,
+  setState,
+  ticksOf,
+  type Point,
+} from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import type { Beetle, Enemy, GameState } from "./state.ts";
@@ -67,13 +74,13 @@ export function breakArmor(beetle: Beetle, damage: number, events: SimEvent[]): 
 }
 
 /** True while the beetle has armor. The gas cannot crack a shell: it hurts only a beetle without armor. */
-export function hasArmor(beetle: Beetle): boolean {
+export function hasPlates(beetle: Beetle): boolean {
   return beetle.armor > 0;
 }
 
 /** Without its armor, the beetle is angry: it rams and climbs faster. */
 function speedOf(beetle: Beetle, speed: number): number {
-  return (hasArmor(beetle) ? speed : speed * BEETLE.angrySpeedUp) * TICK_SECONDS;
+  return (hasPlates(beetle) ? speed : speed * BEETLE.angrySpeedUp) * TICK_SECONDS;
 }
 
 /** Moves the beetle one step to a point. Returns true when it is there. */
@@ -89,16 +96,6 @@ function moveTo(beetle: Beetle, point: Point, step: number): boolean {
   beetle.x += (dx / distance) * step;
   beetle.y += (dy / distance) * step;
   return false;
-}
-
-/** Turns the horn of the beetle to a point. */
-function aimAt(beetle: Beetle, point: Point): void {
-  const dx = point.x - beetle.x;
-  const dy = point.y - beetle.y;
-  const length = Math.hypot(dx, dy);
-  if (length < 1) return;
-  beetle.aimX = dx / length;
-  beetle.aimY = dy / length;
 }
 
 /** Moves one beetle for one tick. */

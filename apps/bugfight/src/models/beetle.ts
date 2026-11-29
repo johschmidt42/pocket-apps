@@ -1,3 +1,4 @@
+import { BEETLE } from "../content/enemies.ts";
 import { pair, type Figure, type FigureInput, type FigurePose, type Part } from "./model.ts";
 import {
   addPoses,
@@ -10,19 +11,24 @@ import {
   type Vec3,
 } from "./pose.ts";
 
-// The rhinoceros beetle, the fifth enemy: big, heavy and glossy red-brown, with a long horn on its head.
-// The player sees it from above, as the mosquito: +y is forward (its head and its horn), +z is up to the camera.
-// The view turns the whole figure. Thus no pose moves the top part "body".
+// The rhinoceros beetle, the fifth enemy: big and heavy, with golden brown wing covers, a glossy black neck
+// shield and head, and a long black horn. The player sees it from above, as the mosquito: +y is forward (its
+// head and its horn), +z is up to the camera. The view turns the whole figure. Thus no pose moves the top part
+// "body".
+// The horn is the sign of the beetle (the user asked to see it better). It grows from the neck shield, as with
+// real rhinoceros beetles, and reaches far forward, with a fork at its tip and a light shine line on top.
 // Its armor is three plates: the two wing covers ("cover-right", "cover-left") and the neck shield ("shield").
-// They break off one after the other: first the left cover, then the right cover, then the shield. Under the
-// covers is the soft, light back, and the thin wings with which it flies.
+// They break off one after the other: first the left cover, then the right cover, then the shield. The horn is
+// not a part of the shield: it stays. Under the covers is the soft, light back, and the thin wings with which it
+// flies.
 
-const SHELL = "#7a3517";
-const SHELL_DARK = "#4e200d";
-const HORN = "#3a1708";
+const SHELL = "#b8741f";
+const SHELL_SHINE = "#f0b860";
+const BLACK = "#1d1512";
+const HORN_SHINE = "#9c8f86";
 const SOFT = "#e8b99a";
 const SOFT_RING = "#c98f70";
-const LEG = "#3a1708";
+const LEG = BLACK;
 const WING = "#e9ddc6";
 const EYE = "#fffdf2";
 const PUPIL = "#14141a";
@@ -101,36 +107,64 @@ const root: Part = {
               at: [5, -7, 4.8],
               turn: [0, 0, 0.05],
               shape: { kind: "capsule", radius: 0.8, length: 12 },
-              color: "#c4683a",
+              color: SHELL_SHINE,
               surface: "flat",
               outline: false,
             },
           ],
         }),
         {
-          // The neck shield: the third plate of the armor.
+          // The neck shield: the third plate of the armor. It is big, black and glossy.
           name: "shield",
-          at: [0, 8, 3.5],
-          shape: { kind: "sphere", size: [12, 8.5, 6.5] },
-          color: SHELL_DARK,
+          at: [0, 9, 3.5],
+          shape: { kind: "sphere", size: [13, 10, 7] },
+          color: BLACK,
           parts: [
             {
-              // A short ridge on the shield.
-              name: "ridge",
-              at: [0, 3, 5.5],
-              turn: [-0.5, 0, 0],
-              shape: { kind: "cone", radius: 2.2, length: 4 },
-              shapeAt: [0, 2, 0],
-              color: SHELL_DARK,
+              // A light shine on the shield.
+              name: "shield-shine",
+              at: [-4, 2, 6.2],
+              shape: { kind: "sphere", size: [2.6, 3.4, 0.6] },
+              color: HORN_SHINE,
+              surface: "flat",
               outline: false,
             },
           ],
         },
         {
+          // The great horn. It grows from the front of the neck shield and reaches far over the head.
+          name: "horn",
+          at: [0, 13, 7],
+          turn: [0.1, 0, 0],
+          shape: { kind: "capsule", radius: 2.8, length: 26 },
+          shapeAt: [0, 13, 0],
+          color: BLACK,
+          parts: [
+            {
+              // A light shine line along the top of the horn.
+              name: "horn-shine",
+              at: [-0.9, 12, 2.4],
+              shape: { kind: "capsule", radius: 0.55, length: 18 },
+              color: HORN_SHINE,
+              surface: "flat",
+              outline: false,
+            },
+            ...pair({
+              // The fork at the tip of the horn.
+              name: "horn-fork-right",
+              at: [0.8, 25, 0],
+              turn: [0.15, 0, -0.6],
+              shape: { kind: "cone", radius: 2.2, length: 12 },
+              shapeAt: [0, 6, 0],
+              color: BLACK,
+            }),
+          ],
+        },
+        {
           name: "head",
-          at: [0, 16, 1.5],
+          at: [0, 17, 1.5],
           shape: { kind: "sphere", size: [6.5, 5.5, 4.5] },
-          color: SHELL_DARK,
+          color: BLACK,
           parts: [
             ...pair({
               name: "eye-right",
@@ -159,24 +193,13 @@ const root: Part = {
               outline: false,
             }),
             {
-              // The big horn: it points forward and bends up at its tip.
-              name: "horn",
-              at: [0, 4, 1.5],
-              turn: [0.2, 0, 0],
-              shape: { kind: "capsule", radius: 2.6, length: 14 },
-              shapeAt: [0, 7.5, 0],
-              color: HORN,
-              parts: [
-                {
-                  name: "horn-tip",
-                  at: [0, 15, 0],
-                  turn: [0.5, 0, 0],
-                  shape: { kind: "cone", radius: 2.4, length: 11 },
-                  shapeAt: [0, 5.5, 0],
-                  color: HORN,
-                  outline: false,
-                },
-              ],
+              // A short second horn on the head, under the great horn. It bends up at its tip.
+              name: "head-horn",
+              at: [0, 4, 0.5],
+              turn: [0.35, 0, 0],
+              shape: { kind: "cone", radius: 2, length: 11 },
+              shapeAt: [0, 5.5, 0],
+              color: BLACK,
             },
           ],
         },
@@ -185,15 +208,15 @@ const root: Part = {
   ],
 };
 
-/** The plates that are gone: they have no size. The left cover breaks first, then the right one, then the shield. */
+/** The plates of the armor, in the order in which they break off. Their number is `BEETLE.plates`. */
+const PLATES = ["cover-left", "cover-right", "shield"];
+
+/** The plates that are gone: they have no size. */
 function lostPlates(input: FigureInput): Pose {
-  const plates = input.plates ?? 3;
-  const gone: PartPose = { grow: 0 };
-  return {
-    ...(plates < 3 ? { "cover-left": gone } : {}),
-    ...(plates < 2 ? { "cover-right": gone } : {}),
-    ...(plates < 1 ? { shield: gone } : {}),
-  };
+  const lost = BEETLE.plates - (input.plates ?? BEETLE.plates);
+  const pose: Pose = {};
+  for (const name of PLATES.slice(0, lost)) pose[name] = { grow: 0 };
+  return pose;
 }
 
 /**

@@ -91,7 +91,8 @@ export function createShowcaseView(): ShowcaseView {
         figure.object.scale.setScalar(
           place.size * (0.3 + 0.7 * pop) * (1 + 0.15 * Math.sin(pop * Math.PI)),
         );
-        // A mosquito and an earwig turn their front to Seven. The ant and the caterpillar hang upright, as in the game.
+        // A mosquito, an earwig and a beetle turn their front to Seven. The ant and the caterpillar hang upright,
+        // as in the game.
         figure.object.rotation.z = SEEN_FROM_ABOVE.includes(kind)
           ? Math.atan2(toSeven.y, toSeven.x) - Math.PI / 2
           : 0;

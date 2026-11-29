@@ -1,7 +1,7 @@
 import {
-  CapsuleGeometry,
+  BoxGeometry,
   Color,
-  CylinderGeometry,
+  ConeGeometry,
   Group,
   Mesh,
   MeshBasicMaterial,
@@ -12,7 +12,10 @@ import type { Loot } from "../sim/state.ts";
 import { outlineMaterial } from "./outline.ts";
 import { LAYER } from "./stage.ts";
 
-/** The pictures of what Seven collects: golden pollen, alone or as a clump, and the blue weapon capsule. */
+/**
+ * The pictures of what Seven collects: golden pollen, alone or as a clump, and the weapon capsule. The capsule
+ * is a blue, glowing dewdrop with a white arrow up in it: it makes the weapons stronger.
+ */
 export type LootView = {
   object: Group;
   update: (loot: Loot[], alpha: number, seconds: number) => void;
@@ -47,9 +50,9 @@ const PLACES: [number, number][][] = [
 const TURNS_PER_SECOND = 0.6;
 /** A clump that lies still blinks this number of times per second, until it goes away. */
 const BLINKS_PER_SECOND = 7;
-/** A capsule leans to the side and swings a little while it sinks. The angles are in radians. */
-const CAPSULE_LEAN = 0.5;
-const CAPSULE_SWING = 0.3;
+/** The dewdrop swings a little while it sinks (radians), and it pulses this many times per second. */
+const DROP_SWING = 0.15;
+const DROP_PULSES_PER_SECOND = 2.5;
 
 export function createLootView(): LootView {
   const object = new Group();
@@ -57,9 +60,10 @@ export function createLootView(): LootView {
   object.position.z = LAYER.shots;
 
   const ball = new SphereGeometry(1, 16, 12);
-  // A pill that is a little less than 2 units long.
-  const pill = new CapsuleGeometry(0.42, 0.9, 6, 14);
-  const band = new CylinderGeometry(0.45, 0.45, 0.24, 14);
+  // The dewdrop: a round body and a pointed top. Its unit is the radius of the capsule.
+  const dropTop = new ConeGeometry(0.72, 1.05, 16, 1, true);
+  // One arm of the arrow up.
+  const arm = new BoxGeometry(0.16, 0.62, 0.1);
   // Gold that is a little brighter than white in its red part: the glow effect makes it shine softly.
   const gold = new MeshBasicMaterial({ color: new Color("#ffcf3a").multiplyScalar(1.7) });
   const shine = new MeshBasicMaterial({ color: "#fff6c4" });
@@ -85,8 +89,29 @@ export function createLootView(): LootView {
     });
     const capsule = new Group();
     capsule.name = "capsule";
-    capsule.add(new Mesh(pill, blue), new Mesh(pill, outlineMaterial()), new Mesh(band, white));
-    capsule.scale.setScalar(CAPSULE.radius);
+    // The body of the drop, and its pointed top.
+    const body = new Mesh(ball, blue);
+    body.scale.setScalar(0.8);
+    body.position.y = -0.2;
+    const bodyLine = new Mesh(ball, outlineMaterial());
+    bodyLine.scale.setScalar(0.8);
+    bodyLine.position.y = -0.2;
+    const top = new Mesh(dropTop, blue);
+    top.position.y = 0.6;
+    const topLine = new Mesh(dropTop, outlineMaterial());
+    topLine.position.y = 0.6;
+    // A light spot at the top left, and the arrow up in front.
+    const light = new Mesh(ball, white);
+    light.scale.setScalar(0.17);
+    light.position.set(-0.32, 0.12, 0.75);
+    const left = new Mesh(arm, white);
+    left.position.set(-0.17, -0.2, 0.85);
+    left.rotation.z = -0.75;
+    const right = new Mesh(arm, white);
+    right.position.set(0.17, -0.2, 0.85);
+    right.rotation.z = 0.75;
+    capsule.add(body, bodyLine, top, topLine, light, left, right);
+    capsule.scale.setScalar(CAPSULE.radius * 1.25);
     group.add(capsule);
     object.add(group);
     const picture = { group, grains, capsule };
@@ -114,7 +139,9 @@ export function createLootView(): LootView {
         );
         capsule.visible = piece.kind === "capsule";
         if (piece.kind === "capsule") {
-          group.rotation.z = CAPSULE_LEAN + Math.sin(time * 3 + index) * CAPSULE_SWING;
+          group.rotation.z = Math.sin(time * 3 + index) * DROP_SWING;
+          const pulse = 1 + 0.08 * Math.sin(time * DROP_PULSES_PER_SECOND * 2 * Math.PI);
+          capsule.scale.setScalar(CAPSULE.radius * 1.25 * pulse);
         } else {
           // Each clump starts at another angle.
           group.rotation.z =
@@ -132,8 +159,8 @@ export function createLootView(): LootView {
     },
     dispose() {
       ball.dispose();
-      pill.dispose();
-      band.dispose();
+      dropTop.dispose();
+      arm.dispose();
       gold.dispose();
       shine.dispose();
       blue.dispose();

@@ -1,11 +1,12 @@
 import { CATERPILLAR } from "../content/enemies.ts";
 import type { WeaponName } from "../content/weapons.ts";
-import { hasArmor } from "./beetles.ts";
+import { hasPlates } from "./beetles.ts";
 import { isFusing } from "./caterpillars.ts";
 import { isArmored, isOpenEarwig } from "./earwigs.ts";
+import { attacksInLine } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import type { Input } from "./input.ts";
-import type { Beetle, Enemy, GameState, Mosquito } from "./state.ts";
+import type { Enemy, GameState } from "./state.ts";
 
 /** The speed of the bot in field units per second. A person with a mouse is much faster. */
 const SPEED = 700;
@@ -23,32 +24,26 @@ const DODGE_STEP = 150;
 const BLAST_MARGIN = 40;
 
 /**
- * A simple written player. The tests use it to check that a wave is possible,
- * and the address `?bot` lets it play in the browser.
- * It flies under the nearest enemy, sprays in bursts, and moves away from drops, from the path of a mosquito,
- * from a caterpillar that swells and from the line of an earwig.
- */
-/**
  * The weapon for a target. Stones bounce off the armor of an earwig: for it, the bot takes the gas. The gas
  * cannot crack the armor of a beetle: for it, the bot takes the stones. Else it keeps its own weapon.
  */
 function weaponFor(target: Enemy | undefined, own: WeaponName): WeaponName {
   if (target?.kind === "earwig" && isArmored(target)) return "spray";
-  if (target?.kind === "beetle" && hasArmor(target)) return "seeds";
+  if (target?.kind === "beetle" && hasPlates(target)) return "seeds";
   return own;
 }
 
-/** True if the enemy blinks or attacks in a straight line: a mosquito, or a beetle that rams. */
-function attacksInLine(enemy: Enemy): enemy is Mosquito | Beetle {
-  if (enemy.kind === "mosquito") return enemy.state === "warning" || enemy.state === "diving";
-  if (enemy.kind === "beetle") return enemy.state === "warning" || enemy.state === "ramming";
-  return false;
-}
-
+/**
+ * A simple written player. The tests use it to check that a wave is possible,
+ * and the address `?bot` lets it play in the browser.
+ * It flies under the nearest enemy, sprays in bursts, and moves away from drops, from the path of a mosquito or
+ * a beetle, from a caterpillar that swells and from the line of an earwig. It changes the weapon for an enemy
+ * with armor.
+ */
 export function createBot(): (state: GameState) => Input {
   /** True while the bot waits for the tank. */
   let resting = false;
-  /** The weapon at the start. The bot takes the gas only for an earwig with its armor. */
+  /** The weapon at the start. The bot changes it only for an enemy with armor. */
   let own: WeaponName | null = null;
   return (state) => {
     const { player } = state;
