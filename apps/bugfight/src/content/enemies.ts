@@ -1,5 +1,5 @@
 /** The kinds of enemies. */
-export type EnemyKindName = "ant" | "mosquito";
+export type EnemyKindName = "ant" | "mosquito" | "caterpillar";
 
 /** What all kinds of enemies have. All lengths are in field units. */
 export type EnemyBody = {
@@ -65,7 +65,40 @@ export const MOSQUITO = {
   swayAngle: 0.3,
 };
 
-const BODIES: Record<EnemyKindName, EnemyBody> = { ant: ANT, mosquito: MOSQUITO };
+/**
+ * The caterpillar on a silk thread: a young caterpillar that the wind carries ("ballooning", as the young
+ * caterpillars of the gypsy moth do). It is a living bomb. It drifts down, and near Seven or low in the field
+ * it swells, blinks and bursts. A hit makes it burst at once. Its burst hurts Seven and the other enemies
+ * near it. All lengths are in field units, all times in seconds.
+ */
+export const CATERPILLAR = {
+  radius: 18,
+  /** Each hit makes it burst. */
+  hitPoints: 1,
+  /** The first caterpillar comes after this time, then one in each `everySeconds`. */
+  firstSeconds: 2,
+  everySeconds: 1.6,
+  /** It drifts down at this speed and swings on its thread to the sides. */
+  fallSpeed: 75,
+  swayDistance: 70,
+  swaySeconds: 3.2,
+  /** It starts to swell when Seven is this near, or when it is this far over the bottom edge. */
+  triggerDistance: 230,
+  triggerHeight: 260,
+  /** It swells and blinks for this time, then it bursts. */
+  fuseSeconds: 1,
+  /** A caterpillar in a burst bursts too, after this short time: a chain. */
+  chainSeconds: 0.15,
+  /** The burst hurts all in this radius. Each enemy in it takes this damage: enough for an ant and a mosquito. */
+  blastRadius: 130,
+  blastDamage: 12,
+};
+
+const BODIES: Record<EnemyKindName, EnemyBody> = {
+  ant: ANT,
+  mosquito: MOSQUITO,
+  caterpillar: CATERPILLAR,
+};
 
 /** The size and the hit points of a kind of enemy. */
 export function bodyOf(kind: EnemyKindName): EnemyBody {

@@ -1,6 +1,7 @@
 import { Group } from "three";
 import type { EnemyKindName } from "../content/enemies.ts";
 import { ant } from "../models/ant.ts";
+import { caterpillar } from "../models/caterpillar.ts";
 import type { Figure } from "../models/model.ts";
 import { mosquito } from "../models/mosquito.ts";
 import { ease } from "../models/pose.ts";
@@ -10,6 +11,7 @@ import { createFigureView, type FigureView } from "./figure-view.ts";
 /**
  * The enemies of the next game on the title screen: one big figure at each side of the title.
  * With two kinds, the left figure is the first kind and the right figure the second.
+ * With three kinds, the first is at the left, and the two others are at the right, one over the other.
  * When the player chooses other enemies, the new figures pop into the picture.
  */
 export type ShowcaseView = {
@@ -19,14 +21,18 @@ export type ShowcaseView = {
   dispose: () => void;
 };
 
-const FIGURES: Record<EnemyKindName, Figure> = { ant, mosquito };
-/** The places at the left and at the right of the title, in field units. */
-const PLACES = [
-  { x: -FIELD.width * 0.37, y: 40 },
-  { x: FIELD.width * 0.37, y: 40 },
+const FIGURES: Record<EnemyKindName, Figure> = { ant, mosquito, caterpillar };
+type Place = { x: number; y: number; size: number };
+/** The places at the left and at the right of the title, in field units, and the size of the figures there. */
+const TWO_PLACES: Place[] = [
+  { x: -FIELD.width * 0.37, y: 40, size: 2.5 },
+  { x: FIELD.width * 0.37, y: 40, size: 2.5 },
 ];
-/** The figures are larger than in the game. */
-const SIZE = 2.5;
+const THREE_PLACES: Place[] = [
+  { x: -FIELD.width * 0.37, y: 40, size: 2.3 },
+  { x: FIELD.width * 0.35, y: 150, size: 2 },
+  { x: FIELD.width * 0.4, y: -150, size: 2 },
+];
 /** A new figure grows from nothing to its size in this time. */
 const POP_SECONDS = 0.35;
 /** The figures look at Seven, who waits at the bottom center. */
@@ -35,9 +41,8 @@ const SEVEN = { x: 0, y: -FIELD.height / 2 + 150 };
 export function createShowcaseView(): ShowcaseView {
   const object = new Group();
   /** The figure at each place, with its kind and its age. */
-  const shown: ({ kind: EnemyKindName; figure: FigureView; seconds: number } | null)[] = PLACES.map(
-    () => null,
-  );
+  const shown: ({ kind: EnemyKindName; figure: FigureView; seconds: number } | null)[] =
+    THREE_PLACES.map(() => null);
 
   const clear = (index: number) => {
     const entry = shown[index];
@@ -50,9 +55,11 @@ export function createShowcaseView(): ShowcaseView {
   return {
     object,
     update(kinds, seconds) {
-      PLACES.forEach((place, index) => {
+      const places = kinds.length > 2 ? THREE_PLACES : TWO_PLACES;
+      THREE_PLACES.forEach((_, index) => {
+        const place = places[index];
         const kind = kinds[index % Math.max(kinds.length, 1)];
-        if (kind === undefined) {
+        if (kind === undefined || place === undefined) {
           clear(index);
           return;
         }
@@ -78,15 +85,15 @@ export function createShowcaseView(): ShowcaseView {
         // The update sets the size of the figure back. Thus the size comes after it.
         const pop = ease(entry.seconds / POP_SECONDS);
         figure.object.scale.setScalar(
-          SIZE * (0.3 + 0.7 * pop) * (1 + 0.15 * Math.sin(pop * Math.PI)),
+          place.size * (0.3 + 0.7 * pop) * (1 + 0.15 * Math.sin(pop * Math.PI)),
         );
-        // A mosquito turns its sting to Seven. The ant hangs upright, as in the game.
+        // A mosquito turns its sting to Seven. The ant and the caterpillar hang upright, as in the game.
         figure.object.rotation.z =
           kind === "mosquito" ? Math.atan2(toSeven.y, toSeven.x) - Math.PI / 2 : 0;
       });
     },
     dispose() {
-      PLACES.forEach((_, index) => {
+      THREE_PLACES.forEach((_, index) => {
         clear(index);
       });
     },

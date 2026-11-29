@@ -177,11 +177,14 @@ describe("bugfight", () => {
     await user.click(screen.getByRole("radio", { name: "Mosquitoes" }));
     expect(screen.getByRole("radio", { name: "Mosquitoes" })).toBeChecked();
     expect(panel).toHaveTextContent("Enemies16");
-    await user.click(screen.getByRole("radio", { name: "Both" }));
-    expect(panel).toHaveTextContent("Enemies38");
+    await user.click(screen.getByRole("radio", { name: "All" }));
+    expect(panel).toHaveTextContent("Enemies46");
+    await user.click(screen.getByRole("radio", { name: "Caterpillars" }));
+    expect(panel).toHaveTextContent("Enemies14");
+    await user.click(screen.getByRole("radio", { name: "All" }));
     // A click on the choice that is on keeps it.
-    await user.click(screen.getByRole("radio", { name: "Both" }));
-    expect(screen.getByRole("radio", { name: "Both" })).toBeChecked();
+    await user.click(screen.getByRole("radio", { name: "All" }));
+    expect(screen.getByRole("radio", { name: "All" })).toBeChecked();
 
     // The choice is only on the title.
     await user.click(screen.getByRole("button", { name: "Start" }));

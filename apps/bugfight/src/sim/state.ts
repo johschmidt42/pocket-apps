@@ -126,8 +126,26 @@ export type Mosquito = EnemyBase & {
   aimY: number;
 };
 
+/** A caterpillar on a silk thread. */
+export type Caterpillar = EnemyBase & {
+  kind: "caterpillar";
+  /**
+   * - "waiting": over the field, before its start.
+   * - "falling": it drifts down and swings on its thread.
+   * - "fusing": it holds still, swells and blinks. After `fuseTicks`, it bursts.
+   */
+  state: "waiting" | "falling" | "fusing";
+  /** The middle of its swing, to the side. */
+  startX: number;
+  /** The length of its fuse in ticks: long when it starts by itself, short in a chain. */
+  fuseTicks: number;
+};
+
 /** One enemy of the wave. */
-export type Enemy = Ant | Mosquito;
+export type Enemy = Ant | Mosquito | Caterpillar;
+
+/** A burst of a caterpillar in this tick. */
+export type Blast = { x: number; y: number };
 
 /** One drop that an enemy spat. It falls straight down. */
 export type Drop = {
@@ -181,6 +199,8 @@ export type GameState = {
   sinceCapsule: number;
   /** The next attack of the mosquitoes: after `ticks`, the squad `squad` attacks (or the next squad that can). */
   attack: { ticks: number; squad: number };
+  /** The bursts of caterpillars in this tick. `step()` empties the list at the start of each tick. */
+  blasts: Blast[];
   /** `null` while the game runs. */
   over: "won" | "lost" | null;
 };
@@ -221,6 +241,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE): GameState {
     score: 0,
     sinceCapsule: 0,
     attack: { ticks: Math.round(MOSQUITO.firstAttackSeconds * TICKS_PER_SECOND), squad: 0 },
+    blasts: [],
     over: null,
   };
 }

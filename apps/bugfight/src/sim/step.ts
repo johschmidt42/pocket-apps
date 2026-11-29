@@ -2,7 +2,7 @@ import { moveDrops, moveEnemies } from "./enemies.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD } from "./field.ts";
 import { movePuffs, spray } from "./gas.ts";
-import { checkWon, gasHits, playerHits, seedHits } from "./hits.ts";
+import { blastHits, checkWon, gasHits, playerHits, seedHits } from "./hits.ts";
 import type { Input } from "./input.ts";
 import { moveLoot } from "./loot.ts";
 import { moveSeeds, shoot } from "./seeds.ts";
@@ -16,6 +16,8 @@ function clamp(value: number, min: number, max: number): number {
 export function step(state: GameState, input: Input): SimEvent[] {
   const events: SimEvent[] = [];
   const { player } = state;
+  // The bursts of the last tick are over.
+  state.blasts.length = 0;
   // A dead Seven does not move and does not use his weapon.
   const alive = state.over !== "lost";
   if (alive) {
@@ -35,6 +37,7 @@ export function step(state: GameState, input: Input): SimEvent[] {
   moveDrops(state);
   gasHits(state, events);
   seedHits(state, events);
+  blastHits(state, events);
   checkWon(state, events);
   moveLoot(state, events);
   playerHits(state, events);

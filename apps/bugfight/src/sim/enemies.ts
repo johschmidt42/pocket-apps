@@ -1,8 +1,8 @@
-import { ANT, MOSQUITO } from "../content/enemies.ts";
+import { ANT, CATERPILLAR, MOSQUITO } from "../content/enemies.ts";
 import type { Wave } from "../content/waves.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
 import { random } from "./random.ts";
-import type { Ant, Enemy, GameState, Mosquito } from "./state.ts";
+import type { Ant, Caterpillar, Enemy, GameState, Mosquito } from "./state.ts";
 
 type Point = { x: number; y: number };
 
@@ -71,7 +71,34 @@ export function createEnemies(wave: Wave): Enemy[] {
       });
     }
   }
+  for (let index = 0; index < wave.caterpillars; index++) {
+    const startX = caterpillarX(index);
+    enemies.push({
+      kind: "caterpillar",
+      id: enemies.length + 1,
+      x: startX,
+      y: ABOVE_FIELD,
+      prevX: startX,
+      prevY: ABOVE_FIELD,
+      hitPoints: CATERPILLAR.hitPoints,
+      state: "waiting",
+      stateTicks: 0,
+      startX,
+      fuseTicks: ticksOf(CATERPILLAR.fuseSeconds),
+      delayTicks: ticksOf(CATERPILLAR.firstSeconds + index * CATERPILLAR.everySeconds),
+      gasTicks: 0,
+    });
+  }
   return enemies;
+}
+
+/**
+ * The place to the side where a caterpillar comes in. The golden ratio spreads the places over the width
+ * of the field: two caterpillars that come one after the other are never near each other.
+ */
+function caterpillarX(index: number): number {
+  const part = (index * 0.618034 + 0.3) % 1;
+  return (part - 0.5) * (FIELD.width - 2 * (CATERPILLAR.swayDistance + 60));
 }
 
 /** The place of an ant in the block at a tick. The block moves to the left and to the right. */
@@ -229,6 +256,40 @@ function moveMosquito(state: GameState, mosquito: Mosquito): void {
   }
 }
 
+/**
+ * Moves one caterpillar for one tick. It drifts down and swings. Near Seven, or low in the field, it starts
+ * its fuse. A caterpillar whose fuse is over stays in the list: `blastHits()` makes it burst.
+ */
+function moveCaterpillar(state: GameState, caterpillar: Caterpillar): void {
+  switch (caterpillar.state) {
+    case "waiting":
+      if (caterpillar.stateTicks < caterpillar.delayTicks) return;
+      setState(caterpillar, "falling");
+      return;
+    case "falling": {
+      const time = caterpillar.stateTicks * TICK_SECONDS;
+      caterpillar.y = ABOVE_FIELD - time * CATERPILLAR.fallSpeed;
+      caterpillar.x =
+        caterpillar.startX +
+        Math.sin((2 * Math.PI * time) / CATERPILLAR.swaySeconds) * CATERPILLAR.swayDistance;
+      const near =
+        Math.hypot(state.player.x - caterpillar.x, state.player.y - caterpillar.y) <
+        CATERPILLAR.triggerDistance;
+      const low = caterpillar.y < -FIELD.height / 2 + CATERPILLAR.triggerHeight;
+      if ((near && state.over === null) || low) setState(caterpillar, "fusing");
+      return;
+    }
+    case "fusing":
+      // It holds still while it swells. `blastHits()` checks the end of the fuse.
+      return;
+  }
+}
+
+/** True if the fuse of a caterpillar is over: it bursts in this tick. */
+export function fuseIsOver(caterpillar: Caterpillar): boolean {
+  return caterpillar.state === "fusing" && caterpillar.stateTicks >= caterpillar.fuseTicks;
+}
+
 /** The way from the top edge down to the place: fast at first, slow at the end. */
 function flyToPlace(mosquito: Mosquito, place: Point): void {
   const entryTicks = ticksOf(MOSQUITO.entrySeconds);
@@ -267,15 +328,24 @@ function startAttacks(state: GameState): void {
   attack.ticks = ticksOf(0.25);
 }
 
-/** Moves each enemy for one tick. Ants in the formation spit, and squads of mosquitoes attack. */
+/** Moves each enemy for one tick. Ants in the formation spit, squads of mosquitoes attack, and caterpillars drift down. */
 export function moveEnemies(state: GameState): void {
   startAttacks(state);
   for (const enemy of state.enemies) {
     enemy.prevX = enemy.x;
     enemy.prevY = enemy.y;
     enemy.stateTicks += 1;
-    if (enemy.kind === "ant") moveAnt(state, enemy);
-    else moveMosquito(state, enemy);
+    switch (enemy.kind) {
+      case "ant":
+        moveAnt(state, enemy);
+        break;
+      case "mosquito":
+        moveMosquito(state, enemy);
+        break;
+      case "caterpillar":
+        moveCaterpillar(state, enemy);
+        break;
+    }
   }
 }
 

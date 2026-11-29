@@ -3,6 +3,7 @@ import type { EnemyKindName } from "../content/enemies.ts";
 import type { SimEvent } from "../sim/events.ts";
 import type { GameState } from "../sim/state.ts";
 import { createBackground } from "./background.ts";
+import { createBlastView } from "./blast-view.ts";
 import { createDebugOverlay } from "./debug-overlay.ts";
 import { createDropsView } from "./drops-view.ts";
 import { createEffects } from "./effects.ts";
@@ -62,11 +63,13 @@ function createView(container: HTMLElement): View {
   const player = createPlayerView();
   const debug = createDebugOverlay();
   const showcase = createShowcaseView();
+  const blasts = createBlastView();
   stage.scene.add(
     background.object,
     gas.object,
     enemies.object,
     showcase.object,
+    blasts.object,
     drops.object,
     seeds.object,
     loot.object,
@@ -82,6 +85,7 @@ function createView(container: HTMLElement): View {
       gas.update(state.puffs, moment.alpha, moment.seconds);
       enemies.update(state, moment.alpha, moment.seconds, moment.events);
       showcase.update(moment.showcase ?? [], moment.seconds);
+      blasts.update(state, moment.events, moment.seconds);
       drops.update(state.drops, moment.alpha);
       seeds.update(state.seeds, moment.alpha);
       loot.update(state.loot, moment.alpha, moment.seconds);
@@ -94,6 +98,7 @@ function createView(container: HTMLElement): View {
     draw: stage.render,
     reset() {
       enemies.reset();
+      blasts.reset();
       player.reset();
       effects.reset();
     },
@@ -102,6 +107,7 @@ function createView(container: HTMLElement): View {
       gas.dispose();
       enemies.dispose();
       showcase.dispose();
+      blasts.dispose();
       drops.dispose();
       seeds.dispose();
       loot.dispose();

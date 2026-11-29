@@ -1,9 +1,10 @@
 import type { EnemyKindName } from "./enemies.ts";
 
 /**
- * A wave as data: a block of flying ants and some squads of mosquitoes.
+ * A wave as data: a block of flying ants, some squads of mosquitoes and some caterpillars on silk threads.
  * The ants fly in from the two top corners, take their places in the block, and the block moves
  * to the left and to the right. The mosquitoes come in from the top edge and float in their squads.
+ * The caterpillars drift down from the top edge, one after the other.
  * All lengths are in field units, all times in seconds.
  */
 export type Wave = {
@@ -26,6 +27,8 @@ export type Wave = {
   squads: number;
   /** The height of the top row of each squad. */
   squadTop: number;
+  /** The number of caterpillars. They come one after the other. */
+  caterpillars: number;
 };
 
 /** The wave of the prototype: 40 flying ants in 4 rows of 10. */
@@ -41,10 +44,11 @@ export const FIRST_WAVE: Wave = {
   entryGapSeconds: 0.12,
   squads: 0,
   squadTop: 300,
+  caterpillars: 0,
 };
 
 /** The enemies that the player can choose on the title screen of the demo. */
-export const ENEMY_CHOICES = ["ants", "mosquitoes", "both"] as const;
+export const ENEMY_CHOICES = ["ants", "mosquitoes", "caterpillars", "all"] as const;
 
 export type EnemyChoice = (typeof ENEMY_CHOICES)[number];
 
@@ -52,7 +56,8 @@ export type EnemyChoice = (typeof ENEMY_CHOICES)[number];
 export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
   ants: ["ant"],
   mosquitoes: ["mosquito"],
-  both: ["ant", "mosquito"],
+  caterpillars: ["caterpillar"],
+  all: ["ant", "mosquito", "caterpillar"],
 };
 
 /** The wave for each choice. */
@@ -60,6 +65,8 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   ants: FIRST_WAVE,
   // 16 mosquitoes in 4 squads.
   mosquitoes: { ...FIRST_WAVE, rows: 0, squads: 4, squadTop: 300 },
-  // 30 ants, and 2 squads of mosquitoes over the block.
-  both: { ...FIRST_WAVE, rows: 3, top: 280, squads: 2, squadTop: 395 },
+  // 14 caterpillars, one after the other.
+  caterpillars: { ...FIRST_WAVE, rows: 0, caterpillars: 14 },
+  // 30 ants, 2 squads of mosquitoes over the block, and 8 caterpillars.
+  all: { ...FIRST_WAVE, rows: 3, top: 280, squads: 2, squadTop: 395, caterpillars: 8 },
 };

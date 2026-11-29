@@ -11,10 +11,11 @@ import { useTexts, type Texts } from "./texts.ts";
 const NAME: Record<EnemyChoice, (texts: Texts) => string> = {
   ants: (texts) => texts.enemyAnts,
   mosquitoes: (texts) => texts.enemyMosquitoes,
-  both: (texts) => texts.enemyBoth,
+  caterpillars: (texts) => texts.enemyCaterpillars,
+  all: (texts) => texts.enemyAll,
 };
 
-/** The choice of the enemies on the title screen of the demo: ants, mosquitoes, or both. */
+/** The choice of the enemies on the title screen of the demo: ants, mosquitoes, caterpillars, or all. */
 export function EnemyChoiceSwitch({
   enemies,
   onChange,

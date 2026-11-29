@@ -9,12 +9,13 @@ import type {
   ShaderMaterial,
 } from "three";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { EnemyKindName } from "../content/enemies.ts";
 import { WAVES } from "../content/waves.ts";
 import { createBot } from "../sim/bot.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { FIELD, TICK_SECONDS } from "../sim/field.ts";
 import { NO_INPUT } from "../sim/input.ts";
-import { createState, type GameState, type Mosquito } from "../sim/state.ts";
+import { createState, type Caterpillar, type GameState, type Mosquito } from "../sim/state.ts";
 import { step } from "../sim/step.ts";
 import { webglViewFactory, type View } from "./view.ts";
 
@@ -324,7 +325,9 @@ describe("the picture of the game", () => {
     view.update(state, {
       seconds: 0.05,
       alpha: 1,
-      events: [{ type: "enemy-died", id: mosquito.id, x: mosquito.x, y: mosquito.y }],
+      events: [
+        { type: "enemy-died", id: mosquito.id, kind: "mosquito", x: mosquito.x, y: mosquito.y },
+      ],
       hitAreas: false,
     });
     view.update(state, { seconds: 0.05, alpha: 1, events: [], hitAreas: false });
@@ -336,7 +339,7 @@ describe("the picture of the game", () => {
   it("shows the chosen enemies big at the sides of the title, and nothing in the game", () => {
     const { view, scene } = createView();
     const state = createState();
-    const title = (showcase: ("ant" | "mosquito")[], seconds = 0.5) => {
+    const title = (showcase: EnemyKindName[], seconds = 0.5) => {
       view.update(state, { seconds, alpha: 1, events: [], hitAreas: false, showcase });
     };
     /** The figures of the title: all figures but Seven, from left to right. */
@@ -361,16 +364,79 @@ describe("the picture of the game", () => {
     title(["ant", "mosquito"]);
     expect(Math.cos(shown()[1]!.rotation.z)).toBeLessThan(0);
 
+    // All three kinds: the ant at the left, the two others at the right.
+    title(["ant", "mosquito", "caterpillar"]);
+    expect(shown()).toHaveLength(3);
+    expect(shown()[0]!.position.x).toBeLessThan(0);
+
     title([]);
     expect(shown()).toHaveLength(0);
     title(["mosquito"]);
     view.dispose();
   });
 
+  it("shows the circle of the burst while a caterpillar swells, and a ring when it bursts", () => {
+    const { view, scene } = createView();
+    const state = createState(1, WAVES.caterpillars);
+    const caterpillar = state.enemies[0] as Caterpillar;
+    state.enemies = [caterpillar];
+    caterpillar.state = "falling";
+    caterpillar.x = 100;
+    caterpillar.y = 50;
+    /** The circles of the bursts: their meshes have a ring or a circle as their shape. */
+    const circles = () => {
+      const found: Object3D[] = [];
+      scene.traverse((object) => {
+        const geometry = (object as Mesh).geometry as BufferGeometry | undefined;
+        if (geometry?.type === "RingGeometry" || geometry?.type === "CircleGeometry") {
+          found.push(object);
+        }
+      });
+      return found;
+    };
+    show(view, state, 0.1);
+    expect(circles()).toHaveLength(0);
+    // The caterpillar swells: its figure plays the fuse, and the circle shows where the burst will reach.
+    caterpillar.state = "fusing";
+    caterpillar.stateTicks = 30;
+    show(view, state, 0.1);
+    expect(circles()).toHaveLength(2);
+    expect(circles()[0]!.position.x).toBe(100);
+    // A chain: a short fuse.
+    caterpillar.fuseTicks = 10;
+    show(view, state, 0.1);
+
+    // It bursts: the warning goes, and a bright ring flies out and fades.
+    state.enemies = [];
+    view.update(state, {
+      seconds: 0.05,
+      alpha: 1,
+      events: [
+        { type: "enemy-died", id: caterpillar.id, kind: "caterpillar", x: 100, y: 50 },
+        { type: "blast", x: 100, y: 50 },
+      ],
+      hitAreas: false,
+    });
+    expect(circles()).toHaveLength(1);
+    show(view, state, 0.5);
+    expect(circles()).toHaveLength(0);
+
+    // A new game removes all circles.
+    view.update(state, {
+      seconds: 0.05,
+      alpha: 1,
+      events: [{ type: "blast", x: 0, y: 0 }],
+      hitAreas: false,
+    });
+    view.reset();
+    expect(circles()).toHaveLength(0);
+    view.dispose();
+  });
+
   it("makes particles for a death and removes them after a moment", () => {
     const { view, scene } = createView();
     const state = createState();
-    show(view, state, 0.05, [{ type: "enemy-died", id: 99, x: 10, y: 20 }]);
+    show(view, state, 0.05, [{ type: "enemy-died", id: 99, kind: "ant", x: 10, y: 20 }]);
     expect(instanced(scene, "fade").count).toBeGreaterThan(10);
     show(view, state, 1.5);
     expect(instanced(scene, "fade").count).toBe(0);

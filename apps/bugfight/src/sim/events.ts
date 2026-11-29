@@ -1,3 +1,5 @@
+import type { EnemyKindName } from "../content/enemies.ts";
+
 /**
  * Something that happened in a tick. The picture makes effects and motions from the events.
  * Later, the sound uses the same events.
@@ -12,7 +14,9 @@ export type SimEvent =
   /** An enemy took damage and lives on. */
   | { type: "enemy-hit"; id: number }
   /** An enemy is dead. It is no longer in the state. */
-  | { type: "enemy-died"; id: number; x: number; y: number }
+  | { type: "enemy-died"; id: number; kind: EnemyKindName; x: number; y: number }
+  /** A caterpillar burst here. */
+  | { type: "blast"; x: number; y: number }
   /** Seven collected a clump of pollen with this number of grains. */
   | { type: "loot-collected"; x: number; y: number; grains: number }
   /** Seven collected a weapon capsule. `level` is the level of the fire power after it. */

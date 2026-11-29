@@ -87,7 +87,13 @@ test("an ant without hit points dies, and the last death wins the game", () => {
   state.puffs.push(puffAt(PLACE.x, PLACE.y));
   const events = run(state, 1);
   expect(state.enemies).toHaveLength(0);
-  expect(events).toContainEqual({ type: "enemy-died", id: ant.id, x: PLACE.x, y: PLACE.y });
+  expect(events).toContainEqual({
+    type: "enemy-died",
+    id: ant.id,
+    kind: "ant",
+    x: PLACE.x,
+    y: PLACE.y,
+  });
   expect(events.filter((event) => event.type === "wave-cleared")).toHaveLength(1);
   expect(state.over).toBe("won");
 });

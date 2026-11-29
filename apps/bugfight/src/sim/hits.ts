@@ -1,5 +1,6 @@
-import { bodyOf } from "../content/enemies.ts";
+import { bodyOf, CATERPILLAR } from "../content/enemies.ts";
 import { CAPSULE, GAS_HITS_PER_SECOND, PLAYER } from "../content/tuning.ts";
+import { fuseIsOver } from "./enemies.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { dropLoot } from "./loot.ts";
@@ -14,12 +15,16 @@ function touch(ax: number, ay: number, bx: number, by: number, distance: number)
   return dx * dx + dy * dy < distance * distance;
 }
 
-/** Takes hit points from an enemy. Returns true if the enemy is dead. The caller removes it from the state. */
+/**
+ * Takes hit points from an enemy. Returns true if the enemy is dead. The caller removes it from the state.
+ * A dead caterpillar bursts: `blastHits()` makes the burst in the same tick.
+ */
 function hurt(state: GameState, enemy: Enemy, damage: number, events: SimEvent[]): boolean {
   enemy.hitPoints -= damage;
   if (enemy.hitPoints <= 0) {
-    events.push({ type: "enemy-died", id: enemy.id, x: enemy.x, y: enemy.y });
+    events.push({ type: "enemy-died", id: enemy.id, kind: enemy.kind, x: enemy.x, y: enemy.y });
     dropLoot(state, enemy.x, enemy.y);
+    if (enemy.kind === "caterpillar") state.blasts.push({ x: enemy.x, y: enemy.y });
     return true;
   }
   events.push({ type: "enemy-hit", id: enemy.id });
@@ -76,6 +81,55 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
   state.seeds.length = kept;
 }
 
+/**
+ * The bursts of the caterpillars. A caterpillar whose fuse is over bursts now. It drops nothing, because no
+ * weapon killed it. Each burst hurts all enemies near it. A caterpillar in a burst starts a short fuse:
+ * a chain of bursts, one after the other.
+ */
+export function blastHits(state: GameState, events: SimEvent[]): void {
+  let kept = 0;
+  for (const enemy of state.enemies) {
+    if (enemy.kind === "caterpillar" && fuseIsOver(enemy)) {
+      events.push({ type: "enemy-died", id: enemy.id, kind: enemy.kind, x: enemy.x, y: enemy.y });
+      state.blasts.push({ x: enemy.x, y: enemy.y });
+      continue;
+    }
+    state.enemies[kept] = enemy;
+    kept += 1;
+  }
+  state.enemies.length = kept;
+
+  const chainTicks = Math.round(CATERPILLAR.chainSeconds * TICKS_PER_SECOND);
+  for (const blast of state.blasts) {
+    events.push({ type: "blast", x: blast.x, y: blast.y });
+    let near = 0;
+    for (const enemy of state.enemies) {
+      const inBlast =
+        enemy.state !== "waiting" &&
+        touch(
+          blast.x,
+          blast.y,
+          enemy.x,
+          enemy.y,
+          CATERPILLAR.blastRadius + bodyOf(enemy.kind).radius,
+        );
+      if (inBlast && enemy.kind === "caterpillar") {
+        const left = enemy.state === "fusing" ? enemy.fuseTicks - enemy.stateTicks : Infinity;
+        if (left > chainTicks) {
+          enemy.state = "fusing";
+          enemy.stateTicks = 0;
+          enemy.fuseTicks = chainTicks;
+        }
+      } else if (inBlast && hurt(state, enemy, CATERPILLAR.blastDamage, events)) {
+        continue;
+      }
+      state.enemies[near] = enemy;
+      near += 1;
+    }
+    state.enemies.length = near;
+  }
+}
+
 /** The game is won when the last enemy is dead. */
 export function checkWon(state: GameState, events: SimEvent[]): void {
   if (state.enemies.length > 0 || state.over !== null) return;
@@ -83,7 +137,7 @@ export function checkWon(state: GameState, events: SimEvent[]): void {
   events.push({ type: "wave-cleared" });
 }
 
-/** A drop or the body of an enemy (for example the sting of a mosquito) hurts Seven: he loses one spot. Without spots, the game is lost. */
+/** A drop, the body of an enemy (for example the sting of a mosquito) or a burst hurts Seven: he loses one spot. Without spots, the game is lost. */
 export function playerHits(state: GameState, events: SimEvent[]): void {
   const { player } = state;
   if (state.over !== null) return;
@@ -107,7 +161,16 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
         bodyOf(enemy.kind).radius * BODY_PART + PLAYER_HIT_RADIUS,
       ),
   );
-  if (drop === -1 && !body) return;
+  const blast = state.blasts.some((candidate) =>
+    touch(
+      candidate.x,
+      candidate.y,
+      player.x,
+      player.y,
+      CATERPILLAR.blastRadius + PLAYER_HIT_RADIUS,
+    ),
+  );
+  if (drop === -1 && !body && !blast) return;
 
   // The drop that hit Seven is gone.
   if (drop !== -1) state.drops.splice(drop, 1);

@@ -1,5 +1,6 @@
 import { Color } from "three";
 import { MUZZLE_Y } from "../content/tuning.ts";
+import type { EnemyKindName } from "../content/enemies.ts";
 import type { SimEvent } from "../sim/events.ts";
 import type { GameState } from "../sim/state.ts";
 import { createParticles, type Burst, type Particles } from "./particles.ts";
@@ -27,6 +28,32 @@ const ANT_SPLINTERS: Burst = {
   size: 6,
   seconds: 0.55,
   fall: 700,
+};
+/** The splinters of a dead mosquito: dark and white, as its stripes. */
+const MOSQUITO_SPLINTERS: Burst = {
+  ...ANT_SPLINTERS,
+  colors: [new Color("#2a3142"), new Color("#eef0e6"), new Color("#15151c")],
+};
+/** The bits of a caterpillar that bursts: green and yellow. */
+const CATERPILLAR_SPLINTERS: Burst = {
+  ...ANT_SPLINTERS,
+  count: 16,
+  colors: [new Color("#86cf45"), new Color("#5e9e2f"), new Color("#ffd23a")],
+};
+const SPLINTERS: Record<EnemyKindName, Burst> = {
+  ant: ANT_SPLINTERS,
+  mosquito: MOSQUITO_SPLINTERS,
+  caterpillar: CATERPILLAR_SPLINTERS,
+};
+/** The burst of a caterpillar: a cloud of bright acid that flies far, and fades. */
+const BLAST_ACID: Burst = {
+  count: 44,
+  colors: [glow("#d8ff6a"), glow("#a6f03c"), glow("#fff3b0")],
+  slowest: 150,
+  fastest: 720,
+  size: 7,
+  seconds: 0.55,
+  fall: 250,
 };
 /** The bright flash of a death. */
 const DEATH_SPARKS: Burst = {
@@ -85,7 +112,7 @@ const MUZZLE_FLASH: Burst = {
 };
 
 /** The trauma of the screen: 0 is calm, 1 is the strongest shake. An event adds to it, and time takes from it. */
-const TRAUMA = { enemyDied: 0.14, playerHit: 0.65, playerDied: 1 };
+const TRAUMA = { enemyDied: 0.14, blast: 0.45, playerHit: 0.65, playerDied: 1 };
 const TRAUMA_PER_SECOND = 1.7;
 /** The longest move of the camera, in field units. */
 const SHAKE_UNITS = 16;
@@ -102,9 +129,13 @@ export function createEffects(seed: number): Effects {
       for (const event of events) {
         switch (event.type) {
           case "enemy-died":
-            particles.burst(event.x, event.y, ANT_SPLINTERS);
+            particles.burst(event.x, event.y, SPLINTERS[event.kind]);
             particles.burst(event.x, event.y, DEATH_SPARKS);
             trauma += TRAUMA.enemyDied;
+            break;
+          case "blast":
+            particles.burst(event.x, event.y, BLAST_ACID);
+            trauma += TRAUMA.blast;
             break;
           case "enemy-hit": {
             const enemy = state.enemies.find((candidate) => candidate.id === event.id);

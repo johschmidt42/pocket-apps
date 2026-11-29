@@ -1,3 +1,4 @@
+import { CATERPILLAR } from "../content/enemies.ts";
 import { TICK_SECONDS } from "./field.ts";
 import type { Input } from "./input.ts";
 import type { GameState } from "./state.ts";
@@ -12,13 +13,16 @@ const GAS_DISTANCE = 230;
 const COLUMN_WIDTH = 60;
 /** The bot gets out of the way of a mosquito whose path passes nearer than this. */
 const DODGE_DISTANCE = 90;
-/** The bot moves this far to the side of the path of a mosquito. */
+/** The bot moves this far to the side of the path of a mosquito, or away from a caterpillar that swells. */
 const DODGE_STEP = 150;
+/** The bot keeps this distance to the circle of a burst. */
+const BLAST_MARGIN = 40;
 
 /**
  * A simple written player. The tests use it to check that a wave is possible,
  * and the address `?bot` lets it play in the browser.
- * It flies under the nearest enemy, sprays in bursts, and moves away from drops and from the path of a mosquito.
+ * It flies under the nearest enemy, sprays in bursts, and moves away from drops, from the path of a mosquito
+ * and from a caterpillar that swells.
  */
 export function createBot(): (state: GameState) => Input {
   /** True while the bot waits for the tank. */
@@ -70,6 +74,19 @@ export function createBot(): (state: GameState) => Input {
         const away = across >= 0 ? 1 : -1;
         wantX = player.x - enemy.aimY * away * DODGE_STEP;
         wantY = player.y + enemy.aimX * away * DODGE_STEP;
+      }
+    }
+
+    // A caterpillar that swells: get out of the circle of its burst, straight away from it.
+    for (const enemy of state.enemies) {
+      if (enemy.kind !== "caterpillar" || enemy.state !== "fusing") continue;
+      const dx = player.x - enemy.x;
+      const dy = player.y - enemy.y;
+      const distance = Math.hypot(dx, dy);
+      if (distance < CATERPILLAR.blastRadius + BLAST_MARGIN) {
+        const away = distance < 1 ? { x: 1, y: 0 } : { x: dx / distance, y: dy / distance };
+        wantX = player.x + away.x * DODGE_STEP;
+        wantY = player.y + away.y * DODGE_STEP;
       }
     }
 

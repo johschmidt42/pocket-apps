@@ -4,7 +4,7 @@ Bugfight is a shoot 'em up for the PC. A ladybug with the name Seven fights swar
 
 This document holds each design decision and its reason. We decide one topic after the other. We write code only for topics that have a decision.
 
-- **Status:** version 6.0 of the app. It has one wave with a choice of the enemies (ants, mosquitoes or both), two weapons with a fire power that grows, the effects, pollen with a score, a cockpit as the display, a painted garden as the background, and English and German texts. Sound and more waves wait: the user wants the demo and its feel complete first.
+- **Status:** version 7.0 of the app. It has one wave with a choice of the enemies (ants, mosquitoes, caterpillars or all), two weapons with a fire power that grows, the effects, pollen with a score, a cockpit as the display, a painted garden as the background, and English and German texts. Sound and more waves wait: the user wants the demo and its feel complete first.
 - **Repository:** pocket-apps is a monorepo of small web apps. Each app is in `apps/<name>` and builds into one HTML file. `AGENTS.md` in the repository root has the rules for apps. Two apps are examples in this document: `attraktor` (a 3D picture with three.js) and `trainingsbuch` (a workout log with animated figures).
 - **Place:** the app is in `apps/bugfight/`. It began as a prototype in `prototypes/bugfight/` on the git branch `prototype/bugfight`. That branch is never merged into `main`. It keeps the tools that the app does not need: the model viewer, the frames tool and the balance tool (see topic 14). Use it as the workshop for new figures, then copy the files of a figure into the app.
 - **Reference game:** the series Chicken Invaders gives the game feel. We use the rules of the genre (waves, free flight, growing fire power). We do not copy names, figures, pictures, sounds or wave layouts. All content of Bugfight is our own.
@@ -300,11 +300,22 @@ The user asked for a second enemy: mosquitoes that attack with their sting. Some
 - **A squad that is not at its place** (on its way back) lets the next squad attack. After the end of a game, no new attack starts.
 - The bot gets out of the way of each sting: it moves to the side of the path of the nearest mosquito that blinks or stings and flies at it. With it, a unit test proves that both new waves are possible. The bot needs about 11 seconds for the mosquitoes with the "Kernspucker" and 25 with the gas, and 19 to 38 seconds for both together.
 
-### The choice of the enemies (built in version 6.0)
+### The caterpillar (built in version 7.0)
 
-- For the demo, the title screen has a choice: "Ants" (the block of 40), "Mosquitoes" (4 squads, 16 mosquitoes) and "Both" (30 ants in 3 rows, and 2 squads over the block).
-- A wave is data (`src/content/waves.ts`): a block of ants (0 rows for none) and a number of squads. `WAVES` has the wave for each choice.
-- The title shows the chosen enemies: one big figure at each side of the title (2.5 times the size in the game). With "Both", the ant is at the left and the mosquito at the right. The figures look at Seven. When the player chooses other enemies, the new figures pop in. The user asked to see the enemies already in the menu.
+The user asked for an enemy that explodes, "a flying larva or similar". No larva can fly: it has no wings. But young caterpillars of some moths, for example the gypsy moth, let the wind carry them on a silk thread ("ballooning"). Thus the caterpillar on a silk thread is a real flying larva.
+
+- **Look:** a fat green caterpillar with yellow spots, big eyes, mean brows and a wide grin. It hangs upright, as the ant, with its head at the top. A thread goes up from its head to a small tuft of silk (`src/models/caterpillar.ts`).
+- **Its way:** one caterpillar after the other comes in from the top edge, the first after 2 seconds, then one each 1.6 seconds. The golden ratio spreads their places over the width of the field. Each drifts down at 75 units per second and swings 70 units to each side on its thread.
+- **The fuse:** when Seven is nearer than 230 units, or when the caterpillar is lower than 260 units over the bottom edge, it holds still, swells and blinks faster and faster for 1 second. An orange circle shows the area of its burst (130 units), so that the player can get out of it. Then it bursts. Orange differs from the pink of the enemy shots and from the gold of the pollen.
+- **The burst:** a cloud of bright green acid, a bright ring that flies out to the edge of the area, and a shake of the screen. The burst costs Seven a spot if he is in the circle. It gives 12 damage to each ant and mosquito in it: it kills them, and they drop their loot. Another caterpillar in the burst starts a short fuse (0.15 second): a chain, one burst after the other.
+- **A hit** (one stone, or the gas) makes a caterpillar burst at once, where it is. Then it drops its loot. A caterpillar that bursts by itself drops nothing. Thus the player gains when he shoots a caterpillar early, or when he uses its burst against a group of enemies.
+- The bot leaves the circle of each caterpillar that swells. It wins the wave of caterpillars with no hit.
+
+### The choice of the enemies (built in version 6.0, larger in 7.0)
+
+- For the demo, the title screen has a choice: "Ants" (the block of 40), "Mosquitoes" (4 squads, 16 mosquitoes), "Caterpillars" (14, one after the other) and "All" (30 ants in 3 rows, 2 squads of mosquitoes over the block, and 8 caterpillars). Version 6.0 had "Both" in place of "All".
+- A wave is data (`src/content/waves.ts`): a block of ants (0 rows for none), a number of squads and a number of caterpillars. `WAVES` has the wave for each choice.
+- The title shows the chosen enemies: one big figure at each side of the title (2.5 times the size in the game). With two kinds, the first is at the left and the second at the right. With "All", the ant is at the left, and the mosquito and the caterpillar are at the right, one over the other. The figures look at Seven. When the player chooses other enemies, the new figures pop in. The user asked to see the enemies already in the menu.
 - The choice stays for the next games until the player changes it on the title. The address option `?enemies=mosquitoes` sets it at the start. `?rows=1` makes only the block of ants smaller.
 - Ants fly because winged ants are real. Their attack is formic acid, which is real too.
 
@@ -409,7 +420,7 @@ Tools:
 | `pnpm check`                 | Typecheck, lint, format check and unit tests of the repository.                  |
 | `pnpm e2e`                   | Build all apps and run the browser tests. `e2e/bugfight.spec.ts` tests the game. |
 
-Options in the address: `?debug` opens the debug panel, `?hit` shows the hit areas, `?level=5` sets the level of the fire power, `?weapon=spray` starts with the gas spray, `?spots=1` sets the spots of Seven, `?rows=1` makes the block of ants smaller, `?enemies=mosquitoes` (or `ants`, `both`) chooses the enemies, `?bot` lets the bot play.
+Options in the address: `?debug` opens the debug panel, `?hit` shows the hit areas, `?level=5` sets the level of the fire power, `?weapon=spray` starts with the gas spray, `?spots=1` sets the spots of Seven, `?rows=1` makes the block of ants smaller, `?enemies=mosquitoes` (or `ants`, `caterpillars`, `all`) chooses the enemies, `?bot` lets the bot play.
 
 The model viewer, the frames tool (`tools/frames.mjs`) and the balance tool (`tools/balance.ts`) are on the branch `prototype/bugfight`, in `prototypes/bugfight/`. Its `DESIGN.md` says how to run them.
 

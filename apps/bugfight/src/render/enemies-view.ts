@@ -1,5 +1,7 @@
 import { Group } from "three";
+import { CATERPILLAR } from "../content/enemies.ts";
 import { ant } from "../models/ant.ts";
+import { caterpillar } from "../models/caterpillar.ts";
 import type { Figure } from "../models/model.ts";
 import { mosquito } from "../models/mosquito.ts";
 import { clamp } from "../models/pose.ts";
@@ -34,9 +36,9 @@ const MOSQUITO_MOTION: Record<Mosquito["state"], string> = {
   returning: "hover",
 };
 /** The figure of each kind of enemy. */
-const FIGURES: Record<Enemy["kind"], Figure> = { ant, mosquito };
+const FIGURES: Record<Enemy["kind"], Figure> = { ant, mosquito, caterpillar };
 /** These motions show an attack. A hit in the gas must not hide them. */
-const ATTACK_MOTIONS = new Set(["spit", "warn", "dive"]);
+const ATTACK_MOTIONS = new Set(["spit", "warn", "dive", "fuse", "chain"]);
 /** A mosquito turns to its target with this speed, in radians per second. While it blinks and stings, it turns at once. */
 const TURN_SPEED = 9;
 /** The motion "spit" can start in this number of ticks after the sim began the spit. */
@@ -47,6 +49,20 @@ const DEATH_SECONDS = 0.5;
 const FULL_LEAN_SPEED = 500;
 /** An ant looks straight at a player that is this far away, and to the side at a nearer one. */
 const LOOK_DISTANCE = 350;
+
+/** The motion of the figure for the state of an enemy. */
+function motionOf(enemy: Enemy): string {
+  switch (enemy.kind) {
+    case "ant":
+      return ANT_MOTION[enemy.state];
+    case "mosquito":
+      return MOSQUITO_MOTION[enemy.state];
+    case "caterpillar":
+      if (enemy.state !== "fusing") return "hover";
+      // A short fuse is a chain: the caterpillar swells fast.
+      return enemy.fuseTicks < CATERPILLAR.fuseSeconds * TICKS_PER_SECOND ? "chain" : "fuse";
+  }
+}
 
 export function createEnemiesView(): EnemiesView {
   const object = new Group();
@@ -107,8 +123,7 @@ export function createEnemiesView(): EnemiesView {
       for (const enemy of state.enemies) {
         if (enemy.state === "waiting") continue;
         const figure = figureOf(enemy);
-        const wanted =
-          enemy.kind === "ant" ? ANT_MOTION[enemy.state] : MOSQUITO_MOTION[enemy.state];
+        const wanted = motionOf(enemy);
         const now = figure.motion();
         if (wanted === "spit") {
           // Only at the start of the spit. Else a late picture starts the motion a second time.
