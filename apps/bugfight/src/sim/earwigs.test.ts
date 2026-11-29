@@ -129,16 +129,22 @@ describe("the earwigs", () => {
     expect(earwigsOf(state).some((earwig) => earwig.state === "crawling")).toBe(false);
   });
 
-  test("let stones bounce off their wing covers, and the gas hurts them", () => {
+  test("take only a part of the force of a stone on their wing covers, and the full gas", () => {
     const state = earwigGame();
     run(state, EARWIG.firstAttackSeconds - 0.1);
     const earwig = earwigsOf(state)[0]!;
     stoneAt(state, earwig.x, earwig.y - 10);
     const events: SimEvent[] = [];
     seedHits(state, events);
-    expect(events).toEqual([{ type: "seed-bounced", x: earwig.x, y: earwig.y - 10 }]);
+    expect(events).toEqual([
+      { type: "armor-hit", x: earwig.x, y: earwig.y - 10 },
+      { type: "enemy-hit", id: earwig.id },
+    ]);
     expect(state.seeds).toHaveLength(0);
-    expect(earwig.hitPoints).toBe(EARWIG.hitPoints);
+    expect(earwig.hitPoints).toBeCloseTo(EARWIG.hitPoints - 8 * EARWIG.armorFactor, 5);
+    // About 7 stones of level 1 kill an earwig with closed covers.
+    expect(Math.ceil(EARWIG.hitPoints / (8 * EARWIG.armorFactor))).toBe(7);
+    earwig.hitPoints = EARWIG.hitPoints;
 
     state.puffs.push({
       x: earwig.x,

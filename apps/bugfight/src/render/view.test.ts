@@ -422,10 +422,24 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
-  it("makes white sparks where a stone bounces off an earwig", () => {
+  it("lets a beetle without armor puff steam, and a beetle with armor not", () => {
+    const { view, scene } = createView();
+    const state = createState(1, WAVES.beetles);
+    const beetle = state.enemies.find((enemy): enemy is Beetle => enemy.kind === "beetle")!;
+    state.enemies = [beetle];
+    beetle.state = "hovering";
+    show(view, state, 0.6);
+    expect(instanced(scene, "fade").count).toBe(0);
+    beetle.armor = 0;
+    show(view, state, 0.6);
+    expect(instanced(scene, "fade").count).toBeGreaterThan(0);
+    view.dispose();
+  });
+
+  it("makes white sparks where a stone hits the armor of an earwig", () => {
     const { view, scene } = createView();
     const state = createState();
-    show(view, state, 0.05, [{ type: "seed-bounced", x: 10, y: 20 }]);
+    show(view, state, 0.05, [{ type: "armor-hit", x: 10, y: 20 }]);
     expect(instanced(scene, "fade").count).toBeGreaterThan(3);
     show(view, state, 1);
     expect(instanced(scene, "fade").count).toBe(0);

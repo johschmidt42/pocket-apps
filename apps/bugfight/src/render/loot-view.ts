@@ -1,5 +1,7 @@
 import {
+  AdditiveBlending,
   BoxGeometry,
+  CircleGeometry,
   Color,
   ConeGeometry,
   Group,
@@ -53,6 +55,18 @@ const BLINKS_PER_SECOND = 7;
 /** The dewdrop swings a little while it sinks (radians), and it pulses this many times per second. */
 const DROP_SWING = 0.15;
 const DROP_PULSES_PER_SECOND = 2.5;
+/**
+ * The circles of the halo around the dewdrop: their size (in units of the drop) and their light. The small
+ * circles lie on the large ones and add up: the halo is brightest at the drop and fades to its edge.
+ */
+const HALO = [
+  { size: 2, opacity: 0.06 },
+  { size: 1.65, opacity: 0.08 },
+  { size: 1.35, opacity: 0.11 },
+  { size: 1.1, opacity: 0.15 },
+];
+/** The dewdrop is this much larger than the hit area of the capsule: it must stand out. */
+const DROP_SIZE = 1.5;
 
 export function createLootView(): LootView {
   const object = new Group();
@@ -70,6 +84,18 @@ export function createLootView(): LootView {
   // Blue is the color of the capsule only. Nothing else in the game uses it.
   const blue = new MeshBasicMaterial({ color: new Color("#2f9bff").multiplyScalar(2.2) });
   const white = new MeshBasicMaterial({ color: "#f2fbff" });
+  // The halo of the drop: circles of light that add to the picture behind it. Together they fade to the edge.
+  const halo = new CircleGeometry(1, 32);
+  const haloMaterials = HALO.map(
+    ({ opacity }) =>
+      new MeshBasicMaterial({
+        color: new Color("#5fb8ff"),
+        transparent: true,
+        opacity,
+        blending: AdditiveBlending,
+        depthWrite: false,
+      }),
+  );
   /** One picture per piece of loot. The list grows when the sim has more pieces. */
   const pictures: { group: Group; grains: Group[]; capsule: Group }[] = [];
   let time = 0;
@@ -110,8 +136,17 @@ export function createLootView(): LootView {
     const right = new Mesh(arm, white);
     right.position.set(0.17, -0.2, 0.85);
     right.rotation.z = 0.75;
-    capsule.add(body, bodyLine, top, topLine, light, left, right);
-    capsule.scale.setScalar(CAPSULE.radius * 1.25);
+    // The halo lies behind the drop.
+    const glow = new Group();
+    glow.name = "halo";
+    HALO.forEach(({ size }, ring) => {
+      const disc = new Mesh(halo, haloMaterials[ring]);
+      disc.scale.setScalar(size);
+      disc.position.z = -1.2;
+      glow.add(disc);
+    });
+    capsule.add(glow, body, bodyLine, top, topLine, light, left, right);
+    capsule.scale.setScalar(CAPSULE.radius * DROP_SIZE);
     group.add(capsule);
     object.add(group);
     const picture = { group, grains, capsule };
@@ -140,8 +175,14 @@ export function createLootView(): LootView {
         capsule.visible = piece.kind === "capsule";
         if (piece.kind === "capsule") {
           group.rotation.z = Math.sin(time * 3 + index) * DROP_SWING;
-          const pulse = 1 + 0.08 * Math.sin(time * DROP_PULSES_PER_SECOND * 2 * Math.PI);
-          capsule.scale.setScalar(CAPSULE.radius * 1.25 * pulse);
+          const wave = Math.sin(time * DROP_PULSES_PER_SECOND * 2 * Math.PI);
+          capsule.scale.setScalar(CAPSULE.radius * DROP_SIZE * (1 + 0.08 * wave));
+          // The halo breathes more than the drop: it grows and gets brighter with each pulse.
+          const halo = capsule.getObjectByName("halo");
+          halo?.scale.setScalar(1 + 0.15 * wave);
+          haloMaterials.forEach((material, ring) => {
+            material.opacity = (HALO[ring]?.opacity ?? 0) * (1 + 0.6 * wave);
+          });
         } else {
           // Each clump starts at another angle.
           group.rotation.z =
@@ -165,6 +206,8 @@ export function createLootView(): LootView {
       shine.dispose();
       blue.dispose();
       white.dispose();
+      halo.dispose();
+      for (const material of haloMaterials) material.dispose();
     },
   };
 }

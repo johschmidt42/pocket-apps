@@ -1,8 +1,8 @@
 import { bodyOf, CATERPILLAR } from "../content/enemies.ts";
-import { CAPSULE, GAS_HITS_PER_SECOND, PLAYER } from "../content/tuning.ts";
+import { GAS_HITS_PER_SECOND, PLAYER } from "../content/tuning.ts";
 import { breakArmor, hasPlates } from "./beetles.ts";
 import { fuseIsOver, lightChain } from "./caterpillars.ts";
-import { earwigTargetRadius, isArmored } from "./earwigs.ts";
+import { earwigStoneDamage, earwigTargetRadius, isArmored } from "./earwigs.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { dropLoot } from "./loot.ts";
@@ -66,8 +66,8 @@ function targetRadiusOf(enemy: Enemy): number {
 }
 
 /**
- * A stone hurts the first enemy that it touches. Then the stone is gone. A stone bounces off the closed wing
- * covers of an earwig, and it kills an earwig with open wings.
+ * A stone hurts the first enemy that it touches. Then the stone is gone. The closed wing covers of an earwig
+ * take most of its force, with sparks. One stone kills an earwig with open wings.
  */
 export function seedHits(state: GameState, events: SimEvent[]): void {
   let kept = 0;
@@ -81,13 +81,13 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
     if (enemy === undefined) {
       state.seeds[kept] = seed;
       kept += 1;
-    } else if (enemy.kind === "earwig" && isArmored(enemy)) {
-      events.push({ type: "seed-bounced", x: seed.x, y: seed.y });
-    } else {
-      // One stone kills an earwig with open wings.
-      const damage = enemy.kind === "earwig" ? enemy.hitPoints : seed.damage;
-      if (hurt(state, enemy, damage, events)) state.enemies.splice(index, 1);
+      continue;
     }
+    if (enemy.kind === "earwig" && isArmored(enemy)) {
+      events.push({ type: "armor-hit", x: seed.x, y: seed.y });
+    }
+    const damage = enemy.kind === "earwig" ? earwigStoneDamage(enemy, seed.damage) : seed.damage;
+    if (hurt(state, enemy, damage, events)) state.enemies.splice(index, 1);
   }
   state.seeds.length = kept;
 }
@@ -177,9 +177,8 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
 
   // The drop that hit Seven is gone.
   if (drop !== -1) state.drops.splice(drop, 1);
+  // A hit costs only spots. The fire power stays: the user does not want to lose a level.
   player.spots = Math.max(player.spots - (blast ? CATERPILLAR.blastSpots : 1), 0);
-  // A hit also costs fire power.
-  player.level = Math.max(player.level - CAPSULE.levelLoss, 1);
   player.safeTicks = Math.round(PLAYER.safeSeconds * TICKS_PER_SECOND);
   events.push({ type: "player-hit" });
   if (player.spots <= 0) {

@@ -318,14 +318,14 @@ The user asked for flying earwigs. I proposed three ideas: an earwig with armor,
 
 - **Look:** a brown earwig, seen from above as the mosquito (`src/models/earwig.ts`): a dark head with big eyes, mean brows and long antennae, short orange-brown wing covers, a back part with dark rings, and red-brown pincers. The view turns the whole figure to its direction.
 - **Its places:** the earwigs sit on stems at the left and the right edge, 70 units from the edge, with their heads up. They take turns at the edges, in rows 130 units apart. They crawl in from beside the field, at the height of their place.
-- **The armor:** while the wing covers are closed, cherry stones bounce off them with white sparks. Only the gas hurts the earwig (18 hit points, about 2.8 seconds in the gas). This is the first enemy for which the choice of the weapon matters. The burst of a caterpillar also hurts an earwig with armor (12 damage): in "All", the player can use the bursts against the armor.
+- **The armor:** while the wing covers are closed, they take most of the force of a cherry stone, with white sparks: a stone does a third of its damage. With 18 hit points, that is about 7 stones at level 1, or 4 at level 4. The gas hurts it fully (about 2.8 seconds). Thus the gas is the better weapon against it, but the stones work too. In version 8.0, the stones bounced off and did no damage at all; the user wanted the stones to hurt it. The burst of a caterpillar also hurts an earwig with armor (12 damage): in "All", the player can use the bursts against the armor.
 - **The attack:** one earwig after the other, each 2.2 seconds, the first after 3 seconds, at the left and the right edge in turn. The earwig at that edge that is nearest to the height of Seven attacks.
   1. Crawl: it runs along its edge to the height of Seven (450 units per second, at most 1.8 seconds). It follows him while it crawls. Its armor stays closed.
   2. Snap, 0.55 second: it opens its fans, curls its pincers over its back, so that they point forward, and blinks. Its height is fixed now: the player can get out of the line.
   3. Sweep: it flies straight across the field at that height, at 850 units per second, until it is out of the field at the other side. Then it crawls in again at its own edge.
 - **Open wings:** while it snaps and sweeps, one cherry stone kills it. The open fans are a larger target for the weapons (radius 34 units in place of 18). Its touch hurts Seven only in the small radius of its body.
 - **Why it crawls:** in the first version, it flew to the height of Seven with open wings. Then the bot waited under the edge and shot each earwig on its way: the armor had no effect. Crawling is also nearer to real earwigs.
-- The bot takes the gas for an earwig with armor, and its own weapon for all other enemies. It gets out of the line of each sweep and leaves the stem of an earwig that crawls to it. With this, it wins the wave of earwigs with no hit in about 27 seconds. With the stones alone, it killed no earwig in 150 seconds.
+- The bot takes the gas for an earwig with armor, and its own weapon for all other enemies. It gets out of the line of each sweep and leaves the stem of an earwig that crawls to it. With this, it wins the wave of earwigs with no hit in about 27 seconds. In version 8.0, with the stones alone, it killed no earwig in 150 seconds.
 
 ### The rhinoceros beetle (built in version 9.0)
 
@@ -338,7 +338,8 @@ The user asked for "a flying insect with an armor that the player must shoot off
   2. Ram: it flies straight to that place at 650 units per second: heavy, slower than the sting of a mosquito.
   3. Stuck, 0.9 second: it is dizzy at the target. This is the moment to shoot it.
   4. Climb: it flies back to its place at 260 units per second. Its horn stays on Seven.
-- **Angry:** without its armor, it rams and climbs 1.4 times faster. To break the armor makes it weaker, but also more dangerous.
+- **Angry:** without its armor, it rams and climbs 1.4 times faster. To break the armor makes it weaker, but also more dangerous. The player sees it (the user's wish): steep brows, narrow eyes, a body that trembles with rage, and five small puffs of white steam per second from its head.
+- The bot keeps 150 units away from a beetle that is stuck or climbs back. Without this rule, it flew into such a beetle again and again.
 - **Numbers:** the first try with 12 damage per plate and 16 hit points was much too weak: the bot shot all 3 beetles in 5 seconds, while they flew in. With 30 and 24, the bot needs about 13 seconds with the stones and about 21 seconds with the gas, and the beetles hit it sometimes.
 - The bot takes the stones for a beetle with armor, and the gas for an earwig with armor. It gets out of the way of a beetle that blinks or rams, as of a mosquito.
 - In "All", one beetle floats under the block of ants. It catches the stones that fly to the ants: a shield.
@@ -369,10 +370,10 @@ The user asked for something that enemies drop and that the player collects: not
 ### Weapon capsules and the fire power (built in version 3.0)
 
 - **What:** a dead enemy sometimes drops a blue capsule that glows. Blue is the color of the capsule only. Seven collects it, and the fire power of both weapons goes up one level.
-- **Look:** since version 9.0, the capsule is a blue, glowing dewdrop with a white arrow up in it, and it pulses a little. It fits the garden, and the arrow says "stronger". The user did not like the first look, a blue pill with a white band.
+- **Look:** since version 9.0, the capsule is a blue dewdrop with a white arrow up in it, 1.5 times the size of its hit area. It fits the garden, and the arrow says "stronger". The user did not like the first look, a blue pill with a white band. A soft blue halo of four circles of light lies behind it. The drop pulses a little, and the halo pulses more: it grows and gets brighter (the user's wish). The first halo was too large and too bright: it looked like a hard blue button.
 - **How often:** about each tenth dead enemy, and for sure after 9 dead enemies with no capsule. Thus one wave gives four to six capsules, and the player reaches the double shot of level 4 in the demo.
 - **Motion:** a capsule sinks slowly straight down and does not hop. Thus it differs from pollen. The magnet of the pollen works for it too.
-- **A hit** costs Seven one spot and one level, but never the first level. Each mistake hurts two times.
+- **A hit** costs Seven one spot, but no level. From version 3.0 to 8.0, a hit also cost one level. The user did not want that: since version 9.0, Seven keeps his fire power for the whole game.
 - **At level 10,** a capsule gives 5 points.
 - A new game starts at level 1 again.
 - **Changed from the first plan:** there, a capsule of another color changed the weapon. The user changes the weapon with the keys, thus a capsule only adds a level, and the level is the same for both weapons.
@@ -381,9 +382,7 @@ How the player sees the fire power (the user's questions):
 
 - **On Seven:** the "Kernspucker" has one barrel for each stone of a shot: one at first, two from level 4, three from level 7, four at level 10. The spray head of the gas gets wider with each level.
 - **In the cockpit:** the level as a big number, and one slanted stripe for each level.
-- **At the moment of the new level:** big blue words in the middle of the field, "Stufe 4" and what the level gives ("Doppelschuss", "Dreifachschuss", "Vierfachschuss", "Stärkere Kerne" or the number of gas streams), and blue sparks around Seven.
-- **At the moment of a lost level** (since version 9.0): big red words, "Stufe 3 ▼" and "Feuerkraft verloren". The user asked that a hit reduces the level. It did since version 3.0, but nothing showed it. The words show only in a running game: a new game sets the level back to 1, and that is no loss.
-- **The stones** get 4 % larger with each level, in the picture and in the hit area: at level 10 they are a third larger. More would make four stones side by side look like a wall.
+- **At the moment of the new level:** big blue words in the middle of the field, "Stufe 4" and what the level gives ("Doppelschuss", "Dreifachschuss", "Vierfachschuss", "Stärkere Kerne" or the number of gas streams), and blue sparks around Seven.- **The stones** get 4 % larger with each level, in the picture and in the hit area: at level 10 they are a third larger. More would make four stones side by side look like a wall.
 
 ### Later
 

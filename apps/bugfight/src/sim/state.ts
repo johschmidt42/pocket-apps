@@ -149,7 +149,7 @@ export type Caterpillar = EnemyBase & {
 export type Earwig = EnemyBase & {
   kind: "earwig";
   /**
-   * Its wing covers are closed in all states but "snapping" and "sweeping". Then stones bounce off it.
+   * Its wing covers are closed in all states but "snapping" and "sweeping". Then they take most of the force of a stone.
    * - "waiting": beside the field, before its start.
    * - "entering": it crawls in from beside the field to its place.
    * - "clinging": at its place on the stem.

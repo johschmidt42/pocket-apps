@@ -1,6 +1,7 @@
 import { Color } from "three";
 import { MUZZLE_Y } from "../content/tuning.ts";
 import type { EnemyKindName } from "../content/enemies.ts";
+import { hasPlates } from "../sim/beetles.ts";
 import type { SimEvent } from "../sim/events.ts";
 import type { GameState } from "../sim/state.ts";
 import { createParticles, type Burst, type Particles } from "./particles.ts";
@@ -69,7 +70,7 @@ const ARMOR_PIECES: Burst = {
   seconds: 0.7,
   fall: 900,
 };
-/** A stone bounces off the armor of an earwig: hard, white sparks that fly fast and go out soon. */
+/** A stone hits the armor of an earwig: hard, white sparks that fly fast and go out soon. */
 const BOUNCE_SPARKS: Burst = {
   count: 6,
   colors: [glow("#ffffff"), glow("#d9e4ff")],
@@ -144,6 +145,20 @@ const MUZZLE_FLASH: Burst = {
   seconds: 0.09,
 };
 
+/** The steam of an angry beetle: small white puffs that rise and fade. */
+const STEAM: Burst = {
+  count: 3,
+  colors: [new Color("#f4f1ea"), new Color("#d8d2c8")],
+  slowest: 40,
+  fastest: 110,
+  size: 6,
+  seconds: 0.45,
+  fall: -260,
+};
+/** An angry beetle puffs steam this many times per second, at its head: this far in front of its middle. */
+const STEAM_PER_SECOND = 5;
+const STEAM_REACH = 24;
+
 /** The trauma of the screen: 0 is calm, 1 is the strongest shake. An event adds to it, and time takes from it. */
 const TRAUMA = { enemyDied: 0.14, armorBroke: 0.25, blast: 0.45, playerHit: 0.65, playerDied: 1 };
 const TRAUMA_PER_SECOND = 1.7;
@@ -198,7 +213,7 @@ export function createEffects(seed: number): Effects {
             particles.burst(event.x, event.y, DEATH_SPARKS);
             trauma += TRAUMA.armorBroke;
             break;
-          case "seed-bounced":
+          case "armor-hit":
             particles.burst(event.x, event.y, BOUNCE_SPARKS);
             break;
           case "seed-shot":
@@ -211,6 +226,17 @@ export function createEffects(seed: number): Effects {
         }
       }
       trauma = Math.max(Math.min(trauma, 1) - TRAUMA_PER_SECOND * seconds, 0);
+      // An angry beetle (without armor) puffs steam from its head, a few times per second.
+      const puffs =
+        Math.floor((time + seconds) * STEAM_PER_SECOND) - Math.floor(time * STEAM_PER_SECOND);
+      if (puffs > 0) {
+        for (const enemy of state.enemies) {
+          if (enemy.kind !== "beetle" || hasPlates(enemy) || enemy.state === "waiting") continue;
+          const x = enemy.x + enemy.aimX * STEAM_REACH;
+          const y = enemy.y + enemy.aimY * STEAM_REACH;
+          particles.burst(x, y, STEAM);
+        }
+      }
       time += seconds;
       particles.update(seconds);
     },

@@ -36,11 +36,8 @@ it("counts the streams of the gas", async () => {
   expect(await screen.findByRole("status")).toHaveTextContent("Level 55 gas streams");
 });
 
-it("shows red words with an arrow down when Seven loses a level", async () => {
+it("shows no words when a new game sets the level back", () => {
   const { rerender } = render(<LevelToast level={5} weapon="seeds" />);
   rerender(<LevelToast level={4} weapon="seeds" />);
-  expect(await screen.findByRole("status")).toHaveTextContent("Level 4 ▼Firepower lost");
-  // A new level after the loss shows its own words again.
-  rerender(<LevelToast level={5} weapon="seeds" />);
-  expect(await screen.findByRole("status")).toHaveTextContent("Level 5Stronger seeds");
+  expect(screen.queryByRole("status")).not.toBeInTheDocument();
 });

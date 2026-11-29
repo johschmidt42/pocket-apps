@@ -79,8 +79,6 @@ export const CAPSULE = {
   /** A capsule sinks straight down with this speed. It does not hop: thus it differs from pollen. */
   speed: 150,
   radius: 13,
-  /** A hit costs Seven this number of levels of the fire power. */
-  levelLoss: 1,
   /** At the highest level, a capsule gives this number of points. */
   scoreAtMaxLevel: 5,
 };

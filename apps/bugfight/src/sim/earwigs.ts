@@ -51,8 +51,8 @@ export function stemPlaceOf(wave: Wave, earwig: Earwig, tick: number): Point {
 }
 
 /**
- * True while the wing covers of the earwig are closed: then cherry stones bounce off it. It opens its wings
- * only for its attack: when it blinks and when it sweeps across the field.
+ * True while the wing covers of the earwig are closed: then they take most of the force of a cherry stone. It
+ * opens its wings only for its attack: when it blinks and when it sweeps across the field.
  */
 export function isArmored(earwig: Earwig): boolean {
   return earwig.state !== "snapping" && earwig.state !== "sweeping";
@@ -61,6 +61,14 @@ export function isArmored(earwig: Earwig): boolean {
 /** True if the enemy is an earwig in its attack, with open wings. */
 export function isOpenEarwig(enemy: Enemy): enemy is Earwig {
   return enemy.kind === "earwig" && !isArmored(enemy);
+}
+
+/**
+ * The damage of a stone on an earwig. The closed wing covers take most of its force. With open wings, one stone
+ * kills it.
+ */
+export function earwigStoneDamage(earwig: Earwig, damage: number): number {
+  return isArmored(earwig) ? damage * EARWIG.armorFactor : earwig.hitPoints;
 }
 
 /** The radius in which a weapon hits an earwig: with open fans, it is a larger target. */

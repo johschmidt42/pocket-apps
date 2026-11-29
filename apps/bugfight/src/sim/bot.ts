@@ -22,9 +22,11 @@ const DODGE_DISTANCE = 90;
 const DODGE_STEP = 150;
 /** The bot keeps this distance to the circle of a burst. */
 const BLAST_MARGIN = 40;
+/** The bot keeps this distance to a beetle that is stuck or climbs back. */
+const BEETLE_DISTANCE = 150;
 
 /**
- * The weapon for a target. Stones bounce off the armor of an earwig: for it, the bot takes the gas. The gas
+ * The weapon for a target. The armor of an earwig takes most of the force of a stone: for it, the bot takes the gas. The gas
  * cannot crack the armor of a beetle: for it, the bot takes the stones. Else it keeps its own weapon.
  */
 function weaponFor(target: Enemy | undefined, own: WeaponName): WeaponName {
@@ -102,13 +104,17 @@ export function createBot(): (state: GameState) => Input {
       }
     }
 
-    // A caterpillar that swells: get out of the circle of its burst, straight away from it.
+    // A caterpillar that swells, or a beetle that is stuck or climbs back near the bot: keep away from it,
+    // straight away from it. The bot shoots the beetle from a distance.
     for (const enemy of state.enemies) {
-      if (!isFusing(enemy)) continue;
+      const beetleNear =
+        enemy.kind === "beetle" && (enemy.state === "stuck" || enemy.state === "climbing");
+      if (!isFusing(enemy) && !beetleNear) continue;
       const dx = player.x - enemy.x;
       const dy = player.y - enemy.y;
       const distance = Math.hypot(dx, dy);
-      if (distance < CATERPILLAR.blastRadius + BLAST_MARGIN) {
+      const keep = beetleNear ? BEETLE_DISTANCE : CATERPILLAR.blastRadius + BLAST_MARGIN;
+      if (distance < keep) {
         const away = distance < 1 ? { x: 1, y: 0 } : { x: dx / distance, y: dy / distance };
         wantX = player.x + away.x * DODGE_STEP;
         wantY = player.y + away.y * DODGE_STEP;

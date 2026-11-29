@@ -98,7 +98,7 @@ export const CATERPILLAR = {
 
 /**
  * The earwig with its armor. It sits on a stem at the left or the right edge of the field, with its hard wing
- * covers closed: cherry stones bounce off them, and only the gas hurts it. To attack, it crawls along the edge
+ * covers closed: they take most of the force of a cherry stone. The gas hurts it fully. To attack, it crawls along the edge
  * to the height of Seven, opens its fan wings, curls its pincers over its back, blinks, and sweeps across the
  * field at that height. While its wings are open, one cherry stone kills it. All lengths are in field units,
  * all times in seconds.
@@ -109,6 +109,11 @@ export const EARWIG = {
   openRadius: 34,
   /** In the gas, it lives about 2.8 seconds. One stone kills it while its wings are open. */
   hitPoints: 18,
+  /**
+   * While its wing covers are closed, a stone does only this part of its damage: about 7 stones at level 1,
+   * 4 at level 4. In version 8.0, the stones bounced off and did no damage. The user wanted stones to hurt it.
+   */
+  armorFactor: 1 / 3,
   /** Its place on the stem: this far from the side edge. The rows of places are this far apart. */
   edgeDistance: 70,
   rowSpacing: 130,

@@ -252,13 +252,26 @@ function lower(amount: number): Pose {
   );
 }
 
+/**
+ * Without its armor, the beetle is angry: steep brows, narrow eyes, and its body trembles with rage. The view
+ * adds puffs of steam from its head.
+ */
+function angryFace(input: FigureInput): Pose {
+  return addPoses(
+    { torso: { move: [wave(input.time, 17) * 0.6, 0, 0] } },
+    bothSides("brow-right", { turn: [0, 0, -0.45], move: [0, -0.8, 0] }),
+    bothSides("eye-right", { grow: [1.1, 0.6, 1] }),
+  );
+}
+
 /** The beetle is this much bigger than its parts: it is the biggest and heaviest enemy. */
 const SIZE = 1.5;
 
 function pose(input: FigureInput): FigurePose {
   const t = input.motionTime;
+  const angry = (input.plates ?? BEETLE.plates) === 0 ? angryFace(input) : {};
   const pose = (parts: Pose, flash: number): FigurePose => ({
-    parts: addPoses(parts, lostPlates(input), { torso: { grow: SIZE } }),
+    parts: addPoses(parts, lostPlates(input), angry, { torso: { grow: SIZE } }),
     flash,
   });
   switch (input.motion) {

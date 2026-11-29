@@ -121,7 +121,7 @@ const root: Part = {
           ],
         },
         ...pair({
-          // The short, hard wing cover: the armor. Stones bounce off it while it is closed.
+          // The short, hard wing cover: the armor. While it is closed, it takes most of the force of a stone.
           name: "cover-right",
           at: [0.2, 3, 2.2],
           shape: { kind: "sphere", size: [3.4, 6.5, 2.4] },

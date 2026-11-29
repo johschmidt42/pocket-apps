@@ -17,8 +17,8 @@ export type SimEvent =
   | { type: "enemy-died"; id: number; kind: EnemyKindName; x: number; y: number }
   /** A plate of the armor of a beetle broke off. */
   | { type: "armor-broke"; id: number; x: number; y: number }
-  /** A cherry stone bounced off the closed wing covers of an earwig, here. */
-  | { type: "seed-bounced"; x: number; y: number }
+  /** A cherry stone hit the closed wing covers of an earwig, here. They took most of its force. */
+  | { type: "armor-hit"; x: number; y: number }
   /** A caterpillar burst here. */
   | { type: "blast"; x: number; y: number }
   /** Seven collected a clump of pollen with this number of grains. */

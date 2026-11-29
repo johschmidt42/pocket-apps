@@ -106,19 +106,13 @@ test("a drop that touches Seven costs one spot and is gone", () => {
   expect(state.drops).toHaveLength(0);
 });
 
-test("a hit costs one level of the fire power, but never the first level", () => {
+test("a hit costs a spot, but never a level of the fire power", () => {
   const { state } = oneAnt();
   state.player.level = 4;
   state.drops.push(dropAt(state.player.x, state.player.y));
   step(state, NO_INPUT);
-  expect(state.player.level).toBe(3);
-
-  state.player.level = 1;
-  state.player.safeTicks = 0;
-  state.drops.push(dropAt(state.player.x, state.player.y));
-  step(state, NO_INPUT);
-  expect(state.player.level).toBe(1);
-  expect(state.player.spots).toBe(PLAYER.spots - 2);
+  expect(state.player.level).toBe(4);
+  expect(state.player.spots).toBe(PLAYER.spots - 1);
 });
 
 test("a drop that does not touch Seven does not hurt him", () => {
