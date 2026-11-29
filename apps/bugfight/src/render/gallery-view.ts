@@ -33,7 +33,11 @@ const FILL = 560;
 /** After a short motion, the figure rests in its base motion for this time. Then the motion plays again. */
 const REST_SECONDS = 0.7;
 
-type Shown = { figure: Figure; view: FigureView; scale: number; rest: number; played: string };
+/**
+ * The figure on show. The holder has the place, the size and the turn of the gallery. The figure in it keeps its own
+ * pose: a motion can turn, move and scale the root part (the barrel roll of Seven, the spin of a death).
+ */
+type Shown = { figure: Figure; view: FigureView; holder: Group; rest: number; played: string };
 
 export function createGalleryView(): GalleryView {
   const object = new Group();
@@ -43,7 +47,7 @@ export function createGalleryView(): GalleryView {
 
   const clear = () => {
     if (shown === null) return;
-    object.remove(shown.view.object);
+    object.remove(shown.holder);
     shown.view.dispose();
     shown = null;
   };
@@ -65,8 +69,12 @@ export function createGalleryView(): GalleryView {
         clear();
         const view = createFigureView(shot.figure, 0);
         view.update(0, { lean: [0, 0], look: [0, 0], spots: 7 });
-        shown = { figure: shot.figure, view, scale: FILL / sizeOf(view), rest: 0, played: "" };
-        object.add(view.object);
+        const holder = new Group();
+        holder.position.set(PLACE.x, PLACE.y, 0);
+        holder.scale.setScalar(FILL / sizeOf(view));
+        holder.add(view.object);
+        shown = { figure: shot.figure, view, holder, rest: 0, played: "" };
+        object.add(holder);
       }
       const { view } = shown;
       // A new motion plays at once. A short motion plays again after a rest in the base motion.
@@ -88,11 +96,7 @@ export function createGalleryView(): GalleryView {
         // Seven shows the weapon of his motion: the tank for the gas, else the drum.
         weapon: shot.motion === "spray" || shot.motion === "empty" ? "spray" : "seeds",
       });
-      // The update sets the place, the size and the turn of the figure back. Thus they come after it.
-      view.object.position.x += PLACE.x;
-      view.object.position.y += PLACE.y;
-      view.object.scale.setScalar(shown.scale);
-      view.object.rotation.set(shot.turnX, shot.turnY, headTurnOf(shot.figure.name));
+      shown.holder.rotation.set(shot.turnX, shot.turnY, headTurnOf(shot.figure.name));
     },
     dispose: clear,
   };

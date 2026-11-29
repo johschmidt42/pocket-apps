@@ -1,6 +1,7 @@
 import type { Language } from "@pocket-apps/core/language";
 import type { Fullscreen } from "@pocket-apps/core/use-fullscreen";
 import { useEffect, useSyncExternalStore } from "react";
+import type { Screen } from "../game/flow.ts";
 import type { Game } from "../game/game.ts";
 import { DebugPanel } from "./debug-panel.tsx";
 import { EndScreen } from "./end-screen.tsx";
@@ -13,6 +14,9 @@ import { PauseScreen } from "./pause-screen.tsx";
 import { Score } from "./score.tsx";
 import { FiguresScreen } from "./figures-screen.tsx";
 import { TitleScreen } from "./title-screen.tsx";
+
+/** The screens of a game: they show the displays and the score. */
+const IN_GAME: readonly Screen[] = ["playing", "paused", "won", "lost"];
 
 /** All that lies on top of the picture: the displays, the screen of the game flow and the debug panel. */
 export function Overlay({
@@ -40,6 +44,11 @@ export function Overlay({
         if (screen === "won" || screen === "lost") game.again();
         return;
       }
+      // The Esc key goes back from the gallery to the title, as the button "Back" does.
+      if (event.key === "Escape" && game.info().screen === "figures") {
+        game.quit();
+        return;
+      }
       if (event.key !== "F1" && event.key !== "#") return;
       event.preventDefault();
       game.toggleDebug();
@@ -51,7 +60,7 @@ export function Overlay({
   }, [game]);
 
   // The displays of the game show in a game, not on the title and not in the gallery of the figures.
-  const inGame = info.screen !== "title" && info.screen !== "figures";
+  const inGame = IN_GAME.includes(info.screen);
   return (
     <>
       {inGame && <Hud hud={info.hud} />}

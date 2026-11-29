@@ -195,7 +195,8 @@ describe("bugfight", () => {
       expect(moment.gallery?.figure.name).toBe("beetle");
     });
 
-    // A drag on the free area turns the figure. "Front view" turns it back.
+    // A drag on the free area turns the figure. "Front view" turns it back. The area is only for the mouse and is
+    // hidden from screen readers, so it has no role or label: the test finds it by its test ID.
     const area = screen.getByTestId("figure-turn");
     await user.pointer([
       { keys: "[MouseLeft>]", target: area, coords: { clientX: 100, clientY: 100 } },
@@ -218,6 +219,12 @@ describe("bugfight", () => {
     expect(await screen.findByRole("button", { name: "Start" })).toBeVisible();
     // The browser keeps the language: the next tests start in English again.
     await user.click(screen.getByRole("radio", { name: "EN – English" }));
+
+    // The Esc key also goes back to the title.
+    await user.click(screen.getByRole("button", { name: "Figures" }));
+    expect(await screen.findByRole("heading", { name: "Figures" })).toBeVisible();
+    await user.keyboard("{Escape}");
+    expect(await screen.findByRole("button", { name: "Start" })).toBeVisible();
   });
 
   it("lets the player choose the enemies on the title", async () => {

@@ -50,7 +50,7 @@ export function FiguresScreen({
 
   return (
     <>
-      {/* The free area over the figure: a drag turns it. The buttons of the panel do the same for the keys. */}
+      {/* The free area over the figure: a drag with the mouse turns it. It is only for the look, so it has no keys. */}
       <div
         aria-hidden="true"
         data-testid="figure-turn"

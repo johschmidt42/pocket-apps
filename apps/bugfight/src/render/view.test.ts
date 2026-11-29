@@ -25,6 +25,7 @@ import {
   type GameState,
   type Mosquito,
 } from "../sim/state.ts";
+import { ant } from "../models/ant.ts";
 import { beetle } from "../models/beetle.ts";
 import { bombardier } from "../models/bombardier.ts";
 import type { Figure } from "../models/model.ts";
@@ -563,6 +564,15 @@ describe("the picture of the game", () => {
     gallery(bombardier, "hover", 0.1);
     expect(shown.children).toHaveLength(1);
     expect(shown.children[0]!.rotation.z).toBeCloseTo(Math.PI, 5);
+
+    // The gallery keeps the pose of the root part: the ant spins and shrinks in its death.
+    gallery(ant, "death", 0.1);
+    const holder = shown.children[0]!;
+    gallery(ant, "death", 0.2);
+    const antBody = holder.children[0]!;
+    expect(Math.abs(Math.sin(antBody.rotation.z))).toBeGreaterThan(0.1);
+    expect(antBody.scale.x).toBeLessThan(1);
+    expect(holder.scale.x).toBeGreaterThan(3);
 
     // Without the gallery, the figure goes away, and Seven shows again.
     show(view, state, 0.1);
