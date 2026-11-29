@@ -1,6 +1,6 @@
 /**
  * The look of one item of a choice in the menus of the game, for example "Ants | Mosquitoes | Both"
- * or "EN | DE": slanted dark items with an orange border. The item that is on has the colors of the
+ * or "EN | DE", and of the button for the full screen: slanted dark items with an orange border. The item that is on has the colors of the
  * main button of the game. Each choice adds its own size, border width and round corners.
  * The colors are fixed, as the colors of the picture are.
  */
