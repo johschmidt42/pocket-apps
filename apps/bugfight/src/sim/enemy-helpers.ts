@@ -11,6 +11,9 @@ export const ABOVE_FIELD = FIELD.height / 2 + 80;
 /** An enemy that is this far out of the field after an attack turns back. */
 export const OUT_OF_FIELD = 80;
 
+/** When no enemy is ready for an attack, the next try comes after this time. */
+export const RETRY_SECONDS = 0.25;
+
 export function ticksOf(seconds: number): number {
   return Math.round(seconds * TICKS_PER_SECOND);
 }

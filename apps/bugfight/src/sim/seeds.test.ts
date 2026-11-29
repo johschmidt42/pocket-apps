@@ -46,6 +46,14 @@ test("a key changes the weapon, and each weapon is used only when Seven carries 
   expect(state.player.spraying).toBe(false);
 });
 
+test("the mouse wheel changes to the next weapon, and after the last weapon comes the first", () => {
+  const state = createState();
+  step(state, { ...NO_INPUT, weapon: "next" });
+  expect(state.player.weapon).toBe("spray");
+  step(state, { ...NO_INPUT, weapon: "next" });
+  expect(state.player.weapon).toBe("seeds");
+});
+
 test("the weapon shoots at its rate, one stone of the drum per shot", () => {
   const state = withSeeds();
   state.player.x = 500;

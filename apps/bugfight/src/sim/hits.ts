@@ -1,7 +1,7 @@
-import { bodyOf, CATERPILLAR, EARWIG } from "../content/enemies.ts";
+import { bodyOf, CATERPILLAR } from "../content/enemies.ts";
 import { CAPSULE, GAS_HITS_PER_SECOND, PLAYER } from "../content/tuning.ts";
 import { fuseIsOver, lightChain } from "./caterpillars.ts";
-import { isArmored } from "./earwigs.ts";
+import { earwigTargetRadius, isArmored } from "./earwigs.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { dropLoot } from "./loot.ts";
@@ -56,10 +56,9 @@ export function gasHits(state: GameState, events: SimEvent[]): void {
   state.enemies.length = kept;
 }
 
-/** The radius in which a weapon hits an enemy. An earwig with open fans is a larger target. */
+/** The radius in which a weapon or a burst hits an enemy. An earwig with open fans is a larger target. */
 function targetRadiusOf(enemy: Enemy): number {
-  if (enemy.kind === "earwig" && !isArmored(enemy)) return EARWIG.openRadius;
-  return bodyOf(enemy.kind).radius;
+  return enemy.kind === "earwig" ? earwigTargetRadius(enemy) : bodyOf(enemy.kind).radius;
 }
 
 /**
@@ -81,6 +80,7 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
     } else if (enemy.kind === "earwig" && isArmored(enemy)) {
       events.push({ type: "seed-bounced", x: seed.x, y: seed.y });
     } else {
+      // One stone kills an earwig with open wings.
       const damage = enemy.kind === "earwig" ? enemy.hitPoints : seed.damage;
       if (hurt(state, enemy, damage, events)) state.enemies.splice(index, 1);
     }
@@ -110,15 +110,10 @@ export function blastHits(state: GameState, events: SimEvent[]): void {
     events.push({ type: "blast", x: blast.x, y: blast.y });
     let near = 0;
     for (const enemy of state.enemies) {
+      // A burst also hurts an earwig with closed armor: the player can use it against the armor.
       const inBlast =
         enemy.state !== "waiting" &&
-        touch(
-          blast.x,
-          blast.y,
-          enemy.x,
-          enemy.y,
-          CATERPILLAR.blastRadius + bodyOf(enemy.kind).radius,
-        );
+        touch(blast.x, blast.y, enemy.x, enemy.y, CATERPILLAR.blastRadius + targetRadiusOf(enemy));
       if (inBlast && enemy.kind === "caterpillar") {
         lightChain(enemy);
       } else if (inBlast && hurt(state, enemy, CATERPILLAR.blastDamage, events)) {

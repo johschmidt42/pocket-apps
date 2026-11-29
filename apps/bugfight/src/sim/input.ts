@@ -7,8 +7,8 @@ export type Input = {
   moveY: number;
   /** Use the weapon that Seven carries: spray gas or shoot stones. */
   fire: boolean;
-  /** Change to this weapon. `null` keeps the weapon. */
-  weapon: WeaponName | null;
+  /** Change to this weapon, or to the next weapon (the mouse wheel). `null` keeps the weapon. */
+  weapon: WeaponName | "next" | null;
 };
 
 /** The input of a player that does nothing. */

@@ -1,6 +1,13 @@
 import { MOSQUITO } from "../content/enemies.ts";
 import type { Wave } from "../content/waves.ts";
-import { ABOVE_FIELD, OUT_OF_FIELD, setState, ticksOf, type Point } from "./enemy-base.ts";
+import {
+  ABOVE_FIELD,
+  OUT_OF_FIELD,
+  RETRY_SECONDS,
+  setState,
+  ticksOf,
+  type Point,
+} from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import type { Enemy, GameState, Mosquito } from "./state.ts";
 
@@ -128,7 +135,7 @@ export function moveMosquito(state: GameState, mosquito: Mosquito): void {
  * that are at their place start to aim. A squad with no mosquito at its place lets the next squad go.
  */
 export function startMosquitoAttacks(state: GameState): void {
-  const { attack, wave } = state;
+  const { mosquitoAttack: attack, wave } = state;
   if (wave.squads === 0 || state.over !== null) return;
   attack.ticks -= 1;
   if (attack.ticks > 0) return;
@@ -145,5 +152,5 @@ export function startMosquitoAttacks(state: GameState): void {
     return;
   }
   // No squad is ready: try again soon.
-  attack.ticks = ticksOf(0.25);
+  attack.ticks = ticksOf(RETRY_SECONDS);
 }

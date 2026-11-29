@@ -1,6 +1,6 @@
 import { CATERPILLAR } from "../content/enemies.ts";
 import type { Wave } from "../content/waves.ts";
-import { ABOVE_FIELD, setState, ticksOf } from "./enemy-base.ts";
+import { ABOVE_FIELD, setState, ticksOf } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import type { Caterpillar, Enemy, GameState } from "./state.ts";
 

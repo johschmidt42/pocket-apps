@@ -68,6 +68,14 @@ export function powerOf(level: number): { radius: number; damage: number } {
 /** The weapons that Seven can carry. The player sees the weapon on the back of Seven. */
 export type WeaponName = "spray" | "seeds";
 
+/** The weapons in the order of their keys: 1 is the "Kernspucker", 2 is the gas. */
+export const WEAPONS: WeaponName[] = ["seeds", "spray"];
+
+/** The weapon after this one in the order of the keys. After the last one comes the first one. */
+export function nextWeapon(weapon: WeaponName): WeaponName {
+  return WEAPONS[(WEAPONS.indexOf(weapon) + 1) % WEAPONS.length] ?? weapon;
+}
+
 /**
  * "Kernspucker": shoots cherry stones from a drum, as a revolver does. A stone is fast and hard,
  * hits only the first enemy and is gone. Strong against one enemy, weak against a group.

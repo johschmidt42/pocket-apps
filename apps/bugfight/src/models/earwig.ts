@@ -234,7 +234,7 @@ function crawl(input: FigureInput): Pose {
   );
 }
 
-/** The earwig flies: the covers stand out, the two fans are open and flicker. */
+/** The earwig flies: the covers stand out, the two fans are open and flicker. The attack and the death build on it. */
 function fly(input: FigureInput): Pose {
   const { time } = input;
   return addPoses(
@@ -272,8 +272,6 @@ function pose(input: FigureInput): FigurePose {
   switch (input.motion) {
     case "crawl":
       return { parts: crawl(input), flash: 0 };
-    case "fly":
-      return { parts: fly(input), flash: 0 };
     case "snap": {
       // It blinks eight times per second, and the pincers snap with each flash.
       const on = wave(t, 8, 0.25) > 0 ? 1 : 0;
@@ -333,7 +331,6 @@ export const earwig: Figure = {
   motions: [
     { name: "cling", label: "Am Halm", seconds: null },
     { name: "crawl", label: "Krabbeln", seconds: null },
-    { name: "fly", label: "Fliegen", seconds: null },
     { name: "snap", label: "Zwicken", seconds: null },
     { name: "sweep", label: "Angriff", seconds: null },
     { name: "hit", label: "Treffer", seconds: 0.25 },

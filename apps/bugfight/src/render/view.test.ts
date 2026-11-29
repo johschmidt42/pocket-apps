@@ -410,7 +410,7 @@ describe("the picture of the game", () => {
     title(["ant", "mosquito"]);
     expect(Math.cos(shown()[1]!.rotation.z)).toBeLessThan(0);
 
-    // All three kinds: the ant at the left, the two others at the right.
+    // Three kinds: one place each, two at the top and one at the bottom left.
     title(["ant", "mosquito", "caterpillar"]);
     expect(shown()).toHaveLength(3);
     expect(shown()[0]!.position.x).toBeLessThan(0);

@@ -1,15 +1,15 @@
 import { Group } from "three";
 import type { EnemyKindName } from "../content/enemies.ts";
-import { ENEMY_FIGURES } from "../models/figures.ts";
+import { ENEMY_FIGURES, SEEN_FROM_ABOVE } from "../models/figures.ts";
 import { ease } from "../models/pose.ts";
 import { FIELD } from "../sim/field.ts";
 import { createFigureView, type FigureView } from "./figure-view.ts";
 
 /**
- * The enemies of the next game on the title screen: one big figure at each side of the title.
- * With two kinds, the left figure is the first kind and the right figure the second.
- * With three kinds, the first is at the left, and the two others are at the right, one over the other.
- * When the player chooses other enemies, the new figures pop into the picture.
+ * The enemies of the next game on the title screen. One kind: one big figure at each side of the title.
+ * More kinds: two smaller figures at each side, one over the other. The first and the third kind are at the
+ * left, the second and the fourth at the right. When the player chooses other enemies, the new figures pop
+ * into the picture.
  */
 export type ShowcaseView = {
   object: Group;
@@ -24,21 +24,13 @@ const TWO_PLACES: Place[] = [
   { x: -FIELD.width * 0.37, y: 40, size: 2.5 },
   { x: FIELD.width * 0.37, y: 40, size: 2.5 },
 ];
-/** With three figures, they are a little smaller, so that two of them fit at the right. */
-const THREE_PLACES: Place[] = [
-  { x: -FIELD.width * 0.37, y: 40, size: 2.3 },
-  { x: FIELD.width * 0.35, y: 150, size: 2 },
-  { x: FIELD.width * 0.4, y: -150, size: 2 },
-];
-/** With four figures, two are at each side: the first and the third at the left, the others at the right. */
+/** With more kinds, two figures are at each side, a little smaller. */
 const FOUR_PLACES: Place[] = [
   { x: -FIELD.width * 0.36, y: 150, size: 2 },
   { x: FIELD.width * 0.36, y: 150, size: 2 },
   { x: -FIELD.width * 0.4, y: -150, size: 2 },
   { x: FIELD.width * 0.4, y: -150, size: 2 },
 ];
-/** The places for each number of kinds. */
-const PLACES_FOR: Place[][] = [[], TWO_PLACES, TWO_PLACES, THREE_PLACES, FOUR_PLACES];
 /** The view has a slot for each place of the largest set. */
 const SLOTS = FOUR_PLACES.length;
 /** A new figure grows from nothing to its size in this time. */
@@ -65,10 +57,11 @@ export function createShowcaseView(): ShowcaseView {
   return {
     object,
     update(kinds, seconds) {
-      const places = PLACES_FOR[kinds.length] ?? FOUR_PLACES;
+      const places = kinds.length > 1 ? FOUR_PLACES : TWO_PLACES;
       for (let index = 0; index < SLOTS; index++) {
         const place = places[index];
-        const kind = kinds[index % Math.max(kinds.length, 1)];
+        // One kind stands at both sides. More kinds take one place each.
+        const kind = kinds.length === 1 ? kinds[0] : kinds[index];
         if (kind === undefined || place === undefined) {
           clear(index);
           continue;
@@ -98,8 +91,9 @@ export function createShowcaseView(): ShowcaseView {
           place.size * (0.3 + 0.7 * pop) * (1 + 0.15 * Math.sin(pop * Math.PI)),
         );
         // A mosquito and an earwig turn their front to Seven. The ant and the caterpillar hang upright, as in the game.
-        const fromAbove = kind === "mosquito" || kind === "earwig";
-        figure.object.rotation.z = fromAbove ? Math.atan2(toSeven.y, toSeven.x) - Math.PI / 2 : 0;
+        figure.object.rotation.z = SEEN_FROM_ABOVE.includes(kind)
+          ? Math.atan2(toSeven.y, toSeven.x) - Math.PI / 2
+          : 0;
       }
     },
     dispose() {

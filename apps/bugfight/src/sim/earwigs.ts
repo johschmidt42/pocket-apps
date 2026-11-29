@@ -1,8 +1,8 @@
 import { EARWIG } from "../content/enemies.ts";
 import type { Wave } from "../content/waves.ts";
-import { OUT_OF_FIELD, setState, ticksOf, type Point } from "./enemy-base.ts";
+import { OUT_OF_FIELD, RETRY_SECONDS, setState, ticksOf, type Point } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
-import type { Earwig, Enemy, GameState } from "./state.ts";
+import type { Earwig, Enemy, GameState, Side } from "./state.ts";
 
 /** An earwig crawls along its edge only this far from the top and the bottom edge. */
 const EDGE_MARGIN = 60;
@@ -16,7 +16,7 @@ const BESIDE_FIELD = FIELD.width / 2 + 120;
  */
 export function addEarwigs(wave: Wave, enemies: Enemy[]): void {
   for (let index = 0; index < wave.earwigs; index++) {
-    const side = index % 2 === 0 ? -1 : 1;
+    const side: Side = index % 2 === 0 ? -1 : 1;
     const row = Math.floor(index / 2);
     const x = side * BESIDE_FIELD;
     const y = wave.earwigTop - row * EARWIG.rowSpacing;
@@ -56,6 +56,16 @@ export function stemPlaceOf(wave: Wave, earwig: Earwig, tick: number): Point {
  */
 export function isArmored(earwig: Earwig): boolean {
   return earwig.state !== "snapping" && earwig.state !== "sweeping";
+}
+
+/** True if the enemy is an earwig in its attack, with open wings. */
+export function isOpenEarwig(enemy: Enemy): enemy is Earwig {
+  return enemy.kind === "earwig" && !isArmored(enemy);
+}
+
+/** The radius in which a weapon hits an earwig: with open fans, it is a larger target. */
+export function earwigTargetRadius(earwig: Earwig): number {
+  return isArmored(earwig) ? EARWIG.radius : EARWIG.openRadius;
 }
 
 /** The way from beside the field to the place, at the height of the place: fast at first, slow at the end. */
@@ -158,5 +168,5 @@ export function startEarwigAttacks(state: GameState): void {
     return;
   }
   // No earwig is ready: try again soon.
-  attack.ticks = ticksOf(0.25);
+  attack.ticks = ticksOf(RETRY_SECONDS);
 }

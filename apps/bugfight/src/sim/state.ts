@@ -3,7 +3,8 @@ import { PLAYER } from "../content/tuning.ts";
 import { SEED_SHOOTER, type WeaponName } from "../content/weapons.ts";
 import { FIRST_WAVE, type Wave } from "../content/waves.ts";
 import { createEnemies } from "./enemies.ts";
-import { FIELD, TICKS_PER_SECOND } from "./field.ts";
+import { ticksOf } from "./enemy-helpers.ts";
+import { FIELD } from "./field.ts";
 
 /** Seven, the ladybug of the player. */
 export type Player = {
@@ -84,6 +85,9 @@ type EnemyBase = {
   gasTicks: number;
 };
 
+/** A side of the field: -1 is the left side, 1 is the right side. */
+export type Side = -1 | 1;
+
 /** A flying ant of the block. */
 export type Ant = EnemyBase & {
   kind: "ant";
@@ -97,8 +101,8 @@ export type Ant = EnemyBase & {
   /** The place in the block. */
   column: number;
   row: number;
-  /** The corner from which it comes: -1 is the left one, 1 is the right one. */
-  side: -1 | 1;
+  /** The top corner from which it comes. */
+  side: Side;
 };
 
 /** A mosquito of a squad. */
@@ -155,8 +159,8 @@ export type Earwig = EnemyBase & {
    * - "returning": it crawls in again from beside the field, at its own edge.
    */
   state: "waiting" | "entering" | "clinging" | "crawling" | "snapping" | "sweeping" | "returning";
-  /** The edge of its place: -1 is the left edge, 1 is the right edge. */
-  side: -1 | 1;
+  /** The edge of its place. */
+  side: Side;
   /** The row of its place at its edge, from 0 at the top. */
   row: number;
   /** The direction of its head: a vector of length 1. The view turns the figure to it. */
@@ -221,9 +225,9 @@ export type GameState = {
   /** The number of dead enemies since the last weapon capsule. */
   sinceCapsule: number;
   /** The next attack of the mosquitoes: after `ticks`, the squad `squad` attacks (or the next squad that can). */
-  attack: { ticks: number; squad: number };
+  mosquitoAttack: { ticks: number; squad: number };
   /** The next attack of the earwigs: after `ticks`, an earwig at the edge `side` attacks (or one at the other edge). */
-  earwigAttack: { ticks: number; side: -1 | 1 };
+  earwigAttack: { ticks: number; side: Side };
   /** The bursts of caterpillars in this tick. `step()` empties the list at the start of each tick. */
   blasts: Blast[];
   /** `null` while the game runs. */
@@ -265,8 +269,8 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE): GameState {
     loot: [],
     score: 0,
     sinceCapsule: 0,
-    attack: { ticks: Math.round(MOSQUITO.firstAttackSeconds * TICKS_PER_SECOND), squad: 0 },
-    earwigAttack: { ticks: Math.round(EARWIG.firstAttackSeconds * TICKS_PER_SECOND), side: -1 },
+    mosquitoAttack: { ticks: ticksOf(MOSQUITO.firstAttackSeconds), squad: 0 },
+    earwigAttack: { ticks: ticksOf(EARWIG.firstAttackSeconds), side: -1 },
     blasts: [],
     over: null,
   };

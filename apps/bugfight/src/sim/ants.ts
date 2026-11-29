@@ -1,12 +1,12 @@
 import { ANT } from "../content/enemies.ts";
 import type { Wave } from "../content/waves.ts";
-import { setState, ticksOf, type Point } from "./enemy-base.ts";
+import { setState, ticksOf, type Point } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { random } from "./random.ts";
-import type { Ant, Enemy, GameState } from "./state.ts";
+import type { Ant, Enemy, GameState, Side } from "./state.ts";
 
 /** The corner out of the field from which an ant comes. */
-function cornerOf(side: -1 | 1): Point {
+function cornerOf(side: Side): Point {
   return { x: side * (FIELD.width / 2 + 120), y: FIELD.height / 2 + 80 };
 }
 

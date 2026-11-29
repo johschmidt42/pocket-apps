@@ -10,6 +10,12 @@ import { seven } from "./seven.ts";
 export const ENEMY_FIGURES: Record<EnemyKindName, Figure> = { ant, mosquito, caterpillar, earwig };
 
 /**
+ * The kinds that the player sees from above. The view turns their figures in the plane of the screen.
+ * The others hang upright and show their faces.
+ */
+export const SEEN_FROM_ABOVE: readonly EnemyKindName[] = ["mosquito", "earwig"];
+
+/**
  * All figures of the game. A test checks each of them.
  * The model viewer of the prototype branch shows them in this order.
  */

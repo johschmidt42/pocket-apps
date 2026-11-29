@@ -1,7 +1,7 @@
 import { CATERPILLAR } from "../content/enemies.ts";
 import type { WeaponName } from "../content/weapons.ts";
 import { isFusing } from "./caterpillars.ts";
-import { isArmored } from "./earwigs.ts";
+import { isArmored, isOpenEarwig } from "./earwigs.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import type { Input } from "./input.ts";
 import type { Enemy, GameState } from "./state.ts";
@@ -40,9 +40,7 @@ export function createBot(): (state: GameState) => Input {
 
     // The bot does not follow an earwig that sweeps across the field: it only gets out of its line.
     const targets = state.enemies.filter(
-      (enemy) =>
-        enemy.state !== "waiting" &&
-        !(enemy.kind === "earwig" && (enemy.state === "snapping" || enemy.state === "sweeping")),
+      (enemy) => enemy.state !== "waiting" && !isOpenEarwig(enemy),
     );
     let wantX = player.x;
     let wantY = HEIGHT;
@@ -115,7 +113,7 @@ export function createBot(): (state: GameState) => Input {
       if (enemy.state === "crawling" && onItsStem && Math.abs(player.y - enemy.y) < 250) {
         wantX = enemy.x - enemy.side * DODGE_STEP;
       }
-      if (enemy.state !== "snapping" && enemy.state !== "sweeping") continue;
+      if (isArmored(enemy)) continue;
       const passed = (player.x - enemy.x) * enemy.aimX < -40;
       // The bot stays out of the line until the earwig passed. Else it flies back into it.
       if (passed || Math.abs(player.y - enemy.y) > DODGE_STEP + 30) continue;

@@ -141,6 +141,30 @@ describe("with a free mouse pointer", () => {
     expect(controls.read(0, 0).weapon).toBe("seeds");
   });
 
+  it("changes to the next weapon with the mouse wheel, one time per notch, and does not scroll the page", async () => {
+    const { element, controls, user } = setup();
+    const turn = (deltaY: number, deltaMode: number = WheelEvent.DOM_DELTA_PIXEL) => {
+      const event = new WheelEvent("wheel", { deltaY, deltaMode, cancelable: true });
+      element.dispatchEvent(event);
+      return event;
+    };
+    expect(turn(100).defaultPrevented).toBe(true);
+    expect(controls.read(0, 0).weapon).toBe("next");
+    expect(controls.read(0, 0).weapon).toBeNull();
+
+    // A touchpad sends many small turns for one swipe: they change the weapon only one time.
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    for (let index = 0; index < 20; index++) turn(-8);
+    expect(controls.read(0, 0).weapon).toBe("next");
+    expect(controls.read(0, 0).weapon).toBeNull();
+
+    // A mouse that counts in lines: 3 lines are one notch. A key in the same tick wins.
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await user.keyboard("1");
+    turn(3, WheelEvent.DOM_DELTA_LINE);
+    expect(controls.read(0, 0).weapon).toBe("seeds");
+  });
+
   it("pauses with the Esc key and when the window loses the focus", async () => {
     const { controls, onPause, user } = setup();
     await user.keyboard("{Escape}");

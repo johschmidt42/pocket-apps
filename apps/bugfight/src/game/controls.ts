@@ -20,6 +20,13 @@ export type Controls = {
 /** The speed of Seven with the keys, in field units per second. */
 const KEY_SPEED = 900;
 
+/** A turn of the mouse wheel by this many pixels changes the weapon. One notch of a mouse wheel is about 100 pixels. */
+const WHEEL_STEP_PIXELS = 50;
+/** A wheel event in lines (some mice) counts as this many pixels per line. */
+const PIXELS_PER_LINE = 33;
+/** After a change, the wheel does nothing for this time. A touchpad sends many small turns for one swipe. */
+const WHEEL_PAUSE_MILLISECONDS = 250;
+
 /** After the user frees the pointer with Esc, Chrome refuses a new lock for about one second. */
 const LOCK_RETRY_MILLISECONDS = 1300;
 
@@ -40,8 +47,11 @@ export function createControls(element: HTMLElement, onPause: () => void): Contr
   /** The place of the free pointer on the field. Seven goes there. */
   let target: { x: number; y: number } | null = null;
   let mouseFire = false;
-  /** The weapon that the player chose with a key since the last tick. */
-  let chosen: WeaponName | null = null;
+  /** The weapon that the player chose with a key or with the mouse wheel since the last tick. */
+  let chosen: WeaponName | "next" | null = null;
+  /** The turn of the wheel since the last change, in pixels, and the time until the wheel works again. */
+  let wheelTurn = 0;
+  let wheelQuietUntil = 0;
   let wantLock = false;
   let retry: ReturnType<typeof setTimeout> | undefined;
   const held = new Set<string>();
@@ -82,6 +92,18 @@ export function createControls(element: HTMLElement, onPause: () => void): Contr
   const onContextMenu = (event: MouseEvent) => {
     event.preventDefault();
   };
+  // The wheel changes the weapon. Over the field, it does not scroll the page.
+  const onWheel = (event: WheelEvent) => {
+    event.preventDefault();
+    if (event.timeStamp < wheelQuietUntil) return;
+    wheelTurn +=
+      event.deltaMode === WheelEvent.DOM_DELTA_LINE ? event.deltaY * PIXELS_PER_LINE : event.deltaY;
+    if (Math.abs(wheelTurn) < WHEEL_STEP_PIXELS) return;
+    wheelTurn = 0;
+    wheelQuietUntil = event.timeStamp + WHEEL_PAUSE_MILLISECONDS;
+    // A key in the same tick wins.
+    chosen ??= "next";
+  };
   const onKeyDown = (event: KeyboardEvent) => {
     // With a locked pointer, a real browser takes the Esc key and ends the lock: then the change
     // of the lock pauses the game. If the key reaches the page, it pauses the game too.
@@ -112,6 +134,7 @@ export function createControls(element: HTMLElement, onPause: () => void): Contr
   window.addEventListener("mousedown", onMouseDown);
   window.addEventListener("mouseup", onMouseUp);
   element.addEventListener("contextmenu", onContextMenu);
+  element.addEventListener("wheel", onWheel, { passive: false });
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
   document.addEventListener("pointerlockchange", onLockChange);
@@ -167,6 +190,7 @@ export function createControls(element: HTMLElement, onPause: () => void): Contr
       window.removeEventListener("mousedown", onMouseDown);
       window.removeEventListener("mouseup", onMouseUp);
       element.removeEventListener("contextmenu", onContextMenu);
+      element.removeEventListener("wheel", onWheel);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       document.removeEventListener("pointerlockchange", onLockChange);

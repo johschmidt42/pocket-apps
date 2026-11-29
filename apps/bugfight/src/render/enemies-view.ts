@@ -1,7 +1,8 @@
 import { Group } from "three";
-import { ENEMY_FIGURES } from "../models/figures.ts";
+import { ENEMY_FIGURES, SEEN_FROM_ABOVE } from "../models/figures.ts";
 import { clamp } from "../models/pose.ts";
 import { isChained } from "../sim/caterpillars.ts";
+import { isArmored } from "../sim/earwigs.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { TICKS_PER_SECOND } from "../sim/field.ts";
 import type { Ant, Earwig, Enemy, GameState, Mosquito } from "../sim/state.ts";
@@ -50,13 +51,15 @@ const ATTACK_MOTIONS = new Set(["spit", "warn", "dive", "fuse", "chain", "snap",
 const TURN_SPEED = 9;
 /** The enemies that the player sees from above. The view turns them to their direction. */
 type SeenFromAbove = Mosquito | Earwig;
+const isSeenFromAbove = (enemy: Enemy): enemy is SeenFromAbove =>
+  SEEN_FROM_ABOVE.includes(enemy.kind);
 /** True if the enemy is in an attack. Then its direction is fixed, and the view shows it at once. */
 function attacks(enemy: SeenFromAbove): boolean {
   switch (enemy.kind) {
     case "mosquito":
       return enemy.state === "warning" || enemy.state === "diving";
     case "earwig":
-      return enemy.state === "snapping" || enemy.state === "sweeping";
+      return !isArmored(enemy);
   }
 }
 /** The motion "spit" can start in this number of ticks after the sim began the spit. */
@@ -169,9 +172,7 @@ export function createEnemiesView(): EnemiesView {
           enemy.prevY + (enemy.y - enemy.prevY) * alpha,
           enemy.id,
         );
-        if (enemy.kind === "mosquito" || enemy.kind === "earwig") {
-          figure.object.rotation.z = turnTo(enemy, seconds);
-        }
+        if (isSeenFromAbove(enemy)) figure.object.rotation.z = turnTo(enemy, seconds);
       }
 
       dying = dying.filter((entry) => {
