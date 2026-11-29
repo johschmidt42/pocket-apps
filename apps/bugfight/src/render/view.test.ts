@@ -90,11 +90,13 @@ function fakeCanvas(webgl = false) {
     drawImage: vi.fn(),
   };
   const loseContext = vi.fn();
-  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(((kind: string) => {
+  const getContext = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(((
+    kind: string,
+  ) => {
     if (kind === "2d") return context2d;
     return webgl ? { getExtension: () => ({ loseContext }) } : null;
   }) as never);
-  return { context2d, loseContext };
+  return { context2d, loseContext, getContext };
 }
 
 function createView(): {
@@ -205,6 +207,21 @@ describe("the picture of the game", () => {
     );
     view.dispose();
     for (const dispose of paintings) expect(dispose).toHaveBeenCalledOnce();
+  });
+
+  it("paints the garden fast also on a computer without a graphics card", () => {
+    const { getContext } = fakeCanvas();
+    const { scene } = createView();
+    // The painter asks for canvases that paint on the CPU. With WebGL in software, this is seven times faster.
+    const onCpu = getContext.mock.calls.filter(
+      ([kind, options]) =>
+        kind === "2d" && JSON.stringify(options) === '{"willReadFrequently":true}',
+    );
+    expect(onCpu.length).toBeGreaterThanOrEqual(4);
+    // The layers need no smaller copies (mipmaps): the field shows them at about their own size.
+    for (const layer of gardenLayers(scene)) {
+      expect(layer.material.uniforms.map!.value).toHaveProperty("generateMipmaps", false);
+    }
   });
 
   it("puts a canvas into the container, draws through the glow effect, and cleans up", () => {

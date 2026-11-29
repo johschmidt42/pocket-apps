@@ -237,7 +237,7 @@ The layers, from far to near:
 - A still dark haze lies over the ground, the plants and the near blades, most at the top, where the enemies are. A dark frame moves the eye to the center. The top left and the bottom left corner are darker, because the displays lie on them. The large blurred leaves and the dots of dust pass in front of the haze. The dust has 26 faint dots: more dots, or brighter dots, look like things to collect.
 - The flowers must not look like pollen. A daisy has a dull yellow center with white petals around it, and it does not glow. A grain of pollen is larger, bright and has no petals.
 - All layers are behind the gas and the figures: the garden never hides the fight.
-- The start: the painting needs about 20 milliseconds with a graphics card, and about one second with WebGL in software.
+- The start: the painting needs about 170 milliseconds. The canvases paint on the CPU (`willReadFrequently`). Without this, Chrome paints a canvas with the graphics card: 30 milliseconds with a real card, but 1.2 seconds with WebGL in software. On the slow CI computer, this made the browser tests of bugfight so slow that one of them failed. The layers have no mipmaps, because the field shows them at about their own size.
 
 Known limits of the first painted garden: the plants look more like a clean drawing than the ground does, and the near blades are faint, so that most depth comes from the speeds and the shade. The large blurred leaves are nearly black and reach far into the field: an ant at the edge has less contrast on such a leaf.
 

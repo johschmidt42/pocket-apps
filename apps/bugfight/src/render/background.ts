@@ -4,6 +4,7 @@ import {
   Color,
   Group,
   InstancedMesh,
+  LinearFilter,
   Matrix4,
   Mesh,
   MeshBasicMaterial,
@@ -115,6 +116,10 @@ function createLayer(painting: Painting, look: LayerLook, geometry: PlaneGeometr
   texture.colorSpace = NoColorSpace;
   texture.premultiplyAlpha = true;
   texture.wrapT = RepeatWrapping;
+  // The field shows a layer at about its own size. Thus it needs no smaller copies (mipmaps).
+  // Without them, the start is faster and each frame is cheaper, most of all with WebGL in software.
+  texture.generateMipmaps = false;
+  texture.minFilter = LinearFilter;
   // x: the part of the tile that the field shows. y: how far the layer moved, in tiles.
   const scroll = new Vector2(FIELD.height / painting.tile, 0);
   const material = new ShaderMaterial({

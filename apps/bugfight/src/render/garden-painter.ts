@@ -35,7 +35,9 @@ const SHADE = hsl(160, 55, 5);
 type Sheet = { canvas: HTMLCanvasElement; context: CanvasRenderingContext2D; tile: number };
 
 function context2d(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
-  const context = canvas.getContext("2d");
+  // The canvas paints on the CPU. On a computer without a graphics card, Chrome paints a canvas
+  // with WebGL in software, which needs seven times as long (1.2 seconds for the garden).
+  const context = canvas.getContext("2d", { willReadFrequently: true });
   if (context === null) throw new Error("The browser has no 2D canvas.");
   return context;
 }
