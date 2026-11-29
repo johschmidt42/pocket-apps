@@ -1,5 +1,5 @@
 import { CATERPILLAR } from "../content/enemies.ts";
-import { isFusing } from "./enemies.ts";
+import { isFusing } from "./caterpillars.ts";
 import { TICK_SECONDS } from "./field.ts";
 import type { Input } from "./input.ts";
 import type { GameState } from "./state.ts";

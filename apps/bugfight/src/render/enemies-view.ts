@@ -1,7 +1,7 @@
 import { Group } from "three";
 import { ENEMY_FIGURES } from "../models/figures.ts";
 import { clamp } from "../models/pose.ts";
-import { isChained } from "../sim/enemies.ts";
+import { isChained } from "../sim/caterpillars.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { TICKS_PER_SECOND } from "../sim/field.ts";
 import type { Ant, Enemy, GameState, Mosquito } from "../sim/state.ts";

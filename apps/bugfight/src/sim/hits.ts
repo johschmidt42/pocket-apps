@@ -1,6 +1,6 @@
 import { bodyOf, CATERPILLAR } from "../content/enemies.ts";
 import { CAPSULE, GAS_HITS_PER_SECOND, PLAYER } from "../content/tuning.ts";
-import { fuseIsOver, lightChain } from "./enemies.ts";
+import { fuseIsOver, lightChain } from "./caterpillars.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { dropLoot } from "./loot.ts";

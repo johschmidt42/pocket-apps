@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { MOSQUITO } from "../content/enemies.ts";
 import { WAVES } from "../content/waves.ts";
-import { squadPlaceOf } from "./enemies.ts";
+import { squadPlaceOf } from "./mosquitoes.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT } from "./input.ts";
 import { createState, type GameState, type Mosquito } from "./state.ts";
