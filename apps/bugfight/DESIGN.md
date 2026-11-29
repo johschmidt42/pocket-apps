@@ -376,8 +376,8 @@ The user asked for "a flying insect with an armor that the player must shoot off
 
 The user asked for an enemy with "a bigger shot, or a triple shot". I proposed the bombardier beetle, a spitting spider and a spittlebug. The user took the bombardier beetle (the spider comes later). A real bombardier beetle shoots a boiling spray from the tip of its back part, with a bang, and it can aim the tip.
 
-- **Look:** a small ground beetle, seen from above, 1.3 times the size of its parts (`src/models/bombardier.ts`): an orange-red head and neck shield, dark blue-black wing covers with light blue ribs, orange legs and long dark antennae. The tip of its back part is orange. The view turns the figure so that the tip points to the target. Thus in this figure, +y is the back, and the head is at -y.
-- **The attack:** 4 bombardiers float in a row at the top. One after the other, each 0.9 second, the first after 1.6 seconds:
+- **Look:** a small ground beetle, seen from above, 1.5 times the size of its parts, with a hit radius of 20 (`src/models/bombardier.ts`; the user asked for 15 % more than the first 1.3 and 17): an orange-red head and neck shield, dark blue-black wing covers with light blue ribs, orange legs and long dark antennae. The tip of its back part is orange. The view turns the figure so that the tip points to the target. Thus in this figure, +y is the back, and the head is at -y.
+- **The attack:** 4 bombardiers float in a row at the top. They shoot one after the other, the first after 1.6 seconds. Each bombardier shoots about once in 3.6 seconds: with 4, one shot each 0.9 second; with the 2 of "All", one each 1.8 seconds. (First, the rhythm was 0.9 second for any number: in "All", each bombardier then shot twice as often, and the bot lost with the gas.)
   1. Aim, 0.65 second: it turns its back to Seven and follows him. The tip swells, glows hot, and the figure blinks faster and faster.
   2. Bang: a fan of 3 hot drops, 0.32 radians apart, at 380 units per second (the drops of the ants: 300), radius 11 (the ants: 8). A puff of hot steam, and a small shake of the screen.
   3. Recoil, 0.4 second: the bang kicks it forward.

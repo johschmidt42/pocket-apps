@@ -167,7 +167,7 @@ const root: Part = {
 };
 
 /** The beetle is this much bigger than its parts. All poses build on `hover()`, which gives this size. */
-const SIZE = 1.3;
+const SIZE = 1.5;
 
 /** The motion in the air: the thin wings flicker, the legs and the antennae swing. The nozzle is cool. */
 function hover(input: FigureInput): Pose {

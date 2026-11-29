@@ -181,7 +181,7 @@ export const BEETLE = {
  * same beetle: the gaps move. All lengths are in field units, all times in seconds.
  */
 export const BOMBARDIER = {
-  radius: 17,
+  radius: 20,
   /**
    * 6 stones at level 1, or about 7 seconds in the gas. The first tries with 14 and 32 were too weak: the bot shot
    * all 4 bombardiers in 4 and 5 seconds, after one shot at most.
@@ -194,9 +194,12 @@ export const BOMBARDIER = {
   entryGapSeconds: 0.4,
   /** It floats this far to the sides of its place. */
   floatX: 70,
-  /** The first attack comes after this time. Then one bombardier attacks in each `attackEverySeconds`. */
+  /**
+   * The first attack comes after this time. Then they shoot in turn, so that each bombardier shoots about once
+   * in `shotEverySeconds`: with 4 bombardiers, one shot each 0.9 second.
+   */
   firstAttackSeconds: 1.6,
-  attackEverySeconds: 0.9,
+  shotEverySeconds: 3.6,
   /** It turns its back to Seven and follows him, while the tip of its back part swells and glows. */
   aimSeconds: 0.65,
   /** After the shot, it shakes from the bang for this time. */

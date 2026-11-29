@@ -13,7 +13,7 @@ import { FIELD, TICK_SECONDS } from "./field.ts";
 import type { Bombardier, Enemy, GameState } from "./state.ts";
 
 /** The tip of the back part of a bombardier is this far from its middle. The drops start there. */
-const TIP_DISTANCE = 22;
+const TIP_DISTANCE = 25;
 
 /** Adds the bombardier beetles of a wave to the list. They wait over the field and come one after the other. */
 export function addBombardiers(wave: Wave, enemies: Enemy[]): void {
@@ -137,7 +137,7 @@ export function startBombardierAttacks(state: GameState): void {
     if (ready === undefined) continue;
     setState(ready, "aiming");
     attack.slot = (slot + 1) % wave.bombardiers;
-    attack.ticks = ticksOf(BOMBARDIER.attackEverySeconds);
+    attack.ticks = ticksOf(BOMBARDIER.shotEverySeconds / wave.bombardiers);
     return;
   }
   // No bombardier is ready: try again soon.
