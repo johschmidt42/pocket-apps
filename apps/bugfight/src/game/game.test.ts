@@ -1,5 +1,6 @@
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { SceneName } from "../content/scenes.ts";
 import type { Moment, View } from "../render/view.ts";
 import type { GameState } from "../sim/state.ts";
 import { createGame, readOptions, type Game, type GameOptions } from "./game.ts";
@@ -21,6 +22,7 @@ function setup(options: GameOptions = {}) {
     update: vi.fn<(state: GameState, moment: Moment) => void>(),
     draw: vi.fn<() => void>(),
     reset: vi.fn<() => void>(),
+    setScene: vi.fn<View["setScene"]>(),
     dispose: vi.fn<() => void>(),
   } satisfies View;
   // jsdom has no layout. The picture of the field is 800 x 450 pixels at the top left of the window.
@@ -35,11 +37,12 @@ function setup(options: GameOptions = {}) {
     height: 450,
     toJSON: () => ({}),
   });
-  const created = createGame(container, options, () => view);
+  const createView = vi.fn<(container: HTMLElement, scene: SceneName) => View>(() => view);
+  const created = createGame(container, options, createView);
   game = created;
   /** The state of the sim that the game showed last. */
   const state = () => view.update.mock.lastCall![0];
-  return { game: created, view, container, state, user: userEvent.setup() };
+  return { game: created, view, createView, container, state, user: userEvent.setup() };
 }
 
 /** Waits until the game runs and the sim made some ticks. */
@@ -56,7 +59,9 @@ describe("the options in the address", () => {
 
   it("come from the query", () => {
     expect(
-      readOptions("?debug&hit&bot&level=5&spots=1&rows=2&weapon=spray&enemies=mosquitoes"),
+      readOptions(
+        "?debug&hit&bot&level=5&spots=1&rows=2&weapon=spray&enemies=mosquitoes&scene=pond",
+      ),
     ).toEqual({
       debug: true,
       hitAreas: true,
@@ -66,9 +71,10 @@ describe("the options in the address", () => {
       rows: 2,
       weapon: "spray",
       enemies: "mosquitoes",
+      scene: "pond",
     });
     // An unknown weapon or enemy and a value that is no number are no options.
-    expect(readOptions("?weapon=laser&level=abc&spots=&rows=x&enemies=wasps")).toEqual({
+    expect(readOptions("?weapon=laser&level=abc&spots=&rows=x&enemies=wasps&scene=moon")).toEqual({
       debug: false,
       hitAreas: false,
       bot: false,
@@ -266,6 +272,33 @@ describe("the game", () => {
     game.quit();
     expect(game.info().screen).toBe("title");
     expect(state().enemies.every((enemy) => enemy.kind === "mosquito")).toBe(true);
+  });
+
+  it("paints the garden first, and lets the player choose the pond on the title", async () => {
+    const { game, view, createView, state } = setup();
+    expect(createView).toHaveBeenCalledWith(expect.any(HTMLElement), "garden");
+    expect(game.info().scene).toBe("garden");
+
+    game.setScene("pond");
+    expect(game.info().scene).toBe("pond");
+    expect(view.setScene).toHaveBeenCalledExactlyOnceWith("pond");
+    // The same scene again changes nothing. The scene changes only the picture, not the game.
+    game.setScene("pond");
+    expect(view.setScene).toHaveBeenCalledOnce();
+    expect(view.reset).not.toHaveBeenCalled();
+
+    // During the game, the scene does not change. The next game has the same scene.
+    game.start();
+    await untilTick(state, 3);
+    game.setScene("garden");
+    expect(game.info().scene).toBe("pond");
+    expect(view.setScene).toHaveBeenCalledOnce();
+  });
+
+  it("starts with the scene of the option", () => {
+    const { game, createView } = setup({ scene: "pond" });
+    expect(createView).toHaveBeenCalledWith(expect.any(HTMLElement), "pond");
+    expect(game.info().scene).toBe("pond");
   });
 
   it("starts with the enemies of the option, and the rows make only the block of ants smaller", async () => {

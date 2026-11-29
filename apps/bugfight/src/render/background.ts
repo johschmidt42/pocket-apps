@@ -15,19 +15,15 @@ import {
   Vector2,
 } from "three";
 import { FIELD } from "../sim/field.ts";
+import type { SceneName } from "../content/scenes.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
-import {
-  paintBlur,
-  paintDot,
-  paintGround,
-  paintNear,
-  paintPlants,
-  type Painting,
-} from "./garden-painter.ts";
+import { paintBlur, paintGround, paintNear, paintPlants } from "./garden-painter.ts";
+import { paintDot, type Painting } from "./paint-canvas.ts";
+import { paintPondBlur, paintReeds, paintSurface, paintWater } from "./pond-painter.ts";
 import { LAYER } from "./stage.ts";
 
 /**
- * The garden behind the fight, seen from above: a painted picture in four layers.
+ * The scene behind the fight, seen from above: a painted picture in four layers, for example the garden.
  * Each layer moves down at its own speed. A layer that is nearer to the camera is faster.
  * This gives the picture depth and a feeling of flight.
  */
@@ -72,9 +68,9 @@ const FRAGMENT = `
   }
 `;
 
-// A thin dark haze over the garden and a dark frame around it. They are still, in front of the ground,
+// A thin dark haze over the scene and a dark frame around it. They are still, in front of the ground,
 // the plants and the near blades. Only the large blurred leaves and the dust pass in front of them.
-// The haze makes the garden calm, most at the top, where the enemies are. The frame moves the eye to the center.
+// The haze makes the scene calm, most at the top, where the enemies are. The frame moves the eye to the center.
 // The top left and the bottom left corner are darker: the displays of the game lie on them.
 // It is a shader and not a painted picture: a canvas adds a fine pattern of dots to a soft change of color.
 const HAZE_FRAGMENT = `
@@ -102,11 +98,52 @@ type LayerLook = {
   opacity: number;
 };
 
-/** From far to near. All layers are behind the gas and the figures: they never hide the fight. */
-const GROUND: LayerLook = { z: LAYER.background, speed: 30, transparent: false, opacity: 1 };
-const PLANTS: LayerLook = { z: LAYER.plants, speed: 50, transparent: true, opacity: 1 };
-const NEAR: LayerLook = { z: LAYER.nearPlants, speed: 85, transparent: true, opacity: 0.9 };
-const BLUR: LayerLook = { z: LAYER.leaves, speed: 190, transparent: true, opacity: 1 };
+/** One layer of a scene: its painter and how it shows and moves. */
+type LayerArt = { paint: (random: () => number) => Painting; look: LayerLook };
+
+/** A scene: its layers from far to near, and the dark color of its haze. */
+type SceneArt = { layers: LayerArt[]; haze: Color };
+
+/**
+ * The scenes. The layers are from far to near. All layers are behind the gas and the figures: they never hide the fight.
+ * The first layer of each scene hides all that is behind it.
+ */
+const SCENE_ART: Record<SceneName, SceneArt> = {
+  garden: {
+    layers: [
+      {
+        paint: paintGround,
+        look: { z: LAYER.background, speed: 30, transparent: false, opacity: 1 },
+      },
+      { paint: paintPlants, look: { z: LAYER.plants, speed: 50, transparent: true, opacity: 1 } },
+      {
+        paint: paintNear,
+        look: { z: LAYER.nearPlants, speed: 85, transparent: true, opacity: 0.9 },
+      },
+      { paint: paintBlur, look: { z: LAYER.leaves, speed: 190, transparent: true, opacity: 1 } },
+    ],
+    haze: new Color(0.024, 0.1, 0.055),
+  },
+  // The deep water is farther from the surface than the lawn is from the plants: it moves slower.
+  pond: {
+    layers: [
+      {
+        paint: paintWater,
+        look: { z: LAYER.background, speed: 24, transparent: false, opacity: 1 },
+      },
+      { paint: paintSurface, look: { z: LAYER.plants, speed: 50, transparent: true, opacity: 1 } },
+      {
+        paint: paintReeds,
+        look: { z: LAYER.nearPlants, speed: 85, transparent: true, opacity: 0.9 },
+      },
+      {
+        paint: paintPondBlur,
+        look: { z: LAYER.leaves, speed: 190, transparent: true, opacity: 1 },
+      },
+    ],
+    haze: new Color(0.016, 0.07, 0.075),
+  },
+};
 
 type Layer = { mesh: Mesh; move: (time: number) => void; dispose: () => void };
 
@@ -149,17 +186,14 @@ function createLayer(painting: Painting, look: LayerLook, geometry: PlaneGeometr
   };
 }
 
-export function createBackground(seed: number): Background {
+/** Paints the scene and makes its layers. The same scene and seed give the same picture each time. */
+export function createBackground(scene: SceneName, seed: number): Background {
   const random = cosmeticRandom(seed);
   const object = new Group();
   const geometry = new PlaneGeometry(FIELD.width, FIELD.height);
+  const art = SCENE_ART[scene];
 
-  const layers = [
-    createLayer(paintGround(random), GROUND, geometry),
-    createLayer(paintPlants(random), PLANTS, geometry),
-    createLayer(paintNear(random), NEAR, geometry),
-    createLayer(paintBlur(random), BLUR, geometry),
-  ];
+  const layers = art.layers.map((layer) => createLayer(layer.paint(random), layer.look, geometry));
   for (const layer of layers) object.add(layer.mesh);
 
   const hazeMaterial = new ShaderMaterial({
@@ -168,7 +202,7 @@ export function createBackground(seed: number): Background {
     transparent: true,
     premultipliedAlpha: true,
     depthWrite: false,
-    uniforms: { dark: { value: new Color(0.024, 0.1, 0.055) } },
+    uniforms: { dark: { value: art.haze } },
   });
   const haze = new Mesh(geometry, hazeMaterial);
   haze.position.z = LAYER.haze;

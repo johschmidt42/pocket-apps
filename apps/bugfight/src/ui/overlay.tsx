@@ -60,6 +60,8 @@ export function Overlay({
         <TitleScreen
           enemies={info.enemies}
           onEnemiesChange={game.setEnemies}
+          scene={info.scene}
+          onSceneChange={game.setScene}
           onStart={game.start}
         />
       )}

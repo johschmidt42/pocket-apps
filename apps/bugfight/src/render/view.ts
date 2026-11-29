@@ -1,8 +1,9 @@
 import { supportsWebGL2 } from "@pocket-apps/core/webgl";
 import type { EnemyKindName } from "../content/enemies.ts";
+import type { SceneName } from "../content/scenes.ts";
 import type { SimEvent } from "../sim/events.ts";
 import type { GameState } from "../sim/state.ts";
-import { createBackground } from "./background.ts";
+import { createBackground, type Background } from "./background.ts";
 import { createBlastView } from "./blast-view.ts";
 import { createDebugOverlay } from "./debug-overlay.ts";
 import { createDropsView } from "./drops-view.ts";
@@ -40,20 +41,29 @@ export type View = {
   draw: () => void;
   /** Forgets the last game. Call it when a new game starts. */
   reset: () => void;
+  /** Paints the background of this scene in place of the one before. It frees the old background. */
+  setScene: (scene: SceneName) => void;
   dispose: () => void;
 };
 
-/** The seed of the cosmetic random numbers. A fixed seed gives the same garden each time. */
+/** The seed of the cosmetic random numbers. A fixed seed gives the same picture of a scene each time. */
 const COSMETIC_SEED = 7;
 
-function createView(container: HTMLElement): View {
+/** Paints the background of a scene. */
+function backgroundOf(scene: SceneName): Background {
+  const background = createBackground(scene, COSMETIC_SEED);
+  // The scene is a little larger than the field. Thus the screen shake does not show its edge.
+  background.object.scale.setScalar(1.05);
+  return background;
+}
+
+function createView(container: HTMLElement, scene: SceneName): View {
   const stage = createStage(container);
 
   addLights(stage.scene);
 
-  const background = createBackground(COSMETIC_SEED);
-  // The garden is a little larger than the field. Thus the screen shake does not show its edge.
-  background.object.scale.setScalar(1.05);
+  let shown = scene;
+  let background = backgroundOf(scene);
   const effects = createEffects(COSMETIC_SEED + 1);
   const gas = createGasView();
   const enemies = createEnemiesView();
@@ -102,6 +112,14 @@ function createView(container: HTMLElement): View {
       player.reset();
       effects.reset();
     },
+    setScene(next) {
+      if (next === shown) return;
+      shown = next;
+      stage.scene.remove(background.object);
+      background.dispose();
+      background = backgroundOf(next);
+      stage.scene.add(background.object);
+    },
     dispose() {
       background.dispose();
       gas.dispose();
@@ -123,7 +141,8 @@ function createView(container: HTMLElement): View {
 export type ViewFactory = {
   /** False if the browser has no WebGL 2. Then the app shows a message. */
   supported: () => boolean;
-  create: (container: HTMLElement) => View;
+  /** Makes the picture in `container`, with the background of `scene`. */
+  create: (container: HTMLElement, scene: SceneName) => View;
 };
 
 export const webglViewFactory: ViewFactory = { supported: supportsWebGL2, create: createView };
