@@ -1,15 +1,18 @@
 import type { Wave } from "../content/waves.ts";
 import { addAnts, moveAnt } from "./ants.ts";
 import { addBeetles, moveBeetle, startBeetleAttacks } from "./beetles.ts";
+import { addBombardiers, moveBombardier, startBombardierAttacks } from "./bombardiers.ts";
 import { addCaterpillars, moveCaterpillar } from "./caterpillars.ts";
 import { addEarwigs, moveEarwig, startEarwigAttacks } from "./earwigs.ts";
+import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { addMosquitoes, moveMosquito, startMosquitoAttacks } from "./mosquitoes.ts";
 import type { Enemy, GameState } from "./state.ts";
 
 /**
  * All enemies together. Each kind of enemy has its own file with its start and its moves:
- * `ants.ts`, `mosquitoes.ts`, `caterpillars.ts`, `earwigs.ts` and `beetles.ts`. This file only calls them.
+ * `ants.ts`, `mosquitoes.ts`, `caterpillars.ts`, `earwigs.ts`, `beetles.ts` and `bombardiers.ts`. This file only
+ * calls them.
  */
 
 /** The enemies of a wave at the start: all wait out of the field. */
@@ -20,17 +23,19 @@ export function createEnemies(wave: Wave): Enemy[] {
   addCaterpillars(wave, enemies);
   addEarwigs(wave, enemies);
   addBeetles(wave, enemies);
+  addBombardiers(wave, enemies);
   return enemies;
 }
 
 /**
  * Moves each enemy for one tick. Ants in the formation spit, squads of mosquitoes attack, caterpillars drift
- * down, earwigs sweep across the field, and beetles ram.
+ * down, earwigs sweep across the field, beetles ram, and bombardiers shoot.
  */
-export function moveEnemies(state: GameState): void {
+export function moveEnemies(state: GameState, events: SimEvent[]): void {
   startMosquitoAttacks(state);
   startEarwigAttacks(state);
   startBeetleAttacks(state);
+  startBombardierAttacks(state);
   for (const enemy of state.enemies) {
     enemy.prevX = enemy.x;
     enemy.prevY = enemy.y;
@@ -51,19 +56,27 @@ export function moveEnemies(state: GameState): void {
       case "beetle":
         moveBeetle(state, enemy);
         break;
+      case "bombardier":
+        moveBombardier(state, enemy, events);
+        break;
     }
   }
 }
 
-/** Moves each drop for one tick. A drop under the field goes away. */
+/** Moves each drop for one tick. A drop out of the field goes away. */
 export function moveDrops(state: GameState): void {
-  const bottom = -FIELD.height / 2 - 40;
+  const out = 40;
   let kept = 0;
   for (const drop of state.drops) {
     drop.prevX = drop.x;
     drop.prevY = drop.y;
+    drop.x += drop.speedX * TICK_SECONDS;
     drop.y += drop.speedY * TICK_SECONDS;
-    if (drop.y < bottom) continue;
+    const gone =
+      drop.y < -FIELD.height / 2 - out ||
+      drop.y > FIELD.height / 2 + out ||
+      Math.abs(drop.x) > FIELD.width / 2 + out;
+    if (gone) continue;
     state.drops[kept] = drop;
     kept += 1;
   }

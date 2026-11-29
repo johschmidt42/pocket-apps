@@ -49,11 +49,11 @@ describe("the waves of the demo", () => {
     expect(count(earwigs, "earwig")).toBe(6);
     expect(earwigs.enemies).toHaveLength(6);
     const all = createState(1, WAVES.all);
-    const kinds = ["ant", "mosquito", "caterpillar", "earwig", "beetle"];
-    expect(kinds.map((kind) => count(all, kind))).toEqual([30, 8, 8, 2, 1]);
+    const kinds = ["ant", "mosquito", "caterpillar", "earwig", "beetle", "bombardier"];
+    expect(kinds.map((kind) => count(all, kind))).toEqual([30, 8, 8, 2, 1, 2]);
     expect(count(createState(1, WAVES.beetles), "beetle")).toBe(3);
     // Each enemy has its own number.
-    expect(new Set(all.enemies.map((enemy) => enemy.id)).size).toBe(49);
+    expect(new Set(all.enemies.map((enemy) => enemy.id)).size).toBe(51);
   });
 });
 

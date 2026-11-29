@@ -59,6 +59,19 @@ const SPLINTERS: Record<EnemyKindName, Burst> = {
   caterpillar: CATERPILLAR_SPLINTERS,
   earwig: EARWIG_SPLINTERS,
   beetle: BEETLE_SPLINTERS,
+  bombardier: {
+    ...ANT_SPLINTERS,
+    colors: [new Color("#e0621c"), new Color("#1b2446"), new Color("#4a6aa8")],
+  },
+};
+/** The bang of a bombardier: a hot, bright puff of steam at the tip of its back part. */
+const BANG: Burst = {
+  count: 12,
+  colors: [glow("#fff1a8"), glow("#ffd36b"), new Color("#f4f1ea")],
+  slowest: 60,
+  fastest: 300,
+  size: 7,
+  seconds: 0.35,
 };
 /** A plate of the armor of a beetle breaks off: big, glossy golden brown and black pieces that fall far. */
 const ARMOR_PIECES: Burst = {
@@ -160,7 +173,14 @@ const STEAM_PER_SECOND = 5;
 const STEAM_REACH = 24;
 
 /** The trauma of the screen: 0 is calm, 1 is the strongest shake. An event adds to it, and time takes from it. */
-const TRAUMA = { enemyDied: 0.14, armorBroke: 0.25, blast: 0.45, playerHit: 0.65, playerDied: 1 };
+const TRAUMA = {
+  bang: 0.1,
+  enemyDied: 0.14,
+  armorBroke: 0.25,
+  blast: 0.45,
+  playerHit: 0.65,
+  playerDied: 1,
+};
 const TRAUMA_PER_SECOND = 1.7;
 /** The longest move of the camera, in field units. */
 const SHAKE_UNITS = 16;
@@ -207,6 +227,10 @@ export function createEffects(seed: number): Effects {
             break;
           case "capsule-collected":
             particles.burst(player.x, player.y, LEVEL_SPARKS);
+            break;
+          case "bombard":
+            particles.burst(event.x, event.y, BANG);
+            trauma += TRAUMA.bang;
             break;
           case "armor-broke":
             particles.burst(event.x, event.y, ARMOR_PIECES);

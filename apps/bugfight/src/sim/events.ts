@@ -15,6 +15,8 @@ export type SimEvent =
   | { type: "enemy-hit"; id: number }
   /** An enemy is dead. It is no longer in the state. */
   | { type: "enemy-died"; id: number; kind: EnemyKindName; x: number; y: number }
+  /** A bombardier beetle shot its hot drops, with a bang. `x` and `y` are the tip of its back part. */
+  | { type: "bombard"; x: number; y: number }
   /** A plate of the armor of a beetle broke off. */
   | { type: "armor-broke"; id: number; x: number; y: number }
   /** A cherry stone hit the closed wing covers of an earwig, here. They took most of its force. */

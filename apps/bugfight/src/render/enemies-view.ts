@@ -7,7 +7,7 @@ import { isArmored } from "../sim/earwigs.ts";
 import { attacksInLine } from "../sim/enemy-helpers.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { TICKS_PER_SECOND } from "../sim/field.ts";
-import type { Ant, Beetle, Earwig, Enemy, GameState, Mosquito } from "../sim/state.ts";
+import type { Ant, Beetle, Bombardier, Earwig, Enemy, GameState, Mosquito } from "../sim/state.ts";
 import { createFigureView, type FigureView } from "./figure-view.ts";
 
 /** The pictures of all enemies. */
@@ -53,20 +53,47 @@ const BEETLE_MOTION: Record<Beetle["state"], string> = {
   stuck: "stuck",
   climbing: "hover",
 };
+const BOMBARDIER_MOTION: Record<Bombardier["state"], string> = {
+  waiting: "hover",
+  entering: "hover",
+  hovering: "hover",
+  aiming: "aim",
+  recoiling: "recoil",
+};
 /** These motions show an attack. A hit in the gas must not hide them. */
-const ATTACK_MOTIONS = new Set(["spit", "warn", "dive", "fuse", "chain", "snap", "sweep", "ram"]);
+const ATTACK_MOTIONS = new Set([
+  "spit",
+  "aim",
+  "warn",
+  "dive",
+  "fuse",
+  "chain",
+  "snap",
+  "sweep",
+  "ram",
+  "recoil",
+]);
 /**
  * An enemy that the player sees from above turns to its direction with this speed, in radians per second.
  * In an attack, it turns at once.
  */
 const TURN_SPEED = 9;
 /** The enemies that the player sees from above. The view turns them to their direction. */
-type SeenFromAbove = Mosquito | Earwig | Beetle;
+type SeenFromAbove = Mosquito | Earwig | Beetle | Bombardier;
 const isSeenFromAbove = (enemy: Enemy): enemy is SeenFromAbove =>
   SEEN_FROM_ABOVE.includes(enemy.kind);
 /** True if the enemy is in an attack. Then its direction is fixed, and the view shows it at once. */
 function attacks(enemy: SeenFromAbove): boolean {
-  return enemy.kind === "earwig" ? !isArmored(enemy) : attacksInLine(enemy);
+  switch (enemy.kind) {
+    case "earwig":
+      return !isArmored(enemy);
+    case "bombardier":
+      // After the bang, it stays turned to its shot. While it aims, it turns to Seven with the normal speed.
+      return enemy.state === "recoiling";
+    case "mosquito":
+    case "beetle":
+      return attacksInLine(enemy);
+  }
 }
 /** The motion "spit" can start in this number of ticks after the sim began the spit. */
 const SPIT_START_TICKS = 30;
@@ -92,6 +119,8 @@ function motionOf(enemy: Enemy): string {
       return EARWIG_MOTION[enemy.state];
     case "beetle":
       return BEETLE_MOTION[enemy.state];
+    case "bombardier":
+      return BOMBARDIER_MOTION[enemy.state];
   }
 }
 

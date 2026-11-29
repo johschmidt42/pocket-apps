@@ -4,7 +4,7 @@ Bugfight is a shoot 'em up for the PC. A ladybug with the name Seven fights swar
 
 This document holds each design decision and its reason. We decide one topic after the other. We write code only for topics that have a decision.
 
-- **Status:** version 9.0 of the app. It has one wave with a choice of the enemies (ants, mosquitoes, caterpillars, earwigs, rhinoceros beetles or all), two weapons with a fire power that grows, the effects, pollen with a score, a cockpit as the display, a painted garden as the background, and English and German texts. Sound and more waves wait: the user wants the demo and its feel complete first.
+- **Status:** version 9.0 of the app. It has one wave with a choice of the enemies (ants, mosquitoes, caterpillars, earwigs, rhinoceros beetles, bombardier beetles or all), two weapons with a fire power that grows, the effects, pollen with a score, a cockpit as the display, a painted garden as the background, and English and German texts. Sound and more waves wait: the user wants the demo and its feel complete first.
 - **Repository:** pocket-apps is a monorepo of small web apps. Each app is in `apps/<name>` and builds into one HTML file. `AGENTS.md` in the repository root has the rules for apps. Two apps are examples in this document: `attraktor` (a 3D picture with three.js) and `trainingsbuch` (a workout log with animated figures).
 - **Place:** the app is in `apps/bugfight/`. It began as a prototype in `prototypes/bugfight/` on the git branch `prototype/bugfight`. That branch is never merged into `main`. It keeps the tools that the app does not need: the model viewer, the frames tool and the balance tool (see topic 14). Use it as the workshop for new figures, then copy the files of a figure into the app.
 - **Reference game:** the series Chicken Invaders gives the game feel. We use the rules of the genre (waves, free flight, growing fire power). We do not copy names, figures, pictures, sounds or wave layouts. All content of Bugfight is our own.
@@ -279,7 +279,7 @@ Gas is different from a bullet. This makes Bugfight its own game:
 ## 9. Enemies and waves
 
 - A kind of enemy is data in `content/`: figure, size, hit points, behavior, attack.
-- A wave is data too (`src/content/waves.ts`): the size of the block, the distances, how the block moves, the times of the entry, and the number of enemies of each other kind. A new wave of the known kinds is a new data object. The behavior of each kind (the entry, the attack) is code: since version 8.0, each kind has its own file in `src/sim/` (`ants.ts`, `mosquitoes.ts`, `caterpillars.ts`, `earwigs.ts`, `beetles.ts`), and `enemies.ts` only calls them. A new kind of enemy needs a new file there. The compiler then shows each other place that needs the new kind: the records of the figures, the motions and the splinters, and the switches on the kind.
+- A wave is data too (`src/content/waves.ts`): the size of the block, the distances, how the block moves, the times of the entry, and the number of enemies of each other kind. A new wave of the known kinds is a new data object. The behavior of each kind (the entry, the attack) is code: since version 8.0, each kind has its own file in `src/sim/` (`ants.ts`, `mosquitoes.ts`, `caterpillars.ts`, `earwigs.ts`, `beetles.ts`, `bombardiers.ts`), and `enemies.ts` only calls them. A new kind of enemy needs a new file there. The compiler then shows each other place that needs the new kind: the records of the figures, the motions and the splinters, and the switches on the kind.
 - The prototype wave: 40 flying ants in 4 rows of 10. They come in on two curves from the top corners, take their places, then move left and right as one block. Single ants spit a drop of acid straight down.
 - On its way in, an ant dives deep into the field, down to the height where Seven flies. The player must get out of its way: the body of an ant hurts Seven too.
 - An ant has 8 hit points: 1.3 seconds in the gas, or 1 cherry stone. The first numbers were 0.8 second and 2 stones. The user found the gas too strong and the "Kernspucker" much too weak. Each ant in the block spits one time in 30 seconds on average. Thus a full block spits more than a small rest.
@@ -344,11 +344,26 @@ The user asked for "a flying insect with an armor that the player must shoot off
 - The bot takes the stones for a beetle with armor, and the gas for an earwig with armor. It gets out of the way of a beetle that blinks or rams, as of a mosquito.
 - In "All", one beetle floats under the block of ants. It catches the stones that fly to the ants: a shield.
 
+### The bombardier beetle (built in version 9.0)
+
+The user asked for an enemy with "a bigger shot, or a triple shot". I proposed the bombardier beetle, a spitting spider and a spittlebug. The user took the bombardier beetle (the spider comes later). A real bombardier beetle shoots a boiling spray from the tip of its back part, with a bang, and it can aim the tip.
+
+- **Look:** a small ground beetle, seen from above, 1.3 times the size of its parts (`src/models/bombardier.ts`): an orange-red head and neck shield, dark blue-black wing covers with light blue ribs, orange legs and long dark antennae. The tip of its back part is orange. The view turns the figure so that the tip points to the target. Thus in this figure, +y is the back, and the head is at -y.
+- **The attack:** 4 bombardiers float in a row at the top. One after the other, each 0.9 second, the first after 1.6 seconds:
+  1. Aim, 0.65 second: it turns its back to Seven and follows him. The tip swells, glows hot, and the figure blinks faster and faster.
+  2. Bang: a fan of 3 hot drops, 0.32 radians apart, at 380 units per second (the drops of the ants: 300), radius 11 (the ants: 8). A puff of hot steam, and a small shake of the screen.
+  3. Recoil, 0.4 second: the bang kicks it forward.
+- **The fan turns:** from one shot to the next of the same beetle, the middle of the fan turns by 0.12 radians: to one side, in the middle, to the other side. Thus the gaps of the fan move, and the player cannot stay in one gap.
+- **Drops in all directions:** since version 9.0, a drop has a speed to the side too. The drops of the ants still fall straight down. The picture turns each drop in its direction of flight. All enemy shots stay hot pink.
+- **Numbers:** 48 hit points (6 stones at level 1, about 7 seconds in the gas). The first tries with 14 and 32 were too weak: the bot shot all 4 bombardiers in 4 and 5 seconds, after one shot at most. A bombardier is a gun turret: it must live long enough to be a danger.
+- In "All", 2 bombardiers float high over the squads of mosquitoes. One bombardier alone floated in the middle, right over Seven at the start, and the bot shot it before its first shot.
+- The bot takes the stones for a bombardier: it floats high, out of the reach of the gas. It gets out of the path of each drop that flies at it, in any direction.
+
 ### The choice of the enemies (built in version 6.0, larger in 7.0, 8.0 and 9.0)
 
-- For the demo, the title screen has a choice: "Ants" (the block of 40), "Mosquitoes" (4 squads, 16 mosquitoes), "Caterpillars" (14, one after the other), "Earwigs" (6, 3 at each edge), "Rhino Beetles" (3 in a row; German "Nashornkäfer") and "All" (30 ants in 3 rows, 2 squads of mosquitoes over the block, 8 caterpillars, 2 earwigs and 1 beetle under the block). Version 6.0 had "Both" in place of "All".
-- A wave is data (`src/content/waves.ts`): a block of ants (0 rows for none), a number of squads, and a number of caterpillars, earwigs and beetles. `WAVES` has the wave for each choice.
-- The title shows the chosen enemies: one big figure at each side of the title (2.5 times the size in the game). With "All", the figures are smaller (1.8 times the size), in rows at both sides: the ant, the caterpillar and the beetle at the left, the mosquito and the earwig at the right. The figures look at Seven. When the player chooses other enemies, the new figures pop in. The user asked to see the enemies already in the menu.
+- For the demo, the title screen has a choice: "Ants" (the block of 40), "Mosquitoes" (4 squads, 16 mosquitoes), "Caterpillars" (14, one after the other), "Earwigs" (6, 3 at each edge), "Rhino Beetles" (3 in a row; German "Nashornkäfer"), "Bombardiers" (4 in a row; German "Bombardierkäfer") and "All" (30 ants in 3 rows, 2 squads of mosquitoes over the block, 8 caterpillars, 2 earwigs and 1 beetle under the block, 2 bombardiers high over the squads). Version 6.0 had "Both" in place of "All".
+- A wave is data (`src/content/waves.ts`): a block of ants (0 rows for none), a number of squads, and a number of caterpillars, earwigs, beetles and bombardiers. `WAVES` has the wave for each choice.
+- The title shows the chosen enemies: one big figure at each side of the title (2.5 times the size in the game). With "All", the figures are smaller (1.8 times the size), in rows at both sides: the ant, the caterpillar and the beetle at the left, the mosquito, the earwig and the bombardier at the right. The figures look at Seven. When the player chooses other enemies, the new figures pop in. The user asked to see the enemies already in the menu.
 - The choice stays for the next games until the player changes it on the title. The address option `?enemies=mosquitoes` sets it at the start. `?rows=1` makes only the block of ants smaller.
 - Ants fly because winged ants are real. Their attack is formic acid, which is real too.
 
@@ -370,7 +385,7 @@ The user asked for something that enemies drop and that the player collects: not
 ### Weapon capsules and the fire power (built in version 3.0)
 
 - **What:** a dead enemy sometimes drops a blue capsule that glows. Blue is the color of the capsule only. Seven collects it, and the fire power of both weapons goes up one level.
-- **Look:** since version 9.0, the capsule is a blue dewdrop with a white arrow up in it, 1.5 times the size of its hit area. It fits the garden, and the arrow says "stronger". The user did not like the first look, a blue pill with a white band. A soft blue halo of four circles of light lies behind it. The drop pulses a little, and the halo pulses more: it grows and gets brighter (the user's wish). The first halo was too large and too bright: it looked like a hard blue button.
+- **Look:** since version 9.0, the capsule is a blue dewdrop with a white arrow up in it, 1.5 times the size of its hit area. It fits the garden, and the arrow says "stronger". The user did not like the first look, a blue pill with a white band. A soft blue glow lies behind it and fades smoothly to its edge (the same glow texture as the enemy drops, `render/glow-texture.ts`). It pulses slowly, about once per second (the user's wish): the drop breathes by 3 %, the glow by 6 % in size and by 20 % in light. The first halos were four hard circles, too large and too bright, and their pulse was too aggressive for the user.
 - **How often:** about each tenth dead enemy, and for sure after 9 dead enemies with no capsule. Thus one wave gives four to six capsules, and the player reaches the double shot of level 4 in the demo.
 - **Motion:** a capsule sinks slowly straight down and does not hop. Thus it differs from pollen. The magnet of the pollen works for it too.
 - **A hit** costs Seven one spot, but no level. From version 3.0 to 8.0, a hit also cost one level. The user did not want that: since version 9.0, Seven keeps his fire power for the whole game.
@@ -453,7 +468,7 @@ Tools:
 | `pnpm check`                 | Typecheck, lint, format check and unit tests of the repository.                  |
 | `pnpm e2e`                   | Build all apps and run the browser tests. `e2e/bugfight.spec.ts` tests the game. |
 
-Options in the address: `?debug` opens the debug panel, `?hit` shows the hit areas, `?level=5` sets the level of the fire power, `?weapon=spray` starts with the gas spray, `?spots=1` sets the spots of Seven, `?rows=1` makes the block of ants smaller, `?enemies=mosquitoes` (or `ants`, `caterpillars`, `earwigs`, `beetles`, `all`) chooses the enemies, `?bot` lets the bot play.
+Options in the address: `?debug` opens the debug panel, `?hit` shows the hit areas, `?level=5` sets the level of the fire power, `?weapon=spray` starts with the gas spray, `?spots=1` sets the spots of Seven, `?rows=1` makes the block of ants smaller, `?enemies=mosquitoes` (or `ants`, `caterpillars`, `earwigs`, `beetles`, `bombardiers`, `all`) chooses the enemies, `?bot` lets the bot play.
 
 The model viewer, the frames tool (`tools/frames.mjs`) and the balance tool (`tools/balance.ts`) are on the branch `prototype/bugfight`, in `prototypes/bugfight/`. Its `DESIGN.md` says how to run them.
 

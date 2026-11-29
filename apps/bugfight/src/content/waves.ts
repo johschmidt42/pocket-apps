@@ -5,8 +5,8 @@ import type { EnemyKindName } from "./enemies.ts";
  * some earwigs at the side edges and a row of rhinoceros beetles. The ants fly in from the two top corners,
  * take their places in the block, and the block moves to the left and to the right. The mosquitoes come in
  * from the top edge and float in their squads. The caterpillars drift down from the top edge, one after the
- * other. The earwigs sit on stems at the left and the right edge. The beetles fly in from the top edge and
- * float in a row.
+ * other. The earwigs sit on stems at the left and the right edge. The beetles and the bombardiers fly in from
+ * the top edge and float in a row each.
  * All lengths are in field units, all times in seconds.
  */
 export type Wave = {
@@ -39,6 +39,10 @@ export type Wave = {
   beetles: number;
   /** The height of the row of the beetles. */
   beetleTop: number;
+  /** The number of bombardier beetles. They float in a row. */
+  bombardiers: number;
+  /** The height of the row of the bombardiers. */
+  bombardierTop: number;
 };
 
 /** The wave of the prototype: 40 flying ants in 4 rows of 10. */
@@ -59,6 +63,8 @@ export const FIRST_WAVE: Wave = {
   earwigTop: 200,
   beetles: 0,
   beetleTop: 250,
+  bombardiers: 0,
+  bombardierTop: 300,
 };
 
 /** The enemies that the player can choose on the title screen of the demo. */
@@ -68,6 +74,7 @@ export const ENEMY_CHOICES = [
   "caterpillars",
   "earwigs",
   "beetles",
+  "bombardiers",
   "all",
 ] as const;
 
@@ -80,7 +87,8 @@ export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
   caterpillars: ["caterpillar"],
   earwigs: ["earwig"],
   beetles: ["beetle"],
-  all: ["ant", "mosquito", "caterpillar", "earwig", "beetle"],
+  bombardiers: ["bombardier"],
+  all: ["ant", "mosquito", "caterpillar", "earwig", "beetle", "bombardier"],
 };
 
 /** The wave for each choice. */
@@ -94,8 +102,12 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   earwigs: { ...FIRST_WAVE, rows: 0, earwigs: 6 },
   // 3 rhinoceros beetles in a row.
   beetles: { ...FIRST_WAVE, rows: 0, beetles: 3 },
-  // 30 ants, 2 squads of mosquitoes over the block, 8 caterpillars, 2 earwigs under the block, and one
-  // beetle under the block: it catches the stones for the ants, as a shield.
+  // 4 bombardier beetles in a row.
+  bombardiers: { ...FIRST_WAVE, rows: 0, bombardiers: 4 },
+  // 30 ants, 2 squads of mosquitoes over the block, 8 caterpillars, 2 earwigs under the block, one beetle
+  // under the block (it catches the stones for the ants, as a shield), and 2 bombardiers high over the squads.
+  // One bombardier alone would float in the middle, right over Seven at the start: he shot it before its
+  // first shot.
   all: {
     ...FIRST_WAVE,
     rows: 3,
@@ -107,5 +119,7 @@ export const WAVES: Record<EnemyChoice, Wave> = {
     earwigTop: 20,
     beetles: 1,
     beetleTop: 0,
+    bombardiers: 2,
+    bombardierTop: 425,
   },
 };

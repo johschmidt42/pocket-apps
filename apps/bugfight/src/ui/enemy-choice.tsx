@@ -14,6 +14,7 @@ const NAME: Record<EnemyChoice, (texts: Texts) => string> = {
   caterpillars: (texts) => texts.enemyCaterpillars,
   earwigs: (texts) => texts.enemyEarwigs,
   beetles: (texts) => texts.enemyBeetles,
+  bombardiers: (texts) => texts.enemyBombardiers,
   all: (texts) => texts.enemyAll,
 };
 

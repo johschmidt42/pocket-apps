@@ -1,4 +1,4 @@
-import { BEETLE, EARWIG, MOSQUITO } from "../content/enemies.ts";
+import { BEETLE, BOMBARDIER, EARWIG, MOSQUITO } from "../content/enemies.ts";
 import { PLAYER } from "../content/tuning.ts";
 import { SEED_SHOOTER, type WeaponName } from "../content/weapons.ts";
 import { FIRST_WAVE, type Wave } from "../content/waves.ts";
@@ -193,19 +193,43 @@ export type Beetle = EnemyBase & {
   aimY: number;
 };
 
+/** A bombardier beetle. It shoots a fan of hot drops from the tip of its back part. */
+export type Bombardier = EnemyBase & {
+  kind: "bombardier";
+  /**
+   * - "waiting": over the field, before its start.
+   * - "entering": on the way from the top edge to its place in the row.
+   * - "hovering": at its place.
+   * - "aiming": at its place, it turns its back to Seven and follows him. The tip of its back part glows.
+   * - "recoiling": after the shot, it shakes from the bang.
+   */
+  state: "waiting" | "entering" | "hovering" | "aiming" | "recoiling";
+  /** Its place in the row, from 0 at the left. */
+  slot: number;
+  /** The number of its shots. The fan turns a little from one shot to the next. */
+  volleys: number;
+  /** The direction of the tip of its back part: a vector of length 1. The view turns the figure to it. */
+  aimX: number;
+  aimY: number;
+};
+
 /** One enemy of the wave. */
-export type Enemy = Ant | Mosquito | Caterpillar | Earwig | Beetle;
+export type Enemy = Ant | Mosquito | Caterpillar | Earwig | Beetle | Bombardier;
 
 /** A burst of a caterpillar in this tick. */
 export type Blast = { x: number; y: number };
 
-/** One drop that an enemy spat. It falls straight down. */
+/**
+ * One drop that an enemy spat. It flies in a straight line: a drop of an ant falls straight down, a drop of a
+ * bombardier beetle flies at Seven.
+ */
 export type Drop = {
   x: number;
   y: number;
   prevX: number;
   prevY: number;
-  /** The speed in field units per second. It is negative: the drop falls. */
+  /** The speed in field units per second. A negative `speedY` falls. */
+  speedX: number;
   speedY: number;
   radius: number;
 };
@@ -255,6 +279,8 @@ export type GameState = {
   earwigAttack: { ticks: number; side: Side };
   /** The next attack of the beetles: after `ticks`, the beetle at `slot` attacks (or the next one that can). */
   beetleAttack: { ticks: number; slot: number };
+  /** The next shot of the bombardiers: after `ticks`, the bombardier at `slot` shoots (or the next one that can). */
+  bombardierAttack: { ticks: number; slot: number };
   /** The bursts of caterpillars in this tick. `step()` empties the list at the start of each tick. */
   blasts: Blast[];
   /** `null` while the game runs. */
@@ -299,6 +325,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE): GameState {
     mosquitoAttack: { ticks: ticksOf(MOSQUITO.firstAttackSeconds), squad: 0 },
     earwigAttack: { ticks: ticksOf(EARWIG.firstAttackSeconds), side: -1 },
     beetleAttack: { ticks: ticksOf(BEETLE.firstAttackSeconds), slot: 0 },
+    bombardierAttack: { ticks: ticksOf(BOMBARDIER.firstAttackSeconds), slot: 0 },
     blasts: [],
     over: null,
   };

@@ -1,5 +1,5 @@
 /** The kinds of enemies. */
-export type EnemyKindName = "ant" | "mosquito" | "caterpillar" | "earwig" | "beetle";
+export type EnemyKindName = "ant" | "mosquito" | "caterpillar" | "earwig" | "beetle" | "bombardier";
 
 /** What all kinds of enemies have. All lengths are in field units. */
 export type EnemyBody = {
@@ -174,12 +174,50 @@ export const BEETLE = {
   angrySpeedUp: 1.4,
 };
 
+/**
+ * The bombardier beetle. A real one shoots a boiling spray from the tip of its back part, with a bang, and it can
+ * aim the tip. In the game, the bombardiers float in a row. One after the other turns its back to Seven, the tip
+ * swells and glows, and then it shoots a fan of hot drops at him. The fan turns a little from shot to shot of the
+ * same beetle: the gaps move. All lengths are in field units, all times in seconds.
+ */
+export const BOMBARDIER = {
+  radius: 17,
+  /**
+   * 6 stones at level 1, or about 7 seconds in the gas. The first tries with 14 and 32 were too weak: the bot shot
+   * all 4 bombardiers in 4 and 5 seconds, after one shot at most.
+   */
+  hitPoints: 48,
+  /** The row of the bombardiers uses this part of the width of the field. */
+  rowWidth: 0.7,
+  /** It flies in from the top edge to its place in this time. The bombardiers come one after the other. */
+  entrySeconds: 1.4,
+  entryGapSeconds: 0.4,
+  /** It floats this far to the sides of its place. */
+  floatX: 70,
+  /** The first attack comes after this time. Then one bombardier attacks in each `attackEverySeconds`. */
+  firstAttackSeconds: 1.6,
+  attackEverySeconds: 0.9,
+  /** It turns its back to Seven and follows him, while the tip of its back part swells and glows. */
+  aimSeconds: 0.65,
+  /** After the shot, it shakes from the bang for this time. */
+  recoilSeconds: 0.4,
+  /** The fan: this many drops, with this angle between two of them (radians). */
+  shots: 3,
+  spread: 0.32,
+  /** From one shot to the next of the same beetle, the fan turns by this angle (radians): left, middle, right. */
+  fanShift: 0.12,
+  /** The hot drops are bigger and faster than the drops of the ants. */
+  dropSpeed: 380,
+  dropRadius: 11,
+};
+
 const BODIES: Record<EnemyKindName, EnemyBody> = {
   ant: ANT,
   mosquito: MOSQUITO,
   caterpillar: CATERPILLAR,
   earwig: EARWIG,
   beetle: BEETLE,
+  bombardier: BOMBARDIER,
 };
 
 /** The size and the hit points of a kind of enemy. */

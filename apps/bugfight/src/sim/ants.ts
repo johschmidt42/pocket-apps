@@ -102,6 +102,7 @@ export function moveAnt(state: GameState, ant: Ant): void {
       y,
       prevX: ant.x,
       prevY: y,
+      speedX: 0,
       speedY: -ANT.spit.speed,
       radius: ANT.spit.radius,
     });

@@ -178,7 +178,7 @@ describe("bugfight", () => {
     expect(screen.getByRole("radio", { name: "Mosquitoes" })).toBeChecked();
     expect(panel).toHaveTextContent("Enemies16");
     await user.click(screen.getByRole("radio", { name: "All" }));
-    expect(panel).toHaveTextContent("Enemies49");
+    expect(panel).toHaveTextContent("Enemies51");
     await user.click(screen.getByRole("radio", { name: "Caterpillars" }));
     expect(panel).toHaveTextContent("Enemies14");
     await user.click(screen.getByRole("radio", { name: "Earwigs" }));

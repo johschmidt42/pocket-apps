@@ -35,7 +35,7 @@ export function step(state: GameState, input: Input): SimEvent[] {
   const fires = alive && input.fire;
   spray(state, fires && player.weapon === "spray", events);
   shoot(state, fires && player.weapon === "seeds", events);
-  moveEnemies(state);
+  moveEnemies(state, events);
   moveDrops(state);
   gasHits(state, events);
   seedHits(state, events);

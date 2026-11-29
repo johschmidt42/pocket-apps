@@ -271,7 +271,7 @@ describe("the game", () => {
   it("starts with the enemies of the option, and the rows make only the block of ants smaller", async () => {
     const all = setup({ enemies: "all", rows: 1 });
     await vi.waitFor(() => {
-      expect(all.state().enemies).toHaveLength(10 + 8 + 8 + 2 + 1);
+      expect(all.state().enemies).toHaveLength(10 + 8 + 8 + 2 + 1 + 2);
     });
     game?.dispose();
     const mosquitoes = setup({ enemies: "mosquitoes", rows: 1 });

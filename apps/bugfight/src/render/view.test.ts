@@ -18,6 +18,7 @@ import { NO_INPUT } from "../sim/input.ts";
 import {
   createState,
   type Beetle,
+  type Bombardier,
   type Caterpillar,
   type Earwig,
   type GameState,
@@ -436,6 +437,38 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
+  it("turns a bombardier with its back to its target, shows the bang, and turns its drops in their flight", () => {
+    const { view, scene } = createView();
+    const state = createState(1, WAVES.bombardiers);
+    const bombardier = state.enemies.find(
+      (enemy): enemy is Bombardier => enemy.kind === "bombardier",
+    )!;
+    state.enemies = [bombardier];
+    bombardier.state = "aiming";
+    bombardier.y = 300;
+    bombardier.aimX = 1;
+    bombardier.aimY = 0;
+    show(view, state, 1);
+    const figure = figures(scene).find((one) => one.getObjectByName("nozzle"))!;
+    // The +y side of the figure (the tip of its back part) points along the aim: to the right.
+    expect(Math.cos(figure.rotation.z + Math.PI / 2)).toBeCloseTo(1, 1);
+
+    // The bang: the figure stays turned, and a hot puff shows at the tip.
+    bombardier.state = "recoiling";
+    bombardier.aimX = 0;
+    bombardier.aimY = -1;
+    show(view, state, 0.05, [{ type: "bombard", x: 20, y: 300 }]);
+    expect(Math.cos(figure.rotation.z + Math.PI / 2)).toBeCloseTo(0, 5);
+    expect(instanced(scene, "fade").count).toBeGreaterThan(5);
+
+    // A drop that flies to the right lies on its side.
+    state.drops = [{ x: 0, y: 0, prevX: 0, prevY: 0, speedX: 300, speedY: 0, radius: 11 }];
+    show(view, state, 0.05);
+    const drop = scene.getObjectByName("drops")!.children[0]!;
+    expect(Math.abs(Math.sin(drop.rotation.z))).toBeCloseTo(1, 5);
+    view.dispose();
+  });
+
   it("makes white sparks where a stone hits the armor of an earwig", () => {
     const { view, scene } = createView();
     const state = createState();
@@ -609,7 +642,7 @@ describe("the picture of the game", () => {
     expect(picture.visible).toBe(false);
   });
 
-  it("shows a weapon capsule as a blue pill, and more barrels at a higher level", () => {
+  it("shows a weapon capsule as a blue dewdrop, and more barrels at a higher level", () => {
     const { view, scene } = createView();
     const state = createState();
     const place = { x: -40, y: 90, prevX: -40, prevY: 90, speedX: 0, speedY: -150, radius: 13 };

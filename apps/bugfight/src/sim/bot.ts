@@ -32,6 +32,8 @@ const BEETLE_DISTANCE = 150;
 function weaponFor(target: Enemy | undefined, own: WeaponName): WeaponName {
   if (target?.kind === "earwig" && isArmored(target)) return "spray";
   if (target?.kind === "beetle" && hasPlates(target)) return "seeds";
+  // A bombardier floats high and shoots far: the short gas does not reach it.
+  if (target?.kind === "bombardier") return "seeds";
   return own;
 }
 
@@ -79,11 +81,24 @@ export function createBot(): (state: GameState) => Input {
       if (Number.isFinite(lowest)) wantY = lowest - GAS_DISTANCE;
     }
 
-    // A drop over the bot: go to the side.
+    // A drop that flies at the bot: go to the side of its path. A drop of an ant falls straight down: then the
+    // bot only moves to the left or the right.
     for (const drop of state.drops) {
-      const above = drop.y - player.y;
-      if (above > -20 && above < 240 && Math.abs(drop.x - player.x) < 50) {
-        wantX = drop.x + (player.x >= drop.x ? 95 : -95);
+      const speed = Math.hypot(drop.speedX, drop.speedY);
+      if (speed === 0) continue;
+      const along = { x: drop.speedX / speed, y: drop.speedY / speed };
+      const dx = player.x - drop.x;
+      const dy = player.y - drop.y;
+      const ahead = dx * along.x + dy * along.y;
+      const across = dx * along.y - dy * along.x;
+      if (ahead > -20 && ahead < 240 && Math.abs(across) < 50) {
+        // The bot goes to its own side of the path. Right on the path, it goes to the right.
+        const side = across > 0 ? 1 : -1;
+        // The point of the path that is nearest to the bot, and from there 95 units to the side.
+        const nearX = drop.x + along.x * ahead;
+        const nearY = drop.y + along.y * ahead;
+        wantX = nearX + along.y * side * 95;
+        if (along.x !== 0) wantY = nearY - along.x * side * 95;
       }
     }
 

@@ -38,7 +38,7 @@ function puffAt(x: number, y: number): Puff {
 }
 
 function dropAt(x: number, y: number): Drop {
-  return { x, y, prevX: x, prevY: y, speedY: 0, radius: ANT.spit.radius };
+  return { x, y, prevX: x, prevY: y, speedX: 0, speedY: 0, radius: ANT.spit.radius };
 }
 
 function run(state: GameState, seconds: number): SimEvent[] {
