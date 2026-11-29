@@ -92,6 +92,8 @@ export const CATERPILLAR = {
   /** The burst hurts all in this radius. Each enemy in it takes this damage: enough for an ant and a mosquito. */
   blastRadius: 130,
   blastDamage: 12,
+  /** The burst costs Seven this number of spots: twice a normal hit. */
+  blastSpots: 2,
 };
 
 const BODIES: Record<EnemyKindName, EnemyBody> = {

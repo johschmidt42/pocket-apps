@@ -85,7 +85,7 @@ function createView(container: HTMLElement): View {
       gas.update(state.puffs, moment.alpha, moment.seconds);
       enemies.update(state, moment.alpha, moment.seconds, moment.events);
       showcase.update(moment.showcase ?? [], moment.seconds);
-      blasts.update(state, moment.events, moment.seconds);
+      blasts.update(moment.events, moment.seconds);
       drops.update(state.drops, moment.alpha);
       seeds.update(state.seeds, moment.alpha);
       loot.update(state.loot, moment.alpha, moment.seconds);

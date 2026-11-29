@@ -375,7 +375,7 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
-  it("shows the circle of the burst while a caterpillar swells, and a ring when it bursts", () => {
+  it("shows no circle while a caterpillar swells, and a ring when it bursts", () => {
     const { view, scene } = createView();
     const state = createState(1, WAVES.caterpillars);
     const caterpillar = state.enemies[0] as Caterpillar;
@@ -383,7 +383,7 @@ describe("the picture of the game", () => {
     caterpillar.state = "falling";
     caterpillar.x = 100;
     caterpillar.y = 50;
-    /** The circles of the bursts: their meshes have a ring or a circle as their shape. */
+    /** The rings of the bursts: their meshes have a ring or a circle as their shape. */
     const circles = () => {
       const found: Object3D[] = [];
       scene.traverse((object) => {
@@ -396,17 +396,16 @@ describe("the picture of the game", () => {
     };
     show(view, state, 0.1);
     expect(circles()).toHaveLength(0);
-    // The caterpillar swells: its figure plays the fuse, and the circle shows where the burst will reach.
+    // The caterpillar swells: only its figure warns the player.
     caterpillar.state = "fusing";
     caterpillar.stateTicks = 30;
     show(view, state, 0.1);
-    expect(circles()).toHaveLength(2);
-    expect(circles()[0]!.position.x).toBe(100);
+    expect(circles()).toHaveLength(0);
     // A chain: a short fuse.
     caterpillar.fuseTicks = 10;
     show(view, state, 0.1);
 
-    // It bursts: the warning goes, and a bright ring flies out and fades.
+    // It bursts: a bright ring flies out and fades.
     state.enemies = [];
     view.update(state, {
       seconds: 0.05,
@@ -418,6 +417,7 @@ describe("the picture of the game", () => {
       hitAreas: false,
     });
     expect(circles()).toHaveLength(1);
+    expect(circles()[0]!.position.x).toBe(100);
     show(view, state, 0.5);
     expect(circles()).toHaveLength(0);
 

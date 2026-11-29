@@ -190,17 +190,20 @@ describe("the caterpillars", () => {
     expect(second.fuseTicks).toBe(2);
   });
 
-  test("hurt Seven in their burst, and not out of it", () => {
-    const hitAt = (x: number): number => {
+  test("cost Seven two spots in their burst, and nothing out of it", () => {
+    const hitAt = (x: number, spots = 7): number => {
       const state = createState(1, WAVES.caterpillars);
+      state.player.spots = spots;
       state.player.x = x;
       state.player.y = 0;
       state.blasts = [{ x: 0, y: 0 }];
       playerHits(state, []);
       return state.player.spots;
     };
-    expect(hitAt(CATERPILLAR.blastRadius - 10)).toBe(6);
+    expect(hitAt(CATERPILLAR.blastRadius - 10)).toBe(5);
     expect(hitAt(CATERPILLAR.blastRadius + 40)).toBe(7);
+    // With one spot left, the burst ends the game. The spots do not go under zero.
+    expect(hitAt(0, 1)).toBe(0);
   });
 
   test("do not start a fuse near Seven after the end of the game", () => {

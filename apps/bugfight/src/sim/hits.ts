@@ -131,7 +131,10 @@ export function checkWon(state: GameState, events: SimEvent[]): void {
   events.push({ type: "wave-cleared" });
 }
 
-/** A drop, the body of an enemy (for example the sting of a mosquito) or a burst hurts Seven: he loses one spot. Without spots, the game is lost. */
+/**
+ * A drop or the body of an enemy (for example the sting of a mosquito) hurts Seven: he loses one spot.
+ * A burst costs him more spots. Without spots, the game is lost.
+ */
 export function playerHits(state: GameState, events: SimEvent[]): void {
   const { player } = state;
   if (state.over !== null) return;
@@ -168,7 +171,7 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
 
   // The drop that hit Seven is gone.
   if (drop !== -1) state.drops.splice(drop, 1);
-  player.spots -= 1;
+  player.spots = Math.max(player.spots - (blast ? CATERPILLAR.blastSpots : 1), 0);
   // A hit also costs fire power.
   player.level = Math.max(player.level - CAPSULE.levelLoss, 1);
   player.safeTicks = Math.round(PLAYER.safeSeconds * TICKS_PER_SECOND);
