@@ -16,6 +16,8 @@ test.describe("bugfight", () => {
     test.setTimeout(180_000);
     // This test is about the controls and the weapons. One row of ants is sufficient for it, and it
     // is much less work: the 40 ants of the full wave are about 2400 objects to draw.
+    // A small window too: see the bot test below.
+    await page.setViewportSize({ width: 800, height: 450 });
     await page.goto(releaseUrl("bugfight.html?rows=1"));
     await expect(page.getByRole("heading", { level: 2, name: "Bugfight" })).toBeVisible();
     await expect(page.locator("canvas")).toBeVisible();
@@ -64,6 +66,10 @@ test.describe("bugfight", () => {
     // A wave of one row, as in the first test. The full wave of 40 ants in software took so much of
     // the CI computer that tests of other apps, which run at the same time, were too slow and failed.
     // A unit test lets the bot win the full wave (`src/sim/play.test.ts`).
+    // A small window: WebGL in software draws far fewer pixels. In CI, the game time of a picture has a limit, so
+    // a slow picture slows the game. With the large window, the test needed 2 of its 2 minutes and then failed
+    // on a slow day. The test checks the flow of the game, not the picture.
+    await page.setViewportSize({ width: 800, height: 450 });
     await page.goto(releaseUrl("bugfight.html?bot&level=10&rows=1"));
     await page.getByRole("button", { name: "Start" }).click();
 
