@@ -167,18 +167,23 @@ describe("the rhinoceros beetles", () => {
     expect(events).toContainEqual({ type: "armor-broke", id: beetle.id, x: beetle.x, y: beetle.y });
   });
 
-  test("ram faster without their armor", () => {
-    const rammed = (armor: number): number => {
-      const state = beetleGame();
-      state.player.y = -FIELD.height / 2 + 60;
-      runUntil(state, () => beetlesOf(state).some((beetle) => beetle.state === "ramming"));
-      const beetle = beetlesOf(state).find((one) => one.state === "ramming")!;
+  test("thrust much faster without their armor, and climb faster", () => {
+    const moved = (armor: number, state: "ramming" | "climbing"): number => {
+      const game = beetleGame();
+      game.player.y = -FIELD.height / 2 + 60;
+      runUntil(game, () => beetlesOf(game).some((beetle) => beetle.state === state), 20);
+      const beetle = beetlesOf(game).find((one) => one.state === state)!;
       beetle.armor = armor;
-      const y = beetle.y;
-      run(state, 0.2);
-      return y - beetle.y;
+      const start = { x: beetle.x, y: beetle.y };
+      run(game, 0.1);
+      return Math.hypot(beetle.x - start.x, beetle.y - start.y);
     };
-    expect(rammed(0)).toBeCloseTo(rammed(BEETLE.plateArmor) * BEETLE.angrySpeedUp, 0);
+    expect(moved(0, "ramming")).toBeCloseTo(BEETLE.thrustSpeed * 0.1, 0);
+    expect(moved(BEETLE.plateArmor, "ramming")).toBeCloseTo(BEETLE.ramSpeed * 0.1, 0);
+    expect(moved(0, "climbing")).toBeCloseTo(
+      moved(BEETLE.plateArmor, "climbing") * BEETLE.angrySpeedUp,
+      0,
+    );
   });
 
   test("thrust three times in a burst when they are angry, each thrust short and aimed at Seven again", () => {

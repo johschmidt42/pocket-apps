@@ -131,7 +131,11 @@ export function moveBeetle(state: GameState, beetle: Beetle): void {
     }
     case "ramming": {
       const target = { x: beetle.targetX, y: beetle.targetY };
-      if (!moveTo(beetle, target, speedOf(beetle, BEETLE.ramSpeed))) return;
+      // A heavy ram, or a fast thrust in rage.
+      const step = hasPlates(beetle)
+        ? speedOf(beetle, BEETLE.ramSpeed)
+        : BEETLE.thrustSpeed * TICK_SECONDS;
+      if (!moveTo(beetle, target, step)) return;
       beetle.thrusts -= 1;
       // An angry beetle thrusts again at once, at the new place of Seven.
       if (beetle.thrusts > 0 && state.over === null) {

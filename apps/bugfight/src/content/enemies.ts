@@ -182,7 +182,12 @@ export const BEETLE = {
    */
   angryThrusts: 3,
   thrustReach: 220,
-  thrustWarnSeconds: 0.22,
+  /**
+   * The blink before a thrust, and the speed of a thrust. With a blink of 0.22 second and the speed of a ram, the
+   * burst was too slow for the user: now each thrust takes about 0.23 second in place of 0.46.
+   */
+  thrustWarnSeconds: 0.11,
+  thrustSpeed: 1800,
   angryStuckSeconds: 0.45,
 };
 

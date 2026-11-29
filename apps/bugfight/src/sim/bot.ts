@@ -1,4 +1,4 @@
-import { CATERPILLAR } from "../content/enemies.ts";
+import { BEETLE, CATERPILLAR } from "../content/enemies.ts";
 import type { WeaponName } from "../content/weapons.ts";
 import { hasPlates } from "./beetles.ts";
 import { isFusing } from "./caterpillars.ts";
@@ -31,7 +31,9 @@ const BEETLE_DISTANCE = 150;
  */
 function weaponFor(target: Enemy | undefined, own: WeaponName): WeaponName {
   if (target?.kind === "earwig" && isArmored(target)) return "spray";
-  if (target?.kind === "beetle" && hasPlates(target)) return "seeds";
+  // A beetle: with armor, the gas cannot crack it. Without armor, the bot keeps away from its thrusts, out of
+  // the reach of the gas. Both times, the bot takes the stones.
+  if (target?.kind === "beetle") return "seeds";
   // A bombardier floats high and shoots far: the short gas does not reach it.
   if (target?.kind === "bombardier") return "seeds";
   return own;
@@ -122,13 +124,20 @@ export function createBot(): (state: GameState) => Input {
     // A caterpillar that swells, or a beetle that is stuck or climbs back near the bot: keep away from it,
     // straight away from it. The bot shoots the beetle from a distance.
     for (const enemy of state.enemies) {
+      // An angry beetle thrusts too fast to dodge: while it attacks, the bot keeps out of the reach of its thrusts.
+      const angry =
+        enemy.kind === "beetle" &&
+        (enemy.state === "warning" || enemy.state === "ramming") &&
+        !hasPlates(enemy);
       const beetleNear =
-        enemy.kind === "beetle" && (enemy.state === "stuck" || enemy.state === "climbing");
+        angry ||
+        (enemy.kind === "beetle" && (enemy.state === "stuck" || enemy.state === "climbing"));
       if (!isFusing(enemy) && !beetleNear) continue;
       const dx = player.x - enemy.x;
       const dy = player.y - enemy.y;
       const distance = Math.hypot(dx, dy);
-      const keep = beetleNear ? BEETLE_DISTANCE : CATERPILLAR.blastRadius + BLAST_MARGIN;
+      const beetleKeep = angry ? BEETLE.thrustReach + 80 : BEETLE_DISTANCE;
+      const keep = beetleNear ? beetleKeep : CATERPILLAR.blastRadius + BLAST_MARGIN;
       if (distance < keep) {
         const away = distance < 1 ? { x: 1, y: 0 } : { x: dx / distance, y: dy / distance };
         wantX = player.x + away.x * DODGE_STEP;
