@@ -4,7 +4,7 @@ Bugfight is a shoot 'em up for the PC. A ladybug with the name Seven fights swar
 
 This document holds each design decision and its reason. We decide one topic after the other. We write code only for topics that have a decision.
 
-- **Status:** version 10.0 of the app. It has one wave with a choice of the enemies (ants, mosquitoes, caterpillars, earwigs, rhinoceros beetles, bombardier beetles or all), two weapons with a fire power that grows, the effects, pollen with a score, a cockpit as the display, a choice of two painted backgrounds (a garden or a pond), and English and German texts. Sound and more waves wait: the user wants the demo and its feel complete first.
+- **Status:** version 11.0 of the app. It has one wave with a choice of the enemies (ants, mosquitoes, caterpillars, earwigs, rhinoceros beetles, bombardier beetles or all), two weapons with a fire power that grows, the effects, pollen with a score, a cockpit as the display, a choice of two painted backgrounds (a garden or a pond), a gallery of the figures in 3D, and English and German texts. Sound and more waves wait: the user wants the demo and its feel complete first.
 - **Repository:** pocket-apps is a monorepo of small web apps. Each app is in `apps/<name>` and builds into one HTML file. `AGENTS.md` in the repository root has the rules for apps. Two apps are examples in this document: `attraktor` (a 3D picture with three.js) and `trainingsbuch` (a workout log with animated figures).
 - **Place:** the app is in `apps/bugfight/`. It began as a prototype in `prototypes/bugfight/` on the git branch `prototype/bugfight`. That branch is never merged into `main`. It keeps the tools that the app does not need: the model viewer, the frames tool and the balance tool (see topic 14). Use it as the workshop for new figures, then copy the files of a figure into the app.
 - **Reference game:** the series Chicken Invaders gives the game feel. We use the rules of the genre (waves, free flight, growing fire power). We do not copy names, figures, pictures, sounds or wave layouts. All content of Bugfight is our own.
@@ -461,6 +461,16 @@ Not in the prototype. The rules follow the reference game. The numbers come when
 - The game area has the attribute `lang` of the language. The header of the page around it ("Alle Apps", "Installieren", the theme switch) stays German, as in all apps. In full screen, the player sees only the game.
 - The English words keep the tone of the game: "Seven spots. Zero mercy.", "Seven spots. All gone.", "Victory" and "Game Over".
 - Not translated: the name of the app in the launcher and its short text. They are German, as the launcher is.
+
+### The gallery of the figures (built in version 11.0)
+
+The user asked for a menu item that shows the models in 3D with their motions, "like the model viewer of the prototype, only fitting better". The prototype branch has a model viewer (`viewer.html`) for the work on the figures. The gallery brings this into the game, in its look.
+
+- **The way in:** the button "Figures" ("Figuren") at the right of "Start" on the title. The screen `figures` of the flow (`src/game/flow.ts`); "← Back" at the top left goes back to the title.
+- **The picture:** one figure stands big at the left of the field (it fills about 560 field units), in front of the moving scene. Seven and the enemies of the title are hidden. A motion repeats. A short motion (a shot, a hit, a death) plays again after a rest of 0.7 second in the base motion. The bombardier shows its head first, as on the title. `src/render/gallery-view.ts`.
+- **The panel at the right:** the 7 figures (Seven and the 6 enemies), the name and one or two sentences about what the figure does, its motions as buttons, the speed (0.25×, 0.5×, 1×; 0.5× at the start, as in the prototype), and "Front view". The names of the figures and of the motions are in `src/ui/texts.ts`, in English and German.
+- **Turn:** a drag with the mouse on the free area turns the figure: to the sides without a limit, up and down at most 1.3 radians, so that it never stands on its head. "Front view" turns it back. A new figure starts in the front view.
+- **The state** is pure logic in `src/game/gallery.ts` (figure, motion, speed, turn). The sim does not run, and the gallery does not change the next game.
 
 ## 13. Saving
 

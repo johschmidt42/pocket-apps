@@ -22,6 +22,11 @@ const SHOTS_GERMAN: Record<ShotStones, string> = {
   4: "Vierfachschuss",
 };
 
+/** A list of names by key, for example the names of the figures. The other language must have the same type. */
+function names(list: Record<string, string>): Record<string, string> {
+  return list;
+}
+
 /** All texts of the game in English. English is the default language of the game. */
 const ENGLISH = {
   // The title and the menus.
@@ -35,6 +40,60 @@ const ENGLISH = {
   enemyBeetles: "Rhino Beetles",
   enemyBombardiers: "Bombardiers",
   enemyAll: "All",
+  figures: "Figures",
+  figureMotion: "Motion",
+  figureSpeed: "Speed",
+  frontView: "Front view",
+  back: "Back",
+  dragHint: "Drag with the mouse to turn the figure.",
+  /** The name of each figure in the gallery. */
+  figureNames: names({
+    seven: "Seven",
+    ant: "Flying Ant",
+    mosquito: "Tiger Mosquito",
+    caterpillar: "Caterpillar",
+    earwig: "Earwig",
+    beetle: "Rhino Beetle",
+    bombardier: "Bombardier Beetle",
+  }),
+  /** What each figure does, in one or two sentences. */
+  figureInfos: names({
+    seven:
+      "A seven-spot ladybug with pilot goggles. His spots are his lives, and his weapon sits on his back.",
+    ant: "Flies in a block with the others and spits drops of formic acid.",
+    mosquito: "Aims at Seven in a squad, blinks, and stings in a straight line.",
+    caterpillar: "Drifts down on a silk thread. Near Seven, it swells, blinks and bursts.",
+    earwig:
+      "Its wing covers are its armor. It opens its fans only to sweep across the field, pincers first.",
+    beetle:
+      "Three plates of armor. Without them it gets angry: its back glows red, and it thrusts three times.",
+    bombardier: "Turns its back to Seven and shoots a fan of three hot drops, with a bang.",
+  }),
+  /** The name of each motion of the figures. */
+  motionNames: names({
+    hover: "Hover",
+    spray: "Spray",
+    shoot: "Shoot",
+    reload: "Reload",
+    empty: "Empty tank",
+    win: "Victory",
+    enter: "Fly in",
+    spit: "Spit",
+    aim: "Aim",
+    warn: "Blink",
+    dive: "Sting",
+    fuse: "Fuse",
+    chain: "Chain",
+    cling: "On the stem",
+    crawl: "Crawl",
+    snap: "Snap",
+    sweep: "Sweep",
+    ram: "Ram",
+    stuck: "Dizzy",
+    recoil: "Bang",
+    hit: "Hit",
+    death: "Death",
+  }),
   scene: "Scene",
   sceneGarden: "Garden",
   scenePond: "Pond",
@@ -104,6 +163,59 @@ const GERMAN: Texts = {
   enemyBeetles: "Nashornkäfer",
   enemyBombardiers: "Bombardierkäfer",
   enemyAll: "Alle",
+  figures: "Figuren",
+  figureMotion: "Bewegung",
+  figureSpeed: "Tempo",
+  frontView: "Vorderansicht",
+  back: "Zurück",
+  dragHint: "Mit der Maus ziehen: die Figur dreht sich.",
+  figureNames: {
+    seven: "Seven",
+    ant: "Flugameise",
+    mosquito: "Tigermücke",
+    caterpillar: "Raupe",
+    earwig: "Ohrwurm",
+    beetle: "Nashornkäfer",
+    bombardier: "Bombardierkäfer",
+  },
+  figureInfos: {
+    seven:
+      "Ein Siebenpunkt-Marienkäfer mit Fliegerbrille. Seine Punkte sind seine Leben, seine Waffe sitzt auf seinem Rücken.",
+    ant: "Fliegt mit den anderen im Block und spuckt Tropfen aus Ameisensäure.",
+    mosquito: "Zielt im Trupp auf Seven, blinkt und sticht in gerader Linie zu.",
+    caterpillar:
+      "Schwebt an einem Seidenfaden herab. Nahe bei Seven schwillt sie an, blinkt und platzt.",
+    earwig:
+      "Seine Flügeldecken sind sein Panzer. Die Fächer öffnet er nur für den Flug quer über das Feld, Zange voran.",
+    beetle:
+      "Drei Panzerplatten. Ohne sie wird er wütend: sein Rücken glüht rot, und er stößt dreimal zu.",
+    bombardier:
+      "Dreht Seven den Rücken zu und schießt mit einem Knall einen Fächer aus drei heißen Tropfen.",
+  },
+  motionNames: {
+    hover: "Schweben",
+    spray: "Sprühen",
+    shoot: "Schuss",
+    reload: "Nachladen",
+    empty: "Tank leer",
+    win: "Sieg",
+    enter: "Einfliegen",
+    spit: "Spucken",
+    aim: "Zielen",
+    warn: "Blinken",
+    dive: "Stechen",
+    fuse: "Zünden",
+    chain: "Kette",
+    cling: "Am Halm",
+    crawl: "Krabbeln",
+    snap: "Zwicken",
+    sweep: "Angriff",
+    ram: "Rammen",
+    stuck: "Benommen",
+    recoil: "Knall",
+    hit: "Treffer",
+    death: "Tod",
+  },
   scene: "Szene",
   sceneGarden: "Garten",
   scenePond: "Teich",

@@ -295,6 +295,42 @@ describe("the game", () => {
     expect(view.setScene).toHaveBeenCalledOnce();
   });
 
+  it("opens the gallery of the figures from the title, shows the chosen figure big, and goes back", async () => {
+    const { game, view } = setup();
+    const lastMoment = () => view.update.mock.lastCall![1];
+    // Only on the title: the gallery changes nothing on other screens.
+    game.chooseFigure("beetle");
+    expect(game.info().gallery.figure).toBe("seven");
+
+    game.openFigures();
+    expect(game.info().screen).toBe("figures");
+    await vi.waitFor(() => {
+      expect(lastMoment().gallery?.figure.name).toBe("seven");
+    });
+    // The title shows no enemies in the gallery.
+    expect(lastMoment().showcase).toEqual([]);
+
+    game.chooseFigure("beetle");
+    game.chooseMotion("ram");
+    game.setGallerySpeed(0.25);
+    game.turnFigure(100, 0);
+    await vi.waitFor(() => {
+      expect(lastMoment().gallery).toMatchObject({ motion: "ram", speed: 0.25, turnY: 1 });
+    });
+    expect(game.info().gallery).toMatchObject({ figure: "beetle", motion: "ram", speed: 0.25 });
+    game.frontView();
+    expect(game.info().gallery).toMatchObject({ turnX: 0, turnY: 0 });
+
+    game.quit();
+    expect(game.info().screen).toBe("title");
+    await vi.waitFor(() => {
+      expect(lastMoment().gallery).toBeUndefined();
+    });
+    // Away from the gallery, a turn changes nothing.
+    game.turnFigure(100, 0);
+    expect(game.info().gallery.turnY).toBe(0);
+  });
+
   it("starts with the scene of the option", () => {
     const { game, createView } = setup({ scene: "pond" });
     expect(createView).toHaveBeenCalledWith(expect.any(HTMLElement), "pond");

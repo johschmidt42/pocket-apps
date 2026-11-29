@@ -25,6 +25,9 @@ import {
   type GameState,
   type Mosquito,
 } from "../sim/state.ts";
+import { beetle } from "../models/beetle.ts";
+import { bombardier } from "../models/bombardier.ts";
+import type { Figure } from "../models/model.ts";
 import { step } from "../sim/step.ts";
 import { webglViewFactory, type View } from "./view.ts";
 
@@ -520,6 +523,51 @@ describe("the picture of the game", () => {
     show(view, state, 0.05);
     const drop = scene.getObjectByName("drops")!.children[0]!;
     expect(Math.abs(Math.sin(drop.rotation.z))).toBeCloseTo(1, 5);
+    view.dispose();
+  });
+
+  it("shows one figure big in the gallery, in place of Seven, turned by the mouse", () => {
+    const { view, scene } = createView();
+    const state = createState();
+    const gallery = (figure: Figure, motion: string, seconds: number, turnY = 0) => {
+      view.update(state, {
+        seconds,
+        alpha: 1,
+        events: [],
+        hitAreas: false,
+        gallery: { figure, motion, speed: 1, turnX: 0, turnY },
+      });
+    };
+    /** True if the part and all the parts over it are visible. */
+    const visible = (part: Object3D | null | undefined): boolean =>
+      part === undefined || part === null ? true : part.visible && visible(part.parent);
+    // Seven is the only figure with a tank.
+    const seven = () => scene.getObjectByName("tank");
+    show(view, state, 0.1);
+    expect(seven()).toBeDefined();
+    gallery(beetle, "hover", 0.1, 0.8);
+    const shown = scene.getObjectByName("gallery")!;
+    expect(shown.children).toHaveLength(1);
+    const figure = shown.children[0]!;
+    // Big: much larger than in the game.
+    expect(figure.scale.x).toBeGreaterThan(3);
+    expect(figure.rotation.y).toBeCloseTo(0.8, 5);
+    expect(visible(seven())).toBe(false);
+
+    // A short motion (the hit) plays, rests in the base motion, and plays again.
+    gallery(beetle, "hit", 0.1);
+    gallery(beetle, "hit", 0.5);
+    gallery(beetle, "hit", 0.8);
+    gallery(beetle, "hit", 0.1);
+    // Another figure takes the place of the first one. The bombardier shows its head first.
+    gallery(bombardier, "hover", 0.1);
+    expect(shown.children).toHaveLength(1);
+    expect(shown.children[0]!.rotation.z).toBeCloseTo(Math.PI, 5);
+
+    // Without the gallery, the figure goes away, and Seven shows again.
+    show(view, state, 0.1);
+    expect(shown.children).toHaveLength(0);
+    expect(visible(seven())).toBe(true);
     view.dispose();
   });
 

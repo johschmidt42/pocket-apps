@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { saveLanguage } from "@pocket-apps/core/language";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { App } from "./app.tsx";
 import type { View, ViewFactory } from "./render/view.ts";
 
@@ -164,6 +164,60 @@ describe("bugfight", () => {
 
     await user.keyboard("{F1}");
     expect(screen.queryByRole("complementary", { name: "Debug" })).not.toBeInTheDocument();
+  });
+
+  it("shows the figures of the game in 3D, with their motions, and goes back to the title", async () => {
+    // jsdom has no pointer capture. The drag on the figure needs it: this test gives it, and removes it at its end.
+    Object.defineProperty(HTMLElement.prototype, "setPointerCapture", {
+      value: vi.fn(),
+      configurable: true,
+    });
+    onTestFinished(() => {
+      Reflect.deleteProperty(HTMLElement.prototype, "setPointerCapture");
+    });
+    const { user, views } = setup();
+    await user.click(await screen.findByRole("button", { name: "Figures" }));
+    expect(await screen.findByRole("heading", { name: "Figures" })).toBeVisible();
+    // Seven is first, with his motions.
+    expect(screen.getByRole("radio", { name: "Seven" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Spray" })).toBeVisible();
+
+    await user.click(screen.getByRole("radio", { name: "Rhino Beetle" }));
+    expect(screen.getByText(/Three plates of armor/)).toBeVisible();
+    await user.click(screen.getByRole("radio", { name: "Ram" }));
+    await user.click(screen.getByRole("radio", { name: "0.25×" }));
+    await user.click(screen.getByRole("radio", { name: "Ram" }));
+    expect(screen.getByRole("radio", { name: "Ram" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "0.25×" })).toBeChecked();
+    await vi.waitFor(() => {
+      const moment = views[0]!.update.mock.lastCall![1];
+      expect(moment.gallery).toMatchObject({ motion: "ram", speed: 0.25 });
+      expect(moment.gallery?.figure.name).toBe("beetle");
+    });
+
+    // A drag on the free area turns the figure. "Front view" turns it back.
+    const area = screen.getByTestId("figure-turn");
+    await user.pointer([
+      { keys: "[MouseLeft>]", target: area, coords: { clientX: 100, clientY: 100 } },
+      { target: area, coords: { clientX: 200, clientY: 100 } },
+      { keys: "[/MouseLeft]", target: area },
+      { target: area, coords: { clientX: 300, clientY: 100 } },
+    ]);
+    await vi.waitFor(() => {
+      expect(views[0]!.update.mock.lastCall![1].gallery?.turnY).toBeCloseTo(1, 5);
+    });
+    await user.click(screen.getByRole("button", { name: "Front view" }));
+    await vi.waitFor(() => {
+      expect(views[0]!.update.mock.lastCall![1].gallery?.turnY).toBe(0);
+    });
+
+    // German names, and back to the title.
+    await user.click(screen.getByRole("radio", { name: "DE – Deutsch" }));
+    expect(screen.getByRole("radio", { name: "Nashornkäfer" })).toBeChecked();
+    await user.click(screen.getByRole("button", { name: "← Zurück" }));
+    expect(await screen.findByRole("button", { name: "Start" })).toBeVisible();
+    // The browser keeps the language: the next tests start in English again.
+    await user.click(screen.getByRole("radio", { name: "EN – English" }));
   });
 
   it("lets the player choose the enemies on the title", async () => {

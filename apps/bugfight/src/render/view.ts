@@ -1,4 +1,5 @@
 import { supportsWebGL2 } from "@pocket-apps/core/webgl";
+import { Group } from "three";
 import type { EnemyKindName } from "../content/enemies.ts";
 import type { SceneName } from "../content/scenes.ts";
 import type { SimEvent } from "../sim/events.ts";
@@ -9,6 +10,7 @@ import { createDebugOverlay } from "./debug-overlay.ts";
 import { createDropsView } from "./drops-view.ts";
 import { createEffects } from "./effects.ts";
 import { createEnemiesView } from "./enemies-view.ts";
+import { createGalleryView, type GalleryShot } from "./gallery-view.ts";
 import { createGasView } from "./gas-view.ts";
 import { addLights } from "./lights.ts";
 import { createPlayerView } from "./player-view.ts";
@@ -29,6 +31,8 @@ export type Moment = {
   hitAreas: boolean;
   /** The title screen shows the enemies of the next game: these kinds. Without it, the picture shows none. */
   showcase?: EnemyKindName[];
+  /** The gallery of the figures shows this figure, big, in place of Seven. Without it, the picture shows the game. */
+  gallery?: GalleryShot;
 };
 
 /** The picture of the game. It reads the state of the sim and never changes it. */
@@ -74,7 +78,11 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const debug = createDebugOverlay();
   const showcase = createShowcaseView();
   const blasts = createBlastView();
+  const gallery = createGalleryView();
+  const playerHolder = new Group();
+  playerHolder.add(player.object);
   stage.scene.add(
+    gallery.object,
     background.object,
     gas.object,
     enemies.object,
@@ -84,7 +92,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
     seeds.object,
     loot.object,
     effects.particles.object,
-    player.object,
+    playerHolder,
     debug.object,
   );
 
@@ -100,6 +108,10 @@ function createView(container: HTMLElement, scene: SceneName): View {
       seeds.update(state.seeds, moment.alpha);
       loot.update(state.loot, moment.alpha, moment.seconds);
       player.update(state.player, moment.seconds, moment.events);
+      // In the gallery, the big figure takes the place of Seven. The holder hides Seven: the picture of Seven
+      // keeps its own visibility for his blink and his death.
+      gallery.update(moment.gallery ?? null, moment.seconds);
+      playerHolder.visible = moment.gallery === undefined;
       effects.update(state, moment.events, moment.seconds);
       const shake = effects.shake();
       stage.setCameraOffset(shake.x, shake.y);
@@ -125,6 +137,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
       gas.dispose();
       enemies.dispose();
       showcase.dispose();
+      gallery.dispose();
       blasts.dispose();
       drops.dispose();
       seeds.dispose();

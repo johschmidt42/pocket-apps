@@ -11,6 +11,7 @@ import { SceneChoiceSwitch } from "./scene-choice.tsx";
 import { LevelToast } from "./level-toast.tsx";
 import { PauseScreen } from "./pause-screen.tsx";
 import { Score } from "./score.tsx";
+import { FiguresScreen } from "./figures-screen.tsx";
 import { TitleScreen } from "./title-screen.tsx";
 
 /** All that lies on top of the picture: the displays, the screen of the game flow and the debug panel. */
@@ -49,10 +50,12 @@ export function Overlay({
     };
   }, [game]);
 
+  // The displays of the game show in a game, not on the title and not in the gallery of the figures.
+  const inGame = info.screen !== "title" && info.screen !== "figures";
   return (
     <>
-      {info.screen !== "title" && <Hud hud={info.hud} />}
-      {info.screen !== "title" && <Score score={info.hud.score} />}
+      {inGame && <Hud hud={info.hud} />}
+      {inGame && <Score score={info.hud.score} />}
       {/* Only in a running game: a new game sets the level back, and that is no loss. */}
       {(info.screen === "playing" || info.screen === "paused") && (
         <LevelToast level={info.hud.level} weapon={info.hud.weapon} />
@@ -62,6 +65,18 @@ export function Overlay({
           enemies={info.enemies}
           onEnemiesChange={game.setEnemies}
           onStart={game.start}
+          onFigures={game.openFigures}
+        />
+      )}
+      {info.screen === "figures" && (
+        <FiguresScreen
+          gallery={info.gallery}
+          onFigure={game.chooseFigure}
+          onMotion={game.chooseMotion}
+          onSpeed={game.setGallerySpeed}
+          onTurn={game.turnFigure}
+          onFront={game.frontView}
+          onBack={game.quit}
         />
       )}
       {info.screen === "paused" && <PauseScreen onResume={game.resume} onQuit={game.quit} />}

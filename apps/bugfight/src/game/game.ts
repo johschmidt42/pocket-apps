@@ -12,6 +12,16 @@ import { isOneOf } from "@pocket-apps/core/one-of";
 import { step } from "../sim/step.ts";
 import { createControls, type PointerMode } from "./controls.ts";
 import { nextScreen, type FlowEvent, type Screen } from "./flow.ts";
+import {
+  chooseFigure,
+  chooseMotion,
+  createGallery,
+  figureOf,
+  frontView,
+  turnBy,
+  type Gallery,
+  type GallerySpeed,
+} from "./gallery.ts";
 import { createLoop } from "./loop.ts";
 
 /** Numbers for the debug panel. */
@@ -59,6 +69,8 @@ export type GameInfo = {
   enemies: EnemyChoice;
   /** The scene behind the fight. The player chooses it on the title screen. */
   scene: SceneName;
+  /** The gallery of the figures: the figure, its motion and the speed. */
+  gallery: Gallery;
   hud: Hud;
   stats: Stats;
 };
@@ -78,6 +90,15 @@ export type Game = {
   setEnemies: (enemies: EnemyChoice) => void;
   /** Chooses the scene. Only on the title screen. The background changes at once. */
   setScene: (scene: SceneName) => void;
+  /** Opens the gallery of the figures. Only on the title screen. `quit()` goes back to the title. */
+  openFigures: () => void;
+  /** The gallery: shows another figure, plays another motion, sets the speed of the motions. */
+  chooseFigure: (name: string) => void;
+  chooseMotion: (name: string) => void;
+  setGallerySpeed: (speed: GallerySpeed) => void;
+  /** The gallery: turns the figure by a move of the mouse, in pixels, or back to the front view. */
+  turnFigure: (dx: number, dy: number) => void;
+  frontView: () => void;
   toggleDebug: () => void;
   setHitAreas: (visible: boolean) => void;
   setTimeFactor: (factor: number) => void;
@@ -196,6 +217,7 @@ export function createGame(
   const listeners = new Set<() => void>();
 
   let screen: Screen = "title";
+  let gallery = createGallery();
   let debug = options.debug ?? false;
   let hitAreas = options.hitAreas ?? false;
   let picturesPerSecond = 0;
@@ -230,6 +252,7 @@ export function createGame(
     timeFactor: debugFactor,
     enemies,
     scene,
+    gallery,
     hud: readHud(),
     stats: {
       picturesPerSecond,
@@ -252,6 +275,12 @@ export function createGame(
   const publishHud = () => {
     // The displays are a few numbers. The text of the two objects says if one of them changed.
     if (JSON.stringify(readHud()) !== JSON.stringify(info.hud)) publish();
+  };
+  /** A change in the gallery. Only on the screen of the figures. */
+  const changeGallery = (next: Gallery) => {
+    if (screen !== "figures") return;
+    gallery = next;
+    publish();
   };
   /** Returns true if the event changed the screen. */
   function change(event: FlowEvent): boolean {
@@ -276,9 +305,26 @@ export function createGame(
     alpha = 1;
   };
   const update = (seconds: number, events: SimEvent[]) => {
-    // The title screen shows the enemies that the player chose.
+    // The title screen shows the enemies that the player chose. The gallery shows one figure big.
     const showcase = screen === "title" ? KINDS_OF[enemies] : [];
-    view.update(state, { seconds, alpha, events, hitAreas, showcase });
+    const shot =
+      screen === "figures"
+        ? {
+            figure: figureOf(gallery),
+            motion: gallery.motion,
+            speed: gallery.speed,
+            turnX: gallery.turnX,
+            turnY: gallery.turnY,
+          }
+        : undefined;
+    view.update(state, {
+      seconds,
+      alpha,
+      events,
+      hitAreas,
+      showcase,
+      ...(shot === undefined ? {} : { gallery: shot }),
+    });
   };
 
   let handle = 0;
@@ -374,6 +420,25 @@ export function createGame(
       scene = next;
       view.setScene(scene);
       publish();
+    },
+    openFigures() {
+      change("figures");
+    },
+    chooseFigure(name) {
+      changeGallery(chooseFigure(gallery, name));
+    },
+    chooseMotion(name) {
+      changeGallery(chooseMotion(gallery, name));
+    },
+    setGallerySpeed(speed) {
+      changeGallery({ ...gallery, speed });
+    },
+    turnFigure(dx, dy) {
+      // The turn changes no display: the picture reads it at the next frame.
+      if (screen === "figures") gallery = turnBy(gallery, dx, dy);
+    },
+    frontView() {
+      changeGallery(frontView(gallery));
     },
     toggleDebug() {
       debug = !debug;
