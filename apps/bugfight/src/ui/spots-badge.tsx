@@ -1,5 +1,6 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { PLAYER } from "../content/tuning.ts";
+import { useTexts } from "./texts.ts";
 
 /**
  * The places of the 7 spots on the small ladybug, in the order in which Seven loses them:
@@ -22,12 +23,13 @@ const FEW_SPOTS = 2;
  * Each spot on his back is one life. A lost spot is only a pale mark.
  */
 export function SpotsBadge({ spots }: { spots: number }) {
+  const texts = useTexts();
   const lost = PLAYER.spots - spots;
   return (
     <svg
       viewBox="0 0 100 100"
       role="img"
-      aria-label={`Leben: ${String(spots)} von ${String(PLAYER.spots)} Punkten`}
+      aria-label={texts.lives(spots, PLAYER.spots)}
       // The badge pulses when Seven has few lives left.
       className={cn("size-[5.4cqw] shrink-0", spots <= FEW_SPOTS && "animate-pulse")}
     >

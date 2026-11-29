@@ -1,5 +1,6 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { SEED_SHOOTER } from "../content/weapons.ts";
+import { useTexts } from "./texts.ts";
 
 /** The drum has two rings of chambers. The outer ring has two of three chambers. Seven empties it first. */
 const OUTER = Math.ceil((SEED_SHOOTER.seeds * 2) / 3);
@@ -20,12 +21,13 @@ const CHAMBERS = Array.from({ length: SEED_SHOOTER.seeds }, (_, index) => {
  * empty, it spins.
  */
 export function DrumGauge({ seeds, locked }: { seeds: number; locked: boolean }) {
+  const texts = useTexts();
   const shot = SEED_SHOOTER.seeds - seeds;
   return (
     <svg
       viewBox="0 0 100 100"
       role="img"
-      aria-label={`Kerne: ${String(seeds)} von ${String(SEED_SHOOTER.seeds)}`}
+      aria-label={texts.seedsLeft(seeds, SEED_SHOOTER.seeds)}
       className={cn("size-[5.4cqw] shrink-0", locked && "animate-spin")}
     >
       <circle

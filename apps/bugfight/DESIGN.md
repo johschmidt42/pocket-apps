@@ -4,7 +4,7 @@ Bugfight is a shoot 'em up for the PC. A ladybug with the name Seven fights swar
 
 This document holds each design decision and its reason. We decide one topic after the other. We write code only for topics that have a decision.
 
-- **Status:** version 4.0 of the app. It has one wave, two weapons with a fire power that grows, the effects, pollen with a score, a cockpit as the display, and a painted garden as the background. Sound and more waves wait: the user wants the demo and its feel complete first.
+- **Status:** version 5.0 of the app. It has one wave, two weapons with a fire power that grows, the effects, pollen with a score, a cockpit as the display, a painted garden as the background, and English and German texts. Sound and more waves wait: the user wants the demo and its feel complete first.
 - **Repository:** pocket-apps is a monorepo of small web apps. Each app is in `apps/<name>` and builds into one HTML file. `AGENTS.md` in the repository root has the rules for apps. Two apps are examples in this document: `attraktor` (a 3D picture with three.js) and `trainingsbuch` (a workout log with animated figures).
 - **Place:** the app is in `apps/bugfight/`. It began as a prototype in `prototypes/bugfight/` on the git branch `prototype/bugfight`. That branch is never merged into `main`. It keeps the tools that the app does not need: the model viewer, the frames tool and the balance tool (see topic 14). Use it as the workshop for new figures, then copy the files of a figure into the app.
 - **Reference game:** the series Chicken Invaders gives the game feel. We use the rules of the genre (waves, free flight, growing fire power). We do not copy names, figures, pictures, sounds or wave layouts. All content of Bugfight is our own.
@@ -333,14 +333,24 @@ Not in the prototype. The rules follow the reference game. The numbers come when
 - The displays during the game are HTML and SVG on top of the picture. They give sharp text and shapes at each size.
 - **The cockpit** at the bottom left (the user asked for a display that is "much cooler", and gave the design to us). It has three instruments in place of bars and dots:
   - A small ladybug with pilot goggles, seen from above. Its spots are the lives: a lost spot is only a pale mark, in the same order as on the figure. With two spots or fewer, it pulses.
-  - The gauge of the weapon that Seven carries. For the gas, a round pressure gauge with a needle and a red zone, as on a real gas bottle: red and pulsing with the word "LEER" while the tank is locked. For the "Kernspucker", the drum of a revolver from the front with one chamber per stone: it turns one chamber with each shot, and it spins while it fills again. Under the gauge are the two weapons with their keys, the carried one bright.
+  - The gauge of the weapon that Seven carries. For the gas, a round pressure gauge with a needle and a red zone, as on a real gas bottle: red and pulsing with the word "EMPTY" ("LEER") while the tank is locked. For the "Kernspucker", the drum of a revolver from the front with one chamber per stone: it turns one chamber with each shot, and it spins while it fills again. Under the gauge are the two weapons with their keys, the carried one bright.
   - The level of the fire power: a big number and ten slanted stripes, as on a uniform. With the "Kernspucker", the stripes of the levels 4, 7 and 10 are taller: these levels add a stone to each shot.
 - **The score** at the top left: a golden grain and the number, which pops when it changes.
 - The gauges are our own SVG pictures, as a chart is. `packages/ui` has a progress bar, but no gauge with a needle and no drum.
 - React draws them. They change only when a value changes, not at each picture.
 - The player also sees the spots on the back of Seven.
-- Screens: a title with the button "Start", a pause, and "won" and "lost" with the buttons "Nochmal" and "Hauptmenü". The Enter key does the same as the main button of a screen. The text on the screen is German.
-- A button in the top right corner of the field puts the page into full screen. It is not there during the game, because the browser keeps the mouse pointer then.
+- Screens: a title with the button "Start", a pause, and "won" and "lost" with the buttons "Play again" and "Main menu". The Enter key does the same as the main button of a screen.
+- Two buttons in the top right corner of the field: the language ("EN" and "DE") and the full screen. They are on all screens of the menus, not during the game, because the browser keeps the mouse pointer then.
+
+### Languages (built in version 5.0)
+
+- The user asked for English and German, with a switch in the menu and English as the default.
+- All texts of the game are in `src/ui/texts.ts`: one object for each language with the same keys. TypeScript makes sure that German has each text that English has. A text with a number is a function, for example `lives(spots, all)`.
+- The components get the texts with `useTexts()` (a React context). A component alone, as in a unit test, gets English.
+- `@pocket-apps/core/language` keeps the choice in the browser, as the theme. Thus the game starts in the language of the last game. Without storage, it starts in English.
+- The game area has the attribute `lang` of the language. The header of the page around it ("Alle Apps", "Installieren", the theme switch) stays German, as in all apps. In full screen, the player sees only the game.
+- The English words keep the tone of the game: "Seven spots. Zero mercy.", "Seven spots. All gone.", "Victory" and "Game Over".
+- Not translated: the name of the app in the launcher and its short text. They are German, as the launcher is.
 
 ## 13. Saving
 

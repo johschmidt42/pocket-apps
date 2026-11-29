@@ -1,5 +1,6 @@
 import { MAX_LEVEL } from "../content/tuning.ts";
 import { seedsOf, type WeaponName } from "../content/weapons.ts";
+import { useTexts } from "./texts.ts";
 
 const LEVELS = Array.from({ length: MAX_LEVEL }, (_, index) => index + 1);
 /** The width of one stripe with its gap, in the units of the picture. */
@@ -16,14 +17,15 @@ function addsStone(level: number): boolean {
  * are taller. Thus the player sees the next big step.
  */
 export function LevelStripes({ level, weapon }: { level: number; weapon: WeaponName }) {
+  const texts = useTexts();
   return (
     <div
       role="img"
-      aria-label={`Feuerkraft: Stufe ${String(level)} von ${String(MAX_LEVEL)}`}
+      aria-label={texts.firePower(level, MAX_LEVEL)}
       className="flex flex-col gap-[0.2cqw]"
     >
       <p className="flex items-baseline gap-[0.5cqw] leading-none">
-        <span className="text-[1.1cqw] tracking-widest text-[#b9c4b0]">Stufe</span>
+        <span className="text-[1.1cqw] tracking-widest text-[#b9c4b0]">{texts.level}</span>
         <span className="bg-[linear-gradient(180deg,#fff9c9,#ffd83a_45%,#ff7a1a)] bg-clip-text pr-[0.15em] text-[2.8cqw] text-transparent italic">
           {level}
         </span>

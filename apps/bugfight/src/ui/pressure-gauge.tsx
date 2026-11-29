@@ -1,4 +1,5 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
+import { useTexts } from "./texts.ts";
 
 /** The scale of the gauge goes from this angle to the same angle on the other side. 0 degrees is up. */
 const SWEEP_DEGREES = 130;
@@ -27,11 +28,12 @@ function arc(from: number, to: number): string {
  * While the tank is locked after it was empty, the gauge is red and pulses.
  */
 export function PressureGauge({ pressure, locked }: { pressure: number; locked: boolean }) {
+  const texts = useTexts();
   return (
     <svg
       viewBox="0 0 100 100"
       role="progressbar"
-      aria-label="Druck im Tank"
+      aria-label={texts.tankPressure}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={pressure}
@@ -56,7 +58,7 @@ export function PressureGauge({ pressure, locked }: { pressure: number; locked: 
         />
       ))}
       <text x="50" y="82" textAnchor="middle" fontSize="13" fill={locked ? "#ff5a4a" : "#b9c4b0"}>
-        {locked ? "LEER" : "GAS"}
+        {locked ? texts.gaugeEmpty : texts.gaugeGas}
       </text>
       <g transform={`rotate(${angleOf(pressure).toFixed(1)} 50 50)`}>
         <path d="M 50 58 L 50 17" stroke="#f4f7ee" strokeWidth="4.5" strokeLinecap="round" />

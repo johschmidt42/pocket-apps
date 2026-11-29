@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { saveLanguage } from "@pocket-apps/core/language";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "./app.tsx";
 import type { View, ViewFactory } from "./render/view.ts";
 
@@ -60,7 +61,7 @@ function setup(options: { supported?: boolean } = {}) {
 }
 
 const lives = (count: number) =>
-  screen.findByRole("img", { name: `Leben: ${String(count)} von 7 Punkten` });
+  screen.findByRole("img", { name: `Lives: ${String(count)} of 7 spots` });
 
 describe("bugfight", () => {
   it("shows the header of the app and the title of the game", async () => {
@@ -77,7 +78,7 @@ describe("bugfight", () => {
     await user.click(await screen.findByRole("button", { name: "Start" }));
     expect(await lives(7)).toBeVisible();
     // Seven starts with the "Kernspucker".
-    expect(screen.getByRole("img", { name: "Kerne: 24 von 24" })).toBeVisible();
+    expect(screen.getByRole("img", { name: "Seeds: 24 of 24" })).toBeVisible();
     expect(screen.getByLabelText("Pollen: 0")).toBeVisible();
     expect(screen.queryByRole("heading", { name: "Bugfight" })).not.toBeInTheDocument();
   });
@@ -90,7 +91,7 @@ describe("bugfight", () => {
 
     await user.keyboard("{Escape}");
     expect(await screen.findByRole("heading", { level: 2, name: "Pause" })).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Weiter" }));
+    await user.click(screen.getByRole("button", { name: "Resume" }));
     await waitFor(() => {
       expect(screen.queryByRole("heading", { name: "Pause" })).not.toBeInTheDocument();
     });
@@ -101,7 +102,7 @@ describe("bugfight", () => {
     const { user } = setup();
     await user.click(await screen.findByRole("button", { name: "Start" }));
     await user.keyboard("{Escape}");
-    await user.click(await screen.findByRole("button", { name: "Hauptmenü" }));
+    await user.click(await screen.findByRole("button", { name: "Main menu" }));
     expect(await screen.findByRole("heading", { name: "Bugfight" })).toBeVisible();
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
   });
@@ -110,7 +111,7 @@ describe("bugfight", () => {
     const { user } = setup();
     await user.click(await screen.findByRole("button", { name: "Start" }));
     await user.keyboard("{Escape}");
-    (await screen.findByRole("button", { name: "Hauptmenü" })).focus();
+    (await screen.findByRole("button", { name: "Main menu" })).focus();
     await user.keyboard("{Enter}");
     expect(await screen.findByRole("heading", { name: "Bugfight" })).toBeVisible();
   });
@@ -120,10 +121,10 @@ describe("bugfight", () => {
     await user.click(await screen.findByRole("button", { name: "Start" }));
     await lives(7);
     await user.keyboard("2");
-    expect(await screen.findByRole("progressbar", { name: "Druck im Tank" })).toBeVisible();
-    expect(screen.queryByRole("img", { name: /^Kerne/ })).not.toBeInTheDocument();
+    expect(await screen.findByRole("progressbar", { name: "Tank pressure" })).toBeVisible();
+    expect(screen.queryByRole("img", { name: /^Seeds/ })).not.toBeInTheDocument();
     await user.keyboard("1");
-    expect(await screen.findByRole("img", { name: "Kerne: 24 von 24" })).toBeVisible();
+    expect(await screen.findByRole("img", { name: "Seeds: 24 of 24" })).toBeVisible();
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
   });
 
@@ -133,13 +134,13 @@ describe("bugfight", () => {
     expect(screen.queryByRole("complementary", { name: "Debug" })).not.toBeInTheDocument();
     await user.keyboard("#");
     const panel = await screen.findByRole("complementary", { name: "Debug" });
-    expect(panel).toHaveTextContent("Gegner40");
-    expect(panel).toHaveTextContent("Mauszeigerfrei");
+    expect(panel).toHaveTextContent("Enemies40");
+    expect(panel).toHaveTextContent("Mouse pointerfree");
 
-    const immortal = screen.getByRole("checkbox", { name: "Unverwundbar" });
+    const immortal = screen.getByRole("checkbox", { name: "Immortal" });
     await user.click(immortal);
     expect(immortal).toBeChecked();
-    const areas = screen.getByRole("checkbox", { name: "Trefferzonen zeigen" });
+    const areas = screen.getByRole("checkbox", { name: "Show hit areas" });
     await user.click(areas);
     expect(areas).toBeChecked();
 
@@ -150,7 +151,7 @@ describe("bugfight", () => {
     expect(screen.getByRole("button", { name: "7" })).toHaveAttribute("aria-pressed", "true");
 
     // A single tick is only possible in the pause.
-    const tick = screen.getByRole("button", { name: "Ein Tick weiter" });
+    const tick = screen.getByRole("button", { name: "One tick forward" });
     expect(tick).toBeDisabled();
     await user.click(screen.getByRole("button", { name: "Start" }));
     await user.keyboard("{Escape}");
@@ -170,12 +171,12 @@ describe("bugfight", () => {
     expect(await screen.findByRole("complementary", { name: "Debug" })).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Start" }));
     expect(await lives(3)).toBeVisible();
-    expect(screen.getByRole("progressbar", { name: "Druck im Tank" })).toBeVisible();
+    expect(screen.getByRole("progressbar", { name: "Tank pressure" })).toBeVisible();
   });
 
   it("shows a message in a browser with no WebGL 2", () => {
     const { views } = setup({ supported: false });
-    expect(screen.getByText("Das Spiel braucht WebGL 2")).toBeVisible();
+    expect(screen.getByText("The game needs WebGL 2")).toBeVisible();
     expect(screen.queryByRole("button", { name: "Start" })).not.toBeInTheDocument();
     expect(views).toHaveLength(0);
   });
@@ -188,31 +189,85 @@ describe("bugfight", () => {
   });
 });
 
+describe("the language", () => {
+  afterEach(() => {
+    // Back to the default language for the next test.
+    saveLanguage("en");
+  });
+
+  it("speaks English first, and German after a click on DE, also after a new start", async () => {
+    const { user, unmount } = setup();
+    const english = await screen.findByRole("radio", { name: "English" });
+    expect(english).toBeChecked();
+    expect(screen.getByRole("main")).toHaveAttribute("lang", "en");
+    expect(screen.getByText("Seven spots. Zero mercy.")).toBeVisible();
+
+    await user.click(screen.getByRole("radio", { name: "Deutsch" }));
+    expect(screen.getByRole("radio", { name: "Deutsch" })).toBeChecked();
+    expect(screen.getByRole("main")).toHaveAttribute("lang", "de");
+    expect(screen.getByText("Sieben Punkte. Null Gnade.")).toBeVisible();
+    expect(screen.getByRole("radiogroup", { name: "Sprache" })).toBeVisible();
+
+    // A click on the language that is already on changes nothing.
+    await user.click(screen.getByRole("radio", { name: "Deutsch" }));
+    expect(screen.getByRole("radio", { name: "Deutsch" })).toBeChecked();
+
+    // The browser remembers the choice.
+    unmount();
+    setup();
+    expect(await screen.findByRole("radio", { name: "Deutsch" })).toBeChecked();
+    expect(screen.getByText("Sieben Punkte. Null Gnade.")).toBeVisible();
+  });
+
+  it("shows the displays of the game in German", async () => {
+    const { user } = setup();
+    await user.click(await screen.findByRole("radio", { name: "Deutsch" }));
+    await user.click(screen.getByRole("button", { name: "Start" }));
+    expect(await screen.findByRole("img", { name: "Leben: 7 von 7 Punkten" })).toBeVisible();
+    expect(screen.getByRole("img", { name: "Kerne: 24 von 24" })).toBeVisible();
+    expect(screen.getByRole("img", { name: "Feuerkraft: Stufe 1 von 10" })).toBeVisible();
+    // In the game, the browser keeps the mouse pointer: the language switch is not there.
+    expect(screen.queryByRole("radiogroup", { name: "Sprache" })).not.toBeInTheDocument();
+
+    await user.keyboard("{Escape}");
+    expect(await screen.findByRole("button", { name: "Weiter" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Hauptmenü" })).toBeVisible();
+    // The language switch is in the pause menu too.
+    expect(screen.getByRole("radiogroup", { name: "Sprache" })).toBeVisible();
+  });
+
+  it("shows the message for a browser with no WebGL 2 in the saved language", () => {
+    saveLanguage("de");
+    setup({ supported: false });
+    expect(screen.getByText("Das Spiel braucht WebGL 2")).toBeVisible();
+  });
+});
+
 describe("the full screen", () => {
   it("has no button in a browser with no Fullscreen API", async () => {
     Object.defineProperty(document, "fullscreenEnabled", { configurable: true, value: false });
     setup();
     await screen.findByRole("button", { name: "Start" });
-    expect(screen.queryByRole("button", { name: "Vollbild" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Full screen" })).not.toBeInTheDocument();
   });
 
   it("covers the page with the game, and a button leads back", async () => {
     fakeFullscreen();
     const { user } = setup();
-    await user.click(await screen.findByRole("button", { name: "Vollbild" }));
-    expect(await screen.findByRole("button", { name: "Vollbild beenden" })).toBeVisible();
+    await user.click(await screen.findByRole("button", { name: "Full screen" }));
+    expect(await screen.findByRole("button", { name: "Exit full screen" })).toBeVisible();
     expect(screen.getByRole("main")).toHaveClass("fixed");
 
-    await user.click(screen.getByRole("button", { name: "Vollbild beenden" }));
-    expect(await screen.findByRole("button", { name: "Vollbild" })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Exit full screen" }));
+    expect(await screen.findByRole("button", { name: "Full screen" })).toBeVisible();
     expect(screen.getByRole("main")).not.toHaveClass("fixed");
   });
 
   it("stays in the page when the browser refuses", async () => {
     fakeFullscreen({ refuse: true });
     const { user } = setup();
-    await user.click(await screen.findByRole("button", { name: "Vollbild" }));
-    expect(screen.getByRole("button", { name: "Vollbild" })).toBeVisible();
+    await user.click(await screen.findByRole("button", { name: "Full screen" }));
+    expect(screen.getByRole("button", { name: "Full screen" })).toBeVisible();
     expect(screen.getByRole("main")).not.toHaveClass("fixed");
   });
 
@@ -221,6 +276,6 @@ describe("the full screen", () => {
     const { user } = setup();
     await user.click(await screen.findByRole("button", { name: "Start" }));
     await lives(7);
-    expect(screen.queryByRole("button", { name: "Vollbild" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Full screen" })).not.toBeInTheDocument();
   });
 });

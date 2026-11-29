@@ -1,3 +1,4 @@
+import { readSavedLanguage, saveLanguage, type Language } from "@pocket-apps/core/language";
 import { useFullscreen } from "@pocket-apps/core/use-fullscreen";
 import { Alert, AlertDescription, AlertTitle } from "@pocket-apps/ui/components/alert";
 import { cn } from "@pocket-apps/ui/lib/utils";
@@ -5,16 +6,25 @@ import { useEffect, useRef, useState } from "react";
 import { createGame, readOptions, type Game } from "../game/game.ts";
 import type { ViewFactory } from "../render/view.ts";
 import { Overlay } from "./overlay.tsx";
+import { DEFAULT_LANGUAGE, TEXTS, TextsContext } from "./texts.ts";
 
 /**
  * The game: the picture of the field, and the screens and displays on top of it.
  * The field keeps its shape (16:9) and is as large as its area allows.
+ * The game speaks English or German. The header of the page around it stays German, as in all apps.
  */
 export function GameStage({ viewFactory }: { viewFactory: ViewFactory }) {
   const [supported] = useState(() => viewFactory.supported());
   const container = useRef<HTMLDivElement>(null);
   const [game, setGame] = useState<Game | null>(null);
   const fullscreen = useFullscreen();
+  const [language, setLanguage] = useState(() => readSavedLanguage(DEFAULT_LANGUAGE));
+  const texts = TEXTS[language];
+
+  function changeLanguage(next: Language): void {
+    setLanguage(next);
+    saveLanguage(next);
+  }
 
   // The game is an external system: it runs in requestAnimationFrame and draws with WebGL.
   useEffect(() => {
@@ -33,13 +43,10 @@ export function GameStage({ viewFactory }: { viewFactory: ViewFactory }) {
 
   if (!supported) {
     return (
-      <main className="mx-auto max-w-xl p-4">
+      <main lang={language} className="mx-auto max-w-xl p-4">
         <Alert>
-          <AlertTitle>Das Spiel braucht WebGL 2</AlertTitle>
-          <AlertDescription>
-            Dein Browser kann das Bild des Spiels nicht zeichnen. Öffne die Seite in einem aktuellen
-            Chrome oder Edge.
-          </AlertDescription>
+          <AlertTitle>{texts.noWebGlTitle}</AlertTitle>
+          <AlertDescription>{texts.noWebGlText}</AlertDescription>
         </Alert>
       </main>
     );
@@ -47,6 +54,8 @@ export function GameStage({ viewFactory }: { viewFactory: ViewFactory }) {
 
   return (
     <main
+      // The page is German. The game has the language that the player picked.
+      lang={language}
       className={cn(
         // The area is a size container: the field measures itself against its width and height.
         "[container-type:size] grid min-h-0 flex-1 place-items-center bg-[#070b08]",
@@ -60,7 +69,16 @@ export function GameStage({ viewFactory }: { viewFactory: ViewFactory }) {
           ref={container}
           className="size-full data-[screen=playing]:cursor-none [&_canvas]:block"
         />
-        {game !== null && <Overlay game={game} fullscreen={fullscreen} />}
+        {game !== null && (
+          <TextsContext value={texts}>
+            <Overlay
+              game={game}
+              fullscreen={fullscreen}
+              language={language}
+              onLanguageChange={changeLanguage}
+            />
+          </TextsContext>
+        )}
       </div>
     </main>
   );

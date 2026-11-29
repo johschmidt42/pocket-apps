@@ -6,11 +6,12 @@ import { DrumGauge } from "./drum-gauge.tsx";
 import { LevelStripes } from "./level-stripes.tsx";
 import { PressureGauge } from "./pressure-gauge.tsx";
 import { SpotsBadge } from "./spots-badge.tsx";
+import { useTexts, type Texts } from "./texts.ts";
 
 /** The two weapons with their keys, in the order of the keys. */
-const WEAPONS: { name: WeaponName; key: string; label: string }[] = [
-  { name: "seeds", key: "1", label: "Kerne" },
-  { name: "spray", key: "2", label: "Gas" },
+const WEAPONS: { name: WeaponName; key: string; label: (texts: Texts) => string }[] = [
+  { name: "seeds", key: "1", label: (texts) => texts.weaponSeeds },
+  { name: "spray", key: "2", label: (texts) => texts.weaponGas },
 ];
 
 /**
@@ -20,6 +21,7 @@ const WEAPONS: { name: WeaponName; key: string; label: string }[] = [
  * The colors are fixed, as the colors of the picture are.
  */
 export function Hud({ hud }: { hud: HudValues }) {
+  const texts = useTexts();
   const locked = hud.weapon === "spray" ? hud.tankLocked : hud.drumLocked;
   return (
     <div
@@ -37,7 +39,7 @@ export function Hud({ hud }: { hud: HudValues }) {
         )}
         {locked ? (
           <p className="animate-pulse text-[1cqw] text-[#ff5a4a]">
-            {hud.weapon === "spray" ? "Tank leer" : "Lädt nach"}
+            {hud.weapon === "spray" ? texts.tankEmpty : texts.reloading}
           </p>
         ) : (
           // The two weapons with their keys. The weapon that Seven carries is bright.
@@ -48,7 +50,7 @@ export function Hud({ hud }: { hud: HudValues }) {
                 aria-current={name === hud.weapon}
                 className={name === hud.weapon ? "text-[#ffd83a]" : "text-[#6f8075]"}
               >
-                {key} {label}
+                {key} {label(texts)}
               </span>
             ))}
           </p>

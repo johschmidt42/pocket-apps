@@ -1,3 +1,4 @@
+import type { Language } from "@pocket-apps/core/language";
 import type { Fullscreen } from "@pocket-apps/core/use-fullscreen";
 import { useEffect, useSyncExternalStore } from "react";
 import type { Game } from "../game/game.ts";
@@ -5,13 +6,24 @@ import { DebugPanel } from "./debug-panel.tsx";
 import { EndScreen } from "./end-screen.tsx";
 import { FullscreenButton } from "./fullscreen-button.tsx";
 import { Hud } from "./hud.tsx";
+import { LanguageSwitch } from "./language-switch.tsx";
 import { LevelToast } from "./level-toast.tsx";
 import { PauseScreen } from "./pause-screen.tsx";
 import { Score } from "./score.tsx";
 import { TitleScreen } from "./title-screen.tsx";
 
 /** All that lies on top of the picture: the displays, the screen of the game flow and the debug panel. */
-export function Overlay({ game, fullscreen }: { game: Game; fullscreen: Fullscreen }) {
+export function Overlay({
+  game,
+  fullscreen,
+  language,
+  onLanguageChange,
+}: {
+  game: Game;
+  fullscreen: Fullscreen;
+  language: Language;
+  onLanguageChange: (language: Language) => void;
+}) {
   const info = useSyncExternalStore(game.subscribe, game.info);
 
   // "#" or F1 opens and closes the debug panel. On a Mac, F1 needs the fn key, thus the second key.
@@ -51,8 +63,13 @@ export function Overlay({ game, fullscreen }: { game: Game; fullscreen: Fullscre
           onQuit={game.quit}
         />
       )}
-      {/* During the game, the browser keeps the mouse pointer. Then nobody can click this button. */}
-      {info.screen !== "playing" && <FullscreenButton fullscreen={fullscreen} />}
+      {/* The buttons of the menus. During the game, the browser keeps the mouse pointer: nobody can click them. */}
+      {info.screen !== "playing" && (
+        <div className="absolute top-[1.5%] right-[1%] flex items-center gap-2">
+          <LanguageSwitch language={language} onChange={onLanguageChange} />
+          <FullscreenButton fullscreen={fullscreen} />
+        </div>
+      )}
       {info.debug && <DebugPanel game={game} info={info} />}
     </>
   );

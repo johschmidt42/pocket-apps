@@ -3,6 +3,14 @@
 Short records of why we chose a tool or a pattern. Newest first.
 Read the related entry before you change a decision. Add an entry for each new decision.
 
+## 2026-11-29: English and German in one app (bugfight, core)
+
+- **Context:** The user wants `bugfight` in English and German, with a switch in the menu and English as the default. Until now, all UI text was German (`AGENTS.md`). The rule "never use `localStorage`" stops an app from remembering the choice itself.
+- **Decision:** An app can offer English too. Its texts are in one file with one object per language (`apps/bugfight/src/ui/texts.ts`). The type of the German object is the type of the English object, so TypeScript finds a missing text. A text with a number is a function. The components read the texts from a React context (`useTexts()`). A component alone, as in a unit test, gets the default language.
+- **Decision:** `@pocket-apps/core/language` keeps the choice in `localStorage`, as `app-shell/theme.ts` keeps the theme. It is a convenience: without storage, the app starts in its default language. One key for all apps (`pocket-apps-language`): a later app with English gets the same choice.
+- **Decision:** The area of the app gets the attribute `lang` of the language, so that a screen reader speaks the text correctly. The page stays `<html lang="de">`: the header (`AppHeader`), the launcher and the manifest stay German.
+- **Rejected:** An i18n library such as i18next or react-intl (a dependency for about 60 texts in two languages, and no type check of missing texts without more setup). A data file for the choice (the game has no data file, and it would need a folder only for the language). The language of the browser as the default (the user asked for English). The language in the address (an installed app always starts at its own address).
+
 ## 2026-11-28: A game with three.js (bugfight)
 
 - **Context:** `bugfight` is a shoot 'em up for the PC: the ladybug Seven flies with the mouse and fights a wave of flying ants. The series Chicken Invaders gives the game feel. All figures, names and content are our own. The app has no data file yet. Saving comes with more waves.

@@ -21,21 +21,21 @@ test.describe("bugfight", () => {
     await expect(page.locator("canvas")).toBeVisible();
 
     await page.getByRole("button", { name: "Start" }).click();
-    await expect(page.getByRole("img", { name: "Leben: 7 von 7 Punkten" })).toBeVisible();
+    await expect(page.getByRole("img", { name: "Lives: 7 of 7 spots" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "Bugfight" })).toHaveCount(0);
     await expect(page.getByLabel("Pollen: 0")).toBeVisible();
 
     // Seven starts with the "Kernspucker". The space key shoots: the drum loses stones.
-    await expect(page.getByRole("img", { name: "Kerne: 24 von 24" })).toBeVisible();
+    await expect(page.getByRole("img", { name: "Seeds: 24 of 24" })).toBeVisible();
     await page.keyboard.down("Space");
-    await expect(page.getByRole("img", { name: "Kerne: 24 von 24" })).toHaveCount(0, {
+    await expect(page.getByRole("img", { name: "Seeds: 24 of 24" })).toHaveCount(0, {
       timeout: 30_000,
     });
     await page.keyboard.up("Space");
 
     // The key 2 changes to the gas spray. The display shows the tank, and spraying uses its pressure.
     await page.keyboard.press("2");
-    const tank = page.getByRole("progressbar", { name: "Druck im Tank" });
+    const tank = page.getByRole("progressbar", { name: "Tank pressure" });
     await expect(tank).toHaveAttribute("aria-valuenow", "100");
     await page.keyboard.down("Space");
     await expect(tank).not.toHaveAttribute("aria-valuenow", "100", { timeout: 30_000 });
@@ -44,12 +44,18 @@ test.describe("bugfight", () => {
     // Esc pauses the game: with a locked pointer, the browser ends the lock, else the game gets the key.
     await page.keyboard.press("Escape");
     await expect(page.getByRole("heading", { level: 2, name: "Pause" })).toBeVisible();
-    await page.getByRole("button", { name: "Weiter" }).click();
+    await page.getByRole("button", { name: "Resume" }).click();
     await expect(page.getByRole("heading", { level: 2, name: "Pause" })).toHaveCount(0);
 
     await page.keyboard.press("Escape");
-    await page.getByRole("button", { name: "Hauptmenü" }).click();
+    await page.getByRole("button", { name: "Main menu" }).click();
     await expect(page.getByRole("button", { name: "Start" })).toBeVisible();
+
+    // The game speaks English first. The player can change to German, and a reload keeps it.
+    await page.getByRole("radio", { name: "Deutsch" }).click();
+    await expect(page.getByText("Sieben Punkte. Null Gnade.")).toBeVisible();
+    await page.reload();
+    await expect(page.getByText("Sieben Punkte. Null Gnade.")).toBeVisible();
     expect(pageErrors).toEqual([]);
   });
 
@@ -61,14 +67,14 @@ test.describe("bugfight", () => {
     await page.goto(releaseUrl("bugfight.html?bot&level=10&rows=1"));
     await page.getByRole("button", { name: "Start" }).click();
 
-    await expect(page.getByRole("heading", { level: 2, name: "Gewonnen" })).toBeVisible({
+    await expect(page.getByRole("heading", { level: 2, name: "Victory" })).toBeVisible({
       timeout: 120_000,
     });
     // The end screen has the score.
-    await expect(page.getByText(/^Pollen gesammelt: \d+$/)).toBeVisible();
-    await page.getByRole("button", { name: "Nochmal" }).click();
-    await expect(page.getByRole("heading", { level: 2, name: "Gewonnen" })).toHaveCount(0);
-    await expect(page.getByRole("img", { name: /^Leben: \d von 7 Punkten$/ })).toBeVisible();
+    await expect(page.getByText(/^Pollen collected: \d+$/)).toBeVisible();
+    await page.getByRole("button", { name: "Play again" }).click();
+    await expect(page.getByRole("heading", { level: 2, name: "Victory" })).toHaveCount(0);
+    await expect(page.getByRole("img", { name: /^Lives: \d of 7 spots$/ })).toBeVisible();
     expect(pageErrors).toEqual([]);
   });
 });

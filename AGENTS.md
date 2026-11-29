@@ -28,6 +28,7 @@ Most apps use no online services. An app that needs an external API declares thi
 ## Language
 
 - UI text is German. Set `<html lang="de">`.
+- Exception: an app can also offer English, as `bugfight` does. Put all texts of the app into one file with one object per language (see `apps/bugfight/src/ui/texts.ts`). Show a switch for the language in the app. `@pocket-apps/core/language` keeps the choice in the browser. Give the area of the app the attribute `lang` of the language. The header (`AppHeader`) and the launcher stay German.
 - Code, comments and docs are English.
 - Four names are the same lowercase word, without a scope: the folder name, the package name, the `app` field in `schema.ts` and the app file name. Example: `apps/pflanzen`, `"name": "pflanzen"`, `app: "pflanzen"`, `release/pflanzen.html`.
 
@@ -70,6 +71,8 @@ packages/core/             Shared code:
   src/folder-button.tsx    FolderButton: opens the folder dialog, gives all files of the folder (read
                            only, not remembered, not related to the data folder).
   src/one-of.ts            isOneOf(list, value): narrows a string to one of the list items.
+  src/language.ts          readSavedLanguage(), saveLanguage(): the language ("en", "de") of an app that
+                           offers English too. The browser keeps it, as it keeps the theme.
   src/use-width.ts         useWidth(ref): the width of an element in pixels. 0 in jsdom.
   src/use-fullscreen.ts    useFullscreen(): the full screen for an app that shows a picture.
   src/webgl.ts             supportsWebGL2(): true if the browser can draw with WebGL 2.

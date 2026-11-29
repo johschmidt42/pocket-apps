@@ -1,14 +1,16 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { ACTION_FONT } from "./action-font.ts";
+import { useTexts } from "./texts.ts";
 
 /**
  * The score at the top left of the field: the grains of pollen that Seven collected.
  * The number pops when it changes.
  */
 export function Score({ score }: { score: number }) {
+  const texts = useTexts();
   return (
     <p
-      aria-label={`Pollen: ${String(score)}`}
+      aria-label={texts.score(score)}
       className={cn(
         ACTION_FONT,
         "absolute top-[2%] left-[1.2%] flex items-center gap-[0.8cqw] rounded-[1cqw] border-t-[0.25cqw] border-[#ffcf3a] bg-[rgb(8_14_10/0.72)] px-[1.2cqw] py-[0.4cqw] tracking-wider",

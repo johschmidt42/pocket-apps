@@ -3,6 +3,7 @@ import { Checkbox } from "@pocket-apps/ui/components/checkbox";
 import { Label } from "@pocket-apps/ui/components/label";
 import { MAX_LEVEL } from "../content/tuning.ts";
 import type { Game, GameInfo } from "../game/game.ts";
+import { useTexts } from "./texts.ts";
 
 const TIME_FACTORS = [0.1, 0.25, 0.5, 1, 2, 4];
 const LEVELS = Array.from({ length: MAX_LEVEL }, (_, index) => index + 1);
@@ -12,15 +13,16 @@ const LEVELS = Array.from({ length: MAX_LEVEL }, (_, index) => index + 1);
  * Its buttons need a free mouse pointer: pause the game with Esc first.
  */
 export function DebugPanel({ game, info }: { game: Game; info: GameInfo }) {
+  const texts = useTexts();
   const { stats } = info;
   const numbers: [string, string][] = [
-    ["Bilder pro Sekunde", String(stats.picturesPerSecond)],
+    [texts.debugPicturesPerSecond, String(stats.picturesPerSecond)],
     ["Tick", String(stats.tick)],
     ["Seven", `${String(Math.round(stats.x))} / ${String(Math.round(stats.y))}`],
-    ["Gaswolken", String(stats.puffs)],
-    ["Gegner", String(stats.enemies)],
-    ["Tropfen", String(stats.drops)],
-    ["Mauszeiger", stats.pointer === "locked" ? "gefangen" : "frei"],
+    [texts.debugPuffs, String(stats.puffs)],
+    [texts.debugEnemies, String(stats.enemies)],
+    [texts.debugDrops, String(stats.drops)],
+    [texts.debugPointer, stats.pointer === "locked" ? texts.debugLocked : texts.debugFree],
   ];
   return (
     <aside
@@ -45,7 +47,7 @@ export function DebugPanel({ game, info }: { game: Game; info: GameInfo }) {
           }}
         />
         <Label htmlFor="debug-hit-areas" className="cursor-pointer text-xs">
-          Trefferzonen zeigen
+          {texts.debugHitAreas}
         </Label>
       </div>
       <div className="flex items-center gap-2">
@@ -57,11 +59,11 @@ export function DebugPanel({ game, info }: { game: Game; info: GameInfo }) {
           }}
         />
         <Label htmlFor="debug-immortal" className="cursor-pointer text-xs">
-          Unverwundbar
+          {texts.debugImmortal}
         </Label>
       </div>
       <fieldset className="flex flex-wrap gap-1">
-        <legend className="mb-1">Zeit</legend>
+        <legend className="mb-1">{texts.debugTime}</legend>
         {TIME_FACTORS.map((factor) => (
           <Button
             key={factor}
@@ -78,7 +80,7 @@ export function DebugPanel({ game, info }: { game: Game; info: GameInfo }) {
         ))}
       </fieldset>
       <fieldset className="flex flex-wrap gap-1">
-        <legend className="mb-1">Feuerkraft</legend>
+        <legend className="mb-1">{texts.debugFirePower}</legend>
         {LEVELS.map((level) => (
           <Button
             key={level}
@@ -101,9 +103,9 @@ export function DebugPanel({ game, info }: { game: Game; info: GameInfo }) {
         disabled={info.screen !== "paused"}
         onClick={game.singleTick}
       >
-        Ein Tick weiter
+        {texts.debugOneTick}
       </Button>
-      <p className="text-muted-foreground">Für die Knöpfe: zuerst mit Esc pausieren.</p>
+      <p className="text-muted-foreground">{texts.debugPauseFirst}</p>
     </aside>
   );
 }
