@@ -165,7 +165,7 @@ function instanced(scene: Scene, attribute: string): InstancedMesh {
 type GardenLayer = Mesh<BufferGeometry, ShaderMaterial>;
 
 /** The layers of the garden, from far to near. Only their shader has the value "scroll". */
-function gardenLayers(scene: Scene): GardenLayer[] {
+function sceneLayers(scene: Scene): GardenLayer[] {
   const found: GardenLayer[] = [];
   scene.traverse((object) => {
     const { material } = object as Partial<GardenLayer>;
@@ -190,7 +190,7 @@ describe("the picture of the game", () => {
 
   it("moves the four layers of the garden down, a near layer faster than a far layer", () => {
     const { view, scene } = createView();
-    const layers = gardenLayers(scene);
+    const layers = sceneLayers(scene);
     expect(layers).toHaveLength(4);
     expect(layers.map(movedDown)).toEqual([0, 0, 0, 0]);
     // The garden is behind the figures (at 0).
@@ -206,7 +206,7 @@ describe("the picture of the game", () => {
 
   it("shows the same garden after a long time: a layer starts again after one tile", () => {
     const { view, scene } = createView();
-    const [ground] = gardenLayers(scene);
+    const [ground] = sceneLayers(scene);
     const tile = FIELD.height / (ground!.material.uniforms.scroll!.value as { x: number }).x;
     // The ground moves 30 units per second. After one tile and 30 units more, it shows the place of 30 units.
     view.update(createState(), { seconds: tile / 30 + 1, alpha: 1, events: [], hitAreas: false });
@@ -215,7 +215,7 @@ describe("the picture of the game", () => {
 
   it("frees the painted layers of the garden at the end", () => {
     const { view, scene } = createView();
-    const paintings = gardenLayers(scene).map((layer) =>
+    const paintings = sceneLayers(scene).map((layer) =>
       vi.spyOn(layer.material.uniforms.map!.value as { dispose: () => void }, "dispose"),
     );
     view.dispose();
@@ -232,14 +232,14 @@ describe("the picture of the game", () => {
     );
     expect(onCpu.length).toBeGreaterThanOrEqual(4);
     // The layers need no smaller copies (mipmaps): the field shows them at about their own size.
-    for (const layer of gardenLayers(scene)) {
+    for (const layer of sceneLayers(scene)) {
       expect(layer.material.uniforms.map!.value).toHaveProperty("generateMipmaps", false);
     }
   });
 
   it("moves the four layers of the pond down: the deep water slower than the lawn of the garden", () => {
     const { view, scene } = createView("pond");
-    const layers = gardenLayers(scene);
+    const layers = sceneLayers(scene);
     expect(layers).toHaveLength(4);
     for (const layer of layers) expect(layer.position.z).toBeLessThan(0);
     view.update(createState(), { seconds: 2, alpha: 1, events: [], hitAreas: false });
@@ -254,7 +254,7 @@ describe("the picture of the game", () => {
   it("changes the scene at once, and frees the layers of the scene before", () => {
     const { getContext } = fakeCanvas();
     const { view, scene } = createView();
-    const garden = gardenLayers(scene);
+    const garden = sceneLayers(scene);
     const paintings = garden.map((layer) =>
       vi.spyOn(layer.material.uniforms.map!.value as { dispose: () => void }, "dispose"),
     );
@@ -262,7 +262,7 @@ describe("the picture of the game", () => {
 
     view.setScene("pond");
     for (const dispose of paintings) expect(dispose).toHaveBeenCalledOnce();
-    const pond = gardenLayers(scene);
+    const pond = sceneLayers(scene);
     expect(pond).toHaveLength(4);
     for (const layer of pond) expect(garden).not.toContain(layer);
     // The pond paints on the CPU too.
@@ -276,7 +276,7 @@ describe("the picture of the game", () => {
 
     // The same scene again paints nothing new.
     view.setScene("pond");
-    expect(gardenLayers(scene)).toEqual(pond);
+    expect(sceneLayers(scene)).toEqual(pond);
 
     // The new layers move, and the view frees them at the end.
     view.update(createState(), { seconds: 1, alpha: 1, events: [], hitAreas: false });

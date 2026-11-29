@@ -30,6 +30,14 @@ export const SEEN_FROM_ABOVE: readonly EnemyKindName[] = [
 ];
 
 /**
+ * The turn from the +y side of a figure (the side that the view turns to the target) to its head, in radians.
+ * For most figures, +y is the head. A bombardier turns its back to its target: its head is at -y.
+ */
+export function headTurnOf(kind: EnemyKindName): number {
+  return kind === "bombardier" ? Math.PI : 0;
+}
+
+/**
  * All figures of the game. A test checks each of them.
  * The model viewer of the prototype branch shows them in this order.
  */

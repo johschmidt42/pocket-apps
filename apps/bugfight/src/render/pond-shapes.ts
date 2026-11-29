@@ -137,30 +137,6 @@ export function thread(
   });
 }
 
-/**
- * The centers of the cells of the light on the bottom of the pond (caustics): a grid of `columns` by `rows`
- * cells over one tile, each center moved at random by up to `jitter` (from 0 to 0.5) of a cell.
- * The rows fill the tile exactly. Thus the pattern fits at the seam.
- */
-export function causticCells(
-  random: () => number,
-  columns: number,
-  rows: number,
-  tile: number,
-  jitter: number,
-): Point[] {
-  const wide = FIELD.width / columns;
-  const high = tile / rows;
-  return Array.from({ length: columns * rows }, (_, index) => {
-    const column = index % columns;
-    const row = Math.floor(index / columns);
-    return {
-      x: (column + 0.5 + jitter * (random() * 2 - 1)) * wide,
-      y: (row + 0.5 + jitter * (random() * 2 - 1)) * high,
-    };
-  });
-}
-
 /** The rings of a ripple: `count` rings from `inner` outward, each `gap` farther. The outer rings are fainter. */
 export function ripple(inner: number, gap: number, count: number): Ring[] {
   return Array.from({ length: count }, (_, index) => ({

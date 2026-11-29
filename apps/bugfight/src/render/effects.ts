@@ -53,16 +53,18 @@ const BEETLE_SPLINTERS: Burst = {
   count: 16,
   colors: [new Color("#e8b99a"), new Color("#c98f70"), new Color("#3a1708")],
 };
+/** The splinters of a dead bombardier: its orange head, its dark blue covers and their light ribs. */
+const BOMBARDIER_SPLINTERS: Burst = {
+  ...ANT_SPLINTERS,
+  colors: [new Color("#e0621c"), new Color("#1b2446"), new Color("#4a6aa8")],
+};
 const SPLINTERS: Record<EnemyKindName, Burst> = {
   ant: ANT_SPLINTERS,
   mosquito: MOSQUITO_SPLINTERS,
   caterpillar: CATERPILLAR_SPLINTERS,
   earwig: EARWIG_SPLINTERS,
   beetle: BEETLE_SPLINTERS,
-  bombardier: {
-    ...ANT_SPLINTERS,
-    colors: [new Color("#e0621c"), new Color("#1b2446"), new Color("#4a6aa8")],
-  },
+  bombardier: BOMBARDIER_SPLINTERS,
 };
 /** The bang of a bombardier: a hot, bright puff of steam at the tip of its back part. */
 const BANG: Burst = {
@@ -161,16 +163,20 @@ const MUZZLE_FLASH: Burst = {
 /** The steam of an angry beetle: small white puffs that rise and fade. */
 const STEAM: Burst = {
   count: 3,
-  colors: [new Color("#f4f1ea"), new Color("#d8d2c8")],
+  colors: [glow("#ffffff"), new Color("#f4f1ea"), new Color("#ffb4a0")],
   slowest: 40,
-  fastest: 110,
-  size: 6,
-  seconds: 0.45,
-  fall: -260,
+  fastest: 120,
+  size: 8,
+  seconds: 0.6,
+  fall: -220,
 };
-/** An angry beetle puffs steam this many times per second, at its head: this far in front of its middle. */
-const STEAM_PER_SECOND = 5;
-const STEAM_REACH = 24;
+/**
+ * An angry beetle puffs steam this many times per second. The jets start beside its head: this far in front of
+ * its middle, and this far to each side.
+ */
+const STEAM_PER_SECOND = 6;
+const STEAM_REACH = 20;
+const STEAM_SIDE = 26;
 
 /** The trauma of the screen: 0 is calm, 1 is the strongest shake. An event adds to it, and time takes from it. */
 const TRAUMA = {
@@ -232,11 +238,17 @@ export function createEffects(seed: number): Effects {
             particles.burst(event.x, event.y, BANG);
             trauma += TRAUMA.bang;
             break;
-          case "armor-broke":
+          case "armor-broke": {
             particles.burst(event.x, event.y, ARMOR_PIECES);
             particles.burst(event.x, event.y, DEATH_SPARKS);
             trauma += TRAUMA.armorBroke;
+            // The last plate: the beetle gets angry, with a big burst of steam.
+            const beetle = state.enemies.find((enemy) => enemy.id === event.id);
+            if (beetle?.kind === "beetle" && !hasPlates(beetle)) {
+              particles.burst(event.x, event.y, { ...STEAM, count: 24, fastest: 320, size: 13 });
+            }
             break;
+          }
           case "armor-hit":
             particles.burst(event.x, event.y, BOUNCE_SPARKS);
             break;
@@ -250,15 +262,18 @@ export function createEffects(seed: number): Effects {
         }
       }
       trauma = Math.max(Math.min(trauma, 1) - TRAUMA_PER_SECOND * seconds, 0);
-      // An angry beetle (without armor) puffs steam from its head, a few times per second.
+      // An angry beetle (without armor) puffs steam a few times per second, in two jets at the left and the
+      // right of its head. The face with the red eyes stays free.
       const puffs =
         Math.floor((time + seconds) * STEAM_PER_SECOND) - Math.floor(time * STEAM_PER_SECOND);
       if (puffs > 0) {
         for (const enemy of state.enemies) {
           if (enemy.kind !== "beetle" || hasPlates(enemy) || enemy.state === "waiting") continue;
-          const x = enemy.x + enemy.aimX * STEAM_REACH;
-          const y = enemy.y + enemy.aimY * STEAM_REACH;
-          particles.burst(x, y, STEAM);
+          for (const side of [-1, 1]) {
+            const x = enemy.x + enemy.aimX * STEAM_REACH + enemy.aimY * side * STEAM_SIDE;
+            const y = enemy.y + enemy.aimY * STEAM_REACH - enemy.aimX * side * STEAM_SIDE;
+            particles.burst(x, y, STEAM);
+          }
         }
       }
       time += seconds;

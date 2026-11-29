@@ -7,6 +7,7 @@ import { EndScreen } from "./end-screen.tsx";
 import { FullscreenButton } from "./fullscreen-button.tsx";
 import { Hud } from "./hud.tsx";
 import { LanguageSwitch } from "./language-switch.tsx";
+import { SceneChoiceSwitch } from "./scene-choice.tsx";
 import { LevelToast } from "./level-toast.tsx";
 import { PauseScreen } from "./pause-screen.tsx";
 import { Score } from "./score.tsx";
@@ -60,8 +61,6 @@ export function Overlay({
         <TitleScreen
           enemies={info.enemies}
           onEnemiesChange={game.setEnemies}
-          scene={info.scene}
-          onSceneChange={game.setScene}
           onStart={game.start}
         />
       )}
@@ -77,6 +76,11 @@ export function Overlay({
       {/* The buttons of the menus. During the game, the browser keeps the mouse pointer: nobody can click them. */}
       {info.screen !== "playing" && (
         <div className="absolute top-[1.5%] right-[1%] flex items-center gap-2">
+          {/* The scene is a setting, as the language: it stands here, so that the choice of the enemies has the
+              whole width between the figures of the title. It changes only on the title. */}
+          {info.screen === "title" && (
+            <SceneChoiceSwitch scene={info.scene} onChange={game.setScene} />
+          )}
           <LanguageSwitch language={language} onChange={onLanguageChange} />
           <FullscreenButton fullscreen={fullscreen} />
         </div>

@@ -3,13 +3,14 @@ import type { Wave } from "../content/waves.ts";
 import {
   ABOVE_FIELD,
   aimAt,
-  RETRY_SECONDS,
+  nextInRow,
+  rowX,
   setState,
   ticksOf,
   type Point,
 } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
-import { FIELD, TICK_SECONDS } from "./field.ts";
+import { TICK_SECONDS } from "./field.ts";
 import type { Beetle, Enemy, GameState } from "./state.ts";
 
 /** Adds the rhinoceros beetles of a wave to the list. They wait over the field and come one after the other. */
@@ -41,7 +42,7 @@ export function addBeetles(wave: Wave, enemies: Enemy[]): void {
 
 /** The middle of the place of a beetle in its row. The row shares a part of the width of the field. */
 function slotX(wave: Wave, slot: number): number {
-  return ((slot + 0.5) / wave.beetles - 0.5) * FIELD.width * BEETLE.rowWidth;
+  return rowX(wave.beetles, BEETLE.rowWidth, slot);
 }
 
 /** The place of a beetle at a tick. It floats slowly around its place, heavy as it is. */
@@ -146,25 +147,17 @@ export function moveBeetle(state: GameState, beetle: Beetle): void {
  * place takes the place of Seven as its target. A beetle that is not at its place lets the next one go.
  */
 export function startBeetleAttacks(state: GameState): void {
-  const { beetleAttack: attack, wave } = state;
+  const { wave } = state;
   if (wave.beetles === 0 || state.over !== null) return;
-  attack.ticks -= 1;
-  if (attack.ticks > 0) return;
-  for (let tried = 0; tried < wave.beetles; tried++) {
-    const slot = (attack.slot + tried) % wave.beetles;
-    const ready = state.enemies.find(
+  const ready = nextInRow(state.beetleAttack, wave.beetles, BEETLE.attackEverySeconds, (slot) =>
+    state.enemies.find(
       (enemy): enemy is Beetle =>
         enemy.kind === "beetle" && enemy.slot === slot && enemy.state === "hovering",
-    );
-    if (ready === undefined) continue;
-    setState(ready, "warning");
-    ready.targetX = state.player.x;
-    ready.targetY = state.player.y;
-    aimAt(ready, state.player);
-    attack.slot = (slot + 1) % wave.beetles;
-    attack.ticks = ticksOf(BEETLE.attackEverySeconds);
-    return;
-  }
-  // No beetle is ready: try again soon.
-  attack.ticks = ticksOf(RETRY_SECONDS);
+    ),
+  );
+  if (ready === undefined) return;
+  setState(ready, "warning");
+  ready.targetX = state.player.x;
+  ready.targetY = state.player.y;
+  aimAt(ready, state.player);
 }

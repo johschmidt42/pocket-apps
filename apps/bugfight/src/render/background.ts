@@ -108,38 +108,35 @@ type SceneArt = { layers: LayerArt[]; haze: Color };
  * The scenes. The layers are from far to near. All layers are behind the gas and the figures: they never hide the fight.
  * The first layer of each scene hides all that is behind it.
  */
+/** The far layer: the ground of a scene. It covers all. Its speed depends on the scene. */
+const groundLook = (speed: number): LayerLook => ({
+  z: LAYER.background,
+  speed,
+  transparent: false,
+  opacity: 1,
+});
+/** The three nearer layers look the same in each scene. */
+const PLANTS_LOOK: LayerLook = { z: LAYER.plants, speed: 50, transparent: true, opacity: 1 };
+const NEAR_LOOK: LayerLook = { z: LAYER.nearPlants, speed: 85, transparent: true, opacity: 0.9 };
+const BLUR_LOOK: LayerLook = { z: LAYER.leaves, speed: 190, transparent: true, opacity: 1 };
+
 const SCENE_ART: Record<SceneName, SceneArt> = {
   garden: {
     layers: [
-      {
-        paint: paintGround,
-        look: { z: LAYER.background, speed: 30, transparent: false, opacity: 1 },
-      },
-      { paint: paintPlants, look: { z: LAYER.plants, speed: 50, transparent: true, opacity: 1 } },
-      {
-        paint: paintNear,
-        look: { z: LAYER.nearPlants, speed: 85, transparent: true, opacity: 0.9 },
-      },
-      { paint: paintBlur, look: { z: LAYER.leaves, speed: 190, transparent: true, opacity: 1 } },
+      { paint: paintGround, look: groundLook(30) },
+      { paint: paintPlants, look: PLANTS_LOOK },
+      { paint: paintNear, look: NEAR_LOOK },
+      { paint: paintBlur, look: BLUR_LOOK },
     ],
     haze: new Color(0.024, 0.1, 0.055),
   },
   // The deep water is farther from the surface than the lawn is from the plants: it moves slower.
   pond: {
     layers: [
-      {
-        paint: paintWater,
-        look: { z: LAYER.background, speed: 24, transparent: false, opacity: 1 },
-      },
-      { paint: paintSurface, look: { z: LAYER.plants, speed: 50, transparent: true, opacity: 1 } },
-      {
-        paint: paintReeds,
-        look: { z: LAYER.nearPlants, speed: 85, transparent: true, opacity: 0.9 },
-      },
-      {
-        paint: paintPondBlur,
-        look: { z: LAYER.leaves, speed: 190, transparent: true, opacity: 1 },
-      },
+      { paint: paintWater, look: groundLook(24) },
+      { paint: paintSurface, look: PLANTS_LOOK },
+      { paint: paintReeds, look: NEAR_LOOK },
+      { paint: paintPondBlur, look: BLUR_LOOK },
     ],
     haze: new Color(0.016, 0.07, 0.075),
   },

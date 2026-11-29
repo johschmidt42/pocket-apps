@@ -32,17 +32,7 @@ import {
   type Leaf,
   type Point,
 } from "./paint-shapes.ts";
-import {
-  causticCells,
-  depthAt,
-  drift,
-  lilyPad,
-  litRim,
-  padVeins,
-  ripple,
-  sideX,
-  thread,
-} from "./pond-shapes.ts";
+import { depthAt, drift, lilyPad, litRim, padVeins, ripple, sideX, thread } from "./pond-shapes.ts";
 
 /**
  * The painter of the pond: the camera looks down on the surface of a garden pond.
@@ -56,8 +46,8 @@ const SHADE = hsl(185, 60, 4);
 const WATER = hsl(184, 36, 13);
 
 /**
- * The far layer: the deep water with its light and dark areas, plants under the water, the net of light
- * on the bottom (caustics), wide rays of light and the pale reflection of the sky. It is soft, because it is far.
+ * The far layer: the deep water with its light and dark areas, plants under the water,
+ * wide rays of light and the pale reflection of the sky. It is soft, because it is far.
  */
 export function paintWater(random: () => number): Painting {
   const tile = 1600;
@@ -125,26 +115,6 @@ export function paintWater(random: () => number): Painting {
     paintAlgae(weeds, random, center, between(random, 110, 200));
   }
   context.drawImage(soften(weeds, 2), 0, 0, WIDTH, tile);
-
-  // The net of light on the bottom: the waves of the surface bend the light into thin bright lines.
-  // The lines are brighter where the water is shallow. Each tone is one path.
-  const net = createSheet(512, 512, tile);
-  const tones = 4;
-  const cells: Point[][][] = Array.from({ length: tones }, () => []);
-  for (const center of causticCells(random, 15, 16, tile, 0.3)) {
-    const shallow = 1 - depthAt(center.x, center.y, tile);
-    const tone = Math.min(Math.floor((0.6 * shallow + 0.4 * random()) * tones), tones - 1);
-    cells[tone]?.push(blob(random, center, between(random, 42, 56), 0.28, 7));
-  }
-  cells.forEach((list, tone) => {
-    stroke(net.context, hsl(150 - 8 * tone, 38, 56 + 6 * tone, 0.1 + 0.08 * tone), 3.6, () => {
-      for (const corners of list) {
-        const y = corners[0]?.y ?? 0;
-        for (const shift of wrapShifts(y, 70, tile)) traceBlob(net.context, corners, shift);
-      }
-    });
-  });
-  context.drawImage(soften(net, 1.1), 0, 0, WIDTH, tile);
 
   // Wide rays of light that slant through the water, and the pale reflection of the sky. Both are very soft.
   const light = createSheet(256, 256, tile);

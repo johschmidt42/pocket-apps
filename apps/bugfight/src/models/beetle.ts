@@ -32,6 +32,9 @@ const LEG = BLACK;
 const WING = "#e9ddc6";
 const EYE = "#fffdf2";
 const PUPIL = "#14141a";
+const RAGE = "#ff2a14";
+const RAGE_DARK = "#c0180c";
+const RAGE_BACK = "#ff4a2a";
 
 /** A thick leg of two parts. The angles are for the right side: a negative angle points out to the right. */
 function leg(name: string, at: Vec3, upper: number, lower: number): Part {
@@ -91,7 +94,19 @@ const root: Part = {
           at: [0, -6, 0],
           shape: { kind: "sphere", size: [11, 15, 5.5] },
           color: SOFT,
-          parts: [ring(1, 4, 11.2), ring(2, -2, 11), ring(3, -8, 9.4), ring(4, -13, 6.6)],
+          parts: [
+            ring(1, 4, 11.2),
+            ring(2, -2, 11),
+            ring(3, -8, 9.4),
+            ring(4, -13, 6.6),
+            {
+              // The soft back glows red-hot with rage when the beetle has lost its armor. Else it has no size.
+              // From above, it is the biggest part of a beetle without armor: the player sees the rage at once.
+              name: "rage-back",
+              shape: { kind: "sphere", size: [11.3, 15.3, 5.8] },
+              color: RAGE_BACK,
+            },
+          ],
         },
         ...pair({
           // A wing cover: a plate of the armor.
@@ -166,6 +181,15 @@ const root: Part = {
           shape: { kind: "sphere", size: [6.5, 5.5, 4.5] },
           color: BLACK,
           parts: [
+            {
+              // The head glows red with rage when the beetle has lost its armor. Else it has no size.
+              name: "rage-head",
+              at: [0, 0, 1.2],
+              shape: { kind: "sphere", size: [6.6, 5.6, 3.6] },
+              color: RAGE_DARK,
+              surface: "flat",
+              outline: false,
+            },
             ...pair({
               name: "eye-right",
               at: [4.6, 1.5, 2],
@@ -178,6 +202,15 @@ const root: Part = {
                   at: [-0.2, 0.8, 1.4],
                   shape: { kind: "sphere", size: [1.2, 1.3, 0.7] },
                   color: PUPIL,
+                  surface: "flat",
+                  outline: false,
+                },
+                {
+                  // The eye glows red with rage when the beetle has lost its armor. Else it has no size.
+                  name: "rage-right",
+                  at: [0, 0, 1.2],
+                  shape: { kind: "sphere", size: [2.6, 2.8, 1.4] },
+                  color: RAGE,
                   surface: "flat",
                   outline: false,
                 },
@@ -253,23 +286,39 @@ function lower(amount: number): Pose {
 }
 
 /**
- * Without its armor, the beetle is angry: steep brows, narrow eyes, and its body trembles with rage. The view
- * adds puffs of steam from its head.
+ * Without its armor, the beetle is angry: its eyes glow red and pulse, its brows are steep, and its body trembles
+ * with rage. The view adds puffs of steam from its head. The user did not see the first, small signs.
  */
 function angryFace(input: FigureInput): Pose {
+  const pulse = 1 + 0.15 * wave(input.time, 3);
   return addPoses(
-    { torso: { move: [wave(input.time, 17) * 0.6, 0, 0] } },
-    bothSides("brow-right", { turn: [0, 0, -0.45], move: [0, -0.8, 0] }),
-    bothSides("eye-right", { grow: [1.1, 0.6, 1] }),
+    {
+      torso: {
+        move: [wave(input.time, 17) * 1.4, 0, 0],
+        turn: [0, 0, wave(input.time, 11) * 0.05],
+      },
+    },
+    bothSides("brow-right", { turn: [0, 0, -0.5], move: [0, -0.8, 0], grow: [1.4, 1.2, 1] }),
+    bothSides("eye-right", { grow: [1.15, 0.75, 1] }),
+    bothSides("rage-right", { grow: pulse }),
+    { "rage-head": { grow: [pulse, pulse, 1] } },
+    // The red back throbs: it beats three times per second, as a heart in rage.
+    { "rage-back": { grow: 1 + 0.04 * wave(input.time, 3) } },
   );
 }
+
+/** A calm beetle: its eyes do not glow. */
+const CALM: Pose = addPoses(bothSides("rage-right", { grow: 0 }), {
+  "rage-head": { grow: 0 },
+  "rage-back": { grow: 0 },
+});
 
 /** The beetle is this much bigger than its parts: it is the biggest and heaviest enemy. */
 const SIZE = 1.5;
 
 function pose(input: FigureInput): FigurePose {
   const t = input.motionTime;
-  const angry = (input.plates ?? BEETLE.plates) === 0 ? angryFace(input) : {};
+  const angry = (input.plates ?? BEETLE.plates) === 0 ? angryFace(input) : CALM;
   const pose = (parts: Pose, flash: number): FigurePose => ({
     parts: addPoses(parts, lostPlates(input), angry, { torso: { grow: SIZE } }),
     flash,

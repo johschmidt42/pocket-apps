@@ -1,17 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FIELD } from "../sim/field.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
-import {
-  causticCells,
-  depthAt,
-  drift,
-  lilyPad,
-  litRim,
-  padVeins,
-  ripple,
-  sideX,
-  thread,
-} from "./pond-shapes.ts";
+import { depthAt, drift, lilyPad, litRim, padVeins, ripple, sideX, thread } from "./pond-shapes.ts";
 
 const TILE = 1600;
 
@@ -48,18 +38,6 @@ describe("the water of the pond", () => {
     expect(middle.length).toBeLessThan(80);
     // With no chance for the sides, a place is anywhere.
     expect(sideX(() => 0.5, 0)).toBe(FIELD.width / 2);
-  });
-
-  it("makes a net of light that fills the tile and fits at the seam", () => {
-    const cells = causticCells(cosmeticRandom(2), 4, 5, TILE, 0);
-    expect(cells).toHaveLength(20);
-    // With no jitter, the cells are a regular grid: the last row is half a row over the bottom edge.
-    expect(cells[0]).toEqual({ x: FIELD.width / 8, y: TILE / 10 });
-    expect(cells.at(-1)).toEqual({ x: (FIELD.width * 7) / 8, y: TILE - TILE / 10 });
-    for (const cell of causticCells(cosmeticRandom(2), 4, 5, TILE, 0.3)) {
-      expect(cell.y).toBeGreaterThan(0);
-      expect(cell.y).toBeLessThan(TILE);
-    }
   });
 
   it("makes ripples with fainter rings farther out", () => {

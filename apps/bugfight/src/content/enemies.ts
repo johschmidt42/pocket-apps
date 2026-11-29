@@ -144,8 +144,11 @@ export const EARWIG = {
  */
 export const BEETLE = {
   radius: 30,
-  /** The soft body under the armor: 3 stones at level 1, or about 3.7 seconds in the gas. */
-  hitPoints: 24,
+  /**
+   * The soft body under the armor: 5 stones at level 1, or about 6 seconds in the gas. With 24, the beetle died
+   * half a second after its last plate: the player did not see it angry.
+   */
+  hitPoints: 40,
   /**
    * The armor has this many plates, and each plate takes this damage before it breaks off: 4 stones at level 1.
    * The first try with 12 was much too weak: the bot shot all 3 beetles in 5 seconds, while they flew in.
@@ -183,7 +186,7 @@ export const BEETLE = {
 export const BOMBARDIER = {
   radius: 20,
   /**
-   * 6 stones at level 1, or about 7 seconds in the gas. The first tries with 14 and 32 were too weak: the bot shot
+   * 6 stones at level 1, or about 8 seconds in the gas. The first tries with 14 and 32 were too weak: the bot shot
    * all 4 bombardiers in 4 and 5 seconds, after one shot at most.
    */
   hitPoints: 48,
@@ -192,8 +195,11 @@ export const BOMBARDIER = {
   /** It flies in from the top edge to its place in this time. The bombardiers come one after the other. */
   entrySeconds: 1.4,
   entryGapSeconds: 0.4,
-  /** It floats this far to the sides of its place. */
+  /** It floats this far to the sides of its place, and this far up and down. */
   floatX: 70,
+  floatY: 10,
+  /** The tip of its back part is this far from its middle. The drops start there. */
+  tipDistance: 25,
   /**
    * The first attack comes after this time. Then they shoot in turn, so that each bombardier shoots about once
    * in `shotEverySeconds`: with 4 bombardiers, one shot each 0.9 second.
