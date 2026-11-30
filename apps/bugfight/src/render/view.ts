@@ -1,6 +1,6 @@
 import type { SevenColor } from "../content/seven-colors.ts";
 import { supportsWebGL2 } from "@pocket-apps/core/webgl";
-import { Group } from "three";
+import { Group, type Object3D } from "three";
 import type { EnemyKindName } from "../content/enemies.ts";
 import type { SceneName } from "../content/scenes.ts";
 import type { SimEvent } from "../sim/events.ts";
@@ -77,6 +77,86 @@ function backgroundOf(scene: SceneName): Background {
   return background;
 }
 
+/**
+ * One part of the picture: its object in the scene, its update, and how it forgets a game and frees its memory. Each
+ * view of the render folder is one layer.
+ */
+type Layer = {
+  object: Object3D;
+  update: (state: GameState, moment: Moment) => void;
+  /** Forgets the last game. `null` for a layer that keeps nothing of a game. */
+  reset: (() => void) | null;
+  dispose: () => void;
+};
+
+/**
+ * The order in which the layers go into the scene, after the lights. Keep it: the transparent things draw in this
+ * order. A new layer gets its name here, its entry in `createView` and its place in `UPDATE_ORDER`. The compiler
+ * shows each missing part.
+ */
+const SCENE_ORDER = [
+  "gallery",
+  "armory",
+  "background",
+  "gas",
+  "stink",
+  "webs",
+  "enemies",
+  "cocoons",
+  "showcase",
+  "blasts",
+  "specialBursts",
+  "drops",
+  "seeds",
+  "specials",
+  "loot",
+  "beam",
+  "fluffs",
+  "effects",
+  "player",
+  "debug",
+] as const;
+
+type LayerName = (typeof SCENE_ORDER)[number];
+
+/** An order of all layers. The type is `never` when a layer is missing: then the compiler shows the order. */
+type AllLayers<T extends readonly LayerName[]> = [Exclude<LayerName, T[number]>] extends [never]
+  ? T
+  : never;
+
+/** Returns the order. The compiler refuses an order that does not have all layers. */
+function allLayers<const T extends readonly LayerName[]>(order: T & AllLayers<T>): T {
+  return order;
+}
+
+/**
+ * The order of the updates, the resets and the disposals. It is not the order of the scene: the gallery and the
+ * armory come after Seven, and the effects come near the end, because they shake the camera. The debug overlay is
+ * the last.
+ */
+const UPDATE_ORDER = allLayers([
+  "background",
+  "gas",
+  "stink",
+  "webs",
+  "enemies",
+  "showcase",
+  "cocoons",
+  "blasts",
+  "specialBursts",
+  "specials",
+  "drops",
+  "seeds",
+  "beam",
+  "fluffs",
+  "loot",
+  "player",
+  "gallery",
+  "armory",
+  "effects",
+  "debug",
+]);
+
 function createView(container: HTMLElement, scene: SceneName): View {
   const stage = createStage(container);
 
@@ -102,69 +182,193 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const cocoons = createCocoonsView();
   const gallery = createGalleryView();
   const armory = createArmoryView();
+  // In the gallery and on the setup screen, a big figure takes the place of Seven. The holder hides Seven: the
+  // picture of Seven keeps its own visibility for his blink and his death.
   const playerHolder = new Group();
   playerHolder.add(player.object);
-  stage.scene.add(
-    lights.object,
-    gallery.object,
-    armory.object,
-    background.object,
-    gas.object,
-    stink.object,
-    webs.object,
-    enemies.object,
-    cocoons.object,
-    showcase.object,
-    blasts.object,
-    specialBursts.object,
-    drops.object,
-    seeds.object,
-    specials.object,
-    loot.object,
-    beam.object,
-    fluffs.object,
-    effects.particles.object,
-    playerHolder,
-    debug.object,
-  );
+
+  const layers: Record<LayerName, Layer> = {
+    background: {
+      // `setScene` replaces the background. Thus the layer always reads the background of now.
+      get object() {
+        return background.object;
+      },
+      update: (_, moment) => {
+        background.update(moment.seconds);
+      },
+      reset: null,
+      dispose: () => {
+        background.dispose();
+      },
+    },
+    gas: {
+      object: gas.object,
+      update: (state, moment) => {
+        gas.update(state.puffs, moment.alpha, moment.seconds);
+      },
+      reset: null,
+      dispose: gas.dispose,
+    },
+    stink: {
+      object: stink.object,
+      update: (state, moment) => {
+        stink.update(state, moment.alpha, moment.seconds);
+      },
+      reset: null,
+      dispose: stink.dispose,
+    },
+    webs: {
+      object: webs.object,
+      update: (state, moment) => {
+        webs.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: webs.reset,
+      dispose: webs.dispose,
+    },
+    enemies: {
+      object: enemies.object,
+      update: (state, moment) => {
+        enemies.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: enemies.reset,
+      dispose: enemies.dispose,
+    },
+    showcase: {
+      object: showcase.object,
+      update: (_, moment) => {
+        showcase.update(moment.showcase ?? [], moment.seconds);
+      },
+      reset: null,
+      dispose: showcase.dispose,
+    },
+    cocoons: {
+      object: cocoons.object,
+      update: (state, moment) => {
+        cocoons.update(state, moment.alpha, moment.seconds);
+      },
+      reset: null,
+      dispose: cocoons.dispose,
+    },
+    blasts: {
+      object: blasts.object,
+      update: (_, moment) => {
+        blasts.update(moment.events, moment.seconds);
+      },
+      reset: blasts.reset,
+      dispose: blasts.dispose,
+    },
+    specialBursts: {
+      object: specialBursts.object,
+      update: (_, moment) => {
+        specialBursts.update(moment.events, moment.seconds);
+      },
+      reset: specialBursts.reset,
+      dispose: specialBursts.dispose,
+    },
+    specials: {
+      object: specials.object,
+      update: (state, moment) => {
+        specials.update(state.specials, moment.alpha);
+      },
+      reset: null,
+      dispose: specials.dispose,
+    },
+    drops: {
+      object: drops.object,
+      update: (state, moment) => {
+        drops.update(state.drops, moment.alpha);
+      },
+      reset: null,
+      dispose: drops.dispose,
+    },
+    seeds: {
+      object: seeds.object,
+      update: (state, moment) => {
+        seeds.update(state.seeds, moment.alpha);
+      },
+      reset: null,
+      dispose: seeds.dispose,
+    },
+    beam: {
+      object: beam.object,
+      update: (state, moment) => {
+        beam.update(state.beam, state.player, moment.seconds);
+      },
+      reset: null,
+      dispose: beam.dispose,
+    },
+    fluffs: {
+      object: fluffs.object,
+      update: (state, moment) => {
+        fluffs.update(state.fluffs, moment.alpha, moment.seconds);
+      },
+      reset: null,
+      dispose: fluffs.dispose,
+    },
+    loot: {
+      object: loot.object,
+      update: (state, moment) => {
+        loot.update(state.loot, moment.alpha, moment.seconds);
+      },
+      reset: null,
+      dispose: loot.dispose,
+    },
+    player: {
+      object: playerHolder,
+      update: (state, moment) => {
+        player.update(state.player, moment.seconds, moment.events);
+        playerHolder.visible = moment.gallery === undefined && moment.armory === undefined;
+      },
+      reset: player.reset,
+      dispose: player.dispose,
+    },
+    gallery: {
+      object: gallery.object,
+      update: (_, moment) => {
+        gallery.update(moment.gallery ?? null, moment.seconds);
+      },
+      reset: null,
+      dispose: gallery.dispose,
+    },
+    armory: {
+      object: armory.object,
+      update: (_, moment) => {
+        armory.update(moment.armory ?? null, moment.seconds);
+      },
+      reset: null,
+      dispose: armory.dispose,
+    },
+    effects: {
+      object: effects.particles.object,
+      update: (state, moment) => {
+        effects.update(state, moment.events, moment.seconds);
+        const shake = effects.shake();
+        stage.setCameraOffset(shake.x, shake.y);
+      },
+      reset: effects.reset,
+      dispose: effects.dispose,
+    },
+    debug: {
+      object: debug.object,
+      update: (state, moment) => {
+        debug.update(state, moment.hitAreas);
+      },
+      reset: null,
+      dispose: debug.dispose,
+    },
+  };
+
+  stage.scene.add(lights.object);
+  for (const name of SCENE_ORDER) stage.scene.add(layers[name].object);
 
   return {
     canvas: stage.canvas,
     update(state, moment) {
-      background.update(moment.seconds);
-      gas.update(state.puffs, moment.alpha, moment.seconds);
-      stink.update(state, moment.alpha, moment.seconds);
-      webs.update(state, moment.alpha, moment.seconds, moment.events);
-      enemies.update(state, moment.alpha, moment.seconds, moment.events);
-      showcase.update(moment.showcase ?? [], moment.seconds);
-      cocoons.update(state, moment.alpha, moment.seconds);
-      blasts.update(moment.events, moment.seconds);
-      specialBursts.update(moment.events, moment.seconds);
-      specials.update(state.specials, moment.alpha);
-      drops.update(state.drops, moment.alpha);
-      seeds.update(state.seeds, moment.alpha);
-      beam.update(state.beam, state.player, moment.seconds);
-      fluffs.update(state.fluffs, moment.alpha, moment.seconds);
-      loot.update(state.loot, moment.alpha, moment.seconds);
-      player.update(state.player, moment.seconds, moment.events);
-      // In the gallery, the big figure takes the place of Seven. The holder hides Seven: the picture of Seven
-      // keeps its own visibility for his blink and his death.
-      gallery.update(moment.gallery ?? null, moment.seconds);
-      armory.update(moment.armory ?? null, moment.seconds);
-      playerHolder.visible = moment.gallery === undefined && moment.armory === undefined;
-      effects.update(state, moment.events, moment.seconds);
-      const shake = effects.shake();
-      stage.setCameraOffset(shake.x, shake.y);
-      debug.update(state, moment.hitAreas);
+      for (const name of UPDATE_ORDER) layers[name].update(state, moment);
     },
     draw: stage.render,
     reset() {
-      webs.reset();
-      enemies.reset();
-      blasts.reset();
-      specialBursts.reset();
-      player.reset();
-      effects.reset();
+      for (const name of UPDATE_ORDER) layers[name].reset?.();
     },
     setSevenColor: player.setColor,
     setScene(next) {
@@ -177,26 +381,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
       lights.set(background.lights);
     },
     dispose() {
-      background.dispose();
-      gas.dispose();
-      stink.dispose();
-      webs.dispose();
-      enemies.dispose();
-      showcase.dispose();
-      gallery.dispose();
-      armory.dispose();
-      blasts.dispose();
-      specialBursts.dispose();
-      specials.dispose();
-      cocoons.dispose();
-      drops.dispose();
-      seeds.dispose();
-      beam.dispose();
-      fluffs.dispose();
-      loot.dispose();
-      effects.dispose();
-      player.dispose();
-      debug.dispose();
+      for (const name of UPDATE_ORDER) layers[name].dispose();
       stage.dispose();
     },
   };

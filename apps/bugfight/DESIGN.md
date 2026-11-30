@@ -455,14 +455,16 @@ Each weapon has a gauge: the thing that limits its use and locks the weapon for 
 - **Magazine** (the drum of the "Kernspucker", the clock of the "Pusteblume"): each use takes rounds, and the rounds grow back one by one. An empty magazine locks the weapon until it is full again. The two weapons share one logic (`src/sim/magazine.ts`). Their numbers are in `magazine` in `SEED_SHOOTER` and `DANDELION`.
 - **Heat** (the burning glass): the heat grows while the lens burns and goes down again.
 
-The state of all gauges is in `player.gauges` (`Gauges` in `src/sim/state.ts`), one entry for each weapon. The record in `src/sim/weapon-kinds.ts` connects the sim logic of each weapon: its fire, the move of its shots and its hits. `step()` runs them in two fixed orders: the weapons fire in the order gas, seeds, lens, dandelion, and the shots move and hit in the order gas, seeds, dandelion, lens. The cockpit gets one value for the gauge of the weapon that Seven carries (`HudGauge` in `src/game/game.ts`) and has one look for each kind of gauge. A magazine also has a look for each weapon (`MAGAZINE_LOOKS` in `src/ui/hud.tsx`): the drum or the clock.
+The state of all gauges is in `player.gauges` (`Gauges` in `src/sim/state.ts`), one entry for each weapon. The record in `src/sim/weapon-kinds.ts` connects the sim logic of each weapon: its fire, the move of its shots and its hits. `step()` runs them in two fixed orders: the weapons fire in the order gas, seeds, lens, dandelion, and the shots move and hit in the order gas, seeds, dandelion, lens. The cockpit gets one value for the gauge of the weapon that Seven carries (`HudGauge` in `src/game/game.ts`) and has one look for each kind of gauge. The record `WEAPON_UI` in `src/ui/weapon-ui.ts` has the parts of the displays that are different for each weapon: the words of a new level ("Double shot"), the levels with a tall stripe in the cockpit, and the look of a magazine (the drum or the clock).
+
+The picture is a list of layers in `src/render/view.ts`: one entry for each view, with its object, its update, its reset and its disposal. Two lists give the order of the layers in the scene (`SCENE_ORDER`, the transparent things draw in this order) and the order of the updates (`UPDATE_ORDER`).
 
 A new weapon needs:
 
 - In `src/content/weapons.ts`: its name in `WeaponName` and `WEAPONS` (a primary weapon also in `PRIMARY_WEAPONS`), its kind of gauge in `GAUGE_KINDS`, and its numbers.
 - In `src/sim/`: its own file (its fire and the move of its shots), its hits (`hits.ts`), its list of shots in `GameState`, its events, and its entry and its place in the two orders in `weapon-kinds.ts`.
-- Its look: its part on Seven (`src/models/seven.ts`), its stand (`src/models/armory.ts`), the view of its shots and its effects (`src/render/`), its texts and its icon (`src/ui/`).
-- A gauge of a known kind needs no code in the cockpit. Only a magazine needs its look in `MAGAZINE_LOOKS`.
+- Its look: its part on Seven (`src/models/seven.ts`), its stand (`src/models/armory.ts`) and its effects (`src/render/effects.ts`). A weapon with shots in the air also needs a view of its shots (`src/render/`), with its layer and its place in the two orders in `view.ts`.
+- Its displays: its texts (`weaponNames`, `weaponLabels` and the words of a new level in `src/ui/texts.ts`), its icon (`src/ui/weapon-icons.tsx`, for a primary weapon) and its entry in `WEAPON_UI`. A gauge of a known kind needs no other code in the cockpit. A magazine needs its look in `WEAPON_UI`.
 
 The compiler shows each missing part.
 
