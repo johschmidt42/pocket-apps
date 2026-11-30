@@ -1,5 +1,5 @@
 import type { EnemyKindName } from "../content/enemies.ts";
-import type { SpecialWeapon } from "../content/weapons.ts";
+import { SPECIAL_WEAPONS, type SpecialWeapon } from "../content/weapons.ts";
 
 /**
  * Something that happened in a tick. The picture makes effects and motions from the events.
@@ -48,10 +48,11 @@ export type SimEvent =
   | { type: "special-fired"; kind: SpecialWeapon; x: number; y: number }
   /** The player wanted to fire the special weapon, but Seven has no charge left. */
   | { type: "special-empty" }
-  /** A chestnut rocket burst here. */
-  | { type: "rocket-burst"; x: number; y: number }
-  /** A silk bomb burst here into a net. */
-  | { type: "silk-burst"; x: number; y: number }
+  /**
+   * A special shot burst here. Each special weapon has its own type of event: "rocket-burst" (a chestnut rocket) and
+   * "silk-burst" (a silk bomb, into a net).
+   */
+  | SpecialBurstEvent
   /** The cocoon of a wrapped enemy tore. The enemy is free again. */
   | { type: "silk-torn"; id: number; x: number; y: number }
   /** Seven collected a clump of pollen with this number of grains. */
@@ -64,3 +65,21 @@ export type SimEvent =
   | { type: "player-died" }
   /** The last enemy of the wave is dead. The game is won. */
   | { type: "wave-cleared" };
+
+/**
+ * The event of the burst of a special shot. Its type is the name of the special weapon and "-burst". Each special
+ * weapon gets its own member of the union: a test can find the event of one of them.
+ */
+export type SpecialBurstEvent = {
+  [S in SpecialWeapon]: { type: `${S}-burst`; x: number; y: number };
+}[SpecialWeapon];
+
+/** The type of the event of the burst of this special weapon, for example "rocket-burst". */
+export function burstTypeOf(special: SpecialWeapon): SpecialBurstEvent["type"] {
+  return `${special}-burst`;
+}
+
+/** True for the event of the burst of a special shot. */
+export function isSpecialBurst(event: SimEvent): event is SpecialBurstEvent {
+  return SPECIAL_WEAPONS.some((special) => event.type === burstTypeOf(special));
+}

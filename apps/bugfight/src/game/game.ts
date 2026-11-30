@@ -15,9 +15,10 @@ import {
   type SpecialWeapon,
   type WeaponName,
 } from "../content/weapons.ts";
+import { SPECIAL_LOOKS } from "../render/special-looks.ts";
 import type { View } from "../render/view.ts";
 import { createBot } from "../sim/bot.ts";
-import type { SimEvent } from "../sim/events.ts";
+import { burstTypeOf, type SimEvent } from "../sim/events.ts";
 import { TICK_SECONDS } from "../sim/field.ts";
 import { NO_INPUT } from "../sim/input.ts";
 import { refillCharges } from "../sim/specials.ts";
@@ -210,8 +211,11 @@ export type GameOptions = {
 const STATS_SECONDS = 0.25;
 /** While no game runs, the scene moves on. A long gap between two pictures counts only as this time. */
 const LONGEST_FRAME_SECONDS = 0.1;
-/** The game stands still for this real time after a hit of Seven, and after the burst of a rocket. The moment gets weight. */
-const HIT_STOP_SECONDS = { hit: 0.08, died: 0.16, rocket: 0.06 };
+/**
+ * The game stands still for this real time after a hit of Seven. The moment gets weight. The hold after the burst of a
+ * special weapon is in `SPECIAL_LOOKS`.
+ */
+const HIT_STOP_SECONDS = { hit: 0.08, died: 0.16 };
 /**
  * After the last enemy, the game runs in slow motion: for `holdSeconds` of real time with `factor`,
  * then it returns to the normal speed in `returnSeconds`.
@@ -447,7 +451,12 @@ export function createGame(
       for (const event of events) {
         if (event.type === "player-hit") loop.hitStop(HIT_STOP_SECONDS.hit);
         if (event.type === "player-died") loop.hitStop(HIT_STOP_SECONDS.died);
-        if (event.type === "rocket-burst") loop.hitStop(HIT_STOP_SECONDS.rocket);
+        for (const kind of SPECIAL_WEAPONS) {
+          // The burst of a special weapon can hold the game too: the rocket does, the silk bomb does not.
+          const { hitStopSeconds } = SPECIAL_LOOKS[kind];
+          if (event.type === burstTypeOf(kind) && hitStopSeconds !== null)
+            loop.hitStop(hitStopSeconds);
+        }
         if (event.type === "special-empty") emptyPresses += 1;
         if (event.type === "wave-cleared") {
           slowSeconds = SLOW_MOTION.holdSeconds + SLOW_MOTION.returnSeconds;

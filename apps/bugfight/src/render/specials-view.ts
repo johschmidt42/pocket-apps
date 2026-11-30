@@ -1,25 +1,16 @@
-import {
-  AdditiveBlending,
-  CircleGeometry,
-  Color,
-  Group,
-  Mesh,
-  MeshBasicMaterial,
-  PlaneGeometry,
-} from "three";
+import { Group } from "three";
 import type { SpecialWeapon } from "../content/weapons.ts";
 import { SPECIAL_FIGURES } from "../models/specials.ts";
 import { TICK_SECONDS } from "../sim/field.ts";
-import { SILK_TICKS } from "../sim/specials.ts";
 import type { SpecialShot } from "../sim/state.ts";
 import { createFigureView, type FigureView } from "./figure-view.ts";
-import { createGlowTexture } from "./glow-texture.ts";
-import { GLOW, LAYER } from "./stage.ts";
+import { SPECIAL_LOOKS, type FlightLook } from "./special-looks.ts";
+import { LAYER } from "./stage.ts";
 import { between } from "./between.ts";
 
 /**
- * The special shots in their flight. The chestnut rocket spins and has a flame of fire at its back. The silk bomb
- * tumbles in its arc: it grows to the top of the arc and gets small again, and its shadow stays on the ground.
+ * The special shots in their flight: the figure of each shot at its place. The look of each special weapon
+ * (`special-looks.ts`) adds its own parts and moves them, for example the flame of the rocket.
  */
 export type SpecialsView = {
   object: Group;
@@ -27,31 +18,12 @@ export type SpecialsView = {
   dispose: () => void;
 };
 
-/** The rocket is a little larger than its model, so that the player sees it well. */
-const ROCKET_SIZE = 1.6;
-/** The rocket spins this many radians per second. */
-const ROCKET_SPIN = 11;
-/** The flame flickers this many times per second. */
-const FLICKER = 23;
-/** The silk ball is this much larger at the top of its arc. */
-const ARC_GROWTH = 0.75;
-/** The shadow of the silk ball is this far under it at the top of the arc. */
-const SHADOW_DROP = 34;
-/** The silk ball turns over this many radians per second. */
-const SILK_TUMBLE = 7;
-
-/**
- * The picture of one shot. `spin` turns the figure. The rocket has its flame (a glow and a core), the silk bomb its
- * shadow. The other parts are `null`.
- */
+/** The picture of one shot. `move` moves its parts for each frame. */
 type Picture = {
   kind: SpecialWeapon;
   holder: Group;
   figure: FigureView;
-  spin: Group;
-  fire: Mesh | null;
-  heart: Mesh | null;
-  ground: Mesh | null;
+  move: (shot: SpecialShot, alpha: number, time: number) => void;
 };
 
 export function createSpecialsView(): SpecialsView {
@@ -59,32 +31,20 @@ export function createSpecialsView(): SpecialsView {
   object.name = "specials";
   object.position.z = LAYER.shots + 20;
 
-  const glowTexture = createGlowTexture();
-  const square = new PlaneGeometry(2, 2);
-  const disc = new CircleGeometry(1, 24);
-  const flame = new MeshBasicMaterial({
-    map: glowTexture,
-    color: new Color("#ff8a2a").multiplyScalar(GLOW),
-    transparent: true,
-    blending: AdditiveBlending,
-    depthWrite: false,
-  });
-  const core = new MeshBasicMaterial({
-    map: glowTexture,
-    color: new Color("#fff3c4").multiplyScalar(GLOW),
-    transparent: true,
-    blending: AdditiveBlending,
-    depthWrite: false,
-  });
-  const shadow = new MeshBasicMaterial({
-    color: "#000000",
-    transparent: true,
-    opacity: 0.28,
-    depthWrite: false,
-  });
+  /** The look of the flight of each special weapon. The view makes it for the first shot of the weapon. */
+  const looks = new Map<SpecialWeapon, FlightLook>();
+  const lookOf = (kind: SpecialWeapon): FlightLook => {
+    let look = looks.get(kind);
+    if (look === undefined) {
+      look = SPECIAL_LOOKS[kind].flight();
+      looks.set(kind, look);
+    }
+    return look;
+  };
   /** One picture per shot, in the order of the list of the sim. A picture of the wrong kind is made new. */
   let pictures: Picture[] = [];
 
+  /** A new picture. `spin` turns the figure. */
   const create = (kind: SpecialWeapon): Picture => {
     const holder = new Group();
     const spin = new Group();
@@ -93,22 +53,8 @@ export function createSpecialsView(): SpecialsView {
     spin.add(figure.object);
     holder.add(spin);
     object.add(holder);
-    const picture: Picture = { kind, holder, figure, spin, fire: null, heart: null, ground: null };
-    if (kind === "rocket") {
-      spin.scale.setScalar(ROCKET_SIZE);
-      // The flame is behind the shell, at its back: a wide orange glow and a small white-hot core.
-      picture.fire = new Mesh(square, flame);
-      picture.fire.name = "flame";
-      picture.fire.position.set(0, -26, -14);
-      picture.heart = new Mesh(square, core);
-      picture.heart.position.set(0, -20, -13);
-      holder.add(picture.fire, picture.heart);
-    } else {
-      picture.ground = new Mesh(disc, shadow);
-      picture.ground.name = "shadow";
-      holder.add(picture.ground);
-    }
-    return picture;
+    const move = lookOf(kind).dress(holder, spin);
+    return { kind, holder, figure, move };
   };
   const remove = (picture: Picture) => {
     object.remove(picture.holder);
@@ -130,34 +76,15 @@ export function createSpecialsView(): SpecialsView {
           pictures[index] = picture;
         }
         const { x, y } = between(shot, alpha);
-        const time = (shot.age + alpha) * TICK_SECONDS;
         picture.holder.position.set(x, y, 0);
-        if (picture.kind === "rocket") {
-          picture.spin.rotation.z = time * ROCKET_SPIN;
-          // The flame grows with the speed and flickers.
-          const flicker = 1 + 0.25 * Math.sin(time * FLICKER * 2 * Math.PI);
-          picture.fire?.scale.set(15 * flicker, (20 + shot.speedY / 45) * flicker, 1);
-          picture.heart?.scale.setScalar(10 * flicker);
-          return;
-        }
-        // The arc: up and down again. At the top, the ball is larger, and its shadow is far under it.
-        const part = Math.min((shot.age + alpha) / SILK_TICKS, 1);
-        const height = Math.sin(part * Math.PI);
-        picture.spin.scale.setScalar(1.15 * (1 + ARC_GROWTH * height));
-        picture.spin.rotation.set(time * SILK_TUMBLE, time * SILK_TUMBLE * 0.6, 0);
-        picture.ground?.position.set(height * 10, -height * SHADOW_DROP, -30);
-        picture.ground?.scale.setScalar(12 * (1 - 0.3 * height));
+        picture.move(shot, alpha, (shot.age + alpha) * TICK_SECONDS);
       });
     },
     dispose() {
       for (const picture of pictures) remove(picture);
       pictures = [];
-      glowTexture.dispose();
-      square.dispose();
-      disc.dispose();
-      flame.dispose();
-      core.dispose();
-      shadow.dispose();
+      for (const look of looks.values()) look.dispose();
+      looks.clear();
     },
   };
 }

@@ -1,9 +1,9 @@
 import { STINK, WEAVER } from "../content/enemies.ts";
 import { MUZZLE_Y } from "../content/tuning.ts";
-import { CHESTNUT_ROCKET, SILK_BOMB, SPECIAL } from "../content/weapons.ts";
+import { CHESTNUT_ROCKET, SILK_BOMB, SPECIAL, type SpecialWeapon } from "../content/weapons.ts";
 import { wrap } from "./cocoons.ts";
 import { ticksOf } from "./enemy-helpers.ts";
-import type { SimEvent } from "./events.ts";
+import { burstTypeOf, type SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { hurt, targetRadiusOf, touch } from "./hits.ts";
 import type { GameState, SpecialBurst, SpecialShot } from "./state.ts";
@@ -12,7 +12,30 @@ import { mendPlaceOf, tearCell } from "./webs.ts";
 /**
  * The special weapons: the chestnut rocket and the silk bomb. Seven fires one charge per press. He has only a few
  * charges: `player.charges`. A new wave fills them again (`refillCharges()`).
+ *
+ * The parts that are different for each special weapon are in the record `SPECIAL_SIMS` at the end of this file. The
+ * fire, the flight and the hits of all special weapons use it.
  */
+
+/**
+ * The sim of one special weapon. Each field is required: the author of a new special weapon decides each one. `null`
+ * means that the weapon has nothing special there.
+ */
+export type SpecialSim = {
+  /** The speed up at the start, in field units per second. */
+  speed: number;
+  /** The speed after one more tick of the flight. `null` for a shot with a fixed speed. */
+  speedUp: ((speedY: number) => number) | null;
+  /** The radius of the shot: it bursts when it touches the body of an enemy. */
+  radius: number;
+  /** True if the shot is at the end of its way. A shot also bursts when it leaves the field at the top. */
+  isAtEnd: (shot: SpecialShot) => boolean;
+  /**
+   * The burst: its effect on the enemies, on their shots and on the field. `specialHits()` sends the event of the
+   * burst before it (`burstTypeOf()`).
+   */
+  burst: (state: GameState, burst: SpecialBurst, events: SimEvent[]) => void;
+};
 
 /** The flight of a silk bomb takes this number of ticks. */
 export const SILK_TICKS = ticksOf(SILK_BOMB.seconds);
@@ -41,7 +64,7 @@ export function fireSpecial(state: GameState, wanted: boolean, events: SimEvent[
   const x = player.x;
   const y = player.y + MUZZLE_Y;
   const kind = player.special;
-  const speedY = kind === "rocket" ? CHESTNUT_ROCKET.speed : SILK_BOMB.reach / SILK_BOMB.seconds;
+  const speedY = SPECIAL_SIMS[kind].speed;
   state.specials.push({ kind, x, y, prevX: x, prevY: y, startY: y, speedY, age: 0 });
   events.push({ type: "special-fired", kind, x, y });
 }
@@ -52,22 +75,15 @@ export function moveSpecials(state: GameState): void {
     shot.prevX = shot.x;
     shot.prevY = shot.y;
     shot.age += 1;
-    if (shot.kind === "rocket") {
-      shot.speedY = Math.min(
-        shot.speedY + CHESTNUT_ROCKET.thrust * TICK_SECONDS,
-        CHESTNUT_ROCKET.topSpeed,
-      );
-    }
+    const { speedUp } = SPECIAL_SIMS[shot.kind];
+    if (speedUp !== null) shot.speedY = speedUp(shot.speedY);
     shot.y += shot.speedY * TICK_SECONDS;
   }
 }
 
-/** True if the shot is at the end of its way: the rocket at its reach, the silk bomb at the end of its arc. */
+/** True if the shot is at the end of its way, or over the top of the field. */
 function isAtEnd(shot: SpecialShot): boolean {
-  if (shot.y > TOP) return true;
-  return shot.kind === "rocket"
-    ? shot.y - shot.startY >= CHESTNUT_ROCKET.reach
-    : shot.age >= SILK_TICKS;
+  return shot.y > TOP || SPECIAL_SIMS[shot.kind].isAtEnd(shot);
 }
 
 /**
@@ -78,7 +94,7 @@ function isAtEnd(shot: SpecialShot): boolean {
 export function specialHits(state: GameState, events: SimEvent[]): void {
   let kept = 0;
   for (const shot of state.specials) {
-    const radius = shot.kind === "rocket" ? CHESTNUT_ROCKET.radius : SILK_BOMB.radius;
+    const { radius } = SPECIAL_SIMS[shot.kind];
     const hits = state.enemies.some(
       (enemy) =>
         enemy.state !== "waiting" &&
@@ -94,11 +110,8 @@ export function specialHits(state: GameState, events: SimEvent[]): void {
   state.specials.length = kept;
 
   for (const burst of state.specialBursts) {
-    if (burst.kind === "rocket") {
-      rocketBurst(state, burst, events);
-    } else {
-      silkBurst(state, burst, events);
-    }
+    events.push({ type: burstTypeOf(burst.kind), x: burst.x, y: burst.y });
+    SPECIAL_SIMS[burst.kind].burst(state, burst, events);
   }
 }
 
@@ -108,7 +121,6 @@ export function specialHits(state: GameState, events: SimEvent[]): void {
  * its circle, blows the stink clouds away, and tears each cell of a web in its circle open.
  */
 function rocketBurst(state: GameState, burst: SpecialBurst, events: SimEvent[]): void {
-  events.push({ type: "rocket-burst", x: burst.x, y: burst.y });
   const { blastRadius, centerDamage, edgeDamage } = CHESTNUT_ROCKET;
   let kept = 0;
   for (const enemy of state.enemies) {
@@ -143,8 +155,7 @@ function rocketBurst(state: GameState, burst: SpecialBurst, events: SimEvent[]):
 }
 
 /** The net of a silk bomb. It wraps each enemy in its circle in a cocoon, and catches the enemy shots in it. */
-function silkBurst(state: GameState, burst: SpecialBurst, events: SimEvent[]): void {
-  events.push({ type: "silk-burst", x: burst.x, y: burst.y });
+function silkBurst(state: GameState, burst: SpecialBurst): void {
   for (const enemy of state.enemies) {
     const inNet =
       enemy.state !== "waiting" &&
@@ -164,3 +175,27 @@ function clearShots(state: GameState, burst: SpecialBurst, radius: number): void
     (bomb) => !touch(bomb.x, bomb.y, burst.x, burst.y, radius),
   );
 }
+
+/**
+ * The sim of each special weapon, in one record. A new special weapon needs its entry here. The compiler shows a
+ * missing entry and each missing field.
+ */
+const SPECIAL_SIMS: Record<SpecialWeapon, SpecialSim> = {
+  // The rocket flies straight up and gets faster, until its top speed. It bursts at the end of its reach.
+  rocket: {
+    speed: CHESTNUT_ROCKET.speed,
+    speedUp: (speedY) =>
+      Math.min(speedY + CHESTNUT_ROCKET.thrust * TICK_SECONDS, CHESTNUT_ROCKET.topSpeed),
+    radius: CHESTNUT_ROCKET.radius,
+    isAtEnd: (shot) => shot.y - shot.startY >= CHESTNUT_ROCKET.reach,
+    burst: rocketBurst,
+  },
+  // The silk bomb flies forward with a fixed speed. It bursts at the end of its arc, after a fixed time.
+  silk: {
+    speed: SILK_BOMB.reach / SILK_BOMB.seconds,
+    speedUp: null,
+    radius: SILK_BOMB.radius,
+    isAtEnd: (shot) => shot.age >= SILK_TICKS,
+    burst: silkBurst,
+  },
+};

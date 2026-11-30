@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import type { PrimaryWeapon, SpecialWeapon } from "../content/weapons.ts";
-import { SpecialShape } from "./special-shape.tsx";
 
 // The icons of the weapons on the setup screen, in a box of 40 by 40 units, with the colors of the weapons on Seven
 // (`src/models/seven.ts`) and the dark outline of the cockpit icons.
@@ -10,6 +9,16 @@ const BRASS = "#d39a2f";
 const GLASS = "#9fe3ff";
 const GUNMETAL = "#4a4f5c";
 const STONE = "#f3d39a";
+
+/** The outline of a used charge: pale, as a lost spot of the ladybug. */
+const PALE = "#6f8075";
+
+/** The points of the spiky chestnut shell: a star with 14 spines. */
+const SHELL = Array.from({ length: 28 }, (_, index) => {
+  const angle = (index / 28) * 2 * Math.PI;
+  const radius = index % 2 === 0 ? 18.5 : 13.5;
+  return `${(20 + radius * Math.sin(angle)).toFixed(1)},${(20 - radius * Math.cos(angle)).toFixed(1)}`;
+}).join(" ");
 
 /** The places of the 6 chambers of the drum. */
 const CHAMBERS = Array.from({ length: 6 }, (_, index) => {
@@ -102,8 +111,37 @@ const dandelion = (
 /** The icon of each primary weapon, next to its name. */
 export const WEAPON_ICONS: Record<PrimaryWeapon, ReactNode> = { lens, seeds, dandelion };
 
-/** The icon of each special weapon, next to its name: the same picture as the charges in the cockpit. */
+/**
+ * The icon of each special weapon, next to its name on the setup screen. The cockpit shows one for each charge. The
+ * chestnut rocket is the spiky green shell, open at the top, with the brown nut and its light eye. The silk bomb is a
+ * white ball of silk with threads, and the teal band of the mechanic.
+ */
 export const SPECIAL_ICONS: Record<SpecialWeapon, ReactNode> = {
-  rocket: <SpecialShape special="rocket" full />,
-  silk: <SpecialShape special="silk" full />,
+  rocket: (
+    <>
+      <polygon points={SHELL} fill="#5d9a2c" stroke={OUTLINE} strokeWidth="2" />
+      <circle cx="20" cy="20" r="8" fill="#7a3a17" stroke={OUTLINE} strokeWidth="1.5" />
+      <ellipse cx="22" cy="23" rx="3.4" ry="2.4" fill="#e6cf9c" />
+      <ellipse cx="17" cy="16.5" rx="2.4" ry="1.4" fill="#b8642c" />
+    </>
+  ),
+  silk: (
+    <>
+      <circle cx="20" cy="20" r="15" fill="#f7f4ec" stroke={OUTLINE} strokeWidth="2" />
+      <path
+        d="M7 15 Q20 22 33 13 M8 26 Q19 18 32 27 M14 7 Q22 20 15 33 M25 6 Q17 20 27 34"
+        fill="none"
+        stroke="#bdb8c8"
+        strokeWidth="1.2"
+      />
+      <path d="M20 5 Q24 20 20 35" fill="none" stroke="#17a59c" strokeWidth="3.4" />
+      <circle cx="21.5" cy="12" r="2.6" fill="#38d9c3" stroke="#0d5c56" strokeWidth="1" />
+    </>
+  ),
+};
+
+/** A used charge of each special weapon in the cockpit: only a pale outline of its icon. */
+export const USED_SPECIAL_ICONS: Record<SpecialWeapon, ReactNode> = {
+  rocket: <polygon points={SHELL} fill="none" stroke={PALE} strokeWidth="2" />,
+  silk: <circle cx="20" cy="20" r="15" fill="none" stroke={PALE} strokeWidth="2" />,
 };

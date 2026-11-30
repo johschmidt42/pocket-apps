@@ -1,8 +1,8 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { SPECIAL, type SpecialWeapon } from "../content/weapons.ts";
 import { MouseButton } from "./mouse-button.tsx";
-import { SpecialShape } from "./special-shape.tsx";
 import { useTexts } from "./texts.ts";
+import { SPECIAL_ICONS, USED_SPECIAL_ICONS } from "./weapon-icons.tsx";
 
 /** The places of the charges: one icon for each charge. */
 const SLOTS = Array.from({ length: SPECIAL.charges }, (_, index) => index);
@@ -38,7 +38,7 @@ export function SpecialCharges({
       >
         {SLOTS.map((slot) => (
           <svg key={slot} viewBox="0 0 40 40" aria-hidden="true" className="size-[2.5cqw]">
-            <SpecialShape special={special} full={slot < charges} />
+            {slot < charges ? SPECIAL_ICONS[special] : USED_SPECIAL_ICONS[special]}
           </svg>
         ))}
       </div>
