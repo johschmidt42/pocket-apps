@@ -57,6 +57,8 @@ function weaponFor(target: Enemy | undefined, own: WeaponName, primary: WeaponNa
       return primary;
     case "spray":
       return "spray";
+    case "notLens":
+      return own === "lens" ? "spray" : own;
   }
 }
 

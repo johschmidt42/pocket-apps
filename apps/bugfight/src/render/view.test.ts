@@ -840,6 +840,7 @@ describe("the picture of the game", () => {
       target: null,
       webCell: { web: web.id, cell: cellAt(web, hit.x) },
       focus: 0.5,
+      mirror: false,
       burnTicks: 3,
     };
     show(view, state, 0.1);
@@ -1476,6 +1477,7 @@ describe("the picture of the game", () => {
       target: 7,
       webCell: null,
       focus: 0,
+      mirror: false,
       burnTicks: 3,
     };
     show(view, state, 0.05);
@@ -1500,8 +1502,20 @@ describe("the picture of the game", () => {
     show(view, state, 0.05);
     expect(spot.visible).toBe(true);
 
+    // On a mirror shell (a rose chafer), the beam glances off: a short ray goes down to the side of the spot.
+    const ricochet = beam.getObjectByName("beam-ricochet")!;
+    expect(ricochet.visible).toBe(false);
+    state.beam = { ...state.beam, target: 7, webCell: null, focus: 0, mirror: true };
+    show(view, state, 0.05);
+    expect(ricochet.visible).toBe(true);
+    expect(ricochet.position.y).toBeLessThan(100);
+    expect(Math.abs(ricochet.position.x - 30)).toBeGreaterThan(30);
+    state.beam = { ...state.beam, mirror: false };
+    show(view, state, 0.05);
+    expect(ricochet.visible).toBe(false);
+
     // A beam with no target has no spot.
-    state.beam = { ...state.beam, webCell: null };
+    state.beam = { ...state.beam, target: null, webCell: null };
     show(view, state, 0.05);
     expect(spot.visible).toBe(false);
 

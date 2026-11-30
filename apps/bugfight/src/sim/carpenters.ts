@@ -1,6 +1,13 @@
 import { CARPENTER, type AntGroup } from "../content/enemies.ts";
 import { blockStarts, entryOf, placeOf } from "./ants.ts";
-import { ABOVE_FIELD, aimAt, OUT_OF_FIELD, setState, ticksOf } from "./enemy-helpers.ts";
+import {
+  ABOVE_FIELD,
+  aimAt,
+  backFromTop,
+  OUT_OF_FIELD,
+  setState,
+  ticksOf,
+} from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { random } from "./random.ts";
 import type { Carpenter, Enemy, GameState } from "./state.ts";
@@ -106,15 +113,9 @@ export function moveCarpenter(state: GameState, carpenter: Carpenter, block: Ant
       }
       return;
     }
-    case "returning": {
-      // Down from the top edge to its place: fast at first, slow at the end.
-      const returnTicks = ticksOf(CARPENTER.returnSeconds);
-      const rest = 1 - Math.min(carpenter.stateTicks / returnTicks, 1);
-      carpenter.x = place.x;
-      carpenter.y = ABOVE_FIELD + (place.y - ABOVE_FIELD) * (1 - rest * rest);
-      if (carpenter.stateTicks >= returnTicks) setState(carpenter, "formation");
+    case "returning":
+      if (backFromTop(carpenter, place, CARPENTER.returnSeconds)) setState(carpenter, "formation");
       return;
-    }
   }
 }
 

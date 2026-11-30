@@ -36,6 +36,7 @@ const CHOICES = {
     "Caterpillars",
     "Earwigs",
     "Rhino Beetles",
+    "Rose Chafers",
     "Bombardiers",
     "Stink Bugs",
     "Wasps",

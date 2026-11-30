@@ -10,6 +10,7 @@ export const ENEMY_KINDS = [
   "caterpillar",
   "earwig",
   "beetle",
+  "chafer",
   "bombardier",
   "stinkbug",
   "nest",
@@ -84,6 +85,45 @@ export const CARPENTER = {
   diveEverySeconds: 24,
   /** At most this many carpenter ants rage or dive at the same time. A hit on another one only hurts it. */
   mostDiving: 3,
+};
+
+/** The rose chafers of a wave. They float in a loose row near the top of the field. */
+export type ChaferGroup = {
+  count: number;
+  /** The height of the row. */
+  top: number;
+};
+
+/**
+ * The rose chafer ("Rosenkäfer"), a variant of the rhinoceros beetle: smaller, metallic green, with no horn. Its
+ * shining shell is a mirror: the beam of the burning glass glances off it and does no harm. Stones, the seeds of the
+ * dandelion and the gas hurt it. Real rose chafers let themselves fall when something disturbs them: when Seven is
+ * under it, or when a hit disturbs it, it folds its wings and drops on him like a stone. Then it comes back from the
+ * top edge. All times are in seconds.
+ */
+export const CHAFER = {
+  radius: 24,
+  hitPoints: 34,
+  /** It floats in its place: this far up and down, and to the sides, each one in its own rhythm. */
+  floatX: 30,
+  floatY: 18,
+  /** It flies in from the top edge to its place in this time. The chafers start one after the other. */
+  entrySeconds: 1.4,
+  entryGapSeconds: 0.35,
+  /** The first drop comes after this time. Then a chafer over Seven drops each `attackEverySeconds`. */
+  firstAttackSeconds: 2,
+  attackEverySeconds: 1.5,
+  /** Only a chafer whose place is at most this far to the side of Seven drops on him. */
+  reachX: 160,
+  /** At most this many chafers warn or drop at the same time. */
+  mostDropping: 2,
+  /** It folds its wings and blinks for this time. Then it drops. */
+  warnSeconds: 0.5,
+  /** Its fall: the speed at the start, and the gain of speed per second. */
+  dropSpeed: 120,
+  gravity: 1500,
+  /** The way from the top edge back to its place. */
+  returnSeconds: 1.3,
 };
 
 /** The squads of mosquitoes in a wave. They come in from the top edge and float in their squads. */
@@ -659,6 +699,7 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   caterpillar: CATERPILLAR,
   earwig: EARWIG,
   beetle: BEETLE,
+  chafer: CHAFER,
   bombardier: BOMBARDIER,
   stinkbug: STINKBUG,
   nest: NEST,

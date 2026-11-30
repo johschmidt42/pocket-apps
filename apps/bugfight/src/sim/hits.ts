@@ -199,6 +199,8 @@ export function beamHits(state: GameState, events: SimEvent[]): void {
   const web = silk !== null && silk.y < toY ? silk : null;
   if (web !== null) toY = web.y;
   const enemy = web === null ? state.enemies[index] : undefined;
+  // A mirror shell (a rose chafer) stops the beam, but the beam glances off: no focus, no burn.
+  const mirror = enemy !== undefined && simOf(enemy.kind).mirrorsBeam;
   const last = state.beam;
   const target = enemy?.id ?? null;
   const webCell = web === null ? null : { web: web.web.id, cell: web.cell };
@@ -208,7 +210,7 @@ export function beamHits(state: GameState, events: SimEvent[]): void {
     last.webCell?.web === webCell?.web &&
     last.webCell?.cell === webCell?.cell;
   const focus =
-    (target === null && webCell === null) || !same
+    (target === null && webCell === null) || !same || mirror
       ? 0
       : Math.min(last.focus + TICK_SECONDS / lens.focusSeconds, 1);
   const burnTicks = same ? last.burnTicks - 1 : 0;
@@ -221,8 +223,9 @@ export function beamHits(state: GameState, events: SimEvent[]): void {
     webCell,
     focus,
     burnTicks,
+    mirror,
   };
-  if ((enemy === undefined && web === null) || burnTicks > 0) return;
+  if ((enemy === undefined && web === null) || mirror || burnTicks > 0) return;
 
   state.beam.burnTicks = Math.round(TICKS_PER_SECOND / BURNING_GLASS.burnsPerSecond);
   const share = BURNING_GLASS.coolShare + (1 - BURNING_GLASS.coolShare) * focus;

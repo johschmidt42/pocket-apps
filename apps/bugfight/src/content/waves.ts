@@ -3,6 +3,7 @@ import type {
   BeetleGroup,
   BombardierGroup,
   CaterpillarGroup,
+  ChaferGroup,
   EarwigGroup,
   EnemyKindName,
   HornetGroup,
@@ -24,6 +25,7 @@ export type Wave = {
   caterpillars?: CaterpillarGroup;
   earwigs?: EarwigGroup;
   beetles?: BeetleGroup;
+  chafers?: ChaferGroup;
   bombardiers?: BombardierGroup;
   stinkbugs?: StinkbugGroup;
   /** The nests and their wasps. */
@@ -40,6 +42,7 @@ export const GROUP_OF = {
   caterpillar: "caterpillars",
   earwig: "earwigs",
   beetle: "beetles",
+  chafer: "chafers",
   bombardier: "bombardiers",
   stinkbug: "stinkbugs",
   nest: "wasps",
@@ -80,6 +83,7 @@ export const ENEMY_CHOICES = [
   "caterpillars",
   "earwigs",
   "beetles",
+  "chafers",
   "bombardiers",
   "stinkbugs",
   "wasps",
@@ -98,6 +102,7 @@ export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
   caterpillars: ["caterpillar"],
   earwigs: ["earwig"],
   beetles: ["beetle"],
+  chafers: ["chafer"],
   bombardiers: ["bombardier"],
   stinkbugs: ["stinkbug"],
   wasps: ["wasp", "nest"],
@@ -130,6 +135,8 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   earwigs: { earwigs: { count: 6, top: 200 } },
   // 3 rhinoceros beetles in a row.
   beetles: { beetles: { count: 3, top: 250 } },
+  // 7 rose chafers in a loose row. A chafer over Seven drops on him.
+  chafers: { chafers: { count: 7, top: 260 } },
   // 4 bombardier beetles in a row.
   bombardiers: { bombardiers: { count: 4, top: 300 } },
   // 4 stink bugs over the field.

@@ -55,6 +55,7 @@ const ENGLISH = {
     caterpillars: "Caterpillars",
     earwigs: "Earwigs",
     beetles: "Rhino Beetles",
+    chafers: "Rose Chafers",
     bombardiers: "Bombardiers",
     stinkbugs: "Stink Bugs",
     wasps: "Wasps",
@@ -91,6 +92,7 @@ const ENGLISH = {
     caterpillar: "Caterpillar",
     earwig: "Earwig",
     beetle: "Rhino Beetle",
+    chafer: "Rose Chafer",
     bombardier: "Bombardier Beetle",
     stinkbug: "Stink Bug",
     wasp: "Wasp",
@@ -113,6 +115,8 @@ const ENGLISH = {
       "Its wing covers are its armor. It opens its fans only to sweep across the field, pincers first.",
     beetle:
       "Three plates of armor. Without them it gets angry: its back glows red, and it thrusts three times.",
+    chafer:
+      "Its shining green shell is a mirror: the beam of the burning glass glances off it. Under it, watch out: it folds its wings and drops like a stone.",
     bombardier: "Turns its back to Seven and shoots a fan of three hot drops, with a bang.",
     stinkbug:
       "Pumps itself up and lobs stink bombs at Seven. Its clouds stay. Even dead, it leaves a big cloud.",
@@ -159,6 +163,7 @@ const ENGLISH = {
     hunt: "Hunt",
     rage: "Rage",
     plunge: "Dive",
+    drop: "Drop",
     sit: "Sit",
     lower: "Descend",
     spin: "Spin",
@@ -264,6 +269,7 @@ const GERMAN: Texts = {
     caterpillars: "Raupen",
     earwigs: "Ohrwürmer",
     beetles: "Nashornkäfer",
+    chafers: "Rosenkäfer",
     bombardiers: "Bombardierkäfer",
     stinkbugs: "Stinkwanzen",
     wasps: "Wespen",
@@ -297,6 +303,7 @@ const GERMAN: Texts = {
     caterpillar: "Raupe",
     earwig: "Ohrwurm",
     beetle: "Nashornkäfer",
+    chafer: "Rosenkäfer",
     bombardier: "Bombardierkäfer",
     stinkbug: "Stinkwanze",
     wasp: "Wespe",
@@ -319,6 +326,8 @@ const GERMAN: Texts = {
       "Seine Flügeldecken sind sein Panzer. Die Fächer öffnet er nur für den Flug quer über das Feld, Zange voran.",
     beetle:
       "Drei Panzerplatten. Ohne sie wird er wütend: sein Rücken glüht rot, und er stößt dreimal zu.",
+    chafer:
+      "Sein glänzender grüner Panzer ist ein Spiegel: Der Strahl des Brennglases prallt ab. Pass auf, wenn du unter ihm bist: Er klappt die Flügel zu und fällt wie ein Stein.",
     bombardier:
       "Dreht Seven den Rücken zu und schießt mit einem Knall einen Fächer aus drei heißen Tropfen.",
     stinkbug:
@@ -365,6 +374,7 @@ const GERMAN: Texts = {
     hunt: "Jagen",
     rage: "Wut",
     plunge: "Sturzflug",
+    drop: "Fallen",
     sit: "Sitzen",
     lower: "Abseilen",
     spin: "Spinnen",

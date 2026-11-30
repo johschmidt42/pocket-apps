@@ -1,5 +1,5 @@
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
-import type { Beetle, Carpenter, Enemy, Mosquito } from "./state.ts";
+import type { Beetle, Carpenter, Chafer, Enemy, Mosquito } from "./state.ts";
 
 /** The helpers that all kinds of enemies use. Each kind has its own file: `ants.ts`, `mosquitoes.ts` and so on. */
 
@@ -22,14 +22,15 @@ export function ticksOf(seconds: number): number {
 }
 
 /**
- * True if the enemy blinks or attacks in a straight line: a mosquito that stings, a beetle that rams, or a carpenter
- * ant that dives. Its direction is fixed then. (A carpenter ant that rages still turns to Seven: it is not in a line
+ * True if the enemy blinks or attacks in a straight line: a mosquito that stings, a beetle that rams, a carpenter ant
+ * that dives, or a rose chafer that drops. Its direction is fixed then. (A carpenter ant that rages still turns to Seven: it is not in a line
  * yet.)
  */
-export function attacksInLine(enemy: Enemy): enemy is Mosquito | Beetle | Carpenter {
+export function attacksInLine(enemy: Enemy): enemy is Mosquito | Beetle | Carpenter | Chafer {
   if (enemy.kind === "mosquito") return enemy.state === "warning" || enemy.state === "diving";
   if (enemy.kind === "beetle") return enemy.state === "warning" || enemy.state === "ramming";
   if (enemy.kind === "carpenter") return enemy.state === "diving";
+  if (enemy.kind === "chafer") return enemy.state === "warning" || enemy.state === "dropping";
   return false;
 }
 
@@ -90,4 +91,20 @@ export function nextInRow<T extends Enemy>(
 export function setState<T extends Enemy>(enemy: T, state: T["state"]): void {
   enemy.state = state;
   enemy.stateTicks = 0;
+}
+
+/**
+ * The way of an enemy from the top edge down to its place, after an attack that took it out of the field (the dive of
+ * a carpenter ant, the drop of a rose chafer): fast at first, slow at the end. Returns true at the end of the way.
+ */
+export function backFromTop(
+  enemy: Point & { stateTicks: number },
+  place: Point,
+  seconds: number,
+): boolean {
+  const ticks = ticksOf(seconds);
+  const rest = 1 - Math.min(enemy.stateTicks / ticks, 1);
+  enemy.x = place.x;
+  enemy.y = ABOVE_FIELD + (place.y - ABOVE_FIELD) * (1 - rest * rest);
+  return enemy.stateTicks >= ticks;
 }

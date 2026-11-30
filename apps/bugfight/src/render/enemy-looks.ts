@@ -5,6 +5,7 @@ import { beetle } from "../models/beetle.ts";
 import { bombardier } from "../models/bombardier.ts";
 import { carpenter } from "../models/carpenter.ts";
 import { caterpillar } from "../models/caterpillar.ts";
+import { chafer } from "../models/chafer.ts";
 import { earwig } from "../models/earwig.ts";
 import type { Figure, FigureInput } from "../models/model.ts";
 import { hornet } from "../models/hornet.ts";
@@ -187,6 +188,27 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       ...SPLINTERS,
       count: 16,
       colors: [new Color("#e8b99a"), new Color("#c98f70"), new Color("#3a1708")],
+    },
+  },
+  chafer: {
+    figure: chafer,
+    motion: byState({
+      waiting: "hover",
+      entering: "hover",
+      floating: "hover",
+      warning: "warn",
+      dropping: "drop",
+      returning: "hover",
+    }),
+    attackMotions: ["warn", "drop"],
+    input: null,
+    // Its head points down, to Seven: the direction of its drop.
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: true }),
+    // Bits of its metallic green shell and its pale wings.
+    splinters: {
+      ...SPLINTERS,
+      count: 14,
+      colors: [new Color("#2a9d55"), new Color("#d4ffe2"), new Color("#1f6a3c")],
     },
   },
   bombardier: {

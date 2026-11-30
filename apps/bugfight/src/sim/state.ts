@@ -145,6 +145,8 @@ export type Beam = {
   webCell: { web: number; cell: number } | null;
   /** The heat of the spot, from 0 to 1. It grows while the beam stays on one enemy. */
   focus: number;
+  /** True if the beam glances off a mirror shell (a rose chafer): it does no harm there. */
+  mirror: boolean;
   /** The ticks until the next burn. */
   burnTicks: number;
 };
@@ -347,6 +349,27 @@ export type Beetle = EnemyBase & {
   targetX: number;
   targetY: number;
   /** The direction of its horn: a vector of length 1. The view turns the figure to it. */
+  aimX: number;
+  aimY: number;
+};
+
+/** A rose chafer: a variant of the rhinoceros beetle whose shell is a mirror for the beam. */
+export type Chafer = EnemyBase & {
+  kind: "chafer";
+  /**
+   * - "waiting": over the field, before its start.
+   * - "entering": on the way from the top edge to its place in the row.
+   * - "floating": at its place.
+   * - "warning": at its place, it folds its wings and blinks. Then it drops.
+   * - "dropping": it falls straight down, faster and faster.
+   * - "returning": on the way from the top edge back to its place.
+   */
+  state: "waiting" | "entering" | "floating" | "warning" | "dropping" | "returning";
+  /** Its place in the row, from 0 at the left. */
+  slot: number;
+  /** The speed of its fall, down. */
+  fallSpeed: number;
+  /** Its direction: down. The bot reads it as the line of the attack. */
   aimX: number;
   aimY: number;
 };
@@ -562,6 +585,7 @@ export type Enemy =
   | Caterpillar
   | Earwig
   | Beetle
+  | Chafer
   | Bombardier
   | Stinkbug
   | Nest
@@ -582,6 +606,8 @@ export type Attacks = {
   beetle: RowAttack;
   /** After `ticks`, the bombardier at `slot` shoots (or the next one that can). */
   bombardier: RowAttack;
+  /** After `ticks`, the next rose chafer over Seven drops. */
+  chafer: Countdown;
   /** After `ticks`, a stink bug lobs the next stink bomb. */
   stinkbug: Countdown;
   /** After `ticks`, the wasp that rested longest in the swarm buzzes. */

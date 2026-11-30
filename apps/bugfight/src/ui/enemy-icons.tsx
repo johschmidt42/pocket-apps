@@ -305,6 +305,45 @@ const PUFF = Array.from({ length: 16 }, (_, index) => {
   return `${(20 + radius * Math.sin(angle)).toFixed(1)},${(34.4 - radius * Math.cos(angle)).toFixed(1)}`;
 }).join(" ");
 
+/** The rose chafer: a shining metallic green shell with white specks, a green head and no horn. */
+const chafer = (
+  <>
+    {both(
+      <>
+        {limb("M14 18 L8.5 14.5 L6.5 16.5", "#3c5a45", 1.6)}
+        {limb("M12.5 24 L6.5 25.5 L4.5 30", "#3c5a45", 1.6)}
+        {limb("M14 30 L9.5 35 L10 38.5", "#3c5a45", 1.6)}
+      </>,
+    )}
+    <ellipse
+      cx="20"
+      cy="26"
+      rx="10.6"
+      ry="11.6"
+      fill="#2a9d55"
+      stroke={OUTLINE}
+      strokeWidth="1.8"
+    />
+    <path d="M20 17 L20 37.6" stroke={OUTLINE} strokeWidth="1.3" />
+    <ellipse
+      cx="15.4"
+      cy="25"
+      rx="2.3"
+      ry="5.4"
+      transform="rotate(12 15.4 25)"
+      fill="#d4ffe2"
+      fillOpacity="0.95"
+    />
+    <circle cx="24.5" cy="30" r="0.9" fill="#ffffff" />
+    <circle cx="13.8" cy="32.5" r="0.8" fill="#ffffff" />
+    <circle cx="25.8" cy="23.5" r="0.7" fill="#ffffff" />
+    <ellipse cx="20" cy="15.6" rx="8" ry="4.8" fill="#1f6a3c" stroke={OUTLINE} strokeWidth="1.7" />
+    <ellipse cx="17" cy="14.4" rx="2.8" ry="1.4" fill="#7fe0a6" />
+    <ellipse cx="20" cy="9.6" rx="4.6" ry="3.6" fill="#1f6a3c" stroke={OUTLINE} strokeWidth="1.5" />
+    {both(eye(17.6, 9.4, 1.7))}
+  </>
+);
+
 /** The bombardier beetle: an orange head and front, dark blue wing covers with light ribs, and a hot puff behind. */
 const bombardier = (
   <>
@@ -526,6 +565,7 @@ export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   caterpillars: caterpillar,
   earwigs: earwig,
   beetles: beetle,
+  chafers: chafer,
   bombardiers: bombardier,
   stinkbugs: stinkbug,
   wasps: wasp,

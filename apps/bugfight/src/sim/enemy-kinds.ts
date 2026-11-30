@@ -3,6 +3,13 @@ import type { GroupOf } from "../content/waves.ts";
 import { addAnts, moveAnt } from "./ants.ts";
 import { addCarpenters, moveCarpenter, wakeCarpenter } from "./carpenters.ts";
 import {
+  addChafers,
+  disturbChafer,
+  firstChaferAttack,
+  moveChafer,
+  startChaferAttacks,
+} from "./chafers.ts";
+import {
   addBeetles,
   beetleDamage,
   breakArmor,
@@ -74,8 +81,11 @@ export type EnemyOf<K extends EnemyKindName> = Extract<Enemy, { kind: K }>;
 /** A weapon whose hit can depend on the kind: a cherry stone, a seed of the "Pusteblume", or the beam of the "Brennglas". */
 export type HitBy = "stone" | "fluff" | "beam";
 
-/** The weapon that the bot takes against a kind: its own weapon (the weapon at the start), its primary weapon, or the gas. */
-export type BotWeapon = "own" | "primary" | "spray";
+/**
+ * The weapon that the bot takes against a kind: its own weapon (the weapon at the start), its primary weapon, the gas,
+ * or its own weapon unless that is the burning glass (then the gas).
+ */
+export type BotWeapon = "own" | "primary" | "spray" | "notLens";
 
 /**
  * The sim logic of one kind of enemy. Each field is required: the author of a new kind decides each one. `null` means
@@ -115,6 +125,8 @@ export type EnemyKindSim<K extends EnemyKindName> = {
   sparks: ((enemy: EnemyOf<K>) => boolean) | null;
   /** The spots that a touch of its body (or its sting) costs Seven. `null`: one spot. */
   stingSpots: number | null;
+  /** True if its shell is a mirror: the beam of the burning glass glances off it and does no harm. */
+  mirrorsBeam: boolean;
   /** The weapon that the bot takes when the enemy is its target. */
   botWeapon: (enemy: EnemyOf<K>) => BotWeapon;
 };
@@ -132,6 +144,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     damage: null,
     sparks: null,
     stingSpots: null,
+    mirrorsBeam: false,
     botWeapon: () => "own",
   },
   // The carpenter ant reuses the block of the flying ants (see `carpenters.ts`).
@@ -150,6 +163,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     damage: null,
     sparks: null,
     stingSpots: null,
+    mirrorsBeam: false,
     botWeapon: () => "own",
   },
   mosquito: {
@@ -164,6 +178,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     damage: null,
     sparks: null,
     stingSpots: null,
+    mirrorsBeam: false,
     botWeapon: () => "own",
   },
   caterpillar: {
@@ -181,6 +196,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     damage: null,
     sparks: null,
     stingSpots: null,
+    mirrorsBeam: false,
     botWeapon: () => "own",
   },
   earwig: {
@@ -195,6 +211,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     damage: earwigDamage,
     sparks: isArmored,
     stingSpots: null,
+    mirrorsBeam: false,
     // The closed wing covers take most of the force of a stone or the heat of the lens: the bot takes the gas.
     botWeapon: (earwig) => (isArmored(earwig) ? "spray" : "own"),
   },
@@ -211,9 +228,30 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     damage: beetleDamage,
     sparks: null,
     stingSpots: null,
+    mirrorsBeam: false,
     // With armor, the gas cannot crack it. Without armor, the bot keeps away from its thrusts, out of the reach of the
     // gas. Both times, the bot takes its primary weapon.
     botWeapon: () => "primary",
+  },
+  // The rose chafer floats in a row as the beetles do, and comes back from the top edge as the carpenter ant does
+  // (see `chafers.ts`).
+  chafer: {
+    add: addChafers,
+    move: moveChafer,
+    startAttacks: startChaferAttacks,
+    shell: null,
+    // A hit disturbs it: it drops on Seven.
+    onHurt: (state, chafer) => {
+      disturbChafer(state, chafer);
+    },
+    onDeath: null,
+    gasProof: null,
+    targetRadius: null,
+    damage: null,
+    sparks: null,
+    stingSpots: null,
+    mirrorsBeam: true,
+    botWeapon: () => "notLens",
   },
   bombardier: {
     add: addBombardiers,
@@ -227,6 +265,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     damage: null,
     sparks: null,
     stingSpots: null,
+    mirrorsBeam: false,
     // A bombardier floats high and shoots far: the short gas does not reach it.
     botWeapon: () => "primary",
   },
@@ -244,6 +283,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     damage: null,
     sparks: null,
     stingSpots: null,
+    mirrorsBeam: false,
     // A stink bug flies high, and under it, its puffs of stink come down.
     botWeapon: () => "primary",
   },
@@ -263,6 +303,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     damage: null,
     sparks: null,
     stingSpots: null,
+    mirrorsBeam: false,
     // A nest has many hit points: the gas is weak against one hard enemy.
     botWeapon: () => "primary",
   },
@@ -278,6 +319,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     damage: null,
     sparks: null,
     stingSpots: null,
+    mirrorsBeam: false,
     botWeapon: () => "own",
   },
   // The hornet flies as a wasp does, with the flight of `wasps.ts` (see `hornets.ts`).
@@ -293,6 +335,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     damage: null,
     sparks: null,
     stingSpots: HORNET.stingSpots,
+    mirrorsBeam: false,
     // A hornet is one tough target: the bot takes its primary weapon, as against a beetle.
     botWeapon: () => "primary",
   },
@@ -311,6 +354,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     damage: null,
     sparks: null,
     stingSpots: null,
+    mirrorsBeam: false,
     // A weaver sits behind its web: the stones and the beam open a hole in the web. The gas reaches it only from near,
     // where it bites.
     botWeapon: () => "primary",
@@ -329,6 +373,7 @@ export function firstAttacks(): Attacks {
     earwig: firstEarwigAttack(),
     beetle: firstBeetleAttack(),
     bombardier: firstBombardierAttack(),
+    chafer: firstChaferAttack(),
     stinkbug: firstStinkbugAttack(),
     wasp: firstWaspAttack(),
     hornet: firstHornetAttack(),

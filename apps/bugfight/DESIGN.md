@@ -732,6 +732,16 @@ The second variant: the hornet ("Hornisse"), a variant of the wasp.
 - **The toughness:** 120 hit points. A hornet is one tough target: the primary weapon is the answer, and the bot takes it, as against a beetle. With 34 hit points, the bot shot all of them with the "Kernspucker" before their first attack.
 - **The reuse:** the flight of the wasp (`steer()`, `turn()`, `face()`, `fly()`, `leavesField()` in `wasps.ts`) works for any flier, and the hornet uses it. The look ahead of the bot (`bot-wasps.ts`) knows the passes and the turns of a hornet.
 
+### The rose chafer (built in version 16.0)
+
+The third variant: the rose chafer ("Rosenkäfer"), a variant of the rhinoceros beetle with another armor.
+
+- **The look:** the beetle figure in the metallic green of the real rose chafer, with a bright shine on its covers, no horn, and a fifth smaller (radius 24 instead of 30). The icon has white specks, as the real one.
+- **The mirror:** its shining shell stops the beam of the burning glass, but the beam glances off: no harm, no focus, no heat on the spot. The picture shows a short ray that glances off down to the side of the spot and jumps from side to side, and a cold green glint in place of the hot spot (`mirrorsBeam` in `enemy-kinds.ts`, `mirror` in the beam of the sim, the ricochet in `beam-view.ts`). Stones, the seeds of the dandelion and the gas hurt it. Thus a player with the burning glass must take the gas: the choice of the weapon matters.
+- **The drop:** real rose chafers let themselves fall when something disturbs them. 7 chafers float in a loose row ("Rose Chafers", "Rosenkäfer"). When Seven is under one (at most 160 units to the side), it folds its wings and blinks (0.5 second), then drops straight down, faster and faster (gravity 1500 units per second squared). A hit disturbs it too: it drops at once. At most 2 drop at the same time. Under the field, it comes back from the top edge, as the carpenter ant after its dive (`backFromTop()` in `enemy-helpers.ts`, shared by both).
+- **The toughness:** 34 hit points.
+- **The bot** takes its own weapon, but the gas in place of the burning glass (`"notLens"`), and gets out of the line of a drop.
+
 ### The choice of the enemies (built in version 6.0, larger in 7.0, 8.0 and 9.0)
 
 - For the demo, the setup screen has a choice: "Ants" (the block of 40), "Mosquitoes" (4 squads, 16 mosquitoes), "Caterpillars" (14, one after the other), "Earwigs" (6, 3 at each edge), "Rhino Beetles" (3 in a row; German "Nashornkäfer"), "Bombardiers" (4 in a row; German "Bombardierkäfer"), "Stink Bugs" (4; German "Stinkwanzen"), "Wasps" (one nest and 4 wasps; German "Wespen"), "Orb Weavers" (2 weavers with their webs and 12 ants behind them; German "Kreuzspinnen") and "All" (30 ants in 3 rows, 2 squads of mosquitoes over the block, 8 caterpillars, 2 earwigs and 1 beetle under the block, 2 bombardiers high over the squads). Version 6.0 had "Both" in place of "All".

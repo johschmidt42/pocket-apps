@@ -83,6 +83,13 @@ const FRAGMENT = `
   }
 `;
 
+/** The ricochet on a mirror shell: its length, its angle from straight down (radians), and its jumps per second. */
+const RICOCHET_LENGTH = 150;
+const RICOCHET_ANGLE = 0.75;
+const RICOCHET_FLIPS = 7;
+/** The glint of the spot on a mirror shell: a cold green white. */
+const MIRROR_GLINT = new Color("#d8ffe8").multiplyScalar(GLOW);
+
 export function createBeamView(): BeamView {
   const object = new Group();
   object.name = "beam";
@@ -110,6 +117,26 @@ export function createBeamView(): BeamView {
   });
   const ray = new Mesh(geometry, material);
   ray.name = "beam-ray";
+  // The ricochet on a mirror shell (a rose chafer): a short ray that glances off to the side. It has its own
+  // uniforms: its length differs from the length of the beam.
+  const bounceUniforms = {
+    time: { value: 0 },
+    focus: { value: 0 },
+    length: { value: 1 },
+    core: uniforms.core,
+    edge: uniforms.edge,
+  };
+  const bounceMaterial = new ShaderMaterial({
+    vertexShader: VERTEX,
+    fragmentShader: FRAGMENT,
+    uniforms: bounceUniforms,
+    transparent: true,
+    depthWrite: false,
+    blending: AdditiveBlending,
+  });
+  const bounce = new Mesh(geometry, bounceMaterial);
+  bounce.name = "beam-ricochet";
+  bounce.visible = false;
 
   const texture = createGlowTexture();
   const glowMaterial = (color: Color) =>
@@ -125,7 +152,7 @@ export function createBeamView(): BeamView {
   lens.scale.setScalar(LENS_GLOW);
   const spot = new Sprite(glowMaterial(SPOT_COOL_COLOR.clone()));
   spot.name = "beam-spot";
-  rayParts.add(ray, lens, spot);
+  rayParts.add(ray, bounce, lens, spot);
   // The hot glass glows in front of Seven: else the glass of his lens hides the glow.
   const heat = new Sprite(glowMaterial(WARM_COLOR.clone()));
   heat.name = "lens-heat";
@@ -150,6 +177,27 @@ export function createBeamView(): BeamView {
     heat.material.color.copy(WARM_COLOR).lerp(HOT_COLOR, share);
     heat.scale.setScalar(HEAT_WARM + (HEAT_FULL - HEAT_WARM) * share);
   };
+  /**
+   * The ricochet: the beam glances off a mirror shell to one side and down, and it jumps from side to side, as light
+   * on a moving mirror. The spot is a cold, green glint, not a hot spot.
+   */
+  const showRicochet = (beam: Beam) => {
+    bounce.visible = beam.mirror;
+    if (!beam.mirror) return;
+    const side = Math.floor(time * RICOCHET_FLIPS) % 2 === 0 ? 1 : -1;
+    const angle = side * (RICOCHET_ANGLE + 0.12 * Math.sin(time * 23));
+    // The ray goes from the spot down and to the side: its middle is half its length away.
+    bounce.position.set(
+      beam.x + Math.sin(angle) * (RICOCHET_LENGTH / 2),
+      beam.toY - Math.cos(angle) * (RICOCHET_LENGTH / 2),
+      0.5,
+    );
+    bounce.rotation.z = angle;
+    bounce.scale.set(beam.halfWidth * 2 * GLOW_WIDTH_COOL, RICOCHET_LENGTH, 1);
+    bounceUniforms.time.value = time;
+    bounceUniforms.length.value = RICOCHET_LENGTH;
+    spot.material.color.copy(MIRROR_GLINT);
+  };
   return {
     object,
     update(beam, player, seconds) {
@@ -173,10 +221,12 @@ export function createBeamView(): BeamView {
       const size = SPOT_COOL + (SPOT_HOT - SPOT_COOL) * beam.focus;
       spot.scale.setScalar(size * (1 + 0.12 * Math.sin(time * 43)));
       spot.material.color.copy(SPOT_COOL_COLOR).lerp(SPOT_HOT_COLOR, beam.focus);
+      showRicochet(beam);
     },
     dispose() {
       geometry.dispose();
       material.dispose();
+      bounceMaterial.dispose();
       texture.dispose();
       lens.material.dispose();
       spot.material.dispose();
