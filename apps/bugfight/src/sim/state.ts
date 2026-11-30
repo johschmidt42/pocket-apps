@@ -248,11 +248,12 @@ export type Carpenter = EnemyBase & {
    * - "waiting": out of the field, before its start.
    * - "entering": on the way from its corner to its place.
    * - "formation": at its place in the block.
+   * - "spitting": at its place, while it spits one drop, as a flying ant.
    * - "rage": at its place, with open jaws. It turns to Seven.
    * - "diving": in its dive at Seven, in a straight line. Its direction is fixed.
    * - "returning": on the way from the top edge back to its place.
    */
-  state: "waiting" | "entering" | "formation" | "rage" | "diving" | "returning";
+  state: "waiting" | "entering" | "formation" | "spitting" | "rage" | "diving" | "returning";
   /** The place in the block. */
   column: number;
   row: number;

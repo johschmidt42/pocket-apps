@@ -136,17 +136,30 @@ export function moveAnt(state: GameState, ant: Ant, block: AntGroup): void {
     }
     return;
   }
-  if (ant.stateTicks === ticksOf(ANT.spit.leaveSeconds)) {
-    const y = ant.y - ANT.radius * 0.6;
+  if (spitStep(state, ant, ANT.radius)) setState(ant, "formation");
+}
+
+/**
+ * One tick of a spit, as the flying ant spits: the drop leaves at the moment of the motion "spit" and falls straight
+ * down from under the head. The carpenter ant spits the same way. `radius` is the radius of the spitter. Returns true
+ * at the end of the spit.
+ */
+export function spitStep(
+  state: GameState,
+  spitter: Point & { stateTicks: number },
+  radius: number,
+): boolean {
+  if (spitter.stateTicks === ticksOf(ANT.spit.leaveSeconds)) {
+    const y = spitter.y - radius * 0.6;
     state.drops.push({
-      x: ant.x,
+      x: spitter.x,
       y,
-      prevX: ant.x,
+      prevX: spitter.x,
       prevY: y,
       speedX: 0,
       speedY: -ANT.spit.speed,
       radius: ANT.spit.radius,
     });
   }
-  if (ant.stateTicks >= ticksOf(ANT.spit.seconds)) setState(ant, "formation");
+  return spitter.stateTicks >= ticksOf(ANT.spit.seconds);
 }

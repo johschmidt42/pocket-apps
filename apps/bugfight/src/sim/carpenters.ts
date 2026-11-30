@@ -1,5 +1,5 @@
 import { CARPENTER, type AntGroup } from "../content/enemies.ts";
-import { blockStarts, entryOf, placeOf } from "./ants.ts";
+import { blockStarts, entryOf, placeOf, spitStep } from "./ants.ts";
 import {
   restartOverPlace,
   aimAt,
@@ -12,9 +12,9 @@ import { FIELD, TICK_SECONDS } from "./field.ts";
 import { random } from "./random.ts";
 import type { Carpenter, Enemy, GameState } from "./state.ts";
 
-// The carpenter ant ("Rossameise"), a variant of the flying ant. It flies in a block as the flying ants do: the block,
-// the way in from the corners and the sway are the ones of `ants.ts`. Its own part is the dive: a hit wakes it, and it
-// dives at Seven.
+// The carpenter ant ("Rossameise"), a variant of the flying ant. It flies in a block and spits as the flying ants do:
+// the block, the way in from the corners, the sway and the spit are the ones of `ants.ts`. Its own part is the dive: a
+// hit wakes it, and it dives at Seven.
 
 /** Adds the block of carpenter ants of a wave to the list. All wait out of the field. */
 export function addCarpenters(block: AntGroup, enemies: Enemy[]): void {
@@ -60,9 +60,10 @@ function rage(state: GameState, carpenter: Carpenter): void {
   aimAt(carpenter, state.player);
 }
 
-/** A hit wakes a carpenter ant in its place: it dives at Seven. A dead one does not. */
+/** A hit wakes a carpenter ant in its place, also in its spit: it dives at Seven. A dead one does not. */
 export function wakeCarpenter(state: GameState, carpenter: Carpenter): void {
-  if (carpenter.hitPoints <= 0 || carpenter.state !== "formation" || !mayDive(state)) return;
+  const inPlace = carpenter.state === "formation" || carpenter.state === "spitting";
+  if (carpenter.hitPoints <= 0 || !inPlace || !mayDive(state)) return;
   rage(state, carpenter);
 }
 
@@ -81,13 +82,17 @@ export function moveCarpenter(state: GameState, carpenter: Carpenter, block: Ant
     case "formation":
       carpenter.x = place.x;
       carpenter.y = place.y;
-      if (
-        state.over === null &&
-        random(state) < TICK_SECONDS / CARPENTER.diveEverySeconds &&
-        mayDive(state)
-      ) {
+      if (state.over !== null) return;
+      if (random(state) < TICK_SECONDS / CARPENTER.diveEverySeconds && mayDive(state)) {
         rage(state, carpenter);
+      } else if (random(state) < TICK_SECONDS / CARPENTER.spitEverySeconds) {
+        setState(carpenter, "spitting");
       }
+      return;
+    case "spitting":
+      carpenter.x = place.x;
+      carpenter.y = place.y;
+      if (spitStep(state, carpenter, CARPENTER.radius)) setState(carpenter, "formation");
       return;
     case "rage":
       // It holds its place and turns to Seven. At the end, its direction is fixed.

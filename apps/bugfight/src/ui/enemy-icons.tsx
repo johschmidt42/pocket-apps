@@ -61,8 +61,11 @@ function brow(d: string): ReactNode {
 /** The colors of an ant icon: the flying ant and the carpenter ant share the shape. */
 type AntColors = { body: string; shine: string; thorax: string; limbs: string };
 
-/** An ant from the front: a big round head, angry eyes, pale wings and a fat back part. */
-function antIcon(colors: AntColors, jaws: ReactNode = null): ReactNode {
+/**
+ * An ant from the front: a big round head, angry eyes, pale wings and a fat back part. `marks` are the signs of a
+ * variant, drawn over the ant.
+ */
+function antIcon(colors: AntColors, marks: ReactNode = null): ReactNode {
   return (
     <>
       {both(
@@ -104,7 +107,7 @@ function antIcon(colors: AntColors, jaws: ReactNode = null): ReactNode {
         strokeWidth="1.6"
       />
       <circle cx="20" cy="12" r="7.4" fill={colors.body} stroke={OUTLINE} strokeWidth="1.8" />
-      {jaws}
+      {marks}
       {both(
         <>
           {eye(17.1, 12.2, 2.7)}
@@ -118,10 +121,21 @@ function antIcon(colors: AntColors, jaws: ReactNode = null): ReactNode {
 /** The flying ant: rust red. */
 const ant = antIcon({ body: "#b04a2b", shine: "#d4704c", thorax: "#7d2f1c", limbs: "#8a3520" });
 
-/** The carpenter ant: black with a dark red middle part, and open jaws under its head. */
+/**
+ * The carpenter ant: black with a dark red middle part, long jaws under its head, and rings of golden hair on its back
+ * part.
+ */
 const carpenter = antIcon(
   { body: "#2d2b33", shine: "#5c5a68", thorax: "#7a2e22", limbs: "#4a4652" },
-  both(limb("M18 18.2 Q14.6 19.4 15.6 22.4", "#b9a48c", 1.4)),
+  <>
+    {both(limb("M18 18.2 Q14.6 19.4 15.6 22.4", "#b9a48c", 1.4))}
+    <path
+      d="M13.6 27.4 H26.4 M13.3 31 H26.7 M14.6 34.6 H25.4"
+      stroke="#c9a35e"
+      strokeWidth="1.1"
+      strokeLinecap="round"
+    />
+  </>,
 );
 
 /** The tiger mosquito from above: dark with white stripes, narrow wings, long legs and the light sting forward. */
@@ -305,42 +319,48 @@ const PUFF = Array.from({ length: 16 }, (_, index) => {
   return `${(20 + radius * Math.sin(angle)).toFixed(1)},${(34.4 - radius * Math.cos(angle)).toFixed(1)}`;
 }).join(" ");
 
-/** The rose chafer: a shining metallic green shell with white specks, a green head and no horn. */
+/**
+ * The rose chafer: a broad shell in metallic green with a golden shine in the middle of each cover, a bright glint,
+ * the big triangle between the covers, white flecks and a small green head, as its figure.
+ */
 const chafer = (
   <>
     {both(
       <>
-        {limb("M14 18 L8.5 14.5 L6.5 16.5", "#3c5a45", 1.6)}
-        {limb("M12.5 24 L6.5 25.5 L4.5 30", "#3c5a45", 1.6)}
-        {limb("M14 30 L9.5 35 L10 38.5", "#3c5a45", 1.6)}
+        {limb("M14 18 L8.5 14.5 L6.5 16.5", "#2b4a36", 1.5)}
+        {limb("M11.5 24 L5.5 25.5 L4 30", "#2b4a36", 1.5)}
+        {limb("M13 31 L9 35.5 L9.5 38.5", "#2b4a36", 1.5)}
+        <ellipse
+          cx="14.6"
+          cy="27"
+          rx="6"
+          ry="10.8"
+          fill="#1f9a52"
+          stroke={OUTLINE}
+          strokeWidth="1.7"
+        />
+        <ellipse cx="14.8" cy="27.4" rx="3.4" ry="7.6" fill="#c6dc45" />
+        <circle cx="10.6" cy="30" r="0.8" fill="#fbfbf2" />
+        <circle cx="14" cy="34.6" r="0.7" fill="#fbfbf2" />
       </>,
     )}
+    <ellipse cx="12.6" cy="25" rx="1.3" ry="4.6" transform="rotate(8 12.6 25)" fill="#f4fff0" />
+    <circle cx="25.6" cy="20.6" r="1" fill="#f4fff0" />
+    <path d="M16.6 17.6 L23.4 17.6 L20 25.6 Z" fill="#137040" stroke={OUTLINE} strokeWidth="1.2" />
     <ellipse
       cx="20"
-      cy="26"
-      rx="10.6"
-      ry="11.6"
-      fill="#2a9d55"
+      cy="14.8"
+      rx="8.6"
+      ry="4.6"
+      fill="#1f9a52"
       stroke={OUTLINE}
-      strokeWidth="1.8"
+      strokeWidth="1.7"
     />
-    <path d="M20 17 L20 37.6" stroke={OUTLINE} strokeWidth="1.3" />
-    <ellipse
-      cx="15.4"
-      cy="25"
-      rx="2.3"
-      ry="5.4"
-      transform="rotate(12 15.4 25)"
-      fill="#d4ffe2"
-      fillOpacity="0.95"
-    />
-    <circle cx="24.5" cy="30" r="0.9" fill="#ffffff" />
-    <circle cx="13.8" cy="32.5" r="0.8" fill="#ffffff" />
-    <circle cx="25.8" cy="23.5" r="0.7" fill="#ffffff" />
-    <ellipse cx="20" cy="15.6" rx="8" ry="4.8" fill="#1f6a3c" stroke={OUTLINE} strokeWidth="1.7" />
-    <ellipse cx="17" cy="14.4" rx="2.8" ry="1.4" fill="#7fe0a6" />
-    <ellipse cx="20" cy="9.6" rx="4.6" ry="3.6" fill="#1f6a3c" stroke={OUTLINE} strokeWidth="1.5" />
-    {both(eye(17.6, 9.4, 1.7))}
+    <ellipse cx="18.6" cy="14.4" rx="4.6" ry="2.4" fill="#c6dc45" />
+    <ellipse cx="16.4" cy="13.6" rx="1.8" ry="0.8" fill="#f4fff0" />
+    {both(limb("M18.4 8.4 L16.2 5.2", "#2b4a36", 1.1))}
+    <ellipse cx="20" cy="9.4" rx="4.2" ry="3.4" fill="#137040" stroke={OUTLINE} strokeWidth="1.5" />
+    {both(eye(17.7, 9.2, 1.6))}
   </>
 );
 

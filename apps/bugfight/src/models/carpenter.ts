@@ -1,8 +1,10 @@
 import { ANT, CARPENTER } from "../content/enemies.ts";
 import { ant, antHover, DARK_RUST, LEG, RUST } from "./ant.ts";
 import {
+  addParts,
   paintParts,
   recolorParts,
+  type Part,
   type Figure,
   type FigureInput,
   type FigurePose,
@@ -11,7 +13,9 @@ import { addPoses, bothSides, keys, wave } from "./pose.ts";
 
 // The carpenter ant ("Rossameise"), a variant of the flying ant: the same parts and motions, in other colors and a
 // quarter larger. As the real carpenter ant, it has a black head and a black back part, and a dark red middle part.
-// Its own motions are the rage (the jaws open wide) and the dive at Seven.
+// The user wanted one more sign than the color: as a big worker of the real carpenter ant, it has a larger head with
+// big jaws, and rings of fine golden hair on its back part. Its own motions are the rage (the jaws open wide) and the
+// dive at Seven. It spits as the flying ant, with its motion "spit".
 
 /** The colors of the flying ant, and the color of the carpenter ant for each of them. */
 const COLORS: Record<string, string> = {
@@ -31,14 +35,46 @@ const PAINT: Record<string, string> = {
 /** The carpenter ant is larger than the flying ant by the same factor as its radius in the sim. */
 const SIZE = CARPENTER.radius / ANT.radius;
 
-const spec = { root: paintParts(recolorParts(ant.spec.root, COLORS), PAINT) };
+/** The golden hair of the real carpenter ant. */
+const HAIR = "#c9a35e";
 
-/** The jaws wide open: the mandibles turn out and get long and thin. */
-const OPEN_JAWS = bothSides("mandible-right", { turn: [0, 0, 0.85], grow: [0.9, 1.6, 0.9] });
+/**
+ * A ring of golden hair around the back part (gaster). `y` is its height from the middle of the back part. The ring
+ * follows the round side of the back part, a little out of it.
+ */
+function hairRing(number: number, y: number): Part {
+  const width = 9 * Math.sqrt(1 - (y / 11.5) ** 2) * 1.04;
+  return {
+    name: `hair-ring-${String(number)}`,
+    at: [0, -10.5 + y, 1.5],
+    shape: { kind: "sphere", size: [width, 1.05, width] },
+    color: HAIR,
+    outline: false,
+  };
+}
+
+const spec = {
+  root: addParts(paintParts(recolorParts(ant.spec.root, COLORS), PAINT), "gaster", [
+    hairRing(1, 3.5),
+    hairRing(2, -1),
+    hairRing(3, -5.5),
+  ]),
+};
+
+/**
+ * Its look in all motions: a quarter larger, the head larger, and the jaws long and thin as pincers, as the jaws of a big worker
+ * of the real carpenter ant.
+ */
+const LOOK = addPoses(
+  { body: { grow: SIZE }, head: { grow: 1.12 } },
+  bothSides("mandible-right", { grow: [0.75, 1.55, 0.75] }),
+);
+
+/** The jaws wide open: the mandibles turn out and get longer and thinner. */
+const OPEN_JAWS = bothSides("mandible-right", { turn: [0, 0, 0.85], grow: [0.9, 1.4, 0.9] });
 
 function pose(input: FigureInput): FigurePose {
   const t = input.motionTime;
-  const larger = { body: { grow: SIZE } };
   switch (input.motion) {
     case "rage": {
       // It shakes, pulls its head back and opens its jaws wide: the warning before the dive.
@@ -52,14 +88,14 @@ function pose(input: FigureInput): FigurePose {
       return {
         parts: addPoses(
           antHover(input, 20),
-          larger,
+          LOOK,
           {
             body: { move: [wave(t, 22) * 1.6, 0, 0] },
             head: { turn: [-0.35 * open, 0, 0] },
           },
           bothSides("mandible-right", {
             turn: [0, 0, 0.85 * open],
-            grow: [1 - 0.15 * open, 1 + 0.8 * open, 1 - 0.15 * open],
+            grow: [1 - 0.1 * open, 1 + 0.4 * open, 1 - 0.1 * open],
           }),
           bothSides("brow-right", { turn: [0, 0, 0.3 * open] }),
         ),
@@ -71,7 +107,7 @@ function pose(input: FigureInput): FigurePose {
       return {
         parts: addPoses(
           antHover(input, 22),
-          larger,
+          LOOK,
           { body: { turn: [0.7, 0, 0] }, head: { turn: [-0.45, 0, 0] } },
           OPEN_JAWS,
           bothSides("shin-mid-right", { turn: [0, 0, 0.6] }),
@@ -80,9 +116,9 @@ function pose(input: FigureInput): FigurePose {
         flash: 0,
       };
     default: {
-      // The other motions are the ones of the flying ant.
+      // The other motions are the ones of the flying ant, also the spit.
       const base = ant.pose(input);
-      return { parts: addPoses(base.parts, larger), flash: base.flash };
+      return { parts: addPoses(base.parts, LOOK), flash: base.flash };
     }
   }
 }
@@ -94,6 +130,7 @@ export const carpenter: Figure = {
   motions: [
     { name: "hover", label: "Schweben", seconds: null },
     { name: "enter", label: "Einfliegen", seconds: null },
+    { name: "spit", label: "Spucken", seconds: ANT.spit.seconds },
     { name: "rage", label: "Wut", seconds: CARPENTER.rageSeconds },
     { name: "plunge", label: "Sturzflug", seconds: null },
     { name: "hit", label: "Treffer", seconds: 0.25 },

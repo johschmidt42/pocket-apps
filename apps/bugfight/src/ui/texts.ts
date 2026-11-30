@@ -108,7 +108,7 @@ const ENGLISH = {
       "The mechanic of Seven. She sews armor from silk and ties new weapons to him with her threads.",
     ant: "Flies in a block with the others and spits drops of formic acid.",
     carpenter:
-      "Black, big and tough. It does not spit. Hit it, and it opens its jaws and dives straight at Seven.",
+      "Black, big and very tough. It spits as the flying ant. Hit it, and it opens its jaws and dives straight at Seven.",
     mosquito: "Aims at Seven in a squad, blinks, and stings in a straight line.",
     caterpillar: "Drifts down on a silk thread. Near Seven, it swells, blinks and bursts.",
     earwig:
@@ -123,7 +123,7 @@ const ENGLISH = {
     wasp: "Swarms around its nest. It buzzes, then hunts Seven on a curve. A hook to the side makes it fly past.",
     nest: "Paper in layers. A wasp crawls out every few seconds. Break it, and its wasps go into a rage.",
     hornet:
-      "Big, brown and gold, and tough. It hunts alone and does not give up: it turns and comes back, three times. Its sting costs two spots.",
+      "Big, brown and gold, and tough. It hunts alone and does not give up: it turns and comes back for a second pass. Its sting costs two spots.",
     weaver:
       "Spins a web that catches your stones. When you are under it, it drops and bites. It mends each hole, and then it is open to hits.",
   }),
@@ -318,7 +318,7 @@ const GERMAN: Texts = {
       "Die Mechanikerin von Seven. Sie näht ihm Rüstung aus Seide und bindet neue Waffen mit ihren Fäden an ihn.",
     ant: "Fliegt mit den anderen im Block und spuckt Tropfen aus Ameisensäure.",
     carpenter:
-      "Schwarz, groß und zäh. Sie spuckt nicht. Triff sie, und sie öffnet ihre Kiefer und stürzt sich direkt auf Seven.",
+      "Schwarz, groß und sehr zäh. Sie spuckt wie die Flugameise. Triff sie, und sie öffnet ihre Kiefer und stürzt sich direkt auf Seven.",
     mosquito: "Zielt im Trupp auf Seven, blinkt und sticht in gerader Linie zu.",
     caterpillar:
       "Schwebt an einem Seidenfaden herab. Nahe bei Seven schwillt sie an, blinkt und platzt.",
@@ -335,7 +335,7 @@ const GERMAN: Texts = {
     wasp: "Schwärmt um ihr Nest. Sie summt und jagt Seven dann im Bogen. Ein Haken zur Seite lässt sie vorbeifliegen.",
     nest: "Papier in Schichten. Alle paar Sekunden kriecht eine Wespe heraus. Zerstörst du es, werden seine Wespen rasend.",
     hornet:
-      "Groß, braun und golden, und zäh. Sie jagt allein und gibt nicht auf: Sie wendet und kommt zurück, dreimal. Ihr Stich kostet zwei Punkte.",
+      "Groß, braun und golden, und zäh. Sie jagt allein und gibt nicht auf: Sie wendet und kommt ein zweites Mal. Ihr Stich kostet zwei Punkte.",
     weaver:
       "Spinnt ein Netz, das deine Kerne fängt. Bist du unter ihr, lässt sie sich fallen und beißt. Sie flickt jedes Loch, und dann ist sie offen für Treffer.",
   },

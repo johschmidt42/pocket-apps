@@ -107,6 +107,21 @@ describe("the carpenter ants", () => {
     expect(state.enemies.every((enemy) => enemy.hitPoints === CARPENTER.hitPoints)).toBe(true);
   });
 
+  test("a carpenter ant in its place spits a drop as a flying ant, and a hit in its spit wakes it", () => {
+    const state = inPlace();
+    runUntil(state, () => state.drops.length > 0, 20);
+    const spitter = carpentersOf(state).find((carpenter) => carpenter.state === "spitting")!;
+    const [drop] = state.drops;
+    // The drop leaves under its head and falls straight down.
+    expect(drop!.x).toBeCloseTo(spitter.x, 5);
+    expect(drop!.y).toBeLessThan(spitter.y);
+    expect(drop!.speedX).toBe(0);
+    expect(drop!.speedY).toBeLessThan(0);
+
+    hurt(state, spitter, 1, []);
+    expect(spitter.state).toBe("rage");
+  });
+
   test("needs more hits than a flying ant", () => {
     const state = inPlace();
     const carpenter = carpentersOf(state)[0]!;

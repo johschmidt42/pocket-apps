@@ -91,7 +91,8 @@ test.each(WEAPON_SEEDS)(
   ({ weapon, seed }) => {
     const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.carpenters);
     expect(state.over).toBe("won");
-    expect(state.player.spots).toBeGreaterThanOrEqual(5);
+    // They spit and dive: the drops can come with a dive. The bot loses at most 3 spots.
+    expect(state.player.spots).toBeGreaterThanOrEqual(4);
     expect(seconds).toBeGreaterThan(5);
     expect(seconds).toBeLessThan(120);
   },

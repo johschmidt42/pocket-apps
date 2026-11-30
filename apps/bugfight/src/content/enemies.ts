@@ -67,14 +67,20 @@ export const ANT = {
 };
 
 /**
- * The carpenter ant ("Rossameise"): a black ant, larger and tougher than the flying ant. It flies in its own block, as
- * the flying ants do, but it does not spit. A hit wakes it: it opens its jaws, aims at Seven and dives at him in a
- * straight line. It also dives now and then on its own. After the dive, it comes back from the top edge to its place.
- * All times are in seconds.
+ * The carpenter ant ("Rossameise"): a black ant, larger and much tougher than the flying ant. It flies in its own
+ * block, as the flying ants do, and spits as they do. A hit wakes it: it opens its jaws, aims at Seven and dives at
+ * him in a straight line. It also dives now and then on its own. After the dive, it comes back from the top edge to
+ * its place. All times are in seconds.
  */
 export const CARPENTER = {
   radius: 25,
-  hitPoints: 16,
+  /** 16 in the first build: the user found it too weak. With 28, the bot needed up to 108 seconds with the lens. */
+  hitPoints: 24,
+  /**
+   * One carpenter ant in the block spits one time in this time, on average: more often than a flying ant. The block of
+   * 16 still spits fewer drops than the block of 40 flying ants.
+   */
+  spitEverySeconds: 20,
   /** It opens its jaws and turns to Seven for this time. Then its direction is fixed, and it dives. */
   rageSeconds: 0.45,
   /** The speed of the dive. Slower than a mosquito: the player sees it come and has time to move. */
@@ -489,12 +495,13 @@ export type HornetGroup = {
 /**
  * The hornet ("Hornisse"), a variant of the wasp: larger, brown and golden, and much tougher. It has no nest and no
  * swarm: each hornet patrols its own station and hunts Seven alone. It does not give up after one pass: it brakes,
- * turns and comes back, three times in one attack. Its sting costs Seven two spots. Real hornets fly at night too: it
+ * turns and comes back for a second pass. Its sting costs Seven two spots. Real hornets fly at night too: it
  * fits the garden at night. All times are in seconds.
  */
 export const HORNET = {
   radius: 26,
-  hitPoints: 120,
+  /** 120 in the first build: the user found that it took too long to kill. */
+  hitPoints: 80,
   /** Its sting costs Seven this many spots. */
   stingSpots: 2,
   /** The part of the width of the field that the stations share. The hornets fly in with this time between two. */
@@ -525,8 +532,11 @@ export const HORNET = {
   passAngle: 1.75,
   passSeconds: 1.8,
   outAfterSeconds: 0.3,
-  /** The passes of one attack. Between two passes, it brakes and turns back to Seven. */
-  passes: 3,
+  /**
+   * The passes of one attack. Between two passes, it brakes and turns back to Seven. With 3, one attack took 4 seconds
+   * on average, and the user found that it hunted too long.
+   */
+  passes: 2,
   /** The turn between two passes: this time, at this speed, with this many times its turn speed. */
   turnSeconds: 0.5,
   turnFlySpeed: 140,

@@ -174,6 +174,16 @@ export function paintParts(part: Part, byName: Readonly<Record<string, string>>)
   return mapColors(part, (each) => byName[each.name] ?? each.color);
 }
 
+/**
+ * A copy of a part and all its parts, where the part with the name `parentName` has the `extra` parts as more
+ * children. A variant of a figure uses it for a part of its own, for example the hair rings of the carpenter ant.
+ */
+export function addParts(part: Part, parentName: string, extra: readonly Part[]): Part {
+  const children = part.parts?.map((child) => addParts(child, parentName, extra));
+  const all = part.name === parentName ? [...(children ?? []), ...extra] : children;
+  return { ...part, ...(all === undefined ? {} : { parts: all }) };
+}
+
 /** A copy of a part and all its parts, each with the color that `colorOf` gives it. */
 function mapColors(part: Part, colorOf: (part: Part) => string | undefined): Part {
   const color = colorOf(part);

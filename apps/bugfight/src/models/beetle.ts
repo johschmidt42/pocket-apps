@@ -22,15 +22,14 @@ import {
 // not a part of the shield: it stays. Under the covers is the soft, light back, and the thin wings with which it
 // flies.
 
-/** The colors of the beetle. The rose chafer changes them. */
-export const SHELL = "#b8741f";
-export const SHELL_SHINE = "#f0b860";
-export const BLACK = "#1d1512";
-export const HORN_SHINE = "#9c8f86";
+const SHELL = "#b8741f";
+const SHELL_SHINE = "#f0b860";
+const BLACK = "#1d1512";
+const HORN_SHINE = "#9c8f86";
 const SOFT = "#e8b99a";
 const SOFT_RING = "#c98f70";
 const LEG = BLACK;
-export const WING = "#e9ddc6";
+const WING = "#e9ddc6";
 const EYE = "#fffdf2";
 const PUPIL = "#14141a";
 const RAGE = "#ff2a14";

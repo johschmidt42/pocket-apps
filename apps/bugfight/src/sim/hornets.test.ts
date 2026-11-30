@@ -58,7 +58,7 @@ describe("the hornets", () => {
     expect(isHornetHunting(first)).toBe(false);
   });
 
-  test("a hornet buzzes, then hunts Seven in three passes with a turn between them, then flies back", () => {
+  test("a hornet buzzes, then hunts Seven in its passes with a turn between them, then flies back", () => {
     const state = hornetGame();
     runUntil(state, () => hornetsOf(state).some((hornet) => hornet.state === "buzzing"), 10);
     const hornet = hornetsOf(state).find((candidate) => candidate.state === "buzzing")!;
@@ -76,13 +76,12 @@ describe("the hornets", () => {
       },
       20,
     );
+    // Each pass is a hunt, with a turn between two passes.
+    const passes = Array.from({ length: HORNET.passes }, () => "hunting");
+    expect(HORNET.passes).toBeGreaterThan(1);
     expect(states).toEqual([
       "buzzing",
-      "hunting",
-      "turning",
-      "hunting",
-      "turning",
-      "hunting",
+      ...passes.join(" turning ").split(" "),
       "returning",
       "patrolling",
     ]);

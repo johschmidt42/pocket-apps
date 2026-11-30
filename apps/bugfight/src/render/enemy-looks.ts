@@ -98,11 +98,12 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       waiting: "hover",
       entering: "enter",
       formation: "hover",
+      spitting: "spit",
       rage: "rage",
       diving: "plunge",
       returning: "enter",
     }),
-    attackMotions: ["rage", "plunge"],
+    attackMotions: ["spit", "rage", "plunge"],
     input: null,
     seenFromAbove: null,
     splinters: {
