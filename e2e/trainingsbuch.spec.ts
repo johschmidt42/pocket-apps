@@ -100,6 +100,32 @@ test.describe("trainingsbuch in Chrome and Edge", () => {
     expect(pageErrors).toEqual([]);
   });
 
+  test("shows all exercises with their forms in the tab Übungen", async ({ page, pageErrors }) => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    await withDataFolder(page);
+    await page.goto(releaseUrl("trainingsbuch.html"));
+    await page.getByRole("button", { name: "Ordner wählen …" }).click();
+    await page.getByRole("tab", { name: "Übungen" }).click();
+
+    await page.getByLabel("Übung suchen").fill("run");
+    const run = page.getByRole("button", { name: "Run Free von der Seite anhalten" });
+    const first = await run.innerHTML();
+    await expect.poll(() => run.innerHTML()).not.toBe(first);
+    await page
+      .getByRole("radiogroup", { name: "Variante von Run" })
+      .getByRole("radio", { name: "Overhead" })
+      .click();
+    await expect(
+      page.getByRole("button", { name: "Run Overhead von der Seite anhalten" }),
+    ).toBeVisible();
+
+    await page.getByLabel("Übung suchen").fill("");
+    await page.getByRole("heading", { name: "Tragen & Sonstiges" }).scrollIntoViewIfNeeded();
+    const width = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(width).toBeLessThanOrEqual(320);
+    expect(pageErrors).toEqual([]);
+  });
+
   test("logs a result for Fran and keeps it after a reload", async ({ page, pageErrors }) => {
     await withDataFolder(page);
     await page.goto(releaseUrl("trainingsbuch.html"));
