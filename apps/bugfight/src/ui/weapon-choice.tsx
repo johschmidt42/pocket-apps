@@ -1,5 +1,6 @@
 import { PRIMARY_WEAPONS, type PrimaryWeapon } from "../content/weapons.ts";
 import { MenuChoice } from "./menu-choice.tsx";
+import { MouseButton } from "./mouse-button.tsx";
 import { useTexts } from "./texts.ts";
 
 /**
@@ -17,6 +18,7 @@ export function WeaponChoice({
   return (
     <MenuChoice
       label={texts.weapon}
+      labelIcon={<MouseButton side="left" className="h-[1.6cqw]" />}
       choices={PRIMARY_WEAPONS}
       names={texts.weaponNames}
       columns={2}

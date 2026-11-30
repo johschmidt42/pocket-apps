@@ -1,7 +1,7 @@
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { ToggleGroup, ToggleGroupItem } from "@pocket-apps/ui/components/toggle-group";
 import { cn } from "@pocket-apps/ui/lib/utils";
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import { MENU_ITEM, MENU_LABEL } from "./choice-style.ts";
 
 /**
@@ -22,6 +22,7 @@ const COLUMNS = {
  */
 export function MenuChoice<Choice extends string>({
   label,
+  labelIcon,
   choices,
   names,
   namesInOwnLanguage = false,
@@ -31,6 +32,8 @@ export function MenuChoice<Choice extends string>({
   onChange,
 }: {
   label: string;
+  /** A small picture after the label, for example the mouse button that uses the choice. */
+  labelIcon?: ReactNode;
   choices: readonly Choice[];
   /** The name of each item on the screen. */
   names: Record<Choice, string>;
@@ -45,8 +48,9 @@ export function MenuChoice<Choice extends string>({
   const labelId = useId();
   return (
     <div className="flex flex-col gap-[0.5cqw]">
-      <p id={labelId} className={MENU_LABEL}>
+      <p id={labelId} className={cn(MENU_LABEL, "flex items-center gap-[0.5cqw]")}>
         {label}
+        {labelIcon}
       </p>
       <ToggleGroup
         type="single"

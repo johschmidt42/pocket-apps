@@ -1,5 +1,6 @@
 import { SPECIAL_WEAPONS, type SpecialWeapon } from "../content/weapons.ts";
 import { MenuChoice } from "./menu-choice.tsx";
+import { MouseButton } from "./mouse-button.tsx";
 import { useTexts } from "./texts.ts";
 
 /**
@@ -17,6 +18,7 @@ export function SpecialChoice({
   return (
     <MenuChoice
       label={texts.special}
+      labelIcon={<MouseButton side="right" className="h-[1.6cqw]" />}
       choices={SPECIAL_WEAPONS}
       names={texts.specialNames}
       columns={2}
