@@ -519,8 +519,6 @@ export const PROCESSIONARY = {
   millTo: 90,
   millSeconds: 5,
   millAhead: 0.5,
-  /** After the head died, the chain stands still this long: the new head looks for the thread. */
-  stallSeconds: 1,
   /** The next chain starts this much later. */
   chainGapSeconds: 5,
 };

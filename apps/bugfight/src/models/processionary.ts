@@ -145,16 +145,6 @@ function pose(input: FigureInput): FigurePose {
   const follower = input.follower === true;
   const base = addPoses(crawl(input.time), face(follower));
   switch (input.motion) {
-    case "search": {
-      // The new head of a chain lifts its head and looks to both sides for the way. The body stands still.
-      return {
-        parts: addPoses(face(follower), {
-          head: { turn: [0, 0, wave(t, 1.4) * 0.55], move: [0, 0.8, 0.6] },
-          "segment-1": { grow: [1, 1.08, 1] },
-        }),
-        flash: 0,
-      };
-    }
     case "hit": {
       const squash = 1 - ease(t / 0.25);
       return {
@@ -188,7 +178,6 @@ export const processionary: Figure = {
   spec: { root },
   motions: [
     { name: "crawl", label: "Kriechen", seconds: null },
-    { name: "search", label: "Suchen", seconds: null },
     { name: "hit", label: "Treffer", seconds: 0.25 },
     { name: "death", label: "Tod", seconds: 0.5 },
   ],

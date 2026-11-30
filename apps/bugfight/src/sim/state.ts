@@ -277,9 +277,8 @@ export type Processionary = EnemyBase & {
   /**
    * - "waiting": out of the field at the side edge, on the thread, before it comes into the field.
    * - "crawling": in the field, on the thread of its chain.
-   * - "searching": only a new head, after the old head died: it looks for the way, and its chain stands still.
    */
-  state: "waiting" | "crawling" | "searching";
+  state: "waiting" | "crawling";
   /** The number of its chain. */
   chain: number;
   /** Its way behind the head of its chain, along the thread. The head has 0. */

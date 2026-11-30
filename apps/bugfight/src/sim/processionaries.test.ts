@@ -124,19 +124,16 @@ describe("the processionary caterpillars", () => {
     });
   });
 
-  test("when the head dies, the next caterpillar is the head, and the chain stops for a moment", () => {
+  test("when the head dies, the next caterpillar is the head, and the chain does not stop", () => {
     const state = inField();
     const [head, next] = chainMembers(state, 0);
-    const at = { x: next!.x, y: next!.y };
     kill(state, head!);
     expect(next!.head).toBe(true);
     expect(next!.behind).toBe(0);
-    expect(next!.state).toBe("searching");
-    // It stands still: the new head stays at its place.
-    expect(Math.hypot(next!.x - at.x, next!.y - at.y)).toBeLessThan(1);
-    runUntil(state, () => next!.state === "crawling", PROCESSIONARY.stallSeconds + 0.1);
+    expect(next!.state).toBe("crawling");
+    // The chain crawls on at once: at 150 units per second, the new head crawls 10 units in 0.07 seconds.
     const before = { x: next!.x, y: next!.y };
-    runUntil(state, () => Math.hypot(next!.x - before.x, next!.y - before.y) > 10, 1);
+    runUntil(state, () => Math.hypot(next!.x - before.x, next!.y - before.y) > 10, 0.1);
     // The last caterpillar dies: nothing breaks.
     for (const member of chainMembers(state, 0)) kill(state, member);
     expect(chainMembers(state, 0)).toHaveLength(0);

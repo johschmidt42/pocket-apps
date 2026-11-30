@@ -228,13 +228,7 @@ export function moveProcessionary(
       state.chains.push(chain);
     }
     const members = membersOf(state, caterpillar.chain);
-    // A new head looks for the way: the chain stands still.
-    if (caterpillar.state === "searching") {
-      if (caterpillar.stateTicks >= ticksOf(PROCESSIONARY.stallSeconds))
-        setState(caterpillar, "crawling");
-    } else if (!members.some((member) => isWrapped(state, member))) {
-      crawlHead(state, chain, caterpillar);
-    }
+    if (!members.some((member) => isWrapped(state, member))) crawlHead(state, chain, caterpillar);
     closeGaps(members);
     trimThread(chain, members);
   }
@@ -253,7 +247,7 @@ export function moveProcessionary(
 
 /**
  * When the head of a chain dies, the next caterpillar is the new head. The chain goes back to its place: the thread in
- * front of it is gone. The chain stands still for a moment: the new head looks for its way.
+ * front of it is gone. The chain does not stop: the new head crawls on along the way of the old head.
  */
 export function passTheHead(state: GameState, dead: Processionary): void {
   if (!dead.head) return;
@@ -271,6 +265,4 @@ export function passTheHead(state: GameState, dead: Processionary): void {
   while ((chain.trail.at(-1)?.at ?? 0) > chain.crawled && chain.trail.length > 2) chain.trail.pop();
   chain.trail.push({ x: place.x, y: place.y, at: chain.crawled });
   chain.heading = Math.atan2(place.aimY, place.aimX);
-  // Out of the field, it comes in first.
-  if (next.state === "crawling") setState(next, "searching");
 }

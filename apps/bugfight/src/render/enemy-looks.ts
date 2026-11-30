@@ -152,7 +152,7 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
   },
   processionary: {
     figure: processionary,
-    motion: byState({ waiting: "crawl", crawling: "crawl", searching: "search" }),
+    motion: byState({ waiting: "crawl", crawling: "crawl" }),
     attackMotions: [],
     // Only the head of a chain has a face.
     input: (caterpillar) => ({ follower: !caterpillar.head }),
