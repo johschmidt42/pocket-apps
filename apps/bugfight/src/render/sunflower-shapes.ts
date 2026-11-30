@@ -127,19 +127,35 @@ export function leafVeins(
 }
 
 /**
+ * The waves that bend a furrow to the side. `turns` is the number of waves in one tile; thus each furrow
+ * closes after one tile and has no seam.
+ */
+const FURROW_WAVES = [
+  { size: 34, turns: 1, phase: 0.7 },
+  { size: 14, turns: 3, phase: 2.1 },
+];
+
+/**
  * How far the furrows of the field are to the right of a straight line, at the height `y`.
  * All furrows have the same gentle curve, and the curve fits at the seam.
  */
 export function furrowShift(y: number, tile: number): number {
   const turn = (2 * Math.PI * y) / tile;
-  return 34 * Math.sin(turn + 0.7) + 14 * Math.sin(3 * turn + 2.1);
+  return FURROW_WAVES.reduce(
+    (sum, wave) => sum + wave.size * Math.sin(wave.turns * turn + wave.phase),
+    0,
+  );
 }
 
 /** The direction of the furrows at the height `y`, as an angle. A furrow goes down the field, with a gentle curve. */
 export function furrowAngle(y: number, tile: number): number {
   const turn = (2 * Math.PI * y) / tile;
   const slope =
-    ((2 * Math.PI) / tile) * (34 * Math.cos(turn + 0.7) + 42 * Math.cos(3 * turn + 2.1));
+    ((2 * Math.PI) / tile) *
+    FURROW_WAVES.reduce(
+      (sum, wave) => sum + wave.size * wave.turns * Math.cos(wave.turns * turn + wave.phase),
+      0,
+    );
   return Math.atan2(1, slope);
 }
 
@@ -165,7 +181,7 @@ export function crack(
 
 /**
  * The places of the plants of one row of the field. The row goes down the field near `x`.
- * The plants have about the same distance, so that two heads do not lie on top of each other.
+ * The plants have about the same distance from each other. Large heads can touch or cover a part of the next head, as in a real field.
  * `spread` is the largest distance of a plant from the line of the row.
  */
 export function rowPlaces(

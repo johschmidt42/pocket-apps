@@ -265,41 +265,51 @@ The layers, from far to near:
 
 ### The painted sunflower field (built in version 12.0)
 
-The third scene is a sunflower field, seen from above. It gives the game a new base color: a warm gold, next to the green of the garden and the teal of the pond. It also has a strong shape from above: at the scale of an insect, a sunflower head is a large island. The scene has the same painted look and the same layer structure as the garden and the pond. A subagent painted it in its own worktree.
+The third scene is a sunflower field, seen from above. It gives the game a new base color: a warm gold, next to the green of the garden and the teal of the pond. It also has a strong shape from above: at the scale of an insect, a sunflower head is a large island. The scene has the same painted look and the same layer structure as the garden and the pond.
 
-The flight goes along the rows of the field. The rows are at the left and at the right side. Between them is a lane of dry earth, where the fight is. The light is the warm, low light of late summer, from the top left.
+The flight goes along the rows of the field: the field moves down on the screen. The rows of sunflowers are at the left and at the right edge of the field. Between them is a lane of dry earth, where the fight is. The light is the warm, low light of late summer, from the top left.
 
 The layers, from far to near:
 
 | Layer | Speed (field units per second) | What it shows                                                                                                                                                                                                                                                                                   |
 | ----- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Earth | 26                             | Dry earth as short brush strokes along the furrows (dark furrows, lighter ridges), cracks, clods, some fallen petals, the lowest leaves of the plants out of focus at the sides, long soft bands of shade from the plants of the left rows, and some large soft areas of warm light             |
+| Earth | 26                             | Dry earth as short brush strokes along the furrows (dark furrows, lighter ridges), cracks, clods, some fallen petals, the lowest leaves of the plants out of focus at the sides, long soft bands of shade from the plants at the left edge, and some large soft areas of warm light             |
 | Heads | 50                             | One row of large sunflower heads at each side, with heart-shaped leaves under them. Nearer to the middle are young plants with a small head that starts to open, and some seedlings stand between the rows. The leaves cast a soft shade on the earth, and the heads cast a shade on the leaves |
 | Near  | 85                             | Thick stalks with large heart-shaped leaves that lean in from the left and the right edge, dark and a little blurred                                                                                                                                                                            |
 | Blur  | 190                            | Large blurred leaves at the edges                                                                                                                                                                                                                                                               |
 
-- A head has its seeds as a real sunflower has them: each seed is one golden angle (about 137.5 degrees) after the seed before, and a little farther out. This gives the two sets of spirals. Around the disc are green leaves, a back ring of 17 darker petals and a front ring of 17 lighter petals. The disc is a low dome: it has a soft light at the top left and casts a shade on the petals. One head of each row is old: most petals fell, the others are dry and brown, and the seeds are a dark gray brown.
+- A head has its seeds as a real sunflower has them: each seed is one golden angle (about 137.5 degrees) after the seed before, and a little farther out. This gives the two sets of spirals: one set turns to the left, the other to the right. Around the disc are green leaves, a back ring of 17 darker petals and a front ring of 17 lighter petals. The disc is a low dome: it has a soft light at the top left and casts a shade on the petals. One head of each row is old: most petals fell off, the others are dry and brown, and the seeds are a dark gray brown.
 - A leaf has the shape of a heart: a tip, two round parts at the sides of the stalk, veins and a dark rim. The half that faces away from the sun is darker, as if the leaf had a fold.
-- The earth is slower than the lawn of the garden (26 in place of 30). The earth is far below the heads of the tall plants.
+- The earth is slower than the lawn of the garden (26 in place of 30). The earth is far below the heads of the tall plants, thus it moves more slowly.
 - `src/render/sunflower-painter.ts` paints the layers. `src/render/sunflower-shapes.ts` has the math of the field only: the spiral of the seeds, the outline and the veins of a heart-shaped leaf, the furrows, the cracks and the places of the plants in a row. Its unit tests check the shapes and the seam.
-- The rules of the garden hold here too. Pollen is golden, as the sunflowers are. Thus this scene had the largest risk that the background looks like loot:
-  - The petals are an ochre: matte, with no glow. Measured in a picture of the game, a petal has a lightness of about 37 % and a saturation of about 60 %. A grain of pollen has about 72 % and 100 %, and it glows. A petal is also much larger than a grain and has a tip.
+- The rules of the garden and the pond hold here too: the middle stays calm, and nothing looks like pollen or like a thing to collect. Pollen is golden, as the sunflowers are. Thus in this scene, the background can most easily look like loot:
+  - The petals are an ochre: matte, with no glow. Measured in a screenshot of the game (HSL), a petal has a lightness of about 37 % and a saturation of about 60 %. A grain of pollen has about 72 % and 100 %, and it glows. A petal is also much larger than a grain and has a tip.
   - The seeds are small dark dots on a dark disc. The fallen petals are long, narrow and dull. Nothing in the field is a bright yellow dot.
   - Nothing in the field is blue: only the weapon capsule is bright blue.
   - The earth is dark and has less color than the red brown of an ant, the brown of an earwig and the golden brown of a rhinoceros beetle. The gold is in the heads, not in the earth.
   - The large heads are at the sides, their green leaves reach farther in, and the middle is the dark lane. A green leaf is a good background for a brown enemy.
 - The haze of the field has a dark, warm brown color.
-- Speed, measured with the built file in a browser without a window (Chromium) on the computer of the user, the median of 7 starts of the title. With a graphics card (Metal): the Start button shows after 290 milliseconds with the sunflower field, after 293 with the garden and after 222 with the pond. All three run at 60 pictures per second. With WebGL in software (SwiftShader, as on the CI computer): the Start button shows after 410 to 510 milliseconds with the field and with the garden, and after 340 with the pond. All three have the same number of pictures per second. The painting alone needs about 105 milliseconds for the field, about 100 for the garden and about 50 for the pond. These times are shorter than the times in the section of the pond, because a browser without a window is faster. The field is not slower than the garden: it paints on the CPU too, and its layers have the same sizes.
+- Speed: measured with the built file in Chromium without a window, on the computer of the user. Each value is the median of 7 starts of the title screen. These times are shorter than the times in the section of the pond, because a browser without a window is faster.
+
+  |                                                            | Sunflower field | Garden        | Pond     |
+  | ---------------------------------------------------------- | --------------- | ------------- | -------- |
+  | Start button shows, graphics card (Metal)                  | 290 ms          | 293 ms        | 222 ms   |
+  | Start button shows, software WebGL (SwiftShader, as in CI) | 410 to 510 ms   | 410 to 510 ms | 340 ms   |
+  | Painting of the layers alone                               | 105 ms          | 100 ms        | 50 ms    |
+  | Frames per second, Metal                                   | 60              | 60            | 60       |
+  | Frames per second, SwiftShader                             | about 15        | 15 to 18      | about 15 |
+
+  The field is not slower than the garden: both paint on the CPU, and their layers have the same sizes.
 
 Tried and dropped:
 
 - The shade of each plant as the dark shape of a sunflower on the earth (stem, leaves, head with petals). The shapes were not clear: they looked like stains. Now the shade is wide, soft bands that all have the same direction.
 - A blurred head with dark amber petals in the blur layer. In front of a sharp head, it was only a dark smudge. The blur layer has leaves only, as in the garden.
 - A closed bud with petal tips that point to its center: it looked like a star. The young head now has short petals that point out.
-- Earth with much more gold (a saturation of about 50 % in the picture). It was beautiful, but the brown enemies had too little contrast.
-- Earth in a dull brown with a haze in olive brown: the picture looked like mud. The haze is now a warm brown, and the petals are lighter.
+- Earth with much more gold (a saturation of about 50 % in place of about 38 % now). It was beautiful, but the brown enemies had too little contrast.
+- Earth in a dull brown with a haze in olive brown: the picture looked like mud. The haze is now a warm brown, and the petals are lighter than in that version.
 
-Known limits of the first painted sunflower field: an earwig in front of the dark disc of a head has less contrast than on the earth or on a leaf. The stalks of the near layer pass in front of the heads and hide a head for a moment. The middle of the field shows only the earth and some seedlings, thus most of the depth is at the sides.
+Known limits of the first painted sunflower field: an earwig in front of the dark disc of a head has less contrast than on the earth or on a leaf. The stalks of the near layer pass in front of the heads and hide a head for a moment. The middle of the field shows only the earth and some seedlings, thus most of the depth is at the sides. We accept these limits for now.
 
 ### The choice of the scene (built in version 10.0, on the setup screen since 11.0, three scenes since 12.0)
 

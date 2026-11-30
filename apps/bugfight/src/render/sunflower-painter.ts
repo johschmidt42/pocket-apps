@@ -399,7 +399,7 @@ export function paintEarth(random: () => number): Painting {
         const center = { x: random() * WIDTH, y: random() * tile };
         const radius = between(random, 3, 8);
         const flat = between(random, 0.6, 1);
-        const angle = random() * 3;
+        const angle = random() * FULL;
         for (const shift of wrapShifts(center.y, radius, tile)) {
           traceOval(context, center, radius, radius * flat, angle, shift);
         }
@@ -409,7 +409,7 @@ export function paintEarth(random: () => number): Painting {
   for (let index = 0; index < 16; index++) {
     const center = { x: random() * WIDTH, y: random() * tile };
     const radius = between(random, 11, 21);
-    const shape = blob(random, center, radius, 0.2, 7, between(random, 0.7, 0.95), random() * 3);
+    const shape = blob(random, center, radius, 0.2, 7, between(random, 0.7, 0.95), random() * FULL);
     const shifts = wrapShifts(center.y, radius * 1.6, tile);
     const layers: [Point[], string][] = [
       [moved(shape, center, 1, { x: 4, y: 5 }), hsl(22, 50, 5, 0.55)],
