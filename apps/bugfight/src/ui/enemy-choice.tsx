@@ -22,6 +22,7 @@ export function EnemyChoiceSwitch({
         earwigs: texts.enemyEarwigs,
         beetles: texts.enemyBeetles,
         bombardiers: texts.enemyBombardiers,
+        stinkbugs: texts.enemyStinkbugs,
         all: texts.enemyAll,
       }}
       columns={3}

@@ -271,6 +271,8 @@ describe("bugfight", () => {
     expect(panel).toHaveTextContent("Enemies6");
     await user.click(screen.getByRole("radio", { name: "Rhino Beetles" }));
     expect(panel).toHaveTextContent("Enemies3");
+    await user.click(screen.getByRole("radio", { name: "Stink Bugs" }));
+    expect(panel).toHaveTextContent("Enemies4");
     await user.click(screen.getByRole("radio", { name: "All" }));
     // A click on the choice that is on keeps it.
     await user.click(screen.getByRole("radio", { name: "All" }));

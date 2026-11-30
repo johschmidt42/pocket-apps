@@ -7,6 +7,7 @@ import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { dropLoot } from "./loot.ts";
 import { PLAYER_HIT_RADIUS, type Enemy, type GameState } from "./state.ts";
+import { stinkHurts, stinkOfHurtBug } from "./stink.ts";
 
 /** A touch of the body of an enemy counts only near its center: its legs and wings do not hurt. */
 const BODY_PART = 0.8;
@@ -19,12 +20,14 @@ function touch(ax: number, ay: number, bx: number, by: number, distance: number)
 
 /**
  * Takes hit points from an enemy. Returns true if the enemy is dead. The caller removes it from the state.
- * A dead caterpillar bursts: `blastHits()` makes the burst in the same tick.
+ * A dead caterpillar bursts: `blastHits()` makes the burst in the same tick. A hurt stink bug can puff a cloud.
  */
 function hurt(state: GameState, enemy: Enemy, damage: number, events: SimEvent[]): boolean {
   // The armor of a beetle takes the damage first.
   if (enemy.kind === "beetle" && breakArmor(enemy, damage, events)) return false;
+  const before = enemy.hitPoints;
   enemy.hitPoints -= damage;
+  if (enemy.kind === "stinkbug") stinkOfHurtBug(state, enemy, before, events);
   if (enemy.hitPoints <= 0) {
     events.push({ type: "enemy-died", id: enemy.id, kind: enemy.kind, x: enemy.x, y: enemy.y });
     dropLoot(state, enemy.x, enemy.y);
@@ -139,7 +142,7 @@ export function checkWon(state: GameState, events: SimEvent[]): void {
 
 /**
  * A drop or the body of an enemy (for example the sting of a mosquito) hurts Seven: he loses one spot.
- * A burst costs him more spots. Without spots, the game is lost.
+ * A burst costs him more spots. Too long a time in the stink clouds costs one spot. Without spots, the game is lost.
  */
 export function playerHits(state: GameState, events: SimEvent[]): void {
   const { player } = state;
@@ -173,13 +176,15 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
       CATERPILLAR.blastRadius + PLAYER_HIT_RADIUS,
     ),
   );
-  if (drop === -1 && !body && !blast) return;
+  const stink = stinkHurts(state);
+  if (drop === -1 && !body && !blast && !stink) return;
 
   // The drop that hit Seven is gone.
   if (drop !== -1) state.drops.splice(drop, 1);
   // A hit costs only spots. The fire power stays: the user does not want to lose a level.
   player.spots = Math.max(player.spots - (blast ? CATERPILLAR.blastSpots : 1), 0);
   player.safeTicks = Math.round(PLAYER.safeSeconds * TICKS_PER_SECOND);
+  player.stink = 0;
   events.push({ type: "player-hit" });
   if (player.spots <= 0) {
     state.over = "lost";

@@ -7,12 +7,13 @@ import { addEarwigs, moveEarwig, startEarwigAttacks } from "./earwigs.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { addMosquitoes, moveMosquito, startMosquitoAttacks } from "./mosquitoes.ts";
+import { addStinkbugs, moveStinkbug, startStinkbugAttacks } from "./stinkbugs.ts";
 import type { Enemy, GameState } from "./state.ts";
 
 /**
  * All enemies together. Each kind of enemy has its own file with its start and its moves:
- * `ants.ts`, `mosquitoes.ts`, `caterpillars.ts`, `earwigs.ts`, `beetles.ts` and `bombardiers.ts`. This file only
- * calls them.
+ * `ants.ts`, `mosquitoes.ts`, `caterpillars.ts`, `earwigs.ts`, `beetles.ts`, `bombardiers.ts` and `stinkbugs.ts`.
+ * This file only calls them.
  */
 
 /** The enemies of a wave at the start: all wait out of the field. */
@@ -24,18 +25,20 @@ export function createEnemies(wave: Wave): Enemy[] {
   addEarwigs(wave, enemies);
   addBeetles(wave, enemies);
   addBombardiers(wave, enemies);
+  addStinkbugs(wave, enemies);
   return enemies;
 }
 
 /**
  * Moves each enemy for one tick. Ants in the formation spit, squads of mosquitoes attack, caterpillars drift
- * down, earwigs sweep across the field, beetles ram, and bombardiers shoot.
+ * down, earwigs sweep across the field, beetles ram, bombardiers shoot, and stink bugs lob stink bombs.
  */
 export function moveEnemies(state: GameState, events: SimEvent[]): void {
   startMosquitoAttacks(state);
   startEarwigAttacks(state);
   startBeetleAttacks(state);
   startBombardierAttacks(state);
+  startStinkbugAttacks(state);
   for (const enemy of state.enemies) {
     enemy.prevX = enemy.x;
     enemy.prevY = enemy.y;
@@ -58,6 +61,9 @@ export function moveEnemies(state: GameState, events: SimEvent[]): void {
         break;
       case "bombardier":
         moveBombardier(state, enemy, events);
+        break;
+      case "stinkbug":
+        moveStinkbug(state, enemy, events);
         break;
     }
   }
