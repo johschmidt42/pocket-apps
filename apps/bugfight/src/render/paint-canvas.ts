@@ -1,5 +1,15 @@
 import { FIELD } from "../sim/field.ts";
-import { between, leaf, wrapShifts, type Blade, type Leaf, type Point } from "./paint-shapes.ts";
+import {
+  between,
+  FULL,
+  leaf,
+  wrapShifts,
+  type Blade,
+  type Leaf,
+  type Point,
+} from "./paint-shapes.ts";
+
+export { FULL };
 
 /**
  * The brushes of the painted backgrounds that all scenes use: canvases, outlines, fills and blur.
@@ -9,7 +19,6 @@ import { between, leaf, wrapShifts, type Blade, type Leaf, type Point } from "./
 export type Painting = { canvas: HTMLCanvasElement; tile: number };
 
 export const WIDTH = FIELD.width;
-export const FULL = 2 * Math.PI;
 
 /** A canvas on which the painter draws in field units. */
 export type Sheet = { canvas: HTMLCanvasElement; context: CanvasRenderingContext2D; tile: number };

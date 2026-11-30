@@ -1,5 +1,5 @@
 import { FIELD } from "../sim/field.ts";
-import { away, blade, lightAt, type Blade, type Leaf, type Point } from "./paint-shapes.ts";
+import { away, blade, FULL, lightAt, type Blade, type Leaf, type Point } from "./paint-shapes.ts";
 
 /**
  * The math of the painted garden at night only: the light of the moon and of the lantern, the silver rims,
@@ -7,10 +7,13 @@ import { away, blade, lightAt, type Blade, type Leaf, type Point } from "./paint
  * All lengths are in field units. x goes to the right and y goes down, as on a canvas.
  */
 
-const FULL = 2 * Math.PI;
-
 /** The direction from each place to the moon: the top left, as the sun of the other scenes. Its length is 1. */
 export const MOON: Point = { x: -Math.SQRT1_2, y: -Math.SQRT1_2 };
+
+/** The place `distance` units from `from` in the direction of the moon. */
+export function towardMoon(from: Point, distance: number): Point {
+  return { x: from.x + MOON.x * distance, y: from.y + MOON.y * distance };
+}
 
 /** The part of the moonlight that comes from the place in the field: the middle gets more than the edges. */
 const MIDDLE_LIGHT = 0.42;

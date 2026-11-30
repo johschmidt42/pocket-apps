@@ -43,6 +43,9 @@ export function createLights(first: SceneLights): Lights {
   const object = new Group();
   object.name = "lights";
   const set = (lights: SceneLights) => {
+    for (const old of object.children) {
+      if (old instanceof DirectionalLight || old instanceof AmbientLight) old.dispose();
+    }
     object.clear();
     for (const beam of lights.beams) {
       const light = new DirectionalLight(beam.color, beam.strength);

@@ -32,6 +32,7 @@ import {
   postAngles,
   roof,
   stoneRow,
+  towardMoon,
   type Lantern,
 } from "./night-shapes.ts";
 import {
@@ -366,7 +367,7 @@ function paintMoonflower(sheet: Sheet, random: () => number, center: Point, radi
   const petals = [hsl(120, 14, 40), hsl(250, 16, 60), hsl(246, 18, 68), hsl(244, 20, 72)];
   // The moon is at the top left: the flower is a shallow cup, its bottom right is in the shade.
   const lit = [silver(90, 0.16), silver(70, 0), hsl(266, 40, 10, 0.4)];
-  const toMoon = { x: center.x - radius * 0.5, y: center.y - radius * 0.5 };
+  const toMoon = towardMoon(center, radius * Math.SQRT1_2);
   for (const shift of wrapShifts(center.y, radius * 1.1, tile)) {
     fill(context, glow(context, center, shift, radius, petals), () => {
       traceLine(context, outline, shift, true);
@@ -398,7 +399,7 @@ function paintPrimrose(sheet: Sheet, random: () => number, center: Point, radius
   const outline = bloom(center, radius, lobes, turn, 0.26, -0.06, 40);
   const petals = [hsl(74, 20, 40), hsl(62, 18, 62), hsl(58, 18, 71)];
   const lit = [silver(92, 0.14), silver(70, 0), hsl(266, 40, 10, 0.4)];
-  const toMoon = { x: center.x - radius * 0.5, y: center.y - radius * 0.5 };
+  const toMoon = towardMoon(center, radius * Math.SQRT1_2);
   const quarter = FULL / lobes;
   for (const shift of wrapShifts(center.y, radius * 1.1, tile)) {
     fill(context, glow(context, center, shift, radius, petals), () => {
@@ -579,6 +580,7 @@ function paintLantern(sheet: Sheet, random: () => number, lantern: Lantern): voi
       hsl(50 - 12 * part, 34 + 16 * part, 12 + 21 * part, 0.25 + 0.45 * part),
     );
   });
+  context.globalCompositeOperation = "source-over";
 
   const pool = [
     hsl(38, 88, 56, 0.62),

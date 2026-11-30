@@ -6,6 +6,9 @@ import { FIELD } from "../sim/field.ts";
  * The math of one scene only is in its own module, for example `garden-shapes.ts`.
  */
 
+/** A full turn, as an angle. */
+export const FULL = 2 * Math.PI;
+
 /** A place in a layer of a scene. */
 export type Point = { x: number; y: number };
 

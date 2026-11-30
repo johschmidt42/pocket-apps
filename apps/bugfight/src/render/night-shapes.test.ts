@@ -14,6 +14,7 @@ import {
   postAngles,
   roof,
   stoneRow,
+  towardMoon,
   type Lantern,
 } from "./night-shapes.ts";
 import { blade, leaf, type Point } from "./paint-shapes.ts";
@@ -305,5 +306,13 @@ describe("the stones and the dew", () => {
     // The drops are not all at one place.
     const xs = places.map((place) => place.x);
     expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(20);
+  });
+});
+
+describe("the direction of the moon", () => {
+  it("finds the place at a distance in the direction of the moon", () => {
+    const place = towardMoon({ x: 100, y: 100 }, 10 * Math.SQRT2);
+    expect(place.x).toBeCloseTo(90, 6);
+    expect(place.y).toBeCloseTo(90, 6);
   });
 });
