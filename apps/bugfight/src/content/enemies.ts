@@ -104,6 +104,8 @@ export type ChaferGroup = {
 export const CHAFER = {
   radius: 24,
   hitPoints: 34,
+  /** The part of the width of the field that the row uses. */
+  rowWidth: 0.85,
   /** It floats in its place: this far up and down, and to the sides, each one in its own rhythm. */
   floatX: 30,
   floatY: 18,
@@ -495,6 +497,9 @@ export const HORNET = {
   hitPoints: 120,
   /** Its sting costs Seven this many spots. */
   stingSpots: 2,
+  /** The part of the width of the field that the stations share. The hornets fly in with this time between two. */
+  stationWidth: 0.8,
+  entryGapSeconds: 0.7,
   /** It patrols around its station on a figure of eight: this far to the sides and up and down, in this time. */
   patrolX: 200,
   patrolY: 50,
@@ -513,9 +518,13 @@ export const HORNET = {
   /** The hunt: slower than a wasp (it is heavier), and it turns slower. A hook to the side makes it fly past. */
   huntSpeed: 470,
   turnSpeed: 2.2,
-  /** A pass ends when Seven is this far behind it (radians), or after this time. */
+  /**
+   * A pass ends when Seven is this far behind it (radians), or after this time, or over the edge of the field, but the
+   * edge only after `outAfterSeconds`: after its turn, it can start a pass a little out of the field.
+   */
   passAngle: 1.75,
   passSeconds: 1.8,
+  outAfterSeconds: 0.3,
   /** The passes of one attack. Between two passes, it brakes and turns back to Seven. */
   passes: 3,
   /** The turn between two passes: this time, at this speed, with this many times its turn speed. */

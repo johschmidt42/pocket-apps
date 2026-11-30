@@ -3,6 +3,7 @@ import {
   ABOVE_FIELD,
   backFromTop,
   OUT_OF_FIELD,
+  restartOverPlace,
   RETRY_SECONDS,
   rowX,
   setState,
@@ -17,13 +18,10 @@ import type { Chafer, Enemy, GameState } from "./state.ts";
 // parts are its fall on Seven and its mirror shell (see `mirrorsBeam` in `enemy-kinds.ts`). After its fall, it comes
 // back from the top edge as a carpenter ant does after its dive (`backFromTop()`).
 
-/** The part of the width of the field that the row of the chafers uses. */
-const ROW_WIDTH = 0.85;
-
 /** Adds the rose chafers of a wave to the list. They wait over the top edge, over their places. */
 export function addChafers(group: ChaferGroup, enemies: Enemy[]): void {
   for (let slot = 0; slot < group.count; slot++) {
-    const x = rowX(group.count, ROW_WIDTH, slot);
+    const x = rowX(group.count, CHAFER.rowWidth, slot);
     enemies.push({
       kind: "chafer",
       id: enemies.length + 1,
@@ -49,7 +47,7 @@ export function chaferPlaceOf(group: ChaferGroup, chafer: Chafer, tick: number):
   const time = tick * TICK_SECONDS;
   return {
     x:
-      rowX(group.count, ROW_WIDTH, chafer.slot) +
+      rowX(group.count, CHAFER.rowWidth, chafer.slot) +
       Math.sin(time * 0.7 + chafer.slot * 1.9) * CHAFER.floatX,
     y: group.top + Math.sin(time * 1.3 + chafer.slot * 2.3) * CHAFER.floatY,
   };
@@ -106,10 +104,7 @@ export function moveChafer(state: GameState, chafer: Chafer, group: ChaferGroup)
       chafer.y -= chafer.fallSpeed * TICK_SECONDS;
       if (chafer.y < -FIELD.height / 2 - OUT_OF_FIELD) {
         setState(chafer, "returning");
-        chafer.x = place.x;
-        chafer.y = ABOVE_FIELD;
-        chafer.prevX = chafer.x;
-        chafer.prevY = chafer.y;
+        restartOverPlace(chafer, place);
       }
       return;
     case "returning":

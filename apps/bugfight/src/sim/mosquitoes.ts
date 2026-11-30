@@ -3,6 +3,7 @@ import {
   ABOVE_FIELD,
   aimAt,
   OUT_OF_FIELD,
+  restartOverPlace,
   RETRY_SECONDS,
   setState,
   ticksOf,
@@ -111,10 +112,7 @@ export function moveMosquito(state: GameState, mosquito: Mosquito, group: Mosqui
       if (out) {
         // It comes back from the top edge, over its place.
         setState(mosquito, "returning");
-        mosquito.x = place.x;
-        mosquito.y = ABOVE_FIELD;
-        mosquito.prevX = mosquito.x;
-        mosquito.prevY = mosquito.y;
+        restartOverPlace(mosquito, place);
       }
       return;
     }

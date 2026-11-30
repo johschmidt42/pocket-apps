@@ -164,24 +164,24 @@ export function partNames(part: Part): string[] {
  * motions of the figure still work.
  */
 export function recolorParts(part: Part, colors: Readonly<Record<string, string>>): Part {
-  const color = part.color === undefined ? undefined : (colors[part.color] ?? part.color);
-  return {
-    ...part,
-    ...(color === undefined ? {} : { color }),
-    ...(part.parts === undefined
-      ? {}
-      : { parts: part.parts.map((child) => recolorParts(child, colors)) }),
-  };
+  return mapColors(part, (each) =>
+    each.color === undefined ? undefined : (colors[each.color] ?? each.color),
+  );
 }
 
 /** A copy of a part and all its parts, where each part that `byName` names takes its new color. */
 export function paintParts(part: Part, byName: Readonly<Record<string, string>>): Part {
-  const color = byName[part.name] ?? part.color;
+  return mapColors(part, (each) => byName[each.name] ?? each.color);
+}
+
+/** A copy of a part and all its parts, each with the color that `colorOf` gives it. */
+function mapColors(part: Part, colorOf: (part: Part) => string | undefined): Part {
+  const color = colorOf(part);
   return {
     ...part,
     ...(color === undefined ? {} : { color }),
     ...(part.parts === undefined
       ? {}
-      : { parts: part.parts.map((child) => paintParts(child, byName)) }),
+      : { parts: part.parts.map((child) => mapColors(child, colorOf)) }),
   };
 }

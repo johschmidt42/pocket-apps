@@ -222,6 +222,55 @@ export function leavesField(wasp: Flier): boolean {
   return outX || outY || nearX || nearY;
 }
 
+/**
+ * True when one pass of a hunter (a wasp or a hornet) ends: Seven is more than `passAngle` behind it (it cannot turn
+ * so far), or the pass is `passTicks` long, or it is over the edge of the field. The edge counts only after
+ * `outAfterTicks`: a hornet can start its next pass a little out of the field.
+ */
+export function passEnds(
+  hunter: Flier & { stateTicks: number },
+  player: Point,
+  passAngle: number,
+  passTicks: number,
+  outAfterTicks: number,
+): boolean {
+  const toSeven = Math.atan2(player.y - hunter.y, player.x - hunter.x);
+  const heading = Math.atan2(hunter.aimY, hunter.aimX);
+  const behind = Math.abs(Math.atan2(Math.sin(toSeven - heading), Math.cos(toSeven - heading)));
+  const out = Math.abs(hunter.x) > FIELD.width / 2 || Math.abs(hunter.y) > FIELD.height / 2;
+  return (
+    (out && hunter.stateTicks >= outAfterTicks) ||
+    behind > passAngle ||
+    hunter.stateTicks >= passTicks
+  );
+}
+
+/**
+ * One tick of the loop of a hunter back to its place (the swarm of a wasp, the station of a hornet). Near the edge, it
+ * turns back much faster: the edge is a wall. While it flies down, it turns away from Seven: the loop goes around him,
+ * not through him. Then it flies on a curve to its place. `most` is its turn in this tick. Returns true when it is
+ * nearer than `end` to its place.
+ */
+export function loopHome(
+  hunter: Flier,
+  place: Point,
+  player: Point,
+  most: number,
+  speed: number,
+  end: number,
+): boolean {
+  if (leavesField(hunter)) {
+    steer(hunter, place, most * WASP.edgeTurnSpeedUp);
+  } else if (hunter.aimY < WASP.loopUp) {
+    const side = hunter.aimX * (player.y - hunter.y) - hunter.aimY * (player.x - hunter.x);
+    turn(hunter, side > 0 ? -most : most);
+  } else {
+    steer(hunter, place, most);
+  }
+  fly(hunter, speed);
+  return Math.hypot(place.x - hunter.x, place.y - hunter.y) < end;
+}
+
 /** Moves one wasp for one tick. */
 export function moveWasp(state: GameState, wasp: Wasp): void {
   const { player } = state;
@@ -262,12 +311,7 @@ export function moveWasp(state: GameState, wasp: Wasp): void {
       steer(wasp, player, WASP.turnSpeed * speedUp(wasp) * TICK_SECONDS);
       fly(wasp, WASP.huntSpeed * speedUp(wasp));
       // The pass: Seven is behind it. It cannot turn so far, so it flies on and makes a loop.
-      const toSeven = Math.atan2(player.y - wasp.y, player.x - wasp.x);
-      const heading = Math.atan2(wasp.aimY, wasp.aimX);
-      const behind = Math.abs(Math.atan2(Math.sin(toSeven - heading), Math.cos(toSeven - heading)));
-      // Over the edge of the field, the hunt ends too: the loop brings it back.
-      const out = Math.abs(wasp.x) > FIELD.width / 2 || Math.abs(wasp.y) > FIELD.height / 2;
-      if (out || behind > WASP.passAngle || wasp.stateTicks >= ticksOf(WASP.huntSeconds)) {
+      if (passEnds(wasp, player, WASP.passAngle, ticksOf(WASP.huntSeconds), 0)) {
         setState(wasp, "looping");
       }
       return;
@@ -277,17 +321,14 @@ export function moveWasp(state: GameState, wasp: Wasp): void {
       // him, not through him. Then it flies on a curve to its place. When it is near, it slows down and hovers again.
       const place = swarmPlaceOf(wasp, state.tick);
       const most = WASP.turnSpeed * speedUp(wasp) * TICK_SECONDS;
-      if (leavesField(wasp)) {
-        // The wall: near the edge, it turns back to the swarm much faster.
-        steer(wasp, place, most * WASP.edgeTurnSpeedUp);
-      } else if (wasp.aimY < WASP.loopUp) {
-        const side = wasp.aimX * (player.y - wasp.y) - wasp.aimY * (player.x - wasp.x);
-        turn(wasp, side > 0 ? -most : most);
-      } else {
-        steer(wasp, place, most);
-      }
-      fly(wasp, WASP.loopSpeed * speedUp(wasp));
-      const near = Math.hypot(place.x - wasp.x, place.y - wasp.y) < WASP.loopEnd;
+      const near = loopHome(
+        wasp,
+        place,
+        player,
+        most,
+        WASP.loopSpeed * speedUp(wasp),
+        WASP.loopEnd,
+      );
       if (near || wasp.stateTicks >= ticksOf(WASP.loopSeconds)) setState(wasp, "hovering");
       return;
     }

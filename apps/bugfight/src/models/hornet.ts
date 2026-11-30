@@ -1,3 +1,4 @@
+import { HORNET, WASP } from "../content/enemies.ts";
 import { recolorParts, type Figure, type FigureInput, type FigurePose } from "./model.ts";
 import { addPoses } from "./pose.ts";
 import { BLACK, LEG, wasp, WING, YELLOW } from "./wasp.ts";
@@ -14,8 +15,8 @@ const COLORS: Record<string, string> = {
   [WING]: "#a8652e",
 };
 
-/** The hornet is this much larger than the wasp. Its radius in the sim is larger by about the same factor. */
-const SIZE = 1.35;
+/** The hornet is larger than the wasp by the same factor as its radius in the sim. */
+const SIZE = HORNET.radius / WASP.radius;
 
 function pose(input: FigureInput): FigurePose {
   // A hornet has no nest, so it is never angry as a wasp whose nest broke. Its size goes on the torso: the view

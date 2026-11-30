@@ -75,6 +75,43 @@ test.describe("bugfight", () => {
     expect(pageErrors).toEqual([]);
   });
 
+  test("fits the setup with all enemies without a scrollbar, in English and German, wide and narrow", async ({
+    page,
+    pageErrors,
+  }) => {
+    test.setTimeout(120_000);
+    /** The elements that scroll: their content is higher than their box. */
+    const scrolling = () =>
+      page.evaluate(
+        () =>
+          [...document.querySelectorAll("*")].filter((element) => {
+            const { overflowY } = getComputedStyle(element);
+            return (
+              (overflowY === "auto" || overflowY === "scroll") &&
+              element.scrollHeight > element.clientHeight + 1
+            );
+          }).length,
+      );
+    for (const size of [
+      { width: 1280, height: 720 },
+      { width: 390, height: 844 },
+    ]) {
+      await page.setViewportSize(size);
+      await page.goto(releaseUrl("bugfight.html"));
+      // The names of the buttons depend on the language that is on now.
+      for (const language of ["English", "Deutsch"]) {
+        await page.getByRole("button", { name: /^(Settings|Einstellungen)$/ }).click();
+        await page.getByRole("radio", { name: language }).click();
+        await page.getByRole("button", { name: /Back|Zurück/ }).click();
+        await page.getByRole("button", { name: "Start" }).click();
+        await expect(page.getByRole("radiogroup", { name: /Enemies|Gegner/ })).toBeVisible();
+        expect(await scrolling()).toBe(0);
+        await page.getByRole("button", { name: /Back|Zurück/ }).click();
+      }
+    }
+    expect(pageErrors).toEqual([]);
+  });
+
   test("the bot wins a wave, and a new game starts", async ({ page, pageErrors }) => {
     test.setTimeout(180_000);
     // A wave of one row, as in the first test. The full wave of 40 ants in software took so much of

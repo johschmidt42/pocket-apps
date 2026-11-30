@@ -1,4 +1,4 @@
-import { BEETLE } from "../content/enemies.ts";
+import { BEETLE, CHAFER } from "../content/enemies.ts";
 import { beetle, BLACK, HORN_SHINE, SHELL, SHELL_SHINE, WING } from "./beetle.ts";
 import { recolorParts, type Figure, type FigureInput, type FigurePose } from "./model.ts";
 import { addPoses, bothSides, ease } from "./pose.ts";
@@ -16,8 +16,8 @@ const COLORS: Record<string, string> = {
   [WING]: "#dfe9d6",
 };
 
-/** The rose chafer is this much smaller than the beetle: its radius in the sim is 24, the one of the beetle 30. */
-const SIZE = 0.8;
+/** The rose chafer is smaller than the beetle by the same factor as its radius in the sim. */
+const SIZE = CHAFER.radius / BEETLE.radius;
 
 /** No horn: it has no size. */
 const NO_HORN = { horn: { grow: 0 }, "head-horn": { grow: 0 } };

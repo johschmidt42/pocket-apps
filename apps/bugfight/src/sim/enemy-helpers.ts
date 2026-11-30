@@ -23,8 +23,8 @@ export function ticksOf(seconds: number): number {
 
 /**
  * True if the enemy blinks or attacks in a straight line: a mosquito that stings, a beetle that rams, a carpenter ant
- * that dives, or a rose chafer that drops. Its direction is fixed then. (A carpenter ant that rages still turns to Seven: it is not in a line
- * yet.)
+ * that dives, or a rose chafer that drops. Its direction is fixed then. A carpenter ant that rages still turns to
+ * Seven: it is not in a line yet.
  */
 export function attacksInLine(enemy: Enemy): enemy is Mosquito | Beetle | Carpenter | Chafer {
   if (enemy.kind === "mosquito") return enemy.state === "warning" || enemy.state === "diving";
@@ -107,4 +107,18 @@ export function backFromTop(
   enemy.x = place.x;
   enemy.y = ABOVE_FIELD + (place.y - ABOVE_FIELD) * (1 - rest * rest);
   return enemy.stateTicks >= ticks;
+}
+
+/**
+ * An enemy that left the field in its attack (the dive of a mosquito or a carpenter ant, the drop of a chafer) jumps
+ * over the top edge, over its place. From there, it comes back down. It does not slide across the picture.
+ */
+export function restartOverPlace(
+  enemy: Point & { prevX: number; prevY: number },
+  place: Point,
+): void {
+  enemy.x = place.x;
+  enemy.y = ABOVE_FIELD;
+  enemy.prevX = enemy.x;
+  enemy.prevY = enemy.y;
 }

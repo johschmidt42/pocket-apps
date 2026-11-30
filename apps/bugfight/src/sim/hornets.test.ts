@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { HORNET } from "../content/enemies.ts";
+import { PLAYER } from "../content/tuning.ts";
 import { WAVES } from "../content/waves.ts";
 import { ABOVE_FIELD, ticksOf } from "./enemy-helpers.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
@@ -132,7 +133,7 @@ describe("the hornets", () => {
     hornet.y = state.player.y;
     const events: Parameters<typeof playerHits>[1] = [];
     playerHits(state, events);
-    expect(state.player.spots).toBe(7 - HORNET.stingSpots);
+    expect(state.player.spots).toBe(PLAYER.spots - HORNET.stingSpots);
     expect(events).toContainEqual({ type: "player-hit" });
   });
 });

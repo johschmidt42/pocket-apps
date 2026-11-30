@@ -1,7 +1,7 @@
 import { CARPENTER, type AntGroup } from "../content/enemies.ts";
 import { blockStarts, entryOf, placeOf } from "./ants.ts";
 import {
-  ABOVE_FIELD,
+  restartOverPlace,
   aimAt,
   backFromTop,
   OUT_OF_FIELD,
@@ -94,7 +94,9 @@ export function moveCarpenter(state: GameState, carpenter: Carpenter, block: Ant
       carpenter.x = place.x;
       carpenter.y = place.y;
       aimAt(carpenter, state.player);
-      if (carpenter.stateTicks >= ticksOf(CARPENTER.rageSeconds)) setState(carpenter, "diving");
+      if (carpenter.stateTicks < ticksOf(CARPENTER.rageSeconds)) return;
+      // After the end of the game, it does not dive.
+      setState(carpenter, state.over === null ? "diving" : "formation");
       return;
     case "diving": {
       const way = CARPENTER.diveSpeed * TICK_SECONDS;
@@ -106,10 +108,7 @@ export function moveCarpenter(state: GameState, carpenter: Carpenter, block: Ant
       if (out) {
         // It comes back from the top edge, over its place.
         setState(carpenter, "returning");
-        carpenter.x = place.x;
-        carpenter.y = ABOVE_FIELD;
-        carpenter.prevX = carpenter.x;
-        carpenter.prevY = carpenter.y;
+        restartOverPlace(carpenter, place);
       }
       return;
     }

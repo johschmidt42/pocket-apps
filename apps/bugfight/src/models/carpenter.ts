@@ -1,3 +1,4 @@
+import { ANT, CARPENTER } from "../content/enemies.ts";
 import { ant, antHover, DARK_RUST, LEG, RUST } from "./ant.ts";
 import {
   paintParts,
@@ -27,8 +28,8 @@ const PAINT: Record<string, string> = {
   "mandible-left": "#8a5a3a",
 };
 
-/** The carpenter ant is this much larger than the flying ant. Its radius in the sim is larger by the same factor. */
-const SIZE = 1.25;
+/** The carpenter ant is larger than the flying ant by the same factor as its radius in the sim. */
+const SIZE = CARPENTER.radius / ANT.radius;
 
 const spec = { root: paintParts(recolorParts(ant.spec.root, COLORS), PAINT) };
 
@@ -93,7 +94,7 @@ export const carpenter: Figure = {
   motions: [
     { name: "hover", label: "Schweben", seconds: null },
     { name: "enter", label: "Einfliegen", seconds: null },
-    { name: "rage", label: "Wut", seconds: 0.45 },
+    { name: "rage", label: "Wut", seconds: CARPENTER.rageSeconds },
     { name: "plunge", label: "Sturzflug", seconds: null },
     { name: "hit", label: "Treffer", seconds: 0.25 },
     { name: "death", label: "Tod", seconds: 0.5 },
