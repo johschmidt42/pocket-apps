@@ -76,6 +76,8 @@ export const WEAPONS: WeaponName[] = ["lens", "seeds", "dandelion", "spray"];
  */
 export const PRIMARY_WEAPONS = ["lens", "seeds", "dandelion"] as const;
 export type PrimaryWeapon = (typeof PRIMARY_WEAPONS)[number];
+/** The primary weapon of a new game: the "Kernspucker" (the user's wish). */
+export const DEFAULT_PRIMARY: PrimaryWeapon = "seeds";
 
 /** The other weapon of the two that Seven carries: the primary weapon and the gas. The mouse wheel changes it. */
 export function nextWeapon(weapon: WeaponName, primary: PrimaryWeapon): WeaponName {
@@ -157,6 +159,8 @@ export function lensOf(level: number): { damage: number; halfWidth: number; focu
  */
 export const SPECIAL_WEAPONS = ["rocket", "silk"] as const;
 export type SpecialWeapon = (typeof SPECIAL_WEAPONS)[number];
+/** The special weapon of a new game: the chestnut rocket. */
+export const DEFAULT_SPECIAL: SpecialWeapon = "rocket";
 
 /** What both special weapons share. */
 export const SPECIAL = {

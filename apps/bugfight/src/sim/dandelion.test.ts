@@ -135,6 +135,22 @@ describe("the dandelion", () => {
     expect(state.fluffs[0]!.target).toBeNull();
   });
 
+  test("a seed loses its target when the target goes behind it: it makes no U-turn", () => {
+    const state = oneAnt();
+    const ant = state.enemies[0]!;
+    // A seed under the ant that flies up: the ant is in front of it.
+    state.fluffs.push(fluffAt(ant.x, ant.y - 200, 0, 300));
+    step(state, NO_INPUT);
+    const fluff = state.fluffs[0]!;
+    expect(fluff.target).toBe(ant.id);
+    // The ant is suddenly under the seed.
+    ant.x = fluff.x;
+    ant.y = fluff.y - 150;
+    step(state, NO_INPUT);
+    expect(fluff.target).toBeNull();
+    expect(fluff.speedY).toBeGreaterThan(0);
+  });
+
   test("is soft against armor: the covers of an earwig and the plates of a beetle take most of a seed", () => {
     const earwigs = withDandelion(createState(1, WAVES.earwigs));
     const earwig = earwigs.enemies[0]!;

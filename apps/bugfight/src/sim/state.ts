@@ -10,6 +10,8 @@ import {
 import { PLAYER } from "../content/tuning.ts";
 import {
   DANDELION,
+  DEFAULT_PRIMARY,
+  DEFAULT_SPECIAL,
   SEED_SHOOTER,
   SPECIAL,
   type PrimaryWeapon,
@@ -609,9 +611,8 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE): GameState {
       tankLocked: false,
       spraying: false,
       level: 1,
-      // The "Kernspucker" is the default primary weapon (the user's wish).
-      weapon: "seeds",
-      primary: "seeds",
+      weapon: DEFAULT_PRIMARY,
+      primary: DEFAULT_PRIMARY,
       seeds: SEED_SHOOTER.seeds,
       drumLocked: false,
       shotTicks: 0,
@@ -624,8 +625,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE): GameState {
       lensLocked: false,
       burning: false,
       stink: 0,
-      // The chestnut rocket is the default special weapon.
-      special: "rocket",
+      special: DEFAULT_SPECIAL,
       charges: SPECIAL.charges,
       specialTicks: 0,
     },

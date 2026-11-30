@@ -31,7 +31,6 @@ export function MenuChoice<Choice extends string>({
   iconsAbove = false,
   smallNames = false,
   columns,
-  wide,
   value,
   onChange,
 }: {
@@ -56,8 +55,6 @@ export function MenuChoice<Choice extends string>({
   /** With the icons over the names: true for an even smaller name, for a row with more narrow items. */
   smallNames?: boolean;
   columns: keyof typeof COLUMNS;
-  /** An item that takes a whole row, for example "All" after the single kinds. */
-  wide?: Choice;
   value: Choice;
   onChange: (value: Choice) => void;
 }) {
@@ -96,7 +93,6 @@ export function MenuChoice<Choice extends string>({
               iconsAbove && (smallNames ? "text-[0.95cqw]" : "text-[1.05cqw]"),
               // After the size of the text: a later size removes the line height.
               iconsAbove && "leading-[1.1]",
-              choice === wide && "col-span-full",
             )}
           >
             {icons && (

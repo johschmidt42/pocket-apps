@@ -4,6 +4,8 @@ import { DEFAULT_SCENE, SCENES, type SceneName } from "../content/scenes.ts";
 import { levelOf } from "../content/tuning.ts";
 import { ENEMY_CHOICES, KINDS_OF, WAVES, type EnemyChoice, type Wave } from "../content/waves.ts";
 import {
+  DEFAULT_PRIMARY,
+  DEFAULT_SPECIAL,
   PRIMARY_WEAPONS,
   SPECIAL_WEAPONS,
   WEAPONS,
@@ -265,8 +267,8 @@ export function createGame(
   let primary: PrimaryWeapon =
     options.weapon !== undefined && isOneOf(PRIMARY_WEAPONS, options.weapon)
       ? options.weapon
-      : "seeds";
-  let special: SpecialWeapon = options.special ?? "rocket";
+      : DEFAULT_PRIMARY;
+  let special: SpecialWeapon = options.special ?? DEFAULT_SPECIAL;
   /** Each game starts with the primary weapon, or with the gas of the option. */
   const startWeapon = (): WeaponName => (options.weapon === "spray" ? "spray" : primary);
   const state = createState(games, wave);

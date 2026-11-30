@@ -1,5 +1,5 @@
 import { Group } from "three";
-import type { SevenColor } from "../content/seven-colors.ts";
+import { DEFAULT_SEVEN_COLOR, type SevenColor } from "../content/seven-colors.ts";
 import { clamp } from "../models/pose.ts";
 import { SEVEN_FIGURES } from "../models/seven.ts";
 import type { SimEvent } from "../sim/events.ts";
@@ -34,7 +34,7 @@ const ONCE = ["empty", "shoot", "reload", "hit", "death", "win"];
 export function createPlayerView(): PlayerView {
   // The holder stays in the scene. A new color puts a new figure into it.
   const object = new Group();
-  let figure = createFigureView(SEVEN_FIGURES.red);
+  let figure = createFigureView(SEVEN_FIGURES[DEFAULT_SEVEN_COLOR]);
   figure.object.position.z = LAYER.player;
   object.add(figure.object);
 

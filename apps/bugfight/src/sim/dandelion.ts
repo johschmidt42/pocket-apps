@@ -69,20 +69,27 @@ function angleBetween(a: number, b: number): number {
   return Math.atan2(Math.sin(a - b), Math.cos(a - b));
 }
 
+/** The distance from a seed to an enemy, or undefined if the enemy is out of its reach: too far, or not in front. */
+function reachOf(fluff: Fluff, enemy: Enemy, heading: number): number | undefined {
+  if (enemy.state === "waiting") return undefined;
+  const distance = Math.hypot(enemy.x - fluff.x, enemy.y - fluff.y);
+  const away = Math.abs(angleBetween(Math.atan2(enemy.y - fluff.y, enemy.x - fluff.x), heading));
+  return distance < DANDELION.seekRange && away <= DANDELION.seekAngle ? distance : undefined;
+}
+
 /**
- * The target of a seed: the nearest enemy in its reach that is not behind it. A seed keeps its target while the
- * target lives. Each seed has its own place, so the seeds of a puff often find different enemies.
+ * The target of a seed: the nearest enemy in its reach. A seed keeps its target while the target stays in its reach.
+ * A target that goes to the side or behind the seed is lost: the seed does not make a U-turn. Each seed has its own
+ * place, so the seeds of a puff often find different enemies.
  */
 function targetOf(fluff: Fluff, enemies: Enemy[], heading: number): Enemy | undefined {
-  const kept = enemies.find((enemy) => enemy.id === fluff.target && enemy.state !== "waiting");
-  if (kept !== undefined) return kept;
+  const kept = enemies.find((enemy) => enemy.id === fluff.target);
+  if (kept !== undefined && reachOf(fluff, kept, heading) !== undefined) return kept;
   let best: Enemy | undefined;
-  let bestDistance = DANDELION.seekRange;
+  let bestDistance = Infinity;
   for (const enemy of enemies) {
-    if (enemy.state === "waiting") continue;
-    const distance = Math.hypot(enemy.x - fluff.x, enemy.y - fluff.y);
-    const away = Math.abs(angleBetween(Math.atan2(enemy.y - fluff.y, enemy.x - fluff.x), heading));
-    if (distance < bestDistance && away <= DANDELION.seekAngle) {
+    const distance = reachOf(fluff, enemy, heading);
+    if (distance !== undefined && distance < bestDistance) {
       best = enemy;
       bestDistance = distance;
     }

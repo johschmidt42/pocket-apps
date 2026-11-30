@@ -9,7 +9,7 @@ import {
   RingGeometry,
   type BufferGeometry,
 } from "three";
-import { CHESTNUT_ROCKET, SILK_BOMB } from "../content/weapons.ts";
+import { CHESTNUT_ROCKET, SILK_BOMB, type SpecialWeapon } from "../content/weapons.ts";
 import { ease } from "../models/pose.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { createGlowTexture } from "./glow-texture.ts";
@@ -56,7 +56,7 @@ const SILK = new Color("#ffffff").multiplyScalar(1.35);
 type Spine = { mesh: Mesh; angle: number; speed: number };
 
 type Burst = {
-  kind: "rocket" | "silk";
+  kind: SpecialWeapon;
   group: Group;
   materials: MeshBasicMaterial[];
   /** The rocket: the flash, the ring of fire and the spines. The silk bomb has none of them. */
