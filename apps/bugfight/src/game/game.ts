@@ -141,7 +141,7 @@ export type GameOptions = {
   level?: number;
   /**
    * The weapon at the start. A primary weapon ("lens" or "seeds") is also the choice of the setup screen. With
-   * "spray", each game starts with the gas, and the primary weapon is the burning glass.
+   * "spray", each game starts with the gas, and the primary weapon is the "Kernspucker".
    */
   weapon?: WeaponName;
   /** The number of spots at the start of each game. */
@@ -232,7 +232,7 @@ export function createGame(
   let primary: PrimaryWeapon =
     options.weapon !== undefined && isOneOf(PRIMARY_WEAPONS, options.weapon)
       ? options.weapon
-      : "lens";
+      : "seeds";
   /** Each game starts with the primary weapon, or with the gas of the option. */
   const startWeapon = (): WeaponName => (options.weapon === "spray" ? "spray" : primary);
   const state = createState(games, wave);

@@ -109,10 +109,10 @@ describe("the game", () => {
     expect(listener).toHaveBeenCalledTimes(1);
     await untilTick(state, 5);
 
-    // The player burns with the lens: it gets hot, and the displays get it.
+    // The player shoots: the drum loses stones, and the displays get it.
     await user.keyboard("{ >}");
     await vi.waitFor(() => {
-      expect(game.info().hud.heat).toBeGreaterThan(0);
+      expect(game.info().hud.seeds).toBeLessThan(24);
     });
     expect(listener.mock.calls.length).toBeGreaterThan(1);
 
@@ -408,10 +408,10 @@ describe("the game", () => {
     await vi.waitFor(() => {
       expect(game.info().hud.pressure).toBeLessThan(100);
     });
-    // The key 1 gives the primary weapon (the burning glass), the key 2 the gas again.
+    // The key 1 gives the primary weapon (the "Kernspucker"), the key 2 the gas again.
     await user.keyboard("{/ }1");
     await vi.waitFor(() => {
-      expect(game.info().hud.weapon).toBe("lens");
+      expect(game.info().hud.weapon).toBe("seeds");
     });
     await user.keyboard("2");
     await vi.waitFor(() => {
@@ -421,14 +421,14 @@ describe("the game", () => {
 
   it("lets the player choose the primary weapon on the setup screen, shows it there, and keeps it", async () => {
     const { game, state, view, user } = setup();
-    expect(game.info().primary).toBe("lens");
+    expect(game.info().primary).toBe("seeds");
     // Not on the title.
-    game.setPrimary("seeds");
-    expect(game.info().primary).toBe("lens");
+    game.setPrimary("lens");
+    expect(game.info().primary).toBe("seeds");
 
     game.openSetup();
     await vi.waitFor(() => {
-      expect(view.update.mock.lastCall![1].armory).toBe("lens");
+      expect(view.update.mock.lastCall![1].armory).toBe("seeds");
     });
     game.setPrimary("seeds");
     // The same choice again changes nothing.

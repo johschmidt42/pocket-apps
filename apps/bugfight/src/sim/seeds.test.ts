@@ -33,26 +33,26 @@ const count = (events: SimEvent[], type: SimEvent["type"]) =>
 
 test("a key changes between the primary weapon and the gas, and each weapon is used only when Seven carries it", () => {
   const state = createState();
-  // Seven starts with his primary weapon, the "Brennglas".
-  expect(state.player.primary).toBe("lens");
-  expect(state.player.weapon).toBe("lens");
+  // Seven starts with his primary weapon. The default is the "Kernspucker".
+  expect(state.player.primary).toBe("seeds");
+  expect(state.player.weapon).toBe("seeds");
   step(state, FIRE);
-  expect(state.player.burning).toBe(true);
+  expect(state.seeds).toHaveLength(1);
   step(state, { ...FIRE, weapon: "spray" });
   expect(state.player.weapon).toBe("spray");
   expect(state.player.spraying).toBe(true);
-  expect(state.player.burning).toBe(false);
+  expect(state.seeds).toHaveLength(1);
   step(state, { ...FIRE, weapon: "primary" });
-  expect(state.player.weapon).toBe("lens");
+  expect(state.player.weapon).toBe("seeds");
   expect(state.player.spraying).toBe(false);
-  expect(state.player.burning).toBe(true);
 
-  // With the "Kernspucker" as the primary weapon, the key 1 gives the drum.
+  // With the burning glass as the primary weapon, the key 1 gives the lens.
   const other = createState();
-  other.player.primary = "seeds";
+  other.player.primary = "lens";
+  other.player.weapon = "spray";
   step(other, { ...FIRE, weapon: "primary" });
-  expect(other.player.weapon).toBe("seeds");
-  expect(other.seeds).toHaveLength(1);
+  expect(other.player.weapon).toBe("lens");
+  expect(other.player.burning).toBe(true);
   expect(other.puffs).toHaveLength(0);
 });
 

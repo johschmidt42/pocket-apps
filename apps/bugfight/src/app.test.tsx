@@ -85,15 +85,12 @@ describe("bugfight", () => {
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
   });
 
-  it("starts the game after the setup and shows the spots, the heat of the lens and the score", async () => {
+  it("starts the game after the setup and shows the spots, the stones and the score", async () => {
     const { user } = setup();
     await startGame(user);
     expect(await lives(7)).toBeVisible();
-    // Seven starts with the "Brennglas".
-    expect(screen.getByRole("progressbar", { name: "Lens heat" })).toHaveAttribute(
-      "aria-valuenow",
-      "0",
-    );
+    // Seven starts with the "Kernspucker", the default primary weapon.
+    expect(screen.getByRole("img", { name: "Seeds: 24 of 24" })).toBeVisible();
     expect(screen.getByLabelText("Pollen: 0")).toBeVisible();
     expect(screen.queryByRole("heading", { name: "Bugfight" })).not.toBeInTheDocument();
   });
@@ -150,31 +147,34 @@ describe("bugfight", () => {
     const { user } = setup();
     await startGame(user);
     await lives(7);
-    expect(screen.getByText("1 Lens")).toBeVisible();
+    expect(screen.getByText("1 Seeds")).toBeVisible();
     await user.keyboard("2");
     expect(await screen.findByRole("progressbar", { name: "Tank pressure" })).toBeVisible();
     await user.keyboard("1");
-    expect(await screen.findByRole("progressbar", { name: "Lens heat" })).toBeVisible();
+    expect(await screen.findByRole("img", { name: "Seeds: 24 of 24" })).toBeVisible();
   });
 
-  it("lets the player choose the Kernspucker as the primary weapon on the setup screen", async () => {
+  it("lets the player choose the burning glass as the primary weapon on the setup screen", async () => {
     const { user } = setup();
     await user.click(await screen.findByRole("button", { name: "Start" }));
     const choice = await screen.findByRole("radiogroup", { name: "Weapon" });
     expect(choice).toBeVisible();
-    expect(screen.getByRole("radio", { name: "Burning Glass" })).toBeChecked();
-    await user.click(screen.getByRole("radio", { name: "Seed Spitter" }));
-    // A click on the weapon that is on keeps it.
-    await user.click(screen.getByRole("radio", { name: "Seed Spitter" }));
     expect(screen.getByRole("radio", { name: "Seed Spitter" })).toBeChecked();
+    await user.click(screen.getByRole("radio", { name: "Burning Glass" }));
+    // A click on the weapon that is on keeps it.
+    await user.click(screen.getByRole("radio", { name: "Burning Glass" }));
+    expect(screen.getByRole("radio", { name: "Burning Glass" })).toBeChecked();
     await user.click(screen.getByRole("button", { name: "Fight!" }));
-    expect(await screen.findByRole("img", { name: "Seeds: 24 of 24" })).toBeVisible();
-    expect(screen.getByText("1 Seeds")).toBeVisible();
-    expect(screen.queryByText(/Lens/)).not.toBeInTheDocument();
+    expect(await screen.findByRole("progressbar", { name: "Lens heat" })).toHaveAttribute(
+      "aria-valuenow",
+      "0",
+    );
+    expect(screen.getByText("1 Lens")).toBeVisible();
+    expect(screen.queryByText(/Seeds/)).not.toBeInTheDocument();
     await user.keyboard("2");
     expect(await screen.findByRole("progressbar", { name: "Tank pressure" })).toBeVisible();
     await user.keyboard("1");
-    expect(await screen.findByRole("img", { name: "Seeds: 24 of 24" })).toBeVisible();
+    expect(await screen.findByRole("progressbar", { name: "Lens heat" })).toBeVisible();
   });
 
   it("opens the debug panel with the key # and uses its tools", async () => {
@@ -403,7 +403,7 @@ describe("the language", () => {
     await user.click(await screen.findByRole("button", { name: "Start" }));
     await user.click(await screen.findByRole("button", { name: "Los!" }));
     expect(await screen.findByRole("img", { name: "Leben: 7 von 7 Punkten" })).toBeVisible();
-    expect(screen.getByRole("progressbar", { name: "Hitze der Linse" })).toBeVisible();
+    expect(screen.getByRole("img", { name: "Kerne: 24 von 24" })).toBeVisible();
     expect(screen.getByRole("img", { name: "Feuerkraft: Stufe 1 von 10" })).toBeVisible();
 
     await user.keyboard("{Escape}");

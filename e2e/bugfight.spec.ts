@@ -25,7 +25,9 @@ test.describe("bugfight", () => {
     // "Start" opens the setup of the next game: the location, the weapon and the enemies. "Fight!" starts the game.
     await page.getByRole("button", { name: "Start" }).click();
     await expect(page.getByRole("radiogroup", { name: "Location" })).toBeVisible();
-    await expect(page.getByRole("radio", { name: "Burning Glass" })).toBeChecked();
+    // The "Kernspucker" is the default primary weapon. This test takes the burning glass.
+    await expect(page.getByRole("radio", { name: "Seed Spitter" })).toBeChecked();
+    await page.getByRole("radio", { name: "Burning Glass" }).click();
     // The garden is the first location. A click on another location paints its background at once.
     // This game is in the sunflower field, the game of the next test is in the garden.
     await expect(page.getByRole("radio", { name: "Garden" })).toBeChecked();
@@ -37,7 +39,7 @@ test.describe("bugfight", () => {
     await expect(page.getByRole("heading", { level: 2, name: "Bugfight" })).toHaveCount(0);
     await expect(page.getByLabel("Pollen: 0")).toBeVisible();
 
-    // Seven starts with the "Brennglas". The space key burns: the lens gets hot.
+    // Seven starts with the "Brennglas" now. The space key burns: the lens gets hot.
     const heat = page.getByRole("progressbar", { name: "Lens heat" });
     await expect(heat).toHaveAttribute("aria-valuenow", "0");
     await page.keyboard.down("Space");

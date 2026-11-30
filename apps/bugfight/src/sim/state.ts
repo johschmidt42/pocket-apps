@@ -447,8 +447,9 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE): GameState {
       tankLocked: false,
       spraying: false,
       level: 1,
-      weapon: "lens",
-      primary: "lens",
+      // The "Kernspucker" is the default primary weapon (the user's wish).
+      weapon: "seeds",
+      primary: "seeds",
       seeds: SEED_SHOOTER.seeds,
       drumLocked: false,
       shotTicks: 0,

@@ -359,11 +359,11 @@ Gas is different from a bullet. This makes Bugfight its own game:
 
 The user asked to choose the primary weapon at the start, as the enemies: the burning glass or the "Kernspucker", with a turning picture of the weapon.
 
-- **The setup screen** has a row "Weapon" ("Waffe") between the location and the enemies: "Burning Glass" ("Brennglas") and "Seed Spitter" ("Kernspucker"). The burning glass is the default.
+- **The setup screen** has a row "Weapon" ("Waffe") between the location and the enemies: "Burning Glass" ("Brennglas") and "Seed Spitter" ("Kernspucker"). The "Kernspucker" is the default (the user's wish).
 - **A real choice:** in the game, Seven carries two weapons: his primary weapon on the key 1, and the gas on the key 2. The mouse wheel changes between the two. The other primary weapon stays at home. The cockpit shows "1 Lens · 2 Gas" or "1 Seeds · 2 Gas". The controls say "Wheel, 1 or 2".
 - **The weapon on a stand:** on the setup screen, the chosen weapon turns slowly under the panel, in the place of Seven: the glass in its brass ring on its arm, or the revolver drum with its stones and its barrel. They are the same parts as on Seven (`LENS` and `DRUM` in `src/models/seven.ts`, the figures in `src/models/armory.ts`). The view (`src/render/armory-view.ts`) puts the middle of the weapon in the middle of the turn, tilts it a little to the camera, and turns it once in about 7 seconds. A new choice pops in, as the enemies do.
 - **The panel** is 50 units of the field width wide since 13.0, and the enemies have 4 columns: thus the panel has room for the new row, and the weapon has room under it.
-- **The game** keeps the choice for the next games. Each game starts with the primary weapon. The address option `?weapon=seeds` chooses the "Kernspucker". With `?weapon=spray`, each game starts with the gas, and the primary weapon is the burning glass.
+- **The game** keeps the choice for the next games. Each game starts with the primary weapon. The address option `?weapon=lens` chooses the burning glass. With `?weapon=spray`, each game starts with the gas, and the primary weapon is the "Kernspucker".
 - **The bot** takes the gas for an earwig with armor, its primary weapon for a beetle, a bombardier, a stink bug and a nest, and else the weapon of the start. It wins each wave with each primary weapon.
 
 ### The burning glass (built in version 13.0)

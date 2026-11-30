@@ -11,9 +11,16 @@ import { step } from "./step.ts";
 
 const BURN: Input = { ...NO_INPUT, fire: true };
 
+/** The player chose the burning glass as the primary weapon. */
+function withLens(state: GameState): GameState {
+  state.player.primary = "lens";
+  state.player.weapon = "lens";
+  return state;
+}
+
 /** A game with one ant that stays at its place, never spits, and has many hit points. Seven is under it. */
 function oneAnt(hitPoints = 1000): GameState {
-  const state = createState(1, { ...FIRST_WAVE, columns: 1, rows: 1, swayDistance: 0 });
+  const state = withLens(createState(1, { ...FIRST_WAVE, columns: 1, rows: 1, swayDistance: 0 }));
   const ant = state.enemies[0]!;
   ant.state = "formation";
   ant.hitPoints = hitPoints;
@@ -34,8 +41,11 @@ function run(state: GameState, seconds: number, input: Input): SimEvent[] {
 }
 
 describe("the burning glass", () => {
-  test("is the first weapon of Seven", () => {
-    expect(createState().player.weapon).toBe("lens");
+  test("is a primary weapon: the key 1 gives it, when the player chose it", () => {
+    const state = withLens(createState());
+    state.player.weapon = "spray";
+    step(state, { ...NO_INPUT, weapon: "primary" });
+    expect(state.player.weapon).toBe("lens");
   });
 
   test("makes a beam straight up from the lens to the first enemy in its line", () => {
@@ -115,7 +125,7 @@ describe("the burning glass", () => {
   });
 
   test("burns the closed wing covers of an earwig less, as a stone", () => {
-    const state = createState(1, WAVES.earwigs);
+    const state = withLens(createState(1, WAVES.earwigs));
     state.player.immortal = true;
     const earwig = state.enemies[0]!;
     while (earwig.state !== "clinging") step(state, NO_INPUT);

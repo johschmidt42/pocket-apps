@@ -369,16 +369,16 @@ describe("the picture of the game", () => {
     expect(figure.position.x).toBeCloseTo(120, 0);
     expect(figure.position.y).toBeCloseTo(-80, 0);
     expect(figure.getObjectByName("spot-center")!.scale.x).toBe(1);
-    // Seven starts with the "Brennglas" in front of his head.
-    expect(figure.getObjectByName("lens")!.scale.x).toBe(1);
-    expect(figure.getObjectByName("drum")!.scale.x).toBe(0);
-    expect(figure.getObjectByName("tank")!.scale.x).toBe(0);
-
-    // The drum of the "Kernspucker" on his back.
-    state.player.weapon = "seeds";
-    show(view, state, 0.1);
+    // Seven starts with the drum of the "Kernspucker" on his back, the default primary weapon.
     expect(figure.getObjectByName("drum")!.scale.x).toBe(1);
     expect(figure.getObjectByName("lens")!.scale.x).toBe(0);
+    expect(figure.getObjectByName("tank")!.scale.x).toBe(0);
+
+    // The "Brennglas" in front of his head.
+    state.player.weapon = "lens";
+    show(view, state, 0.1);
+    expect(figure.getObjectByName("lens")!.scale.x).toBe(1);
+    expect(figure.getObjectByName("drum")!.scale.x).toBe(0);
 
     // The gas tank shows on his back, and a lost spot is gone.
     state.player.weapon = "spray";
@@ -1074,6 +1074,8 @@ describe("the picture of the game", () => {
   it("makes the glass of the lens glow with its heat, and a full lens pulse and steam", () => {
     const { view, scene } = createView();
     const state = createState();
+    state.player.primary = "lens";
+    state.player.weapon = "lens";
     show(view, state, 0.05);
     const heat = scene.getObjectByName("lens-heat")!;
     // A cool lens does not glow.
