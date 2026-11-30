@@ -28,18 +28,6 @@ function WeaponGauge({ hud }: { hud: HudValues }) {
   }
 }
 
-/** The words under the gauge of a locked weapon. */
-function lockedText(hud: HudValues, texts: Texts): string | null {
-  switch (hud.weapon) {
-    case "lens":
-      return hud.lensLocked ? texts.lensHot : null;
-    case "seeds":
-      return hud.drumLocked ? texts.reloading : null;
-    case "spray":
-      return hud.tankLocked ? texts.tankEmpty : null;
-  }
-}
-
 /**
  * The cockpit of Seven, at the bottom left of the field. It has three instruments:
  * a small ladybug whose spots are the lives, the gauge of the weapon that he carries
@@ -48,7 +36,6 @@ function lockedText(hud: HudValues, texts: Texts): string | null {
  */
 export function Hud({ hud }: { hud: HudValues }) {
   const texts = useTexts();
-  const locked = lockedText(hud, texts);
   return (
     <div
       className={cn(
@@ -59,22 +46,19 @@ export function Hud({ hud }: { hud: HudValues }) {
       <SpotsBadge spots={hud.spots} />
       <div className="flex flex-col items-center gap-[0.3cqw]">
         <WeaponGauge hud={hud} />
-        {locked !== null ? (
-          <p className="animate-pulse text-[1cqw] text-[#ff5a4a]">{locked}</p>
-        ) : (
-          // The weapons with their keys. The weapon that Seven carries is bright.
-          <p className="flex gap-[0.7cqw] text-[1cqw]">
-            {WEAPONS.map(({ name, key, label }) => (
-              <span
-                key={name}
-                aria-current={name === hud.weapon}
-                className={name === hud.weapon ? "text-[#ffd83a]" : "text-[#6f8075]"}
-              >
-                {key} {label(texts)}
-              </span>
-            ))}
-          </p>
-        )}
+        {/* The weapons with their keys. The weapon that Seven carries is bright. A locked weapon shows only
+            in its gauge: it pulses red. The user wants no words for it here. */}
+        <p className="flex gap-[0.7cqw] text-[1cqw]">
+          {WEAPONS.map(({ name, key, label }) => (
+            <span
+              key={name}
+              aria-current={name === hud.weapon}
+              className={name === hud.weapon ? "text-[#ffd83a]" : "text-[#6f8075]"}
+            >
+              {key} {label(texts)}
+            </span>
+          ))}
+        </p>
       </div>
       <LevelStripes level={hud.level} weapon={hud.weapon} />
     </div>

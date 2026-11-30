@@ -20,12 +20,16 @@ export type BeamView = {
   dispose: () => void;
 };
 
-/** The picture of the beam is this many times wider than its hit area: the glow at its edges. */
-const GLOW_WIDTH = 5;
+/**
+ * The picture of the beam is wider than its hit area: the glow at its edges. A new beam is a thin line. While it
+ * stays on one enemy, it gets wider with the focus. A higher level makes the hit area and thus the picture wider too.
+ */
+const GLOW_WIDTH_COOL = 2;
+const GLOW_WIDTH_HOT = 4.5;
 /** The size of the glow on the lens and of the hot spot (cool and at full focus), in field units. */
-const LENS_GLOW = 30;
-const SPOT_COOL = 34;
-const SPOT_HOT = 78;
+const LENS_GLOW = 26;
+const SPOT_COOL = 24;
+const SPOT_HOT = 64;
 /** The colors of the hot spot: orange while it is cool, white-hot at full focus. */
 const SPOT_COOL_COLOR = new Color("#ff8a2a").multiplyScalar(GLOW);
 const SPOT_HOT_COLOR = new Color("#fff6d8").multiplyScalar(GLOW * 1.4);
@@ -53,7 +57,7 @@ const FRAGMENT = `
     float along = vPlace.y * length;
     float shimmer = 0.82 + 0.18 * sin(along * 0.09 - time * 26.0) * sin(along * 0.023 + time * 7.0);
     float start = smoothstep(0.0, 40.0, along);
-    float coreWidth = mix(0.07, 0.13, focus) * mix(0.5, 1.0, start);
+    float coreWidth = mix(0.16, 0.2, focus) * mix(0.5, 1.0, start);
     float bright = exp(-pow(across / coreWidth, 2.0));
     float glow = exp(-pow(across / 0.42, 2.0)) * 0.55;
     vec3 color = core * bright + edge * glow * shimmer;
@@ -115,7 +119,8 @@ export function createBeamView(): BeamView {
       if (beam === null) return;
       const length = Math.max(beam.toY - beam.fromY, 1);
       ray.position.set(beam.x, beam.fromY + length / 2, 0);
-      ray.scale.set(beam.halfWidth * 2 * GLOW_WIDTH, length, 1);
+      const glowWidth = GLOW_WIDTH_COOL + (GLOW_WIDTH_HOT - GLOW_WIDTH_COOL) * beam.focus;
+      ray.scale.set(beam.halfWidth * 2 * glowWidth, length, 1);
       uniforms.time.value = time;
       uniforms.focus.value = beam.focus;
       uniforms.length.value = length;

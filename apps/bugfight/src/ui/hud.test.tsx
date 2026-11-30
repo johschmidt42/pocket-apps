@@ -26,7 +26,7 @@ it("shows the spots that Seven has left as a small ladybug", () => {
   expect(screen.getByRole("img", { name: "Lives: 2 of 7 spots" })).toHaveClass("animate-pulse");
 });
 
-it("shows the pressure of the tank as a gauge, and says when the tank is empty", () => {
+it("shows the pressure of the tank as a gauge, and shows EMPTY in it when the tank is empty", () => {
   const { rerender } = render(<Hud hud={{ ...FULL, pressure: 40 }} />);
   const gauge = screen.getByRole("progressbar", { name: "Tank pressure" });
   expect(gauge).toHaveAttribute("aria-valuenow", "40");
@@ -36,11 +36,12 @@ it("shows the pressure of the tank as a gauge, and says when the tank is empty",
   expect(screen.getByText("2 Seeds")).toHaveAttribute("aria-current", "false");
 
   rerender(<Hud hud={{ ...FULL, pressure: 10, tankLocked: true }} />);
-  expect(screen.getByText("Tank empty")).toBeVisible();
+  // The gauge says it. No words under the gauge.
+  expect(screen.queryByText("Tank empty")).not.toBeInTheDocument();
   expect(screen.getByRole("progressbar", { name: "Tank pressure" })).toHaveTextContent("EMPTY");
 });
 
-it("shows the stones as the drum of a revolver, and says when the drum fills again", () => {
+it("shows the stones as the drum of a revolver, and spins it while it fills again", () => {
   const { rerender } = render(<Hud hud={{ ...FULL, weapon: "seeds", seeds: 9 }} />);
   const drum = screen.getByRole("img", { name: "Seeds: 9 of 24" });
   expect(drum).toBeVisible();
@@ -49,12 +50,11 @@ it("shows the stones as the drum of a revolver, and says when the drum fills aga
   expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
 
   rerender(<Hud hud={{ ...FULL, weapon: "seeds", seeds: 3, drumLocked: true }} />);
-  expect(screen.getByText("Reloading")).toBeVisible();
   // The drum spins while it fills.
   expect(screen.getByRole("img", { name: "Seeds: 3 of 24" })).toHaveClass("animate-spin");
 });
 
-it("shows the heat of the lens as a thermometer, and says when the lens is too hot", () => {
+it("shows the heat of the lens as a thermometer, and pulses it when the lens is too hot", () => {
   const { rerender } = render(<Hud hud={{ ...FULL, weapon: "lens", heat: 30 }} />);
   const gauge = screen.getByRole("progressbar", { name: "Lens heat" });
   expect(gauge).toHaveAttribute("aria-valuenow", "30");
@@ -62,10 +62,10 @@ it("shows the heat of the lens as a thermometer, and says when the lens is too h
   expect(gauge).not.toHaveClass("animate-pulse");
   expect(screen.getByText("1 Lens")).toHaveAttribute("aria-current", "true");
 
-  // Near full, the bulb is white-hot. A full lens is locked: the gauge pulses, and the words say why.
+  // Near full, the bulb is white-hot. A full lens is locked: the gauge pulses. The keys of the weapons stay.
   rerender(<Hud hud={{ ...FULL, weapon: "lens", heat: 90, lensLocked: true }} />);
-  expect(screen.getByText("Too hot")).toBeVisible();
   expect(screen.getByRole("progressbar", { name: "Lens heat" })).toHaveClass("animate-pulse");
+  expect(screen.getByText("1 Lens")).toBeVisible();
 });
 
 it("shows the level of the fire power", () => {

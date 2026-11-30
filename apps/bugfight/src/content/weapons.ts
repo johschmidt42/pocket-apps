@@ -127,20 +127,20 @@ export const BURNING_GLASS = {
   focusSeconds: 0.6,
   /** The beam burns its target this many times per second. */
   burnsPerSecond: 10,
-  /** The half width of the beam. It hits an enemy whose body is this near to its line. */
-  halfWidth: 5,
+  /** The half width of the beam at level 1: a thin line. It hits an enemy whose body is this near to its line. */
+  halfWidth: 3,
   /** After this time of burning, the lens is full of heat. Then it is locked until it is cool again. */
   heatSeconds: 3.5,
   /** A full lens is cool again after this time without burning. */
   coolSeconds: 1.6,
 };
 
-/** The beam at a level of the fire power. Each level makes it stronger, a little wider and faster to focus. */
+/** The beam at a level of the fire power. Each level makes it stronger, wider and faster to focus. */
 export function lensOf(level: number): { damage: number; halfWidth: number; focusSeconds: number } {
   const steps = levelOf(level) - 1;
   return {
     damage: BURNING_GLASS.damage * (1 + 0.2 * steps),
-    halfWidth: BURNING_GLASS.halfWidth * (1 + 0.12 * steps),
+    halfWidth: BURNING_GLASS.halfWidth * (1 + 0.2 * steps),
     focusSeconds: BURNING_GLASS.focusSeconds * (1 - 0.04 * steps),
   };
 }
