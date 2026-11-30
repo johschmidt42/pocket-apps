@@ -1,0 +1,483 @@
+import type { ReactNode } from "react";
+import type { EnemyChoice } from "../content/waves.ts";
+
+// The icons of the enemies on the setup screen, in a box of 40 by 40 units. Each kind has the colors of its figure
+// (`src/models/`) and the dark outline of the cockpit icons. The head is at the top. A leg or a feeler is a line in
+// its color on a wider dark line, so that it shows on the dark items too.
+
+const OUTLINE = "#1a0d10";
+const EYE = "#fffdf2";
+const PUPIL = "#14141a";
+
+/** The shapes of the left side, and their mirror picture on the right side. */
+function both(shapes: ReactNode): ReactNode {
+  return (
+    <>
+      {shapes}
+      <g transform="matrix(-1 0 0 1 40 0)">{shapes}</g>
+    </>
+  );
+}
+
+/** A leg, a feeler or a thread: a line in its color on a wider dark line. */
+function limb(d: string, color: string, width = 1.5): ReactNode {
+  return (
+    <>
+      <path
+        d={d}
+        fill="none"
+        stroke={OUTLINE}
+        strokeWidth={width + 1.6}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d={d}
+        fill="none"
+        stroke={color}
+        strokeWidth={width}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  );
+}
+
+/** A big cartoon eye. Its pupil looks down, to Seven. */
+function eye(x: number, y: number, radius: number): ReactNode {
+  return (
+    <>
+      <circle cx={x} cy={y} r={radius} fill={EYE} stroke={OUTLINE} strokeWidth="1" />
+      <circle cx={x} cy={y + radius * 0.35} r={radius * 0.52} fill={PUPIL} />
+    </>
+  );
+}
+
+/** An angry brow over the left eye. */
+function brow(d: string): ReactNode {
+  return <path d={d} fill="none" stroke={OUTLINE} strokeWidth="1.7" strokeLinecap="round" />;
+}
+
+/** The flying ant: rust red, with a big round head, angry eyes, pale wings and a fat back part. */
+const ant = (
+  <>
+    {both(
+      <>
+        {limb("M17 20 L11 15.5 L7.5 17.5", "#8a3520")}
+        {limb("M17 22.5 L10 24 L7.5 28.5", "#8a3520")}
+        {limb("M18 25 L13.5 30.5 L13.5 35", "#8a3520")}
+        <ellipse
+          cx="10.5"
+          cy="17.5"
+          rx="7"
+          ry="3.2"
+          transform="rotate(-28 10.5 17.5)"
+          fill="#e3edf5"
+          fillOpacity="0.9"
+          stroke={OUTLINE}
+          strokeWidth="1.2"
+        />
+        {limb("M17.5 6.5 L15.5 2.5 L11.5 3", "#8a3520", 1.4)}
+      </>,
+    )}
+    <ellipse cx="20" cy="29.5" rx="6.8" ry="8" fill="#b04a2b" stroke={OUTLINE} strokeWidth="1.8" />
+    <ellipse cx="17.6" cy="26.5" rx="2" ry="3" fill="#d4704c" />
+    <ellipse cx="20" cy="21" rx="3.6" ry="3.4" fill="#7d2f1c" stroke={OUTLINE} strokeWidth="1.6" />
+    <circle cx="20" cy="12" r="7.4" fill="#b04a2b" stroke={OUTLINE} strokeWidth="1.8" />
+    {both(
+      <>
+        {eye(17.1, 12.2, 2.7)}
+        {brow("M13.8 8.4 L19.2 10.2")}
+      </>,
+    )}
+  </>
+);
+
+/** The tiger mosquito from above: dark with white stripes, narrow wings, long legs and the light sting forward. */
+const mosquito = (
+  <>
+    {both(
+      <>
+        {limb("M18 15 L11 9 L6.5 3.5", "#c9cfdb", 1.2)}
+        {limb("M17.5 17 L9 18.5 L3.5 23", "#c9cfdb", 1.2)}
+        {limb("M18 19 L12 26 L9.5 36", "#c9cfdb", 1.2)}
+        <ellipse
+          cx="12.5"
+          cy="24"
+          rx="3"
+          ry="8.5"
+          transform="rotate(32 12.5 24)"
+          fill="#dfe8f2"
+          fillOpacity="0.85"
+          stroke={OUTLINE}
+          strokeWidth="1.2"
+        />
+      </>,
+    )}
+    {limb("M20 6 L20 0.8", "#d4dae4", 1.5)}
+    <ellipse cx="20" cy="28" rx="3.6" ry="9.5" fill="#2a3142" stroke={OUTLINE} strokeWidth="1.6" />
+    <path
+      d="M17 23 L23 23 M16.6 26.5 L23.4 26.5 M16.8 30 L23.2 30 M17.4 33.5 L22.6 33.5"
+      stroke="#eef0e6"
+      strokeWidth="1.5"
+    />
+    <circle cx="20" cy="16.5" r="4.6" fill="#2a3142" stroke={OUTLINE} strokeWidth="1.6" />
+    <path d="M20 13.5 L20 19.5" stroke="#eef0e6" strokeWidth="1.5" />
+    <circle cx="20" cy="9" r="4" fill="#2a3142" stroke={OUTLINE} strokeWidth="1.6" />
+    {both(eye(18.3, 8.8, 2))}
+  </>
+);
+
+/** The segments of the caterpillar from its tail up to its head: the place, the size and the side of its spot. */
+const SEGMENTS = [
+  { x: 15.5, y: 35.2, r: 3.9, spot: -1 },
+  { x: 18.6, y: 31.2, r: 5, spot: 1 },
+  { x: 22.4, y: 26.4, r: 5.9, spot: -1 },
+  { x: 22.6, y: 20.4, r: 6.4, spot: 1 },
+] as const;
+
+/** The caterpillar on its silk thread: fat and green with yellow spots, a big head, mean brows and a wide grin. */
+const caterpillar = (
+  <>
+    {limb("M20 3 L20 8", "#f4f6ee", 1.4)}
+    <circle cx="20" cy="2.8" r="2.4" fill="#f4f6ee" stroke={OUTLINE} strokeWidth="1" />
+    {SEGMENTS.map(({ x, y, r, spot }) => (
+      <g key={y}>
+        <circle cx={x} cy={y} r={r} fill="#86cf45" stroke={OUTLINE} strokeWidth="1.6" />
+        <circle cx={x + spot * r * 0.45} cy={y - r * 0.2} r={r * 0.3} fill="#ffd23a" />
+      </g>
+    ))}
+    <circle cx="20" cy="14" r="7.6" fill="#86cf45" stroke={OUTLINE} strokeWidth="1.8" />
+    <ellipse cx="16.4" cy="10.8" rx="2" ry="1.2" fill="#b4e57a" />
+    <path
+      d="M15.4 17.4 Q20 20.8 24.6 17.4"
+      fill="none"
+      stroke="#2a1410"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+    />
+    {both(
+      <>
+        {eye(17.2, 13, 2.5)}
+        {brow("M14 9.6 L19 11.2")}
+      </>,
+    )}
+  </>
+);
+
+/** The earwig: a long brown body, light wing covers, light legs and feelers, and the big curved pincers at its end. */
+const earwig = (
+  <>
+    {both(
+      <>
+        {limb("M18.5 5 Q15 1.5 8.5 1.5", "#c99a58", 1.2)}
+        {limb("M15.5 13 L10.5 10 L8 12", "#c99a58", 1.4)}
+        {limb("M15 16.5 L9 18 L7 22", "#c99a58", 1.4)}
+        {limb("M15.5 20 L11 25 L11 29", "#c99a58", 1.4)}
+        <path
+          d="M16.8 28.5 Q9.5 32.5 16.2 39.4 Q17.8 39.8 17.6 38.4 Q13.6 33.8 19.8 31.6 Z"
+          fill="#a85a2a"
+          stroke={OUTLINE}
+          strokeWidth="1.4"
+          strokeLinejoin="round"
+        />
+      </>,
+    )}
+    <path
+      d="M14.4 20 L25.6 20 L24.6 28.4 Q20 32.6 15.4 28.4 Z"
+      fill="#5c2c18"
+      stroke={OUTLINE}
+      strokeWidth="1.6"
+      strokeLinejoin="round"
+    />
+    <path d="M15 23.4 L25 23.4 M15.6 26.6 L24.4 26.6" stroke="#2c1208" strokeWidth="1.2" />
+    <rect
+      x="13.8"
+      y="13.2"
+      width="12.4"
+      height="8"
+      rx="1.8"
+      fill="#b0622f"
+      stroke={OUTLINE}
+      strokeWidth="1.6"
+    />
+    <path d="M20 13.2 L20 21.2" stroke={OUTLINE} strokeWidth="1.2" />
+    <ellipse cx="17" cy="15.6" rx="1.4" ry="1.8" fill="#d08a4e" />
+    <rect
+      x="15.6"
+      y="9"
+      width="8.8"
+      height="5"
+      rx="1.6"
+      fill="#5c2c18"
+      stroke={OUTLINE}
+      strokeWidth="1.5"
+    />
+    <circle cx="20" cy="6" r="4.4" fill="#5c2c18" stroke={OUTLINE} strokeWidth="1.5" />
+    {both(eye(18.2, 5.8, 1.8))}
+  </>
+);
+
+/** The rhinoceros beetle: a shiny brown shell, a dark head and the big horn, curved up and back. */
+const beetle = (
+  <>
+    {both(
+      <>
+        {limb("M14 18 L8.5 14.5 L6.5 16.5", "#6a5446", 1.6)}
+        {limb("M12.5 24 L6.5 25.5 L4.5 30", "#6a5446", 1.6)}
+        {limb("M14 30 L9.5 35 L10 38.5", "#6a5446", 1.6)}
+      </>,
+    )}
+    <ellipse cx="20" cy="27" rx="10.6" ry="11" fill="#b8741f" stroke={OUTLINE} strokeWidth="1.8" />
+    <path d="M20 18 L20 38" stroke={OUTLINE} strokeWidth="1.3" />
+    <ellipse
+      cx="15.4"
+      cy="26"
+      rx="2.2"
+      ry="5"
+      transform="rotate(12 15.4 26)"
+      fill="#f0b860"
+      fillOpacity="0.9"
+    />
+    <ellipse
+      cx="20"
+      cy="17.8"
+      rx="8.8"
+      ry="5.2"
+      fill="#8d5518"
+      stroke={OUTLINE}
+      strokeWidth="1.7"
+    />
+    <ellipse cx="16.8" cy="16.4" rx="3" ry="1.5" fill="#d0903c" />
+    <path
+      d="M16.4 15.6 Q14.4 8 18.4 1.4 Q21.8 0.2 22 2.6 Q19.8 8 23.6 15.6 Z"
+      fill="#3a2c26"
+      stroke={OUTLINE}
+      strokeWidth="1.4"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M18.2 12.5 Q17.2 7.5 19.2 3.4"
+      fill="none"
+      stroke="#b0a49a"
+      strokeWidth="1.2"
+      strokeLinecap="round"
+    />
+    {both(eye(14.6, 14.4, 1.8))}
+  </>
+);
+
+/** The points of the hot puff of the bombardier: a small star of 8 points behind its tail. */
+const PUFF = Array.from({ length: 16 }, (_, index) => {
+  const angle = (index / 16) * 2 * Math.PI;
+  const radius = index % 2 === 0 ? 5.4 : 3;
+  return `${(20 + radius * Math.sin(angle)).toFixed(1)},${(34.4 - radius * Math.cos(angle)).toFixed(1)}`;
+}).join(" ");
+
+/** The bombardier beetle: an orange head and front, dark blue wing covers with light ribs, and a hot puff behind. */
+const bombardier = (
+  <>
+    {both(
+      <>
+        {limb("M17.5 4 Q15 1.5 12 2", "#d9702a", 1.2)}
+        {limb("M15 16 L9.5 13 L7 15", "#d9702a", 1.5)}
+        {limb("M14 22 L8 23.5 L6 27.5", "#d9702a", 1.5)}
+        {limb("M15 26.5 L11 31 L11 34.5", "#d9702a", 1.5)}
+      </>,
+    )}
+    <polygon
+      points={PUFF}
+      fill="#fff1a8"
+      stroke="#f0a030"
+      strokeWidth="1.4"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M12.6 18.5 L27.4 18.5 L27 26.5 Q20 34 13 26.5 Z"
+      fill="#1b2446"
+      stroke={OUTLINE}
+      strokeWidth="1.7"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M20 18.5 L20 30.5 M16.3 19.5 L16.3 28 M23.7 19.5 L23.7 28"
+      stroke="#4a6aa8"
+      strokeWidth="1.3"
+    />
+    <path
+      d="M13.5 11.5 L26.5 11.5 L27.8 18.6 L12.2 18.6 Z"
+      fill="#e0621c"
+      stroke={OUTLINE}
+      strokeWidth="1.6"
+      strokeLinejoin="round"
+    />
+    <circle cx="20" cy="7.6" r="5" fill="#e0621c" stroke={OUTLINE} strokeWidth="1.6" />
+    {both(eye(17.8, 7.4, 2.1))}
+  </>
+);
+
+/** The stink bug: the shape of a shield in ochre, with dark specks, the light triangle, small red eyes and long feelers. */
+const stinkbug = (
+  <>
+    {both(
+      <>
+        {limb("M18.5 5.5 L15 2 L10 1.5", "#2a1d14", 1.1)}
+        {limb("M10.5 18 L5.5 16.5 L4 19", "#b8944a", 1.4)}
+        {limb("M10 24 L5 26 L4.5 30", "#b8944a", 1.4)}
+        {limb("M12 29 L9 33.5 L10 37", "#b8944a", 1.4)}
+      </>,
+    )}
+    <path
+      d="M13.5 10 L26.5 10 L34 16.5 L32.5 27 Q27 34 20 38.5 Q13 34 7.5 27 L6 16.5 Z"
+      fill="#a07c3c"
+      stroke={OUTLINE}
+      strokeWidth="1.8"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M8.5 25.5 Q14 31.5 20 35.5 Q26 31.5 31.5 25.5"
+      fill="none"
+      stroke="#efe0a6"
+      strokeWidth="1.3"
+      strokeDasharray="2 1.6"
+    />
+    <path d="M6.4 18 L33.6 18" stroke="#8a6530" strokeWidth="1.2" />
+    <path
+      d="M13 18 L27 18 L20 30.5 Z"
+      fill="#cbab60"
+      stroke={OUTLINE}
+      strokeWidth="1.2"
+      strokeLinejoin="round"
+    />
+    <circle cx="20" cy="28.6" r="1.3" fill="#efe0a6" />
+    <path
+      d="M11 14.5 h0.01 M15.5 13 h0.01 M24.5 13 h0.01 M29 14.5 h0.01 M10 22 h0.01 M30 22 h0.01 M14 26.5 h0.01 M26 26.5 h0.01"
+      stroke="#3b2a16"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+    />
+    <path
+      d="M17 10.5 L17.4 4.5 Q20 3 22.6 4.5 L23 10.5 Z"
+      fill="#8a6530"
+      stroke={OUTLINE}
+      strokeWidth="1.4"
+      strokeLinejoin="round"
+    />
+    {both(<circle cx="16.4" cy="8.6" r="1.5" fill="#5a1f16" stroke={OUTLINE} strokeWidth="0.8" />)}
+  </>
+);
+
+/** The wasp from above: a yellow face with dark eyes, a black front, amber wings and a striped back part with a point. */
+const wasp = (
+  <>
+    {both(
+      <>
+        {limb("M18.5 5 Q16 1.5 12.5 1.5", "#1c1a20", 1.2)}
+        {limb("M18 14 L11.5 10.5 L8.5 12", "#f0b21c", 1.4)}
+        {limb("M17.5 16.5 L10 18.5 L7.5 23", "#f0b21c", 1.4)}
+        {limb("M18 19 L13 25 L12.5 30", "#f0b21c", 1.4)}
+        <ellipse
+          cx="14"
+          cy="24"
+          rx="2.6"
+          ry="8.5"
+          transform="rotate(18 14 24)"
+          fill="#c98f3c"
+          fillOpacity="0.85"
+          stroke={OUTLINE}
+          strokeWidth="1.2"
+        />
+      </>,
+    )}
+    <path
+      d="M20 20 Q27 21.5 26.5 28 Q25.5 33.5 20 39 Q14.5 33.5 13.5 28 Q13 21.5 20 20 Z"
+      fill="#ffc61a"
+      stroke={OUTLINE}
+      strokeWidth="1.7"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M13.6 25.2 Q20 27.5 26.4 25.2 L26.2 27.8 Q20 30 13.8 27.8 Z M14.6 31 Q20 33.2 25.4 31 L24.4 33.2 Q20 35 15.6 33.2 Z"
+      fill="#1c1a20"
+    />
+    <path d="M20 23 L20 25.8" stroke="#1c1a20" strokeWidth="2" strokeLinecap="round" />
+    <circle cx="20" cy="15.5" r="4.6" fill="#1c1a20" stroke={OUTLINE} strokeWidth="1.6" />
+    <path d="M17.4 14 L18.4 17.5 M22.6 14 L21.6 17.5" stroke="#ffc61a" strokeWidth="1.1" />
+    <ellipse cx="20" cy="8" rx="5.4" ry="4.4" fill="#ffc61a" stroke={OUTLINE} strokeWidth="1.6" />
+    {both(
+      <>
+        <ellipse
+          cx="16.4"
+          cy="7.6"
+          rx="1.9"
+          ry="3"
+          transform="rotate(-15 16.4 7.6)"
+          fill="#2b1b14"
+        />
+        <circle cx="16" cy="6.6" r="0.7" fill="#fffbe0" />
+      </>,
+    )}
+  </>
+);
+
+/** The orb weaver from above: a big round back part in rust brown with the dark leaf band and the pale cross. */
+const weaver = (
+  <>
+    {both(
+      <>
+        {limb("M17 11 L11 6 L7.5 0.8", "#b98250", 1.3)}
+        {limb("M16.5 12.5 L8.5 10 L2.5 6", "#b98250", 1.3)}
+        {limb("M16.5 14.5 L8.5 16.5 L3 21", "#b98250", 1.3)}
+        {limb("M17 16 L11 22 L8 28", "#b98250", 1.3)}
+      </>,
+    )}
+    <circle cx="20" cy="27" r="11" fill="#8a4b26" stroke={OUTLINE} strokeWidth="1.8" />
+    {both(<circle cx="13.6" cy="20" r="2.4" fill="#a8622f" stroke={OUTLINE} strokeWidth="1.1" />)}
+    <path
+      d="M20 17.5 Q25.5 22 24.6 29 Q23 34 20 37 Q17 34 15.4 29 Q14.5 22 20 17.5 Z"
+      fill="#4e2814"
+    />
+    <path
+      d="M20 20.5 L20 31.5 M15.8 24.6 L24.2 24.6"
+      stroke="#f3e6c4"
+      strokeWidth="2"
+      strokeLinecap="round"
+    />
+    <path
+      d="M16.2 30 h0.01 M23.8 30 h0.01 M17.6 34 h0.01 M22.4 34 h0.01"
+      stroke="#f3e6c4"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+    />
+    <ellipse cx="20" cy="13" rx="4.6" ry="4.4" fill="#4a2a1b" stroke={OUTLINE} strokeWidth="1.6" />
+    <path
+      d="M18.4 10.6 h0.01 M21.6 10.6 h0.01 M19.2 12.2 h0.01 M20.8 12.2 h0.01"
+      stroke="#ffffff"
+      strokeWidth="1.3"
+      strokeLinecap="round"
+    />
+  </>
+);
+
+/** "All": three kinds in a small group, the ant and the wasp at the back, the beetle in front. */
+const all = (
+  <>
+    <g transform="translate(-1 0) scale(0.6)">{ant}</g>
+    <g transform="translate(17 0) scale(0.6)">{wasp}</g>
+    <g transform="translate(8 14) scale(0.65)">{beetle}</g>
+  </>
+);
+
+/** The icon of each choice of the enemies, next to its name. */
+export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
+  ants: ant,
+  mosquitoes: mosquito,
+  caterpillars: caterpillar,
+  earwigs: earwig,
+  beetles: beetle,
+  bombardiers: bombardier,
+  stinkbugs: stinkbug,
+  wasps: wasp,
+  weavers: weaver,
+  all,
+};

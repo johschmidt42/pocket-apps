@@ -1,6 +1,7 @@
 import { SCENES, type SceneName } from "../content/scenes.ts";
 import { MenuChoice } from "./menu-choice.tsx";
 import { useTexts } from "./texts.ts";
+import { SCENE_ICONS } from "./scene-icons.tsx";
 
 /**
  * The choice of the location on the setup screen: the garden, the pond, the sunflower field or the garden at night,
@@ -24,6 +25,7 @@ export function SceneChoice({
         sunflowers: texts.sceneSunflowers,
         night: texts.sceneNight,
       }}
+      icons={SCENE_ICONS}
       columns="4-fit"
       value={scene}
       onChange={onChange}

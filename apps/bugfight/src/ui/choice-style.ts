@@ -14,8 +14,11 @@ export const CHOICE_ITEM =
 export const MENU_PANEL =
   "flex flex-col gap-[1.1cqw] rounded-[1.2cqw] border-[0.15cqw] border-[#ff9a1f] bg-[rgb(8_14_10/0.8)] p-[1.6cqw] text-[#f4f7ee]";
 
-/** The small label over a group of buttons in a menu panel. */
-export const MENU_LABEL = cn(ACTION_FONT, "text-[1cqw] tracking-[0.3em] text-[#b9c4b0]");
+/** The small label over a group of buttons in a menu panel. It has no extra line height: the gap under it is the room. */
+export const MENU_LABEL = cn(
+  ACTION_FONT,
+  "text-[1cqw] leading-none tracking-[0.3em] text-[#b9c4b0]",
+);
 
 /** One item of a choice or one small button in a menu panel. */
 export const MENU_ITEM = cn(
