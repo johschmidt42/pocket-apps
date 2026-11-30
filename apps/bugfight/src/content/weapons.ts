@@ -234,20 +234,30 @@ export const DANDELION = {
   driftSpeed: 120,
   /** How fast a seed gets to its new speed. A higher number is faster. */
   drag: 3.2,
-  /** The largest turn of a seed to its target, in radians per second, at level 1. */
-  turnRate: 3.4,
+  /** The largest turn of a seed to its target, in radians per second, at level 1. 3.4 was too strong (the user). */
+  turnRate: 2.6,
   /**
    * A seed seeks the nearest enemy in this distance that is not behind it: the angle from its direction is at most
    * `seekAngle`, in radians.
    */
-  seekRange: 620,
-  seekAngle: 1.9,
+  seekRange: 480,
+  /**
+   * The user found the seeds too strong: they found each target, from each place. Thus a seed only sees an enemy
+   * roughly in front of it (first 1.9 radians), and it steers only in the first part of its flight.
+   */
+  seekAngle: 0.6,
+  /** A seed steers to a target only for this time. Then it only drifts and flutters. */
+  seekSeconds: 1.2,
   /** A seed flutters to the side, as fluff in the air: at most this speed, about this many times per second. */
   flutter: 70,
   flutterPerSecond: 2.2,
   /** A seed goes away after this time. */
   seconds: 3.2,
   radius: 6,
+  /**
+   * A first try with 3 made the weapon too weak, together with the narrow view: the bot lost against all enemies.
+   * The user found the homing too strong, not the damage.
+   */
   damage: 4,
   /** The plates of a rhinoceros beetle take only this part of the damage of a seed: fluff cannot crack a shell. */
   plateShare: 0.5,

@@ -103,7 +103,7 @@ describe("the dandelion", () => {
     const state = oneAnt();
     const ant = state.enemies[0]!;
     // Seven is far to the side of the ant: the seeds must curve to it.
-    state.player.x = ant.x + 250;
+    state.player.x = ant.x + 150;
     const events = run(state, 0.35, BLOW);
     expect(state.fluffs.some((fluff) => fluff.target === ant.id)).toBe(true);
     const hits = run(state, 4, NO_INPUT);

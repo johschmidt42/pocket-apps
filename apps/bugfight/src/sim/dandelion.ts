@@ -91,8 +91,8 @@ function targetOf(fluff: Fluff, enemies: Enemy[], heading: number): Enemy | unde
 }
 
 /**
- * Moves each seed for one tick. A seed with a target turns to it, but only by its turn rate, and gets to its seek
- * speed. A seed with no target slows down to a drift. Each seed flutters a little to the side, as fluff in the air.
+ * Moves each seed for one tick. In the first part of its flight, a seed with a target turns to it, but only by its
+ * turn rate, and gets to its seek speed. A seed with no target slows down to a drift. Each seed flutters a little to the side, as fluff in the air.
  * A seed at the end of its life, or far out of the field, is gone.
  */
 export function moveFluffs(state: GameState): void {
@@ -103,7 +103,9 @@ export function moveFluffs(state: GameState): void {
     fluff.age += 1;
     const speed = Math.hypot(fluff.speedX, fluff.speedY);
     let heading = Math.atan2(fluff.speedY, fluff.speedX);
-    const target = targetOf(fluff, state.enemies, heading);
+    // A seed steers only in the first part of its flight. Then it drifts: the player must aim roughly.
+    const seeking = fluff.age <= DANDELION.seekSeconds * TICKS_PER_SECOND;
+    const target = seeking ? targetOf(fluff, state.enemies, heading) : undefined;
     fluff.target = target?.id ?? null;
     if (target !== undefined) {
       const wanted = Math.atan2(target.y - fluff.y, target.x - fluff.x);

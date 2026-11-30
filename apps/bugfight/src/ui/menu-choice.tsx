@@ -28,6 +28,7 @@ export function MenuChoice<Choice extends string>({
   namesInOwnLanguage = false,
   columns,
   wide,
+  compact = false,
   value,
   onChange,
 }: {
@@ -42,6 +43,8 @@ export function MenuChoice<Choice extends string>({
   columns: keyof typeof COLUMNS;
   /** An item that takes a whole row, for example "All" after the single kinds. */
   wide?: Choice;
+  /** A smaller text and padding: for two choices that share one row of the panel. */
+  compact?: boolean;
   value: Choice;
   onChange: (value: Choice) => void;
 }) {
@@ -70,6 +73,7 @@ export function MenuChoice<Choice extends string>({
             className={cn(
               MENU_ITEM,
               "min-w-0 py-[0.45cqw] text-[1.35cqw]",
+              compact && "px-[0.4cqw] text-[1.12cqw]",
               choice === wide && "col-span-full",
             )}
           >

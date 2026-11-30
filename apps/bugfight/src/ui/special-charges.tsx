@@ -68,14 +68,16 @@ export function SpecialCharges({
   const texts = useTexts();
   const Icon = special === "rocket" ? Chestnut : SilkBall;
   return (
-    <div className="flex flex-col items-center gap-[0.3cqw]">
+    // The column is as tall as the gauge of the weapon beside it: the icons fill the room in the middle, and the key
+    // sits at the bottom, on the same line as the key of the weapon.
+    <div className="flex flex-col items-center gap-[0.3cqw] self-stretch">
       <div
         role="img"
         aria-label={texts.charges(texts.specialNames[special], charges, SPECIAL.charges)}
         // A new key starts the jolt again for each press with no charge.
         key={emptyPresses}
         className={cn(
-          "flex gap-[0.25cqw]",
+          "flex flex-1 items-center gap-[0.25cqw]",
           emptyPresses > 0 && "animate-in duration-300 ease-out slide-in-from-left-[0.8cqw]",
         )}
       >
@@ -86,7 +88,7 @@ export function SpecialCharges({
         ))}
       </div>
       {/* The key: a mouse with its right button marked, and the key F. A screen reader reads the full words. */}
-      <p className="flex items-center gap-[0.35cqw] text-[1.1cqw] text-[#b9c4b0]">
+      <p className="flex items-center gap-[0.35cqw] text-[1cqw] text-[#b9c4b0]">
         <MouseButton side="right" />
         <span aria-hidden="true">/ F</span>
         <span className="sr-only">{texts.specialKey}</span>

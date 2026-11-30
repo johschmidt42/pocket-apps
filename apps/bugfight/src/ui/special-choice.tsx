@@ -21,6 +21,7 @@ export function SpecialChoice({
       labelIcon={<MouseButton side="right" className="h-[1.6cqw]" />}
       choices={SPECIAL_WEAPONS}
       names={texts.specialNames}
+      compact
       columns={2}
       value={special}
       onChange={onChange}
