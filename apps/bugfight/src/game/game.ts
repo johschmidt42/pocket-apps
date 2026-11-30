@@ -1,3 +1,5 @@
+import { DEFAULT_SEVEN_COLOR, type SevenColor } from "../content/seven-colors.ts";
+import { SEVEN_FIGURES } from "../models/seven.ts";
 import { DEFAULT_SCENE, SCENES, type SceneName } from "../content/scenes.ts";
 import { levelOf } from "../content/tuning.ts";
 import { ENEMY_CHOICES, KINDS_OF, WAVES, type EnemyChoice, type Wave } from "../content/waves.ts";
@@ -59,6 +61,8 @@ export type Hud = {
   weapon: WeaponName;
   /** The primary weapon: on the key 1. */
   primary: PrimaryWeapon;
+  /** The color of the back of Seven: the small ladybug of the cockpit has it too. */
+  color: SevenColor;
   /** The stones in the drum of the "Kernspucker". */
   seeds: number;
   /** True while the "Kernspucker" is locked after an empty drum. */
@@ -93,6 +97,8 @@ export type GameInfo = {
   enemies: EnemyChoice;
   /** The scene behind the fight (the location). The player chooses it on the setup screen. */
   scene: SceneName;
+  /** The color of Seven. The player chooses it in the settings. */
+  sevenColor: SevenColor;
   /** The primary weapon of the next game. The player chooses it on the setup screen. */
   primary: PrimaryWeapon;
   /** The special weapon of the next game. The player chooses it on the setup screen. */
@@ -125,6 +131,8 @@ export type Game = {
   setScene: (scene: SceneName) => void;
   /** Chooses the primary weapon. Only on the setup screen. */
   setPrimary: (primary: PrimaryWeapon) => void;
+  /** Chooses the color of Seven. Only in the settings. */
+  setSevenColor: (color: SevenColor) => void;
   /** Chooses the special weapon. Only on the setup screen. */
   setSpecial: (special: SpecialWeapon) => void;
   /** Opens the gallery of the figures. Only in the settings. `back()` goes back to the settings. */
@@ -247,6 +255,8 @@ export function createGame(
   createView: (container: HTMLElement, scene: SceneName) => View,
 ): Game {
   let scene = options.scene ?? DEFAULT_SCENE;
+  /** The browser does not keep it: the color lasts until the page loads again. */
+  let sevenColor: SevenColor = DEFAULT_SEVEN_COLOR;
   const view = createView(container, scene);
   /** Each game has another seed. Thus the ants spit at other moments. */
   let games = 1;
@@ -298,6 +308,7 @@ export function createGame(
     level: state.player.level,
     weapon: state.player.weapon,
     primary: state.player.primary,
+    color: sevenColor,
     seeds: state.player.seeds,
     drumLocked: state.player.drumLocked,
     heat: Math.round(state.player.heat * 100),
@@ -317,6 +328,7 @@ export function createGame(
     timeFactor: debugFactor,
     enemies,
     scene,
+    sevenColor,
     primary,
     special,
     gallery,
@@ -381,7 +393,9 @@ export function createGame(
     const shot =
       screen === "figures"
         ? {
-            figure: figureOf(gallery),
+            // Seven shows in the color that the player chose.
+            figure:
+              figureOf(gallery).name === "seven" ? SEVEN_FIGURES[sevenColor] : figureOf(gallery),
             motion: gallery.motion,
             speed: gallery.speed,
             turnX: gallery.turnX,
@@ -509,6 +523,12 @@ export function createGame(
       if (screen !== "setup" || next === special) return;
       special = next;
       state.player.special = special;
+      publish();
+    },
+    setSevenColor(next) {
+      if (screen !== "settings" || next === sevenColor) return;
+      sevenColor = next;
+      view.setSevenColor(sevenColor);
       publish();
     },
     setScene(next) {

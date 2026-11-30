@@ -61,7 +61,7 @@ export function Hud({ hud }: { hud: HudValues }) {
         "absolute bottom-[2%] left-[1.2%] flex items-center gap-[1cqw] rounded-[1cqw] border-t-[0.25cqw] border-[#ff9a1f] bg-[rgb(8_14_10/0.62)] px-[1cqw] py-[0.6cqw] tracking-wider shadow-[0_0_1.6cqw_rgb(255_122_26/0.3)]",
       )}
     >
-      <SpotsBadge spots={hud.spots} />
+      <SpotsBadge spots={hud.spots} color={hud.color} />
       <div className="flex flex-col items-center gap-[0.3cqw]">
         <WeaponGauge hud={hud} />
         {/* The weapons with their keys. The weapon that Seven carries is bright. A locked weapon shows only

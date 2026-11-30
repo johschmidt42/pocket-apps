@@ -61,6 +61,16 @@ const ENGLISH = {
   /** The settings: the label over the way to the figures, and what the figures show. */
   extras: "Extras",
   figuresInfo: "Each figure of the game in 3D, with its motions.",
+  /** The settings: the choice of the color of Seven. */
+  sevenColor: "Ladybug",
+  sevenColorNames: {
+    red: "Red",
+    yellow: "Yellow",
+    orange: "Orange",
+    "black-red": "Black, red spots",
+    "black-yellow": "Black, yellow spots",
+    "black-orange": "Black, orange spots",
+  },
   back: "Back",
   dragHint: "Drag with the mouse to turn the figure.",
   /** The name of each figure in the gallery. */
@@ -242,6 +252,15 @@ const GERMAN: Texts = {
   frontView: "Vorderansicht",
   extras: "Extras",
   figuresInfo: "Jede Figur des Spiels in 3D, mit ihren Bewegungen.",
+  sevenColor: "Marienkäfer",
+  sevenColorNames: {
+    red: "Rot",
+    yellow: "Gelb",
+    orange: "Orange",
+    "black-red": "Schwarz, rote Punkte",
+    "black-yellow": "Schwarz, gelbe Punkte",
+    "black-orange": "Schwarz, orange Punkte",
+  },
   back: "Zurück",
   dragHint: "Mit der Maus ziehen: die Figur dreht sich.",
   figureNames: {

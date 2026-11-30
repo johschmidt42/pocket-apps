@@ -10,6 +10,7 @@ const FULL: HudValues = {
   level: 1,
   weapon: "spray",
   primary: "seeds",
+  color: "red",
   seeds: 24,
   drumLocked: false,
   heat: 0,

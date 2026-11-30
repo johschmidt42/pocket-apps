@@ -1,6 +1,7 @@
-import type { Group } from "three";
+import { Group } from "three";
+import type { SevenColor } from "../content/seven-colors.ts";
 import { clamp } from "../models/pose.ts";
-import { seven } from "../models/seven.ts";
+import { SEVEN_FIGURES } from "../models/seven.ts";
 import type { SimEvent } from "../sim/events.ts";
 import type { Player } from "../sim/state.ts";
 import { createFigureView } from "./figure-view.ts";
@@ -13,6 +14,8 @@ export type PlayerView = {
   update: (player: Player, seconds: number, events: SimEvent[]) => void;
   /** Shows Seven as at the start. For a new game. */
   reset: () => void;
+  /** Gives Seven another color of his back: a new figure takes the place of the old one. */
+  setColor: (color: SevenColor) => void;
   dispose: () => void;
 };
 
@@ -29,8 +32,11 @@ const ONCE = ["empty", "shoot", "reload", "hit", "death", "win"];
 
 /** Seven in the game: the figure, at the place that the sim gives, with a lean that follows his speed. */
 export function createPlayerView(): PlayerView {
-  const figure = createFigureView(seven);
+  // The holder stays in the scene. A new color puts a new figure into it.
+  const object = new Group();
+  let figure = createFigureView(SEVEN_FIGURES.red);
   figure.object.position.z = LAYER.player;
+  object.add(figure.object);
 
   let lastX: number | undefined;
   let lastY = 0;
@@ -41,7 +47,7 @@ export function createPlayerView(): PlayerView {
   let dead: number | null = null;
 
   return {
-    object: figure.object,
+    object,
     update(player, seconds, events) {
       const { x, y } = player;
       time += seconds;
@@ -100,6 +106,19 @@ export function createPlayerView(): PlayerView {
       figure.object.visible = true;
       figure.play("hover");
     },
-    dispose: figure.dispose,
+    setColor(color) {
+      const motion = figure.motion();
+      const visible = figure.object.visible;
+      object.remove(figure.object);
+      figure.dispose();
+      figure = createFigureView(SEVEN_FIGURES[color]);
+      figure.object.position.z = LAYER.player;
+      figure.object.visible = visible;
+      figure.play(motion);
+      object.add(figure.object);
+    },
+    dispose() {
+      figure.dispose();
+    },
   };
 }

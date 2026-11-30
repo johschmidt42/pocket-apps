@@ -92,6 +92,8 @@ export function Overlay({
         <SettingsScreen
           language={language}
           onLanguage={onLanguageChange}
+          sevenColor={info.sevenColor}
+          onSevenColor={game.setSevenColor}
           onFigures={game.openFigures}
           onBack={game.back}
         />

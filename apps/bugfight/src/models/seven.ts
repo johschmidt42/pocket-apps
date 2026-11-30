@@ -1,3 +1,4 @@
+import { SHELL_COLORS, type SevenColor, type ShellColors } from "../content/seven-colors.ts";
 import { DANDELION, SEED_SHOOTER, seedsOf } from "../content/weapons.ts";
 import { pair, type Figure, type FigureInput, type FigurePose, type Part } from "./model.ts";
 import {
@@ -747,4 +748,38 @@ export const seven: Figure = {
     const motion = motionPose(input);
     return { parts: addPoses(motion.parts, gear(input)), flash: motion.flash };
   },
+};
+
+/** True for a part on the back that takes the color of the wing covers: the two covers and the plate between them. */
+const isShell = (name: string) => name.startsWith("elytron-") || name === "plate";
+/** True for a spot on the back. */
+const isSpot = (name: string) => name.startsWith("spot-");
+
+/** A copy of a part and all its parts, with the colors of the back of a color choice. */
+function recolor(part: Part, colors: ShellColors): Part {
+  const color = isShell(part.name) ? colors.shell : isSpot(part.name) ? colors.spots : part.color;
+  return {
+    ...part,
+    ...(color === undefined ? {} : { color }),
+    ...(part.parts === undefined
+      ? {}
+      : { parts: part.parts.map((child) => recolor(child, colors)) }),
+  };
+}
+
+/**
+ * Seven in each color that the player can choose in the settings. Only the wing covers, the plate and the spots
+ * change. The parts keep their names: the motions and the lost spots work as for the red Seven.
+ */
+const sevenIn = (color: SevenColor): Figure => ({
+  ...seven,
+  spec: { ...seven.spec, root: recolor(seven.spec.root, SHELL_COLORS[color]) },
+});
+export const SEVEN_FIGURES: Record<SevenColor, Figure> = {
+  red: seven,
+  yellow: sevenIn("yellow"),
+  orange: sevenIn("orange"),
+  "black-red": sevenIn("black-red"),
+  "black-yellow": sevenIn("black-yellow"),
+  "black-orange": sevenIn("black-orange"),
 };

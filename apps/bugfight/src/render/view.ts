@@ -1,3 +1,4 @@
+import type { SevenColor } from "../content/seven-colors.ts";
 import { supportsWebGL2 } from "@pocket-apps/core/webgl";
 import { Group } from "three";
 import type { EnemyKindName } from "../content/enemies.ts";
@@ -60,6 +61,8 @@ export type View = {
    * to the lights of this scene. It frees the old background.
    */
   setScene: (scene: SceneName) => void;
+  /** Gives Seven another color of his back. */
+  setSevenColor: (color: SevenColor) => void;
   dispose: () => void;
 };
 
@@ -163,6 +166,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
       player.reset();
       effects.reset();
     },
+    setSevenColor: player.setColor,
     setScene(next) {
       if (next === shown) return;
       shown = next;

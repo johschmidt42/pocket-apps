@@ -5,6 +5,7 @@ import type {
   Light,
   Mesh,
   MeshBasicMaterial,
+  MeshToonMaterial,
   Object3D,
   OrthographicCamera,
   Scene,
@@ -496,6 +497,32 @@ describe("the picture of the game", () => {
     expect(figure.getObjectByName("drum")!.scale.x).toBe(0);
     expect(figure.getObjectByName("lens")!.scale.x).toBe(0);
     expect(figure.getObjectByName("spot-right-3")!.scale.x).toBe(0);
+  });
+
+  it("gives Seven the color of the settings, and keeps his place, his spots and his weapon", () => {
+    const { view, scene } = createView();
+    const state = createState();
+    state.player.x = 120;
+    state.player.spots = 6;
+    show(view, state, 0.1);
+    const colorOf = (name: string) => {
+      const mesh = seven(scene)
+        .getObjectByName(name)!
+        .children.find((child) => "isMesh" in child) as Mesh;
+      return `#${(mesh.material as MeshToonMaterial).color.getHexString()}`;
+    };
+    expect(colorOf("elytron-right")).toBe("#e0241b");
+    expect(colorOf("spot-center")).toBe("#1b1b22");
+
+    view.setSevenColor("black-yellow");
+    expect(figures(scene).filter((figure) => figure.getObjectByName("tank"))).toHaveLength(1);
+    expect(colorOf("elytron-right")).toBe("#1b1b22");
+    expect(colorOf("spot-center")).toBe("#f2b81c");
+    show(view, state, 0.1);
+    expect(seven(scene).position.x).toBeCloseTo(120, 0);
+    expect(seven(scene).getObjectByName("spot-right-3")!.scale.x).toBe(0);
+    expect(seven(scene).getObjectByName("drum")!.scale.x).toBe(1);
+    view.dispose();
   });
 
   it("shows one figure for each ant in the field, and the gas of Seven", () => {

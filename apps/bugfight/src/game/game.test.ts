@@ -1,6 +1,7 @@
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SceneName } from "../content/scenes.ts";
+import type { Part } from "../models/model.ts";
 import type { Moment, View } from "../render/view.ts";
 import type { GameState } from "../sim/state.ts";
 import { createGame, readOptions, type Game, type GameOptions } from "./game.ts";
@@ -23,6 +24,7 @@ function setup(options: GameOptions = {}) {
     draw: vi.fn<() => void>(),
     reset: vi.fn<() => void>(),
     setScene: vi.fn<View["setScene"]>(),
+    setSevenColor: vi.fn<View["setSevenColor"]>(),
     dispose: vi.fn<() => void>(),
   } satisfies View;
   // jsdom has no layout. The picture of the field is 800 x 450 pixels at the top left of the window.
@@ -356,6 +358,40 @@ describe("the game", () => {
     // Away from the gallery, a turn changes nothing.
     game.turnFigure(100, 0);
     expect(game.info().gallery.turnY).toBe(0);
+  });
+
+  it("gives Seven the color of the settings: in the game, in the cockpit and in the gallery", async () => {
+    const { game, view, state } = setup();
+    const lastMoment = () => view.update.mock.lastCall![1];
+    expect(game.info().sevenColor).toBe("red");
+    // Only in the settings.
+    game.setSevenColor("yellow");
+    expect(game.info().sevenColor).toBe("red");
+
+    game.openSettings();
+    game.setSevenColor("black-orange");
+    expect(game.info().sevenColor).toBe("black-orange");
+    expect(view.setSevenColor).toHaveBeenCalledExactlyOnceWith("black-orange");
+    // The same color again changes nothing.
+    game.setSevenColor("black-orange");
+    expect(view.setSevenColor).toHaveBeenCalledOnce();
+
+    // The gallery shows Seven in his color.
+    game.openFigures();
+    await vi.waitFor(() => {
+      expect(lastMoment().gallery?.figure.spec.root).toMatchObject({ name: "body" });
+    });
+    const plate = (part: Part): Part | undefined =>
+      part.name === "plate" ? part : part.parts?.map(plate).find((found) => found !== undefined);
+    expect(plate(lastMoment().gallery!.figure.spec.root)?.color).toBe("#1b1b22");
+
+    // The cockpit shows the color too.
+    game.back();
+    game.back();
+    game.openSetup();
+    game.start();
+    await untilTick(state, 3);
+    expect(game.info().hud.color).toBe("black-orange");
   });
 
   it("goes from the title to the setup or the settings, and back", () => {

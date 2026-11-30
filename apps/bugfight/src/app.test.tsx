@@ -17,6 +17,7 @@ function fakeFactory(supported = true) {
       draw: vi.fn<View["draw"]>(),
       reset: vi.fn<View["reset"]>(),
       setScene: vi.fn<View["setScene"]>(),
+      setSevenColor: vi.fn<View["setSevenColor"]>(),
       dispose: vi.fn<View["dispose"]>(),
     } satisfies View;
   }
@@ -413,6 +414,11 @@ describe("the language", () => {
     // A click on the language that is already on changes nothing.
     await user.click(screen.getByRole("radio", { name: "Deutsch" }));
     expect(screen.getByRole("radio", { name: "Deutsch" })).toBeChecked();
+
+    // The color of Seven has a German name too. A click chooses it.
+    await user.click(screen.getByRole("radio", { name: "Schwarz, gelbe Punkte" }));
+    expect(screen.getByRole("radio", { name: "Schwarz, gelbe Punkte" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Rot" })).not.toBeChecked();
 
     // The setup is in German too.
     await user.click(screen.getByRole("button", { name: "← Zurück" }));
