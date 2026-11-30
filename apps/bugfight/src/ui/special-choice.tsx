@@ -2,6 +2,7 @@ import { SPECIAL_WEAPONS, type SpecialWeapon } from "../content/weapons.ts";
 import { MenuChoice } from "./menu-choice.tsx";
 import { MouseButton } from "./mouse-button.tsx";
 import { useTexts } from "./texts.ts";
+import { SPECIAL_ICONS } from "./weapon-icons.tsx";
 
 /**
  * The choice of the special weapon on the setup screen: the chestnut rocket or the silk bomb. The weapon turns under
@@ -18,10 +19,12 @@ export function SpecialChoice({
   return (
     <MenuChoice
       label={texts.special}
-      labelIcon={<MouseButton side="right" className="h-[1.6cqw]" />}
+      labelIcon={<MouseButton side="right" className="h-[1.3cqw]" />}
       choices={SPECIAL_WEAPONS}
       names={texts.specialNames}
-      compact
+      icons={SPECIAL_ICONS}
+      iconsAbove
+      smallNames
       columns={2}
       value={special}
       onChange={onChange}

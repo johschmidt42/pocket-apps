@@ -104,7 +104,7 @@ export function FiguresScreen({
           <p className="text-[1.15cqw] leading-snug">{texts.figureInfos[figure.name] ?? ""}</p>
         </div>
 
-        <div className="flex flex-col gap-[0.5cqw]">
+        <div className="flex flex-col gap-[0.35cqw]">
           <p id={motionLabel} className={MENU_LABEL}>
             {texts.figureMotion}
           </p>
@@ -125,7 +125,7 @@ export function FiguresScreen({
           </ToggleGroup>
         </div>
 
-        <div className="flex flex-col gap-[0.5cqw]">
+        <div className="flex flex-col gap-[0.35cqw]">
           <p id={speedLabel} className={MENU_LABEL}>
             {texts.figureSpeed}
           </p>

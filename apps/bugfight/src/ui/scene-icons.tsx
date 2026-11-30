@@ -1,0 +1,168 @@
+import type { ReactNode } from "react";
+import type { SceneName } from "../content/scenes.ts";
+
+// The icons of the locations on the setup screen. Each one is a round badge with a look into the scene, drawn in a
+// box of 40 by 40 units with the dark outline of the cockpit icons.
+
+const OUTLINE = "#1a0d10";
+
+/** The places of `count` items on a circle around the middle of the box, as turns in degrees. */
+function turns(count: number, offset = 0): number[] {
+  return Array.from({ length: count }, (_, index) => offset + (index * 360) / count);
+}
+
+/** The round frame of each badge, with its background color. */
+function badge(fill: string): ReactNode {
+  return <circle cx="20" cy="20" r="18" fill={fill} stroke={OUTLINE} strokeWidth="2" />;
+}
+
+/** The garden: a daisy on its stem in front of the grass. */
+const garden = (
+  <>
+    {badge("#6cbf4a")}
+    <path d="M2.7 25 Q11 20.5 20 24 Q29 20.5 37.3 25 A18 18 0 0 1 2.7 25 Z" fill="#3f8f34" />
+    <path
+      d="M6 30 L8 21 L10 31 Z M11 33 L13.5 22.5 L15 33 Z M25 33 L26.5 22.5 L29 33 Z M30 31 L32 21 L34 30 Z"
+      fill="#2c6e28"
+    />
+    <path d="M20 35 Q18.5 28 20 21" fill="none" stroke="#2c6e28" strokeWidth="2.2" />
+    {turns(10).map((turn) => (
+      <ellipse
+        key={turn}
+        cx="20"
+        cy="10.2"
+        rx="2.5"
+        ry="4.6"
+        transform={`rotate(${String(turn)} 20 15.5)`}
+        fill="#fffdf2"
+        stroke={OUTLINE}
+        strokeWidth="1.1"
+      />
+    ))}
+    <circle cx="20" cy="15.5" r="3.6" fill="#ffd23a" stroke={OUTLINE} strokeWidth="1.2" />
+  </>
+);
+
+/** The pond: a lily pad with its notch on the water, and a pink water lily on it. */
+const pond = (
+  <>
+    {badge("#3d8fc6")}
+    <path
+      d="M6 13 Q9 11 12 13 M25 7.5 Q28 5.5 31 7.5 M29 31 Q32 29 35 31"
+      fill="none"
+      stroke="#a8dcf5"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+    />
+    <path
+      d="M18 24 L27.97 19.35 A11 11 0 1 1 23.5 14.47 Z"
+      fill="#5cb84a"
+      stroke={OUTLINE}
+      strokeWidth="1.6"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M18 24 L8.5 21 M18 24 L12 32.5 M18 24 L22.5 34 M18 24 L28.5 26.5"
+      stroke="#3e8f34"
+      strokeWidth="1.1"
+    />
+    {turns(6, 30).map((turn) => (
+      <ellipse
+        key={turn}
+        cx="14.5"
+        cy="15.2"
+        rx="2.2"
+        ry="4"
+        transform={`rotate(${String(turn)} 14.5 19.5)`}
+        fill="#ff8fc4"
+        stroke={OUTLINE}
+        strokeWidth="1"
+      />
+    ))}
+    {turns(5).map((turn) => (
+      <ellipse
+        key={turn}
+        cx="14.5"
+        cy="17.3"
+        rx="1.4"
+        ry="2.4"
+        transform={`rotate(${String(turn)} 14.5 19.5)`}
+        fill="#ffd2e6"
+      />
+    ))}
+    <circle cx="14.5" cy="19.5" r="1.6" fill="#ffd23a" />
+  </>
+);
+
+/** The sunflower field: the head of a sunflower against the sky, with two rings of petals and the dark seeds. */
+const sunflowers = (
+  <>
+    {badge("#7cc8f2")}
+    {turns(14, 360 / 28).map((turn) => (
+      <ellipse
+        key={turn}
+        cx="20"
+        cy="7.5"
+        rx="3"
+        ry="5.6"
+        transform={`rotate(${turn.toFixed(1)} 20 20)`}
+        fill="#f0a020"
+        stroke={OUTLINE}
+        strokeWidth="1.1"
+      />
+    ))}
+    {turns(14).map((turn) => (
+      <ellipse
+        key={turn}
+        cx="20"
+        cy="9"
+        rx="2.9"
+        ry="5"
+        transform={`rotate(${turn.toFixed(1)} 20 20)`}
+        fill="#ffc61a"
+        stroke={OUTLINE}
+        strokeWidth="1.1"
+      />
+    ))}
+    <circle cx="20" cy="20" r="7.6" fill="#6b3a17" stroke={OUTLINE} strokeWidth="1.6" />
+    <circle cx="20" cy="20" r="4.6" fill="#4a2410" />
+    <path
+      d="M15.5 17.5 h0.01 M18 15.3 h0.01 M22 15.3 h0.01 M24.5 17.5 h0.01 M24.5 22.5 h0.01 M22 24.7 h0.01 M18 24.7 h0.01 M15.5 22.5 h0.01 M20 20 h0.01"
+      stroke="#b0702c"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+    />
+  </>
+);
+
+/** The garden at night: the crescent moon, three stars and a firefly that glows. */
+const night = (
+  <>
+    {badge("#1b2446")}
+    <path d="M2.7 25 Q11 21.5 20 24.5 Q29 21.5 37.3 25 A18 18 0 0 1 2.7 25 Z" fill="#12301f" />
+    <circle cx="15" cy="15.5" r="8.2" fill="#f6e9a8" stroke={OUTLINE} strokeWidth="1.4" />
+    <circle cx="19.6" cy="12.2" r="7.2" fill="#1b2446" />
+    <path
+      d="M28.5 8.5 h0.01 M33 15.5 h0.01 M23.5 5.5 h0.01"
+      stroke="#fff6c8"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+    />
+    <circle cx="27" cy="27" r="7" fill="#d8ff5a" fillOpacity="0.22" />
+    <circle cx="27" cy="27" r="4.3" fill="#e6ff7a" fillOpacity="0.5" />
+    <ellipse
+      cx="25"
+      cy="25"
+      rx="1.9"
+      ry="2.8"
+      transform="rotate(-45 25 25)"
+      fill="#3a2a1c"
+      stroke={OUTLINE}
+      strokeWidth="0.8"
+    />
+    <circle cx="27.4" cy="27.4" r="2.4" fill="#f4ffa8" stroke={OUTLINE} strokeWidth="0.8" />
+  </>
+);
+
+/** The icon of each location, next to its name. */
+export const SCENE_ICONS: Record<SceneName, ReactNode> = { garden, pond, sunflowers, night };

@@ -41,20 +41,24 @@ export function SetupScreen({
   const texts = useTexts();
   return (
     <MenuScreen title={texts.setupTitle} onBack={onBack}>
-      <SceneChoice scene={scene} onChange={onScene} />
-      {/* The two weapons share one row: the panel does not get taller. A gap with a thin line divides the two
-          choices, so that the player sees which buttons belong together. */}
-      <div className="grid grid-cols-[3fr_auto_2.3fr] gap-[1cqw]">
-        <WeaponChoice weapon={weapon} onChange={onWeapon} />
-        <div aria-hidden="true" className="w-[0.12cqw] self-stretch bg-[#ff9a1f]/40" />
-        <SpecialChoice special={special} onChange={onSpecial} />
-      </div>
-      <EnemyChoiceSwitch enemies={enemies} onChange={onEnemies} />
-      <div className="flex flex-col items-center gap-[0.8cqw] pt-[0.6cqw]">
-        <ActionButton main onClick={onStart}>
-          {texts.fight}
-        </ActionButton>
-        <p className="text-center text-[1.05cqw] text-[#b9c4b0]">{texts.controls}</p>
+      {/* A smaller gap than in the other menus: with the icons, the panel must still fit without a scrollbar. */}
+      <div className="flex flex-col gap-[0.7cqw]">
+        <SceneChoice scene={scene} onChange={onScene} />
+        {/* The two weapons share one row: the panel does not get taller. A gap with a thin line divides the two
+            choices, so that the player sees which buttons belong together. The parts of the row are 3 to 2, as the
+            3 primary weapons and the 2 special weapons: each item has about the same width. */}
+        <div className="grid grid-cols-[3fr_auto_2fr] gap-[0.8cqw]">
+          <WeaponChoice weapon={weapon} onChange={onWeapon} />
+          <div aria-hidden="true" className="w-[0.12cqw] self-stretch bg-[#ff9a1f]/40" />
+          <SpecialChoice special={special} onChange={onSpecial} />
+        </div>
+        <EnemyChoiceSwitch enemies={enemies} onChange={onEnemies} />
+        <div className="flex flex-col items-center gap-[0.7cqw]">
+          <ActionButton main onClick={onStart}>
+            {texts.fight}
+          </ActionButton>
+          <p className="text-center text-[0.95cqw] text-[#b9c4b0]">{texts.controls}</p>
+        </div>
       </div>
     </MenuScreen>
   );

@@ -22,7 +22,7 @@ export function SettingsScreen({
   return (
     <MenuScreen title={texts.settings} onBack={onBack}>
       <LanguageSwitch language={language} onChange={onLanguage} />
-      <div className="flex flex-col gap-[0.5cqw]">
+      <div className="flex flex-col gap-[0.35cqw]">
         <p className={MENU_LABEL}>{texts.extras}</p>
         <div className="flex items-center gap-[1cqw]">
           <Button

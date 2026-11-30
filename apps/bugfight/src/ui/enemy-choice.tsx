@@ -1,6 +1,7 @@
 import { ENEMY_CHOICES, type EnemyChoice } from "../content/waves.ts";
 import { MenuChoice } from "./menu-choice.tsx";
 import { useTexts } from "./texts.ts";
+import { ENEMY_ICONS } from "./enemy-icons.tsx";
 
 /** The choice of the enemies on the setup screen of the demo: one kind, or all. A new kind adds an item. */
 export function EnemyChoiceSwitch({
@@ -27,7 +28,9 @@ export function EnemyChoiceSwitch({
         weavers: texts.enemyWeavers,
         all: texts.enemyAll,
       }}
-      columns={4}
+      icons={ENEMY_ICONS}
+      iconsAbove
+      columns={5}
       value={enemies}
       onChange={onChange}
     />
