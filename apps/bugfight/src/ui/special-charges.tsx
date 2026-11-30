@@ -1,5 +1,4 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
-import { MouseRight } from "lucide-react";
 import { SPECIAL, type SpecialWeapon } from "../content/weapons.ts";
 import { useTexts } from "./texts.ts";
 
@@ -15,6 +14,30 @@ const SHELL = Array.from({ length: 28 }, (_, index) => {
   const radius = index % 2 === 0 ? 18.5 : 13.5;
   return `${(20 + radius * Math.sin(angle)).toFixed(1)},${(20 - radius * Math.cos(angle)).toFixed(1)}`;
 }).join(" ");
+
+/**
+ * A computer mouse from above, with its right button lit in the orange of the game: the key of the special weapon.
+ * The left button and the body stay dark. A line divides the two buttons, and a small wheel sits between them.
+ */
+function RightButton() {
+  return (
+    <svg viewBox="0 0 24 34" aria-hidden="true" className="h-[2.4cqw]">
+      <rect
+        x="2"
+        y="2"
+        width="20"
+        height="30"
+        rx="10"
+        fill="#10171a"
+        stroke="#b9c4b0"
+        strokeWidth="2"
+      />
+      <path d="M12 2 A10 10 0 0 1 22 12 L22 14 L12 14 Z" fill="#ff9a1f" />
+      <path d="M2 14 L22 14 M12 2 L12 14" stroke="#b9c4b0" strokeWidth="1.6" />
+      <rect x="10.5" y="5" width="3" height="6" rx="1.5" fill="#6f8075" />
+    </svg>
+  );
+}
 
 /** A chestnut rocket: the spiky green shell, open at the top, with the brown nut and its light eye. */
 function Chestnut({ full }: { full: boolean }) {
@@ -86,8 +109,8 @@ export function SpecialCharges({
         ))}
       </div>
       {/* The key: a mouse with its right button marked, and the key F. A screen reader reads the full words. */}
-      <p className="flex items-center gap-[0.25cqw] text-[1cqw] text-[#6f8075]">
-        <MouseRight aria-hidden="true" className="size-[1.3cqw]" />
+      <p className="flex items-center gap-[0.35cqw] text-[1.1cqw] text-[#b9c4b0]">
+        <RightButton />
         <span aria-hidden="true">/ F</span>
         <span className="sr-only">{texts.specialKey}</span>
       </p>
