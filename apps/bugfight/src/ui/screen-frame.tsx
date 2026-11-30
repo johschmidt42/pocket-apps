@@ -11,15 +11,15 @@ import { ACTION_FONT } from "./action-font.ts";
 export function ScreenFrame({
   line,
   title,
-  large = false,
+  logo,
   dim = false,
   children,
 }: {
   /** The short line over the title. */
   line?: string;
   title: string;
-  /** The title of the game is larger than the titles of the other screens. */
-  large?: boolean;
+  /** A picture in place of the letters of the title: the logo of the game. The title stays as text for screen readers. */
+  logo?: ReactNode;
   /** Makes the picture behind the screen darker. */
   dim?: boolean;
   children: ReactNode;
@@ -30,7 +30,7 @@ export function ScreenFrame({
         // The content stays above Seven, who waits at the bottom center.
         "absolute inset-0 flex flex-col items-center justify-center pb-[9cqw] text-center",
         // The title screen has more parts: they stand closer together.
-        large ? "gap-[1.4cqw]" : "gap-[2cqw]",
+        logo === undefined ? "gap-[2cqw]" : "gap-[1.4cqw]",
         dim && "bg-[rgb(4_12_6/0.6)]",
       )}
     >
@@ -39,16 +39,22 @@ export function ScreenFrame({
           {line}
         </p>
       )}
-      <h2
-        className={cn(
-          ACTION_FONT,
-          // The color of the text is a background. Without room at the sides, it cuts the slanted last letter.
-          "-skew-x-6 bg-[linear-gradient(180deg,#fff9c9_0%,#ffd83a_32%,#ff7a1a_58%,#d0122a_78%,#5a0717_100%)] bg-clip-text px-[0.2em] leading-none tracking-wide text-transparent italic drop-shadow-[0_0.05em_0_#1a0508]",
-          large ? "text-[11.5cqw]" : "text-[8cqw]",
-        )}
-      >
-        {title}
-      </h2>
+      {logo === undefined ? (
+        <h2
+          className={cn(
+            ACTION_FONT,
+            // The color of the text is a background. Without room at the sides, it cuts the slanted last letter.
+            "-skew-x-6 bg-[linear-gradient(180deg,#fff9c9_0%,#ffd83a_32%,#ff7a1a_58%,#d0122a_78%,#5a0717_100%)] bg-clip-text px-[0.2em] text-[8cqw] leading-none tracking-wide text-transparent italic drop-shadow-[0_0.05em_0_#1a0508]",
+          )}
+        >
+          {title}
+        </h2>
+      ) : (
+        <h2 className="w-[62cqw]">
+          <span className="sr-only">{title}</span>
+          {logo}
+        </h2>
+      )}
       {children}
     </section>
   );
