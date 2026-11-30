@@ -25,7 +25,9 @@ export function MenuScreen({
         aria-labelledby={titleId}
         className="absolute inset-0 flex items-center justify-center pt-[3cqw] pb-[12cqw]"
       >
-        <div className={cn(MENU_PANEL, "max-h-full w-[50cqw] overflow-y-auto")}>
+        <div
+          className={cn(MENU_PANEL, "max-h-full w-[50cqw] overflow-y-auto [scrollbar-width:none]")}
+        >
           <h2
             id={titleId}
             className={cn(

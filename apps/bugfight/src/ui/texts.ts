@@ -178,7 +178,7 @@ const ENGLISH = {
   /** The charges of the special weapon in the cockpit, and the short name of its key: the right mouse button. */
   charges: (name: string, charges: number, all: number) =>
     `${name}: ${String(charges)} of ${String(all)}`,
-  specialKey: "RMB",
+  specialKey: "Right mouse button or F",
   level: "Level",
   firePower: (level: number, all: number) => `Firepower: level ${String(level)} of ${String(all)}`,
   score: (score: number) => `Pollen: ${String(score)}`,
@@ -350,7 +350,7 @@ const GERMAN: Texts = {
   weaponSeeds: "Kerne",
   weaponGas: "Gas",
   charges: (name, charges, all) => `${name}: ${String(charges)} von ${String(all)}`,
-  specialKey: "RMT",
+  specialKey: "Rechte Maustaste oder F",
   level: "Stufe",
   firePower: (level, all) => `Feuerkraft: Stufe ${String(level)} von ${String(all)}`,
   score: (score) => `Pollen: ${String(score)}`,

@@ -1,4 +1,5 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
+import { MouseRight } from "lucide-react";
 import { SPECIAL, type SpecialWeapon } from "../content/weapons.ts";
 import { useTexts } from "./texts.ts";
 
@@ -52,7 +53,7 @@ function SilkBall({ full }: { full: boolean }) {
 
 /**
  * The charges of the special weapon in the cockpit: one icon for each charge, a chestnut or a ball of silk. A used
- * charge is a pale outline. Under the icons is the key: the right mouse button. A press with no charge left jolts
+ * charge is a pale outline. Under the icons is the key: a mouse icon for the right button, and F. A press with no charge left jolts
  * the icons: `emptyPresses` counts these presses.
  */
 export function SpecialCharges({
@@ -84,7 +85,12 @@ export function SpecialCharges({
           </svg>
         ))}
       </div>
-      <p className="text-[1cqw] text-[#6f8075]">{texts.specialKey}</p>
+      {/* The key: a mouse with its right button marked, and the key F. A screen reader reads the full words. */}
+      <p className="flex items-center gap-[0.25cqw] text-[1cqw] text-[#6f8075]">
+        <MouseRight aria-hidden="true" className="size-[1.3cqw]" />
+        <span aria-hidden="true">/ F</span>
+        <span className="sr-only">{texts.specialKey}</span>
+      </p>
     </div>
   );
 }

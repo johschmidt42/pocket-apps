@@ -85,7 +85,7 @@ it("shows the charges of the special weapon and the key, and jolts them at a pre
   const { rerender } = render(<Hud hud={{ ...FULL, charges: 2 }} />);
   const charges = screen.getByRole("img", { name: "Chestnut Rocket: 2 of 3" });
   expect(charges).toBeVisible();
-  expect(screen.getByText("RMB")).toBeVisible();
+  expect(screen.getByText("Right mouse button or F")).toBeInTheDocument();
   expect(charges).not.toHaveClass("animate-in");
 
   rerender(<Hud hud={{ ...FULL, special: "silk", charges: 0, emptyPresses: 1 }} />);

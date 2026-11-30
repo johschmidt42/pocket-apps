@@ -1,4 +1,5 @@
-import { wrap } from "./cocoons.ts";
+import { isWrapped, wrap } from "./cocoons.ts";
+import { specialHits } from "./specials.ts";
 import { describe, expect, test } from "vitest";
 import { WEAVER } from "../content/enemies.ts";
 import { WAVES } from "../content/waves.ts";
@@ -84,7 +85,14 @@ describe("the orb weavers", () => {
     expect(weaver.aimY).toBeCloseTo(-1, 3);
   });
 
-  test("do not bite while a silk bomb wrapped them in a cocoon", () => {
+  test("climb out of the net of a silk bomb at once: silk is their own stuff", () => {
+    const { state, weaver } = sittingWeaver();
+    state.specialBursts.push({ kind: "silk", x: weaver.x, y: weaver.y });
+    specialHits(state, []);
+    expect(isWrapped(state, weaver)).toBe(false);
+  });
+
+  test("do not bite while something wrapped them in a cocoon", () => {
     const { state, weaver } = sittingWeaver();
     wrap(state, weaver);
     state.weaverAttack = 1;

@@ -149,7 +149,8 @@ function silkBurst(state: GameState, burst: SpecialBurst, events: SimEvent[]): v
     const inNet =
       enemy.state !== "waiting" &&
       touch(burst.x, burst.y, enemy.x, enemy.y, SILK_BOMB.netRadius + targetRadiusOf(enemy));
-    if (inNet) wrap(state, enemy);
+    // An orb weaver climbs out of the silk at once: silk is its own stuff (the user's wish).
+    if (inNet && enemy.kind !== "weaver") wrap(state, enemy);
   }
   clearShots(state, burst, SILK_BOMB.netRadius);
 }
