@@ -4,7 +4,7 @@ Bugfight is a shoot 'em up for the PC. A ladybug with the name Seven fights swar
 
 This document holds each design decision and its reason. We decide one topic after the other. We write code only for topics that have a decision.
 
-- **Status:** version 11.1 of the app. It has one wave with a choice of the enemies (ants, mosquitoes, caterpillars, earwigs, rhinoceros beetles, bombardier beetles or all), two weapons with a fire power that grows, the effects, pollen with a score, a cockpit as the display, a choice of two painted backgrounds (a garden or a pond), a gallery of the figures in 3D (with the mechanic, a jumping spider that has no role in the game yet), and English and German texts. Sound and more waves wait: the user wants the demo and its feel complete first.
+- **Status:** version 12.0 of the app. It has one wave with a choice of the enemies (ants, mosquitoes, caterpillars, earwigs, rhinoceros beetles, bombardier beetles or all), two weapons with a fire power that grows, the effects, pollen with a score, a cockpit as the display, a choice of three painted backgrounds (a garden, a pond or a sunflower field), a gallery of the figures in 3D (with the mechanic, a jumping spider that has no role in the game yet), and English and German texts. Sound and more waves wait: the user wants the demo and its feel complete first.
 - **Repository:** pocket-apps is a monorepo of small web apps. Each app is in `apps/<name>` and builds into one HTML file. `AGENTS.md` in the repository root has the rules for apps. Two apps are examples in this document: `attraktor` (a 3D picture with three.js) and `trainingsbuch` (a workout log with animated figures).
 - **Place:** the app is in `apps/bugfight/`. It began as a prototype in `prototypes/bugfight/` on the git branch `prototype/bugfight`. That branch is never merged into `main`. It keeps the tools that the app does not need: the model viewer, the frames tool and the balance tool (see topic 14). Use it as the workshop for new figures, then copy the files of a figure into the app.
 - **Reference game:** the series Chicken Invaders gives the game feel. We use the rules of the genre (waves, free flight, growing fire power). We do not copy names, figures, pictures, sounds or wave layouts. All content of Bugfight is our own.
@@ -201,16 +201,16 @@ Motions in the prototype:
 
 The effects live in `render/` and `game/`. All but two are cosmetic and use their own random numbers, so that they cannot change the game. The two others, hit stop and slow motion, change the time of the game. They belong to the loop (see topic 3).
 
-| Effect            | How                                                                                                                               |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Gas               | The sim has puffs (circles). The picture draws each puff as a soft cartoon cloud with a shader.                                   |
-| Sparks, splinters | One particle system. All particles are drawn in one call. The computer moves them on the CPU.                                     |
-| Glow              | Bloom after the render (`UnrealBloomPass`, as in `attraktor`), at half resolution.                                                |
-| Screen shake      | A "trauma" value from 0 to 1. Big events add to it. It falls with time. The camera moves by its square.                           |
-| Hit stop          | The loop holds the sim for 80 milliseconds after a hit of Seven, and for 160 milliseconds after his death.                        |
-| Slow motion       | The time factor of the loop.                                                                                                      |
-| Cinema bars, text | Later, with the bosses. They are HTML on top of the picture, not WebGL.                                                           |
-| Background        | A painted scene from above in four layers that move down at different speeds: a garden or a pond. See "The painted garden" below. |
+| Effect            | How                                                                                                                                                  |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Gas               | The sim has puffs (circles). The picture draws each puff as a soft cartoon cloud with a shader.                                                      |
+| Sparks, splinters | One particle system. All particles are drawn in one call. The computer moves them on the CPU.                                                        |
+| Glow              | Bloom after the render (`UnrealBloomPass`, as in `attraktor`), at half resolution.                                                                   |
+| Screen shake      | A "trauma" value from 0 to 1. Big events add to it. It falls with time. The camera moves by its square.                                              |
+| Hit stop          | The loop holds the sim for 80 milliseconds after a hit of Seven, and for 160 milliseconds after his death.                                           |
+| Slow motion       | The time factor of the loop.                                                                                                                         |
+| Cinema bars, text | Later, with the bosses. They are HTML on top of the picture, not WebGL.                                                                              |
+| Background        | A painted scene from above in four layers that move down at different speeds: a garden, a pond or a sunflower field. See "The painted garden" below. |
 
 How the effects are built (step P5):
 
@@ -234,7 +234,7 @@ The layers, from far to near:
 
 - A near layer is faster than a far layer. This gives depth and a feeling of flight. The depths of the layers are in the table `LAYER` of `src/render/stage.ts`. The picture shows the garden 5 % larger than the field, so that the screen shake shows no edge. Thus the speeds on the screen are 5 % higher.
 - `src/render/garden-painter.ts` paints each layer one time at the start into a canvas. A frame only moves the texture. `src/render/garden-shapes.ts` has the math (places, outlines, colors) with no canvas calls, so that unit tests can check it.
-- Since version 10.0, the garden and the pond share their code. `src/render/paint-canvas.ts` has the brushes (canvases, outlines, fills, blur, shade). `src/render/paint-shapes.ts` has the shared math (blobs, blades, leaves, the seam). `src/render/background.ts` makes the layers, the haze and the dust for each scene from the table `SCENE_ART`.
+- Since version 10.0, the garden and the pond share their code. `src/render/paint-canvas.ts` has the brushes (canvases, outlines, fills, blur, shade). `src/render/paint-shapes.ts` has the shared math (blobs, blades, leaves, the seam). Since version 12.0, it also has the light of a place (`lightAt`) and the places at the sides of the field (`sideX`): two scenes use each of them. `src/render/background.ts` makes the layers, the haze and the dust for each scene from the table `SCENE_ART`.
 - A layer repeats in the direction of the flight. A shape near the top or the bottom edge of the tile is painted a second time at the other edge, and the paths, the light and the brush direction are waves that close after one tile. Thus the layer has no seam.
 - A still dark haze lies over the ground, the plants and the near blades, most at the top, where the enemies are. A dark frame moves the eye to the center. The top left and the bottom left corner are darker, because the displays lie on them. The large blurred leaves and the dots of dust pass in front of the haze. The dust has 26 faint dots: more dots, or brighter dots, look like things to collect.
 - The flowers must not look like pollen. A daisy has a dull yellow center with white petals around it, and it does not glow. A grain of pollen is larger, bright and has no petals.
@@ -263,12 +263,50 @@ The layers, from far to near:
 - The haze of the pond has a dark teal color in place of the dark green of the garden.
 - Speed, measured on the computer of the user with the built file, the median of 3 to 5 starts of the title. With a graphics card (Metal): the Start button shows after 261 milliseconds with the pond and after 341 milliseconds with the garden. Both run at 60 pictures per second. The painting of the pond alone needs about 140 milliseconds, the garden about 200. With WebGL in software (SwiftShader, as on the CI computer): the Start button shows after 357 milliseconds with the pond and after 456 milliseconds with the garden. Both scenes have the same number of pictures per second. The pond is not slower than the garden.
 
-### The choice of the scene (built in version 10.0, on the setup screen since 11.0)
+### The painted sunflower field (built in version 12.0)
 
-- The setup screen has a choice of the location: "Garden" and "Pond" (German "Ort": "Garten" and "Teich"). In 10.0 it stood at the top right of the title, next to the language. Since 11.0 it is a part of the setup of the next game (the user's wish), with the choice of the enemies.
+The third scene is a sunflower field, seen from above. It gives the game a new base color: a warm gold, next to the green of the garden and the teal of the pond. It also has a strong shape from above: at the scale of an insect, a sunflower head is a large island. The scene has the same painted look and the same layer structure as the garden and the pond. A subagent painted it in its own worktree.
+
+The flight goes along the rows of the field. The rows are at the left and at the right side. Between them is a lane of dry earth, where the fight is. The light is the warm, low light of late summer, from the top left.
+
+The layers, from far to near:
+
+| Layer | Speed (field units per second) | What it shows                                                                                                                                                                                                                                                                                   |
+| ----- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Earth | 26                             | Dry earth as short brush strokes along the furrows (dark furrows, lighter ridges), cracks, clods, some fallen petals, the lowest leaves of the plants out of focus at the sides, long soft bands of shade from the plants of the left rows, and some large soft areas of warm light             |
+| Heads | 50                             | One row of large sunflower heads at each side, with heart-shaped leaves under them. Nearer to the middle are young plants with a small head that starts to open, and some seedlings stand between the rows. The leaves cast a soft shade on the earth, and the heads cast a shade on the leaves |
+| Near  | 85                             | Thick stalks with large heart-shaped leaves that lean in from the left and the right edge, dark and a little blurred                                                                                                                                                                            |
+| Blur  | 190                            | Large blurred leaves at the edges                                                                                                                                                                                                                                                               |
+
+- A head has its seeds as a real sunflower has them: each seed is one golden angle (about 137.5 degrees) after the seed before, and a little farther out. This gives the two sets of spirals. Around the disc are green leaves, a back ring of 17 darker petals and a front ring of 17 lighter petals. The disc is a low dome: it has a soft light at the top left and casts a shade on the petals. One head of each row is old: most petals fell, the others are dry and brown, and the seeds are a dark gray brown.
+- A leaf has the shape of a heart: a tip, two round parts at the sides of the stalk, veins and a dark rim. The half that faces away from the sun is darker, as if the leaf had a fold.
+- The earth is slower than the lawn of the garden (26 in place of 30). The earth is far below the heads of the tall plants.
+- `src/render/sunflower-painter.ts` paints the layers. `src/render/sunflower-shapes.ts` has the math of the field only: the spiral of the seeds, the outline and the veins of a heart-shaped leaf, the furrows, the cracks and the places of the plants in a row. Its unit tests check the shapes and the seam.
+- The rules of the garden hold here too. Pollen is golden, as the sunflowers are. Thus this scene had the largest risk that the background looks like loot:
+  - The petals are an ochre: matte, with no glow. Measured in a picture of the game, a petal has a lightness of about 37 % and a saturation of about 60 %. A grain of pollen has about 72 % and 100 %, and it glows. A petal is also much larger than a grain and has a tip.
+  - The seeds are small dark dots on a dark disc. The fallen petals are long, narrow and dull. Nothing in the field is a bright yellow dot.
+  - Nothing in the field is blue: only the weapon capsule is bright blue.
+  - The earth is dark and has less color than the red brown of an ant, the brown of an earwig and the golden brown of a rhinoceros beetle. The gold is in the heads, not in the earth.
+  - The large heads are at the sides, their green leaves reach farther in, and the middle is the dark lane. A green leaf is a good background for a brown enemy.
+- The haze of the field has a dark, warm brown color.
+- Speed, measured with the built file in a browser without a window (Chromium) on the computer of the user, the median of 7 starts of the title. With a graphics card (Metal): the Start button shows after 290 milliseconds with the sunflower field, after 293 with the garden and after 222 with the pond. All three run at 60 pictures per second. With WebGL in software (SwiftShader, as on the CI computer): the Start button shows after 410 to 510 milliseconds with the field and with the garden, and after 340 with the pond. All three have the same number of pictures per second. The painting alone needs about 105 milliseconds for the field, about 100 for the garden and about 50 for the pond. These times are shorter than the times in the section of the pond, because a browser without a window is faster. The field is not slower than the garden: it paints on the CPU too, and its layers have the same sizes.
+
+Tried and dropped:
+
+- The shade of each plant as the dark shape of a sunflower on the earth (stem, leaves, head with petals). The shapes were not clear: they looked like stains. Now the shade is wide, soft bands that all have the same direction.
+- A blurred head with dark amber petals in the blur layer. In front of a sharp head, it was only a dark smudge. The blur layer has leaves only, as in the garden.
+- A closed bud with petal tips that point to its center: it looked like a star. The young head now has short petals that point out.
+- Earth with much more gold (a saturation of about 50 % in the picture). It was beautiful, but the brown enemies had too little contrast.
+- Earth in a dull brown with a haze in olive brown: the picture looked like mud. The haze is now a warm brown, and the petals are lighter.
+
+Known limits of the first painted sunflower field: an earwig in front of the dark disc of a head has less contrast than on the earth or on a leaf. The stalks of the near layer pass in front of the heads and hide a head for a moment. The middle of the field shows only the earth and some seedlings, thus most of the depth is at the sides.
+
+### The choice of the scene (built in version 10.0, on the setup screen since 11.0, three scenes since 12.0)
+
+- The setup screen has a choice of the location: "Garden", "Pond" and, since 12.0, "Sunflowers" (German "Ort": "Garten", "Teich" and "Sonnenblumen"). In 10.0 it stood at the top right of the title, next to the language. Since 11.0 it is a part of the setup of the next game (the user's wish), with the choice of the enemies.
 - A change of the scene paints the new background at once and frees the textures of the old one. Thus the background behind the panel is the preview. The scene changes only the picture, never the sim: the game does not start again.
-- The choice stays for the next games until the player changes it. The address option `?scene=pond` sets it at the start. The garden is the default. The title and the menus show the chosen scene.
-- The choices of the setup use the component `src/ui/menu-choice.tsx`: a grid of 2 or 3 columns. Its items scale with the width of the field (`cqw`): a narrow field shows the same layout, only smaller.
+- The choice stays for the next games until the player changes it. The address option `?scene=pond` or `?scene=sunflowers` sets it at the start. The garden is the default. The title and the menus show the chosen scene.
+- The choices of the setup use the component `src/ui/menu-choice.tsx`: a grid of 2 or 3 columns. The location has 3 columns since 12.0: the three names are in one row. Its items scale with the width of the field (`cqw`): a narrow field shows the same layout, only smaller.
 
 Measured on the computer of the user in step P4: 120 pictures per second with 40 ants, each ant drawn as its own group. Thus we do not need shared drawing (instancing) for the prototype.
 
@@ -460,7 +498,7 @@ Not in the prototype. The rules follow the reference game. The numbers come when
 The user asked for a clean title and for a setup before each game, with room for more kinds of enemies and a later choice of the difficulty.
 
 - **Title:** only the name of the game in front of the scene, Seven at the bottom, and two buttons: "Start" and "Settings" ("Einstellungen"). The line "Seven spots. Zero mercy." and the choices are not on the title any more. Enter does the same as "Start".
-- **Setup** ("Choose your fight", "Wähle deinen Kampf"), after "Start": one panel in the middle with the location (2 items), the enemies (a grid of 3 columns; "All" takes a whole row) and the big button "Fight!" ("Los!") with the controls under it. The chosen enemies stand at both sides of the panel, and the scene is behind it. A new kind of enemy adds one item to the grid, so the panel grows by a row, not in width. The difficulty will be one more choice in this panel. Enter does the same as "Fight!".
+- **Setup** ("Choose your fight", "Wähle deinen Kampf"), after "Start": one panel in the middle with the location (3 items), the enemies (a grid of 3 columns; "All" takes a whole row) and the big button "Fight!" ("Los!") with the controls under it. The chosen enemies stand at both sides of the panel, and the scene is behind it. A new kind of enemy adds one item to the grid, so the panel grows by a row, not in width. The difficulty will be one more choice in this panel. Enter does the same as "Fight!".
 - **Settings**, after "Settings": the language ("English" and "Deutsch", each name in its own language) and the extras: the button "Figures" to the gallery. Nothing is saved yet except the language, which the browser keeps.
 - Each menu screen has "← Back" at the top left, and the Esc key does the same. The panels share one look (`MENU_PANEL`, `MENU_LABEL` and `MENU_ITEM` in `src/ui/choice-style.ts`, the frame in `src/ui/menu-screen.tsx` and the choice in `src/ui/menu-choice.tsx`).
 
@@ -528,7 +566,7 @@ Tools:
 | `pnpm check`                 | Typecheck, lint, format check and unit tests of the repository.                  |
 | `pnpm e2e`                   | Build all apps and run the browser tests. `e2e/bugfight.spec.ts` tests the game. |
 
-Options in the address: `?debug` opens the debug panel, `?hit` shows the hit areas, `?level=5` sets the level of the fire power, `?weapon=spray` starts with the gas spray, `?spots=1` sets the spots of Seven, `?rows=1` makes the block of ants smaller, `?enemies=mosquitoes` (or `ants`, `caterpillars`, `earwigs`, `beetles`, `bombardiers`, `all`) chooses the enemies, `?scene=pond` (or `garden`) chooses the scene, `?bot` lets the bot play.
+Options in the address: `?debug` opens the debug panel, `?hit` shows the hit areas, `?level=5` sets the level of the fire power, `?weapon=spray` starts with the gas spray, `?spots=1` sets the spots of Seven, `?rows=1` makes the block of ants smaller, `?enemies=mosquitoes` (or `ants`, `caterpillars`, `earwigs`, `beetles`, `bombardiers`, `all`) chooses the enemies, `?scene=pond` (or `garden`, `sunflowers`) chooses the scene, `?bot` lets the bot play.
 
 The model viewer, the frames tool (`tools/frames.mjs`) and the balance tool (`tools/balance.ts`) are on the branch `prototype/bugfight`, in `prototypes/bugfight/`. Its `DESIGN.md` says how to run them.
 

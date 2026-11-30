@@ -23,16 +23,6 @@ export function depthAt(x: number, y: number, tile: number): number {
 }
 
 /**
- * A place at the left or the right side of the field, mostly. With the chance `sides` (from 0 to 1),
- * the place is in the outer quarter of one side. Else it is anywhere. The middle stays calm for the fight.
- */
-export function sideX(random: () => number, sides: number): number {
-  if (random() >= sides) return random() * FIELD.width;
-  const band = between(random, 0, FIELD.width / 4);
-  return random() < 0.5 ? band : FIELD.width - band;
-}
-
-/**
  * The outline of a lily pad: a round leaf with a narrow cut (the notch) from its edge to its middle.
  * `notch` is the direction of the cut. The edge has `corners` points and waves a little (`wobble` from 0 to 1).
  * The first point is the inner end of the cut, near the middle of the pad.

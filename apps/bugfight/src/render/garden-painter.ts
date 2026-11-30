@@ -15,7 +15,7 @@ import {
   type Painting,
   type Sheet,
 } from "./paint-canvas.ts";
-import { flowAt, lightAt, pathCenter } from "./garden-shapes.ts";
+import { flowAt, pathCenter } from "./garden-shapes.ts";
 import {
   away,
   between,
@@ -24,6 +24,7 @@ import {
   fan,
   hsl,
   leaf,
+  lightAt,
   moved,
   near,
   tuft,

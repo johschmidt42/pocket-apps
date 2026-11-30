@@ -1,8 +1,8 @@
 /**
- * The places where the fight is: the painted background behind the field. The player chooses one on the title screen.
+ * The places where the fight is: the painted background behind the field. The player chooses one on the setup screen.
  * The scene changes only the picture, never the sim.
  */
-export const SCENES = ["garden", "pond"] as const;
+export const SCENES = ["garden", "pond", "sunflowers"] as const;
 
 export type SceneName = (typeof SCENES)[number];
 

@@ -165,7 +165,7 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
 
 /**
  * Reads the options from the address: `?debug`, `?hit`, `?level=5`, `?weapon=spray`, `?spots=1`, `?rows=1`, `?bot`,
- * `?enemies=mosquitoes`, `?scene=pond`.
+ * `?enemies=mosquitoes`, `?scene=pond` (or `garden`, `sunflowers`).
  */
 export function readOptions(search: string): GameOptions {
   const query = new URLSearchParams(search);
