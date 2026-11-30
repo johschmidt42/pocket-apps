@@ -474,8 +474,10 @@ describe("the picture of the game", () => {
     expect(figure.position.x).toBeCloseTo(120, 0);
     expect(figure.position.y).toBeCloseTo(-80, 0);
     expect(figure.getObjectByName("spot-center")!.scale.x).toBe(1);
-    // Seven starts with the drum of the "Kernspucker" on his back, the default primary weapon.
+    // Seven starts with the drum of the "Kernspucker" on his back, the default primary weapon. A feed tube joins the
+    // drum to the barrel.
     expect(figure.getObjectByName("drum")!.scale.x).toBe(1);
+    expect(figure.getObjectByName("feed")!.scale.x).toBe(1);
     expect(figure.getObjectByName("lens")!.scale.x).toBe(0);
     expect(figure.getObjectByName("tank")!.scale.x).toBe(0);
 
@@ -484,6 +486,7 @@ describe("the picture of the game", () => {
     show(view, state, 0.1);
     expect(figure.getObjectByName("lens")!.scale.x).toBe(1);
     expect(figure.getObjectByName("drum")!.scale.x).toBe(0);
+    expect(figure.getObjectByName("feed")!.scale.x).toBe(0);
 
     // The gas tank shows on his back, and a lost spot is gone.
     state.player.weapon = "spray";
@@ -1032,6 +1035,7 @@ describe("the picture of the game", () => {
     setupMoment("seeds", 0.1);
     expect(armory.children).toHaveLength(2);
     expect(armory.getObjectByName("drum")).toBeDefined();
+    expect(armory.getObjectByName("feed")).toBeDefined();
     expect(armory.getObjectByName("lens-glass")).toBeUndefined();
     // The other special weapon: the ball of silk with the teal band.
     setupMoment("seeds", 0.1, "silk");

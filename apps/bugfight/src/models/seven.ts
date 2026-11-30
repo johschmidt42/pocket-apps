@@ -56,6 +56,57 @@ function coverSpot(name: string, x: number, y: number): Part {
   };
 }
 
+/**
+ * A straight tube from one point to another: a capsule turned along the line. The joints of the feed tube use it.
+ */
+function tube(name: string, from: Vec3, to: Vec3, radius: number, color: string): Part {
+  const d: Vec3 = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];
+  const length = Math.hypot(...d);
+  return {
+    name,
+    at: [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2, (from[2] + to[2]) / 2],
+    // A capsule lies along +y. The turn around z leans it to the side, the turn around x lifts it.
+    turn: [Math.atan2(d[2], d[1]), 0, -Math.asin(d[0] / length)],
+    shape: { kind: "capsule", radius, length: Math.max(length - 2 * radius, 0.1) },
+    color,
+  };
+}
+
+/** The points of the feed tube: from the drum on the back, over the right flank, to the start of the barrel. */
+const FEED_POINTS: Vec3[] = [
+  [6, -3, 10],
+  [13, 3, 6],
+  [11.5, 18, 2],
+  [3, 25, -1],
+];
+
+/**
+ * The feed tube of the "Kernspucker": it brings the stones from the drum on his back, down over his right flank, to
+ * the barrels under his head. Thus drum and barrels are one weapon (the user's wish). Brass rings hold the joints.
+ */
+export const FEED: Part = {
+  name: "feed",
+  parts: [
+    ...FEED_POINTS.slice(1).map((to, index) =>
+      tube(`feed-${String(index + 1)}`, FEED_POINTS[index] ?? to, to, 1.7, GUNMETAL),
+    ),
+    ...FEED_POINTS.slice(1, -1).map((at, index): Part => ({
+      name: `feed-joint-${String(index + 1)}`,
+      at,
+      shape: { kind: "sphere", size: [2.4, 2.4, 2.4] },
+      color: BRASS,
+      outline: false,
+    })),
+    {
+      // The breech: the block where the tube meets the barrels.
+      name: "breech",
+      at: [0, 25, -1],
+      shape: { kind: "sphere", size: [5, 3.4, 3.4] },
+      color: GUNMETAL,
+    },
+  ],
+};
+
 /** The "Brennglas" of Seven. The setup screen shows it alone too (`armory.ts`). */
 export const LENS: Part = {
   // The "Brennglas": a burning glass on a short brass arm in front of his head. Its glass looks up, to the
@@ -263,6 +314,7 @@ const root: Part = {
     },
     LENS,
     DRUM,
+    FEED,
     {
       // The barrels of the "Kernspucker". Seven has one barrel for each stone of a shot: one at first,
       // up to four at the highest level. A barrel is longer and thicker than the spray nozzle.
@@ -436,6 +488,7 @@ function gear(input: FigureInput): Pose {
       tank: { grow: 0 },
       nozzle: { grow: 0 },
       drum: { grow: 0 },
+      feed: { grow: 0 },
       barrel: { grow: 0 },
       "lens-ring": { grow: 1 + 0.04 * (level - 1) },
     };
@@ -445,6 +498,7 @@ function gear(input: FigureInput): Pose {
     return {
       lens: { grow: 0 },
       drum: { grow: 0 },
+      feed: { grow: 0 },
       barrel: { grow: 0 },
       "nozzle-tip": { grow: [1 + 0.12 * (level - 1), 1, 1] },
     };
