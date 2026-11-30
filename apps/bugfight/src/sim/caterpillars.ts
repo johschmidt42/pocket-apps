@@ -68,11 +68,6 @@ export function fuseIsOver(caterpillar: Caterpillar): boolean {
   return caterpillar.state === "fusing" && caterpillar.stateTicks >= caterpillar.fuseTicks;
 }
 
-/** True if the enemy is a caterpillar whose fuse burns. */
-export function isFusing(enemy: Enemy): enemy is Caterpillar {
-  return enemy.kind === "caterpillar" && enemy.state === "fusing";
-}
-
 /** A burst lights the fuse of a caterpillar with this short time: a chain. */
 const CHAIN_TICKS = ticksOf(CATERPILLAR.chainSeconds);
 

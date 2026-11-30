@@ -1,9 +1,7 @@
-import { BEETLE, CATERPILLAR, STINK } from "../content/enemies.ts";
+import { STINK } from "../content/enemies.ts";
 import { CHESTNUT_ROCKET, type WeaponName } from "../content/weapons.ts";
-import { hasPlates } from "./beetles.ts";
-import { isFusing } from "./caterpillars.ts";
 import { isArmored } from "./earwigs.ts";
-import { botIgnores, lineOf, simOf } from "./enemy-kinds.ts";
+import { botIgnores, botKeepOf, lineOf, simOf } from "./enemy-kinds.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import type { Input } from "./input.ts";
 import { dodgeWasps, leaveSwarm } from "./bot-wasps.ts";
@@ -23,10 +21,6 @@ const COLUMN_WIDTH = 60;
 const DODGE_DISTANCE = 90;
 /** The bot moves this far to the side of the path of a mosquito, or away from a caterpillar that swells. */
 const DODGE_STEP = 150;
-/** The bot keeps this distance to the circle of a burst. */
-const BLAST_MARGIN = 40;
-/** The bot keeps this distance to a beetle that is stuck or climbs back. */
-const BEETLE_DISTANCE = 150;
 /** The bot keeps this distance to the area of a stink cloud, and to the place where a stink bomb bursts. */
 const STINK_MARGIN = 45;
 /** In the stink, the bot looks for a way out in this many directions. */
@@ -166,23 +160,14 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     const fromWasps = dodgeWasps(state, { x: wantX, y: wantY }, DODGE_STEP);
     if (fromWasps !== undefined) ({ x: wantX, y: wantY } = fromWasps);
 
-    // A caterpillar that swells, or a beetle that is stuck or climbs back near the bot: keep away from it,
-    // straight away from it. The bot shoots the beetle from a distance.
+    // An enemy that the bot must keep away from now, for example a caterpillar that swells (`botKeep` in
+    // `enemy-kinds.ts`): straight away from it.
     for (const enemy of state.enemies) {
-      // An angry beetle thrusts too fast to dodge: while it attacks, the bot keeps out of the reach of its thrusts.
-      const angry =
-        enemy.kind === "beetle" &&
-        (enemy.state === "warning" || enemy.state === "ramming") &&
-        !hasPlates(enemy);
-      const beetleNear =
-        angry ||
-        (enemy.kind === "beetle" && (enemy.state === "stuck" || enemy.state === "climbing"));
-      if (!isFusing(enemy) && !beetleNear) continue;
+      const keep = botKeepOf(enemy);
+      if (keep === null) continue;
       const dx = player.x - enemy.x;
       const dy = player.y - enemy.y;
       const distance = Math.hypot(dx, dy);
-      const beetleKeep = angry ? BEETLE.thrustReach + 80 : BEETLE_DISTANCE;
-      const keep = beetleNear ? beetleKeep : CATERPILLAR.blastRadius + BLAST_MARGIN;
       if (distance < keep) {
         const away = distance < 1 ? { x: 1, y: 0 } : { x: dx / distance, y: dy / distance };
         wantX = player.x + away.x * DODGE_STEP;

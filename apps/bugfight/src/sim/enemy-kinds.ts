@@ -1,4 +1,4 @@
-import { HORNET, type EnemyKindName } from "../content/enemies.ts";
+import { BEETLE, CATERPILLAR, HORNET, type EnemyKindName } from "../content/enemies.ts";
 import type { GroupOf } from "../content/waves.ts";
 import { addAnts, moveAnt } from "./ants.ts";
 import { addCarpenters, isDiving, moveCarpenter, wakeCarpenter } from "./carpenters.ts";
@@ -137,6 +137,8 @@ export type EnemyKindSim<K extends EnemyKindName> = {
   inLine: ((enemy: EnemyOf<K>) => Heading | null) | null;
   /** True while the bot does not take the enemy as its target: it only gets out of its way. */
   botIgnores: ((enemy: EnemyOf<K>) => boolean) | null;
+  /** The distance that the bot keeps from the enemy now: nearer, it flies straight away. `null`: no distance now. */
+  botKeep: ((enemy: EnemyOf<K>) => number | null) | null;
   /** The weapon that the bot takes when the enemy is its target. */
   botWeapon: (enemy: EnemyOf<K>) => BotWeapon;
 };
@@ -158,7 +160,13 @@ const PLAIN = {
   mirrorsBeam: false,
   inLine: null,
   botIgnores: null,
+  botKeep: null,
 };
+
+/** The bot keeps this distance to the circle of the burst of a caterpillar. */
+const BLAST_MARGIN = 40;
+/** The bot keeps this distance to a beetle that is stuck or climbs back. */
+const BEETLE_DISTANCE = 150;
 
 const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
   ant: {
@@ -197,6 +205,9 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     ...PLAIN,
     add: addCaterpillars,
     move: moveCaterpillar,
+    // The bot keeps out of the burst of a caterpillar that swells.
+    botKeep: (caterpillar) =>
+      caterpillar.state === "fusing" ? CATERPILLAR.blastRadius + BLAST_MARGIN : null,
     // A dead caterpillar bursts: `blastHits()` makes the burst in the same tick.
     onDeath: (state, caterpillar) => {
       state.blasts.push({ x: caterpillar.x, y: caterpillar.y });
@@ -220,6 +231,13 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     ...PLAIN,
     // It blinks, then it rams in a straight line.
     inLine: (beetle) => (beetle.state === "warning" || beetle.state === "ramming" ? beetle : null),
+    // An angry beetle thrusts too fast to dodge: while it attacks, the bot keeps out of the reach of its thrusts. The
+    // bot also keeps away from a beetle that is stuck or climbs back, and shoots it from a distance.
+    botKeep: (beetle) => {
+      const attacks = beetle.state === "warning" || beetle.state === "ramming";
+      if (attacks && !hasPlates(beetle)) return BEETLE.thrustReach + 80;
+      return beetle.state === "stuck" || beetle.state === "climbing" ? BEETLE_DISTANCE : null;
+    },
     add: addBeetles,
     move: moveBeetle,
     startAttacks: startBeetleAttacks,
@@ -315,6 +333,11 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
 /** The line of the attack of an enemy that attacks in a straight line now (see `inLine`), else `null`. */
 export function lineOf(enemy: Enemy): Heading | null {
   return simOf(enemy.kind).inLine?.(enemy) ?? null;
+}
+
+/** The distance that the bot keeps from an enemy now (see `botKeep`), or `null`. */
+export function botKeepOf(enemy: Enemy): number | null {
+  return simOf(enemy.kind).botKeep?.(enemy) ?? null;
 }
 
 /** True while the bot does not take the enemy as its target (see `botIgnores`). */
