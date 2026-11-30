@@ -239,6 +239,28 @@ export type Ant = EnemyBase & {
   side: Side;
 };
 
+/** A carpenter ant of its block. */
+export type Carpenter = EnemyBase & {
+  kind: "carpenter";
+  /**
+   * - "waiting": out of the field, before its start.
+   * - "entering": on the way from its corner to its place.
+   * - "formation": at its place in the block.
+   * - "rage": at its place, with open jaws. It turns to Seven.
+   * - "diving": in its dive at Seven, in a straight line. Its direction is fixed.
+   * - "returning": on the way from the top edge back to its place.
+   */
+  state: "waiting" | "entering" | "formation" | "rage" | "diving" | "returning";
+  /** The place in the block. */
+  column: number;
+  row: number;
+  /** The top corner from which it comes. */
+  side: Side;
+  /** The direction of its dive, as a vector of length 1. */
+  aimX: number;
+  aimY: number;
+};
+
 /** A mosquito of a squad. */
 export type Mosquito = EnemyBase & {
   kind: "mosquito";
@@ -513,7 +535,17 @@ export type Web = {
 
 /** One enemy of the wave. */
 export type Enemy =
-  Ant | Mosquito | Caterpillar | Earwig | Beetle | Bombardier | Stinkbug | Nest | Wasp | Weaver;
+  | Ant
+  | Carpenter
+  | Mosquito
+  | Caterpillar
+  | Earwig
+  | Beetle
+  | Bombardier
+  | Stinkbug
+  | Nest
+  | Wasp
+  | Weaver;
 
 /**
  * The next attack of each kind of enemy that attacks in turns. Each one counts down `ticks` to the next attack. The file

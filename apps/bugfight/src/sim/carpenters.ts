@@ -1,0 +1,127 @@
+import { CARPENTER, type AntGroup } from "../content/enemies.ts";
+import { blockStarts, entryOf, placeOf } from "./ants.ts";
+import { ABOVE_FIELD, aimAt, OUT_OF_FIELD, setState, ticksOf } from "./enemy-helpers.ts";
+import { FIELD, TICK_SECONDS } from "./field.ts";
+import { random } from "./random.ts";
+import type { Carpenter, Enemy, GameState } from "./state.ts";
+
+// The carpenter ant ("Rossameise"), a variant of the flying ant. It flies in a block as the flying ants do: the block,
+// the way in from the corners and the sway are the ones of `ants.ts`. Its own part is the dive: a hit wakes it, and it
+// dives at Seven.
+
+/** Adds the block of carpenter ants of a wave to the list. All wait out of the field. */
+export function addCarpenters(block: AntGroup, enemies: Enemy[]): void {
+  for (const { column, row, side, corner, delayTicks } of blockStarts(block)) {
+    enemies.push({
+      kind: "carpenter",
+      id: enemies.length + 1,
+      x: corner.x,
+      y: corner.y,
+      prevX: corner.x,
+      prevY: corner.y,
+      hitPoints: CARPENTER.hitPoints,
+      state: "waiting",
+      stateTicks: 0,
+      column,
+      row,
+      side,
+      delayTicks,
+      gasTicks: 0,
+      aimX: 0,
+      aimY: -1,
+    });
+  }
+}
+
+/** True while a carpenter ant rages or dives: then it attacks. */
+export function isDiving(carpenter: Carpenter): boolean {
+  return carpenter.state === "rage" || carpenter.state === "diving";
+}
+
+/** True if one more carpenter ant may start a dive: only a few dive at the same time. */
+function mayDive(state: GameState): boolean {
+  let diving = 0;
+  for (const enemy of state.enemies) {
+    if (enemy.kind === "carpenter" && isDiving(enemy)) diving += 1;
+  }
+  return diving < CARPENTER.mostDiving;
+}
+
+/** A carpenter ant in its place opens its jaws and starts its dive. */
+function rage(state: GameState, carpenter: Carpenter): void {
+  setState(carpenter, "rage");
+  aimAt(carpenter, state.player);
+}
+
+/** A hit wakes a carpenter ant in its place: it dives at Seven. A dead one does not. */
+export function wakeCarpenter(state: GameState, carpenter: Carpenter): void {
+  if (carpenter.hitPoints <= 0 || carpenter.state !== "formation" || !mayDive(state)) return;
+  rage(state, carpenter);
+}
+
+/** Moves one carpenter ant for one tick. */
+export function moveCarpenter(state: GameState, carpenter: Carpenter, block: AntGroup): void {
+  const place = placeOf(block, carpenter, state.tick);
+  switch (carpenter.state) {
+    case "waiting":
+      if (carpenter.stateTicks < carpenter.delayTicks) return;
+      setState(carpenter, "entering");
+      enter(carpenter, block, place);
+      return;
+    case "entering":
+      enter(carpenter, block, place);
+      return;
+    case "formation":
+      carpenter.x = place.x;
+      carpenter.y = place.y;
+      if (
+        state.over === null &&
+        random(state) < TICK_SECONDS / CARPENTER.diveEverySeconds &&
+        mayDive(state)
+      ) {
+        rage(state, carpenter);
+      }
+      return;
+    case "rage":
+      // It holds its place and turns to Seven. At the end, its direction is fixed.
+      carpenter.x = place.x;
+      carpenter.y = place.y;
+      aimAt(carpenter, state.player);
+      if (carpenter.stateTicks >= ticksOf(CARPENTER.rageSeconds)) setState(carpenter, "diving");
+      return;
+    case "diving": {
+      const way = CARPENTER.diveSpeed * TICK_SECONDS;
+      carpenter.x += carpenter.aimX * way;
+      carpenter.y += carpenter.aimY * way;
+      const out =
+        Math.abs(carpenter.x) > FIELD.width / 2 + OUT_OF_FIELD ||
+        Math.abs(carpenter.y) > FIELD.height / 2 + OUT_OF_FIELD;
+      if (out) {
+        // It comes back from the top edge, over its place.
+        setState(carpenter, "returning");
+        carpenter.x = place.x;
+        carpenter.y = ABOVE_FIELD;
+        carpenter.prevX = carpenter.x;
+        carpenter.prevY = carpenter.y;
+      }
+      return;
+    }
+    case "returning": {
+      // Down from the top edge to its place: fast at first, slow at the end.
+      const returnTicks = ticksOf(CARPENTER.returnSeconds);
+      const rest = 1 - Math.min(carpenter.stateTicks / returnTicks, 1);
+      carpenter.x = place.x;
+      carpenter.y = ABOVE_FIELD + (place.y - ABOVE_FIELD) * (1 - rest * rest);
+      if (carpenter.stateTicks >= returnTicks) setState(carpenter, "formation");
+      return;
+    }
+  }
+}
+
+/** The way from the corner to the place, as the flying ants fly it. */
+function enter(carpenter: Carpenter, block: AntGroup, place: { x: number; y: number }): void {
+  const { point, arrived } = entryOf(block, carpenter, place);
+  carpenter.x = point.x;
+  carpenter.y = point.y;
+  if (arrived) setState(carpenter, "formation");
+}

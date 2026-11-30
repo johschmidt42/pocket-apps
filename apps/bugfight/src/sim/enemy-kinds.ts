@@ -1,6 +1,7 @@
 import type { EnemyKindName } from "../content/enemies.ts";
 import type { GroupOf } from "../content/waves.ts";
 import { addAnts, moveAnt } from "./ants.ts";
+import { addCarpenters, moveCarpenter, wakeCarpenter } from "./carpenters.ts";
 import {
   addBeetles,
   beetleDamage,
@@ -122,6 +123,23 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     startAttacks: null,
     shell: null,
     onHurt: null,
+    onDeath: null,
+    gasProof: null,
+    targetRadius: null,
+    damage: null,
+    sparks: null,
+    botWeapon: () => "own",
+  },
+  // The carpenter ant reuses the block of the flying ants (see `carpenters.ts`).
+  carpenter: {
+    add: addCarpenters,
+    move: moveCarpenter,
+    startAttacks: null,
+    shell: null,
+    // A hit wakes it: it dives at Seven.
+    onHurt: (state, carpenter) => {
+      wakeCarpenter(state, carpenter);
+    },
     onDeath: null,
     gasProof: null,
     targetRadius: null,

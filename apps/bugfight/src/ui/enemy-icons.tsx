@@ -58,39 +58,70 @@ function brow(d: string): ReactNode {
   return <path d={d} fill="none" stroke={OUTLINE} strokeWidth="1.7" strokeLinecap="round" />;
 }
 
-/** The flying ant: rust red, with a big round head, angry eyes, pale wings and a fat back part. */
-const ant = (
-  <>
-    {both(
-      <>
-        {limb("M17 20 L11 15.5 L7.5 17.5", "#8a3520")}
-        {limb("M17 22.5 L10 24 L7.5 28.5", "#8a3520")}
-        {limb("M18 25 L13.5 30.5 L13.5 35", "#8a3520")}
-        <ellipse
-          cx="10.5"
-          cy="17.5"
-          rx="7"
-          ry="3.2"
-          transform="rotate(-28 10.5 17.5)"
-          fill="#e3edf5"
-          fillOpacity="0.9"
-          stroke={OUTLINE}
-          strokeWidth="1.2"
-        />
-        {limb("M17.5 6.5 L15.5 2.5 L11.5 3", "#8a3520", 1.4)}
-      </>,
-    )}
-    <ellipse cx="20" cy="29.5" rx="6.8" ry="8" fill="#b04a2b" stroke={OUTLINE} strokeWidth="1.8" />
-    <ellipse cx="17.6" cy="26.5" rx="2" ry="3" fill="#d4704c" />
-    <ellipse cx="20" cy="21" rx="3.6" ry="3.4" fill="#7d2f1c" stroke={OUTLINE} strokeWidth="1.6" />
-    <circle cx="20" cy="12" r="7.4" fill="#b04a2b" stroke={OUTLINE} strokeWidth="1.8" />
-    {both(
-      <>
-        {eye(17.1, 12.2, 2.7)}
-        {brow("M13.8 8.4 L19.2 10.2")}
-      </>,
-    )}
-  </>
+/** The colors of an ant icon: the flying ant and the carpenter ant share the shape. */
+type AntColors = { body: string; shine: string; thorax: string; limbs: string };
+
+/** An ant from the front: a big round head, angry eyes, pale wings and a fat back part. */
+function antIcon(colors: AntColors, jaws: ReactNode = null): ReactNode {
+  return (
+    <>
+      {both(
+        <>
+          {limb("M17 20 L11 15.5 L7.5 17.5", colors.limbs)}
+          {limb("M17 22.5 L10 24 L7.5 28.5", colors.limbs)}
+          {limb("M18 25 L13.5 30.5 L13.5 35", colors.limbs)}
+          <ellipse
+            cx="10.5"
+            cy="17.5"
+            rx="7"
+            ry="3.2"
+            transform="rotate(-28 10.5 17.5)"
+            fill="#e3edf5"
+            fillOpacity="0.9"
+            stroke={OUTLINE}
+            strokeWidth="1.2"
+          />
+          {limb("M17.5 6.5 L15.5 2.5 L11.5 3", colors.limbs, 1.4)}
+        </>,
+      )}
+      <ellipse
+        cx="20"
+        cy="29.5"
+        rx="6.8"
+        ry="8"
+        fill={colors.body}
+        stroke={OUTLINE}
+        strokeWidth="1.8"
+      />
+      <ellipse cx="17.6" cy="26.5" rx="2" ry="3" fill={colors.shine} />
+      <ellipse
+        cx="20"
+        cy="21"
+        rx="3.6"
+        ry="3.4"
+        fill={colors.thorax}
+        stroke={OUTLINE}
+        strokeWidth="1.6"
+      />
+      <circle cx="20" cy="12" r="7.4" fill={colors.body} stroke={OUTLINE} strokeWidth="1.8" />
+      {jaws}
+      {both(
+        <>
+          {eye(17.1, 12.2, 2.7)}
+          {brow("M13.8 8.4 L19.2 10.2")}
+        </>,
+      )}
+    </>
+  );
+}
+
+/** The flying ant: rust red. */
+const ant = antIcon({ body: "#b04a2b", shine: "#d4704c", thorax: "#7d2f1c", limbs: "#8a3520" });
+
+/** The carpenter ant: black with a dark red middle part, and open jaws under its head. */
+const carpenter = antIcon(
+  { body: "#2d2b33", shine: "#5c5a68", thorax: "#7a2e22", limbs: "#4a4652" },
+  both(limb("M18 18.2 Q14.6 19.4 15.6 22.4", "#b9a48c", 1.4)),
 );
 
 /** The tiger mosquito from above: dark with white stripes, narrow wings, long legs and the light sting forward. */
@@ -471,6 +502,7 @@ const all = (
 /** The icon of each choice of the enemies, next to its name. */
 export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   ants: ant,
+  carpenters: carpenter,
   mosquitoes: mosquito,
   caterpillars: caterpillar,
   earwigs: earwig,

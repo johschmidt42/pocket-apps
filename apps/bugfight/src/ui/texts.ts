@@ -50,6 +50,7 @@ const ENGLISH = {
   /** The choice of the enemies on the setup screen of the demo: one kind, or all. */
   enemyChoiceNames: {
     ants: "Ants",
+    carpenters: "Carpenter Ants",
     mosquitoes: "Mosquitoes",
     caterpillars: "Caterpillars",
     earwigs: "Earwigs",
@@ -84,6 +85,7 @@ const ENGLISH = {
     seven: "Seven",
     spider: "Jumping Spider",
     ant: "Flying Ant",
+    carpenter: "Carpenter Ant",
     mosquito: "Tiger Mosquito",
     caterpillar: "Caterpillar",
     earwig: "Earwig",
@@ -101,6 +103,8 @@ const ENGLISH = {
     spider:
       "The mechanic of Seven. She sews armor from silk and ties new weapons to him with her threads.",
     ant: "Flies in a block with the others and spits drops of formic acid.",
+    carpenter:
+      "Black, big and tough. It does not spit. Hit it, and it opens its jaws and dives straight at Seven.",
     mosquito: "Aims at Seven in a squad, blinks, and stings in a straight line.",
     caterpillar: "Drifts down on a silk thread. Near Seven, it swells, blinks and bursts.",
     earwig:
@@ -150,6 +154,7 @@ const ENGLISH = {
     buzz: "Buzz",
     hunt: "Hunt",
     rage: "Rage",
+    plunge: "Dive",
     sit: "Sit",
     lower: "Descend",
     spin: "Spin",
@@ -250,6 +255,7 @@ const GERMAN: Texts = {
   enemies: "Gegner",
   enemyChoiceNames: {
     ants: "Ameisen",
+    carpenters: "Rossameisen",
     mosquitoes: "Mücken",
     caterpillars: "Raupen",
     earwigs: "Ohrwürmer",
@@ -281,6 +287,7 @@ const GERMAN: Texts = {
     seven: "Seven",
     spider: "Springspinne",
     ant: "Flugameise",
+    carpenter: "Rossameise",
     mosquito: "Tigermücke",
     caterpillar: "Raupe",
     earwig: "Ohrwurm",
@@ -297,6 +304,8 @@ const GERMAN: Texts = {
     spider:
       "Die Mechanikerin von Seven. Sie näht ihm Rüstung aus Seide und bindet neue Waffen mit ihren Fäden an ihn.",
     ant: "Fliegt mit den anderen im Block und spuckt Tropfen aus Ameisensäure.",
+    carpenter:
+      "Schwarz, groß und zäh. Sie spuckt nicht. Triff sie, und sie öffnet ihre Kiefer und stürzt sich direkt auf Seven.",
     mosquito: "Zielt im Trupp auf Seven, blinkt und sticht in gerader Linie zu.",
     caterpillar:
       "Schwebt an einem Seidenfaden herab. Nahe bei Seven schwillt sie an, blinkt und platzt.",
@@ -347,6 +356,7 @@ const GERMAN: Texts = {
     buzz: "Summen",
     hunt: "Jagen",
     rage: "Wut",
+    plunge: "Sturzflug",
     sit: "Sitzen",
     lower: "Abseilen",
     spin: "Spinnen",

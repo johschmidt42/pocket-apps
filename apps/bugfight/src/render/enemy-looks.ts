@@ -3,6 +3,7 @@ import { NEST, type EnemyKindName } from "../content/enemies.ts";
 import { ant } from "../models/ant.ts";
 import { beetle } from "../models/beetle.ts";
 import { bombardier } from "../models/bombardier.ts";
+import { carpenter } from "../models/carpenter.ts";
 import { caterpillar } from "../models/caterpillar.ts";
 import { earwig } from "../models/earwig.ts";
 import type { Figure, FigureInput } from "../models/model.ts";
@@ -87,6 +88,25 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     input: null,
     seenFromAbove: null,
     splinters: SPLINTERS,
+  },
+  carpenter: {
+    figure: carpenter,
+    motion: byState({
+      waiting: "hover",
+      entering: "enter",
+      formation: "hover",
+      rage: "rage",
+      diving: "plunge",
+      returning: "enter",
+    }),
+    attackMotions: ["rage", "plunge"],
+    input: null,
+    seenFromAbove: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 14,
+      colors: [new Color("#2d2b33"), new Color("#6e2a20"), new Color("#141318")],
+    },
   },
   mosquito: {
     figure: mosquito,

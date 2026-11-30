@@ -9,37 +9,67 @@ function cornerOf(side: Side): Point {
   return { x: side * (FIELD.width / 2 + 120), y: FIELD.height / 2 + 80 };
 }
 
-/** Adds the block of ants of a wave to the list. All wait out of the field. */
-export function addAnts(block: AntGroup, enemies: Enemy[]): void {
+/** A place in a block of ants, with its corner and its delay. */
+export type BlockStart = {
+  column: number;
+  row: number;
+  side: Side;
+  /** The place out of the field where it waits: its corner. */
+  corner: Point;
+  delayTicks: number;
+};
+
+/**
+ * The places of a block of ants, in the order of their start: row by row, and in each row the outer column first at
+ * each corner.
+ */
+export function blockStarts(block: AntGroup): BlockStart[] {
   const half = block.columns / 2;
+  const starts: BlockStart[] = [];
   for (let row = 0; row < block.rows; row++) {
     for (let column = 0; column < block.columns; column++) {
       const side = column < half ? -1 : 1;
       // The ants of one corner start row by row, the outer column first.
       const order = row * Math.ceil(half) + (side < 0 ? column : block.columns - 1 - column);
-      const corner = cornerOf(side);
-      enemies.push({
-        kind: "ant",
-        id: enemies.length + 1,
-        x: corner.x,
-        y: corner.y,
-        prevX: corner.x,
-        prevY: corner.y,
-        hitPoints: ANT.hitPoints,
-        state: "waiting",
-        stateTicks: 0,
+      starts.push({
         column,
         row,
         side,
+        corner: cornerOf(side),
         delayTicks: ticksOf(order * block.entryGapSeconds),
-        gasTicks: 0,
       });
     }
   }
+  return starts;
 }
 
+/** Adds the block of ants of a wave to the list. All wait out of the field. */
+export function addAnts(block: AntGroup, enemies: Enemy[]): void {
+  for (const { column, row, side, corner, delayTicks } of blockStarts(block)) {
+    enemies.push({
+      kind: "ant",
+      id: enemies.length + 1,
+      x: corner.x,
+      y: corner.y,
+      prevX: corner.x,
+      prevY: corner.y,
+      hitPoints: ANT.hitPoints,
+      state: "waiting",
+      stateTicks: 0,
+      column,
+      row,
+      side,
+      delayTicks,
+      gasTicks: 0,
+    });
+  }
+}
+
+/** An enemy that flies in a block as the ants: the flying ant and the carpenter ant. */
+type InBlock = { column: number; row: number; side: Side; stateTicks: number };
+
 /** The place of an ant in the block at a tick. The block moves to the left and to the right. */
-export function placeOf(block: AntGroup, ant: Ant, tick: number): Point {
+export function placeOf(block: AntGroup, ant: InBlock, tick: number): Point {
   const sway =
     Math.sin((2 * Math.PI * tick * TICK_SECONDS) / block.swaySeconds) * block.swayDistance;
   return {
@@ -52,7 +82,7 @@ export function placeOf(block: AntGroup, ant: Ant, tick: number): Point {
  * The way of an ant from the corner to the place: the ant dives down into the field, then it climbs to its place.
  * `part` goes from 0 (corner) to 1 (place). The way is a Bezier curve with two control points.
  */
-function entryPoint(ant: Ant, place: Point, part: number): Point {
+function entryPoint(ant: InBlock, place: Point, part: number): Point {
   const start = cornerOf(ant.side);
   const dive = { x: ant.side * 450, y: -480 };
   const climb = { x: place.x - ant.side * 150, y: place.y - 380 };
@@ -67,6 +97,21 @@ function entryPoint(ant: Ant, place: Point, part: number): Point {
   };
 }
 
+/**
+ * The point of an ant on its way from the corner to its place, in the state "entering". `arrived` is true at the end
+ * of the way: then the ant takes its place in the block.
+ */
+export function entryOf(
+  block: AntGroup,
+  ant: InBlock,
+  place: Point,
+): { point: Point; arrived: boolean } {
+  const entryTicks = ticksOf(block.entrySeconds);
+  // Fast at first, slow at the end.
+  const rest = 1 - Math.min(ant.stateTicks / entryTicks, 1);
+  return { point: entryPoint(ant, place, 1 - rest * rest), arrived: ant.stateTicks >= entryTicks };
+}
+
 /** Moves one ant for one tick. An ant in the formation can start to spit. */
 export function moveAnt(state: GameState, ant: Ant, block: AntGroup): void {
   const place = placeOf(block, ant, state.tick);
@@ -76,13 +121,10 @@ export function moveAnt(state: GameState, ant: Ant, block: AntGroup): void {
     setState(ant, "entering");
   }
   if (ant.state === "entering") {
-    const entryTicks = ticksOf(block.entrySeconds);
-    // Fast at first, slow at the end.
-    const rest = 1 - Math.min(ant.stateTicks / entryTicks, 1);
-    const point = entryPoint(ant, place, 1 - rest * rest);
+    const { point, arrived } = entryOf(block, ant, place);
     ant.x = point.x;
     ant.y = point.y;
-    if (ant.stateTicks >= entryTicks) setState(ant, "formation");
+    if (arrived) setState(ant, "formation");
     return;
   }
 

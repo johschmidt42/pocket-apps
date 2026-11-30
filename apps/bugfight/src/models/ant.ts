@@ -13,9 +13,10 @@ import {
 // The flying ant, the first enemy. It hangs upright in the air and shows its face to the player:
 // +y is up (its head), +z is to the camera (its face). It is about 63 field units wide with its wings.
 
-const RUST = "#b04a2b";
-const DARK_RUST = "#7d2f1c";
-const LEG = "#3a1a12";
+/** The colors of the body of the flying ant. The carpenter ant changes them. */
+export const RUST = "#b04a2b";
+export const DARK_RUST = "#7d2f1c";
+export const LEG = "#3a1a12";
 const EYE = "#fffdf2";
 const PUPIL = "#14141a";
 
@@ -158,8 +159,8 @@ const root: Part = {
   ],
 };
 
-/** The motion in the air. All other motions lie on top of it. */
-function hover(input: FigureInput, wingsPerSecond: number): Pose {
+/** The motion in the air. All other motions lie on top of it. The carpenter ant uses it too. */
+export function antHover(input: FigureInput, wingsPerSecond: number): Pose {
   const { time } = input;
   const [side] = input.lean;
   const [lookX, lookY] = input.look;
@@ -204,7 +205,7 @@ function pose(input: FigureInput): FigurePose {
       // The ant flies fast: it leans forward, beats its wings faster and pulls its legs back.
       return {
         parts: addPoses(
-          hover(input, 18),
+          antHover(input, 18),
           { body: { turn: [0.45, 0, 0] }, head: { turn: [-0.3, 0, 0] } },
           bothSides("shin-mid-right", { turn: [0, 0, 0.5] }),
           bothSides("shin-rear-right", { turn: [0, 0, 0.4] }),
@@ -234,7 +235,7 @@ function pose(input: FigureInput): FigurePose {
       );
       return {
         parts: addPoses(
-          hover(input, 13),
+          antHover(input, 13),
           {
             body: { move: [0, 2 * wind, 0] },
             head: { turn: [-0.45 * wind, 0, 0], grow: 1 + 0.12 * full },
@@ -249,7 +250,7 @@ function pose(input: FigureInput): FigurePose {
       const squash = 1 - ease(t / 0.25);
       return {
         parts: addPoses(
-          hover(input, 13),
+          antHover(input, 13),
           { body: { grow: [1 + 0.25 * squash, 1 - 0.2 * squash, 1] } },
           bothSides("eye-right", { grow: 1 + 0.3 * squash }),
         ),
@@ -269,7 +270,7 @@ function pose(input: FigureInput): FigurePose {
       const splay = ease(t / 0.2);
       return {
         parts: addPoses(
-          hover(input, 13),
+          antHover(input, 13),
           { body: { turn: [0, 0, t * 16], grow: size } },
           bothSides("leg-front-right", { turn: [0, 0, -0.8 * splay] }),
           bothSides("leg-mid-right", { turn: [0, 0, -0.8 * splay] }),
@@ -279,7 +280,7 @@ function pose(input: FigureInput): FigurePose {
       };
     }
     default:
-      return { parts: hover(input, 13), flash: 0 };
+      return { parts: antHover(input, 13), flash: 0 };
   }
 }
 

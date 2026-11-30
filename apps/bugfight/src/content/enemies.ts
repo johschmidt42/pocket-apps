@@ -5,6 +5,7 @@
  */
 export const ENEMY_KINDS = [
   "ant",
+  "carpenter",
   "mosquito",
   "caterpillar",
   "earwig",
@@ -61,6 +62,27 @@ export const ANT = {
     speed: 300,
     radius: 8,
   },
+};
+
+/**
+ * The carpenter ant ("Rossameise"): a black ant, larger and tougher than the flying ant. It flies in its own block, as
+ * the flying ants do, but it does not spit. A hit wakes it: it opens its jaws, aims at Seven and dives at him in a
+ * straight line. It also dives now and then on its own. After the dive, it comes back from the top edge to its place.
+ * All times are in seconds.
+ */
+export const CARPENTER = {
+  radius: 25,
+  hitPoints: 16,
+  /** It opens its jaws and turns to Seven for this time. Then its direction is fixed, and it dives. */
+  rageSeconds: 0.45,
+  /** The speed of the dive. Slower than a mosquito: the player sees it come and has time to move. */
+  diveSpeed: 620,
+  /** The way from the top edge back to its place. */
+  returnSeconds: 1.4,
+  /** One carpenter ant in the block dives on its own one time in this time, on average. */
+  diveEverySeconds: 24,
+  /** At most this many carpenter ants rage or dive at the same time. A hit on another one only hurts it. */
+  mostDiving: 3,
 };
 
 /** The squads of mosquitoes in a wave. They come in from the top edge and float in their squads. */
@@ -579,6 +601,7 @@ export const WEAVER = {
 
 const BODIES: Record<EnemyKindName, EnemyBody> = {
   ant: ANT,
+  carpenter: CARPENTER,
   mosquito: MOSQUITO,
   caterpillar: CATERPILLAR,
   earwig: EARWIG,

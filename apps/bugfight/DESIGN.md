@@ -698,6 +698,29 @@ The user asked for a spider that builds webs as cover. The name `spider` is the 
 - **The picture** (`src/render/web-view.ts`): all threads of all webs are one mesh of thin strips, made new in each picture: about 500 pieces per web. Each thread is cut into pieces of at most 16 units, and each piece belongs to a cell. The silk is a pale silver and partly transparent, and glints of sun run over it. The stones that stick in a web are one instanced mesh. Thus the webs need two draw calls, also on a computer without a graphics card.
 - **The bot** takes its primary weapon for a weaver. While a weaver lives, the weaver is its target: it shoots a hole into the web under the weaver and hits it through the hole, or while it climbs back. It keeps 110 units to the side of the target of each bite. It wins the wave with each primary weapon, with at most one hit, in about 11 to 20 seconds. A player that does nothing loses: the weavers bite him, and the ants spit.
 
+### Variants of a kind (built in version 16.0)
+
+The user asked for one or two variants of the known kinds, for example black ants or hornets. A variant must differ in play, not only in color: another attack, more danger, or another armor. The player must know it at a glance: by its color, its size or its shape.
+
+Decision: each variant is a kind of its own in the records (`ENEMY_KINDS`, `enemy-kinds.ts`, `enemy-looks.ts`), not a field `variant` in its model kind. A variant behaves differently, and a field would bring checks such as `if (variant === "black")` into the file of the model kind. As a kind of its own, the compiler asks for each part (the moves, the look, the bot, the texts, the icon), and the variant is one item of the enemy choice and one figure of the gallery.
+
+The pattern for the reuse:
+
+- **Sim:** the file of the model kind gives its shared steps as functions with numbers, and the variant calls them. Example: `ants.ts` gives `blockStarts()`, `placeOf()` and `entryOf()`, and `carpenters.ts` uses them for its own block. The variant adds only its own behavior.
+- **Numbers:** the variant has its own constant in `content/enemies.ts`. Its wave group can use the type of the model kind (the carpenter ants use `AntGroup`).
+- **Figure:** the variant takes the parts of the model figure with other colors (`recolorParts()` changes colors, `paintParts()` paints parts by name, both in `models/model.ts`). The names of the parts stay the same, so it can use the poses of the model figure (`antHover()`, `ant.pose`) and add its own motions.
+- **Icon:** the icon of the model kind is a function of its colors (`antIcon()` in `ui/enemy-icons.tsx`).
+
+### The carpenter ant (built in version 16.0)
+
+The first variant: the carpenter ant ("Rossameise"), a variant of the flying ant.
+
+- **The look:** black head and black back part, a dark red middle part, brown jaws, as the real carpenter ant. A quarter larger than the flying ant (radius 25 instead of 20). The black body shows on the dark garden by its pale wings and its white eyes.
+- **The block:** its own block, as the flying ants fly it: in from the two top corners, then left and right. It does not take places in the block of the flying ants. The choice "Carpenter Ants" ("Rossameisen") has 16 of them in 2 rows of 8.
+- **The attack:** it does not spit. A hit wakes it: it opens its jaws, shakes and turns to Seven for 0.45 second ("rage"). Then it dives at him in a straight line (620 units per second, slower than a mosquito), leaves the field, and comes back from the top edge to its place in 1.4 seconds. A carpenter ant in the block also dives on its own, one time in 24 seconds on average. At most 3 rage or dive at the same time: a hit on a fourth one only hurts it. Thus shooting wakes them: a weapon that hits many at once, as the gas or the beam, sends more of them.
+- **The toughness:** 16 hit points (the flying ant has 8).
+- **The bot** does not follow a carpenter ant that rages, dives or comes back: it only gets out of the line of a dive. While one rages, it still turns, so the bot waits for its dive. Without this, the bot with the gas flew up into the block after an ant that came back from the top edge.
+
 ### The choice of the enemies (built in version 6.0, larger in 7.0, 8.0 and 9.0)
 
 - For the demo, the setup screen has a choice: "Ants" (the block of 40), "Mosquitoes" (4 squads, 16 mosquitoes), "Caterpillars" (14, one after the other), "Earwigs" (6, 3 at each edge), "Rhino Beetles" (3 in a row; German "Nashornkäfer"), "Bombardiers" (4 in a row; German "Bombardierkäfer"), "Stink Bugs" (4; German "Stinkwanzen"), "Wasps" (one nest and 4 wasps; German "Wespen"), "Orb Weavers" (2 weavers with their webs and 12 ants behind them; German "Kreuzspinnen") and "All" (30 ants in 3 rows, 2 squads of mosquitoes over the block, 8 caterpillars, 2 earwigs and 1 beetle under the block, 2 bombardiers high over the squads). Version 6.0 had "Both" in place of "All".

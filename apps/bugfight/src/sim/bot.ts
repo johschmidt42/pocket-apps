@@ -3,6 +3,7 @@ import { CHESTNUT_ROCKET, type WeaponName } from "../content/weapons.ts";
 import { hasPlates } from "./beetles.ts";
 import { isFusing } from "./caterpillars.ts";
 import { isArmored, isOpenEarwig } from "./earwigs.ts";
+import { isDiving } from "./carpenters.ts";
 import { attacksInLine } from "./enemy-helpers.ts";
 import { simOf } from "./enemy-kinds.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
@@ -92,8 +93,12 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     if (player.gauges.spray.pressure < 0.12) resting = true;
     if (player.gauges.spray.pressure > 0.7) resting = false;
 
-    // The bot does not follow an earwig that sweeps across the field: it only gets out of its line.
-    const all = state.enemies.filter((enemy) => enemy.state !== "waiting" && !isOpenEarwig(enemy));
+    // The bot does not follow an earwig that sweeps across the field, or a carpenter ant out of its place: it only gets
+    // out of its line. A carpenter ant that comes back from the top edge is high up: the gas would lead the bot into
+    // the block.
+    const all = state.enemies.filter(
+      (enemy) => enemy.state !== "waiting" && !isOpenEarwig(enemy) && !isCarpenterAway(enemy),
+    );
     // The weavers first: their webs protect the others. The bot does not follow a weaver that bites.
     const weavers = all.filter((enemy) => enemy.kind === "weaver" && !isBiting(enemy));
     const targets = weavers.length > 0 ? weavers : all;
@@ -342,4 +347,9 @@ function awayFromStink(state: GameState, wantX: number, wantY: number): { x: num
     }
   }
   return best;
+}
+
+/** True for a carpenter ant that rages, dives or comes back to its place. */
+function isCarpenterAway(enemy: Enemy): boolean {
+  return enemy.kind === "carpenter" && (isDiving(enemy) || enemy.state === "returning");
 }

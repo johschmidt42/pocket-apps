@@ -17,6 +17,8 @@ import type {
  */
 export type Wave = {
   ants?: AntGroup;
+  /** The block of carpenter ants: a block as the one of the flying ants. */
+  carpenters?: AntGroup;
   mosquitoes?: MosquitoGroup;
   caterpillars?: CaterpillarGroup;
   earwigs?: EarwigGroup;
@@ -31,6 +33,7 @@ export type Wave = {
 /** The group of a wave that each kind of enemy reads. The nests and the wasps share one group. */
 export const GROUP_OF = {
   ant: "ants",
+  carpenter: "carpenters",
   mosquito: "mosquitoes",
   caterpillar: "caterpillars",
   earwig: "earwigs",
@@ -69,6 +72,7 @@ export const FIRST_WAVE: Wave = { ants: FIRST_ANTS };
 /** The enemies that the player can choose on the title screen of the demo. */
 export const ENEMY_CHOICES = [
   "ants",
+  "carpenters",
   "mosquitoes",
   "caterpillars",
   "earwigs",
@@ -85,6 +89,7 @@ export type EnemyChoice = (typeof ENEMY_CHOICES)[number];
 /** The kinds of enemies of each choice, in the order in which the title screen shows them. */
 export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
   ants: ["ant"],
+  carpenters: ["carpenter"],
   mosquitoes: ["mosquito"],
   caterpillars: ["caterpillar"],
   earwigs: ["earwig"],
@@ -99,6 +104,19 @@ export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
 /** The wave for each choice. */
 export const WAVES: Record<EnemyChoice, Wave> = {
   ants: FIRST_WAVE,
+  // 16 carpenter ants in 2 rows of 8. Fewer than the flying ants: each one is tougher, and a hit sends it at Seven.
+  carpenters: {
+    carpenters: {
+      ...FIRST_ANTS,
+      columns: 8,
+      rows: 2,
+      spacingX: 130,
+      spacingY: 95,
+      top: 320,
+      swayDistance: 160,
+      entryGapSeconds: 0.16,
+    },
+  },
   // 16 mosquitoes in 4 squads.
   mosquitoes: { mosquitoes: { squads: 4, top: 300 } },
   // 14 caterpillars, one after the other.

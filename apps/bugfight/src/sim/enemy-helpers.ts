@@ -1,5 +1,5 @@
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
-import type { Beetle, Enemy, Mosquito } from "./state.ts";
+import type { Beetle, Carpenter, Enemy, Mosquito } from "./state.ts";
 
 /** The helpers that all kinds of enemies use. Each kind has its own file: `ants.ts`, `mosquitoes.ts` and so on. */
 
@@ -22,12 +22,14 @@ export function ticksOf(seconds: number): number {
 }
 
 /**
- * True if the enemy blinks or attacks in a straight line: a mosquito that stings, or a beetle that rams. Its
- * direction is fixed then.
+ * True if the enemy blinks or attacks in a straight line: a mosquito that stings, a beetle that rams, or a carpenter
+ * ant that dives. Its direction is fixed then. (A carpenter ant that rages still turns to Seven: it is not in a line
+ * yet.)
  */
-export function attacksInLine(enemy: Enemy): enemy is Mosquito | Beetle {
+export function attacksInLine(enemy: Enemy): enemy is Mosquito | Beetle | Carpenter {
   if (enemy.kind === "mosquito") return enemy.state === "warning" || enemy.state === "diving";
   if (enemy.kind === "beetle") return enemy.state === "warning" || enemy.state === "ramming";
+  if (enemy.kind === "carpenter") return enemy.state === "diving";
   return false;
 }
 

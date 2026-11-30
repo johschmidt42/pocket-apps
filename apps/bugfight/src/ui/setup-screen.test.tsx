@@ -31,6 +31,7 @@ const CHOICES = {
   Special: ["Chestnut Rocket", "Silk Bomb"],
   Enemies: [
     "Ants",
+    "Carpenter Ants",
     "Mosquitoes",
     "Caterpillars",
     "Earwigs",

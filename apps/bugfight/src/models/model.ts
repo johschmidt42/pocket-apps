@@ -157,3 +157,31 @@ export function pair(part: Part): Part[] {
 export function partNames(part: Part): string[] {
   return [part.name, ...(part.parts ?? []).flatMap(partNames)];
 }
+
+/**
+ * A copy of a part and all its parts with other colors: each color that `colors` names takes its new color. A variant
+ * of a figure (for example the carpenter ant of the flying ant) uses it. The names of the parts stay the same, so the
+ * motions of the figure still work.
+ */
+export function recolorParts(part: Part, colors: Readonly<Record<string, string>>): Part {
+  const color = part.color === undefined ? undefined : (colors[part.color] ?? part.color);
+  return {
+    ...part,
+    ...(color === undefined ? {} : { color }),
+    ...(part.parts === undefined
+      ? {}
+      : { parts: part.parts.map((child) => recolorParts(child, colors)) }),
+  };
+}
+
+/** A copy of a part and all its parts, where each part that `byName` names takes its new color. */
+export function paintParts(part: Part, byName: Readonly<Record<string, string>>): Part {
+  const color = byName[part.name] ?? part.color;
+  return {
+    ...part,
+    ...(color === undefined ? {} : { color }),
+    ...(part.parts === undefined
+      ? {}
+      : { parts: part.parts.map((child) => paintParts(child, byName)) }),
+  };
+}
