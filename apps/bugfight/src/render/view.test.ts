@@ -35,8 +35,16 @@ import { webglViewFactory, type View } from "./view.ts";
 // jsdom has no WebGL. These fakes replace only the parts that talk to the GPU:
 // the renderer and the chain of effects after the render. All other objects are real three.js.
 const gpu = vi.hoisted(() => ({
-  renderers: [] as { domElement: HTMLCanvasElement; dispose: ReturnType<typeof vi.fn> }[],
-  composers: [] as { render: ReturnType<typeof vi.fn>; setSize: ReturnType<typeof vi.fn> }[],
+  renderers: [] as {
+    domElement: HTMLCanvasElement;
+    setPixelRatio: ReturnType<typeof vi.fn>;
+    dispose: ReturnType<typeof vi.fn>;
+  }[],
+  composers: [] as {
+    render: ReturnType<typeof vi.fn>;
+    setSize: ReturnType<typeof vi.fn>;
+    setPixelRatio: ReturnType<typeof vi.fn>;
+  }[],
   renderPasses: [] as { scene: Scene; camera: OrthographicCamera }[],
 }));
 
@@ -304,6 +312,21 @@ describe("the picture of the game", () => {
     view.dispose();
     expect(container).toBeEmptyDOMElement();
     expect(renderer.dispose).toHaveBeenCalledOnce();
+  });
+
+  it("draws with fewer pixels when many frames one after the other are slow", () => {
+    const { view } = createView();
+    const renderer = gpu.renderers.at(-1)!;
+    const composer = gpu.composers.at(-1)!;
+    // jsdom has a pixel ratio of 1. Each frame takes 200 milliseconds, as in software on a slow computer.
+    let now = 0;
+    vi.spyOn(performance, "now").mockImplementation(() => (now += 200));
+    for (let frame = 0; frame < 10; frame++) view.draw();
+    expect(renderer.setPixelRatio).toHaveBeenLastCalledWith(1);
+    view.draw();
+    expect(renderer.setPixelRatio).toHaveBeenLastCalledWith(0.75);
+    expect(composer.setPixelRatio).toHaveBeenLastCalledWith(0.75);
+    view.dispose();
   });
 
   it("shows Seven at the place of the sim, with his 7 spots and his weapon on his back", () => {

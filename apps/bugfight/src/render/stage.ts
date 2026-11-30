@@ -11,6 +11,7 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { FIELD } from "../sim/field.ts";
+import { createResolution, nextResolution } from "./resolution.ts";
 
 /** The canvas, the camera and the scene. The picture always has the shape of the field (16:9). */
 export type Stage = {
@@ -56,11 +57,12 @@ export const GLOW = 3;
  * Puts a canvas into `container` and keeps it as large as possible with the shape of the field.
  * The camera has no perspective and looks straight at the field: one field unit has the same size at each place.
  * After the picture, a glow effect (bloom) adds light around all that is brighter than white.
+ * On a slow computer, the picture gets fewer pixels (see `resolution.ts`). Its size on the page stays the same.
  */
 export function createStage(container: HTMLElement): Stage {
   const renderer = new WebGLRenderer({ antialias: true });
-  const pixelRatio = Math.min(window.devicePixelRatio, 2);
-  renderer.setPixelRatio(pixelRatio);
+  const fullPixelRatio = Math.min(window.devicePixelRatio, 2);
+  renderer.setPixelRatio(fullPixelRatio);
   const canvas = renderer.domElement;
   container.append(canvas);
 
@@ -78,7 +80,7 @@ export function createStage(container: HTMLElement): Stage {
   // The picture keeps values over 1 (brighter than white) until the glow effect used them.
   const target = new WebGLRenderTarget(1, 1, { samples: 4, type: HalfFloatType });
   const composer = new EffectComposer(renderer, target);
-  composer.setPixelRatio(pixelRatio);
+  composer.setPixelRatio(fullPixelRatio);
   composer.addPass(new RenderPass(scene, camera));
   // Strength 0.55, radius 0.5, and only colors over 1 glow.
   const bloom = new UnrealBloomPass(new Vector2(1, 1), 0.55, 0.5, 1);
@@ -99,6 +101,24 @@ export function createStage(container: HTMLElement): Stage {
   observer.observe(container);
   fit();
 
+  let resolution = createResolution();
+  /** The time of the last picture, in milliseconds. `null` before the first picture. */
+  let lastRender: number | null = null;
+  /** Measures the time from the last picture. After many slow or fast frames, it changes the pixels. */
+  const measure = () => {
+    const now = performance.now();
+    if (lastRender !== null) {
+      const next = nextResolution(resolution, now - lastRender);
+      if (next.factor !== resolution.factor) {
+        renderer.setPixelRatio(fullPixelRatio * next.factor);
+        composer.setPixelRatio(fullPixelRatio * next.factor);
+        fit();
+      }
+      resolution = next;
+    }
+    lastRender = now;
+  };
+
   return {
     scene,
     canvas,
@@ -107,6 +127,7 @@ export function createStage(container: HTMLElement): Stage {
       camera.position.y = y;
     },
     render: () => {
+      measure();
       composer.render();
     },
     dispose() {
