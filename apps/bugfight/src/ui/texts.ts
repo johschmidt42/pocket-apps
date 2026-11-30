@@ -1,5 +1,6 @@
 import type { Language } from "@pocket-apps/core/language";
 import { createContext, useContext } from "react";
+import type { SceneName } from "../content/scenes.ts";
 
 /** The numbers of stones in one shot that have a name. */
 export type ShotStones = 2 | 3 | 4;
@@ -154,10 +155,13 @@ const ENGLISH = {
     hit: "Hit",
     death: "Death",
   }),
-  sceneGarden: "Garden",
-  scenePond: "Pond",
-  sceneSunflowers: "Sunflowers",
-  sceneNight: "Night",
+  /** The names of the locations. Each scene needs a name. */
+  sceneNames: {
+    garden: "Garden",
+    pond: "Pond",
+    sunflowers: "Sunflowers",
+    night: "Night",
+  } satisfies Record<SceneName, string>,
   controls:
     "Mouse: fly · Left click: fire · Right click or F: special · Wheel, 1 or 2: switch weapon · Esc: pause",
   pause: "Paused",
@@ -343,10 +347,7 @@ const GERMAN: Texts = {
     hit: "Treffer",
     death: "Tod",
   },
-  sceneGarden: "Garten",
-  scenePond: "Teich",
-  sceneSunflowers: "Sonnenblumen",
-  sceneNight: "Nacht",
+  sceneNames: { garden: "Garten", pond: "Teich", sunflowers: "Sonnenblumen", night: "Nacht" },
   controls:
     "Maus: fliegen · Links: Waffe · Rechts oder F: Spezial · Mausrad, 1 oder 2: Waffe wechseln · Esc: Pause",
   pause: "Pause",

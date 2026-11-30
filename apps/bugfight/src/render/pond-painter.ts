@@ -1,3 +1,6 @@
+import { Color } from "three";
+import { DAY_LIGHTS } from "./lights.ts";
+import { DAY_DUST, type SceneArt } from "./scene-art.ts";
 import {
   createSheet,
   drawMoved,
@@ -51,7 +54,7 @@ const WATER = hsl(184, 36, 13);
  * The far layer: the deep water with its light and dark areas, plants under the water,
  * wide rays of light and the pale reflection of the sky. It is soft, because it is far.
  */
-export function paintWater(random: () => number): Painting {
+function paintWater(random: () => number): Painting {
   const tile = 1600;
 
   // First the large areas of color, small and blurred: deep places are darker and bluer, shallow places greener.
@@ -333,7 +336,7 @@ function paintAlgae(sheet: Sheet, random: () => number, center: Point, size: num
  * Each pad casts a soft shade on the water. The first version also had ripples and the dents of water striders:
  * their perfect round rings looked foreign (the user's remark).
  */
-export function paintSurface(random: () => number): Painting {
+function paintSurface(random: () => number): Painting {
   const tile = 1600;
   const low = createSheet(2048, 2048, tile);
   const high = createSheet(2048, 2048, tile);
@@ -367,7 +370,7 @@ export function paintSurface(random: () => number): Painting {
  * The near layer: reeds and rushes that lean into the picture from the left and the right edge.
  * They are dark and a little out of focus, because they are nearer to the camera than the surface.
  */
-export function paintReeds(random: () => number): Painting {
+function paintReeds(random: () => number): Painting {
   const tile = 3200;
   const sheet = createSheet(512, 1024, tile);
   const { context } = sheet;
@@ -417,7 +420,7 @@ export function paintReeds(random: () => number): Painting {
  * Shapes very near to the camera, far out of focus: large dark lily pads and reed leaves at the left
  * and the right edge. They pass fast, which gives the picture depth.
  */
-export function paintPondBlur(random: () => number): Painting {
+function paintPondBlur(random: () => number): Painting {
   const tile = 4000;
   const sheet = createSheet(256, 512, tile);
   const { context } = sheet;
@@ -450,3 +453,17 @@ export function paintPondBlur(random: () => number): Painting {
   }
   return { canvas: soften(sheet, 4), tile };
 }
+
+/**
+ * The pond: the deep water, the lily pads on the surface, the reeds at the edges and blurred pads and leaves.
+ * The deep water is farther from the surface than the lawn is from the plants: it moves slower.
+ */
+export const POND_ART: SceneArt = {
+  ground: { paint: paintWater, speed: 24 },
+  plants: paintSurface,
+  near: paintReeds,
+  blur: paintPondBlur,
+  haze: new Color(0.016, 0.07, 0.075),
+  lights: DAY_LIGHTS,
+  dust: DAY_DUST,
+};

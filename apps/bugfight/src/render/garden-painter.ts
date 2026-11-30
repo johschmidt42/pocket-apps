@@ -1,3 +1,6 @@
+import { Color } from "three";
+import { DAY_LIGHTS } from "./lights.ts";
+import { DAY_DUST, type SceneArt } from "./scene-art.ts";
 import {
   createSheet,
   drawMoved,
@@ -89,7 +92,7 @@ function paintLight(random: () => number, tile: number): HTMLCanvasElement {
  * The far layer: the lawn as short strokes of a brush, a path of earth with flat stones,
  * small flowers far below, and the light of the sun. It is soft, because it is far from the camera.
  */
-export function paintGround(random: () => number): Painting {
+function paintGround(random: () => number): Painting {
   const tile = 1600;
 
   // First the large areas of color, small and blurred: each part of the lawn gets its own green.
@@ -426,7 +429,7 @@ function paintClover(
  * and, on top of them, high plants (tufts of long grass, flowers). It is the sharp layer.
  * The ground shows between the plants. Each plant casts a soft shade to the bottom right.
  */
-export function paintPlants(random: () => number): Painting {
+function paintPlants(random: () => number): Painting {
   const tile = 1600;
   const low = createSheet(2048, 2048, tile);
   const high = createSheet(2048, 2048, tile);
@@ -493,7 +496,7 @@ export function paintPlants(random: () => number): Painting {
  * The near layer: long blades and broad leaves that reach into the picture from the left and the right edge.
  * They are dark and a little out of focus, because they are nearer to the camera than the plants.
  */
-export function paintNear(random: () => number): Painting {
+function paintNear(random: () => number): Painting {
   const tile = 3200;
   const sheet = createSheet(512, 1024, tile);
   const { context } = sheet;
@@ -550,6 +553,17 @@ export function paintNear(random: () => number): Painting {
  * Leaves very near to the camera, far out of focus: large dark shapes at the left and the right edge.
  * They pass fast, which gives the picture depth.
  */
-export function paintBlur(random: () => number): Painting {
+function paintBlur(random: () => number): Painting {
   return paintBlurLeaves(random, hsl(150, 45, 5, 0.62));
 }
+
+/** The garden by day: the lawn with its path, the plants, the dark blades at the edges and large blurred leaves. */
+export const GARDEN_ART: SceneArt = {
+  ground: { paint: paintGround, speed: 30 },
+  plants: paintPlants,
+  near: paintNear,
+  blur: paintBlur,
+  haze: new Color(0.024, 0.1, 0.055),
+  lights: DAY_LIGHTS,
+  dust: DAY_DUST,
+};

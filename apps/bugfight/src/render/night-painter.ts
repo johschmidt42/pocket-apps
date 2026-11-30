@@ -1,3 +1,6 @@
+import { Color } from "three";
+import type { SceneLights } from "./lights.ts";
+import type { SceneArt } from "./scene-art.ts";
 import {
   createSheet,
   drawMoved,
@@ -136,7 +139,7 @@ function paintMoonlight(random: () => number): HTMLCanvasElement {
  * The far layer: the lawn at night as short strokes of a brush, a row of stepping stones at the right,
  * small pale flowers far below, and the shade of the trees. It is soft, because it is far from the camera.
  */
-export function paintLawn(random: () => number): Painting {
+function paintLawn(random: () => number): Painting {
   // First the large areas of color, small and blurred: each part of the lawn gets its own dark tone.
   const under = createSheet(256, 256, TILE);
   under.context.fillStyle = LAWN;
@@ -672,7 +675,7 @@ function paintLantern(sheet: Sheet, random: () => number, lantern: Lantern): voi
  * are at the sides of the field: the middle stays calm for the fight. Each plant casts a soft shade to the
  * bottom right.
  */
-export function paintNightPlants(random: () => number): Painting {
+function paintNightPlants(random: () => number): Painting {
   const low = createSheet(2048, 2048, TILE);
   const high = createSheet(2048, 2048, TILE);
   const anywhere = (): Point => ({ x: random() * WIDTH, y: random() * TILE });
@@ -761,7 +764,7 @@ export function paintNightPlants(random: () => number): Painting {
  * the right edge. They are nearly black and a little out of focus, because they are nearer to the camera than
  * the plants. The edge that faces the moon has a thin silver rim.
  */
-export function paintNightNear(random: () => number): Painting {
+function paintNightNear(random: () => number): Painting {
   const tile = 3200;
   const sheet = createSheet(512, 1024, tile);
   const { context } = sheet;
@@ -832,6 +835,37 @@ export function paintNightNear(random: () => number): Painting {
  * Leaves very near to the camera, far out of focus: large violet black shapes at the left and the right edge.
  * They pass fast, which gives the picture depth.
  */
-export function paintNightBlur(random: () => number): Painting {
+function paintNightBlur(random: () => number): Painting {
   return paintBlurLeaves(random, hsl(264, 40, 3.5, 0.62));
 }
+
+/**
+ * The light of a night in the garden. The moon is where the sun is by day, and its light is a cool silver.
+ * The lantern of the garden is low at the right and a little behind the figures. Thus only the right edge of
+ * a figure gets its full light: a warm rim on the side that the moon does not light. The light from all sides
+ * is violet and nearly as strong as by day: only the background is dark, the figures stay easy to read.
+ * For each of red, green and blue, the sum of the three lights is less than the sum of the lights of the day.
+ * Thus no surface is brighter than by day, and no figure starts to glow.
+ */
+export const NIGHT_LIGHTS: SceneLights = {
+  beams: [
+    { color: "#dfe6ff", strength: 1.9, from: [-0.6, 0.8, 1] },
+    { color: "#ffb066", strength: 1, from: [1, -0.3, -0.35] },
+  ],
+  around: { color: "#c9c2ff", strength: 0.85 },
+};
+
+/**
+ * The garden at night: the same lawn as by day, in the light of the moon, with the lantern and its pool of light.
+ * On the dark ground, a dot of dust shows much more than by day: the dots are fainter here,
+ * so that they do not look like things to collect.
+ */
+export const NIGHT_ART: SceneArt = {
+  ground: { paint: paintLawn, speed: 30 },
+  plants: paintNightPlants,
+  near: paintNightNear,
+  blur: paintNightBlur,
+  haze: new Color(0.024, 0.012, 0.04),
+  lights: NIGHT_LIGHTS,
+  dust: 0.1,
+};

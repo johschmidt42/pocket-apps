@@ -4,7 +4,7 @@ import { useTexts } from "./texts.ts";
 import { SCENE_ICONS } from "./scene-icons.tsx";
 
 /**
- * The choice of the location on the setup screen: the garden, the pond, the sunflower field or the garden at night,
+ * The choice of the location on the setup screen: all scenes of `content/scenes.ts`, each with its name and its icon,
  * in one row. The background changes at once.
  */
 export function SceneChoice({
@@ -19,12 +19,7 @@ export function SceneChoice({
     <MenuChoice
       label={texts.location}
       choices={SCENES}
-      names={{
-        garden: texts.sceneGarden,
-        pond: texts.scenePond,
-        sunflowers: texts.sceneSunflowers,
-        night: texts.sceneNight,
-      }}
+      names={texts.sceneNames}
       icons={SCENE_ICONS}
       columns="4-fit"
       value={scene}

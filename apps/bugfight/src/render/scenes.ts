@@ -1,0 +1,17 @@
+import type { SceneName } from "../content/scenes.ts";
+import { GARDEN_ART } from "./garden-painter.ts";
+import { NIGHT_ART } from "./night-painter.ts";
+import { POND_ART } from "./pond-painter.ts";
+import type { SceneArt } from "./scene-art.ts";
+import { SUNFLOWER_ART } from "./sunflower-painter.ts";
+
+/**
+ * The picture of each scene. A new scene in `content/scenes.ts` needs one entry here: the compiler asks for it.
+ * The painter of the scene gives the entry, for example `GARDEN_ART` of `garden-painter.ts`.
+ */
+export const SCENE_ARTS: Record<SceneName, SceneArt> = {
+  garden: GARDEN_ART,
+  pond: POND_ART,
+  sunflowers: SUNFLOWER_ART,
+  night: NIGHT_ART,
+};

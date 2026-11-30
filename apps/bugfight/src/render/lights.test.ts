@@ -1,6 +1,7 @@
 import { AmbientLight, Color, DirectionalLight, type Light } from "three";
 import { describe, expect, it } from "vitest";
-import { createLights, DAY_LIGHTS, NIGHT_LIGHTS, type SceneLights } from "./lights.ts";
+import { createLights, DAY_LIGHTS, type SceneLights } from "./lights.ts";
+import { NIGHT_LIGHTS } from "./night-painter.ts";
 
 /** The most light that a surface can get from a set of lights, as red, green and blue: all lights at full strength. */
 function mostLight(lights: SceneLights): [number, number, number] {
