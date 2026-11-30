@@ -177,12 +177,18 @@ describe("Workout Timer", () => {
     clock.time = LEAD_IN_MS + 3_725_000;
 
     expect(await screen.findByText("1:02:05")).toHaveAttribute("role", "timer");
+    // Without a time cap, there is no time left to show.
+    expect(screen.queryByText(/^noch/)).not.toBeInTheDocument();
   });
 
-  it("stops For Time at the time cap", async () => {
+  it("shows the time left and stops For Time at the time cap", async () => {
     const { clock, user } = setup();
     await setInput(user, "Time Cap in Minuten", "1");
     await user.click(screen.getByRole("button", { name: "Start" }));
+
+    clock.time = LEAD_IN_MS + 15_000;
+    await expectClock("0:15");
+    expect(screen.getByText("noch 0:45")).toBeInTheDocument();
 
     clock.time = LEAD_IN_MS + 61_000;
 
@@ -190,14 +196,16 @@ describe("Workout Timer", () => {
     expect(screen.getByText("1:00")).toBeInTheDocument();
   });
 
-  it("counts AMRAP down and does not count a pause", async () => {
+  it("counts AMRAP down, shows the time since the start and does not count a pause", async () => {
     const { clock, sound, user } = setup();
     await chooseMode(user, "AMRAP");
     await setInput(user, "Dauer in Minuten", "1");
     await user.click(screen.getByRole("button", { name: "Start" }));
 
+    expect(screen.queryByText(/vorbei$/)).not.toBeInTheDocument();
     clock.time = LEAD_IN_MS + 10_000;
     await expectClock("0:50");
+    expect(screen.getByText("0:10 vorbei")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Pause" }));
     expect(screen.getByRole("heading", { name: "Pausiert" })).toBeInTheDocument();

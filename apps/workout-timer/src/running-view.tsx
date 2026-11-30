@@ -62,6 +62,7 @@ export function RunningView({
   const { segment } = position;
   const phase: RingPhase = paused ? "paused" : segment.kind;
   const clock = clockText(config, position);
+  const secondClock = secondClockText(config, position);
   // For Time ends with "Fertig": it gets the large button in the middle.
   const forTime = config.mode === "for-time";
 
@@ -84,6 +85,9 @@ export function RunningView({
               {clock}
             </p>
           </div>
+          {secondClock !== null && (
+            <p className="text-sm font-medium text-muted-foreground tabular-nums">{secondClock}</p>
+          )}
           {segment.round !== null && timeline.rounds !== null && (
             <p className="text-sm text-muted-foreground">
               Runde {segment.round} von {timeline.rounds}
@@ -200,6 +204,20 @@ function clockText(config: TimerConfig, position: Position): string {
     return formatClock(Math.floor(inSegmentMs / 1000));
   }
   return formatClock(Math.ceil(leftMs / 1000));
+}
+
+/**
+ * The other time, small below the clock: For Time with a time cap shows the time left, AMRAP
+ * shows the time since the start. `null` for the lead-in and for the other modes.
+ */
+function secondClockText(config: TimerConfig, position: Position): string | null {
+  const { segment, inSegmentMs, leftMs } = position;
+  if (segment.kind === "lead-in") return null;
+  if (config.mode === "for-time" && leftMs !== null) {
+    return `noch ${formatClock(Math.ceil(leftMs / 1000))}`;
+  }
+  if (config.mode === "amrap") return `${formatClock(Math.floor(inSegmentMs / 1000))} vorbei`;
+  return null;
 }
 
 /** The lead-in number is huge. From one hour, "h:mm:ss" needs a smaller font for 320 px. */
