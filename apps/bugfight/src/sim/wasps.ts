@@ -174,11 +174,14 @@ function speedUp(wasp: Wasp): number {
   return wasp.angry ? WASP.angrySpeedUp : 1;
 }
 
+/** Something that flies in the direction of its head: a wasp or a hornet. The hornet uses the flight of the wasp. */
+export type Flier = { x: number; y: number; aimX: number; aimY: number };
+
 /**
  * Turns the direction of the wasp to a point, by at most `most` radians. A wasp cannot turn on the spot: this is its
  * weakness.
  */
-function steer(wasp: Wasp, point: Point, most: number): void {
+export function steer(wasp: Flier, point: Point, most: number): void {
   const now = Math.atan2(wasp.aimY, wasp.aimX);
   const wanted = Math.atan2(point.y - wasp.y, point.x - wasp.x);
   const gap = Math.atan2(Math.sin(wanted - now), Math.cos(wanted - now));
@@ -186,14 +189,14 @@ function steer(wasp: Wasp, point: Point, most: number): void {
 }
 
 /** Turns the direction of the wasp by this angle (radians). A positive angle turns to the left. */
-function turn(wasp: Wasp, angle: number): void {
+export function turn(wasp: Flier, angle: number): void {
   const next = Math.atan2(wasp.aimY, wasp.aimX) + angle;
   wasp.aimX = Math.cos(next);
   wasp.aimY = Math.sin(next);
 }
 
 /** Turns the head of the wasp straight to a point. */
-function face(wasp: Wasp, point: Point): void {
+export function face(wasp: Flier, point: Point): void {
   const dx = point.x - wasp.x;
   const dy = point.y - wasp.y;
   const length = Math.hypot(dx, dy);
@@ -203,7 +206,7 @@ function face(wasp: Wasp, point: Point): void {
 }
 
 /** Moves the wasp forward, in its direction. It never flies more than `WASP.edgeOut` out of the field. */
-function fly(wasp: Wasp, speed: number): void {
+export function fly(wasp: Flier, speed: number): void {
   const mostX = FIELD.width / 2 + WASP.edgeOut;
   const mostY = FIELD.height / 2 + WASP.edgeOut;
   wasp.x = Math.min(Math.max(wasp.x + wasp.aimX * speed * TICK_SECONDS, -mostX), mostX);
@@ -211,7 +214,7 @@ function fly(wasp: Wasp, speed: number): void {
 }
 
 /** True if the wasp is out of the field, or near an edge on its way out. */
-function leavesField(wasp: Wasp): boolean {
+export function leavesField(wasp: Flier): boolean {
   const outX = Math.abs(wasp.x) > FIELD.width / 2;
   const outY = Math.abs(wasp.y) > FIELD.height / 2;
   const nearX = Math.abs(wasp.x) > FIELD.width / 2 - WASP.edgeTurn && wasp.aimX * wasp.x > 0;

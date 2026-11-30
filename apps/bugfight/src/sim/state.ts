@@ -467,6 +467,27 @@ export type Wasp = EnemyBase & {
   aimY: number;
 };
 
+/** A hornet: a variant of the wasp that hunts alone. */
+export type Hornet = EnemyBase & {
+  kind: "hornet";
+  /**
+   * - "waiting": over the field, before its start.
+   * - "patrolling": it flies to its station and patrols around it.
+   * - "buzzing": it holds still, buzzes and blinks, and turns to Seven. Then it hunts.
+   * - "hunting": one pass: it flies at Seven on a curve, and turns to him, but only slowly.
+   * - "turning": between two passes: it brakes and turns back to Seven, fast.
+   * - "returning": after its last pass, it flies back to its station.
+   */
+  state: "waiting" | "patrolling" | "buzzing" | "hunting" | "turning" | "returning";
+  /** Its station, in the row of the stations. */
+  slot: number;
+  /** The passes that are left in this attack. */
+  passes: number;
+  /** The direction of its flight and of its head: a vector of length 1. The view turns the figure to it. */
+  aimX: number;
+  aimY: number;
+};
+
 /** An orb weaver: a garden spider. It spins a web that is cover, sits in it, bites and mends. */
 export type Weaver = EnemyBase & {
   kind: "weaver";
@@ -545,6 +566,7 @@ export type Enemy =
   | Stinkbug
   | Nest
   | Wasp
+  | Hornet
   | Weaver;
 
 /**
@@ -564,6 +586,8 @@ export type Attacks = {
   stinkbug: Countdown;
   /** After `ticks`, the wasp that rested longest in the swarm buzzes. */
   wasp: Countdown;
+  /** After `ticks`, the hornet that patrolled longest buzzes. */
+  hornet: Countdown;
   /** After `ticks`, the next weaver can bite. */
   weaver: Countdown;
 };

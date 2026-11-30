@@ -19,13 +19,14 @@ import {
 // middle; a black thorax with yellow lines; a yellow face with dark eyes; narrow amber wings that lie folded along
 // the body; long yellow legs.
 
-const YELLOW = "#ffc61a";
-const BLACK = "#1c1a20";
-const LEG = "#f0b21c";
+/** The colors of the body of the wasp. The hornet changes them. */
+export const YELLOW = "#ffc61a";
+export const BLACK = "#1c1a20";
+export const LEG = "#f0b21c";
 const JAW = "#4a2c12";
 const STING = "#35262b";
 const GLINT = "#fffbe0";
-const WING = "#c98f3c";
+export const WING = "#c98f3c";
 const EYE = "#2b1b14";
 const RAGE = "#ff3a1c";
 

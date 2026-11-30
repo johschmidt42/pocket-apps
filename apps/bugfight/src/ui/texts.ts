@@ -58,6 +58,7 @@ const ENGLISH = {
     bombardiers: "Bombardiers",
     stinkbugs: "Stink Bugs",
     wasps: "Wasps",
+    hornets: "Hornets",
     weavers: "Orb Weavers",
     all: "All",
   } satisfies Record<EnemyChoice, string>,
@@ -94,6 +95,7 @@ const ENGLISH = {
     stinkbug: "Stink Bug",
     wasp: "Wasp",
     nest: "Wasp Nest",
+    hornet: "Hornet",
     weaver: "Orb Weaver",
   }),
   /** What each figure does, in one or two sentences. */
@@ -116,6 +118,8 @@ const ENGLISH = {
       "Pumps itself up and lobs stink bombs at Seven. Its clouds stay. Even dead, it leaves a big cloud.",
     wasp: "Swarms around its nest. It buzzes, then hunts Seven on a curve. A hook to the side makes it fly past.",
     nest: "Paper in layers. A wasp crawls out every few seconds. Break it, and its wasps go into a rage.",
+    hornet:
+      "Big, brown and gold, and tough. It hunts alone and does not give up: it turns and comes back, three times. Its sting costs two spots.",
     weaver:
       "Spins a web that catches your stones. When you are under it, it drops and bites. It mends each hole, and then it is open to hits.",
   }),
@@ -263,6 +267,7 @@ const GERMAN: Texts = {
     bombardiers: "Bombardierkäfer",
     stinkbugs: "Stinkwanzen",
     wasps: "Wespen",
+    hornets: "Hornissen",
     weavers: "Kreuzspinnen",
     all: "Alle",
   },
@@ -296,6 +301,7 @@ const GERMAN: Texts = {
     stinkbug: "Stinkwanze",
     wasp: "Wespe",
     nest: "Wespennest",
+    hornet: "Hornisse",
     weaver: "Kreuzspinne",
   },
   figureInfos: {
@@ -319,6 +325,8 @@ const GERMAN: Texts = {
       "Pumpt sich auf und wirft Stinkbomben auf Seven. Ihre Wolken bleiben. Noch tot hinterlässt sie eine große Wolke.",
     wasp: "Schwärmt um ihr Nest. Sie summt und jagt Seven dann im Bogen. Ein Haken zur Seite lässt sie vorbeifliegen.",
     nest: "Papier in Schichten. Alle paar Sekunden kriecht eine Wespe heraus. Zerstörst du es, werden seine Wespen rasend.",
+    hornet:
+      "Groß, braun und golden, und zäh. Sie jagt allein und gibt nicht auf: Sie wendet und kommt zurück, dreimal. Ihr Stich kostet zwei Punkte.",
     weaver:
       "Spinnt ein Netz, das deine Kerne fängt. Bist du unter ihr, lässt sie sich fallen und beißt. Sie flickt jedes Loch, und dann ist sie offen für Treffer.",
   },

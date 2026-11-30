@@ -1,7 +1,8 @@
-import { NEST, WASP } from "../content/enemies.ts";
+import { HORNET, NEST, WASP } from "../content/enemies.ts";
 import type { Point } from "./enemy-helpers.ts";
 import { FIELD } from "./field.ts";
-import { PLAYER_MARGIN, type GameState, type Wasp } from "./state.ts";
+import { isHornetHunting } from "./hornets.ts";
+import { PLAYER_MARGIN, type GameState, type Hornet, type Wasp } from "./state.ts";
 import { isHunting } from "./wasps.ts";
 
 /**
@@ -29,8 +30,12 @@ const PLAN_WEIGHT = 10;
 
 type Ghost = { x: number; y: number; angle: number; speed: number; turn: number; homes: boolean };
 
-/** A copy of a wasp for the look ahead. A wasp that hunts turns to the bot. A wasp in its loop flies straight on. */
-function ghostOf(wasp: Wasp): Ghost {
+/**
+ * A copy of a wasp or a hornet for the look ahead. A wasp that hunts turns to the bot. A wasp in its loop flies
+ * straight on. A hornet turns to the bot in a pass and, faster, between two passes.
+ */
+function ghostOf(wasp: Wasp | Hornet): Ghost {
+  if (wasp.kind === "hornet") return hornetGhostOf(wasp);
   const speedUp = wasp.angry ? WASP.angrySpeedUp : 1;
   const hunting = wasp.state === "hunting";
   return {
@@ -41,6 +46,37 @@ function ghostOf(wasp: Wasp): Ghost {
     turn: WASP.turnSpeed * speedUp,
     homes: hunting,
   };
+}
+
+/** A copy of a hornet for the look ahead. */
+function hornetGhostOf(hornet: Hornet): Ghost {
+  const angle = Math.atan2(hornet.aimY, hornet.aimX);
+  const { x, y } = hornet;
+  switch (hornet.state) {
+    case "turning":
+      return {
+        x,
+        y,
+        angle,
+        speed: HORNET.turnFlySpeed,
+        turn: HORNET.turnSpeed * HORNET.turnSpeedUp,
+        homes: true,
+      };
+    case "returning":
+      return { x, y, angle, speed: HORNET.returnSpeed, turn: HORNET.turnSpeed, homes: false };
+    case "waiting":
+    case "patrolling":
+    case "buzzing":
+    case "hunting":
+      return {
+        x,
+        y,
+        angle,
+        speed: HORNET.huntSpeed,
+        turn: HORNET.turnSpeed,
+        homes: true,
+      };
+  }
 }
 
 /** The bot stays in the field: the same limits as in `step()`. */
@@ -54,7 +90,7 @@ function clampToField(point: Point): Point {
 }
 
 /** How safe a direction is: the nearest that a wasp comes in the look ahead, less a part for a way up to the swarm. */
-function safetyOf(start: Point, direction: Point, wasps: Wasp[]): number {
+function safetyOf(start: Point, direction: Point, wasps: (Wasp | Hornet)[]): number {
   const ghosts = wasps.map(ghostOf);
   let bot = start;
   let nearest = Infinity;
@@ -85,8 +121,8 @@ function safetyOf(start: Point, direction: Point, wasps: Wasp[]): number {
 export function dodgeWasps(state: GameState, want: Point, step: number): Point | undefined {
   const { player } = state;
   const wasps = state.enemies.filter(
-    (enemy): enemy is Wasp =>
-      isHunting(enemy) &&
+    (enemy): enemy is Wasp | Hornet =>
+      (isHunting(enemy) || isHornetHunting(enemy)) &&
       enemy.state !== "buzzing" &&
       Math.hypot(enemy.x - player.x, enemy.y - player.y) < THREAT_DISTANCE,
   );
@@ -123,6 +159,7 @@ export function leaveSwarm(state: GameState, step: number): Point | undefined {
     let keep: number;
     if (enemy.kind === "nest") keep = NEST.radius + SWARM_DISTANCE;
     else if (enemy.kind === "wasp" && !isHunting(enemy)) keep = SWARM_DISTANCE;
+    else if (enemy.kind === "hornet" && enemy.state === "patrolling") keep = SWARM_DISTANCE;
     else continue;
     const dx = player.x - enemy.x;
     const dy = player.y - enemy.y;

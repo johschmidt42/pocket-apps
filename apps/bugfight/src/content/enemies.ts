@@ -14,6 +14,7 @@ export const ENEMY_KINDS = [
   "stinkbug",
   "nest",
   "wasp",
+  "hornet",
   "weaver",
 ] as const;
 
@@ -436,6 +437,58 @@ export type WaspGroup = {
   wasps: number;
 };
 
+/** The hornets of a wave. Each one patrols its own station near the top of the field. */
+export type HornetGroup = {
+  count: number;
+  /** The height of the stations. */
+  top: number;
+};
+
+/**
+ * The hornet ("Hornisse"), a variant of the wasp: larger, brown and golden, and much tougher. It has no nest and no
+ * swarm: each hornet patrols its own station and hunts Seven alone. It does not give up after one pass: it brakes,
+ * turns and comes back, three times in one attack. Its sting costs Seven two spots. Real hornets fly at night too: it
+ * fits the garden at night. All times are in seconds.
+ */
+export const HORNET = {
+  radius: 26,
+  hitPoints: 120,
+  /** Its sting costs Seven this many spots. */
+  stingSpots: 2,
+  /** It patrols around its station on a figure of eight: this far to the sides and up and down, in this time. */
+  patrolX: 200,
+  patrolY: 50,
+  patrolSeconds: 4.5,
+  /** It flies to its station or back to it with this speed at most. */
+  hoverSpeed: 320,
+  /** The first attack comes after this time. Then a hornet starts to buzz in each `attackEverySeconds`. */
+  firstAttackSeconds: 1.2,
+  attackEverySeconds: 1.6,
+  /** A hornet patrols at least this long before its next attack. */
+  restSeconds: 1.5,
+  /** At most this many hornets buzz or hunt at the same time. */
+  mostHunters: 2,
+  /** It buzzes, curls its back part and blinks: the warning. It turns to Seven but does not move. */
+  buzzSeconds: 0.6,
+  /** The hunt: slower than a wasp (it is heavier), and it turns slower. A hook to the side makes it fly past. */
+  huntSpeed: 470,
+  turnSpeed: 2.2,
+  /** A pass ends when Seven is this far behind it (radians), or after this time. */
+  passAngle: 1.75,
+  passSeconds: 1.8,
+  /** The passes of one attack. Between two passes, it brakes and turns back to Seven. */
+  passes: 3,
+  /** The turn between two passes: this time, at this speed, with this many times its turn speed. */
+  turnSeconds: 0.5,
+  turnFlySpeed: 140,
+  turnSpeedUp: 3,
+  /** After its last pass, it flies back to its station with this speed, at most this time. */
+  returnSpeed: 380,
+  returnSeconds: 3,
+  /** Its way back ends this near to its station. */
+  returnEnd: 70,
+};
+
 /**
  * The wasp nest: a grey ball of paper that hangs from a twig at the top of the field. It has many hit points. About
  * each 3 seconds, a wasp crawls out of the hole at its bottom, until the nest breaks. When it breaks, its wasps get
@@ -610,6 +663,7 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   stinkbug: STINKBUG,
   nest: NEST,
   wasp: WASP,
+  hornet: HORNET,
   weaver: WEAVER,
 };
 

@@ -5,6 +5,7 @@ import { carpenter } from "./carpenter.ts";
 import { caterpillar } from "./caterpillar.ts";
 import { earwig } from "./earwig.ts";
 import type { Figure } from "./model.ts";
+import { hornet } from "./hornet.ts";
 import { mosquito } from "./mosquito.ts";
 import { nest } from "./nest.ts";
 import { seven } from "./seven.ts";
@@ -30,5 +31,6 @@ export const FIGURES: Figure[] = [
   stinkbug,
   wasp,
   nest,
+  hornet,
   weaver,
 ];

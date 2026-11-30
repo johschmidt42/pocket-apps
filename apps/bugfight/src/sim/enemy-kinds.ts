@@ -1,4 +1,4 @@
-import type { EnemyKindName } from "../content/enemies.ts";
+import { HORNET, type EnemyKindName } from "../content/enemies.ts";
 import type { GroupOf } from "../content/waves.ts";
 import { addAnts, moveAnt } from "./ants.ts";
 import { addCarpenters, moveCarpenter, wakeCarpenter } from "./carpenters.ts";
@@ -28,6 +28,7 @@ import {
   startEarwigAttacks,
 } from "./earwigs.ts";
 import type { SimEvent } from "./events.ts";
+import { addHornets, firstHornetAttack, moveHornet, startHornetAttacks } from "./hornets.ts";
 import {
   addMosquitoes,
   firstMosquitoAttack,
@@ -112,6 +113,8 @@ export type EnemyKindSim<K extends EnemyKindName> = {
   damage: ((enemy: EnemyOf<K>, by: HitBy, damage: number) => number) | null;
   /** True while a cover takes the force of a stone: the stone makes sparks. */
   sparks: ((enemy: EnemyOf<K>) => boolean) | null;
+  /** The spots that a touch of its body (or its sting) costs Seven. `null`: one spot. */
+  stingSpots: number | null;
   /** The weapon that the bot takes when the enemy is its target. */
   botWeapon: (enemy: EnemyOf<K>) => BotWeapon;
 };
@@ -128,6 +131,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     targetRadius: null,
     damage: null,
     sparks: null,
+    stingSpots: null,
     botWeapon: () => "own",
   },
   // The carpenter ant reuses the block of the flying ants (see `carpenters.ts`).
@@ -145,6 +149,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     targetRadius: null,
     damage: null,
     sparks: null,
+    stingSpots: null,
     botWeapon: () => "own",
   },
   mosquito: {
@@ -158,6 +163,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     targetRadius: null,
     damage: null,
     sparks: null,
+    stingSpots: null,
     botWeapon: () => "own",
   },
   caterpillar: {
@@ -174,6 +180,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     targetRadius: null,
     damage: null,
     sparks: null,
+    stingSpots: null,
     botWeapon: () => "own",
   },
   earwig: {
@@ -187,6 +194,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     targetRadius: earwigTargetRadius,
     damage: earwigDamage,
     sparks: isArmored,
+    stingSpots: null,
     // The closed wing covers take most of the force of a stone or the heat of the lens: the bot takes the gas.
     botWeapon: (earwig) => (isArmored(earwig) ? "spray" : "own"),
   },
@@ -202,6 +210,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     targetRadius: null,
     damage: beetleDamage,
     sparks: null,
+    stingSpots: null,
     // With armor, the gas cannot crack it. Without armor, the bot keeps away from its thrusts, out of the reach of the
     // gas. Both times, the bot takes its primary weapon.
     botWeapon: () => "primary",
@@ -217,6 +226,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     targetRadius: null,
     damage: null,
     sparks: null,
+    stingSpots: null,
     // A bombardier floats high and shoots far: the short gas does not reach it.
     botWeapon: () => "primary",
   },
@@ -233,6 +243,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     targetRadius: null,
     damage: null,
     sparks: null,
+    stingSpots: null,
     // A stink bug flies high, and under it, its puffs of stink come down.
     botWeapon: () => "primary",
   },
@@ -251,6 +262,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     targetRadius: null,
     damage: null,
     sparks: null,
+    stingSpots: null,
     // A nest has many hit points: the gas is weak against one hard enemy.
     botWeapon: () => "primary",
   },
@@ -265,7 +277,24 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     targetRadius: null,
     damage: null,
     sparks: null,
+    stingSpots: null,
     botWeapon: () => "own",
+  },
+  // The hornet flies as a wasp does, with the flight of `wasps.ts` (see `hornets.ts`).
+  hornet: {
+    add: addHornets,
+    move: moveHornet,
+    startAttacks: startHornetAttacks,
+    shell: null,
+    onHurt: null,
+    onDeath: null,
+    gasProof: null,
+    targetRadius: null,
+    damage: null,
+    sparks: null,
+    stingSpots: HORNET.stingSpots,
+    // A hornet is one tough target: the bot takes its primary weapon, as against a beetle.
+    botWeapon: () => "primary",
   },
   weaver: {
     add: addWeavers,
@@ -281,6 +310,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     targetRadius: null,
     damage: null,
     sparks: null,
+    stingSpots: null,
     // A weaver sits behind its web: the stones and the beam open a hole in the web. The gas reaches it only from near,
     // where it bites.
     botWeapon: () => "primary",
@@ -301,6 +331,7 @@ export function firstAttacks(): Attacks {
     bombardier: firstBombardierAttack(),
     stinkbug: firstStinkbugAttack(),
     wasp: firstWaspAttack(),
+    hornet: firstHornetAttack(),
     weaver: firstWeaverAttack(),
   };
 }

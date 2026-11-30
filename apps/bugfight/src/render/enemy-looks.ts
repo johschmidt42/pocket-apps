@@ -7,6 +7,7 @@ import { carpenter } from "../models/carpenter.ts";
 import { caterpillar } from "../models/caterpillar.ts";
 import { earwig } from "../models/earwig.ts";
 import type { Figure, FigureInput } from "../models/model.ts";
+import { hornet } from "../models/hornet.ts";
 import { mosquito } from "../models/mosquito.ts";
 import { nest } from "../models/nest.ts";
 import { stinkbug } from "../models/stinkbug.ts";
@@ -17,6 +18,7 @@ import { isChained } from "../sim/caterpillars.ts";
 import { isArmored } from "../sim/earwigs.ts";
 import { attacksInLine, type Heading } from "../sim/enemy-helpers.ts";
 import type { EnemyOf } from "../sim/enemy-kinds.ts";
+import { isHornetHunting } from "../sim/hornets.ts";
 import { isHunting } from "../sim/wasps.ts";
 import type { Burst } from "./particles.ts";
 
@@ -261,6 +263,27 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     splinters: {
       ...SPLINTERS,
       colors: [new Color("#ffc61a"), new Color("#1c1a20"), new Color("#f7e6b4")],
+    },
+  },
+  hornet: {
+    figure: hornet,
+    motion: byState({
+      waiting: "hover",
+      patrolling: "hover",
+      buzzing: "buzz",
+      hunting: "hunt",
+      turning: "hunt",
+      returning: "hunt",
+    }),
+    attackMotions: ["buzz", "hunt"],
+    input: null,
+    // As the wasp: its direction is its flight, and the figure follows its curve at once.
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: isHornetHunting(enemy) }),
+    // Gold and chestnut brown, and bits of its brown wings.
+    splinters: {
+      ...SPLINTERS,
+      count: 16,
+      colors: [new Color("#f2ac16"), new Color("#6a2817"), new Color("#e0b37a")],
     },
   },
   weaver: {

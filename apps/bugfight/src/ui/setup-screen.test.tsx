@@ -39,6 +39,7 @@ const CHOICES = {
     "Bombardiers",
     "Stink Bugs",
     "Wasps",
+    "Hornets",
     "Orb Weavers",
     "All",
   ],

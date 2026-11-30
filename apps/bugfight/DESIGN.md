@@ -721,6 +721,17 @@ The first variant: the carpenter ant ("Rossameise"), a variant of the flying ant
 - **The toughness:** 16 hit points (the flying ant has 8).
 - **The bot** does not follow a carpenter ant that rages, dives or comes back: it only gets out of the line of a dive. While one rages, it still turns, so the bot waits for its dive. Without this, the bot with the gas flew up into the block after an ant that came back from the top edge.
 
+### The hornet (built in version 16.0)
+
+The second variant: the hornet ("Hornisse"), a variant of the wasp.
+
+- **The look:** the wasp figure in the colors of the European hornet, a third larger (radius 26 instead of 19): a golden back part with chestnut brown bands, a chestnut brown thorax, brown legs and wings. Real hornets fly at night too: it fits the garden at night.
+- **Alone:** no nest and no swarm. The choice "Hornets" ("Hornissen") has 4 hornets. Each one flies in from the top edge to its own station and patrols around it on a figure of eight, with its eyes on Seven.
+- **The attack:** a hornet buzzes (0.6 second), then hunts Seven on a curve, slower than a wasp (470 units per second, it is heavier) and with a slower turn. It does not give up after one pass: it brakes, turns back to Seven, fast, and hunts again. Three passes in one attack. Then it flies back to its station, around Seven, as a wasp flies its loop. At most 2 hornets attack at the same time.
+- **The sting** costs Seven 2 spots, not one (`stingSpots` in `enemy-kinds.ts`, the first kind with a field there).
+- **The toughness:** 120 hit points. A hornet is one tough target: the primary weapon is the answer, and the bot takes it, as against a beetle. With 34 hit points, the bot shot all of them with the "Kernspucker" before their first attack.
+- **The reuse:** the flight of the wasp (`steer()`, `turn()`, `face()`, `fly()`, `leavesField()` in `wasps.ts`) works for any flier, and the hornet uses it. The look ahead of the bot (`bot-wasps.ts`) knows the passes and the turns of a hornet.
+
 ### The choice of the enemies (built in version 6.0, larger in 7.0, 8.0 and 9.0)
 
 - For the demo, the setup screen has a choice: "Ants" (the block of 40), "Mosquitoes" (4 squads, 16 mosquitoes), "Caterpillars" (14, one after the other), "Earwigs" (6, 3 at each edge), "Rhino Beetles" (3 in a row; German "Nashornkäfer"), "Bombardiers" (4 in a row; German "Bombardierkäfer"), "Stink Bugs" (4; German "Stinkwanzen"), "Wasps" (one nest and 4 wasps; German "Wespen"), "Orb Weavers" (2 weavers with their webs and 12 ants behind them; German "Kreuzspinnen") and "All" (30 ants in 3 rows, 2 squads of mosquitoes over the block, 8 caterpillars, 2 earwigs and 1 beetle under the block, 2 bombardiers high over the squads). Version 6.0 had "Both" in place of "All".

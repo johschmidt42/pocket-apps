@@ -298,7 +298,7 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
     touch(candidate.x, candidate.y, player.x, player.y, candidate.radius + PLAYER_HIT_RADIUS),
   );
   // A wrapped enemy cannot attack: its body in the silk does not hurt.
-  const body = state.enemies.some(
+  const body = state.enemies.find(
     (enemy) =>
       enemy.state !== "waiting" &&
       !isWrapped(state, enemy) &&
@@ -320,12 +320,14 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
     ),
   );
   const stink = stinkHurts(state);
-  if (drop === -1 && !body && !blast && !stink) return;
+  if (drop === -1 && body === undefined && !blast && !stink) return;
 
   // The drop that hit Seven is gone.
   if (drop !== -1) state.drops.splice(drop, 1);
   // A hit costs only spots. The fire power stays: the user does not want to lose a level.
-  player.spots = Math.max(player.spots - (blast ? CATERPILLAR.blastSpots : 1), 0);
+  // A burst or the sting of some kinds (the hornet) costs more spots.
+  const sting = body === undefined ? 1 : (simOf(body.kind).stingSpots ?? 1);
+  player.spots = Math.max(player.spots - (blast ? CATERPILLAR.blastSpots : sting), 0);
   player.safeTicks = Math.round(PLAYER.safeSeconds * TICKS_PER_SECOND);
   player.stink = 0;
   events.push({ type: "player-hit" });

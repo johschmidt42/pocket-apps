@@ -5,6 +5,7 @@ import type {
   CaterpillarGroup,
   EarwigGroup,
   EnemyKindName,
+  HornetGroup,
   MosquitoGroup,
   StinkbugGroup,
   WaspGroup,
@@ -27,6 +28,7 @@ export type Wave = {
   stinkbugs?: StinkbugGroup;
   /** The nests and their wasps. */
   wasps?: WaspGroup;
+  hornets?: HornetGroup;
   weavers?: WeaverGroup;
 };
 
@@ -42,6 +44,7 @@ export const GROUP_OF = {
   stinkbug: "stinkbugs",
   nest: "wasps",
   wasp: "wasps",
+  hornet: "hornets",
   weaver: "weavers",
 } as const satisfies Record<EnemyKindName, keyof Wave>;
 
@@ -80,6 +83,7 @@ export const ENEMY_CHOICES = [
   "bombardiers",
   "stinkbugs",
   "wasps",
+  "hornets",
   "weavers",
   "all",
 ] as const;
@@ -97,6 +101,7 @@ export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
   bombardiers: ["bombardier"],
   stinkbugs: ["stinkbug"],
   wasps: ["wasp", "nest"],
+  hornets: ["hornet"],
   weavers: ["weaver", "ant"],
   all: ["ant", "mosquito", "caterpillar", "earwig", "beetle", "bombardier"],
 };
@@ -131,6 +136,8 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   stinkbugs: { stinkbugs: { count: 4, top: 270 } },
   // One wasp nest at the top, and 4 wasps that fly in at the start. The nest makes more wasps until it breaks.
   wasps: { wasps: { nests: 1, top: 290, wasps: 4 } },
+  // 4 hornets, each at its own station. Each one hunts alone, three passes in one attack.
+  hornets: { hornets: { count: 4, top: 300 } },
   // Two orb weavers with one web each, and a small block of ants behind the webs (higher up). The player sees at once
   // what the webs are for. The block sways less, so that the webs cover most of it.
   weavers: {

@@ -398,58 +398,77 @@ const stinkbug = (
   </>
 );
 
+/** The colors of a wasp icon: the wasp and the hornet share the shape. */
+type WaspColors = { dark: string; gold: string; legs: string; wings: string };
+
 /** The wasp from above: a yellow face with dark eyes, a black front, amber wings and a striped back part with a point. */
-const wasp = (
-  <>
-    {both(
-      <>
-        {limb("M18.5 5 Q16 1.5 12.5 1.5", "#1c1a20", 1.2)}
-        {limb("M18 14 L11.5 10.5 L8.5 12", "#f0b21c", 1.4)}
-        {limb("M17.5 16.5 L10 18.5 L7.5 23", "#f0b21c", 1.4)}
-        {limb("M18 19 L13 25 L12.5 30", "#f0b21c", 1.4)}
-        <ellipse
-          cx="14"
-          cy="24"
-          rx="2.6"
-          ry="8.5"
-          transform="rotate(18 14 24)"
-          fill="#c98f3c"
-          fillOpacity="0.85"
-          stroke={OUTLINE}
-          strokeWidth="1.2"
-        />
-      </>,
-    )}
-    <path
-      d="M20 20 Q27 21.5 26.5 28 Q25.5 33.5 20 39 Q14.5 33.5 13.5 28 Q13 21.5 20 20 Z"
-      fill="#ffc61a"
-      stroke={OUTLINE}
-      strokeWidth="1.7"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M13.6 25.2 Q20 27.5 26.4 25.2 L26.2 27.8 Q20 30 13.8 27.8 Z M14.6 31 Q20 33.2 25.4 31 L24.4 33.2 Q20 35 15.6 33.2 Z"
-      fill="#1c1a20"
-    />
-    <path d="M20 23 L20 25.8" stroke="#1c1a20" strokeWidth="2" strokeLinecap="round" />
-    <circle cx="20" cy="15.5" r="4.6" fill="#1c1a20" stroke={OUTLINE} strokeWidth="1.6" />
-    <path d="M17.4 14 L18.4 17.5 M22.6 14 L21.6 17.5" stroke="#ffc61a" strokeWidth="1.1" />
-    <ellipse cx="20" cy="8" rx="5.4" ry="4.4" fill="#ffc61a" stroke={OUTLINE} strokeWidth="1.6" />
-    {both(
-      <>
-        <ellipse
-          cx="16.4"
-          cy="7.6"
-          rx="1.9"
-          ry="3"
-          transform="rotate(-15 16.4 7.6)"
-          fill="#2b1b14"
-        />
-        <circle cx="16" cy="6.6" r="0.7" fill="#fffbe0" />
-      </>,
-    )}
-  </>
-);
+function waspIcon(colors: WaspColors): ReactNode {
+  return (
+    <>
+      {both(
+        <>
+          {limb("M18.5 5 Q16 1.5 12.5 1.5", colors.dark, 1.2)}
+          {limb("M18 14 L11.5 10.5 L8.5 12", colors.legs, 1.4)}
+          {limb("M17.5 16.5 L10 18.5 L7.5 23", colors.legs, 1.4)}
+          {limb("M18 19 L13 25 L12.5 30", colors.legs, 1.4)}
+          <ellipse
+            cx="14"
+            cy="24"
+            rx="2.6"
+            ry="8.5"
+            transform="rotate(18 14 24)"
+            fill={colors.wings}
+            fillOpacity="0.85"
+            stroke={OUTLINE}
+            strokeWidth="1.2"
+          />
+        </>,
+      )}
+      <path
+        d="M20 20 Q27 21.5 26.5 28 Q25.5 33.5 20 39 Q14.5 33.5 13.5 28 Q13 21.5 20 20 Z"
+        fill={colors.gold}
+        stroke={OUTLINE}
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M13.6 25.2 Q20 27.5 26.4 25.2 L26.2 27.8 Q20 30 13.8 27.8 Z M14.6 31 Q20 33.2 25.4 31 L24.4 33.2 Q20 35 15.6 33.2 Z"
+        fill={colors.dark}
+      />
+      <path d="M20 23 L20 25.8" stroke={colors.dark} strokeWidth="2" strokeLinecap="round" />
+      <circle cx="20" cy="15.5" r="4.6" fill={colors.dark} stroke={OUTLINE} strokeWidth="1.6" />
+      <path d="M17.4 14 L18.4 17.5 M22.6 14 L21.6 17.5" stroke={colors.gold} strokeWidth="1.1" />
+      <ellipse
+        cx="20"
+        cy="8"
+        rx="5.4"
+        ry="4.4"
+        fill={colors.gold}
+        stroke={OUTLINE}
+        strokeWidth="1.6"
+      />
+      {both(
+        <>
+          <ellipse
+            cx="16.4"
+            cy="7.6"
+            rx="1.9"
+            ry="3"
+            transform="rotate(-15 16.4 7.6)"
+            fill="#2b1b14"
+          />
+          <circle cx="16" cy="6.6" r="0.7" fill="#fffbe0" />
+        </>,
+      )}
+    </>
+  );
+}
+
+/** The wasp: yellow and black. */
+const wasp = waspIcon({ dark: "#1c1a20", gold: "#ffc61a", legs: "#f0b21c", wings: "#c98f3c" });
+
+/** The hornet: gold and chestnut brown, with brown legs and wings. */
+const hornet = waspIcon({ dark: "#6a2817", gold: "#f2ac16", legs: "#b8642a", wings: "#a8652e" });
 
 /** The orb weaver from above: a big round back part in rust brown with the dark leaf band and the pale cross. */
 const weaver = (
@@ -510,6 +529,7 @@ export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   bombardiers: bombardier,
   stinkbugs: stinkbug,
   wasps: wasp,
+  hornets: hornet,
   weavers: weaver,
   all,
 };
