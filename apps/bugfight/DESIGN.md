@@ -4,7 +4,7 @@ Bugfight is a shoot 'em up for the PC. A ladybug with the name Seven fights swar
 
 This document holds each design decision and its reason. We decide one topic after the other. We write code only for topics that have a decision.
 
-- **Status:** version 13.0 of the app. It has one wave with a choice of the enemies (ants, mosquitoes, caterpillars, earwigs, rhinoceros beetles, bombardier beetles, stink bugs, wasps with their nest, orb weavers with their webs, or all), three weapons with a fire power that grows (the burning glass, the "Kernspucker" and the gas), the effects, pollen with a score, a cockpit as the display, a choice of three painted backgrounds (a garden, a pond or a sunflower field), a gallery of the figures in 3D (with the mechanic, a jumping spider that has no role in the game yet), and English and German texts. Sound and more waves wait: the user wants the demo and its feel complete first.
+- **Status:** version 14.0 of the app. It has one wave with a choice of the enemies (ants, mosquitoes, caterpillars, earwigs, rhinoceros beetles, bombardier beetles, stink bugs, wasps with their nest, orb weavers with their webs, or all), three weapons with a fire power that grows (the burning glass, the "Kernspucker" and the gas), two special weapons on the right mouse button (the chestnut rocket and the silk bomb), the effects, pollen with a score, a cockpit as the display, a choice of three painted backgrounds (a garden, a pond or a sunflower field), a gallery of the figures in 3D (with the mechanic, a jumping spider that has no role in the game yet), and English and German texts. Sound and more waves wait: the user wants the demo and its feel complete first.
 - **Repository:** pocket-apps is a monorepo of small web apps. Each app is in `apps/<name>` and builds into one HTML file. `AGENTS.md` in the repository root has the rules for apps. Two apps are examples in this document: `attraktor` (a 3D picture with three.js) and `trainingsbuch` (a workout log with animated figures).
 - **Place:** the app is in `apps/bugfight/`. It began as a prototype in `prototypes/bugfight/` on the git branch `prototype/bugfight`. That branch is never merged into `main`. It keeps the tools that the app does not need: the model viewer, the frames tool and the balance tool (see topic 14). Use it as the workshop for new figures, then copy the files of a figure into the app.
 - **Reference game:** the series Chicken Invaders gives the game feel. We use the rules of the genre (waves, free flight, growing fire power). We do not copy names, figures, pictures, sounds or wave layouts. All content of Bugfight is our own.
@@ -35,7 +35,7 @@ Parked: sound, phones, play with more than one player, a second ship.
 - **Hero:** Seven, a seven-spot ladybug. His 7 spots are his 7 lives.
 - **Enemies:** ants, wasps, mosquitoes, spiders, dung beetles, fireflies, locusts. Bosses: the queens of the wasps and of the ants, a giant spider, a mantis.
 - **Weapons:** the spray is one weapon of many (the user said this in step P3). The first ideas are four kinds of gas. Later weapons can work in another way. "Zitronella-Nebel" is a wide cloud. "Grill-Rauch" is a wall of smoke that makes enemies slow. "Pfefferspray" is a narrow hard jet. "Knoblauch-Gas" makes clouds that stay.
-- **Special attack:** "Sky Swat". A giant fly swatter clears the screen. The player has only a few of them.
+- **Special attack:** the first idea was "Sky Swat", a giant fly swatter that clears the screen. The game has two special weapons now: the chestnut rocket and the silk bomb (see "The special weapons" in section 8). The player has only a few charges.
 - **Structure:** chapters of 10 waves. A boss ends each chapter.
 
 ## Terms
@@ -332,8 +332,8 @@ A figure of 15 parts needs 15 draw calls, and its outline needs 15 more. The pro
 
 - The mouse moves Seven directly: the move of the mouse is the move of Seven, with no delay and no top speed. The field stops him at its edges. This is the control of the reference game, and it makes dodging exact.
 - During the game, the browser hides the mouse pointer and keeps it in the window (Pointer Lock API). Esc frees the pointer and pauses the game.
-- Hold the left mouse button: spray. Right mouse button: special attack (not in the prototype).
-- Keyboard as a second way: arrow keys or WASD move Seven with a fixed speed. Space sprays.
+- Hold the left mouse button: spray. Right mouse button: one charge of the special weapon. Over the field, the right mouse button opens no menu of the browser.
+- Keyboard as a second way: arrow keys or WASD move Seven with a fixed speed. Space sprays. The key F fires the special weapon.
 - The hit area of Seven is a circle of 15 units radius. It is much smaller than his picture of 77 units. This is usual in the genre and feels fair: a shot that only touches a wing does not count.
 
 ## 8. Weapons and hits
@@ -381,6 +381,25 @@ The user asked for a burning glass ("Brennglas") as the first weapon. It was on 
 - **The look:** a round glass in a brass ring on a short brass arm in front of the head of Seven, with a white glint (`src/models/seven.ts`). The beam is a long square with a shader (`src/render/beam-view.ts`): a thin white-hot core and a wide orange glow, with waves of heat that run up. The colors are brighter than white, so the glow effect makes them shine. A glow flickers on the glass. On the target, a hot spot grows and gets white with the focus. It throws small embers that fall and thin dark smoke that rises (`src/render/effects.ts`). The burned enemy flashes with each burn, as if it glows.
 - **The cockpit:** a thermometer in a round frame, in the look of the pressure gauge (`src/ui/heat-gauge.tsx`). The liquid goes up while the lens burns. Over 75 %, the scale is red and the bulb gets white-hot. A locked lens pulses red. The cockpit has no words for a locked weapon (the user's wish, since 13.0): the gauge pulses, and the keys of the weapons stay under it.
 - Logic: `src/sim/lens.ts` (the heat) and `beamHits()` in `src/sim/hits.ts` (the beam, the focus and the damage). The bot uses the burning glass as its primary weapon too (see "The choice of the primary weapon").
+
+### The special weapons (built in version 14.0)
+
+The user asked for special weapons on the right mouse button: a chestnut rocket and a silk bomb. The mechanic (the jumping spider) made the silk bomb for Seven.
+
+- **The choice:** the player chooses one special weapon on the setup screen, in the row "Special" ("Spezial"): "Chestnut Rocket" ("Kastanien-Rakete") or "Silk Bomb" ("Seidenbombe"). The chestnut rocket is the default. The rows "Weapon" and "Special" share one row of the panel, so the panel does not get taller. The address option `?special=silk` chooses the silk bomb.
+- **Fire:** the right mouse button or the key F. One press fires one charge. A key that the player holds fires only once. After a shot, the next one waits 0.45 second: a double click does not cost two charges. A press in the menus does not fire at the start of the game.
+- **Charges:** Seven has 3 charges at the start of each game. The count is in the state (`player.charges`). `refillCharges()` in `src/sim/specials.ts` fills them again: the campaign will call it at the start of each wave. A press with no charge left fires nothing. The sim sends the event `special-empty`, and the cockpit jolts the empty icons.
+- **The chestnut rocket:** a spiky green chestnut shell. It is open at the top, and the glossy brown nut shows. It flies straight up from the head of Seven and gets faster: from 380 to at most 1500 units per second. It bursts at the first enemy that it touches, or after 520 units. Smoke and sparks trail behind it, and a flame of fire glows at its back.
+- **The burst of the rocket:** area damage in a circle of 150 units. The damage is 100 in the middle and falls in a straight line to 35 at the edge. It kills each small enemy in the circle. It is a blast, as the burst of a caterpillar: it hurts an earwig with armor fully, and it breaks the plates of a beetle (the plates take its damage first). The gas does not hurt a stink bug, but the rocket does. It also kills a caterpillar: the caterpillar bursts in the same tick, and a chain can follow. The enemy shots in the circle (drops and stink bombs) are gone, and the stink clouds in it fly away. The picture: a white-hot flash, a ring of fire that flies to the edge, 18 spines of the shell that fly out in all directions, hot sparks, pieces of the shell and of the nut, and dark smoke. The screen shakes strongly, and the game holds for 0.06 second.
+- **The silk bomb:** a white ball of silk, wound with threads, with a teal band and a knot on top (teal is the color of the mechanic). Seven throws it forward. It flies 360 units in 0.55 second in a short arc: it is larger at the top of the arc, and its shadow stays on the ground. It bursts at the end of its way, or earlier at the first enemy that it touches.
+- **The net:** the burst is a web of silk with a radius of 160 units: 12 spokes and 4 rings, as a real web. It opens fast, stays a moment and fades. Each enemy in the net is wrapped in a cocoon for 3 seconds. The net also catches the enemy shots in it. The silk does no damage.
+- **A wrapped enemy** does not move and does not attack. Its times wait: its state, the fuse of a caterpillar, the rest of a stink bug. The attacks of its kind pass it by. Its body does not hurt Seven. It takes damage as usual. A new net on it makes its time full again. The picture: white threads in all directions around the enemy and a pale veil of silk. The threads close around the enemy when the net catches it. The enemy moves only a little in its silk. In the last 0.7 second, the threads shake and get loose: the player sees that the enemy gets free soon. Then the silk tears, and white bits fall off (the event `silk-torn`).
+- **After the cocoon:** the place of an enemy often moves on while it is wrapped (an ant in the block). Thus the enemy glides back into its path in 0.5 second. It does not jump.
+- **The setup screen:** the chosen special weapon turns on the stand under the panel too, smaller, at the right of the primary weapon (`src/render/armory-view.ts`, the figures in `src/models/specials.ts`).
+- **The cockpit:** 3 small icons of the chosen special weapon between the gauge of the weapon and the level: a spiky chestnut or a ball of silk. A used charge is a pale outline. Under the icons is the key: "RMB" ("RMT" in German).
+- **The bot** fires no special weapon in the play tests of the waves: a rocket changes the course of a game much, and the tests of each wave must stay stable. With `createBot({ rockets: true })` (and with `?bot` in the browser), it fires a chestnut rocket at a group of at least 5 enemies that are at their places, at most once in 6 seconds. A play test checks this in the first wave.
+- **The debug panel** has the button "Refill specials".
+- Logic: `src/sim/specials.ts` (the shots, the bursts, the charges) and `src/sim/cocoons.ts` (the cocoons). The numbers are in `SPECIAL`, `CHESTNUT_ROCKET` and `SILK_BOMB` in `src/content/weapons.ts`. The pictures: `src/render/specials-view.ts` (the flight), `src/render/special-bursts-view.ts` (the bursts), `src/render/cocoons-view.ts` (the cocoons) and `src/render/effects.ts` (the particles).
 
 ## 9. Enemies and waves
 
@@ -516,7 +535,7 @@ The user asked for wasps with a wasp nest, and said: "Lass die Kreativität blü
 - **In the gallery:** the wasp ("Hover", "Crawl out", "Buzz", "Hunt", "Rage", "Hit", "Death") and the nest ("Hang", "Hatch", "Cracks", "Hit", "Death"). The setup screen shows the wasp at the left and the nest at the right.
 - The wave "Wasps" has one nest and 4 wasps. The wave "All" has no wasps yet: its showcase has only 6 places.
 
-### The orb weaver
+### The orb weaver (built in version 14.0)
 
 The user asked for a spider that builds webs as cover. The name `spider` is the mechanic of the gallery (a jumping spider), thus the code calls the new kind `weaver`. Its names are "Orb Weaver" and "Kreuzspinne". It is the first enemy that changes the field for the weapons of Seven: its web is a wall for the stones and the beam.
 
@@ -592,9 +611,10 @@ Not in the prototype. The rules follow the reference game. The numbers come when
 ## 12. Displays and menus
 
 - The displays during the game are HTML and SVG on top of the picture. They give sharp text and shapes at each size.
-- **The cockpit** at the bottom left (the user asked for a display that is "much cooler", and gave the design to us). It has three instruments in place of bars and dots:
+- **The cockpit** at the bottom left (the user asked for a display that is "much cooler", and gave the design to us). It has four instruments in place of bars and dots:
   - A small ladybug with pilot goggles, seen from above. Its spots are the lives: a lost spot is only a pale mark, in the same order as on the figure. With two spots or fewer, it pulses.
   - The gauge of the weapon that Seven carries. For the gas, a round pressure gauge with a needle and a red zone, as on a real gas bottle: red and pulsing while the tank is locked (until 11.0 also with the word "EMPTY"). For the "Kernspucker", the drum of a revolver from the front with one chamber per stone: it turns one chamber with each shot, and it spins while it fills again. Under the gauge are the weapons with their keys, the carried one bright.
+  - The charges of the special weapon: 3 small icons (a chestnut or a ball of silk), a used charge is a pale outline, and the key "RMB" under them. See "The special weapons" in section 8.
   - The level of the fire power: a big number and ten slanted stripes, as on a uniform. With the "Kernspucker", the stripes of the levels 4, 7 and 10 are taller: these levels add a stone to each shot.
 - **The score** at the top left: a golden grain and the number, which pops when it changes.
 - The gauges are our own SVG pictures, as a chart is. `packages/ui` has a progress bar, but no gauge with a needle and no drum.
@@ -608,7 +628,7 @@ Not in the prototype. The rules follow the reference game. The numbers come when
 The user asked for a clean title and for a setup before each game, with room for more kinds of enemies and a later choice of the difficulty.
 
 - **Title:** only the name of the game in front of the scene, Seven at the bottom, and two buttons: "Start" and "Settings" ("Einstellungen"). The line "Seven spots. Zero mercy." and the choices are not on the title any more. Enter does the same as "Start".
-- **Setup** ("Choose your fight", "Wähle deinen Kampf"), after "Start": one panel in the middle with the location (3 items), the primary weapon (2 items, since 13.0), the enemies (a grid of 4 columns since 13.0; "All" takes a whole row) and the big button "Fight!" ("Los!") with the controls under it. The chosen enemies stand at both sides of the panel, the chosen weapon turns under it, and the scene is behind it. A new kind of enemy adds one item to the grid, so the panel grows by a row, not in width. The difficulty will be one more choice in this panel. Enter does the same as "Fight!".
+- **Setup** ("Choose your fight", "Wähle deinen Kampf"), after "Start": one panel in the middle with the location (3 items), the primary weapon (2 items, since 13.0) and the special weapon (2 items) side by side in one row, the enemies (a grid of 4 columns since 13.0; "All" takes a whole row) and the big button "Fight!" ("Los!") with the controls under it. The chosen enemies stand at both sides of the panel, the chosen weapons turn under it, and the scene is behind it. A new kind of enemy adds one item to the grid, so the panel grows by a row, not in width. The difficulty will be one more choice in this panel. Enter does the same as "Fight!".
 - **Settings**, after "Settings": the language ("English" and "Deutsch", each name in its own language) and the extras: the button "Figures" to the gallery. Nothing is saved yet except the language, which the browser keeps.
 - Each menu screen has "← Back" at the top left, and the Esc key does the same. The panels share one look (`MENU_PANEL`, `MENU_LABEL` and `MENU_ITEM` in `src/ui/choice-style.ts`, the frame in `src/ui/menu-screen.tsx` and the choice in `src/ui/menu-choice.tsx`).
 
@@ -664,7 +684,7 @@ Tests:
 
 Tools:
 
-- **Debug panel** (key F1 or #): no damage for Seven, show the hit areas, time factor from 0.1 to 4, single tick in the pause (the Esc key pauses), level of the weapon, counters for pictures per second and objects. The choice of a wave comes with the second wave.
+- **Debug panel** (key F1 or #): no damage for Seven, show the hit areas, time factor from 0.1 to 4, single tick in the pause (the Esc key pauses), level of the weapon, refill the charges of the special weapon, counters for pictures per second and objects. The choice of a wave comes with the second wave.
 - **Model viewer** (`viewer.html`): one figure, large, turnable, with a button for each motion. Here the user judges look and motion.
 - **Frames tool** (`tools/frames.mjs`): opens the game or the viewer in a browser without a window at an exact tick and saves a picture. With it, Claude Code looks at its own work before it shows something.
 
@@ -676,7 +696,7 @@ Tools:
 | `pnpm check`                 | Typecheck, lint, format check and unit tests of the repository.                  |
 | `pnpm e2e`                   | Build all apps and run the browser tests. `e2e/bugfight.spec.ts` tests the game. |
 
-Options in the address: `?debug` opens the debug panel, `?hit` shows the hit areas, `?level=5` sets the level of the fire power, `?weapon=spray` (or `lens`, `seeds`) starts with that weapon, `?spots=1` sets the spots of Seven, `?rows=1` makes the block of ants smaller, `?enemies=mosquitoes` (or `ants`, `caterpillars`, `earwigs`, `beetles`, `bombardiers`, `stinkbugs`, `wasps`, `weavers`, `all`) chooses the enemies, `?scene=pond` (or `garden`, `sunflowers`) chooses the scene, `?bot` lets the bot play.
+Options in the address: `?debug` opens the debug panel, `?hit` shows the hit areas, `?level=5` sets the level of the fire power, `?weapon=spray` (or `lens`, `seeds`) starts with that weapon, `?spots=1` sets the spots of Seven, `?rows=1` makes the block of ants smaller, `?enemies=mosquitoes` (or `ants`, `caterpillars`, `earwigs`, `beetles`, `bombardiers`, `stinkbugs`, `wasps`, `weavers`, `all`) chooses the enemies, `?scene=pond` (or `garden`, `sunflowers`) chooses the scene, `?special=silk` (or `rocket`) chooses the special weapon, `?bot` lets the bot play.
 
 The model viewer, the frames tool (`tools/frames.mjs`) and the balance tool (`tools/balance.ts`) are on the branch `prototype/bugfight`, in `prototypes/bugfight/`. Its `DESIGN.md` says how to run them.
 

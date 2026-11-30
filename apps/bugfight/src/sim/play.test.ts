@@ -38,6 +38,33 @@ test.each(GAMES)("the bot wins the first wave with $weapon (seed $seed)", ({ wea
   expect(seconds).toBeLessThan(120);
 });
 
+test.each(GAMES)(
+  "the bot wins the first wave with $weapon and the chestnut rockets (seed $seed): each rocket bursts in the block",
+  ({ weapon, seed }) => {
+    const state = createState(seed, FIRST_WAVE);
+    state.player.primary = weapon === "spray" ? "lens" : weapon;
+    state.player.weapon = weapon;
+    const bot = createBot({ rockets: true });
+    let bursts = 0;
+    let killed = 0;
+    while (state.over === null && state.tick < 150 * TICKS_PER_SECOND) {
+      const before = state.enemies.length;
+      const events = step(state, bot(state));
+      if (events.some((event) => event.type === "rocket-burst")) {
+        bursts += 1;
+        killed += before - state.enemies.length;
+      }
+    }
+    expect(state.over).toBe("won");
+    expect(state.player.spots).toBeGreaterThan(0);
+    expect(bursts).toBeGreaterThanOrEqual(2);
+    expect(state.player.charges).toBe(3 - bursts);
+    // A rocket kills a group: at least 3 ants per burst on average.
+    expect(killed / bursts).toBeGreaterThanOrEqual(3);
+    expect(state.tick / TICKS_PER_SECOND).toBeLessThan(60);
+  },
+);
+
 const WEAPON_SEEDS = (["lens", "seeds", "spray"] satisfies WeaponName[]).flatMap((weapon) =>
   [1, 2, 3].map((seed) => ({ weapon, seed })),
 );

@@ -889,16 +889,20 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
-  it("shows the primary weapon of the setup big and turning, in place of Seven", () => {
+  it("shows the weapons of the setup big and turning, in place of Seven: the primary weapon and the special weapon", () => {
     const { view, scene } = createView();
     const state = createState();
-    const setupMoment = (armory: "lens" | "seeds" | undefined, seconds: number) => {
+    const setupMoment = (
+      primary: "lens" | "seeds" | undefined,
+      seconds: number,
+      special: "rocket" | "silk" = "rocket",
+    ) => {
       view.update(state, {
         seconds,
         alpha: 1,
         events: [],
         hitAreas: false,
-        ...(armory === undefined ? {} : { armory }),
+        ...(primary === undefined ? {} : { armory: { primary, special } }),
       });
     };
     /** True if the part and all the parts over it are visible. */
@@ -906,8 +910,12 @@ describe("the picture of the game", () => {
       part === undefined || part === null ? true : part.visible && visible(part.parent);
     const armory = scene.getObjectByName("armory")!;
     setupMoment("lens", 0.1);
-    expect(armory.children).toHaveLength(1);
+    // The primary weapon, and the special weapon smaller beside it.
+    expect(armory.children).toHaveLength(2);
     const holder = armory.children[0]!;
+    const special = armory.children[1]!;
+    expect(special.getObjectByName("nut")).toBeDefined();
+    expect(special.position.x).toBeGreaterThan(holder.position.x);
     expect(holder.getObjectByName("lens-glass")).toBeDefined();
     // Seven is hidden: the weapon takes his place.
     expect(visible(scene.getObjectByName("tank"))).toBe(false);
@@ -919,9 +927,14 @@ describe("the picture of the game", () => {
 
     // The other weapon takes its place.
     setupMoment("seeds", 0.1);
-    expect(armory.children).toHaveLength(1);
+    expect(armory.children).toHaveLength(2);
     expect(armory.getObjectByName("drum")).toBeDefined();
     expect(armory.getObjectByName("lens-glass")).toBeUndefined();
+    // The other special weapon: the ball of silk with the teal band.
+    setupMoment("seeds", 0.1, "silk");
+    expect(armory.children).toHaveLength(2);
+    expect(armory.getObjectByName("band")).toBeDefined();
+    expect(armory.getObjectByName("nut")).toBeUndefined();
 
     // Out of the setup, it goes away, and Seven shows again.
     setupMoment(undefined, 0.1);
@@ -1074,6 +1087,132 @@ describe("the picture of the game", () => {
     };
     expect(visible("seeds")).toBe(state.seeds.length);
     expect(visible("drops")).toBe(state.drops.length);
+  });
+
+  it("shows a chestnut rocket with a flame in its flight, and its burst with a flash, a ring and flying spines", () => {
+    const { view, scene, camera } = createView();
+    const state = createState();
+    const group = (name: string) => scene.getObjectByName(name)!;
+    const fired = step(state, { ...NO_INPUT, special: true });
+    expect(fired).toContainEqual(
+      expect.objectContaining({ type: "special-fired", kind: "rocket" }),
+    );
+    view.update(state, { seconds: 0.02, alpha: 0.5, events: fired, hitAreas: false });
+    expect(group("specials").children).toHaveLength(1);
+    const rocket = group("specials").children[0]!;
+    expect(rocket.getObjectByName("flame")).toBeDefined();
+    expect(rocket.getObjectByName("nut")).toBeDefined();
+    // It flies up and leaves smoke and sparks.
+    const events: SimEvent[] = [];
+    for (let tick = 0; tick < 20; tick++) events.push(...step(state, NO_INPUT));
+    view.update(state, { seconds: 0.15, alpha: 1, events, hitAreas: false });
+    expect(rocket.position.y).toBeGreaterThan(state.player.y + 100);
+    expect(instanced(scene, "fade").count).toBeGreaterThan(5);
+
+    // At the end of its reach, it bursts: no enemy is in the field yet.
+    const burst: SimEvent[] = [];
+    while (!burst.some((event) => event.type === "rocket-burst"))
+      burst.push(...step(state, NO_INPUT));
+    view.update(state, { seconds: 0.05, alpha: 1, events: burst, hitAreas: false });
+    expect(group("specials").children).toHaveLength(0);
+    // The flash, the ring and the 18 spines.
+    expect(group("special-bursts").children).toHaveLength(1);
+    expect(group("special-bursts").children[0]!.children).toHaveLength(20);
+    show(view, state, 0.2);
+    // A strong shake of the screen.
+    expect(Math.hypot(camera.position.x, camera.position.y)).toBeGreaterThan(1);
+    show(view, state, 0.5);
+    expect(group("special-bursts").children).toHaveLength(0);
+
+    // A new game removes all bursts.
+    view.update(state, {
+      seconds: 0.05,
+      alpha: 1,
+      events: [{ type: "rocket-burst", x: 0, y: 0 }],
+      hitAreas: false,
+    });
+    view.reset();
+    expect(group("special-bursts").children).toHaveLength(0);
+    // A picture of a rocket that still flies is freed at the end.
+    step(state, { ...NO_INPUT, special: true });
+    step(state, NO_INPUT);
+    view.update(state, { seconds: 0.05, alpha: 1, events: [], hitAreas: false });
+    view.dispose();
+  });
+
+  it("shows a silk bomb in its arc with its shadow, the web of its net, and a cocoon until the silk tears", () => {
+    const { view, scene } = createView();
+    const state = createState();
+    const group = (name: string) => scene.getObjectByName(name)!;
+    state.player.special = "silk";
+    step(state, { ...NO_INPUT, special: true });
+    view.update(state, { seconds: 0.02, alpha: 1, events: [], hitAreas: false });
+    const ball = group("specials").children[0]!;
+    expect(ball.getObjectByName("shadow")).toBeDefined();
+    expect(ball.getObjectByName("band")).toBeDefined();
+    const shadow = ball.getObjectByName("shadow")!;
+    // At the top of the arc, the ball is larger, and its shadow is far under it.
+    for (let tick = 0; tick < 33; tick++) step(state, NO_INPUT);
+    view.update(state, { seconds: 0.25, alpha: 1, events: [], hitAreas: false });
+    expect(shadow.position.y).toBeLessThan(-25);
+    // A rocket in its place gets a new picture.
+    state.specials[0]!.kind = "rocket";
+    view.update(state, { seconds: 0.02, alpha: 1, events: [], hitAreas: false });
+    expect(group("specials").children[0]!.getObjectByName("flame")).toBeDefined();
+    state.specials[0]!.kind = "silk";
+
+    // The net: a web of rings and spokes opens and fades. White fibers fly.
+    const burst: SimEvent[] = [];
+    while (!burst.some((event) => event.type === "silk-burst"))
+      burst.push(...step(state, NO_INPUT));
+    view.update(state, { seconds: 0.05, alpha: 1, events: burst, hitAreas: false });
+    const web = group("special-bursts").children[0]!;
+    expect(web.children).toHaveLength(16);
+    expect(instanced(scene, "fade").count).toBeGreaterThan(20);
+    show(view, state, 0.3);
+    expect(web.scale.x).toBeGreaterThan(0.9);
+    show(view, state, 0.8);
+    expect(group("special-bursts").children).toHaveLength(0);
+
+    // A wrapped ant: the silk closes around it, and the ant stands still in it.
+    const ant = state.enemies[0]!;
+    state.enemies = [ant];
+    ant.state = "formation";
+    state.cocoons = [{ id: ant.id, wrapTicks: 360, settleTicks: 60 }];
+    view.update(state, { seconds: 0.02, alpha: 1, events: [], hitAreas: false });
+    const cocoon = group("cocoons").children[0]!;
+    const thread = cocoon.children[1]!;
+    const wide = thread.scale.x;
+    // The time of the cocoon comes from the sim.
+    state.cocoons[0]!.wrapTicks = 300;
+    view.update(state, {
+      seconds: 0.3,
+      alpha: 1,
+      events: [{ type: "enemy-hit", id: ant.id }],
+      hitAreas: false,
+    });
+    expect(thread.scale.x).toBeLessThan(wide);
+    // Before the silk tears, the threads get loose.
+    const tight = thread.scale.x;
+    state.cocoons[0]!.wrapTicks = 10;
+    view.update(state, { seconds: 0.05, alpha: 1, events: [], hitAreas: false });
+    expect(thread.scale.x).not.toBe(tight);
+    // The silk tears: bits of silk fall, and the cocoon is gone.
+    state.cocoons[0]!.wrapTicks = 0;
+    view.update(state, {
+      seconds: 0.05,
+      alpha: 1,
+      events: [{ type: "silk-torn", id: ant.id, x: ant.x, y: ant.y }],
+      hitAreas: false,
+    });
+    expect(group("cocoons").children).toHaveLength(0);
+    // A cocoon of an enemy that is gone shows nothing.
+    state.cocoons = [{ id: 999, wrapTicks: 100, settleTicks: 60 }];
+    view.update(state, { seconds: 0.05, alpha: 1, events: [], hitAreas: false });
+    expect(group("cocoons").children).toHaveLength(0);
+    state.cocoons = [{ id: ant.id, wrapTicks: 100, settleTicks: 60 }];
+    view.update(state, { seconds: 0.05, alpha: 1, events: [], hitAreas: false });
+    view.dispose();
   });
 
   it("shows a clump of pollen with one golden ball for each grain", () => {

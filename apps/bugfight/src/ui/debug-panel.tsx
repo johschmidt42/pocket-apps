@@ -100,6 +100,14 @@ export function DebugPanel({ game, info }: { game: Game; info: GameInfo }) {
         size="xs"
         className="pointer-coarse:h-8"
         variant="outline"
+        onClick={game.refillCharges}
+      >
+        {texts.debugRefill}
+      </Button>
+      <Button
+        size="xs"
+        className="pointer-coarse:h-8"
+        variant="outline"
         disabled={info.screen !== "paused"}
         onClick={game.singleTick}
       >

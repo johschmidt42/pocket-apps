@@ -4,6 +4,7 @@ import { ENEMY_FIGURES, SEEN_FROM_ABOVE } from "../models/figures.ts";
 import { clamp } from "../models/pose.ts";
 import { platesOf } from "../sim/beetles.ts";
 import { isChained } from "../sim/caterpillars.ts";
+import { isWrapped } from "../sim/cocoons.ts";
 import { isArmored } from "../sim/earwigs.ts";
 import { attacksInLine } from "../sim/enemy-helpers.ts";
 import type { SimEvent } from "../sim/events.ts";
@@ -164,6 +165,8 @@ function attacks(enemy: SeenFromAbove): boolean {
 const SPIT_START_TICKS = 30;
 /** The length of the motion "death" of the ant. */
 const DEATH_SECONDS = 0.5;
+/** A wrapped enemy moves this much slower in its silk: it struggles a little. A hit still shows at full speed. */
+const WRAPPED_SPEED = 0.08;
 /** At this speed to the side (field units per second), an ant leans fully. */
 const FULL_LEAN_SPEED = 500;
 /** An ant looks straight at a player that is this far away, and to the side at a nearer one. */
@@ -268,7 +271,8 @@ export function createEnemiesView(): EnemiesView {
           figure.play(wanted);
         }
         const speedX = (enemy.x - enemy.prevX) * TICKS_PER_SECOND;
-        figure.update(seconds, {
+        const slow = isWrapped(state, enemy) && figure.motion() !== "hit";
+        figure.update(slow ? seconds * WRAPPED_SPEED : seconds, {
           lean: [clamp(speedX / FULL_LEAN_SPEED, -1, 1), 0],
           look: [
             clamp((state.player.x - enemy.x) / LOOK_DISTANCE, -1, 1),

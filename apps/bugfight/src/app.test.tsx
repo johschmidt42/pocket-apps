@@ -177,6 +177,25 @@ describe("bugfight", () => {
     expect(await screen.findByRole("progressbar", { name: "Lens heat" })).toBeVisible();
   });
 
+  it("lets the player choose the silk bomb as the special weapon, and fires it with the right mouse button", async () => {
+    const { user, views } = setup();
+    await user.click(await screen.findByRole("button", { name: "Start" }));
+    expect(await screen.findByRole("radiogroup", { name: "Special" })).toBeVisible();
+    expect(screen.getByRole("radio", { name: "Chestnut Rocket" })).toBeChecked();
+    await user.click(screen.getByRole("radio", { name: "Silk Bomb" }));
+    expect(screen.getByRole("radio", { name: "Silk Bomb" })).toBeChecked();
+    // The controls tell the player the key.
+    expect(screen.getByText(/Right click or F: special/)).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Fight!" }));
+    expect(await screen.findByRole("img", { name: "Silk Bomb: 3 of 3" })).toBeVisible();
+    await user.pointer({ keys: "[MouseRight]", target: views[0]!.canvas });
+    expect(await screen.findByRole("img", { name: "Silk Bomb: 2 of 3" })).toBeVisible();
+    // The key F fires the next charge, after the short pause between two shots.
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    await user.keyboard("f");
+    expect(await screen.findByRole("img", { name: "Silk Bomb: 1 of 3" })).toBeVisible();
+  });
+
   it("opens the debug panel with the key # and uses its tools", async () => {
     const { user } = setup();
     await screen.findByRole("button", { name: "Start" });
@@ -198,6 +217,8 @@ describe("bugfight", () => {
     expect(screen.getByRole("button", { name: "1×" })).toHaveAttribute("aria-pressed", "false");
     await user.click(screen.getByRole("button", { name: "7" }));
     expect(screen.getByRole("button", { name: "7" })).toHaveAttribute("aria-pressed", "true");
+    // The button gives Seven all charges of the special weapon again.
+    await user.click(screen.getByRole("button", { name: "Refill specials" }));
 
     // A single tick is only possible in the pause.
     const tick = screen.getByRole("button", { name: "Step one tick" });

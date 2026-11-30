@@ -1,3 +1,4 @@
+import { isWrapped } from "./cocoons.ts";
 import { WEAVER } from "../content/enemies.ts";
 import type { Wave } from "../content/waves.ts";
 import {
@@ -202,6 +203,8 @@ export function startWeaverAttacks(state: GameState): void {
   let ready: Weaver | undefined;
   for (const enemy of state.enemies) {
     if (enemy.kind !== "weaver" || enemy.state !== "sitting" || enemy.restTicks > 0) continue;
+    // A weaver in a cocoon of silk cannot bite.
+    if (isWrapped(state, enemy)) continue;
     const under =
       player.y < enemy.y - WEAVER.biteBelow && Math.abs(player.x - enemy.x) < WEAVER.biteSide;
     if (!under) continue;

@@ -3,8 +3,10 @@ import { levelOf } from "../content/tuning.ts";
 import { ENEMY_CHOICES, KINDS_OF, WAVES, type EnemyChoice, type Wave } from "../content/waves.ts";
 import {
   PRIMARY_WEAPONS,
+  SPECIAL_WEAPONS,
   WEAPONS,
   type PrimaryWeapon,
+  type SpecialWeapon,
   type WeaponName,
 } from "../content/weapons.ts";
 import type { View } from "../render/view.ts";
@@ -12,6 +14,7 @@ import { createBot } from "../sim/bot.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { TICK_SECONDS } from "../sim/field.ts";
 import { NO_INPUT } from "../sim/input.ts";
+import { refillCharges } from "../sim/specials.ts";
 import { createState } from "../sim/state.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { step } from "../sim/step.ts";
@@ -66,6 +69,12 @@ export type Hud = {
   lensLocked: boolean;
   /** The grains of pollen that Seven collected. */
   score: number;
+  /** The special weapon: on the right mouse button. */
+  special: SpecialWeapon;
+  /** The charges of the special weapon that are left. */
+  charges: number;
+  /** The number of presses with no charge left in this game. The cockpit shakes the charges at each one. */
+  emptyPresses: number;
 };
 
 /** What the user interface shows. The object is new after each change. */
@@ -82,6 +91,8 @@ export type GameInfo = {
   scene: SceneName;
   /** The primary weapon of the next game. The player chooses it on the setup screen. */
   primary: PrimaryWeapon;
+  /** The special weapon of the next game. The player chooses it on the setup screen. */
+  special: SpecialWeapon;
   /** The gallery of the figures: the figure, its motion and the speed. */
   gallery: Gallery;
   hud: Hud;
@@ -110,6 +121,8 @@ export type Game = {
   setScene: (scene: SceneName) => void;
   /** Chooses the primary weapon. Only on the setup screen. */
   setPrimary: (primary: PrimaryWeapon) => void;
+  /** Chooses the special weapon. Only on the setup screen. */
+  setSpecial: (special: SpecialWeapon) => void;
   /** Opens the gallery of the figures. Only in the settings. `back()` goes back to the settings. */
   openFigures: () => void;
   /** The gallery: shows another figure, plays another motion, sets the speed of the motions. */
@@ -126,6 +139,8 @@ export type Game = {
   setLevel: (level: number) => void;
   /** Debug: nothing can hurt Seven. */
   setImmortal: (immortal: boolean) => void;
+  /** Debug: gives Seven all charges of the special weapon again. */
+  refillCharges: () => void;
   /** Makes one tick with no input. Only in the pause. */
   singleTick: () => void;
   dispose: () => void;
@@ -157,14 +172,16 @@ export type GameOptions = {
   enemies?: EnemyChoice;
   /** The scene at the start. */
   scene?: SceneName;
+  /** The special weapon at the start: the chestnut rocket or the silk bomb. */
+  special?: SpecialWeapon;
 };
 
 /** The debug panel gets new numbers after this time. */
 const STATS_SECONDS = 0.25;
 /** While no game runs, the garden moves on. A long gap between two pictures counts only as this time. */
 const LONGEST_FRAME_SECONDS = 0.1;
-/** The game stands still for this real time after a hit of Seven. The moment gets weight. */
-const HIT_STOP_SECONDS = { hit: 0.08, died: 0.16 };
+/** The game stands still for this real time after a hit of Seven, and after the burst of a rocket. The moment gets weight. */
+const HIT_STOP_SECONDS = { hit: 0.08, died: 0.16, rocket: 0.06 };
 /**
  * After the last enemy, the game runs in slow motion: for `holdSeconds` of real time with `factor`,
  * then it returns to the normal speed in `returnSeconds`.
@@ -183,7 +200,7 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
 
 /**
  * Reads the options from the address: `?debug`, `?hit`, `?level=5`, `?weapon=spray`, `?spots=1`, `?rows=1`, `?bot`,
- * `?enemies=mosquitoes`, `?scene=pond` (or `garden`, `sunflowers`).
+ * `?enemies=mosquitoes`, `?scene=pond` (or `garden`, `sunflowers`), `?special=silk` (or `rocket`).
  */
 export function readOptions(search: string): GameOptions {
   const query = new URLSearchParams(search);
@@ -204,6 +221,8 @@ export function readOptions(search: string): GameOptions {
   if (enemies !== null && isOneOf(ENEMY_CHOICES, enemies)) options.enemies = enemies;
   const scene = query.get("scene");
   if (scene !== null && isOneOf(SCENES, scene)) options.scene = scene;
+  const special = query.get("special");
+  if (special !== null && isOneOf(SPECIAL_WEAPONS, special)) options.special = special;
   return options;
 }
 
@@ -233,16 +252,18 @@ export function createGame(
     options.weapon !== undefined && isOneOf(PRIMARY_WEAPONS, options.weapon)
       ? options.weapon
       : "seeds";
+  let special: SpecialWeapon = options.special ?? "rocket";
   /** Each game starts with the primary weapon, or with the gas of the option. */
   const startWeapon = (): WeaponName => (options.weapon === "spray" ? "spray" : primary);
   const state = createState(games, wave);
   state.player.primary = primary;
   state.player.weapon = startWeapon();
+  state.player.special = special;
   /** Each game starts with this level of the fire power. */
   const startLevel = levelOf(options.level ?? 1);
   state.player.level = startLevel;
   if (options.spots !== undefined) state.player.spots = options.spots;
-  const bot = createBot();
+  const bot = createBot({ rockets: true });
   const loop = createLoop(TICK_SECONDS);
   const listeners = new Set<() => void>();
 
@@ -259,6 +280,8 @@ export function createGame(
   let slowSeconds = 0;
   /** The picture shows the newest tick until the next game starts to run. */
   let alpha = 1;
+  /** The presses of the special weapon with no charge left, in this game. */
+  let emptyPresses = 0;
 
   const controls = createControls(view.canvas, () => {
     if (change("pause")) controls.release();
@@ -276,6 +299,9 @@ export function createGame(
     heat: Math.round(state.player.heat * 100),
     lensLocked: state.player.lensLocked,
     score: state.score,
+    special: state.player.special,
+    charges: state.player.charges,
+    emptyPresses,
   });
   const readInfo = (): GameInfo => ({
     screen,
@@ -286,6 +312,7 @@ export function createGame(
     enemies,
     scene,
     primary,
+    special,
     gallery,
     hud: readHud(),
     stats: {
@@ -334,7 +361,9 @@ export function createGame(
     state.player.immortal = immortal;
     state.player.primary = primary;
     state.player.weapon = startWeapon();
+    state.player.special = special;
     view.reset();
+    emptyPresses = 0;
     endSeconds = 0;
     slowSeconds = 0;
     alpha = 1;
@@ -359,7 +388,7 @@ export function createGame(
       events,
       hitAreas,
       showcase,
-      ...(screen === "setup" ? { armory: primary } : {}),
+      ...(screen === "setup" ? { armory: { primary, special } } : {}),
       ...(shot === undefined ? {} : { gallery: shot }),
     });
   };
@@ -386,6 +415,8 @@ export function createGame(
       for (const event of events) {
         if (event.type === "player-hit") loop.hitStop(HIT_STOP_SECONDS.hit);
         if (event.type === "player-died") loop.hitStop(HIT_STOP_SECONDS.died);
+        if (event.type === "rocket-burst") loop.hitStop(HIT_STOP_SECONDS.rocket);
+        if (event.type === "special-empty") emptyPresses += 1;
         if (event.type === "wave-cleared") {
           slowSeconds = SLOW_MOTION.holdSeconds + SLOW_MOTION.returnSeconds;
         }
@@ -468,6 +499,12 @@ export function createGame(
       state.player.weapon = startWeapon();
       publish();
     },
+    setSpecial(next) {
+      if (screen !== "setup" || next === special) return;
+      special = next;
+      state.player.special = special;
+      publish();
+    },
     setScene(next) {
       if (screen !== "setup" || next === scene) return;
       scene = next;
@@ -511,6 +548,10 @@ export function createGame(
     },
     setImmortal(immortal) {
       state.player.immortal = immortal;
+      publish();
+    },
+    refillCharges() {
+      refillCharges(state);
       publish();
     },
     singleTick() {

@@ -8,7 +8,13 @@ import {
   WEAVER,
 } from "../content/enemies.ts";
 import { PLAYER } from "../content/tuning.ts";
-import { SEED_SHOOTER, type PrimaryWeapon, type WeaponName } from "../content/weapons.ts";
+import {
+  SEED_SHOOTER,
+  SPECIAL,
+  type PrimaryWeapon,
+  type SpecialWeapon,
+  type WeaponName,
+} from "../content/weapons.ts";
 import { FIRST_WAVE, type Wave } from "../content/waves.ts";
 import { createEnemies } from "./enemies.ts";
 import { ticksOf } from "./enemy-helpers.ts";
@@ -52,6 +58,44 @@ export type Player = {
   burning: boolean;
   /** The seconds that Seven was in the stink clouds, from 0 to `STINK.hurtSeconds`. At the end, he loses a spot. */
   stink: number;
+  /** The special weapon that the player chose on the setup screen. The right mouse button fires it. */
+  special: SpecialWeapon;
+  /** The charges of the special weapon that are left. `refillCharges()` fills them again. */
+  charges: number;
+  /** The next special shot is possible after this number of ticks. */
+  specialTicks: number;
+};
+
+/**
+ * A chestnut rocket or a silk bomb in its flight. The rocket flies straight up and gets faster. The silk bomb flies
+ * forward in an arc, in a fixed time.
+ */
+export type SpecialShot = {
+  kind: SpecialWeapon;
+  x: number;
+  y: number;
+  prevX: number;
+  prevY: number;
+  /** The place where Seven fired it. */
+  startY: number;
+  /** The speed up, in field units per second. */
+  speedY: number;
+  /** The ticks since Seven fired it. */
+  age: number;
+};
+
+/** The burst of a special shot in this tick: the burst of a rocket, or the net of a silk bomb. */
+export type SpecialBurst = { kind: SpecialWeapon; x: number; y: number };
+
+/**
+ * The silk around a wrapped enemy. While `wrapTicks` is over 0, the enemy does not move and does not attack. Then the
+ * silk tears, and the enemy glides back into its path for `settleTicks`.
+ */
+export type Cocoon = {
+  /** The id of the enemy. */
+  id: number;
+  wrapTicks: number;
+  settleTicks: number;
 };
 
 /**
@@ -500,6 +544,12 @@ export type GameState = {
   nextId: number;
   /** The bursts of caterpillars in this tick. `step()` empties the list at the start of each tick. */
   blasts: Blast[];
+  /** The chestnut rockets and the silk bombs in their flight. */
+  specials: SpecialShot[];
+  /** The bursts of the special shots in this tick. `step()` empties the list at the start of each tick. */
+  specialBursts: SpecialBurst[];
+  /** The wrapped enemies. */
+  cocoons: Cocoon[];
   /** `null` while the game runs. */
   over: "won" | "lost" | null;
 };
@@ -538,6 +588,10 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE): GameState {
       lensLocked: false,
       burning: false,
       stink: 0,
+      // The chestnut rocket is the default special weapon.
+      special: "rocket",
+      charges: SPECIAL.charges,
+      specialTicks: 0,
     },
     puffs: [],
     seeds: [],
@@ -559,6 +613,9 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE): GameState {
     weaverAttack: ticksOf(WEAVER.firstAttackSeconds),
     nextId: enemies.length + 1,
     blasts: [],
+    specials: [],
+    specialBursts: [],
+    cocoons: [],
     over: null,
   };
 }

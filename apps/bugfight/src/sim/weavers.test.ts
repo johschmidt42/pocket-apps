@@ -1,3 +1,4 @@
+import { wrap } from "./cocoons.ts";
 import { describe, expect, test } from "vitest";
 import { WEAVER } from "../content/enemies.ts";
 import { WAVES } from "../content/waves.ts";
@@ -81,6 +82,16 @@ describe("the orb weavers", () => {
     state.player.y = -400;
     step(state, NO_INPUT);
     expect(weaver.aimY).toBeCloseTo(-1, 3);
+  });
+
+  test("do not bite while a silk bomb wrapped them in a cocoon", () => {
+    const { state, weaver } = sittingWeaver();
+    wrap(state, weaver);
+    state.weaverAttack = 1;
+    state.player.x = weaver.x + 40;
+    state.player.y = -300;
+    step(state, NO_INPUT);
+    expect(weaver.state).toBe("sitting");
   });
 
   test("raise their front legs when Seven is under them, drop, bite, and climb back", () => {

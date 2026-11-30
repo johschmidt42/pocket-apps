@@ -1,3 +1,4 @@
+import { isWrapped } from "./cocoons.ts";
 import { NEST, WASP } from "../content/enemies.ts";
 import type { Wave } from "../content/waves.ts";
 import {
@@ -309,6 +310,7 @@ export function startWaspAttacks(state: GameState): void {
   let ready: Wasp | undefined;
   for (const wasp of wasps) {
     const rested = wasp.state === "hovering" && wasp.stateTicks >= ticksOf(WASP.restSeconds);
+    if (isWrapped(state, wasp)) continue;
     if (rested && wasp.stateTicks > (ready?.stateTicks ?? -1)) ready = wasp;
   }
   if (ready === undefined || hunters >= (angry ? WASP.angryMostHunters : WASP.mostHunters)) {

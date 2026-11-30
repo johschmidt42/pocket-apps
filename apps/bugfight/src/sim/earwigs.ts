@@ -1,3 +1,4 @@
+import { isWrapped } from "./cocoons.ts";
 import { EARWIG } from "../content/enemies.ts";
 import type { Wave } from "../content/waves.ts";
 import { OUT_OF_FIELD, RETRY_SECONDS, setState, ticksOf, type Point } from "./enemy-helpers.ts";
@@ -166,6 +167,7 @@ export function startEarwigAttacks(state: GameState): void {
     let chosen: Earwig | undefined;
     for (const enemy of state.enemies) {
       if (enemy.kind !== "earwig" || enemy.side !== side || enemy.state !== "clinging") continue;
+      if (isWrapped(state, enemy)) continue;
       const distance = Math.abs(enemy.y - state.player.y);
       if (chosen === undefined || distance < Math.abs(chosen.y - state.player.y)) chosen = enemy;
     }

@@ -1,3 +1,4 @@
+import { isWrapped } from "./cocoons.ts";
 import { BOMBARDIER } from "../content/enemies.ts";
 import type { Wave } from "../content/waves.ts";
 import {
@@ -133,7 +134,10 @@ export function startBombardierAttacks(state: GameState): void {
   const ready = nextInRow(state.bombardierAttack, wave.bombardiers, every, (slot) =>
     state.enemies.find(
       (enemy): enemy is Bombardier =>
-        enemy.kind === "bombardier" && enemy.slot === slot && enemy.state === "hovering",
+        enemy.kind === "bombardier" &&
+        enemy.slot === slot &&
+        enemy.state === "hovering" &&
+        !isWrapped(state, enemy),
     ),
   );
   if (ready !== undefined) setState(ready, "aiming");

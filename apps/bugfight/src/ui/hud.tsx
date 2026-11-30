@@ -6,6 +6,7 @@ import { DrumGauge } from "./drum-gauge.tsx";
 import { HeatGauge } from "./heat-gauge.tsx";
 import { LevelStripes } from "./level-stripes.tsx";
 import { PressureGauge } from "./pressure-gauge.tsx";
+import { SpecialCharges } from "./special-charges.tsx";
 import { SpotsBadge } from "./spots-badge.tsx";
 import { useTexts, type Texts } from "./texts.ts";
 
@@ -39,9 +40,10 @@ function WeaponGauge({ hud }: { hud: HudValues }) {
 }
 
 /**
- * The cockpit of Seven, at the bottom left of the field. It has three instruments:
+ * The cockpit of Seven, at the bottom left of the field. It has four instruments:
  * a small ladybug whose spots are the lives, the gauge of the weapon that he carries
- * (the heat of the lens, the drum with the stones, or the pressure of the gas tank), and the level of the fire power.
+ * (the heat of the lens, the drum with the stones, or the pressure of the gas tank), the charges of the special
+ * weapon, and the level of the fire power.
  * The colors are fixed, as the colors of the picture are.
  */
 export function Hud({ hud }: { hud: HudValues }) {
@@ -71,6 +73,7 @@ export function Hud({ hud }: { hud: HudValues }) {
           ))}
         </p>
       </div>
+      <SpecialCharges special={hud.special} charges={hud.charges} emptyPresses={hud.emptyPresses} />
       <LevelStripes level={hud.level} weapon={hud.weapon} />
     </div>
   );

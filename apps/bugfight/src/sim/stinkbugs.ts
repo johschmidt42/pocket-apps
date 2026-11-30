@@ -1,3 +1,4 @@
+import { isWrapped } from "./cocoons.ts";
 import { STINKBUG } from "../content/enemies.ts";
 import type { Wave } from "../content/waves.ts";
 import {
@@ -158,6 +159,7 @@ export function startStinkbugAttacks(state: GameState): void {
   let ready: Stinkbug | undefined;
   for (const enemy of state.enemies) {
     if (enemy.kind !== "stinkbug" || enemy.state !== "cruising" || enemy.restTicks > 0) continue;
+    if (isWrapped(state, enemy)) continue;
     if (ready === undefined || Math.abs(enemy.x - player.x) < Math.abs(ready.x - player.x)) {
       ready = enemy;
     }

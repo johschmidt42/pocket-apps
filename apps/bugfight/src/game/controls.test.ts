@@ -76,6 +76,7 @@ describe("with a free mouse pointer", () => {
       moveY: 0,
       fire: false,
       weapon: null,
+      special: false,
     });
     expect(controls.pointer()).toBe("free");
   });
@@ -123,6 +124,29 @@ describe("with a free mouse pointer", () => {
     expect(controls.read(0, 0).fire).toBe(true);
     await user.keyboard("{/ }");
     expect(controls.read(0, 0).fire).toBe(false);
+  });
+
+  it("fires one special charge per press of the right mouse button or the key F", async () => {
+    const { controls, element, user } = setup();
+    await user.pointer({ keys: "[MouseRight]", target: element });
+    expect(controls.read(0, 0).special).toBe(true);
+    // One press is one charge: the next tick does not fire again.
+    expect(controls.read(0, 0).special).toBe(false);
+    // The right mouse button does not fire the weapon.
+    expect(controls.read(0, 0).fire).toBe(false);
+    // A key that the player holds sends more presses. Only the first one fires.
+    await user.keyboard("{f>3}");
+    expect(controls.read(0, 0).special).toBe(true);
+    expect(controls.read(0, 0).special).toBe(false);
+    await user.keyboard("{/f}");
+  });
+
+  it("forgets a press of the special weapon in the menus when the game starts", async () => {
+    const { controls, element, user } = setup();
+    fakePointerLock(element);
+    await user.keyboard("f");
+    controls.lock();
+    expect(controls.read(0, 0).special).toBe(false);
   });
 
   it("does not open the menu of the browser with the right mouse button", () => {
@@ -209,13 +233,14 @@ describe("with a free mouse pointer", () => {
   it("ignores the player after its end", async () => {
     const { controls, element, user } = setup();
     controls.dispose();
-    await user.keyboard("{d>}2");
-    await user.pointer({ keys: "[MouseLeft>]", target: element });
+    await user.keyboard("{d>}2f");
+    await user.pointer({ keys: "[MouseLeft>][MouseRight]", target: element });
     expect(controls.read(0, 0)).toEqual({
       moveX: 0,
       moveY: 0,
       fire: false,
       weapon: null,
+      special: false,
     });
   });
 });

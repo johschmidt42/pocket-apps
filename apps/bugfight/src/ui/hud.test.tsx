@@ -15,6 +15,9 @@ const FULL: HudValues = {
   heat: 0,
   lensLocked: false,
   score: 0,
+  special: "rocket",
+  charges: 3,
+  emptyPresses: 0,
 };
 
 it("shows the spots that Seven has left as a small ladybug", () => {
@@ -76,4 +79,17 @@ it("shows the level of the fire power", () => {
   render(<Hud hud={{ ...FULL, weapon: "seeds", level: 4 }} />);
   const level = screen.getByRole("img", { name: "Firepower: level 4 of 10" });
   expect(level).toHaveTextContent("Level4");
+});
+
+it("shows the charges of the special weapon and the key, and jolts them at a press with no charge", () => {
+  const { rerender } = render(<Hud hud={{ ...FULL, charges: 2 }} />);
+  const charges = screen.getByRole("img", { name: "Chestnut Rocket: 2 of 3" });
+  expect(charges).toBeVisible();
+  expect(screen.getByText("RMB")).toBeVisible();
+  expect(charges).not.toHaveClass("animate-in");
+
+  rerender(<Hud hud={{ ...FULL, special: "silk", charges: 0, emptyPresses: 1 }} />);
+  expect(screen.getByRole("img", { name: "Silk Bomb: 0 of 3" })).toHaveClass("animate-in");
+  rerender(<Hud hud={{ ...FULL, special: "silk", charges: 3, emptyPresses: 1 }} />);
+  expect(screen.getByRole("img", { name: "Silk Bomb: 3 of 3" })).toBeVisible();
 });
