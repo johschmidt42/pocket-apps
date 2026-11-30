@@ -392,7 +392,7 @@ const GERMAN: Texts = {
     night: "Nacht",
   },
   controls:
-    "Maus: fliegen · Links: Waffe · Rechts oder F: Spezial · Mausrad, 1 oder 2: Waffe wechseln · Esc: Pause",
+    "Maus: fliegen · Links: Waffe · Rechts oder F: Spezial · Rad, 1, 2: Waffe wechseln · Esc: Pause",
   pause: "Pause",
   resume: "Weiter",
   mainMenu: "Hauptmenü",
