@@ -42,9 +42,11 @@ export function SetupScreen({
   return (
     <MenuScreen title={texts.setupTitle} onBack={onBack}>
       <SceneChoice scene={scene} onChange={onScene} />
-      {/* The two weapons share one row: the panel does not get taller. */}
-      <div className="grid grid-cols-2 gap-[1.2cqw]">
+      {/* The two weapons share one row: the panel does not get taller. A gap with a thin line divides the two
+          choices, so that the player sees which buttons belong together. */}
+      <div className="grid grid-cols-[1fr_auto_1fr] gap-[1.2cqw]">
         <WeaponChoice weapon={weapon} onChange={onWeapon} />
+        <div aria-hidden="true" className="w-[0.12cqw] self-stretch bg-[#ff9a1f]/40" />
         <SpecialChoice special={special} onChange={onSpecial} />
       </div>
       <EnemyChoiceSwitch enemies={enemies} onChange={onEnemies} />
