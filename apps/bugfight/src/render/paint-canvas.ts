@@ -1,5 +1,5 @@
 import { FIELD } from "../sim/field.ts";
-import type { Blade, Leaf, Point } from "./paint-shapes.ts";
+import { between, leaf, wrapShifts, type Blade, type Leaf, type Point } from "./paint-shapes.ts";
 
 /**
  * The brushes of the painted backgrounds that all scenes use: canvases, outlines, fills and blur.
@@ -145,6 +145,21 @@ export function traceOval(
   context.ellipse(center.x, center.y + shift, radiusX, radiusY, angle, 0, FULL);
 }
 
+/** One short stroke of a brush: an oval. `angle` is its direction. */
+export type Stroke = { center: Point; length: number; width: number; angle: number };
+
+/** Paints strokes of a brush in one color. A stroke at the top or the bottom edge of the tile shows at the two edges. */
+export function fillStrokes(sheet: Sheet, strokes: Stroke[], color: string): void {
+  const { context, tile } = sheet;
+  fill(context, color, () => {
+    for (const one of strokes) {
+      for (const shift of wrapShifts(one.center.y, one.length, tile)) {
+        traceOval(context, one.center, one.length / 2, one.width / 2, one.angle, shift);
+      }
+    }
+  });
+}
+
 /** Colors that change from a center to the outside: a plant is dark at its heart and light at its tips. */
 export function glow(
   context: CanvasRenderingContext2D,
@@ -249,4 +264,34 @@ export function paintDot(): HTMLCanvasElement {
   context.fillStyle = glowing;
   context.fillRect(0, 0, 64, 64);
   return canvas;
+}
+
+/**
+ * The nearest layer of a scene with broad leaves: five large leaves in the color `color` that reach into the
+ * picture from the left and the right edge, far out of focus. The garden by day and by night use it.
+ */
+export function paintBlurLeaves(random: () => number, color: string): Painting {
+  const tile = 4000;
+  const sheet = createSheet(256, 512, tile);
+  const { context } = sheet;
+  const leaves = 5;
+  for (let index = 0; index < leaves; index++) {
+    const right = index % 2 === 1;
+    const base = {
+      x: right ? WIDTH + 260 : -260,
+      y: ((index + between(random, 0.25, 0.75)) * tile) / leaves,
+    };
+    const length = between(random, 520, 760);
+    const shape = leaf(
+      base,
+      (right ? Math.PI : 0) + between(random, -0.5, 0.5),
+      length,
+      between(random, 300, 420),
+      between(random, -60, 60),
+    );
+    fill(context, color, () => {
+      for (const shift of wrapShifts(base.y, length, tile)) traceLeaf(context, shape, shift);
+    });
+  }
+  return { canvas: soften(sheet, 4), tile };
 }

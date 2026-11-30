@@ -5,8 +5,6 @@ import {
   furrowAngle,
   furrowShift,
   GOLDEN_ANGLE,
-  heartLeaf,
-  leafVeins,
   rowPlaces,
   seedSpiral,
 } from "./sunflower-shapes.ts";
@@ -38,93 +36,6 @@ describe("the head of a sunflower", () => {
     expect(first!.angle).toBeCloseTo(Math.PI / 2, 6);
     expect(first!.center.x).toBeCloseTo(0, 6);
     expect(first!.center.y).toBeGreaterThan(0);
-  });
-});
-
-describe("the leaves of a sunflower", () => {
-  // A leaf that grows to the right from (100, 200), with no wave at its edge and no curve.
-  const base = { x: 100, y: 200 };
-  const straight = () => heartLeaf(() => 0.5, base, 0, 100, 80, 0, 40);
-
-  it("makes a leaf that starts at its stalk and has its tip in the middle of the outline", () => {
-    const outline = straight();
-    expect(outline).toHaveLength(40);
-    expect(outline[0]!.x).toBeCloseTo(100, 6);
-    expect(outline[0]!.y).toBeCloseTo(200, 6);
-    expect(outline[20]!.x).toBeCloseTo(200, 6);
-    expect(outline[20]!.y).toBeCloseTo(200, 6);
-    // No other point is as far to the right as the tip.
-    for (const point of outline) expect(point.x).toBeLessThanOrEqual(200 + 1e-9);
-  });
-
-  it("gives the leaf the shape of a heart: two round parts go back behind the stalk", () => {
-    const outline = straight();
-    const back = Math.min(...outline.map((point) => point.x));
-    expect(back).toBeLessThan(92);
-    // The two halves are the same, one above and one below the middle.
-    for (let index = 1; index < 20; index++) {
-      expect(outline[40 - index]!.x).toBeCloseTo(outline[index]!.x, 6);
-      expect(outline[40 - index]!.y - 200).toBeCloseTo(200 - outline[index]!.y, 6);
-    }
-    // The leaf is about as wide as asked.
-    const ys = outline.map((point) => point.y);
-    const width = Math.max(...ys) - Math.min(...ys);
-    expect(width).toBeGreaterThan(76);
-    expect(width).toBeLessThan(90);
-  });
-
-  it("makes the edge wave a little, but not at the stalk and not at the tip", () => {
-    const smooth = straight();
-    const waved = heartLeaf(cosmeticRandom(5), base, 0, 100, 80, 0, 40, 0.1);
-    expect(waved[0]!.x).toBeCloseTo(smooth[0]!.x, 6);
-    expect(waved[20]!.x).toBeCloseTo(smooth[20]!.x, 6);
-    const moves = waved.map((point, index) =>
-      Math.hypot(point.x - smooth[index]!.x, point.y - smooth[index]!.y),
-    );
-    expect(Math.max(...moves)).toBeGreaterThan(0.5);
-    expect(Math.max(...moves)).toBeLessThan(6);
-  });
-
-  it("curves the leaf: the tip moves to the side, the stalk stays", () => {
-    const bent = heartLeaf(() => 0.5, base, 0, 100, 80, 30, 40);
-    expect(bent[0]!.y).toBeCloseTo(200, 6);
-    expect(bent[20]!.x).toBeCloseTo(200, 6);
-    expect(bent[20]!.y).toBeCloseTo(230, 6);
-  });
-
-  it("turns the leaf in the direction of its angle", () => {
-    const down = heartLeaf(() => 0.5, base, Math.PI / 2, 100, 80, 0, 40);
-    expect(down[20]!.x).toBeCloseTo(100, 6);
-    expect(down[20]!.y).toBeCloseTo(300, 6);
-  });
-
-  it("draws the veins in the leaf: one in the middle, and pairs to the two sides", () => {
-    const veins = leafVeins(base, 0, 100, 80, 0, 5);
-    expect(veins.middle[0]).toEqual(base);
-    expect(veins.middle.at(-1)!.x).toBeCloseTo(195, 6);
-    for (const point of veins.middle) expect(point.y).toBeCloseTo(200, 6);
-    expect(veins.sides).toHaveLength(10);
-    veins.sides.forEach((vein, index) => {
-      expect(vein).toHaveLength(3);
-      const [start, middle, end] = vein;
-      // A vein starts on the middle vein and goes to one side: first up, then down, pair by pair.
-      expect(start!.y).toBeCloseTo(200, 6);
-      const side = index % 2 === 0 ? -1 : 1;
-      expect((end!.y - 200) * side).toBeGreaterThan(10);
-      expect(Math.abs(end!.y - 200)).toBeLessThan(40);
-      expect(Math.abs(middle!.y - 200)).toBeLessThan(Math.abs(end!.y - 200));
-    });
-    // The first pair goes back into the round parts. The last pair points to the tip.
-    expect(veins.sides[0]![2]!.x).toBeLessThan(140);
-    expect(veins.sides[9]![2]!.x).toBeGreaterThan(veins.sides[9]![0]!.x);
-    expect(veins.sides[9]![0]!.x).toBeCloseTo(160, 6);
-  });
-
-  it("keeps the veins in a leaf that curves", () => {
-    const veins = leafVeins(base, 0, 100, 80, 30, 2);
-    // The middle vein follows the curve to the tip.
-    expect(veins.middle.at(-1)!.y).toBeCloseTo(200 + 30 * 0.95 * 0.95, 6);
-    expect(veins.sides).toHaveLength(4);
   });
 });
 

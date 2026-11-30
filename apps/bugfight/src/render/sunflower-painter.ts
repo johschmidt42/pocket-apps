@@ -2,6 +2,7 @@ import {
   createSheet,
   drawMoved,
   fill,
+  fillStrokes,
   FULL,
   glow,
   shadeOf,
@@ -15,6 +16,7 @@ import {
   WIDTH,
   type Painting,
   type Sheet,
+  type Stroke,
 } from "./paint-canvas.ts";
 import {
   away,
@@ -22,7 +24,9 @@ import {
   blade,
   blob,
   fan,
+  heartLeaf,
   hsl,
+  leafVeins,
   lightAt,
   moved,
   near,
@@ -31,15 +35,7 @@ import {
   type Blade,
   type Point,
 } from "./paint-shapes.ts";
-import {
-  crack,
-  furrowAngle,
-  furrowShift,
-  heartLeaf,
-  leafVeins,
-  rowPlaces,
-  seedSpiral,
-} from "./sunflower-shapes.ts";
+import { crack, furrowAngle, furrowShift, rowPlaces, seedSpiral } from "./sunflower-shapes.ts";
 
 /**
  * The painter of the sunflower field: the camera looks down on a field in the warm light of late summer.
@@ -344,10 +340,7 @@ export function paintEarth(random: () => number): Painting {
 
   // The strokes of the brush follow the furrows. Dark tones come first, light tones lie on top.
   const tones = 9;
-  const strokes: { center: Point; length: number; width: number; angle: number }[][] = Array.from(
-    { length: tones },
-    () => [],
-  );
+  const strokes: Stroke[][] = Array.from({ length: tones }, () => []);
   for (let index = 0; index < 3400; index++) {
     const center = { x: random() * WIDTH, y: random() * tile };
     const lit = lightAt(center.x, center.y, tile);
@@ -365,13 +358,7 @@ export function paintEarth(random: () => number): Painting {
   }
   strokes.forEach((list, tone) => {
     const light = tone / (tones - 1);
-    fill(context, hsl(28 + 18 * light, 32 + 14 * light, 9 + 23 * light, 0.6), () => {
-      for (const one of list) {
-        for (const shift of wrapShifts(one.center.y, one.length, tile)) {
-          traceOval(context, one.center, one.length / 2, one.width / 2, one.angle, shift);
-        }
-      }
-    });
+    fillStrokes(sheet, list, hsl(28 + 18 * light, 32 + 14 * light, 9 + 23 * light, 0.6));
   });
 
   // Cracks in the dry earth: three arms from one place, each with a branch.

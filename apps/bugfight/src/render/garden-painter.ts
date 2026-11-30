@@ -2,8 +2,10 @@ import {
   createSheet,
   drawMoved,
   fill,
+  fillStrokes,
   FULL,
   glow,
+  paintBlurLeaves,
   shadeOf,
   soften,
   softGround,
@@ -14,14 +16,16 @@ import {
   WIDTH,
   type Painting,
   type Sheet,
+  type Stroke,
 } from "./paint-canvas.ts";
-import { flowAt, pathCenter } from "./garden-shapes.ts";
+import { pathCenter } from "./garden-shapes.ts";
 import {
   away,
   between,
   blade,
   blob,
   fan,
+  flowAt,
   hsl,
   leaf,
   lightAt,
@@ -117,10 +121,7 @@ export function paintGround(random: () => number): Painting {
 
   // The strokes of the brush. Dark tones come first, light tones lie on top, as a painter works.
   const tones = 9;
-  const strokes: { center: Point; length: number; width: number; angle: number }[][] = Array.from(
-    { length: tones },
-    () => [],
-  );
+  const strokes: Stroke[][] = Array.from({ length: tones }, () => []);
   for (let index = 0; index < 4200; index++) {
     const center = { x: random() * WIDTH, y: random() * tile };
     const onPath = Math.abs(center.x - pathCenter(center.y, tile)) < between(random, 55, 95);
@@ -136,20 +137,7 @@ export function paintGround(random: () => number): Painting {
   }
   strokes.forEach((list, tone) => {
     const light = tone / (tones - 1);
-    fill(context, hsl(142 - 54 * light, 34 + 14 * light, 13 + 23 * light, 0.6), () => {
-      for (const stroke of list) {
-        for (const shift of wrapShifts(stroke.center.y, stroke.length, tile)) {
-          traceOval(
-            context,
-            stroke.center,
-            stroke.length / 2,
-            stroke.width / 2,
-            stroke.angle,
-            shift,
-          );
-        }
-      }
-    });
+    fillStrokes(sheet, list, hsl(142 - 54 * light, 34 + 14 * light, 13 + 23 * light, 0.6));
   });
 
   // The path: spots of earth along its middle, then small stones.
@@ -563,27 +551,5 @@ export function paintNear(random: () => number): Painting {
  * They pass fast, which gives the picture depth.
  */
 export function paintBlur(random: () => number): Painting {
-  const tile = 4000;
-  const sheet = createSheet(256, 512, tile);
-  const { context } = sheet;
-  const leaves = 5;
-  for (let index = 0; index < leaves; index++) {
-    const right = index % 2 === 1;
-    const base = {
-      x: right ? WIDTH + 260 : -260,
-      y: ((index + between(random, 0.25, 0.75)) * tile) / leaves,
-    };
-    const length = between(random, 520, 760);
-    const shape = leaf(
-      base,
-      (right ? Math.PI : 0) + between(random, -0.5, 0.5),
-      length,
-      between(random, 300, 420),
-      between(random, -60, 60),
-    );
-    fill(context, hsl(150, 45, 5, 0.62), () => {
-      for (const shift of wrapShifts(base.y, length, tile)) traceLeaf(context, shape, shift);
-    });
-  }
-  return { canvas: soften(sheet, 4), tile };
+  return paintBlurLeaves(random, hsl(150, 45, 5, 0.62));
 }

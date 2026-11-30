@@ -74,6 +74,15 @@ export function sideX(random: () => number, sides: number): number {
   return random() < 0.5 ? band : FIELD.width - band;
 }
 
+/**
+ * The direction of the brush at a place, as an angle. Near places have near directions, as if a wind
+ * combed the grass. It fits at the seam.
+ */
+export function flowAt(x: number, y: number, tile: number): number {
+  const turn = (2 * Math.PI * y) / tile;
+  return 1.1 * Math.sin(2 * turn + x * 0.0042) + 0.8 * Math.sin(x * 0.0061 + 1 + turn);
+}
+
 /** A place at a distance from a center, in the direction of an angle. */
 export function away(center: Point, angle: number, distance: number): Point {
   return { x: center.x + Math.cos(angle) * distance, y: center.y + Math.sin(angle) * distance };
@@ -219,4 +228,136 @@ export function tuft(
       bend: own * (0.2 * Math.sign(off) * part + between(random, -0.07, 0.07)),
     };
   });
+}
+
+/** The middle of a leaf, as a part of its length from the base. The edge is measured from this place. */
+const LEAF_MIDDLE = 0.36;
+
+/**
+ * The distance of the edge of a heart-shaped leaf from its middle, as a part of the length of the leaf.
+ * `around` is the angle from the direction of the tip. `half` is half of the width, as a part of the length.
+ * The leaf is a circle with three changes: a tip, two round parts at the sides of the stalk, and a cut
+ * between them that ends at the stalk.
+ */
+function edgeAt(around: number, half: number): number {
+  const fromStalk = Math.PI - Math.abs(around);
+  const round = half * (1 + 0.4 * Math.exp(-(((fromStalk - 0.62) / 0.42) ** 2)));
+  const cut = Math.exp(-((fromStalk / 0.3) ** 2));
+  const tip = Math.max(Math.cos(around), 0) * (1 - Math.abs(Math.sin(around))) ** 3;
+  return round - (round - LEAF_MIDDLE) * cut + (1 - LEAF_MIDDLE - half) * tip;
+}
+
+/**
+ * Gives the place of a point of a leaf in the layer. `forward` and `sideways` are parts of the length.
+ * `bend` moves the tip to the side: the leaf curves.
+ */
+function onLeaf(
+  base: Point,
+  angle: number,
+  length: number,
+  bend: number,
+): (forward: number, sideways: number) => Point {
+  const along = { x: Math.cos(angle), y: Math.sin(angle) };
+  const side = { x: -along.y, y: along.x };
+  return (forward, sideways) => {
+    const off = sideways * length + bend * forward * forward;
+    return {
+      x: base.x + along.x * forward * length + side.x * off,
+      y: base.y + along.y * forward * length + side.y * off,
+    };
+  };
+}
+
+/**
+ * The outline of a heart-shaped leaf, as a sunflower or a moonflower has. The leaf grows from its stalk at `base` in the
+ * direction `angle`. The first point is `base`, at the end of the cut. The point in the middle of the list
+ * is the tip. `corners` is an even number. The edge waves a little (`wobble` from 0 to 1), but not at the
+ * stalk and not at the tip.
+ */
+export function heartLeaf(
+  random: () => number,
+  base: Point,
+  angle: number,
+  length: number,
+  width: number,
+  bend: number,
+  corners: number,
+  wobble = 0.04,
+): Point[] {
+  const at = onLeaf(base, angle, length, bend);
+  const half = width / (2 * length);
+  return Array.from({ length: corners }, (_, index) => {
+    const around = -Math.PI + (2 * Math.PI * index) / corners;
+    const wave = 1 + wobble * (random() * 2 - 1) * Math.abs(Math.sin(around));
+    const far = edgeAt(around, half) * wave;
+    return at(LEAF_MIDDLE + far * Math.cos(around), far * Math.sin(around));
+  });
+}
+
+/** The middle of a heart-shaped leaf: the place from which its edge is measured. See `heartLeaf` for the values. */
+export function heartMiddle(base: Point, angle: number, length: number, bend: number): Point {
+  return onLeaf(base, angle, length, bend)(LEAF_MIDDLE, 0);
+}
+
+/** The veins of a leaf: the vein in the middle, and the veins that go from it to the two sides. */
+export type Veins = { middle: Point[]; sides: Point[][] };
+
+/**
+ * The veins of a heart-shaped leaf. The vein in the middle goes from the stalk to near the tip.
+ * From it go `pairs` pairs of side veins (2 or more). The first pair goes back into the round parts at the
+ * sides of the stalk. Each next pair starts farther along the middle and points more to the tip.
+ * A side vein has three points and stops before the edge.
+ */
+export function leafVeins(
+  base: Point,
+  angle: number,
+  length: number,
+  width: number,
+  bend: number,
+  pairs: number,
+): Veins {
+  const at = onLeaf(base, angle, length, bend);
+  const half = width / (2 * length);
+  const sides: Point[][] = [];
+  for (let pair = 0; pair < pairs; pair++) {
+    const part = pair / (pairs - 1);
+    const start = 0.03 + 0.57 * part;
+    const around = 2.3 - 1.85 * part;
+    const far = 0.8 * edgeAt(around, half);
+    const end = { forward: LEAF_MIDDLE + far * Math.cos(around), sideways: far * Math.sin(around) };
+    for (const sign of [-1, 1]) {
+      sides.push([
+        at(start, 0),
+        at(start + (end.forward - start) * 0.4, sign * end.sideways * 0.55),
+        at(end.forward, sign * end.sideways),
+      ]);
+    }
+  }
+  return { middle: Array.from({ length: 7 }, (_, index) => at((0.95 * index) / 6, 0)), sides };
+}
+
+/**
+ * The parts of the edge of a round leaf that face the sky at the top left, moved inward by the factor `scale`.
+ * The painter draws a light line along them: the edge bends up a little, or the moon lights it.
+ * `outline` comes from `lilyPad()` of the pond or from `heartLeaf()`: its first point is not on the round edge
+ * (the end of the cut, the stalk), and the function leaves it out.
+ * The cut can split the lit half into two parts. Thus the result is a list of lines.
+ */
+export function litRim(outline: Point[], center: Point, scale: number): Point[][] {
+  const lines: Point[][] = [];
+  let line: Point[] = [];
+  for (const point of outline.slice(1)) {
+    const lit = point.x - center.x + (point.y - center.y) < 0;
+    if (lit) {
+      line.push({
+        x: center.x + (point.x - center.x) * scale,
+        y: center.y + (point.y - center.y) * scale,
+      });
+    } else if (line.length > 0) {
+      lines.push(line);
+      line = [];
+    }
+  }
+  if (line.length > 0) lines.push(line);
+  return lines;
 }

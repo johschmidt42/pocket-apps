@@ -12,7 +12,7 @@ import { createEffects } from "./effects.ts";
 import { createEnemiesView } from "./enemies-view.ts";
 import { createGalleryView, type GalleryShot } from "./gallery-view.ts";
 import { createGasView } from "./gas-view.ts";
-import { addLights } from "./lights.ts";
+import { createLights } from "./lights.ts";
 import { createPlayerView } from "./player-view.ts";
 import { createLootView } from "./loot-view.ts";
 import { createSeedsView } from "./seeds-view.ts";
@@ -45,7 +45,10 @@ export type View = {
   draw: () => void;
   /** Forgets the last game. Call it when a new game starts. */
   reset: () => void;
-  /** Paints the background of this scene in place of the one before. It frees the old background. */
+  /**
+   * Paints the background of this scene in place of the one before, and changes the lights of the figures
+   * to the lights of this scene. It frees the old background.
+   */
   setScene: (scene: SceneName) => void;
   dispose: () => void;
 };
@@ -64,10 +67,9 @@ function backgroundOf(scene: SceneName): Background {
 function createView(container: HTMLElement, scene: SceneName): View {
   const stage = createStage(container);
 
-  addLights(stage.scene);
-
   let shown = scene;
   let background = backgroundOf(scene);
+  const lights = createLights(background.lights);
   const effects = createEffects(COSMETIC_SEED + 1);
   const gas = createGasView();
   const enemies = createEnemiesView();
@@ -82,6 +84,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const playerHolder = new Group();
   playerHolder.add(player.object);
   stage.scene.add(
+    lights.object,
     gallery.object,
     background.object,
     gas.object,
@@ -131,6 +134,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
       background.dispose();
       background = backgroundOf(next);
       stage.scene.add(background.object);
+      lights.set(background.lights);
     },
     dispose() {
       background.dispose();
