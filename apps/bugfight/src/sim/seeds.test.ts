@@ -15,7 +15,8 @@ function withSeeds(): GameState {
   const state = createState(1, { ...FIRST_WAVE, columns: 1, rows: 1, swayDistance: 0 });
   state.enemies[0]!.state = "formation";
   state.seed = 0;
-  step(state, { ...NO_INPUT, weapon: "seeds" });
+  state.player.primary = "seeds";
+  step(state, { ...NO_INPUT, weapon: "primary" });
   return state;
 }
 
@@ -30,36 +31,39 @@ function run(state: GameState, seconds: number, input: Input): SimEvent[] {
 const count = (events: SimEvent[], type: SimEvent["type"]) =>
   events.filter((event) => event.type === type).length;
 
-test("a key changes the weapon, and each weapon is used only when Seven carries it", () => {
+test("a key changes between the primary weapon and the gas, and each weapon is used only when Seven carries it", () => {
   const state = createState();
-  // Seven starts with the "Brennglas".
+  // Seven starts with his primary weapon, the "Brennglas".
+  expect(state.player.primary).toBe("lens");
   expect(state.player.weapon).toBe("lens");
   step(state, FIRE);
   expect(state.player.burning).toBe(true);
-  expect(state.seeds).toHaveLength(0);
-  step(state, { ...FIRE, weapon: "seeds" });
-  expect(state.player.weapon).toBe("seeds");
-  expect(state.player.burning).toBe(false);
-  expect(state.seeds).toHaveLength(1);
-  expect(state.puffs).toHaveLength(0);
   step(state, { ...FIRE, weapon: "spray" });
   expect(state.player.weapon).toBe("spray");
   expect(state.player.spraying).toBe(true);
-  expect(state.seeds).toHaveLength(1);
-  step(state, { ...FIRE, weapon: "lens" });
+  expect(state.player.burning).toBe(false);
+  step(state, { ...FIRE, weapon: "primary" });
   expect(state.player.weapon).toBe("lens");
   expect(state.player.spraying).toBe(false);
   expect(state.player.burning).toBe(true);
+
+  // With the "Kernspucker" as the primary weapon, the key 1 gives the drum.
+  const other = createState();
+  other.player.primary = "seeds";
+  step(other, { ...FIRE, weapon: "primary" });
+  expect(other.player.weapon).toBe("seeds");
+  expect(other.seeds).toHaveLength(1);
+  expect(other.puffs).toHaveLength(0);
 });
 
-test("the mouse wheel changes to the next weapon, and after the last weapon comes the first", () => {
+test("the mouse wheel changes between the primary weapon and the gas", () => {
   const state = createState();
-  step(state, { ...NO_INPUT, weapon: "next" });
-  expect(state.player.weapon).toBe("seeds");
+  state.player.primary = "seeds";
+  state.player.weapon = "seeds";
   step(state, { ...NO_INPUT, weapon: "next" });
   expect(state.player.weapon).toBe("spray");
   step(state, { ...NO_INPUT, weapon: "next" });
-  expect(state.player.weapon).toBe("lens");
+  expect(state.player.weapon).toBe("seeds");
 });
 
 test("the weapon shoots at its rate, one stone of the drum per shot", () => {

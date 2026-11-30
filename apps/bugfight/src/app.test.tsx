@@ -146,18 +146,35 @@ describe("bugfight", () => {
     expect(await screen.findByRole("heading", { name: "Bugfight" })).toBeVisible();
   });
 
-  it("shows the stones after the key 2, the tank of the gas after the key 3, and the lens after the key 1", async () => {
+  it("shows the tank of the gas after the key 2, and the primary weapon again after the key 1", async () => {
     const { user } = setup();
     await startGame(user);
     await lives(7);
+    expect(screen.getByText("1 Lens")).toBeVisible();
     await user.keyboard("2");
-    expect(await screen.findByRole("img", { name: "Seeds: 24 of 24" })).toBeVisible();
-    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
-    await user.keyboard("3");
     expect(await screen.findByRole("progressbar", { name: "Tank pressure" })).toBeVisible();
-    expect(screen.queryByRole("img", { name: /^Seeds/ })).not.toBeInTheDocument();
     await user.keyboard("1");
     expect(await screen.findByRole("progressbar", { name: "Lens heat" })).toBeVisible();
+  });
+
+  it("lets the player choose the Kernspucker as the primary weapon on the setup screen", async () => {
+    const { user } = setup();
+    await user.click(await screen.findByRole("button", { name: "Start" }));
+    const choice = await screen.findByRole("radiogroup", { name: "Weapon" });
+    expect(choice).toBeVisible();
+    expect(screen.getByRole("radio", { name: "Burning Glass" })).toBeChecked();
+    await user.click(screen.getByRole("radio", { name: "Seed Spitter" }));
+    // A click on the weapon that is on keeps it.
+    await user.click(screen.getByRole("radio", { name: "Seed Spitter" }));
+    expect(screen.getByRole("radio", { name: "Seed Spitter" })).toBeChecked();
+    await user.click(screen.getByRole("button", { name: "Fight!" }));
+    expect(await screen.findByRole("img", { name: "Seeds: 24 of 24" })).toBeVisible();
+    expect(screen.getByText("1 Seeds")).toBeVisible();
+    expect(screen.queryByText(/Lens/)).not.toBeInTheDocument();
+    await user.keyboard("2");
+    expect(await screen.findByRole("progressbar", { name: "Tank pressure" })).toBeVisible();
+    await user.keyboard("1");
+    expect(await screen.findByRole("img", { name: "Seeds: 24 of 24" })).toBeVisible();
   });
 
   it("opens the debug panel with the key # and uses its tools", async () => {

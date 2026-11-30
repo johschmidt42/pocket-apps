@@ -779,6 +779,47 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
+  it("shows the primary weapon of the setup big and turning, in place of Seven", () => {
+    const { view, scene } = createView();
+    const state = createState();
+    const setupMoment = (armory: "lens" | "seeds" | undefined, seconds: number) => {
+      view.update(state, {
+        seconds,
+        alpha: 1,
+        events: [],
+        hitAreas: false,
+        ...(armory === undefined ? {} : { armory }),
+      });
+    };
+    /** True if the part and all the parts over it are visible. */
+    const visible = (part: Object3D | null | undefined): boolean =>
+      part === undefined || part === null ? true : part.visible && visible(part.parent);
+    const armory = scene.getObjectByName("armory")!;
+    setupMoment("lens", 0.1);
+    expect(armory.children).toHaveLength(1);
+    const holder = armory.children[0]!;
+    expect(holder.getObjectByName("lens-glass")).toBeDefined();
+    // Seven is hidden: the weapon takes his place.
+    expect(visible(scene.getObjectByName("tank"))).toBe(false);
+    const turn = holder.rotation.y;
+    setupMoment("lens", 0.5);
+    expect(holder.rotation.y).toBeGreaterThan(turn);
+    // It pops into its size.
+    expect(holder.scale.x).toBeGreaterThan(1);
+
+    // The other weapon takes its place.
+    setupMoment("seeds", 0.1);
+    expect(armory.children).toHaveLength(1);
+    expect(armory.getObjectByName("drum")).toBeDefined();
+    expect(armory.getObjectByName("lens-glass")).toBeUndefined();
+
+    // Out of the setup, it goes away, and Seven shows again.
+    setupMoment(undefined, 0.1);
+    expect(armory.children).toHaveLength(0);
+    expect(visible(scene.getObjectByName("tank"))).toBe(true);
+    view.dispose();
+  });
+
   it("makes white sparks where a stone hits the armor of an earwig", () => {
     const { view, scene } = createView();
     const state = createState();

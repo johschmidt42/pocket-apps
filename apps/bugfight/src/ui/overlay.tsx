@@ -77,6 +77,8 @@ export function Overlay({
       {info.screen === "setup" && (
         <SetupScreen
           scene={info.scene}
+          weapon={info.primary}
+          onWeapon={game.setPrimary}
           enemies={info.enemies}
           onScene={game.setScene}
           onEnemies={game.setEnemies}

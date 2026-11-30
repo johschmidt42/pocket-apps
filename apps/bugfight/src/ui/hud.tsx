@@ -9,12 +9,22 @@ import { PressureGauge } from "./pressure-gauge.tsx";
 import { SpotsBadge } from "./spots-badge.tsx";
 import { useTexts, type Texts } from "./texts.ts";
 
-/** The weapons with their keys, in the order of the keys. */
-const WEAPONS: { name: WeaponName; key: string; label: (texts: Texts) => string }[] = [
-  { name: "lens", key: "1", label: (texts) => texts.weaponLens },
-  { name: "seeds", key: "2", label: (texts) => texts.weaponSeeds },
-  { name: "spray", key: "3", label: (texts) => texts.weaponGas },
-];
+/** The short name of each weapon in the cockpit. */
+function labelOf(weapon: WeaponName, texts: Texts): string {
+  switch (weapon) {
+    case "lens":
+      return texts.weaponLens;
+    case "seeds":
+      return texts.weaponSeeds;
+    case "spray":
+      return texts.weaponGas;
+  }
+}
+
+/** The two weapons that Seven carries, in the order of their keys: the primary weapon and the gas. */
+function carriedOf(hud: HudValues): WeaponName[] {
+  return [hud.primary, "spray"];
+}
 
 /** The gauge of the weapon that Seven carries. */
 function WeaponGauge({ hud }: { hud: HudValues }) {
@@ -49,13 +59,14 @@ export function Hud({ hud }: { hud: HudValues }) {
         {/* The weapons with their keys. The weapon that Seven carries is bright. A locked weapon shows only
             in its gauge: it pulses red. The user wants no words for it here. */}
         <p className="flex gap-[0.7cqw] text-[1cqw]">
-          {WEAPONS.map(({ name, key, label }) => (
+          {/* The two weapons of Seven: the primary weapon on the key 1, the gas on the key 2. */}
+          {carriedOf(hud).map((name, index) => (
             <span
               key={name}
               aria-current={name === hud.weapon}
               className={name === hud.weapon ? "text-[#ffd83a]" : "text-[#6f8075]"}
             >
-              {key} {label(texts)}
+              {index + 1} {labelOf(name, texts)}
             </span>
           ))}
         </p>

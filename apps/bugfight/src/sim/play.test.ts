@@ -16,6 +16,8 @@ function play(
   wave: Wave = FIRST_WAVE,
 ) {
   const state = createState(seed, wave);
+  // The game starts with the weapon. With the gas, the primary weapon is the burning glass.
+  state.player.primary = weapon === "spray" ? "lens" : weapon;
   state.player.weapon = weapon;
   while (state.over === null && state.tick < mostSeconds * TICKS_PER_SECOND) {
     step(state, input(state));

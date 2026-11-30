@@ -65,15 +65,21 @@ export function powerOf(level: number): { radius: number; damage: number } {
   return { radius: 1 + 0.03 * steps, damage: 1 + 0.1 * steps };
 }
 
-/** The weapons that Seven can carry. The player sees the weapon on Seven. */
+/** The weapons of the game. The player sees the weapon on Seven. */
 export type WeaponName = "lens" | "seeds" | "spray";
 
-/** The weapons in the order of their keys: 1 is the "Brennglas" (the first weapon), 2 the "Kernspucker", 3 the gas. */
 export const WEAPONS: WeaponName[] = ["lens", "seeds", "spray"];
 
-/** The weapon after this one in the order of the keys. After the last one comes the first one. */
-export function nextWeapon(weapon: WeaponName): WeaponName {
-  return WEAPONS[(WEAPONS.indexOf(weapon) + 1) % WEAPONS.length] ?? weapon;
+/**
+ * The primary weapons. The player chooses one of them on the setup screen: the "Brennglas" or the "Kernspucker". In
+ * the game, Seven carries his primary weapon (the key 1) and the gas (the key 2).
+ */
+export const PRIMARY_WEAPONS = ["lens", "seeds"] as const;
+export type PrimaryWeapon = (typeof PRIMARY_WEAPONS)[number];
+
+/** The other weapon of the two that Seven carries: the primary weapon and the gas. The mouse wheel changes it. */
+export function nextWeapon(weapon: WeaponName, primary: PrimaryWeapon): WeaponName {
+  return weapon === "spray" ? primary : "spray";
 }
 
 /**

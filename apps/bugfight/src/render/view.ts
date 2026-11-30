@@ -8,6 +8,8 @@ import { createBackground, type Background } from "./background.ts";
 import { createBlastView } from "./blast-view.ts";
 import { createDebugOverlay } from "./debug-overlay.ts";
 import { createDropsView } from "./drops-view.ts";
+import type { PrimaryWeapon } from "../content/weapons.ts";
+import { createArmoryView } from "./armory-view.ts";
 import { createBeamView } from "./beam-view.ts";
 import { createEffects } from "./effects.ts";
 import { createEnemiesView } from "./enemies-view.ts";
@@ -33,6 +35,8 @@ export type Moment = {
   hitAreas: boolean;
   /** The title screen shows the enemies of the next game: these kinds. Without it, the picture shows none. */
   showcase?: EnemyKindName[];
+  /** The setup screen shows this primary weapon, big and turning, in place of Seven. */
+  armory?: PrimaryWeapon;
   /** The gallery of the figures shows this figure, big, in place of Seven. Without it, the picture shows the game. */
   gallery?: GalleryShot;
 };
@@ -83,10 +87,12 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const showcase = createShowcaseView();
   const blasts = createBlastView();
   const gallery = createGalleryView();
+  const armory = createArmoryView();
   const playerHolder = new Group();
   playerHolder.add(player.object);
   stage.scene.add(
     gallery.object,
+    armory.object,
     background.object,
     gas.object,
     stink.object,
@@ -119,7 +125,8 @@ function createView(container: HTMLElement, scene: SceneName): View {
       // In the gallery, the big figure takes the place of Seven. The holder hides Seven: the picture of Seven
       // keeps its own visibility for his blink and his death.
       gallery.update(moment.gallery ?? null, moment.seconds);
-      playerHolder.visible = moment.gallery === undefined;
+      armory.update(moment.armory ?? null, moment.seconds);
+      playerHolder.visible = moment.gallery === undefined && moment.armory === undefined;
       effects.update(state, moment.events, moment.seconds);
       const shake = effects.shake();
       stage.setCameraOffset(shake.x, shake.y);
@@ -147,6 +154,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
       enemies.dispose();
       showcase.dispose();
       gallery.dispose();
+      armory.dispose();
       blasts.dispose();
       drops.dispose();
       seeds.dispose();

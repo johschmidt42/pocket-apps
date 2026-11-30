@@ -1,5 +1,4 @@
 import { FIELD, TICK_SECONDS } from "../sim/field.ts";
-import type { WeaponName } from "../content/weapons.ts";
 import type { Input } from "../sim/input.ts";
 
 /** "locked": the browser keeps the pointer. "free": the pointer is visible to the system, and Seven goes to it. */
@@ -48,7 +47,7 @@ export function createControls(element: HTMLElement, onPause: () => void): Contr
   let target: { x: number; y: number } | null = null;
   let mouseFire = false;
   /** The weapon that the player chose with a key or with the mouse wheel since the last tick. */
-  let chosen: WeaponName | "next" | null = null;
+  let chosen: Input["weapon"] = null;
   /** The turn of the wheel since the last change, in pixels, and the time until the wheel works again. */
   let wheelTurn = 0;
   let wheelQuietUntil = 0;
@@ -108,9 +107,8 @@ export function createControls(element: HTMLElement, onPause: () => void): Contr
     // With a locked pointer, a real browser takes the Esc key and ends the lock: then the change
     // of the lock pauses the game. If the key reaches the page, it pauses the game too.
     if (event.code === "Escape") onPause();
-    if (event.code === "Digit1") chosen = "lens";
-    if (event.code === "Digit2") chosen = "seeds";
-    if (event.code === "Digit3") chosen = "spray";
+    if (event.code === "Digit1") chosen = "primary";
+    if (event.code === "Digit2") chosen = "spray";
     if (!KEYS_OF_THE_GAME.includes(event.code)) return;
     held.add(event.code);
     // With the keys, Seven does not go to the pointer.

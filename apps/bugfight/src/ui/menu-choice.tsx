@@ -5,7 +5,7 @@ import { useId } from "react";
 import { MENU_ITEM, MENU_LABEL } from "./choice-style.ts";
 
 /** The grid of the items. A long list gets more rows, not a wider panel. */
-const COLUMNS = { 2: "grid-cols-2", 3: "grid-cols-3" } as const;
+const COLUMNS = { 2: "grid-cols-2", 3: "grid-cols-3", 4: "grid-cols-4" } as const;
 
 /**
  * One choice in a menu panel, for example of the location, of the enemies or of the language: a small label over a
@@ -56,7 +56,7 @@ export function MenuChoice<Choice extends string>({
             lang={namesInOwnLanguage ? choice : undefined}
             className={cn(
               MENU_ITEM,
-              "min-w-0 py-[0.6cqw] text-[1.5cqw]",
+              "min-w-0 py-[0.45cqw] text-[1.35cqw]",
               choice === wide && "col-span-full",
             )}
           >

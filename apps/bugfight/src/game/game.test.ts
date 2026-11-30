@@ -408,18 +408,47 @@ describe("the game", () => {
     await vi.waitFor(() => {
       expect(game.info().hud.pressure).toBeLessThan(100);
     });
-    await user.keyboard("{/ }2");
-    await vi.waitFor(() => {
-      expect(game.info().hud.weapon).toBe("seeds");
-    });
-    await user.keyboard("1");
+    // The key 1 gives the primary weapon (the burning glass), the key 2 the gas again.
+    await user.keyboard("{/ }1");
     await vi.waitFor(() => {
       expect(game.info().hud.weapon).toBe("lens");
     });
-    await user.keyboard("3");
+    await user.keyboard("2");
     await vi.waitFor(() => {
       expect(game.info().hud.weapon).toBe("spray");
     });
+  });
+
+  it("lets the player choose the primary weapon on the setup screen, shows it there, and keeps it", async () => {
+    const { game, state, view, user } = setup();
+    expect(game.info().primary).toBe("lens");
+    // Not on the title.
+    game.setPrimary("seeds");
+    expect(game.info().primary).toBe("lens");
+
+    game.openSetup();
+    await vi.waitFor(() => {
+      expect(view.update.mock.lastCall![1].armory).toBe("lens");
+    });
+    game.setPrimary("seeds");
+    // The same choice again changes nothing.
+    game.setPrimary("seeds");
+    expect(game.info().primary).toBe("seeds");
+    expect(game.info().hud).toMatchObject({ weapon: "seeds", primary: "seeds" });
+    await vi.waitFor(() => {
+      expect(view.update.mock.lastCall![1].armory).toBe("seeds");
+    });
+
+    game.start();
+    await untilTick(state, 3);
+    expect(state().player.primary).toBe("seeds");
+    // The game shows no weapon on a stand.
+    expect(view.update.mock.lastCall![1].armory).toBeUndefined();
+    // The next game starts with the same primary weapon, also after a game that ended with the gas.
+    state().player.weapon = "spray";
+    await user.keyboard("{Escape}");
+    game.quit();
+    expect(state().player.weapon).toBe("seeds");
   });
 
   it("has the tools of the debug panel", async () => {

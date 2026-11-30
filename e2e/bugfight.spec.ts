@@ -8,7 +8,7 @@ test.describe("bugfight", () => {
   // Each test draws a game with WebGL in software. Two games at the same time are too much for a CI computer.
   test.describe.configure({ mode: "serial" });
 
-  test("starts a game, uses the three weapons, pauses and goes back to the title", async ({
+  test("starts a game, uses the burning glass and the gas, pauses and goes back to the title", async ({
     page,
     pageErrors,
   }) => {
@@ -22,9 +22,10 @@ test.describe("bugfight", () => {
     await expect(page.getByRole("heading", { level: 2, name: "Bugfight" })).toBeVisible();
     await expect(page.locator("canvas")).toBeVisible();
 
-    // "Start" opens the setup of the next game: the location and the enemies. "Fight!" starts the game.
+    // "Start" opens the setup of the next game: the location, the weapon and the enemies. "Fight!" starts the game.
     await page.getByRole("button", { name: "Start" }).click();
     await expect(page.getByRole("radiogroup", { name: "Location" })).toBeVisible();
+    await expect(page.getByRole("radio", { name: "Burning Glass" })).toBeChecked();
     // The garden is the first location. A click on another location paints its background at once.
     // This game is in the sunflower field, the game of the next test is in the garden.
     await expect(page.getByRole("radio", { name: "Garden" })).toBeChecked();
@@ -43,17 +44,8 @@ test.describe("bugfight", () => {
     await expect(heat).not.toHaveAttribute("aria-valuenow", "0", { timeout: 30_000 });
     await page.keyboard.up("Space");
 
-    // The key 2 changes to the "Kernspucker": the drum loses stones.
+    // The key 2 changes to the gas spray. The display shows the tank, and spraying uses its pressure.
     await page.keyboard.press("2");
-    await expect(page.getByRole("img", { name: "Seeds: 24 of 24" })).toBeVisible();
-    await page.keyboard.down("Space");
-    await expect(page.getByRole("img", { name: "Seeds: 24 of 24" })).toHaveCount(0, {
-      timeout: 30_000,
-    });
-    await page.keyboard.up("Space");
-
-    // The key 3 changes to the gas spray. The display shows the tank, and spraying uses its pressure.
-    await page.keyboard.press("3");
     const tank = page.getByRole("progressbar", { name: "Tank pressure" });
     await expect(tank).toHaveAttribute("aria-valuenow", "100");
     await page.keyboard.down("Space");

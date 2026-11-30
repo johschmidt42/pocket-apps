@@ -1,0 +1,27 @@
+import { PRIMARY_WEAPONS, type PrimaryWeapon } from "../content/weapons.ts";
+import { MenuChoice } from "./menu-choice.tsx";
+import { useTexts } from "./texts.ts";
+
+/**
+ * The choice of the primary weapon on the setup screen: the burning glass or the "Kernspucker". The weapon turns
+ * under the panel. In the game, it is on the key 1, and the gas on the key 2.
+ */
+export function WeaponChoice({
+  weapon,
+  onChange,
+}: {
+  weapon: PrimaryWeapon;
+  onChange: (weapon: PrimaryWeapon) => void;
+}) {
+  const texts = useTexts();
+  return (
+    <MenuChoice
+      label={texts.weapon}
+      choices={PRIMARY_WEAPONS}
+      names={texts.weaponNames}
+      columns={2}
+      value={weapon}
+      onChange={onChange}
+    />
+  );
+}

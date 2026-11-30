@@ -1,6 +1,6 @@
 import { BEETLE, BOMBARDIER, EARWIG, MOSQUITO, STINKBUG, WASP } from "../content/enemies.ts";
 import { PLAYER } from "../content/tuning.ts";
-import { SEED_SHOOTER, type WeaponName } from "../content/weapons.ts";
+import { SEED_SHOOTER, type PrimaryWeapon, type WeaponName } from "../content/weapons.ts";
 import { FIRST_WAVE, type Wave } from "../content/waves.ts";
 import { createEnemies } from "./enemies.ts";
 import { ticksOf } from "./enemy-helpers.ts";
@@ -24,8 +24,10 @@ export type Player = {
   spraying: boolean;
   /** The level of the fire power, from 1 to `MAX_LEVEL`. */
   level: number;
-  /** The weapon that Seven carries. */
+  /** The weapon that Seven carries: his primary weapon or the gas. */
   weapon: WeaponName;
+  /** The primary weapon that the player chose on the setup screen. */
+  primary: PrimaryWeapon;
   /** The stones in the drum of the "Kernspucker". */
   seeds: number;
   /** True after the drum was empty, until it is full again. */
@@ -446,6 +448,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE): GameState {
       spraying: false,
       level: 1,
       weapon: "lens",
+      primary: "lens",
       seeds: SEED_SHOOTER.seeds,
       drumLocked: false,
       shotTicks: 0,

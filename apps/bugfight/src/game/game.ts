@@ -1,7 +1,12 @@
 import { DEFAULT_SCENE, SCENES, type SceneName } from "../content/scenes.ts";
 import { levelOf } from "../content/tuning.ts";
 import { ENEMY_CHOICES, KINDS_OF, WAVES, type EnemyChoice, type Wave } from "../content/waves.ts";
-import { WEAPONS, type WeaponName } from "../content/weapons.ts";
+import {
+  PRIMARY_WEAPONS,
+  WEAPONS,
+  type PrimaryWeapon,
+  type WeaponName,
+} from "../content/weapons.ts";
 import type { View } from "../render/view.ts";
 import { createBot } from "../sim/bot.ts";
 import type { SimEvent } from "../sim/events.ts";
@@ -47,8 +52,10 @@ export type Hud = {
   spots: number;
   /** The level of the fire power. */
   level: number;
-  /** The weapon that Seven carries. */
+  /** The weapon that Seven carries: his primary weapon or the gas. */
   weapon: WeaponName;
+  /** The primary weapon: on the key 1. */
+  primary: PrimaryWeapon;
   /** The stones in the drum of the "Kernspucker". */
   seeds: number;
   /** True while the "Kernspucker" is locked after an empty drum. */
@@ -73,6 +80,8 @@ export type GameInfo = {
   enemies: EnemyChoice;
   /** The scene behind the fight (the location). The player chooses it on the setup screen. */
   scene: SceneName;
+  /** The primary weapon of the next game. The player chooses it on the setup screen. */
+  primary: PrimaryWeapon;
   /** The gallery of the figures: the figure, its motion and the speed. */
   gallery: Gallery;
   hud: Hud;
@@ -99,6 +108,8 @@ export type Game = {
   setEnemies: (enemies: EnemyChoice) => void;
   /** Chooses the scene. Only on the setup screen. The background changes at once. */
   setScene: (scene: SceneName) => void;
+  /** Chooses the primary weapon. Only on the setup screen. */
+  setPrimary: (primary: PrimaryWeapon) => void;
   /** Opens the gallery of the figures. Only in the settings. `back()` goes back to the settings. */
   openFigures: () => void;
   /** The gallery: shows another figure, plays another motion, sets the speed of the motions. */
@@ -128,7 +139,10 @@ export type GameOptions = {
   hitAreas?: boolean;
   /** The level of the fire power at the start. */
   level?: number;
-  /** The weapon at the start. */
+  /**
+   * The weapon at the start. A primary weapon ("lens" or "seeds") is also the choice of the setup screen. With
+   * "spray", each game starts with the gas, and the primary weapon is the burning glass.
+   */
   weapon?: WeaponName;
   /** The number of spots at the start of each game. */
   spots?: number;
@@ -215,12 +229,19 @@ export function createGame(
   let games = 1;
   let enemies: EnemyChoice = options.enemies ?? "ants";
   let wave = waveOf(enemies, options.rows);
+  let primary: PrimaryWeapon =
+    options.weapon !== undefined && isOneOf(PRIMARY_WEAPONS, options.weapon)
+      ? options.weapon
+      : "lens";
+  /** Each game starts with the primary weapon, or with the gas of the option. */
+  const startWeapon = (): WeaponName => (options.weapon === "spray" ? "spray" : primary);
   const state = createState(games, wave);
+  state.player.primary = primary;
+  state.player.weapon = startWeapon();
   /** Each game starts with this level of the fire power. */
   const startLevel = levelOf(options.level ?? 1);
   state.player.level = startLevel;
   if (options.spots !== undefined) state.player.spots = options.spots;
-  if (options.weapon !== undefined) state.player.weapon = options.weapon;
   const bot = createBot();
   const loop = createLoop(TICK_SECONDS);
   const listeners = new Set<() => void>();
@@ -249,6 +270,7 @@ export function createGame(
     spots: state.player.spots,
     level: state.player.level,
     weapon: state.player.weapon,
+    primary: state.player.primary,
     seeds: state.player.seeds,
     drumLocked: state.player.drumLocked,
     heat: Math.round(state.player.heat * 100),
@@ -263,6 +285,7 @@ export function createGame(
     timeFactor: debugFactor,
     enemies,
     scene,
+    primary,
     gallery,
     hud: readHud(),
     stats: {
@@ -301,22 +324,24 @@ export function createGame(
     publish();
     return true;
   }
-  /** Puts the sim and the picture back to the start. The weapon and the option "no damage" stay. */
+  /** Puts the sim and the picture back to the start. The option "no damage" stays. */
   const newGame = () => {
-    const { immortal, weapon } = state.player;
+    const { immortal } = state.player;
     games += 1;
     Object.assign(state, createState(games, wave));
     if (options.spots !== undefined) state.player.spots = options.spots;
     state.player.level = startLevel;
     state.player.immortal = immortal;
-    state.player.weapon = weapon;
+    state.player.primary = primary;
+    state.player.weapon = startWeapon();
     view.reset();
     endSeconds = 0;
     slowSeconds = 0;
     alpha = 1;
   };
   const update = (seconds: number, events: SimEvent[]) => {
-    // The setup screen shows the enemies that the player chose. The gallery shows one figure big.
+    // The setup screen shows the enemies and the primary weapon that the player chose. The gallery shows one figure
+    // big.
     const showcase = screen === "setup" ? KINDS_OF[enemies] : [];
     const shot =
       screen === "figures"
@@ -334,6 +359,7 @@ export function createGame(
       events,
       hitAreas,
       showcase,
+      ...(screen === "setup" ? { armory: primary } : {}),
       ...(shot === undefined ? {} : { gallery: shot }),
     });
   };
@@ -433,6 +459,13 @@ export function createGame(
       enemies = next;
       wave = waveOf(enemies, options.rows);
       newGame();
+      publish();
+    },
+    setPrimary(next) {
+      if (screen !== "setup" || next === primary) return;
+      primary = next;
+      state.player.primary = primary;
+      state.player.weapon = startWeapon();
       publish();
     },
     setScene(next) {

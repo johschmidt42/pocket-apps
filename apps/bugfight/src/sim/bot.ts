@@ -35,20 +35,20 @@ const EDGE_KEEP = 70;
 const BODY_KEEP = 100;
 
 /**
- * The weapon for a target. The armor of an earwig takes most of the force of a stone: for it, the bot takes the gas. For a
- * beetle, a bombardier, a stink bug and a nest, it takes the stones. Else it keeps its own weapon (the burning glass,
- * if the game starts with it).
+ * The weapon for a target. The armor of an earwig takes most of the force of a stone or the heat of the lens: for it,
+ * the bot takes the gas. For a beetle, a bombardier, a stink bug and a nest, it takes its primary weapon. Else it keeps
+ * its own weapon (the weapon at the start).
  */
-function weaponFor(target: Enemy | undefined, own: WeaponName): WeaponName {
+function weaponFor(target: Enemy | undefined, own: WeaponName, primary: WeaponName): WeaponName {
   if (target?.kind === "earwig" && isArmored(target)) return "spray";
   // A beetle: with armor, the gas cannot crack it. Without armor, the bot keeps away from its thrusts, out of
-  // the reach of the gas. Both times, the bot takes the stones.
-  if (target?.kind === "beetle") return "seeds";
+  // the reach of the gas. Both times, the bot takes its primary weapon.
+  if (target?.kind === "beetle") return primary;
   // A bombardier floats high and shoots far: the short gas does not reach it. A stink bug flies high too, and
   // under it, its puffs of stink come down.
-  if (target?.kind === "bombardier" || target?.kind === "stinkbug") return "seeds";
+  if (target?.kind === "bombardier" || target?.kind === "stinkbug") return primary;
   // A nest has many hit points: the gas is weak against one hard enemy.
-  if (target?.kind === "nest") return "seeds";
+  if (target?.kind === "nest") return primary;
   return own;
 }
 
@@ -88,7 +88,7 @@ export function createBot(): (state: GameState) => Input {
       // An enemy on its way in comes near: go down, out of its way.
       if (Math.hypot(enemy.x - player.x, enemy.y - player.y) < 110) wantY = HEIGHT - 200;
     }
-    const weapon = weaponFor(target, own);
+    const weapon = weaponFor(target, own, player.primary);
     const aimed = nearest < 50;
     if (weapon === "spray" && wantY === HEIGHT) {
       const column = targets.filter((enemy) => Math.abs(enemy.x - wantX) < COLUMN_WIDTH);
@@ -194,7 +194,7 @@ export function createBot(): (state: GameState) => Input {
       moveX: dx * part,
       moveY: dy * part,
       fire: aimed && !resting,
-      weapon: weapon === player.weapon ? null : weapon,
+      weapon: weapon === player.weapon ? null : weapon === "spray" ? "spray" : "primary",
     };
   };
 }

@@ -1,5 +1,3 @@
-import type { WeaponName } from "../content/weapons.ts";
-
 /** What the player wants in one tick. The sim does not know if it comes from the mouse or the keys. */
 export type Input = {
   /** The move that the player wants for Seven in this tick, in field units. */
@@ -7,8 +5,11 @@ export type Input = {
   moveY: number;
   /** Use the weapon that Seven carries: spray gas or shoot stones. */
   fire: boolean;
-  /** Change to this weapon, or to the next weapon (the mouse wheel). `null` keeps the weapon. */
-  weapon: WeaponName | "next" | null;
+  /**
+   * Change to the primary weapon (the key 1), to the gas (the key 2), or to the other one (the mouse wheel). `null`
+   * keeps the weapon.
+   */
+  weapon: "primary" | "spray" | "next" | null;
 };
 
 /** The input of a player that does nothing. */

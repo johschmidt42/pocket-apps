@@ -151,7 +151,7 @@ describe("the burning glass", () => {
     const state = oneAnt();
     run(state, 1, BURN);
     const hot = state.player.heat;
-    run(state, 0.5, { ...BURN, weapon: "seeds" });
+    run(state, 0.5, { ...BURN, weapon: "spray" });
     expect(state.player.heat).toBeLessThan(hot);
     expect(state.beam).toBeNull();
   });

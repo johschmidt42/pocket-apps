@@ -28,8 +28,9 @@ export function step(state: GameState, input: Input): SimEvent[] {
     const maxY = FIELD.height / 2 - PLAYER_MARGIN;
     player.x = clamp(player.x + input.moveX, -maxX, maxX);
     player.y = clamp(player.y + input.moveY, -maxY, maxY);
-    if (input.weapon === "next") player.weapon = nextWeapon(player.weapon);
-    else if (input.weapon !== null) player.weapon = input.weapon;
+    if (input.weapon === "next") player.weapon = nextWeapon(player.weapon, player.primary);
+    if (input.weapon === "primary") player.weapon = player.primary;
+    if (input.weapon === "spray") player.weapon = "spray";
   }
   movePuffs(state);
   moveSeeds(state);

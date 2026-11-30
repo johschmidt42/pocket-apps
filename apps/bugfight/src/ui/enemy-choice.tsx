@@ -26,7 +26,7 @@ export function EnemyChoiceSwitch({
         wasps: texts.enemyWasps,
         all: texts.enemyAll,
       }}
-      columns={3}
+      columns={4}
       wide="all"
       value={enemies}
       onChange={onChange}
