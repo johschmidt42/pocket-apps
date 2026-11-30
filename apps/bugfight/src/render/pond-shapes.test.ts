@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FIELD } from "../sim/field.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
-import { depthAt, drift, lilyPad, litRim, padVeins, thread } from "./pond-shapes.ts";
+import { depthAt, drift, lilyPad, padVeins, thread } from "./pond-shapes.ts";
 
 const TILE = 1600;
 
@@ -53,28 +53,6 @@ describe("the plants of the pond", () => {
       expect(far).toBeGreaterThanOrEqual(50 * 0.97 - 1e-9);
       expect(far).toBeLessThanOrEqual(50 * 1.03 + 1e-9);
     }
-  });
-
-  it("finds the part of the edge that faces the sky, also when the cut splits it", () => {
-    const center = { x: 0, y: 0 };
-    // The cut points to the bottom right: the lit half at the top left is one line.
-    const whole = litRim(
-      lilyPad(() => 0.5, center, 50, Math.PI / 4, 40, 0),
-      center,
-      0.9,
-    );
-    expect(whole).toHaveLength(1);
-    for (const point of whole[0]!) {
-      expect(point.x + point.y).toBeLessThan(0);
-      expect(Math.hypot(point.x, point.y)).toBeCloseTo(45, 6);
-    }
-    // The cut points to the top left: it splits the lit half into two lines.
-    const split = litRim(
-      lilyPad(() => 0.5, center, 50, (-3 * Math.PI) / 4, 40, 0),
-      center,
-      0.9,
-    );
-    expect(split).toHaveLength(2);
   });
 
   it("spreads the veins of a pad around it and keeps them out of the cut", () => {

@@ -4,7 +4,7 @@ Bugfight is a shoot 'em up for the PC. A ladybug with the name Seven fights swar
 
 This document holds each design decision and its reason. We decide one topic after the other. We write code only for topics that have a decision.
 
-- **Status:** version 14.0 of the app. It has one wave with a choice of the enemies (ants, mosquitoes, caterpillars, earwigs, rhinoceros beetles, bombardier beetles, stink bugs, wasps with their nest, orb weavers with their webs, or all), three weapons with a fire power that grows (the burning glass, the "Kernspucker" and the gas), two special weapons on the right mouse button (the chestnut rocket and the silk bomb), the effects, pollen with a score, a cockpit as the display, a choice of three painted backgrounds (a garden, a pond or a sunflower field), a gallery of the figures in 3D (with the mechanic, a jumping spider that has no role in the game yet), and English and German texts. Sound and more waves wait: the user wants the demo and its feel complete first.
+- **Status:** version 15.0 of the app. It has one wave with a choice of the enemies (ants, mosquitoes, caterpillars, earwigs, rhinoceros beetles, bombardier beetles, stink bugs, wasps with their nest, orb weavers with their webs, or all), three weapons with a fire power that grows (the burning glass, the "Kernspucker" and the gas), two special weapons on the right mouse button (the chestnut rocket and the silk bomb), the effects, pollen with a score, a cockpit as the display, a choice of four painted backgrounds (a garden, a pond, a sunflower field or the garden at night), lights of the figures that follow the scene, a gallery of the figures in 3D (with the mechanic, a jumping spider that has no role in the game yet), and English and German texts. Sound and more waves wait: the user wants the demo and its feel complete first.
 - **Repository:** pocket-apps is a monorepo of small web apps. Each app is in `apps/<name>` and builds into one HTML file. `AGENTS.md` in the repository root has the rules for apps. Two apps are examples in this document: `attraktor` (a 3D picture with three.js) and `trainingsbuch` (a workout log with animated figures).
 - **Place:** the app is in `apps/bugfight/`. It began as a prototype in `prototypes/bugfight/` on the git branch `prototype/bugfight`. That branch is never merged into `main`. It keeps the tools that the app does not need: the model viewer, the frames tool and the balance tool (see topic 14). Use it as the workshop for new figures, then copy the files of a figure into the app.
 - **Reference game:** the series Chicken Invaders gives the game feel. We use the rules of the genre (waves, free flight, growing fire power). We do not copy names, figures, pictures, sounds or wave layouts. All content of Bugfight is our own.
@@ -151,7 +151,7 @@ Decision: the figures are made from simple shapes in code. There is no 3D progra
 - We write only the right side of a figure. The function `pair()` makes the left side as a mirror picture. A name with `right` gets `left`.
 - We write each figure as the player sees it in the game: +x is to the right, +y is up on the screen, +z is to the camera. Thus Seven is written from above (his back is at +z), and the ant is written upright (its face is at +z). No figure needs a turn to the camera.
 - `render/` builds the three.js objects from the spec.
-- The style is a cartoon: toon shading with three steps of light, a dark outline around each figure (a second, larger copy of the shape that shows only its inner side), one light from the top left.
+- The style is a cartoon: toon shading with three steps of light, a dark outline around each figure (a second, larger copy of the shape that shows only its inner side), one light from the top left. At night, the lights are different: see "The lights of a scene".
 - The outline is a shader (`src/render/outline.ts`). It makes the copy larger after the shape has its final size. Thus the outline has the same width on a ball and on a flat disc. The outline breaks at a sharp edge: a cone gets no outline.
 - Each figure has big eyes. The pupils of the enemies look at Seven.
 - Seven is a ladybug with pilot goggles. He flies with open wing covers: the two red covers with the spots stand open to the sides, and the thin wings move fast below them. The user decided this.
@@ -201,16 +201,16 @@ Motions in the prototype:
 
 The effects live in `render/` and `game/`. All but two are cosmetic and use their own random numbers, so that they cannot change the game. The two others, hit stop and slow motion, change the time of the game. They belong to the loop (see topic 3).
 
-| Effect            | How                                                                                                                                                  |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Gas               | The sim has puffs (circles). The picture draws each puff as a soft cartoon cloud with a shader.                                                      |
-| Sparks, splinters | One particle system. All particles are drawn in one call. The computer moves them on the CPU.                                                        |
-| Glow              | Bloom after the render (`UnrealBloomPass`, as in `attraktor`), at half resolution.                                                                   |
-| Screen shake      | A "trauma" value from 0 to 1. Big events add to it. It falls with time. The camera moves by its square.                                              |
-| Hit stop          | The loop holds the sim for 80 milliseconds after a hit of Seven, and for 160 milliseconds after his death.                                           |
-| Slow motion       | The time factor of the loop.                                                                                                                         |
-| Cinema bars, text | Later, with the bosses. They are HTML on top of the picture, not WebGL.                                                                              |
-| Background        | A painted scene from above in four layers that move down at different speeds: a garden, a pond or a sunflower field. See "The painted garden" below. |
+| Effect            | How                                                                                                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Gas               | The sim has puffs (circles). The picture draws each puff as a soft cartoon cloud with a shader.                                                                           |
+| Sparks, splinters | One particle system. All particles are drawn in one call. The computer moves them on the CPU.                                                                             |
+| Glow              | Bloom after the render (`UnrealBloomPass`, as in `attraktor`), at half resolution.                                                                                        |
+| Screen shake      | A "trauma" value from 0 to 1. Big events add to it. It falls with time. The camera moves by its square.                                                                   |
+| Hit stop          | The loop holds the sim for 80 milliseconds after a hit of Seven, and for 160 milliseconds after his death.                                                                |
+| Slow motion       | The time factor of the loop.                                                                                                                                              |
+| Cinema bars, text | Later, with the bosses. They are HTML on top of the picture, not WebGL.                                                                                                   |
+| Background        | A painted scene from above in four layers that move down at different speeds: a garden, a pond, a sunflower field or the garden at night. See "The painted garden" below. |
 
 How the effects are built (step P5):
 
@@ -257,7 +257,7 @@ The layers, from far to near:
 | Blur    | 190                            | Large blurred lily pads and reed leaves at the edges                                                                                                                                                                                                                                                                                                     |
 
 - The water is slower than the lawn of the garden (24 in place of 30). The bottom of a pond is farther from the surface than the lawn is from the plants.
-- `src/render/pond-painter.ts` paints the layers. `src/render/pond-shapes.ts` has the math of the pond only: the depth of the water, the outline of a pad with its cut, the lit part of its rim, the veins, the duckweed and the threads of algae. Its unit tests check the shapes and the seam.
+- `src/render/pond-painter.ts` paints the layers. `src/render/pond-shapes.ts` has the math of the pond only: the depth of the water, the outline of a pad with its cut, the veins, the duckweed and the threads of algae. (The lit part of the rim of a pad moved to `paint-shapes.ts` in version 14.0: the night garden uses it too.) Its unit tests check the shapes and the seam.
 - The rules of the garden hold here too. The centers of the water lilies are dull olive and ochre, not golden: they must not look like pollen. The blue tones of the water stay dark and dull, and nothing is a bright blue dot: only the weapon capsule is bright blue. The pads are a dull blue green, darker than the bright yellow green of a caterpillar. The dark enemies (beetles, earwigs, mosquitoes) stand out on the teal water.
 - Most pads, flowers and drifts are at the sides of the field: the middle stays calm for the fight.
 - The haze of the pond has a dark teal color in place of the dark green of the garden.
@@ -281,7 +281,7 @@ The layers, from far to near:
 - A head has its seeds as a real sunflower has them: each seed is one golden angle (about 137.5 degrees) after the seed before, and a little farther out. This gives the two sets of spirals: one set turns to the left, the other to the right. Around the disc are green leaves, a back ring of 17 darker petals and a front ring of 17 lighter petals. The disc is a low dome: it has a soft light at the top left and casts a shade on the petals. One head of each row is old: most petals fell off, the others are dry and brown, and the seeds are a dark gray brown.
 - A leaf has the shape of a heart: a tip, two round parts at the sides of the stalk, veins and a dark rim. The half that faces away from the sun is darker, as if the leaf had a fold.
 - The earth is slower than the lawn of the garden (26 in place of 30). The earth is far below the heads of the tall plants, thus it moves more slowly.
-- `src/render/sunflower-painter.ts` paints the layers. `src/render/sunflower-shapes.ts` has the math of the field only: the spiral of the seeds, the outline and the veins of a heart-shaped leaf, the furrows, the cracks and the places of the plants in a row. Its unit tests check the shapes and the seam.
+- `src/render/sunflower-painter.ts` paints the layers. `src/render/sunflower-shapes.ts` has the math of the field only: the spiral of the seeds, the furrows, the cracks and the places of the plants in a row. (The outline and the veins of a heart-shaped leaf moved to `paint-shapes.ts` in version 14.0: the moonflowers of the night garden have such leaves too.) Its unit tests check the shapes and the seam.
 - The rules of the garden and the pond hold here too: the middle stays calm, and nothing looks like pollen or like a thing to collect. Pollen is golden, as the sunflowers are. Thus in this scene, the background can most easily look like loot:
   - The petals are an ochre: matte, with no glow. Measured in a screenshot of the game (HSL), a petal has a lightness of about 37 % and a saturation of about 60 %. A grain of pollen has about 72 % and 100 %, and it glows. A petal is also much larger than a grain and has a tip.
   - The seeds are small dark dots on a dark disc. The fallen petals are long, narrow and dull. Nothing in the field is a bright yellow dot.
@@ -311,12 +311,103 @@ Tried and dropped:
 
 Known limits of the first painted sunflower field: an earwig in front of the dark disc of a head has less contrast than on the earth or on a leaf. The stalks of the near layer pass in front of the heads and hide a head for a moment. The middle of the field shows only the earth and some seedlings, thus most of the depth is at the sides. We accept these limits for now.
 
-### The choice of the scene (built in version 10.0, on the setup screen since 11.0, three scenes since 12.0)
+### The painted night garden (built in version 14.0)
 
-- The setup screen has a choice of the location: "Garden", "Pond" and, since 12.0, "Sunflowers" (German "Ort": "Garten", "Teich" and "Sonnenblumen"). In 10.0 it stood at the top right of the title, next to the language. Since 11.0 it is a part of the setup of the next game (the user's wish), with the choice of the enemies.
-- A change of the scene paints the new background at once and frees the textures of the old one. Thus the background behind the panel is the preview. The scene changes only the picture, never the sim: the game does not start again.
-- The choice stays for the next games until the player changes it. The address option `?scene=pond` or `?scene=sunflowers` sets it at the start. The garden is the default. The title and the menus show the chosen scene.
-- The choices of the setup use the component `src/ui/menu-choice.tsx`: a grid of 2 or 3 columns. The location has 3 columns since 12.0: the three names are in one row. Its items scale with the width of the field (`cqw`): a narrow field shows the same layout, only smaller.
+The fourth scene is a garden lawn at night, seen from above. The three other scenes are in daylight. The night gives the game a new mood, and the effects of the fight (the gas, the cherry stones, the sparks, the bursts, the enemy shots) show best against a dark background. The scene has the same painted look and the same layer structure as the three other scenes. As in each scene, the field moves down on the screen.
+
+The light comes from two sources. The moon is at the top left, where the sun is in the other scenes: its light is a cool silver. A garden lantern stands near the right edge of the field: its light is warm. The main colors of the night are violet and silver, with a dull green where the moon lights the grass. The one strong warm color is the light of the lantern.
+
+The layers, from far to near:
+
+| Layer  | Speed (field units per second) | What it shows                                                                                                                                                                                                                                                                                                           |
+| ------ | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lawn   | 30                             | The lawn as 4200 short brush strokes: violet in the shade, silver and a dull green in the moonlight. 9 stepping stones in a row in the right part of the field, each with a silver side and a shade. 6 groups of small pale flowers. Large areas of shade from trees at the sides, and pools of moonlight in the middle |
+| Plants | 50                             | Dark tufts of short and long grass, 7 flat stars of leaves, 6 ferns, 6 groups of moonflowers with heart-shaped leaves, 5 groups of evening primroses, 9 groups of closed daisies, and the lantern with its pool of warm light. Each plant casts a soft shade to the bottom right, and has drops of dew on some leaves   |
+| Near   | 85                             | 8 groups of long blades, broad leaves or fern fronds that come in from the left and the right edge, nearly black and a little blurred, with a thin silver rim                                                                                                                                                           |
+| Blur   | 190                            | 5 large blurred leaves at the edges, violet black                                                                                                                                                                                                                                                                       |
+
+- The lawn has the speed of the lawn of the garden (30): it is the same lawn at night.
+- **The silver rim.** The plants layer and the near layer have it. In a tuft of grass and in a fern, each second blade or frond lies on top of the others: these are the front ones. Each front blade of grass, each small leaf of a front fern frond and each broad leaf has a narrow silver shape along the edge that faces the moon. The rim is wide on an edge that faces the moon fully. A blade that points at the moon or away from it has nearly no rim. `bladeRim` and `leafRim` in `src/render/night-shapes.ts` calculate the rim. A heart-shaped leaf has a silver line along the top left half of its outline (`litRim`).
+- **The moonlight on the lawn.** `moonAt` gives each place a light from 0 to 1. The light has sharp borders: pools of light, and shade between them. The middle of the field has more and larger pools than the edges. The lawn has 9 tones, from a violet black to a silver green (the table `LAWN_TONES` in `src/render/night-painter.ts`). A brush stroke at a place with more light gets a lighter tone.
+- **The moonflower** opens at night. From above, it is a pale flower of 5 petals that are one piece, with a star of 5 folds and a dark throat. Each group has 4 to 6 heart-shaped leaves, 1 to 3 flowers and sometimes a long closed bud.
+- **The evening primrose** opens at night too: 4 broad petals with a small dent, and a cross in the middle. Its yellow is pale and dull.
+- **The daisies** sleep: each is a small closed bud of 5 petals that end at one tip.
+- **The fern** has 7 to 9 fronds that grow from one middle to all sides. Each frond has 13 pairs of small leaves. They are longest at about one third of the frond.
+- **The lantern** is in the plants layer, at 83 % of the width of the field. It is drawn on top of the plants, so that no plant hides it. From above, the player sees its roof: a dark hexagon in two steps, with the side to the moon in silver. The roof hides the lamp. Around the roof is a ring of warm light, and around the ring is a soft pool of warm light with a radius of 350 field units (the field is 1600 units wide). The 6 posts of the lantern each cast a soft, narrow shade into the pool. In the pool, the lawn has warm olive strokes, and the plants are lighter and warm. The pool is in the plants layer too. Thus it moves a little faster than the lawn below it (50 against 30 field units per second), as the shades of the plants do in each scene.
+- The lawn and the plants layer repeat after 1600 field units in the direction of the flight (the near layer after 3200, the blur layer after 4000). The field is 900 units high. Thus the roof of the lantern is on the screen for about 19 of each 32 seconds, and a part of its pool is on the screen nearly all the time.
+- `src/render/night-painter.ts` paints the layers. `src/render/night-shapes.ts` has the math of the night only: the moonlight, the rims, the fern frond, the outline of a flower, the closed bud, the drops of dew on a leaf, the light and the roof of the lantern, and the row of stones. Its unit tests check the shapes and the seam.
+- Two more scenes now use some helpers. Thus they moved to the shared modules. `src/render/paint-shapes.ts` now has the direction of the brush (`flowAt`, from the garden), the heart-shaped leaf with its veins (`heartLeaf`, `leafVeins`, from the sunflower field) and the lit part of an outline (`litRim`, from the pond). `src/render/paint-canvas.ts` now has the brush for a list of strokes (`fillStrokes`) and the painter of the large blurred leaves (`paintBlurLeaves`), which the garden uses by day and at night.
+- The haze of the night has a dark violet color.
+
+The rules of the other scenes hold here too: the middle stays calm, nothing looks like pollen or like a thing to collect, nothing but the weapon capsule is bright blue, and no part of the background glows. The night makes each of these rules harder. All values below are HSL values (hue in degrees, lightness and saturation in percent), measured in screenshots of the game. A value of an area is the mean color of that area. "The middle" is the middle third of the width of the field, with its pools of light and the shade between them:
+
+| What                                                          | Hue          | Lightness        | Saturation       |
+| ------------------------------------------------------------- | ------------ | ---------------- | ---------------- |
+| The lawn at the left edge of the field                        | 265          | 14 to 16 %       | 28 %             |
+| The lawn in a pool of moonlight                               | 253          | 26 %             | 12 %             |
+| A stepping stone                                              | 255          | 31 %             | 10 %             |
+| The pool of the lantern, the mean of the pool                 | 9            | 26 %             | 24 %             |
+| The ring of light at the lantern, its lightest pixels         | 30           | 43 to 48 %       | 33 to 56 %       |
+| A moonflower in the moonlight, its lightest pixels            | 248          | 52 %             | 9 %              |
+| A grain of pollen                                             | 48 to 59     | 67 to 74 %       | 99 %             |
+| The weapon capsule                                            | 191          | 67 to 74 %       | 92 to 100 %      |
+| The middle of the garden, of the sunflower field, of the pond | 104, 38, 148 | 28 %, 23 %, 25 % | 24 %, 42 %, 15 % |
+| The middle of the night garden                                | 258          | 17 to 18 %       | 18 %             |
+
+- **Blue.** The night is violet (a hue of 250 to 280), not blue, and it is dark and dull. The lightest part of the lawn has a saturation of 12 %. The capsule has a hue of 191, a lightness of about 70 % and a saturation above 90 %. In a screenshot with capsules on the field, the capsules stand out at once.
+- **Pollen.** The night has no fireflies: a small bright dot that moves down the screen looks like loot that falls. A drop of dew has a radius of 1.7 to 3 field units (a grain of pollen has 9) and is matte. The lantern is a large soft pool, and its roof hides the lamp. Its lightest pixels have less than 50 % lightness and at most 56 % saturation: a grain of pollen has about 70 % and 99 %, and it glows. The evening primroses are a pale cream with 5 % saturation. The dots of dust (see "The painted garden") show at half strength at night (an opacity of 0.1 in place of 0.2): on a dark ground, a dot shows more.
+- **Dark enemies.** The middle of the night garden has a lightness of 17 to 18 %. This is less than each scene of the day (23 to 28 %), and it has less color. The edges are darker (14 to 16 %). In a pool of moonlight, the lawn has 26 %: the dark body of a mosquito (18 %) and the black shield of a rhinoceros beetle (15 %) show as dark shapes on it. Between the pools, the lawn is as dark as these parts (see the known limits). The lights of the figures help too (see "The lights of a scene").
+- **Glow.** The glow is the bloom effect of topic 6: it adds light around each color that is brighter than white (a value above 1). The background is painted on a canvas: no color of it is brighter than white. The lights of the night are weaker than the lights of the day (see "The lights of a scene").
+- **Speed.** The background of the night adds no work to a frame. All layers are painted one time at the start, on the CPU, with the layer sizes of the garden (1024 x 1024, 2048 x 2048, 512 x 1024 and 256 x 512 pixels, from far to near). The figures have one more light at night: the table shows no difference in the frames per second. All values are from the computer of the user, in Chromium without a window. The painting was measured in the page of the development server, as the median of 7 runs. In this measurement, the test reads each layer back, thus its values are higher than the values in the section of the sunflower field. Compare the scenes only in one table. The start was measured with the built file, as the median of 7 starts of the title screen, from the start of the page load, in a window of 1280 x 720 pixels. The values with WebGL in software are from two measurements, and they change much from one measurement to the next. Their frames per second are lower than in the section of the sunflower field for all scenes, also for the scenes that did not change. Thus the reason is the measurement (possibly other work on the computer at that time), not the scene.
+
+  |                                                                           | Night garden   | Garden         | Sunflower field | Pond          |
+  | ------------------------------------------------------------------------- | -------------- | -------------- | --------------- | ------------- |
+  | Painting of the four layers                                               | 163 ms         | 156 ms         | 152 ms          | 84 ms         |
+  | Start button shows, graphics card (Metal)                                 | 302 ms         | 310 ms         | 292 ms          | 220 ms        |
+  | Start button shows, software WebGL (SwiftShader, as in CI)                | 356 to 408 ms  | 354 to 410 ms  | 342 to 398 ms   | 325 to 429 ms |
+  | Frames per second, Metal, at 1280 x 720                                   | 60             | 60             | 60              | 60            |
+  | Frames per second, SwiftShader, at 1280 x 720                             | 10 to 15       | 8 to 11        | 11 to 16        | 10 to 11      |
+  | The first change from the garden to this scene on the setup screen, Metal | 218 ms         | does not apply | 209 ms          | not measured  |
+  | The same change, SwiftShader                                              | 780 to 1485 ms | does not apply | 772 to 1393 ms  | not measured  |
+
+  The night garden paints about 4 % slower than the garden (the lantern is the difference) and starts as fast. The first change to the night needs one more shader program for the figures, because the night has one more light. With a graphics card, the first change to the night needs 9 milliseconds more than the change to the sunflower field. This value includes the longer painting. With WebGL in software, the difference to the sunflower field is smaller than the difference between two measurements.
+
+Tried and dropped:
+
+- The lantern in the lawn layer. The plants of the faster layer passed over it and hid the roof. Now the lantern and its pool are in the plants layer, on top of the plants.
+- A roof with 12 sides: it looked like a dark ball. A hexagon with the feet of the 6 posts: it looked like an insect with 6 legs. A hexagon with one step: it looked like a cube. The roof now has two steps.
+- Evening primroses with deep cuts between the petals and a deep dent in each petal: they looked like four-leaf clovers.
+- Pools of moonlight that add up where two pools meet: the lawn reached a lightness of 36 %, which is as light as the wing cover of an earwig. Now all pools are one shape.
+- A lawn with hues from 225 to 255: its mean hue was 254, near to blue. The tones of the shade are now violet (258 to 274).
+- Stepping stones painted before the shade of the trees: they were dark blobs. They are now painted after the shade, with a dark line around each stone.
+- Two orb webs of a garden spider with dew, one at each side. The user found that they did not fit the garden, and we removed them.
+- The choice of the location (the name of the scene on the setup screen) in two rows of two: the panel got higher and hid the top of Seven (see "The choice of the scene").
+
+Known limits of the first painted night garden: the body and the legs of a mosquito and the black shield of a rhinoceros beetle are dark. In the shade between the pools of moonlight and at the edges of the field, they have nearly the lightness of the lawn (15 to 18 % against 14 to 18 %). There, the player reads these enemies by their light parts: the wings, the stripes, the shell, the eyes. The warm rim from the lantern shows on light parts of a figure and nearly not on dark parts. The roof of the lantern is small, and from above it does not show at once that it is a lantern: the pool of light with the shades of the posts tells it. The pool of the lantern moves over the lawn, because the two are in different layers. The warm light on the figures has a fixed direction: it does not follow the painted lantern, and it stays when the lantern is not on the screen. We accept these limits for now.
+
+### The lights of a scene (built in version 14.0)
+
+Until version 13.0, all scenes had the same two lights for the figures: one white light from the top left, and white light from all sides. At night, figures in this light look pasted on the dark picture. Since 14.0, each scene has its own lights. They are a part of the scene data, as the haze is: the table `SCENE_ART` in `src/render/background.ts` names them, and `src/render/lights.ts` holds the two sets and makes the three.js lights.
+
+| Scene                    | Light from one direction                                                                                                                                                                                                                                        | Light from all sides              |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| Garden, pond, sunflowers | The sun: white, strength 2.2, from the top left of the screen and from the side of the camera                                                                                                                                                                   | White, strength 0.9               |
+| Night garden             | The moon: a cool silver (`#dfe6ff`), strength 1.9, from the same place as the sun. The lantern: a warm orange (`#ffb066`), strength 1.0, from the right of the screen and a little from its bottom, and from behind the figures (the side away from the camera) | Violet (`#c9c2ff`), strength 0.85 |
+
+- A strength is the `intensity` of a three.js light. Reference value: with the two lights of the day, a white surface that faces the sun has 99 % of white on the screen.
+- The three scenes of the day have exactly the light that they had in version 12.0. A unit test checks this for each scene.
+- The lights light only the figures. The painted background has its light in the picture. The pollen, the weapon capsule, the gas, the sparks and the enemy shots have their own colors with no light: they look the same in each scene.
+- A change of the scene changes the lights at once (`setScene` of `src/render/view.ts`). The title, the setup screen, the fight and the gallery of the figures are one picture with one set of lights: all of them show the lights of the chosen scene. A scene still changes only the picture, never the sim.
+- **Why the night is not dark for the figures:** only the background is dark. The figures are the brightest things on the screen after the effects. A surface that faces the camera gets the full moon, the lowest step of the lantern (43 % of its strength, see the next item) and the light from all sides. As linear light, this is about 75 % of the red, 69 % of the green and 91 % of the blue of the day. On the screen, the difference is smaller, because the screen does not show light in a linear way. Example: the red of a wing cover of Seven has an HSL lightness of 36 % at night and 41 % by day (measured in the gallery).
+- **The lantern is behind the figures.** The cartoon look has three steps of light: a surface gets 100 %, 75 % or 43 % of a light, and the surface that faces away from the light gets the 43 %. A light in front of the figures lights nearly all of a figure with the same step, and the player sees no rim. A light behind the figures lights only the edge that faces it: the right edge of each figure is warm.
+- **No figure glows at night.** For each of red, green and blue, add the lights: the strength of each light times its color as a linear value (three.js converts a color code to linear values, for example `#dfe6ff` to 0.74, 0.79 and 1). The day has 3.1 for each of the three colors. The night has 2.90 for red, 2.39 for green and 2.88 for blue: less than the day, but more than two thirds of it. Thus no surface is brighter at night than by day, and the figures do not glow by day. A unit test checks the two values.
+
+### The choice of the scene (built in version 10.0, on the setup screen since 11.0, three scenes since 12.0, four since 14.0)
+
+- The setup screen has a choice of the location: "Garden", "Pond", since 12.0 "Sunflowers" and since 14.0 "Night" (German "Ort": "Garten", "Teich", "Sonnenblumen" and "Nacht"). In 10.0 it stood at the top right of the title, next to the language. Since 11.0 it is a part of the setup of the next game (the user's wish), with the choice of the enemies.
+- A change of the scene paints the new background at once, frees the textures of the old one and changes the lights of the figures. Thus the background behind the panel is the preview. The scene changes only the picture, never the sim: the game does not start again.
+- The choice stays for the next games until the player changes it. The address option `?scene=pond`, `?scene=sunflowers` or `?scene=night` sets it at the start. The garden is the default. The title and the menus show the chosen scene.
+- The choices of the setup use the component `src/ui/menu-choice.tsx`: a grid of 2, 3 or 4 columns. In these grids, all items have the same width. The location has its own grid of 4 columns (`"4-fit"`) since 14.0: the four names are in one row. In this row, each item is as wide as its name, plus an equal part of the room that is left. With four items of the same width, the German name "Sonnenblumen" does not fit. Two rows of two make the panel higher: it then hides the top of Seven, who waits below the panel. The items scale with the width of the field (`cqw`): a narrow field shows the same layout, only smaller. Checked at a width of 320 and of 1920 pixels, in English and in German.
 
 Measured on the computer of the user in step P4: 120 pictures per second with 40 ants, each ant drawn as its own group. Thus we do not need shared drawing (instancing) for the prototype.
 
@@ -382,7 +473,7 @@ The user asked for a burning glass ("Brennglas") as the first weapon. It was on 
 - **The cockpit:** a thermometer in a round frame, in the look of the pressure gauge (`src/ui/heat-gauge.tsx`). The liquid goes up while the lens burns. Over 75 %, the scale is red and the bulb gets white-hot. A locked lens pulses red. The cockpit has no words for a locked weapon (the user's wish, since 13.0): the gauge pulses, and the keys of the weapons stay under it.
 - Logic: `src/sim/lens.ts` (the heat) and `beamHits()` in `src/sim/hits.ts` (the beam, the focus and the damage). The bot uses the burning glass as its primary weapon too (see "The choice of the primary weapon").
 
-### The special weapons (built in version 14.0)
+### The special weapons (built in version 15.0)
 
 The user asked for special weapons on the right mouse button: a chestnut rocket and a silk bomb. The mechanic (the jumping spider) made the silk bomb for Seven.
 
@@ -535,7 +626,7 @@ The user asked for wasps with a wasp nest, and said: "Lass die Kreativität blü
 - **In the gallery:** the wasp ("Hover", "Crawl out", "Buzz", "Hunt", "Rage", "Hit", "Death") and the nest ("Hang", "Hatch", "Cracks", "Hit", "Death"). The setup screen shows the wasp at the left and the nest at the right.
 - The wave "Wasps" has one nest and 4 wasps. The wave "All" has no wasps yet: its showcase has only 6 places.
 
-### The orb weaver (built in version 14.0)
+### The orb weaver (built in version 15.0)
 
 The user asked for a spider that builds webs as cover. The name `spider` is the mechanic of the gallery (a jumping spider), thus the code calls the new kind `weaver`. Its names are "Orb Weaver" and "Kreuzspinne". It is the first enemy that changes the field for the weapons of Seven: its web is a wall for the stones and the beam.
 
@@ -628,7 +719,7 @@ Not in the prototype. The rules follow the reference game. The numbers come when
 The user asked for a clean title and for a setup before each game, with room for more kinds of enemies and a later choice of the difficulty.
 
 - **Title:** only the name of the game in front of the scene, Seven at the bottom, and two buttons: "Start" and "Settings" ("Einstellungen"). The line "Seven spots. Zero mercy." and the choices are not on the title any more. Enter does the same as "Start".
-- **Setup** ("Choose your fight", "Wähle deinen Kampf"), after "Start": one panel in the middle with the location (3 items), the primary weapon (2 items, since 13.0) and the special weapon (2 items) side by side in one row, the enemies (a grid of 4 columns since 13.0; "All" takes a whole row) and the big button "Fight!" ("Los!") with the controls under it. The chosen enemies stand at both sides of the panel, the chosen weapons turn under it, and the scene is behind it. A new kind of enemy adds one item to the grid, so the panel grows by a row, not in width. The difficulty will be one more choice in this panel. Enter does the same as "Fight!".
+- **Setup** ("Choose your fight", "Wähle deinen Kampf"), after "Start": one panel in the middle with the location (4 items), the primary weapon (2 items, since 13.0) and the special weapon (2 items) side by side in one row, the enemies (a grid of 4 columns since 13.0; "All" takes a whole row) and the big button "Fight!" ("Los!") with the controls under it. The chosen enemies stand at both sides of the panel, the chosen weapons turn under it, and the scene is behind it. A new kind of enemy adds one item to the grid, so the panel grows by a row, not in width. The difficulty will be one more choice in this panel. Enter does the same as "Fight!".
 - **Settings**, after "Settings": the language ("English" and "Deutsch", each name in its own language) and the extras: the button "Figures" to the gallery. Nothing is saved yet except the language, which the browser keeps.
 - Each menu screen has "← Back" at the top left, and the Esc key does the same. The panels share one look (`MENU_PANEL`, `MENU_LABEL` and `MENU_ITEM` in `src/ui/choice-style.ts`, the frame in `src/ui/menu-screen.tsx` and the choice in `src/ui/menu-choice.tsx`).
 
@@ -696,7 +787,7 @@ Tools:
 | `pnpm check`                 | Typecheck, lint, format check and unit tests of the repository.                  |
 | `pnpm e2e`                   | Build all apps and run the browser tests. `e2e/bugfight.spec.ts` tests the game. |
 
-Options in the address: `?debug` opens the debug panel, `?hit` shows the hit areas, `?level=5` sets the level of the fire power, `?weapon=spray` (or `lens`, `seeds`) starts with that weapon, `?spots=1` sets the spots of Seven, `?rows=1` makes the block of ants smaller, `?enemies=mosquitoes` (or `ants`, `caterpillars`, `earwigs`, `beetles`, `bombardiers`, `stinkbugs`, `wasps`, `weavers`, `all`) chooses the enemies, `?scene=pond` (or `garden`, `sunflowers`) chooses the scene, `?special=silk` (or `rocket`) chooses the special weapon, `?bot` lets the bot play.
+Options in the address: `?debug` opens the debug panel, `?hit` shows the hit areas, `?level=5` sets the level of the fire power, `?weapon=spray` (or `lens`, `seeds`) starts with that weapon, `?spots=1` sets the spots of Seven, `?rows=1` makes the block of ants smaller, `?enemies=mosquitoes` (or `ants`, `caterpillars`, `earwigs`, `beetles`, `bombardiers`, `stinkbugs`, `wasps`, `weavers`, `all`) chooses the enemies, `?scene=pond` (or `garden`, `sunflowers`, `night`) chooses the scene, `?special=silk` (or `rocket`) chooses the special weapon, `?bot` lets the bot play.
 
 The model viewer, the frames tool (`tools/frames.mjs`) and the balance tool (`tools/balance.ts`) are on the branch `prototype/bugfight`, in `prototypes/bugfight/`. Its `DESIGN.md` says how to run them.
 

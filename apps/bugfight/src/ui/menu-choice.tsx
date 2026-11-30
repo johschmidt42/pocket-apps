@@ -4,8 +4,17 @@ import { cn } from "@pocket-apps/ui/lib/utils";
 import { useId } from "react";
 import { MENU_ITEM, MENU_LABEL } from "./choice-style.ts";
 
-/** The grid of the items. A long list gets more rows, not a wider panel. */
-const COLUMNS = { 2: "grid-cols-2", 3: "grid-cols-3", 4: "grid-cols-4" } as const;
+/**
+ * The grid of the items. A long list gets more rows, not a wider panel. With 2, 3 or 4 columns, all items have the
+ * same width. With "4-fit", each item is as wide as its name, plus an equal part of the room that is left: four
+ * names of different lengths fit in one row.
+ */
+const COLUMNS = {
+  2: "grid-cols-2",
+  3: "grid-cols-3",
+  4: "grid-cols-4",
+  "4-fit": "grid-cols-[repeat(4,auto)]",
+} as const;
 
 /**
  * One choice in a menu panel, for example of the location, of the enemies or of the language: a small label over a

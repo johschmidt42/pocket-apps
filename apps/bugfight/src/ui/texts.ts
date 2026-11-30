@@ -147,6 +147,7 @@ const ENGLISH = {
   sceneGarden: "Garden",
   scenePond: "Pond",
   sceneSunflowers: "Sunflowers",
+  sceneNight: "Night",
   controls:
     "Mouse: fly · Left click: fire · Right click or F: special · Wheel, 1 or 2: switch weapon · Esc: pause",
   pause: "Paused",
@@ -321,6 +322,7 @@ const GERMAN: Texts = {
   sceneGarden: "Garten",
   scenePond: "Teich",
   sceneSunflowers: "Sonnenblumen",
+  sceneNight: "Nacht",
   controls:
     "Maus: fliegen · Links: Waffe · Rechts oder F: Spezial · Mausrad, 1 oder 2: Waffe wechseln · Esc: Pause",
   pause: "Pause",

@@ -29,11 +29,13 @@ test.describe("bugfight", () => {
     await expect(page.getByRole("radio", { name: "Seed Spitter" })).toBeChecked();
     await page.getByRole("radio", { name: "Burning Glass" }).click();
     // The garden is the first location. A click on another location paints its background at once.
-    // This game is in the sunflower field, the game of the next test is in the garden.
+    // The test paints each location one time: a painter with an error shows as a page error at the end.
+    // This game is in the garden at night, the game of the next test is in the garden.
     await expect(page.getByRole("radio", { name: "Garden" })).toBeChecked();
-    await expect(page.getByRole("radio", { name: "Pond" })).toBeVisible();
-    await page.getByRole("radio", { name: "Sunflowers" }).click();
-    await expect(page.getByRole("radio", { name: "Sunflowers" })).toBeChecked();
+    for (const location of ["Pond", "Sunflowers", "Night"]) {
+      await page.getByRole("radio", { name: location }).click();
+      await expect(page.getByRole("radio", { name: location })).toBeChecked();
+    }
     await page.getByRole("button", { name: "Fight!" }).click();
     await expect(page.getByRole("img", { name: "Lives: 7 of 7 spots" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "Bugfight" })).toHaveCount(0);

@@ -25,6 +25,7 @@ import {
   fan,
   hsl,
   leaf,
+  litRim,
   near,
   sideX,
   tuft,
@@ -33,7 +34,7 @@ import {
   type Leaf,
   type Point,
 } from "./paint-shapes.ts";
-import { depthAt, drift, lilyPad, litRim, padVeins, thread } from "./pond-shapes.ts";
+import { depthAt, drift, lilyPad, padVeins, thread } from "./pond-shapes.ts";
 
 /**
  * The painter of the pond: the camera looks down on the surface of a garden pond.

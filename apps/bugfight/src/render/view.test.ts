@@ -2,7 +2,9 @@ import type * as Three from "three";
 import type {
   BufferGeometry,
   InstancedMesh,
+  Light,
   Mesh,
+  MeshBasicMaterial,
   Object3D,
   OrthographicCamera,
   Scene,
@@ -35,6 +37,7 @@ import { bombardier } from "../models/bombardier.ts";
 import type { Figure } from "../models/model.ts";
 import { step } from "../sim/step.ts";
 import { cellAt } from "../sim/webs.ts";
+import { LAYER } from "./stage.ts";
 import { webglViewFactory, type View } from "./view.ts";
 
 // jsdom has no WebGL. These fakes replace only the parts that talk to the GPU:
@@ -182,6 +185,15 @@ function instanced(scene: Scene, attribute: string): InstancedMesh {
   return found as InstancedMesh;
 }
 
+/** The lights of the picture, in their order. */
+function lightsOf(scene: Scene): Light[] {
+  const found: Light[] = [];
+  scene.traverse((object) => {
+    if ("isLight" in object) found.push(object as Light);
+  });
+  return found;
+}
+
 type GardenLayer = Mesh<BufferGeometry, ShaderMaterial>;
 
 /** The layers of the garden, from far to near. Only their shader has the value "scroll". */
@@ -293,6 +305,97 @@ describe("the picture of the game", () => {
     expect(stalks).toBeCloseTo(170, 6);
     expect(leaves).toBeCloseTo(380, 6);
     view.dispose();
+  });
+
+  it("moves the four layers of the garden at night down, and paints them on the CPU", () => {
+    const { getContext } = fakeCanvas();
+    const { view, scene } = createView("night");
+    const layers = sceneLayers(scene);
+    expect(layers).toHaveLength(4);
+    for (const layer of layers) {
+      expect(layer.position.z).toBeLessThan(0);
+      expect(layer.material.uniforms.map!.value).toHaveProperty("generateMipmaps", false);
+    }
+    const onCpu = getContext.mock.calls.filter(
+      ([kind, options]) =>
+        kind === "2d" && JSON.stringify(options) === '{"willReadFrequently":true}',
+    );
+    expect(onCpu.length).toBeGreaterThanOrEqual(4);
+    // The lawn at night is the lawn of the garden: it has the same speed.
+    view.update(createState(), { seconds: 2, alpha: 1, events: [], hitAreas: false });
+    const [lawn, plants, near, leaves] = layers.map(movedDown);
+    expect(lawn).toBeCloseTo(60, 6);
+    expect(plants).toBeCloseTo(100, 6);
+    expect(near).toBeCloseTo(170, 6);
+    expect(leaves).toBeCloseTo(380, 6);
+    view.dispose();
+  });
+
+  it("lights the figures with the sun in each scene of the day, and with the moon and the lantern at night", () => {
+    for (const day of ["garden", "pond", "sunflowers"] as const) {
+      const { view, scene } = createView(day);
+      const lights = lightsOf(scene);
+      // Exactly the light that the game had before it had a night: one white sun and white light from all sides.
+      expect(
+        lights.map((light) => [light.type, light.color.getHexString(), light.intensity]),
+      ).toEqual([
+        ["DirectionalLight", "ffffff", 2.2],
+        ["AmbientLight", "ffffff", 0.9],
+      ]);
+      expect(lights[0]!.position.toArray()).toEqual([-0.6, 0.8, 1]);
+      view.dispose();
+    }
+    const { view, scene } = createView("night");
+    expect(lightsOf(scene).map((light) => light.type)).toEqual([
+      "DirectionalLight",
+      "DirectionalLight",
+      "AmbientLight",
+    ]);
+    // No light of the night is white: the moon is cool, the lantern is warm.
+    for (const light of lightsOf(scene)) expect(light.color.getHexString()).not.toBe("ffffff");
+    view.dispose();
+  });
+
+  it("changes the lights with the scene, also for the figure of the gallery", () => {
+    const { view, scene } = createView();
+    expect(lightsOf(scene)).toHaveLength(2);
+    view.setScene("night");
+    expect(lightsOf(scene)).toHaveLength(3);
+    // The gallery shows its figure in the same picture: the moon lights it too.
+    view.update(createState(), {
+      seconds: 0.1,
+      alpha: 1,
+      events: [],
+      hitAreas: false,
+      gallery: { figure: ant, motion: "hover", speed: 1, turnX: 0, turnY: 0 },
+    });
+    expect(scene.getObjectByName("gallery")!.children).toHaveLength(1);
+    expect(lightsOf(scene)).toHaveLength(3);
+    view.setScene("pond");
+    expect(lightsOf(scene).map((light) => light.color.getHexString())).toEqual([
+      "ffffff",
+      "ffffff",
+    ]);
+    view.dispose();
+  });
+
+  it("shows the dots of dust fainter at night", () => {
+    // On a dark ground, a dot shows more: it must not look like a thing to collect.
+    const dustOf = (scene: Scene) => {
+      let opacity = 0;
+      scene.traverse((object) => {
+        if ("isInstancedMesh" in object && object.position.z === LAYER.dust) {
+          opacity = ((object as InstancedMesh).material as MeshBasicMaterial).opacity;
+        }
+      });
+      return opacity;
+    };
+    const day = createView("garden");
+    const night = createView("night");
+    expect(dustOf(day.scene)).toBe(0.2);
+    expect(dustOf(night.scene)).toBeLessThanOrEqual(0.1);
+    day.view.dispose();
+    night.view.dispose();
   });
 
   it("changes the scene at once, and frees the layers of the scene before", () => {

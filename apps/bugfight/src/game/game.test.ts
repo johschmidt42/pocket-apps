@@ -75,6 +75,7 @@ describe("the options in the address", () => {
       special: "silk",
     });
     expect(readOptions("?scene=sunflowers")).toMatchObject({ scene: "sunflowers" });
+    expect(readOptions("?scene=night")).toMatchObject({ scene: "night" });
     // An unknown weapon or enemy and a value that is no number are no options.
     expect(
       readOptions(

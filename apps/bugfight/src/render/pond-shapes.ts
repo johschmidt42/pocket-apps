@@ -45,30 +45,6 @@ export function lilyPad(
 }
 
 /**
- * The parts of the edge of a pad that face the sky at the top left, moved inward by the factor `scale`.
- * The painter draws a light line along them: the edge bends up a little. `outline` comes from `lilyPad()`.
- * The cut can split the lit half into two parts. Thus the result is a list of lines.
- */
-export function litRim(outline: Point[], center: Point, scale: number): Point[][] {
-  const lines: Point[][] = [];
-  let line: Point[] = [];
-  for (const point of outline.slice(1)) {
-    const lit = point.x - center.x + (point.y - center.y) < 0;
-    if (lit) {
-      line.push({
-        x: center.x + (point.x - center.x) * scale,
-        y: center.y + (point.y - center.y) * scale,
-      });
-    } else if (line.length > 0) {
-      lines.push(line);
-      line = [];
-    }
-  }
-  if (line.length > 0) lines.push(line);
-  return lines;
-}
-
-/**
  * The veins of a lily pad: straight lines from near its middle to near its edge, spread around the pad.
  * No vein lies in the cut. Each vein is a list of two points.
  */

@@ -345,6 +345,11 @@ describe("bugfight", () => {
     expect(screen.getByRole("radio", { name: "Sunflowers" })).toBeChecked();
     expect(screen.getByRole("radio", { name: "Pond" })).not.toBeChecked();
     expect(views.at(-1)!.setScene).toHaveBeenLastCalledWith("sunflowers");
+    // The fourth location is the garden at night.
+    await user.click(screen.getByRole("radio", { name: "Night" }));
+    expect(screen.getByRole("radio", { name: "Night" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Sunflowers" })).not.toBeChecked();
+    expect(views.at(-1)!.setScene).toHaveBeenLastCalledWith("night");
 
     // The choice is only on the setup screen.
     await user.click(screen.getByRole("button", { name: "Fight!" }));
