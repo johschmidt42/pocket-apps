@@ -2,10 +2,8 @@ import { BEETLE, CATERPILLAR, STINK } from "../content/enemies.ts";
 import { CHESTNUT_ROCKET, type WeaponName } from "../content/weapons.ts";
 import { hasPlates } from "./beetles.ts";
 import { isFusing } from "./caterpillars.ts";
-import { isArmored, isOpenEarwig } from "./earwigs.ts";
-import { isDiving } from "./carpenters.ts";
-import { attacksInLine } from "./enemy-helpers.ts";
-import { simOf } from "./enemy-kinds.ts";
+import { isArmored } from "./earwigs.ts";
+import { botIgnores, lineOf, simOf } from "./enemy-kinds.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import type { Input } from "./input.ts";
 import { dodgeWasps, leaveSwarm } from "./bot-wasps.ts";
@@ -95,12 +93,9 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     if (player.gauges.spray.pressure < 0.12) resting = true;
     if (player.gauges.spray.pressure > 0.7) resting = false;
 
-    // The bot does not follow an earwig that sweeps across the field, or a carpenter ant out of its place: it only gets
-    // out of its line. A carpenter ant that comes back from the top edge is high up: the gas would lead the bot into
-    // the block.
-    const all = state.enemies.filter(
-      (enemy) => enemy.state !== "waiting" && !isOpenEarwig(enemy) && !isCarpenterAway(enemy),
-    );
+    // Some enemies are no target at times, for example an earwig that sweeps across the field: the bot only gets out
+    // of their way (`botIgnores` in `enemy-kinds.ts`).
+    const all = state.enemies.filter((enemy) => enemy.state !== "waiting" && !botIgnores(enemy));
     // The weavers first: their webs protect the others. The bot does not follow a weaver that bites.
     const weavers = all.filter((enemy) => enemy.kind === "weaver" && !isBiting(enemy));
     const targets = weavers.length > 0 ? weavers : all;
@@ -147,20 +142,21 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
       }
     }
 
-    // A mosquito or a beetle that blinks or attacks: go to the side of its path. The nearest one on its path
-    // comes first.
+    // An enemy that blinks or attacks in a straight line (`inLine` in `enemy-kinds.ts`): go to the side of its path.
+    // The nearest one on its path comes first.
     let nearestAhead = Infinity;
     for (const enemy of state.enemies) {
-      if (!attacksInLine(enemy)) continue;
-      const dx = player.x - enemy.x;
-      const dy = player.y - enemy.y;
-      const ahead = dx * enemy.aimX + dy * enemy.aimY;
-      const across = dy * enemy.aimX - dx * enemy.aimY;
+      const line = lineOf(enemy);
+      if (line === null) continue;
+      const dx = player.x - line.x;
+      const dy = player.y - line.y;
+      const ahead = dx * line.aimX + dy * line.aimY;
+      const across = dy * line.aimX - dx * line.aimY;
       if (ahead > 0 && ahead < nearestAhead && Math.abs(across) < DODGE_DISTANCE) {
         nearestAhead = ahead;
         const away = across >= 0 ? 1 : -1;
-        wantX = player.x - enemy.aimY * away * DODGE_STEP;
-        wantY = player.y + enemy.aimX * away * DODGE_STEP;
+        wantX = player.x - line.aimY * away * DODGE_STEP;
+        wantY = player.y + line.aimX * away * DODGE_STEP;
       }
     }
 
@@ -349,9 +345,4 @@ function awayFromStink(state: GameState, wantX: number, wantY: number): { x: num
     }
   }
   return best;
-}
-
-/** True for a carpenter ant that rages, dives or comes back to its place. */
-function isCarpenterAway(enemy: Enemy): boolean {
-  return enemy.kind === "carpenter" && (isDiving(enemy) || enemy.state === "returning");
 }

@@ -11,19 +11,10 @@ import { createState, type GameState, type Weaver } from "./state.ts";
 import { step } from "./step.ts";
 import { hubOf, isBiting, nearestHole, webOf } from "./weavers.ts";
 import { cellAt, mendPlaceOf, startAnchorOf } from "./webs.ts";
+import { runUntil } from "./testing.ts";
 
 const weaversOf = (state: GameState): Weaver[] =>
   state.enemies.filter((enemy): enemy is Weaver => enemy.kind === "weaver");
-
-/** Runs until `done` is true. Fails after `mostSeconds`. Returns the events. */
-function runUntil(state: GameState, done: () => boolean, mostSeconds = 30): SimEvent[] {
-  const events: SimEvent[] = [];
-  for (let tick = 0; tick < mostSeconds * TICKS_PER_SECOND; tick++) {
-    if (done()) return events;
-    events.push(...step(state, NO_INPUT));
-  }
-  throw new Error(`Not done after ${String(mostSeconds)} seconds.`);
-}
 
 /** A game with the weavers only, no ants. Nothing can hurt Seven. Seven is far to the side: no bite. */
 function weaverGame(): GameState {

@@ -17,8 +17,8 @@ import { weaver } from "../models/weaver.ts";
 import { platesOf } from "../sim/beetles.ts";
 import { isChained } from "../sim/caterpillars.ts";
 import { isArmored } from "../sim/earwigs.ts";
-import { attacksInLine, type Heading } from "../sim/enemy-helpers.ts";
-import type { EnemyOf } from "../sim/enemy-kinds.ts";
+import type { Heading } from "../sim/enemy-helpers.ts";
+import { lineOf, type EnemyOf } from "../sim/enemy-kinds.ts";
 import { isHornetHunting } from "../sim/hornets.ts";
 import { isHunting } from "../sim/wasps.ts";
 import type { Burst } from "./particles.ts";
@@ -125,7 +125,7 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     }),
     attackMotions: ["aim", "warn", "dive"],
     input: null,
-    seenFromAbove: (enemy) => ({ front: enemy, atOnce: attacksInLine(enemy) }),
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: lineOf(enemy) !== null }),
     // Dark and white, as its stripes.
     splinters: {
       ...SPLINTERS,
@@ -183,7 +183,7 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     }),
     attackMotions: ["warn", "ram"],
     input: (enemy) => ({ plates: platesOf(enemy) }),
-    seenFromAbove: (enemy) => ({ front: enemy, atOnce: attacksInLine(enemy) }),
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: lineOf(enemy) !== null }),
     // Its soft, light body and dark legs.
     splinters: {
       ...SPLINTERS,

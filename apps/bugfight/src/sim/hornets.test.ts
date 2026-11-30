@@ -3,26 +3,15 @@ import { HORNET } from "../content/enemies.ts";
 import { PLAYER } from "../content/tuning.ts";
 import { WAVES } from "../content/waves.ts";
 import { ABOVE_FIELD, ticksOf } from "./enemy-helpers.ts";
-import { TICKS_PER_SECOND } from "./field.ts";
 import { playerHits } from "./hits.ts";
 import { isHornetHunting, patrolPlaceOf, startHornetAttacks } from "./hornets.ts";
-import { NO_INPUT } from "./input.ts";
 import { createState, type GameState, type Hornet } from "./state.ts";
-import { step } from "./step.ts";
+import { runUntil } from "./testing.ts";
 
 const GROUP = WAVES.hornets.hornets!;
 
 const hornetsOf = (state: GameState): Hornet[] =>
   state.enemies.filter((enemy): enemy is Hornet => enemy.kind === "hornet");
-
-/** Runs until `done` is true. Fails after `mostSeconds`. */
-function runUntil(state: GameState, done: () => boolean, mostSeconds = 30): void {
-  for (let tick = 0; tick < mostSeconds * TICKS_PER_SECOND; tick++) {
-    if (done()) return;
-    step(state, NO_INPUT);
-  }
-  throw new Error(`Not done after ${String(mostSeconds)} seconds.`);
-}
 
 /** A game with the wave of hornets. Nothing can hurt Seven. */
 function hornetGame(): GameState {

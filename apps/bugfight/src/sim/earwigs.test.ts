@@ -8,6 +8,7 @@ import { gasHits, seedHits } from "./hits.ts";
 import { NO_INPUT } from "./input.ts";
 import { createState, type Earwig, type GameState } from "./state.ts";
 import { step } from "./step.ts";
+import { runUntil } from "./testing.ts";
 
 const earwigsOf = (state: GameState): Earwig[] =>
   state.enemies.filter((enemy): enemy is Earwig => enemy.kind === "earwig");
@@ -18,15 +19,6 @@ function run(state: GameState, seconds: number): SimEvent[] {
     events.push(...step(state, NO_INPUT));
   }
   return events;
-}
-
-/** Runs until `done` is true. Fails after `mostSeconds`. */
-function runUntil(state: GameState, done: () => boolean, mostSeconds = 30): void {
-  for (let tick = 0; tick < mostSeconds * TICKS_PER_SECOND; tick++) {
-    if (done()) return;
-    step(state, NO_INPUT);
-  }
-  throw new Error(`Not done after ${String(mostSeconds)} seconds.`);
 }
 
 /** A game with the wave of earwigs. Nothing can hurt Seven. */

@@ -6,21 +6,13 @@ import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT } from "./input.ts";
 import { createState, type GameState, type Mosquito } from "./state.ts";
 import { step } from "./step.ts";
+import { runUntil } from "./testing.ts";
 
 const mosquitoesOf = (state: GameState): Mosquito[] =>
   state.enemies.filter((enemy): enemy is Mosquito => enemy.kind === "mosquito");
 
 function run(state: GameState, seconds: number): void {
   for (let tick = 0; tick < Math.round(seconds * TICKS_PER_SECOND); tick++) step(state, NO_INPUT);
-}
-
-/** Runs until `done` is true. Fails after `mostSeconds`. */
-function runUntil(state: GameState, done: () => boolean, mostSeconds = 30): void {
-  for (let tick = 0; tick < mostSeconds * TICKS_PER_SECOND; tick++) {
-    if (done()) return;
-    step(state, NO_INPUT);
-  }
-  throw new Error(`Not done after ${String(mostSeconds)} seconds.`);
 }
 
 /** A game with the wave of mosquitoes. Nothing can hurt Seven. */

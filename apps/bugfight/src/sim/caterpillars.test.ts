@@ -7,6 +7,7 @@ import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT } from "./input.ts";
 import { createState, type Caterpillar, type Enemy, type GameState } from "./state.ts";
 import { step } from "./step.ts";
+import { runUntil } from "./testing.ts";
 
 const caterpillarsOf = (state: GameState): Caterpillar[] =>
   state.enemies.filter((enemy): enemy is Caterpillar => enemy.kind === "caterpillar");
@@ -17,16 +18,6 @@ function run(state: GameState, seconds: number): SimEvent[] {
     events.push(...step(state, NO_INPUT));
   }
   return events;
-}
-
-/** Runs until `done` is true. Fails after `mostSeconds`. Returns the events. */
-function runUntil(state: GameState, done: () => boolean, mostSeconds = 30): SimEvent[] {
-  const events: SimEvent[] = [];
-  for (let tick = 0; tick < mostSeconds * TICKS_PER_SECOND; tick++) {
-    if (done()) return events;
-    events.push(...step(state, NO_INPUT));
-  }
-  throw new Error(`Not done after ${String(mostSeconds)} seconds.`);
 }
 
 /** A game with the wave of caterpillars. Seven waits at the far left, out of the way. Nothing hurts him. */

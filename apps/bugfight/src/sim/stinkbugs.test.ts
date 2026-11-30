@@ -8,6 +8,7 @@ import { NO_INPUT } from "./input.ts";
 import { createState, PLAYER_HIT_RADIUS, type GameState, type Stinkbug } from "./state.ts";
 import { step } from "./step.ts";
 import { stinkbugPlaceOf } from "./stinkbugs.ts";
+import { runUntil } from "./testing.ts";
 
 const stinkbugsOf = (state: GameState): Stinkbug[] =>
   state.enemies.filter((enemy): enemy is Stinkbug => enemy.kind === "stinkbug");
@@ -18,16 +19,6 @@ function run(state: GameState, seconds: number): SimEvent[] {
     events.push(...step(state, NO_INPUT));
   }
   return events;
-}
-
-/** Runs until `done` is true. Fails after `mostSeconds`. Returns the events. */
-function runUntil(state: GameState, done: () => boolean, mostSeconds = 30): SimEvent[] {
-  const events: SimEvent[] = [];
-  for (let tick = 0; tick < mostSeconds * TICKS_PER_SECOND; tick++) {
-    if (done()) return events;
-    events.push(...step(state, NO_INPUT));
-  }
-  throw new Error(`Not done after ${String(mostSeconds)} seconds.`);
 }
 
 /** A game with the wave of stink bugs. Nothing can hurt Seven. */

@@ -1,7 +1,7 @@
 import { HORNET, type EnemyKindName } from "../content/enemies.ts";
 import type { GroupOf } from "../content/waves.ts";
 import { addAnts, moveAnt } from "./ants.ts";
-import { addCarpenters, moveCarpenter, wakeCarpenter } from "./carpenters.ts";
+import { addCarpenters, isDiving, moveCarpenter, wakeCarpenter } from "./carpenters.ts";
 import {
   addChafers,
   disturbChafer,
@@ -31,9 +31,11 @@ import {
   earwigTargetRadius,
   firstEarwigAttack,
   isArmored,
+  isOpenEarwig,
   moveEarwig,
   startEarwigAttacks,
 } from "./earwigs.ts";
+import type { Heading } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { addHornets, firstHornetAttack, moveHornet, startHornetAttacks } from "./hornets.ts";
 import {
@@ -71,8 +73,8 @@ import { dropWeb } from "./webs.ts";
  *
  * A new kind of enemy needs: its numbers and the type of its group in a wave in `content/enemies.ts` (also its name in
  * `ENEMY_KINDS`), its group in `Wave` and in `GROUP_OF` in `content/waves.ts`, its own file, its type in the union
- * `Enemy` in `state.ts` and its entry here. If it attacks in turns, also its field in `Attacks` in `state.ts` and in
- * `firstAttacks()`. The compiler shows each missing part.
+ * `Enemy` in `state.ts` and its entry here (it starts with `...PLAIN`). If it attacks in turns, also its field in
+ * `Attacks` in `state.ts` and in `firstAttacks()`. The compiler shows each missing part.
  */
 
 /** The enemies of one kind. */
@@ -88,8 +90,8 @@ export type HitBy = "stone" | "fluff" | "beam";
 export type BotWeapon = "own" | "primary" | "spray" | "notLens";
 
 /**
- * The sim logic of one kind of enemy. Each field is required: the author of a new kind decides each one. `null` means
- * that the kind has nothing special there.
+ * The sim logic of one kind of enemy. Each field is required. `null` means that the kind has nothing special there: the
+ * entries of the record start with `PLAIN` and set only their own fields.
  */
 export type EnemyKindSim<K extends EnemyKindName> = {
   /**
@@ -127,108 +129,104 @@ export type EnemyKindSim<K extends EnemyKindName> = {
   stingSpots: number | null;
   /** True if its shell is a mirror: the beam of the burning glass glances off it and does no harm. */
   mirrorsBeam: boolean;
+  /**
+   * The line of its attack while it attacks in a straight line (it blinks before the attack, dives, rams or drops): its
+   * place and its fixed direction. `null` at other times. The bot gets out of the line, and the view turns the figure at
+   * once to the line.
+   */
+  inLine: ((enemy: EnemyOf<K>) => Heading | null) | null;
+  /** True while the bot does not take the enemy as its target: it only gets out of its way. */
+  botIgnores: ((enemy: EnemyOf<K>) => boolean) | null;
   /** The weapon that the bot takes when the enemy is its target. */
   botWeapon: (enemy: EnemyOf<K>) => BotWeapon;
 };
 
+/**
+ * The fields of a kind that has nothing special there. Each entry of the record starts with it and sets the fields that
+ * its kind needs. `add`, `move` and `botWeapon` have no default: each kind decides them.
+ */
+const PLAIN = {
+  startAttacks: null,
+  shell: null,
+  onHurt: null,
+  onDeath: null,
+  gasProof: null,
+  targetRadius: null,
+  damage: null,
+  sparks: null,
+  stingSpots: null,
+  mirrorsBeam: false,
+  inLine: null,
+  botIgnores: null,
+};
+
 const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
   ant: {
+    ...PLAIN,
     add: addAnts,
     move: moveAnt,
-    startAttacks: null,
-    shell: null,
-    onHurt: null,
-    onDeath: null,
-    gasProof: null,
-    targetRadius: null,
-    damage: null,
-    sparks: null,
-    stingSpots: null,
-    mirrorsBeam: false,
     botWeapon: () => "own",
   },
   // The carpenter ant reuses the block of the flying ants (see `carpenters.ts`).
   carpenter: {
+    ...PLAIN,
+    // In its rage, it still turns to Seven: only its dive is a line.
+    inLine: (carpenter) => (carpenter.state === "diving" ? carpenter : null),
+    // The bot does not follow a carpenter ant out of its place. One that comes back from the top edge is high up: the
+    // gas would lead the bot into the block.
+    botIgnores: (carpenter) => isDiving(carpenter) || carpenter.state === "returning",
     add: addCarpenters,
     move: moveCarpenter,
-    startAttacks: null,
-    shell: null,
     // A hit wakes it: it dives at Seven.
     onHurt: (state, carpenter) => {
       wakeCarpenter(state, carpenter);
     },
-    onDeath: null,
-    gasProof: null,
-    targetRadius: null,
-    damage: null,
-    sparks: null,
-    stingSpots: null,
-    mirrorsBeam: false,
     botWeapon: () => "own",
   },
   mosquito: {
+    ...PLAIN,
+    // It blinks, then it dives at Seven in a straight line.
+    inLine: (mosquito) =>
+      mosquito.state === "warning" || mosquito.state === "diving" ? mosquito : null,
     add: addMosquitoes,
     move: moveMosquito,
     startAttacks: startMosquitoAttacks,
-    shell: null,
-    onHurt: null,
-    onDeath: null,
-    gasProof: null,
-    targetRadius: null,
-    damage: null,
-    sparks: null,
-    stingSpots: null,
-    mirrorsBeam: false,
     botWeapon: () => "own",
   },
   caterpillar: {
+    ...PLAIN,
     add: addCaterpillars,
     move: moveCaterpillar,
-    startAttacks: null,
-    shell: null,
-    onHurt: null,
     // A dead caterpillar bursts: `blastHits()` makes the burst in the same tick.
     onDeath: (state, caterpillar) => {
       state.blasts.push({ x: caterpillar.x, y: caterpillar.y });
     },
-    gasProof: null,
-    targetRadius: null,
-    damage: null,
-    sparks: null,
-    stingSpots: null,
-    mirrorsBeam: false,
     botWeapon: () => "own",
   },
   earwig: {
+    ...PLAIN,
+    // The bot does not follow an earwig that sweeps across the field with open wings: it gets out of its line.
+    botIgnores: isOpenEarwig,
     add: addEarwigs,
     move: moveEarwig,
     startAttacks: startEarwigAttacks,
-    shell: null,
-    onHurt: null,
-    onDeath: null,
-    gasProof: null,
     targetRadius: earwigTargetRadius,
     damage: earwigDamage,
     sparks: isArmored,
-    stingSpots: null,
-    mirrorsBeam: false,
     // The closed wing covers take most of the force of a stone or the heat of the lens: the bot takes the gas.
     botWeapon: (earwig) => (isArmored(earwig) ? "spray" : "own"),
   },
   beetle: {
+    ...PLAIN,
+    // It blinks, then it rams in a straight line.
+    inLine: (beetle) => (beetle.state === "warning" || beetle.state === "ramming" ? beetle : null),
     add: addBeetles,
     move: moveBeetle,
     startAttacks: startBeetleAttacks,
     shell: breakArmor,
-    onHurt: null,
-    onDeath: null,
     // The gas cannot crack the plates of a beetle.
     gasProof: hasPlates,
-    targetRadius: null,
     damage: beetleDamage,
-    sparks: null,
-    stingSpots: null,
-    mirrorsBeam: false,
     // With armor, the gas cannot crack it. Without armor, the bot keeps away from its thrusts, out of the reach of the
     // gas. Both times, the bot takes its primary weapon.
     botWeapon: () => "primary",
@@ -236,130 +234,93 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
   // The rose chafer floats in a row as the beetles do, and comes back from the top edge as the carpenter ant does
   // (see `chafers.ts`).
   chafer: {
+    ...PLAIN,
+    // It blinks, then it drops straight down.
+    inLine: (chafer) => (chafer.state === "warning" || chafer.state === "dropping" ? chafer : null),
     add: addChafers,
     move: moveChafer,
     startAttacks: startChaferAttacks,
-    shell: null,
     // A hit disturbs it: it drops on Seven.
     onHurt: (state, chafer) => {
       disturbChafer(state, chafer);
     },
-    onDeath: null,
-    gasProof: null,
-    targetRadius: null,
-    damage: null,
-    sparks: null,
-    stingSpots: null,
     mirrorsBeam: true,
     botWeapon: () => "notLens",
   },
   bombardier: {
+    ...PLAIN,
     add: addBombardiers,
     move: moveBombardier,
     startAttacks: startBombardierAttacks,
-    shell: null,
-    onHurt: null,
-    onDeath: null,
-    gasProof: null,
-    targetRadius: null,
-    damage: null,
-    sparks: null,
-    stingSpots: null,
-    mirrorsBeam: false,
     // A bombardier floats high and shoots far: the short gas does not reach it.
     botWeapon: () => "primary",
   },
   stinkbug: {
+    ...PLAIN,
     add: addStinkbugs,
     move: moveStinkbug,
     startAttacks: startStinkbugAttacks,
-    shell: null,
     // A hurt stink bug can puff a cloud.
     onHurt: stinkOfHurtBug,
-    onDeath: null,
     // A stink bug does not care about the citronella: its own stink is stronger (the user's wish).
     gasProof: () => true,
-    targetRadius: null,
-    damage: null,
-    sparks: null,
-    stingSpots: null,
-    mirrorsBeam: false,
     // A stink bug flies high, and under it, its puffs of stink come down.
     botWeapon: () => "primary",
   },
   nest: {
+    ...PLAIN,
     add: addNests,
     move: moveNest,
     // The wasps start the attacks of the wasps that come out of the nest.
     startAttacks: null,
-    shell: null,
-    onHurt: null,
     // A broken nest makes its wasps angry.
     onDeath: (state, nest) => {
       enrageWasps(state, nest.id);
     },
-    gasProof: null,
-    targetRadius: null,
-    damage: null,
-    sparks: null,
-    stingSpots: null,
-    mirrorsBeam: false,
     // A nest has many hit points: the gas is weak against one hard enemy.
     botWeapon: () => "primary",
   },
   wasp: {
+    ...PLAIN,
     add: addWasps,
     move: moveWasp,
     startAttacks: startWaspAttacks,
-    shell: null,
-    onHurt: null,
-    onDeath: null,
-    gasProof: null,
-    targetRadius: null,
-    damage: null,
-    sparks: null,
-    stingSpots: null,
-    mirrorsBeam: false,
     botWeapon: () => "own",
   },
   // The hornet flies as a wasp does, with the flight of `wasps.ts` (see `hornets.ts`).
   hornet: {
+    ...PLAIN,
     add: addHornets,
     move: moveHornet,
     startAttacks: startHornetAttacks,
-    shell: null,
-    onHurt: null,
-    onDeath: null,
-    gasProof: null,
-    targetRadius: null,
-    damage: null,
-    sparks: null,
     stingSpots: HORNET.stingSpots,
-    mirrorsBeam: false,
     // A hornet is one tough target: the bot takes its primary weapon, as against a beetle.
     botWeapon: () => "primary",
   },
   weaver: {
+    ...PLAIN,
     add: addWeavers,
     move: moveWeaver,
     startAttacks: startWeaverAttacks,
-    shell: null,
-    onHurt: null,
     // A dead weaver leaves its web: the web tears loose.
     onDeath: (state, weaver) => {
       dropWeb(state, weaver.id);
     },
-    gasProof: null,
-    targetRadius: null,
-    damage: null,
-    sparks: null,
-    stingSpots: null,
-    mirrorsBeam: false,
     // A weaver sits behind its web: the stones and the beam open a hole in the web. The gas reaches it only from near,
     // where it bites.
     botWeapon: () => "primary",
   },
 };
+
+/** The line of the attack of an enemy that attacks in a straight line now (see `inLine`), else `null`. */
+export function lineOf(enemy: Enemy): Heading | null {
+  return simOf(enemy.kind).inLine?.(enemy) ?? null;
+}
+
+/** True while the bot does not take the enemy as its target (see `botIgnores`). */
+export function botIgnores(enemy: Enemy): boolean {
+  return simOf(enemy.kind).botIgnores?.(enemy) === true;
+}
 
 /** The sim logic of a kind of enemy. */
 export function simOf<K extends EnemyKindName>(kind: K): EnemyKindSim<K> {

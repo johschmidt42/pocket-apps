@@ -9,20 +9,12 @@ import { hurt } from "./hits.ts";
 import { NO_INPUT } from "./input.ts";
 import { createState, type Carpenter, type GameState } from "./state.ts";
 import { step } from "./step.ts";
+import { runUntil } from "./testing.ts";
 
 const BLOCK = WAVES.carpenters.carpenters!;
 
 const carpentersOf = (state: GameState): Carpenter[] =>
   state.enemies.filter((enemy): enemy is Carpenter => enemy.kind === "carpenter");
-
-/** Runs until `done` is true. Fails after `mostSeconds`. */
-function runUntil(state: GameState, done: () => boolean, mostSeconds = 30): void {
-  for (let tick = 0; tick < mostSeconds * TICKS_PER_SECOND; tick++) {
-    if (done()) return;
-    step(state, NO_INPUT);
-  }
-  throw new Error(`Not done after ${String(mostSeconds)} seconds.`);
-}
 
 /** A game with the wave of carpenter ants, all in their places. Nothing can hurt Seven. */
 function inPlace(): GameState {

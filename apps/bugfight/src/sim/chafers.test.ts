@@ -5,23 +5,13 @@ import { chaferPlaceOf, disturbChafer, startChaferAttacks } from "./chafers.ts";
 import { ABOVE_FIELD } from "./enemy-helpers.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { beamHits, hurt } from "./hits.ts";
-import { NO_INPUT } from "./input.ts";
 import { createState, type Chafer, type GameState } from "./state.ts";
-import { step } from "./step.ts";
+import { runUntil } from "./testing.ts";
 
 const GROUP = WAVES.chafers.chafers!;
 
 const chafersOf = (state: GameState): Chafer[] =>
   state.enemies.filter((enemy): enemy is Chafer => enemy.kind === "chafer");
-
-/** Runs until `done` is true. Fails after `mostSeconds`. */
-function runUntil(state: GameState, done: () => boolean, mostSeconds = 30): void {
-  for (let tick = 0; tick < mostSeconds * TICKS_PER_SECOND; tick++) {
-    if (done()) return;
-    step(state, NO_INPUT);
-  }
-  throw new Error(`Not done after ${String(mostSeconds)} seconds.`);
-}
 
 /** A game with the wave of rose chafers, all at their places. Nothing can hurt Seven, and no chafer drops on its own. */
 function inPlace(): GameState {

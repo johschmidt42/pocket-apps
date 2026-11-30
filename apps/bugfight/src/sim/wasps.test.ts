@@ -7,6 +7,7 @@ import { NO_INPUT } from "./input.ts";
 import { createState, type GameState, type Nest, type Wasp } from "./state.ts";
 import { step } from "./step.ts";
 import { isHunting, nestPlaceOf, startWaspAttacks, swarmPlaceOf } from "./wasps.ts";
+import { runUntil } from "./testing.ts";
 
 const waspsOf = (state: GameState): Wasp[] =>
   state.enemies.filter((enemy): enemy is Wasp => enemy.kind === "wasp");
@@ -19,16 +20,6 @@ function run(state: GameState, seconds: number): SimEvent[] {
     events.push(...step(state, NO_INPUT));
   }
   return events;
-}
-
-/** Runs until `done` is true. Fails after `mostSeconds`. Returns the events. */
-function runUntil(state: GameState, done: () => boolean, mostSeconds = 30): SimEvent[] {
-  const events: SimEvent[] = [];
-  for (let tick = 0; tick < mostSeconds * TICKS_PER_SECOND; tick++) {
-    if (done()) return events;
-    events.push(...step(state, NO_INPUT));
-  }
-  throw new Error(`Not done after ${String(mostSeconds)} seconds.`);
 }
 
 /** A game with the wave of wasps. Nothing can hurt Seven. */
