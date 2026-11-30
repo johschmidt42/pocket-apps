@@ -205,7 +205,7 @@ describe("the wasps", () => {
     const wasp = waspsOf(state)[0]!;
     runUntil(state, () => wasp.state === "hovering");
     // No other attack starts in this test.
-    state.waspAttack.ticks = 100_000;
+    state.attacks.wasp.ticks = 100_000;
     const bottom = -FIELD.height / 2;
     // A loop that goes down over the bottom edge.
     wasp.state = "looping";
@@ -292,8 +292,8 @@ describe("the wasps", () => {
       for (const wasp of wasps) Object.assign(wasp, { state: "hovering", stateTicks: 500, angry });
       Object.assign(wasps[0]!, { state: "hunting", stateTicks: 0 });
       Object.assign(wasps[1]!, { state: "hunting", stateTicks: 0 });
-      test.waspAttack.ticks = 1;
-      startWaspAttacks(test);
+      test.attacks.wasp.ticks = 1;
+      startWaspAttacks(test, waspsOf(test));
       return waspsOf(test).filter((wasp) => wasp.state === "buzzing").length;
     };
     expect(third(true)).toBe(1);

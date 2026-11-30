@@ -1,12 +1,3 @@
-import {
-  BEETLE,
-  BOMBARDIER,
-  EARWIG,
-  MOSQUITO,
-  STINKBUG,
-  WASP,
-  WEAVER,
-} from "../content/enemies.ts";
 import { PLAYER } from "../content/tuning.ts";
 import {
   DANDELION,
@@ -20,7 +11,8 @@ import {
 } from "../content/weapons.ts";
 import { FIRST_WAVE, type Wave } from "../content/waves.ts";
 import { createEnemies } from "./enemies.ts";
-import { ticksOf } from "./enemy-helpers.ts";
+import type { Countdown, RowAttack } from "./enemy-helpers.ts";
+import { firstAttacks } from "./enemy-kinds.ts";
 import { FIELD } from "./field.ts";
 
 /** Seven, the ladybug of the player. */
@@ -495,6 +487,27 @@ export type Web = {
 export type Enemy =
   Ant | Mosquito | Caterpillar | Earwig | Beetle | Bombardier | Stinkbug | Nest | Wasp | Weaver;
 
+/**
+ * The next attack of each kind of enemy that attacks in turns. Each one counts down `ticks` to the next attack. The file
+ * of the kind makes the first value (see `firstAttacks()` in `enemy-kinds.ts`) and starts the attacks.
+ */
+export type Attacks = {
+  /** After `ticks`, the squad `squad` attacks (or the next squad that can). */
+  mosquito: { ticks: number; squad: number };
+  /** After `ticks`, an earwig at the edge `side` attacks (or one at the other edge). */
+  earwig: { ticks: number; side: Side };
+  /** After `ticks`, the beetle at `slot` attacks (or the next one that can). */
+  beetle: RowAttack;
+  /** After `ticks`, the bombardier at `slot` shoots (or the next one that can). */
+  bombardier: RowAttack;
+  /** After `ticks`, a stink bug lobs the next stink bomb. */
+  stinkbug: Countdown;
+  /** After `ticks`, the wasp that rested longest in the swarm buzzes. */
+  wasp: Countdown;
+  /** After `ticks`, the next weaver can bite. */
+  weaver: Countdown;
+};
+
 /** A burst of a caterpillar in this tick. */
 export type Blast = { x: number; y: number };
 
@@ -556,24 +569,12 @@ export type GameState = {
   score: number;
   /** The number of dead enemies since the last weapon capsule. */
   sinceCapsule: number;
-  /** The next attack of the mosquitoes: after `ticks`, the squad `squad` attacks (or the next squad that can). */
-  mosquitoAttack: { ticks: number; squad: number };
-  /** The next attack of the earwigs: after `ticks`, an earwig at the edge `side` attacks (or one at the other edge). */
-  earwigAttack: { ticks: number; side: Side };
-  /** The next attack of the beetles: after `ticks`, the beetle at `slot` attacks (or the next one that can). */
-  beetleAttack: { ticks: number; slot: number };
-  /** The next shot of the bombardiers: after `ticks`, the bombardier at `slot` shoots (or the next one that can). */
-  bombardierAttack: { ticks: number; slot: number };
-  /** The next stink bomb comes after this number of ticks. */
-  stinkbugAttack: number;
+  /** The next attack of each kind of enemy that attacks in turns. */
+  attacks: Attacks;
   stinkBombs: StinkBomb[];
   clouds: Cloud[];
-  /** The next attack of the wasps: after `ticks`, the wasp that rested longest in the swarm buzzes. */
-  waspAttack: { ticks: number };
   /** The webs of the orb weavers. */
   webs: Web[];
-  /** The next bite of a weaver can come after this number of ticks. */
-  weaverAttack: number;
   /** The id of the next enemy that comes during the game: a wasp out of its nest. */
   nextId: number;
   /** The bursts of caterpillars in this tick. `step()` empties the list at the start of each tick. */
@@ -638,16 +639,10 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE): GameState {
     loot: [],
     score: 0,
     sinceCapsule: 0,
-    mosquitoAttack: { ticks: ticksOf(MOSQUITO.firstAttackSeconds), squad: 0 },
-    earwigAttack: { ticks: ticksOf(EARWIG.firstAttackSeconds), side: -1 },
-    beetleAttack: { ticks: ticksOf(BEETLE.firstAttackSeconds), slot: 0 },
-    bombardierAttack: { ticks: ticksOf(BOMBARDIER.firstAttackSeconds), slot: 0 },
-    stinkbugAttack: ticksOf(STINKBUG.firstAttackSeconds),
+    attacks: firstAttacks(),
     stinkBombs: [],
     clouds: [],
-    waspAttack: { ticks: ticksOf(WASP.firstAttackSeconds) },
     webs: [],
-    weaverAttack: ticksOf(WEAVER.firstAttackSeconds),
     nextId: enemies.length + 1,
     blasts: [],
     specials: [],

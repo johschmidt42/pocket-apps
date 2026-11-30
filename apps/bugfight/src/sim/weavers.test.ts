@@ -95,7 +95,7 @@ describe("the orb weavers", () => {
   test("do not bite while something wrapped them in a cocoon", () => {
     const { state, weaver } = sittingWeaver();
     wrap(state, weaver);
-    state.weaverAttack = 1;
+    state.attacks.weaver.ticks = 1;
     state.player.x = weaver.x + 40;
     state.player.y = -300;
     step(state, NO_INPUT);
@@ -104,7 +104,7 @@ describe("the orb weavers", () => {
 
   test("raise their front legs when Seven is under them, drop, bite, and climb back", () => {
     const { state, weaver } = sittingWeaver();
-    state.weaverAttack = 1;
+    state.attacks.weaver.ticks = 1;
     state.player.x = weaver.x + 40;
     state.player.y = -300;
     step(state, NO_INPUT);
@@ -132,7 +132,7 @@ describe("the orb weavers", () => {
   test("bite Seven when he stays under them", () => {
     const { state, weaver } = sittingWeaver();
     state.player.immortal = false;
-    state.weaverAttack = 1;
+    state.attacks.weaver.ticks = 1;
     const events: SimEvent[] = [];
     for (let tick = 0; tick < 2 * TICKS_PER_SECOND; tick++) {
       state.player.x = weaver.state === "sitting" ? weaver.x : state.player.x;
@@ -144,29 +144,29 @@ describe("the orb weavers", () => {
 
   test("do not bite Seven over them, beside them, or after the end of the game", () => {
     const { state, weaver } = sittingWeaver();
-    state.weaverAttack = 1;
+    state.attacks.weaver.ticks = 1;
     state.player.x = weaver.x;
     state.player.y = weaver.y + 50;
     step(state, NO_INPUT);
     expect(weaver.state).toBe("sitting");
-    expect(state.weaverAttack).toBe(ticksOf(0.25));
+    expect(state.attacks.weaver.ticks).toBe(ticksOf(0.25));
 
     state.player.y = -300;
     state.player.x = weaver.x + WEAVER.biteSide + 10;
-    state.weaverAttack = 1;
+    state.attacks.weaver.ticks = 1;
     step(state, NO_INPUT);
     expect(weaver.state).toBe("sitting");
 
     // A rested weaver bites. Its warning ends after the end of the game: it does not drop.
     state.player.x = weaver.x;
-    state.weaverAttack = 1;
+    state.attacks.weaver.ticks = 1;
     step(state, NO_INPUT);
     expect(weaver.state).toBe("threatening");
     state.over = "won";
     runUntil(state, () => weaver.state !== "threatening", 1);
     expect(weaver.state).toBe("sitting");
     // After the end, no new bite starts.
-    state.weaverAttack = 1;
+    state.attacks.weaver.ticks = 1;
     step(state, NO_INPUT);
     expect(weaver.state).toBe("sitting");
   });
@@ -177,7 +177,7 @@ describe("the orb weavers", () => {
     runUntil(state, () => left!.state === "sitting" && right!.state === "sitting");
     state.player.x = right!.x - 30;
     state.player.y = -300;
-    state.weaverAttack = 1;
+    state.attacks.weaver.ticks = 1;
     step(state, NO_INPUT);
     expect(right!.state).toBe("threatening");
     expect(left!.state).toBe("sitting");
@@ -186,7 +186,7 @@ describe("the orb weavers", () => {
     weaver.restTicks = 1000;
     alone.player.x = weaver.x;
     alone.player.y = -300;
-    alone.weaverAttack = 1;
+    alone.attacks.weaver.ticks = 1;
     step(alone, NO_INPUT);
     expect(weaver.state).toBe("sitting");
   });

@@ -1,5 +1,5 @@
-import { isWrapped } from "./cocoons.ts";
 import { BEETLE } from "../content/enemies.ts";
+import { DANDELION } from "../content/weapons.ts";
 import type { Wave } from "../content/waves.ts";
 import {
   ABOVE_FIELD,
@@ -9,7 +9,9 @@ import {
   setState,
   ticksOf,
   type Point,
+  type RowAttack,
 } from "./enemy-helpers.ts";
+import type { HitBy } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
 import { TICK_SECONDS } from "./field.ts";
 import type { Beetle, Enemy, GameState } from "./state.ts";
@@ -79,6 +81,19 @@ export function breakArmor(beetle: Beetle, damage: number, events: SimEvent[]): 
 /** True while the beetle has armor. The gas cannot crack a shell: it hurts only a beetle without armor. */
 export function hasPlates(beetle: Beetle): boolean {
   return beetle.armor > 0;
+}
+
+/**
+ * The damage of a weapon on a beetle. Its plates take most of a soft seed of the "Pusteblume". The armor takes the
+ * other hits in `breakArmor()`.
+ */
+export function beetleDamage(beetle: Beetle, by: HitBy, damage: number): number {
+  return by === "fluff" && hasPlates(beetle) ? damage * DANDELION.plateShare : damage;
+}
+
+/** The first attack of the beetles: the beetle at the left attacks after a time. */
+export function firstBeetleAttack(): RowAttack {
+  return { ticks: ticksOf(BEETLE.firstAttackSeconds), slot: 0 };
 }
 
 /** Without its armor, the beetle is angry: it rams and climbs faster. */
@@ -162,19 +177,14 @@ export function moveBeetle(state: GameState, beetle: Beetle): void {
 
 /**
  * The beetles attack one after the other, in the order of the row. When it is time, the next beetle at its
- * place takes the place of Seven as its target. A beetle that is not at its place lets the next one go.
+ * place takes the place of Seven as its target. A beetle that is not at its place lets the next one go. `free` are
+ * the beetles that are not wrapped.
  */
-export function startBeetleAttacks(state: GameState): void {
+export function startBeetleAttacks(state: GameState, free: Beetle[]): void {
   const { wave } = state;
   if (wave.beetles === 0 || state.over !== null) return;
-  const ready = nextInRow(state.beetleAttack, wave.beetles, BEETLE.attackEverySeconds, (slot) =>
-    state.enemies.find(
-      (enemy): enemy is Beetle =>
-        enemy.kind === "beetle" &&
-        enemy.slot === slot &&
-        enemy.state === "hovering" &&
-        !isWrapped(state, enemy),
-    ),
+  const ready = nextInRow(state.attacks.beetle, wave.beetles, BEETLE.attackEverySeconds, (slot) =>
+    free.find((beetle) => beetle.slot === slot && beetle.state === "hovering"),
   );
   if (ready === undefined) return;
   setState(ready, "warning");

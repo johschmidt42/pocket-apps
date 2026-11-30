@@ -52,8 +52,11 @@ export function rowX(count: number, width: number, slot: number): number {
   return ((slot + 0.5) / count - 0.5) * FIELD.width * width;
 }
 
+/** The next attack of a kind comes after `ticks`. */
+export type Countdown = { ticks: number };
+
 /** The next attack of a row: after `ticks`, the enemy at `slot` attacks (or the next one that can). */
-export type RowAttack = { ticks: number; slot: number };
+export type RowAttack = Countdown & { slot: number };
 
 /**
  * The enemies of a row attack one after the other, in the order of the row. Counts down the time to the next

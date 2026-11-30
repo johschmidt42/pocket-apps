@@ -1,9 +1,9 @@
-import { isWrapped } from "./cocoons.ts";
 import { EARWIG } from "../content/enemies.ts";
 import type { Wave } from "../content/waves.ts";
 import { OUT_OF_FIELD, RETRY_SECONDS, setState, ticksOf, type Point } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
-import type { Earwig, Enemy, GameState, Side } from "./state.ts";
+import type { HitBy } from "./enemy-kinds.ts";
+import type { Attacks, Earwig, Enemy, GameState, Side } from "./state.ts";
 
 /** An earwig crawls along its edge only this far from the top and the bottom edge. */
 const EDGE_MARGIN = 60;
@@ -68,8 +68,17 @@ export function isOpenEarwig(enemy: Enemy): enemy is Earwig {
  * The damage of a stone on an earwig. The closed wing covers take most of its force. With open wings, one stone
  * kills it.
  */
-export function earwigStoneDamage(earwig: Earwig, damage: number): number {
+function earwigStoneDamage(earwig: Earwig, damage: number): number {
   return isArmored(earwig) ? damage * EARWIG.armorFactor : earwig.hitPoints;
+}
+
+/**
+ * The damage of a weapon on an earwig. A stone and the beam: see `earwigStoneDamage()`. The closed wing covers also take
+ * most of a seed of the "Pusteblume", but one seed does not kill an earwig with open wings.
+ */
+export function earwigDamage(earwig: Earwig, by: HitBy, damage: number): number {
+  if (by === "fluff") return isArmored(earwig) ? damage * EARWIG.armorFactor : damage;
+  return earwigStoneDamage(earwig, damage);
 }
 
 /** The radius in which a weapon hits an earwig: with open fans, it is a larger target. */
@@ -153,21 +162,26 @@ export function moveEarwig(state: GameState, earwig: Earwig): void {
   }
 }
 
+/** The first attack of the earwigs: an earwig at the left edge attacks after a time. */
+export function firstEarwigAttack(): Attacks["earwig"] {
+  return { ticks: ticksOf(EARWIG.firstAttackSeconds), side: -1 };
+}
+
 /**
  * The earwigs attack one after the other, at the left and the right edge in turn. When it is time, the earwig
  * on a stem at that edge that is nearest to the height of Seven starts. If no earwig sits at that edge, one at
- * the other edge starts.
+ * the other edge starts. `free` are the earwigs that are not wrapped.
  */
-export function startEarwigAttacks(state: GameState): void {
-  const { earwigAttack: attack, wave } = state;
+export function startEarwigAttacks(state: GameState, free: Earwig[]): void {
+  const { wave } = state;
+  const attack = state.attacks.earwig;
   if (wave.earwigs === 0 || state.over !== null) return;
   attack.ticks -= 1;
   if (attack.ticks > 0) return;
   for (const side of [attack.side, -attack.side]) {
     let chosen: Earwig | undefined;
-    for (const enemy of state.enemies) {
-      if (enemy.kind !== "earwig" || enemy.side !== side || enemy.state !== "clinging") continue;
-      if (isWrapped(state, enemy)) continue;
+    for (const enemy of free) {
+      if (enemy.side !== side || enemy.state !== "clinging") continue;
       const distance = Math.abs(enemy.y - state.player.y);
       if (chosen === undefined || distance < Math.abs(chosen.y - state.player.y)) chosen = enemy;
     }

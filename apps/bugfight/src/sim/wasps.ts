@@ -1,4 +1,3 @@
-import { isWrapped } from "./cocoons.ts";
 import { NEST, WASP } from "../content/enemies.ts";
 import type { Wave } from "../content/waves.ts";
 import {
@@ -7,6 +6,7 @@ import {
   rowX,
   setState,
   ticksOf,
+  type Countdown,
   type Point,
 } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
@@ -292,25 +292,31 @@ export function moveWasp(state: GameState, wasp: Wasp): void {
   }
 }
 
+/** The first attack of the wasps comes after a time. */
+export function firstWaspAttack(): Countdown {
+  return { ticks: ticksOf(WASP.firstAttackSeconds) };
+}
+
 /**
  * The wasps attack one after the other. When it is time, the wasp that rested longest in the swarm starts to buzz.
- * Only a few wasps hunt at the same time. Angry wasps attack more often, and more of them at the same time.
+ * Only a few wasps hunt at the same time. Angry wasps attack more often, and more of them at the same time. `free`
+ * are the wasps that are not wrapped.
  */
-export function startWaspAttacks(state: GameState): void {
+export function startWaspAttacks(state: GameState, free: Wasp[]): void {
   const { wave } = state;
   if ((wave.wasps === 0 && wave.nests === 0) || state.over !== null) return;
-  const attack = state.waspAttack;
+  const attack = state.attacks.wasp;
   attack.ticks -= 1;
   if (attack.ticks > 0) return;
+  // The wrapped wasps count too: a wasp in a cocoon can be angry, and it can be a hunter.
   const wasps = state.enemies.filter((enemy): enemy is Wasp => enemy.kind === "wasp");
   const angry = wasps.some((wasp) => wasp.angry);
   const hunters = wasps.filter(
     (wasp) => wasp.state === "buzzing" || wasp.state === "hunting",
   ).length;
   let ready: Wasp | undefined;
-  for (const wasp of wasps) {
+  for (const wasp of free) {
     const rested = wasp.state === "hovering" && wasp.stateTicks >= ticksOf(WASP.restSeconds);
-    if (isWrapped(state, wasp)) continue;
     if (rested && wasp.stateTicks > (ready?.stateTicks ?? -1)) ready = wasp;
   }
   if (ready === undefined || hunters >= (angry ? WASP.angryMostHunters : WASP.mostHunters)) {

@@ -1,0 +1,281 @@
+import type { EnemyKindName } from "../content/enemies.ts";
+import type { Wave } from "../content/waves.ts";
+import { addAnts, moveAnt } from "./ants.ts";
+import {
+  addBeetles,
+  beetleDamage,
+  breakArmor,
+  firstBeetleAttack,
+  hasPlates,
+  moveBeetle,
+  startBeetleAttacks,
+} from "./beetles.ts";
+import {
+  addBombardiers,
+  firstBombardierAttack,
+  moveBombardier,
+  startBombardierAttacks,
+} from "./bombardiers.ts";
+import { addCaterpillars, moveCaterpillar } from "./caterpillars.ts";
+import {
+  addEarwigs,
+  earwigDamage,
+  earwigTargetRadius,
+  firstEarwigAttack,
+  isArmored,
+  moveEarwig,
+  startEarwigAttacks,
+} from "./earwigs.ts";
+import type { SimEvent } from "./events.ts";
+import {
+  addMosquitoes,
+  firstMosquitoAttack,
+  moveMosquito,
+  startMosquitoAttacks,
+} from "./mosquitoes.ts";
+import type { Attacks, Enemy, GameState } from "./state.ts";
+import { stinkOfHurtBug } from "./stink.ts";
+import {
+  addStinkbugs,
+  firstStinkbugAttack,
+  moveStinkbug,
+  startStinkbugAttacks,
+} from "./stinkbugs.ts";
+import {
+  addNests,
+  addWasps,
+  enrageWasps,
+  firstWaspAttack,
+  moveNest,
+  moveWasp,
+  startWaspAttacks,
+} from "./wasps.ts";
+import { addWeavers, firstWeaverAttack, moveWeaver, startWeaverAttacks } from "./weavers.ts";
+import { dropWeb } from "./webs.ts";
+
+/**
+ * The sim logic of each kind of enemy, in one record. Each kind has its own file with its start, its moves and its
+ * attacks: `ants.ts`, `mosquitoes.ts`, `caterpillars.ts`, `earwigs.ts`, `beetles.ts`, `bombardiers.ts`, `stinkbugs.ts`,
+ * `wasps.ts` (the wasps and their nests) and `weavers.ts` (the orb weavers; their webs are in `webs.ts`). The record
+ * connects them to the parts of the sim that all enemies share: `enemies.ts` (the start and the moves), `hits.ts` and
+ * `bot.ts`.
+ *
+ * A new kind of enemy needs: its numbers in `content/enemies.ts` (also in `ENEMY_KINDS`), its fields in the wave, its
+ * own file, its type in the union `Enemy` in `state.ts` and its entry here. If it attacks in turns, also its field in
+ * `Attacks` in `state.ts` and in `firstAttacks()`. The compiler shows each missing part.
+ */
+
+/** The enemies of one kind. */
+export type EnemyOf<K extends EnemyKindName> = Extract<Enemy, { kind: K }>;
+
+/** A weapon whose hit can depend on the kind: a cherry stone, a seed of the "Pusteblume", or the beam of the "Brennglas". */
+export type HitBy = "stone" | "fluff" | "beam";
+
+/** The weapon that the bot takes against a kind: its own weapon (the weapon at the start), its primary weapon, or the gas. */
+export type BotWeapon = "own" | "primary" | "spray";
+
+/**
+ * The sim logic of one kind of enemy. Each field is required: the author of a new kind decides each one. `null` means
+ * that the kind has nothing special there.
+ */
+export type EnemyKindSim<K extends EnemyKindName> = {
+  /** Adds the enemies of the kind for a wave to the end of the list. All wait out of the field. */
+  add: (wave: Wave, enemies: Enemy[]) => void;
+  /** Moves one enemy of the kind for one tick. A wrapped enemy does not move: `moveEnemies()` skips it. */
+  move: (state: GameState, enemy: EnemyOf<K>, events: SimEvent[]) => void;
+  /**
+   * Counts down to the next attack of the kind (its field in `state.attacks`) and starts the attack when it is time.
+   * `free` are the enemies of the kind that are not wrapped, in the order of the list. `null` for a kind that does not
+   * attack in turns.
+   */
+  startAttacks: ((state: GameState, free: EnemyOf<K>[]) => void) | null;
+  /** A shell that takes a hit before the body. Returns true if it took the hit: then the body is not hurt. */
+  shell: ((enemy: EnemyOf<K>, damage: number, events: SimEvent[]) => boolean) | null;
+  /** Comes after each hit on the body, also after the last one. `before` is the hit points before the hit. */
+  onHurt:
+    ((state: GameState, enemy: EnemyOf<K>, before: number, events: SimEvent[]) => void) | null;
+  /** Comes when a hit kills the enemy, after its loot. */
+  onDeath: ((state: GameState, enemy: EnemyOf<K>) => void) | null;
+  /** True while the gas cannot hurt the enemy. */
+  gasProof: ((enemy: EnemyOf<K>) => boolean) | null;
+  /** The radius in which a weapon or a burst hits the enemy. `null`: the radius of its body. */
+  targetRadius: ((enemy: EnemyOf<K>) => number) | null;
+  /** The damage of a hit of a weapon on the enemy. `null`: the full damage. */
+  damage: ((enemy: EnemyOf<K>, by: HitBy, damage: number) => number) | null;
+  /** True while a cover takes the force of a stone: the stone makes sparks. */
+  sparks: ((enemy: EnemyOf<K>) => boolean) | null;
+  /** The weapon that the bot takes when the enemy is its target. */
+  botWeapon: (enemy: EnemyOf<K>) => BotWeapon;
+};
+
+const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
+  ant: {
+    add: addAnts,
+    move: moveAnt,
+    startAttacks: null,
+    shell: null,
+    onHurt: null,
+    onDeath: null,
+    gasProof: null,
+    targetRadius: null,
+    damage: null,
+    sparks: null,
+    botWeapon: () => "own",
+  },
+  mosquito: {
+    add: addMosquitoes,
+    move: moveMosquito,
+    startAttacks: startMosquitoAttacks,
+    shell: null,
+    onHurt: null,
+    onDeath: null,
+    gasProof: null,
+    targetRadius: null,
+    damage: null,
+    sparks: null,
+    botWeapon: () => "own",
+  },
+  caterpillar: {
+    add: addCaterpillars,
+    move: moveCaterpillar,
+    startAttacks: null,
+    shell: null,
+    onHurt: null,
+    // A dead caterpillar bursts: `blastHits()` makes the burst in the same tick.
+    onDeath: (state, caterpillar) => {
+      state.blasts.push({ x: caterpillar.x, y: caterpillar.y });
+    },
+    gasProof: null,
+    targetRadius: null,
+    damage: null,
+    sparks: null,
+    botWeapon: () => "own",
+  },
+  earwig: {
+    add: addEarwigs,
+    move: moveEarwig,
+    startAttacks: startEarwigAttacks,
+    shell: null,
+    onHurt: null,
+    onDeath: null,
+    gasProof: null,
+    targetRadius: earwigTargetRadius,
+    damage: earwigDamage,
+    sparks: isArmored,
+    // The closed wing covers take most of the force of a stone or the heat of the lens: the bot takes the gas.
+    botWeapon: (earwig) => (isArmored(earwig) ? "spray" : "own"),
+  },
+  beetle: {
+    add: addBeetles,
+    move: moveBeetle,
+    startAttacks: startBeetleAttacks,
+    shell: breakArmor,
+    onHurt: null,
+    onDeath: null,
+    // The gas cannot crack the plates of a beetle.
+    gasProof: hasPlates,
+    targetRadius: null,
+    damage: beetleDamage,
+    sparks: null,
+    // With armor, the gas cannot crack it. Without armor, the bot keeps away from its thrusts, out of the reach of the
+    // gas. Both times, the bot takes its primary weapon.
+    botWeapon: () => "primary",
+  },
+  bombardier: {
+    add: addBombardiers,
+    move: moveBombardier,
+    startAttacks: startBombardierAttacks,
+    shell: null,
+    onHurt: null,
+    onDeath: null,
+    gasProof: null,
+    targetRadius: null,
+    damage: null,
+    sparks: null,
+    // A bombardier floats high and shoots far: the short gas does not reach it.
+    botWeapon: () => "primary",
+  },
+  stinkbug: {
+    add: addStinkbugs,
+    move: moveStinkbug,
+    startAttacks: startStinkbugAttacks,
+    shell: null,
+    // A hurt stink bug can puff a cloud.
+    onHurt: stinkOfHurtBug,
+    onDeath: null,
+    // A stink bug does not care about the citronella: its own stink is stronger (the user's wish).
+    gasProof: () => true,
+    targetRadius: null,
+    damage: null,
+    sparks: null,
+    // A stink bug flies high, and under it, its puffs of stink come down.
+    botWeapon: () => "primary",
+  },
+  nest: {
+    add: addNests,
+    move: moveNest,
+    // The wasps start the attacks of the wasps that come out of the nest.
+    startAttacks: null,
+    shell: null,
+    onHurt: null,
+    // A broken nest makes its wasps angry.
+    onDeath: (state, nest) => {
+      enrageWasps(state, nest.id);
+    },
+    gasProof: null,
+    targetRadius: null,
+    damage: null,
+    sparks: null,
+    // A nest has many hit points: the gas is weak against one hard enemy.
+    botWeapon: () => "primary",
+  },
+  wasp: {
+    add: addWasps,
+    move: moveWasp,
+    startAttacks: startWaspAttacks,
+    shell: null,
+    onHurt: null,
+    onDeath: null,
+    gasProof: null,
+    targetRadius: null,
+    damage: null,
+    sparks: null,
+    botWeapon: () => "own",
+  },
+  weaver: {
+    add: addWeavers,
+    move: moveWeaver,
+    startAttacks: startWeaverAttacks,
+    shell: null,
+    onHurt: null,
+    // A dead weaver leaves its web: the web tears loose.
+    onDeath: (state, weaver) => {
+      dropWeb(state, weaver.id);
+    },
+    gasProof: null,
+    targetRadius: null,
+    damage: null,
+    sparks: null,
+    // A weaver sits behind its web: the stones and the beam open a hole in the web. The gas reaches it only from near,
+    // where it bites.
+    botWeapon: () => "primary",
+  },
+};
+
+/** The sim logic of a kind of enemy. */
+export function simOf<K extends EnemyKindName>(kind: K): EnemyKindSim<K> {
+  return ENEMY_SIMS[kind];
+}
+
+/** The attacks of all kinds at the start of a wave. */
+export function firstAttacks(): Attacks {
+  return {
+    mosquito: firstMosquitoAttack(),
+    earwig: firstEarwigAttack(),
+    beetle: firstBeetleAttack(),
+    bombardier: firstBombardierAttack(),
+    stinkbug: firstStinkbugAttack(),
+    wasp: firstWaspAttack(),
+    weaver: firstWeaverAttack(),
+  };
+}

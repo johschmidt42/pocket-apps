@@ -1,4 +1,3 @@
-import { isWrapped } from "./cocoons.ts";
 import { STINKBUG } from "../content/enemies.ts";
 import type { Wave } from "../content/waves.ts";
 import {
@@ -8,6 +7,7 @@ import {
   rowX,
   setState,
   ticksOf,
+  type Countdown,
   type Point,
 } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
@@ -147,27 +147,33 @@ export function moveStinkbug(state: GameState, stinkbug: Stinkbug, events: SimEv
   }
 }
 
+/** The first stink bomb comes after a time. */
+export function firstStinkbugAttack(): Countdown {
+  return { ticks: ticksOf(STINKBUG.firstAttackSeconds) };
+}
+
 /**
  * The stink bugs drop their bombs in turn. When it is time, the stink bug that cruises nearest to Seven (to the
- * side) and has rested starts to charge. If none can, the stink bugs try again soon.
+ * side) and has rested starts to charge. If none can, the stink bugs try again soon. `free` are the stink bugs that
+ * are not wrapped.
  */
-export function startStinkbugAttacks(state: GameState): void {
+export function startStinkbugAttacks(state: GameState, free: Stinkbug[]): void {
   const { wave, player } = state;
+  const attack = state.attacks.stinkbug;
   if (wave.stinkbugs === 0 || state.over !== null) return;
-  state.stinkbugAttack -= 1;
-  if (state.stinkbugAttack > 0) return;
+  attack.ticks -= 1;
+  if (attack.ticks > 0) return;
   let ready: Stinkbug | undefined;
-  for (const enemy of state.enemies) {
-    if (enemy.kind !== "stinkbug" || enemy.state !== "cruising" || enemy.restTicks > 0) continue;
-    if (isWrapped(state, enemy)) continue;
+  for (const enemy of free) {
+    if (enemy.state !== "cruising" || enemy.restTicks > 0) continue;
     if (ready === undefined || Math.abs(enemy.x - player.x) < Math.abs(ready.x - player.x)) {
       ready = enemy;
     }
   }
   if (ready === undefined) {
-    state.stinkbugAttack = ticksOf(RETRY_SECONDS);
+    attack.ticks = ticksOf(RETRY_SECONDS);
     return;
   }
   setState(ready, "charging");
-  state.stinkbugAttack = ticksOf(STINKBUG.bombEverySeconds / wave.stinkbugs);
+  attack.ticks = ticksOf(STINKBUG.bombEverySeconds / wave.stinkbugs);
 }

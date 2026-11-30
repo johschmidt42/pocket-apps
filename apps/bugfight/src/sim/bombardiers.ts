@@ -1,4 +1,3 @@
-import { isWrapped } from "./cocoons.ts";
 import { BOMBARDIER } from "../content/enemies.ts";
 import type { Wave } from "../content/waves.ts";
 import {
@@ -9,6 +8,7 @@ import {
   setState,
   ticksOf,
   type Point,
+  type RowAttack,
 } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { TICK_SECONDS } from "./field.ts";
@@ -123,22 +123,22 @@ export function moveBombardier(state: GameState, bombardier: Bombardier, events:
   }
 }
 
+/** The first shot of the bombardiers: the bombardier at the left shoots after a time. */
+export function firstBombardierAttack(): RowAttack {
+  return { ticks: ticksOf(BOMBARDIER.firstAttackSeconds), slot: 0 };
+}
+
 /**
  * The bombardiers shoot one after the other, in the order of the row. When it is time, the next bombardier at its
- * place starts to aim. A bombardier that is not at its place lets the next one go.
+ * place starts to aim. A bombardier that is not at its place lets the next one go. `free` are the bombardiers that
+ * are not wrapped.
  */
-export function startBombardierAttacks(state: GameState): void {
+export function startBombardierAttacks(state: GameState, free: Bombardier[]): void {
   const { wave } = state;
   if (wave.bombardiers === 0 || state.over !== null) return;
   const every = BOMBARDIER.shotEverySeconds / wave.bombardiers;
-  const ready = nextInRow(state.bombardierAttack, wave.bombardiers, every, (slot) =>
-    state.enemies.find(
-      (enemy): enemy is Bombardier =>
-        enemy.kind === "bombardier" &&
-        enemy.slot === slot &&
-        enemy.state === "hovering" &&
-        !isWrapped(state, enemy),
-    ),
+  const ready = nextInRow(state.attacks.bombardier, wave.bombardiers, every, (slot) =>
+    free.find((bombardier) => bombardier.slot === slot && bombardier.state === "hovering"),
   );
   if (ready !== undefined) setState(ready, "aiming");
 }

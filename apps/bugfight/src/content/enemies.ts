@@ -1,15 +1,23 @@
-/** The kinds of enemies. */
-export type EnemyKindName =
-  | "ant"
-  | "mosquito"
-  | "caterpillar"
-  | "earwig"
-  | "beetle"
-  | "bombardier"
-  | "stinkbug"
-  | "nest"
-  | "wasp"
-  | "weaver";
+/**
+ * The kinds of enemies, in the order in which a wave creates them. The ids of the enemies follow this order: the nests
+ * come before the wasps, because a wasp needs the id of its nest. In each tick, the kinds also start their attacks in
+ * this order.
+ */
+export const ENEMY_KINDS = [
+  "ant",
+  "mosquito",
+  "caterpillar",
+  "earwig",
+  "beetle",
+  "bombardier",
+  "stinkbug",
+  "nest",
+  "wasp",
+  "weaver",
+] as const;
+
+/** The name of a kind of enemy. */
+export type EnemyKindName = (typeof ENEMY_KINDS)[number];
 
 /** What all kinds of enemies have. All lengths are in field units. */
 export type EnemyBody = {

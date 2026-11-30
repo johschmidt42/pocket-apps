@@ -42,7 +42,7 @@ describe("the stink bugs", () => {
     const state = stinkGame();
     runUntil(state, () => stinkbugsOf(state).every((bug) => bug.state === "cruising"));
     // No bomb in this test.
-    state.stinkbugAttack = 100_000;
+    state.attacks.stinkbug.ticks = 100_000;
     const bug = stinkbugsOf(state)[0]!;
     for (let tick = 0; tick < TICKS_PER_SECOND; tick++) {
       state.player.x = bug.x;
@@ -159,7 +159,7 @@ describe("the stink bugs", () => {
     for (const bug of stinkbugsOf(state)) bug.restTicks = 10_000;
     run(state, 5);
     expect(stinkbugsOf(state).every((bug) => bug.state === "cruising")).toBe(true);
-    expect(state.stinkbugAttack).toBeLessThanOrEqual(ticksOf(0.25));
+    expect(state.attacks.stinkbug.ticks).toBeLessThanOrEqual(ticksOf(0.25));
   });
 
   test("drop no bomb after the end of the game", () => {

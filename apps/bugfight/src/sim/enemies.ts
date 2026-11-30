@@ -1,95 +1,50 @@
+import { ENEMY_KINDS, type EnemyKindName } from "../content/enemies.ts";
 import type { Wave } from "../content/waves.ts";
-import { addAnts, moveAnt } from "./ants.ts";
-import { addBeetles, moveBeetle, startBeetleAttacks } from "./beetles.ts";
-import { addBombardiers, moveBombardier, startBombardierAttacks } from "./bombardiers.ts";
-import { addCaterpillars, moveCaterpillar } from "./caterpillars.ts";
 import { isWrapped, settleShare } from "./cocoons.ts";
-import { addEarwigs, moveEarwig, startEarwigAttacks } from "./earwigs.ts";
+import { simOf } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
-import { addMosquitoes, moveMosquito, startMosquitoAttacks } from "./mosquitoes.ts";
-import { addStinkbugs, moveStinkbug, startStinkbugAttacks } from "./stinkbugs.ts";
 import type { Enemy, GameState } from "./state.ts";
-import { addNests, addWasps, moveNest, moveWasp, startWaspAttacks } from "./wasps.ts";
-import { addWeavers, moveWeaver, startWeaverAttacks } from "./weavers.ts";
 
 /**
- * All enemies together. Each kind of enemy has its own file with its start and its moves:
- * `ants.ts`, `mosquitoes.ts`, `caterpillars.ts`, `earwigs.ts`, `beetles.ts`, `bombardiers.ts`, `stinkbugs.ts`,
- * `wasps.ts` (the wasps and their nests) and `weavers.ts` (the orb weavers; their webs are in `webs.ts`). This file only
- * calls them.
+ * All enemies together. Each kind of enemy has its own file with its start, its moves and its attacks. `enemy-kinds.ts`
+ * connects them. This file only calls them.
  */
 
-/** The enemies of a wave at the start: all wait out of the field. */
+/** The enemies of a wave at the start: all wait out of the field. The kinds come in the order of `ENEMY_KINDS`. */
 export function createEnemies(wave: Wave): Enemy[] {
   const enemies: Enemy[] = [];
-  addAnts(wave, enemies);
-  addMosquitoes(wave, enemies);
-  addCaterpillars(wave, enemies);
-  addEarwigs(wave, enemies);
-  addBeetles(wave, enemies);
-  addBombardiers(wave, enemies);
-  addStinkbugs(wave, enemies);
-  // The nests come before the wasps: a wasp needs the id of its nest.
-  addNests(wave, enemies);
-  addWasps(wave, enemies);
-  addWeavers(wave, enemies);
+  for (const kind of ENEMY_KINDS) simOf(kind).add(wave, enemies);
   return enemies;
 }
 
 /**
- * Moves each enemy for one tick. Ants in the formation spit, squads of mosquitoes attack, caterpillars drift
+ * Moves each enemy for one tick. First each kind can start its next attack, in the order of `ENEMY_KINDS`. Then each
+ * enemy moves, in the order of the list. Ants in the formation spit, squads of mosquitoes attack, caterpillars drift
  * down, earwigs sweep across the field, beetles ram, bombardiers shoot, stink bugs lob stink bombs, nests hatch
  * wasps, wasps hunt, and weavers spin, bite and mend.
  */
 export function moveEnemies(state: GameState, events: SimEvent[]): void {
-  startMosquitoAttacks(state);
-  startEarwigAttacks(state);
-  startBeetleAttacks(state);
-  startBombardierAttacks(state);
-  startStinkbugAttacks(state);
-  startWaspAttacks(state);
-  startWeaverAttacks(state);
+  for (const kind of ENEMY_KINDS) startAttacks(state, kind);
   for (const enemy of state.enemies) {
     enemy.prevX = enemy.x;
     enemy.prevY = enemy.y;
     // A wrapped enemy does not move, and its time waits.
     if (isWrapped(state, enemy)) continue;
     enemy.stateTicks += 1;
-    switch (enemy.kind) {
-      case "ant":
-        moveAnt(state, enemy);
-        break;
-      case "mosquito":
-        moveMosquito(state, enemy);
-        break;
-      case "caterpillar":
-        moveCaterpillar(state, enemy);
-        break;
-      case "earwig":
-        moveEarwig(state, enemy);
-        break;
-      case "beetle":
-        moveBeetle(state, enemy);
-        break;
-      case "bombardier":
-        moveBombardier(state, enemy, events);
-        break;
-      case "stinkbug":
-        moveStinkbug(state, enemy, events);
-        break;
-      case "nest":
-        moveNest(state, enemy, events);
-        break;
-      case "wasp":
-        moveWasp(state, enemy);
-        break;
-      case "weaver":
-        moveWeaver(state, enemy, events);
-        break;
-    }
+    simOf(enemy.kind).move(state, enemy, events);
     glideBack(state, enemy);
   }
+}
+
+/** A kind starts its next attack when it is time. A wrapped enemy does not attack. */
+function startAttacks(state: GameState, kind: EnemyKindName): void {
+  const start = simOf(kind).startAttacks;
+  if (start === null) return;
+  start(
+    state,
+    state.enemies.filter((enemy) => enemy.kind === kind && !isWrapped(state, enemy)),
+  );
 }
 
 /** After its cocoon tore, an enemy glides back into its path: it makes only a part of its move. */

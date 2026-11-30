@@ -1,17 +1,15 @@
-import { bodyOf, CATERPILLAR, EARWIG, WEAVER } from "../content/enemies.ts";
+import { bodyOf, CATERPILLAR, WEAVER } from "../content/enemies.ts";
 import { GAS_HITS_PER_SECOND, MUZZLE_Y, PLAYER } from "../content/tuning.ts";
 import { BURNING_GLASS, DANDELION, lensOf } from "../content/weapons.ts";
-import { breakArmor, hasPlates } from "./beetles.ts";
 import { fuseIsOver, lightChain } from "./caterpillars.ts";
 import { isWrapped } from "./cocoons.ts";
-import { earwigStoneDamage, earwigTargetRadius, isArmored } from "./earwigs.ts";
+import { simOf, type HitBy } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
 import { dropLoot } from "./loot.ts";
-import { enrageWasps } from "./wasps.ts";
 import { PLAYER_HIT_RADIUS, type Enemy, type GameState } from "./state.ts";
-import { stinkHurts, stinkOfHurtBug } from "./stink.ts";
-import { catchSeed, dropWeb, tearCell, webInBeam } from "./webs.ts";
+import { stinkHurts } from "./stink.ts";
+import { catchSeed, tearCell, webInBeam } from "./webs.ts";
 
 /** A touch of the body of an enemy counts only near its center: its legs and wings do not hurt. */
 const BODY_PART = 0.8;
@@ -25,40 +23,41 @@ export function touch(ax: number, ay: number, bx: number, by: number, distance: 
 
 /**
  * Takes hit points from an enemy. Returns true if the enemy is dead. The caller removes it from the state.
- * A dead caterpillar bursts: `blastHits()` makes the burst in the same tick. A hurt stink bug can puff a cloud.
+ * The kind of the enemy can add to it (see `EnemyKindSim`): the armor of a beetle takes the damage first, a hurt stink
+ * bug can puff a cloud, and a dead caterpillar bursts.
  */
 export function hurt(state: GameState, enemy: Enemy, damage: number, events: SimEvent[]): boolean {
-  // The armor of a beetle takes the damage first.
-  if (enemy.kind === "beetle" && breakArmor(enemy, damage, events)) return false;
+  const sim = simOf(enemy.kind);
+  if (sim.shell?.(enemy, damage, events) === true) return false;
   const before = enemy.hitPoints;
   enemy.hitPoints -= damage;
-  if (enemy.kind === "stinkbug") stinkOfHurtBug(state, enemy, before, events);
+  sim.onHurt?.(state, enemy, before, events);
   if (enemy.hitPoints <= 0) {
     events.push({ type: "enemy-died", id: enemy.id, kind: enemy.kind, x: enemy.x, y: enemy.y });
     dropLoot(state, enemy.x, enemy.y);
-    if (enemy.kind === "caterpillar") state.blasts.push({ x: enemy.x, y: enemy.y });
-    // A broken nest makes its wasps angry.
-    if (enemy.kind === "nest") enrageWasps(state, enemy.id);
-    // A dead weaver leaves its web: the web tears loose.
-    if (enemy.kind === "weaver") dropWeb(state, enemy.id);
+    sim.onDeath?.(state, enemy);
     return true;
   }
   events.push({ type: "enemy-hit", id: enemy.id });
   return false;
 }
 
+/** The damage of a hit of a weapon on an enemy: a cover or plates can take a part. */
+function damageOf(enemy: Enemy, by: HitBy, damage: number): number {
+  return simOf(enemy.kind).damage?.(enemy, by, damage) ?? damage;
+}
+
 /**
  * The gas hurts the enemies. Gas is an area of damage: an enemy in a puff takes damage some times
- * per second, and more puffs on it do not hurt more. The gas cannot crack the armor of a beetle.
+ * per second, and more puffs on it do not hurt more. Some kinds are proof against the gas, for example a beetle with
+ * plates.
  */
 export function gasHits(state: GameState, events: SimEvent[]): void {
   const pause = Math.round(TICKS_PER_SECOND / GAS_HITS_PER_SECOND);
   let kept = 0;
   for (const enemy of state.enemies) {
     if (enemy.gasTicks > 0) enemy.gasTicks -= 1;
-    // The gas cannot crack the plates of a beetle. A stink bug does not care about the citronella: its own stink is
-    // stronger (the user's wish).
-    const shielded = (enemy.kind === "beetle" && hasPlates(enemy)) || enemy.kind === "stinkbug";
+    const shielded = simOf(enemy.kind).gasProof?.(enemy) === true;
     if (enemy.state !== "waiting" && enemy.gasTicks === 0 && !shielded) {
       const puff = state.puffs.find((candidate) =>
         touch(candidate.x, candidate.y, enemy.x, enemy.y, candidate.radius + targetRadiusOf(enemy)),
@@ -76,7 +75,7 @@ export function gasHits(state: GameState, events: SimEvent[]): void {
 
 /** The radius in which a weapon or a burst hits an enemy. An earwig with open fans is a larger target. */
 export function targetRadiusOf(enemy: Enemy): number {
-  return enemy.kind === "earwig" ? earwigTargetRadius(enemy) : bodyOf(enemy.kind).radius;
+  return simOf(enemy.kind).targetRadius?.(enemy) ?? bodyOf(enemy.kind).radius;
 }
 
 /** A shot that flies until it touches an enemy: a stone or a seed of the "Pusteblume". */
@@ -133,10 +132,10 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
     {
       radius: (seed) => seed.radius,
       strike: (seed, enemy) => {
-        if (enemy.kind === "earwig" && isArmored(enemy)) {
+        if (simOf(enemy.kind).sparks?.(enemy) === true) {
           events.push({ type: "armor-hit", x: seed.x, y: seed.y });
         }
-        return enemy.kind === "earwig" ? earwigStoneDamage(enemy, seed.damage) : seed.damage;
+        return damageOf(enemy, "stone", seed.damage);
       },
       caught: (seed) => catchSeed(state, seed, events),
     },
@@ -157,10 +156,7 @@ export function fluffHits(state: GameState, events: SimEvent[]): void {
       radius: () => DANDELION.radius,
       strike: (fluff, enemy) => {
         events.push({ type: "fluff-hit", x: fluff.x, y: fluff.y });
-        let damage = fluff.damage;
-        if (enemy.kind === "earwig" && isArmored(enemy)) damage *= EARWIG.armorFactor;
-        if (enemy.kind === "beetle" && hasPlates(enemy)) damage *= DANDELION.plateShare;
-        return damage;
+        return damageOf(enemy, "fluff", fluff.damage);
       },
     },
     events,
@@ -235,8 +231,7 @@ export function beamHits(state: GameState, events: SimEvent[]): void {
     return;
   }
   if (enemy === undefined) return;
-  const damage = enemy.kind === "earwig" ? earwigStoneDamage(enemy, burn) : burn;
-  if (hurt(state, enemy, damage, events)) state.enemies.splice(index, 1);
+  if (hurt(state, enemy, damageOf(enemy, "beam", burn), events)) state.enemies.splice(index, 1);
 }
 
 /**

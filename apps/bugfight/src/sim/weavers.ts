@@ -1,4 +1,3 @@
-import { isWrapped } from "./cocoons.ts";
 import { WEAVER } from "../content/enemies.ts";
 import type { Wave } from "../content/waves.ts";
 import {
@@ -8,6 +7,7 @@ import {
   rowX,
   setState,
   ticksOf,
+  type Countdown,
   type Point,
 } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
@@ -191,20 +191,25 @@ export function moveWeaver(state: GameState, weaver: Weaver, events: SimEvent[])
   }
 }
 
+/** The first bite of a weaver can come after a time. */
+export function firstWeaverAttack(): Countdown {
+  return { ticks: ticksOf(WEAVER.firstAttackSeconds) };
+}
+
 /**
  * The weavers bite one after the other. When it is time, a weaver that sits in its hub, has rested, and has Seven under
- * it raises its front legs. Its target is the place of Seven now. If none can, the weavers try again soon.
+ * it raises its front legs. Its target is the place of Seven now. If none can, the weavers try again soon. `free` are
+ * the weavers that are not wrapped: a weaver in a cocoon of silk cannot bite.
  */
-export function startWeaverAttacks(state: GameState): void {
+export function startWeaverAttacks(state: GameState, free: Weaver[]): void {
   const { wave, player } = state;
+  const attack = state.attacks.weaver;
   if (wave.weavers === 0 || state.over !== null) return;
-  state.weaverAttack -= 1;
-  if (state.weaverAttack > 0) return;
+  attack.ticks -= 1;
+  if (attack.ticks > 0) return;
   let ready: Weaver | undefined;
-  for (const enemy of state.enemies) {
-    if (enemy.kind !== "weaver" || enemy.state !== "sitting" || enemy.restTicks > 0) continue;
-    // A weaver in a cocoon of silk cannot bite.
-    if (isWrapped(state, enemy)) continue;
+  for (const enemy of free) {
+    if (enemy.state !== "sitting" || enemy.restTicks > 0) continue;
     const under =
       player.y < enemy.y - WEAVER.biteBelow && Math.abs(player.x - enemy.x) < WEAVER.biteSide;
     if (!under) continue;
@@ -213,13 +218,13 @@ export function startWeaverAttacks(state: GameState): void {
     }
   }
   if (ready === undefined) {
-    state.weaverAttack = ticksOf(RETRY_SECONDS);
+    attack.ticks = ticksOf(RETRY_SECONDS);
     return;
   }
   ready.targetX = player.x;
   ready.targetY = Math.max(player.y, -FIELD.height / 2 + PLAYER_MARGIN);
   setState(ready, "threatening");
-  state.weaverAttack = ticksOf(WEAVER.biteEverySeconds);
+  attack.ticks = ticksOf(WEAVER.biteEverySeconds);
 }
 
 /** True while the weaver bites: it raises its front legs, drops to its target, or bites there. */

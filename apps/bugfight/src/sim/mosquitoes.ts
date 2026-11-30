@@ -1,4 +1,3 @@
-import { isWrapped } from "./cocoons.ts";
 import { MOSQUITO } from "../content/enemies.ts";
 import type { Wave } from "../content/waves.ts";
 import {
@@ -11,7 +10,7 @@ import {
   type Point,
 } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
-import type { Enemy, GameState, Mosquito } from "./state.ts";
+import type { Attacks, Enemy, GameState, Mosquito } from "./state.ts";
 
 /** Adds the squads of mosquitoes of a wave to the list. All wait over the field. */
 export function addMosquitoes(wave: Wave, enemies: Enemy[]): void {
@@ -123,23 +122,26 @@ export function moveMosquito(state: GameState, mosquito: Mosquito): void {
   }
 }
 
+/** The first attack of the mosquitoes: the first squad attacks after a time. */
+export function firstMosquitoAttack(): Attacks["mosquito"] {
+  return { ticks: ticksOf(MOSQUITO.firstAttackSeconds), squad: 0 };
+}
+
 /**
  * The squads of mosquitoes attack one after the other. When it is time, all mosquitoes of the next squad
  * that are at their place start to aim. A squad with no mosquito at its place lets the next squad go.
+ * `free` are the mosquitoes that are not wrapped.
  */
-export function startMosquitoAttacks(state: GameState): void {
-  const { mosquitoAttack: attack, wave } = state;
+export function startMosquitoAttacks(state: GameState, free: Mosquito[]): void {
+  const { wave } = state;
+  const attack = state.attacks.mosquito;
   if (wave.squads === 0 || state.over !== null) return;
   attack.ticks -= 1;
   if (attack.ticks > 0) return;
   for (let tried = 0; tried < wave.squads; tried++) {
     const squad = (attack.squad + tried) % wave.squads;
-    const ready = state.enemies.filter(
-      (enemy): enemy is Mosquito =>
-        enemy.kind === "mosquito" &&
-        enemy.squad === squad &&
-        enemy.state === "hovering" &&
-        !isWrapped(state, enemy),
+    const ready = free.filter(
+      (mosquito) => mosquito.squad === squad && mosquito.state === "hovering",
     );
     if (ready.length === 0) continue;
     for (const mosquito of ready) setState(mosquito, "aiming");

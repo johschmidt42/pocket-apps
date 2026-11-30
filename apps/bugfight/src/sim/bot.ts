@@ -4,6 +4,7 @@ import { hasPlates } from "./beetles.ts";
 import { isFusing } from "./caterpillars.ts";
 import { isArmored, isOpenEarwig } from "./earwigs.ts";
 import { attacksInLine } from "./enemy-helpers.ts";
+import { simOf } from "./enemy-kinds.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import type { Input } from "./input.ts";
 import { dodgeWasps, leaveSwarm } from "./bot-wasps.ts";
@@ -41,24 +42,21 @@ const ROCKET_GROUP = 5;
 const ROCKET_PAUSE_SECONDS = 6;
 
 /**
- * The weapon for a target. The armor of an earwig takes most of the force of a stone or the heat of the lens: for it,
- * the bot takes the gas. For a beetle, a bombardier, a stink bug, a nest and an orb weaver, it takes its primary weapon.
- * Else it keeps its own weapon (the weapon at the start).
+ * The weapon for a target. The kind of the target chooses (see `botWeapon` in `enemy-kinds.ts`): for example the gas
+ * against the armor of an earwig, or the primary weapon against a beetle. Else the bot keeps its own weapon (the weapon
+ * at the start).
  */
 function weaponFor(target: Enemy | undefined, own: WeaponName, primary: WeaponName): WeaponName {
-  if (target?.kind === "earwig" && isArmored(target)) return "spray";
-  // A beetle: with armor, the gas cannot crack it. Without armor, the bot keeps away from its thrusts, out of
-  // the reach of the gas. Both times, the bot takes its primary weapon.
-  if (target?.kind === "beetle") return primary;
-  // A bombardier floats high and shoots far: the short gas does not reach it. A stink bug flies high too, and
-  // under it, its puffs of stink come down.
-  if (target?.kind === "bombardier" || target?.kind === "stinkbug") return primary;
-  // A nest has many hit points: the gas is weak against one hard enemy.
-  if (target?.kind === "nest") return primary;
-  // A weaver sits behind its web: the stones and the beam open a hole in the web. The gas reaches it only from near,
-  // where it bites.
-  if (target?.kind === "weaver") return primary;
-  return own;
+  if (target === undefined) return own;
+  const choice = simOf(target.kind).botWeapon(target);
+  switch (choice) {
+    case "own":
+      return own;
+    case "primary":
+      return primary;
+    case "spray":
+      return "spray";
+  }
 }
 
 /**
