@@ -1,0 +1,35 @@
+import type { Color } from "three";
+import type { SceneLights } from "./lights.ts";
+import type { Painting } from "./paint-canvas.ts";
+
+/** Paints one layer of a scene. The same random numbers give the same picture. */
+export type PaintLayer = (random: () => number) => Painting;
+
+/**
+ * All that makes one scene: its four painted layers from far to near, the dark color of its haze,
+ * the lights of its figures and how strong its dots of dust show.
+ * Each painter of a scene (for example `garden-painter.ts`) exports one. `scenes.ts` collects them.
+ * Every field is required: a new scene must give each of them.
+ */
+export type SceneArt = {
+  /**
+   * The far layer: the ground. It hides all that is behind it.
+   * `speed` is in field units per second: a ground that is farther below the plants moves slower.
+   */
+  ground: { paint: PaintLayer; speed: number };
+  /** The plants in front of the ground. */
+  plants: PaintLayer;
+  /** The dark shapes at the edges, nearer to the camera than the plants. */
+  near: PaintLayer;
+  /** The large blurred shapes that pass in front of the haze. */
+  blur: PaintLayer;
+  /** The dark color of the still haze and of the frame over the scene. */
+  haze: Color;
+  /** The lights of the figures: the sun, or the moon and a lantern. */
+  lights: SceneLights;
+  /** How strong the dots of dust show, from 0 to 1. */
+  dust: number;
+};
+
+/** How strong the dots of dust show by day, from 0 to 1. */
+export const DAY_DUST = 0.2;

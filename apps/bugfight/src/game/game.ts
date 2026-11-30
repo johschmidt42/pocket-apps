@@ -192,7 +192,7 @@ export type GameOptions = {
 
 /** The debug panel gets new numbers after this time. */
 const STATS_SECONDS = 0.25;
-/** While no game runs, the garden moves on. A long gap between two pictures counts only as this time. */
+/** While no game runs, the scene moves on. A long gap between two pictures counts only as this time. */
 const LONGEST_FRAME_SECONDS = 0.1;
 /** The game stands still for this real time after a hit of Seven, and after the burst of a rocket. The moment gets weight. */
 const HIT_STOP_SECONDS = { hit: 0.08, died: 0.16, rocket: 0.06 };
@@ -214,7 +214,7 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
 
 /**
  * Reads the options from the address: `?debug`, `?hit`, `?level=5`, `?weapon=spray`, `?spots=1`, `?rows=1`, `?bot`,
- * `?enemies=mosquitoes`, `?scene=pond` (or `garden`, `sunflowers`, `night`), `?special=silk` (or `rocket`).
+ * `?enemies=mosquitoes`, `?scene=pond` (or another name in `SCENES`), `?special=silk` (or `rocket`).
  */
 export function readOptions(search: string): GameOptions {
   const query = new URLSearchParams(search);

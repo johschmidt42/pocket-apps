@@ -1,3 +1,6 @@
+import { Color } from "three";
+import { DAY_LIGHTS } from "./lights.ts";
+import { DAY_DUST, type SceneArt } from "./scene-art.ts";
 import {
   createSheet,
   drawMoved,
@@ -301,7 +304,7 @@ function paintPlantLeaves(
  * cracks, clods, leaves far below, some fallen petals, and the long shades that the plants cast in the low sun.
  * It is soft, because it is far.
  */
-export function paintEarth(random: () => number): Painting {
+function paintEarth(random: () => number): Painting {
   const tile = 1600;
 
   // First the large areas of color, small and blurred, and the furrows: dark lines with light ridges between them.
@@ -479,7 +482,7 @@ export function paintEarth(random: () => number): Painting {
  * between the rows. The middle of the field stays calm for the fight.
  * The leaves cast a soft shade on the earth, and the heads cast a shade on the leaves too.
  */
-export function paintHeads(random: () => number): Painting {
+function paintHeads(random: () => number): Painting {
   const tile = 1600;
   const low = createSheet(2048, 2048, tile);
   const high = createSheet(2048, 2048, tile);
@@ -521,7 +524,7 @@ export function paintHeads(random: () => number): Painting {
  * The near layer: thick stalks with large leaves that lean into the picture from the left and the right edge.
  * They are dark and a little out of focus, because they are nearer to the camera than the heads.
  */
-export function paintStalks(random: () => number): Painting {
+function paintStalks(random: () => number): Painting {
   const tile = 3200;
   const sheet = createSheet(512, 1024, tile);
   const { context } = sheet;
@@ -559,7 +562,7 @@ export function paintStalks(random: () => number): Painting {
  * Leaves very near to the camera, far out of focus: large dark shapes at the left and the right edge.
  * They pass fast, which gives the picture depth.
  */
-export function paintFieldBlur(random: () => number): Painting {
+function paintFieldBlur(random: () => number): Painting {
   const tile = 4000;
   const sheet = createSheet(256, 512, tile);
   const { context } = sheet;
@@ -581,3 +584,17 @@ export function paintFieldBlur(random: () => number): Painting {
   }
   return { canvas: soften(sheet, 4), tile };
 }
+
+/**
+ * The sunflower field: the earth, the heads of the sunflowers, the stalks at the edges and blurred leaves.
+ * The earth is far below the heads of the tall plants: it moves slower than the lawn.
+ */
+export const SUNFLOWER_ART: SceneArt = {
+  ground: { paint: paintEarth, speed: 26 },
+  plants: paintHeads,
+  near: paintStalks,
+  blur: paintFieldBlur,
+  haze: new Color(0.07, 0.035, 0.008),
+  lights: DAY_LIGHTS,
+  dust: DAY_DUST,
+};

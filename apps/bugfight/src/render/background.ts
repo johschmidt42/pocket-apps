@@ -1,7 +1,6 @@
 import {
   AdditiveBlending,
   CanvasTexture,
-  Color,
   Group,
   InstancedMesh,
   LinearFilter,
@@ -17,16 +16,15 @@ import {
 import { FIELD } from "../sim/field.ts";
 import type { SceneName } from "../content/scenes.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
-import { paintBlur, paintGround, paintNear, paintPlants } from "./garden-painter.ts";
-import { DAY_LIGHTS, NIGHT_LIGHTS, type SceneLights } from "./lights.ts";
-import { paintLawn, paintNightBlur, paintNightNear, paintNightPlants } from "./night-painter.ts";
+import type { SceneLights } from "./lights.ts";
 import { paintDot, type Painting } from "./paint-canvas.ts";
-import { paintPondBlur, paintReeds, paintSurface, paintWater } from "./pond-painter.ts";
+import type { PaintLayer, SceneArt } from "./scene-art.ts";
+import { SCENE_ARTS } from "./scenes.ts";
 import { LAYER } from "./stage.ts";
-import { paintEarth, paintFieldBlur, paintHeads, paintStalks } from "./sunflower-painter.ts";
 
 /**
  * The scene behind the fight, seen from above: a painted picture in four layers, for example the garden.
+ * The painter of each scene gives its layers, its haze, its lights and its dust (see `scenes.ts`).
  * Each layer moves down at its own speed. A layer that is nearer to the camera is faster.
  * This gives the picture depth and a feeling of flight.
  */
@@ -42,8 +40,6 @@ export type Background = {
 /** The speed of the smallest dots of dust in field units per second. Larger dots are nearer and faster. */
 const DUST_SPEED = 70;
 const DUST_COUNT = 26;
-/** How strong the dots of dust show by day, from 0 to 1. */
-const DAY_DUST = 0.2;
 
 const VERTEX = `
   varying vec2 vUv;
@@ -106,18 +102,8 @@ type LayerLook = {
 };
 
 /** One layer of a scene: its painter and how it shows and moves. */
-type LayerArt = { paint: (random: () => number) => Painting; look: LayerLook };
+type LayerArt = { paint: PaintLayer; look: LayerLook };
 
-/**
- * A scene: its layers from far to near, the dark color of its haze, the lights of its figures,
- * and how strong its dots of dust show (from 0 to 1).
- */
-type SceneArt = { layers: LayerArt[]; haze: Color; lights: SceneLights; dust: number };
-
-/**
- * The scenes. The layers are from far to near. All layers are behind the gas and the figures: they never hide the fight.
- * The first layer of each scene hides all that is behind it.
- */
 /** The far layer: the ground of a scene. It covers all. Its speed depends on the scene. */
 const groundLook = (speed: number): LayerLook => ({
   z: LAYER.background,
@@ -130,56 +116,18 @@ const PLANTS_LOOK: LayerLook = { z: LAYER.plants, speed: 50, transparent: true, 
 const NEAR_LOOK: LayerLook = { z: LAYER.nearPlants, speed: 85, transparent: true, opacity: 0.9 };
 const BLUR_LOOK: LayerLook = { z: LAYER.leaves, speed: 190, transparent: true, opacity: 1 };
 
-const SCENE_ART: Record<SceneName, SceneArt> = {
-  garden: {
-    layers: [
-      { paint: paintGround, look: groundLook(30) },
-      { paint: paintPlants, look: PLANTS_LOOK },
-      { paint: paintNear, look: NEAR_LOOK },
-      { paint: paintBlur, look: BLUR_LOOK },
-    ],
-    haze: new Color(0.024, 0.1, 0.055),
-    lights: DAY_LIGHTS,
-    dust: DAY_DUST,
-  },
-  // The deep water is farther from the surface than the lawn is from the plants: it moves slower.
-  pond: {
-    layers: [
-      { paint: paintWater, look: groundLook(24) },
-      { paint: paintSurface, look: PLANTS_LOOK },
-      { paint: paintReeds, look: NEAR_LOOK },
-      { paint: paintPondBlur, look: BLUR_LOOK },
-    ],
-    haze: new Color(0.016, 0.07, 0.075),
-    lights: DAY_LIGHTS,
-    dust: DAY_DUST,
-  },
-  // The earth is far below the heads of the tall plants: it moves slower than the lawn.
-  sunflowers: {
-    layers: [
-      { paint: paintEarth, look: groundLook(26) },
-      { paint: paintHeads, look: PLANTS_LOOK },
-      { paint: paintStalks, look: NEAR_LOOK },
-      { paint: paintFieldBlur, look: BLUR_LOOK },
-    ],
-    haze: new Color(0.07, 0.035, 0.008),
-    lights: DAY_LIGHTS,
-    dust: DAY_DUST,
-  },
-  // The same lawn as by day, in the light of the moon. On the dark ground, a dot of dust shows much more
-  // than by day: the dots are fainter here, so that they do not look like things to collect.
-  night: {
-    layers: [
-      { paint: paintLawn, look: groundLook(30) },
-      { paint: paintNightPlants, look: PLANTS_LOOK },
-      { paint: paintNightNear, look: NEAR_LOOK },
-      { paint: paintNightBlur, look: BLUR_LOOK },
-    ],
-    haze: new Color(0.024, 0.012, 0.04),
-    lights: NIGHT_LIGHTS,
-    dust: 0.1,
-  },
-};
+/**
+ * The four layers of a scene from far to near. All layers are behind the gas and the figures: they never hide the fight.
+ * The first layer hides all that is behind it.
+ */
+function layersOf(art: SceneArt): LayerArt[] {
+  return [
+    { paint: art.ground.paint, look: groundLook(art.ground.speed) },
+    { paint: art.plants, look: PLANTS_LOOK },
+    { paint: art.near, look: NEAR_LOOK },
+    { paint: art.blur, look: BLUR_LOOK },
+  ];
+}
 
 type Layer = { mesh: Mesh; move: (time: number) => void; dispose: () => void };
 
@@ -227,9 +175,11 @@ export function createBackground(scene: SceneName, seed: number): Background {
   const random = cosmeticRandom(seed);
   const object = new Group();
   const geometry = new PlaneGeometry(FIELD.width, FIELD.height);
-  const art = SCENE_ART[scene];
+  const art = SCENE_ARTS[scene];
 
-  const layers = art.layers.map((layer) => createLayer(layer.paint(random), layer.look, geometry));
+  const layers = layersOf(art).map((layer) =>
+    createLayer(layer.paint(random), layer.look, geometry),
+  );
   for (const layer of layers) object.add(layer.mesh);
 
   const hazeMaterial = new ShaderMaterial({

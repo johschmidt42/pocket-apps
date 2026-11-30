@@ -25,13 +25,13 @@ export type Stage = {
 
 /** The distances of the layers from the camera. A higher z is nearer to the camera. */
 export const LAYER = {
-  /** The ground of the garden. */
+  /** The ground of the scene. */
   background: -500,
-  /** The plants of the garden are in front of the ground. */
+  /** The plants of the scene are in front of the ground. */
   plants: -440,
   /** Dark blades and leaves at the edges, nearer to the camera than the plants. */
   nearPlants: -380,
-  /** A still dark haze over the garden, and a dark frame. */
+  /** A still dark haze over the scene, and a dark frame. */
   haze: -300,
   /** Large blurred leaves pass in front of the haze. */
   leaves: -250,
