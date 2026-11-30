@@ -250,7 +250,8 @@ export const BOMBARDIER = {
  * dead stink bug leaves a big cloud. All lengths are in field units, all times in seconds.
  */
 export const STINKBUG = {
-  radius: 32,
+  /** 25 % more than the first 32, as the figure (the user's wish). */
+  radius: 40,
   /**
    * 12 stones at level 1, or about 15 seconds in the gas. With 64 (8 stones), the bot shot all 4 stink bugs in
    * 9 to 27 seconds: they were not tough.

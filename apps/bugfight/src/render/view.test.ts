@@ -617,7 +617,7 @@ describe("the picture of the game", () => {
     expect(stink.position.z).toBeLessThan(0);
     expect(instanced(scene, "fade").count).toBeGreaterThan(20);
     // The stink bug looks down, at Seven: its head (+y of the figure) points down.
-    const figure = figures(scene).find((one) => one.getObjectByName("cigar"))!;
+    const figure = figures(scene).find((one) => one.getObjectByName("scutellum"))!;
     expect(Math.cos(figure.rotation.z)).toBeCloseTo(-1, 1);
     bug.state = "releasing";
     show(view, state, 0.2);
