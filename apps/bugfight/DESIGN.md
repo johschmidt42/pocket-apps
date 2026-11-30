@@ -447,6 +447,25 @@ Gas is different from a bullet. This makes Bugfight its own game:
 - Fire power has 10 levels. Seven has one nozzle under his head. Level 1 has one stream of puffs straight up: the user asked for one stream, not two. Each level adds one stream, makes the fan of the streams 6 degrees wider and makes the puffs a little larger and stronger. In the prototype, only the debug panel changes the level.
 - The sim tells the picture when the tank becomes empty, with the event `tank-empty`. Then Seven shakes his tank.
 
+### The weapons in the code
+
+Each weapon has a gauge: the thing that limits its use and locks the weapon for a moment when it is used up. There are three kinds of gauge. `GAUGE_KINDS` in `src/content/weapons.ts` gives one kind to each weapon:
+
+- **Tank** (the gas): spraying uses the pressure, and the pressure comes back.
+- **Magazine** (the drum of the "Kernspucker", the clock of the "Pusteblume"): each use takes rounds, and the rounds grow back one by one. An empty magazine locks the weapon until it is full again. The two weapons share one logic (`src/sim/magazine.ts`). Their numbers are in `magazine` in `SEED_SHOOTER` and `DANDELION`.
+- **Heat** (the burning glass): the heat grows while the lens burns and goes down again.
+
+The state of all gauges is in `player.gauges` (`Gauges` in `src/sim/state.ts`), one entry for each weapon. The record in `src/sim/weapon-kinds.ts` connects the sim logic of each weapon: its fire, the move of its shots and its hits. `step()` runs them in two fixed orders: the weapons fire in the order gas, seeds, lens, dandelion, and the shots move and hit in the order gas, seeds, dandelion, lens. The cockpit gets one value for the gauge of the weapon that Seven carries (`HudGauge` in `src/game/game.ts`) and has one look for each kind of gauge. A magazine also has a look for each weapon (`MAGAZINE_LOOKS` in `src/ui/hud.tsx`): the drum or the clock.
+
+A new weapon needs:
+
+- In `src/content/weapons.ts`: its name in `WeaponName` and `WEAPONS` (a primary weapon also in `PRIMARY_WEAPONS`), its kind of gauge in `GAUGE_KINDS`, and its numbers.
+- In `src/sim/`: its own file (its fire and the move of its shots), its hits (`hits.ts`), its list of shots in `GameState`, its events, and its entry and its place in the two orders in `weapon-kinds.ts`.
+- Its look: its part on Seven (`src/models/seven.ts`), its stand (`src/models/armory.ts`), the view of its shots and its effects (`src/render/`), its texts and its icon (`src/ui/`).
+- A gauge of a known kind needs no code in the cockpit. Only a magazine needs its look in `MAGAZINE_LOOKS`.
+
+The compiler shows each missing part.
+
 ### The choice of the primary weapon (built in version 13.0)
 
 The user asked to choose the primary weapon at the start, as the enemies: the burning glass or the "Kernspucker", with a turning picture of the weapon. Since 15.0, the dandelion is the third item.
@@ -471,7 +490,7 @@ The user chose the dandelion ("Pusteblume") as a third primary weapon from four 
 - **The seeds in the air:** one instanced mesh with a shader (`src/render/fluff-view.ts`): a small brown seed, a thin stalk and a half circle of fine white hairs, turned along the flight. A hit and a bald clock throw soft white hairs (`src/render/effects.ts`).
 - **The cockpit:** a round gauge with the green head and one hair with a white tuft for each seed (`src/ui/clock-gauge.tsx`). The key list says "1 Fluff · 2 Gas" ("1 Puste · 2 Gas").
 - **The bot** wins each wave with the dandelion as its start weapon. The rocket play test runs without it: the seeds thin out the block of ants, and the bot meets fewer close groups.
-- Logic: `src/sim/dandelion.ts` (`blow()`, `moveFluffs()`) and `fluffHits()` in `src/sim/hits.ts`.
+- Logic: `src/sim/dandelion.ts` (`blow()`, `moveFluffs()`) and `fluffHits()` in `src/sim/hits.ts`. The clock is a magazine, as the drum is (`src/sim/magazine.ts`, see "The weapons in the code").
 
 ### The burning glass (built in version 13.0)
 
@@ -487,7 +506,7 @@ The user asked for a burning glass ("Brennglas") as the first weapon. It was on 
 - **The level:** each level makes the beam 20 % stronger, 20 % wider and 4 % faster to focus. The glass on Seven gets a little larger. The words of a new level are "Hotter beam" ("Heißerer Strahl").
 - **The look:** a round glass in a brass ring on a short brass arm in front of the head of Seven, with a white glint (`src/models/seven.ts`). The beam is a long square with a shader (`src/render/beam-view.ts`): a thin white-hot core and a wide orange glow, with waves of heat that run up. The colors are brighter than white, so the glow effect makes them shine. A glow flickers on the glass. On the target, a hot spot grows and gets white with the focus. It throws small embers that fall and thin dark smoke that rises (`src/render/effects.ts`). The burned enemy flashes with each burn, as if it glows.
 - **The cockpit:** a thermometer in a round frame, in the look of the pressure gauge (`src/ui/heat-gauge.tsx`). The liquid goes up while the lens burns. Over 75 %, the scale is red and the bulb gets white-hot. A locked lens pulses red. The cockpit has no words for a locked weapon (the user's wish, since 13.0): the gauge pulses, and the keys of the weapons stay under it.
-- Logic: `src/sim/lens.ts` (the heat) and `beamHits()` in `src/sim/hits.ts` (the beam, the focus and the damage). The bot uses the burning glass as its primary weapon too (see "The choice of the primary weapon").
+- Logic: `src/sim/lens.ts` (the heat gauge) and `beamHits()` in `src/sim/hits.ts` (the beam, the focus and the damage). The bot uses the burning glass as its primary weapon too (see "The choice of the primary weapon").
 
 ### The special weapons (built in version 15.0)
 

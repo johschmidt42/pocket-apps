@@ -1,27 +1,38 @@
 import { render, screen } from "@testing-library/react";
 import { expect, it } from "vitest";
-import type { Hud as HudValues } from "../game/game.ts";
+import type { Hud as HudValues, HudGauge } from "../game/game.ts";
 import { Hud } from "./hud.tsx";
 
+/** The full tank of the gas. */
+const TANK: HudGauge = { kind: "tank", percent: 100, locked: false };
+
 const FULL: HudValues = {
-  pressure: 100,
-  tankLocked: false,
+  gauge: TANK,
   spots: 7,
   level: 1,
   weapon: "spray",
   primary: "seeds",
   color: "red",
-  seeds: 24,
-  drumLocked: false,
-  heat: 0,
-  clock: 30,
-  clockLocked: false,
-  lensLocked: false,
   score: 0,
   special: "rocket",
   charges: 3,
   emptyPresses: 0,
 };
+
+/** The drum of the "Kernspucker" with this number of stones. */
+function drumGauge(rounds: number, locked: boolean): HudGauge {
+  return { kind: "magazine", weapon: "seeds", rounds, locked };
+}
+
+/** The clock of the "Pusteblume" with this number of seeds. */
+function clockGauge(rounds: number, locked: boolean): HudGauge {
+  return { kind: "magazine", weapon: "dandelion", rounds, locked };
+}
+
+/** The heat of the lens in percent. */
+function heatGauge(percent: number, locked: boolean): HudGauge {
+  return { kind: "heat", percent, locked };
+}
 
 it("shows the spots that Seven has left as a small ladybug", () => {
   const { rerender } = render(<Hud hud={{ ...FULL, spots: 4 }} />);
@@ -34,7 +45,7 @@ it("shows the spots that Seven has left as a small ladybug", () => {
 });
 
 it("shows the pressure of the tank as a gauge, and pulses it when the tank is empty", () => {
-  const { rerender } = render(<Hud hud={{ ...FULL, pressure: 40 }} />);
+  const { rerender } = render(<Hud hud={{ ...FULL, gauge: { ...TANK, percent: 40 } }} />);
   const gauge = screen.getByRole("progressbar", { name: "Tank pressure" });
   expect(gauge).toHaveAttribute("aria-valuenow", "40");
   expect(gauge).toHaveTextContent("GAS");
@@ -43,7 +54,7 @@ it("shows the pressure of the tank as a gauge, and pulses it when the tank is em
   expect(screen.getByText("1 Seeds")).toHaveAttribute("aria-current", "false");
   expect(screen.queryByText(/Lens/)).not.toBeInTheDocument();
 
-  rerender(<Hud hud={{ ...FULL, pressure: 10, tankLocked: true }} />);
+  rerender(<Hud hud={{ ...FULL, gauge: { kind: "tank", percent: 10, locked: true } }} />);
   // The gauge says it. No words under the gauge.
   expect(screen.queryByText("Tank empty")).not.toBeInTheDocument();
   const empty = screen.getByRole("progressbar", { name: "Tank pressure" });
@@ -52,20 +63,24 @@ it("shows the pressure of the tank as a gauge, and pulses it when the tank is em
 });
 
 it("shows the stones as the drum of a revolver, and spins it while it fills again", () => {
-  const { rerender } = render(<Hud hud={{ ...FULL, weapon: "seeds", seeds: 9 }} />);
+  const { rerender } = render(
+    <Hud hud={{ ...FULL, weapon: "seeds", gauge: drumGauge(9, false) }} />,
+  );
   const drum = screen.getByRole("img", { name: "Seeds: 9 of 24" });
   expect(drum).toBeVisible();
   expect(drum).not.toHaveClass("animate-spin");
   expect(screen.getByText("1 Seeds")).toHaveAttribute("aria-current", "true");
   expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
 
-  rerender(<Hud hud={{ ...FULL, weapon: "seeds", seeds: 3, drumLocked: true }} />);
+  rerender(<Hud hud={{ ...FULL, weapon: "seeds", gauge: drumGauge(3, true) }} />);
   // The drum spins while it fills.
   expect(screen.getByRole("img", { name: "Seeds: 3 of 24" })).toHaveClass("animate-spin");
 });
 
 it("shows the heat of the lens as a thermometer, and pulses it when the lens is too hot", () => {
-  const { rerender } = render(<Hud hud={{ ...FULL, weapon: "lens", primary: "lens", heat: 30 }} />);
+  const { rerender } = render(
+    <Hud hud={{ ...FULL, weapon: "lens", primary: "lens", gauge: heatGauge(30, false) }} />,
+  );
   const gauge = screen.getByRole("progressbar", { name: "Lens heat" });
   expect(gauge).toHaveAttribute("aria-valuenow", "30");
   expect(gauge).toHaveTextContent("HEAT");
@@ -73,21 +88,23 @@ it("shows the heat of the lens as a thermometer, and pulses it when the lens is 
   expect(screen.getByText("1 Lens")).toHaveAttribute("aria-current", "true");
 
   // Near full, the bulb is white-hot. A full lens is locked: the gauge pulses. The keys of the weapons stay.
-  rerender(<Hud hud={{ ...FULL, weapon: "lens", primary: "lens", heat: 90, lensLocked: true }} />);
+  rerender(<Hud hud={{ ...FULL, weapon: "lens", primary: "lens", gauge: heatGauge(90, true) }} />);
   expect(screen.getByRole("progressbar", { name: "Lens heat" })).toHaveClass("animate-pulse");
   expect(screen.getByText("1 Lens")).toBeVisible();
 });
 
 it("shows the seeds of the dandelion as a clock, and pulses it when the clock is bald", () => {
   const { rerender } = render(
-    <Hud hud={{ ...FULL, weapon: "dandelion", primary: "dandelion", clock: 12 }} />,
+    <Hud
+      hud={{ ...FULL, weapon: "dandelion", primary: "dandelion", gauge: clockGauge(12, false) }}
+    />,
   );
   const clock = screen.getByRole("img", { name: "Dandelion seeds: 12 of 30" });
   expect(clock).not.toHaveClass("animate-pulse");
   expect(screen.getByText("1 Fluff")).toHaveAttribute("aria-current", "true");
   rerender(
     <Hud
-      hud={{ ...FULL, weapon: "dandelion", primary: "dandelion", clock: 0, clockLocked: true }}
+      hud={{ ...FULL, weapon: "dandelion", primary: "dandelion", gauge: clockGauge(0, true) }}
     />,
   );
   expect(screen.getByRole("img", { name: "Dandelion seeds: 0 of 30" })).toHaveClass(
@@ -96,7 +113,7 @@ it("shows the seeds of the dandelion as a clock, and pulses it when the clock is
 });
 
 it("shows the level of the fire power", () => {
-  render(<Hud hud={{ ...FULL, weapon: "seeds", level: 4 }} />);
+  render(<Hud hud={{ ...FULL, weapon: "seeds", gauge: drumGauge(24, false), level: 4 }} />);
   const level = screen.getByRole("img", { name: "Firepower: level 4 of 10" });
   expect(level).toHaveTextContent("Level4");
 });

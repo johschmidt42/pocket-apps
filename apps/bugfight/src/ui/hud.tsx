@@ -1,6 +1,7 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
-import type { WeaponName } from "../content/weapons.ts";
-import type { Hud as HudValues } from "../game/game.ts";
+import type { ReactNode } from "react";
+import type { MagazineWeapon, WeaponName } from "../content/weapons.ts";
+import type { Hud as HudValues, HudGauge } from "../game/game.ts";
 import { ACTION_FONT } from "./action-font.ts";
 import { ClockGauge } from "./clock-gauge.tsx";
 import { DrumGauge } from "./drum-gauge.tsx";
@@ -17,17 +18,26 @@ function carriedOf(hud: HudValues): WeaponName[] {
   return [hud.primary, "spray"];
 }
 
-/** The gauge of the weapon that Seven carries. */
-function WeaponGauge({ hud }: { hud: HudValues }) {
-  switch (hud.weapon) {
-    case "lens":
-      return <HeatGauge heat={hud.heat} locked={hud.lensLocked} />;
-    case "seeds":
-      return <DrumGauge seeds={hud.seeds} locked={hud.drumLocked} />;
-    case "dandelion":
-      return <ClockGauge seeds={hud.clock} locked={hud.clockLocked} />;
-    case "spray":
-      return <PressureGauge pressure={hud.pressure} locked={hud.tankLocked} />;
+/** The look of the magazine of each weapon with a magazine: the drum of a revolver, or the dandelion clock. */
+const MAGAZINE_LOOKS: Record<
+  MagazineWeapon,
+  (props: { rounds: number; locked: boolean }) => ReactNode
+> = {
+  seeds: DrumGauge,
+  dandelion: ClockGauge,
+};
+
+/** The gauge of the weapon that Seven carries: one look for each kind of gauge. */
+function WeaponGauge({ gauge }: { gauge: HudGauge }) {
+  switch (gauge.kind) {
+    case "heat":
+      return <HeatGauge heat={gauge.percent} locked={gauge.locked} />;
+    case "magazine": {
+      const Look = MAGAZINE_LOOKS[gauge.weapon];
+      return <Look rounds={gauge.rounds} locked={gauge.locked} />;
+    }
+    case "tank":
+      return <PressureGauge pressure={gauge.percent} locked={gauge.locked} />;
   }
 }
 
@@ -49,7 +59,7 @@ export function Hud({ hud }: { hud: HudValues }) {
     >
       <SpotsBadge spots={hud.spots} color={hud.color} />
       <div className="flex flex-col items-center gap-[0.3cqw]">
-        <WeaponGauge hud={hud} />
+        <WeaponGauge gauge={hud.gauge} />
         {/* The weapons with their keys. The weapon that Seven carries is bright. A locked weapon shows only
             in its gauge: it pulses red. The user wants no words for it here. */}
         <p className="flex items-center gap-[0.7cqw] text-[1cqw]">

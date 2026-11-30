@@ -118,7 +118,8 @@ describe("the game", () => {
     // The player shoots: the drum loses stones, and the displays get it.
     await user.keyboard("{ >}");
     await vi.waitFor(() => {
-      expect(game.info().hud.seeds).toBeLessThan(24);
+      const { gauge } = game.info().hud;
+      expect(gauge.kind === "magazine" && gauge.weapon === "seeds" && gauge.rounds < 24).toBe(true);
     });
     expect(listener.mock.calls.length).toBeGreaterThan(1);
 
@@ -446,7 +447,8 @@ describe("the game", () => {
     await untilTick(state, 5);
     await user.keyboard("{ >}");
     await vi.waitFor(() => {
-      expect(game.info().hud.pressure).toBeLessThan(100);
+      const { gauge } = game.info().hud;
+      expect(gauge.kind === "tank" && gauge.percent < 100).toBe(true);
     });
     // The key 1 gives the primary weapon (the "Kernspucker"), the key 2 the gas again.
     await user.keyboard("{/ }1");

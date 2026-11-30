@@ -6,9 +6,11 @@ import { ENEMY_CHOICES, KINDS_OF, WAVES, type EnemyChoice, type Wave } from "../
 import {
   DEFAULT_PRIMARY,
   DEFAULT_SPECIAL,
+  isMagazineWeapon,
   PRIMARY_WEAPONS,
   SPECIAL_WEAPONS,
   WEAPONS,
+  type MagazineWeapon,
   type PrimaryWeapon,
   type SpecialWeapon,
   type WeaponName,
@@ -19,7 +21,7 @@ import type { SimEvent } from "../sim/events.ts";
 import { TICK_SECONDS } from "../sim/field.ts";
 import { NO_INPUT } from "../sim/input.ts";
 import { refillCharges } from "../sim/specials.ts";
-import { createState } from "../sim/state.ts";
+import { createState, type Player } from "../sim/state.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { step } from "../sim/step.ts";
 import { createControls, type PointerMode } from "./controls.ts";
@@ -49,12 +51,38 @@ export type Stats = {
   drops: number;
 };
 
+/**
+ * The gauge of the weapon that Seven carries, for the cockpit. The cockpit has one look for each kind:
+ * - "tank": the pressure of the tank in percent, from 0 to 100.
+ * - "heat": the heat of the lens in percent, from 0 to 100.
+ * - "magazine": the rounds that are left. `weapon` chooses the look: the drum or the dandelion clock.
+ *
+ * `locked` is true while the weapon is locked: after an empty tank or magazine, or a full lens.
+ */
+export type HudGauge =
+  | { kind: "tank"; percent: number; locked: boolean }
+  | { kind: "heat"; percent: number; locked: boolean }
+  | { kind: "magazine"; weapon: MagazineWeapon; rounds: number; locked: boolean };
+
+/** The gauge of the weapon that Seven carries. */
+function hudGaugeOf({ weapon, gauges }: Player): HudGauge {
+  if (isMagazineWeapon(weapon)) {
+    const { rounds, locked } = gauges[weapon];
+    return { kind: "magazine", weapon, rounds, locked };
+  }
+  const gauge = gauges[weapon];
+  switch (gauge.kind) {
+    case "tank":
+      return { kind: "tank", percent: Math.round(gauge.pressure * 100), locked: gauge.locked };
+    case "heat":
+      return { kind: "heat", percent: Math.round(gauge.heat * 100), locked: gauge.locked };
+  }
+}
+
 /** What the displays of the game show. */
 export type Hud = {
-  /** The pressure of the tank in percent, from 0 to 100. */
-  pressure: number;
-  /** True while the spray is locked after an empty tank. */
-  tankLocked: boolean;
+  /** The gauge of the weapon that Seven carries. */
+  gauge: HudGauge;
   /** The spots that Seven has left. */
   spots: number;
   /** The level of the fire power. */
@@ -65,18 +93,6 @@ export type Hud = {
   primary: PrimaryWeapon;
   /** The color of the back of Seven: the small ladybug of the cockpit has it too. */
   color: SevenColor;
-  /** The stones in the drum of the "Kernspucker". */
-  seeds: number;
-  /** True while the "Kernspucker" is locked after an empty drum. */
-  drumLocked: boolean;
-  /** The heat of the "Brennglas" in percent, from 0 to 100. */
-  heat: number;
-  /** The seeds on the clock of the "Pusteblume". */
-  clock: number;
-  /** True while the "Pusteblume" is locked after an empty clock. */
-  clockLocked: boolean;
-  /** True while the "Brennglas" is locked after a full lens. */
-  lensLocked: boolean;
   /** The grains of pollen that Seven collected. */
   score: number;
   /** The special weapon: on the right mouse button. */
@@ -304,19 +320,12 @@ export function createGame(
   });
 
   const readHud = (): Hud => ({
-    pressure: Math.round(state.player.gauges.spray.pressure * 100),
-    tankLocked: state.player.gauges.spray.locked,
+    gauge: hudGaugeOf(state.player),
     spots: state.player.spots,
     level: state.player.level,
     weapon: state.player.weapon,
     primary: state.player.primary,
     color: sevenColor,
-    seeds: state.player.gauges.seeds.rounds,
-    drumLocked: state.player.gauges.seeds.locked,
-    heat: Math.round(state.player.gauges.lens.heat * 100),
-    clock: state.player.gauges.dandelion.rounds,
-    clockLocked: state.player.gauges.dandelion.locked,
-    lensLocked: state.player.gauges.lens.locked,
     score: state.score,
     special: state.player.special,
     charges: state.player.charges,

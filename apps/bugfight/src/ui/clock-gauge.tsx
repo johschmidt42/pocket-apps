@@ -15,13 +15,13 @@ const RAYS = Array.from({ length: DANDELION.magazine.rounds }, (_, index) => {
  * head on its stalk, and one hair with a white tuft for each seed. A puff takes seeds: the clock gets balder. While
  * the clock is locked after it was empty, the frame is red and pulses, and the clock grows back.
  */
-export function ClockGauge({ seeds, locked }: { seeds: number; locked: boolean }) {
+export function ClockGauge({ rounds, locked }: { rounds: number; locked: boolean }) {
   const texts = useTexts();
   return (
     <svg
       viewBox="0 0 100 100"
       role="img"
-      aria-label={texts.clockSeeds(seeds, DANDELION.magazine.rounds)}
+      aria-label={texts.clockSeeds(rounds, DANDELION.magazine.rounds)}
       className={cn("size-[5.4cqw] shrink-0", locked && "animate-pulse")}
     >
       <circle
@@ -34,7 +34,7 @@ export function ClockGauge({ seeds, locked }: { seeds: number; locked: boolean }
       />
       <path d="M50 50 Q47 70 50 92" stroke="#6ea83a" strokeWidth="3.5" fill="none" />
       {RAYS.map(({ index, tip, base }) => {
-        const there = index < seeds;
+        const there = index < rounds;
         return (
           <g key={index} opacity={there ? 1 : 0.18}>
             <path

@@ -21,14 +21,14 @@ const CHAMBERS = Array.from({ length: FULL }, (_, index) => {
  * for each stone. The drum turns one chamber with each shot. While it fills again after it was
  * empty, it spins.
  */
-export function DrumGauge({ seeds, locked }: { seeds: number; locked: boolean }) {
+export function DrumGauge({ rounds, locked }: { rounds: number; locked: boolean }) {
   const texts = useTexts();
-  const shot = FULL - seeds;
+  const shot = FULL - rounds;
   return (
     <svg
       viewBox="0 0 100 100"
       role="img"
-      aria-label={texts.seedsLeft(seeds, FULL)}
+      aria-label={texts.seedsLeft(rounds, FULL)}
       className={cn("size-[5.4cqw] shrink-0", locked && "animate-spin")}
     >
       <circle
