@@ -1,5 +1,5 @@
 import { Color } from "three";
-import { MUZZLE_Y } from "../content/tuning.ts";
+import { CLOCK, MUZZLE_Y } from "../content/tuning.ts";
 import { STINK, type EnemyKindName } from "../content/enemies.ts";
 import { hasPlates } from "../sim/beetles.ts";
 import type { SimEvent } from "../sim/events.ts";
@@ -425,6 +425,17 @@ const TRAUMA_PER_SECOND = 1.7;
 /** The longest move of the camera, in field units. */
 const SHAKE_UNITS = 16;
 
+/** A seed of the "Pusteblume" hits: a few soft white hairs fly off. */
+const FLUFF_PUFF: Burst = {
+  count: 5,
+  colors: [new Color("#fbf9f0"), new Color("#e9e4d4")],
+  slowest: 30,
+  fastest: 110,
+  size: 3,
+  seconds: 0.5,
+  fall: -40,
+};
+
 /** A full lens puffs steam this many times per second, until it is cool. */
 const LENS_STEAM_PER_SECOND = 9;
 /** The steam of a full lens: a few light puffs that rise from the glass. */
@@ -634,6 +645,19 @@ export function createEffects(seed: number): Effects {
             break;
           case "seed-shot":
             particles.burst(player.x, player.y + MUZZLE_Y, MUZZLE_FLASH);
+            break;
+          case "fluff-hit":
+            particles.burst(event.x, event.y, FLUFF_PUFF);
+            break;
+          case "clock-empty":
+            // The last seeds leave the clock: a soft white puff at the stalk.
+            particles.burst(player.x, player.y + CLOCK.y, {
+              ...FLUFF_PUFF,
+              count: 12,
+              fastest: 160,
+            });
+            break;
+          case "fluff-blown":
             break;
           case "lens-hot":
             // The full lens hisses: a puff of steam comes off the hot glass.

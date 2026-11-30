@@ -36,6 +36,14 @@ it("counts the streams of the gas", async () => {
   expect(await screen.findByRole("status")).toHaveTextContent("Level 55 gas streams");
 });
 
+it("names more and stronger seeds of the dandelion", async () => {
+  const { rerender } = render(<LevelToast level={3} weapon="dandelion" />);
+  rerender(<LevelToast level={4} weapon="dandelion" />);
+  expect(await screen.findByRole("status")).toHaveTextContent("Level 4More fluff");
+  rerender(<LevelToast level={5} weapon="dandelion" />);
+  expect(await screen.findByRole("status")).toHaveTextContent("Level 5Stronger fluff");
+});
+
 it("shows no words when a new game sets the level back", () => {
   const { rerender } = render(<LevelToast level={5} weapon="seeds" />);
   rerender(<LevelToast level={4} weapon="seeds" />);

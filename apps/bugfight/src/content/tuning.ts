@@ -22,6 +22,9 @@ export function levelOf(level: number): number {
 /** The end of the barrel of the "Kernspucker", in front of the center of Seven. The stones start there. */
 export const MUZZLE_Y = 46;
 
+/** The middle of the dandelion clock in front of Seven, relative to his center, and its radius. */
+export const CLOCK = { y: 50, radius: 10 };
+
 /** The place of the tip of the spray nozzle, relative to the center of Seven. */
 export const NOZZLE = { x: 0, y: 41 };
 

@@ -14,6 +14,12 @@ export type SimEvent =
   | { type: "drum-empty" }
   /** The lens of the "Brennglas" is full of heat. The weapon is locked now. */
   | { type: "lens-hot" }
+  /** Seven blew a puff of seeds from the clock of the "Pusteblume". */
+  | { type: "fluff-blown" }
+  /** The clock of the "Pusteblume" is bald. The weapon is locked until it has grown back. */
+  | { type: "clock-empty" }
+  /** A seed of the "Pusteblume" hit an enemy here. */
+  | { type: "fluff-hit"; x: number; y: number }
   /** An enemy took damage and lives on. */
   | { type: "enemy-hit"; id: number }
   /** An enemy is dead. It is no longer in the state. */

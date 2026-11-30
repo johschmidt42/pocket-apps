@@ -39,7 +39,7 @@ const ENGLISH = {
   location: "Location",
   /** The choice of the primary weapon on the setup screen. */
   weapon: "Weapon",
-  weaponNames: { lens: "Burning Glass", seeds: "Seed Spitter" },
+  weaponNames: { lens: "Burning Glass", seeds: "Seed Spitter", dandelion: "Dandelion" },
   /** The choice of the special weapon on the setup screen. */
   special: "Special",
   specialNames: { rocket: "Chestnut Rocket", silk: "Silk Bomb" },
@@ -168,12 +168,14 @@ const ENGLISH = {
   // The cockpit.
   lives: (spots: number, all: number) => `Lives: ${String(spots)} of ${String(all)} spots`,
   seedsLeft: (seeds: number, all: number) => `Seeds: ${String(seeds)} of ${String(all)}`,
+  clockSeeds: (seeds: number, all: number) => `Dandelion seeds: ${String(seeds)} of ${String(all)}`,
   tankPressure: "Tank pressure",
   gaugeGas: "GAS",
   lensHeat: "Lens heat",
   gaugeHeat: "HEAT",
   weaponLens: "Lens",
   weaponSeeds: "Seeds",
+  weaponDandelion: "Fluff",
   weaponGas: "Gas",
   /** The charges of the special weapon in the cockpit, and the short name of its key: the right mouse button. */
   charges: (name: string, charges: number, all: number) =>
@@ -188,6 +190,8 @@ const ENGLISH = {
   shots: SHOTS_ENGLISH,
   moreSeeds: "More seeds",
   strongerSeeds: "Stronger seeds",
+  moreFluff: "More fluff",
+  strongerFluff: "Stronger fluff",
   gasStreams: (count: number) => `${String(count)} gas streams`,
   hotterLens: "Hotter beam",
 
@@ -218,7 +222,7 @@ const GERMAN: Texts = {
   fight: "Los!",
   location: "Ort",
   weapon: "Waffe",
-  weaponNames: { lens: "Brennglas", seeds: "Kernspucker" },
+  weaponNames: { lens: "Brennglas", seeds: "Kernspucker", dandelion: "Pusteblume" },
   special: "Spezial",
   specialNames: { rocket: "Kastanien-Rakete", silk: "Seidenbombe" },
   enemies: "Gegner",
@@ -343,12 +347,14 @@ const GERMAN: Texts = {
 
   lives: (spots, all) => `Leben: ${String(spots)} von ${String(all)} Punkten`,
   seedsLeft: (seeds, all) => `Kerne: ${String(seeds)} von ${String(all)}`,
+  clockSeeds: (seeds, all) => `Flugsamen: ${String(seeds)} von ${String(all)}`,
   tankPressure: "Druck im Tank",
   gaugeGas: "GAS",
   lensHeat: "Hitze der Linse",
   gaugeHeat: "HITZE",
   weaponLens: "Glas",
   weaponSeeds: "Kerne",
+  weaponDandelion: "Puste",
   weaponGas: "Gas",
   charges: (name, charges, all) => `${name}: ${String(charges)} von ${String(all)}`,
   specialKey: "Rechte Maustaste oder F",
@@ -360,6 +366,8 @@ const GERMAN: Texts = {
   shots: SHOTS_GERMAN,
   moreSeeds: "Mehr Kerne",
   strongerSeeds: "Stärkere Kerne",
+  moreFluff: "Mehr Flugsamen",
+  strongerFluff: "Stärkere Flugsamen",
   gasStreams: (count) => `${String(count)} Gasstrahlen`,
   hotterLens: "Heißerer Strahl",
 

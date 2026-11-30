@@ -1,6 +1,6 @@
 import type { PrimaryWeapon } from "../content/weapons.ts";
 import type { Figure, FigurePose, Part } from "./model.ts";
-import { BRASS, DRUM, FEED, GUNMETAL, LENS } from "./seven.ts";
+import { BRASS, CLOCK_PART, DRUM, FEED, GUNMETAL, LENS } from "./seven.ts";
 
 // The primary weapons alone, for the setup screen: the player sees the weapon that Seven takes into the next game.
 // They are the same parts as on Seven (`seven.ts`). +z is up to the camera, +y is forward. The view turns them.
@@ -50,5 +50,14 @@ const seeds: Figure = {
   pose: still,
 };
 
+/** The "Pusteblume": the dandelion clock on its stalk. The middle of the ball is the middle of the figure. */
+const dandelion: Figure = {
+  name: "armory-dandelion",
+  label: "Pusteblume",
+  spec: { root: { name: "body", parts: [{ ...CLOCK_PART, at: [0, -23, 0] }] } },
+  motions: [{ name: "still", label: "Ruhe", seconds: null }],
+  pose: still,
+};
+
 /** The figure of each primary weapon. */
-export const ARMORY: Record<PrimaryWeapon, Figure> = { lens, seeds };
+export const ARMORY: Record<PrimaryWeapon, Figure> = { lens, seeds, dandelion };

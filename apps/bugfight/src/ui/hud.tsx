@@ -2,6 +2,7 @@ import { cn } from "@pocket-apps/ui/lib/utils";
 import type { WeaponName } from "../content/weapons.ts";
 import type { Hud as HudValues } from "../game/game.ts";
 import { ACTION_FONT } from "./action-font.ts";
+import { ClockGauge } from "./clock-gauge.tsx";
 import { DrumGauge } from "./drum-gauge.tsx";
 import { HeatGauge } from "./heat-gauge.tsx";
 import { LevelStripes } from "./level-stripes.tsx";
@@ -18,6 +19,8 @@ function labelOf(weapon: WeaponName, texts: Texts): string {
       return texts.weaponLens;
     case "seeds":
       return texts.weaponSeeds;
+    case "dandelion":
+      return texts.weaponDandelion;
     case "spray":
       return texts.weaponGas;
   }
@@ -35,6 +38,8 @@ function WeaponGauge({ hud }: { hud: HudValues }) {
       return <HeatGauge heat={hud.heat} locked={hud.lensLocked} />;
     case "seeds":
       return <DrumGauge seeds={hud.seeds} locked={hud.drumLocked} />;
+    case "dandelion":
+      return <ClockGauge seeds={hud.clock} locked={hud.clockLocked} />;
     case "spray":
       return <PressureGauge pressure={hud.pressure} locked={hud.tankLocked} />;
   }

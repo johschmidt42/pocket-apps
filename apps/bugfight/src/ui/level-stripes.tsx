@@ -33,7 +33,9 @@ export function LevelStripes({ level, weapon }: { level: number; weapon: WeaponN
       <svg viewBox="0 0 116 30" aria-hidden="true" className="w-[9cqw]">
         {LEVELS.map((stripe) => {
           const left = (stripe - 1) * STEP;
-          const top = weapon === "seeds" && addsStone(stripe) ? 0 : 9;
+          // The "Kernspucker" and the "Pusteblume" get one more stone or seed at the same levels.
+          const tall = (weapon === "seeds" || weapon === "dandelion") && addsStone(stripe);
+          const top = tall ? 0 : 9;
           return (
             <polygon
               key={stripe}

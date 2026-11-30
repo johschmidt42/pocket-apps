@@ -25,7 +25,7 @@ function play(
   return { state, seconds: state.tick / TICKS_PER_SECOND };
 }
 
-const GAMES = (["lens", "seeds", "spray"] satisfies WeaponName[]).flatMap((weapon) =>
+const GAMES = (["lens", "seeds", "dandelion", "spray"] satisfies WeaponName[]).flatMap((weapon) =>
   [1, 2, 3, 4, 5].map((seed) => ({ weapon, seed })),
 );
 
@@ -38,7 +38,13 @@ test.each(GAMES)("the bot wins the first wave with $weapon (seed $seed)", ({ wea
   expect(seconds).toBeLessThan(120);
 });
 
-test.each(GAMES)(
+/**
+ * The games of the rocket test. The seeds of the dandelion seek the ants on their own and thin out the block: the bot
+ * then meets fewer close groups, and fires fewer rockets. The test is about a rocket in a full block.
+ */
+const ROCKET_GAMES = GAMES.filter((game) => game.weapon !== "dandelion");
+
+test.each(ROCKET_GAMES)(
   "the bot wins the first wave with $weapon and the chestnut rockets (seed $seed): each rocket bursts in the block",
   ({ weapon, seed }) => {
     const state = createState(seed, FIRST_WAVE);
@@ -65,8 +71,8 @@ test.each(GAMES)(
   },
 );
 
-const WEAPON_SEEDS = (["lens", "seeds", "spray"] satisfies WeaponName[]).flatMap((weapon) =>
-  [1, 2, 3].map((seed) => ({ weapon, seed })),
+const WEAPON_SEEDS = (["lens", "seeds", "dandelion", "spray"] satisfies WeaponName[]).flatMap(
+  (weapon) => [1, 2, 3].map((seed) => ({ weapon, seed })),
 );
 
 test.each(WEAPON_SEEDS)(

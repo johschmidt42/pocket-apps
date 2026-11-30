@@ -1,6 +1,6 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { useEffect, useRef, useState } from "react";
-import { seedsOf, type WeaponName } from "../content/weapons.ts";
+import { dandelionOf, seedsOf, type WeaponName } from "../content/weapons.ts";
 import { ACTION_FONT } from "./action-font.ts";
 import { isShotStones, useTexts, type Texts } from "./texts.ts";
 
@@ -16,6 +16,11 @@ function gainOf(level: number, weapon: WeaponName, texts: Texts): string {
       return texts.gasStreams(level);
     case "seeds":
       return seedsGainOf(level, texts);
+    case "dandelion":
+      // The levels 4, 7 and 10 add a seed to each puff. Each other level makes the seeds stronger.
+      return dandelionOf(level).count > dandelionOf(level - 1).count
+        ? texts.moreFluff
+        : texts.strongerFluff;
   }
 }
 

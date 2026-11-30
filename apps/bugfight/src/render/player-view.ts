@@ -74,7 +74,8 @@ export function createPlayerView(): PlayerView {
         look: [0, 0],
         spots: player.spots,
         weapon: player.weapon,
-        ammo: player.seeds,
+        // The drum shows its stones, the dandelion clock its seeds.
+        ammo: player.weapon === "dandelion" ? player.clock : player.seeds,
         level: player.level,
       });
       // The pose can move the figure a little. The place of the sim comes on top of it.

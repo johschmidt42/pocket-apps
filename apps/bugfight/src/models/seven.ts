@@ -1,4 +1,4 @@
-import { SEED_SHOOTER, seedsOf } from "../content/weapons.ts";
+import { DANDELION, SEED_SHOOTER, seedsOf } from "../content/weapons.ts";
 import { pair, type Figure, type FigureInput, type FigurePose, type Part } from "./model.ts";
 import {
   addPoses,
@@ -103,6 +103,53 @@ export const FEED: Part = {
       at: [0, 25, -1],
       shape: { kind: "sphere", size: [5, 3.4, 3.4] },
       color: GUNMETAL,
+    },
+  ],
+};
+
+/** The number of white tufts on the rim of the dandelion clock. More seeds show more tufts. */
+const TUFTS = 16;
+
+/** The "Pusteblume" of Seven. The setup screen shows it alone too (`armory.ts`). */
+export const CLOCK_PART: Part = {
+  // The "Pusteblume": a dandelion clock on a green stalk in front of his head, as the burning glass is. A puff blows
+  // its seeds. The white ball gets smaller and balder while it loses its seeds.
+  name: "clock",
+  at: [0, 27, 1],
+  shape: { kind: "cylinder", radius: 1.1, length: 13 },
+  shapeAt: [0, 6.5, 0],
+  color: "#6ea83a",
+  parts: [
+    {
+      // The green head of the stalk, in the middle of the ball. It shows alone when the clock is bald.
+      name: "clock-head",
+      at: [0, 23, 1],
+      shape: { kind: "sphere", size: [2.6, 2.6, 2.6] },
+      color: "#8bbf4a",
+      parts: [
+        {
+          // The soft white ball of seeds and their hairs.
+          name: "clock-ball",
+          shape: { kind: "sphere", size: [9, 9, 9] },
+          color: "#f8f6ee",
+          outline: false,
+          parts: Array.from({ length: TUFTS }, (_, index): Part => {
+            // The tufts spread evenly over the ball (a spiral of points on a sphere): the ball looks fluffy from
+            // each side, also when it turns on the stand of the setup screen.
+            const up = 1 - (2 * (index + 0.5)) / TUFTS;
+            const around = index * 2.39996;
+            const ring = Math.sqrt(1 - up * up);
+            return {
+              // A tuft of hairs on the ball: the ball looks fluffy, not smooth.
+              name: `clock-tuft-${String(index + 1)}`,
+              at: [Math.cos(around) * ring * 8.6, up * 8.6, Math.sin(around) * ring * 8.6],
+              shape: { kind: "sphere", size: [2.2, 2.2, 1.6] },
+              color: "#ffffff",
+              outline: false,
+            };
+          }),
+        },
+      ],
     },
   ],
 };
@@ -313,6 +360,7 @@ const root: Part = {
       ],
     },
     LENS,
+    CLOCK_PART,
     DRUM,
     FEED,
     {
@@ -482,9 +530,28 @@ function spots(left: number, popTime: number | null): Pose {
 /** Shows the weapon that Seven carries and hides the others. The drum shows the stones that are left. */
 function gear(input: FigureInput): Pose {
   const level = input.level ?? 1;
+  if (input.weapon === "dandelion") {
+    // The ball shows the seeds that are left: full, it is round and white; with fewer seeds it is smaller, and its
+    // tufts go away one by one. A bald clock shows only its green head.
+    const share = (input.ammo ?? DANDELION.seeds) / DANDELION.seeds;
+    const pose: Pose = {
+      tank: { grow: 0 },
+      nozzle: { grow: 0 },
+      drum: { grow: 0 },
+      feed: { grow: 0 },
+      barrel: { grow: 0 },
+      lens: { grow: 0 },
+      "clock-ball": { grow: share > 0 ? 0.45 + 0.55 * share : 0 },
+    };
+    for (let tuft = 1; tuft <= TUFTS; tuft++) {
+      if (tuft > Math.ceil(share * TUFTS)) pose[`clock-tuft-${String(tuft)}`] = { grow: 0 };
+    }
+    return pose;
+  }
   if (input.weapon === "lens") {
     // The glass gets a little larger with each level: the beam is wider and hotter.
     return {
+      clock: { grow: 0 },
       tank: { grow: 0 },
       nozzle: { grow: 0 },
       drum: { grow: 0 },
@@ -497,6 +564,7 @@ function gear(input: FigureInput): Pose {
     // The spray head gets wider with each level: more streams of gas come out of it.
     return {
       lens: { grow: 0 },
+      clock: { grow: 0 },
       drum: { grow: 0 },
       feed: { grow: 0 },
       barrel: { grow: 0 },
@@ -510,6 +578,7 @@ function gear(input: FigureInput): Pose {
   // The drum turns a little with each shot.
   const pose: Pose = {
     lens: { grow: 0 },
+    clock: { grow: 0 },
     tank: { grow: 0 },
     nozzle: { grow: 0 },
     drum: { turn: [0, 0, (-(ammo / full) * STONES * 2 * Math.PI) / OUTER_STONES] },

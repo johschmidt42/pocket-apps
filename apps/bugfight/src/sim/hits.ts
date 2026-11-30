@@ -1,6 +1,6 @@
-import { bodyOf, CATERPILLAR, WEAVER } from "../content/enemies.ts";
+import { bodyOf, CATERPILLAR, EARWIG, WEAVER } from "../content/enemies.ts";
 import { GAS_HITS_PER_SECOND, MUZZLE_Y, PLAYER } from "../content/tuning.ts";
-import { BURNING_GLASS, lensOf } from "../content/weapons.ts";
+import { BURNING_GLASS, DANDELION, lensOf } from "../content/weapons.ts";
 import { breakArmor, hasPlates } from "./beetles.ts";
 import { fuseIsOver, lightChain } from "./caterpillars.ts";
 import { isWrapped } from "./cocoons.ts";
@@ -106,6 +106,34 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
     if (hurt(state, enemy, damage, events)) state.enemies.splice(index, 1);
   }
   state.seeds.length = kept;
+}
+
+/**
+ * A seed of the "Pusteblume" hurts the first enemy that it touches. Then the seed is gone. A seed is soft: the closed
+ * wing covers of an earwig and the plates of a beetle take most of it. A seed goes through the web of an orb weaver:
+ * the fine fluff slips through the mesh, as the gas does.
+ */
+export function fluffHits(state: GameState, events: SimEvent[]): void {
+  let kept = 0;
+  for (const fluff of state.fluffs) {
+    const index = state.enemies.findIndex(
+      (enemy) =>
+        enemy.state !== "waiting" &&
+        touch(fluff.x, fluff.y, enemy.x, enemy.y, DANDELION.radius + targetRadiusOf(enemy)),
+    );
+    const enemy = state.enemies[index];
+    if (enemy === undefined) {
+      state.fluffs[kept] = fluff;
+      kept += 1;
+      continue;
+    }
+    events.push({ type: "fluff-hit", x: fluff.x, y: fluff.y });
+    let damage = fluff.damage;
+    if (enemy.kind === "earwig" && isArmored(enemy)) damage *= EARWIG.armorFactor;
+    if (enemy.kind === "beetle" && hasPlates(enemy)) damage *= DANDELION.plateShare;
+    if (hurt(state, enemy, damage, events)) state.enemies.splice(index, 1);
+  }
+  state.fluffs.length = kept;
 }
 
 /** The beam of the "Brennglas" ends a little over the top of the field. */

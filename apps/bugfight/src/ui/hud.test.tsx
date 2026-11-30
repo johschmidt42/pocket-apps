@@ -13,6 +13,8 @@ const FULL: HudValues = {
   seeds: 24,
   drumLocked: false,
   heat: 0,
+  clock: 30,
+  clockLocked: false,
   lensLocked: false,
   score: 0,
   special: "rocket",
@@ -73,6 +75,23 @@ it("shows the heat of the lens as a thermometer, and pulses it when the lens is 
   rerender(<Hud hud={{ ...FULL, weapon: "lens", primary: "lens", heat: 90, lensLocked: true }} />);
   expect(screen.getByRole("progressbar", { name: "Lens heat" })).toHaveClass("animate-pulse");
   expect(screen.getByText("1 Lens")).toBeVisible();
+});
+
+it("shows the seeds of the dandelion as a clock, and pulses it when the clock is bald", () => {
+  const { rerender } = render(
+    <Hud hud={{ ...FULL, weapon: "dandelion", primary: "dandelion", clock: 12 }} />,
+  );
+  const clock = screen.getByRole("img", { name: "Dandelion seeds: 12 of 30" });
+  expect(clock).not.toHaveClass("animate-pulse");
+  expect(screen.getByText("1 Fluff")).toHaveAttribute("aria-current", "true");
+  rerender(
+    <Hud
+      hud={{ ...FULL, weapon: "dandelion", primary: "dandelion", clock: 0, clockLocked: true }}
+    />,
+  );
+  expect(screen.getByRole("img", { name: "Dandelion seeds: 0 of 30" })).toHaveClass(
+    "animate-pulse",
+  );
 });
 
 it("shows the level of the fire power", () => {

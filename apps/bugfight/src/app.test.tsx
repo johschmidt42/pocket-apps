@@ -154,6 +154,16 @@ describe("bugfight", () => {
     expect(await screen.findByRole("img", { name: "Seeds: 24 of 24" })).toBeVisible();
   });
 
+  it("lets the player choose the dandelion as the primary weapon on the setup screen", async () => {
+    const { user } = setup();
+    await user.click(await screen.findByRole("button", { name: "Start" }));
+    await user.click(await screen.findByRole("radio", { name: "Dandelion" }));
+    expect(screen.getByRole("radio", { name: "Dandelion" })).toBeChecked();
+    await user.click(screen.getByRole("button", { name: "Fight!" }));
+    expect(await screen.findByRole("img", { name: "Dandelion seeds: 30 of 30" })).toBeVisible();
+    expect(screen.getByText("1 Fluff")).toBeVisible();
+  });
+
   it("lets the player choose the burning glass as the primary weapon on the setup screen", async () => {
     const { user } = setup();
     await user.click(await screen.findByRole("button", { name: "Start" }));

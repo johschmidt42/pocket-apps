@@ -9,6 +9,7 @@ import {
 } from "../content/enemies.ts";
 import { PLAYER } from "../content/tuning.ts";
 import {
+  DANDELION,
   SEED_SHOOTER,
   SPECIAL,
   type PrimaryWeapon,
@@ -50,6 +51,14 @@ export type Player = {
   shotTicks: number;
   /** The ticks since the last shot. */
   idleTicks: number;
+  /** The seeds on the clock of the "Pusteblume". */
+  clock: number;
+  /** True after the clock was empty, until it has grown back. An empty clock does not blow. */
+  clockLocked: boolean;
+  /** The next puff is possible after this number of ticks. */
+  blowTicks: number;
+  /** The ticks since the last puff. */
+  clockIdleTicks: number;
   /** The heat of the "Brennglas", from 0 (cool) to 1 (full). */
   heat: number;
   /** True after the lens was full of heat, until it is cool again. A locked lens does not burn. */
@@ -116,6 +125,27 @@ export type Beam = {
   focus: number;
   /** The ticks until the next burn. */
   burnTicks: number;
+};
+
+/** One seed of the "Pusteblume": a small seed under a parachute of hairs. It drifts and seeks a target. */
+export type Fluff = {
+  x: number;
+  y: number;
+  prevX: number;
+  prevY: number;
+  /** The speed in field units per second. Its direction is the direction of the flight. */
+  speedX: number;
+  speedY: number;
+  /** The age and the length of the life, in ticks. */
+  age: number;
+  life: number;
+  damage: number;
+  /** The largest turn to the target, in radians per second. */
+  turnRate: number;
+  /** The id of the enemy that the seed seeks. `null` while it has no target. */
+  target: number | null;
+  /** A number from 0 to 1 that is different for each seed. It gives the rhythm of the flutter and the picture. */
+  look: number;
 };
 
 /** One small cloud of gas. */
@@ -513,6 +543,8 @@ export type GameState = {
   player: Player;
   puffs: Puff[];
   seeds: Seed[];
+  /** The seeds of the "Pusteblume" in the air. */
+  fluffs: Fluff[];
   /** The beam of the "Brennglas". `null` while it does not burn. */
   beam: Beam | null;
   enemies: Enemy[];
@@ -584,6 +616,10 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE): GameState {
       drumLocked: false,
       shotTicks: 0,
       idleTicks: 0,
+      clock: DANDELION.seeds,
+      clockLocked: false,
+      blowTicks: 0,
+      clockIdleTicks: 0,
       heat: 0,
       lensLocked: false,
       burning: false,
@@ -595,6 +631,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE): GameState {
     },
     puffs: [],
     seeds: [],
+    fluffs: [],
     beam: null,
     enemies,
     drops: [],

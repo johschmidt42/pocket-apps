@@ -65,6 +65,10 @@ export type Hud = {
   drumLocked: boolean;
   /** The heat of the "Brennglas" in percent, from 0 to 100. */
   heat: number;
+  /** The seeds on the clock of the "Pusteblume". */
+  clock: number;
+  /** True while the "Pusteblume" is locked after an empty clock. */
+  clockLocked: boolean;
   /** True while the "Brennglas" is locked after a full lens. */
   lensLocked: boolean;
   /** The grains of pollen that Seven collected. */
@@ -297,6 +301,8 @@ export function createGame(
     seeds: state.player.seeds,
     drumLocked: state.player.drumLocked,
     heat: Math.round(state.player.heat * 100),
+    clock: state.player.clock,
+    clockLocked: state.player.clockLocked,
     lensLocked: state.player.lensLocked,
     score: state.score,
     special: state.player.special,

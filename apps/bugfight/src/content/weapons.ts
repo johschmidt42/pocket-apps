@@ -66,15 +66,15 @@ export function powerOf(level: number): { radius: number; damage: number } {
 }
 
 /** The weapons of the game. The player sees the weapon on Seven. */
-export type WeaponName = "lens" | "seeds" | "spray";
+export type WeaponName = "lens" | "seeds" | "dandelion" | "spray";
 
-export const WEAPONS: WeaponName[] = ["lens", "seeds", "spray"];
+export const WEAPONS: WeaponName[] = ["lens", "seeds", "dandelion", "spray"];
 
 /**
  * The primary weapons. The player chooses one of them on the setup screen: the "Brennglas" or the "Kernspucker". In
  * the game, Seven carries his primary weapon (the key 1) and the gas (the key 2).
  */
-export const PRIMARY_WEAPONS = ["lens", "seeds"] as const;
+export const PRIMARY_WEAPONS = ["lens", "seeds", "dandelion"] as const;
 export type PrimaryWeapon = (typeof PRIMARY_WEAPONS)[number];
 
 /** The other weapon of the two that Seven carries: the primary weapon and the gas. The mouse wheel changes it. */
@@ -207,3 +207,61 @@ export const SILK_BOMB = {
   /** After the cocoon tears, the enemy glides back into its path in this time: it does not jump. */
   settleSeconds: 0.5,
 };
+
+/**
+ * "Pusteblume": a dandelion clock in front of Seven. A puff blows a few of its seeds out in a fan. Each seed is a small
+ * seed under a white parachute of fine hairs. It drifts and seeks its own target: it turns slowly to the nearest enemy
+ * in front of it. One seed is weak, but there are many. Slow and soft, but it aims by itself: good against fast enemies
+ * and enemies at the side, weak against armor.
+ */
+export const DANDELION = {
+  name: "Pusteblume",
+  /** The seeds on a full clock. A puff takes the seeds that it blows. */
+  seeds: 30,
+  puffsPerSecond: 3,
+  /** An empty clock grows back in this time. Until then, the weapon is locked. */
+  growSeconds: 2.4,
+  /** A clock that is not empty starts to grow again after this time without a puff. */
+  growDelaySeconds: 0.6,
+  /** The seeds of one puff fly out in a fan: this angle between two seeds, in radians, plus a random part. */
+  fanAngle: 0.38,
+  angleSpread: 0.14,
+  /** The speed of a new seed: the puff blows it out fast. Then it slows to its drift speed. */
+  blowSpeed: 560,
+  speedSpread: 0.15,
+  /** The speed of a seed that seeks a target, and of a seed that has none. */
+  seekSpeed: 330,
+  driftSpeed: 120,
+  /** How fast a seed gets to its new speed. A higher number is faster. */
+  drag: 3.2,
+  /** The largest turn of a seed to its target, in radians per second, at level 1. */
+  turnRate: 3.4,
+  /**
+   * A seed seeks the nearest enemy in this distance that is not behind it: the angle from its direction is at most
+   * `seekAngle`, in radians.
+   */
+  seekRange: 620,
+  seekAngle: 1.9,
+  /** A seed flutters to the side, as fluff in the air: at most this speed, about this many times per second. */
+  flutter: 70,
+  flutterPerSecond: 2.2,
+  /** A seed goes away after this time. */
+  seconds: 3.2,
+  radius: 6,
+  damage: 4,
+  /** The plates of a rhinoceros beetle take only this part of the damage of a seed: fluff cannot crack a shell. */
+  plateShare: 0.5,
+};
+
+/**
+ * The seeds of one puff at a level of the fire power. Each level makes a seed stronger and turn a little faster. The
+ * levels 4, 7 and 10 add one seed to each puff, as they add a stone to a shot of the "Kernspucker".
+ */
+export function dandelionOf(level: number): { count: number; damage: number; turnRate: number } {
+  const steps = levelOf(level) - 1;
+  return {
+    count: 3 + Math.floor(steps / 3),
+    damage: DANDELION.damage * (1 + 0.15 * steps),
+    turnRate: DANDELION.turnRate * (1 + 0.05 * steps),
+  };
+}

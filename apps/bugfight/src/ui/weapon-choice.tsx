@@ -21,7 +21,7 @@ export function WeaponChoice({
       labelIcon={<MouseButton side="left" className="h-[1.6cqw]" />}
       choices={PRIMARY_WEAPONS}
       names={texts.weaponNames}
-      columns={2}
+      columns={3}
       value={weapon}
       onChange={onChange}
     />

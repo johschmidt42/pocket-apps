@@ -450,12 +450,27 @@ Gas is different from a bullet. This makes Bugfight its own game:
 
 The user asked to choose the primary weapon at the start, as the enemies: the burning glass or the "Kernspucker", with a turning picture of the weapon.
 
-- **The setup screen** has a row "Weapon" ("Waffe") between the location and the enemies: "Burning Glass" ("Brennglas") and "Seed Spitter" ("Kernspucker"). The "Kernspucker" is the default (the user's wish).
+- **The setup screen** has a row "Weapon" ("Waffe") between the location and the enemies: "Burning Glass" ("Brennglas"), "Seed Spitter" ("Kernspucker") and, since 15.0, "Dandelion" ("Pusteblume"). The "Kernspucker" is the default (the user's wish).
 - **A real choice:** in the game, Seven carries two weapons: his primary weapon on the key 1, and the gas on the key 2. The mouse wheel changes between the two. The other primary weapon stays at home. The cockpit shows "1 Lens · 2 Gas" or "1 Seeds · 2 Gas". The controls say "Wheel, 1 or 2".
 - **The weapon on a stand:** on the setup screen, the chosen weapon turns slowly under the panel, in the place of Seven: the glass in its brass ring on its arm, or the revolver drum with its stones and its barrel. They are the same parts as on Seven (`LENS` and `DRUM` in `src/models/seven.ts`, the figures in `src/models/armory.ts`). The view (`src/render/armory-view.ts`) puts the middle of the weapon in the middle of the turn, tilts it a little to the camera, and turns it once in about 7 seconds. A new choice pops in, as the enemies do.
 - **The panel** is 50 units of the field width wide since 13.0, and the enemies have 4 columns: thus the panel has room for the new row, and the weapon has room under it.
 - **The game** keeps the choice for the next games. Each game starts with the primary weapon. The address option `?weapon=lens` chooses the burning glass. With `?weapon=spray`, each game starts with the gas, and the primary weapon is the "Kernspucker".
 - **The bot** takes the gas for an earwig with armor, its primary weapon for a beetle, a bombardier, a stink bug, a nest and an orb weaver, and else the weapon of the start. It wins each wave with each primary weapon.
+
+### The dandelion (built in version 15.0)
+
+The user chose the dandelion ("Pusteblume") as a third primary weapon from four ideas. A subagent began it and stopped on a refused tool call; the lead built it from its numbers.
+
+- **The idea:** Seven blows a dandelion clock. Each seed is a small seed under a white parachute of fine hairs. It drifts and seeks its own target. One seed is weak, but there are many. Slow and soft, but it aims by itself: good against fast enemies (wasps) and enemies at the side, weak against armor.
+- **The clock:** 30 seeds. A puff blows 3 of them in a fan (0.38 radians between two seeds), 3 puffs per second. An empty clock locks the weapon until it has grown back (2.4 seconds), as the drum does. A clock that is not empty grows again after 0.6 second without a puff.
+- **The flight:** a seed starts fast (560 units per second) and slows to its seek speed (330) or, with no target, to a drift (120). It seeks the nearest enemy within 620 units that is not behind it (at most 1.9 radians off its heading), and turns to it by at most 3.4 radians per second. It flutters to the side. It lives 3.2 seconds. Each seed finds its own target, so a puff often spreads over a group.
+- **The damage:** 4 per seed. The closed covers of an earwig take 2/3 of it (as for a stone), the plates of a rhino beetle take half of it. A seed goes through the web of an orb weaver: the fine fluff slips through the mesh, as the gas does.
+- **The levels:** each level makes a seed 15 % stronger and turn 5 % faster. The levels 4, 7 and 10 add a seed to each puff, as they add a stone to a shot. The words of a new level are "More fluff" or "Stronger fluff" ("Mehr Flugsamen", "Stärkere Flugsamen"), and the stripes of these levels are taller.
+- **On Seven:** a white ball on a green stalk in front of his head (`CLOCK_PART` in `src/models/seven.ts`). The ball gets smaller and loses its tufts while the clock loses its seeds. A bald clock shows only its green head. The stand of the setup screen shows the same clock.
+- **The seeds in the air:** one instanced mesh with a shader (`src/render/fluff-view.ts`): a small brown seed, a thin stalk and a half circle of fine white hairs, turned along the flight. A hit and a bald clock throw soft white hairs (`src/render/effects.ts`).
+- **The cockpit:** a round gauge with the green head and one hair with a white tuft for each seed (`src/ui/clock-gauge.tsx`). The key list says "1 Fluff · 2 Gas" ("1 Puste · 2 Gas").
+- **The bot** wins each wave with the dandelion as its start weapon. The rocket play test runs without it: the seeds thin out the block of ants, and the bot meets fewer close groups.
+- Logic: `src/sim/dandelion.ts` (`blow()`, `moveFluffs()`) and `fluffHits()` in `src/sim/hits.ts`.
 
 ### The burning glass (built in version 13.0)
 
@@ -788,7 +803,7 @@ Tools:
 | `pnpm check`                 | Typecheck, lint, format check and unit tests of the repository.                  |
 | `pnpm e2e`                   | Build all apps and run the browser tests. `e2e/bugfight.spec.ts` tests the game. |
 
-Options in the address: `?debug` opens the debug panel, `?hit` shows the hit areas, `?level=5` sets the level of the fire power, `?weapon=spray` (or `lens`, `seeds`) starts with that weapon, `?spots=1` sets the spots of Seven, `?rows=1` makes the block of ants smaller, `?enemies=mosquitoes` (or `ants`, `caterpillars`, `earwigs`, `beetles`, `bombardiers`, `stinkbugs`, `wasps`, `weavers`, `all`) chooses the enemies, `?scene=pond` (or `garden`, `sunflowers`, `night`) chooses the scene, `?special=silk` (or `rocket`) chooses the special weapon, `?bot` lets the bot play.
+Options in the address: `?debug` opens the debug panel, `?hit` shows the hit areas, `?level=5` sets the level of the fire power, `?weapon=spray` (or `lens`, `seeds`, `dandelion`) starts with that weapon, `?spots=1` sets the spots of Seven, `?rows=1` makes the block of ants smaller, `?enemies=mosquitoes` (or `ants`, `caterpillars`, `earwigs`, `beetles`, `bombardiers`, `stinkbugs`, `wasps`, `weavers`, `all`) chooses the enemies, `?scene=pond` (or `garden`, `sunflowers`, `night`) chooses the scene, `?special=silk` (or `rocket`) chooses the special weapon, `?bot` lets the bot play.
 
 The model viewer, the frames tool (`tools/frames.mjs`) and the balance tool (`tools/balance.ts`) are on the branch `prototype/bugfight`, in `prototypes/bugfight/`. Its `DESIGN.md` says how to run them.
 

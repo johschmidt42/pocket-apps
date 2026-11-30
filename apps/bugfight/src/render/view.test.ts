@@ -999,7 +999,7 @@ describe("the picture of the game", () => {
     const { view, scene } = createView();
     const state = createState();
     const setupMoment = (
-      primary: "lens" | "seeds" | undefined,
+      primary: "lens" | "seeds" | "dandelion" | undefined,
       seconds: number,
       special: "rocket" | "silk" = "rocket",
     ) => {
@@ -1036,6 +1036,8 @@ describe("the picture of the game", () => {
     expect(armory.children).toHaveLength(2);
     expect(armory.getObjectByName("drum")).toBeDefined();
     expect(armory.getObjectByName("feed")).toBeDefined();
+    setupMoment("dandelion", 0.1);
+    expect(armory.getObjectByName("clock-ball")).toBeDefined();
     expect(armory.getObjectByName("lens-glass")).toBeUndefined();
     // The other special weapon: the ball of silk with the teal band.
     setupMoment("seeds", 0.1, "silk");
@@ -1047,6 +1049,43 @@ describe("the picture of the game", () => {
     setupMoment(undefined, 0.1);
     expect(armory.children).toHaveLength(0);
     expect(visible(scene.getObjectByName("tank"))).toBe(true);
+    view.dispose();
+  });
+
+  it("shows the dandelion: its clock on Seven, balder with fewer seeds, its seeds in the air, and soft puffs", () => {
+    const { view, scene } = createView();
+    const state = createState();
+    state.player.primary = "dandelion";
+    state.player.weapon = "dandelion";
+    show(view, state, 0.05);
+    const figure = seven(scene);
+    expect(figure.getObjectByName("clock")!.scale.x).toBe(1);
+    expect(figure.getObjectByName("drum")!.scale.x).toBe(0);
+    const full = figure.getObjectByName("clock-ball")!.scale.x;
+    state.player.clock = 6;
+    show(view, state, 0.05);
+    expect(figure.getObjectByName("clock-ball")!.scale.x).toBeLessThan(full);
+    expect(figure.getObjectByName("clock-tuft-16")!.scale.x).toBe(0);
+    // A bald clock shows only its green head.
+    state.player.clock = 0;
+    show(view, state, 0.05);
+    expect(figure.getObjectByName("clock-ball")!.scale.x).toBe(0);
+
+    // The seeds in the air: one square for each, turned to its flight.
+    const seed = { x: 10, y: 20, prevX: 10, prevY: 20, speedX: 0, speedY: 300 };
+    const fluff = { ...seed, age: 10, life: 100, damage: 4, turnRate: 3, target: null, look: 0.2 };
+    state.fluffs.push(fluff, { ...fluff, x: -30, speedX: 300, speedY: 0 });
+    show(view, state, 0.05);
+    expect(instanced(scene, "fluff").count).toBe(2);
+
+    // A hit and a bald clock make soft white puffs.
+    const before = instanced(scene, "fade").count;
+    show(view, state, 0.01, [
+      { type: "fluff-hit", x: 0, y: 0 },
+      { type: "clock-empty" },
+      { type: "fluff-blown" },
+    ]);
+    expect(instanced(scene, "fade").count).toBeGreaterThan(before + 10);
     view.dispose();
   });
 

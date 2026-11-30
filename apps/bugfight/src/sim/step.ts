@@ -3,8 +3,9 @@ import { moveDrops, moveEnemies } from "./enemies.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD } from "./field.ts";
 import { movePuffs, spray } from "./gas.ts";
-import { beamHits, blastHits, checkWon, gasHits, playerHits, seedHits } from "./hits.ts";
+import { beamHits, blastHits, checkWon, fluffHits, gasHits, playerHits, seedHits } from "./hits.ts";
 import { heatLens } from "./lens.ts";
+import { blow, moveFluffs } from "./dandelion.ts";
 import type { Input } from "./input.ts";
 import { moveLoot } from "./loot.ts";
 import { moveSeeds, shoot } from "./seeds.ts";
@@ -37,11 +38,13 @@ export function step(state: GameState, input: Input): SimEvent[] {
   }
   movePuffs(state);
   moveSeeds(state);
+  moveFluffs(state);
   // The weapon that Seven does not use fills again in this time.
   const fires = alive && input.fire;
   spray(state, fires && player.weapon === "spray", events);
   shoot(state, fires && player.weapon === "seeds", events);
   heatLens(state, fires && player.weapon === "lens", events);
+  blow(state, fires && player.weapon === "dandelion", events);
   moveSpecials(state);
   fireSpecial(state, alive && input.special, events);
   moveCocoons(state, events);
@@ -50,6 +53,7 @@ export function step(state: GameState, input: Input): SimEvent[] {
   moveStink(state, events);
   gasHits(state, events);
   seedHits(state, events);
+  fluffHits(state, events);
   beamHits(state, events);
   // A rocket can kill a caterpillar: its burst comes in the same tick.
   specialHits(state, events);
