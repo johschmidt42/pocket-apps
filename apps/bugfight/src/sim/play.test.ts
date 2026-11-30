@@ -119,6 +119,22 @@ test.each(WEAPON_SEEDS)(
   },
 );
 
+test.each(WEAPON_SEEDS)(
+  "the bot wins against the orb weavers with $weapon (seed $seed): it opens their webs and gets out of each bite",
+  ({ weapon, seed }) => {
+    const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.weavers);
+    expect(state.over).toBe("won");
+    expect(state.player.spots).toBeGreaterThan(4);
+    expect(seconds).toBeGreaterThan(8);
+    expect(seconds).toBeLessThan(120);
+  },
+);
+
+test("a player that does nothing loses against the orb weavers: they bite him, and the ants spit", () => {
+  const { state } = play(1, () => NO_INPUT, 600, "seeds", WAVES.weavers);
+  expect(state.over).toBe("lost");
+});
+
 test("a player that does nothing loses against the stink bugs: the clouds take his spots", () => {
   const { state } = play(1, () => NO_INPUT, 300, "seeds", WAVES.stinkbugs);
   expect(state.over).toBe("lost");

@@ -19,6 +19,7 @@ import type {
   Stinkbug,
   Nest,
   Wasp,
+  Weaver,
 } from "../sim/state.ts";
 import { isHunting } from "../sim/wasps.ts";
 import { createFigureView, type FigureView } from "./figure-view.ts";
@@ -94,6 +95,18 @@ const WASP_MOTION: Record<Wasp["state"], string> = {
   hunting: "hunt",
   looping: "hunt",
 };
+const WEAVER_MOTION: Record<Weaver["state"], string> = {
+  waiting: "lower",
+  lowering: "lower",
+  spinning: "spin",
+  sitting: "sit",
+  threatening: "threat",
+  dropping: "bite",
+  biting: "bite",
+  climbing: "climb",
+  running: "spin",
+  mending: "mend",
+};
 /** These motions show an attack. A hit in the gas must not hide them. */
 const ATTACK_MOTIONS = new Set([
   "spit",
@@ -112,6 +125,8 @@ const ATTACK_MOTIONS = new Set([
   "emerge",
   "buzz",
   "hunt",
+  "threat",
+  "bite",
 ]);
 /**
  * An enemy that the player sees from above turns to its direction with this speed, in radians per second.
@@ -119,7 +134,7 @@ const ATTACK_MOTIONS = new Set([
  */
 const TURN_SPEED = 9;
 /** The enemies that the player sees from above. The view turns them to their direction. */
-type SeenFromAbove = Mosquito | Earwig | Beetle | Bombardier | Stinkbug | Wasp;
+type SeenFromAbove = Mosquito | Earwig | Beetle | Bombardier | Stinkbug | Wasp | Weaver;
 const isSeenFromAbove = (enemy: Enemy): enemy is SeenFromAbove =>
   SEEN_FROM_ABOVE.includes(enemy.kind);
 /** True if the enemy is in an attack. Then its direction is fixed, and the view shows it at once. */
@@ -139,6 +154,10 @@ function attacks(enemy: SeenFromAbove): boolean {
     case "wasp":
       // Its direction is its flight: the figure follows its curve at once.
       return isHunting(enemy);
+    case "weaver":
+      // On its thread and on its web, it runs fast: the figure follows its way at once. In its hub, it turns slowly to
+      // Seven.
+      return enemy.state !== "sitting" && enemy.state !== "mending";
   }
 }
 /** The motion "spit" can start in this number of ticks after the sim began the spit. */
@@ -173,6 +192,8 @@ function motionOf(enemy: Enemy): string {
       return NEST_MOTION[enemy.state];
     case "wasp":
       return WASP_MOTION[enemy.state];
+    case "weaver":
+      return WEAVER_MOTION[enemy.state];
   }
 }
 

@@ -10,11 +10,13 @@ import { addMosquitoes, moveMosquito, startMosquitoAttacks } from "./mosquitoes.
 import { addStinkbugs, moveStinkbug, startStinkbugAttacks } from "./stinkbugs.ts";
 import type { Enemy, GameState } from "./state.ts";
 import { addNests, addWasps, moveNest, moveWasp, startWaspAttacks } from "./wasps.ts";
+import { addWeavers, moveWeaver, startWeaverAttacks } from "./weavers.ts";
 
 /**
  * All enemies together. Each kind of enemy has its own file with its start and its moves:
- * `ants.ts`, `mosquitoes.ts`, `caterpillars.ts`, `earwigs.ts`, `beetles.ts`, `bombardiers.ts`, `stinkbugs.ts` and
- * `wasps.ts` (the wasps and their nests). This file only calls them.
+ * `ants.ts`, `mosquitoes.ts`, `caterpillars.ts`, `earwigs.ts`, `beetles.ts`, `bombardiers.ts`, `stinkbugs.ts`,
+ * `wasps.ts` (the wasps and their nests) and `weavers.ts` (the orb weavers; their webs are in `webs.ts`). This file only
+ * calls them.
  */
 
 /** The enemies of a wave at the start: all wait out of the field. */
@@ -30,13 +32,14 @@ export function createEnemies(wave: Wave): Enemy[] {
   // The nests come before the wasps: a wasp needs the id of its nest.
   addNests(wave, enemies);
   addWasps(wave, enemies);
+  addWeavers(wave, enemies);
   return enemies;
 }
 
 /**
  * Moves each enemy for one tick. Ants in the formation spit, squads of mosquitoes attack, caterpillars drift
  * down, earwigs sweep across the field, beetles ram, bombardiers shoot, stink bugs lob stink bombs, nests hatch
- * wasps, and wasps hunt.
+ * wasps, wasps hunt, and weavers spin, bite and mend.
  */
 export function moveEnemies(state: GameState, events: SimEvent[]): void {
   startMosquitoAttacks(state);
@@ -45,6 +48,7 @@ export function moveEnemies(state: GameState, events: SimEvent[]): void {
   startBombardierAttacks(state);
   startStinkbugAttacks(state);
   startWaspAttacks(state);
+  startWeaverAttacks(state);
   for (const enemy of state.enemies) {
     enemy.prevX = enemy.x;
     enemy.prevY = enemy.y;
@@ -76,6 +80,9 @@ export function moveEnemies(state: GameState, events: SimEvent[]): void {
         break;
       case "wasp":
         moveWasp(state, enemy);
+        break;
+      case "weaver":
+        moveWeaver(state, enemy, events);
         break;
     }
   }

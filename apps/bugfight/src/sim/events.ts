@@ -25,6 +25,12 @@ export type SimEvent =
   | { type: "stink-cloud"; x: number; y: number; radius: number }
   /** A wasp crawled out of the hole of its nest, here. */
   | { type: "wasp-hatched"; x: number; y: number }
+  /** A stone of Seven stuck in the web of the weaver `id`, here. The web shakes. */
+  | { type: "web-hit"; id: number; x: number; y: number }
+  /** A cell of the web of the weaver `id` tore open, here: a hole. */
+  | { type: "web-torn"; id: number; cell: number; x: number; y: number }
+  /** The weaver `id` mended a cell of its web, here. */
+  | { type: "web-mended"; id: number; cell: number; x: number; y: number }
   /** A plate of the armor of a beetle broke off. */
   | { type: "armor-broke"; id: number; x: number; y: number }
   /** A cherry stone hit the closed wing covers of an earwig, here. They took most of its force. */

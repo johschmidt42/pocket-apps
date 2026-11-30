@@ -69,6 +69,43 @@ const WASP_SPLINTERS: Burst = {
   ...ANT_SPLINTERS,
   colors: [new Color("#ffc61a"), new Color("#1c1a20"), new Color("#f7e6b4")],
 };
+/** The splinters of a dead orb weaver: its rust brown back body, its pale cross and its dark legs. */
+const WEAVER_SPLINTERS: Burst = {
+  ...ANT_SPLINTERS,
+  count: 16,
+  colors: [new Color("#8a4b26"), new Color("#f3e6c4"), new Color("#24140d")],
+};
+/** The colors of silk: pale silver and white. They do not glow: silk is no loot. */
+const SILK = [new Color("#e4e9ec"), new Color("#c9d0d6"), new Color("#ffffff")];
+/** A stone sticks in a web: a few fine flecks of silk. */
+const SILK_FLECKS: Burst = {
+  count: 3,
+  colors: SILK,
+  slowest: 30,
+  fastest: 140,
+  size: 2.5,
+  seconds: 0.35,
+  fall: 200,
+};
+/** A cell of a web tears open: shreds of silk flutter down, and the stones in it fall. */
+const SILK_SHREDS: Burst = {
+  count: 14,
+  colors: SILK,
+  slowest: 40,
+  fastest: 220,
+  size: 3.5,
+  seconds: 0.9,
+  fall: 220,
+};
+/** A weaver mended a hole: a short shine of fresh silk. */
+const FRESH_SILK: Burst = {
+  count: 6,
+  colors: [glow("#f4f8ff"), new Color("#ffffff")],
+  slowest: 20,
+  fastest: 90,
+  size: 2.5,
+  seconds: 0.4,
+};
 /** The colors of the paper of a wasp nest: grey, light and dark. */
 const PAPER = [new Color("#b9b3a6"), new Color("#d3cdbf"), new Color("#8c8576")];
 /** A wasp nest breaks: a big burst of paper scraps that flutter down slowly. */
@@ -91,6 +128,7 @@ const SPLINTERS: Record<EnemyKindName, Burst> = {
   stinkbug: STINKBUG_SPLINTERS,
   nest: NEST_BURST,
   wasp: WASP_SPLINTERS,
+  weaver: WEAVER_SPLINTERS,
 };
 /** A weapon hits a wasp nest: some scraps of paper fly off and flutter down. */
 const PAPER_SCRAPS: Burst = {
@@ -344,7 +382,7 @@ const SMOKE: Burst = {
  */
 function burnBeam(state: GameState, particles: Particles, time: number, seconds: number): void {
   const { beam } = state;
-  if (beam?.target == null) return;
+  if (beam === null || (beam.target === null && beam.webCell === null)) return;
   const rate = BEAM_SPARKS_PER_SECOND * (0.3 + 0.7 * beam.focus);
   const count = puffsIn(time, seconds, rate);
   for (let index = 0; index < count; index++) {
@@ -459,6 +497,15 @@ export function createEffects(seed: number): Effects {
               fastest: 60 + event.radius * 1.6,
               size: 9,
             });
+            break;
+          case "web-hit":
+            particles.burst(event.x, event.y, SILK_FLECKS);
+            break;
+          case "web-torn":
+            particles.burst(event.x, event.y, SILK_SHREDS);
+            break;
+          case "web-mended":
+            particles.burst(event.x, event.y, FRESH_SILK);
             break;
           case "seed-shot":
             particles.burst(player.x, player.y + MUZZLE_Y, MUZZLE_FLASH);

@@ -9,6 +9,7 @@ import type { Input } from "./input.ts";
 import { dodgeWasps, leaveSwarm } from "./bot-wasps.ts";
 import type { Enemy, GameState } from "./state.ts";
 import { harmDistanceOf } from "./stink.ts";
+import { isBiting } from "./weavers.ts";
 
 /** The speed of the bot in field units per second. A person with a mouse is much faster. */
 const SPEED = 700;
@@ -30,14 +31,16 @@ const BEETLE_DISTANCE = 150;
 const STINK_MARGIN = 45;
 /** In the stink, the bot looks for a way out in this many directions. */
 const DIRECTIONS = 16;
+/** The bot keeps this far to the side of the place where a weaver bites. */
+const BITE_KEEP = 110;
 /** In the stink, the bot keeps this far from the edges of the field, and this far from the body of an enemy. */
 const EDGE_KEEP = 70;
 const BODY_KEEP = 100;
 
 /**
  * The weapon for a target. The armor of an earwig takes most of the force of a stone or the heat of the lens: for it,
- * the bot takes the gas. For a beetle, a bombardier, a stink bug and a nest, it takes its primary weapon. Else it keeps
- * its own weapon (the weapon at the start).
+ * the bot takes the gas. For a beetle, a bombardier, a stink bug, a nest and an orb weaver, it takes its primary weapon.
+ * Else it keeps its own weapon (the weapon at the start).
  */
 function weaponFor(target: Enemy | undefined, own: WeaponName, primary: WeaponName): WeaponName {
   if (target?.kind === "earwig" && isArmored(target)) return "spray";
@@ -49,6 +52,9 @@ function weaponFor(target: Enemy | undefined, own: WeaponName, primary: WeaponNa
   if (target?.kind === "bombardier" || target?.kind === "stinkbug") return primary;
   // A nest has many hit points: the gas is weak against one hard enemy.
   if (target?.kind === "nest") return primary;
+  // A weaver sits behind its web: the stones and the beam open a hole in the web. The gas reaches it only from near,
+  // where it bites.
+  if (target?.kind === "weaver") return primary;
   return own;
 }
 
@@ -57,7 +63,8 @@ function weaponFor(target: Enemy | undefined, own: WeaponName, primary: WeaponNa
  * and the address `?bot` lets it play in the browser.
  * It flies under the nearest enemy, sprays in bursts, and moves away from drops, from the path of a mosquito or
  * a beetle, from a caterpillar that swells, from the line of an earwig and from the stink clouds. It gets away from the
- * wasps (see `bot-wasps.ts`). It changes the weapon for some kinds of enemies (see `weaponFor()`).
+ * wasps (see `bot-wasps.ts`) and from the bite of an orb weaver. It changes the weapon for some kinds of enemies (see
+ * `weaponFor()`). While an orb weaver lives, it is the target: the bot shoots a hole into the web under it.
  */
 export function createBot(): (state: GameState) => Input {
   /** True while the bot waits for the tank. */
@@ -71,9 +78,10 @@ export function createBot(): (state: GameState) => Input {
     if (player.pressure > 0.7) resting = false;
 
     // The bot does not follow an earwig that sweeps across the field: it only gets out of its line.
-    const targets = state.enemies.filter(
-      (enemy) => enemy.state !== "waiting" && !isOpenEarwig(enemy),
-    );
+    const all = state.enemies.filter((enemy) => enemy.state !== "waiting" && !isOpenEarwig(enemy));
+    // The weavers first: their webs protect the others. The bot does not follow a weaver that bites.
+    const weavers = all.filter((enemy) => enemy.kind === "weaver" && !isBiting(enemy));
+    const targets = weavers.length > 0 ? weavers : all;
     let wantX = player.x;
     let wantY = HEIGHT;
     let nearest = Infinity;
@@ -179,6 +187,18 @@ export function createBot(): (state: GameState) => Input {
       if (passed || Math.abs(player.y - enemy.y) > DODGE_STEP + 30) continue;
       const roomBelow = enemy.y - DODGE_STEP > -FIELD.height / 2 + 60;
       wantY = enemy.y + (roomBelow ? -DODGE_STEP : DODGE_STEP);
+    }
+
+    // An orb weaver that raises its front legs, drops or bites: keep to the side of its target.
+    for (const enemy of state.enemies) {
+      if (!isBiting(enemy)) continue;
+      const bottom = enemy.state === "biting" ? enemy : { x: enemy.targetX, y: enemy.targetY };
+      if (Math.abs(player.x - bottom.x) >= BITE_KEEP || Math.abs(player.y - bottom.y) > 150)
+        continue;
+      // To the side that has more room.
+      const side = bottom.x > 0 ? -1 : 1;
+      wantX = bottom.x + side * (BITE_KEEP + 40);
+      wantY = player.y;
     }
 
     const away = awayFromStink(state, wantX, wantY);

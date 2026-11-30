@@ -1,5 +1,5 @@
 import { BufferGeometry, Group, LineBasicMaterial, LineLoop, Vector3 } from "three";
-import { bodyOf, STINK, STINKBUG } from "../content/enemies.ts";
+import { bodyOf, STINK, STINKBUG, WEAVER } from "../content/enemies.ts";
 import { FIELD } from "../sim/field.ts";
 import { PLAYER_HIT_RADIUS, PLAYER_MARGIN, type GameState } from "../sim/state.ts";
 import { LAYER } from "./stage.ts";
@@ -79,6 +79,24 @@ export function createDebugOverlay(): DebugOverlay {
   const showSeeds = circles("#9dff5a");
   const showLoot = circles("#ffcf3a");
   const showStink = circles("#c9d145");
+  // The webs: an ellipse for each finished web. The stones stick in it.
+  const webMaterial = line("#e4e9ec");
+  const webLoops: LineLoop[] = [];
+  const showWebs = (webs: GameState["webs"]) => {
+    while (webLoops.length < webs.length) {
+      const loop = new LineLoop(circleGeometry, webMaterial);
+      webLoops.push(loop);
+      object.add(loop);
+    }
+    webLoops.forEach((loop, index) => {
+      const web = webs[index];
+      loop.visible = web !== undefined && web.built >= 1;
+      if (web === undefined) return;
+      loop.position.set(web.x, web.y, 0);
+      loop.rotation.z = web.tilt;
+      loop.scale.set(WEAVER.webHalfWidth, WEAVER.webHalfHeight, 1);
+    });
+  };
   // The center of Seven cannot leave this rectangle.
   object.add(new LineLoop(limitGeometry, line("#ffffff", 0.6)));
 
@@ -102,6 +120,7 @@ export function createDebugOverlay(): DebugOverlay {
         ...state.clouds.map((cloud) => ({ ...cloud, radius: cloud.radius * STINK.harmPart })),
         ...state.stinkBombs.map((bomb) => ({ ...bomb, radius: STINKBUG.bombRadius })),
       ]);
+      showWebs(state.webs);
     },
     dispose() {
       for (const material of materials) material.dispose();

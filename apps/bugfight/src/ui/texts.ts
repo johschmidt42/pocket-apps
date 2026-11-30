@@ -49,6 +49,7 @@ const ENGLISH = {
   enemyBombardiers: "Bombardiers",
   enemyStinkbugs: "Stink Bugs",
   enemyWasps: "Wasps",
+  enemyWeavers: "Orb Weavers",
   enemyAll: "All",
   figures: "Figures",
   figureMotion: "Motion",
@@ -72,6 +73,7 @@ const ENGLISH = {
     stinkbug: "Stink Bug",
     wasp: "Wasp",
     nest: "Wasp Nest",
+    weaver: "Orb Weaver",
   }),
   /** What each figure does, in one or two sentences. */
   figureInfos: names({
@@ -91,6 +93,8 @@ const ENGLISH = {
       "Pumps itself up and lobs stink bombs at Seven. Its clouds stay. Even dead, it leaves a big cloud.",
     wasp: "Swarms around its nest. It buzzes, then hunts Seven on a curve. A hook to the side makes it fly past.",
     nest: "Paper in layers. A wasp crawls out every few seconds. Break it, and its wasps go into a rage.",
+    weaver:
+      "Spins a web that catches your stones. When you are under it, it drops and bites. It mends each hole, and then it is open to hits.",
   }),
   /** The name of each motion of the figures. */
   motionNames: names({
@@ -127,6 +131,13 @@ const ENGLISH = {
     buzz: "Buzz",
     hunt: "Hunt",
     rage: "Rage",
+    sit: "Sit",
+    lower: "Descend",
+    spin: "Spin",
+    threat: "Threat",
+    bite: "Bite",
+    climb: "Climb",
+    mend: "Mend",
     hit: "Hit",
     death: "Death",
   }),
@@ -206,6 +217,7 @@ const GERMAN: Texts = {
   enemyBombardiers: "Bombardierkäfer",
   enemyStinkbugs: "Stinkwanzen",
   enemyWasps: "Wespen",
+  enemyWeavers: "Kreuzspinnen",
   enemyAll: "Alle",
   figures: "Figuren",
   figureMotion: "Bewegung",
@@ -227,6 +239,7 @@ const GERMAN: Texts = {
     stinkbug: "Stinkwanze",
     wasp: "Wespe",
     nest: "Wespennest",
+    weaver: "Kreuzspinne",
   },
   figureInfos: {
     seven:
@@ -247,6 +260,8 @@ const GERMAN: Texts = {
       "Pumpt sich auf und wirft Stinkbomben auf Seven. Ihre Wolken bleiben. Noch tot hinterlässt sie eine große Wolke.",
     wasp: "Schwärmt um ihr Nest. Sie summt und jagt Seven dann im Bogen. Ein Haken zur Seite lässt sie vorbeifliegen.",
     nest: "Papier in Schichten. Alle paar Sekunden kriecht eine Wespe heraus. Zerstörst du es, werden seine Wespen rasend.",
+    weaver:
+      "Spinnt ein Netz, das deine Kerne fängt. Bist du unter ihr, lässt sie sich fallen und beißt. Sie flickt jedes Loch, und dann ist sie offen für Treffer.",
   },
   motionNames: {
     hover: "Schweben",
@@ -282,6 +297,13 @@ const GERMAN: Texts = {
     buzz: "Summen",
     hunt: "Jagen",
     rage: "Wut",
+    sit: "Sitzen",
+    lower: "Abseilen",
+    spin: "Spinnen",
+    threat: "Drohen",
+    bite: "Beißen",
+    climb: "Klettern",
+    mend: "Flicken",
     hit: "Treffer",
     death: "Tod",
   },

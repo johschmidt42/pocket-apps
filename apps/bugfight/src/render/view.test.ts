@@ -9,7 +9,7 @@ import type {
   ShaderMaterial,
 } from "three";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { BEETLE, NEST, type EnemyKindName } from "../content/enemies.ts";
+import { BEETLE, NEST, WEAVER, type EnemyKindName } from "../content/enemies.ts";
 import type { SceneName } from "../content/scenes.ts";
 import { WAVES } from "../content/waves.ts";
 import { createBot } from "../sim/bot.ts";
@@ -27,12 +27,14 @@ import {
   type Stinkbug,
   type Nest,
   type Wasp,
+  type Weaver,
 } from "../sim/state.ts";
 import { ant } from "../models/ant.ts";
 import { beetle } from "../models/beetle.ts";
 import { bombardier } from "../models/bombardier.ts";
 import type { Figure } from "../models/model.ts";
 import { step } from "../sim/step.ts";
+import { cellAt } from "../sim/webs.ts";
 import { webglViewFactory, type View } from "./view.ts";
 
 // jsdom has no WebGL. These fakes replace only the parts that talk to the GPU:
@@ -655,6 +657,114 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
+  it("spins the webs thread by thread, shakes them, keeps the stones, tears them, and lets them fall", () => {
+    const { view, scene } = createView();
+    const state = createState(1, { ...WAVES.weavers, rows: 0 });
+    state.player.immortal = true;
+    state.player.x = -760;
+    const weaver = state.enemies.find((enemy): enemy is Weaver => enemy.kind === "weaver")!;
+    state.enemies = [weaver];
+    const threads = scene.getObjectByName("threads") as Mesh;
+    const stones = scene.getObjectByName("stuck-stones") as InstancedMesh;
+    /** The number of pieces of thread in the picture. */
+    const pieces = () => threads.geometry.drawRange.count / 6;
+    const run = (done: () => boolean) => {
+      while (!done()) step(state, NO_INPUT);
+      show(view, state, 0.05);
+    };
+
+    // It hangs on a thread from the top edge while it lowers itself.
+    run(() => weaver.state === "lowering");
+    expect(pieces()).toBeGreaterThan(0);
+    // The threads appear while it spins.
+    run(() => weaver.state === "spinning" && state.webs[0]!.built > 0.3);
+    const half = pieces();
+    run(() => weaver.state === "sitting");
+    const whole = pieces();
+    expect(whole).toBeGreaterThan(half + 50);
+    expect(figures(scene).find((one) => one.getObjectByName("folium"))).toBeDefined();
+
+    // A stone sticks in the web, and the web shakes.
+    const web = state.webs[0]!;
+    const hit = { x: web.x + 30, y: web.y - 40 };
+    show(view, state, 0.05, [{ type: "web-hit", id: web.id, ...hit }]);
+    expect(stones.count).toBe(1);
+    show(view, state, 1);
+    expect(stones.count).toBe(1);
+
+    // The beam burns a cell: the threads near the hot spot glow.
+    state.beam = {
+      x: hit.x,
+      fromY: -300,
+      toY: hit.y,
+      halfWidth: 3,
+      target: null,
+      webCell: { web: web.id, cell: cellAt(web, hit.x) },
+      focus: 0.5,
+      burnTicks: 3,
+    };
+    show(view, state, 0.1);
+    state.beam = null;
+
+    // The cell tears open: it loses its threads, and its stone falls out.
+    const cell = cellAt(web, hit.x);
+    web.cells[cell] = { strength: 0, open: true };
+    show(view, state, 0.05, [{ type: "web-torn", id: web.id, cell, ...hit }]);
+    const torn = pieces();
+    expect(torn).toBeLessThan(whole - 20);
+    show(view, state, 1);
+    expect(stones.count).toBe(0);
+    // While the weaver mends it, the threads grow back.
+    web.cells[cell] = { strength: 0.6, open: true };
+    show(view, state, 0.05);
+    const mending = pieces();
+    expect(mending).toBeGreaterThan(torn + 10);
+    expect(mending).toBeLessThan(whole);
+
+    // It drops for a bite: it hangs on a thread from its hub.
+    weaver.state = "biting";
+    weaver.y = -300;
+    show(view, state, 0.05);
+    expect(pieces()).toBe(mending + 1);
+
+    // An event of a web that the picture does not know changes nothing.
+    show(view, state, 0.05, [{ type: "web-hit", id: 999, x: 0, y: 0 }]);
+    // The weaver dies: its web falls with its stones, and fades.
+    show(view, state, 0.05, [{ type: "web-hit", id: web.id, ...hit }]);
+    state.enemies = [];
+    state.webs = [];
+    show(view, state, 0.05);
+    expect(pieces()).toBeGreaterThan(100);
+    expect(stones.count).toBe(1);
+    show(view, state, 1.2);
+    expect(pieces()).toBe(0);
+    expect(stones.count).toBe(0);
+    view.reset();
+    view.dispose();
+  });
+
+  it("shows the outline of a finished web among the hit areas", () => {
+    const { view, scene } = createView();
+    const state = createState(1, { ...WAVES.weavers, rows: 0 });
+    state.webs = [
+      { id: 1, x: -150, y: 100, tilt: -0.2, built: 1, cells: [] },
+      { id: 2, x: 150, y: 100, tilt: 0.2, built: 0.5, cells: [] },
+    ];
+    view.update(state, { seconds: 0.05, alpha: 1, events: [], hitAreas: true });
+    const loops: Object3D[] = [];
+    scene.traverse((object) => {
+      if (object.scale.x === WEAVER.webHalfWidth && object.scale.y === WEAVER.webHalfHeight) {
+        loops.push(object);
+      }
+    });
+    expect(loops).toHaveLength(2);
+    expect(loops.filter((loop) => loop.visible)).toHaveLength(1);
+    state.webs = [];
+    view.update(state, { seconds: 0.05, alpha: 1, events: [], hitAreas: true });
+    expect(loops.filter((loop) => loop.visible)).toHaveLength(0);
+    view.dispose();
+  });
+
   it("shows cracks on a hurt wasp nest, swings it on a hit, and bursts it in paper", () => {
     const { view, scene } = createView();
     const state = createState(1, WAVES.wasps);
@@ -1040,7 +1150,16 @@ describe("the picture of the game", () => {
     const beam = scene.getObjectByName("beam-parts")!;
     expect(beam.visible).toBe(false);
 
-    state.beam = { x: 30, fromY: -300, toY: 100, halfWidth: 5, target: 7, focus: 0, burnTicks: 3 };
+    state.beam = {
+      x: 30,
+      fromY: -300,
+      toY: 100,
+      halfWidth: 5,
+      target: 7,
+      webCell: null,
+      focus: 0,
+      burnTicks: 3,
+    };
     show(view, state, 0.05);
     expect(beam.visible).toBe(true);
     const ray = beam.getObjectByName("beam-ray")!;
@@ -1058,8 +1177,13 @@ describe("the picture of the game", () => {
     expect(spot.scale.x).toBeGreaterThan(cool * 1.5);
     expect(instanced(scene, "fade").count).toBeGreaterThan(before + 3);
 
+    // A beam that burns a web has a spot too.
+    state.beam = { ...state.beam, target: null, webCell: { web: 3, cell: 2 } };
+    show(view, state, 0.05);
+    expect(spot.visible).toBe(true);
+
     // A beam with no target has no spot.
-    state.beam = { ...state.beam, target: null };
+    state.beam = { ...state.beam, webCell: null };
     show(view, state, 0.05);
     expect(spot.visible).toBe(false);
 

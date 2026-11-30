@@ -1,4 +1,12 @@
-import { BEETLE, BOMBARDIER, EARWIG, MOSQUITO, STINKBUG, WASP } from "../content/enemies.ts";
+import {
+  BEETLE,
+  BOMBARDIER,
+  EARWIG,
+  MOSQUITO,
+  STINKBUG,
+  WASP,
+  WEAVER,
+} from "../content/enemies.ts";
 import { PLAYER } from "../content/tuning.ts";
 import { SEED_SHOOTER, type PrimaryWeapon, type WeaponName } from "../content/weapons.ts";
 import { FIRST_WAVE, type Wave } from "../content/waves.ts";
@@ -58,6 +66,8 @@ export type Beam = {
   halfWidth: number;
   /** The id of the enemy that the beam burns. `null` if the beam hits no enemy. */
   target: number | null;
+  /** The cell of a web that the beam burns: the id of the web and the number of the cell. `null` if it burns no web. */
+  webCell: { web: number; cell: number } | null;
   /** The heat of the spot, from 0 to 1. It grows while the beam stays on one enemy. */
   focus: number;
   /** The ticks until the next burn. */
@@ -339,9 +349,75 @@ export type Wasp = EnemyBase & {
   aimY: number;
 };
 
+/** An orb weaver: a garden spider. It spins a web that is cover, sits in it, bites and mends. */
+export type Weaver = EnemyBase & {
+  kind: "weaver";
+  /**
+   * - "waiting": over the field, before its start.
+   * - "lowering": it lowers itself on a thread from the top edge to the first anchor of its web.
+   * - "spinning": it spins its web: the bridge, the radial threads, then the spiral.
+   * - "sitting": in the hub, the middle of its web. Its web protects it from below.
+   * - "threatening": in the hub, it raises its front legs and blinks. Its target is fixed now.
+   * - "dropping": it drops on its thread straight to its target.
+   * - "biting": at its target, it bites. Then it climbs back.
+   * - "climbing": it climbs back on its thread to the hub.
+   * - "running": it runs on its web to a hole (`cell`), or back to the hub (`cell` is -1).
+   * - "mending": at a hole, it spins new threads until the cell is whole again.
+   */
+  state:
+    | "waiting"
+    | "lowering"
+    | "spinning"
+    | "sitting"
+    | "threatening"
+    | "dropping"
+    | "biting"
+    | "climbing"
+    | "running"
+    | "mending";
+  /** Its place in the row of the webs, from 0 at the left. */
+  slot: number;
+  /** The direction of its head: a vector of length 1. The view turns the figure to it. */
+  aimX: number;
+  aimY: number;
+  /** The place that it drops to for a bite. */
+  targetX: number;
+  targetY: number;
+  /** The cell of its web that it runs to or mends. -1 for the hub. */
+  cell: number;
+  /** It can bite again after this number of ticks. */
+  restTicks: number;
+};
+
+/** One cell of a web: a strip from the bottom to the top of the web. */
+export type WebCell = {
+  /** From 0 (no threads) to 1 (whole). Each stone or burn takes a part. */
+  strength: number;
+  /** True after the strength reached 0, until the weaver mended the cell fully. Stones fly through an open cell. */
+  open: boolean;
+};
+
+/**
+ * The web of an orb weaver: an orb, slanted, across a part of the field. A finished web catches all stones from below,
+ * and the beam stops at it. Holes in it let the stones through. The web goes when its weaver dies.
+ */
+export type Web = {
+  /** The id of its weaver. */
+  id: number;
+  /** The middle of the web: the hub. */
+  x: number;
+  y: number;
+  /** The slant of its long side, in radians. */
+  tilt: number;
+  /** From 0 (nothing) to 1 (finished). Only a finished web catches the stones. */
+  built: number;
+  /** The cells from left to right. */
+  cells: WebCell[];
+};
+
 /** One enemy of the wave. */
 export type Enemy =
-  Ant | Mosquito | Caterpillar | Earwig | Beetle | Bombardier | Stinkbug | Nest | Wasp;
+  Ant | Mosquito | Caterpillar | Earwig | Beetle | Bombardier | Stinkbug | Nest | Wasp | Weaver;
 
 /** A burst of a caterpillar in this tick. */
 export type Blast = { x: number; y: number };
@@ -416,6 +492,10 @@ export type GameState = {
   clouds: Cloud[];
   /** The next attack of the wasps: after `ticks`, the wasp that rested longest in the swarm buzzes. */
   waspAttack: { ticks: number };
+  /** The webs of the orb weavers. */
+  webs: Web[];
+  /** The next bite of a weaver can come after this number of ticks. */
+  weaverAttack: number;
   /** The id of the next enemy that comes during the game: a wasp out of its nest. */
   nextId: number;
   /** The bursts of caterpillars in this tick. `step()` empties the list at the start of each tick. */
@@ -475,6 +555,8 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE): GameState {
     stinkBombs: [],
     clouds: [],
     waspAttack: { ticks: ticksOf(WASP.firstAttackSeconds) },
+    webs: [],
+    weaverAttack: ticksOf(WEAVER.firstAttackSeconds),
     nextId: enemies.length + 1,
     blasts: [],
     over: null,

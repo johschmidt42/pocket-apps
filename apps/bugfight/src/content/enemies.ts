@@ -8,7 +8,8 @@ export type EnemyKindName =
   | "bombardier"
   | "stinkbug"
   | "nest"
-  | "wasp";
+  | "wasp"
+  | "weaver";
 
 /** What all kinds of enemies have. All lengths are in field units. */
 export type EnemyBody = {
@@ -426,6 +427,67 @@ export const WASP = {
   angryMostHunters: 3,
 };
 
+/**
+ * The orb weaver: a garden spider (cross spider) that spins a web as cover. It lowers itself from the top on a thread
+ * and spins a web across a part of the field. A finished web catches the stones of Seven, and the beam of the burning
+ * glass burns the threads. The gas goes through the mesh. The weaver sits in the middle of its web and does not shoot.
+ * When Seven is under it, it raises its front legs, drops on its thread and bites. When its web has holes, it runs to
+ * them and mends them, one after the other. All lengths are in field units, all times in seconds.
+ */
+export const WEAVER = {
+  radius: 26,
+  /**
+   * 7 stones at level 1, or about 9 seconds in the gas. Its web protects it most of the time: the player hits it while
+   * it spins, after a bite and while it mends a hole. With 40, the bot shot both weavers while they came down, before
+   * the first web.
+   */
+  hitPoints: 56,
+  /** The webs of a wave hang in a row that uses this part of the width of the field. */
+  rowWidth: 0.46,
+  /**
+   * The web: an orb of this half width (about a fifth of the field width) and half height, slanted by this angle
+   * (radians). The outer end of each web is higher.
+   */
+  webHalfWidth: 160,
+  webHalfHeight: 92,
+  webTilt: 0.22,
+  /** The web has this many cells across its width. Each cell is a strip from the bottom to the top of the web. */
+  cells: 8,
+  /** A cell takes this damage before it tears open: 4 stones at level 1. */
+  cellStrength: 32,
+  /** Silk burns well: the beam of the burning glass does this many times its damage to a cell. */
+  beamBurn: 1.5,
+  /**
+   * The first weaver comes after this time, when the ants are on their way in. Then the others come, with this time
+   * between two of them.
+   */
+  firstSeconds: 1.6,
+  entryGapSeconds: 0.8,
+  /** It lowers itself from the top edge to the first anchor of its web in this time. */
+  lowerSeconds: 0.7,
+  /** It spins its web in this time: first the bridge and the radial threads, then the spiral. */
+  spinSeconds: 2.4,
+  /**
+   * The first bite can come after this time. Then a weaver can bite each `biteEverySeconds`, if Seven is under one.
+   * After a bite, a weaver rests at least `restSeconds`.
+   */
+  firstAttackSeconds: 5,
+  biteEverySeconds: 1.6,
+  restSeconds: 3,
+  /** It bites only when Seven is under it: lower than its hub by this much, and at most this far to the side. */
+  biteBelow: 80,
+  biteSide: 200,
+  /** The warning: it raises its front legs and blinks. Its target is fixed now: the player can get out of the way. */
+  threatSeconds: 0.55,
+  /** It drops on its thread to its target at this speed, bites there for this time, and climbs back at this speed. */
+  dropSpeed: 1250,
+  biteSeconds: 0.5,
+  climbSpeed: 420,
+  /** It runs on its web at this speed. It mends one cell in this time. */
+  runSpeed: 300,
+  mendSeconds: 1.4,
+};
+
 const BODIES: Record<EnemyKindName, EnemyBody> = {
   ant: ANT,
   mosquito: MOSQUITO,
@@ -436,6 +498,7 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   stinkbug: STINKBUG,
   nest: NEST,
   wasp: WASP,
+  weaver: WEAVER,
 };
 
 /** The size and the hit points of a kind of enemy. */

@@ -1,5 +1,5 @@
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
-import type { Beetle, Bombardier, Enemy, Mosquito, Stinkbug } from "./state.ts";
+import type { Beetle, Bombardier, Enemy, Mosquito, Stinkbug, Weaver } from "./state.ts";
 
 /** The helpers that all kinds of enemies use. Each kind has its own file: `ants.ts`, `mosquitoes.ts` and so on. */
 
@@ -30,9 +30,12 @@ export function attacksInLine(enemy: Enemy): enemy is Mosquito | Beetle {
 
 /**
  * Turns the front of an enemy (its sting, its horn, the tip of the back part of a bombardier, or the head of a stink
- * bug) to a point.
+ * bug or a weaver) to a point.
  */
-export function aimAt(enemy: Mosquito | Beetle | Bombardier | Stinkbug, point: Point): void {
+export function aimAt(
+  enemy: Mosquito | Beetle | Bombardier | Stinkbug | Weaver,
+  point: Point,
+): void {
   const dx = point.x - enemy.x;
   const dy = point.y - enemy.y;
   const length = Math.hypot(dx, dy);

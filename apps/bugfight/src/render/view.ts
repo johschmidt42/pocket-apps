@@ -22,6 +22,7 @@ import { createSeedsView } from "./seeds-view.ts";
 import { createShowcaseView } from "./showcase-view.ts";
 import { createStage } from "./stage.ts";
 import { createStinkView } from "./stink-view.ts";
+import { createWebView } from "./web-view.ts";
 
 /** What the picture needs for one update, in addition to the state of the sim. */
 export type Moment = {
@@ -78,6 +79,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const gas = createGasView();
   const beam = createBeamView();
   const stink = createStinkView();
+  const webs = createWebView();
   const enemies = createEnemiesView();
   const drops = createDropsView();
   const seeds = createSeedsView();
@@ -96,6 +98,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
     background.object,
     gas.object,
     stink.object,
+    webs.object,
     enemies.object,
     showcase.object,
     blasts.object,
@@ -114,6 +117,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
       background.update(moment.seconds);
       gas.update(state.puffs, moment.alpha, moment.seconds);
       stink.update(state, moment.alpha, moment.seconds);
+      webs.update(state, moment.alpha, moment.seconds, moment.events);
       enemies.update(state, moment.alpha, moment.seconds, moment.events);
       showcase.update(moment.showcase ?? [], moment.seconds);
       blasts.update(moment.events, moment.seconds);
@@ -134,6 +138,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
     },
     draw: stage.render,
     reset() {
+      webs.reset();
       enemies.reset();
       blasts.reset();
       player.reset();
@@ -151,6 +156,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
       background.dispose();
       gas.dispose();
       stink.dispose();
+      webs.dispose();
       enemies.dispose();
       showcase.dispose();
       gallery.dispose();

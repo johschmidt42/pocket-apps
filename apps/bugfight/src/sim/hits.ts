@@ -1,4 +1,4 @@
-import { bodyOf, CATERPILLAR } from "../content/enemies.ts";
+import { bodyOf, CATERPILLAR, WEAVER } from "../content/enemies.ts";
 import { GAS_HITS_PER_SECOND, MUZZLE_Y, PLAYER } from "../content/tuning.ts";
 import { BURNING_GLASS, lensOf } from "../content/weapons.ts";
 import { breakArmor, hasPlates } from "./beetles.ts";
@@ -10,6 +10,7 @@ import { dropLoot } from "./loot.ts";
 import { enrageWasps } from "./wasps.ts";
 import { PLAYER_HIT_RADIUS, type Enemy, type GameState } from "./state.ts";
 import { stinkHurts, stinkOfHurtBug } from "./stink.ts";
+import { catchSeed, dropWeb, tearCell, webInBeam } from "./webs.ts";
 
 /** A touch of the body of an enemy counts only near its center: its legs and wings do not hurt. */
 const BODY_PART = 0.8;
@@ -36,6 +37,8 @@ function hurt(state: GameState, enemy: Enemy, damage: number, events: SimEvent[]
     if (enemy.kind === "caterpillar") state.blasts.push({ x: enemy.x, y: enemy.y });
     // A broken nest makes its wasps angry.
     if (enemy.kind === "nest") enrageWasps(state, enemy.id);
+    // A dead weaver leaves its web: the web tears loose.
+    if (enemy.kind === "weaver") dropWeb(state, enemy.id);
     return true;
   }
   events.push({ type: "enemy-hit", id: enemy.id });
@@ -76,7 +79,8 @@ function targetRadiusOf(enemy: Enemy): number {
 
 /**
  * A stone hurts the first enemy that it touches. Then the stone is gone. The closed wing covers of an earwig
- * take most of its force, with sparks. One stone kills an earwig with open wings.
+ * take most of its force, with sparks. One stone kills an earwig with open wings. A web of an orb weaver catches a
+ * stone: it sticks there and tears the web a little. A stone flies through a hole in the web.
  */
 export function seedHits(state: GameState, events: SimEvent[]): void {
   let kept = 0;
@@ -88,6 +92,7 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
     );
     const enemy = state.enemies[index];
     if (enemy === undefined) {
+      if (catchSeed(state, seed, events)) continue;
       state.seeds[kept] = seed;
       kept += 1;
       continue;
@@ -108,7 +113,8 @@ const BEAM_TOP = FIELD.height / 2 + 40;
  * The beam of the "Brennglas" in this tick. It goes straight up from the lens and stops at the first enemy whose
  * body touches its line. It burns this enemy some times per second. While it stays on the same enemy, the focus
  * grows and the beam burns more. A new target starts with no focus. The closed wing covers of an earwig take most
- * of the heat, as they take most of the force of a stone.
+ * of the heat, as they take most of the force of a stone. The beam also stops at a web of an orb weaver and burns
+ * through its threads: the focus works there too. A hole lets the beam through.
  */
 export function beamHits(state: GameState, events: SimEvent[]): void {
   const { player } = state;
@@ -129,19 +135,45 @@ export function beamHits(state: GameState, events: SimEvent[]): void {
     index = candidate;
     toY = Math.max(hitY, fromY);
   });
-  const enemy = state.enemies[index];
+  // A web nearer than the enemy stops the beam.
+  const silk = webInBeam(state, player.x, fromY);
+  const web = silk !== null && silk.y < toY ? silk : null;
+  if (web !== null) toY = web.y;
+  const enemy = web === null ? state.enemies[index] : undefined;
   const last = state.beam;
   const target = enemy?.id ?? null;
-  const same = last !== null && last.target === target;
+  const webCell = web === null ? null : { web: web.web.id, cell: web.cell };
+  const same =
+    last !== null &&
+    last.target === target &&
+    last.webCell?.web === webCell?.web &&
+    last.webCell?.cell === webCell?.cell;
   const focus =
-    target === null || !same ? 0 : Math.min(last.focus + TICK_SECONDS / lens.focusSeconds, 1);
+    (target === null && webCell === null) || !same
+      ? 0
+      : Math.min(last.focus + TICK_SECONDS / lens.focusSeconds, 1);
   const burnTicks = same ? last.burnTicks - 1 : 0;
-  state.beam = { x: player.x, fromY, toY, halfWidth: lens.halfWidth, target, focus, burnTicks };
-  if (enemy === undefined || burnTicks > 0) return;
+  state.beam = {
+    x: player.x,
+    fromY,
+    toY,
+    halfWidth: lens.halfWidth,
+    target,
+    webCell,
+    focus,
+    burnTicks,
+  };
+  if ((enemy === undefined && web === null) || burnTicks > 0) return;
 
   state.beam.burnTicks = Math.round(TICKS_PER_SECOND / BURNING_GLASS.burnsPerSecond);
   const share = BURNING_GLASS.coolShare + (1 - BURNING_GLASS.coolShare) * focus;
   const burn = (lens.damage * share) / BURNING_GLASS.burnsPerSecond;
+  if (web !== null) {
+    // Silk burns well.
+    tearCell(web.web, web.cell, burn * WEAVER.beamBurn, { x: player.x, y: toY }, events);
+    return;
+  }
+  if (enemy === undefined) return;
   const damage = enemy.kind === "earwig" ? earwigStoneDamage(enemy, burn) : burn;
   if (hurt(state, enemy, damage, events)) state.enemies.splice(index, 1);
 }

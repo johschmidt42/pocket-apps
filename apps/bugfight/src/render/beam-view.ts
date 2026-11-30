@@ -166,8 +166,8 @@ export function createBeamView(): BeamView {
       // The lens flickers a little: the sun in the glass.
       lens.position.set(beam.x, beam.fromY, 1);
       lens.scale.setScalar(LENS_GLOW * (1 + 0.08 * Math.sin(time * 31)));
-      // The spot is only on an enemy. It grows and gets white while the focus grows.
-      spot.visible = beam.target !== null;
+      // The spot is only on an enemy or on a web. It grows and gets white while the focus grows.
+      spot.visible = beam.target !== null || beam.webCell !== null;
       spot.position.set(beam.x, beam.toY, 2);
       const size = SPOT_COOL + (SPOT_HOT - SPOT_COOL) * beam.focus;
       spot.scale.setScalar(size * (1 + 0.12 * Math.sin(time * 43)));
