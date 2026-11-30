@@ -1,8 +1,8 @@
 import { ENEMY_CHOICES, type EnemyChoice } from "../content/waves.ts";
-import { TitleChoice } from "./title-choice.tsx";
+import { MenuChoice } from "./menu-choice.tsx";
 import { useTexts } from "./texts.ts";
 
-/** The choice of the enemies on the title screen of the demo: one kind, or all. */
+/** The choice of the enemies on the setup screen of the demo: one kind, or all. A new kind adds an item. */
 export function EnemyChoiceSwitch({
   enemies,
   onChange,
@@ -12,7 +12,7 @@ export function EnemyChoiceSwitch({
 }) {
   const texts = useTexts();
   return (
-    <TitleChoice
+    <MenuChoice
       label={texts.enemies}
       choices={ENEMY_CHOICES}
       names={{
@@ -24,6 +24,8 @@ export function EnemyChoiceSwitch({
         bombardiers: texts.enemyBombardiers,
         all: texts.enemyAll,
       }}
+      columns={3}
+      wide="all"
       value={enemies}
       onChange={onChange}
     />

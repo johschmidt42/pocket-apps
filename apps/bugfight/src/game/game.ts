@@ -65,9 +65,9 @@ export type GameInfo = {
   /** Debug: nothing can hurt Seven. */
   immortal: boolean;
   timeFactor: number;
-  /** The enemies of the next game. The player chooses them on the title screen. */
+  /** The enemies of the next game. The player chooses them on the setup screen. */
   enemies: EnemyChoice;
-  /** The scene behind the fight. The player chooses it on the title screen. */
+  /** The scene behind the fight (the location). The player chooses it on the setup screen. */
   scene: SceneName;
   /** The gallery of the figures: the figure, its motion and the speed. */
   gallery: Gallery;
@@ -79,18 +79,23 @@ export type GameInfo = {
 export type Game = {
   subscribe: (listener: () => void) => () => void;
   info: () => GameInfo;
-  /** Start, again and resume ask for the pointer lock. Call them in a click. */
+  /** The buttons of the title: the setup of the next game, and the settings. */
+  openSetup: () => void;
+  openSettings: () => void;
+  /** One step back in the menus: to the title, or from the figures to the settings. */
+  back: () => void;
+  /** Starts the game from the setup. Start, again and resume ask for the pointer lock. Call them in a click. */
   start: () => void;
   /** Starts a new game after a game that is over. */
   again: () => void;
   resume: () => void;
   /** Ends the game and shows the title. */
   quit: () => void;
-  /** Chooses the enemies. Only on the title screen. */
+  /** Chooses the enemies. Only on the setup screen. */
   setEnemies: (enemies: EnemyChoice) => void;
-  /** Chooses the scene. Only on the title screen. The background changes at once. */
+  /** Chooses the scene. Only on the setup screen. The background changes at once. */
   setScene: (scene: SceneName) => void;
-  /** Opens the gallery of the figures. Only on the title screen. `quit()` goes back to the title. */
+  /** Opens the gallery of the figures. Only in the settings. `back()` goes back to the settings. */
   openFigures: () => void;
   /** The gallery: shows another figure, plays another motion, sets the speed of the motions. */
   chooseFigure: (name: string) => void;
@@ -305,8 +310,8 @@ export function createGame(
     alpha = 1;
   };
   const update = (seconds: number, events: SimEvent[]) => {
-    // The title screen shows the enemies that the player chose. The gallery shows one figure big.
-    const showcase = screen === "title" ? KINDS_OF[enemies] : [];
+    // The setup screen shows the enemies that the player chose. The gallery shows one figure big.
+    const showcase = screen === "setup" ? KINDS_OF[enemies] : [];
     const shot =
       screen === "figures"
         ? {
@@ -391,6 +396,15 @@ export function createGame(
       };
     },
     info: () => info,
+    openSetup() {
+      change("setup");
+    },
+    openSettings() {
+      change("settings");
+    },
+    back() {
+      change("back");
+    },
     start() {
       if (change("start")) controls.lock();
     },
@@ -409,14 +423,14 @@ export function createGame(
       change("quit");
     },
     setEnemies(next) {
-      if (screen !== "title" || next === enemies) return;
+      if (screen !== "setup" || next === enemies) return;
       enemies = next;
       wave = waveOf(enemies, options.rows);
       newGame();
       publish();
     },
     setScene(next) {
-      if (screen !== "title" || next === scene) return;
+      if (screen !== "setup" || next === scene) return;
       scene = next;
       view.setScene(scene);
       publish();

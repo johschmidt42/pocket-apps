@@ -134,6 +134,7 @@ Rules of the layers:
 The flow is a state machine in `game/flow.ts`: a string union of the screens, and one function that gives the next screen for an event.
 
 - Version 1.0: `title → playing ⇄ paused → title`, `playing → won | lost`, and from `won` or `lost` to `playing` (the button "Nochmal") or to `title` (the button "Hauptmenü"). The user asked for the way back to the title.
+- Version 11.0 (the menus): `title → setup → playing`, `title → settings → figures`, and the event `back` for one step back in the menus (`setup → title`, `settings → title`, `figures → settings`). See "The menus" in section 12.
 - Full game, later: also `wave-intro`, `boss-intro` and `chapter-result`.
 
 The sim runs only in `playing`. The sim state has no phase of the wave: each enemy has its own state (`waiting`, `entering`, `formation`, `spitting`), and `over` says if the game is won or lost. This was sufficient for one wave.
@@ -262,12 +263,12 @@ The layers, from far to near:
 - The haze of the pond has a dark teal color in place of the dark green of the garden.
 - Speed, measured on the computer of the user with the built file, the median of 3 to 5 starts of the title. With a graphics card (Metal): the Start button shows after 261 milliseconds with the pond and after 341 milliseconds with the garden. Both run at 60 pictures per second. The painting of the pond alone needs about 140 milliseconds, the garden about 200. With WebGL in software (SwiftShader, as on the CI computer): the Start button shows after 357 milliseconds with the pond and after 456 milliseconds with the garden. Both scenes have the same number of pictures per second. The pond is not slower than the garden.
 
-### The choice of the scene (built in version 10.0)
+### The choice of the scene (built in version 10.0, on the setup screen since 11.0)
 
-- The title screen has a choice of the scene: "Garden" and "Pond" (German "Garten" and "Teich"; the screen reader calls the group "Scene"). It is a setting, as the language: it stands at the top right, next to the choice of the language, in the same compact look. First it stood next to the choice of the enemies, but the two rows together covered the figures at the sides of the title (the user's remark). Now the choice of the enemies has the whole width between the figures.
-- A change of the scene on the title paints the new background at once and frees the textures of the old one. The scene changes only the picture, never the sim: the game does not start again.
-- The choice stays for the next games until the player changes it on the title. The address option `?scene=pond` sets it at the start. The garden is the default.
-- The choice of the enemies uses the component `src/ui/title-choice.tsx`. Its items scale with the width of the field (`cqw`): a narrow field shows the same layout, only smaller.
+- The setup screen has a choice of the location: "Garden" and "Pond" (German "Ort": "Garten" and "Teich"). In 10.0 it stood at the top right of the title, next to the language. Since 11.0 it is a part of the setup of the next game (the user's wish), with the choice of the enemies.
+- A change of the scene paints the new background at once and frees the textures of the old one. Thus the background behind the panel is the preview. The scene changes only the picture, never the sim: the game does not start again.
+- The choice stays for the next games until the player changes it. The address option `?scene=pond` sets it at the start. The garden is the default. The title and the menus show the chosen scene.
+- The choices of the setup use the component `src/ui/menu-choice.tsx`: a grid of 2 or 3 columns. Its items scale with the width of the field (`cqw`): a narrow field shows the same layout, only smaller.
 
 Measured on the computer of the user in step P4: 120 pictures per second with 40 ants, each ant drawn as its own group. Thus we do not need shared drawing (instancing) for the prototype.
 
@@ -389,10 +390,10 @@ The user asked for an enemy with "a bigger shot, or a triple shot". I proposed t
 
 ### The choice of the enemies (built in version 6.0, larger in 7.0, 8.0 and 9.0)
 
-- For the demo, the title screen has a choice: "Ants" (the block of 40), "Mosquitoes" (4 squads, 16 mosquitoes), "Caterpillars" (14, one after the other), "Earwigs" (6, 3 at each edge), "Rhino Beetles" (3 in a row; German "Nashornkäfer"), "Bombardiers" (4 in a row; German "Bombardierkäfer") and "All" (30 ants in 3 rows, 2 squads of mosquitoes over the block, 8 caterpillars, 2 earwigs and 1 beetle under the block, 2 bombardiers high over the squads). Version 6.0 had "Both" in place of "All".
+- For the demo, the setup screen has a choice: "Ants" (the block of 40), "Mosquitoes" (4 squads, 16 mosquitoes), "Caterpillars" (14, one after the other), "Earwigs" (6, 3 at each edge), "Rhino Beetles" (3 in a row; German "Nashornkäfer"), "Bombardiers" (4 in a row; German "Bombardierkäfer") and "All" (30 ants in 3 rows, 2 squads of mosquitoes over the block, 8 caterpillars, 2 earwigs and 1 beetle under the block, 2 bombardiers high over the squads). Version 6.0 had "Both" in place of "All".
 - A wave is data (`src/content/waves.ts`): a block of ants (0 rows for none), a number of squads, and a number of caterpillars, earwigs, beetles and bombardiers. `WAVES` has the wave for each choice.
-- The title shows the chosen enemies: one big figure at each side of the title (2.5 times the size in the game). With "All", the figures are smaller (1.8 times the size), in rows at both sides: the ant, the caterpillar and the beetle at the left, the mosquito, the earwig and the bombardier at the right. The figures look at Seven. When the player chooses other enemies, the new figures pop in. The user asked to see the enemies already in the menu.
-- The choice stays for the next games until the player changes it on the title. The address option `?enemies=mosquitoes` sets it at the start. `?rows=1` makes only the block of ants smaller.
+- The setup screen shows the chosen enemies: one big figure at each side of its panel (2.5 times the size in the game). With "All", the figures are smaller (1.8 times the size), in rows at both sides: the ant, the caterpillar and the beetle at the left, the mosquito, the earwig and the bombardier at the right. The figures look at Seven. When the player chooses other enemies, the new figures pop in. The user asked to see the enemies already in the menu.
+- The choice stays for the next games until the player changes it on the setup screen. The address option `?enemies=mosquitoes` sets it at the start. `?rows=1` makes only the block of ants smaller.
 - Ants fly because winged ants are real. Their attack is formic acid, which is real too.
 
 ## 10. Bosses and 11. Progression
@@ -449,24 +450,33 @@ Not in the prototype. The rules follow the reference game. The numbers come when
 - The gauges are our own SVG pictures, as a chart is. `packages/ui` has a progress bar, but no gauge with a needle and no drum.
 - React draws them. They change only when a value changes, not at each picture.
 - The player also sees the spots on the back of Seven.
-- Screens: a title with the button "Start", a pause, and "won" and "lost" with the buttons "Play again" and "Main menu". The Enter key does the same as the main button of a screen.
-- Two buttons in the top right corner of the field: the language ("EN" and "DE") and the full screen. They are on all screens of the menus, not during the game, because the browser keeps the mouse pointer then.
+- Screens: the menus (see below), a pause, and "won" and "lost" with the buttons "Play again" and "Main menu". The Enter key does the same as the main button of a screen.
+- One button in the top right corner of the field: the full screen. It is on all screens of the menus, not during the game, because the browser keeps the mouse pointer then.
+
+### The menus (built in version 11.0)
+
+The user asked for a clean title and for a setup before each game, with room for more kinds of enemies and a later choice of the difficulty.
+
+- **Title:** only the name of the game in front of the scene, Seven at the bottom, and two buttons: "Start" and "Settings" ("Einstellungen"). The line "Seven spots. Zero mercy." and the choices are not on the title any more. Enter does the same as "Start".
+- **Setup** ("Choose your fight", "Wähle deinen Kampf"), after "Start": one panel in the middle with the location (2 items), the enemies (a grid of 3 columns; "All" takes a whole row) and the big button "Fight!" ("Los!") with the controls under it. The chosen enemies stand at both sides of the panel, and the scene is behind it. A new kind of enemy adds one item to the grid, so the panel grows by a row, not in width. The difficulty will be one more choice in this panel. Enter does the same as "Fight!".
+- **Settings**, after "Settings": the language ("English" and "Deutsch", each name in its own language) and the extras: the button "Figures" to the gallery. Nothing is saved yet except the language, which the browser keeps.
+- Each menu screen has "← Back" at the top left, and the Esc key does the same. The panels share one look (`MENU_PANEL`, `MENU_LABEL` and `MENU_ITEM` in `src/ui/choice-style.ts`, the frame in `src/ui/menu-screen.tsx` and the choice in `src/ui/menu-choice.tsx`).
 
 ### Languages (built in version 5.0)
 
-- The user asked for English and German, with a switch in the menu and English as the default.
+- The user asked for English and German, with a switch in the menu and English as the default. Since 11.0 the switch is in the settings.
 - All texts of the game are in `src/ui/texts.ts`: one object for each language with the same keys. TypeScript makes sure that German has each text that English has. A text with a number is a function, for example `lives(spots, all)`.
 - The components get the texts with `useTexts()` (a React context). A component alone, as in a unit test, gets English.
 - `@pocket-apps/core/language` keeps the choice in the browser, as the theme. Thus the game starts in the language of the last game. Without storage, it starts in English.
 - The game area has the attribute `lang` of the language. The header of the page around it ("Alle Apps", "Installieren", the theme switch) stays German, as in all apps. In full screen, the player sees only the game.
-- The English words keep the tone of the game: "Seven spots. Zero mercy.", "Seven spots. All gone.", "Victory" and "Game Over".
+- The English words keep the tone of the game: "Seven spots. All gone.", "Victory", "Game Over" and "Fight!".
 - Not translated: the name of the app in the launcher and its short text. They are German, as the launcher is.
 
 ### The gallery of the figures (built in version 11.0)
 
 The user asked for a menu item that shows the models in 3D with their motions, "like the model viewer of the prototype, only fitting better". The prototype branch has a model viewer (`viewer.html`) for the work on the figures. The gallery brings this into the game, in its look.
 
-- **The way in:** the button "Figures" ("Figuren") at the right of "Start" on the title. The screen `figures` of the flow (`src/game/flow.ts`); "← Back" at the top left or the Esc key goes back to the title.
+- **The way in:** the button "Figures" ("Figuren") in the settings (on the title in the first build). The screen `figures` of the flow (`src/game/flow.ts`); "← Back" at the top left or the Esc key goes back to the settings.
 - **The picture:** one figure stands big at the left of the field (it fills about 560 field units), in front of the moving scene. Seven and the enemies of the title are hidden. A motion repeats. A short motion (a shot, a hit, a death) plays again after a rest of 0.7 second in the base motion. The bombardier shows its head first, as on the title. A holder group around the figure has the place, the size and the turn of the gallery. Thus the motions keep the pose of the root part (the barrel roll of Seven, the spin of a death). `src/render/gallery-view.ts`.
 - **The panel at the right:** the 7 figures (Seven and the 6 enemies), the name and one or two sentences about what the figure does, its motions as buttons, the speed (0.25×, 0.5×, 1×; 0.5× at the start, as in the prototype), and "Front view". The names of the figures and of the motions are in `src/ui/texts.ts`, in English and German.
 - **Turn:** a drag with the mouse on the free area turns the figure: to the sides without a limit, up and down at most 1.3 radians, so that it never stands on its head. "Front view" turns it back. A new figure starts in the front view.

@@ -97,6 +97,7 @@ describe("the game", () => {
 
   it("starts the sim with the start, and tells each new value of a display", async () => {
     const { game, container, state, user } = setup();
+    game.openSetup();
     const listener = vi.fn();
     const stop = game.subscribe(listener);
     game.start();
@@ -121,6 +122,7 @@ describe("the game", () => {
 
   it("holds the sim in the pause and goes on after it", async () => {
     const { game, view, state, user } = setup();
+    game.openSetup();
     game.start();
     await untilTick(state, 5);
 
@@ -154,6 +156,7 @@ describe("the game", () => {
 
   it("goes back to the title from the pause, with a new game", async () => {
     const { game, view, state, user } = setup();
+    game.openSetup();
     game.start();
     await untilTick(state, 10);
     game.quit();
@@ -173,6 +176,7 @@ describe("the game", () => {
     const { game, view, state } = setup({ bot: true, level: 10 });
     // The test does not wait for a real fight: the time runs 30 times as fast.
     game.setTimeFactor(30);
+    game.openSetup();
     game.start();
     await vi.waitFor(
       () => {
@@ -203,6 +207,7 @@ describe("the game", () => {
   it("is lost when Seven loses his last spot", async () => {
     const { game, state, user } = setup({ spots: 1 });
     game.setTimeFactor(30);
+    game.openSetup();
     game.start();
     // The pointer is at the center of the second row of the block. Seven goes there and waits,
     // and the block moves its ants into him.
@@ -223,6 +228,7 @@ describe("the game", () => {
 
   it("can have a small wave, for a computer that draws slowly", async () => {
     const { game, state, user } = setup({ rows: 1 });
+    game.openSetup();
     game.start();
     await untilTick(state, 3);
     expect(state().enemies).toHaveLength(10);
@@ -242,10 +248,17 @@ describe("the game", () => {
     });
   });
 
-  it("lets the player choose the enemies on the title, and keeps them for the next game", async () => {
+  it("lets the player choose the enemies on the setup screen, and keeps them for the next game", async () => {
     const { game, state, view, user } = setup();
     expect(game.info().enemies).toBe("ants");
-    // The title shows the chosen enemies.
+    // The title shows no enemies, and the choice waits for the setup.
+    await vi.waitFor(() => {
+      expect(view.update.mock.lastCall![1].showcase).toEqual([]);
+    });
+    game.setEnemies("mosquitoes");
+    expect(game.info().enemies).toBe("ants");
+    // The setup shows the chosen enemies.
+    game.openSetup();
     await vi.waitFor(() => {
       expect(view.update.mock.lastCall![1].showcase).toEqual(["ant"]);
     });
@@ -262,7 +275,7 @@ describe("the game", () => {
     game.start();
     await untilTick(state, 3);
     expect(state().enemies.every((enemy) => enemy.kind === "mosquito")).toBe(true);
-    // The game shows no enemies of the title.
+    // The game shows no enemies of the setup.
     expect(view.update.mock.lastCall![1].showcase).toEqual([]);
     // During the game, the choice does not change.
     game.setEnemies("ants");
@@ -274,11 +287,15 @@ describe("the game", () => {
     expect(state().enemies.every((enemy) => enemy.kind === "mosquito")).toBe(true);
   });
 
-  it("paints the garden first, and lets the player choose the pond on the title", async () => {
+  it("paints the garden first, and lets the player choose the pond on the setup screen", async () => {
     const { game, view, createView, state } = setup();
     expect(createView).toHaveBeenCalledWith(expect.any(HTMLElement), "garden");
     expect(game.info().scene).toBe("garden");
+    // Not on the title.
+    game.setScene("pond");
+    expect(game.info().scene).toBe("garden");
 
+    game.openSetup();
     game.setScene("pond");
     expect(game.info().scene).toBe("pond");
     expect(view.setScene).toHaveBeenCalledExactlyOnceWith("pond");
@@ -295,13 +312,16 @@ describe("the game", () => {
     expect(view.setScene).toHaveBeenCalledOnce();
   });
 
-  it("opens the gallery of the figures from the title, shows the chosen figure big, and goes back", async () => {
+  it("opens the gallery of the figures from the settings, shows the chosen figure big, and goes back", async () => {
     const { game, view } = setup();
     const lastMoment = () => view.update.mock.lastCall![1];
-    // Only on the title: the gallery changes nothing on other screens.
+    // Only in the gallery: the gallery changes nothing on other screens, and it opens only from the settings.
     game.chooseFigure("beetle");
     expect(game.info().gallery.figure).toBe("seven");
+    game.openFigures();
+    expect(game.info().screen).toBe("title");
 
+    game.openSettings();
     game.openFigures();
     expect(game.info().screen).toBe("figures");
     await vi.waitFor(() => {
@@ -321,14 +341,29 @@ describe("the game", () => {
     game.frontView();
     expect(game.info().gallery).toMatchObject({ turnX: 0, turnY: 0 });
 
-    game.quit();
-    expect(game.info().screen).toBe("title");
+    game.back();
+    expect(game.info().screen).toBe("settings");
     await vi.waitFor(() => {
       expect(lastMoment().gallery).toBeUndefined();
     });
     // Away from the gallery, a turn changes nothing.
     game.turnFigure(100, 0);
     expect(game.info().gallery.turnY).toBe(0);
+  });
+
+  it("goes from the title to the setup or the settings, and back", () => {
+    const { game } = setup();
+    // The game starts only from the setup.
+    game.start();
+    expect(game.info().screen).toBe("title");
+    game.openSetup();
+    expect(game.info().screen).toBe("setup");
+    game.back();
+    expect(game.info().screen).toBe("title");
+    game.openSettings();
+    expect(game.info().screen).toBe("settings");
+    game.back();
+    expect(game.info().screen).toBe("title");
   });
 
   it("starts with the scene of the option", () => {
@@ -353,6 +388,7 @@ describe("the game", () => {
     const { game, view } = setup();
     game.again();
     expect(game.info().screen).toBe("title");
+    game.openSetup();
     game.start();
     game.again();
     expect(game.info().screen).toBe("playing");
@@ -362,6 +398,7 @@ describe("the game", () => {
   it("starts with the weapon of the option and changes it with a key", async () => {
     const { game, state, user } = setup({ weapon: "spray" });
     expect(game.info().hud.weapon).toBe("spray");
+    game.openSetup();
     game.start();
     await untilTick(state, 5);
     await user.keyboard("{ >}");
@@ -392,6 +429,7 @@ describe("the game", () => {
     expect(game.info().hud.level).toBe(3);
 
     // With the open panel, the numbers come some times per second.
+    game.openSetup();
     game.start();
     await untilTick(state, 3);
     await vi.waitFor(() => {

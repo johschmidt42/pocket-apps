@@ -1,0 +1,44 @@
+import { cn } from "@pocket-apps/ui/lib/utils";
+import { useId, type ReactNode } from "react";
+import { ACTION_FONT } from "./action-font.ts";
+import { BackButton } from "./back-button.tsx";
+import { MENU_PANEL } from "./choice-style.ts";
+
+/**
+ * A screen of the menus, for example the setup or the settings: one panel in the middle with a heading, and the
+ * button "Back" at the top left. The panel stays above Seven, who waits at the bottom center. The figures at the
+ * sides stay free.
+ */
+export function MenuScreen({
+  title,
+  onBack,
+  children,
+}: {
+  title: string;
+  onBack: () => void;
+  children: ReactNode;
+}) {
+  const titleId = useId();
+  return (
+    <>
+      <section
+        aria-labelledby={titleId}
+        className="absolute inset-0 flex items-center justify-center pt-[3cqw] pb-[9cqw]"
+      >
+        <div className={cn(MENU_PANEL, "max-h-full w-[44cqw] overflow-y-auto")}>
+          <h2
+            id={titleId}
+            className={cn(
+              ACTION_FONT,
+              "-skew-x-6 text-[2.6cqw] leading-none text-[#ffd83a] italic",
+            )}
+          >
+            {title}
+          </h2>
+          {children}
+        </div>
+      </section>
+      <BackButton onBack={onBack} />
+    </>
+  );
+}

@@ -1,14 +1,39 @@
 import { expect, test } from "vitest";
 import { nextScreen, type FlowEvent, type Screen } from "./flow.ts";
 
-const SCREENS: Screen[] = ["title", "figures", "playing", "paused", "won", "lost"];
-const EVENTS: FlowEvent[] = ["start", "figures", "pause", "resume", "quit", "win", "lose", "again"];
+const SCREENS: Screen[] = [
+  "title",
+  "setup",
+  "settings",
+  "figures",
+  "playing",
+  "paused",
+  "won",
+  "lost",
+];
+const EVENTS: FlowEvent[] = [
+  "setup",
+  "settings",
+  "figures",
+  "back",
+  "start",
+  "pause",
+  "resume",
+  "quit",
+  "win",
+  "lose",
+  "again",
+];
 
 /** All changes of the screen. Each other pair of screen and event changes nothing. */
 const CHANGES: [Screen, FlowEvent, Screen][] = [
-  ["title", "start", "playing"],
-  ["title", "figures", "figures"],
-  ["figures", "quit", "title"],
+  ["title", "setup", "setup"],
+  ["title", "settings", "settings"],
+  ["setup", "back", "title"],
+  ["settings", "back", "title"],
+  ["settings", "figures", "figures"],
+  ["figures", "back", "settings"],
+  ["setup", "start", "playing"],
   ["playing", "pause", "paused"],
   ["paused", "resume", "playing"],
   ["paused", "quit", "title"],

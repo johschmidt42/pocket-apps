@@ -30,8 +30,13 @@ function names(list: Record<string, string>): Record<string, string> {
 /** All texts of the game in English. English is the default language of the game. */
 const ENGLISH = {
   // The title and the menus.
-  tagline: "Seven spots. Zero mercy.",
   start: "Start",
+  settings: "Settings",
+  /** The heading of the setup of the next game, after "Start". */
+  setupTitle: "Choose your fight",
+  /** The button of the setup that starts the game. */
+  fight: "Fight!",
+  location: "Location",
   enemies: "Enemies",
   enemyAnts: "Ants",
   enemyMosquitoes: "Mosquitoes",
@@ -44,6 +49,9 @@ const ENGLISH = {
   figureMotion: "Motion",
   figureSpeed: "Speed",
   frontView: "Front view",
+  /** The settings: the label over the way to the figures, and what the figures show. */
+  extras: "Extras",
+  figuresInfo: "Each figure of the game in 3D, with its motions.",
   back: "Back",
   dragHint: "Drag with the mouse to turn the figure.",
   /** The name of each figure in the gallery. */
@@ -94,7 +102,6 @@ const ENGLISH = {
     hit: "Hit",
     death: "Death",
   }),
-  scene: "Scene",
   sceneGarden: "Garden",
   scenePond: "Pond",
   controls: "Mouse: fly · Left click: fire · Wheel, 1 or 2: switch weapon · Esc: pause",
@@ -153,8 +160,11 @@ const ENGLISH = {
 export type Texts = typeof ENGLISH;
 
 const GERMAN: Texts = {
-  tagline: "Sieben Punkte. Null Gnade.",
   start: "Start",
+  settings: "Einstellungen",
+  setupTitle: "Wähle deinen Kampf",
+  fight: "Los!",
+  location: "Ort",
   enemies: "Gegner",
   enemyAnts: "Ameisen",
   enemyMosquitoes: "Mücken",
@@ -167,6 +177,8 @@ const GERMAN: Texts = {
   figureMotion: "Bewegung",
   figureSpeed: "Tempo",
   frontView: "Vorderansicht",
+  extras: "Extras",
+  figuresInfo: "Jede Figur des Spiels in 3D, mit ihren Bewegungen.",
   back: "Zurück",
   dragHint: "Mit der Maus ziehen: die Figur dreht sich.",
   figureNames: {
@@ -216,7 +228,6 @@ const GERMAN: Texts = {
     hit: "Treffer",
     death: "Tod",
   },
-  scene: "Szene",
   sceneGarden: "Garten",
   scenePond: "Teich",
   controls: "Maus: fliegen · Linke Taste: Waffe · Mausrad, 1 oder 2: Waffe wechseln · Esc: Pause",

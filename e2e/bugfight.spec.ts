@@ -22,7 +22,10 @@ test.describe("bugfight", () => {
     await expect(page.getByRole("heading", { level: 2, name: "Bugfight" })).toBeVisible();
     await expect(page.locator("canvas")).toBeVisible();
 
+    // "Start" opens the setup of the next game: the location and the enemies. "Fight!" starts the game.
     await page.getByRole("button", { name: "Start" }).click();
+    await expect(page.getByRole("radiogroup", { name: "Location" })).toBeVisible();
+    await page.getByRole("button", { name: "Fight!" }).click();
     await expect(page.getByRole("img", { name: "Lives: 7 of 7 spots" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "Bugfight" })).toHaveCount(0);
     await expect(page.getByLabel("Pollen: 0")).toBeVisible();
@@ -53,11 +56,12 @@ test.describe("bugfight", () => {
     await page.getByRole("button", { name: "Main menu" }).click();
     await expect(page.getByRole("button", { name: "Start" })).toBeVisible();
 
-    // The game speaks English first. The player can change to German, and a reload keeps it.
-    await page.getByRole("radio", { name: "DE – Deutsch" }).click();
-    await expect(page.getByText("Sieben Punkte. Null Gnade.")).toBeVisible();
+    // The game speaks English first. In the settings, the player can change to German, and a reload keeps it.
+    await page.getByRole("button", { name: "Settings" }).click();
+    await page.getByRole("radio", { name: "Deutsch" }).click();
+    await expect(page.getByRole("heading", { level: 2, name: "Einstellungen" })).toBeVisible();
     await page.reload();
-    await expect(page.getByText("Sieben Punkte. Null Gnade.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Einstellungen" })).toBeVisible();
     expect(pageErrors).toEqual([]);
   });
 
@@ -72,6 +76,7 @@ test.describe("bugfight", () => {
     await page.setViewportSize({ width: 800, height: 450 });
     await page.goto(releaseUrl("bugfight.html?bot&level=10&rows=1"));
     await page.getByRole("button", { name: "Start" }).click();
+    await page.getByRole("button", { name: "Fight!" }).click();
 
     await expect(page.getByRole("heading", { level: 2, name: "Victory" })).toBeVisible({
       timeout: 120_000,

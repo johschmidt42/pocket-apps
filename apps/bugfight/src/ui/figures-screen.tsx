@@ -5,22 +5,14 @@ import { useId, useRef } from "react";
 import { GALLERY_SPEEDS, figureOf, type Gallery, type GallerySpeed } from "../game/gallery.ts";
 import { FIGURES } from "../models/figures.ts";
 import { ACTION_FONT } from "./action-font.ts";
-import { ActionButton } from "./action-button.tsx";
-import { CHOICE_ITEM } from "./choice-style.ts";
+import { BackButton } from "./back-button.tsx";
+import { MENU_ITEM, MENU_LABEL, MENU_PANEL } from "./choice-style.ts";
 import { useTexts } from "./texts.ts";
-
-/** The style of a small label over a group of buttons in the panel. */
-const LABEL = cn(ACTION_FONT, "text-[1cqw] tracking-[0.3em] text-[#b9c4b0]");
-/** The style of a button in the panel. */
-const ITEM = cn(
-  CHOICE_ITEM,
-  "rounded-[0.6cqw] border-[0.12cqw] px-[0.8cqw] py-[0.35cqw] text-[1.25cqw]",
-);
 
 /**
  * The gallery of the figures: one figure of the game, big, in 3D, with its motions. The picture shows the figure at
  * the left. The panel at the right holds the choice of the figure, its name and what it does, its motions, the
- * speed, the front view and the way back to the title. A drag with the mouse on the free area turns the figure.
+ * speed, the front view and the way back to the settings. A drag with the mouse on the free area turns the figure.
  */
 export function FiguresScreen({
   gallery,
@@ -71,9 +63,12 @@ export function FiguresScreen({
       />
       <section
         aria-labelledby={figuresLabel}
-        className="absolute top-[7%] right-[2%] bottom-[5%] flex w-[32cqw] flex-col gap-[1.1cqw] overflow-y-auto rounded-[1.2cqw] border-[0.15cqw] border-[#ff9a1f] bg-[rgb(8_14_10/0.8)] p-[1.6cqw] text-[#f4f7ee]"
+        className={cn(
+          MENU_PANEL,
+          "absolute top-[7%] right-[2%] bottom-[5%] w-[32cqw] overflow-y-auto",
+        )}
       >
-        <h2 id={figuresLabel} className={LABEL}>
+        <h2 id={figuresLabel} className={MENU_LABEL}>
           {texts.figures}
         </h2>
         <ToggleGroup
@@ -87,7 +82,11 @@ export function FiguresScreen({
           }}
         >
           {FIGURES.map((one) => (
-            <ToggleGroupItem key={one.name} value={one.name} className={cn(ITEM, "justify-start")}>
+            <ToggleGroupItem
+              key={one.name}
+              value={one.name}
+              className={cn(MENU_ITEM, "justify-start")}
+            >
               {texts.figureNames[one.name] ?? one.name}
             </ToggleGroupItem>
           ))}
@@ -106,7 +105,7 @@ export function FiguresScreen({
         </div>
 
         <div className="flex flex-col gap-[0.5cqw]">
-          <p id={motionLabel} className={LABEL}>
+          <p id={motionLabel} className={MENU_LABEL}>
             {texts.figureMotion}
           </p>
           <ToggleGroup
@@ -119,7 +118,7 @@ export function FiguresScreen({
             }}
           >
             {figure.motions.map((motion) => (
-              <ToggleGroupItem key={motion.name} value={motion.name} className={ITEM}>
+              <ToggleGroupItem key={motion.name} value={motion.name} className={MENU_ITEM}>
                 {texts.motionNames[motion.name] ?? motion.name}
               </ToggleGroupItem>
             ))}
@@ -127,7 +126,7 @@ export function FiguresScreen({
         </div>
 
         <div className="flex flex-col gap-[0.5cqw]">
-          <p id={speedLabel} className={LABEL}>
+          <p id={speedLabel} className={MENU_LABEL}>
             {texts.figureSpeed}
           </p>
           <ToggleGroup
@@ -141,7 +140,7 @@ export function FiguresScreen({
             }}
           >
             {speedNames.map((name) => (
-              <ToggleGroupItem key={name} value={name} className={ITEM}>
+              <ToggleGroupItem key={name} value={name} className={MENU_ITEM}>
                 {name}
               </ToggleGroupItem>
             ))}
@@ -149,15 +148,13 @@ export function FiguresScreen({
         </div>
 
         <div className="flex flex-wrap items-center gap-[1cqw]">
-          <Button variant="ghost" onClick={onFront} className={cn(ITEM, "h-auto")}>
+          <Button variant="ghost" onClick={onFront} className={cn(MENU_ITEM, "h-auto")}>
             {texts.frontView}
           </Button>
           <p className="text-[1.05cqw] text-[#b9c4b0]">{texts.dragHint}</p>
         </div>
       </section>
-      <div className="absolute top-[3%] left-[2%]">
-        <ActionButton onClick={onBack}>← {texts.back}</ActionButton>
-      </div>
+      <BackButton onBack={onBack} />
     </>
   );
 }
