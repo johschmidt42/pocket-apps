@@ -58,9 +58,6 @@ export type Heat = {
 /** The state of a gauge of each kind. */
 type GaugeOfKind = { tank: Tank; magazine: Magazine; heat: Heat };
 
-/** The gauge of a weapon: what limits its use. */
-export type Gauge = GaugeOfKind[keyof GaugeOfKind];
-
 /** The gauges of all weapons, with the kind from `GAUGE_KINDS` in `content/weapons.ts`. */
 export type Gauges = { [W in WeaponName]: GaugeOfKind[(typeof GAUGE_KINDS)[W]] };
 

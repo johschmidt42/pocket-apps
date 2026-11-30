@@ -223,5 +223,4 @@ export const ROCKET_LOOK: SpecialLook = {
   ],
   burstParticles: [ROCKET_FIRE, SHELL_PIECES, ROCKET_SMOKE],
   trauma: 0.85,
-  hitStopSeconds: 0.06,
 };

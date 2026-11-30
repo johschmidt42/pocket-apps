@@ -60,8 +60,6 @@ export type SpecialLook = {
   burstParticles: readonly Burst[];
   /** The trauma of the screen at the burst: 0 is calm, 1 is the strongest shake. */
   trauma: number;
-  /** The game holds for this time at the burst. `null` for no hold. */
-  hitStopSeconds: number | null;
 };
 
 export const SPECIAL_LOOKS: Record<SpecialWeapon, SpecialLook> = {

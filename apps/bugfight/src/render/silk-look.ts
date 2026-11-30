@@ -147,5 +147,4 @@ export const SILK_LOOK: SpecialLook = {
   trail: [{ burst: SILK_TRAIL, perSecond: 24, behind: 0 }],
   burstParticles: [SILK_FIBERS],
   trauma: 0.2,
-  hitStopSeconds: null,
 };

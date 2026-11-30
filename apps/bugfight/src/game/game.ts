@@ -8,6 +8,7 @@ import {
   DEFAULT_SPECIAL,
   isMagazineWeapon,
   PRIMARY_WEAPONS,
+  SPECIAL_HIT_STOP_SECONDS,
   SPECIAL_WEAPONS,
   WEAPONS,
   type MagazineWeapon,
@@ -15,7 +16,6 @@ import {
   type SpecialWeapon,
   type WeaponName,
 } from "../content/weapons.ts";
-import { SPECIAL_LOOKS } from "../render/special-looks.ts";
 import type { View } from "../render/view.ts";
 import { createBot } from "../sim/bot.ts";
 import { burstTypeOf, type SimEvent } from "../sim/events.ts";
@@ -213,7 +213,7 @@ const STATS_SECONDS = 0.25;
 const LONGEST_FRAME_SECONDS = 0.1;
 /**
  * The game stands still for this real time after a hit of Seven. The moment gets weight. The hold after the burst of a
- * special weapon is in `SPECIAL_LOOKS`.
+ * special weapon is in `SPECIAL_HIT_STOP_SECONDS` in `content/weapons.ts`.
  */
 const HIT_STOP_SECONDS = { hit: 0.08, died: 0.16 };
 /**
@@ -452,8 +452,8 @@ export function createGame(
         if (event.type === "player-hit") loop.hitStop(HIT_STOP_SECONDS.hit);
         if (event.type === "player-died") loop.hitStop(HIT_STOP_SECONDS.died);
         for (const kind of SPECIAL_WEAPONS) {
-          // The burst of a special weapon can hold the game too: the rocket does, the silk bomb does not.
-          const { hitStopSeconds } = SPECIAL_LOOKS[kind];
+          // The burst of a special weapon can hold the game too.
+          const hitStopSeconds = SPECIAL_HIT_STOP_SECONDS[kind];
           if (event.type === burstTypeOf(kind) && hitStopSeconds !== null)
             loop.hitStop(hitStopSeconds);
         }

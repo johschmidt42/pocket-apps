@@ -258,6 +258,12 @@ export const SILK_BOMB = {
   settleSeconds: 0.5,
 };
 
+/** The game holds for this time at the burst of each special weapon: the rocket does, the silk bomb does not. */
+export const SPECIAL_HIT_STOP_SECONDS: Record<SpecialWeapon, number | null> = {
+  rocket: 0.06,
+  silk: null,
+};
+
 /**
  * "Pusteblume": a dandelion clock in front of Seven. A puff blows a few of its seeds out in a fan. Each seed is a small
  * seed under a white parachute of fine hairs. It drifts and seeks its own target: it turns slowly to the nearest enemy
