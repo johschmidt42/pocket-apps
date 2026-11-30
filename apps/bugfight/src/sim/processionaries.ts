@@ -1,0 +1,260 @@
+import { PROCESSIONARY, type ProcessionaryGroup } from "../content/enemies.ts";
+import { OUT_OF_FIELD, setState, ticksOf, type Point } from "./enemy-helpers.ts";
+import { FIELD, TICK_SECONDS } from "./field.ts";
+import type { Chain, Enemy, GameState, Processionary, Side, TrailPoint } from "./state.ts";
+
+// The oak processionary caterpillars ("Eichenprozessionsspinner"): chains of caterpillars, nose to tail. The head of a
+// chain picks the way and spins the thread (`Chain.trail`). Each caterpillar sits on the thread, its way `behind` the
+// head. The chain moves as one: the head moves the chain, and each caterpillar reads its place from the thread. A gap
+// closes, because each caterpillar wants to sit right behind the one in front of it.
+
+/** The side edge from which a chain comes: the chains come in turns from the left and from the right. */
+function sideOf(chain: number): Side {
+  return chain % 2 === 0 ? -1 : 1;
+}
+
+/** The x of the head at its start: out of the field, at its side edge. */
+function startXOf(chain: number): number {
+  return sideOf(chain) * (FIELD.width / 2 + OUT_OF_FIELD);
+}
+
+/** The height of the first row of the zigzag: the chains come in there. */
+const FIRST_ROW = PROCESSIONARY.rows[0] ?? 0;
+
+/** Adds the chains of a wave to the list. Each caterpillar waits out of the field, on the thread of its chain. */
+export function addProcessionaries(group: ProcessionaryGroup, enemies: Enemy[]): void {
+  for (let chain = 0; chain < group.chains; chain++) {
+    for (let place = 0; place < group.length; place++) {
+      const behind = place * PROCESSIONARY.spacing;
+      const x = startXOf(chain) + sideOf(chain) * behind;
+      const y = FIRST_ROW;
+      enemies.push({
+        kind: "processionary",
+        id: enemies.length + 1,
+        x,
+        y,
+        prevX: x,
+        prevY: y,
+        hitPoints: place === 0 ? PROCESSIONARY.headHitPoints : PROCESSIONARY.hitPoints,
+        state: "waiting",
+        stateTicks: 0,
+        delayTicks: ticksOf(chain * PROCESSIONARY.chainGapSeconds),
+        gasTicks: 0,
+        chain,
+        behind,
+        head: place === 0,
+        aimX: 0,
+        aimY: -1,
+      });
+    }
+  }
+}
+
+/** The chain with this number, or `undefined` before its head started. */
+export function chainOf(state: GameState, id: number): Chain | undefined {
+  return state.chains.find((chain) => chain.id === id);
+}
+
+/** A new chain: its thread lies straight in the first row, out of the field at its side edge, up to its head. */
+function startChain(id: number, length: number): Chain {
+  const side = sideOf(id);
+  const way = length * PROCESSIONARY.spacing;
+  const trail: TrailPoint[] = [];
+  for (let at = 0; at <= way; at += PROCESSIONARY.spacing / 2) {
+    trail.push({ x: startXOf(id) + side * (way - at), y: FIRST_ROW, at });
+  }
+  return {
+    id,
+    trail,
+    crawled: way,
+    heading: side === -1 ? 0 : Math.PI,
+    path: "entering",
+    row: 0,
+    side: side === -1 ? 1 : -1,
+    pathTicks: 0,
+  };
+}
+
+/** The point of the thread at a way from the start of the chain, with the direction of the thread there. */
+export function pointOn(chain: Chain, at: number): Point & { aimX: number; aimY: number } {
+  const { trail } = chain;
+  // Most caterpillars sit near the head: look from the newest point back.
+  let index = trail.length - 1;
+  while (index > 0 && (trail[index - 1]?.at ?? 0) > at) index -= 1;
+  const after = trail[index];
+  const before = trail[Math.max(index - 1, 0)];
+  if (after === undefined || before === undefined) return { x: 0, y: 0, aimX: 0, aimY: -1 };
+  const span = after.at - before.at;
+  const part = span <= 0 ? 0 : Math.min(Math.max((at - before.at) / span, 0), 1);
+  const dx = after.x - before.x;
+  const dy = after.y - before.y;
+  const length = Math.hypot(dx, dy);
+  return {
+    x: before.x + dx * part,
+    y: before.y + dy * part,
+    aimX: length < 1e-6 ? 0 : dx / length,
+    aimY: length < 1e-6 ? -1 : dy / length,
+  };
+}
+
+/** The caterpillars of a chain that live, from the head to the end. */
+function membersOf(state: GameState, chain: number): Processionary[] {
+  const members: Processionary[] = [];
+  for (const enemy of state.enemies) {
+    if (enemy.kind === "processionary" && enemy.chain === chain && enemy.hitPoints > 0) {
+      members.push(enemy);
+    }
+  }
+  return members.sort((a, b) => a.behind - b.behind);
+}
+
+/** The point to which the head crawls now, on its part of the way. */
+function targetOf(chain: Chain, head: Point, player: Point): Point {
+  const sideX = (side: number) => side * (FIELD.width / 2 - PROCESSIONARY.edge);
+  const rowY = (row: number) => PROCESSIONARY.rows[row] ?? 0;
+  switch (chain.path) {
+    case "entering":
+      // Into the field, along the first row.
+      return { x: -sideX(chain.side), y: rowY(0) };
+    case "snaking":
+      return { x: sideX(chain.side), y: rowY(chain.row) };
+    case "milling": {
+      // A point on the circle around Seven, a little ahead of the head. The circle gets smaller.
+      const part = Math.min(chain.pathTicks / ticksOf(PROCESSIONARY.millSeconds), 1);
+      const radius =
+        PROCESSIONARY.millFrom + (PROCESSIONARY.millTo - PROCESSIONARY.millFrom) * part;
+      const angle = Math.atan2(head.y - player.y, head.x - player.x) + PROCESSIONARY.millAhead;
+      return { x: player.x + Math.cos(angle) * radius, y: player.y + Math.sin(angle) * radius };
+    }
+  }
+}
+
+/** The next part of the way, when the head reached its point or the circle is over. */
+function nextPath(chain: Chain, head: Point): void {
+  const set = (path: Chain["path"]) => {
+    chain.path = path;
+    chain.pathTicks = 0;
+  };
+  switch (chain.path) {
+    case "entering":
+      set("snaking");
+      return;
+    case "snaking":
+      // One row lower and to the other side. After the lowest row, the circle around Seven.
+      chain.side = chain.side === 1 ? -1 : 1;
+      if (chain.row + 1 < PROCESSIONARY.rows.length) {
+        chain.row += 1;
+        return;
+      }
+      set("milling");
+      return;
+    case "milling":
+      // Back to the top row, to the side that is farther away.
+      chain.row = 0;
+      chain.side = head.x < 0 ? 1 : -1;
+      set("snaking");
+      return;
+  }
+}
+
+/** The head crawls one tick on its way and spins the thread. */
+function crawlHead(state: GameState, chain: Chain, head: Processionary): void {
+  chain.pathTicks += 1;
+  const target = targetOf(chain, head, state.player);
+  const reached = Math.hypot(target.x - head.x, target.y - head.y) < PROCESSIONARY.reach;
+  const millOver =
+    chain.path === "milling" && chain.pathTicks >= ticksOf(PROCESSIONARY.millSeconds);
+  if ((reached && chain.path !== "milling") || millOver) nextPath(chain, head);
+
+  // It turns to its point, at most with its turn speed.
+  const wanted = Math.atan2(target.y - head.y, target.x - head.x);
+  let turn = wanted - chain.heading;
+  while (turn > Math.PI) turn -= 2 * Math.PI;
+  while (turn < -Math.PI) turn += 2 * Math.PI;
+  const most = PROCESSIONARY.turnSpeed * TICK_SECONDS;
+  chain.heading += Math.max(-most, Math.min(most, turn));
+
+  const way = PROCESSIONARY.speed * TICK_SECONDS;
+  const last = chain.trail.at(-1);
+  const from = last ?? { x: head.x, y: head.y };
+  chain.crawled += way;
+  chain.trail.push({
+    x: from.x + Math.cos(chain.heading) * way,
+    y: from.y + Math.sin(chain.heading) * way,
+    at: chain.crawled,
+  });
+}
+
+/** The caterpillars of the chain close the gaps: each one wants to sit right behind the one in front of it. */
+function closeGaps(chain: Chain, members: Processionary[]): void {
+  const most = PROCESSIONARY.catchUp * TICK_SECONDS;
+  members.forEach((member, place) => {
+    const wanted = place * PROCESSIONARY.spacing;
+    if (member.behind > wanted) member.behind = Math.max(wanted, member.behind - most);
+  });
+  // The thread that no caterpillar needs is gone. One point stays before the last caterpillar.
+  const end = chain.crawled - (members.at(-1)?.behind ?? 0);
+  const firstNeeded = chain.trail.findIndex((point) => point.at >= end);
+  if (firstNeeded > 1) chain.trail.splice(0, firstNeeded - 1);
+}
+
+/**
+ * Moves one caterpillar for one tick. The head of a chain moves the whole chain: it crawls, spins the thread and lets
+ * the others close their gaps. Each caterpillar then takes its place on the thread. A wrapped head stops its chain.
+ */
+export function moveProcessionary(
+  state: GameState,
+  caterpillar: Processionary,
+  group: ProcessionaryGroup,
+): void {
+  if (caterpillar.head) {
+    // The head of the next chain waits for its time.
+    if (caterpillar.state === "waiting" && caterpillar.stateTicks < caterpillar.delayTicks) return;
+    let chain = chainOf(state, caterpillar.chain);
+    if (chain === undefined) {
+      chain = startChain(caterpillar.chain, group.length);
+      state.chains.push(chain);
+    }
+    // A new head looks for the way: the chain stands still.
+    if (caterpillar.state === "searching") {
+      if (caterpillar.stateTicks >= ticksOf(PROCESSIONARY.stallSeconds))
+        setState(caterpillar, "crawling");
+    } else {
+      crawlHead(state, chain, caterpillar);
+    }
+    closeGaps(chain, membersOf(state, caterpillar.chain));
+  }
+  const chain = chainOf(state, caterpillar.chain);
+  if (chain === undefined) return;
+  const place = pointOn(chain, chain.crawled - caterpillar.behind);
+  caterpillar.x = place.x;
+  caterpillar.y = place.y;
+  caterpillar.aimX = place.aimX;
+  caterpillar.aimY = place.aimY;
+  const inField = Math.abs(place.x) < FIELD.width / 2 + PROCESSIONARY.radius;
+  if (caterpillar.state === "waiting" && inField) {
+    setState(caterpillar, "crawling");
+  }
+}
+
+/**
+ * When the head of a chain dies, the next caterpillar is the new head. The chain goes back to its place: the thread in
+ * front of it is gone. The chain stands still for a moment: the new head looks for its way.
+ */
+export function passTheHead(state: GameState, dead: Processionary): void {
+  if (!dead.head) return;
+  const chain = chainOf(state, dead.chain);
+  const next = membersOf(state, dead.chain).find((member) => member.id !== dead.id);
+  if (chain === undefined || next === undefined) return;
+  const shift = next.behind;
+  for (const member of membersOf(state, dead.chain)) member.behind -= shift;
+  next.head = true;
+  dead.head = false;
+  chain.crawled -= shift;
+  const place = pointOn(chain, chain.crawled);
+  while ((chain.trail.at(-1)?.at ?? 0) > chain.crawled && chain.trail.length > 2) chain.trail.pop();
+  chain.trail.push({ x: place.x, y: place.y, at: chain.crawled });
+  chain.heading = Math.atan2(place.aimY, place.aimX);
+  // Out of the field, it comes in first.
+  if (next.state === "crawling") setState(next, "searching");
+}

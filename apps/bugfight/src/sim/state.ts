@@ -221,6 +221,36 @@ type EnemyBase = {
   gasTicks: number;
 };
 
+/** A point of the way of the head of a chain: its place and its way from the start of the chain. */
+export type TrailPoint = { x: number; y: number; at: number };
+
+/**
+ * A chain of processionary caterpillars. The head crawls on its way and spins the thread (`trail`). Each caterpillar
+ * sits on the thread, its way `behind` the head.
+ */
+export type Chain = {
+  /** The number of the chain in its group, from 0. Its caterpillars have the same number. */
+  id: number;
+  /** The way of the head, from its oldest point to its newest. The points that no caterpillar needs are gone. */
+  trail: TrailPoint[];
+  /** The way that the head crawled. The newest point of the trail is at this way. */
+  crawled: number;
+  /** The direction of the head, in radians: 0 is to the right, a quarter turn is up. */
+  heading: number;
+  /**
+   * The part of its way:
+   * - "entering": down from the top edge to the first row.
+   * - "snaking": in zigzags from side to side, one row lower each time.
+   * - "milling": in a circle around Seven that gets smaller.
+   */
+  path: "entering" | "snaking" | "milling";
+  /** The row of the zigzag, and the side to which the head crawls now. */
+  row: number;
+  side: Side;
+  /** The ticks since the part of the way began. */
+  pathTicks: number;
+};
+
 /** A side of the field: -1 is the left side, 1 is the right side. */
 export type Side = -1 | 1;
 
@@ -239,6 +269,26 @@ export type Ant = EnemyBase & {
   row: number;
   /** The top corner from which it comes. */
   side: Side;
+};
+
+/** An oak processionary caterpillar in its chain. */
+export type Processionary = EnemyBase & {
+  kind: "processionary";
+  /**
+   * - "waiting": over the top edge, on the thread, before it comes into the field.
+   * - "crawling": in the field, on the thread of its chain.
+   * - "searching": only a new head, after the old head died: it looks for the way, and its chain stands still.
+   */
+  state: "waiting" | "crawling" | "searching";
+  /** The number of its chain. */
+  chain: number;
+  /** Its way behind the head of its chain, along the thread. The head has 0. */
+  behind: number;
+  /** True for the head of the chain: it picks the way. */
+  head: boolean;
+  /** The direction in which it crawls, as a vector of length 1. The view turns the figure to it. */
+  aimX: number;
+  aimY: number;
 };
 
 /** A carpenter ant of its block. */
@@ -584,6 +634,7 @@ export type Enemy =
   | Carpenter
   | Mosquito
   | Caterpillar
+  | Processionary
   | Earwig
   | Beetle
   | Chafer
@@ -686,6 +737,8 @@ export type GameState = {
   clouds: Cloud[];
   /** The webs of the orb weavers. */
   webs: Web[];
+  /** The chains of processionary caterpillars. A chain comes when its head starts. */
+  chains: Chain[];
   /** The id of the next enemy that comes during the game: a wasp out of its nest. */
   nextId: number;
   /** The bursts of caterpillars in this tick. `step()` empties the list at the start of each tick. */
@@ -746,6 +799,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE): GameState {
     stinkBombs: [],
     clouds: [],
     webs: [],
+    chains: [],
     nextId: enemies.length + 1,
     blasts: [],
     specials: [],

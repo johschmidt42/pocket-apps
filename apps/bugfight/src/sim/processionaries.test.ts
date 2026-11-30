@@ -1,0 +1,166 @@
+import { describe, expect, test } from "vitest";
+import { PROCESSIONARY } from "../content/enemies.ts";
+import { WAVES } from "../content/waves.ts";
+import { wrap } from "./cocoons.ts";
+import { ticksOf } from "./enemy-helpers.ts";
+import { FIELD } from "./field.ts";
+import { hurt } from "./hits.ts";
+import { NO_INPUT } from "./input.ts";
+import { chainOf } from "./processionaries.ts";
+import { createState, type GameState, type Processionary } from "./state.ts";
+import { step } from "./step.ts";
+import { runUntil } from "./testing.ts";
+
+const GROUP = WAVES.processionaries.processionaries!;
+
+/** The living caterpillars of a chain, from the head to the end. */
+const chainMembers = (state: GameState, chain: number): Processionary[] =>
+  state.enemies
+    .filter(
+      (enemy): enemy is Processionary =>
+        enemy.kind === "processionary" && enemy.chain === chain && enemy.hitPoints > 0,
+    )
+    .sort((a, b) => a.behind - b.behind);
+
+/** A game with the chains. Nothing can hurt Seven. */
+function chainGame(): GameState {
+  const state = createState(1, WAVES.processionaries);
+  state.player.immortal = true;
+  return state;
+}
+
+/** The game after all caterpillars of the first chain are in the field. */
+function inField(): GameState {
+  const state = chainGame();
+  runUntil(state, () => chainMembers(state, 0).every((member) => member.state === "crawling"));
+  return state;
+}
+
+/** Kills a caterpillar and runs one tick, so that the dead one leaves the list. */
+function kill(state: GameState, caterpillar: Processionary): void {
+  hurt(state, caterpillar, caterpillar.hitPoints, []);
+  step(state, NO_INPUT);
+}
+
+describe("the processionary caterpillars", () => {
+  test("wait out of the field at the side edges in their chains, with a tougher head", () => {
+    const state = chainGame();
+    expect(state.enemies).toHaveLength(GROUP.chains * GROUP.length);
+    const first = chainMembers(state, 0);
+    expect(first[0]!.head).toBe(true);
+    expect(first[0]!.hitPoints).toBe(PROCESSIONARY.headHitPoints);
+    expect(first.slice(1).every((member) => !member.head)).toBe(true);
+    expect(first[1]!.hitPoints).toBe(PROCESSIONARY.hitPoints);
+    expect(state.enemies.every((enemy) => enemy.state === "waiting")).toBe(true);
+    expect(state.enemies.every((enemy) => Math.abs(enemy.x) > FIELD.width / 2)).toBe(true);
+    // The first chain comes from the left, the second one from the right.
+    expect(first[0]!.x).toBeLessThan(0);
+    expect(chainMembers(state, 1)[0]!.x).toBeGreaterThan(0);
+  });
+
+  test("crawl into the field nose to tail, and the second chain starts later", () => {
+    const state = inField();
+    const members = chainMembers(state, 0);
+    for (let place = 1; place < members.length; place++) {
+      const a = members[place - 1]!;
+      const b = members[place]!;
+      // On the thread, the way between two is the spacing. In a curve, the straight line is shorter.
+      expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeLessThanOrEqual(PROCESSIONARY.spacing + 0.5);
+      expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(PROCESSIONARY.spacing * 0.6);
+    }
+    expect(chainOf(state, 1)).toBeUndefined();
+    runUntil(state, () => chainOf(state, 1) !== undefined, PROCESSIONARY.chainGapSeconds + 1);
+    expect(state.tick).toBeGreaterThanOrEqual(ticksOf(PROCESSIONARY.chainGapSeconds));
+  });
+
+  test("the head crawls in zigzags from side to side, row by row lower, then in a circle around Seven", () => {
+    const state = inField();
+    const chain = chainOf(state, 0)!;
+    const rows: number[] = [];
+    runUntil(
+      state,
+      () => {
+        if (rows.at(-1) !== chain.row) rows.push(chain.row);
+        return chain.path === "milling";
+      },
+      60,
+    );
+    expect(rows).toEqual(PROCESSIONARY.rows.map((_, row) => row));
+    // In the circle, the head gets nearer to Seven, but not as near as the circle: it cannot turn so fast.
+    const head = () => chainMembers(state, 0)[0]!;
+    const distance = () => Math.hypot(head().x - state.player.x, head().y - state.player.y);
+    runUntil(state, () => chain.pathTicks > ticksOf(1), 2);
+    const early = distance();
+    runUntil(state, () => chain.pathTicks > ticksOf(PROCESSIONARY.millSeconds * 0.95), 10);
+    expect(distance()).toBeLessThan(early - 80);
+    expect(distance()).toBeGreaterThan(PROCESSIONARY.millTo - PROCESSIONARY.reach);
+    // After the circle, the zigzag starts again at the top.
+    runUntil(state, () => chain.path === "snaking", 2);
+    expect(chain.row).toBe(0);
+    // It stays in the field.
+    for (const member of chainMembers(state, 0)) {
+      expect(Math.abs(member.x)).toBeLessThan(FIELD.width / 2);
+    }
+  });
+
+  test("the caterpillars behind a dead one close the gap: the chain stays together", () => {
+    const state = inField();
+    const middle = chainMembers(state, 0)[5]!;
+    kill(state, middle);
+    const behindIt = chainMembers(state, 0)[5]!;
+    expect(behindIt.behind).toBeGreaterThan(5 * PROCESSIONARY.spacing);
+    runUntil(
+      state,
+      () =>
+        chainMembers(state, 0).every(
+          (member, place) => member.behind < place * PROCESSIONARY.spacing + 1e-6,
+        ),
+      1,
+    );
+    const members = chainMembers(state, 0);
+    expect(members).toHaveLength(GROUP.length - 1);
+    members.forEach((member, place) => {
+      expect(member.behind).toBeCloseTo(place * PROCESSIONARY.spacing, 6);
+    });
+  });
+
+  test("when the head dies, the next caterpillar is the head, and the chain stops for a moment", () => {
+    const state = inField();
+    const [head, next] = chainMembers(state, 0);
+    const at = { x: next!.x, y: next!.y };
+    kill(state, head!);
+    expect(next!.head).toBe(true);
+    expect(next!.behind).toBe(0);
+    expect(next!.state).toBe("searching");
+    // It stands still: the new head stays at its place.
+    expect(Math.hypot(next!.x - at.x, next!.y - at.y)).toBeLessThan(1);
+    runUntil(state, () => next!.state === "crawling", PROCESSIONARY.stallSeconds + 0.1);
+    const before = { x: next!.x, y: next!.y };
+    runUntil(state, () => Math.hypot(next!.x - before.x, next!.y - before.y) > 10, 1);
+    // The last caterpillar dies: nothing breaks.
+    for (const member of chainMembers(state, 0)) kill(state, member);
+    expect(chainMembers(state, 0)).toHaveLength(0);
+  });
+
+  test("a wrapped head stops its whole chain", () => {
+    const state = inField();
+    const members = chainMembers(state, 0);
+    const places = () => members.map((member) => `${member.x.toFixed(2)},${member.y.toFixed(2)}`);
+    wrap(state, members[0]!);
+    step(state, NO_INPUT);
+    const before = places();
+    for (let tick = 0; tick < 30; tick++) step(state, NO_INPUT);
+    expect(places()).toEqual(before);
+  });
+
+  test("a touch costs Seven a spot", () => {
+    const state = inField();
+    state.player.immortal = false;
+    const head = chainMembers(state, 0)[0]!;
+    const spots = state.player.spots;
+    state.player.x = head.x;
+    state.player.y = head.y;
+    step(state, NO_INPUT);
+    expect(state.player.spots).toBe(spots - 1);
+  });
+});

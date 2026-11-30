@@ -796,6 +796,24 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
+  it("draws the processionary caterpillars on their silk thread, and only the head of a chain has a face", () => {
+    const { view, scene } = createView();
+    const state = createState(1, WAVES.processionaries);
+    state.player.immortal = true;
+    const inField = () => state.enemies.filter((enemy) => enemy.state !== "waiting").length;
+    while (inField() < 6) step(state, NO_INPUT);
+    show(view, state, 0.05);
+    const thread = scene.getObjectByName("chain-threads")!.children[0] as Three.Line;
+    // One point of the thread for each caterpillar in the field.
+    expect(thread.geometry.drawRange.count).toBe(inField());
+    const eyes = figures(scene)
+      .filter((figure) => figure.getObjectByName("segment-1") !== undefined)
+      .map((figure) => figure.getObjectByName("eye-right")!)
+      .filter((eye) => eye.visible && eye.scale.x > 0);
+    expect(eyes).toHaveLength(1);
+    view.dispose();
+  });
+
   it("spins the webs thread by thread, shakes them, keeps the stones, tears them, and lets them fall", () => {
     const { view, scene } = createView();
     const state = createState(1, { weavers: WAVES.weavers.weavers! });

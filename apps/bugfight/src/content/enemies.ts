@@ -8,6 +8,7 @@ export const ENEMY_KINDS = [
   "carpenter",
   "mosquito",
   "caterpillar",
+  "processionary",
   "earwig",
   "beetle",
   "chafer",
@@ -473,6 +474,57 @@ export const STINK = {
   gasAging: 3,
 };
 
+/** The chains of processionary caterpillars of a wave. They come one after the other, from the left and the right edge. */
+export type ProcessionaryGroup = {
+  chains: number;
+  /** The caterpillars in one chain, with its head. */
+  length: number;
+};
+
+/**
+ * The oak processionary caterpillar ("Eichenprozessionsspinner"). The caterpillars crawl in a chain, nose to tail, as
+ * the real ones do. The head of the chain spins a thread of silk, and the others follow it on the thread: they do not
+ * fly, the thread carries them. Only the head picks the way: in zigzags across the field, row by row lower, then in a
+ * circle around Seven that gets smaller. When a caterpillar dies, the ones behind it hurry and close the gap: the chain
+ * stays together. When the head dies, the next caterpillar is the new head, and the chain stops for a moment. A touch
+ * costs Seven a spot. All lengths are in field units, all times in seconds.
+ *
+ * The first build came in from the top edge, straight down, at 115 units per second, with 8 hit points (one stone):
+ * all caterpillars came through the same column, and the bot shot both chains in 14 seconds, with no lost spot.
+ */
+export const PROCESSIONARY = {
+  /** 15 in the first build: in the game, a caterpillar was only 22 pixels long, and the chain looked like a zip. */
+  radius: 20,
+  /** A caterpillar of the chain dies from two stones. */
+  hitPoints: 16,
+  /** The head of the chain at the start is tougher. A new head keeps its own hit points. */
+  headHitPoints: 40,
+  /** The way between two caterpillars of the chain, along the thread. */
+  spacing: 40,
+  /** The head crawls at this speed and turns at most this fast (radians per second). */
+  speed: 150,
+  turnSpeed: 3,
+  /** A caterpillar behind a gap crawls this much faster, until the gap is closed. */
+  catchUp: 160,
+  /**
+   * The heights of the zigzag. The head comes in at the side edge in the first row, and crawls from one side to the
+   * other and one row lower each time.
+   */
+  rows: [330, 150],
+  /** The zigzag turns this far from the side edge. A point of the way counts as reached this near. */
+  edge: 150,
+  reach: 45,
+  /** The circle around Seven: from this radius to this one, in this time. The head aims this far ahead (radians). */
+  millFrom: 300,
+  millTo: 90,
+  millSeconds: 5,
+  millAhead: 0.5,
+  /** After the head died, the chain stands still this long: the new head looks for the thread. */
+  stallSeconds: 1,
+  /** The next chain starts this much later. */
+  chainGapSeconds: 5,
+};
+
 /**
  * The wasp nests and the wasps in a wave. The nests hang in a row from twigs at the top. Their wasps swarm around them.
  * The nests and the wasps share one group, because a wasp needs its nest.
@@ -716,6 +768,7 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   carpenter: CARPENTER,
   mosquito: MOSQUITO,
   caterpillar: CATERPILLAR,
+  processionary: PROCESSIONARY,
   earwig: EARWIG,
   beetle: BEETLE,
   chafer: CHAFER,

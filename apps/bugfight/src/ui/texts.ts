@@ -53,6 +53,7 @@ const ENGLISH = {
     carpenters: "Carpenter Ants",
     mosquitoes: "Mosquitoes",
     caterpillars: "Caterpillars",
+    processionaries: "Processionaries",
     earwigs: "Earwigs",
     beetles: "Rhino Beetles",
     chafers: "Rose Chafers",
@@ -90,6 +91,7 @@ const ENGLISH = {
     carpenter: "Carpenter Ant",
     mosquito: "Tiger Mosquito",
     caterpillar: "Caterpillar",
+    processionary: "Processionary",
     earwig: "Earwig",
     beetle: "Rhino Beetle",
     chafer: "Rose Chafer",
@@ -111,6 +113,8 @@ const ENGLISH = {
       "Black, big and very tough. It spits as the flying ant. Hit it, and it opens its jaws and dives straight at Seven.",
     mosquito: "Aims at Seven in a squad, blinks, and stings in a straight line.",
     caterpillar: "Drifts down on a silk thread. Near Seven, it swells, blinks and bursts.",
+    processionary:
+      "Crawls nose to tail in a long chain on its own silk thread. The chain closes each gap. Hit the head: the chain stops for a moment.",
     earwig:
       "Its wing covers are its armor. It opens its fans only to sweep across the field, pincers first.",
     beetle:
@@ -148,6 +152,7 @@ const ENGLISH = {
     chain: "Chain",
     cling: "On the stem",
     crawl: "Crawl",
+    search: "Search",
     snap: "Snap",
     sweep: "Sweep",
     ram: "Ram",
@@ -267,6 +272,7 @@ const GERMAN: Texts = {
     carpenters: "Rossameisen",
     mosquitoes: "Mücken",
     caterpillars: "Raupen",
+    processionaries: "Prozessionsspinner",
     earwigs: "Ohrwürmer",
     beetles: "Nashornkäfer",
     chafers: "Rosenkäfer",
@@ -301,6 +307,7 @@ const GERMAN: Texts = {
     carpenter: "Rossameise",
     mosquito: "Tigermücke",
     caterpillar: "Raupe",
+    processionary: "Prozessionsspinner",
     earwig: "Ohrwurm",
     beetle: "Nashornkäfer",
     chafer: "Rosenkäfer",
@@ -322,6 +329,8 @@ const GERMAN: Texts = {
     mosquito: "Zielt im Trupp auf Seven, blinkt und sticht in gerader Linie zu.",
     caterpillar:
       "Schwebt an einem Seidenfaden herab. Nahe bei Seven schwillt sie an, blinkt und platzt.",
+    processionary:
+      "Kriecht Kopf an Schwanz in einer langen Kette auf ihrem eigenen Seidenfaden. Die Kette schließt jede Lücke. Triff den Kopf: Dann steht die Kette kurz still.",
     earwig:
       "Seine Flügeldecken sind sein Panzer. Die Fächer öffnet er nur für den Flug quer über das Feld, Zange voran.",
     beetle:
@@ -359,6 +368,7 @@ const GERMAN: Texts = {
     chain: "Kette",
     cling: "Am Halm",
     crawl: "Krabbeln",
+    search: "Suchen",
     snap: "Zwicken",
     sweep: "Angriff",
     ram: "Rammen",

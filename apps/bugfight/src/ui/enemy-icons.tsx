@@ -568,6 +568,50 @@ const weaver = (
   </>
 );
 
+/** The caterpillars of the chain in the icon of the processionaries, from the end to the one behind the head. */
+const CHAIN = [
+  { x: 6.5, y: 34 },
+  { x: 13, y: 30 },
+  { x: 19.5, y: 26 },
+  { x: 25, y: 20.5 },
+];
+
+/**
+ * The processionaries: a short chain of grey caterpillars, each with a dark band, an orange wart and white tufts, on a
+ * thin silk thread. The head at the top has a dark face with angry eyes.
+ */
+const processionary = (
+  <>
+    <path
+      d="M2.5 37 L6.5 34 L13 30 L19.5 26 L25 20.5 L29.5 12"
+      fill="none"
+      stroke="#f4f1e8"
+      strokeWidth="0.9"
+    />
+    {CHAIN.map(({ x, y }) => (
+      <g key={`${String(x)} ${String(y)}`}>
+        <circle
+          cx={x - 4.2}
+          cy={y - 1.2}
+          r="2.1"
+          fill="#f4f1e8"
+          stroke={OUTLINE}
+          strokeWidth="0.6"
+        />
+        <circle cx={x + 3} cy={y + 3.4} r="2.1" fill="#f4f1e8" stroke={OUTLINE} strokeWidth="0.6" />
+        <circle cx={x} cy={y} r="4.8" fill="#8f9096" stroke={OUTLINE} strokeWidth="1.5" />
+        <circle cx={x} cy={y} r="2.2" fill="#4a3d38" />
+        <circle cx={x} cy={y} r="1" fill="#e07a3c" />
+      </g>
+    ))}
+    <circle cx="30" cy="12" r="6.2" fill="#3a2a22" stroke={OUTLINE} strokeWidth="1.6" />
+    {eye(27.8, 11.6, 2)}
+    {eye(32.4, 10.8, 2)}
+    {brow("M25.8 8.2 L29 9.4")}
+    {brow("M34.6 7 L31.4 8.6")}
+  </>
+);
+
 /** "All": three kinds in a small group, the ant and the wasp at the back, the beetle in front. */
 const all = (
   <>
@@ -583,6 +627,7 @@ export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   carpenters: carpenter,
   mosquitoes: mosquito,
   caterpillars: caterpillar,
+  processionaries: processionary,
   earwigs: earwig,
   beetles: beetle,
   chafers: chafer,

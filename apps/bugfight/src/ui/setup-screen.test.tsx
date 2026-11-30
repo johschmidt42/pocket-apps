@@ -34,6 +34,7 @@ const CHOICES = {
     "Carpenter Ants",
     "Mosquitoes",
     "Caterpillars",
+    "Processionaries",
     "Earwigs",
     "Rhino Beetles",
     "Rose Chafers",

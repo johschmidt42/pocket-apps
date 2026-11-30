@@ -25,6 +25,7 @@ import {
   startBombardierAttacks,
 } from "./bombardiers.ts";
 import { addCaterpillars, moveCaterpillar } from "./caterpillars.ts";
+import { addProcessionaries, moveProcessionary, passTheHead } from "./processionaries.ts";
 import {
   addEarwigs,
   earwigDamage,
@@ -167,6 +168,8 @@ const PLAIN = {
 const BLAST_MARGIN = 40;
 /** The bot keeps this distance to a beetle that is stuck or climbs back. */
 const BEETLE_DISTANCE = 150;
+/** The bot keeps this distance to each caterpillar of a chain of processionary caterpillars. */
+const CHAIN_DISTANCE = 110;
 
 const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
   ant: {
@@ -212,6 +215,17 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     onDeath: (state, caterpillar) => {
       state.blasts.push({ x: caterpillar.x, y: caterpillar.y });
     },
+    botWeapon: () => "own",
+  },
+  // The chains of processionary caterpillars: the head moves the chain (see `processionaries.ts`).
+  processionary: {
+    ...PLAIN,
+    add: addProcessionaries,
+    move: moveProcessionary,
+    // When the head dies, the next caterpillar is the new head.
+    onDeath: passTheHead,
+    // A touch costs a spot: the bot keeps away from the chain and shoots it from below.
+    botKeep: (caterpillar) => (caterpillar.state === "waiting" ? null : CHAIN_DISTANCE),
     botWeapon: () => "own",
   },
   earwig: {

@@ -88,6 +88,8 @@ export type FigureInput = {
   wear?: number;
   /** Only the wasp: true after its nest broke. Its eyes glow red. Without it, false. */
   angry?: boolean;
+  /** Only the processionary caterpillar: true for a caterpillar behind the head of its chain. It has no face. */
+  follower?: boolean;
 };
 
 /** The pose of a figure at one moment. */

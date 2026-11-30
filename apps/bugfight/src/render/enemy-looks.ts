@@ -10,6 +10,7 @@ import { earwig } from "../models/earwig.ts";
 import type { Figure, FigureInput } from "../models/model.ts";
 import { hornet } from "../models/hornet.ts";
 import { mosquito } from "../models/mosquito.ts";
+import { processionary } from "../models/processionary.ts";
 import { nest } from "../models/nest.ts";
 import { stinkbug } from "../models/stinkbug.ts";
 import { wasp } from "../models/wasp.ts";
@@ -41,7 +42,7 @@ export type Facing = {
 };
 
 /** The part of the input of the animator that only some kinds have. */
-export type KindInput = Pick<FigureInput, "plates" | "wear" | "angry">;
+export type KindInput = Pick<FigureInput, "plates" | "wear" | "angry" | "follower">;
 
 /**
  * The look of one kind of enemy. Each field is required: the author of a new kind decides each one. `null` means that
@@ -147,6 +148,21 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       ...SPLINTERS,
       count: 16,
       colors: [new Color("#86cf45"), new Color("#5e9e2f"), new Color("#ffd23a")],
+    },
+  },
+  processionary: {
+    figure: processionary,
+    motion: byState({ waiting: "crawl", crawling: "crawl", searching: "search" }),
+    attackMotions: [],
+    // Only the head of a chain has a face.
+    input: (caterpillar) => ({ follower: !caterpillar.head }),
+    // It follows its thread: its figure turns with the thread at once.
+    seenFromAbove: (caterpillar) => ({ front: caterpillar, atOnce: true }),
+    // Grey body, white hair and orange warts.
+    splinters: {
+      ...SPLINTERS,
+      count: 10,
+      colors: [new Color("#8f9096"), new Color("#f4f1e8"), new Color("#c4622c")],
     },
   },
   earwig: {
