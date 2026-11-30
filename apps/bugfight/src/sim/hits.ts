@@ -59,8 +59,10 @@ export function gasHits(state: GameState, events: SimEvent[]): void {
     if (enemy.gasTicks > 0) enemy.gasTicks -= 1;
     const shielded = simOf(enemy.kind).gasProof?.(enemy) === true;
     if (enemy.state !== "waiting" && enemy.gasTicks === 0 && !shielded) {
+      // Once per enemy, not once per puff: there can be hundreds of puffs.
+      const radius = targetRadiusOf(enemy);
       const puff = state.puffs.find((candidate) =>
-        touch(candidate.x, candidate.y, enemy.x, enemy.y, candidate.radius + targetRadiusOf(enemy)),
+        touch(candidate.x, candidate.y, enemy.x, enemy.y, candidate.radius + radius),
       );
       if (puff !== undefined) {
         enemy.gasTicks = pause;
