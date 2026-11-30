@@ -9,7 +9,7 @@ import type {
   ShaderMaterial,
 } from "three";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { BEETLE, type EnemyKindName } from "../content/enemies.ts";
+import { BEETLE, NEST, type EnemyKindName } from "../content/enemies.ts";
 import type { SceneName } from "../content/scenes.ts";
 import { WAVES } from "../content/waves.ts";
 import { createBot } from "../sim/bot.ts";
@@ -24,6 +24,8 @@ import {
   type Earwig,
   type GameState,
   type Mosquito,
+  type Nest,
+  type Wasp,
 } from "../sim/state.ts";
 import { ant } from "../models/ant.ts";
 import { beetle } from "../models/beetle.ts";
@@ -159,6 +161,9 @@ function show(view: View, state: GameState, seconds: number, events: SimEvent[] 
     view.update(state, { seconds: 0.05, alpha: 1, events: [], hitAreas: false });
   }
 }
+
+/** A broken nest throws more paper scraps than this. */
+const NEST_PAPER = 50;
 
 /** The figures in the scene: each figure has a top part with the name "body". */
 const figures = (scene: Scene) => scene.getObjectsByProperty("name", "body");
@@ -547,6 +552,76 @@ describe("the picture of the game", () => {
     show(view, state, 0.05);
     const drop = scene.getObjectByName("drops")!.children[0]!;
     expect(Math.abs(Math.sin(drop.rotation.z))).toBeCloseTo(1, 5);
+    view.dispose();
+  });
+
+  it("shows cracks on a hurt wasp nest, swings it on a hit, and bursts it in paper", () => {
+    const { view, scene } = createView();
+    const state = createState(1, WAVES.wasps);
+    state.player.immortal = true;
+    for (let tick = 0; tick < 300; tick++) step(state, NO_INPUT);
+    const nest = state.enemies.find((enemy): enemy is Nest => enemy.kind === "nest")!;
+    const wasp = state.enemies.find((enemy): enemy is Wasp => enemy.kind === "wasp")!;
+    state.enemies = [nest, wasp];
+    show(view, state, 0.5);
+    const figure = figures(scene).find((one) => one.getObjectByName("rim"))!;
+    const crack = figure.getObjectByName("crack-1")!;
+    expect(crack.scale.y).toBeLessThan(0.01);
+
+    // A hurt nest shows cracks. A hit throws paper and swings the ball on its twig.
+    nest.hitPoints = NEST.hitPoints * 0.2;
+    show(view, state, 0.05, [{ type: "enemy-hit", id: nest.id }]);
+    expect(instanced(scene, "fade").count).toBeGreaterThan(5);
+    show(view, state, 0.2);
+    expect(crack.scale.y).toBeGreaterThan(0.5);
+    expect(Math.abs(figure.getObjectByName("swing")!.rotation.z)).toBeGreaterThan(0.05);
+
+    // Before a wasp comes out, two eyes glow in the hole. A new wasp makes dust at the hole.
+    const peek = figure.getObjectByName("peek-right")!;
+    expect(peek.scale.x).toBeLessThan(0.01);
+    nest.state = "hatching";
+    nest.stateTicks = 0;
+    show(view, state, 0.4, [{ type: "wasp-hatched", x: nest.x, y: nest.y - NEST.holeDepth }]);
+    expect(peek.scale.x).toBeGreaterThan(0.5);
+
+    // The nest breaks: a big burst of paper, and its angry wasp glows red and throws red sparks.
+    show(view, state, 2);
+    wasp.angry = true;
+    state.enemies = [wasp];
+    show(view, state, 0.05, [
+      { type: "enemy-died", id: nest.id, kind: "nest", x: nest.x, y: nest.y },
+    ]);
+    expect(instanced(scene, "fade").count).toBeGreaterThan(NEST_PAPER);
+    const waspFigure = figures(scene).find((one) => one.getObjectByName("sting"))!;
+    expect(waspFigure.getObjectByName("rage-right")!.scale.x).toBeGreaterThan(0.5);
+    // Long after the burst, it still leaves a trail of red sparks.
+    show(view, state, 2);
+    expect(instanced(scene, "fade").count).toBeGreaterThan(0);
+    view.dispose();
+  });
+
+  it("turns a wasp at once along its curve while it hunts", () => {
+    const { view, scene } = createView();
+    const state = createState(1, WAVES.wasps);
+    for (let tick = 0; tick < 300; tick++) step(state, NO_INPUT);
+    const wasp = state.enemies.find((enemy): enemy is Wasp => enemy.kind === "wasp")!;
+    state.enemies = [wasp];
+    show(view, state, 0.5);
+    const figure = figures(scene).find((one) => one.getObjectByName("sting"))!;
+    // It buzzes, then hunts: the +y side of the figure (its head) points along its flight, to the right.
+    wasp.state = "buzzing";
+    show(view, state, 0.3);
+    wasp.state = "hunting";
+    wasp.aimX = 1;
+    wasp.aimY = 0;
+    view.update(state, { seconds: 0.01, alpha: 1, events: [], hitAreas: false });
+    expect(Math.cos(figure.rotation.z + Math.PI / 2)).toBeCloseTo(1, 5);
+    // In its loop, too.
+    wasp.state = "looping";
+    wasp.aimX = 0;
+    wasp.aimY = 1;
+    view.update(state, { seconds: 0.01, alpha: 1, events: [], hitAreas: false });
+    expect(Math.cos(figure.rotation.z)).toBeCloseTo(1, 5);
     view.dispose();
   });
 

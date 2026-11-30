@@ -96,6 +96,17 @@ test.each(WEAPON_SEEDS)(
 );
 
 test.each(WEAPON_SEEDS)(
+  "the bot wins against the wasps with $weapon (seed $seed): it breaks the nest and gets away from each hunting wasp",
+  ({ weapon, seed }) => {
+    const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.wasps);
+    expect(state.over).toBe("won");
+    expect(state.player.spots).toBeGreaterThan(4);
+    expect(seconds).toBeGreaterThan(5);
+    expect(seconds).toBeLessThan(120);
+  },
+);
+
+test.each(WEAPON_SEEDS)(
   "the bot wins against all enemies with $weapon (seed $seed)",
   ({ weapon, seed }) => {
     const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.all);

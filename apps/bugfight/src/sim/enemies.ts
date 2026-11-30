@@ -8,11 +8,12 @@ import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { addMosquitoes, moveMosquito, startMosquitoAttacks } from "./mosquitoes.ts";
 import type { Enemy, GameState } from "./state.ts";
+import { addNests, addWasps, moveNest, moveWasp, startWaspAttacks } from "./wasps.ts";
 
 /**
  * All enemies together. Each kind of enemy has its own file with its start and its moves:
- * `ants.ts`, `mosquitoes.ts`, `caterpillars.ts`, `earwigs.ts`, `beetles.ts` and `bombardiers.ts`. This file only
- * calls them.
+ * `ants.ts`, `mosquitoes.ts`, `caterpillars.ts`, `earwigs.ts`, `beetles.ts`, `bombardiers.ts` and `wasps.ts` (the
+ * wasps and their nests). This file only calls them.
  */
 
 /** The enemies of a wave at the start: all wait out of the field. */
@@ -24,18 +25,22 @@ export function createEnemies(wave: Wave): Enemy[] {
   addEarwigs(wave, enemies);
   addBeetles(wave, enemies);
   addBombardiers(wave, enemies);
+  // The nests come before the wasps: a wasp needs the id of its nest.
+  addNests(wave, enemies);
+  addWasps(wave, enemies);
   return enemies;
 }
 
 /**
  * Moves each enemy for one tick. Ants in the formation spit, squads of mosquitoes attack, caterpillars drift
- * down, earwigs sweep across the field, beetles ram, and bombardiers shoot.
+ * down, earwigs sweep across the field, beetles ram, bombardiers shoot, nests hatch wasps, and wasps hunt.
  */
 export function moveEnemies(state: GameState, events: SimEvent[]): void {
   startMosquitoAttacks(state);
   startEarwigAttacks(state);
   startBeetleAttacks(state);
   startBombardierAttacks(state);
+  startWaspAttacks(state);
   for (const enemy of state.enemies) {
     enemy.prevX = enemy.x;
     enemy.prevY = enemy.y;
@@ -58,6 +63,12 @@ export function moveEnemies(state: GameState, events: SimEvent[]): void {
         break;
       case "bombardier":
         moveBombardier(state, enemy, events);
+        break;
+      case "nest":
+        moveNest(state, enemy, events);
+        break;
+      case "wasp":
+        moveWasp(state, enemy);
         break;
     }
   }

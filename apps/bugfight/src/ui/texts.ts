@@ -44,6 +44,7 @@ const ENGLISH = {
   enemyEarwigs: "Earwigs",
   enemyBeetles: "Rhino Beetles",
   enemyBombardiers: "Bombardiers",
+  enemyWasps: "Wasps",
   enemyAll: "All",
   figures: "Figures",
   figureMotion: "Motion",
@@ -64,6 +65,8 @@ const ENGLISH = {
     earwig: "Earwig",
     beetle: "Rhino Beetle",
     bombardier: "Bombardier Beetle",
+    wasp: "Wasp",
+    nest: "Wasp Nest",
   }),
   /** What each figure does, in one or two sentences. */
   figureInfos: names({
@@ -79,6 +82,8 @@ const ENGLISH = {
     beetle:
       "Three plates of armor. Without them it gets angry: its back glows red, and it thrusts three times.",
     bombardier: "Turns its back to Seven and shoots a fan of three hot drops, with a bang.",
+    wasp: "Swarms around its nest. It buzzes, then hunts Seven on a curve. A hook to the side makes it fly past.",
+    nest: "Paper in layers. A wasp crawls out every few seconds. Break it, and its wasps go into a rage.",
   }),
   /** The name of each motion of the figures. */
   motionNames: names({
@@ -106,6 +111,13 @@ const ENGLISH = {
     ram: "Ram",
     stuck: "Dizzy",
     recoil: "Bang",
+    hang: "Hang",
+    hatch: "Hatch",
+    crack: "Cracks",
+    emerge: "Crawl out",
+    buzz: "Buzz",
+    hunt: "Hunt",
+    rage: "Rage",
     hit: "Hit",
     death: "Death",
   }),
@@ -179,6 +191,7 @@ const GERMAN: Texts = {
   enemyEarwigs: "Ohrwürmer",
   enemyBeetles: "Nashornkäfer",
   enemyBombardiers: "Bombardierkäfer",
+  enemyWasps: "Wespen",
   enemyAll: "Alle",
   figures: "Figuren",
   figureMotion: "Bewegung",
@@ -197,6 +210,8 @@ const GERMAN: Texts = {
     earwig: "Ohrwurm",
     beetle: "Nashornkäfer",
     bombardier: "Bombardierkäfer",
+    wasp: "Wespe",
+    nest: "Wespennest",
   },
   figureInfos: {
     seven:
@@ -213,6 +228,8 @@ const GERMAN: Texts = {
       "Drei Panzerplatten. Ohne sie wird er wütend: sein Rücken glüht rot, und er stößt dreimal zu.",
     bombardier:
       "Dreht Seven den Rücken zu und schießt mit einem Knall einen Fächer aus drei heißen Tropfen.",
+    wasp: "Schwärmt um ihr Nest. Sie summt und jagt Seven dann im Bogen. Ein Haken zur Seite lässt sie vorbeifliegen.",
+    nest: "Papier in Schichten. Alle paar Sekunden kriecht eine Wespe heraus. Zerstörst du es, werden seine Wespen rasend.",
   },
   motionNames: {
     hover: "Schweben",
@@ -239,6 +256,13 @@ const GERMAN: Texts = {
     ram: "Rammen",
     stuck: "Benommen",
     recoil: "Knall",
+    hang: "Hängen",
+    hatch: "Schlüpfen",
+    crack: "Risse",
+    emerge: "Herauskriechen",
+    buzz: "Summen",
+    hunt: "Jagen",
+    rage: "Wut",
     hit: "Treffer",
     death: "Tod",
   },

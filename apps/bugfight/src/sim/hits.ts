@@ -6,6 +6,7 @@ import { earwigStoneDamage, earwigTargetRadius, isArmored } from "./earwigs.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { dropLoot } from "./loot.ts";
+import { enrageWasps } from "./wasps.ts";
 import { PLAYER_HIT_RADIUS, type Enemy, type GameState } from "./state.ts";
 
 /** A touch of the body of an enemy counts only near its center: its legs and wings do not hurt. */
@@ -29,6 +30,8 @@ function hurt(state: GameState, enemy: Enemy, damage: number, events: SimEvent[]
     events.push({ type: "enemy-died", id: enemy.id, kind: enemy.kind, x: enemy.x, y: enemy.y });
     dropLoot(state, enemy.x, enemy.y);
     if (enemy.kind === "caterpillar") state.blasts.push({ x: enemy.x, y: enemy.y });
+    // A broken nest makes its wasps angry.
+    if (enemy.kind === "nest") enrageWasps(state, enemy.id);
     return true;
   }
   events.push({ type: "enemy-hit", id: enemy.id });
