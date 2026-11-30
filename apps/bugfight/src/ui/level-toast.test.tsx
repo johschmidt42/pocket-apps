@@ -49,3 +49,9 @@ it("shows no words when a new game sets the level back", () => {
   rerender(<LevelToast level={4} weapon="seeds" />);
   expect(screen.queryByRole("status")).not.toBeInTheDocument();
 });
+
+it("names the hotter beam of the lens", async () => {
+  const { rerender } = render(<LevelToast level={2} weapon="lens" />);
+  rerender(<LevelToast level={3} weapon="lens" />);
+  expect(await screen.findByRole("status")).toHaveTextContent("Level 3Hotter beam");
+});

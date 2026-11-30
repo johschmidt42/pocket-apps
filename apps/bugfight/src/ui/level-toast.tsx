@@ -1,37 +1,12 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { useEffect, useRef, useState } from "react";
-import { dandelionOf, seedsOf, type WeaponName } from "../content/weapons.ts";
+import type { WeaponName } from "../content/weapons.ts";
 import { ACTION_FONT } from "./action-font.ts";
-import { isShotStones, useTexts, type Texts } from "./texts.ts";
+import { useTexts } from "./texts.ts";
+import { WEAPON_UI } from "./weapon-ui.ts";
 
 /** The words on the field show for this time. */
 const SHOW_MILLISECONDS = 1600;
-
-/** What the new level gives, in a few words. */
-function gainOf(level: number, weapon: WeaponName, texts: Texts): string {
-  switch (weapon) {
-    case "lens":
-      return texts.hotterLens;
-    case "spray":
-      return texts.gasStreams(level);
-    case "seeds":
-      return seedsGainOf(level, texts);
-    case "dandelion":
-      // The levels 4, 7 and 10 add a seed to each puff. Each other level makes the seeds stronger.
-      return dandelionOf(level).count > dandelionOf(level - 1).count
-        ? texts.moreFluff
-        : texts.strongerFluff;
-  }
-}
-
-/** What the new level gives to the "Kernspucker". */
-function seedsGainOf(level: number, texts: Texts): string {
-  const { count } = seedsOf(level);
-  // A level that adds a stone to each shot is a big step. Each other level makes the stones stronger.
-  const more = count > seedsOf(level - 1).count;
-  if (!more) return texts.strongerSeeds;
-  return isShotStones(count) ? texts.shots[count] : texts.moreSeeds;
-}
 
 /**
  * Big words in the middle of the field when the fire power goes up one level, in the look of the title:
@@ -72,7 +47,7 @@ export function LevelToast({ level, weapon }: { level: number; weapon: WeaponNam
         {texts.level} {shown}
       </span>
       <span className="text-[2.2cqw] tracking-[0.3em] [text-shadow:0_2px_8px_rgb(0_0_0/0.9)]">
-        {gainOf(shown, weapon, texts)}
+        {WEAPON_UI[weapon].gain(shown, texts)}
       </span>
     </p>
   );

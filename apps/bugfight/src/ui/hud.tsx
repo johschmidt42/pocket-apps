@@ -1,10 +1,7 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
-import type { ReactNode } from "react";
-import type { MagazineWeapon, WeaponName } from "../content/weapons.ts";
+import type { WeaponName } from "../content/weapons.ts";
 import type { Hud as HudValues, HudGauge } from "../game/game.ts";
 import { ACTION_FONT } from "./action-font.ts";
-import { ClockGauge } from "./clock-gauge.tsx";
-import { DrumGauge } from "./drum-gauge.tsx";
 import { HeatGauge } from "./heat-gauge.tsx";
 import { LevelStripes } from "./level-stripes.tsx";
 import { MouseButton } from "./mouse-button.tsx";
@@ -12,28 +9,23 @@ import { PressureGauge } from "./pressure-gauge.tsx";
 import { SpecialCharges } from "./special-charges.tsx";
 import { SpotsBadge } from "./spots-badge.tsx";
 import { useTexts } from "./texts.ts";
+import { WEAPON_UI } from "./weapon-ui.ts";
 
 /** The two weapons that Seven carries, in the order of their keys: the primary weapon and the gas. */
 function carriedOf(hud: HudValues): WeaponName[] {
   return [hud.primary, "spray"];
 }
 
-/** The look of the magazine of each weapon with a magazine: the drum of a revolver, or the dandelion clock. */
-const MAGAZINE_LOOKS: Record<
-  MagazineWeapon,
-  (props: { rounds: number; locked: boolean }) => ReactNode
-> = {
-  seeds: DrumGauge,
-  dandelion: ClockGauge,
-};
-
-/** The gauge of the weapon that Seven carries: one look for each kind of gauge. */
+/**
+ * The gauge of the weapon that Seven carries: one look for each kind of gauge. A magazine also has a look for each
+ * weapon (`magazineLook` in `weapon-ui.ts`): the drum of a revolver, or the dandelion clock.
+ */
 function WeaponGauge({ gauge }: { gauge: HudGauge }) {
   switch (gauge.kind) {
     case "heat":
       return <HeatGauge heat={gauge.percent} locked={gauge.locked} />;
     case "magazine": {
-      const Look = MAGAZINE_LOOKS[gauge.weapon];
+      const Look = WEAPON_UI[gauge.weapon].magazineLook;
       return <Look rounds={gauge.rounds} locked={gauge.locked} />;
     }
     case "tank":

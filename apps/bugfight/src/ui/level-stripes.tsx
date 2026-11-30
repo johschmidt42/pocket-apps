@@ -1,20 +1,16 @@
 import { MAX_LEVEL } from "../content/tuning.ts";
-import { seedsOf, type WeaponName } from "../content/weapons.ts";
+import type { WeaponName } from "../content/weapons.ts";
 import { useTexts } from "./texts.ts";
+import { WEAPON_UI } from "./weapon-ui.ts";
 
 const LEVELS = Array.from({ length: MAX_LEVEL }, (_, index) => index + 1);
 /** The width of one stripe with its gap, in the units of the picture. */
 const STEP = 11;
 
-/** True if this level adds a stone to each shot of the "Kernspucker". */
-function addsStone(level: number): boolean {
-  return level > 1 && seedsOf(level).count > seedsOf(level - 1).count;
-}
-
 /**
  * The level of the fire power: a big number and one slanted stripe for each level, as the stripes
- * on a uniform. With the "Kernspucker", the stripes of the levels that add a stone to a shot
- * are taller. Thus the player sees the next big step.
+ * on a uniform. With the "Kernspucker" and the "Pusteblume", the stripes of the levels that add a stone or a seed
+ * are taller (`tallStripe` in `weapon-ui.ts`). Thus the player sees the next big step.
  */
 export function LevelStripes({ level, weapon }: { level: number; weapon: WeaponName }) {
   const texts = useTexts();
@@ -33,9 +29,7 @@ export function LevelStripes({ level, weapon }: { level: number; weapon: WeaponN
       <svg viewBox="0 0 116 30" aria-hidden="true" className="w-[9cqw]">
         {LEVELS.map((stripe) => {
           const left = (stripe - 1) * STEP;
-          // The "Kernspucker" and the "Pusteblume" get one more stone or seed at the same levels.
-          const tall = (weapon === "seeds" || weapon === "dandelion") && addsStone(stripe);
-          const top = tall ? 0 : 9;
+          const top = WEAPON_UI[weapon].tallStripe(stripe) ? 0 : 9;
           return (
             <polygon
               key={stripe}
