@@ -1,3 +1,5 @@
+import { FIELD } from "../sim/field.ts";
+
 /**
  * The math of the painted backgrounds that all scenes use: places, outlines and colors. It has no canvas calls.
  * All lengths are in field units. x goes to the right and y goes down, as on a canvas.
@@ -47,6 +49,29 @@ export function wrapShifts(y: number, reach: number, tile: number): number[] {
   if (y - reach < 0) shifts.push(tile);
   if (y + reach > tile) shifts.push(-tile);
   return shifts;
+}
+
+/**
+ * How much sun a place gets, from 0 (shade) to 1 (sun). The value changes slowly from place to place
+ * and fits at the seam. The painter makes the ground and the plants in the sun lighter and warmer.
+ */
+export function lightAt(x: number, y: number, tile: number): number {
+  const turn = (2 * Math.PI * y) / tile;
+  const wave =
+    Math.sin(x * 0.0041 + 1.7 + 1.3 * Math.sin(turn)) +
+    Math.sin(2 * turn + x * 0.0027 + 0.6) +
+    0.6 * Math.sin(3 * turn - x * 0.0063 + 2.9);
+  return Math.min(Math.max(0.5 + wave / 4.4, 0), 1);
+}
+
+/**
+ * A place at the left or the right side of the field, mostly. With the chance `sides` (from 0 to 1),
+ * the place is in the outer quarter of one side. Else it is anywhere. The middle stays calm for the fight.
+ */
+export function sideX(random: () => number, sides: number): number {
+  if (random() >= sides) return random() * FIELD.width;
+  const band = between(random, 0, FIELD.width / 4);
+  return random() < 0.5 ? band : FIELD.width - band;
 }
 
 /** A place at a distance from a center, in the direction of an angle. */

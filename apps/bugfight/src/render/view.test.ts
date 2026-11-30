@@ -269,6 +269,30 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
+  it("moves the four layers of the sunflower field down: the earth is far below the heads", () => {
+    const { getContext } = fakeCanvas();
+    const { view, scene } = createView("sunflowers");
+    const layers = sceneLayers(scene);
+    expect(layers).toHaveLength(4);
+    for (const layer of layers) {
+      expect(layer.position.z).toBeLessThan(0);
+      expect(layer.material.uniforms.map!.value).toHaveProperty("generateMipmaps", false);
+    }
+    // The field paints on the CPU too.
+    const onCpu = getContext.mock.calls.filter(
+      ([kind, options]) =>
+        kind === "2d" && JSON.stringify(options) === '{"willReadFrequently":true}',
+    );
+    expect(onCpu.length).toBeGreaterThanOrEqual(4);
+    view.update(createState(), { seconds: 2, alpha: 1, events: [], hitAreas: false });
+    const [earth, heads, stalks, leaves] = layers.map(movedDown);
+    expect(earth).toBeCloseTo(52, 6);
+    expect(heads).toBeCloseTo(100, 6);
+    expect(stalks).toBeCloseTo(170, 6);
+    expect(leaves).toBeCloseTo(380, 6);
+    view.dispose();
+  });
+
   it("changes the scene at once, and frees the layers of the scene before", () => {
     const { getContext } = fakeCanvas();
     const { view, scene } = createView();

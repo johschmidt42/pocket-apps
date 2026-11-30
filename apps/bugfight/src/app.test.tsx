@@ -302,6 +302,11 @@ describe("bugfight", () => {
     // A click on the location that is on keeps it.
     await user.click(screen.getByRole("radio", { name: "Pond" }));
     expect(screen.getByRole("radio", { name: "Pond" })).toBeChecked();
+    // The third location is the sunflower field.
+    await user.click(screen.getByRole("radio", { name: "Sunflowers" }));
+    expect(screen.getByRole("radio", { name: "Sunflowers" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Pond" })).not.toBeChecked();
+    expect(views.at(-1)!.setScene).toHaveBeenLastCalledWith("sunflowers");
 
     // The choice is only on the setup screen.
     await user.click(screen.getByRole("button", { name: "Fight!" }));
@@ -364,6 +369,7 @@ describe("the language", () => {
     expect(screen.getByRole("radio", { name: "Mücken" })).toBeVisible();
     expect(screen.getByRole("radiogroup", { name: "Ort" })).toBeVisible();
     expect(screen.getByRole("radio", { name: "Teich" })).toBeVisible();
+    expect(screen.getByRole("radio", { name: "Sonnenblumen" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Los!" })).toBeVisible();
 
     // The browser remembers the choice.

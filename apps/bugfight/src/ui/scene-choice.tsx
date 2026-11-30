@@ -2,7 +2,10 @@ import { SCENES, type SceneName } from "../content/scenes.ts";
 import { MenuChoice } from "./menu-choice.tsx";
 import { useTexts } from "./texts.ts";
 
-/** The choice of the location on the setup screen: the garden or the pond. The background changes at once. */
+/**
+ * The choice of the location on the setup screen: the garden, the pond or the sunflower field.
+ * The background changes at once.
+ */
 export function SceneChoice({
   scene,
   onChange,
@@ -15,8 +18,12 @@ export function SceneChoice({
     <MenuChoice
       label={texts.location}
       choices={SCENES}
-      names={{ garden: texts.sceneGarden, pond: texts.scenePond }}
-      columns={2}
+      names={{
+        garden: texts.sceneGarden,
+        pond: texts.scenePond,
+        sunflowers: texts.sceneSunflowers,
+      }}
+      columns={3}
       value={scene}
       onChange={onChange}
     />

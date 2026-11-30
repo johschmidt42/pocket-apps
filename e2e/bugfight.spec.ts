@@ -25,6 +25,12 @@ test.describe("bugfight", () => {
     // "Start" opens the setup of the next game: the location and the enemies. "Fight!" starts the game.
     await page.getByRole("button", { name: "Start" }).click();
     await expect(page.getByRole("radiogroup", { name: "Location" })).toBeVisible();
+    // The garden is the first location. A click on another location paints its background at once.
+    // This game is in the sunflower field, the game of the next test is in the garden.
+    await expect(page.getByRole("radio", { name: "Garden" })).toBeChecked();
+    await expect(page.getByRole("radio", { name: "Pond" })).toBeVisible();
+    await page.getByRole("radio", { name: "Sunflowers" }).click();
+    await expect(page.getByRole("radio", { name: "Sunflowers" })).toBeChecked();
     await page.getByRole("button", { name: "Fight!" }).click();
     await expect(page.getByRole("img", { name: "Lives: 7 of 7 spots" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "Bugfight" })).toHaveCount(0);

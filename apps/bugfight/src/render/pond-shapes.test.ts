@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FIELD } from "../sim/field.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
-import { depthAt, drift, lilyPad, litRim, padVeins, sideX, thread } from "./pond-shapes.ts";
+import { depthAt, drift, lilyPad, litRim, padVeins, thread } from "./pond-shapes.ts";
 
 const TILE = 1600;
 
@@ -23,21 +23,6 @@ describe("the water of the pond", () => {
     expect(Math.max(...all)).toBeLessThanOrEqual(1);
     const mean = (values: number[]) => values.reduce((sum, one) => sum + one, 0) / values.length;
     expect(mean(column(FIELD.width / 2))).toBeGreaterThan(mean(column(0)) + 0.2);
-  });
-
-  it("puts most things at the sides of the field", () => {
-    const random = cosmeticRandom(4);
-    const places = Array.from({ length: 400 }, () => sideX(random, 0.8));
-    const middle = places.filter((x) => x > FIELD.width / 4 && x < (FIELD.width * 3) / 4);
-    for (const x of places) {
-      expect(x).toBeGreaterThanOrEqual(0);
-      expect(x).toBeLessThanOrEqual(FIELD.width);
-    }
-    // A fifth of the places is anywhere: about half of them are in the middle half.
-    expect(middle.length).toBeGreaterThan(20);
-    expect(middle.length).toBeLessThan(80);
-    // With no chance for the sides, a place is anywhere.
-    expect(sideX(() => 0.5, 0)).toBe(FIELD.width / 2);
   });
 });
 

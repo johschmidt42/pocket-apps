@@ -21,6 +21,7 @@ import { paintBlur, paintGround, paintNear, paintPlants } from "./garden-painter
 import { paintDot, type Painting } from "./paint-canvas.ts";
 import { paintPondBlur, paintReeds, paintSurface, paintWater } from "./pond-painter.ts";
 import { LAYER } from "./stage.ts";
+import { paintEarth, paintFieldBlur, paintHeads, paintStalks } from "./sunflower-painter.ts";
 
 /**
  * The scene behind the fight, seen from above: a painted picture in four layers, for example the garden.
@@ -139,6 +140,16 @@ const SCENE_ART: Record<SceneName, SceneArt> = {
       { paint: paintPondBlur, look: BLUR_LOOK },
     ],
     haze: new Color(0.016, 0.07, 0.075),
+  },
+  // The earth is far below the heads of the tall plants: it moves slower than the lawn.
+  sunflowers: {
+    layers: [
+      { paint: paintEarth, look: groundLook(26) },
+      { paint: paintHeads, look: PLANTS_LOOK },
+      { paint: paintStalks, look: NEAR_LOOK },
+      { paint: paintFieldBlur, look: BLUR_LOOK },
+    ],
+    haze: new Color(0.07, 0.035, 0.008),
   },
 };
 

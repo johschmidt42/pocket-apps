@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { FIELD } from "../sim/field.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import {
   away,
@@ -8,8 +9,10 @@ import {
   fan,
   hsl,
   leaf,
+  lightAt,
   moved,
   near,
+  sideX,
   tuft,
   wrapShifts,
 } from "./paint-shapes.ts";
@@ -58,6 +61,40 @@ describe("the places of a scene", () => {
     expect(near(() => 0, { x: 100, y: 10 }, 30, TILE)).toEqual({ x: 70, y: TILE - 20 });
     // The highest: at the bottom right, under the bottom edge.
     expect(near(() => 1, { x: 100, y: TILE - 10 }, 30, TILE)).toEqual({ x: 130, y: 20 });
+  });
+});
+
+describe("the light and the sides of a scene", () => {
+  it("gives the light the same value at the top and at the bottom of the tile", () => {
+    for (const x of [0, 430, 1600]) {
+      expect(lightAt(x, 0, TILE)).toBeCloseTo(lightAt(x, TILE, TILE), 6);
+    }
+  });
+
+  it("gives each place light from 0 to 1, with shade and with sun", () => {
+    const values: number[] = [];
+    for (let x = 0; x <= 1600; x += 100) {
+      for (let y = 0; y < TILE; y += 100) values.push(lightAt(x, y, TILE));
+    }
+    expect(Math.min(...values)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...values)).toBeLessThanOrEqual(1);
+    expect(Math.min(...values)).toBeLessThan(0.25);
+    expect(Math.max(...values)).toBeGreaterThan(0.75);
+  });
+
+  it("puts most things at the sides of the field", () => {
+    const random = cosmeticRandom(4);
+    const places = Array.from({ length: 400 }, () => sideX(random, 0.8));
+    const middle = places.filter((x) => x > FIELD.width / 4 && x < (FIELD.width * 3) / 4);
+    for (const x of places) {
+      expect(x).toBeGreaterThanOrEqual(0);
+      expect(x).toBeLessThanOrEqual(FIELD.width);
+    }
+    // A fifth of the places is anywhere: about half of them are in the middle half.
+    expect(middle.length).toBeGreaterThan(20);
+    expect(middle.length).toBeLessThan(80);
+    // With no chance for the sides, a place is anywhere.
+    expect(sideX(() => 0.5, 0)).toBe(FIELD.width / 2);
   });
 });
 
