@@ -179,6 +179,7 @@ const ENGLISH = {
   charges: (name: string, charges: number, all: number) =>
     `${name}: ${String(charges)} of ${String(all)}`,
   specialKey: "Right mouse button or F",
+  fireKey: "Left mouse button or Space",
   level: "Level",
   firePower: (level: number, all: number) => `Firepower: level ${String(level)} of ${String(all)}`,
   score: (score: number) => `Pollen: ${String(score)}`,
@@ -351,6 +352,7 @@ const GERMAN: Texts = {
   weaponGas: "Gas",
   charges: (name, charges, all) => `${name}: ${String(charges)} von ${String(all)}`,
   specialKey: "Rechte Maustaste oder F",
+  fireKey: "Linke Maustaste oder Leertaste",
   level: "Stufe",
   firePower: (level, all) => `Feuerkraft: Stufe ${String(level)} von ${String(all)}`,
   score: (score) => `Pollen: ${String(score)}`,

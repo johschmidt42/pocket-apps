@@ -5,6 +5,7 @@ import { ACTION_FONT } from "./action-font.ts";
 import { DrumGauge } from "./drum-gauge.tsx";
 import { HeatGauge } from "./heat-gauge.tsx";
 import { LevelStripes } from "./level-stripes.tsx";
+import { MouseButton } from "./mouse-button.tsx";
 import { PressureGauge } from "./pressure-gauge.tsx";
 import { SpecialCharges } from "./special-charges.tsx";
 import { SpotsBadge } from "./spots-badge.tsx";
@@ -60,7 +61,10 @@ export function Hud({ hud }: { hud: HudValues }) {
         <WeaponGauge hud={hud} />
         {/* The weapons with their keys. The weapon that Seven carries is bright. A locked weapon shows only
             in its gauge: it pulses red. The user wants no words for it here. */}
-        <p className="flex gap-[0.7cqw] text-[1cqw]">
+        <p className="flex items-center gap-[0.7cqw] text-[1cqw]">
+          {/* The left mouse button fires the weapon that Seven carries. */}
+          <MouseButton side="left" />
+          <span className="sr-only">{texts.fireKey}</span>
           {/* The two weapons of Seven: the primary weapon on the key 1, the gas on the key 2. */}
           {carriedOf(hud).map((name, index) => (
             <span
