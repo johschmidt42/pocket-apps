@@ -44,7 +44,11 @@ test.describe("attraktor", () => {
 
     // Full screen: the picture fills the window, a button leads back.
     await page.getByRole("button", { name: "Vollbild", exact: true }).click();
-    await expect(page.getByRole("button", { name: "Vollbild beenden" })).toBeVisible();
+    // The full screen draws the picture again at the size of the window. In software, while the tests of bugfight
+    // draw at the same time, this took more than 5 seconds on a CI computer.
+    await expect(page.getByRole("button", { name: "Vollbild beenden" })).toBeVisible({
+      timeout: 20_000,
+    });
     const viewport = page.viewportSize();
     await expect.poll(async () => (await picture.boundingBox())?.height).toBe(viewport?.height);
     await page.getByRole("button", { name: "Vollbild beenden" }).click();
