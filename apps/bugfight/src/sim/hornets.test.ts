@@ -77,14 +77,11 @@ describe("the hornets", () => {
       20,
     );
     // Each pass is a hunt, with a turn between two passes.
-    const passes = Array.from({ length: HORNET.passes }, () => "hunting");
     expect(HORNET.passes).toBeGreaterThan(1);
-    expect(states).toEqual([
-      "buzzing",
-      ...passes.join(" turning ").split(" "),
-      "returning",
-      "patrolling",
-    ]);
+    const passes = Array.from({ length: HORNET.passes }, (_, pass) =>
+      pass === 0 ? ["hunting"] : ["turning", "hunting"],
+    ).flat();
+    expect(states).toEqual(["buzzing", ...passes, "returning", "patrolling"]);
     expect(hornet.passes).toBe(0);
   });
 

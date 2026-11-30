@@ -20,15 +20,14 @@ import {
 // The shine moves slowly over the covers, as the light on metal when the beetle sways: the user asked where the shine
 // was. Its own motion is the drop: it folds its wings and falls.
 
-/**
- * The metal is a row of steps from the edge to the middle: deep green, green, light green and gold, then a white
- * glint. Each step has the light steps of the toon look, so the covers stay round.
- */
+// The colors of the metal: a row of steps from the edge to the middle of a cover, deep green, green, light green and
+// gold, then a white glint. Each step has the light steps of the toon look, so the covers stay round.
 const DEEP_GREEN = "#137040";
 const GREEN = "#23a455";
 const LIGHT_GREEN = "#7cc94a";
 const GOLD = "#dcdc52";
 const GLINT = "#f4fff0";
+// The other colors. The wings are a little darker than the wings of the beetle: they show at the sides.
 const FLECK = "#fbfbf2";
 const LEG = "#2b4a36";
 const WING = "#ded5c2";
@@ -253,7 +252,10 @@ const root: Part = {
 const SIZE = 1.5 * (CHAFER.radius / BEETLE.radius);
 
 /** The motion in the air: the covers stay closed, the thin wings beat at the sides, and the shine moves. */
-function hover(input: FigureInput, buzz: number): Pose {
+/** The thin wings beat this many times per second. */
+const WING_BEATS = 30;
+
+function hover(input: FigureInput): Pose {
   const { time } = input;
   const swing = (perSecond: number, phase: number, size: number): PartPose => ({
     turn: [0, 0, wave(time, perSecond, phase) * size],
@@ -265,7 +267,7 @@ function hover(input: FigureInput, buzz: number): Pose {
   return addPoses(
     { torso: { move: [0, wave(time, 0.9) * 1.2, 0], turn: [0, 0, wave(time, 0.45) * 0.05] } },
     bothSides("wing-right", {
-      turn: [0, wave(time, buzz) * 0.55, wave(time, buzz, 0.25) * 0.15],
+      turn: [0, wave(time, WING_BEATS) * 0.55, wave(time, WING_BEATS, 0.25) * 0.15],
     }),
     bothSides(
       "glint-right",
@@ -292,30 +294,26 @@ function folded(amount: number): Pose {
 
 function pose(input: FigureInput): FigurePose {
   const t = input.motionTime;
-  const sized = (parts: Pose, flash: number): FigurePose => ({
-    parts: addPoses(parts, { torso: { grow: SIZE } }),
+  // Each motion lies on top of the motion in the air.
+  const onHover = (motion: Pose, flash: number): FigurePose => ({
+    parts: addPoses(hover(input), motion, { torso: { grow: SIZE } }),
     flash,
   });
   switch (input.motion) {
     case "warn": {
       // It folds its wings and blinks: a white flash six times per second.
       const on = wave(t, 6, 0.25) > 0 ? 1 : 0;
-      return sized(addPoses(hover(input, 30), folded(ease(t / 0.4))), 0.8 * on);
+      return onHover(folded(ease(t / 0.4)), 0.8 * on);
     }
     case "drop":
       // It falls with its wings folded and tumbles a little.
-      return sized(
-        addPoses(hover(input, 30), folded(1), {
-          torso: { turn: [0, 0, wave(input.time, 1.6) * 0.25] },
-        }),
+      return onHover(
+        addPoses(folded(1), { torso: { turn: [0, 0, wave(input.time, 1.6) * 0.25] } }),
         0,
       );
     case "hit": {
       const squash = 1 - ease(t / 0.25);
-      return sized(
-        addPoses(hover(input, 30), { torso: { grow: [1 + 0.12 * squash, 1 - 0.1 * squash, 1] } }),
-        squash,
-      );
+      return onHover({ torso: { grow: [1 + 0.12 * squash, 1 - 0.1 * squash, 1] } }, squash);
     }
     case "death": {
       // It spins, gets big for a moment and is gone.
@@ -327,13 +325,10 @@ function pose(input: FigureInput): FigurePose {
         ],
         t,
       );
-      return sized(
-        addPoses(hover(input, 30), { torso: { turn: [0, 0, t * 12], grow: size } }),
-        1 - ease(t / 0.2),
-      );
+      return onHover({ torso: { turn: [0, 0, t * 12], grow: size } }, 1 - ease(t / 0.2));
     }
     default:
-      return sized(hover(input, 30), 0);
+      return onHover({}, 0);
   }
 }
 

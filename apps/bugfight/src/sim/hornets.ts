@@ -14,7 +14,7 @@ import { face, fly, loopHome, passEnds, steer } from "./wasps.ts";
 
 // The hornet ("Hornisse"), a variant of the wasp. It flies as a wasp does: the steering, the turn, the flight and the
 // wall at the edge are the ones of `wasps.ts`. Its own parts are the station that it patrols alone, and the attack in
-// several passes.
+// two passes.
 
 /** Adds the hornets of a wave to the list. They wait over the top edge, over their stations. */
 export function addHornets(group: HornetGroup, enemies: Enemy[]): void {
