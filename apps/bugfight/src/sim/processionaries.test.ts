@@ -153,6 +153,17 @@ describe("the processionary caterpillars", () => {
     expect(places()).toEqual(before);
   });
 
+  test("a wrapped caterpillar in the middle stops its whole chain too", () => {
+    const state = inField();
+    const members = chainMembers(state, 0);
+    const places = () => members.map((member) => `${member.x.toFixed(2)},${member.y.toFixed(2)}`);
+    wrap(state, members[6]!);
+    step(state, NO_INPUT);
+    const before = places();
+    for (let tick = 0; tick < 30; tick++) step(state, NO_INPUT);
+    expect(places()).toEqual(before);
+  });
+
   test("a touch costs Seven a spot", () => {
     const state = inField();
     state.player.immortal = false;

@@ -804,8 +804,8 @@ describe("the picture of the game", () => {
     while (inField() < 6) step(state, NO_INPUT);
     show(view, state, 0.05);
     const thread = scene.getObjectByName("chain-threads")!.children[0] as Three.Line;
-    // One point of the thread for each caterpillar in the field.
-    expect(thread.geometry.drawRange.count).toBe(inField());
+    // The thread goes from the head back to the last caterpillar, also out of the field.
+    expect(thread.geometry.drawRange.count).toBeGreaterThan(20);
     const eyes = figures(scene)
       .filter((figure) => figure.getObjectByName("segment-1") !== undefined)
       .map((figure) => figure.getObjectByName("eye-right")!)

@@ -507,8 +507,8 @@ export const PROCESSIONARY = {
   /** A caterpillar behind a gap crawls this much faster, until the gap is closed. */
   catchUp: 160,
   /**
-   * The heights of the zigzag. The head comes in at the side edge in the first row, and crawls from one side to the
-   * other and one row lower each time.
+   * The heights of the zigzag. The head crawls from one side to the other and one row lower each time. The first chain
+   * comes in at its side edge in the top row, the second one in the next row: two chains in one row crossed each other.
    */
   rows: [330, 150],
   /** The zigzag turns this far from the side edge. A point of the way counts as reached this near. */

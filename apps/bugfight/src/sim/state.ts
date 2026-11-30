@@ -239,7 +239,7 @@ export type Chain = {
   heading: number;
   /**
    * The part of its way:
-   * - "entering": down from the top edge to the first row.
+   * - "entering": in from its side edge, along the first row.
    * - "snaking": in zigzags from side to side, one row lower each time.
    * - "milling": in a circle around Seven that gets smaller.
    */
@@ -275,7 +275,7 @@ export type Ant = EnemyBase & {
 export type Processionary = EnemyBase & {
   kind: "processionary";
   /**
-   * - "waiting": over the top edge, on the thread, before it comes into the field.
+   * - "waiting": out of the field at the side edge, on the thread, before it comes into the field.
    * - "crawling": in the field, on the thread of its chain.
    * - "searching": only a new head, after the old head died: it looks for the way, and its chain stands still.
    */

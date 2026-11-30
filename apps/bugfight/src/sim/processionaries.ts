@@ -1,5 +1,6 @@
 import { PROCESSIONARY, type ProcessionaryGroup } from "../content/enemies.ts";
-import { OUT_OF_FIELD, setState, ticksOf, type Point } from "./enemy-helpers.ts";
+import { isWrapped } from "./cocoons.ts";
+import { OUT_OF_FIELD, setState, ticksOf, type Heading, type Point } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import type { Chain, Enemy, GameState, Processionary, Side, TrailPoint } from "./state.ts";
 
@@ -9,25 +10,32 @@ import type { Chain, Enemy, GameState, Processionary, Side, TrailPoint } from ".
 // closes, because each caterpillar wants to sit right behind the one in front of it.
 
 /** The side edge from which a chain comes: the chains come in turns from the left and from the right. */
-function sideOf(chain: number): Side {
+function edgeOf(chain: number): Side {
   return chain % 2 === 0 ? -1 : 1;
 }
 
 /** The x of the head at its start: out of the field, at its side edge. */
 function startXOf(chain: number): number {
-  return sideOf(chain) * (FIELD.width / 2 + OUT_OF_FIELD);
+  return edgeOf(chain) * (FIELD.width / 2 + OUT_OF_FIELD);
 }
 
-/** The height of the first row of the zigzag: the chains come in there. */
-const FIRST_ROW = PROCESSIONARY.rows[0] ?? 0;
+/** The height of a row of the zigzag. */
+function rowY(row: number): number {
+  return PROCESSIONARY.rows[row] ?? 0;
+}
+
+/** The row in which a chain comes in: the chains take the rows in turns, so that two chains do not cross at once. */
+function firstRowOf(chain: number): number {
+  return chain % PROCESSIONARY.rows.length;
+}
 
 /** Adds the chains of a wave to the list. Each caterpillar waits out of the field, on the thread of its chain. */
 export function addProcessionaries(group: ProcessionaryGroup, enemies: Enemy[]): void {
   for (let chain = 0; chain < group.chains; chain++) {
     for (let place = 0; place < group.length; place++) {
       const behind = place * PROCESSIONARY.spacing;
-      const x = startXOf(chain) + sideOf(chain) * behind;
-      const y = FIRST_ROW;
+      const x = startXOf(chain) + edgeOf(chain) * behind;
+      const y = rowY(firstRowOf(chain));
       enemies.push({
         kind: "processionary",
         id: enemies.length + 1,
@@ -55,28 +63,29 @@ export function chainOf(state: GameState, id: number): Chain | undefined {
   return state.chains.find((chain) => chain.id === id);
 }
 
-/** A new chain: its thread lies straight in the first row, out of the field at its side edge, up to its head. */
+/** A new chain: its thread lies straight in its first row, out of the field at its side edge, up to its head. */
 function startChain(id: number, length: number): Chain {
-  const side = sideOf(id);
+  const edge = edgeOf(id);
   const way = length * PROCESSIONARY.spacing;
   const trail: TrailPoint[] = [];
   for (let at = 0; at <= way; at += PROCESSIONARY.spacing / 2) {
-    trail.push({ x: startXOf(id) + side * (way - at), y: FIRST_ROW, at });
+    trail.push({ x: startXOf(id) + edge * (way - at), y: rowY(firstRowOf(id)), at });
   }
   return {
     id,
     trail,
     crawled: way,
-    heading: side === -1 ? 0 : Math.PI,
+    heading: edge === -1 ? 0 : Math.PI,
     path: "entering",
-    row: 0,
-    side: side === -1 ? 1 : -1,
+    row: firstRowOf(id),
+    // It crawls to the other side.
+    side: edge === -1 ? 1 : -1,
     pathTicks: 0,
   };
 }
 
 /** The point of the thread at a way from the start of the chain, with the direction of the thread there. */
-export function pointOn(chain: Chain, at: number): Point & { aimX: number; aimY: number } {
+export function pointOn(chain: Chain, at: number): Heading {
   const { trail } = chain;
   // Most caterpillars sit near the head: look from the newest point back.
   let index = trail.length - 1;
@@ -98,7 +107,7 @@ export function pointOn(chain: Chain, at: number): Point & { aimX: number; aimY:
 }
 
 /** The caterpillars of a chain that live, from the head to the end. */
-function membersOf(state: GameState, chain: number): Processionary[] {
+export function membersOf(state: GameState, chain: number): Processionary[] {
   const members: Processionary[] = [];
   for (const enemy of state.enemies) {
     if (enemy.kind === "processionary" && enemy.chain === chain && enemy.hitPoints > 0) {
@@ -111,11 +120,10 @@ function membersOf(state: GameState, chain: number): Processionary[] {
 /** The point to which the head crawls now, on its part of the way. */
 function targetOf(chain: Chain, head: Point, player: Point): Point {
   const sideX = (side: number) => side * (FIELD.width / 2 - PROCESSIONARY.edge);
-  const rowY = (row: number) => PROCESSIONARY.rows[row] ?? 0;
   switch (chain.path) {
     case "entering":
-      // Into the field, along the first row.
-      return { x: -sideX(chain.side), y: rowY(0) };
+      // Into the field, along its first row.
+      return { x: -sideX(chain.side), y: rowY(chain.row) };
     case "snaking":
       return { x: sideX(chain.side), y: rowY(chain.row) };
     case "milling": {
@@ -186,13 +194,16 @@ function crawlHead(state: GameState, chain: Chain, head: Processionary): void {
 }
 
 /** The caterpillars of the chain close the gaps: each one wants to sit right behind the one in front of it. */
-function closeGaps(chain: Chain, members: Processionary[]): void {
+function closeGaps(members: Processionary[]): void {
   const most = PROCESSIONARY.catchUp * TICK_SECONDS;
   members.forEach((member, place) => {
     const wanted = place * PROCESSIONARY.spacing;
     if (member.behind > wanted) member.behind = Math.max(wanted, member.behind - most);
   });
-  // The thread that no caterpillar needs is gone. One point stays before the last caterpillar.
+}
+
+/** The thread that no caterpillar needs is gone. One point stays before the last caterpillar. */
+function trimThread(chain: Chain, members: Processionary[]): void {
   const end = chain.crawled - (members.at(-1)?.behind ?? 0);
   const firstNeeded = chain.trail.findIndex((point) => point.at >= end);
   if (firstNeeded > 1) chain.trail.splice(0, firstNeeded - 1);
@@ -200,7 +211,8 @@ function closeGaps(chain: Chain, members: Processionary[]): void {
 
 /**
  * Moves one caterpillar for one tick. The head of a chain moves the whole chain: it crawls, spins the thread and lets
- * the others close their gaps. Each caterpillar then takes its place on the thread. A wrapped head stops its chain.
+ * the others close their gaps. Each caterpillar then takes its place on the thread. A wrapped caterpillar stops its
+ * whole chain: the ones behind it cannot pass it on the thread, and the head does not leave them.
  */
 export function moveProcessionary(
   state: GameState,
@@ -215,14 +227,16 @@ export function moveProcessionary(
       chain = startChain(caterpillar.chain, group.length);
       state.chains.push(chain);
     }
+    const members = membersOf(state, caterpillar.chain);
     // A new head looks for the way: the chain stands still.
     if (caterpillar.state === "searching") {
       if (caterpillar.stateTicks >= ticksOf(PROCESSIONARY.stallSeconds))
         setState(caterpillar, "crawling");
-    } else {
+    } else if (!members.some((member) => isWrapped(state, member))) {
       crawlHead(state, chain, caterpillar);
     }
-    closeGaps(chain, membersOf(state, caterpillar.chain));
+    closeGaps(members);
+    trimThread(chain, members);
   }
   const chain = chainOf(state, caterpillar.chain);
   if (chain === undefined) return;
@@ -244,10 +258,12 @@ export function moveProcessionary(
 export function passTheHead(state: GameState, dead: Processionary): void {
   if (!dead.head) return;
   const chain = chainOf(state, dead.chain);
-  const next = membersOf(state, dead.chain).find((member) => member.id !== dead.id);
+  // The dead head has no hit points: it is not among the members.
+  const members = membersOf(state, dead.chain);
+  const next = members[0];
   if (chain === undefined || next === undefined) return;
   const shift = next.behind;
-  for (const member of membersOf(state, dead.chain)) member.behind -= shift;
+  for (const member of members) member.behind -= shift;
   next.head = true;
   dead.head = false;
   chain.crawled -= shift;

@@ -231,8 +231,8 @@ function createView(container: HTMLElement, scene: SceneName): View {
     },
     threads: {
       object: threads.object,
-      update: (state, moment) => {
-        threads.update(state, moment.alpha);
+      update: (state) => {
+        threads.update(state);
       },
       reset: null,
       dispose: threads.dispose,
