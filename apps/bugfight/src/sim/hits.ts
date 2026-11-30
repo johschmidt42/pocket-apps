@@ -51,7 +51,9 @@ export function gasHits(state: GameState, events: SimEvent[]): void {
   let kept = 0;
   for (const enemy of state.enemies) {
     if (enemy.gasTicks > 0) enemy.gasTicks -= 1;
-    const shielded = enemy.kind === "beetle" && hasPlates(enemy);
+    // The gas cannot crack the plates of a beetle. A stink bug does not care about the citronella: its own stink is
+    // stronger (the user's wish).
+    const shielded = (enemy.kind === "beetle" && hasPlates(enemy)) || enemy.kind === "stinkbug";
     if (enemy.state !== "waiting" && enemy.gasTicks === 0 && !shielded) {
       const puff = state.puffs.find((candidate) =>
         touch(candidate.x, candidate.y, enemy.x, enemy.y, candidate.radius + targetRadiusOf(enemy)),

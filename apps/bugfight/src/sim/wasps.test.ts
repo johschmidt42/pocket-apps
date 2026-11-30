@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { NEST, WASP } from "../content/enemies.ts";
 import { WAVES } from "../content/waves.ts";
 import type { SimEvent } from "./events.ts";
-import { TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
+import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT } from "./input.ts";
 import { createState, type GameState, type Nest, type Wasp } from "./state.ts";
 import { step } from "./step.ts";
@@ -198,6 +198,46 @@ describe("the wasps", () => {
       3,
     );
     expect(ticks).toBe(Math.round(WASP.huntSeconds * TICKS_PER_SECOND) + 1);
+  });
+
+  test("turn back hard at the edge of the field, and never fly far out of the picture", () => {
+    const state = waspGame();
+    const wasp = waspsOf(state)[0]!;
+    runUntil(state, () => wasp.state === "hovering");
+    // No other attack starts in this test.
+    state.waspAttack.ticks = 100_000;
+    const bottom = -FIELD.height / 2;
+    // A loop that goes down over the bottom edge.
+    wasp.state = "looping";
+    wasp.stateTicks = 0;
+    wasp.x = 0;
+    wasp.y = bottom + 40;
+    wasp.aimX = 0;
+    wasp.aimY = -1;
+    let lowest = wasp.y;
+    runUntil(
+      state,
+      () => {
+        lowest = Math.min(lowest, wasp.y);
+        return wasp.aimY > 0;
+      },
+      1,
+    );
+    expect(lowest).toBeGreaterThanOrEqual(bottom - WASP.edgeOut);
+    // It is back in the picture soon.
+    run(state, 0.4);
+    expect(wasp.y).toBeGreaterThan(bottom);
+
+    // A hunt that goes over the edge ends: the loop brings it back.
+    wasp.state = "hunting";
+    wasp.stateTicks = 0;
+    wasp.x = FIELD.width / 2 + 10;
+    wasp.y = 0;
+    wasp.aimX = 1;
+    wasp.aimY = 0;
+    run(state, TICK_SECONDS);
+    expect(wasp.state).toBe("looping");
+    expect(wasp.x).toBeLessThanOrEqual(FIELD.width / 2 + WASP.edgeOut);
   });
 
   test("hunt only two at the same time", () => {

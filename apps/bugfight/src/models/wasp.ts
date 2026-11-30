@@ -13,16 +13,20 @@ import {
 // The wasp: fast, yellow and black, with a thin waist, a sting and angry eyes. The player sees it from above, as the
 // mosquito: +y is forward (its head), +z is up to the camera. The view turns the whole figure to the direction of its
 // flight. Thus no pose moves the top part "body". The poses move "torso" and the parts under it.
+//
+// The look follows a photo of a common wasp from above (the user's wish: the first figure looked like a bee). The
+// marks of a wasp: a short, wide back part that ends in a point, with black bands that have a black point in the
+// middle; a black thorax with yellow lines; a yellow face with dark eyes; narrow amber wings that lie folded along
+// the body; long yellow legs.
 
 const YELLOW = "#ffc61a";
 const BLACK = "#1c1a20";
-const LEG = "#e0a915";
+const LEG = "#f0b21c";
 const JAW = "#4a2c12";
 const STING = "#35262b";
 const GLINT = "#fffbe0";
-const WING = "#f2dca0";
-const EYE = "#fffdf2";
-const PUPIL = "#14141a";
+const WING = "#c98f3c";
+const EYE = "#2b1b14";
 const RAGE = "#ff3a1c";
 
 /** A thin leg. The angles are for the right side: a negative angle points out to the right. */
@@ -31,21 +35,46 @@ function leg(name: string, at: Vec3, turn: number, length: number): Part {
     name: `leg-${name}-right`,
     at,
     turn: [0, 0, turn],
-    shape: { kind: "capsule", radius: 0.7, length },
+    shape: { kind: "capsule", radius: 0.65, length },
     shapeAt: [0, length / 2 + 0.7, 0],
     color: LEG,
   };
 }
 
-/** A black band around the back part. `size` is a little larger than the back part at this place. */
-function band(number: number, y: number, size: Vec3): Part {
-  return {
-    name: `band-${String(number)}`,
-    at: [0, y, 0],
-    shape: { kind: "sphere", size },
-    color: BLACK,
-    outline: false,
-  };
+/** The back part is an ellipsoid with this size, and its middle is this far behind the waist. */
+const ABDOMEN: Vec3 = [7.6, 12, 6.4];
+const ABDOMEN_MIDDLE = -11;
+
+/**
+ * A black band around the back part at the height `y` (behind the waist), a little larger than the back part there.
+ * With `point`, the band has a black point in the middle of its back edge: the typical mark of a wasp.
+ */
+function band(number: number, y: number, point: boolean): Part[] {
+  const along = (y - ABDOMEN_MIDDLE) / ABDOMEN[1];
+  const part = Math.sqrt(Math.max(1 - along * along, 0.05));
+  const width = ABDOMEN[0] * part + 0.25;
+  const height = ABDOMEN[2] * part + 0.25;
+  const name = String(number);
+  return [
+    {
+      name: `band-${name}`,
+      at: [0, y, 0],
+      shape: { kind: "sphere", size: [width, 1.5, height] },
+      color: BLACK,
+      outline: false,
+    },
+    ...(point
+      ? [
+          {
+            name: `mark-${name}`,
+            at: [0, y - 1.6, height - 0.35] satisfies Vec3,
+            shape: { kind: "sphere", size: [1.5, 2.4, 0.6] } satisfies Part["shape"],
+            color: BLACK,
+            outline: false,
+          },
+        ]
+      : []),
+  ];
 }
 
 const root: Part = {
@@ -54,49 +83,53 @@ const root: Part = {
     {
       name: "torso",
       parts: [
-        ...pair(leg("front", [3, 5, -2.5], -0.6, 6)),
-        ...pair(leg("mid", [3.6, 1.5, -2.5], -1.9, 7)),
-        ...pair(leg("rear", [3.2, -1.5, -2.5], -2.5, 8)),
+        // The legs stand out to the sides, so that they show beside the body and the wings.
+        ...pair(leg("front", [3, 5, -2.5], -0.85, 9)),
+        ...pair(leg("mid", [3.6, 1.5, -2.5], -1.75, 10)),
+        ...pair(leg("rear", [3.2, -1.5, -2.5], -2.2, 13)),
         {
           // The thin waist: the sign of a wasp.
           name: "waist",
-          at: [0, -6.5, 0],
-          shape: { kind: "capsule", radius: 1.2, length: 2.6 },
+          at: [0, -5.8, 0],
+          shape: { kind: "capsule", radius: 1, length: 1.6 },
           color: BLACK,
         },
         {
-          // The back part: yellow with black bands, and a pointed tail with the sting. It turns at the waist, and it
-          // pumps, as with a real wasp.
+          // The back part: short and wide, yellow with black bands, and a pointed tail with the sting. It turns at
+          // the waist, and it pumps, as with a real wasp.
           name: "abdomen",
-          at: [0, -8.5, 0],
-          shape: { kind: "sphere", size: [6.6, 10, 5.8] },
-          shapeAt: [0, -10, 0],
+          at: [0, -7, 0],
+          shape: { kind: "sphere", size: ABDOMEN },
+          shapeAt: [0, ABDOMEN_MIDDLE, 0],
           color: YELLOW,
           parts: [
-            band(1, -2.6, [4.7, 1.9, 4.1]),
-            band(2, -8, [6.75, 1.6, 5.95]),
-            band(3, -14, [6.3, 1.6, 5.55]),
+            // The first part behind the waist is black, with a yellow edge.
+            ...band(1, -1.2, false),
+            ...band(2, -6, true),
+            ...band(3, -10.5, true),
+            ...band(4, -15, true),
+            ...band(5, -19.2, false),
             {
               name: "tail",
-              at: [0, -17, 0],
-              shape: { kind: "sphere", size: [4, 7, 3.6] },
-              shapeAt: [0, -4, 0],
+              at: [0, -21.5, 0],
+              shape: { kind: "cone", radius: 2.6, length: 4.5 },
+              shapeAt: [0, -2.2, 0],
+              shapeTurn: [0, 0, Math.PI],
               color: YELLOW,
               parts: [
-                band(4, -4.5, [4.25, 1.4, 3.85]),
                 {
                   // The sting: a dark cone that points back. Before the attack, it grows and a drop of venom glints.
                   name: "sting",
-                  at: [0, -10.5, 0],
+                  at: [0, -4, 0],
                   turn: [0, 0, Math.PI],
-                  shape: { kind: "cone", radius: 1.4, length: 7 },
-                  shapeAt: [0, 3.5, 0],
+                  shape: { kind: "cone", radius: 1.1, length: 5 },
+                  shapeAt: [0, 2.5, 0],
                   color: STING,
                   outline: false,
                   parts: [
                     {
                       name: "glint",
-                      at: [0, 7.5, 0.5],
+                      at: [0, 5.5, 0.5],
                       shape: { kind: "sphere", size: [1.5, 1.5, 1.5] },
                       color: GLINT,
                       surface: "flat",
@@ -109,21 +142,21 @@ const root: Part = {
           ],
         },
         ...pair({
-          // The long front wing. It points back and a little out, over the back part.
+          // The front wing: narrow and amber. At rest, it lies folded along the body, over the side of the back part.
           name: "wing-right",
-          at: [2.6, 4, 4],
-          turn: [0, 0, -2.6],
-          shape: { kind: "sphere", size: [3, 15.5, 0.4] },
+          at: [2.2, 4, 4.4],
+          turn: [0, 0, -2.95],
+          shape: { kind: "sphere", size: [2.4, 15, 0.4] },
           shapeAt: [0, 14, 0],
           color: WING,
           surface: "wing",
         }),
         ...pair({
           name: "hindwing-right",
-          at: [2.6, 0.5, 3.6],
-          turn: [0, 0, -2.8],
-          shape: { kind: "sphere", size: [2.6, 10, 0.35] },
-          shapeAt: [0, 9.5, 0],
+          at: [2.4, 0.5, 4],
+          turn: [0, 0, -2.75],
+          shape: { kind: "sphere", size: [2, 9, 0.35] },
+          shapeAt: [0, 8.5, 0],
           color: WING,
           surface: "wing",
         }),
@@ -136,48 +169,67 @@ const root: Part = {
             {
               // A yellow collar at the front of the thorax.
               name: "collar",
-              at: [0, 5.4, 1.4],
-              shape: { kind: "sphere", size: [6, 1.8, 4.6] },
+              at: [0, 5.6, 1.2],
+              shape: { kind: "sphere", size: [6.2, 1.4, 4.4] },
               color: YELLOW,
               outline: false,
             },
+            ...pair({
+              // A yellow line on each shoulder.
+              name: "shoulder-right",
+              at: [2.6, 2, 5.2],
+              turn: [0, 0, 0.35],
+              shape: { kind: "capsule", radius: 0.6, length: 3.6 },
+              color: YELLOW,
+              outline: false,
+            }),
+            ...pair({
+              // Two yellow spots at the back of the thorax.
+              name: "spot-right",
+              at: [1.6, -5, 4.4],
+              shape: { kind: "sphere", size: [1.3, 1.1, 0.8] },
+              color: YELLOW,
+              outline: false,
+            }),
           ],
         },
         {
           name: "head",
-          at: [0, 10.5, 0.5],
-          shape: { kind: "sphere", size: [6.8, 5.2, 5.2] },
+          at: [0, 10.3, 0.5],
+          shape: { kind: "sphere", size: [7.2, 5, 5.2] },
           color: YELLOW,
           parts: [
             {
               // The back of the head is black. From above, the yellow face is in front of it.
               name: "crown",
-              at: [0, -1.6, 2.4],
-              shape: { kind: "sphere", size: [5.4, 3.2, 3.6] },
+              at: [0, -1.8, 2.3],
+              shape: { kind: "sphere", size: [4.6, 2.6, 3.4] },
               color: BLACK,
               outline: false,
             },
             ...pair({
+              // The dark eye of a wasp: large, with a notch to the front, at the side of the head.
               name: "eye-right",
-              at: [3.3, 1.6, 3],
-              shape: { kind: "sphere", size: [2.8, 3.2, 2.2] },
+              at: [3.3, 0.6, 2.4],
+              turn: [0, 0, -0.25],
+              shape: { kind: "sphere", size: [2.2, 3.8, 2.4] },
               color: EYE,
-              surface: "flat",
               parts: [
                 {
                   // The eye glows red with rage when the nest of the wasp is gone. Else it has no size.
                   name: "rage-right",
-                  at: [-0.4, 0.9, 1.3],
-                  shape: { kind: "sphere", size: [2.3, 2.5, 0.8] },
+                  at: [0, 0.4, 1.4],
+                  shape: { kind: "sphere", size: [1.8, 2.8, 0.8] },
                   color: RAGE,
                   surface: "flat",
                   outline: false,
                 },
                 {
+                  // A glint of light in the eye.
                   name: "pupil-right",
-                  at: [-0.5, 1, 1.6],
-                  shape: { kind: "sphere", size: [1.3, 1.5, 0.6] },
-                  color: PUPIL,
+                  at: [-0.3, 1.4, 2],
+                  shape: { kind: "sphere", size: [0.8, 0.9, 0.4] },
+                  color: GLINT,
                   surface: "flat",
                   outline: false,
                 },
@@ -186,37 +238,37 @@ const root: Part = {
             ...pair({
               // An angry brow: low at the middle, high at the side.
               name: "brow-right",
-              at: [3.4, 4.4, 4.3],
+              at: [2.6, 3.4, 4.3],
               turn: [0, 0, -1.1],
-              shape: { kind: "capsule", radius: 0.85, length: 3.8 },
-              color: PUPIL,
+              shape: { kind: "capsule", radius: 0.75, length: 3.2 },
+              color: BLACK,
               outline: false,
             }),
             ...pair({
               // A jaw. The jaws snap before the attack.
               name: "jaw-right",
-              at: [1.7, 4.6, -0.5],
+              at: [1.5, 4.4, -0.5],
               turn: [0, 0, 0.5],
               shape: { kind: "capsule", radius: 0.8, length: 2.4 },
               shapeAt: [0, 1.4, 0],
               color: JAW,
             }),
             ...pair({
-              // An antenna with an elbow: the long part bends out.
+              // An antenna with an elbow: the long part bends out. Black, with a yellow-orange tip part.
               name: "antenna-right",
-              at: [1.4, 4.2, 2.6],
-              turn: [0, 0, -0.2],
-              shape: { kind: "capsule", radius: 0.55, length: 5 },
-              shapeAt: [0, 3, 0],
+              at: [1.2, 3.8, 2.6],
+              turn: [0, 0, -0.15],
+              shape: { kind: "capsule", radius: 0.5, length: 4 },
+              shapeAt: [0, 2.5, 0],
               color: BLACK,
               parts: [
                 {
                   name: "feeler-right",
-                  at: [0, 6, 0],
-                  turn: [0, 0, -0.5],
-                  shape: { kind: "capsule", radius: 0.5, length: 7 },
-                  shapeAt: [0, 4, 0],
-                  color: BLACK,
+                  at: [0, 5, 0],
+                  turn: [0, 0, -0.55],
+                  shape: { kind: "capsule", radius: 0.5, length: 8 },
+                  shapeAt: [0, 4.5, 0],
+                  color: LEG,
                 },
               ],
             }),

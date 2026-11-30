@@ -202,10 +202,21 @@ function face(wasp: Wasp, point: Point): void {
   wasp.aimY = dy / length;
 }
 
-/** Moves the wasp forward, in its direction. */
+/** Moves the wasp forward, in its direction. It never flies more than `WASP.edgeOut` out of the field. */
 function fly(wasp: Wasp, speed: number): void {
-  wasp.x += wasp.aimX * speed * TICK_SECONDS;
-  wasp.y += wasp.aimY * speed * TICK_SECONDS;
+  const mostX = FIELD.width / 2 + WASP.edgeOut;
+  const mostY = FIELD.height / 2 + WASP.edgeOut;
+  wasp.x = Math.min(Math.max(wasp.x + wasp.aimX * speed * TICK_SECONDS, -mostX), mostX);
+  wasp.y = Math.min(Math.max(wasp.y + wasp.aimY * speed * TICK_SECONDS, -mostY), mostY);
+}
+
+/** True if the wasp is out of the field, or near an edge on its way out. */
+function leavesField(wasp: Wasp): boolean {
+  const outX = Math.abs(wasp.x) > FIELD.width / 2;
+  const outY = Math.abs(wasp.y) > FIELD.height / 2;
+  const nearX = Math.abs(wasp.x) > FIELD.width / 2 - WASP.edgeTurn && wasp.aimX * wasp.x > 0;
+  const nearY = Math.abs(wasp.y) > FIELD.height / 2 - WASP.edgeTurn && wasp.aimY * wasp.y > 0;
+  return outX || outY || nearX || nearY;
 }
 
 /** Moves one wasp for one tick. */
@@ -251,7 +262,9 @@ export function moveWasp(state: GameState, wasp: Wasp): void {
       const toSeven = Math.atan2(player.y - wasp.y, player.x - wasp.x);
       const heading = Math.atan2(wasp.aimY, wasp.aimX);
       const behind = Math.abs(Math.atan2(Math.sin(toSeven - heading), Math.cos(toSeven - heading)));
-      if (behind > WASP.passAngle || wasp.stateTicks >= ticksOf(WASP.huntSeconds)) {
+      // Over the edge of the field, the hunt ends too: the loop brings it back.
+      const out = Math.abs(wasp.x) > FIELD.width / 2 || Math.abs(wasp.y) > FIELD.height / 2;
+      if (out || behind > WASP.passAngle || wasp.stateTicks >= ticksOf(WASP.huntSeconds)) {
         setState(wasp, "looping");
       }
       return;
@@ -261,7 +274,10 @@ export function moveWasp(state: GameState, wasp: Wasp): void {
       // him, not through him. Then it flies on a curve to its place. When it is near, it slows down and hovers again.
       const place = swarmPlaceOf(wasp, state.tick);
       const most = WASP.turnSpeed * speedUp(wasp) * TICK_SECONDS;
-      if (wasp.aimY < WASP.loopUp) {
+      if (leavesField(wasp)) {
+        // The wall: near the edge, it turns back to the swarm much faster.
+        steer(wasp, place, most * WASP.edgeTurnSpeedUp);
+      } else if (wasp.aimY < WASP.loopUp) {
         const side = wasp.aimX * (player.y - wasp.y) - wasp.aimY * (player.x - wasp.x);
         turn(wasp, side > 0 ? -most : most);
       } else {

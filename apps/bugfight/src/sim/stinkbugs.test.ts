@@ -38,6 +38,21 @@ function stinkGame(): GameState {
 }
 
 describe("the stink bugs", () => {
+  test("do not care about the gas of Seven: the citronella does not hurt them", () => {
+    const state = stinkGame();
+    runUntil(state, () => stinkbugsOf(state).every((bug) => bug.state === "cruising"));
+    // No bomb in this test.
+    state.stinkbugAttack = 100_000;
+    const bug = stinkbugsOf(state)[0]!;
+    for (let tick = 0; tick < TICKS_PER_SECOND; tick++) {
+      state.player.x = bug.x;
+      state.player.y = bug.y - 150;
+      step(state, { ...NO_INPUT, fire: true, weapon: "spray" });
+    }
+    expect(state.puffs.length).toBeGreaterThan(0);
+    expect(bug.hitPoints).toBe(STINKBUG.hitPoints);
+  });
+
   test("fly in from the top edge, one after the other, and cruise slowly after their places", () => {
     const state = stinkGame();
     expect(stinkbugsOf(state)).toHaveLength(4);

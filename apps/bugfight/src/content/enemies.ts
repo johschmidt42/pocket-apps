@@ -410,6 +410,14 @@ export const WASP = {
   loopSeconds: 3,
   /** Its loop ends this near to its place in the swarm. Then it slows down. */
   loopEnd: 70,
+  /**
+   * The edge of the field is a wall for a wasp: this near to an edge, on its way out, it turns back this many times
+   * as fast. It never flies more than `edgeOut` out of the field. Without the wall, its slow loop took it far out of
+   * the picture for a long time (the user's remark).
+   */
+  edgeTurn: 120,
+  edgeTurnSpeedUp: 3.5,
+  edgeOut: 30,
   /** An angry wasp (its nest is gone) flies and turns this much faster, buzzes shorter and attacks more often. */
   angrySpeedUp: 1.25,
   angryBuzzSeconds: 0.32,
