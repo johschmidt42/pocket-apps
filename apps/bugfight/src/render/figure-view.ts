@@ -162,6 +162,13 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
       if (typeof part.grow === "number") group.scale.setScalar(part.grow);
       else if (part.grow !== undefined) group.scale.set(...part.grow);
     }
+    // A part with no size is not drawn: three.js draws a mesh with the scale 0 all the same. The weapons that Seven
+    // does not carry are such parts. In software WebGL, each draw costs time. The root stays as it is: the views of
+    // the figures show and hide it.
+    for (const { group } of joints.values()) {
+      if (group !== object)
+        group.visible = group.scale.x !== 0 && group.scale.y !== 0 && group.scale.z !== 0;
+    }
     for (const toon of toons) toon.emissive.setScalar(pose.flash);
   };
 

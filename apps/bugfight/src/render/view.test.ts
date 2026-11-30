@@ -481,11 +481,17 @@ describe("the picture of the game", () => {
     expect(figure.getObjectByName("feed")!.scale.x).toBe(1);
     expect(figure.getObjectByName("lens")!.scale.x).toBe(0);
     expect(figure.getObjectByName("tank")!.scale.x).toBe(0);
+    // A part with no size is not drawn at all: it costs no time in software WebGL.
+    expect(figure.getObjectByName("tank")!.visible).toBe(false);
+    expect(figure.getObjectByName("clock")!.visible).toBe(false);
+    expect(figure.getObjectByName("drum")!.visible).toBe(true);
 
     // The "Brennglas" in front of his head.
     state.player.weapon = "lens";
     show(view, state, 0.1);
     expect(figure.getObjectByName("lens")!.scale.x).toBe(1);
+    expect(figure.getObjectByName("lens")!.visible).toBe(true);
+    expect(figure.getObjectByName("drum")!.visible).toBe(false);
     expect(figure.getObjectByName("drum")!.scale.x).toBe(0);
     expect(figure.getObjectByName("feed")!.scale.x).toBe(0);
 
@@ -983,10 +989,10 @@ describe("the picture of the game", () => {
     /** True if the part and all the parts over it are visible. */
     const visible = (part: Object3D | null | undefined): boolean =>
       part === undefined || part === null ? true : part.visible && visible(part.parent);
-    // Seven is the only figure with a tank.
-    const seven = () => scene.getObjectByName("tank");
+    // Seven is the only figure with a tank. The tank is hidden: Seven carries his primary weapon.
+    const sevenNow = () => seven(scene);
     show(view, state, 0.1);
-    expect(seven()).toBeDefined();
+    expect(sevenNow()).toBeDefined();
     gallery(beetle, "hover", 0.1, 0.8);
     const shown = scene.getObjectByName("gallery")!;
     expect(shown.children).toHaveLength(1);
@@ -994,7 +1000,7 @@ describe("the picture of the game", () => {
     // Big: much larger than in the game.
     expect(figure.scale.x).toBeGreaterThan(3);
     expect(figure.rotation.y).toBeCloseTo(0.8, 5);
-    expect(visible(seven())).toBe(false);
+    expect(visible(sevenNow())).toBe(false);
 
     // A short motion (the hit) plays, rests in the base motion, and plays again.
     gallery(beetle, "hit", 0.1);
@@ -1018,7 +1024,7 @@ describe("the picture of the game", () => {
     // Without the gallery, the figure goes away, and Seven shows again.
     show(view, state, 0.1);
     expect(shown.children).toHaveLength(0);
-    expect(visible(seven())).toBe(true);
+    expect(visible(sevenNow())).toBe(true);
     view.dispose();
   });
 
@@ -1051,7 +1057,7 @@ describe("the picture of the game", () => {
     expect(special.position.x).toBeGreaterThan(holder.position.x);
     expect(holder.getObjectByName("lens-glass")).toBeDefined();
     // Seven is hidden: the weapon takes his place.
-    expect(visible(scene.getObjectByName("tank"))).toBe(false);
+    expect(visible(seven(scene))).toBe(false);
     const turn = holder.rotation.y;
     setupMoment("lens", 0.5);
     expect(holder.rotation.y).toBeGreaterThan(turn);
@@ -1075,7 +1081,7 @@ describe("the picture of the game", () => {
     // Out of the setup, it goes away, and Seven shows again.
     setupMoment(undefined, 0.1);
     expect(armory.children).toHaveLength(0);
-    expect(visible(scene.getObjectByName("tank"))).toBe(true);
+    expect(visible(seven(scene))).toBe(true);
     view.dispose();
   });
 
