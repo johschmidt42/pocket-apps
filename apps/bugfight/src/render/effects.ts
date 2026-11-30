@@ -281,8 +281,100 @@ const RAGE_TRAIL: Burst = {
 };
 const RAGE_TRAIL_PER_SECOND = 12;
 
+/** The burst of a chestnut rocket: hot sparks that fly far and fast. */
+const ROCKET_FIRE: Burst = {
+  count: 46,
+  colors: [glow("#ffe08a"), glow("#ff9a2a"), glow("#fff6d8")],
+  slowest: 200,
+  fastest: 900,
+  size: 6,
+  seconds: 0.45,
+};
+/** Pieces of the green shell and of the brown nut. They fall. */
+const SHELL_PIECES: Burst = {
+  count: 22,
+  colors: [new Color("#5d9a2c"), new Color("#3f6e1c"), new Color("#7a3a17"), new Color("#cfe27a")],
+  slowest: 140,
+  fastest: 560,
+  size: 7,
+  seconds: 0.8,
+  fall: 800,
+};
+/** Dark smoke after the burst of a rocket. It rises slowly. */
+const ROCKET_SMOKE: Burst = {
+  count: 16,
+  colors: [new Color("#4a4540"), new Color("#6b625a"), new Color("#2f2b28")],
+  slowest: 30,
+  fastest: 200,
+  size: 16,
+  seconds: 1.1,
+  fall: -90,
+};
+/** The flight of a rocket: smoke and sparks at its back. */
+const ROCKET_TRAIL_SMOKE: Burst = {
+  count: 1,
+  colors: [new Color("#8a8178"), new Color("#b7ada1"), new Color("#5d5650")],
+  slowest: 10,
+  fastest: 60,
+  size: 7,
+  seconds: 0.5,
+};
+const ROCKET_TRAIL_SPARKS: Burst = {
+  count: 1,
+  colors: [glow("#ffd36b"), glow("#ff8a2a")],
+  slowest: 40,
+  fastest: 200,
+  size: 3,
+  seconds: 0.25,
+  fall: 600,
+};
+const ROCKET_SMOKE_PER_SECOND = 70;
+const ROCKET_SPARKS_PER_SECOND = 60;
+/** The rocket starts: a puff of smoke at the head of Seven. */
+const LAUNCH_PUFF: Burst = {
+  count: 10,
+  colors: [new Color("#b7ada1"), new Color("#e8e2d8"), glow("#ffd36b")],
+  slowest: 40,
+  fastest: 220,
+  size: 7,
+  seconds: 0.4,
+};
+/** The silk bomb leaves a few white fibers on its way. */
+const SILK_TRAIL: Burst = {
+  count: 1,
+  colors: [new Color("#ffffff"), new Color("#e9e6f2")],
+  slowest: 5,
+  fastest: 40,
+  size: 3,
+  seconds: 0.4,
+  fall: 120,
+};
+const SILK_TRAIL_PER_SECOND = 24;
+/** The net of silk opens: white fibers that float down slowly. */
+const SILK_FIBERS: Burst = {
+  count: 30,
+  colors: [new Color("#ffffff"), new Color("#f4f1ea"), glow("#ffffff")],
+  slowest: 60,
+  fastest: 420,
+  size: 4,
+  seconds: 0.7,
+  fall: 160,
+};
+/** The silk of a cocoon tears: white bits fall off the enemy. */
+const TORN_SILK: Burst = {
+  count: 16,
+  colors: [new Color("#ffffff"), new Color("#e9e6f2"), new Color("#d6d2e0")],
+  slowest: 40,
+  fastest: 220,
+  size: 5,
+  seconds: 0.7,
+  fall: 700,
+};
+
 /** The trauma of the screen: 0 is calm, 1 is the strongest shake. An event adds to it, and time takes from it. */
 const TRAUMA = {
+  rocket: 0.85,
+  silk: 0.2,
   bang: 0.1,
   nestBroke: 0.5,
   enemyDied: 0.14,
@@ -377,6 +469,23 @@ export function createEffects(seed: number): Effects {
     if (gag > 0) particles.burst(player.x, player.y + 20, { ...GAG, count: gag });
   };
 
+  /** The trails of the special shots: smoke and sparks behind a rocket, white fibers behind a silk bomb. */
+  const emitTrails = (state: GameState, seconds: number) => {
+    const smoke = puffsIn(time, seconds, ROCKET_SMOKE_PER_SECOND);
+    const sparks = puffsIn(time, seconds, ROCKET_SPARKS_PER_SECOND);
+    const fibers = puffsIn(time, seconds, SILK_TRAIL_PER_SECOND);
+    for (const shot of state.specials) {
+      if (shot.kind === "silk") {
+        if (fibers > 0) particles.burst(shot.x, shot.y, { ...SILK_TRAIL, count: fibers });
+        continue;
+      }
+      // The back of the shell. The smoke stays behind, the sparks fall.
+      if (smoke > 0) particles.burst(shot.x, shot.y - 22, { ...ROCKET_TRAIL_SMOKE, count: smoke });
+      if (sparks > 0)
+        particles.burst(shot.x, shot.y - 18, { ...ROCKET_TRAIL_SPARKS, count: sparks });
+    }
+  };
+
   return {
     particles,
     update(state, events, seconds) {
@@ -398,6 +507,22 @@ export function createEffects(seed: number): Effects {
           case "blast":
             particles.burst(event.x, event.y, BLAST_ACID);
             trauma += TRAUMA.blast;
+            break;
+          case "special-fired":
+            if (event.kind === "rocket") particles.burst(event.x, event.y, LAUNCH_PUFF);
+            break;
+          case "rocket-burst":
+            particles.burst(event.x, event.y, ROCKET_FIRE);
+            particles.burst(event.x, event.y, SHELL_PIECES);
+            particles.burst(event.x, event.y, ROCKET_SMOKE);
+            trauma += TRAUMA.rocket;
+            break;
+          case "silk-burst":
+            particles.burst(event.x, event.y, SILK_FIBERS);
+            trauma += TRAUMA.silk;
+            break;
+          case "silk-torn":
+            particles.burst(event.x, event.y, TORN_SILK);
             break;
           case "enemy-hit": {
             // The beam of the "Brennglas" makes its own embers at its hot spot.
@@ -469,6 +594,7 @@ export function createEffects(seed: number): Effects {
             break;
           case "tank-empty":
           case "drum-empty":
+          case "special-empty":
           case "wave-cleared":
             break;
         }
@@ -494,6 +620,7 @@ export function createEffects(seed: number): Effects {
         particles.burst(player.x, player.y + MUZZLE_Y, LENS_STEAM);
       }
       emitStink(state, seconds);
+      emitTrails(state, seconds);
       // An angry wasp (its nest is gone) leaves a trail of hot red sparks: the player sees its rage.
       const sparks = puffsIn(time, seconds, RAGE_TRAIL_PER_SECOND);
       if (sparks > 0) {

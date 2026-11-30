@@ -10,7 +10,9 @@ export type Input = {
    * keeps the weapon.
    */
   weapon: "primary" | "spray" | "next" | null;
+  /** Fire one charge of the special weapon (the right mouse button or the key F). True only in the tick of the press. */
+  special: boolean;
 };
 
 /** The input of a player that does nothing. */
-export const NO_INPUT: Input = { moveX: 0, moveY: 0, fire: false, weapon: null };
+export const NO_INPUT: Input = { moveX: 0, moveY: 0, fire: false, weapon: null, special: false };

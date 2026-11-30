@@ -8,9 +8,9 @@ import { createBackground, type Background } from "./background.ts";
 import { createBlastView } from "./blast-view.ts";
 import { createDebugOverlay } from "./debug-overlay.ts";
 import { createDropsView } from "./drops-view.ts";
-import type { PrimaryWeapon } from "../content/weapons.ts";
-import { createArmoryView } from "./armory-view.ts";
+import { createArmoryView, type Armory } from "./armory-view.ts";
 import { createBeamView } from "./beam-view.ts";
+import { createCocoonsView } from "./cocoons-view.ts";
 import { createEffects } from "./effects.ts";
 import { createEnemiesView } from "./enemies-view.ts";
 import { createGalleryView, type GalleryShot } from "./gallery-view.ts";
@@ -20,6 +20,8 @@ import { createPlayerView } from "./player-view.ts";
 import { createLootView } from "./loot-view.ts";
 import { createSeedsView } from "./seeds-view.ts";
 import { createShowcaseView } from "./showcase-view.ts";
+import { createSpecialBurstsView } from "./special-bursts-view.ts";
+import { createSpecialsView } from "./specials-view.ts";
 import { createStage } from "./stage.ts";
 import { createStinkView } from "./stink-view.ts";
 
@@ -35,8 +37,8 @@ export type Moment = {
   hitAreas: boolean;
   /** The title screen shows the enemies of the next game: these kinds. Without it, the picture shows none. */
   showcase?: EnemyKindName[];
-  /** The setup screen shows this primary weapon, big and turning, in place of Seven. */
-  armory?: PrimaryWeapon;
+  /** The setup screen shows these weapons, big and turning, in place of Seven. */
+  armory?: Armory;
   /** The gallery of the figures shows this figure, big, in place of Seven. Without it, the picture shows the game. */
   gallery?: GalleryShot;
 };
@@ -86,6 +88,9 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const debug = createDebugOverlay();
   const showcase = createShowcaseView();
   const blasts = createBlastView();
+  const specials = createSpecialsView();
+  const specialBursts = createSpecialBurstsView();
+  const cocoons = createCocoonsView();
   const gallery = createGalleryView();
   const armory = createArmoryView();
   const playerHolder = new Group();
@@ -97,10 +102,13 @@ function createView(container: HTMLElement, scene: SceneName): View {
     gas.object,
     stink.object,
     enemies.object,
+    cocoons.object,
     showcase.object,
     blasts.object,
+    specialBursts.object,
     drops.object,
     seeds.object,
+    specials.object,
     loot.object,
     beam.object,
     effects.particles.object,
@@ -116,7 +124,10 @@ function createView(container: HTMLElement, scene: SceneName): View {
       stink.update(state, moment.alpha, moment.seconds);
       enemies.update(state, moment.alpha, moment.seconds, moment.events);
       showcase.update(moment.showcase ?? [], moment.seconds);
+      cocoons.update(state, moment.alpha, moment.seconds);
       blasts.update(moment.events, moment.seconds);
+      specialBursts.update(moment.events, moment.seconds);
+      specials.update(state.specials, moment.alpha);
       drops.update(state.drops, moment.alpha);
       seeds.update(state.seeds, moment.alpha);
       beam.update(state.beam, state.player, moment.seconds);
@@ -136,6 +147,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
     reset() {
       enemies.reset();
       blasts.reset();
+      specialBursts.reset();
       player.reset();
       effects.reset();
     },
@@ -156,6 +168,9 @@ function createView(container: HTMLElement, scene: SceneName): View {
       gallery.dispose();
       armory.dispose();
       blasts.dispose();
+      specialBursts.dispose();
+      specials.dispose();
+      cocoons.dispose();
       drops.dispose();
       seeds.dispose();
       beam.dispose();

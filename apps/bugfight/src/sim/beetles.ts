@@ -1,3 +1,4 @@
+import { isWrapped } from "./cocoons.ts";
 import { BEETLE } from "../content/enemies.ts";
 import type { Wave } from "../content/waves.ts";
 import {
@@ -169,7 +170,10 @@ export function startBeetleAttacks(state: GameState): void {
   const ready = nextInRow(state.beetleAttack, wave.beetles, BEETLE.attackEverySeconds, (slot) =>
     state.enemies.find(
       (enemy): enemy is Beetle =>
-        enemy.kind === "beetle" && enemy.slot === slot && enemy.state === "hovering",
+        enemy.kind === "beetle" &&
+        enemy.slot === slot &&
+        enemy.state === "hovering" &&
+        !isWrapped(state, enemy),
     ),
   );
   if (ready === undefined) return;

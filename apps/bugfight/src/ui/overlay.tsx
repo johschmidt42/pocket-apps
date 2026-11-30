@@ -79,6 +79,8 @@ export function Overlay({
           scene={info.scene}
           weapon={info.primary}
           onWeapon={game.setPrimary}
+          special={info.special}
+          onSpecial={game.setSpecial}
           enemies={info.enemies}
           onScene={game.setScene}
           onEnemies={game.setEnemies}

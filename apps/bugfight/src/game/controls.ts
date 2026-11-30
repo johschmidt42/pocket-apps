@@ -48,6 +48,8 @@ export function createControls(element: HTMLElement, onPause: () => void): Contr
   let mouseFire = false;
   /** The weapon that the player chose with a key or with the mouse wheel since the last tick. */
   let chosen: Input["weapon"] = null;
+  /** True after a press of the right mouse button or the key F since the last tick: fire one special charge. */
+  let special = false;
   /** The turn of the wheel since the last change, in pixels, and the time until the wheel works again. */
   let wheelTurn = 0;
   let wheelQuietUntil = 0;
@@ -83,11 +85,13 @@ export function createControls(element: HTMLElement, onPause: () => void): Contr
   };
   const onMouseDown = (event: MouseEvent) => {
     if (event.button === 0) mouseFire = true;
+    // The right mouse button fires the special weapon: one charge per press.
+    if (event.button === 2) special = true;
   };
   const onMouseUp = (event: MouseEvent) => {
     if (event.button === 0) mouseFire = false;
   };
-  // The right mouse button has no use yet. It must not open the menu of the browser in a game.
+  // The right mouse button fires the special weapon. It must not open the menu of the browser in a game.
   const onContextMenu = (event: MouseEvent) => {
     event.preventDefault();
   };
@@ -109,6 +113,8 @@ export function createControls(element: HTMLElement, onPause: () => void): Contr
     if (event.code === "Escape") onPause();
     if (event.code === "Digit1") chosen = "primary";
     if (event.code === "Digit2") chosen = "spray";
+    // A key that the player holds sends more presses. Only the first one fires.
+    if (event.code === "KeyF" && !event.repeat) special = true;
     if (!KEYS_OF_THE_GAME.includes(event.code)) return;
     held.add(event.code);
     // With the keys, Seven does not go to the pointer.
@@ -159,10 +165,14 @@ export function createControls(element: HTMLElement, onPause: () => void): Contr
       }
       const weapon = chosen;
       chosen = null;
-      return { moveX, moveY, fire: mouseFire || held.has("Space"), weapon };
+      const fired = special;
+      special = false;
+      return { moveX, moveY, fire: mouseFire || held.has("Space"), weapon, special: fired };
     },
     lock() {
       wantLock = true;
+      // A press in the menus does not fire in the game.
+      special = false;
       void requestLock().then((success) => {
         if (success || !wantLock) return;
         // Until the lock works, the player has a free pointer, and Seven goes to it.

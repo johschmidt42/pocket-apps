@@ -1,34 +1,39 @@
 import type { SceneName } from "../content/scenes.ts";
-import type { PrimaryWeapon } from "../content/weapons.ts";
+import type { PrimaryWeapon, SpecialWeapon } from "../content/weapons.ts";
 import type { EnemyChoice } from "../content/waves.ts";
 import { ActionButton } from "./action-button.tsx";
 import { EnemyChoiceSwitch } from "./enemy-choice.tsx";
 import { MenuScreen } from "./menu-screen.tsx";
 import { SceneChoice } from "./scene-choice.tsx";
+import { SpecialChoice } from "./special-choice.tsx";
 import { useTexts } from "./texts.ts";
 import { WeaponChoice } from "./weapon-choice.tsx";
 
 /**
- * The setup of the next game, after "Start" on the title: the location, the primary weapon and the enemies, then the
- * button that starts the fight. The picture shows the location behind the panel, the chosen enemies at its sides,
- * and the chosen weapon under it. A later choice (for
- * example the difficulty) is one more row in the panel.
+ * The setup of the next game, after "Start" on the title: the location, the primary weapon and the special weapon
+ * side by side, the enemies, then the button that starts the fight. The picture shows the location behind the panel,
+ * the chosen enemies at its sides, and the chosen weapons under it. A later choice (for example the difficulty) is one
+ * more row in the panel.
  */
 export function SetupScreen({
   scene,
   weapon,
+  special,
   enemies,
   onScene,
   onWeapon,
+  onSpecial,
   onEnemies,
   onStart,
   onBack,
 }: {
   scene: SceneName;
   weapon: PrimaryWeapon;
+  special: SpecialWeapon;
   enemies: EnemyChoice;
   onScene: (scene: SceneName) => void;
   onWeapon: (weapon: PrimaryWeapon) => void;
+  onSpecial: (special: SpecialWeapon) => void;
   onEnemies: (enemies: EnemyChoice) => void;
   onStart: () => void;
   onBack: () => void;
@@ -37,7 +42,11 @@ export function SetupScreen({
   return (
     <MenuScreen title={texts.setupTitle} onBack={onBack}>
       <SceneChoice scene={scene} onChange={onScene} />
-      <WeaponChoice weapon={weapon} onChange={onWeapon} />
+      {/* The two weapons share one row: the panel does not get taller. */}
+      <div className="grid grid-cols-2 gap-[1.2cqw]">
+        <WeaponChoice weapon={weapon} onChange={onWeapon} />
+        <SpecialChoice special={special} onChange={onSpecial} />
+      </div>
       <EnemyChoiceSwitch enemies={enemies} onChange={onEnemies} />
       <div className="flex flex-col items-center gap-[0.8cqw] pt-[0.6cqw]">
         <ActionButton main onClick={onStart}>

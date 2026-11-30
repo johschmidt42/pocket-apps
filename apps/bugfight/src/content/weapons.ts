@@ -150,3 +150,60 @@ export function lensOf(level: number): { damage: number; halfWidth: number; focu
     focusSeconds: BURNING_GLASS.focusSeconds * (1 - 0.04 * steps),
   };
 }
+
+/**
+ * The special weapons. The player chooses one of them on the setup screen: the chestnut rocket or the silk bomb.
+ * Seven fires it with the right mouse button (or the key F). He has only a few charges.
+ */
+export const SPECIAL_WEAPONS = ["rocket", "silk"] as const;
+export type SpecialWeapon = (typeof SPECIAL_WEAPONS)[number];
+
+/** What both special weapons share. */
+export const SPECIAL = {
+  /** The charges at the start of a wave. */
+  charges: 3,
+  /** After a shot, the next one is possible after this time. Thus a double click does not fire two charges. */
+  pauseSeconds: 0.45,
+};
+
+/**
+ * The chestnut rocket: a spiky green chestnut shell that flies straight up from Seven, faster and faster. It bursts at
+ * the first enemy that it touches, or at the end of its reach. The burst hurts all enemies in a big circle, more in
+ * the middle. It is a blast: it hurts an earwig with armor fully and breaks the plates of a beetle. It also destroys
+ * the enemy shots in the circle.
+ */
+export const CHESTNUT_ROCKET = {
+  /** The speed at the start, the gain of speed per second, and the top speed. */
+  speed: 380,
+  thrust: 3200,
+  topSpeed: 1500,
+  /** It bursts after this way up, if it hits nothing before. */
+  reach: 520,
+  /** The radius of the shell: it bursts when it touches the body of an enemy. */
+  radius: 14,
+  /** The radius of the burst. */
+  blastRadius: 150,
+  /** The damage in the middle of the burst, and at its edge. Between the two, it falls in a straight line. */
+  centerDamage: 100,
+  edgeDamage: 35,
+};
+
+/**
+ * The silk bomb: a ball of silk that the mechanic (the jumping spider) made for Seven. Seven throws it forward. It
+ * flies in a short arc and bursts at the end of its way, or earlier at the first enemy that it touches. The burst is
+ * a net of silk: each enemy in it is wrapped in a cocoon. A wrapped enemy does not move and does not attack, and its
+ * times wait. It takes damage as usual. The silk does no damage itself. The net also catches the enemy shots in it.
+ */
+export const SILK_BOMB = {
+  /** The way forward to the burst, and the time of the flight. */
+  reach: 360,
+  seconds: 0.55,
+  /** The radius of the ball: it bursts when it touches the body of an enemy. */
+  radius: 13,
+  /** The radius of the net. */
+  netRadius: 160,
+  /** An enemy stays in its cocoon for this time. */
+  wrapSeconds: 3,
+  /** After the cocoon tears, the enemy glides back into its path in this time: it does not jump. */
+  settleSeconds: 0.5,
+};

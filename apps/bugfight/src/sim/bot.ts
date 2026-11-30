@@ -1,5 +1,5 @@
 import { BEETLE, CATERPILLAR, STINK } from "../content/enemies.ts";
-import type { WeaponName } from "../content/weapons.ts";
+import { CHESTNUT_ROCKET, type WeaponName } from "../content/weapons.ts";
 import { hasPlates } from "./beetles.ts";
 import { isFusing } from "./caterpillars.ts";
 import { isArmored, isOpenEarwig } from "./earwigs.ts";
@@ -33,6 +33,9 @@ const DIRECTIONS = 16;
 /** In the stink, the bot keeps this far from the edges of the field, and this far from the body of an enemy. */
 const EDGE_KEEP = 70;
 const BODY_KEEP = 100;
+/** The bot fires a chestnut rocket at a group of at least this many enemies, and then waits this time. */
+const ROCKET_GROUP = 5;
+const ROCKET_PAUSE_SECONDS = 6;
 
 /**
  * The weapon for a target. The armor of an earwig takes most of the force of a stone or the heat of the lens: for it,
@@ -58,15 +61,29 @@ function weaponFor(target: Enemy | undefined, own: WeaponName, primary: WeaponNa
  * It flies under the nearest enemy, sprays in bursts, and moves away from drops, from the path of a mosquito or
  * a beetle, from a caterpillar that swells, from the line of an earwig and from the stink clouds. It gets away from the
  * wasps (see `bot-wasps.ts`). It changes the weapon for some kinds of enemies (see `weaponFor()`).
+ * With `rockets`, it fires a chestnut rocket at a close group of enemies. Without it, it never uses the special
+ * weapon: the play tests of each wave stay the same.
  */
-export function createBot(): (state: GameState) => Input {
+export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
+  state: GameState,
+) => Input {
   /** True while the bot waits for the tank. */
   let resting = false;
   /** The weapon at the start. The bot changes it only for some kinds of enemies (see `weaponFor()`). */
   let own: WeaponName | null = null;
+  /** The ticks until the bot can fire the next rocket. */
+  let rocketTicks = 0;
   return (state) => {
     const { player } = state;
     own ??= player.weapon;
+    rocketTicks = Math.max(rocketTicks - 1, 0);
+    const rocket =
+      rockets &&
+      rocketTicks === 0 &&
+      player.special === "rocket" &&
+      player.charges > 0 &&
+      groupAhead(state) >= ROCKET_GROUP;
+    if (rocket) rocketTicks = Math.round(ROCKET_PAUSE_SECONDS / TICK_SECONDS);
     if (player.pressure < 0.12) resting = true;
     if (player.pressure > 0.7) resting = false;
 
@@ -195,8 +212,31 @@ export function createBot(): (state: GameState) => Input {
       moveY: dy * part,
       fire: aimed && !resting,
       weapon: weapon === player.weapon ? null : weapon === "spray" ? "spray" : "primary",
+      special: rocket,
     };
   };
+}
+
+/**
+ * The number of enemies that a chestnut rocket would hit now: the rocket bursts at the first enemy over Seven in its
+ * reach, and its burst hits the enemies near that one.
+ */
+function groupAhead(state: GameState): number {
+  const { player } = state;
+  // An enemy on its way in flies too fast: when the rocket arrives, the group is gone.
+  const settled = (enemy: Enemy) => enemy.state !== "waiting" && enemy.state !== "entering";
+  let first: Enemy | undefined;
+  for (const enemy of state.enemies) {
+    if (!settled(enemy) || enemy.y < player.y) continue;
+    const inLine = Math.abs(enemy.x - player.x) < CHESTNUT_ROCKET.radius + 20;
+    const inReach = enemy.y - player.y < CHESTNUT_ROCKET.reach;
+    if (inLine && inReach && (first === undefined || enemy.y < first.y)) first = enemy;
+  }
+  if (first === undefined) return 0;
+  const { x, y } = first;
+  return state.enemies.filter(
+    (enemy) => settled(enemy) && Math.hypot(enemy.x - x, enemy.y - y) < CHESTNUT_ROCKET.blastRadius,
+  ).length;
 }
 
 /** An area that the bot keeps out of: a stink cloud, or the place where a stink bomb bursts. */

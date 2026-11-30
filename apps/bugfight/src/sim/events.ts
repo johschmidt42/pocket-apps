@@ -1,4 +1,5 @@
 import type { EnemyKindName } from "../content/enemies.ts";
+import type { SpecialWeapon } from "../content/weapons.ts";
 
 /**
  * Something that happened in a tick. The picture makes effects and motions from the events.
@@ -31,6 +32,16 @@ export type SimEvent =
   | { type: "armor-hit"; x: number; y: number }
   /** A caterpillar burst here. */
   | { type: "blast"; x: number; y: number }
+  /** Seven fired a charge of his special weapon from here. */
+  | { type: "special-fired"; kind: SpecialWeapon; x: number; y: number }
+  /** The player wanted to fire the special weapon, but Seven has no charge left. */
+  | { type: "special-empty" }
+  /** A chestnut rocket burst here. */
+  | { type: "rocket-burst"; x: number; y: number }
+  /** A silk bomb burst here into a net. */
+  | { type: "silk-burst"; x: number; y: number }
+  /** The cocoon of a wrapped enemy tore. The enemy is free again. */
+  | { type: "silk-torn"; id: number; x: number; y: number }
   /** Seven collected a clump of pollen with this number of grains. */
   | { type: "loot-collected"; x: number; y: number; grains: number }
   /** Seven collected a weapon capsule. `level` is the level of the fire power after it. */

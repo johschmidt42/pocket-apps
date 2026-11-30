@@ -1,3 +1,4 @@
+import { isWrapped } from "./cocoons.ts";
 import { MOSQUITO } from "../content/enemies.ts";
 import type { Wave } from "../content/waves.ts";
 import {
@@ -135,7 +136,10 @@ export function startMosquitoAttacks(state: GameState): void {
     const squad = (attack.squad + tried) % wave.squads;
     const ready = state.enemies.filter(
       (enemy): enemy is Mosquito =>
-        enemy.kind === "mosquito" && enemy.squad === squad && enemy.state === "hovering",
+        enemy.kind === "mosquito" &&
+        enemy.squad === squad &&
+        enemy.state === "hovering" &&
+        !isWrapped(state, enemy),
     );
     if (ready.length === 0) continue;
     for (const mosquito of ready) setState(mosquito, "aiming");

@@ -8,6 +8,8 @@ import { heatLens } from "./lens.ts";
 import type { Input } from "./input.ts";
 import { moveLoot } from "./loot.ts";
 import { moveSeeds, shoot } from "./seeds.ts";
+import { moveCocoons } from "./cocoons.ts";
+import { fireSpecial, moveSpecials, specialHits } from "./specials.ts";
 import { PLAYER_MARGIN, type GameState } from "./state.ts";
 import { moveStink } from "./stink.ts";
 
@@ -21,6 +23,7 @@ export function step(state: GameState, input: Input): SimEvent[] {
   const { player } = state;
   // The bursts of the last tick are over.
   state.blasts.length = 0;
+  state.specialBursts.length = 0;
   // A dead Seven does not move and does not use his weapon.
   const alive = state.over !== "lost";
   if (alive) {
@@ -39,12 +42,17 @@ export function step(state: GameState, input: Input): SimEvent[] {
   spray(state, fires && player.weapon === "spray", events);
   shoot(state, fires && player.weapon === "seeds", events);
   heatLens(state, fires && player.weapon === "lens", events);
+  moveSpecials(state);
+  fireSpecial(state, alive && input.special, events);
+  moveCocoons(state, events);
   moveEnemies(state, events);
   moveDrops(state);
   moveStink(state, events);
   gasHits(state, events);
   seedHits(state, events);
   beamHits(state, events);
+  // A rocket can kill a caterpillar: its burst comes in the same tick.
+  specialHits(state, events);
   blastHits(state, events);
   checkWon(state, events);
   moveLoot(state, events);

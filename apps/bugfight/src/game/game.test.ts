@@ -60,7 +60,7 @@ describe("the options in the address", () => {
   it("come from the query", () => {
     expect(
       readOptions(
-        "?debug&hit&bot&level=5&spots=1&rows=2&weapon=spray&enemies=mosquitoes&scene=pond",
+        "?debug&hit&bot&level=5&spots=1&rows=2&weapon=spray&enemies=mosquitoes&scene=pond&special=silk",
       ),
     ).toEqual({
       debug: true,
@@ -72,11 +72,14 @@ describe("the options in the address", () => {
       weapon: "spray",
       enemies: "mosquitoes",
       scene: "pond",
+      special: "silk",
     });
     expect(readOptions("?scene=sunflowers")).toMatchObject({ scene: "sunflowers" });
     // An unknown weapon or enemy and a value that is no number are no options.
     expect(
-      readOptions("?weapon=laser&level=abc&spots=&rows=x&enemies=dragonflies&scene=moon"),
+      readOptions(
+        "?weapon=laser&level=abc&spots=&rows=x&enemies=dragonflies&scene=moon&special=swatter",
+      ),
     ).toEqual({
       debug: false,
       hitAreas: false,
@@ -428,7 +431,7 @@ describe("the game", () => {
 
     game.openSetup();
     await vi.waitFor(() => {
-      expect(view.update.mock.lastCall![1].armory).toBe("seeds");
+      expect(view.update.mock.lastCall![1].armory).toEqual({ primary: "seeds", special: "rocket" });
     });
     game.setPrimary("seeds");
     // The same choice again changes nothing.
@@ -436,7 +439,7 @@ describe("the game", () => {
     expect(game.info().primary).toBe("seeds");
     expect(game.info().hud).toMatchObject({ weapon: "seeds", primary: "seeds" });
     await vi.waitFor(() => {
-      expect(view.update.mock.lastCall![1].armory).toBe("seeds");
+      expect(view.update.mock.lastCall![1].armory).toEqual({ primary: "seeds", special: "rocket" });
     });
 
     game.start();
@@ -449,6 +452,73 @@ describe("the game", () => {
     await user.keyboard("{Escape}");
     game.quit();
     expect(state().player.weapon).toBe("seeds");
+  });
+
+  it("lets the player choose the special weapon on the setup screen, and keeps it for the next game", async () => {
+    const { game, state, view } = setup();
+    expect(game.info().special).toBe("rocket");
+    expect(game.info().hud).toMatchObject({ special: "rocket", charges: 3, emptyPresses: 0 });
+    // Not on the title.
+    game.setSpecial("silk");
+    expect(game.info().special).toBe("rocket");
+
+    game.openSetup();
+    game.setSpecial("silk");
+    // The same choice again changes nothing.
+    game.setSpecial("silk");
+    expect(game.info().special).toBe("silk");
+    expect(game.info().hud.special).toBe("silk");
+    await vi.waitFor(() => {
+      expect(view.update.mock.lastCall![1].armory).toEqual({ primary: "seeds", special: "silk" });
+    });
+
+    game.start();
+    await untilTick(state, 3);
+    expect(state().player.special).toBe("silk");
+    game.quit();
+    expect(state().player.special).toBe("silk");
+  });
+
+  it("starts with the special weapon of the option", () => {
+    const { game } = setup({ special: "silk" });
+    expect(game.info().special).toBe("silk");
+    expect(game.info().hud.special).toBe("silk");
+  });
+
+  it("fires the special weapon with the right mouse button, counts the presses with no charge, and holds the moment of a burst", async () => {
+    const { game, state, view, container, user } = setup();
+    game.openSetup();
+    game.start();
+    await untilTick(state, 3);
+    // The press of each charge comes after the pause between two shots.
+    for (let charge = 3; charge > 0; charge--) {
+      await user.pointer({ keys: "[MouseRight]", target: container });
+      await vi.waitFor(() => {
+        expect(game.info().hud.charges).toBe(charge - 1);
+      });
+      const tick = state().tick;
+      await untilTick(state, tick + 60);
+    }
+    // The rockets burst: the picture gets the bursts.
+    await vi.waitFor(() => {
+      const bursts = view.update.mock.calls.flatMap(([, moment]) =>
+        moment.events.filter((event) => event.type === "rocket-burst"),
+      );
+      expect(bursts.length).toBeGreaterThan(0);
+    });
+    // With no charge left, a press does nothing but tells the cockpit.
+    await user.pointer({ keys: "[MouseRight]", target: container });
+    await vi.waitFor(() => {
+      expect(game.info().hud.emptyPresses).toBe(1);
+    });
+    expect(game.info().hud.charges).toBe(0);
+    // The debug panel gives the charges back.
+    game.refillCharges();
+    expect(game.info().hud.charges).toBe(3);
+    // A new game starts with no empty press.
+    await user.keyboard("{Escape}");
+    game.quit();
+    expect(game.info().hud.emptyPresses).toBe(0);
   });
 
   it("has the tools of the debug panel", async () => {

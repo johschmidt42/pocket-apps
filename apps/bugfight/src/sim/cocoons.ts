@@ -1,0 +1,70 @@
+import { SILK_BOMB } from "../content/weapons.ts";
+import { ticksOf } from "./enemy-helpers.ts";
+import type { SimEvent } from "./events.ts";
+import type { Cocoon, Enemy, GameState } from "./state.ts";
+
+/**
+ * The cocoons of the silk bomb. A wrapped enemy does not move and does not attack: `moveEnemies()` skips it, and the
+ * attacks of its kind pass it by. Its times (its state, its fuse, its rest) wait. It takes damage as usual. When the
+ * silk tears, the enemy glides back into its path.
+ */
+
+const WRAP_TICKS = ticksOf(SILK_BOMB.wrapSeconds);
+const SETTLE_TICKS = ticksOf(SILK_BOMB.settleSeconds);
+
+/** The cocoon of an enemy, also while the enemy glides back. `undefined` if it has none. */
+export function cocoonOf(state: GameState, id: number): Cocoon | undefined {
+  return state.cocoons.find((cocoon) => cocoon.id === id);
+}
+
+/** True while the enemy is in its cocoon. */
+export function isWrapped(state: GameState, enemy: Enemy): boolean {
+  return (cocoonOf(state, enemy.id)?.wrapTicks ?? 0) > 0;
+}
+
+/** Wraps an enemy in silk. A new net on an enemy in a cocoon makes its time full again. */
+export function wrap(state: GameState, enemy: Enemy): void {
+  const cocoon = cocoonOf(state, enemy.id);
+  if (cocoon === undefined) {
+    state.cocoons.push({ id: enemy.id, wrapTicks: WRAP_TICKS, settleTicks: SETTLE_TICKS });
+    return;
+  }
+  cocoon.wrapTicks = WRAP_TICKS;
+  cocoon.settleTicks = SETTLE_TICKS;
+}
+
+/**
+ * The time of each cocoon runs for one tick. At its end, the silk tears. After the glide back, the cocoon is gone.
+ * The cocoon of a dead enemy is gone too.
+ */
+export function moveCocoons(state: GameState, events: SimEvent[]): void {
+  let kept = 0;
+  for (const cocoon of state.cocoons) {
+    const enemy = state.enemies.find((candidate) => candidate.id === cocoon.id);
+    if (enemy === undefined) continue;
+    if (cocoon.wrapTicks > 0) {
+      cocoon.wrapTicks -= 1;
+      if (cocoon.wrapTicks === 0) {
+        events.push({ type: "silk-torn", id: enemy.id, x: enemy.x, y: enemy.y });
+      }
+    } else {
+      cocoon.settleTicks -= 1;
+      if (cocoon.settleTicks <= 0) continue;
+    }
+    state.cocoons[kept] = cocoon;
+    kept += 1;
+  }
+  state.cocoons.length = kept;
+}
+
+/**
+ * The part of its move that a free enemy makes in this tick: 1 for an enemy with no cocoon. After the silk tore, the
+ * part grows from nearly 0 to 1. Thus an enemy whose place moved on during the wrap (an ant in the block) glides back
+ * to it and does not jump.
+ */
+export function settleShare(state: GameState, enemy: Enemy): number {
+  const cocoon = cocoonOf(state, enemy.id);
+  if (cocoon === undefined || cocoon.wrapTicks > 0) return 1;
+  const part = 1 - cocoon.settleTicks / SETTLE_TICKS;
+  return 0.04 + 0.96 * part * part;
+}

@@ -3,6 +3,7 @@ import { GAS_HITS_PER_SECOND, MUZZLE_Y, PLAYER } from "../content/tuning.ts";
 import { BURNING_GLASS, lensOf } from "../content/weapons.ts";
 import { breakArmor, hasPlates } from "./beetles.ts";
 import { fuseIsOver, lightChain } from "./caterpillars.ts";
+import { isWrapped } from "./cocoons.ts";
 import { earwigStoneDamage, earwigTargetRadius, isArmored } from "./earwigs.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
@@ -14,7 +15,8 @@ import { stinkHurts, stinkOfHurtBug } from "./stink.ts";
 /** A touch of the body of an enemy counts only near its center: its legs and wings do not hurt. */
 const BODY_PART = 0.8;
 
-function touch(ax: number, ay: number, bx: number, by: number, distance: number): boolean {
+/** True if the two points are nearer than `distance`. */
+export function touch(ax: number, ay: number, bx: number, by: number, distance: number): boolean {
   const dx = ax - bx;
   const dy = ay - by;
   return dx * dx + dy * dy < distance * distance;
@@ -24,7 +26,7 @@ function touch(ax: number, ay: number, bx: number, by: number, distance: number)
  * Takes hit points from an enemy. Returns true if the enemy is dead. The caller removes it from the state.
  * A dead caterpillar bursts: `blastHits()` makes the burst in the same tick. A hurt stink bug can puff a cloud.
  */
-function hurt(state: GameState, enemy: Enemy, damage: number, events: SimEvent[]): boolean {
+export function hurt(state: GameState, enemy: Enemy, damage: number, events: SimEvent[]): boolean {
   // The armor of a beetle takes the damage first.
   if (enemy.kind === "beetle" && breakArmor(enemy, damage, events)) return false;
   const before = enemy.hitPoints;
@@ -70,7 +72,7 @@ export function gasHits(state: GameState, events: SimEvent[]): void {
 }
 
 /** The radius in which a weapon or a burst hits an enemy. An earwig with open fans is a larger target. */
-function targetRadiusOf(enemy: Enemy): number {
+export function targetRadiusOf(enemy: Enemy): number {
   return enemy.kind === "earwig" ? earwigTargetRadius(enemy) : bodyOf(enemy.kind).radius;
 }
 
@@ -207,9 +209,11 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   const drop = state.drops.findIndex((candidate) =>
     touch(candidate.x, candidate.y, player.x, player.y, candidate.radius + PLAYER_HIT_RADIUS),
   );
+  // A wrapped enemy cannot attack: its body in the silk does not hurt.
   const body = state.enemies.some(
     (enemy) =>
       enemy.state !== "waiting" &&
+      !isWrapped(state, enemy) &&
       touch(
         enemy.x,
         enemy.y,

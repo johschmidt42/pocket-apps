@@ -3,6 +3,7 @@ import { addAnts, moveAnt } from "./ants.ts";
 import { addBeetles, moveBeetle, startBeetleAttacks } from "./beetles.ts";
 import { addBombardiers, moveBombardier, startBombardierAttacks } from "./bombardiers.ts";
 import { addCaterpillars, moveCaterpillar } from "./caterpillars.ts";
+import { isWrapped, settleShare } from "./cocoons.ts";
 import { addEarwigs, moveEarwig, startEarwigAttacks } from "./earwigs.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
@@ -48,6 +49,8 @@ export function moveEnemies(state: GameState, events: SimEvent[]): void {
   for (const enemy of state.enemies) {
     enemy.prevX = enemy.x;
     enemy.prevY = enemy.y;
+    // A wrapped enemy does not move, and its time waits.
+    if (isWrapped(state, enemy)) continue;
     enemy.stateTicks += 1;
     switch (enemy.kind) {
       case "ant":
@@ -78,7 +81,16 @@ export function moveEnemies(state: GameState, events: SimEvent[]): void {
         moveWasp(state, enemy);
         break;
     }
+    glideBack(state, enemy);
   }
+}
+
+/** After its cocoon tore, an enemy glides back into its path: it makes only a part of its move. */
+function glideBack(state: GameState, enemy: Enemy): void {
+  const share = settleShare(state, enemy);
+  if (share >= 1) return;
+  enemy.x = enemy.prevX + (enemy.x - enemy.prevX) * share;
+  enemy.y = enemy.prevY + (enemy.y - enemy.prevY) * share;
 }
 
 /** Moves each drop for one tick. A drop out of the field goes away. */
