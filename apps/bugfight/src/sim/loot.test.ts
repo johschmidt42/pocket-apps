@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { CAPSULE, LOOT, MAX_LEVEL } from "../content/tuning.ts";
-import { FIRST_WAVE } from "../content/waves.ts";
+import { FIRST_ANTS } from "../content/waves.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT } from "./input.ts";
@@ -12,7 +12,7 @@ const FLOOR = -FIELD.height / 2;
 
 /** A game with one ant far away that never spits, and Seven in the bottom left corner. */
 function emptyField(): GameState {
-  const state = createState(1, { ...FIRST_WAVE, columns: 1, rows: 1, swayDistance: 0 });
+  const state = createState(1, { ants: { ...FIRST_ANTS, columns: 1, rows: 1, swayDistance: 0 } });
   state.enemies[0]!.state = "formation";
   state.player.x = -700;
   state.player.y = -400;

@@ -1,5 +1,4 @@
-import { NEST, WASP } from "../content/enemies.ts";
-import type { Wave } from "../content/waves.ts";
+import { NEST, WASP, type WaspGroup } from "../content/enemies.ts";
 import {
   ABOVE_FIELD,
   RETRY_SECONDS,
@@ -22,9 +21,9 @@ import type { Enemy, GameState, Nest, Wasp } from "./state.ts";
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 
 /** Adds the nests of a wave to the list. They wait over the field and come down on their twigs. */
-export function addNests(wave: Wave, enemies: Enemy[]): void {
-  for (let slot = 0; slot < wave.nests; slot++) {
-    const { x } = nestPlaceOf(wave, slot);
+export function addNests(group: WaspGroup, enemies: Enemy[]): void {
+  for (let slot = 0; slot < group.nests; slot++) {
+    const { x } = nestPlaceOf(group, slot);
     enemies.push({
       kind: "nest",
       id: enemies.length + 1,
@@ -44,16 +43,16 @@ export function addNests(wave: Wave, enemies: Enemy[]): void {
 }
 
 /** The place where a nest hangs. */
-export function nestPlaceOf(wave: Wave, slot: number): Point {
-  return { x: rowX(wave.nests, NEST.rowWidth, slot), y: wave.nestTop };
+export function nestPlaceOf(group: WaspGroup, slot: number): Point {
+  return { x: rowX(group.nests, NEST.rowWidth, slot), y: group.top };
 }
 
 /**
  * Moves one nest for one tick. It comes down on its twig and hangs. From time to time, it swells, two eyes glow in its
  * hole, and a wasp crawls out. While many of its wasps live, it waits.
  */
-export function moveNest(state: GameState, nest: Nest, events: SimEvent[]): void {
-  const place = nestPlaceOf(state.wave, nest.slot);
+export function moveNest(state: GameState, nest: Nest, group: WaspGroup, events: SimEvent[]): void {
+  const place = nestPlaceOf(group, nest.slot);
   switch (nest.state) {
     case "waiting":
       if (nest.stateTicks < nest.delayTicks) return;
@@ -81,7 +80,7 @@ export function moveNest(state: GameState, nest: Nest, events: SimEvent[]): void
       const hole = { x: nest.x, y: nest.y - NEST.holeDepth };
       // Its place in the swarm comes after the places of the wasps of the start.
       state.enemies.push({
-        ...newWasp(state.nextId, nest.id, place, state.wave.wasps + nest.hatched),
+        ...newWasp(state.nextId, nest.id, place, group.wasps + nest.hatched),
         x: hole.x,
         y: hole.y,
         prevX: hole.x,
@@ -97,12 +96,12 @@ export function moveNest(state: GameState, nest: Nest, events: SimEvent[]): void
 }
 
 /** The wasps at the start of the game: they wait over the field and fly in to the swarm around their nest. */
-export function addWasps(wave: Wave, enemies: Enemy[]): void {
+export function addWasps(group: WaspGroup, enemies: Enemy[]): void {
   const nests = enemies.filter((enemy): enemy is Nest => enemy.kind === "nest");
-  for (let index = 0; index < wave.wasps; index++) {
+  for (let index = 0; index < group.wasps; index++) {
     const nest = nests[index % Math.max(nests.length, 1)];
     // The nest still waits over the field: the swarm is around the place where it will hang.
-    const home = nest === undefined ? { x: 0, y: wave.nestTop } : nestPlaceOf(wave, nest.slot);
+    const home = nest === undefined ? { x: 0, y: group.top } : nestPlaceOf(group, nest.slot);
     const x = home.x + (index % 2 === 0 ? -1 : 1) * (80 + 50 * index);
     enemies.push({
       ...newWasp(enemies.length + 1, nest?.id ?? 0, home, index),
@@ -303,8 +302,7 @@ export function firstWaspAttack(): Countdown {
  * are the wasps that are not wrapped.
  */
 export function startWaspAttacks(state: GameState, free: Wasp[]): void {
-  const { wave } = state;
-  if ((wave.wasps === 0 && wave.nests === 0) || state.over !== null) return;
+  if (state.over !== null) return;
   const attack = state.attacks.wasp;
   attack.ticks -= 1;
   if (attack.ticks > 0) return;

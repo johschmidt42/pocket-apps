@@ -48,7 +48,7 @@ describe("the bombardier beetles", () => {
     const hovering = bombardiers.filter((one) => one.state === "hovering");
     expect(hovering.length).toBeGreaterThanOrEqual(3);
     for (const one of hovering) {
-      expect(one.y).toBeCloseTo(bombardierPlaceOf(state.wave, one, state.tick).y, 0);
+      expect(one.y).toBeCloseTo(bombardierPlaceOf(state.wave.bombardiers!, one, state.tick).y, 0);
       // The tip of its back part points up: its head looks down.
       expect([one.aimX, one.aimY]).toEqual([0, 1]);
     }
@@ -82,7 +82,7 @@ describe("the bombardier beetles", () => {
   });
 
   test("turn the fan a little from one shot to the next: to one side, in the middle, to the other side", () => {
-    const state = createState(1, { ...WAVES.bombardiers, bombardiers: 1 });
+    const state = createState(1, { bombardiers: { count: 1, top: 300 } });
     state.player.immortal = true;
     const shooter = bombardiersOf(state)[0]!;
     /** The turn of each fan: the angle of its middle drop against the direction of the tip. */

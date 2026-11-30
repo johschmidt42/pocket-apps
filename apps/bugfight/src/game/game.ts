@@ -259,8 +259,9 @@ export function readOptions(search: string): GameOptions {
 /** The wave for a choice of enemies. The option `rows` makes the block of ants smaller. */
 function waveOf(enemies: EnemyChoice, rows: number | undefined): Wave {
   const wave = WAVES[enemies];
-  if (rows === undefined || wave.rows === 0) return wave;
-  return { ...wave, rows: Math.min(Math.max(Math.round(rows), 1), wave.rows) };
+  const block = wave.ants;
+  if (rows === undefined || block === undefined) return wave;
+  return { ...wave, ants: { ...block, rows: Math.min(Math.max(Math.round(rows), 1), block.rows) } };
 }
 
 /**

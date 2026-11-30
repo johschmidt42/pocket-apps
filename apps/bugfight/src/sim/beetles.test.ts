@@ -59,7 +59,7 @@ describe("the rhinoceros beetles", () => {
     expect(xs[1]).toBeLessThan(xs[2]!);
     for (const beetle of beetles) {
       expect(platesOf(beetle)).toBe(3);
-      expect(beetle.y).toBeCloseTo(rowPlaceOf(state.wave, beetle, state.tick).y, 0);
+      expect(beetle.y).toBeCloseTo(rowPlaceOf(state.wave.beetles!, beetle, state.tick).y, 0);
       // Its horn points at Seven, down.
       expect(beetle.aimY).toBeLessThan(0);
     }

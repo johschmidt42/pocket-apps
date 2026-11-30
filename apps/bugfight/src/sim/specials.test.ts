@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { ANT, BEETLE, CATERPILLAR, EARWIG, NEST, STINK } from "../content/enemies.ts";
 import { MUZZLE_Y } from "../content/tuning.ts";
 import { CHESTNUT_ROCKET, SILK_BOMB, SPECIAL, type SpecialWeapon } from "../content/weapons.ts";
-import { WAVES } from "../content/waves.ts";
+import { FIRST_ANTS, WAVES } from "../content/waves.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT, type Input } from "./input.ts";
@@ -93,7 +93,7 @@ test("a dead Seven fires nothing", () => {
 });
 
 test("a rocket bursts at the first enemy that it touches and kills a group of ants", () => {
-  const state = createState(1, { ...WAVES.ants, swayDistance: 0 });
+  const state = createState(1, { ants: { ...FIRST_ANTS, swayDistance: 0 } });
   state.player.immortal = true;
   // The block of ants is at its place. Seven is under its middle.
   run(state, 6 * TICKS_PER_SECOND);
@@ -108,7 +108,7 @@ test("a rocket bursts at the first enemy that it touches and kills a group of an
 });
 
 test("the burst hurts much in the middle and less at the edge, and it is a blast: it hurts armor", () => {
-  const state = createState(1, { ...WAVES.all, nests: 1 });
+  const state = createState(1, { ...WAVES.all, wasps: { nests: 1, top: 300, wasps: 0 } });
   const middle = enemyAt(state, "nest", 0, 0);
   const edge = enemyAt(state, "bombardier", CHESTNUT_ROCKET.blastRadius, 0);
   const earwig = enemyAt(state, "earwig", 30, 40);
@@ -133,7 +133,7 @@ test("the burst hurts much in the middle and less at the edge, and it is a blast
 });
 
 test("the burst destroys the enemy shots in its circle and blows the stink clouds away", () => {
-  const state = createState(1, { ...WAVES.ants, stinkbugs: 1 });
+  const state = createState(1, { ...WAVES.ants, stinkbugs: { count: 1, top: 270 } });
   state.drops.push(
     { x: 50, y: 0, prevX: 50, prevY: 0, speedX: 0, speedY: -300, radius: 8 },
     { x: 400, y: 0, prevX: 400, prevY: 0, speedX: 0, speedY: -300, radius: 8 },
@@ -166,7 +166,7 @@ test("the burst destroys the enemy shots in its circle and blows the stink cloud
 });
 
 test("the burst tears each cell of a web in its circle open", () => {
-  const state = createState(1, { ...WAVES.weavers, rows: 0 });
+  const state = createState(1, { weavers: WAVES.weavers.weavers! });
   state.player.immortal = true;
   state.player.x = -760;
   // Both webs are done.

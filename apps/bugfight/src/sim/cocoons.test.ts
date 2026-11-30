@@ -74,7 +74,11 @@ test("a wrapped enemy takes damage as usual, and its body does not hurt Seven", 
 });
 
 test("a wrapped enemy does not attack: the attacks of its kind pass it by", () => {
-  const wave = { ...WAVES.all, stinkbugs: 2, nests: 1, nestTop: 290, wasps: 4 };
+  const wave = {
+    ...WAVES.all,
+    stinkbugs: { count: 2, top: 270 },
+    wasps: { nests: 1, top: 290, wasps: 4 },
+  };
   const state = createState(3, wave);
   state.player.immortal = true;
   run(state, 7 * TICKS_PER_SECOND);

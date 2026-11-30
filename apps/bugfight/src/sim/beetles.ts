@@ -1,6 +1,5 @@
-import { BEETLE } from "../content/enemies.ts";
+import { BEETLE, type BeetleGroup } from "../content/enemies.ts";
 import { DANDELION } from "../content/weapons.ts";
-import type { Wave } from "../content/waves.ts";
 import {
   ABOVE_FIELD,
   aimAt,
@@ -17,9 +16,9 @@ import { TICK_SECONDS } from "./field.ts";
 import type { Beetle, Enemy, GameState } from "./state.ts";
 
 /** Adds the rhinoceros beetles of a wave to the list. They wait over the field and come one after the other. */
-export function addBeetles(wave: Wave, enemies: Enemy[]): void {
-  for (let slot = 0; slot < wave.beetles; slot++) {
-    const x = slotX(wave, slot);
+export function addBeetles(group: BeetleGroup, enemies: Enemy[]): void {
+  for (let slot = 0; slot < group.count; slot++) {
+    const x = slotX(group, slot);
     enemies.push({
       kind: "beetle",
       id: enemies.length + 1,
@@ -45,16 +44,16 @@ export function addBeetles(wave: Wave, enemies: Enemy[]): void {
 }
 
 /** The middle of the place of a beetle in its row. The row shares a part of the width of the field. */
-function slotX(wave: Wave, slot: number): number {
-  return rowX(wave.beetles, BEETLE.rowWidth, slot);
+function slotX(group: BeetleGroup, slot: number): number {
+  return rowX(group.count, BEETLE.rowWidth, slot);
 }
 
 /** The place of a beetle at a tick. It floats slowly around its place, heavy as it is. */
-export function rowPlaceOf(wave: Wave, beetle: Beetle, tick: number): Point {
+export function rowPlaceOf(group: BeetleGroup, beetle: Beetle, tick: number): Point {
   const time = tick * TICK_SECONDS;
   return {
-    x: slotX(wave, beetle.slot) + Math.sin(time * 0.6 + beetle.id) * BEETLE.floatX,
-    y: wave.beetleTop + Math.sin(time * 1.2 + beetle.id) * 8,
+    x: slotX(group, beetle.slot) + Math.sin(time * 0.6 + beetle.id) * BEETLE.floatX,
+    y: group.top + Math.sin(time * 1.2 + beetle.id) * 8,
   };
 }
 
@@ -117,8 +116,8 @@ function moveTo(beetle: Beetle, point: Point, step: number): boolean {
 }
 
 /** Moves one beetle for one tick. */
-export function moveBeetle(state: GameState, beetle: Beetle): void {
-  const place = rowPlaceOf(state.wave, beetle, state.tick);
+export function moveBeetle(state: GameState, beetle: Beetle, group: BeetleGroup): void {
+  const place = rowPlaceOf(group, beetle, state.tick);
   switch (beetle.state) {
     case "waiting":
       if (beetle.stateTicks < beetle.delayTicks) return;
@@ -180,10 +179,9 @@ export function moveBeetle(state: GameState, beetle: Beetle): void {
  * place takes the place of Seven as its target. A beetle that is not at its place lets the next one go. `free` are
  * the beetles that are not wrapped.
  */
-export function startBeetleAttacks(state: GameState, free: Beetle[]): void {
-  const { wave } = state;
-  if (wave.beetles === 0 || state.over !== null) return;
-  const ready = nextInRow(state.attacks.beetle, wave.beetles, BEETLE.attackEverySeconds, (slot) =>
+export function startBeetleAttacks(state: GameState, free: Beetle[], group: BeetleGroup): void {
+  if (state.over !== null) return;
+  const ready = nextInRow(state.attacks.beetle, group.count, BEETLE.attackEverySeconds, (slot) =>
     free.find((beetle) => beetle.slot === slot && beetle.state === "hovering"),
   );
   if (ready === undefined) return;

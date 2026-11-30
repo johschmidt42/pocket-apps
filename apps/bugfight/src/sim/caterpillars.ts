@@ -1,12 +1,11 @@
-import { CATERPILLAR } from "../content/enemies.ts";
-import type { Wave } from "../content/waves.ts";
+import { CATERPILLAR, type CaterpillarGroup } from "../content/enemies.ts";
 import { ABOVE_FIELD, setState, ticksOf } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import type { Caterpillar, Enemy, GameState } from "./state.ts";
 
 /** Adds the caterpillars of a wave to the list. They wait over the field and come one after the other. */
-export function addCaterpillars(wave: Wave, enemies: Enemy[]): void {
-  for (let index = 0; index < wave.caterpillars; index++) {
+export function addCaterpillars(group: CaterpillarGroup, enemies: Enemy[]): void {
+  for (let index = 0; index < group.count; index++) {
     const startX = caterpillarX(index);
     enemies.push({
       kind: "caterpillar",

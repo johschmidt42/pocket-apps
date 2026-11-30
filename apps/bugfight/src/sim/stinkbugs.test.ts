@@ -63,8 +63,8 @@ describe("the stink bugs", () => {
     expect(xs).toEqual([...xs].sort((a, b) => a - b));
     // Every second stink bug has its place lower.
     const [first, second] = bugs;
-    const top = stinkbugPlaceOf(state.wave, first!, state.tick).y;
-    expect(top - stinkbugPlaceOf(state.wave, second!, state.tick).y).toBeGreaterThan(
+    const top = stinkbugPlaceOf(state.wave.stinkbugs!, first!, state.tick).y;
+    expect(top - stinkbugPlaceOf(state.wave.stinkbugs!, second!, state.tick).y).toBeGreaterThan(
       STINKBUG.rowGap / 2,
     );
 
@@ -208,7 +208,7 @@ describe("the stink clouds", () => {
    * game goes on, and no bomb comes.
    */
   function cloudGame(x: number, y: number): GameState {
-    const state = createState(1, { ...WAVES.stinkbugs, stinkbugs: 1 });
+    const state = createState(1, { stinkbugs: { count: 1, top: 270 } });
     stinkbugsOf(state)[0]!.delayTicks = 1_000_000;
     state.clouds.push({
       x,

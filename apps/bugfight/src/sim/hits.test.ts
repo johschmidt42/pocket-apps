@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { ANT } from "../content/enemies.ts";
 import { PLAYER } from "../content/tuning.ts";
-import { FIRST_WAVE } from "../content/waves.ts";
+import { FIRST_ANTS } from "../content/waves.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT } from "./input.ts";
@@ -10,7 +10,7 @@ import { step } from "./step.ts";
 
 /** A game with one ant that stays at its place and never spits. */
 function oneAnt(): { state: GameState; ant: Enemy } {
-  const state = createState(1, { ...FIRST_WAVE, columns: 1, rows: 1, swayDistance: 0 });
+  const state = createState(1, { ants: { ...FIRST_ANTS, columns: 1, rows: 1, swayDistance: 0 } });
   const ant = state.enemies[0]!;
   ant.state = "formation";
   // A random number is never this small: the ant does not spit.
@@ -50,7 +50,7 @@ function run(state: GameState, seconds: number): SimEvent[] {
 }
 
 /** The place of the ant of `oneAnt()`. */
-const PLACE = { x: 0, y: FIRST_WAVE.top };
+const PLACE = { x: 0, y: FIRST_ANTS.top };
 
 test("an ant in the gas takes damage ten times per second", () => {
   const { state, ant } = oneAnt();

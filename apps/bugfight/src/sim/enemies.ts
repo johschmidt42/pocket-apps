@@ -1,5 +1,5 @@
 import { ENEMY_KINDS, type EnemyKindName } from "../content/enemies.ts";
-import type { Wave } from "../content/waves.ts";
+import { groupOf, type Wave } from "../content/waves.ts";
 import { isWrapped, settleShare } from "./cocoons.ts";
 import { simOf } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
@@ -11,10 +11,16 @@ import type { Enemy, GameState } from "./state.ts";
  * connects them. This file only calls them.
  */
 
-/** The enemies of a wave at the start: all wait out of the field. The kinds come in the order of `ENEMY_KINDS`. */
+/**
+ * The enemies of a wave at the start: all wait out of the field. The kinds come in the order of `ENEMY_KINDS`. A kind
+ * with no group in the wave adds no enemies.
+ */
 export function createEnemies(wave: Wave): Enemy[] {
   const enemies: Enemy[] = [];
-  for (const kind of ENEMY_KINDS) simOf(kind).add(wave, enemies);
+  for (const kind of ENEMY_KINDS) {
+    const group = groupOf(wave, kind);
+    if (group !== undefined) simOf(kind).add(group, enemies);
+  }
   return enemies;
 }
 
@@ -32,18 +38,25 @@ export function moveEnemies(state: GameState, events: SimEvent[]): void {
     // A wrapped enemy does not move, and its time waits.
     if (isWrapped(state, enemy)) continue;
     enemy.stateTicks += 1;
-    simOf(enemy.kind).move(state, enemy, events);
+    // An enemy comes only from a group of the wave: its group is always there.
+    const group = groupOf(state.wave, enemy.kind);
+    if (group !== undefined) simOf(enemy.kind).move(state, enemy, group, events);
     glideBack(state, enemy);
   }
 }
 
-/** A kind starts its next attack when it is time. A wrapped enemy does not attack. */
+/**
+ * A kind starts its next attack when it is time. A kind with no group in the wave does not attack. A wrapped enemy does
+ * not attack.
+ */
 function startAttacks(state: GameState, kind: EnemyKindName): void {
   const start = simOf(kind).startAttacks;
-  if (start === null) return;
+  const group = groupOf(state.wave, kind);
+  if (start === null || group === undefined) return;
   start(
     state,
     state.enemies.filter((enemy) => enemy.kind === kind && !isWrapped(state, enemy)),
+    group,
   );
 }
 

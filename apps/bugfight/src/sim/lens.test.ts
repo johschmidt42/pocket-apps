@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { ANT, EARWIG } from "../content/enemies.ts";
 import { MUZZLE_Y } from "../content/tuning.ts";
 import { BURNING_GLASS, lensOf } from "../content/weapons.ts";
-import { FIRST_WAVE, WAVES } from "../content/waves.ts";
+import { FIRST_ANTS, WAVES } from "../content/waves.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT, type Input } from "./input.ts";
@@ -20,7 +20,9 @@ function withLens(state: GameState): GameState {
 
 /** A game with one ant that stays at its place, never spits, and has many hit points. Seven is under it. */
 function oneAnt(hitPoints = 1000): GameState {
-  const state = withLens(createState(1, { ...FIRST_WAVE, columns: 1, rows: 1, swayDistance: 0 }));
+  const state = withLens(
+    createState(1, { ants: { ...FIRST_ANTS, columns: 1, rows: 1, swayDistance: 0 } }),
+  );
   const ant = state.enemies[0]!;
   ant.state = "formation";
   ant.hitPoints = hitPoints;

@@ -1,5 +1,4 @@
-import { MOSQUITO } from "../content/enemies.ts";
-import type { Wave } from "../content/waves.ts";
+import { MOSQUITO, type MosquitoGroup } from "../content/enemies.ts";
 import {
   ABOVE_FIELD,
   aimAt,
@@ -13,8 +12,8 @@ import { FIELD, TICK_SECONDS } from "./field.ts";
 import type { Attacks, Enemy, GameState, Mosquito } from "./state.ts";
 
 /** Adds the squads of mosquitoes of a wave to the list. All wait over the field. */
-export function addMosquitoes(wave: Wave, enemies: Enemy[]): void {
-  for (let squad = 0; squad < wave.squads; squad++) {
+export function addMosquitoes(group: MosquitoGroup, enemies: Enemy[]): void {
+  for (let squad = 0; squad < group.squads; squad++) {
     for (let slot = 0; slot < MOSQUITO.slots.length; slot++) {
       enemies.push({
         kind: "mosquito",
@@ -42,15 +41,15 @@ export function addMosquitoes(wave: Wave, enemies: Enemy[]): void {
  * The place of a mosquito at a tick. The squads share the width of the field.
  * Each mosquito floats a little around its place, each one in its own rhythm.
  */
-export function squadPlaceOf(wave: Wave, mosquito: Mosquito, tick: number): Point {
+export function squadPlaceOf(group: MosquitoGroup, mosquito: Mosquito, tick: number): Point {
   const width = FIELD.width * 0.8;
-  const center = ((mosquito.squad + 0.5) / wave.squads - 0.5) * width;
+  const center = ((mosquito.squad + 0.5) / group.squads - 0.5) * width;
   const slot = MOSQUITO.slots[mosquito.slot] ?? { x: 0, y: 0 };
   const time = tick * TICK_SECONDS;
   return {
     x: center + slot.x * MOSQUITO.spacingX + Math.sin(time * 0.9 + mosquito.id) * MOSQUITO.floatX,
     y:
-      wave.squadTop +
+      group.top +
       slot.y * MOSQUITO.spacingY +
       Math.sin(time * 1.7 + mosquito.id * 1.3) * MOSQUITO.floatY,
   };
@@ -70,8 +69,8 @@ function flyToPlace(mosquito: Mosquito, place: Point): void {
 }
 
 /** Moves one mosquito for one tick. */
-export function moveMosquito(state: GameState, mosquito: Mosquito): void {
-  const place = squadPlaceOf(state.wave, mosquito, state.tick);
+export function moveMosquito(state: GameState, mosquito: Mosquito, group: MosquitoGroup): void {
+  const place = squadPlaceOf(group, mosquito, state.tick);
   switch (mosquito.state) {
     case "waiting":
       if (mosquito.stateTicks < mosquito.delayTicks) return;
@@ -132,20 +131,23 @@ export function firstMosquitoAttack(): Attacks["mosquito"] {
  * that are at their place start to aim. A squad with no mosquito at its place lets the next squad go.
  * `free` are the mosquitoes that are not wrapped.
  */
-export function startMosquitoAttacks(state: GameState, free: Mosquito[]): void {
-  const { wave } = state;
+export function startMosquitoAttacks(
+  state: GameState,
+  free: Mosquito[],
+  group: MosquitoGroup,
+): void {
   const attack = state.attacks.mosquito;
-  if (wave.squads === 0 || state.over !== null) return;
+  if (state.over !== null) return;
   attack.ticks -= 1;
   if (attack.ticks > 0) return;
-  for (let tried = 0; tried < wave.squads; tried++) {
-    const squad = (attack.squad + tried) % wave.squads;
+  for (let tried = 0; tried < group.squads; tried++) {
+    const squad = (attack.squad + tried) % group.squads;
     const ready = free.filter(
       (mosquito) => mosquito.squad === squad && mosquito.state === "hovering",
     );
     if (ready.length === 0) continue;
     for (const mosquito of ready) setState(mosquito, "aiming");
-    attack.squad = (squad + 1) % wave.squads;
+    attack.squad = (squad + 1) % group.squads;
     attack.ticks = ticksOf(MOSQUITO.attackEverySeconds);
     return;
   }

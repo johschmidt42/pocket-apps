@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { ANT } from "../content/enemies.ts";
 import { SEED_SHOOTER, seedsOf } from "../content/weapons.ts";
-import { FIRST_WAVE } from "../content/waves.ts";
+import { FIRST_ANTS } from "../content/waves.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT, type Input } from "./input.ts";
@@ -12,7 +12,7 @@ const FIRE: Input = { ...NO_INPUT, fire: true };
 
 /** A game with the "Kernspucker" and one ant straight over Seven that never spits. */
 function withSeeds(): GameState {
-  const state = createState(1, { ...FIRST_WAVE, columns: 1, rows: 1, swayDistance: 0 });
+  const state = createState(1, { ants: { ...FIRST_ANTS, columns: 1, rows: 1, swayDistance: 0 } });
   state.enemies[0]!.state = "formation";
   state.seed = 0;
   state.player.primary = "seeds";

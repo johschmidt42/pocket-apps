@@ -1,5 +1,4 @@
-import { BOMBARDIER } from "../content/enemies.ts";
-import type { Wave } from "../content/waves.ts";
+import { BOMBARDIER, type BombardierGroup } from "../content/enemies.ts";
 import {
   ABOVE_FIELD,
   aimAt,
@@ -15,9 +14,9 @@ import { TICK_SECONDS } from "./field.ts";
 import type { Bombardier, Enemy, GameState } from "./state.ts";
 
 /** Adds the bombardier beetles of a wave to the list. They wait over the field and come one after the other. */
-export function addBombardiers(wave: Wave, enemies: Enemy[]): void {
-  for (let slot = 0; slot < wave.bombardiers; slot++) {
-    const x = slotX(wave, slot);
+export function addBombardiers(group: BombardierGroup, enemies: Enemy[]): void {
+  for (let slot = 0; slot < group.count; slot++) {
+    const x = slotX(group, slot);
     enemies.push({
       kind: "bombardier",
       id: enemies.length + 1,
@@ -40,16 +39,20 @@ export function addBombardiers(wave: Wave, enemies: Enemy[]): void {
 }
 
 /** The middle of the place of a bombardier in its row. */
-function slotX(wave: Wave, slot: number): number {
-  return rowX(wave.bombardiers, BOMBARDIER.rowWidth, slot);
+function slotX(group: BombardierGroup, slot: number): number {
+  return rowX(group.count, BOMBARDIER.rowWidth, slot);
 }
 
 /** The place of a bombardier at a tick. It floats around its place. */
-export function bombardierPlaceOf(wave: Wave, bombardier: Bombardier, tick: number): Point {
+export function bombardierPlaceOf(
+  group: BombardierGroup,
+  bombardier: Bombardier,
+  tick: number,
+): Point {
   const time = tick * TICK_SECONDS;
   return {
-    x: slotX(wave, bombardier.slot) + Math.sin(time * 0.5 + bombardier.id) * BOMBARDIER.floatX,
-    y: wave.bombardierTop + Math.sin(time * 1.1 + bombardier.id * 1.7) * BOMBARDIER.floatY,
+    x: slotX(group, bombardier.slot) + Math.sin(time * 0.5 + bombardier.id) * BOMBARDIER.floatX,
+    y: group.top + Math.sin(time * 1.1 + bombardier.id * 1.7) * BOMBARDIER.floatY,
   };
 }
 
@@ -79,8 +82,13 @@ function shoot(state: GameState, bombardier: Bombardier, events: SimEvent[]): vo
 }
 
 /** Moves one bombardier for one tick. */
-export function moveBombardier(state: GameState, bombardier: Bombardier, events: SimEvent[]): void {
-  const place = bombardierPlaceOf(state.wave, bombardier, state.tick);
+export function moveBombardier(
+  state: GameState,
+  bombardier: Bombardier,
+  group: BombardierGroup,
+  events: SimEvent[],
+): void {
+  const place = bombardierPlaceOf(group, bombardier, state.tick);
   switch (bombardier.state) {
     case "waiting":
       if (bombardier.stateTicks < bombardier.delayTicks) return;
@@ -133,11 +141,14 @@ export function firstBombardierAttack(): RowAttack {
  * place starts to aim. A bombardier that is not at its place lets the next one go. `free` are the bombardiers that
  * are not wrapped.
  */
-export function startBombardierAttacks(state: GameState, free: Bombardier[]): void {
-  const { wave } = state;
-  if (wave.bombardiers === 0 || state.over !== null) return;
-  const every = BOMBARDIER.shotEverySeconds / wave.bombardiers;
-  const ready = nextInRow(state.attacks.bombardier, wave.bombardiers, every, (slot) =>
+export function startBombardierAttacks(
+  state: GameState,
+  free: Bombardier[],
+  group: BombardierGroup,
+): void {
+  if (state.over !== null) return;
+  const every = BOMBARDIER.shotEverySeconds / group.count;
+  const ready = nextInRow(state.attacks.bombardier, group.count, every, (slot) =>
     free.find((bombardier) => bombardier.slot === slot && bombardier.state === "hovering"),
   );
   if (ready !== undefined) setState(ready, "aiming");

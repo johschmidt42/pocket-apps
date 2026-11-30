@@ -1,5 +1,4 @@
-import { WEAVER } from "../content/enemies.ts";
-import type { Wave } from "../content/waves.ts";
+import { WEAVER, type WeaverGroup } from "../content/enemies.ts";
 import {
   ABOVE_FIELD,
   aimAt,
@@ -22,14 +21,14 @@ import { cellX, mendPlaceOf, newWeb, spinPlaceOf, startAnchorOf } from "./webs.t
  */
 
 /** The hub of the web of a weaver in a wave: the middle of its web. */
-export function hubOf(wave: Wave, slot: number): Point {
-  return { x: rowX(wave.weavers, WEAVER.rowWidth, slot), y: wave.weaverTop };
+export function hubOf(group: WeaverGroup, slot: number): Point {
+  return { x: rowX(group.count, WEAVER.rowWidth, slot), y: group.top };
 }
 
 /** Adds the weavers of a wave to the list. They wait over the field, over the anchor of their web. */
-export function addWeavers(wave: Wave, enemies: Enemy[]): void {
-  for (let slot = 0; slot < wave.weavers; slot++) {
-    const hub = hubOf(wave, slot);
+export function addWeavers(group: WeaverGroup, enemies: Enemy[]): void {
+  for (let slot = 0; slot < group.count; slot++) {
+    const hub = hubOf(group, slot);
     const { x } = startAnchorOf(newWeb(0, hub.x, hub.y));
     enemies.push({
       kind: "weaver",
@@ -108,10 +107,15 @@ function runToNextHole(weaver: Weaver, web: Web): void {
 }
 
 /** Moves one weaver for one tick. */
-export function moveWeaver(state: GameState, weaver: Weaver, events: SimEvent[]): void {
+export function moveWeaver(
+  state: GameState,
+  weaver: Weaver,
+  group: WeaverGroup,
+  events: SimEvent[],
+): void {
   if (weaver.state === "waiting") {
     if (weaver.stateTicks < weaver.delayTicks) return;
-    const hub = hubOf(state.wave, weaver.slot);
+    const hub = hubOf(group, weaver.slot);
     state.webs.push(newWeb(weaver.id, hub.x, hub.y));
     setState(weaver, "lowering");
   }
@@ -202,9 +206,9 @@ export function firstWeaverAttack(): Countdown {
  * the weavers that are not wrapped: a weaver in a cocoon of silk cannot bite.
  */
 export function startWeaverAttacks(state: GameState, free: Weaver[]): void {
-  const { wave, player } = state;
+  const { player } = state;
   const attack = state.attacks.weaver;
-  if (wave.weavers === 0 || state.over !== null) return;
+  if (state.over !== null) return;
   attack.ticks -= 1;
   if (attack.ticks > 0) return;
   let ready: Weaver | undefined;

@@ -1,5 +1,4 @@
-import { EARWIG } from "../content/enemies.ts";
-import type { Wave } from "../content/waves.ts";
+import { EARWIG, type EarwigGroup } from "../content/enemies.ts";
 import { OUT_OF_FIELD, RETRY_SECONDS, setState, ticksOf, type Point } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import type { HitBy } from "./enemy-kinds.ts";
@@ -15,12 +14,12 @@ const BESIDE_FIELD = FIELD.width / 2 + 120;
  * Adds the earwigs of a wave to the list. They take turns at the left and the right edge, and they wait out of
  * the field, beside their place.
  */
-export function addEarwigs(wave: Wave, enemies: Enemy[]): void {
-  for (let index = 0; index < wave.earwigs; index++) {
+export function addEarwigs(group: EarwigGroup, enemies: Enemy[]): void {
+  for (let index = 0; index < group.count; index++) {
     const side: Side = index % 2 === 0 ? -1 : 1;
     const row = Math.floor(index / 2);
     const x = side * BESIDE_FIELD;
-    const y = wave.earwigTop - row * EARWIG.rowSpacing;
+    const y = group.top - row * EARWIG.rowSpacing;
     enemies.push({
       kind: "earwig",
       id: enemies.length + 1,
@@ -43,11 +42,11 @@ export function addEarwigs(wave: Wave, enemies: Enemy[]): void {
 }
 
 /** The place of an earwig on its stem at a tick. It moves a little up and down on the stem. */
-export function stemPlaceOf(wave: Wave, earwig: Earwig, tick: number): Point {
+export function stemPlaceOf(group: EarwigGroup, earwig: Earwig, tick: number): Point {
   const time = tick * TICK_SECONDS;
   return {
     x: earwig.side * (FIELD.width / 2 - EARWIG.edgeDistance),
-    y: wave.earwigTop - earwig.row * EARWIG.rowSpacing + Math.sin(time * 1.1 + earwig.id) * 6,
+    y: group.top - earwig.row * EARWIG.rowSpacing + Math.sin(time * 1.1 + earwig.id) * 6,
   };
 }
 
@@ -105,8 +104,8 @@ function sweepDirection(earwig: Earwig): number {
 }
 
 /** Moves one earwig for one tick. */
-export function moveEarwig(state: GameState, earwig: Earwig): void {
-  const place = stemPlaceOf(state.wave, earwig, state.tick);
+export function moveEarwig(state: GameState, earwig: Earwig, group: EarwigGroup): void {
+  const place = stemPlaceOf(group, earwig, state.tick);
   switch (earwig.state) {
     case "waiting":
       if (earwig.stateTicks < earwig.delayTicks) return;
@@ -173,9 +172,8 @@ export function firstEarwigAttack(): Attacks["earwig"] {
  * the other edge starts. `free` are the earwigs that are not wrapped.
  */
 export function startEarwigAttacks(state: GameState, free: Earwig[]): void {
-  const { wave } = state;
   const attack = state.attacks.earwig;
-  if (wave.earwigs === 0 || state.over !== null) return;
+  if (state.over !== null) return;
   attack.ticks -= 1;
   if (attack.ticks > 0) return;
   for (const side of [attack.side, -attack.side]) {

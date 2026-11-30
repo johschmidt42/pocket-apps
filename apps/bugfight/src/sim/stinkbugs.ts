@@ -1,5 +1,4 @@
-import { STINKBUG } from "../content/enemies.ts";
-import type { Wave } from "../content/waves.ts";
+import { STINKBUG, type StinkbugGroup } from "../content/enemies.ts";
 import {
   ABOVE_FIELD,
   aimAt,
@@ -23,9 +22,9 @@ import type { Enemy, GameState, Stinkbug } from "./state.ts";
 const HEAD_DOWN = 60;
 
 /** Adds the stink bugs of a wave to the list. They wait over the field and come one after the other. */
-export function addStinkbugs(wave: Wave, enemies: Enemy[]): void {
-  for (let slot = 0; slot < wave.stinkbugs; slot++) {
-    const x = rowX(wave.stinkbugs, STINKBUG.rowWidth, slot);
+export function addStinkbugs(group: StinkbugGroup, enemies: Enemy[]): void {
+  for (let slot = 0; slot < group.count; slot++) {
+    const x = rowX(group.count, STINKBUG.rowWidth, slot);
     enemies.push({
       kind: "stinkbug",
       id: enemies.length + 1,
@@ -51,12 +50,12 @@ export function addStinkbugs(wave: Wave, enemies: Enemy[]): void {
  * The place of a stink bug at a tick. It moves slowly to the sides and up and down. Every second stink bug has its
  * place lower than the others.
  */
-export function stinkbugPlaceOf(wave: Wave, stinkbug: Stinkbug, tick: number): Point {
+export function stinkbugPlaceOf(group: StinkbugGroup, stinkbug: Stinkbug, tick: number): Point {
   const time = tick * TICK_SECONDS;
-  const top = wave.stinkbugTop - (stinkbug.slot % 2) * STINKBUG.rowGap;
+  const top = group.top - (stinkbug.slot % 2) * STINKBUG.rowGap;
   return {
     x:
-      rowX(wave.stinkbugs, STINKBUG.rowWidth, stinkbug.slot) +
+      rowX(group.count, STINKBUG.rowWidth, stinkbug.slot) +
       Math.sin(time * 0.33 + stinkbug.id * 1.1) * STINKBUG.cruiseX,
     y: top + Math.sin(time * 0.6 + stinkbug.id * 1.7) * STINKBUG.cruiseY,
   };
@@ -110,8 +109,13 @@ function lob(state: GameState, stinkbug: Stinkbug, events: SimEvent[]): void {
 }
 
 /** Moves one stink bug for one tick. */
-export function moveStinkbug(state: GameState, stinkbug: Stinkbug, events: SimEvent[]): void {
-  const place = stinkbugPlaceOf(state.wave, stinkbug, state.tick);
+export function moveStinkbug(
+  state: GameState,
+  stinkbug: Stinkbug,
+  group: StinkbugGroup,
+  events: SimEvent[],
+): void {
+  const place = stinkbugPlaceOf(group, stinkbug, state.tick);
   switch (stinkbug.state) {
     case "waiting":
       if (stinkbug.stateTicks < stinkbug.delayTicks) return;
@@ -157,10 +161,14 @@ export function firstStinkbugAttack(): Countdown {
  * side) and has rested starts to charge. If none can, the stink bugs try again soon. `free` are the stink bugs that
  * are not wrapped.
  */
-export function startStinkbugAttacks(state: GameState, free: Stinkbug[]): void {
-  const { wave, player } = state;
+export function startStinkbugAttacks(
+  state: GameState,
+  free: Stinkbug[],
+  group: StinkbugGroup,
+): void {
+  const { player } = state;
   const attack = state.attacks.stinkbug;
-  if (wave.stinkbugs === 0 || state.over !== null) return;
+  if (state.over !== null) return;
   attack.ticks -= 1;
   if (attack.ticks > 0) return;
   let ready: Stinkbug | undefined;
@@ -175,5 +183,5 @@ export function startStinkbugAttacks(state: GameState, free: Stinkbug[]): void {
     return;
   }
   setState(ready, "charging");
-  attack.ticks = ticksOf(STINKBUG.bombEverySeconds / wave.stinkbugs);
+  attack.ticks = ticksOf(STINKBUG.bombEverySeconds / group.count);
 }

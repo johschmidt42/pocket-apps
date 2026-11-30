@@ -798,7 +798,7 @@ describe("the picture of the game", () => {
 
   it("spins the webs thread by thread, shakes them, keeps the stones, tears them, and lets them fall", () => {
     const { view, scene } = createView();
-    const state = createState(1, { ...WAVES.weavers, rows: 0 });
+    const state = createState(1, { weavers: WAVES.weavers.weavers! });
     state.player.immortal = true;
     state.player.x = -760;
     const weaver = state.enemies.find((enemy): enemy is Weaver => enemy.kind === "weaver")!;
@@ -884,7 +884,7 @@ describe("the picture of the game", () => {
 
   it("shows the outline of a finished web among the hit areas", () => {
     const { view, scene } = createView();
-    const state = createState(1, { ...WAVES.weavers, rows: 0 });
+    const state = createState(1, { weavers: WAVES.weavers.weavers! });
     state.webs = [
       { id: 1, x: -150, y: 100, tilt: -0.2, built: 1, cells: [] },
       { id: 2, x: 150, y: 100, tilt: 0.2, built: 0.5, cells: [] },
