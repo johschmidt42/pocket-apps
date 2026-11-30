@@ -16,18 +16,7 @@ export function EnemyChoiceSwitch({
     <MenuChoice
       label={texts.enemies}
       choices={ENEMY_CHOICES}
-      names={{
-        ants: texts.enemyAnts,
-        mosquitoes: texts.enemyMosquitoes,
-        caterpillars: texts.enemyCaterpillars,
-        earwigs: texts.enemyEarwigs,
-        beetles: texts.enemyBeetles,
-        bombardiers: texts.enemyBombardiers,
-        stinkbugs: texts.enemyStinkbugs,
-        wasps: texts.enemyWasps,
-        weavers: texts.enemyWeavers,
-        all: texts.enemyAll,
-      }}
+      names={texts.enemyChoiceNames}
       icons={ENEMY_ICONS}
       iconsAbove
       columns={5}

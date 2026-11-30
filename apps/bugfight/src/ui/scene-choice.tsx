@@ -19,12 +19,7 @@ export function SceneChoice({
     <MenuChoice
       label={texts.location}
       choices={SCENES}
-      names={{
-        garden: texts.sceneGarden,
-        pond: texts.scenePond,
-        sunflowers: texts.sceneSunflowers,
-        night: texts.sceneNight,
-      }}
+      names={texts.sceneNames}
       icons={SCENE_ICONS}
       columns="4-fit"
       value={scene}

@@ -15,6 +15,7 @@ import type { SpecialShot } from "../sim/state.ts";
 import { createFigureView, type FigureView } from "./figure-view.ts";
 import { createGlowTexture } from "./glow-texture.ts";
 import { GLOW, LAYER } from "./stage.ts";
+import { between } from "./between.ts";
 
 /**
  * The special shots in their flight. The chestnut rocket spins and has a flame of fire at its back. The silk bomb
@@ -128,8 +129,7 @@ export function createSpecialsView(): SpecialsView {
           picture = create(shot.kind);
           pictures[index] = picture;
         }
-        const x = shot.prevX + (shot.x - shot.prevX) * alpha;
-        const y = shot.prevY + (shot.y - shot.prevY) * alpha;
+        const { x, y } = between(shot, alpha);
         const time = (shot.age + alpha) * TICK_SECONDS;
         picture.holder.position.set(x, y, 0);
         if (picture.kind === "rocket") {

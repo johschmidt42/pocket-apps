@@ -55,8 +55,8 @@ export function addWeavers(wave: Wave, enemies: Enemy[]): void {
   }
 }
 
-/** The web of a weaver. */
-export function webOf(state: GameState, weaver: Weaver): Web | undefined {
+/** The web of a weaver, or of the weaver with the id of a web event. A web has the id of its weaver. */
+export function webOf(state: GameState, weaver: { id: number }): Web | undefined {
   return state.webs.find((web) => web.id === weaver.id);
 }
 

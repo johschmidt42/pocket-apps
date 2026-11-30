@@ -10,6 +10,7 @@ import {
 import { STINKBUG } from "../content/enemies.ts";
 import type { GameState } from "../sim/state.ts";
 import { LAYER } from "./stage.ts";
+import { between } from "./between.ts";
 
 /** The picture of the stink: one murky cloud per stink cloud of the sim, and one wobbly glob per stink bomb. */
 export type StinkView = {
@@ -176,20 +177,12 @@ export function createStinkView(): StinkView {
       };
       // The clouds first: the bombs are on top of them.
       for (const cloud of state.clouds) {
-        add(
-          cloud.prevX + (cloud.x - cloud.prevX) * alpha,
-          cloud.prevY + (cloud.y - cloud.prevY) * alpha,
-          cloud.radius * ROOM,
-          [cloud.age / cloud.life, cloud.look, 0],
-        );
+        const at = between(cloud, alpha);
+        add(at.x, at.y, cloud.radius * ROOM, [cloud.age / cloud.life, cloud.look, 0]);
       }
       state.stinkBombs.forEach((bomb, index) => {
-        add(
-          bomb.prevX + (bomb.x - bomb.prevX) * alpha,
-          bomb.prevY + (bomb.y - bomb.prevY) * alpha,
-          STINKBUG.bombRadius * BOMB_ROOM,
-          [0, index * 0.37, 1],
-        );
+        const at = between(bomb, alpha);
+        add(at.x, at.y, STINKBUG.bombRadius * BOMB_ROOM, [0, index * 0.37, 1]);
       });
       object.count = count;
       object.instanceMatrix.needsUpdate = true;

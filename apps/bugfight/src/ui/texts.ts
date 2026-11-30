@@ -1,5 +1,8 @@
 import type { Language } from "@pocket-apps/core/language";
 import { createContext, useContext } from "react";
+import type { SceneName } from "../content/scenes.ts";
+import type { EnemyChoice } from "../content/waves.ts";
+import type { WeaponName } from "../content/weapons.ts";
 
 /** The numbers of stones in one shot that have a name. */
 export type ShotStones = 2 | 3 | 4;
@@ -44,16 +47,19 @@ const ENGLISH = {
   special: "Special",
   specialNames: { rocket: "Chestnut Rocket", silk: "Silk Bomb" },
   enemies: "Enemies",
-  enemyAnts: "Ants",
-  enemyMosquitoes: "Mosquitoes",
-  enemyCaterpillars: "Caterpillars",
-  enemyEarwigs: "Earwigs",
-  enemyBeetles: "Rhino Beetles",
-  enemyBombardiers: "Bombardiers",
-  enemyStinkbugs: "Stink Bugs",
-  enemyWasps: "Wasps",
-  enemyWeavers: "Orb Weavers",
-  enemyAll: "All",
+  /** The choice of the enemies on the setup screen of the demo: one kind, or all. */
+  enemyChoiceNames: {
+    ants: "Ants",
+    mosquitoes: "Mosquitoes",
+    caterpillars: "Caterpillars",
+    earwigs: "Earwigs",
+    beetles: "Rhino Beetles",
+    bombardiers: "Bombardiers",
+    stinkbugs: "Stink Bugs",
+    wasps: "Wasps",
+    weavers: "Orb Weavers",
+    all: "All",
+  } satisfies Record<EnemyChoice, string>,
   figures: "Figures",
   figureMotion: "Motion",
   figureSpeed: "Speed",
@@ -154,10 +160,13 @@ const ENGLISH = {
     hit: "Hit",
     death: "Death",
   }),
-  sceneGarden: "Garden",
-  scenePond: "Pond",
-  sceneSunflowers: "Sunflowers",
-  sceneNight: "Night",
+  /** The names of the locations. */
+  sceneNames: {
+    garden: "Garden",
+    pond: "Pond",
+    sunflowers: "Sunflowers",
+    night: "Night",
+  } satisfies Record<SceneName, string>,
   controls:
     "Mouse: fly · Left click: fire · Right click or F: special · Wheel, 1 or 2: switch weapon · Esc: pause",
   pause: "Paused",
@@ -183,10 +192,13 @@ const ENGLISH = {
   gaugeGas: "GAS",
   lensHeat: "Lens heat",
   gaugeHeat: "HEAT",
-  weaponLens: "Lens",
-  weaponSeeds: "Seeds",
-  weaponDandelion: "Fluff",
-  weaponGas: "Gas",
+  /** The short name of each weapon in the cockpit. */
+  weaponLabels: {
+    lens: "Lens",
+    seeds: "Seeds",
+    dandelion: "Fluff",
+    spray: "Gas",
+  } satisfies Record<WeaponName, string>,
   /** The charges of the special weapon in the cockpit, and the short name of its key: the right mouse button. */
   charges: (name: string, charges: number, all: number) =>
     `${name}: ${String(charges)} of ${String(all)}`,
@@ -236,16 +248,18 @@ const GERMAN: Texts = {
   special: "Spezial",
   specialNames: { rocket: "Kastanien-Rakete", silk: "Seidenbombe" },
   enemies: "Gegner",
-  enemyAnts: "Ameisen",
-  enemyMosquitoes: "Mücken",
-  enemyCaterpillars: "Raupen",
-  enemyEarwigs: "Ohrwürmer",
-  enemyBeetles: "Nashornkäfer",
-  enemyBombardiers: "Bombardierkäfer",
-  enemyStinkbugs: "Stinkwanzen",
-  enemyWasps: "Wespen",
-  enemyWeavers: "Kreuzspinnen",
-  enemyAll: "Alle",
+  enemyChoiceNames: {
+    ants: "Ameisen",
+    mosquitoes: "Mücken",
+    caterpillars: "Raupen",
+    earwigs: "Ohrwürmer",
+    beetles: "Nashornkäfer",
+    bombardiers: "Bombardierkäfer",
+    stinkbugs: "Stinkwanzen",
+    wasps: "Wespen",
+    weavers: "Kreuzspinnen",
+    all: "Alle",
+  },
   figures: "Figuren",
   figureMotion: "Bewegung",
   figureSpeed: "Tempo",
@@ -343,10 +357,12 @@ const GERMAN: Texts = {
     hit: "Treffer",
     death: "Tod",
   },
-  sceneGarden: "Garten",
-  scenePond: "Teich",
-  sceneSunflowers: "Sonnenblumen",
-  sceneNight: "Nacht",
+  sceneNames: {
+    garden: "Garten",
+    pond: "Teich",
+    sunflowers: "Sonnenblumen",
+    night: "Nacht",
+  },
   controls:
     "Maus: fliegen · Links: Waffe · Rechts oder F: Spezial · Mausrad, 1 oder 2: Waffe wechseln · Esc: Pause",
   pause: "Pause",
@@ -371,10 +387,12 @@ const GERMAN: Texts = {
   gaugeGas: "GAS",
   lensHeat: "Hitze der Linse",
   gaugeHeat: "HITZE",
-  weaponLens: "Glas",
-  weaponSeeds: "Kerne",
-  weaponDandelion: "Puste",
-  weaponGas: "Gas",
+  weaponLabels: {
+    lens: "Glas",
+    seeds: "Kerne",
+    dandelion: "Puste",
+    spray: "Gas",
+  },
   charges: (name, charges, all) => `${name}: ${String(charges)} von ${String(all)}`,
   specialKey: "Rechte Maustaste oder F",
   fireKey: "Linke Maustaste oder Leertaste",

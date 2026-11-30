@@ -15,6 +15,7 @@ import { WRAP_TICKS } from "../sim/cocoons.ts";
 import { TICKS_PER_SECOND } from "../sim/field.ts";
 import type { GameState } from "../sim/state.ts";
 import { LAYER } from "./stage.ts";
+import { between } from "./between.ts";
 
 /**
  * The silk around the wrapped enemies: a pale veil of silk and white threads in all directions. The threads close
@@ -119,11 +120,8 @@ export function createCocoonsView(): CocoonsView {
         const loose = Math.max(1 - left / WARN_SECONDS, 0);
         const shake = loose * Math.sin(time * 38 + enemy.id) * 0.08;
         const radius = bodyOf(enemy.kind).radius * SIZE;
-        wrap.group.position.set(
-          enemy.prevX + (enemy.x - enemy.prevX) * alpha,
-          enemy.prevY + (enemy.y - enemy.prevY) * alpha,
-          0,
-        );
+        const at = between(enemy, alpha);
+        wrap.group.position.set(at.x, at.y, 0);
         // A cocoon is a little longer than wide, as the bodies are.
         wrap.group.scale.set(radius, radius * 1.12, radius * 0.6);
         wrap.group.rotation.z = shake;

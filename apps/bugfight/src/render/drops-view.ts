@@ -10,6 +10,7 @@ import {
 import type { Drop } from "../sim/state.ts";
 import { createGlowTexture } from "./glow-texture.ts";
 import { GLOW, LAYER } from "./stage.ts";
+import { between } from "./between.ts";
 
 /** The pictures of the drops that the enemies spit. */
 export type DropsView = {
@@ -66,11 +67,8 @@ export function createDropsView(): DropsView {
         const drop = drops[index];
         picture.visible = drop !== undefined;
         if (drop === undefined) return;
-        picture.position.set(
-          drop.prevX + (drop.x - drop.prevX) * alpha,
-          drop.prevY + (drop.y - drop.prevY) * alpha,
-          0,
-        );
+        const at = between(drop, alpha);
+        picture.position.set(at.x, at.y, 0);
         picture.scale.setScalar(drop.radius);
         // The long side of the drop points in its direction of flight. A drop that falls straight down has no turn.
         picture.rotation.z = Math.atan2(drop.speedY, drop.speedX) + Math.PI / 2;

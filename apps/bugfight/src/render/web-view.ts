@@ -17,6 +17,7 @@ import { SEED_SHOOTER } from "../content/weapons.ts";
 import type { Point } from "../sim/enemy-helpers.ts";
 import type { SimEvent } from "../sim/events.ts";
 import type { Enemy, GameState, Web, WebCell } from "../sim/state.ts";
+import { webOf } from "../sim/weavers.ts";
 import {
   ANCHOR_TOP,
   cellAt,
@@ -31,6 +32,7 @@ import {
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import { GLOW, LAYER } from "./stage.ts";
 import { toonMaterial } from "./toon.ts";
+import { between } from "./between.ts";
 
 /**
  * The picture of the webs of the orb weavers: all threads of all webs as one mesh of thin strips, the thread on which a
@@ -302,7 +304,7 @@ export function createWebView(): WebView {
           entry.stones.push({ x: event.x, y: event.y, turn: (random() - 0.5) * 1.2 });
           if (entry.stones.length > MOST_STONES) entry.stones.shift();
         } else {
-          const web = state.webs.find((one) => one.id === event.id) ?? null;
+          const web = webOf(state, event) ?? null;
           dropStones(entry, web, event.cell);
           entry.shakes.push({ x: event.x, y: event.y, age: 0 });
         }
@@ -491,14 +493,11 @@ function dragline(
   alpha: number,
 ): { from: Point; to: Point } | null {
   if (enemy.kind !== "weaver") return null;
-  const to = {
-    x: enemy.prevX + (enemy.x - enemy.prevX) * alpha,
-    y: enemy.prevY + (enemy.y - enemy.prevY) * alpha,
-  };
+  const to = between(enemy, alpha);
   if (enemy.state === "lowering") return { from: { x: to.x, y: ANCHOR_TOP }, to };
   const hanging =
     enemy.state === "dropping" || enemy.state === "biting" || enemy.state === "climbing";
-  const web = state.webs.find((one) => one.id === enemy.id);
+  const web = webOf(state, enemy);
   if (!hanging || web === undefined) return null;
   return { from: { x: web.x, y: web.y }, to };
 }

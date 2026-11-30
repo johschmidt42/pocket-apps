@@ -10,21 +10,7 @@ import { MouseButton } from "./mouse-button.tsx";
 import { PressureGauge } from "./pressure-gauge.tsx";
 import { SpecialCharges } from "./special-charges.tsx";
 import { SpotsBadge } from "./spots-badge.tsx";
-import { useTexts, type Texts } from "./texts.ts";
-
-/** The short name of each weapon in the cockpit. */
-function labelOf(weapon: WeaponName, texts: Texts): string {
-  switch (weapon) {
-    case "lens":
-      return texts.weaponLens;
-    case "seeds":
-      return texts.weaponSeeds;
-    case "dandelion":
-      return texts.weaponDandelion;
-    case "spray":
-      return texts.weaponGas;
-  }
-}
+import { useTexts } from "./texts.ts";
 
 /** The two weapons that Seven carries, in the order of their keys: the primary weapon and the gas. */
 function carriedOf(hud: HudValues): WeaponName[] {
@@ -77,7 +63,7 @@ export function Hud({ hud }: { hud: HudValues }) {
               aria-current={name === hud.weapon}
               className={name === hud.weapon ? "text-[#ffd83a]" : "text-[#6f8075]"}
             >
-              {index + 1} {labelOf(name, texts)}
+              {index + 1} {texts.weaponLabels[name]}
             </span>
           ))}
         </p>

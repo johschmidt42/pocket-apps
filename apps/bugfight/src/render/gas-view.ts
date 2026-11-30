@@ -9,6 +9,7 @@ import {
 } from "three";
 import type { Puff } from "../sim/state.ts";
 import { LAYER } from "./stage.ts";
+import { between } from "./between.ts";
 
 /** The picture of the gas: one soft cartoon cloud per puff of the sim. */
 export type GasView = {
@@ -99,11 +100,8 @@ export function createGasView(): GasView {
         const index = count;
         count += 1;
         matrix.makeScale(puff.radius, puff.radius, 1);
-        matrix.setPosition(
-          puff.prevX + (puff.x - puff.prevX) * alpha,
-          puff.prevY + (puff.y - puff.prevY) * alpha,
-          0,
-        );
+        const at = between(puff, alpha);
+        matrix.setPosition(at.x, at.y, 0);
         object.setMatrixAt(index, matrix);
         puffData.setXY(index, puff.age / puff.life, puff.look);
       }

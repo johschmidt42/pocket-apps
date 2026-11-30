@@ -9,6 +9,7 @@ import {
 } from "three";
 import type { Fluff } from "../sim/state.ts";
 import { LAYER } from "./stage.ts";
+import { between } from "./between.ts";
 
 /** The picture of the seeds of the "Pusteblume": one small parachute of hairs on a seed per seed of the sim. */
 export type FluffView = {
@@ -109,11 +110,8 @@ export function createFluffView(): FluffView {
         const angle = Math.atan2(fluff.speedY, fluff.speedX) - Math.PI / 2;
         matrix.makeRotationZ(angle);
         matrix.scale(size);
-        matrix.setPosition(
-          fluff.prevX + (fluff.x - fluff.prevX) * alpha,
-          fluff.prevY + (fluff.y - fluff.prevY) * alpha,
-          0,
-        );
+        const at = between(fluff, alpha);
+        matrix.setPosition(at.x, at.y, 0);
         object.setMatrixAt(index, matrix);
         fluffData.setXY(index, fluff.age / fluff.life, fluff.look);
       }

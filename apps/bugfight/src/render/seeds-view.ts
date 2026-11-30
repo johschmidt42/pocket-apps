@@ -2,6 +2,7 @@ import { Group, Mesh, MeshBasicMaterial, SphereGeometry } from "three";
 import type { Seed } from "../sim/state.ts";
 import { outlineMaterial } from "./outline.ts";
 import { LAYER } from "./stage.ts";
+import { between } from "./between.ts";
 
 /** The pictures of the cherry stones that Seven shoots. */
 export type SeedsView = {
@@ -35,11 +36,8 @@ export function createSeedsView(): SeedsView {
         const seed = seeds[index];
         picture.visible = seed !== undefined;
         if (seed === undefined) return;
-        picture.position.set(
-          seed.prevX + (seed.x - seed.prevX) * alpha,
-          seed.prevY + (seed.y - seed.prevY) * alpha,
-          0,
-        );
+        const at = between(seed, alpha);
+        picture.position.set(at.x, at.y, 0);
         // A stone is longer than it is wide, in the direction of its flight.
         picture.scale.set(seed.radius * 0.8, seed.radius * 1.5, seed.radius * 0.8);
       });

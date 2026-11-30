@@ -14,6 +14,7 @@ import type { Loot } from "../sim/state.ts";
 import { createGlowTexture } from "./glow-texture.ts";
 import { outlineMaterial } from "./outline.ts";
 import { LAYER } from "./stage.ts";
+import { between } from "./between.ts";
 
 /**
  * The pictures of what Seven collects: golden pollen, alone or as a clump, and the weapon capsule. The capsule
@@ -161,11 +162,8 @@ export function createLootView(): LootView {
         }
         const blinks = piece.restTicks > 0 && Math.floor(time * BLINKS_PER_SECOND * 2) % 2 === 1;
         group.visible = !blinks;
-        group.position.set(
-          piece.prevX + (piece.x - piece.prevX) * alpha,
-          piece.prevY + (piece.y - piece.prevY) * alpha,
-          0,
-        );
+        const at = between(piece, alpha);
+        group.position.set(at.x, at.y, 0);
         capsule.visible = piece.kind === "capsule";
         if (piece.kind === "capsule") {
           group.rotation.z = Math.sin(time * 3 + index) * DROP_SWING;

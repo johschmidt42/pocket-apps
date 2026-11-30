@@ -79,33 +79,69 @@ export function targetRadiusOf(enemy: Enemy): number {
   return enemy.kind === "earwig" ? earwigTargetRadius(enemy) : bodyOf(enemy.kind).radius;
 }
 
+/** A shot that flies until it touches an enemy: a stone or a seed of the "Pusteblume". */
+type Shot = { x: number; y: number };
+
+/** How the shots of one weapon hit. */
+type ShotRules<T extends Shot> = {
+  /** The radius of the shot. */
+  radius: (shot: T) => number;
+  /** Pushes the events of a hit on the enemy and returns the damage of the hit. */
+  strike: (shot: T, enemy: Enemy) => number;
+  /** True if something else catches a shot that touches no enemy: then the shot is gone too. */
+  caught?: (shot: T) => boolean;
+};
+
+/**
+ * Each shot hurts the first enemy that it touches. Then the shot is gone. A shot that touches no enemy stays in the
+ * list, unless `caught` stops it.
+ */
+function shotHits<T extends Shot>(
+  state: GameState,
+  shots: T[],
+  rules: ShotRules<T>,
+  events: SimEvent[],
+): void {
+  let kept = 0;
+  for (const shot of shots) {
+    const index = state.enemies.findIndex(
+      (enemy) =>
+        enemy.state !== "waiting" &&
+        touch(shot.x, shot.y, enemy.x, enemy.y, rules.radius(shot) + targetRadiusOf(enemy)),
+    );
+    const enemy = state.enemies[index];
+    if (enemy === undefined) {
+      if (rules.caught?.(shot) === true) continue;
+      shots[kept] = shot;
+      kept += 1;
+      continue;
+    }
+    if (hurt(state, enemy, rules.strike(shot, enemy), events)) state.enemies.splice(index, 1);
+  }
+  shots.length = kept;
+}
+
 /**
  * A stone hurts the first enemy that it touches. Then the stone is gone. The closed wing covers of an earwig
  * take most of its force, with sparks. One stone kills an earwig with open wings. A web of an orb weaver catches a
  * stone: it sticks there and tears the web a little. A stone flies through a hole in the web.
  */
 export function seedHits(state: GameState, events: SimEvent[]): void {
-  let kept = 0;
-  for (const seed of state.seeds) {
-    const index = state.enemies.findIndex(
-      (enemy) =>
-        enemy.state !== "waiting" &&
-        touch(seed.x, seed.y, enemy.x, enemy.y, seed.radius + targetRadiusOf(enemy)),
-    );
-    const enemy = state.enemies[index];
-    if (enemy === undefined) {
-      if (catchSeed(state, seed, events)) continue;
-      state.seeds[kept] = seed;
-      kept += 1;
-      continue;
-    }
-    if (enemy.kind === "earwig" && isArmored(enemy)) {
-      events.push({ type: "armor-hit", x: seed.x, y: seed.y });
-    }
-    const damage = enemy.kind === "earwig" ? earwigStoneDamage(enemy, seed.damage) : seed.damage;
-    if (hurt(state, enemy, damage, events)) state.enemies.splice(index, 1);
-  }
-  state.seeds.length = kept;
+  shotHits(
+    state,
+    state.seeds,
+    {
+      radius: (seed) => seed.radius,
+      strike: (seed, enemy) => {
+        if (enemy.kind === "earwig" && isArmored(enemy)) {
+          events.push({ type: "armor-hit", x: seed.x, y: seed.y });
+        }
+        return enemy.kind === "earwig" ? earwigStoneDamage(enemy, seed.damage) : seed.damage;
+      },
+      caught: (seed) => catchSeed(state, seed, events),
+    },
+    events,
+  );
 }
 
 /**
@@ -114,26 +150,21 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
  * the fine fluff slips through the mesh, as the gas does.
  */
 export function fluffHits(state: GameState, events: SimEvent[]): void {
-  let kept = 0;
-  for (const fluff of state.fluffs) {
-    const index = state.enemies.findIndex(
-      (enemy) =>
-        enemy.state !== "waiting" &&
-        touch(fluff.x, fluff.y, enemy.x, enemy.y, DANDELION.radius + targetRadiusOf(enemy)),
-    );
-    const enemy = state.enemies[index];
-    if (enemy === undefined) {
-      state.fluffs[kept] = fluff;
-      kept += 1;
-      continue;
-    }
-    events.push({ type: "fluff-hit", x: fluff.x, y: fluff.y });
-    let damage = fluff.damage;
-    if (enemy.kind === "earwig" && isArmored(enemy)) damage *= EARWIG.armorFactor;
-    if (enemy.kind === "beetle" && hasPlates(enemy)) damage *= DANDELION.plateShare;
-    if (hurt(state, enemy, damage, events)) state.enemies.splice(index, 1);
-  }
-  state.fluffs.length = kept;
+  shotHits(
+    state,
+    state.fluffs,
+    {
+      radius: () => DANDELION.radius,
+      strike: (fluff, enemy) => {
+        events.push({ type: "fluff-hit", x: fluff.x, y: fluff.y });
+        let damage = fluff.damage;
+        if (enemy.kind === "earwig" && isArmored(enemy)) damage *= EARWIG.armorFactor;
+        if (enemy.kind === "beetle" && hasPlates(enemy)) damage *= DANDELION.plateShare;
+        return damage;
+      },
+    },
+    events,
+  );
 }
 
 /** The beam of the "Brennglas" ends a little over the top of the field. */

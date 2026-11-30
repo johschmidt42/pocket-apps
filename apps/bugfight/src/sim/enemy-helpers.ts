@@ -1,9 +1,12 @@
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
-import type { Beetle, Bombardier, Enemy, Mosquito, Stinkbug, Weaver } from "./state.ts";
+import type { Beetle, Enemy, Mosquito } from "./state.ts";
 
 /** The helpers that all kinds of enemies use. Each kind has its own file: `ants.ts`, `mosquitoes.ts` and so on. */
 
 export type Point = { x: number; y: number };
+
+/** An enemy seen from above: its place and the direction of its front (a unit vector). */
+export type Heading = Point & { aimX: number; aimY: number };
 
 /** An enemy that comes from the top edge starts at this height: over the top edge of the field. */
 export const ABOVE_FIELD = FIELD.height / 2 + 80;
@@ -32,10 +35,7 @@ export function attacksInLine(enemy: Enemy): enemy is Mosquito | Beetle {
  * Turns the front of an enemy (its sting, its horn, the tip of the back part of a bombardier, or the head of a stink
  * bug or a weaver) to a point.
  */
-export function aimAt(
-  enemy: Mosquito | Beetle | Bombardier | Stinkbug | Weaver,
-  point: Point,
-): void {
+export function aimAt(enemy: Heading, point: Point): void {
   const dx = point.x - enemy.x;
   const dy = point.y - enemy.y;
   const length = Math.hypot(dx, dy);

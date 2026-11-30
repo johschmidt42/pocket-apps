@@ -24,6 +24,7 @@ import type {
 } from "../sim/state.ts";
 import { isHunting } from "../sim/wasps.ts";
 import { createFigureView, type FigureView } from "./figure-view.ts";
+import { between } from "./between.ts";
 
 /** The pictures of all enemies. */
 export type EnemiesView = {
@@ -283,12 +284,8 @@ export function createEnemiesView(): EnemiesView {
           ...(enemy.kind === "nest" ? { wear: 1 - enemy.hitPoints / NEST.hitPoints } : {}),
           ...(enemy.kind === "wasp" ? { angry: enemy.angry } : {}),
         });
-        place(
-          figure,
-          enemy.prevX + (enemy.x - enemy.prevX) * alpha,
-          enemy.prevY + (enemy.y - enemy.prevY) * alpha,
-          enemy.id,
-        );
+        const at = between(enemy, alpha);
+        place(figure, at.x, at.y, enemy.id);
         if (isSeenFromAbove(enemy)) figure.object.rotation.z = turnTo(enemy, seconds);
       }
 
