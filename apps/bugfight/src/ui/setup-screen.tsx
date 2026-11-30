@@ -57,7 +57,11 @@ export function SetupScreen({
           <ActionButton main onClick={onStart}>
             {texts.fight}
           </ActionButton>
-          <p className="text-center text-[0.95cqw] text-[#b9c4b0]">{texts.controls}</p>
+          {/* In a narrow field, the line of the controls is too small to read: the browser makes it at least 6 pixels
+              high, and then the panel does not fit. It shows from a field of 600 pixels on. */}
+          <p className="text-center text-[0.95cqw] text-[#b9c4b0] @max-[600px]:hidden">
+            {texts.controls}
+          </p>
         </div>
       </div>
     </MenuScreen>

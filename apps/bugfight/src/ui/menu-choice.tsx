@@ -30,6 +30,7 @@ export function MenuChoice<Choice extends string>({
   icons,
   iconsAbove = false,
   smallNames = false,
+  compact = false,
   columns,
   value,
   onChange,
@@ -54,6 +55,11 @@ export function MenuChoice<Choice extends string>({
   iconsAbove?: boolean;
   /** With the icons over the names: true for an even smaller name, for a row with more narrow items. */
   smallNames?: boolean;
+  /**
+   * With the icons over the names: true for a smaller icon and less room around it, for a grid with many rows (the
+   * enemies). Thus the panel still fits without a scrollbar.
+   */
+  compact?: boolean;
   columns: keyof typeof COLUMNS;
   value: Choice;
   onChange: (value: Choice) => void;
@@ -88,7 +94,7 @@ export function MenuChoice<Choice extends string>({
               MENU_ITEM,
               "min-w-0",
               iconsAbove
-                ? "flex-col gap-[0.1cqw] px-[0.2cqw] py-[0.2cqw]"
+                ? cn("flex-col gap-[0.1cqw] px-[0.2cqw]", compact ? "py-[0.1cqw]" : "py-[0.2cqw]")
                 : "gap-[0.45cqw] py-[0.45cqw] text-[1.35cqw]",
               iconsAbove && (smallNames ? "text-[0.95cqw]" : "text-[1.05cqw]"),
               // After the size of the text: a later size removes the line height.
@@ -101,7 +107,13 @@ export function MenuChoice<Choice extends string>({
                 viewBox="0 0 40 40"
                 role="presentation"
                 aria-hidden="true"
-                className={iconsAbove ? "size-[2.8cqw]" : "-my-[0.2cqw] size-[2.2cqw]"}
+                className={
+                  iconsAbove
+                    ? compact
+                      ? "size-[2.15cqw]"
+                      : "size-[2.8cqw]"
+                    : "-my-[0.2cqw] size-[2.2cqw]"
+                }
               >
                 {icons[choice]}
               </svg>
