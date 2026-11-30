@@ -27,7 +27,7 @@ function runUntil(state: GameState, done: () => boolean, mostSeconds = 30): SimE
 
 /** A game with the weavers only, no ants. Nothing can hurt Seven. Seven is far to the side: no bite. */
 function weaverGame(): GameState {
-  const state = createState(1, { ...WAVES.weavers, rows: 0 });
+  const state = createState(1, { weavers: WAVES.weavers.weavers! });
   state.player.immortal = true;
   state.player.x = -760;
   return state;
@@ -55,7 +55,7 @@ describe("the orb weavers", () => {
     // Its web is there from the start, with nothing spun yet. It hangs at the outer end.
     const web = webOf(state, first!)!;
     expect(web.built).toBe(0);
-    expect(web.x).toBe(hubOf(state.wave, 0).x);
+    expect(web.x).toBe(hubOf(state.wave.weavers!, 0).x);
     expect(web.x).toBeLessThan(0);
 
     runUntil(state, () => first!.state === "spinning", 2);

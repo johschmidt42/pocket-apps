@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { ANT, WEAVER } from "../content/enemies.ts";
-import { WAVES } from "../content/waves.ts";
+import { FIRST_ANTS } from "../content/waves.ts";
 import { SEED_SHOOTER } from "../content/weapons.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
@@ -32,7 +32,7 @@ function finishedWeb(x = 200, y = 100): Web {
 
 /** A game with only a finished web and no enemies. Nothing can hurt Seven. */
 function webGame(web = finishedWeb()): GameState {
-  const state = createState(1, { ...WAVES.weavers, rows: 0, weavers: 0 });
+  const state = createState(1, {});
   state.enemies = [];
   state.webs = [web];
   state.player.immortal = true;
@@ -177,7 +177,10 @@ describe("a web", () => {
     };
     state.enemies = [ant];
     // The block has one ant, and it stays at its place.
-    state.wave = { ...state.wave, columns: 1, rows: 1, top: span.top + 60, swayDistance: 0 };
+    state.wave = {
+      ...state.wave,
+      ants: { ...FIRST_ANTS, columns: 1, rows: 1, top: span.top + 60, swayDistance: 0 },
+    };
     state.player.x = web.x;
     state.player.y = -300;
     const events: SimEvent[] = [];
@@ -249,7 +252,10 @@ describe("a web", () => {
     const state = webGame();
     const web = state.webs[0]!;
     const span = webSpanAt(web, web.x)!;
-    state.wave = { ...state.wave, columns: 1, rows: 1, top: span.top + 30, swayDistance: 0 };
+    state.wave = {
+      ...state.wave,
+      ants: { ...FIRST_ANTS, columns: 1, rows: 1, top: span.top + 30, swayDistance: 0 },
+    };
     state.enemies = [
       {
         kind: "ant",
@@ -268,7 +274,7 @@ describe("a web", () => {
         side: 1,
       },
     ];
-    state.wave = { ...state.wave, spacingX: 0 };
+    state.wave = { ...state.wave, ants: { ...state.wave.ants!, spacingX: 0 } };
     state.webs = [{ ...web, x: 0 }];
     state.player.x = 0;
     state.player.y = span.bottom - 60;

@@ -32,7 +32,7 @@ function mosquitoGame(): GameState {
 
 /** The time until the last squad is at its place. */
 const ENTRY_SECONDS =
-  (WAVES.mosquitoes.squads - 1) * MOSQUITO.entryGapSeconds + MOSQUITO.entrySeconds;
+  (WAVES.mosquitoes.mosquitoes!.squads - 1) * MOSQUITO.entryGapSeconds + MOSQUITO.entrySeconds;
 
 describe("the waves of the demo", () => {
   test("have ants, mosquitoes, caterpillars, earwigs, beetles, or all of them", () => {
@@ -68,7 +68,7 @@ describe("the mosquitoes", () => {
     for (const mosquito of mosquitoesOf(state)) {
       // The first squad can already aim: the first attack comes before the last squad is at its place.
       expect(["hovering", "aiming"]).toContain(mosquito.state);
-      const place = squadPlaceOf(state.wave, mosquito, state.tick - 1);
+      const place = squadPlaceOf(state.wave.mosquitoes!, mosquito, state.tick - 1);
       expect(mosquito.x).toBeCloseTo(place.x);
       expect(mosquito.y).toBeCloseTo(place.y);
       // All are in the top half of the field and in the field.

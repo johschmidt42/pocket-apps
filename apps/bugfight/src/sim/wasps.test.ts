@@ -52,7 +52,7 @@ describe("the wasp nest", () => {
     expect(nest.y).toBeGreaterThan(450);
     run(state, NEST.entrySeconds + 0.05);
     expect(nest.state).toBe("hanging");
-    expect({ x: nest.x, y: nest.y }).toEqual(nestPlaceOf(state.wave, 0));
+    expect({ x: nest.x, y: nest.y }).toEqual(nestPlaceOf(state.wave.wasps!, 0));
   });
 
   test("swells with eyes in its hole, then lets a wasp out of the hole, about each 3 seconds", () => {
@@ -311,12 +311,12 @@ describe("the wasps", () => {
   });
 
   test("without a nest, swarm around the middle of the top and never get angry", () => {
-    const state = createState(1, { ...WAVES.wasps, nests: 0, wasps: 2 });
+    const state = createState(1, { wasps: { nests: 0, top: 290, wasps: 2 } });
     state.player.immortal = true;
     expect(waspsOf(state)).toHaveLength(2);
     for (const wasp of waspsOf(state)) {
       expect(wasp.nestId).toBe(0);
-      expect([wasp.homeX, wasp.homeY]).toEqual([0, state.wave.nestTop]);
+      expect([wasp.homeX, wasp.homeY]).toEqual([0, state.wave.wasps!.top]);
     }
     run(state, 10);
     expect(waspsOf(state).some((wasp) => wasp.angry)).toBe(false);

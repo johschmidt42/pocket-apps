@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { ANT } from "../content/enemies.ts";
-import { FIRST_WAVE } from "../content/waves.ts";
+import { FIRST_ANTS } from "../content/waves.ts";
 import { placeOf } from "./ants.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT } from "./input.ts";
@@ -16,7 +16,7 @@ function run(state: GameState, seconds: number): void {
 }
 
 /** The time until the last ant is at its place: 20 ants per corner start one after the other. */
-const ENTRY_SECONDS = 19 * FIRST_WAVE.entryGapSeconds + FIRST_WAVE.entrySeconds;
+const ENTRY_SECONDS = 19 * FIRST_ANTS.entryGapSeconds + FIRST_ANTS.entrySeconds;
 
 test("the wave has 40 ants that wait out of the field, 20 per corner", () => {
   const enemies = antsOf(createState());
@@ -40,7 +40,7 @@ test("the ants fly in one after the other and take their places in the block", (
   run(state, ENTRY_SECONDS - 1 + 0.1);
   for (const enemy of antsOf(state)) {
     expect(enemy.state === "formation" || enemy.state === "spitting").toBe(true);
-    const place = placeOf(FIRST_WAVE, enemy, state.tick - 1);
+    const place = placeOf(FIRST_ANTS, enemy, state.tick - 1);
     expect(enemy.x).toBeCloseTo(place.x);
     expect(enemy.y).toBeCloseTo(place.y);
   }
@@ -51,7 +51,7 @@ test("an ant dives into the field on its way and arrives without a jump", () => 
   const ant = state.enemies.find((enemy) => enemy.delayTicks === 0)!;
   let lowest = Infinity;
   let longestStep = 0;
-  for (let tick = 0; tick < FIRST_WAVE.entrySeconds * TICKS_PER_SECOND + 5; tick++) {
+  for (let tick = 0; tick < FIRST_ANTS.entrySeconds * TICKS_PER_SECOND + 5; tick++) {
     step(state, NO_INPUT);
     lowest = Math.min(lowest, ant.y);
     longestStep = Math.max(longestStep, Math.hypot(ant.x - ant.prevX, ant.y - ant.prevY));
@@ -71,7 +71,7 @@ test("the block is in the top half of the field and moves to both sides as one",
   const gap = last.x - first.x;
   let left = Infinity;
   let right = -Infinity;
-  for (let tick = 0; tick < FIRST_WAVE.swaySeconds * TICKS_PER_SECOND; tick++) {
+  for (let tick = 0; tick < FIRST_ANTS.swaySeconds * TICKS_PER_SECOND; tick++) {
     step(state, NO_INPUT);
     left = Math.min(left, first.x);
     right = Math.max(right, last.x);

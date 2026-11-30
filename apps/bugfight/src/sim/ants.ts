@@ -1,5 +1,4 @@
-import { ANT } from "../content/enemies.ts";
-import type { Wave } from "../content/waves.ts";
+import { ANT, type AntGroup } from "../content/enemies.ts";
 import { setState, ticksOf, type Point } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { random } from "./random.ts";
@@ -11,13 +10,13 @@ function cornerOf(side: Side): Point {
 }
 
 /** Adds the block of ants of a wave to the list. All wait out of the field. */
-export function addAnts(wave: Wave, enemies: Enemy[]): void {
-  const half = wave.columns / 2;
-  for (let row = 0; row < wave.rows; row++) {
-    for (let column = 0; column < wave.columns; column++) {
+export function addAnts(block: AntGroup, enemies: Enemy[]): void {
+  const half = block.columns / 2;
+  for (let row = 0; row < block.rows; row++) {
+    for (let column = 0; column < block.columns; column++) {
       const side = column < half ? -1 : 1;
       // The ants of one corner start row by row, the outer column first.
-      const order = row * Math.ceil(half) + (side < 0 ? column : wave.columns - 1 - column);
+      const order = row * Math.ceil(half) + (side < 0 ? column : block.columns - 1 - column);
       const corner = cornerOf(side);
       enemies.push({
         kind: "ant",
@@ -32,7 +31,7 @@ export function addAnts(wave: Wave, enemies: Enemy[]): void {
         column,
         row,
         side,
-        delayTicks: ticksOf(order * wave.entryGapSeconds),
+        delayTicks: ticksOf(order * block.entryGapSeconds),
         gasTicks: 0,
       });
     }
@@ -40,11 +39,12 @@ export function addAnts(wave: Wave, enemies: Enemy[]): void {
 }
 
 /** The place of an ant in the block at a tick. The block moves to the left and to the right. */
-export function placeOf(wave: Wave, ant: Ant, tick: number): Point {
-  const sway = Math.sin((2 * Math.PI * tick * TICK_SECONDS) / wave.swaySeconds) * wave.swayDistance;
+export function placeOf(block: AntGroup, ant: Ant, tick: number): Point {
+  const sway =
+    Math.sin((2 * Math.PI * tick * TICK_SECONDS) / block.swaySeconds) * block.swayDistance;
   return {
-    x: (ant.column - (wave.columns - 1) / 2) * wave.spacingX + sway,
-    y: wave.top - ant.row * wave.spacingY,
+    x: (ant.column - (block.columns - 1) / 2) * block.spacingX + sway,
+    y: block.top - ant.row * block.spacingY,
   };
 }
 
@@ -68,16 +68,15 @@ function entryPoint(ant: Ant, place: Point, part: number): Point {
 }
 
 /** Moves one ant for one tick. An ant in the formation can start to spit. */
-export function moveAnt(state: GameState, ant: Ant): void {
-  const { wave } = state;
-  const place = placeOf(wave, ant, state.tick);
+export function moveAnt(state: GameState, ant: Ant, block: AntGroup): void {
+  const place = placeOf(block, ant, state.tick);
 
   if (ant.state === "waiting") {
     if (ant.stateTicks < ant.delayTicks) return;
     setState(ant, "entering");
   }
   if (ant.state === "entering") {
-    const entryTicks = ticksOf(wave.entrySeconds);
+    const entryTicks = ticksOf(block.entrySeconds);
     // Fast at first, slow at the end.
     const rest = 1 - Math.min(ant.stateTicks / entryTicks, 1);
     const point = entryPoint(ant, place, 1 - rest * rest);

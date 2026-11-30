@@ -1,5 +1,5 @@
 import type { EnemyKindName } from "../content/enemies.ts";
-import type { Wave } from "../content/waves.ts";
+import type { GroupOf } from "../content/waves.ts";
 import { addAnts, moveAnt } from "./ants.ts";
 import {
   addBeetles,
@@ -60,9 +60,10 @@ import { dropWeb } from "./webs.ts";
  * connects them to the parts of the sim that all enemies share: `enemies.ts` (the start and the moves), `hits.ts` and
  * `bot.ts`.
  *
- * A new kind of enemy needs: its numbers in `content/enemies.ts` (also in `ENEMY_KINDS`), its fields in the wave, its
- * own file, its type in the union `Enemy` in `state.ts` and its entry here. If it attacks in turns, also its field in
- * `Attacks` in `state.ts` and in `firstAttacks()`. The compiler shows each missing part.
+ * A new kind of enemy needs: its numbers and the type of its group in a wave in `content/enemies.ts` (also its name in
+ * `ENEMY_KINDS`), its group in `Wave` and in `GROUP_OF` in `content/waves.ts`, its own file, its type in the union
+ * `Enemy` in `state.ts` and its entry here. If it attacks in turns, also its field in `Attacks` in `state.ts` and in
+ * `firstAttacks()`. The compiler shows each missing part.
  */
 
 /** The enemies of one kind. */
@@ -79,16 +80,22 @@ export type BotWeapon = "own" | "primary" | "spray";
  * that the kind has nothing special there.
  */
 export type EnemyKindSim<K extends EnemyKindName> = {
-  /** Adds the enemies of the kind for a wave to the end of the list. All wait out of the field. */
-  add: (wave: Wave, enemies: Enemy[]) => void;
-  /** Moves one enemy of the kind for one tick. A wrapped enemy does not move: `moveEnemies()` skips it. */
-  move: (state: GameState, enemy: EnemyOf<K>, events: SimEvent[]) => void;
+  /**
+   * Adds the enemies of the group of the kind to the end of the list. All wait out of the field. `createEnemies()` calls
+   * it only for a kind that has a group in the wave.
+   */
+  add: (group: GroupOf<K>, enemies: Enemy[]) => void;
+  /**
+   * Moves one enemy of the kind for one tick. `group` is the group of the kind in the wave. A wrapped enemy does not
+   * move: `moveEnemies()` skips it.
+   */
+  move: (state: GameState, enemy: EnemyOf<K>, group: GroupOf<K>, events: SimEvent[]) => void;
   /**
    * Counts down to the next attack of the kind (its field in `state.attacks`) and starts the attack when it is time.
    * `free` are the enemies of the kind that are not wrapped, in the order of the list. `null` for a kind that does not
-   * attack in turns.
+   * attack in turns. `moveEnemies()` calls it only for a kind that has a group in the wave.
    */
-  startAttacks: ((state: GameState, free: EnemyOf<K>[]) => void) | null;
+  startAttacks: ((state: GameState, free: EnemyOf<K>[], group: GroupOf<K>) => void) | null;
   /** A shell that takes a hit before the body. Returns true if it took the hit: then the body is not hurt. */
   shell: ((enemy: EnemyOf<K>, damage: number, events: SimEvent[]) => boolean) | null;
   /** Comes after each hit on the body, also after the last one. `before` is the hit points before the hit. */

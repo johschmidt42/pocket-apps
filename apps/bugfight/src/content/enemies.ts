@@ -26,6 +26,27 @@ export type EnemyBody = {
   hitPoints: number;
 };
 
+/**
+ * A block of flying ants in a wave. The ants fly in from the two top corners and take their places in the block. The
+ * block moves to the left and to the right. All lengths are in field units, all times in seconds.
+ */
+export type AntGroup = {
+  columns: number;
+  rows: number;
+  /** The distance between two places of the block. */
+  spacingX: number;
+  spacingY: number;
+  /** The height of the top row. */
+  top: number;
+  /** The block moves this far to each side, and needs this time for one full move to both sides. */
+  swayDistance: number;
+  swaySeconds: number;
+  /** One ant needs this time from the corner to its place. */
+  entrySeconds: number;
+  /** The ants of one corner start one after the other, with this time between two of them. */
+  entryGapSeconds: number;
+};
+
 /** The flying ant. It spits drops of formic acid. All times are in seconds. */
 export const ANT = {
   radius: 20,
@@ -40,6 +61,14 @@ export const ANT = {
     speed: 300,
     radius: 8,
   },
+};
+
+/** The squads of mosquitoes in a wave. They come in from the top edge and float in their squads. */
+export type MosquitoGroup = {
+  /** The number of squads. The squads share the width of the field. */
+  squads: number;
+  /** The height of the top row of each squad. */
+  top: number;
 };
 
 /**
@@ -83,6 +112,11 @@ export const MOSQUITO = {
   swayAngle: 0.3,
 };
 
+/** The caterpillars in a wave. They drift down from the top edge, one after the other. */
+export type CaterpillarGroup = {
+  count: number;
+};
+
 /**
  * The caterpillar on a silk thread: a young caterpillar that the wind carries ("ballooning", as the young
  * caterpillars of the gypsy moth do). It is a living bomb. It drifts down, and near Seven or low in the field
@@ -112,6 +146,13 @@ export const CATERPILLAR = {
   blastDamage: 12,
   /** The burst costs Seven this number of spots: twice a normal hit. */
   blastSpots: 2,
+};
+
+/** The earwigs in a wave. They sit on stems at the left and the right edge, and take turns at the two edges. */
+export type EarwigGroup = {
+  count: number;
+  /** The height of the top place. */
+  top: number;
 };
 
 /**
@@ -151,6 +192,13 @@ export const EARWIG = {
   snapSeconds: 0.55,
   /** The speed of the sweep across the field. */
   sweepSpeed: 850,
+};
+
+/** The rhinoceros beetles in a wave. They fly in from the top edge and float in a row. */
+export type BeetleGroup = {
+  count: number;
+  /** The height of the row. */
+  top: number;
 };
 
 /**
@@ -209,6 +257,13 @@ export const BEETLE = {
   angryStuckSeconds: 0.45,
 };
 
+/** The bombardier beetles in a wave. They fly in from the top edge and float in a row. */
+export type BombardierGroup = {
+  count: number;
+  /** The height of the row. */
+  top: number;
+};
+
 /**
  * The bombardier beetle. A real one shoots a boiling spray from the tip of its back part, with a bang, and it can
  * aim the tip. In the game, the bombardiers float in a row. One after the other turns its back to Seven, the tip
@@ -250,6 +305,13 @@ export const BOMBARDIER = {
   /** The hot drops are bigger and faster than the drops of the ants. */
   dropSpeed: 380,
   dropRadius: 11,
+};
+
+/** The stink bugs in a wave. They fly in from the top edge and cruise over the field. */
+export type StinkbugGroup = {
+  count: number;
+  /** The height of the highest places. */
+  top: number;
 };
 
 /**
@@ -338,6 +400,18 @@ export const STINK = {
   pushMost: 300,
   pushDrag: 1.5,
   gasAging: 3,
+};
+
+/**
+ * The wasp nests and the wasps in a wave. The nests hang in a row from twigs at the top. Their wasps swarm around them.
+ * The nests and the wasps share one group, because a wasp needs its nest.
+ */
+export type WaspGroup = {
+  nests: number;
+  /** The height of the middle of the nests. */
+  top: number;
+  /** The number of wasps at the start. They fly in from the top edge to the swarm around their nest. */
+  wasps: number;
 };
 
 /**
@@ -433,6 +507,13 @@ export const WASP = {
   angryBuzzSeconds: 0.32,
   angryAttackEverySeconds: 1.1,
   angryMostHunters: 3,
+};
+
+/** The orb weavers in a wave. They lower themselves from the top edge. Each one spins one web. The webs hang in a row. */
+export type WeaverGroup = {
+  count: number;
+  /** The height of the middle of the webs. */
+  top: number;
 };
 
 /**

@@ -94,7 +94,7 @@ describe("the earwigs", () => {
     expect(attacker.state).toBe("returning");
     expect(attacker.x).toBeLessThan(-FIELD.width / 2);
     runUntil(state, () => attacker.state === "clinging", 2);
-    expect(attacker.y).toBeCloseTo(stemPlaceOf(state.wave, attacker, state.tick).y, 0);
+    expect(attacker.y).toBeCloseTo(stemPlaceOf(state.wave.earwigs!, attacker, state.tick).y, 0);
   });
 
   test("attack at the left and the right edge in turn", () => {

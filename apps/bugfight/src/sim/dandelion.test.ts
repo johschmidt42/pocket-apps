@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { ANT, BEETLE, EARWIG } from "../content/enemies.ts";
 import { CLOCK } from "../content/tuning.ts";
 import { DANDELION, dandelionOf } from "../content/weapons.ts";
-import { FIRST_WAVE, WAVES } from "../content/waves.ts";
+import { FIRST_ANTS, WAVES } from "../content/waves.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT, type Input } from "./input.ts";
@@ -23,7 +23,7 @@ function withDandelion(state: GameState): GameState {
 /** A game with one ant that stays at its place and never spits, far over Seven. */
 function oneAnt(hitPoints: number = ANT.hitPoints): GameState {
   const state = withDandelion(
-    createState(1, { ...FIRST_WAVE, columns: 1, rows: 1, swayDistance: 0 }),
+    createState(1, { ants: { ...FIRST_ANTS, columns: 1, rows: 1, swayDistance: 0 } }),
   );
   const ant = state.enemies[0]!;
   ant.state = "formation";
@@ -114,7 +114,7 @@ describe("the dandelion", () => {
   });
 
   test("a seed with no target slows down to a drift, flutters, and goes away at the end of its life", () => {
-    const state = withDandelion(createState(1, { ...FIRST_WAVE, rows: 0 }));
+    const state = withDandelion(createState(1, {}));
     state.enemies = [];
     state.over = "won";
     state.fluffs.push({ ...fluffAt(0, 0, 0, DANDELION.blowSpeed), life: TICKS_PER_SECOND });
