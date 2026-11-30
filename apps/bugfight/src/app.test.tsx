@@ -85,12 +85,15 @@ describe("bugfight", () => {
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
   });
 
-  it("starts the game after the setup and shows the spots, the stones and the score", async () => {
+  it("starts the game after the setup and shows the spots, the heat of the lens and the score", async () => {
     const { user } = setup();
     await startGame(user);
     expect(await lives(7)).toBeVisible();
-    // Seven starts with the "Kernspucker".
-    expect(screen.getByRole("img", { name: "Seeds: 24 of 24" })).toBeVisible();
+    // Seven starts with the "Brennglas".
+    expect(screen.getByRole("progressbar", { name: "Lens heat" })).toHaveAttribute(
+      "aria-valuenow",
+      "0",
+    );
     expect(screen.getByLabelText("Pollen: 0")).toBeVisible();
     expect(screen.queryByRole("heading", { name: "Bugfight" })).not.toBeInTheDocument();
   });
@@ -143,16 +146,18 @@ describe("bugfight", () => {
     expect(await screen.findByRole("heading", { name: "Bugfight" })).toBeVisible();
   });
 
-  it("shows the tank of the gas after the key 2, and the stones again after the key 1", async () => {
+  it("shows the stones after the key 2, the tank of the gas after the key 3, and the lens after the key 1", async () => {
     const { user } = setup();
     await startGame(user);
     await lives(7);
     await user.keyboard("2");
+    expect(await screen.findByRole("img", { name: "Seeds: 24 of 24" })).toBeVisible();
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+    await user.keyboard("3");
     expect(await screen.findByRole("progressbar", { name: "Tank pressure" })).toBeVisible();
     expect(screen.queryByRole("img", { name: /^Seeds/ })).not.toBeInTheDocument();
     await user.keyboard("1");
-    expect(await screen.findByRole("img", { name: "Seeds: 24 of 24" })).toBeVisible();
-    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+    expect(await screen.findByRole("progressbar", { name: "Lens heat" })).toBeVisible();
   });
 
   it("opens the debug panel with the key # and uses its tools", async () => {
@@ -373,7 +378,7 @@ describe("the language", () => {
     await user.click(await screen.findByRole("button", { name: "Start" }));
     await user.click(await screen.findByRole("button", { name: "Los!" }));
     expect(await screen.findByRole("img", { name: "Leben: 7 von 7 Punkten" })).toBeVisible();
-    expect(screen.getByRole("img", { name: "Kerne: 24 von 24" })).toBeVisible();
+    expect(screen.getByRole("progressbar", { name: "Hitze der Linse" })).toBeVisible();
     expect(screen.getByRole("img", { name: "Feuerkraft: Stufe 1 von 10" })).toBeVisible();
 
     await user.keyboard("{Escape}");

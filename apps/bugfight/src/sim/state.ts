@@ -34,6 +34,30 @@ export type Player = {
   shotTicks: number;
   /** The ticks since the last shot. */
   idleTicks: number;
+  /** The heat of the "Brennglas", from 0 (cool) to 1 (full). */
+  heat: number;
+  /** True after the lens was full of heat, until it is cool again. A locked lens does not burn. */
+  lensLocked: boolean;
+  /** True in a tick in which the lens burns. */
+  burning: boolean;
+};
+
+/**
+ * The beam of the "Brennglas" in this tick: from the lens of Seven straight up, to the enemy that it burns or to the
+ * top of the field.
+ */
+export type Beam = {
+  x: number;
+  /** The start (the lens) and the end of the beam. */
+  fromY: number;
+  toY: number;
+  halfWidth: number;
+  /** The id of the enemy that the beam burns. `null` if the beam hits no enemy. */
+  target: number | null;
+  /** The heat of the spot, from 0 to 1. It grows while the beam stays on one enemy. */
+  focus: number;
+  /** The ticks until the next burn. */
+  burnTicks: number;
 };
 
 /** One small cloud of gas. */
@@ -268,6 +292,8 @@ export type GameState = {
   player: Player;
   puffs: Puff[];
   seeds: Seed[];
+  /** The beam of the "Brennglas". `null` while it does not burn. */
+  beam: Beam | null;
   enemies: Enemy[];
   drops: Drop[];
   loot: Loot[];
@@ -311,14 +337,18 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE): GameState {
       tankLocked: false,
       spraying: false,
       level: 1,
-      weapon: "seeds",
+      weapon: "lens",
       seeds: SEED_SHOOTER.seeds,
       drumLocked: false,
       shotTicks: 0,
       idleTicks: 0,
+      heat: 0,
+      lensLocked: false,
+      burning: false,
     },
     puffs: [],
     seeds: [],
+    beam: null,
     enemies: createEnemies(wave),
     drops: [],
     loot: [],

@@ -11,6 +11,8 @@ const FULL: HudValues = {
   weapon: "spray",
   seeds: 24,
   drumLocked: false,
+  heat: 0,
+  lensLocked: false,
   score: 0,
 };
 
@@ -29,9 +31,9 @@ it("shows the pressure of the tank as a gauge, and says when the tank is empty",
   const gauge = screen.getByRole("progressbar", { name: "Tank pressure" });
   expect(gauge).toHaveAttribute("aria-valuenow", "40");
   expect(gauge).toHaveTextContent("GAS");
-  // The gas is the weapon on the key 2. Seven carries it.
-  expect(screen.getByText("2 Gas")).toHaveAttribute("aria-current", "true");
-  expect(screen.getByText("1 Seeds")).toHaveAttribute("aria-current", "false");
+  // The gas is the weapon on the key 3. Seven carries it.
+  expect(screen.getByText("3 Gas")).toHaveAttribute("aria-current", "true");
+  expect(screen.getByText("2 Seeds")).toHaveAttribute("aria-current", "false");
 
   rerender(<Hud hud={{ ...FULL, pressure: 10, tankLocked: true }} />);
   expect(screen.getByText("Tank empty")).toBeVisible();
@@ -43,13 +45,27 @@ it("shows the stones as the drum of a revolver, and says when the drum fills aga
   const drum = screen.getByRole("img", { name: "Seeds: 9 of 24" });
   expect(drum).toBeVisible();
   expect(drum).not.toHaveClass("animate-spin");
-  expect(screen.getByText("1 Seeds")).toHaveAttribute("aria-current", "true");
+  expect(screen.getByText("2 Seeds")).toHaveAttribute("aria-current", "true");
   expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
 
   rerender(<Hud hud={{ ...FULL, weapon: "seeds", seeds: 3, drumLocked: true }} />);
   expect(screen.getByText("Reloading")).toBeVisible();
   // The drum spins while it fills.
   expect(screen.getByRole("img", { name: "Seeds: 3 of 24" })).toHaveClass("animate-spin");
+});
+
+it("shows the heat of the lens as a thermometer, and says when the lens is too hot", () => {
+  const { rerender } = render(<Hud hud={{ ...FULL, weapon: "lens", heat: 30 }} />);
+  const gauge = screen.getByRole("progressbar", { name: "Lens heat" });
+  expect(gauge).toHaveAttribute("aria-valuenow", "30");
+  expect(gauge).toHaveTextContent("HEAT");
+  expect(gauge).not.toHaveClass("animate-pulse");
+  expect(screen.getByText("1 Lens")).toHaveAttribute("aria-current", "true");
+
+  // Near full, the bulb is white-hot. A full lens is locked: the gauge pulses, and the words say why.
+  rerender(<Hud hud={{ ...FULL, weapon: "lens", heat: 90, lensLocked: true }} />);
+  expect(screen.getByText("Too hot")).toBeVisible();
+  expect(screen.getByRole("progressbar", { name: "Lens heat" })).toHaveClass("animate-pulse");
 });
 
 it("shows the level of the fire power", () => {

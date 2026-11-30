@@ -68,7 +68,7 @@ const ENGLISH = {
   /** What each figure does, in one or two sentences. */
   figureInfos: names({
     seven:
-      "A seven-spot ladybug with pilot goggles. His spots are his lives, and his weapon sits on his back.",
+      "A seven-spot ladybug with pilot goggles. His spots are his lives. He burns with a lens, spits cherry stones and sprays gas.",
     spider:
       "The mechanic of Seven. She sews armor from silk and ties new weapons to him with her threads.",
     ant: "Flies in a block with the others and spits drops of formic acid.",
@@ -111,7 +111,7 @@ const ENGLISH = {
   }),
   sceneGarden: "Garden",
   scenePond: "Pond",
-  controls: "Mouse: fly · Left click: fire · Wheel, 1 or 2: switch weapon · Esc: pause",
+  controls: "Mouse: fly · Left click: fire · Wheel, 1 to 3: switch weapon · Esc: pause",
   pause: "Paused",
   resume: "Resume",
   mainMenu: "Main menu",
@@ -135,6 +135,10 @@ const ENGLISH = {
   gaugeEmpty: "EMPTY",
   tankEmpty: "Tank empty",
   reloading: "Reloading",
+  lensHeat: "Lens heat",
+  gaugeHeat: "HEAT",
+  lensHot: "Too hot",
+  weaponLens: "Lens",
   weaponSeeds: "Seeds",
   weaponGas: "Gas",
   level: "Level",
@@ -146,6 +150,7 @@ const ENGLISH = {
   moreSeeds: "More seeds",
   strongerSeeds: "Stronger seeds",
   gasStreams: (count: number) => `${String(count)} gas streams`,
+  hotterLens: "Hotter beam",
 
   // The debug panel.
   debugFramesPerSecond: "Frames per second",
@@ -200,7 +205,7 @@ const GERMAN: Texts = {
   },
   figureInfos: {
     seven:
-      "Ein Siebenpunkt-Marienkäfer mit Fliegerbrille. Seine Punkte sind seine Leben, seine Waffe sitzt auf seinem Rücken.",
+      "Ein Siebenpunkt-Marienkäfer mit Fliegerbrille. Seine Punkte sind seine Leben. Er brennt mit einer Linse, spuckt Kirschkerne und sprüht Gas.",
     spider:
       "Die Mechanikerin von Seven. Sie näht ihm Rüstung aus Seide und bindet neue Waffen mit ihren Fäden an ihn.",
     ant: "Fliegt mit den anderen im Block und spuckt Tropfen aus Ameisensäure.",
@@ -244,7 +249,7 @@ const GERMAN: Texts = {
   },
   sceneGarden: "Garten",
   scenePond: "Teich",
-  controls: "Maus: fliegen · Linke Taste: Waffe · Mausrad, 1 oder 2: Waffe wechseln · Esc: Pause",
+  controls: "Maus: fliegen · Linke Taste: Waffe · Mausrad, 1 bis 3: Waffe wechseln · Esc: Pause",
   pause: "Pause",
   resume: "Weiter",
   mainMenu: "Hauptmenü",
@@ -267,6 +272,10 @@ const GERMAN: Texts = {
   gaugeEmpty: "LEER",
   tankEmpty: "Tank leer",
   reloading: "Lädt nach",
+  lensHeat: "Hitze der Linse",
+  gaugeHeat: "HITZE",
+  lensHot: "Zu heiß",
+  weaponLens: "Glas",
   weaponSeeds: "Kerne",
   weaponGas: "Gas",
   level: "Stufe",
@@ -277,6 +286,7 @@ const GERMAN: Texts = {
   moreSeeds: "Mehr Kerne",
   strongerSeeds: "Stärkere Kerne",
   gasStreams: (count) => `${String(count)} Gasstrahlen`,
+  hotterLens: "Heißerer Strahl",
 
   debugFramesPerSecond: "Bilder pro Sekunde",
   debugPuffs: "Gaswolken",

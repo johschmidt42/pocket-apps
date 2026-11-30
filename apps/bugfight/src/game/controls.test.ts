@@ -132,13 +132,15 @@ describe("with a free mouse pointer", () => {
     expect(menu.defaultPrevented).toBe(true);
   });
 
-  it("changes the weapon with the keys 1 and 2, one time per key", async () => {
+  it("changes the weapon with the keys 1, 2 and 3, one time per key", async () => {
     const { controls, user } = setup();
     await user.keyboard("2");
-    expect(controls.read(0, 0).weapon).toBe("spray");
-    expect(controls.read(0, 0).weapon).toBeNull();
-    await user.keyboard("1");
     expect(controls.read(0, 0).weapon).toBe("seeds");
+    expect(controls.read(0, 0).weapon).toBeNull();
+    await user.keyboard("3");
+    expect(controls.read(0, 0).weapon).toBe("spray");
+    await user.keyboard("1");
+    expect(controls.read(0, 0).weapon).toBe("lens");
   });
 
   it("changes to the next weapon with the mouse wheel, one time per notch, and does not scroll the page", async () => {
@@ -160,7 +162,7 @@ describe("with a free mouse pointer", () => {
 
     // A mouse that counts in lines: 3 lines are one notch. A key in the same tick wins.
     await new Promise((resolve) => setTimeout(resolve, 300));
-    await user.keyboard("1");
+    await user.keyboard("2");
     turn(3, WheelEvent.DOM_DELTA_LINE);
     expect(controls.read(0, 0).weapon).toBe("seeds");
   });

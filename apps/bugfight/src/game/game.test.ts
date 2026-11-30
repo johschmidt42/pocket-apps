@@ -106,10 +106,10 @@ describe("the game", () => {
     expect(listener).toHaveBeenCalledTimes(1);
     await untilTick(state, 5);
 
-    // The player shoots: the drum loses stones, and the displays get it.
+    // The player burns with the lens: it gets hot, and the displays get it.
     await user.keyboard("{ >}");
     await vi.waitFor(() => {
-      expect(game.info().hud.seeds).toBeLessThan(24);
+      expect(game.info().hud.heat).toBeGreaterThan(0);
     });
     expect(listener.mock.calls.length).toBeGreaterThan(1);
 
@@ -405,11 +405,15 @@ describe("the game", () => {
     await vi.waitFor(() => {
       expect(game.info().hud.pressure).toBeLessThan(100);
     });
-    await user.keyboard("{/ }1");
+    await user.keyboard("{/ }2");
     await vi.waitFor(() => {
       expect(game.info().hud.weapon).toBe("seeds");
     });
-    await user.keyboard("2");
+    await user.keyboard("1");
+    await vi.waitFor(() => {
+      expect(game.info().hud.weapon).toBe("lens");
+    });
+    await user.keyboard("3");
     await vi.waitFor(() => {
       expect(game.info().hud.weapon).toBe("spray");
     });

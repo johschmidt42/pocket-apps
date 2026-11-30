@@ -1,7 +1,7 @@
 import { DEFAULT_SCENE, SCENES, type SceneName } from "../content/scenes.ts";
 import { levelOf } from "../content/tuning.ts";
 import { ENEMY_CHOICES, KINDS_OF, WAVES, type EnemyChoice, type Wave } from "../content/waves.ts";
-import type { WeaponName } from "../content/weapons.ts";
+import { WEAPONS, type WeaponName } from "../content/weapons.ts";
 import type { View } from "../render/view.ts";
 import { createBot } from "../sim/bot.ts";
 import type { SimEvent } from "../sim/events.ts";
@@ -53,6 +53,10 @@ export type Hud = {
   seeds: number;
   /** True while the "Kernspucker" is locked after an empty drum. */
   drumLocked: boolean;
+  /** The heat of the "Brennglas" in percent, from 0 to 100. */
+  heat: number;
+  /** True while the "Brennglas" is locked after a full lens. */
+  lensLocked: boolean;
   /** The grains of pollen that Seven collected. */
   score: number;
 };
@@ -181,7 +185,7 @@ export function readOptions(search: string): GameOptions {
   const spots = numberOf(query, "spots");
   if (spots !== undefined) options.spots = spots;
   const weapon = query.get("weapon");
-  if (weapon === "spray" || weapon === "seeds") options.weapon = weapon;
+  if (weapon !== null && isOneOf(WEAPONS, weapon)) options.weapon = weapon;
   const enemies = query.get("enemies");
   if (enemies !== null && isOneOf(ENEMY_CHOICES, enemies)) options.enemies = enemies;
   const scene = query.get("scene");
@@ -247,6 +251,8 @@ export function createGame(
     weapon: state.player.weapon,
     seeds: state.player.seeds,
     drumLocked: state.player.drumLocked,
+    heat: Math.round(state.player.heat * 100),
+    lensLocked: state.player.lensLocked,
     score: state.score,
   });
   const readInfo = (): GameInfo => ({

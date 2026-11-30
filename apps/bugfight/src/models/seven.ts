@@ -198,6 +198,39 @@ const root: Part = {
       ],
     },
     {
+      // The "Brennglas": a burning glass on a short brass arm in front of his head. Its glass looks up, to the
+      // camera and to the sun. The beam starts in the middle of the glass.
+      name: "lens",
+      at: [0, 27, 1],
+      shape: { kind: "cylinder", radius: 1.4, length: 10 },
+      shapeAt: [0, 5, 0],
+      color: BRASS,
+      parts: [
+        {
+          name: "lens-ring",
+          at: [0, 19, 1],
+          shape: { kind: "torus", radius: 8, tube: 1.4 },
+          color: BRASS,
+          parts: [
+            {
+              name: "lens-glass",
+              shape: { kind: "sphere", size: [7.4, 7.4, 1.6] },
+              color: GLASS,
+              outline: false,
+            },
+            {
+              // A white glint on the glass.
+              name: "lens-glint",
+              at: [-3, 3, 1.4],
+              shape: { kind: "sphere", size: [1.8, 1.8, 0.4] },
+              color: WHITE,
+              outline: false,
+            },
+          ],
+        },
+      ],
+    },
+    {
       // The drum of the "Kernspucker": a revolver drum that lies on his back, with its cherry stones.
       // Seven carries the tank or the drum. Thus the player sees his weapon at once.
       name: "drum",
@@ -388,12 +421,23 @@ function spots(left: number, popTime: number | null): Pose {
   return pose;
 }
 
-/** Shows the weapon that Seven carries and hides the other one. The drum shows the stones that are left. */
+/** Shows the weapon that Seven carries and hides the others. The drum shows the stones that are left. */
 function gear(input: FigureInput): Pose {
   const level = input.level ?? 1;
+  if (input.weapon === "lens") {
+    // The glass gets a little larger with each level: the beam is wider and hotter.
+    return {
+      tank: { grow: 0 },
+      nozzle: { grow: 0 },
+      drum: { grow: 0 },
+      barrel: { grow: 0 },
+      "lens-ring": { grow: 1 + 0.04 * (level - 1) },
+    };
+  }
   if (input.weapon !== "seeds") {
     // The spray head gets wider with each level: more streams of gas come out of it.
     return {
+      lens: { grow: 0 },
       drum: { grow: 0 },
       barrel: { grow: 0 },
       "nozzle-tip": { grow: [1 + 0.12 * (level - 1), 1, 1] },
@@ -405,6 +449,7 @@ function gear(input: FigureInput): Pose {
   const shown = Math.ceil((ammo / full) * STONES);
   // The drum turns a little with each shot.
   const pose: Pose = {
+    lens: { grow: 0 },
     tank: { grow: 0 },
     nozzle: { grow: 0 },
     drum: { turn: [0, 0, (-(ammo / full) * STONES * 2 * Math.PI) / OUTER_STONES] },

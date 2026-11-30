@@ -191,6 +191,43 @@ const TRAUMA_PER_SECOND = 1.7;
 /** The longest move of the camera, in field units. */
 const SHAKE_UNITS = 16;
 
+/** The embers and the smoke at the hot spot of the beam, per second at full focus. */
+const BEAM_SPARKS_PER_SECOND = 36;
+/** The hot spot throws small glowing embers that fall. */
+const EMBERS: Burst = {
+  count: 1,
+  colors: [glow("#ffd36b"), glow("#ff8a2a"), glow("#fff1c4")],
+  slowest: 60,
+  fastest: 220,
+  size: 3,
+  seconds: 0.45,
+  fall: 520,
+};
+/** Thin dark smoke that rises from the hot spot. */
+const SMOKE: Burst = {
+  count: 1,
+  colors: [new Color("#5b524b"), new Color("#3d3631"), new Color("#7a6e62")],
+  slowest: 10,
+  fastest: 50,
+  size: 8,
+  seconds: 0.9,
+  fall: -160,
+};
+
+/**
+ * The hot spot of the beam burns: embers and smoke. More focus makes more of them. The rate comes from the time, as
+ * for the steam of a beetle: the same number per second at each frame rate.
+ */
+function burnBeam(state: GameState, particles: Particles, time: number, seconds: number): void {
+  const { beam } = state;
+  if (beam?.target == null) return;
+  const rate = BEAM_SPARKS_PER_SECOND * (0.3 + 0.7 * beam.focus);
+  const count = Math.floor((time + seconds) * rate) - Math.floor(time * rate);
+  for (let index = 0; index < count; index++) {
+    particles.burst(beam.x, beam.toY, index % 3 === 0 ? SMOKE : EMBERS);
+  }
+}
+
 export function createEffects(seed: number): Effects {
   const particles = createParticles(seed);
   let trauma = 0;
@@ -212,8 +249,11 @@ export function createEffects(seed: number): Effects {
             trauma += TRAUMA.blast;
             break;
           case "enemy-hit": {
+            // The beam of the "Brennglas" makes its own embers at its hot spot.
             const enemy = state.enemies.find((candidate) => candidate.id === event.id);
-            if (enemy !== undefined) particles.burst(enemy.x, enemy.y, HIT_SPARKS);
+            if (enemy !== undefined && state.beam?.target !== event.id) {
+              particles.burst(enemy.x, enemy.y, HIT_SPARKS);
+            }
             break;
           }
           case "player-hit":
@@ -255,6 +295,10 @@ export function createEffects(seed: number): Effects {
           case "seed-shot":
             particles.burst(player.x, player.y + MUZZLE_Y, MUZZLE_FLASH);
             break;
+          case "lens-hot":
+            // The full lens hisses: a puff of steam comes off the hot glass.
+            particles.burst(player.x, player.y + MUZZLE_Y, { ...STEAM, count: 14, fastest: 200 });
+            break;
           case "tank-empty":
           case "drum-empty":
           case "wave-cleared":
@@ -276,6 +320,7 @@ export function createEffects(seed: number): Effects {
           }
         }
       }
+      burnBeam(state, particles, time, seconds);
       time += seconds;
       particles.update(seconds);
     },

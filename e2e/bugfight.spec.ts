@@ -8,7 +8,7 @@ test.describe("bugfight", () => {
   // Each test draws a game with WebGL in software. Two games at the same time are too much for a CI computer.
   test.describe.configure({ mode: "serial" });
 
-  test("starts a game, uses both weapons, pauses and goes back to the title", async ({
+  test("starts a game, uses the three weapons, pauses and goes back to the title", async ({
     page,
     pageErrors,
   }) => {
@@ -30,7 +30,15 @@ test.describe("bugfight", () => {
     await expect(page.getByRole("heading", { level: 2, name: "Bugfight" })).toHaveCount(0);
     await expect(page.getByLabel("Pollen: 0")).toBeVisible();
 
-    // Seven starts with the "Kernspucker". The space key shoots: the drum loses stones.
+    // Seven starts with the "Brennglas". The space key burns: the lens gets hot.
+    const heat = page.getByRole("progressbar", { name: "Lens heat" });
+    await expect(heat).toHaveAttribute("aria-valuenow", "0");
+    await page.keyboard.down("Space");
+    await expect(heat).not.toHaveAttribute("aria-valuenow", "0", { timeout: 30_000 });
+    await page.keyboard.up("Space");
+
+    // The key 2 changes to the "Kernspucker": the drum loses stones.
+    await page.keyboard.press("2");
     await expect(page.getByRole("img", { name: "Seeds: 24 of 24" })).toBeVisible();
     await page.keyboard.down("Space");
     await expect(page.getByRole("img", { name: "Seeds: 24 of 24" })).toHaveCount(0, {
@@ -38,8 +46,8 @@ test.describe("bugfight", () => {
     });
     await page.keyboard.up("Space");
 
-    // The key 2 changes to the gas spray. The display shows the tank, and spraying uses its pressure.
-    await page.keyboard.press("2");
+    // The key 3 changes to the gas spray. The display shows the tank, and spraying uses its pressure.
+    await page.keyboard.press("3");
     const tank = page.getByRole("progressbar", { name: "Tank pressure" });
     await expect(tank).toHaveAttribute("aria-valuenow", "100");
     await page.keyboard.down("Space");

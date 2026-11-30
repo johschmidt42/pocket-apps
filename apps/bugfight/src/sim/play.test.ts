@@ -23,7 +23,7 @@ function play(
   return { state, seconds: state.tick / TICKS_PER_SECOND };
 }
 
-const GAMES = (["seeds", "spray"] satisfies WeaponName[]).flatMap((weapon) =>
+const GAMES = (["lens", "seeds", "spray"] satisfies WeaponName[]).flatMap((weapon) =>
   [1, 2, 3, 4, 5].map((seed) => ({ weapon, seed })),
 );
 
@@ -36,7 +36,7 @@ test.each(GAMES)("the bot wins the first wave with $weapon (seed $seed)", ({ wea
   expect(seconds).toBeLessThan(120);
 });
 
-const WEAPON_SEEDS = (["seeds", "spray"] satisfies WeaponName[]).flatMap((weapon) =>
+const WEAPON_SEEDS = (["lens", "seeds", "spray"] satisfies WeaponName[]).flatMap((weapon) =>
   [1, 2, 3].map((seed) => ({ weapon, seed })),
 );
 

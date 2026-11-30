@@ -11,6 +11,8 @@ export type SimEvent =
   | { type: "seed-shot" }
   /** The drum of the "Kernspucker" is empty. The weapon is locked now. */
   | { type: "drum-empty" }
+  /** The lens of the "Brennglas" is full of heat. The weapon is locked now. */
+  | { type: "lens-hot" }
   /** An enemy took damage and lives on. */
   | { type: "enemy-hit"; id: number }
   /** An enemy is dead. It is no longer in the state. */

@@ -8,6 +8,7 @@ import { createBackground, type Background } from "./background.ts";
 import { createBlastView } from "./blast-view.ts";
 import { createDebugOverlay } from "./debug-overlay.ts";
 import { createDropsView } from "./drops-view.ts";
+import { createBeamView } from "./beam-view.ts";
 import { createEffects } from "./effects.ts";
 import { createEnemiesView } from "./enemies-view.ts";
 import { createGalleryView, type GalleryShot } from "./gallery-view.ts";
@@ -70,6 +71,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   let background = backgroundOf(scene);
   const effects = createEffects(COSMETIC_SEED + 1);
   const gas = createGasView();
+  const beam = createBeamView();
   const enemies = createEnemiesView();
   const drops = createDropsView();
   const seeds = createSeedsView();
@@ -91,6 +93,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
     drops.object,
     seeds.object,
     loot.object,
+    beam.object,
     effects.particles.object,
     playerHolder,
     debug.object,
@@ -106,6 +109,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
       blasts.update(moment.events, moment.seconds);
       drops.update(state.drops, moment.alpha);
       seeds.update(state.seeds, moment.alpha);
+      beam.update(state.beam, moment.seconds);
       loot.update(state.loot, moment.alpha, moment.seconds);
       player.update(state.player, moment.seconds, moment.events);
       // In the gallery, the big figure takes the place of Seven. The holder hides Seven: the picture of Seven
@@ -141,6 +145,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
       blasts.dispose();
       drops.dispose();
       seeds.dispose();
+      beam.dispose();
       loot.dispose();
       effects.dispose();
       player.dispose();

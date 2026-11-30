@@ -339,16 +339,24 @@ describe("the picture of the game", () => {
     expect(figure.position.x).toBeCloseTo(120, 0);
     expect(figure.position.y).toBeCloseTo(-80, 0);
     expect(figure.getObjectByName("spot-center")!.scale.x).toBe(1);
-    // Seven starts with the drum of the "Kernspucker".
-    expect(figure.getObjectByName("drum")!.scale.x).toBe(1);
+    // Seven starts with the "Brennglas" in front of his head.
+    expect(figure.getObjectByName("lens")!.scale.x).toBe(1);
+    expect(figure.getObjectByName("drum")!.scale.x).toBe(0);
     expect(figure.getObjectByName("tank")!.scale.x).toBe(0);
 
-    // The other weapon shows on his back, and a lost spot is gone.
+    // The drum of the "Kernspucker" on his back.
+    state.player.weapon = "seeds";
+    show(view, state, 0.1);
+    expect(figure.getObjectByName("drum")!.scale.x).toBe(1);
+    expect(figure.getObjectByName("lens")!.scale.x).toBe(0);
+
+    // The gas tank shows on his back, and a lost spot is gone.
     state.player.weapon = "spray";
     state.player.spots = 6;
     show(view, state, 0.1);
     expect(figure.getObjectByName("tank")!.scale.x).toBe(1);
     expect(figure.getObjectByName("drum")!.scale.x).toBe(0);
+    expect(figure.getObjectByName("lens")!.scale.x).toBe(0);
     expect(figure.getObjectByName("spot-right-3")!.scale.x).toBe(0);
   });
 
@@ -793,6 +801,8 @@ describe("the picture of the game", () => {
 
     // Seven has one barrel for each stone of a shot: two at level 4.
     const figure = seven(scene);
+    state.player.weapon = "seeds";
+    show(view, state, 0.05);
     const barrels = () =>
       [1, 2, 3, 4].filter(
         (number) => figure.getObjectByName(`barrel-${String(number)}`)!.scale.x === 1,
@@ -808,6 +818,49 @@ describe("the picture of the game", () => {
     state.player.weapon = "spray";
     show(view, state, 0.05);
     expect(figure.getObjectByName("nozzle-tip")!.scale.x).toBeGreaterThan(1.3);
+
+    // The glass of the lens gets larger with the level.
+    state.player.weapon = "lens";
+    show(view, state, 0.05);
+    expect(figure.getObjectByName("lens-ring")!.scale.x).toBeGreaterThan(1.1);
+  });
+
+  it("shows the beam of the burning glass, its hot spot on the enemy, and embers and smoke there", () => {
+    const { view, scene } = createView();
+    const state = createState();
+    show(view, state, 0.05);
+    const beam = scene.getObjectByName("beam")!;
+    expect(beam.visible).toBe(false);
+
+    state.beam = { x: 30, fromY: -300, toY: 100, halfWidth: 5, target: 7, focus: 0, burnTicks: 3 };
+    show(view, state, 0.05);
+    expect(beam.visible).toBe(true);
+    const ray = beam.getObjectByName("beam-ray")!;
+    expect(ray.position.y).toBeCloseTo(-100, 5);
+    expect(ray.scale.y).toBeCloseTo(400, 5);
+    const spot = beam.getObjectByName("beam-spot")!;
+    expect(spot.visible).toBe(true);
+    expect(spot.position.y).toBe(100);
+    const cool = spot.scale.x;
+
+    // At full focus, the spot is larger and the hot spot throws embers and smoke.
+    const before = instanced(scene, "fade").count;
+    state.beam = { ...state.beam, focus: 1 };
+    show(view, state, 0.25);
+    expect(spot.scale.x).toBeGreaterThan(cool * 1.5);
+    expect(instanced(scene, "fade").count).toBeGreaterThan(before + 3);
+
+    // A beam with no target has no spot.
+    state.beam = { ...state.beam, target: null };
+    show(view, state, 0.05);
+    expect(spot.visible).toBe(false);
+
+    // A full lens hisses with steam.
+    const quiet = instanced(scene, "fade").count;
+    state.beam = null;
+    show(view, state, 0.01, [{ type: "lens-hot" }]);
+    expect(instanced(scene, "fade").count).toBeGreaterThan(quiet);
+    view.dispose();
   });
 
   it("shakes the camera after a hit of Seven and comes to rest", () => {

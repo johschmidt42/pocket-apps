@@ -1,10 +1,11 @@
 import { bodyOf, CATERPILLAR } from "../content/enemies.ts";
-import { GAS_HITS_PER_SECOND, PLAYER } from "../content/tuning.ts";
+import { GAS_HITS_PER_SECOND, MUZZLE_Y, PLAYER } from "../content/tuning.ts";
+import { BURNING_GLASS, lensOf } from "../content/weapons.ts";
 import { breakArmor, hasPlates } from "./beetles.ts";
 import { fuseIsOver, lightChain } from "./caterpillars.ts";
 import { earwigStoneDamage, earwigTargetRadius, isArmored } from "./earwigs.ts";
 import type { SimEvent } from "./events.ts";
-import { TICKS_PER_SECOND } from "./field.ts";
+import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
 import { dropLoot } from "./loot.ts";
 import { PLAYER_HIT_RADIUS, type Enemy, type GameState } from "./state.ts";
 
@@ -90,6 +91,51 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
     if (hurt(state, enemy, damage, events)) state.enemies.splice(index, 1);
   }
   state.seeds.length = kept;
+}
+
+/** The beam of the "Brennglas" ends a little over the top of the field. */
+const BEAM_TOP = FIELD.height / 2 + 40;
+
+/**
+ * The beam of the "Brennglas" in this tick. It goes straight up from the lens and stops at the first enemy whose
+ * body touches its line. It burns this enemy some times per second. While it stays on the same enemy, the focus
+ * grows and the beam burns more. A new target starts with no focus. The closed wing covers of an earwig take most
+ * of the heat, as they take most of the force of a stone.
+ */
+export function beamHits(state: GameState, events: SimEvent[]): void {
+  const { player } = state;
+  if (!player.burning || state.over === "lost") {
+    state.beam = null;
+    return;
+  }
+  const lens = lensOf(player.level);
+  const fromY = player.y + MUZZLE_Y;
+  let index = -1;
+  let toY = BEAM_TOP;
+  state.enemies.forEach((enemy, candidate) => {
+    const radius = targetRadiusOf(enemy);
+    const inLine = Math.abs(enemy.x - player.x) < radius + lens.halfWidth;
+    // The beam stops at the near edge of the body.
+    const hitY = enemy.y - radius * 0.6;
+    if (enemy.state === "waiting" || !inLine || enemy.y + radius < fromY || hitY >= toY) return;
+    index = candidate;
+    toY = Math.max(hitY, fromY);
+  });
+  const enemy = state.enemies[index];
+  const last = state.beam;
+  const target = enemy?.id ?? null;
+  const same = last !== null && last.target === target;
+  const focus =
+    target === null || !same ? 0 : Math.min(last.focus + TICK_SECONDS / lens.focusSeconds, 1);
+  const burnTicks = same ? last.burnTicks - 1 : 0;
+  state.beam = { x: player.x, fromY, toY, halfWidth: lens.halfWidth, target, focus, burnTicks };
+  if (enemy === undefined || burnTicks > 0) return;
+
+  state.beam.burnTicks = Math.round(TICKS_PER_SECOND / BURNING_GLASS.burnsPerSecond);
+  const share = BURNING_GLASS.coolShare + (1 - BURNING_GLASS.coolShare) * focus;
+  const burn = (lens.damage * share) / BURNING_GLASS.burnsPerSecond;
+  const damage = enemy.kind === "earwig" ? earwigStoneDamage(enemy, burn) : burn;
+  if (hurt(state, enemy, damage, events)) state.enemies.splice(index, 1);
 }
 
 /**
