@@ -1,5 +1,5 @@
-import { ActionButton } from "./action-button.tsx";
 import type { SevenColor } from "../content/seven-colors.ts";
+import { ActionButton } from "./action-button.tsx";
 import { ScreenFrame } from "./screen-frame.tsx";
 import { TitleLogo } from "./title-logo.tsx";
 import { useTexts } from "./texts.ts";

@@ -27,6 +27,8 @@ const LACQUER_OF: Record<SevenColor, Lacquer> = {
 
 /** The dark outline and the side of the letters: the edge of the shell. */
 const EDGE = "#14020a";
+/** A letter in the color of the edge, with a thick round outline. */
+const EDGE_SHAPE = { fill: EDGE, stroke: EDGE, strokeWidth: 20, strokeLinejoin: "round" } as const;
 
 /** The IDs in the SVG. Only one title shows at a time, so the IDs are fixed. */
 const ID = {
@@ -74,7 +76,8 @@ export function TitleLogo({ color }: { color: SevenColor }) {
         <filter id={ID.shadow} x="-10%" y="-20%" width="120%" height="160%">
           <feGaussianBlur stdDeviation="9" />
         </filter>
-        {/* A light over the letters makes them round and glossy: the edges of a blurred copy are its slopes. */}
+        {/* A light from above makes the letters round and glossy. The filter blurs the shape of the letters. */}
+        {/* The blurred edges are slopes, and the light shines on them. */}
         <filter id={ID.bevel} x="-5%" y="-10%" width="110%" height="120%">
           <feGaussianBlur in="SourceAlpha" stdDeviation="7" result="blur" />
           <feSpecularLighting
@@ -103,10 +106,8 @@ export function TitleLogo({ color }: { color: SevenColor }) {
       <g filter={`url(#${ID.shadow})`} opacity="0.6" transform="translate(6 24)">
         {letters({ stroke: "#000", strokeWidth: 22, strokeLinejoin: "round" })}
       </g>
-      <g transform="translate(0 12)">
-        {letters({ fill: EDGE, stroke: EDGE, strokeWidth: 20, strokeLinejoin: "round" })}
-      </g>
-      {letters({ fill: EDGE, stroke: EDGE, strokeWidth: 20, strokeLinejoin: "round" })}
+      <g transform="translate(0 12)">{letters(EDGE_SHAPE)}</g>
+      {letters(EDGE_SHAPE)}
       <g fill="none" stroke={EDGE} strokeWidth="9" strokeLinecap="round">
         {TITLE_ANTENNAE.stalks.map((stalk) => (
           <path key={stalk} d={stalk} />

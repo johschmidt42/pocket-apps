@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
-import { SHELL_COLORS } from "../content/seven-colors.ts";
+import { SEVEN_COLORS, SHELL_COLORS } from "../content/seven-colors.ts";
 import { TitleScreen } from "./title-screen.tsx";
 
 it("shows the name of the game and leads to the setup and the settings", async () => {
@@ -33,4 +33,9 @@ it("paints the name in the colors of Seven", () => {
     "fill",
     SHELL_COLORS["black-yellow"].spots,
   );
+});
+
+it.each(SEVEN_COLORS)("gives the spots of the name the spots of Seven: %s", (color) => {
+  render(<TitleScreen sevenColor={color} onStart={vi.fn()} onSettings={vi.fn()} />);
+  expect(screen.getByTestId("title-spots")).toHaveAttribute("fill", SHELL_COLORS[color].spots);
 });
