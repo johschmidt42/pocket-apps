@@ -462,6 +462,24 @@ export function variantsOf(id: ExerciseId, lines: readonly string[]): ExerciseVa
   return EXERCISE_VARIANTS[id] ?? null;
 }
 
+/**
+ * All forms of an exercise, for the list of all exercises: the usual forms, then the forms that
+ * only the text of a workout picks. When the usual form has no label but other forms follow, it
+ * is "Standard". `null`: the exercise has no animation.
+ */
+export function allVariantsOf(id: ExerciseId): ExerciseVariants | null {
+  const usual: ExerciseVariants | undefined = id === "run" ? [FREE_RUN] : EXERCISE_VARIANTS[id];
+  if (usual === undefined) return null;
+  const formsInText = id === "run" ? LOADED_RUNS : (FORMS_IN_TEXT[id] ?? []);
+  const extra = formsInText
+    .map(({ variant }) => variant)
+    .filter((variant) => !usual.some((item) => item.exercise === variant.exercise));
+  if (extra.length === 0) return usual;
+  const [first, ...rest] = usual;
+  const labeled = first.label === null ? { ...first, label: "Standard" } : first;
+  return [labeled, ...rest, ...extra];
+}
+
 const RUNS = new WeakMap<Exercise, Motion>();
 
 /** The prepared loop of an exercise. It is built once. */

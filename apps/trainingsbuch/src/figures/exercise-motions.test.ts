@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CATALOG } from "../catalog.ts";
-import { runOf, variantsOf } from "./exercise-motions.ts";
+import { allVariantsOf, runOf, variantsOf } from "./exercise-motions.ts";
 import { ALTERNATING_DUMBBELL_SNATCH } from "./exercises/alternating-dumbbell-snatch.ts";
 import { BACK_EXTENSION } from "./exercises/back-extension.ts";
 import { BACK_SQUAT } from "./exercises/back-squat.ts";
@@ -539,5 +539,32 @@ describe("runOf", () => {
   it("builds the loop of an exercise once", () => {
     expect(runOf(THRUSTER)).toBe(runOf(THRUSTER));
     expect(runOf(THRUSTER)).not.toBe(runOf(STRICT_PULL_UP));
+  });
+});
+
+describe("allVariantsOf", () => {
+  const labels = (id: Parameters<typeof allVariantsOf>[0]) =>
+    allVariantsOf(id)?.map((variant) => variant.label);
+
+  it("has no forms for an exercise without an animation", () => {
+    expect(allVariantsOf("turkish-get-up")).toBeNull();
+  });
+
+  it("keeps an exercise with one form without a label", () => {
+    expect(labels("air-squat")).toEqual([null]);
+  });
+
+  it("adds the forms that only the text of a workout picks, after the usual ones", () => {
+    expect(labels("handstand-push-up")).toEqual(["Kipping", "Strict", "Ring", "Frei"]);
+    expect(labels("dumbbell-clean")).toEqual(["Squat", "Hang", "Power", "Split"]);
+  });
+
+  it("calls the usual form Standard when other forms follow", () => {
+    expect(labels("burpee")).toEqual(["Standard", "Backpack", "Bar"]);
+    expect(labels("thruster")).toEqual(["Standard", "Squat Clean"]);
+  });
+
+  it("shows the free run first, then each run with a load", () => {
+    expect(labels("run")).toEqual(["Free", "Overhead", "Plate", "Ball", "Bar"]);
   });
 });

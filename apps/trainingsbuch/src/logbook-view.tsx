@@ -7,6 +7,7 @@ import { Plus, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { AiEntryDialog, type AiEntryState } from "./ai-entry-dialog.tsx";
 import { NO_EXERCISE_FILTER, type ExerciseFilter } from "./exercise-filter.ts";
+import { ExerciseLibrary } from "./exercise-library.tsx";
 import { HistoryList } from "./history-list.tsx";
 import { ResultDialog, type ResultDraft } from "./result-dialog.tsx";
 import { useDataFile } from "./schema.ts";
@@ -26,7 +27,7 @@ import {
   upsertWorkout,
 } from "./workouts.ts";
 
-const TABS = ["workouts", "history"] as const;
+const TABS = ["workouts", "history", "exercises"] as const;
 type Tab = (typeof TABS)[number];
 
 export type LogbookViewProps = {
@@ -34,13 +35,14 @@ export type LogbookViewProps = {
   ask?: AskAi | undefined;
 };
 
-/** The whole app: the workout list, the history and one open workout. */
+/** The whole app: the workout list, the history, all exercises and one open workout. */
 export function LogbookView({ ask }: LogbookViewProps) {
   const { data, update } = useDataFile();
   // The open workout is a sub-page: the back button of the browser shows the list again.
   const { page: openId, open: openWorkout, back: closeWorkout } = useSubPage();
   const [tab, setTab] = useState<Tab>("workouts");
   const [search, setSearch] = useState("");
+  const [librarySearch, setLibrarySearch] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const [status, setStatus] = useState<StatusFilter>("all");
   const [exercises, setExercises] = useState<ExerciseFilter>(NO_EXERCISE_FILTER);
@@ -104,6 +106,7 @@ export function LogbookView({ ask }: LogbookViewProps) {
             <TabsList>
               <TabsTrigger value="workouts">Workouts</TabsTrigger>
               <TabsTrigger value="history">Verlauf</TabsTrigger>
+              <TabsTrigger value="exercises">Übungen</TabsTrigger>
             </TabsList>
             <div className="flex flex-wrap gap-2">
               <Button
@@ -151,6 +154,11 @@ export function LogbookView({ ask }: LogbookViewProps) {
               workouts={workouts}
               onOpen={openWorkout}
             />
+          </TabsContent>
+
+          <TabsContent value="exercises" className="flex flex-col gap-4">
+            <h2 className="sr-only">Übungen</h2>
+            <ExerciseLibrary search={librarySearch} onSearch={setLibrarySearch} />
           </TabsContent>
         </Tabs>
       )}
