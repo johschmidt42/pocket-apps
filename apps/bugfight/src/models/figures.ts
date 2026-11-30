@@ -7,6 +7,7 @@ import { earwig } from "./earwig.ts";
 import type { Figure } from "./model.ts";
 import { mosquito } from "./mosquito.ts";
 import { seven } from "./seven.ts";
+import { spider } from "./spider.ts";
 
 /** The figure of each kind of enemy. */
 export const ENEMY_FIGURES: Record<EnemyKindName, Figure> = {
@@ -38,7 +39,16 @@ export function headTurnOf(name: string): number {
 }
 
 /**
- * All figures of the game. A test checks each of them.
- * The model viewer of the prototype branch shows them in this order.
+ * All figures of the game. A test checks each of them. The gallery shows them in this order.
+ * The spider, the mechanic of Seven, has no role in the game yet: only the gallery shows her.
  */
-export const FIGURES: Figure[] = [seven, ant, mosquito, caterpillar, earwig, beetle, bombardier];
+export const FIGURES: Figure[] = [
+  seven,
+  spider,
+  ant,
+  mosquito,
+  caterpillar,
+  earwig,
+  beetle,
+  bombardier,
+];

@@ -57,6 +57,7 @@ const ENGLISH = {
   /** The name of each figure in the gallery. */
   figureNames: names({
     seven: "Seven",
+    spider: "Jumping Spider",
     ant: "Flying Ant",
     mosquito: "Tiger Mosquito",
     caterpillar: "Caterpillar",
@@ -68,6 +69,8 @@ const ENGLISH = {
   figureInfos: names({
     seven:
       "A seven-spot ladybug with pilot goggles. His spots are his lives, and his weapon sits on his back.",
+    spider:
+      "The mechanic of Seven. She sews armor from silk and ties new weapons to him with her threads.",
     ant: "Flies in a block with the others and spits drops of formic acid.",
     mosquito: "Aims at Seven in a squad, blinks, and stings in a straight line.",
     caterpillar: "Drifts down on a silk thread. Near Seven, it swells, blinks and bursts.",
@@ -80,6 +83,10 @@ const ENGLISH = {
   /** The name of each motion of the figures. */
   motionNames: names({
     hover: "Hover",
+    idle: "Ready",
+    wave: "Wave",
+    work: "Sew",
+    jump: "Jump",
     spray: "Spray",
     shoot: "Shoot",
     reload: "Reload",
@@ -183,6 +190,7 @@ const GERMAN: Texts = {
   dragHint: "Mit der Maus ziehen: die Figur dreht sich.",
   figureNames: {
     seven: "Seven",
+    spider: "Springspinne",
     ant: "Flugameise",
     mosquito: "Tigermücke",
     caterpillar: "Raupe",
@@ -193,6 +201,8 @@ const GERMAN: Texts = {
   figureInfos: {
     seven:
       "Ein Siebenpunkt-Marienkäfer mit Fliegerbrille. Seine Punkte sind seine Leben, seine Waffe sitzt auf seinem Rücken.",
+    spider:
+      "Die Mechanikerin von Seven. Sie näht ihm Rüstung aus Seide und bindet neue Waffen mit ihren Fäden an ihn.",
     ant: "Fliegt mit den anderen im Block und spuckt Tropfen aus Ameisensäure.",
     mosquito: "Zielt im Trupp auf Seven, blinkt und sticht in gerader Linie zu.",
     caterpillar:
@@ -206,6 +216,10 @@ const GERMAN: Texts = {
   },
   motionNames: {
     hover: "Schweben",
+    idle: "Bereit",
+    wave: "Winken",
+    work: "Nähen",
+    jump: "Springen",
     spray: "Sprühen",
     shoot: "Schuss",
     reload: "Nachladen",

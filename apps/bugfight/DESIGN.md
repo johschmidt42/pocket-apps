@@ -4,7 +4,7 @@ Bugfight is a shoot 'em up for the PC. A ladybug with the name Seven fights swar
 
 This document holds each design decision and its reason. We decide one topic after the other. We write code only for topics that have a decision.
 
-- **Status:** version 11.0 of the app. It has one wave with a choice of the enemies (ants, mosquitoes, caterpillars, earwigs, rhinoceros beetles, bombardier beetles or all), two weapons with a fire power that grows, the effects, pollen with a score, a cockpit as the display, a choice of two painted backgrounds (a garden or a pond), a gallery of the figures in 3D, and English and German texts. Sound and more waves wait: the user wants the demo and its feel complete first.
+- **Status:** version 11.1 of the app. It has one wave with a choice of the enemies (ants, mosquitoes, caterpillars, earwigs, rhinoceros beetles, bombardier beetles or all), two weapons with a fire power that grows, the effects, pollen with a score, a cockpit as the display, a choice of two painted backgrounds (a garden or a pond), a gallery of the figures in 3D (with the mechanic, a jumping spider that has no role in the game yet), and English and German texts. Sound and more waves wait: the user wants the demo and its feel complete first.
 - **Repository:** pocket-apps is a monorepo of small web apps. Each app is in `apps/<name>` and builds into one HTML file. `AGENTS.md` in the repository root has the rules for apps. Two apps are examples in this document: `attraktor` (a 3D picture with three.js) and `trainingsbuch` (a workout log with animated figures).
 - **Place:** the app is in `apps/bugfight/`. It began as a prototype in `prototypes/bugfight/` on the git branch `prototype/bugfight`. That branch is never merged into `main`. It keeps the tools that the app does not need: the model viewer, the frames tool and the balance tool (see topic 14). Use it as the workshop for new figures, then copy the files of a figure into the app.
 - **Reference game:** the series Chicken Invaders gives the game feel. We use the rules of the genre (waves, free flight, growing fire power). We do not copy names, figures, pictures, sounds or wave layouts. All content of Bugfight is our own.
@@ -480,9 +480,19 @@ The user asked for a menu item that shows the models in 3D with their motions, "
 
 - **The way in:** the button "Figures" ("Figuren") in the settings (on the title in the first build). The screen `figures` of the flow (`src/game/flow.ts`); "← Back" at the top left or the Esc key goes back to the settings.
 - **The picture:** one figure stands big at the left of the field (it fills about 560 field units), in front of the moving scene. Seven and the enemies of the title are hidden. A motion repeats. A short motion (a shot, a hit, a death) plays again after a rest of 0.7 second in the base motion. The bombardier shows its head first, as on the title. A holder group around the figure has the place, the size and the turn of the gallery. Thus the motions keep the pose of the root part (the barrel roll of Seven, the spin of a death). `src/render/gallery-view.ts`.
-- **The panel at the right:** the 7 figures (Seven and the 6 enemies), the name and one or two sentences about what the figure does, its motions as buttons, the speed (0.25×, 0.5×, 1×; 0.5× at the start, as in the prototype), and "Front view". The names of the figures and of the motions are in `src/ui/texts.ts`, in English and German.
+- **The panel at the right:** the 8 figures (Seven, the mechanic and the 6 enemies), the name and one or two sentences about what the figure does, its motions as buttons, the speed (0.25×, 0.5×, 1×; 0.5× at the start, as in the prototype), and "Front view". The names of the figures and of the motions are in `src/ui/texts.ts`, in English and German.
 - **Turn:** a drag with the mouse on the free area turns the figure: to the sides without a limit, up and down at most 1.3 radians, so that it never stands on its head. "Front view" turns it back. A new figure starts in the front view.
 - **The state** is pure logic in `src/game/gallery.ts` (figure, motion, speed, turn). The sim does not run, and the gallery does not change the next game.
+
+### The mechanic (built in version 11.1)
+
+The user wants an iconic figure that repairs Seven and builds his weapons. After a talk about insects that fit a mechanic, the user chose a jumping spider: she makes silk, and silk becomes armor and binds weapons. She has no role in the game yet. Only the gallery shows her. Her role (for example a workshop between waves) is open.
+
+- **Look:** a black, furry jumping spider with white spots on her back body, big front eyes with a ring of tan hair and white brows, and teal mouth parts with a metal shine. Teal is her color, against the red of Seven. `src/models/spider.ts`.
+- **Her three marks**, so that the player knows her from her outline: welding goggles that are pushed up on her head, a sewing needle with a long eye and a thread, and a teal belt with four spools of silk (each color is another kind of silk) and a carabiner with a safety thread. Small details: teal rolled-up sleeves on the four front legs, orange work gloves on the feelers, and a pencil under the strap of the goggles.
+- **The view:** she stands upright and shows her face, as the ant does: +y is up, +z is to the camera. All eight legs start under her front body, so that no leg goes through the head or the eyes. The user saw this in the first draft. Check it after a change of a leg.
+- **Motions:** "Ready" (she breathes and moves her feelers), "Wave" (her greeting with the left front leg), "Sew" (the goggles come down, three stitches with the needle, the goggles go up), "Jump" (she crouches, jumps and lands soft).
+- **Size:** the needle is about as long as she is. The first needle was twice as long, and the user found it much too big. The safety thread is short, because the gallery fits the whole figure into its picture.
 
 ## 13. Saving
 
