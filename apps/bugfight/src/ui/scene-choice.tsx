@@ -24,7 +24,7 @@ export function SceneChoice({
         sunflowers: texts.sceneSunflowers,
         night: texts.sceneNight,
       }}
-      columns={4}
+      columns="4-fit"
       value={scene}
       onChange={onChange}
     />

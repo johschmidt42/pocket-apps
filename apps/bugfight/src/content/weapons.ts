@@ -65,15 +65,21 @@ export function powerOf(level: number): { radius: number; damage: number } {
   return { radius: 1 + 0.03 * steps, damage: 1 + 0.1 * steps };
 }
 
-/** The weapons that Seven can carry. The player sees the weapon on the back of Seven. */
-export type WeaponName = "spray" | "seeds";
+/** The weapons of the game. The player sees the weapon on Seven. */
+export type WeaponName = "lens" | "seeds" | "spray";
 
-/** The weapons in the order of their keys: 1 is the "Kernspucker", 2 is the gas. */
-export const WEAPONS: WeaponName[] = ["seeds", "spray"];
+export const WEAPONS: WeaponName[] = ["lens", "seeds", "spray"];
 
-/** The weapon after this one in the order of the keys. After the last one comes the first one. */
-export function nextWeapon(weapon: WeaponName): WeaponName {
-  return WEAPONS[(WEAPONS.indexOf(weapon) + 1) % WEAPONS.length] ?? weapon;
+/**
+ * The primary weapons. The player chooses one of them on the setup screen: the "Brennglas" or the "Kernspucker". In
+ * the game, Seven carries his primary weapon (the key 1) and the gas (the key 2).
+ */
+export const PRIMARY_WEAPONS = ["lens", "seeds"] as const;
+export type PrimaryWeapon = (typeof PRIMARY_WEAPONS)[number];
+
+/** The other weapon of the two that Seven carries: the primary weapon and the gas. The mouse wheel changes it. */
+export function nextWeapon(weapon: WeaponName, primary: PrimaryWeapon): WeaponName {
+  return weapon === "spray" ? primary : "spray";
 }
 
 /**
@@ -108,5 +114,39 @@ export function seedsOf(level: number): { count: number; damage: number; radius:
     count: 1 + Math.floor(steps / 3),
     damage: SEED_SHOOTER.damage * (1 + 0.25 * steps),
     radius: SEED_SHOOTER.radius * (1 + 0.04 * steps),
+  };
+}
+
+/**
+ * "Brennglas": a burning glass in front of Seven. It focuses the sun into a beam straight up. The beam hits the first
+ * enemy in its line at once, at each distance. While it stays on the same enemy, the spot gets hotter (the focus)
+ * and burns more. A new target starts cool again. Burning heats the lens: a full lens is locked until it is cool.
+ * Strong against one enemy at a long distance, for a calm aim. Weak against a group and a fast target.
+ */
+export const BURNING_GLASS = {
+  name: "Brennglas",
+  /** The damage per second at full focus, at level 1. */
+  damage: 40,
+  /** A cool spot (no focus yet) does this part of the full damage. */
+  coolShare: 0.35,
+  /** The focus grows from 0 to full in this time, while the beam stays on one enemy. */
+  focusSeconds: 0.6,
+  /** The beam burns its target this many times per second. */
+  burnsPerSecond: 10,
+  /** The half width of the beam at level 1: a thin line. It hits an enemy whose body is this near to its line. */
+  halfWidth: 3,
+  /** After this time of burning, the lens is full of heat. Then it is locked until it is cool again. */
+  heatSeconds: 3.5,
+  /** A full lens is cool again after this time without burning. */
+  coolSeconds: 1.6,
+};
+
+/** The beam at a level of the fire power. Each level makes it stronger, wider and faster to focus. */
+export function lensOf(level: number): { damage: number; halfWidth: number; focusSeconds: number } {
+  const steps = levelOf(level) - 1;
+  return {
+    damage: BURNING_GLASS.damage * (1 + 0.2 * steps),
+    halfWidth: BURNING_GLASS.halfWidth * (1 + 0.2 * steps),
+    focusSeconds: BURNING_GLASS.focusSeconds * (1 - 0.04 * steps),
   };
 }

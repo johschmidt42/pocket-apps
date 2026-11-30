@@ -1,4 +1,5 @@
 import { Box3, Group, Vector3 } from "three";
+import type { WeaponName } from "../content/weapons.ts";
 import { headTurnOf } from "../models/figures.ts";
 import type { Figure } from "../models/model.ts";
 import { FIELD } from "../sim/field.ts";
@@ -32,6 +33,16 @@ const PLACE = { x: -FIELD.width * 0.14, y: 10 };
 const FILL = 560;
 /** After a short motion, the figure rests in its base motion for this time. Then the motion plays again. */
 const REST_SECONDS = 0.7;
+
+/**
+ * Seven shows the weapon of his motion: the tank for the gas, the drum for a shot and the reload, else his first
+ * weapon, the burning glass.
+ */
+function galleryWeapon(motion: string): WeaponName {
+  if (motion === "spray" || motion === "empty") return "spray";
+  if (motion === "shoot" || motion === "reload") return "seeds";
+  return "lens";
+}
 
 /**
  * The figure on show. The holder has the place, the size and the turn of the gallery. The figure in it keeps its own
@@ -93,8 +104,7 @@ export function createGalleryView(): GalleryView {
         lean: [0, 0],
         look: [0, 0],
         spots: 7,
-        // Seven shows the weapon of his motion: the tank for the gas, else the drum.
-        weapon: shot.motion === "spray" || shot.motion === "empty" ? "spray" : "seeds",
+        weapon: galleryWeapon(shot.motion),
       });
       shown.holder.rotation.set(shot.turnX, shot.turnY, headTurnOf(shot.figure.name));
     },

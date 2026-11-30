@@ -84,6 +84,10 @@ export type FigureInput = {
   level?: number;
   /** Only the rhinoceros beetle: the plates of armor that it has left. Without it, it has all plates. */
   plates?: number;
+  /** Only the wasp nest: the part of its hit points that it lost, from 0 to 1. It shows cracks. Without it, 0. */
+  wear?: number;
+  /** Only the wasp: true after its nest broke. Its eyes glow red. Without it, false. */
+  angry?: boolean;
 };
 
 /** The pose of a figure at one moment. */

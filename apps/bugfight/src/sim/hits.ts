@@ -1,12 +1,15 @@
 import { bodyOf, CATERPILLAR } from "../content/enemies.ts";
-import { GAS_HITS_PER_SECOND, PLAYER } from "../content/tuning.ts";
+import { GAS_HITS_PER_SECOND, MUZZLE_Y, PLAYER } from "../content/tuning.ts";
+import { BURNING_GLASS, lensOf } from "../content/weapons.ts";
 import { breakArmor, hasPlates } from "./beetles.ts";
 import { fuseIsOver, lightChain } from "./caterpillars.ts";
 import { earwigStoneDamage, earwigTargetRadius, isArmored } from "./earwigs.ts";
 import type { SimEvent } from "./events.ts";
-import { TICKS_PER_SECOND } from "./field.ts";
+import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
 import { dropLoot } from "./loot.ts";
+import { enrageWasps } from "./wasps.ts";
 import { PLAYER_HIT_RADIUS, type Enemy, type GameState } from "./state.ts";
+import { stinkHurts, stinkOfHurtBug } from "./stink.ts";
 
 /** A touch of the body of an enemy counts only near its center: its legs and wings do not hurt. */
 const BODY_PART = 0.8;
@@ -19,16 +22,20 @@ function touch(ax: number, ay: number, bx: number, by: number, distance: number)
 
 /**
  * Takes hit points from an enemy. Returns true if the enemy is dead. The caller removes it from the state.
- * A dead caterpillar bursts: `blastHits()` makes the burst in the same tick.
+ * A dead caterpillar bursts: `blastHits()` makes the burst in the same tick. A hurt stink bug can puff a cloud.
  */
 function hurt(state: GameState, enemy: Enemy, damage: number, events: SimEvent[]): boolean {
   // The armor of a beetle takes the damage first.
   if (enemy.kind === "beetle" && breakArmor(enemy, damage, events)) return false;
+  const before = enemy.hitPoints;
   enemy.hitPoints -= damage;
+  if (enemy.kind === "stinkbug") stinkOfHurtBug(state, enemy, before, events);
   if (enemy.hitPoints <= 0) {
     events.push({ type: "enemy-died", id: enemy.id, kind: enemy.kind, x: enemy.x, y: enemy.y });
     dropLoot(state, enemy.x, enemy.y);
     if (enemy.kind === "caterpillar") state.blasts.push({ x: enemy.x, y: enemy.y });
+    // A broken nest makes its wasps angry.
+    if (enemy.kind === "nest") enrageWasps(state, enemy.id);
     return true;
   }
   events.push({ type: "enemy-hit", id: enemy.id });
@@ -44,7 +51,9 @@ export function gasHits(state: GameState, events: SimEvent[]): void {
   let kept = 0;
   for (const enemy of state.enemies) {
     if (enemy.gasTicks > 0) enemy.gasTicks -= 1;
-    const shielded = enemy.kind === "beetle" && hasPlates(enemy);
+    // The gas cannot crack the plates of a beetle. A stink bug does not care about the citronella: its own stink is
+    // stronger (the user's wish).
+    const shielded = (enemy.kind === "beetle" && hasPlates(enemy)) || enemy.kind === "stinkbug";
     if (enemy.state !== "waiting" && enemy.gasTicks === 0 && !shielded) {
       const puff = state.puffs.find((candidate) =>
         touch(candidate.x, candidate.y, enemy.x, enemy.y, candidate.radius + targetRadiusOf(enemy)),
@@ -90,6 +99,51 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
     if (hurt(state, enemy, damage, events)) state.enemies.splice(index, 1);
   }
   state.seeds.length = kept;
+}
+
+/** The beam of the "Brennglas" ends a little over the top of the field. */
+const BEAM_TOP = FIELD.height / 2 + 40;
+
+/**
+ * The beam of the "Brennglas" in this tick. It goes straight up from the lens and stops at the first enemy whose
+ * body touches its line. It burns this enemy some times per second. While it stays on the same enemy, the focus
+ * grows and the beam burns more. A new target starts with no focus. The closed wing covers of an earwig take most
+ * of the heat, as they take most of the force of a stone.
+ */
+export function beamHits(state: GameState, events: SimEvent[]): void {
+  const { player } = state;
+  if (!player.burning || state.over === "lost") {
+    state.beam = null;
+    return;
+  }
+  const lens = lensOf(player.level);
+  const fromY = player.y + MUZZLE_Y;
+  let index = -1;
+  let toY = BEAM_TOP;
+  state.enemies.forEach((enemy, candidate) => {
+    const radius = targetRadiusOf(enemy);
+    const inLine = Math.abs(enemy.x - player.x) < radius + lens.halfWidth;
+    // The beam stops at the near edge of the body.
+    const hitY = enemy.y - radius * 0.6;
+    if (enemy.state === "waiting" || !inLine || enemy.y + radius < fromY || hitY >= toY) return;
+    index = candidate;
+    toY = Math.max(hitY, fromY);
+  });
+  const enemy = state.enemies[index];
+  const last = state.beam;
+  const target = enemy?.id ?? null;
+  const same = last !== null && last.target === target;
+  const focus =
+    target === null || !same ? 0 : Math.min(last.focus + TICK_SECONDS / lens.focusSeconds, 1);
+  const burnTicks = same ? last.burnTicks - 1 : 0;
+  state.beam = { x: player.x, fromY, toY, halfWidth: lens.halfWidth, target, focus, burnTicks };
+  if (enemy === undefined || burnTicks > 0) return;
+
+  state.beam.burnTicks = Math.round(TICKS_PER_SECOND / BURNING_GLASS.burnsPerSecond);
+  const share = BURNING_GLASS.coolShare + (1 - BURNING_GLASS.coolShare) * focus;
+  const burn = (lens.damage * share) / BURNING_GLASS.burnsPerSecond;
+  const damage = enemy.kind === "earwig" ? earwigStoneDamage(enemy, burn) : burn;
+  if (hurt(state, enemy, damage, events)) state.enemies.splice(index, 1);
 }
 
 /**
@@ -139,7 +193,7 @@ export function checkWon(state: GameState, events: SimEvent[]): void {
 
 /**
  * A drop or the body of an enemy (for example the sting of a mosquito) hurts Seven: he loses one spot.
- * A burst costs him more spots. Without spots, the game is lost.
+ * A burst costs him more spots. Too long a time in the stink clouds costs one spot. Without spots, the game is lost.
  */
 export function playerHits(state: GameState, events: SimEvent[]): void {
   const { player } = state;
@@ -173,13 +227,15 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
       CATERPILLAR.blastRadius + PLAYER_HIT_RADIUS,
     ),
   );
-  if (drop === -1 && !body && !blast) return;
+  const stink = stinkHurts(state);
+  if (drop === -1 && !body && !blast && !stink) return;
 
   // The drop that hit Seven is gone.
   if (drop !== -1) state.drops.splice(drop, 1);
   // A hit costs only spots. The fire power stays: the user does not want to lose a level.
   player.spots = Math.max(player.spots - (blast ? CATERPILLAR.blastSpots : 1), 0);
   player.safeTicks = Math.round(PLAYER.safeSeconds * TICKS_PER_SECOND);
+  player.stink = 0;
   events.push({ type: "player-hit" });
   if (player.spots <= 0) {
     state.over = "lost";

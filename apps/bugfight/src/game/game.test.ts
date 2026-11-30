@@ -76,7 +76,9 @@ describe("the options in the address", () => {
     expect(readOptions("?scene=sunflowers")).toMatchObject({ scene: "sunflowers" });
     expect(readOptions("?scene=night")).toMatchObject({ scene: "night" });
     // An unknown weapon or enemy and a value that is no number are no options.
-    expect(readOptions("?weapon=laser&level=abc&spots=&rows=x&enemies=wasps&scene=moon")).toEqual({
+    expect(
+      readOptions("?weapon=laser&level=abc&spots=&rows=x&enemies=dragonflies&scene=moon"),
+    ).toEqual({
       debug: false,
       hitAreas: false,
       bot: false,
@@ -407,6 +409,7 @@ describe("the game", () => {
     await vi.waitFor(() => {
       expect(game.info().hud.pressure).toBeLessThan(100);
     });
+    // The key 1 gives the primary weapon (the "Kernspucker"), the key 2 the gas again.
     await user.keyboard("{/ }1");
     await vi.waitFor(() => {
       expect(game.info().hud.weapon).toBe("seeds");
@@ -415,6 +418,38 @@ describe("the game", () => {
     await vi.waitFor(() => {
       expect(game.info().hud.weapon).toBe("spray");
     });
+  });
+
+  it("lets the player choose the primary weapon on the setup screen, shows it there, and keeps it", async () => {
+    const { game, state, view, user } = setup();
+    expect(game.info().primary).toBe("seeds");
+    // Not on the title.
+    game.setPrimary("lens");
+    expect(game.info().primary).toBe("seeds");
+
+    game.openSetup();
+    await vi.waitFor(() => {
+      expect(view.update.mock.lastCall![1].armory).toBe("seeds");
+    });
+    game.setPrimary("seeds");
+    // The same choice again changes nothing.
+    game.setPrimary("seeds");
+    expect(game.info().primary).toBe("seeds");
+    expect(game.info().hud).toMatchObject({ weapon: "seeds", primary: "seeds" });
+    await vi.waitFor(() => {
+      expect(view.update.mock.lastCall![1].armory).toBe("seeds");
+    });
+
+    game.start();
+    await untilTick(state, 3);
+    expect(state().player.primary).toBe("seeds");
+    // The game shows no weapon on a stand.
+    expect(view.update.mock.lastCall![1].armory).toBeUndefined();
+    // The next game starts with the same primary weapon, also after a game that ended with the gas.
+    state().player.weapon = "spray";
+    await user.keyboard("{Escape}");
+    game.quit();
+    expect(state().player.weapon).toBe("seeds");
   });
 
   it("has the tools of the debug panel", async () => {

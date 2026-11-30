@@ -5,14 +5,15 @@ import { useId } from "react";
 import { MENU_ITEM, MENU_LABEL } from "./choice-style.ts";
 
 /**
- * The grid of the items. A long list gets more rows, not a wider panel. With 2 or 3 columns, all items have the
- * same width. With 4 columns, each item is as wide as its name, plus an equal part of the room that is left:
- * four names of different lengths fit in one row.
+ * The grid of the items. A long list gets more rows, not a wider panel. With 2, 3 or 4 columns, all items have the
+ * same width. With "4-fit", each item is as wide as its name, plus an equal part of the room that is left: four
+ * names of different lengths fit in one row.
  */
 const COLUMNS = {
   2: "grid-cols-2",
   3: "grid-cols-3",
-  4: "grid-cols-[repeat(4,auto)]",
+  4: "grid-cols-4",
+  "4-fit": "grid-cols-[repeat(4,auto)]",
 } as const;
 
 /**
@@ -64,7 +65,7 @@ export function MenuChoice<Choice extends string>({
             lang={namesInOwnLanguage ? choice : undefined}
             className={cn(
               MENU_ITEM,
-              "min-w-0 py-[0.6cqw] text-[1.5cqw]",
+              "min-w-0 py-[0.45cqw] text-[1.35cqw]",
               choice === wide && "col-span-full",
             )}
           >

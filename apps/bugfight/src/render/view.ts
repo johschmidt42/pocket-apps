@@ -8,6 +8,9 @@ import { createBackground, type Background } from "./background.ts";
 import { createBlastView } from "./blast-view.ts";
 import { createDebugOverlay } from "./debug-overlay.ts";
 import { createDropsView } from "./drops-view.ts";
+import type { PrimaryWeapon } from "../content/weapons.ts";
+import { createArmoryView } from "./armory-view.ts";
+import { createBeamView } from "./beam-view.ts";
 import { createEffects } from "./effects.ts";
 import { createEnemiesView } from "./enemies-view.ts";
 import { createGalleryView, type GalleryShot } from "./gallery-view.ts";
@@ -18,6 +21,7 @@ import { createLootView } from "./loot-view.ts";
 import { createSeedsView } from "./seeds-view.ts";
 import { createShowcaseView } from "./showcase-view.ts";
 import { createStage } from "./stage.ts";
+import { createStinkView } from "./stink-view.ts";
 
 /** What the picture needs for one update, in addition to the state of the sim. */
 export type Moment = {
@@ -31,6 +35,8 @@ export type Moment = {
   hitAreas: boolean;
   /** The title screen shows the enemies of the next game: these kinds. Without it, the picture shows none. */
   showcase?: EnemyKindName[];
+  /** The setup screen shows this primary weapon, big and turning, in place of Seven. */
+  armory?: PrimaryWeapon;
   /** The gallery of the figures shows this figure, big, in place of Seven. Without it, the picture shows the game. */
   gallery?: GalleryShot;
 };
@@ -72,6 +78,8 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const lights = createLights(background.lights);
   const effects = createEffects(COSMETIC_SEED + 1);
   const gas = createGasView();
+  const beam = createBeamView();
+  const stink = createStinkView();
   const enemies = createEnemiesView();
   const drops = createDropsView();
   const seeds = createSeedsView();
@@ -81,19 +89,23 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const showcase = createShowcaseView();
   const blasts = createBlastView();
   const gallery = createGalleryView();
+  const armory = createArmoryView();
   const playerHolder = new Group();
   playerHolder.add(player.object);
   stage.scene.add(
     lights.object,
     gallery.object,
+    armory.object,
     background.object,
     gas.object,
+    stink.object,
     enemies.object,
     showcase.object,
     blasts.object,
     drops.object,
     seeds.object,
     loot.object,
+    beam.object,
     effects.particles.object,
     playerHolder,
     debug.object,
@@ -104,17 +116,20 @@ function createView(container: HTMLElement, scene: SceneName): View {
     update(state, moment) {
       background.update(moment.seconds);
       gas.update(state.puffs, moment.alpha, moment.seconds);
+      stink.update(state, moment.alpha, moment.seconds);
       enemies.update(state, moment.alpha, moment.seconds, moment.events);
       showcase.update(moment.showcase ?? [], moment.seconds);
       blasts.update(moment.events, moment.seconds);
       drops.update(state.drops, moment.alpha);
       seeds.update(state.seeds, moment.alpha);
+      beam.update(state.beam, state.player, moment.seconds);
       loot.update(state.loot, moment.alpha, moment.seconds);
       player.update(state.player, moment.seconds, moment.events);
       // In the gallery, the big figure takes the place of Seven. The holder hides Seven: the picture of Seven
       // keeps its own visibility for his blink and his death.
       gallery.update(moment.gallery ?? null, moment.seconds);
-      playerHolder.visible = moment.gallery === undefined;
+      armory.update(moment.armory ?? null, moment.seconds);
+      playerHolder.visible = moment.gallery === undefined && moment.armory === undefined;
       effects.update(state, moment.events, moment.seconds);
       const shake = effects.shake();
       stage.setCameraOffset(shake.x, shake.y);
@@ -139,12 +154,15 @@ function createView(container: HTMLElement, scene: SceneName): View {
     dispose() {
       background.dispose();
       gas.dispose();
+      stink.dispose();
       enemies.dispose();
       showcase.dispose();
       gallery.dispose();
+      armory.dispose();
       blasts.dispose();
       drops.dispose();
       seeds.dispose();
+      beam.dispose();
       loot.dispose();
       effects.dispose();
       player.dispose();

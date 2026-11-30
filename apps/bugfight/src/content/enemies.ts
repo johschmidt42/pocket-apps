@@ -1,5 +1,14 @@
 /** The kinds of enemies. */
-export type EnemyKindName = "ant" | "mosquito" | "caterpillar" | "earwig" | "beetle" | "bombardier";
+export type EnemyKindName =
+  | "ant"
+  | "mosquito"
+  | "caterpillar"
+  | "earwig"
+  | "beetle"
+  | "bombardier"
+  | "stinkbug"
+  | "nest"
+  | "wasp";
 
 /** What all kinds of enemies have. All lengths are in field units. */
 export type EnemyBody = {
@@ -234,6 +243,189 @@ export const BOMBARDIER = {
   dropRadius: 11,
 };
 
+/**
+ * The stink bug: a broad bug with a shield on its back, slow and tough. The stink bugs cruise over the field. In
+ * turn, the stink bug nearest to Seven holds still, pumps itself up, and lobs a stink bomb at the place of Seven.
+ * The bomb bursts there into a stink cloud that stays for some seconds. A hit lets it puff a small cloud, and a
+ * dead stink bug leaves a big cloud. All lengths are in field units, all times in seconds.
+ */
+export const STINKBUG = {
+  /** 25 % more than the first 32, as the figure (the user's wish). */
+  radius: 40,
+  /**
+   * 12 stones at level 1, or about 15 seconds in the gas. With 64 (8 stones), the bot shot all 4 stink bugs in
+   * 9 to 27 seconds: they were not tough.
+   */
+  hitPoints: 96,
+  /** The places of the stink bugs use this part of the width of the field. */
+  rowWidth: 0.75,
+  /** It flies in from the top edge to its place in this time. The stink bugs come one after the other. */
+  entrySeconds: 1.8,
+  entryGapSeconds: 0.5,
+  /**
+   * Its place moves slowly to the sides and up and down, each stink bug in its own rhythm. Every second stink bug
+   * has its place `rowGap` lower than the top.
+   */
+  cruiseX: 170,
+  cruiseY: 45,
+  rowGap: 110,
+  /** It flies to its place at this speed at most: it is heavy and slow. */
+  cruiseSpeed: 140,
+  /**
+   * The first bomb comes after this time. Then they drop in turn, so that each stink bug drops about one bomb in
+   * `bombEverySeconds`: with 4 stink bugs, one bomb each 1.5 seconds.
+   */
+  firstAttackSeconds: 2.5,
+  bombEverySeconds: 6,
+  /** After a bomb, a stink bug waits at least this time for its next bomb. */
+  restSeconds: 3.5,
+  /** It holds still, turns its head to Seven and pumps itself up. Its scent glands glow. */
+  chargeSeconds: 0.75,
+  /** After the bomb, it shakes for this time. */
+  releaseSeconds: 0.45,
+  /** The stink bomb flies in an arc and bursts at the place of Seven after this time. */
+  bombSeconds: 1,
+  /** The fall of the bomb in field units per second, per second. It gives the arc. */
+  bombGravity: 600,
+  bombRadius: 13,
+  /** The bomb bursts at least this far under the stink bug. */
+  lowestDrop: 120,
+  /** At each third of its hit points that it loses, it puffs a small cloud. */
+  puffs: 3,
+};
+
+/** One kind of stink cloud: its full radius and the length of its life. */
+export type CloudKind = { radius: number; seconds: number };
+
+/**
+ * The stink clouds. They hurt only Seven. All lengths are in field units, all times in seconds.
+ */
+export const STINK = {
+  /** The cloud of a stink bomb. */
+  bomb: { radius: 95, seconds: 7 } satisfies CloudKind,
+  /** The small cloud that a stink bug puffs when a hit takes a third of its hit points. */
+  puff: { radius: 60, seconds: 3.5 } satisfies CloudKind,
+  /** The big cloud that a dead stink bug leaves. */
+  death: { radius: 125, seconds: 6.5 } satisfies CloudKind,
+  /** A new cloud grows from a third of its radius to its full radius in this time. */
+  growSeconds: 0.4,
+  /** Over its life, it swells by this part of its radius. In the last `fadeSeconds`, it shrinks to nothing. */
+  swell: 0.15,
+  fadeSeconds: 1.2,
+  /** Stink is heavier than air: a cloud sinks at this speed and wanders this fast to the sides. */
+  sinkSpeed: 14,
+  wanderSpeed: 12,
+  /** Seven is in a cloud when his middle is nearer than this part of its radius plus his hit radius. */
+  harmPart: 0.8,
+  /** After this time in the clouds, Seven loses a spot. Out of the clouds, the time goes back at half the speed. */
+  hurtSeconds: 0.45,
+  recoverPart: 0.5,
+  /**
+   * The gas of Seven blows a cloud away: each puff in it pushes the cloud in its own direction with this
+   * acceleration, up to `pushMost`. The push gets slower by `pushDrag` per second. The citronella also breaks the
+   * stink: a cloud in the gas ages `gasAging` times as fast.
+   */
+  pushAccel: 900,
+  pushMost: 300,
+  pushDrag: 1.5,
+  gasAging: 3,
+};
+
+/**
+ * The wasp nest: a grey ball of paper that hangs from a twig at the top of the field. It has many hit points. About
+ * each 3 seconds, a wasp crawls out of the hole at its bottom, until the nest breaks. When it breaks, its wasps get
+ * angry. All lengths are in field units, all times in seconds.
+ */
+export const NEST = {
+  /** The figure is 1.3 times the size of its parts: the nest is a big target. */
+  radius: 58,
+  /**
+   * 50 stones at level 1 (about 10 seconds of fire), or about 60 seconds in the gas. The gas is weak against one
+   * hard enemy: the stones are the weapon for the nest. With 200 and 320, the bot broke the nest after 9 seconds,
+   * when only 2 wasps had come out.
+   */
+  hitPoints: 400,
+  /** The nests of a wave hang in a row that uses this part of the width of the field. */
+  rowWidth: 0.5,
+  /** It comes down from the top edge on its twig in this time. */
+  entrySeconds: 1.2,
+  /** A wasp crawls out of the hole this often. */
+  hatchEverySeconds: 3,
+  /** Before a wasp comes out, the nest swells and two eyes glow in its hole for this time: a warning. */
+  hatchSeconds: 0.6,
+  /** The nest waits while this many of its wasps live. Thus the swarm does not grow without end. */
+  mostWasps: 6,
+  /** The hole is this far under the middle of the nest. A new wasp starts there. */
+  holeDepth: 56,
+};
+
+/**
+ * The wasp: fast, yellow and black, with a thin waist and a sting. It swarms around its nest. In turn, one wasp buzzes
+ * (the warning) and then hunts Seven on a curve: it can only turn slowly, so a hook to the side makes it fly past.
+ * After the pass, it flies a loop back to the swarm. When its nest breaks, it gets angry: faster, and it attacks more
+ * often. All lengths are in field units, all times in seconds.
+ */
+export const WASP = {
+  radius: 19,
+  /** Two stones at level 1 (one from level 3), or about 1.8 seconds in the gas. */
+  hitPoints: 12,
+  /** It crawls out of the hole of its nest and drops this far in this time. */
+  emergeSeconds: 0.5,
+  emergeDrop: 34,
+  /** The swarm flies around the nest: on a ring of this radius, flat, a little under the nest. */
+  swarmRadius: 190,
+  swarmFlat: 0.45,
+  swarmDrop: 40,
+  /** The swarm turns slowly around the nest (radians per second), and each wasp darts this far around its place. */
+  swarmTurn: 0.35,
+  jitter: 14,
+  /** It flies to its place in the swarm with this speed at most. */
+  hoverSpeed: 380,
+  /**
+   * The first attack comes after this time. Then a wasp starts to buzz in each `attackEverySeconds`. With 1.3, a
+   * wasp hunted nearly all the time: the bot only dodged and broke no nest in 150 seconds.
+   */
+  firstAttackSeconds: 2.5,
+  attackEverySeconds: 2,
+  /** A wasp rests at least this long in the swarm before its next attack. */
+  restSeconds: 1,
+  /** At most this many wasps buzz or hunt at the same time. */
+  mostHunters: 2,
+  /** It buzzes, curls its back part and blinks: the warning. It turns to Seven but does not move. */
+  buzzSeconds: 0.5,
+  /**
+   * The hunt: it flies at this speed and turns to Seven by at most this angle per second. Its curve has a radius of
+   * about 210 units: a hook to the side makes it fly past.
+   */
+  huntSpeed: 540,
+  turnSpeed: 2.6,
+  /** The hunt ends when Seven is this far behind it (radians), or after this time. */
+  passAngle: 1.75,
+  huntSeconds: 1.8,
+  /**
+   * The loop back to the swarm: this speed, at most this time. While its flight points down (its direction up is
+   * less than `loopUp`), it turns away from Seven. Then it flies to its place.
+   */
+  loopSpeed: 460,
+  loopUp: 0.3,
+  loopSeconds: 3,
+  /** Its loop ends this near to its place in the swarm. Then it slows down. */
+  loopEnd: 70,
+  /**
+   * The edge of the field is a wall for a wasp: this near to an edge, on its way out, it turns back this many times
+   * as fast. It never flies more than `edgeOut` out of the field. Without the wall, its slow loop took it far out of
+   * the picture for a long time (the user's remark).
+   */
+  edgeTurn: 120,
+  edgeTurnSpeedUp: 3.5,
+  edgeOut: 30,
+  /** An angry wasp (its nest is gone) flies and turns this much faster, buzzes shorter and attacks more often. */
+  angrySpeedUp: 1.25,
+  angryBuzzSeconds: 0.32,
+  angryAttackEverySeconds: 1.1,
+  angryMostHunters: 3,
+};
+
 const BODIES: Record<EnemyKindName, EnemyBody> = {
   ant: ANT,
   mosquito: MOSQUITO,
@@ -241,6 +433,9 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   earwig: EARWIG,
   beetle: BEETLE,
   bombardier: BOMBARDIER,
+  stinkbug: STINKBUG,
+  nest: NEST,
+  wasp: WASP,
 };
 
 /** The size and the hit points of a kind of enemy. */

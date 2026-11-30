@@ -1,0 +1,327 @@
+import { NEST, WASP } from "../content/enemies.ts";
+import type { Wave } from "../content/waves.ts";
+import {
+  ABOVE_FIELD,
+  RETRY_SECONDS,
+  rowX,
+  setState,
+  ticksOf,
+  type Point,
+} from "./enemy-helpers.ts";
+import type { SimEvent } from "./events.ts";
+import { FIELD, TICK_SECONDS } from "./field.ts";
+import type { Enemy, GameState, Nest, Wasp } from "./state.ts";
+
+/**
+ * The wasps and their nests. A nest hangs from a twig at the top and lets a wasp out of its hole from time to time.
+ * The wasps swarm around their nest and hunt Seven on a curve, one after the other.
+ */
+
+/** The angle between two places on the ring of the swarm: the golden angle spreads the places evenly. */
+const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+
+/** Adds the nests of a wave to the list. They wait over the field and come down on their twigs. */
+export function addNests(wave: Wave, enemies: Enemy[]): void {
+  for (let slot = 0; slot < wave.nests; slot++) {
+    const { x } = nestPlaceOf(wave, slot);
+    enemies.push({
+      kind: "nest",
+      id: enemies.length + 1,
+      x,
+      y: ABOVE_FIELD,
+      prevX: x,
+      prevY: ABOVE_FIELD,
+      hitPoints: NEST.hitPoints,
+      state: "waiting",
+      stateTicks: 0,
+      delayTicks: 0,
+      gasTicks: 0,
+      slot,
+      hatched: 0,
+    });
+  }
+}
+
+/** The place where a nest hangs. */
+export function nestPlaceOf(wave: Wave, slot: number): Point {
+  return { x: rowX(wave.nests, NEST.rowWidth, slot), y: wave.nestTop };
+}
+
+/**
+ * Moves one nest for one tick. It comes down on its twig and hangs. From time to time, it swells, two eyes glow in its
+ * hole, and a wasp crawls out. While many of its wasps live, it waits.
+ */
+export function moveNest(state: GameState, nest: Nest, events: SimEvent[]): void {
+  const place = nestPlaceOf(state.wave, nest.slot);
+  switch (nest.state) {
+    case "waiting":
+      if (nest.stateTicks < nest.delayTicks) return;
+      setState(nest, "lowering");
+      return;
+    case "lowering": {
+      // Down from the top edge: fast at first, slow at the end, as on a branch that swings down.
+      const entryTicks = ticksOf(NEST.entrySeconds);
+      const rest = 1 - Math.min(nest.stateTicks / entryTicks, 1);
+      nest.y = ABOVE_FIELD + (place.y - ABOVE_FIELD) * (1 - rest * rest);
+      if (nest.stateTicks >= entryTicks) setState(nest, "hanging");
+      return;
+    }
+    case "hanging": {
+      const alive = state.enemies.filter(
+        (enemy) => enemy.kind === "wasp" && enemy.nestId === nest.id,
+      ).length;
+      const due = nest.stateTicks >= ticksOf(NEST.hatchEverySeconds - NEST.hatchSeconds);
+      if (due && alive < NEST.mostWasps && state.over === null) setState(nest, "hatching");
+      return;
+    }
+    case "hatching": {
+      if (nest.stateTicks < ticksOf(NEST.hatchSeconds)) return;
+      // The new wasp moves in this tick too: `moveEnemies()` reaches the end of the list after it.
+      const hole = { x: nest.x, y: nest.y - NEST.holeDepth };
+      // Its place in the swarm comes after the places of the wasps of the start.
+      state.enemies.push({
+        ...newWasp(state.nextId, nest.id, place, state.wave.wasps + nest.hatched),
+        x: hole.x,
+        y: hole.y,
+        prevX: hole.x,
+        prevY: hole.y,
+      });
+      state.nextId += 1;
+      nest.hatched += 1;
+      events.push({ type: "wasp-hatched", x: hole.x, y: hole.y });
+      setState(nest, "hanging");
+      return;
+    }
+  }
+}
+
+/** The wasps at the start of the game: they wait over the field and fly in to the swarm around their nest. */
+export function addWasps(wave: Wave, enemies: Enemy[]): void {
+  const nests = enemies.filter((enemy): enemy is Nest => enemy.kind === "nest");
+  for (let index = 0; index < wave.wasps; index++) {
+    const nest = nests[index % Math.max(nests.length, 1)];
+    // The nest still waits over the field: the swarm is around the place where it will hang.
+    const home = nest === undefined ? { x: 0, y: wave.nestTop } : nestPlaceOf(wave, nest.slot);
+    const x = home.x + (index % 2 === 0 ? -1 : 1) * (80 + 50 * index);
+    enemies.push({
+      ...newWasp(enemies.length + 1, nest?.id ?? 0, home, index),
+      x,
+      y: ABOVE_FIELD,
+      prevX: x,
+      prevY: ABOVE_FIELD,
+      state: "waiting",
+      delayTicks: ticksOf(0.3 + index * 0.35),
+    });
+  }
+}
+
+/**
+ * A new wasp of a nest, at the middle of its swarm. `slot` is its place on the ring of the swarm. A wasp with no nest
+ * has the nest id 0.
+ */
+export function newWasp(id: number, nestId: number, home: Point, slot: number): Wasp {
+  return {
+    kind: "wasp",
+    id,
+    x: home.x,
+    y: home.y,
+    prevX: home.x,
+    prevY: home.y,
+    hitPoints: WASP.hitPoints,
+    state: "emerging",
+    stateTicks: 0,
+    delayTicks: 0,
+    gasTicks: 0,
+    nestId,
+    homeX: home.x,
+    homeY: home.y,
+    slot,
+    angry: false,
+    // Its head points down, out of the hole.
+    aimX: 0,
+    aimY: -1,
+  };
+}
+
+/**
+ * The place of a wasp in the swarm at a tick. The swarm is a flat ring around the nest that turns slowly. Each wasp
+ * darts around its place in its own rhythm, as real wasps do.
+ */
+export function swarmPlaceOf(wasp: Wasp, tick: number): Point {
+  const time = tick * TICK_SECONDS;
+  const angle = wasp.slot * GOLDEN_ANGLE + time * WASP.swarmTurn;
+  // The places are on rings of different size: the swarm is a cloud, not a line.
+  const ring = WASP.swarmRadius * (0.7 + 0.3 * ((wasp.slot * 0.618034) % 1));
+  const dartX = Math.sin(time * 2.7 + wasp.id) + 0.4 * Math.sin(time * 6.1 + wasp.id * 1.3);
+  const dartY = Math.cos(time * 3.1 + wasp.id * 0.7) + 0.4 * Math.sin(time * 5.3 + wasp.id);
+  const most = FIELD.width / 2 - 60;
+  return {
+    x: Math.min(Math.max(wasp.homeX + Math.cos(angle) * ring + dartX * WASP.jitter, -most), most),
+    y: wasp.homeY - WASP.swarmDrop + Math.sin(angle) * ring * WASP.swarmFlat + dartY * WASP.jitter,
+  };
+}
+
+/** True while the wasp attacks: it buzzes, hunts, or flies its loop. Its direction is its flight then. */
+export function isHunting(enemy: Enemy): enemy is Wasp {
+  return (
+    enemy.kind === "wasp" &&
+    (enemy.state === "buzzing" || enemy.state === "hunting" || enemy.state === "looping")
+  );
+}
+
+/** An angry wasp is faster. */
+function speedUp(wasp: Wasp): number {
+  return wasp.angry ? WASP.angrySpeedUp : 1;
+}
+
+/**
+ * Turns the direction of the wasp to a point, by at most `most` radians. A wasp cannot turn on the spot: this is its
+ * weakness.
+ */
+function steer(wasp: Wasp, point: Point, most: number): void {
+  const now = Math.atan2(wasp.aimY, wasp.aimX);
+  const wanted = Math.atan2(point.y - wasp.y, point.x - wasp.x);
+  const gap = Math.atan2(Math.sin(wanted - now), Math.cos(wanted - now));
+  turn(wasp, Math.min(Math.max(gap, -most), most));
+}
+
+/** Turns the direction of the wasp by this angle (radians). A positive angle turns to the left. */
+function turn(wasp: Wasp, angle: number): void {
+  const next = Math.atan2(wasp.aimY, wasp.aimX) + angle;
+  wasp.aimX = Math.cos(next);
+  wasp.aimY = Math.sin(next);
+}
+
+/** Turns the head of the wasp straight to a point. */
+function face(wasp: Wasp, point: Point): void {
+  const dx = point.x - wasp.x;
+  const dy = point.y - wasp.y;
+  const length = Math.hypot(dx, dy);
+  if (length < 1) return;
+  wasp.aimX = dx / length;
+  wasp.aimY = dy / length;
+}
+
+/** Moves the wasp forward, in its direction. It never flies more than `WASP.edgeOut` out of the field. */
+function fly(wasp: Wasp, speed: number): void {
+  const mostX = FIELD.width / 2 + WASP.edgeOut;
+  const mostY = FIELD.height / 2 + WASP.edgeOut;
+  wasp.x = Math.min(Math.max(wasp.x + wasp.aimX * speed * TICK_SECONDS, -mostX), mostX);
+  wasp.y = Math.min(Math.max(wasp.y + wasp.aimY * speed * TICK_SECONDS, -mostY), mostY);
+}
+
+/** True if the wasp is out of the field, or near an edge on its way out. */
+function leavesField(wasp: Wasp): boolean {
+  const outX = Math.abs(wasp.x) > FIELD.width / 2;
+  const outY = Math.abs(wasp.y) > FIELD.height / 2;
+  const nearX = Math.abs(wasp.x) > FIELD.width / 2 - WASP.edgeTurn && wasp.aimX * wasp.x > 0;
+  const nearY = Math.abs(wasp.y) > FIELD.height / 2 - WASP.edgeTurn && wasp.aimY * wasp.y > 0;
+  return outX || outY || nearX || nearY;
+}
+
+/** Moves one wasp for one tick. */
+export function moveWasp(state: GameState, wasp: Wasp): void {
+  const { player } = state;
+  switch (wasp.state) {
+    case "waiting":
+      if (wasp.stateTicks < wasp.delayTicks) return;
+      setState(wasp, "hovering");
+      return;
+    case "emerging": {
+      // It crawls down out of the hole, head first.
+      wasp.y -= (WASP.emergeDrop / WASP.emergeSeconds) * TICK_SECONDS;
+      if (wasp.stateTicks >= ticksOf(WASP.emergeSeconds)) setState(wasp, "hovering");
+      return;
+    }
+    case "hovering": {
+      // It flies to its place in the swarm, with a limit on the speed. Thus it does not jump after its loop.
+      const place = swarmPlaceOf(wasp, state.tick);
+      const dx = place.x - wasp.x;
+      const dy = place.y - wasp.y;
+      const distance = Math.hypot(dx, dy);
+      const most = WASP.hoverSpeed * speedUp(wasp) * TICK_SECONDS;
+      const part = distance > most ? most / distance : 1;
+      wasp.x += dx * part;
+      wasp.y += dy * part;
+      // Its angry eyes stay on Seven.
+      face(wasp, player);
+      return;
+    }
+    case "buzzing": {
+      // It holds still and turns to Seven. After the end of the game, it does not attack.
+      face(wasp, player);
+      const buzz = wasp.angry ? WASP.angryBuzzSeconds : WASP.buzzSeconds;
+      if (wasp.stateTicks < ticksOf(buzz)) return;
+      setState(wasp, state.over === null ? "hunting" : "hovering");
+      return;
+    }
+    case "hunting": {
+      steer(wasp, player, WASP.turnSpeed * speedUp(wasp) * TICK_SECONDS);
+      fly(wasp, WASP.huntSpeed * speedUp(wasp));
+      // The pass: Seven is behind it. It cannot turn so far, so it flies on and makes a loop.
+      const toSeven = Math.atan2(player.y - wasp.y, player.x - wasp.x);
+      const heading = Math.atan2(wasp.aimY, wasp.aimX);
+      const behind = Math.abs(Math.atan2(Math.sin(toSeven - heading), Math.cos(toSeven - heading)));
+      // Over the edge of the field, the hunt ends too: the loop brings it back.
+      const out = Math.abs(wasp.x) > FIELD.width / 2 || Math.abs(wasp.y) > FIELD.height / 2;
+      if (out || behind > WASP.passAngle || wasp.stateTicks >= ticksOf(WASP.huntSeconds)) {
+        setState(wasp, "looping");
+      }
+      return;
+    }
+    case "looping": {
+      // A loop back to its place in the swarm. While it flies down, it turns away from Seven: the loop goes around
+      // him, not through him. Then it flies on a curve to its place. When it is near, it slows down and hovers again.
+      const place = swarmPlaceOf(wasp, state.tick);
+      const most = WASP.turnSpeed * speedUp(wasp) * TICK_SECONDS;
+      if (leavesField(wasp)) {
+        // The wall: near the edge, it turns back to the swarm much faster.
+        steer(wasp, place, most * WASP.edgeTurnSpeedUp);
+      } else if (wasp.aimY < WASP.loopUp) {
+        const side = wasp.aimX * (player.y - wasp.y) - wasp.aimY * (player.x - wasp.x);
+        turn(wasp, side > 0 ? -most : most);
+      } else {
+        steer(wasp, place, most);
+      }
+      fly(wasp, WASP.loopSpeed * speedUp(wasp));
+      const near = Math.hypot(place.x - wasp.x, place.y - wasp.y) < WASP.loopEnd;
+      if (near || wasp.stateTicks >= ticksOf(WASP.loopSeconds)) setState(wasp, "hovering");
+      return;
+    }
+  }
+}
+
+/**
+ * The wasps attack one after the other. When it is time, the wasp that rested longest in the swarm starts to buzz.
+ * Only a few wasps hunt at the same time. Angry wasps attack more often, and more of them at the same time.
+ */
+export function startWaspAttacks(state: GameState): void {
+  const { wave } = state;
+  if ((wave.wasps === 0 && wave.nests === 0) || state.over !== null) return;
+  const attack = state.waspAttack;
+  attack.ticks -= 1;
+  if (attack.ticks > 0) return;
+  const wasps = state.enemies.filter((enemy): enemy is Wasp => enemy.kind === "wasp");
+  const angry = wasps.some((wasp) => wasp.angry);
+  const hunters = wasps.filter(
+    (wasp) => wasp.state === "buzzing" || wasp.state === "hunting",
+  ).length;
+  let ready: Wasp | undefined;
+  for (const wasp of wasps) {
+    const rested = wasp.state === "hovering" && wasp.stateTicks >= ticksOf(WASP.restSeconds);
+    if (rested && wasp.stateTicks > (ready?.stateTicks ?? -1)) ready = wasp;
+  }
+  if (ready === undefined || hunters >= (angry ? WASP.angryMostHunters : WASP.mostHunters)) {
+    attack.ticks = ticksOf(RETRY_SECONDS);
+    return;
+  }
+  setState(ready, "buzzing");
+  attack.ticks = ticksOf(angry ? WASP.angryAttackEverySeconds : WASP.attackEverySeconds);
+}
+
+/** A nest broke: its wasps get angry. */
+export function enrageWasps(state: GameState, nestId: number): void {
+  for (const enemy of state.enemies) {
+    if (enemy.kind === "wasp" && enemy.nestId === nestId) enemy.angry = true;
+  }
+}

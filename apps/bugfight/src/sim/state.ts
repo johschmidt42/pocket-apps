@@ -1,6 +1,6 @@
-import { BEETLE, BOMBARDIER, EARWIG, MOSQUITO } from "../content/enemies.ts";
+import { BEETLE, BOMBARDIER, EARWIG, MOSQUITO, STINKBUG, WASP } from "../content/enemies.ts";
 import { PLAYER } from "../content/tuning.ts";
-import { SEED_SHOOTER, type WeaponName } from "../content/weapons.ts";
+import { SEED_SHOOTER, type PrimaryWeapon, type WeaponName } from "../content/weapons.ts";
 import { FIRST_WAVE, type Wave } from "../content/waves.ts";
 import { createEnemies } from "./enemies.ts";
 import { ticksOf } from "./enemy-helpers.ts";
@@ -24,8 +24,10 @@ export type Player = {
   spraying: boolean;
   /** The level of the fire power, from 1 to `MAX_LEVEL`. */
   level: number;
-  /** The weapon that Seven carries. */
+  /** The weapon that Seven carries: his primary weapon or the gas. */
   weapon: WeaponName;
+  /** The primary weapon that the player chose on the setup screen. */
+  primary: PrimaryWeapon;
   /** The stones in the drum of the "Kernspucker". */
   seeds: number;
   /** True after the drum was empty, until it is full again. */
@@ -34,6 +36,32 @@ export type Player = {
   shotTicks: number;
   /** The ticks since the last shot. */
   idleTicks: number;
+  /** The heat of the "Brennglas", from 0 (cool) to 1 (full). */
+  heat: number;
+  /** True after the lens was full of heat, until it is cool again. A locked lens does not burn. */
+  lensLocked: boolean;
+  /** True in a tick in which the lens burns. */
+  burning: boolean;
+  /** The seconds that Seven was in the stink clouds, from 0 to `STINK.hurtSeconds`. At the end, he loses a spot. */
+  stink: number;
+};
+
+/**
+ * The beam of the "Brennglas" in this tick: from the lens of Seven straight up, to the enemy that it burns or to the
+ * top of the field.
+ */
+export type Beam = {
+  x: number;
+  /** The start (the lens) and the end of the beam. */
+  fromY: number;
+  toY: number;
+  halfWidth: number;
+  /** The id of the enemy that the beam burns. `null` if the beam hits no enemy. */
+  target: number | null;
+  /** The heat of the spot, from 0 to 1. It grows while the beam stays on one enemy. */
+  focus: number;
+  /** The ticks until the next burn. */
+  burnTicks: number;
 };
 
 /** One small cloud of gas. */
@@ -215,8 +243,105 @@ export type Bombardier = EnemyBase & {
   aimY: number;
 };
 
+/** A stink bug. It cruises over the field and lobs stink bombs at Seven. */
+export type Stinkbug = EnemyBase & {
+  kind: "stinkbug";
+  /**
+   * - "waiting": over the field, before its start.
+   * - "entering": on the way from the top edge to its place.
+   * - "cruising": it flies slowly after its place, which moves.
+   * - "charging": it holds still, turns its head to Seven and pumps itself up.
+   * - "releasing": it lobbed its bomb and shakes.
+   */
+  state: "waiting" | "entering" | "cruising" | "charging" | "releasing";
+  /** Its place among the stink bugs, from 0 at the left. */
+  slot: number;
+  /** The direction of its head: a vector of length 1. The view turns the figure to it. */
+  aimX: number;
+  aimY: number;
+  /** It can drop its next bomb after this number of ticks. */
+  restTicks: number;
+};
+
+/** A stink bomb in its flight. It does not hurt. It bursts into a stink cloud at its target. */
+export type StinkBomb = {
+  x: number;
+  y: number;
+  prevX: number;
+  prevY: number;
+  /** The speed in field units per second. The bomb falls: `speedY` gets smaller. */
+  speedX: number;
+  speedY: number;
+  /** The place where it bursts, and the ticks until then. */
+  targetX: number;
+  targetY: number;
+  ticks: number;
+};
+
+/** A stink cloud. It sinks slowly, swells and fades. It hurts Seven when he stays in it. */
+export type Cloud = {
+  x: number;
+  y: number;
+  prevX: number;
+  prevY: number;
+  /** The push of the gas of Seven, in field units per second. It gets slower. */
+  pushX: number;
+  pushY: number;
+  /** The radius now, and the full radius of its kind. */
+  radius: number;
+  size: number;
+  /** The age and the length of the life, in ticks. */
+  age: number;
+  life: number;
+  /** A number from 0 to 1 that is different for each cloud. It gives the wander and the shape of the cloud. */
+  look: number;
+};
+
+/** A wasp nest. It hangs from a twig at the top of the field and lets a wasp out of its hole from time to time. */
+export type Nest = EnemyBase & {
+  kind: "nest";
+  /**
+   * - "waiting": over the field, before its start.
+   * - "lowering": it comes down from the top edge on its twig.
+   * - "hanging": at its place.
+   * - "hatching": it swells, and two eyes glow in its hole. At the end, a wasp crawls out.
+   */
+  state: "waiting" | "lowering" | "hanging" | "hatching";
+  /** Its place in the row of the nests, from 0 at the left. */
+  slot: number;
+  /** The number of wasps that came out of it. */
+  hatched: number;
+};
+
+/** A wasp. It swarms around its nest and hunts Seven on a curve. */
+export type Wasp = EnemyBase & {
+  kind: "wasp";
+  /**
+   * - "waiting": over the field, before its start.
+   * - "emerging": it crawls out of the hole of its nest.
+   * - "hovering": it flies to its place in the swarm and darts around it.
+   * - "buzzing": it holds still, buzzes and blinks, and turns to Seven. Then it hunts.
+   * - "hunting": it flies at Seven on a curve: it turns to him, but only slowly.
+   * - "looping": after the pass, it flies a loop back to the swarm.
+   */
+  state: "waiting" | "emerging" | "hovering" | "buzzing" | "hunting" | "looping";
+  /** The id of its nest, or 0 for a wasp with no nest. The wasp gets angry when its nest breaks. */
+  nestId: number;
+  /** The middle of its swarm: the place of its nest. */
+  homeX: number;
+  homeY: number;
+  /** Its place on the ring of the swarm. */
+  slot: number;
+  /** True after its nest broke: it is faster and attacks more often. */
+  angry: boolean;
+  /** The direction of its flight and of its head: a vector of length 1. The view turns the figure to it. */
+  aimX: number;
+  aimY: number;
+};
+
 /** One enemy of the wave. */
-export type Enemy = Ant | Mosquito | Caterpillar | Earwig | Beetle | Bombardier;
+export type Enemy =
+  Ant | Mosquito | Caterpillar | Earwig | Beetle | Bombardier | Stinkbug | Nest | Wasp;
 
 /** A burst of a caterpillar in this tick. */
 export type Blast = { x: number; y: number };
@@ -268,6 +393,8 @@ export type GameState = {
   player: Player;
   puffs: Puff[];
   seeds: Seed[];
+  /** The beam of the "Brennglas". `null` while it does not burn. */
+  beam: Beam | null;
   enemies: Enemy[];
   drops: Drop[];
   loot: Loot[];
@@ -283,6 +410,14 @@ export type GameState = {
   beetleAttack: { ticks: number; slot: number };
   /** The next shot of the bombardiers: after `ticks`, the bombardier at `slot` shoots (or the next one that can). */
   bombardierAttack: { ticks: number; slot: number };
+  /** The next stink bomb comes after this number of ticks. */
+  stinkbugAttack: number;
+  stinkBombs: StinkBomb[];
+  clouds: Cloud[];
+  /** The next attack of the wasps: after `ticks`, the wasp that rested longest in the swarm buzzes. */
+  waspAttack: { ticks: number };
+  /** The id of the next enemy that comes during the game: a wasp out of its nest. */
+  nextId: number;
   /** The bursts of caterpillars in this tick. `step()` empties the list at the start of each tick. */
   blasts: Blast[];
   /** `null` while the game runs. */
@@ -297,6 +432,7 @@ export const PLAYER_MARGIN = 28;
 
 /** The state at the start of a game: Seven is at the bottom center, and the enemies wait out of the field. */
 export function createState(seed = 1, wave: Wave = FIRST_WAVE): GameState {
+  const enemies = createEnemies(wave);
   return {
     tick: 0,
     seed,
@@ -311,15 +447,22 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE): GameState {
       tankLocked: false,
       spraying: false,
       level: 1,
+      // The "Kernspucker" is the default primary weapon (the user's wish).
       weapon: "seeds",
+      primary: "seeds",
       seeds: SEED_SHOOTER.seeds,
       drumLocked: false,
       shotTicks: 0,
       idleTicks: 0,
+      heat: 0,
+      lensLocked: false,
+      burning: false,
+      stink: 0,
     },
     puffs: [],
     seeds: [],
-    enemies: createEnemies(wave),
+    beam: null,
+    enemies,
     drops: [],
     loot: [],
     score: 0,
@@ -328,6 +471,11 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE): GameState {
     earwigAttack: { ticks: ticksOf(EARWIG.firstAttackSeconds), side: -1 },
     beetleAttack: { ticks: ticksOf(BEETLE.firstAttackSeconds), slot: 0 },
     bombardierAttack: { ticks: ticksOf(BOMBARDIER.firstAttackSeconds), slot: 0 },
+    stinkbugAttack: ticksOf(STINKBUG.firstAttackSeconds),
+    stinkBombs: [],
+    clouds: [],
+    waspAttack: { ticks: ticksOf(WASP.firstAttackSeconds) },
+    nextId: enemies.length + 1,
     blasts: [],
     over: null,
   };

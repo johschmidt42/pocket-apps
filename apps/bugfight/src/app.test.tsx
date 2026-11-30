@@ -89,7 +89,7 @@ describe("bugfight", () => {
     const { user } = setup();
     await startGame(user);
     expect(await lives(7)).toBeVisible();
-    // Seven starts with the "Kernspucker".
+    // Seven starts with the "Kernspucker", the default primary weapon.
     expect(screen.getByRole("img", { name: "Seeds: 24 of 24" })).toBeVisible();
     expect(screen.getByLabelText("Pollen: 0")).toBeVisible();
     expect(screen.queryByRole("heading", { name: "Bugfight" })).not.toBeInTheDocument();
@@ -143,16 +143,38 @@ describe("bugfight", () => {
     expect(await screen.findByRole("heading", { name: "Bugfight" })).toBeVisible();
   });
 
-  it("shows the tank of the gas after the key 2, and the stones again after the key 1", async () => {
+  it("shows the tank of the gas after the key 2, and the primary weapon again after the key 1", async () => {
     const { user } = setup();
     await startGame(user);
     await lives(7);
+    expect(screen.getByText("1 Seeds")).toBeVisible();
     await user.keyboard("2");
     expect(await screen.findByRole("progressbar", { name: "Tank pressure" })).toBeVisible();
-    expect(screen.queryByRole("img", { name: /^Seeds/ })).not.toBeInTheDocument();
     await user.keyboard("1");
     expect(await screen.findByRole("img", { name: "Seeds: 24 of 24" })).toBeVisible();
-    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+  });
+
+  it("lets the player choose the burning glass as the primary weapon on the setup screen", async () => {
+    const { user } = setup();
+    await user.click(await screen.findByRole("button", { name: "Start" }));
+    const choice = await screen.findByRole("radiogroup", { name: "Weapon" });
+    expect(choice).toBeVisible();
+    expect(screen.getByRole("radio", { name: "Seed Spitter" })).toBeChecked();
+    await user.click(screen.getByRole("radio", { name: "Burning Glass" }));
+    // A click on the weapon that is on keeps it.
+    await user.click(screen.getByRole("radio", { name: "Burning Glass" }));
+    expect(screen.getByRole("radio", { name: "Burning Glass" })).toBeChecked();
+    await user.click(screen.getByRole("button", { name: "Fight!" }));
+    expect(await screen.findByRole("progressbar", { name: "Lens heat" })).toHaveAttribute(
+      "aria-valuenow",
+      "0",
+    );
+    expect(screen.getByText("1 Lens")).toBeVisible();
+    expect(screen.queryByText(/Seeds/)).not.toBeInTheDocument();
+    await user.keyboard("2");
+    expect(await screen.findByRole("progressbar", { name: "Tank pressure" })).toBeVisible();
+    await user.keyboard("1");
+    expect(await screen.findByRole("progressbar", { name: "Lens heat" })).toBeVisible();
   });
 
   it("opens the debug panel with the key # and uses its tools", async () => {
@@ -271,6 +293,8 @@ describe("bugfight", () => {
     expect(panel).toHaveTextContent("Enemies6");
     await user.click(screen.getByRole("radio", { name: "Rhino Beetles" }));
     expect(panel).toHaveTextContent("Enemies3");
+    await user.click(screen.getByRole("radio", { name: "Stink Bugs" }));
+    expect(panel).toHaveTextContent("Enemies4");
     await user.click(screen.getByRole("radio", { name: "All" }));
     // A click on the choice that is on keeps it.
     await user.click(screen.getByRole("radio", { name: "All" }));

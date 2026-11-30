@@ -22,9 +22,11 @@ export function EnemyChoiceSwitch({
         earwigs: texts.enemyEarwigs,
         beetles: texts.enemyBeetles,
         bombardiers: texts.enemyBombardiers,
+        stinkbugs: texts.enemyStinkbugs,
+        wasps: texts.enemyWasps,
         all: texts.enemyAll,
       }}
-      columns={3}
+      columns={4}
       wide="all"
       value={enemies}
       onChange={onChange}

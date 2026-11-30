@@ -1,6 +1,6 @@
 import { Color } from "three";
 import { MUZZLE_Y } from "../content/tuning.ts";
-import type { EnemyKindName } from "../content/enemies.ts";
+import { STINK, type EnemyKindName } from "../content/enemies.ts";
 import { hasPlates } from "../sim/beetles.ts";
 import type { SimEvent } from "../sim/events.ts";
 import type { GameState } from "../sim/state.ts";
@@ -58,6 +58,29 @@ const BOMBARDIER_SPLINTERS: Burst = {
   ...ANT_SPLINTERS,
   colors: [new Color("#e0621c"), new Color("#1b2446"), new Color("#4a6aa8")],
 };
+/** The splinters of a dead stink bug: its marbled brown shield, its pale bands and its dark body. */
+const STINKBUG_SPLINTERS: Burst = {
+  ...ANT_SPLINTERS,
+  count: 16,
+  colors: [new Color("#8a6a3c"), new Color("#efe2bb"), new Color("#2a1d14")],
+};
+/** The splinters of a dead wasp: yellow and black, and bits of its amber wings. */
+const WASP_SPLINTERS: Burst = {
+  ...ANT_SPLINTERS,
+  colors: [new Color("#ffc61a"), new Color("#1c1a20"), new Color("#f7e6b4")],
+};
+/** The colors of the paper of a wasp nest: grey, light and dark. */
+const PAPER = [new Color("#b9b3a6"), new Color("#d3cdbf"), new Color("#8c8576")];
+/** A wasp nest breaks: a big burst of paper scraps that flutter down slowly. */
+const NEST_BURST: Burst = {
+  count: 70,
+  colors: PAPER,
+  slowest: 120,
+  fastest: 620,
+  size: 9,
+  seconds: 1.3,
+  fall: 260,
+};
 const SPLINTERS: Record<EnemyKindName, Burst> = {
   ant: ANT_SPLINTERS,
   mosquito: MOSQUITO_SPLINTERS,
@@ -65,6 +88,38 @@ const SPLINTERS: Record<EnemyKindName, Burst> = {
   earwig: EARWIG_SPLINTERS,
   beetle: BEETLE_SPLINTERS,
   bombardier: BOMBARDIER_SPLINTERS,
+  stinkbug: STINKBUG_SPLINTERS,
+  nest: NEST_BURST,
+  wasp: WASP_SPLINTERS,
+};
+/** A weapon hits a wasp nest: some scraps of paper fly off and flutter down. */
+const PAPER_SCRAPS: Burst = {
+  count: 4,
+  colors: PAPER,
+  slowest: 80,
+  fastest: 260,
+  size: 6,
+  seconds: 0.9,
+  fall: 300,
+};
+/** A wasp crawls out of its nest: a little dust of paper at the hole. */
+const HATCH_DUST: Burst = {
+  count: 8,
+  colors: PAPER,
+  slowest: 30,
+  fastest: 140,
+  size: 5,
+  seconds: 0.6,
+  fall: 120,
+};
+/** The nest broke, and its wasps get angry: red sparks fly from each of them. */
+const RAGE_SPARKS: Burst = {
+  count: 10,
+  colors: [glow("#ff5a2a"), glow("#ffb02a")],
+  slowest: 120,
+  fastest: 380,
+  size: 4,
+  seconds: 0.45,
 };
 /** The bang of a bombardier: a hot, bright puff of steam at the tip of its back part. */
 const BANG: Burst = {
@@ -170,6 +225,43 @@ const STEAM: Burst = {
   seconds: 0.6,
   fall: -220,
 };
+/** The stink of a stink bug: murky yellow-green and dark puffs that rise slowly and fade. */
+const STINK_PUFFS: Burst = {
+  count: 10,
+  colors: [new Color("#c9d145"), new Color("#8f9433"), new Color("#5e4d5c")],
+  slowest: 30,
+  fastest: 140,
+  size: 7,
+  seconds: 0.6,
+  fall: -120,
+};
+/** The trail of a stink bomb: small, dull puffs. */
+const BOMB_TRAIL: Burst = {
+  ...STINK_PUFFS,
+  count: 1,
+  slowest: 5,
+  fastest: 30,
+  size: 5,
+  seconds: 0.45,
+};
+/** Seven in the stink: green bubbles that rise from him. More of them, the longer he is in it. */
+const GAG: Burst = {
+  count: 1,
+  colors: [new Color("#c9d145"), new Color("#7d8a2a")],
+  slowest: 20,
+  fastest: 90,
+  size: 5,
+  seconds: 0.5,
+  fall: -260,
+};
+/** Puffs per second: of the trail of a bomb, of a stink bug that pumps itself up, and of Seven at most. */
+const TRAIL_PER_SECOND = 30;
+const CHARGE_PER_SECOND = 12;
+const GAG_PER_SECOND = 30;
+/** The scent glands of a stink bug are this far to the sides of its middle, and this far to its head. */
+const GLAND_SIDE = 15;
+const GLAND_AHEAD = 5;
+
 /**
  * An angry beetle puffs steam this many times per second. The jets start beside its head: this far in front of
  * its middle, and this far to each side.
@@ -178,9 +270,21 @@ const STEAM_PER_SECOND = 6;
 const STEAM_REACH = 20;
 const STEAM_SIDE = 26;
 
+/** An angry wasp leaves a trail of hot red sparks: this many small bursts per second. */
+const RAGE_TRAIL: Burst = {
+  count: 3,
+  colors: [glow("#ff4a1f"), glow("#ff9a2a")],
+  slowest: 20,
+  fastest: 110,
+  size: 4.5,
+  seconds: 0.4,
+};
+const RAGE_TRAIL_PER_SECOND = 12;
+
 /** The trauma of the screen: 0 is calm, 1 is the strongest shake. An event adds to it, and time takes from it. */
 const TRAUMA = {
   bang: 0.1,
+  nestBroke: 0.5,
   enemyDied: 0.14,
   armorBroke: 0.25,
   blast: 0.45,
@@ -191,10 +295,87 @@ const TRAUMA_PER_SECOND = 1.7;
 /** The longest move of the camera, in field units. */
 const SHAKE_UNITS = 16;
 
+/** A full lens puffs steam this many times per second, until it is cool. */
+const LENS_STEAM_PER_SECOND = 9;
+/** The steam of a full lens: a few light puffs that rise from the glass. */
+const LENS_STEAM: Burst = {
+  count: 2,
+  colors: [new Color("#f4f1ea"), new Color("#d9d4cc")],
+  slowest: 20,
+  fastest: 70,
+  size: 7,
+  seconds: 0.7,
+  fall: -140,
+};
+
+/**
+ * The number of puffs from `time` to `time + seconds`, at this rate per second. The count comes from the time, not
+ * from the frames: the same number per second at each frame rate.
+ */
+function puffsIn(time: number, seconds: number, perSecond: number): number {
+  return Math.floor((time + seconds) * perSecond) - Math.floor(time * perSecond);
+}
+
+/** The embers and the smoke at the hot spot of the beam, per second at full focus. */
+const BEAM_SPARKS_PER_SECOND = 36;
+/** The hot spot throws small glowing embers that fall. */
+const EMBERS: Burst = {
+  count: 1,
+  colors: [glow("#ffd36b"), glow("#ff8a2a"), glow("#fff1c4")],
+  slowest: 60,
+  fastest: 220,
+  size: 3,
+  seconds: 0.45,
+  fall: 520,
+};
+/** Thin dark smoke that rises from the hot spot. */
+const SMOKE: Burst = {
+  count: 1,
+  colors: [new Color("#5b524b"), new Color("#3d3631"), new Color("#7a6e62")],
+  slowest: 10,
+  fastest: 50,
+  size: 8,
+  seconds: 0.9,
+  fall: -160,
+};
+
+/**
+ * The hot spot of the beam burns: embers and smoke. More focus makes more of them.
+ */
+function burnBeam(state: GameState, particles: Particles, time: number, seconds: number): void {
+  const { beam } = state;
+  if (beam?.target == null) return;
+  const rate = BEAM_SPARKS_PER_SECOND * (0.3 + 0.7 * beam.focus);
+  const count = puffsIn(time, seconds, rate);
+  for (let index = 0; index < count; index++) {
+    particles.burst(beam.x, beam.toY, index % 3 === 0 ? SMOKE : EMBERS);
+  }
+}
+
 export function createEffects(seed: number): Effects {
   const particles = createParticles(seed);
   let trauma = 0;
   let time = 0;
+
+  /** The puffs of the stink: the trails of the bombs, the glands of stink bugs that pump themselves up, and Seven in a cloud. */
+  const emitStink = (state: GameState, seconds: number) => {
+    const trail = puffsIn(time, seconds, TRAIL_PER_SECOND);
+    for (const bomb of state.stinkBombs) {
+      for (let puff = 0; puff < trail; puff++) particles.burst(bomb.x, bomb.y, BOMB_TRAIL);
+    }
+    const charge = puffsIn(time, seconds, CHARGE_PER_SECOND);
+    for (const enemy of state.enemies) {
+      if (enemy.kind !== "stinkbug" || enemy.state !== "charging" || charge === 0) continue;
+      for (const side of [-1, 1]) {
+        const x = enemy.x + enemy.aimX * GLAND_AHEAD + enemy.aimY * side * GLAND_SIDE;
+        const y = enemy.y + enemy.aimY * GLAND_AHEAD - enemy.aimX * side * GLAND_SIDE;
+        particles.burst(x, y, { ...BOMB_TRAIL, count: charge });
+      }
+    }
+    const { player } = state;
+    const gag = puffsIn(time, seconds, (GAG_PER_SECOND * player.stink) / STINK.hurtSeconds);
+    if (gag > 0) particles.burst(player.x, player.y + 20, { ...GAG, count: gag });
+  };
 
   return {
     particles,
@@ -205,17 +386,31 @@ export function createEffects(seed: number): Effects {
           case "enemy-died":
             particles.burst(event.x, event.y, SPLINTERS[event.kind]);
             particles.burst(event.x, event.y, DEATH_SPARKS);
-            trauma += TRAUMA.enemyDied;
+            trauma += event.kind === "nest" ? TRAUMA.nestBroke : TRAUMA.enemyDied;
+            if (event.kind === "nest") {
+              for (const enemy of state.enemies) {
+                if (enemy.kind === "wasp" && enemy.angry) {
+                  particles.burst(enemy.x, enemy.y, RAGE_SPARKS);
+                }
+              }
+            }
             break;
           case "blast":
             particles.burst(event.x, event.y, BLAST_ACID);
             trauma += TRAUMA.blast;
             break;
           case "enemy-hit": {
+            // The beam of the "Brennglas" makes its own embers at its hot spot.
             const enemy = state.enemies.find((candidate) => candidate.id === event.id);
-            if (enemy !== undefined) particles.burst(enemy.x, enemy.y, HIT_SPARKS);
+            if (enemy !== undefined && state.beam?.target !== event.id) {
+              particles.burst(enemy.x, enemy.y, HIT_SPARKS);
+            }
+            if (enemy?.kind === "nest") particles.burst(enemy.x, enemy.y, PAPER_SCRAPS);
             break;
           }
+          case "wasp-hatched":
+            particles.burst(event.x, event.y, HATCH_DUST);
+            break;
           case "player-hit":
             particles.burst(player.x, player.y, PLAYER_BITS);
             trauma += TRAUMA.playerHit;
@@ -252,8 +447,25 @@ export function createEffects(seed: number): Effects {
           case "armor-hit":
             particles.burst(event.x, event.y, BOUNCE_SPARKS);
             break;
+          case "stink-bomb":
+            particles.burst(event.x, event.y, STINK_PUFFS);
+            trauma += TRAUMA.bang;
+            break;
+          case "stink-cloud":
+            // A bigger cloud makes a bigger splash.
+            particles.burst(event.x, event.y, {
+              ...STINK_PUFFS,
+              count: Math.round(event.radius / 5),
+              fastest: 60 + event.radius * 1.6,
+              size: 9,
+            });
+            break;
           case "seed-shot":
             particles.burst(player.x, player.y + MUZZLE_Y, MUZZLE_FLASH);
+            break;
+          case "lens-hot":
+            // The full lens hisses: a puff of steam comes off the hot glass.
+            particles.burst(player.x, player.y + MUZZLE_Y, { ...STEAM, count: 14, fastest: 200 });
             break;
           case "tank-empty":
           case "drum-empty":
@@ -264,8 +476,7 @@ export function createEffects(seed: number): Effects {
       trauma = Math.max(Math.min(trauma, 1) - TRAUMA_PER_SECOND * seconds, 0);
       // An angry beetle (without armor) puffs steam a few times per second, in two jets at the left and the
       // right of its head. The face with the red eyes stays free.
-      const puffs =
-        Math.floor((time + seconds) * STEAM_PER_SECOND) - Math.floor(time * STEAM_PER_SECOND);
+      const puffs = puffsIn(time, seconds, STEAM_PER_SECOND);
       if (puffs > 0) {
         for (const enemy of state.enemies) {
           if (enemy.kind !== "beetle" || hasPlates(enemy) || enemy.state === "waiting") continue;
@@ -274,6 +485,20 @@ export function createEffects(seed: number): Effects {
             const y = enemy.y + enemy.aimY * STEAM_REACH - enemy.aimX * side * STEAM_SIDE;
             particles.burst(x, y, STEAM);
           }
+        }
+      }
+      burnBeam(state, particles, time, seconds);
+      // A full lens steams until it is cool again.
+      const steams = puffsIn(time, seconds, LENS_STEAM_PER_SECOND);
+      if (steams > 0 && player.weapon === "lens" && player.lensLocked && state.over !== "lost") {
+        particles.burst(player.x, player.y + MUZZLE_Y, LENS_STEAM);
+      }
+      emitStink(state, seconds);
+      // An angry wasp (its nest is gone) leaves a trail of hot red sparks: the player sees its rage.
+      const sparks = puffsIn(time, seconds, RAGE_TRAIL_PER_SECOND);
+      if (sparks > 0) {
+        for (const enemy of state.enemies) {
+          if (enemy.kind === "wasp" && enemy.angry) particles.burst(enemy.x, enemy.y, RAGE_TRAIL);
         }
       }
       time += seconds;

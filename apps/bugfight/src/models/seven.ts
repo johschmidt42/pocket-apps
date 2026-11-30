@@ -18,13 +18,13 @@ const RED = "#e0241b";
 const BLACK = "#1b1b22";
 const BELLY = "#2a2a34";
 const WHITE = "#f6f1e4";
-const BRASS = "#d39a2f";
+export const BRASS = "#d39a2f";
 const LEATHER = "#6b4226";
 const GLASS = "#9fe3ff";
 const STEEL = "#aeb6c0";
 const DARK_STEEL = "#3a3a44";
 const TANK = "#f2c230";
-const GUNMETAL = "#4a4f5c";
+export const GUNMETAL = "#4a4f5c";
 const STONE = "#f3d39a";
 
 /** Seven has at most this number of barrels: one for each stone of a shot at the highest level. */
@@ -55,6 +55,70 @@ function coverSpot(name: string, x: number, y: number): Part {
     outline: false,
   };
 }
+
+/** The "Brennglas" of Seven. The setup screen shows it alone too (`armory.ts`). */
+export const LENS: Part = {
+  // The "Brennglas": a burning glass on a short brass arm in front of his head. Its glass looks up, to the
+  // camera and to the sun. The beam starts in the middle of the glass.
+  name: "lens",
+  at: [0, 27, 1],
+  shape: { kind: "cylinder", radius: 1.4, length: 10 },
+  shapeAt: [0, 5, 0],
+  color: BRASS,
+  parts: [
+    {
+      name: "lens-ring",
+      at: [0, 19, 1],
+      shape: { kind: "torus", radius: 8, tube: 1.4 },
+      color: BRASS,
+      parts: [
+        {
+          name: "lens-glass",
+          shape: { kind: "sphere", size: [7.4, 7.4, 1.6] },
+          color: GLASS,
+          outline: false,
+        },
+        {
+          // A white glint on the glass.
+          name: "lens-glint",
+          at: [-3, 3, 1.4],
+          shape: { kind: "sphere", size: [1.8, 1.8, 0.4] },
+          color: WHITE,
+          outline: false,
+        },
+      ],
+    },
+  ],
+};
+
+/** The drum of the "Kernspucker" of Seven. The setup screen shows it alone too (`armory.ts`). */
+export const DRUM: Part = {
+  // The drum of the "Kernspucker": a revolver drum that lies on his back, with its cherry stones.
+  // Seven carries the tank or the drum. Thus the player sees his weapon at once.
+  name: "drum",
+  at: [0, -9, 12],
+  shape: { kind: "cylinder", radius: 9, length: 6 },
+  // The round side of the drum looks up, to the camera.
+  shapeTurn: [Math.PI / 2, 0, 0],
+  color: GUNMETAL,
+  parts: [
+    ...Array.from({ length: STONES }, (_, index): Part => {
+      const outer = index < OUTER_STONES;
+      const ring = outer ? OUTER_STONES : STONES - OUTER_STONES;
+      const angle = ((outer ? index : index - OUTER_STONES) / ring) * 2 * Math.PI;
+      const distance = outer ? 6.2 : 2.6;
+      // The stones of one ring lie side by side. More stones are smaller stones.
+      const size = Math.min(outer ? 1.9 : 1.6, ((Math.PI * distance) / ring) * 0.85);
+      return {
+        name: `seed-${String(index + 1)}`,
+        at: [Math.sin(angle) * distance, Math.cos(angle) * distance, 3.2],
+        shape: { kind: "sphere", size: [size, size, Math.min(size, 1.4)] },
+        color: STONE,
+        outline: false,
+      };
+    }),
+  ],
+};
 
 const root: Part = {
   name: "body",
@@ -197,33 +261,8 @@ const root: Part = {
         },
       ],
     },
-    {
-      // The drum of the "Kernspucker": a revolver drum that lies on his back, with its cherry stones.
-      // Seven carries the tank or the drum. Thus the player sees his weapon at once.
-      name: "drum",
-      at: [0, -9, 12],
-      shape: { kind: "cylinder", radius: 9, length: 6 },
-      // The round side of the drum looks up, to the camera.
-      shapeTurn: [Math.PI / 2, 0, 0],
-      color: GUNMETAL,
-      parts: [
-        ...Array.from({ length: STONES }, (_, index): Part => {
-          const outer = index < OUTER_STONES;
-          const ring = outer ? OUTER_STONES : STONES - OUTER_STONES;
-          const angle = ((outer ? index : index - OUTER_STONES) / ring) * 2 * Math.PI;
-          const distance = outer ? 6.2 : 2.6;
-          // The stones of one ring lie side by side. More stones are smaller stones.
-          const size = Math.min(outer ? 1.9 : 1.6, ((Math.PI * distance) / ring) * 0.85);
-          return {
-            name: `seed-${String(index + 1)}`,
-            at: [Math.sin(angle) * distance, Math.cos(angle) * distance, 3.2],
-            shape: { kind: "sphere", size: [size, size, Math.min(size, 1.4)] },
-            color: STONE,
-            outline: false,
-          };
-        }),
-      ],
-    },
+    LENS,
+    DRUM,
     {
       // The barrels of the "Kernspucker". Seven has one barrel for each stone of a shot: one at first,
       // up to four at the highest level. A barrel is longer and thicker than the spray nozzle.
@@ -388,12 +427,23 @@ function spots(left: number, popTime: number | null): Pose {
   return pose;
 }
 
-/** Shows the weapon that Seven carries and hides the other one. The drum shows the stones that are left. */
+/** Shows the weapon that Seven carries and hides the others. The drum shows the stones that are left. */
 function gear(input: FigureInput): Pose {
   const level = input.level ?? 1;
+  if (input.weapon === "lens") {
+    // The glass gets a little larger with each level: the beam is wider and hotter.
+    return {
+      tank: { grow: 0 },
+      nozzle: { grow: 0 },
+      drum: { grow: 0 },
+      barrel: { grow: 0 },
+      "lens-ring": { grow: 1 + 0.04 * (level - 1) },
+    };
+  }
   if (input.weapon !== "seeds") {
     // The spray head gets wider with each level: more streams of gas come out of it.
     return {
+      lens: { grow: 0 },
       drum: { grow: 0 },
       barrel: { grow: 0 },
       "nozzle-tip": { grow: [1 + 0.12 * (level - 1), 1, 1] },
@@ -405,6 +455,7 @@ function gear(input: FigureInput): Pose {
   const shown = Math.ceil((ammo / full) * STONES);
   // The drum turns a little with each shot.
   const pose: Pose = {
+    lens: { grow: 0 },
     tank: { grow: 0 },
     nozzle: { grow: 0 },
     drum: { turn: [0, 0, (-(ammo / full) * STONES * 2 * Math.PI) / OUTER_STONES] },

@@ -52,7 +52,10 @@ test.describe("attraktor", () => {
     const viewport = page.viewportSize();
     await expect.poll(async () => (await picture.boundingBox())?.height).toBe(viewport?.height);
     await page.getByRole("button", { name: "Vollbild beenden" }).click();
-    await expect(page.getByRole("button", { name: "Vollbild beenden" })).toHaveCount(0);
+    // The end of the full screen draws the picture again too, at the old size.
+    await expect(page.getByRole("button", { name: "Vollbild beenden" })).toHaveCount(0, {
+      timeout: 20_000,
+    });
 
     await page.getByRole("radio", { name: "Schwerkraft" }).click();
     await expect(page.getByText(/Die Maus zieht an den Punkten/)).toBeVisible();

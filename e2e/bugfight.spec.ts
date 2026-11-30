@@ -8,7 +8,7 @@ test.describe("bugfight", () => {
   // Each test draws a game with WebGL in software. Two games at the same time are too much for a CI computer.
   test.describe.configure({ mode: "serial" });
 
-  test("starts a game, uses both weapons, pauses and goes back to the title", async ({
+  test("starts a game, uses the burning glass and the gas, pauses and goes back to the title", async ({
     page,
     pageErrors,
   }) => {
@@ -22,9 +22,12 @@ test.describe("bugfight", () => {
     await expect(page.getByRole("heading", { level: 2, name: "Bugfight" })).toBeVisible();
     await expect(page.locator("canvas")).toBeVisible();
 
-    // "Start" opens the setup of the next game: the location and the enemies. "Fight!" starts the game.
+    // "Start" opens the setup of the next game: the location, the weapon and the enemies. "Fight!" starts the game.
     await page.getByRole("button", { name: "Start" }).click();
     await expect(page.getByRole("radiogroup", { name: "Location" })).toBeVisible();
+    // The "Kernspucker" is the default primary weapon. This test takes the burning glass.
+    await expect(page.getByRole("radio", { name: "Seed Spitter" })).toBeChecked();
+    await page.getByRole("radio", { name: "Burning Glass" }).click();
     // The garden is the first location. A click on another location paints its background at once.
     // The test paints each location one time: a painter with an error shows as a page error at the end.
     // This game is in the garden at night, the game of the next test is in the garden.
@@ -38,12 +41,11 @@ test.describe("bugfight", () => {
     await expect(page.getByRole("heading", { level: 2, name: "Bugfight" })).toHaveCount(0);
     await expect(page.getByLabel("Pollen: 0")).toBeVisible();
 
-    // Seven starts with the "Kernspucker". The space key shoots: the drum loses stones.
-    await expect(page.getByRole("img", { name: "Seeds: 24 of 24" })).toBeVisible();
+    // Seven starts with the "Brennglas" now. The space key burns: the lens gets hot.
+    const heat = page.getByRole("progressbar", { name: "Lens heat" });
+    await expect(heat).toHaveAttribute("aria-valuenow", "0");
     await page.keyboard.down("Space");
-    await expect(page.getByRole("img", { name: "Seeds: 24 of 24" })).toHaveCount(0, {
-      timeout: 30_000,
-    });
+    await expect(heat).not.toHaveAttribute("aria-valuenow", "0", { timeout: 30_000 });
     await page.keyboard.up("Space");
 
     // The key 2 changes to the gas spray. The display shows the tank, and spraying uses its pressure.

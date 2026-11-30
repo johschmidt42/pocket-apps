@@ -16,6 +16,8 @@ function play(
   wave: Wave = FIRST_WAVE,
 ) {
   const state = createState(seed, wave);
+  // The game starts with the weapon. With the gas, the primary weapon is the burning glass.
+  state.player.primary = weapon === "spray" ? "lens" : weapon;
   state.player.weapon = weapon;
   while (state.over === null && state.tick < mostSeconds * TICKS_PER_SECOND) {
     step(state, input(state));
@@ -23,7 +25,7 @@ function play(
   return { state, seconds: state.tick / TICKS_PER_SECOND };
 }
 
-const GAMES = (["seeds", "spray"] satisfies WeaponName[]).flatMap((weapon) =>
+const GAMES = (["lens", "seeds", "spray"] satisfies WeaponName[]).flatMap((weapon) =>
   [1, 2, 3, 4, 5].map((seed) => ({ weapon, seed })),
 );
 
@@ -36,7 +38,7 @@ test.each(GAMES)("the bot wins the first wave with $weapon (seed $seed)", ({ wea
   expect(seconds).toBeLessThan(120);
 });
 
-const WEAPON_SEEDS = (["seeds", "spray"] satisfies WeaponName[]).flatMap((weapon) =>
+const WEAPON_SEEDS = (["lens", "seeds", "spray"] satisfies WeaponName[]).flatMap((weapon) =>
   [1, 2, 3].map((seed) => ({ weapon, seed })),
 );
 
@@ -94,6 +96,33 @@ test.each(WEAPON_SEEDS)(
     expect(seconds).toBeLessThan(120);
   },
 );
+
+test.each(WEAPON_SEEDS)(
+  "the bot wins against the stink bugs with $weapon (seed $seed) and keeps out of the stink clouds",
+  ({ weapon, seed }) => {
+    const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.stinkbugs);
+    expect(state.over).toBe("won");
+    expect(state.player.spots).toBe(7);
+    expect(seconds).toBeGreaterThan(8);
+    expect(seconds).toBeLessThan(120);
+  },
+);
+
+test.each(WEAPON_SEEDS)(
+  "the bot wins against the wasps with $weapon (seed $seed): it breaks the nest and gets away from each hunting wasp",
+  ({ weapon, seed }) => {
+    const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.wasps);
+    expect(state.over).toBe("won");
+    expect(state.player.spots).toBeGreaterThan(4);
+    expect(seconds).toBeGreaterThan(5);
+    expect(seconds).toBeLessThan(120);
+  },
+);
+
+test("a player that does nothing loses against the stink bugs: the clouds take his spots", () => {
+  const { state } = play(1, () => NO_INPUT, 300, "seeds", WAVES.stinkbugs);
+  expect(state.over).toBe("lost");
+});
 
 test.each(WEAPON_SEEDS)(
   "the bot wins against all enemies with $weapon (seed $seed)",

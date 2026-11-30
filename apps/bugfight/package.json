@@ -1,9 +1,9 @@
 {
   "name": "bugfight",
-  "version": "13.0.0",
+  "version": "14.0.0",
   "private": true,
   "type": "module",
-  "description": "Ein Marienkäfer mit Fliegerbrille gegen Flugameisen, Stechmücken, explosive Raupen, gepanzerte Ohrwürmer, Nashornkäfer und Bombardierkäfer. Ein Shoot 'em up für den PC.",
+  "description": "Ein Marienkäfer mit Fliegerbrille gegen Flugameisen, Stechmücken, explosive Raupen, gepanzerte Ohrwürmer, Nashornkäfer, Bombardierkäfer, Stinkwanzen und Wespen. Ein Shoot 'em up für den PC.",
   "pocketApp": {
     "title": "Bugfight",
     "emoji": "🐞",

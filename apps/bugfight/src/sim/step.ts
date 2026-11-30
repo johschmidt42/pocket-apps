@@ -3,11 +3,13 @@ import { moveDrops, moveEnemies } from "./enemies.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD } from "./field.ts";
 import { movePuffs, spray } from "./gas.ts";
-import { blastHits, checkWon, gasHits, playerHits, seedHits } from "./hits.ts";
+import { beamHits, blastHits, checkWon, gasHits, playerHits, seedHits } from "./hits.ts";
+import { heatLens } from "./lens.ts";
 import type { Input } from "./input.ts";
 import { moveLoot } from "./loot.ts";
 import { moveSeeds, shoot } from "./seeds.ts";
 import { PLAYER_MARGIN, type GameState } from "./state.ts";
+import { moveStink } from "./stink.ts";
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
@@ -26,8 +28,9 @@ export function step(state: GameState, input: Input): SimEvent[] {
     const maxY = FIELD.height / 2 - PLAYER_MARGIN;
     player.x = clamp(player.x + input.moveX, -maxX, maxX);
     player.y = clamp(player.y + input.moveY, -maxY, maxY);
-    if (input.weapon === "next") player.weapon = nextWeapon(player.weapon);
-    else if (input.weapon !== null) player.weapon = input.weapon;
+    if (input.weapon === "next") player.weapon = nextWeapon(player.weapon, player.primary);
+    if (input.weapon === "primary") player.weapon = player.primary;
+    if (input.weapon === "spray") player.weapon = "spray";
   }
   movePuffs(state);
   moveSeeds(state);
@@ -35,10 +38,13 @@ export function step(state: GameState, input: Input): SimEvent[] {
   const fires = alive && input.fire;
   spray(state, fires && player.weapon === "spray", events);
   shoot(state, fires && player.weapon === "seeds", events);
+  heatLens(state, fires && player.weapon === "lens", events);
   moveEnemies(state, events);
   moveDrops(state);
+  moveStink(state, events);
   gasHits(state, events);
   seedHits(state, events);
+  beamHits(state, events);
   blastHits(state, events);
   checkWon(state, events);
   moveLoot(state, events);

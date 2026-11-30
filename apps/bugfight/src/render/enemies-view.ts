@@ -1,4 +1,5 @@
 import { Group } from "three";
+import { NEST } from "../content/enemies.ts";
 import { ENEMY_FIGURES, SEEN_FROM_ABOVE } from "../models/figures.ts";
 import { clamp } from "../models/pose.ts";
 import { platesOf } from "../sim/beetles.ts";
@@ -7,7 +8,19 @@ import { isArmored } from "../sim/earwigs.ts";
 import { attacksInLine } from "../sim/enemy-helpers.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { TICKS_PER_SECOND } from "../sim/field.ts";
-import type { Ant, Beetle, Bombardier, Earwig, Enemy, GameState, Mosquito } from "../sim/state.ts";
+import type {
+  Ant,
+  Beetle,
+  Bombardier,
+  Earwig,
+  Enemy,
+  GameState,
+  Mosquito,
+  Stinkbug,
+  Nest,
+  Wasp,
+} from "../sim/state.ts";
+import { isHunting } from "../sim/wasps.ts";
 import { createFigureView, type FigureView } from "./figure-view.ts";
 
 /** The pictures of all enemies. */
@@ -60,6 +73,27 @@ const BOMBARDIER_MOTION: Record<Bombardier["state"], string> = {
   aiming: "aim",
   recoiling: "recoil",
 };
+const STINKBUG_MOTION: Record<Stinkbug["state"], string> = {
+  waiting: "hover",
+  entering: "hover",
+  cruising: "hover",
+  charging: "charge",
+  releasing: "release",
+};
+const NEST_MOTION: Record<Nest["state"], string> = {
+  waiting: "hang",
+  lowering: "hang",
+  hanging: "hang",
+  hatching: "hatch",
+};
+const WASP_MOTION: Record<Wasp["state"], string> = {
+  waiting: "hover",
+  emerging: "emerge",
+  hovering: "hover",
+  buzzing: "buzz",
+  hunting: "hunt",
+  looping: "hunt",
+};
 /** These motions show an attack. A hit in the gas must not hide them. */
 const ATTACK_MOTIONS = new Set([
   "spit",
@@ -72,6 +106,12 @@ const ATTACK_MOTIONS = new Set([
   "sweep",
   "ram",
   "recoil",
+  "charge",
+  "release",
+  "hatch",
+  "emerge",
+  "buzz",
+  "hunt",
 ]);
 /**
  * An enemy that the player sees from above turns to its direction with this speed, in radians per second.
@@ -79,7 +119,7 @@ const ATTACK_MOTIONS = new Set([
  */
 const TURN_SPEED = 9;
 /** The enemies that the player sees from above. The view turns them to their direction. */
-type SeenFromAbove = Mosquito | Earwig | Beetle | Bombardier;
+type SeenFromAbove = Mosquito | Earwig | Beetle | Bombardier | Stinkbug | Wasp;
 const isSeenFromAbove = (enemy: Enemy): enemy is SeenFromAbove =>
   SEEN_FROM_ABOVE.includes(enemy.kind);
 /** True if the enemy is in an attack. Then its direction is fixed, and the view shows it at once. */
@@ -93,6 +133,12 @@ function attacks(enemy: SeenFromAbove): boolean {
     case "mosquito":
     case "beetle":
       return attacksInLine(enemy);
+    case "stinkbug":
+      // It turns to Seven with the normal speed: a heavy bug.
+      return false;
+    case "wasp":
+      // Its direction is its flight: the figure follows its curve at once.
+      return isHunting(enemy);
   }
 }
 /** The motion "spit" can start in this number of ticks after the sim began the spit. */
@@ -121,6 +167,12 @@ function motionOf(enemy: Enemy): string {
       return BEETLE_MOTION[enemy.state];
     case "bombardier":
       return BOMBARDIER_MOTION[enemy.state];
+    case "stinkbug":
+      return STINKBUG_MOTION[enemy.state];
+    case "nest":
+      return NEST_MOTION[enemy.state];
+    case "wasp":
+      return WASP_MOTION[enemy.state];
   }
 }
 
@@ -203,6 +255,8 @@ export function createEnemiesView(): EnemiesView {
           ],
           spots: 0,
           ...(enemy.kind === "beetle" ? { plates: platesOf(enemy) } : {}),
+          ...(enemy.kind === "nest" ? { wear: 1 - enemy.hitPoints / NEST.hitPoints } : {}),
+          ...(enemy.kind === "wasp" ? { angry: enemy.angry } : {}),
         });
         place(
           figure,
@@ -221,8 +275,8 @@ export function createEnemiesView(): EnemiesView {
         }
         // The figure stays where it died, in its direction.
         const { x, y, z } = entry.figure.object.position;
-        // A beetle dies only without its armor: its plates do not come back.
-        entry.figure.update(seconds, { lean: [0, 0], look: [0, 0], spots: 0, plates: 0 });
+        // A beetle dies only without its armor: its plates do not come back. A nest dies with all its cracks.
+        entry.figure.update(seconds, { lean: [0, 0], look: [0, 0], spots: 0, plates: 0, wear: 1 });
         entry.figure.object.position.set(x, y, z);
         entry.figure.object.rotation.z = entry.heading;
         return true;

@@ -11,7 +11,7 @@ import type {
   ShaderMaterial,
 } from "three";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { BEETLE, type EnemyKindName } from "../content/enemies.ts";
+import { BEETLE, NEST, type EnemyKindName } from "../content/enemies.ts";
 import type { SceneName } from "../content/scenes.ts";
 import { WAVES } from "../content/waves.ts";
 import { createBot } from "../sim/bot.ts";
@@ -26,6 +26,9 @@ import {
   type Earwig,
   type GameState,
   type Mosquito,
+  type Stinkbug,
+  type Nest,
+  type Wasp,
 } from "../sim/state.ts";
 import { ant } from "../models/ant.ts";
 import { beetle } from "../models/beetle.ts";
@@ -162,6 +165,9 @@ function show(view: View, state: GameState, seconds: number, events: SimEvent[] 
     view.update(state, { seconds: 0.05, alpha: 1, events: [], hitAreas: false });
   }
 }
+
+/** A broken nest throws more paper scraps than this. */
+const NEST_PAPER = 50;
 
 /** The figures in the scene: each figure has a top part with the name "body". */
 const figures = (scene: Scene) => scene.getObjectsByProperty("name", "body");
@@ -466,16 +472,24 @@ describe("the picture of the game", () => {
     expect(figure.position.x).toBeCloseTo(120, 0);
     expect(figure.position.y).toBeCloseTo(-80, 0);
     expect(figure.getObjectByName("spot-center")!.scale.x).toBe(1);
-    // Seven starts with the drum of the "Kernspucker".
+    // Seven starts with the drum of the "Kernspucker" on his back, the default primary weapon.
     expect(figure.getObjectByName("drum")!.scale.x).toBe(1);
+    expect(figure.getObjectByName("lens")!.scale.x).toBe(0);
     expect(figure.getObjectByName("tank")!.scale.x).toBe(0);
 
-    // The other weapon shows on his back, and a lost spot is gone.
+    // The "Brennglas" in front of his head.
+    state.player.weapon = "lens";
+    show(view, state, 0.1);
+    expect(figure.getObjectByName("lens")!.scale.x).toBe(1);
+    expect(figure.getObjectByName("drum")!.scale.x).toBe(0);
+
+    // The gas tank shows on his back, and a lost spot is gone.
     state.player.weapon = "spray";
     state.player.spots = 6;
     show(view, state, 0.1);
     expect(figure.getObjectByName("tank")!.scale.x).toBe(1);
     expect(figure.getObjectByName("drum")!.scale.x).toBe(0);
+    expect(figure.getObjectByName("lens")!.scale.x).toBe(0);
     expect(figure.getObjectByName("spot-right-3")!.scale.x).toBe(0);
   });
 
@@ -677,6 +691,143 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
+  it("shows the stink clouds and bombs, the puffs of the stink, and a stink bug with its head to Seven", () => {
+    const { view, scene } = createView();
+    const state = createState(1, WAVES.stinkbugs);
+    const bug = state.enemies.find((enemy): enemy is Stinkbug => enemy.kind === "stinkbug")!;
+    state.enemies = [bug];
+    bug.state = "charging";
+    bug.x = 0;
+    bug.y = 200;
+    bug.aimX = 0;
+    bug.aimY = -1;
+    state.clouds.push({
+      x: 100,
+      y: -100,
+      prevX: 100,
+      prevY: -100,
+      pushX: 0,
+      pushY: 0,
+      radius: 90,
+      size: 95,
+      age: 100,
+      life: 840,
+      look: 0.3,
+    });
+    state.stinkBombs.push({
+      x: 0,
+      y: 100,
+      prevX: 0,
+      prevY: 110,
+      speedX: 0,
+      speedY: -200,
+      targetX: 0,
+      targetY: -200,
+      ticks: 60,
+    });
+    // Seven is in the stink: green bubbles rise from him.
+    state.player.stink = 0.3;
+    view.update(state, {
+      seconds: 0.05,
+      alpha: 1,
+      events: [
+        { type: "stink-bomb", x: 0, y: 200 },
+        { type: "stink-cloud", x: 100, y: -100, radius: 95 },
+      ],
+      hitAreas: true,
+    });
+    show(view, state, 0.5);
+    const stink = instanced(scene, "stink");
+    // One cloud and one bomb, the cloud first: the bomb is on top of it.
+    expect(stink.count).toBe(2);
+    expect(stink.geometry.getAttribute("stink").getZ(1)).toBe(1);
+    expect(stink.position.z).toBeLessThan(0);
+    expect(instanced(scene, "fade").count).toBeGreaterThan(20);
+    // The stink bug looks down, at Seven: its head (+y of the figure) points down.
+    const figure = figures(scene).find((one) => one.getObjectByName("scutellum"))!;
+    expect(Math.cos(figure.rotation.z)).toBeCloseTo(-1, 1);
+    bug.state = "releasing";
+    show(view, state, 0.2);
+
+    // Without stink, the picture shows none.
+    state.clouds = [];
+    state.stinkBombs = [];
+    state.player.stink = 0;
+    show(view, state, 1);
+    expect(stink.count).toBe(0);
+    view.dispose();
+  });
+
+  it("shows cracks on a hurt wasp nest, swings it on a hit, and bursts it in paper", () => {
+    const { view, scene } = createView();
+    const state = createState(1, WAVES.wasps);
+    state.player.immortal = true;
+    for (let tick = 0; tick < 300; tick++) step(state, NO_INPUT);
+    const nest = state.enemies.find((enemy): enemy is Nest => enemy.kind === "nest")!;
+    const wasp = state.enemies.find((enemy): enemy is Wasp => enemy.kind === "wasp")!;
+    state.enemies = [nest, wasp];
+    show(view, state, 0.5);
+    const figure = figures(scene).find((one) => one.getObjectByName("rim"))!;
+    const crack = figure.getObjectByName("crack-1")!;
+    expect(crack.scale.y).toBeLessThan(0.01);
+
+    // A hurt nest shows cracks. A hit throws paper and swings the ball on its twig.
+    nest.hitPoints = NEST.hitPoints * 0.2;
+    show(view, state, 0.05, [{ type: "enemy-hit", id: nest.id }]);
+    expect(instanced(scene, "fade").count).toBeGreaterThan(5);
+    show(view, state, 0.2);
+    expect(crack.scale.y).toBeGreaterThan(0.5);
+    expect(Math.abs(figure.getObjectByName("swing")!.rotation.z)).toBeGreaterThan(0.05);
+
+    // Before a wasp comes out, two eyes glow in the hole. A new wasp makes dust at the hole.
+    const peek = figure.getObjectByName("peek-right")!;
+    expect(peek.scale.x).toBeLessThan(0.01);
+    nest.state = "hatching";
+    nest.stateTicks = 0;
+    show(view, state, 0.4, [{ type: "wasp-hatched", x: nest.x, y: nest.y - NEST.holeDepth }]);
+    expect(peek.scale.x).toBeGreaterThan(0.5);
+
+    // The nest breaks: a big burst of paper, and its angry wasp glows red and throws red sparks.
+    show(view, state, 2);
+    wasp.angry = true;
+    state.enemies = [wasp];
+    show(view, state, 0.05, [
+      { type: "enemy-died", id: nest.id, kind: "nest", x: nest.x, y: nest.y },
+    ]);
+    expect(instanced(scene, "fade").count).toBeGreaterThan(NEST_PAPER);
+    const waspFigure = figures(scene).find((one) => one.getObjectByName("sting"))!;
+    expect(waspFigure.getObjectByName("rage-right")!.scale.x).toBeGreaterThan(0.5);
+    // Long after the burst, it still leaves a trail of red sparks.
+    show(view, state, 2);
+    expect(instanced(scene, "fade").count).toBeGreaterThan(0);
+    view.dispose();
+  });
+
+  it("turns a wasp at once along its curve while it hunts", () => {
+    const { view, scene } = createView();
+    const state = createState(1, WAVES.wasps);
+    for (let tick = 0; tick < 300; tick++) step(state, NO_INPUT);
+    const wasp = state.enemies.find((enemy): enemy is Wasp => enemy.kind === "wasp")!;
+    state.enemies = [wasp];
+    show(view, state, 0.5);
+    const figure = figures(scene).find((one) => one.getObjectByName("sting"))!;
+    // It buzzes, then hunts: the +y side of the figure (its head) points along its flight, to the right.
+    wasp.state = "buzzing";
+    show(view, state, 0.3);
+    wasp.state = "hunting";
+    wasp.aimX = 1;
+    wasp.aimY = 0;
+    view.update(state, { seconds: 0.01, alpha: 1, events: [], hitAreas: false });
+    expect(Math.cos(figure.rotation.z + Math.PI / 2)).toBeCloseTo(1, 5);
+    // In its loop, too.
+    wasp.state = "looping";
+    wasp.aimX = 0;
+    wasp.aimY = 1;
+    view.update(state, { seconds: 0.01, alpha: 1, events: [], hitAreas: false });
+    expect(Math.cos(figure.rotation.z)).toBeCloseTo(1, 5);
+    view.dispose();
+  });
+
   it("shows one figure big in the gallery, in place of Seven, turned by the mouse", () => {
     const { view, scene } = createView();
     const state = createState();
@@ -728,6 +879,47 @@ describe("the picture of the game", () => {
     show(view, state, 0.1);
     expect(shown.children).toHaveLength(0);
     expect(visible(seven())).toBe(true);
+    view.dispose();
+  });
+
+  it("shows the primary weapon of the setup big and turning, in place of Seven", () => {
+    const { view, scene } = createView();
+    const state = createState();
+    const setupMoment = (armory: "lens" | "seeds" | undefined, seconds: number) => {
+      view.update(state, {
+        seconds,
+        alpha: 1,
+        events: [],
+        hitAreas: false,
+        ...(armory === undefined ? {} : { armory }),
+      });
+    };
+    /** True if the part and all the parts over it are visible. */
+    const visible = (part: Object3D | null | undefined): boolean =>
+      part === undefined || part === null ? true : part.visible && visible(part.parent);
+    const armory = scene.getObjectByName("armory")!;
+    setupMoment("lens", 0.1);
+    expect(armory.children).toHaveLength(1);
+    const holder = armory.children[0]!;
+    expect(holder.getObjectByName("lens-glass")).toBeDefined();
+    // Seven is hidden: the weapon takes his place.
+    expect(visible(scene.getObjectByName("tank"))).toBe(false);
+    const turn = holder.rotation.y;
+    setupMoment("lens", 0.5);
+    expect(holder.rotation.y).toBeGreaterThan(turn);
+    // It pops into its size.
+    expect(holder.scale.x).toBeGreaterThan(1);
+
+    // The other weapon takes its place.
+    setupMoment("seeds", 0.1);
+    expect(armory.children).toHaveLength(1);
+    expect(armory.getObjectByName("drum")).toBeDefined();
+    expect(armory.getObjectByName("lens-glass")).toBeUndefined();
+
+    // Out of the setup, it goes away, and Seven shows again.
+    setupMoment(undefined, 0.1);
+    expect(armory.children).toHaveLength(0);
+    expect(visible(scene.getObjectByName("tank"))).toBe(true);
     view.dispose();
   });
 
@@ -920,6 +1112,8 @@ describe("the picture of the game", () => {
 
     // Seven has one barrel for each stone of a shot: two at level 4.
     const figure = seven(scene);
+    state.player.weapon = "seeds";
+    show(view, state, 0.05);
     const barrels = () =>
       [1, 2, 3, 4].filter(
         (number) => figure.getObjectByName(`barrel-${String(number)}`)!.scale.x === 1,
@@ -935,6 +1129,81 @@ describe("the picture of the game", () => {
     state.player.weapon = "spray";
     show(view, state, 0.05);
     expect(figure.getObjectByName("nozzle-tip")!.scale.x).toBeGreaterThan(1.3);
+
+    // The glass of the lens gets larger with the level.
+    state.player.weapon = "lens";
+    show(view, state, 0.05);
+    expect(figure.getObjectByName("lens-ring")!.scale.x).toBeGreaterThan(1.1);
+  });
+
+  it("shows the beam of the burning glass, its hot spot on the enemy, and embers and smoke there", () => {
+    const { view, scene } = createView();
+    const state = createState();
+    show(view, state, 0.05);
+    const beam = scene.getObjectByName("beam-parts")!;
+    expect(beam.visible).toBe(false);
+
+    state.beam = { x: 30, fromY: -300, toY: 100, halfWidth: 5, target: 7, focus: 0, burnTicks: 3 };
+    show(view, state, 0.05);
+    expect(beam.visible).toBe(true);
+    const ray = beam.getObjectByName("beam-ray")!;
+    expect(ray.position.y).toBeCloseTo(-100, 5);
+    expect(ray.scale.y).toBeCloseTo(400, 5);
+    const spot = beam.getObjectByName("beam-spot")!;
+    expect(spot.visible).toBe(true);
+    expect(spot.position.y).toBe(100);
+    const cool = spot.scale.x;
+
+    // At full focus, the spot is larger and the hot spot throws embers and smoke.
+    const before = instanced(scene, "fade").count;
+    state.beam = { ...state.beam, focus: 1 };
+    show(view, state, 0.25);
+    expect(spot.scale.x).toBeGreaterThan(cool * 1.5);
+    expect(instanced(scene, "fade").count).toBeGreaterThan(before + 3);
+
+    // A beam with no target has no spot.
+    state.beam = { ...state.beam, target: null };
+    show(view, state, 0.05);
+    expect(spot.visible).toBe(false);
+
+    // A full lens hisses with steam.
+    const quiet = instanced(scene, "fade").count;
+    state.beam = null;
+    show(view, state, 0.01, [{ type: "lens-hot" }]);
+    expect(instanced(scene, "fade").count).toBeGreaterThan(quiet);
+    view.dispose();
+  });
+
+  it("makes the glass of the lens glow with its heat, and a full lens pulse and steam", () => {
+    const { view, scene } = createView();
+    const state = createState();
+    state.player.primary = "lens";
+    state.player.weapon = "lens";
+    show(view, state, 0.05);
+    const heat = scene.getObjectByName("lens-heat")!;
+    // A cool lens does not glow.
+    expect(heat.visible).toBe(false);
+
+    state.player.heat = 0.6;
+    show(view, state, 0.05);
+    expect(heat.visible).toBe(true);
+    const warm = heat.scale.x;
+    state.player.heat = 0.95;
+    show(view, state, 0.05);
+    expect(heat.scale.x).toBeGreaterThan(warm);
+
+    // A full lens pulses and steams until it is cool.
+    state.player.lensLocked = true;
+    const before = instanced(scene, "fade").count;
+    show(view, state, 0.5);
+    expect(heat.visible).toBe(true);
+    expect(instanced(scene, "fade").count).toBeGreaterThan(before);
+
+    // With another weapon, the lens is not there: no glow.
+    state.player.weapon = "seeds";
+    show(view, state, 0.05);
+    expect(heat.visible).toBe(false);
+    view.dispose();
   });
 
   it("shakes the camera after a hit of Seven and comes to rest", () => {

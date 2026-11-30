@@ -37,6 +37,9 @@ const ENGLISH = {
   /** The button of the setup that starts the game. */
   fight: "Fight!",
   location: "Location",
+  /** The choice of the primary weapon on the setup screen. */
+  weapon: "Weapon",
+  weaponNames: { lens: "Burning Glass", seeds: "Seed Spitter" },
   enemies: "Enemies",
   enemyAnts: "Ants",
   enemyMosquitoes: "Mosquitoes",
@@ -44,6 +47,8 @@ const ENGLISH = {
   enemyEarwigs: "Earwigs",
   enemyBeetles: "Rhino Beetles",
   enemyBombardiers: "Bombardiers",
+  enemyStinkbugs: "Stink Bugs",
+  enemyWasps: "Wasps",
   enemyAll: "All",
   figures: "Figures",
   figureMotion: "Motion",
@@ -64,11 +69,14 @@ const ENGLISH = {
     earwig: "Earwig",
     beetle: "Rhino Beetle",
     bombardier: "Bombardier Beetle",
+    stinkbug: "Stink Bug",
+    wasp: "Wasp",
+    nest: "Wasp Nest",
   }),
   /** What each figure does, in one or two sentences. */
   figureInfos: names({
     seven:
-      "A seven-spot ladybug with pilot goggles. His spots are his lives, and his weapon sits on his back.",
+      "A seven-spot ladybug with pilot goggles. His spots are his lives. He burns with a lens, spits cherry stones and sprays gas.",
     spider:
       "The mechanic of Seven. She sews armor from silk and ties new weapons to him with her threads.",
     ant: "Flies in a block with the others and spits drops of formic acid.",
@@ -79,6 +87,10 @@ const ENGLISH = {
     beetle:
       "Three plates of armor. Without them it gets angry: its back glows red, and it thrusts three times.",
     bombardier: "Turns its back to Seven and shoots a fan of three hot drops, with a bang.",
+    stinkbug:
+      "Pumps itself up and lobs stink bombs at Seven. Its clouds stay. Even dead, it leaves a big cloud.",
+    wasp: "Swarms around its nest. It buzzes, then hunts Seven on a curve. A hook to the side makes it fly past.",
+    nest: "Paper in layers. A wasp crawls out every few seconds. Break it, and its wasps go into a rage.",
   }),
   /** The name of each motion of the figures. */
   motionNames: names({
@@ -106,6 +118,15 @@ const ENGLISH = {
     ram: "Ram",
     stuck: "Dizzy",
     recoil: "Bang",
+    charge: "Pump up",
+    release: "Stink bomb",
+    hang: "Hang",
+    hatch: "Hatch",
+    crack: "Cracks",
+    emerge: "Crawl out",
+    buzz: "Buzz",
+    hunt: "Hunt",
+    rage: "Rage",
     hit: "Hit",
     death: "Death",
   }),
@@ -134,9 +155,9 @@ const ENGLISH = {
   seedsLeft: (seeds: number, all: number) => `Seeds: ${String(seeds)} of ${String(all)}`,
   tankPressure: "Tank pressure",
   gaugeGas: "GAS",
-  gaugeEmpty: "EMPTY",
-  tankEmpty: "Tank empty",
-  reloading: "Reloading",
+  lensHeat: "Lens heat",
+  gaugeHeat: "HEAT",
+  weaponLens: "Lens",
   weaponSeeds: "Seeds",
   weaponGas: "Gas",
   level: "Level",
@@ -148,6 +169,7 @@ const ENGLISH = {
   moreSeeds: "More seeds",
   strongerSeeds: "Stronger seeds",
   gasStreams: (count: number) => `${String(count)} gas streams`,
+  hotterLens: "Hotter beam",
 
   // The debug panel.
   debugFramesPerSecond: "Frames per second",
@@ -174,6 +196,8 @@ const GERMAN: Texts = {
   setupTitle: "Wähle deinen Kampf",
   fight: "Los!",
   location: "Ort",
+  weapon: "Waffe",
+  weaponNames: { lens: "Brennglas", seeds: "Kernspucker" },
   enemies: "Gegner",
   enemyAnts: "Ameisen",
   enemyMosquitoes: "Mücken",
@@ -181,6 +205,8 @@ const GERMAN: Texts = {
   enemyEarwigs: "Ohrwürmer",
   enemyBeetles: "Nashornkäfer",
   enemyBombardiers: "Bombardierkäfer",
+  enemyStinkbugs: "Stinkwanzen",
+  enemyWasps: "Wespen",
   enemyAll: "Alle",
   figures: "Figuren",
   figureMotion: "Bewegung",
@@ -199,10 +225,13 @@ const GERMAN: Texts = {
     earwig: "Ohrwurm",
     beetle: "Nashornkäfer",
     bombardier: "Bombardierkäfer",
+    stinkbug: "Stinkwanze",
+    wasp: "Wespe",
+    nest: "Wespennest",
   },
   figureInfos: {
     seven:
-      "Ein Siebenpunkt-Marienkäfer mit Fliegerbrille. Seine Punkte sind seine Leben, seine Waffe sitzt auf seinem Rücken.",
+      "Ein Siebenpunkt-Marienkäfer mit Fliegerbrille. Seine Punkte sind seine Leben. Er brennt mit einer Linse, spuckt Kirschkerne und sprüht Gas.",
     spider:
       "Die Mechanikerin von Seven. Sie näht ihm Rüstung aus Seide und bindet neue Waffen mit ihren Fäden an ihn.",
     ant: "Fliegt mit den anderen im Block und spuckt Tropfen aus Ameisensäure.",
@@ -215,6 +244,10 @@ const GERMAN: Texts = {
       "Drei Panzerplatten. Ohne sie wird er wütend: sein Rücken glüht rot, und er stößt dreimal zu.",
     bombardier:
       "Dreht Seven den Rücken zu und schießt mit einem Knall einen Fächer aus drei heißen Tropfen.",
+    stinkbug:
+      "Pumpt sich auf und wirft Stinkbomben auf Seven. Ihre Wolken bleiben. Noch tot hinterlässt sie eine große Wolke.",
+    wasp: "Schwärmt um ihr Nest. Sie summt und jagt Seven dann im Bogen. Ein Haken zur Seite lässt sie vorbeifliegen.",
+    nest: "Papier in Schichten. Alle paar Sekunden kriecht eine Wespe heraus. Zerstörst du es, werden seine Wespen rasend.",
   },
   motionNames: {
     hover: "Schweben",
@@ -241,6 +274,15 @@ const GERMAN: Texts = {
     ram: "Rammen",
     stuck: "Benommen",
     recoil: "Knall",
+    charge: "Aufpumpen",
+    release: "Stinkbombe",
+    hang: "Hängen",
+    hatch: "Schlüpfen",
+    crack: "Risse",
+    emerge: "Herauskriechen",
+    buzz: "Summen",
+    hunt: "Jagen",
+    rage: "Wut",
     hit: "Treffer",
     death: "Tod",
   },
@@ -268,9 +310,9 @@ const GERMAN: Texts = {
   seedsLeft: (seeds, all) => `Kerne: ${String(seeds)} von ${String(all)}`,
   tankPressure: "Druck im Tank",
   gaugeGas: "GAS",
-  gaugeEmpty: "LEER",
-  tankEmpty: "Tank leer",
-  reloading: "Lädt nach",
+  lensHeat: "Hitze der Linse",
+  gaugeHeat: "HITZE",
+  weaponLens: "Glas",
   weaponSeeds: "Kerne",
   weaponGas: "Gas",
   level: "Stufe",
@@ -281,6 +323,7 @@ const GERMAN: Texts = {
   moreSeeds: "Mehr Kerne",
   strongerSeeds: "Stärkere Kerne",
   gasStreams: (count) => `${String(count)} Gasstrahlen`,
+  hotterLens: "Heißerer Strahl",
 
   debugFramesPerSecond: "Bilder pro Sekunde",
   debugPuffs: "Gaswolken",
