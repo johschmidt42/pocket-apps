@@ -21,7 +21,6 @@ import {
   type Stroke,
 } from "./paint-canvas.ts";
 import {
-  beads,
   bladeRim,
   bloom,
   bud,
@@ -30,7 +29,6 @@ import {
   lanternLight,
   leafRim,
   moonAt,
-  orbWeb,
   postAngles,
   roof,
   stoneRow,
@@ -546,27 +544,6 @@ function paintStar(
 }
 
 /**
- * Paints an orb web with dew: thin silver threads and very small drops on the spiral. The web lies between
- * the plants at a side of the field. The enemies stay easy to see through it.
- */
-function paintWeb(sheet: Sheet, random: () => number, center: Point, radius: number): void {
-  const { context, tile } = sheet;
-  const web = orbWeb(center, radius, fan(random, Math.floor(between(random, 13, 17)), 0.5), 10);
-  const drops = beads(web.spiral, 9);
-  for (const shift of wrapShifts(center.y, radius, tile)) {
-    stroke(context, silver(66, 0.36), 1.1, () => {
-      for (const spoke of web.spokes) traceLine(context, spoke, shift);
-    });
-    stroke(context, silver(66, 0.3), 0.9, () => {
-      traceLine(context, web.spiral, shift);
-    });
-    fill(context, silver(74, 0.6), () => {
-      for (const drop of drops) traceOval(context, drop, 1.3, 1.3, 0, shift);
-    });
-  }
-}
-
-/**
  * Paints the lantern and its light on top of the plants: short warm strokes of the lawn under the plants,
  * a large pool of warm light on the lawn and on the plants, the soft shade of its posts, a ring of light around
  * the roof, and the dark roof with one side in the moonlight. The pool is large and soft and the roof hides
@@ -689,7 +666,7 @@ function paintLantern(sheet: Sheet, random: () => number, lantern: Lantern): voi
 /**
  * The middle layer: the plants that stand over the lawn at night. Low plants (short grass, flat stars of leaves,
  * ferns) and, on top of them, high plants (tufts of long grass, moonflowers with their leaves, evening primroses,
- * closed daisies), the lantern with its pool of light, and two spider webs. It is the sharp layer. The large plants
+ * closed daisies), and the lantern with its pool of light. It is the sharp layer. The large plants
  * are at the sides of the field: the middle stays calm for the fight. Each plant casts a soft shade to the
  * bottom right.
  */
@@ -774,12 +751,6 @@ export function paintNightPlants(random: () => number): Painting {
   low.context.globalCompositeOperation = "source-over";
 
   paintLantern(low, random, LANTERN);
-
-  // The webs are thin: they cast no shade, and the shade of the trees does not hide them.
-  for (const x of [150, WIDTH - 190]) {
-    const center = { x: x + between(random, -40, 40), y: random() * TILE };
-    paintWeb(low, random, center, between(random, 95, 125));
-  }
   return { canvas: low.canvas, tile: TILE };
 }
 

@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { FIELD } from "../sim/field.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import {
-  beads,
   bladeRim,
   bloom,
   bud,
@@ -12,7 +11,6 @@ import {
   leafRim,
   MOON,
   moonAt,
-  orbWeb,
   postAngles,
   roof,
   stoneRow,
@@ -213,69 +211,6 @@ describe("the night flowers", () => {
     const width = petals[4]!.outer.y / 2 - petals[0]!.inner.y / 2;
     expect(width).toBeGreaterThan(9);
     expect(width).toBeLessThan(12);
-  });
-});
-
-describe("the spider web", () => {
-  const center = { x: 0, y: 0 };
-  const angles = [0, Math.PI / 2, Math.PI, 1.5 * Math.PI];
-
-  it("has one straight thread for each direction, from its middle to its edge", () => {
-    const web = orbWeb(center, 100, angles, 5);
-    expect(web.spokes).toHaveLength(4);
-    web.spokes.forEach((spoke, index) => {
-      expect(spoke[0]).toEqual(center);
-      expect(spoke[1]!.x).toBeCloseTo(100 * Math.cos(angles[index]!), 6);
-      expect(spoke[1]!.y).toBeCloseTo(100 * Math.sin(angles[index]!), 6);
-    });
-  });
-
-  it("has a spiral that crosses each spoke one time per ring, a little farther out each time", () => {
-    const web = orbWeb(center, 100, angles, 5);
-    // 5 rings of 4 crossings, the end on the first spoke, and one point between each two crossings.
-    expect(web.spiral).toHaveLength(41);
-    const crossings = web.spiral.filter((_, index) => index % 2 === 0);
-    expect(far(center, crossings[0]!)).toBeCloseTo(20, 6);
-    expect(far(center, crossings.at(-1)!)).toBeCloseTo(94, 6);
-    crossings.forEach((place, index) => {
-      const angle = angles[index % 4]!;
-      const distance = far(center, place);
-      expect(place.x).toBeCloseTo(distance * Math.cos(angle), 6);
-      expect(place.y).toBeCloseTo(distance * Math.sin(angle), 6);
-    });
-    crossings.slice(1).forEach((place, index) => {
-      expect(far(center, place)).toBeGreaterThan(far(center, crossings[index]!));
-    });
-  });
-
-  it("lets the spiral hang to the middle of the web between two spokes", () => {
-    const web = orbWeb(center, 100, angles, 5);
-    for (let index = 1; index < web.spiral.length; index += 2) {
-      const before = web.spiral[index - 1]!;
-      const after = web.spiral[index + 1]!;
-      const straight = { x: (before.x + after.x) / 2, y: (before.y + after.y) / 2 };
-      expect(far(center, web.spiral[index]!)).toBeCloseTo(0.95 * far(center, straight), 6);
-    }
-  });
-
-  it("puts drops on a thread with the same distance between them, also around a corner", () => {
-    const drops = beads(
-      [
-        { x: 0, y: 0 },
-        { x: 25, y: 0 },
-        { x: 25, y: 30 },
-      ],
-      10,
-    );
-    expect(drops).toHaveLength(5);
-    expect(drops[0]!.x).toBeCloseTo(10, 6);
-    expect(drops[1]!.x).toBeCloseTo(20, 6);
-    // The third drop is 30 units along the thread: 5 units after the corner.
-    expect(drops[2]!.x).toBeCloseTo(25, 6);
-    expect(drops[2]!.y).toBeCloseTo(5, 6);
-    expect(drops[4]!.y).toBeCloseTo(25, 6);
-    // A thread that is shorter than the distance has no drop.
-    expect(beads([{ x: 0, y: 0 }], 10)).toEqual([]);
   });
 });
 

@@ -3,7 +3,7 @@ import { away, blade, lightAt, type Blade, type Leaf, type Point } from "./paint
 
 /**
  * The math of the painted garden at night only: the light of the moon and of the lantern, the silver rims,
- * the ferns, the night flowers, the spider web and the stones. It has no canvas calls.
+ * the ferns, the night flowers and the stones. It has no canvas calls.
  * All lengths are in field units. x goes to the right and y goes down, as on a canvas.
  */
 
@@ -178,57 +178,6 @@ export function bud(
     const off = (2 * index) / (petals - 1) - 1;
     return blade(base, angle, length, width * 0.2, width * 0.36, (off * width) / 4);
   });
-}
-
-/** An orb web: straight threads from its middle (the spokes), and one long thread that goes around in a spiral. */
-export type Web = { spokes: Point[][]; spiral: Point[] };
-
-/** The spiral of a web starts at this part of the radius: the middle of a web has no sticky thread. */
-const WEB_HUB = 0.2;
-/** Between two spokes, the thread of the spiral hangs to the middle of the web by this part of its distance. */
-const WEB_SAG = 0.05;
-
-/**
- * An orb web of a garden spider. `angles` are the directions of its spokes, in their order around the web.
- * The spiral goes `rings` times around the web. It crosses each spoke one time per ring and is a little farther
- * out each time. Between two spokes, it hangs to the middle of the web. Each spoke ends `radius` units from the
- * center, and the spiral ends a little before that.
- */
-export function orbWeb(center: Point, radius: number, angles: number[], rings: number): Web {
-  const spokes = angles.map((angle) => [center, away(center, angle, radius)]);
-  const crossings = rings * angles.length;
-  const farAt = (crossing: number): number =>
-    radius * (WEB_HUB + ((0.94 - WEB_HUB) * crossing) / crossings);
-  const spiral: Point[] = [];
-  for (let crossing = 0; crossing <= crossings; crossing++) {
-    const angle = angles[crossing % angles.length] ?? 0;
-    const place = away(center, angle, farAt(crossing));
-    const before = spiral.at(-1);
-    if (before !== undefined) {
-      spiral.push(mix(mix(before, place, 0.5), center, WEB_SAG));
-    }
-    spiral.push(place);
-  }
-  return { spokes, spiral };
-}
-
-/** Places along a line with `gap` units between them: the drops of dew on a thread. The first is `gap` after the start. */
-export function beads(line: Point[], gap: number): Point[] {
-  const places: Point[] = [];
-  let next = gap;
-  let passed = 0;
-  for (let index = 1; index < line.length; index++) {
-    const from = line[index - 1];
-    const to = line[index];
-    if (from === undefined || to === undefined) continue;
-    const length = Math.hypot(to.x - from.x, to.y - from.y);
-    while (next <= passed + length) {
-      places.push(mix(from, to, (next - passed) / length));
-      next += gap;
-    }
-    passed += length;
-  }
-  return places;
 }
 
 /** A garden lantern, seen from above. Its light reaches `reach` units. Its frame has `posts` posts. */
