@@ -107,6 +107,11 @@ export type Figure = {
   motions: Motion[];
   /** The animator: plain math, no three.js. */
   pose: (input: FigureInput) => FigurePose;
+  /**
+   * The turn from the +y side of the figure (the side that the view turns to the target) to its head, in radians.
+   * Without it, 0: for most figures, +y is the head.
+   */
+  headTurn?: number;
 };
 
 function mirrorX(vector: Vec3 | undefined): Vec3 | undefined {

@@ -1,6 +1,5 @@
 import { Box3, Group, Vector3 } from "three";
 import type { WeaponName } from "../content/weapons.ts";
-import { headTurnOf } from "../models/figures.ts";
 import type { Figure } from "../models/model.ts";
 import { FIELD } from "../sim/field.ts";
 import { createFigureView, type FigureView } from "./figure-view.ts";
@@ -106,7 +105,7 @@ export function createGalleryView(): GalleryView {
         spots: 7,
         weapon: galleryWeapon(shot.motion),
       });
-      shown.holder.rotation.set(shot.turnX, shot.turnY, headTurnOf(shot.figure.name));
+      shown.holder.rotation.set(shot.turnX, shot.turnY, shot.figure.headTurn ?? 0);
     },
     dispose: clear,
   };

@@ -1,0 +1,280 @@
+import { Color } from "three";
+import { NEST, type EnemyKindName } from "../content/enemies.ts";
+import { ant } from "../models/ant.ts";
+import { beetle } from "../models/beetle.ts";
+import { bombardier } from "../models/bombardier.ts";
+import { caterpillar } from "../models/caterpillar.ts";
+import { earwig } from "../models/earwig.ts";
+import type { Figure, FigureInput } from "../models/model.ts";
+import { mosquito } from "../models/mosquito.ts";
+import { nest } from "../models/nest.ts";
+import { stinkbug } from "../models/stinkbug.ts";
+import { wasp } from "../models/wasp.ts";
+import { weaver } from "../models/weaver.ts";
+import { platesOf } from "../sim/beetles.ts";
+import { isChained } from "../sim/caterpillars.ts";
+import { isArmored } from "../sim/earwigs.ts";
+import { attacksInLine, type Heading } from "../sim/enemy-helpers.ts";
+import type { EnemyOf } from "../sim/enemy-kinds.ts";
+import { isHunting } from "../sim/wasps.ts";
+import type { Burst } from "./particles.ts";
+
+/**
+ * The look of each kind of enemy, in one record: its figure, its motions, its turn and its splinters. The record
+ * connects the kinds to the parts of the picture that all enemies share: `enemies-view.ts` (the figures in the game),
+ * `showcase-view.ts` (the figures on the title screen) and `effects.ts` (the splinters of a dead enemy).
+ *
+ * A new kind of enemy needs: its model file in `models/`, its figure in the gallery list `FIGURES` in
+ * `models/figures.ts` and its entry here. The compiler shows each missing field.
+ */
+
+/** The direction of a figure that the player sees from above. */
+export type Facing = {
+  /** The enemy in the sim, with the direction of its front. */
+  front: Heading;
+  /** True in an attack: then the direction is fixed, and the figure turns to it at once. Else it turns slowly. */
+  atOnce: boolean;
+};
+
+/** The part of the input of the animator that only some kinds have. */
+export type KindInput = Pick<FigureInput, "plates" | "wear" | "angry">;
+
+/**
+ * The look of one kind of enemy. Each field is required: the author of a new kind decides each one. `null` means that
+ * the kind has nothing special there.
+ */
+export type EnemyLook<K extends EnemyKindName> = {
+  figure: Figure;
+  /** The motion of the figure for the state of the enemy. A waiting enemy has no picture. */
+  motion: (enemy: EnemyOf<K>) => string;
+  /** These motions show an attack. A hit in the gas must not hide them. */
+  attackMotions: readonly string[];
+  /** The input of the animator that only this kind has, for example the plates of a beetle. */
+  input: ((enemy: EnemyOf<K>) => KindInput) | null;
+  /**
+   * For a kind that the player sees from above: the direction of its figure. The view turns the figure in the plane of
+   * the screen. `null` for a kind that hangs upright and shows its face.
+   */
+  seenFromAbove: ((enemy: EnemyOf<K>) => Facing) | null;
+  /** The splinters of a dead enemy, in the colors of its body. */
+  splinters: Burst;
+};
+
+/** The motion for each state of the sim, as a function. The compiler shows a state that has no motion. */
+function byState<S extends string>(motions: Record<S, string>): (enemy: { state: S }) => string {
+  return (enemy) => motions[enemy.state];
+}
+
+/** The splinters of a dead ant, in the colors of its body. They fall. The other kinds change only some values. */
+const SPLINTERS: Burst = {
+  count: 12,
+  colors: [new Color("#b04a2b"), new Color("#7d2f1c"), new Color("#3a1a12")],
+  slowest: 120,
+  fastest: 420,
+  size: 6,
+  seconds: 0.55,
+  fall: 700,
+};
+
+/** The colors of the paper of a wasp nest: grey, light and dark. */
+export const PAPER = [new Color("#b9b3a6"), new Color("#d3cdbf"), new Color("#8c8576")];
+
+const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
+  ant: {
+    figure: ant,
+    motion: byState({ waiting: "hover", entering: "enter", formation: "hover", spitting: "spit" }),
+    attackMotions: ["spit"],
+    input: null,
+    seenFromAbove: null,
+    splinters: SPLINTERS,
+  },
+  mosquito: {
+    figure: mosquito,
+    motion: byState({
+      waiting: "hover",
+      entering: "hover",
+      hovering: "hover",
+      aiming: "aim",
+      warning: "warn",
+      diving: "dive",
+      returning: "hover",
+    }),
+    attackMotions: ["aim", "warn", "dive"],
+    input: null,
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: attacksInLine(enemy) }),
+    // Dark and white, as its stripes.
+    splinters: {
+      ...SPLINTERS,
+      colors: [new Color("#2a3142"), new Color("#eef0e6"), new Color("#15151c")],
+    },
+  },
+  caterpillar: {
+    figure: caterpillar,
+    motion: (enemy) => {
+      if (enemy.state !== "fusing") return "hover";
+      // A short fuse is a chain: the caterpillar swells fast.
+      return isChained(enemy) ? "chain" : "fuse";
+    },
+    attackMotions: ["fuse", "chain"],
+    input: null,
+    seenFromAbove: null,
+    // The bits of a caterpillar that bursts: green and yellow.
+    splinters: {
+      ...SPLINTERS,
+      count: 16,
+      colors: [new Color("#86cf45"), new Color("#5e9e2f"), new Color("#ffd23a")],
+    },
+  },
+  earwig: {
+    figure: earwig,
+    motion: byState({
+      waiting: "crawl",
+      entering: "crawl",
+      clinging: "cling",
+      crawling: "crawl",
+      snapping: "snap",
+      sweeping: "sweep",
+      returning: "crawl",
+    }),
+    attackMotions: ["snap", "sweep"],
+    input: null,
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: !isArmored(enemy) }),
+    // Brown pieces of its armor and bright bits of its fans.
+    splinters: {
+      ...SPLINTERS,
+      count: 14,
+      colors: [new Color("#9a5228"), new Color("#3b1d12"), new Color("#f2e7cf")],
+    },
+  },
+  beetle: {
+    figure: beetle,
+    motion: byState({
+      waiting: "hover",
+      entering: "hover",
+      hovering: "hover",
+      warning: "warn",
+      ramming: "ram",
+      stuck: "stuck",
+      climbing: "hover",
+    }),
+    attackMotions: ["warn", "ram"],
+    input: (enemy) => ({ plates: platesOf(enemy) }),
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: attacksInLine(enemy) }),
+    // Its soft, light body and dark legs.
+    splinters: {
+      ...SPLINTERS,
+      count: 16,
+      colors: [new Color("#e8b99a"), new Color("#c98f70"), new Color("#3a1708")],
+    },
+  },
+  bombardier: {
+    figure: bombardier,
+    motion: byState({
+      waiting: "hover",
+      entering: "hover",
+      hovering: "hover",
+      aiming: "aim",
+      recoiling: "recoil",
+    }),
+    attackMotions: ["aim", "recoil"],
+    input: null,
+    // After the bang, it stays turned to its shot. While it aims, it turns to Seven with the normal speed.
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: enemy.state === "recoiling" }),
+    // Its orange head, its dark blue covers and their light ribs.
+    splinters: {
+      ...SPLINTERS,
+      colors: [new Color("#e0621c"), new Color("#1b2446"), new Color("#4a6aa8")],
+    },
+  },
+  stinkbug: {
+    figure: stinkbug,
+    motion: byState({
+      waiting: "hover",
+      entering: "hover",
+      cruising: "hover",
+      charging: "charge",
+      releasing: "release",
+    }),
+    attackMotions: ["charge", "release"],
+    input: null,
+    // It turns to Seven with the normal speed: a heavy bug.
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: false }),
+    // Its marbled brown shield, its pale bands and its dark body.
+    splinters: {
+      ...SPLINTERS,
+      count: 16,
+      colors: [new Color("#8a6a3c"), new Color("#efe2bb"), new Color("#2a1d14")],
+    },
+  },
+  nest: {
+    figure: nest,
+    motion: byState({ waiting: "hang", lowering: "hang", hanging: "hang", hatching: "hatch" }),
+    attackMotions: ["hatch"],
+    input: (enemy) => ({ wear: 1 - enemy.hitPoints / NEST.hitPoints }),
+    seenFromAbove: null,
+    // A wasp nest breaks: a big burst of paper scraps that flutter down slowly.
+    splinters: {
+      count: 70,
+      colors: PAPER,
+      slowest: 120,
+      fastest: 620,
+      size: 9,
+      seconds: 1.3,
+      fall: 260,
+    },
+  },
+  wasp: {
+    figure: wasp,
+    motion: byState({
+      waiting: "hover",
+      emerging: "emerge",
+      hovering: "hover",
+      buzzing: "buzz",
+      hunting: "hunt",
+      looping: "hunt",
+    }),
+    attackMotions: ["emerge", "buzz", "hunt"],
+    input: (enemy) => ({ angry: enemy.angry }),
+    // Its direction is its flight: the figure follows its curve at once.
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: isHunting(enemy) }),
+    // Yellow and black, and bits of its amber wings.
+    splinters: {
+      ...SPLINTERS,
+      colors: [new Color("#ffc61a"), new Color("#1c1a20"), new Color("#f7e6b4")],
+    },
+  },
+  weaver: {
+    figure: weaver,
+    motion: byState({
+      waiting: "lower",
+      lowering: "lower",
+      spinning: "spin",
+      sitting: "sit",
+      threatening: "threat",
+      dropping: "bite",
+      biting: "bite",
+      climbing: "climb",
+      running: "spin",
+      mending: "mend",
+    }),
+    attackMotions: ["threat", "bite"],
+    input: null,
+    // On its thread and on its web, it runs fast: the figure follows its way at once. In its hub, it turns slowly to
+    // Seven.
+    seenFromAbove: (enemy) => ({
+      front: enemy,
+      atOnce: enemy.state !== "sitting" && enemy.state !== "mending",
+    }),
+    // Its rust brown back body, its pale cross and its dark legs.
+    splinters: {
+      ...SPLINTERS,
+      count: 16,
+      colors: [new Color("#8a4b26"), new Color("#f3e6c4"), new Color("#24140d")],
+    },
+  },
+};
+
+/** The look of a kind of enemy. */
+export function lookOf<K extends EnemyKindName>(kind: K): EnemyLook<K> {
+  return ENEMY_LOOKS[kind];
+}

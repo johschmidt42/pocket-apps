@@ -1,9 +1,10 @@
 import { Color } from "three";
 import { CLOCK, MUZZLE_Y } from "../content/tuning.ts";
-import { STINK, type EnemyKindName } from "../content/enemies.ts";
+import { STINK } from "../content/enemies.ts";
 import { hasPlates } from "../sim/beetles.ts";
 import type { SimEvent } from "../sim/events.ts";
 import type { GameState } from "../sim/state.ts";
+import { lookOf, PAPER } from "./enemy-looks.ts";
 import { createParticles, type Burst, type Particles } from "./particles.ts";
 import { GLOW } from "./stage.ts";
 
@@ -20,61 +21,6 @@ export type Effects = {
 
 const glow = (hex: string) => new Color(hex).multiplyScalar(GLOW);
 
-/** The splinters of a dead ant, in the colors of its body. They fall. */
-const ANT_SPLINTERS: Burst = {
-  count: 12,
-  colors: [new Color("#b04a2b"), new Color("#7d2f1c"), new Color("#3a1a12")],
-  slowest: 120,
-  fastest: 420,
-  size: 6,
-  seconds: 0.55,
-  fall: 700,
-};
-/** The splinters of a dead mosquito: dark and white, as its stripes. */
-const MOSQUITO_SPLINTERS: Burst = {
-  ...ANT_SPLINTERS,
-  colors: [new Color("#2a3142"), new Color("#eef0e6"), new Color("#15151c")],
-};
-/** The bits of a caterpillar that bursts: green and yellow. */
-const CATERPILLAR_SPLINTERS: Burst = {
-  ...ANT_SPLINTERS,
-  count: 16,
-  colors: [new Color("#86cf45"), new Color("#5e9e2f"), new Color("#ffd23a")],
-};
-/** The splinters of a dead earwig: brown pieces of its armor and bright bits of its fans. */
-const EARWIG_SPLINTERS: Burst = {
-  ...ANT_SPLINTERS,
-  count: 14,
-  colors: [new Color("#9a5228"), new Color("#3b1d12"), new Color("#f2e7cf")],
-};
-/** The splinters of a dead beetle: its soft, light body and dark legs. */
-const BEETLE_SPLINTERS: Burst = {
-  ...ANT_SPLINTERS,
-  count: 16,
-  colors: [new Color("#e8b99a"), new Color("#c98f70"), new Color("#3a1708")],
-};
-/** The splinters of a dead bombardier: its orange head, its dark blue covers and their light ribs. */
-const BOMBARDIER_SPLINTERS: Burst = {
-  ...ANT_SPLINTERS,
-  colors: [new Color("#e0621c"), new Color("#1b2446"), new Color("#4a6aa8")],
-};
-/** The splinters of a dead stink bug: its marbled brown shield, its pale bands and its dark body. */
-const STINKBUG_SPLINTERS: Burst = {
-  ...ANT_SPLINTERS,
-  count: 16,
-  colors: [new Color("#8a6a3c"), new Color("#efe2bb"), new Color("#2a1d14")],
-};
-/** The splinters of a dead wasp: yellow and black, and bits of its amber wings. */
-const WASP_SPLINTERS: Burst = {
-  ...ANT_SPLINTERS,
-  colors: [new Color("#ffc61a"), new Color("#1c1a20"), new Color("#f7e6b4")],
-};
-/** The splinters of a dead orb weaver: its rust brown back body, its pale cross and its dark legs. */
-const WEAVER_SPLINTERS: Burst = {
-  ...ANT_SPLINTERS,
-  count: 16,
-  colors: [new Color("#8a4b26"), new Color("#f3e6c4"), new Color("#24140d")],
-};
 /** The colors of silk: pale silver and white. They do not glow: silk is no loot. */
 const SILK = [new Color("#e4e9ec"), new Color("#c9d0d6"), new Color("#ffffff")];
 /** A stone sticks in a web: a few fine flecks of silk. */
@@ -105,30 +51,6 @@ const FRESH_SILK: Burst = {
   fastest: 90,
   size: 2.5,
   seconds: 0.4,
-};
-/** The colors of the paper of a wasp nest: grey, light and dark. */
-const PAPER = [new Color("#b9b3a6"), new Color("#d3cdbf"), new Color("#8c8576")];
-/** A wasp nest breaks: a big burst of paper scraps that flutter down slowly. */
-const NEST_BURST: Burst = {
-  count: 70,
-  colors: PAPER,
-  slowest: 120,
-  fastest: 620,
-  size: 9,
-  seconds: 1.3,
-  fall: 260,
-};
-const SPLINTERS: Record<EnemyKindName, Burst> = {
-  ant: ANT_SPLINTERS,
-  mosquito: MOSQUITO_SPLINTERS,
-  caterpillar: CATERPILLAR_SPLINTERS,
-  earwig: EARWIG_SPLINTERS,
-  beetle: BEETLE_SPLINTERS,
-  bombardier: BOMBARDIER_SPLINTERS,
-  stinkbug: STINKBUG_SPLINTERS,
-  nest: NEST_BURST,
-  wasp: WASP_SPLINTERS,
-  weaver: WEAVER_SPLINTERS,
 };
 /** A weapon hits a wasp nest: some scraps of paper fly off and flutter down. */
 const PAPER_SCRAPS: Burst = {
@@ -542,7 +464,7 @@ export function createEffects(seed: number): Effects {
       for (const event of events) {
         switch (event.type) {
           case "enemy-died":
-            particles.burst(event.x, event.y, SPLINTERS[event.kind]);
+            particles.burst(event.x, event.y, lookOf(event.kind).splinters);
             particles.burst(event.x, event.y, DEATH_SPARKS);
             trauma += event.kind === "nest" ? TRAUMA.nestBroke : TRAUMA.enemyDied;
             if (event.kind === "nest") {

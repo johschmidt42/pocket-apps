@@ -1,8 +1,8 @@
 import { Group } from "three";
 import type { EnemyKindName } from "../content/enemies.ts";
-import { ENEMY_FIGURES, headTurnOf, SEEN_FROM_ABOVE } from "../models/figures.ts";
 import { ease } from "../models/pose.ts";
 import { FIELD } from "../sim/field.ts";
+import { lookOf } from "./enemy-looks.ts";
 import { createFigureView, type FigureView } from "./figure-view.ts";
 
 /**
@@ -70,7 +70,7 @@ export function createShowcaseView(): ShowcaseView {
         let entry = shown[index] ?? null;
         if (entry?.kind !== kind) {
           clear(index);
-          entry = { kind, figure: createFigureView(ENEMY_FIGURES[kind], index * 0.5), seconds: 0 };
+          entry = { kind, figure: createFigureView(lookOf(kind).figure, index * 0.5), seconds: 0 };
           shown[index] = entry;
           object.add(entry.figure.object);
         }
@@ -93,9 +93,11 @@ export function createShowcaseView(): ShowcaseView {
         );
         // The enemies seen from above look at Seven with their heads. The ant and the caterpillar hang upright,
         // as in the game.
-        figure.object.rotation.z = SEEN_FROM_ABOVE.includes(kind)
-          ? Math.atan2(toSeven.y, toSeven.x) - Math.PI / 2 + headTurnOf(kind)
-          : 0;
+        const look = lookOf(kind);
+        figure.object.rotation.z =
+          look.seenFromAbove === null
+            ? 0
+            : Math.atan2(toSeven.y, toSeven.x) - Math.PI / 2 + (look.figure.headTurn ?? 0);
       }
     },
     dispose() {

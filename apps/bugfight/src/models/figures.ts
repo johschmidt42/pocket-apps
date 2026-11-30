@@ -1,4 +1,3 @@
-import type { EnemyKindName } from "../content/enemies.ts";
 import { ant } from "./ant.ts";
 import { beetle } from "./beetle.ts";
 import { bombardier } from "./bombardier.ts";
@@ -12,42 +11,6 @@ import { spider } from "./spider.ts";
 import { stinkbug } from "./stinkbug.ts";
 import { wasp } from "./wasp.ts";
 import { weaver } from "./weaver.ts";
-
-/** The figure of each kind of enemy. */
-export const ENEMY_FIGURES: Record<EnemyKindName, Figure> = {
-  ant,
-  mosquito,
-  caterpillar,
-  earwig,
-  beetle,
-  bombardier,
-  stinkbug,
-  nest,
-  wasp,
-  weaver,
-};
-
-/**
- * The kinds that the player sees from above. The view turns their figures in the plane of the screen.
- * The others hang upright and show their faces.
- */
-export const SEEN_FROM_ABOVE: readonly EnemyKindName[] = [
-  "mosquito",
-  "earwig",
-  "beetle",
-  "bombardier",
-  "stinkbug",
-  "wasp",
-  "weaver",
-];
-
-/**
- * The turn from the +y side of a figure (the side that the view turns to the target) to its head, in radians.
- * For most figures, +y is the head. A bombardier turns its back to its target: its head is at -y.
- */
-export function headTurnOf(name: string): number {
-  return name === "bombardier" ? Math.PI : 0;
-}
 
 /**
  * All figures of the game. A test checks each of them. The gallery shows them in this order.

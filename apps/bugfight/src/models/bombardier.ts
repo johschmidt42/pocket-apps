@@ -267,4 +267,6 @@ export const bombardier: Figure = {
     { name: "death", label: "Tod", seconds: 0.5 },
   ],
   pose,
+  // A bombardier turns its back to its target: its head is at -y.
+  headTurn: Math.PI,
 };
