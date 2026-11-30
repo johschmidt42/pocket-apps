@@ -9,6 +9,7 @@ import type { Input } from "./input.ts";
 import { moveLoot } from "./loot.ts";
 import { moveSeeds, shoot } from "./seeds.ts";
 import { PLAYER_MARGIN, type GameState } from "./state.ts";
+import { moveStink } from "./stink.ts";
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
@@ -39,6 +40,7 @@ export function step(state: GameState, input: Input): SimEvent[] {
   heatLens(state, fires && player.weapon === "lens", events);
   moveEnemies(state, events);
   moveDrops(state);
+  moveStink(state, events);
   gasHits(state, events);
   seedHits(state, events);
   beamHits(state, events);

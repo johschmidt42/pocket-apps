@@ -1,5 +1,6 @@
 /** The kinds of enemies. */
-export type EnemyKindName = "ant" | "mosquito" | "caterpillar" | "earwig" | "beetle" | "bombardier";
+export type EnemyKindName =
+  "ant" | "mosquito" | "caterpillar" | "earwig" | "beetle" | "bombardier" | "stinkbug";
 
 /** What all kinds of enemies have. All lengths are in field units. */
 export type EnemyBody = {
@@ -234,6 +235,93 @@ export const BOMBARDIER = {
   dropRadius: 11,
 };
 
+/**
+ * The stink bug: a broad bug with a shield on its back, slow and tough. The stink bugs cruise over the field. In
+ * turn, the stink bug nearest to Seven holds still, pumps itself up, and lobs a stink bomb at the place of Seven.
+ * The bomb bursts there into a stink cloud that stays for some seconds. A hit lets it puff a small cloud, and a
+ * dead stink bug leaves a big cloud. All lengths are in field units, all times in seconds.
+ */
+export const STINKBUG = {
+  radius: 32,
+  /**
+   * 12 stones at level 1, or about 15 seconds in the gas. With 64 (8 stones), the bot shot all 4 stink bugs in
+   * 9 to 27 seconds: they were not tough.
+   */
+  hitPoints: 96,
+  /** The places of the stink bugs use this part of the width of the field. */
+  rowWidth: 0.75,
+  /** It flies in from the top edge to its place in this time. The stink bugs come one after the other. */
+  entrySeconds: 1.8,
+  entryGapSeconds: 0.5,
+  /**
+   * Its place moves slowly to the sides and up and down, each stink bug in its own rhythm. Every second stink bug
+   * has its place `rowGap` lower than the top.
+   */
+  cruiseX: 170,
+  cruiseY: 45,
+  rowGap: 110,
+  /** It flies to its place at this speed at most: it is heavy and slow. */
+  cruiseSpeed: 140,
+  /**
+   * The first bomb comes after this time. Then they drop in turn, so that each stink bug drops about one bomb in
+   * `bombEverySeconds`: with 4 stink bugs, one bomb each 1.5 seconds.
+   */
+  firstAttackSeconds: 2.5,
+  bombEverySeconds: 6,
+  /** After a bomb, a stink bug waits at least this time for its next bomb. */
+  restSeconds: 3.5,
+  /** It holds still, turns its head to Seven and pumps itself up. Its scent glands glow. */
+  chargeSeconds: 0.75,
+  /** After the bomb, it shakes for this time. */
+  releaseSeconds: 0.45,
+  /** The stink bomb flies in an arc and bursts at the place of Seven after this time. */
+  bombSeconds: 1,
+  /** The fall of the bomb in field units per second, per second. It gives the arc. */
+  bombGravity: 600,
+  bombRadius: 13,
+  /** The bomb bursts at least this far under the stink bug. */
+  lowestDrop: 120,
+  /** At each third of its hit points that it loses, it puffs a small cloud. */
+  puffs: 3,
+};
+
+/** One kind of stink cloud: its full radius and the length of its life. */
+export type CloudKind = { radius: number; seconds: number };
+
+/**
+ * The stink clouds. They hurt only Seven. All lengths are in field units, all times in seconds.
+ */
+export const STINK = {
+  /** The cloud of a stink bomb. */
+  bomb: { radius: 95, seconds: 7 } satisfies CloudKind,
+  /** The small cloud that a stink bug puffs when a hit takes a third of its hit points. */
+  puff: { radius: 60, seconds: 3.5 } satisfies CloudKind,
+  /** The big cloud that a dead stink bug leaves. */
+  death: { radius: 125, seconds: 6.5 } satisfies CloudKind,
+  /** A new cloud grows from a third of its radius to its full radius in this time. */
+  growSeconds: 0.4,
+  /** Over its life, it swells by this part of its radius. In the last `fadeSeconds`, it shrinks to nothing. */
+  swell: 0.15,
+  fadeSeconds: 1.2,
+  /** Stink is heavier than air: a cloud sinks at this speed and wanders this fast to the sides. */
+  sinkSpeed: 14,
+  wanderSpeed: 12,
+  /** Seven is in a cloud when his middle is nearer than this part of its radius plus his hit radius. */
+  harmPart: 0.8,
+  /** After this time in the clouds, Seven loses a spot. Out of the clouds, the time goes back at half the speed. */
+  hurtSeconds: 0.45,
+  recoverPart: 0.5,
+  /**
+   * The gas of Seven blows a cloud away: each puff in it pushes the cloud in its own direction with this
+   * acceleration, up to `pushMost`. The push gets slower by `pushDrag` per second. The citronella also breaks the
+   * stink: a cloud in the gas ages `gasAging` times as fast.
+   */
+  pushAccel: 900,
+  pushMost: 300,
+  pushDrag: 1.5,
+  gasAging: 3,
+};
+
 const BODIES: Record<EnemyKindName, EnemyBody> = {
   ant: ANT,
   mosquito: MOSQUITO,
@@ -241,6 +329,7 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   earwig: EARWIG,
   beetle: BEETLE,
   bombardier: BOMBARDIER,
+  stinkbug: STINKBUG,
 };
 
 /** The size and the hit points of a kind of enemy. */

@@ -1,4 +1,4 @@
-import { BEETLE, BOMBARDIER, EARWIG, MOSQUITO } from "../content/enemies.ts";
+import { BEETLE, BOMBARDIER, EARWIG, MOSQUITO, STINKBUG } from "../content/enemies.ts";
 import { PLAYER } from "../content/tuning.ts";
 import { SEED_SHOOTER, type WeaponName } from "../content/weapons.ts";
 import { FIRST_WAVE, type Wave } from "../content/waves.ts";
@@ -40,6 +40,8 @@ export type Player = {
   lensLocked: boolean;
   /** True in a tick in which the lens burns. */
   burning: boolean;
+  /** The seconds that Seven was in the stink clouds, from 0 to `STINK.hurtSeconds`. At the end, he loses a spot. */
+  stink: number;
 };
 
 /**
@@ -239,8 +241,62 @@ export type Bombardier = EnemyBase & {
   aimY: number;
 };
 
+/** A stink bug. It cruises over the field and lobs stink bombs at Seven. */
+export type Stinkbug = EnemyBase & {
+  kind: "stinkbug";
+  /**
+   * - "waiting": over the field, before its start.
+   * - "entering": on the way from the top edge to its place.
+   * - "cruising": it flies slowly after its place, which moves.
+   * - "charging": it holds still, turns its head to Seven and pumps itself up.
+   * - "releasing": it lobbed its bomb and shakes.
+   */
+  state: "waiting" | "entering" | "cruising" | "charging" | "releasing";
+  /** Its place among the stink bugs, from 0 at the left. */
+  slot: number;
+  /** The direction of its head: a vector of length 1. The view turns the figure to it. */
+  aimX: number;
+  aimY: number;
+  /** It can drop its next bomb after this number of ticks. */
+  restTicks: number;
+};
+
 /** One enemy of the wave. */
-export type Enemy = Ant | Mosquito | Caterpillar | Earwig | Beetle | Bombardier;
+export type Enemy = Ant | Mosquito | Caterpillar | Earwig | Beetle | Bombardier | Stinkbug;
+
+/** A stink bomb in its flight. It does not hurt. It bursts into a stink cloud at its target. */
+export type StinkBomb = {
+  x: number;
+  y: number;
+  prevX: number;
+  prevY: number;
+  /** The speed in field units per second. The bomb falls: `speedY` gets smaller. */
+  speedX: number;
+  speedY: number;
+  /** The place where it bursts, and the ticks until then. */
+  targetX: number;
+  targetY: number;
+  ticks: number;
+};
+
+/** A stink cloud. It sinks slowly, swells and fades. It hurts Seven when he stays in it. */
+export type Cloud = {
+  x: number;
+  y: number;
+  prevX: number;
+  prevY: number;
+  /** The push of the gas of Seven, in field units per second. It gets slower. */
+  pushX: number;
+  pushY: number;
+  /** The radius now, and the full radius of its kind. */
+  radius: number;
+  size: number;
+  /** The age and the length of the life, in ticks. */
+  age: number;
+  life: number;
+  /** A number from 0 to 1 that is different for each cloud. It gives the wander and the shape of the cloud. */
+  look: number;
+};
 
 /** A burst of a caterpillar in this tick. */
 export type Blast = { x: number; y: number };
@@ -309,6 +365,10 @@ export type GameState = {
   beetleAttack: { ticks: number; slot: number };
   /** The next shot of the bombardiers: after `ticks`, the bombardier at `slot` shoots (or the next one that can). */
   bombardierAttack: { ticks: number; slot: number };
+  /** The next stink bomb comes after this number of ticks. */
+  stinkbugAttack: number;
+  stinkBombs: StinkBomb[];
+  clouds: Cloud[];
   /** The bursts of caterpillars in this tick. `step()` empties the list at the start of each tick. */
   blasts: Blast[];
   /** `null` while the game runs. */
@@ -345,6 +405,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE): GameState {
       heat: 0,
       lensLocked: false,
       burning: false,
+      stink: 0,
     },
     puffs: [],
     seeds: [],
@@ -358,6 +419,9 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE): GameState {
     earwigAttack: { ticks: ticksOf(EARWIG.firstAttackSeconds), side: -1 },
     beetleAttack: { ticks: ticksOf(BEETLE.firstAttackSeconds), slot: 0 },
     bombardierAttack: { ticks: ticksOf(BOMBARDIER.firstAttackSeconds), slot: 0 },
+    stinkbugAttack: ticksOf(STINKBUG.firstAttackSeconds),
+    stinkBombs: [],
+    clouds: [],
     blasts: [],
     over: null,
   };

@@ -19,6 +19,10 @@ export type SimEvent =
   | { type: "enemy-died"; id: number; kind: EnemyKindName; x: number; y: number }
   /** A bombardier beetle shot its hot drops, with a bang. `x` and `y` are the tip of its back part. */
   | { type: "bombard"; x: number; y: number }
+  /** A stink bug lobbed a stink bomb from here. */
+  | { type: "stink-bomb"; x: number; y: number }
+  /** A new stink cloud appeared here, with this full radius. */
+  | { type: "stink-cloud"; x: number; y: number; radius: number }
   /** A plate of the armor of a beetle broke off. */
   | { type: "armor-broke"; id: number; x: number; y: number }
   /** A cherry stone hit the closed wing covers of an earwig, here. They took most of its force. */

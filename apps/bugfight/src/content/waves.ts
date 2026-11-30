@@ -6,7 +6,7 @@ import type { EnemyKindName } from "./enemies.ts";
  * take their places in the block, and the block moves to the left and to the right. The mosquitoes come in
  * from the top edge and float in their squads. The caterpillars drift down from the top edge, one after the
  * other. The earwigs sit on stems at the left and the right edge. The beetles and the bombardiers fly in from
- * the top edge and float in a row each.
+ * the top edge and float in a row each. The stink bugs fly in from the top edge and cruise over the field.
  * All lengths are in field units, all times in seconds.
  */
 export type Wave = {
@@ -43,6 +43,10 @@ export type Wave = {
   bombardiers: number;
   /** The height of the row of the bombardiers. */
   bombardierTop: number;
+  /** The number of stink bugs. They cruise over the field and drop stink bombs. */
+  stinkbugs: number;
+  /** The height of the highest places of the stink bugs. */
+  stinkbugTop: number;
 };
 
 /** The wave of the prototype: 40 flying ants in 4 rows of 10. */
@@ -65,6 +69,8 @@ export const FIRST_WAVE: Wave = {
   beetleTop: 250,
   bombardiers: 0,
   bombardierTop: 300,
+  stinkbugs: 0,
+  stinkbugTop: 270,
 };
 
 /** The enemies that the player can choose on the title screen of the demo. */
@@ -75,6 +81,7 @@ export const ENEMY_CHOICES = [
   "earwigs",
   "beetles",
   "bombardiers",
+  "stinkbugs",
   "all",
 ] as const;
 
@@ -88,6 +95,7 @@ export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
   earwigs: ["earwig"],
   beetles: ["beetle"],
   bombardiers: ["bombardier"],
+  stinkbugs: ["stinkbug"],
   all: ["ant", "mosquito", "caterpillar", "earwig", "beetle", "bombardier"],
 };
 
@@ -104,6 +112,8 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   beetles: { ...FIRST_WAVE, rows: 0, beetles: 3 },
   // 4 bombardier beetles in a row.
   bombardiers: { ...FIRST_WAVE, rows: 0, bombardiers: 4 },
+  // 4 stink bugs over the field.
+  stinkbugs: { ...FIRST_WAVE, rows: 0, stinkbugs: 4 },
   // 30 ants, 2 squads of mosquitoes over the block, 8 caterpillars, 2 earwigs under the block, one beetle
   // under the block (it catches the stones for the ants, as a shield), and 2 bombardiers high over the squads.
   // One bombardier alone would float in the middle, right over Seven at the start: he shot it before its

@@ -1,4 +1,4 @@
-import { BEETLE, CATERPILLAR } from "../content/enemies.ts";
+import { BEETLE, CATERPILLAR, STINK } from "../content/enemies.ts";
 import type { WeaponName } from "../content/weapons.ts";
 import { hasPlates } from "./beetles.ts";
 import { isFusing } from "./caterpillars.ts";
@@ -7,6 +7,7 @@ import { attacksInLine } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import type { Input } from "./input.ts";
 import type { Enemy, GameState } from "./state.ts";
+import { harmDistanceOf } from "./stink.ts";
 
 /** The speed of the bot in field units per second. A person with a mouse is much faster. */
 const SPEED = 700;
@@ -24,6 +25,13 @@ const DODGE_STEP = 150;
 const BLAST_MARGIN = 40;
 /** The bot keeps this distance to a beetle that is stuck or climbs back. */
 const BEETLE_DISTANCE = 150;
+/** The bot keeps this distance to the area of a stink cloud, and to the place where a stink bomb bursts. */
+const STINK_MARGIN = 45;
+/** In the stink, the bot looks for a way out in this many directions. */
+const DIRECTIONS = 16;
+/** In the stink, the bot keeps this far from the edges of the field, and this far from the body of an enemy. */
+const EDGE_KEEP = 70;
+const BODY_KEEP = 100;
 
 /**
  * The weapon for a target. The armor of an earwig takes most of the force of a stone: for it, the bot takes the gas. The gas
@@ -34,8 +42,9 @@ function weaponFor(target: Enemy | undefined, own: WeaponName): WeaponName {
   // A beetle: with armor, the gas cannot crack it. Without armor, the bot keeps away from its thrusts, out of
   // the reach of the gas. Both times, the bot takes the stones.
   if (target?.kind === "beetle") return "seeds";
-  // A bombardier floats high and shoots far: the short gas does not reach it.
-  if (target?.kind === "bombardier") return "seeds";
+  // A bombardier floats high and shoots far: the short gas does not reach it. A stink bug flies high too, and
+  // under it, its puffs of stink come down.
+  if (target?.kind === "bombardier" || target?.kind === "stinkbug") return "seeds";
   return own;
 }
 
@@ -43,8 +52,8 @@ function weaponFor(target: Enemy | undefined, own: WeaponName): WeaponName {
  * A simple written player. The tests use it to check that a wave is possible,
  * and the address `?bot` lets it play in the browser.
  * It flies under the nearest enemy, sprays in bursts, and moves away from drops, from the path of a mosquito or
- * a beetle, from a caterpillar that swells and from the line of an earwig. It changes the weapon for an enemy
- * with armor.
+ * a beetle, from a caterpillar that swells, from the line of an earwig and from the stink clouds. It changes the
+ * weapon for an enemy with armor.
  */
 export function createBot(): (state: GameState) => Input {
   /** True while the bot waits for the tank. */
@@ -162,6 +171,10 @@ export function createBot(): (state: GameState) => Input {
       wantY = enemy.y + (roomBelow ? -DODGE_STEP : DODGE_STEP);
     }
 
+    const away = awayFromStink(state, wantX, wantY);
+    wantX = away.x;
+    wantY = away.y;
+
     const most = SPEED * TICK_SECONDS;
     const dx = wantX - player.x;
     const dy = wantY - player.y;
@@ -174,4 +187,91 @@ export function createBot(): (state: GameState) => Input {
       weapon: weapon === player.weapon ? null : weapon,
     };
   };
+}
+
+/** An area that the bot keeps out of: a stink cloud, or the place where a stink bomb bursts. */
+type Zone = { x: number; y: number; keep: number };
+
+/** The stink clouds and the places of the bursts of the stink bombs, each with the distance that the bot keeps. */
+function stinkZones(state: GameState): Zone[] {
+  const growing = (age: number) => age * TICK_SECONDS < STINK.growSeconds;
+  return [
+    // A young cloud still grows: the bot keeps away from its full size.
+    ...state.clouds.map((cloud) => ({
+      x: cloud.x,
+      y: cloud.y,
+      keep: harmDistanceOf(growing(cloud.age) ? cloud.size : cloud.radius, STINK_MARGIN),
+    })),
+    ...state.stinkBombs.map((bomb) => ({
+      x: bomb.targetX,
+      y: bomb.targetY,
+      keep: harmDistanceOf(STINK.bomb.radius, STINK_MARGIN),
+    })),
+  ];
+}
+
+/** A place in a zone moves to the edge of the zone. Two rounds: a place that leaves one zone can land in the next. */
+function outOfZones(zones: Zone[], x: number, y: number): { x: number; y: number } {
+  let pointX = x;
+  let pointY = y;
+  for (let round = 0; round < 2; round++) {
+    for (const zone of zones) {
+      const distance = Math.hypot(pointX - zone.x, pointY - zone.y);
+      if (distance >= zone.keep || distance < 1) continue;
+      pointX = zone.x + ((pointX - zone.x) / distance) * zone.keep;
+      pointY = zone.y + ((pointY - zone.y) / distance) * zone.keep;
+    }
+  }
+  return { x: pointX, y: pointY };
+}
+
+/**
+ * The point that the bot wants, out of the stink. If the bot or the wanted point is in the stink, or the way
+ * between them passes through it, the bot looks at the points around itself. It takes the point with the least
+ * danger (stink, the edges of the field, the bodies of the enemies) that is nearest to the wanted point.
+ */
+function awayFromStink(state: GameState, wantX: number, wantY: number): { x: number; y: number } {
+  const zones = stinkZones(state);
+  if (zones.length === 0) return { x: wantX, y: wantY };
+  const { player } = state;
+  const danger = (x: number, y: number): number => {
+    let sum = 0;
+    for (const zone of zones) sum += Math.max(zone.keep - Math.hypot(x - zone.x, y - zone.y), 0);
+    sum += Math.max(Math.abs(x) - (FIELD.width / 2 - EDGE_KEEP), 0);
+    sum += Math.max(Math.abs(y) - (FIELD.height / 2 - EDGE_KEEP), 0);
+    for (const enemy of state.enemies) {
+      if (enemy.state === "waiting") continue;
+      sum += Math.max(BODY_KEEP - Math.hypot(x - enemy.x, y - enemy.y), 0);
+    }
+    return sum;
+  };
+  /** The danger at a point and on the way to it. */
+  const dangerOfWay = (x: number, y: number): number =>
+    danger(x, y) +
+    danger((x + player.x) / 2, (y + player.y) / 2) +
+    danger(x * 0.25 + player.x * 0.75, y * 0.25 + player.y * 0.75);
+  if (dangerOfWay(wantX, wantY) === 0) return { x: wantX, y: wantY };
+
+  const candidates = [outOfZones(zones, wantX, wantY)];
+  for (let direction = 0; direction < DIRECTIONS; direction++) {
+    const angle = (direction / DIRECTIONS) * 2 * Math.PI;
+    for (const reach of [0.5, 1, 2]) {
+      candidates.push({
+        x: player.x + Math.cos(angle) * DODGE_STEP * reach,
+        y: player.y + Math.sin(angle) * DODGE_STEP * reach,
+      });
+    }
+  }
+  let best = candidates[0] ?? { x: wantX, y: wantY };
+  let bestScore = Infinity;
+  for (const candidate of candidates) {
+    const score =
+      dangerOfWay(candidate.x, candidate.y) * 1000 +
+      Math.hypot(candidate.x - wantX, candidate.y - wantY);
+    if (score < bestScore) {
+      bestScore = score;
+      best = candidate;
+    }
+  }
+  return best;
 }

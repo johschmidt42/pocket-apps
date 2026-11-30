@@ -1,5 +1,5 @@
 import { BufferGeometry, Group, LineBasicMaterial, LineLoop, Vector3 } from "three";
-import { bodyOf } from "../content/enemies.ts";
+import { bodyOf, STINK, STINKBUG } from "../content/enemies.ts";
 import { FIELD } from "../sim/field.ts";
 import { PLAYER_HIT_RADIUS, PLAYER_MARGIN, type GameState } from "../sim/state.ts";
 import { LAYER } from "./stage.ts";
@@ -78,6 +78,7 @@ export function createDebugOverlay(): DebugOverlay {
   const showDrops = circles("#ff2e88");
   const showSeeds = circles("#9dff5a");
   const showLoot = circles("#ffcf3a");
+  const showStink = circles("#c9d145");
   // The center of Seven cannot leave this rectangle.
   object.add(new LineLoop(limitGeometry, line("#ffffff", 0.6)));
 
@@ -96,6 +97,11 @@ export function createDebugOverlay(): DebugOverlay {
       showDrops(state.drops);
       showSeeds(state.seeds);
       showLoot(state.loot);
+      // A cloud hurts Seven when his circle touches its circle.
+      showStink([
+        ...state.clouds.map((cloud) => ({ ...cloud, radius: cloud.radius * STINK.harmPart })),
+        ...state.stinkBombs.map((bomb) => ({ ...bomb, radius: STINKBUG.bombRadius })),
+      ]);
     },
     dispose() {
       for (const material of materials) material.dispose();

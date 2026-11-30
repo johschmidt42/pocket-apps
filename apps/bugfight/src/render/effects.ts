@@ -1,6 +1,6 @@
 import { Color } from "three";
 import { MUZZLE_Y } from "../content/tuning.ts";
-import type { EnemyKindName } from "../content/enemies.ts";
+import { STINK, type EnemyKindName } from "../content/enemies.ts";
 import { hasPlates } from "../sim/beetles.ts";
 import type { SimEvent } from "../sim/events.ts";
 import type { GameState } from "../sim/state.ts";
@@ -58,6 +58,12 @@ const BOMBARDIER_SPLINTERS: Burst = {
   ...ANT_SPLINTERS,
   colors: [new Color("#e0621c"), new Color("#1b2446"), new Color("#4a6aa8")],
 };
+/** The splinters of a dead stink bug: its marbled brown shield, its pale bands and its dark body. */
+const STINKBUG_SPLINTERS: Burst = {
+  ...ANT_SPLINTERS,
+  count: 16,
+  colors: [new Color("#8a6a3c"), new Color("#efe2bb"), new Color("#2a1d14")],
+};
 const SPLINTERS: Record<EnemyKindName, Burst> = {
   ant: ANT_SPLINTERS,
   mosquito: MOSQUITO_SPLINTERS,
@@ -65,6 +71,7 @@ const SPLINTERS: Record<EnemyKindName, Burst> = {
   earwig: EARWIG_SPLINTERS,
   beetle: BEETLE_SPLINTERS,
   bombardier: BOMBARDIER_SPLINTERS,
+  stinkbug: STINKBUG_SPLINTERS,
 };
 /** The bang of a bombardier: a hot, bright puff of steam at the tip of its back part. */
 const BANG: Burst = {
@@ -170,6 +177,43 @@ const STEAM: Burst = {
   seconds: 0.6,
   fall: -220,
 };
+/** The stink of a stink bug: murky yellow-green and dark puffs that rise slowly and fade. */
+const STINK_PUFFS: Burst = {
+  count: 10,
+  colors: [new Color("#c9d145"), new Color("#8f9433"), new Color("#5e4d5c")],
+  slowest: 30,
+  fastest: 140,
+  size: 7,
+  seconds: 0.6,
+  fall: -120,
+};
+/** The trail of a stink bomb: small, dull puffs. */
+const BOMB_TRAIL: Burst = {
+  ...STINK_PUFFS,
+  count: 1,
+  slowest: 5,
+  fastest: 30,
+  size: 5,
+  seconds: 0.45,
+};
+/** Seven in the stink: green bubbles that rise from him. More of them, the longer he is in it. */
+const GAG: Burst = {
+  count: 1,
+  colors: [new Color("#c9d145"), new Color("#7d8a2a")],
+  slowest: 20,
+  fastest: 90,
+  size: 5,
+  seconds: 0.5,
+  fall: -260,
+};
+/** Puffs per second: of the trail of a bomb, of a stink bug that pumps itself up, and of Seven at most. */
+const TRAIL_PER_SECOND = 30;
+const CHARGE_PER_SECOND = 12;
+const GAG_PER_SECOND = 30;
+/** The scent glands of a stink bug are this far to the sides of its middle, and this far to its head. */
+const GLAND_SIDE = 15;
+const GLAND_AHEAD = 5;
+
 /**
  * An angry beetle puffs steam this many times per second. The jets start beside its head: this far in front of
  * its middle, and this far to each side.
@@ -246,6 +290,29 @@ export function createEffects(seed: number): Effects {
   let trauma = 0;
   let time = 0;
 
+  /** The number of puffs in this time, at this rate per second. */
+  const puffsIn = (seconds: number, perSecond: number) =>
+    Math.floor((time + seconds) * perSecond) - Math.floor(time * perSecond);
+  /** The puffs of the stink: the trails of the bombs, the glands of stink bugs that pump themselves up, and Seven in a cloud. */
+  const emitStink = (state: GameState, seconds: number) => {
+    const trail = puffsIn(seconds, TRAIL_PER_SECOND);
+    for (const bomb of state.stinkBombs) {
+      for (let puff = 0; puff < trail; puff++) particles.burst(bomb.x, bomb.y, BOMB_TRAIL);
+    }
+    const charge = puffsIn(seconds, CHARGE_PER_SECOND);
+    for (const enemy of state.enemies) {
+      if (enemy.kind !== "stinkbug" || enemy.state !== "charging" || charge === 0) continue;
+      for (const side of [-1, 1]) {
+        const x = enemy.x + enemy.aimX * GLAND_AHEAD + enemy.aimY * side * GLAND_SIDE;
+        const y = enemy.y + enemy.aimY * GLAND_AHEAD - enemy.aimX * side * GLAND_SIDE;
+        particles.burst(x, y, { ...BOMB_TRAIL, count: charge });
+      }
+    }
+    const { player } = state;
+    const gag = puffsIn(seconds, (GAG_PER_SECOND * player.stink) / STINK.hurtSeconds);
+    if (gag > 0) particles.burst(player.x, player.y + 20, { ...GAG, count: gag });
+  };
+
   return {
     particles,
     update(state, events, seconds) {
@@ -305,6 +372,19 @@ export function createEffects(seed: number): Effects {
           case "armor-hit":
             particles.burst(event.x, event.y, BOUNCE_SPARKS);
             break;
+          case "stink-bomb":
+            particles.burst(event.x, event.y, STINK_PUFFS);
+            trauma += TRAUMA.bang;
+            break;
+          case "stink-cloud":
+            // A bigger cloud makes a bigger splash.
+            particles.burst(event.x, event.y, {
+              ...STINK_PUFFS,
+              count: Math.round(event.radius / 5),
+              fastest: 60 + event.radius * 1.6,
+              size: 9,
+            });
+            break;
           case "seed-shot":
             particles.burst(player.x, player.y + MUZZLE_Y, MUZZLE_FLASH);
             break;
@@ -341,6 +421,7 @@ export function createEffects(seed: number): Effects {
       if (steams > 0 && player.weapon === "lens" && player.lensLocked && state.over !== "lost") {
         particles.burst(player.x, player.y + MUZZLE_Y, LENS_STEAM);
       }
+      emitStink(state, seconds);
       time += seconds;
       particles.update(seconds);
     },

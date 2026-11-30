@@ -44,6 +44,7 @@ const ENGLISH = {
   enemyEarwigs: "Earwigs",
   enemyBeetles: "Rhino Beetles",
   enemyBombardiers: "Bombardiers",
+  enemyStinkbugs: "Stink Bugs",
   enemyAll: "All",
   figures: "Figures",
   figureMotion: "Motion",
@@ -64,6 +65,7 @@ const ENGLISH = {
     earwig: "Earwig",
     beetle: "Rhino Beetle",
     bombardier: "Bombardier Beetle",
+    stinkbug: "Stink Bug",
   }),
   /** What each figure does, in one or two sentences. */
   figureInfos: names({
@@ -79,6 +81,8 @@ const ENGLISH = {
     beetle:
       "Three plates of armor. Without them it gets angry: its back glows red, and it thrusts three times.",
     bombardier: "Turns its back to Seven and shoots a fan of three hot drops, with a bang.",
+    stinkbug:
+      "Pumps itself up and lobs stink bombs at Seven. Its clouds stay. Even dead, it leaves a big cloud.",
   }),
   /** The name of each motion of the figures. */
   motionNames: names({
@@ -106,6 +110,8 @@ const ENGLISH = {
     ram: "Ram",
     stuck: "Dizzy",
     recoil: "Bang",
+    charge: "Pump up",
+    release: "Stink bomb",
     hit: "Hit",
     death: "Death",
   }),
@@ -181,6 +187,7 @@ const GERMAN: Texts = {
   enemyEarwigs: "Ohrwürmer",
   enemyBeetles: "Nashornkäfer",
   enemyBombardiers: "Bombardierkäfer",
+  enemyStinkbugs: "Stinkwanzen",
   enemyAll: "Alle",
   figures: "Figuren",
   figureMotion: "Bewegung",
@@ -199,6 +206,7 @@ const GERMAN: Texts = {
     earwig: "Ohrwurm",
     beetle: "Nashornkäfer",
     bombardier: "Bombardierkäfer",
+    stinkbug: "Stinkwanze",
   },
   figureInfos: {
     seven:
@@ -215,6 +223,8 @@ const GERMAN: Texts = {
       "Drei Panzerplatten. Ohne sie wird er wütend: sein Rücken glüht rot, und er stößt dreimal zu.",
     bombardier:
       "Dreht Seven den Rücken zu und schießt mit einem Knall einen Fächer aus drei heißen Tropfen.",
+    stinkbug:
+      "Pumpt sich auf und wirft Stinkbomben auf Seven. Ihre Wolken bleiben. Noch tot hinterlässt sie eine große Wolke.",
   },
   motionNames: {
     hover: "Schweben",
@@ -241,6 +251,8 @@ const GERMAN: Texts = {
     ram: "Rammen",
     stuck: "Benommen",
     recoil: "Knall",
+    charge: "Aufpumpen",
+    release: "Stinkbombe",
     hit: "Treffer",
     death: "Tod",
   },

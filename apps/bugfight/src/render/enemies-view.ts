@@ -7,7 +7,16 @@ import { isArmored } from "../sim/earwigs.ts";
 import { attacksInLine } from "../sim/enemy-helpers.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { TICKS_PER_SECOND } from "../sim/field.ts";
-import type { Ant, Beetle, Bombardier, Earwig, Enemy, GameState, Mosquito } from "../sim/state.ts";
+import type {
+  Ant,
+  Beetle,
+  Bombardier,
+  Earwig,
+  Enemy,
+  GameState,
+  Mosquito,
+  Stinkbug,
+} from "../sim/state.ts";
 import { createFigureView, type FigureView } from "./figure-view.ts";
 
 /** The pictures of all enemies. */
@@ -60,6 +69,13 @@ const BOMBARDIER_MOTION: Record<Bombardier["state"], string> = {
   aiming: "aim",
   recoiling: "recoil",
 };
+const STINKBUG_MOTION: Record<Stinkbug["state"], string> = {
+  waiting: "hover",
+  entering: "hover",
+  cruising: "hover",
+  charging: "charge",
+  releasing: "release",
+};
 /** These motions show an attack. A hit in the gas must not hide them. */
 const ATTACK_MOTIONS = new Set([
   "spit",
@@ -72,6 +88,8 @@ const ATTACK_MOTIONS = new Set([
   "sweep",
   "ram",
   "recoil",
+  "charge",
+  "release",
 ]);
 /**
  * An enemy that the player sees from above turns to its direction with this speed, in radians per second.
@@ -79,7 +97,7 @@ const ATTACK_MOTIONS = new Set([
  */
 const TURN_SPEED = 9;
 /** The enemies that the player sees from above. The view turns them to their direction. */
-type SeenFromAbove = Mosquito | Earwig | Beetle | Bombardier;
+type SeenFromAbove = Mosquito | Earwig | Beetle | Bombardier | Stinkbug;
 const isSeenFromAbove = (enemy: Enemy): enemy is SeenFromAbove =>
   SEEN_FROM_ABOVE.includes(enemy.kind);
 /** True if the enemy is in an attack. Then its direction is fixed, and the view shows it at once. */
@@ -93,6 +111,9 @@ function attacks(enemy: SeenFromAbove): boolean {
     case "mosquito":
     case "beetle":
       return attacksInLine(enemy);
+    case "stinkbug":
+      // It turns to Seven with the normal speed: a heavy bug.
+      return false;
   }
 }
 /** The motion "spit" can start in this number of ticks after the sim began the spit. */
@@ -121,6 +142,8 @@ function motionOf(enemy: Enemy): string {
       return BEETLE_MOTION[enemy.state];
     case "bombardier":
       return BOMBARDIER_MOTION[enemy.state];
+    case "stinkbug":
+      return STINKBUG_MOTION[enemy.state];
   }
 }
 

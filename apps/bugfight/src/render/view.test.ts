@@ -24,6 +24,7 @@ import {
   type Earwig,
   type GameState,
   type Mosquito,
+  type Stinkbug,
 } from "../sim/state.ts";
 import { ant } from "../models/ant.ts";
 import { beetle } from "../models/beetle.ts";
@@ -555,6 +556,73 @@ describe("the picture of the game", () => {
     show(view, state, 0.05);
     const drop = scene.getObjectByName("drops")!.children[0]!;
     expect(Math.abs(Math.sin(drop.rotation.z))).toBeCloseTo(1, 5);
+    view.dispose();
+  });
+
+  it("shows the stink clouds and bombs, the puffs of the stink, and a stink bug with its head to Seven", () => {
+    const { view, scene } = createView();
+    const state = createState(1, WAVES.stinkbugs);
+    const bug = state.enemies.find((enemy): enemy is Stinkbug => enemy.kind === "stinkbug")!;
+    state.enemies = [bug];
+    bug.state = "charging";
+    bug.x = 0;
+    bug.y = 200;
+    bug.aimX = 0;
+    bug.aimY = -1;
+    state.clouds.push({
+      x: 100,
+      y: -100,
+      prevX: 100,
+      prevY: -100,
+      pushX: 0,
+      pushY: 0,
+      radius: 90,
+      size: 95,
+      age: 100,
+      life: 840,
+      look: 0.3,
+    });
+    state.stinkBombs.push({
+      x: 0,
+      y: 100,
+      prevX: 0,
+      prevY: 110,
+      speedX: 0,
+      speedY: -200,
+      targetX: 0,
+      targetY: -200,
+      ticks: 60,
+    });
+    // Seven is in the stink: green bubbles rise from him.
+    state.player.stink = 0.3;
+    view.update(state, {
+      seconds: 0.05,
+      alpha: 1,
+      events: [
+        { type: "stink-bomb", x: 0, y: 200 },
+        { type: "stink-cloud", x: 100, y: -100, radius: 95 },
+      ],
+      hitAreas: true,
+    });
+    show(view, state, 0.5);
+    const stink = instanced(scene, "stink");
+    // One cloud and one bomb, the cloud first: the bomb is on top of it.
+    expect(stink.count).toBe(2);
+    expect(stink.geometry.getAttribute("stink").getZ(1)).toBe(1);
+    expect(stink.position.z).toBeLessThan(0);
+    expect(instanced(scene, "fade").count).toBeGreaterThan(20);
+    // The stink bug looks down, at Seven: its head (+y of the figure) points down.
+    const figure = figures(scene).find((one) => one.getObjectByName("cigar"))!;
+    expect(Math.cos(figure.rotation.z)).toBeCloseTo(-1, 1);
+    bug.state = "releasing";
+    show(view, state, 0.2);
+
+    // Without stink, the picture shows none.
+    state.clouds = [];
+    state.stinkBombs = [];
+    state.player.stink = 0;
+    show(view, state, 1);
+    expect(stink.count).toBe(0);
     view.dispose();
   });
 
