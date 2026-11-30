@@ -13,11 +13,12 @@ import type { GameState, SpecialBurst, SpecialShot } from "./state.ts";
  * charges: `player.charges`. A new wave fills them again (`refillCharges()`).
  */
 
-const SILK_TICKS = ticksOf(SILK_BOMB.seconds);
+/** The flight of a silk bomb takes this number of ticks. */
+export const SILK_TICKS = ticksOf(SILK_BOMB.seconds);
 /** A shot that leaves the field at the top bursts there. */
 const TOP = FIELD.height / 2 + 30;
 
-/** Gives Seven all charges again. The campaign calls it at the start of each wave. */
+/** Gives Seven all charges again. Today only the debug panel calls it. The campaign will call it at each new wave. */
 export function refillCharges(state: GameState): void {
   state.player.charges = SPECIAL.charges;
 }

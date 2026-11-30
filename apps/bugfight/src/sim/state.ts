@@ -52,7 +52,7 @@ export type Player = {
   stink: number;
   /** The special weapon that the player chose on the setup screen. The right mouse button fires it. */
   special: SpecialWeapon;
-  /** The charges of the special weapon that are left. A new wave fills them again. */
+  /** The charges of the special weapon that are left. `refillCharges()` fills them again. */
   charges: number;
   /** The next special shot is possible after this number of ticks. */
   specialTicks: number;

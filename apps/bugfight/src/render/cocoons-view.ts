@@ -1,14 +1,17 @@
 import {
   Color,
+  Euler,
   Group,
+  Matrix4,
   Mesh,
   MeshBasicMaterial,
   SphereGeometry,
   TorusGeometry,
   type BufferGeometry,
 } from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { bodyOf } from "../content/enemies.ts";
-import { SILK_BOMB } from "../content/weapons.ts";
+import { WRAP_TICKS } from "../sim/cocoons.ts";
 import { TICKS_PER_SECOND } from "../sim/field.ts";
 import type { GameState } from "../sim/state.ts";
 import { LAYER } from "./stage.ts";
@@ -24,7 +27,6 @@ export type CocoonsView = {
   dispose: () => void;
 };
 
-const WRAP_TICKS = Math.round(SILK_BOMB.wrapSeconds * TICKS_PER_SECOND);
 /** The threads close in this time. */
 const CLOSE_SECONDS = 0.25;
 /** In this last time before the silk tears, the threads shake and loosen. */
@@ -48,7 +50,25 @@ const THREADS: { turn: [number, number, number]; size: number }[] = [
 /** The threads are white, but not brighter than white: a cocoon does not glow, and the enemy shows through it. */
 const SILK = new Color("#f1eff7");
 
-type Wrap = { group: Group; threads: Mesh[] };
+/**
+ * All threads in one geometry: a cocoon is two meshes (the veil and the threads), not nine. A computer without a
+ * graphics card draws a net over a block of ants fast enough.
+ */
+function threadsGeometry(): BufferGeometry {
+  const ring = new TorusGeometry(1, 0.06, 5, 40);
+  const parts = THREADS.map(({ turn, size }) =>
+    ring
+      .clone()
+      .applyMatrix4(new Matrix4().makeRotationFromEuler(new Euler(...turn)))
+      .applyMatrix4(new Matrix4().makeScale(size, size, size)),
+  );
+  const merged = mergeGeometries(parts);
+  ring.dispose();
+  for (const part of parts) part.dispose();
+  return merged;
+}
+
+type Wrap = { group: Group; threads: Mesh };
 
 export function createCocoonsView(): CocoonsView {
   const object = new Group();
@@ -57,7 +77,7 @@ export function createCocoonsView(): CocoonsView {
   object.position.z = LAYER.shots - 40;
 
   const ball: BufferGeometry = new SphereGeometry(1, 20, 14);
-  const ring: BufferGeometry = new TorusGeometry(1, 0.06, 5, 40);
+  const rings = threadsGeometry();
   const veil = new MeshBasicMaterial({
     color: "#f4f2ff",
     transparent: true,
@@ -71,13 +91,8 @@ export function createCocoonsView(): CocoonsView {
 
   const create = (): Wrap => {
     const group = new Group();
-    group.add(new Mesh(ball, veil));
-    const threads = THREADS.map(({ turn }) => {
-      const mesh = new Mesh(ring, thread);
-      mesh.rotation.set(...turn);
-      group.add(mesh);
-      return mesh;
-    });
+    const threads = new Mesh(rings, thread);
+    group.add(new Mesh(ball, veil), threads);
     object.add(group);
     return { group, threads };
   };
@@ -112,11 +127,9 @@ export function createCocoonsView(): CocoonsView {
         // A cocoon is a little longer than wide, as the bodies are.
         wrap.group.scale.set(radius, radius * 1.12, radius * 0.6);
         wrap.group.rotation.z = shake;
-        wrap.threads.forEach((mesh, index) => {
-          const size = THREADS[index]?.size ?? 1;
-          const open = 1 + 1.6 * (1 - close) ** 2 + loose * 0.18 * (1 + Math.sin(index * 2.1));
-          mesh.scale.setScalar(size * open);
-        });
+        const throb = loose * 0.09 * (1 + Math.sin(time * 21 + enemy.id));
+        wrap.threads.scale.setScalar(1 + 1.6 * (1 - close) ** 2 + throb);
+        wrap.threads.rotation.set(shake, -shake, 0);
       }
       for (const [id, wrap] of wraps) {
         if (shown.has(id)) continue;
@@ -128,7 +141,7 @@ export function createCocoonsView(): CocoonsView {
       for (const wrap of wraps.values()) object.remove(wrap.group);
       wraps.clear();
       ball.dispose();
-      ring.dispose();
+      rings.dispose();
       veil.dispose();
       thread.dispose();
     },

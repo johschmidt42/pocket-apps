@@ -9,7 +9,8 @@ import type { Cocoon, Enemy, GameState } from "./state.ts";
  * silk tears, the enemy glides back into its path.
  */
 
-const WRAP_TICKS = ticksOf(SILK_BOMB.wrapSeconds);
+/** An enemy stays in its cocoon for this number of ticks. */
+export const WRAP_TICKS = ticksOf(SILK_BOMB.wrapSeconds);
 const SETTLE_TICKS = ticksOf(SILK_BOMB.settleSeconds);
 
 /** The cocoon of an enemy, also while the enemy glides back. `undefined` if it has none. */

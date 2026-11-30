@@ -7,9 +7,10 @@ import {
   MeshBasicMaterial,
   PlaneGeometry,
 } from "three";
-import { SILK_BOMB, type SpecialWeapon } from "../content/weapons.ts";
+import type { SpecialWeapon } from "../content/weapons.ts";
 import { SPECIAL_FIGURES } from "../models/specials.ts";
-import { TICK_SECONDS, TICKS_PER_SECOND } from "../sim/field.ts";
+import { TICK_SECONDS } from "../sim/field.ts";
+import { SILK_TICKS } from "../sim/specials.ts";
 import type { SpecialShot } from "../sim/state.ts";
 import { createFigureView, type FigureView } from "./figure-view.ts";
 import { createGlowTexture } from "./glow-texture.ts";
@@ -37,9 +38,20 @@ const ARC_GROWTH = 0.75;
 const SHADOW_DROP = 34;
 /** The silk ball turns over this many radians per second. */
 const SILK_TUMBLE = 7;
-const SILK_TICKS = Math.round(SILK_BOMB.seconds * TICKS_PER_SECOND);
 
-type Picture = { kind: SpecialWeapon; holder: Group; figure: FigureView; spin: Group };
+/**
+ * The picture of one shot. `spin` turns the figure. The rocket has its flame (a glow and a core), the silk bomb its
+ * shadow. The other parts are `null`.
+ */
+type Picture = {
+  kind: SpecialWeapon;
+  holder: Group;
+  figure: FigureView;
+  spin: Group;
+  fire: Mesh | null;
+  heart: Mesh | null;
+  ground: Mesh | null;
+};
 
 export function createSpecialsView(): SpecialsView {
   const object = new Group();
@@ -78,25 +90,24 @@ export function createSpecialsView(): SpecialsView {
     const figure = createFigureView(SPECIAL_FIGURES[kind], 0);
     figure.update(0, { lean: [0, 0], look: [0, 0], spots: 0 });
     spin.add(figure.object);
+    holder.add(spin);
+    object.add(holder);
+    const picture: Picture = { kind, holder, figure, spin, fire: null, heart: null, ground: null };
     if (kind === "rocket") {
       spin.scale.setScalar(ROCKET_SIZE);
       // The flame is behind the shell, at its back: a wide orange glow and a small white-hot core.
-      const fire = new Mesh(square, flame);
-      fire.name = "flame";
-      fire.position.set(0, -26, -14);
-      const heart = new Mesh(square, core);
-      heart.name = "flame-core";
-      heart.position.set(0, -20, -13);
-      holder.add(fire, heart);
+      picture.fire = new Mesh(square, flame);
+      picture.fire.name = "flame";
+      picture.fire.position.set(0, -26, -14);
+      picture.heart = new Mesh(square, core);
+      picture.heart.position.set(0, -20, -13);
+      holder.add(picture.fire, picture.heart);
     } else {
-      const ground = new Mesh(disc, shadow);
-      ground.name = "shadow";
-      ground.position.z = -30;
-      holder.add(ground);
+      picture.ground = new Mesh(disc, shadow);
+      picture.ground.name = "shadow";
+      holder.add(picture.ground);
     }
-    holder.add(spin);
-    object.add(holder);
-    return { kind, holder, figure, spin };
+    return picture;
   };
   const remove = (picture: Picture) => {
     object.remove(picture.holder);
@@ -125,9 +136,8 @@ export function createSpecialsView(): SpecialsView {
           picture.spin.rotation.z = time * ROCKET_SPIN;
           // The flame grows with the speed and flickers.
           const flicker = 1 + 0.25 * Math.sin(time * FLICKER * 2 * Math.PI);
-          const fire = picture.holder.getObjectByName("flame");
-          fire?.scale.set(15 * flicker, (20 + shot.speedY / 45) * flicker, 1);
-          picture.holder.getObjectByName("flame-core")?.scale.setScalar(10 * flicker);
+          picture.fire?.scale.set(15 * flicker, (20 + shot.speedY / 45) * flicker, 1);
+          picture.heart?.scale.setScalar(10 * flicker);
           return;
         }
         // The arc: up and down again. At the top, the ball is larger, and its shadow is far under it.
@@ -135,9 +145,8 @@ export function createSpecialsView(): SpecialsView {
         const height = Math.sin(part * Math.PI);
         picture.spin.scale.setScalar(1.15 * (1 + ARC_GROWTH * height));
         picture.spin.rotation.set(time * SILK_TUMBLE, time * SILK_TUMBLE * 0.6, 0);
-        const ground = picture.holder.getObjectByName("shadow");
-        ground?.position.set(height * 10, -height * SHADOW_DROP, -30);
-        ground?.scale.setScalar(12 * (1 - 0.3 * height));
+        picture.ground?.position.set(height * 10, -height * SHADOW_DROP, -30);
+        picture.ground?.scale.setScalar(12 * (1 - 0.3 * height));
       });
     },
     dispose() {
