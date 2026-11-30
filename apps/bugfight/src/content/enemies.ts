@@ -1,6 +1,14 @@
 /** The kinds of enemies. */
 export type EnemyKindName =
-  "ant" | "mosquito" | "caterpillar" | "earwig" | "beetle" | "bombardier" | "stinkbug";
+  | "ant"
+  | "mosquito"
+  | "caterpillar"
+  | "earwig"
+  | "beetle"
+  | "bombardier"
+  | "stinkbug"
+  | "nest"
+  | "wasp";
 
 /** What all kinds of enemies have. All lengths are in field units. */
 export type EnemyBody = {
@@ -322,6 +330,93 @@ export const STINK = {
   gasAging: 3,
 };
 
+/**
+ * The wasp nest: a grey ball of paper that hangs from a twig at the top of the field. It has many hit points. About
+ * each 3 seconds, a wasp crawls out of the hole at its bottom, until the nest breaks. When it breaks, its wasps get
+ * angry. All lengths are in field units, all times in seconds.
+ */
+export const NEST = {
+  /** The figure is 1.3 times the size of its parts: the nest is a big target. */
+  radius: 58,
+  /**
+   * 50 stones at level 1 (about 10 seconds of fire), or about 60 seconds in the gas. The gas is weak against one
+   * hard enemy: the stones are the weapon for the nest. With 200 and 320, the bot broke the nest after 9 seconds,
+   * when only 2 wasps had come out.
+   */
+  hitPoints: 400,
+  /** The nests of a wave hang in a row that uses this part of the width of the field. */
+  rowWidth: 0.5,
+  /** It comes down from the top edge on its twig in this time. */
+  entrySeconds: 1.2,
+  /** A wasp crawls out of the hole this often. */
+  hatchEverySeconds: 3,
+  /** Before a wasp comes out, the nest swells and two eyes glow in its hole for this time: a warning. */
+  hatchSeconds: 0.6,
+  /** The nest waits while this many of its wasps live. Thus the swarm does not grow without end. */
+  mostWasps: 6,
+  /** The hole is this far under the middle of the nest. A new wasp starts there. */
+  holeDepth: 56,
+};
+
+/**
+ * The wasp: fast, yellow and black, with a thin waist and a sting. It swarms around its nest. In turn, one wasp buzzes
+ * (the warning) and then hunts Seven on a curve: it can only turn slowly, so a hook to the side makes it fly past.
+ * After the pass, it flies a loop back to the swarm. When its nest breaks, it gets angry: faster, and it attacks more
+ * often. All lengths are in field units, all times in seconds.
+ */
+export const WASP = {
+  radius: 19,
+  /** Two stones at level 1 (one from level 3), or about 1.8 seconds in the gas. */
+  hitPoints: 12,
+  /** It crawls out of the hole of its nest and drops this far in this time. */
+  emergeSeconds: 0.5,
+  emergeDrop: 34,
+  /** The swarm flies around the nest: on a ring of this radius, flat, a little under the nest. */
+  swarmRadius: 190,
+  swarmFlat: 0.45,
+  swarmDrop: 40,
+  /** The swarm turns slowly around the nest (radians per second), and each wasp darts this far around its place. */
+  swarmTurn: 0.35,
+  jitter: 14,
+  /** It flies to its place in the swarm with this speed at most. */
+  hoverSpeed: 380,
+  /**
+   * The first attack comes after this time. Then a wasp starts to buzz in each `attackEverySeconds`. With 1.3, a
+   * wasp hunted nearly all the time: the bot only dodged and broke no nest in 150 seconds.
+   */
+  firstAttackSeconds: 2.5,
+  attackEverySeconds: 2,
+  /** A wasp rests at least this long in the swarm before its next attack. */
+  restSeconds: 1,
+  /** At most this many wasps buzz or hunt at the same time. */
+  mostHunters: 2,
+  /** It buzzes, curls its back part and blinks: the warning. It turns to Seven but does not move. */
+  buzzSeconds: 0.5,
+  /**
+   * The hunt: it flies at this speed and turns to Seven by at most this angle per second. Its curve has a radius of
+   * about 210 units: a hook to the side makes it fly past.
+   */
+  huntSpeed: 540,
+  turnSpeed: 2.6,
+  /** The hunt ends when Seven is this far behind it (radians), or after this time. */
+  passAngle: 1.75,
+  huntSeconds: 1.8,
+  /**
+   * The loop back to the swarm: this speed, at most this time. While its flight points down (its direction up is
+   * less than `loopUp`), it turns away from Seven. Then it flies to its place.
+   */
+  loopSpeed: 460,
+  loopUp: 0.3,
+  loopSeconds: 3,
+  /** Its loop ends this near to its place in the swarm. Then it slows down. */
+  loopEnd: 70,
+  /** An angry wasp (its nest is gone) flies and turns this much faster, buzzes shorter and attacks more often. */
+  angrySpeedUp: 1.25,
+  angryBuzzSeconds: 0.32,
+  angryAttackEverySeconds: 1.1,
+  angryMostHunters: 3,
+};
+
 const BODIES: Record<EnemyKindName, EnemyBody> = {
   ant: ANT,
   mosquito: MOSQUITO,
@@ -330,6 +425,8 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   beetle: BEETLE,
   bombardier: BOMBARDIER,
   stinkbug: STINKBUG,
+  nest: NEST,
+  wasp: WASP,
 };
 
 /** The size and the hit points of a kind of enemy. */

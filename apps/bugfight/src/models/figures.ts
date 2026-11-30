@@ -6,9 +6,11 @@ import { caterpillar } from "./caterpillar.ts";
 import { earwig } from "./earwig.ts";
 import type { Figure } from "./model.ts";
 import { mosquito } from "./mosquito.ts";
+import { nest } from "./nest.ts";
 import { seven } from "./seven.ts";
 import { spider } from "./spider.ts";
 import { stinkbug } from "./stinkbug.ts";
+import { wasp } from "./wasp.ts";
 
 /** The figure of each kind of enemy. */
 export const ENEMY_FIGURES: Record<EnemyKindName, Figure> = {
@@ -19,6 +21,8 @@ export const ENEMY_FIGURES: Record<EnemyKindName, Figure> = {
   beetle,
   bombardier,
   stinkbug,
+  nest,
+  wasp,
 };
 
 /**
@@ -31,6 +35,7 @@ export const SEEN_FROM_ABOVE: readonly EnemyKindName[] = [
   "beetle",
   "bombardier",
   "stinkbug",
+  "wasp",
 ];
 
 /**
@@ -55,4 +60,6 @@ export const FIGURES: Figure[] = [
   beetle,
   bombardier,
   stinkbug,
+  wasp,
+  nest,
 ];

@@ -23,6 +23,8 @@ export type SimEvent =
   | { type: "stink-bomb"; x: number; y: number }
   /** A new stink cloud appeared here, with this full radius. */
   | { type: "stink-cloud"; x: number; y: number; radius: number }
+  /** A wasp crawled out of the hole of its nest, here. */
+  | { type: "wasp-hatched"; x: number; y: number }
   /** A plate of the armor of a beetle broke off. */
   | { type: "armor-broke"; id: number; x: number; y: number }
   /** A cherry stone hit the closed wing covers of an earwig, here. They took most of its force. */

@@ -1,4 +1,4 @@
-import { BEETLE, BOMBARDIER, EARWIG, MOSQUITO, STINKBUG } from "../content/enemies.ts";
+import { BEETLE, BOMBARDIER, EARWIG, MOSQUITO, STINKBUG, WASP } from "../content/enemies.ts";
 import { PLAYER } from "../content/tuning.ts";
 import { SEED_SHOOTER, type WeaponName } from "../content/weapons.ts";
 import { FIRST_WAVE, type Wave } from "../content/waves.ts";
@@ -261,9 +261,6 @@ export type Stinkbug = EnemyBase & {
   restTicks: number;
 };
 
-/** One enemy of the wave. */
-export type Enemy = Ant | Mosquito | Caterpillar | Earwig | Beetle | Bombardier | Stinkbug;
-
 /** A stink bomb in its flight. It does not hurt. It bursts into a stink cloud at its target. */
 export type StinkBomb = {
   x: number;
@@ -297,6 +294,52 @@ export type Cloud = {
   /** A number from 0 to 1 that is different for each cloud. It gives the wander and the shape of the cloud. */
   look: number;
 };
+
+/** A wasp nest. It hangs from a twig at the top of the field and lets a wasp out of its hole from time to time. */
+export type Nest = EnemyBase & {
+  kind: "nest";
+  /**
+   * - "waiting": over the field, before its start.
+   * - "lowering": it comes down from the top edge on its twig.
+   * - "hanging": at its place.
+   * - "hatching": it swells, and two eyes glow in its hole. At the end, a wasp crawls out.
+   */
+  state: "waiting" | "lowering" | "hanging" | "hatching";
+  /** Its place in the row of the nests, from 0 at the left. */
+  slot: number;
+  /** The number of wasps that came out of it. */
+  hatched: number;
+};
+
+/** A wasp. It swarms around its nest and hunts Seven on a curve. */
+export type Wasp = EnemyBase & {
+  kind: "wasp";
+  /**
+   * - "waiting": over the field, before its start.
+   * - "emerging": it crawls out of the hole of its nest.
+   * - "hovering": it flies to its place in the swarm and darts around it.
+   * - "buzzing": it holds still, buzzes and blinks, and turns to Seven. Then it hunts.
+   * - "hunting": it flies at Seven on a curve: it turns to him, but only slowly.
+   * - "looping": after the pass, it flies a loop back to the swarm.
+   */
+  state: "waiting" | "emerging" | "hovering" | "buzzing" | "hunting" | "looping";
+  /** The id of its nest, or 0 for a wasp with no nest. The wasp gets angry when its nest breaks. */
+  nestId: number;
+  /** The middle of its swarm: the place of its nest. */
+  homeX: number;
+  homeY: number;
+  /** Its place on the ring of the swarm. */
+  slot: number;
+  /** True after its nest broke: it is faster and attacks more often. */
+  angry: boolean;
+  /** The direction of its flight and of its head: a vector of length 1. The view turns the figure to it. */
+  aimX: number;
+  aimY: number;
+};
+
+/** One enemy of the wave. */
+export type Enemy =
+  Ant | Mosquito | Caterpillar | Earwig | Beetle | Bombardier | Stinkbug | Nest | Wasp;
 
 /** A burst of a caterpillar in this tick. */
 export type Blast = { x: number; y: number };
@@ -369,6 +412,10 @@ export type GameState = {
   stinkbugAttack: number;
   stinkBombs: StinkBomb[];
   clouds: Cloud[];
+  /** The next attack of the wasps: after `ticks`, the wasp that rested longest in the swarm buzzes. */
+  waspAttack: { ticks: number };
+  /** The id of the next enemy that comes during the game: a wasp out of its nest. */
+  nextId: number;
   /** The bursts of caterpillars in this tick. `step()` empties the list at the start of each tick. */
   blasts: Blast[];
   /** `null` while the game runs. */
@@ -383,6 +430,7 @@ export const PLAYER_MARGIN = 28;
 
 /** The state at the start of a game: Seven is at the bottom center, and the enemies wait out of the field. */
 export function createState(seed = 1, wave: Wave = FIRST_WAVE): GameState {
+  const enemies = createEnemies(wave);
   return {
     tick: 0,
     seed,
@@ -410,7 +458,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE): GameState {
     puffs: [],
     seeds: [],
     beam: null,
-    enemies: createEnemies(wave),
+    enemies,
     drops: [],
     loot: [],
     score: 0,
@@ -422,6 +470,8 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE): GameState {
     stinkbugAttack: ticksOf(STINKBUG.firstAttackSeconds),
     stinkBombs: [],
     clouds: [],
+    waspAttack: { ticks: ticksOf(WASP.firstAttackSeconds) },
+    nextId: enemies.length + 1,
     blasts: [],
     over: null,
   };

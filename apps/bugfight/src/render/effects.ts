@@ -64,6 +64,23 @@ const STINKBUG_SPLINTERS: Burst = {
   count: 16,
   colors: [new Color("#8a6a3c"), new Color("#efe2bb"), new Color("#2a1d14")],
 };
+/** The splinters of a dead wasp: yellow and black, and bits of its amber wings. */
+const WASP_SPLINTERS: Burst = {
+  ...ANT_SPLINTERS,
+  colors: [new Color("#ffc61a"), new Color("#1c1a20"), new Color("#f7e6b4")],
+};
+/** The colors of the paper of a wasp nest: grey, light and dark. */
+const PAPER = [new Color("#b9b3a6"), new Color("#d3cdbf"), new Color("#8c8576")];
+/** A wasp nest breaks: a big burst of paper scraps that flutter down slowly. */
+const NEST_BURST: Burst = {
+  count: 70,
+  colors: PAPER,
+  slowest: 120,
+  fastest: 620,
+  size: 9,
+  seconds: 1.3,
+  fall: 260,
+};
 const SPLINTERS: Record<EnemyKindName, Burst> = {
   ant: ANT_SPLINTERS,
   mosquito: MOSQUITO_SPLINTERS,
@@ -72,6 +89,37 @@ const SPLINTERS: Record<EnemyKindName, Burst> = {
   beetle: BEETLE_SPLINTERS,
   bombardier: BOMBARDIER_SPLINTERS,
   stinkbug: STINKBUG_SPLINTERS,
+  nest: NEST_BURST,
+  wasp: WASP_SPLINTERS,
+};
+/** A weapon hits a wasp nest: some scraps of paper fly off and flutter down. */
+const PAPER_SCRAPS: Burst = {
+  count: 4,
+  colors: PAPER,
+  slowest: 80,
+  fastest: 260,
+  size: 6,
+  seconds: 0.9,
+  fall: 300,
+};
+/** A wasp crawls out of its nest: a little dust of paper at the hole. */
+const HATCH_DUST: Burst = {
+  count: 8,
+  colors: PAPER,
+  slowest: 30,
+  fastest: 140,
+  size: 5,
+  seconds: 0.6,
+  fall: 120,
+};
+/** The nest broke, and its wasps get angry: red sparks fly from each of them. */
+const RAGE_SPARKS: Burst = {
+  count: 10,
+  colors: [glow("#ff5a2a"), glow("#ffb02a")],
+  slowest: 120,
+  fastest: 380,
+  size: 4,
+  seconds: 0.45,
 };
 /** The bang of a bombardier: a hot, bright puff of steam at the tip of its back part. */
 const BANG: Burst = {
@@ -222,9 +270,21 @@ const STEAM_PER_SECOND = 6;
 const STEAM_REACH = 20;
 const STEAM_SIDE = 26;
 
+/** An angry wasp leaves a trail of hot red sparks: this many small bursts per second. */
+const RAGE_TRAIL: Burst = {
+  count: 3,
+  colors: [glow("#ff4a1f"), glow("#ff9a2a")],
+  slowest: 20,
+  fastest: 110,
+  size: 4.5,
+  seconds: 0.4,
+};
+const RAGE_TRAIL_PER_SECOND = 12;
+
 /** The trauma of the screen: 0 is calm, 1 is the strongest shake. An event adds to it, and time takes from it. */
 const TRAUMA = {
   bang: 0.1,
+  nestBroke: 0.5,
   enemyDied: 0.14,
   armorBroke: 0.25,
   blast: 0.45,
@@ -322,7 +382,14 @@ export function createEffects(seed: number): Effects {
           case "enemy-died":
             particles.burst(event.x, event.y, SPLINTERS[event.kind]);
             particles.burst(event.x, event.y, DEATH_SPARKS);
-            trauma += TRAUMA.enemyDied;
+            trauma += event.kind === "nest" ? TRAUMA.nestBroke : TRAUMA.enemyDied;
+            if (event.kind === "nest") {
+              for (const enemy of state.enemies) {
+                if (enemy.kind === "wasp" && enemy.angry) {
+                  particles.burst(enemy.x, enemy.y, RAGE_SPARKS);
+                }
+              }
+            }
             break;
           case "blast":
             particles.burst(event.x, event.y, BLAST_ACID);
@@ -334,8 +401,12 @@ export function createEffects(seed: number): Effects {
             if (enemy !== undefined && state.beam?.target !== event.id) {
               particles.burst(enemy.x, enemy.y, HIT_SPARKS);
             }
+            if (enemy?.kind === "nest") particles.burst(enemy.x, enemy.y, PAPER_SCRAPS);
             break;
           }
+          case "wasp-hatched":
+            particles.burst(event.x, event.y, HATCH_DUST);
+            break;
           case "player-hit":
             particles.burst(player.x, player.y, PLAYER_BITS);
             trauma += TRAUMA.playerHit;
@@ -422,6 +493,15 @@ export function createEffects(seed: number): Effects {
         particles.burst(player.x, player.y + MUZZLE_Y, LENS_STEAM);
       }
       emitStink(state, seconds);
+      // An angry wasp (its nest is gone) leaves a trail of hot red sparks: the player sees its rage.
+      const sparks =
+        Math.floor((time + seconds) * RAGE_TRAIL_PER_SECOND) -
+        Math.floor(time * RAGE_TRAIL_PER_SECOND);
+      if (sparks > 0) {
+        for (const enemy of state.enemies) {
+          if (enemy.kind === "wasp" && enemy.angry) particles.burst(enemy.x, enemy.y, RAGE_TRAIL);
+        }
+      }
       time += seconds;
       particles.update(seconds);
     },

@@ -6,6 +6,7 @@ import { isArmored, isOpenEarwig } from "./earwigs.ts";
 import { attacksInLine } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import type { Input } from "./input.ts";
+import { dodgeWasps, leaveSwarm } from "./bot-wasps.ts";
 import type { Enemy, GameState } from "./state.ts";
 import { harmDistanceOf } from "./stink.ts";
 
@@ -45,6 +46,8 @@ function weaponFor(target: Enemy | undefined, own: WeaponName): WeaponName {
   // A bombardier floats high and shoots far: the short gas does not reach it. A stink bug flies high too, and
   // under it, its puffs of stink come down.
   if (target?.kind === "bombardier" || target?.kind === "stinkbug") return "seeds";
+  // A nest has many hit points: the gas is weak against one hard enemy.
+  if (target?.kind === "nest") return "seeds";
   return own;
 }
 
@@ -52,8 +55,8 @@ function weaponFor(target: Enemy | undefined, own: WeaponName): WeaponName {
  * A simple written player. The tests use it to check that a wave is possible,
  * and the address `?bot` lets it play in the browser.
  * It flies under the nearest enemy, sprays in bursts, and moves away from drops, from the path of a mosquito or
- * a beetle, from a caterpillar that swells, from the line of an earwig and from the stink clouds. It changes the
- * weapon for an enemy with armor.
+ * a beetle, from a caterpillar that swells, from the line of an earwig and from the stink clouds. It gets away from the
+ * wasps (see `bot-wasps.ts`). It changes the weapon for an enemy with armor.
  */
 export function createBot(): (state: GameState) => Input {
   /** True while the bot waits for the tank. */
@@ -129,6 +132,12 @@ export function createBot(): (state: GameState) => Input {
         wantY = player.y + enemy.aimX * away * DODGE_STEP;
       }
     }
+
+    // The wasps: the bot keeps away from the swarm and the nest, and gets away from each wasp that hunts it.
+    const fromSwarm = leaveSwarm(state, DODGE_STEP);
+    if (fromSwarm !== undefined) ({ x: wantX, y: wantY } = fromSwarm);
+    const fromWasps = dodgeWasps(state, { x: wantX, y: wantY }, DODGE_STEP);
+    if (fromWasps !== undefined) ({ x: wantX, y: wantY } = fromWasps);
 
     // A caterpillar that swells, or a beetle that is stuck or climbs back near the bot: keep away from it,
     // straight away from it. The bot shoots the beetle from a distance.

@@ -7,6 +7,7 @@ import type { EnemyKindName } from "./enemies.ts";
  * from the top edge and float in their squads. The caterpillars drift down from the top edge, one after the
  * other. The earwigs sit on stems at the left and the right edge. The beetles and the bombardiers fly in from
  * the top edge and float in a row each. The stink bugs fly in from the top edge and cruise over the field.
+ * A wasp nest hangs from a twig at the top, and its wasps swarm around it.
  * All lengths are in field units, all times in seconds.
  */
 export type Wave = {
@@ -47,6 +48,12 @@ export type Wave = {
   stinkbugs: number;
   /** The height of the highest places of the stink bugs. */
   stinkbugTop: number;
+  /** The number of wasp nests. They hang in a row at the top. */
+  nests: number;
+  /** The height of the middle of the nests. */
+  nestTop: number;
+  /** The number of wasps at the start. They fly in from the top edge to the swarm around their nest. */
+  wasps: number;
 };
 
 /** The wave of the prototype: 40 flying ants in 4 rows of 10. */
@@ -71,6 +78,9 @@ export const FIRST_WAVE: Wave = {
   bombardierTop: 300,
   stinkbugs: 0,
   stinkbugTop: 270,
+  nests: 0,
+  nestTop: 300,
+  wasps: 0,
 };
 
 /** The enemies that the player can choose on the title screen of the demo. */
@@ -82,6 +92,7 @@ export const ENEMY_CHOICES = [
   "beetles",
   "bombardiers",
   "stinkbugs",
+  "wasps",
   "all",
 ] as const;
 
@@ -96,6 +107,7 @@ export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
   beetles: ["beetle"],
   bombardiers: ["bombardier"],
   stinkbugs: ["stinkbug"],
+  wasps: ["wasp", "nest"],
   all: ["ant", "mosquito", "caterpillar", "earwig", "beetle", "bombardier"],
 };
 
@@ -114,6 +126,8 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   bombardiers: { ...FIRST_WAVE, rows: 0, bombardiers: 4 },
   // 4 stink bugs over the field.
   stinkbugs: { ...FIRST_WAVE, rows: 0, stinkbugs: 4 },
+  // One wasp nest at the top, and 4 wasps that fly in at the start. The nest makes more wasps until it breaks.
+  wasps: { ...FIRST_WAVE, rows: 0, nests: 1, nestTop: 290, wasps: 4 },
   // 30 ants, 2 squads of mosquitoes over the block, 8 caterpillars, 2 earwigs under the block, one beetle
   // under the block (it catches the stones for the ants, as a shield), and 2 bombardiers high over the squads.
   // One bombardier alone would float in the middle, right over Seven at the start: he shot it before its

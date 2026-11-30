@@ -74,7 +74,9 @@ describe("the options in the address", () => {
       scene: "pond",
     });
     // An unknown weapon or enemy and a value that is no number are no options.
-    expect(readOptions("?weapon=laser&level=abc&spots=&rows=x&enemies=wasps&scene=moon")).toEqual({
+    expect(
+      readOptions("?weapon=laser&level=abc&spots=&rows=x&enemies=dragonflies&scene=moon"),
+    ).toEqual({
       debug: false,
       hitAreas: false,
       bot: false,
