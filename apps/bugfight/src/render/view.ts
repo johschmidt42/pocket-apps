@@ -109,7 +109,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
       blasts.update(moment.events, moment.seconds);
       drops.update(state.drops, moment.alpha);
       seeds.update(state.seeds, moment.alpha);
-      beam.update(state.beam, moment.seconds);
+      beam.update(state.beam, state.player, moment.seconds);
       loot.update(state.loot, moment.alpha, moment.seconds);
       player.update(state.player, moment.seconds, moment.events);
       // In the gallery, the big figure takes the place of Seven. The holder hides Seven: the picture of Seven

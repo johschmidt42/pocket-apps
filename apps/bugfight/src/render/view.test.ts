@@ -829,7 +829,7 @@ describe("the picture of the game", () => {
     const { view, scene } = createView();
     const state = createState();
     show(view, state, 0.05);
-    const beam = scene.getObjectByName("beam")!;
+    const beam = scene.getObjectByName("beam-parts")!;
     expect(beam.visible).toBe(false);
 
     state.beam = { x: 30, fromY: -300, toY: 100, halfWidth: 5, target: 7, focus: 0, burnTicks: 3 };
@@ -860,6 +860,36 @@ describe("the picture of the game", () => {
     state.beam = null;
     show(view, state, 0.01, [{ type: "lens-hot" }]);
     expect(instanced(scene, "fade").count).toBeGreaterThan(quiet);
+    view.dispose();
+  });
+
+  it("makes the glass of the lens glow with its heat, and a full lens pulse and steam", () => {
+    const { view, scene } = createView();
+    const state = createState();
+    show(view, state, 0.05);
+    const heat = scene.getObjectByName("lens-heat")!;
+    // A cool lens does not glow.
+    expect(heat.visible).toBe(false);
+
+    state.player.heat = 0.6;
+    show(view, state, 0.05);
+    expect(heat.visible).toBe(true);
+    const warm = heat.scale.x;
+    state.player.heat = 0.95;
+    show(view, state, 0.05);
+    expect(heat.scale.x).toBeGreaterThan(warm);
+
+    // A full lens pulses and steams until it is cool.
+    state.player.lensLocked = true;
+    const before = instanced(scene, "fade").count;
+    show(view, state, 0.5);
+    expect(heat.visible).toBe(true);
+    expect(instanced(scene, "fade").count).toBeGreaterThan(before);
+
+    // With another weapon, the lens is not there: no glow.
+    state.player.weapon = "seeds";
+    show(view, state, 0.05);
+    expect(heat.visible).toBe(false);
     view.dispose();
   });
 

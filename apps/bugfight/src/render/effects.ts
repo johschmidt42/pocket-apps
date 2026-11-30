@@ -191,6 +191,19 @@ const TRAUMA_PER_SECOND = 1.7;
 /** The longest move of the camera, in field units. */
 const SHAKE_UNITS = 16;
 
+/** A full lens puffs steam this many times per second, until it is cool. */
+const LENS_STEAM_PER_SECOND = 9;
+/** The steam of a full lens: a few light puffs that rise from the glass. */
+const LENS_STEAM: Burst = {
+  count: 2,
+  colors: [new Color("#f4f1ea"), new Color("#d9d4cc")],
+  slowest: 20,
+  fastest: 70,
+  size: 7,
+  seconds: 0.7,
+  fall: -140,
+};
+
 /** The embers and the smoke at the hot spot of the beam, per second at full focus. */
 const BEAM_SPARKS_PER_SECOND = 36;
 /** The hot spot throws small glowing embers that fall. */
@@ -321,6 +334,13 @@ export function createEffects(seed: number): Effects {
         }
       }
       burnBeam(state, particles, time, seconds);
+      // A full lens steams until it is cool again.
+      const steams =
+        Math.floor((time + seconds) * LENS_STEAM_PER_SECOND) -
+        Math.floor(time * LENS_STEAM_PER_SECOND);
+      if (steams > 0 && player.weapon === "lens" && player.lensLocked && state.over !== "lost") {
+        particles.burst(player.x, player.y + MUZZLE_Y, LENS_STEAM);
+      }
       time += seconds;
       particles.update(seconds);
     },
