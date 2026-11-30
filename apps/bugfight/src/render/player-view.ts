@@ -72,16 +72,17 @@ export function createPlayerView(): PlayerView {
           dead = 0;
         }
       }
-      const wanted = player.spraying ? "spray" : "hover";
+      const wanted = player.gauges.spray.active ? "spray" : "hover";
       if (!ONCE.includes(figure.motion()) && figure.motion() !== wanted) figure.play(wanted);
 
+      const carried = player.gauges[player.weapon];
       figure.update(seconds, {
         lean: [clamp(speedX / FULL_LEAN_SPEED, -1, 1), clamp(speedY / FULL_LEAN_SPEED, -1, 1)],
         look: [0, 0],
         spots: player.spots,
         weapon: player.weapon,
-        // The drum shows its stones, the dandelion clock its seeds.
-        ammo: player.weapon === "dandelion" ? player.clock : player.seeds,
+        // A magazine shows its rounds: the drum its stones, the dandelion clock its seeds.
+        ...(carried.kind === "magazine" ? { ammo: carried.rounds } : {}),
         level: player.level,
       });
       // The pose can move the figure a little. The place of the sim comes on top of it.

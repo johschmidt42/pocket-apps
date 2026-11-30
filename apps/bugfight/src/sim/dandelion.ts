@@ -2,6 +2,7 @@ import { CLOCK } from "../content/tuning.ts";
 import { DANDELION, dandelionOf } from "../content/weapons.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
+import { cycleMagazine } from "./magazine.ts";
 import { random } from "./random.ts";
 import type { Enemy, Fluff, GameState } from "./state.ts";
 
@@ -14,15 +15,9 @@ const OUT = 60;
  */
 export function blow(state: GameState, wanted: boolean, events: SimEvent[]): void {
   const { player } = state;
-  if (player.blowTicks > 0) player.blowTicks -= 1;
-  if (player.clockLocked && player.clock >= DANDELION.seeds) player.clockLocked = false;
-
-  if (wanted && !player.clockLocked && player.clock > 0) {
-    player.clockIdleTicks = 0;
-    // The player holds the button, but the last puff was a moment ago.
-    if (player.blowTicks > 0) return;
+  const result = cycleMagazine(player.gauges.dandelion, DANDELION.magazine, wanted, (rounds) => {
     const { count, damage, turnRate } = dandelionOf(player.level);
-    const blown = Math.min(count, player.clock);
+    const blown = Math.min(count, rounds);
     for (let index = 0; index < blown; index++) {
       const angle =
         (index - (blown - 1) / 2) * DANDELION.fanAngle +
@@ -45,23 +40,10 @@ export function blow(state: GameState, wanted: boolean, events: SimEvent[]): voi
         look: random(state),
       });
     }
-    player.clock -= blown;
-    player.blowTicks = Math.round(TICKS_PER_SECOND / DANDELION.puffsPerSecond);
-    events.push({ type: "fluff-blown" });
-    if (player.clock === 0) {
-      player.clockLocked = true;
-      events.push({ type: "clock-empty" });
-    }
-    return;
-  }
-
-  player.clockIdleTicks += 1;
-  if (player.clock >= DANDELION.seeds) return;
-  // An empty clock grows at once. A clock with seeds waits a moment first.
-  const delay = player.clockLocked ? 0 : Math.round(DANDELION.growDelaySeconds * TICKS_PER_SECOND);
-  const perSeed = Math.round((DANDELION.growSeconds / DANDELION.seeds) * TICKS_PER_SECOND);
-  const waited = player.clockIdleTicks - delay;
-  if (waited > 0 && waited % perSeed === 0) player.clock += 1;
+    return blown;
+  });
+  if (result !== null) events.push({ type: "fluff-blown" });
+  if (result === "emptied") events.push({ type: "clock-empty" });
 }
 
 /** The angle between two directions, from -PI to PI. */

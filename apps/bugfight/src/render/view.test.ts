@@ -1095,12 +1095,12 @@ describe("the picture of the game", () => {
     expect(figure.getObjectByName("clock")!.scale.x).toBe(1);
     expect(figure.getObjectByName("drum")!.scale.x).toBe(0);
     const full = figure.getObjectByName("clock-ball")!.scale.x;
-    state.player.clock = 6;
+    state.player.gauges.dandelion.rounds = 6;
     show(view, state, 0.05);
     expect(figure.getObjectByName("clock-ball")!.scale.x).toBeLessThan(full);
     expect(figure.getObjectByName("clock-tuft-16")!.scale.x).toBe(0);
     // A bald clock shows only its green head.
-    state.player.clock = 0;
+    state.player.gauges.dandelion.rounds = 0;
     show(view, state, 0.05);
     expect(figure.getObjectByName("clock-ball")!.scale.x).toBe(0);
 
@@ -1523,16 +1523,16 @@ describe("the picture of the game", () => {
     // A cool lens does not glow.
     expect(heat.visible).toBe(false);
 
-    state.player.heat = 0.6;
+    state.player.gauges.lens.heat = 0.6;
     show(view, state, 0.05);
     expect(heat.visible).toBe(true);
     const warm = heat.scale.x;
-    state.player.heat = 0.95;
+    state.player.gauges.lens.heat = 0.95;
     show(view, state, 0.05);
     expect(heat.scale.x).toBeGreaterThan(warm);
 
     // A full lens pulses and steams until it is cool.
-    state.player.lensLocked = true;
+    state.player.gauges.lens.locked = true;
     const before = instanced(scene, "fade").count;
     show(view, state, 0.5);
     expect(heat.visible).toBe(true);

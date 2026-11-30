@@ -534,7 +534,8 @@ function gear(input: FigureInput): Pose {
   if (input.weapon === "dandelion") {
     // The ball shows the seeds that are left: full, it is round and white; with fewer seeds it is smaller, and its
     // tufts go away one by one. A bald clock shows only its green head.
-    const share = (input.ammo ?? DANDELION.seeds) / DANDELION.seeds;
+    const full = DANDELION.magazine.rounds;
+    const share = (input.ammo ?? full) / full;
     const pose: Pose = {
       tank: { grow: 0 },
       nozzle: { grow: 0 },
@@ -572,7 +573,7 @@ function gear(input: FigureInput): Pose {
       "nozzle-tip": { grow: [1 + 0.12 * (level - 1), 1, 1] },
     };
   }
-  const full = SEED_SHOOTER.seeds;
+  const full = SEED_SHOOTER.magazine.rounds;
   const ammo = input.ammo ?? full;
   /** The number of stones that the figure shows. */
   const shown = Math.ceil((ammo / full) * STONES);

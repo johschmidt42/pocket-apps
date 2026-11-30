@@ -1,7 +1,8 @@
 import { MUZZLE_Y } from "../content/tuning.ts";
 import { seedsOf, SEED_SHOOTER } from "../content/weapons.ts";
 import type { SimEvent } from "./events.ts";
-import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
+import { FIELD, TICK_SECONDS } from "./field.ts";
+import { cycleMagazine } from "./magazine.ts";
 import type { GameState } from "./state.ts";
 
 /**
@@ -11,14 +12,7 @@ import type { GameState } from "./state.ts";
 export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): void {
   const { player } = state;
   const weapon = SEED_SHOOTER;
-  if (player.shotTicks > 0) player.shotTicks -= 1;
-  if (player.drumLocked && player.seeds >= weapon.seeds) player.drumLocked = false;
-
-  const shoots = wanted && !player.drumLocked && player.seeds > 0;
-  if (shoots) {
-    player.idleTicks = 0;
-    // The player holds the button, but the last shot was a moment ago.
-    if (player.shotTicks > 0) return;
+  const result = cycleMagazine(player.gauges.seeds, weapon.magazine, wanted, () => {
     const { count, damage, radius } = seedsOf(player.level);
     for (let index = 0; index < count; index++) {
       const x = player.x + (index - (count - 1) / 2) * weapon.gap;
@@ -33,23 +27,10 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
         damage,
       });
     }
-    player.seeds -= 1;
-    player.shotTicks = Math.round(TICKS_PER_SECOND / weapon.shotsPerSecond);
-    events.push({ type: "seed-shot" });
-    if (player.seeds === 0) {
-      player.drumLocked = true;
-      events.push({ type: "drum-empty" });
-    }
-    return;
-  }
-
-  player.idleTicks += 1;
-  if (player.seeds >= weapon.seeds) return;
-  // An empty drum fills at once. A drum with stones waits a moment first.
-  const delay = player.drumLocked ? 0 : Math.round(weapon.refillDelaySeconds * TICKS_PER_SECOND);
-  const perStone = Math.round((weapon.refillSeconds / weapon.seeds) * TICKS_PER_SECOND);
-  const waited = player.idleTicks - delay;
-  if (waited > 0 && waited % perStone === 0) player.seeds += 1;
+    return 1;
+  });
+  if (result !== null) events.push({ type: "seed-shot" });
+  if (result === "emptied") events.push({ type: "drum-empty" });
 }
 
 /** Moves each stone for one tick. A stone over the field goes away. */

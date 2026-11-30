@@ -40,11 +40,11 @@ test("a key changes between the primary weapon and the gas, and each weapon is u
   expect(state.seeds).toHaveLength(1);
   step(state, { ...FIRE, weapon: "spray" });
   expect(state.player.weapon).toBe("spray");
-  expect(state.player.spraying).toBe(true);
+  expect(state.player.gauges.spray.active).toBe(true);
   expect(state.seeds).toHaveLength(1);
   step(state, { ...FIRE, weapon: "primary" });
   expect(state.player.weapon).toBe("seeds");
-  expect(state.player.spraying).toBe(false);
+  expect(state.player.gauges.spray.active).toBe(false);
 
   // With the burning glass as the primary weapon, the key 1 gives the lens.
   const other = createState();
@@ -52,7 +52,7 @@ test("a key changes between the primary weapon and the gas, and each weapon is u
   other.player.weapon = "spray";
   step(other, { ...FIRE, weapon: "primary" });
   expect(other.player.weapon).toBe("lens");
-  expect(other.player.burning).toBe(true);
+  expect(other.player.gauges.lens.active).toBe(true);
   expect(other.puffs).toHaveLength(0);
 });
 
@@ -70,9 +70,9 @@ test("the weapon shoots at its rate, one stone of the drum per shot", () => {
   const state = withSeeds();
   state.player.x = 500;
   const events = run(state, 0.5, FIRE);
-  const shots = Math.ceil(0.5 * SEED_SHOOTER.shotsPerSecond);
+  const shots = Math.ceil(0.5 * SEED_SHOOTER.magazine.usesPerSecond);
   expect(count(events, "seed-shot")).toBe(shots);
-  expect(state.player.seeds).toBe(SEED_SHOOTER.seeds - shots);
+  expect(state.player.gauges.seeds.rounds).toBe(SEED_SHOOTER.magazine.rounds - shots);
 });
 
 test("a stone flies straight up and leaves the field", () => {
@@ -92,20 +92,20 @@ test("a stone flies straight up and leaves the field", () => {
 test("an empty drum locks the weapon until the drum is full again", () => {
   const state = withSeeds();
   state.player.x = 500;
-  const emptySeconds = SEED_SHOOTER.seeds / SEED_SHOOTER.shotsPerSecond;
+  const emptySeconds = SEED_SHOOTER.magazine.rounds / SEED_SHOOTER.magazine.usesPerSecond;
   const events = run(state, emptySeconds, FIRE);
-  expect(count(events, "seed-shot")).toBe(SEED_SHOOTER.seeds);
+  expect(count(events, "seed-shot")).toBe(SEED_SHOOTER.magazine.rounds);
   expect(count(events, "drum-empty")).toBe(1);
-  expect(state.player.drumLocked).toBe(true);
+  expect(state.player.gauges.seeds.locked).toBe(true);
 
   // The player holds the button. The drum fills stone by stone, and Seven does not shoot.
-  const during = run(state, SEED_SHOOTER.refillSeconds * 0.5, FIRE);
+  const during = run(state, SEED_SHOOTER.magazine.refillSeconds * 0.5, FIRE);
   expect(count(during, "seed-shot")).toBe(0);
-  expect(state.player.seeds).toBeGreaterThan(0);
-  expect(state.player.seeds).toBeLessThan(SEED_SHOOTER.seeds);
+  expect(state.player.gauges.seeds.rounds).toBeGreaterThan(0);
+  expect(state.player.gauges.seeds.rounds).toBeLessThan(SEED_SHOOTER.magazine.rounds);
 
-  const after = run(state, SEED_SHOOTER.refillSeconds * 0.6, FIRE);
-  expect(state.player.drumLocked).toBe(false);
+  const after = run(state, SEED_SHOOTER.magazine.refillSeconds * 0.6, FIRE);
+  expect(state.player.gauges.seeds.locked).toBe(false);
   expect(count(after, "seed-shot")).toBeGreaterThan(0);
 });
 
@@ -113,12 +113,12 @@ test("a drum that is not empty fills again after a short pause", () => {
   const state = withSeeds();
   state.player.x = 500;
   run(state, 0.5, FIRE);
-  const left = state.player.seeds;
-  expect(left).toBeLessThan(SEED_SHOOTER.seeds);
-  run(state, SEED_SHOOTER.refillDelaySeconds - 0.05, NO_INPUT);
-  expect(state.player.seeds).toBe(left);
-  run(state, SEED_SHOOTER.refillSeconds, NO_INPUT);
-  expect(state.player.seeds).toBe(SEED_SHOOTER.seeds);
+  const left = state.player.gauges.seeds.rounds;
+  expect(left).toBeLessThan(SEED_SHOOTER.magazine.rounds);
+  run(state, SEED_SHOOTER.magazine.refillDelaySeconds - 0.05, NO_INPUT);
+  expect(state.player.gauges.seeds.rounds).toBe(left);
+  run(state, SEED_SHOOTER.magazine.refillSeconds, NO_INPUT);
+  expect(state.player.gauges.seeds.rounds).toBe(SEED_SHOOTER.magazine.rounds);
 });
 
 test("a stone hurts the first enemy that it touches and is gone", () => {
@@ -159,17 +159,17 @@ test("a higher level makes the stones stronger and adds stones side by side", ()
   step(state, FIRE);
   expect(state.seeds.map((stone) => stone.x)).toEqual([488, 500, 512]);
   expect(state.seeds[0]?.radius).toBe(seedsOf(7).radius);
-  expect(state.player.seeds).toBe(SEED_SHOOTER.seeds - 1);
+  expect(state.player.gauges.seeds.rounds).toBe(SEED_SHOOTER.magazine.rounds - 1);
 });
 
 test("the weapon that Seven does not carry fills again", () => {
   const state = withSeeds();
   state.player.x = 500;
   run(state, 0.7, FIRE);
-  expect(state.player.seeds).toBeLessThan(SEED_SHOOTER.seeds);
+  expect(state.player.gauges.seeds.rounds).toBeLessThan(SEED_SHOOTER.magazine.rounds);
   // Seven changes to the gas and sprays. The drum fills in this time.
   step(state, { ...NO_INPUT, weapon: "spray" });
   run(state, 2, FIRE);
-  expect(state.player.seeds).toBe(SEED_SHOOTER.seeds);
-  expect(state.player.pressure).toBeLessThan(1);
+  expect(state.player.gauges.seeds.rounds).toBe(SEED_SHOOTER.magazine.rounds);
+  expect(state.player.gauges.spray.pressure).toBeLessThan(1);
 });

@@ -89,8 +89,8 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
       player.charges > 0 &&
       groupAhead(state) >= ROCKET_GROUP;
     if (rocket) rocketTicks = Math.round(ROCKET_PAUSE_SECONDS / TICK_SECONDS);
-    if (player.pressure < 0.12) resting = true;
-    if (player.pressure > 0.7) resting = false;
+    if (player.gauges.spray.pressure < 0.12) resting = true;
+    if (player.gauges.spray.pressure > 0.7) resting = false;
 
     // The bot does not follow an earwig that sweeps across the field: it only gets out of its line.
     const all = state.enemies.filter((enemy) => enemy.state !== "waiting" && !isOpenEarwig(enemy));

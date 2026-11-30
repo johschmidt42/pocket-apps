@@ -609,7 +609,12 @@ export function createEffects(seed: number): Effects {
       burnBeam(state, particles, time, seconds);
       // A full lens steams until it is cool again.
       const steams = puffsIn(time, seconds, LENS_STEAM_PER_SECOND);
-      if (steams > 0 && player.weapon === "lens" && player.lensLocked && state.over !== "lost") {
+      if (
+        steams > 0 &&
+        player.weapon === "lens" &&
+        player.gauges.lens.locked &&
+        state.over !== "lost"
+      ) {
         particles.burst(player.x, player.y + MUZZLE_Y, LENS_STEAM);
       }
       emitStink(state, seconds);

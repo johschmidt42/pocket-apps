@@ -29,9 +29,9 @@ test("Seven sprays only while the player wants it", () => {
   const state = withGas();
   run(state, 0.5, NO_INPUT);
   expect(state.puffs).toHaveLength(0);
-  expect(state.player.spraying).toBe(false);
+  expect(state.player.gauges.spray.active).toBe(false);
   run(state, 0.5, SPRAY);
-  expect(state.player.spraying).toBe(true);
+  expect(state.player.gauges.spray.active).toBe(true);
   // Level 1 has one stream.
   expect(state.puffs).toHaveLength(ZITRONELLA.puffsPerSecond * 0.5);
 });
@@ -67,27 +67,27 @@ test("the gas has a short reach: about a quarter of the height of the field", ()
 test("spraying uses the pressure, and a pause brings it back", () => {
   const state = withGas();
   run(state, 1, SPRAY);
-  expect(state.player.pressure).toBeCloseTo(1 - 1 / TANK.spraySeconds);
+  expect(state.player.gauges.spray.pressure).toBeCloseTo(1 - 1 / TANK.spraySeconds);
   run(state, TANK.refillSeconds, NO_INPUT);
-  expect(state.player.pressure).toBe(1);
+  expect(state.player.gauges.spray.pressure).toBe(1);
 });
 
 test("an empty tank locks the weapon until the tank is full again", () => {
   const state = withGas();
   const events = run(state, TANK.spraySeconds + 0.1, SPRAY);
   expect(events.filter((event) => event.type === "tank-empty")).toHaveLength(1);
-  expect(state.player.tankLocked).toBe(true);
-  expect(state.player.spraying).toBe(false);
+  expect(state.player.gauges.spray.locked).toBe(true);
+  expect(state.player.gauges.spray.active).toBe(false);
 
   // The player holds the button. The tank fills, but Seven does not spray.
   const before = state.puffs.length;
   run(state, 0.3, SPRAY);
-  expect(state.player.tankLocked).toBe(true);
+  expect(state.player.gauges.spray.locked).toBe(true);
   expect(state.puffs.length).toBeLessThan(before);
 
   run(state, TANK.refillSeconds * TANK.unlockAt, SPRAY);
-  expect(state.player.tankLocked).toBe(false);
-  expect(state.player.spraying).toBe(true);
+  expect(state.player.gauges.spray.locked).toBe(false);
+  expect(state.player.gauges.spray.active).toBe(true);
 });
 
 test("a higher level sprays more streams in a wider fan", () => {

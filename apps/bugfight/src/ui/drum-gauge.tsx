@@ -3,11 +3,12 @@ import { SEED_SHOOTER } from "../content/weapons.ts";
 import { useTexts } from "./texts.ts";
 
 /** The drum has two rings of chambers. The outer ring has two of three chambers. Seven empties it first. */
-const OUTER = Math.ceil((SEED_SHOOTER.seeds * 2) / 3);
-const INNER = SEED_SHOOTER.seeds - OUTER;
+const FULL = SEED_SHOOTER.magazine.rounds;
+const OUTER = Math.ceil((FULL * 2) / 3);
+const INNER = FULL - OUTER;
 
 /** The chambers of the drum, the outer ring first: the place of each one. */
-const CHAMBERS = Array.from({ length: SEED_SHOOTER.seeds }, (_, index) => {
+const CHAMBERS = Array.from({ length: FULL }, (_, index) => {
   const outer = index < OUTER;
   const count = outer ? OUTER : INNER;
   const angle = ((outer ? index : index - OUTER) / count) * 2 * Math.PI;
@@ -22,12 +23,12 @@ const CHAMBERS = Array.from({ length: SEED_SHOOTER.seeds }, (_, index) => {
  */
 export function DrumGauge({ seeds, locked }: { seeds: number; locked: boolean }) {
   const texts = useTexts();
-  const shot = SEED_SHOOTER.seeds - seeds;
+  const shot = FULL - seeds;
   return (
     <svg
       viewBox="0 0 100 100"
       role="img"
-      aria-label={texts.seedsLeft(seeds, SEED_SHOOTER.seeds)}
+      aria-label={texts.seedsLeft(seeds, FULL)}
       className={cn("size-[5.4cqw] shrink-0", locked && "animate-spin")}
     >
       <circle

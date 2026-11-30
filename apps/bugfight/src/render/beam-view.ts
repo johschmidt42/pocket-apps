@@ -135,11 +135,12 @@ export function createBeamView(): BeamView {
   let time = 0;
   /** The glow of the hot glass. It shows only on the lens: with the lens, and while Seven lives. */
   const showHeat = (player: Player) => {
-    const warm = (player.heat - GLOW_FROM_HEAT) / (1 - GLOW_FROM_HEAT);
-    heat.visible = player.weapon === "lens" && player.spots > 0 && (warm > 0 || player.lensLocked);
+    const lens = player.gauges.lens;
+    const warm = (lens.heat - GLOW_FROM_HEAT) / (1 - GLOW_FROM_HEAT);
+    heat.visible = player.weapon === "lens" && player.spots > 0 && (warm > 0 || lens.locked);
     if (!heat.visible) return;
     heat.position.set(player.x, player.y + MUZZLE_Y, LAYER.player + 20 - object.position.z);
-    if (player.lensLocked) {
+    if (lens.locked) {
       const pulse = 0.5 + 0.5 * Math.sin(time * LOCKED_PULSES * 2 * Math.PI);
       heat.material.color.copy(HOT_COLOR).lerp(LOCKED_COLOR, pulse);
       heat.scale.setScalar(HEAT_FULL * (1 + 0.25 * pulse));

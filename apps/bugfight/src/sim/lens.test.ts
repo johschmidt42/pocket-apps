@@ -144,25 +144,25 @@ describe("the burning glass", () => {
     const state = oneAnt();
     const events = run(state, BURNING_GLASS.heatSeconds + 0.05, BURN);
     expect(events.filter((event) => event.type === "lens-hot")).toHaveLength(1);
-    expect(state.player.lensLocked).toBe(true);
-    expect(state.player.burning).toBe(false);
+    expect(state.player.gauges.lens.locked).toBe(true);
+    expect(state.player.gauges.lens.active).toBe(false);
     expect(state.beam).toBeNull();
 
     // Locked: the fire does nothing, and the lens cools.
     run(state, BURNING_GLASS.coolSeconds / 2, BURN);
-    expect(state.player.lensLocked).toBe(true);
-    expect(state.player.heat).toBeLessThan(0.6);
+    expect(state.player.gauges.lens.locked).toBe(true);
+    expect(state.player.gauges.lens.heat).toBeLessThan(0.6);
     run(state, BURNING_GLASS.coolSeconds / 2 + 0.05, BURN);
-    expect(state.player.lensLocked).toBe(false);
-    expect(state.player.burning).toBe(true);
+    expect(state.player.gauges.lens.locked).toBe(false);
+    expect(state.player.gauges.lens.active).toBe(true);
   });
 
   test("cools while Seven carries another weapon", () => {
     const state = oneAnt();
     run(state, 1, BURN);
-    const hot = state.player.heat;
+    const hot = state.player.gauges.lens.heat;
     run(state, 0.5, { ...BURN, weapon: "spray" });
-    expect(state.player.heat).toBeLessThan(hot);
+    expect(state.player.gauges.lens.heat).toBeLessThan(hot);
     expect(state.beam).toBeNull();
   });
 

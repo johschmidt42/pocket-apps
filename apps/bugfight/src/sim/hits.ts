@@ -175,7 +175,7 @@ const BEAM_TOP = FIELD.height / 2 + 40;
  */
 export function beamHits(state: GameState, events: SimEvent[]): void {
   const { player } = state;
-  if (!player.burning || state.over === "lost") {
+  if (!player.gauges.lens.active || state.over === "lost") {
     state.beam = null;
     return;
   }
@@ -329,7 +329,7 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   events.push({ type: "player-hit" });
   if (player.spots <= 0) {
     state.over = "lost";
-    player.spraying = false;
+    player.gauges.spray.active = false;
     events.push({ type: "player-died" });
   }
 }

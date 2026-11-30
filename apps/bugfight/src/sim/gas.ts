@@ -42,17 +42,17 @@ function emit(state: GameState, weapon: Weapon): void {
  * Without spraying, the pressure comes back. An empty tank locks the weapon until the pressure is back.
  */
 export function spray(state: GameState, wanted: boolean, events: SimEvent[]): void {
-  const { player } = state;
-  if (player.tankLocked && player.pressure >= TANK.unlockAt) player.tankLocked = false;
-  player.spraying = wanted && !player.tankLocked;
-  if (!player.spraying) {
-    player.pressure = Math.min(player.pressure + TICK_SECONDS / TANK.refillSeconds, 1);
+  const tank = state.player.gauges.spray;
+  if (tank.locked && tank.pressure >= TANK.unlockAt) tank.locked = false;
+  tank.active = wanted && !tank.locked;
+  if (!tank.active) {
+    tank.pressure = Math.min(tank.pressure + TICK_SECONDS / TANK.refillSeconds, 1);
     return;
   }
   emit(state, ZITRONELLA);
-  player.pressure = Math.max(player.pressure - TICK_SECONDS / TANK.spraySeconds, 0);
-  if (player.pressure === 0) {
-    player.tankLocked = true;
+  tank.pressure = Math.max(tank.pressure - TICK_SECONDS / TANK.spraySeconds, 0);
+  if (tank.pressure === 0) {
+    tank.locked = true;
     events.push({ type: "tank-empty" });
   }
 }

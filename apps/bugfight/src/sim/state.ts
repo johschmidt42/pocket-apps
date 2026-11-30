@@ -3,8 +3,10 @@ import {
   DANDELION,
   DEFAULT_PRIMARY,
   DEFAULT_SPECIAL,
+  type GAUGE_KINDS,
   SEED_SHOOTER,
   SPECIAL,
+  type MagazineSpec,
   type PrimaryWeapon,
   type SpecialWeapon,
   type WeaponName,
@@ -14,6 +16,58 @@ import { createEnemies } from "./enemies.ts";
 import type { Countdown, RowAttack } from "./enemy-helpers.ts";
 import { firstAttacks } from "./enemy-kinds.ts";
 import { FIELD } from "./field.ts";
+
+/** The gas tank. Spraying uses its pressure. Without spraying, the pressure comes back. See `spray()` in `gas.ts`. */
+export type Tank = {
+  kind: "tank";
+  /** The pressure, from 0 (empty) to 1 (full). */
+  pressure: number;
+  /** True after the tank was empty, until the pressure is back. A locked weapon does not spray. */
+  locked: boolean;
+  /** True in a tick in which the weapon sprays. */
+  active: boolean;
+};
+
+/**
+ * A magazine: the drum of the "Kernspucker" or the clock of the "Pusteblume". Each use takes rounds. Without uses, it
+ * fills again. See `cycleMagazine()` in `magazine.ts`.
+ */
+export type Magazine = {
+  kind: "magazine";
+  /** The rounds that are left: the stones in the drum, or the seeds on the clock. */
+  rounds: number;
+  /** True after the magazine was empty, until it is full again. An empty magazine does not fire. */
+  locked: boolean;
+  /** The next use is possible after this number of ticks. */
+  waitTicks: number;
+  /** The ticks since the last use. */
+  idleTicks: number;
+};
+
+/** The heat of the lens. Burning heats it. Without burning, it cools. See `heatLens()` in `lens.ts`. */
+export type Heat = {
+  kind: "heat";
+  /** The heat, from 0 (cool) to 1 (full). */
+  heat: number;
+  /** True after the lens was full of heat, until it is cool again. A locked lens does not burn. */
+  locked: boolean;
+  /** True in a tick in which the lens burns. */
+  active: boolean;
+};
+
+/** The state of a gauge of each kind. */
+type GaugeOfKind = { tank: Tank; magazine: Magazine; heat: Heat };
+
+/** The gauge of a weapon: what limits its use. */
+export type Gauge = GaugeOfKind[keyof GaugeOfKind];
+
+/** The gauges of all weapons, with the kind from `GAUGE_KINDS` in `content/weapons.ts`. */
+export type Gauges = { [W in WeaponName]: GaugeOfKind[(typeof GAUGE_KINDS)[W]] };
+
+/** A full magazine. */
+function fullMagazine(spec: MagazineSpec): Magazine {
+  return { kind: "magazine", rounds: spec.rounds, locked: false, waitTicks: 0, idleTicks: 0 };
+}
 
 /** Seven, the ladybug of the player. */
 export type Player = {
@@ -25,40 +79,17 @@ export type Player = {
   safeTicks: number;
   /** Debug: nothing can hurt Seven. */
   immortal: boolean;
-  /** The pressure of the gas tank, from 0 (empty) to 1 (full). */
-  pressure: number;
-  /** True after the tank was empty, until the pressure is back. A locked weapon does not spray. */
-  tankLocked: boolean;
-  /** True in a tick in which Seven sprays. */
-  spraying: boolean;
   /** The level of the fire power, from 1 to `MAX_LEVEL`. */
   level: number;
   /** The weapon that Seven carries: his primary weapon or the gas. */
   weapon: WeaponName;
   /** The primary weapon that the player chose on the setup screen. */
   primary: PrimaryWeapon;
-  /** The stones in the drum of the "Kernspucker". */
-  seeds: number;
-  /** True after the drum was empty, until it is full again. */
-  drumLocked: boolean;
-  /** The next shot is possible after this number of ticks. */
-  shotTicks: number;
-  /** The ticks since the last shot. */
-  idleTicks: number;
-  /** The seeds on the clock of the "Pusteblume". */
-  clock: number;
-  /** True after the clock was empty, until it has grown back. An empty clock does not blow. */
-  clockLocked: boolean;
-  /** The next puff is possible after this number of ticks. */
-  blowTicks: number;
-  /** The ticks since the last puff. */
-  clockIdleTicks: number;
-  /** The heat of the "Brennglas", from 0 (cool) to 1 (full). */
-  heat: number;
-  /** True after the lens was full of heat, until it is cool again. A locked lens does not burn. */
-  lensLocked: boolean;
-  /** True in a tick in which the lens burns. */
-  burning: boolean;
+  /**
+   * The gauge of each weapon: the tank of the gas, the drum of the "Kernspucker", the clock of the "Pusteblume" and
+   * the heat of the "Brennglas". The weapon that Seven does not carry fills again (or cools) in the background.
+   */
+  gauges: Gauges;
   /** The seconds that Seven was in the stink clouds, from 0 to `STINK.hurtSeconds`. At the end, he loses a spot. */
   stink: number;
   /** The special weapon that the player chose on the setup screen. The right mouse button fires it. */
@@ -608,23 +639,15 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE): GameState {
       spots: PLAYER.spots,
       safeTicks: 0,
       immortal: false,
-      pressure: 1,
-      tankLocked: false,
-      spraying: false,
       level: 1,
       weapon: DEFAULT_PRIMARY,
       primary: DEFAULT_PRIMARY,
-      seeds: SEED_SHOOTER.seeds,
-      drumLocked: false,
-      shotTicks: 0,
-      idleTicks: 0,
-      clock: DANDELION.seeds,
-      clockLocked: false,
-      blowTicks: 0,
-      clockIdleTicks: 0,
-      heat: 0,
-      lensLocked: false,
-      burning: false,
+      gauges: {
+        lens: { kind: "heat", heat: 0, locked: false, active: false },
+        seeds: fullMagazine(SEED_SHOOTER.magazine),
+        dandelion: fullMagazine(DANDELION.magazine),
+        spray: { kind: "tank", pressure: 1, locked: false, active: false },
+      },
       stink: 0,
       special: DEFAULT_SPECIAL,
       charges: SPECIAL.charges,

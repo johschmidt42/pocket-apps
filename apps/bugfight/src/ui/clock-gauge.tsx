@@ -3,8 +3,8 @@ import { DANDELION } from "../content/weapons.ts";
 import { useTexts } from "./texts.ts";
 
 /** One ray of the clock for each seed: a fine hair with a white tuft at its tip. */
-const RAYS = Array.from({ length: DANDELION.seeds }, (_, index) => {
-  const angle = (index / DANDELION.seeds) * 2 * Math.PI;
+const RAYS = Array.from({ length: DANDELION.magazine.rounds }, (_, index) => {
+  const angle = (index / DANDELION.magazine.rounds) * 2 * Math.PI;
   const tip = { x: 50 + 30 * Math.sin(angle), y: 44 - 30 * Math.cos(angle) };
   const base = { x: 50 + 6 * Math.sin(angle), y: 44 - 6 * Math.cos(angle) };
   return { index, tip, base };
@@ -21,7 +21,7 @@ export function ClockGauge({ seeds, locked }: { seeds: number; locked: boolean }
     <svg
       viewBox="0 0 100 100"
       role="img"
-      aria-label={texts.clockSeeds(seeds, DANDELION.seeds)}
+      aria-label={texts.clockSeeds(seeds, DANDELION.magazine.rounds)}
       className={cn("size-[5.4cqw] shrink-0", locked && "animate-pulse")}
     >
       <circle

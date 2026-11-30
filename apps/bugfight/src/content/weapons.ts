@@ -71,6 +71,49 @@ export type WeaponName = "lens" | "seeds" | "dandelion" | "spray";
 export const WEAPONS: WeaponName[] = ["lens", "seeds", "dandelion", "spray"];
 
 /**
+ * The kinds of gauge. A gauge limits the use of a weapon and locks it for a moment when it is used up:
+ * - "tank": a pressure that spraying uses and that comes back (the gas).
+ * - "magazine": rounds that each use takes and that grow back one by one (the drum, the dandelion clock).
+ * - "heat": a heat that grows while the weapon burns and goes down again (the lens).
+ *
+ * The state of each gauge is in `Gauges` in `sim/state.ts`. The cockpit has one look for each kind.
+ */
+export type GaugeKind = "tank" | "magazine" | "heat";
+
+/** The gauge of each weapon. A new weapon chooses one kind here. */
+export const GAUGE_KINDS = {
+  lens: "heat",
+  seeds: "magazine",
+  dandelion: "magazine",
+  spray: "tank",
+} as const satisfies Record<WeaponName, GaugeKind>;
+
+/** The weapons with a magazine. */
+export type MagazineWeapon = {
+  [W in WeaponName]: (typeof GAUGE_KINDS)[W] extends "magazine" ? W : never;
+}[WeaponName];
+
+/** True if the weapon has a magazine. */
+export function isMagazineWeapon(weapon: WeaponName): weapon is MagazineWeapon {
+  return GAUGE_KINDS[weapon] === "magazine";
+}
+
+/**
+ * The numbers of a magazine. A use (a shot or a puff) takes rounds. Without uses, the magazine fills again, round by
+ * round. An empty magazine locks the weapon until it is full again. See `sim/magazine.ts`.
+ */
+export type MagazineSpec = {
+  /** The rounds in a full magazine. */
+  rounds: number;
+  /** The uses per second while the player holds the button. */
+  usesPerSecond: number;
+  /** An empty magazine is full again after this time. Until then, the weapon is locked. */
+  refillSeconds: number;
+  /** A magazine that is not empty starts to fill again after this time without a use. */
+  refillDelaySeconds: number;
+};
+
+/**
  * The primary weapons. The player chooses one of them on the setup screen: the "Brennglas" or the "Kernspucker". In
  * the game, Seven carries his primary weapon (the key 1) and the gas (the key 2).
  */
@@ -90,13 +133,16 @@ export function nextWeapon(weapon: WeaponName, primary: PrimaryWeapon): WeaponNa
  */
 export const SEED_SHOOTER = {
   name: "Kernspucker",
-  /** The number of stones in a full drum. */
-  seeds: 24,
-  shotsPerSecond: 6,
-  /** An empty drum is full again after this time. Until then, the weapon is locked. */
-  refillSeconds: 1.2,
-  /** A drum that is not empty starts to fill again after this time without a shot. */
-  refillDelaySeconds: 0.4,
+  /**
+   * The drum: 24 stones, 6 shots per second. An empty drum is full again after 1.2 seconds. A drum that is not empty
+   * starts to fill again after 0.4 second without a shot.
+   */
+  magazine: {
+    rounds: 24,
+    usesPerSecond: 6,
+    refillSeconds: 1.2,
+    refillDelaySeconds: 0.4,
+  } satisfies MagazineSpec,
   speed: 1700,
   radius: 7,
   // One stone kills an ant.
@@ -220,13 +266,16 @@ export const SILK_BOMB = {
  */
 export const DANDELION = {
   name: "Pusteblume",
-  /** The seeds on a full clock. A puff takes the seeds that it blows. */
-  seeds: 30,
-  puffsPerSecond: 3,
-  /** An empty clock grows back in this time. Until then, the weapon is locked. */
-  growSeconds: 2.4,
-  /** A clock that is not empty starts to grow again after this time without a puff. */
-  growDelaySeconds: 0.6,
+  /**
+   * The clock: 30 seeds, 3 puffs per second. A puff takes the seeds that it blows. An empty clock grows back in 2.4
+   * seconds. A clock that is not empty starts to grow again after 0.6 second without a puff.
+   */
+  magazine: {
+    rounds: 30,
+    usesPerSecond: 3,
+    refillSeconds: 2.4,
+    refillDelaySeconds: 0.6,
+  } satisfies MagazineSpec,
   /** The seeds of one puff fly out in a fan: this angle between two seeds, in radians, plus a random part. */
   fanAngle: 0.38,
   angleSpread: 0.14,

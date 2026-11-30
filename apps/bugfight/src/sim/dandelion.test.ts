@@ -64,8 +64,10 @@ describe("the dandelion", () => {
     const state = oneAnt();
     const events = run(state, 1, BLOW);
     const puffs = events.filter((event) => event.type === "fluff-blown").length;
-    expect(puffs).toBe(DANDELION.puffsPerSecond);
-    expect(state.player.clock).toBe(DANDELION.seeds - puffs * dandelionOf(1).count);
+    expect(puffs).toBe(DANDELION.magazine.usesPerSecond);
+    expect(state.player.gauges.dandelion.rounds).toBe(
+      DANDELION.magazine.rounds - puffs * dandelionOf(1).count,
+    );
     // The seeds of one puff start at the clock and fly out in a fan.
     const fresh = withDandelion(createState());
     step(fresh, BLOW);
@@ -80,23 +82,23 @@ describe("the dandelion", () => {
     const state = oneAnt(100_000);
     const events = run(state, 4, BLOW);
     expect(events.filter((event) => event.type === "clock-empty")).toHaveLength(1);
-    expect(state.player.clockLocked).toBe(true);
+    expect(state.player.gauges.dandelion.locked).toBe(true);
     // Locked: no puff. The clock grows back in its time.
-    const locked = run(state, DANDELION.growSeconds / 2, BLOW);
+    const locked = run(state, DANDELION.magazine.refillSeconds / 2, BLOW);
     expect(locked.some((event) => event.type === "fluff-blown")).toBe(false);
-    run(state, DANDELION.growSeconds / 2 + 0.1, BLOW);
-    expect(state.player.clockLocked).toBe(false);
+    run(state, DANDELION.magazine.refillSeconds / 2 + 0.1, BLOW);
+    expect(state.player.gauges.dandelion.locked).toBe(false);
   });
 
   test("grows back after a short wait without puffs, while Seven carries the gas too", () => {
     const state = oneAnt(100_000);
     run(state, 0.4, BLOW);
-    const left = state.player.clock;
-    run(state, DANDELION.growDelaySeconds, { ...NO_INPUT, weapon: "spray" });
+    const left = state.player.gauges.dandelion.rounds;
+    run(state, DANDELION.magazine.refillDelaySeconds, { ...NO_INPUT, weapon: "spray" });
     run(state, 1, NO_INPUT);
-    expect(state.player.clock).toBeGreaterThan(left);
+    expect(state.player.gauges.dandelion.rounds).toBeGreaterThan(left);
     run(state, 3, NO_INPUT);
-    expect(state.player.clock).toBe(DANDELION.seeds);
+    expect(state.player.gauges.dandelion.rounds).toBe(DANDELION.magazine.rounds);
   });
 
   test("its seeds seek the nearest enemy in front of them, turn to it on a curve, and kill an ant", () => {
