@@ -26,7 +26,7 @@ it("shows the spots that Seven has left as a small ladybug", () => {
   expect(screen.getByRole("img", { name: "Lives: 2 of 7 spots" })).toHaveClass("animate-pulse");
 });
 
-it("shows the pressure of the tank as a gauge, and shows EMPTY in it when the tank is empty", () => {
+it("shows the pressure of the tank as a gauge, and pulses it when the tank is empty", () => {
   const { rerender } = render(<Hud hud={{ ...FULL, pressure: 40 }} />);
   const gauge = screen.getByRole("progressbar", { name: "Tank pressure" });
   expect(gauge).toHaveAttribute("aria-valuenow", "40");
@@ -38,7 +38,9 @@ it("shows the pressure of the tank as a gauge, and shows EMPTY in it when the ta
   rerender(<Hud hud={{ ...FULL, pressure: 10, tankLocked: true }} />);
   // The gauge says it. No words under the gauge.
   expect(screen.queryByText("Tank empty")).not.toBeInTheDocument();
-  expect(screen.getByRole("progressbar", { name: "Tank pressure" })).toHaveTextContent("EMPTY");
+  const empty = screen.getByRole("progressbar", { name: "Tank pressure" });
+  expect(empty).toHaveClass("animate-pulse");
+  expect(empty).not.toHaveTextContent("EMPTY");
 });
 
 it("shows the stones as the drum of a revolver, and spins it while it fills again", () => {

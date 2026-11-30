@@ -35,8 +35,9 @@ const EDGE_KEEP = 70;
 const BODY_KEEP = 100;
 
 /**
- * The weapon for a target. The armor of an earwig takes most of the force of a stone: for it, the bot takes the gas. The gas
- * cannot crack the armor of a beetle: for it, the bot takes the stones. Else it keeps its own weapon.
+ * The weapon for a target. The armor of an earwig takes most of the force of a stone: for it, the bot takes the gas. For a
+ * beetle, a bombardier, a stink bug and a nest, it takes the stones. Else it keeps its own weapon (the burning glass,
+ * if the game starts with it).
  */
 function weaponFor(target: Enemy | undefined, own: WeaponName): WeaponName {
   if (target?.kind === "earwig" && isArmored(target)) return "spray";
@@ -56,12 +57,12 @@ function weaponFor(target: Enemy | undefined, own: WeaponName): WeaponName {
  * and the address `?bot` lets it play in the browser.
  * It flies under the nearest enemy, sprays in bursts, and moves away from drops, from the path of a mosquito or
  * a beetle, from a caterpillar that swells, from the line of an earwig and from the stink clouds. It gets away from the
- * wasps (see `bot-wasps.ts`). It changes the weapon for an enemy with armor.
+ * wasps (see `bot-wasps.ts`). It changes the weapon for some kinds of enemies (see `weaponFor()`).
  */
 export function createBot(): (state: GameState) => Input {
   /** True while the bot waits for the tank. */
   let resting = false;
-  /** The weapon at the start. The bot changes it only for an enemy with armor. */
+  /** The weapon at the start. The bot changes it only for some kinds of enemies (see `weaponFor()`). */
   let own: WeaponName | null = null;
   return (state) => {
     const { player } = state;

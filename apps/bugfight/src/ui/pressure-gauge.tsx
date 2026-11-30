@@ -25,7 +25,7 @@ function arc(from: number, to: number): string {
 
 /**
  * The pressure of the gas tank as a round gauge with a needle, as on a real gas bottle.
- * While the tank is locked after it was empty, the gauge is red and pulses.
+ * While the tank is locked after it was empty, the gauge is red and pulses. It has no extra words for it.
  */
 export function PressureGauge({ pressure, locked }: { pressure: number; locked: boolean }) {
   const texts = useTexts();
@@ -58,7 +58,7 @@ export function PressureGauge({ pressure, locked }: { pressure: number; locked: 
         />
       ))}
       <text x="50" y="82" textAnchor="middle" fontSize="13" fill={locked ? "#ff5a4a" : "#b9c4b0"}>
-        {locked ? texts.gaugeEmpty : texts.gaugeGas}
+        {texts.gaugeGas}
       </text>
       <g transform={`rotate(${angleOf(pressure).toFixed(1)} 50 50)`}>
         <path d="M 50 58 L 50 17" stroke="#f4f7ee" strokeWidth="4.5" strokeLinecap="round" />

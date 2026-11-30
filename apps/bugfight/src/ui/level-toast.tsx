@@ -9,8 +9,18 @@ const SHOW_MILLISECONDS = 1600;
 
 /** What the new level gives, in a few words. */
 function gainOf(level: number, weapon: WeaponName, texts: Texts): string {
-  if (weapon === "spray") return texts.gasStreams(level);
-  if (weapon === "lens") return texts.hotterLens;
+  switch (weapon) {
+    case "lens":
+      return texts.hotterLens;
+    case "spray":
+      return texts.gasStreams(level);
+    case "seeds":
+      return seedsGainOf(level, texts);
+  }
+}
+
+/** What the new level gives to the "Kernspucker". */
+function seedsGainOf(level: number, texts: Texts): string {
   const { count } = seedsOf(level);
   // A level that adds a stone to each shot is a big step. Each other level makes the stones stronger.
   const more = count > seedsOf(level - 1).count;
