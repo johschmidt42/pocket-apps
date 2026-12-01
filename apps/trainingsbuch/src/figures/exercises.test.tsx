@@ -8,6 +8,8 @@ import {
   dumbbellHand,
   floorDumbbellZ,
   isWide,
+  sledAt,
+  sledHitch,
   TARGET,
   type Equipment,
   type Exercise,
@@ -27,6 +29,8 @@ import { ROW } from "./exercises/row.ts";
 import { RUN_BARBELL } from "./exercises/run-barbell.ts";
 import { RUN_MEDICINE_BALL } from "./exercises/run-medicine-ball.ts";
 import { SHUTTLE_RUN } from "./exercises/shuttle-run.ts";
+import { SLED_PULL } from "./exercises/sled-pull.ts";
+import { SLED_PUSH } from "./exercises/sled-push.ts";
 import { THRUSTER } from "./exercises/thruster.ts";
 import { Figure } from "./figure.tsx";
 import { RINGS, ringAnchor, strapOf } from "./machines.ts";
@@ -76,8 +80,8 @@ const ALL: [string, Exercise][] = [
 ];
 
 describe("the exercises", () => {
-  it("are all 140 animations of the prototype", () => {
-    expect(ALL).toHaveLength(140);
+  it("are all 143 animations of the prototype", () => {
+    expect(ALL).toHaveLength(143);
   });
 
   it("draws the bar of the back squat behind the body in the front view", () => {
@@ -268,6 +272,57 @@ describe("the exercises", () => {
       thrown: undefined,
     };
     expect(equipmentParts(BURPEE_TO_TARGET.equipment, scene)).toHaveLength(count);
+  });
+
+  it.each([
+    [true, 1],
+    [false, 0],
+  ] as const)("draws the push sled (from the side: %s) in %i parts", (fromSide, count) => {
+    const scene = {
+      joints: runOf(SLED_PUSH).at(0).joints,
+      flat: (v: Vec) => ({ x: v.x, y: v.y, depth: v.z }),
+      fromSide,
+      progress: 0,
+      thrown: undefined,
+    };
+    expect(equipmentParts(SLED_PUSH.equipment, scene)).toHaveLength(count);
+  });
+
+  it.each([
+    [0.1, 5],
+    [0.95, 6],
+  ])(
+    "draws the pulled sled at %f in %i parts: the rope to the next sled while it fades",
+    (progress, count) => {
+      const run = runOf(SLED_PULL);
+      const scene = {
+        joints: run.at(progress * run.total).joints,
+        flat: (v: Vec) => ({ x: v.x, y: v.y, depth: v.z }),
+        fromSide: true,
+        progress,
+        thrown: undefined,
+      };
+      expect(equipmentParts(SLED_PULL.equipment, scene)).toHaveLength(count);
+    },
+  );
+
+  it("grabs the tight rope of the sled pull where it is, with each hand", () => {
+    const equipment = SLED_PULL.equipment;
+    if (equipment.kind !== "sled" || equipment.rope === undefined) throw new Error("no rope");
+    const run = runOf(SLED_PULL);
+    for (const hold of equipment.rope.holds) {
+      const { joints } = run.at(hold.from * run.total);
+      const grab = joints.arms[hold.hand].end;
+      const other = joints.arms[hold.hand === 0 ? 1 : 0].end;
+      const hitch = sledHitch(sledAt(equipment, hold.from));
+      // The distance of the grab from the straight rope from the other hand to the hitch.
+      const length = Math.hypot(hitch.x - other.x, hitch.y - other.y);
+      const off =
+        Math.abs(
+          (grab.x - other.x) * (hitch.y - other.y) - (grab.y - other.y) * (hitch.x - other.x),
+        ) / length;
+      expect(off).toBeLessThan(1);
+    }
   });
 
   it.each([

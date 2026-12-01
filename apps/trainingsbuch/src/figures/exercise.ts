@@ -1,5 +1,5 @@
 // What one exercise is: key poses, steps, equipment and views. Only data.
-import type { Pose, Step } from "./skeleton.ts";
+import { GROUND, type Pose, type Step } from "./skeleton.ts";
 
 export type Equipment =
   | { kind: "none" }
@@ -130,6 +130,30 @@ export type Equipment =
    */
   | { kind: "target"; x: number; y: number }
   /**
+   * A push sled (see `SLED`): a low base, a load post with two bumper plates in the middle, and two
+   * upright push bars at one end. `x` is the near end of the base. `posts`: the bars stand at the
+   * near end (a push: the hands hold them at this `x`) or at the far end (a pull). Only the side view
+   * shows it.
+   * `rope`: a rope pulls the sled (an arm-over-arm pull). The sled then moves `rope.pull` toward the
+   * figure in one loop (`sledAt`), and it fades out at the end of the loop (`sledOpacity`). The rope
+   * is under tension: it goes nearly straight from the hitch (`sledHitch`) up to the front hand that
+   * holds it, and straight on to the other hand that holds it. A hand holds it in its `holds` (parts
+   * of the loop, `from` can be larger than `to` over the end of the loop). From the hand that holds it
+   * longest, the rope hangs down to a pile on the floor at `rope.pile`; when that hand lets go at
+   * `rope.top` (in front of the chest), the piece above the other hand falls down to it.
+   */
+  | {
+      kind: "sled";
+      x: number;
+      posts: "near" | "far";
+      rope?: {
+        pull: number;
+        pile: number;
+        top: { x: number; y: number };
+        holds: readonly { hand: 0 | 1; from: number; to: number }[];
+      };
+    }
+  /**
    * Two gymnastic rings, one in each hand (see `RINGS` in `machines.ts`). `x` and `y` are the grip when the
    * straps hang straight down. The hand holds the bottom of the ring: the ring is above the hand.
    * `held`: the hands hold the rings only between these two parts of the loop (0 to 1). Outside,
@@ -184,6 +208,49 @@ export const BACKPACK = { half: 20, height: 22 };
  * touches the lower edge is below it (half the width of the forearm).
  */
 export const TARGET = { radius: 17, hand: 4.5 };
+
+/**
+ * A push sled like the Rogue Dog Sled: 97 long (40 in), a base 6 high, upright push bars 105 above
+ * the ground, a load post of 30, two bumper plates (radius 21.5, 6.5 thick). A pulled sled fades out
+ * in the last `fade` of the loop.
+ */
+export const SLED = {
+  length: 97,
+  posts: 105,
+  base: 6,
+  load: 30,
+  radius: 21.5,
+  plate: 6.5,
+  fade: 0.12,
+};
+
+/** Where the rope is fixed to a sled at `x`: the near end of the base, in the middle of its height. */
+export const sledHitch = (x: number) => ({ x, y: GROUND - SLED.base / 2 });
+
+type Sled = Extract<Equipment, { kind: "sled" }>;
+
+/** The near end of the sled at this part of the loop: a pulled sled comes nearer. */
+export const sledAt = (sled: Sled, progress: number) =>
+  sled.rope === undefined ? sled.x : sled.x + sled.rope.pull * (1 - progress);
+
+/**
+ * The hands that hold the rope of a pulled sled at this part of the loop, the front hand first (the one that grabbed
+ * last), with how long ago each one grabbed (a part of the loop).
+ */
+export function sledRopeHands(
+  holds: readonly { hand: 0 | 1; from: number; to: number }[],
+  progress: number,
+): { hand: 0 | 1; since: number }[] {
+  const wrap = (part: number) => part - Math.floor(part);
+  return holds
+    .filter((hold) => wrap(progress - hold.from) <= wrap(hold.to - hold.from))
+    .map((hold) => ({ hand: hold.hand, since: wrap(progress - hold.from) }))
+    .sort((a, b) => a.since - b.since);
+}
+
+/** How visible the sled is: a pulled sled fades out at the end of the loop. */
+export const sledOpacity = (sled: Sled, progress: number) =>
+  sled.rope === undefined ? 1 : Math.min(1, (1 - progress) / SLED.fade);
 
 /**
  * The rail of a rower (Concept2) that crosses the way, as the side view sees its end: half its
