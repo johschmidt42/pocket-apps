@@ -336,7 +336,13 @@ function paintPotato(
 }
 
 /** Paints a wooden crate from above, open: four boards around it, the slats of its floor and potatoes or straw in it. */
-function paintCrate(sheet: Sheet, random: () => number, center: Point, angle: number): void {
+function paintCrate(
+  sheet: Sheet,
+  random: () => number,
+  center: Point,
+  angle: number,
+  jars = false,
+): void {
   const long = between(random, 140, 170);
   const wide = between(random, 95, 115);
   const wood = { ...WOOD, lightness: WOOD.lightness + between(random, -3, 3) };
@@ -358,7 +364,22 @@ function paintCrate(sheet: Sheet, random: () => number, center: Point, angle: nu
         lightness: wood.lightness - 9,
       });
     }
-    if (full) {
+    if (jars) {
+      // Preserving jars in two rows of three: each one a closed metal lid.
+      for (let row = 0; row < 2; row++) {
+        for (let column = 0; column < 3; column++) {
+          paintJarLid(
+            context,
+            own,
+            {
+              x: (column - 1) * (long - 2 * edge) * 0.31,
+              y: (row - 0.5) * (wide - 2 * edge) * 0.5,
+            },
+            Math.min(wide * 0.2, 19),
+          );
+        }
+      }
+    } else if (full) {
       for (const potato of potatoes) paintPotato(context, own, potato.center, potato.size);
     } else {
       // Old straw: thin dull strokes in all directions.
@@ -481,57 +502,41 @@ const PRESERVES = [
 ];
 
 /**
- * Paints a preserving jar from above: the rim of the glass around the lid, the preserves under the glass lid, the
- * thin orange rubber ring with its tab, two metal clips and a cool gleam on the glass. All is dull and dark: the jar
- * must not look like it glows.
+ * Paints the lid of a preserving jar from above, at the place `middle` of the context: a closed disc of dull metal with
+ * a dark shade, a pressed ring in it and the wire clip across it. It has no bright or colored ring: a ring would look
+ * like the target ring of a mortar beetle. The jars stand in a crate, so that the player sees what they are.
  */
-function paintJar(sheet: Sheet, random: () => number, center: Point, radius: number): void {
-  const inside = pick(random, PRESERVES, hsl(354, 42, 16));
-  const tab = random() * FULL;
-  const clip = random() * FULL;
-  drawTurned(sheet, random, center, 0, radius * 1.4, (context) => {
-    const middle = { x: 0, y: 0 };
-    // The rim of the jar: thick glass, cool and a little lighter at the top left.
-    fill(
-      context,
-      glow(context, { x: -radius * 0.5, y: -radius * 0.5 }, 0, radius * 2, [
-        hsl(205, 14, 44),
-        hsl(212, 14, 26),
-      ]),
-      () => {
-        traceOval(context, middle, radius, radius, 0, 0);
-      },
-    );
-    fill(context, hsl(16, 50, 32), () => {
-      traceOval(context, middle, radius * 0.86, radius * 0.86, 0, 0);
-      traceOval(context, away(middle, tab, radius * 0.92), radius * 0.2, radius * 0.14, tab, 0);
-    });
-    fill(
-      context,
-      glow(context, { x: -radius * 0.25, y: -radius * 0.25 }, 0, radius * 1.1, [
-        inside,
-        hsl(220, 30, 7),
-      ]),
-      () => {
-        traceOval(context, middle, radius * 0.78, radius * 0.78, 0, 0);
-      },
-    );
-    stroke(context, hsl(205, 20, 70, 0.35), radius * 0.09, () => {
-      context.moveTo(Math.cos(-2.7) * radius * 0.6, Math.sin(-2.7) * radius * 0.6);
-      context.arc(0, 0, radius * 0.6, -2.7, -1.7);
-    });
-    // Two metal clips across the edge.
-    stroke(context, hsl(215, 8, 30), radius * 0.12, () => {
-      for (const turn of [clip, clip + Math.PI]) {
-        const from = away(middle, turn, radius * 0.66);
-        const to = away(middle, turn, radius * 1.04);
-        context.moveTo(from.x, from.y);
-        context.lineTo(to.x, to.y);
-      }
-    });
-    stroke(context, hsl(222, 30, 5, 0.6), 1.4, () => {
+function paintJarLid(
+  context: CanvasRenderingContext2D,
+  random: () => number,
+  middle: Point,
+  radius: number,
+): void {
+  fill(context, hsl(220, 20, 4, 0.55), () => {
+    traceOval(context, { x: middle.x + 3, y: middle.y + 4 }, radius, radius, 0, 0);
+  });
+  fill(
+    context,
+    glow(context, { x: middle.x - radius * 0.4, y: middle.y - radius * 0.4 }, 0, radius * 1.8, [
+      hsl(210, 8, 40),
+      hsl(214, 10, 22),
+    ]),
+    () => {
       traceOval(context, middle, radius, radius, 0, 0);
-    });
+    },
+  );
+  stroke(context, hsl(214, 10, 18, 0.8), radius * 0.1, () => {
+    traceOval(context, middle, radius * 0.62, radius * 0.62, 0, 0);
+  });
+  const turn = random() * FULL;
+  stroke(context, hsl(214, 8, 14), radius * 0.14, () => {
+    const from = away(middle, turn, radius * 1.05);
+    const to = away(middle, turn + Math.PI, radius * 1.05);
+    context.moveTo(from.x, from.y);
+    context.lineTo(to.x, to.y);
+  });
+  stroke(context, hsl(222, 30, 5, 0.6), 1.2, () => {
+    traceOval(context, middle, radius, radius, 0, 0);
   });
 }
 
@@ -654,22 +659,9 @@ function paintThings(random: () => number): Painting {
           }
           break;
         }
-        case "jars": {
-          const count = Math.floor(between(random, 3, 6));
-          for (let jar = 0; jar < count; jar++) {
-            const place = {
-              x: center.x + between(random, -45, 45),
-              y: center.y + between(random, -60, 60),
-            };
-            paintJar(
-              high,
-              random,
-              { x: place.x, y: (place.y + tile) % tile },
-              between(random, 24, 30),
-            );
-          }
+        case "jars":
+          paintCrate(high, random, center, angle + Math.PI / 2, true);
           break;
-        }
         case "barrel":
           paintBarrel(high, random, { ...center, y: center.y % tile }, between(random, 56, 64));
           break;
@@ -686,10 +678,11 @@ function paintThings(random: () => number): Painting {
   }
 
   // The shade of the low things goes under them. The shade of the high things also falls on the low things.
+  // The shades are short and touch the things: they stand on the floor and do not float over it.
   low.context.globalCompositeOperation = "destination-over";
-  drawMoved(low, shadeOf(low, SHADE, 512, 1.5), { x: 6, y: 8 }, 0.55);
+  drawMoved(low, shadeOf(low, SHADE, 512, 1.5), { x: 3, y: 4 }, 0.6);
   low.context.globalCompositeOperation = "source-over";
-  drawMoved(low, shadeOf(high, SHADE, 512, 2.5), { x: 10, y: 13 }, 0.65);
+  drawMoved(low, shadeOf(high, SHADE, 512, 2), { x: 5, y: 7 }, 0.7);
   drawMoved(low, high.canvas, { x: 0, y: 0 }, 1);
   paintLamp(low, LAMP);
   return { canvas: low.canvas, tile };
@@ -751,11 +744,11 @@ function paintShelf(
       traceOval(context, { x: middle.x + 6, y: middle.y + 8 }, radius, radius, 0, 0);
     });
     if (random() < 0.7) {
-      // A jar: the glass rim, the dark preserves and a thin orange rubber ring.
+      // A jar: its metal lid, dark and dull, with no colored ring.
       fill(context, hsl(210, 12, 24), () => {
         traceOval(context, middle, radius, radius, 0, 0);
       });
-      fill(context, hsl(16, 40, 22), () => {
+      fill(context, hsl(214, 10, 16), () => {
         traceOval(context, middle, radius * 0.86, radius * 0.86, 0, 0);
       });
       fill(context, pick(random, PRESERVES, hsl(354, 42, 16)), () => {
@@ -938,11 +931,14 @@ export const CELLAR_LIGHTS: SceneLights = {
 /**
  * The vaulted cellar: the floor of stone slabs, the things along the walls with the pool of the lamp, the shelves at
  * the walls and the dust in the light. The floor is far below the tops of the shelves: it moves a little slower than
- * the lawn of the garden.
+ * the lawn of the garden. The crates, sacks and barrels stand on the floor: they move with it, at the same speed.
+ * Else they slide over the slabs and seem to float.
  */
+const FLOOR_SPEED = 28;
+
 export const CELLAR_ART: SceneArt = {
-  ground: { paint: paintFloor, speed: 28 },
-  plants: paintThings,
+  ground: { paint: paintFloor, speed: FLOOR_SPEED },
+  plants: { paint: paintThings, speed: FLOOR_SPEED },
   near: paintShelves,
   blur: paintDust,
   haze: new Color(0.02, 0.024, 0.034),

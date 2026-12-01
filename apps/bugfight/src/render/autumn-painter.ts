@@ -8,7 +8,7 @@ import {
   type LobedLeaf,
 } from "./autumn-shapes.ts";
 import { DAY_LIGHTS } from "./lights.ts";
-import { DAY_DUST, type SceneArt } from "./scene-art.ts";
+import { DAY_DUST, PLANTS_SPEED, type SceneArt } from "./scene-art.ts";
 import {
   createSheet,
   drawMoved,
@@ -715,7 +715,7 @@ function paintFallingLeaves(random: () => number): Painting {
  */
 export const AUTUMN_ART: SceneArt = {
   ground: { paint: paintEarth, speed: 28 },
-  plants: paintLitter,
+  plants: { paint: paintLitter, speed: PLANTS_SPEED },
   near: paintTwigs,
   blur: paintFallingLeaves,
   haze: new Color(0.075, 0.03, 0.016),

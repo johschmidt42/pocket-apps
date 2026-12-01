@@ -17,8 +17,11 @@ export type SceneArt = {
    * `speed` is in field units per second: a ground that is farther below the plants moves slower.
    */
   ground: { paint: PaintLayer; speed: number };
-  /** The plants in front of the ground. */
-  plants: PaintLayer;
+  /**
+   * The plants in front of the ground. Tall plants are nearer to the camera than the ground and move faster
+   * (`PLANTS_SPEED`). Things that lie or stand on the ground (the crates in the cellar) move at the speed of the ground.
+   */
+  plants: { paint: PaintLayer; speed: number };
   /** The dark shapes at the edges, nearer to the camera than the plants. */
   near: PaintLayer;
   /** The large blurred shapes that pass in front of the haze. */
@@ -30,6 +33,9 @@ export type SceneArt = {
   /** How strong the dots of dust show, from 0 to 1. */
   dust: number;
 };
+
+/** The speed of tall plants in field units per second: faster than each ground. */
+export const PLANTS_SPEED = 50;
 
 /** How strong the dots of dust show by day, from 0 to 1. */
 export const DAY_DUST = 0.2;

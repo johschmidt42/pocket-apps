@@ -1,6 +1,6 @@
 import { Color } from "three";
 import { DAY_LIGHTS } from "./lights.ts";
-import { DAY_DUST, type SceneArt } from "./scene-art.ts";
+import { DAY_DUST, PLANTS_SPEED, type SceneArt } from "./scene-art.ts";
 import {
   createSheet,
   drawMoved,
@@ -460,7 +460,7 @@ function paintPondBlur(random: () => number): Painting {
  */
 export const POND_ART: SceneArt = {
   ground: { paint: paintWater, speed: 24 },
-  plants: paintSurface,
+  plants: { paint: paintSurface, speed: PLANTS_SPEED },
   near: paintReeds,
   blur: paintPondBlur,
   haze: new Color(0.016, 0.07, 0.075),

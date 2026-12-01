@@ -360,7 +360,8 @@ describe("the picture of the game", () => {
     view.update(createState(), { seconds: 2, alpha: 1, events: [], hitAreas: false });
     const [floor, things, shelves, dust] = layers.map(movedDown);
     expect(floor).toBeCloseTo(56, 6);
-    expect(things).toBeCloseTo(100, 6);
+    // The crates and barrels stand on the floor: they move with it and do not float over it.
+    expect(things).toBeCloseTo(floor!, 6);
     expect(shelves).toBeCloseTo(170, 6);
     expect(dust).toBeCloseTo(380, 6);
     // The cool light of a window and the warm light of the lamp.

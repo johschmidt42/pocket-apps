@@ -1,6 +1,6 @@
 import { Color } from "three";
 import { DAY_LIGHTS } from "./lights.ts";
-import { DAY_DUST, type SceneArt } from "./scene-art.ts";
+import { DAY_DUST, PLANTS_SPEED, type SceneArt } from "./scene-art.ts";
 import {
   createSheet,
   drawMoved,
@@ -560,7 +560,7 @@ function paintBlur(random: () => number): Painting {
 /** The garden by day: the lawn with its path, the plants, the dark blades at the edges and large blurred leaves. */
 export const GARDEN_ART: SceneArt = {
   ground: { paint: paintGround, speed: 30 },
-  plants: paintPlants,
+  plants: { paint: paintPlants, speed: PLANTS_SPEED },
   near: paintNear,
   blur: paintBlur,
   haze: new Color(0.024, 0.1, 0.055),

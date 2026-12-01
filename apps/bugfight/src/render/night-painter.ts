@@ -1,6 +1,6 @@
 import { Color } from "three";
 import type { SceneLights } from "./lights.ts";
-import type { SceneArt } from "./scene-art.ts";
+import { PLANTS_SPEED, type SceneArt } from "./scene-art.ts";
 import {
   createSheet,
   drawMoved,
@@ -862,7 +862,7 @@ export const NIGHT_LIGHTS: SceneLights = {
  */
 export const NIGHT_ART: SceneArt = {
   ground: { paint: paintLawn, speed: 30 },
-  plants: paintNightPlants,
+  plants: { paint: paintNightPlants, speed: PLANTS_SPEED },
   near: paintNightNear,
   blur: paintNightBlur,
   haze: new Color(0.024, 0.012, 0.04),

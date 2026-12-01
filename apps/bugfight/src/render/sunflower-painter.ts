@@ -1,6 +1,6 @@
 import { Color } from "three";
 import { DAY_LIGHTS } from "./lights.ts";
-import { DAY_DUST, type SceneArt } from "./scene-art.ts";
+import { DAY_DUST, PLANTS_SPEED, type SceneArt } from "./scene-art.ts";
 import {
   createSheet,
   drawMoved,
@@ -591,7 +591,7 @@ function paintFieldBlur(random: () => number): Painting {
  */
 export const SUNFLOWER_ART: SceneArt = {
   ground: { paint: paintEarth, speed: 26 },
-  plants: paintHeads,
+  plants: { paint: paintHeads, speed: PLANTS_SPEED },
   near: paintStalks,
   blur: paintFieldBlur,
   haze: new Color(0.07, 0.035, 0.008),

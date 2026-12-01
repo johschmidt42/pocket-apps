@@ -111,8 +111,13 @@ const groundLook = (speed: number): LayerLook => ({
   transparent: false,
   opacity: 1,
 });
-/** The three nearer layers look the same in each scene. */
-const PLANTS_LOOK: LayerLook = { z: LAYER.plants, speed: 50, transparent: true, opacity: 1 };
+/** The plants layer: its speed depends on the scene. The two nearer layers look the same in each scene. */
+const plantsLook = (speed: number): LayerLook => ({
+  z: LAYER.plants,
+  speed,
+  transparent: true,
+  opacity: 1,
+});
 const NEAR_LOOK: LayerLook = { z: LAYER.nearPlants, speed: 85, transparent: true, opacity: 0.9 };
 const BLUR_LOOK: LayerLook = { z: LAYER.leaves, speed: 190, transparent: true, opacity: 1 };
 
@@ -123,7 +128,7 @@ const BLUR_LOOK: LayerLook = { z: LAYER.leaves, speed: 190, transparent: true, o
 function layersOf(art: SceneArt): LayerArt[] {
   return [
     { paint: art.ground.paint, look: groundLook(art.ground.speed) },
-    { paint: art.plants, look: PLANTS_LOOK },
+    { paint: art.plants.paint, look: plantsLook(art.plants.speed) },
     { paint: art.near, look: NEAR_LOOK },
     { paint: art.blur, look: BLUR_LOOK },
   ];

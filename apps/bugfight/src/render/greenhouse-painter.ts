@@ -45,7 +45,7 @@ import {
   type Point,
   type Tone,
 } from "./paint-shapes.ts";
-import type { SceneArt } from "./scene-art.ts";
+import { PLANTS_SPEED, type SceneArt } from "./scene-art.ts";
 
 /**
  * The painter of the greenhouse: the camera looks down through the glass roof on a path of dark wet boards between
@@ -1426,7 +1426,7 @@ export const GREENHOUSE_LIGHTS: SceneLights = {
  */
 export const GREENHOUSE_ART: SceneArt = {
   ground: { paint: paintFloor, speed: 26 },
-  plants: paintBenches,
+  plants: { paint: paintBenches, speed: PLANTS_SPEED },
   near: paintRoof,
   blur: paintSteam,
   haze: new Color(0.016, 0.03, 0.022),
