@@ -26,8 +26,17 @@ export function RoundSettings({
 }) {
   const texts = useTexts();
   return (
-    <div className="grid grid-cols-4 gap-[0.8cqw]">
-      {SETTINGS.map((setting) => (
+    // A gap with a thin line between two settings, as between the weapons and the special weapons: the player sees
+    // which buttons belong together.
+    <div className="grid grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] gap-[0.6cqw]">
+      {SETTINGS.map((setting, index) => [
+        index > 0 && (
+          <div
+            key={`line-${setting}`}
+            aria-hidden="true"
+            className="w-[0.12cqw] self-stretch bg-[#ff9a1f]/40"
+          />
+        ),
         <MenuChoice
           key={setting}
           label={texts.settingNames[setting]}
@@ -41,8 +50,8 @@ export function RoundSettings({
           onChange={(step) => {
             onChange(withStep(round, setting, step));
           }}
-        />
-      ))}
+        />,
+      ])}
     </div>
   );
 }
