@@ -24,6 +24,7 @@ import { BURPEE_OVER_BAR } from "./exercises/burpee-over-bar.ts";
 import { BURPEE_OVER_DUMBBELL } from "./exercises/burpee-over-dumbbell.ts";
 import { BURPEE_OVER_ROWER } from "./exercises/burpee-over-rower.ts";
 import { BURPEE_PULL_UP } from "./exercises/burpee-pull-up.ts";
+import { BURPEE_TO_TARGET } from "./exercises/burpee-to-target.ts";
 import { BURPEE } from "./exercises/burpee.ts";
 import { BUTTERFLY_CHEST_TO_BAR_PULL_UP } from "./exercises/butterfly-chest-to-bar-pull-up.ts";
 import { BUTTERFLY_PULL_UP } from "./exercises/butterfly-pull-up.ts";
@@ -198,6 +199,7 @@ const EXERCISE_VARIANTS: Partial<Record<ExerciseId, ExerciseVariants>> = {
   "burpee-box-jump-over": only(BURPEE_BOX_JUMP_OVER),
   "burpee-over-bar": only(BURPEE_OVER_BAR),
   "burpee-pull-up": only(BURPEE_PULL_UP),
+  "burpee-to-target": only(BURPEE_TO_TARGET),
   "chest-to-bar": [
     form("Kipping", KIPPING_CHEST_TO_BAR_PULL_UP),
     BUTTERFLY_CHEST_TO_BAR,

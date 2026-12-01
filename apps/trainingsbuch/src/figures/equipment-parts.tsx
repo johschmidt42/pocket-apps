@@ -9,6 +9,7 @@ import {
   ringsHeld,
   ROWER_RAIL,
   SANDBAG,
+  TARGET,
   type Equipment,
 } from "./exercise.ts";
 import {
@@ -569,6 +570,46 @@ function rope({ flat }: Scene, x: number): Parts {
   ];
 }
 
+/** A plate on a strap from the rig, behind the figure. Its lower edge is the target line. */
+function target({ fromSide }: Scene, x: number, y: number): Parts {
+  const top = y - 2 * TARGET.radius;
+  const strap = bar(
+    "targetStrap",
+    BEHIND,
+    { x, y: -1000, depth: 0 },
+    { x, y: top + 2, depth: 0 },
+    3,
+    "butt",
+  );
+  if (!fromSide) {
+    return [
+      strap,
+      part(
+        BEHIND + 1,
+        <rect
+          key="target"
+          x={-3.5}
+          y={top}
+          width={7}
+          height={TARGET.radius * 2}
+          rx={3.5}
+          fill={COLOR}
+          stroke="none"
+        />,
+      ),
+    ];
+  }
+  const center = { x, y: y - TARGET.radius, depth: 0 };
+  return [
+    strap,
+    disc("target", BEHIND + 1, center, TARGET.radius),
+    part(
+      BEHIND + 2,
+      <circle key="targetHole" cx={center.x} cy={center.y} r={3.5} fill={BACK} stroke="none" />,
+    ),
+  ];
+}
+
 function pullUpBar({ flat, fromSide }: Scene, x: number, y: number): Parts {
   const center = flat(vec(x, y, 0));
   if (fromSide) return [grip("pullupbar", IN_FRONT, center, 3.5, 2.5)];
@@ -1092,6 +1133,8 @@ export function equipmentParts(equipment: Equipment, scene: Scene): Parts {
       return box(scene, equipment.x, equipment.width, equipment.height);
     case "rope":
       return rope(scene, equipment.x);
+    case "target":
+      return target(scene, equipment.x, equipment.y);
     case "pullupbar":
       return pullUpBar(scene, equipment.x, equipment.y);
     case "rings":
