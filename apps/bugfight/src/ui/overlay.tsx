@@ -72,7 +72,11 @@ export function Overlay({
         <LevelToast level={info.hud.level} weapon={info.hud.weapon} />
       )}
       {info.screen === "title" && (
-        <TitleScreen onStart={game.openSetup} onSettings={game.openSettings} />
+        <TitleScreen
+          sevenColor={info.sevenColor}
+          onStart={game.openSetup}
+          onSettings={game.openSettings}
+        />
       )}
       {info.screen === "setup" && (
         <SetupScreen
