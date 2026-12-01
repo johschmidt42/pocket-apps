@@ -345,6 +345,16 @@ export type Mosquito = EnemyBase & {
 };
 
 /**
+ * A fire ant: a variant of the flying ant, in a block as the flying ants. It gets angry when a fire ant near it dies.
+ * See `fireants.ts`.
+ */
+export type FireAnt = Omit<Ant, "kind"> & {
+  kind: "fireant";
+  /** It is angry for this number of ticks: it spits much more often. 0: calm. */
+  alarmTicks: number;
+};
+
+/**
  * A malaria mosquito: a variant of the mosquito, in squads as the mosquitoes. Its sting has a kink. See `anopheles.ts`.
  * - "diving": the first dive, for a short time.
  * - "kinking": it holds still, turns to Seven and blinks. Its new direction is fixed.
@@ -749,6 +759,7 @@ export type Web = {
 export type Enemy =
   | Ant
   | Carpenter
+  | FireAnt
   | Mosquito
   | Anopheles
   | Firefly

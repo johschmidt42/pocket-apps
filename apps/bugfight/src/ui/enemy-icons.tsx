@@ -125,6 +125,20 @@ const ant = antIcon({ body: "#b04a2b", shine: "#d4704c", thorax: "#7d2f1c", limb
  * The carpenter ant: black with a dark red middle part, long jaws under its head, and rings of golden hair on its back
  * part.
  */
+/** The fire ant: bright fire red, a nearly black back part with two rings in the color of embers, and a stinger. */
+const fireant = antIcon(
+  { body: "#ff4d1a", shine: "#ff8a5c", thorax: "#1f0c08", limbs: "#5c1a0c" },
+  <>
+    <path d="M20 37.5 L20 40" stroke={OUTLINE} strokeWidth="1.8" strokeLinecap="round" />
+    <path
+      d="M14.5 28.5 Q20 30.5 25.5 28.5 M15.2 32.5 Q20 34.3 24.8 32.5"
+      fill="none"
+      stroke="#ff9a3c"
+      strokeWidth="1.5"
+    />
+  </>,
+);
+
 const carpenter = antIcon(
   { body: "#2d2b33", shine: "#5c5a68", thorax: "#7a2e22", limbs: "#4a4652" },
   <>
@@ -845,6 +859,7 @@ const all = (
 export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   ants: ant,
   carpenters: carpenter,
+  fireants: fireant,
   mosquitoes: mosquito,
   anopheles,
   fireflies: firefly,

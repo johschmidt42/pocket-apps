@@ -1,6 +1,7 @@
 import { Color } from "three";
 import { NEST, type EnemyKindName } from "../content/enemies.ts";
 import { ant } from "../models/ant.ts";
+import { fireant } from "../models/fireant.ts";
 import { anopheles } from "../models/anopheles.ts";
 import { argiope } from "../models/argiope.ts";
 import { beetle } from "../models/beetle.ts";
@@ -27,6 +28,7 @@ import { weaver } from "../models/weaver.ts";
 import { platesOf } from "../sim/beetles.ts";
 import { isChained, type OnThread } from "../sim/caterpillars.ts";
 import { isArmored } from "../sim/earwigs.ts";
+import { isAngry } from "../sim/fireants.ts";
 import { lightOf } from "../sim/fireflies.ts";
 import { TICK_SECONDS } from "../sim/field.ts";
 import { glowOf } from "../sim/glowworms.ts";
@@ -178,6 +180,22 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       ...SPLINTERS,
       count: 14,
       colors: [new Color("#2d2b33"), new Color("#6e2a20"), new Color("#141318")],
+    },
+  },
+  fireant: {
+    figure: fireant,
+    motion: byState({ waiting: "hover", entering: "enter", formation: "hover", spitting: "spit" }),
+    attackMotions: ["spit"],
+    // An angry fire ant trembles, shows its stinger and blinks.
+    input: (enemy) => ({ angry: isAngry(enemy) }),
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    // Fire red and its dark back part.
+    splinters: {
+      ...SPLINTERS,
+      count: 10,
+      colors: [new Color("#ff4d1a"), new Color("#1f0c08"), new Color("#ff9a3c")],
     },
   },
   mosquito: {

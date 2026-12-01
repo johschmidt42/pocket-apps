@@ -33,6 +33,7 @@ const CHOICES = {
   Enemies: [
     "Ants",
     "Carpenter Ants",
+    "Fire Ants",
     "Mosquitoes",
     "Malaria Mosquitoes",
     "Fireflies",

@@ -315,6 +315,22 @@ test("a player that does nothing loses against the spider mothers: the broods fi
 });
 
 test.each(WEAPON_SEEDS)(
+  "the bot wins against the fire ants with $weapon (seed $seed): it lives through their anger",
+  ({ weapon, seed }) => {
+    const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.fireants);
+    expect(state.over).toBe("won");
+    expect(state.player.spots).toBeGreaterThanOrEqual(5);
+    expect(seconds).toBeGreaterThan(15);
+    expect(seconds).toBeLessThan(120);
+  },
+);
+
+test("a player that does nothing loses against the fire ants: they spit down on him", () => {
+  const { state } = play(1, () => NO_INPUT, 300, "seeds", WAVES.fireants);
+  expect(state.over).toBe("lost");
+});
+
+test.each(WEAPON_SEEDS)(
   "the bot wins against all enemies with $weapon (seed $seed)",
   ({ weapon, seed }) => {
     const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.all);

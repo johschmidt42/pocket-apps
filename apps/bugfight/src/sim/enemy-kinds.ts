@@ -1,6 +1,7 @@
 import { BEETLE, CATERPILLAR, HORNET, type EnemyKindName } from "../content/enemies.ts";
 import type { GroupOf } from "../content/waves.ts";
 import { addAnts, moveAnt } from "./ants.ts";
+import { addFireAnts, alarmNeighbors, moveFireAnt } from "./fireants.ts";
 import { addCarpenters, isDiving, moveCarpenter, wakeCarpenter } from "./carpenters.ts";
 import {
   addChafers,
@@ -92,7 +93,7 @@ import { dropWeb } from "./webs.ts";
 
 /**
  * The sim logic of each kind of enemy, in one record. Each kind has its own file with its start, its moves and its
- * attacks: `ants.ts`, `mosquitoes.ts`, `anopheles.ts`, `fireflies.ts`, `glowworms.ts`, `caterpillars.ts`,
+ * attacks: `ants.ts`, `fireants.ts`, `mosquitoes.ts`, `anopheles.ts`, `fireflies.ts`, `glowworms.ts`, `caterpillars.ts`,
  * `peacocks.ts`, `earwigs.ts`, `beetles.ts`, `bombardiers.ts`, `stinkbugs.ts`, `wasps.ts` (the wasps and their nests),
  * `weavers.ts` (the orb weavers; their webs are in `webs.ts`), `argiopes.ts` and `mothers.ts`. The record connects them
  * to the parts of the sim that all enemies share: `enemies.ts` (the start and the moves), `hits.ts` and `bot.ts`.
@@ -231,6 +232,15 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     onHurt: (state, carpenter) => {
       wakeCarpenter(state, carpenter);
     },
+    botWeapon: () => "own",
+  },
+  // The fire ant reuses the block of the flying ants (see `fireants.ts`).
+  fireant: {
+    ...PLAIN,
+    add: addFireAnts,
+    move: moveFireAnt,
+    // Its death makes its neighbors angry.
+    onDeath: alarmNeighbors,
     botWeapon: () => "own",
   },
   mosquito: {

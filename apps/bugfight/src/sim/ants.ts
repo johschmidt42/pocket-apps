@@ -2,7 +2,7 @@ import { ANT, type AntGroup } from "../content/enemies.ts";
 import { setState, ticksOf, type Point } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { random } from "./random.ts";
-import type { Ant, Enemy, GameState, Side } from "./state.ts";
+import type { Ant, Enemy, FireAnt, GameState, Side } from "./state.ts";
 
 /** The corner out of the field from which an ant comes. */
 function cornerOf(side: Side): Point {
@@ -114,6 +114,19 @@ export function entryOf(
 
 /** Moves one ant for one tick. An ant in the formation can start to spit. */
 export function moveAnt(state: GameState, ant: Ant, block: AntGroup): void {
+  moveInBlock(state, ant, block, ANT.spit.everySeconds);
+}
+
+/**
+ * Moves an ant of a block for one tick: the flying ant, or the fire ant. In the formation, it starts to spit one time
+ * in `spitEverySeconds`, on average.
+ */
+export function moveInBlock(
+  state: GameState,
+  ant: Ant | FireAnt,
+  block: AntGroup,
+  spitEverySeconds: number,
+): void {
   const place = placeOf(block, ant, state.tick);
 
   if (ant.state === "waiting") {
@@ -131,7 +144,7 @@ export function moveAnt(state: GameState, ant: Ant, block: AntGroup): void {
   ant.x = place.x;
   ant.y = place.y;
   if (ant.state === "formation") {
-    if (state.over === null && random(state) < TICK_SECONDS / ANT.spit.everySeconds) {
+    if (state.over === null && random(state) < TICK_SECONDS / spitEverySeconds) {
       setState(ant, "spitting");
     }
     return;

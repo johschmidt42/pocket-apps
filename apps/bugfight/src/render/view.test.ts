@@ -25,6 +25,7 @@ import {
   type Bombardier,
   type Caterpillar,
   type Earwig,
+  type FireAnt,
   type Firefly,
   type GameState,
   type Mosquito,
@@ -895,6 +896,26 @@ describe("the picture of the game", () => {
       (enemy) => enemy.kind === "mother" && enemy.state !== "waiting",
     );
     expect(threads.geometry.drawRange.count).toBe(hanging.length * 6);
+    view.dispose();
+  });
+
+  it("shows an angry fire ant: its stinger is out", () => {
+    const { view, scene } = createView();
+    const state = createState(1, WAVES.fireants);
+    state.player.immortal = true;
+    const ants = () => state.enemies.filter((enemy): enemy is FireAnt => enemy.kind === "fireant");
+    while (!ants().every((ant) => ant.state === "formation" || ant.state === "spitting"))
+      step(state, NO_INPUT);
+    state.enemies = ants().slice(0, 2);
+    const [angry] = ants();
+    angry!.alarmTicks = 1000;
+    show(view, state, 1 / 60);
+    const stingers = figures(scene)
+      .map((figure) => figure.getObjectByName("stinger"))
+      .filter((stinger) => stinger !== undefined)
+      .map((stinger) => stinger.scale.y);
+    expect(stingers).toHaveLength(2);
+    expect(Math.max(...stingers)).toBeGreaterThan(Math.min(...stingers) * 1.5);
     view.dispose();
   });
 

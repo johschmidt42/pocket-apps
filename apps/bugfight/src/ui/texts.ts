@@ -51,6 +51,7 @@ const ENGLISH = {
   enemyChoiceNames: {
     ants: "Ants",
     carpenters: "Carpenter Ants",
+    fireants: "Fire Ants",
     mosquitoes: "Mosquitoes",
     anopheles: "Malaria Mosquitoes",
     fireflies: "Fireflies",
@@ -95,6 +96,7 @@ const ENGLISH = {
     spider: "Jumping Spider",
     ant: "Flying Ant",
     carpenter: "Carpenter Ant",
+    fireant: "Fire Ant",
     mosquito: "Tiger Mosquito",
     anopheles: "Malaria Mosquito",
     firefly: "Firefly",
@@ -125,6 +127,8 @@ const ENGLISH = {
     ant: "Flies in a block with the others and spits drops of formic acid.",
     carpenter:
       "Black, big and very tough. It spits as the flying ant. Hit it, and it opens its jaws and dives straight at Seven.",
+    fireant:
+      "Small, fire red, with a stinger. When one dies, its neighbors get angry: they blink and spit much faster. Shoot the block from its edge.",
     mosquito: "Aims at Seven in a squad, blinks, and stings in a straight line.",
     anopheles:
       "Brown, with spotted wings and two long feelers beside its sting. Its sting has a kink: after a short dive, it turns to you again, blinks and dives on.",
@@ -302,6 +306,7 @@ const GERMAN: Texts = {
   enemyChoiceNames: {
     ants: "Ameisen",
     carpenters: "Rossameisen",
+    fireants: "Feuerameisen",
     mosquitoes: "Mücken",
     anopheles: "Malariamücken",
     fireflies: "Glühwürmchen",
@@ -343,6 +348,7 @@ const GERMAN: Texts = {
     spider: "Springspinne",
     ant: "Flugameise",
     carpenter: "Rossameise",
+    fireant: "Feuerameise",
     mosquito: "Tigermücke",
     anopheles: "Malariamücke",
     firefly: "Glühwürmchen",
@@ -372,6 +378,8 @@ const GERMAN: Texts = {
     ant: "Fliegt mit den anderen im Block und spuckt Tropfen aus Ameisensäure.",
     carpenter:
       "Schwarz, groß und sehr zäh. Sie spuckt wie die Flugameise. Triff sie, und sie öffnet ihre Kiefer und stürzt sich direkt auf Seven.",
+    fireant:
+      "Klein, feuerrot, mit Stachel. Stirbt eine, werden ihre Nachbarn wütend: Sie blinken und spucken viel schneller. Schieß den Block vom Rand her ab.",
     mosquito: "Zielt im Trupp auf Seven, blinkt und sticht in gerader Linie zu.",
     anopheles:
       "Braun, mit gefleckten Flügeln und zwei langen Tastern neben dem Stachel. Ihr Stich hat einen Knick: Nach einem kurzen Sturz dreht sie sich wieder zu dir, blinkt und sticht weiter.",

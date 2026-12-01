@@ -6,6 +6,7 @@
 export const ENEMY_KINDS = [
   "ant",
   "carpenter",
+  "fireant",
   "mosquito",
   "anopheles",
   "firefly",
@@ -100,6 +101,26 @@ export const CARPENTER = {
   diveEverySeconds: 24,
   /** At most this many carpenter ants rage or dive at the same time. A hit on another one only hurts it. */
   mostDiving: 3,
+};
+
+/**
+ * The fire ant ("Feuerameise"), a variant of the flying ant: small, bright red, with a dark back part and a stinger. It
+ * flies in a block and spits as the flying ants do, a little more often. Its venom is an alarm: when a fire ant dies,
+ * the fire ants near it get angry for a time and spit much more often. A shot into the middle of the block makes a wave
+ * of anger. All lengths are in field units, all times in seconds.
+ */
+export const FIREANT = {
+  radius: 18,
+  /** Two cherry stones at level 1: tougher than the flying ant (one stone). */
+  hitPoints: 12,
+  /** One calm fire ant in the block spits one time in this time, on average. */
+  spitEverySeconds: 24,
+  /** An angry one spits one time in this time, on average. */
+  angrySpitEverySeconds: 2.5,
+  /** The death of a fire ant makes the fire ants angry that are this near to it: its neighbors in the block. */
+  alarmRadius: 150,
+  /** The anger lasts this long. */
+  alarmSeconds: 4,
 };
 
 /** The rose chafers of a wave. They float in a loose row near the top of the field. */
@@ -986,6 +1007,7 @@ export const SPIDERLING = {
 const BODIES: Record<EnemyKindName, EnemyBody> = {
   ant: ANT,
   carpenter: CARPENTER,
+  fireant: FIREANT,
   mosquito: MOSQUITO,
   anopheles: ANOPHELES,
   firefly: FIREFLY,
