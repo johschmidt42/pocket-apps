@@ -33,6 +33,7 @@ export function MenuChoice<Choice extends string>({
   iconsAbove = false,
   smallNames = false,
   iconsOnly = false,
+  nameNextToLabel = true,
   columns,
   value,
   onChange,
@@ -68,6 +69,11 @@ export function MenuChoice<Choice extends string>({
    * screen reader reads the name of each item.
    */
   iconsOnly?: boolean;
+  /**
+   * With `iconsOnly`: false to show no name in the line of the label, for a narrow choice (the settings of the round).
+   * Then each item shows its name as a tooltip under the mouse.
+   */
+  nameNextToLabel?: boolean;
   columns: keyof typeof COLUMNS;
   value: Choice;
   onChange: (value: Choice) => void;
@@ -83,7 +89,7 @@ export function MenuChoice<Choice extends string>({
           {label}
           {labelIcon}
         </p>
-        {iconsOnly && (
+        {iconsOnly && nameNextToLabel && (
           // Only for the eyes: a screen reader reads the name of each item.
           <span aria-hidden="true" className="text-[1.15cqw] leading-none text-[#ffd83a] italic">
             {names[pointed ?? focused ?? value]}
@@ -109,6 +115,7 @@ export function MenuChoice<Choice extends string>({
             key={choice}
             value={choice}
             lang={namesInOwnLanguage ? choice : undefined}
+            title={iconsOnly && !nameNextToLabel ? names[choice] : undefined}
             onPointerEnter={() => {
               setPointed(choice);
             }}

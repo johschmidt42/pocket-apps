@@ -199,14 +199,12 @@ it("shows the name of the enemy under the mouse or under the keyboard at the end
   expect(shown()).toBe("");
 });
 
-it("shows the step of a setting next to its label", async () => {
-  const { user } = renderSetup(TEXTS.en);
-  // Only for the eyes: the names of the steps that are on.
-  const shownSteps = () =>
-    screen
-      .getAllByText(/.+/, { selector: "p + span[aria-hidden='true']" })
-      .map((step) => step.textContent);
-  expect(shownSteps()).toEqual(["Normal", "Normal", "Normal", "Normal"]);
-  await user.click(screen.getByRole("radio", { name: "Few" }));
-  expect(shownSteps()).toEqual(["Few", "Normal", "Normal", "Normal"]);
+it("shows the name of a step of a setting as a tooltip, and no name next to the label", () => {
+  renderSetup(TEXTS.en);
+  expect(screen.getByRole("radio", { name: "Few" })).toHaveAttribute("title", "Few");
+  expect(screen.getByRole("radio", { name: "Often" })).toHaveAttribute("title", "Often");
+  // The row of the settings has no names next to its labels.
+  expect(screen.queryAllByText(/.+/, { selector: "p + span[aria-hidden='true']" })).toHaveLength(0);
+  // The other choices keep no tooltip.
+  expect(screen.getByRole("radio", { name: "Pond" })).not.toHaveAttribute("title");
 });
