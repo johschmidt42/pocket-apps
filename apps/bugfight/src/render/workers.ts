@@ -252,12 +252,12 @@ export function workerAt(trail: Trail, worker: Worker, time: number): WorkerPose
     y: here.y + (next.y - here.y) * part + Math.cos(way) * sway,
   };
   const share = along / length;
-  const fromHole = Math.min(
-    ...trail.holes.map((hole) => {
-      const apart = Math.abs(share - hole);
-      return Math.min(apart, 1 - apart) * length;
-    }),
-  );
+  // The distance to the nearest hole on the loop. A plain loop: this runs for each worker in each frame.
+  let fromHole = Number.POSITIVE_INFINITY;
+  for (const hole of trail.holes) {
+    const apart = Math.abs(share - hole);
+    fromHole = Math.min(fromHole, Math.min(apart, 1 - apart) * length);
+  }
   return {
     at,
     angle: way + Math.sin(walked * 1.7 + worker.phase * FULL) * 0.12,

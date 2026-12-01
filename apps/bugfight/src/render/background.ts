@@ -26,8 +26,8 @@ import { createWorkersView } from "./workers-view.ts";
 /**
  * The scene behind the fight, seen from above: a painted picture in four layers, for example the garden.
  * The painter of each scene gives its layers, its haze, its lights and its dust (see `scenes.ts`), and in the ant nest
- * the small worker ants that walk on the floor. Each layer moves down at its own speed. A layer that is nearer to the camera is faster.
- * This gives the picture depth and a feeling of flight.
+ * the small worker ants that walk on the floor. Each layer moves down at its own speed. A layer that is nearer to the
+ * camera is faster. This gives the picture depth and a feeling of flight.
  */
 export type Background = {
   object: Group;
