@@ -20,6 +20,7 @@ import type { Figure } from "./model.ts";
 import { hornet } from "./hornet.ts";
 import { mosquito } from "./mosquito.ts";
 import { nest } from "./nest.ts";
+import { scarab } from "./scarab.ts";
 import { seven } from "./seven.ts";
 import { spider } from "./spider.ts";
 import { stinkbug } from "./stinkbug.ts";
@@ -28,11 +29,13 @@ import { weaver } from "./weaver.ts";
 
 /**
  * All figures of the game. A test checks each of them. The gallery shows them in this order.
- * The spider, the mechanic of Seven, has no role in the game yet: only the gallery shows her.
+ * The spider, the mechanic of Seven, and the scarab, his mentor, have no role in the game yet: only the gallery shows
+ * them.
  */
 export const FIGURES: Figure[] = [
   seven,
   spider,
+  scarab,
   ant,
   carpenter,
   fireant,
