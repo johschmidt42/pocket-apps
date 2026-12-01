@@ -47,6 +47,20 @@ const ENGLISH = {
   special: "Special",
   specialNames: { rocket: "Chestnut Rocket", silk: "Silk Bomb" },
   enemies: "Enemies",
+  /** The round on the setup screen: the waves, and the settings of the round with their three steps. */
+  waves: "Waves",
+  /** The label of one wave, and the big words at its start: "Wave 2 / 5". */
+  wave: "Wave",
+  /** The name of an empty wave for a screen reader. */
+  emptyWave: "empty",
+  /** The choice of the enemies of a wave: at most 3. */
+  enemiesOfWave: "Enemies of wave",
+  settingNames: { amount: "Amount", toughness: "Toughness", loot: "Loot" },
+  stepNames: {
+    amount: { low: "Few", normal: "Normal", high: "Many" },
+    toughness: { low: "Soft", normal: "Normal", high: "Tough" },
+    loot: { low: "Little", normal: "Normal", high: "Lots" },
+  },
   /** The choice of the enemies on the setup screen of the demo: one kind, or all. */
   enemyChoiceNames: {
     ants: "Ants",
@@ -321,6 +335,16 @@ const GERMAN: Texts = {
   special: "Spezial",
   specialNames: { rocket: "Kastanien-Rakete", silk: "Seidenbombe" },
   enemies: "Gegner",
+  waves: "Wellen",
+  wave: "Welle",
+  emptyWave: "leer",
+  enemiesOfWave: "Gegner der Welle",
+  settingNames: { amount: "Menge", toughness: "Zähigkeit", loot: "Beute" },
+  stepNames: {
+    amount: { low: "Wenige", normal: "Normal", high: "Viele" },
+    toughness: { low: "Weich", normal: "Normal", high: "Zäh" },
+    loot: { low: "Wenig", normal: "Normal", high: "Viel" },
+  },
   enemyChoiceNames: {
     ants: "Ameisen",
     carpenters: "Rossameisen",

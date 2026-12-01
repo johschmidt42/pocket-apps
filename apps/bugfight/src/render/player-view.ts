@@ -66,7 +66,8 @@ export function createPlayerView(): PlayerView {
         if (event.type === "seed-shot" && figure.motion() !== "hit") figure.play("shoot");
         if (event.type === "drum-empty") figure.play("reload");
         if (event.type === "player-hit") figure.play("hit");
-        if (event.type === "wave-cleared") figure.play("win");
+        // Seven cheers after each wave of a round, and after the last one.
+        if (event.type === "wave-cleared" || event.type === "wave-done") figure.play("win");
         if (event.type === "player-died") {
           figure.play("death");
           dead = 0;

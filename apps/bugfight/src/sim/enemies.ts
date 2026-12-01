@@ -13,13 +13,20 @@ import type { Enemy, GameState } from "./state.ts";
 
 /**
  * The enemies of a wave at the start: all wait out of the field. The kinds come in the order of `ENEMY_KINDS`. A kind
- * with no group in the wave adds no enemies.
+ * with no group in the wave adds no enemies. The ids start at `firstId`: a later wave of a round gets new ids, so that
+ * the picture does not take a new enemy for an old one.
  */
-export function createEnemies(wave: Wave): Enemy[] {
+export function createEnemies(wave: Wave, firstId = 1): Enemy[] {
   const enemies: Enemy[] = [];
   for (const kind of ENEMY_KINDS) {
     const group = groupOf(wave, kind);
     if (group !== undefined) simOf(kind).add(group, enemies);
+  }
+  const shift = firstId - 1;
+  for (const enemy of enemies) {
+    enemy.id += shift;
+    // A wasp knows its nest by its id.
+    if (enemy.kind === "wasp") enemy.nestId += shift;
   }
   return enemies;
 }

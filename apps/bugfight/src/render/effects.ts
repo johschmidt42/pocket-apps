@@ -541,6 +541,7 @@ export function createEffects(seed: number): Effects {
           case "tank-empty":
           case "drum-empty":
           case "special-empty":
+          case "wave-done":
           case "wave-cleared":
             break;
         }

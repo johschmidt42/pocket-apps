@@ -304,38 +304,37 @@ describe("bugfight", () => {
     expect(await screen.findByRole("button", { name: "Start" })).toBeVisible();
   });
 
-  it("lets the player choose the enemies on the setup screen", async () => {
+  it("lets the player build the round on the setup screen", async () => {
     window.history.replaceState(null, "", "?debug");
     const { user } = setup();
     const panel = await screen.findByRole("complementary", { name: "Debug" });
     await user.click(screen.getByRole("button", { name: "Start" }));
-    const choice = await screen.findByRole("radiogroup", { name: "Enemies" });
-    expect(choice).toBeVisible();
-    expect(screen.getByRole("radio", { name: "Ants" })).toBeChecked();
+    const grid = await screen.findByRole("toolbar", { name: "Enemies of wave 1 (1/3)" });
+    expect(grid).toBeVisible();
+    expect(screen.getByRole("button", { name: "Ants" })).toHaveAttribute("aria-pressed", "true");
     expect(panel).toHaveTextContent("Enemies40");
 
-    await user.click(screen.getByRole("radio", { name: "Mosquitoes" }));
-    expect(screen.getByRole("radio", { name: "Mosquitoes" })).toBeChecked();
+    // Mosquitoes into the first wave, the ants out of it.
+    await user.click(screen.getByRole("button", { name: "Mosquitoes" }));
+    await user.click(screen.getByRole("button", { name: "Ants" }));
+    expect(screen.getByRole("button", { name: "Mosquitoes" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
     expect(panel).toHaveTextContent("Enemies16");
-    await user.click(screen.getByRole("radio", { name: "All" }));
-    expect(panel).toHaveTextContent("Enemies51");
-    await user.click(screen.getByRole("radio", { name: "Caterpillars" }));
-    expect(panel).toHaveTextContent("Enemies14");
-    await user.click(screen.getByRole("radio", { name: "Earwigs" }));
-    expect(panel).toHaveTextContent("Enemies6");
-    await user.click(screen.getByRole("radio", { name: "Rhino Beetles" }));
-    expect(panel).toHaveTextContent("Enemies3");
-    await user.click(screen.getByRole("radio", { name: "Stink Bugs" }));
-    expect(panel).toHaveTextContent("Enemies4");
-    await user.click(screen.getByRole("radio", { name: "All" }));
-    // A click on the choice that is on keeps it.
-    await user.click(screen.getByRole("radio", { name: "All" }));
-    expect(screen.getByRole("radio", { name: "All" })).toBeChecked();
+    // Many of them.
+    await user.click(screen.getByRole("radio", { name: "Many" }));
+    expect(panel).toHaveTextContent("Enemies24");
+    // A second wave: the first wave stays the first one in the game.
+    await user.click(screen.getByRole("radio", { name: "Wave 2: empty" }));
+    await user.click(screen.getByRole("button", { name: "Stink Bugs" }));
+    expect(screen.getByRole("radio", { name: "Wave 2: Stink Bugs" })).toBeChecked();
+    expect(panel).toHaveTextContent("Enemies24");
 
     // The choice is only on the setup screen.
     await user.click(screen.getByRole("button", { name: "Fight!" }));
     await lives(7);
-    expect(screen.queryByRole("radiogroup", { name: "Enemies" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("toolbar")).not.toBeInTheDocument();
   });
 
   it("lets the player choose the location on the setup screen", async () => {
@@ -444,8 +443,8 @@ describe("the language", () => {
     await user.click(screen.getByRole("button", { name: "← Zurück" }));
     await user.click(await screen.findByRole("button", { name: "Start" }));
     expect(await screen.findByRole("heading", { name: "Wähle deinen Kampf" })).toBeVisible();
-    expect(screen.getByRole("radiogroup", { name: "Gegner" })).toBeVisible();
-    expect(screen.getByRole("radio", { name: "Mücken" })).toBeVisible();
+    expect(screen.getByRole("radiogroup", { name: "Wellen" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Mücken" })).toBeVisible();
     expect(screen.getByRole("radiogroup", { name: "Ort" })).toBeVisible();
     expect(screen.getByRole("radio", { name: "Teich" })).toBeVisible();
     expect(screen.getByRole("radio", { name: "Sonnenblumen" })).toBeVisible();

@@ -77,7 +77,9 @@ export type SimEvent =
   | { type: "player-hit" }
   /** Seven lost his last spot. The game is lost. */
   | { type: "player-died" }
-  /** The last enemy of the wave is dead. The game is won. */
+  /** The last enemy of a wave is dead, and another wave of the round comes after a pause. */
+  | { type: "wave-done"; number: number }
+  /** The last enemy of the last wave is dead. The game is won. */
   | { type: "wave-cleared" };
 
 /**

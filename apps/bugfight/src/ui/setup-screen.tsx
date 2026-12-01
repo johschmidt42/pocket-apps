@@ -1,9 +1,10 @@
 import type { SceneName } from "../content/scenes.ts";
 import type { PrimaryWeapon, SpecialWeapon } from "../content/weapons.ts";
-import type { EnemyChoice } from "../content/waves.ts";
+import type { Round } from "../content/rounds.ts";
 import { ActionButton } from "./action-button.tsx";
-import { EnemyChoiceSwitch } from "./enemy-choice.tsx";
 import { MenuScreen } from "./menu-screen.tsx";
+import { RoundChoice } from "./round-choice.tsx";
+import { RoundSettings } from "./round-settings.tsx";
 import { SceneChoice } from "./scene-choice.tsx";
 import { SpecialChoice } from "./special-choice.tsx";
 import { useTexts } from "./texts.ts";
@@ -11,30 +12,33 @@ import { WeaponChoice } from "./weapon-choice.tsx";
 
 /**
  * The setup of the next game, after "Start" on the title: the location, the primary weapon and the special weapon
- * side by side, the enemies, then the button that starts the fight. The picture shows the location behind the panel,
- * the chosen enemies at its sides, and the chosen weapons under it. A later choice (for example the difficulty) is one
- * more row in the panel.
+ * side by side, the round (its waves with their enemies, and its three settings), then the button that starts the
+ * fight. The picture shows the location behind the panel, the enemies of the wave that is on at its sides, and the
+ * chosen weapons under it.
  */
 export function SetupScreen({
   scene,
   weapon,
   special,
-  enemies,
+  round,
+  shownWave,
   onScene,
   onWeapon,
   onSpecial,
-  onEnemies,
+  onRound,
   onStart,
   onBack,
 }: {
   scene: SceneName;
   weapon: PrimaryWeapon;
   special: SpecialWeapon;
-  enemies: EnemyChoice;
+  round: Round;
+  /** The wave of the round that is on, from 0. */
+  shownWave: number;
   onScene: (scene: SceneName) => void;
   onWeapon: (weapon: PrimaryWeapon) => void;
   onSpecial: (special: SpecialWeapon) => void;
-  onEnemies: (enemies: EnemyChoice) => void;
+  onRound: (round: Round, shownWave: number) => void;
   onStart: () => void;
   onBack: () => void;
 }) {
@@ -42,7 +46,7 @@ export function SetupScreen({
   return (
     <MenuScreen title={texts.setupTitle} onBack={onBack}>
       {/* A smaller gap than in the other menus: with the icons, the panel must still fit without a scrollbar. */}
-      <div className="flex flex-col gap-[0.6cqw]">
+      <div className="flex flex-col gap-[0.45cqw]">
         <SceneChoice scene={scene} onChange={onScene} />
         {/* The two weapons share one row: the panel does not get taller. A gap with a thin line divides the two
             choices, so that the player sees which buttons belong together. The parts of the row are 3 to 2, as the
@@ -52,8 +56,14 @@ export function SetupScreen({
           <div aria-hidden="true" className="w-[0.12cqw] self-stretch bg-[#ff9a1f]/40" />
           <SpecialChoice special={special} onChange={onSpecial} />
         </div>
-        <EnemyChoiceSwitch enemies={enemies} onChange={onEnemies} />
-        <div className="flex flex-col items-center gap-[0.6cqw]">
+        <RoundChoice round={round} shown={shownWave} onChange={onRound} />
+        <RoundSettings
+          round={round}
+          onChange={(next) => {
+            onRound(next, shownWave);
+          }}
+        />
+        <div className="flex flex-col items-center gap-[0.3cqw]">
           <ActionButton main onClick={onStart}>
             {texts.fight}
           </ActionButton>

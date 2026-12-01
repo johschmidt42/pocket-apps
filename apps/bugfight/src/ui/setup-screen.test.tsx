@@ -1,28 +1,44 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
+import { useState } from "react";
 import { expect, it } from "vitest";
+import { DEFAULT_ROUND, type Round } from "../content/rounds.ts";
 import { SetupScreen } from "./setup-screen.tsx";
 import { TEXTS, TextsContext, type Texts } from "./texts.ts";
 
-/** The setup screen in a language. The handlers do nothing: the app tests check the choices. */
-function renderSetup(texts: Texts) {
+/** The setup screen in a language, with a round that the screen can change. Other handlers do nothing. */
+function renderSetup(texts: Texts, first: Round = DEFAULT_ROUND) {
   const ignore = () => undefined;
-  render(
-    <TextsContext value={texts}>
+  const rounds: Round[] = [];
+  function Setup() {
+    const [round, setRound] = useState(first);
+    const [shown, setShown] = useState(0);
+    return (
       <SetupScreen
         scene="night"
         weapon="lens"
         special="silk"
-        enemies="all"
+        round={round}
+        shownWave={shown}
         onScene={ignore}
         onWeapon={ignore}
         onSpecial={ignore}
-        onEnemies={ignore}
+        onRound={(next, wave) => {
+          rounds.push(next);
+          setRound(next);
+          setShown(wave);
+        }}
         onStart={ignore}
         onBack={ignore}
       />
+    );
+  }
+  render(
+    <TextsContext value={texts}>
+      <Setup />
     </TextsContext>,
   );
+  return { rounds, user: userEvent.setup() };
 }
 
 /** The names of the items of each choice on the setup screen, in English. */
@@ -30,32 +46,39 @@ const CHOICES = {
   Location: ["Garden", "Pond", "Sunflowers", "Autumn", "Greenhouse", "Cellar", "Ant Nest", "Night"],
   Weapon: ["Burning Glass", "Seed Spitter", "Dandelion"],
   Special: ["Chestnut Rocket", "Silk Bomb"],
-  Enemies: [
-    "Ants",
-    "Carpenter Ants",
-    "Fire Ants",
-    "Leafcutter Ants",
-    "Mosquitoes",
-    "Malaria Mosquitoes",
-    "Fireflies",
-    "Glowworms",
-    "Caterpillars",
-    "Peacock Larvae",
-    "Processionaries",
-    "Earwigs",
-    "Rhino Beetles",
-    "Rose Chafers",
-    "Bombardiers",
-    "Mortar Beetles",
-    "Stink Bugs",
-    "Wasps",
-    "Hornets",
-    "Orb Weavers",
-    "Wasp Spiders",
-    "Spider Mothers",
-    "All",
-  ],
+  Amount: ["Few", "Normal", "Many"],
+  Toughness: ["Soft", "Normal", "Tough"],
+  Loot: ["Little", "Normal", "Lots"],
 };
+
+const ENEMIES = [
+  "Ants",
+  "Carpenter Ants",
+  "Fire Ants",
+  "Leafcutter Ants",
+  "Mosquitoes",
+  "Malaria Mosquitoes",
+  "Fireflies",
+  "Glowworms",
+  "Caterpillars",
+  "Peacock Larvae",
+  "Processionaries",
+  "Earwigs",
+  "Rhino Beetles",
+  "Rose Chafers",
+  "Bombardiers",
+  "Mortar Beetles",
+  "Stink Bugs",
+  "Wasps",
+  "Hornets",
+  "Orb Weavers",
+  "Wasp Spiders",
+  "Spider Mothers",
+];
+
+/** The grid of the enemies of the wave that is on. */
+const enemyGrid = (wave = 1) =>
+  screen.getByRole("toolbar", { name: `Enemies of wave ${String(wave)} (1/3)` });
 
 it("shows an icon in each item of each choice, and the name stays the name of the item", () => {
   renderSetup(TEXTS.en);
@@ -65,49 +88,91 @@ it("shows an icon in each item of each choice, and the name stays the name of th
     for (const [index, radio] of radios.entries()) {
       expect(radio).toHaveAccessibleName(names[index]);
       // One picture per item. It is hidden from a screen reader.
-      expect(within(radio).queryByRole("presentation")).not.toBeInTheDocument();
       const icon = within(radio).getByRole("presentation", { hidden: true });
       expect(icon).toHaveAttribute("aria-hidden", "true");
       expect(icon).not.toBeEmptyDOMElement();
     }
   }
+  const enemies = within(enemyGrid()).getAllByRole("button");
+  expect(enemies.map((enemy) => enemy.textContent)).toEqual(ENEMIES);
+  // "All" is not a choice: the player builds a wave of up to 3 enemies.
+  expect(screen.queryByRole("button", { name: "All" })).not.toBeInTheDocument();
 });
 
 it("keeps the German names as the names of the items", () => {
   renderSetup(TEXTS.de);
   expect(screen.getByRole("radio", { name: "Nacht" })).toBeChecked();
-  expect(screen.getByRole("radio", { name: "Herbst" })).not.toBeChecked();
-  expect(screen.getByRole("radio", { name: "Gewächshaus" })).not.toBeChecked();
-  expect(screen.getByRole("radio", { name: "Keller" })).not.toBeChecked();
   expect(screen.getByRole("radio", { name: "Ameisenbau" })).not.toBeChecked();
   expect(screen.getByRole("radio", { name: "Brennglas" })).toBeChecked();
   expect(screen.getByRole("radio", { name: "Seidenbombe" })).toBeChecked();
-  expect(screen.getByRole("radio", { name: "Bombardierkäfer" })).toBeInTheDocument();
-  expect(screen.getByRole("radio", { name: "Alle" })).toBeChecked();
+  expect(screen.getByRole("button", { name: "Bombardierkäfer" })).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  expect(screen.getByRole("button", { name: "Ameisen" })).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByRole("radio", { name: "Viele" })).not.toBeChecked();
+  expect(screen.getByRole("radio", { name: "Welle 1: Ameisen" })).toBeChecked();
+  expect(screen.getByRole("radio", { name: "Welle 2: leer" })).not.toBeChecked();
 });
 
-it("shows the enemies as icons, and the name of the chosen one or of the one under the mouse next to the label", async () => {
-  const user = userEvent.setup();
-  renderSetup(TEXTS.en);
-  const group = screen.getByRole("radiogroup", { name: "Enemies" });
-  // The name is only for the eyes: the label of the group stays "Enemies".
-  const shown = () => screen.getByText(/.+/, { selector: "span[aria-hidden='true']" }).textContent;
-  expect(shown()).toBe("All");
-  await user.hover(within(group).getByRole("radio", { name: "Wasp Spiders" }));
+it("builds a round: up to 3 enemies in a wave, and up to 5 waves", async () => {
+  const { rounds, user } = renderSetup(TEXTS.en);
+  // Wave 1 has the ants. Two more enemies make it full: the others are off, its own enemies stay on.
+  await user.click(within(enemyGrid()).getByRole("button", { name: "Mosquitoes" }));
+  await user.click(screen.getByRole("button", { name: "Rhino Beetles" }));
+  const grid = screen.getByRole("toolbar", { name: "Enemies of wave 1 (3/3)" });
+  expect(within(grid).getByRole("button", { name: "Wasps" })).toBeDisabled();
+  expect(within(grid).getByRole("button", { name: "Ants" })).toBeEnabled();
+  expect(
+    screen.getByRole("radio", { name: "Wave 1: Ants, Mosquitoes, Rhino Beetles" }),
+  ).toBeChecked();
+  // One out again.
+  await user.click(within(grid).getByRole("button", { name: "Mosquitoes" }));
+  expect(rounds.at(-1)!.waves[0]).toEqual(["ants", "beetles"]);
+  // Wave 3: empty at first, then the wasps.
+  await user.click(screen.getByRole("radio", { name: "Wave 3: empty" }));
+  expect(screen.getByRole("toolbar", { name: "Enemies of wave 3 (0/3)" })).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Wasps" }));
+  expect(rounds.at(-1)!.waves).toEqual([["ants", "beetles"], [], ["wasps"], [], []]);
+  // The settings of the round.
+  await user.click(screen.getByRole("radio", { name: "Tough" }));
+  await user.click(screen.getByRole("radio", { name: "Lots" }));
+  expect(rounds.at(-1)!.settings).toEqual({ amount: "normal", toughness: "high", loot: "high" });
+  // A click on the wave that is on changes nothing.
+  const before = rounds.length;
+  await user.click(screen.getByRole("radio", { name: "Wave 3: Wasps" }));
+  expect(rounds).toHaveLength(before);
+});
+
+it("shows the name of the enemy under the mouse or under the keyboard at the end of the row of the waves", async () => {
+  const { user } = renderSetup(TEXTS.en);
+  const shown = () =>
+    screen.getByText(/.*/, { selector: "span[aria-hidden='true'].truncate" }).textContent;
+  expect(shown()).toBe("");
+  await user.hover(screen.getByRole("button", { name: "Wasp Spiders" }));
   expect(shown()).toBe("Wasp Spiders");
-  await user.unhover(within(group).getByRole("radio", { name: "Wasp Spiders" }));
-  expect(shown()).toBe("All");
-  // With the keyboard: the item that has the focus.
-  within(group).getByRole("radio", { name: "All" }).focus();
-  await user.keyboard("{ArrowLeft}");
-  // The item before "All".
-  expect(shown()).toBe(within(group).getAllByRole("radio").at(-2)!.textContent);
-  // The mouse over another item, and away again: the item with the focus shows again.
-  const focusedName = shown();
-  await user.hover(within(group).getByRole("radio", { name: "Ants" }));
-  expect(shown()).toBe("Ants");
-  await user.unhover(within(group).getByRole("radio", { name: "Ants" }));
-  expect(shown()).toBe(focusedName);
-  await user.tab();
-  expect(shown()).toBe("All");
+  await user.unhover(screen.getByRole("button", { name: "Wasp Spiders" }));
+  expect(shown()).toBe("");
+  act(() => {
+    screen.getByRole("button", { name: "Hornets" }).focus();
+  });
+  expect(shown()).toBe("Hornets");
+  await user.keyboard("{ArrowRight}");
+  expect(shown()).toBe("Orb Weavers");
+  act(() => {
+    screen.getByRole("button", { name: "Orb Weavers" }).blur();
+  });
+  expect(shown()).toBe("");
+});
+
+it("shows the step of a setting next to its label", async () => {
+  const { user } = renderSetup(TEXTS.en);
+  // Only for the eyes: the names of the steps that are on.
+  const shownSteps = () =>
+    screen
+      .getAllByText(/.+/, { selector: "p + span[aria-hidden='true']" })
+      .map((step) => step.textContent);
+  expect(shownSteps()).toEqual(["Normal", "Normal", "Normal"]);
+  await user.click(screen.getByRole("radio", { name: "Few" }));
+  expect(shownSteps()).toEqual(["Few", "Normal", "Normal"]);
 });

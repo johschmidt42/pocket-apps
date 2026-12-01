@@ -1,7 +1,8 @@
 import { bodyOf, CATERPILLAR, WEAVER } from "../content/enemies.ts";
-import { GAS_HITS_PER_SECOND, MUZZLE_Y, PLAYER } from "../content/tuning.ts";
+import { GAS_HITS_PER_SECOND, MUZZLE_Y, PLAYER, WAVE_BREAK_SECONDS } from "../content/tuning.ts";
 import { BURNING_GLASS, DANDELION, lensOf } from "../content/weapons.ts";
 import { isWrapped } from "./cocoons.ts";
+import { ticksOf } from "./enemy-helpers.ts";
 import { simOf, type HitBy } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
@@ -30,7 +31,7 @@ export function hurt(state: GameState, enemy: Enemy, damage: number, events: Sim
   const sim = simOf(enemy.kind);
   if (sim.shell?.(enemy, damage, events) === true) return false;
   const before = enemy.hitPoints;
-  enemy.hitPoints -= damage;
+  enemy.hitPoints -= damage / state.round.toughness;
   sim.onHurt?.(state, enemy, before, events);
   if (enemy.hitPoints <= 0) {
     events.push({ type: "enemy-died", id: enemy.id, kind: enemy.kind, x: enemy.x, y: enemy.y });
@@ -288,9 +289,17 @@ export function blastHits(state: GameState, events: SimEvent[]): void {
   }
 }
 
-/** The game is won when the last enemy is dead. */
+/**
+ * The last enemy of a wave is dead: the next wave of the round comes after a pause (see `nextWave()` in `round.ts`).
+ * After the last wave, the game is won.
+ */
 export function checkWon(state: GameState, events: SimEvent[]): void {
-  if (state.enemies.length > 0 || state.over !== null) return;
+  if (state.enemies.length > 0 || state.over !== null || state.round.breakTicks > 0) return;
+  if (state.round.next.length > 0) {
+    state.round.breakTicks = ticksOf(WAVE_BREAK_SECONDS);
+    events.push({ type: "wave-done", number: state.round.number });
+    return;
+  }
   state.over = "won";
   events.push({ type: "wave-cleared" });
 }

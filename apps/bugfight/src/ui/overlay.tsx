@@ -1,3 +1,4 @@
+import { WaveBanner } from "./wave-banner.tsx";
 import type { Language } from "@pocket-apps/core/language";
 import type { Fullscreen } from "@pocket-apps/core/use-fullscreen";
 import { useEffect, useSyncExternalStore } from "react";
@@ -67,6 +68,7 @@ export function Overlay({
     <>
       {inGame && <Hud hud={info.hud} />}
       {inGame && <Score score={info.hud.score} />}
+      {inGame && <WaveBanner wave={info.hud.wave} />}
       {/* Only in a running game: a new game sets the level back, and that is no loss. */}
       {(info.screen === "playing" || info.screen === "paused") && (
         <LevelToast level={info.hud.level} weapon={info.hud.weapon} />
@@ -85,9 +87,10 @@ export function Overlay({
           onWeapon={game.setPrimary}
           special={info.special}
           onSpecial={game.setSpecial}
-          enemies={info.enemies}
+          round={info.round}
+          shownWave={info.shownWave}
           onScene={game.setScene}
-          onEnemies={game.setEnemies}
+          onRound={game.setRound}
           onStart={game.start}
           onBack={game.back}
         />

@@ -4,6 +4,7 @@ import type { SceneName } from "../content/scenes.ts";
 import type { Part } from "../models/model.ts";
 import type { Moment, View } from "../render/view.ts";
 import type { GameState } from "../sim/state.ts";
+import { roundOf, type Round } from "../content/rounds.ts";
 import { createGame, readOptions, type Game, type GameOptions } from "./game.ts";
 
 let game: Game | undefined;
@@ -277,27 +278,37 @@ describe("the game", () => {
     });
   });
 
-  it("lets the player choose the enemies on the setup screen, and keeps them for the next game", async () => {
+  it("lets the player build the round on the setup screen, and keeps it for the next game", async () => {
     const { game, state, view, user } = setup();
-    expect(game.info().enemies).toBe("ants");
-    // The title shows no enemies, and the choice waits for the setup.
+    expect(game.info().round.waves[0]).toEqual(["ants"]);
+    // The title shows no enemies, and the round waits for the setup.
     await vi.waitFor(() => {
       expect(view.update.mock.lastCall![1].showcase).toEqual([]);
     });
-    game.setEnemies("mosquitoes");
-    expect(game.info().enemies).toBe("ants");
-    // The setup shows the chosen enemies.
+    const mosquitoes = roundOf("mosquitoes");
+    game.setRound(mosquitoes, 0);
+    expect(game.info().round.waves[0]).toEqual(["ants"]);
+    // The setup shows the enemies of the wave that is on.
     game.openSetup();
     await vi.waitFor(() => {
       expect(view.update.mock.lastCall![1].showcase).toEqual(["ant"]);
     });
-    game.setEnemies("mosquitoes");
-    expect(game.info().enemies).toBe("mosquitoes");
+    game.setRound(mosquitoes, 0);
+    expect(game.info().round).toBe(mosquitoes);
     expect(view.reset).toHaveBeenCalledOnce();
-    // The same choice again changes nothing.
-    game.setEnemies("mosquitoes");
+    // The same round again changes nothing. Another wave that is on changes only the figures at the sides.
+    game.setRound(mosquitoes, 0);
     expect(view.reset).toHaveBeenCalledOnce();
-
+    game.setRound(mosquitoes, 1);
+    expect(game.info().shownWave).toBe(1);
+    expect(view.reset).toHaveBeenCalledOnce();
+    await vi.waitFor(() => {
+      expect(view.update.mock.lastCall![1].showcase).toEqual([]);
+    });
+    // A round with no wave is no round.
+    game.setRound({ ...mosquitoes, waves: [[], [], [], [], []] }, 0);
+    expect(game.info().round).toBe(mosquitoes);
+    game.setRound(mosquitoes, 0);
     await vi.waitFor(() => {
       expect(view.update.mock.lastCall![1].showcase).toEqual(["mosquito"]);
     });
@@ -306,15 +317,48 @@ describe("the game", () => {
     expect(state().enemies.every((enemy) => enemy.kind === "mosquito")).toBe(true);
     // The game shows no enemies of the setup.
     expect(view.update.mock.lastCall![1].showcase).toEqual([]);
-    // During the game, the choice does not change.
-    game.setEnemies("ants");
-    expect(game.info().enemies).toBe("mosquitoes");
+    // During the game, the round does not change.
+    game.setRound(roundOf("ants"), 0);
+    expect(game.info().round).toBe(mosquitoes);
     // The next game has the same enemies.
     await user.keyboard("{Escape}");
     game.quit();
     expect(game.info().screen).toBe("title");
     expect(state().enemies.every((enemy) => enemy.kind === "mosquito")).toBe(true);
   });
+
+  it("plays the waves of the round one after the other, with the settings, and shows the number of the wave", async () => {
+    const { game, state } = setup({ bot: true, level: 10 });
+    game.setTimeFactor(30);
+    game.openSetup();
+    const round = {
+      waves: [["hornets"], [], ["mothers"], [], []],
+      settings: { amount: "low", toughness: "low", loot: "high" },
+    } satisfies Round;
+    game.setRound(round, 0);
+    await vi.waitFor(() => {
+      expect(state().round).toMatchObject({ count: 2, toughness: 0.5, loot: 2 });
+    });
+    expect(state().enemies.filter((enemy) => enemy.kind === "hornet")).toHaveLength(2);
+    game.start();
+    // The first wave shows its number at its start.
+    await vi.waitFor(() => {
+      expect(game.info().hud.wave).toEqual({ number: 1, count: 2, banner: true });
+    });
+    await vi.waitFor(
+      () => {
+        expect(game.info().hud.wave).toEqual({ number: 2, count: 2, banner: true });
+      },
+      { timeout: 15000 },
+    );
+    await vi.waitFor(
+      () => {
+        expect(game.info().screen).toBe("won");
+      },
+      { timeout: 15000 },
+    );
+    expect(game.info().hud.wave.banner).toBe(false);
+  }, 30000);
 
   it("paints the garden first, and lets the player choose the pond on the setup screen", async () => {
     const { game, view, createView, state } = setup();

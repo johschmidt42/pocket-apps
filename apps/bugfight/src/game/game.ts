@@ -6,12 +6,13 @@ import {
   BLOCK_PATTERNS,
   ENEMY_CHOICES,
   KINDS_OF,
-  WAVES,
   withPattern,
   type BlockPattern,
-  type EnemyChoice,
   type Wave,
 } from "../content/waves.ts";
+import { FACTORS, playedWaves, roundOf, wavesOfRound, type Round } from "../content/rounds.ts";
+import type { EnemyChoice } from "../content/waves.ts";
+import { WAVE_BREAK_SECONDS } from "../content/tuning.ts";
 import { BLOCK_ENTRIES, BLOCK_FORMATIONS } from "../content/enemies.ts";
 import {
   DEFAULT_PRIMARY,
@@ -112,6 +113,11 @@ export type Hud = {
   charges: number;
   /** The number of presses with no charge left in this game. The cockpit shakes the charges at each one. */
   emptyPresses: number;
+  /**
+   * The wave of the round: its number and the number of all waves. In a round of more waves, `banner` is true in the
+   * pause before a wave and at its start: then the field shows the number of the wave in big words.
+   */
+  wave: { number: number; count: number; banner: boolean };
 };
 
 /** What the user interface shows. The object is new after each change. */
@@ -122,8 +128,10 @@ export type GameInfo = {
   /** Debug: nothing can hurt Seven. */
   immortal: boolean;
   timeFactor: number;
-  /** The enemies of the next game. The player chooses them on the setup screen. */
-  enemies: EnemyChoice;
+  /** The round of the next game: its waves and its settings. The player builds it on the setup screen. */
+  round: Round;
+  /** The wave of the round that the setup shows, from 0. */
+  shownWave: number;
   /** The scene behind the fight (the location). The player chooses it on the setup screen. */
   scene: SceneName;
   /** The color of Seven. The player chooses it in the settings. */
@@ -154,8 +162,11 @@ export type Game = {
   resume: () => void;
   /** Ends the game and shows the title. */
   quit: () => void;
-  /** Chooses the enemies. Only on the setup screen. */
-  setEnemies: (enemies: EnemyChoice) => void;
+  /**
+   * Sets the round of the next game. Only on the setup screen. `shown` is the number of the wave (from 0) whose
+   * enemies the setup shows at its sides.
+   */
+  setRound: (round: Round, shown: number) => void;
   /** Chooses the scene. Only on the setup screen. The background changes at once. */
   setScene: (scene: SceneName) => void;
   /** Chooses the primary weapon. Only on the setup screen. */
@@ -282,9 +293,11 @@ export function readOptions(search: string): GameOptions {
   return options;
 }
 
-/** The wave for a choice of enemies. The option `rows` makes the block of ants smaller. */
-function waveOf(enemies: EnemyChoice, rows: number | undefined): Wave {
-  const wave = WAVES[enemies];
+/** The number of the ticks of the big words of a new wave after its start. */
+const BANNER_TICKS = Math.round(1.6 / TICK_SECONDS);
+
+/** A wave with the option `rows`: it makes the block of ants smaller. */
+function withRows(wave: Wave, rows: number | undefined): Wave {
   const block = wave.ants;
   if (rows === undefined || block === undefined) return wave;
   return { ...wave, ants: { ...block, rows: Math.min(Math.max(Math.round(rows), 1), block.rows) } };
@@ -305,8 +318,9 @@ export function createGame(
   const view = createView(container, scene);
   /** Each game has another seed. Thus the ants spit at other moments. */
   let games = 1;
-  let enemies: EnemyChoice = options.enemies ?? "ants";
-  let wave = waveOf(enemies, options.rows);
+  let round: Round = roundOf(options.enemies ?? "ants");
+  /** The wave of the round whose enemies the setup shows. */
+  let shownWave = 0;
   let primary: PrimaryWeapon =
     options.weapon !== undefined && isOneOf(PRIMARY_WEAPONS, options.weapon)
       ? options.weapon
@@ -314,13 +328,24 @@ export function createGame(
   let special: SpecialWeapon = options.special ?? DEFAULT_SPECIAL;
   /** Each game starts with the primary weapon, or with the gas of the option. */
   const startWeapon = (): WeaponName => (options.weapon === "spray" ? "spray" : primary);
-  /** The wave of the game number `games`: a block alone gets the next pattern, so that each game looks new. */
-  const waveOfGame = (): Wave =>
-    withPattern(wave, {
-      ...BLOCK_PATTERNS[(games - 1) % BLOCK_PATTERNS.length],
-      ...options.pattern,
+  /**
+   * The state of a new game with the round. A block alone gets the next pattern in each game and in each wave, so
+   * that each wave looks new.
+   */
+  const stateOfGame = () => {
+    const [first = {}, ...next] = wavesOfRound(round).map((wave, index) =>
+      withPattern(withRows(wave, options.rows), {
+        ...BLOCK_PATTERNS[(games - 1 + index) % BLOCK_PATTERNS.length],
+        ...options.pattern,
+      }),
+    );
+    return createState(games, first, {
+      next,
+      toughness: FACTORS.toughness[round.settings.toughness],
+      loot: FACTORS.loot[round.settings.loot],
     });
-  const state = createState(games, waveOfGame());
+  };
+  const state = stateOfGame();
   state.player.primary = primary;
   state.player.weapon = startWeapon();
   state.player.special = special;
@@ -352,6 +377,18 @@ export function createGame(
     if (change("pause")) controls.release();
   });
 
+  /** The wave for the displays. In the pause, the banner shows the number of the next wave. */
+  const waveOfHud = (): Hud["wave"] => {
+    const { number, count, breakTicks, startTick } = state.round;
+    // The banner of the next wave shows in the second part of the pause: first Seven cheers.
+    const pause = breakTicks > 0 && breakTicks < (WAVE_BREAK_SECONDS / TICK_SECONDS) * 0.6;
+    const started = state.tick - startTick < BANNER_TICKS;
+    return {
+      number: pause ? number + 1 : number,
+      count,
+      banner: count > 1 && state.over === null && (pause || started),
+    };
+  };
   const readHud = (): Hud => ({
     gauge: hudGaugeOf(state.player),
     spots: state.player.spots,
@@ -363,6 +400,7 @@ export function createGame(
     special: state.player.special,
     charges: state.player.charges,
     emptyPresses,
+    wave: waveOfHud(),
   });
   const readInfo = (): GameInfo => ({
     screen,
@@ -370,7 +408,8 @@ export function createGame(
     hitAreas,
     immortal: state.player.immortal,
     timeFactor: debugFactor,
-    enemies,
+    round,
+    shownWave,
     scene,
     sevenColor,
     primary,
@@ -417,7 +456,7 @@ export function createGame(
   const newGame = () => {
     const { immortal } = state.player;
     games += 1;
-    Object.assign(state, createState(games, waveOfGame()));
+    Object.assign(state, stateOfGame());
     if (options.spots !== undefined) state.player.spots = options.spots;
     state.player.level = startLevel;
     state.player.immortal = immortal;
@@ -433,7 +472,10 @@ export function createGame(
   const update = (seconds: number, events: SimEvent[]) => {
     // The setup screen shows the enemies and the primary weapon that the player chose. The gallery shows one figure
     // big.
-    const showcase = screen === "setup" ? KINDS_OF[enemies] : [];
+    const showcase =
+      screen === "setup"
+        ? (round.waves[shownWave] ?? []).flatMap((choice) => KINDS_OF[choice])
+        : [];
     const shot =
       screen === "figures"
         ? {
@@ -554,11 +596,13 @@ export function createGame(
       newGame();
       change("quit");
     },
-    setEnemies(next) {
-      if (screen !== "setup" || next === enemies) return;
-      enemies = next;
-      wave = waveOf(enemies, options.rows);
-      newGame();
+    setRound(next, shown) {
+      if (screen !== "setup") return;
+      shownWave = shown;
+      if (next !== round && playedWaves(next).length > 0) {
+        round = next;
+        newGame();
+      }
       publish();
     },
     setPrimary(next) {

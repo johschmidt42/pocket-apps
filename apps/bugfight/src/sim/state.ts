@@ -937,7 +937,26 @@ export type GameState = {
   /** The wrapped enemies. */
   cocoons: Cocoon[];
   /** `null` while the game runs. */
+  /** The round: the waves after this one, and the settings. */
+  round: RoundState;
   over: "won" | "lost" | null;
+};
+
+/** A round of waves, one after the other. */
+export type RoundState = {
+  /** The waves that come after this one, in their order. */
+  next: Wave[];
+  /** The number of this wave from 1, and the number of all waves of the round. */
+  number: number;
+  count: number;
+  /** A hit takes `1 / toughness` of its damage from an enemy: the enemies have `toughness` times their hit points. */
+  toughness: number;
+  /** The chances of pollen and of capsules are `loot` times as high. */
+  loot: number;
+  /** The ticks of the pause before the next wave. 0 while a wave runs. */
+  breakTicks: number;
+  /** The tick at which this wave started. */
+  startTick: number;
 };
 
 /** The radius of the hit area of Seven. It is much smaller than his picture, as usual in the genre. */
@@ -946,9 +965,16 @@ export const PLAYER_HIT_RADIUS = 15;
 /** Seven keeps this distance from the edges, so that most of him stays in the picture. */
 export const PLAYER_MARGIN = 28;
 
-/** The state at the start of a game: Seven is at the bottom center, and the enemies wait out of the field. */
-export function createState(seed = 1, wave: Wave = FIRST_WAVE): GameState {
+/** The rules of a round for `createState()`: the waves after the first one, and the factors of the settings. */
+export type RoundRules = { next?: Wave[]; toughness?: number; loot?: number };
+
+/**
+ * The state at the start of a game: Seven is at the bottom center, and the enemies of the first wave wait out of the
+ * field.
+ */
+export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules = {}): GameState {
   const enemies = createEnemies(wave);
+  const next = rules.next ?? [];
   return {
     tick: 0,
     seed,
@@ -994,6 +1020,15 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE): GameState {
     specials: [],
     specialBursts: [],
     cocoons: [],
+    round: {
+      next,
+      number: 1,
+      count: 1 + next.length,
+      toughness: rules.toughness ?? 1,
+      loot: rules.loot ?? 1,
+      breakTicks: 0,
+      startTick: 0,
+    },
     over: null,
   };
 }

@@ -17,6 +17,7 @@ const FULL: HudValues = {
   special: "rocket",
   charges: 3,
   emptyPresses: 0,
+  wave: { number: 1, count: 1, banner: false },
 };
 
 /** The drum of the "Kernspucker" with this number of stones. */

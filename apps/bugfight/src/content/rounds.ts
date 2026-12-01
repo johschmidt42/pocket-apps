@@ -1,0 +1,261 @@
+import type { AntGroup } from "./enemies.ts";
+import { ENEMY_CHOICES, WAVES, type EnemyChoice, type Wave } from "./waves.ts";
+
+/**
+ * A round of the demo: up to `MAX_WAVES` waves one after the other, each with up to `MAX_KINDS` kinds of enemies, and
+ * three settings for the whole round. The player builds it on the setup screen. See "The round" in DESIGN.md.
+ */
+
+/** A round has at most this many waves, and a wave at most this many choices of enemies. */
+export const MAX_WAVES = 5;
+export const MAX_KINDS = 3;
+
+/** The enemies that the setup screen offers for a wave: each choice, but not "all" (the player builds it). */
+export const WAVE_CHOICES = ENEMY_CHOICES.filter(
+  (choice): choice is Exclude<EnemyChoice, "all"> => choice !== "all",
+);
+
+/** The three steps of a setting. */
+export const STEPS = ["low", "normal", "high"] as const;
+export type Step = (typeof STEPS)[number];
+
+/** The settings of a round: the number of the enemies, their hit points, and the pollen and capsules they drop. */
+export const SETTINGS = ["amount", "toughness", "loot"] as const;
+export type Setting = (typeof SETTINGS)[number];
+export type RoundSettings = Record<Setting, Step>;
+
+/** The factor of each step of each setting. */
+export const FACTORS: Record<Setting, Record<Step, number>> = {
+  amount: { low: 0.5, normal: 1, high: 1.5 },
+  toughness: { low: 0.5, normal: 1, high: 2 },
+  loot: { low: 0.5, normal: 1, high: 2 },
+};
+
+/** A round: `MAX_WAVES` waves, each a list of choices. An empty wave is not played. */
+export type Round = { waves: EnemyChoice[][]; settings: RoundSettings };
+
+export const DEFAULT_ROUND: Round = {
+  waves: [["ants"], [], [], [], []],
+  settings: { amount: "normal", toughness: "normal", loot: "normal" },
+};
+
+/** A round with one wave of one choice: for the option `?enemies=` and for the tests. */
+export function roundOf(choice: EnemyChoice): Round {
+  return { ...DEFAULT_ROUND, waves: [[choice], [], [], [], []] };
+}
+
+/**
+ * Adds a choice to a wave, or takes it out if it is in the wave. A full wave takes no more choices. A wave that
+ * would be empty keeps its choice when it is the only wave with enemies: a round has at least one wave.
+ */
+export function toggleChoice(round: Round, wave: number, choice: EnemyChoice): Round {
+  const choices = round.waves[wave];
+  if (choices === undefined) return round;
+  let next: EnemyChoice[];
+  if (choices.includes(choice)) {
+    next = choices.filter((other) => other !== choice);
+    const others = round.waves.filter((other, index) => index !== wave && other.length > 0);
+    if (next.length === 0 && others.length === 0) return round;
+  } else if (choices.length < MAX_KINDS) {
+    next = [...choices, choice];
+  } else {
+    return round;
+  }
+  return { ...round, waves: round.waves.map((other, index) => (index === wave ? next : other)) };
+}
+
+/** The round with another step of one setting. */
+export function withStep(round: Round, setting: Setting, step: Step): Round {
+  return { ...round, settings: { ...round.settings, [setting]: step } };
+}
+
+/** The waves that the round plays, in their order: the waves with enemies. */
+export function playedWaves(round: Round): EnemyChoice[][] {
+  return round.waves.filter((choices) => choices.length > 0);
+}
+
+// The mixed wave.
+
+/** The group keys of a wave. */
+type GroupKey = keyof Wave;
+
+/**
+ * The groups that a choice brings into a mixed wave. The glowworms need the fireflies that they lure. The webs of the
+ * weavers come without the small block of ants behind them: in a mix, the other choices are the enemies behind them.
+ */
+const GROUPS_OF: Record<EnemyChoice, GroupKey[]> = {
+  ants: ["ants"],
+  carpenters: ["carpenters"],
+  fireants: ["fireants"],
+  leafcutters: ["leafcutters"],
+  mosquitoes: ["mosquitoes"],
+  anopheles: ["anopheles"],
+  fireflies: ["fireflies"],
+  glowworms: ["glowworms", "fireflies"],
+  caterpillars: ["caterpillars"],
+  peacocks: ["peacocks"],
+  processionaries: ["processionaries"],
+  earwigs: ["earwigs"],
+  beetles: ["beetles"],
+  chafers: ["chafers"],
+  bombardiers: ["bombardiers"],
+  mortars: ["mortars"],
+  stinkbugs: ["stinkbugs"],
+  wasps: ["wasps"],
+  hornets: ["hornets"],
+  weavers: ["weavers"],
+  argiopes: ["argiopes"],
+  mothers: ["mothers"],
+  all: ["ants", "mosquitoes", "caterpillars", "earwigs", "beetles", "bombardiers"],
+};
+
+/**
+ * The groups that have a place in a band across the field (a `top`), from the highest band down. In a mixed wave,
+ * each of these groups gets its own band. The other groups have their places at the edges (the earwigs), on their
+ * threads (the weavers, the mothers), low on blades of grass (the glowworms), or they come one after the other (the
+ * caterpillars).
+ */
+const BANDED: GroupKey[] = [
+  "wasps",
+  "bombardiers",
+  "mortars",
+  "beetles",
+  "chafers",
+  "stinkbugs",
+  "hornets",
+  "ants",
+  "carpenters",
+  "fireants",
+  "leafcutters",
+  "fireflies",
+  "mosquitoes",
+  "anopheles",
+];
+
+/** The height of each band, for 2 and for 3 groups in bands. One group keeps its own height. */
+const BAND_TOPS: Record<number, number[]> = { 2: [400, 230], 3: [420, 300, 170] };
+
+/** In a band, a block has at most this many rows, and a block is at most this wide. */
+const BAND_ROWS = 2;
+const BLOCK_WIDTH = 1150;
+
+/** A count times a factor, at least `least`. */
+const scaled = (count: number, factor: number, least = 1): number =>
+  Math.max(Math.round(count * factor), least);
+
+/** A block with about `factor` times its members. In a band, it has at most `BAND_ROWS` rows. */
+function scaleBlock(block: AntGroup, factor: number, inBand: boolean): AntGroup {
+  const members = block.columns * block.rows * factor;
+  const rows = inBand
+    ? Math.min(block.rows, BAND_ROWS)
+    : Math.min(Math.max(Math.round(block.rows * Math.sqrt(factor)), 1), 5);
+  const columns = Math.min(Math.max(Math.round(members / rows), 2), 12);
+  return {
+    ...block,
+    rows,
+    columns,
+    spacingX: Math.min(block.spacingX, BLOCK_WIDTH / (columns - 1)),
+    flights: Math.min(block.flights, rows),
+  };
+}
+
+/** The wave with about `factor` times the enemies of each group. Each group keeps at least one. */
+function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
+  if (factor === 1 && banded.size < 2) return wave;
+  const inBand = banded.size >= 2;
+  const block = (group: AntGroup | undefined) =>
+    group === undefined ? undefined : scaleBlock(group, factor, inBand);
+  const withCount = <Group extends { count: number }>(group: Group | undefined) =>
+    group === undefined ? undefined : { ...group, count: scaled(group.count, factor) };
+  const scaledWave: LooseWave = {
+    ants: block(wave.ants),
+    carpenters: block(wave.carpenters),
+    fireants: block(wave.fireants),
+    leafcutters: block(wave.leafcutters),
+    mosquitoes: wave.mosquitoes && {
+      ...wave.mosquitoes,
+      squads: scaled(wave.mosquitoes.squads, factor),
+    },
+    anopheles: wave.anopheles && {
+      ...wave.anopheles,
+      squads: scaled(wave.anopheles.squads, factor),
+    },
+    fireflies: withCount(wave.fireflies),
+    glowworms: withCount(wave.glowworms),
+    caterpillars: withCount(wave.caterpillars),
+    peacocks: withCount(wave.peacocks),
+    processionaries: wave.processionaries && {
+      ...wave.processionaries,
+      length: scaled(wave.processionaries.length, factor, 3),
+    },
+    earwigs: withCount(wave.earwigs),
+    beetles: withCount(wave.beetles),
+    chafers: withCount(wave.chafers),
+    bombardiers: withCount(wave.bombardiers),
+    mortars: withCount(wave.mortars),
+    stinkbugs: withCount(wave.stinkbugs),
+    wasps: wave.wasps && { ...wave.wasps, wasps: scaled(wave.wasps.wasps, factor) },
+    hornets: withCount(wave.hornets),
+    weavers: withCount(wave.weavers),
+    argiopes: withCount(wave.argiopes),
+    mothers: withCount(wave.mothers),
+  };
+  return withoutEmpty(scaledWave);
+}
+
+/** A wave with each key, and `undefined` for a group that it does not have. */
+type LooseWave = { [Key in GroupKey]-?: Wave[Key] | undefined };
+
+/** The wave without the keys of the groups that it does not have. */
+function withoutEmpty(wave: LooseWave): Wave {
+  const clean: Wave = {};
+  for (const [key, group] of Object.entries(wave)) {
+    if (group !== undefined) Object.assign(clean, { [key]: group });
+  }
+  return clean;
+}
+
+/** Each group of the wave in its band: the first one highest. */
+function inBands(wave: Wave, banded: GroupKey[]): Wave {
+  const tops = BAND_TOPS[banded.length];
+  if (tops === undefined) return wave;
+  const placed: Wave = { ...wave };
+  banded.forEach((key, index) => {
+    const group = wave[key];
+    const top = tops[index];
+    if (group !== undefined && top !== undefined)
+      Object.assign(placed, { [key]: { ...group, top } });
+  });
+  return placed;
+}
+
+/**
+ * The wave of a list of choices, with `amount` times the enemies.
+ * - One choice is its wave of `WAVES`.
+ * - More choices bring their groups together (`GROUPS_OF`). A group that two choices bring comes one time. Each choice
+ *   brings fewer enemies: with 2 choices 0.7 times, with 3 choices 0.6 times. Thus 3 choices are not 3 times the
+ *   enemies.
+ * - The groups with a band (`BANDED`) get one band each, the first one in `BANDED` highest. A block in a band has at
+ *   most 2 rows and comes with no other pattern.
+ */
+export function waveOfChoices(choices: EnemyChoice[], amount: number): Wave {
+  const [only] = choices;
+  if (choices.length === 1 && only !== undefined) return scaleWave(WAVES[only], amount, new Set());
+  const mixed: Wave = {};
+  for (const choice of choices) {
+    for (const key of GROUPS_OF[choice]) {
+      if (mixed[key] === undefined)
+        Object.assign(mixed, { [key]: WAVES[choice][key] ?? WAVES.all[key] });
+    }
+  }
+  const banded = BANDED.filter((key) => mixed[key] !== undefined);
+  const share = choices.length >= 3 ? 0.6 : 0.7;
+  return inBands(scaleWave(mixed, amount * share, new Set(banded)), banded);
+}
+
+/** The waves of a round, in their order. */
+export function wavesOfRound(round: Round): Wave[] {
+  return playedWaves(round).map((choices) =>
+    waveOfChoices(choices, FACTORS.amount[round.settings.amount]),
+  );
+}

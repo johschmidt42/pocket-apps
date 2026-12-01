@@ -83,7 +83,7 @@ test.describe("bugfight", () => {
     expect(pageErrors).toEqual([]);
   });
 
-  test("fits the setup with all enemies without a scrollbar, in English and German, wide and narrow", async ({
+  test("fits the setup with the round and all enemies without a scrollbar, in English and German, wide and narrow", async ({
     page,
     pageErrors,
   }) => {
@@ -112,7 +112,10 @@ test.describe("bugfight", () => {
         await page.getByRole("radio", { name: language }).click();
         await page.getByRole("button", { name: /Back|Zurück/ }).click();
         await page.getByRole("button", { name: "Start" }).click();
-        await expect(page.getByRole("radiogroup", { name: /Enemies|Gegner/ })).toBeVisible();
+        await expect(page.getByRole("radiogroup", { name: /Waves|Wellen/ })).toBeVisible();
+        await expect(
+          page.getByRole("toolbar", { name: /Enemies of wave 1|Gegner der Welle 1/ }),
+        ).toBeVisible();
         expect(await scrolling()).toBe(0);
         // The eight locations are in two rows: each name fits in its item.
         const cut = await page
