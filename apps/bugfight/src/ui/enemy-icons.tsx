@@ -121,10 +121,6 @@ function antIcon(colors: AntColors, marks: ReactNode = null): ReactNode {
 /** The flying ant: rust red. */
 const ant = antIcon({ body: "#b04a2b", shine: "#d4704c", thorax: "#7d2f1c", limbs: "#8a3520" });
 
-/**
- * The carpenter ant: black with a dark red middle part, long jaws under its head, and rings of golden hair on its back
- * part.
- */
 /** The fire ant: bright fire red, a nearly black back part with two rings in the color of embers, and a stinger. */
 const fireant = antIcon(
   { body: "#ff4d1a", shine: "#ff8a5c", thorax: "#1f0c08", limbs: "#5c1a0c" },
@@ -158,6 +154,10 @@ const leafcutter = antIcon(
   </>,
 );
 
+/**
+ * The carpenter ant: black with a dark red middle part, long jaws under its head, and rings of golden hair on its back
+ * part.
+ */
 const carpenter = antIcon(
   { body: "#2d2b33", shine: "#5c5a68", thorax: "#7a2e22", limbs: "#4a4652" },
   <>

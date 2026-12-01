@@ -72,7 +72,8 @@ export function gasHits(state: GameState, events: SimEvent[]): void {
       );
       if (puff !== undefined) {
         enemy.gasTicks = pause;
-        // The gas goes under a shell. A kind whose shell keeps the gas out is gas proof (a beetle with plates).
+        // The gas goes under a shell. A kind whose shell keeps the gas out is gas proof, and it does not get here (a
+        // beetle with plates).
         if (hurt(state, enemy, puff.damage, events, true)) continue;
       }
     }

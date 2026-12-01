@@ -11,8 +11,9 @@ import {
 import { addPoses, bothSides, wave } from "./pose.ts";
 
 // The fire ant ("Feuerameise"), a variant of the flying ant: the same parts and motions, smaller, in a bright fire red
-// with a nearly black back part, two rings on it in the color of embers, and a stinger at its end. When it is angry (input `angry`), it trembles,
-// lifts its brows, pushes its stinger out and blinks: the player sees which fire ants spit fast now.
+// with a nearly black back part, two rings on it in the color of embers, and a stinger at its end. When it is angry
+// (input `angry`), it trembles, lifts its brows, pushes its stinger out and blinks: the player sees which fire ants
+// spit fast now.
 
 /** The colors of the flying ant, and the color of the fire ant for each of them. */
 const COLORS: Record<string, string> = {
@@ -65,7 +66,7 @@ const spec = {
 /** Its look in all motions: smaller, with the stinger half out. */
 const LOOK = { body: { grow: SIZE }, stinger: { grow: 0.7 } };
 
-/** The anger: it trembles, its brows go down, its stinger comes out, and it blinks. `time` is the time of the figure. */
+/** The anger: it trembles, its brows go down, its stinger comes out, and it blinks, at `time` of the figure. */
 function anger(time: number): FigurePose {
   const on = wave(time, 5) > 0.3 ? 1 : 0;
   return {
