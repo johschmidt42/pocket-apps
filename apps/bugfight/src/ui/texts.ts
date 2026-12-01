@@ -93,6 +93,7 @@ const ENGLISH = {
   figureNames: names({
     seven: "Seven",
     spider: "Jumping Spider",
+    scarab: "Scarab",
     ant: "Flying Ant",
     carpenter: "Carpenter Ant",
     mosquito: "Tiger Mosquito",
@@ -122,6 +123,8 @@ const ENGLISH = {
       "A seven-spot ladybug with pilot goggles. His spots are his lives. He burns with a lens, spits cherry stones and sprays gas.",
     spider:
       "The mechanic of Seven. She sews armor from silk and ties new weapons to him with her threads.",
+    scarab:
+      "An old scarab with a crown of six gold teeth. He finds his way by the stars of the Milky Way, and Seven listens to his advice.",
     ant: "Flies in a block with the others and spits drops of formic acid.",
     carpenter:
       "Black, big and very tough. It spits as the flying ant. Hit it, and it opens its jaws and dives straight at Seven.",
@@ -168,6 +171,9 @@ const ENGLISH = {
     wave: "Wave",
     work: "Sew",
     jump: "Jump",
+    stars: "Read the stars",
+    advise: "Advise",
+    laugh: "Laugh",
     spray: "Spray",
     shoot: "Shoot",
     reload: "Reload",
@@ -341,6 +347,7 @@ const GERMAN: Texts = {
   figureNames: {
     seven: "Seven",
     spider: "Springspinne",
+    scarab: "Skarabäus",
     ant: "Flugameise",
     carpenter: "Rossameise",
     mosquito: "Tigermücke",
@@ -369,6 +376,8 @@ const GERMAN: Texts = {
       "Ein Siebenpunkt-Marienkäfer mit Fliegerbrille. Seine Punkte sind seine Leben. Er brennt mit einer Linse, spuckt Kirschkerne und sprüht Gas.",
     spider:
       "Die Mechanikerin von Seven. Sie näht ihm Rüstung aus Seide und bindet neue Waffen mit ihren Fäden an ihn.",
+    scarab:
+      "Ein alter Skarabäus mit einer Krone aus sechs goldenen Zähnen. Er findet seinen Weg an den Sternen der Milchstraße, und Seven hört auf seinen Rat.",
     ant: "Fliegt mit den anderen im Block und spuckt Tropfen aus Ameisensäure.",
     carpenter:
       "Schwarz, groß und sehr zäh. Sie spuckt wie die Flugameise. Triff sie, und sie öffnet ihre Kiefer und stürzt sich direkt auf Seven.",
@@ -416,6 +425,9 @@ const GERMAN: Texts = {
     wave: "Winken",
     work: "Nähen",
     jump: "Springen",
+    stars: "Sterne lesen",
+    advise: "Rat geben",
+    laugh: "Lachen",
     spray: "Sprühen",
     shoot: "Schuss",
     reload: "Nachladen",
