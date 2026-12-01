@@ -1,6 +1,7 @@
 import { AmbientLight, Color, DirectionalLight, type Light } from "three";
 import { describe, expect, it } from "vitest";
 import { createLights, DAY_LIGHTS, type SceneLights } from "./lights.ts";
+import { CELLAR_LIGHTS } from "./cellar-painter.ts";
 import { NIGHT_LIGHTS } from "./night-painter.ts";
 
 /** The most light that a surface can get from a set of lights, as red, green and blue: all lights at full strength. */
@@ -62,6 +63,21 @@ describe("the lights of a scene", () => {
     expect(NIGHT_LIGHTS.beams[0]!.from[2]).toBeGreaterThan(0);
     // The lantern is behind the figures: it lights only their right edge.
     expect(NIGHT_LIGHTS.beams[1]!.from[2]).toBeLessThan(0);
+  });
+
+  it("lights the cellar with a cool window and a warm lamp, and never more than the day: no figure glows", () => {
+    const [window, lamp] = CELLAR_LIGHTS.beams.map((beam) => new Color(beam.color));
+    expect(window!.b).toBeGreaterThan(window!.r);
+    expect(lamp!.r).toBeGreaterThan(lamp!.b);
+    // The window is the main light: it comes from where the sun is by day.
+    expect(CELLAR_LIGHTS.beams[0]!.from).toEqual(DAY_LIGHTS.beams[0]!.from);
+    expect(CELLAR_LIGHTS.beams[0]!.strength).toBeGreaterThan(CELLAR_LIGHTS.beams[1]!.strength);
+    const day = mostLight(DAY_LIGHTS);
+    mostLight(CELLAR_LIGHTS).forEach((value, channel) => {
+      expect(value).toBeLessThan(day[channel]!);
+      // The figures stay easy to read on the dark stone: the cellar has more than 85 % of the light of the day.
+      expect(value).toBeGreaterThan(0.85 * day[channel]!);
+    });
   });
 
   it("gives no surface more light at night than by day: no figure starts to glow", () => {

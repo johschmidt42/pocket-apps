@@ -6,7 +6,6 @@ import {
   oakLeaf,
   twig,
   type LobedLeaf,
-  type Tone,
 } from "./autumn-shapes.ts";
 import { DAY_LIGHTS } from "./lights.ts";
 import { DAY_DUST, type SceneArt } from "./scene-art.ts";
@@ -46,6 +45,7 @@ import {
   tuft,
   wrapShifts,
   type Point,
+  type Tone,
 } from "./paint-shapes.ts";
 
 /**

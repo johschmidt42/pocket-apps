@@ -31,6 +31,22 @@ export type Leaf = {
 /** One blade of a tuft of grass, before it has an outline. */
 export type Stalk = { base: Point; angle: number; length: number; width: number; bend: number };
 
+/** A color of the painting as its three HSL values: the hue in degrees, the saturation and the lightness in percent. */
+export type Tone = { hue: number; saturation: number; lightness: number };
+
+/** True if a color looks like an enemy shot: pink, magenta or a light red that goes to pink. */
+export function looksPink(tone: Tone): boolean {
+  const { hue, saturation, lightness } = tone;
+  const magenta = hue >= 285 && hue <= 345 && saturation > 20;
+  const lightRed = (hue >= 345 || hue <= 8) && saturation > 35 && lightness > 55;
+  return magenta || lightRed;
+}
+
+/** True if a color looks like a grain of pollen: a light gold or a bright yellow. */
+export function looksGolden(tone: Tone): boolean {
+  return tone.hue >= 36 && tone.hue <= 66 && tone.saturation > 45 && tone.lightness > 40;
+}
+
 /** A CSS color. `hue` is in degrees, the three other values are from 0 to 100, 100 and 1. */
 export function hsl(hue: number, saturation: number, lightness: number, alpha = 1): string {
   return `hsla(${hue.toFixed(0)}, ${saturation.toFixed(0)}%, ${lightness.toFixed(1)}%, ${alpha.toFixed(2)})`;

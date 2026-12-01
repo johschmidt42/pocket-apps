@@ -6,7 +6,7 @@ import { MENU_ITEM, MENU_LABEL } from "./choice-style.ts";
 
 /**
  * The grid of the items. A long list gets more rows, not a wider panel. With 2, 3, 4, 5 or 8 columns, all items have
- * the same width. With "5-fit", each item is as wide as its name, plus an equal part of the room that is left: five
+ * the same width. With "6-fit", each item is as wide as its name, plus an equal part of the room that is left: six
  * names of different lengths fit in one row.
  */
 const COLUMNS = {
@@ -15,7 +15,7 @@ const COLUMNS = {
   4: "grid-cols-4",
   5: "grid-cols-5",
   8: "grid-cols-8",
-  "5-fit": "grid-cols-[repeat(5,auto)]",
+  "6-fit": "grid-cols-[repeat(6,auto)]",
 } as const;
 
 /**
@@ -56,7 +56,8 @@ export function MenuChoice<Choice extends string>({
   iconsAbove?: boolean;
   /**
    * True for a smaller name, for a row with more narrow items. With the icons over the names, the name is even smaller.
-   * With the icon in the line, the icon, the name and the room around them are smaller.
+   * With the icon in the line, the icon, the name, the room around them and the gap between the items are smaller,
+   * and a narrow field (less than 600 pixels) shows only the icons.
    */
   smallNames?: boolean;
   /**
@@ -92,7 +93,7 @@ export function MenuChoice<Choice extends string>({
         aria-labelledby={labelId}
         className={cn(
           "grid w-full",
-          iconsAbove ? "gap-[0.4cqw]" : "gap-[0.5cqw]",
+          iconsAbove ? "gap-[0.4cqw]" : smallNames ? "gap-[0.35cqw]" : "gap-[0.5cqw]",
           COLUMNS[columns],
         )}
         value={value}
@@ -126,7 +127,7 @@ export function MenuChoice<Choice extends string>({
                 : iconsAbove
                   ? "flex-col gap-[0.1cqw] px-[0.2cqw] py-[0.2cqw]"
                   : smallNames
-                    ? "gap-[0.35cqw] px-[0.6cqw] py-[0.45cqw] text-[1.15cqw]"
+                    ? "gap-[0.25cqw] px-[0.4cqw] py-[0.45cqw] text-[1.1cqw]"
                     : "gap-[0.45cqw] py-[0.45cqw] text-[1.35cqw]",
               iconsAbove && (smallNames ? "text-[0.95cqw]" : "text-[1.05cqw]"),
               // After the size of the text: a later size removes the line height.
@@ -145,14 +146,23 @@ export function MenuChoice<Choice extends string>({
                     : iconsAbove
                       ? "size-[2.8cqw]"
                       : smallNames
-                        ? "-my-[0.2cqw] size-[1.9cqw]"
+                        ? "-my-[0.2cqw] size-[1.8cqw]"
                         : "-my-[0.2cqw] size-[2.2cqw]"
                 }
               >
                 {icons[choice]}
               </svg>
             )}
-            {iconsOnly ? <span className="sr-only">{names[choice]}</span> : names[choice]}
+            {iconsOnly ? (
+              <span className="sr-only">{names[choice]}</span>
+            ) : smallNames && !iconsAbove ? (
+              // In a narrow field, the browser makes a name at least 6 pixels high, but the items get smaller: a long
+              // name ("Sonnenblumen") no longer fits. There, the items show only their icons. The text is too small
+              // to read in such a field anyway.
+              <span className="@max-[600px]:sr-only">{names[choice]}</span>
+            ) : (
+              names[choice]
+            )}
           </ToggleGroupItem>
         ))}
       </ToggleGroup>

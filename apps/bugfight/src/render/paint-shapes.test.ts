@@ -15,6 +15,8 @@ import {
   leafVeins,
   lightAt,
   litRim,
+  looksGolden,
+  looksPink,
   moved,
   near,
   sideX,
@@ -25,6 +27,16 @@ import {
 const TILE = 1600;
 
 describe("the colors and numbers of a scene", () => {
+  it("knows the pink of an enemy shot and the gold of the pollen", () => {
+    // The enemy shot is #ff2e88, the pollen is a light gold, the flying ant is a red brown.
+    expect(looksPink({ hue: 334, saturation: 100, lightness: 59 })).toBe(true);
+    expect(looksPink({ hue: 2, saturation: 70, lightness: 75 })).toBe(true);
+    expect(looksGolden({ hue: 50, saturation: 99, lightness: 70 })).toBe(true);
+    const ant = { hue: 14, saturation: 61, lightness: 43 };
+    expect(looksPink(ant)).toBe(false);
+    expect(looksGolden(ant)).toBe(false);
+  });
+
   it("writes a color for the canvas", () => {
     expect(hsl(120.4, 35, 20.25)).toBe("hsla(120, 35%, 20.3%, 1.00)");
     expect(hsl(60, 10, 50, 0.5)).toBe("hsla(60, 10%, 50.0%, 0.50)");

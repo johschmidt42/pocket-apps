@@ -1,13 +1,10 @@
-import { away, between, type Point } from "./paint-shapes.ts";
+import { away, between, type Point, type Tone } from "./paint-shapes.ts";
 
 /**
  * The math of the painted autumn garden only: the outlines of a maple leaf, of an oak leaf and of the spines of a
  * chestnut husk, and the colors of the fallen leaves. It has no canvas calls.
  * All lengths are in field units. x goes to the right and y goes down, as on a canvas.
  */
-
-/** A color of the painting as its three HSL values: the hue in degrees, the saturation and the lightness in percent. */
-export type Tone = { hue: number; saturation: number; lightness: number };
 
 /**
  * The colors of the fallen leaves: dark red, rust, a dull orange, brown and an olive brown that was green. They are
@@ -24,19 +21,6 @@ export const LEAF_TONES: Tone[] = [
   { hue: 34, saturation: 30, lightness: 22 },
   { hue: 50, saturation: 24, lightness: 22 },
 ];
-
-/** True if a color looks like an enemy shot: pink, magenta or a light red that goes to pink. */
-export function looksPink(tone: Tone): boolean {
-  const { hue, saturation, lightness } = tone;
-  const magenta = hue >= 285 && hue <= 345 && saturation > 20;
-  const lightRed = (hue >= 345 || hue <= 8) && saturation > 35 && lightness > 55;
-  return magenta || lightRed;
-}
-
-/** True if a color looks like a grain of pollen: a light gold or a bright yellow. */
-export function looksGolden(tone: Tone): boolean {
-  return tone.hue >= 36 && tone.hue <= 66 && tone.saturation > 45 && tone.lightness > 40;
-}
 
 /**
  * The right half of a maple leaf, from the tip of the main lobe to the stalk. x goes to the right side of the leaf,
