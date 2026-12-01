@@ -536,6 +536,24 @@ export type Bombardier = EnemyBase & {
   aimY: number;
 };
 
+/** A mortar beetle: a variant of the bombardier beetle. It lobs a hot bubble. See `mortars.ts`. */
+export type Mortar = Omit<Bombardier, "kind"> & { kind: "mortar" };
+
+/** The hot bubble of a mortar beetle in its high flight. It flies straight from its start to its target. */
+export type Shell = {
+  x: number;
+  y: number;
+  prevX: number;
+  prevY: number;
+  startX: number;
+  startY: number;
+  /** The place where it bursts: the place of Seven when the beetle shot. */
+  targetX: number;
+  targetY: number;
+  /** The ticks since the shot. It bursts after `MORTAR.shellSeconds`. */
+  age: number;
+};
+
 /** A stink bug. It cruises over the field and lobs stink bombs at Seven. */
 export type Stinkbug = EnemyBase & {
   kind: "stinkbug";
@@ -791,6 +809,7 @@ export type Enemy =
   | Beetle
   | Chafer
   | Bombardier
+  | Mortar
   | Stinkbug
   | Nest
   | Wasp
@@ -816,6 +835,8 @@ export type Attacks = {
   beetle: RowAttack;
   /** After `ticks`, the bombardier at `slot` shoots (or the next one that can). */
   bombardier: RowAttack;
+  /** The same for the mortar beetles. */
+  mortar: RowAttack;
   /** After `ticks`, the next female of the fireflies calls (the one at `slot`, or the next one that can). */
   glowworm: RowAttack;
   /** After `ticks`, the next rose chafer over Seven drops. */
@@ -903,6 +924,8 @@ export type GameState = {
   chains: Chain[];
   /** The falling leaves of the leafcutter ants. */
   leaves: FallingLeaf[];
+  /** The hot bubbles of the mortar beetles in their flight. */
+  shells: Shell[];
   /** The id of the next enemy that comes during the game: a wasp out of its nest. */
   nextId: number;
   /** The bursts of caterpillars in this tick. `step()` empties the list at the start of each tick. */
@@ -965,6 +988,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE): GameState {
     webs: [],
     chains: [],
     leaves: [],
+    shells: [],
     nextId: enemies.length + 1,
     blasts: [],
     specials: [],

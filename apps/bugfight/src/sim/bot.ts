@@ -1,4 +1,4 @@
-import { STINK } from "../content/enemies.ts";
+import { MORTAR, STINK } from "../content/enemies.ts";
 import { CHESTNUT_ROCKET, type WeaponName } from "../content/weapons.ts";
 import { isArmored } from "./earwigs.ts";
 import { botIgnores, botKeepOf, lineOf, simOf } from "./enemy-kinds.ts";
@@ -262,6 +262,12 @@ function stinkZones(state: GameState): Zone[] {
       x: bomb.targetX,
       y: bomb.targetY,
       keep: harmDistanceOf(STINK.bomb.radius, STINK_MARGIN),
+    })),
+    // The ring of a bubble of a mortar beetle: there, it bursts into drops.
+    ...state.shells.map((shell) => ({
+      x: shell.targetX,
+      y: shell.targetY,
+      keep: MORTAR.markRadius + STINK_MARGIN,
     })),
   ];
 }

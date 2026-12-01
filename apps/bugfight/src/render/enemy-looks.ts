@@ -7,6 +7,7 @@ import { anopheles } from "../models/anopheles.ts";
 import { argiope } from "../models/argiope.ts";
 import { beetle } from "../models/beetle.ts";
 import { bombardier } from "../models/bombardier.ts";
+import { mortar } from "../models/mortar.ts";
 import { carpenter } from "../models/carpenter.ts";
 import { caterpillar } from "../models/caterpillar.ts";
 import { chafer } from "../models/chafer.ts";
@@ -230,7 +231,6 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     carrier: null,
     lantern: null,
     // Dark and white, as its stripes.
-
     splinters: {
       ...SPLINTERS,
       colors: [new Color("#2a3142"), new Color("#eef0e6"), new Color("#15151c")],
@@ -255,7 +255,6 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     carrier: null,
     lantern: null,
     // Brown, as its body and its wings.
-
     splinters: {
       ...SPLINTERS,
       colors: [new Color("#5b4636"), new Color("#f1e9da"), new Color("#3a2a20")],
@@ -270,7 +269,6 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     carrier: null,
     lantern: null,
     // The bits of a caterpillar that bursts: green and yellow.
-
     splinters: {
       ...SPLINTERS,
       count: 16,
@@ -286,7 +284,6 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     carrier: null,
     lantern: null,
     // Black and white, as its body and its dots.
-
     splinters: {
       ...SPLINTERS,
       count: 16,
@@ -342,7 +339,6 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     carrier: null,
     lantern: null,
     // Grey body, white hair and orange warts.
-
     splinters: {
       ...SPLINTERS,
       count: 10,
@@ -366,7 +362,6 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     carrier: null,
     lantern: null,
     // Brown pieces of its armor and bright bits of its fans.
-
     splinters: {
       ...SPLINTERS,
       count: 14,
@@ -390,7 +385,6 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     carrier: null,
     lantern: null,
     // Its soft, light body and dark legs.
-
     splinters: {
       ...SPLINTERS,
       count: 16,
@@ -414,7 +408,6 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     carrier: null,
     lantern: null,
     // Bits of its metallic green shell and its pale wings.
-
     splinters: {
       ...SPLINTERS,
       count: 14,
@@ -437,10 +430,29 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     carrier: null,
     lantern: null,
     // Its orange head, its dark blue covers and their light ribs.
-
     splinters: {
       ...SPLINTERS,
       colors: [new Color("#e0621c"), new Color("#1b2446"), new Color("#4a6aa8")],
+    },
+  },
+  mortar: {
+    figure: mortar,
+    motion: byState({
+      waiting: "hover",
+      entering: "hover",
+      hovering: "hover",
+      aiming: "aim",
+      recoiling: "recoil",
+    }),
+    attackMotions: ["aim", "recoil"],
+    input: null,
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: enemy.state === "recoiling" }),
+    carrier: null,
+    lantern: null,
+    // Its dark red head, its olive covers and its iron barrel.
+    splinters: {
+      ...SPLINTERS,
+      colors: [new Color("#9a3418"), new Color("#33401f"), new Color("#3b3530")],
     },
   },
   stinkbug: {
@@ -459,7 +471,6 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     carrier: null,
     lantern: null,
     // Its marbled brown shield, its pale bands and its dark body.
-
     splinters: {
       ...SPLINTERS,
       count: 16,
@@ -475,7 +486,6 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     carrier: null,
     lantern: null,
     // A wasp nest breaks: a big burst of paper scraps that flutter down slowly.
-
     splinters: {
       count: 70,
       colors: PAPER,
@@ -503,7 +513,6 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     carrier: null,
     lantern: null,
     // Yellow and black, and bits of its amber wings.
-
     splinters: {
       ...SPLINTERS,
       colors: [new Color("#ffc61a"), new Color("#1c1a20"), new Color("#f7e6b4")],
@@ -526,7 +535,6 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     carrier: null,
     lantern: null,
     // Gold and chestnut brown, and bits of its brown wings.
-
     splinters: {
       ...SPLINTERS,
       count: 16,
@@ -547,7 +555,6 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     carrier: null,
     lantern: null,
     // Its rust brown back body, its pale cross and its dark legs.
-
     splinters: {
       ...SPLINTERS,
       count: 16,
@@ -566,7 +573,6 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     carrier: null,
     lantern: null,
     // Its yellow, black and white bands.
-
     splinters: {
       ...SPLINTERS,
       count: 16,

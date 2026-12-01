@@ -1,4 +1,4 @@
-import { BOMBARDIER, type BombardierGroup } from "../content/enemies.ts";
+import { bodyOf, BOMBARDIER, type BombardierGroup } from "../content/enemies.ts";
 import {
   ABOVE_FIELD,
   aimAt,
@@ -11,20 +11,35 @@ import {
 } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { TICK_SECONDS } from "./field.ts";
-import type { Bombardier, Enemy, GameState } from "./state.ts";
+import type { Bombardier, Enemy, GameState, Mortar } from "./state.ts";
+
+/**
+ * A beetle that floats in a row and shoots from the tip of its back part: the bombardier beetle, or its variant, the
+ * mortar beetle. They fly in, float, aim and recoil in the same way. Only their shot differs.
+ */
+export type RowBeetle = Bombardier | Mortar;
 
 /** Adds the bombardier beetles of a wave to the list. They wait over the field and come one after the other. */
 export function addBombardiers(group: BombardierGroup, enemies: Enemy[]): void {
+  addRowBeetles(group, enemies, "bombardier");
+}
+
+/** Adds the beetles of a row of a kind to the list. They wait over the field and come one after the other. */
+export function addRowBeetles(
+  group: BombardierGroup,
+  enemies: Enemy[],
+  kind: RowBeetle["kind"],
+): void {
   for (let slot = 0; slot < group.count; slot++) {
     const x = slotX(group, slot);
     enemies.push({
-      kind: "bombardier",
+      kind,
       id: enemies.length + 1,
       x,
       y: ABOVE_FIELD,
       prevX: x,
       prevY: ABOVE_FIELD,
-      hitPoints: BOMBARDIER.hitPoints,
+      hitPoints: bodyOf(kind).hitPoints,
       state: "waiting",
       stateTicks: 0,
       slot,
@@ -46,7 +61,7 @@ function slotX(group: BombardierGroup, slot: number): number {
 /** The place of a bombardier at a tick. It floats around its place. */
 export function bombardierPlaceOf(
   group: BombardierGroup,
-  bombardier: Bombardier,
+  bombardier: RowBeetle,
   tick: number,
 ): Point {
   const time = tick * TICK_SECONDS;
@@ -81,12 +96,24 @@ function shoot(state: GameState, bombardier: Bombardier, events: SimEvent[]): vo
   events.push({ type: "bombard", x, y });
 }
 
-/** Moves one bombardier for one tick. */
+/** Moves one bombardier for one tick. Its shot is a fan of hot drops. */
 export function moveBombardier(
   state: GameState,
   bombardier: Bombardier,
   group: BombardierGroup,
   events: SimEvent[],
+): void {
+  moveRowBeetle(state, bombardier, group, () => {
+    shoot(state, bombardier, events);
+  });
+}
+
+/** Moves one beetle of a row for one tick. At the end of its aim, it fires its `shot`. */
+export function moveRowBeetle(
+  state: GameState,
+  bombardier: RowBeetle,
+  group: BombardierGroup,
+  shot: () => void,
 ): void {
   const place = bombardierPlaceOf(group, bombardier, state.tick);
   switch (bombardier.state) {
@@ -117,7 +144,7 @@ export function moveBombardier(
       aimAt(bombardier, state.player);
       if (bombardier.stateTicks < ticksOf(BOMBARDIER.aimSeconds)) return;
       // After the end of a game, it does not shoot any more.
-      if (state.over === null) shoot(state, bombardier, events);
+      if (state.over === null) shot();
       setState(bombardier, "recoiling");
       return;
     case "recoiling":
@@ -146,9 +173,23 @@ export function startBombardierAttacks(
   free: Bombardier[],
   group: BombardierGroup,
 ): void {
+  startRowShots(state, free, group, state.attacks.bombardier, BOMBARDIER.shotEverySeconds);
+}
+
+/**
+ * The beetles of a row shoot one after the other, so that each one shoots about once in `everySeconds`. A beetle
+ * that is not at its place lets the next one go.
+ */
+export function startRowShots(
+  state: GameState,
+  free: RowBeetle[],
+  group: BombardierGroup,
+  attack: RowAttack,
+  everySeconds: number,
+): void {
   if (state.over !== null) return;
-  const every = BOMBARDIER.shotEverySeconds / group.count;
-  const ready = nextInRow(state.attacks.bombardier, group.count, every, (slot) =>
+  const every = everySeconds / group.count;
+  const ready = nextInRow(attack, group.count, every, (slot) =>
     free.find((bombardier) => bombardier.slot === slot && bombardier.state === "hovering"),
   );
   if (ready !== undefined) setState(ready, "aiming");

@@ -30,6 +30,10 @@ export type SimEvent =
   | { type: "glowworm-call"; x: number; y: number }
   /** All fireflies of the swarm flashed together and spat a volley of drops. */
   | { type: "firefly-volley" }
+  /** A mortar beetle shot its hot bubble from here. */
+  | { type: "mortar-shot"; x: number; y: number }
+  /** The hot bubble of a mortar beetle burst here, into a ring of drops. */
+  | { type: "mortar-burst"; x: number; y: number }
   /** A stink bug lobbed a stink bomb from here. */
   | { type: "stink-bomb"; x: number; y: number }
   /** A new stink cloud appeared here, with this full radius. */

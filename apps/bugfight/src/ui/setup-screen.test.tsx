@@ -46,6 +46,7 @@ const CHOICES = {
     "Rhino Beetles",
     "Rose Chafers",
     "Bombardiers",
+    "Mortar Beetles",
     "Stink Bugs",
     "Wasps",
     "Hornets",

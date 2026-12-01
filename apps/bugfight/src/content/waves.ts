@@ -42,6 +42,8 @@ export type Wave = {
   beetles?: BeetleGroup;
   chafers?: ChaferGroup;
   bombardiers?: BombardierGroup;
+  /** The row of mortar beetles: a row as the one of the bombardiers. */
+  mortars?: BombardierGroup;
   stinkbugs?: StinkbugGroup;
   /** The nests and their wasps. */
   wasps?: WaspGroup;
@@ -70,6 +72,7 @@ export const GROUP_OF = {
   beetle: "beetles",
   chafer: "chafers",
   bombardier: "bombardiers",
+  mortar: "mortars",
   stinkbug: "stinkbugs",
   nest: "wasps",
   wasp: "wasps",
@@ -122,6 +125,7 @@ export const ENEMY_CHOICES = [
   "beetles",
   "chafers",
   "bombardiers",
+  "mortars",
   "stinkbugs",
   "wasps",
   "hornets",
@@ -150,6 +154,7 @@ export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
   beetles: ["beetle"],
   chafers: ["chafer"],
   bombardiers: ["bombardier"],
+  mortars: ["mortar"],
   stinkbugs: ["stinkbug"],
   wasps: ["wasp", "nest"],
   hornets: ["hornet"],
@@ -212,6 +217,8 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   chafers: { chafers: { count: 7, top: 260 } },
   // 4 bombardier beetles in a row.
   bombardiers: { bombardiers: { count: 4, top: 300 } },
+  // 4 mortar beetles in a row.
+  mortars: { mortars: { count: 4, top: 300 } },
   // 4 stink bugs over the field.
   stinkbugs: { stinkbugs: { count: 4, top: 270 } },
   // One wasp nest at the top, and 4 wasps that fly in at the start. The nest makes more wasps until it breaks.

@@ -64,6 +64,7 @@ const ENGLISH = {
     beetles: "Rhino Beetles",
     chafers: "Rose Chafers",
     bombardiers: "Bombardiers",
+    mortars: "Mortar Beetles",
     stinkbugs: "Stink Bugs",
     wasps: "Wasps",
     hornets: "Hornets",
@@ -111,6 +112,7 @@ const ENGLISH = {
     beetle: "Rhino Beetle",
     chafer: "Rose Chafer",
     bombardier: "Bombardier Beetle",
+    mortar: "Mortar Beetle",
     stinkbug: "Stink Bug",
     wasp: "Wasp",
     nest: "Wasp Nest",
@@ -155,6 +157,8 @@ const ENGLISH = {
     chafer:
       "Its shining green shell is a mirror: the beam of the burning glass glances off it. Under it, watch out: it folds its wings and drops like a stone.",
     bombardier: "Turns its back to Seven and shoots a fan of three hot drops, with a bang.",
+    mortar:
+      "An iron barrel on its back. It lobs a hot bubble high to the place where you were. A ring on the ground shows it: there, the bubble bursts into a ring of drops.",
     stinkbug:
       "Pumps itself up and lobs stink bombs at Seven. Its clouds stay. Even dead, it leaves a big cloud.",
     wasp: "Swarms around its nest. It buzzes, then hunts Seven on a curve. A hook to the side makes it fly past.",
@@ -330,6 +334,7 @@ const GERMAN: Texts = {
     beetles: "Nashornkäfer",
     chafers: "Rosenkäfer",
     bombardiers: "Bombardierkäfer",
+    mortars: "Mörserkäfer",
     stinkbugs: "Stinkwanzen",
     wasps: "Wespen",
     hornets: "Hornissen",
@@ -374,6 +379,7 @@ const GERMAN: Texts = {
     beetle: "Nashornkäfer",
     chafer: "Rosenkäfer",
     bombardier: "Bombardierkäfer",
+    mortar: "Mörserkäfer",
     stinkbug: "Stinkwanze",
     wasp: "Wespe",
     nest: "Wespennest",
@@ -419,6 +425,8 @@ const GERMAN: Texts = {
       "Sein glänzender grüner Panzer ist ein Spiegel: Der Strahl des Brennglases prallt ab. Pass auf, wenn du unter ihm bist: Er klappt die Flügel zu und fällt wie ein Stein.",
     bombardier:
       "Dreht Seven den Rücken zu und schießt mit einem Knall einen Fächer aus drei heißen Tropfen.",
+    mortar:
+      "Ein eisernes Rohr auf dem Rücken. Er schießt eine heiße Blase hoch dorthin, wo du warst. Ein Ring am Boden zeigt die Stelle: Dort platzt die Blase in einen Ring aus Tropfen.",
     stinkbug:
       "Pumpt sich auf und wirft Stinkbomben auf Seven. Ihre Wolken bleiben. Noch tot hinterlässt sie eine große Wolke.",
     wasp: "Schwärmt um ihr Nest. Sie summt und jagt Seven dann im Bogen. Ein Haken zur Seite lässt sie vorbeifliegen.",

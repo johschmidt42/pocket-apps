@@ -525,6 +525,66 @@ const bombardier = (
   </>
 );
 
+/**
+ * The mortar beetle: the shape of the bombardier in olive and dark red, with a wide iron barrel at the end of its back
+ * part, and a pink bubble that flies out of it.
+ */
+const mortar = (
+  <>
+    {both(
+      <>
+        {limb("M17.5 4 Q15 1.5 12 2", "#a8502a", 1.2)}
+        {limb("M15 16 L9.5 13 L7 15", "#a8502a", 1.5)}
+        {limb("M14 22 L8 23.5 L6 27.5", "#a8502a", 1.5)}
+        {limb("M15 26.5 L11 31 L11 34.5", "#a8502a", 1.5)}
+      </>,
+    )}
+    <rect
+      x="15"
+      y="29"
+      width="10"
+      height="7"
+      rx="1"
+      fill="#3b3530"
+      stroke={OUTLINE}
+      strokeWidth="1.4"
+    />
+    <rect
+      x="14"
+      y="34.5"
+      width="12"
+      height="3"
+      rx="1.2"
+      fill="#6e655c"
+      stroke={OUTLINE}
+      strokeWidth="1.1"
+    />
+    <path
+      d="M12.6 18.5 L27.4 18.5 L27 26.5 Q20 34 13 26.5 Z"
+      fill="#33401f"
+      stroke={OUTLINE}
+      strokeWidth="1.7"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M20 18.5 L20 30.5 M16.3 19.5 L16.3 28 M23.7 19.5 L23.7 28"
+      stroke="#8a5a2a"
+      strokeWidth="1.3"
+    />
+    <path
+      d="M13.5 11.5 L26.5 11.5 L27.8 18.6 L12.2 18.6 Z"
+      fill="#9a3418"
+      stroke={OUTLINE}
+      strokeWidth="1.6"
+      strokeLinejoin="round"
+    />
+    <circle cx="20" cy="7.6" r="5" fill="#9a3418" stroke={OUTLINE} strokeWidth="1.6" />
+    {both(eye(17.8, 7.4, 2.1))}
+    <circle cx="32" cy="34" r="4" fill="#ff2e88" stroke={OUTLINE} strokeWidth="1.1" />
+    <circle cx="31" cy="33" r="1.2" fill="#ffe3f0" />
+  </>
+);
+
 /** The stink bug: the shape of a shield in ochre, with dark specks, the light triangle, small red eyes and long feelers. */
 const stinkbug = (
   <>
@@ -891,6 +951,7 @@ export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   beetles: beetle,
   chafers: chafer,
   bombardiers: bombardier,
+  mortars: mortar,
   stinkbugs: stinkbug,
   wasps: wasp,
   hornets: hornet,

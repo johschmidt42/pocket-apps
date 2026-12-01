@@ -343,6 +343,22 @@ test.each(WEAPON_SEEDS)(
 );
 
 test.each(WEAPON_SEEDS)(
+  "the bot wins against the mortar beetles with $weapon (seed $seed): it gets out of the rings",
+  ({ weapon, seed }) => {
+    const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.mortars);
+    expect(state.over).toBe("won");
+    expect(state.player.spots).toBeGreaterThanOrEqual(4);
+    expect(seconds).toBeGreaterThan(8);
+    expect(seconds).toBeLessThan(120);
+  },
+);
+
+test("a player that does nothing loses against the mortar beetles: their bubbles burst on him", () => {
+  const { state } = play(1, () => NO_INPUT, 120, "seeds", WAVES.mortars);
+  expect(state.over).toBe("lost");
+});
+
+test.each(WEAPON_SEEDS)(
   "the bot wins against all enemies with $weapon (seed $seed)",
   ({ weapon, seed }) => {
     const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.all);

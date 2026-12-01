@@ -19,6 +19,7 @@ export const ENEMY_KINDS = [
   "beetle",
   "chafer",
   "bombardier",
+  "mortar",
   "stinkbug",
   "nest",
   "wasp",
@@ -571,6 +572,30 @@ export const BOMBARDIER = {
   dropRadius: 11,
 };
 
+/**
+ * The mortar beetle ("Mörserkäfer"), a variant of the bombardier beetle: it floats in a row, turns its back to Seven
+ * and aims as the bombardier does (the same numbers). Its shot is a big hot bubble that flies high, in an arc, to the
+ * place where Seven was. A ring on the ground marks that place. There, the bubble bursts into a ring of drops that fly
+ * out to all sides. All lengths are in field units, all times in seconds.
+ */
+export const MORTAR = {
+  radius: 22,
+  /** 7 stones at level 1: a little tougher than the bombardier (48). */
+  hitPoints: 56,
+  /** Each mortar beetle shoots about once in this time: the beetles of the row shoot in turn. */
+  shotEverySeconds: 4.4,
+  /** The bubble flies this long. In this time, the player gets out of the ring. */
+  shellSeconds: 1.4,
+  /** The radius of the bubble in its flight. It flies high: it hurts nobody before its burst. */
+  shellRadius: 13,
+  /** The burst: this many drops, at this speed, with this radius. */
+  burstDrops: 8,
+  dropSpeed: 250,
+  dropRadius: 10,
+  /** The ring on the ground shows this radius: the bot keeps out of it too. */
+  markRadius: 70,
+};
+
 /** The stink bugs in a wave. They fly in from the top edge and cruise over the field. */
 export type StinkbugGroup = {
   count: number;
@@ -1048,6 +1073,7 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   beetle: BEETLE,
   chafer: CHAFER,
   bombardier: BOMBARDIER,
+  mortar: MORTAR,
   stinkbug: STINKBUG,
   nest: NEST,
   wasp: WASP,

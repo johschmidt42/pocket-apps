@@ -464,7 +464,12 @@ export function createEffects(seed: number): Effects {
             particles.burst(player.x, player.y, LEVEL_SPARKS);
             break;
           case "bombard":
+          case "mortar-shot":
             particles.burst(event.x, event.y, BANG);
+            trauma += TRAUMA.bang;
+            break;
+          case "mortar-burst":
+            particles.burst(event.x, event.y, { ...BANG, count: BANG.count + 8 });
             trauma += TRAUMA.bang;
             break;
           case "armor-broke": {

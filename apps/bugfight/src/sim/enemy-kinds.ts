@@ -89,13 +89,14 @@ import {
   moveSpiderling,
   releaseSac,
 } from "./mothers.ts";
+import { addMortars, firstMortarAttack, moveMortar, startMortarAttacks } from "./mortars.ts";
 import { addArgiopes, firstArgiopeAttack, moveArgiope, startArgiopeAttacks } from "./argiopes.ts";
 import { dropWeb } from "./webs.ts";
 
 /**
  * The sim logic of each kind of enemy, in one record. Each kind has its own file with its start, its moves and its
  * attacks: `ants.ts`, `fireants.ts`, `leafcutters.ts`, `mosquitoes.ts`, `anopheles.ts`, `fireflies.ts`, `glowworms.ts`,
- * `caterpillars.ts`, `peacocks.ts`, `earwigs.ts`, `beetles.ts`, `bombardiers.ts`, `stinkbugs.ts`, `wasps.ts` (the wasps
+ * `caterpillars.ts`, `peacocks.ts`, `earwigs.ts`, `beetles.ts`, `bombardiers.ts`, `mortars.ts`, `stinkbugs.ts`, `wasps.ts` (the wasps
  * and their nests), `weavers.ts` (the orb weavers; their webs are in `webs.ts`), `argiopes.ts` and `mothers.ts`. The
  * record connects them to the parts of the sim that all enemies share: `enemies.ts` (the start and the moves),
  * `hits.ts` and `bot.ts`.
@@ -400,6 +401,15 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     // A bombardier floats high and shoots far: the short gas does not reach it.
     botWeapon: () => "primary",
   },
+  // The mortar beetle floats and aims as the bombardier does (see `mortars.ts`). It lobs a hot bubble.
+  mortar: {
+    ...PLAIN,
+    add: addMortars,
+    move: moveMortar,
+    startAttacks: startMortarAttacks,
+    // It floats high, as the bombardier: the short gas does not reach it.
+    botWeapon: () => "primary",
+  },
   stinkbug: {
     ...PLAIN,
     add: addStinkbugs,
@@ -524,6 +534,7 @@ export function simOf<K extends EnemyKindName>(kind: K): EnemyKindSim<K> {
 export function firstAttacks(): Attacks {
   return {
     mosquito: firstMosquitoAttack(),
+    mortar: firstMortarAttack(),
     anopheles: firstAnophelesAttack(),
     glowworm: firstGlowwormCall(),
     earwig: firstEarwigAttack(),

@@ -12,7 +12,7 @@ import type {
   ShaderMaterial,
 } from "three";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { BEETLE, LEAF, NEST, WEAVER, type EnemyKindName } from "../content/enemies.ts";
+import { BEETLE, LEAF, MORTAR, NEST, WEAVER, type EnemyKindName } from "../content/enemies.ts";
 import type { SceneName } from "../content/scenes.ts";
 import { WAVES } from "../content/waves.ts";
 import { createBot } from "../sim/bot.ts";
@@ -953,6 +953,36 @@ describe("the picture of the game", () => {
     state.leaves = [];
     show(view, state, 1 / 60);
     expect(leaves.count).toBe(0);
+    view.dispose();
+  });
+
+  it("draws the bubble of a mortar beetle larger in the middle of its flight, and a ring at its target", () => {
+    const { view, scene } = createView();
+    const state = createState(1, WAVES.mortars);
+    const shell = (age: number) => ({
+      x: 0,
+      y: 0,
+      prevX: 0,
+      prevY: 0,
+      startX: 0,
+      startY: 300,
+      targetX: 100,
+      targetY: -200,
+      age,
+    });
+    state.shells = [shell(1), shell(Math.round(MORTAR.shellSeconds * 60))];
+    show(view, state, 1 / 60);
+    const shells = scene.getObjectByName("shells")!;
+    const visible = shells.children.filter((child) => child.visible);
+    // A ring and a ball for each bubble.
+    expect(visible).toHaveLength(4);
+    const balls = visible.filter((child) => child.children.length > 0).map((ball) => ball.scale.x);
+    expect(balls[1]).toBeGreaterThan(balls[0]!);
+    const rings = visible.filter((child) => child.children.length === 0);
+    expect(rings[0]!.position.x).toBe(100);
+    state.shells = [];
+    show(view, state, 1 / 60);
+    expect(shells.children.filter((child) => child.visible)).toHaveLength(0);
     view.dispose();
   });
 
