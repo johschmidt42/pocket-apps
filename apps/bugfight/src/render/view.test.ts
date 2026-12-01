@@ -309,6 +309,30 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
+  it("moves the four layers of the autumn garden down, and paints them on the CPU", () => {
+    const { getContext } = fakeCanvas();
+    const { view, scene } = createView("autumn");
+    const layers = sceneLayers(scene);
+    expect(layers).toHaveLength(4);
+    for (const layer of layers) {
+      expect(layer.position.z).toBeLessThan(0);
+      expect(layer.material.uniforms.map!.value).toHaveProperty("generateMipmaps", false);
+    }
+    const onCpu = getContext.mock.calls.filter(
+      ([kind, options]) =>
+        kind === "2d" && JSON.stringify(options) === '{"willReadFrequently":true}',
+    );
+    expect(onCpu.length).toBeGreaterThanOrEqual(4);
+    // The earth lies under a thin layer of leaves: a little slower than the lawn.
+    view.update(createState(), { seconds: 2, alpha: 1, events: [], hitAreas: false });
+    const [earth, leaves, twigs, falling] = layers.map(movedDown);
+    expect(earth).toBeCloseTo(56, 6);
+    expect(leaves).toBeCloseTo(100, 6);
+    expect(twigs).toBeCloseTo(170, 6);
+    expect(falling).toBeCloseTo(380, 6);
+    view.dispose();
+  });
+
   it("moves the four layers of the garden at night down, and paints them on the CPU", () => {
     const { getContext } = fakeCanvas();
     const { view, scene } = createView("night");
@@ -334,7 +358,7 @@ describe("the picture of the game", () => {
   });
 
   it("lights the figures with the sun in each scene of the day, and with the moon and the lantern at night", () => {
-    for (const day of ["garden", "pond", "sunflowers"] as const) {
+    for (const day of ["garden", "pond", "sunflowers", "autumn"] as const) {
       const { view, scene } = createView(day);
       const lights = lightsOf(scene);
       // Exactly the light that the game had before it had a night: one white sun and white light from all sides.

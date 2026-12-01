@@ -6,7 +6,7 @@ import { MENU_ITEM, MENU_LABEL } from "./choice-style.ts";
 
 /**
  * The grid of the items. A long list gets more rows, not a wider panel. With 2, 3, 4, 5 or 8 columns, all items have
- * the same width. With "4-fit", each item is as wide as its name, plus an equal part of the room that is left: four
+ * the same width. With "5-fit", each item is as wide as its name, plus an equal part of the room that is left: five
  * names of different lengths fit in one row.
  */
 const COLUMNS = {
@@ -15,7 +15,7 @@ const COLUMNS = {
   4: "grid-cols-4",
   5: "grid-cols-5",
   8: "grid-cols-8",
-  "4-fit": "grid-cols-[repeat(4,auto)]",
+  "5-fit": "grid-cols-[repeat(5,auto)]",
 } as const;
 
 /**
@@ -54,7 +54,10 @@ export function MenuChoice<Choice extends string>({
    * Else the icon is in the line, left of the name.
    */
   iconsAbove?: boolean;
-  /** With the icons over the names: true for an even smaller name, for a row with more narrow items. */
+  /**
+   * True for a smaller name, for a row with more narrow items. With the icons over the names, the name is even smaller.
+   * With the icon in the line, the icon, the name and the room around them are smaller.
+   */
   smallNames?: boolean;
   /**
    * True to show only the icons, in a dense grid: for a long list (the enemies). The name of the item that is on shows
@@ -122,7 +125,9 @@ export function MenuChoice<Choice extends string>({
                 ? "px-[0.2cqw] py-[0.25cqw]"
                 : iconsAbove
                   ? "flex-col gap-[0.1cqw] px-[0.2cqw] py-[0.2cqw]"
-                  : "gap-[0.45cqw] py-[0.45cqw] text-[1.35cqw]",
+                  : smallNames
+                    ? "gap-[0.35cqw] px-[0.6cqw] py-[0.45cqw] text-[1.15cqw]"
+                    : "gap-[0.45cqw] py-[0.45cqw] text-[1.35cqw]",
               iconsAbove && (smallNames ? "text-[0.95cqw]" : "text-[1.05cqw]"),
               // After the size of the text: a later size removes the line height.
               iconsAbove && "leading-[1.1]",
@@ -139,7 +144,9 @@ export function MenuChoice<Choice extends string>({
                     ? "size-[3cqw]"
                     : iconsAbove
                       ? "size-[2.8cqw]"
-                      : "-my-[0.2cqw] size-[2.2cqw]"
+                      : smallNames
+                        ? "-my-[0.2cqw] size-[1.9cqw]"
+                        : "-my-[0.2cqw] size-[2.2cqw]"
                 }
               >
                 {icons[choice]}

@@ -27,7 +27,7 @@ function renderSetup(texts: Texts) {
 
 /** The names of the items of each choice on the setup screen, in English. */
 const CHOICES = {
-  Location: ["Garden", "Pond", "Sunflowers", "Night"],
+  Location: ["Garden", "Pond", "Sunflowers", "Autumn", "Night"],
   Weapon: ["Burning Glass", "Seed Spitter", "Dandelion"],
   Special: ["Chestnut Rocket", "Silk Bomb"],
   Enemies: [
@@ -73,6 +73,7 @@ it("shows an icon in each item of each choice, and the name stays the name of th
 it("keeps the German names as the names of the items", () => {
   renderSetup(TEXTS.de);
   expect(screen.getByRole("radio", { name: "Nacht" })).toBeChecked();
+  expect(screen.getByRole("radio", { name: "Herbst" })).not.toBeChecked();
   expect(screen.getByRole("radio", { name: "Brennglas" })).toBeChecked();
   expect(screen.getByRole("radio", { name: "Seidenbombe" })).toBeChecked();
   expect(screen.getByRole("radio", { name: "Bombardierkäfer" })).toBeInTheDocument();

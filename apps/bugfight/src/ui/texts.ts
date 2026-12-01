@@ -216,6 +216,7 @@ const ENGLISH = {
     garden: "Garden",
     pond: "Pond",
     sunflowers: "Sunflowers",
+    autumn: "Autumn",
     night: "Night",
   } satisfies Record<SceneName, string>,
   controls:
@@ -463,6 +464,7 @@ const GERMAN: Texts = {
     garden: "Garten",
     pond: "Teich",
     sunflowers: "Sonnenblumen",
+    autumn: "Herbst",
     night: "Nacht",
   },
   controls:
