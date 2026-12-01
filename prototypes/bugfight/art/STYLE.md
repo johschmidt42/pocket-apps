@@ -19,6 +19,13 @@ The key frame has darker and duller colors than we want. The colors of `place-co
 
 Only the garden has references now. Each new location gets its own color reference in its first round: a picture of the place without characters.
 
+## Image files and Git
+
+- The originals in full size stay in the Flow project. For a backup, use Google Drive, not Git.
+- Git holds only small copies: reference pictures as JPG, 1600 pixels wide (`sips -Z 1600 -s formatOptions 82 <file>`).
+- Pictures in the game are smaller again: WebP with about 80 to 150 KB, at the size on the screen. They go into the one HTML file of the app.
+- Do not use Git LFS. The files are small, and LFS needs setup in each clone, each worktree and the CI. Check LFS again only if this folder grows past about 100 MB.
+
 ## The style in one sentence
 
 The characters and near objects have bold, chunky shapes with crisp outlines. The light and the depth are soft and painterly. The examples are the shapes of "SteamWorld Dig 2" and the light of "Ori and the Will of the Wisps". Do not name these games in a prompt: the model can copy too closely, or Google can refuse the prompt. Describe the features.
