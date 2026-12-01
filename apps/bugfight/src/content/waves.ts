@@ -24,6 +24,8 @@ export type Wave = {
   /** The block of carpenter ants: a block as the one of the flying ants. */
   carpenters?: AntGroup;
   mosquitoes?: MosquitoGroup;
+  /** The squads of malaria mosquitoes: squads as the ones of the mosquitoes. */
+  anopheles?: MosquitoGroup;
   fireflies?: FireflyGroup;
   caterpillars?: CaterpillarGroup;
   /** The caterpillars of the peacock butterfly: they come one after the other, as the caterpillars do. */
@@ -45,6 +47,7 @@ export const GROUP_OF = {
   ant: "ants",
   carpenter: "carpenters",
   mosquito: "mosquitoes",
+  anopheles: "anopheles",
   firefly: "fireflies",
   caterpillar: "caterpillars",
   peacock: "peacocks",
@@ -89,6 +92,7 @@ export const ENEMY_CHOICES = [
   "ants",
   "carpenters",
   "mosquitoes",
+  "anopheles",
   "fireflies",
   "caterpillars",
   "peacocks",
@@ -111,6 +115,7 @@ export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
   ants: ["ant"],
   carpenters: ["carpenter"],
   mosquitoes: ["mosquito"],
+  anopheles: ["anopheles"],
   fireflies: ["firefly"],
   caterpillars: ["caterpillar"],
   peacocks: ["peacock"],
@@ -144,6 +149,8 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   },
   // 16 mosquitoes in 4 squads.
   mosquitoes: { mosquitoes: { squads: 4, top: 300 } },
+  // 16 malaria mosquitoes in 4 squads. Each sting has a kink.
+  anopheles: { anopheles: { squads: 4, top: 300 } },
   // A swarm of 16 fireflies in two loose rows.
   fireflies: { fireflies: { count: 16, top: 330 } },
   // 14 caterpillars, one after the other.

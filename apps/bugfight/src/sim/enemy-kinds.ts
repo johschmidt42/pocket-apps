@@ -26,6 +26,12 @@ import {
 } from "./bombardiers.ts";
 import { addCaterpillars, fuseIsOver, moveCaterpillar } from "./caterpillars.ts";
 import { addPeacocks, PEACOCK_DISTANCE, shootSpines } from "./peacocks.ts";
+import {
+  addAnopheles,
+  firstAnophelesAttack,
+  moveAnopheles,
+  startAnophelesAttacks,
+} from "./anopheles.ts";
 import { addFireflies, moveFirefly, startFireflyVolley, stumble } from "./fireflies.ts";
 import { addProcessionaries, moveProcessionary, passTheHead } from "./processionaries.ts";
 import {
@@ -69,7 +75,7 @@ import { dropWeb } from "./webs.ts";
 
 /**
  * The sim logic of each kind of enemy, in one record. Each kind has its own file with its start, its moves and its
- * attacks: `ants.ts`, `mosquitoes.ts`, `fireflies.ts`, `caterpillars.ts`, `peacocks.ts`, `earwigs.ts`, `beetles.ts`, `bombardiers.ts`, `stinkbugs.ts`,
+ * attacks: `ants.ts`, `mosquitoes.ts`, `anopheles.ts`, `fireflies.ts`, `caterpillars.ts`, `peacocks.ts`, `earwigs.ts`, `beetles.ts`, `bombardiers.ts`, `stinkbugs.ts`,
  * `wasps.ts` (the wasps and their nests) and `weavers.ts` (the orb weavers; their webs are in `webs.ts`). The record
  * connects them to the parts of the sim that all enemies share: `enemies.ts` (the start and the moves), `hits.ts` and
  * `bot.ts`.
@@ -211,6 +217,22 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     add: addMosquitoes,
     move: moveMosquito,
     startAttacks: startMosquitoAttacks,
+    botWeapon: () => "own",
+  },
+  // The malaria mosquito flies in squads as the mosquito does (see `anopheles.ts`).
+  anopheles: {
+    ...PLAIN,
+    // It blinks, then it dives in a straight line, blinks again and dives in a new straight line.
+    inLine: (mosquito) =>
+      mosquito.state === "warning" ||
+      mosquito.state === "diving" ||
+      mosquito.state === "kinking" ||
+      mosquito.state === "plunging"
+        ? mosquito
+        : null,
+    add: addAnopheles,
+    move: moveAnopheles,
+    startAttacks: startAnophelesAttacks,
     botWeapon: () => "own",
   },
   // The fireflies blink in rhythms that drift together, and spit a volley when all are in the rhythm (see
@@ -403,6 +425,7 @@ export function simOf<K extends EnemyKindName>(kind: K): EnemyKindSim<K> {
 export function firstAttacks(): Attacks {
   return {
     mosquito: firstMosquitoAttack(),
+    anopheles: firstAnophelesAttack(),
     earwig: firstEarwigAttack(),
     beetle: firstBeetleAttack(),
     bombardier: firstBombardierAttack(),

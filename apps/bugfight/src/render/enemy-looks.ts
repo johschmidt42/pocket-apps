@@ -1,6 +1,7 @@
 import { Color } from "three";
 import { NEST, type EnemyKindName } from "../content/enemies.ts";
 import { ant } from "../models/ant.ts";
+import { anopheles } from "../models/anopheles.ts";
 import { beetle } from "../models/beetle.ts";
 import { bombardier } from "../models/bombardier.ts";
 import { carpenter } from "../models/carpenter.ts";
@@ -134,6 +135,28 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     splinters: {
       ...SPLINTERS,
       colors: [new Color("#2a3142"), new Color("#eef0e6"), new Color("#15151c")],
+    },
+  },
+  anopheles: {
+    figure: anopheles,
+    motion: byState({
+      waiting: "hover",
+      entering: "hover",
+      hovering: "hover",
+      aiming: "aim",
+      warning: "warn",
+      diving: "dive",
+      kinking: "warn",
+      plunging: "dive",
+      returning: "hover",
+    }),
+    attackMotions: ["aim", "warn", "dive"],
+    input: null,
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: lineOf(enemy) !== null }),
+    // Brown, as its body and its wings.
+    splinters: {
+      ...SPLINTERS,
+      colors: [new Color("#5b4636"), new Color("#f1e9da"), new Color("#3a2a20")],
     },
   },
   caterpillar: {

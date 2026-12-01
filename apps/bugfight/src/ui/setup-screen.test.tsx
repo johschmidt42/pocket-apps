@@ -33,6 +33,7 @@ const CHOICES = {
     "Ants",
     "Carpenter Ants",
     "Mosquitoes",
+    "Malaria Mosquitoes",
     "Fireflies",
     "Caterpillars",
     "Peacock Larvae",

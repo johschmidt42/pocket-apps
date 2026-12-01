@@ -52,6 +52,7 @@ const ENGLISH = {
     ants: "Ants",
     carpenters: "Carpenter Ants",
     mosquitoes: "Mosquitoes",
+    anopheles: "Malaria Mosquitoes",
     fireflies: "Fireflies",
     caterpillars: "Caterpillars",
     peacocks: "Peacock Larvae",
@@ -92,6 +93,7 @@ const ENGLISH = {
     ant: "Flying Ant",
     carpenter: "Carpenter Ant",
     mosquito: "Tiger Mosquito",
+    anopheles: "Malaria Mosquito",
     firefly: "Firefly",
     caterpillar: "Caterpillar",
     peacock: "Peacock Caterpillar",
@@ -116,6 +118,8 @@ const ENGLISH = {
     carpenter:
       "Black, big and very tough. It spits as the flying ant. Hit it, and it opens its jaws and dives straight at Seven.",
     mosquito: "Aims at Seven in a squad, blinks, and stings in a straight line.",
+    anopheles:
+      "Brown, with spotted wings and two long feelers beside its sting. Its sting has a kink: after a short dive, it turns to you again, blinks and dives on.",
     caterpillar: "Drifts down on a silk thread. Near Seven, it swells, blinks and bursts.",
     firefly:
       "Blinks in its own rhythm and spits at the peak of a flash. The swarm slowly finds one rhythm: then all flash together and spit a volley. A hit throws a firefly out of the rhythm.",
@@ -279,6 +283,7 @@ const GERMAN: Texts = {
     ants: "Ameisen",
     carpenters: "Rossameisen",
     mosquitoes: "Mücken",
+    anopheles: "Malariamücken",
     fireflies: "Glühwürmchen",
     caterpillars: "Raupen",
     peacocks: "Pfauenraupen",
@@ -316,6 +321,7 @@ const GERMAN: Texts = {
     ant: "Flugameise",
     carpenter: "Rossameise",
     mosquito: "Tigermücke",
+    anopheles: "Malariamücke",
     firefly: "Glühwürmchen",
     caterpillar: "Raupe",
     peacock: "Tagpfauenaugen-Raupe",
@@ -339,6 +345,8 @@ const GERMAN: Texts = {
     carpenter:
       "Schwarz, groß und sehr zäh. Sie spuckt wie die Flugameise. Triff sie, und sie öffnet ihre Kiefer und stürzt sich direkt auf Seven.",
     mosquito: "Zielt im Trupp auf Seven, blinkt und sticht in gerader Linie zu.",
+    anopheles:
+      "Braun, mit gefleckten Flügeln und zwei langen Tastern neben dem Stachel. Ihr Stich hat einen Knick: Nach einem kurzen Sturz dreht sie sich wieder zu dir, blinkt und sticht weiter.",
     caterpillar:
       "Schwebt an einem Seidenfaden herab. Nahe bei Seven schwillt sie an, blinkt und platzt.",
     firefly:

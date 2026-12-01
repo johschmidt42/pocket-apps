@@ -139,38 +139,75 @@ const carpenter = antIcon(
 );
 
 /** The tiger mosquito from above: dark with white stripes, narrow wings, long legs and the light sting forward. */
-const mosquito = (
-  <>
-    {both(
-      <>
-        {limb("M18 15 L11 9 L6.5 3.5", "#c9cfdb", 1.2)}
-        {limb("M17.5 17 L9 18.5 L3.5 23", "#c9cfdb", 1.2)}
-        {limb("M18 19 L12 26 L9.5 36", "#c9cfdb", 1.2)}
-        <ellipse
-          cx="12.5"
-          cy="24"
-          rx="3"
-          ry="8.5"
-          transform="rotate(32 12.5 24)"
-          fill="#dfe8f2"
-          fillOpacity="0.85"
-          stroke={OUTLINE}
-          strokeWidth="1.2"
-        />
-      </>,
-    )}
-    {limb("M20 6 L20 0.8", "#d4dae4", 1.5)}
-    <ellipse cx="20" cy="28" rx="3.6" ry="9.5" fill="#2a3142" stroke={OUTLINE} strokeWidth="1.6" />
-    <path
-      d="M17 23 L23 23 M16.6 26.5 L23.4 26.5 M16.8 30 L23.2 30 M17.4 33.5 L22.6 33.5"
-      stroke="#eef0e6"
-      strokeWidth="1.5"
-    />
-    <circle cx="20" cy="16.5" r="4.6" fill="#2a3142" stroke={OUTLINE} strokeWidth="1.6" />
-    <path d="M20 13.5 L20 19.5" stroke="#eef0e6" strokeWidth="1.5" />
-    <circle cx="20" cy="9" r="4" fill="#2a3142" stroke={OUTLINE} strokeWidth="1.6" />
-    {both(eye(18.3, 8.8, 2))}
-  </>
+/** The colors of a mosquito icon: the tiger mosquito and the malaria mosquito share the shape. */
+type MosquitoColors = { body: string; stripe: string; wing: string; legs: string; sting: string };
+
+/** A mosquito from above: thin legs, long wings, a striped body, a round head and its sting. `marks` go on top. */
+function mosquitoIcon(colors: MosquitoColors, marks: ReactNode = null): ReactNode {
+  return (
+    <>
+      {both(
+        <>
+          {limb("M18 15 L11 9 L6.5 3.5", colors.legs, 1.2)}
+          {limb("M17.5 17 L9 18.5 L3.5 23", colors.legs, 1.2)}
+          {limb("M18 19 L12 26 L9.5 36", colors.legs, 1.2)}
+          <ellipse
+            cx="12.5"
+            cy="24"
+            rx="3"
+            ry="8.5"
+            transform="rotate(32 12.5 24)"
+            fill={colors.wing}
+            fillOpacity="0.85"
+            stroke={OUTLINE}
+            strokeWidth="1.2"
+          />
+        </>,
+      )}
+      {limb("M20 6 L20 0.8", colors.sting, 1.5)}
+      <ellipse
+        cx="20"
+        cy="28"
+        rx="3.6"
+        ry="9.5"
+        fill={colors.body}
+        stroke={OUTLINE}
+        strokeWidth="1.6"
+      />
+      <path
+        d="M17 23 L23 23 M16.6 26.5 L23.4 26.5 M16.8 30 L23.2 30 M17.4 33.5 L22.6 33.5"
+        stroke={colors.stripe}
+        strokeWidth="1.5"
+      />
+      <circle cx="20" cy="16.5" r="4.6" fill={colors.body} stroke={OUTLINE} strokeWidth="1.6" />
+      <path d="M20 13.5 L20 19.5" stroke={colors.stripe} strokeWidth="1.5" />
+      <circle cx="20" cy="9" r="4" fill={colors.body} stroke={OUTLINE} strokeWidth="1.6" />
+      {both(eye(18.3, 8.8, 2))}
+      {marks}
+    </>
+  );
+}
+
+/** The tiger mosquito: dark, with white stripes. */
+const mosquito = mosquitoIcon({
+  body: "#2a3142",
+  stripe: "#eef0e6",
+  wing: "#dfe8f2",
+  legs: "#c9cfdb",
+  sting: "#d4dae4",
+});
+
+/** The malaria mosquito: brown, dark spots on its wings, and two feelers beside its sting. */
+const anopheles = mosquitoIcon(
+  { body: "#5b4636", stripe: "#77604c", wing: "#f1e9da", legs: "#b9a48c", sting: "#e8d9c4" },
+  both(
+    <>
+      {limb("M18.6 6 L17.4 1", "#4a382b", 1.1)}
+      <circle cx="13.9" cy="19" r="1.3" fill="#3a2a20" />
+      <circle cx="11.2" cy="23.2" r="1.3" fill="#3a2a20" />
+      <circle cx="8.6" cy="27.5" r="1.3" fill="#3a2a20" />
+    </>,
+  ),
 );
 
 /** The segments of the caterpillar from its tail up to its head: the place, the size and the side of its spot. */
@@ -718,6 +755,7 @@ export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   ants: ant,
   carpenters: carpenter,
   mosquitoes: mosquito,
+  anopheles,
   fireflies: firefly,
   caterpillars: caterpillar,
   peacocks: peacock,

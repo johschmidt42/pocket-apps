@@ -344,6 +344,17 @@ export type Mosquito = EnemyBase & {
   aimY: number;
 };
 
+/**
+ * A malaria mosquito: a variant of the mosquito, in squads as the mosquitoes. Its sting has a kink. See `anopheles.ts`.
+ * - "diving": the first dive, for a short time.
+ * - "kinking": it holds still, turns to Seven and blinks. Its new direction is fixed.
+ * - "plunging": the second dive, until it is out of the field.
+ */
+export type Anopheles = Omit<Mosquito, "kind" | "state"> & {
+  kind: "anopheles";
+  state: Mosquito["state"] | "kinking" | "plunging";
+};
+
 /** A firefly in its swarm. It blinks in its own rhythm, and the rhythms of the swarm drift together. */
 export type Firefly = EnemyBase & {
   kind: "firefly";
@@ -662,6 +673,7 @@ export type Enemy =
   | Ant
   | Carpenter
   | Mosquito
+  | Anopheles
   | Firefly
   | Caterpillar
   | Peacock
@@ -683,6 +695,8 @@ export type Enemy =
 export type Attacks = {
   /** After `ticks`, the squad `squad` attacks (or the next squad that can). */
   mosquito: { ticks: number; squad: number };
+  /** The same for the squads of malaria mosquitoes. */
+  anopheles: { ticks: number; squad: number };
   /** After `ticks`, an earwig at the edge `side` attacks (or one at the other edge). */
   earwig: { ticks: number; side: Side };
   /** After `ticks`, the beetle at `slot` attacks (or the next one that can). */

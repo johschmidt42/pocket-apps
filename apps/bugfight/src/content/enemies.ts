@@ -7,6 +7,7 @@ export const ENEMY_KINDS = [
   "ant",
   "carpenter",
   "mosquito",
+  "anopheles",
   "firefly",
   "caterpillar",
   "peacock",
@@ -184,6 +185,25 @@ export const MOSQUITO = {
   floatY: 12,
   /** While it floats, its sting points down and swings this far to each side (radians). */
   swayAngle: 0.3,
+};
+
+/**
+ * The malaria mosquito ("Anopheles"), a variant of the mosquito: brown, with dark spots on its wings and two long feelers
+ * beside its sting. Its squads fly, float, aim and blink as the mosquitoes do (the same numbers). Its sting has a kink:
+ * after a short dive, it stops, turns to Seven again and blinks, then it dives on. A player who gets out of the first
+ * line must get out of the second one too. All times are in seconds.
+ */
+export const ANOPHELES = {
+  radius: 16,
+  /** Three cherry stones. With 12 (two stones, as the mosquito) and 3 squads, the bot won in 10 seconds. */
+  hitPoints: 20,
+  /** The first dive takes this time: about 230 units at the speed of the mosquito. */
+  firstDiveSeconds: 0.2,
+  /** At the kink, it turns to Seven and blinks for this time. Then the second dive comes. */
+  kinkSeconds: 0.3,
+  /** The first attack comes after this time. Then one squad attacks in each `attackEverySeconds`. */
+  firstAttackSeconds: 2.5,
+  attackEverySeconds: 2.5,
 };
 
 /** The swarm of fireflies in a wave. */
@@ -844,6 +864,7 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   ant: ANT,
   carpenter: CARPENTER,
   mosquito: MOSQUITO,
+  anopheles: ANOPHELES,
   firefly: FIREFLY,
   caterpillar: CATERPILLAR,
   peacock: PEACOCK,
