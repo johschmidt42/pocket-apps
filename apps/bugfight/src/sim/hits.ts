@@ -1,7 +1,7 @@
 import { bodyOf, CATERPILLAR, WEAVER } from "../content/enemies.ts";
 import { GAS_HITS_PER_SECOND, MUZZLE_Y, PLAYER } from "../content/tuning.ts";
 import { BURNING_GLASS, DANDELION, lensOf } from "../content/weapons.ts";
-import { fuseIsOver, lightChain } from "./caterpillars.ts";
+import { lightChain } from "./caterpillars.ts";
 import { isWrapped } from "./cocoons.ts";
 import { simOf, type HitBy } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
@@ -240,16 +240,18 @@ export function beamHits(state: GameState, events: SimEvent[]): void {
 }
 
 /**
- * The bursts of the caterpillars. A caterpillar whose fuse is over bursts now. It drops nothing, because no
- * weapon killed it. Each burst hurts all enemies near it. A caterpillar in a burst starts a short fuse:
- * a chain of bursts, one after the other.
+ * The bursts of the caterpillars. A caterpillar whose fuse is over bursts now (`fuseOver` and `onDeath` of its kind:
+ * a caterpillar makes a burst, a caterpillar of the peacock butterfly shoots its spines). It drops nothing, because
+ * no weapon killed it. Each burst hurts all enemies near it. A caterpillar in a burst starts a short fuse: a chain of
+ * bursts, one after the other.
  */
 export function blastHits(state: GameState, events: SimEvent[]): void {
   let kept = 0;
   for (const enemy of state.enemies) {
-    if (enemy.kind === "caterpillar" && fuseIsOver(enemy)) {
+    const sim = simOf(enemy.kind);
+    if (sim.fuseOver?.(enemy) === true) {
       events.push({ type: "enemy-died", id: enemy.id, kind: enemy.kind, x: enemy.x, y: enemy.y });
-      state.blasts.push({ x: enemy.x, y: enemy.y });
+      sim.onDeath?.(state, enemy);
       continue;
     }
     state.enemies[kept] = enemy;
@@ -265,7 +267,7 @@ export function blastHits(state: GameState, events: SimEvent[]): void {
       const inBlast =
         enemy.state !== "waiting" &&
         touch(blast.x, blast.y, enemy.x, enemy.y, CATERPILLAR.blastRadius + targetRadiusOf(enemy));
-      if (inBlast && enemy.kind === "caterpillar") {
+      if (inBlast && (enemy.kind === "caterpillar" || enemy.kind === "peacock")) {
         lightChain(enemy);
       } else if (inBlast && hurt(state, enemy, CATERPILLAR.blastDamage, events)) {
         continue;

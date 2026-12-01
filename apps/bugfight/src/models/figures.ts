@@ -3,6 +3,7 @@ import { beetle } from "./beetle.ts";
 import { bombardier } from "./bombardier.ts";
 import { carpenter } from "./carpenter.ts";
 import { caterpillar } from "./caterpillar.ts";
+import { peacock } from "./peacock.ts";
 import { processionary } from "./processionary.ts";
 import { chafer } from "./chafer.ts";
 import { earwig } from "./earwig.ts";
@@ -29,6 +30,7 @@ export const FIGURES: Figure[] = [
   mosquito,
   firefly,
   caterpillar,
+  peacock,
   processionary,
   earwig,
   beetle,

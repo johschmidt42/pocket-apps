@@ -235,6 +235,22 @@ test("a player that does nothing loses against the fireflies: their drops find h
 });
 
 test.each(WEAPON_SEEDS)(
+  "the bot wins against the peacock caterpillars with $weapon (seed $seed): it keeps away from their rings of spines",
+  ({ weapon, seed }) => {
+    const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.peacocks);
+    expect(state.over).toBe("won");
+    expect(state.player.spots).toBeGreaterThanOrEqual(3);
+    expect(seconds).toBeGreaterThan(15);
+    expect(seconds).toBeLessThan(120);
+  },
+);
+
+test("a player that does nothing loses against the peacock caterpillars: their spines find him", () => {
+  const { state } = play(1, () => NO_INPUT, 120, "seeds", WAVES.peacocks);
+  expect(state.over).toBe("lost");
+});
+
+test.each(WEAPON_SEEDS)(
   "the bot wins against all enemies with $weapon (seed $seed)",
   ({ weapon, seed }) => {
     const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.all);

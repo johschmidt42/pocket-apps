@@ -1,7 +1,10 @@
 import { CATERPILLAR, type CaterpillarGroup } from "../content/enemies.ts";
 import { ABOVE_FIELD, setState, ticksOf } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
-import type { Caterpillar, Enemy, GameState } from "./state.ts";
+import type { Caterpillar, Enemy, GameState, Peacock } from "./state.ts";
+
+/** A caterpillar on a silk thread: the caterpillar or its variant, the caterpillar of the peacock butterfly. */
+export type OnThread = Caterpillar | Peacock;
 
 /** Adds the caterpillars of a wave to the list. They wait over the field and come one after the other. */
 export function addCaterpillars(group: CaterpillarGroup, enemies: Enemy[]): void {
@@ -29,16 +32,17 @@ export function addCaterpillars(group: CaterpillarGroup, enemies: Enemy[]): void
  * The place to the side where a caterpillar comes in. The golden ratio spreads the places over the width
  * of the field: two caterpillars that come one after the other are never near each other.
  */
-function caterpillarX(index: number): number {
+export function caterpillarX(index: number): number {
   const part = (index * 0.618034 + 0.3) % 1;
   return (part - 0.5) * (FIELD.width - 2 * (CATERPILLAR.swayDistance + 60));
 }
 
 /**
  * Moves one caterpillar for one tick. It drifts down and swings. Near Seven, or low in the field, it starts
- * its fuse. A caterpillar whose fuse is over stays in the list: `blastHits()` makes it burst.
+ * its fuse. A caterpillar whose fuse is over stays in the list: `blastHits()` makes it burst. The caterpillar of the
+ * peacock butterfly moves in the same way.
  */
-export function moveCaterpillar(state: GameState, caterpillar: Caterpillar): void {
+export function moveCaterpillar(state: GameState, caterpillar: OnThread): void {
   switch (caterpillar.state) {
     case "waiting":
       if (caterpillar.stateTicks < caterpillar.delayTicks) return;
@@ -64,7 +68,7 @@ export function moveCaterpillar(state: GameState, caterpillar: Caterpillar): voi
 }
 
 /** True if the fuse of a caterpillar is over: it bursts in this tick. */
-export function fuseIsOver(caterpillar: Caterpillar): boolean {
+export function fuseIsOver(caterpillar: OnThread): boolean {
   return caterpillar.state === "fusing" && caterpillar.stateTicks >= caterpillar.fuseTicks;
 }
 
@@ -72,7 +76,7 @@ export function fuseIsOver(caterpillar: Caterpillar): boolean {
 const CHAIN_TICKS = ticksOf(CATERPILLAR.chainSeconds);
 
 /** A burst reaches a caterpillar: its fuse burns for a short time. A fuse that ends sooner stays as it is. */
-export function lightChain(caterpillar: Caterpillar): void {
+export function lightChain(caterpillar: OnThread): void {
   const left =
     caterpillar.state === "fusing" ? caterpillar.fuseTicks - caterpillar.stateTicks : Infinity;
   if (left <= CHAIN_TICKS) return;
@@ -81,6 +85,6 @@ export function lightChain(caterpillar: Caterpillar): void {
 }
 
 /** True if a burst lit the fuse of the caterpillar: its fuse is shorter than the normal fuse. */
-export function isChained(caterpillar: Caterpillar): boolean {
+export function isChained(caterpillar: OnThread): boolean {
   return caterpillar.fuseTicks < ticksOf(CATERPILLAR.fuseSeconds);
 }

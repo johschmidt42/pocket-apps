@@ -35,6 +35,7 @@ const CHOICES = {
     "Mosquitoes",
     "Fireflies",
     "Caterpillars",
+    "Peacock Larvae",
     "Processionaries",
     "Earwigs",
     "Rhino Beetles",

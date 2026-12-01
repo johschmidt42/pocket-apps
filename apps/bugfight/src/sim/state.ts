@@ -271,6 +271,12 @@ export type Ant = EnemyBase & {
   side: Side;
 };
 
+/**
+ * A caterpillar of the peacock butterfly: a variant of the caterpillar. It drifts and swells as the caterpillar does,
+ * but its burst is a ring of spines. See `peacocks.ts`.
+ */
+export type Peacock = Omit<Caterpillar, "kind"> & { kind: "peacock" };
+
 /** An oak processionary caterpillar in its chain. */
 export type Processionary = EnemyBase & {
   kind: "processionary";
@@ -658,6 +664,7 @@ export type Enemy =
   | Mosquito
   | Firefly
   | Caterpillar
+  | Peacock
   | Processionary
   | Earwig
   | Beetle

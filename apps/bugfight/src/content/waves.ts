@@ -26,6 +26,8 @@ export type Wave = {
   mosquitoes?: MosquitoGroup;
   fireflies?: FireflyGroup;
   caterpillars?: CaterpillarGroup;
+  /** The caterpillars of the peacock butterfly: they come one after the other, as the caterpillars do. */
+  peacocks?: CaterpillarGroup;
   processionaries?: ProcessionaryGroup;
   earwigs?: EarwigGroup;
   beetles?: BeetleGroup;
@@ -45,6 +47,7 @@ export const GROUP_OF = {
   mosquito: "mosquitoes",
   firefly: "fireflies",
   caterpillar: "caterpillars",
+  peacock: "peacocks",
   processionary: "processionaries",
   earwig: "earwigs",
   beetle: "beetles",
@@ -88,6 +91,7 @@ export const ENEMY_CHOICES = [
   "mosquitoes",
   "fireflies",
   "caterpillars",
+  "peacocks",
   "processionaries",
   "earwigs",
   "beetles",
@@ -109,6 +113,7 @@ export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
   mosquitoes: ["mosquito"],
   fireflies: ["firefly"],
   caterpillars: ["caterpillar"],
+  peacocks: ["peacock"],
   processionaries: ["processionary"],
   earwigs: ["earwig"],
   beetles: ["beetle"],
@@ -143,6 +148,8 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   fireflies: { fireflies: { count: 16, top: 330 } },
   // 14 caterpillars, one after the other.
   caterpillars: { caterpillars: { count: 14 } },
+  // 12 caterpillars of the peacock butterfly, one after the other. Each one bursts into two rings of spines.
+  peacocks: { peacocks: { count: 12 } },
   // 2 chains of 14 processionary caterpillars: the first one from the left, the second one 5 seconds later from the
   // right.
   processionaries: { processionaries: { chains: 2, length: 14 } },

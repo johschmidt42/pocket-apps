@@ -9,6 +9,7 @@ export const ENEMY_KINDS = [
   "mosquito",
   "firefly",
   "caterpillar",
+  "peacock",
   "processionary",
   "earwig",
   "beetle",
@@ -270,6 +271,32 @@ export const CATERPILLAR = {
   blastDamage: 12,
   /** The burst costs Seven this number of spots: twice a normal hit. */
   blastSpots: 2,
+};
+
+/**
+ * The caterpillar of the peacock butterfly ("Tagpfauenauge"), a variant of the caterpillar: black, with white dots and
+ * black spines. It drifts down on its thread and lights its fuse as the caterpillar does (the same numbers). Its burst
+ * is no cloud: it shoots its spines in a ring, and one spine flies at Seven. Thus the player chooses where it bursts:
+ * it bursts also when a weapon kills it. A burst of a caterpillar lights its fuse too. All lengths are in field units,
+ * all times in seconds.
+ */
+export const PEACOCK = {
+  radius: 18,
+  /** Two cherry stones: it does not burst at the first hit, as the caterpillar does. */
+  hitPoints: 16,
+  /** The first one comes after this time, then one in each `everySeconds`. */
+  firstSeconds: 2,
+  everySeconds: 1.6,
+  /**
+   * Two rings of spines: this many in each ring. The fast ring has one spine that flies at Seven. The slow ring flies
+   * between the spines of the fast ring: it closes its gaps. The first build had one ring of 10, and a player who stood
+   * still won.
+   */
+  spines: 10,
+  fastSpeed: 300,
+  slowSpeed: 190,
+  /** Each spine is a drop of this radius. */
+  spineRadius: 8,
 };
 
 /** The earwigs in a wave. They sit on stems at the left and the right edge, and take turns at the two edges. */
@@ -819,6 +846,7 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   mosquito: MOSQUITO,
   firefly: FIREFLY,
   caterpillar: CATERPILLAR,
+  peacock: PEACOCK,
   processionary: PROCESSIONARY,
   earwig: EARWIG,
   beetle: BEETLE,

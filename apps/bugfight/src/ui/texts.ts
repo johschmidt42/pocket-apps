@@ -54,6 +54,7 @@ const ENGLISH = {
     mosquitoes: "Mosquitoes",
     fireflies: "Fireflies",
     caterpillars: "Caterpillars",
+    peacocks: "Peacock Larvae",
     processionaries: "Processionaries",
     earwigs: "Earwigs",
     beetles: "Rhino Beetles",
@@ -93,6 +94,7 @@ const ENGLISH = {
     mosquito: "Tiger Mosquito",
     firefly: "Firefly",
     caterpillar: "Caterpillar",
+    peacock: "Peacock Caterpillar",
     processionary: "Processionary",
     earwig: "Earwig",
     beetle: "Rhino Beetle",
@@ -117,6 +119,8 @@ const ENGLISH = {
     caterpillar: "Drifts down on a silk thread. Near Seven, it swells, blinks and bursts.",
     firefly:
       "Blinks in its own rhythm and spits at the peak of a flash. The swarm slowly finds one rhythm: then all flash together and spit a volley. A hit throws a firefly out of the rhythm.",
+    peacock:
+      "The caterpillar of the peacock butterfly: black, with white dots and spines. Wherever it bursts, it shoots its spines in a ring, and one spine flies at you.",
     processionary:
       "Crawls nose to tail in a long chain on its own silk thread. The chain closes each gap. Hit the head, and the next caterpillar leads at once.",
     earwig:
@@ -277,6 +281,7 @@ const GERMAN: Texts = {
     mosquitoes: "Mücken",
     fireflies: "Glühwürmchen",
     caterpillars: "Raupen",
+    peacocks: "Pfauenraupen",
     processionaries: "Prozessionsspinner",
     earwigs: "Ohrwürmer",
     beetles: "Nashornkäfer",
@@ -313,6 +318,7 @@ const GERMAN: Texts = {
     mosquito: "Tigermücke",
     firefly: "Glühwürmchen",
     caterpillar: "Raupe",
+    peacock: "Tagpfauenaugen-Raupe",
     processionary: "Prozessionsspinner",
     earwig: "Ohrwurm",
     beetle: "Nashornkäfer",
@@ -337,6 +343,8 @@ const GERMAN: Texts = {
       "Schwebt an einem Seidenfaden herab. Nahe bei Seven schwillt sie an, blinkt und platzt.",
     firefly:
       "Blinkt in seinem eigenen Takt und spuckt, wenn es am hellsten leuchtet. Der Schwarm findet langsam in einen Takt: Dann blitzen alle zusammen und spucken eine Salve. Ein Treffer bringt ein Glühwürmchen aus dem Takt.",
+    peacock:
+      "Die Raupe des Tagpfauenauges: schwarz, mit weißen Punkten und Dornen. Wo sie auch platzt, sie schießt ihre Dornen im Ring, und ein Dorn fliegt auf dich zu.",
     processionary:
       "Kriecht Kopf an Schwanz in einer langen Kette auf ihrem eigenen Seidenfaden. Die Kette schließt jede Lücke. Triff den Kopf, und die nächste Raupe führt sofort.",
     earwig:

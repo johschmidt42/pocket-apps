@@ -24,7 +24,8 @@ import {
   moveBombardier,
   startBombardierAttacks,
 } from "./bombardiers.ts";
-import { addCaterpillars, moveCaterpillar } from "./caterpillars.ts";
+import { addCaterpillars, fuseIsOver, moveCaterpillar } from "./caterpillars.ts";
+import { addPeacocks, PEACOCK_DISTANCE, shootSpines } from "./peacocks.ts";
 import { addFireflies, moveFirefly, startFireflyVolley, stumble } from "./fireflies.ts";
 import { addProcessionaries, moveProcessionary, passTheHead } from "./processionaries.ts";
 import {
@@ -68,7 +69,7 @@ import { dropWeb } from "./webs.ts";
 
 /**
  * The sim logic of each kind of enemy, in one record. Each kind has its own file with its start, its moves and its
- * attacks: `ants.ts`, `mosquitoes.ts`, `fireflies.ts`, `caterpillars.ts`, `earwigs.ts`, `beetles.ts`, `bombardiers.ts`, `stinkbugs.ts`,
+ * attacks: `ants.ts`, `mosquitoes.ts`, `fireflies.ts`, `caterpillars.ts`, `peacocks.ts`, `earwigs.ts`, `beetles.ts`, `bombardiers.ts`, `stinkbugs.ts`,
  * `wasps.ts` (the wasps and their nests) and `weavers.ts` (the orb weavers; their webs are in `webs.ts`). The record
  * connects them to the parts of the sim that all enemies share: `enemies.ts` (the start and the moves), `hits.ts` and
  * `bot.ts`.
@@ -120,6 +121,11 @@ export type EnemyKindSim<K extends EnemyKindName> = {
     ((state: GameState, enemy: EnemyOf<K>, before: number, events: SimEvent[]) => void) | null;
   /** Comes when a hit kills the enemy, after its loot. */
   onDeath: ((state: GameState, enemy: EnemyOf<K>) => void) | null;
+  /**
+   * True when the fuse of the enemy is over: it bursts in this tick, without a weapon. `blastHits()` removes it, with no
+   * loot, and calls its `onDeath`.
+   */
+  fuseOver: ((enemy: EnemyOf<K>) => boolean) | null;
   /** True while the gas cannot hurt the enemy. */
   gasProof: ((enemy: EnemyOf<K>) => boolean) | null;
   /** The radius in which a weapon or a burst hits the enemy. `null`: the radius of its body. */
@@ -155,6 +161,7 @@ const PLAIN = {
   shell: null,
   onHurt: null,
   onDeath: null,
+  fuseOver: null,
   gasProof: null,
   targetRadius: null,
   damage: null,
@@ -230,6 +237,19 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     onDeath: (state, caterpillar) => {
       state.blasts.push({ x: caterpillar.x, y: caterpillar.y });
     },
+    fuseOver: fuseIsOver,
+    botWeapon: () => "own",
+  },
+  // The caterpillar of the peacock butterfly drifts and swells as the caterpillar does (see `peacocks.ts`).
+  peacock: {
+    ...PLAIN,
+    add: addPeacocks,
+    move: moveCaterpillar,
+    // Dead by a weapon or by its fuse: it shoots its spines.
+    onDeath: shootSpines,
+    fuseOver: fuseIsOver,
+    // The bot keeps away from it: far away, the gaps in the ring of spines are wide.
+    botKeep: (peacock) => (peacock.state === "waiting" ? null : PEACOCK_DISTANCE),
     botWeapon: () => "own",
   },
   // The chains of processionary caterpillars: the head moves the chain (see `processionaries.ts`).

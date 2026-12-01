@@ -210,6 +210,55 @@ const caterpillar = (
   </>
 );
 
+/**
+ * The caterpillar of the peacock butterfly on its thread: the shape of the caterpillar, black with white dots, and
+ * black spines on its sides.
+ */
+const peacock = (
+  <>
+    {limb("M20 3 L20 8", "#f4f6ee", 1.4)}
+    <circle cx="20" cy="2.8" r="2.4" fill="#f4f6ee" stroke={OUTLINE} strokeWidth="1" />
+    {SEGMENTS.map(({ x, y, r, spot }) => (
+      <g key={y}>
+        {limb(
+          `M${String(x - r)} ${String(y)} L${String(x - r - 3.2)} ${String(y - 2.2)}`,
+          "#3b3742",
+          1.1,
+        )}
+        {limb(
+          `M${String(x + r)} ${String(y)} L${String(x + r + 3.2)} ${String(y - 2.2)}`,
+          "#3b3742",
+          1.1,
+        )}
+        <circle cx={x} cy={y} r={r} fill="#1f1c22" stroke={OUTLINE} strokeWidth="1.6" />
+        <circle cx={x + spot * r * 0.45} cy={y - r * 0.2} r={r * 0.22} fill="#f1eff4" />
+        <circle cx={x - spot * r * 0.35} cy={y + r * 0.35} r={r * 0.16} fill="#f1eff4" />
+      </g>
+    ))}
+    <circle cx="20" cy="14" r="7.6" fill="#1f1c22" stroke={OUTLINE} strokeWidth="1.8" />
+    <ellipse cx="16.4" cy="10.8" rx="2" ry="1.2" fill="#4a4652" />
+    <path
+      d="M15.4 17.4 Q20 20.8 24.6 17.4"
+      fill="none"
+      stroke="#e4e0ea"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+    />
+    {both(
+      <>
+        {eye(17.2, 13, 2.5)}
+        <path
+          d="M14 9.6 L19 11.2"
+          fill="none"
+          stroke="#e4e0ea"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+        />
+      </>,
+    )}
+  </>
+);
+
 /** The earwig: a long brown body, light wing covers, light legs and feelers, and the big curved pincers at its end. */
 const earwig = (
   <>
@@ -671,6 +720,7 @@ export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   mosquitoes: mosquito,
   fireflies: firefly,
   caterpillars: caterpillar,
+  peacocks: peacock,
   processionaries: processionary,
   earwigs: earwig,
   beetles: beetle,

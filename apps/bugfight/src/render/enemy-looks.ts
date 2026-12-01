@@ -11,6 +11,7 @@ import { firefly } from "../models/firefly.ts";
 import type { Figure, FigureInput } from "../models/model.ts";
 import { hornet } from "../models/hornet.ts";
 import { mosquito } from "../models/mosquito.ts";
+import { peacock } from "../models/peacock.ts";
 import { processionary } from "../models/processionary.ts";
 import { nest } from "../models/nest.ts";
 import { stinkbug } from "../models/stinkbug.ts";
@@ -150,6 +151,22 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       ...SPLINTERS,
       count: 16,
       colors: [new Color("#86cf45"), new Color("#5e9e2f"), new Color("#ffd23a")],
+    },
+  },
+  peacock: {
+    figure: peacock,
+    motion: (enemy) => {
+      if (enemy.state !== "fusing") return "hover";
+      return isChained(enemy) ? "chain" : "fuse";
+    },
+    attackMotions: ["fuse", "chain"],
+    input: null,
+    seenFromAbove: null,
+    // Black and white, as its body and its dots.
+    splinters: {
+      ...SPLINTERS,
+      count: 16,
+      colors: [new Color("#1f1c22"), new Color("#3b3742"), new Color("#f1eff4")],
     },
   },
   firefly: {
