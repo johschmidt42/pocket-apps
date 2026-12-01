@@ -14,6 +14,7 @@ import { cosmeticRandom } from "./cosmetic-random.ts";
 import type { SceneLights } from "./lights.ts";
 import type { SceneArt } from "./scene-art.ts";
 import {
+  drawTurned,
   context2d,
   createSheet,
   drawMoved,
@@ -65,31 +66,6 @@ const STONE: Tone = { hue: 212, saturation: 10, lightness: 22 };
 
 /** The pool of light of the lamp, in the layer of the things on the floor. */
 const LAMP: Lamp = { center: { x: WIDTH * 0.42, y: 820 }, reach: 400 };
-
-/**
- * Draws in the units of a thing: the middle of the thing is at (0, 0) and x goes in the direction `angle`.
- * The drawing shows a second time at the other edge of the tile if the thing reaches over an edge. `draw` takes its
- * random numbers from `own`.
- */
-function drawTurned(
-  sheet: Sheet,
-  random: () => number,
-  center: Point,
-  angle: number,
-  reach: number,
-  draw: (context: CanvasRenderingContext2D, own: () => number) => void,
-): void {
-  const { context, tile } = sheet;
-  // Each copy gets the same random numbers: the two copies at the seam must be the same picture.
-  const seed = Math.floor(random() * 2 ** 31);
-  for (const shift of wrapShifts(center.y, reach, tile)) {
-    context.save();
-    context.translate(center.x, center.y + shift);
-    context.rotate(angle);
-    draw(context, cosmeticRandom(seed));
-    context.restore();
-  }
-}
 
 /** Paints one slab: a cool gray stone, lighter at its worn top left edge, darker at its bottom right edge. */
 function paintSlab(sheet: Sheet, random: () => number, outline: Point[], center: Point): void {

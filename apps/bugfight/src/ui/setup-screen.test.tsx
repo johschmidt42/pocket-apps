@@ -43,7 +43,17 @@ function renderSetup(texts: Texts, first: Round = DEFAULT_ROUND) {
 
 /** The names of the items of each choice on the setup screen, in English. */
 const CHOICES = {
-  Location: ["Garden", "Pond", "Sunflowers", "Autumn", "Greenhouse", "Cellar", "Ant Nest", "Night"],
+  Location: [
+    "Garden",
+    "Pond",
+    "Sunflowers",
+    "Autumn",
+    "Greenhouse",
+    "Cellar",
+    "Ant Nest",
+    "Picnic",
+    "Night",
+  ],
   Weapon: ["Burning Glass", "Seed Spitter", "Dandelion"],
   Special: ["Chestnut Rocket", "Silk Bomb"],
   Amount: ["Few", "Normal", "Many"],

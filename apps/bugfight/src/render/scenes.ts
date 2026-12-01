@@ -5,6 +5,7 @@ import { CELLAR_ART } from "./cellar-painter.ts";
 import { GARDEN_ART } from "./garden-painter.ts";
 import { GREENHOUSE_ART } from "./greenhouse-painter.ts";
 import { NIGHT_ART } from "./night-painter.ts";
+import { PICNIC_ART } from "./picnic-painter.ts";
 import { POND_ART } from "./pond-painter.ts";
 import type { SceneArt } from "./scene-art.ts";
 import { SUNFLOWER_ART } from "./sunflower-painter.ts";
@@ -21,5 +22,6 @@ export const SCENE_ARTS: Record<SceneName, SceneArt> = {
   greenhouse: GREENHOUSE_ART,
   cellar: CELLAR_ART,
   antnest: ANTNEST_ART,
+  picnic: PICNIC_ART,
   night: NIGHT_ART,
 };

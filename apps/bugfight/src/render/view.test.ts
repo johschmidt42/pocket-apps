@@ -345,6 +345,21 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
+  it("moves the four layers of the picnic down: the things move with the blanket", () => {
+    fakeCanvas();
+    const { view, scene } = createView("picnic");
+    const layers = sceneLayers(scene);
+    expect(layers).toHaveLength(4);
+    view.update(createState(), { seconds: 2, alpha: 1, events: [], hitAreas: false });
+    const [blanket, things, near, blur] = layers.map(movedDown);
+    expect(blanket).toBeCloseTo(60, 6);
+    // The plates and the cups lie on the blanket: they move with it and do not float over it.
+    expect(things).toBeCloseTo(blanket!, 6);
+    expect(near).toBeCloseTo(170, 6);
+    expect(blur).toBeCloseTo(380, 6);
+    view.dispose();
+  });
+
   it("moves the four layers of the vaulted cellar down, and paints them on the CPU", () => {
     const { getContext } = fakeCanvas();
     const { view, scene } = createView("cellar");

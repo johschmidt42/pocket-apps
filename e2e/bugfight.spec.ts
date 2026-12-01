@@ -39,6 +39,7 @@ test.describe("bugfight", () => {
       "Greenhouse",
       "Cellar",
       "Ant Nest",
+      "Picnic",
       "Night",
     ]) {
       await page.getByRole("radio", { name: location }).click();

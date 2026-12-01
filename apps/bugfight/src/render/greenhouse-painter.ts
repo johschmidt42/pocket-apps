@@ -1,5 +1,4 @@
 import { Color } from "three";
-import { cosmeticRandom } from "./cosmetic-random.ts";
 import {
   chiliPod,
   leaflet,
@@ -17,6 +16,7 @@ import {
 } from "./greenhouse-shapes.ts";
 import type { SceneLights } from "./lights.ts";
 import {
+  drawTurned,
   createSheet,
   drawMoved,
   fill,
@@ -95,30 +95,6 @@ const BENCH_WOOD: Tone = { hue: 34, saturation: 16, lightness: 25 };
 const CLAY: Tone = { hue: 18, saturation: 38, lightness: 33 };
 /** The green of a leaf, if the list of the leaf colors has no entry. */
 const GREEN: Tone = { hue: 128, saturation: 32, lightness: 20 };
-
-/**
- * Draws in the units of a thing: the middle of the thing is at (0, 0) and x goes in the direction `angle`.
- * The drawing shows a second time at the other edge of the tile if the thing reaches over an edge. `draw` takes its
- * random numbers from `own`, so that the two copies at the seam are the same picture.
- */
-function drawTurned(
-  sheet: Sheet,
-  random: () => number,
-  center: Point,
-  angle: number,
-  reach: number,
-  draw: (context: CanvasRenderingContext2D, own: () => number) => void,
-): void {
-  const { context, tile } = sheet;
-  const seed = Math.floor(random() * 2 ** 31);
-  for (const shift of wrapShifts(center.y, reach, tile)) {
-    context.save();
-    context.translate(center.x, center.y + shift);
-    context.rotate(angle);
-    draw(context, cosmeticRandom(seed));
-    context.restore();
-  }
-}
 
 // ---------------------------------------------------------------------------------------------------------------
 // The floor

@@ -6,9 +6,9 @@ import { MENU_ITEM, MENU_LABEL } from "./choice-style.ts";
 
 /**
  * The grid of the items. A long list gets more rows, not a wider panel. With 2, 3, 4, 5 or 8 columns, all items have
- * the same width. With "4-fit", each column is as wide as its longest name, plus an equal part of the room that is
- * left: eight names of different lengths fit in two rows. A narrow field (less than 600 pixels) shows only the icons
- * (see `smallNames`): there, all items are in one row of 8.
+ * the same width. With "5-fit", each column is as wide as its longest name, plus an equal part of the room that is
+ * left: ten names of different lengths fit in two rows. A narrow field (less than 600 pixels) shows only the icons
+ * (see `smallNames`): there, all icons are in one row of 10.
  */
 const COLUMNS = {
   2: "grid-cols-2",
@@ -16,7 +16,7 @@ const COLUMNS = {
   4: "grid-cols-4",
   5: "grid-cols-5",
   8: "grid-cols-8",
-  "4-fit": "grid-cols-[repeat(4,auto)] @max-[600px]:grid-cols-8",
+  "5-fit": "grid-cols-[repeat(5,auto)] @max-[600px]:grid-cols-10",
 } as const;
 
 /**

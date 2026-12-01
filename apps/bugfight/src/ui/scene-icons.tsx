@@ -370,6 +370,51 @@ const night = (
   </>
 );
 
+/**
+ * The picnic: a blanket with blue and cream checks on the lawn, a little turned, a plate with a sandwich and a green
+ * apple on it.
+ */
+const picnic = (
+  <>
+    {badge("#5fae45")}
+    <g transform="rotate(-14 20 20)">
+      <rect x="6" y="9" width="28" height="22" fill="#efe3c8" stroke={OUTLINE} strokeWidth="1" />
+      {[8.5, 16.5, 24.5].map((x) => (
+        <rect
+          key={`down-${String(x)}`}
+          x={x}
+          y="9"
+          width="4"
+          height="22"
+          fill="#3f63a8"
+          opacity="0.75"
+        />
+      ))}
+      {[11, 19, 27].map((y) => (
+        <rect
+          key={`across-${String(y)}`}
+          x="6"
+          y={y}
+          width="28"
+          height="2.6"
+          fill="#3f63a8"
+          opacity="0.75"
+        />
+      ))}
+    </g>
+    <circle cx="16" cy="21" r="6.4" fill="#f2f5f7" stroke={OUTLINE} strokeWidth="1" />
+    <path
+      d="M12.6 23.4 L19.6 23.4 L15.8 17.4 Z"
+      fill="#d9a45c"
+      stroke={OUTLINE}
+      strokeWidth="0.9"
+      strokeLinejoin="round"
+    />
+    <circle cx="26.5" cy="24.5" r="4" fill="#8cc63f" stroke={OUTLINE} strokeWidth="1" />
+    <path d="M26.5 20.5 L27.5 18.8" stroke={OUTLINE} strokeWidth="1" />
+  </>
+);
+
 /** The icon of each location, next to its name. */
 export const SCENE_ICONS: Record<SceneName, ReactNode> = {
   garden,
@@ -379,5 +424,6 @@ export const SCENE_ICONS: Record<SceneName, ReactNode> = {
   greenhouse,
   cellar,
   antnest,
+  picnic,
   night,
 };

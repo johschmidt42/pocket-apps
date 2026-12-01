@@ -1,4 +1,5 @@
 import { FIELD } from "../sim/field.ts";
+import { cosmeticRandom } from "./cosmetic-random.ts";
 import {
   between,
   FULL,
@@ -38,6 +39,30 @@ export function createSheet(pixelsWide: number, pixelsHigh: number, tile: number
   const context = context2d(canvas);
   context.setTransform(pixelsWide / WIDTH, 0, 0, pixelsHigh / tile, 0, 0);
   return { canvas, context, tile };
+}
+
+/**
+ * Draws in the units of a thing: the middle of the thing is at (0, 0) and x goes in the direction `angle`.
+ * The drawing shows a second time at the other edge of the tile if the thing reaches over an edge. `draw` takes its
+ * random numbers from `own`, so that the two copies at the seam are the same picture.
+ */
+export function drawTurned(
+  sheet: Sheet,
+  random: () => number,
+  center: Point,
+  angle: number,
+  reach: number,
+  draw: (context: CanvasRenderingContext2D, own: () => number) => void,
+): void {
+  const { context, tile } = sheet;
+  const seed = Math.floor(random() * 2 ** 31);
+  for (const shift of wrapShifts(center.y, reach, tile)) {
+    context.save();
+    context.translate(center.x, center.y + shift);
+    context.rotate(angle);
+    draw(context, cosmeticRandom(seed));
+    context.restore();
+  }
 }
 
 /** Fills all that `trace` adds to the path with one color, or with colors that change from a center to the outside. */
