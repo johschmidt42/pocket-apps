@@ -9,6 +9,11 @@ import {
   ringsHeld,
   ROWER_RAIL,
   SANDBAG,
+  SLED,
+  sledAt,
+  sledHitch,
+  sledOpacity,
+  sledRopeHands,
   TARGET,
   type Equipment,
 } from "./exercise.ts";
@@ -610,6 +615,160 @@ function target({ fromSide }: Scene, x: number, y: number): Parts {
   ];
 }
 
+type Sled = Extract<Equipment, { kind: "sled" }>;
+type SledRope = NonNullable<Sled["rope"]>;
+
+/** A push sled: the base on the ground, the load post with two plates in the middle, and the push bars at one end. */
+function sled(scene: Scene, equipment: Sled): Parts {
+  if (!scene.fromSide) return [];
+  const x = sledAt(equipment, scene.progress);
+  const middle = x + SLED.length / 2;
+  const posts = equipment.posts === "near" ? x : x + SLED.length;
+  const body = part(
+    BEHIND,
+    <g key="sled" opacity={sledOpacity(equipment, scene.progress)}>
+      <rect
+        x={x - 2}
+        y={GROUND - SLED.base}
+        width={SLED.length + 4}
+        height={SLED.base}
+        rx={2}
+        fill={COLOR}
+        stroke="none"
+      />
+      <line
+        x1={middle}
+        y1={GROUND - SLED.base}
+        x2={middle}
+        y2={GROUND - SLED.base - SLED.load}
+        stroke={COLOR}
+        strokeWidth={4}
+        strokeLinecap="round"
+      />
+      {[0, 1].map((index) => (
+        <rect
+          key={index}
+          x={middle - SLED.radius}
+          y={GROUND - SLED.base - (index + 1) * (SLED.plate + 0.5)}
+          width={SLED.radius * 2}
+          height={SLED.plate}
+          rx={2}
+          fill={COLOR}
+          stroke={BACK}
+          strokeWidth={1}
+        />
+      ))}
+      <line
+        x1={posts}
+        y1={GROUND - SLED.base}
+        x2={posts}
+        y2={GROUND - SLED.posts}
+        stroke={COLOR}
+        strokeWidth={4.5}
+        strokeLinecap="round"
+      />
+    </g>,
+  );
+  return equipment.rope === undefined
+    ? [body]
+    : [body, ...sledRope(scene, equipment, equipment.rope, x)];
+}
+
+const ropeLine = (key: string, d: string, opacity: number) =>
+  part(
+    -0.6,
+    <path
+      key={key}
+      d={d}
+      stroke={COLOR}
+      strokeWidth={3}
+      fill="none"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      opacity={opacity}
+    />,
+  );
+
+/**
+ * The rope of a pulled sled. It is under tension: nearly straight from the hitch to the front hand that holds it,
+ * straight on to the other hand that holds it, and from there down to the pile. When the hand at `top` lets go, the
+ * piece of rope above the other hand falls: it turns around that hand, from `top` over the side of the body to
+ * straight down, and gets shorter, while the free hand moves away (`FALL` of its way). So the rope does not jump.
+ */
+function sledRope({ joints, progress }: Scene, equipment: Sled, rope: SledRope, x: number): Parts {
+  const FALL = 30;
+  const { top } = rope;
+  const hands = joints.arms.map((arm) => arm.end);
+  const holding = sledRopeHands(rope.holds, progress).map((hold) => item(hands, hold.hand));
+  const free = hands.filter((hand) => !holding.includes(hand));
+  const front = holding[0] ?? vec(top.x, top.y, 0);
+  const last = holding.at(-1) ?? front;
+  const between = holding
+    .slice(1)
+    .map((hand) => `L ${hand.x.toFixed(2)} ${hand.y.toFixed(2)}`)
+    .join(" ");
+  /** The tight rope from a hitch to the hands: a little sag in the middle. */
+  const tight = (hitch: { x: number; y: number }) => {
+    const length = Math.hypot(front.x - hitch.x, front.y - hitch.y);
+    const middleX = (front.x + hitch.x) / 2;
+    const middleY = (front.y + hitch.y) / 2 + 0.03 * length;
+    return `M ${hitch.x.toFixed(2)} ${hitch.y.toFixed(2)} Q ${middleX.toFixed(2)} ${middleY.toFixed(2)} ${front.x.toFixed(2)} ${front.y.toFixed(2)} ${between}`;
+  };
+  const opacity = sledOpacity(equipment, progress);
+  const taut = tight(sledHitch(x));
+  // The marks start at the hitch and move with it. The pull of one loop is a whole number of gaps: no jump.
+  const gap = rope.pull / Math.max(1, Math.round(rope.pull / 12));
+  const marks = part(
+    -0.5,
+    <path
+      key="sledRopeMarks"
+      d={taut}
+      stroke={BACK}
+      strokeWidth={1.6}
+      fill="none"
+      strokeDasharray={`2 ${(gap - 2).toFixed(3)}`}
+      opacity={opacity}
+    />,
+  );
+  // At the end of the loop the rope to the next sled, far away, shows while this one fades out.
+  const next =
+    opacity < 1
+      ? [ropeLine("sledRopeNext", tight(sledHitch(sledAt(equipment, 0))), 1 - opacity)]
+      : [];
+  const away = Math.min(
+    Infinity,
+    ...free.map((hand) => Math.hypot(hand.x - top.x, hand.y - top.y)),
+  );
+  const fall = Math.min(1, away / FALL);
+  const piece = Math.hypot(top.x - last.x, top.y - last.y);
+  const from = Math.atan2(top.y - last.y, top.x - last.x);
+  // Straight down, reached over the back side (the angle gets smaller).
+  const angle = from + (Math.PI / 2 - 2 * Math.PI - from) * fall;
+  const radius = piece * (1 - 0.5 * fall);
+  const endX = last.x + Math.cos(angle) * radius;
+  const endY = last.y + Math.sin(angle) * radius;
+  const loose = `M ${last.x.toFixed(2)} ${last.y.toFixed(2)} L ${endX.toFixed(2)} ${endY.toFixed(2)} Q ${(endX + 8).toFixed(2)} ${String(GROUND - 12)} ${String(rope.pile)} ${String(GROUND - 3)}`;
+  return [
+    ropeLine("sledRope", taut, opacity),
+    marks,
+    ...next,
+    ropeLine("sledSlack", loose, 1),
+    part(
+      BEHIND + 3,
+      <ellipse
+        key="sledPile"
+        cx={rope.pile}
+        cy={GROUND - 3}
+        rx={11}
+        ry={3}
+        fill="none"
+        stroke={COLOR}
+        strokeWidth={3}
+      />,
+    ),
+  ];
+}
+
 function pullUpBar({ flat, fromSide }: Scene, x: number, y: number): Parts {
   const center = flat(vec(x, y, 0));
   if (fromSide) return [grip("pullupbar", IN_FRONT, center, 3.5, 2.5)];
@@ -1133,6 +1292,8 @@ export function equipmentParts(equipment: Equipment, scene: Scene): Parts {
       return box(scene, equipment.x, equipment.width, equipment.height);
     case "rope":
       return rope(scene, equipment.x);
+    case "sled":
+      return sled(scene, equipment);
     case "target":
       return target(scene, equipment.x, equipment.y);
     case "pullupbar":
