@@ -52,6 +52,16 @@ export function hsl(hue: number, saturation: number, lightness: number, alpha = 
   return `hsla(${hue.toFixed(0)}, ${saturation.toFixed(0)}%, ${lightness.toFixed(1)}%, ${alpha.toFixed(2)})`;
 }
 
+/** A color of a tone, lighter or darker by `lighter` percent. */
+export function toneColor(tone: Tone, lighter: number, alpha = 1): string {
+  return hsl(tone.hue, tone.saturation, tone.lightness + lighter, alpha);
+}
+
+/** A random item of a list, or `fallback` if the list is empty. */
+export function pick<Item>(random: () => number, list: Item[], fallback: Item): Item {
+  return list[Math.floor(random() * list.length)] ?? fallback;
+}
+
 /** A random number from `low` to `high`. */
 export function between(random: () => number, low: number, high: number): number {
   return low + random() * (high - low);

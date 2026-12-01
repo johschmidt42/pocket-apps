@@ -41,9 +41,11 @@ import {
   blob,
   hsl,
   lightAt,
-  wrapShifts,
+  pick,
   type Point,
   type Tone,
+  toneColor,
+  wrapShifts,
 } from "./paint-shapes.ts";
 import { PLANTS_SPEED, type SceneArt } from "./scene-art.ts";
 
@@ -88,16 +90,6 @@ const GRAVEL_TONES: Tone[] = [
 ];
 /** The wood of the benches: older and a little lighter than the boards of the path. */
 const BENCH_WOOD: Tone = { hue: 34, saturation: 16, lightness: 25 };
-
-/** A random item of a list. */
-function pick<Item>(random: () => number, list: Item[], fallback: Item): Item {
-  return list[Math.floor(random() * list.length)] ?? fallback;
-}
-
-/** A color of the painting, lighter or darker by `lighter` percent. */
-function toneColor(tone: Tone, lighter: number, alpha = 1): string {
-  return hsl(tone.hue, tone.saturation, tone.lightness + lighter, alpha);
-}
 
 /** The terracotta of a pot, if the list of the clay colors has no entry. */
 const CLAY: Tone = { hue: 18, saturation: 38, lightness: 33 };

@@ -42,9 +42,11 @@ import {
   blob,
   hsl,
   lightAt,
-  wrapShifts,
+  pick,
   type Point,
   type Tone,
+  toneColor,
+  wrapShifts,
 } from "./paint-shapes.ts";
 
 /**
@@ -75,19 +77,9 @@ function planOf(): NestPlan {
   return nestPlan(cosmeticRandom(PLAN_SEED), WIDTH, TILE, 4);
 }
 
-/** A color of the earth, lighter or darker by `lighter` percent. */
-function toneColor(tone: Tone, lighter: number, alpha = 1): string {
-  return hsl(tone.hue, tone.saturation, tone.lightness + lighter, alpha);
-}
-
 /** A color, lighter or darker by `lift` percent. */
 function lifted(tone: Tone, lift: number): Tone {
   return { ...tone, lightness: tone.lightness + lift };
-}
-
-/** A random item of a list. */
-function pick<Item>(random: () => number, list: Item[], fallback: Item): Item {
-  return list[Math.floor(random() * list.length)] ?? fallback;
 }
 
 /** The phase of the wave of the left and of the right wall. */
@@ -976,14 +968,15 @@ export const ANTNEST_LIGHTS: SceneLights = {
   around: { color: "#f2ebe2", strength: 0.9 },
 };
 
+/** The speed of the floor and of the things on it, in field units per second. */
+const FLOOR_SPEED = 26;
+
 /**
  * The ant nest: the floor of the large chamber with the tunnels and the side chambers, the things on the floor, the
  * tops of the walls with the roots, and the sand that trickles down in the shafts of light. The floor is deep below
  * the roof: it moves slower than the lawn of the garden. The brood, the seeds and the stones lie on the floor: they
  * move with it, at the same speed. Else they slide over the loam and seem to float.
  */
-const FLOOR_SPEED = 26;
-
 export const ANTNEST_ART: SceneArt = {
   ground: { paint: paintFloor, speed: FLOOR_SPEED },
   plants: { paint: paintThings, speed: FLOOR_SPEED },

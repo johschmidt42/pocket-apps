@@ -41,11 +41,12 @@ import {
   lightAt,
   moved,
   near,
+  type Point,
   sideX,
+  type Tone,
+  toneColor,
   tuft,
   wrapShifts,
-  type Point,
-  type Tone,
 } from "./paint-shapes.ts";
 
 /**
@@ -66,11 +67,6 @@ const RUST: Tone = { hue: 18, saturation: 50, lightness: 30 };
 /** A random color of a fallen leaf. */
 function leafTone(random: () => number): Tone {
   return LEAF_TONES[Math.floor(random() * LEAF_TONES.length)] ?? RUST;
-}
-
-/** A leaf color, lighter or darker by `lighter` percent. */
-function toneColor(tone: Tone, lighter: number, alpha = 1): string {
-  return hsl(tone.hue, tone.saturation, tone.lightness + lighter, alpha);
 }
 
 /**
@@ -709,13 +705,14 @@ function paintFallingLeaves(random: () => number): Painting {
   return { canvas: soften(sheet, 4), tile };
 }
 
+/** The speed of the earth and of the things on it, in field units per second. */
+const EARTH_SPEED = 28;
+
 /**
  * The autumn garden: the earth, the fallen leaves with mushrooms, chestnuts and acorns, bare twigs at the edges
  * and falling leaves. The earth moves a little slower than the lawn. The fallen leaves, mushrooms and chestnuts lie
  * on the earth: they move with it, at the same speed. Else they slide over the earth and seem to float.
  */
-const EARTH_SPEED = 28;
-
 export const AUTUMN_ART: SceneArt = {
   ground: { paint: paintEarth, speed: EARTH_SPEED },
   plants: { paint: paintLitter, speed: EARTH_SPEED },

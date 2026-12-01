@@ -40,9 +40,11 @@ import {
   hsl,
   lightAt,
   moved,
-  wrapShifts,
+  pick,
   type Point,
   type Tone,
+  toneColor,
+  wrapShifts,
 } from "./paint-shapes.ts";
 
 /**
@@ -63,16 +65,6 @@ const STONE: Tone = { hue: 212, saturation: 10, lightness: 22 };
 
 /** The pool of light of the lamp, in the layer of the things on the floor. */
 const LAMP: Lamp = { center: { x: WIDTH * 0.42, y: 820 }, reach: 400 };
-
-/** A stone color, lighter or darker by `lighter` percent. */
-function toneColor(tone: Tone, lighter: number, alpha = 1): string {
-  return hsl(tone.hue, tone.saturation, tone.lightness + lighter, alpha);
-}
-
-/** A random item of a list. */
-function pick<Item>(random: () => number, list: Item[], fallback: Item): Item {
-  return list[Math.floor(random() * list.length)] ?? fallback;
-}
 
 /**
  * Draws in the units of a thing: the middle of the thing is at (0, 0) and x goes in the direction `angle`.
@@ -928,14 +920,15 @@ export const CELLAR_LIGHTS: SceneLights = {
   around: { color: "#dde3ee", strength: 0.85 },
 };
 
+/** The speed of the floor and of the things on it, in field units per second. */
+const FLOOR_SPEED = 28;
+
 /**
  * The vaulted cellar: the floor of stone slabs, the things along the walls with the pool of the lamp, the shelves at
  * the walls and the dust in the light. The floor is far below the tops of the shelves: it moves a little slower than
  * the lawn of the garden. The crates, sacks and barrels stand on the floor: they move with it, at the same speed.
  * Else they slide over the slabs and seem to float.
  */
-const FLOOR_SPEED = 28;
-
 export const CELLAR_ART: SceneArt = {
   ground: { paint: paintFloor, speed: FLOOR_SPEED },
   plants: { paint: paintThings, speed: FLOOR_SPEED },
