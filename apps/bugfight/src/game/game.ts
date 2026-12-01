@@ -2,7 +2,17 @@ import { DEFAULT_SEVEN_COLOR, type SevenColor } from "../content/seven-colors.ts
 import { SEVEN_FIGURES } from "../models/seven.ts";
 import { DEFAULT_SCENE, SCENES, type SceneName } from "../content/scenes.ts";
 import { levelOf } from "../content/tuning.ts";
-import { ENEMY_CHOICES, KINDS_OF, WAVES, type EnemyChoice, type Wave } from "../content/waves.ts";
+import {
+  BLOCK_PATTERNS,
+  ENEMY_CHOICES,
+  KINDS_OF,
+  WAVES,
+  withPattern,
+  type BlockPattern,
+  type EnemyChoice,
+  type Wave,
+} from "../content/waves.ts";
+import { BLOCK_ENTRIES, BLOCK_FORMATIONS } from "../content/enemies.ts";
 import {
   DEFAULT_PRIMARY,
   DEFAULT_SPECIAL,
@@ -205,6 +215,8 @@ export type GameOptions = {
   scene?: SceneName;
   /** The special weapon at the start: the chestnut rocket or the silk bomb. */
   special?: SpecialWeapon;
+  /** The pattern of the block in each game, in place of the pattern of the order (`BLOCK_PATTERNS`). */
+  pattern?: Partial<BlockPattern>;
 };
 
 /** The debug panel gets new numbers after this time. */
@@ -234,7 +246,9 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
 
 /**
  * Reads the options from the address: `?debug`, `?hit`, `?level=5`, `?weapon=spray`, `?spots=1`, `?rows=1`, `?bot`,
- * `?enemies=mosquitoes`, `?scene=pond` (or another name in `SCENES`), `?special=silk` (or `rocket`).
+ * `?enemies=mosquitoes`, `?scene=pond` (or another name in `SCENES`), `?special=silk` (or `rocket`),
+ * `?formation=ring` (or another name in `BLOCK_FORMATIONS`), `?entry=loop` (or another name in `BLOCK_ENTRIES`),
+ * `?flights=2`.
  */
 export function readOptions(search: string): GameOptions {
   const query = new URLSearchParams(search);
@@ -257,6 +271,14 @@ export function readOptions(search: string): GameOptions {
   if (scene !== null && isOneOf(SCENES, scene)) options.scene = scene;
   const special = query.get("special");
   if (special !== null && isOneOf(SPECIAL_WEAPONS, special)) options.special = special;
+  const pattern: Partial<BlockPattern> = {};
+  const formation = query.get("formation");
+  if (formation !== null && isOneOf(BLOCK_FORMATIONS, formation)) pattern.formation = formation;
+  const entry = query.get("entry");
+  if (entry !== null && isOneOf(BLOCK_ENTRIES, entry)) pattern.entry = entry;
+  const flights = numberOf(query, "flights");
+  if (flights !== undefined) pattern.flights = flights;
+  if (Object.keys(pattern).length > 0) options.pattern = pattern;
   return options;
 }
 
@@ -292,7 +314,13 @@ export function createGame(
   let special: SpecialWeapon = options.special ?? DEFAULT_SPECIAL;
   /** Each game starts with the primary weapon, or with the gas of the option. */
   const startWeapon = (): WeaponName => (options.weapon === "spray" ? "spray" : primary);
-  const state = createState(games, wave);
+  /** The wave of the game number `games`: a block alone gets the next pattern, so that each game looks new. */
+  const waveOfGame = (): Wave =>
+    withPattern(wave, {
+      ...BLOCK_PATTERNS[(games - 1) % BLOCK_PATTERNS.length],
+      ...options.pattern,
+    });
+  const state = createState(games, waveOfGame());
   state.player.primary = primary;
   state.player.weapon = startWeapon();
   state.player.special = special;
@@ -389,7 +417,7 @@ export function createGame(
   const newGame = () => {
     const { immortal } = state.player;
     games += 1;
-    Object.assign(state, createState(games, wave));
+    Object.assign(state, createState(games, waveOfGame()));
     if (options.spots !== undefined) state.player.spots = options.spots;
     state.player.level = startLevel;
     state.player.immortal = immortal;

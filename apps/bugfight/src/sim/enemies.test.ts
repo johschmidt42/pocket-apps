@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { ANT } from "../content/enemies.ts";
 import { FIRST_ANTS } from "../content/waves.ts";
-import { placeOf } from "./ants.ts";
+import { placeOf } from "./formations.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT } from "./input.ts";
 import { createState, type Ant, type GameState } from "./state.ts";

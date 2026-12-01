@@ -1,5 +1,6 @@
 import { FIREANT, type AntGroup } from "../content/enemies.ts";
-import { blockStarts, moveInBlock } from "./ants.ts";
+import { moveInBlock } from "./ants.ts";
+import { blockStarts } from "./formations.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import type { Enemy, FireAnt, GameState } from "./state.ts";
 

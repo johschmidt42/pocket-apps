@@ -1,5 +1,6 @@
 import { CARPENTER, type AntGroup } from "../content/enemies.ts";
-import { blockStarts, entryOf, placeOf, spitStep } from "./ants.ts";
+import { spitStep } from "./ants.ts";
+import { blockStarts, entryOf, placeOf } from "./formations.ts";
 import {
   restartOverPlace,
   aimAt,

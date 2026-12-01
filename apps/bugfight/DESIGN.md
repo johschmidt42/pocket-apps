@@ -870,6 +870,30 @@ The user asked for a spider that builds webs as cover. The name `spider` is the 
 - **The picture** (`src/render/web-view.ts`): all threads of all webs are one mesh of thin strips, made new in each picture: about 500 pieces per web. Each thread is cut into pieces of at most 16 units, and each piece belongs to a cell. The silk is a pale silver and partly transparent, and glints of sun run over it. The stones that stick in a web are one instanced mesh. Thus the webs need two draw calls, also on a computer without a graphics card.
 - **The bot** takes its primary weapon for a weaver. While a weaver lives, the weaver is its target: it shoots a hole into the web under the weaver and hits it through the hole, or while it climbs back. It keeps 110 units to the side of the target of each bite. It wins the wave with each primary weapon, with at most one hit, in about 11 to 20 seconds. A player that does nothing loses: the weavers bite him, and the ants spit.
 
+### Formations and ways in of a block (built in version 24.0)
+
+The user asked: "Enemies must not always fly in from the same place, but in different ways." Until 23.0, each block (flying ants, fire ants, carpenter ants, leafcutter ants) came from the two top corners on one curve into a rectangle. Each game looked the same.
+
+Decision: the group of a block (`AntGroup`) has three fields more. They are pure functions in `src/sim/formations.ts`, and all four kinds of blocks use them through `moveInBlock()` and the carpenter ant.
+
+- **The formation** (`formation`), the shape of the places:
+  - `block`: the rectangle of before.
+  - `wedge`: a V that points down at Seven. The middle columns hang lower.
+  - `ring`: up to three rings around the middle of the block. They are ellipses, 1.6 times as wide as high: thus 40 ants fit in the field. The rings turn in turns to the left and to the right; an inner ring turns faster. A ring has as many places as its length allows, and the rings are as few as possible (`ringCounts()`). The user had agreed to a diamond; the ring replaced it, because it fits each number of members and it moves.
+  - `wings`: two closer halves with a wide gap in the middle. The outer columns are a little higher.
+  - Each formation sways to the sides as the block did.
+- **The way in** (`entry`):
+  - `corners`: the curve of before, from the two top corners.
+  - `snake`: a flight comes from one side edge, all on one wavy line, one after the other as a chain. Each member leaves the line a little before the line is over its place; the members with the farthest places come first. The chain has 1.4 times the gap of the other ways.
+  - `rain`: each member falls straight down from over its place, with a small swing, column by column from the side of its flight.
+  - `loop`: each half of the block comes from its own top corner and flies a full loop low in the field at its side (the lowest point is 150 units under the middle, at least 150 units over the start place of Seven). The two loops are mirror pictures.
+  - The snake and the loop go at one speed, so that a flight stays one line. The corners and the rain are fast at first and slow at the end.
+  - The ways take 1, 1.7, 0.8 and 1.6 times `entrySeconds`. A member does not attack on its way, as before.
+- **The flights** (`flights`): the block comes in 1 to 3 flights, each some rows from the top. A flight starts when the last member of the flight before it is near its place. The flights come in turns from the left and from the right. A block has at most one flight per row.
+- **The order of the games:** `BLOCK_PATTERNS` in `content/waves.ts` holds 8 patterns. Each new game takes the next one, so that each game looks new: the classic block from the corners, the wedge as a snake in 2 flights, the ring with loops, the wings as rain in 2 flights, the block with loops in 2 flights, the wedge as rain, the ring as a snake in 2 flights, and the wings from the corners in 2 flights. Each formation and each way in comes two times, each time with another partner. A fixed order and not chance: each pattern is tested by eye, and no pattern comes two times in a row.
+- **Only a block alone:** a mixed wave keeps its block (the webs of the weavers are in front of their small block, and "All" puts the other enemies around the block). The campaign can later give each level its own pattern.
+- **Options:** `?formation=ring`, `?entry=loop` and `?flights=2` in the address fix the pattern for each game.
+
 ### Variants of a kind (built in version 16.0)
 
 The user asked for one or two variants of the known kinds, for example black ants or hornets. A variant must differ in play, not only in color: another attack, more danger, or another armor. The player must know it at a glance: by its color, its size or its shape.
@@ -878,7 +902,7 @@ Decision: each variant is a kind of its own in the records (`ENEMY_KINDS`, `enem
 
 The pattern for the reuse:
 
-- **Sim:** the file of the model kind gives its shared steps as functions with numbers, and the variant calls them. Example: `ants.ts` gives `blockStarts()`, `placeOf()` and `entryOf()`, and `carpenters.ts` uses them for its own block. The variant adds only its own behavior.
+- **Sim:** the file of the model kind gives its shared steps as functions with numbers, and the variant calls them. Example: `formations.ts` gives `blockStarts()`, `placeOf()` and `entryOf()` (until version 24.0 they were in `ants.ts`), and `carpenters.ts` uses them for its own block. The variant adds only its own behavior.
 - **Numbers:** the variant has its own constant in `content/enemies.ts`. Its wave group can use the type of the model kind (the carpenter ants use `AntGroup`).
 - **Figure:** the variant takes the parts of the model figure with other colors (`recolorParts()` changes colors, `paintParts()` paints parts by name, `addParts()` adds parts of its own, all in `models/model.ts`). The names of the parts stay the same, so it can use the poses of the model figure (`antHover()`, `ant.pose`) and add its own motions. When the real animal has another shape, the variant has its own figure: the rose chafer.
 - **Icon:** the icon of the model kind is a function of its colors (`antIcon()` in `ui/enemy-icons.tsx`).

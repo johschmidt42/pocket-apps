@@ -45,6 +45,14 @@ export type EnemyBody = {
  * A block of flying ants in a wave. The ants fly in from the two top corners and take their places in the block. The
  * block moves to the left and to the right. All lengths are in field units, all times in seconds.
  */
+/** The shapes of a block: see `sim/formations.ts`. */
+export const BLOCK_FORMATIONS = ["block", "wedge", "ring", "wings"] as const;
+export type BlockFormation = (typeof BLOCK_FORMATIONS)[number];
+
+/** The ways in of a block: see `sim/formations.ts`. */
+export const BLOCK_ENTRIES = ["corners", "snake", "rain", "loop"] as const;
+export type BlockEntry = (typeof BLOCK_ENTRIES)[number];
+
 export type AntGroup = {
   columns: number;
   rows: number;
@@ -60,6 +68,12 @@ export type AntGroup = {
   entrySeconds: number;
   /** The ants of one corner start one after the other, with this time between two of them. */
   entryGapSeconds: number;
+  /** The shape of the places of the block. */
+  formation: BlockFormation;
+  /** The way of each enemy from out of the field to its place. */
+  entry: BlockEntry;
+  /** The block comes in this many flights, one after the other: each flight is some rows. */
+  flights: number;
 };
 
 /** The flying ant. It spits drops of formic acid. All times are in seconds. */

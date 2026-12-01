@@ -1,0 +1,179 @@
+import { describe, expect, test } from "vitest";
+import type { AntGroup, BlockEntry, BlockFormation } from "../content/enemies.ts";
+import { FIRST_ANTS } from "../content/waves.ts";
+import { FIELD, TICKS_PER_SECOND } from "./field.ts";
+import {
+  blockStarts,
+  entryOf,
+  entryStart,
+  placeOf,
+  ringCounts,
+  type InBlock,
+} from "./formations.ts";
+
+const blockOf = (
+  formation: BlockFormation,
+  entry: BlockEntry = "corners",
+  flights = 1,
+): AntGroup => ({
+  ...FIRST_ANTS,
+  formation,
+  entry,
+  flights,
+});
+
+const member = (column: number, row: number, side: -1 | 1 = -1, stateTicks = 0): InBlock => ({
+  column,
+  row,
+  side,
+  stateTicks,
+});
+
+/** All places of a block at a tick. */
+const placesOf = (block: AntGroup, tick = 0) =>
+  blockStarts(block).map((start) => placeOf(block, { ...start, stateTicks: 0 }, tick));
+
+const outOfField = (point: { x: number; y: number }) =>
+  Math.abs(point.x) > FIELD.width / 2 || Math.abs(point.y) > FIELD.height / 2;
+
+describe("the formations of a block", () => {
+  test("each formation gives each member its own place in the field, under the top edge", () => {
+    for (const formation of ["block", "wedge", "ring", "wings"] as const) {
+      const places = placesOf(blockOf(formation));
+      expect(places).toHaveLength(40);
+      for (const place of places) {
+        expect(Math.abs(place.x)).toBeLessThan(FIELD.width / 2 - 20);
+        expect(place.y).toBeLessThan(FIELD.height / 2 - 20);
+        expect(place.y).toBeGreaterThan(-100);
+      }
+      // No two members share a place.
+      for (const [index, place] of places.entries()) {
+        for (const other of places.slice(index + 1)) {
+          expect(Math.hypot(place.x - other.x, place.y - other.y)).toBeGreaterThan(40);
+        }
+      }
+    }
+  });
+
+  test("the wedge is a V: the middle columns hang lower than the outer ones", () => {
+    const block = blockOf("wedge");
+    const middle = placeOf(block, member(4, 0), 0);
+    const outer = placeOf(block, member(0, 0), 0);
+    expect(middle.y).toBeLessThan(outer.y);
+    expect(placeOf(block, member(5, 0), 0).y).toBeCloseTo(middle.y, 6);
+  });
+
+  test("the wings have a gap in the middle that is wider than the gaps in a wing", () => {
+    const block = blockOf("wings");
+    const left = placeOf(block, member(4, 0), 0);
+    const right = placeOf(block, member(5, 0), 0);
+    const inWing = placeOf(block, member(3, 0), 0);
+    expect(right.x - left.x).toBeGreaterThan(2 * (left.x - inWing.x));
+  });
+
+  test("the rings turn: the inner and the outer rings turn in opposite ways", () => {
+    const block = { ...blockOf("ring"), swayDistance: 0 };
+    const angle = (column: number, tick: number) => {
+      const place = placeOf(block, member(column, 0), tick);
+      return Math.atan2(place.y - 202.5, place.x);
+    };
+    const later = 2 * TICKS_PER_SECOND;
+    // Member 0 is in the inner ring, member 9 in the second ring.
+    const inner = angle(0, later) - angle(0, 0);
+    const second = angle(9, later) - angle(9, 0);
+    expect(Math.sign(inner)).toBe(-Math.sign(second));
+  });
+
+  test("there are as few rings as possible, and an outer ring has more places", () => {
+    for (const count of [1, 7, 16, 32, 40]) {
+      const counts = ringCounts(count);
+      expect(counts.reduce((sum, places) => sum + places, 0)).toBe(count);
+      for (let ring = 1; ring < counts.length; ring++) {
+        expect(counts[ring]!).toBeGreaterThan(counts[ring - 1]!);
+      }
+    }
+    expect(ringCounts(7)).toEqual([7]);
+    expect(ringCounts(40)).toHaveLength(3);
+  });
+});
+
+describe("the ways in of a block", () => {
+  test("each way starts out of the field and ends at the place", () => {
+    for (const entry of ["corners", "snake", "rain", "loop"] as const) {
+      const block = blockOf("block", entry);
+      for (const start of blockStarts(block)) {
+        expect(outOfField(start.corner)).toBe(true);
+        const place = placeOf(block, { ...start, stateTicks: 0 }, 0);
+        expect(entryStart(block, { ...start, stateTicks: 0 }, place)).toEqual(start.corner);
+        const end = entryOf(block, { ...start, stateTicks: 100_000 }, place);
+        expect(end.arrived).toBe(true);
+        expect(end.point.x).toBeCloseTo(place.x, 6);
+        expect(end.point.y).toBeCloseTo(place.y, 6);
+        expect(entryOf(block, { ...start, stateTicks: 1 }, place).arrived).toBe(false);
+      }
+    }
+  });
+
+  test("the snake: a flight comes from one side on one line, the farthest places first", () => {
+    const block = blockOf("block", "snake");
+    const starts = blockStarts(block);
+    expect(new Set(starts.map((start) => start.side))).toEqual(new Set([-1]));
+    const first = starts.reduce((a, b) => (a.delayTicks <= b.delayTicks ? a : b));
+    expect(first.column).toBe(block.columns - 1);
+    // Early on the way, two members of the flight with other places are on the same line.
+    const near = member(0, 0, -1, 30);
+    const far = member(9, 3, -1, 30);
+    const nearPoint = entryOf(block, near, placeOf(block, near, 0)).point;
+    const farPoint = entryOf(block, far, placeOf(block, far, 0)).point;
+    expect(nearPoint.x).toBeCloseTo(farPoint.x, 6);
+    expect(nearPoint.y).toBeCloseTo(farPoint.y, 6);
+  });
+
+  test("the rain: each member falls from over its place, column by column", () => {
+    const block = blockOf("block", "rain");
+    const starts = blockStarts(block);
+    for (const start of starts) {
+      const place = placeOf(block, { ...start, stateTicks: 0 }, 0);
+      expect(start.corner.x).toBeCloseTo(place.x, 6);
+      expect(start.corner.y).toBeGreaterThan(FIELD.height / 2);
+    }
+    const delayOf = (column: number) =>
+      starts.find((start) => start.column === column && start.row === 0)!.delayTicks;
+    // The first flight starts at the left side.
+    expect(delayOf(0)).toBeLessThan(delayOf(1));
+  });
+
+  test("the loop: each half of the block comes from its own corner, with a loop low in the field", () => {
+    const block = blockOf("block", "loop");
+    const starts = blockStarts(block);
+    expect(starts.filter((start) => start.side === -1)).toHaveLength(20);
+    const left = member(0, 0, -1);
+    const place = placeOf(block, left, 0);
+    let lowest = Infinity;
+    for (let tick = 0; tick < 3 * TICKS_PER_SECOND; tick += 5) {
+      lowest = Math.min(lowest, entryOf(block, { ...left, stateTicks: tick }, place).point.y);
+    }
+    expect(lowest).toBeLessThan(-100);
+  });
+
+  test("the flights come one after the other, in turns from the left and from the right", () => {
+    const block = blockOf("block", "snake", 2);
+    const starts = blockStarts(block);
+    const top = starts.filter((start) => start.row < 2);
+    const bottom = starts.filter((start) => start.row >= 2);
+    expect(new Set(top.map((start) => start.side))).toEqual(new Set([-1]));
+    expect(new Set(bottom.map((start) => start.side))).toEqual(new Set([1]));
+    const lastOfTop = Math.max(...top.map((start) => start.delayTicks));
+    expect(Math.min(...bottom.map((start) => start.delayTicks))).toBeGreaterThan(lastOfTop);
+    // A block has at most one flight per row.
+    const oneRow = blockStarts({ ...block, rows: 1, flights: 3 });
+    expect(new Set(oneRow.map((start) => start.side))).toEqual(new Set([-1]));
+  });
+
+  test("the corners: the classic block keeps its order, 20 per corner", () => {
+    const starts = blockStarts(FIRST_ANTS);
+    expect(starts.filter((start) => start.side === 1)).toHaveLength(20);
+    expect(starts.find((start) => start.column === 0 && start.row === 0)!.delayTicks).toBe(0);
+    expect(starts.find((start) => start.column === 9 && start.row === 0)!.delayTicks).toBe(0);
+  });
+});

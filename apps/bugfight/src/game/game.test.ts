@@ -81,10 +81,14 @@ describe("the options in the address", () => {
     expect(readOptions("?scene=autumn")).toMatchObject({ scene: "autumn" });
     expect(readOptions("?scene=cellar")).toMatchObject({ scene: "cellar" });
     expect(readOptions("?scene=greenhouse")).toMatchObject({ scene: "greenhouse" });
+    expect(readOptions("?formation=ring&entry=loop&flights=2")).toMatchObject({
+      pattern: { formation: "ring", entry: "loop", flights: 2 },
+    });
+    expect(readOptions("?entry=rain")).toMatchObject({ pattern: { entry: "rain" } });
     // An unknown weapon or enemy and a value that is no number are no options.
     expect(
       readOptions(
-        "?weapon=laser&level=abc&spots=&rows=x&enemies=dragonflies&scene=moon&special=swatter",
+        "?weapon=laser&level=abc&spots=&rows=x&enemies=dragonflies&scene=moon&special=swatter&formation=star&entry=tunnel&flights=many",
       ),
     ).toEqual({
       debug: false,
@@ -95,6 +99,14 @@ describe("the options in the address", () => {
 });
 
 describe("the game", () => {
+  it("gives the block the pattern of the address in each game", async () => {
+    const { game, state } = setup({ pattern: { formation: "ring", entry: "rain" } });
+    game.openSetup();
+    game.start();
+    await untilTick(state, 1);
+    expect(state().wave.ants).toMatchObject({ formation: "ring", entry: "rain", flights: 1 });
+  });
+
   it("shows the title first: the picture runs, the sim waits", async () => {
     const { game, view, container, state } = setup();
     expect(game.info().screen).toBe("title");
@@ -207,13 +219,16 @@ describe("the game", () => {
     // A capsule at the highest level gives points too.
     expect(game.info().hud.score).toBeGreaterThanOrEqual(grains);
 
-    // A new game: all ants are back, and the level of the debug panel stays.
+    // A new game: all ants are back, and the level of the debug panel stays. The first game had the classic block
+    // from the corners; the new one comes in another pattern.
+    expect(state().wave.ants).toMatchObject({ formation: "block", entry: "corners" });
     game.again();
     expect(game.info().screen).toBe("playing");
     expect(view.reset).toHaveBeenCalledOnce();
     await vi.waitFor(() => {
       expect(state().enemies).toHaveLength(40);
     });
+    expect(state().wave.ants).toMatchObject({ formation: "wedge", entry: "snake", flights: 2 });
     expect(game.info().hud.level).toBe(10);
   }, 20000);
 

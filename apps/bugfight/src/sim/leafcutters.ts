@@ -1,5 +1,6 @@
 import { ANT, LEAF, LEAFCUTTER, type AntGroup } from "../content/enemies.ts";
-import { blockStarts, moveInBlock } from "./ants.ts";
+import { moveInBlock } from "./ants.ts";
+import { blockStarts } from "./formations.ts";
 import type { Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";

@@ -103,10 +103,48 @@ export const FIRST_ANTS: AntGroup = {
   swaySeconds: 6,
   entrySeconds: 2.2,
   entryGapSeconds: 0.12,
+  formation: "block",
+  entry: "corners",
+  flights: 1,
 };
 
 /** The wave of the prototype: only the block of ants. */
 export const FIRST_WAVE: Wave = { ants: FIRST_ANTS };
+
+/** The shape, the way in and the flights of a block. */
+export type BlockPattern = Pick<AntGroup, "formation" | "entry" | "flights">;
+
+/**
+ * The patterns of a wave of one block, in the order of the games: each new game takes the next one. The first one is
+ * the classic block from the corners. Each formation and each way in comes two times, each time with another partner.
+ */
+export const BLOCK_PATTERNS: readonly BlockPattern[] = [
+  { formation: "block", entry: "corners", flights: 1 },
+  { formation: "wedge", entry: "snake", flights: 2 },
+  { formation: "ring", entry: "loop", flights: 1 },
+  { formation: "wings", entry: "rain", flights: 2 },
+  { formation: "block", entry: "loop", flights: 2 },
+  { formation: "wedge", entry: "rain", flights: 1 },
+  { formation: "ring", entry: "snake", flights: 2 },
+  { formation: "wings", entry: "corners", flights: 2 },
+];
+
+/** The groups of a wave that are blocks. */
+const BLOCKS = ["ants", "carpenters", "fireants", "leafcutters"] as const;
+
+/**
+ * The wave with a pattern for its block. Only a wave of one block alone gets it: in a mixed wave, the other enemies
+ * have their places next to the block (the webs of the weavers are in front of their small block).
+ */
+export function withPattern(wave: Wave, pattern: Partial<BlockPattern>): Wave {
+  if (Object.keys(wave).length !== 1) return wave;
+  const patterned: Wave = { ...wave };
+  for (const key of BLOCKS) {
+    const block = wave[key];
+    if (block !== undefined) patterned[key] = { ...block, ...pattern };
+  }
+  return patterned;
+}
 
 /** The enemies that the player can choose on the title screen of the demo. */
 export const ENEMY_CHOICES = [

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { CARPENTER } from "../content/enemies.ts";
 import { WAVES } from "../content/waves.ts";
-import { placeOf } from "./ants.ts";
+import { placeOf } from "./formations.ts";
 import { wakeCarpenter } from "./carpenters.ts";
 import { ABOVE_FIELD } from "./enemy-helpers.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
