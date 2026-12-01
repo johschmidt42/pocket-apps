@@ -12,7 +12,7 @@ import type {
   ShaderMaterial,
 } from "three";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { BEETLE, NEST, WEAVER, type EnemyKindName } from "../content/enemies.ts";
+import { BEETLE, LEAF, NEST, WEAVER, type EnemyKindName } from "../content/enemies.ts";
 import type { SceneName } from "../content/scenes.ts";
 import { WAVES } from "../content/waves.ts";
 import { createBot } from "../sim/bot.ts";
@@ -27,7 +27,6 @@ import {
   type Earwig,
   type FireAnt,
   type Firefly,
-  type Leafcutter,
   type GameState,
   type Mosquito,
   type Stinkbug,
@@ -924,31 +923,36 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
-  it("shows the leaf of a leafcutter ant smaller after hits, and no leaf when it is torn", () => {
+  it("draws the falling leaves of the leafcutter ants, a torn one smaller", () => {
     const { view, scene } = createView();
     const state = createState(1, WAVES.leafcutters);
     state.player.immortal = true;
-    const ants = () =>
-      state.enemies.filter((enemy): enemy is Leafcutter => enemy.kind === "leafcutter");
-    while (
-      !ants()
-        .slice(0, 3)
-        .every((ant) => ant.state === "formation")
-    )
-      step(state, NO_INPUT);
-    state.enemies = ants().slice(0, 3);
-    const [whole, half, torn] = ants();
-    half!.leaf = whole!.leaf / 2;
-    torn!.leaf = 0;
+    const leaf = (x: number, hitPoints: number) => ({
+      x,
+      y: 0,
+      prevX: x,
+      prevY: 0,
+      startX: x,
+      age: 30,
+      hitPoints,
+      look: 0.3,
+    });
+    state.leaves = [leaf(-200, LEAF.hitPoints), leaf(200, LEAF.hitPoints / 4)];
     show(view, state, 1 / 60);
-    const leaves = figures(scene)
-      .map((figure) => figure.getObjectByName("leaf"))
-      .filter((leaf) => leaf !== undefined)
-      .map((leaf) => leaf.scale.x)
-      .sort((a, b) => a - b);
-    expect(leaves).toHaveLength(3);
-    expect(leaves[0]).toBe(0);
-    expect(leaves[1]).toBeLessThan(leaves[2]!);
+    const leaves = scene.getObjectByName("falling-leaves")!.children[0] as InstancedMesh;
+    expect(leaves.count).toBe(2);
+    // The length of the second column of each matrix: the height of the leaf.
+    const sizes = [0, 1].map((index) => {
+      const [x = 0, y = 0, z = 0] = leaves.instanceMatrix.array.slice(
+        index * 16 + 4,
+        index * 16 + 7,
+      );
+      return Math.hypot(x, y, z);
+    });
+    expect(sizes[1]).toBeLessThan(sizes[0]!);
+    state.leaves = [];
+    show(view, state, 1 / 60);
+    expect(leaves.count).toBe(0);
     view.dispose();
   });
 

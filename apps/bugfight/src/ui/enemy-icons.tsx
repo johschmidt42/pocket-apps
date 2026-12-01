@@ -135,21 +135,21 @@ const fireant = antIcon(
   </>,
 );
 
-/** The leafcutter ant: rust brown, with a green piece of a leaf in its jaws in front of its body. */
+/** The leafcutter ant: golden brown, with a green piece of a leaf high over its head, as a sail. */
 const leafcutter = antIcon(
-  { body: "#b5651d", shine: "#d98a45", thorax: "#7a3a12", limbs: "#4a240c" },
+  { body: "#c47a2c", shine: "#e09a4e", thorax: "#6b3410", limbs: "#3e200c" },
   <>
     <path
-      d="M20 17 C27 19 28.5 28 24 35 C21.5 38.5 18.5 38.5 16 35 C11.5 28 13 19 20 17 Z"
+      d="M20 0.8 C26.5 2 27.5 8 23.5 11 L16.5 11 C12.5 8 13.5 2 20 0.8 Z"
       fill="#5f9e3a"
       stroke={OUTLINE}
-      strokeWidth="1.3"
+      strokeWidth="1.1"
     />
     <path
-      d="M20 18.5 L20 36.5 M20 24 L24 21.5 M20 28.5 L16 26"
+      d="M20 2.5 L20 10.5 M20 5.5 L23 4 M20 7.5 L17 6"
       fill="none"
-      stroke="#9fd46a"
-      strokeWidth="1"
+      stroke="#a6d870"
+      strokeWidth="0.9"
     />
   </>,
 );

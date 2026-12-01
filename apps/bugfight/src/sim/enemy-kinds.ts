@@ -2,7 +2,7 @@ import { BEETLE, CATERPILLAR, HORNET, type EnemyKindName } from "../content/enem
 import type { GroupOf } from "../content/waves.ts";
 import { addAnts, moveAnt } from "./ants.ts";
 import { addFireAnts, alarmNeighbors, moveFireAnt } from "./fireants.ts";
-import { addLeafcutters, moveLeafcutter, tearLeaf } from "./leafcutters.ts";
+import { addLeafcutters, moveLeafcutter } from "./leafcutters.ts";
 import { addCarpenters, isDiving, moveCarpenter, wakeCarpenter } from "./carpenters.ts";
 import {
   addChafers,
@@ -249,9 +249,8 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
   leafcutter: {
     ...PLAIN,
     add: addLeafcutters,
+    // It cuts leaves that fall as a curtain (`state.leaves`).
     move: moveLeafcutter,
-    // Its leaf takes the stones, the seeds and the beam until it tears. The gas goes under it.
-    shell: tearLeaf,
     botWeapon: () => "own",
   },
   mosquito: {

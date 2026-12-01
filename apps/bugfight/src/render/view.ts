@@ -28,6 +28,7 @@ import { createStage } from "./stage.ts";
 import { createStinkView } from "./stink-view.ts";
 import { createThreadsView } from "./threads-view.ts";
 import { createBladesView } from "./blades-view.ts";
+import { createLeavesView } from "./leaves-view.ts";
 import { createLanternsView } from "./lanterns-view.ts";
 import { createWebView } from "./web-view.ts";
 
@@ -107,6 +108,7 @@ const SCENE_ORDER = [
   "threads",
   "blades",
   "enemies",
+  "leaves",
   "lanterns",
   "cocoons",
   "showcase",
@@ -148,6 +150,7 @@ const UPDATE_ORDER = allLayers([
   "threads",
   "blades",
   "enemies",
+  "leaves",
   "lanterns",
   "showcase",
   "cocoons",
@@ -182,6 +185,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const blades = createBladesView();
   const enemies = createEnemiesView();
   const lanterns = createLanternsView();
+  const leaves = createLeavesView();
   const drops = createDropsView();
   const seeds = createSeedsView();
   const loot = createLootView();
@@ -300,6 +304,14 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: null,
       dispose: blades.dispose,
+    },
+    leaves: {
+      object: leaves.object,
+      update: (state, moment) => {
+        leaves.update(state.leaves, moment.alpha);
+      },
+      reset: null,
+      dispose: leaves.dispose,
     },
     lanterns: {
       object: lanterns.object,

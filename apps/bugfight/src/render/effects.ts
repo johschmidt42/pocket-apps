@@ -107,7 +107,7 @@ const ARMOR_PIECES: Burst = {
   seconds: 0.7,
   fall: 900,
 };
-/** The leaf of a leafcutter ant tears: green bits that drift down slowly. */
+/** A falling leaf tears: green bits that drift down slowly. A hit on it makes a few of them. */
 const LEAF_BITS: Burst = {
   count: 14,
   colors: [new Color("#5f9e3a"), new Color("#7fc04f"), new Color("#3f6f28")],
@@ -480,6 +480,9 @@ export function createEffects(seed: number): Effects {
           }
           case "leaf-torn":
             particles.burst(event.x, event.y, LEAF_BITS);
+            break;
+          case "leaf-hit":
+            particles.burst(event.x, event.y, { ...LEAF_BITS, count: 4, fastest: 140, size: 5 });
             break;
           case "armor-hit":
           case "web-bounce":

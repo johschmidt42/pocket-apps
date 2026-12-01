@@ -8,6 +8,7 @@ import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
 import { dropLoot } from "./loot.ts";
 import { PLAYER_HIT_RADIUS, type Enemy, type GameState } from "./state.ts";
 import { stinkHurts } from "./stink.ts";
+import { burnLeaf, catchInLeaf, leafInBeam } from "./leafcutters.ts";
 import { catchSeed, tearCell, webInBeam } from "./webs.ts";
 
 /** A touch of the body of an enemy counts only near its center: its legs and wings do not hurt. */
@@ -21,20 +22,13 @@ export function touch(ax: number, ay: number, bx: number, by: number, distance: 
 }
 
 /**
- * Takes hit points from an enemy. Returns true if the enemy is dead. The caller removes it from the state. With
- * `underShell`, the damage goes under the shell of the enemy (the gas under the leaf of a leafcutter ant).
+ * Takes hit points from an enemy. Returns true if the enemy is dead. The caller removes it from the state.
  * The kind of the enemy can add to it (see `EnemyKindSim`): the armor of a beetle takes the damage first, a hurt stink
  * bug can puff a cloud, and a dead caterpillar bursts.
  */
-export function hurt(
-  state: GameState,
-  enemy: Enemy,
-  damage: number,
-  events: SimEvent[],
-  underShell = false,
-): boolean {
+export function hurt(state: GameState, enemy: Enemy, damage: number, events: SimEvent[]): boolean {
   const sim = simOf(enemy.kind);
-  if (!underShell && sim.shell?.(enemy, damage, events) === true) return false;
+  if (sim.shell?.(enemy, damage, events) === true) return false;
   const before = enemy.hitPoints;
   enemy.hitPoints -= damage;
   sim.onHurt?.(state, enemy, before, events);
@@ -72,9 +66,7 @@ export function gasHits(state: GameState, events: SimEvent[]): void {
       );
       if (puff !== undefined) {
         enemy.gasTicks = pause;
-        // The gas goes under a shell. A kind whose shell keeps the gas out is gas proof, and it does not get here (a
-        // beetle with plates).
-        if (hurt(state, enemy, puff.damage, events, true)) continue;
+        if (hurt(state, enemy, puff.damage, events)) continue;
       }
     }
     state.enemies[kept] = enemy;
@@ -147,7 +139,7 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
         }
         return damageOf(enemy, "stone", seed.damage);
       },
-      caught: (seed) => catchSeed(state, seed, events),
+      caught: (seed) => catchSeed(state, seed, events) || catchInLeaf(state, seed, events),
     },
     events,
   );
@@ -202,11 +194,15 @@ export function beamHits(state: GameState, events: SimEvent[]): void {
     index = candidate;
     toY = Math.max(hitY, fromY);
   });
-  // A web nearer than the enemy stops the beam.
+  // A web nearer than the enemy stops the beam. A falling leaf nearer than both stops it too.
   const silk = webInBeam(state, player.x, fromY);
-  const web = silk !== null && silk.y < toY ? silk : null;
-  if (web !== null) toY = web.y;
-  const enemy = web === null ? state.enemies[index] : undefined;
+  const nearWeb = silk !== null && silk.y < toY ? silk : null;
+  if (nearWeb !== null) toY = nearWeb.y;
+  const nearLeaf = leafInBeam(state, player.x, lens.halfWidth, fromY);
+  const leaf = nearLeaf !== null && nearLeaf.y < toY ? nearLeaf : null;
+  if (leaf !== null) toY = leaf.y;
+  const web = leaf === null ? nearWeb : null;
+  const enemy = web === null && leaf === null ? state.enemies[index] : undefined;
   // A mirror shell (a rose chafer) stops the beam, but the beam glances off: no focus, no burn.
   const mirror = enemy !== undefined && simOf(enemy.kind).mirrorsBeam;
   const last = state.beam;
@@ -233,7 +229,7 @@ export function beamHits(state: GameState, events: SimEvent[]): void {
     burnTicks,
     mirror,
   };
-  if ((enemy === undefined && web === null) || mirror || burnTicks > 0) return;
+  if ((enemy === undefined && web === null && leaf === null) || mirror || burnTicks > 0) return;
 
   state.beam.burnTicks = Math.round(TICKS_PER_SECOND / BURNING_GLASS.burnsPerSecond);
   const share = BURNING_GLASS.coolShare + (1 - BURNING_GLASS.coolShare) * focus;
@@ -241,6 +237,10 @@ export function beamHits(state: GameState, events: SimEvent[]): void {
   if (web !== null) {
     // Silk burns well.
     tearCell(web.web, web.cell, burn * WEAVER.beamBurn, { x: player.x, y: toY }, events);
+    return;
+  }
+  if (leaf !== null) {
+    burnLeaf(state, leaf.leaf, burn, events);
     return;
   }
   if (enemy === undefined) return;

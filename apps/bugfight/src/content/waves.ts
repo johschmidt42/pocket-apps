@@ -177,12 +177,12 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   },
   // 40 fire ants in a block as the one of the flying ants.
   fireants: { fireants: FIRST_ANTS },
-  // 24 leafcutter ants in 3 rows of 8: their leaves are wide.
+  // 32 leafcutter ants in 4 rows of 8.
   leafcutters: {
     leafcutters: {
       ...FIRST_ANTS,
       columns: 8,
-      rows: 3,
+      rows: 4,
       spacingX: 135,
       spacingY: 95,
       top: 320,

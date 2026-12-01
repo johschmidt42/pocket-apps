@@ -30,7 +30,6 @@ import { platesOf } from "../sim/beetles.ts";
 import { isChained, type OnThread } from "../sim/caterpillars.ts";
 import { isArmored } from "../sim/earwigs.ts";
 import { isAngry } from "../sim/fireants.ts";
-import { leafOf } from "../sim/leafcutters.ts";
 import { lightOf } from "../sim/fireflies.ts";
 import { TICK_SECONDS } from "../sim/field.ts";
 import { glowOf } from "../sim/glowworms.ts";
@@ -61,7 +60,7 @@ export type Facing = {
 /** The part of the input of the animator that only some kinds have. */
 export type KindInput = Pick<
   FigureInput,
-  "plates" | "wear" | "angry" | "follower" | "light" | "ripe" | "leaf"
+  "plates" | "wear" | "angry" | "follower" | "light" | "ripe"
 >;
 
 /**
@@ -204,12 +203,11 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     figure: leafcutter,
     motion: byState({ waiting: "hover", entering: "enter", formation: "hover", spitting: "spit" }),
     attackMotions: ["spit"],
-    // Its leaf gets smaller with the hits.
-    input: (enemy) => ({ leaf: leafOf(enemy) }),
+    input: null,
     seenFromAbove: null,
     carrier: null,
     lantern: null,
-    // Rust brown, and green bits of its leaf.
+    // Rust brown, and green bits of a leaf.
     splinters: {
       ...SPLINTERS,
       colors: [new Color("#b5651d"), new Color("#5f9e3a"), new Color("#4a240c")],

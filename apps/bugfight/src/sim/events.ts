@@ -44,7 +44,9 @@ export type SimEvent =
   | { type: "web-mended"; id: number; cell: number; x: number; y: number }
   /** A stone of Seven hit the band of the web of a wasp spider, here. It bounces back down as a drop. */
   | { type: "web-bounce"; x: number; y: number }
-  /** The leaf of a leafcutter ant tore and fell, here. */
+  /** A stone or the beam hit a falling leaf here. */
+  | { type: "leaf-hit"; x: number; y: number }
+  /** A falling leaf tore, here. */
   | { type: "leaf-torn"; x: number; y: number }
   /** A plate of the armor of a beetle broke off. */
   | { type: "armor-broke"; id: number; x: number; y: number }

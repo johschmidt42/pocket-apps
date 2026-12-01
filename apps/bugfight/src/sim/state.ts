@@ -354,11 +354,23 @@ export type FireAnt = Omit<Ant, "kind"> & {
   alarmTicks: number;
 };
 
-/** A leafcutter ant: a variant of the flying ant. It carries a leaf as a shield. See `leafcutters.ts`. */
-export type Leafcutter = Omit<Ant, "kind"> & {
-  kind: "leafcutter";
-  /** The damage that its leaf still takes. 0: the leaf is gone. */
-  leaf: number;
+/** A leafcutter ant: a variant of the flying ant. It cuts leaves that fall. See `leafcutters.ts`. */
+export type Leafcutter = Omit<Ant, "kind"> & { kind: "leafcutter" };
+
+/** A falling leaf that a leafcutter ant cut. It catches the stones of Seven. It does him no harm. */
+export type FallingLeaf = {
+  x: number;
+  y: number;
+  prevX: number;
+  prevY: number;
+  /** The middle of its zigzag. */
+  startX: number;
+  /** The ticks since it was cut. */
+  age: number;
+  /** The damage that it still takes before it tears. */
+  hitPoints: number;
+  /** A number from 0 to 1 that differs for each leaf: the phase of its zigzag and its turn in the picture. */
+  look: number;
 };
 
 /**
@@ -889,6 +901,8 @@ export type GameState = {
   webs: Web[];
   /** The chains of processionary caterpillars. A chain comes when its head starts. */
   chains: Chain[];
+  /** The falling leaves of the leafcutter ants. */
+  leaves: FallingLeaf[];
   /** The id of the next enemy that comes during the game: a wasp out of its nest. */
   nextId: number;
   /** The bursts of caterpillars in this tick. `step()` empties the list at the start of each tick. */
@@ -950,6 +964,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE): GameState {
     clouds: [],
     webs: [],
     chains: [],
+    leaves: [],
     nextId: enemies.length + 1,
     blasts: [],
     specials: [],

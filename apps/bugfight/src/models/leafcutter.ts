@@ -10,83 +10,110 @@ import {
 } from "./model.ts";
 import { addPoses, wave } from "./pose.ts";
 
-// The leafcutter ant ("Blattschneiderameise"), a variant of the flying ant: the same parts and motions, rust brown and
-// a little darker, with short spines on its middle part. In its jaws, it carries a piece of a green leaf that hangs in
-// front of its body: its shield. The leaf gets smaller as it takes hits (input `leaf`), and it is gone when it tears.
+// The leafcutter ant ("Blattschneiderameise"), a variant of the flying ant: the same parts and motions, but it must look
+// different at first sight (the user's wish). As a real leafcutter ant, it holds a piece of a green leaf high over its
+// head, as a sail. Its head is wide, with two lobes and short spines, and its body is golden brown, not rust red as
+// the flying ant. The leaves that it cuts and lets fall are their own picture (`render/leaves-view.ts`).
+
+const BODY = "#c47a2c";
+const DARK = "#6b3410";
 
 /** The colors of the flying ant, and the color of the leafcutter ant for each of them. */
 const COLORS: Record<string, string> = {
-  [RUST]: "#b5651d",
-  [DARK_RUST]: "#7a3a12",
-  [LEG]: "#4a240c",
+  [RUST]: BODY,
+  [DARK_RUST]: DARK,
+  [LEG]: "#3e200c",
 };
 
 const LEAF = "#5f9e3a";
-const VEIN = "#9fd46a";
+const LEAF_RIM = "#2c4a1c";
+const VEIN = "#a6d870";
 
-/** A short spine on the middle part. It points up and out. */
-const SPINE: Part = {
-  name: "spine-right",
-  at: [4.2, 4.5, 3],
-  turn: [0, 0, -0.5],
-  shape: { kind: "cone", radius: 1.2, length: 4.5 },
-  shapeAt: [0, 2.2, 0],
-  color: DARK_RUST,
-};
+/** A short spine. It points up and out. */
+function spine(name: string, at: [number, number, number], turn: number): Part {
+  return {
+    name,
+    at,
+    turn: [0, 0, turn],
+    shape: { kind: "cone", radius: 1.3, length: 5 },
+    shapeAt: [0, 2.4, 0],
+    color: DARK,
+  };
+}
 
 /**
- * The piece of a leaf in its jaws: it hangs from the jaws down in front of the body, a little turned. A middle vein and
- * two side veins show that it is a leaf.
+ * The piece of a leaf, high over the head, held by its stem in the jaws. It is behind the head and the feelers: from
+ * the front, it rises over the head as a sail.
  */
-const LEAF_PIECE: Part = {
-  name: "leaf",
-  // In front of the back part of the ant: the back part reaches about 11 units toward the camera.
-  at: [0, -3, 14],
-  turn: [0.1, 0, 0.12],
-  shape: { kind: "sphere", size: [13, 18, 1.2] },
-  shapeAt: [0, -15, 0],
-  color: LEAF,
+const SAIL: Part = {
+  name: "sail",
+  at: [0, 17, -3],
+  turn: [0, 0, -0.2],
   parts: [
     {
-      name: "leaf-vein",
-      at: [0, -15, 1],
-      shape: { kind: "capsule", radius: 0.55, length: 30 },
-      color: VEIN,
+      name: "sail-rim",
+      shape: { kind: "sphere", size: [12, 15, 1] },
+      shapeAt: [0, 14, 0],
+      color: LEAF_RIM,
       outline: false,
+      parts: [
+        {
+          name: "sail-leaf",
+          at: [0, 14, 0.5],
+          shape: { kind: "sphere", size: [10.6, 13.6, 1] },
+          color: LEAF,
+          outline: false,
+        },
+        {
+          name: "sail-vein",
+          at: [0, 14, 1.3],
+          shape: { kind: "capsule", radius: 0.55, length: 24 },
+          color: VEIN,
+          outline: false,
+        },
+        ...pair({
+          name: "sail-side-vein-right",
+          at: [3.2, 16, 1.3],
+          turn: [0, 0, -0.9],
+          shape: { kind: "capsule", radius: 0.4, length: 6 },
+          color: VEIN,
+          outline: false,
+        }),
+      ],
     },
-    ...pair({
-      name: "leaf-vein-right",
-      at: [3.5, -15, 1],
-      turn: [0, 0, -0.9],
-      shape: { kind: "capsule", radius: 0.4, length: 7 },
-      color: VEIN,
-      outline: false,
-    }),
   ],
 };
+
+/** The two lobes at the top corners of the wide head, each with a short spine. */
+const LOBES: Part[] = pair({
+  name: "head-lobe-right",
+  at: [6.5, 16, 2],
+  shape: { kind: "sphere", size: [5.5, 5, 6] },
+  color: BODY,
+  parts: [spine("head-spine-right", [2.5, 3.5, 0], -0.6)],
+});
 
 const spec = {
   root: addParts(
     addParts(recolorParts(ant.spec.root, COLORS), "thorax", [
-      SPINE,
-      { ...SPINE, name: "spine-left", at: [-4.2, 4.5, 3], turn: [0, 0, 0.5] },
+      spine("spine-right", [4.2, 4.5, 3], -0.5),
+      spine("spine-left", [-4.2, 4.5, 3], 0.5),
     ]),
     "head",
-    [LEAF_PIECE],
+    [...LOBES, SAIL],
   ),
 };
 
-/** The leaf: smaller as it takes hits, gone when it is torn. It sways a little in the wind of the wings. */
-function leafPose(input: FigureInput): FigurePose["parts"] {
-  const share = input.leaf ?? 1;
-  const size = share > 0 ? 0.6 + 0.4 * share : 0;
-  return { leaf: { grow: [size, size, 1], turn: [0, 0, wave(input.time, 0.9) * 0.06] } };
-}
-
 function pose(input: FigureInput): FigurePose {
-  // The motions of the flying ant, also the spit.
+  // The motions of the flying ant, also the spit. The head is wider, and the sail sways a little.
   const base = ant.pose(input);
-  return { parts: addPoses(base.parts, leafPose(input)), flash: base.flash };
+  return {
+    parts: addPoses(base.parts, {
+      head: { grow: [1.12, 1, 1] },
+      sail: { turn: [0, 0, wave(input.time, 0.8) * 0.12] },
+    }),
+    flash: base.flash,
+  };
 }
 
 export const leafcutter: Figure = {

@@ -1,3 +1,4 @@
+import { tearLeaves } from "./leafcutters.ts";
 import { isWebSpider } from "./weavers.ts";
 import { STINK, WEAVER } from "../content/enemies.ts";
 import { MUZZLE_Y } from "../content/tuning.ts";
@@ -119,7 +120,8 @@ export function specialHits(state: GameState, events: SimEvent[]): void {
 /**
  * The burst of a chestnut rocket. It hurts each enemy in its circle: much in the middle, less at the edge. It is a
  * blast: it hurts an earwig with armor fully, and it breaks the plates of a beetle. It destroys the enemy shots in
- * its circle, blows the stink clouds away, and tears each cell of a web in its circle open.
+ * its circle, blows the stink clouds away, tears each cell of a web in its circle open, and tears the falling leaves in
+ * its circle.
  */
 function rocketBurst(state: GameState, burst: SpecialBurst, events: SimEvent[]): void {
   const { blastRadius, centerDamage, edgeDamage } = CHESTNUT_ROCKET;
@@ -136,6 +138,7 @@ function rocketBurst(state: GameState, burst: SpecialBurst, events: SimEvent[]):
   }
   state.enemies.length = kept;
   clearShots(state, burst, blastRadius);
+  tearLeaves(state, burst, blastRadius, events);
   for (const web of state.webs) {
     web.cells.forEach((_, cell) => {
       const place = mendPlaceOf(web, cell);

@@ -135,7 +135,7 @@ const ENGLISH = {
     fireant:
       "Small, fire red, with a stinger. When one dies, its neighbors get angry: they blink and spit much faster. Shoot the block from its edge.",
     leafcutter:
-      "Carries a piece of a leaf in its jaws as a shield. The leaf takes your stones until it tears. The gas goes under it.",
+      "Cuts pieces of leaves and lets them fall. The leaves sail down as a curtain and catch your stones. Find the gaps, burn the leaves with the glass, or use the gas: it goes through.",
     mosquito: "Aims at Seven in a squad, blinks, and stings in a straight line.",
     anopheles:
       "Brown, with spotted wings and two long feelers beside its sting. Its sting has a kink: after a short dive, it turns to you again, blinks and dives on.",
@@ -397,7 +397,7 @@ const GERMAN: Texts = {
     fireant:
       "Klein, feuerrot, mit Stachel. Stirbt eine, werden ihre Nachbarn wütend: Sie blinken und spucken viel schneller. Schieß den Block vom Rand her ab.",
     leafcutter:
-      "Trägt ein Blattstück in den Kiefern als Schild. Das Blatt fängt deine Kerne, bis es reißt. Das Gas zieht darunter durch.",
+      "Schneidet Blattstücke ab und lässt sie fallen. Die Blätter segeln als Vorhang herab und fangen deine Kerne. Such die Lücken, verbrenn die Blätter mit dem Glas, oder nimm das Gas: Es zieht hindurch.",
     mosquito: "Zielt im Trupp auf Seven, blinkt und sticht in gerader Linie zu.",
     anopheles:
       "Braun, mit gefleckten Flügeln und zwei langen Tastern neben dem Stachel. Ihr Stich hat einen Knick: Nach einem kurzen Sturz dreht sie sich wieder zu dir, blinkt und sticht weiter.",

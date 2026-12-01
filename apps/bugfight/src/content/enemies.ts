@@ -126,15 +126,29 @@ export const FIREANT = {
 
 /**
  * The leafcutter ant ("Blattschneiderameise"), a variant of the flying ant: rust brown and spiny. It flies in a block
- * and spits as the flying ants do. It carries a piece of a green leaf in its jaws, in front of its body: the leaf takes
- * the stones and the beam until it tears. The gas goes under the leaf and reaches the body. All times are in seconds.
+ * and spits as the flying ants do. From time to time, it cuts a piece of a leaf and lets it fall. The leaves sail down
+ * in a zigzag: a curtain between Seven and the block that catches his stones. The leaves do no harm. All lengths are in
+ * field units, all times in seconds.
  */
 export const LEAFCUTTER = {
   radius: 20,
-  /** One stone kills it, as the flying ant, when its leaf is gone. */
+  /** One stone kills it, as the flying ant: its strength is the curtain of leaves, not its body. */
   hitPoints: 8,
-  /** Its leaf takes this damage before it tears: three stones at level 1. */
-  leafPoints: 24,
+  /** One leafcutter ant in the block cuts a leaf one time in this time, on average. */
+  cutEverySeconds: 6,
+};
+
+/** A falling leaf of a leafcutter ant. */
+export const LEAF = {
+  radius: 22,
+  /** Three stones at level 1 tear it. */
+  hitPoints: 24,
+  /** It falls at this speed, and it sails this far to each side, one full zigzag in `swaySeconds`. */
+  fallSpeed: 75,
+  swayDistance: 55,
+  swaySeconds: 2.6,
+  /** Leaves burn well: the beam of the burning glass does this many times its damage to a leaf. */
+  beamBurn: 2,
 };
 
 /** The rose chafers of a wave. They float in a loose row near the top of the field. */
