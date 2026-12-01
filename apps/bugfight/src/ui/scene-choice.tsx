@@ -21,7 +21,8 @@ export function SceneChoice({
       choices={SCENES}
       names={texts.sceneNames}
       icons={SCENE_ICONS}
-      columns="4-fit"
+      columns="5-fit"
+      smallNames
       value={scene}
       onChange={onChange}
     />

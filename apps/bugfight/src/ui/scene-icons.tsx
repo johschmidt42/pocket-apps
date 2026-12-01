@@ -135,6 +135,52 @@ const sunflowers = (
   </>
 );
 
+/** The autumn garden: an orange maple leaf in front of a pale sky and the brown earth, and an acorn with its cup. */
+const autumn = (
+  <>
+    {badge("#f4d9a0")}
+    <path d="M2.6 27 Q11 24 20 27.5 Q29 24 37.4 27 A18 18 0 0 1 2.6 27 Z" fill="#9a6236" />
+    <path
+      d="M19.7 24.6 L19.3 25.1 L18.9 25.9 L18.2 26.5 L17.5 26.6 L16.8 26.5 L15.6 26.9 L13.9 27.5 L11.6 27.9 L11.4 26.5 L12.6 24.7 L13.6 23.4 L13.3 22.6 L11.2 21.7 L8.6 20.1 L5.7 17.6 L8.7 16.9 L12 17.2 L14.5 17.8 L14.7 16.6 L14.2 13.9 L14.2 10.4 L15 6.3 L17.7 9.5 L19.3 12.6 L20.2 15.2 L21 16.1 L22.8 14.4 L25.6 12.6 L28.5 11.7 L27.3 15.3 L25.7 18 L24.3 19.8 L24.4 20.6 L25.9 21.3 L27.8 22.3 L28.3 23.7 L26.1 24.4 L24.3 24.7 L23.1 24.8 L22.6 25.3 L21.9 25.6 L21 25.4 L20.2 24.9 Z"
+      fill="#f06a26"
+      stroke={OUTLINE}
+      strokeWidth="1.3"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M19 22 L15.8 9.5 M19 22 L26.7 13.3 M19 22 L8.1 18.1 M19 22 L27.1 23.1 M19 22 L12.4 26.8"
+      fill="none"
+      stroke="#b23a14"
+      strokeWidth="1"
+      strokeLinecap="round"
+    />
+    <path
+      d="M19 22 L21.6 31"
+      fill="none"
+      stroke={OUTLINE}
+      strokeWidth="1.4"
+      strokeLinecap="round"
+    />
+    <ellipse
+      cx="29"
+      cy="30.2"
+      rx="3.3"
+      ry="4.2"
+      transform="rotate(-35 29 30.2)"
+      fill="#c98a3c"
+      stroke={OUTLINE}
+      strokeWidth="1.1"
+    />
+    <path
+      d="M24.6 28.2 Q26.2 24.4 30.2 25.4 Q32.4 26.2 31.6 27.6 Q28 26.4 24.6 28.2 Z"
+      fill="#7a5232"
+      stroke={OUTLINE}
+      strokeWidth="1.1"
+      strokeLinejoin="round"
+    />
+  </>
+);
+
 /** The garden at night: the crescent moon, three stars and a firefly that glows. */
 const night = (
   <>
@@ -165,4 +211,10 @@ const night = (
 );
 
 /** The icon of each location, next to its name. */
-export const SCENE_ICONS: Record<SceneName, ReactNode> = { garden, pond, sunflowers, night };
+export const SCENE_ICONS: Record<SceneName, ReactNode> = {
+  garden,
+  pond,
+  sunflowers,
+  autumn,
+  night,
+};

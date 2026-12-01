@@ -32,7 +32,7 @@ test.describe("bugfight", () => {
     // The test paints each location one time: a painter with an error shows as a page error at the end.
     // This game is in the garden at night, the game of the next test is in the garden.
     await expect(page.getByRole("radio", { name: "Garden" })).toBeChecked();
-    for (const location of ["Pond", "Sunflowers", "Night"]) {
+    for (const location of ["Pond", "Sunflowers", "Autumn", "Night"]) {
       await page.getByRole("radio", { name: location }).click();
       await expect(page.getByRole("radio", { name: location })).toBeChecked();
     }
