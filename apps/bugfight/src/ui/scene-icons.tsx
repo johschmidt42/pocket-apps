@@ -288,6 +288,59 @@ const greenhouse = (
   </>
 );
 
+/**
+ * The ant nest: a look into the earth under an ant hill, with dark tunnels that lead down to the chambers. One chamber
+ * holds the cream white eggs.
+ */
+const antnest = (
+  <>
+    {badge("#9a6e44")}
+    <path d="M4.4 11 A18 18 0 0 1 35.6 11 Z" fill="#7cc0dc" />
+    <path d="M4.4 11 L35.6 11 L36.2 12.6 L3.8 12.6 Z" fill="#4f9a3c" />
+    <path
+      d="M12 12 Q20 2.5 28 12 Z"
+      fill="#b8864f"
+      stroke={OUTLINE}
+      strokeWidth="1.1"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M5 18 Q20 15.5 35 18.5 M3.5 26 Q20 23.5 36.5 26"
+      fill="none"
+      stroke="#866038"
+      strokeWidth="1"
+    />
+    <path
+      d="M20 9.5 Q17.5 15 20.5 18.5 Q24 22 21.5 26.5 L20.5 30 M20.5 18.5 Q14 19.5 11.5 23.5 M21.5 26.5 Q25.5 26.5 27.5 25.5"
+      fill="none"
+      stroke="#2e1c10"
+      strokeWidth="2.6"
+      strokeLinecap="round"
+    />
+    <ellipse cx="10.5" cy="24.5" rx="4.6" ry="2.7" fill="#2e1c10" />
+    <ellipse cx="29.5" cy="25" rx="5.2" ry="3.1" fill="#2e1c10" />
+    <ellipse cx="20.5" cy="31.5" rx="6" ry="2.9" fill="#2e1c10" />
+    <path
+      d="M27.4 26.3 h0.01 M29.6 26.6 h0.01 M31.7 26.2 h0.01 M28.5 24.4 h0.01 M30.7 24.5 h0.01"
+      stroke="#f4ecd4"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+    />
+    <path
+      d="M16.8 32.4 L19.4 32 M21.4 32.6 L24 32"
+      stroke="#e6dcc0"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+    />
+    <path
+      d="M7.8 25.4 L10 24.6 M11.2 25.6 L13.3 24.8"
+      stroke="#a5784a"
+      strokeWidth="1.3"
+      strokeLinecap="round"
+    />
+  </>
+);
+
 /** The garden at night: the crescent moon, three stars and a firefly that glows. */
 const night = (
   <>
@@ -325,5 +378,6 @@ export const SCENE_ICONS: Record<SceneName, ReactNode> = {
   autumn,
   greenhouse,
   cellar,
+  antnest,
   night,
 };

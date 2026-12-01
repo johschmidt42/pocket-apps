@@ -81,6 +81,7 @@ describe("the options in the address", () => {
     expect(readOptions("?scene=autumn")).toMatchObject({ scene: "autumn" });
     expect(readOptions("?scene=cellar")).toMatchObject({ scene: "cellar" });
     expect(readOptions("?scene=greenhouse")).toMatchObject({ scene: "greenhouse" });
+    expect(readOptions("?scene=antnest")).toMatchObject({ scene: "antnest" });
     expect(readOptions("?formation=ring&entry=loop&flights=2")).toMatchObject({
       pattern: { formation: "ring", entry: "loop", flights: 2 },
     });
