@@ -181,6 +181,57 @@ const autumn = (
   </>
 );
 
+/**
+ * The vaulted cellar: a round arch of gray stones in a dark wall, a lamp that hangs from the vault and lights the
+ * passage behind the arch warm, and a preserving jar on the floor.
+ */
+const cellar = (
+  <>
+    {badge("#4b5465")}
+    <path
+      d="M4 13 L9 13 M3.5 27 L7 27 M33 13 L36 13 M33 27 L36.5 27 M6 13 L6 20 M34.5 20 L34.5 27"
+      stroke="#323a48"
+      strokeWidth="1"
+    />
+    <path d="M9.5 22 A10.5 10.5 0 0 1 30.5 22 L30.5 34.6 A18 18 0 0 1 9.5 34.6 Z" fill="#e39a4c" />
+    <circle cx="20" cy="22" r="7.5" fill="#ffcf7e" />
+    <path d="M9.5 31 L30.5 31 L30.5 34.6 A18 18 0 0 1 9.5 34.6 Z" fill="#a8622e" />
+    <path d="M7.3 22 L7.3 31.5 M32.7 22 L32.7 31.5" stroke="#b9c0cc" strokeWidth="4.4" />
+    <path d="M7.3 22 A12.7 12.7 0 0 1 32.7 22" fill="none" stroke="#b9c0cc" strokeWidth="4.4" />
+    <path
+      d="M5.1 31.5 L5.1 22 A14.9 14.9 0 0 1 34.9 22 L34.9 31.5 M9.5 31.5 L9.5 22 A10.5 10.5 0 0 1 30.5 22 L30.5 31.5"
+      fill="none"
+      stroke={OUTLINE}
+      strokeWidth="1.1"
+    />
+    <path
+      d="M5.1 26.8 L9.5 26.8 M30.5 26.8 L34.9 26.8 M6.4 15 L10.5 16.9 M11.6 9.2 L14 12.8 M20 7.1 L20 11.5 M28.4 9.2 L26 12.8 M33.6 15 L29.5 16.9"
+      stroke={OUTLINE}
+      strokeWidth="1"
+    />
+    <path d="M20 11.5 L20 16.4" stroke={OUTLINE} strokeWidth="1" />
+    <path
+      d="M15.6 19.6 Q16 16.2 20 16 Q24 16.2 24.4 19.6 Z"
+      fill="#2f4a3e"
+      stroke={OUTLINE}
+      strokeWidth="1.1"
+      strokeLinejoin="round"
+    />
+    <circle cx="20" cy="20.4" r="1.7" fill="#fff6d2" stroke={OUTLINE} strokeWidth="0.7" />
+    <rect
+      x="23.6"
+      y="25.4"
+      width="5"
+      height="6.4"
+      rx="1.1"
+      fill="#7a2630"
+      stroke={OUTLINE}
+      strokeWidth="1"
+    />
+    <path d="M23.6 26.8 L28.6 26.8" stroke="#ff8a3d" strokeWidth="1.1" />
+  </>
+);
+
 /** The garden at night: the crescent moon, three stars and a firefly that glows. */
 const night = (
   <>
@@ -216,5 +267,6 @@ export const SCENE_ICONS: Record<SceneName, ReactNode> = {
   pond,
   sunflowers,
   autumn,
+  cellar,
   night,
 };

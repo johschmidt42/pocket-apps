@@ -1,29 +1,11 @@
 import { describe, expect, it } from "vitest";
-import {
-  huskSpines,
-  LEAF_TONES,
-  looksGolden,
-  looksPink,
-  mapleLeaf,
-  oakLeaf,
-  twig,
-} from "./autumn-shapes.ts";
+import { huskSpines, LEAF_TONES, mapleLeaf, oakLeaf, twig } from "./autumn-shapes.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
-import type { Point } from "./paint-shapes.ts";
+import { looksGolden, looksPink, type Point } from "./paint-shapes.ts";
 
 const far = (from: Point, to: Point) => Math.hypot(to.x - from.x, to.y - from.y);
 
 describe("the colors of the fallen leaves", () => {
-  it("knows the pink of an enemy shot and the gold of the pollen", () => {
-    // The enemy shot is #ff2e88, the pollen is a light gold, the flying ant is a red brown.
-    expect(looksPink({ hue: 334, saturation: 100, lightness: 59 })).toBe(true);
-    expect(looksPink({ hue: 2, saturation: 70, lightness: 75 })).toBe(true);
-    expect(looksGolden({ hue: 50, saturation: 99, lightness: 70 })).toBe(true);
-    const ant = { hue: 14, saturation: 61, lightness: 43 };
-    expect(looksPink(ant)).toBe(false);
-    expect(looksGolden(ant)).toBe(false);
-  });
-
   it("has no pink and no gold, and each leaf is darker and duller than the flying ant", () => {
     expect(LEAF_TONES.length).toBeGreaterThanOrEqual(5);
     for (const tone of LEAF_TONES) {

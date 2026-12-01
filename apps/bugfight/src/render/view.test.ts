@@ -124,6 +124,14 @@ function fakeCanvas(webgl = false) {
     ellipse: vi.fn(),
     closePath: vi.fn(),
     drawImage: vi.fn(),
+    // The vaulted cellar draws its things turned and cut to their outlines.
+    save: vi.fn(),
+    restore: vi.fn(),
+    translate: vi.fn(),
+    rotate: vi.fn(),
+    clip: vi.fn(),
+    rect: vi.fn(),
+    createLinearGradient: () => ({ addColorStop: vi.fn() }),
   };
   const loseContext = vi.fn();
   const getContext = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(((
@@ -331,6 +339,36 @@ describe("the picture of the game", () => {
     expect(leaves).toBeCloseTo(100, 6);
     expect(twigs).toBeCloseTo(170, 6);
     expect(falling).toBeCloseTo(380, 6);
+    view.dispose();
+  });
+
+  it("moves the four layers of the vaulted cellar down, and paints them on the CPU", () => {
+    const { getContext } = fakeCanvas();
+    const { view, scene } = createView("cellar");
+    const layers = sceneLayers(scene);
+    expect(layers).toHaveLength(4);
+    for (const layer of layers) {
+      expect(layer.position.z).toBeLessThan(0);
+      expect(layer.material.uniforms.map!.value).toHaveProperty("generateMipmaps", false);
+    }
+    const onCpu = getContext.mock.calls.filter(
+      ([kind, options]) =>
+        kind === "2d" && JSON.stringify(options) === '{"willReadFrequently":true}',
+    );
+    expect(onCpu.length).toBeGreaterThanOrEqual(4);
+    // The floor is far below the tops of the shelves: a little slower than the lawn.
+    view.update(createState(), { seconds: 2, alpha: 1, events: [], hitAreas: false });
+    const [floor, things, shelves, dust] = layers.map(movedDown);
+    expect(floor).toBeCloseTo(56, 6);
+    expect(things).toBeCloseTo(100, 6);
+    expect(shelves).toBeCloseTo(170, 6);
+    expect(dust).toBeCloseTo(380, 6);
+    // The cool light of a window and the warm light of the lamp.
+    expect(lightsOf(scene).map((light) => light.type)).toEqual([
+      "DirectionalLight",
+      "DirectionalLight",
+      "AmbientLight",
+    ]);
     view.dispose();
   });
 

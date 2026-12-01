@@ -4,10 +4,18 @@ import { describe, expect, it } from "vitest";
 import { EXERCISE_IDS, type ExerciseId } from "../exercises.ts";
 import { equipmentParts } from "./equipment-parts.tsx";
 import { runOf, variantsOf } from "./exercise-motions.ts";
-import { dumbbellHand, floorDumbbellZ, isWide, type Equipment, type Exercise } from "./exercise.ts";
+import {
+  dumbbellHand,
+  floorDumbbellZ,
+  isWide,
+  TARGET,
+  type Equipment,
+  type Exercise,
+} from "./exercise.ts";
 import { BACK_EXTENSION } from "./exercises/back-extension.ts";
 import { BACK_SQUAT } from "./exercises/back-squat.ts";
 import { BURPEE_OVER_DUMBBELL } from "./exercises/burpee-over-dumbbell.ts";
+import { BURPEE_TO_TARGET } from "./exercises/burpee-to-target.ts";
 import { FARMERS_CARRY_KETTLEBELL } from "./exercises/farmers-carry-kettlebell.ts";
 import { GHD_SIT_UP } from "./exercises/ghd-sit-up.ts";
 import { GOBLET_SQUAT } from "./exercises/goblet-squat.ts";
@@ -68,8 +76,8 @@ const ALL: [string, Exercise][] = [
 ];
 
 describe("the exercises", () => {
-  it("are all 139 animations of the prototype", () => {
-    expect(ALL).toHaveLength(139);
+  it("are all 140 animations of the prototype", () => {
+    expect(ALL).toHaveLength(140);
   });
 
   it("draws the bar of the back squat behind the body in the front view", () => {
@@ -234,6 +242,33 @@ describe("the exercises", () => {
       expect(equipmentParts(SHUTTLE_RUN.equipment, scene)).toHaveLength(2);
     },
   );
+
+  it("touches the lower edge of the target with both hands at the top of the jump", () => {
+    const equipment = BURPEE_TO_TARGET.equipment;
+    if (equipment.kind !== "target") throw new Error("no target");
+    const run = runOf(BURPEE_TO_TARGET);
+    const frames = Array.from({ length: 1000 }, (_, index) => run.at((index / 1000) * run.total));
+    for (const side of [0, 1] as const) {
+      const highest = Math.min(...frames.map((frame) => frame.joints.arms[side].end.y));
+      expect(highest).toBeCloseTo(equipment.y + TARGET.hand, 0);
+    }
+  });
+
+  it.each([
+    [true, 3],
+    [false, 2],
+  ] as const)("draws the target (from the side: %s) in %i parts", (fromSide, count) => {
+    const scene = {
+      joints: runOf(BURPEE_TO_TARGET).at(0).joints,
+      flat: fromSide
+        ? (v: Vec) => ({ x: v.x, y: v.y, depth: v.z })
+        : (v: Vec) => ({ x: -v.z, y: v.y, depth: v.x }),
+      fromSide,
+      progress: 0,
+      thrown: undefined,
+    };
+    expect(equipmentParts(BURPEE_TO_TARGET.equipment, scene)).toHaveLength(count);
+  });
 
   it.each([
     [true, 11],
