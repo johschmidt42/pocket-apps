@@ -8,7 +8,7 @@ import {
   type LobedLeaf,
 } from "./autumn-shapes.ts";
 import { DAY_LIGHTS } from "./lights.ts";
-import { DAY_DUST, PLANTS_SPEED, type SceneArt } from "./scene-art.ts";
+import { DAY_DUST, type SceneArt } from "./scene-art.ts";
 import {
   createSheet,
   drawMoved,
@@ -607,9 +607,9 @@ function paintLitter(random: () => number): Painting {
 
   // The shade of the low things goes under them. The shade of the high things also falls on the leaves.
   low.context.globalCompositeOperation = "destination-over";
-  drawMoved(low, shadeOf(low, SHADE, 512, 1.5), { x: 5, y: 7 }, 0.5);
+  drawMoved(low, shadeOf(low, SHADE, 512, 1.5), { x: 3, y: 4 }, 0.55);
   low.context.globalCompositeOperation = "source-over";
-  drawMoved(low, shadeOf(high, SHADE, 512, 2.5), { x: 9, y: 12 }, 0.6);
+  drawMoved(low, shadeOf(high, SHADE, 512, 2), { x: 5, y: 7 }, 0.65);
   drawMoved(low, high.canvas, { x: 0, y: 0 }, 1);
   return { canvas: low.canvas, tile };
 }
@@ -711,11 +711,14 @@ function paintFallingLeaves(random: () => number): Painting {
 
 /**
  * The autumn garden: the earth, the fallen leaves with mushrooms, chestnuts and acorns, bare twigs at the edges
- * and falling leaves. The earth is below a thin layer of leaves: it moves a little slower than the lawn.
+ * and falling leaves. The earth moves a little slower than the lawn. The fallen leaves, mushrooms and chestnuts lie
+ * on the earth: they move with it, at the same speed. Else they slide over the earth and seem to float.
  */
+const EARTH_SPEED = 28;
+
 export const AUTUMN_ART: SceneArt = {
-  ground: { paint: paintEarth, speed: 28 },
-  plants: { paint: paintLitter, speed: PLANTS_SPEED },
+  ground: { paint: paintEarth, speed: EARTH_SPEED },
+  plants: { paint: paintLitter, speed: EARTH_SPEED },
   near: paintTwigs,
   blur: paintFallingLeaves,
   haze: new Color(0.075, 0.03, 0.016),

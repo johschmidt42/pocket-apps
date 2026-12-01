@@ -336,7 +336,8 @@ describe("the picture of the game", () => {
     view.update(createState(), { seconds: 2, alpha: 1, events: [], hitAreas: false });
     const [earth, leaves, twigs, falling] = layers.map(movedDown);
     expect(earth).toBeCloseTo(56, 6);
-    expect(leaves).toBeCloseTo(100, 6);
+    // The fallen leaves lie on the earth: they move with it and do not float over it.
+    expect(leaves).toBeCloseTo(earth!, 6);
     expect(twigs).toBeCloseTo(170, 6);
     expect(falling).toBeCloseTo(380, 6);
     view.dispose();
