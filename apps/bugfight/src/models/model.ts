@@ -92,6 +92,8 @@ export type FigureInput = {
   follower?: boolean;
   /** Only the firefly: how bright its lantern is, from 0 (dark) to 1 (the peak of a flash). Without it, the motion decides. */
   light?: number;
+  /** Only the egg sac: how ripe it is, from 0 to 1. Without it, the motion decides. */
+  ripe?: number;
 };
 
 /** The pose of a figure at one moment. */

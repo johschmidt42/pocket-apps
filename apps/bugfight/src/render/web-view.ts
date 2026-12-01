@@ -511,13 +511,17 @@ export function createWebView(): WebView {
 
 /**
  * The thread on which a weaver hangs, or `null` if it hangs on none: from the top edge to the weaver while it lowers
- * itself, from its hub to the weaver while it drops, bites and climbs.
+ * itself, from its hub to the weaver while it drops, bites and climbs. A spider mother hangs on her thread all the time.
  */
 function dragline(
   state: GameState,
   enemy: Enemy,
   alpha: number,
 ): { from: Point; to: Point } | null {
+  // A spider mother hangs on her thread from its point over the top edge all the time.
+  if (enemy.kind === "mother" && enemy.state !== "waiting") {
+    return { from: { x: enemy.anchorX, y: ANCHOR_TOP }, to: between(enemy, alpha) };
+  }
   if (!isWebSpider(enemy)) return null;
   const to = between(enemy, alpha);
   if (enemy.state === "lowering") return { from: { x: to.x, y: ANCHOR_TOP }, to };

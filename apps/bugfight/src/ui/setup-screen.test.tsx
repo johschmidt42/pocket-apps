@@ -49,6 +49,7 @@ const CHOICES = {
     "Hornets",
     "Orb Weavers",
     "Wasp Spiders",
+    "Spider Mothers",
     "All",
   ],
 };
@@ -92,7 +93,8 @@ it("shows the enemies as icons, and the name of the chosen one or of the one und
   // With the keyboard: the item that has the focus.
   within(group).getByRole("radio", { name: "All" }).focus();
   await user.keyboard("{ArrowLeft}");
-  expect(shown()).toBe("Wasp Spiders");
+  // The item before "All".
+  expect(shown()).toBe(within(group).getAllByRole("radio").at(-2)!.textContent);
   await user.tab();
   expect(shown()).toBe("All");
 });

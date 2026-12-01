@@ -10,6 +10,7 @@ import type {
   GlowwormGroup,
   HornetGroup,
   MosquitoGroup,
+  MotherGroup,
   ProcessionaryGroup,
   StinkbugGroup,
   WaspGroup,
@@ -44,6 +45,8 @@ export type Wave = {
   weavers?: WeaverGroup;
   /** The wasp spiders: webs as the ones of the orb weavers. */
   argiopes?: WeaverGroup;
+  /** The spider mothers, their egg sacs and their spiderlings. */
+  mothers?: MotherGroup;
 };
 
 /** The group of a wave that each kind of enemy reads. The nests and the wasps share one group. */
@@ -67,6 +70,9 @@ export const GROUP_OF = {
   hornet: "hornets",
   weaver: "weavers",
   argiope: "argiopes",
+  mother: "mothers",
+  eggsac: "mothers",
+  spiderling: "mothers",
 } as const satisfies Record<EnemyKindName, keyof Wave>;
 
 /** The type of the group of a kind of enemy. */
@@ -113,6 +119,7 @@ export const ENEMY_CHOICES = [
   "hornets",
   "weavers",
   "argiopes",
+  "mothers",
   "all",
 ] as const;
 
@@ -138,6 +145,7 @@ export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
   hornets: ["hornet"],
   weavers: ["weaver", "ant"],
   argiopes: ["argiope", "ant"],
+  mothers: ["mother"],
   all: ["ant", "mosquito", "caterpillar", "earwig", "beetle", "bombardier"],
 };
 
@@ -213,6 +221,8 @@ export const WAVES: Record<EnemyChoice, Wave> = {
     },
     argiopes: { count: 2, top: 130 },
   },
+  // Three spider mothers on their threads, each with her egg sac.
+  mothers: { mothers: { count: 3 } },
   // 30 ants, 2 squads of mosquitoes over the block, 8 caterpillars, 2 earwigs under the block, one beetle
   // under the block (it catches the stones for the ants, as a shield), and 2 bombardiers high over the squads.
   // One bombardier alone would float in the middle, right over Seven at the start: he shot it before its

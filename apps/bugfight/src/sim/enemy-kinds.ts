@@ -78,6 +78,15 @@ import {
   startWaspAttacks,
 } from "./wasps.ts";
 import { addWeavers, firstWeaverAttack, moveWeaver, startWeaverAttacks } from "./weavers.ts";
+import {
+  addMothers,
+  hatch,
+  isRipe,
+  moveEggsac,
+  moveMother,
+  moveSpiderling,
+  releaseSac,
+} from "./mothers.ts";
 import { addArgiopes, firstArgiopeAttack, moveArgiope, startArgiopeAttacks } from "./argiopes.ts";
 import { dropWeb } from "./webs.ts";
 
@@ -85,7 +94,7 @@ import { dropWeb } from "./webs.ts";
  * The sim logic of each kind of enemy, in one record. Each kind has its own file with its start, its moves and its
  * attacks: `ants.ts`, `mosquitoes.ts`, `anopheles.ts`, `fireflies.ts`, `glowworms.ts`, `caterpillars.ts`, `peacocks.ts`, `earwigs.ts`,
  * `beetles.ts`, `bombardiers.ts`, `stinkbugs.ts`, `wasps.ts` (the wasps and their nests), `weavers.ts` (the orb
- * weavers; their webs are in `webs.ts`) and `argiopes.ts`. The record connects them to the parts of the sim that all enemies share: `enemies.ts` (the start and the moves), `hits.ts` and
+ * weavers; their webs are in `webs.ts`), `argiopes.ts` and `mothers.ts`. The record connects them to the parts of the sim that all enemies share: `enemies.ts` (the start and the moves), `hits.ts` and
  * `bot.ts`.
  *
  * A new kind of enemy needs: its numbers and the type of its group in a wave in `content/enemies.ts` (also its name in
@@ -194,6 +203,8 @@ const PLAIN = {
 const BLAST_MARGIN = 40;
 /** The bot keeps this distance to a beetle that is stuck or climbs back. */
 const BEETLE_DISTANCE = 150;
+/** The bot keeps this distance from a spiderling: they come in a swarm. */
+const SPIDERLING_DISTANCE = 70;
 /** The bot keeps this distance to each caterpillar of a chain of processionary caterpillars. */
 const CHAIN_DISTANCE = 110;
 /** The bot keeps this distance to a caterpillar of the peacock butterfly: the gaps of its rings grow with it. */
@@ -436,6 +447,36 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     },
     // Its band sends the stones back: the bot takes the gas, which goes through the web and reaches it from near.
     botWeapon: () => "notLens",
+  },
+  // The spider mother swings on her thread and carries her egg sac (see `mothers.ts`).
+  mother: {
+    ...PLAIN,
+    add: addMothers,
+    move: moveMother,
+    // Her egg sac falls.
+    onDeath: releaseSac,
+    botWeapon: () => "primary",
+  },
+  // The egg sac comes with its mother during the game. It bursts when it is ripe.
+  eggsac: {
+    ...PLAIN,
+    add: () => undefined,
+    move: moveEggsac,
+    fuseOver: isRipe,
+    // Shot before it is ripe, it lets no spiderling out. Ripe, it bursts into the brood.
+    onDeath: (state, sac) => {
+      if (isRipe(sac)) hatch(state, sac);
+    },
+    botWeapon: () => "primary",
+  },
+  // The spiderlings come out of a ripe egg sac during the game.
+  spiderling: {
+    ...PLAIN,
+    add: () => undefined,
+    move: moveSpiderling,
+    // A swarm of weak spiderlings: the bot keeps away from each one and shoots it.
+    botKeep: (spiderling) => (spiderling.state === "crawling" ? SPIDERLING_DISTANCE : null),
+    botWeapon: () => "own",
   },
 };
 

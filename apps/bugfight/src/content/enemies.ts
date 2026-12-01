@@ -23,6 +23,9 @@ export const ENEMY_KINDS = [
   "hornet",
   "weaver",
   "argiope",
+  "mother",
+  "eggsac",
+  "spiderling",
 ] as const;
 
 /** The name of a kind of enemy. */
@@ -920,6 +923,63 @@ export const ARGIOPE = {
   bounceRadius: 8,
 };
 
+/** The spider mothers in a wave. Each one hangs on her thread from a point over the top edge, in a row. */
+export type MotherGroup = {
+  count: number;
+};
+
+/**
+ * The spider mother: a nursery web spider that carries her egg sac under her. She hangs on a long thread from over the
+ * top edge (her carrier) and swings over the field as a pendulum. Her egg sac ripens. When it is ripe, it bursts, and
+ * a brood of small spiderlings swarms out and crawls at Seven. A player who shoots the egg sac before it is ripe
+ * stops the brood. As long as she lives, she spins a new egg sac after a time. She does not hold Seven (the user did
+ * not want a loss of control). All lengths are in field units, all times in seconds.
+ */
+export const MOTHER = {
+  radius: 26,
+  /**
+   * 20 stones at level 1. With 90, the bot shot both mothers in 8 to 10 seconds, before the first egg sac was ripe.
+   */
+  hitPoints: 160,
+  /** The points of the threads use this part of the width of the field. */
+  rowWidth: 0.7,
+  /** The thread is this long when she is down. She lowers herself on it in `lowerSeconds`. */
+  threadLength: 380,
+  lowerSeconds: 1.6,
+  /** She swings to each side by this angle (radians), one full swing in this time. */
+  swingAngle: 0.55,
+  swingSeconds: 7,
+  /** She spins her first egg sac this long after she is down, and a new one this long after the old one is gone. */
+  firstSacSeconds: 0.5,
+  sacGapSeconds: 4,
+};
+
+/** The egg sac of a spider mother. It hangs under her, and falls when she dies. */
+export const EGGSAC = {
+  radius: 16,
+  /** Three stones: a shot egg sac lets no spiderling out. */
+  hitPoints: 24,
+  /** It ripens in this time. Then it bursts. */
+  ripeSeconds: 6,
+  /** It hangs this far under the middle of the mother. Without her, it falls at this speed. */
+  below: 34,
+  fallSpeed: 60,
+};
+
+/** The small spiderlings out of a ripe egg sac. Each hit kills one, and the gas kills the swarm. */
+export const SPIDERLING = {
+  radius: 10,
+  hitPoints: 6,
+  /** This many come out of one egg sac. */
+  brood: 10,
+  /** They spread out at this speed, then they crawl at Seven at `chaseSpeed`. `steer` is how fast they turn (1/s). */
+  spreadSpeed: 280,
+  chaseSpeed: 105,
+  steer: 1.6,
+  /** Each one wobbles to the side at this speed: the swarm does not crawl in one line. */
+  wobble: 45,
+};
+
 const BODIES: Record<EnemyKindName, EnemyBody> = {
   ant: ANT,
   carpenter: CARPENTER,
@@ -940,6 +1000,9 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   hornet: HORNET,
   weaver: WEAVER,
   argiope: ARGIOPE,
+  mother: MOTHER,
+  eggsac: EGGSAC,
+  spiderling: SPIDERLING,
 };
 
 /** The size and the hit points of a kind of enemy. */

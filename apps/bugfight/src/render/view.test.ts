@@ -879,6 +879,25 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
+  it("draws the thread of a spider mother from over the top edge down to her", () => {
+    const { view, scene } = createView();
+    const state = createState(1, WAVES.mothers);
+    state.player.immortal = true;
+    const threads = scene.getObjectByName("threads") as Mesh;
+    show(view, state, 1 / 60);
+    // She waits over the field: no thread.
+    expect(threads.geometry.drawRange.count).toBe(0);
+    const mother = state.enemies.find((enemy) => enemy.kind === "mother")!;
+    while (mother.state === "waiting") step(state, NO_INPUT);
+    show(view, state, 1 / 60);
+    // One piece of thread for each mother that hangs.
+    const hanging = state.enemies.filter(
+      (enemy) => enemy.kind === "mother" && enemy.state !== "waiting",
+    );
+    expect(threads.geometry.drawRange.count).toBe(hanging.length * 6);
+    view.dispose();
+  });
+
   it("spins the webs thread by thread, shakes them, keeps the stones, tears them, and lets them fall", () => {
     const { view, scene } = createView();
     const state = createState(1, { weavers: WAVES.weavers.weavers! });

@@ -67,6 +67,7 @@ const ENGLISH = {
     hornets: "Hornets",
     weavers: "Orb Weavers",
     argiopes: "Wasp Spiders",
+    mothers: "Spider Mothers",
     all: "All",
   } satisfies Record<EnemyChoice, string>,
   figures: "Figures",
@@ -111,6 +112,9 @@ const ENGLISH = {
     hornet: "Hornet",
     weaver: "Orb Weaver",
     argiope: "Wasp Spider",
+    mother: "Spider Mother",
+    eggsac: "Egg Sac",
+    spiderling: "Spiderling",
   }),
   /** What each figure does, in one or two sentences. */
   figureInfos: names({
@@ -148,6 +152,12 @@ const ENGLISH = {
       "Big, brown and gold, and tough. It hunts alone and does not give up: it turns and comes back for a second pass. Its sting costs two spots.",
     weaver:
       "Spins a web that catches your stones. When you are under it, it drops and bites. It mends each hole, and then it is open to hits.",
+    mother:
+      "A nursery web spider. She swings on her thread over the field and carries her egg sac. As long as she lives, she spins a new one.",
+    eggsac:
+      "It ripens under its mother. When it is ripe, it bursts, and a brood of spiderlings swarms out. Shoot it before: then nothing comes out.",
+    spiderling:
+      "Small, yellow and weak, but many. They spread out of the egg sac and crawl at you. Each hit kills one. The gas is good against the swarm.",
     argiope:
       "Yellow and black as a wasp. A white zigzag band runs through the middle of its web: your stones bounce back off it. Burn the band, or tear a hole beside it to lure the spider out.",
   }),
@@ -173,6 +183,7 @@ const ENGLISH = {
     cling: "On the stem",
     crawl: "Crawl",
     glow: "Glow",
+    ripen: "Ripen",
     call: "Lure",
     snap: "Snap",
     sweep: "Sweep",
@@ -307,6 +318,7 @@ const GERMAN: Texts = {
     hornets: "Hornissen",
     weavers: "Kreuzspinnen",
     argiopes: "Wespenspinnen",
+    mothers: "Spinnenmütter",
     all: "Alle",
   },
   figures: "Figuren",
@@ -348,6 +360,9 @@ const GERMAN: Texts = {
     hornet: "Hornisse",
     weaver: "Kreuzspinne",
     argiope: "Wespenspinne",
+    mother: "Spinnenmutter",
+    eggsac: "Eikokon",
+    spiderling: "Jungspinne",
   },
   figureInfos: {
     seven:
@@ -386,6 +401,12 @@ const GERMAN: Texts = {
       "Groß, braun und golden, und zäh. Sie jagt allein und gibt nicht auf: Sie wendet und kommt ein zweites Mal. Ihr Stich kostet zwei Punkte.",
     weaver:
       "Spinnt ein Netz, das deine Kerne fängt. Bist du unter ihr, lässt sie sich fallen und beißt. Sie flickt jedes Loch, und dann ist sie offen für Treffer.",
+    mother:
+      "Eine Raubspinne. Sie schwingt an ihrem Faden über dem Feld und trägt ihren Eikokon. Solange sie lebt, spinnt sie einen neuen.",
+    eggsac:
+      "Er reift unter seiner Mutter. Ist er reif, platzt er, und eine Brut Jungspinnen schwärmt aus. Schieß ihn vorher ab: Dann kommt nichts heraus.",
+    spiderling:
+      "Klein, gelb und schwach, aber viele. Sie schwärmen aus dem Eikokon und krabbeln auf dich zu. Jeder Treffer tötet eine. Das Gas ist gut gegen den Schwarm.",
     argiope:
       "Gelb und schwarz wie eine Wespe. Durch die Mitte ihres Netzes läuft ein weißes Zickzack-Band: Deine Kerne prallen davon zurück. Brenn das Band durch, oder reiß daneben ein Loch, um die Spinne herauszulocken.",
   },
@@ -410,6 +431,7 @@ const GERMAN: Texts = {
     cling: "Am Halm",
     crawl: "Krabbeln",
     glow: "Leuchten",
+    ripen: "Reifen",
     call: "Locken",
     snap: "Zwicken",
     sweep: "Angriff",

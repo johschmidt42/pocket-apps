@@ -11,6 +11,9 @@ import { chafer } from "./chafer.ts";
 import { earwig } from "./earwig.ts";
 import { firefly } from "./firefly.ts";
 import { glowworm } from "./glowworm.ts";
+import { eggsac } from "./eggsac.ts";
+import { mother } from "./mother.ts";
+import { spiderling } from "./spiderling.ts";
 import type { Figure } from "./model.ts";
 import { hornet } from "./hornet.ts";
 import { mosquito } from "./mosquito.ts";
@@ -47,4 +50,7 @@ export const FIGURES: Figure[] = [
   hornet,
   weaver,
   argiope,
+  mother,
+  eggsac,
+  spiderling,
 ];

@@ -11,6 +11,10 @@ import { chafer } from "../models/chafer.ts";
 import { earwig } from "../models/earwig.ts";
 import { firefly } from "../models/firefly.ts";
 import { glowworm } from "../models/glowworm.ts";
+import { eggsac } from "../models/eggsac.ts";
+import { mother } from "../models/mother.ts";
+import { spiderling } from "../models/spiderling.ts";
+import { EGGSAC } from "../content/enemies.ts";
 import type { Figure, FigureInput } from "../models/model.ts";
 import { hornet } from "../models/hornet.ts";
 import { mosquito } from "../models/mosquito.ts";
@@ -50,7 +54,10 @@ export type Facing = {
 };
 
 /** The part of the input of the animator that only some kinds have. */
-export type KindInput = Pick<FigureInput, "plates" | "wear" | "angry" | "follower" | "light">;
+export type KindInput = Pick<
+  FigureInput,
+  "plates" | "wear" | "angry" | "follower" | "light" | "ripe"
+>;
 
 /**
  * The look of one kind of enemy. Each field is required: the author of a new kind decides each one. `null` means that
@@ -499,6 +506,54 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       ...SPLINTERS,
       count: 16,
       colors: [new Color("#f2c623"), new Color("#1c1714"), new Color("#f7f4ea")],
+    },
+  },
+  mother: {
+    figure: mother,
+    // She hangs on her thread all the time.
+    motion: () => "lower",
+    attackMotions: [],
+    input: null,
+    // Her head points down along her thread: the figure follows it at once.
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: true }),
+    lantern: null,
+    // Grey-brown, her pale stripe and her dark legs.
+    splinters: {
+      ...SPLINTERS,
+      count: 16,
+      colors: [new Color("#7a6a5a"), new Color("#d9ccb4"), new Color("#2a221c")],
+    },
+  },
+  eggsac: {
+    figure: eggsac,
+    motion: () => "ripen",
+    attackMotions: [],
+    input: (enemy) => ({
+      ripe: Math.min((enemy.stateTicks * TICK_SECONDS) / EGGSAC.ripeSeconds, 1),
+    }),
+    seenFromAbove: null,
+    lantern: null,
+    // Bits of white silk.
+    splinters: {
+      ...SPLINTERS,
+      count: 18,
+      colors: [new Color("#f4f1e6"), new Color("#e2ddd0"), new Color("#cfc6a8")],
+      fall: 200,
+    },
+  },
+  spiderling: {
+    figure: spiderling,
+    motion: () => "crawl",
+    attackMotions: [],
+    input: null,
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: false }),
+    lantern: null,
+    // Yellow and dark.
+    splinters: {
+      ...SPLINTERS,
+      count: 6,
+      size: 4,
+      colors: [new Color("#f0c93a"), new Color("#2a221c"), new Color("#efe0a8")],
     },
   },
 };

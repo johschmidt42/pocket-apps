@@ -692,6 +692,33 @@ const argiope = (
 );
 
 /**
+ * The spider mother from above: long grey legs, a slim grey-brown back body with a pale stripe, and her white egg sac
+ * under her head.
+ */
+const mother = (
+  <>
+    {both(
+      <>
+        {limb("M17 13 L10 7 L6 1", "#a89884", 1.2)}
+        {limb("M16.5 14.5 L8 13 L1.5 9", "#a89884", 1.2)}
+        {limb("M16.5 16.5 L8.5 19 L2.5 24", "#a89884", 1.2)}
+        {limb("M17 18 L11 24 L8 31", "#a89884", 1.2)}
+      </>,
+    )}
+    <ellipse cx="20" cy="28" rx="4.4" ry="9" fill="#7a6a5a" stroke={OUTLINE} strokeWidth="1.6" />
+    <path d="M20 21 L20 35" stroke="#d9ccb4" strokeWidth="1.6" strokeLinecap="round" />
+    <ellipse cx="20" cy="15" rx="4.2" ry="4" fill="#6a5a4c" stroke={OUTLINE} strokeWidth="1.5" />
+    <circle cx="20" cy="6.5" r="5.6" fill="#f4f1e6" stroke={OUTLINE} strokeWidth="1.5" />
+    <path
+      d="M16.2 5 Q20 7.6 23.8 5 M16.6 8.8 Q20 11 23.4 8.8"
+      fill="none"
+      stroke="#cfc6a8"
+      strokeWidth="1"
+    />
+  </>
+);
+
+/**
  * The firefly from above: the round pink shield with its dark spot and yellow rim over the head, the open dark wing
  * covers with a pale rim, and the bright yellow-green lantern at the end of its back part, with a soft glow.
  */
@@ -834,5 +861,6 @@ export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   hornets: hornet,
   weavers: weaver,
   argiopes: argiope,
+  mothers: mother,
   all,
 };

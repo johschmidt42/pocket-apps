@@ -680,6 +680,53 @@ export type WebCell = {
  */
 export type Argiope = Omit<Weaver, "kind"> & { kind: "argiope" };
 
+/** A spider mother on her thread. She carries her egg sac. See `mothers.ts`. */
+export type Mother = EnemyBase & {
+  kind: "mother";
+  /**
+   * - "waiting": over the field, before her start.
+   * - "lowering": she lowers herself on her thread from over the top edge.
+   * - "swinging": she swings on her thread as a pendulum.
+   */
+  state: "waiting" | "lowering" | "swinging";
+  /** Her place in the row, from 0 at the left. */
+  slot: number;
+  /** The x of the point of her thread, over the top edge. */
+  anchorX: number;
+  /** She spins a new egg sac after this number of ticks, if she has none. */
+  sacTicks: number;
+  /** Her head points down, to the field. The view turns the figure to it. */
+  aimX: number;
+  aimY: number;
+};
+
+/** The egg sac of a spider mother. */
+export type Eggsac = EnemyBase & {
+  kind: "eggsac";
+  /**
+   * - "ripening": it ripens under its mother, or falls after her death. After `EGGSAC.ripeSeconds`, it bursts.
+   */
+  state: "ripening";
+  /** The id of its mother, or `null` after her death. */
+  mother: number | null;
+};
+
+/** A small spiderling out of an egg sac. */
+export type Spiderling = EnemyBase & {
+  kind: "spiderling";
+  /**
+   * - "spreading": it flies out of the egg sac.
+   * - "crawling": it crawls at Seven.
+   */
+  state: "spreading" | "crawling";
+  /** Its speed, in field units per second. */
+  speedX: number;
+  speedY: number;
+  /** The direction of its head: a vector of length 1. */
+  aimX: number;
+  aimY: number;
+};
+
 /**
  * The web of an orb weaver: an orb, slanted, across a part of the field. A finished web catches all stones from below,
  * and the beam stops at it. Holes in it let the stones through. The web goes when its weaver dies.
@@ -718,7 +765,10 @@ export type Enemy =
   | Wasp
   | Hornet
   | Weaver
-  | Argiope;
+  | Argiope
+  | Mother
+  | Eggsac
+  | Spiderling;
 
 /**
  * The next attack of each kind of enemy that attacks in turns. Each one counts down `ticks` to the next attack. The file
