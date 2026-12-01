@@ -20,7 +20,7 @@ import { stinkbug } from "../models/stinkbug.ts";
 import { wasp } from "../models/wasp.ts";
 import { weaver } from "../models/weaver.ts";
 import { platesOf } from "../sim/beetles.ts";
-import { isChained } from "../sim/caterpillars.ts";
+import { isChained, type OnThread } from "../sim/caterpillars.ts";
 import { isArmored } from "../sim/earwigs.ts";
 import { lightOf } from "../sim/fireflies.ts";
 import type { Heading } from "../sim/enemy-helpers.ts";
@@ -85,6 +85,26 @@ const SPLINTERS: Burst = {
   seconds: 0.55,
   fall: 700,
 };
+
+/** The motion of a caterpillar on its thread (also of the peacock caterpillar): a short fuse is a chain, it swells fast. */
+function onThreadMotion(enemy: OnThread): string {
+  if (enemy.state !== "fusing") return "hover";
+  return isChained(enemy) ? "chain" : "fuse";
+}
+
+/** The motion of a spider in its web for each of its states: the orb weaver and the wasp spider. */
+const WEB_SPIDER_MOTION = byState({
+  waiting: "lower",
+  lowering: "lower",
+  spinning: "spin",
+  sitting: "sit",
+  threatening: "threat",
+  dropping: "bite",
+  biting: "bite",
+  climbing: "climb",
+  running: "spin",
+  mending: "mend",
+});
 
 /** The colors of the paper of a wasp nest: grey, light and dark. */
 export const PAPER = [new Color("#b9b3a6"), new Color("#d3cdbf"), new Color("#8c8576")];
@@ -162,11 +182,7 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
   },
   caterpillar: {
     figure: caterpillar,
-    motion: (enemy) => {
-      if (enemy.state !== "fusing") return "hover";
-      // A short fuse is a chain: the caterpillar swells fast.
-      return isChained(enemy) ? "chain" : "fuse";
-    },
+    motion: onThreadMotion,
     attackMotions: ["fuse", "chain"],
     input: null,
     seenFromAbove: null,
@@ -179,10 +195,7 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
   },
   peacock: {
     figure: peacock,
-    motion: (enemy) => {
-      if (enemy.state !== "fusing") return "hover";
-      return isChained(enemy) ? "chain" : "fuse";
-    },
+    motion: onThreadMotion,
     attackMotions: ["fuse", "chain"],
     input: null,
     seenFromAbove: null,
@@ -385,18 +398,7 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
   },
   weaver: {
     figure: weaver,
-    motion: byState({
-      waiting: "lower",
-      lowering: "lower",
-      spinning: "spin",
-      sitting: "sit",
-      threatening: "threat",
-      dropping: "bite",
-      biting: "bite",
-      climbing: "climb",
-      running: "spin",
-      mending: "mend",
-    }),
+    motion: WEB_SPIDER_MOTION,
     attackMotions: ["threat", "bite"],
     input: null,
     // On its thread and on its web, it runs fast: the figure follows its way at once. In its hub, it turns slowly to
@@ -414,18 +416,7 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
   },
   argiope: {
     figure: argiope,
-    motion: byState({
-      waiting: "lower",
-      lowering: "lower",
-      spinning: "spin",
-      sitting: "sit",
-      threatening: "threat",
-      dropping: "bite",
-      biting: "bite",
-      climbing: "climb",
-      running: "spin",
-      mending: "mend",
-    }),
+    motion: WEB_SPIDER_MOTION,
     attackMotions: ["threat", "bite"],
     input: null,
     seenFromAbove: (enemy) => ({

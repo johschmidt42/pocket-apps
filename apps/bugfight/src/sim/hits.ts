@@ -1,7 +1,6 @@
 import { bodyOf, CATERPILLAR, WEAVER } from "../content/enemies.ts";
 import { GAS_HITS_PER_SECOND, MUZZLE_Y, PLAYER } from "../content/tuning.ts";
 import { BURNING_GLASS, DANDELION, lensOf } from "../content/weapons.ts";
-import { lightChain } from "./caterpillars.ts";
 import { isWrapped } from "./cocoons.ts";
 import { simOf, type HitBy } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
@@ -267,8 +266,9 @@ export function blastHits(state: GameState, events: SimEvent[]): void {
       const inBlast =
         enemy.state !== "waiting" &&
         touch(blast.x, blast.y, enemy.x, enemy.y, CATERPILLAR.blastRadius + targetRadiusOf(enemy));
-      if (inBlast && (enemy.kind === "caterpillar" || enemy.kind === "peacock")) {
-        lightChain(enemy);
+      const lightFuse = simOf(enemy.kind).lightFuse;
+      if (inBlast && lightFuse !== null) {
+        lightFuse(enemy);
       } else if (inBlast && hurt(state, enemy, CATERPILLAR.blastDamage, events)) {
         continue;
       }

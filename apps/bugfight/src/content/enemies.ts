@@ -297,7 +297,7 @@ export const CATERPILLAR = {
 /**
  * The caterpillar of the peacock butterfly ("Tagpfauenauge"), a variant of the caterpillar: black, with white dots and
  * black spines. It drifts down on its thread and lights its fuse as the caterpillar does (the same numbers). Its burst
- * is no cloud: it shoots its spines in a ring, and one spine flies at Seven. Thus the player chooses where it bursts:
+ * is no cloud: it shoots its spines in two rings, and one spine flies at Seven. Thus the player chooses where it bursts:
  * it bursts also when a weapon kills it. A burst of a caterpillar lights its fuse too. All lengths are in field units,
  * all times in seconds.
  */

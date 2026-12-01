@@ -1,4 +1,4 @@
-import { CATERPILLAR, type CaterpillarGroup } from "../content/enemies.ts";
+import { bodyOf, CATERPILLAR, type CaterpillarGroup } from "../content/enemies.ts";
 import { ABOVE_FIELD, setState, ticksOf } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import type { Caterpillar, Enemy, GameState, Peacock } from "./state.ts";
@@ -8,21 +8,34 @@ export type OnThread = Caterpillar | Peacock;
 
 /** Adds the caterpillars of a wave to the list. They wait over the field and come one after the other. */
 export function addCaterpillars(group: CaterpillarGroup, enemies: Enemy[]): void {
+  addOnThread(group, enemies, "caterpillar", CATERPILLAR);
+}
+
+/**
+ * Adds the caterpillars of a kind on a silk thread to the list. They wait over the field and come one after the
+ * other: the first after `firstSeconds`, then one in each `everySeconds`.
+ */
+export function addOnThread(
+  group: CaterpillarGroup,
+  enemies: Enemy[],
+  kind: OnThread["kind"],
+  times: { firstSeconds: number; everySeconds: number },
+): void {
   for (let index = 0; index < group.count; index++) {
     const startX = caterpillarX(index);
     enemies.push({
-      kind: "caterpillar",
+      kind,
       id: enemies.length + 1,
       x: startX,
       y: ABOVE_FIELD,
       prevX: startX,
       prevY: ABOVE_FIELD,
-      hitPoints: CATERPILLAR.hitPoints,
+      hitPoints: bodyOf(kind).hitPoints,
       state: "waiting",
       stateTicks: 0,
       startX,
       fuseTicks: ticksOf(CATERPILLAR.fuseSeconds),
-      delayTicks: ticksOf(CATERPILLAR.firstSeconds + index * CATERPILLAR.everySeconds),
+      delayTicks: ticksOf(times.firstSeconds + index * times.everySeconds),
       gasTicks: 0,
     });
   }
@@ -32,7 +45,7 @@ export function addCaterpillars(group: CaterpillarGroup, enemies: Enemy[]): void
  * The place to the side where a caterpillar comes in. The golden ratio spreads the places over the width
  * of the field: two caterpillars that come one after the other are never near each other.
  */
-export function caterpillarX(index: number): number {
+function caterpillarX(index: number): number {
   const part = (index * 0.618034 + 0.3) % 1;
   return (part - 0.5) * (FIELD.width - 2 * (CATERPILLAR.swayDistance + 60));
 }

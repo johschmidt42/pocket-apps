@@ -91,8 +91,8 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     // of their way (`botIgnores` in `enemy-kinds.ts`).
     const all = state.enemies.filter((enemy) => enemy.state !== "waiting" && !botIgnores(enemy));
     // The spiders in their webs first: their webs protect the others. The bot does not follow a spider that bites.
-    const weavers = all.filter((enemy) => isWebSpider(enemy) && !isBiting(enemy));
-    const targets = weavers.length > 0 ? weavers : all;
+    const spiders = all.filter((enemy) => isWebSpider(enemy) && !isBiting(enemy));
+    const targets = spiders.length > 0 ? spiders : all;
     let wantX = player.x;
     let wantY = HEIGHT;
     let nearest = Infinity;

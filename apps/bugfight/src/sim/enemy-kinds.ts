@@ -24,8 +24,8 @@ import {
   moveBombardier,
   startBombardierAttacks,
 } from "./bombardiers.ts";
-import { addCaterpillars, fuseIsOver, moveCaterpillar } from "./caterpillars.ts";
-import { addPeacocks, PEACOCK_DISTANCE, shootSpines } from "./peacocks.ts";
+import { addCaterpillars, fuseIsOver, lightChain, moveCaterpillar } from "./caterpillars.ts";
+import { addPeacocks, shootSpines } from "./peacocks.ts";
 import {
   addAnopheles,
   firstAnophelesAttack,
@@ -76,9 +76,9 @@ import { dropWeb } from "./webs.ts";
 
 /**
  * The sim logic of each kind of enemy, in one record. Each kind has its own file with its start, its moves and its
- * attacks: `ants.ts`, `mosquitoes.ts`, `anopheles.ts`, `fireflies.ts`, `caterpillars.ts`, `peacocks.ts`, `earwigs.ts`, `beetles.ts`, `bombardiers.ts`, `stinkbugs.ts`,
- * `wasps.ts` (the wasps and their nests), `weavers.ts` (the orb weavers; their webs are in `webs.ts`) and `argiopes.ts`. The record
- * connects them to the parts of the sim that all enemies share: `enemies.ts` (the start and the moves), `hits.ts` and
+ * attacks: `ants.ts`, `mosquitoes.ts`, `anopheles.ts`, `fireflies.ts`, `caterpillars.ts`, `peacocks.ts`, `earwigs.ts`,
+ * `beetles.ts`, `bombardiers.ts`, `stinkbugs.ts`, `wasps.ts` (the wasps and their nests), `weavers.ts` (the orb
+ * weavers; their webs are in `webs.ts`) and `argiopes.ts`. The record connects them to the parts of the sim that all enemies share: `enemies.ts` (the start and the moves), `hits.ts` and
  * `bot.ts`.
  *
  * A new kind of enemy needs: its numbers and the type of its group in a wave in `content/enemies.ts` (also its name in
@@ -133,6 +133,8 @@ export type EnemyKindSim<K extends EnemyKindName> = {
    * loot, and calls its `onDeath`.
    */
   fuseOver: ((enemy: EnemyOf<K>) => boolean) | null;
+  /** A burst of a caterpillar reaches the enemy: its fuse burns for a short time (a chain). `null`: the burst hurts it. */
+  lightFuse: ((enemy: EnemyOf<K>) => void) | null;
   /** True while the gas cannot hurt the enemy. */
   gasProof: ((enemy: EnemyOf<K>) => boolean) | null;
   /** The radius in which a weapon or a burst hits the enemy. `null`: the radius of its body. */
@@ -169,6 +171,7 @@ const PLAIN = {
   onHurt: null,
   onDeath: null,
   fuseOver: null,
+  lightFuse: null,
   gasProof: null,
   targetRadius: null,
   damage: null,
@@ -186,6 +189,8 @@ const BLAST_MARGIN = 40;
 const BEETLE_DISTANCE = 150;
 /** The bot keeps this distance to each caterpillar of a chain of processionary caterpillars. */
 const CHAIN_DISTANCE = 110;
+/** The bot keeps this distance to a caterpillar of the peacock butterfly: the gaps of its rings grow with it. */
+const PEACOCK_DISTANCE = 280;
 
 const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
   ant: {
@@ -261,6 +266,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
       state.blasts.push({ x: caterpillar.x, y: caterpillar.y });
     },
     fuseOver: fuseIsOver,
+    lightFuse: lightChain,
     botWeapon: () => "own",
   },
   // The caterpillar of the peacock butterfly drifts and swells as the caterpillar does (see `peacocks.ts`).
@@ -271,6 +277,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     // Dead by a weapon or by its fuse: it shoots its spines.
     onDeath: shootSpines,
     fuseOver: fuseIsOver,
+    lightFuse: lightChain,
     // The bot keeps away from it: far away, the gaps in the ring of spines are wide.
     botKeep: (peacock) => (peacock.state === "waiting" ? null : PEACOCK_DISTANCE),
     botWeapon: () => "own",

@@ -1,39 +1,18 @@
-import { CATERPILLAR, PEACOCK, type CaterpillarGroup } from "../content/enemies.ts";
-import { caterpillarX } from "./caterpillars.ts";
-import { ABOVE_FIELD, ticksOf } from "./enemy-helpers.ts";
+import { PEACOCK, type CaterpillarGroup } from "../content/enemies.ts";
+import { addOnThread } from "./caterpillars.ts";
 import type { Enemy, GameState, Peacock } from "./state.ts";
 
 /**
  * The caterpillars of the peacock butterfly, a variant of the caterpillar. They move with `moveCaterpillar()`. Only
- * their start and their burst are their own: a ring of spines.
+ * their start and their burst are their own: two rings of spines.
  */
-
-/** The bot keeps this distance from a caterpillar of the peacock butterfly: the gaps of the ring grow with it. */
-export const PEACOCK_DISTANCE = 280;
 
 /**
  * Adds the caterpillars of the peacock butterfly of a wave to the list. They wait over the field and come one after
  * the other, at the places of the caterpillars.
  */
 export function addPeacocks(group: CaterpillarGroup, enemies: Enemy[]): void {
-  for (let index = 0; index < group.count; index++) {
-    const startX = caterpillarX(index);
-    enemies.push({
-      kind: "peacock",
-      id: enemies.length + 1,
-      x: startX,
-      y: ABOVE_FIELD,
-      prevX: startX,
-      prevY: ABOVE_FIELD,
-      hitPoints: PEACOCK.hitPoints,
-      state: "waiting",
-      stateTicks: 0,
-      startX,
-      fuseTicks: ticksOf(CATERPILLAR.fuseSeconds),
-      delayTicks: ticksOf(PEACOCK.firstSeconds + index * PEACOCK.everySeconds),
-      gasTicks: 0,
-    });
-  }
+  addOnThread(group, enemies, "peacock", PEACOCK);
 }
 
 /**
