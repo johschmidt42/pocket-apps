@@ -236,6 +236,8 @@ describe("the picture of the game", () => {
     const layers = sceneLayers(scene);
     expect(layers).toHaveLength(4);
     expect(layers.map(movedDown)).toEqual([0, 0, 0, 0]);
+    // Only the ant nest has workers that walk on its floor.
+    expect(scene.getObjectByName("workers")).toBeUndefined();
     // The garden is behind the figures (at 0).
     for (const layer of layers) expect(layer.position.z).toBeLessThan(0);
 
@@ -396,6 +398,11 @@ describe("the picture of the game", () => {
     expect(things).toBeCloseTo(floor!, 6);
     expect(walls).toBeCloseTo(170, 6);
     expect(trickle).toBeCloseTo(380, 6);
+    // The small workers walk on the floor in one mesh: in front of the things on the floor, behind the walls.
+    const workers = scene.getObjectByName("workers") as InstancedMesh;
+    expect(workers.position.z).toBeGreaterThan(layers[1]!.position.z);
+    expect(workers.position.z).toBeLessThan(layers[2]!.position.z);
+    expect(workers.count).toBeGreaterThan(100);
     // The light from the holes above, and the light from all sides.
     expect(lightsOf(scene).map((light) => light.type)).toEqual([
       "DirectionalLight",

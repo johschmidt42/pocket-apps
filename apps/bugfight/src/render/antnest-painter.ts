@@ -1,14 +1,18 @@
 import { Color } from "three";
 import {
   BROOD_TONES,
+  FUNGUS_TONES,
   grain,
   heap,
   larva,
   LOAM_TONES,
   nestPlan,
+  nestTrails,
+  PATCH_TONES,
   root,
   SAND_TONES,
   SEED_TONES,
+  tunnelMouth,
   wallFoot,
   type Chamber,
   type NestPlan,
@@ -42,17 +46,20 @@ import {
   blob,
   hsl,
   lightAt,
+  moved,
   pick,
   type Point,
   type Tone,
   toneColor,
   wrapShifts,
 } from "./paint-shapes.ts";
+import { placeWorkers, type Trail, type Workers } from "./workers.ts";
 
 /**
  * The painter of the ant nest: the camera looks down on the floor of a large chamber under the earth, of packed loam.
- * At the two sides, tunnels lead away into the walls, and small side chambers hold piles of eggs, larvae and pupae, or
- * stores of seeds. Roots come through the walls. A dim, warm light falls through some holes from above. It paints each
+ * At the two sides, tunnels lead away into the walls, and small side chambers hold piles of eggs, larvae and pupae,
+ * stores of seeds, or a garden of fungus. Small worker ants walk in lines on worn paths from the tunnels to the side
+ * chambers (see `workers.ts`). Roots come through the walls. A dim, warm light falls through some holes from above. It paints each
  * layer one time into a 2D canvas, with the brushes of `paint-canvas.ts`.
  * The floor is a dark gray brown and the middle is calm: many enemies are rust red or brown, and the ant queen will
  * fight here. Nothing is pink (the enemy shots), nothing is golden (the pollen), and the cream brood is small and dull
@@ -77,6 +84,22 @@ function planOf(): NestPlan {
   return nestPlan(cosmeticRandom(PLAN_SEED), WIDTH, TILE, 4);
 }
 
+/**
+ * The trails of the workers. The floor paints them as worn paths, and the workers walk on them: they get them from the
+ * same seed.
+ */
+const TRAIL_SEED = 5821;
+
+function trailsOf(): Trail[] {
+  return nestTrails(cosmeticRandom(TRAIL_SEED), planOf(), WIDTH, TILE, footInset);
+}
+
+/** The workers that walk on the trails. */
+function workersOf(): Workers {
+  const trails = trailsOf();
+  return { tile: TILE, trails, workers: placeWorkers(cosmeticRandom(TRAIL_SEED + 1), trails) };
+}
+
 /** A color, lighter or darker by `lift` percent. */
 function lifted(tone: Tone, lift: number): Tone {
   return { ...tone, lightness: tone.lightness + lift };
@@ -85,9 +108,14 @@ function lifted(tone: Tone, lift: number): Tone {
 /** The phase of the wave of the left and of the right wall. */
 const WALL_PHASE = { left: 0.7, right: 2.9 };
 
+/** The distance of the foot of a wall from the edge of the field at the height `y`. */
+function footInset(y: number, right: boolean): number {
+  return wallFoot(y, TILE, right ? WALL_PHASE.right : WALL_PHASE.left);
+}
+
 /** The place of the foot of a wall at the height `y`, as x in the field. */
 function footX(y: number, right: boolean): number {
-  const inset = wallFoot(y, TILE, right ? WALL_PHASE.right : WALL_PHASE.left);
+  const inset = footInset(y, right);
   return right ? WIDTH - inset : inset;
 }
 
@@ -223,38 +251,108 @@ function paintWallFace(sheet: Sheet, random: () => number, right: boolean): void
 }
 
 /**
- * Paints a tunnel that leads away into a wall: a dark mouth in the wall that gets darker to the edge of the field, with
- * a lit rim at its bottom side, where the light from the top left falls into it.
+ * Paints the mouth of a tunnel in a wall: an arch that opens to the floor and leads into the wall. Its rim is crumbly
+ * sand, lit at its top, where the light from the top left falls on it. In the mouth, the shade gets darker with the
+ * depth. The packed track of the workers leads into it. The mouth is at the foot of the wall, out of the dark frame.
  */
 function paintTunnel(sheet: Sheet, random: () => number, tunnel: Tunnel): void {
   const { context, tile } = sheet;
-  const foot = footX(tunnel.y, tunnel.right);
-  const inner = tunnel.right ? foot - 20 : foot + 20;
-  const outer = tunnel.right ? WIDTH + 30 : -30;
-  const half = tunnel.width / 2;
-  const reach = Math.abs(outer - inner);
-  const middle = { x: (inner + outer) / 2, y: tunnel.y };
-  const shape = blob(random, middle, reach / 2, 0.06, 18, half / (reach / 2), 0);
-  const along = (part: number) => inner + (outer - inner) * part;
-  for (const shift of wrapShifts(tunnel.y, half + 30, tile)) {
-    // The tunnel goes down into the earth: from the mouth, it gets dark fast.
-    const gradient = context.createLinearGradient(inner, 0, outer, 0);
-    gradient.addColorStop(0, toneColor(LOAM, -7));
-    gradient.addColorStop(0.3, hsl(24, 26, 7));
-    gradient.addColorStop(0.6, DEEP);
-    gradient.addColorStop(1, DEEP);
-    fill(context, gradient, () => {
-      traceBlob(context, shape, shift);
+  const half = tunnel.width * 0.6;
+  const depth = half * 1.25;
+  const base = footInset(tunnel.y, tunnel.right) + 16;
+  const at = (inset: number, y: number): Point => ({
+    x: tunnel.right ? WIDTH - inset : inset,
+    y,
+  });
+  const arch = tunnelMouth(tunnel, base, WIDTH, half, depth, 24);
+  const rim = tunnelMouth(tunnel, base + 2, WIDTH, half * 1.14, depth * 1.16, 40);
+  const top = arch.slice(0, 13);
+  const bottom = arch.slice(12);
+  const deep = at(base - depth * 0.75, tunnel.y);
+  const middle = at(base - depth * 0.4, tunnel.y);
+  // The crumbs of the rim, lit on the top half of the arch. Each copy at the seam gets the same lumps.
+  const lumps = rim.flatMap((point, index) =>
+    Array.from({ length: 3 }, () => ({
+      center: {
+        x: point.x + between(random, -3, 3),
+        y: point.y + between(random, -3, 3),
+      },
+      size: between(random, 3, 7),
+      angle: random() * FULL,
+      lit: index < rim.length / 2,
+    })),
+  );
+  for (const shift of wrapShifts(tunnel.y, half * 1.7, tile)) {
+    // The wall bends into the tunnel: a soft shade around the mouth.
+    fill(
+      context,
+      glow(context, middle, shift, half * 1.7, [
+        hsl(24, 28, 5, 0.55),
+        hsl(24, 28, 5, 0.25),
+        hsl(24, 28, 5, 0),
+      ]),
+      () => {
+        traceOval(context, middle, depth * 1.6, half * 1.7, 0, shift);
+      },
+    );
+    // The crumbly rim of sand: lit at the top of the arch, darker at its bottom.
+    fill(context, hsl(24, 26, 7, 0.6), () => {
+      for (const lump of lumps) {
+        const under = { x: lump.center.x + 1.2, y: lump.center.y + 1.4 };
+        traceOval(context, under, lump.size, lump.size * 0.75, lump.angle, shift);
+      }
     });
-    // The rim at the bottom of the mouth gets the light; the rim at its top is in the shade.
-    const y = tunnel.y + shift;
-    stroke(context, toneColor(SAND_TONES[2] ?? LOAM, 1, 0.6), 4, () => {
-      context.moveTo(inner, y + half * 0.55);
-      context.quadraticCurveTo(along(0.25), y + half * 1.05, along(0.7), y + half * 0.95);
+    for (const lit of [true, false]) {
+      const color = lit
+        ? toneColor(SAND_TONES[2] ?? LOAM, 7, 0.95)
+        : toneColor(SAND_TONES[3] ?? LOAM, -4, 0.85);
+      fill(context, color, () => {
+        for (const lump of lumps) {
+          if (lump.lit !== lit) continue;
+          traceOval(context, lump.center, lump.size * 0.85, lump.size * 0.62, lump.angle, shift);
+        }
+      });
+    }
+    // The hole: dark deep in the wall, a little lighter at the floor.
+    fill(
+      context,
+      glow(context, deep, shift, depth * 1.45, [
+        DEEP,
+        hsl(24, 28, 5),
+        hsl(24, 24, 8),
+        toneColor(LOAM, -9),
+      ]),
+      () => {
+        traceLine(context, arch, shift, true);
+      },
+    );
+    // The throat: where the tunnel bends down into the earth, it is nearly black.
+    context.save();
+    context.beginPath();
+    traceLine(context, arch, shift, true);
+    context.clip();
+    const throat = at(base - depth * 0.68, tunnel.y);
+    fill(
+      context,
+      glow(context, throat, shift, half * 0.62, [DEEP, hsl(24, 30, 4, 0.8), hsl(24, 30, 4, 0)]),
+      () => {
+        traceOval(context, throat, depth * 0.45, half * 0.62, 0, shift);
+      },
+    );
+    context.restore();
+    // The packed track of the workers goes on into the tunnel, and the dark takes it.
+    const into = context.createLinearGradient(at(base, 0).x, 0, at(base - depth * 0.6, 0).x, 0);
+    into.addColorStop(0, hsl(30, 12, 22, 0.8));
+    into.addColorStop(1, hsl(30, 12, 12, 0));
+    fill(context, into, () => {
+      traceOval(context, at(base - depth * 0.25, tunnel.y), depth * 0.45, half * 0.38, 0, shift);
     });
-    stroke(context, hsl(24, 30, 4, 0.7), 6, () => {
-      context.moveTo(inner, y - half * 0.55);
-      context.quadraticCurveTo(along(0.25), y - half * 1.05, along(0.7), y - half * 0.95);
+    // The edge of the arch: lit at its top, in the shade at its bottom.
+    stroke(context, toneColor(SAND_TONES[2] ?? LOAM, 8, 0.8), 3.2, () => {
+      traceLine(context, top, shift);
+    });
+    stroke(context, hsl(24, 30, 4, 0.7), 3, () => {
+      traceLine(context, bottom, shift);
     });
   }
 }
@@ -313,9 +411,100 @@ function paintChamberHollow(sheet: Sheet, random: () => number, chamber: Chamber
 }
 
 /**
- * The far layer: the floor of the large chamber, of packed gray brown loam as short strokes of a brush, the foot of
- * the walls with layers of sand at the two sides, the tunnels and the hollows of the side chambers, crumbs and grains
- * of sand, and soft areas of light from the holes above. It is a little soft, because it is far from the camera.
+ * Paints the worn paths of the workers: on their trails, the loam is packed by many feet. It is a little lighter and
+ * smoother than the floor around it. The trail across the middle has no path: the middle stays calm.
+ */
+function paintWornPaths(sheet: Sheet, trails: Trail[]): void {
+  const { context, tile } = sheet;
+  const looks = [
+    { color: hsl(32, 12, 26, 0.28), width: 24 },
+    { color: hsl(33, 11, 27, 0.3), width: 12 },
+  ];
+  for (const look of looks) {
+    stroke(context, look.color, look.width, () => {
+      for (const trail of trails) {
+        if (trail.opacity < 1) continue;
+        for (const shift of [-tile, 0, tile]) traceLine(context, trail.loop, shift, true);
+      }
+    });
+  }
+}
+
+/** Paints small cracks in the dry loam: thin dark lines that fork. Most of them are at the sides. */
+function paintCracks(sheet: Sheet, random: () => number): void {
+  const { context, tile } = sheet;
+  stroke(context, hsl(24, 22, 9, 0.45), 1.1, () => {
+    for (let index = 0; index < 36; index++) {
+      const inset = random() < 0.75 ? between(random, 240, 600) : between(random, 600, WIDTH / 2);
+      let place = { x: random() < 0.5 ? inset : WIDTH - inset, y: random() * tile };
+      let heading = random() * FULL;
+      const line = [place];
+      const parts = 3 + Math.floor(random() * 3);
+      for (let part = 0; part < parts; part++) {
+        heading += between(random, -0.7, 0.7);
+        place = away(place, heading, between(random, 6, 14));
+        line.push(place);
+      }
+      const fork = line[1] ?? place;
+      const branch = [
+        fork,
+        away(fork, heading + between(random, 0.8, 1.4), between(random, 5, 10)),
+      ];
+      for (const shift of wrapShifts(fork.y, 70, tile)) {
+        traceLine(context, line, shift);
+        traceLine(context, branch, shift);
+      }
+    }
+  });
+}
+
+/**
+ * Paints a larger stone that lies partly in the floor: a soft dent of shade around it, the stone with its light at
+ * the top left, and the loam that covers its bottom right part.
+ */
+function paintBuriedStone(sheet: Sheet, random: () => number, center: Point, size: number): void {
+  const { context, tile } = sheet;
+  const shape = blob(random, center, size, 0.18, 9, between(random, 0.6, 0.85), random() * FULL);
+  const hue = between(random, 28, 44);
+  const lightness = between(random, 22, 28);
+  for (const shift of wrapShifts(center.y, size * 1.4, tile)) {
+    fill(context, hsl(24, 30, 5, 0.35), () => {
+      traceBlob(context, moved(shape, center, 1.15, { x: 1.5, y: 2 }), shift);
+    });
+    fill(
+      context,
+      glow(context, { x: center.x - size * 0.4, y: center.y - size * 0.4 }, shift, size * 1.8, [
+        hsl(hue, 7, lightness + 6),
+        hsl(hue, 8, lightness),
+        hsl(hue, 9, lightness - 8),
+      ]),
+      () => {
+        traceBlob(context, shape, shift);
+      },
+    );
+    context.save();
+    context.beginPath();
+    traceBlob(context, shape, shift);
+    context.clip();
+    fill(context, toneColor(LOAM, -1, 0.85), () => {
+      traceOval(
+        context,
+        { x: center.x + size * 0.55, y: center.y + size * 0.8 },
+        size * 1.1,
+        size * 0.6,
+        -0.5,
+        shift,
+      );
+    });
+    context.restore();
+  }
+}
+
+/**
+ * The far layer: the floor of the large chamber, of packed gray brown loam as short strokes of a brush, with patches
+ * of dry sand, of damp loam and of cool gray loam, small cracks and larger stones that lie partly in it. The foot of
+ * the walls with layers of sand at the two sides, the worn paths of the workers, the mouths of the tunnels and the
+ * hollows of the side chambers, crumbs and grains of sand, and soft areas of light from the holes above. It is a little soft, because it is far from the camera.
  */
 function paintFloor(random: () => number): Painting {
   const tile = TILE;
@@ -332,6 +521,20 @@ function paintFloor(random: () => number): Painting {
     const shape = blob(random, center, radius, 0.3, 7, between(random, 0.6, 1), random() * FULL);
     fill(under.context, toneColor(tone, between(random, -2, 1.5), 0.5), () => {
       for (const shift of wrapShifts(center.y, radius * 1.3, tile))
+        traceBlob(under.context, shape, shift);
+    });
+  }
+
+  // Patches of dry sand, of damp loam and of cool gray loam: most of them at the sides. In the middle, they are fainter.
+  for (let index = 0; index < 22; index++) {
+    const side = random() < 0.7;
+    const inset = side ? between(random, 200, 560) : between(random, 560, WIDTH / 2);
+    const center = { x: random() < 0.5 ? inset : WIDTH - inset, y: random() * tile };
+    const radius = between(random, 70, 190);
+    const tone = PATCH_TONES[index % PATCH_TONES.length] ?? LOAM;
+    const shape = blob(random, center, radius, 0.35, 8, between(random, 0.5, 0.9), random() * FULL);
+    fill(under.context, toneColor(tone, 0, side ? 0.5 : 0.3), () => {
+      for (const shift of wrapShifts(center.y, radius * 1.4, tile))
         traceBlob(under.context, shape, shift);
     });
   }
@@ -360,27 +563,21 @@ function paintFloor(random: () => number): Painting {
     fillStrokes(sheet, list, hsl(26 + 8 * light, 10 + 4 * light, 15 + 10 * light, 0.45));
   });
 
-  // Faint paths where many ants walk: from tunnel to tunnel, the loam is a little smoother and darker.
-  stroke(context, hsl(26, 14, 12, 0.16), 34, () => {
-    for (const tunnel of plan.tunnels) {
-      const start = { x: footX(tunnel.y, tunnel.right), y: tunnel.y };
-      const end = {
-        x: tunnel.right ? WIDTH * 0.72 : WIDTH * 0.28,
-        y: tunnel.y + between(random, -260, 260),
-      };
-      for (const shift of wrapShifts(tunnel.y, 300, tile)) {
-        context.moveTo(start.x, start.y + shift);
-        context.quadraticCurveTo(
-          (start.x + end.x) / 2,
-          start.y + between(random, -60, 60) + shift,
-          end.x,
-          end.y + shift,
-        );
-      }
-    }
-  });
+  paintCracks(sheet, random);
+  for (let index = 0; index < 18; index++) {
+    const middle = index < 4;
+    const inset = middle ? between(random, 520, 700) : between(random, 330, 560);
+    const center = { x: random() < 0.5 ? inset : WIDTH - inset, y: random() * tile };
+    paintBuriedStone(
+      sheet,
+      random,
+      center,
+      middle ? between(random, 7, 11) : between(random, 10, 22),
+    );
+  }
 
   for (const right of [false, true]) paintWallFace(sheet, random, right);
+  paintWornPaths(sheet, trailsOf());
   for (const tunnel of plan.tunnels) paintTunnel(sheet, random, tunnel);
   for (const chamber of plan.chambers) paintChamberHollow(sheet, random, chamber);
 
@@ -403,6 +600,14 @@ function paintFloor(random: () => number): Painting {
     };
   });
   fillStrokes(sheet, sand, toneColor(SAND_TONES[2] ?? LOAM, -2, 0.55));
+  // Fine grains of sand on all the floor: very small and faint.
+  const fine: Stroke[] = Array.from({ length: 700 }, () => ({
+    center: { x: random() * WIDTH, y: random() * tile },
+    length: between(random, 1.2, 2.6),
+    width: between(random, 1, 2),
+    angle: random() * FULL,
+  }));
+  fillStrokes(sheet, fine, toneColor(SAND_TONES[0] ?? LOAM, 0, 0.35));
 
   // Soft areas: darker near the walls, and the faint, warm light that falls through the holes above.
   const light = createSheet(256, 256, tile);
@@ -606,7 +811,87 @@ function moundLift(place: Point, middle: Point, reach: number): number {
   return 2.5 * Math.max(1 - Math.hypot(dx, dy), 0) - 2.5 * (dx + dy) - 4;
 }
 
-/** The things in a side chamber: a pile of eggs, larvae with some eggs, pupae in rows, or a store of seeds. */
+/** Paints one lump of the fungus: a soft, dull gray ball with a dark gap around it. */
+function paintFungusLump(
+  context: CanvasRenderingContext2D,
+  random: () => number,
+  center: Point,
+  shift: number,
+  lift: number,
+): void {
+  const tone = pick(random, FUNGUS_TONES, FUNGUS_TONES[0] ?? LOAM);
+  const size = between(random, 2.5, 5);
+  fill(context, hsl(30, 10, 16, 0.6), () => {
+    traceOval(context, { x: center.x + 0.8, y: center.y + 1 }, size + 0.8, size + 0.8, 0, shift);
+  });
+  fill(
+    context,
+    glow(context, { x: center.x - size * 0.4, y: center.y - size * 0.4 }, shift, size * 1.7, [
+      toneColor(tone, lift),
+      toneColor(tone, lift - 12),
+    ]),
+    () => {
+      traceOval(context, center, size, size * 0.9, 0, shift);
+    },
+  );
+}
+
+/**
+ * Paints the garden of fungus in a side chamber: a spongy mound of small dull gray lumps, with fine threads that reach
+ * out of it over the floor.
+ */
+function paintFungus(
+  sheet: Sheet,
+  random: () => number,
+  middle: Point,
+  reach: number,
+  squash: number,
+): void {
+  const { context, tile } = sheet;
+  const base = FUNGUS_TONES[1] ?? LOAM;
+  for (const shift of wrapShifts(middle.y, reach + 20, tile)) {
+    fill(
+      context,
+      glow(context, { x: middle.x - reach * 0.3, y: middle.y - reach * 0.3 }, shift, reach * 1.5, [
+        toneColor(base, -8),
+        toneColor(base, -18),
+        toneColor(base, -26, 0.9),
+      ]),
+      () => {
+        traceOval(context, middle, reach * 1.05, reach * squash * 1.05, 0, shift);
+      },
+    );
+  }
+  for (const place of heap(random, middle, reach, squash, 110))
+    paintSmall(sheet, random, place, paintFungusLump, moundLift(place, middle, reach));
+  // The fine threads: thin, pale and faint, from the mound out over the floor.
+  const threads = Array.from({ length: 80 }, () => {
+    const around = random() * FULL;
+    const out = away(middle, around, reach * between(random, 0.5, 1));
+    const from = { x: out.x, y: middle.y + (out.y - middle.y) * squash };
+    const via = away(from, around + between(random, -0.5, 0.5), between(random, 3, 9));
+    const to = away(from, around + between(random, -0.6, 0.6), between(random, 6, 18));
+    return { from, via, to };
+  });
+  stroke(context, toneColor(FUNGUS_TONES[2] ?? LOAM, 0, 0.4), 0.6, () => {
+    for (const thread of threads) {
+      for (const shift of wrapShifts(thread.from.y, 30, tile)) {
+        context.moveTo(thread.from.x, thread.from.y + shift);
+        context.quadraticCurveTo(
+          thread.via.x,
+          thread.via.y + shift,
+          thread.to.x,
+          thread.to.y + shift,
+        );
+      }
+    }
+  });
+}
+
+/**
+ * The things in a side chamber: a pile of eggs, larvae with some eggs, pupae in rows, a store of seeds, or a garden of
+ * fungus.
+ */
 function paintChamberThings(sheet: Sheet, random: () => number, chamber: Chamber): void {
   const { center, radiusX, radiusY } = chamber;
   const right = center.x > WIDTH / 2;
@@ -634,6 +919,9 @@ function paintChamberThings(sheet: Sheet, random: () => number, chamber: Chamber
     case "seeds":
       for (const place of heap(random, middle, reach, squash, 150))
         paintSmall(sheet, random, place, paintGrain, moundLift(place, middle, reach));
+      break;
+    case "fungus":
+      paintFungus(sheet, random, middle, reach, squash);
       break;
   }
 }
@@ -973,13 +1261,14 @@ const FLOOR_SPEED = 26;
 
 /**
  * The ant nest: the floor of the large chamber with the tunnels and the side chambers, the things on the floor, the
- * tops of the walls with the roots, and the sand that trickles down in the shafts of light. The floor is deep below
+ * workers that walk on it, the tops of the walls with the roots, and the sand that trickles down in the shafts of light. The floor is deep below
  * the roof: it moves slower than the lawn of the garden. The brood, the seeds and the stones lie on the floor: they
  * move with it, at the same speed. Else they slide over the loam and seem to float.
  */
 export const ANTNEST_ART: SceneArt = {
   ground: { paint: paintFloor, speed: FLOOR_SPEED },
   plants: { paint: paintThings, speed: FLOOR_SPEED },
+  workers: workersOf,
   near: paintWalls,
   blur: paintTrickle,
   haze: new Color(0.03, 0.022, 0.016),

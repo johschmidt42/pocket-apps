@@ -1,9 +1,10 @@
 import { away, between, FULL, type Point, type Tone } from "./paint-shapes.ts";
+import { smoothPath, trailAlong, wrap, type Load, type Trail } from "./workers.ts";
 
 /**
  * The math of the painted ant nest only: the plan of the side chambers and the tunnels, the line of the walls, the
- * C shape of a larva, the outline of a grain, a heap of small things, a root, and the colors of the earth, the brood
- * and the stores. It has no canvas calls.
+ * outline of the mouth of a tunnel, the trails of the workers, the C shape of a larva, the outline of a grain, a heap
+ * of small things, a root, and the colors of the earth, the brood, the stores and the fungus. It has no canvas calls.
  * All lengths are in field units. x goes to the right and y goes down, as on a canvas.
  */
 
@@ -32,6 +33,29 @@ export const SAND_TONES: Tone[] = [
 ];
 
 /**
+ * The colors of the patches on the floor: dry sand (lighter and warmer), damp loam (darker) and a cool gray loam. They
+ * give the floor some change, and each of them is still much darker and duller than the brown enemies.
+ */
+export const PATCH_TONES: Tone[] = [
+  { hue: 36, saturation: 14, lightness: 26 },
+  { hue: 24, saturation: 14, lightness: 14 },
+  { hue: 44, saturation: 6, lightness: 20 },
+  { hue: 32, saturation: 13, lightness: 25 },
+  { hue: 20, saturation: 12, lightness: 15 },
+  { hue: 50, saturation: 5, lightness: 21 },
+];
+
+/**
+ * The colors of the fungus that the ants grow in one side chamber: a dull pale gray, much darker and grayer than the
+ * seeds that Seven shoots, and not white.
+ */
+export const FUNGUS_TONES: Tone[] = [
+  { hue: 42, saturation: 8, lightness: 46 },
+  { hue: 36, saturation: 6, lightness: 42 },
+  { hue: 48, saturation: 7, lightness: 50 },
+];
+
+/**
  * The colors of the brood: the eggs, the larvae and the pupae. They are a dull cream, much darker and duller than the
  * seeds that Seven shoots (`#f3d39a`: about 38, 79 %, 78 %), so that no egg looks like one of his shots.
  */
@@ -54,8 +78,8 @@ export const SEED_TONES: Tone[] = [
 ];
 
 /** What a side chamber holds. */
-export type ChamberKind = "eggs" | "larvae" | "pupae" | "seeds";
-const KINDS: ChamberKind[] = ["eggs", "seeds", "pupae", "larvae", "seeds", "pupae"];
+export type ChamberKind = "eggs" | "larvae" | "pupae" | "seeds" | "fungus";
+const KINDS: ChamberKind[] = ["eggs", "seeds", "pupae", "larvae", "fungus", "seeds", "pupae"];
 
 /** A small side chamber in a wall: an oval hollow at the side of the field. */
 export type Chamber = { center: Point; radiusX: number; radiusY: number; kind: ChamberKind };
@@ -205,4 +229,143 @@ export function root(
     widths.push(thick * (1 - 0.85 * (step / steps)));
   }
   return { points, widths };
+}
+
+/**
+ * The mouth of a tunnel, seen from above: an arch that opens to the floor and reaches into the wall. Its base is on the
+ * floor, `base` field units from the edge of the field. It is `half` field units high to each side of the middle of the
+ * tunnel and reaches `depth` field units into the wall. Returns `corners + 1` points of the arch in field coordinates,
+ * from the top end of the base, around the arch, to its bottom end.
+ */
+export function tunnelMouth(
+  tunnel: Tunnel,
+  base: number,
+  width: number,
+  half: number,
+  depth: number,
+  corners: number,
+): Point[] {
+  return Array.from({ length: corners + 1 }, (_, index) => {
+    const around = -Math.PI / 2 + (Math.PI * index) / corners;
+    const inset = base - Math.cos(around) * depth;
+    return { x: tunnel.right ? width - inset : inset, y: tunnel.y + Math.sin(around) * half };
+  });
+}
+
+/** The distance of the foot of a wall from the edge of the field at the height `y`, at the left or the right side. */
+export type FootAt = (y: number, right: boolean) => number;
+
+/** How far the trails start in a tunnel, behind the foot of the wall, in field units: in the dark of its mouth. */
+export const TRAIL_START = 30;
+
+/** The load that the workers carry to a side chamber of this kind. */
+function loadFor(kind: ChamberKind): Load | null {
+  switch (kind) {
+    case "seeds":
+      return "grain";
+    case "eggs":
+    case "larvae":
+    case "pupae":
+      return "brood";
+    case "fungus":
+      return null;
+  }
+}
+
+/** The height of the nearest chamber of a side above (`-1`) or below (`1`) a height, as a distance along the flight. */
+function nearestChamber(
+  plan: NestPlan,
+  y: number,
+  right: boolean,
+  width: number,
+  tile: number,
+  direction: number,
+): { chamber: Chamber; apart: number } | null {
+  let best: { chamber: Chamber; apart: number } | null = null;
+  for (const chamber of plan.chambers) {
+    if (chamber.center.x > width / 2 !== right) continue;
+    const apart = wrap(chamber.center.y - y + tile / 2, tile) - tile / 2;
+    if (Math.sign(apart) !== direction) continue;
+    if (best === null || Math.abs(apart) < Math.abs(best.apart)) best = { chamber, apart };
+  }
+  return best;
+}
+
+/**
+ * The trails of the workers in the nest. From each tunnel, one trail goes along the wall to the side chamber above it,
+ * and one to the side chamber below it: the workers carry grains to the stores and brood to the brood chambers. One
+ * trail with few, dim workers crosses the middle of the floor from a tunnel at the left to a tunnel at the right.
+ * Each trail starts in the dark of the mouth of a tunnel. The points can be out of the tile: the floor repeats.
+ */
+export function nestTrails(
+  random: () => number,
+  plan: NestPlan,
+  width: number,
+  tile: number,
+  foot: FootAt,
+): Trail[] {
+  const trails: Trail[] = [];
+  const toPoint = (inset: number, y: number, right: boolean): Point => ({
+    x: right ? width - inset : inset,
+    y,
+  });
+  for (const tunnel of plan.tunnels) {
+    const { right, y } = tunnel;
+    const wall = foot(y, right);
+    for (const direction of [-1, 1]) {
+      const near = nearestChamber(plan, y, right, width, tile, direction);
+      if (near === null) continue;
+      const { chamber, apart } = near;
+      const inset = right ? width - chamber.center.x : chamber.center.x;
+      const end = y + apart;
+      const control = [
+        toPoint(wall - TRAIL_START, y, right),
+        toPoint(wall + 24, y + direction * 4, right),
+        toPoint(wall + between(random, 55, 80), y + apart * between(random, 0.25, 0.4), right),
+        toPoint(inset + chamber.radiusX * 0.95, end - direction * chamber.radiusY * 0.6, right),
+        toPoint(inset + chamber.radiusX * 0.55, end - direction * chamber.radiusY * 0.15, right),
+      ];
+      trails.push(
+        trailAlong(smoothPath(control, 12), {
+          gap: 7,
+          ends: "turn",
+          speed: between(random, 12, 16),
+          opacity: 1,
+          spacing: { least: 11, most: 30 },
+          carriers: 0.4,
+          load: loadFor(chamber.kind),
+        }),
+      );
+    }
+  }
+  // The trail across the middle: from the second tunnel at the left to the tunnel at the right that is nearest to it.
+  const left = plan.tunnels.filter((tunnel) => !tunnel.right)[1];
+  const rights = plan.tunnels.filter((tunnel) => tunnel.right);
+  if (left !== undefined && rights.length > 0) {
+    const apartOf = (tunnel: Tunnel) => wrap(tunnel.y - left.y + tile / 2, tile) - tile / 2;
+    const other = rights.reduce((best, tunnel) =>
+      Math.abs(apartOf(tunnel)) < Math.abs(apartOf(best)) ? tunnel : best,
+    );
+    const apart = apartOf(other);
+    const control = [
+      toPoint(foot(left.y, false) - TRAIL_START, left.y, false),
+      toPoint(foot(left.y, false) + 30, left.y, false),
+      toPoint(width * 0.35, left.y + apart * 0.2 + between(random, -40, 40), false),
+      toPoint(width * 0.65, left.y + apart * 0.8 + between(random, -40, 40), false),
+      toPoint(foot(other.y, true) + 30, left.y + apart, true),
+      toPoint(foot(other.y, true) - TRAIL_START, left.y + apart, true),
+    ];
+    trails.push(
+      trailAlong(smoothPath(control, 16), {
+        gap: 9,
+        ends: "holes",
+        speed: 15,
+        opacity: 0.45,
+        spacing: { least: 150, most: 320 },
+        carriers: 0,
+        load: null,
+      }),
+    );
+  }
+  return trails;
 }

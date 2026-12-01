@@ -1,0 +1,281 @@
+import { FIELD } from "../sim/field.ts";
+import { between, FULL, type Point, type Tone } from "./paint-shapes.ts";
+
+/**
+ * The math of the small worker ants that walk on the floor of a scene: their trails, their places and their poses at
+ * a time. It has no three.js calls and no canvas calls. `workers-view.ts` draws them.
+ * The workers are scenery: the sim does not know them. They cannot be hit and they never shoot.
+ * A trail is in the coordinates of the floor layer: x goes to the right and y goes down, from 0 to the tile of the
+ * floor, as on its canvas. Thus the workers move with the floor and stay on their trails.
+ */
+
+/** What a worker carries in its mandibles: a grain to a store, or brood (an egg or a larva) to a brood chamber. */
+export type Load = "grain" | "brood";
+
+/**
+ * A trail of workers: a closed loop of two lanes. On the first lane, the workers walk from a hole (a tunnel) to the far
+ * end of the trail. There they turn, and they walk back to the hole on the second lane.
+ */
+export type Trail = {
+  /** The loop, as points about 1 field unit apart. It closes: the last point is next to the first. */
+  loop: Point[];
+  /** The places on the loop where the workers go into a hole and come out of it, as parts of the loop (0 to 1). */
+  holes: number[];
+  /** The place on the loop where a worker puts down its load, as a part of the loop. It carries the load before it. */
+  drop: number;
+  /** What the carriers carry, or `null` for a trail without loads. */
+  load: Load | null;
+  /** The share of the workers that carry a load, from 0 to 1. */
+  carriers: number;
+  /** How fast the workers walk on the floor, in field units per second. */
+  speed: number;
+  /** How strongly the workers show, from 0 to 1: the workers on the trail across the middle are faint. */
+  opacity: number;
+  /** The distance from one worker to the next along the loop, in field units: a random value in this range. */
+  spacing: { least: number; most: number };
+};
+
+/** One worker on a trail. */
+export type Worker = {
+  /** The index of its trail. */
+  trail: number;
+  /** Its place on the loop at the time 0, in field units from the start of the loop. */
+  start: number;
+  /** A random value from 0 to 1: the workers do not sway in step. */
+  phase: number;
+  carries: boolean;
+};
+
+/** All workers of a scene: their trails, the workers on them, and the tile of the floor in field units. */
+export type Workers = { tile: number; trails: Trail[]; workers: Worker[] };
+
+/** A worker at one time, in the coordinates of the floor. */
+export type WorkerPose = {
+  at: Point;
+  /** The direction in which it walks, in the coordinates of the floor (y goes down). */
+  angle: number;
+  /** 1 on the floor. It gets smaller to 0 where the worker goes into a hole. */
+  size: number;
+  load: Load | null;
+  /** Which of the two steps its legs show: 0 or 1. */
+  step: number;
+  /** How strongly it shows, from 0 to 1: the opacity of its trail. */
+  opacity: number;
+};
+
+/**
+ * The colors of a worker: a dark brown that is nearly black, and dull. The enemy ants are much larger, red brown
+ * (`#b04a2b`) and have wings: a worker never looks like one of them.
+ */
+export const WORKER_TONE: Tone = { hue: 20, saturation: 24, lightness: 8 };
+/** The dull light on the top of each part of the body of a worker. */
+export const WORKER_SHINE: Tone = { hue: 24, saturation: 18, lightness: 24 };
+
+/** The colors of the loads: pale and dull, never golden (the pollen) and never cream white (the seeds of Seven). */
+export const LOAD_TONES: Record<Load, Tone> = {
+  grain: { hue: 32, saturation: 16, lightness: 40 },
+  brood: { hue: 44, saturation: 14, lightness: 48 },
+};
+
+/** Over this way, in field units, a worker gets smaller to nothing where it goes into a hole. */
+const FADE = 12;
+/** The way of one step, in field units: the legs change after it. */
+const STEP = 2.4;
+
+/** The rest of a division that is never negative: `wrap(-1, 10)` is 9. */
+export function wrap(value: number, size: number): number {
+  return ((value % size) + size) % size;
+}
+
+/** The length of a line through the points. With `closed`, the line goes back to the first point. */
+export function pathLength(points: Point[], closed = false): number {
+  let length = 0;
+  points.forEach((point, index) => {
+    const next = points[index + 1] ?? (closed ? points[0] : undefined);
+    if (next !== undefined) length += Math.hypot(next.x - point.x, next.y - point.y);
+  });
+  return length;
+}
+
+/**
+ * A soft curve through all the points (a Catmull-Rom curve): `steps` points from each point to the next. Returns
+ * `(points.length - 1) * steps + 1` points. The first and the last point are the first and the last point of the curve.
+ */
+export function smoothPath(points: Point[], steps: number): Point[] {
+  const curve: Point[] = [];
+  for (let index = 0; index < points.length - 1; index++) {
+    const one = points[index] ?? { x: 0, y: 0 };
+    const two = points[index + 1] ?? one;
+    const zero = points[index - 1] ?? one;
+    const three = points[index + 2] ?? two;
+    for (let step = 0; step < steps; step++) {
+      const t = step / steps;
+      const t2 = t * t;
+      const t3 = t2 * t;
+      const mix = (a: number, b: number, c: number, d: number) =>
+        0.5 *
+        (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (3 * b - a - 3 * c + d) * t3);
+      curve.push({ x: mix(zero.x, one.x, two.x, three.x), y: mix(zero.y, one.y, two.y, three.y) });
+    }
+  }
+  const last = points.at(-1);
+  if (last !== undefined) curve.push(last);
+  return curve;
+}
+
+/**
+ * The points of a closed line, `step` field units apart (about: the loop must close). The first point stays the
+ * first point.
+ */
+export function evenLoop(points: Point[], step: number): Point[] {
+  const total = pathLength(points, true);
+  const count = Math.max(Math.round(total / step), 3);
+  const even: Point[] = [];
+  let index = 0;
+  let done = 0;
+  for (let item = 0; item < count; item++) {
+    const target = (item * total) / count;
+    for (;;) {
+      const from = points[index] ?? { x: 0, y: 0 };
+      const to = points[(index + 1) % points.length] ?? from;
+      const length = Math.hypot(to.x - from.x, to.y - from.y);
+      if (done + length >= target || index >= points.length - 1) {
+        const part = length > 0 ? Math.min((target - done) / length, 1) : 0;
+        even.push({ x: from.x + (to.x - from.x) * part, y: from.y + (to.y - from.y) * part });
+        break;
+      }
+      done += length;
+      index += 1;
+    }
+  }
+  return even;
+}
+
+/** The normal of a line at one of its points: a direction across the line, to the left of the way (y goes down). */
+function normalAt(points: Point[], index: number): Point {
+  const behind = points[Math.max(index - 1, 0)] ?? { x: 0, y: 0 };
+  const ahead = points[Math.min(index + 1, points.length - 1)] ?? behind;
+  const dx = ahead.x - behind.x;
+  const dy = ahead.y - behind.y;
+  const length = Math.hypot(dx, dy) || 1;
+  return { x: dy / length, y: -dx / length };
+}
+
+/**
+ * A loop of two lanes along an open line, `gap` field units apart: out along one side of the line, and back along
+ * the other side. The loop starts at the first point of the out lane.
+ */
+export function laneLoop(path: Point[], gap: number): Point[] {
+  const side = (sign: number) =>
+    path.map((point, index) => {
+      const normal = normalAt(path, index);
+      return {
+        x: point.x + (normal.x * gap * sign) / 2,
+        y: point.y + (normal.y * gap * sign) / 2,
+      };
+    });
+  return [...side(1), ...side(-1).reverse()];
+}
+
+/** How a trail looks and how its workers walk: all of `Trail` but its loop, its holes and its drop. */
+export type TrailLook = Omit<Trail, "loop" | "holes" | "drop"> & {
+  /** The distance between the two lanes, in field units. */
+  gap: number;
+  /**
+   * "turn": the workers come out of a hole at the start of the path and turn at its end.
+   * "holes": there is a hole at each end of the path: the workers go into the other hole and come back out of it.
+   */
+  ends: "turn" | "holes";
+};
+
+/** A trail of two lanes along a path that starts at a hole. */
+export function trailAlong(path: Point[], look: TrailLook): Trail {
+  const { gap, ends, ...rest } = look;
+  const out = pathLength(path);
+  // The far end of the trail: the middle of the turn, or the other hole. The loop has two lanes, the turn at the far
+  // end, and the way across at the start.
+  const far = (out + gap / 2) / (2 * (out + gap));
+  return {
+    ...rest,
+    loop: evenLoop(laneLoop(path, gap), 1),
+    holes: ends === "turn" ? [0] : [0, far],
+    drop: far,
+  };
+}
+
+/**
+ * The workers on the trails: a thin line on each loop, with a random distance from one worker to the next (in the
+ * range of the trail). The distance from the last worker to the first, around the loop, is at least the least
+ * distance of the trail.
+ */
+export function placeWorkers(random: () => number, trails: Trail[]): Worker[] {
+  const workers: Worker[] = [];
+  trails.forEach((trail, index) => {
+    const length = trail.loop.length;
+    const { least, most } = trail.spacing;
+    const first = random() * least;
+    for (let at = first; at < length - least + first; at += between(random, least, most)) {
+      workers.push({
+        trail: index,
+        start: at,
+        phase: random(),
+        carries: random() < trail.carriers,
+      });
+    }
+  });
+  return workers;
+}
+
+/** A number from 0 to 1 that starts and ends soft. */
+function smooth(value: number): number {
+  const part = Math.min(Math.max(value, 0), 1);
+  return part * part * (3 - 2 * part);
+}
+
+/** A worker at the time `time` (in seconds): its place on the floor, its direction, its size, its load and its step. */
+export function workerAt(trail: Trail, worker: Worker, time: number): WorkerPose {
+  const { loop } = trail;
+  const length = loop.length;
+  const walked = worker.start + time * trail.speed;
+  const along = wrap(walked, length);
+  const index = Math.floor(along);
+  const part = along - index;
+  const here = loop[index] ?? { x: 0, y: 0 };
+  const next = loop[(index + 1) % length] ?? here;
+  const ahead = loop[(index + 3) % length] ?? next;
+  const behind = loop[wrap(index - 2, length)] ?? here;
+  const way = Math.atan2(ahead.y - behind.y, ahead.x - behind.x);
+  // The worker sways a little from side to side as it walks.
+  const sway = Math.sin(walked * 0.9 + worker.phase * FULL) * 0.35;
+  const at = {
+    x: here.x + (next.x - here.x) * part - Math.sin(way) * sway,
+    y: here.y + (next.y - here.y) * part + Math.cos(way) * sway,
+  };
+  const share = along / length;
+  const fromHole = Math.min(
+    ...trail.holes.map((hole) => {
+      const apart = Math.abs(share - hole);
+      return Math.min(apart, 1 - apart) * length;
+    }),
+  );
+  return {
+    at,
+    angle: way + Math.sin(walked * 1.7 + worker.phase * FULL) * 0.12,
+    size: smooth(fromHole / FADE),
+    load: worker.carries && share < trail.drop ? trail.load : null,
+    step: wrap(Math.floor(walked / STEP), 2),
+    opacity: trail.opacity,
+  };
+}
+
+/**
+ * The place in the field of a place on the floor at the time `time`. The floor moves down at `speed` field units per
+ * second and repeats after `tile` field units. Of all the copies of the place, it returns the copy from the bottom edge
+ * of the field up to one tile above it. The field has its center at (0, 0), and its y goes up.
+ */
+export function floorToField(place: Point, time: number, speed: number, tile: number): Point {
+  return {
+    x: place.x - FIELD.width / 2,
+    y: -FIELD.height / 2 + wrap(tile - place.y - time * speed, tile),
+  };
+}

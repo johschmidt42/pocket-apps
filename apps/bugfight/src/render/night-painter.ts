@@ -863,6 +863,7 @@ export const NIGHT_LIGHTS: SceneLights = {
 export const NIGHT_ART: SceneArt = {
   ground: { paint: paintLawn, speed: 30 },
   plants: { paint: paintNightPlants, speed: PLANTS_SPEED },
+  workers: null,
   near: paintNightNear,
   blur: paintNightBlur,
   haze: new Color(0.024, 0.012, 0.04),
