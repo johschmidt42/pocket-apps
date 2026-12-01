@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
 import { expect, it } from "vitest";
 import { SetupScreen } from "./setup-screen.tsx";
 import { TEXTS, TextsContext, type Texts } from "./texts.ts";
@@ -33,7 +34,7 @@ const CHOICES = {
     "Ants",
     "Carpenter Ants",
     "Mosquitoes",
-    "Anopheles",
+    "Malaria Mosquitoes",
     "Fireflies",
     "Caterpillars",
     "Peacock Larvae",
@@ -72,6 +73,25 @@ it("keeps the German names as the names of the items", () => {
   expect(screen.getByRole("radio", { name: "Nacht" })).toBeChecked();
   expect(screen.getByRole("radio", { name: "Brennglas" })).toBeChecked();
   expect(screen.getByRole("radio", { name: "Seidenbombe" })).toBeChecked();
-  expect(screen.getByRole("radio", { name: "Bombardiere" })).toBeVisible();
+  expect(screen.getByRole("radio", { name: "Bombardierkäfer" })).toBeInTheDocument();
   expect(screen.getByRole("radio", { name: "Alle" })).toBeChecked();
+});
+
+it("shows the enemies as icons, and the name of the chosen one or of the one under the mouse next to the label", async () => {
+  const user = userEvent.setup();
+  renderSetup(TEXTS.en);
+  const group = screen.getByRole("radiogroup", { name: "Enemies" });
+  // The name is only for the eyes: the label of the group stays "Enemies".
+  const shown = () => screen.getByText(/.+/, { selector: "span[aria-hidden='true']" }).textContent;
+  expect(shown()).toBe("All");
+  await user.hover(within(group).getByRole("radio", { name: "Wasp Spiders" }));
+  expect(shown()).toBe("Wasp Spiders");
+  await user.unhover(within(group).getByRole("radio", { name: "Wasp Spiders" }));
+  expect(shown()).toBe("All");
+  // With the keyboard: the item that has the focus.
+  within(group).getByRole("radio", { name: "All" }).focus();
+  await user.keyboard("{ArrowLeft}");
+  expect(shown()).toBe("Wasp Spiders");
+  await user.tab();
+  expect(shown()).toBe("All");
 });

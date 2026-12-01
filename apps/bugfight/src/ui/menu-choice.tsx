@@ -1,11 +1,11 @@
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { ToggleGroup, ToggleGroupItem } from "@pocket-apps/ui/components/toggle-group";
 import { cn } from "@pocket-apps/ui/lib/utils";
-import { useId, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { MENU_ITEM, MENU_LABEL } from "./choice-style.ts";
 
 /**
- * The grid of the items. A long list gets more rows, not a wider panel. With 2, 3, 4, 5 or 6 columns, all items have
+ * The grid of the items. A long list gets more rows, not a wider panel. With 2, 3, 4, 5 or 8 columns, all items have
  * the same width. With "4-fit", each item is as wide as its name, plus an equal part of the room that is left: four
  * names of different lengths fit in one row.
  */
@@ -14,7 +14,7 @@ const COLUMNS = {
   3: "grid-cols-3",
   4: "grid-cols-4",
   5: "grid-cols-5",
-  6: "grid-cols-6",
+  8: "grid-cols-8",
   "4-fit": "grid-cols-[repeat(4,auto)]",
 } as const;
 
@@ -31,7 +31,7 @@ export function MenuChoice<Choice extends string>({
   icons,
   iconsAbove = false,
   smallNames = false,
-  compact = false,
+  iconsOnly = false,
   columns,
   value,
   onChange,
@@ -57,21 +57,32 @@ export function MenuChoice<Choice extends string>({
   /** With the icons over the names: true for an even smaller name, for a row with more narrow items. */
   smallNames?: boolean;
   /**
-   * With the icons over the names: true for a smaller icon and less room around it, for a grid with many rows (the
-   * enemies). Thus the panel still fits without a scrollbar.
+   * True to show only the icons, in a dense grid: for a long list (the enemies). The name of the item that is on shows
+   * in the line of the label, and the name of the item under the mouse or under the keyboard while it is there. A
+   * screen reader reads the name of each item.
    */
-  compact?: boolean;
+  iconsOnly?: boolean;
   columns: keyof typeof COLUMNS;
   value: Choice;
   onChange: (value: Choice) => void;
 }) {
   const labelId = useId();
+  /** The item under the mouse or under the keyboard: its name shows in the line of the label. */
+  const [pointed, setPointed] = useState<Choice | null>(null);
   return (
     <div className="flex flex-col gap-[0.35cqw]">
-      <p id={labelId} className={cn(MENU_LABEL, "flex items-center gap-[0.5cqw]")}>
-        {label}
-        {labelIcon}
-      </p>
+      <div className="flex items-center gap-[0.8cqw]">
+        <p id={labelId} className={cn(MENU_LABEL, "flex items-center gap-[0.5cqw]")}>
+          {label}
+          {labelIcon}
+        </p>
+        {iconsOnly && (
+          // Only for the eyes: a screen reader reads the name of each item.
+          <span aria-hidden="true" className="text-[1.15cqw] leading-none text-[#ffd83a] italic">
+            {names[pointed ?? value]}
+          </span>
+        )}
+      </div>
       <ToggleGroup
         type="single"
         aria-labelledby={labelId}
@@ -91,12 +102,26 @@ export function MenuChoice<Choice extends string>({
             key={choice}
             value={choice}
             lang={namesInOwnLanguage ? choice : undefined}
+            onPointerEnter={() => {
+              setPointed(choice);
+            }}
+            onPointerLeave={() => {
+              setPointed(null);
+            }}
+            onFocus={() => {
+              setPointed(choice);
+            }}
+            onBlur={() => {
+              setPointed(null);
+            }}
             className={cn(
               MENU_ITEM,
               "min-w-0",
-              iconsAbove
-                ? cn("flex-col gap-[0.1cqw] px-[0.2cqw]", compact ? "py-[0.1cqw]" : "py-[0.2cqw]")
-                : "gap-[0.45cqw] py-[0.45cqw] text-[1.35cqw]",
+              iconsOnly
+                ? "px-[0.2cqw] py-[0.25cqw]"
+                : iconsAbove
+                  ? "flex-col gap-[0.1cqw] px-[0.2cqw] py-[0.2cqw]"
+                  : "gap-[0.45cqw] py-[0.45cqw] text-[1.35cqw]",
               iconsAbove && (smallNames ? "text-[0.95cqw]" : "text-[1.05cqw]"),
               // After the size of the text: a later size removes the line height.
               iconsAbove && "leading-[1.1]",
@@ -109,17 +134,17 @@ export function MenuChoice<Choice extends string>({
                 role="presentation"
                 aria-hidden="true"
                 className={
-                  iconsAbove
-                    ? compact
-                      ? "size-[2.15cqw]"
-                      : "size-[2.8cqw]"
-                    : "-my-[0.2cqw] size-[2.2cqw]"
+                  iconsOnly
+                    ? "size-[3cqw]"
+                    : iconsAbove
+                      ? "size-[2.8cqw]"
+                      : "-my-[0.2cqw] size-[2.2cqw]"
                 }
               >
                 {icons[choice]}
               </svg>
             )}
-            {names[choice]}
+            {iconsOnly ? <span className="sr-only">{names[choice]}</span> : names[choice]}
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
