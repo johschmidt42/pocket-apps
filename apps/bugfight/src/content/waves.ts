@@ -7,6 +7,7 @@ import type {
   EarwigGroup,
   EnemyKindName,
   FireflyGroup,
+  GlowwormGroup,
   HornetGroup,
   MosquitoGroup,
   ProcessionaryGroup,
@@ -27,6 +28,7 @@ export type Wave = {
   /** The squads of malaria mosquitoes: squads as the ones of the mosquitoes. */
   anopheles?: MosquitoGroup;
   fireflies?: FireflyGroup;
+  glowworms?: GlowwormGroup;
   caterpillars?: CaterpillarGroup;
   /** The caterpillars of the peacock butterfly: they come one after the other, as the caterpillars do. */
   peacocks?: CaterpillarGroup;
@@ -51,6 +53,7 @@ export const GROUP_OF = {
   mosquito: "mosquitoes",
   anopheles: "anopheles",
   firefly: "fireflies",
+  glowworm: "glowworms",
   caterpillar: "caterpillars",
   peacock: "peacocks",
   processionary: "processionaries",
@@ -97,6 +100,7 @@ export const ENEMY_CHOICES = [
   "mosquitoes",
   "anopheles",
   "fireflies",
+  "glowworms",
   "caterpillars",
   "peacocks",
   "processionaries",
@@ -121,6 +125,7 @@ export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
   mosquitoes: ["mosquito"],
   anopheles: ["anopheles"],
   fireflies: ["firefly"],
+  glowworms: ["glowworm", "firefly"],
   caterpillars: ["caterpillar"],
   peacocks: ["peacock"],
   processionaries: ["processionary"],
@@ -158,6 +163,8 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   anopheles: { anopheles: { squads: 4, top: 300 } },
   // A swarm of 16 fireflies in two loose rows.
   fireflies: { fireflies: { count: 16, top: 330 } },
+  // 3 females on tall blades of grass, and a swarm of 12 males that they lure down.
+  glowworms: { fireflies: { count: 12, top: 330 }, glowworms: { count: 3, top: -60 } },
   // 14 caterpillars, one after the other.
   caterpillars: { caterpillars: { count: 14 } },
   // 12 caterpillars of the peacock butterfly, one after the other. Each one bursts into two rings of spines.

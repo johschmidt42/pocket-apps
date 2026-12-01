@@ -36,6 +36,7 @@ const CHOICES = {
     "Mosquitoes",
     "Malaria Mosquitoes",
     "Fireflies",
+    "Glowworms",
     "Caterpillars",
     "Peacock Larvae",
     "Processionaries",

@@ -10,6 +10,7 @@ import { processionary } from "./processionary.ts";
 import { chafer } from "./chafer.ts";
 import { earwig } from "./earwig.ts";
 import { firefly } from "./firefly.ts";
+import { glowworm } from "./glowworm.ts";
 import type { Figure } from "./model.ts";
 import { hornet } from "./hornet.ts";
 import { mosquito } from "./mosquito.ts";
@@ -32,6 +33,7 @@ export const FIGURES: Figure[] = [
   mosquito,
   anopheles,
   firefly,
+  glowworm,
   caterpillar,
   peacock,
   processionary,

@@ -374,9 +374,31 @@ export type Firefly = EnemyBase & {
   reloadTicks: number;
   /** After a volley, its light stays full for this number of ticks. */
   flareTicks: number;
+  /** The id of the female that lured it, or `null`. It circles the female for `lureTicks`. */
+  lure: number | null;
+  lureTicks: number;
+  /** The middle of its circle: the place of the female that lured it last. */
+  lureX: number;
+  lureY: number;
+  /** From 0 (in the swarm) to 1 (on its circle around the female): it changes smoothly. */
+  pull: number;
   /** The direction of its flight: a vector of length 1. The view turns the figure to it. */
   aimX: number;
   aimY: number;
+};
+
+/** A female of the firefly on its blade of grass. It glows and lures the males. See `glowworms.ts`. */
+export type Glowworm = EnemyBase & {
+  kind: "glowworm";
+  /**
+   * - "waiting": under the bottom edge, before its start.
+   * - "climbing": it climbs up its blade to the tip.
+   * - "glowing": at the tip, its tail glows.
+   * - "calling": it flashes and lures the nearest males.
+   */
+  state: "waiting" | "climbing" | "glowing" | "calling";
+  /** Its place in the row, from 0 at the left. */
+  slot: number;
 };
 
 /** A caterpillar on a silk thread. */
@@ -683,6 +705,7 @@ export type Enemy =
   | Mosquito
   | Anopheles
   | Firefly
+  | Glowworm
   | Caterpillar
   | Peacock
   | Processionary
@@ -712,6 +735,8 @@ export type Attacks = {
   beetle: RowAttack;
   /** After `ticks`, the bombardier at `slot` shoots (or the next one that can). */
   bombardier: RowAttack;
+  /** After `ticks`, the next female of the fireflies calls (the one at `slot`, or the next one that can). */
+  glowworm: RowAttack;
   /** After `ticks`, the next rose chafer over Seven drops. */
   chafer: Countdown;
   /** After `ticks`, a stink bug lobs the next stink bomb. */

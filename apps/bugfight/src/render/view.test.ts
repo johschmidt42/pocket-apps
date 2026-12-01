@@ -850,6 +850,35 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
+  it("draws a tall blade of grass under each female of the fireflies, and a glow on her tail", () => {
+    const { view, scene } = createView();
+    const state = createState(1, WAVES.glowworms);
+    state.player.immortal = true;
+    const females = () => state.enemies.filter((enemy) => enemy.kind === "glowworm");
+    while (!females().every((female) => female.state === "glowing")) step(state, NO_INPUT);
+    show(view, state, 1 / 60);
+    const blades = scene.getObjectByName("grass-blades")!.children.filter((child) => child.visible);
+    // A dark strip and its light middle line for each female.
+    expect(blades).toHaveLength(females().length * 2);
+    const corners = (blades[0] as Mesh).geometry.getAttribute("position");
+    // From under the bottom edge up to under the female.
+    expect(corners.getY(0)).toBeLessThan(-FIELD.height / 2);
+    expect(corners.getY(2)).toBeLessThan(females()[0]!.y);
+    expect(corners.getY(2)).toBeGreaterThan(females()[0]!.y - 100);
+    const glows = scene
+      .getObjectByName("lanterns")!
+      .children.filter((child) => child.name === "lantern-glow" && child.visible);
+    // The males glow too: one glow for each female and each male.
+    expect(glows.length).toBeGreaterThanOrEqual(females().length);
+    // A female that is gone has no blade.
+    state.enemies = state.enemies.filter((enemy) => enemy.kind !== "glowworm");
+    show(view, state, 1 / 60);
+    expect(
+      scene.getObjectByName("grass-blades")!.children.filter((child) => child.visible),
+    ).toHaveLength(0);
+    view.dispose();
+  });
+
   it("spins the webs thread by thread, shakes them, keeps the stones, tears them, and lets them fall", () => {
     const { view, scene } = createView();
     const state = createState(1, { weavers: WAVES.weavers.weavers! });

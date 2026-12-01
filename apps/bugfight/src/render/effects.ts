@@ -516,6 +516,7 @@ export function createEffects(seed: number): Effects {
             break;
           // The flare of the fireflies shows the volley: no particles, so the player sees the drops.
           case "firefly-volley":
+          case "glowworm-call":
           case "tank-empty":
           case "drum-empty":
           case "special-empty":

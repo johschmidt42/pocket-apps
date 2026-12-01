@@ -283,6 +283,22 @@ test("a player that does nothing loses against the wasp spiders: they bite him, 
 });
 
 test.each(WEAPON_SEEDS)(
+  "the bot wins against the glowworms and their swarm with $weapon (seed $seed): it keeps away from the lured males",
+  ({ weapon, seed }) => {
+    const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.glowworms);
+    expect(state.over).toBe("won");
+    expect(state.player.spots).toBeGreaterThanOrEqual(5);
+    expect(seconds).toBeGreaterThan(15);
+    expect(seconds).toBeLessThan(120);
+  },
+);
+
+test("a player that does nothing loses against the glowworms and their swarm", () => {
+  const { state } = play(1, () => NO_INPUT, 120, "seeds", WAVES.glowworms);
+  expect(state.over).toBe("lost");
+});
+
+test.each(WEAPON_SEEDS)(
   "the bot wins against all enemies with $weapon (seed $seed)",
   ({ weapon, seed }) => {
     const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.all);

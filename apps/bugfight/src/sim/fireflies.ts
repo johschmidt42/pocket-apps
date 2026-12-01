@@ -1,4 +1,4 @@
-import { FIREFLY, type FireflyGroup } from "../content/enemies.ts";
+import { FIREFLY, GLOWWORM, type FireflyGroup } from "../content/enemies.ts";
 import { ABOVE_FIELD, rowX, setState, ticksOf, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
@@ -67,6 +67,11 @@ export function addFireflies(group: FireflyGroup, enemies: Enemy[]): void {
       rhythm: offset,
       reloadTicks: 0,
       flareTicks: 0,
+      lure: null,
+      lureTicks: 0,
+      lureX: 0,
+      lureY: 0,
+      pull: 0,
       // Its head points down at first, to the field.
       aimX: 0,
       aimY: -1,
@@ -106,6 +111,41 @@ function flightOf(
     dx: Math.cos(phaseX) * speedX * FIREFLY.wanderX,
     dy: Math.cos(phaseY) * speedY * FIREFLY.wanderY,
   };
+}
+
+/**
+ * The lure of a female: while it lasts and the female lives, the firefly moves to her circle. Then it moves back to the
+ * swarm. The move takes `GLOWWORM.pullSeconds` each way.
+ */
+function followLure(state: GameState, firefly: Firefly): void {
+  if (firefly.lure !== null) {
+    const id = firefly.lure;
+    const female = state.enemies.find((enemy) => enemy.id === id && enemy.hitPoints > 0);
+    firefly.lureTicks -= 1;
+    if (female === undefined || firefly.lureTicks <= 0) firefly.lure = null;
+  }
+  const step = TICK_SECONDS / GLOWWORM.pullSeconds;
+  firefly.pull = Math.min(Math.max(firefly.pull + (firefly.lure === null ? -step : step), 0), 1);
+}
+
+/** The place of a firefly: its place in the swarm, or on its circle around a female, or a smooth mix of both. */
+function placeOf(firefly: Firefly, flight: Point, tick: number): Point {
+  if (firefly.pull <= 0) return flight;
+  const angle = (2 * Math.PI * tick * TICK_SECONDS) / GLOWWORM.orbitSeconds + firefly.slot * 1.9;
+  const orbit = {
+    x: firefly.lureX + Math.cos(angle) * GLOWWORM.orbitRadius,
+    y: firefly.lureY + Math.sin(angle) * GLOWWORM.orbitRadius * 0.7,
+  };
+  const mix = firefly.pull * firefly.pull * (3 - 2 * firefly.pull);
+  return { x: flight.x + (orbit.x - flight.x) * mix, y: flight.y + (orbit.y - flight.y) * mix };
+}
+
+/** A female lures the firefly: it leaves the swarm and circles her. */
+export function lureFirefly(firefly: Firefly, female: Point & { id: number }): void {
+  firefly.lure = female.id;
+  firefly.lureTicks = ticksOf(GLOWWORM.lureSeconds);
+  firefly.lureX = female.x;
+  firefly.lureY = female.y;
 }
 
 /**
@@ -153,15 +193,22 @@ export function moveFirefly(state: GameState, firefly: Firefly, group: FireflyGr
     firefly.y = ABOVE_FIELD + (flight.y - ABOVE_FIELD) * (1 - rest * rest);
     if (firefly.stateTicks >= entryTicks) setState(firefly, "flying");
   } else {
-    firefly.x = flight.x;
-    firefly.y = flight.y;
+    followLure(state, firefly);
+    const place = placeOf(firefly, flight, state.tick);
+    firefly.x = place.x;
+    firefly.y = place.y;
     // Its rhythm comes closer to the rhythm of the swarm.
     firefly.offset *= Math.exp(-TICK_SECONDS / FIREFLY.syncSeconds);
   }
-  const length = Math.hypot(flight.dx, flight.dy);
-  if (length > 1) {
-    firefly.aimX = flight.dx / length;
-    firefly.aimY = flight.dy / length;
+  // In the swarm, its head points in the direction of its flight in the swarm. On its way to a female and around her,
+  // in the direction of its move.
+  const lured = firefly.pull > 0;
+  const dx = lured ? firefly.x - firefly.prevX : flight.dx;
+  const dy = lured ? firefly.y - firefly.prevY : flight.dy;
+  const length = Math.hypot(dx, dy);
+  if (length > (lured ? 0.01 : 1)) {
+    firefly.aimX = dx / length;
+    firefly.aimY = dy / length;
   }
   const before = firefly.rhythm;
   firefly.rhythm = swarmRhythm(state.tick) + firefly.offset;

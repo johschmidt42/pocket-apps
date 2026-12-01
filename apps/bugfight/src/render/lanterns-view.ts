@@ -8,15 +8,16 @@ import {
   MeshBasicMaterial,
   PlaneGeometry,
 } from "three";
-import { lightOf } from "../sim/fireflies.ts";
-import type { Firefly, GameState } from "../sim/state.ts";
+import { TICK_SECONDS } from "../sim/field.ts";
+import type { Enemy, GameState } from "../sim/state.ts";
 import { between } from "./between.ts";
 import { createGlowTexture } from "./glow-texture.ts";
+import { lookOf, type Lantern as LanternLight } from "./enemy-looks.ts";
 import { GLOW } from "./stage.ts";
 
 /**
- * The light of the fireflies: a soft glow around the lantern of each firefly, and a short trail of light behind it
- * while it flashes. The glow is faint in the dark and bright in the flash. The trail fades in a moment. Neither does
+ * The light of the fireflies: a soft glow around the lantern of each firefly and of each female, and a short trail of
+ * light behind a firefly while it flashes (`lantern` in `enemy-looks.ts`). The glow is faint in the dark and bright in the flash. The trail fades in a moment. Neither does
  * harm: only the pink drops do. The light never fills the screen (the user's rule: no blinding).
  */
 export type LanternsView = {
@@ -29,9 +30,6 @@ export type LanternsView = {
 
 /** The yellow-green of the light. */
 const LIGHT = "#d9ff5c";
-
-/** The lantern is this far behind the middle of the firefly, along its flight. */
-const LANTERN_BACK = 19;
 
 /** The glow is this large: in the dark, and more in the flash. */
 const GLOW_SIZE = 26;
@@ -108,18 +106,17 @@ export function createLanternsView(): LanternsView {
   };
 
   /** Adds the place of the lantern to the trail while it is lit, and lets the old points fade. */
-  const record = (firefly: Firefly, at: { x: number; y: number }, seconds: number) => {
-    const points = trails.get(firefly.id) ?? [];
+  const record = (id: number, at: { x: number; y: number }, amount: number, seconds: number) => {
+    const points = trails.get(id) ?? [];
     for (const point of points) point.age += seconds;
     while (points.length > 0 && (points[0]?.age ?? 0) > TRAIL_SECONDS) points.shift();
-    const amount = lightOf(firefly);
     const last = points.at(-1);
     const far = last === undefined || Math.hypot(at.x - last.x, at.y - last.y) >= POINT_STEP;
     if (amount > 0.05 && far) {
       points.push({ x: at.x, y: at.y, light: amount, age: 0 });
       if (points.length > MOST_POINTS) points.shift();
     }
-    trails.set(firefly.id, points);
+    trails.set(id, points);
     return points;
   };
 
@@ -157,23 +154,24 @@ export function createLanternsView(): LanternsView {
   return {
     object,
     update(state, alpha, seconds) {
-      const fireflies = state.enemies.filter(
-        (enemy): enemy is Firefly => enemy.kind === "firefly" && enemy.state !== "waiting",
-      );
-      while (lanterns.length < fireflies.length) lanterns.push(create());
-      const living = new Set(fireflies.map((firefly) => firefly.id));
+      const time = state.tick * TICK_SECONDS;
+      const lit: { enemy: Enemy; lantern: LanternLight }[] = [];
+      for (const enemy of state.enemies) {
+        const lantern =
+          enemy.state === "waiting" ? null : lookOf(enemy.kind).lantern?.(enemy, time);
+        if (lantern !== null && lantern !== undefined) lit.push({ enemy, lantern });
+      }
+      while (lanterns.length < lit.length) lanterns.push(create());
+      const living = new Set(lit.map(({ enemy }) => enemy.id));
       for (const id of trails.keys()) if (!living.has(id)) trails.delete(id);
       lanterns.forEach((lantern, index) => {
-        const firefly = fireflies[index];
-        lantern.glow.visible = firefly !== undefined;
-        lantern.trail.visible = firefly !== undefined;
-        if (firefly === undefined) return;
-        const middle = between(firefly, alpha);
-        const at = {
-          x: middle.x - firefly.aimX * LANTERN_BACK,
-          y: middle.y - firefly.aimY * LANTERN_BACK,
-        };
-        const amount = lightOf(firefly);
+        const entry = lit[index];
+        lantern.glow.visible = entry !== undefined;
+        lantern.trail.visible = entry !== undefined;
+        if (entry === undefined) return;
+        const middle = between(entry.enemy, alpha);
+        const at = { x: middle.x + entry.lantern.dx, y: middle.y + entry.lantern.dy };
+        const amount = entry.lantern.light;
         lantern.glow.position.set(at.x, at.y, 1);
         lantern.glow.scale.setScalar(GLOW_SIZE + GLOW_GROWTH * amount);
         // The flash is brighter than white: the glow effect of the stage makes it shine.
@@ -181,7 +179,7 @@ export function createLanternsView(): LanternsView {
         lantern.glow.material.color
           .copy(lightColor)
           .multiplyScalar(strength * (1 + (GLOW - 1) * amount * 0.5));
-        drawTrail(lantern.trail, record(firefly, at, seconds));
+        drawTrail(lantern.trail, record(entry.enemy.id, at, amount, seconds));
       });
     },
     reset() {

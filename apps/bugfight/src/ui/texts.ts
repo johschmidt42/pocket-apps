@@ -54,6 +54,7 @@ const ENGLISH = {
     mosquitoes: "Mosquitoes",
     anopheles: "Malaria Mosquitoes",
     fireflies: "Fireflies",
+    glowworms: "Glowworms",
     caterpillars: "Caterpillars",
     peacocks: "Peacock Larvae",
     processionaries: "Processionaries",
@@ -96,6 +97,7 @@ const ENGLISH = {
     mosquito: "Tiger Mosquito",
     anopheles: "Malaria Mosquito",
     firefly: "Firefly",
+    glowworm: "Glowworm",
     caterpillar: "Caterpillar",
     peacock: "Peacock Caterpillar",
     processionary: "Processionary",
@@ -123,6 +125,8 @@ const ENGLISH = {
     anopheles:
       "Brown, with spotted wings and two long feelers beside its sting. Its sting has a kink: after a short dive, it turns to you again, blinks and dives on.",
     caterpillar: "Drifts down on a silk thread. Near Seven, it swells, blinks and bursts.",
+    glowworm:
+      "The female cannot fly. She sits on a tall blade of grass, and her tail glows. When she flashes, the nearest males leave the swarm and circle around her, low in the field. Shoot her first.",
     firefly:
       "Blinks in its own rhythm and spits at the peak of a flash. The swarm slowly finds one rhythm: then all flash together and spit a volley. A hit throws a firefly out of the rhythm.",
     peacock:
@@ -169,6 +173,7 @@ const ENGLISH = {
     cling: "On the stem",
     crawl: "Crawl",
     glow: "Glow",
+    call: "Lure",
     snap: "Snap",
     sweep: "Sweep",
     ram: "Ram",
@@ -289,6 +294,7 @@ const GERMAN: Texts = {
     mosquitoes: "Mücken",
     anopheles: "Malariamücken",
     fireflies: "Glühwürmchen",
+    glowworms: "Glühwürmchen-Weibchen",
     caterpillars: "Raupen",
     peacocks: "Pfauenraupen",
     processionaries: "Prozessionsspinner",
@@ -328,6 +334,7 @@ const GERMAN: Texts = {
     mosquito: "Tigermücke",
     anopheles: "Malariamücke",
     firefly: "Glühwürmchen",
+    glowworm: "Glühwürmchen-Weibchen",
     caterpillar: "Raupe",
     peacock: "Tagpfauenaugen-Raupe",
     processionary: "Prozessionsspinner",
@@ -355,6 +362,8 @@ const GERMAN: Texts = {
       "Braun, mit gefleckten Flügeln und zwei langen Tastern neben dem Stachel. Ihr Stich hat einen Knick: Nach einem kurzen Sturz dreht sie sich wieder zu dir, blinkt und sticht weiter.",
     caterpillar:
       "Schwebt an einem Seidenfaden herab. Nahe bei Seven schwillt sie an, blinkt und platzt.",
+    glowworm:
+      "Das Weibchen kann nicht fliegen. Es sitzt auf einem hohen Grashalm, und sein Hinterleib leuchtet. Blitzt es, verlassen die nächsten Männchen den Schwarm und kreisen tief im Feld um es herum. Schieß es zuerst ab.",
     firefly:
       "Blinkt in seinem eigenen Takt und spuckt, wenn es am hellsten leuchtet. Der Schwarm findet langsam in einen Takt: Dann blitzen alle zusammen und spucken eine Salve. Ein Treffer bringt ein Glühwürmchen aus dem Takt.",
     peacock:
@@ -401,6 +410,7 @@ const GERMAN: Texts = {
     cling: "Am Halm",
     crawl: "Krabbeln",
     glow: "Leuchten",
+    call: "Locken",
     snap: "Zwicken",
     sweep: "Angriff",
     ram: "Rammen",

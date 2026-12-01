@@ -734,6 +734,33 @@ const firefly = (
   </>
 );
 
+/**
+ * The female of the firefly on the tip of her blade of grass: a small brown larva with a round shield over her head and
+ * a glowing tail.
+ */
+const glowworm = (
+  <>
+    <path d="M20 40 L18.6 26 L21.4 26 Z" fill="#4f8a3a" stroke={OUTLINE} strokeWidth="1" />
+    <circle cx="20" cy="25" r="8" fill="#e8ff6a" fillOpacity="0.25" />
+    <circle cx="20" cy="25" r="5.5" fill="#e8ff6a" fillOpacity="0.35" />
+    <ellipse cx="20" cy="25.5" rx="5" ry="3" fill="#e8ff6a" stroke={OUTLINE} strokeWidth="1.2" />
+    <ellipse cx="20" cy="21" rx="6.4" ry="2.6" fill="#e4e7b0" stroke={OUTLINE} strokeWidth="1.2" />
+    <ellipse cx="20" cy="16.8" rx="7" ry="2.6" fill="#4a3a30" stroke={OUTLINE} strokeWidth="1.2" />
+    <ellipse
+      cx="20"
+      cy="12.8"
+      rx="6.6"
+      ry="2.5"
+      fill="#2f241e"
+      stroke={OUTLINE}
+      strokeWidth="1.2"
+    />
+    {both(<circle cx="15.4" cy="13" r="0.9" fill="#e8d9a0" />)}
+    <ellipse cx="20" cy="8" rx="5.2" ry="4.2" fill="#5c4a3a" stroke={OUTLINE} strokeWidth="1.4" />
+    {both(eye(18.2, 8, 1.5))}
+  </>
+);
+
 /** The caterpillars of the chain in the icon of the processionaries, from the end to the one behind the head. */
 const CHAIN = [
   { x: 6.5, y: 34 },
@@ -794,6 +821,7 @@ export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   mosquitoes: mosquito,
   anopheles,
   fireflies: firefly,
+  glowworms: glowworm,
   caterpillars: caterpillar,
   peacocks: peacock,
   processionaries: processionary,

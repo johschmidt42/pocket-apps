@@ -9,6 +9,7 @@ export const ENEMY_KINDS = [
   "mosquito",
   "anopheles",
   "firefly",
+  "glowworm",
   "caterpillar",
   "peacock",
   "processionary",
@@ -256,6 +257,42 @@ export const FIREFLY = {
   volleyShare: 2 / 3,
   /** A hit throws a firefly at least this far out of the rhythm of the swarm (a part of a cycle). */
   stumble: 0.35,
+};
+
+/** The females of the fireflies in a wave: each one on a tall blade of grass, in a row. */
+export type GlowwormGroup = {
+  count: number;
+  /** The height of the females: the tips of their blades of grass. */
+  top: number;
+};
+
+/**
+ * The female of the firefly ("Glühwürmchen-Weibchen"). It cannot fly: it sits on a tall blade of grass that grows up
+ * from the bottom edge (the carrier of the rule for enemies that do not fly), and its tail glows all the time. From
+ * time to time, it flashes and lures the nearest males of the swarm: they leave the swarm and circle around it, low in
+ * the field, near Seven. It does not attack. All lengths are in field units, all times in seconds.
+ */
+export const GLOWWORM = {
+  radius: 18,
+  /** Four cherry stones at level 1. */
+  hitPoints: 32,
+  /** The row of the females uses this part of the width of the field. */
+  rowWidth: 0.7,
+  /** It climbs up its blade from below the bottom edge in this time. The females come one after the other. */
+  climbSeconds: 1.8,
+  climbGapSeconds: 0.5,
+  /** The first call comes after this time. Then one female calls in each `callEverySeconds`, in turn. */
+  firstCallSeconds: 6,
+  callEverySeconds: 4,
+  /** A call lures this many males: the nearest ones that circle no female yet. Its flash takes this time. */
+  callCount: 3,
+  flashSeconds: 0.6,
+  /** A male circles the female for this time, on a circle of this radius, one turn in `orbitSeconds`. */
+  lureSeconds: 7,
+  orbitRadius: 120,
+  orbitSeconds: 2.6,
+  /** A male needs this time to leave the swarm for the female, and to come back. */
+  pullSeconds: 1,
 };
 
 /** The caterpillars in a wave. They drift down from the top edge, one after the other. */
@@ -889,6 +926,7 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   mosquito: MOSQUITO,
   anopheles: ANOPHELES,
   firefly: FIREFLY,
+  glowworm: GLOWWORM,
   caterpillar: CATERPILLAR,
   peacock: PEACOCK,
   processionary: PROCESSIONARY,
