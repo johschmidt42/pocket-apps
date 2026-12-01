@@ -194,13 +194,13 @@ export type FireflyGroup = {
 
 /**
  * The firefly. Each one flies around its own place in the swarm and blinks in its own rhythm. At the peak of a flash,
- * it can spit a slow drop at Seven. The rhythms drift together: after about 20 seconds, all flash at the same time and
- * spit a volley. A hit throws a firefly out of the rhythm: a player who shoots fast stops the volley. The flash never
+ * it can spit a slow drop at Seven. The rhythms drift together: after about 18 seconds, most flash at the same time
+ * and spit a volley. A hit throws a firefly out of the rhythm: a player who shoots fast stops the volley. The flash never
  * blinds the player (the user's rule). All lengths are in field units, all times in seconds.
  */
 export const FIREFLY = {
   radius: 16,
-  /** Four cherry stones at level 1. The first tries were too weak: with 12 (two stones), the bot won in 10 seconds; with 24 and 14 fireflies, in 14 seconds with the "Kernspucker". */
+  /** Four cherry stones at level 1. Fewer were too weak: see "The fireflies" in DESIGN.md. */
   hitPoints: 32,
   /** The places of the swarm: two rows with this distance, in this part of the width of the field. */
   rowGap: 120,

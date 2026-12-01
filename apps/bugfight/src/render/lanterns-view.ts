@@ -63,7 +63,7 @@ export function createLanternsView(): LanternsView {
   object.position.z = DEPTH;
   const square = new PlaneGeometry(2, 2);
   const texture = createGlowTexture();
-  const light = new Color(LIGHT);
+  const lightColor = new Color(LIGHT);
   const trailMaterial = new MeshBasicMaterial({
     vertexColors: true,
     transparent: true,
@@ -80,7 +80,7 @@ export function createLanternsView(): LanternsView {
       square,
       new MeshBasicMaterial({
         map: texture,
-        color: light,
+        color: lightColor,
         transparent: true,
         blending: AdditiveBlending,
         depthWrite: false,
@@ -141,7 +141,12 @@ export function createLanternsView(): LanternsView {
       positions.setXYZ(place * 2 + 1, point.x - nx, point.y - ny, 0);
       const strength = point.light * fade * fade;
       for (const side of [0, 1]) {
-        colors.setXYZ(place * 2 + side, light.r * strength, light.g * strength, light.b * strength);
+        colors.setXYZ(
+          place * 2 + side,
+          lightColor.r * strength,
+          lightColor.g * strength,
+          lightColor.b * strength,
+        );
       }
     });
     positions.needsUpdate = true;
@@ -174,7 +179,7 @@ export function createLanternsView(): LanternsView {
         // The flash is brighter than white: the glow effect of the stage makes it shine.
         const strength = DARK_GLOW + (1 - DARK_GLOW) * amount;
         lantern.glow.material.color
-          .copy(light)
+          .copy(lightColor)
           .multiplyScalar(strength * (1 + (GLOW - 1) * amount * 0.5));
         drawTrail(lantern.trail, record(firefly, at, seconds));
       });

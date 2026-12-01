@@ -6,8 +6,8 @@ import type { Enemy, Firefly, GameState } from "./state.ts";
 
 /**
  * The fireflies. Each one has its own rhythm: the rhythm of the swarm plus its `offset`. The offsets get smaller in
- * each tick, so the fireflies blink more and more together. When all are close to the rhythm of the swarm, they spit
- * a volley at the next flash. A hit throws a firefly out of the rhythm.
+ * each tick, so the fireflies blink more and more together. When two thirds of them are close to the rhythm of the
+ * swarm, these spit a volley at the next flash. A hit throws a firefly out of the rhythm.
  *
  * A rhythm is a number that grows by 1 in each cycle. A firefly is lit while the part after the point is less than
  * `FIREFLY.lightShare`. It spits at the peak of the flash, in the middle of the light.
@@ -22,9 +22,17 @@ const RELOAD_TICKS = ticksOf(FIREFLY.cycleSeconds * 0.9);
 /** After a volley, the light of each firefly stays full for this time. */
 const FLARE_TICKS = ticksOf(0.45);
 
-/** The difference of a firefly to the rhythm of the swarm at the start: the fireflies of a swarm spread over a cycle. */
+/** At the start, no firefly is closer than this to the rhythm of the swarm. */
+const LEAST_START_OFFSET = 0.08;
+
+/**
+ * The difference of a firefly to the rhythm of the swarm at the start: the fireflies of a swarm spread over a cycle.
+ * None is in the rhythm at once: else it would wait for the volley from the start.
+ */
 function startOffset(slot: number): number {
-  return ((slot * 0.618034) % 1) - 0.5;
+  const spread = ((slot * 0.618034) % 1) - 0.5;
+  const side = spread >= 0 ? 1 : -1;
+  return side * (LEAST_START_OFFSET + (1 - 2 * LEAST_START_OFFSET) * Math.abs(spread));
 }
 
 /** The rhythm of the swarm at a tick. */
@@ -41,12 +49,13 @@ function passedPeak(before: number, now: number): boolean {
 export function addFireflies(group: FireflyGroup, enemies: Enemy[]): void {
   for (let slot = 0; slot < group.count; slot++) {
     const offset = startOffset(slot);
+    const home = homeOf(group, slot);
     enemies.push({
       kind: "firefly",
       id: enemies.length + 1,
-      x: homeOf(group, slot).x,
+      x: home.x,
       y: ABOVE_FIELD,
-      prevX: homeOf(group, slot).x,
+      prevX: home.x,
       prevY: ABOVE_FIELD,
       hitPoints: FIREFLY.hitPoints,
       state: "waiting",
@@ -157,8 +166,10 @@ export function moveFirefly(state: GameState, firefly: Firefly, group: FireflyGr
   const before = firefly.rhythm;
   firefly.rhythm = swarmRhythm(state.tick) + firefly.offset;
   // At the peak of each third flash, it spits. A firefly in the rhythm of the swarm waits for the volley.
+  // The number of the flash. It is negative before the first flash of the swarm: the modulo stays positive.
   const flash = Math.floor(firefly.rhythm - PEAK);
-  const itsTurn = flash % FIREFLY.spitEvery === firefly.slot % FIREFLY.spitEvery;
+  const turn = ((flash % FIREFLY.spitEvery) + FIREFLY.spitEvery) % FIREFLY.spitEvery;
+  const itsTurn = turn === firefly.slot % FIREFLY.spitEvery;
   const inRhythm = Math.abs(firefly.offset) <= FIREFLY.syncedBy;
   if (
     firefly.state === "flying" &&
