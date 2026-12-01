@@ -1,6 +1,7 @@
 import { AmbientLight, Color, DirectionalLight, type Light } from "three";
 import { describe, expect, it } from "vitest";
 import { createLights, DAY_LIGHTS, type SceneLights } from "./lights.ts";
+import { ANTNEST_LIGHTS } from "./antnest-painter.ts";
 import { CELLAR_LIGHTS } from "./cellar-painter.ts";
 import { GREENHOUSE_LIGHTS } from "./greenhouse-painter.ts";
 import { NIGHT_LIGHTS } from "./night-painter.ts";
@@ -78,6 +79,25 @@ describe("the lights of a scene", () => {
       expect(value).toBeLessThan(day[channel]!);
       // The figures stay easy to read on the dark stone: the cellar has more than 85 % of the light of the day.
       expect(value).toBeGreaterThan(0.85 * day[channel]!);
+    });
+  });
+
+  it("lights the ant nest with a dim, warm light from above, and never more than the day: no figure glows", () => {
+    const [light] = ANTNEST_LIGHTS.beams;
+    // The light falls through the holes in the roof, from where the sun is by day, a little weaker than the sun.
+    expect(ANTNEST_LIGHTS.beams).toHaveLength(1);
+    expect(light!.from).toEqual(DAY_LIGHTS.beams[0]!.from);
+    expect(light!.strength).toBeLessThan(DAY_LIGHTS.beams[0]!.strength);
+    // Warm: more red than green, more green than blue.
+    for (const color of [light!.color, ANTNEST_LIGHTS.around.color].map((one) => new Color(one))) {
+      expect(color.r).toBeGreaterThan(color.g);
+      expect(color.g).toBeGreaterThan(color.b);
+    }
+    const day = mostLight(DAY_LIGHTS);
+    mostLight(ANTNEST_LIGHTS).forEach((value, channel) => {
+      expect(value).toBeLessThan(day[channel]!);
+      // The figures stay easy to read on the dark loam: more than 70 % of the light of the day.
+      expect(value).toBeGreaterThan(0.7 * day[channel]!);
     });
   });
 

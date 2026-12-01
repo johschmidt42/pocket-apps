@@ -32,7 +32,15 @@ test.describe("bugfight", () => {
     // The test paints each location one time: a painter with an error shows as a page error at the end.
     // This game is in the garden at night, the game of the next test is in the garden.
     await expect(page.getByRole("radio", { name: "Garden" })).toBeChecked();
-    for (const location of ["Pond", "Sunflowers", "Autumn", "Greenhouse", "Cellar", "Night"]) {
+    for (const location of [
+      "Pond",
+      "Sunflowers",
+      "Autumn",
+      "Greenhouse",
+      "Cellar",
+      "Ant Nest",
+      "Night",
+    ]) {
       await page.getByRole("radio", { name: location }).click();
       await expect(page.getByRole("radio", { name: location })).toBeChecked();
     }
@@ -106,7 +114,7 @@ test.describe("bugfight", () => {
         await page.getByRole("button", { name: "Start" }).click();
         await expect(page.getByRole("radiogroup", { name: /Enemies|Gegner/ })).toBeVisible();
         expect(await scrolling()).toBe(0);
-        // The seven locations are in two rows: each name fits in its item.
+        // The eight locations are in two rows: each name fits in its item.
         const cut = await page
           .getByRole("radiogroup", { name: /Location|Ort/ })
           .getByRole("radio")

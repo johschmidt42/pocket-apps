@@ -1,4 +1,5 @@
 import type { SceneName } from "../content/scenes.ts";
+import { ANTNEST_ART } from "./antnest-painter.ts";
 import { AUTUMN_ART } from "./autumn-painter.ts";
 import { CELLAR_ART } from "./cellar-painter.ts";
 import { GARDEN_ART } from "./garden-painter.ts";
@@ -19,5 +20,6 @@ export const SCENE_ARTS: Record<SceneName, SceneArt> = {
   autumn: AUTUMN_ART,
   greenhouse: GREENHOUSE_ART,
   cellar: CELLAR_ART,
+  antnest: ANTNEST_ART,
   night: NIGHT_ART,
 };
