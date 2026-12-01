@@ -232,6 +232,62 @@ const cellar = (
   </>
 );
 
+/**
+ * The greenhouse: a house of glass with its bars against the humid green inside, misted at the bottom, and a clay pot
+ * with a chili plant in front of it.
+ */
+const greenhouse = (
+  <>
+    {badge("#2f6b4a")}
+    <path
+      d="M6.5 30 L6.5 17 L20 7 L33.5 17 L33.5 30 Z"
+      fill="#bfe8dc"
+      stroke={OUTLINE}
+      strokeWidth="1.4"
+      strokeLinejoin="round"
+    />
+    <path d="M7.5 24 L32.5 24 L32.5 29.2 L7.5 29.2 Z" fill="#e8f6f0" />
+    <path
+      d="M20 7 L20 30 M13.2 12 L13.2 30 M26.8 12 L26.8 30 M6.5 20.5 L33.5 20.5"
+      stroke="#2a4a3c"
+      strokeWidth="1.2"
+    />
+    <path
+      d="M9.5 18 L11.5 16.5 M22.5 12 L24.5 10.5"
+      stroke="#ffffff"
+      strokeWidth="1.2"
+      strokeLinecap="round"
+    />
+    <path
+      d="M20 25.5 Q12.5 24 12 17.5 Q18.5 18.5 20 25.5 Z M20 25.5 Q27.5 24 28 17.5 Q21.5 18.5 20 25.5 Z M20 25.5 Q16.5 19 20 12.5 Q23.5 19 20 25.5 Z"
+      fill="#3f9a4a"
+      stroke={OUTLINE}
+      strokeWidth="1"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M24.5 22.5 Q28 24.5 26.8 29.5"
+      fill="none"
+      stroke="#d8261c"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+    />
+    <path
+      d="M13.5 25.5 L26.5 25.5 L24.5 34.5 L15.5 34.5 Z"
+      fill="#d06a3a"
+      stroke={OUTLINE}
+      strokeWidth="1.3"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M12.8 25.5 L27.2 25.5 L27.2 28 L12.8 28 Z"
+      fill="#e07c48"
+      stroke={OUTLINE}
+      strokeWidth="1.1"
+    />
+  </>
+);
+
 /** The garden at night: the crescent moon, three stars and a firefly that glows. */
 const night = (
   <>
@@ -267,6 +323,7 @@ export const SCENE_ICONS: Record<SceneName, ReactNode> = {
   pond,
   sunflowers,
   autumn,
+  greenhouse,
   cellar,
   night,
 };

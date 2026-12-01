@@ -6,8 +6,9 @@ import { MENU_ITEM, MENU_LABEL } from "./choice-style.ts";
 
 /**
  * The grid of the items. A long list gets more rows, not a wider panel. With 2, 3, 4, 5 or 8 columns, all items have
- * the same width. With "6-fit", each item is as wide as its name, plus an equal part of the room that is left: six
- * names of different lengths fit in one row.
+ * the same width. With "4-fit", each column is as wide as its longest name, plus an equal part of the room that is
+ * left: seven names of different lengths fit in two rows. A narrow field (less than 600 pixels) shows only the icons
+ * (see `smallNames`): there, all items are in one row of 7.
  */
 const COLUMNS = {
   2: "grid-cols-2",
@@ -15,7 +16,7 @@ const COLUMNS = {
   4: "grid-cols-4",
   5: "grid-cols-5",
   8: "grid-cols-8",
-  "6-fit": "grid-cols-[repeat(6,auto)]",
+  "4-fit": "grid-cols-[repeat(4,auto)] @max-[600px]:grid-cols-7",
 } as const;
 
 /**
@@ -57,7 +58,8 @@ export function MenuChoice<Choice extends string>({
   /**
    * True for a smaller name, for a row with more narrow items. With the icons over the names, the name is even smaller.
    * With the icon in the line, the icon, the name, the room around them and the gap between the items are smaller,
-   * and a narrow field (less than 600 pixels) shows only the icons.
+   * the rows are low (two rows of them are only a little higher than one row of normal items), and a narrow field
+   * (less than 600 pixels) shows only the icons.
    */
   smallNames?: boolean;
   /**
@@ -123,11 +125,11 @@ export function MenuChoice<Choice extends string>({
               MENU_ITEM,
               "min-w-0",
               iconsOnly
-                ? "px-[0.2cqw] py-[0.25cqw]"
+                ? "px-[0.2cqw] py-[0.15cqw]"
                 : iconsAbove
                   ? "flex-col gap-[0.1cqw] px-[0.2cqw] py-[0.2cqw]"
                   : smallNames
-                    ? "gap-[0.25cqw] px-[0.4cqw] py-[0.45cqw] text-[1.1cqw]"
+                    ? "gap-[0.3cqw] px-[0.5cqw] py-[0.15cqw] text-[1.1cqw] leading-[1.2]"
                     : "gap-[0.45cqw] py-[0.45cqw] text-[1.35cqw]",
               iconsAbove && (smallNames ? "text-[0.95cqw]" : "text-[1.05cqw]"),
               // After the size of the text: a later size removes the line height.

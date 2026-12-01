@@ -2,6 +2,7 @@ import { AmbientLight, Color, DirectionalLight, type Light } from "three";
 import { describe, expect, it } from "vitest";
 import { createLights, DAY_LIGHTS, type SceneLights } from "./lights.ts";
 import { CELLAR_LIGHTS } from "./cellar-painter.ts";
+import { GREENHOUSE_LIGHTS } from "./greenhouse-painter.ts";
 import { NIGHT_LIGHTS } from "./night-painter.ts";
 
 /** The most light that a surface can get from a set of lights, as red, green and blue: all lights at full strength. */
@@ -77,6 +78,23 @@ describe("the lights of a scene", () => {
       expect(value).toBeLessThan(day[channel]!);
       // The figures stay easy to read on the dark stone: the cellar has more than 85 % of the light of the day.
       expect(value).toBeGreaterThan(0.85 * day[channel]!);
+    });
+  });
+
+  it("lights the greenhouse with a softer sun and more light from all sides, and never more than the day", () => {
+    const [sun] = GREENHOUSE_LIGHTS.beams;
+    // The glass scatters the sun: the sun is weaker than outside, the light from all sides is stronger.
+    expect(GREENHOUSE_LIGHTS.beams).toHaveLength(1);
+    expect(sun!.from).toEqual(DAY_LIGHTS.beams[0]!.from);
+    expect(sun!.strength).toBeLessThan(DAY_LIGHTS.beams[0]!.strength);
+    expect(GREENHOUSE_LIGHTS.around.strength).toBeGreaterThan(DAY_LIGHTS.around.strength);
+    // A little warm and green: more green than blue.
+    const around = new Color(GREENHOUSE_LIGHTS.around.color);
+    expect(around.g).toBeGreaterThan(around.b);
+    const day = mostLight(DAY_LIGHTS);
+    mostLight(GREENHOUSE_LIGHTS).forEach((value, channel) => {
+      expect(value).toBeLessThan(day[channel]!);
+      expect(value).toBeGreaterThan(0.8 * day[channel]!);
     });
   });
 

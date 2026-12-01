@@ -42,7 +42,7 @@ export function SetupScreen({
   return (
     <MenuScreen title={texts.setupTitle} onBack={onBack}>
       {/* A smaller gap than in the other menus: with the icons, the panel must still fit without a scrollbar. */}
-      <div className="flex flex-col gap-[0.7cqw]">
+      <div className="flex flex-col gap-[0.6cqw]">
         <SceneChoice scene={scene} onChange={onScene} />
         {/* The two weapons share one row: the panel does not get taller. A gap with a thin line divides the two
             choices, so that the player sees which buttons belong together. The parts of the row are 3 to 2, as the
@@ -53,13 +53,13 @@ export function SetupScreen({
           <SpecialChoice special={special} onChange={onSpecial} />
         </div>
         <EnemyChoiceSwitch enemies={enemies} onChange={onEnemies} />
-        <div className="flex flex-col items-center gap-[0.7cqw]">
+        <div className="flex flex-col items-center gap-[0.6cqw]">
           <ActionButton main onClick={onStart}>
             {texts.fight}
           </ActionButton>
           {/* In a narrow field, the line of the controls is too small to read: the browser makes it at least 6 pixels
               high, and then the panel does not fit. It shows from a field of 600 pixels on. */}
-          <p className="text-center text-[0.95cqw] text-[#b9c4b0] @max-[600px]:hidden">
+          <p className="text-center text-[0.95cqw] leading-none text-[#b9c4b0] @max-[600px]:hidden">
             {texts.controls}
           </p>
         </div>

@@ -372,6 +372,35 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
+  it("moves the four layers of the greenhouse down, and paints them on the CPU", () => {
+    const { getContext } = fakeCanvas();
+    const { view, scene } = createView("greenhouse");
+    const layers = sceneLayers(scene);
+    expect(layers).toHaveLength(4);
+    for (const layer of layers) {
+      expect(layer.position.z).toBeLessThan(0);
+      expect(layer.material.uniforms.map!.value).toHaveProperty("generateMipmaps", false);
+    }
+    const onCpu = getContext.mock.calls.filter(
+      ([kind, options]) =>
+        kind === "2d" && JSON.stringify(options) === '{"willReadFrequently":true}',
+    );
+    expect(onCpu.length).toBeGreaterThanOrEqual(4);
+    // The floor is far below the tops of the tomato plants: it moves slower than the lawn.
+    view.update(createState(), { seconds: 2, alpha: 1, events: [], hitAreas: false });
+    const [floor, benches, roof, steam] = layers.map(movedDown);
+    expect(floor).toBeCloseTo(52, 6);
+    expect(benches).toBeCloseTo(100, 6);
+    expect(roof).toBeCloseTo(170, 6);
+    expect(steam).toBeCloseTo(380, 6);
+    // The sun through the glass, and the light from all sides.
+    expect(lightsOf(scene).map((light) => light.type)).toEqual([
+      "DirectionalLight",
+      "AmbientLight",
+    ]);
+    view.dispose();
+  });
+
   it("moves the four layers of the garden at night down, and paints them on the CPU", () => {
     const { getContext } = fakeCanvas();
     const { view, scene } = createView("night");
