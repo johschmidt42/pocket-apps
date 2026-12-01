@@ -290,7 +290,10 @@ export const GLOWWORM = {
   /** A call lures this many males: the nearest ones that circle no female yet. Its flash takes this time. */
   callCount: 3,
   flashSeconds: 0.6,
-  /** A male circles the female for this time, on a circle of this radius, one turn in `orbitSeconds`. */
+  /**
+   * A male circles the female for this time, one turn in `orbitSeconds`: on an oval of this radius to the sides, and
+   * 0.7 of it up and down.
+   */
   lureSeconds: 7,
   orbitRadius: 120,
   orbitSeconds: 2.6,

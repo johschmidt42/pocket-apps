@@ -92,10 +92,10 @@ import { dropWeb } from "./webs.ts";
 
 /**
  * The sim logic of each kind of enemy, in one record. Each kind has its own file with its start, its moves and its
- * attacks: `ants.ts`, `mosquitoes.ts`, `anopheles.ts`, `fireflies.ts`, `glowworms.ts`, `caterpillars.ts`, `peacocks.ts`, `earwigs.ts`,
- * `beetles.ts`, `bombardiers.ts`, `stinkbugs.ts`, `wasps.ts` (the wasps and their nests), `weavers.ts` (the orb
- * weavers; their webs are in `webs.ts`), `argiopes.ts` and `mothers.ts`. The record connects them to the parts of the sim that all enemies share: `enemies.ts` (the start and the moves), `hits.ts` and
- * `bot.ts`.
+ * attacks: `ants.ts`, `mosquitoes.ts`, `anopheles.ts`, `fireflies.ts`, `glowworms.ts`, `caterpillars.ts`,
+ * `peacocks.ts`, `earwigs.ts`, `beetles.ts`, `bombardiers.ts`, `stinkbugs.ts`, `wasps.ts` (the wasps and their nests),
+ * `weavers.ts` (the orb weavers; their webs are in `webs.ts`), `argiopes.ts` and `mothers.ts`. The record connects them
+ * to the parts of the sim that all enemies share: `enemies.ts` (the start and the moves), `hits.ts` and `bot.ts`.
  *
  * A new kind of enemy needs: its numbers and the type of its group in a wave in `content/enemies.ts` (also its name in
  * `ENEMY_KINDS`), its group in `Wave` and in `GROUP_OF` in `content/waves.ts`, its own file, its type in the union
@@ -149,7 +149,7 @@ export type EnemyKindSim<K extends EnemyKindName> = {
    * loot, and calls its `onDeath`.
    */
   fuseOver: ((enemy: EnemyOf<K>) => boolean) | null;
-  /** A burst of a caterpillar reaches the enemy: its fuse burns for a short time (a chain). `null`: the burst hurts it. */
+  /** A burst of a caterpillar reaches the enemy: its fuse burns for a short time (a chain). `null`: it is hurt. */
   lightFuse: ((enemy: EnemyOf<K>) => void) | null;
   /** True while the gas cannot hurt the enemy. */
   gasProof: ((enemy: EnemyOf<K>) => boolean) | null;

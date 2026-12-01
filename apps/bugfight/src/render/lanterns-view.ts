@@ -17,8 +17,9 @@ import { GLOW } from "./stage.ts";
 
 /**
  * The light of the fireflies: a soft glow around the lantern of each firefly and of each female, and a short trail of
- * light behind a firefly while it flashes (`lantern` in `enemy-looks.ts`). The glow is faint in the dark and bright in the flash. The trail fades in a moment. Neither does
- * harm: only the pink drops do. The light never fills the screen (the user's rule: no blinding).
+ * light behind a firefly while it flashes (`lantern` in `enemy-looks.ts`). The glow is faint in the dark and bright in
+ * the flash. The trail fades in a moment. Neither does harm: only the pink drops do. The light never fills the screen
+ * (the user's rule: no blinding).
  */
 export type LanternsView = {
   object: Group;

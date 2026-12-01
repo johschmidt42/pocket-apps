@@ -30,9 +30,10 @@ import { isArmored } from "../sim/earwigs.ts";
 import { lightOf } from "../sim/fireflies.ts";
 import { TICK_SECONDS } from "../sim/field.ts";
 import { glowOf } from "../sim/glowworms.ts";
-import type { Heading } from "../sim/enemy-helpers.ts";
+import type { Heading, Point } from "../sim/enemy-helpers.ts";
 import { lineOf, type EnemyOf } from "../sim/enemy-kinds.ts";
 import { isHornetHunting } from "../sim/hornets.ts";
+import { ANCHOR_TOP } from "../sim/webs.ts";
 import { isHunting } from "../sim/wasps.ts";
 import type { Burst } from "./particles.ts";
 
@@ -81,9 +82,20 @@ export type EnemyLook<K extends EnemyKindName> = {
    * light. `render/lanterns-view.ts` draws the glow.
    */
   lantern: ((enemy: EnemyOf<K>, time: number) => Lantern) | null;
+  /**
+   * For a kind that does not fly and has a carrier of its own, drawn out of its figure: the carrier now, or `null` while
+   * it has none. `null` for a kind with no such carrier. The orb weavers draw their own threads in the web view.
+   */
+  carrier: ((enemy: EnemyOf<K>) => Carrier | null) | null;
   /** The splinters of a dead enemy, in the colors of its body. */
   splinters: Burst;
 };
+
+/**
+ * The carrier of an enemy that does not fly (the rule of DESIGN.md): a thread from a point over the field to the enemy
+ * (the web view draws it), or a tall blade of grass under it (the blades view draws it).
+ */
+export type Carrier = { kind: "thread"; from: Point } | { kind: "blade" };
 
 /** The light of a lantern on an enemy: its place relative to the middle of the enemy, and its light from 0 to 1. */
 export type Lantern = { dx: number; dy: number; light: number };
@@ -110,7 +122,7 @@ const SPLINTERS: Burst = {
   fall: 700,
 };
 
-/** The motion of a caterpillar on its thread (also of the peacock caterpillar): a short fuse is a chain, it swells fast. */
+/** The motion of a caterpillar on its thread, also of the peacock caterpillar: a short fuse is a chain, a fast swell. */
 function onThreadMotion(enemy: OnThread): string {
   if (enemy.state !== "fusing") return "hover";
   return isChained(enemy) ? "chain" : "fuse";
@@ -140,6 +152,7 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     attackMotions: ["spit"],
     input: null,
     seenFromAbove: null,
+    carrier: null,
     lantern: null,
 
     splinters: SPLINTERS,
@@ -158,6 +171,7 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     attackMotions: ["spit", "rage", "plunge"],
     input: null,
     seenFromAbove: null,
+    carrier: null,
     lantern: null,
 
     splinters: {
@@ -180,8 +194,9 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     attackMotions: ["aim", "warn", "dive"],
     input: null,
     seenFromAbove: (enemy) => ({ front: enemy, atOnce: lineOf(enemy) !== null }),
-    // Dark and white, as its stripes.
+    carrier: null,
     lantern: null,
+    // Dark and white, as its stripes.
 
     splinters: {
       ...SPLINTERS,
@@ -204,8 +219,9 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     attackMotions: ["aim", "warn", "dive"],
     input: null,
     seenFromAbove: (enemy) => ({ front: enemy, atOnce: lineOf(enemy) !== null }),
-    // Brown, as its body and its wings.
+    carrier: null,
     lantern: null,
+    // Brown, as its body and its wings.
 
     splinters: {
       ...SPLINTERS,
@@ -218,8 +234,9 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     attackMotions: ["fuse", "chain"],
     input: null,
     seenFromAbove: null,
-    // The bits of a caterpillar that bursts: green and yellow.
+    carrier: null,
     lantern: null,
+    // The bits of a caterpillar that bursts: green and yellow.
 
     splinters: {
       ...SPLINTERS,
@@ -233,8 +250,9 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     attackMotions: ["fuse", "chain"],
     input: null,
     seenFromAbove: null,
-    // Black and white, as its body and its dots.
+    carrier: null,
     lantern: null,
+    // Black and white, as its body and its dots.
 
     splinters: {
       ...SPLINTERS,
@@ -248,6 +266,8 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     attackMotions: ["call"],
     input: (enemy) => ({ light: glowOf(enemy, enemy.stateTicks * TICK_SECONDS) }),
     seenFromAbove: null,
+    // She sits on the tip of a tall blade of grass.
+    carrier: (enemy) => (enemy.state === "waiting" ? null : { kind: "blade" }),
     lantern: (enemy, time) => ({ dx: 0, dy: GLOWWORM_LANTERN, light: glowOf(enemy, time) }),
     // Dark brown and the yellow-green of her lantern.
     splinters: {
@@ -265,6 +285,7 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     // Its direction of flight turns smoothly: the figure follows it at once, and the glow stays on the lantern.
     seenFromAbove: (enemy) => ({ front: enemy, atOnce: true }),
     // Dark brown, pink and the yellow-green of its lantern.
+    carrier: null,
     lantern: (enemy) => ({
       dx: -enemy.aimX * LANTERN_BACK,
       dy: -enemy.aimY * LANTERN_BACK,
@@ -285,8 +306,9 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     input: (caterpillar) => ({ follower: !caterpillar.head }),
     // It follows its thread: its figure turns with the thread at once.
     seenFromAbove: (caterpillar) => ({ front: caterpillar, atOnce: true }),
-    // Grey body, white hair and orange warts.
+    carrier: null,
     lantern: null,
+    // Grey body, white hair and orange warts.
 
     splinters: {
       ...SPLINTERS,
@@ -308,8 +330,9 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     attackMotions: ["snap", "sweep"],
     input: null,
     seenFromAbove: (enemy) => ({ front: enemy, atOnce: !isArmored(enemy) }),
-    // Brown pieces of its armor and bright bits of its fans.
+    carrier: null,
     lantern: null,
+    // Brown pieces of its armor and bright bits of its fans.
 
     splinters: {
       ...SPLINTERS,
@@ -331,8 +354,9 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     attackMotions: ["warn", "ram"],
     input: (enemy) => ({ plates: platesOf(enemy) }),
     seenFromAbove: (enemy) => ({ front: enemy, atOnce: lineOf(enemy) !== null }),
-    // Its soft, light body and dark legs.
+    carrier: null,
     lantern: null,
+    // Its soft, light body and dark legs.
 
     splinters: {
       ...SPLINTERS,
@@ -354,8 +378,9 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     input: null,
     // Its head points down, to Seven: the direction of its drop.
     seenFromAbove: (enemy) => ({ front: enemy, atOnce: true }),
-    // Bits of its metallic green shell and its pale wings.
+    carrier: null,
     lantern: null,
+    // Bits of its metallic green shell and its pale wings.
 
     splinters: {
       ...SPLINTERS,
@@ -376,8 +401,9 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     input: null,
     // After the bang, it stays turned to its shot. While it aims, it turns to Seven with the normal speed.
     seenFromAbove: (enemy) => ({ front: enemy, atOnce: enemy.state === "recoiling" }),
-    // Its orange head, its dark blue covers and their light ribs.
+    carrier: null,
     lantern: null,
+    // Its orange head, its dark blue covers and their light ribs.
 
     splinters: {
       ...SPLINTERS,
@@ -397,8 +423,9 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     input: null,
     // It turns to Seven with the normal speed: a heavy bug.
     seenFromAbove: (enemy) => ({ front: enemy, atOnce: false }),
-    // Its marbled brown shield, its pale bands and its dark body.
+    carrier: null,
     lantern: null,
+    // Its marbled brown shield, its pale bands and its dark body.
 
     splinters: {
       ...SPLINTERS,
@@ -412,8 +439,9 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     attackMotions: ["hatch"],
     input: (enemy) => ({ wear: 1 - enemy.hitPoints / NEST.hitPoints }),
     seenFromAbove: null,
-    // A wasp nest breaks: a big burst of paper scraps that flutter down slowly.
+    carrier: null,
     lantern: null,
+    // A wasp nest breaks: a big burst of paper scraps that flutter down slowly.
 
     splinters: {
       count: 70,
@@ -439,8 +467,9 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     input: (enemy) => ({ angry: enemy.angry }),
     // Its direction is its flight: the figure follows its curve at once.
     seenFromAbove: (enemy) => ({ front: enemy, atOnce: isHunting(enemy) }),
-    // Yellow and black, and bits of its amber wings.
+    carrier: null,
     lantern: null,
+    // Yellow and black, and bits of its amber wings.
 
     splinters: {
       ...SPLINTERS,
@@ -461,8 +490,9 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     input: null,
     // As the wasp: its direction is its flight, and the figure follows its curve at once.
     seenFromAbove: (enemy) => ({ front: enemy, atOnce: isHornetHunting(enemy) }),
-    // Gold and chestnut brown, and bits of its brown wings.
+    carrier: null,
     lantern: null,
+    // Gold and chestnut brown, and bits of its brown wings.
 
     splinters: {
       ...SPLINTERS,
@@ -481,8 +511,9 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       front: enemy,
       atOnce: enemy.state !== "sitting" && enemy.state !== "mending",
     }),
-    // Its rust brown back body, its pale cross and its dark legs.
+    carrier: null,
     lantern: null,
+    // Its rust brown back body, its pale cross and its dark legs.
 
     splinters: {
       ...SPLINTERS,
@@ -499,8 +530,9 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       front: enemy,
       atOnce: enemy.state !== "sitting" && enemy.state !== "mending",
     }),
-    // Its yellow, black and white bands.
+    carrier: null,
     lantern: null,
+    // Its yellow, black and white bands.
 
     splinters: {
       ...SPLINTERS,
@@ -516,6 +548,11 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     input: null,
     // Her head points down along her thread: the figure follows it at once.
     seenFromAbove: (enemy) => ({ front: enemy, atOnce: true }),
+    // She hangs on her thread from its point over the top edge.
+    carrier: (enemy) =>
+      enemy.state === "waiting"
+        ? null
+        : { kind: "thread", from: { x: enemy.anchorX, y: ANCHOR_TOP } },
     lantern: null,
     // Grey-brown, her pale stripe and her dark legs.
     splinters: {
@@ -532,6 +569,7 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       ripe: Math.min((enemy.stateTicks * TICK_SECONDS) / EGGSAC.ripeSeconds, 1),
     }),
     seenFromAbove: null,
+    carrier: null,
     lantern: null,
     // Bits of white silk.
     splinters: {
@@ -547,6 +585,7 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     attackMotions: [],
     input: null,
     seenFromAbove: (enemy) => ({ front: enemy, atOnce: false }),
+    carrier: null,
     lantern: null,
     // Yellow and dark.
     splinters: {

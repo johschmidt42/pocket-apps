@@ -57,6 +57,17 @@ describe("the spider mothers", () => {
     expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(300);
   });
 
+  test("hold the egg sac at the head, on the line of the thread, also at the ends of the swing", () => {
+    const { state, mother, sac } = oneMother();
+    runUntil(state, () => Math.abs(mother.x - mother.anchorX) > 150, MOTHER.swingSeconds);
+    step(state, NO_INPUT);
+    // The point of the thread, the mother and her egg sac are on one line.
+    const thread = { x: mother.x - mother.anchorX, y: mother.y - ANCHOR_TOP };
+    const toSac = { x: sac.x - mother.x, y: sac.y - mother.y };
+    expect(thread.x * toSac.y - thread.y * toSac.x).toBeCloseTo(0, 6);
+    expect(thread.x * toSac.x + thread.y * toSac.y).toBeGreaterThan(0);
+  });
+
   test("spin an egg sac that hangs at the head; a ripe one bursts into a brood of spiderlings, without loot", () => {
     const { state, mother, sac } = oneMother();
     step(state, NO_INPUT);

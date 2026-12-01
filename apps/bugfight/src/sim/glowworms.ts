@@ -6,8 +6,8 @@ import { lureFirefly } from "./fireflies.ts";
 import type { Enemy, Firefly, GameState, Glowworm } from "./state.ts";
 
 /**
- * The females of the fireflies. Each one climbs up its tall blade of grass and glows. In turn, one flashes and lures the
- * nearest males of the swarm: they circle around her for a time (`followLure()` in `fireflies.ts`).
+ * The females of the fireflies. Each one climbs up its tall blade of grass and glows. In turn, one flashes and lures
+ * the nearest males of the swarm: they circle around her for a time (`followLure()` in `fireflies.ts`).
  */
 
 /** The bot keeps this distance from a male that a female lured. */

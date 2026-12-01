@@ -64,7 +64,7 @@ export function moveMother(state: GameState, mother: Mother): void {
       mother.x = mother.anchorX + Math.sin(angle) * MOTHER.threadLength;
       mother.y = ANCHOR_TOP - Math.cos(angle) * MOTHER.threadLength;
       // Her head points down along her thread.
-      mother.aimX = -Math.sin(angle);
+      mother.aimX = Math.sin(angle);
       mother.aimY = -Math.cos(angle);
       if (sacOf(state, mother) !== undefined || state.over !== null) return;
       mother.sacTicks -= 1;

@@ -1,6 +1,7 @@
 import { BufferAttribute, BufferGeometry, Group, Mesh, MeshBasicMaterial } from "three";
 import { FIELD } from "../sim/field.ts";
 import type { GameState } from "../sim/state.ts";
+import { lookOf } from "./enemy-looks.ts";
 
 /**
  * The tall blades of grass of the females of the fireflies: from under the bottom edge up to the tip of the blade in
@@ -71,8 +72,9 @@ export function createBladesView(): BladesView {
   return {
     object,
     update(state) {
+      // The kinds with a blade as their carrier (`carrier` in `enemy-looks.ts`).
       const females = state.enemies.filter(
-        (enemy) => enemy.kind === "glowworm" && enemy.state !== "waiting",
+        (enemy) => lookOf(enemy.kind).carrier?.(enemy)?.kind === "blade",
       );
       while (blades.length < females.length) {
         const blade = { blade: strip(dark, 0), rib: strip(light, 0.5) };

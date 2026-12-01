@@ -31,6 +31,7 @@ import {
   webSpanAt,
 } from "../sim/webs.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
+import { lookOf } from "./enemy-looks.ts";
 import { GLOW, LAYER } from "./stage.ts";
 import { toonMaterial } from "./toon.ts";
 import { between } from "./between.ts";
@@ -511,17 +512,17 @@ export function createWebView(): WebView {
 
 /**
  * The thread on which a weaver hangs, or `null` if it hangs on none: from the top edge to the weaver while it lowers
- * itself, from its hub to the weaver while it drops, bites and climbs. A spider mother hangs on her thread all the time.
+ * itself, from its hub to the weaver while it drops, bites and climbs. A kind with a thread as its carrier hangs on
+ * it all the time.
  */
 function dragline(
   state: GameState,
   enemy: Enemy,
   alpha: number,
 ): { from: Point; to: Point } | null {
-  // A spider mother hangs on her thread from its point over the top edge all the time.
-  if (enemy.kind === "mother" && enemy.state !== "waiting") {
-    return { from: { x: enemy.anchorX, y: ANCHOR_TOP }, to: between(enemy, alpha) };
-  }
+  // A kind with a thread as its carrier, for example a spider mother (`carrier` in `enemy-looks.ts`).
+  const carrier = lookOf(enemy.kind).carrier?.(enemy);
+  if (carrier?.kind === "thread") return { from: carrier.from, to: between(enemy, alpha) };
   if (!isWebSpider(enemy)) return null;
   const to = between(enemy, alpha);
   if (enemy.state === "lowering") return { from: { x: to.x, y: ANCHOR_TOP }, to };

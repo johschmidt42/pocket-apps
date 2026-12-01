@@ -95,6 +95,12 @@ it("shows the enemies as icons, and the name of the chosen one or of the one und
   await user.keyboard("{ArrowLeft}");
   // The item before "All".
   expect(shown()).toBe(within(group).getAllByRole("radio").at(-2)!.textContent);
+  // The mouse over another item, and away again: the item with the focus shows again.
+  const focusedName = shown();
+  await user.hover(within(group).getByRole("radio", { name: "Ants" }));
+  expect(shown()).toBe("Ants");
+  await user.unhover(within(group).getByRole("radio", { name: "Ants" }));
+  expect(shown()).toBe(focusedName);
   await user.tab();
   expect(shown()).toBe("All");
 });

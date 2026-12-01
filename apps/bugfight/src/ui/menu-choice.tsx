@@ -67,8 +67,9 @@ export function MenuChoice<Choice extends string>({
   onChange: (value: Choice) => void;
 }) {
   const labelId = useId();
-  /** The item under the mouse or under the keyboard: its name shows in the line of the label. */
+  /** The item under the mouse, and the item with the focus of the keyboard: a name shows in the line of the label. */
   const [pointed, setPointed] = useState<Choice | null>(null);
+  const [focused, setFocused] = useState<Choice | null>(null);
   return (
     <div className="flex flex-col gap-[0.35cqw]">
       <div className="flex items-center gap-[0.8cqw]">
@@ -79,7 +80,7 @@ export function MenuChoice<Choice extends string>({
         {iconsOnly && (
           // Only for the eyes: a screen reader reads the name of each item.
           <span aria-hidden="true" className="text-[1.15cqw] leading-none text-[#ffd83a] italic">
-            {names[pointed ?? value]}
+            {names[pointed ?? focused ?? value]}
           </span>
         )}
       </div>
@@ -109,10 +110,10 @@ export function MenuChoice<Choice extends string>({
               setPointed(null);
             }}
             onFocus={() => {
-              setPointed(choice);
+              setFocused(choice);
             }}
             onBlur={() => {
-              setPointed(null);
+              setFocused(null);
             }}
             className={cn(
               MENU_ITEM,
