@@ -21,13 +21,20 @@ export function touch(ax: number, ay: number, bx: number, by: number, distance: 
 }
 
 /**
- * Takes hit points from an enemy. Returns true if the enemy is dead. The caller removes it from the state.
+ * Takes hit points from an enemy. Returns true if the enemy is dead. The caller removes it from the state. With
+ * `underShell`, the damage goes under the shell of the enemy (the gas under the leaf of a leafcutter ant).
  * The kind of the enemy can add to it (see `EnemyKindSim`): the armor of a beetle takes the damage first, a hurt stink
  * bug can puff a cloud, and a dead caterpillar bursts.
  */
-export function hurt(state: GameState, enemy: Enemy, damage: number, events: SimEvent[]): boolean {
+export function hurt(
+  state: GameState,
+  enemy: Enemy,
+  damage: number,
+  events: SimEvent[],
+  underShell = false,
+): boolean {
   const sim = simOf(enemy.kind);
-  if (sim.shell?.(enemy, damage, events) === true) return false;
+  if (!underShell && sim.shell?.(enemy, damage, events) === true) return false;
   const before = enemy.hitPoints;
   enemy.hitPoints -= damage;
   sim.onHurt?.(state, enemy, before, events);
@@ -65,7 +72,8 @@ export function gasHits(state: GameState, events: SimEvent[]): void {
       );
       if (puff !== undefined) {
         enemy.gasTicks = pause;
-        if (hurt(state, enemy, puff.damage, events)) continue;
+        // The gas goes under a shell. A kind whose shell keeps the gas out is gas proof (a beetle with plates).
+        if (hurt(state, enemy, puff.damage, events, true)) continue;
       }
     }
     state.enemies[kept] = enemy;

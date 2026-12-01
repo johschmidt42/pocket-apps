@@ -7,6 +7,7 @@ export const ENEMY_KINDS = [
   "ant",
   "carpenter",
   "fireant",
+  "leafcutter",
   "mosquito",
   "anopheles",
   "firefly",
@@ -121,6 +122,19 @@ export const FIREANT = {
   alarmRadius: 150,
   /** The anger lasts this long. */
   alarmSeconds: 4,
+};
+
+/**
+ * The leafcutter ant ("Blattschneiderameise"), a variant of the flying ant: rust brown and spiny. It flies in a block
+ * and spits as the flying ants do. It carries a piece of a green leaf in its jaws, in front of its body: the leaf takes
+ * the stones and the beam until it tears. The gas goes under the leaf and reaches the body. All times are in seconds.
+ */
+export const LEAFCUTTER = {
+  radius: 20,
+  /** One stone kills it, as the flying ant, when its leaf is gone. */
+  hitPoints: 8,
+  /** Its leaf takes this damage before it tears: three stones at level 1. */
+  leafPoints: 24,
 };
 
 /** The rose chafers of a wave. They float in a loose row near the top of the field. */
@@ -1008,6 +1022,7 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   ant: ANT,
   carpenter: CARPENTER,
   fireant: FIREANT,
+  leafcutter: LEAFCUTTER,
   mosquito: MOSQUITO,
   anopheles: ANOPHELES,
   firefly: FIREFLY,

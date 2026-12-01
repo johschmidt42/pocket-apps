@@ -52,6 +52,7 @@ const ENGLISH = {
     ants: "Ants",
     carpenters: "Carpenter Ants",
     fireants: "Fire Ants",
+    leafcutters: "Leafcutter Ants",
     mosquitoes: "Mosquitoes",
     anopheles: "Malaria Mosquitoes",
     fireflies: "Fireflies",
@@ -97,6 +98,7 @@ const ENGLISH = {
     ant: "Flying Ant",
     carpenter: "Carpenter Ant",
     fireant: "Fire Ant",
+    leafcutter: "Leafcutter Ant",
     mosquito: "Tiger Mosquito",
     anopheles: "Malaria Mosquito",
     firefly: "Firefly",
@@ -129,6 +131,8 @@ const ENGLISH = {
       "Black, big and very tough. It spits as the flying ant. Hit it, and it opens its jaws and dives straight at Seven.",
     fireant:
       "Small, fire red, with a stinger. When one dies, its neighbors get angry: they blink and spit much faster. Shoot the block from its edge.",
+    leafcutter:
+      "Carries a piece of a leaf in its jaws as a shield. The leaf takes your stones until it tears. The gas goes under it.",
     mosquito: "Aims at Seven in a squad, blinks, and stings in a straight line.",
     anopheles:
       "Brown, with spotted wings and two long feelers beside its sting. Its sting has a kink: after a short dive, it turns to you again, blinks and dives on.",
@@ -307,6 +311,7 @@ const GERMAN: Texts = {
     ants: "Ameisen",
     carpenters: "Rossameisen",
     fireants: "Feuerameisen",
+    leafcutters: "Blattschneiderameisen",
     mosquitoes: "Mücken",
     anopheles: "Malariamücken",
     fireflies: "Glühwürmchen",
@@ -349,6 +354,7 @@ const GERMAN: Texts = {
     ant: "Flugameise",
     carpenter: "Rossameise",
     fireant: "Feuerameise",
+    leafcutter: "Blattschneiderameise",
     mosquito: "Tigermücke",
     anopheles: "Malariamücke",
     firefly: "Glühwürmchen",
@@ -380,6 +386,8 @@ const GERMAN: Texts = {
       "Schwarz, groß und sehr zäh. Sie spuckt wie die Flugameise. Triff sie, und sie öffnet ihre Kiefer und stürzt sich direkt auf Seven.",
     fireant:
       "Klein, feuerrot, mit Stachel. Stirbt eine, werden ihre Nachbarn wütend: Sie blinken und spucken viel schneller. Schieß den Block vom Rand her ab.",
+    leafcutter:
+      "Trägt ein Blattstück in den Kiefern als Schild. Das Blatt fängt deine Kerne, bis es reißt. Das Gas zieht darunter durch.",
     mosquito: "Zielt im Trupp auf Seven, blinkt und sticht in gerader Linie zu.",
     anopheles:
       "Braun, mit gefleckten Flügeln und zwei langen Tastern neben dem Stachel. Ihr Stich hat einen Knick: Nach einem kurzen Sturz dreht sie sich wieder zu dir, blinkt und sticht weiter.",

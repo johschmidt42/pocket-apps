@@ -107,6 +107,16 @@ const ARMOR_PIECES: Burst = {
   seconds: 0.7,
   fall: 900,
 };
+/** The leaf of a leafcutter ant tears: green bits that drift down slowly. */
+const LEAF_BITS: Burst = {
+  count: 14,
+  colors: [new Color("#5f9e3a"), new Color("#7fc04f"), new Color("#3f6f28")],
+  slowest: 60,
+  fastest: 240,
+  size: 7,
+  seconds: 0.9,
+  fall: 260,
+};
 /** A stone hits the armor of an earwig: hard, white sparks that fly fast and go out soon. */
 const BOUNCE_SPARKS: Burst = {
   count: 6,
@@ -468,6 +478,9 @@ export function createEffects(seed: number): Effects {
             }
             break;
           }
+          case "leaf-torn":
+            particles.burst(event.x, event.y, LEAF_BITS);
+            break;
           case "armor-hit":
           case "web-bounce":
             particles.burst(event.x, event.y, BOUNCE_SPARKS);

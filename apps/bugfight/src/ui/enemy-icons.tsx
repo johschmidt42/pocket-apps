@@ -139,6 +139,25 @@ const fireant = antIcon(
   </>,
 );
 
+/** The leafcutter ant: rust brown, with a green piece of a leaf in its jaws in front of its body. */
+const leafcutter = antIcon(
+  { body: "#b5651d", shine: "#d98a45", thorax: "#7a3a12", limbs: "#4a240c" },
+  <>
+    <path
+      d="M20 17 C27 19 28.5 28 24 35 C21.5 38.5 18.5 38.5 16 35 C11.5 28 13 19 20 17 Z"
+      fill="#5f9e3a"
+      stroke={OUTLINE}
+      strokeWidth="1.3"
+    />
+    <path
+      d="M20 18.5 L20 36.5 M20 24 L24 21.5 M20 28.5 L16 26"
+      fill="none"
+      stroke="#9fd46a"
+      strokeWidth="1"
+    />
+  </>,
+);
+
 const carpenter = antIcon(
   { body: "#2d2b33", shine: "#5c5a68", thorax: "#7a2e22", limbs: "#4a4652" },
   <>
@@ -860,6 +879,7 @@ export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   ants: ant,
   carpenters: carpenter,
   fireants: fireant,
+  leafcutters: leafcutter,
   mosquitoes: mosquito,
   anopheles,
   fireflies: firefly,

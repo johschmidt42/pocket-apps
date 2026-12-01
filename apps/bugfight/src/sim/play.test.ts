@@ -331,6 +331,17 @@ test("a player that does nothing loses against the fire ants: they spit down on 
 });
 
 test.each(WEAPON_SEEDS)(
+  "the bot wins against the leafcutter ants with $weapon (seed $seed): it tears their leaves first",
+  ({ weapon, seed }) => {
+    const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.leafcutters);
+    expect(state.over).toBe("won");
+    expect(state.player.spots).toBeGreaterThanOrEqual(5);
+    expect(seconds).toBeGreaterThan(15);
+    expect(seconds).toBeLessThan(120);
+  },
+);
+
+test.each(WEAPON_SEEDS)(
   "the bot wins against all enemies with $weapon (seed $seed)",
   ({ weapon, seed }) => {
     const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.all);

@@ -2,6 +2,7 @@ import { Color } from "three";
 import { NEST, type EnemyKindName } from "../content/enemies.ts";
 import { ant } from "../models/ant.ts";
 import { fireant } from "../models/fireant.ts";
+import { leafcutter } from "../models/leafcutter.ts";
 import { anopheles } from "../models/anopheles.ts";
 import { argiope } from "../models/argiope.ts";
 import { beetle } from "../models/beetle.ts";
@@ -29,6 +30,7 @@ import { platesOf } from "../sim/beetles.ts";
 import { isChained, type OnThread } from "../sim/caterpillars.ts";
 import { isArmored } from "../sim/earwigs.ts";
 import { isAngry } from "../sim/fireants.ts";
+import { leafOf } from "../sim/leafcutters.ts";
 import { lightOf } from "../sim/fireflies.ts";
 import { TICK_SECONDS } from "../sim/field.ts";
 import { glowOf } from "../sim/glowworms.ts";
@@ -59,7 +61,7 @@ export type Facing = {
 /** The part of the input of the animator that only some kinds have. */
 export type KindInput = Pick<
   FigureInput,
-  "plates" | "wear" | "angry" | "follower" | "light" | "ripe"
+  "plates" | "wear" | "angry" | "follower" | "light" | "ripe" | "leaf"
 >;
 
 /**
@@ -196,6 +198,21 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       ...SPLINTERS,
       count: 10,
       colors: [new Color("#ff4d1a"), new Color("#1f0c08"), new Color("#ff9a3c")],
+    },
+  },
+  leafcutter: {
+    figure: leafcutter,
+    motion: byState({ waiting: "hover", entering: "enter", formation: "hover", spitting: "spit" }),
+    attackMotions: ["spit"],
+    // Its leaf gets smaller with the hits.
+    input: (enemy) => ({ leaf: leafOf(enemy) }),
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    // Rust brown, and green bits of its leaf.
+    splinters: {
+      ...SPLINTERS,
+      colors: [new Color("#b5651d"), new Color("#5f9e3a"), new Color("#4a240c")],
     },
   },
   mosquito: {

@@ -94,6 +94,8 @@ export type FigureInput = {
   light?: number;
   /** Only the egg sac: how ripe it is, from 0 to 1. Without it, the motion decides. */
   ripe?: number;
+  /** Only the leafcutter ant: the part of its leaf that it still has, from 0 (gone) to 1. Without it, 1. */
+  leaf?: number;
 };
 
 /** The pose of a figure at one moment. */

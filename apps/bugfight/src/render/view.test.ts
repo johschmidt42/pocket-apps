@@ -27,6 +27,7 @@ import {
   type Earwig,
   type FireAnt,
   type Firefly,
+  type Leafcutter,
   type GameState,
   type Mosquito,
   type Stinkbug,
@@ -896,6 +897,34 @@ describe("the picture of the game", () => {
       (enemy) => enemy.kind === "mother" && enemy.state !== "waiting",
     );
     expect(threads.geometry.drawRange.count).toBe(hanging.length * 6);
+    view.dispose();
+  });
+
+  it("shows the leaf of a leafcutter ant smaller after hits, and no leaf when it is torn", () => {
+    const { view, scene } = createView();
+    const state = createState(1, WAVES.leafcutters);
+    state.player.immortal = true;
+    const ants = () =>
+      state.enemies.filter((enemy): enemy is Leafcutter => enemy.kind === "leafcutter");
+    while (
+      !ants()
+        .slice(0, 3)
+        .every((ant) => ant.state === "formation")
+    )
+      step(state, NO_INPUT);
+    state.enemies = ants().slice(0, 3);
+    const [whole, half, torn] = ants();
+    half!.leaf = whole!.leaf / 2;
+    torn!.leaf = 0;
+    show(view, state, 1 / 60);
+    const leaves = figures(scene)
+      .map((figure) => figure.getObjectByName("leaf"))
+      .filter((leaf) => leaf !== undefined)
+      .map((leaf) => leaf.scale.x)
+      .sort((a, b) => a - b);
+    expect(leaves).toHaveLength(3);
+    expect(leaves[0]).toBe(0);
+    expect(leaves[1]).toBeLessThan(leaves[2]!);
     view.dispose();
   });
 

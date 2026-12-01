@@ -27,6 +27,8 @@ export type Wave = {
   carpenters?: AntGroup;
   /** The block of fire ants: a block as the one of the flying ants. */
   fireants?: AntGroup;
+  /** The block of leafcutter ants: a block as the one of the flying ants. */
+  leafcutters?: AntGroup;
   mosquitoes?: MosquitoGroup;
   /** The squads of malaria mosquitoes: squads as the ones of the mosquitoes. */
   anopheles?: MosquitoGroup;
@@ -56,6 +58,7 @@ export const GROUP_OF = {
   ant: "ants",
   carpenter: "carpenters",
   fireant: "fireants",
+  leafcutter: "leafcutters",
   mosquito: "mosquitoes",
   anopheles: "anopheles",
   firefly: "fireflies",
@@ -107,6 +110,7 @@ export const ENEMY_CHOICES = [
   "ants",
   "carpenters",
   "fireants",
+  "leafcutters",
   "mosquitoes",
   "anopheles",
   "fireflies",
@@ -134,6 +138,7 @@ export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
   ants: ["ant"],
   carpenters: ["carpenter"],
   fireants: ["fireant"],
+  leafcutters: ["leafcutter"],
   mosquitoes: ["mosquito"],
   anopheles: ["anopheles"],
   fireflies: ["firefly"],
@@ -172,6 +177,18 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   },
   // 40 fire ants in a block as the one of the flying ants.
   fireants: { fireants: FIRST_ANTS },
+  // 24 leafcutter ants in 3 rows of 8: their leaves are wide.
+  leafcutters: {
+    leafcutters: {
+      ...FIRST_ANTS,
+      columns: 8,
+      rows: 3,
+      spacingX: 135,
+      spacingY: 95,
+      top: 320,
+      swayDistance: 150,
+    },
+  },
   // 16 mosquitoes in 4 squads.
   mosquitoes: { mosquitoes: { squads: 4, top: 300 } },
   // 16 malaria mosquitoes in 4 squads. Each sting has a kink.

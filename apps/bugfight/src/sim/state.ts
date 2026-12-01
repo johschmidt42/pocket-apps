@@ -354,6 +354,13 @@ export type FireAnt = Omit<Ant, "kind"> & {
   alarmTicks: number;
 };
 
+/** A leafcutter ant: a variant of the flying ant. It carries a leaf as a shield. See `leafcutters.ts`. */
+export type Leafcutter = Omit<Ant, "kind"> & {
+  kind: "leafcutter";
+  /** The damage that its leaf still takes. 0: the leaf is gone. */
+  leaf: number;
+};
+
 /**
  * A malaria mosquito: a variant of the mosquito, in squads as the mosquitoes. Its sting has a kink. See `anopheles.ts`.
  * - "diving": the first dive, for a short time.
@@ -760,6 +767,7 @@ export type Enemy =
   | Ant
   | Carpenter
   | FireAnt
+  | Leafcutter
   | Mosquito
   | Anopheles
   | Firefly
