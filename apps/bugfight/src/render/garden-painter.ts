@@ -561,6 +561,7 @@ function paintBlur(random: () => number): Painting {
 export const GARDEN_ART: SceneArt = {
   ground: { paint: paintGround, speed: 30 },
   plants: { paint: paintPlants, speed: PLANTS_SPEED },
+  workers: null,
   near: paintNear,
   blur: paintBlur,
   haze: new Color(0.024, 0.1, 0.055),

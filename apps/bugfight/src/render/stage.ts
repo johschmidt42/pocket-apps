@@ -29,6 +29,8 @@ export const LAYER = {
   background: -500,
   /** The plants of the scene are in front of the ground. */
   plants: -440,
+  /** The small worker ants that walk on the floor of the ant nest, over the things that lie on it. */
+  workers: -420,
   /** Dark blades and leaves at the edges, nearer to the camera than the plants. */
   nearPlants: -380,
   /** A still dark haze over the scene, and a dark frame. */

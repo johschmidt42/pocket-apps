@@ -1,13 +1,14 @@
 import type { Color } from "three";
 import type { SceneLights } from "./lights.ts";
 import type { Painting } from "./paint-canvas.ts";
+import type { Workers } from "./workers.ts";
 
 /** Paints one layer of a scene. The same random numbers give the same picture. */
 export type PaintLayer = (random: () => number) => Painting;
 
 /**
- * All that makes one scene: its four painted layers from far to near, the dark color of its haze,
- * the lights of its figures and how strong its dots of dust show.
+ * All that makes one scene: its four painted layers from far to near, the small animals that walk on its ground, the
+ * dark color of its haze, the lights of its figures and how strong its dots of dust show.
  * Each painter of a scene (for example `garden-painter.ts`) exports one. `scenes.ts` collects them.
  * Every field is required: a new scene must give each of them.
  */
@@ -22,6 +23,11 @@ export type SceneArt = {
    * (`PLANTS_SPEED`). Things that lie or stand on the ground (the crates in the cellar) move at the speed of the ground.
    */
   plants: { paint: PaintLayer; speed: number };
+  /**
+   * The small worker ants that walk in lines on the ground and move with it (see `workers.ts`), or `null` for a scene
+   * without them. Only the ant nest has them now.
+   */
+  workers: (() => Workers) | null;
   /** The dark shapes at the edges, nearer to the camera than the plants. */
   near: PaintLayer;
   /** The large blurred shapes that pass in front of the haze. */

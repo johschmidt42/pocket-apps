@@ -21,11 +21,12 @@ import { paintDot, type Painting } from "./paint-canvas.ts";
 import type { PaintLayer, SceneArt } from "./scene-art.ts";
 import { SCENE_ARTS } from "./scenes.ts";
 import { LAYER } from "./stage.ts";
+import { createWorkersView } from "./workers-view.ts";
 
 /**
  * The scene behind the fight, seen from above: a painted picture in four layers, for example the garden.
- * The painter of each scene gives its layers, its haze, its lights and its dust (see `scenes.ts`).
- * Each layer moves down at its own speed. A layer that is nearer to the camera is faster.
+ * The painter of each scene gives its layers, its haze, its lights and its dust (see `scenes.ts`), and in the ant nest
+ * the small worker ants that walk on the floor. Each layer moves down at its own speed. A layer that is nearer to the camera is faster.
  * This gives the picture depth and a feeling of flight.
  */
 export type Background = {
@@ -186,6 +187,10 @@ export function createBackground(scene: SceneName, seed: number): Background {
     createLayer(layer.paint(random), layer.look, geometry),
   );
   for (const layer of layers) object.add(layer.mesh);
+  // The workers walk on the ground: they move with it, at its speed.
+  const workers = art.workers === null ? null : createWorkersView(art.workers(), art.ground.speed);
+  if (workers !== null) object.add(workers.object);
+  workers?.update(0);
 
   const hazeMaterial = new ShaderMaterial({
     vertexShader: VERTEX,
@@ -240,6 +245,7 @@ export function createBackground(scene: SceneName, seed: number): Background {
     update(seconds) {
       time += seconds;
       for (const layer of layers) layer.move(time);
+      workers?.update(time);
       const bottom = -FIELD.height / 2 - 40;
       for (const dot of dots) {
         dot.y -= dot.speed * seconds;
@@ -249,6 +255,7 @@ export function createBackground(scene: SceneName, seed: number): Background {
     },
     dispose() {
       for (const layer of layers) layer.dispose();
+      workers?.dispose();
       geometry.dispose();
       hazeMaterial.dispose();
       dotTexture.dispose();

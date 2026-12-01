@@ -716,6 +716,7 @@ const EARTH_SPEED = 28;
 export const AUTUMN_ART: SceneArt = {
   ground: { paint: paintEarth, speed: EARTH_SPEED },
   plants: { paint: paintLitter, speed: EARTH_SPEED },
+  workers: null,
   near: paintTwigs,
   blur: paintFallingLeaves,
   haze: new Color(0.075, 0.03, 0.016),

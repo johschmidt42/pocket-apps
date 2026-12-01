@@ -1,18 +1,24 @@
 import { describe, expect, it } from "vitest";
 import {
   BROOD_TONES,
+  FUNGUS_TONES,
   grain,
   heap,
   larva,
   LOAM_TONES,
   nestPlan,
+  nestTrails,
+  PATCH_TONES,
   root,
   SAND_TONES,
   SEED_TONES,
+  TRAIL_START,
+  tunnelMouth,
   wallFoot,
 } from "./antnest-shapes.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import { looksGolden, looksPink, type Point, type Tone } from "./paint-shapes.ts";
+import { wrap } from "./workers.ts";
 
 const far = (from: Point, to: Point) => Math.hypot(to.x - from.x, to.y - from.y);
 
@@ -40,6 +46,36 @@ describe("the colors of the ant nest", () => {
       // The lit lumps of the right wall are up to 5 % lighter.
       expect(tone.lightness + 5).toBeLessThan(ANT.lightness - 5);
       expect(tone.saturation).toBeLessThan(ANT.saturation - 35);
+    }
+  });
+
+  it("gives the patches of the floor some change, and keeps them much darker and duller than the brown ants", () => {
+    const lightness = PATCH_TONES.map((tone) => tone.lightness);
+    // Dry sand is lighter, damp loam darker than the loam.
+    expect(Math.max(...lightness)).toBeGreaterThan(
+      Math.max(...LOAM_TONES.map((tone) => tone.lightness)),
+    );
+    expect(Math.min(...lightness)).toBeLessThan(
+      Math.min(...LOAM_TONES.map((tone) => tone.lightness)),
+    );
+    // Warm and cool: the hues change.
+    const hues = PATCH_TONES.map((tone) => tone.hue);
+    expect(Math.max(...hues) - Math.min(...hues)).toBeGreaterThanOrEqual(20);
+    for (const tone of PATCH_TONES) {
+      expect(looksPink(tone)).toBe(false);
+      expect(looksGolden(tone)).toBe(false);
+      expect(tone.lightness).toBeLessThan(ANT.lightness - 14);
+      expect(tone.saturation).toBeLessThanOrEqual(14);
+    }
+  });
+
+  it("gives the fungus a dull pale gray: not white as the seeds of Seven, and not golden", () => {
+    for (const tone of FUNGUS_TONES) {
+      expect(looksPink(tone)).toBe(false);
+      expect(looksGolden(tone)).toBe(false);
+      // The top of the mound is up to 2 % lighter. The seed of Seven has 78 % lightness and 79 % saturation.
+      expect(tone.lightness + 2).toBeLessThanOrEqual(55);
+      expect(tone.saturation).toBeLessThanOrEqual(10);
     }
   });
 
@@ -87,8 +123,10 @@ describe("the plan of the nest", () => {
     }
     // All kinds of things are in the chambers.
     expect(new Set(plan.chambers.map((chamber) => chamber.kind))).toEqual(
-      new Set(["eggs", "larvae", "pupae", "seeds"]),
+      new Set(["eggs", "larvae", "pupae", "seeds", "fungus"]),
     );
+    // Only one chamber is a garden of fungus.
+    expect(plan.chambers.filter((chamber) => chamber.kind === "fungus")).toHaveLength(1);
   });
 
   it("puts a tunnel between each two chambers of a side, and no tunnel touches a chamber, also at the seam", () => {
@@ -198,5 +236,85 @@ describe("the shapes of the brood and the stores", () => {
     expect(one.widths.at(-1)).toBeCloseTo(12 * 0.15, 9);
     // It grows into the field, to the right.
     expect(one.points.at(-1)!.x).toBeGreaterThan(start.x + 100);
+  });
+});
+
+describe("the mouth of a tunnel", () => {
+  it("is an arch that opens to the floor and reaches into the wall, at the left and at the right", () => {
+    const left = tunnelMouth({ y: 500, right: false, width: 90 }, 220, 1600, 50, 60, 24);
+    expect(left).toHaveLength(25);
+    // It starts at the top end of its base and ends at the bottom end.
+    expect(left[0]!.x).toBeCloseTo(220, 9);
+    expect(left[0]!.y).toBeCloseTo(450, 9);
+    expect(left.at(-1)!.x).toBeCloseTo(220, 9);
+    expect(left.at(-1)!.y).toBeCloseTo(550, 9);
+    // Its middle reaches into the wall, to the edge of the field.
+    expect(left[12]!.x).toBeCloseTo(160, 9);
+    expect(left[12]!.y).toBeCloseTo(500, 9);
+    for (const point of left) expect(point.x).toBeLessThanOrEqual(220 + 1e-9);
+    const right = tunnelMouth({ y: 500, right: true, width: 90 }, 220, 1600, 50, 60, 24);
+    expect(right[12]!.x).toBeCloseTo(1600 - 160, 9);
+    for (const point of right) expect(point.x).toBeGreaterThanOrEqual(1600 - 220 - 1e-9);
+  });
+});
+
+describe("the trails of the workers", () => {
+  const width = 1600;
+  const tile = 1600;
+  const plan = nestPlan(cosmeticRandom(4417), width, tile, 4);
+  const foot = (y: number, right: boolean) => wallFoot(y, tile, right ? 2.9 : 0.7);
+  const trails = nestTrails(cosmeticRandom(5821), plan, width, tile, foot);
+  const insetOf = (point: Point) => Math.min(point.x, width - point.x);
+  const sides = trails.filter((trail) => trail.opacity === 1);
+  const middle = trails.filter((trail) => trail.opacity < 1);
+
+  it("leads from each tunnel to the side chamber above it and to the one below it, at the side of the field", () => {
+    expect(sides).toHaveLength(2 * plan.tunnels.length);
+    for (const trail of sides) {
+      // The trail starts in the dark of the mouth of a tunnel, behind the foot of the wall.
+      const start = trail.loop[0]!;
+      const tunnel = plan.tunnels.find(
+        (one) => Math.abs(wrap(one.y - start.y + tile / 2, tile) - tile / 2) < 5,
+      );
+      expect(tunnel).toBeDefined();
+      expect(insetOf(start)).toBeLessThan(foot(tunnel!.y, tunnel!.right) - TRAIL_START / 2);
+      // It ends in a side chamber of the same side.
+      const end = trail.loop[Math.round(trail.drop * trail.loop.length)]!;
+      const chamber = plan.chambers.find((one) => {
+        const dx = (end.x - one.center.x) / one.radiusX;
+        const dy = (wrap(end.y - one.center.y + tile / 2, tile) - tile / 2) / one.radiusY;
+        return dx * dx + dy * dy < 1;
+      });
+      expect(chamber).toBeDefined();
+      expect(chamber!.center.x > width / 2).toBe(tunnel!.right);
+      // The workers carry grains to the stores and brood to the brood chambers.
+      const loads = {
+        seeds: "grain",
+        eggs: "brood",
+        larvae: "brood",
+        pupae: "brood",
+        fungus: null,
+      };
+      expect(trail.load).toBe(loads[chamber!.kind]);
+      // All of the trail is at the side: the middle of the field stays calm.
+      for (const point of trail.loop) expect(insetOf(point)).toBeLessThan(width * 0.3);
+      expect(trail.holes).toEqual([0]);
+    }
+  });
+
+  it("lets only a few dim workers cross the middle, from a tunnel at the left to a tunnel at the right", () => {
+    expect(middle).toHaveLength(1);
+    const across = middle[0]!;
+    expect(across.opacity).toBeLessThanOrEqual(0.5);
+    expect(across.load).toBeNull();
+    expect(across.spacing.least).toBeGreaterThanOrEqual(100);
+    expect(across.holes).toHaveLength(2);
+    expect(across.loop[0]!.x).toBeLessThan(width / 4);
+    const other = across.loop[Math.round(across.holes[1]! * across.loop.length)]!;
+    expect(other.x).toBeGreaterThan((width * 3) / 4);
+  });
+
+  it("gives the same trails for the same random numbers: the worn paths and the workers fit together", () => {
+    expect(nestTrails(cosmeticRandom(5821), plan, width, tile, foot)).toEqual(trails);
   });
 });

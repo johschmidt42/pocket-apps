@@ -932,6 +932,7 @@ const FLOOR_SPEED = 28;
 export const CELLAR_ART: SceneArt = {
   ground: { paint: paintFloor, speed: FLOOR_SPEED },
   plants: { paint: paintThings, speed: FLOOR_SPEED },
+  workers: null,
   near: paintShelves,
   blur: paintDust,
   haze: new Color(0.02, 0.024, 0.034),
