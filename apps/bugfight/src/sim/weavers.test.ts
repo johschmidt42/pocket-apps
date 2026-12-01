@@ -187,7 +187,7 @@ describe("the orb weavers", () => {
     const web = webOf(state, weaver)!;
     const hub = { x: weaver.x, y: weaver.y };
     for (const cell of [1, 6]) {
-      web.cells[cell] = { strength: 0, open: true };
+      web.cells[cell] = { strength: 0, open: true, band: false };
     }
     expect(nearestHole(web, web.x + 200)).toBe(6);
     step(state, NO_INPUT);
@@ -205,7 +205,7 @@ describe("the orb weavers", () => {
     expect(events).toContainEqual(
       expect.objectContaining({ type: "web-mended", id: web.id, cell: 1 }),
     );
-    expect(web.cells[1]).toEqual({ strength: 1, open: false });
+    expect(web.cells[1]).toEqual({ strength: 1, open: false, band: false });
     runUntil(state, () => weaver.state === "running" && weaver.cell === -1, 5);
     runUntil(state, () => weaver.state === "sitting", 3);
     expect([weaver.x, weaver.y]).toEqual([hub.x, hub.y]);
@@ -216,7 +216,7 @@ describe("the orb weavers", () => {
     const { state, weaver } = sittingWeaver();
     const web = webOf(state, weaver)!;
     const cell = cellAt(web, web.x + 10);
-    web.cells[cell] = { strength: 0, open: true };
+    web.cells[cell] = { strength: 0, open: true, band: false };
     runUntil(state, () => weaver.state === "mending", 2);
     state.player.y = -300;
     for (let tick = 0; tick < TICKS_PER_SECOND / 2; tick++) {

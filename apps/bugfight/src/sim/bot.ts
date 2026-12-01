@@ -7,7 +7,7 @@ import type { Input } from "./input.ts";
 import { dodgeWasps, leaveSwarm } from "./bot-wasps.ts";
 import type { Enemy, GameState } from "./state.ts";
 import { harmDistanceOf } from "./stink.ts";
-import { isBiting } from "./weavers.ts";
+import { isBiting, isWebSpider } from "./weavers.ts";
 
 /** The speed of the bot in field units per second. A person with a mouse is much faster. */
 const SPEED = 700;
@@ -90,8 +90,8 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     // Some enemies are no target at times, for example an earwig that sweeps across the field: the bot only gets out
     // of their way (`botIgnores` in `enemy-kinds.ts`).
     const all = state.enemies.filter((enemy) => enemy.state !== "waiting" && !botIgnores(enemy));
-    // The weavers first: their webs protect the others. The bot does not follow a weaver that bites.
-    const weavers = all.filter((enemy) => enemy.kind === "weaver" && !isBiting(enemy));
+    // The spiders in their webs first: their webs protect the others. The bot does not follow a spider that bites.
+    const weavers = all.filter((enemy) => isWebSpider(enemy) && !isBiting(enemy));
     const targets = weavers.length > 0 ? weavers : all;
     let wantX = player.x;
     let wantY = HEIGHT;

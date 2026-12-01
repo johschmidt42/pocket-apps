@@ -1,4 +1,4 @@
-import { WEAVER } from "../content/enemies.ts";
+import { ARGIOPE, WEAVER } from "../content/enemies.ts";
 import type { Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD } from "./field.ts";
@@ -38,13 +38,21 @@ export const RADIAL_RUN = 0.55;
  */
 const RADIAL_ORDER = [4, 12, 2, 10, 6, 14, 1, 9, 3, 11, 5, 13, 7, 15];
 
-/** A new web at a place. Nothing is spun yet. The outer end of the web is higher. */
-export function newWeb(id: number, x: number, y: number): Web {
+/**
+ * A new web at a place. Nothing is spun yet. The outer end of the web is higher. The cells whose middle is nearer to
+ * the hub than `bandHalfWidth` are the band (the web of a wasp spider). The orb weaver has no band.
+ */
+export function newWeb(id: number, x: number, y: number, bandHalfWidth = 0): Web {
   const cells: WebCell[] = Array.from({ length: WEAVER.cells }, () => ({
     strength: 1,
     open: false,
+    band: false,
   }));
-  return { id, x, y, tilt: (x < 0 ? -1 : 1) * WEAVER.webTilt, built: 0, cells };
+  const web = { id, x, y, tilt: (x < 0 ? -1 : 1) * WEAVER.webTilt, built: 0, cells };
+  cells.forEach((cell, index) => {
+    cell.band = Math.abs(cellX(web, index) - x) < bandHalfWidth;
+  });
+  return web;
 }
 
 /**
@@ -244,18 +252,38 @@ export function tearCell(
 
 /**
  * A finished web catches a stone of Seven: the stone sticks in it and tears its cell a little. A stone in an open cell
- * flies through the hole. Returns true if a web caught the stone.
+ * flies through the hole. A stone that hits the band of a wasp spider bounces back down as a drop. Returns true if a
+ * web caught the stone or let it bounce.
  */
 export function catchSeed(state: GameState, seed: Seed, events: SimEvent[]): boolean {
   for (const web of state.webs) {
     if (web.built < 1 || !inWeb(web, seed.x, seed.y)) continue;
     const cell = cellAt(web, seed.x);
-    if (web.cells[cell]?.open !== false) continue;
+    const caught = web.cells[cell];
+    if (caught?.open !== false) continue;
+    if (caught.band) {
+      bounce(state, seed, events);
+      return true;
+    }
     events.push({ type: "web-hit", id: web.id, x: seed.x, y: seed.y });
     tearCell(web, cell, seed.damage, seed, events);
     return true;
   }
   return false;
+}
+
+/** A stone bounces off the band of a wasp spider: it flies back down as a drop. */
+function bounce(state: GameState, seed: Seed, events: SimEvent[]): void {
+  state.drops.push({
+    x: seed.x,
+    y: seed.y,
+    prevX: seed.x,
+    prevY: seed.y,
+    speedX: 0,
+    speedY: -ARGIOPE.bounceSpeed,
+    radius: ARGIOPE.bounceRadius,
+  });
+  events.push({ type: "web-bounce", x: seed.x, y: seed.y });
 }
 
 /**

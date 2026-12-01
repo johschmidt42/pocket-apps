@@ -5,7 +5,7 @@ import { useId, type ReactNode } from "react";
 import { MENU_ITEM, MENU_LABEL } from "./choice-style.ts";
 
 /**
- * The grid of the items. A long list gets more rows, not a wider panel. With 2, 3, 4 or 5 columns, all items have
+ * The grid of the items. A long list gets more rows, not a wider panel. With 2, 3, 4, 5 or 6 columns, all items have
  * the same width. With "4-fit", each item is as wide as its name, plus an equal part of the room that is left: four
  * names of different lengths fit in one row.
  */
@@ -14,6 +14,7 @@ const COLUMNS = {
   3: "grid-cols-3",
   4: "grid-cols-4",
   5: "grid-cols-5",
+  6: "grid-cols-6",
   "4-fit": "grid-cols-[repeat(4,auto)]",
 } as const;
 

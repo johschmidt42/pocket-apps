@@ -1,3 +1,4 @@
+import { isWebSpider } from "./weavers.ts";
 import { STINK, WEAVER } from "../content/enemies.ts";
 import { MUZZLE_Y } from "../content/tuning.ts";
 import { CHESTNUT_ROCKET, SILK_BOMB, SPECIAL, type SpecialWeapon } from "../content/weapons.ts";
@@ -160,8 +161,8 @@ function silkBurst(state: GameState, burst: SpecialBurst): void {
     const inNet =
       enemy.state !== "waiting" &&
       touch(burst.x, burst.y, enemy.x, enemy.y, SILK_BOMB.netRadius + targetRadiusOf(enemy));
-    // An orb weaver climbs out of the silk at once: silk is its own stuff (the user's wish).
-    if (inNet && enemy.kind !== "weaver") wrap(state, enemy);
+    // A spider in its web climbs out of the silk at once: silk is its own stuff (the user's wish).
+    if (inNet && !isWebSpider(enemy)) wrap(state, enemy);
   }
   clearShots(state, burst, SILK_BOMB.netRadius);
 }

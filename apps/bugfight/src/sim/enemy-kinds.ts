@@ -71,12 +71,13 @@ import {
   startWaspAttacks,
 } from "./wasps.ts";
 import { addWeavers, firstWeaverAttack, moveWeaver, startWeaverAttacks } from "./weavers.ts";
+import { addArgiopes, firstArgiopeAttack, moveArgiope, startArgiopeAttacks } from "./argiopes.ts";
 import { dropWeb } from "./webs.ts";
 
 /**
  * The sim logic of each kind of enemy, in one record. Each kind has its own file with its start, its moves and its
  * attacks: `ants.ts`, `mosquitoes.ts`, `anopheles.ts`, `fireflies.ts`, `caterpillars.ts`, `peacocks.ts`, `earwigs.ts`, `beetles.ts`, `bombardiers.ts`, `stinkbugs.ts`,
- * `wasps.ts` (the wasps and their nests) and `weavers.ts` (the orb weavers; their webs are in `webs.ts`). The record
+ * `wasps.ts` (the wasps and their nests), `weavers.ts` (the orb weavers; their webs are in `webs.ts`) and `argiopes.ts`. The record
  * connects them to the parts of the sim that all enemies share: `enemies.ts` (the start and the moves), `hits.ts` and
  * `bot.ts`.
  *
@@ -399,6 +400,19 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     // where it bites.
     botWeapon: () => "primary",
   },
+  // The wasp spider lives as the orb weaver does (see `argiopes.ts`). Its web has a band that stones bounce off.
+  argiope: {
+    ...PLAIN,
+    add: addArgiopes,
+    move: moveArgiope,
+    startAttacks: startArgiopeAttacks,
+    // A dead spider leaves its web: the web tears loose.
+    onDeath: (state, spider) => {
+      dropWeb(state, spider.id);
+    },
+    // Its band sends the stones back: the bot takes the gas, which goes through the web and reaches it from near.
+    botWeapon: () => "notLens",
+  },
 };
 
 /** The line of the attack of an enemy that attacks in a straight line now (see `inLine`), else `null`. */
@@ -434,5 +448,6 @@ export function firstAttacks(): Attacks {
     wasp: firstWaspAttack(),
     hornet: firstHornetAttack(),
     weaver: firstWeaverAttack(),
+    argiope: firstArgiopeAttack(),
   };
 }

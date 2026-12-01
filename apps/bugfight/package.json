@@ -3,7 +3,7 @@
   "version": "19.0.0",
   "private": true,
   "type": "module",
-  "description": "Ein Marienkäfer mit Fliegerbrille gegen Flug- und Rossameisen, Stech- und Malariamücken, Glühwürmchen, explosive und stachelige Raupen, Prozessionsspinner, gepanzerte Ohrwürmer, Nashorn- und Rosenkäfer, Bombardierkäfer, Stinkwanzen, Wespen, Hornissen und Kreuzspinnen. Ein Shoot 'em up für den PC.",
+  "description": "Ein Marienkäfer mit Fliegerbrille gegen Flug- und Rossameisen, Stech- und Malariamücken, Glühwürmchen, explosive und stachelige Raupen, Prozessionsspinner, gepanzerte Ohrwürmer, Nashorn- und Rosenkäfer, Bombardierkäfer, Stinkwanzen, Wespen, Hornissen, Kreuz- und Wespenspinnen. Ein Shoot 'em up für den PC.",
   "pocketApp": {
     "title": "Bugfight",
     "emoji": "🐞",

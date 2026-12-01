@@ -648,7 +648,15 @@ export type WebCell = {
   strength: number;
   /** True after the strength reached 0, until the weaver mended the cell fully. Stones fly through an open cell. */
   open: boolean;
+  /** True for a cell of the band of a wasp spider: a stone bounces off it and does not tear it. */
+  band: boolean;
 };
+
+/**
+ * A wasp spider: a variant of the orb weaver. Its web has a band through the hub that stones bounce off. See
+ * `weavers.ts` and `webs.ts`.
+ */
+export type Argiope = Omit<Weaver, "kind"> & { kind: "argiope" };
 
 /**
  * The web of an orb weaver: an orb, slanted, across a part of the field. A finished web catches all stones from below,
@@ -686,7 +694,8 @@ export type Enemy =
   | Nest
   | Wasp
   | Hornet
-  | Weaver;
+  | Weaver
+  | Argiope;
 
 /**
  * The next attack of each kind of enemy that attacks in turns. Each one counts down `ticks` to the next attack. The file
@@ -713,6 +722,8 @@ export type Attacks = {
   hornet: Countdown;
   /** After `ticks`, the next weaver can bite. */
   weaver: Countdown;
+  /** After `ticks`, the next wasp spider can bite. */
+  argiope: Countdown;
 };
 
 /** A burst of a caterpillar in this tick. */

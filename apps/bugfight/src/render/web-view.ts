@@ -17,7 +17,7 @@ import { SEED_SHOOTER } from "../content/weapons.ts";
 import type { Point } from "../sim/enemy-helpers.ts";
 import type { SimEvent } from "../sim/events.ts";
 import type { Enemy, GameState, Web, WebCell } from "../sim/state.ts";
-import { webOf } from "../sim/weavers.ts";
+import { isWebSpider, webOf } from "../sim/weavers.ts";
 import {
   ANCHOR_TOP,
   cellAt,
@@ -28,6 +28,7 @@ import {
   SPIN,
   spiralPoints,
   webPoint,
+  webSpanAt,
 } from "../sim/webs.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import { GLOW, LAYER } from "./stage.ts";
@@ -67,7 +68,15 @@ const MOST = 3200;
 /** A thread is cut into pieces of at most this length. */
 const PIECE = 16;
 /** The widths of the threads, in field units. */
-const WIDTH = { bridge: 1.9, radial: 1.5, frame: 1.7, spiral: 1.1, anchor: 1.3, drag: 1.3 };
+const WIDTH = {
+  bridge: 1.9,
+  radial: 1.5,
+  frame: 1.7,
+  spiral: 1.1,
+  anchor: 1.3,
+  drag: 1.3,
+  band: 3.4,
+};
 /** The silk is partly transparent: the garden shows through it. */
 const OPACITY = 0.62;
 /** A new piece glows for this part of the spinning: the fresh silk behind the weaver. */
@@ -76,6 +85,11 @@ const FRESH = 0.05;
 const SHAKE_SECONDS = 0.7;
 /** A web falls this long after its weaver died (seconds). */
 const FALL_SECONDS = 0.9;
+/** The zigzag of the band of a wasp spider: one step up is this long, and it goes this far to each side. */
+const BAND_STEP = 9;
+const BAND_ZIG = 14;
+/** The band appears in this part of the spinning. */
+const BAND_ORDER: [number, number] = [0.85, 0.9];
 /** A web keeps at most this many stones. A new stone pushes out the oldest one. */
 const MOST_STONES = 40;
 
@@ -158,6 +172,18 @@ export function webPieces(web: Web): Piece[] {
       SPIN.toSpiral + (span * (index + 1)) / steps,
     ];
     cut(pieces, web, from, to, orders, WIDTH.spiral, random);
+  }
+  // The band of a wasp spider: a thick white zigzag from the top to the bottom of the web, through the hub. It comes
+  // with the inner part of the spiral, not at the end: else it would shine as fresh silk for good.
+  const span = web.cells.some((cell) => cell.band) ? webSpanAt(web, web.x) : null;
+  if (span !== null) {
+    const steps = Math.round((span.top - span.bottom) / BAND_STEP);
+    for (let step = 0; step < steps; step++) {
+      const zig = (step % 2 === 0 ? -1 : 1) * BAND_ZIG;
+      const from = { x: web.x + zig, y: span.bottom + step * BAND_STEP };
+      const to = { x: web.x - zig, y: span.bottom + (step + 1) * BAND_STEP };
+      cut(pieces, web, from, to, BAND_ORDER, WIDTH.band, random);
+    }
   }
   // The hub: a small, dense ring of silk where the weaver sits.
   for (let radial = 0; radial < RADIALS; radial++) {
@@ -492,7 +518,7 @@ function dragline(
   enemy: Enemy,
   alpha: number,
 ): { from: Point; to: Point } | null {
-  if (enemy.kind !== "weaver") return null;
+  if (!isWebSpider(enemy)) return null;
   const to = between(enemy, alpha);
   if (enemy.state === "lowering") return { from: { x: to.x, y: ANCHOR_TOP }, to };
   const hanging =

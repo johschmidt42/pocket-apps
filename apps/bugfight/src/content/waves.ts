@@ -40,6 +40,8 @@ export type Wave = {
   wasps?: WaspGroup;
   hornets?: HornetGroup;
   weavers?: WeaverGroup;
+  /** The wasp spiders: webs as the ones of the orb weavers. */
+  argiopes?: WeaverGroup;
 };
 
 /** The group of a wave that each kind of enemy reads. The nests and the wasps share one group. */
@@ -61,6 +63,7 @@ export const GROUP_OF = {
   wasp: "wasps",
   hornet: "hornets",
   weaver: "weavers",
+  argiope: "argiopes",
 } as const satisfies Record<EnemyKindName, keyof Wave>;
 
 /** The type of the group of a kind of enemy. */
@@ -105,6 +108,7 @@ export const ENEMY_CHOICES = [
   "wasps",
   "hornets",
   "weavers",
+  "argiopes",
   "all",
 ] as const;
 
@@ -128,6 +132,7 @@ export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
   wasps: ["wasp", "nest"],
   hornets: ["hornet"],
   weavers: ["weaver", "ant"],
+  argiopes: ["argiope", "ant"],
   all: ["ant", "mosquito", "caterpillar", "earwig", "beetle", "bombardier"],
 };
 
@@ -187,6 +192,19 @@ export const WAVES: Record<EnemyChoice, Wave> = {
       swayDistance: 100,
     },
     weavers: { count: 2, top: 130 },
+  },
+  // Two wasp spiders with the same small block of ants behind their webs.
+  argiopes: {
+    ants: {
+      ...FIRST_ANTS,
+      columns: 6,
+      rows: 2,
+      spacingX: 110,
+      spacingY: 80,
+      top: 360,
+      swayDistance: 100,
+    },
+    argiopes: { count: 2, top: 130 },
   },
   // 30 ants, 2 squads of mosquitoes over the block, 8 caterpillars, 2 earwigs under the block, one beetle
   // under the block (it catches the stones for the ants, as a shield), and 2 bombardiers high over the squads.

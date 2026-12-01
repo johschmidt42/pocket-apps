@@ -40,6 +40,8 @@ export type SimEvent =
   | { type: "web-torn"; id: number; cell: number; x: number; y: number }
   /** The weaver `id` mended a cell of its web, here. */
   | { type: "web-mended"; id: number; cell: number; x: number; y: number }
+  /** A stone of Seven hit the band of the web of a wasp spider, here. It bounces back down as a drop. */
+  | { type: "web-bounce"; x: number; y: number }
   /** A plate of the armor of a beetle broke off. */
   | { type: "armor-broke"; id: number; x: number; y: number }
   /** A cherry stone hit the closed wing covers of an earwig, here. They took most of its force. */

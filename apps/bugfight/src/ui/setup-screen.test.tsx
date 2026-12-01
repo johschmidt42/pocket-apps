@@ -33,7 +33,7 @@ const CHOICES = {
     "Ants",
     "Carpenter Ants",
     "Mosquitoes",
-    "Malaria Mosquitoes",
+    "Anopheles",
     "Fireflies",
     "Caterpillars",
     "Peacock Larvae",
@@ -46,6 +46,7 @@ const CHOICES = {
     "Wasps",
     "Hornets",
     "Orb Weavers",
+    "Wasp Spiders",
     "All",
   ],
 };
@@ -71,6 +72,6 @@ it("keeps the German names as the names of the items", () => {
   expect(screen.getByRole("radio", { name: "Nacht" })).toBeChecked();
   expect(screen.getByRole("radio", { name: "Brennglas" })).toBeChecked();
   expect(screen.getByRole("radio", { name: "Seidenbombe" })).toBeChecked();
-  expect(screen.getByRole("radio", { name: "Bombardierkäfer" })).toBeVisible();
+  expect(screen.getByRole("radio", { name: "Bombardiere" })).toBeVisible();
   expect(screen.getByRole("radio", { name: "Alle" })).toBeChecked();
 });

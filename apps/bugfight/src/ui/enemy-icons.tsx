@@ -655,6 +655,43 @@ const weaver = (
 );
 
 /**
+ * The wasp spider from above: banded legs, a long yellow back body with black bands and a white band at the front, and
+ * a silver front body.
+ */
+const argiope = (
+  <>
+    {both(
+      <>
+        {limb("M17 11 L11 6 L7.5 0.8", "#e8dc9c", 1.3)}
+        {limb("M16.5 12.5 L8.5 10 L2.5 6", "#e8dc9c", 1.3)}
+        {limb("M16.5 14.5 L8.5 16.5 L3 21", "#e8dc9c", 1.3)}
+        {limb("M17 16 L11 22 L8 28", "#e8dc9c", 1.3)}
+        <path
+          d="M11.5 6.4 L10.2 5.3 M8.6 10.1 L7.2 9.6 M8.6 16.4 L7.3 17.4 M11 22 L10.1 23.4"
+          stroke="#2a2420"
+          strokeWidth="1.6"
+        />
+      </>,
+    )}
+    <ellipse cx="20" cy="27.5" rx="8.4" ry="11" fill="#f2c623" stroke={OUTLINE} strokeWidth="1.8" />
+    <path
+      d="M13 22 Q20 24.5 27 22 M12.2 26 Q20 28.5 27.8 26 M12.6 30 Q20 32.5 27.4 30 M14.4 34 Q20 36 25.6 34"
+      fill="none"
+      stroke="#1c1714"
+      strokeWidth="1.7"
+    />
+    <path d="M14 19.2 Q20 21.4 26 19.2" fill="none" stroke="#f7f4ea" strokeWidth="1.8" />
+    <ellipse cx="20" cy="13" rx="4.6" ry="4.4" fill="#cfcdc4" stroke={OUTLINE} strokeWidth="1.6" />
+    <path
+      d="M18.4 10.6 h0.01 M21.6 10.6 h0.01 M19.2 12.2 h0.01 M20.8 12.2 h0.01"
+      stroke="#1c1714"
+      strokeWidth="1.3"
+      strokeLinecap="round"
+    />
+  </>
+);
+
+/**
  * The firefly from above: the round pink shield with its dark spot and yellow rim over the head, the open dark wing
  * covers with a pale rim, and the bright yellow-green lantern at the end of its back part, with a soft glow.
  */
@@ -768,5 +805,6 @@ export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   wasps: wasp,
   hornets: hornet,
   weavers: weaver,
+  argiopes: argiope,
   all,
 };

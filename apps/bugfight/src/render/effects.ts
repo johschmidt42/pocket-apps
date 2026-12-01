@@ -469,6 +469,7 @@ export function createEffects(seed: number): Effects {
             break;
           }
           case "armor-hit":
+          case "web-bounce":
             particles.burst(event.x, event.y, BOUNCE_SPARKS);
             break;
           case "stink-bomb":

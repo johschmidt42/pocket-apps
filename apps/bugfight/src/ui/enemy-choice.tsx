@@ -21,7 +21,7 @@ export function EnemyChoiceSwitch({
       iconsAbove
       smallNames
       compact
-      columns={5}
+      columns={6}
       value={enemies}
       onChange={onChange}
     />

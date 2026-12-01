@@ -21,6 +21,7 @@ export const ENEMY_KINDS = [
   "wasp",
   "hornet",
   "weaver",
+  "argiope",
 ] as const;
 
 /** The name of a kind of enemy. */
@@ -860,6 +861,28 @@ export const WEAVER = {
   mendSeconds: 1.4,
 };
 
+/**
+ * The wasp spider ("Wespenspinne", Argiope), a variant of the orb weaver: yellow, black and white stripes. It lowers
+ * itself, spins, sits, bites and mends as the orb weaver does (the same numbers). Its web has a white zigzag band
+ * through the hub, from the top to the bottom, as a real wasp spider spins it. A stone that hits the band bounces back
+ * down as a drop, and stones do not tear the band. Thus the spider in its hub is safe from the stones: the player
+ * burns the band with the beam, uses the seeds of the dandelion, or tears a hole beside it to lure the spider out. All
+ * lengths are in field units, all times in seconds.
+ */
+export const ARGIOPE = {
+  radius: 26,
+  /**
+   * 12 stones at level 1. The orb weaver has 56. With 72, the bot shot it while it spun its web, before the band was
+   * there. The player hits it best when it mends a hole beside the band.
+   */
+  hitPoints: 96,
+  /** The band covers the cells whose middle is nearer to the hub than this: the two middle cells. */
+  bandHalfWidth: 45,
+  /** A stone bounces back down from the band as a drop at this speed, with this radius. */
+  bounceSpeed: 420,
+  bounceRadius: 8,
+};
+
 const BODIES: Record<EnemyKindName, EnemyBody> = {
   ant: ANT,
   carpenter: CARPENTER,
@@ -878,6 +901,7 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   wasp: WASP,
   hornet: HORNET,
   weaver: WEAVER,
+  argiope: ARGIOPE,
 };
 
 /** The size and the hit points of a kind of enemy. */

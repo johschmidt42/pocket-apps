@@ -1,4 +1,4 @@
-import { WEAVER, type WeaverGroup } from "../content/enemies.ts";
+import { bodyOf, WEAVER, type WeaverGroup } from "../content/enemies.ts";
 import {
   ABOVE_FIELD,
   aimAt,
@@ -11,14 +11,29 @@ import {
 } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
-import { PLAYER_MARGIN, type Enemy, type GameState, type Weaver, type Web } from "./state.ts";
+import {
+  PLAYER_MARGIN,
+  type Argiope,
+  type Enemy,
+  type GameState,
+  type Weaver,
+  type Web,
+} from "./state.ts";
 import { cellX, mendPlaceOf, newWeb, spinPlaceOf, startAnchorOf } from "./webs.ts";
 
 /**
  * The orb weavers. Each one lowers itself on a thread, spins its web, and sits in its hub. When Seven is under it, it
  * drops on its thread and bites. When its web has holes, it runs to them and mends them. The shape of the web and the
- * hits on it are in `webs.ts`.
+ * hits on it are in `webs.ts`. The wasp spider, a variant, does all of this too: only its web has a band.
  */
+
+/** A spider in its web: the orb weaver or its variant, the wasp spider. */
+export type WebSpider = Weaver | Argiope;
+
+/** True for a spider in its web. */
+export function isWebSpider(enemy: Enemy): enemy is WebSpider {
+  return enemy.kind === "weaver" || enemy.kind === "argiope";
+}
 
 /** The hub of the web of a weaver in a wave: the middle of its web. */
 export function hubOf(group: WeaverGroup, slot: number): Point {
@@ -27,17 +42,22 @@ export function hubOf(group: WeaverGroup, slot: number): Point {
 
 /** Adds the weavers of a wave to the list. They wait over the field, over the anchor of their web. */
 export function addWeavers(group: WeaverGroup, enemies: Enemy[]): void {
+  addWebSpiders(group, enemies, "weaver");
+}
+
+/** Adds the spiders of a kind to the list. They wait over the field, over the anchor of their web. */
+export function addWebSpiders(group: WeaverGroup, enemies: Enemy[], kind: WebSpider["kind"]): void {
   for (let slot = 0; slot < group.count; slot++) {
     const hub = hubOf(group, slot);
     const { x } = startAnchorOf(newWeb(0, hub.x, hub.y));
     enemies.push({
-      kind: "weaver",
+      kind,
       id: enemies.length + 1,
       x,
       y: ABOVE_FIELD,
       prevX: x,
       prevY: ABOVE_FIELD,
-      hitPoints: WEAVER.hitPoints,
+      hitPoints: bodyOf(kind).hitPoints,
       state: "waiting",
       stateTicks: 0,
       delayTicks: ticksOf(WEAVER.firstSeconds + slot * WEAVER.entryGapSeconds),
@@ -60,7 +80,7 @@ export function webOf(state: GameState, weaver: { id: number }): Web | undefined
 }
 
 /** Turns the head of the weaver to the way to a point. */
-function faceWay(weaver: Weaver, point: Point): void {
+function faceWay(weaver: WebSpider, point: Point): void {
   const dx = point.x - weaver.x;
   const dy = point.y - weaver.y;
   const length = Math.hypot(dx, dy);
@@ -70,7 +90,7 @@ function faceWay(weaver: Weaver, point: Point): void {
 }
 
 /** Moves the weaver to a point, at most `speed` field units per second. Returns true when it is there. */
-function runTo(weaver: Weaver, point: Point, speed: number): boolean {
+function runTo(weaver: WebSpider, point: Point, speed: number): boolean {
   faceWay(weaver, point);
   const dx = point.x - weaver.x;
   const dy = point.y - weaver.y;
@@ -101,22 +121,33 @@ export function nearestHole(web: Web, x: number): number {
 }
 
 /** Sends the weaver to the next hole of its web, or back to the hub if the web has no hole. */
-function runToNextHole(weaver: Weaver, web: Web): void {
+function runToNextHole(weaver: WebSpider, web: Web): void {
   weaver.cell = nearestHole(web, weaver.x);
   setState(weaver, "running");
 }
 
-/** Moves one weaver for one tick. */
+/** Moves one weaver for one tick. Its web has no band. */
 export function moveWeaver(
   state: GameState,
   weaver: Weaver,
   group: WeaverGroup,
   events: SimEvent[],
 ): void {
+  moveWebSpider(state, weaver, group, events, 0);
+}
+
+/** Moves one spider in its web for one tick. Its new web has a band of this half width (0: none). */
+export function moveWebSpider(
+  state: GameState,
+  weaver: WebSpider,
+  group: WeaverGroup,
+  events: SimEvent[],
+  bandHalfWidth: number,
+): void {
   if (weaver.state === "waiting") {
     if (weaver.stateTicks < weaver.delayTicks) return;
     const hub = hubOf(group, weaver.slot);
-    state.webs.push(newWeb(weaver.id, hub.x, hub.y));
+    state.webs.push(newWeb(weaver.id, hub.x, hub.y, bandHalfWidth));
     setState(weaver, "lowering");
   }
   const web = webOf(state, weaver);
@@ -206,12 +237,16 @@ export function firstWeaverAttack(): Countdown {
  * the weavers that are not wrapped: a weaver in a cocoon of silk cannot bite.
  */
 export function startWeaverAttacks(state: GameState, free: Weaver[]): void {
+  startBites(state, free, state.attacks.weaver);
+}
+
+/** The spiders of a kind bite one after the other, with this countdown (see `startWeaverAttacks()`). */
+export function startBites(state: GameState, free: WebSpider[], attack: Countdown): void {
   const { player } = state;
-  const attack = state.attacks.weaver;
   if (state.over !== null) return;
   attack.ticks -= 1;
   if (attack.ticks > 0) return;
-  let ready: Weaver | undefined;
+  let ready: WebSpider | undefined;
   for (const enemy of free) {
     if (enemy.state !== "sitting" || enemy.restTicks > 0) continue;
     const under =
@@ -231,10 +266,10 @@ export function startWeaverAttacks(state: GameState, free: Weaver[]): void {
   attack.ticks = ticksOf(WEAVER.biteEverySeconds);
 }
 
-/** True while the weaver bites: it raises its front legs, drops to its target, or bites there. */
-export function isBiting(enemy: Enemy): enemy is Weaver {
+/** True while a spider in its web bites: it raises its front legs, drops to its target, or bites there. */
+export function isBiting(enemy: Enemy): enemy is WebSpider {
   return (
-    enemy.kind === "weaver" &&
+    isWebSpider(enemy) &&
     (enemy.state === "threatening" || enemy.state === "dropping" || enemy.state === "biting")
   );
 }

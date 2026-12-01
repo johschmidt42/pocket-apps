@@ -1,5 +1,6 @@
 import { ant } from "./ant.ts";
 import { anopheles } from "./anopheles.ts";
+import { argiope } from "./argiope.ts";
 import { beetle } from "./beetle.ts";
 import { bombardier } from "./bombardier.ts";
 import { carpenter } from "./carpenter.ts";
@@ -43,4 +44,5 @@ export const FIGURES: Figure[] = [
   nest,
   hornet,
   weaver,
+  argiope,
 ];

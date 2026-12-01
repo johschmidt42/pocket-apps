@@ -52,7 +52,7 @@ const ENGLISH = {
     ants: "Ants",
     carpenters: "Carpenter Ants",
     mosquitoes: "Mosquitoes",
-    anopheles: "Malaria Mosquitoes",
+    anopheles: "Anopheles",
     fireflies: "Fireflies",
     caterpillars: "Caterpillars",
     peacocks: "Peacock Larvae",
@@ -65,6 +65,7 @@ const ENGLISH = {
     wasps: "Wasps",
     hornets: "Hornets",
     weavers: "Orb Weavers",
+    argiopes: "Wasp Spiders",
     all: "All",
   } satisfies Record<EnemyChoice, string>,
   figures: "Figures",
@@ -107,6 +108,7 @@ const ENGLISH = {
     nest: "Wasp Nest",
     hornet: "Hornet",
     weaver: "Orb Weaver",
+    argiope: "Wasp Spider",
   }),
   /** What each figure does, in one or two sentences. */
   figureInfos: names({
@@ -142,6 +144,8 @@ const ENGLISH = {
       "Big, brown and gold, and tough. It hunts alone and does not give up: it turns and comes back for a second pass. Its sting costs two spots.",
     weaver:
       "Spins a web that catches your stones. When you are under it, it drops and bites. It mends each hole, and then it is open to hits.",
+    argiope:
+      "Yellow and black as a wasp. A white zigzag band runs through the middle of its web: your stones bounce back off it. Burn the band, or tear a hole beside it to lure the spider out.",
   }),
   /** The name of each motion of the figures. */
   motionNames: names({
@@ -287,15 +291,16 @@ const GERMAN: Texts = {
     fireflies: "Glühwürmchen",
     caterpillars: "Raupen",
     peacocks: "Pfauenraupen",
-    processionaries: "Prozessionsspinner",
+    processionaries: "Raupenzüge",
     earwigs: "Ohrwürmer",
     beetles: "Nashornkäfer",
     chafers: "Rosenkäfer",
-    bombardiers: "Bombardierkäfer",
+    bombardiers: "Bombardiere",
     stinkbugs: "Stinkwanzen",
     wasps: "Wespen",
     hornets: "Hornissen",
     weavers: "Kreuzspinnen",
+    argiopes: "Wespenspinnen",
     all: "Alle",
   },
   figures: "Figuren",
@@ -335,6 +340,7 @@ const GERMAN: Texts = {
     nest: "Wespennest",
     hornet: "Hornisse",
     weaver: "Kreuzspinne",
+    argiope: "Wespenspinne",
   },
   figureInfos: {
     seven:
@@ -371,6 +377,8 @@ const GERMAN: Texts = {
       "Groß, braun und golden, und zäh. Sie jagt allein und gibt nicht auf: Sie wendet und kommt ein zweites Mal. Ihr Stich kostet zwei Punkte.",
     weaver:
       "Spinnt ein Netz, das deine Kerne fängt. Bist du unter ihr, lässt sie sich fallen und beißt. Sie flickt jedes Loch, und dann ist sie offen für Treffer.",
+    argiope:
+      "Gelb und schwarz wie eine Wespe. Durch die Mitte ihres Netzes läuft ein weißes Zickzack-Band: Deine Kerne prallen davon zurück. Brenn das Band durch, oder reiß daneben ein Loch, um die Spinne herauszulocken.",
   },
   motionNames: {
     hover: "Schweben",

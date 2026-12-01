@@ -902,14 +902,14 @@ describe("the picture of the game", () => {
 
     // The cell tears open: it loses its threads, and its stone falls out.
     const cell = cellAt(web, hit.x);
-    web.cells[cell] = { strength: 0, open: true };
+    web.cells[cell] = { strength: 0, open: true, band: false };
     show(view, state, 0.05, [{ type: "web-torn", id: web.id, cell, ...hit }]);
     const torn = pieces();
     expect(torn).toBeLessThan(whole - 20);
     show(view, state, 1);
     expect(stones.count).toBe(0);
     // While the weaver mends it, the threads grow back.
-    web.cells[cell] = { strength: 0.6, open: true };
+    web.cells[cell] = { strength: 0.6, open: true, band: false };
     show(view, state, 0.05);
     const mending = pieces();
     expect(mending).toBeGreaterThan(torn + 10);

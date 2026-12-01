@@ -2,6 +2,7 @@ import { Color } from "three";
 import { NEST, type EnemyKindName } from "../content/enemies.ts";
 import { ant } from "../models/ant.ts";
 import { anopheles } from "../models/anopheles.ts";
+import { argiope } from "../models/argiope.ts";
 import { beetle } from "../models/beetle.ts";
 import { bombardier } from "../models/bombardier.ts";
 import { carpenter } from "../models/carpenter.ts";
@@ -409,6 +410,33 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       ...SPLINTERS,
       count: 16,
       colors: [new Color("#8a4b26"), new Color("#f3e6c4"), new Color("#24140d")],
+    },
+  },
+  argiope: {
+    figure: argiope,
+    motion: byState({
+      waiting: "lower",
+      lowering: "lower",
+      spinning: "spin",
+      sitting: "sit",
+      threatening: "threat",
+      dropping: "bite",
+      biting: "bite",
+      climbing: "climb",
+      running: "spin",
+      mending: "mend",
+    }),
+    attackMotions: ["threat", "bite"],
+    input: null,
+    seenFromAbove: (enemy) => ({
+      front: enemy,
+      atOnce: enemy.state !== "sitting" && enemy.state !== "mending",
+    }),
+    // Its yellow, black and white bands.
+    splinters: {
+      ...SPLINTERS,
+      count: 16,
+      colors: [new Color("#f2c623"), new Color("#1c1714"), new Color("#f7f4ea")],
     },
   },
 };

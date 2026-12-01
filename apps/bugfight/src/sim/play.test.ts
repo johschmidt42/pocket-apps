@@ -267,6 +267,22 @@ test("a player that does nothing loses against the malaria mosquitoes", () => {
 });
 
 test.each(WEAPON_SEEDS)(
+  "the bot wins against the wasp spiders with $weapon (seed $seed): it lures them out of the band",
+  ({ weapon, seed }) => {
+    const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.argiopes);
+    expect(state.over).toBe("won");
+    expect(state.player.spots).toBeGreaterThanOrEqual(5);
+    expect(seconds).toBeGreaterThan(10);
+    expect(seconds).toBeLessThan(120);
+  },
+);
+
+test("a player that does nothing loses against the wasp spiders: they bite him, and the ants spit", () => {
+  const { state } = play(1, () => NO_INPUT, 600, "seeds", WAVES.argiopes);
+  expect(state.over).toBe("lost");
+});
+
+test.each(WEAPON_SEEDS)(
   "the bot wins against all enemies with $weapon (seed $seed)",
   ({ weapon, seed }) => {
     const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.all);
