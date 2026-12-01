@@ -2,19 +2,55 @@ import { isOneOf } from "@pocket-apps/core/one-of";
 import { ToggleGroup, ToggleGroupItem } from "@pocket-apps/ui/components/toggle-group";
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { useId, useState } from "react";
-import { MAX_KINDS, toggleChoice, WAVE_CHOICES, type Round } from "../content/rounds.ts";
-import type { EnemyChoice } from "../content/waves.ts";
+import type { ReactNode } from "react";
+import {
+  MAX_KINDS,
+  RANDOM,
+  toggleChoice,
+  WAVE_ITEMS,
+  type Round,
+  type WaveItem,
+} from "../content/rounds.ts";
 import { MENU_ITEM, MENU_LABEL } from "./choice-style.ts";
 import { ENEMY_ICONS } from "./enemy-icons.tsx";
-import { useTexts } from "./texts.ts";
+import { useTexts, type Texts } from "./texts.ts";
+
+/** The dice of a random wave: a white die with five pips, a little turned. */
+const DICE_ICON = (
+  <g transform="rotate(-12 20 20)">
+    <rect
+      x="7"
+      y="7"
+      width="26"
+      height="26"
+      rx="6"
+      fill="#f4f7ee"
+      stroke="#1a0508"
+      strokeWidth="2"
+    />
+    <circle cx="14" cy="14" r="2.6" fill="#1a0508" />
+    <circle cx="26" cy="14" r="2.6" fill="#1a0508" />
+    <circle cx="20" cy="20" r="2.6" fill="#c2452a" />
+    <circle cx="14" cy="26" r="2.6" fill="#1a0508" />
+    <circle cx="26" cy="26" r="2.6" fill="#1a0508" />
+  </g>
+);
+
+/** The icon of an item of a wave: an enemy, or the dice. */
+const iconOf = (item: WaveItem): ReactNode => (item === RANDOM ? DICE_ICON : ENEMY_ICONS[item]);
+
+/** The name of an item of a wave. */
+const nameOf = (item: WaveItem, texts: Texts): string =>
+  item === RANDOM ? texts.randomWave : texts.enemyChoiceNames[item];
 
 /** The numbers of the waves as the values of their buttons. */
 const WAVE_VALUES = ["0", "1", "2", "3", "4"] as const;
 
 /**
  * The waves of the round on the setup screen: a row of the waves, each with the small icons of its enemies, and under
- * it the grid of the enemies of the wave that is on, in two rows of 11. A click on an enemy puts it into the wave or
- * takes it out. A wave has at most `MAX_KINDS` enemies: then the other enemies are off. An empty wave is not played.
+ * it the grid of the enemies of the wave that is on, in two rows of 12, with the dice at the end. A click on an enemy
+ * puts it into the wave or takes it out. A wave has at most `MAX_KINDS` enemies: then the other enemies are off. The
+ * dice makes the wave a random wave (see `rollRound()`). An empty wave is not played.
  * The name of the enemy under the mouse or under the keyboard shows at the end of the row of the waves. The grid has
  * no line of its own for its label: the panel must fit without a scrollbar.
  */
@@ -31,8 +67,8 @@ export function RoundChoice({
   const texts = useTexts();
   const wavesId = useId();
   const enemiesId = useId();
-  const [pointed, setPointed] = useState<EnemyChoice | null>(null);
-  const [focused, setFocused] = useState<EnemyChoice | null>(null);
+  const [pointed, setPointed] = useState<WaveItem | null>(null);
+  const [focused, setFocused] = useState<WaveItem | null>(null);
   const choices = round.waves[shown] ?? [];
   const full = choices.length >= MAX_KINDS;
   const named = pointed ?? focused;
@@ -71,14 +107,14 @@ export function RoundChoice({
                   aria-hidden="true"
                   className="size-[1.7cqw]"
                 >
-                  {ENEMY_ICONS[choice]}
+                  {iconOf(choice)}
                 </svg>
               ))}
               <span className="sr-only">
                 {`${texts.wave} ${String(index + 1)}: ${
                   wave.length === 0
                     ? texts.emptyWave
-                    : wave.map((choice) => texts.enemyChoiceNames[choice]).join(", ")
+                    : wave.map((choice) => nameOf(choice, texts)).join(", ")
                 }`}
               </span>
             </ToggleGroupItem>
@@ -89,7 +125,7 @@ export function RoundChoice({
           aria-hidden="true"
           className="min-w-0 truncate text-[1.15cqw] leading-none text-[#ffd83a] italic"
         >
-          {named === null ? "" : texts.enemyChoiceNames[named]}
+          {named === null ? "" : nameOf(named, texts)}
         </span>
       </div>
       {/* The label of the grid, for a screen reader. The eyes see the wave that is on. */}
@@ -99,25 +135,25 @@ export function RoundChoice({
       <ToggleGroup
         type="multiple"
         aria-labelledby={enemiesId}
-        className="grid w-full grid-cols-11 gap-[0.35cqw]"
+        className="grid w-full grid-cols-12 gap-[0.3cqw]"
         value={choices}
         onValueChange={(next) => {
           // One click puts one enemy in or takes one out: the one that differs.
           const changed =
             next.find((choice) => !choices.some((other) => other === choice)) ??
             choices.find((choice) => !next.includes(choice));
-          if (changed !== undefined && isOneOf(WAVE_CHOICES, changed)) {
+          if (changed !== undefined && isOneOf(WAVE_ITEMS, changed)) {
             onChange(toggleChoice(round, shown, changed), shown);
           }
         }}
       >
-        {WAVE_CHOICES.map((choice) => (
+        {WAVE_ITEMS.map((choice) => (
           <ToggleGroupItem
             key={choice}
             value={choice}
             // A full wave takes no more enemies (`toggleChoice()` keeps the round). Its own enemies can still go out. The
             // other items look off, but they are not disabled: they still show their names under the mouse.
-            aria-disabled={full && !choices.includes(choice)}
+            aria-disabled={full && choice !== RANDOM && !choices.includes(choice)}
             onPointerEnter={() => {
               setPointed(choice);
             }}
@@ -141,9 +177,9 @@ export function RoundChoice({
               aria-hidden="true"
               className="size-[2.5cqw]"
             >
-              {ENEMY_ICONS[choice]}
+              {iconOf(choice)}
             </svg>
-            <span className="sr-only">{texts.enemyChoiceNames[choice]}</span>
+            <span className="sr-only">{nameOf(choice, texts)}</span>
           </ToggleGroupItem>
         ))}
       </ToggleGroup>

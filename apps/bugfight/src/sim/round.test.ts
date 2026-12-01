@@ -76,9 +76,9 @@ describe("the settings of a round", () => {
     expect(hurt(soft, soft.enemies[0]!, 4, [])).toBe(true);
   });
 
-  test("loot: more pollen and more capsules, or fewer", () => {
+  test("pollen and upgrades: more or fewer, each by its own setting", () => {
     const drops = (loot: number) => {
-      const state = createState(1, WAVES.ants, { loot });
+      const state = createState(1, WAVES.ants, { pollen: loot, upgrades: loot });
       for (let index = 0; index < 400; index++) dropLoot(state, 0, 0);
       return {
         pollen: state.loot.filter((piece) => piece.kind === "pollen").length,
@@ -95,6 +95,12 @@ describe("the settings of a round", () => {
     // At least one capsule after twice as many enemies as before.
     expect(little.capsules).toBeGreaterThanOrEqual(400 / (2 * CAPSULE.atLeastEvery) - 1);
     expect(LOOT.chance * 2).toBeLessThan(1);
+    // Each setting alone.
+    const onlyUpgrades = createState(1, WAVES.ants, { upgrades: 2 });
+    for (let index = 0; index < 400; index++) dropLoot(onlyUpgrades, 0, 0);
+    const capsules = onlyUpgrades.loot.filter((piece) => piece.kind === "capsule").length;
+    expect(capsules).toBeGreaterThan(normal.capsules * 1.4);
+    expect(onlyUpgrades.loot.length - capsules).toBeLessThan(normal.pollen * 1.2);
   });
 
   test("toughness: the armor of a beetle takes a part of the damage too", () => {

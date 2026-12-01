@@ -16,16 +16,17 @@ function grainsOf(pick: number): number {
 
 /**
  * A dead enemy drops something at its place, but not each enemy: a weapon capsule (rare),
- * or pollen (about each fourth enemy). The setting "loot" of the round makes both more or less often.
+ * or pollen (about each fourth enemy). The settings "upgrades" and "pollen" of the round make them more or less
+ * often.
  */
 export function dropLoot(state: GameState, x: number, y: number): void {
   const still = { x, y, prevX: x, prevY: y, bounces: 0, restTicks: 0 };
   // A capsule comes by chance, and for sure after some enemies without one. Thus no game is without capsules.
   state.sinceCapsule += 1;
-  const { loot } = state.round;
+  const { pollen, upgrades } = state.round;
   if (
-    random(state) < CAPSULE.chance * loot ||
-    state.sinceCapsule >= Math.round(CAPSULE.atLeastEvery / loot)
+    random(state) < CAPSULE.chance * upgrades ||
+    state.sinceCapsule >= Math.round(CAPSULE.atLeastEvery / upgrades)
   ) {
     state.sinceCapsule = 0;
     state.loot.push({
@@ -38,7 +39,7 @@ export function dropLoot(state: GameState, x: number, y: number): void {
     });
     return;
   }
-  if (random(state) >= LOOT.chance * loot) return;
+  if (random(state) >= LOOT.chance * pollen) return;
   const grains = grainsOf(random(state));
   state.loot.push({
     ...still,

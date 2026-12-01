@@ -10,7 +10,14 @@ import {
   type BlockPattern,
   type Wave,
 } from "../content/waves.ts";
-import { FACTORS, playedWaves, roundOf, wavesOfRound, type Round } from "../content/rounds.ts";
+import {
+  FACTORS,
+  playedWaves,
+  rollRound,
+  roundOf,
+  wavesOfRound,
+  type Round,
+} from "../content/rounds.ts";
 import type { EnemyChoice } from "../content/waves.ts";
 import { BLOCK_ENTRIES, BLOCK_FORMATIONS } from "../content/enemies.ts";
 import {
@@ -31,6 +38,7 @@ import { createBot } from "../sim/bot.ts";
 import { burstTypeOf, type SimEvent } from "../sim/events.ts";
 import { TICK_SECONDS } from "../sim/field.ts";
 import { NO_INPUT } from "../sim/input.ts";
+import { random } from "../sim/random.ts";
 import { waveBanner, type WaveBanner } from "../sim/round.ts";
 import { refillCharges } from "../sim/specials.ts";
 import { createState, type Player } from "../sim/state.ts";
@@ -318,6 +326,8 @@ export function createGame(
   let round: Round = roundOf(options.enemies ?? "ants");
   /** The wave of the round whose enemies the setup shows. */
   let shownWave = 0;
+  /** The waves of the round with the dice of this game rolled: the setup shows the enemies of a random wave too. */
+  let rolled: EnemyChoice[][] = [];
   let primary: PrimaryWeapon =
     options.weapon !== undefined && isOneOf(PRIMARY_WEAPONS, options.weapon)
       ? options.weapon
@@ -330,7 +340,10 @@ export function createGame(
    * that each wave looks new.
    */
   const stateOfGame = () => {
-    const [first = {}, ...next] = wavesOfRound(round).map((wave, index) =>
+    // The dice of the random waves: each game rolls them again, with its own seed.
+    const dice = { seed: games * 7919 };
+    rolled = rollRound(round, () => random(dice));
+    const [first = {}, ...next] = wavesOfRound(rolled, round.settings).map((wave, index) =>
       withPattern(withRows(wave, options.rows), {
         ...BLOCK_PATTERNS[(games - 1 + index) % BLOCK_PATTERNS.length],
         ...options.pattern,
@@ -339,7 +352,8 @@ export function createGame(
     return createState(games, first, {
       next,
       toughness: FACTORS.toughness[round.settings.toughness],
-      loot: FACTORS.loot[round.settings.loot],
+      pollen: FACTORS.pollen[round.settings.pollen],
+      upgrades: FACTORS.upgrades[round.settings.upgrades],
     });
   };
   const state = stateOfGame();
@@ -458,9 +472,7 @@ export function createGame(
     // The setup screen shows the enemies and the primary weapon that the player chose. The gallery shows one figure
     // big.
     const showcase =
-      screen === "setup"
-        ? (round.waves[shownWave] ?? []).flatMap((choice) => KINDS_OF[choice])
-        : [];
+      screen === "setup" ? (rolled[shownWave] ?? []).flatMap((choice) => KINDS_OF[choice]) : [];
     const shot =
       screen === "figures"
         ? {
@@ -584,7 +596,7 @@ export function createGame(
     setRound(next, shown) {
       if (screen !== "setup") return;
       shownWave = shown;
-      if (next !== round && playedWaves(next).length > 0) {
+      if (next !== round && playedWaves(next.waves).length > 0) {
         round = next;
         newGame();
       }

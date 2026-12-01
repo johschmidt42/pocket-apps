@@ -11,10 +11,10 @@ const iconsOf = (setting: Setting) => ({
 });
 
 /**
- * The three settings of the round on the setup screen, side by side: the amount of the enemies, their toughness, and
- * the loot (the pollen and the capsules). Each has three steps: one, two or three ants, shields or grains of pollen. Only
- * the icons show: the name of the step shows next to the label. Thus the player can test a wave with many weak
- * enemies, or with few tough ones.
+ * The four settings of the round on the setup screen, side by side: the amount of the enemies, their toughness, the
+ * pollen and the upgrades (the weapon capsules) that they drop. Each has three steps: one, two or three ants,
+ * shields, grains of pollen or blue drops. Only the icons show: the name of the step shows next to the label. Thus the
+ * player can test a wave with many weak enemies, or with few tough ones.
  */
 export function RoundSettings({
   round,
@@ -25,7 +25,7 @@ export function RoundSettings({
 }) {
   const texts = useTexts();
   return (
-    <div className="grid grid-cols-3 gap-[1cqw]">
+    <div className="grid grid-cols-4 gap-[0.8cqw]">
       {SETTINGS.map((setting) => (
         <MenuChoice
           key={setting}

@@ -4,7 +4,7 @@ import type { SceneName } from "../content/scenes.ts";
 import type { Part } from "../models/model.ts";
 import type { Moment, View } from "../render/view.ts";
 import type { GameState } from "../sim/state.ts";
-import { roundOf, type Round } from "../content/rounds.ts";
+import { RANDOM, roundOf, type Round } from "../content/rounds.ts";
 import { createGame, readOptions, type Game, type GameOptions } from "./game.ts";
 
 let game: Game | undefined;
@@ -327,17 +327,32 @@ describe("the game", () => {
     expect(state().enemies.every((enemy) => enemy.kind === "mosquito")).toBe(true);
   });
 
+  it("rolls the dice of a random wave in each new game, and shows the roll on the setup screen", async () => {
+    const { game, state, view } = setup();
+    game.openSetup();
+    game.setRound({ ...roundOf("ants"), waves: [[RANDOM], [], [], [], []] }, 0);
+    await vi.waitFor(() => {
+      expect(state().enemies.length).toBeGreaterThan(0);
+    });
+    const kinds = new Set(state().enemies.map((enemy) => enemy.kind));
+    await vi.waitFor(() => {
+      expect(view.update.mock.lastCall![1].showcase!.length).toBeGreaterThan(0);
+    });
+    // The figures at the sides are the rolled enemies. (In a mix, the weavers come without the ants of their figures.)
+    expect(view.update.mock.lastCall![1].showcase!.some((kind) => kinds.has(kind))).toBe(true);
+  });
+
   it("plays the waves of the round one after the other, with the settings, and shows the number of the wave", async () => {
     const { game, state } = setup({ bot: true, level: 10 });
     game.setTimeFactor(30);
     game.openSetup();
     const round = {
       waves: [["hornets"], [], ["mothers"], [], []],
-      settings: { amount: "low", toughness: "low", loot: "high" },
+      settings: { amount: "low", toughness: "low", pollen: "high", upgrades: "low" },
     } satisfies Round;
     game.setRound(round, 0);
     await vi.waitFor(() => {
-      expect(state().round).toMatchObject({ count: 2, toughness: 0.5, loot: 2 });
+      expect(state().round).toMatchObject({ count: 2, toughness: 0.5, pollen: 2, upgrades: 0.5 });
     });
     expect(state().enemies.filter((enemy) => enemy.kind === "hornet")).toHaveLength(2);
     game.start();

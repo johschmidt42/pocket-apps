@@ -9,13 +9,16 @@ import {
   waveOfChoices,
   wavesOfRound,
   withStep,
+  RANDOM,
+  rollRound,
+  WAVE_ITEMS,
   type Round,
 } from "./rounds.ts";
 import { WAVES } from "./waves.ts";
 
 describe("a round", () => {
   test("starts with one wave of ants, and offers each choice but 'all' for a wave", () => {
-    expect(playedWaves(DEFAULT_ROUND)).toEqual([["ants"]]);
+    expect(playedWaves(DEFAULT_ROUND.waves)).toEqual([["ants"]]);
     expect(WAVE_CHOICES).not.toContain("all");
     expect(WAVE_CHOICES).toContain("mothers");
     expect(roundOf("all").waves[0]).toEqual(["all"]);
@@ -39,18 +42,63 @@ describe("a round", () => {
     // With a second wave, the first one can be empty: it is not played.
     const two = toggleChoice(DEFAULT_ROUND, 2, "wasps");
     const emptied = toggleChoice(two, 0, "ants");
-    expect(playedWaves(emptied)).toEqual([["wasps"]]);
+    expect(playedWaves(emptied.waves)).toEqual([["wasps"]]);
   });
 
   test("the settings have three steps each", () => {
     const round = withStep(DEFAULT_ROUND, "toughness", "high");
-    expect(round.settings).toEqual({ amount: "normal", toughness: "high", loot: "normal" });
+    expect(round.settings).toEqual({
+      amount: "normal",
+      toughness: "high",
+      pollen: "normal",
+      upgrades: "normal",
+    });
+  });
+
+  test("the dice makes a wave random, and a choice replaces the dice", () => {
+    const random = toggleChoice(toggleChoice(DEFAULT_ROUND, 0, "wasps"), 0, RANDOM);
+    expect(random.waves[0]).toEqual([RANDOM]);
+    expect(toggleChoice(random, 0, "hornets").waves[0]).toEqual(["hornets"]);
+    // The dice out again: the wave is empty, but not the last wave with enemies.
+    const two = toggleChoice(random, 1, "ants");
+    expect(toggleChoice(two, 0, RANDOM).waves[0]).toEqual([]);
+    expect(toggleChoice(random, 0, RANDOM)).toBe(random);
+    expect(WAVE_ITEMS.at(-1)).toBe(RANDOM);
+  });
+
+  test("the dice rolls 1 to 3 different choices for a random wave, with the numbers of the game", () => {
+    const round: Round = { ...DEFAULT_ROUND, waves: [["ants"], [RANDOM], [], [RANDOM], []] };
+    // A fixed list of numbers: 3 choices, then 1 choice.
+    const numbers = [0.99, 0, 0, 0, 0.1, 0.5];
+    const rolled = rollRound(round, () => numbers.shift() ?? 0);
+    expect(rolled[0]).toEqual(["ants"]);
+    expect(rolled[1]).toEqual(["ants", "carpenters", "fireants"]);
+    expect(rolled[2]).toEqual([]);
+    expect(rolled[3]).toHaveLength(1);
+    // Many rolls: always 1 to 3 different choices of the setup.
+    let seed = 1;
+    const next = () => {
+      seed = (seed * 16807) % 2147483647;
+      return seed / 2147483647;
+    };
+    for (let roll = 0; roll < 50; roll++) {
+      const [, wave = []] = rollRound(round, next);
+      expect(wave.length).toBeGreaterThanOrEqual(1);
+      expect(wave.length).toBeLessThanOrEqual(MAX_KINDS);
+      expect(new Set(wave).size).toBe(wave.length);
+      expect(wave.every((choice) => WAVE_CHOICES.some((other) => other === choice))).toBe(true);
+    }
   });
 });
 
 describe("the waves of a round", () => {
   test("one choice at the normal amount is its wave", () => {
-    expect(wavesOfRound(DEFAULT_ROUND)).toEqual([WAVES.ants]);
+    expect(
+      wavesOfRound(
+        DEFAULT_ROUND.waves.map((wave) => wave.filter((item) => item !== RANDOM)),
+        DEFAULT_ROUND.settings,
+      ),
+    ).toEqual([WAVES.ants]);
     expect(waveOfChoices(["mothers"], 1)).toBe(WAVES.mothers);
   });
 
@@ -104,8 +152,8 @@ describe("the waves of a round", () => {
   });
 
   test("a round plays its waves with enemies, in their order", () => {
-    const round: Round = { ...DEFAULT_ROUND, waves: [["ants"], [], ["wasps"], [], ["hornets"]] };
-    expect(wavesOfRound(round)).toHaveLength(3);
-    expect(Object.keys(wavesOfRound(round)[2]!)).toEqual(["hornets"]);
+    const waves = wavesOfRound([["ants"], [], ["wasps"], [], ["hornets"]], DEFAULT_ROUND.settings);
+    expect(waves).toHaveLength(3);
+    expect(Object.keys(waves[2]!)).toEqual(["hornets"]);
   });
 });

@@ -19,8 +19,11 @@ export const WAVE_CHOICES = ENEMY_CHOICES.filter(
 export const STEPS = ["low", "normal", "high"] as const;
 export type Step = (typeof STEPS)[number];
 
-/** The settings of a round: the number of the enemies, their hit points, and the pollen and capsules they drop. */
-export const SETTINGS = ["amount", "toughness", "loot"] as const;
+/**
+ * The settings of a round: the number of the enemies, their hit points, the pollen they drop, and the weapon capsules
+ * (the upgrades) they drop.
+ */
+export const SETTINGS = ["amount", "toughness", "pollen", "upgrades"] as const;
 export type Setting = (typeof SETTINGS)[number];
 export type RoundSettings = Record<Setting, Step>;
 
@@ -28,15 +31,28 @@ export type RoundSettings = Record<Setting, Step>;
 export const FACTORS: Record<Setting, Record<Step, number>> = {
   amount: { low: 0.5, normal: 1, high: 1.5 },
   toughness: { low: 0.5, normal: 1, high: 2 },
-  loot: { low: 0.5, normal: 1, high: 2 },
+  pollen: { low: 0.5, normal: 1, high: 2 },
+  upgrades: { low: 0.5, normal: 1, high: 2 },
 };
 
-/** A round: `MAX_WAVES` waves, each a list of choices. An empty wave is not played. */
-export type Round = { waves: EnemyChoice[][]; settings: RoundSettings };
+/**
+ * The dice: a wave with it is a random wave. At the start of each game, it gets 1 to 3 random choices of the enemies
+ * (see `rollRound()`).
+ */
+export const RANDOM = "random";
+
+/** An item of a wave: a choice of the enemies, or the dice. */
+export type WaveItem = EnemyChoice | typeof RANDOM;
+
+/** The items of the grid of a wave on the setup screen: each choice, and the dice at the end. */
+export const WAVE_ITEMS: readonly WaveItem[] = [...WAVE_CHOICES, RANDOM];
+
+/** A round: `MAX_WAVES` waves, each a list of items. An empty wave is not played. */
+export type Round = { waves: WaveItem[][]; settings: RoundSettings };
 
 export const DEFAULT_ROUND: Round = {
   waves: [["ants"], [], [], [], []],
-  settings: { amount: "normal", toughness: "normal", loot: "normal" },
+  settings: { amount: "normal", toughness: "normal", pollen: "normal", upgrades: "normal" },
 };
 
 /** A round with one wave of one choice: for the option `?enemies=` and for the tests. */
@@ -45,23 +61,50 @@ export function roundOf(choice: EnemyChoice): Round {
 }
 
 /**
- * Adds a choice to a wave, or takes it out if it is in the wave. A full wave takes no more choices. A wave that
- * would be empty keeps its choice when it is the only wave with enemies: a round has at least one wave.
+ * Adds an item to a wave, or takes it out if it is in the wave. A full wave takes no more choices. The dice makes the
+ * wave a random wave: it replaces the choices, and a choice replaces the dice. A wave that would be empty keeps its
+ * item when it is the only wave with enemies: a round has at least one wave.
  */
-export function toggleChoice(round: Round, wave: number, choice: EnemyChoice): Round {
-  const choices = round.waves[wave];
-  if (choices === undefined) return round;
-  let next: EnemyChoice[];
-  if (choices.includes(choice)) {
-    next = choices.filter((other) => other !== choice);
+export function toggleChoice(round: Round, wave: number, item: WaveItem): Round {
+  const items = round.waves[wave];
+  if (items === undefined) return round;
+  // A choice in a random wave replaces the dice.
+  const choices = item === RANDOM ? items : items.filter((other) => other !== RANDOM);
+  let next: WaveItem[];
+  if (items.includes(item)) {
+    next = items.filter((other) => other !== item);
     const others = round.waves.filter((other, index) => index !== wave && other.length > 0);
     if (next.length === 0 && others.length === 0) return round;
+  } else if (item === RANDOM) {
+    next = [RANDOM];
   } else if (choices.length < MAX_KINDS) {
-    next = [...choices, choice];
+    next = [...choices, item];
   } else {
     return round;
   }
   return { ...round, waves: round.waves.map((other, index) => (index === wave ? next : other)) };
+}
+
+/** True if the item is a choice of the enemies, not the dice. */
+const isChoice = (item: WaveItem): item is EnemyChoice => item !== RANDOM;
+
+/**
+ * The waves of the round with the dice rolled: a random wave gets 1 to 3 different random choices. `random` gives
+ * numbers from 0 to 1: the game gives a generator with its seed, so that the same game rolls the same waves. The
+ * waves keep their places: an empty wave stays empty.
+ */
+export function rollRound(round: Round, random: () => number): EnemyChoice[][] {
+  return round.waves.map((items) => {
+    if (!items.includes(RANDOM)) return items.filter(isChoice);
+    const count = 1 + Math.floor(random() * MAX_KINDS);
+    const left = [...WAVE_CHOICES];
+    const rolled: EnemyChoice[] = [];
+    while (rolled.length < count && left.length > 0) {
+      const [choice] = left.splice(Math.floor(random() * left.length), 1);
+      if (choice !== undefined) rolled.push(choice);
+    }
+    return rolled;
+  });
 }
 
 /** The round with another step of one setting. */
@@ -70,8 +113,8 @@ export function withStep(round: Round, setting: Setting, step: Step): Round {
 }
 
 /** The waves that the round plays, in their order: the waves with enemies. */
-export function playedWaves(round: Round): EnemyChoice[][] {
-  return round.waves.filter((choices) => choices.length > 0);
+export function playedWaves<Item>(waves: Item[][]): Item[][] {
+  return waves.filter((items) => items.length > 0);
 }
 
 // The mixed wave.
@@ -262,9 +305,9 @@ export function waveOfChoices(choices: EnemyChoice[], amount: number): Wave {
   return inBands(scaleWave(mixed, amount * share, new Set(banded)), banded);
 }
 
-/** The waves of a round, in their order. */
-export function wavesOfRound(round: Round): Wave[] {
-  return playedWaves(round).map((choices) =>
-    waveOfChoices(choices, FACTORS.amount[round.settings.amount]),
+/** The waves of a round with its dice rolled (see `rollRound()`), in their order, with the amount of the round. */
+export function wavesOfRound(rolled: EnemyChoice[][], settings: RoundSettings): Wave[] {
+  return playedWaves(rolled).map((choices) =>
+    waveOfChoices(choices, FACTORS.amount[settings.amount]),
   );
 }

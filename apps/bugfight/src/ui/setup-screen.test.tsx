@@ -48,7 +48,8 @@ const CHOICES = {
   Special: ["Chestnut Rocket", "Silk Bomb"],
   Amount: ["Few", "Normal", "Many"],
   Toughness: ["Soft", "Normal", "Tough"],
-  Loot: ["Little", "Normal", "Lots"],
+  Pollen: ["Little", "Normal", "Lots"],
+  Upgrades: ["Rare", "Normal", "Often"],
 };
 
 const ENEMIES = [
@@ -74,6 +75,7 @@ const ENEMIES = [
   "Orb Weavers",
   "Wasp Spiders",
   "Spider Mothers",
+  "Random",
 ];
 
 /** The grid of the enemies of the wave that is on. */
@@ -148,11 +150,32 @@ it("builds a round: up to 3 enemies in a wave, and up to 5 waves", async () => {
   // The settings of the round.
   await user.click(screen.getByRole("radio", { name: "Tough" }));
   await user.click(screen.getByRole("radio", { name: "Lots" }));
-  expect(rounds.at(-1)!.settings).toEqual({ amount: "normal", toughness: "high", loot: "high" });
+  await user.click(screen.getByRole("radio", { name: "Rare" }));
+  expect(rounds.at(-1)!.settings).toEqual({
+    amount: "normal",
+    toughness: "high",
+    pollen: "high",
+    upgrades: "low",
+  });
   // A click on the wave that is on changes nothing.
   const before = rounds.length;
   await user.click(screen.getByRole("radio", { name: "Wave 3: Wasps" }));
   expect(rounds).toHaveLength(before);
+});
+
+it("makes a wave random with the dice, and a full wave still takes the dice", async () => {
+  const { rounds, user } = renderSetup(TEXTS.en);
+  await user.click(screen.getByRole("button", { name: "Random" }));
+  expect(rounds.at(-1)!.waves[0]).toEqual(["random"]);
+  expect(screen.getByRole("radio", { name: "Wave 1: Random" })).toBeChecked();
+  // An enemy replaces the dice.
+  await user.click(screen.getByRole("button", { name: "Hornets" }));
+  expect(rounds.at(-1)!.waves[0]).toEqual(["hornets"]);
+  await user.click(screen.getByRole("button", { name: "Wasps" }));
+  await user.click(screen.getByRole("button", { name: "Ants" }));
+  expect(screen.getByRole("button", { name: "Random" })).toHaveAttribute("aria-disabled", "false");
+  await user.click(screen.getByRole("button", { name: "Random" }));
+  expect(rounds.at(-1)!.waves[0]).toEqual(["random"]);
 });
 
 it("shows the name of the enemy under the mouse or under the keyboard at the end of the row of the waves", async () => {
@@ -183,7 +206,7 @@ it("shows the step of a setting next to its label", async () => {
     screen
       .getAllByText(/.+/, { selector: "p + span[aria-hidden='true']" })
       .map((step) => step.textContent);
-  expect(shownSteps()).toEqual(["Normal", "Normal", "Normal"]);
+  expect(shownSteps()).toEqual(["Normal", "Normal", "Normal", "Normal"]);
   await user.click(screen.getByRole("radio", { name: "Few" }));
-  expect(shownSteps()).toEqual(["Few", "Normal", "Normal"]);
+  expect(shownSteps()).toEqual(["Few", "Normal", "Normal", "Normal"]);
 });

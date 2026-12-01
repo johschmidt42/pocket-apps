@@ -55,12 +55,20 @@ const ENGLISH = {
   emptyWave: "empty",
   /** The choice of the enemies of a wave: at most 3. */
   enemiesOfWave: "Enemies of wave",
-  settingNames: { amount: "Amount", toughness: "Toughness", loot: "Loot" },
+  settingNames: {
+    amount: "Amount",
+    toughness: "Toughness",
+    pollen: "Pollen",
+    upgrades: "Upgrades",
+  },
   stepNames: {
     amount: { low: "Few", normal: "Normal", high: "Many" },
     toughness: { low: "Soft", normal: "Normal", high: "Tough" },
-    loot: { low: "Little", normal: "Normal", high: "Lots" },
+    pollen: { low: "Little", normal: "Normal", high: "Lots" },
+    upgrades: { low: "Rare", normal: "Normal", high: "Often" },
   },
+  /** The dice in the grid of a wave: the wave gets random enemies. */
+  randomWave: "Random",
   /** The choice of the enemies on the setup screen of the demo: one kind, or all. */
   enemyChoiceNames: {
     ants: "Ants",
@@ -339,12 +347,14 @@ const GERMAN: Texts = {
   wave: "Welle",
   emptyWave: "leer",
   enemiesOfWave: "Gegner der Welle",
-  settingNames: { amount: "Menge", toughness: "Zähigkeit", loot: "Beute" },
+  settingNames: { amount: "Menge", toughness: "Zähigkeit", pollen: "Pollen", upgrades: "Upgrades" },
   stepNames: {
     amount: { low: "Wenige", normal: "Normal", high: "Viele" },
     toughness: { low: "Weich", normal: "Normal", high: "Zäh" },
-    loot: { low: "Wenig", normal: "Normal", high: "Viel" },
+    pollen: { low: "Wenig", normal: "Normal", high: "Viel" },
+    upgrades: { low: "Selten", normal: "Normal", high: "Oft" },
   },
+  randomWave: "Zufall",
   enemyChoiceNames: {
     ants: "Ameisen",
     carpenters: "Rossameisen",

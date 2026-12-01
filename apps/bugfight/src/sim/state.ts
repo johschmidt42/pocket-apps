@@ -951,8 +951,10 @@ export type RoundState = {
   count: number;
   /** A hit takes `1 / toughness` of its damage from an enemy: the enemies have `toughness` times their hit points. */
   toughness: number;
-  /** The chances of pollen and of capsules are `loot` times as high. */
-  loot: number;
+  /** The chance of pollen is `pollen` times as high. */
+  pollen: number;
+  /** The chance of a weapon capsule (an upgrade) is `upgrades` times as high. */
+  upgrades: number;
   /** The ticks of the pause before the next wave. 0 while a wave runs. */
   breakTicks: number;
   /** The tick at which this wave started. */
@@ -966,7 +968,7 @@ export const PLAYER_HIT_RADIUS = 15;
 export const PLAYER_MARGIN = 28;
 
 /** The rules of a round for `createState()`: the waves after the first one, and the factors of the settings. */
-export type RoundRules = { next?: Wave[]; toughness?: number; loot?: number };
+export type RoundRules = { next?: Wave[]; toughness?: number; pollen?: number; upgrades?: number };
 
 /**
  * The state at the start of a game: Seven is at the bottom center, and the enemies of the first wave wait out of the
@@ -1025,7 +1027,8 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       number: 1,
       count: 1 + next.length,
       toughness: rules.toughness ?? 1,
-      loot: rules.loot ?? 1,
+      pollen: rules.pollen ?? 1,
+      upgrades: rules.upgrades ?? 1,
       breakTicks: 0,
       startTick: 0,
     },
