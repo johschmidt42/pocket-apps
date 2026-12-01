@@ -7,6 +7,7 @@ export const ENEMY_KINDS = [
   "ant",
   "carpenter",
   "mosquito",
+  "firefly",
   "caterpillar",
   "processionary",
   "earwig",
@@ -182,6 +183,57 @@ export const MOSQUITO = {
   floatY: 12,
   /** While it floats, its sting points down and swings this far to each side (radians). */
   swayAngle: 0.3,
+};
+
+/** The swarm of fireflies in a wave. */
+export type FireflyGroup = {
+  count: number;
+  /** The height of the top row of the swarm. */
+  top: number;
+};
+
+/**
+ * The firefly. Each one flies around its own place in the swarm and blinks in its own rhythm. At the peak of a flash,
+ * it can spit a slow drop at Seven. The rhythms drift together: after about 20 seconds, all flash at the same time and
+ * spit a volley. A hit throws a firefly out of the rhythm: a player who shoots fast stops the volley. The flash never
+ * blinds the player (the user's rule). All lengths are in field units, all times in seconds.
+ */
+export const FIREFLY = {
+  radius: 16,
+  /** Four cherry stones at level 1. The first tries were too weak: with 12 (two stones), the bot won in 10 seconds; with 24 and 14 fireflies, in 14 seconds with the "Kernspucker". */
+  hitPoints: 32,
+  /** The places of the swarm: two rows with this distance, in this part of the width of the field. */
+  rowGap: 120,
+  swarmWidth: 0.8,
+  /** It flies in from the top edge to its place in this time. The fireflies come one after the other. */
+  entrySeconds: 1.6,
+  entryGapSeconds: 0.12,
+  /** It flies in soft waves around its place: this far to the sides, and this far up and down. */
+  wanderX: 110,
+  wanderY: 60,
+  /** One flash and the dark after it take this time. The flash is this part of it. */
+  cycleSeconds: 3.6,
+  lightShare: 1 / 3,
+  /** A firefly spits at the peak of each third flash: the fireflies spit at different flashes. */
+  spitEvery: 3,
+  /** The drops are slow: the player sees them come. */
+  dropSpeed: 230,
+  dropRadius: 9,
+  /**
+   * The rhythm of each firefly differs from the rhythm of the swarm by a part of a cycle, from -0.5 to 0.5. The
+   * difference gets smaller: in this time, it falls to 37 %. From the largest difference to `syncedBy`, this takes
+   * about 15 seconds.
+   */
+  syncSeconds: 5.5,
+  /** A firefly this close to the rhythm of the swarm is in the rhythm. */
+  syncedBy: 0.03,
+  /**
+   * When this part of the fireflies is in the rhythm, these spit a volley together at the next flash. Not all: else a
+   * player could stop the volley with hits on one firefly.
+   */
+  volleyShare: 2 / 3,
+  /** A hit throws a firefly at least this far out of the rhythm of the swarm (a part of a cycle). */
+  stumble: 0.35,
 };
 
 /** The caterpillars in a wave. They drift down from the top edge, one after the other. */
@@ -765,6 +817,7 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   ant: ANT,
   carpenter: CARPENTER,
   mosquito: MOSQUITO,
+  firefly: FIREFLY,
   caterpillar: CATERPILLAR,
   processionary: PROCESSIONARY,
   earwig: EARWIG,

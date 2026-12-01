@@ -31,7 +31,7 @@ export function createEnemies(wave: Wave): Enemy[] {
  * wasps, wasps hunt, and weavers spin, bite and mend.
  */
 export function moveEnemies(state: GameState, events: SimEvent[]): void {
-  for (const kind of ENEMY_KINDS) startAttacks(state, kind);
+  for (const kind of ENEMY_KINDS) startAttacks(state, kind, events);
   for (const enemy of state.enemies) {
     enemy.prevX = enemy.x;
     enemy.prevY = enemy.y;
@@ -49,7 +49,7 @@ export function moveEnemies(state: GameState, events: SimEvent[]): void {
  * A kind starts its next attack when it is time. A kind with no group in the wave does not attack. A wrapped enemy does
  * not attack.
  */
-function startAttacks(state: GameState, kind: EnemyKindName): void {
+function startAttacks(state: GameState, kind: EnemyKindName, events: SimEvent[]): void {
   const start = simOf(kind).startAttacks;
   const group = groupOf(state.wave, kind);
   if (start === null || group === undefined) return;
@@ -57,6 +57,7 @@ function startAttacks(state: GameState, kind: EnemyKindName): void {
     state,
     state.enemies.filter((enemy) => enemy.kind === kind && !isWrapped(state, enemy)),
     group,
+    events,
   );
 }
 

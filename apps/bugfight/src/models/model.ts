@@ -90,6 +90,8 @@ export type FigureInput = {
   angry?: boolean;
   /** Only the processionary caterpillar: true for a caterpillar behind the head of its chain. It has no face. */
   follower?: boolean;
+  /** Only the firefly: how bright its lantern is, from 0 (dark) to 1 (the peak of a flash). Without it, the motion decides. */
+  light?: number;
 };
 
 /** The pose of a figure at one moment. */

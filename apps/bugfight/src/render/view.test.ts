@@ -25,6 +25,7 @@ import {
   type Bombardier,
   type Caterpillar,
   type Earwig,
+  type Firefly,
   type GameState,
   type Mosquito,
   type Stinkbug,
@@ -811,6 +812,41 @@ describe("the picture of the game", () => {
       .map((figure) => figure.getObjectByName("eye-right")!)
       .filter((eye) => eye.visible && eye.scale.x > 0);
     expect(eyes).toHaveLength(1);
+    view.dispose();
+  });
+
+  it("draws a glow on the lantern of each firefly, bright in the flash, and a short trail of light behind it", () => {
+    const { view, scene } = createView();
+    const state = createState(1, WAVES.fireflies);
+    state.player.immortal = true;
+    const fireflies = () =>
+      state.enemies.filter((enemy): enemy is Firefly => enemy.kind === "firefly");
+    while (!fireflies().every((firefly) => firefly.state === "flying")) step(state, NO_INPUT);
+    // A few frames, so that the lit ones leave a trail.
+    for (let frame = 0; frame < 20; frame++) {
+      step(state, NO_INPUT);
+      step(state, NO_INPUT);
+      show(view, state, 1 / 60);
+    }
+    const lanterns = scene.getObjectByName("lanterns")!;
+    const glows = lanterns.children.filter((child) => child.name === "lantern-glow");
+    expect(glows).toHaveLength(fireflies().length);
+    // The glow of a lit firefly is larger than the glow of a dark one.
+    const sizes = glows.map((glow) => glow.scale.x);
+    expect(Math.max(...sizes)).toBeGreaterThan(Math.min(...sizes) + 10);
+    // The glow sits at the end of the back part, behind the firefly.
+    const [first] = fireflies();
+    const [glow] = glows;
+    expect(glow!.position.x * first!.aimX + glow!.position.y * first!.aimY).toBeLessThan(
+      first!.x * first!.aimX + first!.y * first!.aimY,
+    );
+    const trails = lanterns.children.filter((child) => child.name === "lantern-trail") as Mesh[];
+    expect(trails.some((trail) => trail.geometry.drawRange.count > 0)).toBe(true);
+    // A new game forgets the trails, and a dead firefly has no light.
+    view.reset();
+    state.enemies = state.enemies.slice(1);
+    show(view, state, 1 / 60);
+    expect(glows.filter((glow) => glow.visible)).toHaveLength(fireflies().length);
     view.dispose();
   });
 

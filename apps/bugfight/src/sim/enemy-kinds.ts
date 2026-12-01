@@ -25,6 +25,7 @@ import {
   startBombardierAttacks,
 } from "./bombardiers.ts";
 import { addCaterpillars, moveCaterpillar } from "./caterpillars.ts";
+import { addFireflies, moveFirefly, startFireflyVolley, stumble } from "./fireflies.ts";
 import { addProcessionaries, moveProcessionary, passTheHead } from "./processionaries.ts";
 import {
   addEarwigs,
@@ -67,7 +68,7 @@ import { dropWeb } from "./webs.ts";
 
 /**
  * The sim logic of each kind of enemy, in one record. Each kind has its own file with its start, its moves and its
- * attacks: `ants.ts`, `mosquitoes.ts`, `caterpillars.ts`, `earwigs.ts`, `beetles.ts`, `bombardiers.ts`, `stinkbugs.ts`,
+ * attacks: `ants.ts`, `mosquitoes.ts`, `fireflies.ts`, `caterpillars.ts`, `earwigs.ts`, `beetles.ts`, `bombardiers.ts`, `stinkbugs.ts`,
  * `wasps.ts` (the wasps and their nests) and `weavers.ts` (the orb weavers; their webs are in `webs.ts`). The record
  * connects them to the parts of the sim that all enemies share: `enemies.ts` (the start and the moves), `hits.ts` and
  * `bot.ts`.
@@ -110,7 +111,8 @@ export type EnemyKindSim<K extends EnemyKindName> = {
    * `free` are the enemies of the kind that are not wrapped, in the order of the list. `null` for a kind that does not
    * attack in turns. `moveEnemies()` calls it only for a kind that has a group in the wave.
    */
-  startAttacks: ((state: GameState, free: EnemyOf<K>[], group: GroupOf<K>) => void) | null;
+  startAttacks:
+    ((state: GameState, free: EnemyOf<K>[], group: GroupOf<K>, events: SimEvent[]) => void) | null;
   /** A shell that takes a hit before the body. Returns true if it took the hit: then the body is not hurt. */
   shell: ((enemy: EnemyOf<K>, damage: number, events: SimEvent[]) => boolean) | null;
   /** Comes after each hit on the body, also after the last one. `before` is the hit points before the hit. */
@@ -202,6 +204,19 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     add: addMosquitoes,
     move: moveMosquito,
     startAttacks: startMosquitoAttacks,
+    botWeapon: () => "own",
+  },
+  // The fireflies blink in rhythms that drift together, and spit a volley when all are in the rhythm (see
+  // `fireflies.ts`).
+  firefly: {
+    ...PLAIN,
+    add: addFireflies,
+    move: moveFirefly,
+    startAttacks: startFireflyVolley,
+    // A hit throws it out of the rhythm of the swarm.
+    onHurt: (_state, firefly) => {
+      stumble(firefly);
+    },
     botWeapon: () => "own",
   },
   caterpillar: {

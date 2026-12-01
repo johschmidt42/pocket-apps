@@ -27,6 +27,7 @@ import { createSpecialsView } from "./specials-view.ts";
 import { createStage } from "./stage.ts";
 import { createStinkView } from "./stink-view.ts";
 import { createThreadsView } from "./threads-view.ts";
+import { createLanternsView } from "./lanterns-view.ts";
 import { createWebView } from "./web-view.ts";
 
 /** What the picture needs for one update, in addition to the state of the sim. */
@@ -104,6 +105,7 @@ const SCENE_ORDER = [
   "webs",
   "threads",
   "enemies",
+  "lanterns",
   "cocoons",
   "showcase",
   "blasts",
@@ -143,6 +145,7 @@ const UPDATE_ORDER = allLayers([
   "webs",
   "threads",
   "enemies",
+  "lanterns",
   "showcase",
   "cocoons",
   "blasts",
@@ -174,6 +177,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const webs = createWebView();
   const threads = createThreadsView();
   const enemies = createEnemiesView();
+  const lanterns = createLanternsView();
   const drops = createDropsView();
   const seeds = createSeedsView();
   const loot = createLootView();
@@ -284,6 +288,14 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: null,
       dispose: specials.dispose,
+    },
+    lanterns: {
+      object: lanterns.object,
+      update: (state, moment) => {
+        lanterns.update(state, moment.alpha, moment.seconds);
+      },
+      reset: lanterns.reset,
+      dispose: lanterns.dispose,
     },
     drops: {
       object: drops.object,

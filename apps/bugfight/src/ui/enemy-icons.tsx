@@ -568,6 +568,49 @@ const weaver = (
   </>
 );
 
+/**
+ * The firefly from above: the round pink shield with its dark spot and yellow rim over the head, the open dark wing
+ * covers with a pale rim, and the bright yellow-green lantern at the end of its back part, with a soft glow.
+ */
+const firefly = (
+  <>
+    <circle cx="20" cy="33" r="7.5" fill="#e8ff6a" fillOpacity="0.25" />
+    <circle cx="20" cy="33" r="5" fill="#e8ff6a" fillOpacity="0.35" />
+    {both(
+      <>
+        {limb("M17.5 7 L13 2.5 L8 1", "#3a2a22", 1.1)}
+        <ellipse
+          cx="12"
+          cy="24"
+          rx="3.4"
+          ry="9.5"
+          transform="rotate(38 12 24)"
+          fill="#e9e3d2"
+          fillOpacity="0.85"
+          stroke={OUTLINE}
+          strokeWidth="1.1"
+        />
+        <ellipse
+          cx="15.2"
+          cy="21.5"
+          rx="3.2"
+          ry="9"
+          transform="rotate(20 15.2 21.5)"
+          fill="#2c231f"
+          stroke="#ecd27c"
+          strokeWidth="1.3"
+        />
+      </>,
+    )}
+    <ellipse cx="20" cy="25" rx="3.8" ry="8.5" fill="#3a2a22" stroke={OUTLINE} strokeWidth="1.5" />
+    <ellipse cx="20" cy="32" rx="3.6" ry="3.4" fill="#e8ff6a" stroke={OUTLINE} strokeWidth="1.3" />
+    <ellipse cx="20" cy="12.5" rx="7" ry="5.6" fill="#ecd27c" stroke={OUTLINE} strokeWidth="1.6" />
+    <ellipse cx="20" cy="12.8" rx="5" ry="3.9" fill="#ef8a72" />
+    <ellipse cx="20" cy="13" rx="1.7" ry="2.3" fill="#1d1513" />
+    {both(eye(16.9, 7.6, 1.7))}
+  </>
+);
+
 /** The caterpillars of the chain in the icon of the processionaries, from the end to the one behind the head. */
 const CHAIN = [
   { x: 6.5, y: 34 },
@@ -626,6 +669,7 @@ export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   ants: ant,
   carpenters: carpenter,
   mosquitoes: mosquito,
+  fireflies: firefly,
   caterpillars: caterpillar,
   processionaries: processionary,
   earwigs: earwig,

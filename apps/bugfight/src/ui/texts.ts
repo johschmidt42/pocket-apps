@@ -52,6 +52,7 @@ const ENGLISH = {
     ants: "Ants",
     carpenters: "Carpenter Ants",
     mosquitoes: "Mosquitoes",
+    fireflies: "Fireflies",
     caterpillars: "Caterpillars",
     processionaries: "Processionaries",
     earwigs: "Earwigs",
@@ -91,6 +92,7 @@ const ENGLISH = {
     carpenter: "Carpenter Ant",
     mosquito: "Tiger Mosquito",
     caterpillar: "Caterpillar",
+    firefly: "Firefly",
     processionary: "Processionary",
     earwig: "Earwig",
     beetle: "Rhino Beetle",
@@ -113,8 +115,10 @@ const ENGLISH = {
       "Black, big and very tough. It spits as the flying ant. Hit it, and it opens its jaws and dives straight at Seven.",
     mosquito: "Aims at Seven in a squad, blinks, and stings in a straight line.",
     caterpillar: "Drifts down on a silk thread. Near Seven, it swells, blinks and bursts.",
+    firefly:
+      "Blinks in its own rhythm and spits at the peak of a flash. The swarm slowly finds one rhythm: then all flash together and spit a volley. A hit throws a firefly out of the rhythm.",
     processionary:
-      "Crawls nose to tail in a long chain on its own silk thread. The chain closes each gap. Hit the head: the chain stops for a moment.",
+      "Crawls nose to tail in a long chain on its own silk thread. The chain closes each gap. Hit the head, and the next caterpillar leads at once.",
     earwig:
       "Its wing covers are its armor. It opens its fans only to sweep across the field, pincers first.",
     beetle:
@@ -152,6 +156,7 @@ const ENGLISH = {
     chain: "Chain",
     cling: "On the stem",
     crawl: "Crawl",
+    glow: "Glow",
     snap: "Snap",
     sweep: "Sweep",
     ram: "Ram",
@@ -271,6 +276,7 @@ const GERMAN: Texts = {
     carpenters: "Rossameisen",
     mosquitoes: "Mücken",
     caterpillars: "Raupen",
+    fireflies: "Glühwürmchen",
     processionaries: "Prozessionsspinner",
     earwigs: "Ohrwürmer",
     beetles: "Nashornkäfer",
@@ -306,6 +312,7 @@ const GERMAN: Texts = {
     carpenter: "Rossameise",
     mosquito: "Tigermücke",
     caterpillar: "Raupe",
+    firefly: "Glühwürmchen",
     processionary: "Prozessionsspinner",
     earwig: "Ohrwurm",
     beetle: "Nashornkäfer",
@@ -328,8 +335,10 @@ const GERMAN: Texts = {
     mosquito: "Zielt im Trupp auf Seven, blinkt und sticht in gerader Linie zu.",
     caterpillar:
       "Schwebt an einem Seidenfaden herab. Nahe bei Seven schwillt sie an, blinkt und platzt.",
+    firefly:
+      "Blinkt in seinem eigenen Takt und spuckt, wenn es am hellsten leuchtet. Der Schwarm findet langsam in einen Takt: Dann blitzen alle zusammen und spucken eine Salve. Ein Treffer bringt ein Glühwürmchen aus dem Takt.",
     processionary:
-      "Kriecht Kopf an Schwanz in einer langen Kette auf ihrem eigenen Seidenfaden. Die Kette schließt jede Lücke. Triff den Kopf: Dann steht die Kette kurz still.",
+      "Kriecht Kopf an Schwanz in einer langen Kette auf ihrem eigenen Seidenfaden. Die Kette schließt jede Lücke. Triff den Kopf, und die nächste Raupe führt sofort.",
     earwig:
       "Seine Flügeldecken sind sein Panzer. Die Fächer öffnet er nur für den Flug quer über das Feld, Zange voran.",
     beetle:
@@ -367,6 +376,7 @@ const GERMAN: Texts = {
     chain: "Kette",
     cling: "Am Halm",
     crawl: "Krabbeln",
+    glow: "Leuchten",
     snap: "Zwicken",
     sweep: "Angriff",
     ram: "Rammen",

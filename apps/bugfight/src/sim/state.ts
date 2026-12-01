@@ -338,6 +338,30 @@ export type Mosquito = EnemyBase & {
   aimY: number;
 };
 
+/** A firefly in its swarm. It blinks in its own rhythm, and the rhythms of the swarm drift together. */
+export type Firefly = EnemyBase & {
+  kind: "firefly";
+  /**
+   * - "waiting": over the field, before its start.
+   * - "entering": on the way from the top edge to its place in the swarm.
+   * - "flying": in soft waves around its place.
+   */
+  state: "waiting" | "entering" | "flying";
+  /** Its place in the swarm, from 0. */
+  slot: number;
+  /** The difference of its rhythm to the rhythm of the swarm, as a part of a cycle, from -0.5 to 0.5. */
+  offset: number;
+  /** Its rhythm now: it grows by 1 in each cycle of a flash and the dark after it. See `fireflies.ts`. */
+  rhythm: number;
+  /** It can spit again after this number of ticks. */
+  reloadTicks: number;
+  /** After a volley, its light stays full for this number of ticks. */
+  flareTicks: number;
+  /** The direction of its flight: a vector of length 1. The view turns the figure to it. */
+  aimX: number;
+  aimY: number;
+};
+
 /** A caterpillar on a silk thread. */
 export type Caterpillar = EnemyBase & {
   kind: "caterpillar";
@@ -632,6 +656,7 @@ export type Enemy =
   | Ant
   | Carpenter
   | Mosquito
+  | Firefly
   | Caterpillar
   | Processionary
   | Earwig

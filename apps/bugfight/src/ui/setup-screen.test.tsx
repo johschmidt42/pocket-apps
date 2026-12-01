@@ -33,6 +33,7 @@ const CHOICES = {
     "Ants",
     "Carpenter Ants",
     "Mosquitoes",
+    "Fireflies",
     "Caterpillars",
     "Processionaries",
     "Earwigs",

@@ -7,6 +7,7 @@ import { carpenter } from "../models/carpenter.ts";
 import { caterpillar } from "../models/caterpillar.ts";
 import { chafer } from "../models/chafer.ts";
 import { earwig } from "../models/earwig.ts";
+import { firefly } from "../models/firefly.ts";
 import type { Figure, FigureInput } from "../models/model.ts";
 import { hornet } from "../models/hornet.ts";
 import { mosquito } from "../models/mosquito.ts";
@@ -18,6 +19,7 @@ import { weaver } from "../models/weaver.ts";
 import { platesOf } from "../sim/beetles.ts";
 import { isChained } from "../sim/caterpillars.ts";
 import { isArmored } from "../sim/earwigs.ts";
+import { lightOf } from "../sim/fireflies.ts";
 import type { Heading } from "../sim/enemy-helpers.ts";
 import { lineOf, type EnemyOf } from "../sim/enemy-kinds.ts";
 import { isHornetHunting } from "../sim/hornets.ts";
@@ -42,7 +44,7 @@ export type Facing = {
 };
 
 /** The part of the input of the animator that only some kinds have. */
-export type KindInput = Pick<FigureInput, "plates" | "wear" | "angry" | "follower">;
+export type KindInput = Pick<FigureInput, "plates" | "wear" | "angry" | "follower" | "light">;
 
 /**
  * The look of one kind of enemy. Each field is required: the author of a new kind decides each one. `null` means that
@@ -148,6 +150,21 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       ...SPLINTERS,
       count: 16,
       colors: [new Color("#86cf45"), new Color("#5e9e2f"), new Color("#ffd23a")],
+    },
+  },
+  firefly: {
+    figure: firefly,
+    motion: () => "hover",
+    attackMotions: [],
+    // The sim gives the light of its lantern.
+    input: (enemy) => ({ light: lightOf(enemy) }),
+    // Its direction of flight turns smoothly: the figure follows it at once, and the glow stays on the lantern.
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: true }),
+    // Dark brown, pink and the yellow-green of its lantern.
+    splinters: {
+      ...SPLINTERS,
+      count: 10,
+      colors: [new Color("#3a2a22"), new Color("#ef8a72"), new Color("#e8ff6a")],
     },
   },
   processionary: {

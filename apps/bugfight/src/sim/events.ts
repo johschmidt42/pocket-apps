@@ -26,6 +26,8 @@ export type SimEvent =
   | { type: "enemy-died"; id: number; kind: EnemyKindName; x: number; y: number }
   /** A bombardier beetle shot its hot drops, with a bang. `x` and `y` are the tip of its back part. */
   | { type: "bombard"; x: number; y: number }
+  /** All fireflies of the swarm flashed together and spat a volley of drops. */
+  | { type: "firefly-volley" }
   /** A stink bug lobbed a stink bomb from here. */
   | { type: "stink-bomb"; x: number; y: number }
   /** A new stink cloud appeared here, with this full radius. */

@@ -6,6 +6,7 @@ import type {
   ChaferGroup,
   EarwigGroup,
   EnemyKindName,
+  FireflyGroup,
   HornetGroup,
   MosquitoGroup,
   ProcessionaryGroup,
@@ -23,6 +24,7 @@ export type Wave = {
   /** The block of carpenter ants: a block as the one of the flying ants. */
   carpenters?: AntGroup;
   mosquitoes?: MosquitoGroup;
+  fireflies?: FireflyGroup;
   caterpillars?: CaterpillarGroup;
   processionaries?: ProcessionaryGroup;
   earwigs?: EarwigGroup;
@@ -41,6 +43,7 @@ export const GROUP_OF = {
   ant: "ants",
   carpenter: "carpenters",
   mosquito: "mosquitoes",
+  firefly: "fireflies",
   caterpillar: "caterpillars",
   processionary: "processionaries",
   earwig: "earwigs",
@@ -83,6 +86,7 @@ export const ENEMY_CHOICES = [
   "ants",
   "carpenters",
   "mosquitoes",
+  "fireflies",
   "caterpillars",
   "processionaries",
   "earwigs",
@@ -103,6 +107,7 @@ export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
   ants: ["ant"],
   carpenters: ["carpenter"],
   mosquitoes: ["mosquito"],
+  fireflies: ["firefly"],
   caterpillars: ["caterpillar"],
   processionaries: ["processionary"],
   earwigs: ["earwig"],
@@ -134,6 +139,8 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   },
   // 16 mosquitoes in 4 squads.
   mosquitoes: { mosquitoes: { squads: 4, top: 300 } },
+  // A swarm of 16 fireflies in two loose rows.
+  fireflies: { fireflies: { count: 16, top: 330 } },
   // 14 caterpillars, one after the other.
   caterpillars: { caterpillars: { count: 14 } },
   // 2 chains of 14 processionary caterpillars: the first one from the left, the second one 5 seconds later from the

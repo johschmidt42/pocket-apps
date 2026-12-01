@@ -513,6 +513,8 @@ export function createEffects(seed: number): Effects {
             // The full lens hisses: a puff of steam comes off the hot glass.
             particles.burst(player.x, player.y + MUZZLE_Y, { ...STEAM, count: 14, fastest: 200 });
             break;
+          // The flare of the fireflies shows the volley: no particles, so the player sees the drops.
+          case "firefly-volley":
           case "tank-empty":
           case "drum-empty":
           case "special-empty":
