@@ -98,6 +98,11 @@ describe("the lines of a trail", () => {
       const next = even[(index + 1) % even.length]!;
       expect(far(point, next)).toBeCloseTo(1, 6);
     });
+    // A point twice is no problem.
+    const twice = evenLoop([square[0]!, ...square], 1);
+    expect(twice).toHaveLength(40);
+    expect(twice[0]).toEqual({ x: 0, y: 0 });
+    expect(twice[1]!.x).toBeCloseTo(1, 6);
     // A very short line still has three points.
     expect(
       evenLoop(
@@ -120,6 +125,11 @@ describe("the lines of a trail", () => {
     expect(loop[2]!.x).toBe(100);
     expect(loop[3]!.x).toBe(100);
     expect(loop[5]!.x).toBe(0);
+    // A path of one point has no direction: its two lanes are on it.
+    expect(laneLoop([{ x: 5, y: 5 }], 4)).toEqual([
+      { x: 5, y: 5 },
+      { x: 5, y: 5 },
+    ]);
   });
 });
 
