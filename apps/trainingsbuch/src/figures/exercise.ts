@@ -123,6 +123,13 @@ export type Equipment =
    */
   | { kind: "pullupbar"; x: number; y: number }
   /**
+   * A target for a burpee: a weight plate that hangs on a strap from the rig. `x` is the middle of
+   * the plate, `y` its lower edge. Its face looks to the side: from the side it is a circle, from
+   * the front a thin bar. The hands touch the lower edge from below: the middle of a hand that points
+   * up is then `TARGET.hand` below `y`.
+   */
+  | { kind: "target"; x: number; y: number }
+  /**
    * Two gymnastic rings, one in each hand (see `RINGS` in `machines.ts`). `x` and `y` are the grip when the
    * straps hang straight down. The hand holds the bottom of the ring: the ring is above the hand.
    * `held`: the hands hold the rings only between these two parts of the loop (0 to 1). Outside,
@@ -171,6 +178,12 @@ export const SANDBAG = { radius: 15, half: 12, dx: -8, above: 12 };
 
 /** A backpack on the floor, from the side: half its length along the way, and its height. */
 export const BACKPACK = { half: 20, height: 22 };
+
+/**
+ * The target of a burpee to target: the radius of its plate, and how far the middle of a hand that
+ * touches the lower edge is below it (half the width of the forearm).
+ */
+export const TARGET = { radius: 17, hand: 4.5 };
 
 /**
  * The rail of a rower (Concept2) that crosses the way, as the side view sees its end: half its
