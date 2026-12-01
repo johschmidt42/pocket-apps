@@ -29,9 +29,11 @@ export function touch(ax: number, ay: number, bx: number, by: number, distance: 
  */
 export function hurt(state: GameState, enemy: Enemy, damage: number, events: SimEvent[]): boolean {
   const sim = simOf(enemy.kind);
-  if (sim.shell?.(enemy, damage, events) === true) return false;
+  // The toughness of the round: a hit takes a part of its damage, from the armor too.
+  const taken = damage / state.round.toughness;
+  if (sim.shell?.(enemy, taken, events) === true) return false;
   const before = enemy.hitPoints;
-  enemy.hitPoints -= damage / state.round.toughness;
+  enemy.hitPoints -= taken;
   sim.onHurt?.(state, enemy, before, events);
   if (enemy.hitPoints <= 0) {
     events.push({ type: "enemy-died", id: enemy.id, kind: enemy.kind, x: enemy.x, y: enemy.y });

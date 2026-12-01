@@ -12,7 +12,6 @@ import {
 } from "../content/waves.ts";
 import { FACTORS, playedWaves, roundOf, wavesOfRound, type Round } from "../content/rounds.ts";
 import type { EnemyChoice } from "../content/waves.ts";
-import { WAVE_BREAK_SECONDS } from "../content/tuning.ts";
 import { BLOCK_ENTRIES, BLOCK_FORMATIONS } from "../content/enemies.ts";
 import {
   DEFAULT_PRIMARY,
@@ -32,6 +31,7 @@ import { createBot } from "../sim/bot.ts";
 import { burstTypeOf, type SimEvent } from "../sim/events.ts";
 import { TICK_SECONDS } from "../sim/field.ts";
 import { NO_INPUT } from "../sim/input.ts";
+import { waveBanner, type WaveBanner } from "../sim/round.ts";
 import { refillCharges } from "../sim/specials.ts";
 import { createState, type Player } from "../sim/state.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
@@ -117,7 +117,7 @@ export type Hud = {
    * The wave of the round: its number and the number of all waves. In a round of more waves, `banner` is true in the
    * pause before a wave and at its start: then the field shows the number of the wave in big words.
    */
-  wave: { number: number; count: number; banner: boolean };
+  wave: WaveBanner;
 };
 
 /** What the user interface shows. The object is new after each change. */
@@ -293,9 +293,6 @@ export function readOptions(search: string): GameOptions {
   return options;
 }
 
-/** The number of the ticks of the big words of a new wave after its start. */
-const BANNER_TICKS = Math.round(1.6 / TICK_SECONDS);
-
 /** A wave with the option `rows`: it makes the block of ants smaller. */
 function withRows(wave: Wave, rows: number | undefined): Wave {
   const block = wave.ants;
@@ -377,18 +374,6 @@ export function createGame(
     if (change("pause")) controls.release();
   });
 
-  /** The wave for the displays. In the pause, the banner shows the number of the next wave. */
-  const waveOfHud = (): Hud["wave"] => {
-    const { number, count, breakTicks, startTick } = state.round;
-    // The banner of the next wave shows in the second part of the pause: first Seven cheers.
-    const pause = breakTicks > 0 && breakTicks < (WAVE_BREAK_SECONDS / TICK_SECONDS) * 0.6;
-    const started = state.tick - startTick < BANNER_TICKS;
-    return {
-      number: pause ? number + 1 : number,
-      count,
-      banner: count > 1 && state.over === null && (pause || started),
-    };
-  };
   const readHud = (): Hud => ({
     gauge: hudGaugeOf(state.player),
     spots: state.player.spots,
@@ -400,7 +385,7 @@ export function createGame(
     special: state.player.special,
     charges: state.player.charges,
     emptyPresses,
-    wave: waveOfHud(),
+    wave: waveBanner(state),
   });
   const readInfo = (): GameInfo => ({
     screen,

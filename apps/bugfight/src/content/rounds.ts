@@ -232,7 +232,8 @@ function inBands(wave: Wave, banded: GroupKey[]): Wave {
 /**
  * The wave of a list of choices, with `amount` times the enemies.
  * - One choice is its wave of `WAVES`.
- * - More choices bring their groups together (`GROUPS_OF`). A group that two choices bring comes one time. Each choice
+ * - More choices bring their groups together (`GROUPS_OF`). A group that two choices bring comes one time, with the
+ *   counts of both (the fireflies, and the glowworms with their fireflies). Each choice
  *   brings fewer enemies: with 2 choices 0.7 times, with 3 choices 0.6 times. Thus 3 choices are not 3 times the
  *   enemies.
  * - The groups with a band (`BANDED`) get one band each, the first one in `BANDED` highest. A block in a band has at
@@ -244,8 +245,16 @@ export function waveOfChoices(choices: EnemyChoice[], amount: number): Wave {
   const mixed: Wave = {};
   for (const choice of choices) {
     for (const key of GROUPS_OF[choice]) {
-      if (mixed[key] === undefined)
-        Object.assign(mixed, { [key]: WAVES[choice][key] ?? WAVES.all[key] });
+      const before = mixed[key];
+      const group = WAVES[choice][key] ?? WAVES.all[key];
+      if (group === undefined) continue;
+      // Two choices bring the same group (the fireflies, and the glowworms with their fireflies): both counts come.
+      const count =
+        before !== undefined && "count" in before && "count" in group
+          ? { count: before.count + group.count }
+          : {};
+      if (before === undefined || "count" in count)
+        Object.assign(mixed, { [key]: { ...group, ...count } });
     }
   }
   const banded = BANDED.filter((key) => mixed[key] !== undefined);

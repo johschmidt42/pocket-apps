@@ -91,6 +91,9 @@ describe("the waves of a round", () => {
   test("a group that two choices bring comes one time, and groups with no band keep their places", () => {
     const wave = waveOfChoices(["glowworms", "fireflies", "earwigs"], 1);
     expect(Object.keys(wave).sort()).toEqual(["earwigs", "fireflies", "glowworms"]);
+    // The fireflies of both choices come, 0.6 times each.
+    const fireflies = WAVES.glowworms.fireflies!.count + WAVES.fireflies.fireflies!.count;
+    expect(wave.fireflies!.count).toBe(Math.round(fireflies * 0.6));
     expect(wave.earwigs!.top).toBe(WAVES.earwigs.earwigs!.top);
     // The weavers come without their small block of ants. "All" brings its groups.
     expect(Object.keys(waveOfChoices(["weavers", "hornets"], 1)).sort()).toEqual([

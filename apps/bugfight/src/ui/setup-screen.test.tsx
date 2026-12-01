@@ -121,8 +121,19 @@ it("builds a round: up to 3 enemies in a wave, and up to 5 waves", async () => {
   await user.click(within(enemyGrid()).getByRole("button", { name: "Mosquitoes" }));
   await user.click(screen.getByRole("button", { name: "Rhino Beetles" }));
   const grid = screen.getByRole("toolbar", { name: "Enemies of wave 1 (3/3)" });
-  expect(within(grid).getByRole("button", { name: "Wasps" })).toBeDisabled();
-  expect(within(grid).getByRole("button", { name: "Ants" })).toBeEnabled();
+  expect(within(grid).getByRole("button", { name: "Wasps" })).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+  expect(within(grid).getByRole("button", { name: "Ants" })).toHaveAttribute(
+    "aria-disabled",
+    "false",
+  );
+  // A click on an enemy that is off changes nothing.
+  const full = rounds.length;
+  await user.click(within(grid).getByRole("button", { name: "Wasps" }));
+  expect(rounds.at(-1)!.waves[0]).toEqual(["ants", "mosquitoes", "beetles"]);
+  expect(rounds.length).toBeGreaterThanOrEqual(full);
   expect(
     screen.getByRole("radio", { name: "Wave 1: Ants, Mosquitoes, Rhino Beetles" }),
   ).toBeChecked();

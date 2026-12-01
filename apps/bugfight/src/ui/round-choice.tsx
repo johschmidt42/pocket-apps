@@ -115,8 +115,9 @@ export function RoundChoice({
           <ToggleGroupItem
             key={choice}
             value={choice}
-            // A full wave takes no more enemies. Its own enemies can still go out.
-            disabled={full && !choices.includes(choice)}
+            // A full wave takes no more enemies (`toggleChoice()` keeps the round). Its own enemies can still go out. The
+            // other items look off, but they are not disabled: they still show their names under the mouse.
+            aria-disabled={full && !choices.includes(choice)}
             onPointerEnter={() => {
               setPointed(choice);
             }}
@@ -129,7 +130,10 @@ export function RoundChoice({
             onBlur={() => {
               setFocused(null);
             }}
-            className={cn(MENU_ITEM, "min-w-0 px-[0.2cqw] py-[0.15cqw] disabled:opacity-35")}
+            className={cn(
+              MENU_ITEM,
+              "min-w-0 px-[0.2cqw] py-[0.15cqw] aria-disabled:cursor-not-allowed aria-disabled:opacity-35",
+            )}
           >
             <svg
               viewBox="0 0 40 40"

@@ -3,10 +3,12 @@ import { ANT } from "../content/enemies.ts";
 import { CAPSULE, LOOT, WAVE_BREAK_SECONDS } from "../content/tuning.ts";
 import { WAVES } from "../content/waves.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
+import { earwigDamage } from "./earwigs.ts";
 import { hurt } from "./hits.ts";
 import { NO_INPUT } from "./input.ts";
 import { dropLoot } from "./loot.ts";
 import { createState, type GameState } from "./state.ts";
+import { waveBanner } from "./round.ts";
 import { step } from "./step.ts";
 import { runUntil } from "./testing.ts";
 
@@ -93,5 +95,49 @@ describe("the settings of a round", () => {
     // At least one capsule after twice as many enemies as before.
     expect(little.capsules).toBeGreaterThanOrEqual(400 / (2 * CAPSULE.atLeastEvery) - 1);
     expect(LOOT.chance * 2).toBeLessThan(1);
+  });
+
+  test("toughness: the armor of a beetle takes a part of the damage too", () => {
+    const tough = createState(1, WAVES.beetles, { toughness: 2 });
+    const beetle = tough.enemies.find((enemy) => enemy.kind === "beetle")!;
+    const armor = beetle.armor;
+    hurt(tough, beetle, 10, []);
+    expect(beetle.armor).toBe(armor - 5);
+  });
+
+  test("toughness: one stone still kills an earwig with open wings", () => {
+    const state = createState(1, WAVES.earwigs, { toughness: 2 });
+    const earwig = state.enemies.find((enemy) => enemy.kind === "earwig")!;
+    // In its sweep, its wings are open.
+    earwig.state = "sweeping";
+    expect(earwigDamage(earwig, "stone", 8)).toBe(Number.POSITIVE_INFINITY);
+    expect(hurt(state, earwig, Number.POSITIVE_INFINITY, [])).toBe(true);
+  });
+});
+
+describe("the displays of a round", () => {
+  test("show the number of the wave at its start and in the second part of the pause", () => {
+    const state = createState(1, WAVES.ants, { next: [WAVES.hornets] });
+    expect(waveBanner(state)).toEqual({ number: 1, count: 2, banner: true });
+    state.tick = 2 * TICKS_PER_SECOND;
+    expect(waveBanner(state).banner).toBe(false);
+    state.round.breakTicks = Math.round(WAVE_BREAK_SECONDS * TICKS_PER_SECOND * 0.9);
+    // First Seven cheers.
+    expect(waveBanner(state).banner).toBe(false);
+    state.round.breakTicks = Math.round(WAVE_BREAK_SECONDS * TICKS_PER_SECOND * 0.3);
+    expect(waveBanner(state)).toEqual({ number: 2, count: 2, banner: true });
+    // A round of one wave shows no big words.
+    expect(waveBanner(createState(1, WAVES.ants)).banner).toBe(false);
+  });
+});
+
+describe("the chains of the processionary caterpillars", () => {
+  test("a new wave starts new chains", () => {
+    const state = createState(1, WAVES.processionaries, { next: [WAVES.processionaries] });
+    state.player.immortal = true;
+    runUntil(state, () => state.chains.length > 0);
+    killAll(state);
+    runUntil(state, () => state.round.number === 2, WAVE_BREAK_SECONDS + 1);
+    expect(state.chains).toHaveLength(0);
   });
 });

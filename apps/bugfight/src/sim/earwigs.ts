@@ -68,7 +68,8 @@ export function isOpenEarwig(enemy: Enemy): enemy is Earwig {
  * kills it.
  */
 function earwigStoneDamage(earwig: Earwig, damage: number): number {
-  return isArmored(earwig) ? damage * EARWIG.armorFactor : earwig.hitPoints;
+  // With open wings, one stone kills it, at each toughness of the round.
+  return isArmored(earwig) ? damage * EARWIG.armorFactor : Number.POSITIVE_INFINITY;
 }
 
 /**
