@@ -14,16 +14,23 @@ import type { Side } from "./state.ts";
 export type InBlock = { column: number; row: number; side: Side; stateTicks: number };
 
 /**
- * The ways in take more or less time than the way from the corners. The ways "snake" and "loop" go at one speed:
- * thus the members of a flight stay one line. The others are fast at first and slow at the end.
+ * The numbers of each way in:
+ * - `time`: its time, as a part of `entrySeconds`.
+ * - `evenSpeed`: true if the member goes at one speed. Then the members of a flight stay on one line. Else the
+ *   member is fast at first and slow at the end.
+ * - `gap`: the time between the starts of two members, as a part of `entryGapSeconds`. In the chain of the way
+ *   "snake", the members need more room.
  */
-const EVEN_SPEED: Record<BlockEntry, boolean> = {
-  corners: false,
-  snake: true,
-  rain: false,
-  loop: true,
+const ENTRY: Record<BlockEntry, { time: number; evenSpeed: boolean; gap: number }> = {
+  corners: { time: 1, evenSpeed: false, gap: 1 },
+  snake: { time: 1.7, evenSpeed: true, gap: 1.4 },
+  rain: { time: 0.8, evenSpeed: false, gap: 1 },
+  loop: { time: 1.6, evenSpeed: true, gap: 1 },
 };
-const ENTRY_TIME: Record<BlockEntry, number> = { corners: 1, snake: 1.7, rain: 0.8, loop: 1.6 };
+
+/** `value`, but not less than `least` and not more than `most`. */
+const clamp = (value: number, least: number, most: number): number =>
+  Math.min(Math.max(value, least), most);
 
 /**
  * The rings of the formation "ring" are ellipses, wider than high: thus 40 ants fit in the field. `RING_GAP` is the
@@ -79,7 +86,7 @@ function ringPlace(slot: number, count: number, tick: number): Point {
     ring += 1;
   }
   const high = RING_GAP * (ring + 1);
-  // The rings turn in turns to the left and to the right.
+  // One ring turns to the left, the next ring to the right.
   const turn =
     ((ring % 2 === 0 ? 1 : -1) * 2 * Math.PI * tick * TICK_SECONDS) /
     (RING_TURN_SECONDS * (ring + 1));
@@ -106,7 +113,8 @@ function shapePlace(block: AntGroup, member: InBlock, tick: number): Point {
     }
     case "wings": {
       // Two closer halves with a gap in the middle. The outer columns are a little higher.
-      const side = fromMiddle < 0 ? -1 : 1;
+      // The middle column of an odd block stays in the middle of the gap.
+      const side = Math.sign(fromMiddle);
       return {
         x: fromMiddle * block.spacingX * 0.85 + side * block.spacingX * 0.9,
         y: top + Math.abs(fromMiddle) * block.spacingY * 0.12 - block.spacingY * 0.25,
@@ -118,7 +126,9 @@ function shapePlace(block: AntGroup, member: InBlock, tick: number): Point {
         block.columns * block.rows,
         tick,
       );
-      return { x: ring.x, y: center + ring.y };
+      // A small block (with few rows) has its middle high: the outer ring stays under the top edge.
+      const outer = RING_GAP * ringCounts(block.columns * block.rows).length;
+      return { x: ring.x, y: Math.min(center, FIELD.height / 2 - 40 - outer) + ring.y };
     }
   }
 }
@@ -151,12 +161,12 @@ function bezier(from: Point, first: Point, second: Point, to: Point, part: numbe
 
 /** A soft step from 0 to 1 while `value` goes from 0 to 1. */
 function smooth(value: number): number {
-  const clamped = Math.min(Math.max(value, 0), 1);
+  const clamped = clamp(value, 0, 1);
   return clamped * clamped * (3 - 2 * clamped);
 }
 
 /** The middle of the loop of the way "loop", and its radius. */
-const loopOf = (side: Side): { middle: Point; radius: number } => ({
+const loopAt = (side: Side): { middle: Point; radius: number } => ({
   middle: { x: side * 260, y: 0 },
   radius: 150,
 });
@@ -198,7 +208,7 @@ function entryPoint(block: AntGroup, member: InBlock, place: Point, part: number
       };
       // It leaves the line a little before the line is over its place: near places early, far places late.
       const over = (start.x - place.x) / across;
-      const from = Math.min(Math.max(over - 0.2, 0.1), 0.6);
+      const from = clamp(over - 0.2, 0.1, 0.6);
       const leave = smooth((part - from) / (1 - from));
       return {
         x: line.x + (place.x - line.x) * leave,
@@ -213,15 +223,15 @@ function entryPoint(block: AntGroup, member: InBlock, place: Point, part: number
       };
     }
     case "loop": {
-      const { middle, radius } = loopOf(side);
+      const { middle, radius } = loopAt(side);
       // The top of the loop. A member that comes from the left flies through it to the right, and back.
-      const top = { x: middle.x, y: middle.y + radius };
+      const loopTop = { x: middle.x, y: middle.y + radius };
       if (part < 0.3) {
         return bezier(
           cornerOf(side),
           { x: side * 600, y: 250 },
-          { x: top.x + side * 250, y: top.y },
-          top,
+          { x: loopTop.x + side * 250, y: loopTop.y },
+          loopTop,
           part / 0.3,
         );
       }
@@ -233,8 +243,8 @@ function entryPoint(block: AntGroup, member: InBlock, place: Point, part: number
         };
       }
       return bezier(
-        top,
-        { x: top.x - side * 250, y: top.y },
+        loopTop,
+        { x: loopTop.x - side * 250, y: loopTop.y },
         { x: place.x, y: place.y - 200 },
         place,
         (part - 0.65) / 0.35,
@@ -250,7 +260,7 @@ export function entryStart(block: AntGroup, member: InBlock, place: Point): Poin
 
 /** The time of the way in of one member, in ticks. */
 const entryTicksOf = (block: AntGroup): number =>
-  ticksOf(block.entrySeconds * ENTRY_TIME[block.entry]);
+  ticksOf(block.entrySeconds * ENTRY[block.entry].time);
 
 /**
  * The point of a member on its way in, in the state "entering". `arrived` is true at the end of the way: then the
@@ -265,7 +275,7 @@ export function entryOf(
   const done = Math.min(member.stateTicks / entryTicks, 1);
   const rest = 1 - done;
   return {
-    point: entryPoint(block, member, place, EVEN_SPEED[block.entry] ? done : 1 - rest * rest),
+    point: entryPoint(block, member, place, ENTRY[block.entry].evenSpeed ? done : 1 - rest * rest),
     arrived: member.stateTicks >= entryTicks,
   };
 }
@@ -275,14 +285,10 @@ export type BlockStart = {
   column: number;
   row: number;
   side: Side;
-  /** The place out of the field where it waits. */
-  corner: Point;
+  /** The start of its way in, out of the field. It waits there. */
+  start: Point;
   delayTicks: number;
 };
-
-/** The flight of a row: the rows of the block split into `flights` groups, from the top. */
-const flightOf = (block: AntGroup, row: number, flights: number): number =>
-  Math.floor((row * flights) / block.rows);
 
 /**
  * The places of a block, with the order of their start.
@@ -294,42 +300,80 @@ const flightOf = (block: AntGroup, row: number, flights: number): number =>
  * - "rain": column by column from one side, in turns from the left and from the right.
  */
 export function blockStarts(block: AntGroup): BlockStart[] {
-  const flights = Math.min(Math.max(Math.round(block.flights), 1), block.rows);
-  const half = block.columns / 2;
-  // In the chain of the way "snake", the members need more room: they go one after the other on one line.
-  const gap = block.entryGapSeconds * (block.entry === "snake" ? 1.4 : 1);
-  type Draft = Omit<BlockStart, "delayTicks"> & { flight: number; order: number };
-  const drafts: Draft[] = [];
+  const flights = clamp(Math.round(block.flights), 1, block.rows);
+  const gap = block.entryGapSeconds * ENTRY[block.entry].gap;
+  // Each member with its flight, its row in the flight and its place at the start. The side and the order come from
+  // the place, not from the column: in a ring, the column says nothing about the place.
+  type Member = { column: number; row: number; flight: number; inFlight: number; place: Point };
+  const members: Member[] = [];
   for (let row = 0; row < block.rows; row++) {
-    const flight = flightOf(block, row, flights);
-    const firstRow = Math.ceil((flight * block.rows) / flights);
-    const rows = Math.ceil(((flight + 1) * block.rows) / flights) - firstRow;
-    const inFlight = row - firstRow;
-    const flightSide: Side = flight % 2 === 0 ? -1 : 1;
+    // The rows of the block split into `flights` groups, from the top.
+    const flight = Math.floor((row * flights) / block.rows);
+    const inFlight = row - Math.ceil((flight * block.rows) / flights);
     for (let column = 0; column < block.columns; column++) {
-      const cornerSide: Side = column < half ? -1 : 1;
-      // Its rank from the far side of its flight: 0 is the farthest column.
-      const fromFar = flightSide < 0 ? block.columns - 1 - column : column;
-      let side = flightSide;
-      let order = fromFar * rows + inFlight;
-      switch (block.entry) {
-        case "corners":
-        case "loop":
-          side = cornerSide;
-          order = inFlight * Math.ceil(half) + (side < 0 ? column : block.columns - 1 - column);
-          break;
-        case "rain":
-          order = 2 * (block.columns - 1 - fromFar) + inFlight * 0.6;
-          break;
-        case "snake":
-          break;
-      }
-      const member: InBlock = { column, row, side, stateTicks: 0 };
-      const corner = entryStart(block, member, placeOf(block, member, 0));
-      drafts.push({ column, row, side, corner, flight, order });
+      const place = placeOf(block, { column, row, side: -1, stateTicks: 0 }, 0);
+      members.push({ column, row, flight, inFlight, place });
     }
   }
-  // Each flight starts when the last member of the flight before it is near its place.
+  const flightSide = (member: Member): Side => (member.flight % 2 === 0 ? -1 : 1);
+  const cornerSide = (member: Member): Side => (member.place.x <= 0 ? -1 : 1);
+  const sideOf = (member: Member): Side => {
+    switch (block.entry) {
+      case "corners":
+      case "loop":
+        return cornerSide(member);
+      case "snake":
+      case "rain":
+        return flightSide(member);
+    }
+  };
+  /** The rank of a member among the members that `same` gives, in the order of `before`. */
+  const rankOf = (
+    member: Member,
+    same: (other: Member) => boolean,
+    before: (a: Member, b: Member) => number,
+  ): number => members.filter(same).sort(before).indexOf(member);
+  const orderOf = (member: Member): number => {
+    const side = sideOf(member);
+    switch (block.entry) {
+      case "corners":
+      case "loop":
+        // Row by row, and in each row the outer member first at each corner.
+        return rankOf(
+          member,
+          (other) => other.flight === member.flight && sideOf(other) === side,
+          (a, b) => a.inFlight - b.inFlight || Math.abs(b.place.x) - Math.abs(a.place.x),
+        );
+      case "snake":
+        // The farthest place first.
+        return rankOf(
+          member,
+          (other) => other.flight === member.flight,
+          (a, b) => side * (a.place.x - b.place.x) || a.inFlight - b.inFlight,
+        );
+      case "rain": {
+        // Column by column from the side of its flight.
+        const xs = members
+          .filter((other) => other.flight === member.flight)
+          .map((other) => other.place.x);
+        const near = side < 0 ? Math.min(...xs) : Math.max(...xs);
+        return (2 * Math.abs(member.place.x - near)) / block.spacingX + member.inFlight * 0.6;
+      }
+    }
+  };
+  const drafts = members.map((member) => {
+    const side = sideOf(member);
+    const start = entryStart(block, { ...member, side, stateTicks: 0 }, member.place);
+    return {
+      column: member.column,
+      row: member.row,
+      side,
+      start,
+      flight: member.flight,
+      order: orderOf(member),
+    };
+  });
+  // A flight starts when the last member of the flight before it has done 70 % of its way in.
   const starts: number[] = [];
   let start = 0;
   for (let flight = 0; flight < flights; flight++) {
@@ -337,7 +381,7 @@ export function blockStarts(block: AntGroup): BlockStart[] {
     const last = Math.max(
       ...drafts.filter((draft) => draft.flight === flight).map((draft) => draft.order),
     );
-    start += last * gap + block.entrySeconds * ENTRY_TIME[block.entry] * 0.7;
+    start += last * gap + block.entrySeconds * ENTRY[block.entry].time * 0.7;
   }
   return drafts.map(({ flight, order, ...rest }) => ({
     ...rest,

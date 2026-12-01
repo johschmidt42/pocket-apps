@@ -10,14 +10,14 @@ import type { Enemy, FireAnt, GameState } from "./state.ts";
 
 /** Adds the block of fire ants of a wave to the list. All wait out of the field. */
 export function addFireAnts(block: AntGroup, enemies: Enemy[]): void {
-  for (const { column, row, side, corner, delayTicks } of blockStarts(block)) {
+  for (const { column, row, side, start, delayTicks } of blockStarts(block)) {
     enemies.push({
       kind: "fireant",
       id: enemies.length + 1,
-      x: corner.x,
-      y: corner.y,
-      prevX: corner.x,
-      prevY: corner.y,
+      x: start.x,
+      y: start.y,
+      prevX: start.x,
+      prevY: start.y,
       hitPoints: FIREANT.hitPoints,
       state: "waiting",
       stateTicks: 0,
@@ -44,7 +44,7 @@ export function moveFireAnt(state: GameState, ant: FireAnt, block: AntGroup): vo
 }
 
 /**
- * A fire ant died: the fire ants near it in the block get angry. An ant on its way in from the corner does not get
+ * A fire ant died: the fire ants near it in the block get angry. An ant on its way in does not get
  * angry: only the block feels the alarm.
  */
 export function alarmNeighbors(state: GameState, dead: FireAnt): void {

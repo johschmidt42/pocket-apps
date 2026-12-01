@@ -15,14 +15,14 @@ import type { Enemy, FallingLeaf, GameState, Leafcutter, Seed } from "./state.ts
 
 /** Adds the block of leafcutter ants of a wave to the list. All wait out of the field. */
 export function addLeafcutters(block: AntGroup, enemies: Enemy[]): void {
-  for (const { column, row, side, corner, delayTicks } of blockStarts(block)) {
+  for (const { column, row, side, start, delayTicks } of blockStarts(block)) {
     enemies.push({
       kind: "leafcutter",
       id: enemies.length + 1,
-      x: corner.x,
-      y: corner.y,
-      prevX: corner.x,
-      prevY: corner.y,
+      x: start.x,
+      y: start.y,
+      prevX: start.x,
+      prevY: start.y,
       hitPoints: LEAFCUTTER.hitPoints,
       state: "waiting",
       stateTicks: 0,

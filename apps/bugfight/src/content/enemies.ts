@@ -41,10 +41,6 @@ export type EnemyBody = {
   hitPoints: number;
 };
 
-/**
- * A block of flying ants in a wave. The ants fly in from the two top corners and take their places in the block. The
- * block moves to the left and to the right. All lengths are in field units, all times in seconds.
- */
 /** The shapes of a block: see `sim/formations.ts`. */
 export const BLOCK_FORMATIONS = ["block", "wedge", "ring", "wings"] as const;
 export type BlockFormation = (typeof BLOCK_FORMATIONS)[number];
@@ -53,6 +49,11 @@ export type BlockFormation = (typeof BLOCK_FORMATIONS)[number];
 export const BLOCK_ENTRIES = ["corners", "snake", "rain", "loop"] as const;
 export type BlockEntry = (typeof BLOCK_ENTRIES)[number];
 
+/**
+ * A block in a wave: the flying ants, the fire ants, the carpenter ants or the leafcutter ants. The members fly in
+ * on their way in (`entry`) and take their places in the formation (`formation`). The block moves to the left and to
+ * the right. All lengths are in field units, all times in seconds.
+ */
 export type AntGroup = {
   columns: number;
   rows: number;

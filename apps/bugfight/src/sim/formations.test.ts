@@ -102,9 +102,9 @@ describe("the ways in of a block", () => {
     for (const entry of ["corners", "snake", "rain", "loop"] as const) {
       const block = blockOf("block", entry);
       for (const start of blockStarts(block)) {
-        expect(outOfField(start.corner)).toBe(true);
+        expect(outOfField(start.start)).toBe(true);
         const place = placeOf(block, { ...start, stateTicks: 0 }, 0);
-        expect(entryStart(block, { ...start, stateTicks: 0 }, place)).toEqual(start.corner);
+        expect(entryStart(block, { ...start, stateTicks: 0 }, place)).toEqual(start.start);
         const end = entryOf(block, { ...start, stateTicks: 100_000 }, place);
         expect(end.arrived).toBe(true);
         expect(end.point.x).toBeCloseTo(place.x, 6);
@@ -134,8 +134,8 @@ describe("the ways in of a block", () => {
     const starts = blockStarts(block);
     for (const start of starts) {
       const place = placeOf(block, { ...start, stateTicks: 0 }, 0);
-      expect(start.corner.x).toBeCloseTo(place.x, 6);
-      expect(start.corner.y).toBeGreaterThan(FIELD.height / 2);
+      expect(start.start.x).toBeCloseTo(place.x, 6);
+      expect(start.start.y).toBeGreaterThan(FIELD.height / 2);
     }
     const delayOf = (column: number) =>
       starts.find((start) => start.column === column && start.row === 0)!.delayTicks;
@@ -168,6 +168,31 @@ describe("the ways in of a block", () => {
     // A block has at most one flight per row.
     const oneRow = blockStarts({ ...block, rows: 1, flights: 3 });
     expect(new Set(oneRow.map((start) => start.side))).toEqual(new Set([-1]));
+  });
+
+  test("in a ring, the side and the order come from the place, not from the column", () => {
+    const loop = blockOf("ring", "loop");
+    for (const start of blockStarts(loop)) {
+      const place = placeOf(loop, { ...start, stateTicks: 0 }, 0);
+      expect(start.side).toBe(place.x <= 0 ? -1 : 1);
+    }
+    // The snake: a member that starts later has a place nearer to the side of the start.
+    const snake = blockOf("ring", "snake");
+    const byStart = blockStarts(snake).sort((a, b) => a.delayTicks - b.delayTicks);
+    const xs = byStart.map((start) => placeOf(snake, { ...start, stateTicks: 0 }, 0).x);
+    for (let index = 1; index < xs.length; index++)
+      expect(xs[index]!).toBeLessThanOrEqual(xs[index - 1]!);
+  });
+
+  test("the wings of an odd block keep the middle column in the middle of the gap", () => {
+    const block = { ...blockOf("wings"), columns: 9, swayDistance: 0 };
+    expect(placeOf(block, member(4, 0), 0).x).toBeCloseTo(0, 6);
+    expect(placeOf(block, member(3, 0), 0).x).toBeCloseTo(-placeOf(block, member(5, 0), 0).x, 6);
+  });
+
+  test("the ring of a small block stays under the top edge", () => {
+    const block = { ...blockOf("ring"), rows: 1 };
+    for (const place of placesOf(block)) expect(place.y).toBeLessThan(FIELD.height / 2 - 20);
   });
 
   test("the corners: the classic block keeps its order, 20 per corner", () => {

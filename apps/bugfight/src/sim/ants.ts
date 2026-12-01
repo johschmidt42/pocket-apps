@@ -7,14 +7,14 @@ import type { Ant, Enemy, FireAnt, GameState, Leafcutter } from "./state.ts";
 
 /** Adds the block of ants of a wave to the list. All wait out of the field. */
 export function addAnts(block: AntGroup, enemies: Enemy[]): void {
-  for (const { column, row, side, corner, delayTicks } of blockStarts(block)) {
+  for (const { column, row, side, start, delayTicks } of blockStarts(block)) {
     enemies.push({
       kind: "ant",
       id: enemies.length + 1,
-      x: corner.x,
-      y: corner.y,
-      prevX: corner.x,
-      prevY: corner.y,
+      x: start.x,
+      y: start.y,
+      prevX: start.x,
+      prevY: start.y,
       hitPoints: ANT.hitPoints,
       state: "waiting",
       stateTicks: 0,

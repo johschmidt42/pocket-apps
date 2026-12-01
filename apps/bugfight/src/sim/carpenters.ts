@@ -19,14 +19,14 @@ import type { Carpenter, Enemy, GameState } from "./state.ts";
 
 /** Adds the block of carpenter ants of a wave to the list. All wait out of the field. */
 export function addCarpenters(block: AntGroup, enemies: Enemy[]): void {
-  for (const { column, row, side, corner, delayTicks } of blockStarts(block)) {
+  for (const { column, row, side, start, delayTicks } of blockStarts(block)) {
     enemies.push({
       kind: "carpenter",
       id: enemies.length + 1,
-      x: corner.x,
-      y: corner.y,
-      prevX: corner.x,
-      prevY: corner.y,
+      x: start.x,
+      y: start.y,
+      prevX: start.x,
+      prevY: start.y,
       hitPoints: CARPENTER.hitPoints,
       state: "waiting",
       stateTicks: 0,
@@ -124,7 +124,7 @@ export function moveCarpenter(state: GameState, carpenter: Carpenter, block: Ant
   }
 }
 
-/** The way from the corner to the place, as the flying ants fly it. */
+/** The way in to the place, as the flying ants fly it. */
 function enter(carpenter: Carpenter, block: AntGroup, place: { x: number; y: number }): void {
   const { point, arrived } = entryOf(block, carpenter, place);
   carpenter.x = point.x;
