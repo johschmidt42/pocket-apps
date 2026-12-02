@@ -4,6 +4,7 @@ import { ANT_QUEEN as QUEEN, SOLDIER, SQUAD_KINDS, type QueenAttack } from "../c
 import { BOSS_WAVES } from "../content/waves.ts";
 import {
   antQueenCry,
+  isQueenHarmless,
   isQueenOpen,
   queenDamage,
   queenLine,
@@ -219,7 +220,7 @@ describe("the ant queen", () => {
     expect(first!.dives).toBeGreaterThan(0);
   });
 
-  test("starts phase 2 with a cry of rage and a ram: she aims at Seven, rams through the field, and comes back from the top", () => {
+  test("starts phase 2 with a cry of rage and a ram: she aims at Seven, rams through the field, and comes back from the bottom", () => {
     const { state, queen } = atFirstPlace();
     const events = hurtTo(state, queen, 0.6);
     expect(queen.phase).toBe(2);
@@ -247,7 +248,9 @@ describe("the ant queen", () => {
     });
     expect(lowest).toBeLessThan(state.player.y);
     expect(queenLine(queen)).toBeNull();
-    expect(queen.y).toBeGreaterThan(FIELD.height / 2);
+    expect(queen.y).toBeLessThan(-FIELD.height / 2);
+    // She comes up through the place of Seven: her body does not hurt him then.
+    expect(isQueenHarmless(queen)).toBe(true);
     runUntil(state, () => queen.state === "idle");
     expect(queen.y).toBeCloseTo(queen.toY);
   });

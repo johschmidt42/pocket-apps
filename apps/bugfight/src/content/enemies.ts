@@ -1323,11 +1323,11 @@ export const ANT_QUEEN = {
   burstEndSeconds: 0.3,
   /**
    * She shakes and aims at Seven for this time before she rams. Her aim is fixed for the last `lockSeconds`. After the
-   * ram, she comes back from the top.
+   * ram, she comes back from the bottom, where she went out (the user's wish), to her next place in `returnSeconds`.
    */
   aimSeconds: 0.8,
   lockSeconds: 0.35,
-  returnSeconds: 1,
+  returnSeconds: 1.3,
   /** She rams always down: at least this angle (radians) under the line across the field. */
   ramDown: 0.6,
   /**

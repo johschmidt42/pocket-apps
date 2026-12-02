@@ -812,7 +812,8 @@ export type AntQueen = EnemyBase &
      * - "bursting": her back part bursts out one or two rings of acid drops.
      * - "aiming": she shakes and aims at Seven: a ram comes.
      * - "ramming": her carriers ram her through the field in a straight line.
-     * - "returning": after her ram, her carriers bring her back from the top to her next place.
+     * - "returning": after her ram, her carriers bring her back from the bottom to her next place. Her body does not
+     *   hurt Seven.
      * - "commanding": she cries out and commands her soldiers. Nothing hurts her.
      * - "raging": her cry of rage at the start of phase 2 and 3. Nothing hurts her.
      * - "falling": all her carriers are dead: she falls out of the field at the bottom. Her body does not hurt Seven.

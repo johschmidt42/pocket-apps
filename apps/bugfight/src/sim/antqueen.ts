@@ -105,7 +105,7 @@ export function queenDamage(queen: AntQueen, damage: number): number {
  * falls and rises through the place of Seven: a hit there would not be fair.
  */
 export function isQueenHarmless(queen: AntQueen): boolean {
-  return isQueenUntouchable(queen) || isQueenFallen(queen);
+  return isQueenUntouchable(queen) || isQueenFallen(queen) || queen.state === "returning";
 }
 
 /** The length of her cry now, or null: her roar, her cry of rage and her cry that commands her soldiers. */
@@ -227,6 +227,9 @@ function dripAcid(state: GameState, queen: AntQueen): void {
   addDrop(state, sprayOrigin(queen), -Math.PI / 2, QUEEN.dripSpeed);
 }
 
+/** Under the field: where she falls out, and where she comes up again after a fall and after a ram. */
+const UNDER_FIELD = -FIELD.height / 2 - QUEEN.radius - OUT_OF_FIELD;
+
 /** All her carriers are dead: she falls from where she is. Her sway stops. */
 function startFall(queen: AntQueen): void {
   queen.fromX = queen.x;
@@ -239,14 +242,14 @@ function fall(queen: AntQueen): void {
   const seconds = queen.stateTicks * TICK_SECONDS;
   queen.x = queen.fromX;
   queen.y = queen.fromY - 0.5 * QUEEN.fallAcceleration * seconds * seconds;
-  if (queen.y < -FIELD.height / 2 - QUEEN.radius - OUT_OF_FIELD) setState(queen, "away");
+  if (queen.y < UNDER_FIELD) setState(queen, "away");
 }
 
 /** After her time away: four new carriers fly her up from the bottom to her next place. */
 function startRise(state: GameState, queen: AntQueen): void {
   queen.places += 1;
   const place = queenPlace(queen.places);
-  const bottom = { x: place.x, y: -FIELD.height / 2 - QUEEN.radius - OUT_OF_FIELD };
+  const bottom = { x: place.x, y: UNDER_FIELD };
   startFlight(queen, bottom, place, QUEEN.riseSeconds, "rising");
   // She jumps from where she fell out to under her next place: no trail between them.
   queen.x = bottom.x;
@@ -275,11 +278,12 @@ function replaceCarriers(state: GameState, queen: AntQueen): void {
 }
 
 /**
- * True in the states in which her carriers carry her: without carriers, she falls then. In her entrance and her cries
- * she does not fall, and from her fall until she is back she has fallen already.
+ * True in the states in which her carriers carry her: without carriers, she falls then, and a dead carrier gets a new
+ * one. In her entrance and her cries she does not fall, and from her fall until she is back she has fallen already.
+ * Her way back after a ram counts: her carriers carry her.
  */
 function isCarried(queen: AntQueen): boolean {
-  return !isQueenHarmless(queen);
+  return !isQueenUntouchable(queen) && !isQueenFallen(queen);
 }
 
 /** Her flight in one tick: slow at the start and at the end. Returns true at her place. */
@@ -395,7 +399,10 @@ function isOut(queen: AntQueen): boolean {
   );
 }
 
-/** Her ram in one tick: straight on in her direction. Out of the field, her carriers bring her back from the top. */
+/**
+ * Her ram in one tick: straight on in her direction. Out of the field, her carriers bring her back from the bottom,
+ * where she went out.
+ */
 function ram(queen: AntQueen): void {
   const step = phaseOf(queen).ramSpeed * TICK_SECONDS;
   queen.x += queen.aimX * step;
@@ -403,13 +410,13 @@ function ram(queen: AntQueen): void {
   if (!isOut(queen)) return;
   queen.places += 1;
   const place = queenPlace(queen.places);
-  const top = { x: place.x, y: ABOVE_FIELD + QUEEN.radius };
-  startFlight(queen, top, place, QUEEN.returnSeconds, "returning");
-  // She jumps from the bottom to the top: no trail between them.
-  queen.x = top.x;
-  queen.y = top.y;
-  queen.prevX = top.x;
-  queen.prevY = top.y;
+  const bottom = { x: place.x, y: UNDER_FIELD };
+  startFlight(queen, bottom, place, QUEEN.returnSeconds, "returning");
+  // She jumps from where she went out to under her next place: no trail between them.
+  queen.x = bottom.x;
+  queen.y = bottom.y;
+  queen.prevX = bottom.x;
+  queen.prevY = bottom.y;
 }
 
 /**
@@ -499,7 +506,8 @@ function moveQueen(state: GameState, queen: AntQueen, events: SimEvent[]): void 
   // Nothing hurts her carriers while nothing hurts her, and while her new carriers bring her back: else she would
   // fall again at once.
   for (const carrier of bearersOf(state)) {
-    carrier.shielded = isQueenUntouchable(queen) || isQueenFallen(queen);
+    carrier.shielded =
+      isQueenUntouchable(queen) || isQueenFallen(queen) || queen.state === "returning";
   }
   if (isCarried(queen) && bearersOf(state).length === 0) startFall(queen);
   if (isCarried(queen)) replaceCarriers(state, queen);
