@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type { AntGroup } from "./enemies.ts";
 import { ENEMY_CHOICES, WAVES, type EnemyChoice, type Wave } from "./waves.ts";
 
@@ -18,6 +19,7 @@ export const WAVE_CHOICES = ENEMY_CHOICES.filter(
 /** The three steps of a setting. */
 export const STEPS = ["low", "normal", "high"] as const;
 export type Step = (typeof STEPS)[number];
+const stepSchema = z.enum(STEPS);
 
 /**
  * The settings of a round: the number of the enemies, their hit points, the pollen they drop, and the weapon capsules
@@ -25,7 +27,13 @@ export type Step = (typeof STEPS)[number];
  */
 export const SETTINGS = ["amount", "toughness", "pollen", "upgrades"] as const;
 export type Setting = (typeof SETTINGS)[number];
-export type RoundSettings = Record<Setting, Step>;
+const roundSettingsSchema = z.object({
+  amount: stepSchema,
+  toughness: stepSchema,
+  pollen: stepSchema,
+  upgrades: stepSchema,
+});
+export type RoundSettings = z.infer<typeof roundSettingsSchema>;
 
 /** The factor of each step of each setting. */
 export const FACTORS: Record<Setting, Record<Step, number>> = {
@@ -42,13 +50,24 @@ export const FACTORS: Record<Setting, Record<Step, number>> = {
 export const RANDOM = "random";
 
 /** An item of a wave: a choice of the enemies, or the dice. */
-export type WaveItem = EnemyChoice | typeof RANDOM;
+const waveItemSchema = z.enum([...ENEMY_CHOICES, RANDOM] as const);
+export type WaveItem = z.infer<typeof waveItemSchema>;
 
 /** The items of the grid of a wave on the setup screen: each choice, and the dice at the end. */
 export const WAVE_ITEMS: readonly WaveItem[] = [...WAVE_CHOICES, RANDOM];
 
-/** A round: `MAX_WAVES` waves, each a list of items. An empty wave is not played. */
-export type Round = { waves: WaveItem[][]; settings: RoundSettings };
+/**
+ * A round: `MAX_WAVES` waves, each a list of up to `MAX_KINDS` items. An empty wave is not played, but a round has at
+ * least one wave with enemies. The data file keeps the last round (see `schema.ts`): the schema checks it.
+ */
+export const roundSchema = z.object({
+  waves: z
+    .array(z.array(waveItemSchema).max(MAX_KINDS))
+    .length(MAX_WAVES)
+    .refine((waves) => waves.some((wave) => wave.length > 0), "A round needs a wave with enemies."),
+  settings: roundSettingsSchema,
+});
+export type Round = z.infer<typeof roundSchema>;
 
 export const DEFAULT_ROUND: Round = {
   waves: [["ants"], [], [], [], []],

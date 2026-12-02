@@ -1,6 +1,8 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { saveLanguage } from "@pocket-apps/core/language";
+import type { FolderHost } from "@pocket-apps/core/data-file";
+import { createMemoryFolder, createMemoryFolderHost } from "@pocket-apps/core/data-file/testing";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { App } from "./app.tsx";
 import type { View, ViewFactory } from "./render/view.ts";
@@ -56,10 +58,12 @@ function fakeFullscreen({ refuse = false } = {}) {
   });
 }
 
-function setup(options: { supported?: boolean } = {}) {
+function setup(options: { supported?: boolean; folderHost?: FolderHost } = {}) {
   const { factory, views } = fakeFactory(options.supported);
   const user = userEvent.setup();
-  const { unmount } = render(<App viewFactory={factory} />);
+  // Without a folder host of the test: the first visit, with no data folder.
+  const folderHost = options.folderHost ?? createMemoryFolderHost();
+  const { unmount } = render(<App viewFactory={factory} folderHost={folderHost} />);
   return { user, views, unmount };
 }
 
@@ -424,9 +428,9 @@ describe("bugfight", () => {
     expect(screen.getByRole("progressbar", { name: "Tank pressure" })).toBeVisible();
   });
 
-  it("shows a message in a browser with no WebGL 2", () => {
+  it("shows a message in a browser with no WebGL 2", async () => {
     const { views } = setup({ supported: false });
-    expect(screen.getByText("The game needs WebGL 2")).toBeVisible();
+    expect(await screen.findByText("The game needs WebGL 2")).toBeVisible();
     expect(screen.queryByRole("button", { name: "Start" })).not.toBeInTheDocument();
     expect(views).toHaveLength(0);
   });
@@ -500,10 +504,54 @@ describe("the language", () => {
     expect(screen.getByRole("button", { name: "Hauptmenü" })).toBeVisible();
   });
 
-  it("shows the message for a browser with no WebGL 2 in the saved language", () => {
+  it("shows the message for a browser with no WebGL 2 in the saved language", async () => {
     saveLanguage("de");
     setup({ supported: false });
-    expect(screen.getByText("Das Spiel braucht WebGL 2")).toBeVisible();
+    expect(await screen.findByText("Das Spiel braucht WebGL 2")).toBeVisible();
+  });
+});
+
+describe("the save game", () => {
+  const FILE = "bugfight/bugfight.json";
+
+  it("keeps the setup in the data folder and shows it again at the next start", async () => {
+    const folder = createMemoryFolder();
+    const host = createMemoryFolderHost({ saved: folder });
+    const first = setup({ folderHost: host });
+    await first.user.click(await screen.findByRole("button", { name: "Start" }));
+    await first.user.click(await screen.findByRole("radio", { name: "Cave" }));
+    await vi.waitFor(
+      () => {
+        expect(folder.files.get(FILE)?.text).toContain('"scene": "cave"');
+      },
+      { timeout: 3000 },
+    );
+    first.unmount();
+
+    const second = setup({ folderHost: host });
+    await second.user.click(await screen.findByRole("button", { name: "Start" }));
+    expect(await screen.findByRole("radio", { name: "Cave" })).toBeChecked();
+  });
+
+  it("offers the storage in the settings, and shows the records after the choice", async () => {
+    const host = createMemoryFolderHost();
+    host.nextPick = createMemoryFolder("Spiele");
+    const { user } = setup({ folderHost: host });
+    await user.click(await screen.findByRole("button", { name: "Settings" }));
+    expect(screen.getByText("Not saved. Choose where your data lives.")).toBeVisible();
+    // No card above the field: the settings offer the storage.
+    expect(
+      screen.queryByRole("region", { name: "Wo sollen deine Daten liegen?" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Choose storage" }));
+    await user.click(await screen.findByRole("button", { name: "Ordner wählen …" }));
+
+    // With the folder, the game starts again with the data of the file.
+    await user.click(await screen.findByRole("button", { name: "Settings" }));
+    expect(await screen.findByText("Saved in your data folder.")).toBeVisible();
+    expect(screen.getByText("0 games, 0 won, best: 0 pollen")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Change storage" })).toBeVisible();
   });
 });
 

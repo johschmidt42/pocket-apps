@@ -1,4 +1,5 @@
 import { DEFAULT_SEVEN_COLOR, type SevenColor } from "../content/seven-colors.ts";
+import type { SavedSetup } from "../schema.ts";
 import { SEVEN_FIGURES } from "../models/seven.ts";
 import { DEFAULT_SCENE, SCENES, type SceneName } from "../content/scenes.ts";
 import { levelOf } from "../content/tuning.ts";
@@ -322,15 +323,16 @@ export function createGame(
   container: HTMLElement,
   options: GameOptions,
   createView: (container: HTMLElement, scene: SceneName) => View,
+  saved?: SavedSetup,
 ): Game {
-  let scene = options.scene ?? DEFAULT_SCENE;
-  /** The browser does not keep it: the color lasts until the page loads again. */
-  let sevenColor: SevenColor = DEFAULT_SEVEN_COLOR;
+  let scene = options.scene ?? saved?.scene ?? DEFAULT_SCENE;
+  let sevenColor: SevenColor = saved?.sevenColor ?? DEFAULT_SEVEN_COLOR;
   const view = createView(container, scene);
   if (options.hideUi === true) view.hideFigures();
   /** Each game has another seed. Thus the ants spit at other moments. */
   let games = 1;
-  let round: Round = roundOf(options.enemies ?? "ants");
+  let round: Round =
+    options.enemies !== undefined ? roundOf(options.enemies) : (saved?.round ?? roundOf("ants"));
   /** The wave of the round whose enemies the setup shows. */
   let shownWave = 0;
   /** The waves of the round with the dice of this game rolled: the setup shows the enemies of a random wave too. */
@@ -338,8 +340,8 @@ export function createGame(
   let primary: PrimaryWeapon =
     options.weapon !== undefined && isOneOf(PRIMARY_WEAPONS, options.weapon)
       ? options.weapon
-      : DEFAULT_PRIMARY;
-  let special: SpecialWeapon = options.special ?? DEFAULT_SPECIAL;
+      : (saved?.primary ?? DEFAULT_PRIMARY);
+  let special: SpecialWeapon = options.special ?? saved?.special ?? DEFAULT_SPECIAL;
   /** Each game starts with the primary weapon, or with the gas of the option. */
   const startWeapon = (): WeaponName => (options.weapon === "spray" ? "spray" : primary);
   /**

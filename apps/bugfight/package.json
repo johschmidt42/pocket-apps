@@ -1,13 +1,13 @@
 {
   "name": "bugfight",
-  "version": "27.0.0",
+  "version": "28.0.0",
   "private": true,
   "type": "module",
   "description": "Ein Marienkäfer mit Fliegerbrille gegen Flug-, Ross-, Feuer- und Blattschneiderameisen, Stech- und Malariamücken, Glühwürmchen mit ihren Weibchen, explosive und stachelige Raupen, Prozessionsspinner, gepanzerte Ohrwürmer, Nashorn- und Rosenkäfer, Bombardier- und Mörserkäfer, Stinkwanzen, Wespen, Hornissen, Kreuz- und Wespenspinnen sowie Spinnenmütter mit ihrer Brut. Ein Shoot 'em up für den PC.",
   "pocketApp": {
     "title": "Bugfight",
     "emoji": "🐞",
-    "stateful": false,
+    "stateful": true,
     "network": false
   },
   "scripts": {
@@ -21,7 +21,8 @@
     "lucide-react": "1.70.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "three": "0.187.0"
+    "three": "0.187.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@pocket-apps/vite-config": "workspace:*",

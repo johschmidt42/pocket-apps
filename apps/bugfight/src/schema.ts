@@ -1,0 +1,62 @@
+import { createDataFileStore, defineDataSchema } from "@pocket-apps/core/data-file";
+import { z } from "zod";
+import { DEFAULT_ROUND, roundSchema } from "./content/rounds.ts";
+import { DEFAULT_SCENE, SCENES } from "./content/scenes.ts";
+import { DEFAULT_SEVEN_COLOR, SEVEN_COLORS } from "./content/seven-colors.ts";
+import {
+  DEFAULT_PRIMARY,
+  DEFAULT_SPECIAL,
+  PRIMARY_WEAPONS,
+  SPECIAL_WEAPONS,
+} from "./content/weapons.ts";
+
+/**
+ * The data file of Bugfight (`bugfight/bugfight.json` in the data folder).
+ * - `setup`: the choices of the last game: the round (its waves and its settings), the location, the two weapons and
+ *   the color of Seven. The setup screen shows them again at the next start.
+ * - `records`: the games, the games that Seven won, and the most pollen in one game.
+ * The campaign adds its progress later (chapter, level, pollen, upgrades): see CAMPAIGN.md.
+ */
+const setupSchema = z.object({
+  round: roundSchema,
+  scene: z.enum(SCENES),
+  primary: z.enum(PRIMARY_WEAPONS),
+  special: z.enum(SPECIAL_WEAPONS),
+  sevenColor: z.enum(SEVEN_COLORS),
+});
+
+const count = z.number().int().nonnegative();
+const recordsSchema = z.object({ games: count, wins: count, bestPollen: count });
+
+const bugfightSchema = z.object({ setup: setupSchema, records: recordsSchema });
+
+export type BugfightData = z.infer<typeof bugfightSchema>;
+export type SavedSetup = z.infer<typeof setupSchema>;
+export type Records = z.infer<typeof recordsSchema>;
+
+export const schema = defineDataSchema<BugfightData>({
+  app: "bugfight",
+  validate: bugfightSchema,
+  initial: () => ({
+    setup: {
+      round: DEFAULT_ROUND,
+      scene: DEFAULT_SCENE,
+      primary: DEFAULT_PRIMARY,
+      special: DEFAULT_SPECIAL,
+      sevenColor: DEFAULT_SEVEN_COLOR,
+    },
+    records: { games: 0, wins: 0, bestPollen: 0 },
+  }),
+  // Append new migrations at the end. Never change old ones.
+  migrations: [],
+});
+
+/**
+ * The game also works without a data folder: then it saves nothing. It shows no card above the field: the settings
+ * offer the storage ("Save game"), so that the field keeps its size.
+ */
+export const { DataFileProvider, useDataFile } = createDataFileStore(schema, {
+  app: __POCKET_APP__,
+  folderOptional: true,
+  folderPrompt: "app",
+});

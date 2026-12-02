@@ -1,0 +1,35 @@
+import { currentVersion } from "@pocket-apps/core/data-file";
+import { describe, expect, it } from "vitest";
+import { DEFAULT_ROUND } from "./content/rounds.ts";
+import { schema } from "./schema.ts";
+
+describe("the data file of Bugfight", () => {
+  it("starts at schema version 1", () => {
+    expect(currentVersion(schema)).toBe(1);
+  });
+
+  it("starts with the default setup and no records", () => {
+    const initial = schema.initial();
+    expect(schema.validate.parse(initial)).toEqual(initial);
+    expect(initial.setup.round).toEqual(DEFAULT_ROUND);
+    expect(initial.records).toEqual({ games: 0, wins: 0, bestPollen: 0 });
+  });
+
+  it("refuses a round with no wave of enemies, too many waves, or an unknown location", () => {
+    const initial = schema.initial();
+    const round = (waves: string[][]) => ({
+      ...initial,
+      setup: { ...initial.setup, round: { ...DEFAULT_ROUND, waves } },
+    });
+    expect(schema.validate.safeParse(round([[], [], [], [], []])).success).toBe(false);
+    expect(schema.validate.safeParse(round([["ants"], [], [], [], [], []])).success).toBe(false);
+    expect(
+      schema.validate.safeParse({ ...initial, setup: { ...initial.setup, scene: "winter" } })
+        .success,
+    ).toBe(false);
+    expect(
+      schema.validate.safeParse({ ...initial, records: { games: -1, wins: 0, bestPollen: 0 } })
+        .success,
+    ).toBe(false);
+  });
+});

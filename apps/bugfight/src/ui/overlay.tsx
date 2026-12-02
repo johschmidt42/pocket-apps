@@ -12,7 +12,7 @@ import { FiguresScreen } from "./figures-screen.tsx";
 import { LevelToast } from "./level-toast.tsx";
 import { PauseScreen } from "./pause-screen.tsx";
 import { Score } from "./score.tsx";
-import { SettingsScreen } from "./settings-screen.tsx";
+import { SettingsScreen, type SaveGame } from "./settings-screen.tsx";
 import { SetupScreen } from "./setup-screen.tsx";
 import { TitleScreen } from "./title-screen.tsx";
 
@@ -25,11 +25,13 @@ export function Overlay({
   fullscreen,
   language,
   onLanguageChange,
+  saveGame,
 }: {
   game: Game;
   fullscreen: Fullscreen;
   language: Language;
   onLanguageChange: (language: Language) => void;
+  saveGame: SaveGame;
 }) {
   const info = useSyncExternalStore(game.subscribe, game.info);
 
@@ -103,6 +105,7 @@ export function Overlay({
           onSevenColor={game.setSevenColor}
           onFigures={game.openFigures}
           onBack={game.back}
+          saveGame={saveGame}
         />
       )}
       {info.screen === "figures" && (

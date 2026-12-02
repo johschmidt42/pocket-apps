@@ -4,6 +4,8 @@ import { Alert, AlertDescription, AlertTitle } from "@pocket-apps/ui/components/
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { useEffect, useRef, useState } from "react";
 import { createGame, readOptions, type Game } from "../game/game.ts";
+import { recordsAfter, sameSetup, setupOf } from "../game/saved.ts";
+import { useDataFile } from "../schema.ts";
 import type { ViewFactory } from "../render/view.ts";
 import { Overlay } from "./overlay.tsx";
 import { DEFAULT_LANGUAGE, TEXTS, TextsContext } from "./texts.ts";
@@ -19,6 +21,13 @@ export function GameStage({ viewFactory }: { viewFactory: ViewFactory }) {
   const [game, setGame] = useState<Game | null>(null);
   const fullscreen = useFullscreen();
   const [language, setLanguage] = useState(() => readSavedLanguage(DEFAULT_LANGUAGE));
+  const { data, update, hasFolder, chooseFolder } = useDataFile();
+  // The game reads the saved setup once, when it starts. Later, the latest data is in the ref: the game changes it.
+  // This effect comes before the effect that starts the game: React runs them in this order.
+  const latest = useRef(data);
+  useEffect(() => {
+    latest.current = data;
+  }, [data]);
   // With `?hide_ui=true`, the field shows only the location: no screens, menus and cockpit on top.
   const [hideUi] = useState(() => readOptions(window.location.search).hideUi === true);
   const texts = TEXTS[language];
@@ -35,6 +44,7 @@ export function GameStage({ viewFactory }: { viewFactory: ViewFactory }) {
       container.current,
       readOptions(window.location.search),
       viewFactory.create,
+      latest.current.setup,
     );
     setGame(created);
     return () => {
@@ -42,6 +52,22 @@ export function GameStage({ viewFactory }: { viewFactory: ViewFactory }) {
       setGame(null);
     };
   }, [viewFactory]);
+
+  // The data file keeps the choices of the setup and the records (an external system). Without a folder, `update`
+  // does nothing. Only a real change goes to the store: the game tells its listeners of each picture.
+  useEffect(() => {
+    if (game === null) return;
+    let screen = game.info().screen;
+    return game.subscribe(() => {
+      const info = game.info();
+      const setup = setupOf(info);
+      const { records } = latest.current;
+      const next = recordsAfter(records, screen, info.screen, info.hud.score);
+      screen = info.screen;
+      if (sameSetup(latest.current.setup, setup) && next === records) return;
+      update((current) => ({ ...current, setup, records: next }));
+    });
+  }, [game, update]);
 
   if (!supported) {
     return (
@@ -78,6 +104,7 @@ export function GameStage({ viewFactory }: { viewFactory: ViewFactory }) {
               fullscreen={fullscreen}
               language={language}
               onLanguageChange={changeLanguage}
+              saveGame={{ saved: hasFolder, records: data.records, onChoose: chooseFolder }}
             />
           </TextsContext>
         )}

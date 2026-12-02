@@ -3,6 +3,14 @@
 Short records of why we chose a tool or a pattern. Newest first.
 Read the related entry before you change a decision. Add an entry for each new decision.
 
+## 2026-12-02: A game saves in the data folder, but plays without it (bugfight, core)
+
+- **Context:** `bugfight` becomes a stateful app: it keeps the setup of the last game (the round, the location, the weapons, the color of Seven) and records, and later the progress of the campaign. A normal stateful app shows "Wo sollen deine Daten liegen?" before its content. A game must start at once. The optional folder of the launcher (`folderOptional`) shows a card above the app: above the field, it makes the field of the game smaller until the person picks a storage.
+- **Decision:** `bugfight` uses `folderOptional: true` with the new option `folderPrompt: "app"`. Without a picked storage, the store shows no card: the game shows its settings row "Save game" ("Spielstand") with the button "Choose storage", and the button calls the new `chooseFolder()` of `useDataFile()`. It opens the dialog "Speicherort wählen" of the store. Without a folder, the game plays and saves nothing. When the browser lost the access to a picked folder, the card still shows: the person chose to save.
+- **Decision:** One save game for each data folder. The data file starts at schema version 1 with the setup and the records. The campaign adds its fields later.
+- **Decision:** The round of the game (`content/rounds.ts`) is now a zod schema: the data file checks a saved round with it, and the types of the round come from it.
+- **Rejected:** The card above the field (the field gets smaller). A folder that the game needs before it starts (a game must start at once). `localStorage` for the setup (the rules of the repository).
+
 ## 2026-11-29: English and German in one app (bugfight, core)
 
 - **Context:** The user wants `bugfight` in English and German, with a switch in the menu and English as the default. Until now, all UI text was German (`AGENTS.md`). The rule "never use `localStorage`" stops an app from remembering the choice itself.

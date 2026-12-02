@@ -113,7 +113,7 @@ For example Google Drive:
 - A click on the folder and file name in the status line (for example "Pocket Apps Daten / app-ideen/app-ideen.json") shows the raw data. The store reads the file again from the data folder. A dialog shows the JSON text with indents and colors. The user can only read it. If the file does not exist yet, is not JSON or cannot be read, the dialog says so. If a change was not saved at the time of the click, the dialog says that the change is not in the file yet. A broken file has the button "Rohdaten ansehen" in its error message. If the browser lost the access to the folder, the click asks for it again: for a local folder in a Chrome window, for a cloud storage with the login of the provider.
 - The button "Speicherort wechseln" in the status line ("Wechseln" on a phone) opens the dialog "Speicherort wählen" with the same choice. It works only when all changes are saved. After the change, the app loads the file of the new storage. The new storage is then the storage of all apps. Other open tabs keep the old storage until they load again. A pick of a local folder forgets the logins of all cloud storages. A pick of a cloud storage keeps the earlier choice until the login works. Then the logins of the other cloud storages go away.
 
-## Optional folder (only for the launcher)
+## Optional folder (the launcher and bugfight)
 
 `createDataFileStore(schema, { app, folderOptional: true })` makes the folder optional. A normal stateful app does not use it.
 
@@ -121,6 +121,7 @@ For example Google Drive:
 - Without a folder, `useDataFile()` gives `initial()` as `data`, and `update` does nothing. `hasFolder` is `false`. Hide the actions that change data.
 - If the file is broken (for example not JSON), the app shows the error above its content and works as without a folder.
 - With a folder, the store works as in a normal stateful app. `hasFolder` is `true`.
+- `folderPrompt: "app"` (bugfight): no card while the person has picked no storage yet. The app offers the storage itself, for example in its menu: `chooseFolder()` of `useDataFile()` opens the dialog "Speicherort wählen". The card still shows when the browser lost the access to a picked folder. `chooseFolder()` also works with a folder: it opens the same dialog to change the storage. See "A game saves in the data folder, but plays without it" in `docs/decisions.md`.
 
 ## How a migration runs
 

@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { releaseUrl, test } from "./helpers.ts";
+import { readDataFile, releaseUrl, test, withDataFolder } from "./helpers.ts";
 
 // CI computers have no GPU. SwiftShader gives Chromium WebGL in software.
 test.use({ launchOptions: { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } });
@@ -7,6 +7,33 @@ test.use({ launchOptions: { args: ["--use-angle=swiftshader", "--enable-unsafe-s
 test.describe("bugfight", () => {
   // Each test draws a game with WebGL in software. Two games at the same time are too much for a CI computer.
   test.describe.configure({ mode: "serial" });
+
+  test("saves the setup in the data folder from the settings, and shows it again after a reload", async ({
+    page,
+    pageErrors,
+  }) => {
+    await withDataFolder(page);
+    await page.goto(releaseUrl("bugfight.html"));
+    // Without a folder, the game plays: no card above the field asks for the storage.
+    await page.getByRole("button", { name: "Settings" }).click();
+    await expect(page.getByText("Not saved. Choose where your data lives.")).toBeVisible();
+    await page.getByRole("button", { name: "Choose storage" }).click();
+    await page.getByRole("button", { name: "Ordner wählen …" }).click();
+
+    // With the folder, the game starts again. The choice of the location goes into the data file.
+    await page.getByRole("button", { name: "Start" }).click();
+    await page.getByRole("radio", { name: "Cave" }).click();
+    await expect(page.getByRole("status")).toHaveText("Gespeichert");
+    const file = JSON.parse((await readDataFile(page, "bugfight/bugfight.json")) ?? "") as {
+      data: { setup: { scene: string } };
+    };
+    expect(file.data.setup.scene).toBe("cave");
+
+    await page.reload();
+    await page.getByRole("button", { name: "Start" }).click();
+    await expect(page.getByRole("radio", { name: "Cave" })).toBeChecked();
+    expect(pageErrors).toEqual([]);
+  });
 
   test("starts a game, uses the burning glass and the gas, pauses and goes back to the title", async ({
     page,

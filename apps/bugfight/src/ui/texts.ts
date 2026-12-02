@@ -102,6 +102,14 @@ const ENGLISH = {
   /** The settings: the label over the way to the figures, and what the figures show. */
   extras: "Extras",
   figuresInfo: "Each figure of the game in 3D, with its motions.",
+  /** The settings: the save game in the data folder, and the records. */
+  saveGame: "Save game",
+  saved: "Saved in your data folder.",
+  notSaved: "Not saved. Choose where your data lives.",
+  chooseStorage: "Choose storage",
+  changeStorage: "Change storage",
+  records: (games: number, wins: number, pollen: number) =>
+    `${String(games)} games, ${String(wins)} won, best: ${String(pollen)} pollen`,
   /** The settings: the choice of the color of Seven. */
   sevenColor: "Ladybug",
   sevenColorNames: {
@@ -389,6 +397,13 @@ const GERMAN: Texts = {
   frontView: "Vorderansicht",
   extras: "Extras",
   figuresInfo: "Jede Figur des Spiels in 3D, mit ihren Bewegungen.",
+  saveGame: "Spielstand",
+  saved: "Gespeichert in deinem Datenordner.",
+  notSaved: "Nicht gespeichert. Wähle, wo deine Daten liegen.",
+  chooseStorage: "Speicherort wählen",
+  changeStorage: "Speicherort wechseln",
+  records: (games: number, wins: number, pollen: number) =>
+    `${String(games)} Spiele, ${String(wins)} gewonnen, Bestwert: ${String(pollen)} Pollen`,
   sevenColor: "Marienkäfer",
   sevenColorNames: {
     red: "Rot",
