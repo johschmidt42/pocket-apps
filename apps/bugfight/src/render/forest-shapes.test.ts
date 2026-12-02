@@ -7,6 +7,9 @@ import {
   BOLETE,
   CONE,
   coneScales,
+  domeLight,
+  FOREST_FERN,
+  FOREST_GRASS,
   FOREST_MOSS,
   FOREST_TILE,
   forestTrails,
@@ -14,7 +17,11 @@ import {
   leavesFree,
   LOG,
   MOUND,
+  MOUND_HOLES,
+  moundTrails,
   NEEDLE_TONES,
+  SEEDLING,
+  SORREL,
   SOIL,
   SUN,
   sunAt,
@@ -39,6 +46,10 @@ describe("the colors of the forest floor", () => {
       BERRY,
       BOLETE,
       SUN,
+      FOREST_FERN,
+      FOREST_GRASS,
+      SORREL,
+      SEEDLING,
     ]) {
       expect(looksPink(tone)).toBe(false);
       expect(looksGolden(tone)).toBe(false);
@@ -135,5 +146,26 @@ describe("a pine cone", () => {
     );
     const tip = Math.max(...scales.filter((one) => one.center.x > 16).map((one) => one.size));
     expect(middle).toBeGreaterThan(tip);
+  });
+});
+
+describe("the mound of the wood ants", () => {
+  it("is lit as a dome: light at the top left, dark at the bottom right, nothing out of its outline", () => {
+    expect(domeLight(-0.5, -0.55)).toBeGreaterThan(domeLight(0, 0));
+    expect(domeLight(0, 0)).toBeGreaterThan(domeLight(0.6, 0.6));
+    expect(domeLight(0.7, 0.7)).toBeLessThan(0.2);
+    expect(domeLight(1, 1)).toBe(0);
+  });
+
+  it("has its entrances on the mound, and ants that walk from one entrance into another", () => {
+    for (const hole of MOUND_HOLES) expect(Math.hypot(hole.x, hole.y)).toBeLessThan(0.8);
+    const trails = moundTrails(cosmeticRandom(4));
+    expect(trails.length).toBe(MOUND_HOLES.length);
+    for (const trail of trails) {
+      expect(trail.holes).toHaveLength(2);
+      for (const point of trail.loop) {
+        expect(far(point, MOUND.center)).toBeLessThan(MOUND.radius);
+      }
+    }
   });
 });

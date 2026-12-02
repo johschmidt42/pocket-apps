@@ -10,15 +10,22 @@ import {
   FOREST_MOSS,
   FOREST_TILE,
   forestTrails,
+  domeLight,
   leavesFree,
   LOG,
   MOUND,
+  MOUND_HOLES,
+  moundTrails,
   NEEDLE_TONES,
   SOIL,
   SUN,
   sunAt,
   sunFlecks,
   WOOD,
+  FOREST_FERN,
+  FOREST_GRASS,
+  SEEDLING,
+  SORREL,
   type Fleck,
 } from "./forest-shapes.ts";
 import type { SceneLights } from "./lights.ts";
@@ -38,6 +45,7 @@ import {
   stroke,
   traceBlob,
   traceLeaf,
+  traceLine,
   traceOval,
   WIDTH,
   type Painting,
@@ -55,6 +63,13 @@ import {
   wrapShifts,
   type Point,
 } from "./paint-shapes.ts";
+import {
+  paintFern,
+  paintGrassTuft,
+  paintMossCushion,
+  paintSeedling,
+  paintWoodSorrel,
+} from "./plant-brushes.ts";
 import type { SceneArt } from "./scene-art.ts";
 import { placeWorkers, type Workers } from "./workers.ts";
 
@@ -83,7 +98,10 @@ function flecksOf(): Fleck[] {
 
 /** The wood ants that walk on their trails from the mound and back. */
 function workersOf(): Workers {
-  const trails = forestTrails(cosmeticRandom(TRAIL_SEED));
+  const trails = [
+    ...forestTrails(cosmeticRandom(TRAIL_SEED)),
+    ...moundTrails(cosmeticRandom(TRAIL_SEED + 2)),
+  ];
   return { tile: TILE, trails, workers: placeWorkers(cosmeticRandom(TRAIL_SEED + 1), trails) };
 }
 
@@ -190,12 +208,12 @@ function paintFloor(random: () => number): Painting {
     fillStrokes(sheet, list, toneColor(NEEDLE_TONES[index] ?? SOIL, 0, 0.9));
   });
   // Cushions of moss in the shade.
-  for (let found = 0, tries = 0; found < 26 && tries < 300; tries++) {
+  for (let found = 0, tries = 0; found < 48 && tries < 500; tries++) {
     const center = { x: between(random, 100, WIDTH - 100), y: random() * tile };
     if (sunAt(center, flecks, tile) > 0.2) continue;
     found += 1;
     const tone = pick(random, FOREST_MOSS, SOIL);
-    const size = between(random, 26, 70);
+    const size = between(random, 40, 110);
     const shape = blob(random, center, size, 0.35, 9, between(random, 0.6, 1), random() * FULL);
     fill(context, toneColor(tone, -4, 0.55), () => {
       for (const shift of wrapShifts(center.y, size * 1.3, tile)) traceBlob(context, shape, shift);
@@ -285,45 +303,118 @@ function paintLog(
       }
     });
   }
-  // The bark fell off here: the pale wood with the galleries of the bark beetles.
-  const bare = blob(random, { x: length * 0.55, y: -radius * 0.25 }, radius * 1.4, 0.25, 9, 0.5);
-  fill(context, toneColor(WOOD, 0), () => {
-    traceBlob(context, bare, 0);
+  // The bark fell off here. The edge of the bark is torn, and the bark is thick: its lip casts a shade on the wood at
+  // the top left, and catches the light at its bottom right. The wood is round as the trunk, weathered gray brown,
+  // with a fine grain along the trunk, and the bark beetles left their galleries in it: grooves along the grain with
+  // the galleries of the larvae out to the sides, each ending in a small chamber.
+  const mother = { x: length * 0.55, y: -radius * 0.2 };
+  const bare: Point[] = Array.from({ length: 26 }, (_, index) => {
+    const angle = (index / 26) * FULL;
+    const torn = between(random, 0.78, 1.08);
+    return {
+      x: mother.x + Math.cos(angle) * radius * 1.7 * torn,
+      y: mother.y + Math.sin(angle) * radius * 0.72 * torn,
+    };
+  });
+  const wood = context.createLinearGradient(0, -radius, 0, radius);
+  wood.addColorStop(0, toneColor(WOOD, 12));
+  wood.addColorStop(0.45, toneColor(WOOD, 0));
+  wood.addColorStop(1, toneColor(WOOD, -20));
+  fill(context, wood, () => {
+    traceLine(context, bare, 0, true);
   });
   context.save();
   context.beginPath();
-  traceBlob(context, bare, 0);
+  traceLine(context, bare, 0, true);
   context.clip();
-  const mother = { x: length * 0.55, y: -radius * 0.25 };
-  stroke(context, toneColor(BARK, -10, 0.9), 3, () => {
-    context.moveTo(mother.x - radius * 1.1, mother.y);
-    context.lineTo(mother.x + radius * 1.1, mother.y + 2);
-  });
-  stroke(context, toneColor(BARK, -6, 0.75), 1.3, () => {
-    for (let gallery = 0; gallery < 18; gallery++) {
-      const x = mother.x - radius + (gallery / 17) * radius * 2;
-      for (const side of [-1, 1]) {
-        context.moveTo(x, mother.y);
-        let at = { x, y: mother.y };
-        for (let step = 0; step < 5; step++) {
-          at = { x: at.x + between(random, -3, 3), y: at.y + side * between(random, 4, 7) };
-          context.lineTo(at.x, at.y);
-        }
-      }
+  stroke(context, toneColor(WOOD, -12, 0.3), 0.8, () => {
+    for (let line = 0; line < 14; line++) {
+      const y = mother.y - radius * 0.8 + (line / 13) * radius * 1.6;
+      context.moveTo(mother.x - radius * 2, y);
+      context.bezierCurveTo(
+        mother.x - radius * 0.6,
+        y + between(random, -3, 3),
+        mother.x + radius * 0.6,
+        y + between(random, -3, 3),
+        mother.x + radius * 2,
+        y,
+      );
     }
   });
-  // The wood is round too: dark at the bottom edge of the bare part.
-  fill(
-    context,
-    glow(context, { x: mother.x, y: radius * 0.9 }, 0, radius * 1.3, [
-      hsl(24, 30, 6, 0.5),
-      hsl(24, 30, 6, 0),
-    ]),
-    () => {
-      traceBlob(context, bare, 0);
-    },
-  );
+  // The mother gallery along the grain, and the galleries of the larvae out to its two sides: at their own places,
+  // each wavy, of its own length, and wider to its end, where the larva became a beetle in a small chamber.
+  const motherGallery = [
+    { x: mother.x - radius * 1.05, y: mother.y + between(random, -2, 2) },
+    { x: mother.x, y: mother.y + between(random, -3, 3) },
+    { x: mother.x + radius * 1.05, y: mother.y + between(random, -2, 2) },
+  ];
+  const larvae: { path: Point[]; widths: number[] }[] = [];
+  for (const side of [-1, 1]) {
+    let x = mother.x - radius * 0.95;
+    while (x < mother.x + radius * 0.95) {
+      x += between(random, 6, 14);
+      const path: Point[] = [{ x, y: mother.y }];
+      const widths: number[] = [];
+      let at = { x, y: mother.y };
+      // Out from the middle, the galleries lean to the near end of the bare part.
+      let heading = (side * Math.PI) / 2 + (x - mother.x) / (radius * 3);
+      const steps = 3 + Math.floor(random() * 4);
+      for (let step = 0; step < steps; step++) {
+        heading += between(random, -0.35, 0.35);
+        at = away(at, heading, between(random, 4, 7));
+        path.push(at);
+        widths.push(0.9 + (step / steps) * 1.6);
+      }
+      larvae.push({ path, widths });
+    }
+  }
+  // A groove: a dark furrow, and a thin light edge at its bottom right, where the light falls into it.
+  const groove = (path: Point[], width: number) => {
+    stroke(context, toneColor(WOOD, 10, 0.45), width * 0.7, () => {
+      traceLine(
+        context,
+        path.map((point) => ({ x: point.x + 0.8, y: point.y + 1 })),
+        0,
+      );
+    });
+    stroke(context, hsl(24, 28, 14, 0.85), width, () => {
+      traceLine(context, path, 0);
+    });
+  };
+  for (const { path, widths } of larvae) {
+    path.slice(1).forEach((point, index) => {
+      groove([path[index] ?? point, point], widths[index] ?? 1);
+    });
+    const end = path.at(-1);
+    if (end !== undefined) {
+      fill(context, hsl(24, 28, 12, 0.8), () => {
+        traceOval(context, end, between(random, 1.6, 2.4), between(random, 1.2, 1.8), random(), 0);
+      });
+    }
+  }
+  groove(motherGallery, 2.6);
+  // The shade of the lip of the bark on the wood, along the top left of the bare part.
+  stroke(context, hsl(24, 30, 6, 0.5), 7, () => {
+    traceLine(
+      context,
+      bare.map((point) => ({ x: point.x + 3, y: point.y + 3.5 })),
+      0,
+      true,
+    );
+  });
   context.restore();
+  // The lip of the bark: lit at the bottom right of the hole, dark at its top left.
+  stroke(context, toneColor(BARK, 16, 0.45), 1.4, () => {
+    traceLine(
+      context,
+      bare.map((point) => ({ x: point.x + 0.6, y: point.y + 0.8 })),
+      0,
+      true,
+    );
+  });
+  stroke(context, toneColor(BARK, -14, 0.8), 1.2, () => {
+    traceLine(context, bare, 0, true);
+  });
   // Moss on the top of the trunk.
   for (let patch = 0; patch < 5; patch++) {
     const center = {
@@ -354,73 +445,86 @@ function paintLog(
 }
 
 /**
- * Paints the mound of the wood ants in its own units: a large dome with volume, a skin of needles and small twigs that
- * lie toward its top, and the dark holes of its entrances.
+ * Paints the mound of the wood ants in its own units: a heap of needles and small twigs with the shape of a dome. Each
+ * needle gets the light of its place on the dome (`domeLight`): light at the top left, dark at the bottom right. On the
+ * slopes, the needles lie down the slope. The edge is not smooth: needles spill onto the ground. The mound casts a
+ * wide soft shade to the bottom right, and its entrances are dark holes. The ants that swarm on it are walkers (see
+ * `moundTrails`).
  */
 function paintMound(context: CanvasRenderingContext2D, random: () => number, radius: number): void {
-  const shape = blob(random, { x: 0, y: 0 }, radius, 0.08, 14, 0.92);
-  paintLump(context, shape, radius, NEEDLE_TONES[1] ?? SOIL, 0.3);
-  context.save();
-  context.beginPath();
-  traceBlob(context, shape, 0);
-  context.clip();
-  NEEDLE_TONES.forEach((tone, index) => {
-    stroke(context, toneColor(tone, index * 2, 0.75), 1.6, () => {
-      for (let needle = 0; needle < 900; needle++) {
-        const at = away({ x: 0, y: 0 }, random() * FULL, radius * Math.sqrt(random()));
-        // Toward the top of the dome, the needles lie in all directions; at its foot, they point down the slope.
-        const slope = Math.atan2(at.y, at.x) + between(random, -0.9, 0.9);
-        const along = Math.hypot(at.x, at.y) / radius > 0.5 ? slope : random() * FULL;
-        const to = away(at, along, between(random, 8, 16));
-        context.moveTo(at.x, at.y);
-        context.lineTo(to.x, to.y);
-      }
-    });
-  });
-  // The light of the dome again over the needles: they lie on a round shape.
+  // The shade of the heap on the floor.
   fill(
     context,
-    glow(context, { x: -radius * 0.4, y: -radius * 0.45 }, 0, radius * 1.3, [
-      hsl(36, 30, 70, 0.22),
-      hsl(36, 30, 70, 0),
-    ]),
-    () => {
-      traceBlob(context, shape, 0);
-    },
-  );
-  fill(
-    context,
-    glow(context, { x: radius * 0.55, y: radius * 0.6 }, 0, radius * 1.2, [
-      hsl(24, 30, 3, 0.55),
+    glow(context, { x: radius * 0.3, y: radius * 0.36 }, 0, radius * 1.35, [
+      hsl(24, 30, 3, 0.7),
+      hsl(24, 30, 3, 0.4),
       hsl(24, 30, 3, 0),
     ]),
     () => {
-      traceBlob(context, shape, 0);
+      traceOval(context, { x: radius * 0.3, y: radius * 0.36 }, radius * 1.35, radius * 1.35, 0, 0);
     },
   );
-  context.restore();
-  // Needles and small twigs that stand out over the edge of the dome: it has no smooth outline.
-  NEEDLE_TONES.forEach((tone, index) => {
-    stroke(context, toneColor(tone, index * 2, 0.8), 1.5, () => {
-      for (let needle = 0; needle < 160; needle++) {
-        const angle = random() * FULL;
-        const at = away({ x: 0, y: 0 }, angle, radius * between(random, 0.9, 1.02));
-        const to = away(at, angle + between(random, -0.8, 0.8), between(random, 6, 14));
-        context.moveTo(at.x, at.y);
+  // The body of the heap under the needles, lit as a dome: no black shows between the needles.
+  const body = blob(random, { x: 0, y: 0 }, radius * 0.98, 0.06, 18, 0.95);
+  fill(
+    context,
+    glow(context, { x: -radius * 0.4, y: -radius * 0.45 }, 0, radius * 1.6, [
+      hsl(32, 32, 38),
+      hsl(28, 28, 22),
+      hsl(22, 26, 9),
+    ]),
+    () => {
+      traceBlob(context, body, 0);
+    },
+  );
+  // The needles, from the shade to the light, so that the light needles lie on top.
+  const steps = 7;
+  const groups: { from: Point; to: Point }[][] = Array.from({ length: steps }, () => []);
+  for (let needle = 0; needle < 11000; needle++) {
+    const reach = Math.sqrt(random()) * 1.03;
+    const angle = random() * FULL;
+    const at = { x: Math.cos(angle) * reach * radius, y: Math.sin(angle) * reach * radius };
+    const u = Math.min(reach, 0.999) * Math.cos(angle);
+    const v = Math.min(reach, 0.999) * Math.sin(angle);
+    const light = reach > 1 ? 0.15 : domeLight(u, v);
+    // On the slopes, the needles lie down the slope; near the top, in all directions.
+    const along = reach > 0.45 ? angle + between(random, -0.6, 0.6) : random() * FULL;
+    const length = between(random, 5, 9);
+    const group = Math.min(Math.floor(light * 0.92 * steps + random() * 0.08 * steps), steps - 1);
+    groups[group]?.push({ from: at, to: away(at, along, length) });
+  }
+  groups.forEach((list, index) => {
+    const part = index / (steps - 1);
+    stroke(context, hsl(24 + 10 * part, 24 + 12 * part, 9 + 42 * part), 1.2, () => {
+      for (const { from, to } of list) {
+        context.moveTo(from.x, from.y);
         context.lineTo(to.x, to.y);
       }
     });
   });
-  fill(context, hsl(20, 30, 4, 0.85), () => {
-    for (let hole = 0; hole < 5; hole++) {
-      const at = away(
-        { x: 0, y: 0 },
-        (hole / 9) * FULL + between(random, -0.2, 0.2),
-        radius * between(random, 0.82, 0.95),
-      );
-      traceOval(context, at, between(random, 3, 5), between(random, 2, 3.5), random(), 0);
-    }
-  });
+  // Small twigs on the heap, lit on their top.
+  for (let twig = 0; twig < 26; twig++) {
+    const reach = Math.sqrt(random()) * 0.9;
+    const angle = random() * FULL;
+    const at = { x: Math.cos(angle) * reach * radius, y: Math.sin(angle) * reach * radius };
+    const light = domeLight(at.x / radius, at.y / radius);
+    const end = away(at, random() * FULL, between(random, 14, 28));
+    stroke(context, hsl(24, 24, 8 + 12 * light), 3, () => {
+      context.moveTo(at.x, at.y);
+      context.lineTo(end.x, end.y);
+    });
+    stroke(context, hsl(30, 22, 22 + 26 * light, 0.7), 1, () => {
+      context.moveTo(at.x - 0.8, at.y - 1);
+      context.lineTo(end.x - 0.8, end.y - 1);
+    });
+  }
+  // The entrances.
+  for (const hole of MOUND_HOLES) {
+    const at = { x: hole.x * radius, y: hole.y * radius };
+    fill(context, hsl(20, 30, 4, 0.95), () => {
+      traceOval(context, at, between(random, 5, 7), between(random, 3.5, 5), random(), 0);
+    });
+  }
 }
 
 /**
@@ -536,19 +640,83 @@ function paintCone(context: CanvasRenderingContext2D, random: () => number): voi
   });
 }
 
-/** Paints one or two boletes from above: thick brown caps with volume and a pale rim. */
+/**
+ * Paints one bolete, a little from the side as it leans: the thick pale stem below, the olive yellow pores under the
+ * edge of the cap, and the brown cap with volume and fine specks. `size` is the radius of the cap.
+ */
+function paintBolete(context: CanvasRenderingContext2D, random: () => number, size: number): void {
+  const stem = { x: size * 0.15, y: size * 0.7 };
+  // The shade on the floor, and the stem: wide at its foot, lit at its left.
+  fill(context, hsl(24, 30, 3, 0.45), () => {
+    traceOval(context, { x: size * 0.4, y: size * 1.05 }, size * 1.1, size * 0.55, 0, 0);
+  });
+  fill(
+    context,
+    glow(context, { x: stem.x - size * 0.25, y: stem.y }, 0, size * 0.8, [
+      hsl(40, 22, 74),
+      hsl(36, 20, 58),
+      hsl(32, 18, 42),
+    ]),
+    () => {
+      context.moveTo(stem.x - size * 0.42, stem.y - size * 0.4);
+      context.quadraticCurveTo(
+        stem.x - size * 0.62,
+        stem.y + size * 0.35,
+        stem.x - size * 0.35,
+        stem.y + size * 0.62,
+      );
+      context.lineTo(stem.x + size * 0.38, stem.y + size * 0.62);
+      context.quadraticCurveTo(
+        stem.x + size * 0.62,
+        stem.y + size * 0.35,
+        stem.x + size * 0.42,
+        stem.y - size * 0.4,
+      );
+      context.closePath();
+    },
+  );
+  // The fine net on the top of the stem.
+  stroke(context, hsl(32, 18, 48, 0.5), 0.6, () => {
+    for (let line = 0; line < 5; line++) {
+      const y = stem.y - size * 0.25 + line * size * 0.12;
+      context.moveTo(stem.x - size * 0.3, y);
+      context.lineTo(stem.x + size * 0.3, y + size * 0.05);
+    }
+  });
+  // The pores under the cap: an olive yellow band at its lower edge.
+  fill(context, hsl(58, 30, 46), () => {
+    traceOval(context, { x: 0, y: size * 0.12 }, size * 1.02, size * 0.82, 0, 0);
+  });
+  // The cap.
+  const cap = blob(random, { x: 0, y: -size * 0.08 }, size, 0.04, 12, 0.86);
+  context.save();
+  paintLump(context, cap, size, BOLETE, 0.4);
+  context.beginPath();
+  traceBlob(context, cap, 0);
+  context.clip();
+  fill(context, toneColor(BOLETE, -8, 0.35), () => {
+    for (let speck = 0; speck < size * 1.5; speck++) {
+      const at = away({ x: 0, y: 0 }, random() * FULL, size * Math.sqrt(random()));
+      traceOval(context, at, between(random, 0.6, 1.4), between(random, 0.5, 1.1), random(), 0);
+    }
+  });
+  context.restore();
+}
+
+/** Paints one to three boletes that grow together, the large one in the middle, each leaning a little. */
 function paintBoletes(context: CanvasRenderingContext2D, random: () => number): void {
-  const caps = random() < 0.5 ? 1 : 2;
-  for (let index = 0; index < caps; index++) {
-    const at =
-      index === 0 ? { x: 0, y: 0 } : { x: between(random, 14, 22), y: between(random, 6, 14) };
-    const size = index === 0 ? between(random, 14, 20) : between(random, 8, 12);
+  const count = 1 + Math.floor(random() * 3);
+  const places = [
+    { x: 0, y: 0, size: between(random, 15, 20) },
+    { x: between(random, -26, -18), y: between(random, -6, 8), size: between(random, 8, 12) },
+    { x: between(random, 18, 26), y: between(random, 4, 14), size: between(random, 9, 13) },
+  ].slice(0, count);
+  // The far boletes first: the near ones lie over them.
+  for (const { x, y, size } of places.toSorted((one, two) => one.y - two.y)) {
     context.save();
-    context.translate(at.x, at.y);
-    paintLump(context, blob(random, { x: 0, y: 0 }, size, 0.05, 10, 0.92), size, BOLETE, 0.3);
-    stroke(context, toneColor(BOLETE, 22, 0.4), 1.2, () => {
-      traceOval(context, { x: 0, y: 0 }, size * 0.9, size * 0.85, 0, 0);
-    });
+    context.translate(x, y);
+    context.rotate(between(random, -0.25, 0.25));
+    paintBolete(context, random, size);
     context.restore();
   }
 }
@@ -572,6 +740,35 @@ function paintThings(random: () => number): Painting {
   drawTurned(sheet, random, MOUND.center, 0, MOUND.radius * 1.3, (inner, own) => {
     paintMound(inner, own, MOUND.radius);
   });
+  // The green of the floor: ferns, wood sorrel, cushions of moss, tufts of grass and young pines. The floor of a forest
+  // is not only brown.
+  const green = (
+    count: number,
+    reach: number,
+    paint: (inner: CanvasRenderingContext2D, own: () => number, sun: number) => void,
+  ) => {
+    for (const at of freePlaces(random, count, reach, 60)) {
+      const sun = sunAt(at, flecks, TILE);
+      drawTurned(sheet, random, at, random() * FULL, reach * 1.2, (inner, own) => {
+        paint(inner, own, sun);
+      });
+    }
+  };
+  green(24, 130, (inner, own, sun) => {
+    paintFern(inner, own, FOREST_FERN, sun, between(own, 1.6, 2.4));
+  });
+  green(34, 50, (inner, own, sun) => {
+    paintWoodSorrel(inner, own, SORREL, sun);
+  });
+  green(40, 46, (inner, own, sun) => {
+    paintMossCushion(inner, own, between(own, 18, 40), sun, FOREST_MOSS);
+  });
+  green(40, 44, (inner, own, sun) => {
+    paintGrassTuft(inner, own, FOREST_GRASS, sun);
+  });
+  green(10, 16, (inner, own) => {
+    paintSeedling(inner, own, SEEDLING);
+  });
   for (const at of freePlaces(random, 22, 50, 120)) {
     const sun = sunAt(at, flecks, TILE);
     drawTurned(sheet, random, at, random() * FULL, 60, (inner, own) => {
@@ -583,8 +780,8 @@ function paintThings(random: () => number): Painting {
       paintCone(inner, own);
     });
   }
-  for (const at of freePlaces(random, 7, 30, 120)) {
-    drawTurned(sheet, random, at, 0, 40, (inner, own) => {
+  for (const at of freePlaces(random, 9, 34, 120)) {
+    drawTurned(sheet, random, at, 0, 52, (inner, own) => {
       paintBoletes(inner, own);
     });
   }

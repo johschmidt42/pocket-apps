@@ -1,6 +1,7 @@
 import { Color } from "three";
 import { root } from "./antnest-shapes.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
+import { paintFern, paintMossCushion } from "./plant-brushes.ts";
 import {
   CAVE_TILE,
   caveSpiders,
@@ -626,55 +627,6 @@ function paintMushrooms(context: CanvasRenderingContext2D, random: () => number)
   }
 }
 
-/**
- * Paints a young fern that grows toward the light, from above: three to five fronds of different lengths that arch
- * out from one middle and bend to their tips. Each frond has many small leaflets in pairs, a little apart along it,
- * that get smaller to its tip; the leaflets of the far side are a little darker. One young frond is still rolled up.
- * Its middle is at (0, 0).
- */
-function paintFern(context: CanvasRenderingContext2D, random: () => number, light: number): void {
-  const fronds = 3 + Math.floor(random() * 3);
-  const start = random() * FULL;
-  for (let index = 0; index < fronds; index++) {
-    const angle = start + (index / fronds) * FULL + between(random, -0.5, 0.5);
-    const length = between(random, 26, 60);
-    const bend = between(random, 0.4, 0.9) * (random() < 0.5 ? -1 : 1);
-    const steps = 14;
-    let place = { x: 0, y: 0 };
-    let heading = angle;
-    const tone = {
-      ...FERN,
-      lightness: FERN.lightness + 5 * light + between(random, -2, 2),
-      saturation: FERN.saturation + between(random, -4, 2),
-    };
-    const points = [place];
-    for (let step = 1; step <= steps; step++) {
-      heading += bend / steps;
-      place = away(place, heading, length / steps);
-      points.push(place);
-    }
-    points.slice(2).forEach((point, index) => {
-      const part = (index + 2) / steps;
-      const before = points[index + 1] ?? point;
-      const along = Math.atan2(point.y - before.y, point.x - before.x);
-      const size = (1 - part) * 8 + 1.6;
-      for (const side of [-1, 1]) {
-        const shape = leaf(point, along + side * 0.95, size, size * 0.4, side * 1.2);
-        fill(context, toneColor(tone, side * bend > 0 ? -4 : 2, 0.95), () => {
-          traceLeaf(context, shape, 0);
-        });
-      }
-    });
-    stroke(context, toneColor(tone, -6), 1.3, () => {
-      traceLine(context, points, 0);
-    });
-  }
-  // A rolled-up young frond near the middle.
-  stroke(context, toneColor(FERN, -2 + 5 * light), 2.2, () => {
-    context.arc(3, 2, 4, 0, 1.6 * Math.PI);
-  });
-}
-
 /** Paints a root that runs over the floor from a wall: dark wood with a light top, half in the gravel. */
 function paintFloorRoot(sheet: Sheet, random: () => number, start: Point, angle: number): void {
   const { context, tile } = sheet;
@@ -768,54 +720,6 @@ function paintSnailShell(context: CanvasRenderingContext2D, random: () => number
   });
 }
 
-/**
- * Paints a cushion of moss, in its own units: a low lump with volume, made of many fine dots, and some thin stalks
- * with a small capsule at their tips. Moss grows where light and damp meet: at the foot of the walls in the light, and
- * at the edges of the puddles.
- */
-function paintMossCushion(
-  context: CanvasRenderingContext2D,
-  random: () => number,
-  size: number,
-  light: number,
-): void {
-  const tone = pick(random, MOSS_TONES, GRAVEL);
-  const shape = blob(
-    random,
-    { x: 0, y: 0 },
-    size,
-    0.35,
-    11,
-    between(random, 0.6, 0.95),
-    random() * FULL,
-  );
-  paintLump(context, shape, size, tone, light);
-  context.save();
-  context.beginPath();
-  traceBlob(context, shape, 0);
-  context.clip();
-  for (const [lift, count] of [
-    [-6, 2.2],
-    [6 + 6 * light, 1.6],
-  ] as const) {
-    fill(context, toneColor(tone, lift, 0.6), () => {
-      for (let dot = 0; dot < size * count * 2; dot++) {
-        const at = away({ x: 0, y: 0 }, random() * FULL, size * Math.sqrt(random()));
-        traceOval(context, at, between(random, 0.8, 1.6), between(random, 0.7, 1.3), random(), 0);
-      }
-    });
-  }
-  context.restore();
-  stroke(context, toneColor(tone, 14, 0.55), 0.6, () => {
-    for (let stalk = 0; stalk < size * 0.25; stalk++) {
-      const from = away({ x: 0, y: 0 }, random() * FULL, size * 0.6 * Math.sqrt(random()));
-      const to = away(from, between(random, -2.6, -2.2), between(random, 4, 8));
-      context.moveTo(from.x, from.y);
-      context.lineTo(to.x, to.y);
-    }
-  });
-}
-
 /** The small spiders that run alone over the floor, in dashes. */
 function spidersOf(): Workers {
   const trails = caveSpiders(cosmeticRandom(SPIDER_SEED), TILE, WALL_PHASE);
@@ -863,7 +767,7 @@ function paintThings(random: () => number): Painting {
     found += 1;
     const size = between(random, 12, 28);
     drawTurned(sheet, random, at, 0, size * 1.5, (inner, own) => {
-      paintMossCushion(inner, own, size, light);
+      paintMossCushion(inner, own, size, light, MOSS_TONES);
     });
   }
   for (const opening of OPENINGS.filter((one) => one.puddle)) {
@@ -873,7 +777,7 @@ function paintThings(random: () => number): Painting {
       const light = lightAt(at, TILE);
       const size = between(random, 9, 18);
       drawTurned(sheet, random, at, 0, size * 1.5, (inner, own) => {
-        paintMossCushion(inner, own, size, light);
+        paintMossCushion(inner, own, size, light, MOSS_TONES);
       });
     }
   }
@@ -896,7 +800,7 @@ function paintThings(random: () => number): Painting {
       );
       const light = lightAt(at, TILE);
       drawTurned(sheet, random, at, random() * FULL, 70, (inner, own) => {
-        paintFern(inner, own, light);
+        paintFern(inner, own, FERN, light, 1);
       });
     }
   }

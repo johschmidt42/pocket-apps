@@ -33,13 +33,19 @@ export const FOREST_MOSS: Tone[] = [
 
 /** The bark of the fallen trunk, the pale wood under it, and the rings at its cut end. */
 export const BARK: Tone = { hue: 22, saturation: 22, lightness: 25 };
-export const WOOD: Tone = { hue: 34, saturation: 30, lightness: 50 };
+export const WOOD: Tone = { hue: 30, saturation: 16, lightness: 40 };
 
 /** A pine cone, the leaves and berries of the bilberries, and the cap of a bolete. */
 export const CONE: Tone = { hue: 22, saturation: 34, lightness: 26 };
 export const BILBERRY_LEAF: Tone = { hue: 112, saturation: 30, lightness: 26 };
 export const BERRY: Tone = { hue: 230, saturation: 26, lightness: 20 };
 export const BOLETE: Tone = { hue: 26, saturation: 38, lightness: 30 };
+
+/** The green plants on the floor: ferns, grass, wood sorrel, and the needles of young pines. */
+export const FOREST_FERN: Tone = { hue: 100, saturation: 28, lightness: 26 };
+export const FOREST_GRASS: Tone = { hue: 82, saturation: 26, lightness: 30 };
+export const SORREL: Tone = { hue: 104, saturation: 34, lightness: 32 };
+export const SEEDLING: Tone = { hue: 120, saturation: 28, lightness: 24 };
 
 /**
  * The warm sun that comes through the roof of the leaves, always with a low opacity. Its saturation is low: a bright,
@@ -178,4 +184,73 @@ export function coneScales(
     }
   }
   return scales;
+}
+
+/**
+ * The light on a dome at the place (`u`, `v`) of its outline (-1 to 1 from its middle, x to the right and y down),
+ * from 0 (in the shade) to 1. The dome is a half ball; the light comes from the top left and from above, as the light
+ * of the figures. Out of the outline, the light is 0.
+ */
+export function domeLight(u: number, v: number): number {
+  const rest = 1 - u * u - v * v;
+  if (rest < 0) return 0;
+  const height = Math.sqrt(rest);
+  const light = { x: -0.5, y: -0.6, z: 0.62 };
+  const length = Math.hypot(light.x, light.y, light.z);
+  return Math.max((u * light.x + v * light.y + height * light.z) / length, 0);
+}
+
+/**
+ * The entrances of the mound: holes on its upper slopes, in units of its radius from its middle. The ants come out of
+ * one and go into another.
+ */
+export const MOUND_HOLES = [
+  { x: -0.35, y: -0.42 },
+  { x: 0.2, y: -0.55 },
+  { x: 0.48, y: -0.05 },
+  { x: -0.55, y: 0.12 },
+  { x: 0.05, y: 0.3 },
+  { x: -0.12, y: -0.08 },
+] as const satisfies readonly Point[];
+
+/**
+ * The ants on the mound: short trails over its surface from one entrance to another. They make the mound swarm, as a
+ * mound of wood ants does in the sun.
+ */
+export function moundTrails(random: () => number): Trail[] {
+  const { center, radius } = MOUND;
+  const at = (hole: Point): Point => ({
+    x: center.x + hole.x * radius,
+    y: center.y + hole.y * radius,
+  });
+  const [one, two, three, four, five, six] = MOUND_HOLES;
+  const pairs: [Point, Point][] = [
+    [one, two],
+    [two, three],
+    [three, five],
+    [four, six],
+    [six, one],
+    [five, four],
+  ];
+  return pairs.map(([from, to]) => {
+    const start = at(from);
+    const end = at(to);
+    const middle = away(
+      { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 },
+      Math.atan2(end.y - start.y, end.x - start.x) + Math.PI / 2,
+      between(random, -30, 30),
+    );
+    return trailAlong(smoothPath([start, middle, end], 12), {
+      gap: 6,
+      ends: "holes",
+      speed: between(random, 13, 18),
+      opacity: 1,
+      spacing: { least: 8, most: 20 },
+      carriers: 0.3,
+      load: "grain",
+      carried: "out",
+      walker: "ant",
+      gait: null,
+    });
+  });
 }
