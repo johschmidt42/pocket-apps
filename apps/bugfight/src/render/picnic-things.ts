@@ -100,67 +100,115 @@ type Filling = "cheese" | "salami" | "cucumber";
 const FILLINGS: Filling[] = ["cheese", "salami", "cucumber"];
 
 /**
- * Paints the filling that shows under the bread, along its straight bottom edge at the height `bottom`: a leaf of
- * lettuce, and cheese, slices of salami or slices of cucumber.
+ * Places along the outline of a slice of bread, `step` field units apart, each with the direction out of the slice.
+ * The outline goes through the corners, from the middle of the slice.
+ */
+function aroundSlice(corners: Point[], step: number): { at: Point; out: number }[] {
+  const places: { at: Point; out: number }[] = [];
+  corners.forEach((corner, index) => {
+    const next = corners[(index + 1) % corners.length] ?? corner;
+    const length = Math.hypot(next.x - corner.x, next.y - corner.y);
+    // The direction across the edge that points away from the middle of the slice.
+    const across = Math.atan2(next.x - corner.x, -(next.y - corner.y));
+    const middle = { x: (corner.x + next.x) / 2, y: (corner.y + next.y) / 2 };
+    const away = Math.cos(across) * middle.x + Math.sin(across) * middle.y;
+    const out = away < 0 ? across + Math.PI : across;
+    for (let along = 0; along < length; along += step) {
+      const part = along / length;
+      places.push({
+        at: { x: corner.x + (next.x - corner.x) * part, y: corner.y + (next.y - corner.y) * part },
+        out,
+      });
+    }
+  });
+  return places;
+}
+
+/**
+ * Paints the filling between the two slices of a sandwich: it shows all around the bread. A leaf of lettuce with soft
+ * waves sticks out at each edge, and over it the corners of a slice of cheese, slices of salami or slices of
+ * cucumber. `corners` is the outline of the bread.
  */
 function paintFilling(
   context: Context,
   random: () => number,
   filling: Filling,
-  bottom: number,
+  corners: Point[],
   size: number,
 ): void {
   const { lettuce, cheese, salami, cucumber, flesh } = FOOD_TONES;
-  const along = (parts: number[]) => parts.map((part) => ({ x: part * size, y: bottom }));
-  const leaf = blob(random, { x: -0.1 * size, y: bottom }, 50, 0.2, 18, 0.26);
+  // The lettuce follows the round corners of the bread: its outline goes a little inside the sharp corners.
+  const places = aroundSlice(
+    corners.map((corner) => ({ x: corner.x * 0.93, y: corner.y * 0.93 })),
+    7,
+  );
+  if (filling === "cheese") {
+    // A square slice of cheese, turned against the bread: its corners stick out under the lettuce.
+    context.save();
+    context.rotate(0.7);
+    fill(context, toneColor(cheese, 0), () => {
+      traceRounded(context, box(size * 1.3, size * 1.3), 4);
+    });
+    context.restore();
+  }
+  // Each point of the leaf is the mean of its neighbors on the outline: the leaf is round at the corners.
+  const leaf = places.map(({ out }, index) => {
+    const near = places
+      .filter((_, other) => {
+        const apart = Math.abs(other - index);
+        return Math.min(apart, places.length - apart) <= 3;
+      })
+      .map((place) => place.at);
+    const wave = between(random, 3, 8);
+    return {
+      x: near.reduce((sum, point) => sum + point.x, 0) / near.length + Math.cos(out) * wave,
+      y: near.reduce((sum, point) => sum + point.y, 0) / near.length + Math.sin(out) * wave,
+    };
+  });
   fill(context, toneColor(lettuce, 0), () => {
     traceBlob(context, leaf, 0);
   });
   stroke(context, toneColor(lettuce, 10, 0.5), 1.2, () => {
     traceBlob(context, leaf, 0);
   });
+  // A few places on the outline, far apart, where the filling sticks out.
+  const picks = [0.08, 0.42, 0.74].map((part) => Math.floor(part * places.length));
+  const spots = places.filter((_, index) => picks.includes(index));
   switch (filling) {
     case "cheese":
-      fill(context, toneColor(cheese, 0), () => {
-        const at = { x: 0.45 * size, y: bottom };
-        traceRounded(
-          context,
-          [
-            { x: at.x - 12, y: at.y - 6 },
-            { x: at.x + 16, y: at.y - 8 },
-            { x: at.x + 4, y: at.y + 14 },
-          ],
-          4,
-        );
-      });
       return;
     case "salami":
-      for (const at of along([-0.6, -0.1])) {
-        fill(context, lit(context, salami, at, 13, 5), () => {
-          traceOval(context, at, 13, 13, 0, 0);
+      for (const { at, out } of spots) {
+        const center = { x: at.x + Math.cos(out) * 3, y: at.y + Math.sin(out) * 3 };
+        fill(context, lit(context, salami, center, 13, 5), () => {
+          traceOval(context, center, 13, 13, 0, 0);
         });
         fill(context, toneColor(salami, 16, 0.5), () => {
           for (let spot = 0; spot < 6; spot++) {
-            const place = { x: at.x + between(random, -8, 8), y: at.y + between(random, -8, 8) };
+            const place = {
+              x: center.x + between(random, -8, 8),
+              y: center.y + between(random, -8, 8),
+            };
             traceOval(context, place, 1.5, 1.2, 0, 0);
           }
         });
       }
       return;
     case "cucumber":
-      for (const at of along([-0.6, -0.1, 0.45])) {
+      for (const { at, out } of spots) {
+        const center = { x: at.x + Math.cos(out) * 4, y: at.y + Math.sin(out) * 4 };
         fill(context, toneColor(cucumber, 0), () => {
-          traceOval(context, at, 11, 11, 0, 0);
+          traceOval(context, center, 11, 11, 0, 0);
         });
         fill(context, toneColor(flesh, -6), () => {
-          traceOval(context, at, 8.5, 8.5, 0, 0);
+          traceOval(context, center, 8.5, 8.5, 0, 0);
         });
         fill(context, toneColor(flesh, -16, 0.6), () => {
           for (let seed = 0; seed < 5; seed++) {
             const angle = (seed / 5) * FULL;
             traceOval(
               context,
-              { x: at.x + Math.cos(angle) * 3.5, y: at.y + Math.sin(angle) * 3.5 },
+              { x: center.x + Math.cos(angle) * 3.5, y: center.y + Math.sin(angle) * 3.5 },
               1.4,
               0.8,
               angle,
@@ -190,9 +238,8 @@ function paintSandwich(context: Context, random: () => number, nth: number): voi
         { x: between(random, -0.15, 0.15) * size, y: -size * 0.9 },
       ]
     : box(size * 1.7, size * 1.15).map((corner) => ({ x: corner.x, y: corner.y - 4 }));
-  // The filling shows under the long bottom edge.
-  const bottom = triangle ? size * 0.66 : size * 0.58 - 4;
-  paintFilling(context, random, turnOf(FILLINGS, nth, "cheese"), bottom, size);
+  // The filling shows all around the bread.
+  paintFilling(context, random, turnOf(FILLINGS, nth, "cheese"), corners, size);
   const round = triangle ? size * 0.32 : size * 0.2;
   fill(context, lit(context, crust, { x: 0, y: 0 }, size, 5), () => {
     traceRounded(context, corners, round);
@@ -498,8 +545,8 @@ function paintNapkin(context: Context, random: () => number): void {
  * Paints an eaten apple core from above: pale flesh that is narrow in its middle, the skin at its two ends, and two
  * seeds. Its middle is at (0, 0) and it lies along y.
  */
-function paintCore(context: Context): void {
-  const { apple, flesh, crust } = FOOD_TONES;
+function paintCore(context: Context, skin: Tone): void {
+  const { flesh, crust } = FOOD_TONES;
   fill(context, toneColor(flesh, 0), () => {
     context.moveTo(-7, -12);
     context.quadraticCurveTo(-2, 0, -7, 12);
@@ -514,22 +561,45 @@ function paintCore(context: Context): void {
     traceOval(context, { x: -1, y: -2 }, 1.2, 2, 0.2, 0);
     traceOval(context, { x: 1, y: 2 }, 1.2, 2, 0.2, 0);
   });
-  fill(context, toneColor(apple, -2), () => {
+  fill(context, toneColor(skin, -2), () => {
     traceOval(context, { x: 0, y: -13 }, 8.5, 4, 0, 0);
     traceOval(context, { x: 0, y: 13 }, 8.5, 4, 0, 0);
   });
 }
 
-/** Paints a green apple from above, with its stem and a leaf, and an eaten core beside it. */
-function paintApple(context: Context, random: () => number): void {
-  const { apple, crust, lettuce } = FOOD_TONES;
+/** The kinds of apples: they take turns. */
+type Apple = "green" | "red" | "yellow" | "blush";
+const APPLES: Apple[] = ["green", "red", "yellow", "blush"];
+
+/**
+ * Paints an apple from above, with its stem and a leaf, and an eaten core beside it. The apples take turns in their
+ * colors: green, red, yellow, and green with a red cheek.
+ */
+function paintApple(context: Context, random: () => number, nth: number): void {
+  const { apple, appleRed, appleYellow, crust, lettuce } = FOOD_TONES;
+  const kind = turnOf(APPLES, nth, "green");
+  const skin = kind === "red" ? appleRed : kind === "yellow" ? appleYellow : apple;
   const radius = between(random, 21, 24);
   const center = { x: -16, y: -6 };
-  fill(context, lit(context, apple, center, radius, 7), () => {
-    traceBlob(context, blob(random, center, radius, 0.05, 9, 0.95), 0);
+  const outline = blob(random, center, radius, 0.05, 9, 0.95);
+  fill(context, lit(context, skin, center, radius, 7), () => {
+    traceBlob(context, outline, 0);
   });
+  if (kind === "blush") {
+    // The red cheek where the sun shone on the apple.
+    fill(
+      context,
+      glow(context, { x: center.x + radius * 0.3, y: center.y + radius * 0.25 }, 0, radius, [
+        toneColor(appleRed, 2, 0.75),
+        toneColor(appleRed, 0, 0),
+      ]),
+      () => {
+        traceBlob(context, outline, 0);
+      },
+    );
+  }
   // Fine stripes in the skin, from the stem out.
-  stroke(context, toneColor(apple, 5, 0.25), 1.2, () => {
+  stroke(context, toneColor(skin, 5, 0.25), 1.2, () => {
     for (let index = 0; index < 9; index++) {
       const angle = random() * FULL;
       context.moveTo(center.x + Math.cos(angle) * 5, center.y + Math.sin(angle) * 5);
@@ -539,7 +609,7 @@ function paintApple(context: Context, random: () => number): void {
       );
     }
   });
-  fill(context, toneColor(apple, -10, 0.7), () => {
+  fill(context, toneColor(skin, -10, 0.7), () => {
     traceOval(context, center, 4, 4, 0, 0);
   });
   stroke(context, toneColor(crust, -10), 2.2, () => {
@@ -556,7 +626,7 @@ function paintApple(context: Context, random: () => number): void {
   context.save();
   context.translate(30, 14);
   context.rotate(0.4);
-  paintCore(context);
+  paintCore(context, skin);
   context.restore();
 }
 
@@ -726,46 +796,100 @@ function paintFoodBox(context: Context, random: () => number, nth: number): void
   context.restore();
 }
 
-/** Paints a beer bottle of brown glass that lies on its side, with its label and its cap. */
+/**
+ * Adds the outline of a bottle that lies along x to the path: a round bottom at x = -60, the body, a soft shoulder,
+ * the neck and the lip at x = 54.
+ */
+function traceBottle(context: Context): void {
+  context.moveTo(-50, -14);
+  context.lineTo(4, -14);
+  context.bezierCurveTo(20, -14, 22, -6.5, 34, -6.5);
+  context.lineTo(52, -6.5);
+  context.quadraticCurveTo(55, -6.5, 55, -3);
+  context.lineTo(55, 3);
+  context.quadraticCurveTo(55, 6.5, 52, 6.5);
+  context.lineTo(34, 6.5);
+  context.bezierCurveTo(22, 6.5, 20, 14, 4, 14);
+  context.lineTo(-50, 14);
+  context.bezierCurveTo(-58, 14, -60, 8, -60, 0);
+  context.bezierCurveTo(-60, -8, -58, -14, -50, -14);
+  context.closePath();
+}
+
+/**
+ * Paints a beer bottle of brown glass that lies on its side: a round body with a light stripe of shine, a paper
+ * label and a foil on the neck that follow the round glass, and a crown cap with fine ribs.
+ */
 function paintBottle(context: Context): void {
   const { beer, label, metal } = FOOD_TONES;
-  const outline = () => {
-    context.moveTo(-56, -14);
-    context.lineTo(8, -14);
-    context.bezierCurveTo(24, -14, 26, -6, 36, -6);
-    context.lineTo(56, -6);
-    context.lineTo(56, 6);
-    context.lineTo(36, 6);
-    context.bezierCurveTo(26, 6, 24, 14, 8, 14);
-    context.lineTo(-56, 14);
-    context.arcTo(-60, 14, -60, 0, 4);
-    context.arcTo(-60, -14, -56, -14, 4);
-    context.closePath();
-  };
   const glass = context.createLinearGradient(0, -14, 0, 14);
-  glass.addColorStop(0, toneColor(beer, 4));
-  glass.addColorStop(0.25, toneColor(beer, 18));
-  glass.addColorStop(0.45, toneColor(beer, 2));
+  glass.addColorStop(0, toneColor(beer, 2));
+  glass.addColorStop(0.3, toneColor(beer, 12));
+  glass.addColorStop(0.55, toneColor(beer, 2));
   glass.addColorStop(1, toneColor(beer, -8));
-  fill(context, glass, outline);
+  fill(context, glass, () => {
+    traceBottle(context);
+  });
+  context.save();
+  context.beginPath();
+  traceBottle(context);
+  context.clip();
+  // The label and the foil on the neck. The clip gives them the round outline of the glass.
   fill(context, toneColor(label, 0), () => {
-    context.rect(-44, -14.2, 38, 28.4);
+    context.rect(-46, -15, 40, 30);
   });
-  stroke(context, toneColor(beer, 6, 0.8), 2.4, () => {
-    traceOval(context, { x: -25, y: 0 }, 9, 7, 0, 0);
+  stroke(context, toneColor(beer, 8, 0.7), 2, () => {
+    traceOval(context, { x: -26, y: 0 }, 8, 7, 0, 0);
   });
-  // The neck label and the cap.
-  fill(context, toneColor(label, -8), () => {
-    context.rect(40, -6.2, 8, 12.4);
+  stroke(context, toneColor(beer, 8, 0.45), 1.4, () => {
+    context.moveTo(-40, -10);
+    context.lineTo(-12, -10);
+    context.moveTo(-40, 10);
+    context.lineTo(-12, 10);
   });
-  fill(context, toneColor(metal, 2), () => {
-    context.rect(54, -7, 6, 14);
+  fill(context, toneColor(label, -12), () => {
+    context.rect(34, -8, 16, 16);
   });
-  stroke(context, hsl(30, 30, 80, 0.3), 2, () => {
-    context.moveTo(-52, -8);
-    context.lineTo(-46, -8);
-    context.moveTo(0, -8);
-    context.lineTo(14, -9);
+  // The round shade: dark at the two sides of the bottle, over the glass and the paper.
+  const round = context.createLinearGradient(0, -14, 0, 14);
+  round.addColorStop(0, "rgba(0, 0, 0, 0.35)");
+  round.addColorStop(0.3, "rgba(0, 0, 0, 0)");
+  round.addColorStop(0.6, "rgba(0, 0, 0, 0)");
+  round.addColorStop(1, "rgba(0, 0, 0, 0.5)");
+  context.fillStyle = round;
+  context.fillRect(-62, -15, 120, 30);
+  context.restore();
+  // The shine of the glass: a soft light stripe along the top.
+  stroke(context, hsl(36, 40, 86, 0.28), 2.6, () => {
+    context.moveTo(-54, -7);
+    context.lineTo(-48, -7.5);
+    context.moveTo(-4, -8);
+    context.lineTo(14, -8.5);
+    context.moveTo(36, -3.6);
+    context.lineTo(48, -3.6);
+  });
+  // The crown cap.
+  fill(
+    context,
+    glow(context, { x: 57, y: -3 }, 0, 9, [toneColor(metal, 12), toneColor(metal, -10)]),
+    () => {
+      traceRounded(
+        context,
+        [
+          { x: 53, y: -7.5 },
+          { x: 60, y: -7.5 },
+          { x: 60, y: 7.5 },
+          { x: 53, y: 7.5 },
+        ],
+        2,
+      );
+    },
+  );
+  stroke(context, toneColor(metal, -18, 0.6), 0.8, () => {
+    for (let rib = -6; rib <= 6; rib += 2) {
+      context.moveTo(53.5, rib);
+      context.lineTo(55.5, rib);
+    }
   });
 }
 
@@ -855,11 +979,61 @@ function paintCrate(context: Context, random: () => number): void {
 }
 
 /**
+ * Paints a baguette from above, along x: a long loaf with thin round ends, a crust that is light on its round top and
+ * dark at its sides, open cuts that show the pale crumb, and a little flour.
+ */
+function paintBaguette(context: Context, random: () => number): void {
+  const { bread, crust, flesh } = FOOD_TONES;
+  const loaf = () => {
+    context.moveTo(-76, 0);
+    context.bezierCurveTo(-75, -11, -62, -16, -46, -16);
+    context.lineTo(46, -16);
+    context.bezierCurveTo(62, -16, 75, -11, 76, 0);
+    context.bezierCurveTo(75, 11, 62, 16, 46, 16);
+    context.lineTo(-46, 16);
+    context.bezierCurveTo(-62, 16, -75, 11, -76, 0);
+    context.closePath();
+  };
+  const top = context.createLinearGradient(0, -16, 0, 16);
+  top.addColorStop(0, toneColor(crust, -8));
+  top.addColorStop(0.3, toneColor(bread, 0));
+  top.addColorStop(0.55, toneColor(crust, 4));
+  top.addColorStop(1, toneColor(crust, -12));
+  fill(context, top, loaf);
+  // The cuts: the crust opened in the oven, and the pale crumb shows. Each cut has a dark lip below it.
+  for (const x of [-48, -18, 12, 42]) {
+    const center = { x, y: -1 };
+    fill(context, toneColor(crust, -10, 0.7), () => {
+      traceOval(context, { x: center.x + 1, y: center.y + 2.2 }, 14, 4.6, -0.45, 0);
+    });
+    fill(context, toneColor(flesh, -6), () => {
+      traceOval(context, center, 13, 3.6, -0.45, 0);
+    });
+    fill(context, toneColor(bread, 10, 0.6), () => {
+      traceOval(context, { x: center.x - 2, y: center.y - 1 }, 8, 1.4, -0.45, 0);
+    });
+  }
+  // A little flour on the crust.
+  fill(context, hsl(40, 20, 84, 0.3), () => {
+    for (let dot = 0; dot < 40; dot++) {
+      traceOval(
+        context,
+        { x: between(random, -66, 66), y: between(random, -10, 10) },
+        between(random, 0.8, 2),
+        between(random, 0.6, 1.4),
+        random(),
+        0,
+      );
+    }
+  });
+}
+
+/**
  * Paints a picnic basket of wicker from above. One of its two flaps is open: it lies flat on the blanket beside the
  * basket. In the open half, a cloth and a loaf of bread show. A handle goes over the basket.
  */
 function paintBasket(context: Context, random: () => number): void {
-  const { wicker, wood, bread, crust, napkin } = FOOD_TONES;
+  const { wicker, wood, napkin } = FOOD_TONES;
   const long = 230;
   const wide = 150;
   // The weave: rows of short strands that go over and under.
@@ -915,19 +1089,11 @@ function paintBasket(context: Context, random: () => number): void {
       context.lineTo(x, wide / 2 - 14);
     }
   });
-  // A loaf of bread in the open half.
+  // A baguette in the open half.
   context.save();
   context.translate(10, wide / 4);
   context.rotate(-0.12);
-  fill(context, lit(context, crust, { x: 0, y: 0 }, 70, 8), () => {
-    traceRounded(context, box(150, 30), 15);
-  });
-  stroke(context, toneColor(bread, 6, 0.8), 3, () => {
-    for (const x of [-45, -15, 15, 45]) {
-      context.moveTo(x - 6, -8);
-      context.lineTo(x + 6, 8);
-    }
-  });
+  paintBaguette(context, random);
   context.restore();
   fill(context, toneColor(napkin, 0, 0.9), () => {
     traceRounded(
@@ -995,7 +1161,7 @@ export function paintThing(
       paintNapkin(context, random);
       return;
     case "apple":
-      paintApple(context, random);
+      paintApple(context, random, nth);
       return;
     case "cutlery":
       paintCutlery(context, random);
@@ -1004,7 +1170,7 @@ export function paintThing(
       paintCaps(context, random);
       return;
     case "core":
-      paintCore(context);
+      paintCore(context, FOOD_TONES.apple);
       return;
   }
 }

@@ -132,6 +132,8 @@ export const FOOD_TONES = {
   sponge: { hue: 38, saturation: 34, lightness: 56 },
   grape: { hue: 266, saturation: 20, lightness: 30 },
   apple: { hue: 76, saturation: 28, lightness: 34 },
+  appleRed: { hue: 358, saturation: 36, lightness: 30 },
+  appleYellow: { hue: 52, saturation: 36, lightness: 46 },
   flesh: { hue: 44, saturation: 28, lightness: 64 },
   juice: { hue: 30, saturation: 36, lightness: 40 },
   napkin: { hue: 40, saturation: 10, lightness: 56 },
