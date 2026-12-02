@@ -36,6 +36,7 @@ function testWorkers(): Workers {
     spacing: { least: 10, most: 20 },
     carriers: 1,
     load: "brood" as const,
+    carried: "out" as const,
   };
   const inField = trailAlong(
     [

@@ -25,7 +25,7 @@ export type SceneArt = {
   plants: { paint: PaintLayer; speed: number };
   /**
    * The small worker ants that walk in lines on the ground and move with it (see `workers.ts`), or `null` for a scene
-   * without them. Only the ant nest has them now.
+   * without them. The ant nest and the picnic have them.
    */
   workers: (() => Workers) | null;
   /** The dark shapes at the edges, nearer to the camera than the plants. */

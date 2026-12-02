@@ -36,6 +36,7 @@ const LOOK: TrailLook = {
   spacing: { least: 10, most: 20 },
   carriers: 1,
   load: "grain",
+  carried: "out",
 };
 
 describe("the colors of the workers", () => {
@@ -187,6 +188,12 @@ describe("a worker at a time", () => {
     expect(workerAt(trail, worker, 0).load).toBe("grain");
     expect(workerAt(trail, worker, 15).load).toBeNull();
     expect(workerAt(trail, { ...worker, carries: false }, 0).load).toBeNull();
+  });
+
+  it("can also pick up its load at the far end and carry it back to the hole", () => {
+    const back = { ...trail, carried: "back" as const };
+    expect(workerAt(back, worker, 0).load).toBeNull();
+    expect(workerAt(back, worker, 15).load).toBe("grain");
   });
 
   it("gets smaller where it goes into the hole, and comes out of it again", () => {

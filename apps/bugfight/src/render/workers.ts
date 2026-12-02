@@ -21,10 +21,15 @@ export type Trail = {
   loop: Point[];
   /** The places on the loop where the workers go into a hole and come out of it, as parts of the loop (0 to 1). */
   holes: number[];
-  /** The place on the loop where a worker puts down its load, as a part of the loop. It carries the load before it. */
+  /** The place on the loop at the far end of the trail, as a part of the loop: the turn, or the other hole. */
   drop: number;
   /** What the carriers carry, or `null` for a trail without loads. */
   load: Load | null;
+  /**
+   * "out": the carriers carry the load from the hole to the far end (to a store of the nest).
+   * "back": they pick it up at the far end and carry it back to the hole (crumbs of a picnic).
+   */
+  carried: "out" | "back";
   /** The share of the workers that carry a load, from 0 to 1. */
   carriers: number;
   /** How fast the workers walk on the floor, in field units per second. */
@@ -262,7 +267,7 @@ export function workerAt(trail: Trail, worker: Worker, time: number): WorkerPose
     at,
     angle: way + Math.sin(walked * 1.7 + worker.phase * FULL) * 0.12,
     size: smooth(fromHole / FADE),
-    load: worker.carries && share < trail.drop ? trail.load : null,
+    load: worker.carries && share < trail.drop === (trail.carried === "out") ? trail.load : null,
     step: wrap(Math.floor(walked / STEP), 2),
     opacity: trail.opacity,
   };

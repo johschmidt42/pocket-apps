@@ -111,6 +111,7 @@ function fakeCanvas(webgl = false) {
     fillRect: vi.fn(),
     beginPath: vi.fn(),
     arc: vi.fn(),
+    arcTo: vi.fn(),
     fill: vi.fn(),
     scale: vi.fn(),
     createRadialGradient: () => ({ addColorStop: vi.fn() }),
@@ -236,7 +237,7 @@ describe("the picture of the game", () => {
     const layers = sceneLayers(scene);
     expect(layers).toHaveLength(4);
     expect(layers.map(movedDown)).toEqual([0, 0, 0, 0]);
-    // Only the ant nest has workers that walk on its floor.
+    // The garden has no workers that walk on its floor: only the ant nest and the picnic have them.
     expect(scene.getObjectByName("workers")).toBeUndefined();
     // The garden is behind the figures (at 0).
     for (const layer of layers) expect(layer.position.z).toBeLessThan(0);
@@ -357,6 +358,10 @@ describe("the picture of the game", () => {
     expect(things).toBeCloseTo(blanket!, 6);
     expect(near).toBeCloseTo(170, 6);
     expect(blur).toBeCloseTo(380, 6);
+    // The ants walk from their holes in the lawn to the food: on the ground, in front of the things.
+    const workers = scene.getObjectByName("workers") as InstancedMesh;
+    expect(workers.position.z).toBeGreaterThan(layers[1]!.position.z);
+    expect(workers.count).toBeGreaterThan(50);
     view.dispose();
   });
 

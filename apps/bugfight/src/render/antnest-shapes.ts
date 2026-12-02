@@ -334,6 +334,7 @@ export function nestTrails(
           spacing: { least: 11, most: 30 },
           carriers: 0.4,
           load: loadFor(chamber.kind),
+          carried: "out",
         }),
       );
     }
@@ -364,6 +365,7 @@ export function nestTrails(
         spacing: { least: 150, most: 320 },
         carriers: 0,
         load: null,
+        carried: "out",
       }),
     );
   }
