@@ -73,14 +73,14 @@ export const SHELL: Tone = { hue: 30, saturation: 24, lightness: 32 };
 export type Opening = { center: Point; radius: number; puddle: boolean };
 
 /**
- * The four pools of daylight of the tile. Between them, the cave is dark. The flight goes from light to dark and to
- * light again.
+ * The four pools of daylight of the tile, each of its own size. Between them, the cave is dark. The flight goes from
+ * light to dark and to light again.
  */
 export const OPENINGS: Opening[] = [
-  { center: { x: 640, y: 380 }, radius: 280, puddle: true },
-  { center: { x: 1010, y: 1200 }, radius: 240, puddle: false },
-  { center: { x: 560, y: 2020 }, radius: 300, puddle: true },
-  { center: { x: 960, y: 2780 }, radius: 250, puddle: false },
+  { center: { x: 640, y: 420 }, radius: 320, puddle: true },
+  { center: { x: 1030, y: 1230 }, radius: 170, puddle: false },
+  { center: { x: 560, y: 2000 }, radius: 270, puddle: true },
+  { center: { x: 980, y: 2800 }, radius: 200, puddle: false },
 ];
 
 /** The distance in y between two places in the tile, over the seam if that is shorter. */

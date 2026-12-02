@@ -1026,8 +1026,127 @@ function paintHangingRoot(sheet: Sheet, random: () => number, start: Point, angl
   }
 }
 
+/** A gap in the rock at the left edge, where daylight comes in: its place, its size and how strong its light is. */
+type Gap = { at: Point; size: number; strength: number };
+
 /**
- * The near layer: the edges of the rock at the two sides, dark and broken, roots that hang from the roof, and large
+ * The gaps of the near layer: few, at irregular distances, and each of its own size. The light comes from the top
+ * left (as the light of the figures): thus the gaps are in the rock at the left edge, and their shafts fall to the
+ * bottom right.
+ */
+function gapsOf(random: () => number, tile: number): Gap[] {
+  return [
+    {
+      at: { x: between(random, 95, 120), y: between(random, 0.05, 0.25) * tile },
+      size: between(random, 36, 46),
+      strength: 1,
+    },
+    {
+      at: { x: between(random, 85, 105), y: between(random, 0.55, 0.8) * tile },
+      size: between(random, 16, 24),
+      strength: 0.55,
+    },
+  ];
+}
+
+/**
+ * Paints the shafts of daylight that fall in through the gaps: each one starts at its gap as wide as the gap, gets
+ * wider to the bottom right, and fades out softly. A small gap gives a short, faint shaft. The shafts are painted on
+ * their own small sheet and blurred a lot: they have no edge.
+ */
+function paintShafts(sheet: Sheet, random: () => number, gaps: Gap[]): void {
+  const { tile } = sheet;
+  const light = createSheet(256, 512, tile);
+  const { context } = light;
+  for (const { at, size, strength } of gaps) {
+    const angle = between(random, 0.55, 0.7);
+    const length = size * between(random, 17, 21);
+    const end = away(at, angle, length);
+    const across = angle + Math.PI / 2;
+    const gradient = context.createLinearGradient(at.x, at.y, end.x, end.y);
+    gradient.addColorStop(0, toneColor(DAYLIGHT, 14, 0.32 * strength));
+    gradient.addColorStop(0.35, toneColor(DAYLIGHT, 12, 0.15 * strength));
+    gradient.addColorStop(1, toneColor(DAYLIGHT, 12, 0));
+    for (const shift of wrapShifts(at.y, length, tile)) {
+      fill(context, gradient, () => {
+        const near = size * 0.6;
+        const far = size * 2.2;
+        context.moveTo(at.x + Math.cos(across) * near, at.y + Math.sin(across) * near + shift);
+        context.lineTo(end.x + Math.cos(across) * far, end.y + Math.sin(across) * far + shift);
+        context.lineTo(end.x - Math.cos(across) * far, end.y - Math.sin(across) * far + shift);
+        context.lineTo(at.x - Math.cos(across) * near, at.y - Math.sin(across) * near + shift);
+        context.closePath();
+      });
+      // Dust in the light: few grains, faint, so that a grain does not look like a thing to collect.
+      fill(context, toneColor(DAYLIGHT, 8, 0.16 * strength), () => {
+        for (let grain = 0; grain < Math.round(size * 0.4); grain++) {
+          const along = random() * 0.8;
+          const place = away(
+            away(at, angle, length * along),
+            across,
+            size * (0.5 + 1.5 * along) * between(random, -1, 1),
+          );
+          traceOval(context, place, 2.5, 2.5, 0, shift);
+        }
+      });
+    }
+  }
+  sheet.context.drawImage(soften(light, 5), 0, 0, WIDTH, tile);
+}
+
+/**
+ * Paints a gap in the rock: the daylight of the outside, pale green and brightest in its middle, a few dark blades and
+ * roots across it, and the lit lips of the rock around it.
+ */
+function paintGap(sheet: Sheet, random: () => number, gap: Gap): void {
+  const { context, tile } = sheet;
+  const { at, size, strength } = gap;
+  const shape = blob(random, at, size, 0.3, 9, 0.6, between(random, 1.2, 1.9));
+  for (const shift of wrapShifts(at.y, size * 1.6, tile)) {
+    fill(context, hsl(120, 20, 30, 0.5 * strength), () => {
+      traceBlob(
+        context,
+        shape.map((point) => ({
+          x: at.x + (point.x - at.x) * 1.35,
+          y: at.y + (point.y - at.y) * 1.35,
+        })),
+        shift,
+      );
+    });
+    fill(
+      context,
+      glow(context, at, shift, size, [
+        toneColor(DAYLIGHT, 18, 0.95 * strength),
+        toneColor(DAYLIGHT, 6, 0.8 * strength),
+        toneColor(DAYLIGHT, -16, 0.6 * strength),
+      ]),
+      () => {
+        traceBlob(context, shape, shift);
+      },
+    );
+    // Blades of grass and thin roots of the outside, dark against the light.
+    stroke(context, hsl(110, 30, 8, 0.85), 1.6, () => {
+      for (let blade = 0; blade < 4; blade++) {
+        const from = away(at, between(random, 2.6, 3.8), size * 0.9);
+        const to = away(from, between(random, -0.6, 0.4), size * between(random, 0.8, 1.6));
+        context.moveTo(from.x, from.y + shift);
+        context.quadraticCurveTo(
+          (from.x + to.x) / 2 + between(random, -6, 6),
+          (from.y + to.y) / 2 + shift,
+          to.x,
+          to.y + shift,
+        );
+      }
+    });
+    stroke(context, hsl(90, 16, 34, 0.6), 2.4, () => {
+      traceBlob(context, shape, shift);
+    });
+  }
+}
+
+/**
+ * The near layer: the edges of the rock at the two sides, dark and broken, two gaps in the left rock with the shafts of
+ * daylight that fall in through them, roots that hang from the roof, and large
  * webs across the corners of the rock. They are dark and a little out of focus, because they are nearer to the
  * camera. The webs stay at the edges.
  */
@@ -1035,6 +1154,8 @@ function paintNear(random: () => number): Painting {
   const tile = NEAR_TILE;
   const sheet = createSheet(512, 1024, tile);
   const { context } = sheet;
+  const gaps = gapsOf(random, tile);
+  paintShafts(sheet, random, gaps);
   for (const right of [false, true]) {
     const steps = 80;
     const phase = random() * FULL;
@@ -1063,6 +1184,7 @@ function paintNear(random: () => number): Painting {
     stroke(context, hsl(150, 10, right ? 26 : 17, 0.5), 3, () => {
       traceLine(context, edge, 0);
     });
+    if (!right) for (const gap of gaps) paintGap(sheet, random, gap);
     for (let index = 0; index < 5; index++) {
       const start = { x: right ? WIDTH + 10 : -10, y: random() * tile };
       paintHangingRoot(sheet, random, start, (right ? Math.PI : 0) + between(random, -0.5, 0.5));
@@ -1119,52 +1241,11 @@ function paintNear(random: () => number): Painting {
   return { canvas: soften(sheet, 1.2), tile };
 }
 
-/**
- * The nearest layer, far out of focus: shafts of green daylight that fall through the gaps in the roof, with some dust
- * in them, and dark shapes of rock at the edges. The light is soft and has no bright spot: a bright spot looks like
- * pollen or like a shot.
- */
+/** The nearest layer, far out of focus: dark shapes of rock at the edges. */
 function paintBlur(random: () => number): Painting {
   const tile = BLUR_TILE;
   const sheet = createSheet(512, 1024, tile);
   const { context } = sheet;
-  const shafts = 4;
-  for (let index = 0; index < shafts; index++) {
-    const start = {
-      x: between(random, -120, 300),
-      y: ((index + between(random, 0.2, 0.8)) * tile) / shafts,
-    };
-    const end = away(start, between(random, 0.55, 0.8), between(random, 760, 1000));
-    const width = between(random, 90, 150);
-    const side = { x: -Math.sin(0.65) * width, y: Math.cos(0.65) * width };
-    const gradient = context.createLinearGradient(start.x, start.y, end.x, end.y);
-    gradient.addColorStop(0, toneColor(DAYLIGHT, 12, 0.035));
-    gradient.addColorStop(1, toneColor(DAYLIGHT, 12, 0));
-    for (const part of [1.3, 0.85, 0.45]) {
-      for (const shift of wrapShifts(start.y, 1100, tile)) {
-        fill(context, gradient, () => {
-          context.moveTo(start.x - side.x * part, start.y - side.y * part + shift);
-          context.lineTo(start.x + side.x * part, start.y + side.y * part + shift);
-          context.lineTo(end.x + side.x * 1.6 * part, end.y + side.y * 1.6 * part + shift);
-          context.lineTo(end.x - side.x * 1.6 * part, end.y - side.y * 1.6 * part + shift);
-          context.closePath();
-        });
-      }
-    }
-    fill(context, toneColor(DAYLIGHT, 6, 0.14), () => {
-      for (let grain = 0; grain < 14; grain++) {
-        const along = random();
-        const place = {
-          x: start.x + (end.x - start.x) * along + side.x * between(random, -1, 1),
-          y: start.y + (end.y - start.y) * along + side.y * between(random, -1, 1),
-        };
-        const size = between(random, 3, 6);
-        for (const shift of wrapShifts(place.y, size, tile)) {
-          traceOval(context, place, size, size, 0, shift);
-        }
-      }
-    });
-  }
   fill(context, hsl(190, 24, 4, 0.6), () => {
     for (let index = 0; index < 8; index++) {
       const right = index % 2 === 1;
