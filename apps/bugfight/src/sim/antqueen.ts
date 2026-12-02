@@ -167,8 +167,8 @@ export function queenPlace(index: number): Point {
 }
 
 /**
- * A flight of her carriers starts: from `from` (without her sway) to `to` in `seconds`, in the state "flying" or
- * "returning".
+ * A flight of her carriers starts: from `from` (without her sway) to `to` in `seconds`, in the state "flying",
+ * "returning" or "rising".
  */
 function startFlight(
   queen: AntQueen,
@@ -245,7 +245,7 @@ function startRise(state: GameState, queen: AntQueen): void {
 
 /**
  * True in the states in which her carriers carry her: without carriers, she falls then. In her entrance and her cries
- * she does not fall, and down she lies already.
+ * she does not fall, and from her fall until she is back she has fallen already.
  */
 function isCarried(queen: AntQueen): boolean {
   return !isQueenHarmless(queen);
@@ -438,8 +438,11 @@ export function moveAntQueen(
 ): void {
   followHit(queen);
   const { tick } = state;
-  // Nothing hurts her carriers while nothing hurts her.
-  for (const carrier of bearersOf(state)) carrier.shielded = isQueenUntouchable(queen);
+  // Nothing hurts her carriers while nothing hurts her, and while her new carriers bring her back: else she would
+  // fall again at once.
+  for (const carrier of bearersOf(state)) {
+    carrier.shielded = isQueenUntouchable(queen) || isQueenFallen(queen);
+  }
   if (isCarried(queen) && bearersOf(state).length === 0) startFall(queen);
   switch (queen.state) {
     case "waiting":

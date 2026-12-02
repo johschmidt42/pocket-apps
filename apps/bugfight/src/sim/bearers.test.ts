@@ -111,6 +111,9 @@ describe("the carriers of the ant queen", () => {
     expect(queen.y).toBeLessThan(UNDER_FIELD);
     expect(simOf("antqueen").harmless?.(queen)).toBe(true);
     expect(bearersOf(state)).toHaveLength(4);
+    // Nothing hurts her new carriers while they bring her back: else she would fall again at once.
+    runUntil(state, () => bearersOf(state)[0]!.shielded);
+    expect(damageOf(bearersOf(state)[0]!, "stone", 10)).toBe(0);
     runUntil(state, () => queen.state === "idle");
     expect(queen.y).toBeGreaterThan(QUEEN.placeLow - 1);
     expect(simOf("antqueen").harmless?.(queen)).toBe(false);

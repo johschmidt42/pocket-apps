@@ -445,8 +445,8 @@ function ram(input: FigureInput): Pose {
   );
 }
 
-/** All her carriers are dead: she lies stunned on her leaf, tilted, her eyes half shut, her feelers down. */
-function stunned(input: FigureInput): Pose {
+/** All her carriers are dead: she falls on her tilted leaf, dizzy, her eyes half shut, her feelers down. */
+function fallen(input: FigureInput): Pose {
   const fall = ease(Math.min(input.motionTime / 0.3, 1));
   const wobble = wave(input.time, 0.7) * fall;
   return addPoses(
@@ -480,7 +480,7 @@ function motionPose(input: FigureInput): FigurePose {
     case "ram":
       return { parts: ram(input), flash: 0 };
     case "stuck":
-      return { parts: stunned(input), flash: 0 };
+      return { parts: fallen(input), flash: 0 };
     case "death": {
       const size = keys(
         [
