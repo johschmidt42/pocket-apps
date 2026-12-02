@@ -121,7 +121,7 @@ function antIcon(colors: AntColors, marks: ReactNode = null): ReactNode {
 /** The flying ant: rust red. */
 const ant = antIcon({ body: "#b04a2b", shine: "#d4704c", thorax: "#7d2f1c", limbs: "#8a3520" });
 
-/** The steel of the armor of the guard ant (`models/bearer.ts`). */
+/** The steel of the armor of the guard ant: the same colors as `STEEL` and `STEEL_DARK` in `models/bearer.ts`. */
 const STEEL = "#7d8894";
 const STEEL_DARK = "#545d68";
 

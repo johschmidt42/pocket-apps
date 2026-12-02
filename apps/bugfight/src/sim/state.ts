@@ -526,7 +526,7 @@ export type Guard = EnemyBase & {
    * - "curling": at its place, it curls up into a ball and glints. Nothing hurts it.
    * - "rolling": as a ball, it bounces through the field. Nothing hurts it.
    * - "dazed": it uncurls where its roll ended. Its armor is open, and its body does not hurt Seven.
-   * - "returning": on the way back to its place.
+   * - "returning": on the way back to its place. Its body does not hurt Seven yet.
    */
   state: "waiting" | "entering" | "floating" | "curling" | "rolling" | "dazed" | "returning";
   /** Its place in the row, from 0 at the left. */

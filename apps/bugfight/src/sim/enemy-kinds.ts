@@ -461,8 +461,9 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     sparks: (guard) => guard.state !== "dazed",
     gasProof: isBall,
     silkProof: isBall,
-    // Dazed, it floats limp: its body does not hurt Seven.
-    harmless: (guard) => guard.state === "dazed",
+    // Dazed, it floats limp, and it flies back from there: its body does not hurt Seven. Else a guard that was dazed on
+    // Seven would hurt him at once, with no warning.
+    harmless: (guard) => guard.state === "dazed" || guard.state === "returning",
     // The bot does not aim at a ball: it keeps away from it.
     botIgnores: isBall,
     botKeep: (guard) => (isBall(guard) ? GUARD.ballRadius + GUARD_KEEP : null),

@@ -98,6 +98,7 @@ describe("the guard ants", () => {
     expect(simOf("guard").sparks?.(guard)).toBe(false);
     expect(simOf("guard").harmless?.(guard)).toBe(true);
     runUntil(state, () => guard.state === "returning");
+    expect(simOf("guard").harmless?.(guard)).toBe(true);
     runUntil(state, () => guard.state === "floating");
     const place = guardPlaceOf(GROUP, guard, state.tick - 1);
     expect(guard.x).toBeCloseTo(place.x, 5);

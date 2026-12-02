@@ -161,10 +161,13 @@ export function startGuardAttacks(state: GameState, free: Guard[]): void {
   attack.ticks -= 1;
   if (attack.ticks > 0) return;
   let nearest: Guard | undefined;
+  let nearestSide = Infinity;
   for (const guard of free) {
     const side = Math.abs(guard.x - state.player.x);
-    if (guard.state === "floating" && side < Math.abs((nearest?.x ?? Infinity) - state.player.x))
+    if (guard.state === "floating" && side < nearestSide) {
       nearest = guard;
+      nearestSide = side;
+    }
   }
   if (nearest === undefined || !mayRoll(state)) {
     attack.ticks = ticksOf(RETRY_SECONDS);

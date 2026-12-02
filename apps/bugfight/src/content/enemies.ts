@@ -253,7 +253,7 @@ export const GUARD = {
   rollSeconds: 3,
   rollSpeed: 520,
   /** As a ball, its body is a circle of this radius: it bounces off the edges with it. */
-  ballRadius: 26,
+  ballRadius: 24,
   /** After its roll, it is dazed for this time: its armor is open. */
   dazedSeconds: 1.3,
   /** Then it flies back to its place in this time. */
