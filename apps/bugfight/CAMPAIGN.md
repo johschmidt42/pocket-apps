@@ -16,13 +16,13 @@ The rest of the game (figures, weapons, enemies, scenes) is in [DESIGN.md](DESIG
 
 ## Build chapter 1 first
 
-The full campaign is much work: about 10 chapters, 10 bosses, workshops and hazard levels. The bosses cost the most. Each one needs its own model, its own attacks and several phases.
+The full campaign is much work: 9 chapters, 9 bosses and a mini boss, workshops and hazard levels. The bosses cost the most. Each one needs its own model, its own attacks and several phases.
 
 Thus we build **the tutorial and chapter 1 completely first**.
 
-**The tutorial** is in the garden (the user decided this). It teaches the controls: move, the primary weapon, the gas, the special weapon, pollen and the drops. Proposal: it is short (1 to 2 levels), and it has no boss and no workshop.
+**The tutorial** is in the garden (the user decided this). It teaches the controls: move, the primary weapon, the gas, the special weapon, pollen and the drops. It ends with a **mini boss** (the user decided this on 2026-12-02): a first, easy boss fight that teaches how a boss works. Proposal: it is short (1 to 2 levels before the mini boss), and it has no workshop.
 
-**Chapter 1** is the ant nest. Its boss is the queen of the ants (the user decided both). The scene of the ant nest is in work in the branch `feat/bugfight-antnest`. Chapter 1 has 5 levels and 2 encounters:
+**Chapter 1** is the ant nest. Its boss is the queen of the ants (the user decided both). The scene of the ant nest is in the game since version 24.0. Chapter 1 has 5 levels and 2 encounters:
 
 1. Level with waves
 2. Level with waves
@@ -32,13 +32,12 @@ Thus we build **the tutorial and chapter 1 completely first**.
 6. Encounter: the workshop
 7. Boss fight: the queen of the ants
 
-Then the user plays it and decides if the structure is fun. Only after that do we build chapters 2 to 10.
+Then the user plays it and decides if the structure is fun. Only after that do we build chapters 2 to 9.
 
 ## Structure
 
 - The campaign starts with the **tutorial in the garden**.
-- After it come about **10 chapters**. Each chapter is one location. **Chapter 1 is the ant nest.**
-- The game has 7 scenes: garden, pond, sunflower field, garden at night, autumn garden, vaulted cellar, greenhouse. The ant nest is in work in a branch. The garden is the tutorial. Thus about four locations are missing. One idea: a place of spiders with cocoons. The last chapter should be special.
+- After it come **9 chapters** (see "The order of the chapters"). Each chapter is one location. **Chapter 1 is the ant nest.** The last chapter is special: the night in the garden, where the campaign started.
 - Each chapter has **4 to 6 levels**. One level takes 2 to 5 minutes.
 - A **boss** ends each chapter.
 - Each chapter has **1 to 2 encounters**. **A workshop always comes directly before the boss.**
@@ -55,6 +54,38 @@ An example of one chapter:
 8. Boss fight
 
 This chapter has 5 levels and 3 encounters. A later chapter can have a second workshop in the middle, as here. Chapter 1 has only the workshop before the boss.
+
+## The order of the chapters
+
+The user decided the order on 2026-12-02. **The whole campaign takes place in summer.** Thus the autumn garden is not a chapter: it stays a location of the free game only. The same holds for a winter: in winter nearly all insects rest (ants deep in the nest, the queens of the wasps hidden, beetles and caterpillars in the soil).
+
+The campaign goes from the earth up, and it ends at night in the garden, where it started. "Decided" marks what the user decided. "Proposal" marks the ideas that the user has not decided yet.
+
+| Part      | Location (scene)               | Boss                                    | Status of the boss                        |
+| --------- | ------------------------------ | --------------------------------------- | ----------------------------------------- |
+| Tutorial  | Garden (`garden`)              | Mini boss: a large caterpillar          | Mini boss decided, caterpillar a proposal |
+| Chapter 1 | Ant nest (`antnest`)           | The queen of the ants                   | Decided                                   |
+| Chapter 2 | Forest floor (`forest`)        | A stag beetle                           | Proposal                                  |
+| Chapter 3 | Picnic (`picnic`)              | The queen of the wasps, a giant wasp    | Decided                                   |
+| Chapter 4 | Pond (`pond`)                  | A giant mosquito                        | Decided                                   |
+| Chapter 5 | Vaulted cellar (`cellar`)      | A giant woodlouse                       | Proposal                                  |
+| Chapter 6 | Greenhouse (`greenhouse`)      | A praying mantis                        | Proposal                                  |
+| Chapter 7 | Sunflower field (`sunflowers`) | A grasshopper                           | Proposal                                  |
+| Chapter 8 | Cave (`cave`)                  | A giant spider                          | Decided                                   |
+| Chapter 9 | Garden at night (`night`)      | The final boss: a death's-head hawkmoth | Final boss decided, the moth a proposal   |
+
+Ideas for each boss. Each boss fits its location and brings a mechanic of its own:
+
+- **Mini boss of the tutorial: a large caterpillar** (proposal). It is slow and eats a leaf. Its attacks are few and easy to see. It teaches what a boss is: a bar of its health, a weak spot, and phases. The caterpillars are enemies of the game already.
+- **The queen of the ants** (chapter 1): see "Build chapter 1 first".
+- **A stag beetle** (chapter 2, proposal): it lives in dead wood, as the fallen trunk of the forest floor. Its phases: first its large pincers, then its armor, then it is angry. (An idea of 2026-11-30.)
+- **The queen of the wasps, a giant wasp** (chapter 3): the picnic attracts the wasps. The wasps and their nest are enemies of the game already.
+- **A giant mosquito** (chapter 4): it lives at the water of the pond. The mosquitoes and the malaria mosquitoes are enemies of the game already.
+- **A giant woodlouse** (chapter 5, proposal): it lives in the damp cellar (its German name is "Kellerassel", the woodlouse of the cellar). It rolls itself into a ball that cannot be hurt, rolls across the field, and opens again: then it is open to the shots.
+- **A praying mantis** (chapter 6, proposal): it lives in the warm greenhouse. It hides as a stem among the plants and strikes fast. It never holds Seven: the user does not want a loss of control.
+- **A grasshopper** (chapter 7, proposal): it jumps from flower to flower of the sunflower field and kicks.
+- **A giant spider** (chapter 8): the cave is full of spiders. The cocoons of the cave (a shot cocoon releases spiderlings) and the spider mothers fit this chapter.
+- **The final boss: a death's-head hawkmoth** (chapter 9, proposal): a very large moth that flies at night, with the picture of a skull on its back. It comes to the light of the lanterns in the garden at night. It is large and eerie: a boss for the end.
 
 ## Hazard levels
 
@@ -164,7 +195,7 @@ Each chapter needs some painted pictures, made with the image model (see STYLE.m
 - the boss before the fight
 - the end of the chapter
 
-That is about 5 pictures for each chapter, and about 50 for the campaign.
+That is about 5 pictures for each chapter, and about 45 for the 9 chapters of the campaign.
 
 ## Changes to DESIGN.md
 
@@ -183,9 +214,8 @@ These points in DESIGN.md do not agree with the campaign. Change them when we bu
 - The enemies in the waves of chapter 1.
 - What the mentor says.
 - The attacks and phases of the queen of the ants.
-- The missing locations, and the location of each chapter after chapter 1.
 - The story of the campaign.
-- The boss of each chapter. Ideas: the queens of the wasps and of the ants, a giant spider, a mantis, a stag beetle, a grasshopper, a moth, a butterfly.
+- The bosses that are still proposals: the mini boss of the tutorial, and the bosses of chapters 2, 5, 6, 7 and 9 (see "The order of the chapters").
 - Prices and steps of the upgrades.
 - How the sisters of the mechanic differ from each other.
 - The name of the mentor.
