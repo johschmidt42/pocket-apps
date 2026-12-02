@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { ANT_QUEEN as QUEEN, SOLDIER } from "../content/enemies.ts";
+import { isOneOf } from "@pocket-apps/core/one-of";
+import { ANT_QUEEN as QUEEN, SOLDIER, SQUAD_KINDS, type QueenAttack } from "../content/enemies.ts";
 import { BOSS_WAVES } from "../content/waves.ts";
 import { antQueenCry, isQueenOpen, queenDamage, queenLine, queenPlace } from "./antqueen.ts";
 import { bossBar } from "./boss-bar.ts";
@@ -37,6 +38,23 @@ function hurtTo(state: GameState, queen: AntQueen, part: number): SimEvent[] {
   const events: SimEvent[] = [];
   hurt(state, queen, queen.hitPoints - QUEEN.hitPoints * part, events);
   return events;
+}
+
+/** The state at the start of each attack. */
+const STARTS: Record<QueenAttack, string> = {
+  fan: "bending",
+  ring: "swelling",
+  ram: "aiming",
+  command: "commanding",
+};
+
+/** The states at the start of her attacks `from` to `from + count` in the order of a phase. */
+function orderOf(phase: 1 | 2 | 3, from: number, count: number): string[] {
+  const { attacks } = QUEEN.phases[phase];
+  return Array.from(
+    { length: count },
+    (_, index) => STARTS[attacks[(from + index) % attacks.length]!],
+  );
 }
 
 /** The states of her attacks, in their order, until `count` attacks came. Seven keeps her soldiers away. */
@@ -94,17 +112,20 @@ describe("the ant queen", () => {
     }
   });
 
-  test("flies to a new place after each attack", () => {
+  test("flies to her next place after each attack", () => {
     const { state, queen } = atFirstPlace();
-    const first = { x: queen.toX, y: queen.toY };
-    runUntil(state, () => queen.state === "flying");
-    runUntil(state, () => queen.state === "idle");
-    expect(Math.hypot(queen.toX - first.x, queen.toY - first.y)).toBeGreaterThan(300);
+    for (let attack = 0; attack < 3; attack++) {
+      const places = queen.places;
+      runUntil(state, () => queen.state !== "idle");
+      runUntil(state, () => queen.state === "idle");
+      expect(queen.places).toBe(places + 1);
+      expect(queen.y).toBeCloseTo(queenPlace(queen.places).y);
+    }
   });
 
-  test("attacks in the order of her phase: a fan, a ring and her soldiers in phase 1", () => {
+  test("attacks in the order of her phase", () => {
     const { state, queen } = atFirstPlace();
-    expect(attackOrder(state, queen, 4)).toEqual(["bending", "swelling", "commanding", "bending"]);
+    expect(attackOrder(state, queen, 6)).toEqual(orderOf(1, 0, 6));
   });
 
   test("bends her back part before she sprays a fan of acid at Seven: its open skin is her weak spot", () => {
@@ -150,9 +171,29 @@ describe("the ant queen", () => {
     // Her cry that commands shields her, as her other cries.
     expect(queenDamage(queen, 10)).toBe(0);
     expect(soldiersOf(state)).toHaveLength(QUEEN.phases[1].soldiers);
-    // Her soldiers live: her next turn to command is skipped.
+    // Her first block of ants: the flying ants, as wide as her phase says.
+    const ants = state.enemies.filter((enemy) => enemy.kind === "ant");
+    expect(ants).toHaveLength(QUEEN.phases[1].squadColumns);
+    // Her soldiers and her block live: her next turn to command is skipped.
     runUntil(state, () => queen.state === "flying");
-    expect(attackOrder(state, queen, 3)).toEqual(["bending", "swelling", "bending"]);
+    const { attacks } = QUEEN.phases[1];
+    const turns = attacks.length;
+    expect(attackOrder(state, queen, turns - 1)).not.toContain("commanding");
+  });
+
+  test("calls a block of each kind of flying ant by turns, a new one only when the last one is dead", () => {
+    const { state, queen } = atFirstPlace();
+    for (const kind of QUEEN.squads) {
+      runUntil(state, () => queen.state === "commanding", 60);
+      const block = state.enemies.filter((enemy) => isOneOf(SQUAD_KINDS, enemy.kind));
+      expect(block.length).toBeGreaterThan(0);
+      expect(block.every((enemy) => enemy.kind === kind)).toBe(true);
+      // A weapon kills the block and the soldiers: she commands again at her next turn.
+      state.enemies = state.enemies.filter(
+        (enemy) => !isOneOf(SQUAD_KINDS, enemy.kind) && enemy.kind !== "soldier",
+      );
+      runUntil(state, () => queen.state !== "commanding");
+    }
   });
 
   test("lets her soldiers fly out, aim, dive at Seven, and come back from the top", () => {
@@ -237,11 +278,11 @@ describe("the ant queen", () => {
     const { state, queen } = atFirstPlace();
     hurtTo(state, queen, 0.6);
     runUntil(state, () => queen.state === "flying");
-    expect(attackOrder(state, queen, 4)).toEqual(["aiming", "bending", "commanding", "swelling"]);
+    expect(attackOrder(state, queen, 5)).toEqual(orderOf(2, 0, 5));
     hurtTo(state, queen, 0.3);
     expect(queen.phase).toBe(3);
     runUntil(state, () => queen.state === "flying");
-    expect(attackOrder(state, queen, 2)).toEqual(["aiming", "swelling"]);
+    expect(attackOrder(state, queen, 3)).toEqual(orderOf(3, 0, 3));
     runUntil(state, () => queen.state === "bursting");
     state.drops = [];
     runUntil(state, () => queen.state === "flying");

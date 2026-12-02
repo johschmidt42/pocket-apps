@@ -1224,17 +1224,21 @@ export type AntQueenGroup = {
  * - "fan": she bends her back part forward and sprays a sweep of acid drops at Seven.
  * - "ring": her back part swells, then it bursts out a ring of acid drops in all directions.
  * - "ram": she aims at Seven, and her carriers ram her through the field in a straight line.
- * - "command": she cries out and commands her soldiers.
+ * - "command": she cries out: a block of ants comes (`squads`), and her soldiers.
  */
 export type QueenAttack = "fan" | "ring" | "ram" | "command";
+
+/** The kinds of ants of the blocks that the queen calls: all flying ants of the waves. */
+export const SQUAD_KINDS = ["ant", "fireant", "leafcutter", "carpenter"] as const;
+export type SquadKind = (typeof SQUAD_KINDS)[number];
 
 /** One phase of the queen of the ants. */
 export type QueenPhase = {
   /** The phase starts when her hit points fall to this part of the full hit points (1 for the first phase). */
   from: number;
   /**
-   * Her attacks in this order, again and again. The phase starts with the first. She skips "command" while enough
-   * soldiers live.
+   * Her attacks in this order, again and again. The phase starts with the first. She skips "command" while a block of
+   * ants and enough soldiers live.
    */
   attacks: readonly QueenAttack[];
   /** At a new place, she waits this long before her attack. */
@@ -1253,6 +1257,8 @@ export type QueenPhase = {
   dripEverySeconds: number;
   /** She commands this many soldiers at a time, and only while fewer of them live. */
   soldiers: number;
+  /** The blocks of ants that she calls have this many ants, in one row. */
+  squadColumns: number;
 };
 
 /**
@@ -1318,9 +1324,9 @@ export const ANT_QUEEN = {
    * She shakes and aims at Seven for this time before she rams. Her aim is fixed for the last `lockSeconds`. After the
    * ram, she comes back from the top.
    */
-  aimSeconds: 0.9,
+  aimSeconds: 0.8,
   lockSeconds: 0.35,
-  returnSeconds: 1.3,
+  returnSeconds: 1,
   /** She rams always down: at least this angle (radians) under the line across the field. */
   ramDown: 0.6,
   /**
@@ -1334,44 +1340,66 @@ export const ANT_QUEEN = {
   phases: {
     1: {
       from: 1,
-      attacks: ["fan", "ring", "command"],
+      attacks: ["ram", "fan", "command", "ring", "ram", "fan"],
       waitSeconds: 1,
       sweeps: 1,
       shots: 7,
       rings: 1,
       ringShots: 14,
       flySpeed: 340,
-      ramSpeed: 0,
+      ramSpeed: 760,
       dripEverySeconds: 0.7,
       soldiers: 2,
+      squadColumns: 5,
     },
     2: {
       from: 2 / 3,
-      attacks: ["ram", "fan", "command", "ring", "ram", "fan"],
+      attacks: ["ram", "ram", "fan", "command", "ring", "ram", "fan"],
       waitSeconds: 0.7,
       sweeps: 1,
       shots: 9,
       rings: 1,
       ringShots: 16,
       flySpeed: 420,
-      ramSpeed: 800,
+      ramSpeed: 900,
       dripEverySeconds: 0.4,
-      soldiers: 3,
+      soldiers: 2,
+      squadColumns: 6,
     },
     3: {
       from: 1 / 3,
-      attacks: ["ram", "ring", "ram", "fan", "command", "ring", "ram", "fan"],
+      attacks: ["ram", "ram", "ring", "ram", "fan", "command", "ram", "ram", "ring", "fan"],
       waitSeconds: 0.45,
       sweeps: 2,
       shots: 7,
       rings: 2,
       ringShots: 16,
       flySpeed: 500,
-      ramSpeed: 950,
+      ramSpeed: 1050,
       dripEverySeconds: 0.28,
-      soldiers: 4,
+      soldiers: 3,
+      squadColumns: 7,
     },
   } satisfies Record<1 | 2 | 3, QueenPhase>,
+  /**
+   * The blocks of ants that she calls, by turns: the flying ants (they spit), the fire ants (their anger), the
+   * leafcutter ants (their curtain of leaves) and the carpenter ants (they dive). Each block is one row over her places,
+   * with `squadColumns` of her phase. She calls a new block only when the last one is dead.
+   */
+  squads: SQUAD_KINDS,
+  squad: {
+    rows: 1,
+    spacingX: 125,
+    spacingY: 85,
+    top: 395,
+    swayDistance: 160,
+    swaySeconds: 7,
+    entrySeconds: 1.8,
+    entryGapSeconds: 0.15,
+    formation: "block",
+    entry: "corners",
+    flights: 1,
+  } satisfies Omit<AntGroup, "columns">,
   /** The part of the damage that she takes with her armor, and with the skin of her back part open (the weak spot). */
   closedDamage: 0.6,
   openDamage: 1.5,
@@ -1427,11 +1455,11 @@ export const SOLDIER = {
   hitPoints: 8,
   /** It flies out of the queen to its place in this time, then it waits there and aims for `aimSeconds`. */
   outSeconds: 0.9,
-  aimSeconds: 1.3,
+  aimSeconds: 1,
   /** It dives at this speed. */
-  diveSpeed: 440,
+  diveSpeed: 520,
   /** After its dive, it comes back from the top to a new place in this time. */
-  returnSeconds: 2,
+  returnSeconds: 1.5,
   /** The height of its places over the middle of the field. */
   placeY: 120,
 };

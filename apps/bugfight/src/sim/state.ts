@@ -845,6 +845,8 @@ export type AntQueen = EnemyBase &
     sprayed: number;
     /** The number of soldiers that she sent: the places of her next soldiers follow it. */
     sent: number;
+    /** The number of blocks of ants that she called: the kind of her next block follows it. */
+    squads: number;
     /** The number of her places so far: her next place follows it. */
     places: number;
     /** Her flight: from this point to her place, in `flightTicks`. Her sway comes on top. */

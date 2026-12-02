@@ -19,6 +19,7 @@ import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { dropShower } from "./loot.ts";
 import { newSoldier } from "./soldiers.ts";
+import { callSquad, squadAlive } from "./squads.ts";
 import type { AntQueen, Enemy, GameState } from "./state.ts";
 
 /**
@@ -47,6 +48,7 @@ export function addAntQueen(group: AntQueenGroup, enemies: Enemy[]): void {
     sprayAngle: -Math.PI / 2,
     sprayed: 0,
     sent: 0,
+    squads: 0,
     places: 0,
     fromX: 0,
     fromY: y,
@@ -394,6 +396,13 @@ function command(state: GameState, queen: AntQueen, count: number): void {
   queen.sent += count;
 }
 
+/** She calls the next block of ants, by turns of the kinds, as wide as her phase says. */
+function callNextSquad(state: GameState, queen: AntQueen): void {
+  const kind = QUEEN.squads[queen.squads % QUEEN.squads.length] ?? "ant";
+  callSquad(state, kind, { ...QUEEN.squad, columns: phaseOf(queen).squadColumns });
+  queen.squads += 1;
+}
+
 /** The attack number `index` in the order of her phase. */
 function attackAt(queen: AntQueen, index: number): QueenAttack {
   const { attacks } = phaseOf(queen);
@@ -406,7 +415,8 @@ function attack(state: GameState, queen: AntQueen, events: SimEvent[]): void {
   const living = state.enemies.filter((enemy) => enemy.kind === "soldier").length;
   let next = attackAt(queen, queen.attacks);
   queen.attacks += 1;
-  if (next === "command" && living >= soldiers) {
+  // Nothing to command: a block of ants and enough soldiers live.
+  if (next === "command" && living >= soldiers && squadAlive(state)) {
     next = attackAt(queen, queen.attacks);
     queen.attacks += 1;
   }
@@ -424,7 +434,8 @@ function attack(state: GameState, queen: AntQueen, events: SimEvent[]): void {
     case "command":
       setState(queen, "commanding");
       events.push({ type: "boss-call", x: queen.x, y: queen.y });
-      command(state, queen, soldiers - living);
+      if (!squadAlive(state)) callNextSquad(state, queen);
+      command(state, queen, Math.max(soldiers - living, 0));
       return;
   }
 }
