@@ -1263,7 +1263,8 @@ export type QueenPhase = {
 
 /**
  * The queen of the ants: the boss of chapter 1, the ant nest (CAMPAIGN.md). She cannot fly: four flying ants carry her
- * on a leaf (who does not fly needs a carrier). She is big and armored, and she lays the eggs of the whole nest.
+ * in the cap of an acorn (who does not fly needs a carrier). She is big and armored, and she lays the eggs of the whole
+ * nest.
  * - Her entrance: her carriers bring her in from the top, then she rears up and cries out. Meanwhile, nothing can hurt
  *   her, and she does not attack.
  * - She does not stay at one place: after each attack, her carriers fly her to a new place in the upper part of the
@@ -1330,7 +1331,7 @@ export const ANT_QUEEN = {
   /** She rams always down: at least this angle (radians) under the line across the field. */
   ramDown: 0.6,
   /**
-   * She tilts with her leaf into her flight: `tiltPerSpeed` radians per field unit per second of her speed across, at
+   * She tilts with her cap into her flight: `tiltPerSpeed` radians per field unit per second of her speed across, at
    * most `tiltMost`. When she aims and rams, she tilts to the side of her ram: `ramTilt` radians at most. Her tilt
    * follows in about `tiltSeconds`.
    */
@@ -1416,13 +1417,13 @@ export const ANT_QUEEN = {
   lootClumps: 16,
 };
 
-/** The carriers of the queen: their group has four, one at each corner of her leaf. */
+/** The carriers of the queen: their group has four, at the rim of her cap. */
 export type BearerGroup = {
   count: number;
 };
 
 /**
- * A carrier of the queen of the ants: a small flying ant, pale sand, in armor, at a corner of her leaf. It follows
+ * A carrier of the queen of the ants: a small flying ant, pale sand, in armor, at the rim of her cap. It follows
  * her. Its body does not hurt Seven. Its armor takes most of the force of a hit (with sparks): it is hard to kill. Dead
  * carriers make her fly slower, and without carriers she falls (`ANT_QUEEN`). When she dies, her carriers fly away.
  * All lengths are in field units, all times in seconds.
@@ -1434,14 +1435,14 @@ export const BEARER = {
   /** The part of the damage of a hit that its armor lets through. */
   armor: 0.35,
   /**
-   * The corners of her leaf, from her middle, and the depth of the carrier in the picture: the back carriers fly behind
-   * her leaf, the front carriers in front of it.
+   * The places at the rim of her cap, from her middle, and the depth of the carrier in the picture: the back carriers
+   * fly behind her cap, the front carriers in front of it.
    */
   slots: [
-    { x: -165, y: -92, depth: -130 },
-    { x: 165, y: -92, depth: -130 },
-    { x: -105, y: -205, depth: 90 },
-    { x: 105, y: -205, depth: 90 },
+    { x: -125, y: -72, depth: -150 },
+    { x: 125, y: -72, depth: -150 },
+    { x: -82, y: -168, depth: 150 },
+    { x: 82, y: -168, depth: 150 },
   ],
   /** When she dies, her carriers fly up and away at this speed. */
   fleeSpeed: 420,

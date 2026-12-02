@@ -10,8 +10,8 @@ import { addPoses } from "./pose.ts";
 
 // A carrier of the queen of the ants: the flying ant of the waves in pale sand, a little bigger, in armor of steel
 // gray: bands around its back part, a plate on its chest and a helmet. The user wanted special carriers with armor that
-// are hard to kill. Four of them carry her leaf. Their color is not the dark red of her soldiers: the player sees that
-// they belong to her leaf.
+// are hard to kill. Four of them carry her seat, the cap of an acorn. Their color is not the dark red of her soldiers:
+// the player sees that they belong to her seat.
 
 /** The colors of the flying ant, and the color of the carrier for each of them. */
 const COLORS: Record<string, string> = {

@@ -848,8 +848,8 @@ export type AntQueen = EnemyBase &
     /** The number of blocks of ants that she called: the kind of her next block follows it. */
     squads: number;
     /**
-     * Her tilt with her leaf, in radians around the axis to the camera: more than 0 is to the left (counterclockwise).
-     * Her carriers keep to the corners of the tilted leaf.
+     * Her tilt with her cap, in radians around the axis to the camera: more than 0 is to the left (counterclockwise).
+     * Her carriers keep to the rim of the tilted cap.
      */
     tilt: number;
     /** The number of her places so far: her next place follows it. */
@@ -881,7 +881,7 @@ export type Bearer = EnemyBase & {
    * - "fleeing": she is dead: it flies up and away.
    */
   state: "carrying" | "rushing" | "fleeing";
-  /** Its corner of her leaf: the index in `BEARER.slots`. */
+  /** Its place at the rim of her cap: the index in `BEARER.slots`. */
   slot: number;
   /** True while nothing hurts her (her entrance and her cries): then nothing hurts her carriers either. */
   shielded: boolean;

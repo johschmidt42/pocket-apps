@@ -4,19 +4,20 @@ import { TICK_SECONDS } from "./field.ts";
 import type { AntQueen, Bearer, Enemy, GameState } from "./state.ts";
 
 /**
- * The carriers of the queen of the ants: four small flying ants in armor at the corners of her leaf. They follow her.
+ * The carriers of the queen of the ants: four small flying ants in armor at the rim of her seat, the cap of an acorn.
+ * They follow her.
  * A weapon kills them, but only with many hits: then she flies slower, and without carriers she falls
  * (`antqueen.ts`). See `BEARER` in `content/enemies.ts`.
  */
 
-/** The corner of her leaf for a slot, from her middle. */
+/** The place of a slot at the rim of her cap, from her middle. */
 export function slotOf(slot: number): { x: number; y: number; depth: number } {
   const corner = BEARER.slots[slot];
-  if (corner === undefined) throw new Error(`No corner ${String(slot)} of the leaf.`);
+  if (corner === undefined) throw new Error(`No place ${String(slot)} at the rim of the cap.`);
   return corner;
 }
 
-/** Adds her carriers at the start of the fight: they carry her from the top, one at each corner of her leaf. */
+/** Adds her carriers at the start of the fight: they carry her from the top, one at each place at the rim of her cap. */
 export function addBearers(group: BearerGroup, enemies: Enemy[]): void {
   const queen = { x: 0, y: ABOVE_FIELD + QUEEN.radius };
   for (let slot = 0; slot < group.count; slot++) {
@@ -24,7 +25,7 @@ export function addBearers(group: BearerGroup, enemies: Enemy[]): void {
   }
 }
 
-/** A new carrier at its corner of her leaf, for the queen at `queen`. */
+/** A new carrier at its place at the rim of her cap, for the queen at `queen`. */
 export function newBearer(id: number, slot: number, queen: Point): Bearer {
   const corner = slotOf(slot);
   const x = queen.x + corner.x;
@@ -66,7 +67,7 @@ export function moveBearer(state: GameState, bearer: Bearer): void {
     bearer.y += BEARER.fleeSpeed * TICK_SECONDS;
     return;
   }
-  // Its corner of her leaf, turned with her tilt.
+  // Its place at the rim of her cap, turned with her tilt.
   const corner = slotOf(bearer.slot);
   const cos = Math.cos(queen.tilt);
   const sin = Math.sin(queen.tilt);

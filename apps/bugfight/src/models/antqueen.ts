@@ -13,8 +13,8 @@ import { pair, type Figure, type FigureInput, type FigurePose, type Part } from 
 import { addPoses, bothSides, ease, keys, wave, type Pose, type Vec3 } from "./pose.ts";
 
 // The queen of the ants: the boss of chapter 1 (the ant nest, CAMPAIGN.md). She cannot fly: four carrier ants carry her
-// on a leaf, as in a litter (who does not fly needs a carrier). The carriers are enemies of their own
-// (`models/bearer.ts`): this figure has only her and her leaf. She stands upright and shows her face to the player, as
+// in the cap of an acorn, as in a litter (who does not fly needs a carrier). The carriers are enemies of their own
+// (`models/bearer.ts`): this figure has only her and her cap. She stands upright and shows her face to the player, as
 // the other enemies do: +y is up, +z is to the camera. Her look follows a real queen: a huge, swollen back part (the gaster) with dark plates and pale stretched
 // skin between them, as a queen that lays eggs has; short stumps of her wings, which she broke off after her flight;
 // and three small simple eyes on her brow (the ocelli), which only queens and males have: they shine like the gems of
@@ -33,7 +33,11 @@ const GEM = "#ffc23a";
 const GEM_SHINE = "#fff4c8";
 const STUMP = "#e4dbd0";
 const MOUTH = "#2a0c0c";
-const LITTER = "#4f9a3a";
+const CAP_BROWN = "#7d5c34";
+const CAP_SCALE = "#94703f";
+const CAP_SCALE_LIGHT = "#b08a52";
+const CAP_RIM = "#a9864f";
+const CAP_INSIDE = "#c9a46c";
 
 /** She is built at the size of the other ants and then grows by this factor: a boss is big. */
 const SIZE = 2;
@@ -273,26 +277,91 @@ const thorax: Part = {
   ],
 };
 
-/** The leaf of her litter: it lies under her feet, seen from the front and a little from above. */
+/**
+ * Her seat: the cap of an acorn, as a bowl under her (the user wanted something that fits her better than a leaf: the
+ * big caterpillar has a leaf already). Its rim is at her feet. Rows of scales cover it, as on a real acorn cap, and a
+ * short stalk is under it. Her carriers hold its rim. The sizes are in the units of the figure, before `SIZE`.
+ */
+const CAP = { wide: 62, high: 30, y: -42, slant: 0.35 };
+
+/** One scale of the cap at an angle around it (`around`) and from its bottom to its rim (`up`, 0 to 1). */
+function capScale(index: number, around: number, up: number): Part {
+  const polar = up * (Math.PI / 2);
+  const x = Math.sin(polar) * Math.cos(around) * CAP.wide;
+  const y = -Math.cos(polar) * CAP.high;
+  const z = Math.sin(polar) * Math.sin(around) * CAP.wide;
+  // The scale lies on the round surface: it faces out from the middle of the cap.
+  const out: Vec3 = [x / CAP.wide ** 2, y / CAP.high ** 2, z / CAP.wide ** 2];
+  return {
+    name: `cap-scale-${String(index + 1)}`,
+    at: [x, y, z],
+    face: out,
+    shape: { kind: "sphere", size: [7.5, 5.5, 2.6] },
+    color: index % 3 === 0 ? CAP_SCALE_LIGHT : CAP_SCALE,
+    surface: "soft",
+    flash: false,
+  };
+}
+
+/** The rows of scales: more scales in the wider rows near the rim. Only the side to the camera and the sides. */
+function capScales(): Part[] {
+  const rows = [
+    { up: 0.42, count: 7 },
+    { up: 0.66, count: 9 },
+    { up: 0.88, count: 11 },
+  ];
+  const scales: Part[] = [];
+  rows.forEach((row, rowIndex) => {
+    for (let step = 0; step < row.count; step++) {
+      // From the left side over the front to the right side, the rows shifted by half a step.
+      const shift = rowIndex % 2 === 0 ? 0 : 0.5;
+      const around = Math.PI + ((step + shift) / (row.count - 1 + shift)) * -Math.PI;
+      scales.push(capScale(scales.length, around, row.up));
+    }
+  });
+  return scales;
+}
+
+/** Her seat: the cap of an acorn, its rim, its scales and its stalk. */
 const litter: Part = {
   name: "litter",
   flash: false,
-  at: [-95, -64, -18],
-  turn: [-0.8, 0, 0],
-  // As the leaf of the big caterpillar: cupped, its tip curled up, and two bites of leafcutter ants in its edge.
-  shape: {
-    kind: "leaf",
-    length: 190,
-    width: 50,
-    fold: 0.34,
-    curl: 0.45,
-    bites: [
-      { at: 0.3, side: 1, radius: 14, depth: 0.7 },
-      { at: 0.72, side: -1, radius: 12, depth: 0.6 },
-    ],
-  },
-  color: LITTER,
+  at: [0, CAP.y, 0],
+  // A little to the camera: the player sees into the bowl a little.
+  turn: [CAP.slant, 0, 0],
+  // A half ball lies on the side of +x. The turn puts its dome down: a bowl.
+  shape: { kind: "half", size: [CAP.high, CAP.wide, CAP.wide] },
+  shapeTurn: [0, 0, -Math.PI / 2],
+  color: CAP_BROWN,
   surface: "soft",
+  parts: [
+    {
+      name: "cap-rim",
+      flash: false,
+      turn: [Math.PI / 2, 0, 0],
+      shape: { kind: "torus", radius: CAP.wide, tube: 4.5 },
+      color: CAP_RIM,
+      surface: "soft",
+    },
+    {
+      // The pale inside of the cap: the player sees into the bowl a little.
+      name: "cap-inside",
+      flash: false,
+      at: [0, -3, 0],
+      shape: { kind: "sphere", size: [CAP.wide - 3, 4, CAP.wide - 3] },
+      color: CAP_INSIDE,
+      surface: "soft",
+    },
+    {
+      name: "cap-stalk",
+      flash: false,
+      at: [0, -CAP.high - 4, 0],
+      shape: { kind: "capsule", radius: 5, length: 12 },
+      color: CAP_SCALE,
+      surface: "soft",
+    },
+    ...capScales(),
+  ],
 };
 
 const root: Part = {
@@ -456,7 +525,7 @@ function ram(input: FigureInput): Pose {
   );
 }
 
-/** All her carriers are dead: she falls on her tilted leaf, dizzy, her eyes half shut, her feelers down. */
+/** All her carriers are dead: she falls in her tilted cap, dizzy, her eyes half shut, her feelers down. */
 function fallen(input: FigureInput): Pose {
   const fall = ease(Math.min(input.motionTime / 0.3, 1));
   const wobble = wave(input.time, 0.7) * fall;

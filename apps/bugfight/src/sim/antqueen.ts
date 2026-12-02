@@ -454,7 +454,7 @@ export function moveAntQueen(
 
 /**
  * Her tilt in one tick: into her flight, and to the side of her ram while she aims and rams. It follows softly. Her
- * carriers keep to the corners of her tilted leaf (`bearers.ts`).
+ * carriers keep to the rim of her tilted cap (`bearers.ts`).
  */
 function tiltQueen(queen: AntQueen): void {
   const speedX = (queen.x - queen.prevX) / TICK_SECONDS;
