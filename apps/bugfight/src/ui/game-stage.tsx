@@ -8,6 +8,7 @@ import { recordsAfter, sameSetup, setupOf } from "../game/saved.ts";
 import { useDataFile } from "../schema.ts";
 import type { ViewFactory } from "../render/view.ts";
 import { Overlay } from "./overlay.tsx";
+import { SaveIndicator } from "./save-indicator.tsx";
 import { DEFAULT_LANGUAGE, TEXTS, TextsContext } from "./texts.ts";
 
 /**
@@ -21,7 +22,7 @@ export function GameStage({ viewFactory }: { viewFactory: ViewFactory }) {
   const [game, setGame] = useState<Game | null>(null);
   const fullscreen = useFullscreen();
   const [language, setLanguage] = useState(() => readSavedLanguage(DEFAULT_LANGUAGE));
-  const { data, update, hasFolder, chooseFolder } = useDataFile();
+  const { data, update, hasFolder, chooseFolder, save } = useDataFile();
   const [plainAddress] = useState(() => window.location.search === "");
   // The game reads the saved setup once, when it starts. Later, the latest data is in the ref: the game changes it.
   // This effect comes before the effect that starts the game: React runs them in this order.
@@ -117,6 +118,7 @@ export function GameStage({ viewFactory }: { viewFactory: ViewFactory }) {
               onLanguageChange={changeLanguage}
               saveGame={{ saved: hasFolder, records: data.records, onChoose: chooseFolder }}
             />
+            <SaveIndicator save={save} />
           </TextsContext>
         )}
       </div>

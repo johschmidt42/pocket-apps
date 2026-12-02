@@ -107,6 +107,10 @@ const ENGLISH = {
   saved: "Saved in your data folder.",
   notSaved: "Not saved. Choose where your data lives.",
   chooseStorage: "Choose storage",
+  /** The sign in the field while the game saves. */
+  saving: "Saving …",
+  savedShort: "Saved",
+  saveFailed: "Not saved",
   changeStorage: "Change storage",
   records: (games: number, wins: number, pollen: number) =>
     `${String(games)} games, ${String(wins)} won, best: ${String(pollen)} pollen`,
@@ -401,6 +405,9 @@ const GERMAN: Texts = {
   saved: "Gespeichert in deinem Datenordner.",
   notSaved: "Nicht gespeichert. Wähle, wo deine Daten liegen.",
   chooseStorage: "Speicherort wählen",
+  saving: "Speichert …",
+  savedShort: "Gespeichert",
+  saveFailed: "Nicht gespeichert",
   changeStorage: "Speicherort wechseln",
   records: (games: number, wins: number, pollen: number) =>
     `${String(games)} Spiele, ${String(wins)} gewonnen, Bestwert: ${String(pollen)} Pollen`,

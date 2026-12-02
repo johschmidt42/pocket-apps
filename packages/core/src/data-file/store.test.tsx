@@ -524,6 +524,40 @@ describe("optional folder that the app offers itself", () => {
     expect(await screen.findByRole("button", { name: "mit Ordner 0" })).toBeInTheDocument();
   });
 
+  it("tells the app how far the save is, and null without a folder", async () => {
+    function Status() {
+      const { save, update } = optional.useDataFile();
+      return (
+        <button
+          type="button"
+          onClick={() => {
+            update((current) => ({ count: current.count + 1 }));
+          }}
+        >
+          Status {save ?? "kein Ordner"}
+        </button>
+      );
+    }
+    const { host } = readyHost();
+    const user = userEvent.setup();
+    const view = render(
+      <optional.DataFileProvider folderHost={host}>
+        <Status />
+      </optional.DataFileProvider>,
+    );
+    await user.click(await screen.findByRole("button", { name: "Status saved" }));
+    expect(screen.getByRole("button", { name: /Status (pending|saving)/ })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Status saved" })).toBeInTheDocument();
+    view.unmount();
+
+    render(
+      <optional.DataFileProvider folderHost={createMemoryFolderHost()}>
+        <Status />
+      </optional.DataFileProvider>,
+    );
+    expect(await screen.findByRole("button", { name: "Status kein Ordner" })).toBeInTheDocument();
+  });
+
   it("lets the app open the choice also with a folder", async () => {
     const { host } = readyHost();
     host.nextPick = createMemoryFolder("Neu");
