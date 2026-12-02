@@ -1,7 +1,12 @@
 import { describe, expect, test } from "vitest";
 import { BIG_CATERPILLAR as BOSS, BOSS_RULES } from "../content/enemies.ts";
 import { BOSS_WAVES } from "../content/waves.ts";
-import { bossDamage, hurtBigCaterpillar, isOpen, isUntouchable } from "./bigcaterpillar.ts";
+import {
+  caterpillarDamage,
+  hurtBigCaterpillar,
+  isCaterpillarOpen,
+  isCaterpillarUntouchable,
+} from "./bigcaterpillar.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { damageOf, hurt } from "./hits.ts";
@@ -46,10 +51,10 @@ describe("the big caterpillar", () => {
     expect(events.filter((event) => event.type === "boss-roar")).toHaveLength(1);
     // The entrance takes its time.
     expect(state.tick / TICKS_PER_SECOND).toBeCloseTo(BOSS.entrySeconds, 1);
-    expect(isUntouchable(boss)).toBe(true);
-    expect(bossDamage(boss, 10)).toBe(0);
+    expect(isCaterpillarUntouchable(boss)).toBe(true);
+    expect(caterpillarDamage(boss, 10)).toBe(0);
     runUntil(state, () => boss.state === "eating");
-    expect(isUntouchable(boss)).toBe(false);
+    expect(isCaterpillarUntouchable(boss)).toBe(false);
   });
 
   test("does not hurt Seven with its body in its entrance and its cry, but it does when it eats", () => {
@@ -77,10 +82,10 @@ describe("the big caterpillar", () => {
 
   test("lifts its head before it spits a fan of 3 drops at Seven: its head up is its weak spot", () => {
     const { state, boss } = afterEntrance();
-    expect(bossDamage(boss, 10)).toBeCloseTo(10 * BOSS.closedDamage);
+    expect(caterpillarDamage(boss, 10)).toBeCloseTo(10 * BOSS.closedDamage);
     runUntil(state, () => boss.state === "rearing");
-    expect(isOpen(boss)).toBe(true);
-    expect(bossDamage(boss, 10)).toBeCloseTo(10 * BOSS.openDamage);
+    expect(isCaterpillarOpen(boss)).toBe(true);
+    expect(caterpillarDamage(boss, 10)).toBeCloseTo(10 * BOSS.openDamage);
     expect(state.drops).toHaveLength(0);
     runUntil(state, () => boss.state === "spitting");
     expect(state.drops).toHaveLength(3);
@@ -118,7 +123,7 @@ describe("the big caterpillar", () => {
     expect(boss.phase).toBe(2);
     expect(boss.state).toBe("raging");
     expect(events.some((event) => event.type === "boss-rage")).toBe(true);
-    expect(bossDamage(boss, 10)).toBe(0);
+    expect(caterpillarDamage(boss, 10)).toBe(0);
     runUntil(state, () => boss.state === "eating");
     state.drops = [];
     runUntil(state, () => boss.state === "spitting");
@@ -138,7 +143,7 @@ describe("the big caterpillar", () => {
     hurtTo(state, boss, 0.6);
     const events = runUntil(state, () => boss.state === "calling");
     expect(events.filter((event) => event.type === "boss-call")).toHaveLength(1);
-    expect(isOpen(boss)).toBe(true);
+    expect(isCaterpillarOpen(boss)).toBe(true);
     const small = () => state.enemies.filter((enemy) => enemy.kind === "caterpillar");
     expect(small()).toHaveLength(BOSS.phases[2].summon.count);
     // They have their own ids and places, and come one after the other.

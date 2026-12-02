@@ -795,6 +795,66 @@ export type BossParts = {
 };
 
 /**
+ * The queen of the ants: a boss. See `ANT_QUEEN` in `content/enemies.ts` and `sim/antqueen.ts`.
+ */
+export type AntQueen = EnemyBase &
+  BossParts & {
+    kind: "antqueen";
+    /**
+     * - "waiting": over the field, before her start.
+     * - "entering": her carriers bring her in from the top edge. Nothing hurts her.
+     * - "roaring": she rears up and cries out. Nothing hurts her.
+     * - "idle": she waits for her next attack. Her armor takes most of the damage.
+     * - "bending": she bends her back part forward: acid comes. Its skin is open: the weak spot.
+     * - "spraying": she sprays a sweep of acid drops. Its skin is still open.
+     * - "commanding": she cries out and commands her soldiers.
+     * - "raging": her cry of rage at the start of phase 2 and 3. Nothing hurts her.
+     */
+    state:
+      | "waiting"
+      | "entering"
+      | "roaring"
+      | "idle"
+      | "bending"
+      | "spraying"
+      | "commanding"
+      | "raging";
+    /** The ticks to her next attack, and the number of her attacks: by turns she sprays and commands. */
+    attackTicks: number;
+    attacks: number;
+    /** The direction of the middle of her sweep of acid (radians), and the drops of the sweep that she sprayed. */
+    sprayAngle: number;
+    sprayed: number;
+    /** The phase of her glide to and fro, in radians: it starts at her place, at 0. */
+    glide: number;
+    /** The number of soldiers that she sent: the places of her next soldiers follow it. */
+    sent: number;
+  };
+
+/** A soldier of the queen of the ants. See `SOLDIER` in `content/enemies.ts` and `sim/soldiers.ts`. */
+export type Soldier = EnemyBase & {
+  kind: "soldier";
+  /**
+   * - "waiting": it waits in the queen for its turn to fly out.
+   * - "out": it flies out of the queen to its place over the field.
+   * - "aiming": it waits at its place and aims at Seven.
+   * - "diving": it dives in a straight line.
+   * - "returning": out of the field at the bottom, it comes back from the top to a new place.
+   */
+  state: "waiting" | "out" | "aiming" | "diving" | "returning";
+  /** Where it flies from, and to its place. */
+  fromX: number;
+  fromY: number;
+  toX: number;
+  toY: number;
+  /** The direction of its dive, as a vector of length 1. */
+  aimX: number;
+  aimY: number;
+  /** The number of its dives: its next place follows it. */
+  dives: number;
+};
+
+/**
  * The big caterpillar: a boss. See `BIG_CATERPILLAR` in `content/enemies.ts` and `sim/bigcaterpillar.ts`.
  */
 export type BigCaterpillar = EnemyBase &
@@ -869,7 +929,9 @@ export type Enemy =
   | Mother
   | Eggsac
   | Spiderling
-  | BigCaterpillar;
+  | BigCaterpillar
+  | AntQueen
+  | Soldier;
 
 /**
  * The next attack of each kind of enemy that attacks in turns. Each one counts down `ticks` to the next attack. The file

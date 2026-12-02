@@ -18,6 +18,8 @@ import { eggsac } from "../models/eggsac.ts";
 import { mother } from "../models/mother.ts";
 import { spiderling } from "../models/spiderling.ts";
 import { bigCaterpillar } from "../models/bigcaterpillar.ts";
+import { antQueen } from "../models/antqueen.ts";
+import { soldier } from "../models/soldier.ts";
 import { BOSS_RULES, EGGSAC } from "../content/enemies.ts";
 import type { BossParts } from "../sim/state.ts";
 import { ticksOf } from "../sim/enemy-helpers.ts";
@@ -681,6 +683,54 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       fastest: 560,
       seconds: 0.9,
       colors: [new Color("#8fcf5a"), new Color("#6aa83d"), new Color("#4e8f3a")],
+    },
+  },
+  antqueen: {
+    figure: antQueen,
+    motion: byState({
+      waiting: "idle",
+      entering: "idle",
+      roaring: "roar",
+      raging: "roar",
+      commanding: "command",
+      idle: "idle",
+      bending: "spray",
+      spraying: "spray",
+    }),
+    // No hit hides a motion of the boss: it has no motion "hit". It flinches through its input (`hurt`).
+    attackMotions: ["idle", "roar", "command", "spray"],
+    input: (queen) => ({ angry: queen.phase > 1, ...bossInput(queen) }),
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    // Pieces of her dark red armor and of her pale skin.
+    splinters: {
+      ...SPLINTERS,
+      count: 44,
+      size: 10,
+      fastest: 600,
+      seconds: 1,
+      colors: [new Color("#8a2c1c"), new Color("#5a1a10"), new Color("#dcbf8e")],
+    },
+  },
+  soldier: {
+    figure: soldier,
+    motion: byState({
+      waiting: "hover",
+      out: "enter",
+      returning: "enter",
+      aiming: "rage",
+      diving: "plunge",
+    }),
+    attackMotions: ["rage", "plunge"],
+    input: null,
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 14,
+      colors: [new Color("#8a2c1c"), new Color("#a83a24"), new Color("#3a1a12")],
     },
   },
 };

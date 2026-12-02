@@ -3,7 +3,7 @@ import {
   type BigCaterpillarGroup,
   type BossPhase,
 } from "../content/enemies.ts";
-import { flinch, followHit, newBossParts, nextPhase } from "./boss.ts";
+import { enter, flinch, followHit, isShielded, newBossParts, nextPhase } from "./boss.ts";
 import { caterpillarX, newOnThread } from "./caterpillars.ts";
 import { ABOVE_FIELD, setState, ticksOf } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
@@ -45,25 +45,20 @@ function phaseOf(boss: BigCaterpillar): BossPhase {
   return BOSS.phases[boss.phase];
 }
 
-/** True while nothing can hurt the boss: during its entrance and its cries. */
-export function isUntouchable(boss: BigCaterpillar): boolean {
-  return (
-    boss.state === "waiting" ||
-    boss.state === "entering" ||
-    boss.state === "roaring" ||
-    boss.state === "raging"
-  );
+/** True while nothing can hurt it: in its entrance and its cries of rage. Its cry that calls is its weak spot. */
+export function isCaterpillarUntouchable(boss: BigCaterpillar): boolean {
+  return isShielded(boss);
 }
 
 /** True while its head is up: the weak spot. It lifts its head to spit and to call. */
-export function isOpen(boss: BigCaterpillar): boolean {
+export function isCaterpillarOpen(boss: BigCaterpillar): boolean {
   return boss.state === "rearing" || boss.state === "spitting" || boss.state === "calling";
 }
 
 /** The part of the damage of a hit that the boss takes: none in its cries, much with its head up, little else. */
-export function bossDamage(boss: BigCaterpillar, damage: number): number {
-  if (isUntouchable(boss)) return 0;
-  return damage * (isOpen(boss) ? BOSS.openDamage : BOSS.closedDamage);
+export function caterpillarDamage(boss: BigCaterpillar, damage: number): number {
+  if (isCaterpillarUntouchable(boss)) return 0;
+  return damage * (isCaterpillarOpen(boss) ? BOSS.openDamage : BOSS.closedDamage);
 }
 
 /**
@@ -199,20 +194,10 @@ export function moveBigCaterpillar(
   followHit(boss);
   switch (boss.state) {
     case "waiting":
-      setState(boss, "entering");
+    case "entering":
+      // The twig bends down from the top edge: the leaf comes to its place.
+      enter(boss, place.y, events);
       return;
-    case "entering": {
-      // The twig bends down from the top edge: the leaf comes to its place, slower at the end.
-      const part = Math.min(boss.stateTicks / ticksOf(BOSS.entrySeconds), 1);
-      const ease = 1 - (1 - part) ** 3;
-      const start = ABOVE_FIELD + BOSS.radius;
-      boss.y = start + (place.y - start) * ease;
-      if (part >= 1) {
-        setState(boss, "roaring");
-        events.push({ type: "boss-roar", x: boss.x, y: boss.y });
-      }
-      return;
-    }
     case "roaring":
       boss.y = place.y;
       if (boss.stateTicks >= ticksOf(BOSS.roarSeconds)) startEating(boss);
@@ -255,7 +240,7 @@ export function moveBigCaterpillar(
  * tick after its cry of rage, and its first call a short time later.
  */
 export function hurtBigCaterpillar(boss: BigCaterpillar, before: number, events: SimEvent[]): void {
-  flinch(boss, before, isOpen(boss));
+  flinch(boss, before, isCaterpillarOpen(boss));
   if (!nextPhase(boss, events)) return;
   boss.frassTicks = 0;
   boss.callTicks = ticksOf(BOSS.firstCallSeconds);

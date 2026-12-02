@@ -61,18 +61,18 @@ The user decided the order on 2026-12-02. The proposals for the bosses are ideas
 
 The campaign goes from the earth up, and it ends at night in the garden, where it started. "Decided" marks what the user decided. "Proposal" marks the ideas that the user has not decided yet.
 
-| Part      | Location (scene)               | Boss                                    | Status of the boss                       |
-| --------- | ------------------------------ | --------------------------------------- | ---------------------------------------- |
-| Tutorial  | Garden (`garden`)              | Mini boss: a large caterpillar          | Built in 29.0 (free game, tab "Bosses")  |
-| Chapter 1 | Ant nest (`antnest`)           | The queen of the ants                   | Decided; a draft of her figure (gallery) |
-| Chapter 2 | Forest floor (`forest`)        | A stag beetle                           | Proposal                                 |
-| Chapter 3 | Picnic (`picnic`)              | The queen of the wasps, a giant wasp    | Decided                                  |
-| Chapter 4 | Pond (`pond`)                  | A giant mosquito                        | Decided                                  |
-| Chapter 5 | Vaulted cellar (`cellar`)      | A giant woodlouse                       | Proposal                                 |
-| Chapter 6 | Greenhouse (`greenhouse`)      | A praying mantis                        | Proposal                                 |
-| Chapter 7 | Sunflower field (`sunflowers`) | A grasshopper                           | Proposal                                 |
-| Chapter 8 | Cave (`cave`)                  | A giant spider                          | Decided                                  |
-| Chapter 9 | Garden at night (`night`)      | The final boss: a death's-head hawkmoth | Final boss decided, the moth a proposal  |
+| Part      | Location (scene)               | Boss                                    | Status of the boss                      |
+| --------- | ------------------------------ | --------------------------------------- | --------------------------------------- |
+| Tutorial  | Garden (`garden`)              | Mini boss: a large caterpillar          | Built in 29.0 (free game, tab "Bosses") |
+| Chapter 1 | Ant nest (`antnest`)           | The queen of the ants                   | Built in 30.0 (free game, tab "Bosses") |
+| Chapter 2 | Forest floor (`forest`)        | A stag beetle                           | Proposal                                |
+| Chapter 3 | Picnic (`picnic`)              | The queen of the wasps, a giant wasp    | Decided                                 |
+| Chapter 4 | Pond (`pond`)                  | A giant mosquito                        | Decided                                 |
+| Chapter 5 | Vaulted cellar (`cellar`)      | A giant woodlouse                       | Proposal                                |
+| Chapter 6 | Greenhouse (`greenhouse`)      | A praying mantis                        | Proposal                                |
+| Chapter 7 | Sunflower field (`sunflowers`) | A grasshopper                           | Proposal                                |
+| Chapter 8 | Cave (`cave`)                  | A giant spider                          | Decided                                 |
+| Chapter 9 | Garden at night (`night`)      | The final boss: a death's-head hawkmoth | Final boss decided, the moth a proposal |
 
 Ideas for each boss. Each boss fits its location and brings a mechanic of its own:
 

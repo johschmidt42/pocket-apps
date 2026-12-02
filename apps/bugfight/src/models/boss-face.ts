@@ -122,6 +122,20 @@ export const FURIOUS: Mood = {
   rage: 1,
 };
 
+/** The mood at rest: content, or angry in its second and third phase (`angry` in the input). */
+export function restMood(input: FigureInput): Mood {
+  return input.angry === true ? ANGRY : CONTENT;
+}
+
+/**
+ * The flash of a boss: the flash of its motion, or the flash of a hit (`hurt`: much on its weak spot, a little else,
+ * so that it keeps its colors in a long fire), or the shine of a shot that bounced off (`blocked`).
+ */
+export function bossFlash(flash: number, input: FigureInput): number {
+  const hurt = input.hurt ?? 0;
+  return Math.max(flash, hurt * hurt * 0.45, (input.blocked ?? 0) * 0.3);
+}
+
 /** A mood between two moods. */
 export function mixMood(from: Mood, to: Mood, amount: number): Mood {
   const mix = (key: keyof Mood) => from[key] + (to[key] - from[key]) * amount;

@@ -1,7 +1,7 @@
 import { BOSS_RULES } from "../content/enemies.ts";
 import { BOSS_CHOICES, BOSS_INFO } from "../content/waves.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
-import { setState, ticksOf } from "./enemy-helpers.ts";
+import { ABOVE_FIELD, setState, ticksOf } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { TICK_SECONDS } from "./field.ts";
 import type { BossParts, Enemy } from "./state.ts";
@@ -25,6 +25,46 @@ export function isBoss(enemy: Enemy): enemy is Boss {
 /** The shared parts of a new boss: phase 1, no flinch, the bar full. */
 export function newBossParts(hitPoints: number): BossParts {
   return { phase: 1, hitTicks: 0, hitWeak: false, blockTicks: 0, trail: hitPoints, trailTicks: 0 };
+}
+
+/** True if the kind of an enemy is a boss. */
+export function isBossKind(kind: Enemy["kind"]): boolean {
+  return isOneOf(BOSS_CHOICES, kind);
+}
+
+/**
+ * True while nothing hurts the boss in its entrance and its cries of rage: it waits, it enters, it roars, or it rages.
+ * A boss adds its other cries in which nothing hurts it.
+ */
+export function isShielded(boss: Boss): boolean {
+  return (
+    boss.state === "waiting" ||
+    boss.state === "entering" ||
+    boss.state === "roaring" ||
+    boss.state === "raging"
+  );
+}
+
+/**
+ * The entrance of a boss in one tick: from its start over the field to its place `y`, slower at the end. At the end of
+ * the entrance it roars. Returns false when its state is not its entrance.
+ */
+export function enter(boss: Boss, y: number, events: SimEvent[]): boolean {
+  if (boss.state === "waiting") {
+    setState(boss, "entering");
+    return true;
+  }
+  if (boss.state !== "entering") return false;
+  const info = BOSS_INFO[boss.kind];
+  const part = Math.min(boss.stateTicks / ticksOf(info.entrySeconds), 1);
+  const ease = 1 - (1 - part) ** 3;
+  const start = ABOVE_FIELD + info.radius;
+  boss.y = start + (y - start) * ease;
+  if (part >= 1) {
+    setState(boss, "roaring");
+    events.push({ type: "boss-roar", x: boss.x, y: boss.y });
+  }
+  return true;
 }
 
 /** True while it enters the field: then the displays do not show it yet. */

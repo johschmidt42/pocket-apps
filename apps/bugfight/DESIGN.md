@@ -1314,7 +1314,20 @@ The next bosses use the parts of the big caterpillar that each boss needs. A new
 - `sim/boss-bar.ts`: the bar, the name card and the cry for the displays, for each boss. `cryLengthOf()` has one case for each boss: the compiler asks for the case of a new boss.
 - The effects (the shake of a cry, the sparks of a hit, the death of a boss) and the input of the animator (`hurt`, `blocked`) work for each boss.
 - `models/boss-face.ts`: the face of the bosses: eyes with lids, a glint and a red iris (`bossEye()`), and the moods content, angry and furious (`face()`). The player reads the anger of each boss in the same way.
-- A first draft of the next boss, the queen of the ants (`models/antqueen.ts`), is only in the gallery: her huge gaster with dark plates and pale skin, the stumps of her wings, three simple eyes on her brow that shine as a crown, big toothed jaws, and the motions rest, roar, command (she points at Seven and calls her workers) and spray (her gaster bends forward to spray acid). The user decides on her look before she comes into the game.
+- `models/soldier.ts` and the soldiers: see the queen of the ants below.
+
+### The queen of the ants, the boss of chapter 1 (built in version 30.0)
+
+The boss of the ant nest (CAMPAIGN.md). The numbers are in `ANT_QUEEN` and `SOLDIER` in `src/content/enemies.ts`, the logic is in `src/sim/antqueen.ts` and `src/sim/soldiers.ts`, the figures are in `src/models/antqueen.ts` and `src/models/soldier.ts`. She uses the shared parts of a boss: her entrance, her cries, her bar, her name card and the feedback of a hit work as for the big caterpillar.
+
+- **The look:** a big queen, twice the size of the other figures, with the face of the bosses. Her huge gaster has dark plates and pale stretched skin between them, as a queen that lays eggs has. She has the stumps of her wings (she broke them off after her flight), three simple eyes on her brow that shine as a crown, big toothed jaws and long bent feelers.
+- **Her carrier:** she cannot fly: four small flying ants carry her on a leaf, as in a litter. They do not flash when a hit flashes her.
+- **The weak spot:** to spray acid, she bends her gaster forward for 0.9 seconds, then she sprays for 1.1 seconds: in these 2 seconds its pale skin is open, and a hit does 1.5 times its damage. Else her armor takes 0.6 of the damage.
+- **Her attacks, by turns:** a sweep of acid drops at Seven (the drops leave one after the other over 1.1 seconds, across 1.6 radians), and a cry that commands her soldiers (1.2 seconds), only while fewer of them live. Her roar and her cries of rage last 1.8 seconds. In each of her cries nothing hurts her, the silk of a silk bomb does not wrap her, and her body does not hurt Seven.
+- **The soldiers** (`soldier`, a new kind of enemy): the shape and the motions of the carpenter ant in her dark red. A soldier flies out of her to a place over the field, aims at Seven for 1.3 seconds (it opens its jaws: a warning), and dives in a straight line. Out of the field at the bottom, it comes back from the top to a new place and dives again, until a weapon kills it. One cherry stone kills it.
+- **Three phases:** phase 1: 5 drops in a sweep, 2 soldiers. Phase 2 (at 2/3 of her life): a cry of rage; her carriers glide to and fro, she sprays 6 drops and attacks more often (each 3.8 seconds, not 4.4). Phase 3 (at 1/3): a cry of rage again; she glides faster and sprays two crossing sweeps of 5 drops. She has 2 soldiers at a time in each phase.
+- **Her death:** a shower of pollen dust, 16 clumps of pollen and a weapon capsule. Her soldiers stay: the player shoots them too, as the small caterpillars of the big caterpillar.
+- **The balance:** she is harder than the mini boss. The bot wins each game with the "Kernspucker" (in about 55 seconds, with 3 spots left), and most games with the "Pusteblume". With the burning glass, the bot loses: it stands still under its target to focus the beam, and the acid hits it there. A player dodges better (`src/sim/play.test.ts`). A first change of the bot that dodged the fans of drops better made it lose against the big caterpillar: the bot stays as it was.
 
 ### Later
 

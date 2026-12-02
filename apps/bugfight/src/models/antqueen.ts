@@ -1,9 +1,19 @@
-import { ANGRY, bossEye, CONTENT, face, FURIOUS, mixMood } from "./boss-face.ts";
-import { pair, type Figure, type FigureInput, type FigurePose, type Part } from "./model.ts";
+import { ANT_QUEEN } from "../content/enemies.ts";
+import { ant, antHover, DARK_RUST, LEG as ANT_LEG, RUST } from "./ant.ts";
+import { ANGRY, bossEye, bossFlash, face, FURIOUS, mixMood, restMood } from "./boss-face.ts";
+import {
+  pair,
+  prefixParts,
+  recolorParts,
+  type Figure,
+  type FigureInput,
+  type FigurePose,
+  type Part,
+} from "./model.ts";
 import { addPoses, bothSides, ease, keys, wave, type Pose, type Vec3 } from "./pose.ts";
 
-// The queen of the ants: a draft of the boss of chapter 1 (the ant nest, CAMPAIGN.md). Only the gallery shows her
-// for now. She stands upright and shows her face to the player, as the other enemies do: +y is up, +z is to the
+// The queen of the ants: the boss of chapter 1 (the ant nest, CAMPAIGN.md). She cannot fly: four flying ants carry her
+// on a leaf, as in a litter (who does not fly needs a carrier). She stands upright and shows her face to the player, as the other enemies do: +y is up, +z is to the
 // camera. Her look follows a real queen: a huge, swollen back part (the gaster) with dark plates and pale stretched
 // skin between them, as a queen that lays eggs has; short stumps of her wings, which she broke off after her flight;
 // and three small simple eyes on her brow (the ocelli), which only queens and males have: they shine like the gems of
@@ -22,9 +32,10 @@ const GEM = "#ffc23a";
 const GEM_SHINE = "#fff4c8";
 const STUMP = "#e4dbd0";
 const MOUTH = "#2a0c0c";
+const LITTER = "#5aa840";
 
 /** She is built at the size of the other ants and then grows by this factor: a boss is big. */
-const SIZE = 1.6;
+const SIZE = 2;
 
 /** A leg of three parts: the thigh, the shin and the foot. The angles are for the right side. */
 function leg(name: string, at: Vec3, upper: number, lower: number, foot: number): Part {
@@ -261,13 +272,95 @@ const thorax: Part = {
   ],
 };
 
-const root: Part = {
-  name: "figure",
-  parts: [{ name: "body", at: [0, -10, 0], parts: [thorax] }],
+/** The leaf of her litter: it lies under her feet, seen from the front and a little from above. */
+const litter: Part = {
+  name: "litter",
+  flash: false,
+  at: [-95, -64, -18],
+  turn: [-1.1, 0, 0],
+  shape: { kind: "leaf", length: 190, width: 46, fold: 0.25, curl: 0.3, bites: [] },
+  color: LITTER,
+  surface: "soft",
 };
 
+/** Her carriers: four flying ants at the corners of the leaf, the front two a little lower. */
+const CARRIERS: { at: Vec3; turn: number }[] = [
+  { at: [-80, -58, -24], turn: 0.25 },
+  { at: [80, -58, -24], turn: -0.25 },
+  { at: [-52, -74, 10], turn: 0.15 },
+  { at: [52, -74, 10], turn: -0.15 },
+];
+/**
+ * The colors of her carriers: pale sand, as young workers, not the dark red of her soldiers. The player sees at once
+ * that the carriers belong to her litter and the soldiers attack.
+ */
+const CARRIER_COLORS: Record<string, string> = {
+  [RUST]: "#c99a62",
+  [DARK_RUST]: "#a0703f",
+  [ANT_LEG]: "#5a3a20",
+};
+
+/** The carriers are smaller than the flying ants of the waves: she is the big one. */
+const CARRIER_SIZE = 0.55;
+
+/** A carrier: a flying ant (the figure of the flying ant), a little smaller than her. It does not flash with her. */
+function carrier(index: number): Part {
+  const place = CARRIERS[index];
+  if (place === undefined) throw new Error(`No carrier ${String(index)}.`);
+  return {
+    name: `carrier-${String(index + 1)}`,
+    flash: false,
+    at: place.at,
+    turn: [0, 0, place.turn],
+    parts: [
+      {
+        name: `carrier-${String(index + 1)}-size`,
+        flash: false,
+        parts: [
+          noFlash(
+            prefixParts(
+              recolorParts(ant.spec.root, CARRIER_COLORS),
+              `carrier-${String(index + 1)}-`,
+            ),
+          ),
+        ],
+      },
+    ],
+  };
+}
+
+/** A copy of a part and all its parts that do not flash: her carriers do not flash when a hit flashes her. */
+function noFlash(part: Part): Part {
+  const copy: Part = { ...part, flash: false };
+  if (part.parts !== undefined) copy.parts = part.parts.map(noFlash);
+  return copy;
+}
+
+const root: Part = {
+  name: "figure",
+  parts: [
+    {
+      name: "body",
+      at: [0, -10, 0],
+      parts: [litter, thorax, ...CARRIERS.map((_, index) => carrier(index))],
+    },
+  ],
+};
+
+/** The wings of her carriers beat all the time: the motion of the flying ant, for each of them. */
+function carriersFly(input: FigureInput): Pose {
+  const pose: Pose = {};
+  CARRIERS.forEach((_, index) => {
+    const prefix = `carrier-${String(index + 1)}-`;
+    const one = antHover({ ...input, time: input.time + index * 0.13 }, 9);
+    for (const [name, part] of Object.entries(one)) pose[`${prefix}${name}`] = part;
+    pose[`${prefix}size`] = { grow: CARRIER_SIZE };
+  });
+  return pose;
+}
+
 /** She breathes: the gaster swells a little, the feelers sway, and the jaws move. */
-function idle(input: FigureInput, mood = CONTENT): Pose {
+function idle(input: FigureInput, mood = restMood(input)): Pose {
   const breath = wave(input.time, 0.35);
   const feel = wave(input.time, 0.8);
   return addPoses(
@@ -300,7 +393,7 @@ function roar(input: FigureInput, seconds: number): Pose {
   );
   const shake = wave(input.time, 19) * up;
   return addPoses(
-    face(input, mixMood(CONTENT, FURIOUS, up), 0.85),
+    face(input, mixMood(restMood(input), FURIOUS, up), 0.85),
     {
       body: { move: [shake * 2, 4 * up, 0] },
       thorax: { turn: [-0.12 * up, 0, 0] },
@@ -318,7 +411,7 @@ function roar(input: FigureInput, seconds: number): Pose {
 /** She commands her workers: one front leg points at Seven, her feelers point forward, she is angry. */
 function command(input: FigureInput): Pose {
   const point = ease(Math.min(input.motionTime / 0.35, 1));
-  return addPoses(idle(input, mixMood(CONTENT, ANGRY, point)), {
+  return addPoses(idle(input, mixMood(restMood(input), ANGRY, point)), {
     "leg-front-right": { turn: [0.9 * point, 0, 0.6 * point] },
     "shin-front-right": { turn: [0, 0, -1.2 * point] },
     "feeler-right": { turn: [0.6 * point, 0, 0.2 * point] },
@@ -331,7 +424,7 @@ function command(input: FigureInput): Pose {
 function spray(input: FigureInput): Pose {
   const bend = ease(Math.min(input.motionTime / 0.4, 1));
   const pump = wave(input.time, 6) * bend;
-  return addPoses(idle(input, mixMood(CONTENT, ANGRY, bend)), {
+  return addPoses(idle(input, mixMood(restMood(input), ANGRY, bend)), {
     gaster: { turn: [1.1 * bend, 0, 0], grow: 1 + 0.03 * pump },
     thorax: { turn: [0.15 * bend, 0, 0] },
     head: { turn: [-0.15 * bend, 0, 0] },
@@ -341,7 +434,7 @@ function spray(input: FigureInput): Pose {
 function motionPose(input: FigureInput): FigurePose {
   switch (input.motion) {
     case "roar":
-      return { parts: roar(input, 1.8), flash: 0 };
+      return { parts: roar(input, ANT_QUEEN.roarSeconds), flash: 0 };
     case "command":
       return { parts: command(input), flash: 0 };
     case "spray":
@@ -362,9 +455,23 @@ function motionPose(input: FigureInput): FigurePose {
   }
 }
 
+/** Her flinch after a hit (`hurt` from 1 to 0): her head jerks back, she squeezes her eyes shut, her brows go down. */
+function flinch(hurt: number): Pose {
+  return addPoses(
+    { head: { turn: [-0.2 * hurt, 0, 0.08 * hurt] }, thorax: { turn: [-0.06 * hurt, 0, 0] } },
+    bothSides("lid-right", { move: [0, -6 * hurt, 0] }),
+    bothSides("brow-right", { move: [0, -2 * hurt, 0] }),
+  );
+}
+
+/** The pose with her size and her carriers. A hit flashes her white and makes her flinch (`hurt`). */
 function pose(input: FigureInput): FigurePose {
   const { parts, flash } = motionPose(input);
-  return { parts: addPoses(parts, { figure: { grow: SIZE } }), flash };
+  const hurt = input.hurt ?? 0;
+  return {
+    parts: addPoses(parts, carriersFly(input), flinch(hurt), { figure: { grow: SIZE } }),
+    flash: bossFlash(flash, input),
+  };
 }
 
 export const antQueen: Figure = {
@@ -373,9 +480,9 @@ export const antQueen: Figure = {
   spec: { root },
   motions: [
     { name: "idle", label: "Ruhe", seconds: null },
-    { name: "roar", label: "Schrei", seconds: 1.8 },
-    { name: "command", label: "Befehlen", seconds: 1.2 },
-    { name: "spray", label: "Säure", seconds: 1.4 },
+    { name: "roar", label: "Schrei", seconds: ANT_QUEEN.roarSeconds },
+    { name: "command", label: "Befehlen", seconds: ANT_QUEEN.commandSeconds },
+    { name: "spray", label: "Säure", seconds: null },
     { name: "death", label: "Tod", seconds: 0.5 },
   ],
   pose,

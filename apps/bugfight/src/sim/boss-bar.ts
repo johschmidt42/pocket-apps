@@ -1,5 +1,6 @@
 import { BOSS_RULES } from "../content/enemies.ts";
 import { BOSS_INFO, type BossChoice } from "../content/waves.ts";
+import { antQueenCry } from "./antqueen.ts";
 import { bigCaterpillarCry } from "./bigcaterpillar.ts";
 import { isBoss, isEntering, type Boss } from "./boss.ts";
 import { ticksOf } from "./enemy-helpers.ts";
@@ -55,9 +56,10 @@ const roundToStep = (value: number, size: number) => Math.round(value / size) * 
  */
 export function cryLengthOf(boss: Boss): number | null {
   switch (boss.kind) {
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- each new boss adds its case: the switch is exhaustive, with one boss it has one case
     case "bigcaterpillar":
       return bigCaterpillarCry(boss);
+    case "antqueen":
+      return antQueenCry(boss);
   }
 }
 

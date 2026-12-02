@@ -1006,7 +1006,46 @@ const bigCaterpillar = (
   </>
 );
 
+/**
+ * The queen of the ants: her dark red head with angry eyes and three golden gems on her brow (her simple eyes, as a
+ * crown), her bent feelers, and under them her huge pale back part with dark plates.
+ */
+const antQueen = (
+  <>
+    <ellipse cx="20" cy="29" rx="11" ry="9.5" fill="#dcbf8e" stroke={OUTLINE} strokeWidth="1.5" />
+    {[25.5, 30, 34.2].map((y) => (
+      <path
+        key={y}
+        d={`M${String(20 - 10.5 + Math.abs(y - 29) * 0.4)} ${String(y)} Q20 ${String(y + 2.2)} ${String(20 + 10.5 - Math.abs(y - 29) * 0.4)} ${String(y)}`}
+        fill="none"
+        stroke="#5a1a10"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+      />
+    ))}
+    <circle cx="20" cy="19.5" r="4.6" fill="#8a2c1c" stroke={OUTLINE} strokeWidth="1.4" />
+    {both(limb("M15 7 L10.5 3.5 L7 6.5", "#3a1a12", 1.3))}
+    <circle cx="20" cy="11.5" r="8" fill="#8a2c1c" stroke={OUTLINE} strokeWidth="1.8" />
+    {both(
+      <>
+        {eye(16.8, 11.6, 2.5)}
+        {brow("M13.8 8.2 L18.6 9.8")}
+        <path
+          d="M16.6 17 Q18.2 19.6 19.6 18.4"
+          fill="none"
+          stroke="#2e140c"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+      </>,
+    )}
+    <circle cx="20" cy="4.6" r="2.1" fill="#ffc23a" stroke={OUTLINE} strokeWidth="0.8" />
+    {both(<circle cx="16.6" cy="5.8" r="1.4" fill="#ffc23a" stroke={OUTLINE} strokeWidth="0.7" />)}
+  </>
+);
+
 /** The icon of each boss, in the grid of the bosses on the setup screen. */
 export const BOSS_ICONS: Record<BossChoice, ReactNode> = {
   bigcaterpillar: bigCaterpillar,
+  antqueen: antQueen,
 };

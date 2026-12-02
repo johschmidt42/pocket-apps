@@ -193,6 +193,17 @@ export function partNames(part: Part): string[] {
 }
 
 /**
+ * A copy of a part and all its parts, each name with `prefix` in front of it: a figure can carry the parts of another
+ * figure, and the names stay unique. The names keep their "right" and "left": `bothSides()` still works on them.
+ */
+export function prefixParts(part: Part, prefix: string): Part {
+  const renamed: Part = { ...part, name: `${prefix}${part.name}` };
+  if (part.parts !== undefined)
+    renamed.parts = part.parts.map((child) => prefixParts(child, prefix));
+  return renamed;
+}
+
+/**
  * A copy of a part and all its parts with other colors: each color that `colors` names takes its new color. A variant
  * of a figure (for example the carpenter ant of the flying ant) uses it. The names of the parts stay the same, so the
  * motions of the figure still work.

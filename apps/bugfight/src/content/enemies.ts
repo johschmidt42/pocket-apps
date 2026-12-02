@@ -30,6 +30,8 @@ export const ENEMY_KINDS = [
   "eggsac",
   "spiderling",
   "bigcaterpillar",
+  "antqueen",
+  "soldier",
 ] as const;
 
 /** The name of a kind of enemy. */
@@ -1211,6 +1213,111 @@ export const BIG_CATERPILLAR = {
   lootClumps: 12,
 };
 
+/** The boss fight with the queen of the ants: the height of her place in the field. */
+export type AntQueenGroup = {
+  top: number;
+};
+
+/** One phase of the queen of the ants. */
+export type QueenPhase = {
+  /** The phase starts when her hit points fall to this part of the full hit points (1 for the first phase). */
+  from: number;
+  /** She attacks in each `attackEverySeconds`: by turns she sprays acid and commands her soldiers. */
+  attackEverySeconds: number;
+  /** Her acid: one sweep of `shots` drops, or two sweeps that cross. */
+  sweeps: 1 | 2;
+  shots: number;
+  /** She glides to and fro in this time. `null`: only the sway of her carriers. */
+  glideSeconds: number | null;
+  /** She commands this many soldiers at a time, and only while fewer of them live. */
+  soldiers: number;
+};
+
+/**
+ * The queen of the ants: the boss of chapter 1, the ant nest (CAMPAIGN.md). She cannot fly: four flying ants carry her
+ * on a leaf (who does not fly needs a carrier). She is big and armored, and she lays the eggs of the whole nest.
+ * - Her entrance: her carriers bring her in from the top, then she rears up and cries out. Meanwhile, nothing can hurt
+ *   her, and she does not attack.
+ * - Her weak spot: to spray acid, she bends her huge back part forward. Then its pale stretched skin is open: it takes
+ *   much more damage. Else her armor takes little.
+ * - She attacks by turns: she sprays a sweep of acid drops at Seven, and she cries out and commands her soldiers. Each
+ *   soldier dives at Seven, flies out at the bottom and comes back from the top, until a weapon kills it.
+ * - Phase 2 (at 2/3 of her life): a cry of rage. Her carriers glide to and fro, she attacks more often, and her
+ *   sweeps have more drops.
+ * - Phase 3 (at 1/3 of her life): a cry of rage again. She glides faster, and her acid comes in two crossing sweeps.
+ * All lengths are in field units, all times in seconds.
+ */
+export const ANT_QUEEN = {
+  /** Her body is about 170 units wide and 280 high: the circle covers its middle. */
+  radius: 95,
+  hitPoints: 800,
+  /** Her carriers bring her in from the top in this time. Then she rears up and cries out for `roarSeconds`. */
+  entrySeconds: 2.6,
+  roarSeconds: 1.8,
+  /** Her cry of rage at a new phase, and her cry that commands her soldiers. All her cries look the same. */
+  rageSeconds: 1.8,
+  commandSeconds: 1.2,
+  /** Her mouth over her middle, and the tip of her back part, bent forward to spray, under it. */
+  mouthY: 80,
+  sprayY: -60,
+  /** Her carriers sway her this far to the sides, in this time. In her anger they glide this far. */
+  swayX: 30,
+  swaySeconds: 6,
+  glideX: 300,
+  /** Her first attack comes this long after a cry. */
+  firstAttackSeconds: 1.4,
+  /** She bends her back part for this time before she sprays (a warning, its skin open), then sprays for this time. */
+  bendSeconds: 0.9,
+  spraySeconds: 1.1,
+  /** A sweep goes over this angle (radians) around the direction to Seven. */
+  sprayArc: 1.6,
+  dropSpeed: 230,
+  dropRadius: 9,
+  phases: {
+    1: { from: 1, attackEverySeconds: 4.4, sweeps: 1, shots: 5, glideSeconds: null, soldiers: 2 },
+    2: { from: 2 / 3, attackEverySeconds: 3.8, sweeps: 1, shots: 6, glideSeconds: 7, soldiers: 2 },
+    3: {
+      from: 1 / 3,
+      attackEverySeconds: 3.8,
+      sweeps: 2,
+      shots: 5,
+      glideSeconds: 4.5,
+      soldiers: 2,
+    },
+  } satisfies Record<1 | 2 | 3, QueenPhase>,
+  /** The part of the damage that she takes with her armor, and with the skin of her back part open (the weak spot). */
+  closedDamage: 0.6,
+  openDamage: 1.5,
+  /** When she dies, this many clumps of pollen fall, and a weapon capsule. */
+  lootClumps: 16,
+};
+
+/** The soldiers of the queen. They come only when she commands them: their group has none at the start. */
+export type SoldierGroup = {
+  count: number;
+};
+
+/**
+ * A soldier of the queen of the ants: a big worker with a big head and big jaws. It flies out of the queen to a place
+ * over the field, waits a moment, and dives at Seven in a straight line. Out of the field at the bottom, it comes back
+ * from the top to a new place and dives again, until a weapon kills it. All lengths are in field units, all times in
+ * seconds.
+ */
+export const SOLDIER = {
+  radius: 22,
+  /** One cherry stone at level 1. */
+  hitPoints: 8,
+  /** It flies out of the queen to its place in this time, then it waits there and aims for `aimSeconds`. */
+  outSeconds: 0.9,
+  aimSeconds: 1.3,
+  /** It dives at this speed. */
+  diveSpeed: 440,
+  /** After its dive, it comes back from the top to a new place in this time. */
+  returnSeconds: 2,
+  /** The height of its places over the middle of the field. */
+  placeY: 120,
+};
+
 const BODIES: Record<EnemyKindName, EnemyBody> = {
   ant: ANT,
   carpenter: CARPENTER,
@@ -1238,6 +1345,8 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   eggsac: EGGSAC,
   spiderling: SPIDERLING,
   bigcaterpillar: BIG_CATERPILLAR,
+  antqueen: ANT_QUEEN,
+  soldier: SOLDIER,
 };
 
 /** The size and the hit points of a kind of enemy. */

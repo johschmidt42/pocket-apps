@@ -1,8 +1,10 @@
-import { BIG_CATERPILLAR, type BossInfo } from "./enemies.ts";
+import { ANT_QUEEN, BIG_CATERPILLAR, type BossInfo } from "./enemies.ts";
 import type {
   AntGroup,
   BeetleGroup,
+  AntQueenGroup,
   BigCaterpillarGroup,
+  SoldierGroup,
   BombardierGroup,
   CaterpillarGroup,
   ChaferGroup,
@@ -57,6 +59,9 @@ export type Wave = {
   mothers?: MotherGroup;
   /** The big caterpillar: a boss (see `BOSS_CHOICES`). */
   bigCaterpillar?: BigCaterpillarGroup;
+  /** The queen of the ants: a boss (see `BOSS_CHOICES`), and her soldiers. */
+  antQueen?: AntQueenGroup;
+  soldiers?: SoldierGroup;
 };
 
 /** The group of a wave that each kind of enemy reads. The nests and the wasps share one group. */
@@ -87,6 +92,8 @@ export const GROUP_OF = {
   eggsac: "mothers",
   spiderling: "mothers",
   bigcaterpillar: "bigCaterpillar",
+  antqueen: "antQueen",
+  soldier: "soldiers",
 } as const satisfies Record<EnemyKindName, keyof Wave>;
 
 /** The type of the group of a kind of enemy. */
@@ -315,13 +322,14 @@ export const WAVES: Record<EnemyChoice, Wave> = {
  * The bosses that the player can fight on the setup screen, in the tab "Bosses". A boss fight is one wave with the boss
  * alone. The campaign has the same bosses at the end of its chapters (CAMPAIGN.md).
  */
-export const BOSS_CHOICES = ["bigcaterpillar"] as const;
+export const BOSS_CHOICES = ["bigcaterpillar", "antqueen"] as const;
 
 export type BossChoice = (typeof BOSS_CHOICES)[number];
 
 /** The kinds of enemies of each boss: the setup shows them at its sides. */
 export const BOSS_KINDS: Record<BossChoice, EnemyKindName[]> = {
   bigcaterpillar: ["bigcaterpillar"],
+  antqueen: ["antqueen"],
 };
 
 /** The wave of each boss fight. */
@@ -332,9 +340,12 @@ export const BOSS_WAVES: Record<BossChoice, Wave> = {
     caterpillars: { count: 0 },
     peacocks: { count: 0 },
   },
+  // Her soldiers come only when she commands them.
+  antqueen: { antQueen: { top: 180 }, soldiers: { count: 0 } },
 };
 
 /** What the shared parts of a boss know of each boss (see `BossInfo`). */
 export const BOSS_INFO: Record<BossChoice, BossInfo> = {
   bigcaterpillar: BIG_CATERPILLAR,
+  antqueen: ANT_QUEEN,
 };

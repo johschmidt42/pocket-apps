@@ -2,9 +2,7 @@ import { Color } from "three";
 import { CLOCK, MUZZLE_Y } from "../content/tuning.ts";
 import { STINK } from "../content/enemies.ts";
 import { cryLengthOf, mouthOf } from "../sim/boss-bar.ts";
-import { isBoss } from "../sim/boss.ts";
-import { BOSS_CHOICES } from "../content/waves.ts";
-import { isOneOf } from "@pocket-apps/core/one-of";
+import { isBoss, isBossKind } from "../sim/boss.ts";
 import type { EnemyKindName } from "../content/enemies.ts";
 import { SPECIAL_WEAPONS } from "../content/weapons.ts";
 import { hasPlates } from "../sim/beetles.ts";
@@ -360,7 +358,7 @@ const TRAUMA_PER_SECOND = 1.7;
 
 /** The shake of the death of an enemy: a boss shakes the screen most, a nest much, other enemies a little. */
 function deathTrauma(kind: EnemyKindName): number {
-  if (isOneOf(BOSS_CHOICES, kind)) return TRAUMA.bossDied;
+  if (isBossKind(kind)) return TRAUMA.bossDied;
   return kind === "nest" ? TRAUMA.nestBroke : TRAUMA.enemyDied;
 }
 /** The longest move of the camera, in field units. */
@@ -493,7 +491,7 @@ export function createEffects(seed: number): Effects {
             particles.burst(event.x, event.y, lookOf(event.kind).splinters);
             particles.burst(event.x, event.y, DEATH_SPARKS);
             trauma += deathTrauma(event.kind);
-            if (isOneOf(BOSS_CHOICES, event.kind)) {
+            if (isBossKind(event.kind)) {
               particles.burst(event.x, event.y, BOSS_POLLEN);
               particles.burst(event.x, event.y, { ...DEATH_SPARKS, count: 60, fastest: 900 });
             }

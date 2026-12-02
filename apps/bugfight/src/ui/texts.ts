@@ -62,8 +62,14 @@ const ENGLISH = {
   /** The label of the grid of the bosses, for a screen reader. */
   bossOfFight: "Boss of the fight",
   /** The name of each boss, and the line over it when it comes (its place in the campaign). */
-  bossNames: { bigcaterpillar: "The Big Caterpillar" } satisfies Record<BossChoice, string>,
-  bossTitles: { bigcaterpillar: "Tutorial · Mini Boss" } satisfies Record<BossChoice, string>,
+  bossNames: {
+    bigcaterpillar: "The Big Caterpillar",
+    antqueen: "The Ant Queen",
+  } satisfies Record<BossChoice, string>,
+  bossTitles: {
+    bigcaterpillar: "Tutorial · Mini Boss",
+    antqueen: "Chapter 1 · The Ant Nest",
+  } satisfies Record<BossChoice, string>,
   /** The cry of a boss, for a screen reader. */
   bossCries: (name: string) => `${name} cries out`,
   settingNames: {
@@ -169,6 +175,7 @@ const ENGLISH = {
     spiderling: "Spiderling",
     bigcaterpillar: "Big Caterpillar",
     antqueen: "Ant Queen",
+    soldier: "Soldier Ant",
   }),
   /** What each figure does, in one or two sentences. */
   figureInfos: names({
@@ -225,7 +232,9 @@ const ENGLISH = {
     bigcaterpillar:
       "The mini boss of the tutorial. It eats its leaf on a twig. When it lifts its head to spit or to cry out, shoot its head: there it is weak. Its cries call small caterpillars.",
     antqueen:
-      "A draft of the boss of the ant nest. Her huge back part lays the eggs of the whole nest. The three small eyes on her brow shine as a crown. She commands her workers and sprays acid.",
+      "The boss of the ant nest. Four flying ants carry her on a leaf. Her huge back part lays the eggs of the whole nest. When she bends it to spray acid, its pale skin is open: shoot it there. Her cries command her soldiers.",
+    soldier:
+      "A soldier of the ant queen: a big worker with big jaws. It dives at you in a straight line, flies out at the bottom and comes back from the top. Get out of its line.",
   }),
   /** The name of each motion of the figures. */
   motionNames: names({
@@ -386,8 +395,8 @@ const GERMAN: Texts = {
   fightKind: "Kampf",
   fightNames: { waves: "Wellen", boss: "Bosse" },
   bossOfFight: "Boss des Kampfes",
-  bossNames: { bigcaterpillar: "Die große Raupe" },
-  bossTitles: { bigcaterpillar: "Tutorial · Mini-Boss" },
+  bossNames: { bigcaterpillar: "Die große Raupe", antqueen: "Die Ameisenkönigin" },
+  bossTitles: { bigcaterpillar: "Tutorial · Mini-Boss", antqueen: "Kapitel 1 · Das Ameisennest" },
   bossCries: (name: string) => `${name} schreit`,
   settingNames: { amount: "Menge", toughness: "Zähigkeit", pollen: "Pollen", upgrades: "Upgrades" },
   stepNames: {
@@ -480,6 +489,7 @@ const GERMAN: Texts = {
     spiderling: "Jungspinne",
     bigcaterpillar: "Große Raupe",
     antqueen: "Ameisenkönigin",
+    soldier: "Soldatin",
   },
   figureInfos: {
     seven:
@@ -537,7 +547,9 @@ const GERMAN: Texts = {
     bigcaterpillar:
       "Der Mini-Boss des Tutorials. Sie frisst ihr Blatt an einem Zweig. Hebt sie den Kopf zum Spucken oder Schreien, schieß auf den Kopf: Dort ist sie schwach. Ihre Schreie rufen kleine Raupen.",
     antqueen:
-      "Ein Entwurf des Bosses im Ameisennest. Ihr riesiger Hinterleib legt die Eier des ganzen Nests. Die drei kleinen Augen auf ihrer Stirn leuchten wie eine Krone. Sie befiehlt ihren Arbeiterinnen und sprüht Säure.",
+      "Der Boss des Ameisennests. Vier Flugameisen tragen sie auf einem Blatt. Ihr riesiger Hinterleib legt die Eier des ganzen Nests. Biegt sie ihn zum Säurestrahl, liegt seine helle Haut offen: Dort schieß hin. Ihre Schreie befehlen ihren Soldatinnen.",
+    soldier:
+      "Eine Soldatin der Ameisenkönigin: eine große Arbeiterin mit großen Kiefern. Sie stürzt sich in gerader Linie auf dich, fliegt unten hinaus und kommt von oben wieder. Weich ihrer Linie aus.",
   },
   motionNames: {
     hover: "Schweben",

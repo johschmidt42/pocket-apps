@@ -92,11 +92,20 @@ import {
 import {
   addBigCaterpillar,
   bigCaterpillarDied,
-  bossDamage,
+  caterpillarDamage,
   hurtBigCaterpillar,
-  isUntouchable,
+  isCaterpillarUntouchable,
   moveBigCaterpillar,
 } from "./bigcaterpillar.ts";
+import {
+  addAntQueen,
+  antQueenDied,
+  hurtAntQueen,
+  isQueenUntouchable,
+  moveAntQueen,
+  queenDamage,
+} from "./antqueen.ts";
+import { addSoldiers, moveSoldier, soldierLine } from "./soldiers.ts";
 import { addMortars, firstMortarAttack, moveMortar, startMortarAttacks } from "./mortars.ts";
 import { addArgiopes, firstArgiopeAttack, moveArgiope, startArgiopeAttacks } from "./argiopes.ts";
 import { dropWeb } from "./webs.ts";
@@ -530,17 +539,42 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     ...PLAIN,
     add: addBigCaterpillar,
     move: moveBigCaterpillar,
-    damage: (boss, _by, damage) => bossDamage(boss, damage),
-    gasProof: isUntouchable,
+    damage: (boss, _by, damage) => caterpillarDamage(boss, damage),
+    gasProof: isCaterpillarUntouchable,
     // The silk would stop its cry: nothing touches it in its entrance and its cries.
-    silkProof: isUntouchable,
+    silkProof: isCaterpillarUntouchable,
     // In its entrance and its cries, nothing hurts Seven: also its body does not.
-    harmless: isUntouchable,
+    harmless: isCaterpillarUntouchable,
     onHurt: (_state, boss, before, events) => {
       hurtBigCaterpillar(boss, before, events);
     },
     onDeath: bigCaterpillarDied,
-    botIgnores: isUntouchable,
+    botIgnores: isCaterpillarUntouchable,
+    botWeapon: () => "own",
+  },
+  // The boss of chapter 1 (see `antqueen.ts`). Nothing hurts her in her entrance. The open skin of her back part is
+  // her weak spot.
+  antqueen: {
+    ...PLAIN,
+    add: addAntQueen,
+    move: moveAntQueen,
+    damage: (queen, _by, damage) => queenDamage(queen, damage),
+    gasProof: isQueenUntouchable,
+    silkProof: isQueenUntouchable,
+    harmless: isQueenUntouchable,
+    onHurt: (_state, queen, before, events) => {
+      hurtAntQueen(queen, before, events);
+    },
+    onDeath: antQueenDied,
+    botIgnores: isQueenUntouchable,
+    botWeapon: () => "own",
+  },
+  // The soldiers of the queen (see `soldiers.ts`). They dive at Seven in a straight line.
+  soldier: {
+    ...PLAIN,
+    add: addSoldiers,
+    move: moveSoldier,
+    inLine: soldierLine,
     botWeapon: () => "own",
   },
 };

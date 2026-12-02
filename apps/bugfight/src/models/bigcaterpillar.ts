@@ -1,6 +1,6 @@
 import { BIG_CATERPILLAR } from "../content/enemies.ts";
 import { pair, type Figure, type FigureInput, type FigurePose, type Part } from "./model.ts";
-import { ANGRY, bossEye, CONTENT, face, FURIOUS, mixMood, type Mood } from "./boss-face.ts";
+import { ANGRY, bossEye, bossFlash, face, FURIOUS, mixMood, restMood } from "./boss-face.ts";
 import { addPoses, bothSides, ease, keys, wave, type Pose } from "./pose.ts";
 
 // The big caterpillar, the mini boss of the tutorial. It stands up on its back end on a large leaf and shows its face
@@ -337,11 +337,6 @@ const root: Part = {
   parts: [{ name: "body", at: [0, -70, 0], parts: [leaf, segment(0)] }],
 };
 
-/** The mood at rest: content, or angry in its second and third phase. */
-function restMood(input: FigureInput): Mood {
-  return input.angry === true ? ANGRY : CONTENT;
-}
-
 /** The body sways and the segments wriggle a little. In its anger it is faster. The fork of its neck is hidden. */
 function sway(input: FigureInput, amount: number): Pose {
   const speed = input.angry === true ? 1.8 : 1;
@@ -505,7 +500,7 @@ function pose(input: FigureInput): FigurePose {
     parts: addPoses(parts, flinch(hurt), {
       figure: { grow: SIZE, turn: [0, 0, input.swing ?? 0] },
     }),
-    flash: Math.max(flash, hurt * 0.55, (input.blocked ?? 0) * 0.3),
+    flash: bossFlash(flash, input),
   };
 }
 
