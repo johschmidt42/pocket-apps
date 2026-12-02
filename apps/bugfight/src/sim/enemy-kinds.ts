@@ -118,8 +118,11 @@ import { dropWeb } from "./webs.ts";
 /** The enemies of one kind. */
 export type EnemyOf<K extends EnemyKindName> = Extract<Enemy, { kind: K }>;
 
-/** A weapon whose hit can depend on the kind: a cherry stone, a seed of the "Pusteblume", or the beam of the "Brennglas". */
-export type HitBy = "stone" | "fluff" | "beam";
+/**
+ * A weapon whose hit can depend on the kind: a cherry stone, a seed of the "Pusteblume", the beam of the "Brennglas",
+ * or the burst of a chestnut rocket (a blast).
+ */
+export type HitBy = "stone" | "fluff" | "beam" | "blast";
 
 /**
  * The weapon that the bot takes against a kind: its own weapon (the weapon at the start), its primary weapon, the gas,
@@ -165,6 +168,8 @@ export type EnemyKindSim<K extends EnemyKindName> = {
   lightFuse: ((enemy: EnemyOf<K>) => void) | null;
   /** True while the gas cannot hurt the enemy. */
   gasProof: ((enemy: EnemyOf<K>) => boolean) | null;
+  /** True while the net of a silk bomb cannot wrap the enemy, for example a boss in its cry. `null`: it can. */
+  silkProof: ((enemy: EnemyOf<K>) => boolean) | null;
   /** True while the body of the enemy does not hurt Seven, for example in the entrance of a boss. `null`: it hurts. */
   harmless: ((enemy: EnemyOf<K>) => boolean) | null;
   /** The radius in which a weapon or a burst hits the enemy. `null`: the radius of its body. */
@@ -203,6 +208,7 @@ const PLAIN = {
   fuseOver: null,
   lightFuse: null,
   gasProof: null,
+  silkProof: null,
   harmless: null,
   targetRadius: null,
   damage: null,
@@ -526,6 +532,8 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     move: moveBigCaterpillar,
     damage: (boss, _by, damage) => bossDamage(boss, damage),
     gasProof: isUntouchable,
+    // The silk would stop its cry: nothing touches it in its entrance and its cries.
+    silkProof: isUntouchable,
     // In its entrance and its cries, nothing hurts Seven: also its body does not.
     harmless: isUntouchable,
     onHurt: (_state, boss, before, events) => {

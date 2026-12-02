@@ -77,6 +77,8 @@ function earwigStoneDamage(earwig: Earwig, damage: number): number {
  * most of a seed of the "Pusteblume", but one seed does not kill an earwig with open wings.
  */
 export function earwigDamage(earwig: Earwig, by: HitBy, damage: number): number {
+  // A blast hurts it fully, also with its armor.
+  if (by === "blast") return damage;
   if (by === "fluff") return isArmored(earwig) ? damage * EARWIG.armorFactor : damage;
   return earwigStoneDamage(earwig, damage);
 }

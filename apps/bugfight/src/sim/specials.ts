@@ -7,7 +7,8 @@ import { wrap } from "./cocoons.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import { burstTypeOf, type SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
-import { hurt, targetRadiusOf, touch } from "./hits.ts";
+import { simOf } from "./enemy-kinds.ts";
+import { damageOf, hurt, targetRadiusOf, touch } from "./hits.ts";
 import type { GameState, SpecialBurst, SpecialShot } from "./state.ts";
 import { mendPlaceOf, tearCell } from "./webs.ts";
 
@@ -131,7 +132,8 @@ function rocketBurst(state: GameState, burst: SpecialBurst, events: SimEvent[]):
     if (enemy.state !== "waiting" && distance < blastRadius + targetRadiusOf(enemy)) {
       const part = Math.min(distance / blastRadius, 1);
       const damage = centerDamage - (centerDamage - edgeDamage) * part;
-      if (hurt(state, enemy, damage, events)) continue;
+      // The kind can change the damage of a blast: a boss in its cry takes none.
+      if (hurt(state, enemy, damageOf(enemy, "blast", damage), events)) continue;
     }
     state.enemies[kept] = enemy;
     kept += 1;
@@ -165,7 +167,8 @@ function silkBurst(state: GameState, burst: SpecialBurst): void {
       enemy.state !== "waiting" &&
       touch(burst.x, burst.y, enemy.x, enemy.y, SILK_BOMB.netRadius + targetRadiusOf(enemy));
     // A spider in its web climbs out of the silk at once: silk is its own stuff (the user's wish).
-    if (inNet && !isWebSpider(enemy)) wrap(state, enemy);
+    const proof = isWebSpider(enemy) || simOf(enemy.kind).silkProof?.(enemy) === true;
+    if (inNet && !proof) wrap(state, enemy);
   }
   clearShots(state, burst, SILK_BOMB.netRadius);
 }

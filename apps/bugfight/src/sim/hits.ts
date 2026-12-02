@@ -46,7 +46,7 @@ export function hurt(state: GameState, enemy: Enemy, damage: number, events: Sim
 }
 
 /** The damage of a hit of a weapon on an enemy: a cover or plates can take a part. */
-function damageOf(enemy: Enemy, by: HitBy, damage: number): number {
+export function damageOf(enemy: Enemy, by: HitBy, damage: number): number {
   return simOf(enemy.kind).damage?.(enemy, by, damage) ?? damage;
 }
 

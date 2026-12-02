@@ -4,7 +4,8 @@ import { BOSS_WAVES } from "../content/waves.ts";
 import { bossDamage, hurtBigCaterpillar, isOpen, isUntouchable } from "./bigcaterpillar.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
-import { hurt } from "./hits.ts";
+import { damageOf, hurt } from "./hits.ts";
+import { specialHits } from "./specials.ts";
 import { createState, type BigCaterpillar, type GameState } from "./state.ts";
 import { runUntil } from "./testing.ts";
 
@@ -200,6 +201,32 @@ describe("the big caterpillar", () => {
     runUntil(state, () => boss.state === "rearing");
     hurt(state, boss, 5, []);
     expect(boss.hitWeak).toBe(true);
+  });
+
+  test("takes no damage from a chestnut rocket in its cry, and the silk of a silk bomb does not wrap it then", () => {
+    const { state, boss } = fight();
+    runUntil(state, () => boss.state === "roaring");
+    const full = boss.hitPoints;
+    expect(damageOf(boss, "blast", 50)).toBe(0);
+    const shotAt = (kind: "rocket" | "silk") => ({
+      kind,
+      x: boss.x,
+      y: boss.y,
+      prevX: boss.x,
+      prevY: boss.y,
+      startY: boss.y - 2000,
+      speedY: 0,
+      age: 100000,
+    });
+    state.specials.push(shotAt("rocket"));
+    specialHits(state, []);
+    expect(boss.hitPoints).toBe(full);
+    state.specials.push(shotAt("silk"));
+    specialHits(state, []);
+    expect(state.cocoons).toHaveLength(0);
+    // When it eats, a blast hurts its thick skin.
+    runUntil(state, () => boss.state === "eating");
+    expect(damageOf(boss, "blast", 50)).toBeCloseTo(50 * BOSS.closedDamage);
   });
 
   test("bursts into a shower of pollen and a weapon capsule when it dies", () => {
