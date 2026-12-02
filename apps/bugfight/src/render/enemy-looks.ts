@@ -20,6 +20,8 @@ import { spiderling } from "../models/spiderling.ts";
 import { bigCaterpillar } from "../models/bigcaterpillar.ts";
 import { antQueen } from "../models/antqueen.ts";
 import { soldier } from "../models/soldier.ts";
+import { bearer } from "../models/bearer.ts";
+import { slotOf } from "../sim/bearers.ts";
 import { BOSS_RULES, EGGSAC } from "../content/enemies.ts";
 import type { BossParts } from "../sim/state.ts";
 import { ticksOf } from "../sim/enemy-helpers.ts";
@@ -98,6 +100,11 @@ export type EnemyLook<K extends EnemyKindName> = {
   carrier: ((enemy: EnemyOf<K>) => Carrier | null) | null;
   /** The splinters of a dead enemy, in the colors of its body. */
   splinters: Burst;
+  /**
+   * Optional: the depth of the figure in the picture, on top of the order of the ids. The carriers of the queen of
+   * the ants fly behind her leaf or in front of it. Without it, 0.
+   */
+  depth?: (enemy: EnemyOf<K>) => number;
 };
 
 /**
@@ -702,9 +709,11 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       bursting: "burst",
       aiming: "aim",
       ramming: "ram",
+      falling: "stuck",
+      stunned: "stuck",
     }),
     // No hit hides a motion of the boss: it has no motion "hit". It flinches through its input (`hurt`).
-    attackMotions: ["idle", "roar", "command", "spray", "swell", "burst", "aim", "ram"],
+    attackMotions: ["idle", "roar", "command", "spray", "swell", "burst", "aim", "ram", "stuck"],
     input: (queen) => ({ angry: queen.phase > 1, ...bossInput(queen) }),
     seenFromAbove: null,
     carrier: null,
@@ -738,6 +747,27 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       count: 14,
       colors: [new Color("#8a2c1c"), new Color("#a83a24"), new Color("#3a1a12")],
     },
+  },
+  bearer: {
+    figure: bearer,
+    motion: byState({
+      arriving: "enter",
+      carrying: "hover",
+      rushing: "rush",
+      fleeing: "enter",
+    }),
+    attackMotions: [],
+    input: null,
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 14,
+      colors: [new Color("#c99a62"), new Color("#a0703f"), new Color("#5a3a20")],
+    },
+    // The back carriers fly behind her leaf, the front carriers in front of it.
+    depth: (carrier) => slotOf(carrier.slot).depth,
   },
 };
 

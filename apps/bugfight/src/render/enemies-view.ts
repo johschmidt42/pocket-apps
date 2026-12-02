@@ -65,12 +65,12 @@ export function createEnemiesView(): EnemiesView {
     }
     return figure;
   };
-  const place = (figure: FigureView, x: number, y: number, id: number) => {
+  const place = (figure: FigureView, x: number, y: number, id: number, depth: number) => {
     // The pose can move the figure a little. The place of the sim comes on top of it.
     figure.object.position.x += x;
     figure.object.position.y += y;
     // Two ants never have the same distance to the camera. Thus they cover each other in a clear order.
-    figure.object.position.z = id * 0.5;
+    figure.object.position.z = id * 0.5 + depth;
   };
 
   return {
@@ -116,7 +116,7 @@ export function createEnemiesView(): EnemiesView {
           ...look.input?.(enemy),
         });
         const at = between(enemy, alpha);
-        place(figure, at.x, at.y, enemy.id);
+        place(figure, at.x, at.y, enemy.id, look.depth?.(enemy) ?? 0);
         const facing = look.seenFromAbove?.(enemy);
         if (facing !== undefined) figure.object.rotation.z = turnTo(enemy.id, facing, seconds);
       }

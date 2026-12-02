@@ -102,6 +102,7 @@ import {
   antQueenDied,
   botIgnoresQueen,
   hurtAntQueen,
+  isQueenHarmless,
   isQueenUntouchable,
   moveAntQueen,
   queenDamage,
@@ -109,6 +110,7 @@ import {
   queenLine,
 } from "./antqueen.ts";
 import { addSoldiers, moveSoldier, soldierLine } from "./soldiers.ts";
+import { addBearers, isBearerGone, moveBearer } from "./bearers.ts";
 import { addMortars, firstMortarAttack, moveMortar, startMortarAttacks } from "./mortars.ts";
 import { addArgiopes, firstArgiopeAttack, moveArgiope, startArgiopeAttacks } from "./argiopes.ts";
 import { dropWeb } from "./webs.ts";
@@ -564,7 +566,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     damage: (queen, _by, damage) => queenDamage(queen, damage),
     gasProof: isQueenUntouchable,
     silkProof: isQueenUntouchable,
-    harmless: isQueenUntouchable,
+    harmless: isQueenHarmless,
     // She rams through the field in a straight line.
     inLine: queenLine,
     onHurt: (_state, queen, before, events) => {
@@ -581,6 +583,21 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     add: addSoldiers,
     move: moveSoldier,
     inLine: soldierLine,
+    botWeapon: () => "own",
+  },
+  // The carriers of the queen (see `bearers.ts`). They follow her. Their bodies do not hurt Seven. When she dies, they
+  // fly away: out of the field, they are gone.
+  bearer: {
+    ...PLAIN,
+    add: addBearers,
+    move: moveBearer,
+    harmless: () => true,
+    // In her entrance and her cries, nothing hurts her carriers either: else they would fall before she fights.
+    damage: (bearer, _by, damage) => (bearer.shielded ? 0 : damage),
+    gasProof: (bearer) => bearer.shielded,
+    silkProof: (bearer) => bearer.shielded,
+    fuseOver: isBearerGone,
+    botIgnores: (bearer) => bearer.state === "fleeing" || bearer.shielded,
     botWeapon: () => "own",
   },
 };

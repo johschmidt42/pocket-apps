@@ -815,6 +815,8 @@ export type AntQueen = EnemyBase &
      * - "returning": after her ram, her carriers bring her back from the top to her next place.
      * - "commanding": she cries out and commands her soldiers. Nothing hurts her.
      * - "raging": her cry of rage at the start of phase 2 and 3. Nothing hurts her.
+     * - "falling": all her carriers are dead: she falls. Her body does not hurt Seven.
+     * - "stunned": she lies stunned, until new carriers lift her. Each hit does much damage.
      */
     state:
       | "waiting"
@@ -830,7 +832,9 @@ export type AntQueen = EnemyBase &
       | "ramming"
       | "returning"
       | "commanding"
-      | "raging";
+      | "raging"
+      | "falling"
+      | "stunned";
     /** The ticks to her next attack, and the number of her attacks in this phase: her next attack follows it. */
     attackTicks: number;
     attacks: number;
@@ -852,7 +856,31 @@ export type AntQueen = EnemyBase &
     aimY: number;
     /** True if her cry of rage started in the middle of a ram: after it, she rams on. */
     rageInRam: boolean;
+    /** The ticks to the next drop of acid that falls from her in a flight. */
+    eggTicks: number;
+    /** The ticks until a new carrier comes for a dead one. */
+    replaceTicks: number;
   };
+
+/** A carrier of the queen of the ants. See `BEARER` in `content/enemies.ts` and `sim/bearers.ts`. */
+export type Bearer = EnemyBase & {
+  kind: "bearer";
+  /**
+   * - "arriving": a new carrier flies in from the top to its corner of her leaf.
+   * - "carrying": it carries her at its corner.
+   * - "rushing": it carries her while she aims and rams: its wings beat faster.
+   * - "fleeing": she is dead: it flies up and away.
+   */
+  state: "arriving" | "carrying" | "rushing" | "fleeing";
+  /** Its corner of her leaf: the index in `BEARER.slots`. */
+  slot: number;
+  /** True while nothing hurts her (her entrance and her cries): then nothing hurts her carriers either. */
+  shielded: boolean;
+  /** A new carrier flies in from here to its corner in `arriveTicks`. */
+  fromX: number;
+  fromY: number;
+  arriveTicks: number;
+};
 
 /** A soldier of the queen of the ants. See `SOLDIER` in `content/enemies.ts` and `sim/soldiers.ts`. */
 export type Soldier = EnemyBase & {
@@ -954,7 +982,8 @@ export type Enemy =
   | Spiderling
   | BigCaterpillar
   | AntQueen
-  | Soldier;
+  | Soldier
+  | Bearer;
 
 /**
  * The next attack of each kind of enemy that attacks in turns. Each one counts down `ticks` to the next attack. The file

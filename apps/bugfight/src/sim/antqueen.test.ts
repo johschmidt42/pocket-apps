@@ -59,7 +59,14 @@ function attackOrder(state: GameState, queen: AntQueen, count: number): string[]
 describe("the ant queen", () => {
   test("is carried in from the top, cries out, and then flies to her first place: nothing hurts her before", () => {
     const { state, queen } = fight();
-    expect(state.enemies).toHaveLength(1);
+    // She and her four carriers.
+    expect(state.enemies.map((enemy) => enemy.kind)).toEqual([
+      "antqueen",
+      "bearer",
+      "bearer",
+      "bearer",
+      "bearer",
+    ]);
     const events = runUntil(state, () => queen.state === "roaring");
     expect(events.filter((event) => event.type === "boss-roar")).toHaveLength(1);
     expect(queen.y).toBeCloseTo(TOP);
@@ -105,13 +112,14 @@ describe("the ant queen", () => {
     runUntil(state, () => queen.state === "bending");
     expect(isQueenOpen(queen)).toBe(true);
     expect(queenDamage(queen, 10)).toBeCloseTo(10 * QUEEN.openDamage);
-    expect(state.drops).toHaveLength(0);
+    // Only the drops of her fan: not the drops of her flight before.
+    state.drops = [];
     runUntil(state, () => queen.state === "flying");
     expect(state.drops).toHaveLength(QUEEN.phases[1].shots);
-    // The sweep goes from one side to the other: the drops fly in different directions, all down at Seven.
+    // The sweep goes from one side to the other: the drops fly in different directions, over the arc of the sweep.
     const angles = state.drops.map((drop) => Math.atan2(drop.speedY, drop.speedX));
     expect(new Set(angles.map((angle) => angle.toFixed(3))).size).toBe(QUEEN.phases[1].shots);
-    expect(state.drops.every((drop) => drop.speedY < 0)).toBe(true);
+    expect(Math.max(...angles) - Math.min(...angles)).toBeCloseTo(QUEEN.sprayArc);
   });
 
   test("swells her back part, then bursts out a ring of acid in all directions: one drop flies at Seven", () => {

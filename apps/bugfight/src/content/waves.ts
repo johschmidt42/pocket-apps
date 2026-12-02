@@ -5,6 +5,7 @@ import type {
   AntQueenGroup,
   BigCaterpillarGroup,
   SoldierGroup,
+  BearerGroup,
   BombardierGroup,
   CaterpillarGroup,
   ChaferGroup,
@@ -59,9 +60,10 @@ export type Wave = {
   mothers?: MotherGroup;
   /** The big caterpillar: a boss (see `BOSS_CHOICES`). */
   bigCaterpillar?: BigCaterpillarGroup;
-  /** The queen of the ants: a boss (see `BOSS_CHOICES`), and her soldiers. */
+  /** The queen of the ants: a boss (see `BOSS_CHOICES`), her soldiers and her carriers. */
   antQueen?: AntQueenGroup;
   soldiers?: SoldierGroup;
+  bearers?: BearerGroup;
 };
 
 /** The group of a wave that each kind of enemy reads. The nests and the wasps share one group. */
@@ -94,6 +96,7 @@ export const GROUP_OF = {
   bigcaterpillar: "bigCaterpillar",
   antqueen: "antQueen",
   soldier: "soldiers",
+  bearer: "bearers",
 } as const satisfies Record<EnemyKindName, keyof Wave>;
 
 /** The type of the group of a kind of enemy. */
@@ -341,7 +344,7 @@ export const BOSS_WAVES: Record<BossChoice, Wave> = {
     peacocks: { count: 0 },
   },
   // Her soldiers come only when she commands them.
-  antqueen: { antQueen: { top: 180 }, soldiers: { count: 0 } },
+  antqueen: { antQueen: { top: 180 }, soldiers: { count: 0 }, bearers: { count: 4 } },
 };
 
 /** What the shared parts of a boss know of each boss (see `BossInfo`). */

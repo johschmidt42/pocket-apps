@@ -277,10 +277,11 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     weavers: withCount(wave.weavers),
     argiopes: withCount(wave.argiopes),
     mothers: withCount(wave.mothers),
-    // A boss is one: the amount does not change it. The soldiers come only with their queen.
+    // A boss is one: the amount does not change it. The soldiers and the carriers come only with their queen.
     bigCaterpillar: wave.bigCaterpillar,
     antQueen: wave.antQueen,
     soldiers: wave.soldiers,
+    bearers: wave.bearers,
   };
   return withoutEmpty(scaledWave);
 }

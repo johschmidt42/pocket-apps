@@ -18,6 +18,8 @@ import { eggsac } from "./eggsac.ts";
 import { mother } from "./mother.ts";
 import { spiderling } from "./spiderling.ts";
 import { antQueen } from "./antqueen.ts";
+import { bearer } from "./bearer.ts";
+import { soldier } from "./soldier.ts";
 import { bigCaterpillar } from "./bigcaterpillar.ts";
 import type { Figure } from "./model.ts";
 import { hornet } from "./hornet.ts";
@@ -65,6 +67,7 @@ export const FIGURES: Figure[] = [
   eggsac,
   spiderling,
   bigCaterpillar,
-  // A draft of the boss of chapter 1: only in the gallery for now.
   antQueen,
+  bearer,
+  soldier,
 ];

@@ -32,6 +32,7 @@ export const ENEMY_KINDS = [
   "bigcaterpillar",
   "antqueen",
   "soldier",
+  "bearer",
 ] as const;
 
 /** The name of a kind of enemy. */
@@ -1244,10 +1245,12 @@ export type QueenPhase = {
   /** Her ring: `ringShots` drops, once or twice. The second ring fills the gaps of the first. */
   rings: 1 | 2;
   ringShots: number;
-  /** Her carriers fly her from place to place at this speed. */
+  /** With all four carriers, they fly her from place to place at this speed. */
   flySpeed: number;
   /** She rams at this speed. */
   ramSpeed: number;
+  /** In her flights, she lets fall a drop of acid each `eggEverySeconds`, straight down. */
+  eggEverySeconds: number;
   /** She commands this many soldiers at a time, and only while fewer of them live. */
   soldiers: number;
 };
@@ -1258,11 +1261,14 @@ export type QueenPhase = {
  * - Her entrance: her carriers bring her in from the top, then she rears up and cries out. Meanwhile, nothing can hurt
  *   her, and she does not attack.
  * - She does not stay at one place: after each attack, her carriers fly her to a new place in the upper part of the
- *   field. There she waits a moment, then she attacks.
+ *   field. There she waits a moment, then she attacks. In her flights, drops of acid fall from her.
  * - Her attacks are different: a fan of acid at Seven, a ring of acid in all directions, a ram through the field, and
  *   her soldiers. Each phase has its own order of attacks (`attacks`): the player can learn it.
  * - Her weak spot: for the fan and the ring, she bends or swells her huge back part. Then its pale stretched skin is
  *   open: it takes much more damage. Else her armor takes little.
+ * - Her carriers (`BEARER`) are enemies too. With fewer carriers, she flies slower, and a new carrier comes after a
+ *   while. Without carriers, she falls: she lies stunned, and each hit does much damage, until new carriers come and
+ *   lift her.
  * - Phase 2 (at 2/3 of her life): a cry of rage. She rams now, she flies faster, and she waits less.
  * - Phase 3 (at 1/3 of her life): a cry of rage again. Her fans cross, and two rings come one after the other.
  * All lengths are in field units, all times in seconds.
@@ -1270,7 +1276,7 @@ export type QueenPhase = {
 export const ANT_QUEEN = {
   /** Her body is about 170 units wide and 280 high: the circle covers its middle. */
   radius: 95,
-  hitPoints: 1000,
+  hitPoints: 1600,
   /** Her carriers bring her in from the top in this time. Then she rears up and cries out for `roarSeconds`. */
   entrySeconds: 2.6,
   roarSeconds: 1.8,
@@ -1290,65 +1296,86 @@ export const ANT_QUEEN = {
   placeWidth: 1000,
   placeLow: 110,
   placeHigh: 260,
-  shortestFlight: 0.8,
+  shortestFlight: 0.6,
+  /** With one carrier, she flies at this part of her speed. Each more carrier adds a part, up to all of it with four. */
+  oneCarrierSpeed: 0.45,
   /** She bends her back part for this time before she sprays (a warning, its skin open), then sprays for this time. */
-  bendSeconds: 0.9,
-  spraySeconds: 1.1,
+  bendSeconds: 0.8,
+  spraySeconds: 1,
   /** A sweep goes over this angle (radians) around the direction to Seven. */
-  sprayArc: 1.6,
-  dropSpeed: 230,
+  sprayArc: 1.8,
+  dropSpeed: 290,
   dropRadius: 9,
+  /** The drops that fall from her in her flights. */
+  eggSpeed: 260,
   /** Her back part swells for this time (a warning, its skin open), then it bursts. A second ring comes this later. */
-  swellSeconds: 1,
-  ringDelaySeconds: 0.5,
+  swellSeconds: 0.9,
+  ringDelaySeconds: 0.45,
+  ringSpeed: 230,
   /** After her last ring, she stays at her place for this time. */
-  burstEndSeconds: 0.4,
-  ringSpeed: 190,
+  burstEndSeconds: 0.3,
   /**
    * She shakes and aims at Seven for this time before she rams. Her aim is fixed for the last `lockSeconds`. After the
    * ram, she comes back from the top.
    */
-  aimSeconds: 1.1,
-  lockSeconds: 0.45,
-  returnSeconds: 1.6,
+  aimSeconds: 0.9,
+  lockSeconds: 0.35,
+  returnSeconds: 1.3,
   /** She rams always down: at least this angle (radians) under the line across the field. */
   ramDown: 0.6,
+  /**
+   * Without carriers, she falls to this height in `fallSeconds`. There she lies stunned for `stunSeconds`, and a hit does
+   * `stunDamage` times its damage. New carriers come in this time and lift her.
+   */
+  fallY: 20,
+  fallSeconds: 0.6,
+  stunSeconds: 3.5,
+  stunDamage: 1.5,
+  /**
+   * A new carrier comes this long after a carrier died, while she still has others. Thus the player must kill all four
+   * fast to make her fall. The new carrier flies in from the top in `arriveSeconds`.
+   */
+  replaceSeconds: 5,
+  arriveSeconds: 1.2,
   phases: {
     1: {
       from: 1,
       attacks: ["fan", "ring", "command"],
-      waitSeconds: 1.4,
+      waitSeconds: 1,
       sweeps: 1,
-      shots: 5,
+      shots: 7,
       rings: 1,
-      ringShots: 12,
-      flySpeed: 300,
+      ringShots: 14,
+      flySpeed: 340,
       ramSpeed: 0,
+      eggEverySeconds: 0.7,
       soldiers: 2,
     },
     2: {
       from: 2 / 3,
       attacks: ["ram", "fan", "command", "ring", "ram", "fan"],
-      waitSeconds: 1.1,
+      waitSeconds: 0.7,
       sweeps: 1,
-      shots: 6,
+      shots: 9,
       rings: 1,
-      ringShots: 14,
-      flySpeed: 380,
-      ramSpeed: 700,
-      soldiers: 2,
+      ringShots: 16,
+      flySpeed: 420,
+      ramSpeed: 800,
+      eggEverySeconds: 0.4,
+      soldiers: 3,
     },
     3: {
       from: 1 / 3,
-      attacks: ["ram", "ring", "fan", "ram", "command", "ring", "fan"],
-      waitSeconds: 0.9,
+      attacks: ["ram", "ring", "ram", "fan", "command", "ring", "ram", "fan"],
+      waitSeconds: 0.45,
       sweeps: 2,
-      shots: 5,
+      shots: 7,
       rings: 2,
-      ringShots: 12,
-      flySpeed: 440,
-      ramSpeed: 820,
-      soldiers: 2,
+      ringShots: 16,
+      flySpeed: 500,
+      ramSpeed: 950,
+      eggEverySeconds: 0.28,
+      soldiers: 4,
     },
   } satisfies Record<1 | 2 | 3, QueenPhase>,
   /** The part of the damage that she takes with her armor, and with the skin of her back part open (the weak spot). */
@@ -1356,6 +1383,34 @@ export const ANT_QUEEN = {
   openDamage: 1.5,
   /** When she dies, this many clumps of pollen fall, and a weapon capsule. */
   lootClumps: 16,
+};
+
+/** The carriers of the queen: their group has four, one at each corner of her leaf. */
+export type BearerGroup = {
+  count: number;
+};
+
+/**
+ * A carrier of the queen of the ants: a small flying ant, pale sand, at a corner of her leaf. It follows her. Its body
+ * does not hurt Seven. A weapon kills it: then she flies slower, and without carriers she falls (`ANT_QUEEN`). When
+ * she dies, her carriers fly away. All lengths are in field units, all times in seconds.
+ */
+export const BEARER = {
+  radius: 24,
+  /** Five cherry stones at level 1. */
+  hitPoints: 40,
+  /**
+   * The corners of her leaf, from her middle, and the depth of the carrier in the picture: the back carriers fly behind
+   * her leaf, the front carriers in front of it.
+   */
+  slots: [
+    { x: -160, y: -136, depth: -100 },
+    { x: 160, y: -136, depth: -100 },
+    { x: -104, y: -168, depth: 80 },
+    { x: 104, y: -168, depth: 80 },
+  ],
+  /** When she dies, her carriers fly up and away at this speed. */
+  fleeSpeed: 420,
 };
 
 /** The soldiers of the queen. They come only when she commands them: their group has none at the start. */
@@ -1413,6 +1468,7 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   bigcaterpillar: BIG_CATERPILLAR,
   antqueen: ANT_QUEEN,
   soldier: SOLDIER,
+  bearer: BEARER,
 };
 
 /** The size and the hit points of a kind of enemy. */
