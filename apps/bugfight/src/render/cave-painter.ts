@@ -12,7 +12,7 @@ import {
   SILK,
   SKIN,
   STONE_TONES,
-  wallFoot,
+  footX,
   WATER,
   webThreads,
   type Web,
@@ -72,17 +72,22 @@ const TILE = CAVE_TILE;
 /** The phases of the waves of the left and of the right wall. */
 const WALL_PHASE = { left: 0.6, right: 2.4 };
 
-/** The place of the foot of a wall at the height `y`, as x in the field. */
-function footX(y: number, right: boolean): number {
-  const inset = wallFoot(y, right, TILE, right ? WALL_PHASE.right : WALL_PHASE.left);
-  return right ? WIDTH - inset : inset;
+/** The tile of the near layer and of the nearest layer: other lengths than the floor, so that the layers do not repeat together. */
+const NEAR_TILE = 3200;
+const BLUR_TILE = 4000;
+/** How far from the edge of the field the rock of a wall gets darker, in field units. */
+const DARK_REACH = 330;
+
+/** The place of the foot of a wall of the floor at the height `y`, as x in the field. */
+function wallX(y: number, right: boolean): number {
+  return footX(y, right, TILE, WALL_PHASE);
 }
 
 /** The foot of a wall as a line from above the tile to below it, so that the tile has no gap at its seam. */
 function footLine(right: boolean): Point[] {
   return Array.from({ length: Math.round(TILE / 16) + 5 }, (_, index) => {
     const y = index * 16 - 32;
-    return { x: footX(y, right), y };
+    return { x: wallX(y, right), y };
   });
 }
 
@@ -112,7 +117,7 @@ function paintWallFace(sheet: Sheet, random: () => number, right: boolean): void
   // The slabs of the rock: lighter where daylight falls on them.
   for (let index = 0; index < 160; index++) {
     const y = random() * tile;
-    const footInset = right ? WIDTH - footX(y, right) : footX(y, right);
+    const footInset = right ? WIDTH - wallX(y, right) : wallX(y, right);
     const inset = footInset * between(random, 0.15, 1);
     const center = { x: right ? WIDTH - inset : inset, y };
     const size = between(random, 30, 80);
@@ -127,11 +132,16 @@ function paintWallFace(sheet: Sheet, random: () => number, right: boolean): void
     });
   }
   // The rock gets darker to the edge of the field: there the cave goes on into the dark.
-  const dark = context.createLinearGradient(right ? WIDTH : 0, 0, right ? WIDTH - 330 : 330, 0);
+  const dark = context.createLinearGradient(
+    right ? WIDTH : 0,
+    0,
+    right ? WIDTH - DARK_REACH : DARK_REACH,
+    0,
+  );
   dark.addColorStop(0, hsl(190, 30, 3, 0.85));
   dark.addColorStop(1, hsl(190, 30, 3, 0));
   context.fillStyle = dark;
-  context.fillRect(right ? WIDTH - 330 : 0, -32, 330, tile + 64);
+  context.fillRect(right ? WIDTH - DARK_REACH : 0, -32, DARK_REACH, tile + 64);
   context.restore();
   // The dark line where the wall meets the floor, and a faint lit edge on the right wall, which faces the light.
   stroke(context, hsl(190, 30, 3, 0.55), 14, () => {
@@ -295,11 +305,8 @@ function paintFloor(random: () => number): Painting {
       }
     }
   }
-  const [first, , third] = OPENINGS;
-  for (const opening of [first, third]) {
-    if (opening !== undefined) {
-      paintPuddle(sheet, random, away(opening.center, 0.9, opening.radius * 0.35), 70);
-    }
+  for (const opening of OPENINGS.filter((one) => one.puddle)) {
+    paintPuddle(sheet, random, away(opening.center, 0.9, opening.radius * 0.35), 70);
   }
   // Cracks in the floor.
   stroke(context, hsl(190, 24, 5, 0.5), 2.2, () => {
@@ -483,7 +490,7 @@ function paintThings(random: () => number): Painting {
   const nearWall = (reach: number): Point => {
     const y = random() * TILE;
     const right = random() < 0.5;
-    const foot = footX(y, right);
+    const foot = wallX(y, right);
     const inset = between(random, 0, reach) * random();
     return { x: right ? foot - inset : foot + inset, y };
   };
@@ -549,7 +556,7 @@ function paintHangingRoot(sheet: Sheet, random: () => number, start: Point, angl
  * camera. The webs stay at the edges.
  */
 function paintNear(random: () => number): Painting {
-  const tile = 3200;
+  const tile = NEAR_TILE;
   const sheet = createSheet(512, 1024, tile);
   const { context } = sheet;
   for (const right of [false, true]) {
@@ -584,6 +591,35 @@ function paintNear(random: () => number): Painting {
       const start = { x: right ? WIDTH + 10 : -10, y: random() * tile };
       paintHangingRoot(sheet, random, start, (right ? Math.PI : 0) + between(random, -0.5, 0.5));
     }
+    // Threads of silk that hang from the roof down to the floor. Seen from above, a thread that hangs down points to
+    // the middle of the picture, and it gets fainter to the far floor. Some end in a small tuft of silk.
+    for (let index = 0; index < 7; index++) {
+      const start = {
+        x: right ? WIDTH - between(random, 40, 110) : between(random, 40, 110),
+        y: random() * tile,
+      };
+      const end = away(
+        start,
+        (right ? Math.PI : 0) + between(random, -0.35, 0.35),
+        between(random, 110, 230),
+      );
+      const fade = context.createLinearGradient(start.x, start.y, end.x, end.y);
+      fade.addColorStop(0, toneColor(SILK, -4, 0.34));
+      fade.addColorStop(1, toneColor(SILK, -4, 0.06));
+      for (const shift of wrapShifts(start.y, 240, tile)) {
+        context.strokeStyle = fade;
+        context.lineWidth = 1.3;
+        context.beginPath();
+        context.moveTo(start.x, start.y + shift);
+        context.lineTo(end.x, end.y + shift);
+        context.stroke();
+        if (index % 2 === 0) {
+          fill(context, toneColor(SILK, -10, 0.16), () => {
+            traceOval(context, end, 4, 3, 0, shift);
+          });
+        }
+      }
+    }
     // Large webs across the corners of the rock.
     for (let index = 0; index < 3; index++) {
       const y = ((index + between(random, 0.2, 0.8)) * tile) / 3;
@@ -613,7 +649,7 @@ function paintNear(random: () => number): Painting {
  * pollen or like a shot.
  */
 function paintBlur(random: () => number): Painting {
-  const tile = 4000;
+  const tile = BLUR_TILE;
   const sheet = createSheet(512, 1024, tile);
   const { context } = sheet;
   const shafts = 4;

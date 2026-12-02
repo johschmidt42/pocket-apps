@@ -1,3 +1,4 @@
+import { FIELD } from "../sim/field.ts";
 import { away, between, FULL, type Point, type Tone } from "./paint-shapes.ts";
 import { wrap } from "./workers.ts";
 
@@ -53,17 +54,17 @@ export const WATER: Tone = { hue: 196, saturation: 18, lightness: 13 };
  * A pool of daylight on the floor, under a gap in the roof of the cave: an oval, a little long in the direction of
  * the light (from the top left).
  */
-export type Opening = { center: Point; radius: number };
+export type Opening = { center: Point; radius: number; puddle: boolean };
 
 /**
  * The four pools of daylight of the tile. Between them, the cave is dark. The flight goes from light to dark and to
  * light again.
  */
 export const OPENINGS: Opening[] = [
-  { center: { x: 640, y: 380 }, radius: 280 },
-  { center: { x: 1010, y: 1200 }, radius: 240 },
-  { center: { x: 560, y: 2020 }, radius: 300 },
-  { center: { x: 960, y: 2780 }, radius: 250 },
+  { center: { x: 640, y: 380 }, radius: 280, puddle: true },
+  { center: { x: 1010, y: 1200 }, radius: 240, puddle: false },
+  { center: { x: 560, y: 2020 }, radius: 300, puddle: true },
+  { center: { x: 960, y: 2780 }, radius: 250, puddle: false },
 ];
 
 /** The distance in y between two places in the tile, over the seam if that is shorter. */
@@ -103,6 +104,15 @@ export function wallFoot(y: number, right: boolean, tile: number, phase: number)
     28 * Math.sin(5 * turn + 2 * phase + shift) +
     10 * Math.sin(13 * turn + 3 * phase + shift)
   );
+}
+
+/** The two phases of the waves of the walls: each wall bends in its own way. */
+export type WallPhase = { left: number; right: number };
+
+/** The place of the foot of a wall at the height `y`, as x in the field (from 0 at its left edge). */
+export function footX(y: number, right: boolean, tile: number, phase: WallPhase): number {
+  const inset = wallFoot(y, right, tile, right ? phase.right : phase.left);
+  return right ? FIELD.width - inset : inset;
 }
 
 /**
@@ -163,18 +173,14 @@ export function webThreads(random: () => number, web: Web): WebThreads {
  * The webs of the cave: funnel webs at the foot of the two walls that open to the middle, and sheet webs on the
  * floor, most of them nearer to the walls than to the middle. The middle of the field stays calm for the fight.
  */
-export function caveWebs(
-  random: () => number,
-  tile: number,
-  phase: { left: number; right: number },
-): Web[] {
+export function caveWebs(random: () => number, tile: number, phase: WallPhase): Web[] {
   const webs: Web[] = [];
   for (const right of [false, true]) {
     for (let index = 0; index < 5; index++) {
       const y = ((index + between(random, 0.15, 0.85)) * tile) / 5;
-      const foot = wallFoot(y, right, tile, right ? phase.right : phase.left);
+      // The hub is a little inside the wall: the mouth of the tube is in a crack at its foot.
       webs.push({
-        hub: { x: right ? 1600 - foot + 6 : foot - 6, y },
+        hub: { x: footX(y, right, tile, phase) + (right ? 6 : -6), y },
         radius: between(random, 70, 110),
         angle: (right ? Math.PI : 0) + between(random, -0.3, 0.3),
         kind: "funnel",
@@ -185,7 +191,10 @@ export function caveWebs(
     const right = index % 2 === 1;
     const inset = between(random, 300, 560);
     webs.push({
-      hub: { x: right ? 1600 - inset : inset, y: ((index + between(random, 0.1, 0.9)) * tile) / 8 },
+      hub: {
+        x: right ? FIELD.width - inset : inset,
+        y: ((index + between(random, 0.1, 0.9)) * tile) / 8,
+      },
       radius: between(random, 45, 80),
       angle: random() * FULL,
       kind: "sheet",
