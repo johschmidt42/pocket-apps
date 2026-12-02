@@ -459,9 +459,8 @@ export function moveAntQueen(
 function tiltQueen(queen: AntQueen): void {
   const speedX = (queen.x - queen.prevX) / TICK_SECONDS;
   const flight = Math.max(Math.min(-speedX * QUEEN.tiltPerSpeed, QUEEN.tiltMost), -QUEEN.tiltMost);
-  const ram =
-    queen.state === "aiming" || queen.state === "ramming" ? -queen.aimX * QUEEN.ramTilt : 0;
-  const wanted = ram === 0 ? flight : ram;
+  const ram = queen.state === "aiming" || queen.state === "ramming";
+  const wanted = ram ? -queen.aimX * QUEEN.ramTilt : flight;
   queen.tilt += (wanted - queen.tilt) * Math.min(TICK_SECONDS / QUEEN.tiltSeconds, 1);
 }
 
