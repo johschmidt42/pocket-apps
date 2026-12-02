@@ -87,6 +87,20 @@ Ideas for each boss. Each boss fits its location and brings a mechanic of its ow
 - **A giant spider** (chapter 8): the cave is full of spiders. The cocoons of the cave (a shot cocoon releases spiderlings) and the spider mothers fit this chapter.
 - **The final boss: a death's-head hawkmoth** (chapter 9, proposal): a very large moth that flies at night, with the picture of a skull on its back. It comes to the light of the lanterns in the garden at night. It is large and eerie: a boss for the end.
 
+## The entrance of a boss
+
+The user's idea (2026-12-02): each boss fight starts with an **entrance**, as in action games such as Silksong (the user's example). Bugfight has its own look for it. It applies to each boss, and to the mini boss of the tutorial too.
+
+1. **The boss comes in** from its place in the scene, for example the queen of the ants out of a tunnel, the giant spider down on its thread, the moth out of the dark to the light of a lantern.
+2. **The cry:** the boss rears up and cries out. The picture shakes (the screen shake of the effects), rays of light burst out of the boss, and dust or pieces of its scene fly through the air. The particles are not golden: golden dots are the pollen.
+3. **The name:** at the bottom left, a small line over a large name, in the font of the title of Bugfight, for example "Chapter 1" over "The Queen of the Ants" (German "Kapitel 1" and "Die Ameisenkönigin"). The name shows for 2 to 3 seconds and fades out. The texts are in English and German.
+4. **Then the fight starts.** During the entrance, nothing can hurt Seven, and the boss does not attack.
+
+Notes for when we build it:
+
+- The entrance is short: about 3 seconds. After Seven dies, the boss fight starts again (see "When Seven dies"): then the entrance is shorter, or a click skips it.
+- The sound of the cry comes with the sound of the game (not built yet).
+
 ## Hazard levels
 
 A hazard level makes the game less uniform. Seven dodges things, and sometimes he shoots at them. Each chapter gets a hazard that fits its location:
