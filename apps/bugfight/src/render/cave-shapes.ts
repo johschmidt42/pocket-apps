@@ -51,6 +51,23 @@ export const DAYLIGHT: Tone = { hue: 84, saturation: 28, lightness: 64 };
 export const WATER: Tone = { hue: 196, saturation: 18, lightness: 13 };
 
 /**
+ * The caps of the small mushrooms that grow in the dark at the walls: dull brown and pale gray brown, never golden and
+ * never cream white.
+ */
+export const MUSHROOM_TONES: Tone[] = [
+  { hue: 28, saturation: 18, lightness: 30 },
+  { hue: 34, saturation: 12, lightness: 40 },
+  { hue: 20, saturation: 16, lightness: 24 },
+];
+
+/** The young ferns that grow toward the light in the pools of daylight. */
+export const FERN: Tone = { hue: 104, saturation: 24, lightness: 24 };
+
+/** The remains of the prey: the dark wing cases of a beetle, and the shell of a snail. */
+export const WING_CASE: Tone = { hue: 200, saturation: 14, lightness: 12 };
+export const SHELL: Tone = { hue: 30, saturation: 24, lightness: 32 };
+
+/**
  * A pool of daylight on the floor, under a gap in the roof of the cave: an oval, a little long in the direction of
  * the light (from the top left).
  */
@@ -124,25 +141,43 @@ export function footX(y: number, right: boolean, tile: number, phase: WallPhase)
  */
 export type Web = { hub: Point; radius: number; angle: number; kind: "sheet" | "funnel" | "orb" };
 
-/** The threads of a web, as lines, and the outline of its silk. */
-export type WebThreads = { lines: Point[][]; outline: Point[] };
+/**
+ * The threads of a web, as lines, and the outline of its silk. `anchors` are the places where a sheet web is tied to
+ * the gravel (small stones); the other webs have none.
+ */
+export type WebThreads = { lines: Point[][]; outline: Point[]; anchors: Point[] };
 
 /**
  * The threads of a web. An orb web has spokes from the hub and rings that go from spoke to spoke in straight lines,
  * each with its own small waves. A funnel web has spokes and open rings in a fan of 140 degrees in the direction of its
- * angle. A sheet web has an untidy outline and many threads between random places in it, more of them near its middle.
+ * angle. A sheet web has an untidy outline, short bent threads in it, and a guy line from its edge to an anchor outside
+ * it at each corner of its outline.
  */
 export function webThreads(random: () => number, web: Web): WebThreads {
   if (web.kind === "sheet") {
     const outline = Array.from({ length: 9 }, (_, index) =>
-      away(web.hub, web.angle + (index / 9) * FULL, web.radius * between(random, 0.55, 1)),
+      away(web.hub, web.angle + (index / 9) * FULL, web.radius * between(random, 0.32, 0.8)),
     );
-    const inside = (): Point =>
-      away(web.hub, random() * FULL, web.radius * 0.8 * Math.sqrt(random()));
-    const lines = Array.from({ length: 34 }, () => [inside(), inside()]);
-    // Some threads hold the sheet at its edge.
-    for (const corner of outline) lines.push([inside(), corner]);
-    return { lines, outline };
+    // The guy lines: from each corner of the sheet out to its anchor.
+    const anchors = outline.map((corner) => ({
+      x: web.hub.x + (corner.x - web.hub.x) * 1.22,
+      y: web.hub.y + (corner.y - web.hub.y) * 1.22,
+    }));
+    const lines = outline.map((corner, index) => [corner, anchors[index] ?? corner]);
+    // Short threads in the sheet, each with a bend in its middle.
+    for (let thread = 0; thread < 24; thread++) {
+      const from = away(web.hub, random() * FULL, web.radius * 0.6 * Math.sqrt(random()));
+      const angle = random() * FULL;
+      const length = web.radius * between(random, 0.15, 0.35);
+      const to = away(from, angle, length);
+      const middle = away(
+        away(from, angle, length / 2),
+        angle + Math.PI / 2,
+        between(random, -4, 4),
+      );
+      lines.push([from, middle, to]);
+    }
+    return { lines, outline, anchors };
   }
   const funnel = web.kind === "funnel";
   const count = funnel ? 9 : 12;
@@ -166,7 +201,7 @@ export function webThreads(random: () => number, web: Web): WebThreads {
     // An orb web closes its rings. A funnel web does not.
     lines.push(funnel ? points : [...points, ...points.slice(0, 1)]);
   }
-  return { lines, outline: funnel ? [web.hub, ...ends] : ends };
+  return { lines, outline: funnel ? [web.hub, ...ends] : ends, anchors: [] };
 }
 
 /**

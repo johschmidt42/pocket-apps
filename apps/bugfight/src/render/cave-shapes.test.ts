@@ -3,17 +3,21 @@ import {
   CAVE_TILE,
   caveWebs,
   DAYLIGHT,
+  FERN,
   LEAF_TONES,
   lightAt,
   MOSS_TONES,
+  MUSHROOM_TONES,
   OPENINGS,
   PREY,
+  SHELL,
   SILK,
   SKIN,
   STONE_TONES,
   wallFoot,
   WATER,
   webThreads,
+  WING_CASE,
   type Web,
 } from "./cave-shapes.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
@@ -33,6 +37,10 @@ describe("the colors of the cave", () => {
       SKIN,
       DAYLIGHT,
       WATER,
+      ...MUSHROOM_TONES,
+      FERN,
+      WING_CASE,
+      SHELL,
     ]) {
       expect(looksPink(tone)).toBe(false);
       expect(looksGolden(tone)).toBe(false);
@@ -124,12 +132,16 @@ describe("the webs", () => {
     for (const ring of lines.slice(9)) expect(ring.at(-1)).not.toEqual(ring[0]);
   });
 
-  it("makes a sheet web an untidy tangle in its outline", () => {
+  it("makes a sheet web an untidy tangle in its outline, tied to anchors outside it", () => {
     const web: Web = { hub, radius: 70, angle: 0.4, kind: "sheet" };
-    const { lines, outline } = webThreads(cosmeticRandom(4), web);
+    const { lines, outline, anchors } = webThreads(cosmeticRandom(4), web);
     expect(outline).toHaveLength(9);
+    expect(anchors).toHaveLength(9);
+    anchors.forEach((anchor, index) => {
+      expect(far(hub, anchor)).toBeGreaterThan(far(hub, outline[index]!));
+    });
     expect(lines.length).toBeGreaterThan(30);
-    for (const point of [...outline, ...lines.flat()]) {
+    for (const point of [...outline, ...anchors, ...lines.flat()]) {
       expect(far(hub, point)).toBeLessThanOrEqual(70 + 1e-9);
     }
   });

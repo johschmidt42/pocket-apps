@@ -4,17 +4,21 @@ import {
   CAVE_TILE,
   caveWebs,
   DAYLIGHT,
+  FERN,
   LEAF_TONES,
   lightAt,
   MOSS_TONES,
+  MUSHROOM_TONES,
   OPENINGS,
   PREY,
+  SHELL,
   SILK,
   SKIN,
   STONE_TONES,
   footX,
   WATER,
   webThreads,
+  WING_CASE,
   type Web,
 } from "./cave-shapes.ts";
 import type { SceneLights } from "./lights.ts";
@@ -195,7 +199,7 @@ function paintPuddle(sheet: Sheet, random: () => number, center: Point, size: nu
   context.beginPath();
   traceBlob(context, shape, 0);
   context.clip();
-  stroke(context, hsl(84, 20, 70, 0.3), 2.4, () => {
+  stroke(context, hsl(84, 20, 70, 0.14), 3, () => {
     traceBlob(
       context,
       shape.map((point) => ({ x: point.x - 2, y: point.y - 2 })),
@@ -349,46 +353,158 @@ function paintFloor(random: () => number): Painting {
   return { canvas: softGround(sheet, 0.7, toneColor(GRAVEL, 0)), tile };
 }
 
-/** Paints a flat stone on the floor: a shape with soft corners, lit from the top left, and moss on it in the light. */
-function paintStone(sheet: Sheet, random: () => number, center: Point, size: number): void {
-  const { context, tile } = sheet;
-  const light = lightAt(center, tile);
-  const tone = pick(random, STONE_TONES, GRAVEL);
-  const shape = blob(random, center, size, 0.2, 7, between(random, 0.65, 0.95), random() * FULL);
-  for (const shift of wrapShifts(center.y, size * 1.3, tile)) {
-    fill(
+/**
+ * Paints a lump with volume, in the units of a thing: the light comes from the top left. Around its foot, a soft dark
+ * shade lies on the ground (the lump lies on it, and the light does not reach under its edge). On the lump: its base
+ * color, a broad soft light at the top left, a shade at the bottom right, and a thin light rim at its top edge. It
+ * has no dark outline: an outline makes a shape look cut out and put on top.
+ */
+function paintLump(
+  context: CanvasRenderingContext2D,
+  shape: Point[],
+  size: number,
+  tone: Tone,
+  light: number,
+): void {
+  for (const [grow, alpha] of [
+    [1.22, 0.12],
+    [1.1, 0.18],
+  ] as const) {
+    fill(context, hsl(190, 30, 3, alpha), () => {
+      traceBlob(
+        context,
+        shape.map((point) => ({
+          x: point.x * grow + size * 0.12,
+          y: point.y * grow + size * 0.16,
+        })),
+        0,
+      );
+    });
+  }
+  fill(context, toneColor(tone, -2 + 4 * light), () => {
+    traceBlob(context, shape, 0);
+  });
+  context.save();
+  context.beginPath();
+  traceBlob(context, shape, 0);
+  context.clip();
+  fill(
+    context,
+    glow(context, { x: -size * 0.45, y: -size * 0.5 }, 0, size * 1.3, [
+      toneColor(tone, 10 + 12 * light, 0.75),
+      toneColor(tone, 4 + 6 * light, 0.35),
+      toneColor(tone, 0, 0),
+    ]),
+    () => {
+      traceBlob(context, shape, 0);
+    },
+  );
+  fill(
+    context,
+    glow(context, { x: size * 0.6, y: size * 0.7 }, 0, size * 1.25, [
+      hsl(190, 30, 3, 0.55),
+      hsl(190, 30, 3, 0.2),
+      hsl(190, 30, 3, 0),
+    ]),
+    () => {
+      traceBlob(context, shape, 0);
+    },
+  );
+  stroke(context, toneColor(tone, 18 + 12 * light, 0.35), Math.max(size * 0.08, 1.2), () => {
+    traceBlob(
       context,
-      glow(context, { x: center.x - size * 0.4, y: center.y - size * 0.4 }, shift, size * 1.8, [
-        toneColor(tone, 6 + 14 * light),
-        toneColor(tone, 2 + 6 * light),
-        toneColor(tone, -6),
-      ]),
-      () => {
-        traceBlob(context, shape, shift);
-      },
+      shape.map((point) => ({ x: point.x + size * 0.05, y: point.y + size * 0.06 })),
+      0,
     );
-    stroke(context, hsl(190, 24, 5, 0.5), 1.6, () => {
-      traceBlob(context, shape, shift);
+  });
+  context.restore();
+}
+
+/**
+ * Paints a stone that lies in the gravel, in its own units: a lump with volume, small specks and a vein in the rock,
+ * moss on its top in the light, and grains of gravel that lie over its foot: the stone sits in the floor.
+ */
+function paintStone(
+  context: CanvasRenderingContext2D,
+  random: () => number,
+  size: number,
+  light: number,
+): void {
+  const tone = pick(random, STONE_TONES, GRAVEL);
+  const shape = blob(
+    random,
+    { x: 0, y: 0 },
+    size,
+    0.28,
+    9,
+    between(random, 0.6, 0.9),
+    random() * FULL,
+  );
+  paintLump(context, shape, size, tone, light);
+  context.save();
+  context.beginPath();
+  traceBlob(context, shape, 0);
+  context.clip();
+  for (const lift of [-7, 7]) {
+    fill(context, toneColor(tone, lift, 0.35), () => {
+      for (let speck = 0; speck < size * 0.8; speck++) {
+        const at = { x: between(random, -size, size), y: between(random, -size, size) };
+        traceOval(context, at, between(random, 0.6, 1.6), between(random, 0.5, 1.2), random(), 0);
+      }
+    });
+  }
+  if (random() < 0.4) {
+    stroke(context, toneColor(tone, 12, 0.3), 1.2, () => {
+      const angle = random() * FULL;
+      const from = away({ x: 0, y: 0 }, angle, size);
+      const to = away({ x: 0, y: 0 }, angle + Math.PI + between(random, -0.5, 0.5), size);
+      context.moveTo(from.x, from.y);
+      context.quadraticCurveTo(
+        between(random, -size, size) * 0.3,
+        between(random, -size, size) * 0.3,
+        to.x,
+        to.y,
+      );
     });
   }
   if (light > 0.3) {
     const moss = pick(random, MOSS_TONES, GRAVEL);
     const cap = blob(
       random,
-      { x: center.x - size * 0.25, y: center.y - size * 0.25 },
-      size * 0.55,
-      0.35,
-      8,
+      { x: -size * 0.25, y: -size * 0.3 },
+      size * 0.5,
+      0.4,
+      9,
       0.8,
       random() * FULL,
     );
-    fill(context, toneColor(moss, 4, 0.8), () => {
-      for (const shift of wrapShifts(center.y, size * 1.3, tile)) traceBlob(context, cap, shift);
+    fill(context, toneColor(moss, 2, 0.7), () => {
+      traceBlob(context, cap, 0);
+    });
+    fill(context, toneColor(moss, 10, 0.5), () => {
+      for (let dot = 0; dot < 24; dot++) {
+        const at = away(
+          { x: -size * 0.25, y: -size * 0.3 },
+          random() * FULL,
+          size * 0.45 * Math.sqrt(random()),
+        );
+        traceOval(context, at, 1.2, 1, 0, 0);
+      }
+    });
+  }
+  context.restore();
+  // Grains of gravel over the foot of the stone, most of them at its lower edge.
+  for (let grain = 0; grain < size * 0.9; grain++) {
+    const angle = between(random, -0.6, 2.4);
+    const at = away({ x: 0, y: 0 }, angle, size * between(random, 0.72, 1.08));
+    const grainSize = between(random, 1.4, 3.4);
+    fill(context, gravelColor(Math.min(light + random() * 0.3, 1), 0.95), () => {
+      traceOval(context, at, grainSize, grainSize * 0.8, random(), 0);
     });
   }
 }
 
-/** Paints a dry leaf that the wind blew in: a curled brown leaf with its midrib. */
+/** Paints a dry leaf that the wind blew in: a curled brown leaf with its midrib, and its shade on the gravel. */
 function paintLeaf(context: CanvasRenderingContext2D, random: () => number): void {
   const tone = pick(random, LEAF_TONES, { hue: 30, saturation: 30, lightness: 26 });
   const length = between(random, 30, 46);
@@ -405,20 +521,105 @@ function paintLeaf(context: CanvasRenderingContext2D, random: () => number): voi
   });
 }
 
-/** Paints a web: the faint sheet of silk, the spokes and the rings, and the dark mouth of the tube of a funnel web. */
+/**
+ * Paints a web: the faint sheet of silk, its threads, and the dark mouth of the tube of a funnel web. A sheet web
+ * floats a little over the gravel: it has a faint shade below it, a fine weave, light edges where it is tied up, small
+ * stones as its anchors, and grains of dust on it that catch the light.
+ */
 function paintWeb(sheet: Sheet, random: () => number, web: Web): void {
   const { context, tile } = sheet;
-  const { lines, outline } = webThreads(random, web);
-  for (const shift of wrapShifts(web.hub.y, web.radius, tile)) {
+  const { lines, outline, anchors } = webThreads(random, web);
+  const sheetWeb = web.kind === "sheet";
+  for (const shift of wrapShifts(web.hub.y, web.radius * 1.3, tile)) {
     context.save();
     context.translate(0, shift);
-    // The sheet of silk: the many fine threads that the eye does not see one by one.
-    fill(context, toneColor(SILK, 0, web.kind === "sheet" ? 0.13 : 0.1), () => {
+    if (sheetWeb) {
+      // A small stone at each anchor. `paintLump` paints in the units of the stone: its middle at (0, 0).
+      // Only some anchors are stones: the other threads hold on to grains of the gravel.
+      for (const anchor of anchors.filter(() => random() < 0.35)) {
+        const size = between(random, 3, 6);
+        context.save();
+        context.translate(anchor.x, anchor.y);
+        paintLump(
+          context,
+          blob(random, { x: 0, y: 0 }, size, 0.2, 7, 0.85),
+          size,
+          pick(random, STONE_TONES, GRAVEL),
+          lightAt(anchor, tile),
+        );
+        context.restore();
+      }
+      fill(context, hsl(190, 30, 3, 0.18), () => {
+        traceBlob(
+          context,
+          outline.map((point) => ({ x: point.x + 5, y: point.y + 6 })),
+          0,
+        );
+      });
+    }
+    fill(
+      context,
+      sheetWeb
+        ? glow(context, web.hub, 0, web.radius * 0.85, [
+            toneColor(SILK, 0, 0.05),
+            toneColor(SILK, 0, 0.1),
+            toneColor(SILK, 6, 0.22),
+          ])
+        : toneColor(SILK, 0, 0.1),
+      () => {
+        traceBlob(context, outline, 0);
+      },
+    );
+    if (sheetWeb) {
+      // The weave: two kinds of fine, slightly wavy threads that cross.
+      context.save();
+      context.beginPath();
       traceBlob(context, outline, 0);
+      context.clip();
+      for (const turn of [
+        web.angle,
+        web.angle + between(random, 0.7, 1.4),
+        web.angle + between(random, 1.8, 2.6),
+      ]) {
+        stroke(context, toneColor(SILK, 0, 0.06), 0.5, () => {
+          for (
+            let across = -web.radius;
+            across <= web.radius;
+            across += between(random, 2.5, 5.5)
+          ) {
+            const from = away(away(web.hub, turn + Math.PI / 2, across), turn, -web.radius);
+            const to = away(away(web.hub, turn + Math.PI / 2, across), turn, web.radius);
+            const bend = away(
+              { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 },
+              turn + Math.PI / 2,
+              between(random, -6, 6),
+            );
+            context.moveTo(from.x, from.y);
+            context.quadraticCurveTo(bend.x, bend.y, to.x, to.y);
+          }
+        });
+      }
+      context.restore();
+    }
+    stroke(context, toneColor(SILK, 0, sheetWeb ? 0.3 : 0.3), sheetWeb ? 0.7 : 0.9, () => {
+      for (const line of lines) {
+        const [from, middle, to] = line;
+        if (from !== undefined && middle !== undefined && to !== undefined && line.length === 3) {
+          context.moveTo(from.x, from.y);
+          context.quadraticCurveTo(middle.x, middle.y, to.x, to.y);
+        } else {
+          traceLine(context, line, 0);
+        }
+      }
     });
-    stroke(context, toneColor(SILK, 0, web.kind === "sheet" ? 0.22 : 0.3), 0.9, () => {
-      for (const line of lines) traceLine(context, line, 0);
-    });
+    if (sheetWeb) {
+      fill(context, toneColor(SILK, 10, 0.4), () => {
+        for (let speck = 0; speck < 18; speck++) {
+          const at = away(web.hub, random() * FULL, web.radius * 0.7 * Math.sqrt(random()));
+          traceOval(context, at, 0.9, 0.9, 0, 0);
+        }
+      });
+    }
     if (web.kind === "funnel") {
       fill(context, hsl(190, 30, 3, 0.9), () => {
         traceOval(context, web.hub, 9, 7, web.angle, 0);
@@ -430,7 +631,6 @@ function paintWeb(sheet: Sheet, random: () => number, web: Web): void {
     context.restore();
   }
 }
-
 /** Paints prey that a spider wrapped in silk: a gray spindle with threads around it. */
 function paintPrey(context: CanvasRenderingContext2D, random: () => number): void {
   const length = between(random, 12, 18);
@@ -479,6 +679,181 @@ function paintSkin(context: CanvasRenderingContext2D, random: () => number): voi
 }
 
 /**
+ * Paints a small group of mushrooms that grow in the damp dark at a wall: round caps with volume and a pale rim, each
+ * on its short stem (the stems show only as the shade under the caps), the small ones around the large ones.
+ */
+function paintMushrooms(context: CanvasRenderingContext2D, random: () => number): void {
+  const tone = pick(random, MUSHROOM_TONES, { hue: 28, saturation: 26, lightness: 30 });
+  const count = 3 + Math.floor(random() * 4);
+  const caps = Array.from({ length: count }, (_, index) => ({
+    at:
+      index === 0 ? { x: 0, y: 0 } : away({ x: 0, y: 0 }, random() * FULL, between(random, 10, 22)),
+    size: index === 0 ? between(random, 9, 13) : between(random, 4, 8),
+  })).toSorted((one, two) => one.at.y - two.at.y);
+  for (const { at, size } of caps) {
+    const shape = blob(random, at, size, 0.06, 10, 0.95);
+    context.save();
+    context.translate(at.x, at.y);
+    paintLump(
+      context,
+      shape.map((point) => ({ x: point.x - at.x, y: point.y - at.y })),
+      size,
+      tone,
+      0.2,
+    );
+    stroke(context, toneColor(tone, 14, 0.45), 1, () => {
+      traceOval(context, { x: 0, y: 0 }, size * 0.86, size * 0.82, 0, 0);
+    });
+    fill(context, toneColor(tone, -10, 0.6), () => {
+      traceOval(context, { x: -size * 0.05, y: -size * 0.05 }, size * 0.22, size * 0.2, 0, 0);
+    });
+    context.restore();
+  }
+}
+
+/**
+ * Paints a young fern that grows toward the light, from above: three to five fronds of different lengths that arch
+ * out from one middle and bend to their tips. Each frond has many small leaflets in pairs, a little apart along it,
+ * that get smaller to its tip; the leaflets of the far side are a little darker. One young frond is still rolled up.
+ * Its middle is at (0, 0).
+ */
+function paintFern(context: CanvasRenderingContext2D, random: () => number, light: number): void {
+  const fronds = 3 + Math.floor(random() * 3);
+  const start = random() * FULL;
+  for (let index = 0; index < fronds; index++) {
+    const angle = start + (index / fronds) * FULL + between(random, -0.5, 0.5);
+    const length = between(random, 26, 60);
+    const bend = between(random, 0.4, 0.9) * (random() < 0.5 ? -1 : 1);
+    const steps = 14;
+    let place = { x: 0, y: 0 };
+    let heading = angle;
+    const tone = {
+      ...FERN,
+      lightness: FERN.lightness + 5 * light + between(random, -2, 2),
+      saturation: FERN.saturation + between(random, -4, 2),
+    };
+    const points = [place];
+    for (let step = 1; step <= steps; step++) {
+      heading += bend / steps;
+      place = away(place, heading, length / steps);
+      points.push(place);
+    }
+    points.slice(2).forEach((point, index) => {
+      const part = (index + 2) / steps;
+      const before = points[index + 1] ?? point;
+      const along = Math.atan2(point.y - before.y, point.x - before.x);
+      const size = (1 - part) * 8 + 1.6;
+      for (const side of [-1, 1]) {
+        const shape = leaf(point, along + side * 0.95, size, size * 0.4, side * 1.2);
+        fill(context, toneColor(tone, side * bend > 0 ? -4 : 2, 0.95), () => {
+          traceLeaf(context, shape, 0);
+        });
+      }
+    });
+    stroke(context, toneColor(tone, -6), 1.3, () => {
+      traceLine(context, points, 0);
+    });
+  }
+  // A rolled-up young frond near the middle.
+  stroke(context, toneColor(FERN, -2 + 5 * light), 2.2, () => {
+    context.arc(3, 2, 4, 0, 1.6 * Math.PI);
+  });
+}
+
+/** Paints a root that runs over the floor from a wall: dark wood with a light top, half in the gravel. */
+function paintFloorRoot(sheet: Sheet, random: () => number, start: Point, angle: number): void {
+  const { context, tile } = sheet;
+  const length = between(random, 140, 260);
+  const main = root(random, start, angle, length, between(random, 13, 20), 9);
+  for (const shift of wrapShifts(start.y, length, tile)) {
+    main.points.slice(1).forEach((point, index) => {
+      const from = main.points[index] ?? point;
+      const width = main.widths[index] ?? 1;
+      stroke(context, hsl(190, 30, 3, 0.4), width + 3, () => {
+        context.moveTo(from.x + 2, from.y + 3 + shift);
+        context.lineTo(point.x + 2, point.y + 3 + shift);
+      });
+      stroke(context, hsl(28, 18, 17), width, () => {
+        context.moveTo(from.x, from.y + shift);
+        context.lineTo(point.x, point.y + shift);
+      });
+      stroke(context, hsl(32, 16, 32, 0.55), Math.max(width * 0.35, 0.8), () => {
+        context.moveTo(from.x - width * 0.22, from.y - width * 0.22 + shift);
+        context.lineTo(point.x - width * 0.22, point.y - width * 0.22 + shift);
+      });
+    });
+    // Gravel over some parts of the root: it is half in the floor.
+    for (const point of main.points.filter((_, index) => index % 3 === 2)) {
+      const light = lightAt(point, tile);
+      for (let grain = 0; grain < 7; grain++) {
+        const at = { x: point.x + between(random, -6, 6), y: point.y + between(random, -6, 6) };
+        fill(context, gravelColor(light, 0.95), () => {
+          traceOval(
+            context,
+            at,
+            between(random, 1.5, 3),
+            between(random, 1.2, 2.4),
+            random(),
+            shift,
+          );
+        });
+      }
+    }
+  }
+}
+
+/**
+ * Paints what is left of the prey of a spider: two dark wing cases of a beetle with a dull shine, and some thin legs
+ * in pieces.
+ */
+function paintWingCases(context: CanvasRenderingContext2D, random: () => number): void {
+  for (const side of [-1, 1]) {
+    context.save();
+    context.translate(side * between(random, 4, 10), between(random, -4, 4));
+    context.rotate(side * between(random, 0.1, 0.6));
+    const shape = Array.from({ length: 10 }, (_, index) => {
+      const angle = (index / 10) * FULL;
+      return { x: Math.cos(angle) * 5, y: Math.sin(angle) * 12 };
+    });
+    paintLump(context, shape, 8, WING_CASE, 0.2);
+    stroke(context, hsl(200, 20, 50, 0.35), 1, () => {
+      context.moveTo(-2, -8);
+      context.lineTo(-2.5, 6);
+    });
+    context.restore();
+  }
+  stroke(context, toneColor(WING_CASE, 6, 0.8), 1, () => {
+    for (let leg = 0; leg < 4; leg++) {
+      const from = { x: between(random, -22, 22), y: between(random, -20, 20) };
+      const knee = away(from, random() * FULL, between(random, 5, 8));
+      const to = away(knee, random() * FULL, between(random, 4, 7));
+      context.moveTo(from.x, from.y);
+      context.lineTo(knee.x, knee.y);
+      context.lineTo(to.x, to.y);
+    }
+  });
+}
+
+/** Paints the empty shell of a snail: a round shell with volume and the spiral of its turns. */
+function paintSnailShell(context: CanvasRenderingContext2D, random: () => number): void {
+  const size = between(random, 9, 13);
+  const shape = blob(random, { x: 0, y: 0 }, size, 0.04, 10, 0.92);
+  paintLump(context, shape, size, SHELL, 0.2);
+  stroke(context, toneColor(SHELL, -10, 0.7), 1.2, () => {
+    for (let step = 0; step <= 40; step++) {
+      const turn = (step / 40) * 2.6 * FULL;
+      const reach = size * 0.9 * (step / 40);
+      const point = { x: Math.cos(turn) * reach * 0.9, y: Math.sin(turn) * reach * 0.85 };
+      if (step === 0) context.moveTo(point.x, point.y);
+      else context.lineTo(point.x, point.y);
+    }
+  });
+  fill(context, hsl(190, 30, 4, 0.85), () => {
+    traceOval(context, { x: size * 0.55, y: size * 0.35 }, size * 0.32, size * 0.24, 0.6, 0);
+  });
+}
+
+/**
  * The middle layer: the stones, the dry leaves under the gaps, the webs with their prey, and the skins of the
  * spiders. It is the sharp layer. Most things are near the walls: the middle of the floor stays calm for the fight.
  * Each thing casts a short shade that touches it: the things lie on the floor.
@@ -494,12 +869,45 @@ function paintThings(random: () => number): Painting {
     const inset = between(random, 0, reach) * random();
     return { x: right ? foot - inset : foot + inset, y };
   };
-  for (let index = 0; index < 70; index++) {
-    paintStone(sheet, random, nearWall(260), between(random, 14, 46));
+  // The roots run over the floor first: the stones lie on them.
+  for (let index = 0; index < 8; index++) {
+    const right = index % 2 === 1;
+    const y = ((index + random()) * TILE) / 8;
+    const start = { x: wallX(y, right) + (right ? 10 : -10), y };
+    paintFloorRoot(sheet, random, start, (right ? Math.PI : 0) + between(random, -0.7, 0.7));
   }
+  const stone = (center: Point, size: number) => {
+    const light = lightAt(center, TILE);
+    drawTurned(sheet, random, center, 0, size * 1.4, (inner, own) => {
+      paintStone(inner, own, size, light);
+    });
+  };
+  for (let index = 0; index < 70; index++) stone(nearWall(260), between(random, 14, 46));
   for (let index = 0; index < 14; index++) {
-    const center = { x: between(random, 420, WIDTH - 420), y: random() * TILE };
-    paintStone(sheet, random, center, between(random, 7, 13));
+    stone({ x: between(random, 420, WIDTH - 420), y: random() * TILE }, between(random, 7, 13));
+  }
+  // Mushrooms in the dark at the walls, ferns in the light.
+  for (let found = 0, tries = 0; found < 12 && tries < 200; tries++) {
+    const at = nearWall(80);
+    if (lightAt(at, TILE) > 0.15) continue;
+    found += 1;
+    drawTurned(sheet, random, at, 0, 40, (inner, own) => {
+      paintMushrooms(inner, own);
+    });
+  }
+  for (const { center, radius } of OPENINGS) {
+    for (let index = 0; index < 3; index++) {
+      // The ferns grow at the side of the pool that has no puddle (see `paintFloor`: the puddle is at the angle 0.9).
+      const at = away(
+        center,
+        0.9 + Math.PI + between(random, -1.3, 1.3),
+        radius * between(random, 0.35, 0.75),
+      );
+      const light = lightAt(at, TILE);
+      drawTurned(sheet, random, at, random() * FULL, 70, (inner, own) => {
+        paintFern(inner, own, light);
+      });
+    }
   }
   for (const { center, radius } of OPENINGS) {
     for (let index = 0; index < 8; index++) {
@@ -512,11 +920,27 @@ function paintThings(random: () => number): Painting {
   const webs = caveWebs(random, TILE, WALL_PHASE);
   for (const web of webs) paintWeb(sheet, random, web);
   webs.forEach((web, index) => {
-    if (index % 3 !== 0) return;
     const at = away(web.hub, web.angle + between(random, -0.4, 0.4), web.radius * 0.45);
-    drawTurned(sheet, random, at, random() * FULL, 24, (inner, own) => {
-      paintPrey(inner, own);
-    });
+    // The remains of the prey take turns: a wrapped prey, wing cases of a beetle, the shell of a snail.
+    switch (index % 4) {
+      case 0:
+        drawTurned(sheet, random, at, random() * FULL, 24, (inner, own) => {
+          paintPrey(inner, own);
+        });
+        return;
+      case 1:
+        drawTurned(sheet, random, at, random() * FULL, 34, (inner, own) => {
+          paintWingCases(inner, own);
+        });
+        return;
+      case 2:
+        drawTurned(sheet, random, away(at, web.angle, web.radius * 0.7), 0, 20, (inner, own) => {
+          paintSnailShell(inner, own);
+        });
+        return;
+      default:
+        return;
+    }
   });
   for (let index = 0; index < 8; index++) {
     drawTurned(sheet, random, nearWall(200), random() * FULL, 40, (inner, own) => {
