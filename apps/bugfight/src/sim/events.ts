@@ -24,6 +24,12 @@ export type SimEvent =
   | { type: "enemy-hit"; id: number }
   /** An enemy is dead. It is no longer in the state. */
   | { type: "enemy-died"; id: number; kind: EnemyKindName; x: number; y: number }
+  /** A boss rears up and cries out at the end of its entrance: the screen shakes, rays of light burst out of it. */
+  | { type: "boss-roar"; x: number; y: number }
+  /** A boss starts its second phase: it gets angry. */
+  | { type: "boss-rage"; x: number; y: number }
+  /** A boss calls its helpers, for example the big caterpillar the small caterpillars. */
+  | { type: "boss-call"; x: number; y: number }
   /** A bombardier beetle shot its hot drops, with a bang. `x` and `y` are the tip of its back part. */
   | { type: "bombard"; x: number; y: number }
   /** A female of the fireflies flashed here and lured the nearest males. */

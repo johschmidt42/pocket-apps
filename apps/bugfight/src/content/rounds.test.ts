@@ -7,6 +7,7 @@ import {
   toggleChoice,
   WAVE_CHOICES,
   waveOfChoices,
+  wavesOfFight,
   wavesOfRound,
   withStep,
   RANDOM,
@@ -14,7 +15,7 @@ import {
   WAVE_ITEMS,
   type Round,
 } from "./rounds.ts";
-import { WAVES } from "./waves.ts";
+import { BOSS_WAVES, WAVES } from "./waves.ts";
 
 describe("a round", () => {
   test("starts with one wave of ants, and offers each choice but 'all' for a wave", () => {
@@ -88,6 +89,20 @@ describe("a round", () => {
       expect(new Set(wave).size).toBe(wave.length);
       expect(wave.every((choice) => WAVE_CHOICES.some((other) => other === choice))).toBe(true);
     }
+  });
+});
+
+describe("the fight of a round", () => {
+  test("is its waves, or one wave with its boss alone: the amount does not change a boss", () => {
+    const rolled = [["ants"], [], ["wasps"], [], []] satisfies Round["waves"];
+    const round: Round = { ...DEFAULT_ROUND, waves: rolled };
+    expect(wavesOfFight(round, rolled)).toEqual(wavesOfRound(rolled, round.settings));
+    const boss: Round = {
+      ...round,
+      fight: "boss",
+      settings: { ...round.settings, amount: "high" },
+    };
+    expect(wavesOfFight(boss, rolled)).toEqual([BOSS_WAVES.bigcaterpillar]);
   });
 });
 

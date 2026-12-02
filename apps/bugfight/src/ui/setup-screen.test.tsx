@@ -129,6 +129,26 @@ it("keeps the German names as the names of the items", () => {
   expect(screen.getByRole("radio", { name: "Welle 2: leer" })).not.toBeChecked();
 });
 
+it("switches between the waves and the bosses: a click on a boss chooses it, and the waves stay", async () => {
+  const { rounds, user } = renderSetup(TEXTS.en);
+  const fight = screen.getByRole("radiogroup", { name: "Fight" });
+  await user.click(within(fight).getByRole("radio", { name: "Bosses" }));
+  expect(rounds.at(-1)).toMatchObject({ fight: "boss", waves: DEFAULT_ROUND.waves });
+  // The grid of the bosses replaces the grid of the enemies and the row of the waves.
+  expect(screen.queryByRole("radiogroup", { name: "Waves" })).not.toBeInTheDocument();
+  const bosses = screen.getByRole("radiogroup", { name: "Boss of the fight" });
+  const boss = within(bosses).getByRole("radio", { name: "The Big Caterpillar" });
+  expect(boss).toBeChecked();
+  // The row shows the name of the boss.
+  expect(screen.getAllByText("The Big Caterpillar").length).toBeGreaterThan(1);
+  // A click on the boss that is on keeps it.
+  await user.click(boss);
+  expect(rounds.at(-1)!.boss).toBe("bigcaterpillar");
+  await user.click(within(fight).getByRole("radio", { name: "Waves" }));
+  expect(rounds.at(-1)!.fight).toBe("waves");
+  expect(screen.getByRole("radiogroup", { name: "Waves" })).toBeInTheDocument();
+});
+
 it("builds a round: up to 3 enemies in a wave, and up to 5 waves", async () => {
   const { rounds, user } = renderSetup(TEXTS.en);
   // Wave 1 has the ants. Two more enemies make it full: the others are off, its own enemies stay on.

@@ -63,7 +63,7 @@ The campaign goes from the earth up, and it ends at night in the garden, where i
 
 | Part      | Location (scene)               | Boss                                    | Status of the boss                      |
 | --------- | ------------------------------ | --------------------------------------- | --------------------------------------- |
-| Tutorial  | Garden (`garden`)              | Mini boss: a large caterpillar          | Decided                                 |
+| Tutorial  | Garden (`garden`)              | Mini boss: a large caterpillar          | Built in 29.0 (free game, tab "Bosses") |
 | Chapter 1 | Ant nest (`antnest`)           | The queen of the ants                   | Decided                                 |
 | Chapter 2 | Forest floor (`forest`)        | A stag beetle                           | Proposal                                |
 | Chapter 3 | Picnic (`picnic`)              | The queen of the wasps, a giant wasp    | Decided                                 |
@@ -92,8 +92,8 @@ Ideas for each boss. Each boss fits its location and brings a mechanic of its ow
 The user's idea (2026-12-02): each boss fight starts with an **entrance**, as in action games such as Silksong (the user's example). Bugfight has its own look for it. It applies to each boss, and to the mini boss of the tutorial too.
 
 1. **The boss comes in** from its place in the scene, for example the queen of the ants out of a tunnel, the giant spider down on its thread, the moth out of the dark to the light of a lantern.
-2. **The cry:** the boss rears up and cries out. The picture shakes (the screen shake of the effects), rays of light burst out of the boss, and dust or pieces of its scene fly through the air. The particles are not golden: golden dots are the pollen.
-3. **The name:** at the bottom left, a small line over a large name, in the font of the title of Bugfight, for example "Chapter 1" over "The Queen of the Ants" (German "Kapitel 1" and "Die Ameisenkönigin"). The name shows for 2 to 3 seconds and fades out. The texts are in English and German.
+2. **The cry:** the boss rears up and cries out. The picture shakes (the screen shake of the effects), the scene gets dark and nearly gray, rings of light with sharp spikes grow out of its mouth (as in Silksong), and dust or pieces of its scene fly through the air. The particles are not golden: golden dots are the pollen.
+3. **The name:** at the bottom right (the cockpit is at the bottom left), a small line over a large name, in the font of the title of Bugfight, for example "Chapter 1" over "The Queen of the Ants" (German "Kapitel 1" and "Die Ameisenkönigin"). The name shows for 2 to 3 seconds and fades out. The texts are in English and German.
 4. **Then the fight starts.** During the entrance, nothing can hurt Seven, and the boss does not attack.
 
 Notes for when we build it:

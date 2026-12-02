@@ -12,15 +12,35 @@ import type { Pose, Vec3 } from "./pose.ts";
 export type Shape =
   | { kind: "sphere" | "half"; size: Vec3 }
   | { kind: "capsule" | "cone" | "cylinder"; radius: number; length: number }
-  | { kind: "torus"; radius: number; tube: number };
+  | { kind: "torus"; radius: number; tube: number }
+  | LeafShape;
+
+/** A bite out of the edge of a leaf: at `at` along the leaf (0 to 1), on one side, round, and `depth` of a circle deep. */
+export type LeafBite = { at: number; side: 1 | -1; radius: number; depth: number };
+
+/**
+ * A thin leaf blade with a real outline (`render/leaf-geometry.ts`): along +x from its base to its pointed tip, `width`
+ * to each side at its widest. `fold` lifts its edges to the camera (a cupped leaf), `curl` bends its tip up. The light
+ * of its veins is painted on it.
+ */
+export type LeafShape = {
+  kind: "leaf";
+  length: number;
+  width: number;
+  fold: number;
+  curl: number;
+  bites: LeafBite[];
+};
 
 /**
  * How a part is drawn.
  * - "toon": color with hard steps of light and a dark outline. This is the default.
  * - "flat": the pure color, no light. For eyes and other small signs that must stay clear.
  * - "wing": thin, bright and partly transparent, with no outline.
+ * - "soft": as "toon", but with more steps of light and a deeper shade: a figure that is large on the screen, as a
+ *   boss, looks round and heavy.
  */
-export type Surface = "toon" | "flat" | "wing";
+export type Surface = "toon" | "flat" | "wing" | "soft";
 
 /** One part of a figure: a joint, a shape at the joint (optional), and child parts that move with it. */
 export type Part = {
@@ -44,6 +64,8 @@ export type Part = {
    * The outline breaks at a sharp edge. Thus a cone looks better with no outline.
    */
   outline?: boolean;
+  /** False for a part that does not flash with its figure, for example the leaf and the twig of a boss. */
+  flash?: boolean;
   parts?: Part[];
 };
 
@@ -94,6 +116,12 @@ export type FigureInput = {
   light?: number;
   /** Only the egg sac: how ripe it is, from 0 to 1. Without it, the motion decides. */
   ripe?: number;
+  /** Only the big caterpillar: the angle of its twig, in radians (more than 0: its leaf swings to the right). */
+  swing?: number;
+  /** Only the big caterpillar: a hit flashes it, from 1 at the hit to 0. Without it, 0. */
+  hurt?: number;
+  /** Only the big caterpillar: a hit that bounced off makes it shine a little, from 1 to 0. Without it, 0. */
+  blocked?: number;
 };
 
 /** The pose of a figure at one moment. */

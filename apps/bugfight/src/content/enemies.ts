@@ -29,6 +29,7 @@ export const ENEMY_KINDS = [
   "mother",
   "eggsac",
   "spiderling",
+  "bigcaterpillar",
 ] as const;
 
 /** The name of a kind of enemy. */
@@ -1072,6 +1073,122 @@ export const SPIDERLING = {
   wobble: 45,
 };
 
+/** The boss fight with the big caterpillar: its height in the field. */
+export type BigCaterpillarGroup = {
+  /** The height of its place, in field units from the middle of the field (y up). */
+  top: number;
+};
+
+/** One phase of a boss. */
+export type BossPhase = {
+  /** The phase starts when its hit points fall to this part of the full hit points (1 for the first phase). */
+  from: number;
+  /** Its fan of drops: this many drops, one fan in each `spitEverySeconds`. */
+  shots: number;
+  spitEverySeconds: number;
+  /** It rocks its twig to and fro in this time. `null`: only the wind sways it. */
+  rockSeconds: number | null;
+  /** It drops a ball of frass in each `frassEverySeconds`. `null`: no frass. */
+  frassEverySeconds: number | null;
+  /**
+   * It calls `count` small caterpillars of a kind in each `everySeconds`: the green caterpillars, or the black
+   * caterpillars of the peacock butterfly. They come down on their silk threads. `null`: none.
+   */
+  summon: { kind: "caterpillar" | "peacock"; count: number; everySeconds: number } | null;
+};
+
+/**
+ * The big caterpillar: the mini boss of the tutorial (CAMPAIGN.md). It sits on a large leaf at the end of a twig that
+ * comes down into the field from the top (who does not fly needs a carrier), and eats the leaf. It teaches what a
+ * boss is: its entrance, the bar of its life, a weak spot and three phases.
+ * - Its entrance: the twig bends down into the field, then the caterpillar rears up and cries out. Meanwhile, nothing
+ *   can hurt it, and it does not attack.
+ * - Its weak spot: it lifts its head to spit or to call. While its head is up, it takes much more damage. Else its
+ *   thick skin takes little.
+ * - Phase 1: the wind sways its twig a little. It spits a fan of 3 slow drops at Seven from time to time.
+ * - Phase 2 (at 2/3 of its life): a short cry of rage. It rocks its twig to and fro, spits a fan of 5 drops, and calls
+ *   small caterpillars: they come down on their silk threads and burst near Seven.
+ * - Phase 3 (at 1/3 of its life): a cry of rage again. It rocks faster, spits more often, calls the black
+ *   caterpillars of the peacock butterfly, and drops balls of frass that fall slowly.
+ * During a cry of rage, nothing hurts it: one strong hit cannot jump over a phase.
+ * All lengths are in field units, all times in seconds.
+ */
+export const BIG_CATERPILLAR = {
+  /** Its body is a column, about 120 units wide and 240 high: the circle covers its middle. */
+  radius: 80,
+  /** The bot needs about 45 seconds with the "Kernspucker" at level 1, and about 70 seconds with the "Brennglas". */
+  hitPoints: 850,
+  /** The leaf slides in from the top in this time. Then it rears up and cries out for `roarSeconds`. */
+  entrySeconds: 2.4,
+  roarSeconds: 1.8,
+  /**
+   * Its twig is a pendulum: it hangs from a point this far over its place. The wind sways it by `swayAngle` (radians)
+   * in `swaySeconds`. In its anger it rocks the twig by `rockAngle`.
+   */
+  twig: 520,
+  swayAngle: 0.08,
+  swaySeconds: 5,
+  rockAngle: 0.5,
+  /** The first spit comes this long after a cry. Then one spit in each `spitEverySeconds` of the phase. */
+  firstSpitSeconds: 1.2,
+  /** Its cry of rage at the start of phase 2 and 3: as long as its first cry, and with the same look. */
+  rageSeconds: 1.8,
+  /** It calls the small caterpillars for this time, its head up. Its first call in a phase comes after `firstCall`. */
+  callSeconds: 1.4,
+  firstCallSeconds: 2.5,
+  /** It lifts its head for this time before it spits (a warning), and keeps it up for this time after the spit. */
+  rearSeconds: 0.8,
+  spitSeconds: 0.5,
+  /** The angle between two drops of a fan (radians). They start at its mouth. */
+  spread: 0.26,
+  dropSpeed: 260,
+  dropRadius: 10,
+  /** Its mouth over its middle, and its back end under it. */
+  mouthY: 70,
+  backY: -100,
+  /** The three phases (see `BossPhase`). */
+  phases: {
+    1: {
+      from: 1,
+      shots: 3,
+      spitEverySeconds: 2.6,
+      rockSeconds: null,
+      frassEverySeconds: null,
+      summon: null,
+    },
+    2: {
+      from: 2 / 3,
+      shots: 5,
+      spitEverySeconds: 2.1,
+      rockSeconds: 6,
+      frassEverySeconds: null,
+      summon: { kind: "caterpillar", count: 2, everySeconds: 9 },
+    },
+    3: {
+      from: 1 / 3,
+      shots: 5,
+      spitEverySeconds: 1.5,
+      rockSeconds: 3.8,
+      frassEverySeconds: 1.2,
+      // The black caterpillars of the peacock butterfly (the user's wish): their burst shoots rings of spines.
+      summon: { kind: "peacock", count: 2, everySeconds: 8 },
+    },
+  } satisfies Record<1 | 2 | 3, BossPhase>,
+  /** The balls of frass fall slowly. */
+  frassSpeed: 140,
+  frassRadius: 13,
+  /** The part of the damage that it takes with its head down, and with its head up (the weak spot). */
+  closedDamage: 0.4,
+  openDamage: 1.5,
+  /** When it dies, this many clumps of pollen fall, and a weapon capsule. */
+  lootClumps: 12,
+  /** A hit makes it flinch for this time. The bar of its life shows the lost part for `trailSeconds`, then it shrinks. */
+  flinchSeconds: 0.16,
+  trailSeconds: 0.5,
+  /** The lost part of the bar shrinks at this part of the full hit points per second. */
+  trailSpeed: 0.45,
+};
+
 const BODIES: Record<EnemyKindName, EnemyBody> = {
   ant: ANT,
   carpenter: CARPENTER,
@@ -1098,6 +1215,7 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   mother: MOTHER,
   eggsac: EGGSAC,
   spiderling: SPIDERLING,
+  bigcaterpillar: BIG_CATERPILLAR,
 };
 
 /** The size and the hit points of a kind of enemy. */

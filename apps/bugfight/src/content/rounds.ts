@@ -1,6 +1,13 @@
 import { z } from "zod";
 import type { AntGroup } from "./enemies.ts";
-import { ENEMY_CHOICES, WAVES, type EnemyChoice, type Wave } from "./waves.ts";
+import {
+  BOSS_CHOICES,
+  BOSS_WAVES,
+  ENEMY_CHOICES,
+  WAVES,
+  type EnemyChoice,
+  type Wave,
+} from "./waves.ts";
 
 /**
  * A round of the demo: up to `MAX_WAVES` waves one after the other, each with up to `MAX_KINDS` kinds of enemies, and
@@ -56,11 +63,18 @@ export type WaveItem = z.infer<typeof waveItemSchema>;
 /** The items of the grid of a wave on the setup screen: each choice, and the dice at the end. */
 export const WAVE_ITEMS: readonly WaveItem[] = [...WAVE_CHOICES, RANDOM];
 
+/** What a round fights: its waves, or one boss alone (the tabs "Waves" and "Bosses" of the setup). */
+export const FIGHTS = ["waves", "boss"] as const;
+export type Fight = (typeof FIGHTS)[number];
+
 /**
  * A round: `MAX_WAVES` waves, each a list of up to `MAX_KINDS` items. An empty wave is not played, but a round has at
- * least one wave with enemies. The data file keeps the last round (see `schema.ts`): the schema checks it.
+ * least one wave with enemies. With the fight "boss", the round fights its boss instead: it keeps its waves for the
+ * next fight with waves. The data file keeps the last round (see `schema.ts`): the schema checks it.
  */
 export const roundSchema = z.object({
+  fight: z.enum(FIGHTS),
+  boss: z.enum(BOSS_CHOICES),
   waves: z
     .array(z.array(waveItemSchema).max(MAX_KINDS))
     .length(MAX_WAVES)
@@ -70,6 +84,8 @@ export const roundSchema = z.object({
 export type Round = z.infer<typeof roundSchema>;
 
 export const DEFAULT_ROUND: Round = {
+  fight: "waves",
+  boss: "bigcaterpillar",
   waves: [["ants"], [], [], [], []],
   settings: { amount: "normal", toughness: "normal", pollen: "normal", upgrades: "normal" },
 };
@@ -261,6 +277,8 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     weavers: withCount(wave.weavers),
     argiopes: withCount(wave.argiopes),
     mothers: withCount(wave.mothers),
+    // A boss is one: the amount does not change it.
+    bigCaterpillar: wave.bigCaterpillar,
   };
   return withoutEmpty(scaledWave);
 }
@@ -329,4 +347,17 @@ export function wavesOfRound(rolled: EnemyChoice[][], settings: RoundSettings): 
   return playedWaves(rolled).map((choices) =>
     waveOfChoices(choices, FACTORS.amount[settings.amount]),
   );
+}
+
+/**
+ * The waves that a game with the round plays: the waves of the round with its dice rolled, or in a boss fight the
+ * wave of the boss alone. The amount of the round does not change a boss: there is one.
+ */
+export function wavesOfFight(round: Round, rolled: EnemyChoice[][]): Wave[] {
+  switch (round.fight) {
+    case "waves":
+      return wavesOfRound(rolled, round.settings);
+    case "boss":
+      return [BOSS_WAVES[round.boss]];
+  }
 }

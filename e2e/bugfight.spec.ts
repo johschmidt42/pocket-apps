@@ -159,6 +159,13 @@ test.describe("bugfight", () => {
             (items) => items.filter((item) => item.scrollWidth > item.clientWidth + 1).length,
           );
         expect(cut).toBe(0);
+        // The tab of the bosses fits too, and the tab of the waves comes back.
+        await page.getByRole("radio", { name: /^(Bosses|Bosse)$/ }).click();
+        await expect(
+          page.getByRole("radiogroup", { name: /Boss of the fight|Boss des Kampfes/ }),
+        ).toBeVisible();
+        expect(await scrolling()).toBe(0);
+        await page.getByRole("radio", { name: /^(Waves|Wellen)$/ }).click();
         await page.getByRole("button", { name: /Back|Zurück/ }).click();
       }
     }

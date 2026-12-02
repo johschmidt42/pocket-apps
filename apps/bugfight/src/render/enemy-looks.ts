@@ -17,7 +17,9 @@ import { glowworm } from "../models/glowworm.ts";
 import { eggsac } from "../models/eggsac.ts";
 import { mother } from "../models/mother.ts";
 import { spiderling } from "../models/spiderling.ts";
-import { EGGSAC } from "../content/enemies.ts";
+import { bigCaterpillar } from "../models/bigcaterpillar.ts";
+import { BIG_CATERPILLAR, EGGSAC } from "../content/enemies.ts";
+import { ticksOf } from "../sim/enemy-helpers.ts";
 import type { Figure, FigureInput } from "../models/model.ts";
 import { hornet } from "../models/hornet.ts";
 import { mosquito } from "../models/mosquito.ts";
@@ -632,6 +634,41 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       count: 6,
       size: 4,
       colors: [new Color("#f0c93a"), new Color("#2a221c"), new Color("#efe0a8")],
+    },
+  },
+  // The boss of the tutorial: it eats, rears up and spits. In its second phase, it looks angry.
+  bigcaterpillar: {
+    figure: bigCaterpillar,
+    motion: byState({
+      waiting: "eat",
+      entering: "eat",
+      roaring: "roar",
+      raging: "rage",
+      calling: "call",
+      eating: "eat",
+      rearing: "rear",
+      spitting: "spit",
+    }),
+    // No hit hides a motion of the boss: it has no motion "hit". It flinches through its input (`hurt`).
+    attackMotions: ["eat", "roar", "rage", "call", "rear", "spit"],
+    input: (boss) => ({
+      angry: boss.phase > 1,
+      swing: boss.swing,
+      // A hit on its weak spot makes it flinch fully, another hit only a little.
+      hurt: (boss.hitTicks / ticksOf(BIG_CATERPILLAR.flinchSeconds)) * (boss.hitWeak ? 1 : 0.35),
+      blocked: boss.blockTicks / ticksOf(BIG_CATERPILLAR.flinchSeconds),
+    }),
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    // Many green bits and pieces of its leaf.
+    splinters: {
+      ...SPLINTERS,
+      count: 40,
+      size: 10,
+      fastest: 560,
+      seconds: 0.9,
+      colors: [new Color("#8fcf5a"), new Color("#6aa83d"), new Color("#4e8f3a")],
     },
   },
 };

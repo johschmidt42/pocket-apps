@@ -1,6 +1,6 @@
 import { Color } from "three";
 import { CLOCK, MUZZLE_Y } from "../content/tuning.ts";
-import { STINK } from "../content/enemies.ts";
+import { BIG_CATERPILLAR, STINK } from "../content/enemies.ts";
 import { SPECIAL_WEAPONS } from "../content/weapons.ts";
 import { hasPlates } from "../sim/beetles.ts";
 import {
@@ -258,6 +258,71 @@ const RAGE_TRAIL: Burst = {
 };
 const RAGE_TRAIL_PER_SECOND = 12;
 
+/** The cry of a boss: a ring of pale dust flies out of it. */
+const ROAR_DUST: Burst = {
+  count: 46,
+  colors: [new Color("#f4f1e2"), new Color("#dfe8c8"), new Color("#c9d6ae")],
+  slowest: 260,
+  fastest: 620,
+  size: 7,
+  seconds: 0.9,
+  fall: 0,
+};
+
+/** Bits of its leaf fly off at the cry of the big caterpillar. */
+const BOSS_LEAF_BITS: Burst = {
+  count: 22,
+  colors: [new Color("#4e8f3a"), new Color("#6aa83d"), new Color("#3b7030")],
+  slowest: 120,
+  fastest: 420,
+  size: 6,
+  seconds: 1,
+  fall: 700,
+};
+
+/** A hit on the big caterpillar: bits of its green skin. */
+const BOSS_SKIN: Burst = {
+  count: 6,
+  colors: [new Color("#7fc64a"), new Color("#93d356"), new Color("#c8ec9a")],
+  slowest: 90,
+  fastest: 300,
+  size: 4.5,
+  seconds: 0.4,
+  fall: 600,
+};
+
+/** A shot bounces off a boss that nothing can hurt now: short, hard, light sparks. */
+const DEFLECT_SPARKS: Burst = {
+  count: 7,
+  colors: [glow("#ffffff"), glow("#dfe8f0"), new Color("#b8c4cc")],
+  slowest: 220,
+  fastest: 560,
+  size: 3,
+  seconds: 0.18,
+  fall: 300,
+};
+
+/** A hit on the weak spot of a boss: bright sparks that the player cannot miss. */
+const WEAK_SPOT_SPARKS: Burst = {
+  count: 10,
+  colors: [glow("#fff3b0"), glow("#ffd23a"), glow("#ffffff")],
+  slowest: 160,
+  fastest: 520,
+  size: 4,
+  seconds: 0.3,
+};
+
+/** A dead boss bursts into a shower of golden pollen dust. The pollen that Seven can collect falls as loot. */
+const BOSS_POLLEN: Burst = {
+  count: 70,
+  colors: [glow("#ffe45c"), glow("#ffcf3a"), new Color("#fff6c4")],
+  slowest: 120,
+  fastest: 700,
+  size: 5,
+  seconds: 1.3,
+  fall: 420,
+};
+
 /** The silk of a cocoon tears: white bits fall off the enemy. */
 const TORN_SILK: Burst = {
   count: 16,
@@ -281,6 +346,10 @@ const TRAUMA = {
   blast: 0.45,
   playerHit: 0.65,
   playerDied: 1,
+  /** A boss cries out: the screen shakes for the whole cry. */
+  bossCry: 0.75,
+  weakSpot: 0.08,
+  bossDied: 1,
 };
 const TRAUMA_PER_SECOND = 1.7;
 /** The longest move of the camera, in field units. */
@@ -412,7 +481,16 @@ export function createEffects(seed: number): Effects {
           case "enemy-died":
             particles.burst(event.x, event.y, lookOf(event.kind).splinters);
             particles.burst(event.x, event.y, DEATH_SPARKS);
-            trauma += event.kind === "nest" ? TRAUMA.nestBroke : TRAUMA.enemyDied;
+            trauma +=
+              event.kind === "nest"
+                ? TRAUMA.nestBroke
+                : event.kind === "bigcaterpillar"
+                  ? TRAUMA.bossDied
+                  : TRAUMA.enemyDied;
+            if (event.kind === "bigcaterpillar") {
+              particles.burst(event.x, event.y, BOSS_POLLEN);
+              particles.burst(event.x, event.y, { ...DEATH_SPARKS, count: 60, fastest: 900 });
+            }
             if (event.kind === "nest") {
               for (const enemy of state.enemies) {
                 if (enemy.kind === "wasp" && enemy.angry) {
@@ -440,6 +518,21 @@ export function createEffects(seed: number): Effects {
               particles.burst(enemy.x, enemy.y, HIT_SPARKS);
             }
             if (enemy?.kind === "nest") particles.burst(enemy.x, enemy.y, PAPER_SCRAPS);
+            if (enemy?.kind === "bigcaterpillar") {
+              // A place on its body: the hits do not all spark at the same point.
+              const side = (time * 977) % 1;
+              const x = enemy.x + (side - 0.5) * 70;
+              const y = enemy.y + side * 65;
+              // A shot that bounced off: hard light sparks, as on armor. Nothing hurts it now.
+              if (enemy.blockTicks > 0) particles.burst(x, y, DEFLECT_SPARKS);
+              // A hit that hurt it: bits of its green skin. A hit on its weak spot, its head up, gives bright sparks
+              // at its head too, and the screen jumps a little.
+              if (enemy.hitTicks > 0) particles.burst(x, y, BOSS_SKIN);
+              if (enemy.hitTicks > 0 && enemy.hitWeak) {
+                particles.burst(enemy.x, enemy.y + BIG_CATERPILLAR.mouthY, WEAK_SPOT_SPARKS);
+                trauma += TRAUMA.weakSpot;
+              }
+            }
             break;
           }
           case "wasp-hatched":
@@ -544,7 +637,21 @@ export function createEffects(seed: number): Effects {
           case "wave-done":
           case "wave-cleared":
             break;
+          // All cries of a boss look the same (the user's wish): its roar, its cry of rage and its call.
+          case "boss-roar":
+          case "boss-rage":
+          case "boss-call":
+            particles.burst(event.x, event.y, ROAR_DUST);
+            particles.burst(event.x, event.y - 40, BOSS_LEAF_BITS);
+            break;
         }
+      }
+      // A boss that cries out shakes the screen for the whole cry, not only at its start.
+      for (const enemy of state.enemies) {
+        if (enemy.kind !== "bigcaterpillar") continue;
+        const crying =
+          enemy.state === "roaring" || enemy.state === "raging" || enemy.state === "calling";
+        if (crying) trauma = Math.max(trauma, TRAUMA.bossCry);
       }
       trauma = Math.max(Math.min(trauma, 1) - TRAUMA_PER_SECOND * seconds, 0);
       // An angry beetle (without armor) puffs steam a few times per second, in two jets at the left and the

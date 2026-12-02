@@ -52,6 +52,35 @@ export function dropLoot(state: GameState, x: number, y: number): void {
   });
 }
 
+/**
+ * A dead boss drops a shower: a weapon capsule for sure, and `clumps` clumps of pollen that pop up and fly to the
+ * sides. The setting "pollen" of the round makes the shower bigger or smaller.
+ */
+export function dropShower(state: GameState, x: number, y: number, clumps: number): void {
+  const still = { x, y, prevX: x, prevY: y, bounces: 0, restTicks: 0 };
+  state.sinceCapsule = 0;
+  state.loot.push({
+    ...still,
+    kind: "capsule",
+    speedX: 0,
+    speedY: -CAPSULE.speed,
+    grains: 0,
+    radius: CAPSULE.radius,
+  });
+  const count = Math.max(Math.round(clumps * state.round.pollen), 1);
+  for (let clump = 0; clump < count; clump++) {
+    const grains = grainsOf(random(state));
+    state.loot.push({
+      ...still,
+      kind: "pollen",
+      speedX: (random(state) * 2 - 1) * LOOT.sideSpeed * 2.5,
+      speedY: LOOT.popSpeed * (1 + random(state)),
+      grains,
+      radius: LOOT.radius + (grains - 1) * LOOT.radiusPerGrain,
+    });
+  }
+}
+
 /** Seven takes a piece of loot. Pollen is the score. A capsule makes the weapons one level stronger. */
 function collect(state: GameState, piece: Loot, events: SimEvent[]): void {
   const { player } = state;

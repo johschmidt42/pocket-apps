@@ -7,6 +7,7 @@ import {
 } from "three";
 
 let steps: DataTexture | undefined;
+let softSteps: DataTexture | undefined;
 
 /**
  * The three steps of light of the cartoon look: shade, middle, light. All toon materials share them.
@@ -23,7 +24,31 @@ function lightSteps(): DataTexture {
   return steps;
 }
 
-/** A material with hard steps of light, as in a cartoon. */
-export function toonMaterial(color: ColorRepresentation): MeshToonMaterial {
-  return new MeshToonMaterial({ color, gradientMap: lightSteps() });
+/**
+ * The six steps of light of the surface "soft": a deep shade, three middle steps and two lights. A large figure gets
+ * round and heavy with them, and it still looks like a cartoon.
+ */
+function softLightSteps(): DataTexture {
+  if (softSteps === undefined) {
+    softSteps = new DataTexture(new Uint8Array([62, 92, 128, 168, 212, 255]), 6, 1, RedFormat);
+    softSteps.minFilter = NearestFilter;
+    softSteps.magFilter = NearestFilter;
+    softSteps.needsUpdate = true;
+  }
+  return softSteps;
+}
+
+/**
+ * A material with hard steps of light, as in a cartoon. `soft` gives it more steps (the surface "soft"). With
+ * `vertexColors`, the colors of the points of the shape multiply its color (a painted leaf).
+ */
+export function toonMaterial(
+  color: ColorRepresentation,
+  options: { soft?: boolean; vertexColors?: boolean } = {},
+): MeshToonMaterial {
+  return new MeshToonMaterial({
+    color,
+    gradientMap: options.soft === true ? softLightSteps() : lightSteps(),
+    vertexColors: options.vertexColors === true,
+  });
 }

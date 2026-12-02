@@ -1,6 +1,7 @@
 import type {
   AntGroup,
   BeetleGroup,
+  BigCaterpillarGroup,
   BombardierGroup,
   CaterpillarGroup,
   ChaferGroup,
@@ -53,6 +54,8 @@ export type Wave = {
   argiopes?: WeaverGroup;
   /** The spider mothers, their egg sacs and their spiderlings. */
   mothers?: MotherGroup;
+  /** The big caterpillar: a boss (see `BOSS_CHOICES`). */
+  bigCaterpillar?: BigCaterpillarGroup;
 };
 
 /** The group of a wave that each kind of enemy reads. The nests and the wasps share one group. */
@@ -82,6 +85,7 @@ export const GROUP_OF = {
   mother: "mothers",
   eggsac: "mothers",
   spiderling: "mothers",
+  bigcaterpillar: "bigCaterpillar",
 } as const satisfies Record<EnemyKindName, keyof Wave>;
 
 /** The type of the group of a kind of enemy. */
@@ -303,5 +307,28 @@ export const WAVES: Record<EnemyChoice, Wave> = {
     earwigs: { count: 2, top: 20 },
     beetles: { count: 1, top: 0 },
     bombardiers: { count: 2, top: 425 },
+  },
+};
+
+/**
+ * The bosses that the player can fight on the setup screen, in the tab "Bosses". A boss fight is one wave with the boss
+ * alone. The campaign has the same bosses at the end of its chapters (CAMPAIGN.md).
+ */
+export const BOSS_CHOICES = ["bigcaterpillar"] as const;
+
+export type BossChoice = (typeof BOSS_CHOICES)[number];
+
+/** The kinds of enemies of each boss: the setup shows them at its sides. */
+export const BOSS_KINDS: Record<BossChoice, EnemyKindName[]> = {
+  bigcaterpillar: ["bigcaterpillar"],
+};
+
+/** The wave of each boss fight. */
+export const BOSS_WAVES: Record<BossChoice, Wave> = {
+  // The small caterpillars come only when the boss calls them: their groups have none at the start.
+  bigcaterpillar: {
+    bigCaterpillar: { top: 170 },
+    caterpillars: { count: 0 },
+    peacocks: { count: 0 },
   },
 };

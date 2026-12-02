@@ -5,6 +5,8 @@ import { DEFAULT_SCENE, SCENES, type SceneName } from "../content/scenes.ts";
 import { levelOf } from "../content/tuning.ts";
 import {
   BLOCK_PATTERNS,
+  BOSS_CHOICES,
+  BOSS_KINDS,
   ENEMY_CHOICES,
   KINDS_OF,
   withPattern,
@@ -16,10 +18,10 @@ import {
   playedWaves,
   rollRound,
   roundOf,
-  wavesOfRound,
+  wavesOfFight,
   type Round,
 } from "../content/rounds.ts";
-import type { EnemyChoice } from "../content/waves.ts";
+import type { BossChoice, EnemyChoice } from "../content/waves.ts";
 import { BLOCK_ENTRIES, BLOCK_FORMATIONS } from "../content/enemies.ts";
 import {
   DEFAULT_PRIMARY,
@@ -35,6 +37,7 @@ import {
   type WeaponName,
 } from "../content/weapons.ts";
 import type { View } from "../render/view.ts";
+import { bossBar, type BossBar } from "../sim/boss-bar.ts";
 import { createBot } from "../sim/bot.ts";
 import { burstTypeOf, type SimEvent } from "../sim/events.ts";
 import { TICK_SECONDS } from "../sim/field.ts";
@@ -127,6 +130,8 @@ export type Hud = {
    * pause before a wave and at its start: then the field shows the number of the wave in big words.
    */
   wave: WaveBanner;
+  /** The boss in the field: its bar, its name card and its rays. Null without a boss. */
+  boss: BossBar | null;
 };
 
 /** What the user interface shows. The object is new after each change. */
@@ -231,6 +236,8 @@ export type GameOptions = {
   rows?: number;
   /** The enemies at the start. */
   enemies?: EnemyChoice;
+  /** A boss fight at the start, in place of the enemies. */
+  boss?: BossChoice;
   /** The scene at the start. */
   scene?: SceneName;
   /** The special weapon at the start: the chestnut rocket or the silk bomb. */
@@ -271,7 +278,7 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
 
 /**
  * Reads the options from the address: `?debug`, `?hit`, `?level=5`, `?weapon=spray`, `?spots=1`, `?rows=1`, `?bot`,
- * `?enemies=mosquitoes`, `?scene=pond` (or another name in `SCENES`), `?special=silk` (or `rocket`),
+ * `?enemies=mosquitoes`, `?boss=bigcaterpillar` (or another name in `BOSS_CHOICES`), `?scene=pond` (or another name in `SCENES`), `?special=silk` (or `rocket`),
  * `?formation=ring` (or another name in `BLOCK_FORMATIONS`), `?entry=loop` (or another name in `BLOCK_ENTRIES`),
  * `?flights=2`.
  */
@@ -292,6 +299,8 @@ export function readOptions(search: string): GameOptions {
   if (weapon !== null && isOneOf(WEAPONS, weapon)) options.weapon = weapon;
   const enemies = query.get("enemies");
   if (enemies !== null && isOneOf(ENEMY_CHOICES, enemies)) options.enemies = enemies;
+  const boss = query.get("boss");
+  if (boss !== null && isOneOf(BOSS_CHOICES, boss)) options.boss = boss;
   const scene = query.get("scene");
   if (scene !== null && isOneOf(SCENES, scene)) options.scene = scene;
   const special = query.get("special");
@@ -306,6 +315,13 @@ export function readOptions(search: string): GameOptions {
   if (Object.keys(pattern).length > 0) options.pattern = pattern;
   if (query.get("hide_ui") === "true") options.hideUi = true;
   return options;
+}
+
+/** The round at the start: the options of the address first, else the saved round. */
+function startRound(options: GameOptions, saved: SavedSetup | undefined): Round {
+  const round =
+    options.enemies !== undefined ? roundOf(options.enemies) : (saved?.round ?? roundOf("ants"));
+  return options.boss === undefined ? round : { ...round, fight: "boss", boss: options.boss };
 }
 
 /** A wave with the option `rows`: it makes the block of ants smaller. */
@@ -331,8 +347,7 @@ export function createGame(
   if (options.hideUi === true) view.hideFigures();
   /** Each game has another seed. Thus the ants spit at other moments. */
   let games = 1;
-  let round: Round =
-    options.enemies !== undefined ? roundOf(options.enemies) : (saved?.round ?? roundOf("ants"));
+  let round: Round = startRound(options, saved);
   /** The wave of the round whose enemies the setup shows. */
   let shownWave = 0;
   /** The waves of the round with the dice of this game rolled: the setup shows the enemies of a random wave too. */
@@ -352,7 +367,7 @@ export function createGame(
     // The dice of the random waves: each game rolls them again, with its own seed.
     const dice = { seed: games * 7919 };
     rolled = rollRound(round, () => random(dice));
-    const [first = {}, ...next] = wavesOfRound(rolled, round.settings).map((wave, index) =>
+    const [first = {}, ...next] = wavesOfFight(round, rolled).map((wave, index) =>
       withPattern(withRows(wave, options.rows), {
         ...BLOCK_PATTERNS[(games - 1 + index) % BLOCK_PATTERNS.length],
         ...options.pattern,
@@ -409,6 +424,7 @@ export function createGame(
     charges: state.player.charges,
     emptyPresses,
     wave: waveBanner(state),
+    boss: bossBar(state),
   });
   const readInfo = (): GameInfo => ({
     screen,
@@ -477,11 +493,15 @@ export function createGame(
     slowSeconds = 0;
     alpha = 1;
   };
+  /** The enemies that the setup shows at its sides: the enemies of the shown wave, or the boss. */
+  const showcaseOf = () =>
+    round.fight === "boss"
+      ? BOSS_KINDS[round.boss]
+      : (rolled[shownWave] ?? []).flatMap((choice) => KINDS_OF[choice]);
   const update = (seconds: number, events: SimEvent[]) => {
     // The setup screen shows the enemies and the primary weapon that the player chose. The gallery shows one figure
     // big.
-    const showcase =
-      screen === "setup" ? (rolled[shownWave] ?? []).flatMap((choice) => KINDS_OF[choice]) : [];
+    const showcase = screen === "setup" ? showcaseOf() : [];
     const shot =
       screen === "figures"
         ? {

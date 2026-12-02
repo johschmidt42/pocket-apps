@@ -22,30 +22,46 @@ export function addOnThread(
   times: { firstSeconds: number; everySeconds: number },
 ): void {
   for (let index = 0; index < group.count; index++) {
-    const startX = caterpillarX(index);
-    enemies.push({
-      kind,
-      id: enemies.length + 1,
-      x: startX,
-      y: ABOVE_FIELD,
-      prevX: startX,
-      prevY: ABOVE_FIELD,
-      hitPoints: bodyOf(kind).hitPoints,
-      state: "waiting",
-      stateTicks: 0,
-      startX,
-      fuseTicks: ticksOf(CATERPILLAR.fuseSeconds),
-      delayTicks: ticksOf(times.firstSeconds + index * times.everySeconds),
-      gasTicks: 0,
-    });
+    enemies.push(
+      newOnThread(
+        kind,
+        enemies.length + 1,
+        caterpillarX(index),
+        times.firstSeconds + index * times.everySeconds,
+      ),
+    );
   }
+}
+
+/** A new caterpillar of a kind on its silk thread, over the field at `startX`. It starts after `delaySeconds`. */
+export function newOnThread(
+  kind: OnThread["kind"],
+  id: number,
+  startX: number,
+  delaySeconds: number,
+): OnThread {
+  return {
+    kind,
+    id,
+    x: startX,
+    y: ABOVE_FIELD,
+    prevX: startX,
+    prevY: ABOVE_FIELD,
+    hitPoints: bodyOf(kind).hitPoints,
+    state: "waiting",
+    stateTicks: 0,
+    startX,
+    fuseTicks: ticksOf(CATERPILLAR.fuseSeconds),
+    delayTicks: ticksOf(delaySeconds),
+    gasTicks: 0,
+  };
 }
 
 /**
  * The place to the side where a caterpillar comes in. The golden ratio spreads the places over the width
  * of the field: two caterpillars that come one after the other are never near each other.
  */
-function caterpillarX(index: number): number {
+export function caterpillarX(index: number): number {
   const part = (index * 0.618034 + 0.3) % 1;
   return (part - 0.5) * (FIELD.width - 2 * (CATERPILLAR.swayDistance + 60));
 }

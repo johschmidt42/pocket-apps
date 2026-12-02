@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { EnemyChoice } from "../content/waves.ts";
+import type { BossChoice, EnemyChoice } from "../content/waves.ts";
 
 // The icons of the enemies on the setup screen, in a box of 40 by 40 units. Each kind has the colors of its figure
 // (`src/models/`) and the dark outline of the cockpit icons. The head is at the top. A leg or a feeler is a line in
@@ -959,4 +959,54 @@ export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   argiopes: argiope,
   mothers: mother,
   all,
+};
+
+/**
+ * The big caterpillar: it stands up on its leaf, a column of pale green segments with light stripes, and a big head
+ * with an open mouth and feelers.
+ */
+const bigCaterpillar = (
+  <>
+    <ellipse
+      cx="20"
+      cy="30"
+      rx="18"
+      ry="8.5"
+      fill="#4e8f3a"
+      stroke={OUTLINE}
+      strokeWidth="1.4"
+      transform="rotate(-10 20 30)"
+    />
+    <path d="M4 33 L36 27" stroke="#7fb86a" strokeWidth="1.2" strokeLinecap="round" />
+    {both(limb("M15 8.5 L11.5 2.5", "#6aa83d", 1.4))}
+    {[
+      { y: 33, r: 7.4 },
+      { y: 27, r: 6.8 },
+      { y: 21.4, r: 6.3 },
+    ].map(({ y, r }) => (
+      <g key={y}>
+        <circle cx="20" cy={y} r={r} fill="#8fcf5a" stroke={OUTLINE} strokeWidth="1.6" />
+        <path
+          d={`M${String(20 - r * 0.6)} ${String(y + 1)} Q20 ${String(y + 2.6)} ${String(20 + r * 0.6)} ${String(y + 1)}`}
+          fill="none"
+          stroke="#d9ecaa"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+        />
+      </g>
+    ))}
+    <circle cx="20" cy="12.5" r="8.4" fill="#8fcf5a" stroke={OUTLINE} strokeWidth="1.8" />
+    <ellipse cx="20" cy="16.8" rx="2.6" ry="2" fill="#2a1410" />
+    {both(
+      <>
+        {eye(16.4, 11.4, 2.6)}
+        {brow("M13.2 7.8 L18.2 9.2")}
+      </>,
+    )}
+  </>
+);
+
+/** The icon of each boss, in the grid of the bosses on the setup screen. */
+export const BOSS_ICONS: Record<BossChoice, ReactNode> = {
+  bigcaterpillar: bigCaterpillar,
 };

@@ -327,6 +327,7 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
     (enemy) =>
       enemy.state !== "waiting" &&
       !isWrapped(state, enemy) &&
+      simOf(enemy.kind).harmless?.(enemy) !== true &&
       touch(
         enemy.x,
         enemy.y,

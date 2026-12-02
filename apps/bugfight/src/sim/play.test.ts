@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { FIRST_WAVE, WAVES, type Wave } from "../content/waves.ts";
+import { BOSS_WAVES, FIRST_WAVE, WAVES, type Wave } from "../content/waves.ts";
 import type { WeaponName } from "../content/weapons.ts";
 import { createBot } from "./bot.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
@@ -386,3 +386,18 @@ test("the same seed and the same player give the same game", () => {
   expect(second.state).toEqual(first.state);
   expect(play(8, createBot(), 30).state).not.toEqual(first.state);
 });
+
+const BOSS_GAMES = (["lens", "seeds", "dandelion"] satisfies WeaponName[]).flatMap((weapon) =>
+  [1, 2, 3].map((seed) => ({ weapon, seed })),
+);
+
+test.each(BOSS_GAMES)(
+  "the bot beats the big caterpillar with $weapon (seed $seed), through its three phases",
+  ({ weapon, seed }) => {
+    const { state, seconds } = play(seed, createBot(), 240, weapon, BOSS_WAVES.bigcaterpillar);
+    expect(state.over).toBe("won");
+    // A boss fight takes longer than a wave of ants, but not forever.
+    expect(seconds).toBeGreaterThan(20);
+    expect(seconds).toBeLessThan(200);
+  },
+);

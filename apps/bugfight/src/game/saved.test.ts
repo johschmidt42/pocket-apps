@@ -41,6 +41,8 @@ describe("the setup in the data file", () => {
     const copy = { ...DEFAULT_ROUND, waves: DEFAULT_ROUND.waves.map((wave) => [...wave]) };
     expect(sameSetup(SETUP, { ...SETUP, round: copy })).toBe(true);
     expect(sameSetup(SETUP, { ...SETUP, primary: "lens" })).toBe(false);
+    // A boss fight is another round, with the same waves.
+    expect(sameSetup(SETUP, { ...SETUP, round: { ...DEFAULT_ROUND, fight: "boss" } })).toBe(false);
   });
 });
 

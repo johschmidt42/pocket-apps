@@ -17,6 +17,7 @@ import { glowworm } from "./glowworm.ts";
 import { eggsac } from "./eggsac.ts";
 import { mother } from "./mother.ts";
 import { spiderling } from "./spiderling.ts";
+import { bigCaterpillar } from "./bigcaterpillar.ts";
 import type { Figure } from "./model.ts";
 import { hornet } from "./hornet.ts";
 import { mosquito } from "./mosquito.ts";
@@ -62,4 +63,5 @@ export const FIGURES: Figure[] = [
   mother,
   eggsac,
   spiderling,
+  bigCaterpillar,
 ];

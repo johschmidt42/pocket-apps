@@ -16,6 +16,7 @@ import {
 } from "three";
 import type { Figure, FigureInput, FigurePose, Part, Shape } from "../models/model.ts";
 import { ease, mixPoses } from "../models/pose.ts";
+import { leafGeometry } from "./leaf-geometry.ts";
 import { outlineMaterial } from "./outline.ts";
 import { toonMaterial } from "./toon.ts";
 
@@ -70,6 +71,9 @@ function geometryOf(shape: Shape): BufferGeometry {
       case "torus":
         geometry = new TorusGeometry(shape.radius, shape.tube, 10, 28);
         break;
+      case "leaf":
+        geometry = leafGeometry(shape);
+        break;
     }
     geometries.set(key, geometry);
   }
@@ -88,12 +92,15 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
   const materialOf = (part: Part): Material => {
     const surface = part.surface ?? "toon";
     const color = part.color ?? "#ff00ff";
-    const key = `${surface} ${color}`;
+    // A leaf has the colors of its veins on its points.
+    const vertexColors = part.shape?.kind === "leaf";
+    const flashes = part.flash !== false;
+    const key = `${surface} ${color} ${String(vertexColors)} ${String(flashes)}`;
     let material = materials.get(key);
     if (material === undefined) {
-      if (surface === "toon") {
-        const toon = toonMaterial(color);
-        toons.push(toon);
+      if (surface === "toon" || surface === "soft") {
+        const toon = toonMaterial(color, { soft: surface === "soft", vertexColors });
+        if (flashes) toons.push(toon);
         material = toon;
       } else if (surface === "flat") {
         material = new MeshBasicMaterial({ color });

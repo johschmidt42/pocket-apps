@@ -1,3 +1,4 @@
+import { BossDisplay } from "./boss-display.tsx";
 import { WaveBanner } from "./wave-banner.tsx";
 import type { Language } from "@pocket-apps/core/language";
 import type { Fullscreen } from "@pocket-apps/core/use-fullscreen";
@@ -68,6 +69,8 @@ export function Overlay({
   const inGame = IN_GAME.includes(info.screen);
   return (
     <>
+      {/* The boss first: its cry makes the field dark, but not the displays over it. */}
+      {inGame && info.hud.boss !== null && <BossDisplay boss={info.hud.boss} />}
       {inGame && <Hud hud={info.hud} />}
       {inGame && <Score score={info.hud.score} />}
       {inGame && <WaveBanner wave={info.hud.wave} />}

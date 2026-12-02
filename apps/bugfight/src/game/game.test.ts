@@ -4,7 +4,7 @@ import type { SceneName } from "../content/scenes.ts";
 import type { Part } from "../models/model.ts";
 import type { Moment, View } from "../render/view.ts";
 import type { GameState } from "../sim/state.ts";
-import { RANDOM, roundOf, type Round } from "../content/rounds.ts";
+import { DEFAULT_ROUND, RANDOM, roundOf, type Round } from "../content/rounds.ts";
 import { createGame, readOptions, type Game, type GameOptions } from "./game.ts";
 
 let game: Game | undefined;
@@ -88,6 +88,8 @@ describe("the options in the address", () => {
     expect(readOptions("?scene=cave")).toMatchObject({ scene: "cave" });
     expect(readOptions("?scene=forest")).toMatchObject({ scene: "forest" });
     expect(readOptions("?hide_ui=true")).toMatchObject({ hideUi: true });
+    expect(readOptions("?boss=bigcaterpillar")).toMatchObject({ boss: "bigcaterpillar" });
+    expect(readOptions("?boss=dragon")).not.toHaveProperty("boss");
     expect(readOptions("?hide_ui=false")).not.toHaveProperty("hideUi");
     expect(readOptions("?formation=ring&entry=loop&flights=2")).toMatchObject({
       pattern: { formation: "ring", entry: "loop", flights: 2 },
@@ -284,6 +286,26 @@ describe("the game", () => {
     });
   });
 
+  it("fights a boss alone: the setup shows the boss at its sides, and the game has the boss and no wave", async () => {
+    const { game, state, view } = setup();
+    game.openSetup();
+    game.setRound({ ...game.info().round, fight: "boss" }, 0);
+    expect(game.info().round.fight).toBe("boss");
+    await vi.waitFor(() => {
+      expect(view.update.mock.lastCall![1].showcase).toEqual(["bigcaterpillar"]);
+    });
+    game.start();
+    await untilTick(state, 3);
+    expect(state().enemies.map((enemy) => enemy.kind)).toEqual(["bigcaterpillar"]);
+    expect(state().round.count).toBe(1);
+  });
+
+  it("starts with a boss fight with the option `boss`", () => {
+    const { game } = setup({ boss: "bigcaterpillar" });
+    expect(game.info().round).toMatchObject({ fight: "boss", boss: "bigcaterpillar" });
+    expect(game.info().hud.boss).toBeNull();
+  });
+
   it("lets the player build the round on the setup screen, and keeps it for the next game", async () => {
     const { game, state, view, user } = setup();
     expect(game.info().round.waves[0]).toEqual(["ants"]);
@@ -353,6 +375,7 @@ describe("the game", () => {
     game.setTimeFactor(30);
     game.openSetup();
     const round = {
+      ...DEFAULT_ROUND,
       waves: [["hornets"], [], ["mothers"], [], []],
       settings: { amount: "low", toughness: "low", pollen: "high", upgrades: "low" },
     } satisfies Round;

@@ -775,6 +775,48 @@ export type Spiderling = EnemyBase & {
 };
 
 /**
+ * The big caterpillar: a boss. See `BIG_CATERPILLAR` in `content/enemies.ts` and `sim/bigcaterpillar.ts`.
+ */
+export type BigCaterpillar = EnemyBase & {
+  kind: "bigcaterpillar";
+  /**
+   * - "waiting": over the field, before its start.
+   * - "entering": its leaf slides in from the top edge to its place. Nothing hurts it.
+   * - "roaring": it rears up and cries out. Nothing hurts it.
+   * - "eating": it eats its leaf: its head is down, and its skin takes little damage.
+   * - "rearing": it lifts its head: a spit comes. Its head is up: the weak spot.
+   * - "spitting": it spat a fan of drops, and its head is still up.
+   * - "raging": its short cry of rage at the start of phase 2 and 3. Nothing hurts it.
+   * - "calling": it calls small caterpillars (from phase 2 on). Its head is up: the weak spot.
+   */
+  state:
+    "waiting" | "entering" | "roaring" | "eating" | "rearing" | "spitting" | "raging" | "calling";
+  /** Its phase: 2 from 2/3 of its hit points, 3 from 1/3 (see `BIG_CATERPILLAR.phases`). */
+  phase: 1 | 2 | 3;
+  /** The ticks to its next spit, and to its next ball of frass (only in phase 3). */
+  spitTicks: number;
+  frassTicks: number;
+  /** The phase of its rocking to and fro, in radians: it starts at its place, at 0. */
+  rock: number;
+  /** The angle of its twig now, in radians: 0 hangs straight down, more than 0 swings to the right. */
+  swing: number;
+  /** The ticks to its next call, and the number of its calls (the places of the small caterpillars follow it). */
+  callTicks: number;
+  calls: number;
+  /** The ticks of its flinch after a hit, and true if the hit was on its weak spot (a stronger flinch). */
+  hitTicks: number;
+  hitWeak: boolean;
+  /** The ticks of the shine after a hit that did not hurt it (in its entrance and its cries): the shot bounced off. */
+  blockTicks: number;
+  /**
+   * The hit points that the bar of its life still shows as lost a moment ago: after a hit, they wait for
+   * `trailTicks`, then they follow its hit points down.
+   */
+  trail: number;
+  trailTicks: number;
+};
+
+/**
  * The web of an orb weaver: an orb, slanted, across a part of the field. A finished web catches all stones from below,
  * and the beam stops at it. Holes in it let the stones through. The web goes when its weaver dies.
  */
@@ -818,7 +860,8 @@ export type Enemy =
   | Argiope
   | Mother
   | Eggsac
-  | Spiderling;
+  | Spiderling
+  | BigCaterpillar;
 
 /**
  * The next attack of each kind of enemy that attacks in turns. Each one counts down `ticks` to the next attack. The file

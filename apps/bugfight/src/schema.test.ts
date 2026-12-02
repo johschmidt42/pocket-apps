@@ -4,8 +4,8 @@ import { DEFAULT_ROUND } from "./content/rounds.ts";
 import { schema } from "./schema.ts";
 
 describe("the data file of Bugfight", () => {
-  it("starts at schema version 1", () => {
-    expect(currentVersion(schema)).toBe(1);
+  it("is at schema version 2: the round has its boss fights", () => {
+    expect(currentVersion(schema)).toBe(2);
   });
 
   it("starts with the default setup and no records", () => {

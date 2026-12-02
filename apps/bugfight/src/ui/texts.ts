@@ -1,7 +1,8 @@
 import type { Language } from "@pocket-apps/core/language";
 import { createContext, useContext } from "react";
 import type { SceneName } from "../content/scenes.ts";
-import type { EnemyChoice } from "../content/waves.ts";
+import type { Fight } from "../content/rounds.ts";
+import type { BossChoice, EnemyChoice } from "../content/waves.ts";
 import type { WeaponName } from "../content/weapons.ts";
 
 /** The numbers of stones in one shot that have a name. */
@@ -55,6 +56,16 @@ const ENGLISH = {
   emptyWave: "empty",
   /** The choice of the enemies of a wave: at most 3. */
   enemiesOfWave: "Enemies of wave",
+  /** The tabs of the round on the setup screen: its waves, or one boss alone. */
+  fightKind: "Fight",
+  fightNames: { waves: "Waves", boss: "Bosses" } satisfies Record<Fight, string>,
+  /** The label of the grid of the bosses, for a screen reader. */
+  bossOfFight: "Boss of the fight",
+  /** The name of each boss, and the line over it when it comes (its place in the campaign). */
+  bossNames: { bigcaterpillar: "The Big Caterpillar" } satisfies Record<BossChoice, string>,
+  bossTitles: { bigcaterpillar: "Tutorial · Mini Boss" } satisfies Record<BossChoice, string>,
+  /** The cry of a boss, for a screen reader. */
+  bossCries: (name: string) => `${name} cries out`,
   settingNames: {
     amount: "Amount",
     toughness: "Toughness",
@@ -156,6 +167,7 @@ const ENGLISH = {
     mother: "Spider Mother",
     eggsac: "Egg Sac",
     spiderling: "Spiderling",
+    bigcaterpillar: "Big Caterpillar",
   }),
   /** What each figure does, in one or two sentences. */
   figureInfos: names({
@@ -209,6 +221,8 @@ const ENGLISH = {
       "Small, yellow and weak, but many. They spread out of the egg sac and crawl at you. Each hit kills one. The gas is good against the swarm.",
     argiope:
       "Yellow and black as a wasp. A white zigzag band runs through the middle of its web: your stones bounce back off it. Burn the band, or tear a hole beside it to lure the spider out.",
+    bigcaterpillar:
+      "The mini boss of the tutorial. It eats its leaf on a twig. When it lifts its head to spit or to cry out, shoot its head: there it is weak. Its cries call small caterpillars.",
   }),
   /** The name of each motion of the figures. */
   motionNames: names({
@@ -237,6 +251,9 @@ const ENGLISH = {
     glow: "Glow",
     ripen: "Ripen",
     call: "Lure",
+    eat: "Eat",
+    roar: "Roar",
+    rear: "Rear up",
     snap: "Snap",
     sweep: "Sweep",
     ram: "Ram",
@@ -362,6 +379,12 @@ const GERMAN: Texts = {
   wave: "Welle",
   emptyWave: "leer",
   enemiesOfWave: "Gegner der Welle",
+  fightKind: "Kampf",
+  fightNames: { waves: "Wellen", boss: "Bosse" },
+  bossOfFight: "Boss des Kampfes",
+  bossNames: { bigcaterpillar: "Die große Raupe" },
+  bossTitles: { bigcaterpillar: "Tutorial · Mini-Boss" },
+  bossCries: (name: string) => `${name} schreit`,
   settingNames: { amount: "Menge", toughness: "Zähigkeit", pollen: "Pollen", upgrades: "Upgrades" },
   stepNames: {
     amount: { low: "Wenige", normal: "Normal", high: "Viele" },
@@ -451,6 +474,7 @@ const GERMAN: Texts = {
     mother: "Spinnenmutter",
     eggsac: "Eikokon",
     spiderling: "Jungspinne",
+    bigcaterpillar: "Große Raupe",
   },
   figureInfos: {
     seven:
@@ -505,6 +529,8 @@ const GERMAN: Texts = {
       "Klein, gelb und schwach, aber viele. Sie schwärmen aus dem Eikokon und krabbeln auf dich zu. Jeder Treffer tötet eine. Das Gas ist gut gegen den Schwarm.",
     argiope:
       "Gelb und schwarz wie eine Wespe. Durch die Mitte ihres Netzes läuft ein weißes Zickzack-Band: Deine Kerne prallen davon zurück. Brenn das Band durch, oder reiß daneben ein Loch, um die Spinne herauszulocken.",
+    bigcaterpillar:
+      "Der Mini-Boss des Tutorials. Sie frisst ihr Blatt an einem Zweig. Hebt sie den Kopf zum Spucken oder Schreien, schieß auf den Kopf: Dort ist sie schwach. Ihre Schreie rufen kleine Raupen.",
   },
   motionNames: {
     hover: "Schweben",
@@ -532,6 +558,9 @@ const GERMAN: Texts = {
     glow: "Leuchten",
     ripen: "Reifen",
     call: "Locken",
+    eat: "Fressen",
+    roar: "Brüllen",
+    rear: "Aufrichten",
     snap: "Zwicken",
     sweep: "Angriff",
     ram: "Rammen",

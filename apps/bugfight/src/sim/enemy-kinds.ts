@@ -89,6 +89,14 @@ import {
   moveSpiderling,
   releaseSac,
 } from "./mothers.ts";
+import {
+  addBigCaterpillar,
+  bigCaterpillarDied,
+  bossDamage,
+  hurtBigCaterpillar,
+  isUntouchable,
+  moveBigCaterpillar,
+} from "./bigcaterpillar.ts";
 import { addMortars, firstMortarAttack, moveMortar, startMortarAttacks } from "./mortars.ts";
 import { addArgiopes, firstArgiopeAttack, moveArgiope, startArgiopeAttacks } from "./argiopes.ts";
 import { dropWeb } from "./webs.ts";
@@ -157,6 +165,8 @@ export type EnemyKindSim<K extends EnemyKindName> = {
   lightFuse: ((enemy: EnemyOf<K>) => void) | null;
   /** True while the gas cannot hurt the enemy. */
   gasProof: ((enemy: EnemyOf<K>) => boolean) | null;
+  /** True while the body of the enemy does not hurt Seven, for example in the entrance of a boss. `null`: it hurts. */
+  harmless: ((enemy: EnemyOf<K>) => boolean) | null;
   /** The radius in which a weapon or a burst hits the enemy. `null`: the radius of its body. */
   targetRadius: ((enemy: EnemyOf<K>) => number) | null;
   /** The damage of a hit of a weapon on the enemy. `null`: the full damage. */
@@ -193,6 +203,7 @@ const PLAIN = {
   fuseOver: null,
   lightFuse: null,
   gasProof: null,
+  harmless: null,
   targetRadius: null,
   damage: null,
   sparks: null,
@@ -506,6 +517,22 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     move: moveSpiderling,
     // A swarm of weak spiderlings: the bot keeps away from each one and shoots it.
     botKeep: (spiderling) => (spiderling.state === "crawling" ? SPIDERLING_DISTANCE : null),
+    botWeapon: () => "own",
+  },
+  // The boss of the tutorial (see `bigcaterpillar.ts`). Nothing hurts it in its entrance. Its head up is its weak spot.
+  bigcaterpillar: {
+    ...PLAIN,
+    add: addBigCaterpillar,
+    move: moveBigCaterpillar,
+    damage: (boss, _by, damage) => bossDamage(boss, damage),
+    gasProof: isUntouchable,
+    // In its entrance and its cries, nothing hurts Seven: also its body does not.
+    harmless: isUntouchable,
+    onHurt: (_state, boss, before, events) => {
+      hurtBigCaterpillar(boss, before, events);
+    },
+    onDeath: bigCaterpillarDied,
+    botIgnores: isUntouchable,
     botWeapon: () => "own",
   },
 };

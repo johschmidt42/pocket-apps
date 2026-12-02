@@ -19,6 +19,9 @@ export function setupOf(info: GameInfo): SavedSetup {
   };
 }
 
+/** The fields of a round that are one name each: what it fights, and its boss. */
+const ROUND_CHOICES = ["fight", "boss"] as const;
+
 /**
  * True if two setups are the same: then the data file needs no change. It compares field by field. The game keeps its
  * round until the player changes it: the same object is the same round, without a look at its waves.
@@ -33,6 +36,7 @@ export function sameSetup(one: SavedSetup, two: SavedSetup): boolean {
     return false;
   }
   if (one.round === two.round) return true;
+  if (ROUND_CHOICES.some((choice) => one.round[choice] !== two.round[choice])) return false;
   // The waves are lists of names: their text is the same if they are the same.
   const sameWaves = JSON.stringify(one.round.waves) === JSON.stringify(two.round.waves);
   return (

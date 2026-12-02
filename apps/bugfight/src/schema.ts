@@ -9,6 +9,7 @@ import {
   PRIMARY_WEAPONS,
   SPECIAL_WEAPONS,
 } from "./content/weapons.ts";
+import { toV2 } from "./migrations/to-v2.ts";
 
 /**
  * The data file of Bugfight (`bugfight/bugfight.json` in the data folder).
@@ -48,7 +49,7 @@ export const schema = defineDataSchema<BugfightData>({
     records: { games: 0, wins: 0, bestPollen: 0 },
   }),
   // Append new migrations at the end. Never change old ones.
-  migrations: [],
+  migrations: [toV2],
 });
 
 /**
