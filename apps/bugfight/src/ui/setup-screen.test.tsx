@@ -52,6 +52,7 @@ const CHOICES = {
     "Cellar",
     "Ant Nest",
     "Picnic",
+    "Cave",
     "Night",
   ],
   Weapon: ["Burning Glass", "Seed Spitter", "Dandelion"],

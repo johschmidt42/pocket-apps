@@ -346,6 +346,22 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
+  it("moves the four layers of the cave down: the stones and the webs move with the floor", () => {
+    fakeCanvas();
+    const { view, scene } = createView("cave");
+    const layers = sceneLayers(scene);
+    expect(layers).toHaveLength(4);
+    view.update(createState(), { seconds: 2, alpha: 1, events: [], hitAreas: false });
+    const [floor, things, near, blur] = layers.map(movedDown);
+    // The floor is deep below the roof: slower than the lawn of the garden.
+    expect(floor).toBeCloseTo(48, 6);
+    expect(things).toBeCloseTo(floor!, 6);
+    expect(near).toBeCloseTo(170, 6);
+    expect(blur).toBeCloseTo(380, 6);
+    expect(scene.getObjectByName("workers")).toBeUndefined();
+    view.dispose();
+  });
+
   it("moves the four layers of the picnic down: the things move with the blanket", () => {
     fakeCanvas();
     const { view, scene } = createView("picnic");

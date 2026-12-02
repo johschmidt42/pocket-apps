@@ -415,6 +415,49 @@ const picnic = (
   </>
 );
 
+/**
+ * The cave: dark rock, a shaft of green daylight from the top left, and a web with its spider.
+ */
+const cave = (
+  <>
+    {badge("#33403f")}
+    <path d="M6 9 L14 4.5 L31 27 L22 33 Z" fill="#cfe6b0" opacity="0.45" />
+    <path
+      d="M3 25 Q8 21 13 24 Q17 21 21 25 L21 34 A18 18 0 0 1 3 25 Z"
+      fill="#56645f"
+      stroke={OUTLINE}
+      strokeWidth="1"
+      strokeLinejoin="round"
+    />
+    {turns(8, 10).map((turn) => (
+      <path
+        key={turn}
+        d="M27 18 L27 8.5"
+        transform={`rotate(${String(turn)} 27 18)`}
+        stroke="#e4ecea"
+        strokeWidth="0.8"
+      />
+    ))}
+    {[3.6, 6.8].map((radius) => (
+      <circle
+        key={radius}
+        cx="27"
+        cy="18"
+        r={radius}
+        fill="none"
+        stroke="#e4ecea"
+        strokeWidth="0.8"
+      />
+    ))}
+    <path
+      d="M24.4 16 L29.6 20 M24.4 20 L29.6 16 M24 18 L30 18"
+      stroke={OUTLINE}
+      strokeWidth="0.9"
+    />
+    <circle cx="27" cy="18" r="1.9" fill={OUTLINE} />
+  </>
+);
+
 /** The icon of each location, next to its name. */
 export const SCENE_ICONS: Record<SceneName, ReactNode> = {
   garden,
@@ -425,5 +468,6 @@ export const SCENE_ICONS: Record<SceneName, ReactNode> = {
   cellar,
   antnest,
   picnic,
+  cave,
   night,
 };
