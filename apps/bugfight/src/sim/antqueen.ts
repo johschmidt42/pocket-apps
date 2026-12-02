@@ -49,6 +49,7 @@ export function addAntQueen(group: AntQueenGroup, enemies: Enemy[]): void {
     sprayed: 0,
     sent: 0,
     squads: 0,
+    tilt: 0,
     places: 0,
     fromX: 0,
     fromY: y,
@@ -447,6 +448,25 @@ export function moveAntQueen(
   _group: AntQueenGroup,
   events: SimEvent[],
 ): void {
+  moveQueen(state, queen, events);
+  tiltQueen(queen);
+}
+
+/**
+ * Her tilt in one tick: into her flight, and to the side of her ram while she aims and rams. It follows softly. Her
+ * carriers keep to the corners of her tilted leaf (`bearers.ts`).
+ */
+function tiltQueen(queen: AntQueen): void {
+  const speedX = (queen.x - queen.prevX) / TICK_SECONDS;
+  const flight = Math.max(Math.min(-speedX * QUEEN.tiltPerSpeed, QUEEN.tiltMost), -QUEEN.tiltMost);
+  const ram =
+    queen.state === "aiming" || queen.state === "ramming" ? -queen.aimX * QUEEN.ramTilt : 0;
+  const wanted = ram === 0 ? flight : ram;
+  queen.tilt += (wanted - queen.tilt) * Math.min(TICK_SECONDS / QUEEN.tiltSeconds, 1);
+}
+
+/** Her moves and her attacks in one tick. */
+function moveQueen(state: GameState, queen: AntQueen, events: SimEvent[]): void {
   followHit(queen);
   const { tick } = state;
   // Nothing hurts her carriers while nothing hurts her, and while her new carriers bring her back: else she would

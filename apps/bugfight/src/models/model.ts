@@ -120,6 +120,8 @@ export type FigureInput = {
   swing?: number;
   /** Only the big caterpillar: a hit flashes it, from 1 at the hit to 0. Without it, 0. */
   hurt?: number;
+  /** Only the queen of the ants: her tilt with her leaf, in radians (more than 0: to the left). Without it, 0. */
+  tilt?: number;
   /** Only the big caterpillar: a hit that bounced off makes it shine a little, from 1 to 0. Without it, 0. */
   blocked?: number;
 };

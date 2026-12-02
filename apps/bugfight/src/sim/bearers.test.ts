@@ -43,13 +43,38 @@ describe("the carriers of the ant queen", () => {
     const { state, queen } = atFirstPlace();
     const carriers = bearersOf(state);
     expect(carriers).toHaveLength(4);
+    // Each carrier is at its corner of her leaf, as far from her as the content says.
     for (const carrier of carriers) {
       const corner = slotOf(carrier.slot);
-      expect(carrier.x).toBeCloseTo(queen.x + corner.x);
-      expect(carrier.y).toBeCloseTo(queen.y + corner.y);
+      const distance = Math.hypot(carrier.x - queen.x, carrier.y - queen.y);
+      expect(distance).toBeCloseTo(Math.hypot(corner.x, corner.y));
     }
     expect(simOf("bearer").harmless?.(carriers[0]!)).toBe(true);
     expect(() => slotOf(4)).toThrow();
+  });
+
+  test("tilt with her leaf into her flight, and keep to its corners", () => {
+    const { state, queen } = atFirstPlace();
+    runUntil(state, () => queen.state === "flying" && Math.abs(queen.tilt) > 0.1);
+    // She flies to the right: she tilts to the right (clockwise), and the other way to the left.
+    expect(Math.sign(queen.tilt)).toBe(-Math.sign(queen.x - queen.prevX));
+    expect(Math.abs(queen.tilt)).toBeLessThanOrEqual(QUEEN.tiltMost);
+    for (const carrier of bearersOf(state)) {
+      const corner = slotOf(carrier.slot);
+      const cos = Math.cos(queen.tilt);
+      const sin = Math.sin(queen.tilt);
+      expect(carrier.x).toBeCloseTo(queen.x + corner.x * cos - corner.y * sin);
+      expect(carrier.y).toBeCloseTo(queen.y + corner.x * sin + corner.y * cos);
+    }
+  });
+
+  test("tilt to the side of her ram while she aims", () => {
+    const { state, queen } = atFirstPlace();
+    hurt(state, queen, queen.hitPoints - QUEEN.hitPoints * 0.6, []);
+    runUntil(state, () => queen.state === "aiming");
+    state.player.x = queen.x + 600;
+    runUntil(state, () => queen.state === "ramming");
+    expect(queen.tilt).toBeLessThan(-0.1);
   });
 
   test("wear armor: it takes most of the force of a hit, with sparks", () => {

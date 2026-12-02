@@ -66,9 +66,12 @@ export function moveBearer(state: GameState, bearer: Bearer): void {
     bearer.y += BEARER.fleeSpeed * TICK_SECONDS;
     return;
   }
+  // Its corner of her leaf, turned with her tilt.
   const corner = slotOf(bearer.slot);
-  bearer.x = queen.x + corner.x;
-  bearer.y = queen.y + corner.y;
+  const cos = Math.cos(queen.tilt);
+  const sin = Math.sin(queen.tilt);
+  bearer.x = queen.x + corner.x * cos - corner.y * sin;
+  bearer.y = queen.y + corner.x * sin + corner.y * cos;
   const rush = queen.state === "aiming" || queen.state === "ramming";
   const wanted = rush ? "rushing" : "carrying";
   if (bearer.state !== wanted) setState(bearer, wanted);

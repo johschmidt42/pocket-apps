@@ -1330,6 +1330,15 @@ export const ANT_QUEEN = {
   /** She rams always down: at least this angle (radians) under the line across the field. */
   ramDown: 0.6,
   /**
+   * She tilts with her leaf into her flight: `tiltPerSpeed` radians per field unit per second of her speed across, at
+   * most `tiltMost`. When she aims and rams, she tilts to the side of her ram: `ramTilt` radians at most. Her tilt
+   * follows in about `tiltSeconds`.
+   */
+  tiltPerSpeed: 0.0006,
+  tiltMost: 0.3,
+  ramTilt: 0.4,
+  tiltSeconds: 0.15,
+  /**
    * Without carriers, she falls faster and faster (`fallAcceleration`, in field units per second per second), out of
    * the field at the bottom. She is away for `awaySeconds`. Then four new carriers fly her up from the bottom to her
    * next place in `riseSeconds`.
@@ -1429,10 +1438,10 @@ export const BEARER = {
    * her leaf, the front carriers in front of it.
    */
   slots: [
-    { x: -160, y: -136, depth: -100 },
-    { x: 160, y: -136, depth: -100 },
-    { x: -104, y: -168, depth: 80 },
-    { x: 104, y: -168, depth: 80 },
+    { x: -165, y: -92, depth: -130 },
+    { x: 165, y: -92, depth: -130 },
+    { x: -105, y: -205, depth: 90 },
+    { x: 105, y: -205, depth: 90 },
   ],
   /** When she dies, her carriers fly up and away at this speed. */
   fleeSpeed: 420,

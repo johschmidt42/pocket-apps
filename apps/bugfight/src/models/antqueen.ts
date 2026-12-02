@@ -33,7 +33,7 @@ const GEM = "#ffc23a";
 const GEM_SHINE = "#fff4c8";
 const STUMP = "#e4dbd0";
 const MOUTH = "#2a0c0c";
-const LITTER = "#5aa840";
+const LITTER = "#4f9a3a";
 
 /** She is built at the size of the other ants and then grows by this factor: a boss is big. */
 const SIZE = 2;
@@ -278,8 +278,19 @@ const litter: Part = {
   name: "litter",
   flash: false,
   at: [-95, -64, -18],
-  turn: [-1.1, 0, 0],
-  shape: { kind: "leaf", length: 190, width: 46, fold: 0.25, curl: 0.3, bites: [] },
+  turn: [-0.8, 0, 0],
+  // As the leaf of the big caterpillar: cupped, its tip curled up, and two bites of leafcutter ants in its edge.
+  shape: {
+    kind: "leaf",
+    length: 190,
+    width: 50,
+    fold: 0.34,
+    curl: 0.45,
+    bites: [
+      { at: 0.3, side: 1, radius: 14, depth: 0.7 },
+      { at: 0.72, side: -1, radius: 12, depth: 0.6 },
+    ],
+  },
   color: LITTER,
   surface: "soft",
 };
@@ -511,7 +522,7 @@ function pose(input: FigureInput): FigurePose {
   const { parts, flash } = motionPose(input);
   const hurt = input.hurt ?? 0;
   return {
-    parts: addPoses(parts, flinch(hurt), { figure: { grow: SIZE } }),
+    parts: addPoses(parts, flinch(hurt), { figure: { grow: SIZE, turn: [0, 0, input.tilt ?? 0] } }),
     flash: bossFlash(flash, input),
   };
 }

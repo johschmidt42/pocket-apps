@@ -847,6 +847,11 @@ export type AntQueen = EnemyBase &
     sent: number;
     /** The number of blocks of ants that she called: the kind of her next block follows it. */
     squads: number;
+    /**
+     * Her tilt with her leaf, in radians around the axis to the camera: more than 0 is to the left (counterclockwise).
+     * Her carriers keep to the corners of the tilted leaf.
+     */
+    tilt: number;
     /** The number of her places so far: her next place follows it. */
     places: number;
     /** Her flight: from this point to her place, in `flightTicks`. Her sway comes on top. */

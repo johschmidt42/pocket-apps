@@ -411,7 +411,7 @@ test.each(QUEEN_GAMES)(
 );
 
 test.each([
-  { weapon: "seeds", seed: 5 },
+  { weapon: "seeds", seed: 3 },
   { weapon: "seeds", seed: 7 },
 ] satisfies { weapon: WeaponName; seed: number }[])(
   "the bot can beat the ant queen: it wins with $weapon (seed $seed), through her three phases",

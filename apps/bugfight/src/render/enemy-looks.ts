@@ -715,7 +715,7 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     }),
     // No hit hides a motion of the boss: it has no motion "hit". It flinches through its input (`hurt`).
     attackMotions: ["idle", "roar", "command", "spray", "swell", "burst", "aim", "ram", "stuck"],
-    input: (queen) => ({ angry: queen.phase > 1, ...bossInput(queen) }),
+    input: (queen) => ({ angry: queen.phase > 1, tilt: queen.tilt, ...bossInput(queen) }),
     seenFromAbove: null,
     carrier: null,
     lantern: null,
