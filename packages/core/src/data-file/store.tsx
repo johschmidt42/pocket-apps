@@ -16,7 +16,12 @@ import { serializeEnvelope } from "./envelope.ts";
 import { DataFileError } from "./errors.ts";
 import type { DataFolder, FolderHost } from "./folder.ts";
 import { loadData } from "./migrate.ts";
-import { dataFileReducer, type DataFileAction, type ReadyState } from "./reducer.ts";
+import {
+  dataFileReducer,
+  type DataFileAction,
+  type ReadyState,
+  type SaveStatus,
+} from "./reducer.ts";
 import { currentVersion, type DataSchema } from "./schema.ts";
 
 /** What the app components get from `useDataFile()`. */
@@ -36,6 +41,12 @@ export type DataFileApi<T> = {
    * in its own menu (see `folderPrompt`). After the pick, the app loads the file of the new storage.
    */
   chooseFolder: () => void;
+  /**
+   * How far the store is with the save: "saved", "pending" (it saves soon), "saving", "failed" or "conflict". `null`
+   * without a folder. The status line shows it. An app that covers the status line (a game in the full screen) can
+   * show it too.
+   */
+  save: SaveStatus | null;
 };
 
 export type DataFileStoreOptions = {
@@ -99,6 +110,7 @@ export function createDataFileStore<T>(schema: DataSchema<T>, options: DataFileS
     update: () => undefined,
     files: null,
     chooseFolder: changeFolder,
+    save: null,
   });
 
   function serialize(data: T): string {
@@ -337,6 +349,7 @@ export function createDataFileStore<T>(schema: DataSchema<T>, options: DataFileS
       },
       files: extraFiles(folder, schema.app),
       chooseFolder: changeFolder,
+      save: state.save,
     };
     return (
       <Context value={api}>
