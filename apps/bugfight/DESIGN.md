@@ -1313,6 +1313,8 @@ The next bosses use the parts of the big caterpillar that each boss needs. A new
 - `sim/boss.ts`: `isBoss()`, the next phase with its cry of rage (one phase for each hit at most), the flinch and the bounce of a hit, and the lost part of the bar.
 - `sim/boss-bar.ts`: the bar, the name card and the cry for the displays, for each boss. `cryLengthOf()` has one case for each boss: the compiler asks for the case of a new boss.
 - The effects (the shake of a cry, the sparks of a hit, the death of a boss) and the input of the animator (`hurt`, `blocked`) work for each boss.
+- `models/boss-face.ts`: the face of the bosses: eyes with lids, a glint and a red iris (`bossEye()`), and the moods content, angry and furious (`face()`). The player reads the anger of each boss in the same way.
+- A first draft of the next boss, the queen of the ants (`models/antqueen.ts`), is only in the gallery: her huge gaster with dark plates and pale skin, the stumps of her wings, three simple eyes on her brow that shine as a crown, big toothed jaws, and the motions rest, roar, command (she points at Seven and calls her workers) and spray (her gaster bends forward to spray acid). The user decides on her look before she comes into the game.
 
 ### Later
 

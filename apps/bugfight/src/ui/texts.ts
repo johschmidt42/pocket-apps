@@ -168,6 +168,7 @@ const ENGLISH = {
     eggsac: "Egg Sac",
     spiderling: "Spiderling",
     bigcaterpillar: "Big Caterpillar",
+    antqueen: "Ant Queen",
   }),
   /** What each figure does, in one or two sentences. */
   figureInfos: names({
@@ -223,6 +224,8 @@ const ENGLISH = {
       "Yellow and black as a wasp. A white zigzag band runs through the middle of its web: your stones bounce back off it. Burn the band, or tear a hole beside it to lure the spider out.",
     bigcaterpillar:
       "The mini boss of the tutorial. It eats its leaf on a twig. When it lifts its head to spit or to cry out, shoot its head: there it is weak. Its cries call small caterpillars.",
+    antqueen:
+      "A draft of the boss of the ant nest. Her huge back part lays the eggs of the whole nest. The three small eyes on her brow shine as a crown. She commands her workers and sprays acid.",
   }),
   /** The name of each motion of the figures. */
   motionNames: names({
@@ -252,6 +255,7 @@ const ENGLISH = {
     ripen: "Ripen",
     call: "Lure",
     eat: "Eat",
+    command: "Command",
     roar: "Roar",
     rear: "Rear up",
     snap: "Snap",
@@ -475,6 +479,7 @@ const GERMAN: Texts = {
     eggsac: "Eikokon",
     spiderling: "Jungspinne",
     bigcaterpillar: "Große Raupe",
+    antqueen: "Ameisenkönigin",
   },
   figureInfos: {
     seven:
@@ -531,6 +536,8 @@ const GERMAN: Texts = {
       "Gelb und schwarz wie eine Wespe. Durch die Mitte ihres Netzes läuft ein weißes Zickzack-Band: Deine Kerne prallen davon zurück. Brenn das Band durch, oder reiß daneben ein Loch, um die Spinne herauszulocken.",
     bigcaterpillar:
       "Der Mini-Boss des Tutorials. Sie frisst ihr Blatt an einem Zweig. Hebt sie den Kopf zum Spucken oder Schreien, schieß auf den Kopf: Dort ist sie schwach. Ihre Schreie rufen kleine Raupen.",
+    antqueen:
+      "Ein Entwurf des Bosses im Ameisennest. Ihr riesiger Hinterleib legt die Eier des ganzen Nests. Die drei kleinen Augen auf ihrer Stirn leuchten wie eine Krone. Sie befiehlt ihren Arbeiterinnen und sprüht Säure.",
   },
   motionNames: {
     hover: "Schweben",
@@ -559,6 +566,7 @@ const GERMAN: Texts = {
     ripen: "Reifen",
     call: "Locken",
     eat: "Fressen",
+    command: "Befehlen",
     roar: "Brüllen",
     rear: "Aufrichten",
     snap: "Zwicken",

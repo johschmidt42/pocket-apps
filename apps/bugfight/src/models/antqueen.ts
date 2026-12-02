@@ -1,0 +1,382 @@
+import { ANGRY, bossEye, CONTENT, face, FURIOUS, mixMood } from "./boss-face.ts";
+import { pair, type Figure, type FigureInput, type FigurePose, type Part } from "./model.ts";
+import { addPoses, bothSides, ease, keys, wave, type Pose, type Vec3 } from "./pose.ts";
+
+// The queen of the ants: a draft of the boss of chapter 1 (the ant nest, CAMPAIGN.md). Only the gallery shows her
+// for now. She stands upright and shows her face to the player, as the other enemies do: +y is up, +z is to the
+// camera. Her look follows a real queen: a huge, swollen back part (the gaster) with dark plates and pale stretched
+// skin between them, as a queen that lays eggs has; short stumps of her wings, which she broke off after her flight;
+// and three small simple eyes on her brow (the ocelli), which only queens and males have: they shine like the gems of
+// a crown. She has big toothed jaws, long bent feelers and the face of the bosses (`boss-face.ts`). All her round
+// parts have the surface "soft".
+
+const CHITIN = "#8a2c1c";
+const CHITIN_DARK = "#5e1c12";
+const PLATE = "#5a1a10";
+const SKIN = "#dcbf8e";
+const LEG = "#3a1a12";
+const BROW = "#1d1a14";
+const JAW = "#4a1e12";
+const TOOTH = "#f0e6c8";
+const GEM = "#ffc23a";
+const GEM_SHINE = "#fff4c8";
+const STUMP = "#e4dbd0";
+const MOUTH = "#2a0c0c";
+
+/** She is built at the size of the other ants and then grows by this factor: a boss is big. */
+const SIZE = 1.6;
+
+/** A leg of three parts: the thigh, the shin and the foot. The angles are for the right side. */
+function leg(name: string, at: Vec3, upper: number, lower: number, foot: number): Part {
+  return {
+    name: `leg-${name}-right`,
+    at,
+    turn: [0, 0, upper],
+    shape: { kind: "capsule", radius: 2.4, length: 14 },
+    shapeAt: [0, 8, 0],
+    color: LEG,
+    surface: "soft",
+    parts: [
+      {
+        name: `shin-${name}-right`,
+        at: [0, 16, 0],
+        turn: [0, 0, lower],
+        shape: { kind: "capsule", radius: 2, length: 15 },
+        shapeAt: [0, 8.5, 0],
+        color: LEG,
+        surface: "soft",
+        parts: [
+          {
+            name: `foot-${name}-right`,
+            at: [0, 17, 0],
+            turn: [0, 0, foot],
+            shape: { kind: "capsule", radius: 1.4, length: 7 },
+            shapeAt: [0, 4, 0],
+            color: LEG,
+            surface: "soft",
+          },
+        ],
+      },
+    ],
+  };
+}
+
+/** The size of the gaster: its half width, half height and half depth, and its middle under its joint. */
+const GASTER = { wide: 25, high: 29, deep: 23, middle: -18 };
+
+/**
+ * A plate of the gaster: a broad dark band of chitin that stands a little out of the pale skin, at this height under
+ * the joint of the gaster. Its width follows the round gaster at its height.
+ */
+function plate(index: number, y: number): Part {
+  const part = (y - GASTER.middle) / GASTER.high;
+  const round = Math.sqrt(Math.max(1 - part * part, 0));
+  return {
+    name: `plate-${String(index + 1)}`,
+    at: [0, y, 0],
+    shape: {
+      kind: "sphere",
+      size: [GASTER.wide * round + 1.2, 8.5, GASTER.deep * round + 1.2],
+    },
+    color: PLATE,
+    surface: "soft",
+  };
+}
+
+/** The huge back part: dark plates with the pale stretched skin between them, and a dark tip at the bottom. */
+const gaster: Part = {
+  name: "gaster",
+  at: [0, -9, -3],
+  shape: { kind: "sphere", size: [GASTER.wide, GASTER.high, GASTER.deep] },
+  shapeAt: [0, GASTER.middle, 0],
+  color: SKIN,
+  surface: "soft",
+  parts: [
+    plate(0, 1),
+    plate(1, -11),
+    plate(2, -23),
+    plate(3, -35),
+    {
+      name: "gaster-tip",
+      at: [0, -48, 1],
+      shape: { kind: "sphere", size: [7, 5, 7] },
+      color: CHITIN_DARK,
+      surface: "soft",
+    },
+  ],
+};
+
+/** The jaws: big dark sickles with light teeth on their inner side. They open wide in her anger. */
+const jaw: Part = {
+  name: "jaw-right",
+  at: [7.5, -10, 11.5],
+  turn: [0, 0, 2.15],
+  shape: { kind: "cone", radius: 3.2, length: 13 },
+  shapeAt: [0, 6.5, 0],
+  color: JAW,
+  surface: "soft",
+  parts: [0.3, 0.55, 0.8].map((along, index): Part => ({
+    name: `queen-tooth-${String(index + 1)}-right`,
+    at: [-2 * (1 - along), 13 * along, 0],
+    turn: [0, 0, 1.3],
+    shape: { kind: "cone", radius: 1, length: 3 },
+    shapeAt: [0, 1.4, 0],
+    color: TOOTH,
+    outline: false,
+  })),
+};
+
+/** A feeler with an elbow: a long first part up and out, then a part that bends down, with a club at its end. */
+const feeler: Part = {
+  name: "feeler-right",
+  at: [6.5, 11, 9],
+  turn: [-0.25, 0, -0.35],
+  shape: { kind: "capsule", radius: 1.3, length: 18 },
+  shapeAt: [0, 9.5, 0],
+  color: LEG,
+  surface: "soft",
+  parts: [
+    {
+      name: "feeler-end-right",
+      at: [0, 19, 0],
+      turn: [0.4, 0, -1.3],
+      shape: { kind: "capsule", radius: 1.2, length: 17 },
+      shapeAt: [0, 9, 0],
+      color: LEG,
+      surface: "soft",
+      parts: [
+        {
+          name: "feeler-club-right",
+          at: [0, 18, 0],
+          shape: { kind: "sphere", size: [2.2, 3.4, 2.2] },
+          color: LEG,
+          surface: "soft",
+        },
+      ],
+    },
+  ],
+};
+
+/** A small simple eye on her brow: an amber gem with a light spot. Three of them sit as the gems of a crown. */
+function gem(name: string, at: Vec3, size: number): Part {
+  return {
+    name,
+    at,
+    shape: { kind: "sphere", size: [size, size, size * 0.7] },
+    color: GEM,
+    surface: "flat",
+    parts: [
+      {
+        name: `${name}-shine`,
+        at: [-size * 0.3, size * 0.3, size * 0.55],
+        shape: { kind: "sphere", size: [size * 0.35, size * 0.35, size * 0.2] },
+        color: GEM_SHINE,
+        surface: "flat",
+        outline: false,
+      },
+    ],
+  };
+}
+
+const head: Part = {
+  name: "head",
+  at: [0, 17, 1],
+  shape: { kind: "sphere", size: [19, 17, 16] },
+  shapeAt: [0, 4, 0],
+  color: CHITIN,
+  surface: "soft",
+  parts: [
+    // Two round lobes at the top of the head: the head of an ant is wide at the top, as a heart.
+    ...pair({
+      name: "lobe-right",
+      at: [7.5, 12, -2],
+      shape: { kind: "sphere", size: [10, 9, 11] },
+      color: CHITIN,
+      surface: "soft",
+    }),
+    ...pair(bossEye([8.2, 6, 13.5], CHITIN, 0.85)),
+    ...pair({
+      name: "brow-right",
+      at: [8.5, 14.5, 15],
+      turn: [0, 0, -1.7],
+      shape: { kind: "capsule", radius: 1.9, length: 8.5 },
+      color: BROW,
+      outline: false,
+    }),
+    gem("gem-middle", [0, 18, 12.5], 3.6),
+    gem("gem-right", [4.4, 16.3, 13.3], 2.6),
+    gem("gem-left", [-4.4, 16.3, 13.3], 2.6),
+    {
+      name: "mouth",
+      at: [0, -4.5, 15],
+      shape: { kind: "sphere", size: [4.5, 2, 2] },
+      color: MOUTH,
+      outline: false,
+    },
+    ...pair(jaw),
+    ...pair(feeler),
+  ],
+};
+
+const thorax: Part = {
+  name: "thorax",
+  at: [0, 28, 0],
+  shape: { kind: "sphere", size: [15, 13, 13] },
+  color: CHITIN,
+  surface: "soft",
+  parts: [
+    // The stumps of her wings: she broke her wings off after her flight.
+    ...pair({
+      name: "stump-right",
+      at: [9, 5, -7],
+      turn: [0, 0, -1.1],
+      shape: { kind: "sphere", size: [3.2, 7, 1.2] },
+      shapeAt: [0, 5, 0],
+      color: STUMP,
+      surface: "soft",
+    }),
+    ...pair({
+      name: "stump-small-right",
+      at: [8, 0, -7.5],
+      turn: [0, 0, -1.6],
+      shape: { kind: "sphere", size: [2.6, 5.5, 1.2] },
+      shapeAt: [0, 4, 0],
+      color: STUMP,
+      surface: "soft",
+    }),
+    // The front legs come out under the head, the others lower at the sides.
+    ...pair(leg("front", [8, 2, 6], -1.9, 1.5, 0.6)),
+    ...pair(leg("mid", [11, -4, 2], -1.75, -0.7, -0.5)),
+    ...pair(leg("rear", [9, -9, 0], -2.5, -0.4, -0.6)),
+    head,
+    {
+      // The waist: two small knots between the thorax and the gaster.
+      name: "waist",
+      at: [0, -15, -1],
+      shape: { kind: "sphere", size: [5, 4, 5] },
+      color: CHITIN_DARK,
+      surface: "soft",
+      parts: [gaster],
+    },
+  ],
+};
+
+const root: Part = {
+  name: "figure",
+  parts: [{ name: "body", at: [0, -10, 0], parts: [thorax] }],
+};
+
+/** She breathes: the gaster swells a little, the feelers sway, and the jaws move. */
+function idle(input: FigureInput, mood = CONTENT): Pose {
+  const breath = wave(input.time, 0.35);
+  const feel = wave(input.time, 0.8);
+  return addPoses(
+    face(input, mood, 0.85),
+    {
+      mouth: { grow: 0 },
+      gaster: { grow: [1 + 0.02 * breath, 1 + 0.025 * breath, 1 + 0.02 * breath] },
+      head: { turn: [0.06, 0, 0.03 * wave(input.time, 0.25)] },
+    },
+    bothSides(
+      "feeler-right",
+      { turn: [0, 0, 0.12 * feel] },
+      { turn: [0, 0, 0.12 * wave(input.time, 0.8, 0.3)] },
+    ),
+    bothSides("feeler-end-right", { turn: [0, 0, 0.15 * wave(input.time, 1.3)] }),
+    bothSides("jaw-right", { turn: [0, 0, 0.06 * wave(input.time, 1.1)] }),
+  );
+}
+
+/** She rears up and cries out: her face furious, her jaws wide apart, her feelers back, her front legs high. */
+function roar(input: FigureInput, seconds: number): Pose {
+  const up = keys(
+    [
+      [0, 0],
+      [0.25, 1],
+      [seconds - 0.25, 1],
+      [seconds, 0],
+    ],
+    input.motionTime,
+  );
+  const shake = wave(input.time, 19) * up;
+  return addPoses(
+    face(input, mixMood(CONTENT, FURIOUS, up), 0.85),
+    {
+      body: { move: [shake * 2, 4 * up, 0] },
+      thorax: { turn: [-0.12 * up, 0, 0] },
+      head: { turn: [-0.3 * up, 0, shake * 0.04], grow: 1 + 0.08 * up },
+      mouth: { grow: [1 + 0.4 * up, 1 + 2.5 * up, 1] },
+      gaster: { turn: [0.15 * up, 0, 0] },
+    },
+    bothSides("jaw-right", { turn: [0, 0, 0.75 * up] }),
+    bothSides("feeler-right", { turn: [0.5 * up, 0, -0.35 * up] }),
+    bothSides("leg-front-right", { turn: [0, 0, 1.1 * up] }),
+    bothSides("shin-front-right", { turn: [0, 0, -0.6 * up] }),
+  );
+}
+
+/** She commands her workers: one front leg points at Seven, her feelers point forward, she is angry. */
+function command(input: FigureInput): Pose {
+  const point = ease(Math.min(input.motionTime / 0.35, 1));
+  return addPoses(idle(input, mixMood(CONTENT, ANGRY, point)), {
+    "leg-front-right": { turn: [0.9 * point, 0, 0.6 * point] },
+    "shin-front-right": { turn: [0, 0, -1.2 * point] },
+    "feeler-right": { turn: [0.6 * point, 0, 0.2 * point] },
+    "feeler-left": { turn: [0.6 * point, 0, -0.2 * point] },
+    head: { turn: [0.1 * point, 0.15 * point, 0] },
+  });
+}
+
+/** She sprays acid: her gaster bends forward under her body, its tip at Seven. */
+function spray(input: FigureInput): Pose {
+  const bend = ease(Math.min(input.motionTime / 0.4, 1));
+  const pump = wave(input.time, 6) * bend;
+  return addPoses(idle(input, mixMood(CONTENT, ANGRY, bend)), {
+    gaster: { turn: [1.1 * bend, 0, 0], grow: 1 + 0.03 * pump },
+    thorax: { turn: [0.15 * bend, 0, 0] },
+    head: { turn: [-0.15 * bend, 0, 0] },
+  });
+}
+
+function motionPose(input: FigureInput): FigurePose {
+  switch (input.motion) {
+    case "roar":
+      return { parts: roar(input, 1.8), flash: 0 };
+    case "command":
+      return { parts: command(input), flash: 0 };
+    case "spray":
+      return { parts: spray(input), flash: 0 };
+    case "death": {
+      const size = keys(
+        [
+          [0, 1],
+          [0.1, 1.1],
+          [0.4, 0],
+        ],
+        input.motionTime,
+      );
+      return { parts: addPoses(idle(input), { body: { grow: size } }), flash: 1 };
+    }
+    default:
+      return { parts: idle(input), flash: 0 };
+  }
+}
+
+function pose(input: FigureInput): FigurePose {
+  const { parts, flash } = motionPose(input);
+  return { parts: addPoses(parts, { figure: { grow: SIZE } }), flash };
+}
+
+export const antQueen: Figure = {
+  name: "antqueen",
+  label: "Ameisenkönigin",
+  spec: { root },
+  motions: [
+    { name: "idle", label: "Ruhe", seconds: null },
+    { name: "roar", label: "Schrei", seconds: 1.8 },
+    { name: "command", label: "Befehlen", seconds: 1.2 },
+    { name: "spray", label: "Säure", seconds: 1.4 },
+    { name: "death", label: "Tod", seconds: 0.5 },
+  ],
+  pose,
+};
