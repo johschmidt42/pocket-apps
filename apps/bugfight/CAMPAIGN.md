@@ -57,26 +57,26 @@ This chapter has 5 levels and 3 encounters. A later chapter can have a second wo
 
 ## The order of the chapters
 
-The user decided the order on 2026-12-02. **The whole campaign takes place in summer.** Thus the autumn garden is not a chapter: it stays a location of the free game only. The same holds for a winter: in winter nearly all insects rest (ants deep in the nest, the queens of the wasps hidden, beetles and caterpillars in the soil).
+The user decided the order on 2026-12-02. The proposals for the bosses are ideas that we keep: the user decides later if we use them. **The whole campaign takes place in summer.** Thus the autumn garden is not a chapter: it stays a location of the free game only. The same holds for a winter: in winter nearly all insects rest (ants deep in the nest, the queens of the wasps hidden, beetles and caterpillars in the soil).
 
 The campaign goes from the earth up, and it ends at night in the garden, where it started. "Decided" marks what the user decided. "Proposal" marks the ideas that the user has not decided yet.
 
-| Part      | Location (scene)               | Boss                                    | Status of the boss                        |
-| --------- | ------------------------------ | --------------------------------------- | ----------------------------------------- |
-| Tutorial  | Garden (`garden`)              | Mini boss: a large caterpillar          | Mini boss decided, caterpillar a proposal |
-| Chapter 1 | Ant nest (`antnest`)           | The queen of the ants                   | Decided                                   |
-| Chapter 2 | Forest floor (`forest`)        | A stag beetle                           | Proposal                                  |
-| Chapter 3 | Picnic (`picnic`)              | The queen of the wasps, a giant wasp    | Decided                                   |
-| Chapter 4 | Pond (`pond`)                  | A giant mosquito                        | Decided                                   |
-| Chapter 5 | Vaulted cellar (`cellar`)      | A giant woodlouse                       | Proposal                                  |
-| Chapter 6 | Greenhouse (`greenhouse`)      | A praying mantis                        | Proposal                                  |
-| Chapter 7 | Sunflower field (`sunflowers`) | A grasshopper                           | Proposal                                  |
-| Chapter 8 | Cave (`cave`)                  | A giant spider                          | Decided                                   |
-| Chapter 9 | Garden at night (`night`)      | The final boss: a death's-head hawkmoth | Final boss decided, the moth a proposal   |
+| Part      | Location (scene)               | Boss                                    | Status of the boss                      |
+| --------- | ------------------------------ | --------------------------------------- | --------------------------------------- |
+| Tutorial  | Garden (`garden`)              | Mini boss: a large caterpillar          | Decided                                 |
+| Chapter 1 | Ant nest (`antnest`)           | The queen of the ants                   | Decided                                 |
+| Chapter 2 | Forest floor (`forest`)        | A stag beetle                           | Proposal                                |
+| Chapter 3 | Picnic (`picnic`)              | The queen of the wasps, a giant wasp    | Decided                                 |
+| Chapter 4 | Pond (`pond`)                  | A giant mosquito                        | Decided                                 |
+| Chapter 5 | Vaulted cellar (`cellar`)      | A giant woodlouse                       | Proposal                                |
+| Chapter 6 | Greenhouse (`greenhouse`)      | A praying mantis                        | Proposal                                |
+| Chapter 7 | Sunflower field (`sunflowers`) | A grasshopper                           | Proposal                                |
+| Chapter 8 | Cave (`cave`)                  | A giant spider                          | Decided                                 |
+| Chapter 9 | Garden at night (`night`)      | The final boss: a death's-head hawkmoth | Final boss decided, the moth a proposal |
 
 Ideas for each boss. Each boss fits its location and brings a mechanic of its own:
 
-- **Mini boss of the tutorial: a large caterpillar** (proposal). It is slow and eats a leaf. Its attacks are few and easy to see. It teaches what a boss is: a bar of its health, a weak spot, and phases. The caterpillars are enemies of the game already.
+- **Mini boss of the tutorial: a large caterpillar** (decided on 2026-12-02). It is slow and eats a leaf. Its attacks are few and easy to see. It teaches what a boss is: a bar of its health, a weak spot, and phases. The caterpillars are enemies of the game already.
 - **The queen of the ants** (chapter 1): see "Build chapter 1 first".
 - **A stag beetle** (chapter 2, proposal): it lives in dead wood, as the fallen trunk of the forest floor. Its phases: first its large pincers, then its armor, then it is angry. (An idea of 2026-11-30.)
 - **The queen of the wasps, a giant wasp** (chapter 3): the picnic attracts the wasps. The wasps and their nest are enemies of the game already.
@@ -215,7 +215,7 @@ These points in DESIGN.md do not agree with the campaign. Change them when we bu
 - What the mentor says.
 - The attacks and phases of the queen of the ants.
 - The story of the campaign.
-- The bosses that are still proposals: the mini boss of the tutorial, and the bosses of chapters 2, 5, 6, 7 and 9 (see "The order of the chapters").
+- The bosses that are still proposals: the bosses of chapters 2, 5, 6, 7 and 9 (see "The order of the chapters").
 - Prices and steps of the upgrades.
 - How the sisters of the mechanic differ from each other.
 - The name of the mentor.
