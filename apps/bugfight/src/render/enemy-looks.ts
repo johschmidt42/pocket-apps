@@ -102,7 +102,7 @@ export type EnemyLook<K extends EnemyKindName> = {
   splinters: Burst;
   /**
    * Optional: the depth of the figure in the picture, on top of the order of the ids. The carriers of the queen of
-   * the ants fly behind her leaf or in front of it. Without it, 0.
+   * the ants fly behind her cap or in front of it. Without it, 0.
    */
   depth?: (enemy: EnemyOf<K>) => number;
 };
@@ -767,7 +767,7 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       count: 14,
       colors: [new Color("#c99a62"), new Color("#a0703f"), new Color("#5a3a20")],
     },
-    // The back carriers fly behind her leaf, the front carriers in front of it.
+    // The back carriers fly behind her cap, the front carriers in front of it.
     depth: (carrier) => slotOf(carrier.slot).depth,
   },
 };

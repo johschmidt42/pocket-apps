@@ -190,6 +190,8 @@ describe("the carriers of the ant queen", () => {
     expect(bearersOf(state)).toHaveLength(0);
     const carrier = state.enemies.find((enemy): enemy is Bearer => enemy.kind === "bearer");
     expect(simOf("bearer").botIgnores?.(carrier!)).toBe(true);
+    // A carrier that flies away does not hurt Seven.
+    expect(simOf("bearer").harmless?.(carrier!)).toBe(true);
     runUntil(state, () => state.over === "won");
   });
 

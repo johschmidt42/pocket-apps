@@ -1437,8 +1437,9 @@ export type BearerGroup = {
 
 /**
  * A carrier of the queen of the ants: a small flying ant, pale sand, in armor, at the rim of her cap. It follows
- * her. Its body does not hurt Seven. Its armor takes most of the force of a hit (with sparks): it is hard to kill. Dead
- * carriers make her fly slower, and without carriers she falls (`ANT_QUEEN`). When she dies, her carriers fly away.
+ * her. Its body hurts Seven, but not while nothing hurts her, and not when it flies away. Its armor takes most of the
+ * force of a hit (with sparks): it is hard to kill. Dead carriers make her fly slower, a new carrier comes for a dead
+ * one after a while, and without carriers she falls (`ANT_QUEEN`). When she dies, her carriers fly away.
  * All lengths are in field units, all times in seconds.
  */
 export const BEARER = {
