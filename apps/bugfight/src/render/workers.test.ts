@@ -11,6 +11,7 @@ import {
   placeWorkers,
   smoothPath,
   trailAlong,
+  wayAt,
   WORKER_SHINE,
   WORKER_TONE,
   workerAt,
@@ -37,6 +38,8 @@ const LOOK: TrailLook = {
   carriers: 1,
   load: "grain",
   carried: "out",
+  walker: "ant",
+  gait: null,
 };
 
 describe("the colors of the workers", () => {
@@ -164,6 +167,29 @@ describe("a trail of workers", () => {
     // A trail with no carriers has no loads.
     const empty = placeWorkers(cosmeticRandom(3), [{ ...trail, carriers: 0 }]);
     expect(empty.every((worker) => !worker.carries)).toBe(true);
+  });
+});
+
+describe("the gait of a walker", () => {
+  const trail = trailAlong(STRAIGHT, LOOK);
+
+  it("walks at a steady speed without a gait", () => {
+    expect(wayAt(trail, 3, 0.4)).toBeCloseTo(30, 9);
+  });
+
+  it("runs in dashes and stands still between them with a gait, and stands still in its step", () => {
+    const dashing = { ...trail, gait: { run: 0.5, pause: 1.5 } };
+    // In the first half second, it runs 5 units. Then it stands still for 1.5 seconds.
+    expect(wayAt(dashing, 0.5, 0)).toBeCloseTo(5, 9);
+    expect(wayAt(dashing, 1.9, 0)).toBeCloseTo(5, 9);
+    expect(wayAt(dashing, 2.25, 0)).toBeCloseTo(7.5, 9);
+    // The phase shifts the dashes.
+    expect(wayAt(dashing, 0, 0.5)).toBeCloseTo(5, 9);
+    const worker = { trail: 0, start: 30, phase: 0, carries: false };
+    const still = workerAt(dashing, worker, 1);
+    expect(workerAt(dashing, worker, 1.8).at).toEqual(still.at);
+    expect(workerAt(dashing, worker, 1.8).step).toBe(still.step);
+    expect(still.walker).toBe("ant");
   });
 });
 

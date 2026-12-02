@@ -335,6 +335,8 @@ export function nestTrails(
           carriers: 0.4,
           load: loadFor(chamber.kind),
           carried: "out",
+          walker: "ant",
+          gait: null,
         }),
       );
     }
@@ -366,6 +368,8 @@ export function nestTrails(
         carriers: 0,
         load: null,
         carried: "out",
+        walker: "ant",
+        gait: null,
       }),
     );
   }

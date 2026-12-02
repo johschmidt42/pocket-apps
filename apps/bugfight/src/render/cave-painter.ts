@@ -1,7 +1,9 @@
 import { Color } from "three";
 import { root } from "./antnest-shapes.ts";
+import { cosmeticRandom } from "./cosmetic-random.ts";
 import {
   CAVE_TILE,
+  caveSpiders,
   caveWebs,
   DAYLIGHT,
   FERN,
@@ -13,7 +15,6 @@ import {
   PREY,
   SHELL,
   SILK,
-  SKIN,
   STONE_TONES,
   footX,
   WATER,
@@ -56,12 +57,14 @@ import {
   type Tone,
 } from "./paint-shapes.ts";
 import type { SceneArt } from "./scene-art.ts";
+import { placeWorkers, type Workers } from "./workers.ts";
 
 /**
  * The painter of the cave: the camera looks down on the floor of a long cave under rocks and roots. Daylight falls
  * through gaps in the roof onto the floor in soft green pools: there, moss grows, dry leaves lie and a puddle shines.
  * Between the pools, the cave is dark. Rock walls close the cave at the two sides. Spiders live here: funnel webs at
- * the foot of the walls, sheet webs on the gravel, prey wrapped in silk and the pale skins that the spiders shed. Near
+ * the foot of the walls, sheet webs on the gravel, the remains of their prey, and small spiders that run alone over the
+ * floor in dashes (see `workers.ts`). Near
  * the camera are the edges of the rock, roots and large webs out of focus, and in front of them shafts of daylight.
  * It paints each layer one time into a 2D canvas, with the brushes of `paint-canvas.ts`.
  * The floor is cool gray and dark but not black: the enemies stand out in the dark parts too. Nothing is pink (the
@@ -81,6 +84,8 @@ const NEAR_TILE = 3200;
 const BLUR_TILE = 4000;
 /** How far from the edge of the field the rock of a wall gets darker, in field units. */
 const DARK_REACH = 330;
+/** The seed of the ways of the small spiders: the same seed gives the same ways. */
+const SPIDER_SEED = 6151;
 
 /** The place of the foot of a wall of the floor at the height `y`, as x in the field. */
 function wallX(y: number, right: boolean): number {
@@ -467,7 +472,7 @@ function paintStone(
       );
     });
   }
-  if (light > 0.3) {
+  if (light > 0.15) {
     const moss = pick(random, MOSS_TONES, GRAVEL);
     const cap = blob(
       random,
@@ -654,30 +659,6 @@ function paintPrey(context: CanvasRenderingContext2D, random: () => number): voi
   });
 }
 
-/** Paints the skin that a spider shed: a pale, empty spider, with its eight thin legs bent out. */
-function paintSkin(context: CanvasRenderingContext2D, random: () => number): void {
-  const size = between(random, 10, 15);
-  stroke(context, toneColor(SKIN, 0, 0.6), 1.3, () => {
-    for (const side of [-1, 1]) {
-      for (let leg = 0; leg < 4; leg++) {
-        const angle = side * (0.5 + leg * 0.55);
-        const knee = away({ x: 0, y: 0 }, angle - Math.PI / 2, size * 1.3);
-        const tip = away(knee, angle - Math.PI / 2 + side * 0.8, size * 1.1);
-        context.moveTo(0, 0);
-        context.lineTo(knee.x, knee.y);
-        context.lineTo(tip.x, tip.y);
-      }
-    }
-  });
-  fill(context, toneColor(SKIN, 0, 0.6), () => {
-    traceOval(context, { x: 0, y: -size * 0.15 }, size * 0.45, size * 0.55, 0, 0);
-    traceOval(context, { x: 0, y: size * 0.75 }, size * 0.55, size * 0.7, 0, 0);
-  });
-  stroke(context, toneColor(SKIN, 14, 0.4), 1, () => {
-    traceOval(context, { x: 0, y: size * 0.75 }, size * 0.55, size * 0.7, 0, 0);
-  });
-}
-
 /**
  * Paints a small group of mushrooms that grow in the damp dark at a wall: round caps with volume and a pale rim, each
  * on its short stem (the stems show only as the shade under the caps), the small ones around the large ones.
@@ -854,6 +835,60 @@ function paintSnailShell(context: CanvasRenderingContext2D, random: () => number
 }
 
 /**
+ * Paints a cushion of moss, in its own units: a low lump with volume, made of many fine dots, and some thin stalks
+ * with a small capsule at their tips. Moss grows where light and damp meet: at the foot of the walls in the light, and
+ * at the edges of the puddles.
+ */
+function paintMossCushion(
+  context: CanvasRenderingContext2D,
+  random: () => number,
+  size: number,
+  light: number,
+): void {
+  const tone = pick(random, MOSS_TONES, GRAVEL);
+  const shape = blob(
+    random,
+    { x: 0, y: 0 },
+    size,
+    0.35,
+    11,
+    between(random, 0.6, 0.95),
+    random() * FULL,
+  );
+  paintLump(context, shape, size, tone, light);
+  context.save();
+  context.beginPath();
+  traceBlob(context, shape, 0);
+  context.clip();
+  for (const [lift, count] of [
+    [-6, 2.2],
+    [6 + 6 * light, 1.6],
+  ] as const) {
+    fill(context, toneColor(tone, lift, 0.6), () => {
+      for (let dot = 0; dot < size * count * 2; dot++) {
+        const at = away({ x: 0, y: 0 }, random() * FULL, size * Math.sqrt(random()));
+        traceOval(context, at, between(random, 0.8, 1.6), between(random, 0.7, 1.3), random(), 0);
+      }
+    });
+  }
+  context.restore();
+  stroke(context, toneColor(tone, 14, 0.55), 0.6, () => {
+    for (let stalk = 0; stalk < size * 0.25; stalk++) {
+      const from = away({ x: 0, y: 0 }, random() * FULL, size * 0.6 * Math.sqrt(random()));
+      const to = away(from, between(random, -2.6, -2.2), between(random, 4, 8));
+      context.moveTo(from.x, from.y);
+      context.lineTo(to.x, to.y);
+    }
+  });
+}
+
+/** The small spiders that run alone over the floor, in dashes. */
+function spidersOf(): Workers {
+  const trails = caveSpiders(cosmeticRandom(SPIDER_SEED), TILE, WALL_PHASE);
+  return { tile: TILE, trails, workers: placeWorkers(cosmeticRandom(SPIDER_SEED + 1), trails) };
+}
+
+/**
  * The middle layer: the stones, the dry leaves under the gaps, the webs with their prey, and the skins of the
  * spiders. It is the sharp layer. Most things are near the walls: the middle of the floor stays calm for the fight.
  * Each thing casts a short shade that touches it: the things lie on the floor.
@@ -885,6 +920,28 @@ function paintThings(random: () => number): Painting {
   for (let index = 0; index < 70; index++) stone(nearWall(260), between(random, 14, 46));
   for (let index = 0; index < 14; index++) {
     stone({ x: between(random, 420, WIDTH - 420), y: random() * TILE }, between(random, 7, 13));
+  }
+  // Moss where light and damp meet: at the foot of the walls in the light, and at the edges of the puddles.
+  for (let found = 0, tries = 0; found < 26 && tries < 400; tries++) {
+    const at = nearWall(60);
+    const light = lightAt(at, TILE);
+    if (light < 0.06) continue;
+    found += 1;
+    const size = between(random, 12, 28);
+    drawTurned(sheet, random, at, 0, size * 1.5, (inner, own) => {
+      paintMossCushion(inner, own, size, light);
+    });
+  }
+  for (const opening of OPENINGS.filter((one) => one.puddle)) {
+    const puddle = away(opening.center, 0.9, opening.radius * 0.35);
+    for (let index = 0; index < 6; index++) {
+      const at = away(puddle, random() * FULL, between(random, 70, 95));
+      const light = lightAt(at, TILE);
+      const size = between(random, 9, 18);
+      drawTurned(sheet, random, at, 0, size * 1.5, (inner, own) => {
+        paintMossCushion(inner, own, size, light);
+      });
+    }
   }
   // Mushrooms in the dark at the walls, ferns in the light.
   for (let found = 0, tries = 0; found < 12 && tries < 200; tries++) {
@@ -942,11 +999,6 @@ function paintThings(random: () => number): Painting {
         return;
     }
   });
-  for (let index = 0; index < 8; index++) {
-    drawTurned(sheet, random, nearWall(200), random() * FULL, 40, (inner, own) => {
-      paintSkin(inner, own);
-    });
-  }
   context.globalCompositeOperation = "destination-over";
   drawMoved(sheet, shadeOf(sheet, SHADE, 512, 1.5), { x: 4, y: 5 }, 0.6);
   context.globalCompositeOperation = "source-over";
@@ -1148,7 +1200,7 @@ const FLOOR_SPEED = 24;
 export const CAVE_ART: SceneArt = {
   ground: { paint: paintFloor, speed: FLOOR_SPEED },
   plants: { paint: paintThings, speed: FLOOR_SPEED },
-  workers: null,
+  workers: spidersOf,
   near: paintNear,
   blur: paintBlur,
   haze: new Color(0.015, 0.022, 0.022),

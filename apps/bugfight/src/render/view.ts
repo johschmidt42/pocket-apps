@@ -68,6 +68,11 @@ export type View = {
   setScene: (scene: SceneName) => void;
   /** Gives Seven another color of his back. */
   setSevenColor: (color: SevenColor) => void;
+  /**
+   * Shows only the background of the scene from now on: no figure, no shot and no effect. For pictures of a location
+   * (the address option `?hide_ui=true`).
+   */
+  hideFigures: () => void;
   dispose: () => void;
 };
 
@@ -420,17 +425,26 @@ function createView(container: HTMLElement, scene: SceneName): View {
 
   stage.scene.add(lights.object);
   for (const name of SCENE_ORDER) stage.scene.add(layers[name].object);
+  let figures = true;
 
   return {
     canvas: stage.canvas,
     update(state, moment) {
       for (const name of UPDATE_ORDER) layers[name].update(state, moment);
+      // Some layers show or hide their object in each update: hide them after it.
+      if (figures) return;
+      for (const name of SCENE_ORDER) {
+        if (name !== "background") layers[name].object.visible = false;
+      }
     },
     draw: stage.render,
     reset() {
       for (const name of UPDATE_ORDER) layers[name].reset?.();
     },
     setSevenColor: player.setColor,
+    hideFigures() {
+      figures = false;
+    },
     setScene(next) {
       if (next === shown) return;
       shown = next;

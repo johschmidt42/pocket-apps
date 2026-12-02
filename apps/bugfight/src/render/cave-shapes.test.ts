@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   CAVE_TILE,
+  caveSpiders,
   caveWebs,
   DAYLIGHT,
   FERN,
@@ -12,16 +13,19 @@ import {
   PREY,
   SHELL,
   SILK,
-  SKIN,
+  SPIDER_SHINE,
+  SPIDER_TONE,
   STONE_TONES,
   wallFoot,
   WATER,
+  wanderLoop,
   webThreads,
   WING_CASE,
   type Web,
 } from "./cave-shapes.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import { looksGolden, looksPink, type Point } from "./paint-shapes.ts";
+import { placeWorkers } from "./workers.ts";
 
 const far = (from: Point, to: Point) => Math.hypot(to.x - from.x, to.y - from.y);
 const tile = CAVE_TILE;
@@ -34,7 +38,6 @@ describe("the colors of the cave", () => {
       ...LEAF_TONES,
       SILK,
       PREY,
-      SKIN,
       DAYLIGHT,
       WATER,
       ...MUSHROOM_TONES,
@@ -161,5 +164,46 @@ describe("the webs", () => {
     for (const web of webs.filter((one) => one.kind === "sheet")) {
       expect(Math.abs(web.hub.x - 800)).toBeGreaterThan(200);
     }
+  });
+});
+
+describe("the small spiders", () => {
+  const phase = { left: 0.6, right: 2.4 };
+
+  it("are dark gray brown, not red and not black, with a dull light", () => {
+    for (const tone of [SPIDER_TONE, SPIDER_SHINE]) {
+      expect(looksPink(tone)).toBe(false);
+      expect(looksGolden(tone)).toBe(false);
+      expect(tone.saturation).toBeLessThanOrEqual(20);
+    }
+    expect(SPIDER_TONE.lightness).toBeGreaterThan(10);
+  });
+
+  it("wander on a closed loop around a place", () => {
+    const center = { x: 500, y: 500 };
+    const loop = wanderLoop(cosmeticRandom(8), center, 100, 7);
+    expect(far(loop[0]!, loop.at(-1)!)).toBeLessThan(2);
+    for (const point of loop) expect(far(center, point)).toBeLessThan(120);
+  });
+
+  it("walk alone, in dashes, each on its own loop, most of them near the walls", () => {
+    const trails = caveSpiders(cosmeticRandom(9), tile, phase);
+    expect(trails).toHaveLength(14);
+    const walkers = placeWorkers(cosmeticRandom(10), trails);
+    expect(walkers).toHaveLength(trails.length);
+    let nearWalls = 0;
+    trails.forEach((trail, index) => {
+      expect(walkers[index]!.trail).toBe(index);
+      expect(trail.walker).toBe("spider");
+      expect(trail.gait).not.toBeNull();
+      expect(trail.gait!.pause).toBeGreaterThan(trail.gait!.run);
+      expect(trail.holes).toEqual([]);
+      const xs = trail.loop.map((point) => point.x);
+      expect(Math.min(...xs)).toBeGreaterThan(40);
+      expect(Math.max(...xs)).toBeLessThan(1560);
+      const middle = xs.reduce((sum, x) => sum + x, 0) / xs.length;
+      if (Math.abs(middle - 800) > 300) nearWalls += 1;
+    });
+    expect(nearWalls).toBeGreaterThan(trails.length / 2);
   });
 });

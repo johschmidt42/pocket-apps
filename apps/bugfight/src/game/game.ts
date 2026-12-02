@@ -236,6 +236,11 @@ export type GameOptions = {
   special?: SpecialWeapon;
   /** The pattern of the block in each game, in place of the pattern of the order (`BLOCK_PATTERNS`). */
   pattern?: Partial<BlockPattern>;
+  /**
+   * Show only the location (`?hide_ui=true`): no screens, menus and cockpit on top, and no figures, shots or effects in
+   * the picture. For screenshots of a location.
+   */
+  hideUi?: boolean;
 };
 
 /** The debug panel gets new numbers after this time. */
@@ -298,6 +303,7 @@ export function readOptions(search: string): GameOptions {
   const flights = numberOf(query, "flights");
   if (flights !== undefined) pattern.flights = flights;
   if (Object.keys(pattern).length > 0) options.pattern = pattern;
+  if (query.get("hide_ui") === "true") options.hideUi = true;
   return options;
 }
 
@@ -321,6 +327,7 @@ export function createGame(
   /** The browser does not keep it: the color lasts until the page loads again. */
   let sevenColor: SevenColor = DEFAULT_SEVEN_COLOR;
   const view = createView(container, scene);
+  if (options.hideUi === true) view.hideFigures();
   /** Each game has another seed. Thus the ants spit at other moments. */
   let games = 1;
   let round: Round = roundOf(options.enemies ?? "ants");

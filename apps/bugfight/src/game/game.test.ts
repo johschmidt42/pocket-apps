@@ -26,6 +26,7 @@ function setup(options: GameOptions = {}) {
     reset: vi.fn<() => void>(),
     setScene: vi.fn<View["setScene"]>(),
     setSevenColor: vi.fn<View["setSevenColor"]>(),
+    hideFigures: vi.fn<View["hideFigures"]>(),
     dispose: vi.fn<() => void>(),
   } satisfies View;
   // jsdom has no layout. The picture of the field is 800 x 450 pixels at the top left of the window.
@@ -85,6 +86,8 @@ describe("the options in the address", () => {
     expect(readOptions("?scene=antnest")).toMatchObject({ scene: "antnest" });
     expect(readOptions("?scene=picnic")).toMatchObject({ scene: "picnic" });
     expect(readOptions("?scene=cave")).toMatchObject({ scene: "cave" });
+    expect(readOptions("?hide_ui=true")).toMatchObject({ hideUi: true });
+    expect(readOptions("?hide_ui=false")).not.toHaveProperty("hideUi");
     expect(readOptions("?formation=ring&entry=loop&flights=2")).toMatchObject({
       pattern: { formation: "ring", entry: "loop", flights: 2 },
     });

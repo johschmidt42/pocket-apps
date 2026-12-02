@@ -1,6 +1,6 @@
 import { FIELD } from "../sim/field.ts";
 import { away, between, FULL, type Point, type Tone } from "./paint-shapes.ts";
-import { wrap } from "./workers.ts";
+import { evenLoop, smoothPath, wrap, type Trail } from "./workers.ts";
 
 /**
  * The math of the painted cave only: the pools of daylight on the floor, the foot of the rock walls, the webs of the
@@ -37,12 +37,11 @@ export const LEAF_TONES: Tone[] = [
 ];
 
 /**
- * The colors of the work of the spiders: the silk (always with a low opacity), the prey that is wrapped in silk, and
- * the pale skins that the spiders shed. None of them is cream white like the seeds of Seven.
+ * The colors of the work of the spiders: the silk (always with a low opacity), and the prey that is wrapped in silk.
+ * Neither is cream white like the seeds of Seven.
  */
 export const SILK: Tone = { hue: 200, saturation: 10, lightness: 72 };
 export const PREY: Tone = { hue: 205, saturation: 6, lightness: 50 };
-export const SKIN: Tone = { hue: 34, saturation: 16, lightness: 42 };
 
 /** The daylight on the floor: a cool, pale green, as light that comes through leaves. Always with a low opacity. */
 export const DAYLIGHT: Tone = { hue: 84, saturation: 28, lightness: 64 };
@@ -236,4 +235,64 @@ export function caveWebs(random: () => number, tile: number, phase: WallPhase): 
     });
   }
   return webs;
+}
+
+/**
+ * The colors of a small spider: a gray brown that is lighter than the floor (else it does not show on the dark gravel),
+ * and the dull light on its top. Not red and not black.
+ */
+export const SPIDER_TONE: Tone = { hue: 26, saturation: 20, lightness: 27 };
+export const SPIDER_SHINE: Tone = { hue: 32, saturation: 18, lightness: 50 };
+
+/**
+ * A closed way that a spider wanders on: a soft loop through `corners` random places around `center`, each between
+ * 0.4 and 1 times `reach` from it. The points are about 1 field unit apart.
+ */
+export function wanderLoop(
+  random: () => number,
+  center: Point,
+  reach: number,
+  corners: number,
+): Point[] {
+  const start = random() * FULL;
+  const places = Array.from({ length: corners }, (_, index) =>
+    away(
+      center,
+      start + ((index + between(random, -0.3, 0.3)) / corners) * FULL,
+      reach * between(random, 0.4, 1),
+    ),
+  );
+  return evenLoop(smoothPath([...places, ...places.slice(0, 1)], 12), 1);
+}
+
+/**
+ * The small spiders of the cave. Each one walks alone, on its own loop: most of them near the walls, some over the
+ * open floor. They run in short dashes and stand still between them, as spiders do.
+ */
+export function caveSpiders(random: () => number, tile: number, phase: WallPhase): Trail[] {
+  return Array.from({ length: 14 }, (_, index) => {
+    const y = ((index + random()) * tile) / 14;
+    const open = index % 3 === 2;
+    const right = random() < 0.5;
+    const inset = between(random, 60, 220);
+    const foot = footX(y, right, tile, phase);
+    const center = open
+      ? { x: between(random, 460, FIELD.width - 460), y }
+      : { x: right ? foot - inset : foot + inset, y };
+    const loop = wanderLoop(random, center, between(random, 50, 140), 7);
+    return {
+      loop,
+      holes: [],
+      drop: 0,
+      load: null,
+      carried: "out",
+      carriers: 0,
+      speed: between(random, 45, 80),
+      opacity: 1,
+      // One spider on the loop: the next one would be a whole loop away.
+      spacing: { least: loop.length - 1, most: loop.length },
+      walker: "spider",
+      gait: { run: between(random, 0.25, 0.8), pause: between(random, 1.2, 4.5) },
+    };
+  });
 }

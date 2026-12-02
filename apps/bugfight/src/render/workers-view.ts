@@ -13,7 +13,8 @@ import {
   Vector3,
 } from "three";
 import { FIELD } from "../sim/field.ts";
-import { context2d, fill, stroke, traceOval } from "./paint-canvas.ts";
+import { SPIDER_SHINE, SPIDER_TONE } from "./cave-shapes.ts";
+import { context2d, fill, glow, stroke, traceOval } from "./paint-canvas.ts";
 import { hsl, toneColor, type Point } from "./paint-shapes.ts";
 import { LAYER } from "./stage.ts";
 import {
@@ -23,11 +24,13 @@ import {
   WORKER_TONE,
   workerAt,
   type Load,
+  type WorkerPose,
   type Workers,
 } from "./workers.ts";
 
 /**
- * The small worker ants that walk in thin lines on the floor of the ant nest, all in one mesh (one draw call). They are
+ * The small walkers on the floor of a scene, all in one mesh (one draw call): the worker ants that walk in thin lines
+ * (the ant nest, the picnic), and the small spiders that run alone (the cave). They are
  * in front of the floor and of the things on it, and behind the walls, the haze and all figures and shots. They move
  * with the floor: they stay on their trails.
  */
@@ -40,14 +43,18 @@ export type WorkersView = {
 
 /** The side of the square of one worker, in field units. Its body (head to the end of the gaster) is half of it. */
 export const WORKER_SIZE = 16;
+/** The side of the square of one small spider, in field units: its legs reach to the edges, its body is a third of it. */
+export const SPIDER_SIZE = 30;
 
 /** The number of pixels of one picture of a worker: square. */
 const CELL = 64;
 /**
- * The pictures of a worker: two steps of its legs, each with no load, a grain and brood. The sheet is a power of two
- * wide: 8 pictures, two of them empty.
+ * The pictures of the walkers: two steps of the legs of a worker, each with no load, a grain and brood, and then two
+ * steps of the legs of a small spider. The sheet is a power of two wide: 8 pictures.
  */
 const SHEET_CELLS = 8;
+/** The first picture of the spider in the sheet. */
+const SPIDER_CELL = 6;
 
 /** The order of the loads in the sheet: no load first. */
 const LOADS: (Load | null)[] = [null, "grain", "brood"];
@@ -195,6 +202,104 @@ function paintWorker(
   context.restore();
 }
 
+/**
+ * The legs of one side of a small spider, as lines from its front body through the knee to the foot, in pixels of a
+ * picture. The head points up. The first two legs reach forward, the last two back. `step` moves one group of four
+ * legs forward and the other group back: the first and the third leg of one side go with the second and the fourth
+ * leg of the other side.
+ */
+function spiderLegs(side: number, step: number): { root: Point; knee: Point; foot: Point }[] {
+  const group = (leg: number) => (leg % 2 === 0) === side < 0;
+  const swing = (leg: number) => (group(leg) ? -3 : 3) * (step === 0 ? 1 : -1);
+  const legs = [
+    { root: { x: 3, y: 22 }, knee: { x: 12, y: 15 }, foot: { x: 15, y: 6.5 } },
+    { root: { x: 3.5, y: 24 }, knee: { x: 15, y: 19 }, foot: { x: 25, y: 12 } },
+    { root: { x: 3.5, y: 27 }, knee: { x: 15, y: 31 }, foot: { x: 25, y: 39 } },
+    { root: { x: 3, y: 29 }, knee: { x: 12, y: 38 }, foot: { x: 16, y: 53 } },
+  ];
+  return legs.map(({ root, knee, foot }, leg) => ({
+    root: { x: 32 + side * root.x, y: root.y },
+    knee: { x: 32 + side * knee.x, y: knee.y + swing(leg) * 0.6 },
+    foot: { x: 32 + side * foot.x, y: foot.y + swing(leg) },
+  }));
+}
+
+/**
+ * Paints one small spider into its picture, with its head up. It has volume: a soft shade under it, legs with a thick
+ * upper part and a thin lower part, a light line on each upper part and a light knee, a front body and a round back
+ * body that are lit at their top left and dark at their bottom right, a pale pattern on the back body, and small
+ * shining eyes.
+ */
+function paintSpider(context: CanvasRenderingContext2D, left: number, step: number): void {
+  context.save();
+  context.translate(left, 0);
+  const body = toneColor(SPIDER_TONE, 0);
+  context.filter = "blur(2px)";
+  fill(context, hsl(190, 30, 3, 0.5), () => {
+    traceOval(context, { x: 34, y: 35 }, 8, 13, 0, 0);
+  });
+  context.filter = "none";
+  const legs = [...spiderLegs(1, step), ...spiderLegs(-1, step)];
+  stroke(context, body, 3.4, () => {
+    for (const { root, knee } of legs) {
+      context.moveTo(root.x, root.y);
+      context.lineTo(knee.x, knee.y);
+    }
+  });
+  stroke(context, body, 2.4, () => {
+    for (const { knee, foot } of legs) {
+      context.moveTo(knee.x, knee.y);
+      context.lineTo(foot.x, foot.y);
+    }
+  });
+  stroke(context, toneColor(SPIDER_SHINE, 0, 0.55), 0.8, () => {
+    for (const { root, knee } of legs) {
+      context.moveTo(root.x - 0.5, root.y - 0.7);
+      context.lineTo(knee.x - 0.5, knee.y - 0.7);
+    }
+  });
+  fill(context, toneColor(SPIDER_SHINE, -4, 0.8), () => {
+    for (const { knee } of legs) traceOval(context, knee, 1.3, 1.3, 0, 0);
+  });
+  // The palps at the front.
+  stroke(context, body, 1.4, () => {
+    context.moveTo(30.5, 20);
+    context.lineTo(29.5, 16);
+    context.moveTo(33.5, 20);
+    context.lineTo(34.5, 16);
+  });
+  const lit = (center: Point, radiusX: number, radiusY: number) =>
+    glow(context, { x: center.x - radiusX * 0.4, y: center.y - radiusY * 0.45 }, 0, radiusY * 1.9, [
+      toneColor(SPIDER_SHINE, 0),
+      toneColor(SPIDER_TONE, 2),
+      toneColor(SPIDER_TONE, -8),
+    ]);
+  const front = { x: 32, y: 25 };
+  fill(context, lit(front, 5.2, 6), () => {
+    traceOval(context, front, 5.2, 6, 0, 0);
+  });
+  const back = { x: 32, y: 40.5 };
+  fill(context, lit(back, 7.5, 9.5), () => {
+    traceOval(context, back, 7.5, 9.5, 0, 0);
+  });
+  // The pale pattern on the back body: a band of small arrows along its middle.
+  stroke(context, toneColor(SPIDER_SHINE, 4, 0.45), 1.1, () => {
+    for (const y of [37, 41, 45]) {
+      context.moveTo(28.5 + (y - 37) * 0.35, y - 2);
+      context.lineTo(32, y);
+      context.lineTo(35.5 - (y - 37) * 0.35, y - 2);
+    }
+  });
+  fill(context, hsl(30, 20, 80, 0.5), () => {
+    traceOval(context, { x: 29.5, y: 36 }, 1.8, 1.3, -0.6, 0);
+  });
+  fill(context, hsl(200, 20, 82, 0.85), () => {
+    traceOval(context, { x: 30.6, y: 20.5 }, 0.9, 0.9, 0, 0);
+    traceOval(context, { x: 33.4, y: 20.5 }, 0.9, 0.9, 0, 0);
+  });
+  context.restore();
+}
+
 /** Paints the sheet of all pictures of a worker. */
 function workerSheet(): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
@@ -204,12 +309,18 @@ function workerSheet(): HTMLCanvasElement {
   LOADS.forEach((load, loadIndex) => {
     for (const step of [0, 1]) paintWorker(context, (loadIndex * 2 + step) * CELL, step, load);
   });
+  for (const step of [0, 1]) paintSpider(context, (SPIDER_CELL + step) * CELL, step);
   return canvas;
 }
 
-/** The picture of a worker in the sheet. */
-function cellOf(load: Load | null, step: number): number {
-  return LOADS.indexOf(load) * 2 + step;
+/** The picture of a walker in the sheet. */
+function cellOf(pose: WorkerPose): number {
+  switch (pose.walker) {
+    case "ant":
+      return LOADS.indexOf(pose.load) * 2 + pose.step;
+    case "spider":
+      return SPIDER_CELL + pose.step;
+  }
 }
 
 /** Makes the mesh of the workers. `speed` is the speed of the floor, in field units per second. */
@@ -248,8 +359,8 @@ export function createWorkersView(workers: Workers, speed: number): WorkersView 
   const zAxis = new Vector3(0, 0, 1);
   const place = new Vector3();
   const scale = new Vector3();
-  /** Workers out of the field by more than this are not drawn. */
-  const margin = WORKER_SIZE;
+  /** Walkers out of the field by more than this are not drawn. */
+  const margin = Math.max(WORKER_SIZE, SPIDER_SIZE);
 
   return {
     object: mesh,
@@ -264,10 +375,11 @@ export function createWorkersView(workers: Workers, speed: number): WorkersView 
         place.set(at.x, at.y, 0);
         // The floor has its y down and the field has its y up. The head of the picture points up in the field.
         turn.setFromAxisAngle(zAxis, -pose.angle - Math.PI / 2);
-        scale.set(WORKER_SIZE * pose.size, WORKER_SIZE * pose.size, 1);
+        const size = (pose.walker === "spider" ? SPIDER_SIZE : WORKER_SIZE) * pose.size;
+        scale.set(size, size, 1);
         matrix.compose(place, turn, scale);
         mesh.setMatrixAt(count, matrix);
-        cells.setX(count, cellOf(pose.load, pose.step));
+        cells.setX(count, cellOf(pose));
         opacities.setX(count, pose.opacity);
         count += 1;
       }

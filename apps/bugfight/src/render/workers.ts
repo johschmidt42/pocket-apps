@@ -13,6 +13,18 @@ import { between, FULL, type Point, type Tone } from "./paint-shapes.ts";
 export type Load = "grain" | "brood";
 
 /**
+ * Who walks on a trail: a worker ant (the ant nest, the picnic), or a small spider (the cave). A spider walks alone:
+ * its trail has one walker.
+ */
+export type Walker = "ant" | "spider";
+
+/**
+ * How a walker moves. `null`: at a steady speed, as the ants. Else in dashes, as a spider: it runs for `run` seconds,
+ * then it stands still for `pause` seconds, and so on.
+ */
+export type Gait = { run: number; pause: number } | null;
+
+/**
  * A trail of workers: a closed loop of two lanes. On the first lane, the workers walk from a hole (a tunnel) to the far
  * end of the trail. There they turn, and they walk back to the hole on the second lane.
  */
@@ -32,8 +44,10 @@ export type Trail = {
   carried: "out" | "back";
   /** The share of the workers that carry a load, from 0 to 1. */
   carriers: number;
-  /** How fast the workers walk on the floor, in field units per second. */
+  /** How fast the workers walk on the floor, in field units per second (while they run, for a gait in dashes). */
   speed: number;
+  walker: Walker;
+  gait: Gait;
   /** How strongly the workers show, from 0 to 1: the workers on the trail across the middle are faint. */
   opacity: number;
   /** The distance from one worker to the next along the loop, in field units: a random value in this range. */
@@ -66,6 +80,7 @@ export type WorkerPose = {
   step: number;
   /** How strongly it shows, from 0 to 1: the opacity of its trail. */
   opacity: number;
+  walker: Walker;
 };
 
 /**
@@ -237,11 +252,25 @@ function smooth(value: number): number {
   return part * part * (3 - 2 * part);
 }
 
+/**
+ * The way that a walker went in `time` seconds, in field units. With a gait in dashes, it runs and stands still in
+ * turns. `phase` (0 to 1) shifts the turns: two spiders do not run at the same time.
+ */
+export function wayAt(trail: Trail, time: number, phase: number): number {
+  const { gait, speed } = trail;
+  if (gait === null) return time * speed;
+  const cycle = gait.run + gait.pause;
+  const shifted = time + phase * cycle;
+  const done = Math.floor(shifted / cycle);
+  const now = shifted - done * cycle;
+  return (done * gait.run + Math.min(now, gait.run)) * speed;
+}
+
 /** A worker at the time `time` (in seconds): its place on the floor, its direction, its size, its load and its step. */
 export function workerAt(trail: Trail, worker: Worker, time: number): WorkerPose {
   const { loop } = trail;
   const length = loop.length;
-  const walked = worker.start + time * trail.speed;
+  const walked = worker.start + wayAt(trail, time, worker.phase);
   const along = wrap(walked, length);
   const index = Math.floor(along);
   const part = along - index;
@@ -270,6 +299,7 @@ export function workerAt(trail: Trail, worker: Worker, time: number): WorkerPose
     load: worker.carries && share < trail.drop === (trail.carried === "out") ? trail.load : null,
     step: wrap(Math.floor(walked / STEP), 2),
     opacity: trail.opacity,
+    walker: trail.walker,
   };
 }
 

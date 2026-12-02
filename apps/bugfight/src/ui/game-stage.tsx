@@ -19,6 +19,8 @@ export function GameStage({ viewFactory }: { viewFactory: ViewFactory }) {
   const [game, setGame] = useState<Game | null>(null);
   const fullscreen = useFullscreen();
   const [language, setLanguage] = useState(() => readSavedLanguage(DEFAULT_LANGUAGE));
+  // With `?hide_ui=true`, the field shows only the location: no screens, menus and cockpit on top.
+  const [hideUi] = useState(() => readOptions(window.location.search).hideUi === true);
   const texts = TEXTS[language];
 
   function changeLanguage(next: Language): void {
@@ -69,7 +71,7 @@ export function GameStage({ viewFactory }: { viewFactory: ViewFactory }) {
           ref={container}
           className="size-full data-[screen=playing]:cursor-none [&_canvas]:block"
         />
-        {game !== null && (
+        {game !== null && !hideUi && (
           <TextsContext value={texts}>
             <Overlay
               game={game}

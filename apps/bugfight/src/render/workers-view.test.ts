@@ -17,6 +17,7 @@ function fakeCanvas() {
     ellipse: vi.fn(),
     fill: vi.fn(),
     stroke: vi.fn(),
+    createRadialGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
     filter: "none",
   };
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation((() => context) as never);
@@ -37,6 +38,8 @@ function testWorkers(): Workers {
     carriers: 1,
     load: "brood" as const,
     carried: "out" as const,
+    walker: "ant" as const,
+    gait: null,
   };
   const inField = trailAlong(
     [
@@ -86,8 +89,9 @@ describe("the walking workers", () => {
     const material = view.object.material as ShaderMaterial;
     const texture = material.uniforms.map!.value as Texture;
     expect(texture.generateMipmaps).toBe(true);
-    // The sheet has the legs in two steps, each with no load, a grain and brood, and a shade under each worker.
-    expect(context.translate).toHaveBeenCalledTimes(6);
+    // The sheet has the legs of a worker in two steps, each with no load, a grain and brood, and the legs of a small
+    // spider in two steps: 8 pictures, with a shade under each walker.
+    expect(context.translate).toHaveBeenCalledTimes(8);
     expect(context.filter).toBe("none");
     view.dispose();
   });

@@ -497,6 +497,8 @@ export function picnicTrails(random: () => number, things: Thing[], tile: number
           carriers: 0.5,
           load: "grain",
           carried: "back",
+          walker: "ant",
+          gait: null,
         }),
       );
     }

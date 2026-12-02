@@ -18,6 +18,7 @@ function fakeFactory(supported = true) {
       reset: vi.fn<View["reset"]>(),
       setScene: vi.fn<View["setScene"]>(),
       setSevenColor: vi.fn<View["setSevenColor"]>(),
+      hideFigures: vi.fn<View["hideFigures"]>(),
       dispose: vi.fn<View["dispose"]>(),
     } satisfies View;
   }
@@ -302,6 +303,19 @@ describe("bugfight", () => {
     expect(await screen.findByRole("heading", { name: "Settings" })).toBeVisible();
     await user.keyboard("{Escape}");
     expect(await screen.findByRole("button", { name: "Start" })).toBeVisible();
+  });
+
+  it("shows only the location with ?hide_ui=true: no title, no menus, no figures", async () => {
+    window.history.replaceState(null, "", "?hide_ui=true&scene=cave");
+    onTestFinished(() => {
+      window.history.replaceState(null, "", "/");
+    });
+    const { views } = setup();
+    await waitFor(() => {
+      expect(views.at(-1)?.hideFigures).toHaveBeenCalled();
+    });
+    expect(screen.queryByRole("button", { name: "Start" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Settings" })).not.toBeInTheDocument();
   });
 
   it("lets the player build the round on the setup screen", async () => {

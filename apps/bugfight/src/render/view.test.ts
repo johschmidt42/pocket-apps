@@ -346,6 +346,15 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
+  it("shows only the background after hideFigures: no figure, no shot and no effect", () => {
+    const { view, scene } = createView();
+    view.hideFigures();
+    view.update(createState(), { seconds: 1, alpha: 1, events: [], hitAreas: false });
+    expect(scene.getObjectByName("player")?.visible ?? false).toBe(false);
+    for (const layer of sceneLayers(scene)) expect(layer.visible).toBe(true);
+    view.dispose();
+  });
+
   it("moves the four layers of the cave down: the stones and the webs move with the floor", () => {
     fakeCanvas();
     const { view, scene } = createView("cave");
@@ -358,7 +367,9 @@ describe("the picture of the game", () => {
     expect(things).toBeCloseTo(floor!, 6);
     expect(near).toBeCloseTo(170, 6);
     expect(blur).toBeCloseTo(380, 6);
-    expect(scene.getObjectByName("workers")).toBeUndefined();
+    // The small spiders run alone over the floor, in front of the things on it.
+    const spiders = scene.getObjectByName("workers") as InstancedMesh;
+    expect(spiders.position.z).toBeGreaterThan(layers[1]!.position.z);
     view.dispose();
   });
 
