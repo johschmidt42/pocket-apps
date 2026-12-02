@@ -102,6 +102,7 @@ const ENGLISH = {
     earwigs: "Earwigs",
     beetles: "Rhino Beetles",
     chafers: "Rose Chafers",
+    guards: "Guard Ants",
     bombardiers: "Bombardiers",
     mortars: "Mortar Beetles",
     stinkbugs: "Stink Bugs",
@@ -162,6 +163,7 @@ const ENGLISH = {
     earwig: "Earwig",
     beetle: "Rhino Beetle",
     chafer: "Rose Chafer",
+    guard: "Guard Ant",
     bombardier: "Bombardier Beetle",
     mortar: "Mortar Beetle",
     stinkbug: "Stink Bug",
@@ -211,6 +213,8 @@ const ENGLISH = {
       "Three plates of armor. Without them it gets angry: its back glows red, and it thrusts three times.",
     chafer:
       "Its shining green shell is a mirror: the beam of the burning glass glances off it. Under it, watch out: it folds its wings and drops like a stone.",
+    guard:
+      "A flying ant in armor: most of each hit glances off. It curls up into a ball, glints, and bounces through the field. As a ball nothing hurts it. Then it is dazed: shoot it now.",
     bombardier: "Turns its back to Seven and shoots a fan of three hot drops, with a bang.",
     mortar:
       "An iron barrel on its back. It lobs a hot bubble high to the place where you were. A ring on the ground shows it: there, the bubble bursts into a ring of drops.",
@@ -277,6 +281,9 @@ const ENGLISH = {
     swell: "Swell",
     burst: "Acid ring",
     stuck: "Dizzy",
+    curl: "Curl up",
+    roll: "Roll",
+    dazed: "Dazed",
     recoil: "Bang",
     charge: "Pump up",
     release: "Stink bomb",
@@ -427,6 +434,7 @@ const GERMAN: Texts = {
     earwigs: "Ohrwürmer",
     beetles: "Nashornkäfer",
     chafers: "Rosenkäfer",
+    guards: "Wächterameisen",
     bombardiers: "Bombardierkäfer",
     mortars: "Mörserkäfer",
     stinkbugs: "Stinkwanzen",
@@ -482,6 +490,7 @@ const GERMAN: Texts = {
     earwig: "Ohrwurm",
     beetle: "Nashornkäfer",
     chafer: "Rosenkäfer",
+    guard: "Wächterameise",
     bombardier: "Bombardierkäfer",
     mortar: "Mörserkäfer",
     stinkbug: "Stinkwanze",
@@ -531,6 +540,8 @@ const GERMAN: Texts = {
       "Drei Panzerplatten. Ohne sie wird er wütend: sein Rücken glüht rot, und er stößt dreimal zu.",
     chafer:
       "Sein glänzender grüner Panzer ist ein Spiegel: Der Strahl des Brennglases prallt ab. Pass auf, wenn du unter ihm bist: Er klappt die Flügel zu und fällt wie ein Stein.",
+    guard:
+      "Eine Flugameise mit Panzer: Die meisten Treffer prallen ab. Sie rollt sich zur Kugel ein, blitzt auf und prallt durch das Feld. Als Kugel ist sie unverwundbar. Danach ist sie benommen: Jetzt schieß.",
     bombardier:
       "Dreht Seven den Rücken zu und schießt mit einem Knall einen Fächer aus drei heißen Tropfen.",
     mortar:
@@ -597,6 +608,9 @@ const GERMAN: Texts = {
     swell: "Anschwellen",
     burst: "Säurering",
     stuck: "Benommen",
+    curl: "Einrollen",
+    roll: "Rollen",
+    dazed: "Benommen",
     recoil: "Knall",
     charge: "Aufpumpen",
     release: "Stinkbombe",

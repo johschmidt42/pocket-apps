@@ -516,6 +516,29 @@ export type Chafer = EnemyBase & {
   aimY: number;
 };
 
+/** A guard ant. See `GUARD` in `content/enemies.ts` and `sim/guards.ts`. */
+export type Guard = EnemyBase & {
+  kind: "guard";
+  /**
+   * - "waiting": over the field, before its start.
+   * - "entering": on the way from the top edge to its place in the row.
+   * - "floating": at its place.
+   * - "curling": at its place, it curls up into a ball and glints. Nothing hurts it.
+   * - "rolling": as a ball, it bounces through the field. Nothing hurts it.
+   * - "dazed": it uncurls where its roll ended. Its armor is open, and its body does not hurt Seven.
+   * - "returning": on the way back to its place.
+   */
+  state: "waiting" | "entering" | "floating" | "curling" | "rolling" | "dazed" | "returning";
+  /** Its place in the row, from 0 at the left. */
+  slot: number;
+  /** Its speed as a ball, in field units per second. */
+  speedX: number;
+  speedY: number;
+  /** On its way back, it flies from here to its place. */
+  fromX: number;
+  fromY: number;
+};
+
 /** A bombardier beetle. It shoots a fan of hot drops from the tip of its back part. */
 export type Bombardier = EnemyBase & {
   kind: "bombardier";
@@ -982,6 +1005,7 @@ export type Enemy =
   | Earwig
   | Beetle
   | Chafer
+  | Guard
   | Bombardier
   | Mortar
   | Stinkbug
@@ -1019,6 +1043,8 @@ export type Attacks = {
   glowworm: RowAttack;
   /** After `ticks`, the next rose chafer over Seven drops. */
   chafer: Countdown;
+  /** After `ticks`, the next guard ant curls up into a ball. */
+  guard: Countdown;
   /** After `ticks`, a stink bug lobs the next stink bomb. */
   stinkbug: Countdown;
   /** After `ticks`, the wasp that rested longest in the swarm buzzes. */

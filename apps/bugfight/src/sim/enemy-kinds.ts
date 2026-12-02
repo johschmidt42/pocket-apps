@@ -1,5 +1,20 @@
 import type { Circle } from "./enemy-helpers.ts";
-import { BEARER, BEETLE, CATERPILLAR, HORNET, type EnemyKindName } from "../content/enemies.ts";
+import {
+  BEARER,
+  BEETLE,
+  CATERPILLAR,
+  GUARD,
+  HORNET,
+  type EnemyKindName,
+} from "../content/enemies.ts";
+import {
+  addGuards,
+  firstGuardAttack,
+  guardDamage,
+  isBall,
+  moveGuard,
+  startGuardAttacks,
+} from "./guards.ts";
 import type { GroupOf } from "../content/waves.ts";
 import { addAnts, moveAnt } from "./ants.ts";
 import { addFireAnts, alarmNeighbors, moveFireAnt } from "./fireants.ts";
@@ -242,6 +257,9 @@ const PLAIN = {
   botKeep: null,
 };
 
+/** The bot keeps this much more than the radius of a ball of a guard ant from it. */
+const GUARD_KEEP = 140;
+
 /** The bot keeps this distance to the circle of the burst of a caterpillar. */
 const BLAST_MARGIN = 40;
 /** The bot keeps this distance to a beetle that is stuck or climbs back. */
@@ -431,6 +449,24 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     },
     mirrorsBeam: true,
     botWeapon: () => "notLens",
+  },
+  // The guard ant floats in a row as the rose chafer does. Its attack is the armored ball (see `guards.ts`).
+  guard: {
+    ...PLAIN,
+    add: addGuards,
+    move: moveGuard,
+    startAttacks: startGuardAttacks,
+    // Its armor takes most of a hit, with sparks. As a ball, nothing hurts it; dazed, its armor is open.
+    damage: (guard, _by, damage) => guardDamage(guard, damage),
+    sparks: (guard) => guard.state !== "dazed",
+    gasProof: isBall,
+    silkProof: isBall,
+    // Dazed, it floats limp: its body does not hurt Seven.
+    harmless: (guard) => guard.state === "dazed",
+    // The bot does not aim at a ball: it keeps away from it.
+    botIgnores: isBall,
+    botKeep: (guard) => (isBall(guard) ? GUARD.ballRadius + GUARD_KEEP : null),
+    botWeapon: () => "own",
   },
   bombardier: {
     ...PLAIN,
@@ -647,6 +683,7 @@ export function firstAttacks(): Attacks {
     beetle: firstBeetleAttack(),
     bombardier: firstBombardierAttack(),
     chafer: firstChaferAttack(),
+    guard: firstGuardAttack(),
     stinkbug: firstStinkbugAttack(),
     wasp: firstWaspAttack(),
     hornet: firstHornetAttack(),

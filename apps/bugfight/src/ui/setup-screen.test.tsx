@@ -69,6 +69,7 @@ const ENEMIES = [
   "Carpenter Ants",
   "Fire Ants",
   "Leafcutter Ants",
+  "Guard Ants",
   "Mosquitoes",
   "Malaria Mosquitoes",
   "Fireflies",

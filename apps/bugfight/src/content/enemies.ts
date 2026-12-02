@@ -18,6 +18,7 @@ export const ENEMY_KINDS = [
   "earwig",
   "beetle",
   "chafer",
+  "guard",
   "bombardier",
   "mortar",
   "stinkbug",
@@ -210,6 +211,53 @@ export const CHAFER = {
   gravity: 1500,
   /** The way from the top edge back to its place. */
   returnSeconds: 1.3,
+};
+
+/** The guard ants of a wave. They float in a loose row near the top of the field, as the rose chafers do. */
+export type GuardGroup = {
+  count: number;
+  /** The height of the row. */
+  top: number;
+};
+
+/**
+ * The guard ant ("Wächterameise"): a flying ant in armor, as the carriers of the queen of the ants (`BEARER`). The user
+ * wanted it as a kind of enemy of its own, with an attack that no other ant has. Its armor takes most of the force of
+ * a hit, with sparks. Its attack is the armored ball (the user chose it of four ideas): it curls up into a ball and
+ * glints (a warning), then it bounces through the field as a pinball, off the edges. As a ball, nothing hurts it. Then
+ * it uncurls, dazed: for a moment its armor is open, and a hit does its full damage. Then it flies back to its place.
+ * All lengths are in field units, all times in seconds.
+ */
+export const GUARD = {
+  radius: 24,
+  /** With its armor, about 15 cherry stones at level 1. Open, 5. */
+  hitPoints: 40,
+  /** The part of the damage of a hit that its armor lets through. */
+  armor: 0.35,
+  /** The part of the width of the field that the row uses. */
+  rowWidth: 0.8,
+  /** It floats in its place: this far up and down, and to the sides, each one in its own rhythm. */
+  floatX: 25,
+  floatY: 14,
+  /** It flies in from the top edge to its place in this time. The guards start one after the other. */
+  entrySeconds: 1.4,
+  entryGapSeconds: 0.3,
+  /** The first ball comes after this time. Then the guard nearest over Seven curls up each `attackEverySeconds`. */
+  firstAttackSeconds: 2.5,
+  attackEverySeconds: 2.6,
+  /** At most this many guards curl up or roll at the same time. */
+  mostRolling: 2,
+  /** It curls up and glints for this time (a warning). Then it rolls at Seven. */
+  curlSeconds: 0.8,
+  /** It rolls for this time, at this speed, and bounces off the edges of the field. */
+  rollSeconds: 3,
+  rollSpeed: 520,
+  /** As a ball, its body is a circle of this radius: it bounces off the edges with it. */
+  ballRadius: 26,
+  /** After its roll, it is dazed for this time: its armor is open. */
+  dazedSeconds: 1.3,
+  /** Then it flies back to its place in this time. */
+  returnSeconds: 1.2,
 };
 
 /** The squads of mosquitoes in a wave. They come in from the top edge and float in their squads. */
@@ -1503,6 +1551,7 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   earwig: EARWIG,
   beetle: BEETLE,
   chafer: CHAFER,
+  guard: GUARD,
   bombardier: BOMBARDIER,
   mortar: MORTAR,
   stinkbug: STINKBUG,

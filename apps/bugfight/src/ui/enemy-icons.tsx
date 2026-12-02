@@ -121,6 +121,29 @@ function antIcon(colors: AntColors, marks: ReactNode = null): ReactNode {
 /** The flying ant: rust red. */
 const ant = antIcon({ body: "#b04a2b", shine: "#d4704c", thorax: "#7d2f1c", limbs: "#8a3520" });
 
+/** The steel of the armor of the guard ant (`models/bearer.ts`). */
+const STEEL = "#7d8894";
+const STEEL_DARK = "#545d68";
+
+/**
+ * The guard ant: the ant in pale sand, in armor of steel: a helmet over its eyes, a plate on its chest and bands
+ * around its back part.
+ */
+const guard = antIcon(
+  { body: "#c99a62", shine: "#e0bb85", thorax: "#a0703f", limbs: "#5a3a20" },
+  <>
+    <path
+      d="M12.8 10.4 A7.4 7.4 0 0 1 27.2 10.4 Z"
+      fill={STEEL}
+      stroke={OUTLINE}
+      strokeWidth="1.4"
+    />
+    <ellipse cx="20" cy="20.4" rx="3.9" ry="2.4" fill={STEEL} stroke={OUTLINE} strokeWidth="1.2" />
+    <path d="M13.6 27 L26.4 27" stroke={STEEL_DARK} strokeWidth="2" strokeLinecap="round" />
+    <path d="M13.4 32 L26.6 32" stroke={STEEL_DARK} strokeWidth="2" strokeLinecap="round" />
+  </>,
+);
+
 /** The fire ant: bright fire red, a nearly black back part with two rings in the color of embers, and a stinger. */
 const fireant = antIcon(
   { body: "#ff4d1a", shine: "#ff8a5c", thorax: "#1f0c08", limbs: "#5c1a0c" },
@@ -950,6 +973,7 @@ export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   earwigs: earwig,
   beetles: beetle,
   chafers: chafer,
+  guards: guard,
   bombardiers: bombardier,
   mortars: mortar,
   stinkbugs: stinkbug,

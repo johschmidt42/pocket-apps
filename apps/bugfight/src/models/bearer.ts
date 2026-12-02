@@ -20,8 +20,8 @@ const COLORS: Record<string, string> = {
   [LEG]: "#5a3a20",
 };
 
-const STEEL = "#7d8894";
-const STEEL_DARK = "#545d68";
+export const STEEL = "#7d8894";
+export const STEEL_DARK = "#545d68";
 
 /** A carrier is this much bigger than a flying ant of the waves. */
 const SIZE = 1.1;
@@ -73,7 +73,10 @@ function armored(part: Part): Part {
   return parts.length === 0 ? part : { ...part, parts };
 }
 
-const root: Part = { name: "figure", parts: [armored(recolorParts(ant.spec.root, COLORS))] };
+/** The flying ant in pale sand with its armor: the carrier of the queen and the guard ant of the waves (`guard.ts`). */
+export const ARMORED_ANT: Part = armored(recolorParts(ant.spec.root, COLORS));
+
+const root: Part = { name: "figure", parts: [ARMORED_ANT] };
 
 /** The motions of the flying ant, a little bigger. "rush" is its hover with faster wings. */
 function pose(input: FigureInput): FigurePose {

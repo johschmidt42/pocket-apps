@@ -1132,6 +1132,16 @@ The third variant: the rose chafer ("Rosenkäfer"), a variant of the rhinoceros 
 - **The toughness:** 34 hit points.
 - **The bot** takes its own weapon, but the gas in place of the burning glass (`"notLens"`), and gets out of the line of a drop.
 
+### The guard ant (built in version 30.0)
+
+The armored carriers of the queen of the ants as a kind of enemy of its own (`guard`): the user wanted them in the waves too, with an attack that no other ant has. The user chose the armored ball of four ideas (an armored ball, a shield wall, a shield for the block, a pebble). The numbers are in `GUARD` in `src/content/enemies.ts`, the logic in `src/sim/guards.ts`, the figure in `src/models/guard.ts`.
+
+- **The look:** the carrier of the queen: the flying ant in pale sand, a little bigger, with steel armor (a helmet, a plate on the chest, bands around the back part). The icon has the same helmet, plate and bands. In the setup it is with the other ants ("Guard Ants", "Wächterameisen").
+- **The row:** 6 guard ants float in a loose row, as the rose chafers. Their armor lets 0.35 of the damage through, with sparks: with 40 hit points, a guard takes about 15 cherry stones at level 1.
+- **The armored ball:** each 2.6 seconds, the floating guard nearest over Seven curls up (0.8 seconds): the ant shrinks and a ball of steel plates grows, and it glints white, faster and faster (the warning). Then it rolls at Seven (520 units per second) and bounces off the edges of the field as a pinball, for 3 seconds. As a ball nothing hurts it: no damage, no gas, no silk. At most 2 guards are balls at the same time. The ball has seams of the pale body between its plates: a plain gray ball got lost on the gray stones of the garden.
+- **Dazed:** after its roll it uncurls where it is and wobbles (1.3 seconds). Its armor is open: a hit does its full damage, and its body does not hurt Seven. Then it flies back to its place (1.2 seconds).
+- **The bot** does not aim at a ball, and keeps away from it (its radius and 140 units).
+
 ### The peacock caterpillar (built in version 19.0)
 
 The second round of variants (the user's choice, in this order): the peacock caterpillar, the malaria mosquito and the wasp spider.

@@ -21,6 +21,7 @@ import { bigCaterpillar } from "../models/bigcaterpillar.ts";
 import { antQueen } from "../models/antqueen.ts";
 import { soldier } from "../models/soldier.ts";
 import { bearer } from "../models/bearer.ts";
+import { guard } from "../models/guard.ts";
 import { slotOf } from "../sim/bearers.ts";
 import { BOSS_RULES, EGGSAC } from "../content/enemies.ts";
 import type { BossParts } from "../sim/state.ts";
@@ -438,6 +439,30 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       ...SPLINTERS,
       count: 14,
       colors: [new Color("#2a9d55"), new Color("#d4ffe2"), new Color("#1f6a3c")],
+    },
+  },
+  guard: {
+    figure: guard,
+    motion: byState({
+      waiting: "hover",
+      entering: "hover",
+      floating: "hover",
+      curling: "curl",
+      rolling: "roll",
+      dazed: "dazed",
+      returning: "hover",
+    }),
+    // A hit on a ball or on its armor does not stop its motion.
+    attackMotions: ["curl", "roll", "dazed"],
+    input: null,
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    // Bits of its steel armor and of its pale body.
+    splinters: {
+      ...SPLINTERS,
+      count: 16,
+      colors: [new Color("#7d8894"), new Color("#c99a62"), new Color("#545d68")],
     },
   },
   bombardier: {

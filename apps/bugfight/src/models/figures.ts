@@ -19,6 +19,7 @@ import { mother } from "./mother.ts";
 import { spiderling } from "./spiderling.ts";
 import { antQueen } from "./antqueen.ts";
 import { bearer } from "./bearer.ts";
+import { guard } from "./guard.ts";
 import { soldier } from "./soldier.ts";
 import { bigCaterpillar } from "./bigcaterpillar.ts";
 import type { Figure } from "./model.ts";
@@ -55,6 +56,7 @@ export const FIGURES: Figure[] = [
   earwig,
   beetle,
   chafer,
+  guard,
   bombardier,
   mortar,
   stinkbug,
