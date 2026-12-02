@@ -49,8 +49,34 @@ describe("the carriers of the ant queen", () => {
       const distance = Math.hypot(carrier.x - queen.x, carrier.y - queen.y);
       expect(distance).toBeCloseTo(Math.hypot(corner.x, corner.y));
     }
-    expect(simOf("bearer").harmless?.(carriers[0]!)).toBe(true);
     expect(() => slotOf(4)).toThrow();
+  });
+
+  test("hurt Seven when he touches them, as any enemy, but not while nothing hurts her", () => {
+    const { state } = atFirstPlace();
+    const [carrier] = bearersOf(state);
+    expect(simOf("bearer").harmless?.(carrier!)).toBe(false);
+    carrier!.shielded = true;
+    expect(simOf("bearer").harmless?.(carrier!)).toBe(true);
+  });
+
+  test("a new carrier comes for a dead one after a while, and flies in from the top to its place", () => {
+    const { state } = atFirstPlace();
+    const [first] = bearersOf(state);
+    const empty = first!.slot;
+    killCarriers(state, 1);
+    const start = state.tick;
+    runUntil(state, () => bearersOf(state).length === 4);
+    expect((state.tick - start) / TICKS_PER_SECOND).toBeCloseTo(QUEEN.replaceSeconds, 1);
+    const fresh = bearersOf(state).find((carrier) => carrier.slot === empty)!;
+    expect(fresh.state).toBe("arriving");
+    expect(fresh.y).toBeGreaterThan(FIELD.height / 2);
+    runUntil(state, () => fresh.state !== "arriving");
+    const corner = slotOf(empty);
+    const queen = queenOf(state)!;
+    expect(Math.hypot(fresh.x - queen.x, fresh.y - queen.y)).toBeCloseTo(
+      Math.hypot(corner.x, corner.y),
+    );
   });
 
   test("tilt with her leaf into her flight, and keep to its corners", () => {

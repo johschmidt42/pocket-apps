@@ -752,6 +752,7 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
   bearer: {
     figure: bearer,
     motion: byState({
+      arriving: "enter",
       carrying: "hover",
       rushing: "rush",
       fleeing: "enter",

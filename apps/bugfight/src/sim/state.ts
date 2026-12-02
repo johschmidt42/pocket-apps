@@ -870,21 +870,28 @@ export type AntQueen = EnemyBase &
     rageFrom: "ramming" | "falling" | null;
     /** The ticks to the next drop of acid that falls from her in a flight. */
     dripTicks: number;
+    /** For each place at the rim of her cap: the ticks until a new carrier comes, while the place is empty. */
+    replaceTicks: number[];
   };
 
 /** A carrier of the queen of the ants. See `BEARER` in `content/enemies.ts` and `sim/bearers.ts`. */
 export type Bearer = EnemyBase & {
   kind: "bearer";
   /**
-   * - "carrying": it carries her at its corner.
+   * - "arriving": it comes for a dead carrier: it flies in from the top to its place at the rim of her cap.
+   * - "carrying": it carries her at its place.
    * - "rushing": it carries her while she aims and rams: its wings beat faster.
    * - "fleeing": she is dead: it flies up and away.
    */
-  state: "carrying" | "rushing" | "fleeing";
+  state: "arriving" | "carrying" | "rushing" | "fleeing";
   /** Its place at the rim of her cap: the index in `BEARER.slots`. */
   slot: number;
   /** True while nothing hurts her (her entrance and her cries): then nothing hurts her carriers either. */
   shielded: boolean;
+  /** A carrier that arrives flies from here to its place in `arriveTicks`. */
+  fromX: number;
+  fromY: number;
+  arriveTicks: number;
 };
 
 /** A soldier of the queen of the ants. See `SOLDIER` in `content/enemies.ts` and `sim/soldiers.ts`. */

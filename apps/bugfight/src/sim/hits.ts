@@ -328,13 +328,16 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
       enemy.state !== "waiting" &&
       !isWrapped(state, enemy) &&
       simOf(enemy.kind).harmless?.(enemy) !== true &&
-      touch(
+      (touch(
         enemy.x,
         enemy.y,
         player.x,
         player.y,
         bodyOf(enemy.kind).radius * BODY_PART + PLAYER_HIT_RADIUS,
-      ),
+      ) ||
+        (simOf(enemy.kind).moreBodies?.(enemy) ?? []).some((part) =>
+          touch(part.x, part.y, player.x, player.y, part.radius * BODY_PART + PLAYER_HIT_RADIUS),
+        )),
   );
   const blast = state.blasts.some((candidate) =>
     touch(

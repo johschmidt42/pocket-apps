@@ -8,6 +8,9 @@ export type Point = { x: number; y: number };
 /** An enemy seen from above: its place and the direction of its front (a unit vector). */
 export type Heading = Point & { aimX: number; aimY: number };
 
+/** A circle in the field: its middle and its radius. */
+export type Circle = Point & { radius: number };
+
 /** An enemy that comes from the top edge starts at this height: over the top edge of the field. */
 export const ABOVE_FIELD = FIELD.height / 2 + 80;
 

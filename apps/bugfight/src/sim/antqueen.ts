@@ -5,13 +5,14 @@ import {
   type QueenAttack,
   type QueenPhase,
 } from "../content/enemies.ts";
-import { bearersOf, newBearer } from "./bearers.ts";
+import { arrivingBearer, bearersOf, newBearer } from "./bearers.ts";
 import { enter, flinch, followHit, isShielded, newBossParts, nextPhase } from "./boss.ts";
 import {
   ABOVE_FIELD,
   OUT_OF_FIELD,
   setState,
   ticksOf,
+  type Circle,
   type Heading,
   type Point,
 } from "./enemy-helpers.ts";
@@ -60,6 +61,7 @@ export function addAntQueen(group: AntQueenGroup, enemies: Enemy[]): void {
     aimY: -1,
     rageFrom: null,
     dripTicks: 0,
+    replaceTicks: BEARER.slots.map(() => ticksOf(QUEEN.replaceSeconds)),
     ...newBossParts(QUEEN.hitPoints),
   });
 }
@@ -138,8 +140,19 @@ export function queenLine(queen: AntQueen): Heading | null {
   return queen.state === "aiming" || queen.state === "ramming" ? queen : null;
 }
 
-/** The bot keeps this much more than her radius from her while she rams. */
-const BOT_KEEP_MARGIN = 80;
+/** Her seat, the cap of an acorn: the circles in the field that hurt Seven, turned with her tilt. */
+export function queenSeat(queen: AntQueen): Circle[] {
+  const cos = Math.cos(queen.tilt);
+  const sin = Math.sin(queen.tilt);
+  return QUEEN.seat.map((part) => ({
+    x: queen.x + part.x * cos - part.y * sin,
+    y: queen.y + part.x * sin + part.y * cos,
+    radius: part.radius,
+  }));
+}
+
+/** The bot keeps this much more than her radius from her while she rams: her seat and her carriers are around her. */
+const BOT_KEEP_MARGIN = 200;
 
 /** The bot does not aim at her while she rams: it only gets out of her way. */
 export function botIgnoresQueen(queen: AntQueen): boolean {
@@ -244,6 +257,21 @@ function startRise(state: GameState, queen: AntQueen): void {
     state.enemies.push(newBearer(state.nextId, slot, bottom));
     state.nextId += 1;
   }
+}
+
+/**
+ * For each empty place at the rim of her cap: after `replaceSeconds`, a new carrier flies in from the top (the user's
+ * wish). A place with a carrier starts its time again.
+ */
+function replaceCarriers(state: GameState, queen: AntQueen): void {
+  const carriers = bearersOf(state);
+  queen.replaceTicks = queen.replaceTicks.map((ticks, slot) => {
+    if (carriers.some((carrier) => carrier.slot === slot)) return ticksOf(QUEEN.replaceSeconds);
+    if (ticks > 1) return ticks - 1;
+    state.enemies.push(arrivingBearer(state.nextId, slot, queen, QUEEN.arriveSeconds));
+    state.nextId += 1;
+    return ticksOf(QUEEN.replaceSeconds);
+  });
 }
 
 /**
@@ -474,6 +502,7 @@ function moveQueen(state: GameState, queen: AntQueen, events: SimEvent[]): void 
     carrier.shielded = isQueenUntouchable(queen) || isQueenFallen(queen);
   }
   if (isCarried(queen) && bearersOf(state).length === 0) startFall(queen);
+  if (isCarried(queen)) replaceCarriers(state, queen);
   switch (queen.state) {
     case "waiting":
     case "entering":

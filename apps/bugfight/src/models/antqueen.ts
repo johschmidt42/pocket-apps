@@ -1,14 +1,5 @@
 import { ANT_QUEEN } from "../content/enemies.ts";
-import {
-  ANGRY,
-  bossEye,
-  bossFlash,
-  CONTENT,
-  face,
-  FURIOUS,
-  mixMood,
-  restMood,
-} from "./boss-face.ts";
+import { ANGRY, bossEye, bossFlash, DAZED, face, FURIOUS, mixMood, restMood } from "./boss-face.ts";
 import { pair, type Figure, type FigureInput, type FigurePose, type Part } from "./model.ts";
 import { addPoses, bothSides, ease, keys, wave, type Pose, type Vec3 } from "./pose.ts";
 
@@ -530,7 +521,7 @@ function fallen(input: FigureInput): Pose {
   const fall = ease(Math.min(input.motionTime / 0.3, 1));
   const wobble = wave(input.time, 0.7) * fall;
   return addPoses(
-    face(input, CONTENT, 0.85),
+    face(input, DAZED, 0.85),
     {
       body: { turn: [0, 0, 0.12 * fall + 0.06 * wobble] },
       head: { turn: [0.25 * fall, 0, 0.18 * wobble] },

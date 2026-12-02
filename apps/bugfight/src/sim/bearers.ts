@@ -1,5 +1,5 @@
 import { ANT_QUEEN as QUEEN, BEARER, type BearerGroup } from "../content/enemies.ts";
-import { ABOVE_FIELD, setState, type Point } from "./enemy-helpers.ts";
+import { ABOVE_FIELD, setState, ticksOf, type Point } from "./enemy-helpers.ts";
 import { TICK_SECONDS } from "./field.ts";
 import type { AntQueen, Bearer, Enemy, GameState } from "./state.ts";
 
@@ -44,6 +44,26 @@ export function newBearer(id: number, slot: number, queen: Point): Bearer {
     gasTicks: 0,
     slot,
     shielded: false,
+    fromX: x,
+    fromY: y,
+    arriveTicks: 1,
+  };
+}
+
+/** A new carrier for a dead one: it flies in from the top to its place at the rim of her cap in `seconds`. */
+export function arrivingBearer(id: number, slot: number, queen: Point, seconds: number): Bearer {
+  const x = queen.x + slotOf(slot).x;
+  const y = ABOVE_FIELD + BEARER.radius;
+  return {
+    ...newBearer(id, slot, queen),
+    x,
+    y,
+    prevX: x,
+    prevY: y,
+    state: "arriving",
+    fromX: x,
+    fromY: y,
+    arriveTicks: Math.max(ticksOf(seconds), 1),
   };
 }
 
@@ -71,8 +91,21 @@ export function moveBearer(state: GameState, bearer: Bearer): void {
   const corner = slotOf(bearer.slot);
   const cos = Math.cos(queen.tilt);
   const sin = Math.sin(queen.tilt);
-  bearer.x = queen.x + corner.x * cos - corner.y * sin;
-  bearer.y = queen.y + corner.x * sin + corner.y * cos;
+  const place = {
+    x: queen.x + corner.x * cos - corner.y * sin,
+    y: queen.y + corner.x * sin + corner.y * cos,
+  };
+  if (bearer.state === "arriving") {
+    // Fast at first, slow at the end.
+    const part = Math.min(bearer.stateTicks / bearer.arriveTicks, 1);
+    const ease = 1 - (1 - part) ** 3;
+    bearer.x = bearer.fromX + (place.x - bearer.fromX) * ease;
+    bearer.y = bearer.fromY + (place.y - bearer.fromY) * ease;
+    if (part >= 1) setState(bearer, "carrying");
+    return;
+  }
+  bearer.x = place.x;
+  bearer.y = place.y;
   const rush = queen.state === "aiming" || queen.state === "ramming";
   const wanted = rush ? "rushing" : "carrying";
   if (bearer.state !== wanted) setState(bearer, wanted);

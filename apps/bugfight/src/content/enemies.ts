@@ -1336,6 +1336,13 @@ export const ANT_QUEEN = {
    * follows in about `tiltSeconds`.
    */
   tiltPerSpeed: 0.0006,
+  /**
+   * Her seat, the cap of an acorn under her, hurts Seven too: two circles from her middle, turned with her tilt.
+   */
+  seat: [
+    { x: -58, y: -108, radius: 62 },
+    { x: 58, y: -108, radius: 62 },
+  ],
   tiltMost: 0.3,
   ramTilt: 0.4,
   tiltSeconds: 0.15,
@@ -1345,6 +1352,12 @@ export const ANT_QUEEN = {
    * next place in `riseSeconds`.
    */
   fallAcceleration: 1400,
+  /**
+   * When a carrier dies, a new one comes for it after `replaceSeconds` (the user's wish): it flies in from the top to
+   * its place in `arriveSeconds`. Thus the player must kill all four fast to make her fall.
+   */
+  replaceSeconds: 4,
+  arriveSeconds: 1.2,
   awaySeconds: 2,
   riseSeconds: 1.6,
   phases: {

@@ -2,12 +2,19 @@ import { describe, expect, test } from "vitest";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { ANT_QUEEN as QUEEN, SOLDIER, SQUAD_KINDS, type QueenAttack } from "../content/enemies.ts";
 import { BOSS_WAVES } from "../content/waves.ts";
-import { antQueenCry, isQueenOpen, queenDamage, queenLine, queenPlace } from "./antqueen.ts";
+import {
+  antQueenCry,
+  isQueenOpen,
+  queenDamage,
+  queenLine,
+  queenPlace,
+  queenSeat,
+} from "./antqueen.ts";
 import { bossBar } from "./boss-bar.ts";
 import { lineOf } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
-import { damageOf, hurt } from "./hits.ts";
+import { damageOf, hurt, playerHits } from "./hits.ts";
 import { specialHits } from "./specials.ts";
 import { createState, type AntQueen, type GameState, type Soldier } from "./state.ts";
 import { runUntil } from "./testing.ts";
@@ -318,6 +325,18 @@ describe("the ant queen", () => {
     // When she waits, a blast hurts her armor.
     runUntil(state, () => queen.state === "idle");
     expect(damageOf(queen, "blast", 50)).toBeCloseTo(50 * QUEEN.closedDamage);
+  });
+
+  test("her seat, the cap of an acorn, hurts Seven when he touches it", () => {
+    const { state, queen } = atFirstPlace();
+    state.player.immortal = false;
+    state.drops = [];
+    const [part] = queenSeat(queen);
+    state.player.x = part!.x;
+    state.player.y = part!.y;
+    const spots = state.player.spots;
+    playerHits(state, []);
+    expect(state.player.spots).toBeLessThan(spots);
   });
 
   test("bursts into a shower of pollen and a weapon capsule when she dies", () => {

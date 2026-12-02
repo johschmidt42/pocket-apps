@@ -91,8 +91,22 @@ export type Mood = {
   rage: number;
 };
 
-/** Content: half-closed lids, soft brows. */
-export const CONTENT: Mood = {
+/**
+ * Proud, at rest: open eyes, the lids a little low at the inner corner, the brows a little steep. A boss is sure of
+ * itself and a threat. (The first face at rest had half-closed lids and soft brows: the user found the bosses sad or
+ * tired.)
+ */
+export const PROUD: Mood = {
+  lid: -0.4,
+  slant: 0.2,
+  brow: 0.3,
+  browDown: 1.2,
+  eye: 1,
+  pupil: 1,
+  rage: 0,
+};
+/** Dazed: half-closed lids, soft brows. For a boss that falls. */
+export const DAZED: Mood = {
   lid: -1.5,
   slant: -0.08,
   brow: -0.15,
@@ -122,9 +136,9 @@ export const FURIOUS: Mood = {
   rage: 1,
 };
 
-/** The mood at rest: content, or angry in its second and third phase (`angry` in the input). */
+/** The mood at rest: proud, or angry in its second and third phase (`angry` in the input). */
 export function restMood(input: FigureInput): Mood {
-  return input.angry === true ? ANGRY : CONTENT;
+  return input.angry === true ? ANGRY : PROUD;
 }
 
 /**

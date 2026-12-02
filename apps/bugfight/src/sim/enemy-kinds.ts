@@ -1,3 +1,4 @@
+import type { Circle } from "./enemy-helpers.ts";
 import { BEARER, BEETLE, CATERPILLAR, HORNET, type EnemyKindName } from "../content/enemies.ts";
 import type { GroupOf } from "../content/waves.ts";
 import { addAnts, moveAnt } from "./ants.ts";
@@ -108,6 +109,7 @@ import {
   queenDamage,
   queenKeep,
   queenLine,
+  queenSeat,
 } from "./antqueen.ts";
 import { addSoldiers, moveSoldier, soldierLine } from "./soldiers.ts";
 import { addBearers, isBearerGone, moveBearer } from "./bearers.ts";
@@ -186,6 +188,11 @@ export type EnemyKindSim<K extends EnemyKindName> = {
   silkProof: ((enemy: EnemyOf<K>) => boolean) | null;
   /** True while the body of the enemy does not hurt Seven, for example in the entrance of a boss. `null`: it hurts. */
   harmless: ((enemy: EnemyOf<K>) => boolean) | null;
+  /**
+   * More parts of its body that hurt Seven, besides the circle of its radius: for example the seat of the queen of the
+   * ants. `null`: none.
+   */
+  moreBodies: ((enemy: EnemyOf<K>) => Circle[]) | null;
   /** The radius in which a weapon or a burst hits the enemy. `null`: the radius of its body. */
   targetRadius: ((enemy: EnemyOf<K>) => number) | null;
   /** The damage of a hit of a weapon on the enemy. `null`: the full damage. */
@@ -224,6 +231,7 @@ const PLAIN = {
   gasProof: null,
   silkProof: null,
   harmless: null,
+  moreBodies: null,
   targetRadius: null,
   damage: null,
   sparks: null,
@@ -567,6 +575,8 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     gasProof: isQueenUntouchable,
     silkProof: isQueenUntouchable,
     harmless: isQueenHarmless,
+    // Her seat, the cap of an acorn, hurts Seven too.
+    moreBodies: queenSeat,
     // She rams through the field in a straight line.
     inLine: queenLine,
     onHurt: (_state, queen, before, events) => {
@@ -591,7 +601,8 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     ...PLAIN,
     add: addBearers,
     move: moveBearer,
-    harmless: () => true,
+    // Its body hurts Seven, as any enemy, but not while nothing hurts the queen.
+    harmless: (bearer) => bearer.shielded,
     // In her entrance and her cries, nothing hurts her carriers either: else they would fall before she fights. Else
     // their armor takes most of the force of a hit, with sparks.
     damage: (bearer, _by, damage) => (bearer.shielded ? 0 : damage * BEARER.armor),

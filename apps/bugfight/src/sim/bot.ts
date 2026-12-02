@@ -21,8 +21,13 @@ const COLUMN_WIDTH = 60;
 const DODGE_DISTANCE = 90;
 /** The bot moves this far to the side of the path of a mosquito, or away from a caterpillar that swells. */
 const DODGE_STEP = 150;
-/** The path of a big body that comes in a straight line is this much wider than its body. */
-const BIG_PATH_MARGIN = 35;
+/**
+ * The path of a big body that comes in a straight line is this much wider than its body: the queen of the ants has
+ * her seat and her carriers around her body.
+ */
+const BIG_PATH_MARGIN = 110;
+/** A body with a radius over this is big: its path gets `BIG_PATH_MARGIN`. */
+const BIG_BODY = 60;
 /** The bot moves this far past the edge of the wide path of a big body. */
 const BIG_PATH_STEP = 60;
 /** The bot keeps this distance to the area of a stink cloud, and to the place where a stink bomb bursts. */
@@ -146,7 +151,8 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     for (const enemy of state.enemies) {
       const line = lineOf(enemy);
       if (line === null) continue;
-      const wide = Math.max(DODGE_DISTANCE, bodyOf(enemy.kind).radius + BIG_PATH_MARGIN);
+      const radius = bodyOf(enemy.kind).radius;
+      const wide = radius > BIG_BODY ? radius + BIG_PATH_MARGIN : DODGE_DISTANCE;
       const dx = player.x - line.x;
       const dy = player.y - line.y;
       const ahead = dx * line.aimX + dy * line.aimY;
