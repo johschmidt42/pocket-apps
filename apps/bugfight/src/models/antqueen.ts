@@ -22,6 +22,9 @@ const JAW = "#4a1e12";
 const TOOTH = "#f0e6c8";
 const GEM = "#ffc23a";
 const GEM_SHINE = "#fff4c8";
+/** In her anger (phase 2 and 3), her skin glows red-orange between the plates, and her gems glow red. */
+const SKIN_HOT = "#e2582c";
+const GEM_HOT = "#ff2a14";
 const STUMP = "#e4dbd0";
 const MOUTH = "#2a0c0c";
 const CAP_BROWN = "#7d5c34";
@@ -99,6 +102,14 @@ const gaster: Part = {
   color: SKIN,
   surface: "soft",
   parts: [
+    {
+      // Her skin in her anger: a layer a little over the pale skin and under the plates. It shows in phase 2 and 3.
+      name: "gaster-hot",
+      at: [0, GASTER.middle, 0],
+      shape: { kind: "sphere", size: [GASTER.wide + 0.4, GASTER.high + 0.4, GASTER.deep + 0.4] },
+      color: SKIN_HOT,
+      surface: "soft",
+    },
     plate(0, 1),
     plate(1, -11),
     plate(2, -23),
@@ -178,6 +189,14 @@ function gem(name: string, at: Vec3, size: number): Part {
         at: [-size * 0.3, size * 0.3, size * 0.55],
         shape: { kind: "sphere", size: [size * 0.35, size * 0.35, size * 0.2] },
         color: GEM_SHINE,
+        surface: "flat",
+        outline: false,
+      },
+      {
+        // The gem in her anger: a red layer over it. It shows in phase 2 and 3.
+        name: `${name}-hot`,
+        shape: { kind: "sphere", size: [size + 0.3, size + 0.3, size * 0.7 + 0.3] },
+        color: GEM_HOT,
         surface: "flat",
         outline: false,
       },
@@ -368,23 +387,39 @@ const root: Part = {
 
 /** She breathes: the gaster swells a little, the feelers sway, and the jaws move. */
 function idle(input: FigureInput, mood = restMood(input)): Pose {
-  const breath = wave(input.time, 0.35);
-  const feel = wave(input.time, 0.8);
+  // In her anger, her back part throbs as a heart, and her feelers and jaws move fast.
+  const fury = input.angry === true ? 1 : 0;
+  const breath = wave(input.time, 0.35 + 1.1 * fury);
+  const swell = 0.02 + 0.035 * fury;
+  const feel = 0.8 + 2.2 * fury;
   return addPoses(
     face(input, mood, 0.85),
     {
       mouth: { grow: 0 },
-      gaster: { grow: [1 + 0.02 * breath, 1 + 0.025 * breath, 1 + 0.02 * breath] },
-      head: { turn: [0.06, 0, 0.03 * wave(input.time, 0.25)] },
+      gaster: { grow: [1 + swell * breath, 1 + swell * 1.2 * breath, 1 + swell * breath] },
+      head: { turn: [0.06, 0, 0.03 * wave(input.time, 0.25 + 1.5 * fury)] },
     },
     bothSides(
       "feeler-right",
-      { turn: [0, 0, 0.12 * feel] },
-      { turn: [0, 0, 0.12 * wave(input.time, 0.8, 0.3)] },
+      { turn: [0, 0, (0.12 + 0.1 * fury) * wave(input.time, feel)] },
+      { turn: [0, 0, (0.12 + 0.1 * fury) * wave(input.time, feel, 0.3)] },
     ),
-    bothSides("feeler-end-right", { turn: [0, 0, 0.15 * wave(input.time, 1.3)] }),
-    bothSides("jaw-right", { turn: [0, 0, 0.06 * wave(input.time, 1.1)] }),
+    bothSides("feeler-end-right", { turn: [0, 0, 0.15 * wave(input.time, 1.3 + 2 * fury)] }),
+    bothSides("jaw-right", {
+      turn: [0, 0, (0.06 + 0.14 * fury) * wave(input.time, 1.1 + 4 * fury)],
+    }),
   );
+}
+
+/** Her anger in phase 2 and 3 (`angry` in the input): her glowing skin and her red gems. */
+function anger(input: FigureInput): Pose {
+  const hot = input.angry === true ? 1 : 0;
+  return {
+    "gaster-hot": { grow: hot },
+    "gem-middle-hot": { grow: hot },
+    "gem-right-hot": { grow: hot },
+    "gem-left-hot": { grow: hot },
+  };
 }
 
 /** She rears up and cries out: her face furious, her jaws wide apart, her feelers back, her front legs high. */
@@ -582,7 +617,9 @@ function pose(input: FigureInput): FigurePose {
   const { parts, flash } = motionPose(input);
   const hurt = input.hurt ?? 0;
   return {
-    parts: addPoses(parts, flinch(hurt), { figure: { grow: SIZE, turn: [0, 0, input.tilt ?? 0] } }),
+    parts: addPoses(parts, anger(input), flinch(hurt), {
+      figure: { grow: SIZE, turn: [0, 0, input.tilt ?? 0] },
+    }),
     flash: bossFlash(flash, input),
   };
 }

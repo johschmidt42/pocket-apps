@@ -16,6 +16,10 @@ const BODY = "#7fc64a";
 const BODY_DARK = "#69ae3c";
 const BAND = "#1d1a14";
 const DOT = "#ff9622";
+/** In its anger (phase 2 and 3), its dots glow red. */
+const DOT_HOT = "#ff2a14";
+/** In its anger, the fork of its neck stays out this far, and it wriggles. */
+const ANGRY_FORK = 0.7;
 const HOLE_RING = "#e8d870";
 const HOLE = "#1d1a14";
 const LEG = "#24201a";
@@ -67,15 +71,28 @@ function band(index: number, wide: number, deep: number): Part[] {
       surface: "soft",
       outline: false,
     },
-    ...[-0.55, 0, 0.55].map((place): Part => ({
-      name: `${name}-dot-${place < 0 ? "a" : place > 0 ? "c" : "b"}`,
-      at: [Math.sin(place) * (wide + 0.9), high + 0.2, Math.cos(place) * (deep + 0.9)],
-      face: [Math.sin(place), 0, Math.cos(place)],
-      shape: { kind: "sphere", size: [3.6, 3, 1.4] },
-      color: DOT,
-      surface: "flat",
-      outline: false,
-    })),
+    ...[-0.55, 0, 0.55].map((place): Part => {
+      const dot = `${name}-dot-${place < 0 ? "a" : place > 0 ? "c" : "b"}`;
+      return {
+        name: dot,
+        at: [Math.sin(place) * (wide + 0.9), high + 0.2, Math.cos(place) * (deep + 0.9)],
+        face: [Math.sin(place), 0, Math.cos(place)],
+        shape: { kind: "sphere", size: [3.6, 3, 1.4] },
+        color: DOT,
+        surface: "flat",
+        outline: false,
+        // The dot in its anger: a red layer over it. It shows in phase 2 and 3.
+        parts: [
+          {
+            name: `${dot}-hot`,
+            shape: { kind: "sphere", size: [3.9, 3.3, 1.6] },
+            color: DOT_HOT,
+            surface: "flat",
+            outline: false,
+          },
+        ],
+      };
+    }),
   ];
 }
 
@@ -349,13 +366,28 @@ function sway(input: FigureInput, amount: number): Pose {
   return pose;
 }
 
-/** The fork of the neck: hidden, or out by `amount` (0 to 1), and it wriggles. */
+/**
+ * The fork of the neck: hidden, or out by `amount` (0 to 1), and it wriggles. In its anger it stays out a part
+ * (`ANGRY_FORK`): a real swallowtail caterpillar pushes it out when something threatens it.
+ */
 function forkPose(input: FigureInput, amount: number): Pose {
+  const out = Math.max(amount, input.angry === true ? ANGRY_FORK : 0);
   return bothSides(
     "fork-right",
-    { grow: amount, turn: [0, 0, wave(input.time, 6) * 0.15 * amount] },
-    { grow: amount, turn: [0, 0, wave(input.time, 6, 0.5) * 0.15 * amount] },
+    { grow: out, turn: [0, 0, wave(input.time, 6) * 0.15 * out] },
+    { grow: out, turn: [0, 0, wave(input.time, 6, 0.5) * 0.15 * out] },
   );
+}
+
+/** Its anger in phase 2 and 3 (`angry` in the input): its dots glow red. */
+function anger(input: FigureInput): Pose {
+  const hot = input.angry === true ? 1 : 0;
+  const pose: Pose = {};
+  SEGMENTS.forEach((_, index) => {
+    for (const place of ["a", "b", "c"])
+      pose[`band-${String(index + 1)}-dot-${place}-hot`] = { grow: hot };
+  });
+  return pose;
 }
 
 /** It eats: its head is down at the leaf, and its jaws chew. */
@@ -497,7 +529,7 @@ function pose(input: FigureInput): FigurePose {
   const { parts, flash } = motionPose(input);
   const hurt = input.hurt ?? 0;
   return {
-    parts: addPoses(parts, flinch(hurt), {
+    parts: addPoses(parts, anger(input), flinch(hurt), {
       figure: { grow: SIZE, turn: [0, 0, input.swing ?? 0] },
     }),
     flash: bossFlash(flash, input),
