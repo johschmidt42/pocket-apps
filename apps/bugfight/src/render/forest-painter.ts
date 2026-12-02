@@ -87,13 +87,17 @@ function workersOf(): Workers {
   return { tile: TILE, trails, workers: placeWorkers(cosmeticRandom(TRAIL_SEED + 1), trails) };
 }
 
-/** A random place on the floor that leaves the trunk and the mound free, for a thing of the size `reach`. */
-function freePlace(random: () => number, reach: number, inset = 120): Point {
-  for (let tries = 0; tries < 60; tries++) {
+/**
+ * Up to `count` random places on the floor that leave the trunk and the mound free, for things of the size `reach`,
+ * at least `inset` from the edges of the field. A place that is not free is left out: no thing lies on the trunk.
+ */
+function freePlaces(random: () => number, count: number, reach: number, inset: number): Point[] {
+  const places: Point[] = [];
+  for (let tries = 0; places.length < count && tries < count * 20; tries++) {
     const place = { x: between(random, inset, WIDTH - inset), y: random() * TILE };
-    if (leavesFree(place, reach, TILE)) return place;
+    if (leavesFree(place, reach, TILE)) places.push(place);
   }
-  return { x: WIDTH / 2, y: random() * TILE };
+  return places;
 }
 
 /**
@@ -568,26 +572,24 @@ function paintThings(random: () => number): Painting {
   drawTurned(sheet, random, MOUND.center, 0, MOUND.radius * 1.3, (inner, own) => {
     paintMound(inner, own, MOUND.radius);
   });
-  for (let index = 0; index < 22; index++) {
-    const at = freePlace(random, 50);
+  for (const at of freePlaces(random, 22, 50, 120)) {
     const sun = sunAt(at, flecks, TILE);
     drawTurned(sheet, random, at, random() * FULL, 60, (inner, own) => {
       paintBilberry(inner, own, sun);
     });
   }
-  for (let index = 0; index < 28; index++) {
-    drawTurned(sheet, random, freePlace(random, 30, 80), random() * FULL, 34, (inner, own) => {
+  for (const at of freePlaces(random, 28, 30, 80)) {
+    drawTurned(sheet, random, at, random() * FULL, 34, (inner, own) => {
       paintCone(inner, own);
     });
   }
-  for (let index = 0; index < 7; index++) {
-    drawTurned(sheet, random, freePlace(random, 30), 0, 40, (inner, own) => {
+  for (const at of freePlaces(random, 7, 30, 120)) {
+    drawTurned(sheet, random, at, 0, 40, (inner, own) => {
       paintBoletes(inner, own);
     });
   }
   // Some fallen beech leaves: a beech stands among the pines.
-  for (let index = 0; index < 26; index++) {
-    const at = freePlace(random, 20, 60);
+  for (const at of freePlaces(random, 26, 20, 60)) {
     drawTurned(sheet, random, at, random() * FULL, 26, (inner, own) => {
       const tone = {
         hue: between(own, 20, 30),
@@ -617,8 +619,7 @@ function paintThings(random: () => number): Painting {
     });
   }
   // Sticks.
-  for (let index = 0; index < 12; index++) {
-    const from = freePlace(random, 60);
+  for (const from of freePlaces(random, 12, 60, 120)) {
     const to = away(from, random() * FULL, between(random, 60, 120));
     for (const shift of wrapShifts(from.y, 130, TILE)) {
       stroke(context, hsl(24, 20, 12), between(random, 4, 6), () => {

@@ -216,7 +216,7 @@ it("shows the name of a step of a setting as a tooltip, and no name next to the 
   expect(screen.getByRole("radio", { name: "Few" })).toHaveAttribute("title", "Few");
   expect(screen.getByRole("radio", { name: "Often" })).toHaveAttribute("title", "Often");
   // The row of the settings has no names next to its labels. Only the location (a row of icons) shows the name of
-  // the chosen location next to its label.
+  // the chosen location next to its label: `renderSetup` gives the scene "night".
   const names = screen.queryAllByText(/.+/, { selector: "p + span[aria-hidden='true']" });
   expect(names.map((name) => name.textContent)).toEqual(["Night"]);
   // The other choices keep no tooltip.

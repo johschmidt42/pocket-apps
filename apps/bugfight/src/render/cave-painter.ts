@@ -26,12 +26,12 @@ import type { SceneLights } from "./lights.ts";
 import {
   createSheet,
   drawMoved,
-  paintLump,
   drawTurned,
   fill,
   fillStrokes,
   FULL,
   glow,
+  paintLump,
   shadeOf,
   soften,
   softGround,

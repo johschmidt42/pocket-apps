@@ -334,10 +334,11 @@ export function paintBlurLeaves(random: () => number, color: string): Painting {
 }
 
 /**
- * Paints a lump with volume (a stone, a cap of a mushroom, a shell), in the units of a thing: the light comes from the top left. Around its foot, a soft dark
- * shade lies on the ground (the lump lies on it, and the light does not reach under its edge). On the lump: its base
- * color, a broad soft light at the top left, a shade at the bottom right, and a thin light rim at its top edge. It
- * has no dark outline: an outline makes a shape look cut out and put on top.
+ * Paints a lump with volume (a stone, a cap of a mushroom, a shell), in the units of a thing: the light comes from
+ * the top left. Around its foot, a soft dark shade lies on the ground (the lump lies on it, and the light does not
+ * reach under its edge). On the lump: its base color, a broad soft light at the top left, a shade at the bottom
+ * right, and a thin light rim at its top edge. It has no dark outline: an outline makes a shape look cut out and put
+ * on top.
  */
 export function paintLump(
   context: CanvasRenderingContext2D,
