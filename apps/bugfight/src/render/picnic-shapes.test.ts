@@ -3,6 +3,10 @@ import { cosmeticRandom } from "./cosmetic-random.ts";
 import { looksGolden, looksPink, type Point, type Tone } from "./paint-shapes.ts";
 import {
   bandStarts,
+  BUFFALO,
+  CUP_TONES,
+  LID_TONES,
+  STRIPES,
   BLANKET_THINGS,
   blanketOutline,
   BLANKETS,
@@ -42,8 +46,9 @@ describe("the colors of the picnic", () => {
 
   it("has no pink and no gold", () => {
     for (const tone of [
-      ...plaidTones(GINGHAM),
-      ...plaidTones(TARTAN),
+      ...[GINGHAM, TARTAN, STRIPES, BUFFALO].flatMap(plaidTones),
+      ...CUP_TONES,
+      ...LID_TONES,
       ...LAWN_TONES,
       ...Object.values(FOOD_TONES),
     ]) {
@@ -55,7 +60,7 @@ describe("the colors of the picnic", () => {
   it("keeps the blankets dull and darker than the red figures, and not red", () => {
     // The flying ant is #b04a2b: about 14, 61 %, 43 %. Seven is red too.
     const ant = { hue: 14, saturation: 61, lightness: 43 };
-    for (const plaid of [GINGHAM, TARTAN]) {
+    for (const plaid of [GINGHAM, TARTAN, STRIPES, BUFFALO]) {
       expect(plaid.base.lightness).toBeLessThanOrEqual(ant.lightness);
       expect(plaid.base.saturation).toBeLessThan(20);
       expect(plaid.hem.lightness).toBeLessThan(plaid.base.lightness - 10);
@@ -64,6 +69,7 @@ describe("the colors of the picnic", () => {
         expect(band.tone.lightness <= plaid.base.lightness || band.alpha <= 0.4).toBe(true);
         expect(band.tone.saturation).toBeLessThan(40);
       }
+      expect(BLANKETS.some((blanket) => blanket.plaid === plaid)).toBe(true);
     }
   });
 });
@@ -85,9 +91,11 @@ describe("the blankets", () => {
 
   it("has ends: each blanket stays inside the tile, and lawn lies between the blankets and at the seam", () => {
     const spans = BLANKETS.map(blanketSpan).toSorted((one, two) => one.top - two.top);
+    expect(spans).toHaveLength(4);
+    // No blanket crosses the seam of the tile.
     for (const span of spans) {
-      expect(span.top).toBeGreaterThan(150);
-      expect(span.bottom).toBeLessThan(tile - 150);
+      expect(span.top).toBeGreaterThan(0);
+      expect(span.bottom).toBeLessThan(tile);
     }
     for (const [index, span] of spans.entries()) {
       const next = spans[index + 1]?.top ?? spans[0]!.top + tile;

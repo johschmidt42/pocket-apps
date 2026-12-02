@@ -2,33 +2,42 @@ import { away, between, FULL, type Point, type Tone } from "./paint-shapes.ts";
 import { smoothPath, trailAlong, wrap, type Trail } from "./workers.ts";
 
 /**
- * The math of the painted picnic only: the plan of the meadow (two blankets with lawn between them), the outlines and
+ * The math of the painted picnic only: the plan of the meadow (four blankets with lawn between them), the outlines and
  * the patterns of the blankets, the places of the things, a bunch of grapes, the trails of the ants and the colors.
  * It has no canvas calls.
  * All lengths are in field units. x goes to the right and y goes down, as on a canvas.
  */
 
-/** The ground and the things on it repeat after this length: two blankets and two strips of lawn. */
-export const PICNIC_TILE = 3200;
+/** The ground and the things on it repeat after this length: four blankets and four strips of lawn. */
+export const PICNIC_TILE = 4800;
 
-/** One stripe of the pattern of a blanket: it repeats after the period of the pattern, along and across. */
+/** One stripe of the pattern of a blanket: it repeats after the period of the pattern. */
 export type Band = { offset: number; width: number; tone: Tone; alpha: number };
 
 /**
- * The pattern of a blanket: a base color, stripes that cross (along and across the blanket), and the hem.
- * `fringe`: the two short ends have a fringe.
+ * The pattern of a blanket: a base color, stripes along the blanket, and the hem. `crossed`: the stripes also go
+ * across the blanket (checks). `fringe`: the two short ends have a fringe.
  */
-export type Plaid = { base: Tone; bands: Band[]; period: number; hem: Tone; fringe: boolean };
+export type Plaid = {
+  base: Tone;
+  bands: Band[];
+  period: number;
+  crossed: boolean;
+  hem: Tone;
+  fringe: boolean;
+};
 
 /**
- * The colors of the two blankets. They are darker than the figures and not red: Seven is red, many enemies are red
- * brown, the enemy shots are hot pink and the pollen is golden. Thus the first blanket has dull blue and cream checks
- * (not red and white), and the second blanket is a dull gray brown wool with dark blue and teal stripes.
+ * The patterns of the four blankets. They are darker than the figures and not red: Seven is red, many enemies are
+ * red brown, the enemy shots are hot pink and the pollen is golden. Thus no blanket is red and white, and each base
+ * color is gray and dull. The four blankets have four colors: blue and cream checks, a gray brown wool with dark
+ * stripes, cream with broad sage stripes, and large slate blue checks.
  */
 export const GINGHAM: Plaid = {
   base: { hue: 40, saturation: 16, lightness: 40 },
   bands: [{ offset: 0, width: 40, tone: { hue: 216, saturation: 34, lightness: 24 }, alpha: 0.45 }],
   period: 80,
+  crossed: true,
   hem: { hue: 218, saturation: 32, lightness: 17 },
   fringe: false,
 };
@@ -41,8 +50,30 @@ export const TARTAN: Plaid = {
     { offset: 118, width: 24, tone: { hue: 188, saturation: 24, lightness: 24 }, alpha: 0.45 },
   ],
   period: 176,
+  crossed: true,
   hem: { hue: 26, saturation: 14, lightness: 20 },
   fringe: true,
+};
+
+export const STRIPES: Plaid = {
+  base: { hue: 40, saturation: 14, lightness: 40 },
+  bands: [
+    { offset: 0, width: 72, tone: { hue: 140, saturation: 16, lightness: 27 }, alpha: 0.75 },
+    { offset: 90, width: 6, tone: { hue: 220, saturation: 28, lightness: 18 }, alpha: 0.6 },
+  ],
+  period: 160,
+  crossed: false,
+  hem: { hue: 140, saturation: 16, lightness: 20 },
+  fringe: true,
+};
+
+export const BUFFALO: Plaid = {
+  base: { hue: 208, saturation: 14, lightness: 36 },
+  bands: [{ offset: 0, width: 90, tone: { hue: 212, saturation: 24, lightness: 20 }, alpha: 0.55 }],
+  period: 180,
+  crossed: true,
+  hem: { hue: 212, saturation: 24, lightness: 16 },
+  fringe: false,
 };
 
 /** A blanket on the lawn: its middle in the tile, its turn, its size and its pattern. */
@@ -58,26 +89,22 @@ export type Blanket = {
 };
 
 /**
- * The two blankets of the tile. No blanket people have is endless: each blanket has four edges, and lawn lies between
- * them. Each blanket stays inside the tile: the seam of the tile is on the lawn.
+ * The four blankets of the tile, each of its own size, turn and color. No blanket people have is endless: each
+ * blanket has four edges, and lawn lies between them. Each blanket stays inside the tile: the seam of the tile is on
+ * the lawn.
  */
 export const BLANKETS: Blanket[] = [
+  { center: { x: 820, y: 650 }, angle: 0.07, across: 1060, along: 880, plaid: GINGHAM, phase: 0.4 },
+  { center: { x: 700, y: 1905 }, angle: -0.11, across: 980, along: 820, plaid: TARTAN, phase: 2.2 },
   {
-    center: { x: 820, y: 800 },
-    angle: 0.07,
-    across: 1080,
-    along: 1060,
-    plaid: GINGHAM,
-    phase: 0.4,
+    center: { x: 880, y: 3120 },
+    angle: 0.05,
+    across: 1000,
+    along: 860,
+    plaid: STRIPES,
+    phase: 1.1,
   },
-  {
-    center: { x: 770, y: 2330 },
-    angle: -0.11,
-    across: 1020,
-    along: 1000,
-    plaid: TARTAN,
-    phase: 2.2,
-  },
+  { center: { x: 760, y: 4262 }, angle: -0.06, across: 940, along: 760, plaid: BUFFALO, phase: 3 },
 ];
 
 /** The colors of the lawn around the blankets: the green of the garden, a little darker. */
@@ -95,17 +122,46 @@ export const FOOD_TONES = {
   crust: { hue: 26, saturation: 42, lightness: 36 },
   lettuce: { hue: 96, saturation: 40, lightness: 36 },
   cheese: { hue: 42, saturation: 36, lightness: 60 },
+  salami: { hue: 356, saturation: 34, lightness: 30 },
+  cucumber: { hue: 104, saturation: 30, lightness: 30 },
   chocolate: { hue: 18, saturation: 34, lightness: 22 },
   cream: { hue: 36, saturation: 26, lightness: 74 },
+  cheesecake: { hue: 40, saturation: 32, lightness: 64 },
+  pastry: { hue: 30, saturation: 38, lightness: 44 },
+  blueberry: { hue: 232, saturation: 26, lightness: 22 },
+  sponge: { hue: 38, saturation: 34, lightness: 56 },
   grape: { hue: 266, saturation: 20, lightness: 30 },
   apple: { hue: 76, saturation: 28, lightness: 34 },
   flesh: { hue: 44, saturation: 28, lightness: 64 },
-  cup: { hue: 186, saturation: 16, lightness: 42 },
   juice: { hue: 30, saturation: 36, lightness: 40 },
   napkin: { hue: 40, saturation: 10, lightness: 56 },
   metal: { hue: 210, saturation: 6, lightness: 54 },
-  wicker: { hue: 32, saturation: 38, lightness: 34 },
+  wood: { hue: 26, saturation: 26, lightness: 26 },
+  wicker: { hue: 32, saturation: 36, lightness: 36 },
+  pasta: { hue: 42, saturation: 34, lightness: 56 },
+  carrot: { hue: 24, saturation: 44, lightness: 42 },
+  box: { hue: 200, saturation: 8, lightness: 70 },
+  beer: { hue: 28, saturation: 50, lightness: 20 },
+  label: { hue: 40, saturation: 16, lightness: 56 },
+  crate: { hue: 150, saturation: 26, lightness: 20 },
 } satisfies Record<string, Tone>;
+
+/** The colors of the paper cups: each cup has one of them. */
+export const CUP_TONES: Tone[] = [
+  { hue: 186, saturation: 16, lightness: 42 },
+  { hue: 214, saturation: 22, lightness: 44 },
+  { hue: 130, saturation: 16, lightness: 40 },
+  { hue: 210, saturation: 6, lightness: 58 },
+  { hue: 262, saturation: 16, lightness: 44 },
+];
+
+/** The colors of the lids of the food boxes: each box has one of them. */
+export const LID_TONES: Tone[] = [
+  { hue: 186, saturation: 24, lightness: 38 },
+  { hue: 214, saturation: 28, lightness: 40 },
+  { hue: 130, saturation: 20, lightness: 36 },
+  { hue: 262, saturation: 16, lightness: 42 },
+];
 
 /** A place in the coordinates of a blanket (x across it, y along it, from its middle) as a place in the tile. */
 export function toTile(blanket: Blanket, local: Point): Point {
@@ -203,17 +259,34 @@ export function foldLight(y: number, phase: number): number {
 
 /** The kinds of things of the picnic. */
 export type ThingKind =
-  "sandwich" | "cake" | "grapes" | "cup" | "napkin" | "apple" | "cutlery" | "core";
+  | "basket"
+  | "crate"
+  | "sandwich"
+  | "cake"
+  | "grapes"
+  | "box"
+  | "cup"
+  | "bottle"
+  | "napkin"
+  | "apple"
+  | "cutlery"
+  | "caps"
+  | "core";
 
 /** How far each kind of thing reaches from its middle, in field units. */
 export const THING_REACH: Record<ThingKind, number> = {
+  basket: 160,
+  crate: 100,
   sandwich: 64,
   cake: 58,
   grapes: 62,
+  box: 100,
   cup: 88,
+  bottle: 64,
   napkin: 56,
   apple: 52,
-  cutlery: 62,
+  cutlery: 66,
+  caps: 30,
   core: 18,
 };
 
@@ -222,17 +295,34 @@ export type Thing = { kind: ThingKind; center: Point; angle: number };
 
 /** The kinds of food: the ants walk to them. */
 export function isFood(kind: ThingKind): boolean {
-  return kind === "sandwich" || kind === "cake" || kind === "grapes" || kind === "apple";
+  return (
+    kind === "sandwich" ||
+    kind === "cake" ||
+    kind === "grapes" ||
+    kind === "apple" ||
+    kind === "box"
+  );
 }
 
 /** The things on each blanket, in the order in which they get a place. */
 export const BLANKET_THINGS: ThingKind[][] = [
-  ["sandwich", "cake", "grapes", "cup", "sandwich", "napkin", "apple", "cutlery", "napkin"],
-  ["grapes", "sandwich", "cake", "cup", "apple", "cutlery", "napkin", "cup"],
+  ["basket", "sandwich", "cake", "grapes", "cup", "sandwich", "box", "cutlery", "napkin", "bottle"],
+  ["cake", "sandwich", "box", "cup", "apple", "cutlery", "bottle", "napkin"],
+  ["basket", "grapes", "sandwich", "cake", "cup", "cup", "box", "bottle", "apple"],
+  ["sandwich", "cake", "cutlery", "cup", "napkin", "bottle", "apple"],
 ];
 
 /** The things that fell on the lawn, or that the wind took there. */
-export const LAWN_THINGS: ThingKind[] = ["core", "napkin", "core", "apple"];
+export const LAWN_THINGS: ThingKind[] = [
+  "crate",
+  "core",
+  "napkin",
+  "caps",
+  "core",
+  "bottle",
+  "caps",
+  "apple",
+];
 
 /** The free room between two things, in field units. */
 const ROOM = 36;
@@ -344,12 +434,13 @@ export function crumbsAround(
 }
 
 /**
- * The holes of two ant nests in the lawn, one in each strip of lawn between the blankets. The ants of each nest come
- * out of the hole and walk to food on the two blankets next to it.
+ * The holes of three ant nests in the lawn, in three of the four strips of lawn between the blankets. The ants of each
+ * nest come out of the hole and walk to food on the two blankets next to it.
  */
 export const NEST_HOLES: Point[] = [
-  { x: 430, y: 1570 },
-  { x: 1180, y: 3060 },
+  { x: 430, y: 1282 },
+  { x: 420, y: 3714 },
+  { x: 1180, y: 4790 },
 ];
 
 /**
