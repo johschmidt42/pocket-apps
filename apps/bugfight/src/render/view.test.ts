@@ -355,6 +355,22 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
+  it("moves the four layers of the forest floor down, with the wood ants on their trails", () => {
+    fakeCanvas();
+    const { view, scene } = createView("forest");
+    const layers = sceneLayers(scene);
+    expect(layers).toHaveLength(4);
+    view.update(createState(), { seconds: 2, alpha: 1, events: [], hitAreas: false });
+    const [floor, things, near, blur] = layers.map(movedDown);
+    expect(floor).toBeCloseTo(56, 6);
+    expect(things).toBeCloseTo(floor!, 6);
+    expect(near).toBeCloseTo(170, 6);
+    expect(blur).toBeCloseTo(380, 6);
+    const ants = scene.getObjectByName("workers") as InstancedMesh;
+    expect(ants.position.z).toBeGreaterThan(layers[1]!.position.z);
+    view.dispose();
+  });
+
   it("moves the four layers of the cave down: the stones and the webs move with the floor", () => {
     fakeCanvas();
     const { view, scene } = createView("cave");

@@ -40,6 +40,7 @@ test.describe("bugfight", () => {
       "Cellar",
       "Ant Nest",
       "Picnic",
+      "Forest Floor",
       "Cave",
       "Night",
     ]) {
@@ -119,7 +120,7 @@ test.describe("bugfight", () => {
           page.getByRole("toolbar", { name: /Enemies of wave 1|Gegner der Welle 1/ }),
         ).toBeVisible();
         expect(await scrolling()).toBe(0);
-        // The eight locations are in two rows: each name fits in its item.
+        // The locations are a row of icons: no item is cut.
         const cut = await page
           .getByRole("radiogroup", { name: /Location|Ort/ })
           .getByRole("radio")

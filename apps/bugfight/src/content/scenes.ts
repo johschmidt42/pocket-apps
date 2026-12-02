@@ -11,6 +11,7 @@ export const SCENES = [
   "cellar",
   "antnest",
   "picnic",
+  "forest",
   "cave",
   "night",
 ] as const;

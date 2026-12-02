@@ -3,6 +3,7 @@ import { ANTNEST_ART } from "./antnest-painter.ts";
 import { AUTUMN_ART } from "./autumn-painter.ts";
 import { CAVE_ART } from "./cave-painter.ts";
 import { CELLAR_ART } from "./cellar-painter.ts";
+import { FOREST_ART } from "./forest-painter.ts";
 import { GARDEN_ART } from "./garden-painter.ts";
 import { GREENHOUSE_ART } from "./greenhouse-painter.ts";
 import { NIGHT_ART } from "./night-painter.ts";
@@ -24,6 +25,7 @@ export const SCENE_ARTS: Record<SceneName, SceneArt> = {
   cellar: CELLAR_ART,
   antnest: ANTNEST_ART,
   picnic: PICNIC_ART,
+  forest: FOREST_ART,
   cave: CAVE_ART,
   night: NIGHT_ART,
 };

@@ -4,8 +4,9 @@ import { useTexts } from "./texts.ts";
 import { SCENE_ICONS } from "./scene-icons.tsx";
 
 /**
- * The choice of the location on the setup screen: all scenes of `content/scenes.ts`, each with its name and its icon,
- * in two rows of five. The background changes at once.
+ * The choice of the location on the setup screen: all scenes of `content/scenes.ts` as a row of icons, as the choice
+ * of the enemies. The name of the chosen location shows next to the label, and the name of the location under the
+ * mouse while it is there. The row has room for 12 locations. The background changes at once.
  */
 export function SceneChoice({
   scene,
@@ -21,7 +22,8 @@ export function SceneChoice({
       choices={SCENES}
       names={texts.sceneNames}
       icons={SCENE_ICONS}
-      columns="5-fit"
+      columns={12}
+      iconsOnly
       smallNames
       value={scene}
       onChange={onChange}

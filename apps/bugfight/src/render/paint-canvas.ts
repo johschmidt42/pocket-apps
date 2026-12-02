@@ -3,11 +3,14 @@ import { cosmeticRandom } from "./cosmetic-random.ts";
 import {
   between,
   FULL,
+  hsl,
   leaf,
+  toneColor,
   wrapShifts,
   type Blade,
   type Leaf,
   type Point,
+  type Tone,
 } from "./paint-shapes.ts";
 
 export { FULL };
@@ -328,4 +331,71 @@ export function paintBlurLeaves(random: () => number, color: string): Painting {
     });
   }
   return { canvas: soften(sheet, 4), tile };
+}
+
+/**
+ * Paints a lump with volume (a stone, a cap of a mushroom, a shell), in the units of a thing: the light comes from the top left. Around its foot, a soft dark
+ * shade lies on the ground (the lump lies on it, and the light does not reach under its edge). On the lump: its base
+ * color, a broad soft light at the top left, a shade at the bottom right, and a thin light rim at its top edge. It
+ * has no dark outline: an outline makes a shape look cut out and put on top.
+ */
+export function paintLump(
+  context: CanvasRenderingContext2D,
+  shape: Point[],
+  size: number,
+  tone: Tone,
+  light: number,
+): void {
+  for (const [grow, alpha] of [
+    [1.22, 0.12],
+    [1.1, 0.18],
+  ] as const) {
+    fill(context, hsl(190, 30, 3, alpha), () => {
+      traceBlob(
+        context,
+        shape.map((point) => ({
+          x: point.x * grow + size * 0.12,
+          y: point.y * grow + size * 0.16,
+        })),
+        0,
+      );
+    });
+  }
+  fill(context, toneColor(tone, -2 + 4 * light), () => {
+    traceBlob(context, shape, 0);
+  });
+  context.save();
+  context.beginPath();
+  traceBlob(context, shape, 0);
+  context.clip();
+  fill(
+    context,
+    glow(context, { x: -size * 0.45, y: -size * 0.5 }, 0, size * 1.3, [
+      toneColor(tone, 10 + 12 * light, 0.75),
+      toneColor(tone, 4 + 6 * light, 0.35),
+      toneColor(tone, 0, 0),
+    ]),
+    () => {
+      traceBlob(context, shape, 0);
+    },
+  );
+  fill(
+    context,
+    glow(context, { x: size * 0.6, y: size * 0.7 }, 0, size * 1.25, [
+      hsl(190, 30, 3, 0.55),
+      hsl(190, 30, 3, 0.2),
+      hsl(190, 30, 3, 0),
+    ]),
+    () => {
+      traceBlob(context, shape, 0);
+    },
+  );
+  stroke(context, toneColor(tone, 18 + 12 * light, 0.35), Math.max(size * 0.08, 1.2), () => {
+    traceBlob(
+      context,
+      shape.map((point) => ({ x: point.x + size * 0.05, y: point.y + size * 0.06 })),
+      0,
+    );
+  });
+  context.restore();
 }

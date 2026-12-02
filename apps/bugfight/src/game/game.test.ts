@@ -86,6 +86,7 @@ describe("the options in the address", () => {
     expect(readOptions("?scene=antnest")).toMatchObject({ scene: "antnest" });
     expect(readOptions("?scene=picnic")).toMatchObject({ scene: "picnic" });
     expect(readOptions("?scene=cave")).toMatchObject({ scene: "cave" });
+    expect(readOptions("?scene=forest")).toMatchObject({ scene: "forest" });
     expect(readOptions("?hide_ui=true")).toMatchObject({ hideUi: true });
     expect(readOptions("?hide_ui=false")).not.toHaveProperty("hideUi");
     expect(readOptions("?formation=ring&entry=loop&flights=2")).toMatchObject({

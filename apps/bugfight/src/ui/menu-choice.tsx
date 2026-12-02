@@ -5,10 +5,8 @@ import { useId, useState, type ReactNode } from "react";
 import { MENU_ITEM, MENU_LABEL } from "./choice-style.ts";
 
 /**
- * The grid of the items. A long list gets more rows, not a wider panel. With 2, 3, 4, 5 or 8 columns, all items have
- * the same width. With "5-fit", each column is as wide as its longest name, plus an equal part of the room that is
- * left: ten names of different lengths fit in two rows. A narrow field (less than 600 pixels) shows only the icons
- * (see `smallNames`): there, all icons are in one row of 10.
+ * The grid of the items. A long list gets more rows, not a wider panel. With 2, 3, 4, 5, 8 or 12 columns, all items
+ * have the same width. 12 columns are for a row of icons only (the location).
  */
 const COLUMNS = {
   2: "grid-cols-2",
@@ -16,7 +14,7 @@ const COLUMNS = {
   4: "grid-cols-4",
   5: "grid-cols-5",
   8: "grid-cols-8",
-  "5-fit": "grid-cols-[repeat(5,auto)] @max-[600px]:grid-cols-10",
+  12: "grid-cols-12",
 } as const;
 
 /**
@@ -60,7 +58,8 @@ export function MenuChoice<Choice extends string>({
    * True for a smaller name, for a row with more narrow items. With the icons over the names, the name is even smaller.
    * With the icon in the line, the icon, the name, the room around them and the gap between the items are smaller,
    * the rows are low (two rows of them are only a little higher than one row of normal items), and a narrow field
-   * (less than 600 pixels) shows only the icons.
+   * (less than 600 pixels) shows only the icons. With `iconsOnly`, the icons are smaller: a row of icons that must not
+   * make the panel higher (the location).
    */
   smallNames?: boolean;
   /**
@@ -151,7 +150,9 @@ export function MenuChoice<Choice extends string>({
                 aria-hidden="true"
                 className={
                   iconsOnly
-                    ? "size-[3cqw]"
+                    ? smallNames
+                      ? "size-[2.4cqw]"
+                      : "size-[3cqw]"
                     : iconsAbove
                       ? "size-[2.8cqw]"
                       : smallNames

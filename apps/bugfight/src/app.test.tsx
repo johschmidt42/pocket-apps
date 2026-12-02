@@ -393,12 +393,17 @@ describe("bugfight", () => {
     await user.click(screen.getByRole("radio", { name: "Picnic" }));
     expect(screen.getByRole("radio", { name: "Picnic" })).toBeChecked();
     expect(views.at(-1)!.setScene).toHaveBeenLastCalledWith("picnic");
-    // The ninth location is the cave.
+    // The ninth location is the forest floor.
+    await user.click(screen.getByRole("radio", { name: "Forest Floor" }));
+    expect(screen.getByRole("radio", { name: "Forest Floor" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Picnic" })).not.toBeChecked();
+    expect(views.at(-1)!.setScene).toHaveBeenLastCalledWith("forest");
+    // The tenth location is the cave.
     await user.click(screen.getByRole("radio", { name: "Cave" }));
     expect(screen.getByRole("radio", { name: "Cave" })).toBeChecked();
-    expect(screen.getByRole("radio", { name: "Picnic" })).not.toBeChecked();
+    expect(screen.getByRole("radio", { name: "Forest Floor" })).not.toBeChecked();
     expect(views.at(-1)!.setScene).toHaveBeenLastCalledWith("cave");
-    // The tenth location is the garden at night.
+    // The eleventh location is the garden at night.
     await user.click(screen.getByRole("radio", { name: "Night" }));
     expect(screen.getByRole("radio", { name: "Night" })).toBeChecked();
     expect(screen.getByRole("radio", { name: "Cave" })).not.toBeChecked();

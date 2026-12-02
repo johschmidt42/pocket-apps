@@ -416,6 +416,44 @@ const picnic = (
 );
 
 /**
+ * The forest floor: two dark spruces, the floor of needles, and the mound of the wood ants with some ants on it.
+ */
+const forest = (
+  <>
+    {badge("#7a5a3c")}
+    <path d="M2.5 24 Q20 19 37.5 24 A18 18 0 0 1 2.5 24 Z" fill="#5e432c" />
+    <path
+      d="M11 6 L17 16 L14 16 L19 24 L3 24 L8 16 L5 16 Z"
+      fill="#2f5a34"
+      stroke={OUTLINE}
+      strokeWidth="1"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M24 9 L29 17 L27 17 L31 23 L17 23 L21 17 L19 17 Z"
+      fill="#3b6d3e"
+      stroke={OUTLINE}
+      strokeWidth="1"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M17 33 Q27 18 37 33 Z"
+      fill="#a7764a"
+      stroke={OUTLINE}
+      strokeWidth="1.1"
+      strokeLinejoin="round"
+    />
+    {[
+      [24, 27],
+      [29, 25],
+      [31, 30],
+    ].map(([x, y]) => (
+      <ellipse key={`${String(x)}-${String(y)}`} cx={x} cy={y} rx="1.2" ry="0.8" fill={OUTLINE} />
+    ))}
+  </>
+);
+
+/**
  * The cave: dark rock, a shaft of green daylight from the top left, and a web with its spider.
  */
 const cave = (
@@ -468,6 +506,7 @@ export const SCENE_ICONS: Record<SceneName, ReactNode> = {
   cellar,
   antnest,
   picnic,
+  forest,
   cave,
   night,
 };

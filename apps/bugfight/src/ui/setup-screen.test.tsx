@@ -52,6 +52,7 @@ const CHOICES = {
     "Cellar",
     "Ant Nest",
     "Picnic",
+    "Forest Floor",
     "Cave",
     "Night",
   ],
@@ -214,8 +215,10 @@ it("shows the name of a step of a setting as a tooltip, and no name next to the 
   renderSetup(TEXTS.en);
   expect(screen.getByRole("radio", { name: "Few" })).toHaveAttribute("title", "Few");
   expect(screen.getByRole("radio", { name: "Often" })).toHaveAttribute("title", "Often");
-  // The row of the settings has no names next to its labels.
-  expect(screen.queryAllByText(/.+/, { selector: "p + span[aria-hidden='true']" })).toHaveLength(0);
+  // The row of the settings has no names next to its labels. Only the location (a row of icons) shows the name of
+  // the chosen location next to its label.
+  const names = screen.queryAllByText(/.+/, { selector: "p + span[aria-hidden='true']" });
+  expect(names.map((name) => name.textContent)).toEqual(["Night"]);
   // The other choices keep no tooltip.
   expect(screen.getByRole("radio", { name: "Pond" })).not.toHaveAttribute("title");
 });
