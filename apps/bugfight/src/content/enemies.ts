@@ -1301,6 +1301,8 @@ export const ANT_QUEEN = {
   /** Her back part swells for this time (a warning, its skin open), then it bursts. A second ring comes this later. */
   swellSeconds: 1,
   ringDelaySeconds: 0.5,
+  /** After her last ring, she stays at her place for this time. */
+  burstEndSeconds: 0.4,
   ringSpeed: 190,
   /**
    * She shakes and aims at Seven for this time before she rams. Her aim is fixed for the last `lockSeconds`. After the

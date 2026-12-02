@@ -53,6 +53,7 @@ export function addAntQueen(group: AntQueenGroup, enemies: Enemy[]): void {
     flightTicks: 1,
     aimX: 0,
     aimY: -1,
+    rageInRam: false,
     ...newBossParts(QUEEN.hitPoints),
   });
 }
@@ -112,6 +113,9 @@ export function queenLine(queen: AntQueen): Heading | null {
   return queen.state === "aiming" || queen.state === "ramming" ? queen : null;
 }
 
+/** The bot keeps this much more than her radius from her while she rams. */
+const BOT_KEEP_MARGIN = 80;
+
 /** The bot does not aim at her while she rams: it only gets out of her way. */
 export function botIgnoresQueen(queen: AntQueen): boolean {
   return isQueenUntouchable(queen) || queen.state === "ramming";
@@ -121,9 +125,6 @@ export function botIgnoresQueen(queen: AntQueen): boolean {
 export function queenKeep(queen: AntQueen): number | null {
   return queen.state === "ramming" ? QUEEN.radius + BOT_KEEP_MARGIN : null;
 }
-
-/** The bot keeps this much more than her radius from her while she rams. */
-const BOT_KEEP_MARGIN = 80;
 
 /** Her carriers sway her to the sides: her place in x at a tick, from the middle of her place. */
 function swayAt(tick: number): number {
@@ -143,21 +144,33 @@ export function queenPlace(index: number): Point {
   };
 }
 
-/** Her carriers start to fly her from where she is to `to`, at the speed of her phase. */
-function flyTo(queen: AntQueen, tick: number, to: Point): void {
-  queen.fromX = queen.x - swayAt(tick);
-  queen.fromY = queen.y;
+/**
+ * A flight of her carriers starts: from `from` (without her sway) to `to` in `seconds`, in the state "flying" or
+ * "returning".
+ */
+function startFlight(
+  queen: AntQueen,
+  from: Point,
+  to: Point,
+  seconds: number,
+  state: "flying" | "returning",
+): void {
+  queen.fromX = from.x;
+  queen.fromY = from.y;
   queen.toX = to.x;
   queen.toY = to.y;
-  const distance = Math.hypot(to.x - queen.fromX, to.y - queen.fromY);
-  queen.flightTicks = ticksOf(Math.max(distance / phaseOf(queen).flySpeed, QUEEN.shortestFlight));
-  setState(queen, "flying");
+  queen.flightTicks = ticksOf(seconds);
+  setState(queen, state);
 }
 
-/** Her carriers start to fly her to her next place. */
+/** Her carriers start to fly her from where she is to her next place, at the speed of her phase. */
 function flyOn(queen: AntQueen, tick: number): void {
   queen.places += 1;
-  flyTo(queen, tick, queenPlace(queen.places));
+  const from = { x: queen.x - swayAt(tick), y: queen.y };
+  const to = queenPlace(queen.places);
+  const distance = Math.hypot(to.x - from.x, to.y - from.y);
+  const seconds = Math.max(distance / phaseOf(queen).flySpeed, QUEEN.shortestFlight);
+  startFlight(queen, from, to, seconds, "flying");
 }
 
 /** Her flight in one tick: slow at the start and at the end. Returns true at her place. */
@@ -246,7 +259,7 @@ function burst(state: GameState, queen: AntQueen): void {
 
 /** The time of her burst: her rings, and a short moment after the last one. */
 function burstTicks(queen: AntQueen): number {
-  return ticksOf((phaseOf(queen).rings - 1) * QUEEN.ringDelaySeconds + 0.4);
+  return ticksOf((phaseOf(queen).rings - 1) * QUEEN.ringDelaySeconds + QUEEN.burstEndSeconds);
 }
 
 /**
@@ -255,9 +268,10 @@ function burstTicks(queen: AntQueen): number {
  */
 function aimRam(queen: AntQueen, at: Point): void {
   const angle = Math.atan2(at.y - queen.y, at.x - queen.x);
-  const down = Math.min(Math.max(angle, -Math.PI + QUEEN.ramDown), -QUEEN.ramDown);
-  // Over her, Seven is to one side: she rams down at that side.
-  const aim = angle > 0 ? (angle > Math.PI / 2 ? -Math.PI + QUEEN.ramDown : -QUEEN.ramDown) : down;
+  const left = -Math.PI + QUEEN.ramDown;
+  const right = -QUEEN.ramDown;
+  // Over her and to the left, the clamp would give the right side: she rams down at the left side.
+  const aim = angle > Math.PI / 2 ? left : Math.min(Math.max(angle, left), right);
   queen.aimX = Math.cos(aim);
   queen.aimY = Math.sin(aim);
 }
@@ -280,16 +294,13 @@ function ram(queen: AntQueen): void {
   if (!isOut(queen)) return;
   queen.places += 1;
   const place = queenPlace(queen.places);
-  queen.fromX = place.x;
-  queen.fromY = ABOVE_FIELD + QUEEN.radius;
-  queen.toX = place.x;
-  queen.toY = place.y;
-  queen.flightTicks = ticksOf(QUEEN.returnSeconds);
-  queen.x = place.x;
-  queen.y = queen.fromY;
-  queen.prevX = queen.x;
-  queen.prevY = queen.y;
-  setState(queen, "returning");
+  const top = { x: place.x, y: ABOVE_FIELD + QUEEN.radius };
+  startFlight(queen, top, place, QUEEN.returnSeconds, "returning");
+  // She jumps from the bottom to the top: no trail between them.
+  queen.x = top.x;
+  queen.y = top.y;
+  queen.prevX = top.x;
+  queen.prevY = top.y;
 }
 
 /**
@@ -361,10 +372,10 @@ export function moveAntQueen(
       if (queen.stateTicks >= ticksOf(QUEEN.roarSeconds)) flyOn(queen, tick);
       return;
     case "raging":
-      // She cries out where her rage found her. In the middle of a ram, under her places, she then rams on: a flight
-      // up from there would cross Seven.
+      // She cries out where her rage found her. In the middle of a ram, she then rams on: a flight up from there would
+      // cross Seven.
       if (queen.stateTicks < ticksOf(QUEEN.rageSeconds)) return;
-      if (queen.y < QUEEN.placeLow) setState(queen, "ramming");
+      if (queen.rageInRam) setState(queen, "ramming");
       else flyOn(queen, tick);
       return;
     case "commanding":
@@ -424,7 +435,10 @@ export function moveAntQueen(
  */
 export function hurtAntQueen(queen: AntQueen, before: number, events: SimEvent[]): void {
   flinch(queen, before, isQueenOpen(queen));
-  if (nextPhase(queen, events)) queen.attacks = 0;
+  const ramming = queen.state === "ramming";
+  if (!nextPhase(queen, events)) return;
+  queen.attacks = 0;
+  queen.rageInRam = ramming;
 }
 
 /** Her death: a shower of pollen and a weapon capsule. */

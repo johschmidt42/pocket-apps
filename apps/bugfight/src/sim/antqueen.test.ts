@@ -213,8 +213,9 @@ describe("the ant queen", () => {
   test("rams on after her cry of rage when her rage found her in the middle of a ram", () => {
     const { state, queen } = atFirstPlace();
     hurtTo(state, queen, 0.6);
+    // Her rage comes at the start of her ram, still high in the field.
     runUntil(state, () => queen.state === "ramming");
-    runUntil(state, () => queen.y < QUEEN.placeLow - 50);
+    expect(queen.y).toBeGreaterThan(QUEEN.placeLow);
     const aim = { x: queen.aimX, y: queen.aimY };
     hurtTo(state, queen, 0.3);
     expect(queen.state).toBe("raging");

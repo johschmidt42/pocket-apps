@@ -850,6 +850,8 @@ export type AntQueen = EnemyBase &
     /** The direction of her ram (a unit vector). */
     aimX: number;
     aimY: number;
+    /** True if her cry of rage started in the middle of a ram: after it, she rams on. */
+    rageInRam: boolean;
   };
 
 /** A soldier of the queen of the ants. See `SOLDIER` in `content/enemies.ts` and `sim/soldiers.ts`. */

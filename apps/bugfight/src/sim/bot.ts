@@ -23,6 +23,8 @@ const DODGE_DISTANCE = 90;
 const DODGE_STEP = 150;
 /** The path of a big body that comes in a straight line is this much wider than its body. */
 const BIG_PATH_MARGIN = 35;
+/** The bot moves this far past the edge of the wide path of a big body. */
+const BIG_PATH_STEP = 60;
 /** The bot keeps this distance to the area of a stink cloud, and to the place where a stink bomb bursts. */
 const STINK_MARGIN = 45;
 /** In the stink, the bot looks for a way out in this many directions. */
@@ -152,7 +154,7 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
       if (ahead > 0 && ahead < nearestAhead && Math.abs(across) < wide) {
         nearestAhead = ahead;
         const away = across >= 0 ? 1 : -1;
-        const step = Math.max(DODGE_STEP, wide + 60);
+        const step = Math.max(DODGE_STEP, wide + BIG_PATH_STEP);
         wantX = player.x - line.aimY * away * step;
         wantY = player.y + line.aimX * away * step;
       }
