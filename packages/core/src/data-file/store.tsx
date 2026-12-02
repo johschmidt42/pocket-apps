@@ -31,6 +31,11 @@ export type DataFileApi<T> = {
    * the app ID and a hyphen. `null` without a folder.
    */
   files: ExtraFiles | null;
+  /**
+   * Opens the dialog "Speicherort wählen": the person picks where the data lives. For an app that offers the storage
+   * in its own menu (see `folderPrompt`). After the pick, the app loads the file of the new storage.
+   */
+  chooseFolder: () => void;
 };
 
 export type DataFileStoreOptions = {
@@ -45,6 +50,13 @@ export type DataFileStoreOptions = {
    * Then a task card above the app asks for the folder. For the launcher. Default: false.
    */
   folderOptional?: boolean;
+  /**
+   * With `folderOptional`: how the app asks for the storage while the person has not picked one yet.
+   * "card" (default): the task card above the app (the launcher).
+   * "app": no card. The app offers the storage itself, for example in its menu, with `chooseFolder()` (a game, whose
+   * field must keep its size). The card still shows when the browser lost the access to a picked folder.
+   */
+  folderPrompt?: "card" | "app";
 };
 
 export type DataFileProviderProps = {
@@ -79,13 +91,15 @@ export function createDataFileStore<T>(schema: DataSchema<T>, options: DataFileS
   const autosaveDelayMs = options.autosaveDelayMs ?? 500;
   const retryDelayMs = options.retryDelayMs ?? 5000;
   const folderOptional = options.folderOptional ?? false;
+  const folderPrompt = options.folderPrompt ?? "card";
   // Without a folder, the data stays `initial()`. Nothing can change it.
-  const noFolderApi: DataFileApi<T> = {
+  const noFolderApi = (changeFolder: () => void): DataFileApi<T> => ({
     data: schema.initial(),
     hasFolder: false,
     update: () => undefined,
     files: null,
-  };
+    chooseFolder: changeFolder,
+  });
 
   function serialize(data: T): string {
     return serializeEnvelope({
@@ -308,7 +322,7 @@ export function createDataFileStore<T>(schema: DataSchema<T>, options: DataFileS
           <section aria-label="Datenordner" className="mx-auto max-w-3xl px-4 pt-4">
             {problem}
           </section>
-          <Context value={noFolderApi}>{children}</Context>
+          <Context value={noFolderApi(changeFolder)}>{children}</Context>
         </>
       ) : (
         <main className="mx-auto flex max-w-md flex-col gap-4 p-4 pt-12">{problem}</main>
@@ -322,6 +336,7 @@ export function createDataFileStore<T>(schema: DataSchema<T>, options: DataFileS
         dispatch({ type: "updated", updater });
       },
       files: extraFiles(folder, schema.app),
+      chooseFolder: changeFolder,
     };
     return (
       <Context value={api}>
@@ -346,7 +361,7 @@ export function createDataFileStore<T>(schema: DataSchema<T>, options: DataFileS
     return (
       <>
         <AppHeader app={options.app} />
-        <DataFolderGate host={folderHost} optional={folderOptional}>
+        <DataFolderGate host={folderHost} optional={folderOptional} prompt={folderPrompt}>
           {(folder, changeFolder) =>
             folder ? (
               // Shared files (for example the AI settings) work also when the data file is broken.
@@ -356,7 +371,7 @@ export function createDataFileStore<T>(schema: DataSchema<T>, options: DataFileS
                 </FileView>
               </DataFolderContext>
             ) : (
-              <Context value={noFolderApi}>{children}</Context>
+              <Context value={noFolderApi(changeFolder)}>{children}</Context>
             )
           }
         </DataFolderGate>

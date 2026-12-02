@@ -494,6 +494,52 @@ describe("optional folder", () => {
   });
 });
 
+describe("optional folder that the app offers itself", () => {
+  const optional = createDataFileStore(schema, { app, folderOptional: true, folderPrompt: "app" });
+  function Menu() {
+    const { data, hasFolder, chooseFolder } = optional.useDataFile();
+    return (
+      <button type="button" onClick={chooseFolder}>
+        {hasFolder ? "mit Ordner" : "ohne Ordner"} {data.count}
+      </button>
+    );
+  }
+
+  it("shows no card before the person picks a folder, and lets the app open the choice", async () => {
+    const host = createMemoryFolderHost();
+    host.nextPick = createMemoryFolder("Spiel");
+    const user = userEvent.setup();
+    render(
+      <optional.DataFileProvider folderHost={host}>
+        <Menu />
+      </optional.DataFileProvider>,
+    );
+
+    await user.click(await screen.findByRole("button", { name: "ohne Ordner 0" }));
+    expect(
+      screen.queryByRole("region", { name: "Wo sollen deine Daten liegen?" }),
+    ).not.toBeInTheDocument();
+    await user.click(await screen.findByRole("button", { name: "Ordner wählen …" }));
+
+    expect(await screen.findByRole("button", { name: "mit Ordner 0" })).toBeInTheDocument();
+  });
+
+  it("lets the app open the choice also with a folder", async () => {
+    const { host } = readyHost();
+    host.nextPick = createMemoryFolder("Neu");
+    const user = userEvent.setup();
+    render(
+      <optional.DataFileProvider folderHost={host}>
+        <Menu />
+      </optional.DataFileProvider>,
+    );
+
+    await user.click(await screen.findByRole("button", { name: "mit Ordner 0" }));
+
+    expect(await screen.findByRole("dialog", { name: "Speicherort wählen" })).toBeInTheDocument();
+  });
+});
+
 describe("broken file", () => {
   it("lets the user pick another folder", async () => {
     const { folder, host } = readyHost();

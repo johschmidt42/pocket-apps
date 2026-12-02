@@ -65,6 +65,11 @@ export type DataFolderGateProps = {
    * True: the gate always shows the app. Without a folder, it shows the task above the app and gives `null`.
    */
   optional?: boolean;
+  /**
+   * With `optional`: "card" (default) shows the task above the app while the person has picked no storage yet. "app"
+   * shows no task then: the app offers the storage itself (with `changeFolder`).
+   */
+  prompt?: "card" | "app";
   /** Renders the app. `changeFolder` lets the person pick another place for the data. */
   children: (folder: DataFolder | null, changeFolder: () => void) => ReactNode;
 };
@@ -73,7 +78,12 @@ export type DataFolderGateProps = {
  * Shows what the person must do for the data: pick where the data lives, or allow access again.
  * Shows the app when the folder is ready (or always, if the folder is optional).
  */
-export function DataFolderGate({ host, optional = false, children }: DataFolderGateProps) {
+export function DataFolderGate({
+  host,
+  optional = false,
+  prompt = "card",
+  children,
+}: DataFolderGateProps) {
   const { state, error, pickCount, pick, grant } = useDataFolder(host);
   const [choosing, setChoosing] = useState(false);
   const changeFolder = () => {
@@ -124,6 +134,7 @@ export function DataFolderGate({ host, optional = false, children }: DataFolderG
           </TaskCard>
         );
       case "missing":
+        if (optional && prompt === "app") return withoutFolder(null);
         return withoutFolder(
           <TaskCard title="Wo sollen deine Daten liegen?" optional={optional}>
             <CardContent className="flex flex-col gap-3">
