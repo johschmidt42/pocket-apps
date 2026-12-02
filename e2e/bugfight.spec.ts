@@ -12,6 +12,10 @@ test.describe("bugfight", () => {
     page,
     pageErrors,
   }) => {
+    // The game starts three times (at the start, after the choice of the folder, after the reload). Each start paints
+    // the scene and draws with WebGL in software on a CI computer: a small window, and time for all three.
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: 800, height: 450 });
     await withDataFolder(page);
     await page.goto(releaseUrl("bugfight.html"));
     // Without a folder, the game plays: no card above the field asks for the storage.
