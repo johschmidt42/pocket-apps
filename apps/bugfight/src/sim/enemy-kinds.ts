@@ -100,10 +100,13 @@ import {
 import {
   addAntQueen,
   antQueenDied,
+  botIgnoresQueen,
   hurtAntQueen,
   isQueenUntouchable,
   moveAntQueen,
   queenDamage,
+  queenKeep,
+  queenLine,
 } from "./antqueen.ts";
 import { addSoldiers, moveSoldier, soldierLine } from "./soldiers.ts";
 import { addMortars, firstMortarAttack, moveMortar, startMortarAttacks } from "./mortars.ts";
@@ -562,11 +565,14 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     gasProof: isQueenUntouchable,
     silkProof: isQueenUntouchable,
     harmless: isQueenUntouchable,
+    // She rams through the field in a straight line.
+    inLine: queenLine,
     onHurt: (_state, queen, before, events) => {
       hurtAntQueen(queen, before, events);
     },
     onDeath: antQueenDied,
-    botIgnores: isQueenUntouchable,
+    botIgnores: botIgnoresQueen,
+    botKeep: queenKeep,
     botWeapon: () => "own",
   },
   // The soldiers of the queen (see `soldiers.ts`). They dive at Seven in a straight line.

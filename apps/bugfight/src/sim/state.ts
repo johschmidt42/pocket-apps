@@ -804,31 +804,52 @@ export type AntQueen = EnemyBase &
      * - "waiting": over the field, before her start.
      * - "entering": her carriers bring her in from the top edge. Nothing hurts her.
      * - "roaring": she rears up and cries out. Nothing hurts her.
-     * - "idle": she waits for her next attack. Her armor takes most of the damage.
+     * - "flying": her carriers fly her to her next place. Her armor takes most of the damage.
+     * - "idle": at her place, she waits for her next attack.
      * - "bending": she bends her back part forward: acid comes. Its skin is open: the weak spot.
      * - "spraying": she sprays a sweep of acid drops. Its skin is still open.
-     * - "commanding": she cries out and commands her soldiers.
+     * - "swelling": her back part swells: a ring of acid comes. Its skin is open.
+     * - "bursting": her back part bursts out one or two rings of acid drops.
+     * - "aiming": she shakes and aims at Seven: a ram comes.
+     * - "ramming": her carriers ram her through the field in a straight line.
+     * - "returning": after her ram, her carriers bring her back from the top to her next place.
+     * - "commanding": she cries out and commands her soldiers. Nothing hurts her.
      * - "raging": her cry of rage at the start of phase 2 and 3. Nothing hurts her.
      */
     state:
       | "waiting"
       | "entering"
       | "roaring"
+      | "flying"
       | "idle"
       | "bending"
       | "spraying"
+      | "swelling"
+      | "bursting"
+      | "aiming"
+      | "ramming"
+      | "returning"
       | "commanding"
       | "raging";
-    /** The ticks to her next attack, and the number of her attacks: by turns she sprays and commands. */
+    /** The ticks to her next attack, and the number of her attacks in this phase: her next attack follows it. */
     attackTicks: number;
     attacks: number;
-    /** The direction of the middle of her sweep of acid (radians), and the drops of the sweep that she sprayed. */
+    /** The direction of the middle of her sweep of acid (radians), and the drops of the sweep or the rings so far. */
     sprayAngle: number;
     sprayed: number;
-    /** The phase of her glide to and fro, in radians: it starts at her place, at 0. */
-    glide: number;
     /** The number of soldiers that she sent: the places of her next soldiers follow it. */
     sent: number;
+    /** The number of her places so far: her next place follows it. */
+    places: number;
+    /** Her flight: from this point to her place, in `flightTicks`. Her sway comes on top. */
+    fromX: number;
+    fromY: number;
+    toX: number;
+    toY: number;
+    flightTicks: number;
+    /** The direction of her ram (a unit vector). */
+    aimX: number;
+    aimY: number;
   };
 
 /** A soldier of the queen of the ants. See `SOLDIER` in `content/enemies.ts` and `sim/soldiers.ts`. */

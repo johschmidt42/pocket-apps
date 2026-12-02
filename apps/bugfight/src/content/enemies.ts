@@ -1218,17 +1218,36 @@ export type AntQueenGroup = {
   top: number;
 };
 
+/**
+ * An attack of the queen of the ants:
+ * - "fan": she bends her back part forward and sprays a sweep of acid drops at Seven.
+ * - "ring": her back part swells, then it bursts out a ring of acid drops in all directions.
+ * - "ram": she aims at Seven, and her carriers ram her through the field in a straight line.
+ * - "command": she cries out and commands her soldiers.
+ */
+export type QueenAttack = "fan" | "ring" | "ram" | "command";
+
 /** One phase of the queen of the ants. */
 export type QueenPhase = {
   /** The phase starts when her hit points fall to this part of the full hit points (1 for the first phase). */
   from: number;
-  /** She attacks in each `attackEverySeconds`: by turns she sprays acid and commands her soldiers. */
-  attackEverySeconds: number;
-  /** Her acid: one sweep of `shots` drops, or two sweeps that cross. */
+  /**
+   * Her attacks in this order, again and again. The phase starts with the first. She skips "command" while enough
+   * soldiers live.
+   */
+  attacks: readonly QueenAttack[];
+  /** At a new place, she waits this long before her attack. */
+  waitSeconds: number;
+  /** Her fan: one sweep of `shots` drops, or two sweeps that cross. */
   sweeps: 1 | 2;
   shots: number;
-  /** She glides to and fro in this time. `null`: only the sway of her carriers. */
-  glideSeconds: number | null;
+  /** Her ring: `ringShots` drops, once or twice. The second ring fills the gaps of the first. */
+  rings: 1 | 2;
+  ringShots: number;
+  /** Her carriers fly her from place to place at this speed. */
+  flySpeed: number;
+  /** She rams at this speed. */
+  ramSpeed: number;
   /** She commands this many soldiers at a time, and only while fewer of them live. */
   soldiers: number;
 };
@@ -1238,19 +1257,20 @@ export type QueenPhase = {
  * on a leaf (who does not fly needs a carrier). She is big and armored, and she lays the eggs of the whole nest.
  * - Her entrance: her carriers bring her in from the top, then she rears up and cries out. Meanwhile, nothing can hurt
  *   her, and she does not attack.
- * - Her weak spot: to spray acid, she bends her huge back part forward. Then its pale stretched skin is open: it takes
- *   much more damage. Else her armor takes little.
- * - She attacks by turns: she sprays a sweep of acid drops at Seven, and she cries out and commands her soldiers. Each
- *   soldier dives at Seven, flies out at the bottom and comes back from the top, until a weapon kills it.
- * - Phase 2 (at 2/3 of her life): a cry of rage. Her carriers glide to and fro, she attacks more often, and her
- *   sweeps have more drops.
- * - Phase 3 (at 1/3 of her life): a cry of rage again. She glides faster, and her acid comes in two crossing sweeps.
+ * - She does not stay at one place: after each attack, her carriers fly her to a new place in the upper part of the
+ *   field. There she waits a moment, then she attacks.
+ * - Her attacks are different: a fan of acid at Seven, a ring of acid in all directions, a ram through the field, and
+ *   her soldiers. Each phase has its own order of attacks (`attacks`): the player can learn it.
+ * - Her weak spot: for the fan and the ring, she bends or swells her huge back part. Then its pale stretched skin is
+ *   open: it takes much more damage. Else her armor takes little.
+ * - Phase 2 (at 2/3 of her life): a cry of rage. She rams now, she flies faster, and she waits less.
+ * - Phase 3 (at 1/3 of her life): a cry of rage again. Her fans cross, and two rings come one after the other.
  * All lengths are in field units, all times in seconds.
  */
 export const ANT_QUEEN = {
   /** Her body is about 170 units wide and 280 high: the circle covers its middle. */
   radius: 95,
-  hitPoints: 800,
+  hitPoints: 1000,
   /** Her carriers bring her in from the top in this time. Then she rears up and cries out for `roarSeconds`. */
   entrySeconds: 2.6,
   roarSeconds: 1.8,
@@ -1260,12 +1280,17 @@ export const ANT_QUEEN = {
   /** Her mouth over her middle, and the tip of her back part, bent forward to spray, under it. */
   mouthY: 80,
   sprayY: -60,
-  /** Her carriers sway her this far to the sides, in this time. In her anger they glide this far. */
-  swayX: 30,
+  /** Her carriers sway her this far to the sides, in this time. */
+  swayX: 20,
   swaySeconds: 6,
-  glideX: 300,
-  /** Her first attack comes this long after a cry. */
-  firstAttackSeconds: 1.4,
+  /**
+   * Her places: in the upper part of the field, `placeWidth` wide, from `placeLow` to `placeHigh` over the middle. Two
+   * places one after the other are far apart. A flight takes at least `shortestFlight`.
+   */
+  placeWidth: 1000,
+  placeLow: 110,
+  placeHigh: 260,
+  shortestFlight: 0.8,
   /** She bends her back part for this time before she sprays (a warning, its skin open), then sprays for this time. */
   bendSeconds: 0.9,
   spraySeconds: 1.1,
@@ -1273,15 +1298,54 @@ export const ANT_QUEEN = {
   sprayArc: 1.6,
   dropSpeed: 230,
   dropRadius: 9,
+  /** Her back part swells for this time (a warning, its skin open), then it bursts. A second ring comes this later. */
+  swellSeconds: 1,
+  ringDelaySeconds: 0.5,
+  ringSpeed: 190,
+  /**
+   * She shakes and aims at Seven for this time before she rams. Her aim is fixed for the last `lockSeconds`. After the
+   * ram, she comes back from the top.
+   */
+  aimSeconds: 1.1,
+  lockSeconds: 0.45,
+  returnSeconds: 1.6,
+  /** She rams always down: at least this angle (radians) under the line across the field. */
+  ramDown: 0.6,
   phases: {
-    1: { from: 1, attackEverySeconds: 4.4, sweeps: 1, shots: 5, glideSeconds: null, soldiers: 2 },
-    2: { from: 2 / 3, attackEverySeconds: 3.8, sweeps: 1, shots: 6, glideSeconds: 7, soldiers: 2 },
+    1: {
+      from: 1,
+      attacks: ["fan", "ring", "command"],
+      waitSeconds: 1.4,
+      sweeps: 1,
+      shots: 5,
+      rings: 1,
+      ringShots: 12,
+      flySpeed: 300,
+      ramSpeed: 0,
+      soldiers: 2,
+    },
+    2: {
+      from: 2 / 3,
+      attacks: ["ram", "fan", "command", "ring", "ram", "fan"],
+      waitSeconds: 1.1,
+      sweeps: 1,
+      shots: 6,
+      rings: 1,
+      ringShots: 14,
+      flySpeed: 380,
+      ramSpeed: 700,
+      soldiers: 2,
+    },
     3: {
       from: 1 / 3,
-      attackEverySeconds: 3.8,
+      attacks: ["ram", "ring", "fan", "ram", "command", "ring", "fan"],
+      waitSeconds: 0.9,
       sweeps: 2,
       shots: 5,
-      glideSeconds: 4.5,
+      rings: 2,
+      ringShots: 12,
+      flySpeed: 440,
+      ramSpeed: 820,
       soldiers: 2,
     },
   } satisfies Record<1 | 2 | 3, QueenPhase>,

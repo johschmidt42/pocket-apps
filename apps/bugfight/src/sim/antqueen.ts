@@ -1,26 +1,40 @@
-import { ANT_QUEEN as QUEEN, type AntQueenGroup, type QueenPhase } from "../content/enemies.ts";
+import {
+  ANT_QUEEN as QUEEN,
+  type AntQueenGroup,
+  type QueenAttack,
+  type QueenPhase,
+} from "../content/enemies.ts";
 import { enter, flinch, followHit, isShielded, newBossParts, nextPhase } from "./boss.ts";
-import { ABOVE_FIELD, setState, ticksOf } from "./enemy-helpers.ts";
+import {
+  ABOVE_FIELD,
+  OUT_OF_FIELD,
+  setState,
+  ticksOf,
+  type Heading,
+  type Point,
+} from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
-import { TICK_SECONDS } from "./field.ts";
+import { FIELD, TICK_SECONDS } from "./field.ts";
 import { dropShower } from "./loot.ts";
 import { newSoldier } from "./soldiers.ts";
 import type { AntQueen, Enemy, GameState } from "./state.ts";
 
 /**
- * The queen of the ants, the boss of chapter 1: her entrance, her three phases, her acid and her soldiers. See
- * `ANT_QUEEN` in `content/enemies.ts`. The parts that all bosses share are in `boss.ts`.
+ * The queen of the ants, the boss of chapter 1: her entrance, her flights from place to place, her three phases, her
+ * attacks (fan, ring, ram, soldiers). See `ANT_QUEEN` in `content/enemies.ts`. The parts that all bosses share are in
+ * `boss.ts`.
  */
 
 /** Adds the queen of a boss fight to the list. She waits over the field. Her height comes in her moves. */
-export function addAntQueen(_group: AntQueenGroup, enemies: Enemy[]): void {
+export function addAntQueen(group: AntQueenGroup, enemies: Enemy[]): void {
+  const y = ABOVE_FIELD + QUEEN.radius;
   enemies.push({
     kind: "antqueen",
     id: enemies.length + 1,
     x: 0,
-    y: ABOVE_FIELD + QUEEN.radius,
+    y,
     prevX: 0,
-    prevY: ABOVE_FIELD + QUEEN.radius,
+    prevY: y,
     hitPoints: QUEEN.hitPoints,
     state: "waiting",
     stateTicks: 0,
@@ -30,8 +44,15 @@ export function addAntQueen(_group: AntQueenGroup, enemies: Enemy[]): void {
     attacks: 0,
     sprayAngle: -Math.PI / 2,
     sprayed: 0,
-    glide: 0,
     sent: 0,
+    places: 0,
+    fromX: 0,
+    fromY: y,
+    toX: 0,
+    toY: group.top,
+    flightTicks: 1,
+    aimX: 0,
+    aimY: -1,
     ...newBossParts(QUEEN.hitPoints),
   });
 }
@@ -46,12 +67,17 @@ export function isQueenUntouchable(queen: AntQueen): boolean {
   return isShielded(queen) || queen.state === "commanding";
 }
 
-/** True while the skin of her back part is open: she bends it forward to spray acid. Her weak spot. */
+/** True while the skin of her back part is open: she bends it forward to spray acid, or it swells. Her weak spot. */
 export function isQueenOpen(queen: AntQueen): boolean {
-  return queen.state === "bending" || queen.state === "spraying";
+  return (
+    queen.state === "bending" ||
+    queen.state === "spraying" ||
+    queen.state === "swelling" ||
+    queen.state === "bursting"
+  );
 }
 
-/** The part of the damage of a hit that she takes: none in her entrance and her rage, much on her open skin. */
+/** The part of the damage of a hit that she takes: none in her entrance and her cries, much on her open skin. */
 export function queenDamage(queen: AntQueen, damage: number): number {
   if (isQueenUntouchable(queen)) return 0;
   return damage * (isQueenOpen(queen) ? QUEEN.openDamage : QUEEN.closedDamage);
@@ -68,36 +94,119 @@ export function antQueenCry(queen: AntQueen): number | null {
       return QUEEN.commandSeconds;
     case "waiting":
     case "entering":
+    case "flying":
     case "idle":
     case "bending":
     case "spraying":
+    case "swelling":
+    case "bursting":
+    case "aiming":
+    case "ramming":
+    case "returning":
       return null;
   }
 }
 
-/** Her place at a tick: her carriers sway her, and in her anger they glide to and fro. */
-function placeOf(queen: AntQueen, group: AntQueenGroup, tick: number): { x: number; y: number } {
-  const sway = Math.sin(tick * TICK_SECONDS * ((2 * Math.PI) / QUEEN.swaySeconds)) * QUEEN.swayX;
-  return { x: sway + Math.sin(queen.glide) * QUEEN.glideX, y: group.top };
+/** The line of her ram while she aims and rams: the bot gets out of it. Else null. */
+export function queenLine(queen: AntQueen): Heading | null {
+  return queen.state === "aiming" || queen.state === "ramming" ? queen : null;
 }
 
-/** The tip of her back part, bent forward: the acid comes out of it. */
-function sprayOrigin(queen: AntQueen): { x: number; y: number } {
+/** The bot does not aim at her while she rams: it only gets out of her way. */
+export function botIgnoresQueen(queen: AntQueen): boolean {
+  return isQueenUntouchable(queen) || queen.state === "ramming";
+}
+
+/** While she rams, the bot keeps this far from her: her body is big. Else null. */
+export function queenKeep(queen: AntQueen): number | null {
+  return queen.state === "ramming" ? QUEEN.radius + BOT_KEEP_MARGIN : null;
+}
+
+/** The bot keeps this much more than her radius from her while she rams. */
+const BOT_KEEP_MARGIN = 80;
+
+/** Her carriers sway her to the sides: her place in x at a tick, from the middle of her place. */
+function swayAt(tick: number): number {
+  return Math.sin(tick * TICK_SECONDS * ((2 * Math.PI) / QUEEN.swaySeconds)) * QUEEN.swayX;
+}
+
+/**
+ * Her place number `index`. The golden ratio spreads the places over the upper part of the field: two places one
+ * after the other are far apart.
+ */
+export function queenPlace(index: number): Point {
+  const across = (index * 0.618034 + 0.5) % 1;
+  const high = (index * 0.381966 + 0.3) % 1;
+  return {
+    x: (across - 0.5) * QUEEN.placeWidth,
+    y: QUEEN.placeLow + high * (QUEEN.placeHigh - QUEEN.placeLow),
+  };
+}
+
+/** Her carriers start to fly her from where she is to `to`, at the speed of her phase. */
+function flyTo(queen: AntQueen, tick: number, to: Point): void {
+  queen.fromX = queen.x - swayAt(tick);
+  queen.fromY = queen.y;
+  queen.toX = to.x;
+  queen.toY = to.y;
+  const distance = Math.hypot(to.x - queen.fromX, to.y - queen.fromY);
+  queen.flightTicks = ticksOf(Math.max(distance / phaseOf(queen).flySpeed, QUEEN.shortestFlight));
+  setState(queen, "flying");
+}
+
+/** Her carriers start to fly her to her next place. */
+function flyOn(queen: AntQueen, tick: number): void {
+  queen.places += 1;
+  flyTo(queen, tick, queenPlace(queen.places));
+}
+
+/** Her flight in one tick: slow at the start and at the end. Returns true at her place. */
+function fly(queen: AntQueen, tick: number): boolean {
+  const part = Math.min(queen.stateTicks / queen.flightTicks, 1);
+  const ease = part * part * (3 - 2 * part);
+  queen.x = queen.fromX + (queen.toX - queen.fromX) * ease + swayAt(tick);
+  queen.y = queen.fromY + (queen.toY - queen.fromY) * ease;
+  return part >= 1;
+}
+
+/** She stays at her place: only her carriers sway her. */
+function hold(queen: AntQueen, tick: number): void {
+  queen.x = queen.toX + swayAt(tick);
+  queen.y = queen.toY;
+}
+
+/** At her place: she waits for her next attack. */
+function startIdle(queen: AntQueen): void {
+  setState(queen, "idle");
+  queen.attackTicks = ticksOf(phaseOf(queen).waitSeconds);
+}
+
+/** The tip of her back part, bent forward: the acid of a fan comes out of it. */
+function sprayOrigin(queen: AntQueen): Point {
   return { x: queen.x, y: queen.y + QUEEN.sprayY };
 }
 
-/** One drop of acid in a direction (radians). */
-function sprayDrop(state: GameState, queen: AntQueen, angle: number): void {
-  const at = sprayOrigin(queen);
+/** The middle of her back part: the rings of acid burst out of it. */
+function ringOrigin(queen: AntQueen): Point {
+  return { x: queen.x, y: queen.y + QUEEN.sprayY / 2 };
+}
+
+/** One drop of acid from a point, in a direction (radians), at a speed. */
+function addDrop(state: GameState, at: Point, angle: number, speed: number): void {
   state.drops.push({
     x: at.x,
     y: at.y,
     prevX: at.x,
     prevY: at.y,
-    speedX: Math.cos(angle) * QUEEN.dropSpeed,
-    speedY: Math.sin(angle) * QUEEN.dropSpeed,
+    speedX: Math.cos(angle) * speed,
+    speedY: Math.sin(angle) * speed,
     radius: QUEEN.dropRadius,
   });
+}
+
+/** The direction from a point to Seven (radians). */
+function angleToSeven(state: GameState, from: Point): number {
+  return Math.atan2(state.player.y - from.y, state.player.x - from.x);
 }
 
 /**
@@ -110,11 +219,77 @@ function spray(state: GameState, queen: AntQueen): void {
     Math.floor((queen.stateTicks / ticksOf(QUEEN.spraySeconds)) * shots) + 1,
     shots,
   );
+  const at = sprayOrigin(queen);
   for (; queen.sprayed < due; queen.sprayed++) {
     const part = shots > 1 ? queen.sprayed / (shots - 1) - 0.5 : 0;
-    sprayDrop(state, queen, queen.sprayAngle + part * QUEEN.sprayArc);
-    if (sweeps === 2) sprayDrop(state, queen, queen.sprayAngle - part * QUEEN.sprayArc);
+    addDrop(state, at, queen.sprayAngle + part * QUEEN.sprayArc, QUEEN.dropSpeed);
+    if (sweeps === 2) addDrop(state, at, queen.sprayAngle - part * QUEEN.sprayArc, QUEEN.dropSpeed);
   }
+}
+
+/**
+ * Her rings of acid in one tick: the rings that are due now. One drop of the first ring flies straight at Seven: he
+ * must move. The second ring comes a moment later, turned by half a step: it fills the gaps of the first.
+ */
+function burst(state: GameState, queen: AntQueen): void {
+  const { rings, ringShots } = phaseOf(queen);
+  const due = Math.min(Math.floor(queen.stateTicks / ticksOf(QUEEN.ringDelaySeconds)) + 1, rings);
+  const at = ringOrigin(queen);
+  const step = (2 * Math.PI) / ringShots;
+  for (; queen.sprayed < due; queen.sprayed++) {
+    const start = queen.sprayAngle + queen.sprayed * (step / 2);
+    for (let shot = 0; shot < ringShots; shot++) {
+      addDrop(state, at, start + shot * step, QUEEN.ringSpeed);
+    }
+  }
+}
+
+/** The time of her burst: her rings, and a short moment after the last one. */
+function burstTicks(queen: AntQueen): number {
+  return ticksOf((phaseOf(queen).rings - 1) * QUEEN.ringDelaySeconds + 0.4);
+}
+
+/**
+ * She aims her ram at Seven, but always down: at least `ramDown` (radians) under the line across the field. Seven
+ * cannot lead her up or to the side.
+ */
+function aimRam(queen: AntQueen, at: Point): void {
+  const angle = Math.atan2(at.y - queen.y, at.x - queen.x);
+  const down = Math.min(Math.max(angle, -Math.PI + QUEEN.ramDown), -QUEEN.ramDown);
+  // Over her, Seven is to one side: she rams down at that side.
+  const aim = angle > 0 ? (angle > Math.PI / 2 ? -Math.PI + QUEEN.ramDown : -QUEEN.ramDown) : down;
+  queen.aimX = Math.cos(aim);
+  queen.aimY = Math.sin(aim);
+}
+
+/** True when she is out of the field after her ram. */
+function isOut(queen: AntQueen): boolean {
+  const margin = QUEEN.radius + OUT_OF_FIELD;
+  return (
+    queen.y < -FIELD.height / 2 - margin ||
+    queen.y > ABOVE_FIELD + QUEEN.radius ||
+    Math.abs(queen.x) > FIELD.width / 2 + margin
+  );
+}
+
+/** Her ram in one tick: straight on in her direction. Out of the field, her carriers bring her back from the top. */
+function ram(queen: AntQueen): void {
+  const step = phaseOf(queen).ramSpeed * TICK_SECONDS;
+  queen.x += queen.aimX * step;
+  queen.y += queen.aimY * step;
+  if (!isOut(queen)) return;
+  queen.places += 1;
+  const place = queenPlace(queen.places);
+  queen.fromX = place.x;
+  queen.fromY = ABOVE_FIELD + QUEEN.radius;
+  queen.toX = place.x;
+  queen.toY = place.y;
+  queen.flightTicks = ticksOf(QUEEN.returnSeconds);
+  queen.x = place.x;
+  queen.y = queen.fromY;
+  queen.prevX = queen.x;
+  queen.prevY = queen.y;
+  setState(queen, "returning");
 }
 
 /**
@@ -130,89 +305,126 @@ function command(state: GameState, queen: AntQueen, count: number): void {
   queen.sent += count;
 }
 
-/** Her next attack, by turns: she sprays acid, and she commands her soldiers while fewer of them live. */
+/** The attack number `index` in the order of her phase. */
+function attackAt(queen: AntQueen, index: number): QueenAttack {
+  const { attacks } = phaseOf(queen);
+  return attacks[index % attacks.length] ?? "fan";
+}
+
+/** Her next attack in the order of her phase. She skips "command" while enough soldiers live. */
 function attack(state: GameState, queen: AntQueen, events: SimEvent[]): void {
   const { soldiers } = phaseOf(queen);
   const living = state.enemies.filter((enemy) => enemy.kind === "soldier").length;
+  let next = attackAt(queen, queen.attacks);
   queen.attacks += 1;
-  if (queen.attacks % 2 === 0 && living < soldiers) {
-    setState(queen, "commanding");
-    events.push({ type: "boss-call", x: queen.x, y: queen.y });
-    command(state, queen, soldiers - living);
-    return;
+  if (next === "command" && living >= soldiers) {
+    next = attackAt(queen, queen.attacks);
+    queen.attacks += 1;
   }
-  setState(queen, "bending");
-}
-
-/** After a cry: she waits for her first attack. */
-function startIdle(queen: AntQueen, seconds: number): void {
-  setState(queen, "idle");
-  queen.attackTicks = ticksOf(seconds);
+  switch (next) {
+    case "fan":
+      setState(queen, "bending");
+      return;
+    case "ring":
+      setState(queen, "swelling");
+      return;
+    case "ram":
+      aimRam(queen, state.player);
+      setState(queen, "aiming");
+      return;
+    case "command":
+      setState(queen, "commanding");
+      events.push({ type: "boss-call", x: queen.x, y: queen.y });
+      command(state, queen, soldiers - living);
+      return;
+  }
 }
 
 /** Moves the queen for one tick. */
 export function moveAntQueen(
   state: GameState,
   queen: AntQueen,
-  group: AntQueenGroup,
+  _group: AntQueenGroup,
   events: SimEvent[],
 ): void {
-  const place = placeOf(queen, group, state.tick);
-  queen.x = place.x;
   followHit(queen);
-  const { glideSeconds } = phaseOf(queen);
-  const active = queen.state !== "raging" && queen.state !== "commanding";
-  if (glideSeconds !== null && active) queen.glide += ((2 * Math.PI) / glideSeconds) * TICK_SECONDS;
+  const { tick } = state;
   switch (queen.state) {
     case "waiting":
     case "entering":
       // Her carriers bring her down from the top edge.
-      enter(queen, place.y, events);
+      queen.x = swayAt(tick);
+      enter(queen, queen.toY, events);
       return;
     case "roaring":
-      queen.y = place.y;
-      if (queen.stateTicks >= ticksOf(QUEEN.roarSeconds))
-        startIdle(queen, QUEEN.firstAttackSeconds);
+      hold(queen, tick);
+      if (queen.stateTicks >= ticksOf(QUEEN.roarSeconds)) flyOn(queen, tick);
       return;
     case "raging":
-      queen.y = place.y;
-      if (queen.stateTicks >= ticksOf(QUEEN.rageSeconds))
-        startIdle(queen, QUEEN.firstAttackSeconds);
+      // She cries out where her rage found her. In the middle of a ram, under her places, she then rams on: a flight
+      // up from there would cross Seven.
+      if (queen.stateTicks < ticksOf(QUEEN.rageSeconds)) return;
+      if (queen.y < QUEEN.placeLow) setState(queen, "ramming");
+      else flyOn(queen, tick);
       return;
     case "commanding":
-      queen.y = place.y;
-      if (queen.stateTicks >= ticksOf(QUEEN.commandSeconds)) {
-        startIdle(queen, phaseOf(queen).attackEverySeconds);
-      }
+      hold(queen, tick);
+      if (queen.stateTicks >= ticksOf(QUEEN.commandSeconds)) flyOn(queen, tick);
+      return;
+    case "flying":
+    case "returning":
+      if (fly(queen, tick)) startIdle(queen);
       return;
     case "idle":
-      queen.y = place.y;
+      hold(queen, tick);
       queen.attackTicks -= 1;
       if (queen.attackTicks <= 0) attack(state, queen, events);
       return;
     case "bending":
-      queen.y = place.y;
+      hold(queen, tick);
       if (queen.stateTicks >= ticksOf(QUEEN.bendSeconds)) {
-        const from = sprayOrigin(queen);
-        queen.sprayAngle = Math.atan2(state.player.y - from.y, state.player.x - from.x);
+        queen.sprayAngle = angleToSeven(state, sprayOrigin(queen));
         queen.sprayed = 0;
         setState(queen, "spraying");
       }
       return;
     case "spraying":
-      queen.y = place.y;
+      hold(queen, tick);
       spray(state, queen);
-      if (queen.stateTicks >= ticksOf(QUEEN.spraySeconds)) {
-        startIdle(queen, phaseOf(queen).attackEverySeconds);
+      if (queen.stateTicks >= ticksOf(QUEEN.spraySeconds)) flyOn(queen, tick);
+      return;
+    case "swelling":
+      hold(queen, tick);
+      if (queen.stateTicks >= ticksOf(QUEEN.swellSeconds)) {
+        queen.sprayAngle = angleToSeven(state, ringOrigin(queen));
+        queen.sprayed = 0;
+        setState(queen, "bursting");
       }
+      return;
+    case "bursting":
+      hold(queen, tick);
+      burst(state, queen);
+      if (queen.stateTicks >= burstTicks(queen)) flyOn(queen, tick);
+      return;
+    case "aiming":
+      // She follows Seven with her aim. For the last moment her aim is fixed: the line of her ram. Seven can get out.
+      hold(queen, tick);
+      if (queen.stateTicks < ticksOf(QUEEN.aimSeconds - QUEEN.lockSeconds))
+        aimRam(queen, state.player);
+      if (queen.stateTicks >= ticksOf(QUEEN.aimSeconds)) setState(queen, "ramming");
+      return;
+    case "ramming":
+      ram(queen);
       return;
   }
 }
 
-/** After a hit: she flinches (`boss.ts`). At a new phase, her first attack comes soon after her cry of rage. */
+/**
+ * After a hit: she flinches (`boss.ts`). A new phase starts with the first attack of its order, after her cry of rage.
+ */
 export function hurtAntQueen(queen: AntQueen, before: number, events: SimEvent[]): void {
   flinch(queen, before, isQueenOpen(queen));
-  nextPhase(queen, events);
+  if (nextPhase(queen, events)) queen.attacks = 0;
 }
 
 /** Her death: a shower of pollen and a weapon capsule. */

@@ -1,8 +1,9 @@
 import { describe, expect, test } from "vitest";
 import { ANT_QUEEN as QUEEN, SOLDIER } from "../content/enemies.ts";
 import { BOSS_WAVES } from "../content/waves.ts";
-import { antQueenCry, isQueenOpen, queenDamage } from "./antqueen.ts";
+import { antQueenCry, isQueenOpen, queenDamage, queenLine, queenPlace } from "./antqueen.ts";
 import { bossBar } from "./boss-bar.ts";
+import { lineOf } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { damageOf, hurt } from "./hits.ts";
@@ -24,8 +25,8 @@ function fight(): { state: GameState; queen: AntQueen } {
   return { state, queen: queenOf(state) };
 }
 
-/** A fight after her entrance: she waits for her first attack. */
-function afterEntrance(): { state: GameState; queen: AntQueen } {
+/** A fight after her entrance and her first flight: she waits at her first place for her first attack. */
+function atFirstPlace(): { state: GameState; queen: AntQueen } {
   const { state, queen } = fight();
   runUntil(state, () => queen.state === "idle");
   return { state, queen };
@@ -38,8 +39,25 @@ function hurtTo(state: GameState, queen: AntQueen, part: number): SimEvent[] {
   return events;
 }
 
+/** The states of her attacks, in their order, until `count` attacks came. Seven keeps her soldiers away. */
+function attackOrder(state: GameState, queen: AntQueen, count: number): string[] {
+  const starts = ["bending", "swelling", "aiming", "commanding"];
+  const order: string[] = [];
+  let last = queen.state;
+  runUntil(
+    state,
+    () => {
+      if (queen.state !== last && starts.includes(queen.state)) order.push(queen.state);
+      last = queen.state;
+      return order.length >= count;
+    },
+    90,
+  );
+  return order;
+}
+
 describe("the ant queen", () => {
-  test("is carried in from the top, cries out, and then waits: nothing hurts her before", () => {
+  test("is carried in from the top, cries out, and then flies to her first place: nothing hurts her before", () => {
     const { state, queen } = fight();
     expect(state.enemies).toHaveLength(1);
     const events = runUntil(state, () => queen.state === "roaring");
@@ -50,18 +68,45 @@ describe("the ant queen", () => {
     expect(antQueenCry(queen)).toBe(QUEEN.roarSeconds);
     // The displays show her bar and her name card from her roar on.
     expect(bossBar(state)).toMatchObject({ boss: "antqueen", life: 100, card: true });
-    runUntil(state, () => queen.state === "idle");
+    runUntil(state, () => queen.state === "flying");
     expect(antQueenCry(queen)).toBeNull();
     expect(queenDamage(queen, 10)).toBeCloseTo(10 * QUEEN.closedDamage);
+    runUntil(state, () => queen.state === "idle");
+    expect(queen.y).toBeCloseTo(queenPlace(1).y);
+    expect(Math.abs(queen.x - queenPlace(1).x)).toBeLessThanOrEqual(QUEEN.swayX);
   });
 
-  test("bends her back part before she sprays a sweep of acid at Seven: its open skin is her weak spot", () => {
-    const { state, queen } = afterEntrance();
+  test("has her places in the upper part of the field, and two places one after the other are far apart", () => {
+    for (let index = 1; index < 20; index++) {
+      const place = queenPlace(index);
+      const next = queenPlace(index + 1);
+      expect(Math.abs(place.x)).toBeLessThanOrEqual(QUEEN.placeWidth / 2);
+      expect(place.y).toBeGreaterThanOrEqual(QUEEN.placeLow);
+      expect(place.y).toBeLessThanOrEqual(QUEEN.placeHigh);
+      expect(Math.hypot(next.x - place.x, next.y - place.y)).toBeGreaterThan(300);
+    }
+  });
+
+  test("flies to a new place after each attack", () => {
+    const { state, queen } = atFirstPlace();
+    const first = { x: queen.toX, y: queen.toY };
+    runUntil(state, () => queen.state === "flying");
+    runUntil(state, () => queen.state === "idle");
+    expect(Math.hypot(queen.toX - first.x, queen.toY - first.y)).toBeGreaterThan(300);
+  });
+
+  test("attacks in the order of her phase: a fan, a ring and her soldiers in phase 1", () => {
+    const { state, queen } = atFirstPlace();
+    expect(attackOrder(state, queen, 4)).toEqual(["bending", "swelling", "commanding", "bending"]);
+  });
+
+  test("bends her back part before she sprays a fan of acid at Seven: its open skin is her weak spot", () => {
+    const { state, queen } = atFirstPlace();
     runUntil(state, () => queen.state === "bending");
     expect(isQueenOpen(queen)).toBe(true);
     expect(queenDamage(queen, 10)).toBeCloseTo(10 * QUEEN.openDamage);
     expect(state.drops).toHaveLength(0);
-    runUntil(state, () => queen.state === "idle");
+    runUntil(state, () => queen.state === "flying");
     expect(state.drops).toHaveLength(QUEEN.phases[1].shots);
     // The sweep goes from one side to the other: the drops fly in different directions, all down at Seven.
     const angles = state.drops.map((drop) => Math.atan2(drop.speedY, drop.speedX));
@@ -69,25 +114,42 @@ describe("the ant queen", () => {
     expect(state.drops.every((drop) => drop.speedY < 0)).toBe(true);
   });
 
-  test("cries out and commands her soldiers by turns, and only while fewer of them live", () => {
-    const { state, queen } = afterEntrance();
-    const events = runUntil(state, () => queen.state === "commanding");
+  test("swells her back part, then bursts out a ring of acid in all directions: one drop flies at Seven", () => {
+    const { state, queen } = atFirstPlace();
+    runUntil(state, () => queen.state === "swelling");
+    expect(isQueenOpen(queen)).toBe(true);
+    runUntil(state, () => queen.state === "bursting");
+    state.drops = [];
+    const at = { x: queen.x, y: queen.y + QUEEN.sprayY / 2 };
+    runUntil(state, () => queen.state === "flying");
+    const { ringShots } = QUEEN.phases[1];
+    expect(state.drops).toHaveLength(ringShots);
+    expect(state.drops.some((drop) => drop.speedY > 0)).toBe(true);
+    expect(state.drops.some((drop) => drop.speedX > 0)).toBe(true);
+    expect(state.drops.some((drop) => drop.speedX < 0)).toBe(true);
+    const toSeven = Math.atan2(state.player.y - at.y, state.player.x - at.x);
+    const aimed = state.drops.some(
+      (drop) => Math.abs(Math.atan2(drop.speedY, drop.speedX) - toSeven) < 0.05,
+    );
+    expect(aimed).toBe(true);
+  });
+
+  test("cries out and commands her soldiers, and skips that while enough of them live", () => {
+    const { state, queen } = atFirstPlace();
+    const events = runUntil(state, () => queen.state === "commanding", 60);
     expect(events.some((event) => event.type === "boss-call")).toBe(true);
     expect(antQueenCry(queen)).toBe(QUEEN.commandSeconds);
     // Her cry that commands shields her, as her other cries.
     expect(queenDamage(queen, 10)).toBe(0);
     expect(soldiersOf(state)).toHaveLength(QUEEN.phases[1].soldiers);
-    // Her next attacks are sprays while her soldiers live.
-    runUntil(state, () => queen.state === "idle");
-    runUntil(state, () => queen.state === "bending");
-    runUntil(state, () => queen.state === "idle");
-    runUntil(state, () => queen.state === "bending");
-    expect(soldiersOf(state)).toHaveLength(QUEEN.phases[1].soldiers);
+    // Her soldiers live: her next turn to command is skipped.
+    runUntil(state, () => queen.state === "flying");
+    expect(attackOrder(state, queen, 3)).toEqual(["bending", "swelling", "bending"]);
   });
 
   test("lets her soldiers fly out, aim, dive at Seven, and come back from the top", () => {
-    const { state, queen } = afterEntrance();
-    runUntil(state, () => queen.state === "commanding");
+    const { state, queen } = atFirstPlace();
+    runUntil(state, () => queen.state === "commanding", 60);
     const [first] = soldiersOf(state);
     runUntil(state, () => first!.state === "aiming");
     expect(first!.y).toBeCloseTo(SOLDIER.placeY);
@@ -101,24 +163,83 @@ describe("the ant queen", () => {
     expect(first!.dives).toBeGreaterThan(0);
   });
 
-  test("glides to and fro from phase 2 on, and sprays two crossing sweeps in phase 3", () => {
-    const { state, queen } = afterEntrance();
+  test("starts phase 2 with a cry of rage and a ram: she aims at Seven, rams through the field, and comes back from the top", () => {
+    const { state, queen } = atFirstPlace();
     const events = hurtTo(state, queen, 0.6);
     expect(queen.phase).toBe(2);
     expect(queen.state).toBe("raging");
     expect(events.some((event) => event.type === "boss-rage")).toBe(true);
-    let farthest = 0;
+    runUntil(state, () => queen.state === "aiming");
+    // The bot sees the line of her ram.
+    expect(lineOf(queen)).toBe(queen);
+    state.player.x = queen.x + 150;
+    // Her aim follows Seven until her aim is fixed for the last moment.
+    runUntil(
+      state,
+      () => queen.stateTicks > (QUEEN.aimSeconds - QUEEN.lockSeconds) * TICKS_PER_SECOND,
+    );
+    const toSeven = Math.atan2(state.player.y - queen.y, state.player.x - queen.x);
+    expect(Math.atan2(queen.aimY, queen.aimX)).toBeCloseTo(toSeven, 1);
+    const aim = { x: queen.aimX, y: queen.aimY };
+    state.player.x -= 300;
+    runUntil(state, () => queen.state === "ramming");
+    expect({ x: queen.aimX, y: queen.aimY }).toEqual(aim);
+    let lowest = queen.y;
     runUntil(state, () => {
-      farthest = Math.max(farthest, Math.abs(queen.x));
-      return state.tick > 25 * TICKS_PER_SECOND;
+      lowest = Math.min(lowest, queen.y);
+      return queen.state === "returning";
     });
-    expect(farthest).toBeGreaterThan(QUEEN.glideX * 0.8);
+    expect(lowest).toBeLessThan(state.player.y);
+    expect(queenLine(queen)).toBeNull();
+    expect(queen.y).toBeGreaterThan(FIELD.height / 2);
     runUntil(state, () => queen.state === "idle");
+    expect(queen.y).toBeCloseTo(queen.toY);
+  });
+
+  test.each([
+    { where: "beside her, to the right", x: 700, y: 200, side: 1 },
+    { where: "over her, to the left", x: -100, y: 400, side: -1 },
+  ])("rams always down: with Seven $where, she rams down at his side", ({ x, y, side }) => {
+    const { state, queen } = atFirstPlace();
+    hurtTo(state, queen, 0.6);
+    runUntil(state, () => queen.state === "aiming");
+    state.player.x = queen.x + x;
+    state.player.y = queen.y + y;
+    runUntil(state, () => queen.state === "ramming");
+    expect(queen.aimY).toBeCloseTo(-Math.sin(QUEEN.ramDown));
+    expect(Math.sign(queen.aimX)).toBe(side);
+  });
+
+  test("rams on after her cry of rage when her rage found her in the middle of a ram", () => {
+    const { state, queen } = atFirstPlace();
+    hurtTo(state, queen, 0.6);
+    runUntil(state, () => queen.state === "ramming");
+    runUntil(state, () => queen.y < QUEEN.placeLow - 50);
+    const aim = { x: queen.aimX, y: queen.aimY };
+    hurtTo(state, queen, 0.3);
+    expect(queen.state).toBe("raging");
+    runUntil(state, () => queen.state !== "raging");
+    expect(queen.state).toBe("ramming");
+    expect({ x: queen.aimX, y: queen.aimY }).toEqual(aim);
+    runUntil(state, () => queen.state === "returning");
+  });
+
+  test("has her own order in phase 2 and 3, and in phase 3 her fans cross and two rings come", () => {
+    const { state, queen } = atFirstPlace();
+    hurtTo(state, queen, 0.6);
+    runUntil(state, () => queen.state === "flying");
+    expect(attackOrder(state, queen, 4)).toEqual(["aiming", "bending", "commanding", "swelling"]);
     hurtTo(state, queen, 0.3);
     expect(queen.phase).toBe(3);
-    runUntil(state, () => queen.state === "bending");
+    runUntil(state, () => queen.state === "flying");
+    expect(attackOrder(state, queen, 2)).toEqual(["aiming", "swelling"]);
+    runUntil(state, () => queen.state === "bursting");
     state.drops = [];
-    runUntil(state, () => queen.state === "idle");
+    runUntil(state, () => queen.state === "flying");
+    expect(state.drops).toHaveLength(2 * QUEEN.phases[3].ringShots);
+    runUntil(state, () => queen.state === "spraying");
+    state.drops = [];
+    runUntil(state, () => queen.state === "flying");
     expect(state.drops).toHaveLength(2 * QUEEN.phases[3].shots);
   });
 
@@ -150,7 +271,7 @@ describe("the ant queen", () => {
   });
 
   test("bursts into a shower of pollen and a weapon capsule when she dies", () => {
-    const { state, queen } = afterEntrance();
+    const { state, queen } = atFirstPlace();
     state.loot = [];
     expect(hurt(state, queen, queen.hitPoints + 1, [])).toBe(true);
     expect(state.loot.filter((loot) => loot.kind === "capsule").length).toBeGreaterThanOrEqual(1);

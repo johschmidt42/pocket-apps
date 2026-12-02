@@ -392,24 +392,19 @@ const BOSS_GAMES = (["lens", "seeds", "dandelion"] satisfies WeaponName[]).flatM
 );
 
 /**
- * The games against the ant queen, the boss of chapter 1: harder than the mini boss. The bot wins each game with the
- * "Kernspucker", and most games with the "Pusteblume" (its seeds seek their targets slowly: the fight is longer). With
- * the burning glass, the bot stands still under its target to focus the beam: the acid hits it there, and it loses. A
- * player dodges better.
+ * The games against the ant queen, the boss of chapter 1: harder and longer than the mini boss. She flies from place
+ * to place, sprays fans and rings of acid, rams and commands her soldiers. The bot gets out of her ram and wins with
+ * each weapon.
  */
-test.each([1, 2, 3])("the bot beats the ant queen with the Kernspucker (seed %i)", (seed) => {
-  const { state, seconds } = play(seed, createBot(), 240, "seeds", BOSS_WAVES.antqueen);
-  expect(state.over).toBe("won");
-  expect(seconds).toBeGreaterThan(30);
-  expect(seconds).toBeLessThan(120);
-});
-
-test("the bot beats the ant queen with the Pusteblume in most games", () => {
-  const wins = [1, 2, 3, 4].filter(
-    (seed) => play(seed, createBot(), 240, "dandelion", BOSS_WAVES.antqueen).state.over === "won",
-  );
-  expect(wins.length).toBeGreaterThanOrEqual(3);
-});
+test.each(BOSS_GAMES)(
+  "the bot beats the ant queen with $weapon (seed $seed), through her three phases",
+  ({ weapon, seed }) => {
+    const { state, seconds } = play(seed, createBot(), 240, weapon, BOSS_WAVES.antqueen);
+    expect(state.over).toBe("won");
+    expect(seconds).toBeGreaterThan(30);
+    expect(seconds).toBeLessThan(150);
+  },
+);
 
 test.each(BOSS_GAMES)(
   "the bot beats the big caterpillar with $weapon (seed $seed), through its three phases",

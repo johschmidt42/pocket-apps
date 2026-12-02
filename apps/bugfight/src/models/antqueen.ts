@@ -285,10 +285,10 @@ const litter: Part = {
 
 /** Her carriers: four flying ants at the corners of the leaf, the front two a little lower. */
 const CARRIERS: { at: Vec3; turn: number }[] = [
-  { at: [-80, -58, -24], turn: 0.25 },
-  { at: [80, -58, -24], turn: -0.25 },
-  { at: [-52, -74, 10], turn: 0.15 },
-  { at: [52, -74, 10], turn: -0.15 },
+  { at: [-80, -58, -50], turn: 0.25 },
+  { at: [80, -58, -50], turn: -0.25 },
+  { at: [-52, -74, 40], turn: 0.15 },
+  { at: [52, -74, 40], turn: -0.15 },
 ];
 /**
  * The colors of her carriers: pale sand, as young workers, not the dark red of her soldiers. The player sees at once
@@ -347,12 +347,17 @@ const root: Part = {
   ],
 };
 
+/** Her carriers beat their wings this often in a second, and much faster when they aim and ram. */
+const WINGS = 9;
+const WINGS_RAM = 16;
+
 /** The wings of her carriers beat all the time: the motion of the flying ant, for each of them. */
 function carriersFly(input: FigureInput): Pose {
   const pose: Pose = {};
+  const wings = input.motion === "aim" || input.motion === "ram" ? WINGS_RAM : WINGS;
   CARRIERS.forEach((_, index) => {
     const prefix = `carrier-${String(index + 1)}-`;
-    const one = antHover({ ...input, time: input.time + index * 0.13 }, 9);
+    const one = antHover({ ...input, time: input.time + index * 0.13 }, wings);
     for (const [name, part] of Object.entries(one)) pose[`${prefix}${name}`] = part;
     pose[`${prefix}size`] = { grow: CARRIER_SIZE };
   });
@@ -431,6 +436,84 @@ function spray(input: FigureInput): Pose {
   });
 }
 
+/** Her back part swells for her ring of acid: it grows and throbs faster and faster, her skin stretched. */
+function swell(input: FigureInput): Pose {
+  const up = ease(Math.min(input.motionTime / ANT_QUEEN.swellSeconds, 1));
+  const throb = wave(input.time, 4 + 8 * up) * up;
+  return addPoses(
+    idle(input, mixMood(restMood(input), ANGRY, up)),
+    {
+      gaster: {
+        grow: [1 + 0.26 * up + 0.04 * throb, 1 + 0.2 * up + 0.03 * throb, 1 + 0.26 * up],
+        turn: [-0.1 * up, 0, 0],
+      },
+      thorax: { turn: [-0.1 * up, 0, 0] },
+      head: { turn: [-0.12 * up, 0, 0] },
+    },
+    bothSides("jaw-right", { turn: [0, 0, 0.3 * up] }),
+  );
+}
+
+/** Her back part bursts out the ring: it snaps from big to small and back, her jaws wide. */
+function burst(input: FigureInput): Pose {
+  const size = keys(
+    [
+      [0, 1.26],
+      [0.08, 0.9],
+      [0.3, 1],
+    ],
+    input.motionTime,
+  );
+  const open = keys(
+    [
+      [0, 0.3],
+      [0.08, 0.8],
+      [0.5, 0.2],
+    ],
+    input.motionTime,
+  );
+  return addPoses(
+    idle(input, mixMood(restMood(input), FURIOUS, open)),
+    { gaster: { grow: size }, mouth: { grow: [1 + 0.3 * open, 1 + 1.6 * open, 1] } },
+    bothSides("jaw-right", { turn: [0, 0, 0.7 * open] }),
+  );
+}
+
+/** She aims at Seven before her ram: she leans back and shakes with anger, her jaws open, her feelers forward. */
+function aim(input: FigureInput): Pose {
+  const up = ease(Math.min(input.motionTime / 0.3, 1));
+  const shake = wave(input.time, 21) * up;
+  return addPoses(
+    face(input, mixMood(restMood(input), FURIOUS, up), 0.85),
+    {
+      body: { move: [shake * 3, 0, 0] },
+      thorax: { turn: [-0.18 * up, 0, 0] },
+      head: { turn: [-0.15 * up, 0, shake * 0.05] },
+      gaster: { turn: [0.2 * up, 0, 0] },
+      mouth: { grow: [1, 1 + 0.8 * up, 1] },
+    },
+    bothSides("jaw-right", { turn: [0, 0, 0.6 * up] }),
+    bothSides("feeler-right", { turn: [0.7 * up, 0, 0.2 * up] }),
+  );
+}
+
+/** She rams: she leans far forward, her jaws wide apart, her feelers and her middle legs back. */
+function ram(input: FigureInput): Pose {
+  const on = ease(Math.min(input.motionTime / 0.15, 1));
+  return addPoses(
+    face(input, FURIOUS, 0.85),
+    {
+      thorax: { turn: [0.35 * on, 0, 0] },
+      head: { turn: [0.25 * on, 0, 0], grow: 1 + 0.06 * on },
+      gaster: { turn: [-0.25 * on, 0, 0] },
+      mouth: { grow: [1.3, 1 + 2 * on, 1] },
+    },
+    bothSides("jaw-right", { turn: [0, 0, 0.8 * on] }),
+    bothSides("feeler-right", { turn: [-0.6 * on, 0, -0.3 * on] }),
+    bothSides("leg-mid-right", { turn: [-0.4 * on, 0, 0] }),
+  );
+}
+
 function motionPose(input: FigureInput): FigurePose {
   switch (input.motion) {
     case "roar":
@@ -439,6 +522,14 @@ function motionPose(input: FigureInput): FigurePose {
       return { parts: command(input), flash: 0 };
     case "spray":
       return { parts: spray(input), flash: 0 };
+    case "swell":
+      return { parts: swell(input), flash: 0 };
+    case "burst":
+      return { parts: burst(input), flash: 0 };
+    case "aim":
+      return { parts: aim(input), flash: 0 };
+    case "ram":
+      return { parts: ram(input), flash: 0 };
     case "death": {
       const size = keys(
         [
@@ -483,6 +574,10 @@ export const antQueen: Figure = {
     { name: "roar", label: "Schrei", seconds: ANT_QUEEN.roarSeconds },
     { name: "command", label: "Befehlen", seconds: ANT_QUEEN.commandSeconds },
     { name: "spray", label: "Säure", seconds: null },
+    { name: "swell", label: "Anschwellen", seconds: ANT_QUEEN.swellSeconds },
+    { name: "burst", label: "Säurering", seconds: 0.6 },
+    { name: "aim", label: "Zielen", seconds: null },
+    { name: "ram", label: "Rammen", seconds: null },
     { name: "death", label: "Tod", seconds: 0.5 },
   ],
   pose,

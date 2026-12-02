@@ -1,4 +1,4 @@
-import { MORTAR, STINK } from "../content/enemies.ts";
+import { bodyOf, MORTAR, STINK } from "../content/enemies.ts";
 import { CHESTNUT_ROCKET, type WeaponName } from "../content/weapons.ts";
 import { isArmored } from "./earwigs.ts";
 import { botIgnores, botKeepOf, lineOf, simOf } from "./enemy-kinds.ts";
@@ -21,6 +21,8 @@ const COLUMN_WIDTH = 60;
 const DODGE_DISTANCE = 90;
 /** The bot moves this far to the side of the path of a mosquito, or away from a caterpillar that swells. */
 const DODGE_STEP = 150;
+/** The path of a big body that comes in a straight line is this much wider than its body. */
+const BIG_PATH_MARGIN = 35;
 /** The bot keeps this distance to the area of a stink cloud, and to the place where a stink bomb bursts. */
 const STINK_MARGIN = 45;
 /** In the stink, the bot looks for a way out in this many directions. */
@@ -137,20 +139,22 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     }
 
     // An enemy that blinks or attacks in a straight line (`inLine` in `enemy-kinds.ts`): go to the side of its path.
-    // The nearest one on its path comes first.
+    // The nearest one on its path comes first. A big body (a boss that rams) has a wide path.
     let nearestAhead = Infinity;
     for (const enemy of state.enemies) {
       const line = lineOf(enemy);
       if (line === null) continue;
+      const wide = Math.max(DODGE_DISTANCE, bodyOf(enemy.kind).radius + BIG_PATH_MARGIN);
       const dx = player.x - line.x;
       const dy = player.y - line.y;
       const ahead = dx * line.aimX + dy * line.aimY;
       const across = dy * line.aimX - dx * line.aimY;
-      if (ahead > 0 && ahead < nearestAhead && Math.abs(across) < DODGE_DISTANCE) {
+      if (ahead > 0 && ahead < nearestAhead && Math.abs(across) < wide) {
         nearestAhead = ahead;
         const away = across >= 0 ? 1 : -1;
-        wantX = player.x - line.aimY * away * DODGE_STEP;
-        wantY = player.y + line.aimX * away * DODGE_STEP;
+        const step = Math.max(DODGE_STEP, wide + 60);
+        wantX = player.x - line.aimY * away * step;
+        wantY = player.y + line.aimX * away * step;
       }
     }
 
