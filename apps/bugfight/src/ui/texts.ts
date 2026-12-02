@@ -233,11 +233,11 @@ const ENGLISH = {
     bigcaterpillar:
       "The mini boss of the tutorial. It eats its leaf on a twig. When it lifts its head to spit or to cry out, shoot its head: there it is weak. Its cries call small caterpillars.",
     antqueen:
-      "The boss of the ant nest. Four carrier ants carry her on a leaf from place to place. She sprays a fan of acid, bursts out rings of acid, rams through the field and commands her soldiers. When her huge back part bends or swells, its pale skin is open: shoot it there. Shoot all her carriers, and she falls.",
+      "The boss of the ant nest. Four carrier ants carry her on a leaf from place to place. She sprays a fan of acid, bursts out rings of acid, rams through the field and commands her soldiers. When her huge back part bends or swells, its pale skin is open: shoot it there. Her carriers wear armor. Shoot all four, and she falls.",
     soldier:
       "A soldier of the ant queen: a big worker with big jaws. It dives at you in a straight line, flies out at the bottom and comes back from the top. Get out of its line.",
     bearer:
-      "A carrier of the ant queen: a young flying ant at a corner of her leaf. It does not attack. With fewer carriers she flies slower. Without carriers she falls and lies stunned: then each hit does double damage.",
+      "A carrier of the ant queen: a flying ant in armor at a corner of her leaf. Its armor takes most of each hit. It does not attack. With fewer carriers she flies slower. Without carriers she falls out of the field, and after a moment she comes back from below with four new ones.",
   }),
   /** The name of each motion of the figures. */
   motionNames: names({
@@ -554,11 +554,11 @@ const GERMAN: Texts = {
     bigcaterpillar:
       "Der Mini-Boss des Tutorials. Sie frisst ihr Blatt an einem Zweig. Hebt sie den Kopf zum Spucken oder Schreien, schieß auf den Kopf: Dort ist sie schwach. Ihre Schreie rufen kleine Raupen.",
     antqueen:
-      "Der Boss des Ameisennests. Vier Trägerameisen tragen sie auf einem Blatt von Platz zu Platz. Sie sprüht Säurefächer, schleudert Säureringe, rammt quer durch das Feld und befiehlt ihren Soldatinnen. Biegt sich ihr riesiger Hinterleib oder schwillt er an, liegt seine helle Haut offen: Dort schieß hin. Schieß alle Träger ab, dann stürzt sie.",
+      "Der Boss des Ameisennests. Vier Trägerameisen tragen sie auf einem Blatt von Platz zu Platz. Sie sprüht Säurefächer, schleudert Säureringe, rammt quer durch das Feld und befiehlt ihren Soldatinnen. Biegt sich ihr riesiger Hinterleib oder schwillt er an, liegt seine helle Haut offen: Dort schieß hin. Ihre Träger tragen Panzer. Schieß alle vier ab, dann stürzt sie.",
     soldier:
       "Eine Soldatin der Ameisenkönigin: eine große Arbeiterin mit großen Kiefern. Sie stürzt sich in gerader Linie auf dich, fliegt unten hinaus und kommt von oben wieder. Weich ihrer Linie aus.",
     bearer:
-      "Eine Trägerin der Ameisenkönigin: eine junge Flugameise an einer Ecke ihres Blatts. Sie greift nicht an. Mit weniger Trägern fliegt die Königin langsamer. Ohne Träger stürzt sie ab und liegt benommen da: Dann zählt jeder Treffer doppelt.",
+      "Eine Trägerin der Ameisenkönigin: eine Flugameise mit Panzer an einer Ecke ihres Blatts. Ihr Panzer fängt den Großteil jedes Treffers ab. Sie greift nicht an. Mit weniger Trägern fliegt die Königin langsamer. Ohne Träger stürzt sie aus dem Bild und kommt kurz danach mit vier neuen von unten wieder.",
   },
   motionNames: {
     hover: "Schweben",

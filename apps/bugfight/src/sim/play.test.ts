@@ -394,8 +394,9 @@ const BOSS_GAMES = (["lens", "seeds", "dandelion"] satisfies WeaponName[]).flatM
 /**
  * The games against the ant queen, the boss of chapter 1: much harder and longer than the mini boss (the user found
  * the first versions "much too easy"). She flies from place to place, lets acid fall, sprays fans and rings of acid,
- * rams and commands her soldiers. The bot shoots her carriers and gets out of her ram, but it dodges worse than a
- * player: it loses most games. Each game comes to an end (no fight that never ends), and the bot can beat her.
+ * rams and commands her soldiers. The bot gets out of her ram, but it dodges worse than a player: it loses most
+ * games. It aims at her, not at her armored carriers. Each game comes to an end (no fight that never ends), and the
+ * bot can beat her with the "Kernspucker".
  */
 const QUEEN_GAMES = (["lens", "seeds", "dandelion"] satisfies WeaponName[]).flatMap((weapon) =>
   [1, 2, 3, 4, 5, 6].map((seed) => ({ weapon, seed })),
@@ -410,9 +411,8 @@ test.each(QUEEN_GAMES)(
 );
 
 test.each([
-  { weapon: "seeds", seed: 2 },
-  { weapon: "seeds", seed: 7 },
-  { weapon: "dandelion", seed: 5 },
+  { weapon: "seeds", seed: 5 },
+  { weapon: "seeds", seed: 6 },
 ] satisfies { weapon: WeaponName; seed: number }[])(
   "the bot can beat the ant queen: it wins with $weapon (seed $seed), through her three phases",
   ({ weapon, seed }) => {

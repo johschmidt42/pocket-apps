@@ -1249,8 +1249,8 @@ export type QueenPhase = {
   flySpeed: number;
   /** She rams at this speed. */
   ramSpeed: number;
-  /** In her flights, she lets fall a drop of acid each `eggEverySeconds`, straight down. */
-  eggEverySeconds: number;
+  /** In her flights, she lets fall a drop of acid each `dripEverySeconds`, straight down. */
+  dripEverySeconds: number;
   /** She commands this many soldiers at a time, and only while fewer of them live. */
   soldiers: number;
 };
@@ -1266,9 +1266,9 @@ export type QueenPhase = {
  *   her soldiers. Each phase has its own order of attacks (`attacks`): the player can learn it.
  * - Her weak spot: for the fan and the ring, she bends or swells her huge back part. Then its pale stretched skin is
  *   open: it takes much more damage. Else her armor takes little.
- * - Her carriers (`BEARER`) are enemies too. With fewer carriers, she flies slower, and a new carrier comes after a
- *   while. Without carriers, she falls: she lies stunned, and each hit does much damage, until new carriers come and
- *   lift her.
+ * - Her carriers (`BEARER`) are armored enemies, hard to kill. With fewer carriers, she flies slower. Without
+ *   carriers, she falls out of the field at the bottom. After a moment, she flies up from the bottom with four new
+ *   carriers (the user's idea).
  * - Phase 2 (at 2/3 of her life): a cry of rage. She rams now, she flies faster, and she waits less.
  * - Phase 3 (at 1/3 of her life): a cry of rage again. Her fans cross, and two rings come one after the other.
  * All lengths are in field units, all times in seconds.
@@ -1307,7 +1307,7 @@ export const ANT_QUEEN = {
   dropSpeed: 290,
   dropRadius: 9,
   /** The drops that fall from her in her flights. */
-  eggSpeed: 260,
+  dripSpeed: 260,
   /** Her back part swells for this time (a warning, its skin open), then it bursts. A second ring comes this later. */
   swellSeconds: 0.9,
   ringDelaySeconds: 0.45,
@@ -1324,19 +1324,13 @@ export const ANT_QUEEN = {
   /** She rams always down: at least this angle (radians) under the line across the field. */
   ramDown: 0.6,
   /**
-   * Without carriers, she falls to this height in `fallSeconds`. There she lies stunned for `stunSeconds`, and a hit does
-   * `stunDamage` times its damage. New carriers come in this time and lift her.
+   * Without carriers, she falls faster and faster (`fallAcceleration`, in field units per second per second), out of
+   * the field at the bottom. She is away for `awaySeconds`. Then four new carriers fly her up from the bottom to her
+   * next place in `riseSeconds`.
    */
-  fallY: 20,
-  fallSeconds: 0.6,
-  stunSeconds: 3.5,
-  stunDamage: 1.5,
-  /**
-   * A new carrier comes this long after a carrier died, while she still has others. Thus the player must kill all four
-   * fast to make her fall. The new carrier flies in from the top in `arriveSeconds`.
-   */
-  replaceSeconds: 5,
-  arriveSeconds: 1.2,
+  fallAcceleration: 1400,
+  awaySeconds: 2,
+  riseSeconds: 1.6,
   phases: {
     1: {
       from: 1,
@@ -1348,7 +1342,7 @@ export const ANT_QUEEN = {
       ringShots: 14,
       flySpeed: 340,
       ramSpeed: 0,
-      eggEverySeconds: 0.7,
+      dripEverySeconds: 0.7,
       soldiers: 2,
     },
     2: {
@@ -1361,7 +1355,7 @@ export const ANT_QUEEN = {
       ringShots: 16,
       flySpeed: 420,
       ramSpeed: 800,
-      eggEverySeconds: 0.4,
+      dripEverySeconds: 0.4,
       soldiers: 3,
     },
     3: {
@@ -1374,7 +1368,7 @@ export const ANT_QUEEN = {
       ringShots: 16,
       flySpeed: 500,
       ramSpeed: 950,
-      eggEverySeconds: 0.28,
+      dripEverySeconds: 0.28,
       soldiers: 4,
     },
   } satisfies Record<1 | 2 | 3, QueenPhase>,
@@ -1391,14 +1385,17 @@ export type BearerGroup = {
 };
 
 /**
- * A carrier of the queen of the ants: a small flying ant, pale sand, at a corner of her leaf. It follows her. Its body
- * does not hurt Seven. A weapon kills it: then she flies slower, and without carriers she falls (`ANT_QUEEN`). When
- * she dies, her carriers fly away. All lengths are in field units, all times in seconds.
+ * A carrier of the queen of the ants: a small flying ant, pale sand, in armor, at a corner of her leaf. It follows
+ * her. Its body does not hurt Seven. Its armor takes most of the force of a hit (with sparks): it is hard to kill. Dead
+ * carriers make her fly slower, and without carriers she falls (`ANT_QUEEN`). When she dies, her carriers fly away.
+ * All lengths are in field units, all times in seconds.
  */
 export const BEARER = {
   radius: 24,
-  /** Five cherry stones at level 1. */
+  /** With its armor, about 15 cherry stones at level 1. */
   hitPoints: 40,
+  /** The part of the damage of a hit that its armor lets through. */
+  armor: 0.35,
   /**
    * The corners of her leaf, from her middle, and the depth of the carrier in the picture: the back carriers fly behind
    * her leaf, the front carriers in front of it.

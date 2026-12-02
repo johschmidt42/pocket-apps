@@ -1,4 +1,4 @@
-import { BEETLE, CATERPILLAR, HORNET, type EnemyKindName } from "../content/enemies.ts";
+import { BEARER, BEETLE, CATERPILLAR, HORNET, type EnemyKindName } from "../content/enemies.ts";
 import type { GroupOf } from "../content/waves.ts";
 import { addAnts, moveAnt } from "./ants.ts";
 import { addFireAnts, alarmNeighbors, moveFireAnt } from "./fireants.ts";
@@ -592,12 +592,15 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     add: addBearers,
     move: moveBearer,
     harmless: () => true,
-    // In her entrance and her cries, nothing hurts her carriers either: else they would fall before she fights.
-    damage: (bearer, _by, damage) => (bearer.shielded ? 0 : damage),
+    // In her entrance and her cries, nothing hurts her carriers either: else they would fall before she fights. Else
+    // their armor takes most of the force of a hit, with sparks.
+    damage: (bearer, _by, damage) => (bearer.shielded ? 0 : damage * BEARER.armor),
+    sparks: () => true,
     gasProof: (bearer) => bearer.shielded,
     silkProof: (bearer) => bearer.shielded,
     fuseOver: isBearerGone,
-    botIgnores: (bearer) => bearer.state === "fleeing" || bearer.shielded,
+    // The bot aims at the queen, not at her carriers: their armor would take its stones. It hits them on the way.
+    botIgnores: () => true,
     botWeapon: () => "own",
   },
 };

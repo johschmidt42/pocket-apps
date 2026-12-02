@@ -5,7 +5,7 @@ import {
   type QueenAttack,
   type QueenPhase,
 } from "../content/enemies.ts";
-import { bearersOf, newBearer, slotOf } from "./bearers.ts";
+import { bearersOf, newBearer } from "./bearers.ts";
 import { enter, flinch, followHit, isShielded, newBossParts, nextPhase } from "./boss.ts";
 import {
   ABOVE_FIELD,
@@ -55,9 +55,8 @@ export function addAntQueen(group: AntQueenGroup, enemies: Enemy[]): void {
     flightTicks: 1,
     aimX: 0,
     aimY: -1,
-    rageInRam: false,
-    eggTicks: 0,
-    replaceTicks: ticksOf(QUEEN.replaceSeconds),
+    rageFrom: null,
+    dripTicks: 0,
     ...newBossParts(QUEEN.hitPoints),
   });
 }
@@ -67,40 +66,41 @@ function phaseOf(queen: AntQueen): QueenPhase {
   return QUEEN.phases[queen.phase];
 }
 
-/** True while nothing can hurt her: in her entrance and in each of her cries, also the cry that commands. */
-export function isQueenUntouchable(queen: AntQueen): boolean {
-  return isShielded(queen) || queen.state === "commanding";
-}
-
-/** True while she falls or lies stunned: all her carriers are dead. */
-export function isQueenDown(queen: AntQueen): boolean {
-  return queen.state === "falling" || queen.state === "stunned";
-}
-
 /**
- * True while a hit hurts her much: she bends her back part forward to spray acid, or it swells (its skin is open, her
- * weak spot), or she is down.
+ * True while nothing can hurt her: in her entrance, in each of her cries (also the cry that commands), and while she is
+ * away out of the field.
  */
+export function isQueenUntouchable(queen: AntQueen): boolean {
+  return isShielded(queen) || queen.state === "commanding" || queen.state === "away";
+}
+
+/** True from her fall without carriers until her new carriers brought her back to her next place. */
+export function isQueenFallen(queen: AntQueen): boolean {
+  return queen.state === "falling" || queen.state === "away" || queen.state === "rising";
+}
+
+/** True while the skin of her back part is open: she bends it forward to spray acid, or it swells. Her weak spot. */
 export function isQueenOpen(queen: AntQueen): boolean {
   return (
     queen.state === "bending" ||
     queen.state === "spraying" ||
     queen.state === "swelling" ||
-    queen.state === "bursting" ||
-    isQueenDown(queen)
+    queen.state === "bursting"
   );
 }
 
-/** The part of the damage of a hit that she takes: none in her cries, much on her open skin, most when she is down. */
+/** The part of the damage of a hit that she takes: none in her entrance and her cries, much on her open skin. */
 export function queenDamage(queen: AntQueen, damage: number): number {
   if (isQueenUntouchable(queen)) return 0;
-  if (isQueenDown(queen)) return damage * QUEEN.stunDamage;
   return damage * (isQueenOpen(queen) ? QUEEN.openDamage : QUEEN.closedDamage);
 }
 
-/** True while her body does not hurt Seven: in her entrance, in her cries, and when she is down. */
+/**
+ * True while her body does not hurt Seven: in her entrance, in her cries, and from her fall until she is back. She
+ * falls and rises through the place of Seven: a hit there would not be fair.
+ */
 export function isQueenHarmless(queen: AntQueen): boolean {
-  return isQueenUntouchable(queen) || isQueenDown(queen);
+  return isQueenUntouchable(queen) || isQueenFallen(queen);
 }
 
 /** The length of her cry now, or null: her roar, her cry of rage and her cry that commands her soldiers. */
@@ -124,7 +124,8 @@ export function antQueenCry(queen: AntQueen): number | null {
     case "ramming":
     case "returning":
     case "falling":
-    case "stunned":
+    case "away":
+    case "rising":
       return null;
   }
 }
@@ -174,7 +175,7 @@ function startFlight(
   from: Point,
   to: Point,
   seconds: number,
-  state: "flying" | "returning",
+  state: "flying" | "returning" | "rising",
 ): void {
   queen.fromX = from.x;
   queen.fromY = from.y;
@@ -203,11 +204,11 @@ function flyOn(state: GameState, queen: AntQueen): void {
 }
 
 /** In her flights, drops of acid fall from her, straight down, while she is over the field. */
-function layEggs(state: GameState, queen: AntQueen): void {
-  queen.eggTicks -= 1;
-  if (queen.eggTicks > 0 || queen.y > FIELD.height / 2) return;
-  queen.eggTicks = ticksOf(phaseOf(queen).eggEverySeconds);
-  addDrop(state, sprayOrigin(queen), -Math.PI / 2, QUEEN.eggSpeed);
+function dripAcid(state: GameState, queen: AntQueen): void {
+  queen.dripTicks -= 1;
+  if (queen.dripTicks > 0 || queen.y > FIELD.height / 2) return;
+  queen.dripTicks = ticksOf(phaseOf(queen).dripEverySeconds);
+  addDrop(state, sprayOrigin(queen), -Math.PI / 2, QUEEN.dripSpeed);
 }
 
 /** All her carriers are dead: she falls from where she is. Her sway stops. */
@@ -217,40 +218,37 @@ function startFall(queen: AntQueen): void {
   setState(queen, "falling");
 }
 
-/** She lies stunned. New carriers start to fly in from the top: they come at the end of her stun. */
-function startStun(state: GameState, queen: AntQueen): void {
-  setState(queen, "stunned");
+/** Her fall in one tick: faster and faster, straight down. Out of the field at the bottom, she is away. */
+function fall(queen: AntQueen): void {
+  const seconds = queen.stateTicks * TICK_SECONDS;
+  queen.x = queen.fromX;
+  queen.y = queen.fromY - 0.5 * QUEEN.fallAcceleration * seconds * seconds;
+  if (queen.y < -FIELD.height / 2 - QUEEN.radius - OUT_OF_FIELD) setState(queen, "away");
+}
+
+/** After her time away: four new carriers fly her up from the bottom to her next place. */
+function startRise(state: GameState, queen: AntQueen): void {
+  queen.places += 1;
+  const place = queenPlace(queen.places);
+  const bottom = { x: place.x, y: -FIELD.height / 2 - QUEEN.radius - OUT_OF_FIELD };
+  startFlight(queen, bottom, place, QUEEN.riseSeconds, "rising");
+  // She jumps from where she fell out to under her next place: no trail between them.
+  queen.x = bottom.x;
+  queen.y = bottom.y;
+  queen.prevX = bottom.x;
+  queen.prevY = bottom.y;
   for (let slot = 0; slot < BEARER.slots.length; slot++) {
-    const corner = slotOf(slot);
-    const from = { x: queen.x + corner.x, y: ABOVE_FIELD };
-    state.enemies.push(newBearer(state.nextId, slot, from, QUEEN.stunSeconds));
+    state.enemies.push(newBearer(state.nextId, slot, bottom));
     state.nextId += 1;
   }
 }
 
 /**
- * While she has some carriers, but not all: after `replaceSeconds`, a new carrier flies in to an empty corner of her
- * leaf. With all carriers, the time starts again.
+ * True in the states in which her carriers carry her: without carriers, she falls then. In her entrance and her cries
+ * she does not fall, and down she lies already.
  */
-function replaceCarriers(state: GameState, queen: AntQueen): void {
-  const carriers = bearersOf(state);
-  const empty = BEARER.slots.findIndex((_, slot) => !carriers.some((one) => one.slot === slot));
-  if (empty === -1) {
-    queen.replaceTicks = ticksOf(QUEEN.replaceSeconds);
-    return;
-  }
-  queen.replaceTicks -= 1;
-  if (queen.replaceTicks > 0) return;
-  queen.replaceTicks = ticksOf(QUEEN.replaceSeconds);
-  const corner = slotOf(empty);
-  const from = { x: queen.x + corner.x, y: ABOVE_FIELD };
-  state.enemies.push(newBearer(state.nextId, empty, from, QUEEN.arriveSeconds));
-  state.nextId += 1;
-}
-
-/** True in the states in which her carriers carry her: without carriers, she falls then. */
 function isCarried(queen: AntQueen): boolean {
-  return !isShielded(queen) && queen.state !== "commanding" && !isQueenDown(queen);
+  return !isQueenHarmless(queen);
 }
 
 /** Her flight in one tick: slow at the start and at the end. Returns true at her place. */
@@ -440,8 +438,9 @@ export function moveAntQueen(
 ): void {
   followHit(queen);
   const { tick } = state;
+  // Nothing hurts her carriers while nothing hurts her.
+  for (const carrier of bearersOf(state)) carrier.shielded = isQueenUntouchable(queen);
   if (isCarried(queen) && bearersOf(state).length === 0) startFall(queen);
-  if (isCarried(queen)) replaceCarriers(state, queen);
   switch (queen.state) {
     case "waiting":
     case "entering":
@@ -454,11 +453,20 @@ export function moveAntQueen(
       if (queen.stateTicks >= ticksOf(QUEEN.roarSeconds)) flyOn(state, queen);
       return;
     case "raging":
-      // She cries out where her rage found her. In the middle of a ram, she then rams on: a flight up from there would
-      // cross Seven.
+      // She cries out where her rage found her, and then she goes on with what she did. In the middle of a ram, she rams
+      // on: a flight up from there would cross Seven. Without carriers, she falls on.
       if (queen.stateTicks < ticksOf(QUEEN.rageSeconds)) return;
-      if (queen.rageInRam) setState(queen, "ramming");
-      else flyOn(state, queen);
+      switch (queen.rageFrom) {
+        case "ramming":
+          setState(queen, "ramming");
+          return;
+        case "falling":
+          startFall(queen);
+          return;
+        case null:
+          flyOn(state, queen);
+          return;
+      }
       return;
     case "commanding":
       hold(queen, tick);
@@ -466,7 +474,10 @@ export function moveAntQueen(
       return;
     case "flying":
     case "returning":
-      layEggs(state, queen);
+      dripAcid(state, queen);
+      if (fly(queen, tick)) startIdle(queen);
+      return;
+    case "rising":
       if (fly(queen, tick)) startIdle(queen);
       return;
     case "idle":
@@ -510,19 +521,11 @@ export function moveAntQueen(
     case "ramming":
       ram(queen);
       return;
-    case "falling": {
-      // She falls faster and faster, to the height where she lies.
-      const part = Math.min(queen.stateTicks / ticksOf(QUEEN.fallSeconds), 1);
-      queen.x = queen.fromX;
-      queen.y = queen.fromY + (QUEEN.fallY - queen.fromY) * part * part;
-      if (part >= 1) startStun(state, queen);
+    case "falling":
+      fall(queen);
       return;
-    }
-    case "stunned":
-      // At the end, her new carriers lift her. If a weapon killed them all, new ones come again.
-      if (queen.stateTicks < ticksOf(QUEEN.stunSeconds)) return;
-      if (bearersOf(state).length > 0) flyOn(state, queen);
-      else startStun(state, queen);
+    case "away":
+      if (queen.stateTicks >= ticksOf(QUEEN.awaySeconds)) startRise(state, queen);
       return;
   }
 }
@@ -532,10 +535,10 @@ export function moveAntQueen(
  */
 export function hurtAntQueen(queen: AntQueen, before: number, events: SimEvent[]): void {
   flinch(queen, before, isQueenOpen(queen));
-  const ramming = queen.state === "ramming";
+  const was = queen.state;
   if (!nextPhase(queen, events)) return;
   queen.attacks = 0;
-  queen.rageInRam = ramming;
+  queen.rageFrom = was === "ramming" || was === "falling" ? was : null;
 }
 
 /** Her death: a shower of pollen and a weapon capsule. */

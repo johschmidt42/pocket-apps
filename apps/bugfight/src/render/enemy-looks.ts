@@ -710,7 +710,8 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       aiming: "aim",
       ramming: "ram",
       falling: "stuck",
-      stunned: "stuck",
+      away: "stuck",
+      rising: "idle",
     }),
     // No hit hides a motion of the boss: it has no motion "hit". It flinches through its input (`hurt`).
     attackMotions: ["idle", "roar", "command", "spray", "swell", "burst", "aim", "ram", "stuck"],
@@ -751,7 +752,6 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
   bearer: {
     figure: bearer,
     motion: byState({
-      arriving: "enter",
       carrying: "hover",
       rushing: "rush",
       fleeing: "enter",

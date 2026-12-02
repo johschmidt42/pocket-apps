@@ -4,7 +4,7 @@ import { BOSS_WAVES } from "../content/waves.ts";
 import { queenDamage } from "./antqueen.ts";
 import { bearersOf, slotOf } from "./bearers.ts";
 import { simOf } from "./enemy-kinds.ts";
-import { TICKS_PER_SECOND } from "./field.ts";
+import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { damageOf, hurt } from "./hits.ts";
 import { createState, type AntQueen, type Bearer, type GameState } from "./state.ts";
 import { runUntil } from "./testing.ts";
@@ -24,7 +24,7 @@ function atFirstPlace(): { state: GameState; queen: AntQueen } {
 /** A weapon kills `count` of her carriers, as `shotHits` does: the dead carriers leave the list. */
 function killCarriers(state: GameState, count: number): void {
   for (const bearer of bearersOf(state).slice(0, count)) {
-    expect(hurt(state, bearer, BEARER.hitPoints + 1, [])).toBe(true);
+    expect(hurt(state, bearer, BEARER.hitPoints / BEARER.armor + 1, [])).toBe(true);
     state.enemies.splice(state.enemies.indexOf(bearer), 1);
   }
 }
@@ -34,6 +34,9 @@ function flightSpeed(queen: AntQueen): number {
   const distance = Math.hypot(queen.toX - queen.fromX, queen.toY - queen.fromY);
   return distance / (queen.flightTicks / TICKS_PER_SECOND);
 }
+
+/** Under the field: where she falls out and where she comes up again. */
+const UNDER_FIELD = -FIELD.height / 2;
 
 describe("the carriers of the ant queen", () => {
   test("carry her at the corners of her leaf, and do not hurt Seven", () => {
@@ -49,6 +52,13 @@ describe("the carriers of the ant queen", () => {
     expect(() => slotOf(4)).toThrow();
   });
 
+  test("wear armor: it takes most of the force of a hit, with sparks", () => {
+    const { state } = atFirstPlace();
+    const [carrier] = bearersOf(state);
+    expect(damageOf(carrier!, "stone", 10)).toBeCloseTo(10 * BEARER.armor);
+    expect(simOf("bearer").sparks?.(carrier!)).toBe(true);
+  });
+
   test("take no damage in her entrance and her cries: they cannot fall before she fights", () => {
     const state = createState(1, BOSS_WAVES.antqueen);
     const queen = queenOf(state)!;
@@ -56,10 +66,12 @@ describe("the carriers of the ant queen", () => {
     const [carrier] = bearersOf(state);
     expect(damageOf(carrier!, "stone", 10)).toBe(0);
     expect(simOf("bearer").gasProof?.(carrier!)).toBe(true);
+    expect(simOf("bearer").silkProof?.(carrier!)).toBe(true);
+    // The bot aims at her, never at her carriers: their armor would take its stones.
     expect(simOf("bearer").botIgnores?.(carrier!)).toBe(true);
     runUntil(state, () => queen.state === "flying");
     runUntil(state, () => !carrier!.shielded);
-    expect(damageOf(carrier!, "stone", 10)).toBe(10);
+    expect(damageOf(carrier!, "stone", 10)).toBeCloseTo(10 * BEARER.armor);
   });
 
   test("beat their wings faster while she aims and rams", () => {
@@ -69,18 +81,6 @@ describe("the carriers of the ant queen", () => {
     runUntil(state, () => bearersOf(state)[0]!.state === "rushing");
     runUntil(state, () => queen.state === "idle");
     expect(bearersOf(state)[0]!.state).toBe("carrying");
-  });
-
-  test("a new carrier comes for a dead one after a while: the player must kill all four fast", () => {
-    const { state } = atFirstPlace();
-    const [first] = bearersOf(state);
-    const empty = first!.slot;
-    killCarriers(state, 1);
-    const start = state.tick;
-    runUntil(state, () => bearersOf(state).length === 4);
-    expect((state.tick - start) / TICKS_PER_SECOND).toBeCloseTo(QUEEN.replaceSeconds, 1);
-    const fresh = bearersOf(state).find((carrier) => carrier.slot === empty);
-    expect(fresh!.state).toBe("arriving");
   });
 
   test("with fewer carriers, she flies slower", () => {
@@ -93,32 +93,38 @@ describe("the carriers of the ant queen", () => {
     expect(flightSpeed(queen)).toBeCloseTo(QUEEN.phases[1].flySpeed * QUEEN.oneCarrierSpeed, -1);
   });
 
-  test("without carriers, she falls and lies stunned: harmless, and each hit does much damage, until new carriers lift her", () => {
+  test("without carriers, she falls out of the field at the bottom, and after a moment she comes up from the bottom with four new carriers", () => {
     const { state, queen } = atFirstPlace();
     killCarriers(state, 4);
     runUntil(state, () => queen.state === "falling");
+    // She falls and rises through the place of Seven: her body does not hurt him then.
     expect(simOf("antqueen").harmless?.(queen)).toBe(true);
-    runUntil(state, () => queen.state === "stunned");
-    expect(queen.y).toBeCloseTo(QUEEN.fallY);
-    expect(queenDamage(queen, 10)).toBeCloseTo(10 * QUEEN.stunDamage);
-    // New carriers come from the top.
-    const arriving = bearersOf(state);
-    expect(arriving).toHaveLength(4);
-    expect(arriving.every((carrier) => carrier.state === "arriving")).toBe(true);
-    runUntil(state, () => queen.state === "flying");
-    expect(bearersOf(state).every((carrier) => carrier.state === "carrying")).toBe(true);
+    const start = queen.y;
+    runUntil(state, () => queen.state === "away");
+    expect(queen.y).toBeLessThan(UNDER_FIELD - QUEEN.radius);
+    expect(queen.y).toBeLessThan(start);
+    // Out of the field, nothing hurts her.
+    expect(queenDamage(queen, 10)).toBe(0);
+    const away = state.tick;
+    runUntil(state, () => queen.state === "rising");
+    expect((state.tick - away) / TICKS_PER_SECOND).toBeCloseTo(QUEEN.awaySeconds, 1);
+    expect(queen.y).toBeLessThan(UNDER_FIELD);
+    expect(simOf("antqueen").harmless?.(queen)).toBe(true);
+    expect(bearersOf(state)).toHaveLength(4);
+    runUntil(state, () => queen.state === "idle");
+    expect(queen.y).toBeGreaterThan(QUEEN.placeLow - 1);
+    expect(simOf("antqueen").harmless?.(queen)).toBe(false);
   });
 
-  test("when a weapon kills her new carriers too, she stays down, and more carriers come", () => {
+  test("after a cry of rage in her fall, she falls on", () => {
     const { state, queen } = atFirstPlace();
     killCarriers(state, 4);
-    runUntil(state, () => queen.state === "stunned");
-    killCarriers(state, 4);
-    const ticks = state.tick;
-    // Her stun starts again at its end.
-    runUntil(state, () => queen.stateTicks === 1 && state.tick > ticks + TICKS_PER_SECOND);
-    expect(queen.state).toBe("stunned");
-    expect(bearersOf(state)).toHaveLength(4);
+    runUntil(state, () => queen.state === "falling");
+    hurt(state, queen, queen.hitPoints - QUEEN.hitPoints * 0.6, []);
+    expect(queen.state).toBe("raging");
+    runUntil(state, () => queen.state !== "raging");
+    expect(queen.state).toBe("falling");
+    runUntil(state, () => queen.state === "away");
   });
 
   test("fly up and away when she dies: then the fight is won", () => {
@@ -140,6 +146,6 @@ describe("the carriers of the ant queen", () => {
     runUntil(state, () => state.drops.length > 0);
     const [drop] = state.drops;
     expect(drop!.speedX).toBeCloseTo(0);
-    expect(drop!.speedY).toBeCloseTo(-QUEEN.eggSpeed);
+    expect(drop!.speedY).toBeCloseTo(-QUEEN.dripSpeed);
   });
 });

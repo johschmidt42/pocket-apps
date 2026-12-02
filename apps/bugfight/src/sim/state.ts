@@ -815,8 +815,9 @@ export type AntQueen = EnemyBase &
      * - "returning": after her ram, her carriers bring her back from the top to her next place.
      * - "commanding": she cries out and commands her soldiers. Nothing hurts her.
      * - "raging": her cry of rage at the start of phase 2 and 3. Nothing hurts her.
-     * - "falling": all her carriers are dead: she falls. Her body does not hurt Seven.
-     * - "stunned": she lies stunned, until new carriers lift her. Each hit does much damage.
+     * - "falling": all her carriers are dead: she falls out of the field at the bottom. Her body does not hurt Seven.
+     * - "away": she is out of the field for a moment. Nothing hurts her.
+     * - "rising": four new carriers fly her up from the bottom to her next place. Her body does not hurt Seven.
      */
     state:
       | "waiting"
@@ -834,7 +835,8 @@ export type AntQueen = EnemyBase &
       | "commanding"
       | "raging"
       | "falling"
-      | "stunned";
+      | "away"
+      | "rising";
     /** The ticks to her next attack, and the number of her attacks in this phase: her next attack follows it. */
     attackTicks: number;
     attacks: number;
@@ -854,32 +856,28 @@ export type AntQueen = EnemyBase &
     /** The direction of her ram (a unit vector). */
     aimX: number;
     aimY: number;
-    /** True if her cry of rage started in the middle of a ram: after it, she rams on. */
-    rageInRam: boolean;
+    /**
+     * What she did when her cry of rage came: after the cry, she goes on with it. `null`: she flies on to her next
+     * place.
+     */
+    rageFrom: "ramming" | "falling" | null;
     /** The ticks to the next drop of acid that falls from her in a flight. */
-    eggTicks: number;
-    /** The ticks until a new carrier comes for a dead one. */
-    replaceTicks: number;
+    dripTicks: number;
   };
 
 /** A carrier of the queen of the ants. See `BEARER` in `content/enemies.ts` and `sim/bearers.ts`. */
 export type Bearer = EnemyBase & {
   kind: "bearer";
   /**
-   * - "arriving": a new carrier flies in from the top to its corner of her leaf.
    * - "carrying": it carries her at its corner.
    * - "rushing": it carries her while she aims and rams: its wings beat faster.
    * - "fleeing": she is dead: it flies up and away.
    */
-  state: "arriving" | "carrying" | "rushing" | "fleeing";
+  state: "carrying" | "rushing" | "fleeing";
   /** Its corner of her leaf: the index in `BEARER.slots`. */
   slot: number;
   /** True while nothing hurts her (her entrance and her cries): then nothing hurts her carriers either. */
   shielded: boolean;
-  /** A new carrier flies in from here to its corner in `arriveTicks`. */
-  fromX: number;
-  fromY: number;
-  arriveTicks: number;
 };
 
 /** A soldier of the queen of the ants. See `SOLDIER` in `content/enemies.ts` and `sim/soldiers.ts`. */
