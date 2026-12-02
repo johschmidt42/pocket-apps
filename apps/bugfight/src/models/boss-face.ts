@@ -92,17 +92,17 @@ export type Mood = {
 };
 
 /**
- * Proud, at rest: open eyes, the lids a little low at the inner corner, the brows a little steep. A boss is sure of
- * itself and a threat. (The first face at rest had half-closed lids and soft brows: the user found the bosses sad or
- * tired.)
+ * A threat, at rest: the lids slant down hard to the inner corner (the eye is a wedge), the brows are steep and low in
+ * a V, the pupils small. A boss is sure of itself and dangerous. Its anger in phase 2 and 3 adds the red. (The first
+ * faces at rest had half-closed or only a little slanted lids: the user found the bosses tired and not dangerous.)
  */
 export const PROUD: Mood = {
-  lid: -0.4,
-  slant: 0.2,
-  brow: 0.3,
-  browDown: 1.2,
+  lid: -0.9,
+  slant: 0.5,
+  brow: 0.75,
+  browDown: 2.6,
   eye: 1,
-  pupil: 1,
+  pupil: 0.72,
   rage: 0,
 };
 /** Dazed: half-closed lids, soft brows. For a boss that falls. */
