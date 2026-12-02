@@ -1,13 +1,12 @@
-import { BIG_CATERPILLAR } from "../content/enemies.ts";
-import type { BossChoice } from "../content/waves.ts";
+import { BOSS_RULES } from "../content/enemies.ts";
+import { BOSS_INFO, type BossChoice } from "../content/waves.ts";
+import { bigCaterpillarCry } from "./bigcaterpillar.ts";
+import { isBoss, isEntering, type Boss } from "./boss.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import { TICK_SECONDS } from "./field.ts";
-import type { BigCaterpillar, GameState } from "./state.ts";
+import type { GameState } from "./state.ts";
 
-/** The name card of a boss shows during its first cry and this long after it. */
-export const BOSS_CARD_SECONDS = 1.2;
-
-/** A cry of a boss for the displays: the lines and the rings that burst out of its mouth. */
+/** A cry of a boss for the displays: the rings that burst out of its mouth. */
 export type BossCry = {
   /** The time since the start of the cry, in steps of `CRY_STEP` seconds, and the length of the cry. */
   seconds: number;
@@ -32,7 +31,7 @@ export type BossBar = {
   phase: 1 | 2 | 3;
   /** The parts of its life (in percent) where its phases 2 and 3 start: the bar has a notch there. */
   notches: number[];
-  /** True during its first cry and `BOSS_CARD_SECONDS` after it: then the field shows its name card. */
+  /** True during its roar and `BOSS_RULES.cardSeconds` after it: then the field shows its name card. */
   card: boolean;
   /** Its cry now, or null. */
   cry: BossCry | null;
@@ -48,66 +47,55 @@ const PLACE_STEP = 10;
 /** In its cry, its head is a little higher than in its other motions. */
 const CRY_LIFT = 15;
 
-/** The name card shows until this tick after the start of the fight: its entrance, its roar, and a moment more. */
-const CARD_TICKS = ticksOf(
-  BIG_CATERPILLAR.entrySeconds + BIG_CATERPILLAR.roarSeconds + BOSS_CARD_SECONDS,
-);
-
 const roundToStep = (value: number, size: number) => Math.round(value / size) * size;
 
-/** Hit points as a whole percent of the full hit points. */
-const percentOf = (hitPoints: number) =>
-  Math.max(Math.ceil((hitPoints / BIG_CATERPILLAR.hitPoints) * 100), 0);
-
 /**
- * The length of the cry of a state, or null for a state with no cry. All its cries look the same (the user's wish):
- * its roar at its entrance, its cry of rage at a new phase, and its cry that calls the small caterpillars.
+ * The length of the cry of a boss now, in seconds, or null if it does not cry now. All cries of a boss look the same:
+ * its roar, its cries of rage and its other cries.
  */
-function cryLength(state: BigCaterpillar["state"]): number | null {
-  switch (state) {
-    case "roaring":
-      return BIG_CATERPILLAR.roarSeconds;
-    case "raging":
-      return BIG_CATERPILLAR.rageSeconds;
-    case "calling":
-      return BIG_CATERPILLAR.callSeconds;
-    case "waiting":
-    case "entering":
-    case "eating":
-    case "rearing":
-    case "spitting":
-      return null;
+export function cryLengthOf(boss: Boss): number | null {
+  switch (boss.kind) {
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- each new boss adds its case: the switch is exhaustive, with one boss it has one case
+    case "bigcaterpillar":
+      return bigCaterpillarCry(boss);
   }
 }
 
+/** The place of the mouth of a boss, for the effects of its cries and of a hit on its weak spot. */
+export function mouthOf(boss: Boss): { x: number; y: number } {
+  return { x: boss.x, y: boss.y + BOSS_INFO[boss.kind].mouthY };
+}
+
 /**
- * The boss in the field, or null. Its bar shows from its first cry on: during its entrance, the field shows it alone.
- * When it is dead, its bar goes.
+ * The boss in the field, or null. Its bar shows from its roar on: during its entrance, the field shows it alone. When
+ * it is dead, its bar goes.
  */
 export function bossBar(state: GameState): BossBar | null {
-  for (const enemy of state.enemies) {
-    if (enemy.kind !== "bigcaterpillar") continue;
-    if (enemy.state === "waiting" || enemy.state === "entering") return null;
-    const since = state.tick - state.round.startTick;
-    const length = cryLength(enemy.state);
-    return {
-      boss: enemy.kind,
-      life: percentOf(enemy.hitPoints),
-      trail: percentOf(enemy.trail),
-      hit: enemy.hitTicks > 0,
-      phase: enemy.phase,
-      notches: [BIG_CATERPILLAR.phases[2].from * 100, BIG_CATERPILLAR.phases[3].from * 100],
-      card: enemy.state === "roaring" || since < CARD_TICKS,
-      cry:
-        length === null
-          ? null
-          : {
-              seconds: roundToStep(enemy.stateTicks * TICK_SECONDS, CRY_STEP),
-              length,
-              x: roundToStep(enemy.x, PLACE_STEP),
-              y: roundToStep(enemy.y + BIG_CATERPILLAR.mouthY + CRY_LIFT, PLACE_STEP),
-            },
-    };
-  }
-  return null;
+  const boss = state.enemies.find(isBoss);
+  if (boss === undefined || isEntering(boss)) return null;
+  const info = BOSS_INFO[boss.kind];
+  const percentOf = (hitPoints: number) =>
+    Math.max(Math.ceil((hitPoints / info.hitPoints) * 100), 0);
+  // The name card: from the start of the fight over its entrance and its roar, and a moment more.
+  const cardTicks = ticksOf(info.entrySeconds + info.roarSeconds + BOSS_RULES.cardSeconds);
+  const length = cryLengthOf(boss);
+  const mouth = mouthOf(boss);
+  return {
+    boss: boss.kind,
+    life: percentOf(boss.hitPoints),
+    trail: percentOf(boss.trail),
+    hit: boss.hitTicks > 0,
+    phase: boss.phase,
+    notches: [info.phases[2].from * 100, info.phases[3].from * 100],
+    card: boss.state === "roaring" || state.tick - state.round.startTick < cardTicks,
+    cry:
+      length === null
+        ? null
+        : {
+            seconds: roundToStep(boss.stateTicks * TICK_SECONDS, CRY_STEP),
+            length,
+            x: roundToStep(mouth.x, PLACE_STEP),
+            y: roundToStep(mouth.y + CRY_LIFT, PLACE_STEP),
+          },
+  };
 }

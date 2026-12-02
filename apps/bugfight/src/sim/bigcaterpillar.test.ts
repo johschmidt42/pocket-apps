@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { BIG_CATERPILLAR as BOSS } from "../content/enemies.ts";
+import { BIG_CATERPILLAR as BOSS, BOSS_RULES } from "../content/enemies.ts";
 import { BOSS_WAVES } from "../content/waves.ts";
 import { bossDamage, hurtBigCaterpillar, isOpen, isUntouchable } from "./bigcaterpillar.ts";
 import type { SimEvent } from "./events.ts";
@@ -191,10 +191,10 @@ describe("the big caterpillar", () => {
     hurtBigCaterpillar(boss, boss.hitPoints, []);
     expect(boss.hitTicks).toBe(0);
     // The shot bounced off: it shines for a moment.
-    expect(boss.blockTicks).toBe(Math.round(BOSS.flinchSeconds * TICKS_PER_SECOND));
+    expect(boss.blockTicks).toBe(Math.round(BOSS_RULES.flinchSeconds * TICKS_PER_SECOND));
     runUntil(state, () => boss.state === "eating");
     hurt(state, boss, 5, []);
-    expect(boss.hitTicks).toBe(Math.round(BOSS.flinchSeconds * TICKS_PER_SECOND));
+    expect(boss.hitTicks).toBe(Math.round(BOSS_RULES.flinchSeconds * TICKS_PER_SECOND));
     expect(boss.hitWeak).toBe(false);
     runUntil(state, () => boss.hitTicks === 0);
     runUntil(state, () => boss.state === "rearing");

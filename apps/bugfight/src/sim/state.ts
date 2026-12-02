@@ -775,34 +775,12 @@ export type Spiderling = EnemyBase & {
 };
 
 /**
- * The big caterpillar: a boss. See `BIG_CATERPILLAR` in `content/enemies.ts` and `sim/bigcaterpillar.ts`.
+ * The parts of the state that all bosses share (`sim/boss.ts`). Each boss also has the states "waiting", "entering",
+ * "roaring" (its entrance) and "raging" (its cry at a new phase): the shared parts read them.
  */
-export type BigCaterpillar = EnemyBase & {
-  kind: "bigcaterpillar";
-  /**
-   * - "waiting": over the field, before its start.
-   * - "entering": its leaf slides in from the top edge to its place. Nothing hurts it.
-   * - "roaring": it rears up and cries out. Nothing hurts it.
-   * - "eating": it eats its leaf: its head is down, and its skin takes little damage.
-   * - "rearing": it lifts its head: a spit comes. Its head is up: the weak spot.
-   * - "spitting": it spat a fan of drops, and its head is still up.
-   * - "raging": its short cry of rage at the start of phase 2 and 3. Nothing hurts it.
-   * - "calling": it calls small caterpillars (from phase 2 on). Its head is up: the weak spot.
-   */
-  state:
-    "waiting" | "entering" | "roaring" | "eating" | "rearing" | "spitting" | "raging" | "calling";
-  /** Its phase: 2 from 2/3 of its hit points, 3 from 1/3 (see `BIG_CATERPILLAR.phases`). */
+export type BossParts = {
+  /** Its phase: 2 and 3 start at a part of its hit points (`phases` in `BossInfo`). */
   phase: 1 | 2 | 3;
-  /** The ticks to its next spit, and to its next ball of frass (only in phase 3). */
-  spitTicks: number;
-  frassTicks: number;
-  /** The phase of its rocking to and fro, in radians: it starts at its place, at 0. */
-  rock: number;
-  /** The angle of its twig now, in radians: 0 hangs straight down, more than 0 swings to the right. */
-  swing: number;
-  /** The ticks to its next call, and the number of its calls (the places of the small caterpillars follow it). */
-  callTicks: number;
-  calls: number;
   /** The ticks of its flinch after a hit, and true if the hit was on its weak spot (a stronger flinch). */
   hitTicks: number;
   hitWeak: boolean;
@@ -815,6 +793,36 @@ export type BigCaterpillar = EnemyBase & {
   trail: number;
   trailTicks: number;
 };
+
+/**
+ * The big caterpillar: a boss. See `BIG_CATERPILLAR` in `content/enemies.ts` and `sim/bigcaterpillar.ts`.
+ */
+export type BigCaterpillar = EnemyBase &
+  BossParts & {
+    kind: "bigcaterpillar";
+    /**
+     * - "waiting": over the field, before its start.
+     * - "entering": its leaf slides in from the top edge to its place. Nothing hurts it.
+     * - "roaring": it rears up and cries out. Nothing hurts it.
+     * - "eating": it eats its leaf: its head is down, and its skin takes little damage.
+     * - "rearing": it lifts its head: a spit comes. Its head is up: the weak spot.
+     * - "spitting": it spat a fan of drops, and its head is still up.
+     * - "raging": its short cry of rage at the start of phase 2 and 3. Nothing hurts it.
+     * - "calling": it calls small caterpillars (from phase 2 on). Its head is up: the weak spot.
+     */
+    state:
+      "waiting" | "entering" | "roaring" | "eating" | "rearing" | "spitting" | "raging" | "calling";
+    /** The ticks to its next spit, and to its next ball of frass (only in phase 3). */
+    spitTicks: number;
+    frassTicks: number;
+    /** The phase of its rocking to and fro, in radians: it starts at its place, at 0. */
+    rock: number;
+    /** The angle of its twig now, in radians: 0 hangs straight down, more than 0 swings to the right. */
+    swing: number;
+    /** The ticks to its next call, and the number of its calls (the places of the small caterpillars follow it). */
+    callTicks: number;
+    calls: number;
+  };
 
 /**
  * The web of an orb weaver: an orb, slanted, across a part of the field. A finished web catches all stones from below,

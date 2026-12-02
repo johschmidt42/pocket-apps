@@ -3,6 +3,7 @@ import {
   type BigCaterpillarGroup,
   type BossPhase,
 } from "../content/enemies.ts";
+import { flinch, followHit, newBossParts, nextPhase } from "./boss.ts";
 import { caterpillarX, newOnThread } from "./caterpillars.ts";
 import { ABOVE_FIELD, setState, ticksOf } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
@@ -29,18 +30,13 @@ export function addBigCaterpillar(_group: BigCaterpillarGroup, enemies: Enemy[])
     stateTicks: 0,
     delayTicks: 0,
     gasTicks: 0,
-    phase: 1,
     spitTicks: ticksOf(BOSS.firstSpitSeconds),
     frassTicks: 0,
     rock: 0,
     swing: 0,
     callTicks: 0,
     calls: 0,
-    hitTicks: 0,
-    hitWeak: false,
-    blockTicks: 0,
-    trail: BOSS.hitPoints,
-    trailTicks: 0,
+    ...newBossParts(BOSS.hitPoints),
   });
 }
 
@@ -170,32 +166,25 @@ function eat(state: GameState, boss: BigCaterpillar, events: SimEvent[]): void {
   if (boss.spitTicks <= 0) setState(boss, "rearing");
 }
 
-/** The flinch after a hit ends, and the lost part of the bar of its life follows its hit points down. */
-function followHit(boss: BigCaterpillar): void {
-  boss.hitTicks = Math.max(boss.hitTicks - 1, 0);
-  boss.blockTicks = Math.max(boss.blockTicks - 1, 0);
-  if (boss.trailTicks > 0) {
-    boss.trailTicks -= 1;
-    return;
-  }
-  boss.trail = Math.max(
-    boss.trail - BOSS.hitPoints * BOSS.trailSpeed * TICK_SECONDS,
-    boss.hitPoints,
-  );
-}
-
 /**
- * The flinch of a hit that took hit points. A hit on its weak spot is stronger. A hit that took nothing (in its
- * entrance and its cries) bounced off: it shines for a moment, and it does not flinch.
+ * The length of its cry now, or null: its roar at its entrance, its cry of rage at a new phase, and its cry that calls
+ * the small caterpillars. All its cries look the same (the user's wish).
  */
-function flinch(boss: BigCaterpillar, before: number): void {
-  if (boss.hitPoints >= before) {
-    boss.blockTicks = ticksOf(BOSS.flinchSeconds);
-    return;
+export function bigCaterpillarCry(boss: BigCaterpillar): number | null {
+  switch (boss.state) {
+    case "roaring":
+      return BOSS.roarSeconds;
+    case "raging":
+      return BOSS.rageSeconds;
+    case "calling":
+      return BOSS.callSeconds;
+    case "waiting":
+    case "entering":
+    case "eating":
+    case "rearing":
+    case "spitting":
+      return null;
   }
-  boss.hitTicks = ticksOf(BOSS.flinchSeconds);
-  boss.hitWeak = isOpen(boss);
-  boss.trailTicks = ticksOf(BOSS.trailSeconds);
 }
 
 /** Moves the big caterpillar for one tick. */
@@ -261,23 +250,15 @@ export function moveBigCaterpillar(
   }
 }
 
-/** The phase after each phase. The last phase has none. */
-const NEXT_PHASE = { 1: 2, 2: 3, 3: null } as const;
-
 /**
- * After a hit: when its hit points fall to the start of the next phase, it cries out in rage, and the next phase
- * starts. Its first frass (in phase 3) comes in the first tick after its cry, its first call a short time later.
+ * After a hit: it flinches (`sim/boss.ts`). When a new phase starts, its first frass (in phase 3) comes in the first
+ * tick after its cry of rage, and its first call a short time later.
  */
 export function hurtBigCaterpillar(boss: BigCaterpillar, before: number, events: SimEvent[]): void {
-  flinch(boss, before);
-  const next = NEXT_PHASE[boss.phase];
-  if (next === null || boss.hitPoints <= 0) return;
-  if (boss.hitPoints > BOSS.hitPoints * BOSS.phases[next].from) return;
-  boss.phase = next;
+  flinch(boss, before, isOpen(boss));
+  if (!nextPhase(boss, events)) return;
   boss.frassTicks = 0;
   boss.callTicks = ticksOf(BOSS.firstCallSeconds);
-  setState(boss, "raging");
-  events.push({ type: "boss-rage", x: boss.x, y: boss.y });
 }
 
 /** Its death: a shower of pollen and a weapon capsule. */

@@ -1,0 +1,81 @@
+import { BOSS_RULES } from "../content/enemies.ts";
+import { BOSS_CHOICES, BOSS_INFO } from "../content/waves.ts";
+import { isOneOf } from "@pocket-apps/core/one-of";
+import { setState, ticksOf } from "./enemy-helpers.ts";
+import type { SimEvent } from "./events.ts";
+import { TICK_SECONDS } from "./field.ts";
+import type { BossParts, Enemy } from "./state.ts";
+
+/**
+ * The parts that all bosses share: their phases, their flinch after a hit, a shot that bounces off, and the bar of
+ * their life. Each boss has its own file for its moves and its attacks (`bigcaterpillar.ts`). A new boss needs: its
+ * name in `BOSS_CHOICES`, its entry in `BOSS_INFO`, `BOSS_KINDS` and `BOSS_WAVES` (`content/waves.ts`), `BossParts` in
+ * its state with the states "waiting", "entering", "roaring" and "raging", and its case in `cryLengthOf()` in
+ * `boss-bar.ts`. The compiler shows each missing part.
+ */
+
+/** A boss in the field. */
+export type Boss = Extract<Enemy, { kind: (typeof BOSS_CHOICES)[number] }>;
+
+/** True if the enemy is a boss. */
+export function isBoss(enemy: Enemy): enemy is Boss {
+  return isOneOf(BOSS_CHOICES, enemy.kind);
+}
+
+/** The shared parts of a new boss: phase 1, no flinch, the bar full. */
+export function newBossParts(hitPoints: number): BossParts {
+  return { phase: 1, hitTicks: 0, hitWeak: false, blockTicks: 0, trail: hitPoints, trailTicks: 0 };
+}
+
+/** True while it enters the field: then the displays do not show it yet. */
+export function isEntering(boss: Boss): boolean {
+  return boss.state === "waiting" || boss.state === "entering";
+}
+
+/**
+ * For each tick of a boss: its flinch and its shine end, and the lost part of the bar of its life follows its hit
+ * points down.
+ */
+export function followHit(boss: Boss): void {
+  boss.hitTicks = Math.max(boss.hitTicks - 1, 0);
+  boss.blockTicks = Math.max(boss.blockTicks - 1, 0);
+  if (boss.trailTicks > 0) {
+    boss.trailTicks -= 1;
+    return;
+  }
+  const full = BOSS_INFO[boss.kind].hitPoints;
+  boss.trail = Math.max(boss.trail - full * BOSS_RULES.trailSpeed * TICK_SECONDS, boss.hitPoints);
+}
+
+/**
+ * After a hit: a hit that took hit points makes it flinch, more on its weak spot (`open`). A hit that took nothing (in
+ * its entrance and its cries) bounced off: it shines for a moment, and it does not flinch.
+ */
+export function flinch(boss: Boss, before: number, open: boolean): void {
+  if (boss.hitPoints >= before) {
+    boss.blockTicks = ticksOf(BOSS_RULES.flinchSeconds);
+    return;
+  }
+  boss.hitTicks = ticksOf(BOSS_RULES.flinchSeconds);
+  boss.hitWeak = open;
+  boss.trailTicks = ticksOf(BOSS_RULES.trailSeconds);
+}
+
+/** The phase after each phase. The last phase has none. */
+const NEXT_PHASE = { 1: 2, 2: 3, 3: null } as const;
+
+/**
+ * After a hit: when its hit points fall to the start of its next phase, the next phase starts with a cry of rage
+ * (the state "raging"). One hit starts one phase at most: nothing hurts it in its cry. Returns true if a phase started:
+ * then the boss sets up its new phase.
+ */
+export function nextPhase(boss: Boss, events: SimEvent[]): boolean {
+  const next = NEXT_PHASE[boss.phase];
+  if (next === null || boss.hitPoints <= 0) return false;
+  const info = BOSS_INFO[boss.kind];
+  if (boss.hitPoints > info.hitPoints * info.phases[next].from) return false;
+  boss.phase = next;
+  setState(boss, "raging");
+  events.push({ type: "boss-rage", x: boss.x, y: boss.y });
+  return true;
+}

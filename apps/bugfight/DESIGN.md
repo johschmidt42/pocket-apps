@@ -1303,6 +1303,17 @@ The mini boss of the tutorial (CAMPAIGN.md). It teaches what a boss is: its entr
 - **The setup:** two tabs at the start of the row of the waves, "Waves" and "Bosses" ("Wellen", "Bosse"). The tab "Bosses" shows the grid of the bosses in place of the waves: a click chooses the boss. The round keeps its waves for the next fight with waves. The settings toughness, pollen and upgrades work in a boss fight too. The amount does not: there is one boss. The address option `?boss=bigcaterpillar` starts with the boss fight.
 - **The data file:** the round has two new fields, `fight` ("waves" or "boss") and `boss`. A migration (`src/migrations/to-v2.ts`) gives an old round the fight "waves".
 
+### The shared parts of a boss
+
+The next bosses use the parts of the big caterpillar that each boss needs. A new boss brings only its numbers, its figure, its moves and its attacks.
+
+- `BOSS_RULES` (`content/enemies.ts`): the flinch after a hit, the lost part of the bar and the name card, the same for all bosses.
+- `BOSS_INFO` (`content/waves.ts`): what the shared parts know of each boss: its hit points, the times of its entrance and its cries, the height of its mouth, and where its phases 2 and 3 start.
+- `BossParts` (`sim/state.ts`): the state that each boss has: its phase, its flinch, a shot that bounced off, and the lost part of the bar. Each boss also has the states "waiting", "entering", "roaring" and "raging".
+- `sim/boss.ts`: `isBoss()`, the next phase with its cry of rage (one phase for each hit at most), the flinch and the bounce of a hit, and the lost part of the bar.
+- `sim/boss-bar.ts`: the bar, the name card and the cry for the displays, for each boss. `cryLengthOf()` has one case for each boss: the compiler asks for the case of a new boss.
+- The effects (the shake of a cry, the sparks of a hit, the death of a boss) and the input of the animator (`hurt`, `blocked`) work for each boss.
+
 ### Later
 
 Not in the prototype. The rules follow the reference game. The numbers come when we build these parts:

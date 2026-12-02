@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
-import { BIG_CATERPILLAR as BOSS } from "../content/enemies.ts";
+import { BIG_CATERPILLAR as BOSS, BOSS_RULES } from "../content/enemies.ts";
 import { BOSS_WAVES, WAVES } from "../content/waves.ts";
-import { BOSS_CARD_SECONDS, bossBar } from "./boss-bar.ts";
+import { bossBar } from "./boss-bar.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { hurt } from "./hits.ts";
 import { createState, type BigCaterpillar, type GameState } from "./state.ts";
@@ -42,7 +42,8 @@ describe("the bar of a boss", () => {
     runUntil(
       state,
       () =>
-        state.tick > (BOSS.entrySeconds + BOSS.roarSeconds + BOSS_CARD_SECONDS) * TICKS_PER_SECOND,
+        state.tick >
+        (BOSS.entrySeconds + BOSS.roarSeconds + BOSS_RULES.cardSeconds) * TICKS_PER_SECOND,
     );
     expect(bossBar(state)!.card).toBe(false);
   });

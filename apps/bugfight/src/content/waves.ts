@@ -1,3 +1,4 @@
+import { BIG_CATERPILLAR, type BossInfo } from "./enemies.ts";
 import type {
   AntGroup,
   BeetleGroup,
@@ -331,4 +332,9 @@ export const BOSS_WAVES: Record<BossChoice, Wave> = {
     caterpillars: { count: 0 },
     peacocks: { count: 0 },
   },
+};
+
+/** What the shared parts of a boss know of each boss (see `BossInfo`). */
+export const BOSS_INFO: Record<BossChoice, BossInfo> = {
+  bigcaterpillar: BIG_CATERPILLAR,
 };

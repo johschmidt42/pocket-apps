@@ -18,7 +18,8 @@ import { eggsac } from "../models/eggsac.ts";
 import { mother } from "../models/mother.ts";
 import { spiderling } from "../models/spiderling.ts";
 import { bigCaterpillar } from "../models/bigcaterpillar.ts";
-import { BIG_CATERPILLAR, EGGSAC } from "../content/enemies.ts";
+import { BOSS_RULES, EGGSAC } from "../content/enemies.ts";
+import type { BossParts } from "../sim/state.ts";
 import { ticksOf } from "../sim/enemy-helpers.ts";
 import type { Figure, FigureInput } from "../models/model.ts";
 import { hornet } from "../models/hornet.ts";
@@ -111,6 +112,18 @@ const LANTERN_BACK = 19;
 
 /** The lantern of a female of the fireflies is this far under her middle: her last segments. */
 const GLOWWORM_LANTERN = -24;
+
+/**
+ * The input of the animator that all bosses share: a hit flashes it and makes it flinch (`hurt`, fully on its weak
+ * spot, a little else), and a shot that bounced off makes it shine (`blocked`).
+ */
+function bossInput(boss: BossParts): { hurt: number; blocked: number } {
+  const flinch = ticksOf(BOSS_RULES.flinchSeconds);
+  return {
+    hurt: (boss.hitTicks / flinch) * (boss.hitWeak ? 1 : 0.35),
+    blocked: boss.blockTicks / flinch,
+  };
+}
 
 /** The motion for each state of the sim, as a function. The compiler shows a state that has no motion. */
 function byState<S extends string>(motions: Record<S, string>): (enemy: { state: S }) => string {
@@ -655,8 +668,7 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       angry: boss.phase > 1,
       swing: boss.swing,
       // A hit on its weak spot makes it flinch fully, another hit only a little.
-      hurt: (boss.hitTicks / ticksOf(BIG_CATERPILLAR.flinchSeconds)) * (boss.hitWeak ? 1 : 0.35),
-      blocked: boss.blockTicks / ticksOf(BIG_CATERPILLAR.flinchSeconds),
+      ...bossInput(boss),
     }),
     seenFromAbove: null,
     carrier: null,

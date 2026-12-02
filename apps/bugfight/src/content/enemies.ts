@@ -1079,7 +1079,34 @@ export type BigCaterpillarGroup = {
   top: number;
 };
 
-/** One phase of a boss. */
+/**
+ * The rules that all bosses share (`sim/boss.ts`): a hit makes a boss flinch for `flinchSeconds`. The bar of its life
+ * shows the lost part for `trailSeconds`, then the lost part shrinks at `trailSpeed` of the full hit points per second.
+ * The name card shows from its roar until `cardSeconds` after it.
+ */
+export const BOSS_RULES = {
+  flinchSeconds: 0.16,
+  trailSeconds: 0.5,
+  trailSpeed: 0.45,
+  cardSeconds: 1.2,
+};
+
+/**
+ * What the shared parts of a boss (`sim/boss.ts`, the displays and the effects) know of each boss: its hit points, the
+ * times of its entrance and its cries, the height of its mouth over its middle, and where its phases 2 and 3 start (a
+ * part of its full hit points).
+ */
+export type BossInfo = {
+  radius: number;
+  hitPoints: number;
+  entrySeconds: number;
+  roarSeconds: number;
+  rageSeconds: number;
+  mouthY: number;
+  phases: Record<1 | 2 | 3, { from: number }>;
+};
+
+/** One phase of the big caterpillar. */
 export type BossPhase = {
   /** The phase starts when its hit points fall to this part of the full hit points (1 for the first phase). */
   from: number;
@@ -1182,11 +1209,6 @@ export const BIG_CATERPILLAR = {
   openDamage: 1.5,
   /** When it dies, this many clumps of pollen fall, and a weapon capsule. */
   lootClumps: 12,
-  /** A hit makes it flinch for this time. The bar of its life shows the lost part for `trailSeconds`, then it shrinks. */
-  flinchSeconds: 0.16,
-  trailSeconds: 0.5,
-  /** The lost part of the bar shrinks at this part of the full hit points per second. */
-  trailSpeed: 0.45,
 };
 
 const BODIES: Record<EnemyKindName, EnemyBody> = {

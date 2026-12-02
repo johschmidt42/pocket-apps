@@ -1,6 +1,11 @@
 import { Color } from "three";
 import { CLOCK, MUZZLE_Y } from "../content/tuning.ts";
-import { BIG_CATERPILLAR, STINK } from "../content/enemies.ts";
+import { STINK } from "../content/enemies.ts";
+import { cryLengthOf, mouthOf } from "../sim/boss-bar.ts";
+import { isBoss } from "../sim/boss.ts";
+import { BOSS_CHOICES } from "../content/waves.ts";
+import { isOneOf } from "@pocket-apps/core/one-of";
+import type { EnemyKindName } from "../content/enemies.ts";
 import { SPECIAL_WEAPONS } from "../content/weapons.ts";
 import { hasPlates } from "../sim/beetles.ts";
 import {
@@ -352,6 +357,12 @@ const TRAUMA = {
   bossDied: 1,
 };
 const TRAUMA_PER_SECOND = 1.7;
+
+/** The shake of the death of an enemy: a boss shakes the screen most, a nest much, other enemies a little. */
+function deathTrauma(kind: EnemyKindName): number {
+  if (isOneOf(BOSS_CHOICES, kind)) return TRAUMA.bossDied;
+  return kind === "nest" ? TRAUMA.nestBroke : TRAUMA.enemyDied;
+}
 /** The longest move of the camera, in field units. */
 const SHAKE_UNITS = 16;
 
@@ -481,13 +492,8 @@ export function createEffects(seed: number): Effects {
           case "enemy-died":
             particles.burst(event.x, event.y, lookOf(event.kind).splinters);
             particles.burst(event.x, event.y, DEATH_SPARKS);
-            trauma +=
-              event.kind === "nest"
-                ? TRAUMA.nestBroke
-                : event.kind === "bigcaterpillar"
-                  ? TRAUMA.bossDied
-                  : TRAUMA.enemyDied;
-            if (event.kind === "bigcaterpillar") {
+            trauma += deathTrauma(event.kind);
+            if (isOneOf(BOSS_CHOICES, event.kind)) {
               particles.burst(event.x, event.y, BOSS_POLLEN);
               particles.burst(event.x, event.y, { ...DEATH_SPARKS, count: 60, fastest: 900 });
             }
@@ -518,7 +524,7 @@ export function createEffects(seed: number): Effects {
               particles.burst(enemy.x, enemy.y, HIT_SPARKS);
             }
             if (enemy?.kind === "nest") particles.burst(enemy.x, enemy.y, PAPER_SCRAPS);
-            if (enemy?.kind === "bigcaterpillar") {
+            if (enemy !== undefined && isBoss(enemy)) {
               // A place on its body: the hits do not all spark at the same point.
               const side = (time * 977) % 1;
               const x = enemy.x + (side - 0.5) * 70;
@@ -529,7 +535,8 @@ export function createEffects(seed: number): Effects {
               // at its head too, and the screen jumps a little.
               if (enemy.hitTicks > 0) particles.burst(x, y, BOSS_SKIN);
               if (enemy.hitTicks > 0 && enemy.hitWeak) {
-                particles.burst(enemy.x, enemy.y + BIG_CATERPILLAR.mouthY, WEAK_SPOT_SPARKS);
+                const mouth = mouthOf(enemy);
+                particles.burst(mouth.x, mouth.y, WEAK_SPOT_SPARKS);
                 trauma += TRAUMA.weakSpot;
               }
             }
@@ -648,10 +655,7 @@ export function createEffects(seed: number): Effects {
       }
       // A boss that cries out shakes the screen for the whole cry, not only at its start.
       for (const enemy of state.enemies) {
-        if (enemy.kind !== "bigcaterpillar") continue;
-        const crying =
-          enemy.state === "roaring" || enemy.state === "raging" || enemy.state === "calling";
-        if (crying) trauma = Math.max(trauma, TRAUMA.bossCry);
+        if (isBoss(enemy) && cryLengthOf(enemy) !== null) trauma = Math.max(trauma, TRAUMA.bossCry);
       }
       trauma = Math.max(Math.min(trauma, 1) - TRAUMA_PER_SECOND * seconds, 0);
       // An angry beetle (without armor) puffs steam a few times per second, in two jets at the left and the
