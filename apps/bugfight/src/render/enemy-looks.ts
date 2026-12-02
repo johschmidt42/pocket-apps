@@ -126,11 +126,13 @@ const GLOWWORM_LANTERN = -24;
  * The input of the animator that all bosses share: a hit flashes it and makes it flinch (`hurt`, fully on its weak
  * spot, a little else), and a shot that bounced off makes it shine (`blocked`).
  */
-function bossInput(boss: BossParts): { hurt: number; blocked: number } {
+function bossInput(boss: BossParts): { hurt: number; blocked: number; mad: number } {
   const flinch = ticksOf(BOSS_RULES.flinchSeconds);
   return {
     hurt: (boss.hitTicks / flinch) * (boss.hitWeak ? 1 : 0.35),
     blocked: boss.blockTicks / flinch,
+    // In its last phase, a boss loses its mind (`face()` in `models/boss-face.ts`).
+    mad: boss.phase === 3 ? 1 : 0,
   };
 }
 

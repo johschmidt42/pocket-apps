@@ -1,5 +1,5 @@
 import type { FigureInput, Part } from "./model.ts";
-import { addPoses, bothSides, type Pose, type Vec3 } from "./pose.ts";
+import { addPoses, bothSides, wave, type Pose, type Vec3 } from "./pose.ts";
 
 // The face of a boss: eyes with lids, a glint and a red iris, and brows. Its moods show its anger: content, angry and
 // furious. The big caterpillar was the first boss with this face; each next boss uses it, so that the player reads the
@@ -165,26 +165,57 @@ export function mixMood(from: Mood, to: Mood, amount: number): Mood {
 }
 
 /**
+ * The madness of a boss in its last phase (`mad` in the input, 0 to 1), on top of each mood: its right eye wide open
+ * under a high brow, its left eye shut a little under a low brow, small pupils that twitch. The user and Claude chose
+ * it for the last phase: first a boss is proud, then angry, at the end it loses its mind.
+ */
+const MADNESS = {
+  /** The lid of the wide eye goes up this far, the lid of the shut eye down this far. */
+  wideLid: 3.4,
+  shutLid: -1.8,
+  /** The brow of the wide eye goes up and turns round, the brow of the shut eye goes down. */
+  wideBrowUp: 4.2,
+  wideBrowTurn: -0.9,
+  shutBrowDown: 1,
+  /** The pupils shrink to this part, and twitch this far, this often in a second. */
+  pupil: 0.5,
+  twitch: 0.9,
+  twitchPerSecond: 11,
+};
+
+/**
  * The pose of the face for a mood: the eyes of `bossEye()` and the brows (the parts "brow-right" and "brow-left"). The
- * pupils look at Seven, and it blinks from time to time.
+ * pupils look at Seven, and it blinks from time to time. In its last phase, its madness comes on top (`MADNESS`).
  */
 export function face(input: FigureInput, mood: Mood, scale = 1): Pose {
   const [lookX, lookY] = input.look;
   const blink = (input.time + 1.3) % 4.2 < 0.12;
+  const mad = input.mad ?? 0;
+  const twitchX = wave(input.time, MADNESS.twitchPerSecond) * MADNESS.twitch * mad;
+  const twitchY = wave(input.time, MADNESS.twitchPerSecond * 1.37, 0.3) * MADNESS.twitch * mad;
+  const lid = (open: number) => ({
+    turn: [0, 0, mood.slant * (1 - 0.5 * mad)] satisfies Vec3,
+    move: [0, (blink ? -9 : mood.lid + open * mad) * scale, 0] satisfies Vec3,
+  });
+  const pupil = {
+    move: [(lookX * 2 + twitchX) * scale, (lookY * 2 + twitchY) * scale, 0] satisfies Vec3,
+  };
+  const pupilGrow = mood.pupil * (1 - (1 - MADNESS.pupil) * mad);
   return addPoses(
-    bothSides("lid-right", {
-      turn: [0, 0, mood.slant],
-      move: [0, (blink ? -9 : mood.lid) * scale, 0],
-    }),
-    bothSides("brow-right", { turn: [0, 0, mood.brow], move: [0, -mood.browDown * scale, 0] }),
+    bothSides("lid-right", lid(MADNESS.wideLid), lid(MADNESS.shutLid)),
+    bothSides(
+      "brow-right",
+      {
+        turn: [0, 0, mood.brow + MADNESS.wideBrowTurn * mad],
+        move: [0, (-mood.browDown + MADNESS.wideBrowUp * mad) * scale, 0],
+      },
+      {
+        turn: [0, 0, mood.brow],
+        move: [0, (-mood.browDown - MADNESS.shutBrowDown * mad) * scale, 0],
+      },
+    ),
     bothSides("eye-right", { grow: [1, mood.eye, 1] }),
-    bothSides("pupil-right", {
-      move: [lookX * 2 * scale, lookY * 2 * scale, 0],
-      grow: mood.pupil,
-    }),
-    bothSides("iris-right", {
-      move: [lookX * 2 * scale, lookY * 2 * scale, 0],
-      grow: mood.rage,
-    }),
+    bothSides("pupil-right", { ...pupil, grow: pupilGrow }),
+    bothSides("iris-right", { ...pupil, grow: mood.rage }),
   );
 }
