@@ -22,6 +22,25 @@ describe("the setup in the data file", () => {
         round: { ...DEFAULT_ROUND, waves: [["wasps"], [], [], [], []] },
       }),
     ).toBe(false);
+    expect(
+      sameSetup(SETUP, {
+        ...SETUP,
+        round: { ...DEFAULT_ROUND, waves: [["ants", "wasps"], [], [], [], []] },
+      }),
+    ).toBe(false);
+    expect(
+      sameSetup(SETUP, { ...SETUP, round: { ...DEFAULT_ROUND, waves: [["ants"], [], [], []] } }),
+    ).toBe(false);
+    expect(
+      sameSetup(SETUP, {
+        ...SETUP,
+        round: { ...DEFAULT_ROUND, settings: { ...DEFAULT_ROUND.settings, amount: "high" } },
+      }),
+    ).toBe(false);
+    // A copy of the round, as the data file gives it, is the same round.
+    const copy = { ...DEFAULT_ROUND, waves: DEFAULT_ROUND.waves.map((wave) => [...wave]) };
+    expect(sameSetup(SETUP, { ...SETUP, round: copy })).toBe(true);
+    expect(sameSetup(SETUP, { ...SETUP, primary: "lens" })).toBe(false);
   });
 });
 

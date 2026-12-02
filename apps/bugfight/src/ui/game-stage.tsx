@@ -22,6 +22,7 @@ export function GameStage({ viewFactory }: { viewFactory: ViewFactory }) {
   const fullscreen = useFullscreen();
   const [language, setLanguage] = useState(() => readSavedLanguage(DEFAULT_LANGUAGE));
   const { data, update, hasFolder, chooseFolder } = useDataFile();
+  const [plainAddress] = useState(() => window.location.search === "");
   // The game reads the saved setup once, when it starts. Later, the latest data is in the ref: the game changes it.
   // This effect comes before the effect that starts the game: React runs them in this order.
   const latest = useRef(data);
@@ -53,21 +54,31 @@ export function GameStage({ viewFactory }: { viewFactory: ViewFactory }) {
     };
   }, [viewFactory]);
 
-  // The data file keeps the choices of the setup and the records (an external system). Without a folder, `update`
-  // does nothing. Only a real change goes to the store: the game tells its listeners of each picture.
+  // The data file keeps the choices of the setup and the records (an external system). Only with a folder, and only
+  // a real change goes to the store: the game tells its listeners of each picture. `sent` is the setup that the store
+  // has or will have: the next pictures do not send it again before the data comes back. The records come from the
+  // data of the store itself, in the updater.
+  // A page with options in its address saves nothing: the options are for tests and the developer, and `?scene=` or
+  // a game of the bot must not change the save game.
   useEffect(() => {
-    if (game === null) return;
+    if (game === null || !hasFolder || !plainAddress) return;
     let screen = game.info().screen;
+    let sent = latest.current.setup;
     return game.subscribe(() => {
       const info = game.info();
-      const setup = setupOf(info);
-      const { records } = latest.current;
-      const next = recordsAfter(records, screen, info.screen, info.hud.score);
+      const from = screen;
       screen = info.screen;
-      if (sameSetup(latest.current.setup, setup) && next === records) return;
-      update((current) => ({ ...current, setup, records: next }));
+      const setup = setupOf(info);
+      const ended = from !== screen && (screen === "won" || screen === "lost");
+      if (sameSetup(sent, setup) && !ended) return;
+      sent = setup;
+      update((current) => ({
+        ...current,
+        setup,
+        records: recordsAfter(current.records, from, screen, info.hud.score),
+      }));
     });
-  }, [game, update]);
+  }, [game, update, hasFolder, plainAddress]);
 
   if (!supported) {
     return (

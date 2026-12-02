@@ -1,3 +1,4 @@
+import { SETTINGS } from "../content/rounds.ts";
 import type { Screen } from "./flow.ts";
 import type { GameInfo } from "./game.ts";
 import type { Records, SavedSetup } from "../schema.ts";
@@ -18,9 +19,26 @@ export function setupOf(info: GameInfo): SavedSetup {
   };
 }
 
-/** True if two setups are the same: then the data file needs no change. */
+/**
+ * True if two setups are the same: then the data file needs no change. It compares field by field. The game keeps its
+ * round until the player changes it: the same object is the same round, without a look at its waves.
+ */
 export function sameSetup(one: SavedSetup, two: SavedSetup): boolean {
-  return JSON.stringify(one) === JSON.stringify(two);
+  if (
+    one.scene !== two.scene ||
+    one.primary !== two.primary ||
+    one.special !== two.special ||
+    one.sevenColor !== two.sevenColor
+  ) {
+    return false;
+  }
+  if (one.round === two.round) return true;
+  // The waves are lists of names: their text is the same if they are the same.
+  const sameWaves = JSON.stringify(one.round.waves) === JSON.stringify(two.round.waves);
+  return (
+    sameWaves &&
+    SETTINGS.every((setting) => one.round.settings[setting] === two.round.settings[setting])
+  );
 }
 
 /**

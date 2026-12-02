@@ -515,6 +515,7 @@ describe("the save game", () => {
   const FILE = "bugfight/bugfight.json";
 
   it("keeps the setup in the data folder and shows it again at the next start", async () => {
+    window.history.replaceState(null, "", "/");
     const folder = createMemoryFolder();
     const host = createMemoryFolderHost({ saved: folder });
     const first = setup({ folderHost: host });
@@ -531,6 +532,19 @@ describe("the save game", () => {
     const second = setup({ folderHost: host });
     await second.user.click(await screen.findByRole("button", { name: "Start" }));
     expect(await screen.findByRole("radio", { name: "Cave" })).toBeChecked();
+  });
+
+  it("saves nothing on a page with options in its address", async () => {
+    window.history.replaceState(null, "", "?scene=cave");
+    onTestFinished(() => {
+      window.history.replaceState(null, "", "/");
+    });
+    const folder = createMemoryFolder();
+    const { user } = setup({ folderHost: createMemoryFolderHost({ saved: folder }) });
+    await user.click(await screen.findByRole("button", { name: "Start" }));
+    await user.click(await screen.findByRole("radio", { name: "Pond" }));
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    expect(folder.files.get(FILE)).toBeUndefined();
   });
 
   it("offers the storage in the settings, and shows the records after the choice", async () => {

@@ -9,10 +9,11 @@ All names come from `@pocket-apps/core/data-file`. The test helpers come from `@
 1. In `src/schema.ts`, call `defineDataSchema({ app, validate, initial, migrations })`. `app` is the app ID, `validate` the zod schema, `initial()` the data of a new file and `migrations` the list of migrations. A new app has `migrations: []`. The schema version is `1 + migrations.length`. See `apps/app-ideen/src/schema.ts`.
 2. Call `createDataFileStore(schema, { app: __POCKET_APP__ })` once, at module level. It returns `{ DataFileProvider, useDataFile }`.
 3. `App` wraps its screen in `<DataFileProvider>`. The provider shows the header (`AppHeader`) and the status line. It shows the screen of the app only when the data is loaded.
-4. Components inside call `useDataFile()`. It returns `{ data, update, hasFolder, files }`.
+4. Components inside call `useDataFile()`. It returns `{ data, update, hasFolder, files, chooseFolder }`.
    - `update((data) => newData)` changes the data. Then the store saves it.
    - `files` reads, writes and removes the extra files of the app in its app folder: `files.read(name)`, `files.write(name, blob)` and `files.remove(name)`.
-   - In a normal stateful app, `hasFolder` is always `true` and `files` is never `null`. Only the launcher uses `folderOptional`, see below.
+   - `chooseFolder()` opens the dialog "Speicherort wählen". An app with `folderPrompt: "app"` offers the storage with it (see "Optional folder").
+   - In a normal stateful app, `hasFolder` is always `true` and `files` is never `null`. Only the launcher and bugfight use `folderOptional`, see below.
 
 ### Extra files
 
