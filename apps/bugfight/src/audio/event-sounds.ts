@@ -66,6 +66,7 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   earwig: "shell",
   guard: "shell",
   stinkbug: "shell",
+  aphid: "soft",
   caterpillar: "soft",
   peacock: "soft",
   processionary: "soft",

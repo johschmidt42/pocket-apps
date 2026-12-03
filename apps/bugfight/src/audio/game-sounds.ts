@@ -80,8 +80,9 @@ export type SoundFrame = {
   ended: boolean;
 };
 
-/** The enemies without wings: the caterpillars, the spiders, the nest, the glowworm female, and the ant queen. */
+/** The enemies without wings: the aphids, the caterpillars, the spiders, the nest, the glowworm female, the ant queen. */
 const WINGLESS: ReadonlySet<EnemyKindName> = new Set([
+  "aphid",
   "caterpillar",
   "peacock",
   "processionary",
