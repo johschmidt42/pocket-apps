@@ -128,7 +128,7 @@ const ENGLISH = {
   soundsInfo: "Listen to the candidates of each sound and choose one.",
   /** The sound lab: the switch of the variation, the buttons of a sound, and a tip. */
   soundVariation: "Variation",
-  soundVariationNames: { off: "Off", on: "On" } satisfies Record<"off" | "on", string>,
+  onOffNames: { off: "Off", on: "On" } satisfies Record<"off" | "on", string>,
   /** The settings: the sound on or off (also the key M), and the volume of the music and of the sounds. */
   soundOnOff: "Sound (key M)",
   volumeMusic: "Music",
@@ -845,7 +845,7 @@ const GERMAN: Texts = {
   sounds: "Klanglabor",
   soundsInfo: "Hör dir die Kandidaten jedes Klangs an und wähle einen.",
   soundVariation: "Variation",
-  soundVariationNames: { off: "Aus", on: "An" },
+  onOffNames: { off: "Aus", on: "An" },
   soundOnOff: "Ton (Taste M)",
   volumeMusic: "Musik",
   volumeEffects: "Klänge",

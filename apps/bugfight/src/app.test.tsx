@@ -334,6 +334,10 @@ describe("bugfight", () => {
     ).toBeChecked();
     await user.keyboard("m");
     expect(setVolume).toHaveBeenLastCalledWith({ music: 0.5, effects: 1, muted: false });
+    await user.keyboard("{Meta>}m{/Meta}");
+    expect(setVolume).toHaveBeenLastCalledWith({ music: 0.5, effects: 1, muted: false });
+    await user.keyboard("{Control>}m{/Control}");
+    expect(setVolume).toHaveBeenLastCalledWith({ music: 0.5, effects: 1, muted: false });
   });
 
   it("opens the sound lab from the settings, and goes back", async () => {

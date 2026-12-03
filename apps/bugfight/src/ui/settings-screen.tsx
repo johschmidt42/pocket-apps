@@ -77,7 +77,7 @@ export function SettingsScreen({
       <MenuChoice
         label={texts.soundOnOff}
         choices={ON_OFF}
-        names={texts.soundVariationNames}
+        names={texts.onOffNames}
         columns={2}
         value={volume.muted ? "off" : "on"}
         onChange={(value) => {

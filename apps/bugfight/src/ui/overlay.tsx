@@ -92,7 +92,13 @@ export function Overlay({
         if (game.info().screen !== before) play("uiBack");
         return;
       }
-      if (event.key === "m" || event.key === "M") {
+      if (
+        (event.key === "m" || event.key === "M") &&
+        !event.repeat &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey
+      ) {
         onToggleMute();
         return;
       }

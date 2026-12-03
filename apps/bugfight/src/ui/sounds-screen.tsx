@@ -31,7 +31,7 @@ export function SoundsScreen({
         <MenuChoice
           label={texts.soundVariation}
           choices={VARIATION}
-          names={texts.soundVariationNames}
+          names={texts.onOffNames}
           columns={2}
           value={settings.varied ? "on" : "off"}
           onChange={(value) => {

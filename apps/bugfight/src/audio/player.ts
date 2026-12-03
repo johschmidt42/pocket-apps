@@ -1,3 +1,4 @@
+import type { SoundVolume } from "../schema.ts";
 import { random as seeded } from "../sim/random.ts";
 import { vary, type Sound } from "./sound.ts";
 import {
@@ -35,7 +36,7 @@ export type SoundPlayer = {
    */
   sustain: (sound: Sound, level: number, fade?: number) => void;
   /** Sets the volume of the music and of the sounds, from 0 to 1. Muted, all is silent. */
-  setVolume: (volume: Volume) => void;
+  setVolume: (volume: SoundVolume) => void;
   /** Makes the music quieter for a moment, under a big sound: a dip of 6 dB for about `seconds`. */
   duck: (seconds: number) => void;
   /** Makes the music dull (a low-pass filter), for example when Seven has few spots, or clear again. */
@@ -49,7 +50,6 @@ const DUCKED = 0.5;
 const DULL_MUSIC = 700;
 
 /** The volume of the music and of the sounds, and if the game is muted. */
-export type Volume = { music: number; effects: number; muted: boolean };
 
 /** The time in which a new volume fades in, in seconds. */
 const VOLUME_FADE = 0.05;
@@ -69,7 +69,7 @@ export function webAudioPlayer(random: () => number = Math.random): SoundPlayer 
   /** The volume of each lasting sound that plays, and its last level. */
   const lasting = new Map<Sound, { gain: GainNode; level: number }>();
   const loading = new Set<Sound>();
-  let volume: Volume = { music: 1, effects: 1, muted: false };
+  let volume: SoundVolume = { music: 1, effects: 1, muted: false };
   let dull = false;
 
   /** Gives the volume to the two controls of the mixer. */
