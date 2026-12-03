@@ -7,6 +7,12 @@ import { createGame, readOptions, type Game } from "../game/game.ts";
 import { recordsAfter, sameSetup, setupOf } from "../game/saved.ts";
 import { useDataFile } from "../schema.ts";
 import type { ViewFactory } from "../render/view.ts";
+import type { SoundPlayer } from "../audio/player.ts";
+import {
+  createGameSounds,
+  DEFAULT_SOUND_SETTINGS,
+  type SoundSettings,
+} from "../audio/game-sounds.ts";
 import { Overlay } from "./overlay.tsx";
 import { SaveIndicator } from "./save-indicator.tsx";
 import { DEFAULT_LANGUAGE, TEXTS, TextsContext } from "./texts.ts";
@@ -16,7 +22,13 @@ import { DEFAULT_LANGUAGE, TEXTS, TextsContext } from "./texts.ts";
  * The field keeps its shape (16:9) and is as large as its area allows.
  * The game speaks English or German. The header of the page around it stays German, as in all apps.
  */
-export function GameStage({ viewFactory }: { viewFactory: ViewFactory }) {
+export function GameStage({
+  viewFactory,
+  soundPlayer,
+}: {
+  viewFactory: ViewFactory;
+  soundPlayer: SoundPlayer;
+}) {
   const [supported] = useState(() => viewFactory.supported());
   const container = useRef<HTMLDivElement>(null);
   const [game, setGame] = useState<Game | null>(null);
@@ -33,6 +45,13 @@ export function GameStage({ viewFactory }: { viewFactory: ViewFactory }) {
   // With `?hide_ui=true`, the field shows only the location: no screens, menus and cockpit on top.
   const [hideUi] = useState(() => readOptions(window.location.search).hideUi === true);
   const texts = TEXTS[language];
+  // The choice of the sounds lives only in this tab: it is a tool to choose the sounds, not a setting of the player.
+  // The game reads the latest choice from the ref in each picture.
+  const [soundSettings, setSoundSettings] = useState(DEFAULT_SOUND_SETTINGS);
+  const latestSounds = useRef<SoundSettings>(soundSettings);
+  useEffect(() => {
+    latestSounds.current = soundSettings;
+  }, [soundSettings]);
 
   function changeLanguage(next: Language): void {
     setLanguage(next);
@@ -48,13 +67,18 @@ export function GameStage({ viewFactory }: { viewFactory: ViewFactory }) {
       viewFactory.create,
       latest.current.setup,
       latest.current.campaign,
+      createGameSounds(
+        soundPlayer,
+        () => latestSounds.current,
+        () => performance.now() / 1000,
+      ),
     );
     setGame(created);
     return () => {
       created.dispose();
       setGame(null);
     };
-  }, [viewFactory]);
+  }, [viewFactory, soundPlayer]);
 
   // The data file keeps the choices of the setup, the records and the progress of the campaign (an external system).
   // Only with a folder, and only a real change goes to the store: the game tells its listeners of each picture. `sent`
@@ -126,6 +150,9 @@ export function GameStage({ viewFactory }: { viewFactory: ViewFactory }) {
               language={language}
               onLanguageChange={changeLanguage}
               saveGame={{ saved: hasFolder, records: data.records, onChoose: chooseFolder }}
+              soundPlayer={soundPlayer}
+              soundSettings={soundSettings}
+              onSoundSettings={setSoundSettings}
             />
             <SaveIndicator save={save} />
           </TextsContext>

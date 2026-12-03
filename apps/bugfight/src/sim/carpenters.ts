@@ -12,6 +12,7 @@ import {
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { random } from "./random.ts";
 import type { Carpenter, Enemy, GameState } from "./state.ts";
+import type { SimEvent } from "./events.ts";
 
 // The carpenter ant ("Rossameise"), a variant of the flying ant. It flies in a block and spits as the flying ants do:
 // the block, the way in from the corners, the sway and the spit are the ones of `ants.ts`. Its own part is the dive: a
@@ -69,7 +70,12 @@ export function wakeCarpenter(state: GameState, carpenter: Carpenter): void {
 }
 
 /** Moves one carpenter ant for one tick. */
-export function moveCarpenter(state: GameState, carpenter: Carpenter, block: AntGroup): void {
+export function moveCarpenter(
+  state: GameState,
+  carpenter: Carpenter,
+  block: AntGroup,
+  events: SimEvent[],
+): void {
   const place = placeOf(block, carpenter, state.tick);
   switch (carpenter.state) {
     case "waiting":
@@ -93,7 +99,7 @@ export function moveCarpenter(state: GameState, carpenter: Carpenter, block: Ant
     case "spitting":
       carpenter.x = place.x;
       carpenter.y = place.y;
-      if (spitStep(state, carpenter, CARPENTER.radius)) setState(carpenter, "formation");
+      if (spitStep(state, carpenter, CARPENTER.radius, events)) setState(carpenter, "formation");
       return;
     case "rage":
       // It holds its place and turns to Seven. At the end, its direction is fixed.
@@ -102,7 +108,12 @@ export function moveCarpenter(state: GameState, carpenter: Carpenter, block: Ant
       aimAt(carpenter, state.player);
       if (carpenter.stateTicks < ticksOf(CARPENTER.rageSeconds)) return;
       // After the end of the game, it does not dive.
-      setState(carpenter, state.over === null ? "diving" : "formation");
+      if (state.over === null) {
+        setState(carpenter, "diving");
+        events.push({ type: "enemy-dive", id: carpenter.id });
+      } else {
+        setState(carpenter, "formation");
+      }
       return;
     case "diving": {
       const way = CARPENTER.diveSpeed * TICK_SECONDS;

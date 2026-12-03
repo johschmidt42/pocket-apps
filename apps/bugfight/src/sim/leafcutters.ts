@@ -36,8 +36,13 @@ export function addLeafcutters(block: AntGroup, enemies: Enemy[]): void {
 }
 
 /** Moves one leafcutter ant for one tick: as a flying ant. At its place in the block, it can cut a leaf. */
-export function moveLeafcutter(state: GameState, ant: Leafcutter, block: AntGroup): void {
-  moveInBlock(state, ant, block, ANT.spit.everySeconds);
+export function moveLeafcutter(
+  state: GameState,
+  ant: Leafcutter,
+  block: AntGroup,
+  events: SimEvent[],
+): void {
+  moveInBlock(state, ant, block, ANT.spit.everySeconds, events);
   if (ant.state !== "formation" || state.over !== null) return;
   if (random(state) < TICK_SECONDS / LEAFCUTTER.cutEverySeconds) cutLeaf(state, ant);
 }

@@ -3,6 +3,7 @@ import { moveInBlock } from "./ants.ts";
 import { blockStarts } from "./formations.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import type { Enemy, FireAnt, GameState } from "./state.ts";
+import type { SimEvent } from "./events.ts";
 
 // The fire ant ("Feuerameise"), a variant of the flying ant. It flies in a block and spits as the flying ants do: the
 // block, the way in from the corners, the sway and the spit are the ones of `ants.ts`. Its own part is the alarm: when
@@ -37,10 +38,15 @@ export function isAngry(ant: FireAnt): boolean {
 }
 
 /** Moves one fire ant for one tick. An angry one spits much more often. Its anger fades. */
-export function moveFireAnt(state: GameState, ant: FireAnt, block: AntGroup): void {
+export function moveFireAnt(
+  state: GameState,
+  ant: FireAnt,
+  block: AntGroup,
+  events: SimEvent[],
+): void {
   const every = isAngry(ant) ? FIREANT.angrySpitEverySeconds : FIREANT.spitEverySeconds;
   if (ant.alarmTicks > 0) ant.alarmTicks -= 1;
-  moveInBlock(state, ant, block, every);
+  moveInBlock(state, ant, block, every, events);
 }
 
 /**

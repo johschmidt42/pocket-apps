@@ -1299,7 +1299,7 @@ describe("the picture of the game", () => {
 
     // A hurt nest shows cracks. A hit throws paper and swings the ball on its twig.
     nest.hitPoints = NEST.hitPoints * 0.2;
-    show(view, state, 0.05, [{ type: "enemy-hit", id: nest.id }]);
+    show(view, state, 0.05, [{ type: "enemy-hit", id: nest.id, kind: "nest" }]);
     expect(instanced(scene, "fade").count).toBeGreaterThan(5);
     show(view, state, 0.2);
     expect(crack.scale.y).toBeGreaterThan(0.5);
@@ -1505,7 +1505,7 @@ describe("the picture of the game", () => {
   it("makes white sparks where a stone hits the armor of an earwig", () => {
     const { view, scene } = createView();
     const state = createState();
-    show(view, state, 0.05, [{ type: "armor-hit", x: 10, y: 20 }]);
+    show(view, state, 0.05, [{ type: "armor-hit", kind: "earwig", x: 10, y: 20 }]);
     expect(instanced(scene, "fade").count).toBeGreaterThan(3);
     show(view, state, 1);
     expect(instanced(scene, "fade").count).toBe(0);
@@ -1747,7 +1747,7 @@ describe("the picture of the game", () => {
     view.update(state, {
       seconds: 0.3,
       alpha: 1,
-      events: [{ type: "enemy-hit", id: ant.id }],
+      events: [{ type: "enemy-hit", id: ant.id, kind: "ant" }],
       hitAreas: false,
     });
     expect(thread.scale.x).toBeLessThan(wide);
@@ -1987,8 +1987,8 @@ describe("the picture of the game", () => {
     const ant = state.enemies.find((enemy) => enemy.state === "formation")!;
     show(view, state, 0.3, [
       { type: "tank-empty" },
-      { type: "enemy-hit", id: ant.id },
-      { type: "enemy-hit", id: 12345 },
+      { type: "enemy-hit", id: ant.id, kind: "ant" },
+      { type: "enemy-hit", id: 12345, kind: "ant" },
     ]);
     show(view, state, 2, [{ type: "wave-cleared" }]);
     step(state, NO_INPUT);

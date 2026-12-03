@@ -733,7 +733,8 @@ export function createEffects(seed: number): Effects {
             // The full lens hisses: a puff of steam comes off the hot glass.
             particles.burst(player.x, player.y + MUZZLE_Y, { ...STEAM, count: 14, fastest: 200 });
             break;
-          // The flare of the fireflies shows the volley: no particles, so the player sees the drops.
+          // The flare of the fireflies shows the volley: no particles, so the player sees the drops. The other events
+          // have no effect. The spit, the dive and the fall are for the sound: the picture shows them already.
           case "firefly-volley":
           case "glowworm-call":
           case "tank-empty":
@@ -741,6 +742,9 @@ export function createEffects(seed: number): Effects {
           case "special-empty":
           case "wave-done":
           case "wave-cleared":
+          case "enemy-spit":
+          case "enemy-dive":
+          case "carriers-down":
             break;
           // All cries of a boss look the same (the user's wish): its roar, its cry of rage and its call.
           case "boss-roar":

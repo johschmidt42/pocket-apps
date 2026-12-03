@@ -5,6 +5,7 @@ import type { FolderHost } from "@pocket-apps/core/data-file";
 import { createMemoryFolder, createMemoryFolderHost } from "@pocket-apps/core/data-file/testing";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { App } from "./app.tsx";
+import type { SoundPlayer } from "./audio/player.ts";
 import type { View, ViewFactory } from "./render/view.ts";
 
 /** A picture without WebGL. It records what the app asks for. */
@@ -63,8 +64,12 @@ function setup(options: { supported?: boolean; folderHost?: FolderHost } = {}) {
   const user = userEvent.setup();
   // Without a folder host of the test: the first visit, with no data folder.
   const folderHost = options.folderHost ?? createMemoryFolderHost();
-  const { unmount } = render(<App viewFactory={factory} folderHost={folderHost} />);
-  return { user, views, unmount };
+  // jsdom has no Web Audio: the game plays its sounds into a fake.
+  const play = vi.fn<SoundPlayer["play"]>();
+  const { unmount } = render(
+    <App viewFactory={factory} folderHost={folderHost} soundPlayer={{ play, sustain: vi.fn() }} />,
+  );
+  return { user, views, unmount, play };
 }
 
 type User = ReturnType<typeof userEvent.setup>;
@@ -306,6 +311,16 @@ describe("bugfight", () => {
     expect(await screen.findByRole("heading", { name: "Settings" })).toBeVisible();
     await user.keyboard("{Escape}");
     expect(await screen.findByRole("button", { name: "Free Play" })).toBeVisible();
+  });
+
+  it("opens the sound lab from the settings, and goes back", async () => {
+    const { user } = setup();
+    await user.click(await screen.findByRole("button", { name: "Settings" }));
+    await user.click(await screen.findByRole("button", { name: "Sound lab" }));
+    expect(await screen.findByRole("heading", { name: "Sound lab" })).toBeVisible();
+    expect(screen.getByRole("radiogroup", { name: "Kernspucker" })).toBeVisible();
+    await user.keyboard("{Escape}");
+    expect(await screen.findByRole("heading", { name: "Settings" })).toBeVisible();
   });
 
   it("shows only the location with ?hide_ui=true: no title, no menus, no figures", async () => {

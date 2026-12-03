@@ -1,3 +1,4 @@
+import type { SimEvent } from "./events.ts";
 import { expect, test } from "vitest";
 import { ANT } from "../content/enemies.ts";
 import { FIRST_ANTS } from "../content/waves.ts";
@@ -86,14 +87,17 @@ test("the block is in the top half of the field and moves to both sides as one",
 test("an ant in the block spits a drop that falls straight down and leaves the field", () => {
   const state = createState();
   state.player.immortal = true;
+  let events: SimEvent[] = [];
   for (let tick = 0; tick < 20 * TICKS_PER_SECOND && state.drops.length === 0; tick++) {
-    step(state, NO_INPUT);
+    events = step(state, NO_INPUT);
   }
   const drop = state.drops[0];
   if (drop === undefined) throw new Error("No ant spat in 20 seconds.");
   const spitter = state.enemies.find((enemy) => enemy.state === "spitting")!;
   expect(drop.x).toBeCloseTo(spitter.x);
   expect(drop.y).toBeLessThan(spitter.y);
+  // The sound hears the spit.
+  expect(events.some((event) => event.type === "enemy-spit" && event.x === drop.x)).toBe(true);
 
   const start = { x: drop.x, y: drop.y };
   run(state, 1);

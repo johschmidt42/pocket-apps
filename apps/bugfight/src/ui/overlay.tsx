@@ -17,6 +17,9 @@ import { PauseScreen } from "./pause-screen.tsx";
 import { Score } from "./score.tsx";
 import { SettingsScreen, type SaveGame } from "./settings-screen.tsx";
 import { SetupScreen } from "./setup-screen.tsx";
+import { SoundsScreen } from "./sounds-screen.tsx";
+import type { SoundPlayer } from "../audio/player.ts";
+import type { SoundSettings } from "../audio/game-sounds.ts";
 import { TitleScreen } from "./title-screen.tsx";
 
 /** The screens of a game: they show the displays and the score. */
@@ -29,12 +32,19 @@ export function Overlay({
   language,
   onLanguageChange,
   saveGame,
+  soundPlayer,
+  soundSettings,
+  onSoundSettings,
 }: {
   game: Game;
   fullscreen: Fullscreen;
   language: Language;
   onLanguageChange: (language: Language) => void;
   saveGame: SaveGame;
+  soundPlayer: SoundPlayer;
+  /** The chosen candidate of each sound, and the variation: the sound lab and the debug panel change them. */
+  soundSettings: SoundSettings;
+  onSoundSettings: (settings: SoundSettings) => void;
 }) {
   const info = useSyncExternalStore(game.subscribe, game.info);
 
@@ -126,6 +136,7 @@ export function Overlay({
           sevenColor={info.sevenColor}
           onSevenColor={game.setSevenColor}
           onFigures={game.openFigures}
+          onSounds={game.openSounds}
           onBack={game.back}
           saveGame={saveGame}
         />
@@ -138,6 +149,14 @@ export function Overlay({
           onSpeed={game.setGallerySpeed}
           onTurn={game.turnFigure}
           onFront={game.frontView}
+          onBack={game.back}
+        />
+      )}
+      {info.screen === "sounds" && (
+        <SoundsScreen
+          player={soundPlayer}
+          settings={soundSettings}
+          onSettings={onSoundSettings}
           onBack={game.back}
         />
       )}
@@ -167,7 +186,13 @@ export function Overlay({
           <FullscreenButton fullscreen={fullscreen} />
         </div>
       )}
-      {info.debug && <DebugPanel game={game} info={info} />}
+      {info.debug && (
+        <DebugPanel
+          game={game}
+          info={info}
+          sounds={{ player: soundPlayer, settings: soundSettings, onSettings: onSoundSettings }}
+        />
+      )}
     </>
   );
 }

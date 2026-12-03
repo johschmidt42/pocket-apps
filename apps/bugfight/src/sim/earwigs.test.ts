@@ -129,8 +129,8 @@ describe("the earwigs", () => {
     const events: SimEvent[] = [];
     seedHits(state, events);
     expect(events).toEqual([
-      { type: "armor-hit", x: earwig.x, y: earwig.y - 10 },
-      { type: "enemy-hit", id: earwig.id },
+      { type: "armor-hit", kind: "earwig", x: earwig.x, y: earwig.y - 10 },
+      { type: "enemy-hit", id: earwig.id, kind: "earwig" },
     ]);
     expect(state.seeds).toHaveLength(0);
     expect(earwig.hitPoints).toBeCloseTo(EARWIG.hitPoints - 8 * EARWIG.armorFactor, 5);

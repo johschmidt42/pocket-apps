@@ -2,6 +2,7 @@ import { SOLDIER, type SoldierGroup } from "../content/enemies.ts";
 import { ABOVE_FIELD, OUT_OF_FIELD, setState, ticksOf, type Heading } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import type { Enemy, GameState, Soldier } from "./state.ts";
+import type { SimEvent } from "./events.ts";
 
 /**
  * The soldiers of the queen of the ants: they fly out of her when she commands them, dive at Seven, and come back from
@@ -76,7 +77,7 @@ function isOut(soldier: Soldier): boolean {
 }
 
 /** Moves one soldier for one tick. */
-export function moveSoldier(state: GameState, soldier: Soldier): void {
+export function moveSoldier(state: GameState, soldier: Soldier, events: SimEvent[]): void {
   switch (soldier.state) {
     case "waiting":
       if (soldier.stateTicks >= soldier.delayTicks) setState(soldier, "out");
@@ -95,7 +96,10 @@ export function moveSoldier(state: GameState, soldier: Soldier): void {
       // On Seven itself, it has no direction: it dives straight down.
       soldier.aimX = distance < 1 ? 0 : dx / distance;
       soldier.aimY = distance < 1 ? -1 : dy / distance;
-      if (soldier.stateTicks >= ticksOf(SOLDIER.aimSeconds)) setState(soldier, "diving");
+      if (soldier.stateTicks >= ticksOf(SOLDIER.aimSeconds)) {
+        setState(soldier, "diving");
+        events.push({ type: "enemy-dive", id: soldier.id });
+      }
       return;
     }
     case "diving": {

@@ -7,16 +7,26 @@
  *   it.
  * - "settings": the language and the way to the figures.
  * - "figures": the figures of the game in 3D.
+ * - "sounds": the sound lab: the candidates of the sounds of the game.
  */
 export type Screen =
-  "title" | "campaign" | "setup" | "settings" | "figures" | "playing" | "paused" | "won" | "lost";
+  | "title"
+  | "campaign"
+  | "setup"
+  | "settings"
+  | "figures"
+  | "sounds"
+  | "playing"
+  | "paused"
+  | "won"
+  | "lost";
 
 /**
  * What can change the screen.
  * - "campaign", "setup", "settings": the three buttons of the title.
  * - "map": back to the map of the campaign, from the pause or after a level.
- * - "figures": the button of the settings that opens the figures.
- * - "back": one step back in the menus: to the title, or from the figures to the settings.
+ * - "figures", "sounds": the buttons of the settings that open the figures and the sound lab.
+ * - "back": one step back in the menus: to the title, or from the figures or the sound lab to the settings.
  * - "start": the button of the setup or of the map. "again": the button after a game. Both start a new game.
  * - "pause", "resume": the Esc key and the button of the pause.
  * - "quit": back to the title, from the pause or after a game.
@@ -28,6 +38,7 @@ export type FlowEvent =
   | "setup"
   | "settings"
   | "figures"
+  | "sounds"
   | "back"
   | "start"
   | "pause"
@@ -51,8 +62,10 @@ export function nextScreen(screen: Screen, event: FlowEvent): Screen {
       return screen === "title" ? "settings" : screen;
     case "figures":
       return screen === "settings" ? "figures" : screen;
+    case "sounds":
+      return screen === "settings" ? "sounds" : screen;
     case "back":
-      if (screen === "figures") return "settings";
+      if (screen === "figures" || screen === "sounds") return "settings";
       return screen === "setup" || screen === "settings" || screen === "campaign"
         ? "title"
         : screen;

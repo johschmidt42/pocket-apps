@@ -560,7 +560,10 @@ function moveQueen(state: GameState, queen: AntQueen, events: SimEvent[]): void 
       isQueenUntouchable(queen) || isQueenFallen(queen) || queen.state === "returning";
     carrier.harmless = isQueenHarmless(queen);
   }
-  if (isCarried(queen) && bearersOf(state).length === 0) startFall(queen);
+  if (isCarried(queen) && bearersOf(state).length === 0) {
+    events.push({ type: "carriers-down", x: queen.x, y: queen.y });
+    startFall(queen);
+  }
   if (isCarried(queen)) replaceCarriers(state, queen);
   switch (queen.state) {
     case "waiting":

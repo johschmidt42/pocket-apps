@@ -70,7 +70,7 @@ export function breakArmor(beetle: Beetle, damage: number, events: SimEvent[]): 
   if (beetle.armor <= 0) return false;
   const before = platesOf(beetle);
   beetle.armor = Math.max(beetle.armor - damage, 0);
-  events.push({ type: "enemy-hit", id: beetle.id });
+  events.push({ type: "enemy-hit", id: beetle.id, kind: beetle.kind });
   if (platesOf(beetle) < before) {
     events.push({ type: "armor-broke", id: beetle.id, x: beetle.x, y: beetle.y });
   }

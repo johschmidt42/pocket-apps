@@ -54,7 +54,8 @@ describe("the carpenter ants", () => {
     expect(Math.sign(carpenter.aimX)).toBe(Math.sign(state.player.x - carpenter.x));
     expect(carpenter.aimY).toBeLessThan(0);
 
-    runUntil(state, () => carpenter.state === "diving", CARPENTER.rageSeconds + 0.1);
+    const events = runUntil(state, () => carpenter.state === "diving", CARPENTER.rageSeconds + 0.1);
+    expect(events).toContainEqual({ type: "enemy-dive", id: carpenter.id });
     const aim = { x: carpenter.aimX, y: carpenter.aimY };
     const start = { x: carpenter.x, y: carpenter.y };
     step(state, NO_INPUT);

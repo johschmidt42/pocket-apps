@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SceneName } from "../content/scenes.ts";
 import type { Part } from "../models/model.ts";
 import type { Moment, View } from "../render/view.ts";
+import type { SoundFrame } from "../audio/game-sounds.ts";
 import type { GameState } from "../sim/state.ts";
 import { DEFAULT_ROUND, RANDOM, roundOf, type Round } from "../content/rounds.ts";
 import { createGame, readOptions, type Game, type GameOptions } from "./game.ts";
@@ -43,11 +44,12 @@ function setup(options: GameOptions = {}, progress?: CampaignProgress) {
     toJSON: () => ({}),
   });
   const createView = vi.fn<(container: HTMLElement, scene: SceneName) => View>(() => view);
-  const created = createGame(container, options, createView, undefined, progress);
+  const onFrame = vi.fn<(frame: SoundFrame) => void>();
+  const created = createGame(container, options, createView, undefined, progress, onFrame);
   game = created;
   /** The state of the sim that the game showed last. */
   const state = () => view.update.mock.lastCall![0];
-  return { game: created, view, createView, container, state, user: userEvent.setup() };
+  return { game: created, view, createView, container, state, onFrame, user: userEvent.setup() };
 }
 
 /** Waits until the game runs and the sim made some ticks. */
@@ -467,6 +469,39 @@ describe("the game", () => {
     // Away from the gallery, a turn changes nothing.
     game.turnFigure(100, 0);
     expect(game.info().gallery.turnY).toBe(0);
+  });
+
+  it("gives each picture to its listener: the events, if Seven flies, and the enemies with wings", async () => {
+    const { game, onFrame } = setup({ bot: true });
+    // In the menu, Seven does not fly.
+    await vi.waitFor(() => {
+      expect(onFrame).toHaveBeenCalled();
+    });
+    expect(onFrame.mock.lastCall![0]).toMatchObject({ events: [], flying: false });
+    game.openSetup();
+    game.start();
+    await vi.waitFor(() => {
+      expect(onFrame.mock.calls.flatMap(([frame]) => frame.events)).toContainEqual({
+        type: "seed-shot",
+      });
+    });
+    const playing = onFrame.mock.lastCall![0];
+    expect(playing.flying).toBe(true);
+    expect(playing.winged).toBeGreaterThan(0);
+    // The end of the game ends the lasting sounds.
+    game.dispose();
+    expect(onFrame.mock.lastCall![0]).toEqual({ events: [], flying: false, winged: 0 });
+  });
+
+  it("opens the sound lab only from the settings, and goes back to the settings", () => {
+    const { game } = setup();
+    game.openSounds();
+    expect(game.info().screen).toBe("title");
+    game.openSettings();
+    game.openSounds();
+    expect(game.info().screen).toBe("sounds");
+    game.back();
+    expect(game.info().screen).toBe("settings");
   });
 
   it("gives Seven the color of the settings: in the game, in the cockpit and in the gallery", async () => {

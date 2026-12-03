@@ -98,7 +98,7 @@ describe("the rhinoceros beetles", () => {
     const beetle = beetlesOf(state)[0]!;
     // A part of the first plate: no plate breaks, and the body takes nothing.
     let events = stoneOn(state, beetle, BEETLE.plateArmor - 1);
-    expect(events).toEqual([{ type: "enemy-hit", id: beetle.id }]);
+    expect(events).toEqual([{ type: "enemy-hit", id: beetle.id, kind: "beetle" }]);
     expect(platesOf(beetle)).toBe(3);
     events = stoneOn(state, beetle, 1);
     expect(events).toContainEqual({ type: "armor-broke", id: beetle.id, x: beetle.x, y: beetle.y });

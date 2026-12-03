@@ -628,7 +628,9 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
   soldier: {
     ...PLAIN,
     add: addSoldiers,
-    move: moveSoldier,
+    move: (state, soldier, _group, events) => {
+      moveSoldier(state, soldier, events);
+    },
     inLine: soldierLine,
     botWeapon: () => "own",
   },

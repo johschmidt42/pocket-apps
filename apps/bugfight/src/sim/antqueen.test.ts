@@ -212,7 +212,8 @@ describe("the ant queen", () => {
     runUntil(state, () => first!.state === "aiming");
     expect(first!.y).toBeCloseTo(SOLDIER.placeY);
     state.player.x = first!.x;
-    runUntil(state, () => first!.state === "diving");
+    const events = runUntil(state, () => first!.state === "diving");
+    expect(events).toContainEqual({ type: "enemy-dive", id: first!.id });
     // It dives at Seven: straight down to him.
     expect(first!.aimY).toBeLessThan(-0.9);
     runUntil(state, () => first!.state === "returning");

@@ -1,0 +1,91 @@
+import { random as seeded } from "../sim/random.ts";
+import { vary, type Sound } from "./sound.ts";
+import { createMixer, hasClips, loadClips, loopSound, playSound, type Mixer } from "./synth.ts";
+
+/** The volume of all sounds together, from 0 to 1. */
+const VOLUME = 0.35;
+
+/** The time from the call to the first sound, in seconds. Then the browser has time to plan the nodes. */
+const LEAD = 0.02;
+
+/** How fast a lasting sound follows a new level: after this time, it has changed by about two thirds, in seconds. */
+const FADE = 0.15;
+
+/** How the game plays its sounds. Unit tests give a fake: jsdom has no Web Audio. */
+export type SoundPlayer = {
+  /**
+   * Plays a sound `times` times, with `sound.gap` seconds between two plays. With `varied`, each play is a little
+   * different (see `vary`). Call it first in a click: the browser starts the audio only after an action of the user.
+   */
+  play: (sound: Sound, options: { times: number; varied: boolean }) => void;
+  /**
+   * Keeps a lasting sound (its clips in a loop) at a level from 0 (silent) to 1 (its full volume). Call it in each
+   * picture: a new level fades in. A sound at level 0 that never played makes no audio at all.
+   */
+  sustain: (sound: Sound, level: number) => void;
+};
+
+/** The player of the browser. It makes its `AudioContext` at the first play, in the click of the user. */
+export function webAudioPlayer(random: () => number = Math.random): SoundPlayer {
+  let mixer: Mixer | null = null;
+  let context: AudioContext | null = null;
+  /** The volume of each lasting sound that plays, and its last level. */
+  const lasting = new Map<Sound, { gain: GainNode; level: number }>();
+  const loading = new Set<Sound>();
+
+  function start(): { clock: AudioContext; ready: Mixer } {
+    context ??= new AudioContext();
+    const ready = (mixer ??= createMixer(context, VOLUME, random));
+    // A context can start in the state "suspended", for example after a long pause of the tab.
+    void context.resume();
+    return { clock: context, ready };
+  }
+
+  return {
+    play(sound, { times, varied }) {
+      const { clock, ready } = start();
+      function playNow(): void {
+        const now = clock.currentTime + LEAD;
+        for (let index = 0; index < times; index++) {
+          const played = varied ? vary(sound, random) : sound;
+          // Without variation, each play gets the same random numbers: the same noise and the same clicks.
+          const fixed = { seed: 1 };
+          playSound(ready, played, now + index * sound.gap, varied ? random : () => seeded(fixed));
+        }
+      }
+      if (hasClips(ready, sound)) {
+        playNow();
+        return;
+      }
+      // The first play of a sound with a clip waits until its file is decoded. A file that the browser cannot decode
+      // stays silent: the game goes on without the sound.
+      loadClips(ready, sound).then(playNow, () => undefined);
+    },
+    sustain(sound, level) {
+      const playing = lasting.get(sound);
+      if (playing?.level === level || (playing === undefined && level <= 0)) return;
+      const { clock, ready } = start();
+      if (playing !== undefined) {
+        playing.level = level;
+        playing.gain.gain.setTargetAtTime(level, clock.currentTime, FADE);
+        return;
+      }
+      if (!hasClips(ready, sound)) {
+        // The next call after the decoding starts the sound.
+        if (loading.has(sound)) return;
+        loading.add(sound);
+        loadClips(ready, sound).then(
+          () => loading.delete(sound),
+          () => undefined,
+        );
+        return;
+      }
+      const gain = clock.createGain();
+      gain.gain.value = 0;
+      gain.connect(ready.input);
+      loopSound(ready, sound, gain);
+      gain.gain.setTargetAtTime(level, clock.currentTime, FADE);
+      lasting.set(sound, { gain, level });
+    },
+  };
+}

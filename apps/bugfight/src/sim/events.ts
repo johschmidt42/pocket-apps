@@ -21,7 +21,7 @@ export type SimEvent =
   /** A seed of the "Pusteblume" hit an enemy here. */
   | { type: "fluff-hit"; x: number; y: number }
   /** An enemy took damage and lives on. */
-  | { type: "enemy-hit"; id: number }
+  | { type: "enemy-hit"; id: number; kind: EnemyKindName }
   /** An enemy is dead. It is no longer in the state. */
   | { type: "enemy-died"; id: number; kind: EnemyKindName; x: number; y: number }
   /** A boss rears up and cries out at the end of its entrance: the screen shakes, rays of light burst out of it. */
@@ -30,6 +30,12 @@ export type SimEvent =
   | { type: "boss-rage"; x: number; y: number }
   /** A boss calls its helpers, for example the big caterpillar the small caterpillars. */
   | { type: "boss-call"; x: number; y: number }
+  /** An ant spat a drop from here. */
+  | { type: "enemy-spit"; x: number; y: number }
+  /** An enemy (a carpenter ant, a soldier of the queen) starts its dive at Seven. */
+  | { type: "enemy-dive"; id: number }
+  /** The last carrier of the queen of the ants is dead: she falls from here. */
+  | { type: "carriers-down"; x: number; y: number }
   /** A bombardier beetle shot its hot drops, with a bang. `x` and `y` are the tip of its back part. */
   | { type: "bombard"; x: number; y: number }
   /** A female of the fireflies flashed here and lured the nearest males. */
@@ -61,7 +67,7 @@ export type SimEvent =
   /** A plate of the armor of a beetle broke off. */
   | { type: "armor-broke"; id: number; x: number; y: number }
   /** A cherry stone hit the closed wing covers of an earwig, here. They took most of its force. */
-  | { type: "armor-hit"; x: number; y: number }
+  | { type: "armor-hit"; kind: EnemyKindName; x: number; y: number }
   /** A caterpillar burst here. */
   | { type: "blast"; x: number; y: number }
   /** Seven fired a charge of his special weapon from here. */

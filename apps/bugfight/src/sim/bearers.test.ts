@@ -147,7 +147,9 @@ describe("the carriers of the ant queen", () => {
   test("without carriers, she falls out of the field at the bottom, and after a moment she comes up from the bottom with four new carriers", () => {
     const { state, queen } = atFirstPlace();
     killCarriers(state, 4);
-    runUntil(state, () => queen.state === "falling");
+    const events = runUntil(state, () => queen.state === "falling");
+    // The sound hears that her last carrier is down, once.
+    expect(events.filter((event) => event.type === "carriers-down")).toHaveLength(1);
     // She falls through the place of Seven: her body does not hurt him then.
     expect(simOf("antqueen").harmless?.(queen)).toBe(true);
     const start = queen.y;

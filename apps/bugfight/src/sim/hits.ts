@@ -41,7 +41,7 @@ export function hurt(state: GameState, enemy: Enemy, damage: number, events: Sim
     sim.onDeath?.(state, enemy);
     return true;
   }
-  events.push({ type: "enemy-hit", id: enemy.id });
+  events.push({ type: "enemy-hit", id: enemy.id, kind: enemy.kind });
   return false;
 }
 
@@ -138,7 +138,7 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
       radius: (seed) => seed.radius,
       strike: (seed, enemy) => {
         if (simOf(enemy.kind).sparks?.(enemy) === true) {
-          events.push({ type: "armor-hit", x: seed.x, y: seed.y });
+          events.push({ type: "armor-hit", kind: enemy.kind, x: seed.x, y: seed.y });
         }
         return damageOf(enemy, "stone", seed.damage);
       },

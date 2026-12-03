@@ -1,0 +1,387 @@
+import type { Sound, Variation } from "../audio/sound.ts";
+
+/**
+ * The sounds of the game. Each sound has up to four candidates (A to D). The player listens to them in the sound lab
+ * or in the debug panel, and chooses one. Then the game keeps the chosen candidate, and the others go away.
+ *
+ * Most sounds are recordings from ElevenLabs: short MP3 files in `src/sounds/`. They were made from prompts in the
+ * style of a playful, hand-drawn cartoon game (see `sound-library/README.md`). Each prompt gave three takes, and the
+ * takes are the candidates A, B and C. The shot, the hit and the pollen are also sounds from code (see `synth.ts`):
+ * the player liked them in the first rounds. There, candidate A is the sound from code, and B to D are the takes.
+ */
+
+/** Each file in `src/sounds/` goes into the app file. Thus the folder holds only the files that the game uses. */
+const FILES = import.meta.glob<string>("../sounds/*.mp3", {
+  query: "?inline",
+  import: "default",
+  eager: true,
+});
+
+/** The data URL of a file in `src/sounds/`, by its name without ".mp3". */
+function file(name: string): string {
+  const data = FILES[`../sounds/${name}.mp3`];
+  if (data === undefined) throw new Error(`The file "${name}.mp3" is not in src/sounds/.`);
+  return data;
+}
+
+/** The sounds in the order of the sound lab: the sounds of Seven, of the enemies, and of the world. */
+export const SOUND_NAMES = [
+  "spit",
+  "fluff",
+  "fluffHit",
+  "empty",
+  "lensHot",
+  "launch",
+  "blast",
+  "silkBurst",
+  "sevenWings",
+  "pollen",
+  "capsule",
+  "sevenHit",
+  "sevenDied",
+  "hit",
+  "armorHit",
+  "armorBroke",
+  "enemyDied",
+  "caterpillarBurst",
+  "swarmWings",
+  "enemySpit",
+  "enemyDive",
+  "silkTorn",
+  "bombard",
+  "mortarShot",
+  "mortarBurst",
+  "stinkBomb",
+  "stinkCloud",
+  "waspHatched",
+  "glowwormCall",
+  "fireflyVolley",
+  "bossRoar",
+  "bossRage",
+  "bossCall",
+  "bossHit",
+  "guardHit",
+  "carriersDown",
+  "bossDied",
+  "webHit",
+  "webBounce",
+  "webTorn",
+  "webMended",
+  "leafHit",
+  "leafTorn",
+  "waveDone",
+  "waveCleared",
+] as const;
+export type SoundName = (typeof SOUND_NAMES)[number];
+
+export const CANDIDATES = ["a", "b", "c", "d"] as const;
+export type Candidate = (typeof CANDIDATES)[number];
+
+/** The candidates of one sound: always A, the others only while the player still chooses. */
+export type Candidates = { a: Sound } & Partial<Record<Exclude<Candidate, "a">, Sound>>;
+
+/** The variation of a sound that the player hears very often: the shot, the hit, the pollen. */
+const OFTEN: Variation = { pitch: 0.07, length: 0.1, volume: 0.12 };
+
+/** The variation of a recording: its speed (and so its pitch) and its volume. Its times change with its speed. */
+const RECORDED: Variation = { pitch: 0.05, length: 0, volume: 0.12 };
+
+/** A sound that is one recording from `src/sounds/`. */
+function recording(name: string, volume: number, gap: number): Sound {
+  return {
+    layers: [{ kind: "clip", data: file(name), start: 0, gain: 1, rate: 1 }],
+    volume,
+    variation: RECORDED,
+    gap,
+  };
+}
+
+/** The candidates after A, in their order. */
+const LATER_CANDIDATES = ["b", "c", "d"] as const;
+
+/**
+ * The takes of one prompt (`<name>-1.mp3`, `<name>-2.mp3` and so on) as candidates A, B, C and so on. Each take has its
+ * own volume: the same loudness in the mix needs another volume for each take.
+ */
+function takes(name: string, volumes: readonly [number, ...number[]], gap: number): Candidates {
+  const [first, ...rest] = volumes;
+  const candidates: Candidates = { a: recording(`${name}-1`, first, gap) };
+  rest.forEach((volume, index) => {
+    const key = LATER_CANDIDATES[index];
+    if (key !== undefined) candidates[key] = recording(`${name}-${String(index + 2)}`, volume, gap);
+  });
+  return candidates;
+}
+
+/**
+ * All takes of one prompt in one sound: each play picks one at random. Then a sound that the player hears often is
+ * not always the same. Each take has its own volume, as in `takes`.
+ */
+function anyTake(name: string, volumes: readonly [number, ...number[]], gap: number): Sound {
+  const [first, ...rest] = volumes;
+  // The loudest take sets the volume of the sound. Each take gets its part of it, at most 1.
+  const loudest = Math.max(...volumes);
+  return {
+    layers: [
+      {
+        kind: "clip",
+        data: file(`${name}-1`),
+        start: 0,
+        gain: first / loudest,
+        rate: 1,
+        alternatives: rest.map((volume, index) => ({
+          data: file(`${name}-${String(index + 2)}`),
+          gain: volume / loudest,
+        })),
+      },
+    ],
+    volume: loudest,
+    variation: RECORDED,
+    gap,
+  };
+}
+
+/** Two recordings one after the other: the second starts `after` seconds after the first. */
+function oneThenOther(
+  first: string,
+  second: string,
+  after: number,
+  volume: number,
+  gap: number,
+): Sound {
+  return {
+    layers: [
+      { kind: "clip", data: file(first), start: 0, gain: 1, rate: 1 },
+      { kind: "clip", data: file(second), start: after, gain: 1, rate: 1 },
+    ],
+    volume,
+    variation: RECORDED,
+    gap,
+  };
+}
+
+/** A sound from code as candidate A, and the three takes of its prompt as candidates B, C and D. */
+function codeAndTakes(
+  code: Sound,
+  name: string,
+  volumes: readonly [number, number, number],
+): Candidates {
+  return {
+    a: code,
+    b: recording(`${name}-1`, volumes[0], code.gap),
+    c: recording(`${name}-2`, volumes[1], code.gap),
+    d: recording(`${name}-3`, volumes[2], code.gap),
+  };
+}
+
+/** The gap of the shot in the sound lab: the Kernspucker shoots 6 times per second. */
+const SHOT_GAP = 1 / 6;
+
+/** The shot of the Kernspucker from code, "Plupp": a soft tap whose tone goes up a little, as a mouth that opens. */
+const SPIT: Sound = {
+  layers: [
+    {
+      kind: "tone",
+      wave: "sine",
+      from: 300,
+      to: 520,
+      glide: 0.02,
+      start: 0,
+      attack: 0.004,
+      decay: 0.045,
+      gain: 0.5,
+    },
+    {
+      kind: "noise",
+      color: "brown",
+      filter: "lowpass",
+      from: 700,
+      to: 400,
+      q: 0.7,
+      start: 0,
+      attack: 0.006,
+      decay: 0.025,
+      gain: 0.2,
+    },
+  ],
+  volume: 2.6,
+  variation: OFTEN,
+  gap: SHOT_GAP,
+};
+
+/** The hit from code, "Dopp": a soft drum on the shell. */
+const HIT: Sound = {
+  layers: [
+    {
+      kind: "tone",
+      wave: "sine",
+      from: 330,
+      to: 220,
+      glide: 0.03,
+      start: 0,
+      attack: 0.004,
+      decay: 0.07,
+      gain: 0.5,
+    },
+    {
+      kind: "tone",
+      wave: "triangle",
+      from: 660,
+      to: 440,
+      glide: 0.03,
+      start: 0,
+      attack: 0.004,
+      decay: 0.03,
+      gain: 0.12,
+    },
+  ],
+  volume: 3.01,
+  variation: OFTEN,
+  gap: 0.12,
+};
+
+/** The pollen from code, "Shimmer": a soft tone that glides up, with a little sparkle. */
+const POLLEN: Sound = {
+  layers: [
+    {
+      kind: "tone",
+      wave: "sine",
+      from: 880,
+      to: 1760,
+      glide: 0.12,
+      start: 0,
+      attack: 0.01,
+      decay: 0.2,
+      gain: 0.2,
+      vibrato: { rate: 14, depth: 25 },
+    },
+    {
+      kind: "noise",
+      filter: "highpass",
+      from: 7000,
+      to: 9000,
+      q: 0.7,
+      start: 0,
+      attack: 0.01,
+      decay: 0.18,
+      gain: 0.06,
+    },
+  ],
+  variation: { ...OFTEN, pitch: 0.06 },
+  volume: 2.27,
+  gap: 0.15,
+};
+
+/**
+ * All sounds with their candidates. The volume of each sound sets its loudness in the mix: the measured maximum
+ * momentary loudness of a play, in LUFS, is in the comment. A soft sound of many (a seed that hits) is about -45, the
+ * shot about -40, the death of an enemy -34, an explosion or the roar of a boss -25.
+ */
+export const SOUNDS = {
+  spit: codeAndTakes(SPIT, "spit", [0.75, 0.15, 0.14]), // -40.5
+  fluff: takes("fluff", [0.17, 0.15, 0.18], 0.3), // -40
+  fluffHit: takes("fluffHit", [0.089, 0.16, 0.11], 0.2), // -45
+  empty: takes("empty", [0.35, 0.36, 0.35], 0.5), // -34
+  lensHot: takes("lensHotStone", [0.39, 0.4], 1), // -33
+  launch: takes("launch", [0.58, 0.51, 0.62], 0.7), // -31
+  blast: { a: recording("blast-1-1", 1, 1.2) }, // -25
+  sevenWings: takes("sevenWings", [0.09, 0.095], 2.4), // -50, a loop: half the volume of the first try (-6 dB, the wish of the player)
+  silkBurst: takes("silkBurst", [0.62, 0.71, 0.7], 0.9), // -28
+  pollen: codeAndTakes(POLLEN, "pollen", [0.29, 0.29, 0.29]), // -36
+  capsule: takes("capsule", [0.42, 0.44, 0.41], 0.9), // -31
+  // A: each play picks one of the three takes. B to D: one take each.
+  sevenHit: {
+    a: anyTake("sevenHitThud", [1.12, 1.43, 1.51], 0.5),
+    b: recording("sevenHitThud-1", 1.12, 0.5),
+    c: recording("sevenHitThud-2", 1.43, 0.5),
+    d: recording("sevenHitThud-3", 1.51, 0.5),
+  }, // -29
+  sevenDied: takes("sevenDied", [0.68, 0.62, 0.62], 2), // -28
+  hit: codeAndTakes(HIT, "hit", [0.38, 0.56, 0.34]), // -37
+  armorHit: takes("armorHit", [0.28, 0.24, 0.3], 0.3), // -39
+  armorBroke: takes("armorBroke", [0.38, 0.33, 0.36], 0.6), // -33
+  enemyDied: { a: recording("death-1-1", 0.33, 0.45) }, // -34
+  caterpillarBurst: takes("caterpillarBurst", [0.59, 0.95], 0.7), // -32
+  swarmWings: takes("swarmWings", [0.63, 0.58], 3.1), // -34 with many enemies, a loop
+  enemySpit: takes("antSpit", [0.25, 0.12], 0.4), // -42
+  enemyDive: takes("antDive", [0.68], 0.9), // -30
+  silkTorn: takes("silkTorn", [0.31, 0.27, 0.34], 0.6), // -35
+  bombard: takes("bombard", [0.35, 0.36, 0.36], 0.6), // -33
+  mortarShot: takes("mortarShot", [0.39, 0.48, 0.34], 0.5), // -36
+  mortarBurst: takes("mortarBurst", [0.5, 0.88, 0.34], 0.6), // -33
+  stinkBomb: takes("stinkBomb", [0.23, 0.25, 0.23], 0.5), // -37
+  stinkCloud: takes("stinkCloud", [0.45, 0.37, 0.39], 0.9), // -33
+  waspHatched: takes("waspHatched", [0.28, 0.27, 0.28], 0.8), // -35
+  glowwormCall: takes("glowwormCall", [0.23, 0.28, 0.26], 0.6), // -37
+  fireflyVolley: takes("fireflyVolley", [0.44, 0.4, 0.38], 0.7), // -33
+  bossRoar: takes("bossRoarGrowl", [0.92, 0.94, 0.93], 2.1), // -24
+  bossRage: takes("bossRage", [0.74, 0.74, 0.75], 1.6), // -26
+  bossCall: takes("bossCall", [0.65, 0.59, 0.59], 1.3), // -28
+  bossHit: takes("bossHit", [0.8, 1.06], 0.4), // -33
+  guardHit: {
+    a: recording("armorHit-2", 0.27, 0.3),
+    b: recording("armorHit-3", 0.33, 0.3),
+    c: recording("hit-1", 0.34, 0.3),
+  }, // -38
+  carriersDown: {
+    a: oneThenOther("guardsDown-1", "queenFall-1", 0.35, 0.58, 2),
+    b: oneThenOther("guardsDown-2", "queenFall-2", 0.35, 0.6, 2),
+    c: recording("queenFall-1", 0.79, 1.6),
+    d: recording("queenFall-2", 0.8, 1.6),
+  }, // -26
+  bossDied: takes("bossDied", [1.2, 1.3, 1.26], 2.6), // -22
+  webHit: takes("webHit", [0.3, 0.28, 0.26], 0.6), // -38
+  webBounce: takes("webBounce", [0.28, 0.32, 0.28], 0.5), // -38
+  webTorn: takes("webTorn", [0.31, 0.33, 0.36], 0.5), // -35
+  webMended: takes("webMended", [0.13, 0.13, 0.15], 0.6), // -42
+  leafHit: takes("leafHit", [0.24, 0.23, 0.2], 0.4), // -42
+  leafTorn: takes("leafTorn", [0.22, 0.23, 0.22], 0.6), // -37
+  waveDone: takes("waveDone", [0.45, 0.44, 0.45], 1.1), // -31
+  waveCleared: takes("waveClearedFanfare", [0.58, 0.58, 0.58], 2.2), // -28
+} satisfies Record<SoundName, Candidates>;
+
+/**
+ * The candidate of each sound that plays at the start, if it is not A. For the takes, the choice is the take with the
+ * most tone and the least noise (the lowest spectral flatness): the player liked such sounds most.
+ */
+export const DEFAULT_CANDIDATES: Partial<Record<SoundName, Candidate>> = {
+  waveCleared: "b",
+  bossRoar: "b",
+  bossDied: "c",
+  enemySpit: "b",
+  sevenWings: "b",
+  fluffHit: "c",
+  launch: "c",
+  sevenDied: "c",
+  armorBroke: "b",
+  silkTorn: "b",
+  mortarShot: "b",
+  mortarBurst: "c",
+  stinkCloud: "b",
+  waspHatched: "c",
+  glowwormCall: "b",
+  fireflyVolley: "c",
+  bossRage: "b",
+  bossCall: "b",
+  webTorn: "c",
+  webMended: "b",
+  leafTorn: "c",
+  silkBurst: "c",
+};
+
+/** A candidate of a sound. Without this candidate, the sound has only A. */
+export function soundOf(name: SoundName, candidate: Candidate): Sound {
+  const candidates: Candidates = SOUNDS[name];
+  return candidates[candidate] ?? candidates.a;
+}
+
+/** The candidates that a sound has, in the order A to D. */
+export function candidatesOf(name: SoundName): Candidate[] {
+  const candidates: Candidates = SOUNDS[name];
+  return CANDIDATES.filter((candidate) => candidates[candidate] !== undefined);
+}
+
+/** True if the candidate is a recording, false if it is a sound from code. */
+export function isRecording(name: SoundName, candidate: Candidate): boolean {
+  return soundOf(name, candidate).layers.some((layer) => layer.kind === "clip");
+}

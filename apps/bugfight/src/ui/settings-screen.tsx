@@ -20,8 +20,8 @@ export type SaveGame = {
 };
 
 /**
- * The settings, after "Settings" on the title: the language, the color of Seven, and the way to the gallery of the
- * figures.
+ * The settings, after "Settings" on the title: the language, the color of Seven, and the ways to the gallery of the
+ * figures and to the sound lab.
  */
 export function SettingsScreen({
   language,
@@ -29,6 +29,7 @@ export function SettingsScreen({
   sevenColor,
   onSevenColor,
   onFigures,
+  onSounds,
   onBack,
   saveGame,
 }: {
@@ -37,6 +38,7 @@ export function SettingsScreen({
   sevenColor: SevenColor;
   onSevenColor: (color: SevenColor) => void;
   onFigures: () => void;
+  onSounds: () => void;
   onBack: () => void;
   /** The save game: is there a data folder, the records, and the dialog that chooses where the data lives. */
   saveGame: SaveGame;
@@ -65,6 +67,16 @@ export function SettingsScreen({
             {texts.figures}
           </Button>
           <p className="text-[1.15cqw] text-[#b9c4b0]">{texts.figuresInfo}</p>
+        </div>
+        <div className="flex items-center gap-[1cqw]">
+          <Button
+            variant="ghost"
+            onClick={onSounds}
+            className={cn(MENU_ITEM, "py-[0.6cqw] text-[1.5cqw]")}
+          >
+            {texts.sounds}
+          </Button>
+          <p className="text-[1.15cqw] text-[#b9c4b0]">{texts.soundsInfo}</p>
         </div>
       </div>
       <div className="flex flex-col gap-[0.35cqw]">

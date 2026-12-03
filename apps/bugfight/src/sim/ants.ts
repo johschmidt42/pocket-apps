@@ -2,6 +2,7 @@ import { ANT, type AntGroup } from "../content/enemies.ts";
 import { setState, ticksOf, type Point } from "./enemy-helpers.ts";
 import { TICK_SECONDS } from "./field.ts";
 import { blockStarts, entryOf, placeOf } from "./formations.ts";
+import type { SimEvent } from "./events.ts";
 import { random } from "./random.ts";
 import type { Ant, Enemy, FireAnt, GameState, Leafcutter } from "./state.ts";
 
@@ -28,8 +29,8 @@ export function addAnts(block: AntGroup, enemies: Enemy[]): void {
 }
 
 /** Moves one ant for one tick. An ant in the formation can start to spit. */
-export function moveAnt(state: GameState, ant: Ant, block: AntGroup): void {
-  moveInBlock(state, ant, block, ANT.spit.everySeconds);
+export function moveAnt(state: GameState, ant: Ant, block: AntGroup, events: SimEvent[]): void {
+  moveInBlock(state, ant, block, ANT.spit.everySeconds, events);
 }
 
 /**
@@ -41,6 +42,7 @@ export function moveInBlock(
   ant: Ant | FireAnt | Leafcutter,
   block: AntGroup,
   spitEverySeconds: number,
+  events: SimEvent[],
 ): void {
   const place = placeOf(block, ant, state.tick);
 
@@ -64,18 +66,19 @@ export function moveInBlock(
     }
     return;
   }
-  if (spitStep(state, ant, ANT.radius)) setState(ant, "formation");
+  if (spitStep(state, ant, ANT.radius, events)) setState(ant, "formation");
 }
 
 /**
  * One tick of a spit, as the flying ant spits: the drop leaves at the moment of the motion "spit" and falls straight
  * down from under the head. The carpenter ant spits the same way. `radius` is the radius of the spitter. Returns true
- * at the end of the spit.
+ * at the end of the spit. The event "enemy-spit" tells the sound.
  */
 export function spitStep(
   state: GameState,
   spitter: Point & { stateTicks: number },
   radius: number,
+  events: SimEvent[],
 ): boolean {
   if (spitter.stateTicks === ticksOf(ANT.spit.leaveSeconds)) {
     const y = spitter.y - radius * 0.6;
@@ -88,6 +91,7 @@ export function spitStep(
       speedY: -ANT.spit.speed,
       radius: ANT.spit.radius,
     });
+    events.push({ type: "enemy-spit", x: spitter.x, y });
   }
   return spitter.stateTicks >= ticksOf(ANT.spit.seconds);
 }

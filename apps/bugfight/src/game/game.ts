@@ -54,6 +54,7 @@ import { BOSS_DEATH } from "../content/boss-death.ts";
 import { bossBar, type BossBar } from "../sim/boss-bar.ts";
 import { isBossKind } from "../sim/boss.ts";
 import { createBot } from "../sim/bot.ts";
+import { hasWings, type SoundFrame } from "../audio/game-sounds.ts";
 import { burstTypeOf, type SimEvent } from "../sim/events.ts";
 import { TICK_SECONDS } from "../sim/field.ts";
 import { NO_INPUT } from "../sim/input.ts";
@@ -214,7 +215,7 @@ export type Game = {
   /** Back to the map of the campaign: from the pause, or after a level. */
   toMap: () => void;
   openSettings: () => void;
-  /** One step back in the menus: to the title, or from the figures to the settings. */
+  /** One step back in the menus: to the title, or from the figures or the sound lab to the settings. */
   back: () => void;
   /** Starts the game from the setup. Start, again and resume ask for the pointer lock. Call them in a click. */
   start: () => void;
@@ -238,6 +239,8 @@ export type Game = {
   setSpecial: (special: SpecialWeapon) => void;
   /** Opens the gallery of the figures. Only in the settings. `back()` goes back to the settings. */
   openFigures: () => void;
+  /** Opens the sound lab. Only in the settings. `back()` goes back to the settings. */
+  openSounds: () => void;
   /** The gallery: shows another figure, plays another motion, sets the speed of the motions. */
   chooseFigure: (name: string) => void;
   chooseMotion: (name: string) => void;
@@ -388,6 +391,8 @@ export function createGame(
   createView: (container: HTMLElement, scene: SceneName) => View,
   saved?: SavedSetup,
   savedProgress: CampaignProgress = NEW_PROGRESS,
+  /** Gets each picture of the game for the sounds: its events, and if Seven flies. */
+  onFrame?: (frame: SoundFrame) => void,
 ): Game {
   let scene = options.scene ?? saved?.scene ?? DEFAULT_SCENE;
   let sevenColor: SevenColor = saved?.sevenColor ?? DEFAULT_SEVEN_COLOR;
@@ -689,6 +694,11 @@ export function createGame(
     } else if (screen !== "paused") {
       seconds = Math.min(real, LONGEST_FRAME_SECONDS);
     }
+    onFrame?.({
+      events,
+      flying: screen === "playing" && state.over === null,
+      winged: state.enemies.filter((enemy) => hasWings(enemy.kind)).length,
+    });
     update(seconds, events);
     view.draw();
 
@@ -806,6 +816,9 @@ export function createGame(
     openFigures() {
       change("figures");
     },
+    openSounds() {
+      change("sounds");
+    },
     chooseFigure(name) {
       changeGallery(chooseFigure(gallery, name));
     },
@@ -855,6 +868,8 @@ export function createGame(
     },
     dispose() {
       cancelAnimationFrame(handle);
+      // The lasting sounds end with the game.
+      onFrame?.({ events: [], flying: false, winged: 0 });
       listeners.clear();
       controls.dispose();
       view.dispose();
