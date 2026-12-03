@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { SOUNDS } from "../content/sounds.ts";
 import type { SimEvent } from "../sim/events.ts";
+import { WAVES } from "../content/waves.ts";
 import { createState, type Beam } from "../sim/state.ts";
+import type { Sound } from "./sound.ts";
 import {
   candidateIn,
   createGameSounds,
@@ -39,6 +41,15 @@ function setup(settings: SoundSettings = DEFAULT_SOUND_SETTINGS) {
       current = next;
     },
   };
+}
+
+/** The name of a sound in the table of the sounds. */
+function nameOf(sound: Sound): string {
+  return (
+    Object.entries(SOUNDS).find(([, candidates]) =>
+      Object.values(candidates).includes(sound),
+    )?.[0] ?? ""
+  );
 }
 
 /** The sounds that the player played, in their order. */
@@ -152,31 +163,40 @@ describe("the sounds of the game", () => {
     expect(play).toHaveBeenCalledTimes(4);
   });
 
-  it("keeps the wings, the gas and the beam while they last, and the swarm louder with more enemies", () => {
+  it("keeps the wings, the groups of enemies, the gas and the beam while they last", () => {
     const { sustain, frame, choose, state } = setup({ candidates: {}, varied: true });
+    /** The level of each lasting sound in the last picture. */
+    const levels = () =>
+      Object.fromEntries(sustain.mock.calls.map(([sound, level]) => [nameOf(sound), level]));
     state.enemies = state.enemies.slice(0, 6);
     frame({ events: [], state, screen: "playing" });
-    expect(sustain.mock.calls).toEqual([
-      [SOUNDS.sevenWings.a, 1],
-      [SOUNDS.swarmWings.a, 0.58],
-      [SOUNDS.gasLoop.a, 0],
-      [SOUNDS.beamLoop.a, 0],
-    ]);
+    expect(levels()).toEqual({
+      sevenWings: 1,
+      swarmWings: 0.58,
+      mosquitoBuzz: 0,
+      waspBuzz: 0,
+      beetleDrone: 0,
+      spiderCrawl: 0,
+      gasLoop: 0,
+      beamLoop: 0,
+    });
     sustain.mockClear();
     state.player.gauges.spray.active = true;
     state.beam = { x: 0, fromY: 0, toY: 100 } as Beam;
-    state.enemies = [...state.enemies, ...createState().enemies];
+    state.enemies = [
+      ...state.enemies,
+      ...createState().enemies,
+      ...createState(1, WAVES.mosquitoes).enemies.slice(0, 1),
+      ...createState(1, WAVES.weavers).enemies,
+    ];
     frame({ events: [], state, screen: "playing" });
-    expect(sustain.mock.calls).toEqual([
-      [SOUNDS.sevenWings.a, 1],
-      [SOUNDS.swarmWings.a, 1],
-      [SOUNDS.gasLoop.a, 1],
-      [SOUNDS.beamLoop.a, 1],
-    ]);
+    expect(levels()).toMatchObject({ swarmWings: 1, gasLoop: 1, beamLoop: 1, waspBuzz: 0 });
+    expect(levels().mosquitoBuzz).toBeCloseTo(0.3875);
+    expect(levels().spiderCrawl).toBeGreaterThan(0.3);
     // In the pause, all is silent.
     sustain.mockClear();
     frame({ events: [], state, screen: "paused" });
-    expect(sustain.mock.calls.map(([, level]) => level)).toEqual([0, 0, 0, 0]);
+    expect(new Set(sustain.mock.calls.map(([, level]) => level))).toEqual(new Set([0]));
     // Another choice silences the wings that played before. Without enemies, the swarm is silent.
     sustain.mockClear();
     state.enemies = [];

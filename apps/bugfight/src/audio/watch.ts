@@ -13,6 +13,8 @@ import type { Enemy, GameState } from "../sim/state.ts";
 const SPIDER_STATES: Partial<Record<Enemy["state"], SoundName>> = {
   lowering: "spiderLower",
   spinning: "webSpin",
+  running: "spiderScuttle",
+  climbing: "spiderClimb",
   threatening: "spiderThreat",
   biting: "spiderBite",
   dropping: "spiderLower",
@@ -42,7 +44,7 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
   hornet: { buzzing: "mosquitoWarn", hunting: "hornetHunt" },
   weaver: SPIDER_STATES,
   argiope: SPIDER_STATES,
-  mother: { lowering: "spiderLower" },
+  mother: { lowering: "spiderLower", swinging: "spiderClimb" },
   bigcaterpillar: { eating: "bossEat", rearing: "bossRear", spitting: "bossSpit" },
   antqueen: {
     flying: "queenFly",
@@ -58,7 +60,10 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
 };
 
 /** The sound of an enemy of this kind that comes into the field in this state. */
-const ARRIVAL_SOUNDS: Partial<Record<EnemyKindName, SoundName>> = { bearer: "bearerArrive" };
+const ARRIVAL_SOUNDS: Partial<Record<EnemyKindName, SoundName>> = {
+  bearer: "bearerArrive",
+  spiderling: "spiderScuttle",
+};
 
 /** The swing of the twig of the big caterpillar at which a turn of its rocking creaks, in radians. */
 const CREAK_SWING = 0.2;

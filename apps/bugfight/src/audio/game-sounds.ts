@@ -1,3 +1,4 @@
+import { isOneOf } from "@pocket-apps/core/one-of";
 import type { EnemyKindName } from "../content/enemies.ts";
 import {
   DEFAULT_CANDIDATES,
@@ -53,9 +54,6 @@ const INTERVALS: Partial<Record<SoundName, number>> = {
  * without this interval, the hits would rattle. Many deaths or pollen at the same moment give one sound.
  */
 const DEFAULT_INTERVAL = 0.06;
-
-/** The number of enemies with wings at which the wings of the swarm have their full volume. */
-const FULL_SWARM = 15;
 
 /** What the sounds need of one picture of the game. */
 export type SoundFrame = {
@@ -119,21 +117,60 @@ export function playChosen(player: SoundPlayer, settings: SoundSettings, name: S
   player.play(soundOf(name, candidateIn(settings, name)), { times: 1, varied: settings.varied });
 }
 
-/** The lasting sounds: the wings of Seven, the wings of the swarm, the gas and the beam of the Brennglas. */
-const LASTING = ["sevenWings", "swarmWings", "gasLoop", "beamLoop"] as const;
+/**
+ * The lasting sounds of the enemies: each group of kinds has its own sound, louder with more enemies of the group, up
+ * to its full volume at `full` enemies. The swarm is all other enemies with wings: the ants, the fireflies.
+ */
+const GROUPS = {
+  mosquitoBuzz: { kinds: ["mosquito", "anopheles"], full: 8 },
+  waspBuzz: { kinds: ["wasp", "hornet"], full: 6 },
+  beetleDrone: { kinds: ["beetle", "chafer", "bombardier", "mortar", "stinkbug"], full: 6 },
+  spiderCrawl: { kinds: ["weaver", "argiope", "mother", "spiderling"], full: 6 },
+} satisfies Record<string, { kinds: readonly EnemyKindName[]; full: number }>;
 
-/** The level of each lasting sound in a picture, from 0 (silent) to 1. */
+/** The kinds of enemies in a group. The swarm has the other enemies with wings. */
+const GROUPED: ReadonlySet<EnemyKindName> = new Set(
+  Object.values(GROUPS).flatMap((group) => group.kinds),
+);
+
+/** The number of enemies of the swarm at which its wings have their full volume. */
+const FULL_SWARM = 15;
+
+/** The lasting sounds: the wings of Seven, the swarm, the groups of enemies, the gas and the beam of the Brennglas. */
+const LASTING = [
+  "sevenWings",
+  "swarmWings",
+  "mosquitoBuzz",
+  "waspBuzz",
+  "beetleDrone",
+  "spiderCrawl",
+  "gasLoop",
+  "beamLoop",
+] as const;
+
+/** The level of a group of `count` enemies: one enemy is already a third, else the player hears only many. */
+function groupLevel(count: number, full: number): number {
+  return count > 0 ? Math.min(0.3 + (0.7 * count) / full, 1) : 0;
+}
+
+/** The level of each lasting sound in a picture, from 0 (silent) to 1. All are silent when the game does not run. */
 function levelsOf(state: GameState, screen: Screen): Record<(typeof LASTING)[number], number> {
-  if (screen !== "playing" || state.over !== null) {
-    return { sevenWings: 0, swarmWings: 0, gasLoop: 0, beamLoop: 0 };
-  }
-  const winged = state.enemies.filter((enemy) => hasWings(enemy.kind)).length;
+  const running = screen === "playing" && state.over === null;
+  const level = (value: number) => (running ? value : 0);
+  const group = ({ kinds, full }: { kinds: readonly EnemyKindName[]; full: number }) =>
+    level(groupLevel(state.enemies.filter((enemy) => isOneOf(kinds, enemy.kind)).length, full));
+  const swarm = state.enemies.filter(
+    (enemy) => hasWings(enemy.kind) && !GROUPED.has(enemy.kind),
+  ).length;
   return {
-    sevenWings: 1,
-    // One enemy is already a third of the swarm: else the player hears the wings only with many enemies.
-    swarmWings: winged > 0 ? Math.min(0.3 + (0.7 * winged) / FULL_SWARM, 1) : 0,
-    gasLoop: state.player.gauges.spray.active ? 1 : 0,
-    beamLoop: state.beam === null ? 0 : 1,
+    sevenWings: level(1),
+    swarmWings: level(groupLevel(swarm, FULL_SWARM)),
+    mosquitoBuzz: group(GROUPS.mosquitoBuzz),
+    waspBuzz: group(GROUPS.waspBuzz),
+    beetleDrone: group(GROUPS.beetleDrone),
+    spiderCrawl: group(GROUPS.spiderCrawl),
+    gasLoop: level(state.player.gauges.spray.active ? 1 : 0),
+    beamLoop: level(state.beam === null ? 0 : 1),
   };
 }
 

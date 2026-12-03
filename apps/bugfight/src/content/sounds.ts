@@ -67,6 +67,10 @@ export const SOUND_NAMES = [
   "silkTorn",
   // What the enemies do
   "swarmWings",
+  "mosquitoBuzz",
+  "waspBuzz",
+  "beetleDrone",
+  "spiderCrawl",
   "enemySpit",
   "enemyDive",
   "enemyRage",
@@ -99,6 +103,8 @@ export const SOUND_NAMES = [
   "webSpin",
   "spiderThreat",
   "spiderBite",
+  "spiderScuttle",
+  "spiderClimb",
   // The bosses
   "bossRoar",
   "bossRage",
@@ -156,10 +162,17 @@ const OFTEN: Variation = { pitch: 0.07, length: 0.1, volume: 0.12 };
 /** The variation of a recording: its speed (and so its pitch) and its volume. Its times change with its speed. */
 const RECORDED: Variation = { pitch: 0.05, length: 0, volume: 0.12 };
 
-/** A sound that is one recording from `src/sounds/`. */
+/**
+ * The part of a loop file that loops, in seconds: `sound-library/make-loop.py` makes 1.5 s of seamless loop with a margin of 0.2 s
+ * before and after it (see `sound-library/README.md`).
+ */
+const LOOP = { start: 0.2, end: 1.7 };
+
+/** A sound that is one recording from `src/sounds/`. A loop file loops from `LOOP.start` to `LOOP.end`. */
 function recording(name: string, volume: number, gap: number): Sound {
+  const loop = name.startsWith("loop-") ? { loop: LOOP } : {};
   return {
-    layers: [{ kind: "clip", data: file(name), start: 0, gain: 1, rate: 1 }],
+    layers: [{ kind: "clip", data: file(name), start: 0, gain: 1, rate: 1, ...loop }],
     volume,
     variation: RECORDED,
     gap,
@@ -360,7 +373,7 @@ export const SOUNDS = {
   lensHot: takes("lensHotStone", [0.39, 0.4], 1), // -33
   launch: takes("launch", [0.58, 0.51, 0.62], 0.7), // -31
   blast: { a: recording("blast-1-1", 1, 1.2) }, // -25
-  sevenWings: takes("sevenWings", [0.09, 0.095], 2.4), // -50, a loop: half the volume of the first try (-6 dB, the wish of the player)
+  sevenWings: takes("loop-sevenWings", [0.09, 0.095], 2.4), // -50, a loop: half the volume of the first try (-6 dB, the wish of the player)
   silkBurst: takes("silkBurst", [0.62, 0.71, 0.7], 0.9), // -28
   pollen: codeAndTakes(POLLEN, "pollen", [0.29, 0.29, 0.29]), // -36
   capsule: takes("capsule", [0.42, 0.44, 0.41], 0.9), // -31
@@ -377,7 +390,7 @@ export const SOUNDS = {
   armorBroke: takes("armorBroke", [0.38, 0.33, 0.36], 0.6), // -33
   enemyDied: { a: recording("death-1-1", 0.33, 0.45) }, // -34
   caterpillarBurst: takes("caterpillarBurst", [0.59, 0.95], 0.7), // -32
-  swarmWings: takes("swarmWings", [0.63, 0.58], 3.1), // -34 with many enemies, a loop
+  swarmWings: takes("loop-swarmWings", [0.89, 0.82], 3.1), // -31 with many enemies, a loop
   enemySpit: takes("antSpit", [0.25, 0.12], 0.4), // -42
   enemyDive: takes("antDive", [0.68], 0.9), // -30
   silkTorn: takes("silkTorn", [0.31, 0.27, 0.34], 0.6), // -35
@@ -418,8 +431,8 @@ export const SOUNDS = {
   reloadTick: oneTake("reloadTick-3", 0.16, 0.6), // -44
   weaponReady: oneTake("weaponReady-3", 0.22, 0.8), // -38
   weaponSwitch: oneTake("weaponSwitch-3", 0.38, 0.7), // -40
-  gasLoop: oneTake("gasLoop-1", 0.75, 3.2), // -36
-  beamLoop: oneTake("beamLoop-1", 0.48, 3.2), // -36
+  gasLoop: oneTake("loop-gasLoop-1", 0.75, 3.2), // -36
+  beamLoop: oneTake("loop-beamLoop-1", 0.48, 3.2), // -36
   silkWrap: oneTake("silkWrap-2", 0.23, 0.9), // -36
   sevenGag: oneTake("sevenGag-1", 0.37, 1.1), // -32
   waveStart: oneTake("waveStart-2", 0.5, 1.4), // -30
@@ -470,7 +483,13 @@ export const SOUNDS = {
   deathFirefly: oneTake("deathFirefly-1", 0.27, 0.8), // -35
   eggsacBurst: oneTake("eggsacBurst-1", 0.59, 0.9), // -34
   nestDeath: oneTake("nestDeath-2", 0.48, 1.3), // -30
-  uiClick: oneTake("uiClick-2", 0.93, 0.7), // -36
+  // The first click did not please the player: four new candidates of two prompts.
+  uiClick: {
+    a: recording("uiClickBubble-1", 0.45, 0.5),
+    b: recording("uiClickBubble-2", 0.6, 0.5),
+    c: recording("uiClickMarimba-1", 0.54, 0.5),
+    d: recording("uiClickMarimba-2", 0.47, 0.5),
+  }, // -36
   uiChoice: oneTake("uiChoice-2", 0.3, 0.7), // -38
   uiBack: oneTake("uiBack-3", 0.27, 0.7), // -37
   uiStart: oneTake("uiStart-2", 0.52, 1.0), // -32
@@ -479,6 +498,13 @@ export const SOUNDS = {
   goalPop: oneTake("goalPop-1", 0.37, 1.1), // -32
   jarFill: oneTake("jarFill-3", 0.33, 1.4), // -33
   confettiPop: oneTake("confettiPop-2", 0.53, 1.2), // -31
+  // The lasting sounds of the kinds of enemies, and more sounds of the spiders (after the first play of the player).
+  mosquitoBuzz: takes("loop-mosquitoBuzz", [0.52, 0.83], 3.1), // -38 with many mosquitoes, a loop
+  waspBuzz: takes("loop-waspBuzz", [0.55, 0.5], 3.1), // -36 with many wasps, a loop
+  beetleDrone: takes("loop-beetleDrone", [0.44, 0.48], 3.1), // -37 with many beetles, a loop
+  spiderCrawl: takes("loop-spiderCrawl", [0.42, 0.38], 3.1), // -38 with many spiders, a loop
+  spiderScuttle: oneTake("spiderScuttle-3", 0.23, 0.9), // -37
+  spiderClimb: oneTake("spiderClimb-2", 0.19, 1.1), // -38
 } satisfies Record<SoundName, Candidates>;
 
 /**

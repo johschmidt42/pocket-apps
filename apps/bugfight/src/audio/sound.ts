@@ -75,6 +75,12 @@ export type Clip = {
    * random, so that a sound that the player hears often is not always the same.
    */
   alternatives?: readonly { data: string; gain: number }[];
+  /**
+   * For a lasting sound (see `loopSound`): the part of the file that loops, in seconds. The file has a margin before
+   * and after it, so that the short silence at the start and the end of an MP3 file does not get into the loop.
+   * Without it, the whole file loops.
+   */
+  loop?: { start: number; end: number };
 };
 
 export type Layer = Tone | Noise | Clip;

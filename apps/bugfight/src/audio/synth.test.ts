@@ -279,4 +279,28 @@ describe("a lasting sound", () => {
     expect(context.decoded).toEqual([new Uint8Array([1, 2, 3]), new Uint8Array([4, 5, 6])]);
     expect(hasClips(mixer, sound)).toBe(true);
   });
+
+  it("loops only the part of a loop file between its margins", async () => {
+    const context = fakeAudioContext();
+    const mixer = mixerOf(context);
+    const sound: Sound = {
+      ...CLIP,
+      layers: [
+        {
+          kind: "clip",
+          data: "data:audio/mpeg;base64,AQID",
+          start: 0,
+          gain: 1,
+          rate: 1,
+          loop: { start: 0.2, end: 1.7 },
+        },
+      ],
+    };
+    await loadClips(mixer, sound);
+    loopSound(mixer, sound, context.createGain() as unknown as AudioNode);
+    const [source] = context.sources;
+    expect(source!.loopStart).toBe(0.2);
+    expect(source!.loopEnd).toBe(1.7);
+    expect(source!.starts).toEqual([{ time: 0, offset: 0.2 }]);
+  });
 });

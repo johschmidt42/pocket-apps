@@ -134,7 +134,13 @@ export function loopSound(mixer: Mixer, sound: Sound, output: AudioNode): void {
     source.loop = true;
     source.playbackRate.value = layer.rate;
     source.connect(gain);
-    source.start(context.currentTime);
+    if (layer.loop === undefined) {
+      source.start(context.currentTime);
+      continue;
+    }
+    source.loopStart = layer.loop.start;
+    source.loopEnd = layer.loop.end;
+    source.start(context.currentTime, layer.loop.start);
   }
 }
 

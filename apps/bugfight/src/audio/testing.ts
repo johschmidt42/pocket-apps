@@ -93,7 +93,13 @@ export function fakeAudioContext({ sampleRate = 100 } = {}) {
   const gains: (Connecting & { gain: FakeParam })[] = [];
   const oscillators: (Connecting & Playing & { type: string; frequency: FakeParam })[] = [];
   const sources: (Connecting &
-    Playing & { buffer: FakeBuffer | null; loop: boolean; playbackRate: FakeParam })[] = [];
+    Playing & {
+      buffer: FakeBuffer | null;
+      loop: boolean;
+      loopStart: number;
+      loopEnd: number;
+      playbackRate: FakeParam;
+    })[] = [];
   /** The bytes of each file that the code decoded. */
   const decoded: Uint8Array[] = [];
   const filters: (Connecting & { type: string; Q: FakeParam; frequency: FakeParam })[] = [];
@@ -151,6 +157,8 @@ export function fakeAudioContext({ sampleRate = 100 } = {}) {
         ...playing(),
         buffer: null,
         loop: false,
+        loopStart: 0,
+        loopEnd: 0,
         playbackRate: fakeParam(1),
       };
       sources.push(source);

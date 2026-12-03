@@ -18,6 +18,14 @@ does not use: they can fit another sound later.
 The loudness in the game comes from the volumes in `src/content/sounds.ts`: the agent renders each sound and measures
 it (see the decision "Sound effects for bugfight" in `docs/decisions.md`).
 
+## Loops
+
+The four lasting sounds (the wings of Seven, the swarm, the gas and the beam) loop in the game. Their files from the
+API (`sevenWings-*`, `swarmWings-*`, `gasLoop-1`, `beamLoop-1`) are quieter at their start and end, and an MP3 file has a
+short silence at its start and end. Both made the loop louder and softer every 2 to 3 seconds. Thus
+`make-loop.py` makes the files `loop-*.mp3`: it cuts 0.15 s at each edge, crossfades the end into the start over 0.3 s,
+and adds 0.2 s of the loop before and after it. The game loops only the 1.5 s between these margins.
+
 ## Prompts of the first test (2026-12-03)
 
 | Files       | Seconds | Prompt                                                                                                                 |
@@ -169,3 +177,19 @@ not listen to the other takes yet.
 | `goalPop-*`         | 0.8     | P   | 1    | A flower pops open at the goal, a happy pop with a sparkle                                          |
 | `jarFill-*`         | 1.2     | P   | 3    | Pollen fills a glass jar, a rising sparkly glassy fill                                              |
 | `confettiPop-*`     | 1.0     | P   | 2    | A party popper with confetti, a cheerful pop and sparkle                                            |
+
+## Prompts after the first play of the whole game (2026-12-03)
+
+The player missed the flight of the insects and the crawl of the spiders, and did not like the click of the menus.
+The loops became `loop-*.mp3` with `make-loop.py`. The new clicks are four candidates in the game.
+
+| Files              | Seconds | End | Game           | Prompt                                                                             |
+| ------------------ | ------- | --- | -------------- | ---------------------------------------------------------------------------------- |
+| `mosquitoBuzz-*`   | 3.0     | L   | loop-1, loop-2 | Several small mosquitoes fly around, a thin high whining buzz of wings, continuous |
+| `waspBuzz-*`       | 3.0     | L   | loop-1, loop-2 | Wasps fly around, an aggressive continuous buzzing of wings                        |
+| `beetleDrone-*`    | 3.0     | L   | loop-1, loop-2 | Big beetles fly slowly, a deep low droning hum of heavy wings, continuous          |
+| `spiderCrawl-*`    | 3.0     | L   | loop-1, loop-2 | Many small spiders crawl, soft quick continuous skittering of tiny legs            |
+| `spiderScuttle-*`  | 0.6     | P   | 3              | A spider scuttles quickly across, a fast patter of tiny legs                       |
+| `spiderClimb-*`    | 0.8     | P   | 2              | A spider climbs up its silk thread, a soft rising zip                              |
+| `uiClickBubble-*`  | 0.5     | U   | 1, 2           | A menu button press, a soft bubbly blip, warm and round                            |
+| `uiClickMarimba-*` | 0.5     | U   | 1, 2           | A menu button press, a single light wooden marimba note                            |
