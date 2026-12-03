@@ -25,7 +25,7 @@ export type SoundPlayer = {
    * Plays a sound `times` times, with `sound.gap` seconds between two plays. With `varied`, each play is a little
    * different (see `vary`). Call it first in a click: the browser starts the audio only after an action of the user.
    */
-  play: (sound: Sound, options: { times: number; varied: boolean }) => void;
+  play: (sound: Sound, options: { times: number; varied: boolean; pan?: number }) => void;
   /**
    * Keeps a lasting sound (its clips in a loop) at a level from 0 (silent) to 1 (its full volume). Call it in each
    * picture: a new level fades in, in about `fade` seconds (music fades slower than wings). A sound at level 0 that
@@ -80,7 +80,7 @@ export function webAudioPlayer(random: () => number = Math.random): SoundPlayer 
   }
 
   return {
-    play(sound, { times, varied }) {
+    play(sound, { times, varied, pan }) {
       const { clock, ready } = start();
       function playNow(): void {
         const now = clock.currentTime + LEAD;
@@ -88,7 +88,13 @@ export function webAudioPlayer(random: () => number = Math.random): SoundPlayer 
           const played = varied ? vary(sound, random) : sound;
           // Without variation, each play gets the same random numbers: the same noise and the same clicks.
           const fixed = { seed: 1 };
-          playSound(ready, played, now + index * sound.gap, varied ? random : () => seeded(fixed));
+          playSound(
+            ready,
+            played,
+            now + index * sound.gap,
+            varied ? random : () => seeded(fixed),
+            pan,
+          );
         }
       }
       if (hasClips(ready, sound)) {

@@ -11,6 +11,7 @@ import type { SceneName } from "../content/scenes.ts";
 import type { Screen } from "../game/flow.ts";
 import { isBossKind } from "../sim/boss.ts";
 import type { SimEvent } from "../sim/events.ts";
+import { FIELD } from "../sim/field.ts";
 import type { GameState } from "../sim/state.ts";
 import { HIDES, soundFor } from "./event-sounds.ts";
 import { powered, powerOf, thumpOf } from "./power.ts";
@@ -130,9 +131,31 @@ export function candidateIn(settings: SoundSettings, name: SoundName): Candidate
   return settings.candidates[name] ?? "a";
 }
 
-/** Plays the chosen candidate of a sound once, with the variation of the settings. */
-export function playChosen(player: SoundPlayer, settings: SoundSettings, name: SoundName): void {
-  player.play(soundOf(name, candidateIn(settings, name)), { times: 1, varied: settings.varied });
+/** Plays the chosen candidate of a sound once, with the variation of the settings, at `pan` (see `panOf`). */
+export function playChosen(
+  player: SoundPlayer,
+  settings: SoundSettings,
+  name: SoundName,
+  pan?: number,
+): void {
+  const sound = soundOf(name, candidateIn(settings, name));
+  player.play(sound, { times: 1, varied: settings.varied, ...(pan !== undefined && { pan }) });
+}
+
+/** How far a sound goes to the side at the edge of the field: not all the way, so that it stays natural. */
+const PAN_WIDTH = 0.7;
+
+/** The place of a sound from the left (-1) to the right (1), from the place of its event in the field. */
+export function panOf(x: number): number {
+  return Math.min(Math.max(x / (FIELD.width / 2), -1), 1) * PAN_WIDTH;
+}
+
+/** The place of an event in the field from the left to the right, or null if it has none. */
+function xOf(event: SimEvent, state: GameState): number | null {
+  if ("x" in event) return event.x;
+  if ("id" in event) return state.enemies.find((enemy) => enemy.id === event.id)?.x ?? null;
+  if (event.type === "seed-shot" || event.type === "fluff-blown") return state.player.x;
+  return null;
 }
 
 /** The shots that sound deeper and louder at a higher fire power, with a bass under them (see `power.ts`). */
@@ -144,9 +167,10 @@ function playShot(
   settings: SoundSettings,
   name: SoundName,
   level: number,
+  pan?: number,
 ): void {
   const power = powerOf(level);
-  const options = { times: 1, varied: settings.varied };
+  const options = { times: 1, varied: settings.varied, ...(pan !== undefined && { pan }) };
   player.play(powered(soundOf(name, candidateIn(settings, name)), power), options);
   if (power > 0) {
     player.play(
@@ -315,6 +339,13 @@ export function createGameSounds(
     }
 
     const names = new Set([...events.map(soundFor), ...watch(state, screen)]);
+    /** The place of the first event of each sound in the picture. */
+    const places = new Map<SoundName, number>();
+    for (const event of events) {
+      const x = xOf(event, state);
+      const name = soundFor(event);
+      if (x !== null && !places.has(name)) places.set(name, x);
+    }
     if (bossBlast) names.add("bossDied");
     if (levelUnlocked) names.add("levelUnlock");
     for (const name of SOUND_NAMES) {
@@ -326,8 +357,10 @@ export function createGameSounds(
       const last = lastPlay.get(name);
       if (last !== undefined && time - last < (INTERVALS[name] ?? DEFAULT_INTERVAL)) continue;
       lastPlay.set(name, time);
-      if (POWERED.has(name)) playShot(player, current, name, state.player.level);
-      else playChosen(player, current, name);
+      const x = places.get(name);
+      const pan = x === undefined ? undefined : panOf(x);
+      if (POWERED.has(name)) playShot(player, current, name, state.player.level, pan);
+      else playChosen(player, current, name, pan);
     }
   };
 }

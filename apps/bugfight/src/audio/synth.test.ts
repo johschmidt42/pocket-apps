@@ -317,3 +317,14 @@ describe("the music", () => {
     expect(volume!.outputs).toEqual([mixer.music]);
   });
 });
+
+describe("the place of a sound", () => {
+  it("puts a sound to the left or the right with a stereo panner", () => {
+    const context = fakeAudioContext();
+    const mixer = mixerOf(context);
+    playSound(mixer, TONE, 0, () => 0, -0.5);
+    const [panner] = context.panners;
+    expect(panner!.pan.value).toBe(-0.5);
+    expect(panner!.outputs).toEqual([mixer.input]);
+  });
+});

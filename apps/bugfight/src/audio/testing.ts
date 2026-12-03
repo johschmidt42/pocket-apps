@@ -100,6 +100,7 @@ export function fakeAudioContext({ sampleRate = 100 } = {}) {
       loopEnd: number;
       playbackRate: FakeParam;
     })[] = [];
+  const panners: (Connecting & { pan: FakeParam })[] = [];
   /** The bytes of each file that the code decoded. */
   const decoded: Uint8Array[] = [];
   const filters: (Connecting & { type: string; Q: FakeParam; frequency: FakeParam })[] = [];
@@ -116,6 +117,7 @@ export function fakeAudioContext({ sampleRate = 100 } = {}) {
     sampleRate,
     resumed: 0,
     decodeFails: false,
+    panners,
     decoded,
     destination: connecting(),
     gains,
@@ -163,6 +165,11 @@ export function fakeAudioContext({ sampleRate = 100 } = {}) {
       };
       sources.push(source);
       return source;
+    },
+    createStereoPanner() {
+      const panner = { ...connecting(), pan: fakeParam(0) };
+      panners.push(panner);
+      return panner;
     },
     createBiquadFilter() {
       const filter = {

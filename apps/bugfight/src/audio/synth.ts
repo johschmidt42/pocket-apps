@@ -104,13 +104,26 @@ function bytesOf(dataUrl: string): ArrayBuffer {
 
 /**
  * Plays one sound at the time `at` on the clock of the context, in seconds. `random` chooses where each noise starts
- * in its second of noise.
+ * in its second of noise. `pan` places the sound from the left (-1) to the right (1); without it, in the middle.
  */
-export function playSound(mixer: Mixer, sound: Sound, at: number, random: () => number): void {
+export function playSound(
+  mixer: Mixer,
+  sound: Sound,
+  at: number,
+  random: () => number,
+  pan?: number,
+): void {
   const { context } = mixer;
   const volume = context.createGain();
   volume.gain.value = sound.volume;
-  volume.connect(busOf(mixer, sound));
+  if (pan === undefined) {
+    volume.connect(busOf(mixer, sound));
+  } else {
+    const panner = context.createStereoPanner();
+    panner.pan.value = pan;
+    volume.connect(panner);
+    panner.connect(busOf(mixer, sound));
+  }
   for (const layer of sound.layers) {
     switch (layer.kind) {
       case "tone":

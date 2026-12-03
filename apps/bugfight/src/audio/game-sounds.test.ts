@@ -73,13 +73,18 @@ describe("the sounds of the game", () => {
     };
     const { play, sounds } = setup(settings);
     sounds([{ type: "seed-shot" }]);
-    expect(play).toHaveBeenCalledExactlyOnceWith(SOUNDS.spit.c, { times: 1, varied: false });
+    // Seven is in the middle of the field: the shot sounds in the middle.
+    expect(play).toHaveBeenCalledExactlyOnceWith(SOUNDS.spit.c, {
+      times: 1,
+      varied: false,
+      pan: 0,
+    });
   });
 
   it("plays candidate A of a sound without a choice, and the default choices at the start", () => {
     const { play, sounds } = setup({ candidates: {}, varied: true });
     sounds([{ type: "enemy-hit", id: 1, kind: "ant" }]);
-    expect(play).toHaveBeenLastCalledWith(SOUNDS.hit.a, { times: 1, varied: true });
+    expect(play.mock.lastCall?.[0]).toBe(SOUNDS.hit.a);
     expect(candidateIn(DEFAULT_SOUND_SETTINGS, "bossDying")).toBe("b");
     expect(candidateIn(DEFAULT_SOUND_SETTINGS, "spit")).toBe("a");
   });
@@ -421,5 +426,27 @@ describe("the sounds of the game", () => {
       ended: true,
     });
     expect(new Set(sustain.mock.calls.map(([, level]) => level))).toEqual(new Set([0]));
+  });
+
+  it("places a sound from left to right where its event is in the field", () => {
+    const { play, sounds, state, wait } = setup({ candidates: {}, varied: false });
+    sounds([{ type: "enemy-died", id: 99, kind: "ant", x: 400, y: 0 }]);
+    expect(play.mock.lastCall?.[1].pan).toBeCloseTo(0.35);
+    // At the edge, the sound goes only part of the way to the side.
+    wait(1);
+    sounds([{ type: "rocket-burst", x: -2000, y: 0 }]);
+    expect(play.mock.lastCall?.[1].pan).toBeCloseTo(-0.7);
+    // A hit knows only its enemy: the sound is where the enemy is. An enemy that is gone gives no place.
+    wait(1);
+    const [ant] = state.enemies;
+    ant!.x = -800;
+    sounds([{ type: "enemy-hit", id: ant!.id, kind: "ant" }]);
+    expect(play.mock.lastCall?.[1].pan).toBeCloseTo(-0.7);
+    wait(1);
+    sounds([{ type: "enemy-hit", id: 12345, kind: "ant" }]);
+    expect(play.mock.lastCall?.[1]).not.toHaveProperty("pan");
+    // An event without a place sounds in the middle.
+    sounds([{ type: "wave-done", number: 1 }]);
+    expect(play.mock.lastCall?.[1]).not.toHaveProperty("pan");
   });
 });
