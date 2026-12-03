@@ -272,3 +272,22 @@ A: "calm natural ambience, quiet background sound, no music, no voices, seamless
 | `ambForest-*`       | 16      | A   | loop-ambForest-1     | The floor of a forest in the shade, soft birdsong in the trees, rustling leaves, a woodpecker far away |
 | `ambCave-*`         | 16      | A   | loop-ambCave-1       | A cave under rocks, slow water drops with a soft echo, a deep quiet hum of the earth                   |
 | `ambNight-*`        | 16      | A   | loop-ambNight-1      | A garden at night, crickets chirp, a soft wind, an owl far away                                        |
+
+## The wingbeat of the insects (2026-12-03)
+
+The frequency of the wingbeat is the tone of the buzz of an insect. Values from the research:
+
+| Insect                         | Wingbeat                      | Source                                                                    |
+| ------------------------------ | ----------------------------- | ------------------------------------------------------------------------- |
+| Mosquitoes                     | about 300 to 600 Hz           | Ward-Smith (1984), in a course page of the University of Alaska Fairbanks |
+| Honeybee                       | about 200 to 230 Hz           | the same, and the University of Southampton (2025)                        |
+| European hornet                | about 110 Hz                  | University of Southampton (2025)                                          |
+| Fire ant alates                | 96 Hz (female), 108 Hz (male) | Gui et al., Journal of Insect Science 10(19), 2010                        |
+| Fireflies                      | about 70 Hz                   | an acoustic study of four species                                         |
+| Flower chafer (Protaetia)      | 90 Hz                         | Beilstein J. Nanotechnol. 13 (2022)                                       |
+| Rhinoceros beetle (Trypoxylus) | 43 Hz                         | the same                                                                  |
+
+The tone of each loop, measured with an autocorrelation (`f0.py` in the scratchpad of the session): mosquitoes 400 Hz,
+wasps 145 to 157 Hz, beetles 133 Hz (`beetleDrone-1`) and 83 Hz (`beetleDrone-2`, now the default), the first swarm no
+clear tone (a hiss). ElevenLabs did not hit a hum of 100 Hz (`antSwarm-*`: 276, 800 and 615 Hz). Thus the swarm of the
+ants is the buzz of the wasps at 0.66 of its speed: about 104 Hz.

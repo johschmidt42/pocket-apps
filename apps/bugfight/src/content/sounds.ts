@@ -340,6 +340,14 @@ function roarAt(rate: number, gap: number): Candidates {
   return { a: at(2, 0.94), b: at(1, 0.92), c: at(3, 0.93) };
 }
 
+/** A sound with all its clips at `rate` times their speed: lower and slower. */
+function slower(sound: Sound, rate: number): Sound {
+  return {
+    ...sound,
+    layers: sound.layers.map((layer) => (layer.kind === "clip" ? { ...layer, rate } : layer)),
+  };
+}
+
 /** One take of a prompt as the only candidate. The other takes stay in the library. */
 function oneTake(file: string, volume: number, gap: number): Candidates {
   return { a: recording(file, volume, gap) };
@@ -545,7 +553,8 @@ export const SOUNDS = {
   lensHot: takes("lensHotStone", [0.39, 0.4], 1), // -33
   launch: takes("launch", [0.58, 0.51, 0.62], 0.7), // -31
   blast: { a: recording("blast-1-1", 1, 1.2) }, // -25
-  sevenWings: takes("loop-sevenWings", [0.09, 0.095], 2.4), // -50, a loop: half the volume of the first try (-6 dB, the wish of the player)
+  // A loop: a quarter of the volume of the first try (-12 dB, the wish of the player, two times).
+  sevenWings: takes("loop-sevenWings", [0.045, 0.048], 2.4), // -56
   silkBurst: takes("silkBurst", [0.62, 0.71, 0.7], 0.9), // -28
   pollen: codeAndTakes(POLLEN, "pollen", [0.29, 0.29, 0.29]), // -36
   capsule: takes("capsule", [0.42, 0.44, 0.41], 0.9), // -31
@@ -562,7 +571,14 @@ export const SOUNDS = {
   armorBroke: takes("armorBroke", [0.38, 0.33, 0.36], 0.6), // -33
   enemyDied: { a: recording("death-1-1", 0.33, 0.45) }, // -34
   caterpillarBurst: takes("caterpillarBurst", [0.59, 0.95], 0.7), // -32
-  swarmWings: takes("loop-swarmWings", [0.5, 0.46], 3.1), // -36 with many enemies, a loop (the player found -31 too loud)
+  // The swarm of the ants and the other insects. A: the buzz of the wasps at 0.66 of its speed, a hum of about 104 Hz:
+  // flying ants beat their wings about 100 times a second (fire ants 96 to 108 Hz). B and C: the first swarm, a hiss
+  // without a clear tone.
+  swarmWings: {
+    a: slower(recording("loop-waspBuzz-1", 0.65, 3.1), 0.66),
+    b: recording("loop-swarmWings-1", 0.5, 3.1),
+    c: recording("loop-swarmWings-2", 0.46, 3.1),
+  }, // -36 with many enemies, a loop (the player found -31 too loud)
   enemySpit: takes("antSpit", [0.25, 0.12], 0.4), // -42
   enemyDive: takes("antDive", [0.68], 0.9), // -30
   silkTorn: takes("silkTorn", [0.31, 0.27, 0.34], 0.6), // -35
@@ -749,6 +765,8 @@ export const SOUNDS = {
  * most tone and the least noise (the lowest spectral flatness): the player liked such sounds most.
  */
 export const DEFAULT_CANDIDATES: Partial<Record<SoundName, Candidate>> = {
+  // The drone of the beetles: B hums at 83 Hz, as a big beetle (43 to 90 Hz); A at 133 Hz is too high.
+  beetleDrone: "b",
   bossRoar: "b",
   bossDying: "b",
   enemySpit: "b",
