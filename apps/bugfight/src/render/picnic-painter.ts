@@ -1,5 +1,8 @@
 import { Color } from "three";
 import { cosmeticRandom } from "./cosmetic-random.ts";
+import { paintDung } from "./dung-painter.ts";
+import { dungPlace, type Dung } from "./dung-shapes.ts";
+import { dungFlies, FOOD_FLY_PLAN, flowerRoute, stopFliers, type Fliers } from "./fliers.ts";
 import { DAY_LIGHTS } from "./lights.ts";
 import {
   createSheet,
@@ -23,6 +26,8 @@ import {
 } from "./paint-canvas.ts";
 import {
   between,
+  clearOf,
+  lineSpots,
   blade,
   blob,
   hsl,
@@ -42,6 +47,8 @@ import {
   NEST_HOLES,
   PICNIC_TILE,
   picnicTrails,
+  isFood,
+  onBlanket,
   placeThings,
   THING_REACH,
   toTile,
@@ -80,9 +87,67 @@ const HEM = 20;
  */
 const PLAN_SEED = 7331;
 const TRAIL_SEED = 7433;
+const DUNG_SEED = 7451;
+const FLIER_SEED = 7457;
 
 function thingsOf(): Thing[] {
   return placeThings(cosmeticRandom(PLAN_SEED), TILE);
+}
+
+/**
+ * A small heap of pellets of a rabbit on the lawn: at a side of the field, far from the blankets, and away from the
+ * things on the lawn and the trails of the ants. The things and the fliers need the same place: it comes from its own
+ * seed.
+ */
+function dungOf(): Dung | null {
+  const things = thingsOf();
+  const trails = picnicTrails(cosmeticRandom(TRAIL_SEED), things, TILE);
+  const keep = [
+    ...things.map((thing) => ({ center: thing.center, radius: THING_REACH[thing.kind] })),
+    ...lineSpots(
+      trails.map((trail) => trail.loop),
+      20,
+    ),
+  ];
+  const center = dungPlace(
+    cosmeticRandom(DUNG_SEED),
+    TILE,
+    (place) =>
+      BLANKETS.every((blanket) => !onBlanket(blanket, place, 160)) &&
+      clearOf(place, 160, keep, TILE),
+  );
+  return center === null ? null : { kind: "pellets", center, angle: 0 };
+}
+
+/**
+ * The house flies of the picnic: three flies that land on the food at the sides of the blankets and fly on (few, small
+ * and dull gray), and three flies on the heap of pellets on the lawn. A fly that sits on the food moves with the
+ * blanket.
+ */
+function fliersOf(): Fliers {
+  const random = cosmeticRandom(FLIER_SEED);
+  const foods = thingsOf()
+    .filter((thing) => isFood(thing.kind))
+    .map((thing) => ({ center: thing.center, radius: THING_REACH[thing.kind] }));
+  // The homes are near the food at the sides of the blankets: a cake and an apple, grapes and a box, a sandwich.
+  const routes = [
+    { x: 380, y: 2000 },
+    { x: 1190, y: 2980 },
+    { x: 1250, y: 420 },
+  ]
+    .map((home) => flowerRoute(random, foods, home, 380, TILE))
+    .filter((route) => route.length >= 2);
+  const dung = dungOf();
+  return {
+    speed: FLOOR_SPEED,
+    tile: TILE,
+    light: { kind: "sun" },
+    lift: 0.12,
+    fliers: [
+      ...stopFliers(random, "house-fly", FOOD_FLY_PLAN, routes),
+      ...(dung === null ? [] : dungFlies(random, dung, 3)),
+    ],
+  };
 }
 
 /** The ants that walk from the holes in the lawn to the food and back. */
@@ -256,6 +321,8 @@ function paintThings(random: () => number): Painting {
       }
     }
   });
+  const dung = dungOf();
+  if (dung !== null) paintDung(sheet, random, dung);
   context.globalCompositeOperation = "destination-over";
   drawMoved(sheet, shadeOf(sheet, SHADE, 512, 1.5), { x: 4, y: 5 }, 0.55);
   context.globalCompositeOperation = "source-over";
@@ -308,7 +375,7 @@ export const PICNIC_ART: SceneArt = {
   ground: { paint: paintGround, speed: FLOOR_SPEED },
   plants: { paint: paintThings, speed: FLOOR_SPEED },
   workers: workersOf,
-  fliers: null,
+  fliers: fliersOf,
   near: paintNear,
   blur: paintBlur,
   haze: new Color(0.03, 0.08, 0.05),
