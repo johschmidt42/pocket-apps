@@ -43,6 +43,8 @@ export const LAYER = {
   /** Large blurred leaves pass in front of the haze. */
   leaves: -250,
   dust: -200,
+  /** The shade of the clouds of a shower of rain lies over the background, under the gas and the enemies. */
+  weather: -150,
   /** The gas of Seven is behind the enemies (at 0), so that it never hides an enemy or a shot. */
   gas: -100,
   /** Enemy shots are in front of the enemies (at 0) and of the gas. */
@@ -51,6 +53,8 @@ export const LAYER = {
   particles: 250,
   /** Seven is always in front of all other objects. */
   player: 300,
+  /** The flash of a lightning lights up the whole picture. */
+  flash: 450,
   debug: 600,
 };
 

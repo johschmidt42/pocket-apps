@@ -1,7 +1,7 @@
 import { APHID, type AphidGroup } from "../content/enemies.ts";
 import { ABOVE_FIELD, backFromTop, rowX, setState, ticksOf, type Point } from "./enemy-helpers.ts";
 import { TICK_SECONDS } from "./field.ts";
-import { LOOT } from "../content/tuning.ts";
+import { dropPollen } from "./loot.ts";
 import type { Aphid, Enemy, GameState } from "./state.ts";
 
 // The aphid ("Blattlaus"): the target of the first lesson of the tutorial. It floats in a loose row and does nothing:
@@ -62,18 +62,5 @@ export function moveAphid(state: GameState, aphid: Aphid, group: AphidGroup): vo
 
 /** A dead aphid always drops one grain of pollen: the lesson teaches Seven to collect it. */
 export function aphidDied(state: GameState, aphid: Aphid): void {
-  state.dropped += 1;
-  state.loot.push({
-    kind: "pollen",
-    x: aphid.x,
-    y: aphid.y,
-    prevX: aphid.x,
-    prevY: aphid.y,
-    bounces: 0,
-    restTicks: 0,
-    speedX: 0,
-    speedY: LOOT.popSpeed,
-    grains: 1,
-    radius: LOOT.radius,
-  });
+  dropPollen(state, aphid.x, aphid.y, 1);
 }

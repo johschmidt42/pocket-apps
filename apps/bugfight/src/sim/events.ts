@@ -6,6 +6,8 @@ import { SPECIAL_WEAPONS, type SpecialWeapon } from "../content/weapons.ts";
  * Later, the sound uses the same events.
  */
 export type SimEvent =
+  /** A lightning flashes in a shower of rain. The thunder follows a moment later. */
+  | { type: "lightning" }
   /** The tank of Seven is empty. The weapon is locked now. */
   | { type: "tank-empty" }
   /** Seven shot one time with the "Kernspucker". */

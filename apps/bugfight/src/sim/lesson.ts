@@ -1,3 +1,4 @@
+import { showsRainHint } from "./rain.ts";
 import type { LessonStep } from "../content/campaign.ts";
 import { SPECIAL } from "../content/weapons.ts";
 import type { Wave } from "../content/waves.ts";
@@ -24,7 +25,7 @@ const SHORTEST_STEP_SECONDS = 1.2;
  * The hint that the player sees now: the kind of the step, "refill" while the empty magazine fills again, "gas" while
  * Seven does not carry the gas in the step "spray", and "shoot" for the rest of the group after a special shot.
  */
-export type LessonHint = LessonStep["kind"] | "refill" | "gas";
+export type LessonHint = LessonStep["kind"] | "refill" | "gas" | "rain";
 
 /** Starts a lesson with its first step. The game calls it for a new game of a lesson. */
 export function startLesson(state: GameState, steps: LessonStep[]): void {
@@ -42,9 +43,13 @@ export function isLessonOver(lesson: LessonState): boolean {
   return lesson.step >= lesson.steps.length;
 }
 
-/** The hint of the step now, or null without a lesson or after its last step. */
+/**
+ * The hint of the step now, or null without a lesson or after its last step. A shower of rain shows its hint in its
+ * first seconds.
+ */
 export function lessonHint(state: GameState): LessonHint | null {
   const { lesson } = state;
+  if (showsRainHint(state)) return "rain";
   if (lesson === null) return null;
   const step = lesson.steps[lesson.step];
   if (step === undefined) return null;

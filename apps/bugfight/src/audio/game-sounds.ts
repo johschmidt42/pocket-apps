@@ -1,3 +1,4 @@
+import { cloudsOf, rainSoundOf } from "../sim/rain.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import type { EnemyKindName } from "../content/enemies.ts";
 import {
@@ -82,9 +83,13 @@ export type SoundFrame = {
   ended: boolean;
 };
 
-/** The enemies without wings: the aphids, the caterpillars, the spiders, the nest, the glowworm female, the ant queen. */
+/**
+ * The enemies without wings: the aphids, the caterpillars, the spiders, the nest, the glowworm female, the ant queen, and
+ * the raindrops.
+ */
 const WINGLESS: ReadonlySet<EnemyKindName> = new Set([
   "aphid",
+  "raindrop",
   "caterpillar",
   "peacock",
   "processionary",
@@ -225,6 +230,7 @@ const LASTING = [
   "gasLoop",
   "beamLoop",
   "rocketWhistle",
+  "rainLoop",
   "musicMenu",
   "musicMap",
   "musicFight",
@@ -240,6 +246,7 @@ const LASTING = [
   "musicNight",
   "musicBoss",
   "musicBossRage",
+  "musicRain",
   "ambGarden",
   "ambPond",
   "ambSunflowers",
@@ -251,6 +258,7 @@ const LASTING = [
   "ambForest",
   "ambCave",
   "ambNight",
+  "ambRain",
 ] as const;
 
 /** The sound of each place: it lasts while the game runs there, under the music. */
@@ -319,6 +327,8 @@ function musicOf(state: GameState, screen: Screen, scene: SceneName): [SoundName
   if (piece === null || (piece === "fight" && state.over !== null)) return null;
   const level = screen === "paused" ? PAUSED_MUSIC : 1;
   if (piece !== "fight") return [piece, level];
+  // A shower of rain has its own calm music.
+  if (state.wave.rain !== undefined) return ["musicRain", level];
   const boss = state.enemies.find((enemy) => isBossKind(enemy.kind));
   if (boss === undefined) return [FIGHT_MUSIC[scene], level];
   // In its last phase, the boss gets the faster music.
@@ -331,6 +341,7 @@ const MUSIC = [
   ...Object.values(FIGHT_MUSIC),
   "musicBoss",
   "musicBossRage",
+  "musicRain",
 ] as const;
 
 /** The level of a group of `count` enemies: one enemy is already a third, else the player hears only many. */
@@ -346,14 +357,20 @@ function levelsOf(state: GameState, screen: Screen, scene: SceneName): Map<Sound
   const levels = new Map<SoundName, number>();
   const music = musicOf(state, screen, scene);
   if (music !== null) levels.set(...music);
-  if (screen === "paused") levels.set(AMBIENCE[scene], PAUSED_AMBIENCE);
+  // In a shower of rain, the sound of the place fades with the clouds, and the sound of the rain comes.
+  const rain = rainSoundOf(state);
+  const setAmbience = (level: number) => {
+    levels.set(AMBIENCE[scene], level * (1 - cloudsOf(state)));
+    levels.set("ambRain", level * rain);
+  };
+  if (screen === "paused") setAmbience(PAUSED_AMBIENCE);
   if (screen !== "playing" || state.over !== null) return levels;
   const count = (kinds: readonly EnemyKindName[]) =>
     state.enemies.filter((enemy) => isOneOf(kinds, enemy.kind)).length;
   const swarm = state.enemies.filter(
     (enemy) => hasWings(enemy.kind) && !GROUPED.has(enemy.kind),
   ).length;
-  levels.set(AMBIENCE[scene], 1);
+  setAmbience(1);
   levels.set("sevenWings", 1);
   levels.set("swarmWings", groupLevel(swarm, FULL_SWARM));
   for (const [name, group] of Object.entries(GROUPS)) {
@@ -362,6 +379,7 @@ function levelsOf(state: GameState, screen: Screen, scene: SceneName): Map<Sound
   if (state.player.gauges.spray.active) levels.set("gasLoop", 1);
   if (state.beam !== null) levels.set("beamLoop", 1);
   if (state.specials.some((shot) => shot.kind === "rocket")) levels.set("rocketWhistle", 1);
+  levels.set("rainLoop", rain);
   return levels;
 }
 

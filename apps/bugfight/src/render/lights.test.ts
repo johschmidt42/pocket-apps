@@ -16,6 +16,23 @@ function mostLight(lights: SceneLights): [number, number, number] {
 }
 
 describe("the lights of a scene", () => {
+  it("dims all lights to a part of their strength, and a new scene keeps the part of its own lights", () => {
+    const lights = createLights(DAY_LIGHTS);
+    lights.dim(0.5);
+    const [sun, around] = lights.object.children as Light[];
+    expect(sun?.intensity).toBeCloseTo(1.1);
+    expect(around?.intensity).toBeCloseTo(0.45);
+    lights.dim(1);
+    expect(sun?.intensity).toBeCloseTo(2.2);
+    lights.set(NIGHT_LIGHTS);
+    lights.dim(1);
+    const strengths = (lights.object.children as Light[]).map((light) => light.intensity);
+    expect(strengths).toEqual([
+      ...NIGHT_LIGHTS.beams.map((beam) => beam.strength),
+      NIGHT_LIGHTS.around.strength,
+    ]);
+  });
+
   it("keeps the light of the day: the white sun from the top left, and white light from all sides", () => {
     expect(DAY_LIGHTS).toEqual({
       beams: [{ color: "#ffffff", strength: 2.2, from: [-0.6, 0.8, 1] }],

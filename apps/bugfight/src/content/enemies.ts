@@ -35,6 +35,7 @@ export const ENEMY_KINDS = [
   "soldier",
   "bearer",
   "aphid",
+  "raindrop",
 ] as const;
 
 /** The name of a kind of enemy. */
@@ -243,6 +244,62 @@ export const APHID = {
   /** It flies in from the top edge to its place in this time. The aphids start one after the other. */
   entrySeconds: 1.2,
   entryGapSeconds: 0.15,
+};
+
+/**
+ * A shower of rain: the hazard level of the tutorial (see `content/campaign.ts`). No enemy comes: raindrops fall from
+ * the top for `seconds`, more and more. See `RAIN` and `sim/rain.ts`.
+ */
+export type RainGroup = { seconds: number };
+
+/**
+ * The shower of rain. Small drops fall fast: Seven cannot shoot them, he can only dodge them (they are drops as the
+ * shots of the enemies). Big drops ("raindrop", an enemy kind) fall slowly: a few stones burst them, and each one
+ * drops pollen. A drop costs Seven a spot. All lengths are in field units, all times in seconds.
+ */
+export const RAIN = {
+  /**
+   * The weather of the level (the user's idea): the clouds come, and the garden gets darker in `darkSeconds`. The sound
+   * of the rain comes from `soundFrom`, and it is full when the first drops fall, at `calmSeconds`. While it rains, a
+   * lightning flashes from time to time, and the thunder follows. After the rain, the sun comes out in `clearSeconds`;
+   * then the level is won.
+   */
+  darkSeconds: 4.5,
+  soundFrom: 2,
+  calmSeconds: 5,
+  clearSeconds: 4,
+  /** The first lightning after this time, then one each `min` to `max` seconds, but not in the last 2 s of the rain. */
+  lightning: { firstSeconds: 8, min: 5, max: 10, lastSeconds: 2 },
+  /** The time between two small drops: at the start of the rain, and at its end. The rain gets denser. */
+  smallEverySeconds: { start: 0.3, end: 0.12 },
+  /** In the second half of the rain, this many more drops fall (the user's wish: 15 % more). */
+  secondHalf: 1.15,
+  /** The time between two big drops: at the start of the rain, and at its end. */
+  bigEverySeconds: { start: 3.2, end: 1.6 },
+  smallRadius: 9,
+  /** A small drop falls with a speed between these two. */
+  smallSpeed: { min: 430, max: 600 },
+  /** This part of the small drops falls over Seven: he must move. The others fall anywhere. */
+  aimedPart: 0.2,
+  /** A drop over Seven falls this far from him at most, to each side. */
+  aimSpread: 90,
+  /** No drop falls nearer than this to the left or right edge of the field. */
+  edge: 40,
+  /** The hint shows for this time at the start of the level: while the clouds come and the first drops fall. */
+  hintSeconds: 6,
+};
+
+/** A big raindrop of a shower of rain (see `RAIN`): it falls slowly and sways a little. */
+export const RAINDROP = {
+  radius: 40,
+  /** Three stones of the "Kernspucker". */
+  hitPoints: 20,
+  fallSpeed: 170,
+  /** It sways this far to each side, in this time. */
+  swayDistance: 18,
+  swaySeconds: 1.6,
+  /** The grains of pollen that a burst drop drops. */
+  pollen: 2,
 };
 
 /** The guard ants of a wave. They float in a loose row near the top of the field, as the rose chafers do. */
@@ -1604,6 +1661,7 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   soldier: SOLDIER,
   bearer: BEARER,
   aphid: APHID,
+  raindrop: RAINDROP,
 };
 
 /** The size and the hit points of a kind of enemy. */

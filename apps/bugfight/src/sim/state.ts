@@ -1013,6 +1013,17 @@ export type Aphid = EnemyBase & {
   gasOnly: boolean;
 };
 
+/** A big raindrop of a shower of rain: it falls from the top. See `RAINDROP` in `content/enemies.ts` and `sim/rain.ts`. */
+export type Raindrop = EnemyBase & {
+  kind: "raindrop";
+  /** It falls from its start until it bursts or leaves the field at the bottom. */
+  state: "falling";
+  /** The middle of its sway. */
+  startX: number;
+  /** A number from 0 to 1 that differs for each drop: the phase of its sway. */
+  look: number;
+};
+
 /** A flower of a lesson: Seven flies to it. */
 export type LessonFlower = { id: number; x: number; y: number };
 
@@ -1064,7 +1075,8 @@ export type Enemy =
   | AntQueen
   | Soldier
   | Bearer
-  | Aphid;
+  | Aphid
+  | Raindrop;
 
 /**
  * The next attack of each kind of enemy that attacks in turns. Each one counts down `ticks` to the next attack. The file
@@ -1099,6 +1111,8 @@ export type Attacks = {
   weaver: Countdown;
   /** After `ticks`, the next wasp spider can bite. */
   argiope: Countdown;
+  /** After `ticks`, the next lightning of a shower of rain flashes. */
+  raindrop: Countdown;
 };
 
 /** A burst of a caterpillar in this tick. */
@@ -1117,6 +1131,8 @@ export type Drop = {
   speedX: number;
   speedY: number;
   radius: number;
+  /** True for a small raindrop of a shower (`sim/rain.ts`): the view draws it as water, not as a shot of an enemy. */
+  water?: boolean;
 };
 
 /**

@@ -1,6 +1,7 @@
 import {
   AdditiveBlending,
   Color,
+  ConeGeometry,
   Group,
   Mesh,
   MeshBasicMaterial,
@@ -11,8 +12,9 @@ import type { Drop } from "../sim/state.ts";
 import { createGlowTexture } from "./glow-texture.ts";
 import { GLOW, LAYER } from "./stage.ts";
 import { between } from "./between.ts";
+import { teardropTip } from "../models/teardrop.ts";
 
-/** The pictures of the drops that the enemies spit. */
+/** The pictures of the drops that the enemies spit, and of the small raindrops of a shower. */
 export type DropsView = {
   object: Group;
   update: (drops: Drop[], alpha: number) => void;
@@ -22,17 +24,33 @@ export type DropsView = {
 /** The color of all enemy shots. Nothing else in the game uses it. */
 const HOT_PINK = "#ff2e88";
 
+/** The colors of a small raindrop: water, not a shot. Thus the player sees that no enemy shoots. */
+const WATER = "#6fbdf2";
+const WATER_RIM = "#2f7fc0";
+const WATER_STREAK = "#cfeeff";
+const WATER_SHINE = "#ffffff";
+
+/** The pointed top of a raindrop (in radii of its ball): its point is 2.2 radii over the middle of the ball. */
+const TIP = teardropTip(1, 2.2);
+
+/** A raindrop looks larger than its hit area: the player sees it well, and a near miss does not hurt. */
+const RAIN_LOOK_SIZE = 1.25;
+
+/** One picture of a drop: the glowing ball of a shot, and the teardrop of a raindrop. A drop shows one of them. */
+type DropPicture = { group: Group; shot: Group; rain: Group };
+
 export function createDropsView(): DropsView {
   const object = new Group();
   object.name = "drops";
   object.position.z = LAYER.shots;
 
   const ball = new SphereGeometry(1, 16, 12);
+  const tip = new ConeGeometry(TIP.radius, TIP.length, 16, 1, true);
   const square = new PlaneGeometry(2, 2);
+  const glowTexture = createGlowTexture();
   const pink = new MeshBasicMaterial({ color: HOT_PINK });
   // The core is brighter than white. Thus the glow effect of the stage makes it shine.
   const white = new MeshBasicMaterial({ color: new Color("#ffe3f0").multiplyScalar(GLOW) });
-  const glowTexture = createGlowTexture();
   const glow = new MeshBasicMaterial({
     map: glowTexture,
     color: HOT_PINK,
@@ -40,23 +58,70 @@ export function createDropsView(): DropsView {
     blending: AdditiveBlending,
     depthWrite: false,
   });
+  const water = new MeshBasicMaterial({ color: WATER });
+  const rim = new MeshBasicMaterial({ color: WATER_RIM });
+  const shine = new MeshBasicMaterial({ color: WATER_SHINE });
+  // A faint streak behind the drop: it falls fast.
+  const streak = new MeshBasicMaterial({
+    map: glowTexture,
+    color: WATER_STREAK,
+    transparent: true,
+    opacity: 0.45,
+    depthWrite: false,
+  });
   /** One picture per drop. The list grows when the sim has more drops. */
-  const pictures: Group[] = [];
+  const pictures: DropPicture[] = [];
 
-  const create = (): Group => {
-    const picture = new Group();
+  /** The ball of a shot: a pink drop with a bright core and a glow. It is longer than it is wide: it flies. */
+  const createShot = (): Group => {
+    const shot = new Group();
     const halo = new Mesh(square, glow);
     halo.scale.setScalar(3.2);
     halo.position.z = -2;
-    // A drop is longer than it is wide, because it flies.
     const body = new Mesh(ball, pink);
     body.scale.set(0.85, 1.25, 0.85);
     const core = new Mesh(ball, white);
     core.scale.set(0.4, 0.6, 0.4);
     core.position.set(0, -0.25, 1);
-    picture.add(halo, body, core);
-    object.add(picture);
-    return picture;
+    shot.add(halo, body, core);
+    return shot;
+  };
+
+  /**
+   * A raindrop as a child draws it: a round bottom and a pointed top, with a dark rim, a white shine and a streak above
+   * it. The point is at +y: it falls down, so its point is behind it.
+   */
+  const createRain = (): Group => {
+    const rain = new Group();
+    const trail = new Mesh(square, streak);
+    trail.scale.set(0.35, 2.6, 1);
+    trail.position.set(0, 3.4, -2);
+    // A slightly larger drop in a dark blue behind the drop: its outline.
+    const outline = new Group();
+    const rimTip = new Mesh(tip, rim);
+    rimTip.position.set(0, TIP.middle, 0);
+    outline.add(new Mesh(ball, rim), rimTip);
+    outline.scale.setScalar(1.14);
+    outline.position.set(0, -0.06, -1);
+    const body = new Mesh(ball, water);
+    const point = new Mesh(tip, water);
+    point.position.set(0, TIP.middle, 0);
+    const gleam = new Mesh(ball, shine);
+    gleam.scale.set(0.2, 0.38, 0.1);
+    gleam.position.set(-0.4, 0.2, 1.2);
+    gleam.rotation.z = 0.35;
+    rain.add(trail, outline, body, point, gleam);
+    rain.scale.setScalar(RAIN_LOOK_SIZE);
+    return rain;
+  };
+
+  const create = (): DropPicture => {
+    const group = new Group();
+    const shot = createShot();
+    const rain = createRain();
+    group.add(shot, rain);
+    object.add(group);
+    return { group, shot, rain };
   };
 
   return {
@@ -65,22 +130,24 @@ export function createDropsView(): DropsView {
       while (pictures.length < drops.length) pictures.push(create());
       pictures.forEach((picture, index) => {
         const drop = drops[index];
-        picture.visible = drop !== undefined;
+        picture.group.visible = drop !== undefined;
         if (drop === undefined) return;
         const at = between(drop, alpha);
-        picture.position.set(at.x, at.y, 0);
-        picture.scale.setScalar(drop.radius);
+        picture.group.position.set(at.x, at.y, 0);
+        picture.group.scale.setScalar(drop.radius);
         // The long side of the drop points in its direction of flight. A drop that falls straight down has no turn.
-        picture.rotation.z = Math.atan2(drop.speedY, drop.speedX) + Math.PI / 2;
+        picture.group.rotation.z = Math.atan2(drop.speedY, drop.speedX) + Math.PI / 2;
+        const isRain = drop.water === true;
+        picture.shot.visible = !isRain;
+        picture.rain.visible = isRain;
       });
     },
     dispose() {
       ball.dispose();
+      tip.dispose();
       square.dispose();
-      pink.dispose();
-      white.dispose();
       glowTexture.dispose();
-      glow.dispose();
+      for (const material of [pink, white, glow, water, rim, shine, streak]) material.dispose();
     },
   };
 }

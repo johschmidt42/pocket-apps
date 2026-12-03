@@ -55,6 +55,26 @@ export function dropLoot(state: GameState, x: number, y: number): void {
 }
 
 /**
+ * A dead enemy drops a clump of pollen for sure: an aphid of a lesson, a big raindrop. The clump pops straight up.
+ */
+export function dropPollen(state: GameState, x: number, y: number, grains: number): void {
+  state.dropped += grains;
+  state.loot.push({
+    kind: "pollen",
+    x,
+    y,
+    prevX: x,
+    prevY: y,
+    bounces: 0,
+    restTicks: 0,
+    speedX: 0,
+    speedY: LOOT.popSpeed,
+    grains,
+    radius: LOOT.radius + (grains - 1) * LOOT.radiusPerGrain,
+  });
+}
+
+/**
  * A dead boss drops a shower: a weapon capsule for sure (but none in a game without capsules, as a level of the
  * campaign), and `clumps` clumps of pollen that pop up and fly to the sides. The setting "pollen" of the round makes
  * the shower bigger or smaller.

@@ -24,7 +24,7 @@ function levelOf(id: string): CampaignLevel {
 }
 
 describe("the campaign", () => {
-  it("starts with the tutorial in the garden: two levels with waves and the mini boss", () => {
+  it("starts with the tutorial in the garden: two lessons, the shower of rain and the mini boss", () => {
     expect(CAMPAIGN.map((part) => part.id)).toEqual(["tutorial"]);
     expect(CAMPAIGN[0]?.scene).toBe("garden");
     expect(CAMPAIGN_LEVELS.map(({ level }) => level.id)).toEqual(LEVEL_IDS);
@@ -38,6 +38,7 @@ describe("the campaign", () => {
   it("gives Seven only his primary weapon in the first level: the gas and the special weapon come later", () => {
     expect(onlyPrimaryIn(levelOf("first-wings"))).toBe(true);
     expect(onlyPrimaryIn(levelOf("toolbox"))).toBe(false);
+    expect(onlyPrimaryIn(levelOf("rain"))).toBe(false);
     expect(onlyPrimaryIn(levelOf("mini-boss"))).toBe(false);
   });
 
@@ -63,7 +64,10 @@ describe("the campaign", () => {
   });
 
   it("gives the progress before a level: all levels before it are won", () => {
-    expect(progressBefore("mini-boss")).toEqual({ cleared: ["first-wings", "toolbox"], pollen: 0 });
+    expect(progressBefore("mini-boss")).toEqual({
+      cleared: ["first-wings", "toolbox", "rain"],
+      pollen: 0,
+    });
     expect(progressBefore("first-wings")).toEqual(NEW_PROGRESS);
   });
 
@@ -109,13 +113,14 @@ describe("the campaign", () => {
     });
   });
 
-  it("builds the waves of a level: its choices of the enemies with its amount, or its boss", () => {
+  it("builds the waves of a level: its choices of the enemies with its amount, its rain, or its boss", () => {
     const toolbox = levelOf("toolbox");
     const waves = wavesOfLevel(toolbox);
     // The ants and the caterpillars come together, in one wave (the user's wish).
     expect(waves).toHaveLength(1);
     expect(waves[0]?.ants).toBeDefined();
     expect(waves[0]?.caterpillars).toBeDefined();
+    expect(wavesOfLevel(levelOf("rain"))).toEqual([{ rain: { seconds: 35 } }]);
     expect(wavesOfLevel(levelOf("mini-boss"))).toEqual([BOSS_WAVES.bigcaterpillar]);
   });
 });

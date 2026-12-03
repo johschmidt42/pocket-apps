@@ -1235,6 +1235,14 @@ The aphid (`aphid`, "Blattlaus") is the target of the first lesson of the tutori
 - **The play:** the aphids fly in from the top edge and float in a loose row, as the guard ants. A narrow row (`width` in `AphidGroup`) is a swarm for the gas; with `gasOnly`, only the gas hurts it (a stone or a rocket glances off, with sparks). They do nothing: no attack, and their bodies do not hurt Seven. One cherry stone kills one (6 hit points). Each one always drops one grain of pollen, so that the next step of the lesson ("Collect the pollen") has pollen.
 - **Calm ants:** a block of flying ants can be calm (`calm` in `AntGroup`): then its ants never spit. The first lesson ends with a small block of calm ants.
 
+### The raindrop (built in version 42.0)
+
+The big raindrop (`raindrop`, "Regentropfen") falls in the shower of rain, the hazard level of the tutorial (see "Hazard levels" in CAMPAIGN.md). It is no choice of the setup. The numbers are in `RAINDROP` in `src/content/enemies.ts`, the logic in `src/sim/rain.ts`, the figure in `src/models/raindrop.ts`.
+
+- **The look:** a glossy drop of water as a child draws it: a round bottom and a pointed top (a cone that touches the ball all around, so the drop has no edge), a long white shine at the top left and a pale glow at the bottom. It has no face: it is weather, not an enemy. It is as large as Seven. In its fall, the water wobbles. When it bursts, it gets wide and flat, and a splash of blue splinters flies out.
+- **The play:** it falls slowly from the top edge (170 units per second) and sways a little. Its body costs Seven a spot. It has 20 hit points (three stones) and drops 2 grains of pollen. The rain itself is the attack of the kind (`startAttacks`): each tick, new small and big drops can fall.
+- **The rule "who does not fly needs a carrier"** does not apply to it: it falls.
+
 ### The peacock caterpillar (built in version 19.0)
 
 The second round of variants (the user's choice, in this order): the peacock caterpillar, the malaria mosquito and the wasp spider.

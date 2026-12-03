@@ -1,3 +1,4 @@
+import { TICKS_PER_SECOND } from "../sim/field.ts";
 import { describe, expect, it, vi } from "vitest";
 import { SOUNDS } from "../content/sounds.ts";
 import type { SimEvent } from "../sim/events.ts";
@@ -416,6 +417,37 @@ describe("the sounds of the game", () => {
       ended: false,
     });
     expect(sustain).toHaveBeenCalledWith(SOUNDS.rocketWhistle.a, 1, undefined);
+  });
+
+  it("in a shower of rain: the birds fade with the clouds, the rain comes, and the music is calm", () => {
+    const { sustain, frame } = setup({ candidates: {}, varied: true });
+    const levels = () =>
+      Object.fromEntries(sustain.mock.calls.map(([sound, level]) => [nameOf(sound), level]));
+    const state = createState(1, { rain: { seconds: 10 } });
+    const picture = {
+      events: [],
+      state,
+      screen: "playing",
+      scene: "garden",
+      bossBlast: false,
+      levelUnlocked: false,
+      ended: false,
+    } as const;
+    frame(picture);
+    // At the start, the sun still shines: the birds sing, and the rain is not to hear.
+    expect(levels()).toMatchObject({ ambGarden: 1, ambRain: 0, musicRain: 1, musicFight: 0 });
+    sustain.mockClear();
+    state.tick = 5 * TICKS_PER_SECOND;
+    frame(picture);
+    expect(levels()).toMatchObject({ ambGarden: 0, ambRain: 1, rainLoop: 1 });
+    sustain.mockClear();
+    frame({ ...picture, screen: "paused" });
+    expect(levels()).toMatchObject({ ambGarden: 0, ambRain: 0.35 });
+    sustain.mockClear();
+    // The sun is out again: the birds sing, and the rain is over.
+    state.tick = 20 * TICKS_PER_SECOND;
+    frame(picture);
+    expect(levels()).toMatchObject({ ambGarden: 1, ambRain: 0, rainLoop: 0 });
   });
 
   it("plays the next level when the map shows it, and stops all at the end of the game", () => {

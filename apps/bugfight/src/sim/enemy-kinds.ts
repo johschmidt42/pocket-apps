@@ -18,6 +18,7 @@ import {
 import type { GroupOf } from "../content/waves.ts";
 import { addAnts, moveAnt } from "./ants.ts";
 import { addAphids, aphidDied, moveAphid } from "./aphids.ts";
+import { addRaindrops, firstLightning, moveRaindrop, rainFalls, raindropDied } from "./rain.ts";
 import { addFireAnts, alarmNeighbors, moveFireAnt } from "./fireants.ts";
 import { addLeafcutters, moveLeafcutter } from "./leafcutters.ts";
 import { addCarpenters, isDiving, moveCarpenter, wakeCarpenter } from "./carpenters.ts";
@@ -673,6 +674,20 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     sparks: (aphid) => aphid.gasOnly,
     botWeapon: () => "own",
   },
+  // The big drops of a shower of rain (see `rain.ts`). The rain itself is the attack of the kind: each tick, new drops
+  // can fall. A drop always drops pollen, and no capsule.
+  raindrop: {
+    ...PLAIN,
+    add: addRaindrops,
+    move: moveRaindrop,
+    startAttacks: rainFalls,
+    onDeath: raindropDied,
+    lootless: true,
+    // It falls straight down. High up, the bot shoots it; in the lower half of the field, the bot gets out from under
+    // it.
+    inLine: (drop) => (drop.y < 0 ? { x: drop.x, y: drop.y, aimX: 0, aimY: -1 } : null),
+    botWeapon: () => "own",
+  },
 };
 
 /** The line of the attack of an enemy that attacks in a straight line now (see `inLine`), else `null`. */
@@ -712,5 +727,6 @@ export function firstAttacks(): Attacks {
     hornet: firstHornetAttack(),
     weaver: firstWeaverAttack(),
     argiope: firstArgiopeAttack(),
+    raindrop: firstLightning(),
   };
 }

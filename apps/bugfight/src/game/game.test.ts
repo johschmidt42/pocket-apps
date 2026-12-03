@@ -855,7 +855,7 @@ describe("the campaign", () => {
   });
 
   it("shows no bar of the way to the goal in a boss fight, also while the boss comes in", async () => {
-    const { game, state } = setup({}, { cleared: ["first-wings", "toolbox"], pollen: 0 });
+    const { game, state } = setup({}, { cleared: ["first-wings", "toolbox", "rain"], pollen: 0 });
     game.openCampaign();
     expect(game.info().level?.id).toBe("mini-boss");
     game.start();
@@ -868,12 +868,15 @@ describe("the campaign", () => {
     const { game } = setup(readOptions("?campaign=mini-boss"), { cleared: [], pollen: 50 });
     game.openCampaign();
     expect(game.info().level?.id).toBe("mini-boss");
-    expect(game.info().progress.cleared).toEqual(["first-wings", "toolbox"]);
+    expect(game.info().progress.cleared).toEqual(["first-wings", "toolbox", "rain"]);
     expect(readOptions("?campaign=moon")).not.toHaveProperty("campaign");
   });
 
   it("shows no level after the last level: start does nothing", () => {
-    const { game } = setup({}, { cleared: ["first-wings", "toolbox", "mini-boss"], pollen: 0 });
+    const { game } = setup(
+      {},
+      { cleared: ["first-wings", "toolbox", "rain", "mini-boss"], pollen: 0 },
+    );
     game.openCampaign();
     expect(game.info().level).toBeNull();
     game.start();
@@ -883,7 +886,7 @@ describe("the campaign", () => {
   it("after a lost level, plays the same level again, or goes to the map; the progress stays", async () => {
     const { game, state } = setup(
       { spots: 1 },
-      { cleared: ["first-wings", "toolbox"], pollen: 12 },
+      { cleared: ["first-wings", "toolbox", "rain"], pollen: 12 },
     );
     // Seven waits at the bottom and does not shoot: the mini boss hits him soon.
     game.setTimeFactor(30);
@@ -896,7 +899,10 @@ describe("the campaign", () => {
       { timeout: 15000 },
     );
     expect(game.info().result).toBeNull();
-    expect(game.info().progress).toEqual({ cleared: ["first-wings", "toolbox"], pollen: 12 });
+    expect(game.info().progress).toEqual({
+      cleared: ["first-wings", "toolbox", "rain"],
+      pollen: 12,
+    });
     game.again();
     expect(game.info().screen).toBe("playing");
     expect(game.info().level?.id).toBe("mini-boss");

@@ -63,14 +63,14 @@ it("says that the part is complete after its last level, and has no button that 
     />,
   );
   expect(screen.getByText("Tutorial complete! Chapter 1 comes soon.")).toBeVisible();
-  expect(screen.getByRole("radio", { name: "Level 3: Mini Boss (cleared)" })).toBeVisible();
+  expect(screen.getByRole("radio", { name: "Level 4: Mini Boss (cleared)" })).toBeVisible();
   expect(screen.queryByRole("button", { name: "Start" })).not.toBeInTheDocument();
 });
 
 it("says that a level is a boss fight", () => {
   render(
     <CampaignScreen
-      progress={{ cleared: ["first-wings", "toolbox"], pollen: 0 }}
+      progress={{ cleared: ["first-wings", "toolbox", "rain"], pollen: 0 }}
       level={levelOf("mini-boss")}
       sevenColor="red"
       onLevel={vi.fn()}

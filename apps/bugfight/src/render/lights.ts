@@ -23,24 +23,35 @@ export type Lights = {
   object: Group;
   /** Puts these lights in place of the lights before. */
   set: (lights: SceneLights) => void;
+  /** Makes all lights this part of their strength: less under clouds, more in the flash of a lightning. */
+  dim: (part: number) => void;
 };
 
 /** Makes the lights of the game. A change of the scene changes them. */
 export function createLights(first: SceneLights): Lights {
   const object = new Group();
   object.name = "lights";
+  /** Each light of the scene with its full strength. */
+  let full: { light: DirectionalLight | AmbientLight; strength: number }[] = [];
   const set = (lights: SceneLights) => {
     for (const old of object.children) {
       if (old instanceof DirectionalLight || old instanceof AmbientLight) old.dispose();
     }
     object.clear();
-    for (const beam of lights.beams) {
+    full = lights.beams.map((beam) => {
       const light = new DirectionalLight(beam.color, beam.strength);
       light.position.set(...beam.from);
-      object.add(light);
-    }
-    object.add(new AmbientLight(lights.around.color, lights.around.strength));
+      return { light, strength: beam.strength };
+    });
+    full.push({
+      light: new AmbientLight(lights.around.color, lights.around.strength),
+      strength: lights.around.strength,
+    });
+    for (const { light } of full) object.add(light);
+  };
+  const dim = (part: number) => {
+    for (const { light, strength } of full) light.intensity = strength * part;
   };
   set(first);
-  return { object, set };
+  return { object, set, dim };
 }

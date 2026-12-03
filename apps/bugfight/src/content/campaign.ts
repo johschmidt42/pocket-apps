@@ -12,7 +12,7 @@ import type { PrimaryWeapon, SpecialWeapon } from "./weapons.ts";
  */
 
 /** The ids of the levels. A new level gets a new id: the data file keeps the ids of the levels that the player won. */
-export const LEVEL_IDS = ["first-wings", "toolbox", "mini-boss"] as const;
+export const LEVEL_IDS = ["first-wings", "toolbox", "rain", "mini-boss"] as const;
 export type LevelId = (typeof LEVEL_IDS)[number];
 
 /** The ids of the parts of the campaign. */
@@ -45,8 +45,10 @@ export type LessonStep =
  *   has only his primary weapon: no gas and no special weapon (the first level of the tutorial).
  * - "lesson": a level with waves that teaches the controls: first its `steps`, then its waves. With `calm`, its ants
  *   do not spit.
+ * - "hazard": no enemies. For `seconds`, things fall from the top: Seven dodges them, and he shoots the big ones for
+ *   pollen. Today the only hazard is the shower of rain of the garden (`sim/rain.ts`).
  * - "boss": a boss fight.
- * The hazard level and the encounter come later (see CAMPAIGN.md).
+ * The encounter comes later (see CAMPAIGN.md).
  */
 export type CampaignLevel =
   | { id: LevelId; kind: "waves"; waves: EnemyChoice[][]; amount: number; onlyPrimary: boolean }
@@ -59,6 +61,7 @@ export type CampaignLevel =
       onlyPrimary: boolean;
       calm: boolean;
     }
+  | { id: LevelId; kind: "hazard"; seconds: number }
   | { id: LevelId; kind: "boss"; boss: BossChoice };
 
 /** A part of the campaign: its location and its levels. */
@@ -105,6 +108,9 @@ export const CAMPAIGN: CampaignPart[] = [
         onlyPrimary: false,
         calm: false,
       },
+      // The hazard level: a shower of rain (the user wanted it in the tutorial: the player meets each kind of level
+      // early).
+      { id: "rain", kind: "hazard", seconds: 35 },
       { id: "mini-boss", kind: "boss", boss: "bigcaterpillar" },
     ],
   },
@@ -178,7 +184,14 @@ export function progressAfterWin(
 
 /** True if Seven has only his primary weapon in the level: no gas and no special weapon. */
 export function onlyPrimaryIn(level: CampaignLevel): boolean {
-  return level.kind !== "boss" && level.onlyPrimary;
+  switch (level.kind) {
+    case "waves":
+    case "lesson":
+      return level.onlyPrimary;
+    case "hazard":
+    case "boss":
+      return false;
+  }
 }
 
 /** The waves of lists of choices of the enemies, with an amount. */
@@ -200,6 +213,8 @@ export function wavesOfLevel(level: CampaignLevel): Wave[] {
       const waves = choiceWaves(level.waves, level.amount);
       return level.calm ? waves.map(calmed) : waves;
     }
+    case "hazard":
+      return [{ rain: { seconds: level.seconds } }];
     case "boss":
       return [BOSS_WAVES[level.boss]];
   }

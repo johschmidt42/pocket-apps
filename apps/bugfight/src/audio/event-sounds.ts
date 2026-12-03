@@ -53,10 +53,11 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "flower-reached": "flowerGlow",
   "lesson-step": "lessonStep",
   "wave-cleared": "waveCleared",
+  lightning: "thunder",
 };
 
 /** The body of each kind of enemy that sounds other than an ant when a weapon hits it or when it dies. */
-type Body = "shell" | "soft" | "spider" | "paper" | "wasp" | "mosquito" | "light" | "sac";
+type Body = "shell" | "soft" | "spider" | "paper" | "wasp" | "mosquito" | "light" | "sac" | "water";
 
 const BODIES: Partial<Record<EnemyKindName, Body>> = {
   beetle: "shell",
@@ -67,6 +68,7 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   guard: "shell",
   stinkbug: "shell",
   aphid: "soft",
+  raindrop: "water",
   caterpillar: "soft",
   peacock: "soft",
   processionary: "soft",
@@ -94,6 +96,7 @@ const HITS: Record<Body, SoundName> = {
   mosquito: "hit",
   light: "hit",
   sac: "hitSquish",
+  water: "hitSquish",
 };
 
 /** The death of each body. An ant gets "enemyDied". */
@@ -107,6 +110,8 @@ const DEATHS: Record<Body, SoundName> = {
   mosquito: "deathMosquito",
   light: "deathFirefly",
   sac: "eggsacBurst",
+  // A big raindrop splashes.
+  water: "raindropSplash",
 };
 
 /** The sound of a hit on an enemy of this kind: a boss and the carriers of the queen have their own. */

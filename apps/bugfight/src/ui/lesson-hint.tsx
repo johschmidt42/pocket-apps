@@ -32,10 +32,11 @@ const KEYS: Record<Hint, ReactNode> = {
   ),
   spray: <MouseButton side="left" />,
   rocket: <MouseButton side="right" />,
+  rain: POLLEN,
 };
 
 /**
- * The hint of the step of a lesson of the tutorial (see `sim/lesson.ts`), at the top of the field under the way to the
+ * The hint of the step of a lesson of the tutorial, or of the start of the shower of rain (see `sim/lesson.ts`), at the top of the field under the way to the
  * goal: what Seven must do, in big letters, and its key under it. A new hint pops in.
  */
 export function LessonHint({ hint }: { hint: Hint }) {

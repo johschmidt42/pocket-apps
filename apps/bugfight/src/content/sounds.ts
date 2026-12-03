@@ -155,6 +155,9 @@ export const SOUND_NAMES = [
   "leafHit",
   "leafTorn",
   "leafCut",
+  "rainLoop",
+  "raindropSplash",
+  "thunder",
   "waveStart",
   "waveDone",
   "flowerGlow",
@@ -177,6 +180,7 @@ export const SOUND_NAMES = [
   "musicNight",
   "musicBoss",
   "musicBossRage",
+  "musicRain",
   // The places
   "ambGarden",
   "ambPond",
@@ -189,6 +193,7 @@ export const SOUND_NAMES = [
   "ambForest",
   "ambCave",
   "ambNight",
+  "ambRain",
   // The menus
   "uiClick",
   "uiChoice",
@@ -247,6 +252,35 @@ function loopFile(name: string, length: number, volume: number): Sound {
     variation: { pitch: 0, length: 0, volume: 0 },
     gap: length,
   };
+}
+
+/** The thunder comes this many seconds after the flash of the lightning. */
+const THUNDER_DELAY = 0.35;
+
+/** The same candidates, `seconds` later: each layer of each candidate starts later. */
+function later(candidates: Candidates, seconds: number): Candidates {
+  const delayed = (sound: Sound): Sound => ({
+    ...sound,
+    layers: sound.layers.map((layer) => ({ ...layer, start: layer.start + seconds })),
+  });
+  const result: Candidates = { a: delayed(candidates.a) };
+  for (const key of LATER_CANDIDATES) {
+    const sound = candidates[key];
+    if (sound !== undefined) result[key] = delayed(sound);
+  }
+  return result;
+}
+
+/**
+ * The takes of one prompt: A picks one of them at random for each play (a sound that the player hears often), and B to
+ * D are the takes one by one, so that the player can choose one in the sound lab.
+ */
+function randomAndTakes(
+  name: string,
+  volumes: readonly [number, ...number[]],
+  gap: number,
+): Candidates {
+  return { ...takes(name, volumes, gap), a: anyTake(name, volumes, gap) };
 }
 
 /** A sound that is one recording from `src/sounds/`. A loop file loops from `LOOP.start` to `LOOP.end`. */
@@ -767,6 +801,8 @@ export const SOUNDS = {
   musicCave: music("loop-musicCaveDark-1", 48.082, 0.3), // -34 integrated (darker: it should sound a little threatening)
   musicNight: music("loop-musicNightDark-1", 48.082, 0.23), // -34 integrated (darker: it should sound a little threatening)
   musicBoss: music("loop-musicBoss-2", 48.082, 0.2), // -32 integrated (the whole piece, not its loudest moment)
+  // The shower of rain: calm music, quiet under the rain (the user's wish).
+  musicRain: music("loop-musicRain-1", 48.082, 0.116), // -40 integrated
   // The boss music in the last phase of a boss: 6 % faster (and a little higher), as the fight gets hot.
   musicBossRage: { a: slower(music("loop-musicBoss-2", 48.082, 0.2).a, 1.06) }, // -32 integrated
   // The feedback of the game (group 2 of the list of the missing sounds).
@@ -794,8 +830,23 @@ export const SOUNDS = {
   ambForest: place("loop-ambForest-1", 13.5, 0.55), // -42 integrated
   ambCave: place("loop-ambCave-1", 13.5, 0.66), // -42 integrated
   ambNight: place("loop-ambNight-1", 13.5, 0.38), // -42 integrated
+  // The shower of rain: steady rain and a far thunder in place of the sound of the place (two takes).
+  ambRain: {
+    a: loopFile("loop-ambRain-1", 13.5, 0.34),
+    b: loopFile("loop-ambRain-2", 13.5, 0.26),
+  }, // -40 integrated: the rain is a little louder than the birds of the garden
   // The last two details: the wasps that get angry when their nest breaks, and the recoil of a bombardier beetle.
   waspsAngry: oneTake("waspsAngry-2", 0.35, 1.4), // -33
+  // The shower of rain: the patter while it rains (three loops of 2.4 s), and the splash of a big raindrop that bursts.
+  // A of the splash: each play picks one of the three takes; the rain falls for 35 s, and the player bursts many drops.
+  rainLoop: {
+    a: loopFile("loop-rainLoop-1", 2.4, 0.67),
+    b: loopFile("loop-rainLoop-2", 2.4, 0.67),
+    c: loopFile("loop-rainLoop-3", 2.4, 0.56),
+  }, // -37, a loop
+  raindropSplash: randomAndTakes("raindropSplash", [0.4, 0.46, 0.47], 0.15), // -33
+  // The thunder after a lightning. It comes a moment after the flash: the light is faster than the sound.
+  thunder: later(randomAndTakes("thunder", [0.55, 0.56, 0.54], 3), THUNDER_DELAY), // -29
   beetleRecoil: oneTake("beetleRecoil-2", 0.28, 0.7), // -36
 } satisfies Record<SoundName, Candidates>;
 

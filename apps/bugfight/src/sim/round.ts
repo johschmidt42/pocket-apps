@@ -1,3 +1,4 @@
+import { rainPart } from "./rain.ts";
 import { isLessonOver, lessonPart } from "./lesson.ts";
 import { createEnemies } from "./enemies.ts";
 import { firstAttacks } from "./enemy-kinds.ts";
@@ -36,6 +37,8 @@ export function roundProgress(state: GameState): number {
   if (state.over === "won") return 1;
   // A lesson is the first part of its round: its steps count as its first wave.
   if (state.lesson !== null && !isLessonOver(state.lesson)) return lessonPart(state.lesson) / count;
+  // A shower of rain counts its time: its drops are not a number of enemies.
+  if (state.wave.rain !== undefined) return (number - 1 + rainPart(state)) / count;
   if (breakTicks > 0) return number / count;
   const dead =
     startCount === 0 ? 0 : Math.min(Math.max(1 - state.enemies.length / startCount, 0), 1);

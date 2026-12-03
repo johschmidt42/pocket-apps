@@ -439,6 +439,24 @@ here as `antPatter-*` and `antScurry-*` for a later sound of ants that run.
 | `antPatter-*`  | 1.0     | play  | (library only)      | A small ant suddenly rushes forward, a quick busy patter of tiny legs on the ground                |
 | `antScurry-*`  | 1.0     | play  | (library only)      | A small frightened ant runs away fast, a hasty scurry of tiny legs that fades away                 |
 
+## Prompts of the weather of the shower of rain (2026-12-03)
+
+The player wanted a sound of rain for the whole level. It replaces the sound of the place, as a place does: end A and
+`make-loop.py` as in "Prompts of the rare details and of the places" (16 s, two takes, loops of 13.5 s).
+
+| Files       | Seconds | End | Game                          | Prompt                                                                                                                                     |
+| ----------- | ------- | --- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ambRain-*` | 16      | A   | `loop-ambRain-1`, `-2` (A, B) | A garden in a summer shower of rain, steady soft rain falls on leaves and grass, gentle patter, a soft rumble of distant thunder, no birds |
+
+The player wanted calm music in place of the fight music, and the weather of a storm: a thunder after each lightning.
+The music is as the other music (ElevenLabs Music, 60 s, two takes; the game uses the take with the smaller loudness
+range). The thunder is as the takes of end P (3.5 s, three takes; the game picks one at random for each lightning).
+
+| Files         | Seconds | End | Game               | Prompt                                                                                                                                                                                                                                                                            |
+| ------------- | ------- | --- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `musicRain-*` | 60      | —   | `loop-musicRain-1` | Calm gentle music for a rain shower in a hand-drawn cartoon game about a brave little ladybug in a garden, soft piano and light pizzicato strings like falling drops, a warm cello, soft celesta, a little mysterious but cozy, slow steady tempo, quiet, instrumental, no vocals |
+| `thunder-*`   | 3.5     | P   | 1…3                | A clap of thunder in a summer storm, a sharp crack and a long deep rolling rumble that fades, no rain                                                                                                                                                                             |
+
 ## The wingbeat of the insects (2026-12-03)
 
 The frequency of the wingbeat is the tone of the buzz of an insect. Values from the research:

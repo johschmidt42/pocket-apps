@@ -305,9 +305,14 @@ const ENGLISH = {
     ambForest: "Forest floor",
     ambCave: "Cave",
     ambNight: "Garden at night",
+    ambRain: "Shower of rain",
     musicBossRage: "Boss music, last phase",
     waspsAngry: "Wasps angry",
     beetleRecoil: "Recoil",
+    rainLoop: "Rain",
+    raindropSplash: "Raindrop splash",
+    thunder: "Thunder",
+    musicRain: "Music: Shower of rain",
   } satisfies Record<SoundName, string>,
   /** When each sound plays in the game. */
   soundWhen: {
@@ -471,9 +476,16 @@ const ENGLISH = {
     ambForest: "The sound of the forest floor, while the game runs there.",
     ambCave: "The sound of the cave, while the game runs there.",
     ambNight: "The sound of the garden at night, while the game runs there.",
+    ambRain:
+      "Steady rain and a far thunder, in place of the sound of the place, in the shower of rain.",
     musicBossRage: "The boss music in the last phase of a boss: a little faster.",
     waspsAngry: "The wasps get angry because their nest broke.",
     beetleRecoil: "A bombardier beetle or a mortar beetle is pushed back by its shot.",
+    rainLoop: "The patter of the shower of rain, while it rains.",
+    raindropSplash: "A big raindrop bursts.",
+    thunder: "The thunder after a lightning in the shower of rain.",
+    musicRain:
+      "The calm music of the shower of rain, quiet under the rain. In the pause it is quieter.",
   } satisfies Record<SoundName, string>,
   /** Where a candidate comes from: code (see `synth.ts`) or a recording. */
   soundCode: "From code",
@@ -509,6 +521,7 @@ const ENGLISH = {
     scarab: "Scarab",
     ant: "Flying Ant",
     aphid: "Aphid",
+    raindrop: "Raindrop",
     carpenter: "Carpenter Ant",
     fireant: "Fire Ant",
     leafcutter: "Leafcutter Ant",
@@ -574,6 +587,8 @@ const ENGLISH = {
       "Its shining green shell is a mirror: the beam of the burning glass glances off it. Under it, watch out: it folds its wings and drops like a stone.",
     aphid:
       "A winged aphid: soft, green and scared. It does nothing. Ladybugs eat aphids: one stone, and it drops a grain of pollen.",
+    raindrop:
+      "A giant drop of a shower of rain. It falls slowly, and a hit costs a spot. Three stones burst it, and it drops pollen. The small drops fall fast: dodge them.",
     guard:
       "A flying ant in armor: most of each hit glances off. It curls up into a ball, glints, and bounces through the field. As a ball nothing hurts it. Then it is dazed: shoot it now.",
     bombardier: "Turns its back to Seven and shoots a fan of three hot drops, with a bang.",
@@ -607,6 +622,7 @@ const ENGLISH = {
   /** The name of each motion of the figures. */
   motionNames: names({
     hover: "Hover",
+    fall: "Fall",
     idle: "Ready",
     wave: "Wave",
     work: "Sew",
@@ -702,6 +718,7 @@ const ENGLISH = {
   levelNames: {
     "first-wings": "First Wings",
     toolbox: "The Toolbox",
+    rain: "Shower of Rain",
     "mini-boss": "Mini Boss",
   } satisfies Record<LevelId, string>,
   /** Under the name of a boss fight on the map. The other levels show only their name: their waves are inside. */
@@ -718,6 +735,7 @@ const ENGLISH = {
     gas: "Take the gas",
     spray: "Fly close and spray the swarm",
     rocket: "Fire a chestnut rocket",
+    rain: "Dodge the drops, burst the big ones",
   } satisfies Record<LessonHint, string>,
   lessonKeys: {
     fly: "Mouse or WASD",
@@ -728,6 +746,7 @@ const ENGLISH = {
     gas: "Key 2 or the mouse wheel",
     spray: "Left mouse button or Space",
     rocket: "Right mouse button or F",
+    rain: "Big drops give pollen",
   } satisfies Record<LessonHint, string>,
   /** The lines under the jar of pollen after a won level (the bonus and the pollen of Seven), for a screen reader. */
   pollenSummary: "Your pollen",
@@ -1043,9 +1062,14 @@ const GERMAN: Texts = {
     ambForest: "Waldboden",
     ambCave: "Höhle",
     ambNight: "Gartennacht",
+    ambRain: "Regenschauer",
     musicBossRage: "Boss-Musik, letzte Phase",
     waspsAngry: "Wespen wütend",
     beetleRecoil: "Rückstoß",
+    rainLoop: "Regen",
+    raindropSplash: "Platschender Tropfen",
+    thunder: "Donner",
+    musicRain: "Musik: Regenschauer",
   },
   soundWhen: {
     spit: "Seven schießt einen Kirschkern. Höhere Feuerkraft klingt tiefer und lauter.",
@@ -1209,9 +1233,16 @@ const GERMAN: Texts = {
     ambForest: "Der Klang des Waldbodens, solange das Spiel dort läuft.",
     ambCave: "Der Klang der Höhle, solange das Spiel dort läuft.",
     ambNight: "Der Klang des Gartens bei Nacht, solange das Spiel dort läuft.",
+    ambRain:
+      "Gleichmäßiger Regen und ein ferner Donner, im Regenschauer statt des Klangs des Ortes.",
     musicBossRage: "Die Boss-Musik in der letzten Phase eines Bosses: etwas schneller.",
     waspsAngry: "Die Wespen werden wütend, weil ihr Nest zerbrochen ist.",
     beetleRecoil: "Ein Bombardierkäfer oder ein Mörserkäfer wird von seinem Schuss zurückgestoßen.",
+    rainLoop: "Das Prasseln des Regenschauers, solange es regnet.",
+    raindropSplash: "Ein großer Regentropfen platzt.",
+    thunder: "Der Donner nach einem Blitz im Regenschauer.",
+    musicRain:
+      "Die ruhige Musik des Regenschauers, leise unter dem Regen. In der Pause ist sie leiser.",
   },
   soundCode: "Aus Code",
   soundRecording: "Aufnahme",
@@ -1242,6 +1273,7 @@ const GERMAN: Texts = {
     scarab: "Skarabäus",
     ant: "Flugameise",
     aphid: "Blattlaus",
+    raindrop: "Regentropfen",
     carpenter: "Rossameise",
     fireant: "Feuerameise",
     leafcutter: "Blattschneiderameise",
@@ -1307,6 +1339,8 @@ const GERMAN: Texts = {
       "Sein glänzender grüner Panzer ist ein Spiegel: Der Strahl des Brennglases prallt ab. Pass auf, wenn du unter ihm bist: Er klappt die Flügel zu und fällt wie ein Stein.",
     aphid:
       "Eine geflügelte Blattlaus: weich, grün und ängstlich. Sie tut nichts. Marienkäfer fressen Blattläuse: ein Kern, und sie lässt ein Pollenkorn fallen.",
+    raindrop:
+      "Ein Riesentropfen aus einem Regenschauer. Er fällt langsam, und ein Treffer kostet einen Punkt. Drei Kerne lassen ihn platzen, und er lässt Pollen fallen. Die kleinen Tropfen fallen schnell: weich ihnen aus.",
     guard:
       "Eine Flugameise mit Panzer: Die meisten Treffer prallen ab. Sie rollt sich zur Kugel ein, blitzt auf und prallt durch das Feld. Als Kugel ist sie unverwundbar. Danach ist sie benommen: Jetzt schieß.",
     bombardier:
@@ -1340,6 +1374,7 @@ const GERMAN: Texts = {
   },
   motionNames: {
     hover: "Schweben",
+    fall: "Fallen",
     idle: "Bereit",
     wave: "Winken",
     work: "Nähen",
@@ -1430,6 +1465,7 @@ const GERMAN: Texts = {
   levelNames: {
     "first-wings": "Erste Flügel",
     toolbox: "Werkzeugkiste",
+    rain: "Regenschauer",
     "mini-boss": "Mini-Boss",
   },
   bossLevel: "Bosskampf",
@@ -1444,6 +1480,7 @@ const GERMAN: Texts = {
     gas: "Nimm das Gas",
     spray: "Flieg nah ran und sprüh den Schwarm ein",
     rocket: "Feuer eine Kastanienrakete ab",
+    rain: "Weich den Tropfen aus, schieß die großen ab",
   },
   lessonKeys: {
     fly: "Maus oder WASD",
@@ -1454,6 +1491,7 @@ const GERMAN: Texts = {
     gas: "Taste 2 oder das Mausrad",
     spray: "Linke Maustaste oder Leertaste",
     rocket: "Rechte Maustaste oder F",
+    rain: "Große Tropfen geben Pollen",
   },
   pollenJar: (pollen, dropped) => `Pollen gesammelt: ${String(pollen)} von ${String(dropped)}`,
   levels: "Level",

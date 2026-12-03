@@ -71,8 +71,10 @@ export function LevelProgress({ progress, color }: { progress: number; color: Se
         width={TRACK * progress}
         height="6"
         rx="3"
+        // No transition: the progress of a shower of rain changes in each picture, and a transition that starts again
+        // in each picture never reaches its end (the track stayed behind Seven).
         fill="#ffcf3a"
-        className="transition-[width] duration-300"
+        data-testid="track-fill"
       />
       {/* The goal: a flower at the end of the way. When Seven reaches it, it pops with a turn, a ring of golden light
           grows out of it, and sparks fly. */}
@@ -123,14 +125,7 @@ export function LevelProgress({ progress, color }: { progress: number; color: Se
         </g>
       </g>
       {/* The small Seven flies along the way. */}
-      <svg
-        x={end - 16}
-        y="4"
-        width="32"
-        height="32"
-        viewBox="0 0 40 40"
-        className="transition-[x] duration-300"
-      >
+      <svg x={end - 16} y="4" width="32" height="32" viewBox="0 0 40 40" data-testid="track-seven">
         <g transform="rotate(90 20 20)">{SEVEN_COLOR_ICONS[color]}</g>
       </svg>
     </svg>

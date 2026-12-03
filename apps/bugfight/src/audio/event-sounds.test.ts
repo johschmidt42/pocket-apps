@@ -31,6 +31,7 @@ describe("the sound of an event", () => {
     expect(death("anopheles")).toBe("deathMosquito");
     expect(death("glowworm")).toBe("deathFirefly");
     expect(death("bigcaterpillar")).toBe("bossDying");
+    expect(death("raindrop")).toBe("raindropSplash");
   });
 
   it("gives the sparks on the carriers of the queen their hit, and the other events their sound", () => {
@@ -41,5 +42,6 @@ describe("the sound of an event", () => {
     // The tutorial has its own sounds for a flower and for a step of a lesson.
     expect(soundFor({ type: "flower-reached", x: 0, y: 0 })).toBe("flowerGlow");
     expect(soundFor({ type: "lesson-step" })).toBe("lessonStep");
+    expect(soundFor({ type: "lightning" })).toBe("thunder");
   });
 });

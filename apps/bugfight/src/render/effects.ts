@@ -784,6 +784,7 @@ export function createEffects(seed: number): Effects {
           case "acid-drip":
           case "frass-drop":
           case "leaf-cut":
+          case "lightning": // The weather view draws the flash of a lightning.
             break;
           // All cries of a boss look the same (the user's wish): its roar, its cry of rage and its call.
           case "boss-roar":

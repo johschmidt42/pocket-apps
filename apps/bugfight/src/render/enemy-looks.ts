@@ -1,4 +1,5 @@
 import { aphid } from "../models/aphid.ts";
+import { raindrop } from "../models/raindrop.ts";
 import { Color } from "three";
 import { NEST, type EnemyKindName } from "../content/enemies.ts";
 import { ant } from "../models/ant.ts";
@@ -819,6 +820,24 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       ...SPLINTERS,
       count: 10,
       colors: [new Color("#9ad45a"), new Color("#c9ec8f"), new Color("#6fae3a")],
+    },
+  },
+  raindrop: {
+    figure: raindrop,
+    motion: byState({ falling: "fall" }),
+    attackMotions: [],
+    input: null,
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    // A splash of water: many small drops that fly wide and fall.
+    splinters: {
+      ...SPLINTERS,
+      count: 16,
+      colors: [new Color("#4fa9ec"), new Color("#9fd8ff"), new Color("#e8f6ff")],
+      size: 5,
+      fastest: 480,
+      fall: 900,
     },
   },
 };

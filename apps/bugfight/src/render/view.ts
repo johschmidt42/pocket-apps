@@ -19,6 +19,8 @@ import { createEnemiesView } from "./enemies-view.ts";
 import { createGalleryView, type GalleryShot } from "./gallery-view.ts";
 import { createGasView } from "./gas-view.ts";
 import { createLights } from "./lights.ts";
+import { createWeatherView } from "./weather-view.ts";
+import { cloudsOf } from "../sim/rain.ts";
 import { createPlayerView } from "./player-view.ts";
 import { createLootView } from "./loot-view.ts";
 import { createSeedsView } from "./seeds-view.ts";
@@ -140,6 +142,7 @@ const SCENE_ORDER = [
   "fluffs",
   "effects",
   "player",
+  "weather",
   "debug",
 ] as const;
 
@@ -186,6 +189,7 @@ const UPDATE_ORDER = allLayers([
   "gallery",
   "armory",
   "effects",
+  "weather",
   "debug",
 ]);
 
@@ -197,6 +201,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   /** The pace of the flight, from 0 to 1: the flight stops in the arena of a boss. */
   let pace = 1;
   const lights = createLights(background.lights);
+  const weather = createWeatherView();
   const effects = createEffects(COSMETIC_SEED + 1);
   const gas = createGasView();
   const beam = createBeamView();
@@ -438,6 +443,17 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: effects.reset,
       dispose: effects.dispose,
+    },
+    weather: {
+      object: weather.object,
+      update: (state, moment) => {
+        weather.update(cloudsOf(state), moment.events, moment.seconds);
+        lights.dim(weather.figureLight());
+      },
+      reset: () => {
+        weather.reset();
+      },
+      dispose: weather.dispose,
     },
     debug: {
       object: debug.object,

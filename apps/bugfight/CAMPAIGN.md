@@ -34,7 +34,7 @@ We build it in this order (the user agreed on 2026-12-03):
 1. The frame of the campaign (built in 31.0, see below).
 2. The kind of level "lesson", and the two lessons of the tutorial ("First Wings" and "The Toolbox").
 3. The encounter. Until the painted pictures come, it shows the figure of the mentor in 3D.
-4. The hazard level, with the rain.
+4. The hazard level, with the rain (built in 42.0, see "The shower of rain" below). The user skipped the encounter for now.
 5. Chapter 1: its waves, its hazard level (a tunnel caves in), the workshop.
 
 **Chapter 1** is the ant nest. Its boss is the queen of the ants (the user decided both). The scene of the ant nest is in the game since version 24.0. Chapter 1 has 5 levels and 2 encounters:
@@ -121,7 +121,7 @@ Notes for when we build it:
 The parts that each kind of level needs. The lesson, the hazard level and the encounter come into this frame later.
 
 - **The title** has three buttons: "Campaign" ("Kampagne", the main button: the Enter key does the same), "Free Play" ("Freies Spiel", the setup of each game, as before) and "Settings". The free play stays: it has all enemies, bosses and locations (the answer to the open question).
-- **The levels** are in `src/content/campaign.ts`: the parts of the campaign (today the tutorial), each with its location and its levels in their order. A level has an id, its kind and its content. Today the tutorial has the lessons "First Wings" and "The Toolbox" (see "The lesson" below) and the mini boss. The encounter comes in step 3, the rain in step 4.
+- **The levels** are in `src/content/campaign.ts`: the parts of the campaign (today the tutorial), each with its location and its levels in their order. A level has an id, its kind and its content. Today the tutorial has the lessons "First Wings" and "The Toolbox" (see "The lesson" below), the shower of rain (see "Hazard levels" below) and the mini boss. The encounter comes later.
 - **The map** (`ui/campaign-screen.tsx`, a first form; the map with the growing path comes later): the name of the part, a path of the levels that the player won (with a check) and of the next level, where a small Seven waits. After them, one level in the fog with a question mark: more comes, but the player does not see where the path goes. A click on a won level chooses it again. Under the path: the name of the chosen level (and "Boss fight" under a boss fight), the pollen of Seven and "Start". The map does not say that a level has waves: the waves are only inside the game (the user's wish). After the last level, the map says "Tutorial complete! Chapter 1 comes soon." The scene of the part is behind the map.
 - **A level of the campaign** plays as a game of the free play, with these differences: the weapons are the defaults ("Kernspucker" and the chestnut rocket, until the workshop), the toughness and the pollen are normal, and no enemy drops a weapon capsule (`upgrades: 0`). The fire power stays at level 1. A boss drops no capsule either.
 - **The way to the goal:** a level with waves shows no "Wave 2 / 5". A bar at the top shows the way to the goal: a golden track that fills, a small Seven that flies along it, and a flower at its end (`ui/level-progress.tsx`). It counts the waves that are over and the part of the dead enemies of this wave (`roundProgress()` in `sim/round.ts`). It never goes back: enemies that come later in a wave (for example spiderlings) do not move it back. A boss fight has the bar of the boss instead. In the first level ("First Wings"), Seven has only the "Kernspucker": no gas and no special weapon (`onlyPrimary`), and the cockpit does not show them. They come in "The Toolbox".
@@ -168,6 +168,22 @@ Rules of a hazard level:
 - It ends after a fixed time.
 - A hit costs one spot, as the hit of an enemy does.
 - Some things break when Seven shoots them, for example a large drop. They can drop pollen.
+
+### The shower of rain (built in version 42.0)
+
+The hazard level of the tutorial: "Shower of Rain" ("Regenschauer"), the third level, before the mini boss. The level is `{ kind: "hazard", seconds: 35 }` in `src/content/campaign.ts`. Its one wave has the group `rain` and no enemies at its start. The numbers are in `RAIN` and `RAINDROP` in `src/content/enemies.ts`, the logic is in `src/sim/rain.ts`.
+
+- **The weather** (the user's idea): the clouds come, and in 4.5 seconds the garden slowly gets darker (a dark blue shade over the background; the figures get less light too, but stay clear). From 2 seconds, the birds of the garden fade, and the sound of the rain comes slowly. At 5 seconds, the first drops fall. While it rains, a lightning flashes from time to time: the first after 8 seconds, then each 5 to 10 seconds, but not in the last 2 seconds of the rain. The flash lights up the whole picture twice, and the thunder follows 0.35 seconds later. After the rain, the sun comes out in 4 seconds: the garden gets bright, the rain fades, and the birds sing again. Then the level is won. The clouds and the sound of the rain are `cloudsOf()` and `rainSoundOf()` in `src/sim/rain.ts`, the picture is `src/render/weather-view.ts`.
+- **The start:** the hint "Dodge the drops, burst the big ones" and "Big drops give pollen" shows for 6 seconds, in the place of the hint of a lesson.
+- **Small drops** fall fast and straight down from the top edge. Seven cannot shoot them: they are drops, as the shots of the enemies, and a stone flies through them. A hit costs one spot. The view draws them as blue raindrops, not as pink shots: no enemy shoots. Each fifth drop falls near Seven: he must move.
+- **Big drops** ("Raindrop", "Regentropfen") are a kind of enemy: they fall slowly and sway a little. A touch costs one spot. Three stones burst one (a splash of blue splinters), and it always drops 2 grains of pollen, and never a capsule. A big drop under the bottom edge is gone with no splash.
+- **The rain gets denser:** at the start, a small drop each 0.3 seconds and a big drop each 3.2 seconds; at the end, each 0.12 and 1.6 seconds. In the second half, 15 % more drops fall (the user's wish).
+- **The weapons:** Seven has all his weapons, as in "The Toolbox".
+- **The end:** the rain stops after 35 seconds, and the level ends 4 seconds later, when the sun is out. The last big drop comes early enough to leave the field when the rain stops. The way to the goal counts the whole time.
+- **The bot** shoots the big drops in the upper half of the field and gets out from under them in the lower half. In 10 games, the bot won each one and lost 1 to 3 of its 7 spots.
+- **The music:** calm music of its own, quiet under the rain (`musicRain`, the user's wish: the fight music was too much here).
+- **The sounds:** in place of the birds of the garden, steady rain and a far thunder (`ambRain`, a loop of 13.5 s, as the sound of a place), a steady patter (`rainLoop`, a loop of 2.4 s), both while it rains, the thunder after each lightning (`thunder`, each play one of three takes), and a wet splash when a big drop bursts (`raindropSplash`, each play one of three takes). All of them come from ElevenLabs (see `sound-library/README.md`).
+- **The look of the small drops:** a small blue teardrop with a dark rim, a white shine and a faint streak over it. It looks 25 % larger than its hit area.
 
 ## Numbers
 
