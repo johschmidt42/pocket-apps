@@ -304,6 +304,16 @@ A: "calm natural ambience, quiet background sound, no music, no voices, seamless
 | `ambCave-*`         | 16      | A   | loop-ambCave-1       | A cave under rocks, slow water drops with a soft echo, a deep quiet hum of the earth                   |
 | `ambNight-*`        | 16      | A   | loop-ambNight-1      | A garden at night, crickets chirp, a soft wind, an owl far away                                        |
 
+## Prompts of the shower of rain (2026-12-03)
+
+For the hazard level "Regenschauer" in the tutorial. The loops are `make-loop.py --length 2.4`. The level wires them in
+`content/sounds.ts` (`rainLoop`, `raindropSplash`).
+
+| Files              | Seconds | End | Game                | Prompt                                                                                                           |
+| ------------------ | ------- | --- | ------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `rainLoop-*`       | 3.0     | L   | `loop-rainLoop-1…3` | A shower of big rain drops falls on leaves and grass in a garden, a soft steady patter of many drops, continuous |
+| `raindropSplash-*` | 0.6     | P   | 1…3                 | A giant raindrop bursts into a splash of water, a short wet cartoon splash pop                                   |
+
 ## The wingbeat of the insects (2026-12-03)
 
 The frequency of the wingbeat is the tone of the buzz of an insect. Values from the research:
