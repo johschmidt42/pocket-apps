@@ -124,6 +124,15 @@ export const CAMPAIGN_WEAPONS: { primary: PrimaryWeapon; special: SpecialWeapon 
 /** The progress at the start: no level won, and no pollen. The data file keeps the progress (`schema.ts`). */
 export const NEW_PROGRESS: CampaignProgress = { cleared: [], pollen: 0 };
 
+/** The progress of a player who won all levels before this level, with no pollen: for tests of a later level. */
+export function progressBefore(id: LevelId): CampaignProgress {
+  const index = CAMPAIGN_LEVELS.findIndex(({ level }) => level.id === id);
+  return {
+    cleared: CAMPAIGN_LEVELS.slice(0, Math.max(index, 0)).map(({ level }) => level.id),
+    pollen: 0,
+  };
+}
+
 /** The next level to play: the first level that the player has not won. Null after the last level. */
 export function nextLevel(progress: CampaignProgress): CampaignLevel | null {
   return CAMPAIGN_LEVELS.find(({ level }) => !progress.cleared.includes(level.id))?.level ?? null;

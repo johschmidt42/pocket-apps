@@ -10,6 +10,7 @@ import {
   openLevels,
   partOf,
   progressAfterWin,
+  progressBefore,
   wavesOfLevel,
   type CampaignLevel,
 } from "./campaign.ts";
@@ -59,6 +60,11 @@ describe("the campaign", () => {
     expect(lesson.steps.map((step) => step.kind)).toEqual(["spray", "rocket"]);
     expect(lesson.calm).toBe(false);
     expect(onlyPrimaryIn(lesson)).toBe(false);
+  });
+
+  it("gives the progress before a level: all levels before it are won", () => {
+    expect(progressBefore("mini-boss")).toEqual({ cleared: ["first-wings", "toolbox"], pollen: 0 });
+    expect(progressBefore("first-wings")).toEqual(NEW_PROGRESS);
   });
 
   it("has each id one time", () => {

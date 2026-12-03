@@ -831,6 +831,14 @@ describe("the campaign", () => {
     expect(game.info().hud.progress).toBeNull();
   });
 
+  it("starts the campaign at the level of the address option: the levels before it count as won", () => {
+    const { game } = setup(readOptions("?campaign=mini-boss"), { cleared: [], pollen: 50 });
+    game.openCampaign();
+    expect(game.info().level?.id).toBe("mini-boss");
+    expect(game.info().progress.cleared).toEqual(["first-wings", "toolbox"]);
+    expect(readOptions("?campaign=moon")).not.toHaveProperty("campaign");
+  });
+
   it("shows no level after the last level: start does nothing", () => {
     const { game } = setup({}, { cleared: ["first-wings", "toolbox", "mini-boss"], pollen: 0 });
     game.openCampaign();

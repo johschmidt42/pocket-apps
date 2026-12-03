@@ -9,6 +9,9 @@ import {
   openLevels,
   partOf,
   progressAfterWin,
+  progressBefore,
+  LEVEL_IDS,
+  type LevelId,
   shownLevel,
   wavesOfLevel,
   type CampaignLevel,
@@ -291,6 +294,8 @@ export type GameOptions = {
   enemies?: EnemyChoice;
   /** A boss fight at the start, in place of the enemies. */
   boss?: BossChoice;
+  /** The campaign starts at this level: all levels before it count as won. For tests of a later level. */
+  campaign?: LevelId;
   /** The scene at the start. */
   scene?: SceneName;
   /** The special weapon at the start: the chestnut rocket or the silk bomb. */
@@ -333,7 +338,7 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
  * Reads the options from the address: `?debug`, `?hit`, `?level=5`, `?weapon=spray`, `?spots=1`, `?rows=1`, `?bot`,
  * `?enemies=mosquitoes`, `?boss=bigcaterpillar` (or another name in `BOSS_CHOICES`), `?scene=pond` (or another name in `SCENES`), `?special=silk` (or `rocket`),
  * `?formation=ring` (or another name in `BLOCK_FORMATIONS`), `?entry=loop` (or another name in `BLOCK_ENTRIES`),
- * `?flights=2`.
+ * `?flights=2`, `?campaign=mini-boss` (or another id in `LEVEL_IDS`).
  */
 export function readOptions(search: string): GameOptions {
   const query = new URLSearchParams(search);
@@ -354,6 +359,8 @@ export function readOptions(search: string): GameOptions {
   if (enemies !== null && isOneOf(ENEMY_CHOICES, enemies)) options.enemies = enemies;
   const boss = query.get("boss");
   if (boss !== null && isOneOf(BOSS_CHOICES, boss)) options.boss = boss;
+  const campaign = query.get("campaign");
+  if (campaign !== null && isOneOf(LEVEL_IDS, campaign)) options.campaign = campaign;
   const scene = query.get("scene");
   if (scene !== null && isOneOf(SCENES, scene)) options.scene = scene;
   const special = query.get("special");
@@ -414,7 +421,7 @@ export function createGame(
       : (saved?.primary ?? DEFAULT_PRIMARY);
   let special: SpecialWeapon = options.special ?? saved?.special ?? DEFAULT_SPECIAL;
   let mode: Mode = "free";
-  let progress = savedProgress;
+  let progress = options.campaign === undefined ? savedProgress : progressBefore(options.campaign);
   /** The level of the campaign that the map shows: at first the next level. */
   let level: CampaignLevel | null = nextLevel(progress);
   let result: LevelResult | null = null;
