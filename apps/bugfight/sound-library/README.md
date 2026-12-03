@@ -34,7 +34,8 @@ folder (`apps/bugfight/sound-library/`). `make-loop.py` is in this folder, the o
 - Two requests at the same time. A third request gets the error 429 `concurrent_limit_exceeded`. The scripts run at
   most two.
 - Sound effects cost credits: about 9 credits for a short sound, 40,000 credits a month.
-- Music has its own quota: 33 minutes a month. One piece of 60 s costs 1 minute.
+- Music costs the same credits: about 830 credits for one piece of 60 s (measured on 2026-12-03). 24 pieces used
+  half of a month. Make music only when it is needed, and check the credits first.
 - The quota starts again each month. To see the credits that are left: `GET https://api.elevenlabs.io/v1/user/subscription`
   with the header `xi-api-key`.
 
@@ -333,8 +334,8 @@ end of a boss. E: "epic cinematic video game sound effect, huge and powerful, cl
 
 ## Music (2026-12-03)
 
-ElevenLabs Music (`POST /v1/music`, 60 s, `music_length_ms: 60000`) made two takes of each piece. Music has its own
-quota in the plan (33 minutes a month); it does not use the credits of the sound effects. The game uses the take with
+ElevenLabs Music (`POST /v1/music`, 60 s, `music_length_ms: 60000`) made two takes of each piece. Music uses the
+same credits as the sound effects: about 830 credits for a piece of 60 s. The game uses the take with
 the smaller loudness range (ebur128 LRA): it is steadier under the sounds. `make-loop.py --start 4 --end 6 --fade 2
 --length 0 --bitrate 64k` cuts the intro and the ending, crossfades the end into the start over 2 s, and writes mono MP3
 at 64 kbit/s (about 380 KB for 48 s).
