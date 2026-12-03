@@ -8,6 +8,7 @@ import {
   type LobedLeaf,
 } from "./autumn-shapes.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
+import { butterflies, type Fliers } from "./fliers.ts";
 import { DAY_LIGHTS } from "./lights.ts";
 import { DAY_DUST, type SceneArt } from "./scene-art.ts";
 import { loneSpiders, workersOn, type Workers } from "./workers.ts";
@@ -76,6 +77,24 @@ const AUTUMN_TILE = 1600;
 /** The earth and the litter need the same shade and light. They get them from the same seed. */
 const LIGHT_SEED = 2711;
 const SPIDER_SEED = 2729;
+const BUTTERFLY_SEED = 2741;
+
+/**
+ * Two red admirals that fly over the fallen leaves at the two sides, slowly, with long glides. In autumn, a red admiral
+ * drinks from fallen fruit and flies south. Its rust band is muted: no bright red.
+ */
+function fliersOf(): Fliers {
+  return {
+    speed: EARTH_SPEED,
+    tile: AUTUMN_TILE,
+    light: { kind: "sun" },
+    lift: 0.12,
+    fliers: butterflies(cosmeticRandom(BUTTERFLY_SEED), "red-admiral", [
+      { center: { x: 330, y: 500 }, reach: 220, pair: false },
+      { center: { x: WIDTH - 330, y: 1300 }, reach: 220, pair: false },
+    ]),
+  };
+}
 
 /** The shade of the trees and the light of the sun, the same on the earth and on the litter. */
 function lightOf(): HTMLCanvasElement {
@@ -750,7 +769,7 @@ export const AUTUMN_ART: SceneArt = {
   ground: { paint: paintEarth, speed: EARTH_SPEED },
   plants: { paint: paintLitter, speed: EARTH_SPEED },
   workers: workersOf,
-  fliers: null,
+  fliers: fliersOf,
   near: paintTwigs,
   blur: paintFallingLeaves,
   haze: new Color(0.075, 0.03, 0.016),

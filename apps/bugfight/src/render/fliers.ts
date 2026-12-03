@@ -134,7 +134,7 @@ export const FLIER_TONES: Record<FlierLook, Tone> = {
   // A speckled wood: a dull dark brown.
   "speckled-wood": { hue: 30, saturation: 22, lightness: 28 },
   // A red admiral: a brown black.
-  "red-admiral": { hue: 20, saturation: 12, lightness: 16 },
+  "red-admiral": { hue: 20, saturation: 12, lightness: 20 },
   // A bumblebee: a dark brown black, round and fuzzy. Not black and yellow as a wasp.
   bumblebee: { hue: 28, saturation: 14, lightness: 15 },
   // A house fly: a dull gray.
@@ -154,8 +154,8 @@ export const FLIER_MARKS: Record<FlierLook, Tone[]> = {
   "speckled-wood": [{ hue: 44, saturation: 24, lightness: 56 }],
   // A muted rust band (no bright red), and pale gray spots at the tips.
   "red-admiral": [
-    { hue: 14, saturation: 34, lightness: 36 },
-    { hue: 40, saturation: 6, lightness: 58 },
+    { hue: 14, saturation: 34, lightness: 42 },
+    { hue: 40, saturation: 6, lightness: 60 },
   ],
   // A muted ochre band (not golden) and a buff tail.
   bumblebee: [
