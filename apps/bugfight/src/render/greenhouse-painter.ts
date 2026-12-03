@@ -68,6 +68,9 @@ import { workersOn, type Workers } from "./workers.ts";
 
 /** The color of all shade: a very dark green. */
 const SHADE = hsl(150, 40, 3);
+/** The direction of the sun from the middle of a thing (the top left of the field), and of its shade. */
+const SUN_SIDE = -0.75 * Math.PI;
+const SHADE_SIDE = 0.25 * Math.PI;
 /** The dark gaps between the boards, and the color under the gravel. */
 const GAP = hsl(160, 14, 6);
 /** The beds of soil at the two sides of the path: their outer and their inner edge, as distances from the wall. */
@@ -435,8 +438,11 @@ function paintSlat(
     context.lineTo(left + 1, top + 1);
     context.lineTo(left + width - 1, top + 1);
   });
-  stroke(context, hsl(30, 30, 5, 0.8), 1.2, () => {
-    context.rect(left, top, width, height);
+  // The dark edge at the bottom right, where the slat meets the next slat: no dark line all around.
+  stroke(context, hsl(30, 30, 5, 0.7), 1.4, () => {
+    context.moveTo(left + width, top);
+    context.lineTo(left + width, top + height);
+    context.lineTo(left, top + height);
   });
 }
 
@@ -488,8 +494,9 @@ function paintPot(context: CanvasRenderingContext2D, random: () => number, radiu
       context.arc(0, 0, radius - rim / 2, start, start + between(random, 1, 2.2));
     });
   }
-  stroke(context, hsl(14, 30, 8, 0.7), 1.4, () => {
-    traceOval(context, middle, radius, radius, 0, 0);
+  // The outer side of the rim in shade at the bottom right: no dark line all around.
+  stroke(context, hsl(14, 30, 8, 0.6), 1.6, () => {
+    context.arc(0, 0, radius - 0.8, SHADE_SIDE - 1.3, SHADE_SIDE + 1.3);
   });
 }
 
@@ -803,8 +810,10 @@ function paintTray(
       );
     }
   }
-  stroke(context, hsl(190, 10, 4, 0.8), 1.4, () => {
-    context.rect(tray.left, tray.top, width, height);
+  stroke(context, hsl(190, 10, 4, 0.7), 1.6, () => {
+    context.moveTo(tray.left + width, tray.top);
+    context.lineTo(tray.left + width, tray.top + height);
+    context.lineTo(tray.left, tray.top + height);
   });
 }
 
@@ -832,17 +841,19 @@ function paintPotStack(
   fill(context, hsl(20, 30, 6), () => {
     traceOval(context, { x: 8, y: 8 }, radius * 0.4, radius * 0.4, 0, 0);
   });
-  stroke(context, hsl(14, 30, 8, 0.7), 1.4, () => {
-    traceOval(context, { x: 0, y: 0 }, radius, radius, 0, 0);
+  stroke(context, hsl(14, 30, 8, 0.6), 1.6, () => {
+    context.arc(0, 0, radius - 0.8, SHADE_SIDE - 1.3, SHADE_SIDE + 1.3);
   });
 }
 
 /**
  * Paints a watering can of zinc from above: its round body, the handle over it, the long spout and the rose at its
- * end. The zinc is a cool gray with soft gleams.
+ * end. The zinc is a cool gray with soft gleams. `turn` is the turn of the can in the field: the light stays at the top
+ * left of the field.
  */
-function paintCan(context: CanvasRenderingContext2D, random: () => number): void {
+function paintCan(context: CanvasRenderingContext2D, random: () => number, turn: number): void {
   const body = { x: 0, y: 0 };
+  const sun = SUN_SIDE - turn;
   // The spout: a long narrow tube to the rose.
   stroke(context, hsl(190, 8, 26), 9, () => {
     context.moveTo(30, 6);
@@ -857,7 +868,7 @@ function paintCan(context: CanvasRenderingContext2D, random: () => number): void
   });
   fill(
     context,
-    glow(context, { x: -14, y: -14 }, 0, 70, [hsl(190, 8, 38), hsl(190, 8, 28), hsl(190, 10, 15)]),
+    glow(context, away(body, sun, 20), 0, 70, [hsl(190, 8, 38), hsl(190, 8, 28), hsl(190, 10, 15)]),
     () => {
       traceOval(context, body, 44, 38, 0, 0);
     },
@@ -873,8 +884,9 @@ function paintCan(context: CanvasRenderingContext2D, random: () => number): void
     context.moveTo(-36, -10);
     context.quadraticCurveTo(0, -30 + between(random, -2, 2), 30, -8);
   });
-  stroke(context, hsl(190, 10, 8, 0.7), 1.4, () => {
-    traceOval(context, body, 44, 38, 0, 0);
+  // The side of the body in shade: no dark line all around.
+  stroke(context, hsl(190, 10, 8, 0.6), 1.6, () => {
+    context.ellipse(0, 0, 43.2, 37.2, 0, sun + Math.PI - 1.3, sun + Math.PI + 1.3);
   });
 }
 
@@ -1081,7 +1093,7 @@ function paintBench(
             inside + between(random, -6, 6),
             y + 52 + between(random, -8, 8),
           );
-          drawTurned(high, random, center, random() * FULL, radius * 2.2, (context, own) => {
+          drawTurned(high, random, center, 0, radius * 2.2, (context, own) => {
             paintChiliPlant(context, own, radius);
           });
         }
@@ -1117,16 +1129,9 @@ function paintBench(
         drawTurned(high, random, fromWall(right, near, y + 50), 0, 50, (context, own) => {
           paintPotStack(context, own, between(own, 38, 44));
         });
-        drawTurned(
-          high,
-          random,
-          fromWall(right, far, y + 50),
-          random() * FULL,
-          90,
-          (context, own) => {
-            paintChiliPlant(context, own, between(own, 36, 42));
-          },
-        );
+        drawTurned(high, random, fromWall(right, far, y + 50), 0, 90, (context, own) => {
+          paintChiliPlant(context, own, between(own, 36, 42));
+        });
         y += 115;
         break;
     }
@@ -1155,16 +1160,12 @@ function paintFloorThing(
       });
       break;
     case "can":
-      drawTurned(
-        low,
-        random,
-        fromWall(right, 150, y),
-        inward + between(random, -0.6, 0.6),
-        140,
-        (context, own) => {
-          paintCan(context, own);
-        },
-      );
+      {
+        const turn = inward + between(random, -0.6, 0.6);
+        drawTurned(low, random, fromWall(right, 150, y), turn, 140, (context, own) => {
+          paintCan(context, own, turn);
+        });
+      }
       break;
     case "stack":
       drawTurned(low, random, fromWall(right, 120, y), 0, 50, (context, own) => {
@@ -1173,16 +1174,9 @@ function paintFloorThing(
       break;
     case "chili": {
       const radius = between(random, 50, 56);
-      drawTurned(
-        high,
-        random,
-        fromWall(right, 140, y),
-        random() * FULL,
-        radius * 2.4,
-        (context, own) => {
-          paintChiliPlant(context, own, radius);
-        },
-      );
+      drawTurned(high, random, fromWall(right, 140, y), 0, radius * 2.4, (context, own) => {
+        paintChiliPlant(context, own, radius);
+      });
       break;
     }
   }

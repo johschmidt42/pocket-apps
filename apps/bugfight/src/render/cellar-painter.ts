@@ -253,7 +253,11 @@ function paintFloor(random: () => number): Painting {
 /** The colors of the wood: old, dark and dull. */
 const WOOD: Tone = { hue: 28, saturation: 26, lightness: 24 };
 
-/** Paints a board: a box of wood with its grain along x, a lighter top left edge and a dark joint around it. */
+/**
+ * Paints a board: a box of wood with its grain along x, a lighter top left edge and a dark bottom right edge, where
+ * the board meets the next board or the floor. It has no dark line all around: a line around a thing makes it look cut
+ * out and put on top.
+ */
 function paintBoard(
   context: CanvasRenderingContext2D,
   random: () => number,
@@ -278,8 +282,10 @@ function paintBoard(
     context.lineTo(x + 1, y + 1);
     context.lineTo(x + long - 1, y + 1);
   });
-  stroke(context, hsl(24, 30, 6, 0.8), 1.2, () => {
-    context.rect(x, y, long, wide);
+  stroke(context, hsl(24, 30, 6, 0.7), 1.4, () => {
+    context.moveTo(x + long, y);
+    context.lineTo(x + long, y + wide);
+    context.lineTo(x, y + wide);
   });
 }
 
@@ -438,10 +444,15 @@ function paintSack(sheet: Sheet, random: () => number, center: Point, angle: num
         context.quadraticCurveTo(length * 0.36, side * 36, length * 0.22, side * 48);
       }
     });
-    context.restore();
-    stroke(context, hsl(26, 30, 9, 0.7), 2, () => {
-      traceBlob(context, outline, 0);
+    // No dark line around the sack: its edge at the bottom right is in shade, its edge at the top left catches the
+    // light. Both are inside the cloth.
+    stroke(context, hsl(26, 30, 9, 0.45), 8, () => {
+      traceBlob(context, moved(outline, { x: 0, y: 0 }, 1, { x: -4, y: -4 }), 0);
     });
+    stroke(context, hsl(36, 22, 40, 0.3), 3, () => {
+      traceBlob(context, moved(outline, { x: 0, y: 0 }, 1, { x: 2, y: 2 }), 0);
+    });
+    context.restore();
     fill(
       context,
       glow(context, { x: length / 2 + 6, y: -5 }, 0, 22, [hsl(36, 22, 32), hsl(30, 22, 18)]),
@@ -449,9 +460,6 @@ function paintSack(sheet: Sheet, random: () => number, center: Point, angle: num
         traceBlob(context, neck, 0);
       },
     );
-    stroke(context, hsl(26, 30, 9, 0.7), 1.6, () => {
-      traceBlob(context, neck, 0);
-    });
     // The string around the neck.
     stroke(context, hsl(34, 14, 12), 3, () => {
       context.moveTo(length / 2 + 1, -13);
@@ -506,9 +514,6 @@ function paintJarLid(
     context.moveTo(from.x, from.y);
     context.lineTo(to.x, to.y);
   });
-  stroke(context, hsl(222, 30, 5, 0.6), 1.2, () => {
-    traceOval(context, middle, radius, radius, 0, 0);
-  });
 }
 
 /** Paints a barrel from above: its round lid of boards and two dark iron hoops. */
@@ -531,19 +536,20 @@ function paintBarrel(sheet: Sheet, random: () => number, center: Point, radius: 
         lightness: WOOD.lightness - 2,
       });
     }
+    // The barrel is turned: the light at the top left of the field is at this direction in its own units.
+    const sun = -0.75 * Math.PI - turn;
+    const lit = away(middle, sun, radius * 0.57);
     fill(
       context,
-      glow(context, { x: -radius * 0.4, y: -radius * 0.4 }, 0, radius * 1.8, [
-        hsl(30, 20, 40, 0.12),
-        hsl(24, 30, 5, 0.4),
-      ]),
+      glow(context, lit, 0, radius * 1.8, [hsl(30, 20, 40, 0.12), hsl(24, 30, 5, 0.4)]),
       () => {
         traceOval(context, middle, radius, radius, 0, 0);
       },
     );
     context.restore();
-    stroke(context, hsl(215, 10, 30, 0.6), 2, () => {
-      traceOval(context, middle, radius * 0.93, radius * 0.93, 0, 0);
+    // The iron hoop catches the light only on the side of the sun.
+    stroke(context, hsl(215, 10, 34, 0.6), 2, () => {
+      context.arc(0, 0, radius * 0.93, sun - 1.1, sun + 1.1);
     });
     fill(context, hsl(24, 30, 8), () => {
       traceOval(context, { x: radius * 0.45, y: 0 }, radius * 0.07, radius * 0.07, 0, 0);
