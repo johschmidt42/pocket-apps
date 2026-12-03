@@ -188,7 +188,8 @@ Seven got a new form for this look:
 
 - The wing covers are high domes, as the shell of a real ladybug. Only on a dome do the glint and the shade show a round form.
 - The head and the goggles are bigger. The goggles are the face of Seven at the size of the game.
-- A face with eyes was tested and removed. Seen from above, a face on the front of the head is upside down. At the size of the game, the eyes were only white noise. The face of Seven belongs in the painted pictures of the campaign.
+- The wing covers are round, as on the design sheet (12.5 by 19.5 units, not 11 by 22.5), and the spots are bigger.
+- A face with eyes was tested two times and removed. Seen from above, a face on the front of the head is upside down. At the size of the game, the eyes were only white noise. A face only on the front of the head (for the gallery) is upside down there too: Seven is written lying, with his back up, so a turn that shows his face puts his back down. The face of Seven belongs in the painted pictures of the campaign.
 - The white patches sit at the front corners of the back plate. The hinges of the covers moved back a little, so that the domes do not hide them.
 - The cherry stones in the drum are darker: the red of the back draws the eye, not the drum.
 - Squash and stretch: Seven gets longer in the direction of a fast flight and thinner across it (10 % each at full speed). Only a flight along x or y stretches him: a size along x and y cannot stretch on a slant, so a slanted flight keeps his form. A shot makes him short and wide for a moment. At rest, he breathes a little.

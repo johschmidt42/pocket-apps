@@ -39,10 +39,10 @@ const STONES = 12;
 const OUTER_STONES = Math.ceil((STONES * 2) / 3);
 
 /**
- * The radii of one wing cover and the place of its center, relative to its hinge. The cover is a high dome, as the
- * shell of a real ladybug: the light and the glint show its round form.
+ * The radii of one wing cover and the place of its center, relative to its hinge. The cover is a high, round dome,
+ * as the shell of a real ladybug and of Seven on his design sheet: the light and the glint show its round form.
  */
-const COVER: Vec3 = [11, 22.5, 8.5];
+const COVER: Vec3 = [12.5, 19.5, 9];
 const COVER_AT: Vec3 = [7.5, -21, -1];
 
 /** The radii of the back plate behind the head (the thorax). */
@@ -76,7 +76,7 @@ function coverSpot(name: string, x: number, y: number): Part {
     name,
     at: [COVER_AT[0] + at[0], COVER_AT[1] + at[1], COVER_AT[2] + at[2]],
     face,
-    shape: { kind: "sphere", size: [3.2, 3.2, 0.9] },
+    shape: { kind: "sphere", size: [3.7, 3.7, 0.9] },
     color: BLACK,
     outline: false,
   };
@@ -445,9 +445,9 @@ const root: Part = {
       shapeAt: COVER_AT,
       color: RED,
       parts: [
-        coverSpot("spot-right-1", -2, 11),
-        coverSpot("spot-right-2", 3.2, -1),
-        coverSpot("spot-right-3", -1.5, -13),
+        coverSpot("spot-right-1", -2.3, 9.5),
+        coverSpot("spot-right-2", 3.8, -1),
+        coverSpot("spot-right-3", -1.7, -11.5),
       ],
     }),
     ...[
