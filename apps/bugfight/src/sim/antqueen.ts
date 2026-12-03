@@ -105,10 +105,12 @@ export function queenDamage(queen: AntQueen, damage: number): number {
  * her crown show under the place where she comes up. This is the warning: then she flies up through the field.
  */
 export function isQueenPeeking(queen: AntQueen): boolean {
-  return (
-    (queen.state === "returning" || queen.state === "rising") &&
-    queen.stateTicks <= ticksOf(QUEEN.peekSeconds)
-  );
+  return isComingBack(queen) && queen.stateTicks <= ticksOf(QUEEN.peekSeconds);
+}
+
+/** True while she comes back from the bottom to her next place: after a ram ("returning") or a fall ("rising"). */
+function isComingBack(queen: AntQueen): boolean {
+  return queen.state === "returning" || queen.state === "rising";
 }
 
 /**
@@ -159,7 +161,7 @@ export function antQueenCry(queen: AntQueen): number | null {
  */
 export function queenLine(queen: AntQueen): Heading | null {
   if (queen.state === "aiming" || queen.state === "ramming") return queen;
-  if (queen.state !== "returning" && queen.state !== "rising") return null;
+  if (!isComingBack(queen)) return null;
   const length = Math.hypot(queen.toX - queen.fromX, queen.toY - queen.fromY);
   return {
     x: queen.x,

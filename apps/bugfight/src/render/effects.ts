@@ -478,26 +478,29 @@ function burnBeam(state: GameState, particles: Particles, time: number, seconds:
   }
 }
 
+/** A boss that dies now: where, how big, the time since its death, and the time to its next small blast. */
+type DyingBoss = {
+  kind: EnemyKindName;
+  x: number;
+  y: number;
+  radius: number;
+  seconds: number;
+  nextPop: number;
+};
+
 export function createEffects(seed: number): Effects {
   const particles = createParticles(seed);
   const random = cosmeticRandom(seed + 1);
   let trauma = 0;
   let time = 0;
-  /** The bosses that die now: where, how big, since when, and the time to their next small blast. */
-  let dyingBosses: {
-    kind: EnemyKindName;
-    x: number;
-    y: number;
-    radius: number;
-    seconds: number;
-    nextPop: number;
-  }[] = [];
+  /** The bosses that die now. */
+  let dyingBosses: DyingBoss[] = [];
 
   /**
    * A dying boss in this time: small blasts pop on its body, faster and faster, and the screen shakes more and more.
    * At the end, it bursts (`BOSS_DEATH`). Returns false after its blast.
    */
-  const dieOn = (boss: (typeof dyingBosses)[number], seconds: number): boolean => {
+  const advanceDeath = (boss: DyingBoss, seconds: number): boolean => {
     boss.seconds += seconds;
     const part = Math.min(boss.seconds / BOSS_DEATH.blastSeconds, 1);
     if (part >= 1) {
@@ -777,7 +780,7 @@ export function createEffects(seed: number): Effects {
       ) {
         particles.burst(player.x, player.y + MUZZLE_Y, LENS_STEAM);
       }
-      dyingBosses = dyingBosses.filter((boss) => dieOn(boss, seconds));
+      dyingBosses = dyingBosses.filter((boss) => advanceDeath(boss, seconds));
       emitStink(state, seconds);
       emitTrails(state, seconds);
       // An angry wasp (its nest is gone) leaves a trail of hot red sparks: the player sees its rage.

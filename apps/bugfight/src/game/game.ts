@@ -582,7 +582,9 @@ export function createGame(
         blastIn -= seconds;
         if (blastIn <= 0) {
           blastIn = null;
-          slowSeconds = SLOW_MOTION.holdSeconds + SLOW_MOTION.returnSeconds;
+          // Seven can die while the boss dies, by its helpers: then the loss has no slow motion.
+          if (state.over !== "lost")
+            slowSeconds = SLOW_MOTION.holdSeconds + SLOW_MOTION.returnSeconds;
         }
       }
       if (state.over !== null) {
