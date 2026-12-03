@@ -41,6 +41,7 @@ export function dropLoot(state: GameState, x: number, y: number): void {
   }
   if (random(state) >= LOOT.chance * pollen) return;
   const grains = grainsOf(random(state));
+  state.dropped += grains;
   state.loot.push({
     ...still,
     kind: "pollen",
@@ -53,23 +54,27 @@ export function dropLoot(state: GameState, x: number, y: number): void {
 }
 
 /**
- * A dead boss drops a shower: a weapon capsule for sure, and `clumps` clumps of pollen that pop up and fly to the
- * sides. The setting "pollen" of the round makes the shower bigger or smaller.
+ * A dead boss drops a shower: a weapon capsule for sure (but none in a game without capsules, as a level of the
+ * campaign), and `clumps` clumps of pollen that pop up and fly to the sides. The setting "pollen" of the round makes
+ * the shower bigger or smaller.
  */
 export function dropShower(state: GameState, x: number, y: number, clumps: number): void {
   const still = { x, y, prevX: x, prevY: y, bounces: 0, restTicks: 0 };
   state.sinceCapsule = 0;
-  state.loot.push({
-    ...still,
-    kind: "capsule",
-    speedX: 0,
-    speedY: -CAPSULE.speed,
-    grains: 0,
-    radius: CAPSULE.radius,
-  });
+  if (state.round.upgrades > 0) {
+    state.loot.push({
+      ...still,
+      kind: "capsule",
+      speedX: 0,
+      speedY: -CAPSULE.speed,
+      grains: 0,
+      radius: CAPSULE.radius,
+    });
+  }
   const count = Math.max(Math.round(clumps * state.round.pollen), 1);
   for (let clump = 0; clump < count; clump++) {
     const grains = grainsOf(random(state));
+    state.dropped += grains;
     state.loot.push({
       ...still,
       kind: "pollen",

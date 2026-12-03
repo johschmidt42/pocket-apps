@@ -34,7 +34,9 @@ it("shows the won levels and the next level, the chosen level, and the pollen of
   // The level after the next level is in the fog: the player does not see it.
   expect(screen.queryByRole("radio", { name: /Mini Boss/ })).not.toBeInTheDocument();
   expect(screen.getByText("The Toolbox")).toBeVisible();
-  expect(screen.getByText("Waves")).toBeVisible();
+  // The waves are inside the level: the map does not name them.
+  expect(screen.queryByText("Waves")).not.toBeInTheDocument();
+  expect(screen.queryByText("Boss fight")).not.toBeInTheDocument();
   expect(screen.getByText("Your pollen: 42")).toBeVisible();
 
   const user = userEvent.setup();
@@ -63,4 +65,18 @@ it("says that the part is complete after its last level, and has no button that 
   expect(screen.getByText("Tutorial complete! Chapter 1 comes soon.")).toBeVisible();
   expect(screen.getByRole("radio", { name: "Level 3: Mini Boss (cleared)" })).toBeVisible();
   expect(screen.queryByRole("button", { name: "Start" })).not.toBeInTheDocument();
+});
+
+it("says that a level is a boss fight", () => {
+  render(
+    <CampaignScreen
+      progress={{ cleared: ["first-wings", "toolbox"], pollen: 0 }}
+      level={levelOf("mini-boss")}
+      sevenColor="red"
+      onLevel={vi.fn()}
+      onStart={vi.fn()}
+      onBack={vi.fn()}
+    />,
+  );
+  expect(screen.getByText("Boss fight")).toBeVisible();
 });

@@ -32,15 +32,18 @@ export function step(state: GameState, input: Input): SimEvent[] {
     const maxY = FIELD.height / 2 - PLAYER_MARGIN;
     player.x = clamp(player.x + input.moveX, -maxX, maxX);
     player.y = clamp(player.y + input.moveY, -maxY, maxY);
-    if (input.weapon === "next") player.weapon = nextWeapon(player.weapon, player.primary);
+    // With only the primary weapon, Seven cannot change to the gas.
+    if (!player.onlyPrimary) {
+      if (input.weapon === "next") player.weapon = nextWeapon(player.weapon, player.primary);
+      if (input.weapon === "spray") player.weapon = "spray";
+    }
     if (input.weapon === "primary") player.weapon = player.primary;
-    if (input.weapon === "spray") player.weapon = "spray";
   }
   moveShots(state);
   // The weapon that Seven does not use fills again in this time.
   fireWeapons(state, alive && input.fire, events);
   moveSpecials(state);
-  fireSpecial(state, alive && input.special, events);
+  fireSpecial(state, alive && input.special && !player.onlyPrimary, events);
   moveCocoons(state, events);
   moveEnemies(state, events);
   moveDrops(state);

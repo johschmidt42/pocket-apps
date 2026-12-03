@@ -8,7 +8,7 @@ import { hurt } from "./hits.ts";
 import { NO_INPUT } from "./input.ts";
 import { dropLoot } from "./loot.ts";
 import { createState, type GameState } from "./state.ts";
-import { waveBanner } from "./round.ts";
+import { roundProgress, waveBanner } from "./round.ts";
 import { step } from "./step.ts";
 import { runUntil } from "./testing.ts";
 
@@ -41,6 +41,30 @@ describe("a round of waves", () => {
     const last = runUntil(state, () => state.over !== null);
     expect(state.over).toBe("won");
     expect(last).toContainEqual({ type: "wave-cleared" });
+  });
+
+  test("its progress: the waves that are over, and the part of the dead enemies of this wave", () => {
+    const state = createState(1, WAVES.carpenters, { next: [WAVES.hornets] });
+    state.player.immortal = true;
+    expect(state.round.size).toBe(state.enemies.length);
+    expect(roundProgress(state)).toBe(0);
+    // Half of the first wave is dead: a quarter of the round.
+    const half = Math.floor(state.enemies.length / 2);
+    state.enemies.splice(0, half);
+    expect(roundProgress(state)).toBeCloseTo((half / state.round.size) * 0.5);
+    killAll(state);
+    runUntil(state, () => state.round.breakTicks > 0);
+    // In the pause, the first wave is over: half of the round.
+    expect(roundProgress(state)).toBe(0.5);
+    runUntil(state, () => state.enemies.length > 0, WAVE_BREAK_SECONDS + 0.1);
+    expect(state.round.size).toBe(state.enemies.length);
+    expect(roundProgress(state)).toBe(0.5);
+    // More enemies than at the start of the wave: the part of the wave is never below 0.
+    state.round.size = 1;
+    expect(roundProgress(state)).toBe(0.5);
+    killAll(state);
+    runUntil(state, () => state.over !== null);
+    expect(roundProgress(state)).toBe(1);
   });
 
   test("the wasps of a later wave know their nest by its new id", () => {

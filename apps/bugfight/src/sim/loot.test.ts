@@ -4,7 +4,7 @@ import { FIRST_ANTS } from "../content/waves.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT } from "./input.ts";
-import { dropLoot } from "./loot.ts";
+import { dropLoot, dropShower } from "./loot.ts";
 import { createState, type GameState, type Loot } from "./state.ts";
 import { step } from "./step.ts";
 
@@ -142,6 +142,25 @@ test("at the highest level, a capsule gives points", () => {
 test("the shares of the clumps add up to all drops", () => {
   const sum = LOOT.clumps.reduce((total, [, share]) => total + share, 0);
   expect(sum).toBeCloseTo(1);
+});
+
+test("counts the grains of pollen that the enemies dropped", () => {
+  const state = createState(1, { ants: FIRST_ANTS });
+  for (let enemy = 0; enemy < 40; enemy++) dropLoot(state, 0, 0);
+  const grains = state.loot.reduce((sum, piece) => sum + piece.grains, 0);
+  expect(grains).toBeGreaterThan(0);
+  expect(state.dropped).toBe(grains);
+});
+
+test("a dead boss drops a capsule and a shower of pollen, but no capsule in a game without capsules", () => {
+  const state = createState(1, { ants: FIRST_ANTS });
+  dropShower(state, 0, 0, 10);
+  expect(state.loot.filter((piece) => piece.kind === "capsule")).toHaveLength(1);
+  expect(state.dropped).toBe(state.loot.reduce((sum, piece) => sum + piece.grains, 0));
+  const campaign = createState(1, { ants: FIRST_ANTS }, { upgrades: 0 });
+  dropShower(campaign, 0, 0, 10);
+  expect(campaign.loot.filter((piece) => piece.kind === "capsule")).toHaveLength(0);
+  expect(campaign.loot).toHaveLength(10);
 });
 
 test("a dead ant can drop pollen at its place", () => {

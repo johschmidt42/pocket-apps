@@ -22,16 +22,14 @@ export type PartId = (typeof PART_IDS)[number];
 /**
  * One level of the campaign. Each kind of level has its fields:
  * - "waves": waves of enemies, one after the other. Each wave is a list of choices of the enemies, as on the setup
- *   screen. `amount` makes the waves smaller or larger (1 is the normal number of enemies).
+ *   screen. `amount` makes the waves smaller or larger (1 is the normal number of enemies). With `onlyPrimary`, Seven
+ *   has only his primary weapon: no gas and no special weapon (the first level of the tutorial).
  * - "boss": a boss fight.
  * The lesson, the hazard level and the encounter come later (see CAMPAIGN.md).
  */
 export type CampaignLevel =
-  | { id: LevelId; kind: "waves"; waves: EnemyChoice[][]; amount: number }
+  | { id: LevelId; kind: "waves"; waves: EnemyChoice[][]; amount: number; onlyPrimary: boolean }
   | { id: LevelId; kind: "boss"; boss: BossChoice };
-
-/** The kinds of the levels. */
-export type LevelKind = CampaignLevel["kind"];
 
 /** A part of the campaign: its location and its levels. */
 export type CampaignPart = { id: PartId; scene: SceneName; levels: CampaignLevel[] };
@@ -42,9 +40,15 @@ export const CAMPAIGN: CampaignPart[] = [
     scene: "garden",
     levels: [
       // Later a lesson: it teaches the flight, the "Kernspucker", its drum and the pollen.
-      { id: "first-wings", kind: "waves", waves: [["ants"]], amount: 0.5 },
+      { id: "first-wings", kind: "waves", waves: [["ants"]], amount: 0.5, onlyPrimary: true },
       // Later a lesson: it teaches the gas, the special weapon and the drops.
-      { id: "toolbox", kind: "waves", waves: [["ants"], ["caterpillars"]], amount: 0.7 },
+      {
+        id: "toolbox",
+        kind: "waves",
+        waves: [["ants"], ["caterpillars"]],
+        amount: 0.7,
+        onlyPrimary: false,
+      },
       { id: "mini-boss", kind: "boss", boss: "bigcaterpillar" },
     ],
   },
@@ -105,6 +109,11 @@ export function progressAfterWin(
     ? progress.cleared
     : [...progress.cleared, level.id];
   return { cleared, pollen: progress.pollen + pollen + bonusOf(pollen, hurt) };
+}
+
+/** True if Seven has only his primary weapon in the level: no gas and no special weapon. */
+export function onlyPrimaryIn(level: CampaignLevel): boolean {
+  return level.kind === "waves" && level.onlyPrimary;
 }
 
 /** The waves of a level, in their order: the waves of its choices of the enemies, or its boss. */

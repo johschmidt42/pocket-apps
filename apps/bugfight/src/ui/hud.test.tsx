@@ -15,10 +15,12 @@ const FULL: HudValues = {
   color: "red",
   score: 0,
   special: "rocket",
+  onlyPrimary: false,
   charges: 3,
   emptyPresses: 0,
   wave: { number: 1, count: 1, banner: false },
   boss: null,
+  progress: null,
 };
 
 /** The drum of the "Kernspucker" with this number of stones. */
@@ -112,6 +114,15 @@ it("shows the seeds of the dandelion as a clock, and pulses it when the clock is
   expect(screen.getByRole("img", { name: "Dandelion seeds: 0 of 30" })).toHaveClass(
     "animate-pulse",
   );
+});
+
+it("shows only the primary weapon when Seven has no gas and no special weapon", () => {
+  render(
+    <Hud hud={{ ...FULL, weapon: "seeds", gauge: drumGauge(24, false), onlyPrimary: true }} />,
+  );
+  expect(screen.getByText("1 Seeds")).toBeInTheDocument();
+  expect(screen.queryByText(/2 Gas/)).not.toBeInTheDocument();
+  expect(screen.queryByRole("img", { name: /Chestnut Rocket/ })).not.toBeInTheDocument();
 });
 
 it("shows the level of the fire power", () => {

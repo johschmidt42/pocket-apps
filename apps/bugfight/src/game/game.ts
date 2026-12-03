@@ -5,6 +5,7 @@ import {
   CAMPAIGN_WEAPONS,
   NEW_PROGRESS,
   nextLevel,
+  onlyPrimaryIn,
   openLevels,
   partOf,
   progressAfterWin,
@@ -57,7 +58,7 @@ import { burstTypeOf, type SimEvent } from "../sim/events.ts";
 import { TICK_SECONDS } from "../sim/field.ts";
 import { NO_INPUT } from "../sim/input.ts";
 import { random } from "../sim/random.ts";
-import { waveBanner, type WaveBanner } from "../sim/round.ts";
+import { roundProgress, waveBanner, type WaveBanner } from "../sim/round.ts";
 import { refillCharges } from "../sim/specials.ts";
 import { createState, type Player } from "../sim/state.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
@@ -135,6 +136,8 @@ export type Hud = {
   score: number;
   /** The special weapon: on the right mouse button. */
   special: SpecialWeapon;
+  /** True if Seven has only his primary weapon: the cockpit shows no gas and no special weapon. */
+  onlyPrimary: boolean;
   /** The charges of the special weapon that are left. */
   charges: number;
   /** The number of presses with no charge left in this game. The cockpit shakes the charges at each one. */
@@ -146,6 +149,12 @@ export type Hud = {
   wave: WaveBanner;
   /** The boss in the field: its bar, its name card and its rays. Null without a boss. */
   boss: BossBar | null;
+  /**
+   * The progress to the end of a level of the campaign with waves, from 0 to 1: the bar at the top. The waves are
+   * only inside the game: the player sees the way to the goal (the user's wish). Null in the free play and in a boss
+   * fight (the boss has its bar).
+   */
+  progress: number | null;
 };
 
 /**
@@ -154,8 +163,11 @@ export type Hud = {
  */
 export type Mode = "campaign" | "free";
 
-/** The pollen of a won level of the campaign: what Seven collected, and the bonus for no damage. */
-export type LevelResult = { pollen: number; bonus: number };
+/**
+ * The pollen of a won level of the campaign: what Seven collected, the pollen that the enemies dropped, and the bonus
+ * for no damage.
+ */
+export type LevelResult = { pollen: number; dropped: number; bonus: number };
 
 /** What the user interface shows. The object is new after each change. */
 export type GameInfo = {
@@ -400,6 +412,8 @@ export function createGame(
   let result: LevelResult | null = null;
   /** True after Seven lost a spot in this game: a level of the campaign gives no bonus then. */
   let hurt = false;
+  /** The highest progress of this game (`roundProgress()`): new enemies in a wave do not move the bar back. */
+  let bestProgress = 0;
   /** The weapons of a game: the choices of the setup, or the weapons of the campaign. */
   const weaponsOfGame = () => (mode === "campaign" ? CAMPAIGN_WEAPONS : { primary, special });
   /** Each game starts with the primary weapon, or with the gas of the option. */
@@ -437,6 +451,7 @@ export function createGame(
     created.player.primary = weapons.primary;
     created.player.weapon = startWeapon();
     created.player.special = weapons.special;
+    created.player.onlyPrimary = mode === "campaign" && level !== null && onlyPrimaryIn(level);
     return created;
   };
   const state = stateOfGame();
@@ -481,10 +496,12 @@ export function createGame(
     color: sevenColor,
     score: state.score,
     special: state.player.special,
+    onlyPrimary: state.player.onlyPrimary,
     charges: state.player.charges,
     emptyPresses,
     wave: waveBanner(state),
     boss: bossBar(state),
+    progress: mode === "campaign" && bossBar(state) === null ? bestProgress : null,
   });
   const readInfo = (): GameInfo => ({
     screen,
@@ -550,6 +567,7 @@ export function createGame(
     state.player.immortal = immortal;
     view.reset();
     hurt = false;
+    bestProgress = 0;
     result = null;
     emptyPresses = 0;
     endSeconds = 0;
@@ -567,7 +585,7 @@ export function createGame(
   /** A won level of the campaign: its pollen and its bonus, and the new progress. */
   const recordWin = () => {
     if (mode !== "campaign" || level === null) return;
-    result = { pollen: state.score, bonus: bonusOf(state.score, hurt) };
+    result = { pollen: state.score, dropped: state.dropped, bonus: bonusOf(state.score, hurt) };
     progress = progressAfterWin(progress, level, state.score, hurt);
   };
   /** The enemies that the setup shows at its sides: the enemies of the shown wave, or the boss. */
@@ -621,6 +639,7 @@ export function createGame(
         const input = controls.read(state.player.x, state.player.y);
         events.push(...step(state, options.bot === true ? bot(state) : input));
       }
+      bestProgress = Math.max(bestProgress, roundProgress(state));
       for (const event of events) {
         if (event.type === "player-hit" || event.type === "player-died") hurt = true;
         if (event.type === "player-hit") loop.hitStop(HIT_STOP_SECONDS.hit);

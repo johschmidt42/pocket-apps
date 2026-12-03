@@ -136,9 +136,11 @@ export function CampaignScreen({
             >
               {texts.levelNames[level.id]}
             </p>
-            <p className="text-[1.4cqw] font-bold tracking-[0.3em] uppercase [text-shadow:0_2px_8px_rgb(0_0_0/0.8)]">
-              {texts.levelKinds[level.kind]}
-            </p>
+            {level.kind === "boss" && (
+              <p className="text-[1.4cqw] font-bold tracking-[0.3em] uppercase [text-shadow:0_2px_8px_rgb(0_0_0/0.8)]">
+                {texts.bossLevel}
+              </p>
+            )}
           </div>
         )}
         <p className="text-[1.6cqw] font-bold [text-shadow:0_2px_8px_rgb(0_0_0/0.8)]">

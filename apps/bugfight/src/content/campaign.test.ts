@@ -6,6 +6,7 @@ import {
   LEVEL_IDS,
   NEW_PROGRESS,
   nextLevel,
+  onlyPrimaryIn,
   openLevels,
   partOf,
   progressAfterWin,
@@ -33,6 +34,12 @@ describe("the campaign", () => {
     });
   });
 
+  it("gives Seven only his primary weapon in the first level: the gas and the special weapon come later", () => {
+    expect(onlyPrimaryIn(levelOf("first-wings"))).toBe(true);
+    expect(onlyPrimaryIn(levelOf("toolbox"))).toBe(false);
+    expect(onlyPrimaryIn(levelOf("mini-boss"))).toBe(false);
+  });
+
   it("has each id one time", () => {
     expect(new Set(LEVEL_IDS).size).toBe(LEVEL_IDS.length);
   });
@@ -55,7 +62,9 @@ describe("the campaign", () => {
 
   it("knows the part of each level", () => {
     expect(partOf(levelOf("toolbox")).id).toBe("tutorial");
-    expect(() => partOf({ id: "first-wings", kind: "waves", waves: [], amount: 1 })).toThrow();
+    expect(() =>
+      partOf({ id: "first-wings", kind: "waves", waves: [], amount: 1, onlyPrimary: false }),
+    ).toThrow();
   });
 
   it("gives a bonus of half the pollen for a level without damage", () => {

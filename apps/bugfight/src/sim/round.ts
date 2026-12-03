@@ -26,6 +26,19 @@ export function waveBanner(state: GameState): WaveBanner {
 }
 
 /**
+ * The progress of the round to its end, from 0 to 1: the waves that are over, and the part of the enemies of this wave
+ * that are dead. In the pause after a wave, the wave is over. Enemies that come later in a wave (for example the
+ * spiderlings of an egg sac) can make it smaller again: the game keeps the highest value of a game.
+ */
+export function roundProgress(state: GameState): number {
+  const { number, count, size, breakTicks } = state.round;
+  if (state.over === "won") return 1;
+  if (breakTicks > 0) return number / count;
+  const dead = size === 0 ? 0 : Math.min(Math.max(1 - state.enemies.length / size, 0), 1);
+  return (number - 1 + dead) / count;
+}
+
+/**
  * The pause between two waves of a round: it counts down. At its end, the next wave comes: its enemies wait out of
  * the field, with new ids, and the attacks of the kinds start again from their first delay. The chains of the
  * processionary caterpillars of the old wave go. The pollen, the shots, the level and the spots of Seven stay. A game
@@ -44,6 +57,7 @@ export function nextWave(state: GameState): void {
   state.chains = [];
   state.nextId += state.enemies.length;
   state.attacks = firstAttacks();
+  round.size = state.enemies.length;
   round.number += 1;
   round.startTick = state.tick;
 }

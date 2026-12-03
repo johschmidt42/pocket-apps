@@ -1,6 +1,7 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
 import type { LevelResult } from "../game/game.ts";
 import { ActionButton } from "./action-button.tsx";
+import { PollenJar } from "./pollen-jar.tsx";
 import { ScreenFrame } from "./screen-frame.tsx";
 import { useTexts } from "./texts.ts";
 
@@ -18,8 +19,8 @@ export type CampaignEnd = {
 
 /**
  * The screen after a game: "won" or "lost". In the free play, a new game or the way back to the title. In the
- * campaign, a won level shows its pollen and its bonus, and "Continue" goes to the map; after a lost level, the level
- * starts again.
+ * campaign, a won level fills the jar of pollen and shows the bonus, and "Continue" goes to the map; after a lost
+ * level, the level starts again.
  */
 export function EndScreen({
   won,
@@ -40,15 +41,20 @@ export function EndScreen({
   if (campaign !== null && won) {
     return (
       <ScreenFrame title={texts.levelWon} dim>
-        <div className="flex flex-col items-center gap-[0.5cqw]">
-          <p className={cn(LINE, "text-[2cqw]")}>{texts.pollenCollected(score)}</p>
-          {campaign.result !== null && campaign.result.bonus > 0 && (
-            <p className={cn(LINE, "text-[1.7cqw] text-[#ffd83a]")}>
-              {texts.noDamageBonus(campaign.result.bonus)}
-            </p>
-          )}
-          <p className={cn(LINE, "text-[1.7cqw]")}>{texts.pollenOwned(campaign.owned)}</p>
-        </div>
+        <PollenJar
+          pollen={score}
+          dropped={campaign.result?.dropped ?? score}
+          after={
+            <>
+              {campaign.result !== null && campaign.result.bonus > 0 && (
+                <p className={cn(LINE, "text-[1.7cqw] text-[#ffd83a]")}>
+                  {texts.noDamageBonus(campaign.result.bonus)}
+                </p>
+              )}
+              <p className={cn(LINE, "text-[1.7cqw]")}>{texts.pollenOwned(campaign.owned)}</p>
+            </>
+          }
+        />
         <ActionButton main onClick={campaign.onMap}>
           {texts.next}
         </ActionButton>

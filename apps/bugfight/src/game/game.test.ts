@@ -723,10 +723,15 @@ describe("the campaign", () => {
     expect(state().round.upgrades).toBe(0);
     expect(state().player.primary).toBe("seeds");
     expect(state().player.special).toBe("rocket");
+    // The first level teaches the primary weapon alone: no gas, no special weapon.
+    expect(state().player.onlyPrimary).toBe(true);
+    expect(game.info().hud.onlyPrimary).toBe(true);
+    // The bar at the top shows the way to the goal, not the waves.
+    expect(game.info().hud.progress).toBe(0);
   });
 
   it("counts a won level, with its pollen and the bonus for no damage, and the map shows the next level", async () => {
-    const { game } = setup({ bot: true, level: 10 });
+    const { game, state } = setup({ bot: true, level: 10 });
     game.setImmortal(true);
     game.setTimeFactor(30);
     game.openCampaign();
@@ -739,7 +744,12 @@ describe("the campaign", () => {
     );
     const { score } = game.info().hud;
     expect(score).toBeGreaterThan(0);
-    expect(game.info().result).toEqual({ pollen: score, bonus: Math.round(score / 2) });
+    expect(game.info().result).toEqual({
+      pollen: score,
+      dropped: state().dropped,
+      bonus: Math.round(score / 2),
+    });
+    expect(game.info().hud.progress).toBe(1);
     expect(game.info().progress).toEqual({
       cleared: ["first-wings"],
       pollen: score + Math.round(score / 2),
@@ -817,5 +827,8 @@ describe("the campaign", () => {
     game.openSetup();
     expect(game.info().mode).toBe("free");
     expect(view.setScene).toHaveBeenLastCalledWith("pond");
+    // The free play has all weapons, and no bar of the way to the goal.
+    expect(game.info().hud.onlyPrimary).toBe(false);
+    expect(game.info().hud.progress).toBeNull();
   });
 });

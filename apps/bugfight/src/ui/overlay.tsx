@@ -11,6 +11,7 @@ import { EndScreen } from "./end-screen.tsx";
 import { FullscreenButton } from "./fullscreen-button.tsx";
 import { Hud } from "./hud.tsx";
 import { FiguresScreen } from "./figures-screen.tsx";
+import { LevelProgress } from "./level-progress.tsx";
 import { LevelToast } from "./level-toast.tsx";
 import { PauseScreen } from "./pause-screen.tsx";
 import { Score } from "./score.tsx";
@@ -76,7 +77,11 @@ export function Overlay({
       {inGame && info.hud.boss !== null && <BossDisplay boss={info.hud.boss} />}
       {inGame && <Hud hud={info.hud} />}
       {inGame && <Score score={info.hud.score} />}
-      {inGame && <WaveBanner wave={info.hud.wave} />}
+      {/* The waves are inside a level of the campaign: it shows the way to the goal. */}
+      {inGame && info.mode === "free" && <WaveBanner wave={info.hud.wave} />}
+      {(info.screen === "playing" || info.screen === "paused") && info.hud.progress !== null && (
+        <LevelProgress progress={info.hud.progress} color={info.sevenColor} />
+      )}
       {/* Only in a running game: a new game sets the level back, and that is no loss. */}
       {(info.screen === "playing" || info.screen === "paused") && (
         <LevelToast level={info.hud.level} weapon={info.hud.weapon} />

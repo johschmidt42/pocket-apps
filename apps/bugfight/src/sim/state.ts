@@ -91,6 +91,11 @@ export type Player = {
   stink: number;
   /** The special weapon that the player chose on the setup screen. The right mouse button fires it. */
   special: SpecialWeapon;
+  /**
+   * True if Seven has only his primary weapon: no gas and no special weapon. The first lesson of the tutorial teaches
+   * the primary weapon alone.
+   */
+  onlyPrimary: boolean;
   /** The charges of the special weapon that are left. `refillCharges()` fills them again. */
   charges: number;
   /** The next special shot is possible after this number of ticks. */
@@ -1119,6 +1124,11 @@ export type GameState = {
   loot: Loot[];
   /** The grains of pollen that Seven collected. */
   score: number;
+  /**
+   * The grains of pollen that the enemies dropped in this game. The end of a level of the campaign shows the part
+   * that Seven collected.
+   */
+  dropped: number;
   /** The number of dead enemies since the last weapon capsule. */
   sinceCapsule: number;
   /** The next attack of each kind of enemy that attacks in turns. */
@@ -1156,6 +1166,8 @@ export type RoundState = {
   /** The number of this wave from 1, and the number of all waves of the round. */
   number: number;
   count: number;
+  /** The number of the enemies of this wave at its start. */
+  size: number;
   /** A hit takes `1 / toughness` of its damage from an enemy: the enemies have `toughness` times their hit points. */
   toughness: number;
   /** The chance of pollen is `pollen` times as high. */
@@ -1205,6 +1217,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       },
       stink: 0,
       special: DEFAULT_SPECIAL,
+      onlyPrimary: false,
       charges: SPECIAL.charges,
       specialTicks: 0,
     },
@@ -1216,6 +1229,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
     drops: [],
     loot: [],
     score: 0,
+    dropped: 0,
     sinceCapsule: 0,
     attacks: firstAttacks(),
     stinkBombs: [],
@@ -1233,6 +1247,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       next,
       number: 1,
       count: 1 + next.length,
+      size: enemies.length,
       toughness: rules.toughness ?? 1,
       pollen: rules.pollen ?? 1,
       upgrades: rules.upgrades ?? 1,

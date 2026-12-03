@@ -2,7 +2,7 @@ import type { Language } from "@pocket-apps/core/language";
 import { createContext, useContext } from "react";
 import type { SceneName } from "../content/scenes.ts";
 import type { Fight } from "../content/rounds.ts";
-import type { LevelId, LevelKind, PartId } from "../content/campaign.ts";
+import type { LevelId, PartId } from "../content/campaign.ts";
 import type { BossChoice, EnemyChoice } from "../content/waves.ts";
 import type { WeaponName } from "../content/weapons.ts";
 
@@ -344,8 +344,15 @@ const ENGLISH = {
     toolbox: "The Toolbox",
     "mini-boss": "Mini Boss",
   } satisfies Record<LevelId, string>,
-  /** The kind of each level, under its name on the map. */
-  levelKinds: { waves: "Waves", boss: "Boss fight" } satisfies Record<LevelKind, string>,
+  /** Under the name of a boss fight on the map. The other levels show only their name: their waves are inside. */
+  bossLevel: "Boss fight",
+  /** The bar at the top of a level of the campaign: the way to the goal, for a screen reader. */
+  levelProgress: "Way to the goal",
+  /** The lines under the jar of pollen after a won level (the bonus and the pollen of Seven), for a screen reader. */
+  pollenSummary: "Your pollen",
+  /** The jar of pollen after a won level, for a screen reader. */
+  pollenJar: (pollen: number, dropped: number) =>
+    `Pollen collected: ${String(pollen)} of ${String(dropped)}`,
   /** The label of the list of the levels on the map, for a screen reader. */
   levels: "Levels",
   /** A level on the map for a screen reader: its number, its name, and if the player won it. */
@@ -696,7 +703,10 @@ const GERMAN: Texts = {
     toolbox: "Werkzeugkiste",
     "mini-boss": "Mini-Boss",
   },
-  levelKinds: { waves: "Wellen", boss: "Bosskampf" },
+  bossLevel: "Bosskampf",
+  levelProgress: "Weg zum Ziel",
+  pollenSummary: "Deine Pollen",
+  pollenJar: (pollen, dropped) => `Pollen gesammelt: ${String(pollen)} von ${String(dropped)}`,
   levels: "Level",
   levelLabel: (number, name, cleared) =>
     `Level ${String(number)}: ${name}${cleared ? " (geschafft)" : ""}`,

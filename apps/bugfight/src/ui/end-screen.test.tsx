@@ -30,15 +30,20 @@ it("after a won level of the campaign, shows its pollen, its bonus and the polle
     <EndScreen
       won
       score={40}
-      campaign={{ result: { pollen: 40, bonus: 20 }, owned: 75, onMap }}
+      campaign={{ result: { pollen: 40, dropped: 52, bonus: 20 }, owned: 75, onMap }}
       onAgain={onAgain}
       onQuit={vi.fn()}
     />,
   );
   expect(screen.getByRole("heading", { level: 2, name: "Level cleared!" })).toBeVisible();
-  expect(screen.getByText("Pollen collected: 40")).toBeVisible();
-  expect(screen.getByText("No damage bonus: +20")).toBeVisible();
-  expect(screen.getByText("Your pollen: 75")).toBeVisible();
+  // The jar fills, then the bonus and the pollen of Seven show.
+  expect(screen.getByRole("img", { name: "Pollen collected: 40 of 52" })).toBeVisible();
+  // The lines have their room from the start, but they show only when the jar is full.
+  expect(screen.getByText("No damage bonus: +20")).toBeInTheDocument();
+  expect(screen.queryByRole("group", { name: "Your pollen" })).not.toBeInTheDocument();
+  const lines = await screen.findByRole("group", { name: "Your pollen" }, { timeout: 3000 });
+  expect(lines).toHaveTextContent("No damage bonus: +20");
+  expect(lines).toHaveTextContent("Your pollen: 75");
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: "Continue" }));
   expect(onMap).toHaveBeenCalledOnce();
@@ -51,11 +56,12 @@ it("shows no bonus after a level with damage", () => {
     <EndScreen
       won
       score={40}
-      campaign={{ result: { pollen: 40, bonus: 0 }, owned: 40, onMap: vi.fn() }}
+      campaign={{ result: { pollen: 40, dropped: 40, bonus: 0 }, owned: 40, onMap: vi.fn() }}
       onAgain={vi.fn()}
       onQuit={vi.fn()}
     />,
   );
+  expect(screen.getByText("Your pollen: 40")).toBeInTheDocument();
   expect(screen.queryByText(/No damage bonus/)).not.toBeInTheDocument();
 });
 

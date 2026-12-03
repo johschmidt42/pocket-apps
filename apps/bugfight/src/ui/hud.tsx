@@ -11,9 +11,12 @@ import { SpotsBadge } from "./spots-badge.tsx";
 import { useTexts } from "./texts.ts";
 import { WEAPON_UI } from "./weapon-ui.ts";
 
-/** The two weapons that Seven carries, in the order of their keys: the primary weapon and the gas. */
+/**
+ * The weapons that Seven carries, in the order of their keys: the primary weapon and the gas. With only the primary
+ * weapon, the gas is not there.
+ */
 function carriedOf(hud: HudValues): WeaponName[] {
-  return [hud.primary, "spray"];
+  return hud.onlyPrimary ? [hud.primary] : [hud.primary, "spray"];
 }
 
 /**
@@ -70,7 +73,13 @@ export function Hud({ hud }: { hud: HudValues }) {
           ))}
         </p>
       </div>
-      <SpecialCharges special={hud.special} charges={hud.charges} emptyPresses={hud.emptyPresses} />
+      {!hud.onlyPrimary && (
+        <SpecialCharges
+          special={hud.special}
+          charges={hud.charges}
+          emptyPresses={hud.emptyPresses}
+        />
+      )}
       <LevelStripes level={hud.level} weapon={hud.weapon} />
     </div>
   );
