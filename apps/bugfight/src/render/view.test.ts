@@ -371,6 +371,8 @@ describe("the picture of the game", () => {
       greenhouse: 2,
       // 3 house flies on the heap of pellets at the start; 3 more on the food later.
       picnic: 4,
+      // 2 house flies under the lamp.
+      cellar: 2,
     };
     for (const [place, count] of Object.entries(least)) {
       const { view, scene } = createView(place as SceneName);

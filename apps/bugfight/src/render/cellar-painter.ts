@@ -11,6 +11,7 @@ import {
   type Lamp,
 } from "./cellar-shapes.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
+import { lampFlies, type Fliers } from "./fliers.ts";
 import type { SceneLights } from "./lights.ts";
 import type { SceneArt } from "./scene-art.ts";
 import { loneSpiders, workersOn, type Workers } from "./workers.ts";
@@ -908,6 +909,22 @@ export const CELLAR_LIGHTS: SceneLights = {
 /** The speed of the floor and of the things on it, in field units per second. */
 const FLOOR_SPEED = 28;
 const SPIDER_SEED = 2803;
+const FLY_SEED = 2809;
+
+/**
+ * Two house flies that circle under the lamp in slow, angular loops, as flies do under a lamp at the ceiling: straight
+ * lines with sharp turns. The lamp casts their shadows away from it, on the floor in its pool of light. They are there
+ * only when the lamp is.
+ */
+function fliersOf(): Fliers {
+  return {
+    speed: FLOOR_SPEED,
+    tile: CELLAR_TILE,
+    light: { kind: "lamp", at: LAMP.center },
+    lift: 0.12,
+    fliers: lampFlies(cosmeticRandom(FLY_SEED), LAMP.center, 2),
+  };
+}
 
 /**
  * The house spiders that run alone over the slabs, in dashes. Their loops keep away from the walls: a spider that ran
@@ -935,7 +952,7 @@ export const CELLAR_ART: SceneArt = {
   ground: { paint: paintFloor, speed: FLOOR_SPEED },
   plants: { paint: paintThings, speed: FLOOR_SPEED },
   workers: workersOf,
-  fliers: null,
+  fliers: fliersOf,
   near: paintShelves,
   blur: paintDust,
   haze: new Color(0.02, 0.024, 0.034),
