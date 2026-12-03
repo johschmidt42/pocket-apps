@@ -6,6 +6,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import type { Screen } from "../game/flow.ts";
 import type { Game } from "../game/game.ts";
 import { DebugPanel } from "./debug-panel.tsx";
+import { CampaignScreen } from "./campaign-screen.tsx";
 import { EndScreen } from "./end-screen.tsx";
 import { FullscreenButton } from "./fullscreen-button.tsx";
 import { Hud } from "./hud.tsx";
@@ -37,16 +38,18 @@ export function Overlay({
   const info = useSyncExternalStore(game.subscribe, game.info);
 
   // "#" or F1 opens and closes the debug panel. On a Mac, F1 needs the fn key, thus the second key.
-  // The Enter key does the same as the main button of the screen: start, fight, resume or a new game.
+  // The Enter key does the same as the main button of the screen: the campaign, start, fight, resume, a new game, or
+  // after a won level of the campaign the map.
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent): void {
       // The Enter key on a button that has the focus presses this button.
       if (event.key === "Enter" && !(event.target instanceof HTMLButtonElement)) {
-        const { screen } = game.info();
-        if (screen === "title") game.openSetup();
-        if (screen === "setup") game.start();
+        const { screen, mode } = game.info();
+        if (screen === "title") game.openCampaign();
+        if (screen === "campaign" || screen === "setup") game.start();
         if (screen === "paused") game.resume();
-        if (screen === "won" || screen === "lost") game.again();
+        if (screen === "won" && mode === "campaign") game.toMap();
+        else if (screen === "won" || screen === "lost") game.again();
         return;
       }
       // The Esc key goes one step back in the menus, as the button "Back" does. On other screens, "back" does
@@ -81,8 +84,19 @@ export function Overlay({
       {info.screen === "title" && (
         <TitleScreen
           sevenColor={info.sevenColor}
-          onStart={game.openSetup}
+          onCampaign={game.openCampaign}
+          onFreePlay={game.openSetup}
           onSettings={game.openSettings}
+        />
+      )}
+      {info.screen === "campaign" && (
+        <CampaignScreen
+          progress={info.progress}
+          level={info.level}
+          sevenColor={info.sevenColor}
+          onLevel={game.chooseLevel}
+          onStart={game.start}
+          onBack={game.back}
         />
       )}
       {info.screen === "setup" && (
@@ -122,11 +136,22 @@ export function Overlay({
           onBack={game.back}
         />
       )}
-      {info.screen === "paused" && <PauseScreen onResume={game.resume} onQuit={game.quit} />}
+      {info.screen === "paused" && (
+        <PauseScreen
+          onResume={game.resume}
+          onQuit={game.quit}
+          onMap={info.mode === "campaign" ? game.toMap : null}
+        />
+      )}
       {(info.screen === "won" || info.screen === "lost") && (
         <EndScreen
           won={info.screen === "won"}
           score={info.hud.score}
+          campaign={
+            info.mode === "campaign"
+              ? { result: info.result, owned: info.progress.pollen, onMap: game.toMap }
+              : null
+          }
           onAgain={game.again}
           onQuit={game.quit}
         />

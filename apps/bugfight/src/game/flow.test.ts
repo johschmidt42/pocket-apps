@@ -3,6 +3,7 @@ import { nextScreen, type FlowEvent, type Screen } from "./flow.ts";
 
 const SCREENS: Screen[] = [
   "title",
+  "campaign",
   "setup",
   "settings",
   "figures",
@@ -12,6 +13,8 @@ const SCREENS: Screen[] = [
   "lost",
 ];
 const EVENTS: FlowEvent[] = [
+  "campaign",
+  "map",
   "setup",
   "settings",
   "figures",
@@ -27,6 +30,12 @@ const EVENTS: FlowEvent[] = [
 
 /** All changes of the screen. Each other pair of screen and event changes nothing. */
 const CHANGES: [Screen, FlowEvent, Screen][] = [
+  ["title", "campaign", "campaign"],
+  ["campaign", "back", "title"],
+  ["campaign", "start", "playing"],
+  ["paused", "map", "campaign"],
+  ["won", "map", "campaign"],
+  ["lost", "map", "campaign"],
   ["title", "setup", "setup"],
   ["title", "settings", "settings"],
   ["setup", "back", "title"],

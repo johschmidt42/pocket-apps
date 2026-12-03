@@ -1,0 +1,83 @@
+import { describe, expect, it } from "vitest";
+import {
+  bonusOf,
+  CAMPAIGN,
+  CAMPAIGN_LEVELS,
+  LEVEL_IDS,
+  NEW_PROGRESS,
+  nextLevel,
+  openLevels,
+  partOf,
+  progressAfterWin,
+  wavesOfLevel,
+  type CampaignLevel,
+} from "./campaign.ts";
+import { BOSS_WAVES } from "./waves.ts";
+
+/** The level with this id. */
+function levelOf(id: string): CampaignLevel {
+  const found = CAMPAIGN_LEVELS.find(({ level }) => level.id === id);
+  if (found === undefined) throw new Error(`No level ${id}.`);
+  return found.level;
+}
+
+describe("the campaign", () => {
+  it("starts with the tutorial in the garden: two levels with waves and the mini boss", () => {
+    expect(CAMPAIGN.map((part) => part.id)).toEqual(["tutorial"]);
+    expect(CAMPAIGN[0]?.scene).toBe("garden");
+    expect(CAMPAIGN_LEVELS.map(({ level }) => level.id)).toEqual(LEVEL_IDS);
+    expect(levelOf("mini-boss")).toEqual({
+      id: "mini-boss",
+      kind: "boss",
+      boss: "bigcaterpillar",
+    });
+  });
+
+  it("has each id one time", () => {
+    expect(new Set(LEVEL_IDS).size).toBe(LEVEL_IDS.length);
+  });
+
+  it("plays the levels in their order: the next level is the first level that the player has not won", () => {
+    expect(nextLevel(NEW_PROGRESS)?.id).toBe("first-wings");
+    expect(nextLevel({ cleared: ["first-wings"], pollen: 0 })?.id).toBe("toolbox");
+    // An unknown id (for example of a level that is gone) does no harm.
+    expect(nextLevel({ cleared: ["old-level", "first-wings"], pollen: 0 })?.id).toBe("toolbox");
+    expect(nextLevel({ cleared: [...LEVEL_IDS], pollen: 0 })).toBeNull();
+  });
+
+  it("opens the levels that the player won, and the next level", () => {
+    expect(openLevels(NEW_PROGRESS).map((level) => level.id)).toEqual(["first-wings"]);
+    expect(openLevels({ cleared: ["first-wings"], pollen: 0 }).map((level) => level.id)).toEqual([
+      "first-wings",
+      "toolbox",
+    ]);
+  });
+
+  it("knows the part of each level", () => {
+    expect(partOf(levelOf("toolbox")).id).toBe("tutorial");
+    expect(() => partOf({ id: "first-wings", kind: "waves", waves: [], amount: 1 })).toThrow();
+  });
+
+  it("gives a bonus of half the pollen for a level without damage", () => {
+    expect(bonusOf(41, false)).toBe(21);
+    expect(bonusOf(41, true)).toBe(0);
+  });
+
+  it("counts a won level one time, and adds its pollen and its bonus", () => {
+    const first = progressAfterWin(NEW_PROGRESS, levelOf("first-wings"), 20, false);
+    expect(first).toEqual({ cleared: ["first-wings"], pollen: 30 });
+    // The player plays a won level again: it counts one time, and its pollen comes again.
+    expect(progressAfterWin(first, levelOf("first-wings"), 10, true)).toEqual({
+      cleared: ["first-wings"],
+      pollen: 40,
+    });
+  });
+
+  it("builds the waves of a level: its choices of the enemies with its amount, or its boss", () => {
+    const toolbox = levelOf("toolbox");
+    const waves = wavesOfLevel(toolbox);
+    expect(waves).toHaveLength(2);
+    expect(waves[0]?.ants).toBeDefined();
+    expect(wavesOfLevel(levelOf("mini-boss"))).toEqual([BOSS_WAVES.bigcaterpillar]);
+  });
+});

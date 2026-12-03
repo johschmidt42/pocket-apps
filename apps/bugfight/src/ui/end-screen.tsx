@@ -1,21 +1,61 @@
+import { cn } from "@pocket-apps/ui/lib/utils";
+import type { LevelResult } from "../game/game.ts";
 import { ActionButton } from "./action-button.tsx";
 import { ScreenFrame } from "./screen-frame.tsx";
 import { useTexts } from "./texts.ts";
 
-/** The screen after a game: "won" or "lost", with a new game or the way back to the title. */
+/** The look of a line of text on the screen. */
+const LINE = "font-bold [text-shadow:0_2px_8px_rgb(0_0_0/0.8)]";
+
+/** The end of a level of the campaign: its pollen, the pollen that Seven has now, and the way back to the map. */
+export type CampaignEnd = {
+  /** The pollen of the won level with its bonus. Null after a lost level. */
+  result: LevelResult | null;
+  /** The pollen that Seven has now. */
+  owned: number;
+  onMap: () => void;
+};
+
+/**
+ * The screen after a game: "won" or "lost". In the free play, a new game or the way back to the title. In the
+ * campaign, a won level shows its pollen and its bonus, and "Continue" goes to the map; after a lost level, the level
+ * starts again.
+ */
 export function EndScreen({
   won,
   score,
+  campaign,
   onAgain,
   onQuit,
 }: {
   won: boolean;
   /** The grains of pollen that Seven collected in this game. */
   score: number;
+  /** The end of a level of the campaign. Null in the free play. */
+  campaign: CampaignEnd | null;
   onAgain: () => void;
   onQuit: () => void;
 }) {
   const texts = useTexts();
+  if (campaign !== null && won) {
+    return (
+      <ScreenFrame title={texts.levelWon} dim>
+        <div className="flex flex-col items-center gap-[0.5cqw]">
+          <p className={cn(LINE, "text-[2cqw]")}>{texts.pollenCollected(score)}</p>
+          {campaign.result !== null && campaign.result.bonus > 0 && (
+            <p className={cn(LINE, "text-[1.7cqw] text-[#ffd83a]")}>
+              {texts.noDamageBonus(campaign.result.bonus)}
+            </p>
+          )}
+          <p className={cn(LINE, "text-[1.7cqw]")}>{texts.pollenOwned(campaign.owned)}</p>
+        </div>
+        <ActionButton main onClick={campaign.onMap}>
+          {texts.next}
+        </ActionButton>
+        <ActionButton onClick={onAgain}>{texts.again}</ActionButton>
+      </ScreenFrame>
+    );
+  }
   return (
     <ScreenFrame
       // Only the lost game has a line over the title.
@@ -23,13 +63,15 @@ export function EndScreen({
       title={won ? texts.won : texts.lost}
       dim
     >
-      <p className="text-[2cqw] font-bold [text-shadow:0_2px_8px_rgb(0_0_0/0.8)]">
-        {texts.pollenCollected(score)}
-      </p>
+      <p className={cn(LINE, "text-[2cqw]")}>{texts.pollenCollected(score)}</p>
       <ActionButton main onClick={onAgain}>
         {texts.again}
       </ActionButton>
-      <ActionButton onClick={onQuit}>{texts.mainMenu}</ActionButton>
+      {campaign === null ? (
+        <ActionButton onClick={onQuit}>{texts.mainMenu}</ActionButton>
+      ) : (
+        <ActionButton onClick={campaign.onMap}>{texts.toMap}</ActionButton>
+      )}
     </ScreenFrame>
   );
 }

@@ -1,13 +1,14 @@
 # Bugfight: campaign
 
-This document describes the campaign of Bugfight: chapters, levels, the shop, the currency and what happens when Seven dies. The user decided the main points on 2026-12-01. Nothing of it is built yet.
+This document describes the campaign of Bugfight: chapters, levels, the shop, the currency and what happens when Seven dies. The user decided the main points on 2026-12-01. The frame of the campaign is built since version 31.0 (see "The frame of the campaign"). The other parts are plans.
 
 The rest of the game (figures, weapons, enemies, scenes) is in [DESIGN.md](DESIGN.md). Its section "Terms" and its topic 8 explain the words of the game, for example spot, gas, "Kernspucker" and drum. The style of the painted pictures is in [prototypes/bugfight/art/STYLE.md](../../prototypes/bugfight/art/STYLE.md).
 
 ## Terms
 
 - **Chapter:** one location with its levels and a boss at the end. German: "Kapitel".
-- **Level:** one part of a chapter that the player plays in one go. German: "Level". There are three kinds: a level with waves, a hazard level and the boss fight. Encounters are not levels.
+- **Level:** one part of a chapter that the player plays in one go. German: "Level". There are four kinds: a level with waves, a lesson (only in the tutorial), a hazard level and the boss fight. Encounters are not levels.
+- **Lesson:** a level with waves that teaches the controls, step by step. A hint shows the key, and the level waits until the player does it, for example "Fly to the flower". German: "Lektion".
 - **Wave:** one group of enemies in a level. A level with waves has one or more waves.
 - **Hazard level:** a level without waves. Seven must dodge things that fall or attack, for example rain drops.
 - **Boss fight:** the last level of a chapter.
@@ -20,7 +21,21 @@ The full campaign is much work: 9 chapters, 9 bosses and a mini boss, workshops 
 
 Thus we build **the tutorial and chapter 1 completely first**.
 
-**The tutorial** is in the garden (the user decided this). It teaches the controls: move, the primary weapon, the gas, the special weapon, pollen and the drops. It ends with a **mini boss** (the user decided this on 2026-12-02): a first, easy boss fight that teaches how a boss works. Proposal: it is short (1 to 2 levels before the mini boss), and it has no workshop.
+**The tutorial** is in the garden (the user decided this). It teaches the controls: move, the primary weapon, the gas, the special weapon, pollen and the drops. It ends with a **mini boss** (the user decided this on 2026-12-02): a first, easy boss fight that teaches how a boss works. It has no workshop. The user agreed to this order on 2026-12-03:
+
+1. Encounter: the mentor greets Seven, with 2 or 3 lines of the story.
+2. Lesson "First Wings" ("Erste Flügel"): fly to three glowing flowers, shoot targets that do not shoot back, empty the drum and see it fill again, collect pollen. Then a small wave of ants that do not spit.
+3. Lesson "The Toolbox" ("Werkzeugkiste"): the gas against a dense block of ants, the chestnut rocket against a group, a drop. Then the ants spit.
+4. Hazard level "Shower of rain" ("Regenschauer"): giant drops fall; Seven dodges them and shoots the large drops (the user wanted the rain in the tutorial: the player meets each kind of level early).
+5. Boss fight: the big caterpillar.
+
+We build it in this order (the user agreed on 2026-12-03):
+
+1. The frame of the campaign (built in 31.0, see below).
+2. The lesson, and the two lessons of the tutorial.
+3. The encounter. Until the painted pictures come, it shows the figure of the mentor in 3D.
+4. The hazard level, with the rain.
+5. Chapter 1: its waves, its hazard level (a tunnel caves in), the workshop.
 
 **Chapter 1** is the ant nest. Its boss is the queen of the ants (the user decided both). The scene of the ant nest is in the game since version 24.0. Chapter 1 has 5 levels and 2 encounters:
 
@@ -100,6 +115,18 @@ Notes for when we build it:
 
 - The entrance is short: about 3 seconds. After Seven dies, the boss fight starts again (see "When Seven dies"): then the entrance is shorter, or a click skips it.
 - The sound of the cry comes with the sound of the game (not built yet).
+
+## The frame of the campaign (built in version 31.0)
+
+The parts that each kind of level needs. The lesson, the hazard level and the encounter come into this frame later.
+
+- **The title** has three buttons: "Campaign" ("Kampagne", the main button: the Enter key does the same), "Free Play" ("Freies Spiel", the setup of each game, as before) and "Settings". The free play stays: it has all enemies, bosses and locations (the answer to the open question).
+- **The levels** are in `src/content/campaign.ts`: the parts of the campaign (today the tutorial), each with its location and its levels in their order. A level has an id, its kind and its content. Today the tutorial has two levels with waves ("First Wings": ants; "The Toolbox": ants, then caterpillars; they become lessons in step 2) and the mini boss. The rain and the encounter come in steps 3 and 4.
+- **The map** (`ui/campaign-screen.tsx`, a first form; the map with the growing path comes later): the name of the part, a path of the levels that the player won (with a check) and of the next level, where a small Seven waits. After them, one level in the fog with a question mark: more comes, but the player does not see where the path goes. A click on a won level chooses it again. Under the path: the name and the kind of the chosen level, the pollen of Seven and "Start". After the last level, the map says "Tutorial complete! Chapter 1 comes soon." The scene of the part is behind the map.
+- **A level of the campaign** plays as a game of the free play, with these differences: the weapons are the defaults ("Kernspucker" and the chestnut rocket, until the workshop), the toughness and the pollen are normal, and no enemy drops a weapon capsule (`upgrades: 0`). The fire power stays at level 1.
+- **The end of a won level** ("Level cleared!", "Level geschafft!"): the pollen of the level, the bonus without damage (half the pollen once more, `NO_DAMAGE_BONUS`; a lost spot ends the bonus), and the pollen that Seven has now. "Continue" goes to the map, where the small Seven waits on the next level. "Play again" plays the level again. A level that the player plays again gives its pollen again.
+- **When Seven dies,** the end screen offers "Play again" (the level starts again; its pollen is gone) and "Map". The pause offers "Map" in place of "Main menu".
+- **Saving:** the data file keeps the ids of the won levels and the pollen of Seven (`campaign` in `src/schema.ts`, schema version 3). The next level is the first level of the list that the player has not won. An id that the list does not have does no harm. A new level gets a new id. Without a data folder, the progress lasts until the page closes.
 
 ## Hazard levels
 
@@ -189,15 +216,15 @@ When Seven loses all 7 spots:
 
 ## Saving
 
-The campaign keeps pollen, upgrades and progress. Thus Bugfight becomes a stateful app with a data file (today `"stateful": false`). The data file is new: it starts at schema version 1 and needs no migration.
+The campaign keeps pollen, upgrades and progress in the data file of Bugfight (a stateful app since 28.0; the campaign came with schema version 3 in 31.0).
 
-The game saves at the end of each level (also of a hazard level and of the boss fight) and after each purchase in the workshop. When the player stops in the middle of a level, that level starts again at the next start. The data file keeps:
+The game saves at the end of each won level (also of a hazard level and of the boss fight) and after each purchase in the workshop. When the player stops in the middle of a level, that level starts again at the next start. The data file keeps:
 
-- chapter and level
-- pollen
-- the upgrades that the player bought, and the weapons that are unlocked
-- the chosen primary and special weapon
-- the best score
+- the won levels (built in 31.0: their ids)
+- pollen (built in 31.0)
+- the upgrades that the player bought, and the weapons that are unlocked (later)
+- the chosen primary and special weapon (later)
+- the best score (later)
 
 ## Pictures
 
@@ -233,4 +260,3 @@ These points in DESIGN.md do not agree with the campaign. Change them when we bu
 - Prices and steps of the upgrades.
 - How the sisters of the mechanic differ from each other.
 - The name of the mentor.
-- Does the game keep a free mode with the setup screen of today (choice of the enemies and the scene)?

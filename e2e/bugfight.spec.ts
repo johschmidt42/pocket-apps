@@ -1,5 +1,32 @@
 import { expect } from "@playwright/test";
-import { readDataFile, releaseUrl, test, withDataFolder } from "./helpers.ts";
+import {
+  dataFileText,
+  readDataFile,
+  releaseUrl,
+  test,
+  withDataFolder,
+  writeDataFile,
+} from "./helpers.ts";
+
+/** The data file of Bugfight in the data folder. */
+const FILE = "bugfight/bugfight.json";
+
+/** The data of a save game of schema version 2 (Bugfight 30.0): a setup with the cave, and some records. */
+const V2_DATA = {
+  setup: {
+    round: {
+      fight: "waves",
+      boss: "bigcaterpillar",
+      waves: [["ants"], [], [], [], []],
+      settings: { amount: "normal", toughness: "normal", pollen: "normal", upgrades: "normal" },
+    },
+    scene: "cave",
+    primary: "seeds",
+    special: "rocket",
+    sevenColor: "red",
+  },
+  records: { games: 3, wins: 1, bestPollen: 80 },
+};
 
 // CI computers have no GPU. SwiftShader gives Chromium WebGL in software.
 test.use({ launchOptions: { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } });
@@ -25,7 +52,7 @@ test.describe("bugfight", () => {
     await page.getByRole("button", { name: "Ordner wählen …" }).click();
 
     // With the folder, the game starts again. The choice of the location goes into the data file.
-    await page.getByRole("button", { name: "Start" }).click();
+    await page.getByRole("button", { name: "Free Play" }).click();
     await page.getByRole("radio", { name: "Cave" }).click();
     await expect(page.getByRole("status")).toHaveText("Gespeichert");
     const file = JSON.parse((await readDataFile(page, "bugfight/bugfight.json")) ?? "") as {
@@ -34,8 +61,45 @@ test.describe("bugfight", () => {
     expect(file.data.setup.scene).toBe("cave");
 
     await page.reload();
-    await page.getByRole("button", { name: "Start" }).click();
+    await page.getByRole("button", { name: "Free Play" }).click();
     await expect(page.getByRole("radio", { name: "Cave" })).toBeChecked();
+    expect(pageErrors).toEqual([]);
+  });
+
+  test("reads a save game of version 30.0, and the map shows the progress of the campaign in the data file", async ({
+    page,
+    pageErrors,
+  }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: 800, height: 450 });
+    await withDataFolder(page);
+    await page.goto(releaseUrl("bugfight.html"));
+    await writeDataFile(page, FILE, dataFileText("bugfight", 2, V2_DATA));
+    await page.getByRole("button", { name: "Settings" }).click();
+    await page.getByRole("button", { name: "Choose storage" }).click();
+    await page.getByRole("button", { name: "Ordner wählen …" }).click();
+
+    // The old setup stays, and the campaign starts at its first level.
+    await page.getByRole("button", { name: "Free Play" }).click();
+    await expect(page.getByRole("radio", { name: "Cave" })).toBeChecked();
+    await page.getByRole("button", { name: "← Back" }).click();
+    await page.getByRole("button", { name: "Campaign" }).click();
+    await expect(page.getByRole("radio", { name: "Level 1: First Wings" })).toBeChecked();
+    await expect(page.getByText("Your pollen: 0")).toBeVisible();
+
+    // A save game with a won level: the map shows the next level and the pollen of Seven.
+    await writeDataFile(
+      page,
+      FILE,
+      dataFileText("bugfight", 3, {
+        ...V2_DATA,
+        campaign: { cleared: ["first-wings"], pollen: 30 },
+      }),
+    );
+    await page.reload();
+    await page.getByRole("button", { name: "Campaign" }).click();
+    await expect(page.getByRole("radio", { name: "Level 2: The Toolbox" })).toBeChecked();
+    await expect(page.getByText("Your pollen: 30")).toBeVisible();
     expect(pageErrors).toEqual([]);
   });
 
@@ -53,8 +117,8 @@ test.describe("bugfight", () => {
     await expect(page.getByRole("heading", { level: 2, name: "Bugfight" })).toBeVisible();
     await expect(page.locator("canvas")).toBeVisible();
 
-    // "Start" opens the setup of the next game: the location, the weapon and the enemies. "Fight!" starts the game.
-    await page.getByRole("button", { name: "Start" }).click();
+    // "Free Play" opens the setup of the next game: the location, the weapon and the enemies. "Fight!" starts the game.
+    await page.getByRole("button", { name: "Free Play" }).click();
     await expect(page.getByRole("radiogroup", { name: "Location" })).toBeVisible();
     // The "Kernspucker" is the default primary weapon. This test takes the burning glass.
     await expect(page.getByRole("radio", { name: "Seed Spitter" })).toBeChecked();
@@ -106,7 +170,7 @@ test.describe("bugfight", () => {
 
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Main menu" }).click();
-    await expect(page.getByRole("button", { name: "Start" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Free Play" })).toBeVisible();
 
     // The game speaks English first. In the settings, the player can change to German, and a reload keeps it.
     await page.getByRole("button", { name: "Settings" }).click();
@@ -145,7 +209,7 @@ test.describe("bugfight", () => {
         await page.getByRole("button", { name: /^(Settings|Einstellungen)$/ }).click();
         await page.getByRole("radio", { name: language }).click();
         await page.getByRole("button", { name: /Back|Zurück/ }).click();
-        await page.getByRole("button", { name: "Start" }).click();
+        await page.getByRole("button", { name: /^(Free Play|Freies Spiel)$/ }).click();
         await expect(page.getByRole("radiogroup", { name: /Waves|Wellen/ })).toBeVisible();
         await expect(
           page.getByRole("toolbar", { name: /Enemies of wave 1|Gegner der Welle 1/ }),
@@ -182,7 +246,7 @@ test.describe("bugfight", () => {
     // on a slow day. The test checks the flow of the game, not the picture.
     await page.setViewportSize({ width: 800, height: 450 });
     await page.goto(releaseUrl("bugfight.html?bot&level=10&rows=1"));
-    await page.getByRole("button", { name: "Start" }).click();
+    await page.getByRole("button", { name: "Free Play" }).click();
     await page.getByRole("button", { name: "Fight!" }).click();
 
     await expect(page.getByRole("heading", { level: 2, name: "Victory" })).toBeVisible({

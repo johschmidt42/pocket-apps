@@ -47,6 +47,7 @@ export function GameStage({ viewFactory }: { viewFactory: ViewFactory }) {
       readOptions(window.location.search),
       viewFactory.create,
       latest.current.setup,
+      latest.current.campaign,
     );
     setGame(created);
     return () => {
@@ -55,9 +56,10 @@ export function GameStage({ viewFactory }: { viewFactory: ViewFactory }) {
     };
   }, [viewFactory]);
 
-  // The data file keeps the choices of the setup and the records (an external system). Only with a folder, and only
-  // a real change goes to the store: the game tells its listeners of each picture. `sent` is the setup that the store
-  // has or will have: the next pictures do not send it again before the data comes back. The records come from the
+  // The data file keeps the choices of the setup, the records and the progress of the campaign (an external system).
+  // Only with a folder, and only a real change goes to the store: the game tells its listeners of each picture. `sent`
+  // is the setup that the store has or will have: the next pictures do not send it again before the data comes back.
+  // The game makes a new progress object only when the player wins a level of the campaign. The records come from the
   // data of the store itself, in the updater.
   // A page with options in its address saves nothing: the options are for tests and the developer, and `?scene=` or
   // a game of the bot must not change the save game.
@@ -65,18 +67,21 @@ export function GameStage({ viewFactory }: { viewFactory: ViewFactory }) {
     if (game === null || !hasFolder || !plainAddress) return;
     let screen = game.info().screen;
     let sent = latest.current.setup;
+    let progress = game.info().progress;
     return game.subscribe(() => {
       const info = game.info();
       const from = screen;
       screen = info.screen;
       const setup = setupOf(info);
       const ended = from !== screen && (screen === "won" || screen === "lost");
-      if (sameSetup(sent, setup) && !ended) return;
+      if (sameSetup(sent, setup) && !ended && info.progress === progress) return;
       sent = setup;
+      progress = info.progress;
       update((current) => ({
         ...current,
         setup,
         records: recordsAfter(current.records, from, screen, info.hud.score),
+        campaign: info.progress,
       }));
     });
   }, [game, update, hasFolder, plainAddress]);

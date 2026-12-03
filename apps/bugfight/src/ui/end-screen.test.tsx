@@ -6,7 +6,7 @@ import { EndScreen } from "./end-screen.tsx";
 it("says that the game is won, and offers a new game and the title", async () => {
   const onAgain = vi.fn();
   const onQuit = vi.fn();
-  render(<EndScreen won score={12} onAgain={onAgain} onQuit={onQuit} />);
+  render(<EndScreen won score={12} campaign={null} onAgain={onAgain} onQuit={onQuit} />);
   expect(screen.getByRole("heading", { level: 2, name: "Victory" })).toBeVisible();
   expect(screen.getByText("Pollen collected: 12")).toBeVisible();
 
@@ -18,7 +18,60 @@ it("says that the game is won, and offers a new game and the title", async () =>
 });
 
 it("says that the game is lost", () => {
-  render(<EndScreen won={false} score={0} onAgain={vi.fn()} onQuit={vi.fn()} />);
+  render(<EndScreen won={false} score={0} campaign={null} onAgain={vi.fn()} onQuit={vi.fn()} />);
   expect(screen.getByRole("heading", { level: 2, name: "Game Over" })).toBeVisible();
   expect(screen.getByText("Seven spots. All gone.")).toBeVisible();
+});
+
+it("after a won level of the campaign, shows its pollen, its bonus and the pollen of Seven, and leads to the map", async () => {
+  const onMap = vi.fn();
+  const onAgain = vi.fn();
+  render(
+    <EndScreen
+      won
+      score={40}
+      campaign={{ result: { pollen: 40, bonus: 20 }, owned: 75, onMap }}
+      onAgain={onAgain}
+      onQuit={vi.fn()}
+    />,
+  );
+  expect(screen.getByRole("heading", { level: 2, name: "Level cleared!" })).toBeVisible();
+  expect(screen.getByText("Pollen collected: 40")).toBeVisible();
+  expect(screen.getByText("No damage bonus: +20")).toBeVisible();
+  expect(screen.getByText("Your pollen: 75")).toBeVisible();
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("button", { name: "Continue" }));
+  expect(onMap).toHaveBeenCalledOnce();
+  await user.click(screen.getByRole("button", { name: "Play again" }));
+  expect(onAgain).toHaveBeenCalledOnce();
+});
+
+it("shows no bonus after a level with damage", () => {
+  render(
+    <EndScreen
+      won
+      score={40}
+      campaign={{ result: { pollen: 40, bonus: 0 }, owned: 40, onMap: vi.fn() }}
+      onAgain={vi.fn()}
+      onQuit={vi.fn()}
+    />,
+  );
+  expect(screen.queryByText(/No damage bonus/)).not.toBeInTheDocument();
+});
+
+it("after a lost level of the campaign, starts it again or goes to the map", async () => {
+  const onMap = vi.fn();
+  render(
+    <EndScreen
+      won={false}
+      score={3}
+      campaign={{ result: null, owned: 10, onMap }}
+      onAgain={vi.fn()}
+      onQuit={vi.fn()}
+    />,
+  );
+  expect(screen.getByRole("heading", { level: 2, name: "Game Over" })).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Main menu" })).not.toBeInTheDocument();
+  await userEvent.setup().click(screen.getByRole("button", { name: "Map" }));
+  expect(onMap).toHaveBeenCalledOnce();
 });

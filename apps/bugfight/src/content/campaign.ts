@@ -1,0 +1,118 @@
+import type { CampaignProgress } from "../schema.ts";
+import { waveOfChoices } from "./rounds.ts";
+import type { SceneName } from "./scenes.ts";
+import { BOSS_WAVES, type BossChoice, type EnemyChoice, type Wave } from "./waves.ts";
+import type { PrimaryWeapon, SpecialWeapon } from "./weapons.ts";
+
+/**
+ * The campaign (see CAMPAIGN.md): parts one after the other, each at one location, each with its levels. The player
+ * plays the levels in their order. Today the campaign has the tutorial in the garden. Chapter 1 (the ant nest) comes
+ * later.
+ */
+
+/** The ids of the levels. A new level gets a new id: the data file keeps the ids of the levels that the player won. */
+export const LEVEL_IDS = ["first-wings", "toolbox", "mini-boss"] as const;
+export type LevelId = (typeof LEVEL_IDS)[number];
+
+/** The ids of the parts of the campaign. */
+export const PART_IDS = ["tutorial"] as const;
+export type PartId = (typeof PART_IDS)[number];
+
+/**
+ * One level of the campaign. Each kind of level has its fields:
+ * - "waves": waves of enemies, one after the other. Each wave is a list of choices of the enemies, as on the setup
+ *   screen. `amount` makes the waves smaller or larger (1 is the normal number of enemies).
+ * - "boss": a boss fight.
+ * The lesson, the hazard level and the encounter come later (see CAMPAIGN.md).
+ */
+export type CampaignLevel =
+  | { id: LevelId; kind: "waves"; waves: EnemyChoice[][]; amount: number }
+  | { id: LevelId; kind: "boss"; boss: BossChoice };
+
+/** The kinds of the levels. */
+export type LevelKind = CampaignLevel["kind"];
+
+/** A part of the campaign: its location and its levels. */
+export type CampaignPart = { id: PartId; scene: SceneName; levels: CampaignLevel[] };
+
+export const CAMPAIGN: CampaignPart[] = [
+  {
+    id: "tutorial",
+    scene: "garden",
+    levels: [
+      // Later a lesson: it teaches the flight, the "Kernspucker", its drum and the pollen.
+      { id: "first-wings", kind: "waves", waves: [["ants"]], amount: 0.5 },
+      // Later a lesson: it teaches the gas, the special weapon and the drops.
+      { id: "toolbox", kind: "waves", waves: [["ants"], ["caterpillars"]], amount: 0.7 },
+      { id: "mini-boss", kind: "boss", boss: "bigcaterpillar" },
+    ],
+  },
+];
+
+/** All levels of the campaign in their order, with their part. */
+export const CAMPAIGN_LEVELS: { part: CampaignPart; level: CampaignLevel }[] = CAMPAIGN.flatMap(
+  (part) => part.levels.map((level) => ({ part, level })),
+);
+
+/** The weapons of Seven in the campaign: the defaults, until the workshop lets the player change them. */
+export const CAMPAIGN_WEAPONS: { primary: PrimaryWeapon; special: SpecialWeapon } = {
+  primary: "seeds",
+  special: "rocket",
+};
+
+/**
+ * A level without damage gives this part of its pollen once more, as a bonus. A campaign level drops no weapon capsules:
+ * the workshop makes Seven stronger later (see CAMPAIGN.md).
+ */
+export const NO_DAMAGE_BONUS = 0.5;
+
+/** The progress at the start: no level won, and no pollen. The data file keeps the progress (`schema.ts`). */
+export const NEW_PROGRESS: CampaignProgress = { cleared: [], pollen: 0 };
+
+/** The next level to play: the first level that the player has not won. Null after the last level. */
+export function nextLevel(progress: CampaignProgress): CampaignLevel | null {
+  return CAMPAIGN_LEVELS.find(({ level }) => !progress.cleared.includes(level.id))?.level ?? null;
+}
+
+/** The levels that the player can play now: the levels that the player won, and the next level. */
+export function openLevels(progress: CampaignProgress): CampaignLevel[] {
+  const next = nextLevel(progress);
+  return CAMPAIGN_LEVELS.map(({ level }) => level).filter(
+    (level) => level === next || progress.cleared.includes(level.id),
+  );
+}
+
+/** The part of a level. */
+export function partOf(level: CampaignLevel): CampaignPart {
+  const found = CAMPAIGN_LEVELS.find((entry) => entry.level === level);
+  if (found === undefined) throw new Error(`The level ${level.id} is not in the campaign.`);
+  return found.part;
+}
+
+/** The bonus of a level: a part of its pollen, if Seven took no damage. */
+export function bonusOf(pollen: number, hurt: boolean): number {
+  return hurt ? 0 : Math.round(pollen * NO_DAMAGE_BONUS);
+}
+
+/** The progress after a won level: the level counts as won, and Seven keeps its pollen and the bonus. */
+export function progressAfterWin(
+  progress: CampaignProgress,
+  level: CampaignLevel,
+  pollen: number,
+  hurt: boolean,
+): CampaignProgress {
+  const cleared = progress.cleared.includes(level.id)
+    ? progress.cleared
+    : [...progress.cleared, level.id];
+  return { cleared, pollen: progress.pollen + pollen + bonusOf(pollen, hurt) };
+}
+
+/** The waves of a level, in their order: the waves of its choices of the enemies, or its boss. */
+export function wavesOfLevel(level: CampaignLevel): Wave[] {
+  switch (level.kind) {
+    case "waves":
+      return level.waves.map((choices) => waveOfChoices(choices, level.amount));
+    case "boss":
+      return [BOSS_WAVES[level.boss]];
+  }
+}

@@ -2,6 +2,7 @@ import type { Language } from "@pocket-apps/core/language";
 import { createContext, useContext } from "react";
 import type { SceneName } from "../content/scenes.ts";
 import type { Fight } from "../content/rounds.ts";
+import type { LevelId, LevelKind, PartId } from "../content/campaign.ts";
 import type { BossChoice, EnemyChoice } from "../content/waves.ts";
 import type { WeaponName } from "../content/weapons.ts";
 
@@ -330,6 +331,36 @@ const ENGLISH = {
   lostLine: "Seven spots. All gone.",
   again: "Play again",
   pollenCollected: (score: number) => `Pollen collected: ${String(score)}`,
+  // The campaign.
+  /** The buttons of the title: the campaign and the free play (the setup of each game). */
+  campaign: "Campaign",
+  freePlay: "Free Play",
+  /** The heading of the map of the campaign. */
+  mapTitle: "Campaign",
+  /** The name of each part of the campaign, and of each level. */
+  partNames: { tutorial: "Tutorial · The Garden" } satisfies Record<PartId, string>,
+  levelNames: {
+    "first-wings": "First Wings",
+    toolbox: "The Toolbox",
+    "mini-boss": "Mini Boss",
+  } satisfies Record<LevelId, string>,
+  /** The kind of each level, under its name on the map. */
+  levelKinds: { waves: "Waves", boss: "Boss fight" } satisfies Record<LevelKind, string>,
+  /** The label of the list of the levels on the map, for a screen reader. */
+  levels: "Levels",
+  /** A level on the map for a screen reader: its number, its name, and if the player won it. */
+  levelLabel: (number: number, name: string, cleared: boolean) =>
+    `Level ${String(number)}: ${name}${cleared ? " (cleared)" : ""}`,
+  /** The pollen that Seven has, on the map and after a level. */
+  pollenOwned: (pollen: number) => `Your pollen: ${String(pollen)}`,
+  /** The map after the last level. */
+  campaignDone: "Tutorial complete! Chapter 1 comes soon.",
+  /** The end of a won level of the campaign. */
+  levelWon: "Level cleared!",
+  noDamageBonus: (bonus: number) => `No damage bonus: +${String(bonus)}`,
+  /** The button after a won level, and the button back to the map. */
+  next: "Continue",
+  toMap: "Map",
   language: "Language",
   fullscreen: "Fullscreen",
   exitFullscreen: "Exit fullscreen",
@@ -656,6 +687,25 @@ const GERMAN: Texts = {
   lostLine: "Sieben Punkte. Alle weg.",
   again: "Nochmal",
   pollenCollected: (score) => `Pollen gesammelt: ${String(score)}`,
+  campaign: "Kampagne",
+  freePlay: "Freies Spiel",
+  mapTitle: "Kampagne",
+  partNames: { tutorial: "Tutorial · Der Garten" },
+  levelNames: {
+    "first-wings": "Erste Flügel",
+    toolbox: "Werkzeugkiste",
+    "mini-boss": "Mini-Boss",
+  },
+  levelKinds: { waves: "Wellen", boss: "Bosskampf" },
+  levels: "Level",
+  levelLabel: (number, name, cleared) =>
+    `Level ${String(number)}: ${name}${cleared ? " (geschafft)" : ""}`,
+  pollenOwned: (pollen) => `Deine Pollen: ${String(pollen)}`,
+  campaignDone: "Tutorial geschafft! Kapitel 1 kommt bald.",
+  levelWon: "Level geschafft!",
+  noDamageBonus: (bonus) => `Bonus ohne Schaden: +${String(bonus)}`,
+  next: "Weiter",
+  toMap: "Zur Karte",
   language: "Sprache",
   fullscreen: "Vollbild",
   exitFullscreen: "Vollbild beenden",

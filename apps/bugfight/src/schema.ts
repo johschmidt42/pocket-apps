@@ -10,13 +10,16 @@ import {
   SPECIAL_WEAPONS,
 } from "./content/weapons.ts";
 import { toV2 } from "./migrations/to-v2.ts";
+import { toV3 } from "./migrations/to-v3.ts";
 
 /**
  * The data file of Bugfight (`bugfight/bugfight.json` in the data folder).
  * - `setup`: the choices of the last game: the round (its waves and its settings), the location, the two weapons and
  *   the color of Seven. The setup screen shows them again at the next start.
  * - `records`: the games, the games that Seven won, and the most pollen in one game.
- * The campaign adds its progress later (chapter, level, pollen, upgrades): see CAMPAIGN.md.
+ * - `campaign`: the progress in the campaign: the ids of the levels that the player won (`LEVEL_IDS` in
+ *   `content/campaign.ts`), and the pollen that Seven has. An unknown id does no harm: the game asks only for the ids
+ *   of its levels. The upgrades come later with the workshop (see CAMPAIGN.md).
  */
 const setupSchema = z.object({
   round: roundSchema,
@@ -29,11 +32,18 @@ const setupSchema = z.object({
 const count = z.number().int().nonnegative();
 const recordsSchema = z.object({ games: count, wins: count, bestPollen: count });
 
-const bugfightSchema = z.object({ setup: setupSchema, records: recordsSchema });
+const campaignSchema = z.object({ cleared: z.array(z.string()), pollen: count });
+
+const bugfightSchema = z.object({
+  setup: setupSchema,
+  records: recordsSchema,
+  campaign: campaignSchema,
+});
 
 export type BugfightData = z.infer<typeof bugfightSchema>;
 export type SavedSetup = z.infer<typeof setupSchema>;
 export type Records = z.infer<typeof recordsSchema>;
+export type CampaignProgress = z.infer<typeof campaignSchema>;
 
 export const schema = defineDataSchema<BugfightData>({
   app: "bugfight",
@@ -47,9 +57,10 @@ export const schema = defineDataSchema<BugfightData>({
       sevenColor: DEFAULT_SEVEN_COLOR,
     },
     records: { games: 0, wins: 0, bestPollen: 0 },
+    campaign: { cleared: [], pollen: 0 },
   }),
   // Append new migrations at the end. Never change old ones.
-  migrations: [toV2],
+  migrations: [toV2, toV3],
 });
 
 /**

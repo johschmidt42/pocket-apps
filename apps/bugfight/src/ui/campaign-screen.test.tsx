@@ -1,0 +1,66 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { expect, it, vi } from "vitest";
+import { CAMPAIGN_LEVELS, LEVEL_IDS, type CampaignLevel } from "../content/campaign.ts";
+import { CampaignScreen } from "./campaign-screen.tsx";
+
+/** The level with this id. */
+function levelOf(id: string): CampaignLevel {
+  const found = CAMPAIGN_LEVELS.find(({ level }) => level.id === id);
+  if (found === undefined) throw new Error(`No level ${id}.`);
+  return found.level;
+}
+
+it("shows the won levels and the next level, the chosen level, and the pollen of Seven; a click chooses a level", async () => {
+  const onLevel = vi.fn();
+  const onStart = vi.fn();
+  const onBack = vi.fn();
+  render(
+    <CampaignScreen
+      progress={{ cleared: ["first-wings"], pollen: 42 }}
+      level={levelOf("toolbox")}
+      sevenColor="red"
+      onLevel={onLevel}
+      onStart={onStart}
+      onBack={onBack}
+    />,
+  );
+  expect(screen.getByRole("heading", { level: 2, name: "Campaign" })).toBeVisible();
+  expect(screen.getByText("Tutorial · The Garden")).toBeVisible();
+  const levels = screen.getByRole("radiogroup", { name: "Levels" });
+  expect(levels).toBeVisible();
+  expect(screen.getByRole("radio", { name: "Level 1: First Wings (cleared)" })).not.toBeChecked();
+  expect(screen.getByRole("radio", { name: "Level 2: The Toolbox" })).toBeChecked();
+  // The level after the next level is in the fog: the player does not see it.
+  expect(screen.queryByRole("radio", { name: /Mini Boss/ })).not.toBeInTheDocument();
+  expect(screen.getByText("The Toolbox")).toBeVisible();
+  expect(screen.getByText("Waves")).toBeVisible();
+  expect(screen.getByText("Your pollen: 42")).toBeVisible();
+
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("radio", { name: "Level 1: First Wings (cleared)" }));
+  expect(onLevel).toHaveBeenCalledExactlyOnceWith("first-wings");
+  // A click on the chosen level changes nothing.
+  await user.click(screen.getByRole("radio", { name: "Level 2: The Toolbox" }));
+  expect(onLevel).toHaveBeenCalledOnce();
+  await user.click(screen.getByRole("button", { name: "Start" }));
+  expect(onStart).toHaveBeenCalledOnce();
+  await user.click(screen.getByRole("button", { name: "← Back" }));
+  expect(onBack).toHaveBeenCalledOnce();
+});
+
+it("says that the part is complete after its last level, and has no button that starts a level", () => {
+  render(
+    <CampaignScreen
+      progress={{ cleared: [...LEVEL_IDS], pollen: 0 }}
+      level={null}
+      sevenColor="yellow"
+      onLevel={vi.fn()}
+      onStart={vi.fn()}
+      onBack={vi.fn()}
+    />,
+  );
+  expect(screen.getByText("Tutorial complete! Chapter 1 comes soon.")).toBeVisible();
+  expect(screen.getByRole("radio", { name: "Level 3: Mini Boss (cleared)" })).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Start" })).not.toBeInTheDocument();
+});

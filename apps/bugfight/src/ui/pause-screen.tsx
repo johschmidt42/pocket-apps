@@ -2,15 +2,28 @@ import { ActionButton } from "./action-button.tsx";
 import { ScreenFrame } from "./screen-frame.tsx";
 import { useTexts } from "./texts.ts";
 
-/** The screen of a paused game. */
-export function PauseScreen({ onResume, onQuit }: { onResume: () => void; onQuit: () => void }) {
+/** The screen of a paused game. In the campaign, the second button goes back to the map, else to the title. */
+export function PauseScreen({
+  onResume,
+  onQuit,
+  onMap,
+}: {
+  onResume: () => void;
+  onQuit: () => void;
+  /** Back to the map of the campaign. Null in the free play. */
+  onMap: (() => void) | null;
+}) {
   const texts = useTexts();
   return (
     <ScreenFrame title={texts.pause} dim>
       <ActionButton main onClick={onResume}>
         {texts.resume}
       </ActionButton>
-      <ActionButton onClick={onQuit}>{texts.mainMenu}</ActionButton>
+      {onMap === null ? (
+        <ActionButton onClick={onQuit}>{texts.mainMenu}</ActionButton>
+      ) : (
+        <ActionButton onClick={onMap}>{texts.toMap}</ActionButton>
+      )}
     </ScreenFrame>
   );
 }

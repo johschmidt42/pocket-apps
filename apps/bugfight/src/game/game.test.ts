@@ -6,6 +6,7 @@ import type { Moment, View } from "../render/view.ts";
 import type { GameState } from "../sim/state.ts";
 import { DEFAULT_ROUND, RANDOM, roundOf, type Round } from "../content/rounds.ts";
 import { createGame, readOptions, type Game, type GameOptions } from "./game.ts";
+import type { CampaignProgress } from "../schema.ts";
 
 let game: Game | undefined;
 
@@ -16,7 +17,7 @@ afterEach(() => {
 });
 
 /** A picture without WebGL. It records what the game asks for. */
-function setup(options: GameOptions = {}) {
+function setup(options: GameOptions = {}, progress?: CampaignProgress) {
   const container = document.createElement("div");
   document.body.append(container);
   const view = {
@@ -42,7 +43,7 @@ function setup(options: GameOptions = {}) {
     toJSON: () => ({}),
   });
   const createView = vi.fn<(container: HTMLElement, scene: SceneName) => View>(() => view);
-  const created = createGame(container, options, createView);
+  const created = createGame(container, options, createView, undefined, progress);
   game = created;
   /** The state of the sim that the game showed last. */
   const state = () => view.update.mock.lastCall![0];
@@ -705,5 +706,85 @@ describe("the game", () => {
     const pictures = view.draw.mock.calls.length;
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect(view.draw).toHaveBeenCalledTimes(pictures);
+  });
+});
+
+describe("the campaign", () => {
+  it("opens the map with the first level, in the scene of its part, and with the weapons of the campaign", async () => {
+    const { game, view, state } = setup({ weapon: "lens", special: "silk", scene: "pond" });
+    game.openCampaign();
+    expect(game.info().screen).toBe("campaign");
+    expect(game.info().mode).toBe("campaign");
+    expect(game.info().level?.id).toBe("first-wings");
+    expect(view.setScene).toHaveBeenLastCalledWith("garden");
+    game.start();
+    await untilTick(state, 1);
+    // No weapon capsules: the workshop makes Seven stronger later.
+    expect(state().round.upgrades).toBe(0);
+    expect(state().player.primary).toBe("seeds");
+    expect(state().player.special).toBe("rocket");
+  });
+
+  it("counts a won level, with its pollen and the bonus for no damage, and the map shows the next level", async () => {
+    const { game } = setup({ bot: true, level: 10 });
+    game.setImmortal(true);
+    game.setTimeFactor(30);
+    game.openCampaign();
+    game.start();
+    await vi.waitFor(
+      () => {
+        expect(game.info().screen).toBe("won");
+      },
+      { timeout: 15000 },
+    );
+    const { score } = game.info().hud;
+    expect(score).toBeGreaterThan(0);
+    expect(game.info().result).toEqual({ pollen: score, bonus: Math.round(score / 2) });
+    expect(game.info().progress).toEqual({
+      cleared: ["first-wings"],
+      pollen: score + Math.round(score / 2),
+    });
+    game.toMap();
+    expect(game.info().screen).toBe("campaign");
+    expect(game.info().level?.id).toBe("toolbox");
+    expect(game.info().result).toBeNull();
+  }, 30000);
+
+  it("starts at the next level of the saved progress, and lets the player choose only the open levels", () => {
+    const { game } = setup({}, { cleared: ["first-wings"], pollen: 30 });
+    game.openCampaign();
+    expect(game.info().level?.id).toBe("toolbox");
+    expect(game.info().progress.pollen).toBe(30);
+    game.chooseLevel("mini-boss");
+    expect(game.info().level?.id).toBe("toolbox");
+    game.chooseLevel("first-wings");
+    expect(game.info().level?.id).toBe("first-wings");
+    // Only on the map.
+    game.back();
+    game.chooseLevel("toolbox");
+    expect(game.info().level?.id).toBe("first-wings");
+  });
+
+  it("shows no level after the last level: start does nothing", () => {
+    const { game } = setup({}, { cleared: ["first-wings", "toolbox", "mini-boss"], pollen: 0 });
+    game.openCampaign();
+    expect(game.info().level).toBeNull();
+    game.start();
+    expect(game.info().screen).toBe("campaign");
+  });
+
+  it("goes from the pause back to the map, and the free play gets its scene back", async () => {
+    const { game, view, state, user } = setup({ scene: "pond" });
+    game.openCampaign();
+    game.start();
+    await untilTick(state, 5);
+    await user.keyboard("{Escape}");
+    expect(game.info().screen).toBe("paused");
+    game.toMap();
+    expect(game.info().screen).toBe("campaign");
+    game.back();
+    game.openSetup();
+    expect(game.info().mode).toBe("free");
+    expect(view.setScene).toHaveBeenLastCalledWith("pond");
   });
 });

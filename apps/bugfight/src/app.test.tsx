@@ -72,9 +72,9 @@ type User = ReturnType<typeof userEvent.setup>;
 const lives = (count: number) =>
   screen.findByRole("img", { name: `Lives: ${String(count)} of 7 spots` });
 
-/** "Start" on the title, then "Fight!" on the setup screen. */
+/** "Free Play" on the title, then "Fight!" on the setup screen. */
 async function startGame(user: User) {
-  await user.click(await screen.findByRole("button", { name: "Start" }));
+  await user.click(await screen.findByRole("button", { name: "Free Play" }));
   await user.click(await screen.findByRole("button", { name: "Fight!" }));
 }
 
@@ -83,9 +83,9 @@ describe("bugfight", () => {
     setup();
     expect(screen.getByRole("heading", { level: 1, name: "Test-App" })).toBeVisible();
     expect(await screen.findByRole("heading", { level: 2, name: "Bugfight" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "Start" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Free Play" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Settings" })).toBeVisible();
-    // The title has only the name and the two buttons. The choices come after "Start".
+    // The title has only the name and its buttons. The choices come after "Free Play".
     expect(screen.queryByRole("radiogroup")).not.toBeInTheDocument();
     // The displays of the game come with the game.
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
@@ -103,11 +103,10 @@ describe("bugfight", () => {
 
   it("starts with the Enter key, pauses with Esc and goes on with the button", async () => {
     const { user } = setup();
-    await screen.findByRole("button", { name: "Start" });
+    await screen.findByRole("button", { name: "Free Play" });
+    // The main button of the title is the campaign: the map, and its main button starts the first level.
     await user.keyboard("{Enter}");
-    expect(
-      await screen.findByRole("heading", { level: 2, name: "Choose your fight" }),
-    ).toBeVisible();
+    expect(await screen.findByRole("heading", { level: 2, name: "Campaign" })).toBeVisible();
     await user.keyboard("{Enter}");
     await lives(7);
 
@@ -122,10 +121,10 @@ describe("bugfight", () => {
 
   it("goes back to the title from the setup with the button and with Esc", async () => {
     const { user } = setup();
-    await user.click(await screen.findByRole("button", { name: "Start" }));
+    await user.click(await screen.findByRole("button", { name: "Free Play" }));
     await user.click(await screen.findByRole("button", { name: "← Back" }));
     expect(await screen.findByRole("heading", { name: "Bugfight" })).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Start" }));
+    await user.click(screen.getByRole("button", { name: "Free Play" }));
     await screen.findByRole("heading", { name: "Choose your fight" });
     await user.keyboard("{Escape}");
     expect(await screen.findByRole("heading", { name: "Bugfight" })).toBeVisible();
@@ -162,7 +161,7 @@ describe("bugfight", () => {
 
   it("lets the player choose the dandelion as the primary weapon on the setup screen", async () => {
     const { user } = setup();
-    await user.click(await screen.findByRole("button", { name: "Start" }));
+    await user.click(await screen.findByRole("button", { name: "Free Play" }));
     await user.click(await screen.findByRole("radio", { name: "Dandelion" }));
     expect(screen.getByRole("radio", { name: "Dandelion" })).toBeChecked();
     await user.click(screen.getByRole("button", { name: "Fight!" }));
@@ -172,7 +171,7 @@ describe("bugfight", () => {
 
   it("lets the player choose the burning glass as the primary weapon on the setup screen", async () => {
     const { user } = setup();
-    await user.click(await screen.findByRole("button", { name: "Start" }));
+    await user.click(await screen.findByRole("button", { name: "Free Play" }));
     const choice = await screen.findByRole("radiogroup", { name: "Weapon" });
     expect(choice).toBeVisible();
     expect(screen.getByRole("radio", { name: "Seed Spitter" })).toBeChecked();
@@ -195,7 +194,7 @@ describe("bugfight", () => {
 
   it("lets the player choose the silk bomb as the special weapon, and fires it with the right mouse button", async () => {
     const { user, views } = setup();
-    await user.click(await screen.findByRole("button", { name: "Start" }));
+    await user.click(await screen.findByRole("button", { name: "Free Play" }));
     expect(await screen.findByRole("radiogroup", { name: "Special" })).toBeVisible();
     expect(screen.getByRole("radio", { name: "Chestnut Rocket" })).toBeChecked();
     await user.click(screen.getByRole("radio", { name: "Silk Bomb" }));
@@ -214,7 +213,7 @@ describe("bugfight", () => {
 
   it("opens the debug panel with the key # and uses its tools", async () => {
     const { user } = setup();
-    await screen.findByRole("button", { name: "Start" });
+    await screen.findByRole("button", { name: "Free Play" });
     expect(screen.queryByRole("complementary", { name: "Debug" })).not.toBeInTheDocument();
     await user.keyboard("#");
     const panel = await screen.findByRole("complementary", { name: "Debug" });
@@ -306,7 +305,7 @@ describe("bugfight", () => {
     await user.keyboard("{Escape}");
     expect(await screen.findByRole("heading", { name: "Settings" })).toBeVisible();
     await user.keyboard("{Escape}");
-    expect(await screen.findByRole("button", { name: "Start" })).toBeVisible();
+    expect(await screen.findByRole("button", { name: "Free Play" })).toBeVisible();
   });
 
   it("shows only the location with ?hide_ui=true: no title, no menus, no figures", async () => {
@@ -318,7 +317,7 @@ describe("bugfight", () => {
     await waitFor(() => {
       expect(views.at(-1)?.hideFigures).toHaveBeenCalled();
     });
-    expect(screen.queryByRole("button", { name: "Start" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Free Play" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Settings" })).not.toBeInTheDocument();
   });
 
@@ -326,7 +325,7 @@ describe("bugfight", () => {
     window.history.replaceState(null, "", "?debug");
     const { user } = setup();
     const panel = await screen.findByRole("complementary", { name: "Debug" });
-    await user.click(screen.getByRole("button", { name: "Start" }));
+    await user.click(screen.getByRole("button", { name: "Free Play" }));
     const grid = await screen.findByRole("toolbar", { name: "Enemies of wave 1 (1/3)" });
     expect(grid).toBeVisible();
     expect(screen.getByRole("button", { name: "Ants" })).toHaveAttribute("aria-pressed", "true");
@@ -357,7 +356,7 @@ describe("bugfight", () => {
 
   it("lets the player choose the location on the setup screen", async () => {
     const { user, views } = setup();
-    await user.click(await screen.findByRole("button", { name: "Start" }));
+    await user.click(await screen.findByRole("button", { name: "Free Play" }));
     const choice = await screen.findByRole("radiogroup", { name: "Location" });
     expect(choice).toBeVisible();
     expect(screen.getByRole("radio", { name: "Garden" })).toBeChecked();
@@ -431,13 +430,13 @@ describe("bugfight", () => {
   it("shows a message in a browser with no WebGL 2", async () => {
     const { views } = setup({ supported: false });
     expect(await screen.findByText("The game needs WebGL 2")).toBeVisible();
-    expect(screen.queryByRole("button", { name: "Start" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Free Play" })).not.toBeInTheDocument();
     expect(views).toHaveLength(0);
   });
 
   it("frees the picture when the app closes", async () => {
     const { views, unmount } = setup();
-    await screen.findByRole("button", { name: "Start" });
+    await screen.findByRole("button", { name: "Free Play" });
     unmount();
     expect(views[0]?.dispose).toHaveBeenCalledOnce();
   });
@@ -473,7 +472,7 @@ describe("the language", () => {
 
     // The setup is in German too.
     await user.click(screen.getByRole("button", { name: "← Zurück" }));
-    await user.click(await screen.findByRole("button", { name: "Start" }));
+    await user.click(await screen.findByRole("button", { name: "Freies Spiel" }));
     expect(await screen.findByRole("heading", { name: "Wähle deinen Kampf" })).toBeVisible();
     expect(screen.getByRole("radiogroup", { name: "Wellen" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Mücken" })).toBeVisible();
@@ -493,7 +492,7 @@ describe("the language", () => {
     await user.click(await screen.findByRole("button", { name: "Settings" }));
     await user.click(await screen.findByRole("radio", { name: "Deutsch" }));
     await user.click(screen.getByRole("button", { name: "← Zurück" }));
-    await user.click(await screen.findByRole("button", { name: "Start" }));
+    await user.click(await screen.findByRole("button", { name: "Freies Spiel" }));
     await user.click(await screen.findByRole("button", { name: "Los!" }));
     expect(await screen.findByRole("img", { name: "Leben: 7 von 7 Punkten" })).toBeVisible();
     expect(screen.getByRole("img", { name: "Kerne: 24 von 24" })).toBeVisible();
@@ -519,7 +518,7 @@ describe("the save game", () => {
     const folder = createMemoryFolder();
     const host = createMemoryFolderHost({ saved: folder });
     const first = setup({ folderHost: host });
-    await first.user.click(await screen.findByRole("button", { name: "Start" }));
+    await first.user.click(await screen.findByRole("button", { name: "Free Play" }));
     await first.user.click(await screen.findByRole("radio", { name: "Cave" }));
     await vi.waitFor(
       () => {
@@ -530,7 +529,7 @@ describe("the save game", () => {
     first.unmount();
 
     const second = setup({ folderHost: host });
-    await second.user.click(await screen.findByRole("button", { name: "Start" }));
+    await second.user.click(await screen.findByRole("button", { name: "Free Play" }));
     expect(await screen.findByRole("radio", { name: "Cave" })).toBeChecked();
   });
 
@@ -541,7 +540,7 @@ describe("the save game", () => {
     });
     const folder = createMemoryFolder();
     const { user } = setup({ folderHost: createMemoryFolderHost({ saved: folder }) });
-    await user.click(await screen.findByRole("button", { name: "Start" }));
+    await user.click(await screen.findByRole("button", { name: "Free Play" }));
     await user.click(await screen.findByRole("radio", { name: "Pond" }));
     await new Promise((resolve) => setTimeout(resolve, 800));
     expect(folder.files.get(FILE)).toBeUndefined();
@@ -573,7 +572,7 @@ describe("the full screen", () => {
   it("has no button in a browser with no Fullscreen API", async () => {
     Object.defineProperty(document, "fullscreenEnabled", { configurable: true, value: false });
     setup();
-    await screen.findByRole("button", { name: "Start" });
+    await screen.findByRole("button", { name: "Free Play" });
     expect(screen.queryByRole("button", { name: "Fullscreen" })).not.toBeInTheDocument();
   });
 

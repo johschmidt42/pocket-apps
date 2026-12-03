@@ -1,5 +1,17 @@
 import { DEFAULT_SEVEN_COLOR, type SevenColor } from "../content/seven-colors.ts";
-import type { SavedSetup } from "../schema.ts";
+import type { CampaignProgress, SavedSetup } from "../schema.ts";
+import {
+  bonusOf,
+  CAMPAIGN_LEVELS,
+  CAMPAIGN_WEAPONS,
+  NEW_PROGRESS,
+  nextLevel,
+  openLevels,
+  partOf,
+  progressAfterWin,
+  wavesOfLevel,
+  type CampaignLevel,
+} from "../content/campaign.ts";
 import { SEVEN_FIGURES } from "../models/seven.ts";
 import { DEFAULT_SCENE, SCENES, type SceneName } from "../content/scenes.ts";
 import { levelOf } from "../content/tuning.ts";
@@ -136,9 +148,25 @@ export type Hud = {
   boss: BossBar | null;
 };
 
+/**
+ * The mode of the game: the campaign (its levels one after the other, see CAMPAIGN.md), or the free play (the player
+ * builds each game on the setup screen).
+ */
+export type Mode = "campaign" | "free";
+
+/** The pollen of a won level of the campaign: what Seven collected, and the bonus for no damage. */
+export type LevelResult = { pollen: number; bonus: number };
+
 /** What the user interface shows. The object is new after each change. */
 export type GameInfo = {
   screen: Screen;
+  mode: Mode;
+  /** The progress in the campaign: the levels that the player won, and the pollen that Seven has. */
+  progress: CampaignProgress;
+  /** The level of the campaign that the map shows and that "Start" plays. Null after the last level. */
+  level: CampaignLevel | null;
+  /** The pollen of the last won level of the campaign. Null before the end of a level. */
+  result: LevelResult | null;
   debug: boolean;
   hitAreas: boolean;
   /** Debug: nothing can hurt Seven. */
@@ -166,8 +194,13 @@ export type GameInfo = {
 export type Game = {
   subscribe: (listener: () => void) => () => void;
   info: () => GameInfo;
-  /** The buttons of the title: the setup of the next game, and the settings. */
+  /** The buttons of the title: the map of the campaign, the setup of the next game, and the settings. */
+  openCampaign: () => void;
   openSetup: () => void;
+  /** The map: chooses a level that the player can play (a won level, or the next level). */
+  chooseLevel: (id: string) => void;
+  /** Back to the map of the campaign: from the pause, or after a level. */
+  toMap: () => void;
   openSettings: () => void;
   /** One step back in the menus: to the title, or from the figures to the settings. */
   back: () => void;
@@ -342,6 +375,7 @@ export function createGame(
   options: GameOptions,
   createView: (container: HTMLElement, scene: SceneName) => View,
   saved?: SavedSetup,
+  savedProgress: CampaignProgress = NEW_PROGRESS,
 ): Game {
   let scene = options.scene ?? saved?.scene ?? DEFAULT_SCENE;
   let sevenColor: SevenColor = saved?.sevenColor ?? DEFAULT_SEVEN_COLOR;
@@ -359,33 +393,53 @@ export function createGame(
       ? options.weapon
       : (saved?.primary ?? DEFAULT_PRIMARY);
   let special: SpecialWeapon = options.special ?? saved?.special ?? DEFAULT_SPECIAL;
+  let mode: Mode = "free";
+  let progress = savedProgress;
+  /** The level of the campaign that the map shows: at first the next level. */
+  let level: CampaignLevel | null = nextLevel(progress);
+  let result: LevelResult | null = null;
+  /** True after Seven lost a spot in this game: a level of the campaign gives no bonus then. */
+  let hurt = false;
+  /** The weapons of a game: the choices of the setup, or the weapons of the campaign. */
+  const weaponsOfGame = () => (mode === "campaign" ? CAMPAIGN_WEAPONS : { primary, special });
   /** Each game starts with the primary weapon, or with the gas of the option. */
-  const startWeapon = (): WeaponName => (options.weapon === "spray" ? "spray" : primary);
-  /**
-   * The state of a new game with the round. A block alone gets the next pattern in each game and in each wave, so
-   * that each wave looks new.
-   */
-  const stateOfGame = () => {
+  const startWeapon = (): WeaponName =>
+    options.weapon === "spray" ? "spray" : weaponsOfGame().primary;
+  /** The waves of a game: the waves of the level of the campaign, or the round of the setup with its dice rolled. */
+  const wavesOfGame = (): Wave[] => {
+    if (mode === "campaign" && level !== null) return wavesOfLevel(level);
     // The dice of the random waves: each game rolls them again, with its own seed.
     const dice = { seed: games * 7919 };
     rolled = rollRound(round, () => random(dice));
-    const [first = {}, ...next] = wavesOfFight(round, rolled).map((wave, index) =>
+    return wavesOfFight(round, rolled);
+  };
+  /**
+   * The state of a new game. A block alone gets the next pattern in each game and in each wave, so that each wave
+   * looks new. A level of the campaign has the normal toughness and pollen, and no weapon capsules.
+   */
+  const stateOfGame = () => {
+    const [first = {}, ...next] = wavesOfGame().map((wave, index) =>
       withPattern(withRows(wave, options.rows), {
         ...BLOCK_PATTERNS[(games - 1 + index) % BLOCK_PATTERNS.length],
         ...options.pattern,
       }),
     );
-    return createState(games, first, {
-      next,
-      toughness: FACTORS.toughness[round.settings.toughness],
-      pollen: FACTORS.pollen[round.settings.pollen],
-      upgrades: FACTORS.upgrades[round.settings.upgrades],
-    });
+    const rules =
+      mode === "campaign"
+        ? { toughness: 1, pollen: 1, upgrades: 0 }
+        : {
+            toughness: FACTORS.toughness[round.settings.toughness],
+            pollen: FACTORS.pollen[round.settings.pollen],
+            upgrades: FACTORS.upgrades[round.settings.upgrades],
+          };
+    const created = createState(games, first, { next, ...rules });
+    const weapons = weaponsOfGame();
+    created.player.primary = weapons.primary;
+    created.player.weapon = startWeapon();
+    created.player.special = weapons.special;
+    return created;
   };
   const state = stateOfGame();
-  state.player.primary = primary;
-  state.player.weapon = startWeapon();
-  state.player.special = special;
   /** Each game starts with this level of the fire power. */
   const startLevel = levelOf(options.level ?? 1);
   state.player.level = startLevel;
@@ -434,6 +488,10 @@ export function createGame(
   });
   const readInfo = (): GameInfo => ({
     screen,
+    mode,
+    progress,
+    level,
+    result,
     debug,
     hitAreas,
     immortal: state.player.immortal,
@@ -490,16 +548,27 @@ export function createGame(
     if (options.spots !== undefined) state.player.spots = options.spots;
     state.player.level = startLevel;
     state.player.immortal = immortal;
-    state.player.primary = primary;
-    state.player.weapon = startWeapon();
-    state.player.special = special;
     view.reset();
+    hurt = false;
+    result = null;
     emptyPresses = 0;
     endSeconds = 0;
     slowSeconds = 0;
     blastIn = null;
     wonEnd = null;
     alpha = 1;
+  };
+  /** The map shows a level of the campaign: the scene of its part behind it, and a new game of it. */
+  const showLevel = () => {
+    const shown = level ?? CAMPAIGN_LEVELS.at(-1)?.level;
+    if (shown !== undefined) view.setScene(partOf(shown).scene);
+    newGame();
+  };
+  /** A won level of the campaign: its pollen and its bonus, and the new progress. */
+  const winLevel = () => {
+    if (mode !== "campaign" || level === null) return;
+    result = { pollen: state.score, bonus: bonusOf(state.score, hurt) };
+    progress = progressAfterWin(progress, level, state.score, hurt);
   };
   /** The enemies that the setup shows at its sides: the enemies of the shown wave, or the boss. */
   const showcaseOf = () =>
@@ -553,6 +622,7 @@ export function createGame(
         events.push(...step(state, options.bot === true ? bot(state) : input));
       }
       for (const event of events) {
+        if (event.type === "player-hit" || event.type === "player-died") hurt = true;
         if (event.type === "player-hit") loop.hitStop(HIT_STOP_SECONDS.hit);
         if (event.type === "player-died") loop.hitStop(HIT_STOP_SECONDS.died);
         for (const kind of SPECIAL_WEAPONS) {
@@ -590,6 +660,7 @@ export function createGame(
       if (state.over !== null) {
         endSeconds += seconds;
         if (endSeconds >= (state.over === "won" ? (wonEnd ?? END_SECONDS.won) : END_SECONDS.lost)) {
+          if (state.over === "won") winLevel();
           change(state.over === "won" ? "win" : "lose");
           controls.release();
         }
@@ -622,8 +693,36 @@ export function createGame(
       };
     },
     info: () => info,
+    openCampaign() {
+      if (nextScreen(screen, "campaign") === screen) return;
+      mode = "campaign";
+      level = nextLevel(progress) ?? level;
+      showLevel();
+      change("campaign");
+    },
     openSetup() {
+      if (nextScreen(screen, "setup") === screen) return;
+      // After the campaign, the game of the free play comes back: its scene, its weapons and its round.
+      if (mode === "campaign") {
+        mode = "free";
+        view.setScene(scene);
+        newGame();
+      }
       change("setup");
+    },
+    chooseLevel(id) {
+      if (screen !== "campaign") return;
+      const chosen = openLevels(progress).find((open) => open.id === id);
+      if (chosen === undefined || chosen === level) return;
+      level = chosen;
+      showLevel();
+      publish();
+    },
+    toMap() {
+      if (nextScreen(screen, "map") === screen) return;
+      level = nextLevel(progress) ?? level;
+      showLevel();
+      change("map");
     },
     openSettings() {
       change("settings");
@@ -632,6 +731,7 @@ export function createGame(
       change("back");
     },
     start() {
+      if (screen === "campaign" && level === null) return;
       if (change("start")) controls.lock();
     },
     again() {
