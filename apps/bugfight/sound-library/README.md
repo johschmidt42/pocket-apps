@@ -5,6 +5,115 @@ prompts below. Nothing here goes into the app file. The game uses copies of some
 `src/sounds/` goes into the app file (see `src/content/sounds.ts`). Keep all takes here, also the ones that the game
 does not use: they can fit another sound later.
 
+## Make new sounds
+
+The scripts in `tools/` make, prepare and measure the sounds. Any session can use them. Run all commands below in this
+folder (`apps/bugfight/sound-library/`). `make-loop.py` is in this folder, the other scripts are in `tools/`.
+
+### Terms
+
+- **Take:** one file that ElevenLabs made from a prompt: `<name>-1.mp3`, `<name>-2.mp3` and so on.
+- **Candidate:** one version of a sound in the game, A to D. The sound lab of the game (Settings → Sound lab) plays
+  each candidate. The user chooses by ear: an agent cannot listen.
+- **LUFS:** the unit of loudness. −20 LUFS is louder than −30 LUFS; 6 dB more is two times the level.
+- **Max momentary loudness:** the loudness of the loudest 0.4 s of a sound. Short sounds use it.
+- **Integrated loudness (I):** the loudness of a whole file. Music and loops use it.
+- **Loudness range (LRA):** how much the loudness changes in a file. A small range is steadier.
+
+### What you need
+
+- The ElevenLabs key in `~/.config/elevenlabs/api-key`. The scripts read it at run time. Never copy the key into the
+  repo, into another file or into a chat. If the file is missing, ask the user. Do not search for the key.
+- `ffmpeg`, `python3` and `bc`.
+- For the measurements: Chromium of Playwright (`pnpm e2e:install`) and the dev server of bugfight on port 4421:
+  `pnpm --filter bugfight dev --port 4421`. Keep it running while you measure. If the port is busy, use another port
+  and set it as `PORT` for `measure-avg.sh`.
+
+### Limits of the plan
+
+- Two requests at the same time. A third request gets the error 429 `concurrent_limit_exceeded`. The scripts run at
+  most two.
+- Sound effects cost credits: about 9 credits for a short sound, 40,000 credits a month.
+- Music has its own quota: 33 minutes a month. One piece of 60 s costs 1 minute.
+- The quota starts again each month. To see the credits that are left: `GET https://api.elevenlabs.io/v1/user/subscription`
+  with the header `xi-api-key`.
+
+### Steps for a sound effect
+
+1. Write the prompts into a TSV file, for example in `/tmp`. Use one line for each sound, with a tab between the
+   columns:
+   - name: the name of the sound in camelCase, for example `thunderClap`. It becomes the file name.
+   - takes: the number of takes, usually 3.
+   - seconds: the length of each take, from 0.5 to 22.
+   - style: the words that the script adds to the prompt (see `tools/eleven-sound.sh`). `play`: a sound of the game,
+     playful (the default). `boss`: big and menacing. `epic`: huge and powerful. `ui`: a sound of a menu. `jingle`: a
+     short tune. `loop`: a sound that lasts, for example wings. `ambience`: the quiet sound of a place.
+   - loop: `1` for a sound that lasts and loops, else `0`.
+   - prompt: describe the sound in a playful, organic cartoon style. Do not name another game in a prompt.
+
+   ```text
+   raindropSplash	3	0.6	play	0	A giant raindrop bursts into a splash of water, a short wet cartoon splash pop
+   ```
+
+2. Run `zsh tools/make-sounds.sh <file.tsv>`. It makes the takes in this folder. It does not make a take again if its
+   file is already here. It sets the loudness of each take: a sound to −18 LUFS max momentary, without the silence at
+   its start and end (`tools/normalize.sh`); a loop to −24 LUFS, with nothing cut. It copies the takes to `src/sounds/`.
+   A failed take prints `FAILED` and the error. Run the script again: it makes only the takes that are missing.
+3. Put all takes into the game as candidates (step 5). The user listens in the sound lab and chooses. After the
+   choice, delete from `src/sounds/` the takes that the game does not use. Keep all takes in this folder.
+4. For a sound that loops: run `python3 make-loop.py <name>-1.mp3 loop-<name>-1.mp3 --length <s>`, and copy the loop
+   file to `src/sounds/`. Use a length of about 0.6 s less than the take (2.4 s for a take of 3 s). See "Loops".
+5. Add the sound to `src/content/sounds.ts`. Read the JSDoc of the helpers there.
+   - Add the name to `SOUND_NAMES`.
+   - Add the candidates to `SOUNDS`. `takes("<name>", [1, 1, 1], gap)` makes each take a candidate. `oneTake()` uses
+     one take. `anyTake()` picks a take at random at each play. A loop uses `loopFile("loop-<name>-1", length, volume)`
+     with the length of step 4. The gap is the shortest time in seconds between two plays.
+   - Put the target loudness in LUFS as a comment at the end of the line, for example `// -33`. Look at similar sounds
+     for the target: hits about −37, the menu about −38, an explosion −25, loops about −38 to −56, the death of a boss −20.
+   - Add the name and a description in English and in German to `src/ui/texts.ts` (`soundNames` and `soundWhen`).
+     TypeScript shows an error until both have the sound.
+   - Play the sound in the game: an event in `src/audio/event-sounds.ts`, a change of the state in
+     `src/audio/watch.ts`, or a lasting sound in `src/audio/game-sounds.ts`.
+6. Measure and set the volume. The dev server on port 4421 must run. Then run:
+
+   ```sh
+   zsh tools/measure-avg.sh '^(raindropSplash)-' /tmp/avg.txt
+   python3 tools/calibrate.py /tmp/avg.txt raindropSplash
+   ```
+
+   For several sounds, use `'^(raindropSplash|thunderClap)-'` and give all names to `calibrate.py`.
+   `measure-avg.sh` renders each candidate four times in Chromium and writes its max momentary loudness to the file.
+   `calibrate.py` changes the volumes in `src/content/sounds.ts` in place: in the `takes()` and `oneTake()` lines, so
+   that each candidate reaches the target in its comment. For other helpers, change the volume by hand: 6 dB more is
+   a volume two times as high. Measure again to check.
+
+7. Add a new table to this README: "Prompts of <the topic> (<the date>)", with the columns of the tables below (files,
+   seconds, the style, the take or loop file that the game uses, the prompt).
+8. Run `pnpm check`. Commit the takes in this folder and the files in `src/sounds/`.
+
+### Steps for music
+
+1. Run `zsh tools/eleven-music.sh <name>-1.mp3 "<prompt>"`, then again with `<name>-2.mp3`: two takes of each piece. A
+   good prompt names the place or the moment, three or four instruments, the mood, "steady tempo, instrumental, no
+   vocals" (see "Music").
+2. Take the take with the smaller loudness range: run `ffmpeg -i <file> -af ebur128 -f null -` and compare `LRA` in
+   the summary at the end.
+3. Run `python3 make-loop.py <name>-<take>.mp3 loop-<name>-<take>.mp3 --start 4 --end 6 --fade 2 --length 0 --bitrate 64k`.
+   All values are seconds: it cuts the intro (4 s) and the ending (6 s), and crossfades the end into the start over
+   2 s. `--length 0` keeps all that is left (about 48 s). It prints the length. If the piece grows much louder from its
+   start to its end, first make it even: `ffmpeg -i <take> -af "loudnorm=I=-16:LRA=1" <even>.mp3`. Else the loop
+   becomes quiet again at its seam.
+4. Copy the loop to `src/sounds/`. Add it with `music("loop-<name>-<take>", length, volume)` in
+   `src/content/sounds.ts`. The volume is `10 ^ ((−29 − I) / 20)`. I is the integrated loudness of the loop file (the
+   `I:` line of the ffmpeg summary). The mixer and its stereo make the music about 5 dB quieter, so the music then has
+   −34 LUFS in the game.
+
+### Other tools
+
+- `tools/f0.py <files>` prints the tone of a buzz (the strongest periodicity between 30 and 800 Hz). Use it to compare
+  a buzz with the real wingbeat of an insect (see "The wingbeat of the insects").
+- `tools/render-sounds.mjs <dir> single` writes each candidate as a WAV file, to listen to it outside the game.
+
 ## How the files were made
 
 1. The API `POST /v1/sound-generation` made each file, with `prompt_influence: 0.6` and the length in the table. One
@@ -16,7 +125,7 @@ does not use: they can fit another sound later.
 4. ffmpeg wrote it as MP3, mono, 96 kbit/s.
 
 The loudness in the game comes from the volumes in `src/content/sounds.ts`: the agent renders each sound and measures
-it (see the decision "Sound effects for bugfight" in `docs/decisions.md`).
+it (see the decision "Sound effects for bugfight" in `docs/decisions.md`). The scripts are in `tools/`; see "Make new sounds".
 
 ## Loops
 
