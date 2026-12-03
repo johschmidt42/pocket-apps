@@ -17,8 +17,11 @@ export type Equipment =
   /**
    * A sandbag in a bear hug: it lies across the chest, the arms go around it, the hands hold it from
    * below (`SANDBAG`). From the side it is a circle, from the front a long round shape.
+   * `along`: the bag lies along the way, from front to back (sandbag over shoulder: it lies between
+   * the feet). From the side it is a long round shape, and the hands hold it from below at its
+   * middle.
    */
-  | { kind: "sandbag" }
+  | { kind: "sandbag"; along?: boolean }
   /**
    * Lines on the floor at these x (a shuttle run). From the side, each is a short flat mark on the
    * ground; from the front, a line across. They stay on their spots when the figure turns around.

@@ -125,6 +125,26 @@ describe("flight and a thrown ball", () => {
     expect(run.at(0.9).thrown).toBeDefined();
     expect(run.at(1.2).thrown).toBeUndefined();
   });
+
+  it("lays a load on the floor, and drops it there from the hands with gravity", () => {
+    const from = { x: 90, y: 60 };
+    const floor = { x: 20, y: 190 };
+    const run = motion(STANDING, [
+      { to: STANDING, seconds: 0.2, rest: floor },
+      { to: STANDING, seconds: 0.3 },
+      { to: STANDING, seconds: 0.3, drop: { from, to: floor } },
+      { to: STANDING, seconds: 0.3, drop: { from, to: floor } },
+    ]);
+    expect(run.at(0.1)).toMatchObject({ thrown: { x: 20, y: 190, z: 0 }, resting: true });
+    expect(run.at(0.4).thrown).toBeUndefined();
+    // Without `side` and `spin`, the load stays in the middle and does not turn.
+    const start = run.at(0.5 + 1e-9);
+    expect(start.thrown!.x).toBeCloseTo(from.x, 3);
+    expect(start).toMatchObject({ thrown: { z: 0 }, spin: 0 });
+    // Halfway through the flight of 0.6 s, gravity lifts it above the straight line.
+    expect(run.at(0.8).thrown!.y).toBeLessThan((from.y + floor.y) / 2 - 40);
+    expect(run.at(1.1).thrown!.x).toBeCloseTo(floor.x, 3);
+  });
 });
 
 describe("tiptoe", () => {

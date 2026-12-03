@@ -117,8 +117,10 @@ import { RUN_PLATE_OVERHEAD } from "./exercises/run-plate-overhead.ts";
 import { RUN_PLATE } from "./exercises/run-plate.ts";
 import { RUN } from "./exercises/run.ts";
 import { SANDBAG_CARRY } from "./exercises/sandbag-carry.ts";
+import { SANDBAG_OVER_SHOULDER } from "./exercises/sandbag-over-shoulder.ts";
 import { SHOULDER_PRESS } from "./exercises/shoulder-press.ts";
 import { SHUTTLE_RUN } from "./exercises/shuttle-run.ts";
+import { SINGLE_UNDER } from "./exercises/single-under.ts";
 import { SLED_PULL } from "./exercises/sled-pull.ts";
 import { SLED_PUSH_LOW } from "./exercises/sled-push-low.ts";
 import { SLED_PUSH } from "./exercises/sled-push.ts";
@@ -255,6 +257,8 @@ const EXERCISE_VARIANTS: Partial<Record<ExerciseId, ExerciseVariants>> = {
   // Jonathon Farmer does not say high or low.
   "sled-push": [form("Hoch", SLED_PUSH), form("Tief", SLED_PUSH_LOW)],
   "sled-pull": only(SLED_PULL),
+  "sandbag-over-shoulder": only(SANDBAG_OVER_SHOULDER),
+  "single-under": only(SINGLE_UNDER),
   "shoulder-to-overhead": [
     form("Press", PUSH_PRESS),
     form("Push", PUSH_JERK),

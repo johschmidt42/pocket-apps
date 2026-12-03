@@ -24,8 +24,10 @@ describe("motionOf", () => {
 
   it("plays two repetitions, and the second one is mirrored about the bar", () => {
     expect(run.total).toBeCloseTo(2 * once, 6);
-    expect(run.at(0.5).facing).toEqual({ scale: 1, offset: 0 });
-    expect(run.at(once + 0.5).facing).toEqual({ scale: -1, offset: 2 * AXIS });
+    const first = { scale: 1, offset: 0 };
+    const second = { scale: -1, offset: 2 * AXIS };
+    expect(run.at(0.5).facing).toEqual({ ...first, mirror: first });
+    expect(run.at(once + 0.5).facing).toEqual({ ...second, mirror: second });
     expect(drawnHip(once + 0.5)).toBeCloseTo(2 * AXIS - drawnHip(0.5), 6);
   });
 
