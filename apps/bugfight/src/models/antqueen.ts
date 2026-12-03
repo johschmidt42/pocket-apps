@@ -32,7 +32,14 @@ const CAP_BROWN = "#7d5c34";
 const CAP_SCALE = "#94703f";
 const CAP_SCALE_LIGHT = "#b08a52";
 const CAP_RIM = "#a9864f";
-const CAP_INSIDE = "#c9a46c";
+const CAP_WALL = "#5e4325";
+const HONEY = "#f0a92c";
+const MANTLE = "#5b2a86";
+const MANTLE_DARK = "#3d1a5c";
+const ERMINE = "#f6f1e6";
+const ERMINE_SPOT = "#1a1416";
+const HONEY_DEEP = "#c27416";
+const HONEY_SHINE = "#fff3c8";
 const CUSHION = "#a3203a";
 const CUSHION_DARK = "#6e1226";
 const GOLD = "#f0b43a";
@@ -281,6 +288,96 @@ const head: Part = {
   ],
 };
 
+/**
+ * Her royal mantle (the user's wish): purple velvet that falls from her shoulders behind her over the cushion, and a
+ * stand-up collar of white ermine with black tail tips: an arch behind her neck and her head, from shoulder to
+ * shoulder, with a golden clasp at each end. Her chest stays free: her legs and her jaws do not cut through it.
+ */
+const mantle: Part = {
+  name: "mantle",
+  at: [0, 6, -10],
+  turn: [0.2, 0, 0],
+  shape: { kind: "sphere", size: [31, 30, 5] },
+  shapeAt: [0, -15, -2],
+  color: MANTLE,
+  surface: "soft",
+  parts: [
+    {
+      name: "mantle-fold",
+      at: [0, -15, -2.5],
+      shape: { kind: "sphere", size: [22, 25, 4] },
+      color: MANTLE_DARK,
+      surface: "soft",
+      outline: false,
+    },
+  ],
+};
+
+/** The ermine collar stands as an arch behind her neck and her head, from shoulder to shoulder: its radius. */
+const COLLAR_RADIUS = 20;
+
+/** The arch reaches this angle (from its top) to each side: its ends lie on her shoulders. Her chest stays free. */
+const COLLAR_REACH = 2.05;
+
+/** The number of tufts of fur in the outer row of the collar; the inner row has one less, between them. */
+const TUFTS = 13;
+
+/** One tuft of white ermine fur at an angle on the arch (from its top), in its row. */
+function tuft(index: number, angle: number, row: "outer" | "inner"): Part {
+  // Each tuft has its own size: the fur looks fluffy, not as a ring.
+  const size = (row === "outer" ? 6 : 4.8) * (1 + 0.15 * Math.sin(index * 2.3));
+  const radius = row === "outer" ? COLLAR_RADIUS : COLLAR_RADIUS - 4;
+  return {
+    name: `ermine-${row}-${String(index + 1)}`,
+    at: [Math.sin(angle) * radius, Math.cos(angle) * radius, row === "outer" ? 0 : 2.5],
+    shape: { kind: "sphere", size: [size, size * 1.1, size * 0.9] },
+    color: ERMINE,
+    surface: "soft",
+    // A black tail tip on each third tuft of the outer row, as on real ermine.
+    parts:
+      row === "outer" && index % 3 === 1
+        ? [
+            {
+              name: `ermine-tip-${String(index + 1)}`,
+              at: [0, -size * 0.35, size * 0.75],
+              shape: { kind: "sphere", size: [1.3, 2.4, 1.1] },
+              color: ERMINE_SPOT,
+              surface: "flat",
+              outline: false,
+            },
+          ]
+        : [],
+  };
+}
+
+/** The angle on the arch of a tuft: from one shoulder over the top to the other. */
+function tuftAngle(step: number, count: number): number {
+  return -COLLAR_REACH + (step / (count - 1)) * 2 * COLLAR_REACH;
+}
+
+/** A golden clasp at one end of the arch, on her shoulder. */
+const clasp: Part = {
+  name: "clasp-right",
+  at: [Math.sin(COLLAR_REACH) * COLLAR_RADIUS, Math.cos(COLLAR_REACH) * COLLAR_RADIUS - 2, 4],
+  shape: { kind: "sphere", size: [3.4, 3.4, 2.6] },
+  color: GOLD,
+  surface: "soft",
+};
+
+const collar: Part = {
+  name: "collar",
+  // Behind her neck, leaned back a little: its top stands behind her head.
+  at: [0, 12, -8],
+  turn: [-0.35, 0, 0],
+  parts: [
+    ...Array.from({ length: TUFTS }, (_, step) => tuft(step, tuftAngle(step, TUFTS), "outer")),
+    ...Array.from({ length: TUFTS - 1 }, (_, step) =>
+      tuft(step, tuftAngle(step + 0.5, TUFTS), "inner"),
+    ),
+    ...pair(clasp),
+  ],
+};
+
 const thorax: Part = {
   name: "thorax",
   at: LOUNGE.thoraxAt,
@@ -313,6 +410,8 @@ const thorax: Part = {
     ...pair(leg("front", [8, 2, 6], LOUNGE.front, LOUNGE.frontBack)),
     ...pair(leg("mid", [11, -4, 2], LOUNGE.mid)),
     ...pair(leg("rear", [9, -9, 0], LOUNGE.rear)),
+    mantle,
+    collar,
     head,
     {
       // The waist: two small knots between the thorax and the gaster.
@@ -371,6 +470,41 @@ function capScales(): Part[] {
   return scales;
 }
 
+/**
+ * The honeydew in her cap (ants milk aphids for it: the treasure of the nest): a golden pool a little under the rim, with
+ * a darker edge and a bright shine. Her back part lies in it, as in a bath. When the cap tilts, the pool stays nearly
+ * level and sloshes back (`slosh()`).
+ */
+const honey: Part = {
+  name: "honey",
+  flash: false,
+  at: [0, -6, 0],
+  shape: { kind: "sphere", size: [CAP.wide - 7, 2.5, CAP.wide - 7] },
+  color: HONEY,
+  surface: "soft",
+  parts: [
+    {
+      name: "honey-edge",
+      flash: false,
+      at: [0, 0.6, 0],
+      turn: [Math.PI / 2, 0, 0],
+      shape: { kind: "torus", radius: CAP.wide - 8, tube: 1.8 },
+      color: HONEY_DEEP,
+      surface: "soft",
+      outline: false,
+    },
+    {
+      name: "honey-shine",
+      flash: false,
+      at: [-18, 2.4, -14],
+      shape: { kind: "sphere", size: [13, 0.5, 4.5] },
+      color: HONEY_SHINE,
+      surface: "flat",
+      outline: false,
+    },
+  ],
+};
+
 /** Her seat: the cap of an acorn, its rim, its scales and its stalk. */
 const litter: Part = {
   name: "litter",
@@ -393,14 +527,17 @@ const litter: Part = {
       surface: "soft",
     },
     {
-      // The pale inside of the cap: the player sees into the bowl a little.
+      // The dark inner wall of the cap, over the honeydew: it gives the bowl its depth.
       name: "cap-inside",
       flash: false,
-      at: [0, -3, 0],
-      shape: { kind: "sphere", size: [CAP.wide - 3, 4, CAP.wide - 3] },
-      color: CAP_INSIDE,
+      at: [0, -2, 0],
+      turn: [Math.PI / 2, 0, 0],
+      shape: { kind: "torus", radius: CAP.wide - 5, tube: 3.5 },
+      color: CAP_WALL,
       surface: "soft",
+      outline: false,
     },
+    honey,
     {
       name: "cap-stalk",
       flash: false,
@@ -503,6 +640,19 @@ function idle(input: FigureInput, mood = restMood(input)): Pose {
       turn: [0, 0, (0.06 + 0.14 * fury) * wave(input.time, 1.1 + 4 * fury)],
     }),
   );
+}
+
+/**
+ * The honeydew sloshes: when her carriers tilt her cap, its surface stays nearly level (it turns back against the
+ * tilt), and it rocks a little after. At rest it rocks a little too, and its shine glides over it.
+ */
+function slosh(input: FigureInput): Pose {
+  const tilt = input.tilt ?? 0;
+  const rock = wave(input.time, 1.3) * (0.025 + 0.35 * Math.abs(tilt));
+  return {
+    honey: { turn: [wave(input.time, 0.9, 0.25) * 0.02, 0, -tilt * 0.85 + rock] },
+    "honey-shine": { move: [wave(input.time, 0.5) * 6, 0, wave(input.time, 0.4, 0.3) * 3] },
+  };
 }
 
 /** Her anger in phase 2 and 3 (`angry` in the input): her glowing skin and her red gems. */
@@ -702,7 +852,7 @@ function pose(input: FigureInput): FigurePose {
   const { parts, flash } = motionPose(input);
   const hurt = input.hurt ?? 0;
   return {
-    parts: addPoses(LOUNGE_LEGS, parts, anger(input), flinch(hurt), {
+    parts: addPoses(LOUNGE_LEGS, parts, slosh(input), anger(input), flinch(hurt), {
       figure: { grow: SIZE, turn: [0, 0, input.tilt ?? 0] },
     }),
     flash: bossFlash(flash, input),
