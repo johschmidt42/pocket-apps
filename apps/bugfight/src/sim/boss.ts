@@ -4,7 +4,7 @@ import { isOneOf } from "@pocket-apps/core/one-of";
 import { ABOVE_FIELD, setState, ticksOf } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { TICK_SECONDS } from "./field.ts";
-import type { BossParts, Enemy } from "./state.ts";
+import type { BossParts, Enemy, GameState } from "./state.ts";
 
 /**
  * The parts that all bosses share: their phases, their flinch after a hit, a shot that bounces off, and the bar of
@@ -118,4 +118,22 @@ export function nextPhase(boss: Boss, events: SimEvent[]): boolean {
   setState(boss, "raging");
   events.push({ type: "boss-rage", x: boss.x, y: boss.y });
   return true;
+}
+
+/**
+ * When a boss dies, all other enemies in the field burst with it (the user's wish): its helpers, its carriers and the
+ * enemies of its wave. Their shots in the flight are gone too. They drop no loot: the boss drops its shower. The step
+ * calls it after all hits of a tick, so that no hit loop loses its place in the list of the enemies.
+ */
+export function burstWithBoss(state: GameState, events: SimEvent[]): void {
+  const bossDied = events.some((event) => event.type === "enemy-died" && isBossKind(event.kind));
+  if (!bossDied) return;
+  for (const enemy of state.enemies) {
+    events.push({ type: "enemy-died", id: enemy.id, kind: enemy.kind, x: enemy.x, y: enemy.y });
+  }
+  state.enemies = [];
+  state.drops = [];
+  state.shells = [];
+  state.stinkBombs = [];
+  state.chains = [];
 }

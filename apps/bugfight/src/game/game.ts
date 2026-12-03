@@ -741,6 +741,9 @@ export function createGame(
       if (state.over !== null) {
         endSeconds += seconds;
         if (endSeconds >= (state.over === "won" ? (wonEnd ?? END_SECONDS.won) : END_SECONDS.lost)) {
+          // The victory comes at the latest with the end: a fast time of the game must not lose it.
+          if (victoryIn !== null) events.push({ type: "wave-cleared" });
+          victoryIn = null;
           if (state.over === "won") recordWin();
           change(state.over === "won" ? "win" : "lose");
           controls.release();
