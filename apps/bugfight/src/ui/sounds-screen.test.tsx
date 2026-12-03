@@ -28,12 +28,20 @@ describe("the sound lab", () => {
     expect(screen.getByRole("heading", { name: "Sound lab" })).toBeVisible();
     const spit = screen.getByRole("radiogroup", { name: "Kernspucker" });
     expect(within(spit).getByRole("radio", { name: "a" })).toBeChecked();
-    expect(screen.getByText("From code · Seven shoots a cherry stone.")).toBeVisible();
+    expect(
+      screen.getByText(
+        "From code · Seven shoots a cherry stone. A higher fire power sounds deeper and louder.",
+      ),
+    ).toBeVisible();
 
     await user.click(within(spit).getByRole("radio", { name: "b" }));
     expect(play).toHaveBeenLastCalledWith(SOUNDS.spit.b, { times: 1, varied: true });
     expect(within(spit).getByRole("radio", { name: "b" })).toBeChecked();
-    expect(screen.getByText("Recording · Seven shoots a cherry stone.")).toBeVisible();
+    expect(
+      screen.getByText(
+        "Recording · Seven shoots a cherry stone. A higher fire power sounds deeper and louder.",
+      ),
+    ).toBeVisible();
 
     // A second click on the chosen candidate plays it again.
     await user.click(within(spit).getByRole("radio", { name: "b" }));

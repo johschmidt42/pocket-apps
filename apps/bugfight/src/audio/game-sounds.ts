@@ -11,6 +11,7 @@ import type { Screen } from "../game/flow.ts";
 import type { SimEvent } from "../sim/events.ts";
 import type { GameState } from "../sim/state.ts";
 import { HIDES, soundFor } from "./event-sounds.ts";
+import { powered, powerOf, thumpOf } from "./power.ts";
 import type { SoundPlayer } from "./player.ts";
 import type { Sound } from "./sound.ts";
 import { createWatcher } from "./watch.ts";
@@ -117,6 +118,27 @@ export function playChosen(player: SoundPlayer, settings: SoundSettings, name: S
   player.play(soundOf(name, candidateIn(settings, name)), { times: 1, varied: settings.varied });
 }
 
+/** The shots that sound deeper and louder at a higher fire power, with a bass under them (see `power.ts`). */
+const POWERED: ReadonlySet<SoundName> = new Set(["spit", "fluff"]);
+
+/** Plays a shot at the fire power of the level: the shot itself, and the bass under it. */
+function playShot(
+  player: SoundPlayer,
+  settings: SoundSettings,
+  name: SoundName,
+  level: number,
+): void {
+  const power = powerOf(level);
+  const options = { times: 1, varied: settings.varied };
+  player.play(powered(soundOf(name, candidateIn(settings, name)), power), options);
+  if (power > 0) {
+    player.play(
+      thumpOf(soundOf("powerThump", candidateIn(settings, "powerThump")), power),
+      options,
+    );
+  }
+}
+
 /**
  * The lasting sounds of the enemies: each group of kinds has its own sound, louder with more enemies of the group, up
  * to its full volume at `full` enemies. The swarm is all other enemies with wings: the ants, the fireflies.
@@ -209,7 +231,8 @@ export function createGameSounds(
       const last = lastPlay.get(name);
       if (last !== undefined && time - last < (INTERVALS[name] ?? DEFAULT_INTERVAL)) continue;
       lastPlay.set(name, time);
-      playChosen(player, current, name);
+      if (POWERED.has(name)) playShot(player, current, name, state.player.level);
+      else playChosen(player, current, name);
     }
   };
 }

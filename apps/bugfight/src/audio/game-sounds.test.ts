@@ -227,4 +227,16 @@ describe("the sounds of the game", () => {
     expect(candidateIn(next, "bossDied")).toBe("c");
     expect(next.varied).toBe(true);
   });
+
+  it("plays a shot deeper and louder with a bass at a higher fire power", () => {
+    const { play, sounds, state } = setup({ candidates: {}, varied: false });
+    sounds([{ type: "seed-shot" }]);
+    expect(played(play)).toEqual([SOUNDS.spit.a]);
+    play.mockClear();
+    state.player.level = 10;
+    sounds([{ type: "fluff-blown" }]);
+    const [shot, bass] = played(play);
+    expect(shot!.volume).toBeGreaterThan(SOUNDS.fluff.a.volume);
+    expect(bass!.volume).toBeCloseTo(SOUNDS.powerThump.a.volume);
+  });
 });

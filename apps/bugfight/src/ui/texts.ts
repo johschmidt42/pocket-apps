@@ -249,10 +249,11 @@ const ENGLISH = {
     spiderCrawl: "Spiders crawl",
     spiderScuttle: "Spider runs",
     spiderClimb: "Spider climbs",
+    powerThump: "Power bass",
   } satisfies Record<SoundName, string>,
   /** When each sound plays in the game. */
   soundWhen: {
-    spit: "Seven shoots a cherry stone.",
+    spit: "Seven shoots a cherry stone. A higher fire power sounds deeper and louder.",
     fluff: "Seven blows a puff of dandelion seeds.",
     fluffHit: "A dandelion seed hits an enemy.",
     empty: "A weapon is empty, or the special weapon has no charge.",
@@ -367,6 +368,8 @@ const ENGLISH = {
     spiderCrawl: "The spiders on the field crawl, louder with more of them.",
     spiderScuttle: "A spider runs, or small spiders come out of an egg sac.",
     spiderClimb: "A spider climbs up its thread, or a spider mother swings.",
+    powerThump:
+      "The bass under a shot: louder with each level of the fire power, silent at level 1.",
   } satisfies Record<SoundName, string>,
   /** Where a candidate comes from: code (see `synth.ts`) or a recording. */
   soundCode: "From code",
@@ -864,9 +867,10 @@ const GERMAN: Texts = {
     spiderCrawl: "Spinnen krabbeln",
     spiderScuttle: "Spinne huscht",
     spiderClimb: "Spinne klettert",
+    powerThump: "Kraft-Bass",
   },
   soundWhen: {
-    spit: "Seven schießt einen Kirschkern.",
+    spit: "Seven schießt einen Kirschkern. Höhere Feuerkraft klingt tiefer und lauter.",
     fluff: "Seven pustet Samen der Pusteblume.",
     fluffHit: "Ein Samen der Pusteblume trifft einen Gegner.",
     empty: "Eine Waffe ist leer, oder die Spezialwaffe hat keine Ladung.",
@@ -982,6 +986,8 @@ const GERMAN: Texts = {
     spiderCrawl: "Die Spinnen im Feld krabbeln, lauter mit mehr Spinnen.",
     spiderScuttle: "Eine Spinne huscht, oder kleine Spinnen kommen aus einem Eikokon.",
     spiderClimb: "Eine Spinne klettert an ihrem Faden hoch, oder eine Spinnenmutter schwingt.",
+    powerThump:
+      "Der Bass unter einem Schuss: lauter mit jeder Stufe der Feuerkraft, still auf Stufe 1.",
   },
   soundCode: "Aus Code",
   soundRecording: "Aufnahme",

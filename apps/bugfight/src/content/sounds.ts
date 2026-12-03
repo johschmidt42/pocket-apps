@@ -28,6 +28,7 @@ function file(name: string): string {
 export const SOUND_NAMES = [
   // Seven and the weapons
   "spit",
+  "powerThump",
   "reloadTick",
   "fluff",
   "fluffHit",
@@ -297,6 +298,38 @@ const SPIT: Sound = {
   gap: SHOT_GAP,
 };
 
+/** The bass under a shot at a higher fire power: a deep tone that falls, and a soft thump of brown noise. */
+const POWER_THUMP: Sound = {
+  layers: [
+    {
+      kind: "tone",
+      wave: "sine",
+      from: 150,
+      to: 55,
+      glide: 0.07,
+      start: 0,
+      attack: 0.004,
+      decay: 0.1,
+      gain: 0.6,
+    },
+    {
+      kind: "noise",
+      color: "brown",
+      filter: "lowpass",
+      from: 400,
+      to: 120,
+      q: 0.7,
+      start: 0,
+      attack: 0.004,
+      decay: 0.08,
+      gain: 0.35,
+    },
+  ],
+  volume: 1.6,
+  variation: OFTEN,
+  gap: SHOT_GAP,
+};
+
 /** The hit from code, "Dopp": a soft drum on the shell. */
 const HIT: Sound = {
   layers: [
@@ -390,7 +423,7 @@ export const SOUNDS = {
   armorBroke: takes("armorBroke", [0.38, 0.33, 0.36], 0.6), // -33
   enemyDied: { a: recording("death-1-1", 0.33, 0.45) }, // -34
   caterpillarBurst: takes("caterpillarBurst", [0.59, 0.95], 0.7), // -32
-  swarmWings: takes("loop-swarmWings", [0.89, 0.82], 3.1), // -31 with many enemies, a loop
+  swarmWings: takes("loop-swarmWings", [0.5, 0.46], 3.1), // -36 with many enemies, a loop (the player found -31 too loud)
   enemySpit: takes("antSpit", [0.25, 0.12], 0.4), // -42
   enemyDive: takes("antDive", [0.68], 0.9), // -30
   silkTorn: takes("silkTorn", [0.31, 0.27, 0.34], 0.6), // -35
@@ -502,9 +535,16 @@ export const SOUNDS = {
   mosquitoBuzz: takes("loop-mosquitoBuzz", [0.52, 0.83], 3.1), // -38 with many mosquitoes, a loop
   waspBuzz: takes("loop-waspBuzz", [0.55, 0.5], 3.1), // -36 with many wasps, a loop
   beetleDrone: takes("loop-beetleDrone", [0.44, 0.48], 3.1), // -37 with many beetles, a loop
-  spiderCrawl: takes("loop-spiderCrawl", [0.42, 0.38], 3.1), // -38 with many spiders, a loop
+  // The first crawl squeaked: a dry rustle without its highs (a low-pass filter at 3.5 kHz).
+  spiderCrawl: {
+    a: recording("loop-spiderRustleSoft-4", 1.9, 3.1),
+    b: recording("loop-spiderRustleSoft-3", 1.9, 3.1),
+  }, // -38 with many spiders, a loop
   spiderScuttle: oneTake("spiderScuttle-3", 0.23, 0.9), // -37
   spiderClimb: oneTake("spiderClimb-2", 0.19, 1.1), // -38
+  // The bass under a shot of the Kernspucker or the Pusteblume at a higher fire power (see `audio/power.ts`). The game
+  // plays it louder with each level: at level 1 it is silent, at level 10 it has this volume.
+  powerThump: { a: POWER_THUMP }, // -40
 } satisfies Record<SoundName, Candidates>;
 
 /**
