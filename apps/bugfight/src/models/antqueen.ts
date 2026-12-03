@@ -33,12 +33,44 @@ const CAP_SCALE = "#94703f";
 const CAP_SCALE_LIGHT = "#b08a52";
 const CAP_RIM = "#a9864f";
 const CAP_INSIDE = "#c9a46c";
+const CUSHION = "#a3203a";
+const CUSHION_DARK = "#6e1226";
+const GOLD = "#f0b43a";
+
+/**
+ * She lies at ease in her cap, as a king on his throne (the user's wish): deep in the bowl, her thorax leaned back and a
+ * little to the side, a cushion behind her back. Her front legs rest on her belly, her middle legs on the rim.
+ */
+const LOUNGE: {
+  thoraxAt: Vec3;
+  thoraxTurn: Vec3;
+  headTurn: Vec3;
+  gasterTurn: Vec3;
+  /** The angles of each pair of legs: its thigh, its shin and its foot (see `leg()`). */
+  front: Vec3;
+  /** The shins of the front legs turn back by this angle: behind her head. */
+  frontBack: number;
+  mid: Vec3;
+  rear: Vec3;
+} = {
+  thoraxAt: [8, 2, -2],
+  thoraxTurn: [-0.1, 0, 0.5],
+  headTurn: [0.1, 0, -0.32],
+  gasterTurn: [0.15, 0, -0.45],
+  front: [-1.9, 1.5, 0.6],
+  frontBack: 0,
+  mid: [-1.5, -0.6, -0.6],
+  rear: [-2.3, -0.6, -0.5],
+};
 
 /** She is built at the size of the other ants and then grows by this factor: a boss is big. */
 const SIZE = 2;
 
-/** A leg of three parts: the thigh, the shin and the foot. The angles are for the right side. */
-function leg(name: string, at: Vec3, upper: number, lower: number, foot: number): Part {
+/**
+ * A leg of three parts: the thigh, the shin and the foot. The angles are for the right side. `back` turns the shin back,
+ * away from the camera (the front legs behind her head).
+ */
+function leg(name: string, at: Vec3, [upper, lower, foot]: Vec3, back = 0): Part {
   return {
     name: `leg-${name}-right`,
     at,
@@ -51,7 +83,7 @@ function leg(name: string, at: Vec3, upper: number, lower: number, foot: number)
       {
         name: `shin-${name}-right`,
         at: [0, 16, 0],
-        turn: [0, 0, lower],
+        turn: [back, 0, lower],
         shape: { kind: "capsule", radius: 2, length: 15 },
         shapeAt: [0, 8.5, 0],
         color: LEG,
@@ -98,6 +130,8 @@ function plate(index: number, y: number): Part {
 const gaster: Part = {
   name: "gaster",
   at: [0, -9, -3],
+  // The thorax leans back: the gaster turns forward again, so that it lies deep in the bowl.
+  turn: LOUNGE.gasterTurn,
   shape: { kind: "sphere", size: [GASTER.wide, GASTER.high, GASTER.deep] },
   shapeAt: [0, GASTER.middle, 0],
   color: SKIN,
@@ -208,6 +242,8 @@ function gem(name: string, at: Vec3, size: number): Part {
 const head: Part = {
   name: "head",
   at: [0, 17, 1],
+  // She leans back, but her head looks at the player, a little to the side: at ease.
+  turn: LOUNGE.headTurn,
   shape: { kind: "sphere", size: [19, 17, 16] },
   shapeAt: [0, 4, 0],
   color: CHITIN,
@@ -247,7 +283,8 @@ const head: Part = {
 
 const thorax: Part = {
   name: "thorax",
-  at: [0, 28, 0],
+  at: LOUNGE.thoraxAt,
+  turn: LOUNGE.thoraxTurn,
   shape: { kind: "sphere", size: [15, 13, 13] },
   color: CHITIN,
   surface: "soft",
@@ -271,10 +308,11 @@ const thorax: Part = {
       color: STUMP,
       surface: "soft",
     }),
-    // The front legs come out under the head, the others lower at the sides.
-    ...pair(leg("front", [8, 2, 6], -1.9, 1.5, 0.6)),
-    ...pair(leg("mid", [11, -4, 2], -1.75, -0.7, -0.5)),
-    ...pair(leg("rear", [9, -9, 0], -2.5, -0.4, -0.6)),
+    // The front legs come out under the head and fold behind it, as the arms of a king at ease. The middle legs lie
+    // out on the rim of the cap, as arms on the arms of a throne. The rear legs are deep in the bowl.
+    ...pair(leg("front", [8, 2, 6], LOUNGE.front, LOUNGE.frontBack)),
+    ...pair(leg("mid", [11, -4, 2], LOUNGE.mid)),
+    ...pair(leg("rear", [9, -9, 0], LOUNGE.rear)),
     head,
     {
       // The waist: two small knots between the thorax and the gaster.
@@ -375,16 +413,71 @@ const litter: Part = {
   ],
 };
 
+/** A cushion of red velvet behind her back, on the back rim of the cap, with a golden tassel at each end. */
+const cushion: Part = {
+  name: "cushion",
+  flash: false,
+  at: [-12, -8, -24],
+  turn: [-0.25, 0, 0.3],
+  shape: { kind: "sphere", size: [38, 15, 11] },
+  color: CUSHION,
+  surface: "soft",
+  parts: [
+    {
+      name: "cushion-seam",
+      flash: false,
+      shape: { kind: "torus", radius: 30, tube: 1.2 },
+      turn: [Math.PI / 2, 0, 0],
+      color: CUSHION_DARK,
+      outline: false,
+    },
+    ...pair({
+      name: "tassel-right",
+      flash: false,
+      at: [37, 0, 0],
+      shape: { kind: "sphere", size: [3.2, 3.2, 3.2] },
+      color: GOLD,
+      surface: "soft",
+      parts: [
+        {
+          name: "tassel-fringe-right",
+          flash: false,
+          at: [1.5, -4, 0],
+          turn: [0, 0, 0.3],
+          shape: { kind: "cone", radius: 2.6, length: 6 },
+          shapeAt: [0, -2, 0],
+          shapeTurn: [Math.PI, 0, 0],
+          color: GOLD,
+          surface: "soft",
+        },
+      ],
+    }),
+  ],
+};
+
 const root: Part = {
   name: "figure",
   parts: [
     {
       name: "body",
       at: [0, -10, 0],
-      parts: [litter, thorax],
+      parts: [litter, cushion, thorax],
     },
   ],
 };
+
+/**
+ * Her legs at ease (the parts give her body its lean): she leans to her left side. Her left front leg props her head,
+ * her right front leg rests on her belly. Each motion lies on top of it.
+ */
+const LOUNGE_LEGS: Pose = addPoses(
+  bothSides("leg-front-right", { turn: [0, 0, -2.0] }, { turn: [0, 0, -0.3] }),
+  bothSides("shin-front-right", { turn: [0, 0, 1.3] }, { turn: [0, 0, 1.0] }),
+  bothSides("foot-front-right", { turn: [0, 0, 0.4] }, { turn: [0, 0, 0.5] }),
+  // Her right middle leg hangs over the rim; her left one lies on the cushion.
+  bothSides("leg-mid-right", { turn: [0, 0, -0.75] }, { turn: [0, 0, 0.2] }),
+  bothSides("shin-mid-right", { turn: [0, 0, -0.5] }, { turn: [0, 0, 0] }),
+);
 
 /** She breathes: the gaster swells a little, the feelers sway, and the jaws move. */
 function idle(input: FigureInput, mood = restMood(input)): Pose {
@@ -609,7 +702,7 @@ function pose(input: FigureInput): FigurePose {
   const { parts, flash } = motionPose(input);
   const hurt = input.hurt ?? 0;
   return {
-    parts: addPoses(parts, anger(input), flinch(hurt), {
+    parts: addPoses(LOUNGE_LEGS, parts, anger(input), flinch(hurt), {
       figure: { grow: SIZE, turn: [0, 0, input.tilt ?? 0] },
     }),
     flash: bossFlash(flash, input),
