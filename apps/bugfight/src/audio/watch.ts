@@ -174,8 +174,6 @@ export function createWatcher(): (state: GameState, screen: Screen) => SoundName
     }
     if (before.screen === "playing" && screen === "paused") sounds.add("uiPause");
     if (before.screen === "paused" && screen === "playing") sounds.add("uiResume");
-    // After a won level of the campaign, the map opens with the next level.
-    if (before.screen === "won" && screen === "campaign") sounds.add("levelUnlock");
     // A new game starts its ticks again: its first picture has no sounds.
     if (state.tick < before.tick || screen !== "playing") return [...sounds];
 

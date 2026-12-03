@@ -165,12 +165,4 @@ describe("the watcher of the sounds", () => {
     state.over = "lost";
     expect(next()).toEqual([]);
   });
-
-  it("hears the next level when the map opens after a won level", () => {
-    const state = createState(1, WAVES.ants);
-    const watch = createWatcher();
-    watch(state, "won");
-    expect(watch(state, "campaign")).toEqual(["levelUnlock"]);
-    expect(watch(state, "campaign")).toEqual([]);
-  });
 });

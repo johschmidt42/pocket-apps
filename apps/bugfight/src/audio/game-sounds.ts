@@ -67,6 +67,10 @@ export type SoundFrame = {
   screen: Screen;
   /** True in the picture in which a dead boss bursts: its big blast, about 2 s after its death (`BOSS_DEATH`). */
   bossBlast: boolean;
+  /** True in the first picture of the map after a won level that opened a new level. */
+  levelUnlocked: boolean;
+  /** True in the last picture of a game, when the page takes it away: all lasting sounds and the music stop. */
+  ended: boolean;
 };
 
 /** The enemies without wings: the caterpillars, the spiders, the nest, the glowworm female, and the ant queen. */
@@ -188,7 +192,8 @@ const MUSIC_OF: Record<Screen, "musicMenu" | "musicMap" | "musicFight" | null> =
   setup: "musicMenu",
   settings: "musicMenu",
   figures: "musicMenu",
-  sounds: "musicMenu",
+  // No music in the sound lab: it would play under the sounds that the player compares.
+  sounds: null,
   campaign: "musicMap",
   playing: "musicFight",
   paused: "musicFight",
@@ -219,7 +224,30 @@ function groupLevel(count: number, full: number): number {
   return count > 0 ? Math.min(0.3 + (0.7 * count) / full, 1) : 0;
 }
 
-/** The level of each lasting sound in a picture, from 0 (silent) to 1. All are silent when the game does not run. */
+/** All lasting sounds and the music silent. */
+function silence(): Record<(typeof LASTING)[number], number> {
+  return {
+    sevenWings: 0,
+    swarmWings: 0,
+    mosquitoBuzz: 0,
+    waspBuzz: 0,
+    beetleDrone: 0,
+    spiderCrawl: 0,
+    spiderlingPatter: 0,
+    gasLoop: 0,
+    beamLoop: 0,
+    rocketWhistle: 0,
+    musicMenu: 0,
+    musicMap: 0,
+    musicFight: 0,
+    musicBoss: 0,
+  };
+}
+
+/**
+ * The level of each lasting sound in a picture, from 0 (silent) to 1. The sounds of the game are silent when the game
+ * does not run; the music follows the screen.
+ */
 function levelsOf(state: GameState, screen: Screen): Record<(typeof LASTING)[number], number> {
   const running = screen === "playing" && state.over === null;
   const level = (value: number) => (running ? value : 0);
@@ -257,9 +285,9 @@ export function createGameSounds(
   /** The sound that each lasting sound played last: a new choice in the debug panel silences the old one. */
   const lastLasting = new Map<SoundName, Sound>();
   const watch = createWatcher();
-  return ({ events, state, screen, bossBlast }) => {
+  return ({ events, state, screen, bossBlast, levelUnlocked, ended }) => {
     const current = settings();
-    const levels = levelsOf(state, screen);
+    const levels = ended ? silence() : levelsOf(state, screen);
     for (const name of LASTING) {
       const sound = soundOf(name, candidateIn(current, name));
       const before = lastLasting.get(name);
@@ -270,6 +298,7 @@ export function createGameSounds(
 
     const names = new Set([...events.map(soundFor), ...watch(state, screen)]);
     if (bossBlast) names.add("bossDied");
+    if (levelUnlocked) names.add("levelUnlock");
     for (const name of SOUND_NAMES) {
       if (!names.has(name)) continue;
       for (const hidden of HIDES[name] ?? []) names.delete(hidden);

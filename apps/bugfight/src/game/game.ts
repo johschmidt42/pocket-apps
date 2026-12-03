@@ -483,6 +483,8 @@ export function createGame(
   let slowSeconds = 0;
   /** The game time until the blast of a dying boss (`BOSS_DEATH`), or null. */
   let blastIn: number | null = null;
+  /** True after a won level opened a new level, until the map shows it. */
+  let unlockPending = false;
   /** The game time after the win at which the game ends: later after the death of a boss. Null before the win. */
   let wonEnd: number | null = null;
   /** The picture shows the newest tick until the next game starts to run. */
@@ -593,7 +595,10 @@ export function createGame(
   const recordWin = () => {
     if (mode !== "campaign" || level === null) return;
     result = { pollen: state.score, dropped: state.dropped, bonus: bonusOf(state.score, hurt) };
+    const opened = openLevels(progress).length;
     progress = progressAfterWin(progress, level, state.score, hurt);
+    // A new level opens on the map: the sound plays when the map shows it.
+    if (openLevels(progress).length > opened) unlockPending = true;
   };
   /** The enemies that the setup shows at its sides: the enemies of the shown wave, or the boss. */
   const showcaseOf = () =>
@@ -637,6 +642,9 @@ export function createGame(
     let seconds = 0;
     // True in the picture of the big blast of a dead boss: the sounds play its explosion then.
     let bossBlast = false;
+    // True once, in the first picture of the map after a win that opened a new level.
+    const levelUnlocked = unlockPending && screen === "campaign";
+    if (levelUnlocked) unlockPending = false;
     const events: SimEvent[] = [];
     if (screen === "playing") {
       // The slow motion holds its factor first. Then it goes back to the normal speed.
@@ -697,7 +705,7 @@ export function createGame(
     } else if (screen !== "paused") {
       seconds = Math.min(real, LONGEST_FRAME_SECONDS);
     }
-    onFrame?.({ events, state, screen, bossBlast });
+    onFrame?.({ events, state, screen, bossBlast, levelUnlocked, ended: false });
     update(seconds, events);
     view.draw();
 
@@ -867,8 +875,8 @@ export function createGame(
     },
     dispose() {
       cancelAnimationFrame(handle);
-      // The lasting sounds end with the game.
-      onFrame?.({ events: [], state, screen: "title", bossBlast: false });
+      // The lasting sounds end with the game, also the music.
+      onFrame?.({ events: [], state, screen, bossBlast: false, levelUnlocked: false, ended: true });
       listeners.clear();
       controls.dispose();
       view.dispose();

@@ -490,7 +490,7 @@ describe("the game", () => {
     expect(playing.state.enemies.length).toBeGreaterThan(0);
     // The end of the game ends the lasting sounds.
     game.dispose();
-    expect(onFrame.mock.lastCall![0]).toMatchObject({ events: [], screen: "title" });
+    expect(onFrame.mock.lastCall![0]).toMatchObject({ events: [], ended: true });
   });
 
   it("opens the sound lab only from the settings, and goes back to the settings", () => {
