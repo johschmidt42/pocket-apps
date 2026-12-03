@@ -1,3 +1,4 @@
+import { isLessonRunning } from "./lesson.ts";
 import { CAPSULE, LOOT, MAX_LEVEL } from "../content/tuning.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
@@ -127,7 +128,7 @@ function fall(clump: Loot): void {
 
 /**
  * Moves each piece of loot for one tick. Pollen falls, hops at the bottom edge some times, lies still
- * for a moment and goes away. A capsule sinks slowly and leaves the field at the bottom.
+ * for a moment and goes away (in a lesson, it stays until Seven collects it). A capsule sinks slowly and leaves the field at the bottom.
  * Near Seven, each piece flies to him, and he collects a piece that he touches.
  */
 export function moveLoot(state: GameState, events: SimEvent[]): void {
@@ -158,8 +159,11 @@ export function moveLoot(state: GameState, events: SimEvent[]): void {
       piece.y += piece.speedY * TICK_SECONDS;
       if (piece.y < bottom) continue;
     } else if (piece.restTicks > 0) {
-      piece.restTicks += 1;
-      if (piece.restTicks > restTicks) continue;
+      // In a lesson, pollen lies until Seven collects it: the step "collect" needs it.
+      if (!isLessonRunning(state)) {
+        piece.restTicks += 1;
+        if (piece.restTicks > restTicks) continue;
+      }
     } else {
       fall(piece);
     }

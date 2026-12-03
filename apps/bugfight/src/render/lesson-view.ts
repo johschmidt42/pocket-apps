@@ -73,6 +73,14 @@ export function createLessonView(): LessonView {
     return { figure, glow, x, y };
   };
 
+  /** Removes all flowers: for a new game. */
+  const clear = () => {
+    for (const picture of shown.values()) remove(picture);
+    shown.clear();
+    for (const entry of popping) remove(entry.picture);
+    popping = [];
+  };
+
   return {
     object,
     update(state, seconds) {
@@ -101,15 +109,9 @@ export function createLessonView(): LessonView {
         return false;
       });
     },
-    reset() {
-      for (const picture of shown.values()) remove(picture);
-      shown.clear();
-      for (const entry of popping) remove(entry.picture);
-      popping = [];
-    },
+    reset: clear,
     dispose() {
-      for (const picture of shown.values()) remove(picture);
-      for (const entry of popping) remove(entry.picture);
+      clear();
       square.dispose();
       texture.dispose();
     },

@@ -1017,14 +1017,17 @@ export type LessonFlower = { id: number; x: number; y: number };
 /**
  * A lesson of the tutorial (see `sim/lesson.ts`).
  * - `steps`: its steps, and `step`: the number of the step now, from 0. After the last step, its waves come.
+ * - `stepTicks`: the ticks since the step began. A step lasts at least a moment, so that the player sees its hint.
  * - `flowers`: the flowers of the step "fly" that Seven has not reached yet.
- * - `emptied`: in the step "empty", true after the magazine was empty. Then it waits until the magazine is full.
+ * - `drum`: in the step "empty", the magazine of the primary weapon: "filling" (it was empty at the start of the step:
+ *   the step waits until it is full), "full" (Seven must empty it now), "emptied" (it fills again: the end is near).
  */
 export type LessonState = {
   steps: LessonStep[];
   step: number;
+  stepTicks: number;
   flowers: LessonFlower[];
-  emptied: boolean;
+  drum: "filling" | "full" | "emptied";
 };
 
 /** One enemy of the wave. */

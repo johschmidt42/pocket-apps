@@ -24,7 +24,7 @@ Thus we build **the tutorial and chapter 1 completely first**.
 **The tutorial** is in the garden (the user decided this). It teaches the controls: move, the primary weapon, the gas, the special weapon, pollen and the drops. It ends with a **mini boss** (the user decided this on 2026-12-02): a first, easy boss fight that teaches how a boss works. It has no workshop: the rule "a workshop comes directly before the boss" (see "Structure") is for the chapters. The user agreed to this order on 2026-12-03:
 
 1. Encounter: the mentor greets Seven, with 2 or 3 lines of the story.
-2. Lesson "First Wings" ("Erste Flügel"): fly to three glowing flowers, shoot targets that do not shoot back, empty the drum and see it fill again, collect pollen. Then a small wave of ants that do not spit.
+2. Lesson "First Wings" ("Erste Flügel"): fly to three glowing flowers, shoot targets that do not shoot back, collect their pollen, empty the drum and see it fill again. Then a small wave of ants that do not spit. (The first plan had the drum before the pollen; the pollen comes first, so that the player collects it while it lies there.)
 3. Lesson "The Toolbox" ("Werkzeugkiste"): the gas against a dense block of ants, the chestnut rocket against a group, a drop. Then the ants spit.
 4. Hazard level "Shower of rain" ("Regenschauer"): giant drops fall; Seven dodges them and shoots the large drops (the user wanted the rain in the tutorial: the player meets each kind of level early).
 5. Boss fight: the big caterpillar.
@@ -133,15 +133,15 @@ The parts that each kind of level needs. The lesson, the hazard level and the en
 
 A lesson is a level of the tutorial that teaches the controls step by step (`kind: "lesson"` in `content/campaign.ts`, the logic in `src/sim/lesson.ts`). Its steps come first; then its waves come, as in a level with waves.
 
-- **A step** shows a hint at the top of the field, under the way to the goal: a big line in the letters of the game, and under it its key with a small picture (`ui/lesson-hint.tsx`). The hint pops in. The step waits until Seven does what it asks. Then the next step starts (the event `lesson-step`, with the sound of a wave that is done). The kinds of steps:
+- **A step** shows a hint at the top of the field, under the way to the goal: a big line in the letters of the game, and under it a small box with the control that does it (a key or a mouse button) and a small picture (`ui/lesson-hint.tsx`). The hint pops in. The step waits until Seven does what it asks, and it lasts at least 1.2 seconds, so that the player sees each hint. Then the next step starts (the event `lesson-step`, with the sound of a wave that is done). The kinds of steps:
   - "fly": glowing flowers stand in the field: daisies, bigger than the daisies of the garden, with a warm glow behind them that pulses (`models/flower.ts`, `render/lesson-view.ts`). Seven flies to each one; a reached flower pops into petals (the event `flower-reached`, with the sound of pollen). Hint: "Fly to the glowing flowers", key "Mouse or WASD".
-  - "shoot": its enemies come, for example aphids, and Seven shoots them all. Hint: "Shoot the aphids".
-  - "collect": Seven collects all pollen in the field. Hint: "Collect the pollen", key "Fly over it". Pollen that goes away by itself also ends the step: the lesson never gets stuck.
-  - "empty": Seven fires until the magazine of his primary weapon is empty ("Fire until your drum is empty"). Then the hint changes to "It refills by itself" ("Wait a moment"), and the step ends when the magazine is full again.
-- **The way to the goal:** the steps are the first part of the bar. With one wave after the steps, the steps fill the first half.
-- **The game waits** for the steps: an empty field does not win a lesson. After the last step, the first wave comes after 1.5 seconds.
+  - "shoot": the enemies of the step come (the step names its wave in `content/campaign.ts`; in "First Wings" aphids), and Seven shoots them all. Hint: "Shoot the aphids", control "Left mouse button or Space". Aphids never leave the field: the step cannot get stuck.
+  - "collect": Seven collects all pollen in the field (after "shoot", the pollen of the shot enemies). Hint: "Collect the pollen", key "Fly over it". In a lesson, pollen lies until Seven collects it (else it goes away after a moment): the step always has its pollen.
+  - "empty": Seven fires until the magazine of his primary weapon (the drum of the "Kernspucker") is empty. Hint: "Fire until your drum is empty", control "Left mouse button or Space". Then the hint changes to "It refills by itself", with an hourglass and "Wait a moment", and the step ends when the magazine is full again. If the magazine is empty when the step starts (Seven emptied it on the aphids), the step first waits until it is full: Seven empties it himself.
+- **The way to the goal:** the steps count as one wave of the bar. With one wave after the steps, the steps fill the first half; with two waves, the first third.
+- **The game waits** for the steps: an empty field does not win a lesson. After the last step, the first wave comes after 1.5 seconds. A lesson without waves ends after its last step.
 - **The bot** plays a lesson too: it flies to the flowers and to the pollen, and it fires in the step "empty". Thus the tests can win a lesson.
-- **"First Wings"** ("Erste Flügel"): only the "Kernspucker" (no gas, no special weapon). Steps: fly to three flowers (left, middle, right); shoot 6 aphids; collect their pollen; empty the drum and wait until it is full. Then a small block of calm ants (half the normal number) that do not spit.
+- **"First Wings"** ("Erste Flügel"): only the "Kernspucker" (no gas, no special weapon). Steps: fly to three flowers (one at the left, one in the middle, one at the right of the field); shoot 6 aphids; collect their pollen; empty the drum and wait until it is full. Then one wave: a block of flying ants with half the normal number of ants, which are calm: they do not spit.
 
 ## Hazard levels
 

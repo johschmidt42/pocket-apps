@@ -160,6 +160,11 @@ export function onlyPrimaryIn(level: CampaignLevel): boolean {
   return level.kind !== "boss" && level.onlyPrimary;
 }
 
+/** The waves of lists of choices of the enemies, with an amount. */
+function choiceWaves(waves: EnemyChoice[][], amount: number): Wave[] {
+  return waves.map((choices) => waveOfChoices(choices, amount));
+}
+
 /** A wave whose flying ants do not spit. */
 function calmed(wave: Wave): Wave {
   return wave.ants === undefined ? wave : { ...wave, ants: { ...wave.ants, calm: true } };
@@ -169,9 +174,9 @@ function calmed(wave: Wave): Wave {
 export function wavesOfLevel(level: CampaignLevel): Wave[] {
   switch (level.kind) {
     case "waves":
-      return level.waves.map((choices) => waveOfChoices(choices, level.amount));
+      return choiceWaves(level.waves, level.amount);
     case "lesson": {
-      const waves = level.waves.map((choices) => waveOfChoices(choices, level.amount));
+      const waves = choiceWaves(level.waves, level.amount);
       return level.calm ? waves.map(calmed) : waves;
     }
     case "boss":

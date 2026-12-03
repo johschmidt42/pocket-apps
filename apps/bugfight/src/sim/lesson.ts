@@ -14,13 +14,21 @@ export const FLOWER_RADIUS = 34;
 /** After the last step, the first wave comes after this time. */
 const LESSON_BREAK_SECONDS = 1.5;
 
+/** A step lasts at least this time: the player sees its hint, also when Seven did its task before it began. */
+const SHORTEST_STEP_SECONDS = 1.2;
+
 /** The hint that the player sees now: the kind of the step, and "refill" while the empty magazine fills again. */
 export type LessonHint = LessonStep["kind"] | "refill";
 
 /** Starts a lesson with its first step. The game calls it for a new game of a lesson. */
 export function startLesson(state: GameState, steps: LessonStep[]): void {
-  state.lesson = { steps, step: 0, flowers: [], emptied: false };
+  state.lesson = { steps, step: 0, stepTicks: 0, flowers: [], drum: "full" };
   startStep(state, state.lesson);
+}
+
+/** True while a lesson runs: its steps are not done yet. */
+export function isLessonRunning(state: GameState): boolean {
+  return state.lesson !== null && !isLessonOver(state.lesson);
 }
 
 /** True after the last step of the lesson: then its waves come. */
@@ -34,7 +42,7 @@ export function lessonHint(state: GameState): LessonHint | null {
   if (lesson === null) return null;
   const step = lesson.steps[lesson.step];
   if (step === undefined) return null;
-  return step.kind === "empty" && lesson.emptied ? "refill" : step.kind;
+  return step.kind === "empty" && lesson.drum === "emptied" ? "refill" : step.kind;
 }
 
 /** The part of the steps that are done, from 0 to 1. */
@@ -45,8 +53,9 @@ export function lessonPart(lesson: LessonState): number {
 /** A step starts: its flowers grow, its enemies come. */
 function startStep(state: GameState, lesson: LessonState): void {
   const step = lesson.steps[lesson.step];
-  lesson.emptied = false;
+  lesson.stepTicks = 0;
   lesson.flowers = [];
+  lesson.drum = state.player.gauges[state.player.primary].locked ? "filling" : "full";
   if (step === undefined) return;
   switch (step.kind) {
     case "fly":
@@ -86,10 +95,11 @@ function isStepDone(state: GameState, lesson: LessonState, step: LessonStep): bo
     case "collect":
       return !state.loot.some((piece) => piece.kind === "pollen");
     case "empty": {
-      // First the magazine of the primary weapon is empty (locked), then it fills again.
+      // The magazine of the primary weapon: full first (Seven may have emptied it before), then empty, then full again.
       const { locked } = state.player.gauges[state.player.primary];
-      if (locked) lesson.emptied = true;
-      return lesson.emptied && !locked;
+      if (lesson.drum === "filling" && !locked) lesson.drum = "full";
+      else if (lesson.drum === "full" && locked) lesson.drum = "emptied";
+      return lesson.drum === "emptied" && !locked;
     }
   }
 }
@@ -106,5 +116,8 @@ export function moveLesson(state: GameState, events: SimEvent[]): void {
     if (reached) events.push({ type: "flower-reached", x: flower.x, y: flower.y });
     return !reached;
   });
-  if (isStepDone(state, lesson, step)) nextStep(state, lesson, events);
+  lesson.stepTicks += 1;
+  if (isStepDone(state, lesson, step) && lesson.stepTicks >= ticksOf(SHORTEST_STEP_SECONDS)) {
+    nextStep(state, lesson, events);
+  }
 }

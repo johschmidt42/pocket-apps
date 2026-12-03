@@ -50,27 +50,46 @@ describe("a lesson", () => {
     const events = flyTo(state, -300, 0);
     expect(events).toContainEqual({ type: "flower-reached", x: -300, y: 0 });
     expect(state.lesson?.flowers.map((flower) => flower.id)).toEqual([2]);
-    const last = flyTo(state, 300, 0);
-    expect(last).toContainEqual({ type: "lesson-step" });
-    expect(lessonHint(state)).toBe("shoot");
+    flyTo(state, 300, 0);
+    // The step lasts a moment more: the player sees its hint.
+    expect(lessonHint(state)).toBe("fly");
+    const next = runUntil(state, () => lessonHint(state) === "shoot", 2);
+    expect(next).toContainEqual({ type: "lesson-step" });
   });
 
   test("then its aphids come; when they are dead, Seven collects their pollen", () => {
     const state = lessonGame();
     flyTo(state, -300, 0);
     flyTo(state, 300, 0);
+    runUntil(state, () => lessonHint(state) === "shoot", 2);
     expect(state.enemies.map((enemy) => enemy.kind)).toEqual(["aphid", "aphid", "aphid"]);
     // The game waits for the steps: an empty field does not win it.
     runUntil(state, () => state.enemies.every((enemy) => enemy.state === "floating"));
     for (const enemy of state.enemies) hurt(state, enemy, 100, []);
     state.enemies = [];
-    step(state, NO_INPUT);
-    expect(lessonHint(state)).toBe("collect");
-    expect(state.loot.filter((piece) => piece.kind === "pollen").length).toBeGreaterThanOrEqual(3);
+    runUntil(state, () => lessonHint(state) === "collect", 2);
     expect(state.over).toBeNull();
+    // In a lesson, the pollen lies until Seven collects it.
+    runUntil(state, () => state.tick > 20 * 120, 21);
+    expect(state.loot.filter((piece) => piece.kind === "pollen").length).toBeGreaterThanOrEqual(3);
+    expect(lessonHint(state)).toBe("collect");
     state.loot = [];
+    runUntil(state, () => lessonHint(state) === "empty", 2);
+  });
+
+  test("waits for a full magazine first when it was empty at the start of the step", () => {
+    const state = lessonGame();
+    state.lesson!.step = 3;
+    state.player.gauges.seeds.locked = true;
+    state.player.gauges.seeds.rounds = 0;
     step(state, NO_INPUT);
+    state.lesson!.drum = "filling";
+    // Not "It refills by itself": Seven did not empty it in this step.
     expect(lessonHint(state)).toBe("empty");
+    runUntil(state, () => !state.player.gauges.seeds.locked, 10);
+    step(state, NO_INPUT);
+    expect(state.lesson?.drum).toBe("full");
+    expect(isLessonOver(state.lesson!)).toBe(false);
   });
 
   test("asks Seven to empty his magazine, waits until it is full again, and then its waves come", () => {

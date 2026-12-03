@@ -1,4 +1,4 @@
-import { isLessonOver } from "./lesson.ts";
+import { isLessonRunning } from "./lesson.ts";
 import { bodyOf, CATERPILLAR, WEAVER } from "../content/enemies.ts";
 import { GAS_HITS_PER_SECOND, MUZZLE_Y, PLAYER, WAVE_BREAK_SECONDS } from "../content/tuning.ts";
 import { BURNING_GLASS, DANDELION, lensOf } from "../content/weapons.ts";
@@ -299,7 +299,7 @@ export function blastHits(state: GameState, events: SimEvent[]): void {
 export function checkWon(state: GameState, events: SimEvent[]): void {
   if (state.enemies.length > 0 || state.over !== null || state.round.breakTicks > 0) return;
   // A lesson waits for its steps: its waves come after them.
-  if (state.lesson !== null && !isLessonOver(state.lesson)) return;
+  if (isLessonRunning(state)) return;
   if (state.round.next.length > 0) {
     state.round.breakTicks = ticksOf(WAVE_BREAK_SECONDS);
     events.push({ type: "wave-done", number: state.round.number });
