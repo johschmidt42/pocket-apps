@@ -37,8 +37,8 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
   beetle: { warning: "beetleWarn", ramming: "beetleRam", stuck: "beetleStuck" },
   chafer: { warning: "beetleWarn", dropping: "chaferDrop" },
   guard: { curling: "beetleWarn", rolling: "guardRoll", dazed: "guardDazed" },
-  bombardier: { aiming: "bombardierAim" },
-  mortar: { aiming: "bombardierAim" },
+  bombardier: { aiming: "bombardierAim", recoiling: "beetleRecoil" },
+  mortar: { aiming: "bombardierAim", recoiling: "beetleRecoil" },
   stinkbug: { charging: "stinkCharge" },
   nest: { hatching: "nestHatch" },
   wasp: { buzzing: "mosquitoWarn", hunting: "waspHunt" },
@@ -108,6 +108,8 @@ type Seen = {
   safeTicks: number;
   /** True while the beam glances off the mirror shell of a rose chafer. */
   mirror: boolean;
+  /** The wasps that are angry: their nest broke. */
+  angry: Set<number>;
 };
 
 function see(state: GameState, screen: Screen): Seen {
@@ -143,6 +145,9 @@ function see(state: GameState, screen: Screen): Seen {
     capsules: state.loot.filter((loot) => loot.kind === "capsule").length,
     safeTicks: state.player.safeTicks,
     mirror: state.beam?.mirror === true,
+    angry: new Set(
+      state.enemies.flatMap((enemy) => (enemy.kind === "wasp" && enemy.angry ? [enemy.id] : [])),
+    ),
   };
 }
 
@@ -218,6 +223,7 @@ export function createWatcher(): (state: GameState, screen: Screen) => SoundName
     if (now.capsules > before.capsules) sounds.add("capsuleAppear");
     if (before.safeTicks > 0 && now.safeTicks === 0) sounds.add("shieldEnd");
     if (now.mirror && !before.mirror) sounds.add("beamGlance");
+    if ([...now.angry].some((id) => !before.angry.has(id))) sounds.add("waspsAngry");
     // With few spots, Seven's heart beats: the sound plays again after its interval (see `game-sounds.ts`).
     const { spots } = state.player;
     if (spots > 0 && spots <= FEW_SPOTS && state.over === null) sounds.add("heartbeat");

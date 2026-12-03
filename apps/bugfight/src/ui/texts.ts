@@ -292,6 +292,8 @@ const ENGLISH = {
     ambCave: "Cave",
     ambNight: "Garden at night",
     musicBossRage: "Boss music, last phase",
+    waspsAngry: "Wasps angry",
+    beetleRecoil: "Recoil",
   } satisfies Record<SoundName, string>,
   /** When each sound plays in the game. */
   soundWhen: {
@@ -442,6 +444,8 @@ const ENGLISH = {
     ambCave: "The sound of the cave, while the game runs there.",
     ambNight: "The sound of the garden at night, while the game runs there.",
     musicBossRage: "The boss music in the last phase of a boss: a little faster.",
+    waspsAngry: "The wasps get angry because their nest broke.",
+    beetleRecoil: "A bombardier beetle or a mortar beetle is pushed back by its shot.",
   } satisfies Record<SoundName, string>,
   /** Where a candidate comes from: code (see `synth.ts`) or a recording. */
   soundCode: "From code",
@@ -998,6 +1002,8 @@ const GERMAN: Texts = {
     ambCave: "Höhle",
     ambNight: "Gartennacht",
     musicBossRage: "Boss-Musik, letzte Phase",
+    waspsAngry: "Wespen wütend",
+    beetleRecoil: "Rückstoß",
   },
   soundWhen: {
     spit: "Seven schießt einen Kirschkern. Höhere Feuerkraft klingt tiefer und lauter.",
@@ -1148,6 +1154,8 @@ const GERMAN: Texts = {
     ambCave: "Der Klang der Höhle, solange das Spiel dort läuft.",
     ambNight: "Der Klang des Gartens bei Nacht, solange das Spiel dort läuft.",
     musicBossRage: "Die Boss-Musik in der letzten Phase eines Bosses: etwas schneller.",
+    waspsAngry: "Die Wespen werden wütend, weil ihr Nest zerbrochen ist.",
+    beetleRecoil: "Ein Bombardierkäfer oder ein Mörserkäfer wird von seinem Schuss zurückgestoßen.",
   },
   soundCode: "Aus Code",
   soundRecording: "Aufnahme",

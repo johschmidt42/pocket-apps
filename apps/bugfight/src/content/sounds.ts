@@ -99,6 +99,7 @@ export const SOUND_NAMES = [
   "guardRoll",
   "guardDazed",
   "bombardierAim",
+  "beetleRecoil",
   "bombard",
   "mortarShot",
   "mortarBurst",
@@ -108,6 +109,7 @@ export const SOUND_NAMES = [
   "nestHatch",
   "waspHatched",
   "waspHunt",
+  "waspsAngry",
   "hornetHunt",
   "glowwormCall",
   "fireflyVolley",
@@ -761,6 +763,9 @@ export const SOUNDS = {
   ambForest: place("loop-ambForest-1", 13.5, 0.55), // -42 integrated
   ambCave: place("loop-ambCave-1", 13.5, 0.66), // -42 integrated
   ambNight: place("loop-ambNight-1", 13.5, 0.38), // -42 integrated
+  // The last two details: the wasps that get angry when their nest breaks, and the recoil of a bombardier beetle.
+  waspsAngry: oneTake("waspsAngry-2", 0.35, 1.4), // -33
+  beetleRecoil: oneTake("beetleRecoil-2", 0.28, 0.7), // -36
 } satisfies Record<SoundName, Candidates>;
 
 /**

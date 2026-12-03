@@ -180,4 +180,16 @@ describe("the watcher of the sounds", () => {
     state.enemies.push(sac);
     expect(next()).toEqual(["webSpin"]);
   });
+
+  it("hears the wasps get angry, and the recoil of a bombardier beetle", () => {
+    const state = createState(1, WAVES.wasps);
+    state.enemies.push(...createState(1, WAVES.bombardiers).enemies);
+    const next = watching(state);
+    const wasp = state.enemies.find((enemy) => enemy.kind === "wasp");
+    expect(wasp).toBeDefined();
+    if (wasp?.kind === "wasp") wasp.angry = true;
+    expect(next()).toEqual(["waspsAngry"]);
+    enemyOf(state, "bombardier").state = "recoiling";
+    expect(next()).toEqual(["beetleRecoil"]);
+  });
 });

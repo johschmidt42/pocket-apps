@@ -28,7 +28,7 @@ Read the related entry before you change a decision. Add an entry for each new d
 - **Decision:** The API key of ElevenLabs stays on the computer of the user (`~/.config/elevenlabs/api-key`), with the right "Sound Effects" only. The app never calls ElevenLabs: the agent makes the files once, during the work.
 - **Cost:** The app file has about 185 recordings (about 2 MB of MP3, about 2.7 MB in base64), while the player still chooses among the candidates of the first sounds. ElevenLabs counts credits, not sounds: a short sound costs about 9 of the 40,000 credits of a month.
 - **Rejected:** Only sounds from code (the user did not like them, apart from soft sine tones). A crackle layer, a reverb and a drive in the code (they made the sounds crackle; removed). sfxr, ZzFX or Tone.js (a dependency for the same sounds from code). Files that the app loads at run time (one HTML file, and the Content Security Policy).
-- **Open:** A sound for the wasps that get angry when their nest dies, and for the recoil of the bombardier beetle.
+- **The last details:** The wasps that get angry when their nest breaks have their own furious buzz. The bombardier and the mortar beetle make a heavy thump when their shot pushes them back.
 
 ## 2026-12-03: The service worker waits at most 3 s for the web server (vite-config)
 

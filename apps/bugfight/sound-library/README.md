@@ -168,6 +168,8 @@ not listen to the other takes yet.
 | `deathFirefly-*`    | 0.7     | P   | 1    | A firefly goes out, a soft sparkly fizz that fades                                                  |
 | `eggsacBurst-*`     | 0.8     | P   | 1    | An egg sac bursts and tiny spiders scatter, a soft wet pop and skitter                              |
 | `nestDeath-*`       | 1.2     | P   | 2    | A paper wasp nest breaks apart, a papery crumple and an angry buzz                                  |
+| `waspsAngry-*`      | 1.2     | P   | 2    | Wasps get angry when their nest breaks, a rising furious swell of buzzing                           |
+| `beetleRecoil-*`    | 0.5     | P   | 2    | A beetle is pushed back by the force of its own shot, a short heavy thump and a scrape              |
 | `uiClick-*`         | 0.5     | U   | 2    | A menu button press, a soft round wooden pop                                                        |
 | `uiChoice-*`        | 0.5     | U   | 2    | Choosing an option in a menu, a light soft tick                                                     |
 | `uiBack-*`          | 0.5     | U   | 3    | Going back in a menu, a soft descending blip                                                        |
