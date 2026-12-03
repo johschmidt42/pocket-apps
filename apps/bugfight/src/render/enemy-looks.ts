@@ -746,14 +746,22 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     seenFromAbove: null,
     carrier: null,
     lantern: null,
-    // Pieces of her dark red armor and of her pale skin.
+    // Bright pieces, as the bits of the leaf of the big caterpillar (the user liked its blast): her glowing skin
+    // (red-orange in her anger), her pale skin, the gold of her crown, and a few pieces of her red armor. Dark pieces
+    // alone did not show on the dark floor of the ant nest.
     splinters: {
       ...SPLINTERS,
       count: 44,
       size: 10,
       fastest: 600,
       seconds: 1,
-      colors: [new Color("#8a2c1c"), new Color("#5a1a10"), new Color("#dcbf8e")],
+      colors: [
+        new Color("#e2582c"),
+        new Color("#ff8a3d"),
+        new Color("#f4e2b8"),
+        new Color("#ffc23a"),
+        new Color("#b8402a"),
+      ],
     },
   },
   soldier: {
