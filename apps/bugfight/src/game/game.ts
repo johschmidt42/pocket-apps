@@ -2,13 +2,13 @@ import { DEFAULT_SEVEN_COLOR, type SevenColor } from "../content/seven-colors.ts
 import type { CampaignProgress, SavedSetup } from "../schema.ts";
 import {
   bonusOf,
-  CAMPAIGN_LEVELS,
   CAMPAIGN_WEAPONS,
   NEW_PROGRESS,
   nextLevel,
   openLevels,
   partOf,
   progressAfterWin,
+  shownLevel,
   wavesOfLevel,
   type CampaignLevel,
 } from "../content/campaign.ts";
@@ -560,12 +560,12 @@ export function createGame(
   };
   /** The map shows a level of the campaign: the scene of its part behind it, and a new game of it. */
   const showLevel = () => {
-    const shown = level ?? CAMPAIGN_LEVELS.at(-1)?.level;
+    const shown = shownLevel(level);
     if (shown !== undefined) view.setScene(partOf(shown).scene);
     newGame();
   };
   /** A won level of the campaign: its pollen and its bonus, and the new progress. */
-  const winLevel = () => {
+  const recordWin = () => {
     if (mode !== "campaign" || level === null) return;
     result = { pollen: state.score, bonus: bonusOf(state.score, hurt) };
     progress = progressAfterWin(progress, level, state.score, hurt);
@@ -660,7 +660,7 @@ export function createGame(
       if (state.over !== null) {
         endSeconds += seconds;
         if (endSeconds >= (state.over === "won" ? (wonEnd ?? END_SECONDS.won) : END_SECONDS.lost)) {
-          if (state.over === "won") winLevel();
+          if (state.over === "won") recordWin();
           change(state.over === "won" ? "win" : "lose");
           controls.release();
         }

@@ -1,5 +1,6 @@
 import type { CampaignProgress } from "../schema.ts";
 import { waveOfChoices } from "./rounds.ts";
+import { NO_DAMAGE_BONUS } from "./tuning.ts";
 import type { SceneName } from "./scenes.ts";
 import { BOSS_WAVES, type BossChoice, type EnemyChoice, type Wave } from "./waves.ts";
 import type { PrimaryWeapon, SpecialWeapon } from "./weapons.ts";
@@ -60,12 +61,6 @@ export const CAMPAIGN_WEAPONS: { primary: PrimaryWeapon; special: SpecialWeapon 
   special: "rocket",
 };
 
-/**
- * A level without damage gives this part of its pollen once more, as a bonus. A campaign level drops no weapon capsules:
- * the workshop makes Seven stronger later (see CAMPAIGN.md).
- */
-export const NO_DAMAGE_BONUS = 0.5;
-
 /** The progress at the start: no level won, and no pollen. The data file keeps the progress (`schema.ts`). */
 export const NEW_PROGRESS: CampaignProgress = { cleared: [], pollen: 0 };
 
@@ -80,6 +75,11 @@ export function openLevels(progress: CampaignProgress): CampaignLevel[] {
   return CAMPAIGN_LEVELS.map(({ level }) => level).filter(
     (level) => level === next || progress.cleared.includes(level.id),
   );
+}
+
+/** The level that the map shows: the chosen level, or after the last level the last level. */
+export function shownLevel(level: CampaignLevel | null): CampaignLevel | undefined {
+  return level ?? CAMPAIGN_LEVELS.at(-1)?.level;
 }
 
 /** The part of a level. */

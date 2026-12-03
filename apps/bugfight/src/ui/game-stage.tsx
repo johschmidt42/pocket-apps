@@ -80,7 +80,11 @@ export function GameStage({ viewFactory }: { viewFactory: ViewFactory }) {
       update((current) => ({
         ...current,
         setup,
-        records: recordsAfter(current.records, from, screen, info.hud.score),
+        // The records are for the free play: the campaign has its progress.
+        records:
+          info.mode === "free"
+            ? recordsAfter(current.records, from, screen, info.hud.score)
+            : current.records,
         campaign: info.progress,
       }));
     });

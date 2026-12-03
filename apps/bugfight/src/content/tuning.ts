@@ -28,6 +28,12 @@ export const CLOCK = { y: 50, radius: 10 };
 /** The place of the tip of the spray nozzle, relative to the center of Seven. */
 export const NOZZLE = { x: 0, y: 41 };
 
+/**
+ * A level of the campaign without damage gives this part of its pollen once more, as a bonus (see CAMPAIGN.md). A
+ * level of the campaign drops no weapon capsules: the workshop makes Seven stronger later.
+ */
+export const NO_DAMAGE_BONUS = 0.5;
+
 /** The lives of Seven. */
 export const PLAYER = {
   /** Seven starts with this number of spots. One hit costs one spot. */

@@ -21,7 +21,7 @@ The full campaign is much work: 9 chapters, 9 bosses and a mini boss, workshops 
 
 Thus we build **the tutorial and chapter 1 completely first**.
 
-**The tutorial** is in the garden (the user decided this). It teaches the controls: move, the primary weapon, the gas, the special weapon, pollen and the drops. It ends with a **mini boss** (the user decided this on 2026-12-02): a first, easy boss fight that teaches how a boss works. It has no workshop. The user agreed to this order on 2026-12-03:
+**The tutorial** is in the garden (the user decided this). It teaches the controls: move, the primary weapon, the gas, the special weapon, pollen and the drops. It ends with a **mini boss** (the user decided this on 2026-12-02): a first, easy boss fight that teaches how a boss works. It has no workshop: the rule "a workshop comes directly before the boss" (see "Structure") is for the chapters. The user agreed to this order on 2026-12-03:
 
 1. Encounter: the mentor greets Seven, with 2 or 3 lines of the story.
 2. Lesson "First Wings" ("Erste Flügel"): fly to three glowing flowers, shoot targets that do not shoot back, empty the drum and see it fill again, collect pollen. Then a small wave of ants that do not spit.
@@ -32,7 +32,7 @@ Thus we build **the tutorial and chapter 1 completely first**.
 We build it in this order (the user agreed on 2026-12-03):
 
 1. The frame of the campaign (built in 31.0, see below).
-2. The lesson, and the two lessons of the tutorial.
+2. The kind of level "lesson", and the two lessons of the tutorial ("First Wings" and "The Toolbox").
 3. The encounter. Until the painted pictures come, it shows the figure of the mentor in 3D.
 4. The hazard level, with the rain.
 5. Chapter 1: its waves, its hazard level (a tunnel caves in), the workshop.
@@ -121,12 +121,12 @@ Notes for when we build it:
 The parts that each kind of level needs. The lesson, the hazard level and the encounter come into this frame later.
 
 - **The title** has three buttons: "Campaign" ("Kampagne", the main button: the Enter key does the same), "Free Play" ("Freies Spiel", the setup of each game, as before) and "Settings". The free play stays: it has all enemies, bosses and locations (the answer to the open question).
-- **The levels** are in `src/content/campaign.ts`: the parts of the campaign (today the tutorial), each with its location and its levels in their order. A level has an id, its kind and its content. Today the tutorial has two levels with waves ("First Wings": ants; "The Toolbox": ants, then caterpillars; they become lessons in step 2) and the mini boss. The rain and the encounter come in steps 3 and 4.
+- **The levels** are in `src/content/campaign.ts`: the parts of the campaign (today the tutorial), each with its location and its levels in their order. A level has an id, its kind and its content. Today the tutorial has two levels with waves ("First Wings": ants; "The Toolbox": ants, then caterpillars; they become lessons in step 2) and the mini boss. The encounter comes in step 3, the rain in step 4.
 - **The map** (`ui/campaign-screen.tsx`, a first form; the map with the growing path comes later): the name of the part, a path of the levels that the player won (with a check) and of the next level, where a small Seven waits. After them, one level in the fog with a question mark: more comes, but the player does not see where the path goes. A click on a won level chooses it again. Under the path: the name and the kind of the chosen level, the pollen of Seven and "Start". After the last level, the map says "Tutorial complete! Chapter 1 comes soon." The scene of the part is behind the map.
 - **A level of the campaign** plays as a game of the free play, with these differences: the weapons are the defaults ("Kernspucker" and the chestnut rocket, until the workshop), the toughness and the pollen are normal, and no enemy drops a weapon capsule (`upgrades: 0`). The fire power stays at level 1.
-- **The end of a won level** ("Level cleared!", "Level geschafft!"): the pollen of the level, the bonus without damage (half the pollen once more, `NO_DAMAGE_BONUS`; a lost spot ends the bonus), and the pollen that Seven has now. "Continue" goes to the map, where the small Seven waits on the next level. "Play again" plays the level again. A level that the player plays again gives its pollen again.
+- **The end of a won level** ("Level cleared!", "Level geschafft!"): the pollen of the level, the bonus without damage (half the pollen once more, `NO_DAMAGE_BONUS` in `content/tuning.ts`; a lost spot ends the bonus), and the pollen that Seven has now. "Continue" goes to the map, where the small Seven waits on the next level. "Play again" plays the level again. A level that the player plays again gives its pollen again.
 - **When Seven dies,** the end screen offers "Play again" (the level starts again; its pollen is gone) and "Map". The pause offers "Map" in place of "Main menu".
-- **Saving:** the data file keeps the ids of the won levels and the pollen of Seven (`campaign` in `src/schema.ts`, schema version 3). The next level is the first level of the list that the player has not won. An id that the list does not have does no harm. A new level gets a new id. Without a data folder, the progress lasts until the page closes.
+- **Saving:** the data file keeps the ids of the won levels and the pollen of Seven (`campaign` in `src/schema.ts`, schema version 3). The next level is the first level of the list that the player has not won. An id that the list does not have does no harm. A new level gets a new id. Without a data folder, the progress lasts until the page closes. A page with options in its address (for example `?bot`) saves nothing, as in the free play. The records in the settings (games, wins, the most pollen) count only the free play.
 
 ## Hazard levels
 

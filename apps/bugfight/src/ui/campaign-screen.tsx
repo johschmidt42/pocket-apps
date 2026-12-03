@@ -7,6 +7,7 @@ import {
   nextLevel,
   openLevels,
   partOf,
+  shownLevel,
   type CampaignLevel,
 } from "../content/campaign.ts";
 import type { SevenColor } from "../content/seven-colors.ts";
@@ -47,7 +48,7 @@ export function CampaignScreen({
   const open = openLevels(progress);
   const next = nextLevel(progress);
   const more = open.length < CAMPAIGN_LEVELS.length;
-  const shown = level ?? CAMPAIGN_LEVELS.at(-1)?.level;
+  const shown = shownLevel(level);
   return (
     <>
       <ScreenFrame

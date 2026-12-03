@@ -773,6 +773,37 @@ describe("the campaign", () => {
     expect(game.info().screen).toBe("campaign");
   });
 
+  it("after a lost level, plays the same level again, or goes to the map; the progress stays", async () => {
+    const { game, state } = setup({ spots: 1 }, { cleared: ["first-wings"], pollen: 12 });
+    // Seven waits at the bottom and does not shoot: the spit of the ants hits him soon.
+    game.setTimeFactor(30);
+    game.openCampaign();
+    game.start();
+    await vi.waitFor(
+      () => {
+        expect(game.info().screen).toBe("lost");
+      },
+      { timeout: 15000 },
+    );
+    expect(game.info().result).toBeNull();
+    expect(game.info().progress).toEqual({ cleared: ["first-wings"], pollen: 12 });
+    game.again();
+    expect(game.info().screen).toBe("playing");
+    expect(game.info().level?.id).toBe("toolbox");
+    await vi.waitFor(() => {
+      expect(state().tick).toBeLessThan(30);
+    });
+    game.setTimeFactor(30);
+    await vi.waitFor(
+      () => {
+        expect(game.info().screen).toBe("lost");
+      },
+      { timeout: 15000 },
+    );
+    game.toMap();
+    expect(game.info().screen).toBe("campaign");
+  }, 40000);
+
   it("goes from the pause back to the map, and the free play gets its scene back", async () => {
     const { game, view, state, user } = setup({ scene: "pond" });
     game.openCampaign();
