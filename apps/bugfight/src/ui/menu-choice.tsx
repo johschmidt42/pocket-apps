@@ -3,6 +3,7 @@ import { ToggleGroup, ToggleGroupItem } from "@pocket-apps/ui/components/toggle-
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { useId, useState, type ReactNode } from "react";
 import { MENU_ITEM, MENU_LABEL } from "./choice-style.ts";
+import { useUiSound } from "./ui-sound.ts";
 
 /**
  * The grid of the items. A long list gets more rows, not a wider panel. With 2, 3, 4, 5, 8 or 12 columns, all items
@@ -77,6 +78,7 @@ export function MenuChoice<Choice extends string>({
   value: Choice;
   onChange: (value: Choice) => void;
 }) {
+  const play = useUiSound();
   const labelId = useId();
   /** The item under the mouse, and the item with the focus of the keyboard: a name shows in the line of the label. */
   const [pointed, setPointed] = useState<Choice | null>(null);
@@ -106,7 +108,9 @@ export function MenuChoice<Choice extends string>({
         value={value}
         onValueChange={(next) => {
           // A click on the item that is already on gives no value. The choice stays.
-          if (isOneOf(choices, next)) onChange(next);
+          if (!isOneOf(choices, next)) return;
+          play("uiChoice");
+          onChange(next);
         }}
       >
         {choices.map((choice) => (

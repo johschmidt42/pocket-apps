@@ -6,7 +6,9 @@ export function BackButton({ onBack }: { onBack: () => void }) {
   const texts = useTexts();
   return (
     <div className="absolute top-[3%] left-[2%]">
-      <ActionButton onClick={onBack}>← {texts.back}</ActionButton>
+      <ActionButton sound="uiBack" onClick={onBack}>
+        ← {texts.back}
+      </ActionButton>
     </div>
   );
 }

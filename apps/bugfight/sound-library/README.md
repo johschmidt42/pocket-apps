@@ -95,3 +95,77 @@ Each prompt ends with one of three texts (column "End"):
 | `swarmWings-*`         | 3.0     | L   | A swarm of flying ants, a soft continuous buzz of many small insect wings                                                |
 | `antSpit-*`            | 0.5     | P   | A small ant spits a drop of acid, a short wet cartoon ptoo                                                               |
 | `antDive-*`            | 0.8     | P   | A flying ant dives to attack, a short fast whoosh with a rising angry buzz                                               |
+
+## Prompts of the whole game (2026-12-03)
+
+The ends P, B and L are as in the table before. U: "soft playful user interface sound for a cartoon video game menu,
+short, clean, no background noise". Each prompt gave three takes. The game uses one take of each (column "Game"): the
+take with the lowest spectral flatness, that is the most tone and the least noise. The agent chose it; the player did
+not listen to the other takes yet.
+
+| Files               | Seconds | End | Game | Prompt                                                                                              |
+| ------------------- | ------- | --- | ---- | --------------------------------------------------------------------------------------------------- |
+| `reloadTick-*`      | 0.5     | P   | 3    | A small seed clicks into a wooden drum chamber, a tiny soft click                                   |
+| `weaponReady-*`     | 0.6     | P   | 3    | A weapon is ready again, a short bright little chime with a soft click                              |
+| `weaponSwitch-*`    | 0.5     | P   | 3    | Switching weapons, a quick soft wooden flip and clack                                               |
+| `gasLoop-*`         | 3.0     | L   | 1    | A soft continuous spray of fine mist from a small pump sprayer, gentle airy hiss                    |
+| `beamLoop-*`        | 3.0     | L   | 1    | A focused sunbeam burns through a magnifying glass, a soft continuous warm hum with a gentle sizzle |
+| `silkWrap-*`        | 0.7     | P   | 2    | Silk threads wrap tightly around a bug, a quick soft stretchy swish                                 |
+| `sevenGag-*`        | 0.8     | P   | 1    | A cute small beetle coughs in a smelly cloud, a short comic cough, no words                         |
+| `waveStart-*`       | 1.2     | P   | 2    | A new wave of enemies comes, a short playful warning horn                                           |
+| `enemyRage-*`       | 0.6     | P   | 1    | An angry ant clacks its jaws, a quick sharp double click of mandibles                               |
+| `fireantAlarm-*`    | 0.8     | P   | 3    | Tiny fire ants raise an alarm, a fast high excited chittering                                       |
+| `mosquitoWarn-*`    | 0.8     | P   | 2    | A mosquito gets ready to strike, a thin high whine that rises                                       |
+| `mosquitoDive-*`    | 0.6     | P   | 1    | A mosquito dives fast, a quick thin buzzing zip                                                     |
+| `caterpillarDrop-*` | 0.6     | P   | 2    | A small caterpillar drops from a branch, a short falling whistle and a soft plop                    |
+| `fuseHiss-*`        | 1.0     | P   | 2    | A tiny fuse is lit, a short soft fizz                                                               |
+| `earwigSnap-*`      | 0.5     | P   | 2    | An earwig snaps its pincers, a quick sharp pinch clack                                              |
+| `beetleWarn-*`      | 0.8     | P   | 1    | A big rhinoceros beetle snorts angrily with a puff of steam, short                                  |
+| `beetleRam-*`       | 0.8     | P   | 3    | A heavy beetle charges forward, a fast deep whoosh with a buzz                                      |
+| `beetleStuck-*`     | 0.6     | P   | 2    | A beetle horn gets stuck in the ground, a heavy dull thunk and wobble                               |
+| `chaferDrop-*`      | 0.7     | P   | 3    | A shiny beetle drops down fast, a quick descending whoosh                                           |
+| `guardRoll-*`       | 1.0     | P   | 3    | An armored bug curls up and rolls, a rumbling roll of a hard shell                                  |
+| `guardDazed-*`      | 1.0     | P   | 3    | A dazed cartoon bug, little birds tweet in a circle and a soft wobble                               |
+| `bombardierAim-*`   | 0.6     | P   | 2    | A bombardier beetle prepares to fire, a short rising pressure gurgle                                |
+| `stinkCharge-*`     | 0.8     | P   | 1    | A stink bug charges up its glands, a short bubbly gassy gurgle                                      |
+| `nestHatch-*`       | 1.0     | P   | 2    | A paper wasp nest starts to hatch, a rising angry buzzing inside paper                              |
+| `waspHunt-*`        | 0.8     | P   | 2    | An angry wasp dives at its target, a fast aggressive buzz whoosh                                    |
+| `hornetHunt-*`      | 0.9     | P   | 3    | A big hornet attacks, a deep angry buzz that swoops                                                 |
+| `spiderLower-*`     | 0.8     | P   | 2    | A spider lowers itself on a silk thread, a soft descending zip                                      |
+| `webSpin-*`         | 1.0     | P   | 2    | A spider spins a web, quick soft silky threading sounds                                             |
+| `spiderThreat-*`    | 0.6     | P   | 2    | A spider rears up and hisses, a short dry menacing hiss                                             |
+| `spiderBite-*`      | 0.5     | P   | 2    | A spider bites, a quick sharp snap of fangs                                                         |
+| `bearerArrive-*`    | 1.0     | P   | 2    | Flying ants arrive and lift a heavy load, a buzzing swell of wings                                  |
+| `bossSpit-*`        | 0.8     | B   | 2    | A giant caterpillar spits a gooey glob, a wet heavy spit                                            |
+| `bossRear-*`        | 1.0     | B   | 3    | A giant caterpillar rears up, a short creaking groan                                                |
+| `bossSwing-*`       | 1.0     | P   | 2    | A large leaf swings on a creaking twig, a slow creak and a soft whoosh                              |
+| `bossEat-*`         | 1.0     | B   | 2    | A giant caterpillar munches a leaf, loud crunchy chewing                                            |
+| `queenFly-*`        | 1.2     | B   | 1    | A giant ant queen carried by flying ants swoops through the air, a heavy buzzing whoosh             |
+| `queenBend-*`       | 0.8     | B   | 3    | A giant ant queen bends forward to spray acid, a hissing intake of breath                           |
+| `acidSpray-*`       | 1.2     | B   | 3    | A giant ant sprays a fan of acid drops, a wet hissing spray                                         |
+| `queenSwell-*`      | 1.0     | B   | 3    | A giant ant queen swells up, a rising bubbling pressure                                             |
+| `ringBurst-*`       | 0.8     | B   | 3    | A ring of acid bursts outward, a wet pop and splash                                                 |
+| `queenAim-*`        | 0.6     | B   | 1    | A giant ant queen locks on to her target, a short menacing chitter                                  |
+| `queenRam-*`        | 1.0     | B   | 1    | A giant ant queen rams through, a heavy rushing whoosh with a roar                                  |
+| `queenRise-*`       | 1.5     | B   | 2    | A giant ant queen rises again, carried by buzzing wings, a rising rumble                            |
+| `acidDrip-*`        | 0.5     | P   | 2    | A single drop of acid drips and sizzles softly                                                      |
+| `hitShell-*`        | 0.5     | P   | 2    | A pebble hits a hard beetle shell, a short hollow knock                                             |
+| `hitSquish-*`       | 0.5     | P   | 2    | A pebble hits a soft caterpillar, a short squishy thwap                                             |
+| `hitSpider-*`       | 0.5     | P   | 2    | A pebble hits a hairy spider, a short soft thump                                                    |
+| `hitPaper-*`        | 0.5     | P   | 1    | A pebble hits a paper wasp nest, a short papery thud                                                |
+| `deathShell-*`      | 0.7     | P   | 1    | A hard beetle shell cracks and the beetle tumbles away, a woody crack and clatter                   |
+| `deathSpider-*`     | 0.7     | P   | 1    | A cartoon spider is defeated, a short curl-up squeak and a soft pop                                 |
+| `deathWasp-*`       | 0.7     | P   | 1    | A cartoon wasp is defeated, a buzz that winds down with a pop                                       |
+| `deathMosquito-*`   | 0.5     | P   | 3    | A tiny mosquito is swatted, a quick tiny pop                                                        |
+| `deathFirefly-*`    | 0.7     | P   | 1    | A firefly goes out, a soft sparkly fizz that fades                                                  |
+| `eggsacBurst-*`     | 0.8     | P   | 1    | An egg sac bursts and tiny spiders scatter, a soft wet pop and skitter                              |
+| `nestDeath-*`       | 1.2     | P   | 2    | A paper wasp nest breaks apart, a papery crumple and an angry buzz                                  |
+| `uiClick-*`         | 0.5     | U   | 2    | A menu button press, a soft round wooden pop                                                        |
+| `uiChoice-*`        | 0.5     | U   | 2    | Choosing an option in a menu, a light soft tick                                                     |
+| `uiBack-*`          | 0.5     | U   | 3    | Going back in a menu, a soft descending blip                                                        |
+| `uiStart-*`         | 1.0     | U   | 2    | Starting the game, an upbeat whoosh with a bright chime                                             |
+| `uiPause-*`         | 0.6     | U   | 2    | Pausing the game, a soft muted down swoop                                                           |
+| `uiResume-*`        | 0.6     | U   | 3    | Resuming the game, a soft up swoop                                                                  |
+| `goalPop-*`         | 0.8     | P   | 1    | A flower pops open at the goal, a happy pop with a sparkle                                          |
+| `jarFill-*`         | 1.2     | P   | 3    | Pollen fills a glass jar, a rising sparkly glassy fill                                              |
+| `confettiPop-*`     | 1.0     | P   | 2    | A party popper with confetti, a cheerful pop and sparkle                                            |

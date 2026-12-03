@@ -1,0 +1,105 @@
+import { describe, expect, it } from "vitest";
+import { BOSS_WAVES, WAVES } from "../content/waves.ts";
+import { createState, type Enemy, type GameState } from "../sim/state.ts";
+import { createWatcher } from "./watch.ts";
+
+/** A watcher that saw the state once in the game. `next` moves the time on and returns the sounds of the change. */
+function watching(state: GameState) {
+  const watch = createWatcher();
+  expect(watch(state, "playing")).toEqual([]);
+  return (screen: "playing" | "paused" = "playing") => {
+    state.tick += 1;
+    return watch(state, screen);
+  };
+}
+
+function enemyOf<K extends Enemy["kind"]>(state: GameState, kind: K): Extract<Enemy, { kind: K }> {
+  return state.enemies.find((enemy) => enemy.kind === kind) as Extract<Enemy, { kind: K }>;
+}
+
+describe("the watcher of the sounds", () => {
+  it("hears an enemy that starts a state with a sound, once", () => {
+    const state = createState(1, WAVES.beetles);
+    const next = watching(state);
+    const beetle = enemyOf(state, "beetle");
+    beetle.state = "warning";
+    expect(next()).toEqual(["beetleWarn"]);
+    expect(next()).toEqual([]);
+    beetle.state = "ramming";
+    expect(next()).toEqual(["beetleRam"]);
+    // A state without a sound is silent.
+    beetle.state = "climbing";
+    expect(next()).toEqual([]);
+  });
+
+  it("hears new carriers of the queen when they come", () => {
+    const state = createState(1, BOSS_WAVES.antqueen);
+    const carriers = state.enemies.filter((enemy) => enemy.kind === "bearer");
+    state.enemies = state.enemies.filter((enemy) => enemy.kind !== "bearer");
+    const next = watching(state);
+    state.enemies.push(...carriers);
+    expect(next()).toEqual(["bearerArrive"]);
+  });
+
+  it("hears fire ants that get angry", () => {
+    const state = createState(1, WAVES.fireants);
+    const next = watching(state);
+    enemyOf(state, "fireant").alarmTicks = 30;
+    expect(next()).toEqual(["fireantAlarm"]);
+    expect(next()).toEqual([]);
+  });
+
+  it("hears the twig of the big caterpillar creak when it turns in a wide swing", () => {
+    const state = createState(1, BOSS_WAVES.bigcaterpillar);
+    const boss = enemyOf(state, "bigcaterpillar");
+    boss.swing = 0.3;
+    const next = watching(state);
+    boss.swing = 0.4;
+    expect(next()).toEqual([]);
+    boss.swing = 0.35;
+    expect(next()).toEqual(["bossSwing"]);
+    // A turn in the small sway of the wind is silent.
+    boss.swing = 0.05;
+    expect(next()).toEqual([]);
+    boss.swing = 0.06;
+    expect(next()).toEqual([]);
+  });
+
+  it("hears a new cocoon, a loaded round, a weapon that is ready, a switch, the stink and a new wave", () => {
+    const state = createState(1, WAVES.ants);
+    state.player.gauges.seeds.rounds -= 1;
+    state.player.gauges.spray.locked = true;
+    state.round.breakTicks = 10;
+    const next = watching(state);
+
+    state.cocoons.push({ id: 7, wrapTicks: 30, settleTicks: 0 });
+    expect(next()).toEqual(["silkWrap"]);
+    state.player.gauges.seeds.rounds += 1;
+    expect(next()).toEqual(["reloadTick"]);
+    state.player.gauges.spray.locked = false;
+    expect(next()).toEqual(["weaponReady"]);
+    state.player.weapon = state.player.weapon === "seeds" ? "lens" : "seeds";
+    expect(next()).toEqual(["weaponSwitch"]);
+    state.player.stink = 0.2;
+    expect(next()).toEqual(["sevenGag"]);
+    state.round.breakTicks = 0;
+    expect(next()).toEqual(["waveStart"]);
+  });
+
+  it("hears the pause and the return to the game, and nothing of the enemies in the pause", () => {
+    const state = createState(1, WAVES.beetles);
+    const next = watching(state);
+    enemyOf(state, "beetle").state = "warning";
+    expect(next("paused")).toEqual(["uiPause"]);
+    expect(next("playing")).toEqual(["uiResume"]);
+  });
+
+  it("is silent in the first picture of a new game", () => {
+    const state = createState(1, WAVES.beetles);
+    const next = watching(state);
+    // A new game starts its ticks again.
+    state.tick = -2;
+    enemyOf(state, "beetle").state = "warning";
+    expect(next()).toEqual([]);
+  });
+});

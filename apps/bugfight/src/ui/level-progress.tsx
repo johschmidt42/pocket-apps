@@ -1,7 +1,9 @@
+import { useEffect } from "react";
 import { cn } from "@pocket-apps/ui/lib/utils";
 import type { SevenColor } from "../content/seven-colors.ts";
 import { SEVEN_COLOR_ICONS } from "./seven-color-icons.tsx";
 import { useTexts } from "./texts.ts";
+import { useUiSound } from "./ui-sound.ts";
 
 /** The width of the track of the bar, in the units of its picture. */
 const TRACK = 360;
@@ -30,6 +32,11 @@ export function LevelProgress({ progress, color }: { progress: number; color: Se
   const percent = Math.round(progress * 100);
   const end = START + TRACK * progress;
   const reached = progress >= 1;
+  const play = useUiSound();
+  // The sound is an external system: the pop plays once, when the goal is reached.
+  useEffect(() => {
+    if (reached) play("goalPop");
+  }, [reached, play]);
   return (
     <svg
       viewBox="0 0 420 44"

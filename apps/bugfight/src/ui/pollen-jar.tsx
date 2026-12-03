@@ -2,6 +2,7 @@ import { cn } from "@pocket-apps/ui/lib/utils";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { ACTION_FONT } from "./action-font.ts";
 import { useTexts } from "./texts.ts";
+import { useUiSound } from "./ui-sound.ts";
 
 /** The jar fills in this time, while the number of the pollen counts up. */
 const FILL_SECONDS = 1.4;
@@ -65,20 +66,24 @@ export function PollenJar({
   const ids = useId();
   // The time of the animation from 0 to 1. The frames of the browser are an external system: an effect runs them.
   const [time, setTime] = useState(0);
+  const play = useUiSound();
   useEffect(() => {
     let frame = 0;
     let start: number | null = null;
+    // The jar fills with a rising sound, and the confetti pops at the end.
+    play("jarFill");
     const tick = (now: number) => {
       start ??= now;
       const next = Math.min((now - start) / (FILL_SECONDS * 1000), 1);
       setTime(next);
       if (next < 1) frame = requestAnimationFrame(tick);
+      else play("confettiPop");
     };
     frame = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [play]);
   const eased = 1 - (1 - time) ** 3;
   const share = dropped === 0 ? 1 : Math.min(pollen / dropped, 1);
   const height = (INSIDE_BOTTOM - INSIDE_TOP) * share * eased;

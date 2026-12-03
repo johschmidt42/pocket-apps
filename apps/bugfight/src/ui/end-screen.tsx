@@ -58,7 +58,9 @@ export function EndScreen({
         <ActionButton main onClick={campaign.onMap}>
           {texts.next}
         </ActionButton>
-        <ActionButton onClick={onAgain}>{texts.again}</ActionButton>
+        <ActionButton sound="uiStart" onClick={onAgain}>
+          {texts.again}
+        </ActionButton>
       </ScreenFrame>
     );
   }
@@ -70,7 +72,7 @@ export function EndScreen({
       dim
     >
       <p className={cn(LINE, "text-[2cqw]")}>{texts.pollenCollected(score)}</p>
-      <ActionButton main onClick={onAgain}>
+      <ActionButton main sound="uiStart" onClick={onAgain}>
         {texts.again}
       </ActionButton>
       {campaign === null ? (

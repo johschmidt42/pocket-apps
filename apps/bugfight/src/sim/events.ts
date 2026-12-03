@@ -34,6 +34,8 @@ export type SimEvent =
   | { type: "enemy-spit"; x: number; y: number }
   /** An enemy (a carpenter ant, a soldier of the queen) starts its dive at Seven. */
   | { type: "enemy-dive"; id: number }
+  /** The queen of the ants drips a drop of acid from here, as she flies. */
+  | { type: "acid-drip"; x: number; y: number }
   /** The last carrier of the queen of the ants is dead: she falls from here. */
   | { type: "carriers-down"; x: number; y: number }
   /** A bombardier beetle shot its hot drops, with a bang. `x` and `y` are the tip of its back part. */

@@ -19,6 +19,7 @@ import { CHOICE_ITEM } from "./choice-style.ts";
 import { ScreenFrame } from "./screen-frame.tsx";
 import { SEVEN_COLOR_ICONS } from "./seven-color-icons.tsx";
 import { useTexts } from "./texts.ts";
+import { useUiSound } from "./ui-sound.ts";
 
 /** A step of the path between two levels: a short dashed line. */
 function PathStep() {
@@ -54,6 +55,7 @@ export function CampaignScreen({
   onBack: () => void;
 }) {
   const texts = useTexts();
+  const play = useUiSound();
   const labelId = useId();
   const open = openLevels(progress);
   const next = nextLevel(progress);
@@ -77,7 +79,9 @@ export function CampaignScreen({
             value={level?.id ?? ""}
             onValueChange={(id) => {
               // A click on the chosen level gives no value: the choice stays.
-              if (id !== "") onLevel(id);
+              if (id === "") return;
+              play("uiChoice");
+              onLevel(id);
             }}
           >
             {open.map((item, index) => {
@@ -155,7 +159,7 @@ export function CampaignScreen({
           {texts.pollenOwned(progress.pollen)}
         </p>
         {level !== null && (
-          <ActionButton main onClick={onStart}>
+          <ActionButton main sound="uiStart" onClick={onStart}>
             {texts.start}
           </ActionButton>
         )}

@@ -251,11 +251,13 @@ function flyOn(state: GameState, queen: AntQueen): void {
 }
 
 /** In her flights, drops of acid fall from her, straight down, while she is over the field. */
-function dripAcid(state: GameState, queen: AntQueen): void {
+function dripAcid(state: GameState, queen: AntQueen, events: SimEvent[]): void {
   queen.dripTicks -= 1;
   if (queen.dripTicks > 0 || queen.y > FIELD.height / 2) return;
   queen.dripTicks = ticksOf(phaseOf(queen).dripEverySeconds);
-  addDrop(state, sprayOrigin(queen), -Math.PI / 2, QUEEN.dripSpeed);
+  const origin = sprayOrigin(queen);
+  addDrop(state, origin, -Math.PI / 2, QUEEN.dripSpeed);
+  events.push({ type: "acid-drip", x: origin.x, y: origin.y });
 }
 
 /** Under the field: where she falls out, and where she comes up again after a fall and after a ram. */
@@ -597,14 +599,14 @@ function moveQueen(state: GameState, queen: AntQueen, events: SimEvent[]): void 
       if (queen.stateTicks >= ticksOf(QUEEN.commandSeconds)) flyOn(state, queen);
       return;
     case "flying":
-      dripAcid(state, queen);
+      dripAcid(state, queen, events);
       if (fly(queen, tick)) startIdle(queen);
       return;
     case "returning":
     case "rising":
       if (isQueenPeeking(queen)) peek(queen, tick);
       else {
-        if (queen.state === "returning") dripAcid(state, queen);
+        if (queen.state === "returning") dripAcid(state, queen, events);
         if (fly(queen, tick, ticksOf(QUEEN.peekSeconds))) startIdle(queen);
       }
       return;

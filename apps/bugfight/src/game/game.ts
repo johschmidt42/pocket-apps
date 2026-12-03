@@ -54,7 +54,7 @@ import { BOSS_DEATH } from "../content/boss-death.ts";
 import { bossBar, type BossBar } from "../sim/boss-bar.ts";
 import { isBossKind } from "../sim/boss.ts";
 import { createBot } from "../sim/bot.ts";
-import { hasWings, type SoundFrame } from "../audio/game-sounds.ts";
+import type { SoundFrame } from "../audio/game-sounds.ts";
 import { burstTypeOf, type SimEvent } from "../sim/events.ts";
 import { TICK_SECONDS } from "../sim/field.ts";
 import { NO_INPUT } from "../sim/input.ts";
@@ -391,7 +391,7 @@ export function createGame(
   createView: (container: HTMLElement, scene: SceneName) => View,
   saved?: SavedSetup,
   savedProgress: CampaignProgress = NEW_PROGRESS,
-  /** Gets each picture of the game for the sounds: its events, and if Seven flies. */
+  /** Gets each picture of the game for the sounds: its events, its state and its screen. */
   onFrame?: (frame: SoundFrame) => void,
 ): Game {
   let scene = options.scene ?? saved?.scene ?? DEFAULT_SCENE;
@@ -694,11 +694,7 @@ export function createGame(
     } else if (screen !== "paused") {
       seconds = Math.min(real, LONGEST_FRAME_SECONDS);
     }
-    onFrame?.({
-      events,
-      flying: screen === "playing" && state.over === null,
-      winged: state.enemies.filter((enemy) => hasWings(enemy.kind)).length,
-    });
+    onFrame?.({ events, state, screen });
     update(seconds, events);
     view.draw();
 
@@ -869,7 +865,7 @@ export function createGame(
     dispose() {
       cancelAnimationFrame(handle);
       // The lasting sounds end with the game.
-      onFrame?.({ events: [], flying: false, winged: 0 });
+      onFrame?.({ events: [], state, screen: "title" });
       listeners.clear();
       controls.dispose();
       view.dispose();

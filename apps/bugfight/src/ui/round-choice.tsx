@@ -17,6 +17,7 @@ import { ACTION_FONT } from "./action-font.ts";
 import { MENU_ITEM } from "./choice-style.ts";
 import { BOSS_ICONS, ENEMY_ICONS } from "./enemy-icons.tsx";
 import { useTexts, type Texts } from "./texts.ts";
+import { useUiSound } from "./ui-sound.ts";
 
 /** The dice of a random wave: a white die with five pips, a little turned. */
 const DICE_ICON = (
@@ -97,6 +98,12 @@ export function RoundChoice({
   onChange: (round: Round, shown: number) => void;
 }) {
   const texts = useTexts();
+  const play = useUiSound();
+  /** Each choice clicks. */
+  function choose(next: Round, wave: number): void {
+    play("uiChoice");
+    onChange(next, wave);
+  }
   const wavesId = useId();
   const enemiesId = useId();
   const bossesId = useId();
@@ -130,7 +137,7 @@ export function RoundChoice({
           value={round.fight}
           onValueChange={(next) => {
             // A click on the tab that is on gives no value. The choice stays.
-            if (isOneOf(FIGHTS, next)) onChange({ ...round, fight: next }, shown);
+            if (isOneOf(FIGHTS, next)) choose({ ...round, fight: next }, shown);
           }}
         >
           {FIGHTS.map((fight) => (
@@ -159,7 +166,7 @@ export function RoundChoice({
             value={WAVE_VALUES[shown]}
             onValueChange={(next) => {
               // A click on the wave that is on gives no value. The choice stays.
-              if (isOneOf(WAVE_VALUES, next)) onChange(round, Number(next));
+              if (isOneOf(WAVE_VALUES, next)) choose(round, Number(next));
             }}
           >
             {round.waves.map((wave, index) => (
@@ -215,7 +222,7 @@ export function RoundChoice({
             value={round.boss}
             onValueChange={(next) => {
               // A click on the boss that is on gives no value. The choice stays.
-              if (isOneOf(BOSS_CHOICES, next)) onChange({ ...round, boss: next }, shown);
+              if (isOneOf(BOSS_CHOICES, next)) choose({ ...round, boss: next }, shown);
             }}
           >
             {BOSS_CHOICES.map((boss) => (
@@ -242,7 +249,7 @@ export function RoundChoice({
                 next.find((choice) => !choices.some((other) => other === choice)) ??
                 choices.find((choice) => !next.includes(choice));
               if (changed !== undefined && isOneOf(WAVE_ITEMS, changed)) {
-                onChange(toggleChoice(round, shown, changed), shown);
+                choose(toggleChoice(round, shown, changed), shown);
               }
             }}
           >

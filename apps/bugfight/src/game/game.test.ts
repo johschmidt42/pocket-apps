@@ -471,13 +471,13 @@ describe("the game", () => {
     expect(game.info().gallery.turnY).toBe(0);
   });
 
-  it("gives each picture to its listener: the events, if Seven flies, and the enemies with wings", async () => {
+  it("gives each picture to its listener: the events, the state and the screen", async () => {
     const { game, onFrame } = setup({ bot: true });
     // In the menu, Seven does not fly.
     await vi.waitFor(() => {
       expect(onFrame).toHaveBeenCalled();
     });
-    expect(onFrame.mock.lastCall![0]).toMatchObject({ events: [], flying: false });
+    expect(onFrame.mock.lastCall![0]).toMatchObject({ events: [], screen: "title" });
     game.openSetup();
     game.start();
     await vi.waitFor(() => {
@@ -486,11 +486,11 @@ describe("the game", () => {
       });
     });
     const playing = onFrame.mock.lastCall![0];
-    expect(playing.flying).toBe(true);
-    expect(playing.winged).toBeGreaterThan(0);
+    expect(playing.screen).toBe("playing");
+    expect(playing.state.enemies.length).toBeGreaterThan(0);
     // The end of the game ends the lasting sounds.
     game.dispose();
-    expect(onFrame.mock.lastCall![0]).toEqual({ events: [], flying: false, winged: 0 });
+    expect(onFrame.mock.lastCall![0]).toMatchObject({ events: [], screen: "title" });
   });
 
   it("opens the sound lab only from the settings, and goes back to the settings", () => {

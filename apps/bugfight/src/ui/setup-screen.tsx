@@ -64,7 +64,7 @@ export function SetupScreen({
           }}
         />
         <div className="flex flex-col items-center gap-[0.3cqw]">
-          <ActionButton main onClick={onStart}>
+          <ActionButton main sound="uiStart" onClick={onStart}>
             {texts.fight}
           </ActionButton>
           {/* In a narrow field, the line of the controls is too small to read: the browser makes it at least 6 pixels

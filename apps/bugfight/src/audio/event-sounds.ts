@@ -1,0 +1,141 @@
+import type { EnemyKindName } from "../content/enemies.ts";
+import type { SoundName } from "../content/sounds.ts";
+import { isBossKind } from "../sim/boss.ts";
+import type { SimEvent } from "../sim/events.ts";
+
+/** The sound of each event of the game. Hits and deaths choose another sound by the kind of the enemy. */
+const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
+  "seed-shot": "spit",
+  "fluff-blown": "fluff",
+  "fluff-hit": "fluffHit",
+  "drum-empty": "empty",
+  "tank-empty": "empty",
+  "clock-empty": "empty",
+  "special-empty": "empty",
+  "lens-hot": "lensHot",
+  "special-fired": "launch",
+  "rocket-burst": "blast",
+  blast: "caterpillarBurst",
+  "silk-burst": "silkBurst",
+  "loot-collected": "pollen",
+  "capsule-collected": "capsule",
+  "player-hit": "sevenHit",
+  "player-died": "sevenDied",
+  "enemy-hit": "hit",
+  "armor-hit": "armorHit",
+  "armor-broke": "armorBroke",
+  "enemy-died": "enemyDied",
+  "silk-torn": "silkTorn",
+  "enemy-spit": "enemySpit",
+  "enemy-dive": "enemyDive",
+  "carriers-down": "carriersDown",
+  "acid-drip": "acidDrip",
+  bombard: "bombard",
+  "mortar-shot": "mortarShot",
+  "mortar-burst": "mortarBurst",
+  "stink-bomb": "stinkBomb",
+  "stink-cloud": "stinkCloud",
+  "wasp-hatched": "waspHatched",
+  "glowworm-call": "glowwormCall",
+  "firefly-volley": "fireflyVolley",
+  "boss-roar": "bossRoar",
+  "boss-rage": "bossRage",
+  "boss-call": "bossCall",
+  "web-hit": "webHit",
+  "web-bounce": "webBounce",
+  "web-torn": "webTorn",
+  "web-mended": "webMended",
+  "leaf-hit": "leafHit",
+  "leaf-torn": "leafTorn",
+  "wave-done": "waveDone",
+  "wave-cleared": "waveCleared",
+};
+
+/** The body of each kind of enemy that sounds other than an ant when a weapon hits it or when it dies. */
+type Body = "shell" | "soft" | "spider" | "paper" | "wasp" | "mosquito" | "light" | "sac";
+
+const BODIES: Partial<Record<EnemyKindName, Body>> = {
+  beetle: "shell",
+  chafer: "shell",
+  bombardier: "shell",
+  mortar: "shell",
+  earwig: "shell",
+  guard: "shell",
+  caterpillar: "soft",
+  peacock: "soft",
+  processionary: "soft",
+  weaver: "spider",
+  argiope: "spider",
+  mother: "spider",
+  spiderling: "spider",
+  eggsac: "sac",
+  nest: "paper",
+  wasp: "wasp",
+  hornet: "wasp",
+  mosquito: "mosquito",
+  anopheles: "mosquito",
+  firefly: "light",
+  glowworm: "light",
+};
+
+/** The hit on each body. An ant and a body without its own hit get "hit". */
+const HITS: Record<Body, SoundName> = {
+  shell: "hitShell",
+  soft: "hitSquish",
+  spider: "hitSpider",
+  paper: "hitPaper",
+  wasp: "hit",
+  mosquito: "hit",
+  light: "hit",
+  sac: "hitSquish",
+};
+
+/** The death of each body. An ant gets "enemyDied". */
+const DEATHS: Record<Body, SoundName> = {
+  shell: "deathShell",
+  soft: "caterpillarBurst",
+  spider: "deathSpider",
+  paper: "nestDeath",
+  wasp: "deathWasp",
+  mosquito: "deathMosquito",
+  light: "deathFirefly",
+  sac: "eggsacBurst",
+};
+
+/** The sound of a hit on an enemy of this kind: a boss and the carriers of the queen have their own. */
+function hitOf(kind: EnemyKindName): SoundName {
+  if (isBossKind(kind)) return "bossHit";
+  if (kind === "bearer") return "guardHit";
+  const body = BODIES[kind];
+  return body === undefined ? "hit" : HITS[body];
+}
+
+/** The sound of the death of an enemy of this kind: a boss has its big explosion. */
+function deathOf(kind: EnemyKindName): SoundName {
+  if (isBossKind(kind)) return "bossDied";
+  const body = BODIES[kind];
+  return body === undefined ? "enemyDied" : DEATHS[body];
+}
+
+/** The sound of an event. */
+export function soundFor(event: SimEvent): SoundName {
+  if (event.type === "enemy-hit") return hitOf(event.kind);
+  if (event.type === "armor-hit") return event.kind === "bearer" ? "guardHit" : "armorHit";
+  if (event.type === "enemy-died") return deathOf(event.kind);
+  return EVENT_SOUNDS[event.type];
+}
+
+/**
+ * The sounds that hide other sounds in the same picture. The last spot of Seven is also a hit on Seven. A stone on the
+ * wing covers of an earwig or on a carrier of the queen is also a hit. A caterpillar that bursts also dies, and a boss
+ * that dies was also hit.
+ */
+export const HIDES: Partial<Record<SoundName, readonly SoundName[]>> = {
+  sevenDied: ["sevenHit"],
+  armorHit: ["hit", "hitShell"],
+  guardHit: ["hit"],
+  caterpillarBurst: ["enemyDied", "hitSquish"],
+  bossDied: ["bossHit", "enemyDied"],
+  deathShell: ["hitShell"],
+  nestDeath: ["hitPaper"],
+};

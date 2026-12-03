@@ -24,53 +24,123 @@ function file(name: string): string {
   return data;
 }
 
-/** The sounds in the order of the sound lab: the sounds of Seven, of the enemies, and of the world. */
+/** The sounds in the order of the sound lab: Seven and the weapons, the enemies, the bosses, the world, the menus. */
 export const SOUND_NAMES = [
+  // Seven and the weapons
   "spit",
+  "reloadTick",
   "fluff",
   "fluffHit",
   "empty",
+  "weaponReady",
+  "weaponSwitch",
+  "gasLoop",
+  "beamLoop",
   "lensHot",
   "launch",
   "blast",
   "silkBurst",
+  "silkWrap",
   "sevenWings",
   "pollen",
   "capsule",
   "sevenHit",
+  "sevenGag",
   "sevenDied",
+  // Hits and deaths
   "hit",
+  "hitShell",
+  "hitSquish",
+  "hitSpider",
+  "hitPaper",
   "armorHit",
   "armorBroke",
   "enemyDied",
+  "deathShell",
+  "deathSpider",
+  "deathWasp",
+  "deathMosquito",
+  "deathFirefly",
   "caterpillarBurst",
+  "eggsacBurst",
+  "nestDeath",
+  "silkTorn",
+  // What the enemies do
   "swarmWings",
   "enemySpit",
   "enemyDive",
-  "silkTorn",
+  "enemyRage",
+  "fireantAlarm",
+  "mosquitoWarn",
+  "mosquitoDive",
+  "caterpillarDrop",
+  "fuseHiss",
+  "earwigSnap",
+  "beetleWarn",
+  "beetleRam",
+  "beetleStuck",
+  "chaferDrop",
+  "guardRoll",
+  "guardDazed",
+  "bombardierAim",
   "bombard",
   "mortarShot",
   "mortarBurst",
+  "stinkCharge",
   "stinkBomb",
   "stinkCloud",
+  "nestHatch",
   "waspHatched",
+  "waspHunt",
+  "hornetHunt",
   "glowwormCall",
   "fireflyVolley",
+  "spiderLower",
+  "webSpin",
+  "spiderThreat",
+  "spiderBite",
+  // The bosses
   "bossRoar",
   "bossRage",
   "bossCall",
   "bossHit",
+  "bossEat",
+  "bossRear",
+  "bossSpit",
+  "bossSwing",
+  "queenFly",
+  "queenBend",
+  "acidSpray",
+  "acidDrip",
+  "queenSwell",
+  "ringBurst",
+  "queenAim",
+  "queenRam",
   "guardHit",
+  "bearerArrive",
   "carriersDown",
+  "queenRise",
   "bossDied",
+  // The world and the round
   "webHit",
   "webBounce",
   "webTorn",
   "webMended",
   "leafHit",
   "leafTorn",
+  "waveStart",
   "waveDone",
   "waveCleared",
+  // The menus
+  "uiClick",
+  "uiChoice",
+  "uiBack",
+  "uiStart",
+  "uiPause",
+  "uiResume",
+  "goalPop",
+  "jarFill",
+  "confettiPop",
 ] as const;
 export type SoundName = (typeof SOUND_NAMES)[number];
 
@@ -158,6 +228,11 @@ function oneThenOther(
     variation: RECORDED,
     gap,
   };
+}
+
+/** One take of a prompt as the only candidate. The other takes stay in the library. */
+function oneTake(file: string, volume: number, gap: number): Candidates {
+  return { a: recording(file, volume, gap) };
 }
 
 /** A sound from code as candidate A, and the three takes of its prompt as candidates B, C and D. */
@@ -338,6 +413,72 @@ export const SOUNDS = {
   leafTorn: takes("leafTorn", [0.22, 0.23, 0.22], 0.6), // -37
   waveDone: takes("waveDone", [0.45, 0.44, 0.45], 1.1), // -31
   waveCleared: takes("waveClearedFanfare", [0.58, 0.58, 0.58], 2.2), // -28
+  // The sounds of the whole game (2026-12-03): one take each, chosen by the agent. The other takes are in the
+  // library.
+  reloadTick: oneTake("reloadTick-3", 0.16, 0.6), // -44
+  weaponReady: oneTake("weaponReady-3", 0.22, 0.8), // -38
+  weaponSwitch: oneTake("weaponSwitch-3", 0.38, 0.7), // -40
+  gasLoop: oneTake("gasLoop-1", 0.75, 3.2), // -36
+  beamLoop: oneTake("beamLoop-1", 0.48, 3.2), // -36
+  silkWrap: oneTake("silkWrap-2", 0.23, 0.9), // -36
+  sevenGag: oneTake("sevenGag-1", 0.37, 1.1), // -32
+  waveStart: oneTake("waveStart-2", 0.5, 1.4), // -30
+  enemyRage: oneTake("enemyRage-1", 0.19, 0.6), // -38
+  fireantAlarm: oneTake("fireantAlarm-3", 0.19, 1.1), // -38
+  mosquitoWarn: oneTake("mosquitoWarn-2", 0.19, 1.1), // -38
+  mosquitoDive: oneTake("mosquitoDive-1", 0.19, 0.8), // -38
+  caterpillarDrop: oneTake("caterpillarDrop-2", 0.19, 0.8), // -38
+  fuseHiss: oneTake("fuseHiss-2", 0.19, 1.0), // -38
+  earwigSnap: oneTake("earwigSnap-2", 0.35, 0.5), // -37
+  beetleWarn: oneTake("beetleWarn-1", 0.27, 1.0), // -35
+  beetleRam: oneTake("beetleRam-3", 0.37, 1.1), // -34
+  beetleStuck: oneTake("beetleStuck-2", 0.35, 0.8), // -34
+  chaferDrop: oneTake("chaferDrop-3", 0.23, 0.6), // -37
+  guardRoll: oneTake("guardRoll-3", 0.28, 1.2), // -35
+  guardDazed: oneTake("guardDazed-3", 0.23, 1.2), // -36
+  bombardierAim: oneTake("bombardierAim-2", 0.23, 0.7), // -37
+  stinkCharge: oneTake("stinkCharge-1", 0.23, 1.0), // -36
+  nestHatch: oneTake("nestHatch-2", 0.31, 1.2), // -34
+  waspHunt: oneTake("waspHunt-2", 0.23, 1.1), // -36
+  hornetHunt: oneTake("hornetHunt-3", 0.31, 1.1), // -34
+  spiderLower: oneTake("spiderLower-2", 0.19, 1.1), // -38
+  webSpin: oneTake("webSpin-2", 0.19, 1.2), // -38
+  spiderThreat: oneTake("spiderThreat-2", 0.25, 0.8), // -36
+  spiderBite: oneTake("spiderBite-2", 0.27, 0.7), // -36
+  bearerArrive: oneTake("bearerArrive-2", 0.33, 1.2), // -34
+  bossSpit: oneTake("bossSpit-2", 0.49, 1.0), // -30
+  bossRear: oneTake("bossRear-3", 0.58, 1.2), // -29
+  bossSwing: oneTake("bossSwing-2", 0.4, 1.1), // -32
+  bossEat: oneTake("bossEat-2", 0.46, 1.2), // -32
+  queenFly: oneTake("queenFly-1", 0.47, 1.4), // -30
+  queenBend: oneTake("queenBend-3", 0.47, 1.1), // -31
+  acidSpray: oneTake("acidSpray-3", 0.52, 1.4), // -29
+  queenSwell: oneTake("queenSwell-3", 0.48, 1.2), // -30
+  ringBurst: oneTake("ringBurst-3", 0.6, 1.1), // -28
+  queenAim: oneTake("queenAim-1", 0.56, 0.8), // -31
+  queenRam: oneTake("queenRam-1", 0.59, 1.2), // -28
+  queenRise: oneTake("queenRise-2", 0.52, 1.7), // -29
+  acidDrip: oneTake("acidDrip-2", 0.23, 0.7), // -38
+  hitShell: oneTake("hitShell-2", 0.8, 0.4), // -37
+  hitSquish: oneTake("hitSquish-2", 0.53, 0.5), // -37
+  hitSpider: oneTake("hitSpider-2", 0.75, 0.6), // -37
+  hitPaper: oneTake("hitPaper-1", 0.31, 0.7), // -37
+  deathShell: oneTake("deathShell-1", 0.47, 0.7), // -33
+  deathSpider: oneTake("deathSpider-1", 0.32, 0.9), // -34
+  deathWasp: oneTake("deathWasp-1", 0.33, 0.9), // -34
+  deathMosquito: oneTake("deathMosquito-3", 0.28, 0.7), // -36
+  deathFirefly: oneTake("deathFirefly-1", 0.27, 0.8), // -35
+  eggsacBurst: oneTake("eggsacBurst-1", 0.59, 0.9), // -34
+  nestDeath: oneTake("nestDeath-2", 0.48, 1.3), // -30
+  uiClick: oneTake("uiClick-2", 0.93, 0.7), // -36
+  uiChoice: oneTake("uiChoice-2", 0.3, 0.7), // -38
+  uiBack: oneTake("uiBack-3", 0.27, 0.7), // -37
+  uiStart: oneTake("uiStart-2", 0.52, 1.0), // -32
+  uiPause: oneTake("uiPause-2", 0.25, 0.8), // -36
+  uiResume: oneTake("uiResume-3", 0.5, 0.8), // -36
+  goalPop: oneTake("goalPop-1", 0.37, 1.1), // -32
+  jarFill: oneTake("jarFill-3", 0.33, 1.4), // -33
+  confettiPop: oneTake("confettiPop-2", 0.53, 1.2), // -31
 } satisfies Record<SoundName, Candidates>;
 
 /**

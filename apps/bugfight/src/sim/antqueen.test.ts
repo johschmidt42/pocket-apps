@@ -361,4 +361,12 @@ describe("the ant queen", () => {
       QUEEN.lootClumps,
     );
   });
+
+  test("drips acid as she flies, and the sound hears each drop", () => {
+    const { state, queen } = atFirstPlace();
+    const events = runUntil(state, () => queen.state === "flying", 60);
+    events.push(...runUntil(state, () => queen.state !== "flying", 10));
+    const drips = events.filter((event) => event.type === "acid-drip");
+    expect(drips.length).toBeGreaterThan(0);
+  });
 });

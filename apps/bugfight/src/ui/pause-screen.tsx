@@ -16,7 +16,8 @@ export function PauseScreen({
   const texts = useTexts();
   return (
     <ScreenFrame title={texts.pause} dim>
-      <ActionButton main onClick={onResume}>
+      {/* The game plays "uiResume" when it runs again: the button needs no sound of its own. */}
+      <ActionButton main sound={null} onClick={onResume}>
         {texts.resume}
       </ActionButton>
       {onMap === null ? (
