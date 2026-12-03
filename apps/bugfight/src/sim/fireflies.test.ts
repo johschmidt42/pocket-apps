@@ -84,6 +84,13 @@ describe("the fireflies", () => {
     expect(count).toBeLessThan(GROUP.count * 2);
   });
 
+  test("each single spit gives the event that the sound hears", () => {
+    const state = swarmGame();
+    const end = state.tick + 5 * TICKS_PER_SECOND;
+    const events = runUntil(state, () => state.tick >= end, 6);
+    expect(events.filter((event) => event.type === "enemy-spit").length).toBeGreaterThan(0);
+  });
+
   test("find one rhythm and spit a volley together, then spread out again", () => {
     const state = swarmGame();
     const start = state.tick;

@@ -169,8 +169,11 @@ describe("the big caterpillar", () => {
     hurtTo(state, boss, 0.3);
     expect(boss.phase).toBe(3);
     expect(boss.state).toBe("raging");
-    runUntil(state, () => state.drops.some((drop) => drop.radius === BOSS.frassRadius));
+    const events = runUntil(state, () =>
+      state.drops.some((drop) => drop.radius === BOSS.frassRadius),
+    );
     const frass = state.drops.find((drop) => drop.radius === BOSS.frassRadius)!;
+    expect(events.filter((event) => event.type === "frass-drop")).toHaveLength(1);
     expect(frass.speedY).toBe(-BOSS.frassSpeed);
     expect(frass.speedX).toBe(0);
   });

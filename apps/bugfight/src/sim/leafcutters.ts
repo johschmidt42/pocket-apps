@@ -44,12 +44,13 @@ export function moveLeafcutter(
 ): void {
   moveInBlock(state, ant, block, ANT.spit.everySeconds, events);
   if (ant.state !== "formation" || state.over !== null) return;
-  if (random(state) < TICK_SECONDS / LEAFCUTTER.cutEverySeconds) cutLeaf(state, ant);
+  if (random(state) < TICK_SECONDS / LEAFCUTTER.cutEverySeconds) cutLeaf(state, ant, events);
 }
 
 /** The ant cuts a piece of a leaf: it falls from under its jaws. */
-function cutLeaf(state: GameState, ant: Leafcutter): void {
+function cutLeaf(state: GameState, ant: Leafcutter, events: SimEvent[]): void {
   const y = ant.y - LEAFCUTTER.radius * 0.6;
+  events.push({ type: "leaf-cut", x: ant.x, y });
   state.leaves.push({
     x: ant.x,
     y,

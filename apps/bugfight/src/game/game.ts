@@ -720,7 +720,7 @@ export function createGame(
     } else if (screen !== "paused") {
       seconds = Math.min(real, LONGEST_FRAME_SECONDS);
     }
-    onFrame?.({ events, state, screen, bossBlast, levelUnlocked, ended: false });
+    onFrame?.({ events, state, screen, scene, bossBlast, levelUnlocked, ended: false });
     update(seconds, events);
     view.draw();
 
@@ -891,7 +891,15 @@ export function createGame(
     dispose() {
       cancelAnimationFrame(handle);
       // The lasting sounds end with the game, also the music.
-      onFrame?.({ events: [], state, screen, bossBlast: false, levelUnlocked: false, ended: true });
+      onFrame?.({
+        events: [],
+        state,
+        screen,
+        scene,
+        bossBlast: false,
+        levelUnlocked: false,
+        ended: true,
+      });
       listeners.clear();
       controls.dispose();
       view.dispose();

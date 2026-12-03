@@ -7,6 +7,7 @@ import {
   type Candidate,
   type SoundName,
 } from "../content/sounds.ts";
+import type { SceneName } from "../content/scenes.ts";
 import type { Screen } from "../game/flow.ts";
 import { isBossKind } from "../sim/boss.ts";
 import type { SimEvent } from "../sim/events.ts";
@@ -65,6 +66,8 @@ export type SoundFrame = {
   /** The state of the game in the picture. The sounds only read it. */
   state: GameState;
   screen: Screen;
+  /** The place of the game: its sound lasts under the music. */
+  scene: SceneName;
   /** True in the picture in which a dead boss bursts: its big blast, about 2 s after its death (`BOSS_DEATH`). */
   bossBlast: boolean;
   /** True in the first picture of the map after a won level that opened a new level. */
@@ -184,7 +187,36 @@ const LASTING = [
   "musicMap",
   "musicFight",
   "musicBoss",
+  "ambGarden",
+  "ambPond",
+  "ambSunflowers",
+  "ambAutumn",
+  "ambGreenhouse",
+  "ambCellar",
+  "ambAntnest",
+  "ambPicnic",
+  "ambForest",
+  "ambCave",
+  "ambNight",
 ] as const;
+
+/** The sound of each place: it lasts while the game runs there, under the music. */
+const AMBIENCE: Record<SceneName, SoundName> = {
+  garden: "ambGarden",
+  pond: "ambPond",
+  sunflowers: "ambSunflowers",
+  autumn: "ambAutumn",
+  greenhouse: "ambGreenhouse",
+  cellar: "ambCellar",
+  antnest: "ambAntnest",
+  picnic: "ambPicnic",
+  forest: "ambForest",
+  cave: "ambCave",
+  night: "ambNight",
+};
+
+/** The level of the sound of the place in the pause: quieter, as the music. */
+const PAUSED_AMBIENCE = 0.35;
 
 /** The music of each screen. The fight has the music of the boss while a boss is on the field. */
 const MUSIC_OF: Record<Screen, "musicMenu" | "musicMap" | "musicFight" | null> = {
@@ -207,14 +239,15 @@ const PAUSED_MUSIC = 0.35;
 /** The time in which the music follows a new level, in seconds: a soft crossfade from one piece to the next. */
 const MUSIC_FADE = 0.8;
 
-/** The level of each piece of music in a picture. The game over ends the music: the victory or the defeat plays. */
-function musicOf(state: GameState, screen: Screen): Record<(typeof MUSIC)[number], number> {
-  const levels = { musicMenu: 0, musicMap: 0, musicFight: 0, musicBoss: 0 };
+/**
+ * The music of a picture, and its level. The game over ends the music: the victory or the defeat plays. `null`: no
+ * music.
+ */
+function musicOf(state: GameState, screen: Screen): [SoundName, number] | null {
   const piece = MUSIC_OF[screen];
-  if (piece === null || (piece === "musicFight" && state.over !== null)) return levels;
+  if (piece === null || (piece === "musicFight" && state.over !== null)) return null;
   const boss = piece === "musicFight" && state.enemies.some((enemy) => isBossKind(enemy.kind));
-  levels[boss ? "musicBoss" : piece] = screen === "paused" ? PAUSED_MUSIC : 1;
-  return levels;
+  return [boss ? "musicBoss" : piece, screen === "paused" ? PAUSED_MUSIC : 1];
 }
 
 const MUSIC = ["musicMenu", "musicMap", "musicFight", "musicBoss"] as const;
@@ -224,51 +257,31 @@ function groupLevel(count: number, full: number): number {
   return count > 0 ? Math.min(0.3 + (0.7 * count) / full, 1) : 0;
 }
 
-/** All lasting sounds and the music silent. */
-function silence(): Record<(typeof LASTING)[number], number> {
-  return {
-    sevenWings: 0,
-    swarmWings: 0,
-    mosquitoBuzz: 0,
-    waspBuzz: 0,
-    beetleDrone: 0,
-    spiderCrawl: 0,
-    spiderlingPatter: 0,
-    gasLoop: 0,
-    beamLoop: 0,
-    rocketWhistle: 0,
-    musicMenu: 0,
-    musicMap: 0,
-    musicFight: 0,
-    musicBoss: 0,
-  };
-}
-
 /**
- * The level of each lasting sound in a picture, from 0 (silent) to 1. The sounds of the game are silent when the game
- * does not run; the music follows the screen.
+ * The level of each lasting sound in a picture, from 0 (silent) to 1; a sound without an entry is silent. The sounds of
+ * the game last while the game runs, the music follows the screen, and the place sounds in the game and in the pause.
  */
-function levelsOf(state: GameState, screen: Screen): Record<(typeof LASTING)[number], number> {
-  const running = screen === "playing" && state.over === null;
-  const level = (value: number) => (running ? value : 0);
-  const group = ({ kinds, full }: { kinds: readonly EnemyKindName[]; full: number }) =>
-    level(groupLevel(state.enemies.filter((enemy) => isOneOf(kinds, enemy.kind)).length, full));
+function levelsOf(state: GameState, screen: Screen, scene: SceneName): Map<SoundName, number> {
+  const levels = new Map<SoundName, number>();
+  const music = musicOf(state, screen);
+  if (music !== null) levels.set(...music);
+  if (screen === "paused") levels.set(AMBIENCE[scene], PAUSED_AMBIENCE);
+  if (screen !== "playing" || state.over !== null) return levels;
+  const count = (kinds: readonly EnemyKindName[]) =>
+    state.enemies.filter((enemy) => isOneOf(kinds, enemy.kind)).length;
   const swarm = state.enemies.filter(
     (enemy) => hasWings(enemy.kind) && !GROUPED.has(enemy.kind),
   ).length;
-  return {
-    sevenWings: level(1),
-    swarmWings: level(groupLevel(swarm, FULL_SWARM)),
-    mosquitoBuzz: group(GROUPS.mosquitoBuzz),
-    waspBuzz: group(GROUPS.waspBuzz),
-    beetleDrone: group(GROUPS.beetleDrone),
-    spiderCrawl: group(GROUPS.spiderCrawl),
-    spiderlingPatter: group(GROUPS.spiderlingPatter),
-    gasLoop: level(state.player.gauges.spray.active ? 1 : 0),
-    beamLoop: level(state.beam === null ? 0 : 1),
-    rocketWhistle: level(state.specials.some((shot) => shot.kind === "rocket") ? 1 : 0),
-    ...musicOf(state, screen),
-  };
+  levels.set(AMBIENCE[scene], 1);
+  levels.set("sevenWings", 1);
+  levels.set("swarmWings", groupLevel(swarm, FULL_SWARM));
+  for (const [name, group] of Object.entries(GROUPS)) {
+    if (isOneOf(LASTING, name)) levels.set(name, groupLevel(count(group.kinds), group.full));
+  }
+  if (state.player.gauges.spray.active) levels.set("gasLoop", 1);
+  if (state.beam !== null) levels.set("beamLoop", 1);
+  if (state.specials.some((shot) => shot.kind === "rocket")) levels.set("rocketWhistle", 1);
+  return levels;
 }
 
 /**
@@ -285,15 +298,15 @@ export function createGameSounds(
   /** The sound that each lasting sound played last: a new choice in the debug panel silences the old one. */
   const lastLasting = new Map<SoundName, Sound>();
   const watch = createWatcher();
-  return ({ events, state, screen, bossBlast, levelUnlocked, ended }) => {
+  return ({ events, state, screen, scene, bossBlast, levelUnlocked, ended }) => {
     const current = settings();
-    const levels = ended ? silence() : levelsOf(state, screen);
+    const levels = ended ? new Map<SoundName, number>() : levelsOf(state, screen, scene);
     for (const name of LASTING) {
       const sound = soundOf(name, candidateIn(current, name));
       const before = lastLasting.get(name);
       if (before !== undefined && before !== sound) player.sustain(before, 0);
       lastLasting.set(name, sound);
-      player.sustain(sound, levels[name], isOneOf(MUSIC, name) ? MUSIC_FADE : undefined);
+      player.sustain(sound, levels.get(name) ?? 0, isOneOf(MUSIC, name) ? MUSIC_FADE : undefined);
     }
 
     const names = new Set([...events.map(soundFor), ...watch(state, screen)]);

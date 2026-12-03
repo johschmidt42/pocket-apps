@@ -48,8 +48,10 @@ describe("the leafcutter ants", () => {
   test("cut leaves at their places in the block; the leaves sail down in a zigzag and leave at the bottom edge", () => {
     const state = game();
     expect(state.leaves).toHaveLength(0);
-    runUntil(state, () => state.leaves.length > 0, 20);
+    const events = runUntil(state, () => state.leaves.length > 0, 20);
     const [leaf] = state.leaves;
+    // The sound hears the cut.
+    expect(events.filter((event) => event.type === "leaf-cut")).toHaveLength(1);
     const xs: number[] = [];
     runUntil(
       state,

@@ -30,6 +30,8 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "enemy-dive": "enemyDive",
   "carriers-down": "carriersDown",
   "acid-drip": "acidDrip",
+  "frass-drop": "frassDrop",
+  "leaf-cut": "leafCut",
   bombard: "bombard",
   "mortar-shot": "mortarShot",
   "mortar-burst": "mortarBurst",

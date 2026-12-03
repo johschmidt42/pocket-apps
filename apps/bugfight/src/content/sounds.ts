@@ -24,7 +24,10 @@ function file(name: string): string {
   return data;
 }
 
-/** The sounds in the order of the sound lab: Seven and the weapons, the enemies, the bosses, the world, the music, the menus. */
+/**
+ * The sounds in the order of the sound lab: Seven and the weapons, the enemies, the bosses, the world, the music, the
+ * places, the menus.
+ */
 export const SOUND_NAMES = [
   // Seven and the weapons
   "spit",
@@ -85,12 +88,14 @@ export const SOUND_NAMES = [
   "mosquitoWarn",
   "mosquitoDive",
   "caterpillarDrop",
+  "processionMarch",
   "fuseHiss",
   "earwigSnap",
   "beetleWarn",
   "beetleRam",
   "beetleStuck",
   "chaferDrop",
+  "beamGlance",
   "guardRoll",
   "guardDazed",
   "bombardierAim",
@@ -123,6 +128,7 @@ export const SOUND_NAMES = [
   "bossRear",
   "bossSpit",
   "bossSwing",
+  "frassDrop",
   "queenFly",
   "queenBend",
   "acidSpray",
@@ -144,6 +150,7 @@ export const SOUND_NAMES = [
   "webMended",
   "leafHit",
   "leafTorn",
+  "leafCut",
   "waveStart",
   "waveDone",
   "waveCleared",
@@ -153,6 +160,18 @@ export const SOUND_NAMES = [
   "musicMap",
   "musicFight",
   "musicBoss",
+  // The places
+  "ambGarden",
+  "ambPond",
+  "ambSunflowers",
+  "ambAutumn",
+  "ambGreenhouse",
+  "ambCellar",
+  "ambAntnest",
+  "ambPicnic",
+  "ambForest",
+  "ambCave",
+  "ambNight",
   // The menus
   "uiClick",
   "uiChoice",
@@ -185,8 +204,8 @@ const RECORDED: Variation = { pitch: 0.05, length: 0, volume: 0.12 };
 const LOOP = { start: 0.2, end: 1.7 };
 
 /**
- * A piece of music from `src/sounds/`: a loop file of `make-loop.py` without the intro and the ending of the piece. It
- * loops from 0.2 s to 0.2 s + `length`. Music does not vary.
+ * A piece of music or the sound of a place from `src/sounds/`: a loop file of `make-loop.py` without the start and the
+ * end of the recording. It loops from 0.2 s to 0.2 s + `length`. It does not vary.
  */
 function music(name: string, length: number, volume: number): Candidates {
   return {
@@ -701,6 +720,23 @@ export const SOUNDS = {
   shieldEnd: oneTake("shieldEnd-3", 0.21, 0.9), // -38
   bossIntro: oneTake("bossIntro-1", 0.78, 2.2), // -26
   levelUnlock: oneTake("levelUnlock-1", 0.68, 1.4), // -30
+  // The rare details of the enemies and the bosses (group 3 of the list of the missing sounds).
+  frassDrop: oneTake("frassDrop-1", 0.24, 0.8), // -38
+  leafCut: oneTake("leafCut-2", 0.3, 0.7), // -40
+  beamGlance: oneTake("beamGlance-1", 0.3, 0.8), // -38
+  processionMarch: oneTake("processionMarch-2", 0.33, 1.7), // -36
+  // The quiet sound of each place (16 s of ElevenLabs, a loop of 13.5 s). It is under the music.
+  ambGarden: music("loop-ambGarden-1", 13.5, 0.5), // -42 integrated
+  ambPond: music("loop-ambPond-1", 13.5, 0.97), // -42 integrated
+  ambSunflowers: music("loop-ambSunflowers-1", 13.5, 0.28), // -42 integrated
+  ambAutumn: music("loop-ambAutumn-1", 13.5, 0.97), // -42 integrated
+  ambGreenhouse: music("loop-ambGreenhouse-1", 13.5, 0.64), // -42 integrated
+  ambCellar: music("loop-ambCellar-1", 13.5, 0.62), // -42 integrated
+  ambAntnest: music("loop-ambAntnest-1", 13.5, 0.71), // -42 integrated
+  ambPicnic: music("loop-ambPicnic-1", 13.5, 0.79), // -42 integrated
+  ambForest: music("loop-ambForest-1", 13.5, 0.55), // -42 integrated
+  ambCave: music("loop-ambCave-1", 13.5, 0.66), // -42 integrated
+  ambNight: music("loop-ambNight-1", 13.5, 0.38), // -42 integrated
 } satisfies Record<SoundName, Candidates>;
 
 /**

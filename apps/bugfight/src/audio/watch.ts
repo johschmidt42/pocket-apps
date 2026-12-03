@@ -2,6 +2,7 @@ import type { EnemyKindName } from "../content/enemies.ts";
 import type { SoundName } from "../content/sounds.ts";
 import { FEW_SPOTS } from "../content/tuning.ts";
 import type { Screen } from "../game/flow.ts";
+import { isQueenPeeking } from "../sim/antqueen.ts";
 import type { Enemy, GameState } from "../sim/state.ts";
 
 /**
@@ -42,7 +43,8 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
   stinkbug: { charging: "stinkCharge" },
   nest: { hatching: "nestHatch" },
   wasp: { buzzing: "mosquitoWarn", hunting: "waspHunt" },
-  hornet: { buzzing: "mosquitoWarn", hunting: "hornetHunt" },
+  hornet: { buzzing: "mosquitoWarn", hunting: "hornetHunt", turning: "chaferDrop" },
+  processionary: { crawling: "processionMarch" },
   weaver: SPIDER_STATES,
   argiope: SPIDER_STATES,
   mother: { lowering: "spiderLower" },
@@ -70,6 +72,8 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
 const ARRIVAL_SOUNDS: Partial<Record<EnemyKindName, SoundName>> = {
   bearer: "bearerArrive",
   spiderling: "spiderScuttle",
+  // A spider mother spins a new egg sac.
+  eggsac: "webSpin",
 };
 
 /** The swing of the twig of the big caterpillar at which a turn of its rocking creaks, in radians. */
@@ -102,6 +106,10 @@ type Seen = {
   pollen: number;
   capsules: number;
   safeTicks: number;
+  /** True while the beam glances off the mirror shell of a rose chafer. */
+  mirror: boolean;
+  /** The queens of the ants that peek in at the bottom edge. */
+  peeking: Set<number>;
 };
 
 function see(state: GameState, screen: Screen): Seen {
@@ -136,6 +144,12 @@ function see(state: GameState, screen: Screen): Seen {
     pollen: state.loot.filter((loot) => loot.kind === "pollen").length,
     capsules: state.loot.filter((loot) => loot.kind === "capsule").length,
     safeTicks: state.player.safeTicks,
+    mirror: state.beam?.mirror === true,
+    peeking: new Set(
+      state.enemies.flatMap((enemy) =>
+        enemy.kind === "antqueen" && isQueenPeeking(enemy) ? [enemy.id] : [],
+      ),
+    ),
   };
 }
 
@@ -210,6 +224,9 @@ export function createWatcher(): (state: GameState, screen: Screen) => SoundName
     if (now.pollen > before.pollen) sounds.add("lootDrop");
     if (now.capsules > before.capsules) sounds.add("capsuleAppear");
     if (before.safeTicks > 0 && now.safeTicks === 0) sounds.add("shieldEnd");
+    if (now.mirror && !before.mirror) sounds.add("beamGlance");
+    // The queen peeks in at the bottom edge before she comes back: her chitter.
+    if ([...now.peeking].some((id) => !before.peeking.has(id))) sounds.add("queenAim");
     // With few spots, Seven's heart beats: the sound plays again after its interval (see `game-sounds.ts`).
     const { spots } = state.player;
     if (spots > 0 && spots <= FEW_SPOTS && state.over === null) sounds.add("heartbeat");

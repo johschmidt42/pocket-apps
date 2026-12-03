@@ -34,6 +34,7 @@ function setup(settings: SoundSettings = DEFAULT_SOUND_SETTINGS) {
         events,
         state,
         screen: "playing",
+        scene: "garden",
         bossBlast: false,
         levelUnlocked: false,
         ended: false,
@@ -180,11 +181,12 @@ describe("the sounds of the game", () => {
       events: [],
       state,
       screen: "playing",
+      scene: "garden",
       bossBlast: false,
       levelUnlocked: false,
       ended: false,
     });
-    expect(levels()).toEqual({
+    expect(levels()).toMatchObject({
       sevenWings: 1,
       swarmWings: 0.58,
       mosquitoBuzz: 0,
@@ -199,6 +201,8 @@ describe("the sounds of the game", () => {
       musicMap: 0,
       musicFight: 1,
       musicBoss: 0,
+      ambGarden: 1,
+      ambPond: 0,
     });
     sustain.mockClear();
     state.player.gauges.spray.active = true;
@@ -213,6 +217,7 @@ describe("the sounds of the game", () => {
       events: [],
       state,
       screen: "playing",
+      scene: "garden",
       bossBlast: false,
       levelUnlocked: false,
       ended: false,
@@ -226,11 +231,17 @@ describe("the sounds of the game", () => {
       events: [],
       state,
       screen: "paused",
+      scene: "garden",
       bossBlast: false,
       levelUnlocked: false,
       ended: false,
     });
-    expect(levels()).toMatchObject({ sevenWings: 0, gasLoop: 0, musicFight: 0.35 });
+    expect(levels()).toMatchObject({
+      sevenWings: 0,
+      gasLoop: 0,
+      musicFight: 0.35,
+      ambGarden: 0.35,
+    });
     // Another choice silences the wings that played before. Without enemies, the swarm is silent.
     sustain.mockClear();
     state.enemies = [];
@@ -239,6 +250,7 @@ describe("the sounds of the game", () => {
       events: [],
       state,
       screen: "playing",
+      scene: "garden",
       bossBlast: false,
       levelUnlocked: false,
       ended: false,
@@ -256,6 +268,7 @@ describe("the sounds of the game", () => {
       events: [],
       state,
       screen: "playing",
+      scene: "garden",
       bossBlast: false,
       levelUnlocked: false,
       ended: false,
@@ -264,6 +277,7 @@ describe("the sounds of the game", () => {
       events: [],
       state,
       screen: "paused",
+      scene: "garden",
       bossBlast: false,
       levelUnlocked: false,
       ended: false,
@@ -301,6 +315,7 @@ describe("the sounds of the game", () => {
       events: [],
       state,
       screen: "playing",
+      scene: "garden",
       bossBlast: true,
       levelUnlocked: false,
       ended: false,
@@ -316,6 +331,7 @@ describe("the sounds of the game", () => {
       events: [],
       state,
       screen: "title",
+      scene: "garden",
       bossBlast: false,
       levelUnlocked: false,
       ended: false,
@@ -327,6 +343,7 @@ describe("the sounds of the game", () => {
       events: [],
       state,
       screen: "campaign",
+      scene: "garden",
       bossBlast: false,
       levelUnlocked: false,
       ended: false,
@@ -337,6 +354,7 @@ describe("the sounds of the game", () => {
       events: [],
       state,
       screen: "playing",
+      scene: "garden",
       bossBlast: false,
       levelUnlocked: false,
       ended: false,
@@ -347,6 +365,7 @@ describe("the sounds of the game", () => {
       events: [],
       state,
       screen: "playing",
+      scene: "garden",
       bossBlast: false,
       levelUnlocked: false,
       ended: false,
@@ -356,6 +375,7 @@ describe("the sounds of the game", () => {
       events: [],
       state,
       screen: "won",
+      scene: "garden",
       bossBlast: false,
       levelUnlocked: false,
       ended: false,
@@ -370,6 +390,7 @@ describe("the sounds of the game", () => {
       events: [],
       state,
       screen: "playing",
+      scene: "garden",
       bossBlast: false,
       levelUnlocked: false,
       ended: false,
@@ -383,6 +404,7 @@ describe("the sounds of the game", () => {
       events: [],
       state,
       screen: "campaign",
+      scene: "garden",
       bossBlast: false,
       levelUnlocked: true,
       ended: false,
@@ -393,6 +415,7 @@ describe("the sounds of the game", () => {
       events: [],
       state,
       screen: "campaign",
+      scene: "garden",
       bossBlast: false,
       levelUnlocked: false,
       ended: true,

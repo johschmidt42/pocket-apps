@@ -177,7 +177,12 @@ function spit(state: GameState, firefly: Firefly): void {
 }
 
 /** Moves one firefly for one tick. */
-export function moveFirefly(state: GameState, firefly: Firefly, group: FireflyGroup): void {
+export function moveFirefly(
+  state: GameState,
+  firefly: Firefly,
+  group: FireflyGroup,
+  events: SimEvent[],
+): void {
   if (firefly.state === "waiting") {
     if (firefly.stateTicks < firefly.delayTicks) return;
     setState(firefly, "entering");
@@ -227,6 +232,7 @@ export function moveFirefly(state: GameState, firefly: Firefly, group: FireflyGr
     firefly.reloadTicks === 0
   ) {
     spit(state, firefly);
+    events.push({ type: "enemy-spit", x: firefly.x, y: firefly.y });
   }
 }
 

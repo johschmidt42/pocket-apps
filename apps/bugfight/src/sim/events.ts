@@ -34,6 +34,10 @@ export type SimEvent =
   | { type: "enemy-spit"; x: number; y: number }
   /** An enemy (a carpenter ant, a soldier of the queen) starts its dive at Seven. */
   | { type: "enemy-dive"; id: number }
+  /** The big caterpillar drops a ball of frass from here (in its phase 3). */
+  | { type: "frass-drop"; x: number; y: number }
+  /** A leafcutter ant cuts a piece of a leaf here. The piece falls. */
+  | { type: "leaf-cut"; x: number; y: number }
   /** The queen of the ants drips a drop of acid from here, as she flies. */
   | { type: "acid-drip"; x: number; y: number }
   /** The last carrier of the queen of the ants is dead: she falls from here. */

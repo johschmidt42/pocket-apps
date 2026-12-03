@@ -249,3 +249,26 @@ beats once a second.
 | `shieldEnd-*`     | 0.7     | P   | 3                      | A protective shield fades away, a soft descending glassy shimmer             |
 | `bossIntro-*`     | 2.0     | B   | 1                      | A giant boss appears, an ominous deep drum hit with a rising dark swell      |
 | `levelUnlock-*`   | 1.2     | P   | 1                      | A new level unlocks on a map, a cheerful magical chime with a little fanfare |
+
+## Prompts of the rare details and of the places (2026-12-03)
+
+A: "calm natural ambience, quiet background sound, no music, no voices, seamless loop" (with `loop: true`, 16 s).
+`make-loop.py --start 0.5 --end 0.5 --fade 1.5 --length 0 --bitrate 48k` made loops of 13.5 s.
+
+| Files               | Seconds | End | Game                 | Prompt                                                                                                 |
+| ------------------- | ------- | --- | -------------------- | ------------------------------------------------------------------------------------------------------ |
+| `frassDrop-*`       | 0.6     | P   | 1                    | A soft round ball drops and lands with a small wet plop                                                |
+| `leafCut-*`         | 0.5     | P   | 2                    | Ant jaws snip off a piece of a leaf, a short crisp snip                                                |
+| `beamGlance-*`      | 0.6     | P   | 1                    | A beam of light glances off a shiny shell, a short bright glassy ping                                  |
+| `processionMarch-*` | 1.5     | P   | 2                    | A long line of caterpillars marches in, many tiny soft feet shuffle together                           |
+| `ambGarden-*`       | 16      | A   | loop-ambGarden-1     | A sunny garden in summer, soft birdsong far away, a gentle breeze in the leaves, distant bees          |
+| `ambPond-*`         | 16      | A   | loop-ambPond-1       | A quiet garden pond, soft water lapping, a frog far away, gentle dragonfly wings                       |
+| `ambSunflowers-*`   | 16      | A   | loop-ambSunflowers-1 | A warm sunflower field in summer, crickets, a soft wind through tall plants                            |
+| `ambAutumn-*`       | 16      | A   | loop-ambAutumn-1     | An autumn garden, dry leaves rustle in a soft wind, a crow far away                                    |
+| `ambGreenhouse-*`   | 16      | A   | loop-ambGreenhouse-1 | Inside a warm greenhouse, soft water drips, quiet humid air, a faint warm hum                          |
+| `ambCellar-*`       | 16      | A   | loop-ambCellar-1     | A vaulted stone cellar, quiet cool air, slow water drops echo softly                                   |
+| `ambAntnest-*`      | 16      | A   | loop-ambAntnest-1    | Inside an ant nest under the ground, soft busy scratching of many small legs, a dull earthy rumble     |
+| `ambPicnic-*`       | 16      | A   | loop-ambPicnic-1     | A summer meadow at a picnic, birds far away, a soft wind in the grass                                  |
+| `ambForest-*`       | 16      | A   | loop-ambForest-1     | The floor of a forest in the shade, soft birdsong in the trees, rustling leaves, a woodpecker far away |
+| `ambCave-*`         | 16      | A   | loop-ambCave-1       | A cave under rocks, slow water drops with a soft echo, a deep quiet hum of the earth                   |
+| `ambNight-*`        | 16      | A   | loop-ambNight-1      | A garden at night, crickets chirp, a soft wind, an owl far away                                        |

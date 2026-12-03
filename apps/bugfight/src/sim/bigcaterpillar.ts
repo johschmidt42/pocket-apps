@@ -103,8 +103,10 @@ function spit(state: GameState, boss: BigCaterpillar): void {
 }
 
 /** A ball of frass that falls slowly from its back end. */
-function dropFrass(state: GameState, boss: BigCaterpillar): void {
-  pushDrop(state, { x: boss.x, y: boss.y + BOSS.backY }, 0, -BOSS.frassSpeed, BOSS.frassRadius);
+function dropFrass(state: GameState, boss: BigCaterpillar, events: SimEvent[]): void {
+  const at = { x: boss.x, y: boss.y + BOSS.backY };
+  pushDrop(state, at, 0, -BOSS.frassSpeed, BOSS.frassRadius);
+  events.push({ type: "frass-drop", x: at.x, y: at.y });
 }
 
 /** Small caterpillars come down on their silk threads, one after the other, at places spread over the field. */
@@ -126,7 +128,7 @@ function callCaterpillars(
  * The parts of a phase that go on in each tick while it eats, spits or calls: it rocks its twig from phase 2 on, and
  * drops frass in phase 3.
  */
-function rockAndFrass(state: GameState, boss: BigCaterpillar): void {
+function rockAndFrass(state: GameState, boss: BigCaterpillar, events: SimEvent[]): void {
   const { rockSeconds, frassEverySeconds } = phaseOf(boss);
   // The time to its next call goes on while it eats and spits. The call itself waits until it eats.
   boss.callTicks = Math.max(boss.callTicks - 1, 0);
@@ -134,7 +136,7 @@ function rockAndFrass(state: GameState, boss: BigCaterpillar): void {
   if (frassEverySeconds === null) return;
   boss.frassTicks -= 1;
   if (boss.frassTicks <= 0) {
-    dropFrass(state, boss);
+    dropFrass(state, boss, events);
     boss.frassTicks = ticksOf(frassEverySeconds);
   }
 }
@@ -208,7 +210,7 @@ export function moveBigCaterpillar(
       return;
     case "eating":
       boss.y = place.y;
-      rockAndFrass(state, boss);
+      rockAndFrass(state, boss, events);
       eat(state, boss, events);
       return;
     case "calling":
@@ -218,7 +220,7 @@ export function moveBigCaterpillar(
       return;
     case "rearing":
       boss.y = place.y;
-      rockAndFrass(state, boss);
+      rockAndFrass(state, boss, events);
       if (boss.stateTicks >= ticksOf(BOSS.rearSeconds)) {
         spit(state, boss);
         setState(boss, "spitting");
@@ -226,7 +228,7 @@ export function moveBigCaterpillar(
       return;
     case "spitting":
       boss.y = place.y;
-      rockAndFrass(state, boss);
+      rockAndFrass(state, boss, events);
       if (boss.stateTicks >= ticksOf(BOSS.spitSeconds)) {
         setState(boss, "eating");
         boss.spitTicks = ticksOf(phaseOf(boss).spitEverySeconds);

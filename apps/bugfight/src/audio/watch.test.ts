@@ -165,4 +165,29 @@ describe("the watcher of the sounds", () => {
     state.over = "lost";
     expect(next()).toEqual([]);
   });
+
+  it("hears the beam glance off a rose chafer, a chain that crawls in, and a new egg sac", () => {
+    const state = createState(1, WAVES.processionaries);
+    state.beam = { mirror: false } as GameState["beam"];
+    // An egg sac that a mother spins comes into the game later. The test makes one from a mother.
+    const mother = createState(1, WAVES.mothers).enemies.find((enemy) => enemy.kind === "mother")!;
+    const sac = { ...mother, id: 999, kind: "eggsac", state: "ripening" } as unknown as Enemy;
+    const next = watching(state);
+    state.beam = { mirror: true } as GameState["beam"];
+    expect(next()).toEqual(["beamGlance"]);
+    enemyOf(state, "processionary").state = "crawling";
+    expect(next()).toEqual(["processionMarch"]);
+    state.enemies.push(sac);
+    expect(next()).toEqual(["webSpin"]);
+  });
+
+  it("hears the queen peek in at the bottom edge", () => {
+    const state = createState(1, BOSS_WAVES.antqueen);
+    const queen = enemyOf(state, "antqueen");
+    const next = watching(state);
+    queen.state = "rising";
+    queen.stateTicks = 0;
+    expect(next()).toContain("queenRise");
+    expect(next()).toEqual([]);
+  });
 });
