@@ -363,6 +363,8 @@ describe("the picture of the game", () => {
       night: 4,
       // 3 cabbage whites and 3 house flies on the dropping of a hedgehog.
       garden: 6,
+      // Speckled woods, a column of gnats, and 2 house flies on a heap of pellets: not all of them at the start.
+      forest: 4,
     };
     for (const [place, count] of Object.entries(least)) {
       const { view, scene } = createView(place as SceneName);

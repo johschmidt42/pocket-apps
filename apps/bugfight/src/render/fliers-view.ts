@@ -93,7 +93,7 @@ const BODIES: Record<Picture, number> = {
   "red-admiral": 0.04,
   bumblebee: 0.125,
   "house-fly": 0.075,
-  gnat: 0.08,
+  gnat: 0.11,
   "dragonfly-shadow": 0.08,
   "moth-shadow": 0.06,
   "butterfly-shadow": 0.045,
@@ -118,7 +118,7 @@ export const LOOKS: Record<
   "red-admiral": { size: 70, opacity: 0.85, shadow: "butterfly-shadow", shade: 0.8 },
   bumblebee: { size: 34, opacity: 0.9, shadow: "round-shadow", shade: 0.8 },
   "house-fly": { size: 22, opacity: 0.9, shadow: "round-shadow", shade: 0.7 },
-  gnat: { size: 10, opacity: 0.8, shadow: "round-shadow", shade: 0.5 },
+  gnat: { size: 12, opacity: 0.85, shadow: "round-shadow", shade: 0.5 },
 };
 
 /** How dark the shadow of a flier at the height 0 is. A higher flier casts a larger, fainter shadow. */
@@ -638,13 +638,14 @@ function paintGnat(context: CanvasRenderingContext2D, left: number): void {
   context.save();
   context.translate(left, 0);
   context.filter = "blur(2.5px)";
-  fill(context, hsl(200, 10, 78, 0.3), () => {
-    traceOval(context, { x: 82, y: 56 }, 16, 6, 0.3, 0);
-    traceOval(context, { x: 46, y: 56 }, 16, 6, -0.3, 0);
+  // The wings are very faint: a pale speck looks like a dot of dust or a grain of pollen. A gnat is a dark speck.
+  fill(context, hsl(200, 8, 66, 0.16), () => {
+    traceOval(context, { x: 84, y: 56 }, 16, 6, 0.3, 0);
+    traceOval(context, { x: 44, y: 56 }, 16, 6, -0.3, 0);
   });
-  paintLump(context, tone, { x: 64, y: 74 }, 7, 24);
-  paintLump(context, tone, { x: 64, y: 48 }, 9, 10);
-  paintLump(context, tone, { x: 64, y: 34 }, 6, 6);
+  paintLump(context, tone, { x: 64, y: 76 }, 11, 28);
+  paintLump(context, tone, { x: 64, y: 48 }, 13, 13);
+  paintLump(context, tone, { x: 64, y: 32 }, 8, 8);
   context.filter = "none";
   context.restore();
 }

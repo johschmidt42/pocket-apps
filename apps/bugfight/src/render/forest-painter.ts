@@ -1,5 +1,8 @@
 import { Color } from "three";
 import { cosmeticRandom } from "./cosmetic-random.ts";
+import { paintDung } from "./dung-painter.ts";
+import { dungPlace, dungSpot, type Dung } from "./dung-shapes.ts";
+import { butterflies, dungFlies, gnatColumn, type Fliers } from "./fliers.ts";
 import {
   BARK,
   BERRY,
@@ -55,6 +58,7 @@ import {
 import {
   away,
   between,
+  clearOf,
   blob,
   hsl,
   leaf,
@@ -91,9 +95,63 @@ const NEAR_TILE = 2800;
 /** The flecks of sun: the floor and the things on it need the same flecks. They get them from the same seed. */
 const SUN_SEED = 8123;
 const TRAIL_SEED = 8221;
+const DUNG_SEED = 8231;
+const FLIER_SEED = 8237;
 
 function flecksOf(): Fleck[] {
   return sunFlecks(cosmeticRandom(SUN_SEED), TILE);
+}
+
+/**
+ * A small heap of pellets of a deer or a rabbit, at the left side of the floor: away from the trunk, and away from the
+ * mound and the trails of the wood ants at the right side. The things and the fliers need the same place: it comes
+ * from its own seed.
+ */
+function dungOf(): Dung | null {
+  const random = cosmeticRandom(DUNG_SEED);
+  const center = dungPlace(
+    random,
+    TILE,
+    (place) => place.x < WIDTH / 2 && leavesFree(place, 200, TILE),
+  );
+  return center === null ? null : { kind: "pellets", center, angle: 0 };
+}
+
+/**
+ * The fleck of sun nearest to a side of the field (but not under the dark branches at the edge): there, a column of
+ * gnats dances.
+ */
+function gnatFleck(flecks: Fleck[]): Fleck | undefined {
+  const fromEdge = (fleck: Fleck) => Math.min(fleck.center.x, WIDTH - fleck.center.x);
+  return flecks
+    .filter((fleck) => fromEdge(fleck) >= 220 && fleck.radius >= 50)
+    .sort((one, other) => fromEdge(one) - fromEdge(other))[0];
+}
+
+/**
+ * The insects that fly over the floor: speckled woods that wander in the dappled sun (two of them chase each other), a
+ * dancing column of gnats in a fleck of sun, and two house flies on the heap of pellets. Their shadows fall on the
+ * floor.
+ */
+function fliersOf(): Fliers {
+  const random = cosmeticRandom(FLIER_SEED);
+  const dung = dungOf();
+  const fleck = gnatFleck(flecksOf());
+  return {
+    speed: FLOOR_SPEED,
+    tile: TILE,
+    light: { kind: "sun" },
+    lift: 0.12,
+    fliers: [
+      ...butterflies(random, "speckled-wood", [
+        { center: { x: 260, y: 600 }, reach: 200, pair: true },
+        { center: { x: WIDTH - 260, y: 1900 }, reach: 220, pair: false },
+        { center: { x: 300, y: 2750 }, reach: 180, pair: false },
+      ]),
+      ...(fleck === undefined ? [] : gnatColumn(random, fleck.center, 14)),
+      ...(dung === null ? [] : dungFlies(random, dung, 2)),
+    ],
+  };
 }
 
 /** The wood ants that walk on their trails from the mound and back. */
@@ -106,14 +164,16 @@ function workersOf(): Workers {
 }
 
 /**
- * Up to `count` random places on the floor that leave the trunk and the mound free, for things of the size `reach`,
+ * Up to `count` random places on the floor that leave the trunk, the mound and the heap of pellets free, for things of the size `reach`,
  * at least `inset` from the edges of the field. A place that is not free is left out: no thing lies on the trunk.
  */
 function freePlaces(random: () => number, count: number, reach: number, inset: number): Point[] {
+  const dung = dungOf();
+  const piles = dung === null ? [] : [dungSpot(dung)];
   const places: Point[] = [];
   for (let tries = 0; places.length < count && tries < count * 20; tries++) {
     const place = { x: between(random, inset, WIDTH - inset), y: random() * TILE };
-    if (leavesFree(place, reach, TILE)) places.push(place);
+    if (leavesFree(place, reach, TILE) && clearOf(place, reach, piles, TILE)) places.push(place);
   }
   return places;
 }
@@ -829,6 +889,8 @@ function paintThings(random: () => number): Painting {
       });
     }
   }
+  const dung = dungOf();
+  if (dung !== null) paintDung(sheet, random, dung);
   paintSunlight(sheet, random, flecks, 0.18, "source-atop");
   context.globalCompositeOperation = "destination-over";
   drawMoved(sheet, shadeOf(sheet, SHADE, 512, 1.5), { x: 4, y: 5 }, 0.55);
@@ -915,14 +977,14 @@ const FLOOR_SPEED = 28;
 
 /**
  * The forest floor: the needles with the flecks of sun, the trunk, the mound and the other things on it, the wood ants
- * on their trails, the branches of spruces near the camera, and large blurred leaves. The things lie on the floor:
+ * on their trails, speckled woods, gnats and flies on a heap of pellets, the branches of spruces near the camera, and large blurred leaves. The things lie on the floor:
  * they move with it, at the same speed.
  */
 export const FOREST_ART: SceneArt = {
   ground: { paint: paintFloor, speed: FLOOR_SPEED },
   plants: { paint: paintThings, speed: FLOOR_SPEED },
   workers: workersOf,
-  fliers: null,
+  fliers: fliersOf,
   near: paintNear,
   blur: paintBlur,
   haze: new Color(0.03, 0.035, 0.02),
