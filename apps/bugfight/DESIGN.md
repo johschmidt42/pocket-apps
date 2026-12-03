@@ -222,7 +222,7 @@ How the effects are built (step P5):
   - The hit that kills it holds the game for 0.25 second.
   - Then the boss dies in its full rage, with its mad face, for 1.8 seconds. Its figure shakes harder and harder, swells and flashes white, faster and faster (`bossDeath()` in `models/boss-death.ts`). Small blasts pop on its body: 4 per second at first, 22 per second at the end. The screen shakes more and more.
   - Then it bursts: a core of fire and light, a fast ring of white light, a slower ring of gold, pollen and many splinters, and the strongest shake. The game runs in slow motion.
-  - If the boss was the last enemy, the end screen comes 1.6 seconds of game time after its blast.
+  - If the boss was the last enemy, the end screen comes 1.6 seconds of game time after its blast. The game holds back the event `wave-cleared` until the blast: the cheer of Seven and the fanfare of the victory come with the blast, not with the hit that kills (the user's wish).
 
 ### The painted garden (built in version 4.0)
 

@@ -497,6 +497,11 @@ export function createGame(
   let slowSeconds = 0;
   /** The game time until the blast of a dying boss (`BOSS_DEATH`), or null. */
   let blastIn: number | null = null;
+  /**
+   * True while the game holds back the event "wave-cleared" of a boss that dies: the cheer of Seven and the fanfare
+   * come only with the blast (the user's wish).
+   */
+  let heldCleared = false;
   /** True after a won level opened a new level, until the map shows it. */
   let unlockPending = false;
   /** The game time after the win at which the game ends: later after the death of a boss. Null before the win. */
@@ -597,6 +602,7 @@ export function createGame(
     endSeconds = 0;
     slowSeconds = 0;
     blastIn = null;
+    heldCleared = false;
     wonEnd = null;
     alpha = 1;
   };
@@ -701,6 +707,11 @@ export function createGame(
           } else wonEnd = blastIn + BOSS_DEATH.afterBlastSeconds;
         }
       }
+      // The win after a boss: its cheer and its fanfare wait for the blast.
+      if (blastIn !== null && events.some((event) => event.type === "wave-cleared")) {
+        heldCleared = true;
+        events.splice(0, events.length, ...events.filter((event) => event.type !== "wave-cleared"));
+      }
       seconds = frame.seconds;
       alpha = frame.alpha;
       publishHud();
@@ -709,6 +720,8 @@ export function createGame(
         if (blastIn <= 0) {
           bossBlast = true;
           blastIn = null;
+          if (heldCleared) events.push({ type: "wave-cleared" });
+          heldCleared = false;
           // Seven can die while the boss dies, by its helpers: then the loss has no slow motion.
           if (state.over !== "lost")
             slowSeconds = SLOW_MOTION.holdSeconds + SLOW_MOTION.returnSeconds;

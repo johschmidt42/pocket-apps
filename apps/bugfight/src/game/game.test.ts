@@ -744,6 +744,31 @@ describe("the game", () => {
   });
 });
 
+describe("the death of a boss", () => {
+  it("holds back the win until the blast: the cheer of Seven and the fanfare come with it", async () => {
+    const { game, view } = setup({ bot: true, level: 10, boss: "bigcaterpillar" });
+    game.setImmortal(true);
+    game.setTimeFactor(30);
+    game.openSetup();
+    game.start();
+    await vi.waitFor(
+      () => {
+        expect(game.info().screen).toBe("won");
+      },
+      { timeout: 20000 },
+    );
+    const frames = view.update.mock.calls.map(([, moment]) => moment.events);
+    const death = frames.findIndex((events) =>
+      events.some((event) => event.type === "enemy-died" && event.kind === "bigcaterpillar"),
+    );
+    const cleared = frames.findIndex((events) =>
+      events.some((event) => event.type === "wave-cleared"),
+    );
+    expect(death).toBeGreaterThanOrEqual(0);
+    expect(cleared).toBeGreaterThan(death);
+  }, 40000);
+});
+
 describe("the campaign", () => {
   it("opens the map with the first level, in the scene of its part, and with the weapons of the campaign", async () => {
     const { game, view, state, onFrame } = setup({
