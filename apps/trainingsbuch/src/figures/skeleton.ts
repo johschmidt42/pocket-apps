@@ -114,21 +114,51 @@ export type Step = {
    * back into the hands by the end of the last step in a row with `throw`.
    */
   throw?: { x: number; y: number };
+  /**
+   * The load (a sandbag) is in the air in this step: it left the hands at `from` (its center) at
+   * the start of the first step in a row with `drop`. It flies with gravity to `to` (on the floor)
+   * and reaches it at the end of the last step of the row. `side`: it is this far out to the side
+   * (over the near shoulder), so the side view draws it in front of the head. `spin`: a bag along
+   * the way turns by these degrees in the air (a positive value turns its front end up and back).
+   * Give all these steps the same value.
+   */
+  drop?: {
+    from: { x: number; y: number };
+    to: { x: number; y: number };
+    side?: number;
+    spin?: number;
+  };
+  /** The load (a sandbag) lies at this point (its center) in this step, not in the hands. */
+  rest?: { x: number; y: number };
   legs?: Mode | Pair<Mode>;
   arms?: Mode | Pair<Mode>;
 };
 
 /**
  * How the side view draws the figure: `x` becomes `offset + scale * x`. A scale of -1 is a figure
- * that looks to -x. Between 1 and -1, the figure turns around. See `motionOf()`.
+ * that looks to -x. Between 1 and -1, the figure turns around. See `motionOf()`. `mirror`: the
+ * same for the repetition only, without the turn. A load on the floor uses it: it keeps its place
+ * while the figure turns.
  */
-export type Facing = { scale: number; offset: number };
+export type Facing = {
+  scale: number;
+  offset: number;
+  mirror?: { scale: number; offset: number };
+};
 
 /**
- * One moment of a loop. `thrown` is the center of the ball while it is in the air. `facing` is
- * there when the figure turns around in the exercise.
+ * One moment of a loop. `thrown` is the center of the ball or the load while it is in the air, or
+ * of the load on the floor (then `resting` is true). `spin`: how far a dropped load has turned in
+ * the air, in degrees. `facing` is there when the figure turns around in the exercise.
  */
-export type Frame = { joints: Joints; progress: number; thrown?: Vec; facing?: Facing };
+export type Frame = {
+  joints: Joints;
+  progress: number;
+  thrown?: Vec;
+  resting?: boolean;
+  spin?: number;
+  facing?: Facing;
+};
 
 export type Motion = {
   /** The length of one loop, in seconds. */
@@ -635,16 +665,21 @@ export function motion(start: Pose, steps: readonly Step[]): Motion {
   const secondsOf = (from: number, to: number) =>
     steps.slice(from, to).reduce((sum, step) => sum + step.seconds, 0);
 
-  /** Where a thrown ball is: `rest` seconds after the start of the step `index`, which has `throw`. */
-  const thrownBall = (index: number, rest: number): Vec | undefined => {
-    const wall = item(steps, index).throw;
-    if (wall === undefined) return undefined;
+  /** The first and the last step of the row of steps around `index` that all have `key`. */
+  const rowOf = (index: number, key: "throw" | "drop") => {
     let first = index;
     let lastStep = index;
-    while (first > 0 && item(steps, first - 1).throw !== undefined) first--;
-    while (lastStep < steps.length - 1 && item(steps, lastStep + 1).throw !== undefined) lastStep++;
-    const air = secondsOf(first, lastStep + 1);
-    const since = secondsOf(first, index) + rest;
+    while (first > 0 && item(steps, first - 1)[key] !== undefined) first--;
+    while (lastStep < steps.length - 1 && item(steps, lastStep + 1)[key] !== undefined) lastStep++;
+    return { first, lastStep, air: secondsOf(first, lastStep + 1) };
+  };
+
+  /** Where a thrown ball is: `into` seconds after the start of the step `index`, which has `throw`. */
+  const thrownBall = (index: number, into: number): Vec | undefined => {
+    const wall = item(steps, index).throw;
+    if (wall === undefined) return undefined;
+    const { first, lastStep, air } = rowOf(index, "throw");
+    const since = secondsOf(first, index) + into;
     const firstPoses = item(parts, first).poses;
     const lastPoses = item(parts, lastStep).poses;
     const from = ballCenter(item(firstPoses, 0).joints);
@@ -657,13 +692,24 @@ export function motion(start: Pose, steps: readonly Step[]): Motion {
     return vec(point.x, point.y, 0);
   };
 
+  /** Where a dropped load is: `into` seconds after the start of the step `index`, which has `drop`. */
+  const droppedLoad = (index: number, into: number): Pick<Frame, "thrown" | "spin"> | undefined => {
+    const drop = item(steps, index).drop;
+    if (drop === undefined) return undefined;
+    const { first, air } = rowOf(index, "drop");
+    const t = (secondsOf(first, index) + into) / air;
+    const point = flightHip(drop.from, drop.to, air, t);
+    return { thrown: vec(point.x, point.y, drop.side ?? 0), spin: (drop.spin ?? 0) * t };
+  };
+
   return {
     total,
     at(seconds) {
-      let rest = ((seconds % total) + total) % total;
+      // The seconds into the current step.
+      let into = ((seconds % total) + total) % total;
       for (const [index, { step, poses, table, curves }] of parts.entries()) {
-        if (rest <= step.seconds) {
-          const eased = EASES[step.ease ?? "inOut"](rest / step.seconds);
+        if (into <= step.seconds) {
+          const eased = EASES[step.ease ?? "inOut"](into / step.seconds);
           const { part, local, way } = sampleAt(table, eased);
           const values = curves && {
             lean: curves.lean(way),
@@ -671,11 +717,16 @@ export function motion(start: Pose, steps: readonly Step[]): Motion {
             shrug: curves.shrug(way),
           };
           const joints = between(item(poses, part), item(poses, part + 1), local, step, values);
-          const thrown = thrownBall(index, rest);
           const frame = { joints, progress: seconds / total };
+          if (step.rest !== undefined) {
+            return { ...frame, thrown: vec(step.rest.x, step.rest.y, 0), resting: true };
+          }
+          const load = droppedLoad(index, into);
+          if (load !== undefined) return { ...frame, ...load };
+          const thrown = thrownBall(index, into);
           return thrown === undefined ? frame : { ...frame, thrown };
         }
-        rest -= step.seconds;
+        into -= step.seconds;
       }
       return { joints: last, progress: 1 };
     },

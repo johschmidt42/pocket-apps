@@ -24,7 +24,7 @@ const OUTLINE = 1.5;
  */
 const COS_90 = Math.cos(Math.PI / 2);
 
-const project = (yaw: View["yaw"], facing: Facing | undefined) =>
+const project = (yaw: View["yaw"], facing: Pick<Facing, "scale" | "offset"> | undefined) =>
   yaw === 0
     ? (v: Vec): FlatPoint => ({
         x: facing ? facing.offset + facing.scale * v.x : v.x,
@@ -49,7 +49,17 @@ export function Figure({
   const { joints } = frame;
   const flat = project(yaw, frame.facing);
   const fromSide = yaw === 0;
-  const scene = { joints, flat, fromSide, progress: frame.progress % 1, thrown: frame.thrown };
+  const scene = {
+    joints,
+    flat,
+    // A load on the floor keeps its place while the figure turns: only the mirror of the repetition.
+    floor: project(yaw, frame.facing?.mirror ?? frame.facing),
+    fromSide,
+    progress: frame.progress % 1,
+    thrown: frame.thrown,
+    resting: frame.resting === true,
+    spin: frame.spin ?? 0,
+  };
   const parts: Part<ReactNode>[] = [
     ...equipmentParts(equipment, scene),
     ...(load === undefined ? [] : equipmentParts(load, scene)),

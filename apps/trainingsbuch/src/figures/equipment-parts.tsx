@@ -57,11 +57,17 @@ const COLOR = "var(--chart-1)";
 export type Scene = {
   joints: Joints;
   flat: (v: Vec) => FlatPoint;
+  /** The same for a load on the floor: it keeps its place while the figure turns. */
+  floor: (v: Vec) => FlatPoint;
   fromSide: boolean;
   /** How far the loop is, from 0 to 1. */
   progress: number;
-  /** The center of a thrown ball while it is in the air. */
+  /** The center of a thrown ball or load while it is in the air, or of a load on the floor. */
   thrown: Vec | undefined;
+  /** True: the load (`thrown`) lies on the floor. */
+  resting: boolean;
+  /** How far a dropped load has turned in the air, in degrees. */
+  spin: number;
 };
 
 type Parts = Part<ReactNode>[];
@@ -195,48 +201,67 @@ function medicineBall(scene: Scene): Parts {
 
 /**
  * A sandbag in a bear hug: it lies across the chest. From the side its round end with a seam, from
- * the front a long round shape with a seam where each end begins. So it reads as a roll.
+ * the front a long round shape with a seam where each end begins. So it reads as a roll. A bag
+ * `along` the way is the other way round. A thrown bag flies (`thrown`) or lies on the floor
+ * (`resting`), and a bag along the way turns in the air (`spin`).
  */
-function sandbag({ flat, fromSide, joints }: Scene): Parts {
+function sandbag(scene: Scene, along: boolean): Parts {
+  const { fromSide, joints, thrown, spin } = scene;
   const [near, far] = joints.arms;
-  const center = vec(
-    (near.end.x + far.end.x) / 2 + SANDBAG.dx,
-    (near.end.y + far.end.y) / 2 - SANDBAG.above,
-    0,
-  );
+  const center =
+    thrown ??
+    vec(
+      (near.end.x + far.end.x) / 2 + (along ? 0 : SANDBAG.dx),
+      (near.end.y + far.end.y) / 2 - SANDBAG.above,
+      0,
+    );
+  const flat = scene.resting ? scene.floor : scene.flat;
   const c = flat(center);
-  const left = flat(vec(center.x, center.y, -SANDBAG.half));
-  const right = flat(vec(center.x, center.y, SANDBAG.half));
+  const turn = (spin * Math.PI) / 180;
+  // Half the bag along its length: front and back, or from side to side.
+  const half = along
+    ? vec(Math.cos(turn) * SANDBAG.half, -Math.sin(turn) * SANDBAG.half, 0)
+    : vec(0, 0, SANDBAG.half);
+  const left = flat(vec(center.x - half.x, center.y - half.y, center.z - half.z));
+  const right = flat(vec(center.x + half.x, center.y + half.y, center.z + half.z));
   const body = bar("sandbag", c.depth - 1, left, right, SANDBAG.radius * 2);
-  const seams = fromSide
-    ? [
-        part(
-          c.depth - 0.9,
-          <circle
-            key="sandbagSeam"
-            cx={c.x}
-            cy={c.y}
-            r={SANDBAG.radius - 5}
-            fill="none"
-            stroke={BACK}
-            strokeWidth={1.5}
-          />,
-        ),
-      ]
-    : [left, right].map((end, index) =>
-        part(
-          c.depth - 0.9,
-          <line
-            key={`sandbagSeam${String(index)}`}
-            x1={end.x}
-            y1={end.y - SANDBAG.radius + 3}
-            x2={end.x}
-            y2={end.y + SANDBAG.radius - 3}
-            stroke={BACK}
-            strokeWidth={1.5}
-          />,
-        ),
-      );
+  // A seam across the bag where each end begins.
+  const seam = along
+    ? {
+        x: (-half.y / SANDBAG.half) * (SANDBAG.radius - 3),
+        y: (half.x / SANDBAG.half) * (SANDBAG.radius - 3),
+      }
+    : { x: 0, y: SANDBAG.radius - 3 };
+  const seams =
+    fromSide !== along
+      ? [
+          part(
+            c.depth - 0.9,
+            <circle
+              key="sandbagSeam"
+              cx={c.x}
+              cy={c.y}
+              r={SANDBAG.radius - 5}
+              fill="none"
+              stroke={BACK}
+              strokeWidth={1.5}
+            />,
+          ),
+        ]
+      : [left, right].map((end, index) =>
+          part(
+            c.depth - 0.9,
+            <line
+              key={`sandbagSeam${String(index)}`}
+              x1={end.x - seam.x}
+              y1={end.y - seam.y}
+              x2={end.x + seam.x}
+              y2={end.y + seam.y}
+              stroke={BACK}
+              strokeWidth={1.5}
+            />,
+          ),
+        );
   return [body, ...seams];
 }
 
@@ -1251,7 +1276,7 @@ export function equipmentParts(equipment: Equipment, scene: Scene): Parts {
     case "barbell":
       return barbell(scene, equipment.onBack === true, equipment.empty === true);
     case "sandbag":
-      return sandbag(scene);
+      return sandbag(scene, equipment.along === true);
     case "medicineball":
       return medicineBall(scene);
     case "lines":

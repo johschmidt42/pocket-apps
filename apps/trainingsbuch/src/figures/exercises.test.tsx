@@ -2,12 +2,13 @@ import type { ReactElement } from "react";
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { EXERCISE_IDS, type ExerciseId } from "../exercises.ts";
-import { equipmentParts } from "./equipment-parts.tsx";
+import { equipmentParts, type Scene } from "./equipment-parts.tsx";
 import { runOf, variantsOf } from "./exercise-motions.ts";
 import {
   dumbbellHand,
   floorDumbbellZ,
   isWide,
+  SANDBAG,
   sledAt,
   sledHitch,
   TARGET,
@@ -28,13 +29,22 @@ import { RING_PUSH_UP } from "./exercises/ring-push-up.ts";
 import { ROW } from "./exercises/row.ts";
 import { RUN_BARBELL } from "./exercises/run-barbell.ts";
 import { RUN_MEDICINE_BALL } from "./exercises/run-medicine-ball.ts";
+import { SANDBAG_OVER_SHOULDER } from "./exercises/sandbag-over-shoulder.ts";
 import { SHUTTLE_RUN } from "./exercises/shuttle-run.ts";
 import { SLED_PULL } from "./exercises/sled-pull.ts";
 import { SLED_PUSH } from "./exercises/sled-push.ts";
 import { THRUSTER } from "./exercises/thruster.ts";
 import { Figure } from "./figure.tsx";
 import { RINGS, ringAnchor, strapOf } from "./machines.ts";
-import { BELL, bellCenter, BODY, heldBell, solve, type Vec } from "./skeleton.ts";
+import { BELL, bellCenter, BODY, heldBell, solve, vec, type Vec } from "./skeleton.ts";
+
+/** A scene for `equipmentParts()` with no load on the floor: the floor uses the same projection. */
+const sceneOf = (scene: Omit<Scene, "floor" | "resting" | "spin">): Scene => ({
+  ...scene,
+  floor: scene.flat,
+  resting: false,
+  spin: 0,
+});
 
 const distance = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 
@@ -80,8 +90,8 @@ const ALL: [string, Exercise][] = [
 ];
 
 describe("the exercises", () => {
-  it("are all 143 animations of the prototype", () => {
-    expect(ALL).toHaveLength(143);
+  it("are all 145 animations of the prototype", () => {
+    expect(ALL).toHaveLength(145);
   });
 
   it("draws the bar of the back squat behind the body in the front view", () => {
@@ -94,7 +104,7 @@ describe("the exercises", () => {
       thrown: undefined,
     };
     const deepest = (equipment: Equipment) =>
-      Math.max(...equipmentParts(equipment, scene).map((part) => part.depth));
+      Math.max(...equipmentParts(equipment, sceneOf(scene)).map((part) => part.depth));
     expect(deepest(BACK_SQUAT.equipment)).toBeLessThan(joints.hip.x);
     expect(deepest({ kind: "barbell" })).toBeGreaterThan(joints.hip.x);
   });
@@ -108,7 +118,7 @@ describe("the exercises", () => {
       progress: 0,
       thrown: undefined,
     };
-    const [part] = equipmentParts({ kind: "box", x: 224, width: 46, height: 50 }, scene);
+    const [part] = equipmentParts({ kind: "box", x: 224, width: 46, height: 50 }, sceneOf(scene));
     expect((part?.node as ReactElement<{ x: number; width: number }>).props).toMatchObject({
       x: 224,
       width: 46,
@@ -154,7 +164,7 @@ describe("the exercises", () => {
       progress: 0,
       thrown: undefined,
     };
-    const rings = equipmentParts(RING_PUSH_UP.equipment, scene).filter(
+    const rings = equipmentParts(RING_PUSH_UP.equipment, sceneOf(scene)).filter(
       (part) => part.id === undefined,
     );
     expect(rings.map((part) => part.over)).toEqual([["forearm0"], ["forearm1"]]);
@@ -183,7 +193,7 @@ describe("the exercises", () => {
         progress: 0,
         thrown: undefined,
       };
-      return equipmentParts(exercise.equipment, scene).length;
+      return equipmentParts(exercise.equipment, sceneOf(scene)).length;
     };
     expect(parts(KETTLEBELL_THRUSTER)).toBe(4);
     expect(parts(KETTLEBELL_THRUSTER_SINGLE_ARM)).toBe(2);
@@ -211,8 +221,8 @@ describe("the exercises", () => {
         progress: 0,
         thrown: undefined,
       };
-      const empty = equipmentParts(RUN_BARBELL.equipment, scene);
-      const loaded = equipmentParts({ kind: "barbell", onBack: true }, scene);
+      const empty = equipmentParts(RUN_BARBELL.equipment, sceneOf(scene));
+      const loaded = equipmentParts({ kind: "barbell", onBack: true }, sceneOf(scene));
       expect(empty.length).toBeLessThan(loaded.length);
     },
   );
@@ -226,7 +236,7 @@ describe("the exercises", () => {
       progress: 0,
       thrown: undefined,
     };
-    const parts = equipmentParts(RUN_MEDICINE_BALL.equipment, scene);
+    const parts = equipmentParts(RUN_MEDICINE_BALL.equipment, sceneOf(scene));
     expect(parts).toHaveLength(1);
     const ball = parts[0]?.node as ReactElement<{ cy: number }>;
     const hands = (joints.arms[0].end.y + joints.arms[1].end.y) / 2;
@@ -243,7 +253,7 @@ describe("the exercises", () => {
         progress: 0,
         thrown: undefined,
       };
-      expect(equipmentParts(SHUTTLE_RUN.equipment, scene)).toHaveLength(2);
+      expect(equipmentParts(SHUTTLE_RUN.equipment, sceneOf(scene))).toHaveLength(2);
     },
   );
 
@@ -271,7 +281,7 @@ describe("the exercises", () => {
       progress: 0,
       thrown: undefined,
     };
-    expect(equipmentParts(BURPEE_TO_TARGET.equipment, scene)).toHaveLength(count);
+    expect(equipmentParts(BURPEE_TO_TARGET.equipment, sceneOf(scene))).toHaveLength(count);
   });
 
   it.each([
@@ -285,7 +295,7 @@ describe("the exercises", () => {
       progress: 0,
       thrown: undefined,
     };
-    expect(equipmentParts(SLED_PUSH.equipment, scene)).toHaveLength(count);
+    expect(equipmentParts(SLED_PUSH.equipment, sceneOf(scene))).toHaveLength(count);
   });
 
   it.each([
@@ -302,9 +312,79 @@ describe("the exercises", () => {
         progress,
         thrown: undefined,
       };
-      expect(equipmentParts(SLED_PULL.equipment, scene)).toHaveLength(count);
+      expect(equipmentParts(SLED_PULL.equipment, sceneOf(scene))).toHaveLength(count);
     },
   );
+
+  describe("the sandbag over the shoulder", () => {
+    const run = runOf(SANDBAG_OVER_SHOULDER);
+    const steps = SANDBAG_OVER_SHOULDER.steps;
+    const startOf = (index: number) => steps.slice(0, index).reduce((sum, s) => sum + s.seconds, 0);
+    /** The middle of the bag in the hands. */
+    const held = (seconds: number) => {
+      const [near, far] = run.at(seconds).joints.arms;
+      return { x: (near.end.x + far.end.x) / 2, y: (near.end.y + far.end.y) / 2 - SANDBAG.above };
+    };
+    /** Where the side view draws the bag on the floor. */
+    const drawnOnFloor = (seconds: number) => {
+      const frame = run.at(seconds);
+      expect(frame.resting).toBe(true);
+      const mirror = frame.facing!.mirror!;
+      return mirror.offset + mirror.scale * frame.thrown!.x;
+    };
+
+    it("takes the bag from the floor into the hands with no jump", () => {
+      const lift = startOf(steps.findIndex((step) => step.rest === undefined));
+      const onFloor = run.at(lift - 1e-6).thrown!;
+      expect(held(lift + 1e-6).x).toBeCloseTo(onFloor.x, 0);
+      expect(held(lift + 1e-6).y).toBeCloseTo(onFloor.y, 0);
+    });
+
+    it("lets the bag fly from the hands and turn in the air", () => {
+      const index = steps.findIndex((step) => step.drop !== undefined);
+      const release = startOf(index);
+      const drop = steps[index]!.drop!;
+      expect(held(release - 1e-6).x).toBeCloseTo(drop.from.x, 0);
+      expect(held(release - 1e-6).y).toBeCloseTo(drop.from.y, 0);
+      const flying = run.at(release + 0.2);
+      expect(flying.resting).toBeUndefined();
+      expect(flying.spin).toBeGreaterThan(0);
+    });
+
+    it("keeps the bag on its spot while the figure turns, and finds it there in the next repetition", () => {
+      const once = run.total / 2;
+      const turn = steps.at(-1)!.seconds;
+      const landed = drawnOnFloor(once - turn - 0.05);
+      for (const part of [0, 0.25, 0.5, 0.75, 0.99]) {
+        expect(drawnOnFloor(once - turn + part * turn)).toBeCloseTo(landed, 6);
+      }
+      expect(drawnOnFloor(once + 0.05)).toBeCloseTo(landed, 6);
+    });
+
+    it.each([
+      [true, 3],
+      [false, 2],
+    ] as const)(
+      "draws the bag along the way (from the side: %s) in %i parts",
+      (fromSide, count) => {
+        const scene = {
+          joints: run.at(0).joints,
+          flat: fromSide
+            ? (v: Vec) => ({ x: v.x, y: v.y, depth: v.z })
+            : (v: Vec) => ({ x: -v.z, y: v.y, depth: v.x }),
+          fromSide,
+          progress: 0,
+          thrown: vec(100, 190),
+        };
+        const parts = equipmentParts(SANDBAG_OVER_SHOULDER.equipment, {
+          ...sceneOf(scene),
+          resting: true,
+          spin: 30,
+        });
+        expect(parts).toHaveLength(count);
+      },
+    );
+  });
 
   it("grabs the tight rope of the sled pull where it is, with each hand", () => {
     const equipment = SLED_PULL.equipment;
@@ -338,7 +418,7 @@ describe("the exercises", () => {
       progress: 0,
       thrown: undefined,
     };
-    expect(equipmentParts(GHD_SIT_UP.equipment, scene)).toHaveLength(count);
+    expect(equipmentParts(GHD_SIT_UP.equipment, sceneOf(scene))).toHaveLength(count);
   });
 
   it("puts the foot plate of the GHD behind the pad for the back extension", () => {
@@ -351,7 +431,7 @@ describe("the exercises", () => {
         progress: 0,
         thrown: undefined,
       };
-      const plate = equipmentParts(exercise.equipment, scene).find(
+      const plate = equipmentParts(exercise.equipment, sceneOf(scene)).find(
         (part) => (part.node as ReactElement).key === "ghdPlate",
       );
       const pad = exercise.equipment.kind === "ghd" ? exercise.equipment.x : Number.NaN;

@@ -3,6 +3,15 @@
 Short records of why we chose a tool or a pattern. Newest first.
 Read the related entry before you change a decision. Add an entry for each new decision.
 
+## 2026-12-03: A load that leaves the hands (trainingsbuch)
+
+- **Context:** In the sandbag over the shoulder, the bag lies on the floor, goes into the hands, flies over the shoulder and lands behind the figure. Then the figure turns around to it. Until now, a load was always in the hands, or it was a ball that flew back into them (wall ball). The user rejected the first version. The technique from the web (Onnit, Rob Kearney) says: the bag lies along the way between the feet, the lift goes through the lap, and the bag lands a step behind the figure.
+- **Decision:** A step can say where the load is when the hands do not hold it. `rest` is a point on the floor. `drop` is a flight with gravity from the hands to the floor: `side` puts the bag over the near shoulder (the side view draws it in front of the head), and `spin` turns a long bag in the air. The frame carries the point (`thrown`), `resting` and `spin`. The pose of the hands must meet the bag where `rest` ends and where `drop` begins: a test checks both.
+- **Decision:** `Facing` has `mirror`: the mirror of the repetition without the turn. A load on the floor uses it, so it keeps its place while the figure turns. The steps of the repetition put the landing spot at the mirror of the start spot. Thus the next repetition finds the bag between the feet.
+- **Decision:** The sandbag has the option `along`: it lies from front to back, and the hands hold it at its middle. The bear hug keeps the bag across the chest.
+- **Rejected:** A second piece of equipment for the bag on the floor (two drawings of one bag, and a switch between them). Fixed spots in the world, as for a box (the bag moves between the repetitions).
+- **Consequence:** trainingsbuch 6.3 with Single-Unders and Sandbag over Shoulder. The data file does not change.
+
 ## 2026-12-02: A game saves in the data folder, but plays without it (bugfight, core)
 
 - **Context:** `bugfight` becomes a stateful app: it keeps the setup of the last game (the round, the location, the weapons, the color of Seven) and records, and later the progress of the campaign. A normal stateful app shows "Wo sollen deine Daten liegen?" before its content. A game must start at once. The optional folder of the launcher (`folderOptional`) shows a card above the app: above the field, it makes the field of the game smaller until the person picks a storage.
