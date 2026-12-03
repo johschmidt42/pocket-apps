@@ -457,6 +457,18 @@ range). The thunder is as the takes of end P (3.5 s, three takes; the game picks
 | `musicRain-*` | 60      | —   | `loop-musicRain-1` | Calm gentle music for a rain shower in a hand-drawn cartoon game about a brave little ladybug in a garden, soft piano and light pizzicato strings like falling drops, a warm cello, soft celesta, a little mysterious but cozy, slow steady tempo, quiet, instrumental, no vocals |
 | `thunder-*`   | 3.5     | P   | 1…3                | A clap of thunder in a summer storm, a sharp crack and a long deep rolling rumble that fades, no rain                                                                                                                                                                             |
 
+## Prompts of the fliers of the scenery (2026-12-03)
+
+The dragonflies over the pond and the moths at the lantern at night are scenery: the sim does not know them. Each scene
+with fliers has a quiet loop (`make-loop.py --length 5.4`), 3 dB under the sound of the place. The game uses the take
+without a whine: `f0.py` found 40 Hz in `dragonflyWings-1` (the real wingbeat of a dragonfly is about 30 to 50 Hz) and a
+strong tone at 800 Hz in the other two. `mothFlutter-3` has almost no tone, as a soft flutter.
+
+| Files              | Seconds | Style | Game                    | Prompt                                                                                                                             |
+| ------------------ | ------- | ----- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `dragonflyWings-*` | 6.0     | loop  | `loop-dragonflyWings-1` | A few dragonflies hover and dart low over a pond, a dry papery whirring of big wings in short bursts with quiet pauses, continuous |
+| `mothFlutter-*`    | 6.0     | loop  | `loop-mothFlutter-3`    | A few moths flutter around a lamp at night, a soft dusty fluttering of wings with tiny taps against the glass, continuous          |
+
 ## The wingbeat of the insects (2026-12-03)
 
 The frequency of the wingbeat is the tone of the buzz of an insect. Values from the research:

@@ -213,6 +213,7 @@ describe("the sounds of the game", () => {
       musicBoss: 0,
       ambGarden: 1,
       ambPond: 0,
+      dragonflyWings: 0,
     });
     sustain.mockClear();
     state.player.gauges.spray.active = true;
@@ -359,7 +360,6 @@ describe("the sounds of the game", () => {
       ended: false,
     });
     expect(levels()).toMatchObject({ musicMenu: 0, musicMap: 1 });
-    // Each place has its own music in the fight.
     frame({
       events: [],
       state,
@@ -369,7 +369,14 @@ describe("the sounds of the game", () => {
       levelUnlocked: false,
       ended: false,
     });
-    expect(levels()).toMatchObject({ musicMap: 0, musicFight: 0, musicPond: 1 });
+    // Each place has its own music in the fight, and the dragonflies whir over the pond.
+    expect(levels()).toMatchObject({
+      musicMap: 0,
+      musicFight: 0,
+      musicPond: 1,
+      dragonflyWings: 1,
+      mothFlutter: 0,
+    });
     state.enemies.push(...createState(1, BOSS_WAVES.antqueen).enemies);
     frame({
       events: [],

@@ -194,6 +194,8 @@ export const SOUND_NAMES = [
   "ambCave",
   "ambNight",
   "ambRain",
+  "dragonflyWings",
+  "mothFlutter",
   // The menus
   "uiClick",
   "uiChoice",
@@ -835,6 +837,10 @@ export const SOUNDS = {
     a: loopFile("loop-ambRain-1", 13.5, 0.34),
     b: loopFile("loop-ambRain-2", 13.5, 0.26),
   }, // -40 integrated: the rain is a little louder than the birds of the garden
+  // The fliers of the scenery: the dragonflies over the pond (about 40 Hz, as their real wingbeat) and the moths at the
+  // lantern at night. 3 dB under the sound of the place.
+  dragonflyWings: place("loop-dragonflyWings-1", 5.4, 0.25), // -45 integrated
+  mothFlutter: place("loop-mothFlutter-3", 5.4, 0.25), // -45 integrated
   // The last two details: the wasps that get angry when their nest breaks, and the recoil of a bombardier beetle.
   waspsAngry: oneTake("waspsAngry-2", 0.35, 1.4), // -33
   // The shower of rain: the patter while it rains (three loops of 2.4 s), and the splash of a big raindrop that bursts.
