@@ -2,6 +2,7 @@ import { cn } from "@pocket-apps/ui/lib/utils";
 import { SHELL_COLORS, type SevenColor } from "../content/seven-colors.ts";
 import { PLAYER } from "../content/tuning.ts";
 import { useTexts } from "./texts.ts";
+import { FEW_SPOTS } from "../content/tuning.ts";
 
 /**
  * The places of the 7 spots on the small ladybug, in the order in which Seven loses them:
@@ -16,8 +17,6 @@ const SPOTS: [number, number][] = [
   [30, 45],
   [50, 37],
 ];
-/** With this number of spots or fewer, the badge warns the player. */
-const FEW_SPOTS = 2;
 
 /**
  * The lives of Seven as a small picture of himself, seen from above: a ladybug with pilot goggles.

@@ -1,5 +1,6 @@
 import type { EnemyKindName } from "../content/enemies.ts";
 import type { SoundName } from "../content/sounds.ts";
+import { FEW_SPOTS } from "../content/tuning.ts";
 import type { Screen } from "../game/flow.ts";
 import type { Enemy, GameState } from "../sim/state.ts";
 
@@ -45,8 +46,14 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
   weaver: SPIDER_STATES,
   argiope: SPIDER_STATES,
   mother: { lowering: "spiderLower" },
-  bigcaterpillar: { eating: "bossEat", rearing: "bossRear", spitting: "bossSpit" },
+  bigcaterpillar: {
+    entering: "bossIntro",
+    eating: "bossEat",
+    rearing: "bossRear",
+    spitting: "bossSpit",
+  },
   antqueen: {
+    entering: "bossIntro",
     flying: "queenFly",
     bending: "queenBend",
     spraying: "acidSpray",
@@ -91,6 +98,10 @@ type Seen = {
   weapon: string;
   stink: number;
   breakTicks: number;
+  /** The pollen and the capsules that fall or lie on the field. */
+  pollen: number;
+  capsules: number;
+  safeTicks: number;
 };
 
 function see(state: GameState, screen: Screen): Seen {
@@ -122,6 +133,9 @@ function see(state: GameState, screen: Screen): Seen {
     weapon: state.player.weapon,
     stink: state.player.stink,
     breakTicks: state.round.breakTicks,
+    pollen: state.loot.filter((loot) => loot.kind === "pollen").length,
+    capsules: state.loot.filter((loot) => loot.kind === "capsule").length,
+    safeTicks: state.player.safeTicks,
   };
 }
 
@@ -160,6 +174,8 @@ export function createWatcher(): (state: GameState, screen: Screen) => SoundName
     }
     if (before.screen === "playing" && screen === "paused") sounds.add("uiPause");
     if (before.screen === "paused" && screen === "playing") sounds.add("uiResume");
+    // After a won level of the campaign, the map opens with the next level.
+    if (before.screen === "won" && screen === "campaign") sounds.add("levelUnlock");
     // A new game starts its ticks again: its first picture has no sounds.
     if (state.tick < before.tick || screen !== "playing") return [...sounds];
 
@@ -193,6 +209,12 @@ export function createWatcher(): (state: GameState, screen: Screen) => SoundName
     if (now.weapon !== before.weapon) sounds.add("weaponSwitch");
     if (now.stink > before.stink) sounds.add("sevenGag");
     if (before.breakTicks > 0 && now.breakTicks === 0) sounds.add("waveStart");
+    if (now.pollen > before.pollen) sounds.add("lootDrop");
+    if (now.capsules > before.capsules) sounds.add("capsuleAppear");
+    if (before.safeTicks > 0 && now.safeTicks === 0) sounds.add("shieldEnd");
+    // With few spots, Seven's heart beats: the sound plays again after its interval (see `game-sounds.ts`).
+    const { spots } = state.player;
+    if (spots > 0 && spots <= FEW_SPOTS && state.over === null) sounds.add("heartbeat");
     return [...sounds];
   };
 }

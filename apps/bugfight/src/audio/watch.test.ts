@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { FEW_SPOTS } from "../content/tuning.ts";
 import { BOSS_WAVES, WAVES } from "../content/waves.ts";
 import { createState, type Enemy, type GameState } from "../sim/state.ts";
 import { createWatcher } from "./watch.ts";
@@ -143,5 +144,33 @@ describe("the watcher of the sounds", () => {
     state.tick = -2;
     enemyOf(state, "beetle").state = "warning";
     expect(next()).toEqual([]);
+  });
+
+  it("hears loot that drops, a shield that ends, a boss that comes, and a heart with few spots", () => {
+    const state = createState(1, BOSS_WAVES.bigcaterpillar);
+    state.player.safeTicks = 2;
+    const next = watching(state);
+    state.loot.push({ kind: "pollen" } as GameState["loot"][number]);
+    expect(next()).toEqual(["lootDrop"]);
+    state.loot.push({ kind: "capsule" } as GameState["loot"][number]);
+    expect(next()).toEqual(["capsuleAppear"]);
+    state.player.safeTicks = 0;
+    expect(next()).toEqual(["shieldEnd"]);
+    enemyOf(state, "bigcaterpillar").state = "entering";
+    expect(next()).toEqual(["bossIntro"]);
+    state.player.spots = FEW_SPOTS;
+    expect(next()).toEqual(["heartbeat"]);
+    expect(next()).toEqual(["heartbeat"]);
+    // After the end of the game, the heart is silent.
+    state.over = "lost";
+    expect(next()).toEqual([]);
+  });
+
+  it("hears the next level when the map opens after a won level", () => {
+    const state = createState(1, WAVES.ants);
+    const watch = createWatcher();
+    watch(state, "won");
+    expect(watch(state, "campaign")).toEqual(["levelUnlock"]);
+    expect(watch(state, "campaign")).toEqual([]);
   });
 });

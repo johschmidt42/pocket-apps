@@ -219,3 +219,33 @@ end of a boss. E: "epic cinematic video game sound effect, huge and powerful, cl
 | `victoryRiffFast-*` | 2.5     | J   | 3 (in the riffs at random)               | A short triumphant electric guitar riff, a fast rock lick that ends on a big power chord                                            |
 | `bossDying-*`       | 2.0     | B   | 1, 2, 3                                  | A giant monster is about to explode, small explosions pop faster and faster on its body and a deep rumble rises, the tension builds |
 | `bossBlastEpic-*`   | 4.0     | E   | 1, 2, 3                                  | An epic cinematic explosion, a massive deep boom with a powerful shockwave and a long rumbling tail                                 |
+
+## Music (2026-12-03)
+
+ElevenLabs Music (`POST /v1/music`, 60 s, `music_length_ms: 60000`) made two takes of each piece. Music has its own
+quota in the plan (33 minutes a month); it does not use the credits of the sound effects. The game uses the take with
+the smaller loudness range (ebur128 LRA): it is steadier under the sounds. `make-loop.py --start 4 --end 6 --fade 2
+--length 0 --bitrate 64k` cuts the intro and the ending, crossfades the end into the start over 2 s, and writes mono MP3
+at 64 kbit/s (about 380 KB for 48 s).
+
+| Files          | Takes | Game                | Prompt                                                                                                                                                                                                                                                         |
+| -------------- | ----- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `musicMenu-*`  | 2     | `loop-musicMenu-2`  | Whimsical playful orchestral folk music for the title menu of a hand-drawn cartoon game about a brave little ladybug in a garden, light pizzicato strings, woodwinds, celesta and soft percussion, cheerful and curious, steady tempo, instrumental, no vocals |
+| `musicMap-*`   | 2     | `loop-musicMap-2`   | Gentle adventurous map music for a hand-drawn cartoon game, ukulele, flutes and soft marimba, a sense of a happy journey through a garden, light and warm, steady tempo, instrumental, no vocals                                                               |
+| `musicFight-*` | 2     | `loop-musicFight-2` | Energetic upbeat action music for a hand-drawn cartoon shoot em up with insects, fast playful drums, bouncy bass, plucky strings, quirky woodwinds and short brass stabs, fun and driving, not dark, steady tempo, instrumental, no vocals                     |
+| `musicBoss-*`  | 2     | `loop-musicBoss-2`  | Epic boss battle music for a hand-drawn cartoon game, driving drums, dramatic brass, fast strings and a choir-like synth pad, tense and heroic but playful, steady tempo, instrumental, no vocals                                                              |
+
+## Prompts of the feedback of the game (2026-12-03)
+
+The heartbeat in the game is code, not a recording: a loop of a heartbeat stumbles at its seam. The game plays the two
+beats once a second.
+
+| Files             | Seconds | End | Game                   | Prompt                                                                       |
+| ----------------- | ------- | --- | ---------------------- | ---------------------------------------------------------------------------- |
+| `heartbeat-*`     | 3.0     | L   | (code: two sine beats) | A soft slow heartbeat, a low warm thump thump, calm but tense, continuous    |
+| `lootDrop-*`      | 0.5     | P   | 1                      | Small glowing pollen grains pop out and fall, a soft tiny sparkly plink      |
+| `capsuleAppear-*` | 0.8     | P   | 1                      | A power-up capsule appears, a short bright magical shimmer pop               |
+| `rocketWhistle-*` | 3.0     | L   | loop-rocketWhistle-1   | A small chestnut rocket flies through the air, a continuous whistling whoosh |
+| `shieldEnd-*`     | 0.7     | P   | 3                      | A protective shield fades away, a soft descending glassy shimmer             |
+| `bossIntro-*`     | 2.0     | B   | 1                      | A giant boss appears, an ominous deep drum hit with a rising dark swell      |
+| `levelUnlock-*`   | 1.2     | P   | 1                      | A new level unlocks on a map, a cheerful magical chime with a little fanfare |

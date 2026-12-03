@@ -24,7 +24,7 @@ function file(name: string): string {
   return data;
 }
 
-/** The sounds in the order of the sound lab: Seven and the weapons, the enemies, the bosses, the world, the menus. */
+/** The sounds in the order of the sound lab: Seven and the weapons, the enemies, the bosses, the world, the music, the menus. */
 export const SOUND_NAMES = [
   // Seven and the weapons
   "spit",
@@ -42,11 +42,16 @@ export const SOUND_NAMES = [
   "blast",
   "silkBurst",
   "silkWrap",
+  "rocketWhistle",
   "sevenWings",
   "pollen",
   "capsule",
+  "lootDrop",
+  "capsuleAppear",
   "sevenHit",
   "sevenGag",
+  "heartbeat",
+  "shieldEnd",
   "sevenDied",
   // Hits and deaths
   "hit",
@@ -109,6 +114,7 @@ export const SOUND_NAMES = [
   "spiderClimb",
   "spiderSwing",
   // The bosses
+  "bossIntro",
   "bossRoar",
   "bossRage",
   "bossCall",
@@ -141,6 +147,12 @@ export const SOUND_NAMES = [
   "waveStart",
   "waveDone",
   "waveCleared",
+  "levelUnlock",
+  // The music
+  "musicMenu",
+  "musicMap",
+  "musicFight",
+  "musicBoss",
   // The menus
   "uiClick",
   "uiChoice",
@@ -171,6 +183,30 @@ const RECORDED: Variation = { pitch: 0.05, length: 0, volume: 0.12 };
  * before and after it (see `sound-library/README.md`).
  */
 const LOOP = { start: 0.2, end: 1.7 };
+
+/**
+ * A piece of music from `src/sounds/`: a loop file of `make-loop.py` without the intro and the ending of the piece. It
+ * loops from 0.2 s to 0.2 s + `length`. Music does not vary.
+ */
+function music(name: string, length: number, volume: number): Candidates {
+  return {
+    a: {
+      layers: [
+        {
+          kind: "clip",
+          data: file(name),
+          start: 0,
+          gain: 1,
+          rate: 1,
+          loop: { start: LOOP.start, end: LOOP.start + length },
+        },
+      ],
+      volume,
+      variation: { pitch: 0, length: 0, volume: 0 },
+      gap: length,
+    },
+  };
+}
 
 /** A sound that is one recording from `src/sounds/`. A loop file loops from `LOOP.start` to `LOOP.end`. */
 function recording(name: string, volume: number, gap: number): Sound {
@@ -351,6 +387,49 @@ const POWER_THUMP: Sound = {
   volume: 1.6,
   variation: OFTEN,
   gap: SHOT_GAP,
+};
+
+/** The heart of Seven with few spots: two soft, deep beats, "lub-dub". The game plays it once a second. */
+const HEARTBEAT: Sound = {
+  layers: [
+    {
+      kind: "tone",
+      wave: "sine",
+      from: 70,
+      to: 45,
+      glide: 0.08,
+      start: 0,
+      attack: 0.004,
+      decay: 0.14,
+      gain: 0.8,
+    },
+    {
+      kind: "noise",
+      color: "brown",
+      filter: "lowpass",
+      from: 200,
+      to: 120,
+      q: 0.7,
+      start: 0,
+      attack: 0.004,
+      decay: 0.08,
+      gain: 0.3,
+    },
+    {
+      kind: "tone",
+      wave: "sine",
+      from: 65,
+      to: 42,
+      glide: 0.08,
+      start: 0.2,
+      attack: 0.004,
+      decay: 0.12,
+      gain: 0.55,
+    },
+  ],
+  volume: 0.73,
+  variation: { pitch: 0.02, length: 0.03, volume: 0.05 },
+  gap: 1,
 };
 
 /** The hit from code, "Dopp": a soft drum on the shell. */
@@ -594,6 +673,20 @@ export const SOUNDS = {
     a: recording("loop-spiderlingPatterSoft-2", 2.4, 3.1),
     b: recording("loop-spiderlingPatterSoft-1", 3.3, 3.1),
   }, // -35 with many spiderlings, a loop
+  // The music (ElevenLabs Music, 60 s for each piece, the take with the smaller loudness range; the other take is in the
+  // library). It loops without its intro and its ending.
+  musicMenu: music("loop-musicMenu-2", 48.082, 0.49), // -34 integrated (the whole piece, not its loudest moment)
+  musicMap: music("loop-musicMap-2", 48.082, 0.21), // -34 integrated (the whole piece, not its loudest moment)
+  musicFight: music("loop-musicFight-2", 48.029, 0.15), // -34 integrated (the whole piece, not its loudest moment)
+  musicBoss: music("loop-musicBoss-2", 48.082, 0.2), // -32 integrated (the whole piece, not its loudest moment)
+  // The feedback of the game (group 2 of the list of the missing sounds).
+  heartbeat: { a: HEARTBEAT }, // -36
+  lootDrop: oneTake("lootDrop-1", 0.14, 0.6), // -42
+  capsuleAppear: oneTake("capsuleAppear-1", 0.43, 1), // -34
+  rocketWhistle: oneTake("loop-rocketWhistle-1", 1.55, 3.2), // -36, a loop
+  shieldEnd: oneTake("shieldEnd-3", 0.21, 0.9), // -38
+  bossIntro: oneTake("bossIntro-1", 0.78, 2.2), // -26
+  levelUnlock: oneTake("levelUnlock-1", 0.68, 1.4), // -30
 } satisfies Record<SoundName, Candidates>;
 
 /**

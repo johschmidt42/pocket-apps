@@ -20,10 +20,20 @@ export type SoundPlayer = {
   play: (sound: Sound, options: { times: number; varied: boolean }) => void;
   /**
    * Keeps a lasting sound (its clips in a loop) at a level from 0 (silent) to 1 (its full volume). Call it in each
-   * picture: a new level fades in. A sound at level 0 that never played makes no audio at all.
+   * picture: a new level fades in, in about `fade` seconds (music fades slower than wings). A sound at level 0 that
+   * never played makes no audio at all. Before the first action of the user on the page, nothing plays: the browser
+   * would refuse the audio.
    */
-  sustain: (sound: Sound, level: number) => void;
+  sustain: (sound: Sound, level: number, fade?: number) => void;
 };
+
+/**
+ * True after the first action of the user on the page (a click, a key). A browser without `userActivation` (jsdom, an
+ * old browser) counts as active: there the first play waits for its click anyway.
+ */
+function activated(): boolean {
+  return !("userActivation" in navigator) || navigator.userActivation.hasBeenActive;
+}
 
 /** The player of the browser. It makes its `AudioContext` at the first play, in the click of the user. */
 export function webAudioPlayer(random: () => number = Math.random): SoundPlayer {
@@ -61,13 +71,15 @@ export function webAudioPlayer(random: () => number = Math.random): SoundPlayer 
       // stays silent: the game goes on without the sound.
       loadClips(ready, sound).then(playNow, () => undefined);
     },
-    sustain(sound, level) {
+    sustain(sound, level, fade = FADE) {
       const playing = lasting.get(sound);
       if (playing?.level === level || (playing === undefined && level <= 0)) return;
+      // The menu music asks before a click. Without an action of the user, the browser keeps the audio silent.
+      if (playing === undefined && !activated()) return;
       const { clock, ready } = start();
       if (playing !== undefined) {
         playing.level = level;
-        playing.gain.gain.setTargetAtTime(level, clock.currentTime, FADE);
+        playing.gain.gain.setTargetAtTime(level, clock.currentTime, fade);
         return;
       }
       if (!hasClips(ready, sound)) {
@@ -84,7 +96,7 @@ export function webAudioPlayer(random: () => number = Math.random): SoundPlayer 
       gain.gain.value = 0;
       gain.connect(ready.input);
       loopSound(ready, sound, gain);
-      gain.gain.setTargetAtTime(level, clock.currentTime, FADE);
+      gain.gain.setTargetAtTime(level, clock.currentTime, fade);
       lasting.set(sound, { gain, level });
     },
   };

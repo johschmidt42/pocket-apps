@@ -163,4 +163,19 @@ describe("the player of the browser", () => {
     player.sustain(wings, 1);
     expect(context.sources).toHaveLength(0);
   });
+
+  it("waits with a lasting sound for the first action of the user on the page", () => {
+    const { made } = stubAudio();
+    vi.stubGlobal("navigator", { userActivation: { hasBeenActive: false } });
+    const player = webAudioPlayer(() => 0.5);
+    const music: Sound = {
+      ...SOUND,
+      layers: [{ kind: "clip", data: "data:audio/mpeg;base64,AQID", start: 0, gain: 1, rate: 1 }],
+    };
+    player.sustain(music, 1, 0.8);
+    expect(made).not.toHaveBeenCalled();
+    vi.stubGlobal("navigator", { userActivation: { hasBeenActive: true } });
+    player.sustain(music, 1, 0.8);
+    expect(made).toHaveBeenCalledOnce();
+  });
 });

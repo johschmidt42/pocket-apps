@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { SOUNDS } from "../content/sounds.ts";
 import type { SimEvent } from "../sim/events.ts";
-import { WAVES } from "../content/waves.ts";
+import { BOSS_WAVES, WAVES } from "../content/waves.ts";
 import { createState, type Beam } from "../sim/state.ts";
 import type { Sound } from "./sound.ts";
 import {
@@ -180,6 +180,11 @@ describe("the sounds of the game", () => {
       spiderlingPatter: 0,
       gasLoop: 0,
       beamLoop: 0,
+      rocketWhistle: 0,
+      musicMenu: 0,
+      musicMap: 0,
+      musicFight: 1,
+      musicBoss: 0,
     });
     sustain.mockClear();
     state.player.gauges.spray.active = true;
@@ -194,10 +199,10 @@ describe("the sounds of the game", () => {
     expect(levels()).toMatchObject({ swarmWings: 1, gasLoop: 1, beamLoop: 1, waspBuzz: 0 });
     expect(levels().mosquitoBuzz).toBeCloseTo(0.3875);
     expect(levels().spiderCrawl).toBeGreaterThan(0.3);
-    // In the pause, all is silent.
+    // In the pause, all is silent but the music: it is quieter.
     sustain.mockClear();
     frame({ events: [], state, screen: "paused", bossBlast: false });
-    expect(new Set(sustain.mock.calls.map(([, level]) => level))).toEqual(new Set([0]));
+    expect(levels()).toMatchObject({ sevenWings: 0, gasLoop: 0, musicFight: 0.35 });
     // Another choice silences the wings that played before. Without enemies, the swarm is silent.
     sustain.mockClear();
     state.enemies = [];
@@ -205,8 +210,8 @@ describe("the sounds of the game", () => {
     frame({ events: [], state, screen: "playing", bossBlast: false });
     expect(sustain.mock.calls.slice(0, 3)).toEqual([
       [SOUNDS.sevenWings.a, 0],
-      [SOUNDS.sevenWings.b, 1],
-      [SOUNDS.swarmWings.a, 0],
+      [SOUNDS.sevenWings.b, 1, undefined],
+      [SOUNDS.swarmWings.a, 0, undefined],
     ]);
   });
 
@@ -245,5 +250,32 @@ describe("the sounds of the game", () => {
     const { play, frame, state } = setup({ candidates: {}, varied: true });
     frame({ events: [], state, screen: "playing", bossBlast: true });
     expect(played(play)).toEqual([SOUNDS.bossDied.a]);
+  });
+
+  it("plays the music of the screen, the boss music while a boss is on the field, and none after the end", () => {
+    const { sustain, frame, state } = setup({ candidates: {}, varied: true });
+    const levels = () =>
+      Object.fromEntries(sustain.mock.calls.map(([sound, level]) => [nameOf(sound), level]));
+    frame({ events: [], state, screen: "title", bossBlast: false });
+    expect(levels()).toMatchObject({ musicMenu: 1, musicMap: 0, musicFight: 0 });
+    // The music fades slower than the other lasting sounds.
+    expect(sustain.mock.calls.find(([sound]) => sound === SOUNDS.musicMenu.a)?.[2]).toBe(0.8);
+    frame({ events: [], state, screen: "campaign", bossBlast: false });
+    expect(levels()).toMatchObject({ musicMenu: 0, musicMap: 1 });
+    state.enemies.push(...createState(1, BOSS_WAVES.antqueen).enemies);
+    frame({ events: [], state, screen: "playing", bossBlast: false });
+    expect(levels()).toMatchObject({ musicFight: 0, musicBoss: 1 });
+    state.over = "won";
+    frame({ events: [], state, screen: "playing", bossBlast: false });
+    expect(levels()).toMatchObject({ musicFight: 0, musicBoss: 0 });
+    frame({ events: [], state, screen: "won", bossBlast: false });
+    expect(levels()).toMatchObject({ musicMenu: 0, musicBoss: 0 });
+  });
+
+  it("whistles while a chestnut rocket flies", () => {
+    const { sustain, frame, state } = setup({ candidates: {}, varied: true });
+    state.specials.push({ kind: "rocket" } as Parameters<typeof state.specials.push>[0]);
+    frame({ events: [], state, screen: "playing", bossBlast: false });
+    expect(sustain).toHaveBeenCalledWith(SOUNDS.rocketWhistle.a, 1, undefined);
   });
 });

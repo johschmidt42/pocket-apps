@@ -8,6 +8,7 @@ import {
   type SoundName,
 } from "../content/sounds.ts";
 import type { Screen } from "../game/flow.ts";
+import { isBossKind } from "../sim/boss.ts";
 import type { SimEvent } from "../sim/events.ts";
 import type { GameState } from "../sim/state.ts";
 import { HIDES, soundFor } from "./event-sounds.ts";
@@ -48,6 +49,8 @@ const INTERVALS: Partial<Record<SoundName, number>> = {
   webSpin: 0.5,
   fireantAlarm: 0.4,
   uiChoice: 0.05,
+  heartbeat: 1,
+  lootDrop: 0.15,
 };
 
 /**
@@ -172,7 +175,44 @@ const LASTING = [
   "spiderlingPatter",
   "gasLoop",
   "beamLoop",
+  "rocketWhistle",
+  "musicMenu",
+  "musicMap",
+  "musicFight",
+  "musicBoss",
 ] as const;
+
+/** The music of each screen. The fight has the music of the boss while a boss is on the field. */
+const MUSIC_OF: Record<Screen, "musicMenu" | "musicMap" | "musicFight" | null> = {
+  title: "musicMenu",
+  setup: "musicMenu",
+  settings: "musicMenu",
+  figures: "musicMenu",
+  sounds: "musicMenu",
+  campaign: "musicMap",
+  playing: "musicFight",
+  paused: "musicFight",
+  won: null,
+  lost: null,
+};
+
+/** The level of the music in the pause: quieter, but on. */
+const PAUSED_MUSIC = 0.35;
+
+/** The time in which the music follows a new level, in seconds: a soft crossfade from one piece to the next. */
+const MUSIC_FADE = 0.8;
+
+/** The level of each piece of music in a picture. The game over ends the music: the victory or the defeat plays. */
+function musicOf(state: GameState, screen: Screen): Record<(typeof MUSIC)[number], number> {
+  const levels = { musicMenu: 0, musicMap: 0, musicFight: 0, musicBoss: 0 };
+  const piece = MUSIC_OF[screen];
+  if (piece === null || (piece === "musicFight" && state.over !== null)) return levels;
+  const boss = piece === "musicFight" && state.enemies.some((enemy) => isBossKind(enemy.kind));
+  levels[boss ? "musicBoss" : piece] = screen === "paused" ? PAUSED_MUSIC : 1;
+  return levels;
+}
+
+const MUSIC = ["musicMenu", "musicMap", "musicFight", "musicBoss"] as const;
 
 /** The level of a group of `count` enemies: one enemy is already a third, else the player hears only many. */
 function groupLevel(count: number, full: number): number {
@@ -198,6 +238,8 @@ function levelsOf(state: GameState, screen: Screen): Record<(typeof LASTING)[num
     spiderlingPatter: group(GROUPS.spiderlingPatter),
     gasLoop: level(state.player.gauges.spray.active ? 1 : 0),
     beamLoop: level(state.beam === null ? 0 : 1),
+    rocketWhistle: level(state.specials.some((shot) => shot.kind === "rocket") ? 1 : 0),
+    ...musicOf(state, screen),
   };
 }
 
@@ -223,7 +265,7 @@ export function createGameSounds(
       const before = lastLasting.get(name);
       if (before !== undefined && before !== sound) player.sustain(before, 0);
       lastLasting.set(name, sound);
-      player.sustain(sound, levels[name]);
+      player.sustain(sound, levels[name], isOneOf(MUSIC, name) ? MUSIC_FADE : undefined);
     }
 
     const names = new Set([...events.map(soundFor), ...watch(state, screen)]);
