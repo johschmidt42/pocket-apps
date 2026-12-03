@@ -639,7 +639,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     add: addBearers,
     move: moveBearer,
     // Its body hurts Seven, as any enemy, but not while nothing hurts the queen.
-    harmless: (bearer) => bearer.shielded || bearer.state === "fleeing",
+    harmless: (bearer) => bearer.harmless || bearer.state === "fleeing",
     // In her entrance and her cries, nothing hurts her carriers either: else they would fall before she fights. Else
     // their armor takes most of the force of a hit, with sparks.
     damage: (bearer, _by, damage) => (bearer.shielded ? 0 : damage * BEARER.armor),

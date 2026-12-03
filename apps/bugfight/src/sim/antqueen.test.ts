@@ -5,6 +5,7 @@ import { BOSS_WAVES } from "../content/waves.ts";
 import {
   antQueenCry,
   isQueenHarmless,
+  isQueenPeeking,
   isQueenOpen,
   queenDamage,
   queenLine,
@@ -247,12 +248,20 @@ describe("the ant queen", () => {
       return queen.state === "returning";
     });
     expect(lowest).toBeLessThan(state.player.y);
-    expect(queenLine(queen)).toBeNull();
     expect(queen.y).toBeLessThan(-FIELD.height / 2);
-    // She comes up through the place of Seven: her body does not hurt him then.
+    // The bot sees the line up to her next place.
+    expect(queenLine(queen)).toMatchObject({ aimX: 0, aimY: 1 });
+    // First she only peeks in at the bottom edge, under her next place: her warning. Her body does not hurt Seven yet.
+    expect(isQueenPeeking(queen)).toBe(true);
     expect(isQueenHarmless(queen)).toBe(true);
+    runUntil(state, () => queen.stateTicks === QUEEN.peekSeconds * TICKS_PER_SECOND);
+    expect(queen.y).toBeCloseTo(-FIELD.height / 2 - QUEEN.radius + QUEEN.peekShows);
+    // Then she flies up through the field, and her body hurts Seven (the user's wish).
+    runUntil(state, () => !isQueenPeeking(queen));
+    expect(isQueenHarmless(queen)).toBe(false);
     runUntil(state, () => queen.state === "idle");
     expect(queen.y).toBeCloseTo(queen.toY);
+    expect(queenLine(queen)).toBeNull();
   });
 
   test.each([

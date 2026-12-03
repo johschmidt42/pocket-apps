@@ -44,6 +44,7 @@ export function newBearer(id: number, slot: number, queen: Point): Bearer {
     gasTicks: 0,
     slot,
     shielded: false,
+    harmless: false,
     fromX: x,
     fromY: y,
     arriveTicks: 1,

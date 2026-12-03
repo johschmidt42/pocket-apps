@@ -153,11 +153,14 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
       if (line === null) continue;
       const radius = bodyOf(enemy.kind).radius;
       const wide = radius > BIG_BODY ? radius + BIG_PATH_MARGIN : DODGE_DISTANCE;
+      // The seat and the carriers of a big body are behind its middle too: the bot stays out of its path until they
+      // passed it.
+      const behind = radius > BIG_BODY ? wide : 0;
       const dx = player.x - line.x;
       const dy = player.y - line.y;
       const ahead = dx * line.aimX + dy * line.aimY;
       const across = dy * line.aimX - dx * line.aimY;
-      if (ahead > 0 && ahead < nearestAhead && Math.abs(across) < wide) {
+      if (ahead > -behind && ahead < nearestAhead && Math.abs(across) < wide) {
         nearestAhead = ahead;
         const away = across >= 0 ? 1 : -1;
         const step = Math.max(DODGE_STEP, wide + BIG_PATH_STEP);

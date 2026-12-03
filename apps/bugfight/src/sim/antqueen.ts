@@ -101,11 +101,29 @@ export function queenDamage(queen: AntQueen, damage: number): number {
 }
 
 /**
- * True while her body does not hurt Seven: in her entrance, in her cries, and from her fall until she is back. She
- * falls and rises through the place of Seven: a hit there would not be fair.
+ * True while she comes back from the bottom (after a ram or a fall) and only peeks in at the bottom edge: her head and
+ * her crown show under the place where she comes up. This is the warning: then she flies up through the field.
+ */
+export function isQueenPeeking(queen: AntQueen): boolean {
+  return (
+    (queen.state === "returning" || queen.state === "rising") &&
+    queen.stateTicks <= ticksOf(QUEEN.peekSeconds)
+  );
+}
+
+/**
+ * True while her body does not hurt Seven: in her entrance, in her cries, in her fall, while she is away, and while
+ * she peeks in at the bottom edge. She falls through the place of Seven, and Seven can be at the bottom edge where she
+ * peeks in: a hit there would not be fair. When she flies up after her warning, her body hurts Seven (the user's
+ * wish).
  */
 export function isQueenHarmless(queen: AntQueen): boolean {
-  return isQueenUntouchable(queen) || isQueenFallen(queen) || queen.state === "returning";
+  return (
+    isQueenUntouchable(queen) ||
+    queen.state === "falling" ||
+    queen.state === "away" ||
+    isQueenPeeking(queen)
+  );
 }
 
 /** The length of her cry now, or null: her roar, her cry of rage and her cry that commands her soldiers. */
@@ -135,9 +153,20 @@ export function antQueenCry(queen: AntQueen): number | null {
   }
 }
 
-/** The line of her ram while she aims and rams: the bot gets out of it. Else null. */
+/**
+ * Her line: while she aims and rams, the line of her ram; while she comes up from the bottom, the line up to her next
+ * place. The bot gets out of it. Else null.
+ */
 export function queenLine(queen: AntQueen): Heading | null {
-  return queen.state === "aiming" || queen.state === "ramming" ? queen : null;
+  if (queen.state === "aiming" || queen.state === "ramming") return queen;
+  if (queen.state !== "returning" && queen.state !== "rising") return null;
+  const length = Math.hypot(queen.toX - queen.fromX, queen.toY - queen.fromY);
+  return {
+    x: queen.x,
+    y: queen.y,
+    aimX: (queen.toX - queen.fromX) / length,
+    aimY: (queen.toY - queen.fromY) / length,
+  };
 }
 
 /** Her seat, the cap of an acorn: the circles in the field that hurt Seven, turned with her tilt. */
@@ -230,6 +259,35 @@ function dripAcid(state: GameState, queen: AntQueen): void {
 /** Under the field: where she falls out, and where she comes up again after a fall and after a ram. */
 const UNDER_FIELD = -FIELD.height / 2 - QUEEN.radius - OUT_OF_FIELD;
 
+/** Where she peeks in at the bottom edge before she comes up: only her head and her crown show. */
+const PEEK_Y = -FIELD.height / 2 - QUEEN.radius + QUEEN.peekShows;
+
+/**
+ * She comes back from the bottom to her next place, in the state "returning" (after a ram) or "rising" (after a fall):
+ * first she peeks in at the bottom edge under that place for `peekSeconds`, then she flies up in `seconds`.
+ */
+function startComeBack(
+  queen: AntQueen,
+  place: Point,
+  seconds: number,
+  state: "returning" | "rising",
+): void {
+  startFlight(queen, { x: place.x, y: PEEK_Y }, place, seconds, state);
+  // She jumps from where she went out to under her next place: no trail between them.
+  queen.x = place.x;
+  queen.y = UNDER_FIELD;
+  queen.prevX = place.x;
+  queen.prevY = UNDER_FIELD;
+}
+
+/** She peeks in at the bottom edge in one tick: she comes up to `PEEK_Y` in the first half of her warning, and waits. */
+function peek(queen: AntQueen, tick: number): void {
+  const part = Math.min(queen.stateTicks / ticksOf(QUEEN.peekSeconds / 2), 1);
+  const ease = part * part * (3 - 2 * part);
+  queen.x = queen.fromX + swayAt(tick);
+  queen.y = UNDER_FIELD + (PEEK_Y - UNDER_FIELD) * ease;
+}
+
 /** All her carriers are dead: she falls from where she is. Her sway stops. */
 function startFall(queen: AntQueen): void {
   queen.fromX = queen.x;
@@ -249,15 +307,9 @@ function fall(queen: AntQueen): void {
 function startRise(state: GameState, queen: AntQueen): void {
   queen.places += 1;
   const place = queenPlace(queen.places);
-  const bottom = { x: place.x, y: UNDER_FIELD };
-  startFlight(queen, bottom, place, QUEEN.riseSeconds, "rising");
-  // She jumps from where she fell out to under her next place: no trail between them.
-  queen.x = bottom.x;
-  queen.y = bottom.y;
-  queen.prevX = bottom.x;
-  queen.prevY = bottom.y;
+  startComeBack(queen, place, QUEEN.riseSeconds, "rising");
   for (let slot = 0; slot < BEARER.slots.length; slot++) {
-    state.enemies.push(newBearer(state.nextId, slot, bottom));
+    state.enemies.push(newBearer(state.nextId, slot, queen));
     state.nextId += 1;
   }
 }
@@ -286,9 +338,12 @@ function isCarried(queen: AntQueen): boolean {
   return !isQueenUntouchable(queen) && !isQueenFallen(queen);
 }
 
-/** Her flight in one tick: slow at the start and at the end. Returns true at her place. */
-function fly(queen: AntQueen, tick: number): boolean {
-  const part = Math.min(queen.stateTicks / queen.flightTicks, 1);
+/**
+ * Her flight in one tick: slow at the start and at the end. It starts `after` ticks in the state. Returns true at her
+ * place.
+ */
+function fly(queen: AntQueen, tick: number, after = 0): boolean {
+  const part = Math.min(Math.max(queen.stateTicks - after, 0) / queen.flightTicks, 1);
   const ease = part * part * (3 - 2 * part);
   queen.x = queen.fromX + (queen.toX - queen.fromX) * ease + swayAt(tick);
   queen.y = queen.fromY + (queen.toY - queen.fromY) * ease;
@@ -409,14 +464,7 @@ function ram(queen: AntQueen): void {
   queen.y += queen.aimY * step;
   if (!isOut(queen)) return;
   queen.places += 1;
-  const place = queenPlace(queen.places);
-  const bottom = { x: place.x, y: UNDER_FIELD };
-  startFlight(queen, bottom, place, QUEEN.returnSeconds, "returning");
-  // She jumps from where she went out to under her next place: no trail between them.
-  queen.x = bottom.x;
-  queen.y = bottom.y;
-  queen.prevX = bottom.x;
-  queen.prevY = bottom.y;
+  startComeBack(queen, queenPlace(queen.places), QUEEN.returnSeconds, "returning");
 }
 
 /**
@@ -508,6 +556,7 @@ function moveQueen(state: GameState, queen: AntQueen, events: SimEvent[]): void 
   for (const carrier of bearersOf(state)) {
     carrier.shielded =
       isQueenUntouchable(queen) || isQueenFallen(queen) || queen.state === "returning";
+    carrier.harmless = isQueenHarmless(queen);
   }
   if (isCarried(queen) && bearersOf(state).length === 0) startFall(queen);
   if (isCarried(queen)) replaceCarriers(state, queen);
@@ -543,12 +592,16 @@ function moveQueen(state: GameState, queen: AntQueen, events: SimEvent[]): void 
       if (queen.stateTicks >= ticksOf(QUEEN.commandSeconds)) flyOn(state, queen);
       return;
     case "flying":
-    case "returning":
       dripAcid(state, queen);
       if (fly(queen, tick)) startIdle(queen);
       return;
+    case "returning":
     case "rising":
-      if (fly(queen, tick)) startIdle(queen);
+      if (isQueenPeeking(queen)) peek(queen, tick);
+      else {
+        if (queen.state === "returning") dripAcid(state, queen);
+        if (fly(queen, tick, ticksOf(QUEEN.peekSeconds))) startIdle(queen);
+      }
       return;
     case "idle":
       hold(queen, tick);

@@ -912,6 +912,8 @@ export type Bearer = EnemyBase & {
   slot: number;
   /** True while nothing hurts her (her entrance and her cries): then nothing hurts her carriers either. */
   shielded: boolean;
+  /** True while her body does not hurt Seven: then the bodies of her carriers do not hurt him either. */
+  harmless: boolean;
   /** A carrier that arrives flies from here to its place in `arriveTicks`. */
   fromX: number;
   fromY: number;

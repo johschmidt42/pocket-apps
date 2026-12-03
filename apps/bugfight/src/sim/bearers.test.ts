@@ -56,7 +56,7 @@ describe("the carriers of the ant queen", () => {
     const { state } = atFirstPlace();
     const [carrier] = bearersOf(state);
     expect(simOf("bearer").harmless?.(carrier!)).toBe(false);
-    carrier!.shielded = true;
+    carrier!.harmless = true;
     expect(simOf("bearer").harmless?.(carrier!)).toBe(true);
   });
 
@@ -148,7 +148,7 @@ describe("the carriers of the ant queen", () => {
     const { state, queen } = atFirstPlace();
     killCarriers(state, 4);
     runUntil(state, () => queen.state === "falling");
-    // She falls and rises through the place of Seven: her body does not hurt him then.
+    // She falls through the place of Seven: her body does not hurt him then.
     expect(simOf("antqueen").harmless?.(queen)).toBe(true);
     const start = queen.y;
     runUntil(state, () => queen.state === "away");
@@ -160,11 +160,18 @@ describe("the carriers of the ant queen", () => {
     runUntil(state, () => queen.state === "rising");
     expect((state.tick - away) / TICKS_PER_SECOND).toBeCloseTo(QUEEN.awaySeconds, 1);
     expect(queen.y).toBeLessThan(UNDER_FIELD);
+    // First she peeks in at the bottom edge: her warning. Her body does not hurt Seven yet.
     expect(simOf("antqueen").harmless?.(queen)).toBe(true);
     expect(bearersOf(state)).toHaveLength(4);
     // Nothing hurts her new carriers while they bring her back: else she would fall again at once.
     runUntil(state, () => bearersOf(state)[0]!.shielded);
     expect(damageOf(bearersOf(state)[0]!, "stone", 10)).toBe(0);
+    // Then they fly her up: she and her carriers hurt Seven (the user's wish).
+    runUntil(state, () => !simOf("antqueen").harmless?.(queen));
+    expect(queen.state).toBe("rising");
+    runUntil(state, () => !simOf("bearer").harmless?.(bearersOf(state)[0]!));
+    expect(queen.state).toBe("rising");
+    expect(bearersOf(state)[0]!.shielded).toBe(true);
     runUntil(state, () => queen.state === "idle");
     expect(queen.y).toBeGreaterThan(QUEEN.placeLow - 1);
     expect(simOf("antqueen").harmless?.(queen)).toBe(false);

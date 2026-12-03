@@ -1371,11 +1371,15 @@ export const ANT_QUEEN = {
   burstEndSeconds: 0.3,
   /**
    * She shakes and aims at Seven for this time before she rams. Her aim is fixed for the last `lockSeconds`. After the
-   * ram, she comes back from the bottom, where she went out (the user's wish), to her next place in `returnSeconds`.
+   * ram, she comes back from the bottom (the user's wish) to her next place: first she peeks in at the bottom edge
+   * under it for `peekSeconds` (her head and her crown show, `peekShows` field units of her body circle), then she
+   * flies up in `returnSeconds`. In her flight up, her body hurts Seven (the user's wish).
    */
   aimSeconds: 0.8,
   lockSeconds: 0.35,
-  returnSeconds: 1.3,
+  peekSeconds: 0.8,
+  peekShows: 170,
+  returnSeconds: 1.1,
   /** She rams always down: at least this angle (radians) under the line across the field. */
   ramDown: 0.6,
   /**
@@ -1396,8 +1400,8 @@ export const ANT_QUEEN = {
   tiltSeconds: 0.15,
   /**
    * Without carriers, she falls faster and faster (`fallAcceleration`, in field units per second per second), out of
-   * the field at the bottom. She is away for `awaySeconds`. Then four new carriers fly her up from the bottom to her
-   * next place in `riseSeconds`.
+   * the field at the bottom. She is away for `awaySeconds`. Then four new carriers bring her back from the bottom to
+   * her next place: she peeks in, as after a ram, and they fly her up in `riseSeconds`.
    */
   fallAcceleration: 1400,
   /**
@@ -1407,7 +1411,7 @@ export const ANT_QUEEN = {
   replaceSeconds: 4,
   arriveSeconds: 1.2,
   awaySeconds: 2,
-  riseSeconds: 1.6,
+  riseSeconds: 1.4,
   phases: {
     1: {
       from: 1,
