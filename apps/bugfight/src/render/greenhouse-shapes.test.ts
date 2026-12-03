@@ -17,6 +17,7 @@ import {
   TERRACOTTA_TONES,
   tomatoLeaf,
   trayCells,
+  tomatoPlants,
 } from "./greenhouse-shapes.ts";
 import { looksGolden, looksPink, type Point } from "./paint-shapes.ts";
 
@@ -225,5 +226,21 @@ describe("the ants on the path of the greenhouse", () => {
         expect(point.x).toBeLessThan(OPEN_BAND.right);
       }
     }
+  });
+});
+
+describe("the tomato plants", () => {
+  it("stand in a row in each bed, 385 to 410 units from the wall, and the same seed gives the same plants", () => {
+    const plants = tomatoPlants(cosmeticRandom(9), 1600);
+    expect(plants.length).toBeGreaterThanOrEqual(8);
+    for (const plant of plants) {
+      const fromWall = Math.min(plant.x, 1600 - plant.x);
+      expect(fromWall).toBeGreaterThanOrEqual(385);
+      expect(fromWall).toBeLessThanOrEqual(410);
+      expect(plant.y).toBeGreaterThanOrEqual(0);
+      expect(plant.y).toBeLessThan(1600);
+    }
+    expect(plants.filter((plant) => plant.x < 800).length).toBe(plants.length / 2);
+    expect(tomatoPlants(cosmeticRandom(9), 1600)).toEqual(plants);
   });
 });

@@ -1,5 +1,6 @@
 import { Color } from "three";
 import { cosmeticRandom } from "./cosmetic-random.ts";
+import { BUMBLEBEE_PLAN, flowerRoute, stopFliers, type Fliers } from "./fliers.ts";
 import {
   chiliPod,
   EDGE,
@@ -9,6 +10,7 @@ import {
   leaflet,
   dropTrack,
   laneJoints,
+  tomatoPlants,
   PATH,
   LEAF_GREENS,
   paneDrops,
@@ -1238,17 +1240,16 @@ function paintBenches(random: () => number): Painting {
   const low = createSheet(2048, 2048, tile);
   const high = createSheet(2048, 2048, tile);
   for (const right of [false, true]) {
-    const inward = right ? Math.PI : 0;
     const joints = laneJoints(random, tile, 560, 820);
     joints.forEach((joint, at) => {
       const next = joints[at + 1] ?? (joints[0] ?? 0) + tile;
       const gap = between(random, 170, 210);
       paintBench(low, high, random, right, joint + gap / 2, next - gap / 2);
     });
-    // The tomato plants in the bed, in a row.
-    for (const y of laneJoints(random, tile, 250, 330)) {
-      paintTomatoPlant(high, random, fromWall(right, between(random, 385, 410), y), inward);
-    }
+  }
+  // The tomato plants in the beds, in a row along each wall.
+  for (const center of plantsOf()) {
+    paintTomatoPlant(high, random, center, center.x > WIDTH / 2 ? Math.PI : 0);
   }
   low.context.globalCompositeOperation = "destination-over";
   drawMoved(low, shadeOf(low, SHADE, 512, 1.5), { x: 6, y: 8 }, 0.55);
@@ -1426,6 +1427,33 @@ export const GREENHOUSE_LIGHTS: SceneLights = {
 };
 
 const TRAIL_SEED = 3301;
+const PLANT_SEED = 3307;
+const BEE_SEED = 3313;
+
+/** The tomato plants in the beds: the painter and the bumblebees need the same plants. */
+function plantsOf(): Point[] {
+  return tomatoPlants(cosmeticRandom(PLANT_SEED), GREENHOUSE_TILE);
+}
+
+/**
+ * Two bumblebees that pollinate the tomatoes, as bumblebees do in a real greenhouse: each one flies a round over the
+ * tomato plants of one bed, and lands on the flowers for a moment. The tops of the plants are in the layer of the
+ * benches and the plants: the shadows of the bumblebees fall on them.
+ */
+function fliersOf(): Fliers {
+  const random = cosmeticRandom(BEE_SEED);
+  const plants = plantsOf().map((center) => ({ center, radius: 150 }));
+  return {
+    speed: PLANTS_SPEED,
+    tile: GREENHOUSE_TILE,
+    light: { kind: "sun" },
+    lift: 0.12,
+    fliers: stopFliers(random, "bumblebee", BUMBLEBEE_PLAN, [
+      flowerRoute(random, plants, { x: 400, y: 500 }, 450, GREENHOUSE_TILE),
+      flowerRoute(random, plants, { x: WIDTH - 400, y: 1300 }, 450, GREENHOUSE_TILE),
+    ]),
+  };
+}
 
 /** The ants that walk on the path of boards. */
 function workersOf(): Workers {
@@ -1441,7 +1469,7 @@ export const GREENHOUSE_ART: SceneArt = {
   ground: { paint: paintFloor, speed: 26 },
   plants: { paint: paintBenches, speed: PLANTS_SPEED },
   workers: workersOf,
-  fliers: null,
+  fliers: fliersOf,
   near: paintRoof,
   blur: paintSteam,
   haze: new Color(0.016, 0.03, 0.022),

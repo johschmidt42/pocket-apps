@@ -1,3 +1,4 @@
+import { FIELD } from "../sim/field.ts";
 import { away, between, type Point, type Tone } from "./paint-shapes.ts";
 import { trailAlong, type Trail } from "./workers.ts";
 
@@ -126,6 +127,19 @@ export function laneJoints(
 }
 
 /** The leaf of a tomato plant: the stalk in the middle, and the small leaves that grow from it. */
+/**
+ * The middles of the tomato plants in the two beds: a row along each wall, 385 to 410 field units from it. The painter
+ * and the bumblebees need the same plants: they come from the random numbers `random` (a fixed seed).
+ */
+export function tomatoPlants(random: () => number, tile: number): Point[] {
+  return [false, true].flatMap((right) =>
+    laneJoints(random, tile, 250, 330).map((y) => {
+      const inside = between(random, 385, 410);
+      return { x: right ? FIELD.width - inside : inside, y };
+    }),
+  );
+}
+
 export type CompoundLeaf = { stalk: Point[]; leaflets: Point[][] };
 
 /**

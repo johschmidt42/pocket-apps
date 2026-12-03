@@ -367,6 +367,8 @@ describe("the picture of the game", () => {
       forest: 4,
       // 2 bumblebees on the heads.
       sunflowers: 2,
+      // 2 bumblebees at the tomato plants.
+      greenhouse: 2,
     };
     for (const [place, count] of Object.entries(least)) {
       const { view, scene } = createView(place as SceneName);
