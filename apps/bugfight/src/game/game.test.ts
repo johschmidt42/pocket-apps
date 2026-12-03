@@ -746,8 +746,16 @@ describe("the game", () => {
 
 describe("the campaign", () => {
   it("opens the map with the first level, in the scene of its part, and with the weapons of the campaign", async () => {
-    const { game, view, state } = setup({ weapon: "lens", special: "silk", scene: "pond" });
+    const { game, view, state, onFrame } = setup({
+      weapon: "lens",
+      special: "silk",
+      scene: "pond",
+    });
     game.openCampaign();
+    // The sounds get the scene that the picture shows: the garden of the level, not the pond of the free play.
+    await vi.waitFor(() => {
+      expect(onFrame.mock.lastCall?.[0]).toMatchObject({ screen: "campaign", scene: "garden" });
+    });
     expect(game.info().screen).toBe("campaign");
     expect(game.info().mode).toBe("campaign");
     expect(game.info().level?.id).toBe("first-wings");

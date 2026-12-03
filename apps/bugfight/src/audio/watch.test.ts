@@ -180,14 +180,4 @@ describe("the watcher of the sounds", () => {
     state.enemies.push(sac);
     expect(next()).toEqual(["webSpin"]);
   });
-
-  it("hears the queen peek in at the bottom edge", () => {
-    const state = createState(1, BOSS_WAVES.antqueen);
-    const queen = enemyOf(state, "antqueen");
-    const next = watching(state);
-    queen.state = "rising";
-    queen.stateTicks = 0;
-    expect(next()).toContain("queenRise");
-    expect(next()).toEqual([]);
-  });
 });

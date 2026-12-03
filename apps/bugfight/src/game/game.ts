@@ -600,6 +600,11 @@ export function createGame(
     wonEnd = null;
     alpha = 1;
   };
+  /** The scene that the picture shows: in the campaign the scene of the part of the level, else the chosen scene. */
+  const shownScene = () => {
+    const shown = mode === "campaign" ? shownLevel(level) : undefined;
+    return shown === undefined ? scene : partOf(shown).scene;
+  };
   /** The map shows a level of the campaign: the scene of its part behind it, and a new game of it. */
   const showLevel = () => {
     const shown = shownLevel(level);
@@ -720,7 +725,15 @@ export function createGame(
     } else if (screen !== "paused") {
       seconds = Math.min(real, LONGEST_FRAME_SECONDS);
     }
-    onFrame?.({ events, state, screen, scene, bossBlast, levelUnlocked, ended: false });
+    onFrame?.({
+      events,
+      state,
+      screen,
+      scene: shownScene(),
+      bossBlast,
+      levelUnlocked,
+      ended: false,
+    });
     update(seconds, events);
     view.draw();
 
@@ -895,7 +908,7 @@ export function createGame(
         events: [],
         state,
         screen,
-        scene,
+        scene: shownScene(),
         bossBlast: false,
         levelUnlocked: false,
         ended: true,

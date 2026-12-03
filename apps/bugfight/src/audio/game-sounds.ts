@@ -52,6 +52,10 @@ const INTERVALS: Partial<Record<SoundName, number>> = {
   uiChoice: 0.05,
   heartbeat: 1,
   lootDrop: 0.15,
+  // Each caterpillar of a chain enters on its own: one sound for the chain.
+  processionMarch: 4,
+  // Many leafcutter ants cut leaves: not more than a snip in 0.4 s.
+  leafCut: 0.4,
 };
 
 /**
