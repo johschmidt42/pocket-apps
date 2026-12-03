@@ -21,6 +21,17 @@ const KEYS: Record<Hint, ReactNode> = {
   collect: POLLEN,
   empty: <MouseButton side="left" />,
   refill: <Hourglass aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
+  gas: (
+    // The key 2 on a keyboard.
+    <span
+      aria-hidden="true"
+      className="grid size-[2cqw] shrink-0 place-items-center rounded-[0.3cqw] border-[0.15cqw] border-[#b9c4b0] bg-[#10171a] text-[1.2cqw] text-[#ff9a1f]"
+    >
+      2
+    </span>
+  ),
+  spray: <MouseButton side="left" />,
+  rocket: <MouseButton side="right" />,
 };
 
 /**

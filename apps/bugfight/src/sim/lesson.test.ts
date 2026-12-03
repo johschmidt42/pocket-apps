@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import type { LessonStep } from "../content/campaign.ts";
 import { WAVES } from "../content/waves.ts";
+import { SPECIAL } from "../content/weapons.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { hurt } from "./hits.ts";
 import { NO_INPUT } from "./input.ts";
@@ -110,5 +111,40 @@ describe("a lesson", () => {
     expect(roundProgress(state)).toBe(1 / state.round.count);
     runUntil(state, () => state.enemies.length > 0, 3);
     expect(state.enemies.every((enemy) => enemy.kind === "ant")).toBe(true);
+  });
+
+  test("asks Seven to take the gas, then to spray the swarm", () => {
+    const state = createState(1, {}, { next: [WAVES.ants] });
+    state.player.immortal = true;
+    startLesson(state, [{ kind: "spray", wave: { aphids: { count: 4, top: 100, width: 0.2 } } }]);
+    expect(state.enemies).toHaveLength(4);
+    expect(lessonHint(state)).toBe("gas");
+    step(state, { ...NO_INPUT, weapon: "spray" });
+    expect(lessonHint(state)).toBe("spray");
+    for (const enemy of state.enemies) hurt(state, enemy, 100, []);
+    state.enemies = [];
+    runUntil(state, () => isLessonOver(state.lesson!), 3);
+  });
+
+  test("asks for a special shot: it fills the charges, and a group that dies without one comes again", () => {
+    const state = createState(1, {}, { next: [WAVES.ants] });
+    state.player.immortal = true;
+    state.player.charges = 0;
+    const wave = { aphids: { count: 3, top: 200, width: 0.2 } };
+    startLesson(state, [{ kind: "rocket", wave }]);
+    expect(state.player.charges).toBe(SPECIAL.charges);
+    expect(lessonHint(state)).toBe("rocket");
+    // The group dies without a special shot: it comes again.
+    state.enemies = [];
+    step(state, NO_INPUT);
+    expect(state.enemies).toHaveLength(3);
+    expect(isLessonOver(state.lesson!)).toBe(false);
+    // A special shot, then the rest of the group: the step is done.
+    runUntil(state, () => state.enemies.every((enemy) => enemy.state === "floating"), 5);
+    step(state, { ...NO_INPUT, special: true });
+    expect(state.player.charges).toBe(SPECIAL.charges - 1);
+    expect(lessonHint(state)).toBe("shoot");
+    state.enemies = [];
+    runUntil(state, () => isLessonOver(state.lesson!), 3);
   });
 });

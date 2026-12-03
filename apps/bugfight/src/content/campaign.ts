@@ -25,12 +25,17 @@ export type PartId = (typeof PART_IDS)[number];
  * - "shoot": its enemies come (for example aphids), and Seven shoots them all.
  * - "collect": Seven collects all pollen in the field.
  * - "empty": Seven fires until the magazine of his primary weapon is empty, and waits until it is full again.
+ * - "spray": its enemies come (a swarm), and Seven takes the gas and sprays them all.
+ * - "rocket": its enemies come (a group), and Seven fires a special shot at them. The step fills his charges first. If
+ *   the group is dead and he fired no special shot, the group comes again.
  */
 export type LessonStep =
   | { kind: "fly"; flowers: { x: number; y: number }[] }
   | { kind: "shoot"; wave: Wave }
   | { kind: "collect" }
-  | { kind: "empty" };
+  | { kind: "empty" }
+  | { kind: "spray"; wave: Wave }
+  | { kind: "rocket"; wave: Wave };
 
 /**
  * One level of the campaign. Each kind of level has its fields:
@@ -85,13 +90,19 @@ export const CAMPAIGN: CampaignPart[] = [
         onlyPrimary: true,
         calm: true,
       },
-      // Later a lesson: it teaches the gas, the special weapon and the drops.
+      // The second lesson: the gas against a swarm, the chestnut rocket against a group. Then ants that spit, and
+      // caterpillars. The drops come later (they are not in the game yet).
       {
         id: "toolbox",
-        kind: "waves",
+        kind: "lesson",
+        steps: [
+          { kind: "spray", wave: { aphids: { count: 8, top: 120, width: 0.22 } } },
+          { kind: "rocket", wave: { aphids: { count: 6, top: 220, width: 0.18 } } },
+        ],
         waves: [["ants"], ["caterpillars"]],
         amount: 0.7,
         onlyPrimary: false,
+        calm: false,
       },
       { id: "mini-boss", kind: "boss", boss: "bigcaterpillar" },
     ],

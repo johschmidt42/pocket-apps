@@ -11,7 +11,7 @@ import type { Aphid, Enemy, GameState } from "./state.ts";
 /** Adds the aphids of a group to the list. They wait over the top edge, over their places. */
 export function addAphids(group: AphidGroup, enemies: Enemy[]): void {
   for (let slot = 0; slot < group.count; slot++) {
-    const x = rowX(group.count, APHID.rowWidth, slot);
+    const x = rowX(group.count, group.width ?? APHID.rowWidth, slot);
     enemies.push({
       kind: "aphid",
       id: enemies.length + 1,
@@ -34,7 +34,7 @@ export function aphidPlaceOf(group: AphidGroup, aphid: Aphid, tick: number): Poi
   const time = tick * TICK_SECONDS;
   return {
     x:
-      rowX(group.count, APHID.rowWidth, aphid.slot) +
+      rowX(group.count, group.width ?? APHID.rowWidth, aphid.slot) +
       Math.sin(time * 0.7 + aphid.slot * 1.9) * APHID.floatX,
     y: group.top + Math.sin(time * 1.3 + aphid.slot * 2.3) * APHID.floatY,
   };

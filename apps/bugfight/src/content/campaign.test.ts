@@ -52,6 +52,15 @@ describe("the campaign", () => {
     expect(spitting?.ants?.calm).toBeUndefined();
   });
 
+  it("has the lesson The Toolbox: the gas against a swarm, a chestnut rocket against a group, then ants that spit", () => {
+    const lesson = levelOf("toolbox");
+    expect(lesson.kind).toBe("lesson");
+    if (lesson.kind !== "lesson") return;
+    expect(lesson.steps.map((step) => step.kind)).toEqual(["spray", "rocket"]);
+    expect(lesson.calm).toBe(false);
+    expect(onlyPrimaryIn(lesson)).toBe(false);
+  });
+
   it("has each id one time", () => {
     expect(new Set(LEVEL_IDS).size).toBe(LEVEL_IDS.length);
   });

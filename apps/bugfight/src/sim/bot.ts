@@ -117,7 +117,10 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
       // An enemy on its way in comes near: go down, out of its way.
       if (Math.hypot(enemy.x - player.x, enemy.y - player.y) < 110) wantY = HEIGHT - 200;
     }
-    const weapon = weaponFor(target, own, player.primary);
+    const hint = lessonHint(state);
+    // A lesson asks for the gas: the bot takes it.
+    const weapon =
+      hint === "gas" || hint === "spray" ? "spray" : weaponFor(target, own, player.primary);
     const aimed = nearest < 50;
     if (weapon === "spray" && wantY === HEIGHT) {
       const column = targets.filter((enemy) => Math.abs(enemy.x - wantX) < COLUMN_WIDTH);
@@ -226,7 +229,7 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
       wantX = goal.x;
       wantY = goal.y;
     }
-    const emptying = lessonHint(state) === "empty";
+    const emptying = hint === "empty";
 
     const away = awayFromStink(state, wantX, wantY);
     wantX = away.x;
@@ -242,7 +245,7 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
       moveY: dy * part,
       fire: (aimed && !resting) || emptying,
       weapon: weapon === player.weapon ? null : weapon === "spray" ? "spray" : "primary",
-      special: rocket,
+      special: rocket || hint === "rocket",
     };
   };
 }

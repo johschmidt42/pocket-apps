@@ -840,8 +840,11 @@ describe("the campaign", () => {
   });
 
   it("after a lost level, plays the same level again, or goes to the map; the progress stays", async () => {
-    const { game, state } = setup({ spots: 1 }, { cleared: ["first-wings"], pollen: 12 });
-    // Seven waits at the bottom and does not shoot: the spit of the ants hits him soon.
+    const { game, state } = setup(
+      { spots: 1 },
+      { cleared: ["first-wings", "toolbox"], pollen: 12 },
+    );
+    // Seven waits at the bottom and does not shoot: the mini boss hits him soon.
     game.setTimeFactor(30);
     game.openCampaign();
     game.start();
@@ -852,10 +855,10 @@ describe("the campaign", () => {
       { timeout: 15000 },
     );
     expect(game.info().result).toBeNull();
-    expect(game.info().progress).toEqual({ cleared: ["first-wings"], pollen: 12 });
+    expect(game.info().progress).toEqual({ cleared: ["first-wings", "toolbox"], pollen: 12 });
     game.again();
     expect(game.info().screen).toBe("playing");
-    expect(game.info().level?.id).toBe("toolbox");
+    expect(game.info().level?.id).toBe("mini-boss");
     await vi.waitFor(() => {
       expect(state().tick).toBeLessThan(30);
     });

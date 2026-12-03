@@ -1,4 +1,7 @@
 import type { LessonStep } from "../content/campaign.ts";
+import { SPECIAL } from "../content/weapons.ts";
+import type { Wave } from "../content/waves.ts";
+import { refillCharges } from "./specials.ts";
 import { createEnemies } from "./enemies.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import { firstAttacks } from "./enemy-kinds.ts";
@@ -17,8 +20,11 @@ const LESSON_BREAK_SECONDS = 1.5;
 /** A step lasts at least this time: the player sees its hint, also when Seven did its task before it began. */
 const SHORTEST_STEP_SECONDS = 1.2;
 
-/** The hint that the player sees now: the kind of the step, and "refill" while the empty magazine fills again. */
-export type LessonHint = LessonStep["kind"] | "refill";
+/**
+ * The hint that the player sees now: the kind of the step, "refill" while the empty magazine fills again, "gas" while
+ * Seven does not carry the gas in the step "spray", and "shoot" for the rest of the group after a special shot.
+ */
+export type LessonHint = LessonStep["kind"] | "refill" | "gas";
 
 /** Starts a lesson with its first step. The game calls it for a new game of a lesson. */
 export function startLesson(state: GameState, steps: LessonStep[]): void {
@@ -42,12 +48,36 @@ export function lessonHint(state: GameState): LessonHint | null {
   if (lesson === null) return null;
   const step = lesson.steps[lesson.step];
   if (step === undefined) return null;
-  return step.kind === "empty" && lesson.drum === "emptied" ? "refill" : step.kind;
+  switch (step.kind) {
+    case "empty":
+      return lesson.drum === "emptied" ? "refill" : "empty";
+    case "spray":
+      return state.player.weapon === "spray" ? "spray" : "gas";
+    case "rocket":
+      return firedSpecial(state) ? "shoot" : "rocket";
+    case "fly":
+    case "shoot":
+    case "collect":
+      return step.kind;
+  }
+}
+
+/** True after Seven fired a special shot in the step: the step filled his charges at its start. */
+function firedSpecial(state: GameState): boolean {
+  return state.player.charges < SPECIAL.charges;
 }
 
 /** The part of the steps that are done, from 0 to 1. */
 export function lessonPart(lesson: LessonState): number {
   return Math.min(lesson.step / lesson.steps.length, 1);
+}
+
+/** The enemies of a step come. */
+function bringWave(state: GameState, wave: Wave): void {
+  state.wave = wave;
+  state.enemies = createEnemies(wave, state.nextId);
+  state.nextId += state.enemies.length;
+  state.attacks = firstAttacks();
 }
 
 /** A step starts: its flowers grow, its enemies come. */
@@ -62,10 +92,12 @@ function startStep(state: GameState, lesson: LessonState): void {
       lesson.flowers = step.flowers.map((flower, index) => ({ id: index + 1, ...flower }));
       return;
     case "shoot":
-      state.wave = step.wave;
-      state.enemies = createEnemies(step.wave, state.nextId);
-      state.nextId += state.enemies.length;
-      state.attacks = firstAttacks();
+    case "spray":
+      bringWave(state, step.wave);
+      return;
+    case "rocket":
+      refillCharges(state);
+      bringWave(state, step.wave);
       return;
     case "collect":
     case "empty":
@@ -91,7 +123,13 @@ function isStepDone(state: GameState, lesson: LessonState, step: LessonStep): bo
     case "fly":
       return lesson.flowers.length === 0;
     case "shoot":
+    case "spray":
       return state.enemies.length === 0;
+    case "rocket":
+      // A group that is dead without a special shot comes again: the step teaches the special weapon.
+      if (state.enemies.length > 0) return false;
+      if (!firedSpecial(state)) bringWave(state, step.wave);
+      return firedSpecial(state);
     case "collect":
       return !state.loot.some((piece) => piece.kind === "pollen");
     case "empty": {

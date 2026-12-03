@@ -221,6 +221,8 @@ export type AphidGroup = {
   count: number;
   /** The height of the row. */
   top: number;
+  /** The part of the width of the field that the row uses. Without it, `APHID.rowWidth`: a swarm is narrow. */
+  width?: number;
 };
 
 /**
