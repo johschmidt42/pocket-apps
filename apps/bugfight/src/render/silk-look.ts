@@ -44,6 +44,7 @@ const SILK = new Color("#ffffff").multiplyScalar(1.35);
 
 /** The silk bomb leaves a few white fibers on its way. */
 const SILK_TRAIL: Burst = {
+  look: "dot",
   count: 1,
   colors: [new Color("#ffffff"), new Color("#e9e6f2")],
   slowest: 5,

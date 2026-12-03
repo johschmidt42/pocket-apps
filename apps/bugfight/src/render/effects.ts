@@ -76,6 +76,7 @@ const PAPER_SCRAPS: Burst = {
 };
 /** A wasp crawls out of its nest: a little dust of paper at the hole. */
 const HATCH_DUST: Burst = {
+  look: "puff",
   count: 8,
   colors: PAPER,
   slowest: 30,
@@ -95,6 +96,7 @@ const RAGE_SPARKS: Burst = {
 };
 /** The bang of a bombardier: a hot, bright puff of steam at the tip of its back part. */
 const BANG: Burst = {
+  look: "puff",
   count: 12,
   colors: [glow("#fff1a8"), glow("#ffd36b"), new Color("#f4f1ea")],
   slowest: 60,
@@ -149,6 +151,19 @@ const DEATH_SPARKS: Burst = {
   fastest: 620,
   size: 5,
   seconds: 0.3,
+};
+/**
+ * The flash of a death: a star with eight spikes that pops up for a moment, as in a cartoon. It glows only a little:
+ * a very bright star makes the glow effect (bloom) a blurred square.
+ */
+const DEATH_STAR: Burst = {
+  look: "star",
+  count: 1,
+  colors: [new Color("#fff6d6").multiplyScalar(1.4)],
+  slowest: 0,
+  fastest: 0,
+  size: 26,
+  seconds: 0.14,
 };
 /** Some sparks where a weapon hurts an enemy. */
 const HIT_SPARKS: Burst = {
@@ -275,6 +290,7 @@ const RAGE_TRAIL_PER_SECOND = 12;
 
 /** The cry of a boss: a ring of pale dust flies out of it. */
 const ROAR_DUST: Burst = {
+  look: "puff",
   count: 46,
   colors: [new Color("#f4f1e2"), new Color("#dfe8c8"), new Color("#c9d6ae")],
   slowest: 260,
@@ -308,6 +324,7 @@ const BOSS_SKIN: Burst = {
 
 /** A shot bounces off a boss that nothing can hurt now: short, hard, light sparks. */
 const DEFLECT_SPARKS: Burst = {
+  look: "spark",
   count: 7,
   colors: [glow("#ffffff"), glow("#dfe8f0"), new Color("#b8c4cc")],
   slowest: 220,
@@ -329,6 +346,7 @@ const WEAK_SPOT_SPARKS: Burst = {
 
 /** A dead boss bursts into a shower of golden pollen dust. The pollen that Seven can collect falls as loot. */
 const BOSS_POLLEN: Burst = {
+  look: "dot",
   count: 70,
   colors: [glow("#ffe45c"), glow("#ffcf3a"), new Color("#fff6c4")],
   slowest: 120,
@@ -351,6 +369,7 @@ const TORN_SILK: Burst = {
 
 /** A small blast on the body of a dying boss: hot sparks of fire and white light. */
 const BOSS_POP: Burst = {
+  look: "spark",
   count: 14,
   colors: [glow("#fff3b0"), glow("#ffb347"), glow("#ff6a2a"), new Color("#ffffff")],
   slowest: 60,
@@ -378,6 +397,7 @@ const GOLD_RING: Burst = {
 };
 /** The core of the blast of a boss: a dense ball of fire and light. */
 const BLAST_CORE: Burst = {
+  look: "puff",
   count: 90,
   colors: [glow("#ffffff"), glow("#fff3b0"), glow("#ffb347"), glow("#ff6a2a")],
   slowest: 40,
@@ -593,6 +613,7 @@ export function createEffects(seed: number): Effects {
           case "enemy-died":
             particles.burst(event.x, event.y, lookOf(event.kind).splinters);
             particles.burst(event.x, event.y, DEATH_SPARKS);
+            particles.burst(event.x, event.y, DEATH_STAR);
             trauma += deathTrauma(event.kind);
             if (isBossKind(event.kind)) {
               particles.burst(event.x, event.y, { ...DEATH_SPARKS, count: 40, fastest: 900 });

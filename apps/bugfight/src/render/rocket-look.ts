@@ -74,6 +74,7 @@ const ROCKET_SMOKE: Burst = {
 };
 /** The flight of a rocket: smoke and sparks at its back. */
 const ROCKET_TRAIL_SMOKE: Burst = {
+  look: "puff",
   count: 1,
   colors: [new Color("#8a8178"), new Color("#b7ada1"), new Color("#5d5650")],
   slowest: 10,
@@ -92,6 +93,7 @@ const ROCKET_TRAIL_SPARKS: Burst = {
 };
 /** The rocket starts: a puff of smoke at the head of Seven. */
 const LAUNCH_PUFF: Burst = {
+  look: "puff",
   count: 10,
   colors: [new Color("#b7ada1"), new Color("#e8e2d8"), glow("#ffd36b")],
   slowest: 40,

@@ -1,4 +1,4 @@
-import { expect } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import {
   dataFileText,
   readDataFile,
@@ -28,6 +28,24 @@ const V2_DATA = {
   records: { games: 3, wins: 1, bestPollen: 80 },
 };
 
+/**
+ * The data in the data file of Bugfight, or `undefined` while there is none. The game can write the file while the
+ * test reads it: a test that reads an empty or a half file then got "Unexpected end of JSON input" (CI, 40.2). A
+ * poll with this function tries again.
+ */
+async function savedData(
+  page: Page,
+): Promise<{ setup: { scene: string }; sound: { music: number } } | undefined> {
+  const text = await readDataFile(page, FILE);
+  if (text === null) return undefined;
+  try {
+    return (JSON.parse(text) as { data: { setup: { scene: string }; sound: { music: number } } })
+      .data;
+  } catch {
+    return undefined;
+  }
+}
+
 // CI computers have no GPU. SwiftShader gives Chromium WebGL in software.
 test.use({ launchOptions: { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } });
 
@@ -55,10 +73,7 @@ test.describe("bugfight", () => {
     await page.getByRole("button", { name: "Free Play" }).click();
     await page.getByRole("radio", { name: "Cave" }).click();
     await expect(page.getByRole("status")).toHaveText("Gespeichert");
-    const file = JSON.parse((await readDataFile(page, "bugfight/bugfight.json")) ?? "") as {
-      data: { setup: { scene: string } };
-    };
-    expect(file.data.setup.scene).toBe("cave");
+    await expect.poll(async () => (await savedData(page))?.setup.scene).toBe("cave");
 
     // The volume of the music goes into the data file too.
     await page.getByRole("button", { name: "← Back" }).click();
@@ -67,14 +82,7 @@ test.describe("bugfight", () => {
       .getByRole("radiogroup", { name: "Music" })
       .getByRole("radio", { name: "50 %" })
       .click();
-    await expect
-      .poll(async () => {
-        const saved = JSON.parse((await readDataFile(page, "bugfight/bugfight.json")) ?? "") as {
-          data: { sound: { music: number } };
-        };
-        return saved.data.sound.music;
-      })
-      .toBe(0.5);
+    await expect.poll(async () => (await savedData(page))?.sound.music).toBe(0.5);
 
     await page.reload();
     await page.getByRole("button", { name: "Settings" }).click();
