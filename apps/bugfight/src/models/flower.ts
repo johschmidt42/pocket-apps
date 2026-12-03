@@ -92,7 +92,8 @@ export const flower: Figure = {
   spec: { root },
   motions: [
     { name: "bloom", label: "Blühen", seconds: null },
-    { name: "pop", label: "Ploppen", seconds: 0.3 },
+    // A little longer than the flower stays (`POP_SECONDS` in `render/lesson-view.ts`): it never blooms again.
+    { name: "pop", label: "Ploppen", seconds: 0.4 },
   ],
   pose,
 };

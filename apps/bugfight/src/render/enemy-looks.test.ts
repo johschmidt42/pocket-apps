@@ -1,4 +1,7 @@
 import { expect, test } from "vitest";
+import { ENEMY_KINDS } from "../content/enemies.ts";
+import { isBossKind } from "../sim/boss.ts";
+import { DEATH_SECONDS } from "./enemies-view.ts";
 import { lookOf } from "./enemy-looks.ts";
 
 test("no hit hides a motion of the big caterpillar: a hit in its roar keeps the roar", () => {
@@ -11,3 +14,11 @@ test("no hit hides a motion of the big caterpillar: a hit in its roar keeps the 
   expect(motions).not.toContain("hit");
   for (const motion of motions) expect(look.attackMotions).toContain(motion);
 });
+
+test.each(ENEMY_KINDS.filter((kind) => !isBossKind(kind)))(
+  "the death of %s lasts as long as the dead figure stays: it does not show again",
+  (kind) => {
+    const death = lookOf(kind).figure.motions.find((motion) => motion.name === "death");
+    expect(death?.seconds ?? 0).toBeGreaterThanOrEqual(DEATH_SECONDS);
+  },
+);

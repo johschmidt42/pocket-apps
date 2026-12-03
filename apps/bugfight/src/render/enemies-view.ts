@@ -26,8 +26,11 @@ export type EnemiesView = {
 const TURN_SPEED = 9;
 /** The motion "spit" can start in this number of ticks after the sim began the spit. */
 const SPIT_START_TICKS = 30;
-/** The length of the motion "death" of the ant. */
-const DEATH_SECONDS = 0.5;
+/**
+ * A dead enemy stays this long: the length of the motion "death" of the ant. The motion "death" of each kind lasts at
+ * least this long: else the figure goes back to its base motion and shows again for a moment.
+ */
+export const DEATH_SECONDS = 0.5;
 /** A wrapped enemy moves this much slower in its silk: it struggles a little. A hit still shows at full speed. */
 const WRAPPED_SPEED = 0.08;
 /** At this speed to the side (field units per second), an ant leans fully. */

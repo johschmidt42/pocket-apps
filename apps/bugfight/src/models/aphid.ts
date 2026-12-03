@@ -223,7 +223,8 @@ export const aphid: Figure = {
   motions: [
     { name: "hover", label: "Schweben", seconds: null },
     { name: "hit", label: "Treffer", seconds: 0.25 },
-    { name: "death", label: "Tod", seconds: 0.3 },
+    // As long as the dead figure stays (`DEATH_SECONDS` in `render/enemies-view.ts`): it stays gone after its pop.
+    { name: "death", label: "Tod", seconds: 0.5 },
   ],
   pose,
 };
