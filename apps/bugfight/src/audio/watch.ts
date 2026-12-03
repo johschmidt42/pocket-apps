@@ -151,17 +151,26 @@ function see(state: GameState, screen: Screen): Seen {
   };
 }
 
+/** A sound that the watcher heard, and its place in the field from the left to the right (null: no place). */
+export type Heard = { name: SoundName; x: number | null };
+
 /**
  * Makes a watcher. Give it each picture: the state of the game and the screen. It returns the sounds of the changes
- * since the last picture, each once. A new game gives no sounds in its first picture.
+ * since the last picture, each once, at the place of the first change. A new game gives no sounds in its first picture.
  */
-export function createWatcher(): (state: GameState, screen: Screen) => SoundName[] {
+export function createWatcher(): (state: GameState, screen: Screen) => Heard[] {
   let last: Seen | null = null;
   return (state, screen) => {
     const before = last;
     const now = see(state, screen);
     last = now;
-    const sounds = new Set<SoundName>();
+    const sounds = new Map<SoundName, number | null>();
+    const hear = (name: SoundName, x: number | null = null) => {
+      if (!sounds.has(name)) sounds.set(name, x);
+    };
+    const heard = () => [...sounds].map(([name, x]) => ({ name, x }));
+    const enemyX = (id: number) => state.enemies.find((enemy) => enemy.id === id)?.x ?? null;
+    const sevenX = state.player.x;
     if (before === null) return [];
     // The direction of the swing of the big caterpillar, also in the pause: else a turn could hide in it.
     for (const enemy of state.enemies) {
@@ -181,29 +190,30 @@ export function createWatcher(): (state: GameState, screen: Screen) => SoundName
         up !== swung.up &&
         Math.abs(enemy.swing) > CREAK_SWING
       ) {
-        sounds.add("bossSwing");
+        hear("bossSwing", enemy.x);
       }
     }
-    if (before.screen === "playing" && screen === "paused") sounds.add("uiPause");
-    if (before.screen === "paused" && screen === "playing") sounds.add("uiResume");
+    if (before.screen === "playing" && screen === "paused") hear("uiPause");
+    if (before.screen === "paused" && screen === "playing") hear("uiResume");
     // A new game starts its ticks again: its first picture has no sounds.
-    if (state.tick < before.tick || screen !== "playing") return [...sounds];
+    if (state.tick < before.tick || screen !== "playing") return heard();
 
     for (const enemy of state.enemies) {
       const was = before.enemies.get(enemy.id);
       const sound =
         was === undefined ? ARRIVAL_SOUNDS[enemy.kind] : STATE_SOUNDS[enemy.kind]?.[enemy.state];
-      if (sound !== undefined && was !== enemy.state) sounds.add(sound);
+      if (sound !== undefined && was !== enemy.state) hear(sound, enemy.x);
       // A spider mother swings through the middle under her anchor: there she is fastest, and her thread whooshes.
       const side = now.sides.get(enemy.id);
       const wasSide = before.sides.get(enemy.id);
       if (side !== undefined && wasSide !== undefined && side !== wasSide)
-        sounds.add("spiderSwing");
+        hear("spiderSwing", enemy.x);
       if (enemy.kind === "fireant" && enemy.alarmTicks > 0 && !before.alarmed.has(enemy.id)) {
-        sounds.add("fireantAlarm");
+        hear("fireantAlarm", enemy.x);
       }
     }
-    if ([...now.cocoons].some((id) => !before.cocoons.has(id))) sounds.add("silkWrap");
+    const wrapped = [...now.cocoons].find((id) => !before.cocoons.has(id));
+    if (wrapped !== undefined) hear("silkWrap", enemyX(wrapped));
     // The drum or the clock of the weapon in the hand loads after it was empty: a click for each round.
     const weapon = MAGAZINES.find((magazine) => magazine === state.player.weapon);
     if (
@@ -211,22 +221,27 @@ export function createWatcher(): (state: GameState, screen: Screen) => SoundName
       before.locked.has(weapon) &&
       now.rounds[weapon] > before.rounds[weapon]
     ) {
-      sounds.add("reloadTick");
+      hear("reloadTick", sevenX);
     }
     if (carried(state).some((name) => before.locked.has(name) && !now.locked.has(name))) {
-      sounds.add("weaponReady");
+      hear("weaponReady", sevenX);
     }
-    if (now.weapon !== before.weapon) sounds.add("weaponSwitch");
-    if (now.stink > before.stink) sounds.add("sevenGag");
-    if (before.breakTicks > 0 && now.breakTicks === 0) sounds.add("waveStart");
-    if (now.pollen > before.pollen) sounds.add("lootDrop");
-    if (now.capsules > before.capsules) sounds.add("capsuleAppear");
-    if (before.safeTicks > 0 && now.safeTicks === 0) sounds.add("shieldEnd");
-    if (now.mirror && !before.mirror) sounds.add("beamGlance");
-    if ([...now.angry].some((id) => !before.angry.has(id))) sounds.add("waspsAngry");
-    // With few spots, Seven's heart beats: the sound plays again after its interval (see `game-sounds.ts`).
+    if (now.weapon !== before.weapon) hear("weaponSwitch", sevenX);
+    if (now.stink > before.stink) hear("sevenGag", sevenX);
+    if (before.breakTicks > 0 && now.breakTicks === 0) hear("waveStart");
+    // New loot comes at the end of the list.
+    const newest = (kind: "pollen" | "capsule") =>
+      state.loot.findLast((loot) => loot.kind === kind)?.x ?? null;
+    if (now.pollen > before.pollen) hear("lootDrop", newest("pollen"));
+    if (now.capsules > before.capsules) hear("capsuleAppear", newest("capsule"));
+    if (before.safeTicks > 0 && now.safeTicks === 0) hear("shieldEnd", sevenX);
+    if (now.mirror && !before.mirror) hear("beamGlance", state.beam?.x ?? null);
+    const angry = [...now.angry].find((id) => !before.angry.has(id));
+    if (angry !== undefined) hear("waspsAngry", enemyX(angry));
+    // With few spots, Seven's heart beats (in the middle: it is in the head of the player). The sound plays again after
+    // its interval (see `game-sounds.ts`).
     const { spots } = state.player;
-    if (spots > 0 && spots <= FEW_SPOTS && state.over === null) sounds.add("heartbeat");
-    return [...sounds];
+    if (spots > 0 && spots <= FEW_SPOTS && state.over === null) hear("heartbeat");
+    return heard();
   };
 }

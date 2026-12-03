@@ -463,6 +463,13 @@ describe("the sounds of the game", () => {
     // An event without a place sounds in the middle.
     sounds([{ type: "wave-done", number: 1 }]);
     expect(play.mock.lastCall?.[1]).not.toHaveProperty("pan");
+    // A change that the watcher hears sounds where it is: Seven switches the weapon at the left.
+    wait(1);
+    state.player.x = -800;
+    state.player.weapon = state.player.weapon === "lens" ? "seeds" : "lens";
+    sounds([]);
+    expect(play.mock.lastCall?.[0]).toBe(SOUNDS.weaponSwitch.a);
+    expect(play.mock.lastCall?.[1].pan).toBeCloseTo(-0.7);
   });
 
   it("dips the music under a big sound, and makes it dull with few spots", () => {

@@ -395,14 +395,15 @@ export function createGameSounds(
     player.muffle(
       !ended && screen === "playing" && state.over === null && spots > 0 && spots <= FEW_SPOTS,
     );
-    const names = new Set([...events.map(soundFor), ...watch(state, screen)]);
-    /** The place of the first event of each sound in the picture. */
+    const heard = watch(state, screen);
+    const names = new Set([...events.map(soundFor), ...heard.map(({ name }) => name)]);
+    /** The place of each sound in the picture: of its first event, else of the change that the watcher heard. */
     const places = new Map<SoundName, number>();
-    for (const event of events) {
-      const x = xOf(event, state);
-      const name = soundFor(event);
+    const place = (name: SoundName, x: number | null) => {
       if (x !== null && !places.has(name)) places.set(name, x);
-    }
+    };
+    for (const event of events) place(soundFor(event), xOf(event, state));
+    for (const { name, x } of heard) place(name, x);
     if (bossBlast) names.add("bossDied");
     if (levelUnlocked) names.add("levelUnlock");
     for (const name of SOUND_NAMES) {

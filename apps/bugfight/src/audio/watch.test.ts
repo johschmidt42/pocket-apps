@@ -10,7 +10,7 @@ function watching(state: GameState) {
   expect(watch(state, "playing")).toEqual([]);
   return (screen: "playing" | "paused" = "playing") => {
     state.tick += 1;
-    return watch(state, screen);
+    return watch(state, screen).map(({ name }) => name);
   };
 }
 
@@ -191,5 +191,36 @@ describe("the watcher of the sounds", () => {
     expect(next()).toEqual(["waspsAngry"]);
     enemyOf(state, "bombardier").state = "recoiling";
     expect(next()).toEqual(["beetleRecoil"]);
+  });
+
+  it("hears each change at its place in the field", () => {
+    const state = createState(1, WAVES.wasps);
+    state.enemies.push(...createState(1, WAVES.bombardiers).enemies);
+    const watch = createWatcher();
+    watch(state, "playing");
+    const wasp = state.enemies.find((enemy) => enemy.kind === "wasp");
+    if (wasp?.kind === "wasp") {
+      wasp.angry = true;
+      wasp.x = -300;
+    }
+    const beetle = enemyOf(state, "bombardier");
+    beetle.state = "recoiling";
+    beetle.x = 250;
+    state.player.x = 120;
+    state.player.stink = 0.2;
+    state.loot.push({ kind: "capsule", x: 40 } as GameState["loot"][number]);
+    state.tick += 1;
+    expect(watch(state, "playing")).toEqual(
+      expect.arrayContaining([
+        { name: "waspsAngry", x: -300 },
+        { name: "beetleRecoil", x: 250 },
+        { name: "sevenGag", x: 120 },
+        { name: "capsuleAppear", x: 40 },
+      ]),
+    );
+    // The heart beats in the middle.
+    state.player.spots = 1;
+    state.tick += 1;
+    expect(watch(state, "playing")).toContainEqual({ name: "heartbeat", x: null });
   });
 });
