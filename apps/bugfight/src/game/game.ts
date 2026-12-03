@@ -502,6 +502,8 @@ export function createGame(
    * come only with the blast (the user's wish).
    */
   let heldCleared = false;
+  /** The real time until the victory after the blast of a boss, or null. */
+  let victoryIn: number | null = null;
   /** True after a won level opened a new level, until the map shows it. */
   let unlockPending = false;
   /** The game time after the win at which the game ends: later after the death of a boss. Null before the win. */
@@ -603,6 +605,7 @@ export function createGame(
     slowSeconds = 0;
     blastIn = null;
     heldCleared = false;
+    victoryIn = null;
     wonEnd = null;
     alpha = 1;
   };
@@ -715,12 +718,20 @@ export function createGame(
       seconds = frame.seconds;
       alpha = frame.alpha;
       publishHud();
+      if (victoryIn !== null) {
+        victoryIn -= real;
+        if (victoryIn <= 0) {
+          victoryIn = null;
+          events.push({ type: "wave-cleared" });
+        }
+      }
       if (blastIn !== null) {
         blastIn -= seconds;
         if (blastIn <= 0) {
           bossBlast = true;
           blastIn = null;
-          if (heldCleared) events.push({ type: "wave-cleared" });
+          // First the blast, then the victory: it comes a moment later, in real time (the slow motion runs).
+          if (heldCleared) victoryIn = BOSS_DEATH.victorySeconds;
           heldCleared = false;
           // Seven can die while the boss dies, by its helpers: then the loss has no slow motion.
           if (state.over !== "lost")

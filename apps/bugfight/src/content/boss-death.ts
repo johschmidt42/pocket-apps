@@ -6,10 +6,13 @@
  * - Then its body shakes and swells, it flashes white, and small blasts pop on it, faster and faster, for
  *   `blastSeconds` of game time.
  * - Then it bursts: one big blast with rings of light, and the game runs in slow motion.
- * - If the boss was the last enemy, the game ends `afterBlastSeconds` of game time after its blast.
+ * - If the boss was the last enemy, the victory (the cheer of Seven and the fanfare) comes `victorySeconds` of real
+ *   time after the blast: first the blast, then the victory (the user's wish). The game ends `afterBlastSeconds` of
+ *   game time after the blast.
  */
 export const BOSS_DEATH = {
   hitStopSeconds: 0.25,
   blastSeconds: 1.8,
-  afterBlastSeconds: 1.6,
+  victorySeconds: 1.2,
+  afterBlastSeconds: 2.2,
 };
