@@ -37,7 +37,9 @@ import {
   type WeaponName,
 } from "../content/weapons.ts";
 import type { View } from "../render/view.ts";
+import { BOSS_DEATH } from "../content/boss-death.ts";
 import { bossBar, type BossBar } from "../sim/boss-bar.ts";
+import { isBossKind } from "../sim/boss.ts";
 import { createBot } from "../sim/bot.ts";
 import { burstTypeOf, type SimEvent } from "../sim/events.ts";
 import { TICK_SECONDS } from "../sim/field.ts";
@@ -403,6 +405,10 @@ export function createGame(
   let debugFactor = 1;
   /** The real seconds of slow motion that are left. */
   let slowSeconds = 0;
+  /** The game time until the blast of a dying boss (`BOSS_DEATH`), or null. */
+  let blastIn: number | null = null;
+  /** The game time after the win at which the game ends: later after the death of a boss. Null before the win. */
+  let wonEnd: number | null = null;
   /** The picture shows the newest tick until the next game starts to run. */
   let alpha = 1;
   /** The presses of the special weapon with no charge left, in this game. */
@@ -491,6 +497,8 @@ export function createGame(
     emptyPresses = 0;
     endSeconds = 0;
     slowSeconds = 0;
+    blastIn = null;
+    wonEnd = null;
     alpha = 1;
   };
   /** The enemies that the setup shows at its sides: the enemies of the shown wave, or the boss. */
@@ -554,16 +562,32 @@ export function createGame(
             loop.hitStop(hitStopSeconds);
         }
         if (event.type === "special-empty") emptyPresses += 1;
+        // The death of a boss: the game holds, and the slow motion waits for its blast.
+        if (event.type === "enemy-died" && isBossKind(event.kind)) {
+          loop.hitStop(BOSS_DEATH.hitStopSeconds);
+          blastIn = BOSS_DEATH.blastSeconds;
+        }
         if (event.type === "wave-cleared") {
-          slowSeconds = SLOW_MOTION.holdSeconds + SLOW_MOTION.returnSeconds;
+          // After the death of a boss, the game ends only after its blast.
+          if (blastIn === null) {
+            slowSeconds = SLOW_MOTION.holdSeconds + SLOW_MOTION.returnSeconds;
+            wonEnd = END_SECONDS.won;
+          } else wonEnd = blastIn + BOSS_DEATH.afterBlastSeconds;
         }
       }
       seconds = frame.seconds;
       alpha = frame.alpha;
       publishHud();
+      if (blastIn !== null) {
+        blastIn -= seconds;
+        if (blastIn <= 0) {
+          blastIn = null;
+          slowSeconds = SLOW_MOTION.holdSeconds + SLOW_MOTION.returnSeconds;
+        }
+      }
       if (state.over !== null) {
         endSeconds += seconds;
-        if (endSeconds >= END_SECONDS[state.over]) {
+        if (endSeconds >= (state.over === "won" ? (wonEnd ?? END_SECONDS.won) : END_SECONDS.lost)) {
           change(state.over === "won" ? "win" : "lose");
           controls.release();
         }

@@ -1,4 +1,5 @@
 import { ANT_QUEEN } from "../content/enemies.ts";
+import { bossDeath, BOSS_DEATH_MOTION_SECONDS } from "./boss-death.ts";
 import { ANGRY, bossEye, bossFlash, DAZED, face, FURIOUS, mixMood, restMood } from "./boss-face.ts";
 import { pair, type Figure, type FigureInput, type FigurePose, type Part } from "./model.ts";
 import { addPoses, bothSides, ease, keys, wave, type Pose, type Vec3 } from "./pose.ts";
@@ -587,17 +588,8 @@ function motionPose(input: FigureInput): FigurePose {
       return { parts: ram(input), flash: 0 };
     case "stuck":
       return { parts: fallen(input), flash: 0 };
-    case "death": {
-      const size = keys(
-        [
-          [0, 1],
-          [0.1, 1.1],
-          [0.4, 0],
-        ],
-        input.motionTime,
-      );
-      return { parts: addPoses(idle(input), { body: { grow: size } }), flash: 1 };
-    }
+    case "death":
+      return bossDeath(input, idle(input));
     default:
       return { parts: idle(input), flash: 0 };
   }
@@ -638,7 +630,7 @@ export const antQueen: Figure = {
     { name: "aim", label: "Zielen", seconds: null },
     { name: "ram", label: "Rammen", seconds: null },
     { name: "stuck", label: "Benommen", seconds: null },
-    { name: "death", label: "Tod", seconds: 0.5 },
+    { name: "death", label: "Tod", seconds: BOSS_DEATH_MOTION_SECONDS },
   ],
   pose,
 };

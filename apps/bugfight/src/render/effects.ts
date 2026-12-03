@@ -1,6 +1,7 @@
 import { Color } from "three";
 import { CLOCK, MUZZLE_Y } from "../content/tuning.ts";
-import { STINK } from "../content/enemies.ts";
+import { BOSS_DEATH } from "../content/boss-death.ts";
+import { bodyOf, STINK } from "../content/enemies.ts";
 import { cryLengthOf, mouthOf } from "../sim/boss-bar.ts";
 import { isBoss, isBossKind } from "../sim/boss.ts";
 import type { EnemyKindName } from "../content/enemies.ts";
@@ -14,6 +15,7 @@ import {
 } from "../sim/events.ts";
 import type { GameState } from "../sim/state.ts";
 import { lookOf, PAPER } from "./enemy-looks.ts";
+import { cosmeticRandom } from "./cosmetic-random.ts";
 import { createParticles, type Burst, type Particles } from "./particles.ts";
 import { SPECIAL_LOOKS } from "./special-looks.ts";
 import { GLOW } from "./stage.ts";
@@ -337,6 +339,46 @@ const TORN_SILK: Burst = {
   fall: 700,
 };
 
+/** A small blast on the body of a dying boss: hot sparks of fire and white light. */
+const BOSS_POP: Burst = {
+  count: 14,
+  colors: [glow("#fff3b0"), glow("#ffb347"), glow("#ff6a2a"), new Color("#ffffff")],
+  slowest: 60,
+  fastest: 380,
+  size: 7,
+  seconds: 0.35,
+};
+/** The blast of a boss: a ring of white light that flies out fast. All its sparks have nearly the same speed. */
+const BLAST_RING: Burst = {
+  count: 110,
+  colors: [glow("#ffffff"), glow("#fff3b0")],
+  slowest: 1500,
+  fastest: 1580,
+  size: 10,
+  seconds: 0.9,
+};
+/** A second, slower ring of gold after the white ring. */
+const GOLD_RING: Burst = {
+  count: 80,
+  colors: [glow("#ffd36b"), glow("#ffb347")],
+  slowest: 820,
+  fastest: 880,
+  size: 8,
+  seconds: 1.1,
+};
+/** The core of the blast of a boss: a dense ball of fire and light. */
+const BLAST_CORE: Burst = {
+  count: 90,
+  colors: [glow("#ffffff"), glow("#fff3b0"), glow("#ffb347"), glow("#ff6a2a")],
+  slowest: 40,
+  fastest: 520,
+  size: 14,
+  seconds: 0.7,
+};
+/** At first, a dying boss pops this many times per second; at its blast, `BOSS_POPS_MOST` times. */
+const BOSS_POPS_FIRST = 4;
+const BOSS_POPS_MOST = 22;
+
 /**
  * The trauma of the screen: 0 is calm, 1 is the strongest shake. An event adds to it, and time takes from it. The
  * trauma of the burst of a special weapon is in `SPECIAL_LOOKS`.
@@ -352,7 +394,11 @@ const TRAUMA = {
   /** A boss cries out: the screen shakes for the whole cry. */
   bossCry: 0.75,
   weakSpot: 0.08,
-  bossDied: 1,
+  /** The hit that kills a boss. Then the screen shakes more and more until its blast. */
+  bossDied: 0.6,
+  bossDyingFirst: 0.25,
+  bossDyingMost: 0.7,
+  bossBlast: 1,
 };
 const TRAUMA_PER_SECOND = 1.7;
 
@@ -434,8 +480,52 @@ function burnBeam(state: GameState, particles: Particles, time: number, seconds:
 
 export function createEffects(seed: number): Effects {
   const particles = createParticles(seed);
+  const random = cosmeticRandom(seed + 1);
   let trauma = 0;
   let time = 0;
+  /** The bosses that die now: where, how big, since when, and the time to their next small blast. */
+  let dyingBosses: {
+    kind: EnemyKindName;
+    x: number;
+    y: number;
+    radius: number;
+    seconds: number;
+    nextPop: number;
+  }[] = [];
+
+  /**
+   * A dying boss in this time: small blasts pop on its body, faster and faster, and the screen shakes more and more.
+   * At the end, it bursts (`BOSS_DEATH`). Returns false after its blast.
+   */
+  const dieOn = (boss: (typeof dyingBosses)[number], seconds: number): boolean => {
+    boss.seconds += seconds;
+    const part = Math.min(boss.seconds / BOSS_DEATH.blastSeconds, 1);
+    if (part >= 1) {
+      particles.burst(boss.x, boss.y, BLAST_CORE);
+      particles.burst(boss.x, boss.y, BLAST_RING);
+      particles.burst(boss.x, boss.y, GOLD_RING);
+      particles.burst(boss.x, boss.y, BOSS_POLLEN);
+      const splinters = lookOf(boss.kind).splinters;
+      particles.burst(boss.x, boss.y, { ...splinters, count: splinters.count * 4, fastest: 900 });
+      trauma += TRAUMA.bossBlast;
+      return false;
+    }
+    trauma = Math.max(
+      trauma,
+      TRAUMA.bossDyingFirst + (TRAUMA.bossDyingMost - TRAUMA.bossDyingFirst) * part,
+    );
+    boss.nextPop -= seconds;
+    while (boss.nextPop <= 0) {
+      const angle = random() * 2 * Math.PI;
+      const reach = Math.sqrt(random()) * boss.radius;
+      const x = boss.x + Math.cos(angle) * reach;
+      const y = boss.y + Math.sin(angle) * reach;
+      particles.burst(x, y, BOSS_POP);
+      particles.burst(x, y, { ...lookOf(boss.kind).splinters, count: 3 });
+      boss.nextPop += 1 / (BOSS_POPS_FIRST + (BOSS_POPS_MOST - BOSS_POPS_FIRST) * part);
+    }
+    return true;
+  };
 
   /** The puffs of the stink: the trails of the bombs, the glands of stink bugs that pump themselves up, and Seven in a cloud. */
   const emitStink = (state: GameState, seconds: number) => {
@@ -492,8 +582,15 @@ export function createEffects(seed: number): Effects {
             particles.burst(event.x, event.y, DEATH_SPARKS);
             trauma += deathTrauma(event.kind);
             if (isBossKind(event.kind)) {
-              particles.burst(event.x, event.y, BOSS_POLLEN);
-              particles.burst(event.x, event.y, { ...DEATH_SPARKS, count: 60, fastest: 900 });
+              particles.burst(event.x, event.y, { ...DEATH_SPARKS, count: 40, fastest: 900 });
+              dyingBosses.push({
+                kind: event.kind,
+                x: event.x,
+                y: event.y,
+                radius: bodyOf(event.kind).radius,
+                seconds: 0,
+                nextPop: 0,
+              });
             }
             if (event.kind === "nest") {
               for (const enemy of state.enemies) {
@@ -680,6 +777,7 @@ export function createEffects(seed: number): Effects {
       ) {
         particles.burst(player.x, player.y + MUZZLE_Y, LENS_STEAM);
       }
+      dyingBosses = dyingBosses.filter((boss) => dieOn(boss, seconds));
       emitStink(state, seconds);
       emitTrails(state, seconds);
       // An angry wasp (its nest is gone) leaves a trail of hot red sparks: the player sees its rage.
@@ -699,6 +797,7 @@ export function createEffects(seed: number): Effects {
     },
     reset() {
       trauma = 0;
+      dyingBosses = [];
       particles.reset();
     },
     dispose: particles.dispose,

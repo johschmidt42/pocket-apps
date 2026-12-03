@@ -1,5 +1,6 @@
 import { BIG_CATERPILLAR } from "../content/enemies.ts";
 import { pair, type Figure, type FigureInput, type FigurePose, type Part } from "./model.ts";
+import { bossDeath, BOSS_DEATH_MOTION_SECONDS } from "./boss-death.ts";
 import { ANGRY, bossEye, bossFlash, face, FURIOUS, mixMood, restMood } from "./boss-face.ts";
 import { addPoses, bothSides, ease, keys, wave, type Pose } from "./pose.ts";
 
@@ -487,21 +488,8 @@ function motionPose(input: FigureInput): FigurePose {
       };
     case "spit":
       return { parts: spit(input), flash: 0 };
-    case "death": {
-      // It falls off its leaf: it shrinks fast and is gone. The burst of the effects covers it.
-      const size = keys(
-        [
-          [0, 1],
-          [0.1, 1.15],
-          [0.4, 0],
-        ],
-        input.motionTime,
-      );
-      return {
-        parts: addPoses(eat(input), { body: { grow: size, move: [0, -60 * input.motionTime, 0] } }),
-        flash: 1,
-      };
-    }
+    case "death":
+      return bossDeath(input, eat(input));
     default:
       return { parts: eat(input), flash: 0 };
   }
@@ -547,7 +535,7 @@ export const bigCaterpillar: Figure = {
     { name: "call", label: "Rufen", seconds: BIG_CATERPILLAR.callSeconds },
     { name: "rear", label: "Aufrichten", seconds: BIG_CATERPILLAR.rearSeconds },
     { name: "spit", label: "Spucken", seconds: 0.5 },
-    { name: "death", label: "Fallen", seconds: 0.5 },
+    { name: "death", label: "Tod", seconds: BOSS_DEATH_MOTION_SECONDS },
   ],
   pose,
 };

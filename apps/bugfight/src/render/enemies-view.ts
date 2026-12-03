@@ -1,5 +1,7 @@
 import { Group } from "three";
+import { BOSS_DEATH_MOTION_SECONDS } from "../models/boss-death.ts";
 import { clamp } from "../models/pose.ts";
+import { isBossKind } from "../sim/boss.ts";
 import { isWrapped } from "../sim/cocoons.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { TICKS_PER_SECOND } from "../sim/field.ts";
@@ -37,7 +39,7 @@ export function createEnemiesView(): EnemiesView {
   const object = new Group();
   const alive = new Map<number, FigureView>();
   /** The figures of dead enemies. They play their death and go away. */
-  let dying: { figure: FigureView; seconds: number; heading: number }[] = [];
+  let dying: { figure: FigureView; seconds: number; heading: number; boss: boolean }[] = [];
   /** The direction of each enemy that the player sees from above: the angle of its front, 0 is up. */
   const headings = new Map<number, number>();
   const turnTo = (id: number, facing: Facing, seconds: number): number => {
@@ -84,7 +86,12 @@ export function createEnemiesView(): EnemiesView {
         if (figure === undefined) continue;
         alive.delete(event.id);
         figure.play("death");
-        dying.push({ figure, seconds: 0, heading: headings.get(event.id) ?? 0 });
+        dying.push({
+          figure,
+          seconds: 0,
+          heading: headings.get(event.id) ?? 0,
+          boss: isBossKind(event.kind),
+        });
         headings.delete(event.id);
       }
 
@@ -123,14 +130,22 @@ export function createEnemiesView(): EnemiesView {
 
       dying = dying.filter((entry) => {
         entry.seconds += seconds;
-        if (entry.seconds >= DEATH_SECONDS) {
+        if (entry.seconds >= (entry.boss ? BOSS_DEATH_MOTION_SECONDS : DEATH_SECONDS)) {
           remove(entry.figure);
           return false;
         }
         // The figure stays where it died, in its direction.
         const { x, y, z } = entry.figure.object.position;
-        // A beetle dies only without its armor: its plates do not come back. A nest dies with all its cracks.
-        entry.figure.update(seconds, { lean: [0, 0], look: [0, 0], spots: 0, plates: 0, wear: 1 });
+        // A beetle dies only without its armor: its plates do not come back. A nest dies with all its cracks. A boss
+        // dies in its full rage: angry, with its mad face.
+        entry.figure.update(seconds, {
+          lean: [0, 0],
+          look: [0, 0],
+          spots: 0,
+          plates: 0,
+          wear: 1,
+          ...(entry.boss ? { angry: true, mad: 1 } : {}),
+        });
         entry.figure.object.position.set(x, y, z);
         entry.figure.object.rotation.z = entry.heading;
         return true;
