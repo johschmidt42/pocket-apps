@@ -15,8 +15,10 @@ const MIN_ATTACK = 0.001;
  */
 export type Mixer = {
   context: BaseAudioContext;
-  /** The node that each sound connects to. */
-  input: AudioNode;
+  /** The node that each sound connects to: the volume of the sounds (see `setVolume` of the player). */
+  input: GainNode;
+  /** The node that the music connects to: the volume of the music. */
+  music: GainNode;
   white: AudioBuffer;
   brown: AudioBuffer;
   /** The decoded clips, by their data URL (see `loadClips`). */
@@ -38,6 +40,11 @@ export function createMixer(
   compressor.release.value = 0.15;
   gain.connect(compressor);
   compressor.connect(context.destination);
+  // Two volumes before the compressor: one for the sounds, one for the music.
+  const effects = context.createGain();
+  effects.connect(gain);
+  const music = context.createGain();
+  music.connect(gain);
 
   const rate = context.sampleRate;
   const noise = context.createBuffer(1, rate, rate);
@@ -52,7 +59,12 @@ export function createMixer(
     last = (last + 0.02 * sample) / 1.02;
     deep[index] = last * 3.5;
   }
-  return { context, input: gain, white: noise, brown, clips: new Map() };
+  return { context, input: effects, music, white: noise, brown, clips: new Map() };
+}
+
+/** The volume control that a sound connects to: the music or the sounds. */
+export function busOf(mixer: Mixer, sound: Sound): GainNode {
+  return sound.bus === "music" ? mixer.music : mixer.input;
 }
 
 /** True if the mixer has all clips of the sound, so that the sound can play at once. */
@@ -98,7 +110,7 @@ export function playSound(mixer: Mixer, sound: Sound, at: number, random: () => 
   const { context } = mixer;
   const volume = context.createGain();
   volume.gain.value = sound.volume;
-  volume.connect(mixer.input);
+  volume.connect(busOf(mixer, sound));
   for (const layer of sound.layers) {
     switch (layer.kind) {
       case "tone":

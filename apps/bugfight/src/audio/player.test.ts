@@ -178,4 +178,17 @@ describe("the player of the browser", () => {
     player.sustain(music, 1, 0.8);
     expect(made).toHaveBeenCalledOnce();
   });
+
+  it("sets the volume of the music and of the sounds, also before the first sound, and mutes both", () => {
+    const { context } = stubAudio();
+    const player = webAudioPlayer(() => 0.5);
+    player.setVolume({ music: 0.5, effects: 0.25, muted: false });
+    player.play(SOUND, { times: 1, varied: false });
+    const [, effects, music] = context.gains;
+    expect(effects!.gain.planned.at(-1)).toMatchObject({ kind: "target", value: 0.25 });
+    expect(music!.gain.planned.at(-1)).toMatchObject({ kind: "target", value: 0.5 });
+    player.setVolume({ music: 0.5, effects: 0.25, muted: true });
+    expect(effects!.gain.planned.at(-1)).toMatchObject({ kind: "target", value: 0 });
+    expect(music!.gain.planned.at(-1)).toMatchObject({ kind: "target", value: 0 });
+  });
 });

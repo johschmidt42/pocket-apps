@@ -21,7 +21,7 @@ function setup(settings: SoundSettings = DEFAULT_SOUND_SETTINGS) {
   let time = 10;
   const state = createState();
   const frame = createGameSounds(
-    { play, sustain },
+    { play, sustain, setVolume: vi.fn() },
     () => current,
     () => time,
   );

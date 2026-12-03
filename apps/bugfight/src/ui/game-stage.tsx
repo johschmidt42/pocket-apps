@@ -5,7 +5,7 @@ import { cn } from "@pocket-apps/ui/lib/utils";
 import { useEffect, useRef, useState } from "react";
 import { createGame, readOptions, type Game } from "../game/game.ts";
 import { recordsAfter, sameSetup, setupOf } from "../game/saved.ts";
-import { useDataFile } from "../schema.ts";
+import { useDataFile, type SoundVolume } from "../schema.ts";
 import type { ViewFactory } from "../render/view.ts";
 import type { SoundPlayer } from "../audio/player.ts";
 import {
@@ -61,6 +61,17 @@ export function GameStage({
   useEffect(() => {
     latestPlayer.current = soundPlayer;
   }, [soundPlayer]);
+  // The volume: with a data folder in the save game, without one only in this tab (`update` saves nothing then).
+  const [tabVolume, setTabVolume] = useState<SoundVolume | null>(null);
+  const volume = hasFolder ? data.sound : (tabVolume ?? data.sound);
+  function changeVolume(next: SoundVolume): void {
+    if (hasFolder) update((current) => ({ ...current, sound: next }));
+    else setTabVolume(next);
+  }
+  // The volume goes to the player: the player is an external system.
+  useEffect(() => {
+    soundPlayer.setVolume(volume);
+  }, [soundPlayer, volume]);
   const [playUi] = useState(() => (name: SoundName) => {
     playChosen(latestPlayer.current, latestSounds.current, name);
   });
@@ -166,6 +177,11 @@ export function GameStage({
                 soundPlayer={soundPlayer}
                 soundSettings={soundSettings}
                 onSoundSettings={setSoundSettings}
+                volume={volume}
+                onVolume={changeVolume}
+                onToggleMute={() => {
+                  changeVolume({ ...volume, muted: !volume.muted });
+                }}
               />
             </UiSoundContext>
             <SaveIndicator save={save} />

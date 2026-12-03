@@ -27,11 +27,14 @@ const TONE: Sound = {
 };
 
 describe("the mixer", () => {
-  it("sends all sounds through one volume and a compressor to the speakers", () => {
+  it("sends the sounds and the music through their volumes, one volume and a compressor to the speakers", () => {
     const context = fakeAudioContext();
     const mixer = mixerOf(context);
-    const [volume] = context.gains;
-    expect(mixer.input).toBe(volume);
+    const [volume, effects, music] = context.gains;
+    expect(mixer.input).toBe(effects);
+    expect(mixer.music).toBe(music);
+    expect(effects!.outputs).toEqual([volume]);
+    expect(music!.outputs).toEqual([volume]);
     expect(volume!.gain.value).toBe(0.5);
     expect(volume!.outputs).toEqual([context.compressor]);
     expect(context.compressor.outputs).toEqual([context.destination]);
@@ -56,7 +59,7 @@ describe("a sound", () => {
     const context = fakeAudioContext();
     const mixer = mixerOf(context);
     playSound(mixer, TONE, 1, () => 0);
-    const [, volume, envelope] = context.gains;
+    const [, , , volume, envelope] = context.gains;
     const [oscillator] = context.oscillators;
     expect(volume!.gain.value).toBe(2);
     expect(volume!.outputs).toEqual([mixer.input]);
@@ -302,5 +305,15 @@ describe("a lasting sound", () => {
     expect(source!.loopStart).toBe(0.2);
     expect(source!.loopEnd).toBe(1.7);
     expect(source!.starts).toEqual([{ time: 0, offset: 0.2 }]);
+  });
+});
+
+describe("the music", () => {
+  it("goes through the volume of the music, not of the sounds", () => {
+    const context = fakeAudioContext();
+    const mixer = mixerOf(context);
+    playSound(mixer, { ...TONE, bus: "music" }, 0, () => 0);
+    const volume = context.gains.at(-2);
+    expect(volume!.outputs).toEqual([mixer.music]);
   });
 });

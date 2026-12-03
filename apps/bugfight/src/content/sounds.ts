@@ -203,27 +203,32 @@ const RECORDED: Variation = { pitch: 0.05, length: 0, volume: 0.12 };
  */
 const LOOP = { start: 0.2, end: 1.7 };
 
-/**
- * A piece of music or the sound of a place from `src/sounds/`: a loop file of `make-loop.py` without the start and the
- * end of the recording. It loops from 0.2 s to 0.2 s + `length`. It does not vary.
- */
+/** A piece of music from `src/sounds/` (a loop file, see `loopFile`): it follows the volume of the music. */
 function music(name: string, length: number, volume: number): Candidates {
+  return { a: { ...loopFile(name, length, volume), bus: "music" } };
+}
+
+/** The quiet sound of a place: a loop file as `music`, but it follows the volume of the sounds. */
+function place(name: string, length: number, volume: number): Candidates {
+  return { a: loopFile(name, length, volume) };
+}
+
+/** A loop file of `make-loop.py`: it loops from 0.2 s to 0.2 s + `length`, and it does not vary. */
+function loopFile(name: string, length: number, volume: number): Sound {
   return {
-    a: {
-      layers: [
-        {
-          kind: "clip",
-          data: file(name),
-          start: 0,
-          gain: 1,
-          rate: 1,
-          loop: { start: LOOP.start, end: LOOP.start + length },
-        },
-      ],
-      volume,
-      variation: { pitch: 0, length: 0, volume: 0 },
-      gap: length,
-    },
+    layers: [
+      {
+        kind: "clip",
+        data: file(name),
+        start: 0,
+        gain: 1,
+        rate: 1,
+        loop: { start: LOOP.start, end: LOOP.start + length },
+      },
+    ],
+    volume,
+    variation: { pitch: 0, length: 0, volume: 0 },
+    gap: length,
   };
 }
 
@@ -726,17 +731,17 @@ export const SOUNDS = {
   beamGlance: oneTake("beamGlance-1", 0.3, 0.8), // -38
   processionMarch: oneTake("processionMarch-2", 0.33, 1.7), // -36
   // The quiet sound of each place (16 s of ElevenLabs, a loop of 13.5 s). It is under the music.
-  ambGarden: music("loop-ambGarden-1", 13.5, 0.5), // -42 integrated
-  ambPond: music("loop-ambPond-1", 13.5, 0.97), // -42 integrated
-  ambSunflowers: music("loop-ambSunflowers-1", 13.5, 0.28), // -42 integrated
-  ambAutumn: music("loop-ambAutumn-1", 13.5, 0.97), // -42 integrated
-  ambGreenhouse: music("loop-ambGreenhouse-1", 13.5, 0.64), // -42 integrated
-  ambCellar: music("loop-ambCellar-1", 13.5, 0.62), // -42 integrated
-  ambAntnest: music("loop-ambAntnest-1", 13.5, 0.71), // -42 integrated
-  ambPicnic: music("loop-ambPicnic-1", 13.5, 0.79), // -42 integrated
-  ambForest: music("loop-ambForest-1", 13.5, 0.55), // -42 integrated
-  ambCave: music("loop-ambCave-1", 13.5, 0.66), // -42 integrated
-  ambNight: music("loop-ambNight-1", 13.5, 0.38), // -42 integrated
+  ambGarden: place("loop-ambGarden-1", 13.5, 0.5), // -42 integrated
+  ambPond: place("loop-ambPond-1", 13.5, 0.97), // -42 integrated
+  ambSunflowers: place("loop-ambSunflowers-1", 13.5, 0.28), // -42 integrated
+  ambAutumn: place("loop-ambAutumn-1", 13.5, 0.97), // -42 integrated
+  ambGreenhouse: place("loop-ambGreenhouse-1", 13.5, 0.64), // -42 integrated
+  ambCellar: place("loop-ambCellar-1", 13.5, 0.62), // -42 integrated
+  ambAntnest: place("loop-ambAntnest-1", 13.5, 0.71), // -42 integrated
+  ambPicnic: place("loop-ambPicnic-1", 13.5, 0.79), // -42 integrated
+  ambForest: place("loop-ambForest-1", 13.5, 0.55), // -42 integrated
+  ambCave: place("loop-ambCave-1", 13.5, 0.66), // -42 integrated
+  ambNight: place("loop-ambNight-1", 13.5, 0.38), // -42 integrated
 } satisfies Record<SoundName, Candidates>;
 
 /**

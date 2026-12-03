@@ -129,6 +129,17 @@ const ENGLISH = {
   /** The sound lab: the switch of the variation, the buttons of a sound, and a tip. */
   soundVariation: "Variation",
   soundVariationNames: { off: "Off", on: "On" } satisfies Record<"off" | "on", string>,
+  /** The settings: the sound on or off (also the key M), and the volume of the music and of the sounds. */
+  soundOnOff: "Sound (key M)",
+  volumeMusic: "Music",
+  volumeEffects: "Sounds",
+  volumeLevels: {
+    "0": "Off",
+    "25": "25 %",
+    "50": "50 %",
+    "75": "75 %",
+    "100": "100 %",
+  } satisfies Record<"0" | "25" | "50" | "75" | "100", string>,
   soundPlay: "Play",
   soundFiveTimes: "5×",
   soundPlayLabel: (name: string) => `Play ${name}`,
@@ -829,6 +840,10 @@ const GERMAN: Texts = {
   soundsInfo: "Hör dir die Kandidaten jedes Klangs an und wähle einen.",
   soundVariation: "Variation",
   soundVariationNames: { off: "Aus", on: "An" },
+  soundOnOff: "Ton (Taste M)",
+  volumeMusic: "Musik",
+  volumeEffects: "Klänge",
+  volumeLevels: { "0": "Aus", "25": "25 %", "50": "50 %", "75": "75 %", "100": "100 %" },
   soundPlay: "Abspielen",
   soundFiveTimes: "5×",
   soundPlayLabel: (name: string) => `${name} abspielen`,

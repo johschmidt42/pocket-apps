@@ -1,6 +1,14 @@
 import { random as seeded } from "../sim/random.ts";
 import { vary, type Sound } from "./sound.ts";
-import { createMixer, hasClips, loadClips, loopSound, playSound, type Mixer } from "./synth.ts";
+import {
+  busOf,
+  createMixer,
+  hasClips,
+  loadClips,
+  loopSound,
+  playSound,
+  type Mixer,
+} from "./synth.ts";
 
 /** The volume of all sounds together, from 0 to 1. */
 const VOLUME = 0.35;
@@ -25,7 +33,15 @@ export type SoundPlayer = {
    * would refuse the audio.
    */
   sustain: (sound: Sound, level: number, fade?: number) => void;
+  /** Sets the volume of the music and of the sounds, from 0 to 1. Muted, all is silent. */
+  setVolume: (volume: Volume) => void;
 };
+
+/** The volume of the music and of the sounds, and if the game is muted. */
+export type Volume = { music: number; effects: number; muted: boolean };
+
+/** The time in which a new volume fades in, in seconds. */
+const VOLUME_FADE = 0.05;
 
 /**
  * True after the first action of the user on the page (a click, a key). A browser without `userActivation` (jsdom, an
@@ -42,10 +58,22 @@ export function webAudioPlayer(random: () => number = Math.random): SoundPlayer 
   /** The volume of each lasting sound that plays, and its last level. */
   const lasting = new Map<Sound, { gain: GainNode; level: number }>();
   const loading = new Set<Sound>();
+  let volume: Volume = { music: 1, effects: 1, muted: false };
+
+  /** Gives the volume to the two controls of the mixer. */
+  function applyVolume(target: Mixer): void {
+    const now = target.context.currentTime;
+    target.input.gain.setTargetAtTime(volume.muted ? 0 : volume.effects, now, VOLUME_FADE);
+    target.music.gain.setTargetAtTime(volume.muted ? 0 : volume.music, now, VOLUME_FADE);
+  }
 
   function start(): { clock: AudioContext; ready: Mixer } {
     context ??= new AudioContext();
-    const ready = (mixer ??= createMixer(context, VOLUME, random));
+    if (mixer === null) {
+      mixer = createMixer(context, VOLUME, random);
+      applyVolume(mixer);
+    }
+    const ready = mixer;
     // A context can start in the state "suspended", for example after a long pause of the tab.
     void context.resume();
     return { clock: context, ready };
@@ -94,10 +122,14 @@ export function webAudioPlayer(random: () => number = Math.random): SoundPlayer 
       }
       const gain = clock.createGain();
       gain.gain.value = 0;
-      gain.connect(ready.input);
+      gain.connect(busOf(ready, sound));
       loopSound(ready, sound, gain);
       gain.gain.setTargetAtTime(level, clock.currentTime, fade);
       lasting.set(sound, { gain, level });
+    },
+    setVolume(next) {
+      volume = next;
+      if (mixer !== null) applyVolume(mixer);
     },
   };
 }

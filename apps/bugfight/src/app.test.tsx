@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { saveLanguage } from "@pocket-apps/core/language";
 import type { FolderHost } from "@pocket-apps/core/data-file";
@@ -66,10 +66,15 @@ function setup(options: { supported?: boolean; folderHost?: FolderHost } = {}) {
   const folderHost = options.folderHost ?? createMemoryFolderHost();
   // jsdom has no Web Audio: the game plays its sounds into a fake.
   const play = vi.fn<SoundPlayer["play"]>();
+  const setVolume = vi.fn<SoundPlayer["setVolume"]>();
   const { unmount } = render(
-    <App viewFactory={factory} folderHost={folderHost} soundPlayer={{ play, sustain: vi.fn() }} />,
+    <App
+      viewFactory={factory}
+      folderHost={folderHost}
+      soundPlayer={{ play, sustain: vi.fn(), setVolume }}
+    />,
   );
-  return { user, views, unmount, play };
+  return { user, views, unmount, play, setVolume };
 }
 
 type User = ReturnType<typeof userEvent.setup>;
@@ -311,6 +316,24 @@ describe("bugfight", () => {
     expect(await screen.findByRole("heading", { name: "Settings" })).toBeVisible();
     await user.keyboard("{Escape}");
     expect(await screen.findByRole("button", { name: "Free Play" })).toBeVisible();
+  });
+
+  it("sets the volume of the music in the settings, and the key M turns the sound off and on", async () => {
+    const { user, setVolume } = setup();
+    await user.click(await screen.findByRole("button", { name: "Settings" }));
+    expect(setVolume).toHaveBeenLastCalledWith({ music: 1, effects: 1, muted: false });
+    const music = screen.getByRole("radiogroup", { name: "Music" });
+    await user.click(within(music).getByRole("radio", { name: "50 %" }));
+    expect(setVolume).toHaveBeenLastCalledWith({ music: 0.5, effects: 1, muted: false });
+    await user.keyboard("m");
+    expect(setVolume).toHaveBeenLastCalledWith({ music: 0.5, effects: 1, muted: true });
+    expect(
+      within(screen.getByRole("radiogroup", { name: "Sound (key M)" })).getByRole("radio", {
+        name: "Off",
+      }),
+    ).toBeChecked();
+    await user.keyboard("m");
+    expect(setVolume).toHaveBeenLastCalledWith({ music: 0.5, effects: 1, muted: false });
   });
 
   it("opens the sound lab from the settings, and goes back", async () => {

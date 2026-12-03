@@ -10,6 +10,7 @@ import { MenuScreen } from "./menu-screen.tsx";
 import { SEVEN_COLOR_ICONS } from "./seven-color-icons.tsx";
 import { useTexts } from "./texts.ts";
 import { useUiSound } from "./ui-sound.ts";
+import type { SoundVolume } from "../schema.ts";
 
 /** The save game as the settings show it. */
 export type SaveGame = {
@@ -19,6 +20,16 @@ export type SaveGame = {
   /** Opens the dialog that chooses where the data lives. */
   onChoose: () => void;
 };
+
+const ON_OFF = ["on", "off"] as const;
+
+/** The steps of a volume, in percent. */
+const LEVELS = ["0", "25", "50", "75", "100"] as const;
+
+/** The step of a volume from 0 to 1: the nearest step. */
+function levelOf(value: number): (typeof LEVELS)[number] {
+  return LEVELS[Math.round(value * 4)] ?? "100";
+}
 
 /**
  * The settings, after "Settings" on the title: the language, the color of Seven, and the ways to the gallery of the
@@ -33,6 +44,8 @@ export function SettingsScreen({
   onSounds,
   onBack,
   saveGame,
+  volume,
+  onVolume,
 }: {
   language: Language;
   onLanguage: (language: Language) => void;
@@ -43,6 +56,9 @@ export function SettingsScreen({
   onBack: () => void;
   /** The save game: is there a data folder, the records, and the dialog that chooses where the data lives. */
   saveGame: SaveGame;
+  /** The volume of the music and of the sounds, and if the game is muted. */
+  volume: SoundVolume;
+  onVolume: (volume: SoundVolume) => void;
 }) {
   const play = useUiSound();
   const texts = useTexts();
@@ -57,6 +73,36 @@ export function SettingsScreen({
         columns={3}
         value={sevenColor}
         onChange={onSevenColor}
+      />
+      <MenuChoice
+        label={texts.soundOnOff}
+        choices={ON_OFF}
+        names={texts.soundVariationNames}
+        columns={2}
+        value={volume.muted ? "off" : "on"}
+        onChange={(value) => {
+          onVolume({ ...volume, muted: value === "off" });
+        }}
+      />
+      <MenuChoice
+        label={texts.volumeMusic}
+        choices={LEVELS}
+        names={texts.volumeLevels}
+        columns={5}
+        value={levelOf(volume.music)}
+        onChange={(value) => {
+          onVolume({ ...volume, music: Number(value) / 100 });
+        }}
+      />
+      <MenuChoice
+        label={texts.volumeEffects}
+        choices={LEVELS}
+        names={texts.volumeLevels}
+        columns={5}
+        value={levelOf(volume.effects)}
+        onChange={(value) => {
+          onVolume({ ...volume, effects: Number(value) / 100 });
+        }}
       />
       <div className="flex flex-col gap-[0.35cqw]">
         <p className={MENU_LABEL}>{texts.extras}</p>

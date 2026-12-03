@@ -108,6 +108,8 @@ export type Sound = {
   variation: Variation;
   /** The time between two plays when the sound lab plays it five times, in seconds. */
   gap: number;
+  /** The volume control that the sound follows: "music", or without a value the control of the sounds. */
+  bus?: "music";
 };
 
 /** The end of a tone or a noise, in seconds after the start of the sound. */

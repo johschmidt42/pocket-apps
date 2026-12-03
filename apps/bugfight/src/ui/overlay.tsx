@@ -23,6 +23,7 @@ import type { SoundPlayer } from "../audio/player.ts";
 import type { SoundSettings } from "../audio/game-sounds.ts";
 import { TitleScreen } from "./title-screen.tsx";
 import { useUiSound } from "./ui-sound.ts";
+import type { SoundVolume } from "../schema.ts";
 
 /** The screens of a game: they show the displays and the score. */
 const IN_GAME: readonly Screen[] = ["playing", "paused", "won", "lost"];
@@ -37,6 +38,9 @@ export function Overlay({
   soundPlayer,
   soundSettings,
   onSoundSettings,
+  volume,
+  onVolume,
+  onToggleMute,
 }: {
   game: Game;
   fullscreen: Fullscreen;
@@ -47,6 +51,11 @@ export function Overlay({
   /** The chosen candidate of each sound, and the variation: the sound lab and the debug panel change them. */
   soundSettings: SoundSettings;
   onSoundSettings: (settings: SoundSettings) => void;
+  /** The volume of the music and of the sounds, from the save game, and its change. */
+  volume: SoundVolume;
+  onVolume: (volume: SoundVolume) => void;
+  /** The key M turns the sound off and on again. */
+  onToggleMute: () => void;
 }) {
   const info = useSyncExternalStore(game.subscribe, game.info);
 
@@ -83,6 +92,10 @@ export function Overlay({
         if (game.info().screen !== before) play("uiBack");
         return;
       }
+      if (event.key === "m" || event.key === "M") {
+        onToggleMute();
+        return;
+      }
       if (event.key !== "F1" && event.key !== "#") return;
       event.preventDefault();
       game.toggleDebug();
@@ -91,7 +104,7 @@ export function Overlay({
     return () => {
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [game, play]);
+  }, [game, play, onToggleMute]);
 
   // The displays of the game show in a game, not in the menus.
   const inGame = IN_GAME.includes(info.screen);
@@ -157,6 +170,8 @@ export function Overlay({
           onSounds={game.openSounds}
           onBack={game.back}
           saveGame={saveGame}
+          volume={volume}
+          onVolume={onVolume}
         />
       )}
       {info.screen === "figures" && (

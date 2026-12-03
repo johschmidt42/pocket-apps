@@ -60,7 +60,28 @@ test.describe("bugfight", () => {
     };
     expect(file.data.setup.scene).toBe("cave");
 
+    // The volume of the music goes into the data file too.
+    await page.getByRole("button", { name: "← Back" }).click();
+    await page.getByRole("button", { name: "Settings" }).click();
+    await page
+      .getByRole("radiogroup", { name: "Music" })
+      .getByRole("radio", { name: "50 %" })
+      .click();
+    await expect
+      .poll(async () => {
+        const saved = JSON.parse((await readDataFile(page, "bugfight/bugfight.json")) ?? "") as {
+          data: { sound: { music: number } };
+        };
+        return saved.data.sound.music;
+      })
+      .toBe(0.5);
+
     await page.reload();
+    await page.getByRole("button", { name: "Settings" }).click();
+    await expect(
+      page.getByRole("radiogroup", { name: "Music" }).getByRole("radio", { name: "50 %" }),
+    ).toBeChecked();
+    await page.getByRole("button", { name: "← Back" }).click();
     await page.getByRole("button", { name: "Free Play" }).click();
     await expect(page.getByRole("radio", { name: "Cave" })).toBeChecked();
     expect(pageErrors).toEqual([]);
