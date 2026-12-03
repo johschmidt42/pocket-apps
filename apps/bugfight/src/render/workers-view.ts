@@ -36,8 +36,12 @@ import {
  */
 export type WorkersView = {
   object: InstancedMesh;
-  /** Puts the workers at their places at the time `time` of the background, in seconds. */
-  update: (time: number) => void;
+  /**
+   * Puts the workers at their places. `time` is the time of the background in seconds: the workers walk on their
+   * trails for this time. `travel` is the way of the floor, as seconds at its full speed: in a boss fight the floor
+   * stops, and the workers walk on.
+   */
+  update: (time: number, travel: number) => void;
   dispose: () => void;
 };
 
@@ -364,13 +368,13 @@ export function createWorkersView(workers: Workers, speed: number): WorkersView 
 
   return {
     object: mesh,
-    update(time) {
+    update(time, travel) {
       let count = 0;
       for (const worker of workers.workers) {
         const trail = workers.trails[worker.trail];
         if (trail === undefined) continue;
         const pose = workerAt(trail, worker, time);
-        const at = floorToField(pose.at, time, speed, workers.tile);
+        const at = floorToField(pose.at, travel, speed, workers.tile);
         if (pose.size <= 0 || Math.abs(at.y) > FIELD.height / 2 + margin) continue;
         place.set(at.x, at.y, 0);
         // The floor has its y down and the field has its y up. The head of the picture points up in the field.

@@ -98,7 +98,7 @@ describe("the walking workers", () => {
 
   it("puts each worker in the field on its trail, moves it with the floor, and hides the others", () => {
     const view = createWorkersView(testWorkers(), 26);
-    view.update(0);
+    view.update(0, 0);
     const mesh = view.object;
     // The worker in the hole, the worker out of the field and the worker with no trail are not drawn.
     expect(mesh.count).toBe(2);
@@ -121,18 +121,26 @@ describe("the walking workers", () => {
 
     // One second later, the worker walked 10 units to the right and the floor moved 26 units down. The worker in the
     // hole came out of it.
-    view.update(1);
+    view.update(1, 1);
     expect(mesh.count).toBe(3);
-    const places = Array.from({ length: mesh.count }, (_, index) => {
-      const later = new Vector3();
-      mesh.getMatrixAt(index, matrix);
-      matrix.decompose(later, turn, size);
-      return later;
-    });
-    const moved = places.filter(
-      (later) => Math.abs(later.x - place.x - 10) < 0.6 && Math.abs(place.y - later.y - 26) < 0.6,
-    );
-    expect(moved).toHaveLength(1);
+    const placesNow = () =>
+      Array.from({ length: mesh.count }, (_, index) => {
+        const later = new Vector3();
+        mesh.getMatrixAt(index, matrix);
+        matrix.decompose(later, turn, size);
+        return later;
+      });
+    const movedBy = (right: number, down: number) =>
+      placesNow().filter(
+        (later) =>
+          Math.abs(later.x - place.x - right) < 0.6 && Math.abs(place.y - later.y - down) < 0.6,
+      );
+    expect(movedBy(10, 26)).toHaveLength(1);
+
+    // In the arena of a boss, the floor stops: one more second, and the worker walked 10 units more, but the floor
+    // did not move.
+    view.update(2, 1);
+    expect(movedBy(20, 26)).toHaveLength(1);
     view.dispose();
   });
 

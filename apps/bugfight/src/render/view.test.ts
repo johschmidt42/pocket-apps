@@ -14,7 +14,7 @@ import type {
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { BEETLE, LEAF, MORTAR, NEST, WEAVER, type EnemyKindName } from "../content/enemies.ts";
 import type { SceneName } from "../content/scenes.ts";
-import { WAVES } from "../content/waves.ts";
+import { BOSS_WAVES, WAVES } from "../content/waves.ts";
 import { createBot } from "../sim/bot.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { FIELD, TICK_SECONDS } from "../sim/field.ts";
@@ -39,6 +39,8 @@ import { beetle } from "../models/beetle.ts";
 import { bombardier } from "../models/bombardier.ts";
 import type { Figure } from "../models/model.ts";
 import { step } from "../sim/step.ts";
+import { runUntil } from "../sim/testing.ts";
+import { paceToward } from "./background.ts";
 import { cellAt } from "../sim/webs.ts";
 import { LAYER } from "./stage.ts";
 import { webglViewFactory, type View } from "./view.ts";
@@ -250,6 +252,46 @@ describe("the picture of the game", () => {
     expect(plants).toBeCloseTo(ground!, 6);
     expect(near).toBeCloseTo(170, 6);
     expect(leaves).toBeCloseTo(380, 6);
+  });
+
+  it("stops the flight softly in the arena of a boss, and starts it again when the boss is gone", () => {
+    const { view, scene } = createView();
+    const [ground, plants, near] = sceneLayers(scene);
+    const fight = createState(1, BOSS_WAVES.bigcaterpillar);
+    // While the boss waits, the flight goes on.
+    view.update(fight, { seconds: 1, alpha: 1, events: [], hitAreas: false });
+    expect(movedDown(ground!)).toBeCloseTo(30, 0);
+    // From its entrance on, the flight brakes softly: in 10 seconds, the ground moves only about 36 units more.
+    const boss = fight.enemies[0]!;
+    runUntil(fight, () => boss.state === "entering");
+    for (let index = 0; index < 100; index++) {
+      view.update(fight, { seconds: 0.1, alpha: 1, events: [], hitAreas: false });
+    }
+    const stopped = movedDown(ground!);
+    expect(stopped).toBeGreaterThan(60);
+    expect(stopped).toBeLessThan(70);
+    // Then all layers stand still: the plants and the near blades too.
+    const before = [plants, near].map((layer) => movedDown(layer!));
+    view.update(fight, { seconds: 1, alpha: 1, events: [], hitAreas: false });
+    expect(movedDown(ground!)).toBeCloseTo(stopped, 0);
+    [plants, near].forEach((layer, index) => {
+      expect(movedDown(layer!)).toBeCloseTo(before[index]!, 0);
+    });
+    // Without the boss, the flight starts again.
+    for (let index = 0; index < 50; index++) {
+      view.update(createState(), { seconds: 0.1, alpha: 1, events: [], hitAreas: false });
+    }
+    expect(movedDown(ground!)).toBeGreaterThan(stopped + 80);
+    // A new game starts at full speed.
+    view.reset();
+    view.update(fight, { seconds: 0.1, alpha: 1, events: [], hitAreas: false });
+    view.dispose();
+  });
+
+  it("brakes and starts the flight softly", () => {
+    expect(paceToward(1, 0, 0)).toBe(1);
+    expect(paceToward(1, 0, 1.2)).toBeCloseTo(Math.exp(-1), 6);
+    expect(paceToward(0, 1, 100)).toBeCloseTo(1, 6);
   });
 
   it("shows the same garden after a long time: a layer starts again after one tile", () => {

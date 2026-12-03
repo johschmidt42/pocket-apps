@@ -5,7 +5,8 @@ import type { EnemyKindName } from "../content/enemies.ts";
 import type { SceneName } from "../content/scenes.ts";
 import type { SimEvent } from "../sim/events.ts";
 import type { GameState } from "../sim/state.ts";
-import { createBackground, type Background } from "./background.ts";
+import { isBoss } from "../sim/boss.ts";
+import { createBackground, paceToward, type Background } from "./background.ts";
 import { createBlastView } from "./blast-view.ts";
 import { createDebugOverlay } from "./debug-overlay.ts";
 import { createDropsView } from "./drops-view.ts";
@@ -79,6 +80,14 @@ export type View = {
 
 /** The seed of the cosmetic random numbers. A fixed seed gives the same picture of a scene each time. */
 const COSMETIC_SEED = 7;
+
+/**
+ * True while a boss fight is in its arena: from the start of the entrance of a boss until the boss is gone. The flight
+ * stops there: the player stands in the place of the boss.
+ */
+function inArena(state: GameState): boolean {
+  return state.enemies.some((enemy) => isBoss(enemy) && enemy.state !== "waiting");
+}
 
 /** Paints the background of a scene. */
 function backgroundOf(scene: SceneName): Background {
@@ -185,6 +194,8 @@ function createView(container: HTMLElement, scene: SceneName): View {
 
   let shown = scene;
   let background = backgroundOf(scene);
+  /** The pace of the flight, from 0 to 1: the flight stops in the arena of a boss. */
+  let pace = 1;
   const lights = createLights(background.lights);
   const effects = createEffects(COSMETIC_SEED + 1);
   const gas = createGasView();
@@ -222,10 +233,13 @@ function createView(container: HTMLElement, scene: SceneName): View {
       get object() {
         return background.object;
       },
-      update: (_, moment) => {
-        background.update(moment.seconds);
+      update: (state, moment) => {
+        pace = paceToward(pace, inArena(state) ? 0 : 1, moment.seconds);
+        background.update(moment.seconds, pace);
       },
-      reset: null,
+      reset: () => {
+        pace = 1;
+      },
       dispose: () => {
         background.dispose();
       },

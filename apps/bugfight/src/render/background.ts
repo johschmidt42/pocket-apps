@@ -33,13 +33,29 @@ export type Background = {
   object: Group;
   /** The lights of the scene for the figures: the sun, or the moon and a lantern. */
   lights: SceneLights;
-  /** Moves the background by this time. */
-  update: (seconds: number) => void;
+  /**
+   * Moves the background by this time. `pace` (0 to 1) is the part of the full speed of the flight: 0 in the arena of
+   * a boss. The layers and the floor move at this part of their speeds. The walkers walk on, and the dust drifts on
+   * slowly.
+   */
+  update: (seconds: number, pace: number) => void;
   dispose: () => void;
 };
 
 /** The speed of the smallest dots of dust in field units per second. Larger dots are nearer and faster. */
 const DUST_SPEED = 70;
+/** The dust drifts at this part of its speed at least, also when the flight stops: the air is never still. */
+const DUST_LEAST = 0.25;
+/** The time in seconds in which the pace of the flight gets about two thirds of the way to its new value. */
+const PACE_SECONDS = 1.2;
+
+/**
+ * The pace of the flight after `seconds`, from `pace` toward `target` (0 to 1): it changes softly, as a ship that
+ * brakes or starts.
+ */
+export function paceToward(pace: number, target: number, seconds: number): number {
+  return target + (pace - target) * Math.exp(-seconds / PACE_SECONDS);
+}
 const DUST_COUNT = 26;
 
 const VERTEX = `
@@ -190,7 +206,7 @@ export function createBackground(scene: SceneName, seed: number): Background {
   // The workers walk on the ground: they move with it, at its speed.
   const workers = art.workers === null ? null : createWorkersView(art.workers(), art.ground.speed);
   if (workers !== null) object.add(workers.object);
-  workers?.update(0);
+  workers?.update(0, 0);
 
   const hazeMaterial = new ShaderMaterial({
     vertexShader: VERTEX,
@@ -229,6 +245,7 @@ export function createBackground(scene: SceneName, seed: number): Background {
   });
   const matrix = new Matrix4();
   let time = 0;
+  let travel = 0;
   const placeDust = () => {
     dots.forEach((dot, index) => {
       matrix.makeScale(dot.size, dot.size, 1);
@@ -242,13 +259,15 @@ export function createBackground(scene: SceneName, seed: number): Background {
   return {
     object,
     lights: art.lights,
-    update(seconds) {
+    update(seconds, pace) {
       time += seconds;
-      for (const layer of layers) layer.move(time);
-      workers?.update(time);
+      travel += seconds * pace;
+      for (const layer of layers) layer.move(travel);
+      workers?.update(time, travel);
       const bottom = -FIELD.height / 2 - 40;
+      const drift = Math.max(pace, DUST_LEAST);
       for (const dot of dots) {
-        dot.y -= dot.speed * seconds;
+        dot.y -= dot.speed * seconds * drift;
         if (dot.y < bottom) dot.y += FIELD.height + 80;
       }
       placeDust();
