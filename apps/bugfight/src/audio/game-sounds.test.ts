@@ -177,6 +177,7 @@ describe("the sounds of the game", () => {
       waspBuzz: 0,
       beetleDrone: 0,
       spiderCrawl: 0,
+      spiderlingPatter: 0,
       gasLoop: 0,
       beamLoop: 0,
     });

@@ -250,6 +250,8 @@ const ENGLISH = {
     spiderScuttle: "Spider runs",
     spiderClimb: "Spider climbs",
     powerThump: "Power bass",
+    spiderSwing: "Spider swings",
+    spiderlingPatter: "Spiderlings crawl",
   } satisfies Record<SoundName, string>,
   /** When each sound plays in the game. */
   soundWhen: {
@@ -367,9 +369,11 @@ const ENGLISH = {
     beetleDrone: "The beetles on the field drone, louder with more of them.",
     spiderCrawl: "The spiders on the field crawl, louder with more of them.",
     spiderScuttle: "A spider runs, or small spiders come out of an egg sac.",
-    spiderClimb: "A spider climbs up its thread, or a spider mother swings.",
+    spiderClimb: "A spider climbs up its thread.",
     powerThump:
       "The bass under a shot: louder with each level of the fire power, silent at level 1.",
+    spiderSwing: "A spider mother swings through the middle under her anchor.",
+    spiderlingPatter: "The small spiders on the field patter, louder with more of them.",
   } satisfies Record<SoundName, string>,
   /** Where a candidate comes from: code (see `synth.ts`) or a recording. */
   soundCode: "From code",
@@ -868,6 +872,8 @@ const GERMAN: Texts = {
     spiderScuttle: "Spinne huscht",
     spiderClimb: "Spinne klettert",
     powerThump: "Kraft-Bass",
+    spiderSwing: "Spinne schwingt",
+    spiderlingPatter: "Spinnenkinder krabbeln",
   },
   soundWhen: {
     spit: "Seven schießt einen Kirschkern. Höhere Feuerkraft klingt tiefer und lauter.",
@@ -985,9 +991,11 @@ const GERMAN: Texts = {
     beetleDrone: "Die Käfer im Feld dröhnen, lauter mit mehr Käfern.",
     spiderCrawl: "Die Spinnen im Feld krabbeln, lauter mit mehr Spinnen.",
     spiderScuttle: "Eine Spinne huscht, oder kleine Spinnen kommen aus einem Eikokon.",
-    spiderClimb: "Eine Spinne klettert an ihrem Faden hoch, oder eine Spinnenmutter schwingt.",
+    spiderClimb: "Eine Spinne klettert an ihrem Faden hoch.",
     powerThump:
       "Der Bass unter einem Schuss: lauter mit jeder Stufe der Feuerkraft, still auf Stufe 1.",
+    spiderSwing: "Eine Spinnenmutter schwingt unter ihrem Ankerpunkt durch die Mitte.",
+    spiderlingPatter: "Die kleinen Spinnen im Feld trippeln, lauter mit mehr von ihnen.",
   },
   soundCode: "Aus Code",
   soundRecording: "Aufnahme",

@@ -41,6 +41,20 @@ describe("the watcher of the sounds", () => {
     expect(next()).toEqual(["bearerArrive"]);
   });
 
+  it("hears a spider mother whoosh as she swings through the middle under her anchor", () => {
+    const state = createState(1, WAVES.mothers);
+    const mother = enemyOf(state, "mother");
+    mother.state = "swinging";
+    mother.aimX = -0.3;
+    const next = watching(state);
+    mother.aimX = -0.1;
+    expect(next()).toEqual([]);
+    mother.aimX = 0.1;
+    expect(next()).toEqual(["spiderSwing"]);
+    mother.aimX = 0.3;
+    expect(next()).toEqual([]);
+  });
+
   it("hears fire ants that get angry", () => {
     const state = createState(1, WAVES.fireants);
     const next = watching(state);

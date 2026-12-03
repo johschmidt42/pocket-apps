@@ -193,3 +193,16 @@ The loops became `loop-*.mp3` with `make-loop.py`. The new clicks are four candi
 | `spiderClimb-*`    | 0.8     | P   | 2              | A spider climbs up its silk thread, a soft rising zip                              |
 | `uiClickBubble-*`  | 0.5     | U   | 1, 2           | A menu button press, a soft bubbly blip, warm and round                            |
 | `uiClickMarimba-*` | 0.5     | U   | 1, 2           | A menu button press, a single light wooden marimba note                            |
+
+## Prompts after the second play (2026-12-03)
+
+The crawl of the spiders squeaked: the new rustle and the patter of the spiderlings lost their highs with a low-pass
+filter (ffmpeg `lowpass`, two times) after `make-loop.py`. J: "short video game victory jingle, clean, no background
+noise" (the player's idea for the victory: a riff of an electric guitar).
+
+| Files                | Seconds | End | Game                                             | Prompt                                                                                                                            |
+| -------------------- | ------- | --- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| `spiderRustle-*`     | 3.0     | L   | loop-spiderRustleSoft-4, -3 (low-pass 3.5 kHz)   | Many spider legs walk over dry leaves and bark, a soft low dry rustle and tapping, no squeaks, no high pitched sounds, continuous |
+| `spiderSwing-*`      | 0.8     | P   | 3                                                | A spider swings past on a long silk thread, a soft airy whoosh with a faint creak of the thread                                   |
+| `spiderlingPatter-*` | 3.0     | L   | loop-spiderlingPatterSoft-2, -1 (low-pass 5 kHz) | Many tiny baby spiders scurry over leaves, a soft fast patter of tiny legs, dry and low, no squeaks, continuous                   |
+| `victoryRiff-*`      | 2.5     | J   | 3, 1, 2                                          | A cool electric guitar riff, an energetic rock lick that ends on a big power chord                                                |

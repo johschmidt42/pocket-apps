@@ -147,7 +147,8 @@ const GROUPS = {
   mosquitoBuzz: { kinds: ["mosquito", "anopheles"], full: 8 },
   waspBuzz: { kinds: ["wasp", "hornet"], full: 6 },
   beetleDrone: { kinds: ["beetle", "chafer", "bombardier", "mortar", "stinkbug"], full: 6 },
-  spiderCrawl: { kinds: ["weaver", "argiope", "mother", "spiderling"], full: 6 },
+  spiderCrawl: { kinds: ["weaver", "argiope", "mother"], full: 4 },
+  spiderlingPatter: { kinds: ["spiderling"], full: 10 },
 } satisfies Record<string, { kinds: readonly EnemyKindName[]; full: number }>;
 
 /** The kinds of enemies in a group. The swarm has the other enemies with wings. */
@@ -166,6 +167,7 @@ const LASTING = [
   "waspBuzz",
   "beetleDrone",
   "spiderCrawl",
+  "spiderlingPatter",
   "gasLoop",
   "beamLoop",
 ] as const;
@@ -191,6 +193,7 @@ function levelsOf(state: GameState, screen: Screen): Record<(typeof LASTING)[num
     waspBuzz: group(GROUPS.waspBuzz),
     beetleDrone: group(GROUPS.beetleDrone),
     spiderCrawl: group(GROUPS.spiderCrawl),
+    spiderlingPatter: group(GROUPS.spiderlingPatter),
     gasLoop: level(state.player.gauges.spray.active ? 1 : 0),
     beamLoop: level(state.beam === null ? 0 : 1),
   };

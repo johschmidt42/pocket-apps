@@ -72,6 +72,7 @@ export const SOUND_NAMES = [
   "waspBuzz",
   "beetleDrone",
   "spiderCrawl",
+  "spiderlingPatter",
   "enemySpit",
   "enemyDive",
   "enemyRage",
@@ -106,6 +107,7 @@ export const SOUND_NAMES = [
   "spiderBite",
   "spiderScuttle",
   "spiderClimb",
+  "spiderSwing",
   // The bosses
   "bossRoar",
   "bossRage",
@@ -458,7 +460,13 @@ export const SOUNDS = {
   leafHit: takes("leafHit", [0.24, 0.23, 0.2], 0.4), // -42
   leafTorn: takes("leafTorn", [0.22, 0.23, 0.22], 0.6), // -37
   waveDone: takes("waveDone", [0.45, 0.44, 0.45], 1.1), // -31
-  waveCleared: takes("waveClearedFanfare", [0.58, 0.58, 0.58], 2.2), // -28
+  // The idea of the player: a cool riff of an electric guitar. D is the fanfare that played before.
+  waveCleared: {
+    a: recording("victoryRiff-3", 0.58, 2.6),
+    b: recording("victoryRiff-1", 0.58, 2.7),
+    c: recording("victoryRiff-2", 0.58, 2.7),
+    d: recording("waveClearedFanfare-2", 0.58, 2.2),
+  }, // -28
   // The sounds of the whole game (2026-12-03): one take each, chosen by the agent. The other takes are in the
   // library.
   reloadTick: oneTake("reloadTick-3", 0.16, 0.6), // -44
@@ -545,6 +553,13 @@ export const SOUNDS = {
   // The bass under a shot of the Kernspucker or the Pusteblume at a higher fire power (see `audio/power.ts`). The game
   // plays it louder with each level: at level 1 it is silent, at level 10 it has this volume.
   powerThump: { a: POWER_THUMP }, // -40
+  // The swing of the spider mothers and the patter of the spiderlings (after the second play of the player). The patter
+  // has no highs over 5 kHz: no squeak.
+  spiderSwing: oneTake("spiderSwing-3", 0.29, 1.1), // -36
+  spiderlingPatter: {
+    a: recording("loop-spiderlingPatterSoft-2", 2.4, 3.1),
+    b: recording("loop-spiderlingPatterSoft-1", 3.3, 3.1),
+  }, // -35 with many spiderlings, a loop
 } satisfies Record<SoundName, Candidates>;
 
 /**
@@ -552,7 +567,6 @@ export const SOUNDS = {
  * most tone and the least noise (the lowest spectral flatness): the player liked such sounds most.
  */
 export const DEFAULT_CANDIDATES: Partial<Record<SoundName, Candidate>> = {
-  waveCleared: "b",
   bossRoar: "b",
   bossDied: "c",
   enemySpit: "b",

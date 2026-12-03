@@ -44,7 +44,7 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
   hornet: { buzzing: "mosquitoWarn", hunting: "hornetHunt" },
   weaver: SPIDER_STATES,
   argiope: SPIDER_STATES,
-  mother: { lowering: "spiderLower", swinging: "spiderClimb" },
+  mother: { lowering: "spiderLower" },
   bigcaterpillar: { eating: "bossEat", rearing: "bossRear", spitting: "bossSpit" },
   antqueen: {
     flying: "queenFly",
@@ -82,6 +82,8 @@ type Seen = {
   screen: Screen;
   enemies: Map<number, Enemy["state"]>;
   swings: Map<number, { swing: number; up: boolean }>;
+  /** The side of each spider mother on her thread: left (true) or right of her anchor. */
+  sides: Map<number, boolean>;
   alarmed: Set<number>;
   cocoons: Set<number>;
   rounds: Record<(typeof MAGAZINES)[number], number>;
@@ -100,6 +102,11 @@ function see(state: GameState, screen: Screen): Seen {
     swings: new Map(
       state.enemies.flatMap((enemy) =>
         enemy.kind === "bigcaterpillar" ? [[enemy.id, { swing: enemy.swing, up: true }]] : [],
+      ),
+    ),
+    sides: new Map(
+      state.enemies.flatMap((enemy) =>
+        enemy.kind === "mother" && enemy.state === "swinging" ? [[enemy.id, enemy.aimX < 0]] : [],
       ),
     ),
     alarmed: new Set(
@@ -161,6 +168,11 @@ export function createWatcher(): (state: GameState, screen: Screen) => SoundName
       const sound =
         was === undefined ? ARRIVAL_SOUNDS[enemy.kind] : STATE_SOUNDS[enemy.kind]?.[enemy.state];
       if (sound !== undefined && was !== enemy.state) sounds.add(sound);
+      // A spider mother swings through the middle under her anchor: there she is fastest, and her thread whooshes.
+      const side = now.sides.get(enemy.id);
+      const wasSide = before.sides.get(enemy.id);
+      if (side !== undefined && wasSide !== undefined && side !== wasSide)
+        sounds.add("spiderSwing");
       if (enemy.kind === "fireant" && enemy.alarmTicks > 0 && !before.alarmed.has(enemy.id)) {
         sounds.add("fireantAlarm");
       }
