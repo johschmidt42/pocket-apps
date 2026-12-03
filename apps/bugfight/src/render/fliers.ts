@@ -1,66 +1,58 @@
 import { FIELD } from "../sim/field.ts";
+import {
+  chaseAt,
+  circuitAt,
+  danceAt,
+  flightAt,
+  stopsFlight,
+  wanderAt,
+  type Chase,
+  type Circuit,
+  type Dance,
+  type Flight,
+  type Motion,
+  type StopPlan,
+  type Wander,
+} from "./flight-paths.ts";
+import { dungSeats, type Dung } from "./dung-shapes.ts";
 import { FULL, between, type Point, type Tone } from "./paint-shapes.ts";
-import { floorToField, wrap } from "./workers.ts";
+import { floorToField, wanderLoop } from "./workers.ts";
 
 /**
- * The math of the small insects that fly low over the ground of a scene: the dragonflies over the pond and the moths
- * around the lantern at night. It has no three.js calls and no canvas calls. `fliers-view.ts` draws them.
+ * The small insects that fly low over the ground of a scene: dragonflies, moths, butterflies, bumblebees, house flies
+ * and gnats. This module knows the kinds: their looks, their colors and how each kind flies (with the ways of
+ * `flight-paths.ts`). It has no three.js calls and no canvas calls. `fliers-view.ts` draws them.
  * The fliers are scenery: the sim does not know them. They cannot be hit and they never shoot.
  * A place of a flier is in the coordinates of the layer under it (its floor): x goes to the right and y goes down,
  * from 0 to the tile of the floor, as on its canvas. Its shadow falls on that floor and moves with it. The flier is
- * higher, nearer to the camera: it moves faster on the screen than its shadow (see `flierInField`).
+ * higher, nearer to the camera: it moves faster on the screen than its shadow (see `flierInField`). A flier that sits
+ * (the height 0) is on its floor and moves exactly with it.
  */
 
 /** How a dragonfly looks: a darter or a chaser. */
 export type DragonflyLook = "darter" | "chaser";
 /** How a moth looks: pale or brown. */
 export type MothLook = "pale-moth" | "brown-moth";
-/** How a flier looks: two kinds of dragonflies and two kinds of moths. */
-export type FlierLook = DragonflyLook | MothLook;
+/** How a butterfly looks: a cabbage white, a speckled wood or a red admiral. */
+export type ButterflyLook = "cabbage-white" | "speckled-wood" | "red-admiral";
+/** The looks of the fliers that fly from stop to stop. */
+export type StopperLook = DragonflyLook | "bumblebee" | "house-fly";
+/** How a flier looks. */
+export type FlierLook =
+  DragonflyLook | MothLook | ButterflyLook | "bumblebee" | "house-fly" | "gnat";
 
 /** A flier at one time, in the coordinates of its floor. */
-export type FlierPose = {
-  at: Point;
-  /** How high it flies over its floor, from 0 to 1. A higher flier casts its shadow farther away. */
-  height: number;
-  /** The direction of its head, in the coordinates of the floor (y goes down). */
-  angle: number;
-  /** How far its wings are open, from 0 to 1: 1 is fully spread. */
-  flap: number;
+export type FlierPose = Motion & {
   /** The middle of its shadow on the floor. */
   shadow: Point;
   look: FlierLook;
 };
 
-/** One part of the flight of a dragonfly. */
-export type Leg = {
-  /**
-   * "hover": it stands still in the air. At the start, it turns on the spot to the next place.
-   * "dart": a very fast, straight dash to the next place.
-   * "glide": a slower curve to the next place.
-   */
-  kind: "hover" | "dart" | "glide";
-  /** The time from the start of the flight to the start of this part, in seconds. */
-  start: number;
-  seconds: number;
-  from: Point;
-  to: Point;
-  /**
-   * The control point of the curve of a glide. A dart has it in the middle of its straight way. A hover does not use
-   * it.
-   */
-  bend: Point;
-  /** The height at the start and at the end of the part. */
-  heights: { from: number; to: number };
-  /** The direction of the head at the start and at the end of the part. */
-  angles: { from: number; to: number };
-};
-
-/** The flight of a dragonfly: a closed round of parts. The last part ends where the first part starts. */
-export type Flight = { legs: Leg[]; seconds: number };
-
-/** A dragonfly that patrols its part of the pond. `offset`: its round starts at this time, in seconds. */
-export type Dragonfly = { kind: "dragonfly"; look: DragonflyLook; flight: Flight; offset: number };
+/**
+ * A flier that flies a round from stop to stop: a dragonfly hovers at each stop, a bumblebee or a house fly lands.
+ * `offset`: its round starts at this time, in seconds.
+ */
+export type Stopper = { kind: "stops"; look: StopperLook; flight: Flight; offset: number };
 
 /**
  * A moth that flutters around the lamp of a lantern: on a ring around the lamp that grows and shrinks, with small
@@ -77,7 +69,21 @@ export type Moth = {
   phases: number[];
 };
 
-export type Flier = Dragonfly | Moth;
+/** A butterfly that wanders in a zig-zag along a loop, or (with `chase`) a partner that chases it. */
+export type Butterfly = {
+  kind: "butterfly";
+  look: ButterflyLook;
+  wander: Wander;
+  chase: Chase | null;
+};
+
+/** A house fly that circles under a lamp in angular loops. */
+export type Circler = { kind: "circler"; look: "house-fly"; circuit: Circuit };
+
+/** A gnat in a dancing column. */
+export type Gnat = { kind: "gnat"; look: "gnat"; dance: Dance };
+
+export type Flier = Stopper | Moth | Butterfly | Circler | Gnat;
 
 /** Where the light that casts the shadows comes from: the sun (or the moon) at the top left, or a lamp. */
 export type ShadowLight = { kind: "sun" } | { kind: "lamp"; at: Point };
@@ -113,7 +119,7 @@ export const SUN_REACH = 30;
 export const LAMP_SPREAD = 0.5;
 
 /**
- * The colors of the bodies: dull and pale, never golden (the pollen), never pink (the enemy shots), never a bright
+ * The main color of each look: dull and pale, never golden (the pollen), never pink (the enemy shots), never a bright
  * blue (the weapon capsule). They are scenery under the haze: they must not catch the eye as an enemy does.
  */
 export const FLIER_TONES: Record<FlierLook, Tone> = {
@@ -123,51 +129,149 @@ export const FLIER_TONES: Record<FlierLook, Tone> = {
   chaser: { hue: 212, saturation: 14, lightness: 50 },
   "pale-moth": { hue: 34, saturation: 16, lightness: 46 },
   "brown-moth": { hue: 24, saturation: 14, lightness: 36 },
+  // A cabbage white: a pale gray white, not the cream white of the seeds of Seven.
+  "cabbage-white": { hue: 64, saturation: 8, lightness: 64 },
+  // A speckled wood: a dull dark brown.
+  "speckled-wood": { hue: 30, saturation: 22, lightness: 28 },
+  // A red admiral: a brown black.
+  "red-admiral": { hue: 20, saturation: 12, lightness: 16 },
+  // A bumblebee: a dark brown black, round and fuzzy. Not black and yellow as a wasp.
+  bumblebee: { hue: 28, saturation: 14, lightness: 15 },
+  // A house fly: a dull gray.
+  "house-fly": { hue: 220, saturation: 6, lightness: 32 },
+  gnat: { hue: 30, saturation: 10, lightness: 18 },
 };
 
-/** The difference between two directions, from -π to π: the shorter way to turn. */
-export function turnBetween(from: number, to: number): number {
-  return wrap(to - from + Math.PI, FULL) - Math.PI;
-}
+/** The other colors of each look: its marks, bands and spots. As dull as the main colors. */
+export const FLIER_MARKS: Record<FlierLook, Tone[]> = {
+  darter: [],
+  chaser: [],
+  "pale-moth": [],
+  "brown-moth": [],
+  // The gray tips of the forewings, and their spots.
+  "cabbage-white": [{ hue: 220, saturation: 6, lightness: 38 }],
+  // The pale spots.
+  "speckled-wood": [{ hue: 44, saturation: 24, lightness: 56 }],
+  // A muted rust band (no bright red), and pale gray spots at the tips.
+  "red-admiral": [
+    { hue: 14, saturation: 34, lightness: 36 },
+    { hue: 40, saturation: 6, lightness: 58 },
+  ],
+  // A muted ochre band (not golden) and a buff tail.
+  bumblebee: [
+    { hue: 38, saturation: 30, lightness: 40 },
+    { hue: 34, saturation: 14, lightness: 56 },
+  ],
+  // Dull red brown eyes, and darker stripes on the thorax.
+  "house-fly": [
+    { hue: 10, saturation: 28, lightness: 28 },
+    { hue: 220, saturation: 6, lightness: 20 },
+  ],
+  gnat: [],
+};
 
-/** A number from 0 to 1 that starts and ends soft. */
-function ease(part: number): number {
-  const clamped = Math.min(Math.max(part, 0), 1);
-  return 0.5 - 0.5 * Math.cos(Math.PI * clamped);
-}
+// ---------------------------------------------------------------------------------------------------------------
+// Rounds from stop to stop
+// ---------------------------------------------------------------------------------------------------------------
 
-/** A point on the soft curve from `from` over `bend` to `to`, at the part `t` (0 to 1). */
-export function curveAt(from: Point, bend: Point, to: Point, t: number): Point {
-  const rest = 1 - t;
-  return {
-    x: rest * rest * from.x + 2 * rest * t * bend.x + t * t * to.x,
-    y: rest * rest * from.y + 2 * rest * t * bend.y + t * t * to.y,
-  };
-}
+/** A dragonfly hovers at each stop, darts to the next stop, and glides there in a curve now and then. */
+export const DRAGONFLY_PLAN: StopPlan = {
+  stop: "hover",
+  seconds: { least: 0.6, most: 2.8 },
+  heights: { least: 0.5, most: 1 },
+  moves: [
+    {
+      kind: "dart",
+      share: 0.7,
+      speed: { least: 520, most: 760 },
+      bend: { least: 0, most: 0 },
+      swing: { least: 0, most: 0 },
+      turns: { least: 0, most: 0 },
+      peak: 0,
+    },
+    {
+      kind: "glide",
+      share: 0.3,
+      speed: { least: 150, most: 220 },
+      bend: { least: 0.25, most: 0.55 },
+      swing: { least: 0, most: 0 },
+      turns: { least: 0, most: 0 },
+      peak: 0,
+    },
+  ],
+};
 
-/** The direction of the curve from `from` over `bend` to `to`, at the part `t` (0 to 1). */
-function curveAngle(from: Point, bend: Point, to: Point, t: number): number {
-  const dx = 2 * (1 - t) * (bend.x - from.x) + 2 * t * (to.x - bend.x);
-  const dy = 2 * (1 - t) * (bend.y - from.y) + 2 * t * (to.y - bend.y);
-  return Math.atan2(dy, dx);
-}
+/** A bumblebee lands on a flower for a moment, and bumbles to the next one with a swing from side to side. */
+export const BUMBLEBEE_PLAN: StopPlan = {
+  stop: "land",
+  seconds: { least: 1, most: 3.5 },
+  heights: { least: 0, most: 0 },
+  moves: [
+    {
+      kind: "bumble",
+      share: 1,
+      speed: { least: 110, most: 160 },
+      bend: { least: 0.1, most: 0.3 },
+      swing: { least: 6, most: 12 },
+      turns: { least: 1.5, most: 3 },
+      peak: 0.55,
+    },
+  ],
+};
 
-/** The time that a dragonfly needs to turn on the spot, in seconds: a sharp turn. */
-export const PIVOT_SECONDS = 0.14;
-/** The speed of a dart and of a glide, in field units per second. */
-const DART_SPEED = { least: 520, most: 760 };
-const GLIDE_SPEED = { least: 150, most: 220 };
+/** A house fly sits on food, darts to the next food, and buzzes in loops now and then. */
+export const FOOD_FLY_PLAN: StopPlan = {
+  stop: "land",
+  seconds: { least: 1.5, most: 5 },
+  heights: { least: 0, most: 0 },
+  moves: [
+    {
+      kind: "dart",
+      share: 0.6,
+      speed: { least: 280, most: 380 },
+      bend: { least: 0, most: 0 },
+      swing: { least: 0, most: 0 },
+      turns: { least: 0, most: 0 },
+      peak: 0.45,
+    },
+    {
+      kind: "loop",
+      share: 0.4,
+      speed: { least: 160, most: 220 },
+      bend: { least: 0, most: 0 },
+      swing: { least: 14, most: 22 },
+      turns: { least: 1, most: 2 },
+      peak: 0.5,
+    },
+  ],
+};
+
+/** A house fly sits on a pile of dung, and buzzes in short, tight loops close over it before it lands again. */
+export const DUNG_FLY_PLAN: StopPlan = {
+  stop: "land",
+  seconds: { least: 1.2, most: 5 },
+  heights: { least: 0, most: 0 },
+  moves: [
+    {
+      kind: "loop",
+      share: 1,
+      speed: { least: 120, most: 170 },
+      bend: { least: 0, most: 0 },
+      swing: { least: 10, most: 18 },
+      turns: { least: 1, most: 2.5 },
+      peak: 0.3,
+    },
+  ],
+};
 
 /** Where a dragonfly patrols: around `home`, at most `reach` from it, with `stops` places to hover at. */
 export type Patrol = { home: Point; reach: Point; stops: number };
 
 /**
- * The flight of a dragonfly in its patrol. It hovers at a place, turns sharply on the spot, darts to the next place
- * (or glides there in a curve, now and then), hovers again, and so on. After the last place, it goes back to the first.
- * Two places in a row are at least 70 field units apart: also the last and the first place (if the patrol has room
- * for all places).
+ * The places of the patrol of a dragonfly. Two places in a row are at least 70 field units apart: also the last and the
+ * first place (if the patrol has room for all places).
  */
-export function dragonflyFlight(random: () => number, patrol: Patrol): Flight {
+export function patrolPlaces(random: () => number, patrol: Patrol): Point[] {
   const { home, reach, stops } = patrol;
   const places: Point[] = [];
   for (let tries = 0; places.length < stops && tries < stops * 40; tries++) {
@@ -182,126 +286,54 @@ export function dragonflyFlight(random: () => number, patrol: Patrol): Flight {
     );
     if (apart) places.push(place);
   }
-  const heights = places.map(() => between(random, 0.5, 1));
-  // The moves: a dart or a glide from each place to the next one. The last one goes back to the first place.
-  const moves = places.map((from, index) => {
-    const to = places[(index + 1) % places.length] ?? from;
-    const distance = Math.hypot(to.x - from.x, to.y - from.y);
-    const glide = random() < 0.3;
-    const side = (random() < 0.5 ? -1 : 1) * between(random, 0.25, 0.55) * distance;
-    const middle = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
-    const bend = glide
-      ? {
-          x: middle.x - ((to.y - from.y) / (distance || 1)) * side,
-          y: middle.y + ((to.x - from.x) / (distance || 1)) * side,
-        }
-      : middle;
-    const speed = glide
-      ? between(random, GLIDE_SPEED.least, GLIDE_SPEED.most)
-      : between(random, DART_SPEED.least, DART_SPEED.most);
-    const length = glide ? distance * 1.15 : distance;
+  return places;
+}
+
+/**
+ * The flight of a dragonfly in its patrol. It hovers at a place, turns sharply on the spot, darts to the next place
+ * (or glides there in a curve, now and then), hovers again, and so on. After the last place, it goes back to the first.
+ */
+export function dragonflyFlight(random: () => number, patrol: Patrol): Flight {
+  return stopsFlight(random, patrolPlaces(random, patrol), DRAGONFLY_PLAN);
+}
+
+/** The dragonflies of a pond: each one patrols its own part of the pond, most of them at the sides of the field. */
+export function pondDragonflies(random: () => number, patrols: Patrol[]): Stopper[] {
+  return patrols.map((patrol, index) => {
+    const flight = dragonflyFlight(random, patrol);
     return {
-      kind: glide ? ("glide" as const) : ("dart" as const),
-      from,
-      to,
-      bend,
-      seconds: Math.max(length / speed, 0.12),
-      leave: curveAngle(from, bend, to, 0),
-      arrive: curveAngle(from, bend, to, 1),
+      kind: "stops",
+      look: index % 2 === 0 ? "darter" : "chaser",
+      flight,
+      offset: random() * flight.seconds,
     };
   });
-  const legs: Leg[] = [];
-  let start = 0;
-  places.forEach((place, index) => {
-    const into = moves[(index + moves.length - 1) % moves.length];
-    const out = moves[index];
-    if (into === undefined || out === undefined) return;
-    const height = heights[index] ?? 0.7;
-    const next = heights[(index + 1) % heights.length] ?? height;
-    const hover = between(random, 0.6, 2.8);
-    legs.push({
-      kind: "hover",
-      start,
-      seconds: hover,
-      from: place,
-      to: place,
-      bend: place,
-      heights: { from: height, to: height },
-      angles: { from: into.arrive, to: into.arrive + turnBetween(into.arrive, out.leave) },
-    });
-    start += hover;
-    legs.push({
-      kind: out.kind,
-      start,
-      seconds: out.seconds,
-      from: out.from,
-      to: out.to,
-      bend: out.bend,
-      heights: { from: height, to: next },
-      angles: { from: out.leave, to: out.arrive },
-    });
-    start += out.seconds;
+}
+
+/** Fliers of one look that fly from stop to stop: one flier for each route, each at its own time in its round. */
+export function stopFliers(
+  random: () => number,
+  look: StopperLook,
+  plan: StopPlan,
+  routes: Point[][],
+): Stopper[] {
+  return routes.map((route) => {
+    const flight = stopsFlight(random, route, plan);
+    return { kind: "stops", look, flight, offset: random() * flight.seconds };
   });
-  return { legs, seconds: start };
 }
 
-/** The part of a flight at a time in its round. */
-function legAt(flight: Flight, time: number): Leg | undefined {
-  const inRound = wrap(time, flight.seconds);
-  let found = flight.legs[0];
-  for (const leg of flight.legs) {
-    if (leg.start <= inRound) found = leg;
-  }
-  return found;
+/** House flies on a pile of dung: each sits on it, buzzes in tight loops over it, and lands on it again. */
+export function dungFlies(random: () => number, dung: Dung, count: number): Stopper[] {
+  const routes = Array.from({ length: count }, () =>
+    dungSeats(random, dung, Math.floor(between(random, 3, 6))),
+  );
+  return stopFliers(random, "house-fly", DUNG_FLY_PLAN, routes);
 }
 
-/** A dragonfly at a time, in seconds. Its wings are a soft blur that shimmers a little. */
-export function dragonflyAt(dragonfly: Dragonfly, time: number): Omit<FlierPose, "shadow"> {
-  const { flight, look } = dragonfly;
-  const shifted = time + dragonfly.offset;
-  const leg = legAt(flight, shifted);
-  const flap = 0.9 + 0.1 * Math.abs(Math.sin(shifted * 23));
-  if (leg === undefined) return { at: { x: 0, y: 0 }, height: 0, angle: 0, flap, look };
-  const part = Math.min(Math.max((wrap(shifted, flight.seconds) - leg.start) / leg.seconds, 0), 1);
-  const height = leg.heights.from + (leg.heights.to - leg.heights.from) * ease(part);
-  switch (leg.kind) {
-    case "hover": {
-      // It holds its place in the air with a small drift, and turns on the spot at the start.
-      const held = part * leg.seconds;
-      const turn = Math.min(held / PIVOT_SECONDS, 1);
-      const drift = 1.6 * Math.sin(part * Math.PI);
-      return {
-        at: {
-          x: leg.from.x + drift * Math.sin(shifted * 4.7),
-          y: leg.from.y + drift * Math.sin(shifted * 3.1),
-        },
-        height: height + 0.03 * Math.sin(part * Math.PI) * Math.sin(shifted * 2.3),
-        angle: leg.angles.from + (leg.angles.to - leg.angles.from) * ease(turn),
-        flap,
-        look,
-      };
-    }
-    case "dart":
-      return {
-        at: curveAt(leg.from, leg.bend, leg.to, ease(part)),
-        height,
-        angle: leg.angles.from,
-        flap,
-        look,
-      };
-    case "glide": {
-      // A glide starts and ends a little slower: half steady, half soft.
-      const t = 0.5 * part + 0.5 * ease(part);
-      return {
-        at: curveAt(leg.from, leg.bend, leg.to, t),
-        height,
-        angle: curveAngle(leg.from, leg.bend, leg.to, t),
-        flap: 1,
-        look,
-      };
-    }
-  }
-}
+// ---------------------------------------------------------------------------------------------------------------
+// Moths, butterflies, flies under a lamp and gnats
+// ---------------------------------------------------------------------------------------------------------------
 
 /** The place of a moth around its lamp, at a time in seconds, with no direction yet. */
 function mothPlace(moth: Moth, time: number): Point {
@@ -329,7 +361,7 @@ function mothPlace(moth: Moth, time: number): Point {
 }
 
 /** A moth at a time, in seconds: its head points where it flies, and its wings beat fast. */
-export function mothAt(moth: Moth, time: number): Omit<FlierPose, "shadow"> {
+export function mothAt(moth: Moth, time: number): Motion {
   const at = mothPlace(moth, time);
   const ahead = mothPlace(moth, time + 0.04);
   const beat = moth.phases[5] ?? 0;
@@ -338,8 +370,142 @@ export function mothAt(moth: Moth, time: number): Omit<FlierPose, "shadow"> {
     height: 0.65 + 0.25 * Math.sin(time * 0.9 + beat * FULL),
     angle: Math.atan2(ahead.y - at.y, ahead.x - at.x),
     flap: 0.45 + 0.55 * Math.abs(Math.sin(time * 26 + beat * FULL)),
-    look: moth.look,
   };
+}
+
+/** Moths around a lamp, at their own distances, some one way round and some the other way. */
+export function lampMoths(random: () => number, lamp: Point, count: number): Moth[] {
+  return Array.from({ length: count }, (_, index) => ({
+    kind: "moth",
+    look: index % 3 === 1 ? "brown-moth" : "pale-moth",
+    lamp,
+    radius: between(random, 50, 95),
+    turns: (random() < 0.35 ? -1 : 1) * between(random, 0.18, 0.4),
+    phases: Array.from({ length: 6 }, () => random()),
+  }));
+}
+
+/** How each kind of butterfly flies. */
+const BUTTERFLY_FLIGHTS: Record<
+  ButterflyLook,
+  Omit<Wander, "loop" | "start" | "phase" | "speed"> & { speed: { least: number; most: number } }
+> = {
+  // A cabbage white flutters fast and unsteadily, in a clear zig-zag.
+  "cabbage-white": {
+    speed: { least: 70, most: 95 },
+    zig: { size: 14, length: 60 },
+    beats: 5,
+    glide: { every: 9, seconds: 0.6 },
+    height: 0.75,
+  },
+  // A speckled wood flies low and glides often from one fleck of sun to the next.
+  "speckled-wood": {
+    speed: { least: 60, most: 80 },
+    zig: { size: 10, length: 70 },
+    beats: 4.5,
+    glide: { every: 6, seconds: 1 },
+    height: 0.6,
+  },
+  // A red admiral flies strong and straight, with long glides.
+  "red-admiral": {
+    speed: { least: 80, most: 110 },
+    zig: { size: 6, length: 120 },
+    beats: 3.5,
+    glide: { every: 4, seconds: 1.6 },
+    height: 0.8,
+  },
+};
+
+/** Where a butterfly wanders: a loop around `center`, at most `reach` from it. With `pair`, a partner chases it. */
+export type ButterflyHome = { center: Point; reach: number; pair: boolean };
+
+/** Butterflies of one look: one at each home, and a partner that chases it at a home with a pair. */
+export function butterflies(
+  random: () => number,
+  look: ButterflyLook,
+  homes: ButterflyHome[],
+): Butterfly[] {
+  const { speed, ...flight } = BUTTERFLY_FLIGHTS[look];
+  return homes.flatMap((home) => {
+    const loop = wanderLoop(random, home.center, home.reach, 6);
+    const wander: Wander = {
+      ...flight,
+      loop,
+      speed: between(random, speed.least, speed.most),
+      start: random() * loop.length,
+      phase: random(),
+    };
+    const leader: Butterfly = { kind: "butterfly", look, wander, chase: null };
+    if (!home.pair) return [leader];
+    const chase = {
+      lag: between(random, 0.6, 1),
+      radius: between(random, 18, 26),
+      turns: (random() < 0.5 ? -1 : 1) * between(random, 0.8, 1.3),
+    };
+    return [leader, { ...leader, chase }];
+  });
+}
+
+/** House flies that circle under a lamp, each on its own circuit of 5 to 7 corners around the lamp. */
+export function lampFlies(random: () => number, lamp: Point, count: number): Circler[] {
+  return Array.from({ length: count }, () => {
+    const corners = Math.floor(between(random, 5, 8));
+    const start = random() * FULL;
+    const direction = random() < 0.5 ? -1 : 1;
+    return {
+      kind: "circler",
+      look: "house-fly",
+      circuit: {
+        corners: Array.from({ length: corners }, (_, index) => {
+          const angle =
+            start + direction * ((index + between(random, -0.25, 0.25)) / corners) * FULL;
+          const distance = between(random, 50, 130);
+          return {
+            x: lamp.x + Math.cos(angle) * distance,
+            y: lamp.y + Math.sin(angle) * distance,
+          };
+        }),
+        speed: between(random, 70, 110),
+        start: random() * 500,
+        height: between(random, 0.6, 0.9),
+      },
+    };
+  });
+}
+
+/** A dancing column of gnats around a place: a loose cloud of `count` gnats. */
+export function gnatColumn(random: () => number, center: Point, count: number): Gnat[] {
+  return Array.from({ length: count }, () => ({
+    kind: "gnat",
+    look: "gnat",
+    dance: {
+      center: { x: center.x + between(random, -8, 8), y: center.y + between(random, -8, 8) },
+      reach: { x: between(random, 12, 22), y: between(random, 10, 18) },
+      phases: Array.from({ length: 5 }, () => random()),
+    },
+  }));
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// All fliers: their shadows and their places in the field
+// ---------------------------------------------------------------------------------------------------------------
+
+/** A flier at a time, in seconds, with no shadow yet. */
+function motionOf(flier: Flier, time: number): Motion {
+  switch (flier.kind) {
+    case "stops":
+      return flightAt(flier.flight, time + flier.offset);
+    case "moth":
+      return mothAt(flier, time);
+    case "butterfly":
+      return flier.chase === null
+        ? wanderAt(flier.wander, time)
+        : chaseAt(flier.wander, flier.chase, time);
+    case "circler":
+      return circuitAt(flier.circuit, time);
+    case "gnat":
+      return danceAt(flier.dance, time);
+  }
 }
 
 /** The middle of the shadow of a flier at `at`, at the height `height`, on its floor. */
@@ -362,8 +528,8 @@ export function shadowOf(at: Point, height: number, light: ShadowLight): Point {
 
 /** A flier at a time, in seconds, with its shadow. */
 export function flierAt(flier: Flier, time: number, light: ShadowLight): FlierPose {
-  const pose = flier.kind === "dragonfly" ? dragonflyAt(flier, time) : mothAt(flier, time);
-  return { ...pose, shadow: shadowOf(pose.at, pose.height, light) };
+  const motion = motionOf(flier, time);
+  return { ...motion, look: flier.look, shadow: shadowOf(motion.at, motion.height, light) };
 }
 
 /**
@@ -400,29 +566,4 @@ export function flierInField(
       y: shadow.y - fliers.tile * Math.round((shadow.y - under.y) / fliers.tile),
     },
   };
-}
-
-/** The dragonflies of a pond: each one patrols its own part of the pond, most of them at the sides of the field. */
-export function pondDragonflies(random: () => number, patrols: Patrol[]): Dragonfly[] {
-  return patrols.map((patrol, index) => {
-    const flight = dragonflyFlight(random, patrol);
-    return {
-      kind: "dragonfly",
-      look: index % 2 === 0 ? "darter" : "chaser",
-      flight,
-      offset: random() * flight.seconds,
-    };
-  });
-}
-
-/** Moths around a lamp, at their own distances, some one way round and some the other way. */
-export function lampMoths(random: () => number, lamp: Point, count: number): Moth[] {
-  return Array.from({ length: count }, (_, index) => ({
-    kind: "moth",
-    look: index % 3 === 1 ? "brown-moth" : "pale-moth",
-    lamp,
-    radius: between(random, 50, 95),
-    turns: (random() < 0.35 ? -1 : 1) * between(random, 0.18, 0.4),
-    phases: Array.from({ length: 6 }, () => random()),
-  }));
 }

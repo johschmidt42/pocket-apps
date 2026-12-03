@@ -53,6 +53,9 @@ import {
   type Tone,
 } from "./paint-shapes.ts";
 import { workersOn, type Workers } from "./workers.ts";
+import { paintDung } from "./dung-painter.ts";
+import { dungPlace, dungSpot, type Dung } from "./dung-shapes.ts";
+import { butterflies, dungFlies, type Fliers } from "./fliers.ts";
 
 /**
  * The painter of the garden. It paints each layer one time into a 2D canvas, with the brushes of `paint-canvas.ts`.
@@ -67,9 +70,44 @@ const TILE = GARDEN_TILE;
 const STONE_SEED = 1607;
 const LIGHT_SEED = 1609;
 const TRAIL_SEED = 1613;
+const DUNG_SEED = 1619;
+const FLIER_SEED = 1621;
 
 function stonesOf(): Spot[] {
   return gardenStones(cosmeticRandom(STONE_SEED), TILE);
+}
+
+/**
+ * The dropping of a hedgehog on the lawn: at a side of the field, away from the path, its stones, the nest and the
+ * trails of the ants. The plants and the fliers need the same place: it comes from its own seed.
+ */
+function dungOf(): Dung | null {
+  const random = cosmeticRandom(DUNG_SEED);
+  const stones = stonesOf();
+  const center = dungPlace(random, TILE, (place) => leavesFree(place, 200, stones, TILE));
+  return center === null ? null : { kind: "hedgehog", center, angle: random() * FULL };
+}
+
+/**
+ * The insects that fly over the lawn: cabbage whites at the two sides (two of them chase each other), and three house
+ * flies on the dropping of the hedgehog. Their shadows fall on the lawn.
+ */
+function fliersOf(): Fliers {
+  const random = cosmeticRandom(FLIER_SEED);
+  const dung = dungOf();
+  return {
+    speed: LAWN_SPEED,
+    tile: TILE,
+    light: { kind: "sun" },
+    lift: 0.12,
+    fliers: [
+      ...butterflies(random, "cabbage-white", [
+        { center: { x: 200, y: 400 }, reach: 200, pair: true },
+        { center: { x: WIDTH - 200, y: 1250 }, reach: 220, pair: false },
+      ]),
+      ...(dung === null ? [] : dungFlies(random, dung, 3)),
+    ],
+  };
 }
 
 function lightOf(): HTMLCanvasElement {
@@ -466,7 +504,9 @@ function paintPlants(random: () => number): Painting {
   const tile = TILE;
   const low = createSheet(2048, 2048, tile);
   const high = createSheet(2048, 2048, tile);
-  const stones = stonesOf();
+  const dung = dungOf();
+  // The plants keep the stones and the dropping of the hedgehog free.
+  const stones = [...stonesOf(), ...(dung === null ? [] : [dungSpot(dung)])];
   const anywhere = (): Point => ({ x: random() * WIDTH, y: random() * tile });
   const free = (place: Point, reach: number) => leavesFree(place, reach, stones, tile);
 
@@ -533,6 +573,8 @@ function paintPlants(random: () => number): Painting {
   low.context.globalCompositeOperation = "source-over";
   drawMoved(low, shadeOf(high, SHADE, 512, 2.5), { x: 11, y: 15 }, 0.5);
   drawMoved(low, high.canvas, { x: 0, y: 0 }, 1);
+  // The dropping of the hedgehog has its own short shade.
+  if (dung !== null) paintDung(low, random, dung);
 
   // The light of the sun goes only on what is painted: the same spots of sun as on the lawn.
   low.context.globalCompositeOperation = "source-atop";
@@ -610,15 +652,15 @@ function paintBlur(random: () => number): Painting {
 const LAWN_SPEED = 30;
 
 /**
- * The garden by day: the lawn with its path, the plants, the lawn ants on their trails, the dark blades at the edges
- * and large blurred leaves. The plants grow in the lawn: they move with it, at the same speed. Else they slide over the
+ * The garden by day: the lawn with its path, the plants, the lawn ants on their trails, cabbage whites and flies on
+ * the dropping of a hedgehog, the dark blades at the edges and large blurred leaves. The plants grow in the lawn: they move with it, at the same speed. Else they slide over the
  * lawn and seem to float.
  */
 export const GARDEN_ART: SceneArt = {
   ground: { paint: paintGround, speed: LAWN_SPEED },
   plants: { paint: paintPlants, speed: LAWN_SPEED },
   workers: workersOf,
-  fliers: null,
+  fliers: fliersOf,
   near: paintNear,
   blur: paintBlur,
   haze: new Color(0.024, 0.1, 0.055),

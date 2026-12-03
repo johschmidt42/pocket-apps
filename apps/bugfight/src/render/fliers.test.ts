@@ -2,35 +2,39 @@ import { describe, expect, it } from "vitest";
 import { FIELD } from "../sim/field.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import {
-  curveAt,
-  dragonflyAt,
+  BUMBLEBEE_PLAN,
+  butterflies,
   dragonflyFlight,
+  dungFlies,
+  gnatColumn,
+  lampFlies,
+  stopFliers,
   flierAt,
   flierInField,
+  FLIER_MARKS,
   FLIER_TONES,
   lampMoths,
   LAMP_SPREAD,
   mothAt,
   nearestInField,
-  PIVOT_SECONDS,
   pondDragonflies,
   shadowOf,
   SUN_REACH,
-  turnBetween,
-  type Dragonfly,
+  type Stopper,
   type FlierPose,
   type Moth,
   type Patrol,
 } from "./fliers.ts";
+import { curveAt, flightAt, PIVOT_SECONDS, turnBetween } from "./flight-paths.ts";
 import { looksGolden, looksPink, type Point } from "./paint-shapes.ts";
 
 const far = (from: Point, to: Point) => Math.hypot(to.x - from.x, to.y - from.y);
 
 const PATROL: Patrol = { home: { x: 300, y: 500 }, reach: { x: 200, y: 160 }, stops: 9 };
 
-function testDragonfly(seed = 7): Dragonfly {
+function testDragonfly(seed = 7): Stopper {
   const flight = dragonflyFlight(cosmeticRandom(seed), PATROL);
-  return { kind: "dragonfly", look: "darter", flight, offset: 0 };
+  return { kind: "stops", look: "darter", flight, offset: 0 };
 }
 
 function testMoth(): Moth {
@@ -50,11 +54,23 @@ describe("the colors of the fliers", () => {
       expect(looksPink(tone)).toBe(false);
       expect(looksGolden(tone)).toBe(false);
       expect(tone.saturation).toBeLessThanOrEqual(25);
-      expect(tone.lightness).toBeGreaterThanOrEqual(30);
-      expect(tone.lightness).toBeLessThanOrEqual(55);
+      // Pale: never as light as the cream white seeds of Seven or a grain of pollen (about 70 %).
+      expect(tone.lightness).toBeLessThanOrEqual(64);
+    }
+    // The marks are as dull: the band of a red admiral is a muted rust, the band of a bumblebee a muted ochre.
+    for (const tone of Object.values(FLIER_MARKS).flat()) {
+      expect(looksPink(tone)).toBe(false);
+      expect(looksGolden(tone)).toBe(false);
+      expect(tone.saturation).toBeLessThanOrEqual(35);
+      expect(tone.lightness).toBeLessThanOrEqual(60);
     }
     // The blue of the chaser is a dull gray blue: the weapon capsule has a saturation above 90 %.
     expect(FLIER_TONES.chaser.saturation).toBeLessThanOrEqual(20);
+  });
+
+  it("makes a bumblebee dark with dull bands: not black and bright yellow as a wasp", () => {
+    expect(FLIER_TONES.bumblebee.lightness).toBeLessThanOrEqual(20);
+    for (const band of FLIER_MARKS.bumblebee) expect(band.saturation).toBeLessThanOrEqual(30);
   });
 });
 
@@ -128,9 +144,9 @@ describe("the flight of a dragonfly", () => {
   it("moves without jumps over the whole round, also where the round starts again", () => {
     const dragonfly = testDragonfly();
     const step = 1 / 120;
-    let before = dragonflyAt(dragonfly, 0);
+    let before = flightAt(dragonfly.flight, 0);
     for (let time = step; time <= dragonfly.flight.seconds + 1; time += step) {
-      const now = dragonflyAt(dragonfly, time);
+      const now = flightAt(dragonfly.flight, time);
       // The fastest dart is 760 units per second, eased: at most about 1.6 times as fast at its middle.
       expect(far(before.at, now.at)).toBeLessThan(760 * 1.6 * step + 1);
       expect(Math.abs(now.height - before.height)).toBeLessThan(0.05);
@@ -139,8 +155,8 @@ describe("the flight of a dragonfly", () => {
       before = now;
     }
     // The round repeats.
-    const later = dragonflyAt(dragonfly, 3 + dragonfly.flight.seconds);
-    const now = dragonflyAt(dragonfly, 3);
+    const later = flightAt(dragonfly.flight, 3 + dragonfly.flight.seconds);
+    const now = flightAt(dragonfly.flight, 3);
     expect(later.at.x).toBeCloseTo(now.at.x, 6);
     expect(later.at.y).toBeCloseTo(now.at.y, 6);
   });
@@ -149,9 +165,9 @@ describe("the flight of a dragonfly", () => {
     const dragonfly = testDragonfly();
     const hover = dragonfly.flight.legs[2]!;
     const dart = dragonfly.flight.legs[3]!;
-    const start = dragonflyAt(dragonfly, hover.start);
-    const turned = dragonflyAt(dragonfly, hover.start + PIVOT_SECONDS);
-    const end = dragonflyAt(dragonfly, hover.start + hover.seconds - 0.01);
+    const start = flightAt(dragonfly.flight, hover.start);
+    const turned = flightAt(dragonfly.flight, hover.start + PIVOT_SECONDS);
+    const end = flightAt(dragonfly.flight, hover.start + hover.seconds - 0.01);
     for (const pose of [start, turned, end]) expect(far(pose.at, hover.from)).toBeLessThan(2);
     expect(start.angle).toBeCloseTo(hover.angles.from, 6);
     // After the short turn, its head points to the way of the next move.
@@ -163,8 +179,8 @@ describe("the flight of a dragonfly", () => {
     const dragonfly = testDragonfly();
     for (const leg of dragonfly.flight.legs.filter((one) => one.kind !== "hover")) {
       const time = leg.start + leg.seconds / 2;
-      const here = dragonflyAt(dragonfly, time);
-      const ahead = dragonflyAt(dragonfly, time + 0.005);
+      const here = flightAt(dragonfly.flight, time);
+      const ahead = flightAt(dragonfly.flight, time + 0.005);
       const way = Math.atan2(ahead.at.y - here.at.y, ahead.at.x - here.at.x);
       expect(Math.abs(turnBetween(here.angle, way))).toBeLessThan(0.1);
       // Its wings are a soft blur: nearly fully spread.
@@ -178,19 +194,19 @@ describe("the flight of a dragonfly", () => {
       reach: { x: 10, y: 10 },
       stops: 3,
     });
-    const dragonfly: Dragonfly = { kind: "dragonfly", look: "chaser", flight, offset: 0 };
+    const dragonfly: Stopper = { kind: "stops", look: "chaser", flight, offset: 0 };
     expect(flight.legs).toHaveLength(2);
-    expect(far(dragonflyAt(dragonfly, 0.3).at, flight.legs[0]!.from)).toBeLessThan(2);
+    expect(far(flightAt(dragonfly.flight, 0.3).at, flight.legs[0]!.from)).toBeLessThan(2);
   });
 
   it("is at a place, also with no flight", () => {
-    const dragonfly: Dragonfly = {
-      kind: "dragonfly",
+    const dragonfly: Stopper = {
+      kind: "stops",
       look: "darter",
       flight: { legs: [], seconds: 1 },
       offset: 0,
     };
-    expect(dragonflyAt(dragonfly, 0.5).at).toEqual({ x: 0, y: 0 });
+    expect(flightAt(dragonfly.flight, 0.5).at).toEqual({ x: 0, y: 0 });
   });
 });
 
@@ -363,6 +379,80 @@ describe("the fliers of the scenes", () => {
       expect(moth.lamp).toEqual(lamp);
       expect(moth.phases).toHaveLength(6);
       expect(Math.abs(moth.turns)).toBeGreaterThanOrEqual(0.18);
+    }
+  });
+});
+
+describe("the new kinds of fliers", () => {
+  const FLOOR = { speed: 30, tile: 1600, lift: 0.12 };
+
+  it("gives each butterfly its own loop at its home, and a partner where two chase each other", () => {
+    const flock = butterflies(cosmeticRandom(8), "cabbage-white", [
+      { center: { x: 200, y: 400 }, reach: 200, pair: true },
+      { center: { x: 1400, y: 1200 }, reach: 220, pair: false },
+    ]);
+    expect(flock.map((one) => one.chase === null)).toEqual([true, false, true]);
+    expect(flock[1]!.wander).toBe(flock[0]!.wander);
+    for (const butterfly of flock) {
+      const pose = flierAt(butterfly, 3, { kind: "sun" });
+      expect(pose.look).toBe("cabbage-white");
+      expect(pose.height).toBeGreaterThan(0.3);
+    }
+  });
+
+  it("lets the flies on a pile sit on it, exactly on the floor, and buzz close over it", () => {
+    const dung = { kind: "pellets" as const, center: { x: 300, y: 600 }, angle: 0 };
+    const flies = dungFlies(cosmeticRandom(9), dung, 3);
+    expect(flies).toHaveLength(3);
+    for (const fly of flies) {
+      expect(fly.look).toBe("house-fly");
+      for (let time = 0; time < 30; time += 0.1) {
+        const pose = flierAt(fly, time, { kind: "sun" });
+        expect(Math.hypot(pose.at.x - 300, pose.at.y - 600)).toBeLessThan(60);
+        if (pose.height > 0) continue;
+        // A fly that sits moves exactly with the floor: it is on its shadow, at the place of the floor.
+        const { body, shadow } = flierInField(pose, time, FLOOR);
+        expect(body).toEqual(shadow);
+        expect(body).toEqual(nearestInField(pose.at, time, FLOOR.speed, FLOOR.tile));
+      }
+    }
+  });
+
+  it("lets bumblebees fly from flower to flower on their routes", () => {
+    const route = [
+      { x: 140, y: 100 },
+      { x: 420, y: 300 },
+      { x: 160, y: 500 },
+    ];
+    const [bee] = stopFliers(cosmeticRandom(10), "bumblebee", BUMBLEBEE_PLAN, [route]);
+    const seated = bee!.flight.legs.filter((leg) => leg.kind === "land").map((leg) => leg.from);
+    expect(seated).toEqual(route);
+    expect(flierAt(bee!, 0, { kind: "sun" }).look).toBe("bumblebee");
+  });
+
+  it("lets house flies circle around a lamp on corners near it", () => {
+    const lamp = { x: 670, y: 820 };
+    const flies = lampFlies(cosmeticRandom(11), lamp, 3);
+    expect(flies).toHaveLength(3);
+    for (const fly of flies) {
+      expect(fly.circuit.corners.length).toBeGreaterThanOrEqual(5);
+      for (const corner of fly.circuit.corners) {
+        expect(Math.hypot(corner.x - lamp.x, corner.y - lamp.y)).toBeLessThanOrEqual(130);
+      }
+      const pose = flierAt(fly, 2, { kind: "lamp", at: lamp });
+      expect(Math.hypot(pose.shadow.x - lamp.x, pose.shadow.y - lamp.y)).toBeGreaterThan(
+        Math.hypot(pose.at.x - lamp.x, pose.at.y - lamp.y),
+      );
+    }
+  });
+
+  it("puts a loose column of gnats around a place", () => {
+    const gnats = gnatColumn(cosmeticRandom(12), { x: 500, y: 700 }, 14);
+    expect(gnats).toHaveLength(14);
+    for (const gnat of gnats) {
+      const pose = flierAt(gnat, 4, { kind: "sun" });
+      expect(Math.hypot(pose.at.x - 500, pose.at.y - 700)).toBeLessThan(45);
+      expect(pose.look).toBe("gnat");
     }
   });
 });

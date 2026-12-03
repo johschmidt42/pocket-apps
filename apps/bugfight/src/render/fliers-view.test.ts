@@ -15,6 +15,7 @@ function fakeCanvas() {
     moveTo: vi.fn(),
     lineTo: vi.fn(),
     quadraticCurveTo: vi.fn(),
+    clip: vi.fn(),
     closePath: vi.fn(),
     ellipse: vi.fn(),
     fill: vi.fn(),
@@ -51,7 +52,7 @@ function testFliers(): Fliers {
     light: { kind: "sun" },
     fliers: [
       {
-        kind: "dragonfly",
+        kind: "stops",
         look: "chaser",
         offset: 0,
         flight: {
@@ -65,6 +66,9 @@ function testFliers(): Fliers {
               to: at,
               bend: at,
               heights: { from: 1, to: 1 },
+              peak: 0,
+              swing: 0,
+              turns: 0,
               angles: { from: -Math.PI / 2, to: -Math.PI / 2 },
             },
           ],
@@ -93,8 +97,9 @@ describe("the fliers", () => {
     const material = view.object.material as ShaderMaterial;
     const texture = material.uniforms.map!.value as Texture;
     expect(texture.generateMipmaps).toBe(true);
-    // The sheet has two dragonflies, two moths and two shadows: six pictures, all out of focus.
-    expect(context.translate).toHaveBeenCalledTimes(6);
+    // The sheet has ten looks (two dragonflies, two moths, three butterflies, a bumblebee, a house fly, a gnat) and four
+    // shadows: fourteen pictures, all out of focus.
+    expect(context.translate).toHaveBeenCalledTimes(14);
     expect(context.filter).toBe("none");
     view.dispose();
   });
@@ -118,7 +123,7 @@ describe("the fliers", () => {
     const body = decompose(1);
     const cells = mesh.geometry.getAttribute("cell");
     // The shadow first (the picture of the shadow of a dragonfly), then the dragonfly (its picture as a chaser).
-    expect(cells.getX(0)).toBe(4);
+    expect(cells.getX(0)).toBe(10);
     expect(cells.getX(1)).toBe(1);
     // The dragonfly hovers at 1150 on the floor: 0 in the field at the start, x 0. It is higher: 450 units over the
     // bottom edge, times the lift (0.2) and its height (1). Its shadow is to the bottom right.
@@ -137,7 +142,7 @@ describe("the fliers", () => {
     // into the field: the moth and its shadow show (the picture of the shadow of a moth, then of a brown moth).
     view.update(30, 30);
     expect(mesh.count).toBe(2);
-    expect([cells.getX(0), cells.getX(1)]).toEqual([5, 3]);
+    expect([cells.getX(0), cells.getX(1)]).toEqual([11, 3]);
     expect(decompose(1).size.x).toBeCloseTo(MOTH_SIZE, 4);
     view.dispose();
   });

@@ -356,12 +356,22 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
-  it("has fliers only over the pond and at the lantern of the night", () => {
-    const { view, scene } = createView("night");
-    const moths = scene.getObjectByName("fliers") as InstancedMesh;
-    expect(seenFliers(view, moths)).toBeGreaterThanOrEqual(4);
-    view.dispose();
-    for (const place of ["garden", "cave", "antnest"] as const) {
+  it("has fliers over the ground of each place above the ground, and none under the ground", () => {
+    // The most fliers and shadows in the field at one time: each flier has a shadow.
+    const least: Partial<Record<SceneName, number>> = {
+      // 4 moths at the lantern.
+      night: 4,
+      // 3 cabbage whites and 3 house flies on the dropping of a hedgehog.
+      garden: 6,
+    };
+    for (const [place, count] of Object.entries(least)) {
+      const { view, scene } = createView(place as SceneName);
+      const fliers = scene.getObjectByName("fliers") as InstancedMesh;
+      expect(seenFliers(view, fliers)).toBeGreaterThanOrEqual(count);
+      view.dispose();
+    }
+    // The ant nest and the cave are under the ground.
+    for (const place of ["cave", "antnest"] as const) {
       const other = createView(place);
       expect(other.scene.getObjectByName("fliers")).toBeUndefined();
       other.view.dispose();

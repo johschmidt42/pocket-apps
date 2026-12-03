@@ -13,9 +13,17 @@ import {
   Vector3,
 } from "three";
 import { FIELD } from "../sim/field.ts";
-import { flierAt, flierInField, FLIER_TONES, type FlierLook, type Fliers } from "./fliers.ts";
+import {
+  flierAt,
+  flierInField,
+  FLIER_MARKS,
+  FLIER_TONES,
+  type ButterflyLook,
+  type FlierLook,
+  type Fliers,
+} from "./fliers.ts";
 import { context2d, fill, glow, traceBlob, traceOval } from "./paint-canvas.ts";
-import { hsl, toneColor, type Point, type Tone } from "./paint-shapes.ts";
+import { FULL, hsl, toneColor, type Point, type Tone } from "./paint-shapes.ts";
 import { LAYER } from "./stage.ts";
 
 /**
@@ -39,44 +47,101 @@ export const DRAGONFLY_SIZE = 60;
 /** The side of the square of a moth, in field units. */
 export const MOTH_SIZE = 40;
 
+/** A picture of the sheet: the picture of a look, or a shadow. */
+type Picture = FlierLook | "dragonfly-shadow" | "moth-shadow" | "butterfly-shadow" | "round-shadow";
+
 /** The number of pixels of one picture: square. */
 const CELL = 128;
 /**
- * The pictures: the two dragonflies, the two moths, the shadow of a dragonfly and the shadow of a moth. The sheet has
- * room for 8: its width is a power of two (1024 pixels), for the smaller copies (mipmaps).
+ * The pictures in the order of the sheet: the ten looks and four shadows. The sheet has room for 16: its width is a
+ * power of two (2048 pixels), for the smaller copies (mipmaps).
  */
-const SHEET_CELLS = 8;
-const CELLS: Record<FlierLook | "dragonfly-shadow" | "moth-shadow", number> = {
-  darter: 0,
-  chaser: 1,
-  "pale-moth": 2,
-  "brown-moth": 3,
-  "dragonfly-shadow": 4,
-  "moth-shadow": 5,
-};
-/** Half the width of the body in a picture, as a part of the picture: the wings are outside of it. */
-const BODY = 0.06;
+const PICTURES: Picture[] = [
+  "darter",
+  "chaser",
+  "pale-moth",
+  "brown-moth",
+  "cabbage-white",
+  "speckled-wood",
+  "red-admiral",
+  "bumblebee",
+  "house-fly",
+  "gnat",
+  "dragonfly-shadow",
+  "moth-shadow",
+  "butterfly-shadow",
+  "round-shadow",
+];
+const SHEET_CELLS = 16;
 
-/** How strongly a flier shows, from 0 to 1. It is never fully there: it is under the haze, out of focus. */
-const BODY_OPACITY = { dragonfly: 0.9, moth: 0.85 };
+/** The place of a picture in the sheet. */
+function cellOf(picture: Picture): number {
+  return PICTURES.indexOf(picture);
+}
+
+/**
+ * Half the width of the body in each picture, as a part of the picture: the wings are outside of it. Only the wings get
+ * narrower when they beat. 0.5: the picture never gets narrower.
+ */
+const BODIES: Record<Picture, number> = {
+  darter: 0.06,
+  chaser: 0.06,
+  "pale-moth": 0.055,
+  "brown-moth": 0.055,
+  "cabbage-white": 0.04,
+  "speckled-wood": 0.04,
+  "red-admiral": 0.04,
+  bumblebee: 0.125,
+  "house-fly": 0.075,
+  gnat: 0.08,
+  "dragonfly-shadow": 0.08,
+  "moth-shadow": 0.06,
+  "butterfly-shadow": 0.045,
+  "round-shadow": 0.5,
+};
+
+/**
+ * How each look shows: the side of its square in field units, how strongly it shows (0 to 1: it is never fully there,
+ * it is under the haze and out of focus), the picture of its shadow, and how dark its shadow is (a part of
+ * `SHADOW_OPACITY`).
+ */
+export const LOOKS: Record<
+  FlierLook,
+  { size: number; opacity: number; shadow: Picture; shade: number }
+> = {
+  darter: { size: DRAGONFLY_SIZE, opacity: 0.9, shadow: "dragonfly-shadow", shade: 1 },
+  chaser: { size: DRAGONFLY_SIZE, opacity: 0.9, shadow: "dragonfly-shadow", shade: 1 },
+  "pale-moth": { size: MOTH_SIZE, opacity: 0.85, shadow: "moth-shadow", shade: 1 },
+  "brown-moth": { size: MOTH_SIZE, opacity: 0.85, shadow: "moth-shadow", shade: 1 },
+  "cabbage-white": { size: 62, opacity: 0.85, shadow: "butterfly-shadow", shade: 0.8 },
+  "speckled-wood": { size: 58, opacity: 0.85, shadow: "butterfly-shadow", shade: 0.8 },
+  "red-admiral": { size: 70, opacity: 0.85, shadow: "butterfly-shadow", shade: 0.8 },
+  bumblebee: { size: 34, opacity: 0.9, shadow: "round-shadow", shade: 0.8 },
+  "house-fly": { size: 22, opacity: 0.9, shadow: "round-shadow", shade: 0.7 },
+  gnat: { size: 10, opacity: 0.8, shadow: "round-shadow", shade: 0.5 },
+};
+
 /** How dark the shadow of a flier at the height 0 is. A higher flier casts a larger, fainter shadow. */
 const SHADOW_OPACITY = 0.7;
 
 // The picture of one instance is a cell of the sheet. `flap` makes its wings narrower: from above, a wing that beats
-// up or down looks shorter. The body in the middle (`BODY`) keeps its width.
+// up or down looks shorter. The body in the middle (`bodies`, for each picture) keeps its width.
 const VERTEX = `
   attribute float cell;
   attribute float opacity;
   attribute float flap;
+  uniform float bodies[${SHEET_CELLS.toFixed(0)}];
   varying vec2 vUv;
   varying float vCell;
   varying float vOpacity;
   varying float vFlap;
+  varying float vBody;
   void main() {
     vUv = uv;
     vCell = cell;
     vOpacity = opacity;
     vFlap = flap;
+    vBody = bodies[int(cell + 0.5)];
     gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
   }
 `;
@@ -88,6 +153,7 @@ const FRAGMENT = `
   varying float vCell;
   varying float vOpacity;
   varying float vFlap;
+  varying float vBody;
   vec3 toLinear(vec3 color) {
     vec3 low = color / 12.92;
     vec3 high = pow((color + 0.055) / 1.055, vec3(2.4));
@@ -96,7 +162,7 @@ const FRAGMENT = `
   void main() {
     float side = vUv.x - 0.5;
     float away = abs(side);
-    float x = away < ${BODY.toFixed(3)} ? away : ${BODY.toFixed(3)} + (away - ${BODY.toFixed(3)}) / max(vFlap, 0.05);
+    float x = away < vBody ? away : vBody + (away - vBody) / max(vFlap, 0.05);
     if (x > 0.49) discard;
     vec2 uv = vec2((vCell + 0.5 + sign(side) * x) / ${SHEET_CELLS.toFixed(1)}, vUv.y);
     vec4 paint = texture2D(map, uv);
@@ -276,31 +342,347 @@ function paintShadow(
   context.restore();
 }
 
+/** Paints a part of a picture, clipped to the outlines: a band or a spot that stays on a wing or on the body. */
+function clipped(context: CanvasRenderingContext2D, outlines: () => void, paint: () => void): void {
+  context.save();
+  context.beginPath();
+  outlines();
+  context.clip();
+  paint();
+  context.restore();
+}
+
+/** The outline of the right forewing and the right hind wing of a butterfly, spread, in pixels of a picture. Head up. */
+const BUTTERFLY_WINGS: Point[][] = [
+  [
+    { x: 66, y: 48 },
+    { x: 80, y: 30 },
+    { x: 100, y: 18 },
+    { x: 120, y: 20 },
+    { x: 124, y: 32 },
+    { x: 114, y: 50 },
+    { x: 92, y: 60 },
+    { x: 70, y: 58 },
+  ],
+  [
+    { x: 67, y: 58 },
+    { x: 90, y: 60 },
+    { x: 108, y: 70 },
+    { x: 110, y: 88 },
+    { x: 96, y: 104 },
+    { x: 78, y: 102 },
+    { x: 68, y: 84 },
+  ],
+];
+
+/** The marks of each butterfly on its right wings, in pixels of a picture: spots of a color, as ovals. */
+type WingMark = { center: Point; radiusX: number; radiusY: number; angle: number; tone: number };
+
+const BUTTERFLY_MARKS: Record<ButterflyLook, { fore: WingMark[]; hind: WingMark[] }> = {
+  // The gray tip of each forewing, and one gray spot.
+  "cabbage-white": {
+    fore: [
+      { center: { x: 120, y: 24 }, radiusX: 16, radiusY: 12, angle: 0.3, tone: 0 },
+      { center: { x: 100, y: 42 }, radiusX: 4, radiusY: 4, angle: 0, tone: 0 },
+    ],
+    hind: [],
+  },
+  // Pale spots all over, and a small eye near the tip of each forewing.
+  "speckled-wood": {
+    fore: [
+      { center: { x: 100, y: 30 }, radiusX: 4, radiusY: 3.5, angle: 0, tone: 0 },
+      { center: { x: 110, y: 38 }, radiusX: 3.5, radiusY: 3, angle: 0, tone: 0 },
+      { center: { x: 92, y: 44 }, radiusX: 5, radiusY: 4, angle: 0.4, tone: 0 },
+      { center: { x: 84, y: 36 }, radiusX: 3, radiusY: 3, angle: 0, tone: 0 },
+    ],
+    hind: [
+      { center: { x: 96, y: 76 }, radiusX: 4, radiusY: 4, angle: 0, tone: 0 },
+      { center: { x: 88, y: 88 }, radiusX: 3.5, radiusY: 3.5, angle: 0, tone: 0 },
+      { center: { x: 101, y: 91 }, radiusX: 3, radiusY: 3, angle: 0, tone: 0 },
+    ],
+  },
+  // A muted rust band across each forewing and along the edge of each hind wing, and pale spots at the tips.
+  "red-admiral": {
+    fore: [
+      { center: { x: 98, y: 40 }, radiusX: 19, radiusY: 5.5, angle: 0.55, tone: 0 },
+      { center: { x: 116, y: 26 }, radiusX: 2.6, radiusY: 2.6, angle: 0, tone: 1 },
+      { center: { x: 108, y: 22 }, radiusX: 2, radiusY: 2, angle: 0, tone: 1 },
+      { center: { x: 120, y: 33 }, radiusX: 2, radiusY: 2, angle: 0, tone: 1 },
+    ],
+    hind: [{ center: { x: 98, y: 100 }, radiusX: 20, radiusY: 6, angle: -0.55, tone: 0 }],
+  },
+};
+
+/** Adds an oval, and its mirror on the other side of the middle. */
+function traceMarks(context: CanvasRenderingContext2D, marks: WingMark[]): void {
+  for (const mark of marks) {
+    traceOval(context, mark.center, mark.radiusX, mark.radiusY, mark.angle, 0);
+    traceOval(
+      context,
+      { x: CELL - mark.center.x, y: mark.center.y },
+      mark.radiusX,
+      mark.radiusY,
+      -mark.angle,
+      0,
+    );
+  }
+}
+
+/** Adds the outlines of wings on both sides. */
+function traceWings(context: CanvasRenderingContext2D, wings: Point[][]): void {
+  for (const wing of wings) {
+    traceBlob(context, wing, 0);
+    traceBlob(context, mirrored(wing), 0);
+  }
+}
+
+/**
+ * Paints a butterfly into its picture, head up, with its wings spread: the hind wings, the forewings lit at the top
+ * left, the marks of its kind, a thin body and two antennas with small clubs. All of it is a little out of focus.
+ */
+function paintButterfly(
+  context: CanvasRenderingContext2D,
+  left: number,
+  look: ButterflyLook,
+): void {
+  const tone = FLIER_TONES[look];
+  const marks = FLIER_MARKS[look];
+  const [fore = [], hind = []] = BUTTERFLY_WINGS;
+  context.save();
+  context.translate(left, 0);
+  context.filter = "blur(1.4px)";
+  fill(context, toneColor(tone, -5, 0.95), () => {
+    traceWings(context, [hind]);
+  });
+  fill(
+    context,
+    glow(context, { x: 34, y: 22 }, 0, 120, [
+      toneColor(tone, 8, 0.95),
+      toneColor(tone, 0, 0.95),
+      toneColor(tone, -8, 0.95),
+    ]),
+    () => {
+      traceWings(context, [fore]);
+    },
+  );
+  const { fore: foreMarks, hind: hindMarks } = BUTTERFLY_MARKS[look];
+  for (const [wing, wingMarks] of [
+    [fore, foreMarks],
+    [hind, hindMarks],
+  ] as const) {
+    clipped(
+      context,
+      () => {
+        traceWings(context, [wing]);
+      },
+      () => {
+        marks.forEach((mark, index) => {
+          fill(context, toneColor(mark, 0, 0.9), () => {
+            traceMarks(
+              context,
+              wingMarks.filter((one) => one.tone === index),
+            );
+          });
+        });
+      },
+    );
+  }
+  if (look === "speckled-wood") {
+    // The small eye near the tip: a dark dot with a pale middle.
+    fill(context, toneColor(tone, -16), () => {
+      traceMarks(context, [
+        { center: { x: 116, y: 30 }, radiusX: 3, radiusY: 3, angle: 0, tone: 0 },
+      ]);
+    });
+  }
+  context.filter = "blur(1px)";
+  const body = { ...tone, lightness: Math.min(tone.lightness, 30) };
+  paintLump(context, body, { x: 64, y: 74 }, 3.2, 14);
+  paintLump(context, body, { x: 64, y: 54 }, 4.5, 7);
+  paintLump(context, body, { x: 64, y: 44 }, 3.2, 3.2);
+  context.strokeStyle = toneColor(body, 0, 0.8);
+  context.lineWidth = 1.2;
+  context.beginPath();
+  context.moveTo(62, 42);
+  context.lineTo(56, 24);
+  context.moveTo(66, 42);
+  context.lineTo(72, 24);
+  context.stroke();
+  fill(context, toneColor(body, 0, 0.9), () => {
+    traceOval(context, { x: 56, y: 24 }, 1.6, 1.6, 0, 0);
+    traceOval(context, { x: 72, y: 24 }, 1.6, 1.6, 0, 0);
+  });
+  context.filter = "none";
+  context.restore();
+}
+
+/**
+ * Paints a bumblebee into its picture, head up: two small pale wings, and a round, fuzzy, dark body with one muted
+ * ochre band on the thorax and one on the abdomen, and a buff tail. It is round and dull: not slim and striped black
+ * and yellow as a wasp or a hornet.
+ */
+function paintBumblebee(context: CanvasRenderingContext2D, left: number): void {
+  const tone = FLIER_TONES.bumblebee;
+  const [band = tone, tail = tone] = FLIER_MARKS.bumblebee;
+  context.save();
+  context.translate(left, 0);
+  context.filter = "blur(2px)";
+  fill(context, hsl(200, 10, 80, 0.35), () => {
+    traceOval(context, { x: 86, y: 56 }, 18, 7, 0.4, 0);
+    traceOval(context, { x: 42, y: 56 }, 18, 7, -0.4, 0);
+  });
+  context.filter = "blur(1.5px)";
+  const abdomen = { x: 64, y: 76 };
+  const thorax = { x: 64, y: 54 };
+  paintLump(context, tone, abdomen, 15, 17);
+  clipped(
+    context,
+    () => {
+      traceOval(context, abdomen, 15, 17, 0, 0);
+    },
+    () => {
+      fill(context, toneColor(band, 0, 0.85), () => {
+        traceOval(context, { x: 64, y: 70 }, 16, 4, 0, 0);
+      });
+      fill(context, toneColor(tail, 0, 0.9), () => {
+        traceOval(context, { x: 64, y: 92 }, 14, 7, 0, 0);
+      });
+    },
+  );
+  paintLump(context, tone, thorax, 13, 11);
+  clipped(
+    context,
+    () => {
+      traceOval(context, thorax, 13, 11, 0, 0);
+    },
+    () => {
+      fill(context, toneColor(band, 0, 0.85), () => {
+        traceOval(context, { x: 64, y: 46 }, 14, 4.5, 0, 0);
+      });
+    },
+  );
+  paintLump(context, tone, { x: 64, y: 38 }, 7.5, 6);
+  // The fur: short hairs all around the edge of the body.
+  context.strokeStyle = toneColor(tone, 4, 0.6);
+  context.lineWidth = 1.2;
+  context.beginPath();
+  for (const [center, radiusX, radiusY] of [
+    [abdomen, 15, 17],
+    [thorax, 13, 11],
+  ] as const) {
+    for (let angle = 0; angle < FULL; angle += 0.22) {
+      const x = center.x + Math.cos(angle) * radiusX;
+      const y = center.y + Math.sin(angle) * radiusY;
+      context.moveTo(x, y);
+      context.lineTo(x + Math.cos(angle) * 2.5, y + Math.sin(angle) * 2.5);
+    }
+  }
+  context.stroke();
+  context.filter = "none";
+  context.restore();
+}
+
+/** The outline of the right wing of a house fly, swept back, in pixels of a picture. Head up. */
+const FLY_WING: Point[] = [
+  { x: 68, y: 52 },
+  { x: 90, y: 62 },
+  { x: 100, y: 76 },
+  { x: 92, y: 84 },
+  { x: 76, y: 74 },
+  { x: 68, y: 60 },
+];
+
+/**
+ * Paints a house fly into its picture, head up: two pale wings swept back, a gray thorax with dark stripes, a gray
+ * abdomen, and a head with two large, dull red brown eyes. It is compact: not long and thin as a mosquito.
+ */
+function paintHouseFly(context: CanvasRenderingContext2D, left: number): void {
+  const tone = FLIER_TONES["house-fly"];
+  const [eyes = tone, stripes = tone] = FLIER_MARKS["house-fly"];
+  context.save();
+  context.translate(left, 0);
+  context.filter = "blur(1.5px)";
+  fill(context, hsl(210, 10, 78, 0.35), () => {
+    traceWings(context, [FLY_WING]);
+  });
+  context.filter = "blur(1.2px)";
+  paintLump(context, tone, { x: 64, y: 70 }, 8, 11);
+  const thorax = { x: 64, y: 53 };
+  paintLump(context, tone, thorax, 8.5, 8.5);
+  clipped(
+    context,
+    () => {
+      traceOval(context, thorax, 8.5, 8.5, 0, 0);
+    },
+    () => {
+      context.strokeStyle = toneColor(stripes, 0, 0.7);
+      context.lineWidth = 1.3;
+      context.beginPath();
+      for (const x of [60, 63, 65, 68]) {
+        context.moveTo(x, 45);
+        context.lineTo(x, 61);
+      }
+      context.stroke();
+    },
+  );
+  paintLump(context, tone, { x: 64, y: 42 }, 8.5, 5);
+  paintLump(context, eyes, { x: 59.5, y: 41 }, 4.5, 5);
+  paintLump(context, eyes, { x: 68.5, y: 41 }, 4.5, 5);
+  context.filter = "none";
+  context.restore();
+}
+
+/** Paints a gnat into its picture, head up: a thin dark body and two faint wings. On the screen, it is a dark speck. */
+function paintGnat(context: CanvasRenderingContext2D, left: number): void {
+  const tone = FLIER_TONES.gnat;
+  context.save();
+  context.translate(left, 0);
+  context.filter = "blur(2.5px)";
+  fill(context, hsl(200, 10, 78, 0.3), () => {
+    traceOval(context, { x: 82, y: 56 }, 16, 6, 0.3, 0);
+    traceOval(context, { x: 46, y: 56 }, 16, 6, -0.3, 0);
+  });
+  paintLump(context, tone, { x: 64, y: 74 }, 7, 24);
+  paintLump(context, tone, { x: 64, y: 48 }, 9, 10);
+  paintLump(context, tone, { x: 64, y: 34 }, 6, 6);
+  context.filter = "none";
+  context.restore();
+}
+
+/** Paints a soft round shadow: for a small flier, its shape does not show. */
+function paintRoundShadow(context: CanvasRenderingContext2D, left: number): void {
+  context.save();
+  context.translate(left, 0);
+  context.filter = "blur(6px)";
+  fill(context, hsl(220, 30, 3, 1), () => {
+    traceOval(context, { x: 64, y: 64 }, 32, 34, 0, 0);
+  });
+  context.filter = "none";
+  context.restore();
+}
+
 /** Paints the sheet of all pictures of the fliers. */
 function fliersSheet(): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
   canvas.width = CELL * SHEET_CELLS;
   canvas.height = CELL;
   const context = context2d(canvas);
-  paintDragonfly(context, CELLS.darter * CELL, FLIER_TONES.darter);
-  paintDragonfly(context, CELLS.chaser * CELL, FLIER_TONES.chaser);
-  paintMoth(context, CELLS["pale-moth"] * CELL, FLIER_TONES["pale-moth"]);
-  paintMoth(context, CELLS["brown-moth"] * CELL, FLIER_TONES["brown-moth"]);
-  paintShadow(context, CELLS["dragonfly-shadow"] * CELL, DRAGONFLY_WINGS, 82);
-  paintShadow(context, CELLS["moth-shadow"] * CELL, MOTH_WINGS, 46);
-  return canvas;
-}
-
-/** True for the looks of a dragonfly. */
-function isDragonfly(look: FlierLook): boolean {
-  switch (look) {
-    case "darter":
-    case "chaser":
-      return true;
-    case "pale-moth":
-    case "brown-moth":
-      return false;
+  const at = (picture: Picture) => cellOf(picture) * CELL;
+  paintDragonfly(context, at("darter"), FLIER_TONES.darter);
+  paintDragonfly(context, at("chaser"), FLIER_TONES.chaser);
+  paintMoth(context, at("pale-moth"), FLIER_TONES["pale-moth"]);
+  paintMoth(context, at("brown-moth"), FLIER_TONES["brown-moth"]);
+  for (const look of ["cabbage-white", "speckled-wood", "red-admiral"] as const) {
+    paintButterfly(context, at(look), look);
   }
+  paintBumblebee(context, at("bumblebee"));
+  paintHouseFly(context, at("house-fly"));
+  paintGnat(context, at("gnat"));
+  paintShadow(context, at("dragonfly-shadow"), DRAGONFLY_WINGS, 82);
+  paintShadow(context, at("moth-shadow"), MOTH_WINGS, 46);
+  paintShadow(context, at("butterfly-shadow"), BUTTERFLY_WINGS, 60);
+  paintRoundShadow(context, at("round-shadow"));
+  return canvas;
 }
 
 /** Makes the mesh of the fliers and their shadows. */
@@ -327,7 +709,15 @@ export function createFliersView(fliers: Fliers): FliersView {
     transparent: true,
     premultipliedAlpha: true,
     depthWrite: false,
-    uniforms: { map: { value: texture } },
+    uniforms: {
+      map: { value: texture },
+      bodies: {
+        value: Array.from({ length: SHEET_CELLS }, (_, cell) => {
+          const picture = PICTURES[cell];
+          return picture === undefined ? 0.5 : BODIES[picture];
+        }),
+      },
+    },
   });
   const mesh = new InstancedMesh(geometry, material, most);
   mesh.name = "fliers";
@@ -377,35 +767,24 @@ export function createFliersView(fliers: Fliers): FliersView {
       // The shadows first: the fliers are over them.
       for (const { pose, field } of poses) {
         if (!inField(field.shadow)) continue;
-        const dragonfly = isDragonfly(pose.look);
-        const size = (dragonfly ? DRAGONFLY_SIZE : MOTH_SIZE) * (1 + 0.25 * pose.height);
+        const look = LOOKS[pose.look];
         put(
           count,
           field.shadow,
           pose.angle,
-          size,
-          dragonfly ? CELLS["dragonfly-shadow"] : CELLS["moth-shadow"],
-          {
-            opacity: SHADOW_OPACITY * (1 - 0.4 * pose.height),
-            flap: pose.flap,
-          },
+          look.size * (1 + 0.25 * pose.height),
+          cellOf(look.shadow),
+          { opacity: SHADOW_OPACITY * look.shade * (1 - 0.4 * pose.height), flap: pose.flap },
         );
         count += 1;
       }
       for (const { pose, field } of poses) {
         if (!inField(field.body)) continue;
-        const dragonfly = isDragonfly(pose.look);
-        put(
-          count,
-          field.body,
-          pose.angle,
-          dragonfly ? DRAGONFLY_SIZE : MOTH_SIZE,
-          CELLS[pose.look],
-          {
-            opacity: dragonfly ? BODY_OPACITY.dragonfly : BODY_OPACITY.moth,
-            flap: pose.flap,
-          },
-        );
+        const look = LOOKS[pose.look];
+        put(count, field.body, pose.angle, look.size, cellOf(pose.look), {
+          opacity: look.opacity,
+          flap: pose.flap,
+        });
         count += 1;
       }
       mesh.count = count;
