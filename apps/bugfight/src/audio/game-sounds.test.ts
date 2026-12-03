@@ -17,17 +17,21 @@ import type { SoundPlayer } from "./player.ts";
 function setup(settings: SoundSettings = DEFAULT_SOUND_SETTINGS) {
   const play = vi.fn<SoundPlayer["play"]>();
   const sustain = vi.fn<SoundPlayer["sustain"]>();
+  const duck = vi.fn<SoundPlayer["duck"]>();
+  const muffle = vi.fn<SoundPlayer["muffle"]>();
   let current = settings;
   let time = 10;
   const state = createState();
   const frame = createGameSounds(
-    { play, sustain, setVolume: vi.fn() },
+    { play, sustain, setVolume: vi.fn(), duck, muffle },
     () => current,
     () => time,
   );
   return {
     play,
     sustain,
+    duck,
+    muffle,
     /** One picture of a running game with these events. */
     sounds: (events: readonly SimEvent[]) => {
       frame({
@@ -448,5 +452,35 @@ describe("the sounds of the game", () => {
     // An event without a place sounds in the middle.
     sounds([{ type: "wave-done", number: 1 }]);
     expect(play.mock.lastCall?.[1]).not.toHaveProperty("pan");
+  });
+
+  it("dips the music under a big sound, and makes it dull with few spots", () => {
+    const { duck, muffle, sounds, state } = setup({ candidates: {}, varied: true });
+    sounds([{ type: "boss-roar", x: 0, y: 0 }]);
+    expect(duck).toHaveBeenCalledWith(1.8);
+    expect(muffle).toHaveBeenLastCalledWith(false);
+    state.player.spots = 1;
+    sounds([]);
+    expect(muffle).toHaveBeenLastCalledWith(true);
+  });
+
+  it("plays the faster boss music in the last phase of a boss", () => {
+    const { sustain, frame, state } = setup({ candidates: {}, varied: true });
+    const queen = createState(1, BOSS_WAVES.antqueen).enemies.find(
+      (enemy) => enemy.kind === "antqueen",
+    )!;
+    state.enemies.push(queen);
+    queen.phase = 3;
+    frame({
+      events: [],
+      state,
+      screen: "playing",
+      scene: "garden",
+      bossBlast: false,
+      levelUnlocked: false,
+      ended: false,
+    });
+    expect(sustain).toHaveBeenCalledWith(SOUNDS.musicBossRage.a, 1, 0.8);
+    expect(sustain).toHaveBeenCalledWith(SOUNDS.musicBoss.a, 0, 0.8);
   });
 });

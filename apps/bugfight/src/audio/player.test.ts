@@ -54,7 +54,8 @@ describe("the player of the browser", () => {
     });
     // Each noise starts at the same place.
     expect(new Set(starts.map((start) => start.offset)).size).toBe(1);
-    const tops = context.filters.map((filter) => filter.frequency.planned[0]!.value);
+    // The first filter is the filter of the music in the mixer.
+    const tops = context.filters.slice(1).map((filter) => filter.frequency.planned[0]!.value);
     expect(tops).toEqual([2000, 2000, 2000, 2000, 2000]);
   });
 
@@ -65,7 +66,9 @@ describe("the player of the browser", () => {
     // The noise of the mixer takes the first values, then the plays take them in turn.
     const random = () => values[index++ % values.length]!;
     webAudioPlayer(random).play(SOUND, { times: 3, varied: true });
-    const tops = new Set(context.filters.map((filter) => filter.frequency.planned[0]!.value));
+    const tops = new Set(
+      context.filters.slice(1).map((filter) => filter.frequency.planned[0]!.value),
+    );
     expect(tops.size).toBeGreaterThan(1);
   });
 
@@ -190,5 +193,26 @@ describe("the player of the browser", () => {
     player.setVolume({ music: 0.5, effects: 0.25, muted: true });
     expect(effects!.gain.planned.at(-1)).toMatchObject({ kind: "target", value: 0 });
     expect(music!.gain.planned.at(-1)).toMatchObject({ kind: "target", value: 0 });
+  });
+
+  it("dips the music under a big sound, and makes it dull and clear again", () => {
+    const { context } = stubAudio();
+    const player = webAudioPlayer(() => 0.5);
+    // Before the first sound there is no mixer: nothing to do.
+    player.duck(1);
+    player.muffle(true);
+    player.play(SOUND, { times: 1, varied: false });
+    const [, , , ducker] = context.gains;
+    const [muffler] = context.filters;
+    player.duck(1.5);
+    expect(ducker!.gain.planned.map(({ value }) => value)).toEqual([0.5, 1]);
+    player.muffle(true);
+    expect(muffler!.frequency.planned.at(-1)).toMatchObject({ kind: "target", value: 700 });
+    // The same again plans nothing new.
+    const planned = muffler!.frequency.planned.length;
+    player.muffle(true);
+    expect(muffler!.frequency.planned).toHaveLength(planned);
+    player.muffle(false);
+    expect(muffler!.frequency.planned.at(-1)).toMatchObject({ kind: "target", value: 20000 });
   });
 });

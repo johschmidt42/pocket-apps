@@ -6,6 +6,9 @@ const SILENCE = 0.0001;
 /** The time after the end of a layer before its oscillator stops, in seconds. Then the ramp has surely ended. */
 const TAIL = 0.02;
 
+/** The frequency of the filter of the music when it is open: all the music passes. */
+export const OPEN_MUSIC = 20000;
+
 /** The shortest attack, in seconds. Without it, a layer starts with a click. */
 const MIN_ATTACK = 0.001;
 
@@ -19,6 +22,10 @@ export type Mixer = {
   input: GainNode;
   /** The node that the music connects to: the volume of the music. */
   music: GainNode;
+  /** The filter of the music: it makes the music dull when Seven has few spots (see `muffle` of the player). */
+  muffler: BiquadFilterNode;
+  /** The music gets quieter for a moment under a big sound (see `duck` of the player). */
+  ducker: GainNode;
   white: AudioBuffer;
   brown: AudioBuffer;
   /** The decoded clips, by their data URL (see `loadClips`). */
@@ -43,8 +50,15 @@ export function createMixer(
   // Two volumes before the compressor: one for the sounds, one for the music.
   const effects = context.createGain();
   effects.connect(gain);
+  // The music: its volume, then its filter, then the dip under big sounds.
   const music = context.createGain();
-  music.connect(gain);
+  const muffler = context.createBiquadFilter();
+  muffler.type = "lowpass";
+  muffler.frequency.value = OPEN_MUSIC;
+  const ducker = context.createGain();
+  music.connect(muffler);
+  muffler.connect(ducker);
+  ducker.connect(gain);
 
   const rate = context.sampleRate;
   const noise = context.createBuffer(1, rate, rate);
@@ -59,7 +73,7 @@ export function createMixer(
     last = (last + 0.02 * sample) / 1.02;
     deep[index] = last * 3.5;
   }
-  return { context, input: effects, music, white: noise, brown, clips: new Map() };
+  return { context, input: effects, music, muffler, ducker, white: noise, brown, clips: new Map() };
 }
 
 /** The volume control that a sound connects to: the music or the sounds. */

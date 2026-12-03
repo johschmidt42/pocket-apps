@@ -19,6 +19,7 @@ export type FakeParam = {
   linearRampToValueAtTime: (value: number, time: number) => FakeParam;
   exponentialRampToValueAtTime: (value: number, time: number) => FakeParam;
   setTargetAtTime: (value: number, time: number, constant: number) => FakeParam;
+  cancelScheduledValues: (time: number) => FakeParam;
 };
 
 function fakeParam(value: number): FakeParam {
@@ -40,6 +41,10 @@ function fakeParam(value: number): FakeParam {
     },
     setTargetAtTime(next, time) {
       param.planned.push({ kind: "target", value: next, time });
+      return param;
+    },
+    cancelScheduledValues(time) {
+      param.planned = param.planned.filter((event) => event.time < time);
       return param;
     },
   };

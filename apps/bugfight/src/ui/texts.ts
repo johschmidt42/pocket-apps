@@ -291,6 +291,7 @@ const ENGLISH = {
     ambForest: "Forest floor",
     ambCave: "Cave",
     ambNight: "Garden at night",
+    musicBossRage: "Boss music, last phase",
   } satisfies Record<SoundName, string>,
   /** When each sound plays in the game. */
   soundWhen: {
@@ -440,6 +441,7 @@ const ENGLISH = {
     ambForest: "The sound of the forest floor, while the game runs there.",
     ambCave: "The sound of the cave, while the game runs there.",
     ambNight: "The sound of the garden at night, while the game runs there.",
+    musicBossRage: "The boss music in the last phase of a boss: a little faster.",
   } satisfies Record<SoundName, string>,
   /** Where a candidate comes from: code (see `synth.ts`) or a recording. */
   soundCode: "From code",
@@ -995,6 +997,7 @@ const GERMAN: Texts = {
     ambForest: "Waldboden",
     ambCave: "Höhle",
     ambNight: "Gartennacht",
+    musicBossRage: "Boss-Musik, letzte Phase",
   },
   soundWhen: {
     spit: "Seven schießt einen Kirschkern. Höhere Feuerkraft klingt tiefer und lauter.",
@@ -1144,6 +1147,7 @@ const GERMAN: Texts = {
     ambForest: "Der Klang des Waldbodens, solange das Spiel dort läuft.",
     ambCave: "Der Klang der Höhle, solange das Spiel dort läuft.",
     ambNight: "Der Klang des Gartens bei Nacht, solange das Spiel dort läuft.",
+    musicBossRage: "Die Boss-Musik in der letzten Phase eines Bosses: etwas schneller.",
   },
   soundCode: "Aus Code",
   soundRecording: "Aufnahme",

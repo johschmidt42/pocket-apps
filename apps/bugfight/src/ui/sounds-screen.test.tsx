@@ -18,7 +18,12 @@ function Lab({ player, onBack }: { player: SoundPlayer; onBack: () => void }) {
 function setup() {
   const play = vi.fn<SoundPlayer["play"]>();
   const onBack = vi.fn();
-  render(<Lab player={{ play, sustain: vi.fn(), setVolume: vi.fn() }} onBack={onBack} />);
+  render(
+    <Lab
+      player={{ play, sustain: vi.fn(), setVolume: vi.fn(), duck: vi.fn(), muffle: vi.fn() }}
+      onBack={onBack}
+    />,
+  );
   return { play, onBack, user: userEvent.setup() };
 }
 

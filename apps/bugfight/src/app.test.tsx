@@ -71,7 +71,7 @@ function setup(options: { supported?: boolean; folderHost?: FolderHost } = {}) {
     <App
       viewFactory={factory}
       folderHost={folderHost}
-      soundPlayer={{ play, sustain: vi.fn(), setVolume }}
+      soundPlayer={{ play, sustain: vi.fn(), setVolume, duck: vi.fn(), muffle: vi.fn() }}
     />,
   );
   return { user, views, unmount, play, setVolume };

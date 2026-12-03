@@ -17,7 +17,11 @@ describe("the choice of the sounds in the debug panel", () => {
   it("chooses a candidate and plays it, and turns the variation off", async () => {
     const user = userEvent.setup();
     const play = vi.fn<SoundPlayer["play"]>();
-    render(<Choice player={{ play, sustain: vi.fn(), setVolume: vi.fn() }} />);
+    render(
+      <Choice
+        player={{ play, sustain: vi.fn(), setVolume: vi.fn(), duck: vi.fn(), muffle: vi.fn() }}
+      />,
+    );
     expect(screen.getByRole("button", { name: "Hit A" })).toHaveAttribute("aria-pressed", "true");
 
     await user.click(screen.getByRole("button", { name: "Hit C" }));

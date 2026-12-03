@@ -160,6 +160,7 @@ export const SOUND_NAMES = [
   "musicMap",
   "musicFight",
   "musicBoss",
+  "musicBossRage",
   // The places
   "ambGarden",
   "ambPond",
@@ -733,6 +734,8 @@ export const SOUNDS = {
   musicMap: music("loop-musicMap-2", 48.082, 0.21), // -34 integrated (the whole piece, not its loudest moment)
   musicFight: music("loop-musicFight-2", 48.029, 0.15), // -34 integrated (the whole piece, not its loudest moment)
   musicBoss: music("loop-musicBoss-2", 48.082, 0.2), // -32 integrated (the whole piece, not its loudest moment)
+  // The boss music in the last phase of a boss: 6 % faster (and a little higher), as the fight gets hot.
+  musicBossRage: { a: slower(music("loop-musicBoss-2", 48.082, 0.2).a, 1.06) }, // -32 integrated
   // The feedback of the game (group 2 of the list of the missing sounds).
   heartbeat: { a: HEARTBEAT }, // -36
   lootDrop: oneTake("lootDrop-1", 0.14, 0.6), // -42

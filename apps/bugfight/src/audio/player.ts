@@ -6,6 +6,7 @@ import {
   hasClips,
   loadClips,
   loopSound,
+  OPEN_MUSIC,
   playSound,
   type Mixer,
 } from "./synth.ts";
@@ -35,7 +36,17 @@ export type SoundPlayer = {
   sustain: (sound: Sound, level: number, fade?: number) => void;
   /** Sets the volume of the music and of the sounds, from 0 to 1. Muted, all is silent. */
   setVolume: (volume: Volume) => void;
+  /** Makes the music quieter for a moment, under a big sound: a dip of 6 dB for about `seconds`. */
+  duck: (seconds: number) => void;
+  /** Makes the music dull (a low-pass filter), for example when Seven has few spots, or clear again. */
+  muffle: (dull: boolean) => void;
 };
+
+/** The level of the music in a dip under a big sound: about 6 dB quieter. */
+const DUCKED = 0.5;
+
+/** The frequency of the filter of the dull music, in hertz. */
+const DULL_MUSIC = 700;
 
 /** The volume of the music and of the sounds, and if the game is muted. */
 export type Volume = { music: number; effects: number; muted: boolean };
@@ -59,6 +70,7 @@ export function webAudioPlayer(random: () => number = Math.random): SoundPlayer 
   const lasting = new Map<Sound, { gain: GainNode; level: number }>();
   const loading = new Set<Sound>();
   let volume: Volume = { music: 1, effects: 1, muted: false };
+  let dull = false;
 
   /** Gives the volume to the two controls of the mixer. */
   function applyVolume(target: Mixer): void {
@@ -136,6 +148,23 @@ export function webAudioPlayer(random: () => number = Math.random): SoundPlayer 
     setVolume(next) {
       volume = next;
       if (mixer !== null) applyVolume(mixer);
+    },
+    duck(seconds) {
+      if (mixer === null) return;
+      const { ducker, context: clock } = mixer;
+      const now = clock.currentTime;
+      ducker.gain.cancelScheduledValues(now);
+      ducker.gain.setTargetAtTime(DUCKED, now, 0.05);
+      ducker.gain.setTargetAtTime(1, now + seconds, 0.4);
+    },
+    muffle(next) {
+      if (next === dull || mixer === null) return;
+      dull = next;
+      mixer.muffler.frequency.setTargetAtTime(
+        dull ? DULL_MUSIC : OPEN_MUSIC,
+        mixer.context.currentTime,
+        0.5,
+      );
     },
   };
 }

@@ -30,11 +30,15 @@ describe("the mixer", () => {
   it("sends the sounds and the music through their volumes, one volume and a compressor to the speakers", () => {
     const context = fakeAudioContext();
     const mixer = mixerOf(context);
-    const [volume, effects, music] = context.gains;
+    const [volume, effects, music, ducker] = context.gains;
     expect(mixer.input).toBe(effects);
     expect(mixer.music).toBe(music);
     expect(effects!.outputs).toEqual([volume]);
-    expect(music!.outputs).toEqual([volume]);
+    // The music goes through its filter and its dip.
+    expect(music!.outputs).toEqual([mixer.muffler]);
+    expect(mixer.muffler.type).toBe("lowpass");
+    expect(context.filters[0]!.outputs).toEqual([ducker]);
+    expect(ducker!.outputs).toEqual([volume]);
     expect(volume!.gain.value).toBe(0.5);
     expect(volume!.outputs).toEqual([context.compressor]);
     expect(context.compressor.outputs).toEqual([context.destination]);
@@ -59,7 +63,7 @@ describe("a sound", () => {
     const context = fakeAudioContext();
     const mixer = mixerOf(context);
     playSound(mixer, TONE, 1, () => 0);
-    const [, , , volume, envelope] = context.gains;
+    const [, , , , volume, envelope] = context.gains;
     const [oscillator] = context.oscillators;
     expect(volume!.gain.value).toBe(2);
     expect(volume!.outputs).toEqual([mixer.input]);
@@ -114,7 +118,8 @@ describe("a sound", () => {
     };
     playSound(mixer, sound, 2, () => 0.25);
     const [source] = context.sources;
-    const [filter] = context.filters;
+    // The first filter is the filter of the music in the mixer.
+    const [, filter] = context.filters;
     const envelope = context.gains.at(-1);
     expect(source!.buffer).toBe(mixer.white);
     expect(source!.loop).toBe(true);

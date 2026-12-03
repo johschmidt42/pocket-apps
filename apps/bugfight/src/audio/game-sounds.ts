@@ -12,6 +12,7 @@ import type { Screen } from "../game/flow.ts";
 import { isBossKind } from "../sim/boss.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { FIELD } from "../sim/field.ts";
+import { FEW_SPOTS } from "../content/tuning.ts";
 import type { GameState } from "../sim/state.ts";
 import { HIDES, soundFor } from "./event-sounds.ts";
 import { powered, powerOf, thumpOf } from "./power.ts";
@@ -197,6 +198,18 @@ const GROUPED: ReadonlySet<EnemyKindName> = new Set(
   Object.values(GROUPS).flatMap((group) => group.kinds),
 );
 
+/** The big sounds under which the music dips, and the time of the dip in seconds. */
+const DUCKS: Partial<Record<SoundName, number>> = {
+  blast: 1.2,
+  bossIntro: 1.5,
+  bossRoar: 1.8,
+  bossRage: 1.5,
+  bossDied: 2.5,
+  carriersDown: 1.5,
+  sevenDied: 2,
+  waveCleared: 2.5,
+};
+
 /** The number of enemies of the swarm at which its wings have their full volume. */
 const FULL_SWARM = 15;
 
@@ -216,6 +229,7 @@ const LASTING = [
   "musicMap",
   "musicFight",
   "musicBoss",
+  "musicBossRage",
   "ambGarden",
   "ambPond",
   "ambSunflowers",
@@ -275,11 +289,14 @@ const MUSIC_FADE = 0.8;
 function musicOf(state: GameState, screen: Screen): [SoundName, number] | null {
   const piece = MUSIC_OF[screen];
   if (piece === null || (piece === "musicFight" && state.over !== null)) return null;
-  const boss = piece === "musicFight" && state.enemies.some((enemy) => isBossKind(enemy.kind));
-  return [boss ? "musicBoss" : piece, screen === "paused" ? PAUSED_MUSIC : 1];
+  const level = screen === "paused" ? PAUSED_MUSIC : 1;
+  const boss = state.enemies.find((enemy) => isBossKind(enemy.kind));
+  if (piece !== "musicFight" || boss === undefined) return [piece, level];
+  // In its last phase, the boss gets the faster music.
+  return ["phase" in boss && boss.phase === 3 ? "musicBossRage" : "musicBoss", level];
 }
 
-const MUSIC = ["musicMenu", "musicMap", "musicFight", "musicBoss"] as const;
+const MUSIC = ["musicMenu", "musicMap", "musicFight", "musicBoss", "musicBossRage"] as const;
 
 /** The level of a group of `count` enemies: one enemy is already a third, else the player hears only many. */
 function groupLevel(count: number, full: number): number {
@@ -338,6 +355,11 @@ export function createGameSounds(
       player.sustain(sound, levels.get(name) ?? 0, isOneOf(MUSIC, name) ? MUSIC_FADE : undefined);
     }
 
+    // With few spots, the music is dull, as Seven's heart beats.
+    const { spots } = state.player;
+    player.muffle(
+      !ended && screen === "playing" && state.over === null && spots > 0 && spots <= FEW_SPOTS,
+    );
     const names = new Set([...events.map(soundFor), ...watch(state, screen)]);
     /** The place of the first event of each sound in the picture. */
     const places = new Map<SoundName, number>();
@@ -357,6 +379,8 @@ export function createGameSounds(
       const last = lastPlay.get(name);
       if (last !== undefined && time - last < (INTERVALS[name] ?? DEFAULT_INTERVAL)) continue;
       lastPlay.set(name, time);
+      const dip = DUCKS[name];
+      if (dip !== undefined) player.duck(dip);
       const x = places.get(name);
       const pan = x === undefined ? undefined : panOf(x);
       if (POWERED.has(name)) playShot(player, current, name, state.player.level, pan);
