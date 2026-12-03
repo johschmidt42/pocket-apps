@@ -46,21 +46,21 @@ describe("a round of waves", () => {
   test("its progress: the waves that are over, and the part of the dead enemies of this wave", () => {
     const state = createState(1, WAVES.carpenters, { next: [WAVES.hornets] });
     state.player.immortal = true;
-    expect(state.round.size).toBe(state.enemies.length);
+    expect(state.round.startCount).toBe(state.enemies.length);
     expect(roundProgress(state)).toBe(0);
     // Half of the first wave is dead: a quarter of the round.
     const half = Math.floor(state.enemies.length / 2);
     state.enemies.splice(0, half);
-    expect(roundProgress(state)).toBeCloseTo((half / state.round.size) * 0.5);
+    expect(roundProgress(state)).toBeCloseTo((half / state.round.startCount) * 0.5);
     killAll(state);
     runUntil(state, () => state.round.breakTicks > 0);
     // In the pause, the first wave is over: half of the round.
     expect(roundProgress(state)).toBe(0.5);
     runUntil(state, () => state.enemies.length > 0, WAVE_BREAK_SECONDS + 0.1);
-    expect(state.round.size).toBe(state.enemies.length);
+    expect(state.round.startCount).toBe(state.enemies.length);
     expect(roundProgress(state)).toBe(0.5);
     // More enemies than at the start of the wave: the part of the wave is never below 0.
-    state.round.size = 1;
+    state.round.startCount = 1;
     expect(roundProgress(state)).toBe(0.5);
     killAll(state);
     runUntil(state, () => state.over !== null);

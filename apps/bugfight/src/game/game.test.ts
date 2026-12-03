@@ -775,6 +775,24 @@ describe("the campaign", () => {
     expect(game.info().level?.id).toBe("first-wings");
   });
 
+  it("starts the first level with the primary weapon, also with the gas of the address option", async () => {
+    const { game, state } = setup({ weapon: "spray" });
+    game.openCampaign();
+    game.start();
+    await untilTick(state, 1);
+    expect(state().player.weapon).toBe("seeds");
+  });
+
+  it("shows no bar of the way to the goal in a boss fight, also while the boss comes in", async () => {
+    const { game, state } = setup({}, { cleared: ["first-wings", "toolbox"], pollen: 0 });
+    game.openCampaign();
+    expect(game.info().level?.id).toBe("mini-boss");
+    game.start();
+    await untilTick(state, 1);
+    expect(game.info().hud.boss).toBeNull();
+    expect(game.info().hud.progress).toBeNull();
+  });
+
   it("shows no level after the last level: start does nothing", () => {
     const { game } = setup({}, { cleared: ["first-wings", "toolbox", "mini-boss"], pollen: 0 });
     game.openCampaign();

@@ -86,7 +86,6 @@ export function CampaignScreen({
                 <Fragment key={item.id}>
                   {index > 0 && <PathStep />}
                   <ToggleGroupItem
-                    key={item.id}
                     value={item.id}
                     aria-label={texts.levelLabel(index + 1, texts.levelNames[item.id], cleared)}
                     className={cn(

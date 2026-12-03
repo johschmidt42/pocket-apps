@@ -452,6 +452,8 @@ export function createGame(
     created.player.weapon = startWeapon();
     created.player.special = weapons.special;
     created.player.onlyPrimary = mode === "campaign" && level !== null && onlyPrimaryIn(level);
+    // With only the primary weapon, the gas of the address option does not count either.
+    if (created.player.onlyPrimary) created.player.weapon = weapons.primary;
     return created;
   };
   const state = stateOfGame();
@@ -501,7 +503,7 @@ export function createGame(
     emptyPresses,
     wave: waveBanner(state),
     boss: bossBar(state),
-    progress: mode === "campaign" && bossBar(state) === null ? bestProgress : null,
+    progress: mode === "campaign" && level?.kind === "waves" ? bestProgress : null,
   });
   const readInfo = (): GameInfo => ({
     screen,

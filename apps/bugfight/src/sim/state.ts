@@ -1167,7 +1167,7 @@ export type RoundState = {
   number: number;
   count: number;
   /** The number of the enemies of this wave at its start. */
-  size: number;
+  startCount: number;
   /** A hit takes `1 / toughness` of its damage from an enemy: the enemies have `toughness` times their hit points. */
   toughness: number;
   /** The chance of pollen is `pollen` times as high. */
@@ -1247,7 +1247,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       next,
       number: 1,
       count: 1 + next.length,
-      size: enemies.length,
+      startCount: enemies.length,
       toughness: rules.toughness ?? 1,
       pollen: rules.pollen ?? 1,
       upgrades: rules.upgrades ?? 1,

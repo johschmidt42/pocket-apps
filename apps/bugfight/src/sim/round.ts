@@ -31,10 +31,11 @@ export function waveBanner(state: GameState): WaveBanner {
  * spiderlings of an egg sac) can make it smaller again: the game keeps the highest value of a game.
  */
 export function roundProgress(state: GameState): number {
-  const { number, count, size, breakTicks } = state.round;
+  const { number, count, startCount, breakTicks } = state.round;
   if (state.over === "won") return 1;
   if (breakTicks > 0) return number / count;
-  const dead = size === 0 ? 0 : Math.min(Math.max(1 - state.enemies.length / size, 0), 1);
+  const dead =
+    startCount === 0 ? 0 : Math.min(Math.max(1 - state.enemies.length / startCount, 0), 1);
   return (number - 1 + dead) / count;
 }
 
@@ -57,7 +58,7 @@ export function nextWave(state: GameState): void {
   state.chains = [];
   state.nextId += state.enemies.length;
   state.attacks = firstAttacks();
-  round.size = state.enemies.length;
+  round.startCount = state.enemies.length;
   round.number += 1;
   round.startTick = state.tick;
 }
