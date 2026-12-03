@@ -77,6 +77,18 @@ describe("the spider mothers", () => {
     expect(state.loot).toHaveLength(0);
   });
 
+  test("the spiderlings drop no loot when they die: the player cannot farm them", () => {
+    const { state } = oneMother();
+    runUntil(state, () => spiderlingsOf(state).length > 0, EGGSAC.ripeSeconds + 1);
+    const capsuleCount = state.sinceCapsule;
+    for (const spiderling of spiderlingsOf(state)) {
+      expect(hurt(state, spiderling, 1000, [])).toBe(true);
+    }
+    expect(state.loot).toHaveLength(0);
+    // They do not count toward the next capsule either.
+    expect(state.sinceCapsule).toBe(capsuleCount);
+  });
+
   test("a shot egg sac lets no spiderling out, and the mother spins a new one after a time", () => {
     const { state, sac } = oneMother();
     expect(hurt(state, sac, EGGSAC.hitPoints, [])).toBe(true);

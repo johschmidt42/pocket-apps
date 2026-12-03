@@ -204,6 +204,11 @@ export type EnemyKindSim<K extends EnemyKindName> = {
   /** True while the body of the enemy does not hurt Seven, for example in the entrance of a boss. `null`: it hurts. */
   harmless: ((enemy: EnemyOf<K>) => boolean) | null;
   /**
+   * True if the enemy drops no loot when it dies: the spiderlings come again and again out of the egg sacs, and the
+   * player must not farm them for pollen and capsules.
+   */
+  lootless: boolean;
+  /**
    * More parts of its body that hurt Seven, besides the circle of its radius: for example the seat of the queen of the
    * ants. `null`: none.
    */
@@ -246,6 +251,7 @@ const PLAIN = {
   gasProof: null,
   silkProof: null,
   harmless: null,
+  lootless: false,
   moreBodies: null,
   targetRadius: null,
   damage: null,
@@ -580,6 +586,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     ...PLAIN,
     add: () => undefined,
     move: moveSpiderling,
+    lootless: true,
     // A swarm of weak spiderlings: the bot keeps away from each one and shoots it.
     botKeep: (spiderling) => (spiderling.state === "crawling" ? SPIDERLING_DISTANCE : null),
     botWeapon: () => "own",
