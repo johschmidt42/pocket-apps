@@ -129,7 +129,7 @@ The parts that each kind of level needs. The lesson, the hazard level and the en
 - **When Seven dies,** the end screen offers "Play again" (the level starts again; its pollen is gone) and "Map". The pause offers "Map" in place of "Main menu".
 - **Saving:** the data file keeps the ids of the won levels and the pollen of Seven (`campaign` in `src/schema.ts`, schema version 3). The next level is the first level of the list that the player has not won. An id that the list does not have does no harm. A new level gets a new id. Without a data folder, the progress lasts until the page closes. A page with options in its address (for example `?bot`) saves nothing, as in the free play. The address option `?campaign=mini-boss` (or another id of a level) starts the campaign at that level: all levels before it count as won. It is for tests of a later level. The records in the settings (games, wins, the most pollen) count only the free play.
 
-## The lesson (built in version 34.0)
+## The lesson (built in version 35.0)
 
 A lesson is a level of the tutorial that teaches the controls step by step (`kind: "lesson"` in `content/campaign.ts`, the logic in `src/sim/lesson.ts`). Its steps come first; then its waves come, as in a level with waves.
 

@@ -1147,7 +1147,7 @@ The guard ant (`guard`) is the armored carrier of the queen of the ants (see her
 - **Dazed:** after its roll it uncurls where it is and wobbles (1.3 seconds). Its armor is open: a hit does its full damage, and its body does not hurt Seven. Then it flies back to its place (1.2 seconds); on this way too its body does not hurt Seven. Thus a guard that is dazed on top of Seven does not hurt him when it flies away.
 - **The bot** does not aim at a ball, and keeps away from it (its radius and 140 units).
 
-### The aphid (built in version 34.0)
+### The aphid (built in version 35.0)
 
 The aphid (`aphid`, "Blattlaus") is the target of the first lesson of the tutorial (see "The lesson" in CAMPAIGN.md): ladybugs eat aphids. It is no choice of the setup. The numbers are in `APHID` in `src/content/enemies.ts`, the logic in `src/sim/aphids.ts`, the figure in `src/models/aphid.ts`.
 
