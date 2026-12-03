@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import type { LessonStep } from "../content/campaign.ts";
+import { CAMPAIGN_LEVELS, wavesOfLevel, type LessonStep } from "../content/campaign.ts";
+import { createBot } from "./bot.ts";
 import { WAVES } from "../content/waves.ts";
 import { SPECIAL } from "../content/weapons.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
@@ -147,4 +148,20 @@ describe("a lesson", () => {
     state.enemies = [];
     runUntil(state, () => isLessonOver(state.lesson!), 3);
   });
+
+  test.each(["first-wings", "toolbox"])(
+    "the bot wins the lesson %s, from its first step to its last wave",
+    (id) => {
+      const level = CAMPAIGN_LEVELS.find((entry) => entry.level.id === id)?.level;
+      if (level?.kind !== "lesson") throw new Error(`No lesson ${id}.`);
+      const state = createState(1, {}, { next: wavesOfLevel(level), upgrades: 0 });
+      state.player.onlyPrimary = level.onlyPrimary;
+      startLesson(state, level.steps);
+      const bot = createBot();
+      for (let tick = 0; tick < 180 * TICKS_PER_SECOND && state.over === null; tick++) {
+        step(state, bot(state));
+      }
+      expect(state.over).toBe("won");
+    },
+  );
 });

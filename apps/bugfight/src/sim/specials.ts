@@ -14,7 +14,7 @@ import { mendPlaceOf, tearCell } from "./webs.ts";
 
 /**
  * The special weapons: the chestnut rocket and the silk bomb. Seven fires one charge per press. He has only a few
- * charges: `player.charges`. A new wave fills them again (`refillCharges()`).
+ * charges: `player.charges`. Each new game fills them; the step "rocket" of a lesson fills them too (`refillCharges()`).
  *
  * The parts that are different for each special weapon are in the record `SPECIAL_SIMS` at the end of this file. The
  * fire, the flight and the hits of all special weapons use it.
@@ -45,7 +45,7 @@ export const SILK_TICKS = ticksOf(SILK_BOMB.seconds);
 /** A shot that leaves the field at the top bursts there. */
 const TOP = FIELD.height / 2 + 30;
 
-/** Gives Seven all charges again. Today only the debug panel calls it. The campaign will call it at each new wave. */
+/** Gives Seven all charges again: the debug panel, and the step "rocket" of a lesson (`sim/lesson.ts`). */
 export function refillCharges(state: GameState): void {
   state.player.charges = SPECIAL.charges;
 }

@@ -245,7 +245,12 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
       moveY: dy * part,
       fire: (aimed && !resting) || emptying,
       weapon: weapon === player.weapon ? null : weapon === "spray" ? "spray" : "primary",
-      special: rocket || hint === "rocket",
+      // In a lesson, the bot fires its special shot when the group floats at its places.
+      special:
+        rocket ||
+        (hint === "rocket" &&
+          state.enemies.length > 0 &&
+          state.enemies.every((enemy) => enemy.state === "floating")),
     };
   };
 }

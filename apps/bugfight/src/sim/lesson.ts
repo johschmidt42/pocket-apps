@@ -126,10 +126,7 @@ function isStepDone(state: GameState, lesson: LessonState, step: LessonStep): bo
     case "spray":
       return state.enemies.length === 0;
     case "rocket":
-      // A group that is dead without a special shot comes again: the step teaches the special weapon.
-      if (state.enemies.length > 0) return false;
-      if (!firedSpecial(state)) bringWave(state, step.wave);
-      return firedSpecial(state);
+      return state.enemies.length === 0 && firedSpecial(state);
     case "collect":
       return !state.loot.some((piece) => piece.kind === "pollen");
     case "empty": {
@@ -155,6 +152,10 @@ export function moveLesson(state: GameState, events: SimEvent[]): void {
     return !reached;
   });
   lesson.stepTicks += 1;
+  // A group that is dead without a special shot comes again: the step "rocket" teaches the special weapon.
+  if (step.kind === "rocket" && state.enemies.length === 0 && !firedSpecial(state)) {
+    bringWave(state, step.wave);
+  }
   if (isStepDone(state, lesson, step) && lesson.stepTicks >= ticksOf(SHORTEST_STEP_SECONDS)) {
     nextStep(state, lesson, events);
   }
