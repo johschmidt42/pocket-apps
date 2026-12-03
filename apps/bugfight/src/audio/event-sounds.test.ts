@@ -38,5 +38,8 @@ describe("the sound of an event", () => {
     expect(soundFor({ type: "armor-hit", kind: "earwig", x: 0, y: 0 })).toBe("armorHit");
     expect(soundFor({ type: "acid-drip", x: 0, y: 0 })).toBe("acidDrip");
     expect(soundFor({ type: "seed-shot" })).toBe("spit");
+    // The tutorial has its own sounds for a flower and for a step of a lesson.
+    expect(soundFor({ type: "flower-reached", x: 0, y: 0 })).toBe("flowerGlow");
+    expect(soundFor({ type: "lesson-step" })).toBe("lessonStep");
   });
 });

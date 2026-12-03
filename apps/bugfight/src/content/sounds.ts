@@ -141,6 +141,8 @@ export const SOUND_NAMES = [
   "queenRam",
   "guardHit",
   "bearerArrive",
+  "bearerRush",
+  "bearerFlee",
   "carriersDown",
   "queenRise",
   "bossDying",
@@ -155,6 +157,8 @@ export const SOUND_NAMES = [
   "leafCut",
   "waveStart",
   "waveDone",
+  "flowerGlow",
+  "lessonStep",
   "waveCleared",
   "levelUnlock",
   // The music
@@ -635,6 +639,9 @@ export const SOUNDS = {
   leafHit: takes("leafHit", [0.24, 0.23, 0.2], 0.4), // -42
   leafTorn: takes("leafTorn", [0.22, 0.23, 0.22], 0.6), // -37
   waveDone: takes("waveDone", [0.45, 0.44, 0.45], 1.1), // -31
+  // The tutorial: Seven reaches a glowing flower, and a step of a lesson is done.
+  flowerGlow: takes("flowerGlow", [0.31, 0.28, 0.28], 0.5), // -35
+  lessonStep: takes("lessonStep", [0.44, 0.56, 0.52], 0.6), // -33
   // The idea of the player: a cool riff of an electric guitar. D is the fanfare that played before.
   // The idea of the player: a cool riff of an electric guitar. A: one of the five cleanest riffs, a new one at
   // random each time. B: only the riff that the player heard first. C: the fanfare that played before.
@@ -680,6 +687,9 @@ export const SOUNDS = {
   spiderThreat: oneTake("spiderThreat-2", 0.25, 0.8), // -36
   spiderBite: oneTake("spiderBite-2", 0.27, 0.7), // -36
   bearerArrive: oneTake("bearerArrive-2", 0.33, 1.2), // -34
+  // The wings of the carriers beat faster while the queen rams, and they fly away when she dies: a take at random.
+  bearerRush: { a: anyTake("bearerRush", [0.18, 0.18, 0.21], 1.5) }, // -38
+  bearerFlee: { a: anyTake("bearerFlee", [0.28, 0.24, 0.23], 2) }, // -36
   bossSpit: oneTake("bossSpit-2", 0.49, 1.0), // -30
   bossRear: oneTake("bossRear-3", 0.58, 1.2), // -29
   bossSwing: oneTake("bossSwing-2", 0.4, 1.1), // -32

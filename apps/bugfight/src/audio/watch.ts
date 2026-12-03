@@ -48,6 +48,7 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
   weaver: SPIDER_STATES,
   argiope: SPIDER_STATES,
   mother: { lowering: "spiderLower" },
+  bearer: { rushing: "bearerRush", fleeing: "bearerFlee" },
   bigcaterpillar: {
     entering: "bossIntro",
     eating: "bossEat",

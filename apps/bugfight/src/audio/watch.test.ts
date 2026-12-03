@@ -40,6 +40,11 @@ describe("the watcher of the sounds", () => {
     const next = watching(state);
     state.enemies.push(...carriers);
     expect(next()).toEqual(["bearerArrive"]);
+    // Their wings beat faster while she rams, and they fly away when she dies.
+    for (const carrier of carriers) carrier.state = "rushing";
+    expect(next()).toEqual(["bearerRush"]);
+    for (const carrier of carriers) carrier.state = "fleeing";
+    expect(next()).toEqual(["bearerFlee"]);
   });
 
   it("hears a spider mother whoosh as she swings through the middle under her anchor", () => {

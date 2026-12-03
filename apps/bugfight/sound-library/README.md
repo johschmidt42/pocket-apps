@@ -424,6 +424,21 @@ For the hazard level "Regenschauer" in the tutorial. The loops are `make-loop.py
 | `rainLoop-*`       | 3.0     | L   | `loop-rainLoop-1…3` | A shower of big rain drops falls on leaves and grass in a garden, a soft steady patter of many drops, continuous |
 | `raindropSplash-*` | 0.6     | P   | 1…3                 | A giant raindrop bursts into a splash of water, a short wet cartoon splash pop                                   |
 
+## Prompts of the last gaps (2026-12-03)
+
+The tutorial had borrowed sounds for a flower and for a step of a lesson, and the carriers of the ant queen were silent
+when they rush and when they flee. The carriers fly: the first prompts with legs did not fit them. Their takes stay
+here as `antPatter-*` and `antScurry-*` for a later sound of ants that run.
+
+| Files          | Seconds | Style | Game                | Prompt                                                                                             |
+| -------------- | ------- | ----- | ------------------- | -------------------------------------------------------------------------------------------------- |
+| `flowerGlow-*` | 1.0     | play  | 1 to 3 (candidates) | A little ladybug reaches a glowing flower, a soft warm magical shimmer with a gentle rising chime  |
+| `lessonStep-*` | 0.8     | ui    | 1 to 3 (candidates) | A small step of a lesson is done, a short bright cheerful two-note chime with a soft sparkle       |
+| `bearerRush-*` | 1.0     | play  | 1 to 3 (at random)  | A few flying ants beat their wings faster as they carry a heavy load, a short rising strained buzz |
+| `bearerFlee-*` | 1.5     | play  | 1 to 3 (at random)  | A few flying ants fly up and away in a hurry, a buzz that rises and fades into the distance        |
+| `antPatter-*`  | 1.0     | play  | (library only)      | A small ant suddenly rushes forward, a quick busy patter of tiny legs on the ground                |
+| `antScurry-*`  | 1.0     | play  | (library only)      | A small frightened ant runs away fast, a hasty scurry of tiny legs that fades away                 |
+
 ## The wingbeat of the insects (2026-12-03)
 
 The frequency of the wingbeat is the tone of the buzz of an insect. Values from the research:

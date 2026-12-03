@@ -50,8 +50,8 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "leaf-hit": "leafHit",
   "leaf-torn": "leafTorn",
   "wave-done": "waveDone",
-  "flower-reached": "pollen",
-  "lesson-step": "waveDone",
+  "flower-reached": "flowerGlow",
+  "lesson-step": "lessonStep",
   "wave-cleared": "waveCleared",
 };
 
