@@ -303,6 +303,19 @@ function oneThenOther(
   };
 }
 
+/**
+ * The three takes of the roar of a boss (`bossRoarGrowl`), played `rate` times as fast: higher and shorter. The other
+ * cries of a boss are variations of its roar (the user's wish: the first recordings of the rage and of the call did not
+ * fit the boss).
+ */
+function roarAt(rate: number, gap: number): Candidates {
+  const at = (take: number, volume: number): Sound => {
+    const sound = recording(`bossRoarGrowl-${String(take)}`, volume, gap);
+    return { ...sound, layers: sound.layers.map((layer) => ({ ...layer, rate })) };
+  };
+  return { a: at(2, 0.94), b: at(1, 0.92), c: at(3, 0.93) };
+}
+
 /** One take of a prompt as the only candidate. The other takes stay in the library. */
 function oneTake(file: string, volume: number, gap: number): Candidates {
   return { a: recording(file, volume, gap) };
@@ -538,8 +551,9 @@ export const SOUNDS = {
   glowwormCall: takes("glowwormCall", [0.23, 0.28, 0.26], 0.6), // -37
   fireflyVolley: takes("fireflyVolley", [0.44, 0.4, 0.38], 0.7), // -33
   bossRoar: takes("bossRoarGrowl", [0.92, 0.94, 0.93], 2.1), // -24
-  bossRage: takes("bossRage", [0.74, 0.74, 0.75], 1.6), // -26
-  bossCall: takes("bossCall", [0.65, 0.59, 0.59], 1.3), // -28
+  // The cry of rage at a new phase and the call in a phase are variations of the roar: faster, so higher and angrier.
+  bossRage: roarAt(1.12, 1.6), // -24
+  bossCall: roarAt(1.25, 1.3), // -25
   bossHit: takes("bossHit", [0.8, 1.06], 0.4), // -33
   guardHit: {
     a: recording("armorHit-2", 0.27, 0.3),
@@ -709,8 +723,6 @@ export const DEFAULT_CANDIDATES: Partial<Record<SoundName, Candidate>> = {
   waspHatched: "c",
   glowwormCall: "b",
   fireflyVolley: "c",
-  bossRage: "b",
-  bossCall: "b",
   webTorn: "c",
   webMended: "b",
   leafTorn: "c",
