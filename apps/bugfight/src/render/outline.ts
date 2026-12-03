@@ -1,7 +1,7 @@
 import { BackSide, Color, ShaderMaterial } from "three";
 
 /** The width of the outline in field units. */
-const OUTLINE_WIDTH = 1.4;
+const OUTLINE_WIDTH = 1.8;
 
 let material: ShaderMaterial | undefined;
 

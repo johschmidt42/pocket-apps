@@ -64,6 +64,12 @@ export type Part = {
    * The outline breaks at a sharp edge. Thus a cone looks better with no outline.
    */
   outline?: boolean;
+  /**
+   * The glint of the light on the part: 0 is matte, 1 is a lacquered shell. Without it, a part with an outline gets
+   * a little glint (`DEFAULT_SHINE`), and a small detail with no outline (a spot) and a leaf are matte. Give wide,
+   * flat parts and matte stuff (paper, silk, bark) the value 0: a glint would cover them.
+   */
+  shine?: number;
   /** False for a part that does not flash with its figure, for example the leaf and the twig of a boss. */
   flash?: boolean;
   parts?: Part[];

@@ -45,6 +45,8 @@ function scale(number: number, x: number, y: number, color: string): Part {
     face: surfaceAt(x, y).out,
     shape: { kind: "sphere", size: [16.5, 7.5, 2.6] },
     color,
+    // Paper is matte.
+    shine: 0,
   };
 }
 

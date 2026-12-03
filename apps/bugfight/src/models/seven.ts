@@ -26,7 +26,7 @@ const STEEL = "#aeb6c0";
 const DARK_STEEL = "#3a3a44";
 const TANK = "#f2c230";
 export const GUNMETAL = "#4a4f5c";
-const STONE = "#f3d39a";
+const STONE = "#c99a62";
 
 /** Seven has at most this number of barrels: one for each stone of a shot at the highest level. */
 const MOST_BARRELS = 4;
@@ -38,19 +38,44 @@ const STONES = 12;
 /** The stones lie in two rings. The outer ring has two of three stones. Seven shoots its stones first. */
 const OUTER_STONES = Math.ceil((STONES * 2) / 3);
 
-/** The radii of one wing cover and the place of its center, relative to its hinge. */
-const COVER: Vec3 = [10.5, 23, 5];
+/**
+ * The radii of one wing cover and the place of its center, relative to its hinge. The cover is a high dome, as the
+ * shell of a real ladybug: the light and the glint show its round form.
+ */
+const COVER: Vec3 = [11, 22.5, 8.5];
 const COVER_AT: Vec3 = [7.5, -21, -1];
+
+/** The radii of the back plate behind the head (the thorax). */
+const THORAX: Vec3 = [14, 8, 9];
+/** The radii of the head. */
+const HEAD: Vec3 = [10.5, 8.8, 9.5];
+
+/**
+ * The place of a part on the top of an egg shape with these radii, and the direction out of the surface there (for
+ * `face`). `x` and `y` are relative to the center of the shape. `lift` moves the part away from the surface.
+ */
+function onSurface(radii: Vec3, x: number, y: number, lift: number): { at: Vec3; face: Vec3 } {
+  const [a, b, c] = radii;
+  const z = c * Math.sqrt(Math.max(1 - (x / a) ** 2 - (y / b) ** 2, 0));
+  const face: Vec3 = [x / a ** 2, y / b ** 2, z / c ** 2];
+  const length = Math.hypot(...face);
+  return {
+    at: [
+      x + (face[0] / length) * lift,
+      y + (face[1] / length) * lift,
+      z + (face[2] / length) * lift,
+    ],
+    face,
+  };
+}
 
 /** A black spot that lies on a wing cover. `x` and `y` are relative to the center of the cover. */
 function coverSpot(name: string, x: number, y: number): Part {
-  const [a, b, c] = COVER;
-  const z = c * Math.sqrt(Math.max(1 - (x / a) ** 2 - (y / b) ** 2, 0));
+  const { at, face } = onSurface(COVER, x, y, 0);
   return {
     name,
-    at: [COVER_AT[0] + x, COVER_AT[1] + y, COVER_AT[2] + z],
-    // The direction away from the surface of the cover.
-    face: [x / a ** 2, y / b ** 2, z / c ** 2],
+    at: [COVER_AT[0] + at[0], COVER_AT[1] + at[1], COVER_AT[2] + at[2]],
+    face,
     shape: { kind: "sphere", size: [3.2, 3.2, 0.9] },
     color: BLACK,
     outline: false,
@@ -227,17 +252,20 @@ const root: Part = {
       at: [0, -6, 0],
       shape: { kind: "sphere", size: [15, 20, 10] },
       color: BELLY,
+      // A big, flat surface: a strong glint would look like a white stain.
+      shine: 0.08,
     },
     {
       name: "thorax",
       at: [0, 14, 2],
-      shape: { kind: "sphere", size: [14, 8, 9] },
+      shape: { kind: "sphere", size: THORAX },
       color: BLACK,
       parts: pair({
+        // The white patches at the front corners of the back plate, as on a real seven-spot ladybug. They stand a
+        // little out, so that the open wing covers do not hide them.
         name: "patch-right",
-        at: [8, 3, 6.5],
-        face: [0.041, 0.047, 0.081],
-        shape: { kind: "sphere", size: [3.6, 2.6, 0.9] },
+        ...onSurface(THORAX, 10.5, 2.8, 0.8),
+        shape: { kind: "sphere", size: [3.8, 2.7, 1] },
         color: WHITE,
         outline: false,
       }),
@@ -259,39 +287,40 @@ const root: Part = {
       ],
     },
     {
+      // The big head of a cartoon hero. The camera sees its top: the big goggles are the face of Seven at the size
+      // of the game. It stands a little high and forward: the open wing covers do not hide it.
       name: "head",
-      at: [0, 22, 2],
-      shape: { kind: "sphere", size: [9, 7.5, 9] },
+      at: [0, 25, 4],
+      shape: { kind: "sphere", size: HEAD },
       color: BLACK,
       parts: [
         {
           // The strap of the pilot goggles goes around the head.
           name: "strap",
-          at: [0, -0.5, 0],
+          at: [0, 1.2, 0],
           turn: [Math.PI / 2, 0, 0],
-          shape: { kind: "torus", radius: 9.1, tube: 1.2 },
+          shape: { kind: "torus", radius: 9.6, tube: 1 },
           color: LEATHER,
           outline: false,
         },
         ...pair({
           name: "goggle-right",
-          at: [4.6, 3, 6.9],
-          // The glass looks up and a little forward and to the side.
-          turn: [-0.6, 0.3, 0],
-          shape: { kind: "torus", radius: 4.3, tube: 1.3 },
+          ...onSurface(HEAD, 4.7, 1.2, 0.5),
+          shape: { kind: "torus", radius: 4.5, tube: 1.6 },
           color: BRASS,
+          shine: 0.8,
           parts: [
             {
               name: "lens-right",
               at: [0, 0, 0.3],
-              shape: { kind: "sphere", size: [3.9, 3.9, 1.5] },
+              shape: { kind: "sphere", size: [4, 4, 1.7] },
               color: GLASS,
               outline: false,
               parts: [
                 {
                   name: "glint-right",
-                  at: [-1.3, 1.4, 1.2],
-                  shape: { kind: "sphere", size: [1.3, 0.9, 0.5] },
+                  at: [-1.5, 1.6, 1.4],
+                  shape: { kind: "sphere", size: [1.5, 1, 0.5] },
                   color: "#ffffff",
                   surface: "flat",
                   outline: false,
@@ -410,7 +439,7 @@ const root: Part = {
     ...pair({
       // The wing cover. At rest it lies closed on the back, a little like a roof. In flight it stands open.
       name: "elytron-right",
-      at: [3, 11, 8],
+      at: [3, 8.5, 8],
       turn: [0, 0.35, 0],
       shape: { kind: "sphere", size: COVER },
       shapeAt: COVER_AT,
@@ -454,6 +483,10 @@ const COVER_LIFT = -0.42;
 const COVER_SPREAD = 0.82;
 /** The angle of a wing in flight, out to the side. */
 const WING_SPREAD = 1.1;
+/** Squash and stretch at full speed: the gain in the direction of the flight, and the same loss across it. */
+const STRETCH = 0.1;
+/** The breath of Seven at rest: a small change of his width and length. */
+const BREATH = 0.015;
 /** The largest angles of the lean into the flight. */
 const LEAN_ROLL = 0.8;
 const LEAN_PITCH = 0.35;
@@ -484,12 +517,20 @@ function flight(
     turn: [forward * 0.3, 0, wave(time, 2.3, phase) * 0.12 + lean * 0.3],
   });
   const leg = (phase: number): PartPose => ({ turn: [0, 0, wave(time, 3, phase) * 0.1] });
+  // Squash and stretch: Seven gets longer in the direction of a fast flight and thinner across it, as a cartoon
+  // figure does. Only a flight along x or y stretches him: a size along x and y cannot stretch on a slant, so a
+  // slanted flight keeps his form. At rest, he breathes a little.
+  const speed = Math.min(Math.hypot(side, forward), 1);
+  const direction = speed === 0 ? 0 : (forward ** 2 - side ** 2) / (forward ** 2 + side ** 2);
+  const stretch = speed * direction * STRETCH;
+  const breath = wave(time, 1.2, 0.25) * BREATH;
   return addPoses(
     {
       body: {
         // Seven flies to the left: his left side goes down, and his head turns a little to the left.
         turn: [-forward * LEAN_PITCH, side * LEAN_ROLL + wave(time, 0.9) * 0.03, -side * LEAN_TURN],
         move: [0, wave(time, 1.2) * 0.7, 0],
+        grow: [1 - stretch + breath, 1 + stretch - breath, 1],
       },
       head: { turn: [0, 0, -side * 0.2] },
     },
@@ -617,12 +658,12 @@ function motionPose(input: FigureInput): FigurePose {
       };
     }
     case "shoot": {
-      // The kick of one shot: the barrel and Seven jump back.
+      // The kick of one shot: the barrel and Seven jump back, and Seven gets short and wide for a moment.
       const kick = 1 - ease(t / 0.16);
       return {
         parts: addPoses(base(), spots(input.spots, null), {
           barrel: { move: [0, -4 * kick, 0] },
-          body: { move: [0, -2 * kick, 0] },
+          body: { move: [0, -2 * kick, 0], grow: [1 + 0.07 * kick, 1 - 0.1 * kick, 1] },
           drum: { grow: 1 + 0.08 * kick },
         }),
         flash: 0,

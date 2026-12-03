@@ -3,6 +3,13 @@
 Short records of why we chose a tool or a pattern. Newest first.
 Read the related entry before you change a decision. Add an entry for each new decision.
 
+## 2026-12-03: A painted look for the 3D figures of bugfight: a patched toon shader of three.js
+
+- **Context:** The figures of `bugfight` are 3D shapes with toon shading in front of painted backgrounds. Next to the painted design sheet of Seven they looked flat and matte. The user wanted the look of Rayman and Ori.
+- **Decision:** The toon material of the figures (`apps/bugfight/src/render/toon.ts`) changes the shader code of `MeshToonMaterial` with `onBeforeCompile`: a hard glint per part (`Part.shine`), a cooler color in the shade, and brush strokes on the surface. All toon materials share one program (`customProgramCacheKey`); the shine is a uniform. The details are in `apps/bugfight/DESIGN.md`, "The painted look of the figures".
+- **Why not a library:** The search found no library that does this for toon shading. `three-custom-shader-material` extends the materials of three.js, but a few lines of `onBeforeCompile` need no new dependency.
+- **Risk:** The patch replaces named parts of the shader code of three.js. After an update of three.js, a part can have another name, and the replace finds nothing. `toon.test.ts` checks each replace: run it after each update of three.js.
+
 ## 2026-12-03: Sound effects for bugfight: recordings from ElevenLabs, a little code, and a sound lab
 
 - **Context:** `bugfight` gets sounds. The app is one HTML file. The agent that writes the code cannot hear. The user listens and decides. The user also finds it hard to judge a sound without the picture of the game.

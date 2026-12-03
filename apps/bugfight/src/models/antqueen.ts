@@ -482,6 +482,8 @@ const honey: Part = {
   shape: { kind: "sphere", size: [CAP.wide - 7, 2.5, CAP.wide - 7] },
   color: HONEY,
   surface: "soft",
+  // The pool is wide and flat: a glint of the light would cover all of it. The part "honey-shine" is its glint.
+  shine: 0,
   parts: [
     {
       name: "honey-edge",

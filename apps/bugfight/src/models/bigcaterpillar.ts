@@ -273,6 +273,8 @@ const LEAF_LONG = 330;
 const twig: Part = {
   name: "twig",
   flash: false,
+  // Bark is matte.
+  shine: 0,
   at: [0, 30, 0],
   shape: { kind: "capsule", radius: 6, length: 380 },
   shapeAt: [0, 190, 0],
@@ -283,6 +285,7 @@ const twig: Part = {
       // A knot of the bark, and a small leaf on a side shoot.
       name: "twig-knot",
       flash: false,
+      shine: 0,
       at: [-3, 120, 3],
       shape: { kind: "sphere", size: [8, 6, 5] },
       color: BARK_DARK,
@@ -291,6 +294,7 @@ const twig: Part = {
     {
       name: "twig-shoot",
       flash: false,
+      shine: 0,
       at: [4, 170, 0],
       turn: [0, 0, -0.9],
       shape: { kind: "capsule", radius: 2.4, length: 30 },

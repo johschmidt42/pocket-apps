@@ -151,7 +151,7 @@ Decision: the figures are made from simple shapes in code. There is no 3D progra
 - We write only the right side of a figure. The function `pair()` makes the left side as a mirror picture. A name with `right` gets `left`.
 - We write each figure as the player sees it in the game: +x is to the right, +y is up on the screen, +z is to the camera. Thus Seven is written from above (his back is at +z), and the ant is written upright (its face is at +z). No figure needs a turn to the camera.
 - `render/` builds the three.js objects from the spec.
-- The style is a cartoon: toon shading with three steps of light, a dark outline around each figure (a second, larger copy of the shape that shows only its inner side), one light from the top left. At night, the lights are different: see "The lights of a scene".
+- The style is a cartoon: toon shading with three steps of light, a dark outline around each figure (a second, larger copy of the shape that shows only its inner side), one light from the top left. At night, the lights are different: see "The lights of a scene". Since version 40.0, the figures also have a glint, cool shade and brush strokes: see "The painted look of the figures".
 - The outline is a shader (`src/render/outline.ts`). It makes the copy larger after the shape has its final size. Thus the outline has the same width on a ball and on a flat disc. The outline breaks at a sharp edge: a cone gets no outline.
 - Each figure has big eyes. The pupils of the enemies look at Seven.
 - Seven is a ladybug with pilot goggles. He flies with open wing covers: the two covers with the spots (red by default, see "The color of Seven" in topic 12) stand open to the sides, and the thin wings move fast below them. The user decided this.
@@ -172,6 +172,28 @@ Rules for a clear picture:
 **Why:** Claude Code writes text. Shapes in code are text: we can read, change and compare them, and they fit into the one HTML file of an app. Insects consist of balls and tubes, so simple shapes are sufficient. A 3D program needs a person who models, and it makes files that we cannot read. Models from an AI service have no common style.
 
 **Risk:** shapes in code can look like a toy from a construction kit. Step P2 proves the look with Seven and the ant before we build more.
+
+### The painted look of the figures (built in version 40.0)
+
+The user compared Seven in the game with his design sheet (`prototypes/bugfight/art/`) and wanted more: the look of Rayman and Ori. The toon material of all figures (`src/render/toon.ts`) changes the toon shader of three.js with `onBeforeCompile`. No library does this: we patch the shader parts of three.js directly.
+
+- **Glint:** each light makes a hard, white glint where the surface mirrors it to the eye, as on a lacquered shell. The field `shine` of a part sets it: 0 is matte, 1 is a lacquered shell. Without it, a part gets a little glint (0.3). A small detail with no outline (a spot) and a leaf are matte. Give the value 0 to matte stuff (paper, silk, bark) and to wide, flat parts: on them, a glint covers the whole part (the honey of the queen did this).
+- **Cool shade:** the darker a step of light, the cooler its color. A red gets a deep crimson in the shade, not a brown. The light from all sides keeps its color: with a cool color there, cream and beige got grey.
+- **Brush strokes:** a noise in the form of short, slanted strokes (7 by 1.6 field units) lies on the surface of each part. It frays the edge between light and shade and makes the color a little uneven. The strokes stay on the part when it moves and turns. When a parent part grows (the squash and stretch of Seven), they shift a little on the surface: at the size of the game, at most 1 to 2 pixels. Up close the figures look painted. At the size of the game the strokes are only a fine texture: they do not make noise.
+- **Below white:** the glow effect (bloom) shines around all that is brighter than white. A glint must not glow. Thus the light on a surface stays just below white. A color that is too bright gets darker as a whole and keeps its hue: gold stays gold. Only the glint goes up to the limit itself, as a white that does not glow. The flash of a hit is added after this limit and still glows.
+- **Outline:** 1.8 field units, not 1.4. The silhouette is clearer at the size of the game.
+- **Tested and removed:** a rim light on the edges that look to the light. At the size of the game nobody saw it, and on wide, flat parts it covered the whole part.
+
+Seven got a new form for this look:
+
+- The wing covers are high domes, as the shell of a real ladybug. Only on a dome do the glint and the shade show a round form.
+- The head and the goggles are bigger. The goggles are the face of Seven at the size of the game.
+- A face with eyes was tested and removed. Seen from above, a face on the front of the head is upside down. At the size of the game, the eyes were only white noise. The face of Seven belongs in the painted pictures of the campaign.
+- The white patches sit at the front corners of the back plate. The hinges of the covers moved back a little, so that the domes do not hide them.
+- The cherry stones in the drum are darker: the red of the back draws the eye, not the drum.
+- Squash and stretch: Seven gets longer in the direction of a fast flight and thinner across it (10 % each at full speed). Only a flight along x or y stretches him: a size along x and y cannot stretch on a slant, so a slanted flight keeps his form. A shot makes him short and wide for a moment. At rest, he breathes a little.
+
+**Measured:** in software WebGL (SwiftShader), the title and a fight have the same pictures per second as before.
 
 ## 5. Animation
 

@@ -37,6 +37,8 @@ const root: Part = {
       name: "sac",
       shape: { kind: "sphere", size: [13, 13.5, 11] },
       color: SILK,
+      // Silk is matte.
+      shine: 0,
       parts: [
         ...EGGS.map(([x, y], index) => egg(x, y, index)),
         {
@@ -60,6 +62,7 @@ const root: Part = {
           at: [0, 12.5, 0],
           shape: { kind: "sphere", size: [3, 3.4, 3] },
           color: SILK,
+          shine: 0,
         },
       ],
     },

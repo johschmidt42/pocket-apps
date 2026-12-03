@@ -18,7 +18,7 @@ import type { Figure, FigureInput, FigurePose, Part, Shape } from "../models/mod
 import { ease, mixPoses } from "../models/pose.ts";
 import { leafGeometry } from "./leaf-geometry.ts";
 import { outlineMaterial } from "./outline.ts";
-import { toonMaterial } from "./toon.ts";
+import { shineOf, toonMaterial } from "./toon.ts";
 
 /** What the game knows about a figure at each picture. The view adds the times. */
 export type LiveInput = Pick<
@@ -95,11 +95,12 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
     // A leaf has the colors of its veins on its points.
     const vertexColors = part.shape?.kind === "leaf";
     const flashes = part.flash !== false;
-    const key = `${surface} ${color} ${String(vertexColors)} ${String(flashes)}`;
+    const shine = shineOf(part);
+    const key = `${surface} ${color} ${String(vertexColors)} ${String(flashes)} ${String(shine)}`;
     let material = materials.get(key);
     if (material === undefined) {
       if (surface === "toon" || surface === "soft") {
-        const toon = toonMaterial(color, { soft: surface === "soft", vertexColors });
+        const toon = toonMaterial(color, { soft: surface === "soft", vertexColors, shine });
         if (flashes) toons.push(toon);
         material = toon;
       } else if (surface === "flat") {
