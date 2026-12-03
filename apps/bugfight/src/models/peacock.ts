@@ -70,7 +70,7 @@ function pose(input: FigureInput) {
 export const peacock: Figure = {
   name: "peacock",
   label: "Tagpfauenaugen-Raupe",
-  spec: { root },
+  spec: { root, shine: 0.12 },
   motions: caterpillar.motions,
   pose,
 };

@@ -175,7 +175,7 @@ function pose(input: FigureInput): FigurePose {
 export const processionary: Figure = {
   name: "processionary",
   label: "Eichenprozessionsspinner",
-  spec: { root },
+  spec: { root, shine: 0.12 },
   motions: [
     { name: "crawl", label: "Kriechen", seconds: null },
     { name: "hit", label: "Treffer", seconds: 0.25 },

@@ -531,7 +531,7 @@ function pose(input: FigureInput): FigurePose {
 export const bigCaterpillar: Figure = {
   name: "bigcaterpillar",
   label: "Große Raupe",
-  spec: { root },
+  spec: { root, shine: 0.12 },
   motions: [
     { name: "eat", label: "Fressen", seconds: null },
     { name: "roar", label: "Schrei", seconds: BIG_CATERPILLAR.roarSeconds },

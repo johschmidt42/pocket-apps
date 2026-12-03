@@ -78,7 +78,7 @@ function pose(input: FigureInput): FigurePose {
 export const argiope: Figure = {
   name: "argiope",
   label: "Wespenspinne",
-  spec: { root },
+  spec: { root, shine: 0.12 },
   motions: weaver.motions,
   pose,
 };

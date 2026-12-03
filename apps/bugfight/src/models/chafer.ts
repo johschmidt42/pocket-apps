@@ -335,7 +335,7 @@ function pose(input: FigureInput): FigurePose {
 export const chafer: Figure = {
   name: "chafer",
   label: "Rosenkäfer",
-  spec: { root },
+  spec: { root, shine: 0.9 },
   motions: [
     { name: "hover", label: "Schweben", seconds: null },
     { name: "warn", label: "Blinken", seconds: null },

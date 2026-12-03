@@ -680,7 +680,7 @@ function pose(input: FigureInput): FigurePose {
 export const spider: Figure = {
   name: "spider",
   label: "Springspinne",
-  spec: { root },
+  spec: { root, shine: 0.12 },
   motions: [
     { name: "idle", label: "Bereit", seconds: null },
     { name: "wave", label: "Winken", seconds: 1.8 },

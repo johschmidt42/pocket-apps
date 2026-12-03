@@ -48,7 +48,7 @@ function pose(input: FigureInput): FigurePose {
 export const mother: Figure = {
   name: "mother",
   label: "Spinnenmutter",
-  spec: { root },
+  spec: { root, shine: 0.12 },
   motions: weaver.motions,
   pose,
 };

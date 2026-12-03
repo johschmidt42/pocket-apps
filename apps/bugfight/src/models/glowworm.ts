@@ -253,7 +253,7 @@ function pose(input: FigureInput): FigurePose {
 export const glowworm: Figure = {
   name: "glowworm",
   label: "Glühwürmchen-Weibchen",
-  spec: { root },
+  spec: { root, shine: 0.15 },
   motions: [
     { name: "glow", label: "Leuchten", seconds: null },
     { name: "call", label: "Locken", seconds: null },

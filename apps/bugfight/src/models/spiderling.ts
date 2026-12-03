@@ -53,7 +53,7 @@ function pose(input: FigureInput): FigurePose {
 export const spiderling: Figure = {
   name: "spiderling",
   label: "Jungspinne",
-  spec: { root },
+  spec: { root, shine: 0.12 },
   motions: [
     { name: "crawl", label: "Krabbeln", seconds: null },
     { name: "hit", label: "Treffer", seconds: 0.25 },

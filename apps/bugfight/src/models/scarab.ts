@@ -590,7 +590,7 @@ function pose(input: FigureInput): FigurePose {
 export const scarab: Figure = {
   name: "scarab",
   label: "Skarabäus",
-  spec: { root },
+  spec: { root, shine: 0.7 },
   motions: [
     { name: "idle", label: "Bereit", seconds: null },
     { name: "stars", label: "Sterne lesen", seconds: 5 },

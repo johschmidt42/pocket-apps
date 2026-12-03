@@ -383,7 +383,7 @@ function pose(input: FigureInput): FigurePose {
 export const stinkbug: Figure = {
   name: "stinkbug",
   label: "Stinkwanze",
-  spec: { root },
+  spec: { root, shine: 0.45 },
   motions: [
     { name: "hover", label: "Schweben", seconds: null },
     { name: "charge", label: "Aufpumpen", seconds: null },

@@ -51,3 +51,10 @@ it("makes small details and leaves matte, unless a part sets its own shine", () 
   expect(shineOf({ name: "goggle", shape: ball, outline: false, shine: 0.8 })).toBe(0.8);
   expect(shineOf({ name: "paper", shape: ball, shine: 0 })).toBe(0);
 });
+
+it("gives a part without its own shine the shine of its figure, but keeps small details matte", () => {
+  const ball: Shape = { kind: "sphere", size: [1, 1, 1] };
+  expect(shineOf({ name: "cover", shape: ball }, 0.9)).toBe(0.9);
+  expect(shineOf({ name: "spot", shape: ball, outline: false }, 0.9)).toBe(0);
+  expect(shineOf({ name: "glass", shape: ball, shine: 0.2 }, 0.9)).toBe(0.2);
+});

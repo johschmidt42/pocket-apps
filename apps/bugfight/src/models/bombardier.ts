@@ -258,7 +258,7 @@ function pose(input: FigureInput): FigurePose {
 export const bombardier: Figure = {
   name: "bombardier",
   label: "Bombardierkäfer",
-  spec: { root },
+  spec: { root, shine: 0.6 },
   motions: [
     { name: "hover", label: "Schweben", seconds: null },
     { name: "aim", label: "Zielen", seconds: null },

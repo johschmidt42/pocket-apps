@@ -378,7 +378,7 @@ function pose(input: FigureInput): FigurePose {
 export const beetle: Figure = {
   name: "beetle",
   label: "Nashornkäfer",
-  spec: { root },
+  spec: { root, shine: 0.6 },
   motions: [
     { name: "hover", label: "Schweben", seconds: null },
     { name: "warn", label: "Blinken", seconds: null },

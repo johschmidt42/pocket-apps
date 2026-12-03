@@ -244,7 +244,7 @@ function pose(input: FigureInput): FigurePose {
 export const caterpillar: Figure = {
   name: "caterpillar",
   label: "Raupe",
-  spec: { root },
+  spec: { root, shine: 0.12 },
   motions: [
     { name: "hover", label: "Schweben", seconds: null },
     // The sim ends the fuse: the motions repeat until the caterpillar bursts.

@@ -95,7 +95,7 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
     // A leaf has the colors of its veins on its points.
     const vertexColors = part.shape?.kind === "leaf";
     const flashes = part.flash !== false;
-    const shine = shineOf(part);
+    const shine = shineOf(part, figure.spec.shine);
     const key = `${surface} ${color} ${String(vertexColors)} ${String(flashes)} ${String(shine)}`;
     let material = materials.get(key);
     if (material === undefined) {

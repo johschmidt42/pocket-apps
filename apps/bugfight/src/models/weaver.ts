@@ -455,7 +455,7 @@ function pose(input: FigureInput): FigurePose {
 export const weaver: Figure = {
   name: "weaver",
   label: "Kreuzspinne",
-  spec: { root },
+  spec: { root, shine: 0.12 },
   motions: [
     { name: "sit", label: "Sitzen", seconds: null },
     { name: "lower", label: "Abseilen", seconds: null },

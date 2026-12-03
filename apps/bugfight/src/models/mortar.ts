@@ -54,7 +54,7 @@ function pose(input: FigureInput): FigurePose {
 export const mortar: Figure = {
   name: "mortar",
   label: "Mörserkäfer",
-  spec: { root },
+  spec: { root, shine: 0.6 },
   motions: bombardier.motions,
   pose,
   // As the bombardier, it turns its back to its target: its head is at -y.

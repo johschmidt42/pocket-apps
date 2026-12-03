@@ -79,6 +79,11 @@ export type Part = {
 export type ModelSpec = {
   /** The top part. Its joint is the center of the figure. */
   root: Part;
+  /**
+   * The glint of the parts that do not set their own `shine`: the stuff of the figure. A beetle is lacquered, a
+   * caterpillar is soft, a spider is hairy. Without it, `DEFAULT_SHINE` of `render/toon.ts`.
+   */
+  shine?: number;
 };
 
 /** The name and the length of one motion. */

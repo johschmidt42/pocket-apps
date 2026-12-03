@@ -13,11 +13,11 @@ export const DEFAULT_SHINE = 0.3;
 
 /**
  * The glint of a part (`Part.shine`). Without its own value, a small detail with no outline (a spot) and a leaf are
- * matte, and all other parts get `DEFAULT_SHINE`.
+ * matte, and all other parts get the shine of their figure (`ModelSpec.shine`), else `DEFAULT_SHINE`.
  */
-export function shineOf(part: Part): number {
+export function shineOf(part: Part, figure = DEFAULT_SHINE): number {
   const matte = part.outline === false || part.shape?.kind === "leaf";
-  return part.shine ?? (matte ? 0 : DEFAULT_SHINE);
+  return part.shine ?? (matte ? 0 : figure);
 }
 
 /**
@@ -161,7 +161,9 @@ void RE_Direct_Toon( const in IncidentLight directLight, const in vec3 geometryP
   float edge = 1.0 - 0.006 - 0.03 * shine + brush * 0.006;
   float width = fwidth( dotNH ) * 0.75;
   float glint = smoothstep( edge - width, edge + width, dotNH ) * step( 0.001, shine );
-  reflectedLight.directSpecular += directLight.color * glint * 0.45;
+  // A matte stuff also has a weaker glint. From the default shine up, the glint has its full strength.
+  float strength = 0.45 * min( 1.0, 0.25 + 2.5 * shine );
+  reflectedLight.directSpecular += directLight.color * glint * strength;
 }
 void RE_IndirectDiffuse_Toon( const in vec3 irradiance, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in ToonMaterial material, inout ReflectedLight reflectedLight ) {
   reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );

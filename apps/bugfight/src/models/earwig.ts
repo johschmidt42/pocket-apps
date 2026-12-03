@@ -327,7 +327,7 @@ function pose(input: FigureInput): FigurePose {
 export const earwig: Figure = {
   name: "earwig",
   label: "Ohrwurm",
-  spec: { root },
+  spec: { root, shine: 0.5 },
   motions: [
     { name: "cling", label: "Am Halm", seconds: null },
     { name: "crawl", label: "Krabbeln", seconds: null },
