@@ -61,6 +61,7 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   mortar: "shell",
   earwig: "shell",
   guard: "shell",
+  stinkbug: "shell",
   caterpillar: "soft",
   peacock: "soft",
   processionary: "soft",
@@ -93,7 +94,8 @@ const HITS: Record<Body, SoundName> = {
 /** The death of each body. An ant gets "enemyDied". */
 const DEATHS: Record<Body, SoundName> = {
   shell: "deathShell",
-  soft: "caterpillarBurst",
+  // A caterpillar bursts with its own event ("blast"). The other soft bodies die as an ant does.
+  soft: "enemyDied",
   spider: "deathSpider",
   paper: "nestDeath",
   wasp: "deathWasp",

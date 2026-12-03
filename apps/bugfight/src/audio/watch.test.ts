@@ -63,22 +63,50 @@ describe("the watcher of the sounds", () => {
     expect(next()).toEqual([]);
     boss.swing = 0.06;
     expect(next()).toEqual([]);
+    // In the pause, the watcher keeps the direction: the first picture after it creaks only at a real turn.
+    boss.swing = 0.3;
+    expect(next("paused")).toEqual(["uiPause"]);
+    boss.swing = 0.25;
+    expect(next("paused")).toEqual([]);
+    boss.swing = 0.22;
+    expect(next("playing")).toEqual(["uiResume"]);
+    boss.swing = 0.25;
+    expect(next()).toEqual(["bossSwing"]);
   });
 
   it("hears a new cocoon, a loaded round, a weapon that is ready, a switch, the stink and a new wave", () => {
     const state = createState(1, WAVES.ants);
-    state.player.gauges.seeds.rounds -= 1;
-    state.player.gauges.spray.locked = true;
+    const { gauges } = state.player;
+    state.player.weapon = "seeds";
+    gauges.seeds.rounds -= 2;
+    gauges.seeds.locked = true;
+    gauges.dandelion.rounds -= 1;
+    gauges.dandelion.locked = true;
+    gauges.spray.locked = true;
     state.round.breakTicks = 10;
     const next = watching(state);
 
     state.cocoons.push({ id: 7, wrapTicks: 30, settleTicks: 0 });
     expect(next()).toEqual(["silkWrap"]);
-    state.player.gauges.seeds.rounds += 1;
+    // The drum in the hand loads after it was empty. The clock of the Pusteblume loads silently: Seven does not carry it.
+    gauges.seeds.rounds += 1;
+    gauges.dandelion.rounds += 1;
     expect(next()).toEqual(["reloadTick"]);
-    state.player.gauges.spray.locked = false;
+    gauges.dandelion.locked = false;
+    expect(next()).toEqual([]);
+    // The last round loads, and the drum is free again.
+    gauges.seeds.locked = false;
+    gauges.seeds.rounds += 1;
+    expect(next()).toEqual(["reloadTick", "weaponReady"]);
+    // The drum loads after a shot too, but that is silent.
+    gauges.seeds.rounds -= 1;
+    expect(next()).toEqual([]);
+    gauges.seeds.rounds += 1;
+    expect(next()).toEqual([]);
+    // The gas is always in the hand.
+    gauges.spray.locked = false;
     expect(next()).toEqual(["weaponReady"]);
-    state.player.weapon = state.player.weapon === "seeds" ? "lens" : "seeds";
+    state.player.weapon = "lens";
     expect(next()).toEqual(["weaponSwitch"]);
     state.player.stink = 0.2;
     expect(next()).toEqual(["sevenGag"]);

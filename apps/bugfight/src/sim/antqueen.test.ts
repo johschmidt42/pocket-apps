@@ -362,7 +362,7 @@ describe("the ant queen", () => {
     );
   });
 
-  test("drips acid as she flies, and the sound hears each drop", () => {
+  test("drips acid as she flies, and each drop gives an acid-drip event", () => {
     const { state, queen } = atFirstPlace();
     const events = runUntil(state, () => queen.state === "flying", 60);
     events.push(...runUntil(state, () => queen.state !== "flying", 10));

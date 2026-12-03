@@ -9,6 +9,7 @@ import { MenuChoice } from "./menu-choice.tsx";
 import { MenuScreen } from "./menu-screen.tsx";
 import { SEVEN_COLOR_ICONS } from "./seven-color-icons.tsx";
 import { useTexts } from "./texts.ts";
+import { useUiSound } from "./ui-sound.ts";
 
 /** The save game as the settings show it. */
 export type SaveGame = {
@@ -43,6 +44,7 @@ export function SettingsScreen({
   /** The save game: is there a data folder, the records, and the dialog that chooses where the data lives. */
   saveGame: SaveGame;
 }) {
+  const play = useUiSound();
   const texts = useTexts();
   return (
     <MenuScreen title={texts.settings} onBack={onBack}>
@@ -61,7 +63,10 @@ export function SettingsScreen({
         <div className="flex items-center gap-[1cqw]">
           <Button
             variant="ghost"
-            onClick={onFigures}
+            onClick={() => {
+              play("uiClick");
+              onFigures();
+            }}
             className={cn(MENU_ITEM, "py-[0.6cqw] text-[1.5cqw]")}
           >
             {texts.figures}
@@ -71,7 +76,10 @@ export function SettingsScreen({
         <div className="flex items-center gap-[1cqw]">
           <Button
             variant="ghost"
-            onClick={onSounds}
+            onClick={() => {
+              play("uiClick");
+              onSounds();
+            }}
             className={cn(MENU_ITEM, "py-[0.6cqw] text-[1.5cqw]")}
           >
             {texts.sounds}
@@ -84,7 +92,10 @@ export function SettingsScreen({
         <div className="flex items-center gap-[1cqw]">
           <Button
             variant="ghost"
-            onClick={saveGame.onChoose}
+            onClick={() => {
+              play("uiClick");
+              saveGame.onChoose();
+            }}
             className={cn(MENU_ITEM, "py-[0.6cqw] text-[1.5cqw]")}
           >
             {saveGame.saved ? texts.changeStorage : texts.chooseStorage}

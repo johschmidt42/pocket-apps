@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { cn } from "@pocket-apps/ui/lib/utils";
 import type { SevenColor } from "../content/seven-colors.ts";
 import { SEVEN_COLOR_ICONS } from "./seven-color-icons.tsx";
@@ -33,9 +33,17 @@ export function LevelProgress({ progress, color }: { progress: number; color: Se
   const end = START + TRACK * progress;
   const reached = progress >= 1;
   const play = useUiSound();
-  // The sound is an external system: the pop plays once, when the goal is reached.
+  // The sound is an external system: the pop plays once, when the goal is reached. The ref keeps it once, also when
+  // React runs the effect twice (StrictMode in development).
+  const popped = useRef(false);
   useEffect(() => {
-    if (reached) play("goalPop");
+    if (!reached) {
+      popped.current = false;
+      return;
+    }
+    if (popped.current) return;
+    popped.current = true;
+    play("goalPop");
   }, [reached, play]);
   return (
     <svg

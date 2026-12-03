@@ -21,7 +21,9 @@ describe("the sound of an event", () => {
   it("gives a death the sound of the body of the enemy", () => {
     expect(death("ant")).toBe("enemyDied");
     expect(death("beetle")).toBe("deathShell");
-    expect(death("processionary")).toBe("caterpillarBurst");
+    // A processionary does not burst: it dies as an ant does.
+    expect(death("processionary")).toBe("enemyDied");
+    expect(death("stinkbug")).toBe("deathShell");
     expect(death("argiope")).toBe("deathSpider");
     expect(death("eggsac")).toBe("eggsacBurst");
     expect(death("nest")).toBe("nestDeath");

@@ -8,6 +8,7 @@ import { ACTION_FONT } from "./action-font.ts";
 import { BackButton } from "./back-button.tsx";
 import { MENU_ITEM, MENU_LABEL, MENU_PANEL } from "./choice-style.ts";
 import { useTexts } from "./texts.ts";
+import { useUiSound } from "./ui-sound.ts";
 
 /**
  * The gallery of the figures: one figure of the game, big, in 3D, with its motions. The picture shows the figure at
@@ -31,6 +32,7 @@ export function FiguresScreen({
   onFront: () => void;
   onBack: () => void;
 }) {
+  const play = useUiSound();
   const texts = useTexts();
   const figure = figureOf(gallery);
   const figuresLabel = useId();
@@ -78,7 +80,9 @@ export function FiguresScreen({
           value={figure.name}
           onValueChange={(name) => {
             // A click on the figure that is already on gives no value. The figure stays.
-            if (name !== "") onFigure(name);
+            if (name === "") return;
+            play("uiChoice");
+            onFigure(name);
           }}
         >
           {FIGURES.map((one) => (
@@ -114,7 +118,9 @@ export function FiguresScreen({
             className="flex flex-wrap justify-start gap-[0.5cqw]"
             value={gallery.motion}
             onValueChange={(name) => {
-              if (name !== "") onMotion(name);
+              if (name === "") return;
+              play("uiChoice");
+              onMotion(name);
             }}
           >
             {figure.motions.map((motion) => (
@@ -136,7 +142,9 @@ export function FiguresScreen({
             value={speedNames[GALLERY_SPEEDS.indexOf(gallery.speed)] ?? ""}
             onValueChange={(name) => {
               const speed = GALLERY_SPEEDS[speedNames.indexOf(name)];
-              if (speed !== undefined) onSpeed(speed);
+              if (speed === undefined) return;
+              play("uiChoice");
+              onSpeed(speed);
             }}
           >
             {speedNames.map((name) => (
@@ -148,7 +156,14 @@ export function FiguresScreen({
         </div>
 
         <div className="flex flex-wrap items-center gap-[1cqw]">
-          <Button variant="ghost" onClick={onFront} className={cn(MENU_ITEM, "h-auto")}>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              play("uiClick");
+              onFront();
+            }}
+            className={cn(MENU_ITEM, "h-auto")}
+          >
             {texts.frontView}
           </Button>
           <p className="text-[1.05cqw] text-[#b9c4b0]">{texts.dragHint}</p>

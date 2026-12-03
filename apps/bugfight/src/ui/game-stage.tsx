@@ -9,12 +9,12 @@ import { useDataFile } from "../schema.ts";
 import type { ViewFactory } from "../render/view.ts";
 import type { SoundPlayer } from "../audio/player.ts";
 import {
-  candidateIn,
   createGameSounds,
+  playChosen,
   DEFAULT_SOUND_SETTINGS,
   type SoundSettings,
 } from "../audio/game-sounds.ts";
-import { soundOf, type SoundName } from "../content/sounds.ts";
+import type { SoundName } from "../content/sounds.ts";
 import { UiSoundContext } from "./ui-sound.ts";
 import { Overlay } from "./overlay.tsx";
 import { SaveIndicator } from "./save-indicator.tsx";
@@ -55,18 +55,14 @@ export function GameStage({
   useEffect(() => {
     latestSounds.current = soundSettings;
   }, [soundSettings]);
-  // The menus play their sounds with this function. It stays the same, so that an effect that plays a sound (the jar,
-  // the goal) runs only once.
+  // The menus play their sounds with this function. It must stay the same function: the jar and the goal play their
+  // sound in an effect, and a new function would run the effect again and play the sound again.
   const latestPlayer = useRef(soundPlayer);
   useEffect(() => {
     latestPlayer.current = soundPlayer;
   }, [soundPlayer]);
   const [playUi] = useState(() => (name: SoundName) => {
-    const settings = latestSounds.current;
-    latestPlayer.current.play(soundOf(name, candidateIn(settings, name)), {
-      times: 1,
-      varied: settings.varied,
-    });
+    playChosen(latestPlayer.current, latestSounds.current, name);
   });
 
   function changeLanguage(next: Language): void {

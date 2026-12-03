@@ -9,37 +9,39 @@ import type { Enemy, GameState } from "../sim/state.ts";
  * starts a state, a weapon that loads or is ready again, Seven in a stink cloud, a new wave, the pause.
  */
 
+/** The states of a spider that weaves a web: the orb weaver and the wasp spider. */
+const SPIDER_STATES: Partial<Record<Enemy["state"], SoundName>> = {
+  lowering: "spiderLower",
+  spinning: "webSpin",
+  threatening: "spiderThreat",
+  biting: "spiderBite",
+  dropping: "spiderLower",
+};
+
 /** The sound when an enemy of this kind starts this state. */
 const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"], SoundName>>>> = {
   carpenter: { rage: "enemyRage" },
   mosquito: { warning: "mosquitoWarn", diving: "mosquitoDive" },
-  anopheles: { warning: "mosquitoWarn", diving: "mosquitoDive", plunging: "mosquitoDive" },
+  anopheles: {
+    warning: "mosquitoWarn",
+    diving: "mosquitoDive",
+    kinking: "mosquitoWarn",
+    plunging: "mosquitoDive",
+  },
   caterpillar: { falling: "caterpillarDrop", fusing: "fuseHiss" },
   peacock: { falling: "caterpillarDrop" },
-  earwig: { snapping: "earwigSnap" },
+  earwig: { snapping: "earwigSnap", sweeping: "chaferDrop" },
   beetle: { warning: "beetleWarn", ramming: "beetleRam", stuck: "beetleStuck" },
   chafer: { warning: "beetleWarn", dropping: "chaferDrop" },
-  guard: { rolling: "guardRoll", dazed: "guardDazed" },
+  guard: { curling: "beetleWarn", rolling: "guardRoll", dazed: "guardDazed" },
   bombardier: { aiming: "bombardierAim" },
   mortar: { aiming: "bombardierAim" },
   stinkbug: { charging: "stinkCharge" },
   nest: { hatching: "nestHatch" },
-  wasp: { hunting: "waspHunt" },
-  hornet: { hunting: "hornetHunt" },
-  weaver: {
-    lowering: "spiderLower",
-    spinning: "webSpin",
-    threatening: "spiderThreat",
-    biting: "spiderBite",
-    dropping: "spiderLower",
-  },
-  argiope: {
-    lowering: "spiderLower",
-    spinning: "webSpin",
-    threatening: "spiderThreat",
-    biting: "spiderBite",
-    dropping: "spiderLower",
-  },
+  wasp: { buzzing: "mosquitoWarn", hunting: "waspHunt" },
+  hornet: { buzzing: "mosquitoWarn", hunting: "hornetHunt" },
+  weaver: SPIDER_STATES,
+  argiope: SPIDER_STATES,
   mother: { lowering: "spiderLower" },
   bigcaterpillar: { eating: "bossEat", rearing: "bossRear", spitting: "bossSpit" },
   antqueen: {
@@ -50,6 +52,7 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
     bursting: "ringBurst",
     aiming: "queenAim",
     ramming: "queenRam",
+    returning: "queenFly",
     rising: "queenRise",
   },
 };
@@ -62,6 +65,11 @@ const CREAK_SWING = 0.2;
 
 /** The weapons whose drum or clock loads round by round. */
 const MAGAZINES = ["seeds", "dandelion"] as const;
+
+/** The weapons that Seven carries: the primary weapon and the gas. The others load too, but silently. */
+function carried(state: GameState): string[] {
+  return [state.player.weapon, "spray"];
+}
 
 /** What the watcher keeps of the last picture. */
 type Seen = {
@@ -117,6 +125,27 @@ export function createWatcher(): (state: GameState, screen: Screen) => SoundName
     last = now;
     const sounds = new Set<SoundName>();
     if (before === null) return [];
+    // The direction of the swing of the big caterpillar, also in the pause: else a turn could hide in it.
+    for (const enemy of state.enemies) {
+      if (enemy.kind !== "bigcaterpillar") continue;
+      const swung = before.swings.get(enemy.id);
+      const up =
+        swung === undefined
+          ? true
+          : enemy.swing === swung.swing
+            ? swung.up
+            : enemy.swing > swung.swing;
+      now.swings.set(enemy.id, { swing: enemy.swing, up });
+      if (
+        screen === "playing" &&
+        state.tick > before.tick &&
+        swung !== undefined &&
+        up !== swung.up &&
+        Math.abs(enemy.swing) > CREAK_SWING
+      ) {
+        sounds.add("bossSwing");
+      }
+    }
     if (before.screen === "playing" && screen === "paused") sounds.add("uiPause");
     if (before.screen === "paused" && screen === "playing") sounds.add("uiResume");
     // A new game starts its ticks again: its first picture has no sounds.
@@ -130,21 +159,20 @@ export function createWatcher(): (state: GameState, screen: Screen) => SoundName
       if (enemy.kind === "fireant" && enemy.alarmTicks > 0 && !before.alarmed.has(enemy.id)) {
         sounds.add("fireantAlarm");
       }
-      if (enemy.kind === "bigcaterpillar") {
-        const swung = before.swings.get(enemy.id);
-        const up = swung === undefined || enemy.swing >= swung.swing;
-        now.swings.set(enemy.id, { swing: enemy.swing, up });
-        // A turn of the twig at a wide swing: it creaks.
-        if (swung !== undefined && up !== swung.up && Math.abs(enemy.swing) > CREAK_SWING) {
-          sounds.add("bossSwing");
-        }
-      }
     }
     if ([...now.cocoons].some((id) => !before.cocoons.has(id))) sounds.add("silkWrap");
-    if (MAGAZINES.some((weapon) => now.rounds[weapon] > before.rounds[weapon])) {
+    // The drum or the clock of the weapon in the hand loads after it was empty: a click for each round.
+    const weapon = MAGAZINES.find((magazine) => magazine === state.player.weapon);
+    if (
+      weapon !== undefined &&
+      before.locked.has(weapon) &&
+      now.rounds[weapon] > before.rounds[weapon]
+    ) {
       sounds.add("reloadTick");
     }
-    if ([...before.locked].some((weapon) => !now.locked.has(weapon))) sounds.add("weaponReady");
+    if (carried(state).some((name) => before.locked.has(name) && !now.locked.has(name))) {
+      sounds.add("weaponReady");
+    }
     if (now.weapon !== before.weapon) sounds.add("weaponSwitch");
     if (now.stink > before.stink) sounds.add("sevenGag");
     if (before.breakTicks > 0 && now.breakTicks === 0) sounds.add("waveStart");

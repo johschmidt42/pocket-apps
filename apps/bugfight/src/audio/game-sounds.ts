@@ -14,7 +14,7 @@ import type { SoundPlayer } from "./player.ts";
 import type { Sound } from "./sound.ts";
 import { createWatcher } from "./watch.ts";
 
-/** The shortest time between two plays of the same sound in the game, in seconds, if it is not `INTERVAL`. */
+/** The shortest time between two plays of the same sound in the game, in seconds, if it is not `DEFAULT_INTERVAL`. */
 const INTERVALS: Partial<Record<SoundName, number>> = {
   hit: 0.09,
   hitShell: 0.09,
@@ -34,7 +34,7 @@ const INTERVALS: Partial<Record<SoundName, number>> = {
   guardHit: 0.09,
   enemySpit: 0.12,
   enemyDive: 0.2,
-  reloadTick: 0.08,
+  reloadTick: 0.15,
   sevenGag: 1.5,
   acidDrip: 0.25,
   mosquitoWarn: 0.3,
@@ -52,7 +52,7 @@ const INTERVALS: Partial<Record<SoundName, number>> = {
  * The shortest time between two plays of a sound, in seconds. The gas and the beam hurt an enemy in each tick:
  * without this interval, the hits would rattle. Many deaths or pollen at the same moment give one sound.
  */
-const INTERVAL = 0.06;
+const DEFAULT_INTERVAL = 0.06;
 
 /** The number of enemies with wings at which the wings of the swarm have their full volume. */
 const FULL_SWARM = 15;
@@ -114,6 +114,11 @@ export function candidateIn(settings: SoundSettings, name: SoundName): Candidate
   return settings.candidates[name] ?? "a";
 }
 
+/** Plays the chosen candidate of a sound once, with the variation of the settings. */
+export function playChosen(player: SoundPlayer, settings: SoundSettings, name: SoundName): void {
+  player.play(soundOf(name, candidateIn(settings, name)), { times: 1, varied: settings.varied });
+}
+
 /** The lasting sounds: the wings of Seven, the wings of the swarm, the gas and the beam of the Brennglas. */
 const LASTING = ["sevenWings", "swarmWings", "gasLoop", "beamLoop"] as const;
 
@@ -165,12 +170,9 @@ export function createGameSounds(
     const time = now();
     for (const name of names) {
       const last = lastPlay.get(name);
-      if (last !== undefined && time - last < (INTERVALS[name] ?? INTERVAL)) continue;
+      if (last !== undefined && time - last < (INTERVALS[name] ?? DEFAULT_INTERVAL)) continue;
       lastPlay.set(name, time);
-      player.play(soundOf(name, candidateIn(current, name)), {
-        times: 1,
-        varied: current.varied,
-      });
+      playChosen(player, current, name);
     }
   };
 }

@@ -21,6 +21,7 @@ import { SoundsScreen } from "./sounds-screen.tsx";
 import type { SoundPlayer } from "../audio/player.ts";
 import type { SoundSettings } from "../audio/game-sounds.ts";
 import { TitleScreen } from "./title-screen.tsx";
+import { useUiSound } from "./ui-sound.ts";
 
 /** The screens of a game: they show the displays and the score. */
 const IN_GAME: readonly Screen[] = ["playing", "paused", "won", "lost"];
@@ -51,22 +52,34 @@ export function Overlay({
   // "#" or F1 opens and closes the debug panel. On a Mac, F1 needs the fn key, thus the second key.
   // The Enter key does the same as the main button of the screen: the campaign, start, fight, resume, a new game, or
   // after a won level of the campaign the map.
+  const play = useUiSound();
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent): void {
       // The Enter key on a button that has the focus presses this button.
       if (event.key === "Enter" && !(event.target instanceof HTMLButtonElement)) {
         const { screen, mode } = game.info();
-        if (screen === "title") game.openCampaign();
-        if (screen === "campaign" || screen === "setup") game.start();
+        if (screen === "title") {
+          play("uiClick");
+          game.openCampaign();
+        }
+        if (screen === "campaign" || screen === "setup") {
+          play("uiStart");
+          game.start();
+        }
         if (screen === "paused") game.resume();
         if (screen === "won" && mode === "campaign") game.toMap();
-        else if (screen === "won" || screen === "lost") game.again();
+        else if (screen === "won" || screen === "lost") {
+          play("uiStart");
+          game.again();
+        }
         return;
       }
       // The Esc key goes one step back in the menus, as the button "Back" does. On other screens, "back" does
       // nothing: in the game, the controls take the key for the pause.
       if (event.key === "Escape") {
+        const before = game.info().screen;
         game.back();
+        if (game.info().screen !== before) play("uiBack");
         return;
       }
       if (event.key !== "F1" && event.key !== "#") return;
@@ -77,7 +90,7 @@ export function Overlay({
     return () => {
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [game]);
+  }, [game, play]);
 
   // The displays of the game show in a game, not in the menus.
   const inGame = IN_GAME.includes(info.screen);

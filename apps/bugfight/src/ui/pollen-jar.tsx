@@ -1,5 +1,5 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ACTION_FONT } from "./action-font.ts";
 import { useTexts } from "./texts.ts";
 import { useUiSound } from "./ui-sound.ts";
@@ -67,17 +67,23 @@ export function PollenJar({
   // The time of the animation from 0 to 1. The frames of the browser are an external system: an effect runs them.
   const [time, setTime] = useState(0);
   const play = useUiSound();
+  // The sounds play once for each jar, also when React runs the effect twice (StrictMode in development).
+  const sounded = useRef({ fill: false, confetti: false });
   useEffect(() => {
     let frame = 0;
     let start: number | null = null;
     // The jar fills with a rising sound, and the confetti pops at the end.
-    play("jarFill");
+    if (!sounded.current.fill) play("jarFill");
+    sounded.current.fill = true;
     const tick = (now: number) => {
       start ??= now;
       const next = Math.min((now - start) / (FILL_SECONDS * 1000), 1);
       setTime(next);
       if (next < 1) frame = requestAnimationFrame(tick);
-      else play("confettiPop");
+      else if (!sounded.current.confetti) {
+        sounded.current.confetti = true;
+        play("confettiPop");
+      }
     };
     frame = requestAnimationFrame(tick);
     return () => {
