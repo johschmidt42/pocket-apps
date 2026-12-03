@@ -25,7 +25,8 @@ export type PartId = (typeof PART_IDS)[number];
  * - "shoot": its enemies come (for example aphids), and Seven shoots them all.
  * - "collect": Seven collects all pollen in the field.
  * - "empty": Seven fires until the magazine of his primary weapon is empty, and waits until it is full again.
- * - "spray": its enemies come (a swarm), and Seven takes the gas and sprays them all.
+ * - "spray": its enemies come (a swarm), and Seven takes the gas and sprays them all. Only the gas hurts them
+ *   (`gasOnly` of the aphids).
  * - "rocket": its enemies come (a group), and Seven fires a special shot at them. The step fills his charges first. If
  *   the group is dead and he fired no special shot, the group comes again.
  */
@@ -96,7 +97,7 @@ export const CAMPAIGN: CampaignPart[] = [
         id: "toolbox",
         kind: "lesson",
         steps: [
-          { kind: "spray", wave: { aphids: { count: 8, top: 120, width: 0.22 } } },
+          { kind: "spray", wave: { aphids: { count: 8, top: 120, width: 0.22, gasOnly: true } } },
           { kind: "rocket", wave: { aphids: { count: 6, top: 220, width: 0.18 } } },
         ],
         waves: [["ants"], ["caterpillars"]],

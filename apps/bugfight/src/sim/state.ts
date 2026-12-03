@@ -1009,6 +1009,8 @@ export type Aphid = EnemyBase & {
   state: "waiting" | "entering" | "floating";
   /** Its place in the row, from 0 at the left. */
   slot: number;
+  /** True if only the gas hurts it (see `AphidGroup`). */
+  gasOnly: boolean;
 };
 
 /** A flower of a lesson: Seven flies to it. */

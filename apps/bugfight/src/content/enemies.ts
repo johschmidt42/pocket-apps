@@ -223,6 +223,8 @@ export type AphidGroup = {
   top: number;
   /** The part of the width of the field that the row uses. Without it, `APHID.rowWidth`: a swarm is narrow. */
   width?: number;
+  /** True if only the gas hurts them: the step "spray" of a lesson. A stone glances off, with sparks. */
+  gasOnly?: boolean;
 };
 
 /**

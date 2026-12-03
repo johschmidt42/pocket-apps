@@ -25,6 +25,7 @@ export function addAphids(group: AphidGroup, enemies: Enemy[]): void {
       delayTicks: ticksOf(slot * APHID.entryGapSeconds),
       gasTicks: 0,
       slot,
+      gasOnly: group.gasOnly === true,
     });
   }
 }

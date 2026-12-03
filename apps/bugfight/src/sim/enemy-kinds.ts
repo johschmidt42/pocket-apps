@@ -668,6 +668,9 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     move: moveAphid,
     onDeath: aphidDied,
     harmless: () => true,
+    // In the step "spray" of a lesson, only the gas hurts it: a stone or a rocket glances off, with sparks.
+    damage: (aphid, _by, damage) => (aphid.gasOnly ? 0 : damage),
+    sparks: (aphid) => aphid.gasOnly,
     botWeapon: () => "own",
   },
 };
