@@ -3,6 +3,7 @@ import { createContext, useContext } from "react";
 import type { SceneName } from "../content/scenes.ts";
 import type { Fight } from "../content/rounds.ts";
 import type { LevelId, PartId } from "../content/campaign.ts";
+import type { LessonHint } from "../sim/lesson.ts";
 import type { BossChoice, EnemyChoice } from "../content/waves.ts";
 import type { SoundName } from "../content/sounds.ts";
 import type { WeaponName } from "../content/weapons.ts";
@@ -432,6 +433,7 @@ const ENGLISH = {
     spider: "Jumping Spider",
     scarab: "Scarab",
     ant: "Flying Ant",
+    aphid: "Aphid",
     carpenter: "Carpenter Ant",
     fireant: "Fire Ant",
     leafcutter: "Leafcutter Ant",
@@ -495,6 +497,8 @@ const ENGLISH = {
       "Three plates of armor. Without them it gets angry: its back glows red, and it thrusts three times.",
     chafer:
       "Its shining green shell is a mirror: the beam of the burning glass glances off it. Under it, watch out: it folds its wings and drops like a stone.",
+    aphid:
+      "A winged aphid: soft, green and scared. It does nothing. Ladybugs eat aphids: one stone, and it drops a grain of pollen.",
     guard:
       "A flying ant in armor: most of each hit glances off. It curls up into a ball, glints, and bounces through the field. As a ball nothing hurts it. Then it is dazed: shoot it now.",
     bombardier: "Turns its back to Seven and shoots a fan of three hot drops, with a bang.",
@@ -629,6 +633,21 @@ const ENGLISH = {
   bossLevel: "Boss fight",
   /** The bar at the top of a level of the campaign: the way to the goal, for a screen reader. */
   levelProgress: "Way to the goal",
+  /** The hints of the steps of a lesson of the tutorial, and the key under each hint. */
+  lessonHints: {
+    fly: "Fly to the glowing flowers",
+    shoot: "Shoot the aphids",
+    collect: "Collect the pollen",
+    empty: "Fire until your drum is empty",
+    refill: "It refills by itself",
+  } satisfies Record<LessonHint, string>,
+  lessonKeys: {
+    fly: "Mouse or WASD",
+    shoot: "Left mouse button or Space",
+    collect: "Fly over it",
+    empty: "Left mouse button or Space",
+    refill: "Wait a moment",
+  } satisfies Record<LessonHint, string>,
   /** The lines under the jar of pollen after a won level (the bonus and the pollen of Seven), for a screen reader. */
   pollenSummary: "Your pollen",
   /** The jar of pollen after a won level, for a screen reader. */
@@ -1073,6 +1092,7 @@ const GERMAN: Texts = {
     spider: "Springspinne",
     scarab: "Skarabäus",
     ant: "Flugameise",
+    aphid: "Blattlaus",
     carpenter: "Rossameise",
     fireant: "Feuerameise",
     leafcutter: "Blattschneiderameise",
@@ -1136,6 +1156,8 @@ const GERMAN: Texts = {
       "Drei Panzerplatten. Ohne sie wird er wütend: sein Rücken glüht rot, und er stößt dreimal zu.",
     chafer:
       "Sein glänzender grüner Panzer ist ein Spiegel: Der Strahl des Brennglases prallt ab. Pass auf, wenn du unter ihm bist: Er klappt die Flügel zu und fällt wie ein Stein.",
+    aphid:
+      "Eine geflügelte Blattlaus: weich, grün und ängstlich. Sie tut nichts. Marienkäfer fressen Blattläuse: ein Kern, und sie lässt ein Pollenkorn fallen.",
     guard:
       "Eine Flugameise mit Panzer: Die meisten Treffer prallen ab. Sie rollt sich zur Kugel ein, blitzt auf und prallt durch das Feld. Als Kugel ist sie unverwundbar. Danach ist sie benommen: Jetzt schieß.",
     bombardier:
@@ -1264,6 +1286,20 @@ const GERMAN: Texts = {
   bossLevel: "Bosskampf",
   levelProgress: "Weg zum Ziel",
   pollenSummary: "Deine Pollen",
+  lessonHints: {
+    fly: "Flieg zu den leuchtenden Blüten",
+    shoot: "Schieß die Blattläuse ab",
+    collect: "Sammle die Pollen ein",
+    empty: "Schieß, bis deine Trommel leer ist",
+    refill: "Sie füllt sich von selbst",
+  },
+  lessonKeys: {
+    fly: "Maus oder WASD",
+    shoot: "Linke Maustaste oder Leertaste",
+    collect: "Flieg drüber",
+    empty: "Linke Maustaste oder Leertaste",
+    refill: "Warte kurz",
+  },
   pollenJar: (pollen, dropped) => `Pollen gesammelt: ${String(pollen)} von ${String(dropped)}`,
   levels: "Level",
   levelLabel: (number, name, cleared) =>

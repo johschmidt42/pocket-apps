@@ -30,7 +30,8 @@ export function addAnts(block: AntGroup, enemies: Enemy[]): void {
 
 /** Moves one ant for one tick. An ant in the formation can start to spit. */
 export function moveAnt(state: GameState, ant: Ant, block: AntGroup, events: SimEvent[]): void {
-  moveInBlock(state, ant, block, ANT.spit.everySeconds, events);
+  // Calm ants (the first lesson of the tutorial) never spit.
+  moveInBlock(state, ant, block, block.calm === true ? Infinity : ANT.spit.everySeconds, events);
 }
 
 /**

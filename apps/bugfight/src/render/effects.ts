@@ -169,6 +169,16 @@ const PLAYER_BITS: Burst = {
   seconds: 0.5,
   fall: 300,
 };
+/** A flower of a lesson bursts into its petals: white and pink, they flutter down slowly. */
+const PETALS: Burst = {
+  count: 18,
+  colors: [new Color("#fffaf0"), new Color("#ffd6e8"), new Color("#ffe8f2")],
+  slowest: 120,
+  fastest: 380,
+  size: 7,
+  seconds: 1,
+  fall: 260,
+};
 /** Golden sparks where Seven collects pollen. */
 const LOOT_SPARKS: Burst = {
   count: 6,
@@ -733,6 +743,10 @@ export function createEffects(seed: number): Effects {
             // The full lens hisses: a puff of steam comes off the hot glass.
             particles.burst(player.x, player.y + MUZZLE_Y, { ...STEAM, count: 14, fastest: 200 });
             break;
+          case "flower-reached":
+            particles.burst(event.x, event.y, PETALS);
+            particles.burst(event.x, event.y, { ...LOOT_SPARKS, count: 14, fastest: 420 });
+            break;
           // The flare of the fireflies shows the volley: no particles, so the player sees the drops. The other events
           // have no effect. The spit, the dive and the fall are for the sound: the picture shows them already.
           case "firefly-volley":
@@ -742,6 +756,7 @@ export function createEffects(seed: number): Effects {
           case "special-empty":
           case "wave-done":
           case "wave-cleared":
+          case "lesson-step":
           case "enemy-spit":
           case "enemy-dive":
           case "carriers-down":

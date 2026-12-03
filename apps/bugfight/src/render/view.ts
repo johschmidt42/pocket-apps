@@ -31,6 +31,7 @@ import { createBladesView } from "./blades-view.ts";
 import { createLeavesView } from "./leaves-view.ts";
 import { createShellsView } from "./shells-view.ts";
 import { createLanternsView } from "./lanterns-view.ts";
+import { createLessonView } from "./lesson-view.ts";
 import { createWebView } from "./web-view.ts";
 
 /** What the picture needs for one update, in addition to the state of the sim. */
@@ -113,6 +114,7 @@ const SCENE_ORDER = [
   "webs",
   "threads",
   "blades",
+  "lesson",
   "enemies",
   "leaves",
   "lanterns",
@@ -156,6 +158,7 @@ const UPDATE_ORDER = allLayers([
   "webs",
   "threads",
   "blades",
+  "lesson",
   "enemies",
   "leaves",
   "lanterns",
@@ -193,6 +196,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const blades = createBladesView();
   const enemies = createEnemiesView();
   const lanterns = createLanternsView();
+  const lesson = createLessonView();
   const leaves = createLeavesView();
   const shells = createShellsView();
   const drops = createDropsView();
@@ -321,6 +325,14 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: null,
       dispose: leaves.dispose,
+    },
+    lesson: {
+      object: lesson.object,
+      update: (state, moment) => {
+        lesson.update(state, moment.seconds);
+      },
+      reset: lesson.reset,
+      dispose: lesson.dispose,
     },
     lanterns: {
       object: lanterns.object,

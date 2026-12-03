@@ -17,6 +17,7 @@ import {
 } from "./guards.ts";
 import type { GroupOf } from "../content/waves.ts";
 import { addAnts, moveAnt } from "./ants.ts";
+import { addAphids, aphidDied, moveAphid } from "./aphids.ts";
 import { addFireAnts, alarmNeighbors, moveFireAnt } from "./fireants.ts";
 import { addLeafcutters, moveLeafcutter } from "./leafcutters.ts";
 import { addCarpenters, isDiving, moveCarpenter, wakeCarpenter } from "./carpenters.ts";
@@ -658,6 +659,15 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     fuseOver: isBearerGone,
     // The bot aims at the queen, not at her carriers: their armor would take its stones. It hits them on the way.
     botIgnores: () => true,
+    botWeapon: () => "own",
+  },
+  // The aphids of the first lesson (see `aphids.ts`): they do nothing, and their bodies do not hurt Seven.
+  aphid: {
+    ...PLAIN,
+    add: addAphids,
+    move: moveAphid,
+    onDeath: aphidDied,
+    harmless: () => true,
     botWeapon: () => "own",
   },
 };

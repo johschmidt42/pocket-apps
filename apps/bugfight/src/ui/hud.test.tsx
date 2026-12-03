@@ -21,6 +21,7 @@ const FULL: HudValues = {
   wave: { number: 1, count: 1, banner: false },
   boss: null,
   progress: null,
+  lesson: null,
 };
 
 /** The drum of the "Kernspucker" with this number of stones. */

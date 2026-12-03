@@ -1,0 +1,110 @@
+import type { LessonStep } from "../content/campaign.ts";
+import { createEnemies } from "./enemies.ts";
+import { ticksOf } from "./enemy-helpers.ts";
+import { firstAttacks } from "./enemy-kinds.ts";
+import type { SimEvent } from "./events.ts";
+import { PLAYER_HIT_RADIUS, type GameState, type LessonState } from "./state.ts";
+
+// A lesson of the tutorial (see "The lesson" in CAMPAIGN.md): steps one after the other. Each step shows a hint and
+// waits until Seven does what it asks. After the last step, the waves of the level come, as in a level with waves.
+
+/** A flower is this big: Seven reaches it when his hit area touches it. */
+export const FLOWER_RADIUS = 34;
+
+/** After the last step, the first wave comes after this time. */
+const LESSON_BREAK_SECONDS = 1.5;
+
+/** The hint that the player sees now: the kind of the step, and "refill" while the empty magazine fills again. */
+export type LessonHint = LessonStep["kind"] | "refill";
+
+/** Starts a lesson with its first step. The game calls it for a new game of a lesson. */
+export function startLesson(state: GameState, steps: LessonStep[]): void {
+  state.lesson = { steps, step: 0, flowers: [], emptied: false };
+  startStep(state, state.lesson);
+}
+
+/** True after the last step of the lesson: then its waves come. */
+export function isLessonOver(lesson: LessonState): boolean {
+  return lesson.step >= lesson.steps.length;
+}
+
+/** The hint of the step now, or null without a lesson or after its last step. */
+export function lessonHint(state: GameState): LessonHint | null {
+  const { lesson } = state;
+  if (lesson === null) return null;
+  const step = lesson.steps[lesson.step];
+  if (step === undefined) return null;
+  return step.kind === "empty" && lesson.emptied ? "refill" : step.kind;
+}
+
+/** The part of the steps that are done, from 0 to 1. */
+export function lessonPart(lesson: LessonState): number {
+  return Math.min(lesson.step / lesson.steps.length, 1);
+}
+
+/** A step starts: its flowers grow, its enemies come. */
+function startStep(state: GameState, lesson: LessonState): void {
+  const step = lesson.steps[lesson.step];
+  lesson.emptied = false;
+  lesson.flowers = [];
+  if (step === undefined) return;
+  switch (step.kind) {
+    case "fly":
+      lesson.flowers = step.flowers.map((flower, index) => ({ id: index + 1, ...flower }));
+      return;
+    case "shoot":
+      state.wave = step.wave;
+      state.enemies = createEnemies(step.wave, state.nextId);
+      state.nextId += state.enemies.length;
+      state.attacks = firstAttacks();
+      return;
+    case "collect":
+    case "empty":
+      return;
+  }
+}
+
+/** The next step. After the last one, the pause before the first wave of the level starts. */
+function nextStep(state: GameState, lesson: LessonState, events: SimEvent[]): void {
+  lesson.step += 1;
+  events.push({ type: "lesson-step" });
+  if (isLessonOver(lesson)) {
+    lesson.flowers = [];
+    state.round.breakTicks = ticksOf(LESSON_BREAK_SECONDS);
+    return;
+  }
+  startStep(state, lesson);
+}
+
+/** True if the step is done now. */
+function isStepDone(state: GameState, lesson: LessonState, step: LessonStep): boolean {
+  switch (step.kind) {
+    case "fly":
+      return lesson.flowers.length === 0;
+    case "shoot":
+      return state.enemies.length === 0;
+    case "collect":
+      return !state.loot.some((piece) => piece.kind === "pollen");
+    case "empty": {
+      // First the magazine of the primary weapon is empty (locked), then it fills again.
+      const { locked } = state.player.gauges[state.player.primary];
+      if (locked) lesson.emptied = true;
+      return lesson.emptied && !locked;
+    }
+  }
+}
+
+/** The lesson in one tick: Seven reaches the flowers, and a done step gives the next one. */
+export function moveLesson(state: GameState, events: SimEvent[]): void {
+  const { lesson, player } = state;
+  if (lesson === null || state.over !== null) return;
+  const step = lesson.steps[lesson.step];
+  if (step === undefined) return;
+  lesson.flowers = lesson.flowers.filter((flower) => {
+    const reached =
+      Math.hypot(flower.x - player.x, flower.y - player.y) < FLOWER_RADIUS + PLAYER_HIT_RADIUS;
+    if (reached) events.push({ type: "flower-reached", x: flower.x, y: flower.y });
+    return !reached;
+  });
+  if (isStepDone(state, lesson, step)) nextStep(state, lesson, events);
+}

@@ -11,6 +11,7 @@ import { EndScreen } from "./end-screen.tsx";
 import { FullscreenButton } from "./fullscreen-button.tsx";
 import { Hud } from "./hud.tsx";
 import { FiguresScreen } from "./figures-screen.tsx";
+import { LessonHint } from "./lesson-hint.tsx";
 import { LevelProgress } from "./level-progress.tsx";
 import { LevelToast } from "./level-toast.tsx";
 import { PauseScreen } from "./pause-screen.tsx";
@@ -102,6 +103,10 @@ export function Overlay({
       {inGame && <Score score={info.hud.score} />}
       {/* The waves are inside a level of the campaign: it shows the way to the goal. */}
       {inGame && info.mode === "free" && <WaveBanner wave={info.hud.wave} />}
+      {info.screen === "playing" && info.hud.lesson !== null && (
+        // A new key pops the new hint in.
+        <LessonHint key={info.hud.lesson} hint={info.hud.lesson} />
+      )}
       {(info.screen === "playing" || info.screen === "paused") && info.hud.progress !== null && (
         <LevelProgress progress={info.hud.progress} color={info.sevenColor} />
       )}

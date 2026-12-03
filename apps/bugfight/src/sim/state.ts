@@ -1,3 +1,4 @@
+import type { LessonStep } from "../content/campaign.ts";
 import { PLAYER } from "../content/tuning.ts";
 import {
   DANDELION,
@@ -997,6 +998,35 @@ export type Web = {
   cells: WebCell[];
 };
 
+/** An aphid: the target of the first lesson of the tutorial. See `APHID` in `content/enemies.ts` and `sim/aphids.ts`. */
+export type Aphid = EnemyBase & {
+  kind: "aphid";
+  /**
+   * - "waiting": over the field, before its start.
+   * - "entering": on the way from the top edge to its place in the row.
+   * - "floating": at its place.
+   */
+  state: "waiting" | "entering" | "floating";
+  /** Its place in the row, from 0 at the left. */
+  slot: number;
+};
+
+/** A flower of a lesson: Seven flies to it. */
+export type LessonFlower = { id: number; x: number; y: number };
+
+/**
+ * A lesson of the tutorial (see `sim/lesson.ts`).
+ * - `steps`: its steps, and `step`: the number of the step now, from 0. After the last step, its waves come.
+ * - `flowers`: the flowers of the step "fly" that Seven has not reached yet.
+ * - `emptied`: in the step "empty", true after the magazine was empty. Then it waits until the magazine is full.
+ */
+export type LessonState = {
+  steps: LessonStep[];
+  step: number;
+  flowers: LessonFlower[];
+  emptied: boolean;
+};
+
 /** One enemy of the wave. */
 export type Enemy =
   | Ant
@@ -1028,7 +1058,8 @@ export type Enemy =
   | BigCaterpillar
   | AntQueen
   | Soldier
-  | Bearer;
+  | Bearer
+  | Aphid;
 
 /**
  * The next attack of each kind of enemy that attacks in turns. Each one counts down `ticks` to the next attack. The file
@@ -1129,6 +1160,8 @@ export type GameState = {
    * that Seven collected.
    */
   dropped: number;
+  /** The lesson of a level of the tutorial (`sim/lesson.ts`): its steps, before its waves. Null without a lesson. */
+  lesson: LessonState | null;
   /** The number of dead enemies since the last weapon capsule. */
   sinceCapsule: number;
   /** The next attack of each kind of enemy that attacks in turns. */
@@ -1230,6 +1263,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
     loot: [],
     score: 0,
     dropped: 0,
+    lesson: null,
     sinceCapsule: 0,
     attacks: firstAttacks(),
     stinkBombs: [],

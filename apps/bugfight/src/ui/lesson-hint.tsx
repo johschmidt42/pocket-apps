@@ -1,0 +1,51 @@
+import { cn } from "@pocket-apps/ui/lib/utils";
+import { Hourglass, Move } from "lucide-react";
+import type { ReactNode } from "react";
+import type { LessonHint as Hint } from "../sim/lesson.ts";
+import { ACTION_FONT } from "./action-font.ts";
+import { MouseButton } from "./mouse-button.tsx";
+import { useTexts } from "./texts.ts";
+
+/** A grain of pollen, as on the score. */
+const POLLEN = (
+  <svg viewBox="0 0 100 100" aria-hidden="true" className="h-[2cqw] shrink-0">
+    <circle cx="50" cy="50" r="42" fill="#ffcf3a" stroke="#1a0d10" strokeWidth="8" />
+    <circle cx="36" cy="36" r="12" fill="#fff6c4" />
+  </svg>
+);
+
+/** The picture of the key of each hint. */
+const KEYS: Record<Hint, ReactNode> = {
+  fly: <Move aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
+  shoot: <MouseButton side="left" />,
+  collect: POLLEN,
+  empty: <MouseButton side="left" />,
+  refill: <Hourglass aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
+};
+
+/**
+ * The hint of the step of a lesson of the tutorial (see `sim/lesson.ts`), at the top of the field under the way to the
+ * goal: what Seven must do, in big letters, and its key under it. A new hint pops in.
+ */
+export function LessonHint({ hint }: { hint: Hint }) {
+  const texts = useTexts();
+  return (
+    <div
+      role="status"
+      className="pointer-events-none absolute top-[10%] left-1/2 flex -translate-x-1/2 animate-in flex-col items-center gap-[0.6cqw] duration-300 zoom-in-90 fade-in"
+    >
+      <p
+        className={cn(
+          ACTION_FONT,
+          "-skew-x-6 text-center text-[2.6cqw] leading-none whitespace-nowrap text-[#ffd83a] italic [text-shadow:0_2px_8px_rgb(0_0_0/0.85)]",
+        )}
+      >
+        {texts.lessonHints[hint]}
+      </p>
+      <p className="flex items-center gap-[0.6cqw] rounded-[0.8cqw] bg-[rgb(8_14_10/0.62)] px-[1cqw] py-[0.4cqw] text-[1.3cqw] font-bold text-[#f4f7ee]">
+        {KEYS[hint]}
+        {texts.lessonKeys[hint]}
+      </p>
+    </div>
+  );
+}

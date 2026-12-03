@@ -59,6 +59,7 @@ import { burstTypeOf, type SimEvent } from "../sim/events.ts";
 import { TICK_SECONDS } from "../sim/field.ts";
 import { NO_INPUT } from "../sim/input.ts";
 import { random } from "../sim/random.ts";
+import { lessonHint, startLesson, type LessonHint } from "../sim/lesson.ts";
 import { roundProgress, waveBanner, type WaveBanner } from "../sim/round.ts";
 import { refillCharges } from "../sim/specials.ts";
 import { createState, type Player } from "../sim/state.ts";
@@ -156,6 +157,8 @@ export type Hud = {
    * fight (the boss has its bar).
    */
   progress: number | null;
+  /** The hint of the step of a lesson of the tutorial now (see `sim/lesson.ts`). Null without a lesson. */
+  lesson: LessonHint | null;
 };
 
 /**
@@ -437,12 +440,15 @@ export function createGame(
    * looks new. A level of the campaign has the normal toughness and pollen, and no weapon capsules.
    */
   const stateOfGame = () => {
-    const [first = {}, ...next] = wavesOfGame().map((wave, index) =>
+    const patterned = wavesOfGame().map((wave, index) =>
       withPattern(withRows(wave, options.rows), {
         ...BLOCK_PATTERNS[(games - 1 + index) % BLOCK_PATTERNS.length],
         ...options.pattern,
       }),
     );
+    // A lesson starts with its steps in an empty field: its waves come after them.
+    const lesson = mode === "campaign" && level?.kind === "lesson" ? level.steps : null;
+    const [first = {}, ...next] = lesson === null ? patterned : [{}, ...patterned];
     const rules =
       mode === "campaign"
         ? { toughness: 1, pollen: 1, upgrades: 0 }
@@ -457,6 +463,7 @@ export function createGame(
     created.player.weapon = startWeapon();
     created.player.special = weapons.special;
     created.player.onlyPrimary = mode === "campaign" && level !== null && onlyPrimaryIn(level);
+    if (lesson !== null) startLesson(created, lesson);
     // With only the primary weapon, the gas of the address option does not count either.
     if (created.player.onlyPrimary) created.player.weapon = weapons.primary;
     return created;
@@ -510,7 +517,8 @@ export function createGame(
     emptyPresses,
     wave: waveBanner(state),
     boss: bossBar(state),
-    progress: mode === "campaign" && level?.kind === "waves" ? bestProgress : null,
+    progress: mode === "campaign" && level?.kind !== "boss" ? bestProgress : null,
+    lesson: mode === "campaign" ? lessonHint(state) : null,
   });
   const readInfo = (): GameInfo => ({
     screen,

@@ -1,3 +1,4 @@
+import { moveLesson } from "./lesson.ts";
 import { nextWeapon } from "../content/weapons.ts";
 import { moveDrops, moveEnemies } from "./enemies.ts";
 import { moveLeaves } from "./leafcutters.ts";
@@ -54,6 +55,7 @@ export function step(state: GameState, input: Input): SimEvent[] {
   // A rocket can kill a caterpillar: its burst comes in the same tick.
   specialHits(state, events);
   blastHits(state, events);
+  moveLesson(state, events);
   checkWon(state, events);
   nextWave(state);
   moveLoot(state, events);

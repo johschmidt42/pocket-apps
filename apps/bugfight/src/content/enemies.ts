@@ -34,6 +34,7 @@ export const ENEMY_KINDS = [
   "antqueen",
   "soldier",
   "bearer",
+  "aphid",
 ] as const;
 
 /** The name of a kind of enemy. */
@@ -80,6 +81,8 @@ export type AntGroup = {
   entry: BlockEntry;
   /** The block comes in this many flights, one after the other: each flight is some rows. */
   flights: number;
+  /** True if the ants do not spit: the first lesson of the tutorial. Only the flying ant uses it. */
+  calm?: boolean;
 };
 
 /** The flying ant. It spits drops of formic acid. All times are in seconds. */
@@ -211,6 +214,31 @@ export const CHAFER = {
   gravity: 1500,
   /** The way from the top edge back to its place. */
   returnSeconds: 1.3,
+};
+
+/** The aphids of a lesson of the tutorial. They float in a loose row, as the guard ants do. */
+export type AphidGroup = {
+  count: number;
+  /** The height of the row. */
+  top: number;
+};
+
+/**
+ * The aphid ("Blattlaus"): the target of the first lesson of the tutorial (ladybugs eat aphids). It does not attack,
+ * and its body does not hurt Seven. One cherry stone kills it, and it always drops a grain of pollen. All lengths are
+ * in field units, all times in seconds.
+ */
+export const APHID = {
+  radius: 16,
+  hitPoints: 6,
+  /** The part of the width of the field that the row uses. */
+  rowWidth: 0.7,
+  /** It floats in its place: this far to the sides and up and down, each one in its own rhythm. */
+  floatX: 18,
+  floatY: 10,
+  /** It flies in from the top edge to its place in this time. The aphids start one after the other. */
+  entrySeconds: 1.2,
+  entryGapSeconds: 0.15,
 };
 
 /** The guard ants of a wave. They float in a loose row near the top of the field, as the rose chafers do. */
@@ -1571,6 +1599,7 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   antqueen: ANT_QUEEN,
   soldier: SOLDIER,
   bearer: BEARER,
+  aphid: APHID,
 };
 
 /** The size and the hit points of a kind of enemy. */

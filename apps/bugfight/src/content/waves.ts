@@ -10,6 +10,7 @@ import type {
   CaterpillarGroup,
   ChaferGroup,
   GuardGroup,
+  AphidGroup,
   EarwigGroup,
   EnemyKindName,
   FireflyGroup,
@@ -67,6 +68,8 @@ export type Wave = {
   antQueen?: AntQueenGroup;
   soldiers?: SoldierGroup;
   bearers?: BearerGroup;
+  /** The aphids: only in a lesson of the tutorial (see `content/campaign.ts`). */
+  aphids?: AphidGroup;
 };
 
 /** The group of a wave that each kind of enemy reads. The nests and the wasps share one group. */
@@ -101,6 +104,7 @@ export const GROUP_OF = {
   antqueen: "antQueen",
   soldier: "soldiers",
   bearer: "bearers",
+  aphid: "aphids",
 } as const satisfies Record<EnemyKindName, keyof Wave>;
 
 /** The type of the group of a kind of enemy. */

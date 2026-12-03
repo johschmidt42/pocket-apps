@@ -1,3 +1,4 @@
+import { aphid } from "../models/aphid.ts";
 import { Color } from "three";
 import { NEST, type EnemyKindName } from "../content/enemies.ts";
 import { ant } from "../models/ant.ts";
@@ -804,6 +805,21 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     },
     // The back carriers fly behind her cap, the front carriers in front of it.
     depth: (carrier) => slotOf(carrier.slot).depth,
+  },
+  aphid: {
+    figure: aphid,
+    motion: byState({ waiting: "hover", entering: "hover", floating: "hover" }),
+    attackMotions: [],
+    input: null,
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    // Soft green bits.
+    splinters: {
+      ...SPLINTERS,
+      count: 10,
+      colors: [new Color("#9ad45a"), new Color("#c9ec8f"), new Color("#6fae3a")],
+    },
   },
 };
 

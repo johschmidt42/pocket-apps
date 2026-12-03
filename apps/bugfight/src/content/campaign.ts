@@ -20,15 +20,39 @@ export const PART_IDS = ["tutorial"] as const;
 export type PartId = (typeof PART_IDS)[number];
 
 /**
+ * One step of a lesson (`sim/lesson.ts`). It shows a hint and waits until Seven does what it asks:
+ * - "fly": Seven flies to each of its flowers (places in the field).
+ * - "shoot": its enemies come (for example aphids), and Seven shoots them all.
+ * - "collect": Seven collects all pollen in the field.
+ * - "empty": Seven fires until the magazine of his primary weapon is empty, and waits until it is full again.
+ */
+export type LessonStep =
+  | { kind: "fly"; flowers: { x: number; y: number }[] }
+  | { kind: "shoot"; wave: Wave }
+  | { kind: "collect" }
+  | { kind: "empty" };
+
+/**
  * One level of the campaign. Each kind of level has its fields:
  * - "waves": waves of enemies, one after the other. Each wave is a list of choices of the enemies, as on the setup
  *   screen. `amount` makes the waves smaller or larger (1 is the normal number of enemies). With `onlyPrimary`, Seven
  *   has only his primary weapon: no gas and no special weapon (the first level of the tutorial).
+ * - "lesson": a level with waves that teaches the controls: first its `steps`, then its waves. With `calm`, its ants
+ *   do not spit.
  * - "boss": a boss fight.
- * The lesson, the hazard level and the encounter come later (see CAMPAIGN.md).
+ * The hazard level and the encounter come later (see CAMPAIGN.md).
  */
 export type CampaignLevel =
   | { id: LevelId; kind: "waves"; waves: EnemyChoice[][]; amount: number; onlyPrimary: boolean }
+  | {
+      id: LevelId;
+      kind: "lesson";
+      steps: LessonStep[];
+      waves: EnemyChoice[][];
+      amount: number;
+      onlyPrimary: boolean;
+      calm: boolean;
+    }
   | { id: LevelId; kind: "boss"; boss: BossChoice };
 
 /** A part of the campaign: its location and its levels. */
@@ -39,8 +63,28 @@ export const CAMPAIGN: CampaignPart[] = [
     id: "tutorial",
     scene: "garden",
     levels: [
-      // Later a lesson: it teaches the flight, the "Kernspucker", its drum and the pollen.
-      { id: "first-wings", kind: "waves", waves: [["ants"]], amount: 0.5, onlyPrimary: true },
+      // The first lesson: the flight, the "Kernspucker", its drum and the pollen. Then a small block of calm ants.
+      {
+        id: "first-wings",
+        kind: "lesson",
+        steps: [
+          {
+            kind: "fly",
+            flowers: [
+              { x: -480, y: -120 },
+              { x: 0, y: 120 },
+              { x: 480, y: -120 },
+            ],
+          },
+          { kind: "shoot", wave: { aphids: { count: 6, top: 230 } } },
+          { kind: "collect" },
+          { kind: "empty" },
+        ],
+        waves: [["ants"]],
+        amount: 0.5,
+        onlyPrimary: true,
+        calm: true,
+      },
       // Later a lesson: it teaches the gas, the special weapon and the drops.
       {
         id: "toolbox",
@@ -113,7 +157,12 @@ export function progressAfterWin(
 
 /** True if Seven has only his primary weapon in the level: no gas and no special weapon. */
 export function onlyPrimaryIn(level: CampaignLevel): boolean {
-  return level.kind === "waves" && level.onlyPrimary;
+  return level.kind !== "boss" && level.onlyPrimary;
+}
+
+/** A wave whose flying ants do not spit. */
+function calmed(wave: Wave): Wave {
+  return wave.ants === undefined ? wave : { ...wave, ants: { ...wave.ants, calm: true } };
 }
 
 /** The waves of a level, in their order: the waves of its choices of the enemies, or its boss. */
@@ -121,6 +170,10 @@ export function wavesOfLevel(level: CampaignLevel): Wave[] {
   switch (level.kind) {
     case "waves":
       return level.waves.map((choices) => waveOfChoices(choices, level.amount));
+    case "lesson": {
+      const waves = level.waves.map((choices) => waveOfChoices(choices, level.amount));
+      return level.calm ? waves.map(calmed) : waves;
+    }
     case "boss":
       return [BOSS_WAVES[level.boss]];
   }

@@ -285,6 +285,8 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     antQueen: wave.antQueen,
     soldiers: wave.soldiers,
     bearers: wave.bearers,
+    // The aphids come only in a lesson: the amount does not change them.
+    aphids: wave.aphids,
   };
   return withoutEmpty(scaledWave);
 }

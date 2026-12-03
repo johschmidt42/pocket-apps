@@ -1147,6 +1147,14 @@ The guard ant (`guard`) is the armored carrier of the queen of the ants (see her
 - **Dazed:** after its roll it uncurls where it is and wobbles (1.3 seconds). Its armor is open: a hit does its full damage, and its body does not hurt Seven. Then it flies back to its place (1.2 seconds); on this way too its body does not hurt Seven. Thus a guard that is dazed on top of Seven does not hurt him when it flies away.
 - **The bot** does not aim at a ball, and keeps away from it (its radius and 140 units).
 
+### The aphid (built in version 33.0)
+
+The aphid (`aphid`, "Blattlaus") is the target of the first lesson of the tutorial (see "The lesson" in CAMPAIGN.md): ladybugs eat aphids. It is no choice of the setup. The numbers are in `APHID` in `src/content/enemies.ts`, the logic in `src/sim/aphids.ts`, the figure in `src/models/aphid.ts`.
+
+- **The look:** a winged aphid (the winged form exists in nature, so the rule "who does not fly needs a carrier" holds): a round, soft green back part with a pale belly, two small tubes at its back end, long thin feelers, clear wings, and big worried eyes. It is prey, not an enemy that attacks. The gallery shows it ("Aphid", "Blattlaus").
+- **The play:** the aphids fly in from the top edge and float in a loose row, as the guard ants. They do nothing: no attack, and their bodies do not hurt Seven. One cherry stone kills one (6 hit points). Each one always drops one grain of pollen, so that the next step of the lesson ("Collect the pollen") has pollen.
+- **Calm ants:** a block of flying ants can be calm (`calm` in `AntGroup`): then its ants never spit. The first lesson ends with a small block of calm ants.
+
 ### The peacock caterpillar (built in version 19.0)
 
 The second round of variants (the user's choice, in this order): the peacock caterpillar, the malaria mosquito and the wasp spider.

@@ -763,6 +763,9 @@ describe("the campaign", () => {
     expect(game.info().hud.onlyPrimary).toBe(true);
     // The bar at the top shows the way to the goal, not the waves.
     expect(game.info().hud.progress).toBe(0);
+    // The first level is a lesson: its first step asks Seven to fly to the flowers.
+    expect(state().lesson?.flowers).toHaveLength(3);
+    expect(game.info().hud.lesson).toBe("fly");
   });
 
   it("counts a won level, with its pollen and the bonus for no damage, and the map shows the next level", async () => {

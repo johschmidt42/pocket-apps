@@ -1,3 +1,4 @@
+import { lessonHint } from "./lesson.ts";
 import { bodyOf, MORTAR, STINK } from "../content/enemies.ts";
 import { CHESTNUT_ROCKET, type WeaponName } from "../content/weapons.ts";
 import { isArmored } from "./earwigs.ts";
@@ -219,6 +220,14 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
       wantY = player.y;
     }
 
+    // A lesson of the tutorial: the bot flies to its flowers and to its pollen, and fires until the magazine is empty.
+    const goal = lessonGoal(state);
+    if (goal !== null) {
+      wantX = goal.x;
+      wantY = goal.y;
+    }
+    const emptying = lessonHint(state) === "empty";
+
     const away = awayFromStink(state, wantX, wantY);
     wantX = away.x;
     wantY = away.y;
@@ -231,11 +240,33 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     return {
       moveX: dx * part,
       moveY: dy * part,
-      fire: aimed && !resting,
+      fire: (aimed && !resting) || emptying,
       weapon: weapon === player.weapon ? null : weapon === "spray" ? "spray" : "primary",
       special: rocket,
     };
   };
+}
+
+/** The place that the bot wants in a lesson: the nearest flower, or the nearest pollen. Else null. */
+function lessonGoal(state: GameState): { x: number; y: number } | null {
+  const { player } = state;
+  const hint = lessonHint(state);
+  const places =
+    hint === "fly"
+      ? (state.lesson?.flowers ?? [])
+      : hint === "collect"
+        ? state.loot.filter((piece) => piece.kind === "pollen")
+        : [];
+  let nearest: { x: number; y: number } | null = null;
+  for (const place of places) {
+    if (
+      nearest === null ||
+      Math.hypot(place.x - player.x, place.y - player.y) <
+        Math.hypot(nearest.x - player.x, nearest.y - player.y)
+    )
+      nearest = place;
+  }
+  return nearest;
 }
 
 /**

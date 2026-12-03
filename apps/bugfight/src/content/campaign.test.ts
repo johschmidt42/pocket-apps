@@ -40,6 +40,18 @@ describe("the campaign", () => {
     expect(onlyPrimaryIn(levelOf("mini-boss"))).toBe(false);
   });
 
+  it("starts with the lesson First Wings: fly, shoot aphids, collect, empty the drum, then calm ants", () => {
+    const lesson = levelOf("first-wings");
+    expect(lesson.kind).toBe("lesson");
+    if (lesson.kind !== "lesson") return;
+    expect(lesson.steps.map((step) => step.kind)).toEqual(["fly", "shoot", "collect", "empty"]);
+    const [wave] = wavesOfLevel(lesson);
+    expect(wave?.ants?.calm).toBe(true);
+    // A lesson whose ants spit keeps them as they are.
+    const [spitting] = wavesOfLevel({ ...lesson, calm: false });
+    expect(spitting?.ants?.calm).toBeUndefined();
+  });
+
   it("has each id one time", () => {
     expect(new Set(LEVEL_IDS).size).toBe(LEVEL_IDS.length);
   });
