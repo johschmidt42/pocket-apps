@@ -1,11 +1,65 @@
 import { away, between, type Point, type Tone } from "./paint-shapes.ts";
+import { trailAlong, type Trail } from "./workers.ts";
 
 /**
- * The math of the painted greenhouse only: the joints of the boards of the path, the leaf of a tomato plant, a chili
- * pod, the cells of a seed tray, the drops on a pane of glass, and the colors of the clay pots and of the leaves. It
- * has no canvas calls.
+ * The math of the painted greenhouse only: the path of boards and its joints, the trails of the ants, the leaf of a
+ * tomato plant, a chili pod, the cells of a seed tray, the drops on a pane of glass, and the colors of the clay pots
+ * and of the leaves. It has no canvas calls.
  * All lengths are in field units. x goes to the right and y goes down, as on a canvas.
  */
+
+/** The floor, the benches and the plants repeat after this length. */
+export const GREENHOUSE_TILE = 1600;
+
+/** The path of boards in the middle of the floor. */
+export const PATH = { left: 500, right: 1100 };
+/** The width of the dark edge board at each side of the path. */
+export const EDGE = 18;
+/** The number of boards side by side in the path. */
+export const LANES = 5;
+
+/** The x of the dark gap between the board `index` and the board `index + 1` of the path, counted from the left. */
+export function boardGap(index: number): number {
+  const inner = { left: PATH.left + EDGE, right: PATH.right - EDGE };
+  return inner.left + ((index + 1) * (inner.right - inner.left)) / LANES;
+}
+
+/**
+ * The band in the middle of the path that no leaf of a tomato plant reaches. The leaves are nearer to the camera than
+ * the boards and move faster. The ants walk in front of the leaves: an ant out of this band would walk over a leaf.
+ */
+export const OPEN_BAND = { left: 680, right: 920 };
+
+/**
+ * The trails of the ants on the path. Each trail goes along a gap between two boards in `OPEN_BAND`. The ants come out
+ * of the gap at one end of their trail and walk on the edges of the two boards. At the other end, they go back into
+ * the gap.
+ */
+export function greenhouseTrails(random: () => number): Trail[] {
+  return [
+    { board: 1, from: 1500, to: 860 },
+    { board: 2, from: 640, to: 80 },
+  ].map(({ board, from, to }) =>
+    trailAlong(
+      [
+        { x: boardGap(board), y: from },
+        { x: boardGap(board), y: to },
+      ],
+      {
+        gap: 16,
+        ends: "holes",
+        speed: between(random, 13, 17),
+        opacity: 0.9,
+        spacing: { least: 18, most: 50 },
+        carriers: 0.3,
+        load: "grain",
+        carried: "out",
+        walker: "ant",
+        gait: null,
+      },
+    ),
+  );
+}
 
 /**
  * The colors of the clay pots: a warm terracotta, a little dusty. Many enemies are red brown (the flying ant is about

@@ -1,6 +1,6 @@
 import { FIELD } from "../sim/field.ts";
 import { away, between, FULL, type Point, type Tone } from "./paint-shapes.ts";
-import { evenLoop, smoothPath, wrap, type Trail } from "./workers.ts";
+import { wanderLoop, wrap, type Trail } from "./workers.ts";
 
 /**
  * The math of the painted cave only: the pools of daylight on the floor, the foot of the rock walls, the webs of the
@@ -243,27 +243,6 @@ export function caveWebs(random: () => number, tile: number, phase: WallPhase): 
  */
 export const SPIDER_TONE: Tone = { hue: 26, saturation: 20, lightness: 27 };
 export const SPIDER_SHINE: Tone = { hue: 32, saturation: 18, lightness: 50 };
-
-/**
- * A closed way that a spider wanders on: a soft loop through `corners` random places around `center`, each between
- * 0.4 and 1 times `reach` from it. The points are about 1 field unit apart.
- */
-export function wanderLoop(
-  random: () => number,
-  center: Point,
-  reach: number,
-  corners: number,
-): Point[] {
-  const start = random() * FULL;
-  const places = Array.from({ length: corners }, (_, index) =>
-    away(
-      center,
-      start + ((index + between(random, -0.3, 0.3)) / corners) * FULL,
-      reach * between(random, 0.4, 1),
-    ),
-  );
-  return evenLoop(smoothPath([...places, ...places.slice(0, 1)], 12), 1);
-}
 
 /**
  * The small spiders of the cave. Each one walks alone, on its own loop: most of them near the walls, some over the

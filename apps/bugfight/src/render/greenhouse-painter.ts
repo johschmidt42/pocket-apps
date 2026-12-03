@@ -1,9 +1,15 @@
 import { Color } from "three";
+import { cosmeticRandom } from "./cosmetic-random.ts";
 import {
   chiliPod,
+  EDGE,
+  greenhouseTrails,
+  GREENHOUSE_TILE,
+  LANES,
   leaflet,
   dropTrack,
   laneJoints,
+  PATH,
   LEAF_GREENS,
   paneDrops,
   RIPE_TONES,
@@ -48,6 +54,7 @@ import {
   wrapShifts,
 } from "./paint-shapes.ts";
 import { PLANTS_SPEED, type SceneArt } from "./scene-art.ts";
+import { workersOn, type Workers } from "./workers.ts";
 
 /**
  * The painter of the greenhouse: the camera looks down through the glass roof on a path of dark wet boards between
@@ -63,14 +70,8 @@ import { PLANTS_SPEED, type SceneArt } from "./scene-art.ts";
 const SHADE = hsl(150, 40, 3);
 /** The dark gaps between the boards, and the color under the gravel. */
 const GAP = hsl(160, 14, 6);
-/** The path of boards in the middle of the floor. */
-const PATH = { left: 500, right: 1100 };
 /** The beds of soil at the two sides of the path: their outer and their inner edge, as distances from the wall. */
 const BED = { outer: 300, inner: 500 };
-/** The width of the dark edge board at each side of the path. */
-const EDGE = 18;
-/** The number of boards side by side in the path. */
-const LANES = 5;
 
 /** The colors of the wet boards: an old gray wood with a little olive, dark and dull. */
 const PLANK_TONES: Tone[] = [
@@ -319,7 +320,7 @@ function paintBeds(sheet: Sheet, random: () => number): void {
  * because it is far from the camera.
  */
 function paintFloor(random: () => number): Painting {
-  const tile = 1600;
+  const tile = GREENHOUSE_TILE;
   const sheet = createSheet(1024, 1024, tile);
   const { context } = sheet;
   context.fillStyle = hsl(200, 7, 16);
@@ -402,8 +403,9 @@ function paintFloor(random: () => number): Painting {
       light.context.rect(-20, y, WIDTH + 40, 16);
     }
   });
-  context.drawImage(soften(light, 3), 0, 0, WIDTH, tile);
-  return { canvas: softGround(sheet, 0.7, GAP), tile };
+  const lit = soften(light, 3);
+  context.drawImage(lit, 0, 0, WIDTH, tile);
+  return { canvas: paintFloorThings(softGround(sheet, 0.7, GAP), random, lit), tile };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1132,16 +1134,16 @@ function paintBench(
   }
 }
 
-/** The things that stand on the gravel in the gaps between the benches, one after the other. */
-type GapThing = "frame" | "can" | "stack" | "chili";
-const GAP_THINGS: GapThing[] = ["frame", "can", "frame", "stack", "frame", "chili"];
+/** The things that stand on the gravel under the benches, one after the other. */
+type FloorThing = "frame" | "can" | "stack" | "chili";
+const FLOOR_THINGS: FloorThing[] = ["frame", "can", "frame", "stack", "frame", "chili"];
 
-/** Paints one thing in a gap between two benches, at the height `y`. */
-function paintGapThing(
+/** Paints one thing on the gravel at the wall, at the height `y`. */
+function paintFloorThing(
   low: Sheet,
   high: Sheet,
   random: () => number,
-  thing: GapThing,
+  thing: FloorThing,
   right: boolean,
   y: number,
 ): void {
@@ -1187,26 +1189,67 @@ function paintGapThing(
 }
 
 /**
- * The middle layer: the benches at the two walls with pots, chili plants, seedlings and seed trays on them, things in
- * the gaps between the benches (a cold frame with a lid of glass, a watering can, a stack of pots, a large chili
- * plant), and the row of tomato plants in each bed. It is the sharp layer. The middle of the field stays calm for the
- * fight. Each thing casts a soft shade to the bottom right.
+ * Paints the things that stand on the gravel at the walls (cold frames, watering cans, stacks of pots, large chili
+ * plants) over the soft floor, sharp, into a larger canvas. They stand on the floor: they move with it, and the benches
+ * pass over them. Else they slide over the gravel and seem to float. Each thing casts a soft shade to the bottom right.
+ * `light` is the sun and the shade of the roof bars of the floor: it falls on the things too.
+ */
+function paintFloorThings(
+  floor: HTMLCanvasElement,
+  random: () => number,
+  light: HTMLCanvasElement,
+): HTMLCanvasElement {
+  const tile = GREENHOUSE_TILE;
+  const low = createSheet(2048, 2048, tile);
+  const high = createSheet(2048, 2048, tile);
+  for (const right of [false, true]) {
+    const count = 6;
+    let index = Math.floor(random() * FLOOR_THINGS.length);
+    for (let place = 0; place < count; place++) {
+      const y = ((place + 0.5 + between(random, -0.2, 0.2)) * tile) / count;
+      paintFloorThing(
+        low,
+        high,
+        random,
+        FLOOR_THINGS[index % FLOOR_THINGS.length] ?? "frame",
+        right,
+        y,
+      );
+      index += 1;
+    }
+  }
+  low.context.globalCompositeOperation = "destination-over";
+  drawMoved(low, shadeOf(low, SHADE, 512, 1.5), { x: 6, y: 8 }, 0.55);
+  low.context.globalCompositeOperation = "source-over";
+  drawMoved(low, shadeOf(high, SHADE, 512, 2.5), { x: 12, y: 15 }, 0.6);
+  drawMoved(low, high.canvas, { x: 0, y: 0 }, 1);
+  // The sun and the shade of the bars of the roof fall on the things too: the same as on the floor.
+  low.context.globalCompositeOperation = "source-atop";
+  drawMoved(low, light, { x: 0, y: 0 }, 1);
+  low.context.globalCompositeOperation = "source-over";
+  const sheet = createSheet(2048, 2048, tile);
+  sheet.context.drawImage(floor, 0, 0, WIDTH, tile);
+  sheet.context.drawImage(low.canvas, 0, 0, WIDTH, tile);
+  return sheet.canvas;
+}
+
+/**
+ * The middle layer: the benches at the two walls with pots, chili plants, seedlings and seed trays on them, and the row
+ * of tomato plants in each bed. It is the sharp layer. The tops of the benches and of the plants are nearer to the
+ * camera than the floor: they move faster. The things on the gravel are in the layer of the floor. The middle of the
+ * field stays calm for the fight. Each thing casts a soft shade to the bottom right.
  */
 function paintBenches(random: () => number): Painting {
-  const tile = 1600;
+  const tile = GREENHOUSE_TILE;
   const low = createSheet(2048, 2048, tile);
   const high = createSheet(2048, 2048, tile);
   for (const right of [false, true]) {
     const inward = right ? Math.PI : 0;
     const joints = laneJoints(random, tile, 560, 820);
-    let index = Math.floor(random() * GAP_THINGS.length);
     joints.forEach((joint, at) => {
       const next = joints[at + 1] ?? (joints[0] ?? 0) + tile;
       const gap = between(random, 170, 210);
       paintBench(low, high, random, right, joint + gap / 2, next - gap / 2);
-      const thing = GAP_THINGS[index % GAP_THINGS.length] ?? "frame";
-      index += 1;
-      paintGapThing(low, high, random, thing, right, joint % tile);
     });
     // The tomato plants in the bed, in a row.
     for (const y of laneJoints(random, tile, 250, 330)) {
@@ -1388,14 +1431,22 @@ export const GREENHOUSE_LIGHTS: SceneLights = {
   around: { color: "#f0f6ea", strength: 1.1 },
 };
 
+const TRAIL_SEED = 3301;
+
+/** The ants that walk on the path of boards. */
+function workersOf(): Workers {
+  return workersOn(GREENHOUSE_TILE, greenhouseTrails(cosmeticRandom(TRAIL_SEED)), TRAIL_SEED + 1);
+}
+
 /**
- * The greenhouse: the floor of boards and gravel, the benches with the pots and the plants, the wet panes of the roof
- * and the steam. The floor is far below the tops of the plants: it moves slower than the lawn of the garden.
+ * The greenhouse: the floor of boards and gravel with the things that stand on it, the ants on the path, the benches
+ * with the pots and the plants, the wet panes of the roof and the steam. The floor is far below the tops of the plants:
+ * it moves slower than the lawn of the garden. The benches pass over the things on the gravel.
  */
 export const GREENHOUSE_ART: SceneArt = {
   ground: { paint: paintFloor, speed: 26 },
   plants: { paint: paintBenches, speed: PLANTS_SPEED },
-  workers: null,
+  workers: workersOf,
   near: paintRoof,
   blur: paintSteam,
   haze: new Color(0.016, 0.03, 0.022),

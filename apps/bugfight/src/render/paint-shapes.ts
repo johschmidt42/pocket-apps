@@ -67,6 +67,28 @@ export function between(random: () => number, low: number, high: number): number
   return low + random() * (high - low);
 }
 
+/** A round thing on the ground (a stone, the entrance of a nest): its middle and its radius. */
+export type Spot = { center: Point; radius: number };
+
+/** The distance between two places on a ground that repeats along y after `tile`. It takes the shorter way. */
+export function tileDistance(point: Point, other: Point, tile: number): number {
+  const dy = Math.abs(point.y - other.y) % tile;
+  return Math.hypot(point.x - other.x, Math.min(dy, tile - dy));
+}
+
+/**
+ * True if a thing of the size `reach` at `point` keeps each spot free: its middle is farther from the middle of each
+ * spot than the radius of the spot and half of `reach`. Else a plant grows out of a stone, or hides a nest.
+ */
+export function clearOf(point: Point, reach: number, spots: Spot[], tile: number): boolean {
+  return spots.every((spot) => tileDistance(point, spot.center, tile) >= spot.radius + reach / 2);
+}
+
+/** The points of lines as spots of the radius `radius`: a thing that keeps them free keeps the lines free. */
+export function lineSpots(lines: Point[][], radius: number): Spot[] {
+  return lines.flat().map((center) => ({ center, radius }));
+}
+
 /**
  * A layer repeats in the direction of the flight after `tile` units. A shape that reaches over the top
  * or the bottom edge of the tile must show a second time at the other edge. Else the layer has a seam.

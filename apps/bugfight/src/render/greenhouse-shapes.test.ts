@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import {
+  boardGap,
   chiliPod,
   dropTrack,
+  EDGE,
+  greenhouseTrails,
+  LANES,
+  OPEN_BAND,
+  PATH,
   laneJoints,
   leaflet,
   LEAF_GREENS,
@@ -198,5 +204,26 @@ describe("the seed tray and the glass", () => {
     });
     // It runs down: the turns are small.
     expect(track.at(-1)!.y).toBeGreaterThan(5 + 100 * Math.cos(0.18));
+  });
+});
+
+describe("the ants on the path of the greenhouse", () => {
+  it("finds the gaps between the boards", () => {
+    const lane = (PATH.right - PATH.left - 2 * EDGE) / LANES;
+    expect(boardGap(0)).toBeCloseTo(PATH.left + EDGE + lane, 6);
+    expect(boardGap(LANES - 2)).toBeCloseTo(PATH.right - EDGE - lane, 6);
+  });
+
+  it("walk along a gap in the middle of the path, where no leaf of a tomato plant reaches", () => {
+    const trails = greenhouseTrails(cosmeticRandom(5));
+    expect(trails).toHaveLength(2);
+    for (const trail of trails) {
+      expect(trail.walker).toBe("ant");
+      expect(trail.holes).toHaveLength(2);
+      for (const point of trail.loop) {
+        expect(point.x).toBeGreaterThan(OPEN_BAND.left);
+        expect(point.x).toBeLessThan(OPEN_BAND.right);
+      }
+    }
   });
 });

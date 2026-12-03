@@ -1,10 +1,19 @@
-import { away, between, type Point } from "./paint-shapes.ts";
+import { away, between, type Point, type Spot } from "./paint-shapes.ts";
+import { smoothPath, trailAlong, wrap, type Trail } from "./workers.ts";
 
 /**
- * The math of the painted sunflower field only: the seeds of a head, the furrows of the earth, the cracks
- * and the rows of the plants. It has no canvas calls. The heart-shaped leaves are in `paint-shapes.ts`.
+ * The math of the painted sunflower field only: the seeds of a head, the furrows of the earth, the cracks,
+ * the rows of the plants, and the nest of the ants and their trails. It has no canvas calls. The heart-shaped leaves
+ * are in `paint-shapes.ts`.
  * All lengths are in field units. x goes to the right and y goes down, as on a canvas.
  */
+
+/** The earth repeats after this length. */
+export const FIELD_TILE = 1600;
+
+/** The distance between two furrows of the earth, and the place of the first furrow, left of the field. */
+export const FURROW_GAP = 124;
+export const FIRST_FURROW = -90;
 
 /** The angle between two seeds that follow each other: the golden angle, about 137.5 degrees. */
 export const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
@@ -94,4 +103,59 @@ export function rowPlaces(
     x: x + between(random, -spread, spread),
     y: ((index + between(random, 0.38, 0.62)) * tile) / count,
   }));
+}
+
+/**
+ * The band in the middle of the field where no leaf and no head passes over the earth: from the leaves of the young
+ * plants at the left to the leaves of the young plants at the right. The ants walk only in it. The plants move faster
+ * than the earth (they are nearer to the camera), and the ants are in front of the plants: an ant out of this band
+ * would walk over a leaf.
+ */
+export const OPEN_BAND = { left: 640, right: 960 };
+
+/** The place of a furrow at the height `y`: the furrow with the number `index`, counted from the first furrow. */
+function inFurrow(index: number, y: number): Point {
+  return { x: FIRST_FURROW + index * FURROW_GAP + furrowShift(y, FIELD_TILE), y };
+}
+
+/**
+ * The nest of the ants, in the furrow in the middle of the band, and the line of its trail: up the furrow from one
+ * entrance to a second entrance, far apart. The furrow swings 48 units to each side: the furrows at the sides of the
+ * band would leave it.
+ */
+const NESTS: { furrow: number; from: number; to: number }[] = [{ furrow: 7, from: 1380, to: 460 }];
+
+/** The entrances of the nests of the ants: the start and the end of each trail, in the tile. */
+export const FIELD_NEST_HOLES: Spot[] = NESTS.flatMap(({ furrow, from, to }) =>
+  [from, to].map((y) => ({ center: inFurrow(furrow, wrap(y, FIELD_TILE)), radius: 20 })),
+);
+
+/** The lines of the trails of the ants, along the bottom of a furrow, where the earth is soft. */
+export const FIELD_TRAIL_LINES: Point[][] = NESTS.map(({ furrow, from, to }) =>
+  smoothPath(
+    Array.from({ length: 7 }, (_, index) => inFurrow(furrow, from + ((to - from) * index) / 6)),
+    16,
+  ),
+);
+
+/**
+ * The trails of the ants in the sunflower field: they walk from one entrance to the other in a furrow, some with a
+ * crumb. They are a little faint, as the ants on the trail across the middle of the forest: the middle of the field
+ * stays calm for the fight.
+ */
+export function fieldTrails(random: () => number): Trail[] {
+  return FIELD_TRAIL_LINES.map((line) =>
+    trailAlong(line, {
+      gap: 7,
+      ends: "holes",
+      speed: between(random, 13, 17),
+      opacity: 0.85,
+      spacing: { least: 16, most: 46 },
+      carriers: 0.3,
+      load: "grain",
+      carried: "out",
+      walker: "ant",
+      gait: null,
+    }),
+  );
 }

@@ -11,6 +11,7 @@ import {
   leafRim,
   MOON,
   moonAt,
+  nightStones,
   postAngles,
   roof,
   stoneRow,
@@ -314,5 +315,17 @@ describe("the direction of the moon", () => {
     const place = towardMoon({ x: 100, y: 100 }, 10 * Math.SQRT2);
     expect(place.x).toBeCloseTo(90, 6);
     expect(place.y).toBeCloseTo(90, 6);
+  });
+});
+
+describe("the stepping stones at night", () => {
+  it("lie in their row at the right, one after the other", () => {
+    const stones = nightStones(cosmeticRandom(6), 1600);
+    expect(stones).toHaveLength(9);
+    stones.forEach((stone, index) => {
+      expect(Math.abs(stone.center.x - stoneRow(stone.center.y, 1600))).toBeLessThanOrEqual(22);
+      expect(stone.center.y).toBeGreaterThan((index * 1600) / 9);
+      expect(stone.radius).toBeGreaterThanOrEqual(42);
+    });
   });
 });

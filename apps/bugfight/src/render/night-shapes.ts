@@ -1,5 +1,15 @@
 import { FIELD } from "../sim/field.ts";
-import { away, blade, FULL, lightAt, type Blade, type Leaf, type Point } from "./paint-shapes.ts";
+import {
+  away,
+  between,
+  blade,
+  FULL,
+  lightAt,
+  type Blade,
+  type Leaf,
+  type Point,
+  type Spot,
+} from "./paint-shapes.ts";
 
 /**
  * The math of the painted garden at night only: the light of the moon and of the lantern, the silver rims,
@@ -242,6 +252,18 @@ export function roof(center: Point, radius: number, sides: number, turn: number)
 export function stoneRow(y: number, tile: number): number {
   const turn = (FULL * y) / tile;
   return FIELD.width * 0.74 + 80 * Math.sin(turn + 0.6) + 36 * Math.sin(2 * turn + 2.3);
+}
+
+/** The stepping stones in a row in the right part of the field, one after the other, at even distances. */
+export function nightStones(random: () => number, tile: number): Spot[] {
+  const count = 9;
+  return Array.from({ length: count }, (_, index) => {
+    const y = ((index + 0.5 + between(random, -0.2, 0.2)) * tile) / count;
+    return {
+      center: { x: stoneRow(y, tile) + between(random, -22, 22), y },
+      radius: between(random, 42, 58),
+    };
+  });
 }
 
 /**

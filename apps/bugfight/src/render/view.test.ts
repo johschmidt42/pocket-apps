@@ -237,15 +237,17 @@ describe("the picture of the game", () => {
     const layers = sceneLayers(scene);
     expect(layers).toHaveLength(4);
     expect(layers.map(movedDown)).toEqual([0, 0, 0, 0]);
-    // The garden has no workers that walk on its floor: only the ant nest and the picnic have them.
-    expect(scene.getObjectByName("workers")).toBeUndefined();
+    // The lawn ants walk on the lawn, in front of the plants.
+    const ants = scene.getObjectByName("workers") as InstancedMesh;
+    expect(ants.position.z).toBeGreaterThan(layers[1]!.position.z);
     // The garden is behind the figures (at 0).
     for (const layer of layers) expect(layer.position.z).toBeLessThan(0);
 
     view.update(createState(), { seconds: 2, alpha: 1, events: [], hitAreas: false });
     const [ground, plants, near, leaves] = layers.map(movedDown);
     expect(ground).toBeCloseTo(60, 6);
-    expect(plants).toBeCloseTo(100, 6);
+    // The plants grow in the lawn: they move with it and do not slide over it.
+    expect(plants).toBeCloseTo(ground!, 6);
     expect(near).toBeCloseTo(170, 6);
     expect(leaves).toBeCloseTo(380, 6);
   });
@@ -517,11 +519,11 @@ describe("the picture of the game", () => {
         kind === "2d" && JSON.stringify(options) === '{"willReadFrequently":true}',
     );
     expect(onCpu.length).toBeGreaterThanOrEqual(4);
-    // The lawn at night is the lawn of the garden: it has the same speed.
+    // The lawn at night is the lawn of the garden: it has the same speed. The plants grow in it.
     view.update(createState(), { seconds: 2, alpha: 1, events: [], hitAreas: false });
     const [lawn, plants, near, leaves] = layers.map(movedDown);
     expect(lawn).toBeCloseTo(60, 6);
-    expect(plants).toBeCloseTo(100, 6);
+    expect(plants).toBeCloseTo(lawn!, 6);
     expect(near).toBeCloseTo(170, 6);
     expect(leaves).toBeCloseTo(380, 6);
     view.dispose();

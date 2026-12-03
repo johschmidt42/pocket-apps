@@ -1,14 +1,17 @@
 import { Color } from "three";
+import { cosmeticRandom } from "./cosmetic-random.ts";
 import { DAY_LIGHTS } from "./lights.ts";
-import { DAY_DUST, PLANTS_SPEED, type SceneArt } from "./scene-art.ts";
+import { DAY_DUST, type SceneArt } from "./scene-art.ts";
 import {
   createSheet,
   drawMoved,
+  drawTurned,
   fill,
   fillStrokes,
   FULL,
   glow,
   paintBlurLeaves,
+  paintNestHole,
   shadeOf,
   soften,
   softGround,
@@ -21,7 +24,14 @@ import {
   type Sheet,
   type Stroke,
 } from "./paint-canvas.ts";
-import { pathCenter } from "./garden-shapes.ts";
+import {
+  GARDEN_TILE,
+  gardenStones,
+  gardenTrails,
+  leavesFree,
+  NEST_HOLES,
+  pathCenter,
+} from "./garden-shapes.ts";
 import {
   away,
   between,
@@ -39,15 +49,37 @@ import {
   type Blade,
   type Leaf,
   type Point,
+  type Spot,
+  type Tone,
 } from "./paint-shapes.ts";
+import { workersOn, type Workers } from "./workers.ts";
 
 /**
  * The painter of the garden. It paints each layer one time into a 2D canvas, with the brushes of `paint-canvas.ts`.
  * A layer that is far from the camera or very near to it is small and blurred: it is out of focus.
+ * The plants grow in the lawn: they move with it, at the same speed, and the same spots of sun lie on the two.
  */
 
 /** The color of all shade: a very dark blue green. */
 const SHADE = hsl(160, 55, 5);
+const TILE = GARDEN_TILE;
+/** The lawn and the plants need the same stones and the same light. They get them from the same seeds. */
+const STONE_SEED = 1607;
+const LIGHT_SEED = 1609;
+const TRAIL_SEED = 1613;
+
+function stonesOf(): Spot[] {
+  return gardenStones(cosmeticRandom(STONE_SEED), TILE);
+}
+
+function lightOf(): HTMLCanvasElement {
+  return paintLight(cosmeticRandom(LIGHT_SEED), TILE);
+}
+
+/** The lawn ants that walk on their trails along the path and to the rose bush. */
+function workersOf(): Workers {
+  return workersOn(TILE, gardenTrails(cosmeticRandom(TRAIL_SEED)), TRAIL_SEED + 1);
+}
 
 /**
  * The light of the sun through the leaves of a tree: large areas of shade, and round spots of sun.
@@ -93,7 +125,7 @@ function paintLight(random: () => number, tile: number): HTMLCanvasElement {
  * small flowers far below, and the light of the sun. It is soft, because it is far from the camera.
  */
 function paintGround(random: () => number): Painting {
-  const tile = 1600;
+  const tile = TILE;
 
   // First the large areas of color, small and blurred: each part of the lawn gets its own green.
   const under = createSheet(256, 256, tile);
@@ -170,13 +202,9 @@ function paintGround(random: () => number): Painting {
   }
 
   // Flat stones to step on. The sun is at the top left: each stone has a light side and casts a shade.
-  const stones = 8;
-  for (let index = 0; index < stones; index++) {
-    const y = ((index + 0.5 + between(random, -0.2, 0.2)) * tile) / stones;
-    const center = { x: pathCenter(y, tile) + between(random, -24, 24), y };
-    const radius = between(random, 46, 62);
+  for (const { center, radius } of stonesOf()) {
     const shape = blob(random, center, radius, 0.14, 8, between(random, 0.78, 0.95), random() * 3);
-    const shifts = wrapShifts(y, radius * 1.4, tile);
+    const shifts = wrapShifts(center.y, radius * 1.4, tile);
     const layers: [Point[], string][] = [
       [moved(shape, center, 1, { x: 8, y: 10 }), hsl(150, 40, 7, 0.55)],
       [shape, hsl(between(random, 85, 115), 7, between(random, 31, 36))],
@@ -218,7 +246,7 @@ function paintGround(random: () => number): Painting {
     }
   }
 
-  context.drawImage(paintLight(random, tile), 0, 0, WIDTH, tile);
+  context.drawImage(lightOf(), 0, 0, WIDTH, tile);
   return { canvas: softGround(sheet, 0.8, green), tile };
 }
 
@@ -424,45 +452,65 @@ function paintClover(
   });
 }
 
+/** The fine crumbs of earth that the lawn ants carry out of their nest: a little lighter and warmer than the path. */
+const CRUMBS: Tone = { hue: 34, saturation: 16, lightness: 24 };
+
 /**
- * The middle layer: plants that stand over the lawn. Low plants (short grass, clover, flat stars of leaves)
- * and, on top of them, high plants (tufts of long grass, flowers). It is the sharp layer.
- * The ground shows between the plants. Each plant casts a soft shade to the bottom right.
+ * The middle layer: plants that grow in the lawn. Low plants (short grass, clover, flat stars of leaves)
+ * and, on top of them, high plants (tufts of long grass, flowers). It is the sharp layer. The entrances of the nest of
+ * the lawn ants are in it too. The plants leave the path, its stones, the nest and the trails of the ants free.
+ * The ground shows between the plants. Each plant casts a soft shade to the bottom right. The same spots of sun as on
+ * the lawn lie on the plants: the plants grow in the lawn and move with it.
  */
 function paintPlants(random: () => number): Painting {
-  const tile = 1600;
+  const tile = TILE;
   const low = createSheet(2048, 2048, tile);
   const high = createSheet(2048, 2048, tile);
+  const stones = stonesOf();
   const anywhere = (): Point => ({ x: random() * WIDTH, y: random() * tile });
+  const free = (place: Point, reach: number) => leavesFree(place, reach, stones, tile);
+
+  for (const { center, radius } of NEST_HOLES) {
+    drawTurned(low, random, center, 0, radius * 1.8, (inner, own) => {
+      paintNestHole(inner, own, radius, CRUMBS);
+    });
+  }
 
   // Short grass in loose groups.
-  for (let group = 0; group < 34; group++) {
+  for (let group = 0; group < 38; group++) {
     const middle = anywhere();
     const count = Math.floor(between(random, 3, 8));
     for (let index = 0; index < count; index++) {
-      paintTuft(low, random, near(random, middle, 110, tile), between(random, 30, 52), false);
+      const place = near(random, middle, 110, tile);
+      const size = between(random, 30, 52);
+      if (free(place, size)) paintTuft(low, random, place, size, false);
     }
   }
-  for (let index = 0; index < 9; index++) {
-    paintStar(low, random, anywhere(), between(random, 52, 84));
+  for (let index = 0; index < 11; index++) {
+    const place = anywhere();
+    const size = between(random, 52, 84);
+    if (free(place, size * 1.6)) paintStar(low, random, place, size);
   }
-  for (let patch = 0; patch < 11; patch++) {
+  for (let patch = 0; patch < 12; patch++) {
     const middle = anywhere();
     const count = Math.floor(between(random, 6, 12));
     const hue = between(random, 126, 142);
     for (let index = 0; index < count; index++) {
       const place = away(middle, random() * FULL, between(random, 0, 100));
       const center = { x: place.x, y: (place.y + tile) % tile };
-      paintClover(low, random, center, between(random, 12, 17), hue);
+      const size = between(random, 12, 17);
+      if (free(center, size * 3)) paintClover(low, random, center, size, hue);
     }
   }
 
   // Tufts of long grass in groups.
-  for (let group = 0; group < 20; group++) {
+  for (let group = 0; group < 22; group++) {
     const middle = anywhere();
     const count = Math.floor(between(random, 2, 6));
     for (let index = 0; index < count; index++) {
-      paintTuft(high, random, near(random, middle, 130, tile), between(random, 70, 120), true);
+      const place = near(random, middle, 130, tile);
+      const size = between(random, 70, 120);
+      if (free(place, size)) paintTuft(high, random, place, size, true);
     }
   }
   // Flowers in small groups, most of them at the sides of the field: the middle stays calm for the fight.
@@ -474,7 +522,8 @@ function paintPlants(random: () => number): Painting {
     const count = Math.floor(between(random, 2, 5));
     for (let index = 0; index < count; index++) {
       const radius = look === DAISY ? between(random, 17, 26) : between(random, 13, 18);
-      paintFlower(high, random, near(random, middle, 80, tile), radius, look);
+      const place = near(random, middle, 80, tile);
+      if (free(place, radius * 2)) paintFlower(high, random, place, radius, look);
     }
   }
 
@@ -485,9 +534,9 @@ function paintPlants(random: () => number): Painting {
   drawMoved(low, shadeOf(high, SHADE, 512, 2.5), { x: 11, y: 15 }, 0.5);
   drawMoved(low, high.canvas, { x: 0, y: 0 }, 1);
 
-  // The light of the sun goes only on what is painted. It is moved, so that it does not fit the ground.
+  // The light of the sun goes only on what is painted: the same spots of sun as on the lawn.
   low.context.globalCompositeOperation = "source-atop";
-  drawMoved(low, paintLight(random, tile), { x: 0, y: 900 }, 1);
+  drawMoved(low, lightOf(), { x: 0, y: 0 }, 1);
   low.context.globalCompositeOperation = "source-over";
   return { canvas: low.canvas, tile };
 }
@@ -557,11 +606,18 @@ function paintBlur(random: () => number): Painting {
   return paintBlurLeaves(random, hsl(150, 45, 5, 0.62));
 }
 
-/** The garden by day: the lawn with its path, the plants, the dark blades at the edges and large blurred leaves. */
+/** The speed of the lawn and of the plants that grow in it, in field units per second. */
+const LAWN_SPEED = 30;
+
+/**
+ * The garden by day: the lawn with its path, the plants, the lawn ants on their trails, the dark blades at the edges
+ * and large blurred leaves. The plants grow in the lawn: they move with it, at the same speed. Else they slide over the
+ * lawn and seem to float.
+ */
 export const GARDEN_ART: SceneArt = {
-  ground: { paint: paintGround, speed: 30 },
-  plants: { paint: paintPlants, speed: PLANTS_SPEED },
-  workers: null,
+  ground: { paint: paintGround, speed: LAWN_SPEED },
+  plants: { paint: paintPlants, speed: LAWN_SPEED },
+  workers: workersOf,
   near: paintNear,
   blur: paintBlur,
   haze: new Color(0.024, 0.1, 0.055),

@@ -1,13 +1,16 @@
 import { Color } from "three";
+import { cosmeticRandom } from "./cosmetic-random.ts";
 import { DAY_LIGHTS } from "./lights.ts";
 import { DAY_DUST, PLANTS_SPEED, type SceneArt } from "./scene-art.ts";
 import {
   createSheet,
   drawMoved,
+  drawTurned,
   fill,
   fillStrokes,
   FULL,
   glow,
+  paintNestHole,
   shadeOf,
   soften,
   softGround,
@@ -25,6 +28,8 @@ import {
   away,
   between,
   blade,
+  clearOf,
+  lineSpots,
   blob,
   fan,
   heartLeaf,
@@ -37,8 +42,22 @@ import {
   wrapShifts,
   type Blade,
   type Point,
+  type Tone,
 } from "./paint-shapes.ts";
-import { crack, furrowAngle, furrowShift, rowPlaces, seedSpiral } from "./sunflower-shapes.ts";
+import {
+  crack,
+  FIELD_NEST_HOLES,
+  FIELD_TILE,
+  FIELD_TRAIL_LINES,
+  fieldTrails,
+  FIRST_FURROW,
+  FURROW_GAP,
+  furrowAngle,
+  furrowShift,
+  rowPlaces,
+  seedSpiral,
+} from "./sunflower-shapes.ts";
+import { workersOn, type Workers } from "./workers.ts";
 
 /**
  * The painter of the sunflower field: the camera looks down on a field in the warm light of late summer.
@@ -50,10 +69,14 @@ import { crack, furrowAngle, furrowShift, rowPlaces, seedSpiral } from "./sunflo
 const SHADE = hsl(24, 60, 4);
 /** The color of the dry earth. */
 const EARTH = hsl(36, 36, 18);
+/** The fine crumbs of earth that the ants carry out of their nest: dry, and a little lighter than the earth. */
+const CRUMBS: Tone = { hue: 34, saturation: 24, lightness: 27 };
+const TRAIL_SEED = 2617;
 
-/** The distance between two furrows of the earth, and the place of the first furrow, left of the field. */
-const FURROW_GAP = 124;
-const FIRST_FURROW = -90;
+/** The ants that walk on their trails in the furrow in the middle of the field. */
+function workersOf(): Workers {
+  return workersOn(FIELD_TILE, fieldTrails(cosmeticRandom(TRAIL_SEED)), TRAIL_SEED + 1);
+}
 
 /** The green of a leaf: its hue and how light it is. */
 type Green = { hue: number; light: number };
@@ -305,7 +328,7 @@ function paintPlantLeaves(
  * It is soft, because it is far.
  */
 function paintEarth(random: () => number): Painting {
-  const tile = 1600;
+  const tile = FIELD_TILE;
 
   // First the large areas of color, small and blurred, and the furrows: dark lines with light ridges between them.
   const under = createSheet(256, 256, tile);
@@ -442,6 +465,26 @@ function paintEarth(random: () => number): Painting {
     }
   }
 
+  // The nest of the ants in the furrow in the middle, and seedlings between the rows (small leaves near the earth).
+  // They stand on the earth: they are in its layer and move with it. The seedlings keep the trails of the ants free.
+  const sprouts = createSheet(1024, 1024, tile);
+  for (const { center, radius } of FIELD_NEST_HOLES) {
+    drawTurned(sprouts, random, center, 0, radius * 1.8, (inner, own) => {
+      paintNestHole(inner, own, radius, CRUMBS);
+    });
+  }
+  const keep = [...FIELD_NEST_HOLES, ...lineSpots(FIELD_TRAIL_LINES, 14)];
+  for (let index = 0; index < 12; index++) {
+    const center = { x: between(random, 300, WIDTH - 300), y: random() * tile };
+    if (clearOf(center, 90, keep, tile)) {
+      paintPlantLeaves(sprouts, random, center, Math.floor(between(random, 2, 5)), 2, 38);
+    }
+  }
+  sprouts.context.globalCompositeOperation = "destination-over";
+  drawMoved(sprouts, shadeOf(sprouts, SHADE, 512, 1.5), { x: 4, y: 5 }, 0.5);
+  sprouts.context.globalCompositeOperation = "source-over";
+  context.drawImage(sprouts.canvas, 0, 0, WIDTH, tile);
+
   // The low sun is at the top left. The plants of the left rows cast long shades across the field:
   // wide, soft bands that all have the same direction. All shades are one path.
   // Thus two shades on top of each other are not darker than one.
@@ -478,12 +521,13 @@ function paintEarth(random: () => number): Painting {
 /**
  * The middle layer: the heads of the sunflowers and their leaves. It is the sharp layer.
  * The large heads are in one row at each side of the field, and the edge of the picture cuts many of them.
- * Young plants with a small head that starts to open stand nearer to the middle, and some seedlings stand
- * between the rows. The middle of the field stays calm for the fight.
+ * Young plants with a small head that starts to open stand nearer to the middle. The middle of the field stays calm
+ * for the fight, and no leaf passes over the band where the ants walk (`OPEN_BAND`). The seedlings stand on the
+ * earth: they are in the layer of the earth.
  * The leaves cast a soft shade on the earth, and the heads cast a shade on the leaves too.
  */
 function paintHeads(random: () => number): Painting {
-  const tile = 1600;
+  const tile = FIELD_TILE;
   const low = createSheet(2048, 2048, tile);
   const high = createSheet(2048, 2048, tile);
 
@@ -503,12 +547,6 @@ function paintHeads(random: () => number): Painting {
       paintPlantLeaves(low, random, center, Math.floor(between(random, 3, 5)), radius * 0.3, 120);
       paintBud(high, random, center, radius);
     }
-  }
-
-  // Seedlings between the rows: some small leaves near the earth. They are small and dull: the middle stays calm.
-  for (let index = 0; index < 10; index++) {
-    const center = { x: between(random, 300, WIDTH - 300), y: random() * tile };
-    paintPlantLeaves(low, random, center, Math.floor(between(random, 2, 5)), 2, 38);
   }
 
   // The shade of the leaves goes under them. The shade of the heads also falls on the leaves.
@@ -586,13 +624,15 @@ function paintFieldBlur(random: () => number): Painting {
 }
 
 /**
- * The sunflower field: the earth, the heads of the sunflowers, the stalks at the edges and blurred leaves.
- * The earth is far below the heads of the tall plants: it moves slower than the lawn.
+ * The sunflower field: the earth with the ants in a furrow, the heads of the sunflowers, the stalks at the edges and
+ * blurred leaves. The earth is far below the heads of the tall plants: it moves slower than the lawn. All that stands
+ * on the earth (the seedlings, the nest) is in the layer of the earth. Else it slides over the earth and seems to
+ * float.
  */
 export const SUNFLOWER_ART: SceneArt = {
   ground: { paint: paintEarth, speed: 26 },
   plants: { paint: paintHeads, speed: PLANTS_SPEED },
-  workers: null,
+  workers: workersOf,
   near: paintStalks,
   blur: paintFieldBlur,
   haze: new Color(0.07, 0.035, 0.008),

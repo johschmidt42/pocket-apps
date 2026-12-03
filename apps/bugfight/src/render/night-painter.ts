@@ -1,6 +1,7 @@
 import { Color } from "three";
+import { cosmeticRandom } from "./cosmetic-random.ts";
 import type { SceneLights } from "./lights.ts";
-import { PLANTS_SPEED, type SceneArt } from "./scene-art.ts";
+import type { SceneArt } from "./scene-art.ts";
 import {
   createSheet,
   drawMoved,
@@ -32,9 +33,9 @@ import {
   lanternLight,
   leafRim,
   moonAt,
+  nightStones,
   postAngles,
   roof,
-  stoneRow,
   towardMoon,
   type Lantern,
 } from "./night-shapes.ts";
@@ -52,6 +53,7 @@ import {
   leafVeins,
   litRim,
   moved,
+  clearOf,
   near,
   sideX,
   tuft,
@@ -59,7 +61,9 @@ import {
   type Blade,
   type Leaf,
   type Point,
+  type Spot,
 } from "./paint-shapes.ts";
+import { loneSpiders, workersOn, type Workers } from "./workers.ts";
 
 /**
  * The painter of the garden at night: the camera looks down on a lawn in the light of the moon.
@@ -83,6 +87,33 @@ const silver = (light: number, alpha: number): string => hsl(238, 24, light, alp
 const LANTERN: Lantern = { center: { x: 1330, y: 560 }, reach: 350, posts: 6, turn: 0.26 };
 /** The radius of the roof of the lantern. The roof has one flat side between each two posts. */
 const ROOF = 34;
+/** The foot of the lantern: no plant grows out of its roof. */
+const LANTERN_FOOT: Spot = { center: LANTERN.center, radius: ROOF * 1.3 };
+/** The lawn and the plants need the same stones and the same moonlight. They get them from the same seeds. */
+const STONE_SEED = 1631;
+const MOON_SEED = 1637;
+const SPIDER_SEED = 1657;
+
+function stonesOf(): Spot[] {
+  return nightStones(cosmeticRandom(STONE_SEED), TILE);
+}
+
+function moonlightOf(): HTMLCanvasElement {
+  return paintMoonlight(cosmeticRandom(MOON_SEED));
+}
+
+/** The wolf spiders that hunt alone on the lawn. */
+function workersOf(): Workers {
+  const trails = loneSpiders(cosmeticRandom(SPIDER_SEED), {
+    tile: TILE,
+    count: 6,
+    left: 200,
+    right: WIDTH - 200,
+    keepFree: [LANTERN_FOOT],
+  });
+  return workersOn(TILE, trails, SPIDER_SEED + 1);
+}
+
 /** The light of the lantern on the lawn has this number of steps, from faint to strong. */
 const WARM_STEPS = 4;
 
@@ -203,30 +234,23 @@ function paintLawn(random: () => number): Painting {
     }
   }
 
-  context.drawImage(paintMoonlight(random), 0, 0, WIDTH, TILE);
+  context.drawImage(moonlightOf(), 0, 0, WIDTH, TILE);
 
   // Stepping stones in a row, in the light of the moon: the lightest things on the lawn.
   // The moon is at the top left: each stone has a silver side and casts a shade.
-  const stones = 9;
-  for (let index = 0; index < stones; index++) {
-    const y = ((index + 0.5 + between(random, -0.2, 0.2)) * TILE) / stones;
-    const center = { x: stoneRow(y, TILE) + between(random, -22, 22), y };
-    const radius = between(random, 42, 58);
+  for (const { center, radius } of stonesOf()) {
     const shape = blob(random, center, radius, 0.14, 8, between(random, 0.78, 0.95), random() * 3);
     const layers: [Point[], string][] = [
       [moved(shape, center, 1, { x: 9, y: 12 }), hsl(266, 45, 2.5, 0.65)],
       [shape, hsl(between(random, 255, 275), 7, between(random, 22, 26))],
       [moved(shape, center, 0.8, { x: -5, y: -6 }), hsl(250, 9, 36, 0.85)],
     ];
-    const shifts = wrapShifts(y, radius * 1.4, TILE);
+    const shifts = wrapShifts(center.y, radius * 1.4, TILE);
     for (const [corners, color] of layers) {
       fill(context, color, () => {
         for (const shift of shifts) traceBlob(context, corners, shift);
       });
     }
-    stroke(context, hsl(266, 40, 4, 0.5), 2.5, () => {
-      for (const shift of shifts) traceBlob(context, shape, shift);
-    });
   }
   return { canvas: softGround(sheet, 0.8, LAWN), tile: TILE };
 }
@@ -669,34 +693,42 @@ function paintLantern(sheet: Sheet, random: () => number, lantern: Lantern): voi
 }
 
 /**
- * The middle layer: the plants that stand over the lawn at night. Low plants (short grass, flat stars of leaves,
+ * The middle layer: the plants that grow in the lawn at night. Low plants (short grass, flat stars of leaves,
  * ferns) and, on top of them, high plants (tufts of long grass, moonflowers with their leaves, evening primroses,
  * closed daisies), and the lantern with its pool of light. It is the sharp layer. The large plants
- * are at the sides of the field: the middle stays calm for the fight. Each plant casts a soft shade to the
- * bottom right.
+ * are at the sides of the field: the middle stays calm for the fight. The plants leave the stones and the lantern free.
+ * Each plant casts a soft shade to the bottom right. The same shade of the trees and pools of moonlight as on the lawn
+ * lie on the plants: the plants grow in the lawn and move with it.
  */
 function paintNightPlants(random: () => number): Painting {
   const low = createSheet(2048, 2048, TILE);
   const high = createSheet(2048, 2048, TILE);
+  const keep = [...stonesOf(), LANTERN_FOOT];
+  const free = (place: Point, reach: number) => clearOf(place, reach, keep, TILE);
   const anywhere = (): Point => ({ x: random() * WIDTH, y: random() * TILE });
   const atSide = (sides: number): Point => ({ x: sideX(random, sides), y: random() * TILE });
   const lowDew: Point[] = [];
   const highDew: Point[] = [];
 
   // Short grass in loose groups.
-  for (let group = 0; group < 32; group++) {
+  for (let group = 0; group < 34; group++) {
     const middle = anywhere();
     const count = Math.floor(between(random, 3, 8));
     for (let index = 0; index < count; index++) {
       const center = near(random, middle, 110, TILE);
-      paintTuft(low, random, center, between(random, 30, 52), false, lowDew);
+      const size = between(random, 30, 52);
+      if (free(center, size)) paintTuft(low, random, center, size, false, lowDew);
     }
   }
-  for (let index = 0; index < 7; index++) {
-    paintStar(low, random, atSide(0.7), between(random, 52, 84), lowDew);
+  for (let index = 0; index < 8; index++) {
+    const center = atSide(0.7);
+    const size = between(random, 52, 84);
+    if (free(center, size * 1.6)) paintStar(low, random, center, size, lowDew);
   }
-  for (let index = 0; index < 6; index++) {
-    paintFern(low, random, atSide(1), between(random, 110, 170));
+  for (let index = 0; index < 7; index++) {
+    const center = atSide(1);
+    const size = between(random, 110, 170);
+    if (free(center, size * 1.4)) paintFern(low, random, center, size);
   }
   paintDew(low, random, lowDew);
 
@@ -706,13 +738,15 @@ function paintNightPlants(random: () => number): Painting {
     const count = Math.floor(between(random, 2, 6));
     for (let index = 0; index < count; index++) {
       const center = near(random, middle, 130, TILE);
-      paintTuft(high, random, center, between(random, 70, 120), true, highDew);
+      const size = between(random, 70, 120);
+      if (free(center, size)) paintTuft(high, random, center, size, true, highDew);
     }
   }
   // Moonflowers at the sides: some heart-shaped leaves, one to three open flowers and sometimes a closed one.
   for (let group = 0; group < 6; group++) {
     const middle = atSide(1);
     const hue = between(random, 150, 200);
+    if (!free(middle, 300)) continue;
     for (const angle of fan(random, Math.floor(between(random, 4, 7)), 0.7)) {
       const base = away(middle, angle, between(random, 10, 40));
       const place = { x: base.x, y: (base.y + TILE) % TILE };
@@ -729,7 +763,9 @@ function paintNightPlants(random: () => number): Painting {
     const middle = atSide(0.8);
     const count = Math.floor(between(random, 2, 4));
     for (let index = 0; index < count; index++) {
-      paintPrimrose(high, random, near(random, middle, 70, TILE), between(random, 15, 21));
+      const center = near(random, middle, 70, TILE);
+      const radius = between(random, 15, 21);
+      if (free(center, radius * 2)) paintPrimrose(high, random, center, radius);
     }
   }
   // Daisies sleep at night: small closed flowers in groups.
@@ -737,7 +773,9 @@ function paintNightPlants(random: () => number): Painting {
     const middle = atSide(0.5);
     const count = Math.floor(between(random, 2, 6));
     for (let index = 0; index < count; index++) {
-      paintBud(high, random, near(random, middle, 70, TILE), between(random, 17, 24), 9);
+      const center = near(random, middle, 70, TILE);
+      const size = between(random, 17, 24);
+      if (free(center, size * 2)) paintBud(high, random, center, size, 9);
     }
   }
   paintDew(high, random, highDew);
@@ -749,10 +787,9 @@ function paintNightPlants(random: () => number): Painting {
   drawMoved(low, shadeOf(high, SHADE, 512, 2.5), { x: 11, y: 15 }, 0.5);
   drawMoved(low, high.canvas, { x: 0, y: 0 }, 1);
 
-  // The shade of the trees and the pools of moonlight go only on what is painted. They are moved,
-  // so that they do not fit the lawn.
+  // The shade of the trees and the pools of moonlight go only on what is painted: the same as on the lawn.
   low.context.globalCompositeOperation = "source-atop";
-  drawMoved(low, paintMoonlight(random), { x: 0, y: 900 }, 1);
+  drawMoved(low, moonlightOf(), { x: 0, y: 0 }, 1);
   low.context.globalCompositeOperation = "source-over";
 
   paintLantern(low, random, LANTERN);
@@ -855,15 +892,20 @@ export const NIGHT_LIGHTS: SceneLights = {
   around: { color: "#c9c2ff", strength: 0.85 },
 };
 
+/** The speed of the lawn and of the plants that grow in it, in field units per second. */
+const LAWN_SPEED = 30;
+
 /**
- * The garden at night: the same lawn as by day, in the light of the moon, with the lantern and its pool of light.
+ * The garden at night: the same lawn as by day, in the light of the moon, with the lantern and its pool of light, and
+ * wolf spiders that hunt alone on the lawn. The plants and the lantern stand in the lawn: they move with it, at the
+ * same speed. Else they slide over the lawn and seem to float.
  * On the dark ground, a dot of dust shows much more than by day: the dots are fainter here,
  * so that they do not look like things to collect.
  */
 export const NIGHT_ART: SceneArt = {
-  ground: { paint: paintLawn, speed: 30 },
-  plants: { paint: paintNightPlants, speed: PLANTS_SPEED },
-  workers: null,
+  ground: { paint: paintLawn, speed: LAWN_SPEED },
+  plants: { paint: paintNightPlants, speed: LAWN_SPEED },
+  workers: workersOf,
   near: paintNightNear,
   blur: paintNightBlur,
   haze: new Color(0.024, 0.012, 0.04),

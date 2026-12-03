@@ -18,7 +18,6 @@ import {
   STONE_TONES,
   wallFoot,
   WATER,
-  wanderLoop,
   webThreads,
   WING_CASE,
   type Web,
@@ -177,13 +176,6 @@ describe("the small spiders", () => {
       expect(tone.saturation).toBeLessThanOrEqual(20);
     }
     expect(SPIDER_TONE.lightness).toBeGreaterThan(10);
-  });
-
-  it("wander on a closed loop around a place", () => {
-    const center = { x: 500, y: 500 };
-    const loop = wanderLoop(cosmeticRandom(8), center, 100, 7);
-    expect(far(loop[0]!, loop.at(-1)!)).toBeLessThan(2);
-    for (const point of loop) expect(far(center, point)).toBeLessThan(120);
   });
 
   it("walk alone, in dashes, each on its own loop, most of them near the walls", () => {

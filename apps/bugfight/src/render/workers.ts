@@ -1,5 +1,6 @@
 import { FIELD } from "../sim/field.ts";
-import { between, FULL, type Point, type Tone } from "./paint-shapes.ts";
+import { cosmeticRandom } from "./cosmetic-random.ts";
+import { away, between, clearOf, FULL, type Point, type Spot, type Tone } from "./paint-shapes.ts";
 
 /**
  * The math of the small worker ants that walk on the floor of a scene: their trails, their places and their poses at
@@ -197,6 +198,74 @@ export function laneLoop(path: Point[], gap: number): Point[] {
   return [...side(1), ...side(-1).reverse()];
 }
 
+/**
+ * A closed way that a spider wanders on: a soft loop through `corners` random places around `center`, each between
+ * 0.4 and 1 times `reach` from it. The points are about 1 field unit apart.
+ */
+export function wanderLoop(
+  random: () => number,
+  center: Point,
+  reach: number,
+  corners: number,
+): Point[] {
+  const start = random() * FULL;
+  const places = Array.from({ length: corners }, (_, index) =>
+    away(
+      center,
+      start + ((index + between(random, -0.3, 0.3)) / corners) * FULL,
+      reach * between(random, 0.4, 1),
+    ),
+  );
+  return evenLoop(smoothPath([...places, ...places.slice(0, 1)], 12), 1);
+}
+
+/** Where the spiders of `loneSpiders` hunt. */
+export type SpiderGround = {
+  /** The tile of the floor. */
+  tile: number;
+  /** The number of spiders. */
+  count: number;
+  /** The middles of their loops are between these two x. */
+  left: number;
+  right: number;
+  /** The loops keep these spots free: a spider does not run over the roof of a lantern. */
+  keepFree: Spot[];
+};
+
+/**
+ * Small spiders that hunt alone on the floor (a wolf spider on a lawn or in the leaf litter, a house spider in a
+ * cellar). Each one walks on its own loop in short dashes, and stands still between them. They are spread along the
+ * tile, one after the other.
+ */
+export function loneSpiders(random: () => number, ground: SpiderGround): Trail[] {
+  const { tile, count, left, right, keepFree } = ground;
+  const trails: Trail[] = [];
+  for (let tries = 0; trails.length < count && tries < count * 20; tries++) {
+    const reach = between(random, 60, 130);
+    const center = {
+      x: between(random, left, right),
+      y: ((trails.length + random()) * tile) / count,
+    };
+    if (!clearOf(center, reach * 2 + 40, keepFree, tile)) continue;
+    const loop = wanderLoop(random, center, reach, 7);
+    trails.push({
+      loop,
+      holes: [],
+      drop: 0,
+      load: null,
+      carried: "out",
+      carriers: 0,
+      speed: between(random, 50, 85),
+      opacity: 1,
+      // One spider on the loop: the next one would be a whole loop away.
+      spacing: { least: loop.length - 1, most: loop.length },
+      walker: "spider",
+      gait: { run: between(random, 0.2, 0.6), pause: between(random, 1.5, 5) },
+    });
+  }
+  return trails;
+}
+
 /** How a trail looks and how its workers walk: all of `Trail` but its loop, its holes and its drop. */
 export type TrailLook = Omit<Trail, "loop" | "holes" | "drop"> & {
   /** The distance between the two lanes, in field units. */
@@ -244,6 +313,11 @@ export function placeWorkers(random: () => number, trails: Trail[]): Worker[] {
     }
   });
   return workers;
+}
+
+/** All workers of a scene on its trails: the places of the workers come from the seed `seed`. */
+export function workersOn(tile: number, trails: Trail[], seed: number): Workers {
+  return { tile, trails, workers: placeWorkers(cosmeticRandom(seed), trails) };
 }
 
 /** A number from 0 to 1 that starts and ends soft. */

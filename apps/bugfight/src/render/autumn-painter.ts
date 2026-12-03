@@ -7,8 +7,10 @@ import {
   twig,
   type LobedLeaf,
 } from "./autumn-shapes.ts";
+import { cosmeticRandom } from "./cosmetic-random.ts";
 import { DAY_LIGHTS } from "./lights.ts";
 import { DAY_DUST, type SceneArt } from "./scene-art.ts";
+import { loneSpiders, workersOn, type Workers } from "./workers.ts";
 import {
   createSheet,
   drawMoved,
@@ -69,9 +71,32 @@ function leafTone(random: () => number): Tone {
   return LEAF_TONES[Math.floor(random() * LEAF_TONES.length)] ?? RUST;
 }
 
+/** The earth and the litter repeat after this length. */
+const AUTUMN_TILE = 1600;
+/** The earth and the litter need the same shade and light. They get them from the same seed. */
+const LIGHT_SEED = 2711;
+const SPIDER_SEED = 2729;
+
+/** The shade of the trees and the light of the sun, the same on the earth and on the litter. */
+function lightOf(): HTMLCanvasElement {
+  return paintLight(cosmeticRandom(LIGHT_SEED), AUTUMN_TILE);
+}
+
+/** The wolf spiders that hunt alone in the leaf litter. */
+function workersOf(): Workers {
+  const trails = loneSpiders(cosmeticRandom(SPIDER_SEED), {
+    tile: AUTUMN_TILE,
+    count: 6,
+    left: 160,
+    right: WIDTH - 160,
+    keepFree: [],
+  });
+  return workersOn(AUTUMN_TILE, trails, SPIDER_SEED + 1);
+}
+
 /**
  * Large areas of shade from the trees, and soft areas of the low sun. It is a small picture with soft edges.
- * The painter puts it on top of the ground.
+ * The painter puts it on top of the ground and of the litter.
  */
 function paintLight(random: () => number, tile: number): HTMLCanvasElement {
   const sheet = createSheet(256, 256, tile);
@@ -104,7 +129,7 @@ function paintLight(random: () => number, tile: number): HTMLCanvasElement {
  * focus, thin twigs, small stones, and the shade of the trees. It is soft, because it is far from the camera.
  */
 function paintEarth(random: () => number): Painting {
-  const tile = 1600;
+  const tile = AUTUMN_TILE;
 
   // First the large areas of color, small and blurred: each part of the earth gets its own brown, and some moss.
   const under = createSheet(256, 256, tile);
@@ -215,7 +240,7 @@ function paintEarth(random: () => number): Painting {
     }
   }
 
-  context.drawImage(paintLight(random, tile), 0, 0, WIDTH, tile);
+  context.drawImage(lightOf(), 0, 0, WIDTH, tile);
   return { canvas: softGround(sheet, 0.8, EARTH), tile };
 }
 
@@ -525,9 +550,10 @@ function paintAcorn(sheet: Sheet, random: () => number, center: Point, length: n
 /**
  * The middle layer: the large fallen leaves, grass, mushrooms, chestnuts and acorns. It is the sharp layer.
  * Most of them are at the sides: the middle stays calm for the fight. Each one casts a soft shade to the bottom right.
+ * The same shade of the trees and light of the sun as on the earth lie on them.
  */
 function paintLitter(random: () => number): Painting {
-  const tile = 1600;
+  const tile = AUTUMN_TILE;
   const low = createSheet(2048, 2048, tile);
   const high = createSheet(2048, 2048, tile);
   const place = (sides: number): Point => ({ x: sideX(random, sides), y: random() * tile });
@@ -607,6 +633,12 @@ function paintLitter(random: () => number): Painting {
   low.context.globalCompositeOperation = "source-over";
   drawMoved(low, shadeOf(high, SHADE, 512, 2), { x: 5, y: 7 }, 0.65);
   drawMoved(low, high.canvas, { x: 0, y: 0 }, 1);
+
+  // The shade of the trees and the light of the sun go only on what is painted: the same as on the earth. The litter
+  // lies on the earth and moves with it.
+  low.context.globalCompositeOperation = "source-atop";
+  drawMoved(low, lightOf(), { x: 0, y: 0 }, 1);
+  low.context.globalCompositeOperation = "source-over";
   return { canvas: low.canvas, tile };
 }
 
@@ -709,14 +741,15 @@ function paintFallingLeaves(random: () => number): Painting {
 const EARTH_SPEED = 28;
 
 /**
- * The autumn garden: the earth, the fallen leaves with mushrooms, chestnuts and acorns, bare twigs at the edges
- * and falling leaves. The earth moves a little slower than the lawn. The fallen leaves, mushrooms and chestnuts lie
- * on the earth: they move with it, at the same speed. Else they slide over the earth and seem to float.
+ * The autumn garden: the earth, the fallen leaves with mushrooms, chestnuts and acorns, wolf spiders that hunt in the
+ * litter, bare twigs at the edges and falling leaves. The earth moves a little slower than the lawn. The fallen
+ * leaves, mushrooms and chestnuts lie on the earth: they move with it, at the same speed. Else they slide over the
+ * earth and seem to float.
  */
 export const AUTUMN_ART: SceneArt = {
   ground: { paint: paintEarth, speed: EARTH_SPEED },
   plants: { paint: paintLitter, speed: EARTH_SPEED },
-  workers: null,
+  workers: workersOf,
   near: paintTwigs,
   blur: paintFallingLeaves,
   haze: new Color(0.075, 0.03, 0.016),

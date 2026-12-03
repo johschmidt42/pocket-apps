@@ -6,6 +6,7 @@ import {
   between,
   blade,
   blob,
+  clearOf,
   fan,
   flowAt,
   heartLeaf,
@@ -22,6 +23,7 @@ import {
   sideX,
   tuft,
   wrapShifts,
+  tileDistance,
 } from "./paint-shapes.ts";
 
 const TILE = 1600;
@@ -347,5 +349,24 @@ describe("a leaf with the shape of a heart", () => {
     // The cut points to the top left: it splits the lit half into two lines.
     const split = litRim(pad((-3 * Math.PI) / 4), center, 0.9);
     expect(split).toHaveLength(2);
+  });
+});
+
+describe("the free places on a ground that repeats", () => {
+  const tile = 1600;
+
+  it("measures the short way over the seam", () => {
+    expect(tileDistance({ x: 0, y: 10 }, { x: 0, y: 1590 }, tile)).toBeCloseTo(20, 6);
+    expect(tileDistance({ x: 0, y: 0 }, { x: 30, y: 40 }, tile)).toBeCloseTo(50, 6);
+    expect(tileDistance({ x: 0, y: -100 }, { x: 0, y: 1500 }, tile)).toBeCloseTo(0, 6);
+  });
+
+  it("keeps a spot free: a thing must not reach into it", () => {
+    const stone = { center: { x: 500, y: 20 }, radius: 50 };
+    expect(clearOf({ x: 500, y: 100 }, 40, [stone], tile)).toBe(true);
+    expect(clearOf({ x: 500, y: 60 }, 40, [stone], tile)).toBe(false);
+    // Over the seam: 1580 is 40 units from 20.
+    expect(clearOf({ x: 500, y: 1580 }, 40, [stone], tile)).toBe(false);
+    expect(clearOf({ x: 500, y: 60 }, 40, [], tile)).toBe(true);
   });
 });

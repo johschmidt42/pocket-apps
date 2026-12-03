@@ -2,12 +2,18 @@ import { describe, expect, it } from "vitest";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import {
   crack,
+  FIELD_NEST_HOLES,
+  FIELD_TILE,
+  FIELD_TRAIL_LINES,
+  fieldTrails,
   furrowAngle,
   furrowShift,
   GOLDEN_ANGLE,
+  OPEN_BAND,
   rowPlaces,
   seedSpiral,
 } from "./sunflower-shapes.ts";
+import { placeWorkers } from "./workers.ts";
 
 const TILE = 1600;
 
@@ -83,5 +89,36 @@ describe("the rows of the field", () => {
       expect(gap).toBeGreaterThan(240);
       expect(gap).toBeLessThan(400);
     });
+  });
+});
+
+describe("the ants of the sunflower field", () => {
+  it("walk only in the open band in the middle, where no leaf passes over them", () => {
+    for (const line of FIELD_TRAIL_LINES) {
+      for (const point of line) {
+        // The two lanes are 3.5 units to each side of the line.
+        expect(point.x - 3.5).toBeGreaterThan(OPEN_BAND.left);
+        expect(point.x + 3.5).toBeLessThan(OPEN_BAND.right);
+      }
+    }
+  });
+
+  it("walk from one entrance of the nest to the other, in the tile", () => {
+    expect(FIELD_NEST_HOLES).toHaveLength(2);
+    for (const { center } of FIELD_NEST_HOLES) {
+      expect(center.y).toBeGreaterThanOrEqual(0);
+      expect(center.y).toBeLessThan(FIELD_TILE);
+    }
+    const [line] = FIELD_TRAIL_LINES;
+    const [start, end] = FIELD_NEST_HOLES;
+    expect(Math.hypot(line![0]!.x - start!.center.x, line![0]!.y - start!.center.y)).toBeLessThan(
+      1,
+    );
+    expect(
+      Math.hypot(line!.at(-1)!.x - end!.center.x, line!.at(-1)!.y - end!.center.y),
+    ).toBeLessThan(1);
+    const trails = fieldTrails(cosmeticRandom(3));
+    expect(trails[0]!.holes).toHaveLength(2);
+    expect(placeWorkers(cosmeticRandom(4), trails).length).toBeGreaterThan(10);
   });
 });

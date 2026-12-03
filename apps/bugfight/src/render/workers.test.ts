@@ -7,10 +7,12 @@ import {
   floorToField,
   laneLoop,
   LOAD_TONES,
+  loneSpiders,
   pathLength,
   placeWorkers,
   smoothPath,
   trailAlong,
+  wanderLoop,
   wayAt,
   WORKER_SHINE,
   WORKER_TONE,
@@ -271,5 +273,64 @@ describe("the floor in the field", () => {
   it("keeps the rest of a division positive", () => {
     expect(wrap(-1, 10)).toBe(9);
     expect(wrap(23, 10)).toBe(3);
+  });
+});
+
+describe("the loop of a walker that wanders alone", () => {
+  const far = (from: Point, to: Point) => Math.hypot(to.x - from.x, to.y - from.y);
+
+  it("wander on a closed loop around a place", () => {
+    const center = { x: 500, y: 500 };
+    const loop = wanderLoop(cosmeticRandom(8), center, 100, 7);
+    expect(far(loop[0]!, loop.at(-1)!)).toBeLessThan(2);
+    for (const point of loop) expect(far(center, point)).toBeLessThan(120);
+  });
+});
+
+describe("the spiders that hunt alone", () => {
+  it("walk alone, in dashes, each on its own loop, in their part of the floor", () => {
+    const trails = loneSpiders(cosmeticRandom(4), {
+      tile: 1600,
+      count: 6,
+      left: 200,
+      right: 1400,
+      keepFree: [],
+    });
+    expect(trails).toHaveLength(6);
+    expect(placeWorkers(cosmeticRandom(5), trails)).toHaveLength(6);
+    for (const trail of trails) {
+      expect(trail.walker).toBe("spider");
+      expect(trail.holes).toEqual([]);
+      expect(trail.gait!.pause).toBeGreaterThan(trail.gait!.run);
+      const xs = trail.loop.map((point) => point.x);
+      expect(Math.min(...xs)).toBeGreaterThan(200 - 130);
+      expect(Math.max(...xs)).toBeLessThan(1400 + 130);
+    }
+  });
+
+  it("keep the spots free, and give up after many tries", () => {
+    const lantern = { center: { x: 800, y: 800 }, radius: 40 };
+    const trails = loneSpiders(cosmeticRandom(6), {
+      tile: 1600,
+      count: 5,
+      left: 200,
+      right: 1400,
+      keepFree: [lantern],
+    });
+    for (const trail of trails) {
+      for (const point of trail.loop) {
+        expect(Math.hypot(point.x - 800, point.y - 800)).toBeGreaterThan(40);
+      }
+    }
+    // A spot that covers the whole floor leaves no place: no spider.
+    const everywhere = { center: { x: 800, y: 800 }, radius: 5000 };
+    const none = loneSpiders(cosmeticRandom(7), {
+      tile: 1600,
+      count: 3,
+      left: 200,
+      right: 1400,
+      keepFree: [everywhere],
+    });
+    expect(none).toEqual([]);
   });
 });

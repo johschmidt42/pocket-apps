@@ -13,6 +13,7 @@ import {
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import type { SceneLights } from "./lights.ts";
 import type { SceneArt } from "./scene-art.ts";
+import { loneSpiders, workersOn, type Workers } from "./workers.ts";
 import {
   drawTurned,
   context2d,
@@ -59,6 +60,8 @@ import {
 
 /** The color of all shade: a very dark blue. */
 const SHADE = hsl(222, 40, 3);
+/** The floor and the things on it repeat after this length. */
+const CELLAR_TILE = 1600;
 /** The dark mortar in the joints between the slabs. */
 const MORTAR = hsl(220, 16, 8);
 /** The stone, if the list of the stone colors has no entry. */
@@ -183,7 +186,7 @@ function mossAt(random: () => number, place: Point, along: number, size: number)
  * cracks, damp stains, grit and crumbs of coal. It is a little soft, because it is far from the camera.
  */
 function paintFloor(random: () => number): Painting {
-  const tile = 1600;
+  const tile = CELLAR_TILE;
   const sheet = createSheet(1024, 1024, tile);
   const { context } = sheet;
   context.fillStyle = MORTAR;
@@ -596,7 +599,7 @@ const THINGS: Thing[] = ["crate", "sack", "jars", "crate", "sack", "barrel", "ja
  * field stays calm for the fight. Each thing casts a soft shade to the bottom right.
  */
 function paintThings(random: () => number): Painting {
-  const tile = 1600;
+  const tile = CELLAR_TILE;
   const low = createSheet(2048, 2048, tile);
   const high = createSheet(2048, 2048, tile);
   for (const right of [false, true]) {
@@ -898,17 +901,34 @@ export const CELLAR_LIGHTS: SceneLights = {
 
 /** The speed of the floor and of the things on it, in field units per second. */
 const FLOOR_SPEED = 28;
+const SPIDER_SEED = 2803;
 
 /**
- * The vaulted cellar: the floor of stone slabs, the things along the walls with the pool of the lamp, the shelves at
- * the walls and the dust in the light. The floor is far below the tops of the shelves: it moves a little slower than
- * the lawn of the garden. The crates, sacks and barrels stand on the floor: they move with it, at the same speed.
+ * The house spiders that run alone over the slabs, in dashes. Their loops keep away from the walls: a spider that ran
+ * over the top of a crate would seem to float over it.
+ */
+function workersOf(): Workers {
+  const trails = loneSpiders(cosmeticRandom(SPIDER_SEED), {
+    tile: CELLAR_TILE,
+    count: 5,
+    left: 320,
+    right: WIDTH - 320,
+    keepFree: [],
+  });
+  return workersOn(CELLAR_TILE, trails, SPIDER_SEED + 1);
+}
+
+/**
+ * The vaulted cellar: the floor of stone slabs, the things along the walls with the pool of the lamp, house spiders
+ * that run over the slabs, the shelves at the walls and the dust in the light. The floor is far below the tops of the
+ * shelves: it moves a little slower than the lawn of the garden. The crates, sacks and barrels stand on the floor:
+ * they move with it, at the same speed.
  * Else they slide over the slabs and seem to float.
  */
 export const CELLAR_ART: SceneArt = {
   ground: { paint: paintFloor, speed: FLOOR_SPEED },
   plants: { paint: paintThings, speed: FLOOR_SPEED },
-  workers: null,
+  workers: workersOf,
   near: paintShelves,
   blur: paintDust,
   haze: new Color(0.02, 0.024, 0.034),

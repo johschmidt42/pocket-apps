@@ -1,6 +1,7 @@
 import { FIELD } from "../sim/field.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import {
+  away,
   between,
   FULL,
   hsl,
@@ -331,6 +332,74 @@ export function paintBlurLeaves(random: () => number, color: string): Painting {
     });
   }
   return { canvas: soften(sheet, 4), tile };
+}
+
+/**
+ * Paints an entrance of a nest of ants at (0, 0), in the units of a thing: a loose ring of fine crumbs of earth around
+ * a dark hole, with no hard edge. The crumbs lie densest in the ring and thin out into the ground around it. Each crumb
+ * is a small lump: lit at its top left, with a shade at its bottom right. `radius` is the radius of the ring, `tone`
+ * the color of the crumbs: a little lighter than the ground, so that the dark ants show on it.
+ */
+export function paintNestHole(
+  context: CanvasRenderingContext2D,
+  random: () => number,
+  radius: number,
+  tone: Tone,
+): void {
+  // A soft brown underlay: the crumbs hide the lawn in the ring, but nowhere is there an edge.
+  fill(
+    context,
+    glow(context, { x: 0, y: 0 }, 0, radius * 1.35, [
+      toneColor(tone, -6, 0.75),
+      toneColor(tone, -4, 0.55),
+      toneColor(tone, -4, 0),
+    ]),
+    () => {
+      traceOval(context, { x: 0, y: 0 }, radius * 1.35, radius * 1.35, 0, 0);
+    },
+  );
+  // The hole, soft at its edge.
+  for (const [size, alpha] of [
+    [0.34, 0.45],
+    [0.2, 0.95],
+  ] as const) {
+    fill(context, hsl(24, 30, 5, alpha), () => {
+      traceOval(context, { x: 0, y: 0 }, radius * size, radius * size * 0.85, random(), 0);
+    });
+  }
+  type Crumb = { at: Point; size: number; lighter: number };
+  const crumbs: Crumb[] = Array.from({ length: Math.round(radius * 9) }, () => {
+    // Most crumbs lie in the ring. Fewer crumbs lie far out in the ground.
+    const reach = radius * (0.32 + Math.abs(between(random, -1, 1) * between(random, 0, 1)) * 1.1);
+    const at = away({ x: 0, y: 0 }, random() * FULL, reach);
+    return { at, size: between(random, 0.9, 2.1), lighter: between(random, -8, 10) };
+  });
+  fill(context, hsl(24, 30, 4, 0.5), () => {
+    for (const { at, size } of crumbs) {
+      traceOval(context, { x: at.x + size * 0.5, y: at.y + size * 0.6 }, size, size * 0.85, 0, 0);
+    }
+  });
+  for (const lighter of [-8, 0, 8]) {
+    fill(context, toneColor(tone, lighter), () => {
+      for (const crumb of crumbs) {
+        if (Math.abs(crumb.lighter - lighter) <= 4) {
+          traceOval(context, crumb.at, crumb.size, crumb.size * 0.85, 0, 0);
+        }
+      }
+    });
+  }
+  fill(context, toneColor(tone, 18, 0.6), () => {
+    for (const { at, size } of crumbs) {
+      traceOval(
+        context,
+        { x: at.x - size * 0.35, y: at.y - size * 0.4 },
+        size * 0.4,
+        size * 0.35,
+        0,
+        0,
+      );
+    }
+  });
 }
 
 /**
