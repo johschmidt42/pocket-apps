@@ -635,6 +635,8 @@ export function createGame(
     const real = Math.max(now - last, 0) / 1000;
     last = now;
     let seconds = 0;
+    // True in the picture of the big blast of a dead boss: the sounds play its explosion then.
+    let bossBlast = false;
     const events: SimEvent[] = [];
     if (screen === "playing") {
       // The slow motion holds its factor first. Then it goes back to the normal speed.
@@ -677,6 +679,7 @@ export function createGame(
       if (blastIn !== null) {
         blastIn -= seconds;
         if (blastIn <= 0) {
+          bossBlast = true;
           blastIn = null;
           // Seven can die while the boss dies, by its helpers: then the loss has no slow motion.
           if (state.over !== "lost")
@@ -694,7 +697,7 @@ export function createGame(
     } else if (screen !== "paused") {
       seconds = Math.min(real, LONGEST_FRAME_SECONDS);
     }
-    onFrame?.({ events, state, screen });
+    onFrame?.({ events, state, screen, bossBlast });
     update(seconds, events);
     view.draw();
 
@@ -865,7 +868,7 @@ export function createGame(
     dispose() {
       cancelAnimationFrame(handle);
       // The lasting sounds end with the game.
-      onFrame?.({ events: [], state, screen: "title" });
+      onFrame?.({ events: [], state, screen: "title", bossBlast: false });
       listeners.clear();
       controls.dispose();
       view.dispose();

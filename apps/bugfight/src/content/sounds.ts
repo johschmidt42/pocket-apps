@@ -129,6 +129,7 @@ export const SOUND_NAMES = [
   "bearerArrive",
   "carriersDown",
   "queenRise",
+  "bossDying",
   "bossDied",
   // The world and the round
   "webHit",
@@ -222,6 +223,26 @@ function anyTake(name: string, volumes: readonly [number, ...number[]], gap: num
       },
     ],
     volume: loudest,
+    variation: RECORDED,
+    gap,
+  };
+}
+
+/** A sound of several recordings with the same volume: each play picks one of them at random. */
+function anyOf(files: readonly [string, ...string[]], volume: number, gap: number): Sound {
+  const [first, ...rest] = files;
+  return {
+    layers: [
+      {
+        kind: "clip",
+        data: file(first),
+        start: 0,
+        gain: 1,
+        rate: 1,
+        alternatives: rest.map((name) => ({ data: file(name), gain: 1 })),
+      },
+    ],
+    volume,
     variation: RECORDED,
     gap,
   };
@@ -452,7 +473,15 @@ export const SOUNDS = {
     c: recording("queenFall-1", 0.79, 1.6),
     d: recording("queenFall-2", 0.8, 1.6),
   }, // -26
-  bossDied: takes("bossDied", [1.2, 1.3, 1.26], 2.6), // -22
+  // The death of a boss: first the build-up, while its body pops faster and faster; then, at the big blast in the
+  // picture (about 2 s later), an epic explosion. D is the explosion that played at the death before.
+  bossDying: takes("bossDying", [0.82, 0.82, 0.84], 2.2), // -26
+  bossDied: {
+    a: recording("bossBlastEpic-1", 1.7, 4.2),
+    b: recording("bossBlastEpic-2", 1.7, 4.2),
+    c: recording("bossBlastEpic-3", 1.5, 4.2),
+    d: recording("bossDied-3", 1.26, 2.6),
+  }, // -20
   webHit: takes("webHit", [0.3, 0.28, 0.26], 0.6), // -38
   webBounce: takes("webBounce", [0.28, 0.32, 0.28], 0.5), // -38
   webTorn: takes("webTorn", [0.31, 0.33, 0.36], 0.5), // -35
@@ -461,11 +490,16 @@ export const SOUNDS = {
   leafTorn: takes("leafTorn", [0.22, 0.23, 0.22], 0.6), // -37
   waveDone: takes("waveDone", [0.45, 0.44, 0.45], 1.1), // -31
   // The idea of the player: a cool riff of an electric guitar. D is the fanfare that played before.
+  // The idea of the player: a cool riff of an electric guitar. A: one of the five cleanest riffs, a new one at
+  // random each time. B: only the riff that the player heard first. C: the fanfare that played before.
   waveCleared: {
-    a: recording("victoryRiff-3", 0.58, 2.6),
-    b: recording("victoryRiff-1", 0.58, 2.7),
-    c: recording("victoryRiff-2", 0.58, 2.7),
-    d: recording("waveClearedFanfare-2", 0.58, 2.2),
+    a: anyOf(
+      ["victoryRiff-3", "victoryRiff-1", "victoryRiff-4", "victoryRiff-5", "victoryRiffFast-3"],
+      0.58,
+      2.7,
+    ),
+    b: recording("victoryRiff-3", 0.58, 2.6),
+    c: recording("waveClearedFanfare-2", 0.58, 2.2),
   }, // -28
   // The sounds of the whole game (2026-12-03): one take each, chosen by the agent. The other takes are in the
   // library.
@@ -568,7 +602,7 @@ export const SOUNDS = {
  */
 export const DEFAULT_CANDIDATES: Partial<Record<SoundName, Candidate>> = {
   bossRoar: "b",
-  bossDied: "c",
+  bossDying: "b",
   enemySpit: "b",
   sevenWings: "b",
   fluffHit: "c",

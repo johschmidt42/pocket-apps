@@ -30,7 +30,7 @@ function setup(settings: SoundSettings = DEFAULT_SOUND_SETTINGS) {
     sustain,
     /** One picture of a running game with these events. */
     sounds: (events: readonly SimEvent[]) => {
-      frame({ events, state, screen: "playing" });
+      frame({ events, state, screen: "playing", bossBlast: false });
     },
     frame,
     state,
@@ -72,7 +72,7 @@ describe("the sounds of the game", () => {
     const { play, sounds } = setup({ candidates: {}, varied: true });
     sounds([{ type: "enemy-hit", id: 1, kind: "ant" }]);
     expect(play).toHaveBeenLastCalledWith(SOUNDS.hit.a, { times: 1, varied: true });
-    expect(candidateIn(DEFAULT_SOUND_SETTINGS, "bossDied")).toBe("c");
+    expect(candidateIn(DEFAULT_SOUND_SETTINGS, "bossDying")).toBe("b");
     expect(candidateIn(DEFAULT_SOUND_SETTINGS, "spit")).toBe("a");
   });
 
@@ -131,7 +131,7 @@ describe("the sounds of the game", () => {
       SOUNDS.guardHit.a,
       SOUNDS.guardHit.a,
       SOUNDS.armorHit.a,
-      SOUNDS.bossDied.a,
+      SOUNDS.bossDying.a,
     ]);
   });
 
@@ -169,7 +169,7 @@ describe("the sounds of the game", () => {
     const levels = () =>
       Object.fromEntries(sustain.mock.calls.map(([sound, level]) => [nameOf(sound), level]));
     state.enemies = state.enemies.slice(0, 6);
-    frame({ events: [], state, screen: "playing" });
+    frame({ events: [], state, screen: "playing", bossBlast: false });
     expect(levels()).toEqual({
       sevenWings: 1,
       swarmWings: 0.58,
@@ -190,19 +190,19 @@ describe("the sounds of the game", () => {
       ...createState(1, WAVES.mosquitoes).enemies.slice(0, 1),
       ...createState(1, WAVES.weavers).enemies,
     ];
-    frame({ events: [], state, screen: "playing" });
+    frame({ events: [], state, screen: "playing", bossBlast: false });
     expect(levels()).toMatchObject({ swarmWings: 1, gasLoop: 1, beamLoop: 1, waspBuzz: 0 });
     expect(levels().mosquitoBuzz).toBeCloseTo(0.3875);
     expect(levels().spiderCrawl).toBeGreaterThan(0.3);
     // In the pause, all is silent.
     sustain.mockClear();
-    frame({ events: [], state, screen: "paused" });
+    frame({ events: [], state, screen: "paused", bossBlast: false });
     expect(new Set(sustain.mock.calls.map(([, level]) => level))).toEqual(new Set([0]));
     // Another choice silences the wings that played before. Without enemies, the swarm is silent.
     sustain.mockClear();
     state.enemies = [];
     choose({ candidates: { sevenWings: "b" }, varied: true });
-    frame({ events: [], state, screen: "playing" });
+    frame({ events: [], state, screen: "playing", bossBlast: false });
     expect(sustain.mock.calls.slice(0, 3)).toEqual([
       [SOUNDS.sevenWings.a, 0],
       [SOUNDS.sevenWings.b, 1],
@@ -212,8 +212,8 @@ describe("the sounds of the game", () => {
 
   it("plays the sounds that the watcher finds in the state", () => {
     const { play, frame, state } = setup({ candidates: {}, varied: true });
-    frame({ events: [], state, screen: "playing" });
-    frame({ events: [], state, screen: "paused" });
+    frame({ events: [], state, screen: "playing", bossBlast: false });
+    frame({ events: [], state, screen: "paused", bossBlast: false });
     expect(play).toHaveBeenLastCalledWith(SOUNDS.uiPause.a, { times: 1, varied: true });
   });
 
@@ -225,7 +225,7 @@ describe("the sounds of the game", () => {
   it("changes the candidate of one sound and keeps the others", () => {
     const next = withCandidate(DEFAULT_SOUND_SETTINGS, "hit", "c");
     expect(candidateIn(next, "hit")).toBe("c");
-    expect(candidateIn(next, "bossDied")).toBe("c");
+    expect(candidateIn(next, "bossDying")).toBe("b");
     expect(next.varied).toBe(true);
   });
 
@@ -239,5 +239,11 @@ describe("the sounds of the game", () => {
     const [shot, bass] = played(play);
     expect(shot!.volume).toBeGreaterThan(SOUNDS.fluff.a.volume);
     expect(bass!.volume).toBeCloseTo(SOUNDS.powerThump.a.volume);
+  });
+
+  it("plays the epic explosion in the picture in which a dead boss bursts", () => {
+    const { play, frame, state } = setup({ candidates: {}, varied: true });
+    frame({ events: [], state, screen: "playing", bossBlast: true });
+    expect(played(play)).toEqual([SOUNDS.bossDied.a]);
   });
 });

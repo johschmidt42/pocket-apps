@@ -206,3 +206,16 @@ noise" (the player's idea for the victory: a riff of an electric guitar).
 | `spiderSwing-*`      | 0.8     | P   | 3                                                | A spider swings past on a long silk thread, a soft airy whoosh with a faint creak of the thread                                   |
 | `spiderlingPatter-*` | 3.0     | L   | loop-spiderlingPatterSoft-2, -1 (low-pass 5 kHz) | Many tiny baby spiders scurry over leaves, a soft fast patter of tiny legs, dry and low, no squeaks, continuous                   |
 | `victoryRiff-*`      | 2.5     | J   | 3, 1, 2                                          | A cool electric guitar riff, an energetic rock lick that ends on a big power chord                                                |
+
+## Prompts after the third play (2026-12-03)
+
+More riffs for the victory, so that the player does not hear the same one each time, and an epic explosion for the
+end of a boss. E: "epic cinematic video game sound effect, huge and powerful, clean, no background noise". The prompt
+`victoryRiff` got the takes 4 and 5. The riffs with a spectral flatness over 0.1 stay in the library.
+
+| Files               | Seconds | End | Game                                     | Prompt                                                                                                                              |
+| ------------------- | ------- | --- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `victoryRiff-*`     | 2.5     | J   | 4, 5 (with 1 and 3: the riffs at random) | A cool electric guitar riff, an energetic rock lick that ends on a big power chord                                                  |
+| `victoryRiffFast-*` | 2.5     | J   | 3 (in the riffs at random)               | A short triumphant electric guitar riff, a fast rock lick that ends on a big power chord                                            |
+| `bossDying-*`       | 2.0     | B   | 1, 2, 3                                  | A giant monster is about to explode, small explosions pop faster and faster on its body and a deep rumble rises, the tension builds |
+| `bossBlastEpic-*`   | 4.0     | E   | 1, 2, 3                                  | An epic cinematic explosion, a massive deep boom with a powerful shockwave and a long rumbling tail                                 |

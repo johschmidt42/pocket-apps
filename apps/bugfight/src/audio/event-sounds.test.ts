@@ -30,7 +30,7 @@ describe("the sound of an event", () => {
     expect(death("hornet")).toBe("deathWasp");
     expect(death("anopheles")).toBe("deathMosquito");
     expect(death("glowworm")).toBe("deathFirefly");
-    expect(death("bigcaterpillar")).toBe("bossDied");
+    expect(death("bigcaterpillar")).toBe("bossDying");
   });
 
   it("gives the sparks on the carriers of the queen their hit, and the other events their sound", () => {

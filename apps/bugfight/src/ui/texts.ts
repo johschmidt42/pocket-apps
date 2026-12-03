@@ -252,6 +252,7 @@ const ENGLISH = {
     powerThump: "Power bass",
     spiderSwing: "Spider swings",
     spiderlingPatter: "Spiderlings crawl",
+    bossDying: "Boss dying",
   } satisfies Record<SoundName, string>,
   /** When each sound plays in the game. */
   soundWhen: {
@@ -291,7 +292,7 @@ const ENGLISH = {
     bossHit: "A weapon hits a boss.",
     guardHit: "A weapon hits a carrier of the queen.",
     carriersDown: "The last carrier of the queen is down, and she falls.",
-    bossDied: "A boss dies: the final explosion.",
+    bossDied: "A dead boss bursts: the big explosion at the end.",
     webHit: "A stone sticks in a spider web.",
     webBounce: "A stone bounces off the band of the web of a wasp spider.",
     webTorn: "A cell of a spider web tears open.",
@@ -374,6 +375,7 @@ const ENGLISH = {
       "The bass under a shot: louder with each level of the fire power, silent at level 1.",
     spiderSwing: "A spider mother swings through the middle under her anchor.",
     spiderlingPatter: "The small spiders on the field patter, louder with more of them.",
+    bossDying: "A boss dies: its body pops faster and faster until it bursts.",
   } satisfies Record<SoundName, string>,
   /** Where a candidate comes from: code (see `synth.ts`) or a recording. */
   soundCode: "From code",
@@ -874,6 +876,7 @@ const GERMAN: Texts = {
     powerThump: "Kraft-Bass",
     spiderSwing: "Spinne schwingt",
     spiderlingPatter: "Spinnenkinder krabbeln",
+    bossDying: "Boss vergeht",
   },
   soundWhen: {
     spit: "Seven schießt einen Kirschkern. Höhere Feuerkraft klingt tiefer und lauter.",
@@ -913,7 +916,7 @@ const GERMAN: Texts = {
     bossHit: "Eine Waffe trifft einen Boss.",
     guardHit: "Eine Waffe trifft einen Träger der Königin.",
     carriersDown: "Der letzte Träger der Königin ist besiegt, und sie stürzt ab.",
-    bossDied: "Ein Boss stirbt: die große Explosion am Ende.",
+    bossDied: "Ein toter Boss platzt: die große Explosion am Ende.",
     webHit: "Ein Stein bleibt in einem Spinnennetz hängen.",
     webBounce: "Ein Stein prallt vom Band des Netzes einer Wespenspinne ab.",
     webTorn: "Eine Zelle eines Spinnennetzes reißt auf.",
@@ -996,6 +999,7 @@ const GERMAN: Texts = {
       "Der Bass unter einem Schuss: lauter mit jeder Stufe der Feuerkraft, still auf Stufe 1.",
     spiderSwing: "Eine Spinnenmutter schwingt unter ihrem Ankerpunkt durch die Mitte.",
     spiderlingPatter: "Die kleinen Spinnen im Feld trippeln, lauter mit mehr von ihnen.",
+    bossDying: "Ein Boss stirbt: sein Körper ploppt immer schneller, bis er platzt.",
   },
   soundCode: "Aus Code",
   soundRecording: "Aufnahme",

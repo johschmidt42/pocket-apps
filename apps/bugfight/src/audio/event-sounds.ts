@@ -112,9 +112,9 @@ function hitOf(kind: EnemyKindName): SoundName {
   return body === undefined ? "hit" : HITS[body];
 }
 
-/** The sound of the death of an enemy of this kind: a boss has its big explosion. */
+/** The sound of the death of an enemy of this kind: a boss has its build-up to the big blast (see `bossBlast`). */
 function deathOf(kind: EnemyKindName): SoundName {
-  if (isBossKind(kind)) return "bossDied";
+  if (isBossKind(kind)) return "bossDying";
   const body = BODIES[kind];
   return body === undefined ? "enemyDied" : DEATHS[body];
 }
@@ -137,7 +137,7 @@ export const HIDES: Partial<Record<SoundName, readonly SoundName[]>> = {
   armorHit: ["hit", "hitShell"],
   guardHit: ["hit"],
   caterpillarBurst: ["enemyDied", "hitSquish"],
-  bossDied: ["bossHit", "enemyDied"],
+  bossDying: ["bossHit", "enemyDied"],
   deathShell: ["hitShell"],
   nestDeath: ["hitPaper"],
 };

@@ -62,6 +62,8 @@ export type SoundFrame = {
   /** The state of the game in the picture. The sounds only read it. */
   state: GameState;
   screen: Screen;
+  /** True in the picture in which a dead boss bursts: its big blast, about 2 s after its death (`BOSS_DEATH`). */
+  bossBlast: boolean;
 };
 
 /** The enemies without wings: the caterpillars, the spiders, the nest, the glowworm female, and the ant queen. */
@@ -213,7 +215,7 @@ export function createGameSounds(
   /** The sound that each lasting sound played last: a new choice in the debug panel silences the old one. */
   const lastLasting = new Map<SoundName, Sound>();
   const watch = createWatcher();
-  return ({ events, state, screen }) => {
+  return ({ events, state, screen, bossBlast }) => {
     const current = settings();
     const levels = levelsOf(state, screen);
     for (const name of LASTING) {
@@ -225,6 +227,7 @@ export function createGameSounds(
     }
 
     const names = new Set([...events.map(soundFor), ...watch(state, screen)]);
+    if (bossBlast) names.add("bossDied");
     for (const name of SOUND_NAMES) {
       if (!names.has(name)) continue;
       for (const hidden of HIDES[name] ?? []) names.delete(hidden);
