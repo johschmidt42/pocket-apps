@@ -112,8 +112,10 @@ describe("the campaign", () => {
   it("builds the waves of a level: its choices of the enemies with its amount, or its boss", () => {
     const toolbox = levelOf("toolbox");
     const waves = wavesOfLevel(toolbox);
-    expect(waves).toHaveLength(2);
+    // The ants and the caterpillars come together, in one wave (the user's wish).
+    expect(waves).toHaveLength(1);
     expect(waves[0]?.ants).toBeDefined();
+    expect(waves[0]?.caterpillars).toBeDefined();
     expect(wavesOfLevel(levelOf("mini-boss"))).toEqual([BOSS_WAVES.bigcaterpillar]);
   });
 });
