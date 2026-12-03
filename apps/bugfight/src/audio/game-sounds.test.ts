@@ -358,6 +358,17 @@ describe("the sounds of the game", () => {
       ended: false,
     });
     expect(levels()).toMatchObject({ musicMenu: 0, musicMap: 1 });
+    // Each place has its own music in the fight.
+    frame({
+      events: [],
+      state,
+      screen: "playing",
+      scene: "pond",
+      bossBlast: false,
+      levelUnlocked: false,
+      ended: false,
+    });
+    expect(levels()).toMatchObject({ musicMap: 0, musicFight: 0, musicPond: 1 });
     state.enemies.push(...createState(1, BOSS_WAVES.antqueen).enemies);
     frame({
       events: [],
@@ -368,7 +379,7 @@ describe("the sounds of the game", () => {
       levelUnlocked: false,
       ended: false,
     });
-    expect(levels()).toMatchObject({ musicFight: 0, musicBoss: 1 });
+    expect(levels()).toMatchObject({ musicFight: 0, musicPond: 0, musicBoss: 1 });
     state.over = "won";
     frame({
       events: [],

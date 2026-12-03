@@ -161,6 +161,16 @@ export const SOUND_NAMES = [
   "musicMenu",
   "musicMap",
   "musicFight",
+  "musicPond",
+  "musicSunflowers",
+  "musicAutumn",
+  "musicGreenhouse",
+  "musicCellar",
+  "musicAntnest",
+  "musicPicnic",
+  "musicForest",
+  "musicCave",
+  "musicNight",
   "musicBoss",
   "musicBossRage",
   // The places
@@ -735,6 +745,17 @@ export const SOUNDS = {
   musicMenu: music("loop-musicMenu-2", 48.082, 0.49), // -34 integrated (the whole piece, not its loudest moment)
   musicMap: music("loop-musicMap-2", 48.082, 0.21), // -34 integrated (the whole piece, not its loudest moment)
   musicFight: music("loop-musicFight-2", 48.029, 0.15), // -34 integrated (the whole piece, not its loudest moment)
+  // The music of the fight at each place (the garden has musicFight).
+  musicPond: music("loop-musicPond-2", 48.029, 0.17), // -34 integrated
+  musicSunflowers: music("loop-musicSunflowers-2", 48.082, 0.17), // -34 integrated
+  musicAutumn: music("loop-musicAutumn-2", 48.029, 0.2), // -34 integrated
+  musicGreenhouse: music("loop-musicGreenhouse-1", 48.082, 0.16), // -34 integrated
+  musicCellar: music("loop-musicCellarDark-1", 48.029, 0.24), // -34 integrated (darker: it should sound a little threatening)
+  musicAntnest: music("loop-musicAntnestDark-1", 48.082, 0.21), // -34 integrated (darker: it should sound a little threatening)
+  musicPicnic: music("loop-musicPicnic-2", 48.082, 0.16), // -34 integrated
+  musicForest: music("loop-musicForest-1", 48.082, 0.16), // -34 integrated
+  musicCave: music("loop-musicCaveDark-1", 48.082, 0.3), // -34 integrated (darker: it should sound a little threatening)
+  musicNight: music("loop-musicNightDark-1", 48.082, 0.23), // -34 integrated (darker: it should sound a little threatening)
   musicBoss: music("loop-musicBoss-2", 48.082, 0.2), // -32 integrated (the whole piece, not its loudest moment)
   // The boss music in the last phase of a boss: 6 % faster (and a little higher), as the fight gets hot.
   musicBossRage: { a: slower(music("loop-musicBoss-2", 48.082, 0.2).a, 1.06) }, // -32 integrated

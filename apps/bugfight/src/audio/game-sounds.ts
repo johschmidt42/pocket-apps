@@ -228,6 +228,16 @@ const LASTING = [
   "musicMenu",
   "musicMap",
   "musicFight",
+  "musicPond",
+  "musicSunflowers",
+  "musicAutumn",
+  "musicGreenhouse",
+  "musicCellar",
+  "musicAntnest",
+  "musicPicnic",
+  "musicForest",
+  "musicCave",
+  "musicNight",
   "musicBoss",
   "musicBossRage",
   "ambGarden",
@@ -261,8 +271,26 @@ const AMBIENCE: Record<SceneName, SoundName> = {
 /** The level of the sound of the place in the pause: quieter, as the music. */
 const PAUSED_AMBIENCE = 0.35;
 
-/** The music of each screen. The fight has the music of the boss while a boss is on the field. */
-const MUSIC_OF: Record<Screen, "musicMenu" | "musicMap" | "musicFight" | null> = {
+/** The music of the fight at each place: each place has its own piece. A boss has the music of the boss. */
+const FIGHT_MUSIC = {
+  garden: "musicFight",
+  pond: "musicPond",
+  sunflowers: "musicSunflowers",
+  autumn: "musicAutumn",
+  greenhouse: "musicGreenhouse",
+  cellar: "musicCellar",
+  antnest: "musicAntnest",
+  picnic: "musicPicnic",
+  forest: "musicForest",
+  cave: "musicCave",
+  night: "musicNight",
+} as const satisfies Record<SceneName, SoundName>;
+
+/**
+ * The music of each screen. "fight": the music of the place (`FIGHT_MUSIC`), or of the boss while a boss is on the
+ * field.
+ */
+const MUSIC_OF: Record<Screen, "musicMenu" | "musicMap" | "fight" | null> = {
   title: "musicMenu",
   setup: "musicMenu",
   settings: "musicMenu",
@@ -270,8 +298,8 @@ const MUSIC_OF: Record<Screen, "musicMenu" | "musicMap" | "musicFight" | null> =
   // No music in the sound lab: it would play under the sounds that the player compares.
   sounds: null,
   campaign: "musicMap",
-  playing: "musicFight",
-  paused: "musicFight",
+  playing: "fight",
+  paused: "fight",
   won: null,
   lost: null,
 };
@@ -286,17 +314,24 @@ const MUSIC_FADE = 0.8;
  * The music of a picture, and its level. The game over ends the music: the victory or the defeat plays. `null`: no
  * music.
  */
-function musicOf(state: GameState, screen: Screen): [SoundName, number] | null {
+function musicOf(state: GameState, screen: Screen, scene: SceneName): [SoundName, number] | null {
   const piece = MUSIC_OF[screen];
-  if (piece === null || (piece === "musicFight" && state.over !== null)) return null;
+  if (piece === null || (piece === "fight" && state.over !== null)) return null;
   const level = screen === "paused" ? PAUSED_MUSIC : 1;
+  if (piece !== "fight") return [piece, level];
   const boss = state.enemies.find((enemy) => isBossKind(enemy.kind));
-  if (piece !== "musicFight" || boss === undefined) return [piece, level];
+  if (boss === undefined) return [FIGHT_MUSIC[scene], level];
   // In its last phase, the boss gets the faster music.
   return ["phase" in boss && boss.phase === 3 ? "musicBossRage" : "musicBoss", level];
 }
 
-const MUSIC = ["musicMenu", "musicMap", "musicFight", "musicBoss", "musicBossRage"] as const;
+const MUSIC = [
+  "musicMenu",
+  "musicMap",
+  ...Object.values(FIGHT_MUSIC),
+  "musicBoss",
+  "musicBossRage",
+] as const;
 
 /** The level of a group of `count` enemies: one enemy is already a third, else the player hears only many. */
 function groupLevel(count: number, full: number): number {
@@ -309,7 +344,7 @@ function groupLevel(count: number, full: number): number {
  */
 function levelsOf(state: GameState, screen: Screen, scene: SceneName): Map<SoundName, number> {
   const levels = new Map<SoundName, number>();
-  const music = musicOf(state, screen);
+  const music = musicOf(state, screen, scene);
   if (music !== null) levels.set(...music);
   if (screen === "paused") levels.set(AMBIENCE[scene], PAUSED_AMBIENCE);
   if (screen !== "playing" || state.over !== null) return levels;
