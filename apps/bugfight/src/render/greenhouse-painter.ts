@@ -1447,6 +1447,7 @@ export const GREENHOUSE_ART: SceneArt = {
   ground: { paint: paintFloor, speed: 26 },
   plants: { paint: paintBenches, speed: PLANTS_SPEED },
   workers: workersOf,
+  fliers: null,
   near: paintRoof,
   blur: paintSteam,
   haze: new Color(0.016, 0.03, 0.022),

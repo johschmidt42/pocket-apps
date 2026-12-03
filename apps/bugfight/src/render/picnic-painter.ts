@@ -308,6 +308,7 @@ export const PICNIC_ART: SceneArt = {
   ground: { paint: paintGround, speed: FLOOR_SPEED },
   plants: { paint: paintThings, speed: FLOOR_SPEED },
   workers: workersOf,
+  fliers: null,
   near: paintNear,
   blur: paintBlur,
   haze: new Color(0.03, 0.08, 0.05),

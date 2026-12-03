@@ -1120,6 +1120,7 @@ export const CAVE_ART: SceneArt = {
   ground: { paint: paintFloor, speed: FLOOR_SPEED },
   plants: { paint: paintThings, speed: FLOOR_SPEED },
   workers: spidersOf,
+  fliers: null,
   near: paintNear,
   blur: paintBlur,
   haze: new Color(0.015, 0.022, 0.022),

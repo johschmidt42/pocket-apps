@@ -922,6 +922,7 @@ export const FOREST_ART: SceneArt = {
   ground: { paint: paintFloor, speed: FLOOR_SPEED },
   plants: { paint: paintThings, speed: FLOOR_SPEED },
   workers: workersOf,
+  fliers: null,
   near: paintNear,
   blur: paintBlur,
   haze: new Color(0.03, 0.035, 0.02),

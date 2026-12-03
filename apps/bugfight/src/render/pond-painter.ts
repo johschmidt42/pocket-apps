@@ -1,4 +1,6 @@
 import { Color } from "three";
+import { cosmeticRandom } from "./cosmetic-random.ts";
+import { pondDragonflies, type Fliers } from "./fliers.ts";
 import { DAY_LIGHTS } from "./lights.ts";
 import { DAY_DUST, PLANTS_SPEED, type SceneArt } from "./scene-art.ts";
 import {
@@ -337,7 +339,7 @@ function paintAlgae(sheet: Sheet, random: () => number, center: Point, size: num
  * their perfect round rings looked foreign (the user's remark).
  */
 function paintSurface(random: () => number): Painting {
-  const tile = 1600;
+  const tile = SURFACE_TILE;
   const low = createSheet(2048, 2048, tile);
   const high = createSheet(2048, 2048, tile);
 
@@ -454,14 +456,41 @@ function paintPondBlur(random: () => number): Painting {
   return { canvas: soften(sheet, 4), tile };
 }
 
+/** The surface of the pond repeats after this distance. */
+const SURFACE_TILE = 1600;
+const DRAGONFLY_SEED = 2203;
+
 /**
- * The pond: the deep water, the lily pads on the surface, the reeds at the edges and blurred pads and leaves.
+ * The dragonflies over the pond. Each one patrols its own part of the pond at a side of the field, and flies out of the
+ * field and back now and then: the middle stays calm. Their shadows fall on the surface and move with it.
+ */
+function dragonfliesOf(): Fliers {
+  const random = cosmeticRandom(DRAGONFLY_SEED);
+  return {
+    speed: PLANTS_SPEED,
+    tile: SURFACE_TILE,
+    light: { kind: "sun" },
+    // The dragonflies fly over the surface: they move faster than their shadows (53 to 56 field units per second),
+    // and slower than the reeds (85). A larger lift puts the flier too far from its shadow at the top of the field.
+    lift: 0.12,
+    fliers: pondDragonflies(random, [
+      { home: { x: 250, y: 250 }, reach: { x: 200, y: 170 }, stops: 9 },
+      { home: { x: 1350, y: 800 }, reach: { x: 200, y: 170 }, stops: 9 },
+      { home: { x: 260, y: 1350 }, reach: { x: 200, y: 150 }, stops: 8 },
+    ]),
+  };
+}
+
+/**
+ * The pond: the deep water, the lily pads on the surface, dragonflies over it, the reeds at the edges and blurred pads
+ * and leaves.
  * The deep water is farther from the surface than the lawn is from the plants: it moves slower.
  */
 export const POND_ART: SceneArt = {
   ground: { paint: paintWater, speed: 24 },
   plants: { paint: paintSurface, speed: PLANTS_SPEED },
   workers: null,
+  fliers: dragonfliesOf,
   near: paintReeds,
   blur: paintPondBlur,
   haze: new Color(0.016, 0.07, 0.075),

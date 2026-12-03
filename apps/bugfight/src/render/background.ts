@@ -21,13 +21,15 @@ import { paintDot, type Painting } from "./paint-canvas.ts";
 import type { PaintLayer, SceneArt } from "./scene-art.ts";
 import { SCENE_ARTS } from "./scenes.ts";
 import { LAYER } from "./stage.ts";
+import { createFliersView } from "./fliers-view.ts";
 import { createWorkersView } from "./workers-view.ts";
 
 /**
  * The scene behind the fight, seen from above: a painted picture in four layers, for example the garden.
- * The painter of each scene gives its layers, its haze, its lights and its dust (see `scenes.ts`), and in the ant nest
- * the small worker ants that walk on the floor. Each layer moves down at its own speed. A layer that is nearer to the
- * camera is faster. This gives the picture depth and a feeling of flight.
+ * The painter of each scene gives its layers, its haze, its lights and its dust (see `scenes.ts`), the small animals that
+ * walk on its floor (for example the worker ants of the ant nest), and the insects that fly low over it (the dragonflies
+ * of the pond). Each layer moves down at its own speed. A layer that is nearer to the camera is faster. This gives the
+ * picture depth and a feeling of flight.
  */
 export type Background = {
   object: Group;
@@ -207,6 +209,10 @@ export function createBackground(scene: SceneName, seed: number): Background {
   const workers = art.workers === null ? null : createWorkersView(art.workers(), art.ground.speed);
   if (workers !== null) object.add(workers.object);
   workers?.update(0, 0);
+  // The fliers fly over the ground: their shadows move with it, they themselves move a little faster.
+  const fliers = art.fliers === null ? null : createFliersView(art.fliers());
+  if (fliers !== null) object.add(fliers.object);
+  fliers?.update(0, 0);
 
   const hazeMaterial = new ShaderMaterial({
     vertexShader: VERTEX,
@@ -264,6 +270,7 @@ export function createBackground(scene: SceneName, seed: number): Background {
       travel += seconds * pace;
       for (const layer of layers) layer.move(travel);
       workers?.update(time, travel);
+      fliers?.update(time, travel);
       const bottom = -FIELD.height / 2 - 40;
       const drift = Math.max(pace, DUST_LEAST);
       for (const dot of dots) {
@@ -275,6 +282,7 @@ export function createBackground(scene: SceneName, seed: number): Background {
     dispose() {
       for (const layer of layers) layer.dispose();
       workers?.dispose();
+      fliers?.dispose();
       geometry.dispose();
       hazeMaterial.dispose();
       dotTexture.dispose();

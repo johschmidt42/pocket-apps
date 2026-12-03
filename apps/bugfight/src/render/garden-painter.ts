@@ -618,6 +618,7 @@ export const GARDEN_ART: SceneArt = {
   ground: { paint: paintGround, speed: LAWN_SPEED },
   plants: { paint: paintPlants, speed: LAWN_SPEED },
   workers: workersOf,
+  fliers: null,
   near: paintNear,
   blur: paintBlur,
   haze: new Color(0.024, 0.1, 0.055),

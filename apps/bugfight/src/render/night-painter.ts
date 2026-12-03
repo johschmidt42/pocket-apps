@@ -63,6 +63,7 @@ import {
   type Point,
   type Spot,
 } from "./paint-shapes.ts";
+import { lampMoths, type Fliers } from "./fliers.ts";
 import { loneSpiders, workersOn, type Workers } from "./workers.ts";
 
 /**
@@ -93,6 +94,7 @@ const LANTERN_FOOT: Spot = { center: LANTERN.center, radius: ROOF * 1.3 };
 const STONE_SEED = 1631;
 const MOON_SEED = 1637;
 const SPIDER_SEED = 1657;
+const MOTH_SEED = 1663;
 
 function stonesOf(): Spot[] {
   return nightStones(cosmeticRandom(STONE_SEED), TILE);
@@ -112,6 +114,22 @@ function workersOf(): Workers {
     keepFree: [LANTERN_FOOT],
   });
   return workersOn(TILE, trails, SPIDER_SEED + 1);
+}
+
+/**
+ * The moths that flutter around the lamp of the lantern. The lamp is their light: their shadows fall away from it, on
+ * the lawn in its pool of light. They are there only when the lantern is.
+ */
+function mothsOf(): Fliers {
+  return {
+    speed: LAWN_SPEED,
+    tile: TILE,
+    light: { kind: "lamp", at: LANTERN.center },
+    // The lamp is low, and the roof of the lantern moves with the lawn: the moths at the lamp move only a little faster.
+    // Else they would leave the lamp behind on the screen.
+    lift: 0.05,
+    fliers: lampMoths(cosmeticRandom(MOTH_SEED), LANTERN.center, 4),
+  };
 }
 
 /** The light of the lantern on the lawn has this number of steps, from faint to strong. */
@@ -896,9 +914,9 @@ export const NIGHT_LIGHTS: SceneLights = {
 const LAWN_SPEED = 30;
 
 /**
- * The garden at night: the same lawn as by day, in the light of the moon, with the lantern and its pool of light, and
- * wolf spiders that hunt alone on the lawn. The plants and the lantern stand in the lawn: they move with it, at the
- * same speed. Else they slide over the lawn and seem to float.
+ * The garden at night: the same lawn as by day, in the light of the moon, with the lantern and its pool of light, moths
+ * that flutter around its lamp, and wolf spiders that hunt alone on the lawn. The plants and the lantern stand in the
+ * lawn: they move with it, at the same speed. Else they slide over the lawn and seem to float.
  * On the dark ground, a dot of dust shows much more than by day: the dots are fainter here,
  * so that they do not look like things to collect.
  */
@@ -906,6 +924,7 @@ export const NIGHT_ART: SceneArt = {
   ground: { paint: paintLawn, speed: LAWN_SPEED },
   plants: { paint: paintNightPlants, speed: LAWN_SPEED },
   workers: workersOf,
+  fliers: mothsOf,
   near: paintNightNear,
   blur: paintNightBlur,
   haze: new Color(0.024, 0.012, 0.04),

@@ -1269,6 +1269,7 @@ export const ANTNEST_ART: SceneArt = {
   ground: { paint: paintFloor, speed: FLOOR_SPEED },
   plants: { paint: paintThings, speed: FLOOR_SPEED },
   workers: workersOf,
+  fliers: null,
   near: paintWalls,
   blur: paintTrickle,
   haze: new Color(0.03, 0.022, 0.016),

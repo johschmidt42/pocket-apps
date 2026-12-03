@@ -222,6 +222,16 @@ function sceneLayers(scene: Scene): GardenLayer[] {
   return found.sort((first, second) => first.position.z - second.position.z);
 }
 
+/** The most fliers and shadows in the field at one time, in 40 seconds of the background. */
+function seenFliers(view: View, fliers: InstancedMesh): number {
+  let most = 0;
+  for (let second = 0; second < 40; second++) {
+    view.update(createState(), { seconds: 1, alpha: 1, events: [], hitAreas: false });
+    most = Math.max(most, fliers.count);
+  }
+  return most;
+}
+
 /** How far a layer of the garden moved down, in field units. */
 function movedDown(layer: GardenLayer): number {
   const scroll = layer.material.uniforms.scroll!.value as { x: number; y: number };
@@ -338,7 +348,24 @@ describe("the picture of the game", () => {
     expect(surface).toBeCloseTo(100, 6);
     expect(reeds).toBeCloseTo(170, 6);
     expect(leaves).toBeCloseTo(380, 6);
+    // Dragonflies fly over the surface, under the reeds. Their shadows fall on the surface.
+    const dragonflies = scene.getObjectByName("fliers") as InstancedMesh;
+    expect(dragonflies.position.z).toBeGreaterThan(layers[1]!.position.z);
+    expect(dragonflies.position.z).toBeLessThan(layers[2]!.position.z);
+    expect(seenFliers(view, dragonflies)).toBeGreaterThanOrEqual(2);
     view.dispose();
+  });
+
+  it("has fliers only over the pond and at the lantern of the night", () => {
+    const { view, scene } = createView("night");
+    const moths = scene.getObjectByName("fliers") as InstancedMesh;
+    expect(seenFliers(view, moths)).toBeGreaterThanOrEqual(4);
+    view.dispose();
+    for (const place of ["garden", "cave", "antnest"] as const) {
+      const other = createView(place);
+      expect(other.scene.getObjectByName("fliers")).toBeUndefined();
+      other.view.dispose();
+    }
   });
 
   it("moves the four layers of the sunflower field down: the earth is far below the heads", () => {

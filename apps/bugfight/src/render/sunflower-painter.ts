@@ -633,6 +633,7 @@ export const SUNFLOWER_ART: SceneArt = {
   ground: { paint: paintEarth, speed: 26 },
   plants: { paint: paintHeads, speed: PLANTS_SPEED },
   workers: workersOf,
+  fliers: null,
   near: paintStalks,
   blur: paintFieldBlur,
   haze: new Color(0.07, 0.035, 0.008),
