@@ -85,7 +85,9 @@ export function createLessonView(): LessonView {
     object,
     update(state, seconds) {
       time += seconds;
-      const flowers = state.lesson?.flowers ?? [];
+      // The flowers show only in a game that runs: on the title and on the map, the game of the level waits at its
+      // first tick.
+      const flowers = state.tick > 0 ? (state.lesson?.flowers ?? []) : [];
       // A flower that is gone from the lesson pops.
       for (const [id, picture] of shown) {
         if (flowers.some((one) => one.id === id)) continue;
