@@ -12,6 +12,7 @@ import {
   OPEN_BAND,
   rowPlaces,
   seedSpiral,
+  sunflowerHeads,
 } from "./sunflower-shapes.ts";
 import { placeWorkers } from "./workers.ts";
 
@@ -120,5 +121,26 @@ describe("the ants of the sunflower field", () => {
     const trails = fieldTrails(cosmeticRandom(3));
     expect(trails[0]!.holes).toHaveLength(2);
     expect(placeWorkers(cosmeticRandom(4), trails).length).toBeGreaterThan(10);
+  });
+});
+
+describe("the heads of the sunflowers", () => {
+  it("has a row of large heads at each side, one old head in each row, and young heads nearer to the middle", () => {
+    const heads = sunflowerHeads(cosmeticRandom(5), FIELD_TILE);
+    expect(heads).toHaveLength(16);
+    const large = heads.filter((head) => head.kind !== "young");
+    const young = heads.filter((head) => head.kind === "young");
+    expect(large).toHaveLength(10);
+    expect(heads.filter((head) => head.kind === "old")).toHaveLength(2);
+    for (const head of large) {
+      expect(Math.min(head.center.x, 1600 - head.center.x)).toBeLessThanOrEqual(200);
+      expect(head.radius).toBeGreaterThanOrEqual(115);
+    }
+    for (const head of young) {
+      expect(Math.abs(Math.min(head.center.x, 1600 - head.center.x) - 420)).toBeLessThanOrEqual(70);
+      expect(head.radius).toBeLessThanOrEqual(62);
+    }
+    // The same seed gives the same heads: the painter and the bumblebees agree.
+    expect(sunflowerHeads(cosmeticRandom(5), FIELD_TILE)).toEqual(heads);
   });
 });

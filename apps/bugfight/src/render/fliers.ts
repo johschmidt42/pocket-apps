@@ -15,8 +15,8 @@ import {
   type Wander,
 } from "./flight-paths.ts";
 import { dungSeats, type Dung } from "./dung-shapes.ts";
-import { FULL, between, type Point, type Tone } from "./paint-shapes.ts";
-import { floorToField, wanderLoop } from "./workers.ts";
+import { FULL, between, type Point, type Spot, type Tone } from "./paint-shapes.ts";
+import { floorToField, wanderLoop, wrap } from "./workers.ts";
 
 /**
  * The small insects that fly low over the ground of a scene: dragonflies, moths, butterflies, bumblebees, house flies
@@ -321,6 +321,37 @@ export function stopFliers(
     const flight = stopsFlight(random, route, plan);
     return { kind: "stops", look, flight, offset: random() * flight.seconds };
   });
+}
+
+/**
+ * A round of a flier that visits flowers (or food): the flowers within `reach` of `around`, also over the seam of the
+ * tile, in the order of their direction from `around`. Thus the round goes around once and does not cross itself. On
+ * each flower, the flier lands at a random place, not at its edge (at most 0.4 of its radius from its middle).
+ */
+export function flowerRoute(
+  random: () => number,
+  flowers: Spot[],
+  around: Point,
+  reach: number,
+  tile: number,
+): Point[] {
+  return flowers
+    .map((flower) => {
+      // The copy of the flower that is nearest to `around`.
+      const y = around.y + wrap(flower.center.y - around.y + tile / 2, tile) - tile / 2;
+      return { flower, at: { x: flower.center.x, y } };
+    })
+    .filter(({ at }) => Math.hypot(at.x - around.x, at.y - around.y) <= reach)
+    .sort(
+      (one, other) =>
+        Math.atan2(one.at.y - around.y, one.at.x - around.x) -
+        Math.atan2(other.at.y - around.y, other.at.x - around.x),
+    )
+    .map(({ flower, at }) => {
+      const angle = random() * FULL;
+      const distance = flower.radius * 0.4 * Math.sqrt(random());
+      return { x: at.x + Math.cos(angle) * distance, y: at.y + Math.sin(angle) * distance };
+    });
 }
 
 /** House flies on a pile of dung: each sits on it, buzzes in tight loops over it, and lands on it again. */

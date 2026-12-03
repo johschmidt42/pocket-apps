@@ -102,23 +102,24 @@ const BODIES: Record<Picture, number> = {
 
 /**
  * How each look shows: the side of its square in field units, how strongly it shows (0 to 1: it is never fully there,
- * it is under the haze and out of focus), the picture of its shadow, and how dark its shadow is (a part of
- * `SHADOW_OPACITY`).
+ * it is under the haze and out of focus), the picture of its shadow, how dark its shadow is (a part of
+ * `SHADOW_OPACITY`), and the size of the picture of its shadow (a part of its size: the round shadow fills more of its
+ * picture than a small fly fills of its picture).
  */
 export const LOOKS: Record<
   FlierLook,
-  { size: number; opacity: number; shadow: Picture; shade: number }
+  { size: number; opacity: number; shadow: Picture; shade: number; spread: number }
 > = {
-  darter: { size: DRAGONFLY_SIZE, opacity: 0.9, shadow: "dragonfly-shadow", shade: 1 },
-  chaser: { size: DRAGONFLY_SIZE, opacity: 0.9, shadow: "dragonfly-shadow", shade: 1 },
-  "pale-moth": { size: MOTH_SIZE, opacity: 0.85, shadow: "moth-shadow", shade: 1 },
-  "brown-moth": { size: MOTH_SIZE, opacity: 0.85, shadow: "moth-shadow", shade: 1 },
-  "cabbage-white": { size: 62, opacity: 0.85, shadow: "butterfly-shadow", shade: 0.8 },
-  "speckled-wood": { size: 58, opacity: 0.85, shadow: "butterfly-shadow", shade: 0.8 },
-  "red-admiral": { size: 70, opacity: 0.85, shadow: "butterfly-shadow", shade: 0.8 },
-  bumblebee: { size: 34, opacity: 0.9, shadow: "round-shadow", shade: 0.8 },
-  "house-fly": { size: 22, opacity: 0.9, shadow: "round-shadow", shade: 0.7 },
-  gnat: { size: 12, opacity: 0.85, shadow: "round-shadow", shade: 0.5 },
+  darter: { size: DRAGONFLY_SIZE, opacity: 0.9, shadow: "dragonfly-shadow", shade: 1, spread: 1 },
+  chaser: { size: DRAGONFLY_SIZE, opacity: 0.9, shadow: "dragonfly-shadow", shade: 1, spread: 1 },
+  "pale-moth": { size: MOTH_SIZE, opacity: 0.85, shadow: "moth-shadow", shade: 1, spread: 1 },
+  "brown-moth": { size: MOTH_SIZE, opacity: 0.85, shadow: "moth-shadow", shade: 1, spread: 1 },
+  "cabbage-white": { size: 62, opacity: 0.85, shadow: "butterfly-shadow", shade: 0.8, spread: 1 },
+  "speckled-wood": { size: 58, opacity: 0.85, shadow: "butterfly-shadow", shade: 0.8, spread: 1 },
+  "red-admiral": { size: 70, opacity: 0.85, shadow: "butterfly-shadow", shade: 0.8, spread: 1 },
+  bumblebee: { size: 70, opacity: 0.9, shadow: "round-shadow", shade: 0.8, spread: 0.6 },
+  "house-fly": { size: 56, opacity: 0.9, shadow: "round-shadow", shade: 0.7, spread: 0.4 },
+  gnat: { size: 20, opacity: 0.85, shadow: "round-shadow", shade: 0.5, spread: 0.5 },
 };
 
 /** How dark the shadow of a flier at the height 0 is. A higher flier casts a larger, fainter shadow. */
@@ -773,7 +774,7 @@ export function createFliersView(fliers: Fliers): FliersView {
           count,
           field.shadow,
           pose.angle,
-          look.size * (1 + 0.25 * pose.height),
+          look.size * look.spread * (1 + 0.25 * pose.height),
           cellOf(look.shadow),
           { opacity: SHADOW_OPACITY * look.shade * (1 - 0.4 * pose.height), flap: pose.flap },
         );

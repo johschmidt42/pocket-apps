@@ -6,6 +6,7 @@ import {
   butterflies,
   dragonflyFlight,
   dungFlies,
+  flowerRoute,
   gnatColumn,
   lampFlies,
   stopFliers,
@@ -428,6 +429,27 @@ describe("the new kinds of fliers", () => {
     const seated = bee!.flight.legs.filter((leg) => leg.kind === "land").map((leg) => leg.from);
     expect(seated).toEqual(route);
     expect(flierAt(bee!, 0, { kind: "sun" }).look).toBe("bumblebee");
+  });
+
+  it("visits the flowers near a place in a round, also over the seam, and lands on each flower", () => {
+    const flowers = [
+      { center: { x: 140, y: 1550 }, radius: 140 },
+      { center: { x: 420, y: 200 }, radius: 50 },
+      { center: { x: 140, y: 350 }, radius: 140 },
+      { center: { x: 1460, y: 300 }, radius: 140 },
+    ];
+    const route = flowerRoute(cosmeticRandom(13), flowers, { x: 260, y: 150 }, 420, 1600);
+    // The flower at the right side is too far. The flower at 1550 is near over the seam: its copy at -50.
+    expect(route).toHaveLength(3);
+    const landed = route.map((at) =>
+      flowers.find(
+        (flower) =>
+          Math.hypot(at.x - flower.center.x, at.y - flower.center.y) <= flower.radius * 0.4 ||
+          Math.hypot(at.x - flower.center.x, at.y + 1600 - flower.center.y) <= flower.radius * 0.4,
+      ),
+    );
+    expect(landed.every((flower) => flower !== undefined)).toBe(true);
+    expect(route.some((at) => at.y < 0)).toBe(true);
   });
 
   it("lets house flies circle around a lamp on corners near it", () => {

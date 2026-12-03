@@ -1,3 +1,4 @@
+import { FIELD } from "../sim/field.ts";
 import { away, between, type Point, type Spot } from "./paint-shapes.ts";
 import { smoothPath, trailAlong, wrap, type Trail } from "./workers.ts";
 
@@ -103,6 +104,34 @@ export function rowPlaces(
     x: x + between(random, -spread, spread),
     y: ((index + between(random, 0.38, 0.62)) * tile) / count,
   }));
+}
+
+/** A head of a sunflower in the layer of the heads: its middle, its radius, and its kind. */
+export type Head = { center: Point; radius: number; kind: "bloom" | "old" | "young" };
+
+/**
+ * The heads of the sunflowers: one row of large plants at each side (one head of each row is old), and young plants
+ * with a small head nearer to the middle. The painter and the bumblebees need the same heads: they come from the
+ * random numbers `random` (a fixed seed).
+ */
+export function sunflowerHeads(random: () => number, tile: number): Head[] {
+  const heads: Head[] = [];
+  for (const x of [140, FIELD.width - 140]) {
+    rowPlaces(random, x, 60, 5, tile).forEach((center, index) => {
+      const old = index % 4 === 2;
+      heads.push({
+        center,
+        radius: old ? between(random, 115, 135) : between(random, 125, 165),
+        kind: old ? "old" : "bloom",
+      });
+    });
+  }
+  for (const x of [420, FIELD.width - 420]) {
+    for (const center of rowPlaces(random, x, 70, 3, tile)) {
+      heads.push({ center, radius: between(random, 46, 62), kind: "young" });
+    }
+  }
+  return heads;
 }
 
 /**

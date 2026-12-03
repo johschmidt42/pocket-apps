@@ -1,5 +1,6 @@
 import { Color } from "three";
 import { cosmeticRandom } from "./cosmetic-random.ts";
+import { BUMBLEBEE_PLAN, flowerRoute, stopFliers, type Fliers } from "./fliers.ts";
 import { DAY_LIGHTS } from "./lights.ts";
 import { DAY_DUST, PLANTS_SPEED, type SceneArt } from "./scene-art.ts";
 import {
@@ -55,6 +56,8 @@ import {
   furrowAngle,
   furrowShift,
   rowPlaces,
+  sunflowerHeads,
+  type Head,
   seedSpiral,
 } from "./sunflower-shapes.ts";
 import { workersOn, type Workers } from "./workers.ts";
@@ -72,6 +75,33 @@ const EARTH = hsl(36, 36, 18);
 /** The fine crumbs of earth that the ants carry out of their nest: dry, and a little lighter than the earth. */
 const CRUMBS: Tone = { hue: 34, saturation: 24, lightness: 27 };
 const TRAIL_SEED = 2617;
+const HEAD_SEED = 2621;
+const BEE_SEED = 2633;
+
+/** The heads of the sunflowers: the painter and the bumblebees need the same heads. */
+function headsOf(): Head[] {
+  return sunflowerHeads(cosmeticRandom(HEAD_SEED), FIELD_TILE);
+}
+
+/**
+ * Two bumblebees: each one flies from head to head in one part of a row and lands on each head for a moment. The heads
+ * are in the layer of the heads: the shadows of the bumblebees fall on the heads and their leaves, and a bumblebee that
+ * sits on a head moves with it.
+ */
+function fliersOf(): Fliers {
+  const random = cosmeticRandom(BEE_SEED);
+  const heads = headsOf();
+  return {
+    speed: PLANTS_SPEED,
+    tile: FIELD_TILE,
+    light: { kind: "sun" },
+    lift: 0.12,
+    fliers: stopFliers(random, "bumblebee", BUMBLEBEE_PLAN, [
+      flowerRoute(random, heads, { x: 260, y: 400 }, 420, FIELD_TILE),
+      flowerRoute(random, heads, { x: WIDTH - 260, y: 1200 }, 420, FIELD_TILE),
+    ]),
+  };
+}
 
 /** The ants that walk on their trails in the furrow in the middle of the field. */
 function workersOf(): Workers {
@@ -531,21 +561,15 @@ function paintHeads(random: () => number): Painting {
   const low = createSheet(2048, 2048, tile);
   const high = createSheet(2048, 2048, tile);
 
-  // One row of large plants at each side. One head of each row is old.
-  for (const x of [140, WIDTH - 140]) {
-    rowPlaces(random, x, 60, 5, tile).forEach((center, index) => {
-      const old = index % 4 === 2;
-      const radius = old ? between(random, 115, 135) : between(random, 125, 165);
-      paintPlantLeaves(low, random, center, Math.floor(between(random, 3, 6)), radius * 0.3, 190);
-      paintHead(high, random, center, radius, old ? OLD : BLOOM);
-    });
-  }
-  // Young plants nearer to the middle: smaller leaves and a small head that starts to open.
-  for (const x of [420, WIDTH - 420]) {
-    for (const center of rowPlaces(random, x, 70, 3, tile)) {
-      const radius = between(random, 46, 62);
+  // One row of large plants at each side (one head of each row is old), and young plants nearer to the middle: smaller
+  // leaves and a small head that starts to open.
+  for (const { center, radius, kind } of headsOf()) {
+    if (kind === "young") {
       paintPlantLeaves(low, random, center, Math.floor(between(random, 3, 5)), radius * 0.3, 120);
       paintBud(high, random, center, radius);
+    } else {
+      paintPlantLeaves(low, random, center, Math.floor(between(random, 3, 6)), radius * 0.3, 190);
+      paintHead(high, random, center, radius, kind === "old" ? OLD : BLOOM);
     }
   }
 
@@ -633,7 +657,7 @@ export const SUNFLOWER_ART: SceneArt = {
   ground: { paint: paintEarth, speed: 26 },
   plants: { paint: paintHeads, speed: PLANTS_SPEED },
   workers: workersOf,
-  fliers: null,
+  fliers: fliersOf,
   near: paintStalks,
   blur: paintFieldBlur,
   haze: new Color(0.07, 0.035, 0.008),
