@@ -1,7 +1,7 @@
 import { ToggleGroup, ToggleGroupItem } from "@pocket-apps/ui/components/toggle-group";
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { Check } from "lucide-react";
-import { useId } from "react";
+import { Fragment, useId } from "react";
 import {
   CAMPAIGN_LEVELS,
   nextLevel,
@@ -19,6 +19,16 @@ import { CHOICE_ITEM } from "./choice-style.ts";
 import { ScreenFrame } from "./screen-frame.tsx";
 import { SEVEN_COLOR_ICONS } from "./seven-color-icons.tsx";
 import { useTexts } from "./texts.ts";
+
+/** A step of the path between two levels: a short dashed line. */
+function PathStep() {
+  return (
+    <span
+      aria-hidden="true"
+      className="mx-[0.5cqw] w-[2cqw] border-t-[0.3cqw] border-dashed border-[#ffd83a]/70"
+    />
+  );
+}
 
 /**
  * The map of the campaign (a first form: the map with the growing path comes later). It shows a path of the levels
@@ -60,15 +70,10 @@ export function CampaignScreen({
           {texts.levels}
         </span>
         <div className="relative mt-[2.5cqw] flex items-center">
-          {/* The path between the levels: a dashed line behind them. */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-[2cqw] top-1/2 border-t-[0.3cqw] border-dashed border-[#ffd83a]/70"
-          />
           <ToggleGroup
             type="single"
             aria-labelledby={labelId}
-            className="relative gap-[3cqw]"
+            className="relative gap-0"
             value={level?.id ?? ""}
             onValueChange={(id) => {
               // A click on the chosen level gives no value: the choice stays.
@@ -78,48 +83,52 @@ export function CampaignScreen({
             {open.map((item, index) => {
               const cleared = progress.cleared.includes(item.id);
               return (
-                <ToggleGroupItem
-                  key={item.id}
-                  value={item.id}
-                  aria-label={texts.levelLabel(index + 1, texts.levelNames[item.id], cleared)}
-                  className={cn(
-                    CHOICE_ITEM,
-                    ACTION_FONT,
-                    "relative size-[5.5cqw] skew-x-0 rounded-full border-[0.25cqw] text-[2.2cqw] not-italic",
-                  )}
-                >
-                  {index + 1}
-                  {cleared && (
-                    <Check
-                      aria-hidden="true"
-                      className="absolute -top-[0.6cqw] -right-[0.6cqw] size-[2.2cqw] rounded-full bg-[#3f9c3a] p-[0.3cqw] text-white"
-                    />
-                  )}
-                  {item === next && (
-                    // The small Seven waits on the next level.
-                    <svg
-                      viewBox="0 0 40 40"
-                      aria-hidden="true"
-                      className="absolute -top-[3.6cqw] size-[3.4cqw] animate-bounce"
-                    >
-                      {SEVEN_COLOR_ICONS[sevenColor]}
-                    </svg>
-                  )}
-                </ToggleGroupItem>
+                <Fragment key={item.id}>
+                  {index > 0 && <PathStep />}
+                  <ToggleGroupItem
+                    key={item.id}
+                    value={item.id}
+                    aria-label={texts.levelLabel(index + 1, texts.levelNames[item.id], cleared)}
+                    className={cn(
+                      CHOICE_ITEM,
+                      ACTION_FONT,
+                      "relative size-[5.5cqw] skew-x-0 rounded-full border-[0.25cqw] text-[2.2cqw] not-italic",
+                    )}
+                  >
+                    {index + 1}
+                    {cleared && (
+                      <Check
+                        aria-hidden="true"
+                        className="absolute -top-[0.6cqw] -right-[0.6cqw] size-[2.2cqw] rounded-full bg-[#3f9c3a] p-[0.3cqw] text-white"
+                      />
+                    )}
+                    {item === next && (
+                      // The small Seven waits on the next level.
+                      <svg
+                        viewBox="0 0 40 40"
+                        aria-hidden="true"
+                        className="absolute -top-[3.6cqw] size-[3.4cqw] animate-bounce"
+                      >
+                        {SEVEN_COLOR_ICONS[sevenColor]}
+                      </svg>
+                    )}
+                  </ToggleGroupItem>
+                </Fragment>
               );
             })}
           </ToggleGroup>
           {more && (
-            // The fog: more levels come, but the player does not see them yet.
-            <div
-              aria-hidden="true"
-              className={cn(
-                ACTION_FONT,
-                "relative ml-[3cqw] grid size-[5.5cqw] place-items-center rounded-full border-[0.25cqw] border-dashed border-[#b9c4b0]/60 bg-[rgb(8_14_10/0.5)] text-[2.2cqw] text-[#b9c4b0]/70 blur-[0.08cqw]",
-              )}
-            >
-              ?
-            </div>
+            // The fog: more levels come, but the player does not see them yet. A plain question mark: the slanted
+            // letters of the game made it look mirrored.
+            <>
+              <PathStep />
+              <div
+                aria-hidden="true"
+                className="grid size-[5.5cqw] place-items-center rounded-full border-[0.25cqw] border-dashed border-[#b9c4b0]/60 bg-[rgb(8_14_10/0.5)] text-[2.6cqw] font-black text-[#b9c4b0]/80"
+              >
+                ?
+              </div>
+            </>
           )}
         </div>
         {level === null ? (
