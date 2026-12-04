@@ -57,6 +57,12 @@ export const CAMERA_HEIGHT = 1800;
  */
 const HAZE_HEIGHT = 700;
 
+/**
+ * The roots are painted on the ground, and they start under the trunk. The foot of the trunk gets clear to the ground
+ * over this height: the roots grow out of it, with no hard edge.
+ */
+const FOOT_FADE = 150;
+
 /** The depth of the ground of the tree: on the lawn, under the plants. Its higher parts are nearer. */
 const GROUND_Z = LAYER.treeRoots;
 
@@ -90,7 +96,7 @@ const GROUND_SIZE = 1400;
 const SEED = 71;
 
 /** Makes a material draw with the perspective: the height of a point is its z over the ground of the tree. */
-function withPerspective<M extends Material>(material: M, haze: Color): M {
+function withPerspective<M extends Material>(material: M, haze: Color, footFade = 0): M {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uHeight = { value: CAMERA_HEIGHT };
     shader.uniforms.uGround = { value: GROUND_Z };
@@ -100,6 +106,7 @@ function withPerspective<M extends Material>(material: M, haze: Color): M {
     };
     shader.uniforms.uHazeColor = { value: haze };
     shader.uniforms.uHazeHeight = { value: HAZE_HEIGHT };
+    shader.uniforms.uFootFade = { value: footFade };
     shader.vertexShader = shader.vertexShader
       .replace(
         "#include <common>",
@@ -135,6 +142,7 @@ function withPerspective<M extends Material>(material: M, haze: Color): M {
         `#include <common>
         uniform vec3 uHazeColor;
         uniform float uHazeHeight;
+        uniform float uFootFade;
         varying float vLift;
         varying vec2 vSceneUv;
         ${HAZE_GLSL}`,
@@ -145,7 +153,8 @@ function withPerspective<M extends Material>(material: M, haze: Color): M {
         // The same haze as the ground at this place of the picture, less and less with the height.
         float hazeAmount = hazeOf(vSceneUv) * (1.0 - smoothstep(0.0, uHazeHeight, vLift));
         vec3 hazeLight = linearToOutputTexel(vec4(uHazeColor * hazeAmount, 1.0)).rgb;
-        gl_FragColor.rgb = gl_FragColor.rgb * (1.0 - hazeAmount) + hazeLight;`,
+        gl_FragColor.rgb = gl_FragColor.rgb * (1.0 - hazeAmount) + hazeLight;
+        if (uFootFade > 0.0) gl_FragColor.a *= smoothstep(0.0, uFootFade, vLift);`,
       );
   };
   material.customProgramCacheKey = () => "bugfight-shop-tree";
@@ -298,7 +307,7 @@ function groundTexture(random: () => number): CanvasTexture {
     // The roots start under the flare of the trunk. The entrance lies between the two roots at the front left.
     const angles = [2.2, 2.95, 3.5, 4.3, 5.1, 0.25, 1.1, 1.65];
     for (const angle of angles) {
-      const from = { x: Math.cos(angle) * flare * 0.75, y: Math.sin(angle) * flare * 0.75 };
+      const from = { x: Math.cos(angle) * flare * 0.5, y: Math.sin(angle) * flare * 0.5 };
       paintRoot(context, from, angle, 240 + random() * 160, 80 + random() * 20);
     }
     // The entrance: a dark hole under the foot of the trunk (y down: the front is +y).
@@ -433,7 +442,12 @@ export function createShopTree(): ShopTree {
   object.name = "shop-tree";
   const bark = barkTexture(random);
   const haze = new Color();
-  const barkMaterial = withPerspective(new MeshLambertMaterial({ map: bark }), haze);
+  // The trunk is clear at its foot. Thus it is drawn after the haze and the dust of the scene, over them (see `trunk`).
+  const barkMaterial = withPerspective(
+    new MeshLambertMaterial({ map: bark, transparent: true }),
+    haze,
+    FOOT_FADE,
+  );
   // On a branch, the furrows run along it: the bark turned by a quarter.
   const branchBark = bark.clone();
   branchBark.rotation = Math.PI / 2;
@@ -454,7 +468,10 @@ export function createShopTree(): ShopTree {
   });
   const groundMesh = new Mesh(new PlaneGeometry(GROUND_SIZE, GROUND_SIZE), groundMaterial);
   object.add(groundMesh);
-  const trunk = new Mesh(trunkGeometry(), barkMaterial);
+  // The scene draws the clear things from far to near, by the place of each mesh. The trunk stands on the ground
+  // (`GROUND_Z`), but it shows in front of the haze (`FRONT_Z`): its mesh is at `FRONT_Z`, its shape as deep under it.
+  const trunk = new Mesh(trunkGeometry().translate(0, 0, GROUND_Z - FRONT_Z), barkMaterial);
+  trunk.position.z = FRONT_Z - GROUND_Z;
   object.add(trunk);
   const tips: Vector3[] = [];
   const geometries: BufferGeometry[] = [trunk.geometry, groundMesh.geometry];
