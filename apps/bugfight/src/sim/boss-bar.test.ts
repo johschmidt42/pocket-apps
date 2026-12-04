@@ -39,14 +39,9 @@ describe("the bar of a boss", () => {
     const boss = bossOf(state);
     runUntil(state, () => boss.state === "eating");
     expect(bossBar(state)).toMatchObject({ card: true, cry: null });
-    runUntil(
-      state,
-      () =>
-        state.tick >
-        (BOSS.approachSeconds + BOSS.entrySeconds + BOSS.roarSeconds + BOSS_RULES.cardSeconds) *
-          TICKS_PER_SECOND,
-    );
-    expect(bossBar(state)!.card).toBe(false);
+    const eats = state.tick;
+    runUntil(state, () => !bossBar(state)!.card);
+    expect((state.tick - eats) / TICKS_PER_SECOND).toBeCloseTo(BOSS_RULES.cardSeconds, 1);
   });
 
   test("shows its life in whole percents, its phase, the part that a hit took, and its cry of rage", () => {

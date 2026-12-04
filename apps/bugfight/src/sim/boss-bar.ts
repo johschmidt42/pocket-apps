@@ -1,9 +1,7 @@
-import { BOSS_RULES } from "../content/enemies.ts";
 import { BOSS_INFO, type BossChoice } from "../content/waves.ts";
 import { antQueenCry } from "./antqueen.ts";
 import { bigCaterpillarCry } from "./bigcaterpillar.ts";
 import { isBoss, isEntering, type Boss } from "./boss.ts";
-import { ticksOf } from "./enemy-helpers.ts";
 import { TICK_SECONDS } from "./field.ts";
 import type { GameState } from "./state.ts";
 
@@ -32,7 +30,7 @@ export type BossBar = {
   phase: 1 | 2 | 3;
   /** The parts of its life (in percent) where its phases 2 and 3 start: the bar has a notch there. */
   notches: number[];
-  /** True during its roar and `BOSS_RULES.cardSeconds` after it: then the field shows its name card. */
+  /** True during its roar and `cardSeconds` (`BOSS_RULES`) after it: then the field shows its name card. */
   card: boolean;
   /** Its cry now, or null. */
   cry: BossCry | null;
@@ -78,10 +76,6 @@ export function bossBar(state: GameState): BossBar | null {
   const info = BOSS_INFO[boss.kind];
   const percentOf = (hitPoints: number) =>
     Math.max(Math.ceil((hitPoints / info.hitPoints) * 100), 0);
-  // The name card: from the start of the fight over its entrance and its roar, and a moment more.
-  const cardTicks = ticksOf(
-    (info.approachSeconds ?? 0) + info.entrySeconds + info.roarSeconds + BOSS_RULES.cardSeconds,
-  );
   const length = cryLengthOf(boss);
   const mouth = mouthOf(boss);
   return {
@@ -91,7 +85,7 @@ export function bossBar(state: GameState): BossBar | null {
     hit: boss.hitTicks > 0,
     phase: boss.phase,
     notches: [info.phases[2].from * 100, info.phases[3].from * 100],
-    card: boss.state === "roaring" || state.tick - state.round.startTick < cardTicks,
+    card: boss.cardTicks > 0,
     cry:
       length === null
         ? null

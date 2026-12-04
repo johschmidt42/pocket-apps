@@ -1,7 +1,16 @@
 import { BIG_CATERPILLAR } from "../content/enemies.ts";
 import { pair, type Figure, type FigureInput, type FigurePose, type Part } from "./model.ts";
 import { bossDeath, BOSS_DEATH_MOTION_SECONDS } from "./boss-death.ts";
-import { ANGRY, bossEye, bossFlash, face, FURIOUS, mixMood, restMood } from "./boss-face.ts";
+import {
+  ANGRY,
+  bossEye,
+  bossFlash,
+  face,
+  FURIOUS,
+  mixMood,
+  restMood,
+  type Mood,
+} from "./boss-face.ts";
 import { addPoses, bothSides, ease, keys, wave, type Pose } from "./pose.ts";
 
 // The big caterpillar, the mini boss of the tutorial. It stands up on its back end on a large leaf and shows its face
@@ -418,8 +427,63 @@ function roar(input: FigureInput, seconds: number): Pose {
   );
 }
 
+/** Surprised: wide open eyes, raised brows, small pupils. For the moment in which it sees Seven. */
+const SURPRISED: Mood = {
+  lid: 3,
+  slant: -0.12,
+  brow: -0.25,
+  browDown: -2.5,
+  eye: 1.12,
+  pupil: 0.5,
+  rage: 0,
+};
+
+/**
+ * It sees Seven in its entrance (`seconds` long): it stops chewing, lifts its head from the leaf and stares at him
+ * with wide eyes. Then its face turns furious, its mouth shut tight. Its cry follows.
+ */
+function notice(input: FigureInput, seconds: number): Pose {
+  const time = input.motionTime;
+  const lift = keys(
+    [
+      [0, 0],
+      [0.18, 1],
+    ],
+    time,
+  );
+  const shock = keys(
+    [
+      [0, 0],
+      [0.1, 1],
+      [seconds * 0.55, 1],
+      [seconds * 0.7, 0],
+    ],
+    time,
+  );
+  const fury = keys(
+    [
+      [seconds * 0.55, 0],
+      [seconds * 0.72, 1],
+    ],
+    time,
+  );
+  const mood = mixMood(mixMood(restMood(input), SURPRISED, shock), FURIOUS, fury);
+  return addPoses(sway(input, 0.3), face(input, mood), forkPose(input, 0), {
+    "segment-4": { turn: [0.2 * (1 - lift), 0, 0] },
+    "segment-5": { turn: [0.25 * (1 - lift) - 0.08 * lift, 0, 0] },
+    head: {
+      turn: [0.22 * (1 - lift) - 0.14 * lift + 0.12 * fury, 0, 0],
+      move: [0, 1 + 6 * lift, 1.5],
+      grow: 1 + 0.05 * shock,
+    },
+    mouth: { grow: [1 - 0.15 * fury, 0.8 - 0.4 * fury, 1] },
+  });
+}
+
 function motionPose(input: FigureInput): FigurePose {
   switch (input.motion) {
+    case "notice":
+      return { parts: notice(input, BIG_CATERPILLAR.noticeSeconds), flash: 0 };
     case "roar":
       return { parts: roar(input, BIG_CATERPILLAR.roarSeconds), flash: 0 };
     case "rage":
@@ -475,6 +539,7 @@ export const bigCaterpillar: Figure = {
   spec: { root, shine: 0.12 },
   motions: [
     { name: "eat", label: "Fressen", seconds: null },
+    { name: "notice", label: "Bemerken", seconds: BIG_CATERPILLAR.noticeSeconds },
     { name: "roar", label: "Schrei", seconds: BIG_CATERPILLAR.roarSeconds },
     { name: "rage", label: "Wutschrei", seconds: BIG_CATERPILLAR.rageSeconds },
     { name: "call", label: "Rufen", seconds: BIG_CATERPILLAR.callSeconds },

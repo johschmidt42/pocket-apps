@@ -444,9 +444,10 @@ export function createGame(
   };
   /**
    * The state of a new game. A block alone gets the next pattern in each game and in each wave, so that each wave
-   * looks new. A level of the campaign has the normal toughness and pollen, and no weapon capsules.
+   * looks new. A level of the campaign has the normal toughness and pollen, and no weapon capsules. `again`: a new
+   * try after a death ("Play again"): a boss enters fast.
    */
-  const stateOfGame = () => {
+  const stateOfGame = (again = false) => {
     const patterned = wavesOfGame().map((wave, index) =>
       withPattern(withRows(wave, options.rows), {
         ...BLOCK_PATTERNS[(games - 1 + index) % BLOCK_PATTERNS.length],
@@ -464,7 +465,7 @@ export function createGame(
             pollen: FACTORS.pollen[round.settings.pollen],
             upgrades: FACTORS.upgrades[round.settings.upgrades],
           };
-    const created = createState(games, first, { next, ...rules });
+    const created = createState(games, first, { next, again, ...rules });
     const weapons = weaponsOfGame();
     created.player.primary = weapons.primary;
     created.player.weapon = startWeapon();
@@ -588,11 +589,11 @@ export function createGame(
     publish();
     return true;
   }
-  /** Puts the sim and the picture back to the start. The option "no damage" stays. */
-  const newGame = () => {
+  /** Puts the sim and the picture back to the start. The option "no damage" stays. `again`: see `stateOfGame()`. */
+  const newGame = (again = false) => {
     const { immortal } = state.player;
     games += 1;
-    Object.assign(state, stateOfGame());
+    Object.assign(state, stateOfGame(again));
     if (options.spots !== undefined) state.player.spots = options.spots;
     state.player.level = startLevel;
     state.player.immortal = immortal;
@@ -829,7 +830,7 @@ export function createGame(
     },
     again() {
       if (nextScreen(screen, "again") === screen) return;
-      newGame();
+      newGame(true);
       change("again");
       controls.lock();
     },

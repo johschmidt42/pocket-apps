@@ -21,6 +21,7 @@ import { createGasView } from "./gas-view.ts";
 import { createLights } from "./lights.ts";
 import { createTreeView, OPEN_SKY } from "./tree-view.ts";
 import { createWeatherView } from "./weather-view.ts";
+import { entranceOf } from "../sim/bigcaterpillar.ts";
 import { weatherOf } from "../sim/weather.ts";
 import { createPlayerView } from "./player-view.ts";
 import { createLootView } from "./loot-view.ts";
@@ -472,6 +473,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
           groundSpeed: background.groundSpeed,
           flash: weather.flash(),
           light: weather.figureLight(),
+          fadeInSeconds: entranceOf(state).approach,
           seconds: moment.seconds,
         });
       },

@@ -13,6 +13,7 @@ import {
   type SimEvent,
   type SpecialBurstEvent,
 } from "../sim/events.ts";
+import { FIELD } from "../sim/field.ts";
 import type { GameState } from "../sim/state.ts";
 import { lookOf, PAPER } from "./enemy-looks.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
@@ -311,6 +312,17 @@ const BOSS_LEAF_BITS: Burst = {
   fall: 700,
 };
 
+/** The bits of the leaf that the big caterpillar bites over the field: they fall slowly and turn. */
+const MUNCH_BITS: Burst = {
+  count: 6,
+  colors: [new Color("#2f5e2c"), new Color("#3c6f33"), new Color("#5a4a2a")],
+  slowest: 20,
+  fastest: 110,
+  size: 7,
+  seconds: 2.4,
+  fall: 260,
+};
+
 /** A hit on the big caterpillar: bits of its green skin. */
 const BOSS_SKIN: Burst = {
   count: 6,
@@ -421,6 +433,8 @@ const TRAUMA = {
   blast: 0.45,
   playerHit: 0.65,
   playerDied: 1,
+  /** The leaf of the big caterpillar comes down: its weight bends the twig. */
+  bossLand: 0.4,
   /** A boss cries out: the screen shakes for the whole cry. */
   bossCry: 0.75,
   weakSpot: 0.08,
@@ -785,6 +799,15 @@ export function createEffects(seed: number): Effects {
           case "frass-drop":
           case "leaf-cut":
           case "lightning": // The weather view draws the flash of a lightning.
+            break;
+          // The caterpillar bites its leaf over the field: bits of the leaf fall from the top edge.
+          case "boss-munch":
+            particles.burst(event.x, FIELD.height / 2 + 10, MUNCH_BITS);
+            break;
+          // Its weight bends the twig: the screen shakes a little, and leaves fall from the bough.
+          case "boss-land":
+            trauma = Math.max(trauma, TRAUMA.bossLand);
+            particles.burst(event.x, FIELD.height / 2 - 20, MUNCH_BITS);
             break;
           // All cries of a boss look the same (the user's wish): its roar, its cry of rage and its call.
           case "boss-roar":

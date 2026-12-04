@@ -1239,8 +1239,6 @@ export const BOSS_RULES = {
 export type BossInfo = {
   radius: number;
   hitPoints: number;
-  /** The boss waits over the field this long before it comes in (its place appears first). 0 when it is missing. */
-  approachSeconds?: number;
   /**
    * Its figure reaches this far under its middle (its leaf, for example). It starts its entrance this far over the top
    * edge: nothing of it shows before its entrance. Its `radius` when it is missing.
@@ -1293,12 +1291,20 @@ export const BIG_CATERPILLAR = {
   /** The bot needs about 45 seconds with the "Kernspucker" at level 1, and about 70 seconds with the "Brennglas". */
   hitPoints: 850,
   /**
-   * First the tree over its arena fades in and the clouds come, for `approachSeconds` (the user's wish: first the
-   * tree, then the boss). Then its leaf slides in from the top in `entrySeconds`. Then it rears up and cries out for
-   * `roarSeconds`.
+   * Its entrance (the user's wishes, 2026-12-04): first the tree over its arena fades in and the clouds come, for
+   * `approachSeconds`, while it munches its leaf over the field (one bite in each `munchSeconds`; bits of the leaf
+   * fall). Then its weight bends the twig down: the leaf comes in from the top in `entrySeconds`, goes `bounce.depth`
+   * under its place and springs back. It eats on for `unawareSeconds`: it has not seen Seven. Then it sees him
+   * (`noticeSeconds`): it stops, lifts its head, stares with wide eyes, and its face turns furious. Then it cries out
+   * for `roarSeconds`. In a new try after a death, the entrance is short (`again`): no munching, no notice.
    */
   approachSeconds: 2,
-  entrySeconds: 2.4,
+  entrySeconds: 1.4,
+  unawareSeconds: 1,
+  noticeSeconds: 0.9,
+  munchSeconds: 1.1,
+  bounce: { depth: 40, seconds: 0.5, swing: 0.06 },
+  again: { approachSeconds: 0.6, entrySeconds: 0.9 },
   /** Its leaf hangs far under its middle. */
   entryReach: 420,
   roarSeconds: 1.8,

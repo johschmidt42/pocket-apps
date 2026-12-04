@@ -22,7 +22,7 @@ export function weatherOf(state: GameState): Weather {
     (enemy): enemy is BigCaterpillar => enemy.kind === "bigcaterpillar",
   );
   if (boss !== undefined) {
-    const { clouds, drizzle } = bigCaterpillarStorm(boss);
+    const { clouds, drizzle } = bigCaterpillarStorm(state, boss);
     return { clouds, rain: drizzle, patter: 0, drizzle };
   }
   const rain = rainSoundOf(state);

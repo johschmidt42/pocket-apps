@@ -4,7 +4,6 @@ import {
   type BossPhase,
 } from "../content/enemies.ts";
 import {
-  enter,
   entryStart,
   flinch,
   followHit,
@@ -12,6 +11,7 @@ import {
   isShielded,
   newBossParts,
   nextPhase,
+  roar,
 } from "./boss.ts";
 import { caterpillarX, newOnThread } from "./caterpillars.ts";
 import { setState, ticksOf } from "./enemy-helpers.ts";
@@ -188,6 +188,7 @@ export function bigCaterpillarCry(boss: BigCaterpillar): number | null {
       return BOSS.callSeconds;
     case "waiting":
     case "entering":
+    case "noticing":
     case "eating":
     case "rearing":
     case "spitting":
@@ -203,17 +204,46 @@ export type Storm = {
   drizzle: number;
 };
 
+/** The times of its entrance in seconds: the first time, or short in a new try after a death (`again`). */
+export type Entrance = {
+  approach: number;
+  entry: number;
+  unaware: number;
+  notice: number;
+  munch: boolean;
+};
+
+export function entranceOf(state: GameState): Entrance {
+  if (state.round.again) {
+    return {
+      approach: BOSS.again.approachSeconds,
+      entry: BOSS.again.entrySeconds,
+      unaware: 0,
+      notice: 0,
+      munch: false,
+    };
+  }
+  return {
+    approach: BOSS.approachSeconds,
+    entry: BOSS.entrySeconds,
+    unaware: BOSS.unawareSeconds,
+    notice: BOSS.noticeSeconds,
+    munch: true,
+  };
+}
+
 /**
- * The storm of its fight: the clouds and the drizzle come in its entrance, from the start of its approach to its cry.
- * Each phase is darker.
+ * The storm of its fight: the clouds and the drizzle come in its entrance, from its start until its leaf is at its
+ * place. Each phase is darker.
  */
-export function bigCaterpillarStorm(boss: BigCaterpillar): Storm {
+export function bigCaterpillarStorm(state: GameState, boss: BigCaterpillar): Storm {
   const { clouds, drizzle } = BOSS.storm;
-  if (!isEntering(boss)) return { clouds: clouds[boss.phase], drizzle: drizzle[boss.phase] };
+  if (!isEntering(boss) || boss.state === "noticing") {
+    return { clouds: clouds[boss.phase], drizzle: drizzle[boss.phase] };
+  }
+  const { approach, entry } = entranceOf(state);
   const part =
-    boss.state === "waiting"
-      ? 0
-      : Math.min(boss.stateTicks / ticksOf(BOSS.approachSeconds + BOSS.entrySeconds), 1);
+    boss.state === "waiting" ? 0 : Math.min(boss.stateTicks / ticksOf(approach + entry), 1);
   return { clouds: part * clouds[1], drizzle: part * drizzle[1] };
 }
 
@@ -231,6 +261,66 @@ function storm(state: GameState, boss: BigCaterpillar, events: SimEvent[]): void
   if (boss.lightningTicks <= 0) flash(state, boss, events);
 }
 
+/**
+ * Its leaf under its place after it came down: its weight bends the twig, the leaf goes down and springs back. `since`
+ * is the time since the leaf came to its place, in seconds.
+ */
+function bounceOf(since: number): number {
+  const { depth, seconds } = BOSS.bounce;
+  if (since >= seconds * 2) return 0;
+  // Its deepest point is a quarter of a swing after the leaf came: there it is `depth` under its place.
+  const fade = Math.exp(-(since - seconds / 4) / (seconds * 0.6));
+  return depth * Math.sin((2 * Math.PI * since) / seconds) * fade;
+}
+
+/**
+ * Its entrance in one tick (see `BIG_CATERPILLAR`): it waits over the field and munches while the tree comes, its
+ * leaf comes down and bounces, it eats on, then it sees Seven ("noticing"). In a new try after a death, it roars at
+ * once when its leaf is at its place.
+ */
+function enterArena(
+  state: GameState,
+  boss: BigCaterpillar,
+  placeY: number,
+  events: SimEvent[],
+): void {
+  if (boss.state === "waiting") {
+    setState(boss, "entering");
+    return;
+  }
+  const times = entranceOf(state);
+  const seconds = boss.stateTicks * TICK_SECONDS;
+  const landing = times.approach + times.entry;
+  if (
+    times.munch &&
+    seconds < landing + times.unaware &&
+    boss.stateTicks % ticksOf(BOSS.munchSeconds) === 0
+  ) {
+    events.push({ type: "boss-munch", x: boss.x, y: boss.y });
+  }
+  const start = entryStart(BOSS);
+  if (seconds < times.approach) {
+    boss.y = start;
+    return;
+  }
+  // The weight pulls the leaf down: it gets faster until it is at its place.
+  const part = Math.min((seconds - times.approach) / times.entry, 1);
+  boss.y = start + (placeY - start) * part ** 1.6;
+  if (boss.stateTicks === ticksOf(landing))
+    events.push({ type: "boss-land", x: boss.x, y: placeY });
+  if (part < 1) return;
+  const since = seconds - landing;
+  boss.y = placeY - bounceOf(since);
+  boss.swing += (BOSS.bounce.swing / BOSS.bounce.depth) * bounceOf(since);
+  if (since < times.unaware) return;
+  if (times.notice > 0) {
+    setState(boss, "noticing");
+    return;
+  }
+  roar(boss, events);
+  flash(state, boss, events);
+}
+
 /** Moves the big caterpillar for one tick. */
 export function moveBigCaterpillar(
   state: GameState,
@@ -245,9 +335,15 @@ export function moveBigCaterpillar(
   switch (boss.state) {
     case "waiting":
     case "entering":
-      // The twig bends down from the top edge: the leaf comes to its place. Its cry comes with a lightning.
-      enter(boss, place.y, events);
-      if (bigCaterpillarCry(boss) !== null) flash(state, boss, events);
+      enterArena(state, boss, place.y, events);
+      return;
+    case "noticing":
+      // It stares at Seven. Then it cries out, with a lightning.
+      boss.y = place.y;
+      if (boss.stateTicks >= ticksOf(BOSS.noticeSeconds)) {
+        roar(boss, events);
+        flash(state, boss, events);
+      }
       return;
     case "roaring":
       boss.y = place.y;

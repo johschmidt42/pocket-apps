@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { BIG_CATERPILLAR as BOSS, BOSS_RULES } from "../content/enemies.ts";
 import { BOSS_WAVES } from "../content/waves.ts";
+import { entryStart } from "./boss.ts";
 import {
   bigCaterpillarStorm,
   caterpillarDamage,
@@ -65,7 +66,10 @@ describe("the big caterpillar", () => {
     expect(Math.abs(boss.y - TOP)).toBeLessThan(2);
     expect(events.filter((event) => event.type === "boss-roar")).toHaveLength(1);
     // The entrance takes its time.
-    expect(state.tick / TICKS_PER_SECOND).toBeCloseTo(BOSS.approachSeconds + BOSS.entrySeconds, 1);
+    expect(state.tick / TICKS_PER_SECOND).toBeCloseTo(
+      BOSS.approachSeconds + BOSS.entrySeconds + BOSS.unawareSeconds + BOSS.noticeSeconds,
+      1,
+    );
     expect(isCaterpillarUntouchable(boss)).toBe(true);
     expect(caterpillarDamage(boss, 10)).toBe(0);
     runUntil(state, () => boss.state === "eating");
@@ -114,9 +118,10 @@ describe("the big caterpillar", () => {
   test("hangs on its twig in phase 1: the wind sways it a little, on the arc of a pendulum", () => {
     const { state, boss } = afterEntrance();
     const places: { x: number; y: number; swing: number }[] = [];
+    const eats = state.tick;
     runUntil(state, () => {
       places.push({ x: boss.x, y: boss.y, swing: boss.swing });
-      return state.tick > 8 * TICKS_PER_SECOND;
+      return state.tick > eats + 6 * TICKS_PER_SECOND;
     });
     const farthest = Math.sin(BOSS.swayAngle) * BOSS.twig;
     expect(Math.max(...places.map((place) => Math.abs(place.x)))).toBeLessThanOrEqual(
@@ -270,13 +275,13 @@ describe("the storm of the fight with the big caterpillar", () => {
 
   test("the clouds come in its entrance: dark at its cry, darker than the shower of rain", () => {
     const { state, boss } = fight();
-    expect(bigCaterpillarStorm(boss)).toEqual({ clouds: 0, drizzle: 0 });
+    expect(bigCaterpillarStorm(state, boss)).toEqual({ clouds: 0, drizzle: 0 });
     runUntil(state, () => boss.state === "entering" && boss.stateTicks > 0);
-    const early = bigCaterpillarStorm(boss);
+    const early = bigCaterpillarStorm(state, boss);
     expect(early.clouds).toBeGreaterThan(0);
     expect(early.clouds).toBeLessThan(BOSS.storm.clouds[1]);
     runUntil(state, () => boss.state === "roaring");
-    expect(bigCaterpillarStorm(boss)).toEqual({
+    expect(bigCaterpillarStorm(state, boss)).toEqual({
       clouds: BOSS.storm.clouds[1],
       drizzle: BOSS.storm.drizzle[1],
     });
@@ -295,10 +300,10 @@ describe("the storm of the fight with the big caterpillar", () => {
     const rage = hurtTo(state, boss, 0.6);
     expect(boss.phase).toBe(2);
     expect(lightnings(rage)).toHaveLength(1);
-    expect(bigCaterpillarStorm(boss).clouds).toBe(BOSS.storm.clouds[2]);
+    expect(bigCaterpillarStorm(state, boss).clouds).toBe(BOSS.storm.clouds[2]);
     runUntil(state, () => boss.state === "eating");
     hurtTo(state, boss, 0.3);
-    expect(bigCaterpillarStorm(boss).clouds).toBe(BOSS.storm.clouds[3]);
+    expect(bigCaterpillarStorm(state, boss).clouds).toBe(BOSS.storm.clouds[3]);
     expect(BOSS.storm.clouds[3]).toBeGreaterThan(BOSS.storm.clouds[2]);
     expect(BOSS.storm.clouds[2]).toBeGreaterThan(BOSS.storm.clouds[1]);
   });
@@ -315,5 +320,51 @@ describe("the storm of the fight with the big caterpillar", () => {
     runUntil(state, () => boss.state === "eating");
     const wild = lightnings(runFor(state, 30));
     expect(wild.length).toBeGreaterThan(calm.length);
+  });
+});
+
+describe("the entrance of the big caterpillar", () => {
+  const ofType = (events: SimEvent[], type: SimEvent["type"]) =>
+    events.filter((event) => event.type === type);
+
+  test("munches over the field while the tree comes, comes down with its weight, eats on, sees Seven, cries out", () => {
+    const { state, boss } = fight();
+    // It waits over the field and munches: bits of its leaf fall.
+    const approach = runUntil(state, () => boss.y < entryStart(BOSS));
+    expect(state.tick / TICKS_PER_SECOND).toBeCloseTo(BOSS.approachSeconds, 1);
+    expect(ofType(approach, "boss-munch").length).toBeGreaterThanOrEqual(
+      Math.floor(BOSS.approachSeconds / BOSS.munchSeconds),
+    );
+    // Its leaf comes down. Its weight bends the twig: the leaf goes under its place and springs back.
+    const lowest = { y: Infinity };
+    const entry = runUntil(state, () => {
+      lowest.y = Math.min(lowest.y, boss.y);
+      return boss.state === "noticing";
+    });
+    expect(ofType(entry, "boss-land")).toHaveLength(1);
+    expect(lowest.y).toBeLessThan(TOP - BOSS.bounce.depth / 2);
+    expect(ofType(entry, "boss-munch").length).toBeGreaterThan(0);
+    expect(ofType(entry, "boss-roar")).toHaveLength(0);
+    // It sees Seven: it stops munching. Nothing hurts it, and its bar does not show yet.
+    expect(isCaterpillarUntouchable(boss)).toBe(true);
+    const notice = runUntil(state, () => boss.state === "roaring");
+    expect(ofType(notice, "boss-munch")).toHaveLength(0);
+    expect(ofType(notice, "boss-roar")).toHaveLength(1);
+    expect(ofType(notice, "lightning")).toHaveLength(1);
+    expect(boss.cardTicks).toBeGreaterThan(0);
+  });
+
+  test("is short in a new try after a death: no munching, no notice", () => {
+    const state = createState(1, BOSS_WAVES.bigcaterpillar, { again: true });
+    state.player.immortal = true;
+    const boss = bossOf(state);
+    const events = runUntil(state, () => boss.state === "roaring");
+    expect(state.tick / TICKS_PER_SECOND).toBeCloseTo(
+      BOSS.again.approachSeconds + BOSS.again.entrySeconds,
+      1,
+    );
+    expect(ofType(events, "boss-munch")).toHaveLength(0);
+    expect(ofType(events, "boss-land")).toHaveLength(1);
+    expect(ofType(events, "lightning")).toHaveLength(1);
   });
 });

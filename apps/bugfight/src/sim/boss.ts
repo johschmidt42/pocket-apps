@@ -24,7 +24,15 @@ export function isBoss(enemy: Enemy): enemy is Boss {
 
 /** The shared parts of a new boss: phase 1, no flinch, the bar full. */
 export function newBossParts(hitPoints: number): BossParts {
-  return { phase: 1, hitTicks: 0, hitWeak: false, blockTicks: 0, trail: hitPoints, trailTicks: 0 };
+  return {
+    phase: 1,
+    hitTicks: 0,
+    hitWeak: false,
+    blockTicks: 0,
+    trail: hitPoints,
+    trailTicks: 0,
+    cardTicks: 0,
+  };
 }
 
 /** True if the kind of an enemy is a boss. */
@@ -37,12 +45,7 @@ export function isBossKind(kind: Enemy["kind"]): boolean {
  * A boss adds its other cries in which nothing hurts it.
  */
 export function isShielded(boss: Boss): boolean {
-  return (
-    boss.state === "waiting" ||
-    boss.state === "entering" ||
-    boss.state === "roaring" ||
-    boss.state === "raging"
-  );
+  return isEntering(boss) || boss.state === "roaring" || boss.state === "raging";
 }
 
 /** The height over the field where a boss starts its entrance: nothing of it shows there. */
@@ -50,10 +53,17 @@ export function entryStart(info: BossInfo): number {
   return ABOVE_FIELD + (info.entryReach ?? info.radius);
 }
 
+/** Its first cry, at the end of its entrance: its name card shows for the cry and a moment more. */
+export function roar(boss: Boss, events: SimEvent[]): void {
+  const info = BOSS_INFO[boss.kind];
+  setState(boss, "roaring");
+  boss.cardTicks = ticksOf(info.roarSeconds + BOSS_RULES.cardSeconds);
+  events.push({ type: "boss-roar", x: boss.x, y: boss.y });
+}
+
 /**
- * The entrance of a boss in one tick: from its start over the field to its place `y`, slower at the end. It waits
- * over the field for its `approachSeconds` first. At the end of the entrance it roars. Returns false when its state is
- * not its entrance.
+ * The entrance of a boss in one tick: from its start over the field to its place `y`, slower at the end. At the end of
+ * the entrance it roars. Returns false when its state is not its entrance.
  */
 export function enter(boss: Boss, y: number, events: SimEvent[]): boolean {
   if (boss.state === "waiting") {
@@ -62,30 +72,25 @@ export function enter(boss: Boss, y: number, events: SimEvent[]): boolean {
   }
   if (boss.state !== "entering") return false;
   const info = BOSS_INFO[boss.kind];
-  const part = Math.min(
-    Math.max(boss.stateTicks - ticksOf(info.approachSeconds ?? 0), 0) / ticksOf(info.entrySeconds),
-    1,
-  );
+  const part = Math.min(boss.stateTicks / ticksOf(info.entrySeconds), 1);
   const ease = 1 - (1 - part) ** 3;
   const start = entryStart(info);
   boss.y = start + (y - start) * ease;
-  if (part >= 1) {
-    setState(boss, "roaring");
-    events.push({ type: "boss-roar", x: boss.x, y: boss.y });
-  }
+  if (part >= 1) roar(boss, events);
   return true;
 }
 
-/** True while it enters the field: then the displays do not show it yet. */
+/** True while it enters the field (also while it sees Seven, before its cry): then the displays do not show it yet. */
 export function isEntering(boss: Boss): boolean {
-  return boss.state === "waiting" || boss.state === "entering";
+  return boss.state === "waiting" || boss.state === "entering" || boss.state === "noticing";
 }
 
 /**
- * For each tick of a boss: its flinch and its shine end, and the lost part of the bar of its life follows its hit
- * points down.
+ * For each tick of a boss: its name card, its flinch and its shine end, and the lost part of the bar of its life
+ * follows its hit points down.
  */
 export function followHit(boss: Boss): void {
+  boss.cardTicks = Math.max(boss.cardTicks - 1, 0);
   boss.hitTicks = Math.max(boss.hitTicks - 1, 0);
   boss.blockTicks = Math.max(boss.blockTicks - 1, 0);
   if (boss.trailTicks > 0) {

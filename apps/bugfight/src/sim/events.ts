@@ -38,6 +38,10 @@ export type SimEvent =
   | { type: "enemy-dive"; id: number }
   /** The big caterpillar drops a ball of frass from here (in its phase 3). */
   | { type: "frass-drop"; x: number; y: number }
+  /** The big caterpillar bites its leaf in its entrance, before it sees Seven: bits of the leaf fall. */
+  | { type: "boss-munch"; x: number; y: number }
+  /** The leaf of the big caterpillar comes to its place: its weight bends the twig, the bough creaks. */
+  | { type: "boss-land"; x: number; y: number }
   /** A leafcutter ant cuts a piece of a leaf here. The piece falls. */
   | { type: "leaf-cut"; x: number; y: number }
   /** The queen of the ants drips a drop of acid from here, as she flies. */

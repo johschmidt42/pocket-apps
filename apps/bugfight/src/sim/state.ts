@@ -821,6 +821,8 @@ export type BossParts = {
    */
   trail: number;
   trailTicks: number;
+  /** The ticks that its name card still shows: from its roar on, for the roar and a moment more. */
+  cardTicks: number;
 };
 
 /**
@@ -958,7 +960,9 @@ export type BigCaterpillar = EnemyBase &
     kind: "bigcaterpillar";
     /**
      * - "waiting": over the field, before its start.
-     * - "entering": its leaf slides in from the top edge to its place. Nothing hurts it.
+     * - "entering": the tree comes while it munches over the field, then its leaf comes down to its place, and it eats
+     *   on. Nothing hurts it.
+     * - "noticing": it sees Seven: it stops, stares, and gets furious. Nothing hurts it.
      * - "roaring": it rears up and cries out. Nothing hurts it.
      * - "eating": it eats its leaf: its head is down, and its skin takes little damage.
      * - "rearing": it lifts its head: a spit comes. Its head is up: the weak spot.
@@ -967,7 +971,15 @@ export type BigCaterpillar = EnemyBase &
      * - "calling": it calls small caterpillars (from phase 2 on). Its head is up: the weak spot.
      */
     state:
-      "waiting" | "entering" | "roaring" | "eating" | "rearing" | "spitting" | "raging" | "calling";
+      | "waiting"
+      | "entering"
+      | "noticing"
+      | "roaring"
+      | "eating"
+      | "rearing"
+      | "spitting"
+      | "raging"
+      | "calling";
     /** The ticks to its next spit, and to its next ball of frass (only in phase 3). */
     spitTicks: number;
     frassTicks: number;
@@ -1232,6 +1244,8 @@ export type RoundState = {
   upgrades: number;
   /** The ticks of the pause before the next wave. 0 while a wave runs. */
   breakTicks: number;
+  /** True in a new try of the same game after a death ("Play again"): a boss enters fast. */
+  again: boolean;
   /** The tick at which this wave started. */
   startTick: number;
 };
@@ -1243,7 +1257,13 @@ export const PLAYER_HIT_RADIUS = 15;
 export const PLAYER_MARGIN = 28;
 
 /** The rules of a round for `createState()`: the waves after the first one, and the factors of the settings. */
-export type RoundRules = { next?: Wave[]; toughness?: number; pollen?: number; upgrades?: number };
+export type RoundRules = {
+  next?: Wave[];
+  toughness?: number;
+  pollen?: number;
+  upgrades?: number;
+  again?: boolean;
+};
 
 /**
  * The state at the start of a game: Seven is at the bottom center, and the enemies of the first wave wait out of the
@@ -1308,6 +1328,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       toughness: rules.toughness ?? 1,
       pollen: rules.pollen ?? 1,
       upgrades: rules.upgrades ?? 1,
+      again: rules.again ?? false,
       breakTicks: 0,
       startTick: 0,
     },

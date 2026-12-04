@@ -8,7 +8,6 @@ import {
   PlaneGeometry,
   SRGBColorSpace,
 } from "three";
-import { BIG_CATERPILLAR } from "../content/enemies.ts";
 import { FIELD } from "../sim/field.ts";
 import { PACE_SECONDS } from "./background.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
@@ -32,7 +31,7 @@ import {
  * - The light of a lightning falls through the gaps of the crown: for a moment, a lightning shows the dappled shadow
  *   of the whole crown. The clouds give no sharp shadow. Under the tree, the weather lets only `OPEN_SKY` of the light
  *   of a lightning reach the whole picture (`weather-view.ts`).
- * The tree fades in with the entrance of the caterpillar, before the caterpillar comes (`FADE_IN_SECONDS`): the roots lie on
+ * The tree fades in with the entrance of the caterpillar, before the caterpillar comes (`fadeInSeconds`): the roots lie on
  * the ground, which moves too little to bring them into the picture. After the fight, the tree moves away with the
  * flight and fades out (`FADE_OUT_SECONDS`): the roots start behind the top edge, and their cut ends must not show.
  */
@@ -51,7 +50,8 @@ export type TreeView = {
 /**
  * `show`: a big caterpillar is in the game. `pace`: the pace of the flight now (0 to 1). `groundSpeed`: the speed of
  * the ground of the scene at full pace. `flash`: the light of a lightning (0 to 1). `light`: the light of the figures
- * (`figureLight()` of the weather): the bough gets it too. `seconds`: the time since the last update.
+ * (`figureLight()` of the weather): the bough gets it too. `fadeInSeconds`: the tree fades in in this time, before
+ * the leaf of the caterpillar comes. `seconds`: the time since the last update.
  */
 export type TreeMoment = {
   show: boolean;
@@ -59,6 +59,7 @@ export type TreeMoment = {
   groundSpeed: number;
   flash: number;
   light: number;
+  fadeInSeconds: number;
   seconds: number;
 };
 
@@ -77,11 +78,7 @@ const CROWN_LIGHT = 0.32;
 /** The cool white of a lightning (as in `weather-view.ts`). */
 const FLASH_COLOR = "#dfe8ff";
 
-/**
- * The tree fades in at the start of the entrance of the caterpillar, before its leaf comes (`approachSeconds` in
- * `BIG_CATERPILLAR`), and out after the fight.
- */
-const FADE_IN_SECONDS = BIG_CATERPILLAR.approachSeconds;
+/** After the fight, the tree fades out in this time. */
 const FADE_OUT_SECONDS = 1.5;
 
 /** The scene is a little larger than the field (see `backgroundOf()` in `view.ts`): the parts on the ground are too. */
@@ -183,7 +180,7 @@ export function createTreeView(): TreeView {
         ahead -= moment.pace * moment.seconds;
       }
       shown = moment.show
-        ? Math.min(shown + moment.seconds / FADE_IN_SECONDS, 1)
+        ? Math.min(shown + moment.seconds / moment.fadeInSeconds, 1)
         : Math.max(shown - moment.seconds / FADE_OUT_SECONDS, 0);
       if (parts === null) return;
       if (shown === 0) {
