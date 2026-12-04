@@ -1,5 +1,6 @@
 import { FIELD } from "../sim/field.ts";
-import { away, between, type Point } from "./paint-shapes.ts";
+import { away, between, sideX, type Point, type Spot, type Tone } from "./paint-shapes.ts";
+import { loneWalkers, STRIDER_LOOK, type Trail } from "./workers.ts";
 
 /**
  * The math of the painted pond only: the depth of the water, the lily pads, the duckweed and the algae.
@@ -98,4 +99,51 @@ export function thread(
     const on = away(start, angle, length * part);
     return away(on, side, wave * Math.sin(phase + part * turns * 2 * Math.PI));
   });
+}
+
+/**
+ * The colors of a water strider: a gray brown that is lighter than the dark water (else it does not show), and the
+ * dull light on its top. It is not red, not black, and much smaller and thinner than each enemy.
+ */
+export const STRIDER_TONE: Tone = { hue: 30, saturation: 14, lightness: 30 };
+export const STRIDER_SHINE: Tone = { hue: 34, saturation: 12, lightness: 52 };
+
+/** Where the things on the surface of the pond float: the drifts of duckweed and the groups of lily pads. */
+export type SurfacePlan = {
+  /** A drift of duckweed: its middle, and its reach as its radius. */
+  weeds: Spot[];
+  /** A group of lily pads: its middle, and the farthest reach of a pad from it as its radius. */
+  groups: Spot[];
+};
+
+/** The places of the drifts of duckweed and of the groups of lily pads, most of them at the sides of the field. */
+export function surfacePlan(random: () => number, tile: number): SurfacePlan {
+  const weeds = Array.from({ length: 11 }, () => ({
+    center: { x: sideX(random, 0.6), y: random() * tile },
+    radius: between(random, 50, 120),
+  }));
+  // A pad is at most 110 units from the middle of its group, and at most 76 units large.
+  const groups = Array.from({ length: 14 }, () => ({
+    center: { x: sideX(random, 0.8), y: random() * tile },
+    radius: 110 + 76,
+  }));
+  return { weeds, groups };
+}
+
+/**
+ * The water striders of the pond. Each one rows alone on its own loop on the open water: the loops keep the drifts of
+ * duckweed and the groups of lily pads free, because a water strider lives on open water.
+ */
+export function pondStriders(random: () => number, plan: SurfacePlan, tile: number): Trail[] {
+  return loneWalkers(
+    random,
+    {
+      tile,
+      count: 6,
+      left: 220,
+      right: FIELD.width - 220,
+      keepFree: [...plan.weeds, ...plan.groups],
+    },
+    STRIDER_LOOK,
+  );
 }

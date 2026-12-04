@@ -25,6 +25,7 @@ import {
 import { context2d, fill, glow, traceBlob, traceOval } from "./paint-canvas.ts";
 import { FULL, hsl, toneColor, type Point, type Tone } from "./paint-shapes.ts";
 import { LAYER } from "./stage.ts";
+import { TO_LINEAR } from "./glsl.ts";
 
 /**
  * The small insects that fly low over the ground of a scene, all in one mesh (one draw call): first the shadows of
@@ -155,11 +156,7 @@ const FRAGMENT = `
   varying float vOpacity;
   varying float vFlap;
   varying float vBody;
-  vec3 toLinear(vec3 color) {
-    vec3 low = color / 12.92;
-    vec3 high = pow((color + 0.055) / 1.055, vec3(2.4));
-    return mix(low, high, step(0.04045, color));
-  }
+  ${TO_LINEAR}
   void main() {
     float side = vUv.x - 0.5;
     float away = abs(side);

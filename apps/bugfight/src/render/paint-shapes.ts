@@ -84,6 +84,29 @@ export function clearOf(point: Point, reach: number, spots: Spot[], tile: number
   return spots.every((spot) => tileDistance(point, spot.center, tile) >= spot.radius + reach / 2);
 }
 
+/** A row of stones along the flight: how many, where the row is, and how much each stone differs. */
+export type StoneRow = {
+  count: number;
+  /** The middle of the row at the height `y`. */
+  rowAt: (y: number) => number;
+  /** The largest distance of a stone from the middle of the row, to each side. */
+  jitter: number;
+  /** The smallest and the largest radius of a stone. */
+  least: number;
+  most: number;
+};
+
+/** Flat stepping stones in a row along the flight, one after the other, at about even distances in the tile. */
+export function stonesAlong(random: () => number, row: StoneRow, tile: number): Spot[] {
+  return Array.from({ length: row.count }, (_, index) => {
+    const y = ((index + 0.5 + between(random, -0.2, 0.2)) * tile) / row.count;
+    return {
+      center: { x: row.rowAt(y) + between(random, -row.jitter, row.jitter), y },
+      radius: between(random, row.least, row.most),
+    };
+  });
+}
+
 /** The points of lines as spots of the radius `radius`: a thing that keeps them free keeps the lines free. */
 export function lineSpots(lines: Point[][], radius: number): Spot[] {
   return lines.flat().map((center) => ({ center, radius }));

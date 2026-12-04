@@ -1,13 +1,13 @@
 import { FIELD } from "../sim/field.ts";
 import {
   away,
-  between,
   blade,
   FULL,
   lightAt,
   type Blade,
   type Leaf,
   type Point,
+  stonesAlong,
   type Spot,
 } from "./paint-shapes.ts";
 
@@ -256,14 +256,8 @@ export function stoneRow(y: number, tile: number): number {
 
 /** The stepping stones in a row in the right part of the field, one after the other, at even distances. */
 export function nightStones(random: () => number, tile: number): Spot[] {
-  const count = 9;
-  return Array.from({ length: count }, (_, index) => {
-    const y = ((index + 0.5 + between(random, -0.2, 0.2)) * tile) / count;
-    return {
-      center: { x: stoneRow(y, tile) + between(random, -22, 22), y },
-      radius: between(random, 42, 58),
-    };
-  });
+  const rowAt = (y: number) => stoneRow(y, tile);
+  return stonesAlong(random, { count: 9, rowAt, jitter: 22, least: 42, most: 58 }, tile);
 }
 
 /**

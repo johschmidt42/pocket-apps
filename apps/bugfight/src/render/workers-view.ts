@@ -14,6 +14,7 @@ import {
 } from "three";
 import { FIELD } from "../sim/field.ts";
 import { SPIDER_SHINE, SPIDER_TONE } from "./cave-shapes.ts";
+import { STRIDER_SHINE, STRIDER_TONE } from "./pond-shapes.ts";
 import { context2d, fill, glow, stroke, traceOval } from "./paint-canvas.ts";
 import { hsl, toneColor, type Point } from "./paint-shapes.ts";
 import { LAYER } from "./stage.ts";
@@ -24,9 +25,11 @@ import {
   WORKER_TONE,
   workerAt,
   type Load,
+  type Walker,
   type WorkerPose,
   type Workers,
 } from "./workers.ts";
+import { TO_LINEAR } from "./glsl.ts";
 
 /**
  * The small walkers on the floor of a scene, all in one mesh (one draw call): the worker ants that walk in thin lines
@@ -49,14 +52,26 @@ export type WorkersView = {
 export const WORKER_SIZE = 16;
 /** The side of the square of one small spider, in field units: its legs reach to the edges, its body is a third of it. */
 export const SPIDER_SIZE = 30;
+/** The side of the square of one water strider, in field units: its long legs reach to the edges. */
+export const STRIDER_SIZE = 46;
+
+/** The side of the square of each kind of walker, in field units. */
+const WALKER_SIZE: Record<Walker, number> = {
+  ant: WORKER_SIZE,
+  spider: SPIDER_SIZE,
+  strider: STRIDER_SIZE,
+};
 
 /** The number of pixels of one picture of a worker: square. */
 const CELL = 64;
 /**
- * The pictures of the walkers: two steps of the legs of a worker, each with no load, a grain and brood, and then two
- * steps of the legs of a small spider. The sheet is a power of two wide: 8 pictures.
+ * The pictures of the walkers: two steps of the legs of a worker, each with no load, a grain and brood, then two steps
+ * of the legs of a small spider, then a water strider that stands and one that rows. The sheet is a power of two wide:
+ * 16 pictures (6 are empty).
  */
-const SHEET_CELLS = 8;
+const SHEET_CELLS = 16;
+/** The first picture of the water strider in the sheet. */
+const STRIDER_CELL = 8;
 /** The first picture of the spider in the sheet. */
 const SPIDER_CELL = 6;
 
@@ -80,11 +95,7 @@ const FRAGMENT = `
   uniform sampler2D map;
   varying vec2 vUv;
   varying float vOpacity;
-  vec3 toLinear(vec3 color) {
-    vec3 low = color / 12.92;
-    vec3 high = pow((color + 0.055) / 1.055, vec3(2.4));
-    return mix(low, high, step(0.04045, color));
-  }
+  ${TO_LINEAR}
   void main() {
     vec4 paint = texture2D(map, vUv);
     vec3 color = toLinear(paint.rgb / max(paint.a, 0.001));
@@ -304,6 +315,98 @@ function paintSpider(context: CanvasRenderingContext2D, left: number, step: numb
   context.restore();
 }
 
+/**
+ * The legs of one side of a water strider, as lines from its body through the knee to the foot, in pixels of a
+ * picture. The head points up. The front legs are short and hold the prey. The middle legs are very long: they row.
+ * The hind legs are long and steer. `step` 0: it stands, the legs spread. `step` 1: it rows, the middle legs swept back.
+ */
+function striderLegs(side: number, step: number): { root: Point; knee: Point; foot: Point }[] {
+  const rows = step === 1;
+  return [
+    {
+      root: { x: 32, y: 24 },
+      knee: { x: 32 + side * 4, y: 20 },
+      foot: { x: 32 + side * 6, y: 15 },
+    },
+    {
+      root: { x: 32, y: 29 },
+      knee: { x: 32 + side * 13, y: rows ? 30 : 25 },
+      foot: { x: 32 + side * 29, y: rows ? 38 : 14 },
+    },
+    {
+      root: { x: 32, y: 33 },
+      knee: { x: 32 + side * 9, y: 43 },
+      foot: { x: 32 + side * (rows ? 15 : 19), y: rows ? 61 : 58 },
+    },
+  ];
+}
+
+/**
+ * Paints one water strider into its picture, with its head up: a long thin body that is lit at its top left, thin
+ * legs, and at the end of each long leg a small soft light, where the foot presses a small dent into the water and the
+ * dent catches the sky. It has no rings of ripples: round rings looked foreign on the pond (the user's remark).
+ */
+function paintStrider(context: CanvasRenderingContext2D, left: number, step: number): void {
+  context.save();
+  context.translate(left, 0);
+  const body = toneColor(STRIDER_TONE, 0);
+  const legs = [...striderLegs(1, step), ...striderLegs(-1, step)];
+  // The dents of the feet: a soft light, and a faint dark side at the bottom right.
+  context.filter = "blur(1px)";
+  for (const { foot } of legs.filter((_, index) => index % 3 !== 0)) {
+    fill(context, hsl(190, 30, 6, 0.35), () => {
+      traceOval(context, { x: foot.x + 1, y: foot.y + 1.2 }, 2.6, 2.2, 0, 0);
+    });
+    fill(context, hsl(185, 30, 78, 0.45), () => {
+      traceOval(context, { x: foot.x - 0.5, y: foot.y - 0.5 }, 2.2, 1.8, 0, 0);
+    });
+  }
+  context.filter = "none";
+  stroke(context, body, 1.7, () => {
+    for (const { root, knee } of legs) {
+      context.moveTo(root.x, root.y);
+      context.lineTo(knee.x, knee.y);
+    }
+  });
+  stroke(context, body, 1.1, () => {
+    for (const { knee, foot } of legs) {
+      context.moveTo(knee.x, knee.y);
+      context.lineTo(foot.x, foot.y);
+    }
+  });
+  stroke(context, toneColor(STRIDER_SHINE, 0, 0.5), 0.6, () => {
+    for (const { root, knee } of legs) {
+      context.moveTo(root.x - 0.4, root.y - 0.5);
+      context.lineTo(knee.x - 0.4, knee.y - 0.5);
+    }
+  });
+  // The body: long and thin, the head a little narrower, the two antennas forward.
+  stroke(context, body, 0.9, () => {
+    context.moveTo(31, 19);
+    context.lineTo(29.5, 13);
+    context.moveTo(33, 19);
+    context.lineTo(34.5, 13);
+  });
+  const middle = { x: 32, y: 32 };
+  fill(
+    context,
+    glow(context, { x: 31, y: 26 }, 0, 14, [
+      toneColor(STRIDER_SHINE, 0),
+      toneColor(STRIDER_TONE, 2),
+      toneColor(STRIDER_TONE, -10),
+    ]),
+    () => {
+      traceOval(context, middle, 2.8, 12, 0, 0);
+      traceOval(context, { x: 32, y: 19.5 }, 2.2, 2.6, 0, 0);
+    },
+  );
+  fill(context, hsl(200, 20, 82, 0.8), () => {
+    traceOval(context, { x: 30.6, y: 19 }, 0.8, 0.8, 0, 0);
+    traceOval(context, { x: 33.4, y: 19 }, 0.8, 0.8, 0, 0);
+  });
+  context.restore();
+}
+
 /** Paints the sheet of all pictures of a worker. */
 function workerSheet(): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
@@ -314,6 +417,7 @@ function workerSheet(): HTMLCanvasElement {
     for (const step of [0, 1]) paintWorker(context, (loadIndex * 2 + step) * CELL, step, load);
   });
   for (const step of [0, 1]) paintSpider(context, (SPIDER_CELL + step) * CELL, step);
+  for (const step of [0, 1]) paintStrider(context, (STRIDER_CELL + step) * CELL, step);
   return canvas;
 }
 
@@ -324,6 +428,8 @@ function cellOf(pose: WorkerPose): number {
       return LOADS.indexOf(pose.load) * 2 + pose.step;
     case "spider":
       return SPIDER_CELL + pose.step;
+    case "strider":
+      return STRIDER_CELL + pose.step;
   }
 }
 
@@ -379,7 +485,7 @@ export function createWorkersView(workers: Workers, speed: number): WorkersView 
         place.set(at.x, at.y, 0);
         // The floor has its y down and the field has its y up. The head of the picture points up in the field.
         turn.setFromAxisAngle(zAxis, -pose.angle - Math.PI / 2);
-        const size = (pose.walker === "spider" ? SPIDER_SIZE : WORKER_SIZE) * pose.size;
+        const size = WALKER_SIZE[pose.walker] * pose.size;
         scale.set(size, size, 1);
         matrix.compose(place, turn, scale);
         mesh.setMatrixAt(count, matrix);

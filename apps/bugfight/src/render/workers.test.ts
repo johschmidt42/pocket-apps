@@ -9,6 +9,7 @@ import {
   LOAD_TONES,
   loneSpiders,
   pathLength,
+  runsAt,
   placeWorkers,
   smoothPath,
   trailAlong,
@@ -332,5 +333,38 @@ describe("the spiders that hunt alone", () => {
       keepFree: [everywhere],
     });
     expect(none).toEqual([]);
+  });
+});
+
+describe("a water strider", () => {
+  it("rows with its legs in a dash and spreads them in a pause", () => {
+    const trail: Trail = {
+      ...trailAlong(
+        [
+          { x: 0, y: 0 },
+          { x: 500, y: 0 },
+        ],
+        {
+          gap: 7,
+          ends: "turn",
+          speed: 100,
+          opacity: 1,
+          spacing: { least: 2000, most: 2000 },
+          carriers: 0,
+          load: null,
+          carried: "out",
+          walker: "strider",
+          gait: { run: 0.2, pause: 1 },
+        },
+      ),
+      holes: [],
+    };
+    const worker = { trail: 0, start: 0, phase: 0, carries: false };
+    expect(runsAt(trail, 0.1, 0)).toBe(true);
+    expect(workerAt(trail, worker, 0.1).step).toBe(1);
+    expect(runsAt(trail, 0.5, 0)).toBe(false);
+    expect(workerAt(trail, worker, 0.5).step).toBe(0);
+    // A walker with no gait always runs.
+    expect(runsAt({ ...trail, gait: null }, 0.5, 0)).toBe(true);
   });
 });

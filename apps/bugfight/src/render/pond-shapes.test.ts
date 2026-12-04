@@ -1,7 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { FIELD } from "../sim/field.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
-import { depthAt, drift, lilyPad, padVeins, thread } from "./pond-shapes.ts";
+import {
+  depthAt,
+  drift,
+  lilyPad,
+  padVeins,
+  pondStriders,
+  STRIDER_SHINE,
+  STRIDER_TONE,
+  surfacePlan,
+  thread,
+} from "./pond-shapes.ts";
+import { looksGolden, looksPink, tileDistance } from "./paint-shapes.ts";
+import { placeWorkers } from "./workers.ts";
 
 const TILE = 1600;
 
@@ -90,5 +102,40 @@ describe("the plants of the pond", () => {
       expect(point.x).toBeCloseTo(index * 10, 6);
       expect(Math.abs(point.y)).toBeLessThanOrEqual(6 + 1e-9);
     });
+  });
+});
+
+describe("the water striders of the pond", () => {
+  it("float the duckweed and the groups of pads mostly at the sides", () => {
+    const plan = surfacePlan(cosmeticRandom(1), TILE);
+    expect(plan.weeds).toHaveLength(11);
+    expect(plan.groups).toHaveLength(14);
+    const atSides = plan.groups.filter(({ center }) => Math.abs(center.x - FIELD.width / 2) > 400);
+    expect(atSides.length).toBeGreaterThan(plan.groups.length / 2);
+  });
+
+  it("row alone, in short fast strokes, on the open water", () => {
+    const plan = surfacePlan(cosmeticRandom(2), TILE);
+    const trails = pondStriders(cosmeticRandom(3), plan, TILE);
+    expect(trails.length).toBeGreaterThanOrEqual(3);
+    expect(placeWorkers(cosmeticRandom(4), trails)).toHaveLength(trails.length);
+    for (const trail of trails) {
+      expect(trail.walker).toBe("strider");
+      expect(trail.gait!.run).toBeLessThan(trail.gait!.pause);
+      for (const point of trail.loop) {
+        for (const spot of [...plan.weeds, ...plan.groups]) {
+          expect(tileDistance(point, spot.center, TILE)).toBeGreaterThan(spot.radius);
+        }
+      }
+    }
+  });
+
+  it("are lighter than the water, dull, not pink and not golden", () => {
+    for (const tone of [STRIDER_TONE, STRIDER_SHINE]) {
+      expect(looksPink(tone)).toBe(false);
+      expect(looksGolden(tone)).toBe(false);
+      expect(tone.saturation).toBeLessThanOrEqual(20);
+    }
+    expect(STRIDER_TONE.lightness).toBeGreaterThan(20);
   });
 });

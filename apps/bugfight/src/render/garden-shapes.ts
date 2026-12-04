@@ -1,5 +1,5 @@
 import { FIELD } from "../sim/field.ts";
-import { between, clearOf, lineSpots, type Point, type Spot } from "./paint-shapes.ts";
+import { between, clearOf, lineSpots, stonesAlong, type Point, type Spot } from "./paint-shapes.ts";
 import { smoothPath, trailAlong, type Trail } from "./workers.ts";
 
 /**
@@ -26,14 +26,8 @@ export const PATH_HALF = 70;
 
 /** The flat stepping stones along the path, one after the other, at even distances. */
 export function gardenStones(random: () => number, tile: number): Spot[] {
-  const count = 8;
-  return Array.from({ length: count }, (_, index) => {
-    const y = ((index + 0.5 + between(random, -0.2, 0.2)) * tile) / count;
-    return {
-      center: { x: pathCenter(y, tile) + between(random, -24, 24), y },
-      radius: between(random, 46, 62),
-    };
-  });
+  const rowAt = (y: number) => pathCenter(y, tile);
+  return stonesAlong(random, { count: 8, rowAt, jitter: 24, least: 46, most: 62 }, tile);
 }
 
 /** The large entrance of the nest of the lawn ants, at the start of both trails. */

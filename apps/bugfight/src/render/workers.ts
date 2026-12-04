@@ -14,10 +14,11 @@ import { away, between, clearOf, FULL, type Point, type Spot, type Tone } from "
 export type Load = "grain" | "brood";
 
 /**
- * Who walks on a trail: a worker ant (the ant nest, the picnic), or a small spider (the cave). A spider walks alone:
- * its trail has one walker.
+ * Who walks on a trail: a worker ant (the ant nest, the picnic and more), a small spider (the cave, the night, the
+ * autumn garden, the cellar), or a water strider (the pond). A spider and a water strider walk alone: their trail has
+ * one walker.
  */
-export type Walker = "ant" | "spider";
+export type Walker = "ant" | "spider" | "strider";
 
 /**
  * How a walker moves. `null`: at a steady speed, as the ants. Else in dashes, as a spider: it runs for `run` seconds,
@@ -66,8 +67,12 @@ export type Worker = {
   carries: boolean;
 };
 
-/** All workers of a scene: their trails, the workers on them, and the tile of the floor in field units. */
-export type Workers = { tile: number; trails: Trail[]; workers: Worker[] };
+/**
+ * All workers of a scene: their trails, the workers on them, and the tile of their floor in field units. `layer` is
+ * the layer that they walk on: the ground, or with "plants" the plants layer (the water striders walk on the surface
+ * of the pond, which is the plants layer there, and they move with it).
+ */
+export type Workers = { tile: number; trails: Trail[]; workers: Worker[]; layer?: "plants" };
 
 /** A worker at one time, in the coordinates of the floor. */
 export type WorkerPose = {
@@ -219,11 +224,11 @@ export function wanderLoop(
   return evenLoop(smoothPath([...places, ...places.slice(0, 1)], 12), 1);
 }
 
-/** Where the spiders of `loneSpiders` hunt. */
+/** Where the walkers of `loneWalkers` wander. */
 export type SpiderGround = {
   /** The tile of the floor. */
   tile: number;
-  /** The number of spiders. */
+  /** The number of walkers. */
   count: number;
   /** The middles of their loops are between these two x. */
   left: number;
@@ -232,16 +237,50 @@ export type SpiderGround = {
   keepFree: Spot[];
 };
 
+/** A range of values: from `least` to `most`. */
+export type Span = { least: number; most: number };
+
 /**
- * Small spiders that hunt alone on the floor (a wolf spider on a lawn or in the leaf litter, a house spider in a
- * cellar). Each one walks on its own loop in short dashes, and stands still between them. They are spread along the
- * tile, one after the other.
+ * How a walker that wanders alone looks and moves: its kind, the size of its loop, its speed in a dash, and how long
+ * a dash and a pause last, in seconds.
  */
-export function loneSpiders(random: () => number, ground: SpiderGround): Trail[] {
+export type LoneLook = { walker: Walker; reach: Span; speed: Span; run: Span; pause: Span };
+
+/** A small spider that hunts alone: short dashes and long pauses. */
+export const SPIDER_LOOK: LoneLook = {
+  walker: "spider",
+  reach: { least: 60, most: 130 },
+  speed: { least: 50, most: 85 },
+  run: { least: 0.2, most: 0.6 },
+  pause: { least: 1.5, most: 5 },
+};
+
+/**
+ * A water strider: a very short, fast stroke of its long legs, then it stands on the water. Real water striders are
+ * much faster: at the scale of the field, a real stroke would be a jump across it.
+ */
+export const STRIDER_LOOK: LoneLook = {
+  walker: "strider",
+  reach: { least: 70, most: 150 },
+  speed: { least: 140, most: 200 },
+  run: { least: 0.12, most: 0.25 },
+  pause: { least: 0.4, most: 1.8 },
+};
+
+/** A random value of the span. */
+function within(random: () => number, span: Span): number {
+  return between(random, span.least, span.most);
+}
+
+/**
+ * Walkers that wander alone on the floor: each one on its own loop, in short dashes, and it stands still between them.
+ * They are spread along the tile, one after the other.
+ */
+export function loneWalkers(random: () => number, ground: SpiderGround, look: LoneLook): Trail[] {
   const { tile, count, left, right, keepFree } = ground;
   const trails: Trail[] = [];
   for (let tries = 0; trails.length < count && tries < count * 20; tries++) {
-    const reach = between(random, 60, 130);
+    const reach = within(random, look.reach);
     const center = {
       x: between(random, left, right),
       y: ((trails.length + random()) * tile) / count,
@@ -255,15 +294,23 @@ export function loneSpiders(random: () => number, ground: SpiderGround): Trail[]
       load: null,
       carried: "out",
       carriers: 0,
-      speed: between(random, 50, 85),
+      speed: within(random, look.speed),
       opacity: 1,
-      // One spider on the loop: the next one would be a whole loop away.
+      // One walker on the loop: the next one would be a whole loop away.
       spacing: { least: loop.length - 1, most: loop.length },
-      walker: "spider",
-      gait: { run: between(random, 0.2, 0.6), pause: between(random, 1.5, 5) },
+      walker: look.walker,
+      gait: { run: within(random, look.run), pause: within(random, look.pause) },
     });
   }
   return trails;
+}
+
+/**
+ * Small spiders that hunt alone on the floor (a wolf spider on a lawn or in the leaf litter, a house spider in a
+ * cellar).
+ */
+export function loneSpiders(random: () => number, ground: SpiderGround): Trail[] {
+  return loneWalkers(random, ground, SPIDER_LOOK);
 }
 
 /** How a trail looks and how its workers walk: all of `Trail` but its loop, its holes and its drop. */
@@ -340,6 +387,15 @@ export function wayAt(trail: Trail, time: number, phase: number): number {
   return (done * gait.run + Math.min(now, gait.run)) * speed;
 }
 
+/** True while a walker with a gait in dashes runs, false while it stands still. A walker with no gait always runs. */
+export function runsAt(trail: Trail, time: number, phase: number): boolean {
+  const { gait } = trail;
+  if (gait === null) return true;
+  const cycle = gait.run + gait.pause;
+  const shifted = time + phase * cycle;
+  return shifted - Math.floor(shifted / cycle) * cycle < gait.run;
+}
+
 /** A worker at the time `time` (in seconds): its place on the floor, its direction, its size, its load and its step. */
 export function workerAt(trail: Trail, worker: Worker, time: number): WorkerPose {
   const { loop } = trail;
@@ -371,7 +427,11 @@ export function workerAt(trail: Trail, worker: Worker, time: number): WorkerPose
     angle: way + Math.sin(walked * 1.7 + worker.phase * FULL) * 0.12,
     size: smooth(fromHole / FADE),
     load: worker.carries && share < trail.drop === (trail.carried === "out") ? trail.load : null,
-    step: wrap(Math.floor(walked / STEP), 2),
+    // A water strider rows with its legs in a dash and stands with its legs spread in a pause.
+    step:
+      trail.walker === "strider"
+        ? Number(runsAt(trail, time, worker.phase))
+        : wrap(Math.floor(walked / STEP), 2),
     opacity: trail.opacity,
     walker: trail.walker,
   };

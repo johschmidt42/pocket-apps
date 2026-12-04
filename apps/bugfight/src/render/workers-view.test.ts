@@ -89,9 +89,9 @@ describe("the walking workers", () => {
     const material = view.object.material as ShaderMaterial;
     const texture = material.uniforms.map!.value as Texture;
     expect(texture.generateMipmaps).toBe(true);
-    // The sheet has the legs of a worker in two steps, each with no load, a grain and brood, and the legs of a small
-    // spider in two steps: 8 pictures, with a shade under each walker.
-    expect(context.translate).toHaveBeenCalledTimes(8);
+    // The sheet has the legs of a worker in two steps, each with no load, a grain and brood, the legs of a small
+    // spider in two steps, and a water strider that stands and rows: 10 pictures.
+    expect(context.translate).toHaveBeenCalledTimes(10);
     expect(context.filter).toBe("none");
     view.dispose();
   });

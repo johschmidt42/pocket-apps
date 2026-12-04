@@ -23,6 +23,7 @@ import { SCENE_ARTS } from "./scenes.ts";
 import { LAYER } from "./stage.ts";
 import { createFliersView } from "./fliers-view.ts";
 import { createWorkersView } from "./workers-view.ts";
+import { TO_LINEAR } from "./glsl.ts";
 
 /**
  * The scene behind the fight, seen from above: a painted picture in four layers, for example the garden.
@@ -78,11 +79,7 @@ const FRAGMENT = `
   uniform vec2 scroll;
   uniform float opacity;
   varying vec2 vUv;
-  vec3 toLinear(vec3 color) {
-    vec3 low = color / 12.92;
-    vec3 high = pow((color + 0.055) / 1.055, vec3(2.4));
-    return mix(low, high, step(0.04045, color));
-  }
+  ${TO_LINEAR}
   void main() {
     vec4 paint = texture2D(map, vec2(vUv.x, vUv.y * scroll.x + scroll.y));
     vec3 color = toLinear(paint.rgb / max(paint.a, 0.001));
@@ -207,8 +204,16 @@ export function createBackground(scene: SceneName, seed: number): Background {
     createLayer(layer.paint(random), layer.look, geometry),
   );
   for (const layer of layers) object.add(layer.mesh);
-  // The workers walk on the ground: they move with it, at its speed.
-  const workers = art.workers === null ? null : createWorkersView(art.workers(), art.ground.speed);
+  // The workers walk on the ground: they move with it, at its speed. The water striders walk on the surface of the
+  // pond, the plants layer there: they move with it.
+  const walkers = art.workers === null ? null : art.workers();
+  const workers =
+    walkers === null
+      ? null
+      : createWorkersView(
+          walkers,
+          walkers.layer === "plants" ? art.plants.speed : art.ground.speed,
+        );
   if (workers !== null) object.add(workers.object);
   workers?.update(0, 0);
   // The fliers fly over the ground: their shadows move with it, they themselves move a little faster.

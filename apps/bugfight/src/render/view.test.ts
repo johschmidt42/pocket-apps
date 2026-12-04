@@ -415,6 +415,9 @@ describe("the picture of the game", () => {
     expect(dragonflies.position.z).toBeGreaterThan(layers[1]!.position.z);
     expect(dragonflies.position.z).toBeLessThan(layers[2]!.position.z);
     expect(seenFliers(view, dragonflies)).toBeGreaterThanOrEqual(2);
+    // Water striders row on the surface, in front of it.
+    const striders = scene.getObjectByName("workers") as InstancedMesh;
+    expect(striders.position.z).toBeGreaterThan(layers[1]!.position.z);
     view.dispose();
   });
 

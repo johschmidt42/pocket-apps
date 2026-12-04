@@ -39,7 +39,17 @@ import {
   type Leaf,
   type Point,
 } from "./paint-shapes.ts";
-import { depthAt, drift, lilyPad, padVeins, thread } from "./pond-shapes.ts";
+import {
+  depthAt,
+  drift,
+  lilyPad,
+  padVeins,
+  pondStriders,
+  surfacePlan,
+  thread,
+  type SurfacePlan,
+} from "./pond-shapes.ts";
+import { workersOn, type Workers } from "./workers.ts";
 
 /**
  * The painter of the pond: the camera looks down on the surface of a garden pond.
@@ -343,15 +353,12 @@ function paintSurface(random: () => number): Painting {
   const low = createSheet(2048, 2048, tile);
   const high = createSheet(2048, 2048, tile);
 
+  const plan = planOf();
   // Duckweed floats on the water and casts a small shade, as the pads do.
-  for (let index = 0; index < 11; index++) {
-    const center = { x: sideX(random, 0.6), y: random() * tile };
-    paintDuckweed(high, random, center, between(random, 50, 120));
-  }
+  for (const { center, radius } of plan.weeds) paintDuckweed(high, random, center, radius);
   // Lily pads in groups. Each second group has a water lily that rises a little over the pads: more pink ones
   // than white ones (the user asked for pink water lilies).
-  for (let group = 0; group < 14; group++) {
-    const middle = { x: sideX(random, 0.8), y: random() * tile };
+  plan.groups.forEach(({ center: middle }, group) => {
     const count = Math.floor(between(random, 2, 6));
     for (let index = 0; index < count; index++) {
       paintPad(high, random, near(random, middle, 110, tile), between(random, 32, 76));
@@ -360,7 +367,7 @@ function paintSurface(random: () => number): Painting {
       const look = (group / 2) % 3 === 0 ? WHITE_LILY : PINK_LILY;
       paintLily(high, random, near(random, middle, 50, tile), between(random, 26, 36), look);
     }
-  }
+  });
 
   // The shade of the pads falls on the water and on the flat things.
   drawMoved(low, shadeOf(high, SHADE, 512, 2.5), { x: 10, y: 14 }, 0.55);
@@ -459,6 +466,19 @@ function paintPondBlur(random: () => number): Painting {
 /** The surface of the pond repeats after this distance. */
 const SURFACE_TILE = 1600;
 const DRAGONFLY_SEED = 2203;
+/** The surface and the water striders need the same places of the pads. They get them from the same seed. */
+const PLAN_SEED = 2207;
+const STRIDER_SEED = 2213;
+
+function planOf(): SurfacePlan {
+  return surfacePlan(cosmeticRandom(PLAN_SEED), SURFACE_TILE);
+}
+
+/** The water striders that row on the open water. They walk on the surface: they move with it. */
+function stridersOf(): Workers {
+  const trails = pondStriders(cosmeticRandom(STRIDER_SEED), planOf(), SURFACE_TILE);
+  return { ...workersOn(SURFACE_TILE, trails, STRIDER_SEED + 1), layer: "plants" };
+}
 
 /**
  * The dragonflies over the pond. Each one patrols its own part of the pond at a side of the field, and flies out of the
@@ -482,14 +502,14 @@ function dragonfliesOf(): Fliers {
 }
 
 /**
- * The pond: the deep water, the lily pads on the surface, dragonflies over it, the reeds at the edges and blurred pads
+ * The pond: the deep water, the lily pads on the surface, water striders on it, dragonflies over it, the reeds at the edges and blurred pads
  * and leaves.
  * The deep water is farther from the surface than the lawn is from the plants: it moves slower.
  */
 export const POND_ART: SceneArt = {
   ground: { paint: paintWater, speed: 24 },
   plants: { paint: paintSurface, speed: PLANTS_SPEED },
-  workers: null,
+  workers: stridersOf,
   fliers: dragonfliesOf,
   near: paintReeds,
   blur: paintPondBlur,
