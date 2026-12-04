@@ -2,6 +2,7 @@ import {
   type BufferGeometry,
   CanvasTexture,
   CatmullRomCurve3,
+  Color,
   DoubleSide,
   Group,
   InstancedMesh,
@@ -19,7 +20,9 @@ import {
   Vector3,
   type Material,
 } from "three";
+import { FIELD } from "../sim/field.ts";
 import { VISIT } from "../sim/lesson.ts";
+import { HAZE_GLSL, SCENE_SCALE } from "./background.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import { context2d } from "./paint-canvas.ts";
 import { LAYER } from "./stage.ts";
@@ -39,11 +42,20 @@ export type ShopTree = {
   object: Group;
   /** Puts the tree with the entrance of the shop at this place of the ground (field units). */
   place: (x: number, y: number) => void;
+  /** The color of the haze of the scene. Set it: the lower part of the tree gets the haze of the ground. */
+  haze: Color;
   dispose: () => void;
 };
 
 /** The height of the camera over the ground, in field units: a lower camera gives a stronger perspective. */
 export const CAMERA_HEIGHT = 1800;
+
+/**
+ * The ground of the scene lies under a dark haze (see `background.ts`). The tree is in front of the haze, so it gets
+ * the haze itself: its foot exactly as the ground around it, less and less up to this height. Thus the foot has no
+ * edge to the ground, and the top is clear, near to the camera.
+ */
+const HAZE_HEIGHT = 700;
 
 /** The depth of the ground of the tree: on the lawn, under the plants. Its higher parts are nearer. */
 const GROUND_Z = LAYER.treeRoots;
@@ -78,15 +90,26 @@ const GROUND_SIZE = 1400;
 const SEED = 71;
 
 /** Makes a material draw with the perspective: the height of a point is its z over the ground of the tree. */
-function withPerspective<M extends Material>(material: M): M {
+function withPerspective<M extends Material>(material: M, haze: Color): M {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uHeight = { value: CAMERA_HEIGHT };
     shader.uniforms.uGround = { value: GROUND_Z };
     shader.uniforms.uFront = { value: FRONT_Z };
+    shader.uniforms.uScene = {
+      value: new Vector2(FIELD.width, FIELD.height).multiplyScalar(SCENE_SCALE),
+    };
+    shader.uniforms.uHazeColor = { value: haze };
+    shader.uniforms.uHazeHeight = { value: HAZE_HEIGHT };
     shader.vertexShader = shader.vertexShader
       .replace(
         "#include <common>",
-        "#include <common>\nuniform float uHeight;\nuniform float uGround;\nuniform float uFront;",
+        `#include <common>
+        uniform float uHeight;
+        uniform float uGround;
+        uniform float uFront;
+        uniform vec2 uScene;
+        varying float vLift;
+        varying vec2 vSceneUv;`,
       )
       .replace(
         "#include <project_vertex>",
@@ -98,11 +121,31 @@ function withPerspective<M extends Material>(material: M): M {
         float lift = worldPoint.z - uGround;
         float k = uHeight / max( uHeight - lift, 1.0 );
         worldPoint.xy *= k;
+        vLift = lift;
+        vSceneUv = worldPoint.xy / uScene + 0.5;
         // The tree rises to the camera: it is in front of the haze and the blurred leaves of the scene (else the
         // haze covers its lower part, with an edge where it crosses the haze), and behind the figures.
         worldPoint.z = uFront + lift * 0.12;
         vec4 mvPosition = viewMatrix * worldPoint;
         gl_Position = projectionMatrix * mvPosition;`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        "#include <common>",
+        `#include <common>
+        uniform vec3 uHazeColor;
+        uniform float uHazeHeight;
+        varying float vLift;
+        varying vec2 vSceneUv;
+        ${HAZE_GLSL}`,
+      )
+      .replace(
+        "#include <dithering_fragment>",
+        `#include <dithering_fragment>
+        // The same haze as the ground at this place of the picture, less and less with the height.
+        float hazeAmount = hazeOf(vSceneUv) * (1.0 - smoothstep(0.0, uHazeHeight, vLift));
+        vec3 hazeLight = linearToOutputTexel(vec4(uHazeColor * hazeAmount, 1.0)).rgb;
+        gl_FragColor.rgb = gl_FragColor.rgb * (1.0 - hazeAmount) + hazeLight;`,
       );
   };
   material.customProgramCacheKey = () => "bugfight-shop-tree";
@@ -389,17 +432,19 @@ export function createShopTree(): ShopTree {
   const object = new Group();
   object.name = "shop-tree";
   const bark = barkTexture(random);
-  const barkMaterial = withPerspective(new MeshLambertMaterial({ map: bark }));
+  const haze = new Color();
+  const barkMaterial = withPerspective(new MeshLambertMaterial({ map: bark }), haze);
   // On a branch, the furrows run along it: the bark turned by a quarter.
   const branchBark = bark.clone();
   branchBark.rotation = Math.PI / 2;
   branchBark.center.set(0.5, 0.5);
   branchBark.repeat.set(4, 1);
   branchBark.needsUpdate = true;
-  const branchMaterial = withPerspective(new MeshLambertMaterial({ map: branchBark }));
+  const branchMaterial = withPerspective(new MeshLambertMaterial({ map: branchBark }), haze);
   const leaf = leafTexture();
   const leafMaterial = withPerspective(
     new MeshLambertMaterial({ map: leaf, alphaTest: 0.5, side: DoubleSide }),
+    haze,
   );
   const ground = groundTexture(random);
   const groundMaterial = new MeshBasicMaterial({
@@ -424,6 +469,7 @@ export function createShopTree(): ShopTree {
   object.add(leaves);
   return {
     object,
+    haze,
     place(x, y) {
       object.position.set(x - ENTRANCE.x, y - ENTRANCE.y, GROUND_Z);
     },

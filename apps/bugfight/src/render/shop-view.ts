@@ -1,5 +1,6 @@
 import {
   CanvasTexture,
+  type Color,
   Group,
   LinearFilter,
   Mesh,
@@ -24,7 +25,8 @@ import { TICK_SECONDS } from "../sim/field.ts";
  */
 export type ShopView = {
   object: Group;
-  update: (state: GameState, seconds: number) => void;
+  /** `haze` is the color of the haze of the scene: the foot of the tree gets it as the ground around it. */
+  update: (state: GameState, seconds: number, haze: Color) => void;
   reset: () => void;
   dispose: () => void;
 };
@@ -113,7 +115,7 @@ export function createShopView(): ShopView {
 
   return {
     object,
-    update(state, seconds) {
+    update(state, seconds, haze) {
       const place = state.tick > 0 ? state.lesson?.shop : null;
       if (place === null || place === undefined) {
         object.visible = false;
@@ -126,6 +128,7 @@ export function createShopView(): ShopView {
       // The shop lies on the ground: it comes with the ground, as far as the flight still goes.
       const entrance = { x: place.x, y: place.y + approachLeft(state.tick * TICK_SECONDS) };
       parts.tree.place(entrance.x, entrance.y);
+      parts.tree.haze.copy(haze);
       // She waves in the entrance while Seven comes to her (the step "visit"); then she waits.
       const step = state.lesson?.steps[state.lesson.step];
       const waiting = step?.kind === "visit";

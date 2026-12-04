@@ -1,6 +1,7 @@
 import {
   AdditiveBlending,
   CanvasTexture,
+  type Color,
   Group,
   InstancedMesh,
   LinearFilter,
@@ -34,6 +35,8 @@ import { TO_LINEAR } from "./glsl.ts";
  */
 export type Background = {
   object: Group;
+  /** The color of the haze of the scene. */
+  haze: Color;
   /** The lights of the scene for the figures: the sun, or the moon and a lantern. */
   lights: SceneLights;
   /** The speed of the ground at full pace, in field units per second. Things that lie on the ground move with it. */
@@ -46,6 +49,9 @@ export type Background = {
   update: (seconds: number, pace: number) => void;
   dispose: () => void;
 };
+
+/** The scene is a little larger than the field: thus the screen shake does not show its edge. */
+export const SCENE_SCALE = 1.05;
 
 /** The speed of the smallest dots of dust in field units per second. Larger dots are nearer and faster. */
 const DUST_SPEED = 70;
@@ -94,15 +100,26 @@ const FRAGMENT = `
 // The haze makes the scene calm, most at the top, where the enemies are. The frame moves the eye to the center.
 // The top left and the bottom left corner are darker: the displays of the game lie on them.
 // It is a shader and not a painted picture: a canvas adds a fine pattern of dots to a soft change of color.
+/**
+ * The GLSL function `hazeOf(uv)`: how much the haze and the frame darken the scene at this place of it (0 to 1, `uv` is
+ * 0 to 1 over the scene). The tree of the shop uses it too: its foot gets the same haze as the ground around it.
+ */
+export const HAZE_GLSL = `
+  float hazeOf(vec2 uv) {
+    float haze = uv.y > 0.4 ? mix(0.22, 0.3, (uv.y - 0.4) / 0.6) : mix(0.12, 0.22, uv.y / 0.4);
+    float frame = 0.72 * clamp((distance(uv, vec2(0.5)) - 0.225) / 0.35, 0.0, 1.0);
+    float topLeft = 0.4 * clamp(1.0 - distance(uv, vec2(0.0, 1.0)) / 0.34, 0.0, 1.0);
+    float bottomLeft = 0.45 * clamp(1.0 - distance(uv, vec2(0.0)) / 0.4, 0.0, 1.0);
+    return 1.0 - (1.0 - haze) * (1.0 - frame) * (1.0 - topLeft) * (1.0 - bottomLeft);
+  }
+`;
+
 const HAZE_FRAGMENT = `
   uniform vec3 dark;
   varying vec2 vUv;
+  ${HAZE_GLSL}
   void main() {
-    float haze = vUv.y > 0.4 ? mix(0.22, 0.3, (vUv.y - 0.4) / 0.6) : mix(0.12, 0.22, vUv.y / 0.4);
-    float frame = 0.72 * clamp((distance(vUv, vec2(0.5)) - 0.225) / 0.35, 0.0, 1.0);
-    float topLeft = 0.4 * clamp(1.0 - distance(vUv, vec2(0.0, 1.0)) / 0.34, 0.0, 1.0);
-    float bottomLeft = 0.45 * clamp(1.0 - distance(vUv, vec2(0.0)) / 0.4, 0.0, 1.0);
-    float alpha = 1.0 - (1.0 - haze) * (1.0 - frame) * (1.0 - topLeft) * (1.0 - bottomLeft);
+    float alpha = hazeOf(vUv);
     gl_FragColor = vec4(dark * alpha, alpha);
     #include <colorspace_fragment>
   }
@@ -271,6 +288,7 @@ export function createBackground(scene: SceneName, seed: number): Background {
 
   return {
     object,
+    haze: art.haze,
     lights: art.lights,
     groundSpeed: art.ground.speed,
     update(seconds, pace) {

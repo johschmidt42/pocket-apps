@@ -6,7 +6,7 @@ import type { SceneName } from "../content/scenes.ts";
 import type { SimEvent } from "../sim/events.ts";
 import type { GameState } from "../sim/state.ts";
 import { isBoss } from "../sim/boss.ts";
-import { createBackground, paceToward, type Background } from "./background.ts";
+import { createBackground, paceToward, SCENE_SCALE, type Background } from "./background.ts";
 import { createBlastView } from "./blast-view.ts";
 import { createDebugOverlay } from "./debug-overlay.ts";
 import { createDropsView } from "./drops-view.ts";
@@ -113,8 +113,7 @@ function underTree(state: GameState): boolean {
 /** Paints the background of a scene. */
 function backgroundOf(scene: SceneName): Background {
   const background = createBackground(scene, COSMETIC_SEED);
-  // The scene is a little larger than the field. Thus the screen shake does not show its edge.
-  background.object.scale.setScalar(1.05);
+  background.object.scale.setScalar(SCENE_SCALE);
   return background;
 }
 
@@ -389,7 +388,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
     shop: {
       object: shop.object,
       update: (state, moment) => {
-        shop.update(state, moment.seconds);
+        shop.update(state, moment.seconds, background.haze);
       },
       reset: shop.reset,
       dispose: shop.dispose,
