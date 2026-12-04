@@ -1,4 +1,5 @@
 import { BossDisplay } from "./boss-display.tsx";
+import { WorkshopScreen } from "./workshop-screen.tsx";
 import { WaveBanner } from "./wave-banner.tsx";
 import type { Language } from "@pocket-apps/core/language";
 import type { Fullscreen } from "@pocket-apps/core/use-fullscreen";
@@ -204,6 +205,14 @@ export function Overlay({
           onResume={game.resume}
           onQuit={game.quit}
           onMap={info.mode === "campaign" ? game.toMap : null}
+        />
+      )}
+      {info.screen === "workshop" && info.level?.kind === "workshop" && (
+        <WorkshopScreen
+          offers={info.level.offers}
+          progress={info.progress}
+          onBuy={game.buyUpgrade}
+          onDone={game.leaveWorkshop}
         />
       )}
       {(info.screen === "won" || info.screen === "lost") && (

@@ -1,4 +1,5 @@
 import type { Language } from "@pocket-apps/core/language";
+import type { UpgradeName } from "../content/upgrades.ts";
 import { createContext, useContext } from "react";
 import type { SceneName } from "../content/scenes.ts";
 import type { Fight } from "../content/rounds.ts";
@@ -731,10 +732,32 @@ const ENGLISH = {
     "first-wings": "First Wings",
     toolbox: "The Toolbox",
     rain: "Shower of Rain",
+    workshop: "Workshop",
     "mini-boss": "Mini Boss",
   } satisfies Record<LevelId, string>,
   /** Under the name of a boss fight on the map. The other levels show only their name: their waves are inside. */
   bossLevel: "Boss fight",
+  /** Under the name of a workshop on the map. */
+  workshopLevel: "Buy upgrades",
+  /** The workshop of the mechanic: its heading, her words, the hint, and the button that goes on. */
+  workshopTitle: "Workshop",
+  workshopGreeting: "The mechanic: “For a few pollen, I make your weapons better. Choose one!”",
+  workshopHint: "Buy an upgrade",
+  workshopPoor: "You have too few pollen. Collect more in the levels.",
+  workshopDone: "Continue",
+  /** An upgrade of the workshop: its name and what it does. */
+  upgradeNames: {
+    strength: "Strength",
+    magazine: "Bigger drum",
+  } satisfies Record<UpgradeName, string>,
+  upgradeTexts: {
+    strength: "Your fire power starts one level higher.",
+    magazine: "Your drum holds 25 % more stones.",
+  } satisfies Record<UpgradeName, string>,
+  /** The price of an upgrade, the button that buys it, and the mark of an upgrade that the player has. */
+  upgradePrice: (pollen: number) => `${String(pollen)} pollen`,
+  buyUpgrade: "Buy",
+  upgradeBought: "Bought",
   /** The bar at the top of a level of the campaign: the way to the goal, for a screen reader. */
   levelProgress: "Way to the goal",
   /** The hints of the steps of a lesson of the tutorial, and the key under each hint. */
@@ -748,6 +771,7 @@ const ENGLISH = {
     spray: "Fly close and spray the swarm",
     rocket: "Fire a chestnut rocket",
     rain: "Dodge the drops, burst the big ones",
+    visit: "The spider calls you: fly to her",
   } satisfies Record<LessonHint, string>,
   lessonKeys: {
     fly: "Mouse or WASD",
@@ -759,6 +783,7 @@ const ENGLISH = {
     spray: "Left mouse button or Space",
     rocket: "Right mouse button or F",
     rain: "Big drops give pollen",
+    visit: "Mouse or WASD",
   } satisfies Record<LessonHint, string>,
   /** The lines under the jar of pollen after a won level (the bonus and the pollen of Seven), for a screen reader. */
   pollenSummary: "Your pollen",
@@ -1490,9 +1515,25 @@ const GERMAN: Texts = {
     "first-wings": "Erste Flügel",
     toolbox: "Werkzeugkiste",
     rain: "Regenschauer",
+    workshop: "Werkstatt",
     "mini-boss": "Mini-Boss",
   },
   bossLevel: "Bosskampf",
+  workshopLevel: "Upgrades kaufen",
+  workshopTitle: "Werkstatt",
+  workshopGreeting:
+    "Die Mechanikerin: „Für ein paar Pollen mache ich deine Waffen besser. Such dir etwas aus!“",
+  workshopHint: "Kauf ein Upgrade",
+  workshopPoor: "Du hast zu wenig Pollen. Sammle mehr in den Leveln.",
+  workshopDone: "Weiter",
+  upgradeNames: { strength: "Stärke", magazine: "Größere Trommel" },
+  upgradeTexts: {
+    strength: "Deine Feuerkraft startet eine Stufe höher.",
+    magazine: "Deine Trommel fasst 25 % mehr Steine.",
+  },
+  upgradePrice: (pollen) => `${String(pollen)} Pollen`,
+  buyUpgrade: "Kaufen",
+  upgradeBought: "Gekauft",
   levelProgress: "Weg zum Ziel",
   pollenSummary: "Deine Pollen",
   lessonHints: {
@@ -1505,6 +1546,7 @@ const GERMAN: Texts = {
     spray: "Flieg nah ran und sprüh den Schwarm ein",
     rocket: "Feuer eine Kastanienrakete ab",
     rain: "Weich den Tropfen aus, schieß die großen ab",
+    visit: "Die Spinne ruft dich: Flieg zu ihr",
   },
   lessonKeys: {
     fly: "Maus oder WASD",
@@ -1516,6 +1558,7 @@ const GERMAN: Texts = {
     spray: "Linke Maustaste oder Leertaste",
     rocket: "Rechte Maustaste oder F",
     rain: "Große Tropfen geben Pollen",
+    visit: "Maus oder WASD",
   },
   pollenJar: (pollen, dropped) => `Pollen gesammelt: ${String(pollen)} von ${String(dropped)}`,
   levels: "Level",

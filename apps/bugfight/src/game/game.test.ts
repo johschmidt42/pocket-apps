@@ -856,10 +856,58 @@ describe("the campaign", () => {
     expect(state().player.weapon).toBe("seeds");
   });
 
+  it("opens the workshop at the shop of the mechanic: an upgrade costs pollen and lasts in the next levels", async () => {
+    const { game, state } = setup(
+      {},
+      { cleared: ["first-wings", "toolbox", "rain"], pollen: 30, upgrades: NO_UPGRADES },
+    );
+    game.openCampaign();
+    expect(game.info().level?.id).toBe("workshop");
+    game.start();
+    await untilTick(state, 1);
+    expect(game.info().hud.lesson).toBe("visit");
+    expect(game.info().hud.progress).toBeNull();
+    // Nothing to buy outside of the workshop.
+    game.buyUpgrade("strength");
+    expect(game.info().progress.pollen).toBe(30);
+    // Seven flies to the shop: the workshop opens.
+    const shop = state().lesson!.shop!;
+    state().player.x = shop.x;
+    state().player.y = shop.y;
+    game.setTimeFactor(10);
+    await vi.waitFor(
+      () => {
+        expect(game.info().screen).toBe("workshop");
+      },
+      { timeout: 5000 },
+    );
+    game.setTimeFactor(1);
+    game.buyUpgrade("strength");
+    expect(game.info().progress).toMatchObject({
+      pollen: 10,
+      upgrades: { strength: 1, magazine: 0 },
+    });
+    // Too few pollen for the second one, and no second step of the first one.
+    game.buyUpgrade("magazine");
+    game.buyUpgrade("strength");
+    expect(game.info().progress).toMatchObject({
+      pollen: 10,
+      upgrades: { strength: 1, magazine: 0 },
+    });
+    game.leaveWorkshop();
+    expect(game.info().screen).toBe("campaign");
+    expect(game.info().progress.cleared).toContain("workshop");
+    expect(game.info().level?.id).toBe("mini-boss");
+    // The next level has the upgrade: the fire power starts one level higher.
+    game.start();
+    await untilTick(state, 1);
+    expect(state().player.level).toBe(2);
+  });
+
   it("shows no bar of the way to the goal in a boss fight, also while the boss comes in", async () => {
     const { game, state } = setup(
       {},
-      { cleared: ["first-wings", "toolbox", "rain"], pollen: 0, upgrades: NO_UPGRADES },
+      { cleared: ["first-wings", "toolbox", "rain", "workshop"], pollen: 0, upgrades: NO_UPGRADES },
     );
     game.openCampaign();
     expect(game.info().level?.id).toBe("mini-boss");
@@ -877,7 +925,7 @@ describe("the campaign", () => {
     });
     game.openCampaign();
     expect(game.info().level?.id).toBe("mini-boss");
-    expect(game.info().progress.cleared).toEqual(["first-wings", "toolbox", "rain"]);
+    expect(game.info().progress.cleared).toEqual(["first-wings", "toolbox", "rain", "workshop"]);
     expect(readOptions("?campaign=moon")).not.toHaveProperty("campaign");
   });
 
@@ -885,7 +933,7 @@ describe("the campaign", () => {
     const { game } = setup(
       {},
       {
-        cleared: ["first-wings", "toolbox", "rain", "mini-boss"],
+        cleared: ["first-wings", "toolbox", "rain", "workshop", "mini-boss"],
         pollen: 0,
         upgrades: NO_UPGRADES,
       },
@@ -899,7 +947,11 @@ describe("the campaign", () => {
   it("after a lost level, plays the same level again, or goes to the map; the progress stays", async () => {
     const { game, state } = setup(
       { spots: 1 },
-      { cleared: ["first-wings", "toolbox", "rain"], pollen: 12, upgrades: NO_UPGRADES },
+      {
+        cleared: ["first-wings", "toolbox", "rain", "workshop"],
+        pollen: 12,
+        upgrades: NO_UPGRADES,
+      },
     );
     // Seven waits at the bottom and does not shoot: the mini boss hits him soon.
     game.setTimeFactor(30);
@@ -913,7 +965,7 @@ describe("the campaign", () => {
     );
     expect(game.info().result).toBeNull();
     expect(game.info().progress).toEqual({
-      cleared: ["first-wings", "toolbox", "rain"],
+      cleared: ["first-wings", "toolbox", "rain", "workshop"],
       pollen: 12,
       upgrades: NO_UPGRADES,
     });

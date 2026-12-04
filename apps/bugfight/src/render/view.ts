@@ -19,6 +19,7 @@ import { createEnemiesView } from "./enemies-view.ts";
 import { createGalleryView, type GalleryShot } from "./gallery-view.ts";
 import { createGasView } from "./gas-view.ts";
 import { createLights } from "./lights.ts";
+import { createShopView } from "./shop-view.ts";
 import { createTreeView, OPEN_SKY } from "./tree-view.ts";
 import { createWeatherView } from "./weather-view.ts";
 import { entranceOf } from "../sim/bigcaterpillar.ts";
@@ -140,6 +141,7 @@ const SCENE_ORDER = [
   "threads",
   "blades",
   "lesson",
+  "shop",
   "enemies",
   "leaves",
   "lanterns",
@@ -187,6 +189,7 @@ const UPDATE_ORDER = allLayers([
   "threads",
   "blades",
   "lesson",
+  "shop",
   "enemies",
   "leaves",
   "lanterns",
@@ -233,6 +236,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const enemies = createEnemiesView();
   const lanterns = createLanternsView();
   const lesson = createLessonView();
+  const shop = createShopView();
   const leaves = createLeavesView();
   const shells = createShellsView();
   const drops = createDropsView();
@@ -372,6 +376,14 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: lesson.reset,
       dispose: lesson.dispose,
+    },
+    shop: {
+      object: shop.object,
+      update: (state, moment) => {
+        shop.update(state, moment.seconds);
+      },
+      reset: shop.reset,
+      dispose: shop.dispose,
     },
     lanterns: {
       object: lanterns.object,

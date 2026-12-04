@@ -9,6 +9,7 @@ import {
   openLevels,
   partOf,
   progressAfterWin,
+  lessonOf,
   progressBefore,
   LEVEL_IDS,
   type LevelId,
@@ -67,7 +68,7 @@ import { lessonHint, startLesson, type LessonHint } from "../sim/lesson.ts";
 import { roundProgress, waveBanner, type WaveBanner } from "../sim/round.ts";
 import { refillCharges } from "../sim/specials.ts";
 import { applyUpgrades } from "../sim/upgrades.ts";
-import { magazineOf } from "../content/upgrades.ts";
+import { magazineOf, priceOf, type UpgradeName } from "../content/upgrades.ts";
 import { createState, type Player } from "../sim/state.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { step } from "../sim/step.ts";
@@ -224,6 +225,10 @@ export type Game = {
   chooseLevel: (id: string) => void;
   /** Back to the map of the campaign: from the pause, or after a level. */
   toMap: () => void;
+  /** The workshop: buys the next step of an upgrade, if the player has the pollen for it. */
+  buyUpgrade: (name: UpgradeName) => void;
+  /** The workshop: back to the map. The workshop counts as won. */
+  leaveWorkshop: () => void;
   openSettings: () => void;
   /** One step back in the menus: to the title, or from the figures or the sound lab to the settings. */
   back: () => void;
@@ -329,6 +334,9 @@ const HIT_STOP_SECONDS = { hit: 0.08, died: 0.16 };
 const SLOW_MOTION = { holdSeconds: 0.9, returnSeconds: 0.9, factor: 0.12 };
 /** After the end of a game, the sim runs on for this time. Thus the player sees the last motion of Seven. */
 const END_SECONDS = { won: 1.7, lost: 1.5 };
+
+/** Seven is at the shop of the mechanic: the workshop opens after this time. */
+const WORKSHOP_OPEN_SECONDS = 0.5;
 
 /** The number of an option of the address. An option that is missing, empty or no number gives `undefined`. */
 function numberOf(query: URLSearchParams, name: string): number | undefined {
@@ -459,7 +467,7 @@ export function createGame(
       }),
     );
     // A lesson starts with its steps in an empty field: its waves come after them.
-    const lesson = mode === "campaign" && level?.kind === "lesson" ? level.steps : null;
+    const lesson = mode === "campaign" && level !== null ? lessonOf(level) : null;
     const [first = {}, ...next] = lesson === null ? patterned : [{}, ...patterned];
     const rules =
       mode === "campaign"
@@ -536,7 +544,10 @@ export function createGame(
     emptyPresses,
     wave: waveBanner(state),
     boss: bossBar(state),
-    progress: mode === "campaign" && level?.kind !== "boss" ? bestProgress : null,
+    progress:
+      mode === "campaign" && level?.kind !== "boss" && level?.kind !== "workshop"
+        ? bestProgress
+        : null,
     lesson: mode === "campaign" ? lessonHint(state) : null,
   });
   const readInfo = (): GameInfo => ({
@@ -627,6 +638,8 @@ export function createGame(
     if (shown !== undefined) view.setScene(partOf(shown).scene);
     newGame();
   };
+  /** True in the level of a workshop of the campaign. */
+  const inWorkshop = () => mode === "campaign" && level?.kind === "workshop";
   /** A won level of the campaign: its pollen and its bonus, and the new progress. */
   const recordWin = () => {
     if (mode !== "campaign" || level === null) return;
@@ -710,12 +723,18 @@ export function createGame(
           blastIn = BOSS_DEATH.blastSeconds;
         }
         if (event.type === "wave-cleared") {
+          // At the shop of the mechanic, the workshop opens soon: no slow motion.
+          if (inWorkshop()) wonEnd = WORKSHOP_OPEN_SECONDS;
           // After the death of a boss, the game ends only after its blast.
-          if (blastIn === null) {
+          else if (blastIn === null) {
             slowSeconds = SLOW_MOTION.holdSeconds + SLOW_MOTION.returnSeconds;
             wonEnd = END_SECONDS.won;
           } else wonEnd = blastIn + BOSS_DEATH.afterBlastSeconds;
         }
+      }
+      // Seven at the shop is no victory: no cheer, no fanfare.
+      if (inWorkshop()) {
+        events.splice(0, events.length, ...events.filter((event) => event.type !== "wave-cleared"));
       }
       // The win after a boss: its cheer and its fanfare wait for the blast.
       if (blastIn !== null && events.some((event) => event.type === "wave-cleared")) {
@@ -751,8 +770,11 @@ export function createGame(
           // The victory comes at the latest with the end: a fast time of the game must not lose it.
           if (victoryIn !== null) events.push({ type: "wave-cleared" });
           victoryIn = null;
-          if (state.over === "won") recordWin();
-          change(state.over === "won" ? "win" : "lose");
+          if (state.over === "won" && inWorkshop()) change("shop");
+          else {
+            if (state.over === "won") recordWin();
+            change(state.over === "won" ? "win" : "lose");
+          }
           controls.release();
         }
       }
@@ -817,6 +839,27 @@ export function createGame(
       level = chosen;
       showLevel();
       publish();
+    },
+    buyUpgrade(name) {
+      if (screen !== "workshop") return;
+      const price = priceOf(name, progress.upgrades);
+      if (price === null || price > progress.pollen) return;
+      progress = {
+        ...progress,
+        pollen: progress.pollen - price,
+        upgrades: { ...progress.upgrades, [name]: progress.upgrades[name] + 1 },
+      };
+      publish();
+    },
+    leaveWorkshop() {
+      if (screen !== "workshop" || level === null) return;
+      // The workshop counts as won: the next level opens on the map.
+      const opened = openLevels(progress).length;
+      progress = progressAfterWin(progress, level, 0, false);
+      if (openLevels(progress).length > opened) unlockPending = true;
+      level = nextLevel(progress) ?? level;
+      showLevel();
+      change("map");
     },
     toMap() {
       if (nextScreen(screen, "map") === screen) return;

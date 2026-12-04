@@ -9,6 +9,7 @@ const SCREENS: Screen[] = [
   "figures",
   "sounds",
   "playing",
+  "workshop",
   "paused",
   "won",
   "lost",
@@ -28,6 +29,7 @@ const EVENTS: FlowEvent[] = [
   "win",
   "lose",
   "again",
+  "shop",
 ];
 
 /** All changes of the screen. Each other pair of screen and event changes nothing. */
@@ -56,6 +58,8 @@ const CHANGES: [Screen, FlowEvent, Screen][] = [
   ["lost", "again", "playing"],
   ["won", "quit", "title"],
   ["lost", "quit", "title"],
+  ["playing", "shop", "workshop"],
+  ["workshop", "map", "campaign"],
 ];
 
 test.each(CHANGES)("on the screen %s, the event %s gives the screen %s", (screen, event, next) => {

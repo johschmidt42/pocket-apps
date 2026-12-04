@@ -38,6 +38,7 @@ import { ant } from "../models/ant.ts";
 import { beetle } from "../models/beetle.ts";
 import { bombardier } from "../models/bombardier.ts";
 import type { Figure } from "../models/model.ts";
+import { startLesson } from "../sim/lesson.ts";
 import { step } from "../sim/step.ts";
 import { runUntil } from "../sim/testing.ts";
 import { paceToward } from "./background.ts";
@@ -136,6 +137,8 @@ function fakeCanvas(webgl = false) {
     clip: vi.fn(),
     rect: vi.fn(),
     createLinearGradient: () => ({ addColorStop: vi.fn() }),
+    // The bubbles over the mechanic and over Seven have a sign in them.
+    fillText: vi.fn(),
   };
   const loseContext = vi.fn();
   const getContext = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(((
@@ -357,6 +360,41 @@ describe("the picture of the game", () => {
     expect(parts.every((part) => !part.visible)).toBe(true);
     view.reset();
     expect(parts.every((part) => !part.visible)).toBe(true);
+    view.dispose();
+  });
+
+  it("shows the mechanic at her shop in the workshop: she waves with a ! over her head, Seven shows a ?", () => {
+    const { view, scene } = createView();
+    const shop = scene.getObjectByName("shop")!;
+    const state = createState();
+    startLesson(state, [{ kind: "visit", x: -430, y: 150 }]);
+    // On the map, the game of the level waits at its first tick: no shop yet.
+    view.update(state, { seconds: 0.1, alpha: 1, events: [], hitAreas: false });
+    expect(shop.visible).toBe(false);
+    state.tick = 1;
+    const frame = () => {
+      view.update(state, { seconds: 0.1, alpha: 1, events: [], hitAreas: false });
+    };
+    frame();
+    expect(shop.visible).toBe(true);
+    const [place, question] = shop.children;
+    const [, spider, bang] = place!.children;
+    expect(place!.position.x).toBe(-430);
+    expect(bang!.visible).toBe(true);
+    expect(question!.visible).toBe(false);
+    for (let index = 0; index < 10; index++) frame();
+    // A moment after the start, Seven notices her.
+    expect(question!.visible).toBe(true);
+    expect(question!.position.x).toBe(state.player.x);
+    for (let index = 0; index < 30; index++) frame();
+    expect(question!.visible).toBe(false);
+    // Seven is at her shop: the "!" goes.
+    state.lesson!.step = 1;
+    frame();
+    expect(bang!.visible).toBe(false);
+    expect(spider).toBeDefined();
+    view.reset();
+    expect(shop.visible).toBe(false);
     view.dispose();
   });
 

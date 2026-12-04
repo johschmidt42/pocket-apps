@@ -8,6 +8,7 @@
  * - "settings": the language and the way to the figures.
  * - "figures": the figures of the game in 3D.
  * - "sounds": the sound lab: the candidates of the sounds of the game.
+ * - "workshop": the workshop of the mechanic, after Seven flew to her shop: the player buys upgrades.
  */
 export type Screen =
   | "title"
@@ -17,6 +18,7 @@ export type Screen =
   | "figures"
   | "sounds"
   | "playing"
+  | "workshop"
   | "paused"
   | "won"
   | "lost";
@@ -24,7 +26,8 @@ export type Screen =
 /**
  * What can change the screen.
  * - "campaign", "setup", "settings": the three buttons of the title.
- * - "map": back to the map of the campaign, from the pause or after a level.
+ * - "map": back to the map of the campaign, from the pause, after a level, or out of the workshop.
+ * - "shop": Seven is at the shop of the mechanic: the workshop opens.
  * - "figures", "sounds": the buttons of the settings that open the figures and the sound lab.
  * - "back": one step back in the menus: to the title, or from the figures or the sound lab to the settings.
  * - "start": the button of the setup or of the map. "again": the button after a game. Both start a new game.
@@ -46,7 +49,8 @@ export type FlowEvent =
   | "quit"
   | "win"
   | "lose"
-  | "again";
+  | "again"
+  | "shop";
 
 /** The next screen after an event. An event that does not fit the screen changes nothing. */
 export function nextScreen(screen: Screen, event: FlowEvent): Screen {
@@ -55,7 +59,9 @@ export function nextScreen(screen: Screen, event: FlowEvent): Screen {
     case "campaign":
       return screen === "title" ? "campaign" : screen;
     case "map":
-      return screen === "paused" || over ? "campaign" : screen;
+      return screen === "paused" || screen === "workshop" || over ? "campaign" : screen;
+    case "shop":
+      return screen === "playing" ? "workshop" : screen;
     case "setup":
       return screen === "title" ? "setup" : screen;
     case "settings":

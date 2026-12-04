@@ -1,7 +1,7 @@
 import type { CampaignProgress } from "../schema.ts";
 import { waveOfChoices } from "./rounds.ts";
 import { NO_DAMAGE_BONUS } from "./tuning.ts";
-import { NO_UPGRADES } from "./upgrades.ts";
+import { NO_UPGRADES, type UpgradeName } from "./upgrades.ts";
 import type { SceneName } from "./scenes.ts";
 import { BOSS_WAVES, type BossChoice, type EnemyChoice, type Wave } from "./waves.ts";
 import type { PrimaryWeapon, SpecialWeapon } from "./weapons.ts";
@@ -13,7 +13,7 @@ import type { PrimaryWeapon, SpecialWeapon } from "./weapons.ts";
  */
 
 /** The ids of the levels. A new level gets a new id: the data file keeps the ids of the levels that the player won. */
-export const LEVEL_IDS = ["first-wings", "toolbox", "rain", "mini-boss"] as const;
+export const LEVEL_IDS = ["first-wings", "toolbox", "rain", "workshop", "mini-boss"] as const;
 export type LevelId = (typeof LEVEL_IDS)[number];
 
 /** The ids of the parts of the campaign. */
@@ -30,6 +30,7 @@ export type PartId = (typeof PART_IDS)[number];
  *   (`gasOnly` of the aphids).
  * - "rocket": its enemies come (a group), and Seven fires a special shot at them. The step fills his charges first. If
  *   the group is dead and he fired no special shot, the group comes again.
+ * - "visit": Seven flies to the shop of the mechanic at this place (the workshop).
  */
 export type LessonStep =
   | { kind: "fly"; flowers: { x: number; y: number }[] }
@@ -37,7 +38,8 @@ export type LessonStep =
   | { kind: "collect" }
   | { kind: "empty" }
   | { kind: "spray"; wave: Wave }
-  | { kind: "rocket"; wave: Wave };
+  | { kind: "rocket"; wave: Wave }
+  | { kind: "visit"; x: number; y: number };
 
 /**
  * One level of the campaign. Each kind of level has its fields:
@@ -49,6 +51,8 @@ export type LessonStep =
  * - "hazard": no enemies. For `seconds`, things fall from the top: Seven dodges them, and he shoots the big ones for
  *   pollen. Today the only hazard is the shower of rain of the garden (`sim/rain.ts`).
  * - "boss": a boss fight.
+ * - "workshop": no enemies. The mechanic waits at her shop (`shop`, a place in the field) and calls Seven. When he is
+ *   there, the workshop opens: the player buys upgrades (`offers`, see `content/upgrades.ts`) with pollen.
  * The encounter comes later (see CAMPAIGN.md).
  */
 export type CampaignLevel =
@@ -63,7 +67,8 @@ export type CampaignLevel =
       calm: boolean;
     }
   | { id: LevelId; kind: "hazard"; seconds: number }
-  | { id: LevelId; kind: "boss"; boss: BossChoice };
+  | { id: LevelId; kind: "boss"; boss: BossChoice }
+  | { id: LevelId; kind: "workshop"; shop: { x: number; y: number }; offers: UpgradeName[] };
 
 /** A part of the campaign: its location and its levels. */
 export type CampaignPart = { id: PartId; scene: SceneName; levels: CampaignLevel[] };
@@ -112,6 +117,13 @@ export const CAMPAIGN: CampaignPart[] = [
       // The hazard level: a shower of rain (the user wanted it in the tutorial: the player meets each kind of level
       // early).
       { id: "rain", kind: "hazard", seconds: 35 },
+      // The first workshop, before the mini boss (the user's wish): the pollen of the tutorial buys one upgrade.
+      {
+        id: "workshop",
+        kind: "workshop",
+        shop: { x: -430, y: 150 },
+        offers: ["strength", "magazine"],
+      },
       { id: "mini-boss", kind: "boss", boss: "bigcaterpillar" },
     ],
   },
@@ -192,6 +204,7 @@ export function onlyPrimaryIn(level: CampaignLevel): boolean {
       return level.onlyPrimary;
     case "hazard":
     case "boss":
+    case "workshop":
       return false;
   }
 }
@@ -219,5 +232,21 @@ export function wavesOfLevel(level: CampaignLevel): Wave[] {
       return [{ rain: { seconds: level.seconds } }];
     case "boss":
       return [BOSS_WAVES[level.boss]];
+    case "workshop":
+      return [];
+  }
+}
+
+/** The steps of the lesson of a level, or null: a lesson has its steps, the workshop asks Seven to visit the shop. */
+export function lessonOf(level: CampaignLevel): LessonStep[] | null {
+  switch (level.kind) {
+    case "lesson":
+      return level.steps;
+    case "workshop":
+      return [{ kind: "visit", ...level.shop }];
+    case "waves":
+    case "hazard":
+    case "boss":
+      return null;
   }
 }

@@ -34,6 +34,7 @@ const KEYS: Record<Hint, ReactNode> = {
   spray: <MouseButton side="left" />,
   rocket: <MouseButton side="right" />,
   rain: POLLEN,
+  visit: <Move aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
 };
 
 /**

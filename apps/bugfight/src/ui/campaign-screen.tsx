@@ -148,9 +148,9 @@ export function CampaignScreen({
             >
               {texts.levelNames[level.id]}
             </p>
-            {level.kind === "boss" && (
+            {(level.kind === "boss" || level.kind === "workshop") && (
               <p className="text-[1.4cqw] font-bold tracking-[0.3em] uppercase [text-shadow:0_2px_8px_rgb(0_0_0/0.8)]">
-                {texts.bossLevel}
+                {level.kind === "boss" ? texts.bossLevel : texts.workshopLevel}
               </p>
             )}
           </div>

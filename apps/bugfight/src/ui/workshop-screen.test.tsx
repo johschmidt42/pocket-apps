@@ -1,0 +1,54 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { expect, it, vi } from "vitest";
+import { NO_UPGRADES } from "../content/upgrades.ts";
+import { WorkshopScreen } from "./workshop-screen.tsx";
+
+it("shows the upgrades with their prices, buys one, and goes on", async () => {
+  const onBuy = vi.fn();
+  const onDone = vi.fn();
+  render(
+    <WorkshopScreen
+      offers={["strength", "magazine"]}
+      progress={{ cleared: [], pollen: 25, upgrades: NO_UPGRADES }}
+      onBuy={onBuy}
+      onDone={onDone}
+    />,
+  );
+  expect(screen.getByRole("heading", { name: "Workshop" })).toBeVisible();
+  expect(screen.getByText("Your pollen: 25")).toBeVisible();
+  expect(screen.getByRole("status")).toHaveTextContent("Buy an upgrade");
+  await userEvent.click(screen.getAllByRole("button", { name: "Buy · 20 pollen" })[1]!);
+  expect(onBuy).toHaveBeenCalledWith("magazine");
+  await userEvent.click(screen.getByRole("button", { name: "Continue" }));
+  expect(onDone).toHaveBeenCalledOnce();
+});
+
+it("marks a bought upgrade, and hides the hint after a purchase", () => {
+  render(
+    <WorkshopScreen
+      offers={["strength", "magazine"]}
+      progress={{ cleared: [], pollen: 5, upgrades: { strength: 1, magazine: 0 } }}
+      onBuy={vi.fn()}
+      onDone={vi.fn()}
+    />,
+  );
+  expect(screen.getByText("Bought")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Buy · 20 pollen" })).toBeDisabled();
+  expect(screen.queryByRole("status")).not.toBeInTheDocument();
+});
+
+it("says so when the pollen are too few for each upgrade", () => {
+  render(
+    <WorkshopScreen
+      offers={["strength", "magazine"]}
+      progress={{ cleared: [], pollen: 3, upgrades: NO_UPGRADES }}
+      onBuy={vi.fn()}
+      onDone={vi.fn()}
+    />,
+  );
+  expect(screen.getByRole("status")).toHaveTextContent("too few pollen");
+  for (const button of screen.getAllByRole("button", { name: "Buy · 20 pollen" })) {
+    expect(button).toBeDisabled();
+  }
+});

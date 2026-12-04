@@ -1050,6 +1050,7 @@ export type LessonFlower = { id: number; x: number; y: number };
  * - `flowers`: the flowers of the step "fly" that Seven has not reached yet.
  * - `drum`: in the step "empty", the magazine of the primary weapon: "filling" (it was empty at the start of the step:
  *   the step waits until it is full), "full" (Seven must empty it now), "emptied" (it fills again: the end is near).
+ * - `shop`: the shop of the mechanic of the step "visit".
  */
 export type LessonState = {
   steps: LessonStep[];
@@ -1057,6 +1058,8 @@ export type LessonState = {
   stepTicks: number;
   flowers: LessonFlower[];
   drum: "filling" | "full" | "emptied";
+  /** The shop of the mechanic, from the first step "visit" on: she stays at her shop. Null before. */
+  shop: { x: number; y: number } | null;
 };
 
 /** One enemy of the wave. */

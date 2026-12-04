@@ -325,6 +325,8 @@ const MUSIC_OF: Record<Screen, "musicMenu" | "musicMap" | "fight" | null> = {
   sounds: null,
   campaign: "musicMap",
   playing: "fight",
+  // The workshop is calm: the music of the map.
+  workshop: "musicMap",
   paused: "fight",
   won: null,
   lost: null,

@@ -66,7 +66,7 @@ describe("the campaign", () => {
 
   it("gives the progress before a level: all levels before it are won", () => {
     expect(progressBefore("mini-boss")).toEqual({
-      cleared: ["first-wings", "toolbox", "rain"],
+      cleared: ["first-wings", "toolbox", "rain", "workshop"],
       pollen: 0,
       upgrades: NO_UPGRADES,
     });

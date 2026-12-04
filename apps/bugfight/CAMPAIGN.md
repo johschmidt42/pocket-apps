@@ -21,13 +21,14 @@ The full campaign is much work: 9 chapters, 9 bosses and a mini boss, workshops 
 
 Thus we build **the tutorial and chapter 1 completely first**.
 
-**The tutorial** is in the garden (the user decided this). It teaches the controls: move, the primary weapon, the gas, the special weapon, pollen and the drops. It ends with a **mini boss** (the user decided this on 2026-12-02): a first, easy boss fight that teaches how a boss works. It has no workshop: the rule "a workshop comes directly before the boss" (see "Structure") is for the chapters. The user agreed to this order on 2026-12-03:
+**The tutorial** is in the garden (the user decided this). It teaches the controls: move, the primary weapon, the gas, the special weapon, pollen and the drops. It ends with a **mini boss** (the user decided this on 2026-12-02): a first, easy boss fight that teaches how a boss works. Before the mini boss comes a first workshop (the user's wish, 2026-12-04: in the tutorial, the pollen had no use). The user agreed to this order on 2026-12-03 and added the workshop on 2026-12-04:
 
 1. Encounter: the mentor greets Seven, with 2 or 3 lines of the story.
 2. Lesson "First Wings" ("Erste Flügel"): fly to three glowing flowers, shoot targets that do not shoot back, collect their pollen, empty the drum and see it fill again. Then a small wave of ants that do not spit. (The first plan had the drum before the pollen; the pollen comes first, so that the player collects it while it lies there.)
 3. Lesson "The Toolbox" ("Werkzeugkiste"): the gas against a dense swarm, the chestnut rocket against a group, a drop (later). Then ants that spit, together with caterpillars.
 4. Hazard level "Shower of rain" ("Regenschauer"): giant drops fall; Seven dodges them and shoots the large drops (the user wanted the rain in the tutorial: the player meets each kind of level early).
-5. Boss fight: the big caterpillar.
+5. Workshop: the mechanic sells the first upgrades (see "The first workshop" below).
+6. Boss fight: the big caterpillar.
 
 We build it in this order (the user agreed on 2026-12-03):
 
@@ -260,7 +261,16 @@ The workshop also unlocks new weapons.
   - unlocks weapons
   - changes the primary weapon and the special weapon
 - **No extra lives for sale.** Seven has 7 spots, and they are his 7 lives. The name of the hero depends on it.
-- Prices and the number of upgrade steps are open.
+- Prices and the number of upgrade steps are open, but for the first workshop.
+
+### The first workshop (built in version 46.0)
+
+The level "Workshop" ("Werkstatt") of the tutorial, before the mini boss (`{ kind: "workshop" }` in `src/content/campaign.ts`). The user's idea:
+
+- **In the garden:** no enemies. The mechanic stands at her shop, at the top left, with a sign (a board on a post with her mark: a needle with a teal thread and a gear). A "!" bobs over her head, and she waves to Seven. A moment after the start, Seven notices her: a "?" shows over his head for about 2 seconds. The hint says "The spider calls you: fly to her". The picture is `src/render/shop-view.ts`; the step "visit" of the lesson (`src/sim/lesson.ts`) waits until Seven is at her shop.
+- **The workshop opens** half a second after he is there, with no cheer and no fanfare (the screen "workshop", `src/ui/workshop-screen.tsx`). For now it is a plain menu; later a painted picture lies behind it. The mechanic greets Seven, the screen shows his pollen and the two upgrades, and a hint asks: "Buy an upgrade". With too few pollen for each of them, the hint says so. "Continue" goes back to the map: the workshop counts as won. The music is the calm music of the map.
+- **The upgrades** (`src/content/upgrades.ts`), one step of each, 20 pollen each: **strength** (the fire power starts one level higher) and **a bigger drum** (25 % more stones; it fills in the same time per stone; the drum in the cockpit has more chambers). The bot collects 24 to 35 grains of pollen in the three levels before the workshop: each player can buy one, a good player both.
+- **The upgrades last** for the whole campaign: each game of the campaign starts with them. The free play has none.
 
 ## The mentor
 
@@ -284,7 +294,7 @@ The game saves at the end of each won level (also of a hazard level and of the b
 
 - the won levels (built in 31.0: their ids)
 - pollen (built in 31.0)
-- the upgrades that the player bought, and the weapons that are unlocked (later)
+- the upgrades that the player bought (built in 46.0: schema version 5, the steps of each upgrade), and the weapons that are unlocked (later)
 - the chosen primary and special weapon (later)
 - the best score (later)
 

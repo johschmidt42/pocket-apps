@@ -165,3 +165,19 @@ describe("a lesson", () => {
     },
   );
 });
+
+describe("the step visit of the workshop", () => {
+  test("shows the shop, asks Seven to fly to it, and wins the level when he is there", () => {
+    const state = createState(1, {});
+    startLesson(state, [{ kind: "visit", x: -430, y: 150 }]);
+    expect(state.lesson?.shop).toEqual({ x: -430, y: 150 });
+    expect(lessonHint(state)).toBe("visit");
+    for (let tick = 0; tick < 2 * TICKS_PER_SECOND; tick++) step(state, NO_INPUT);
+    expect(state.over).toBeNull();
+    state.player.x = -430;
+    state.player.y = 150;
+    runUntil(state, () => state.over === "won");
+    // The mechanic stays at her shop.
+    expect(state.lesson?.shop).toEqual({ x: -430, y: 150 });
+  });
+});

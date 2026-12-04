@@ -15,6 +15,9 @@ import { PLAYER_HIT_RADIUS, type GameState, type LessonState } from "./state.ts"
 /** A flower is this big: Seven reaches it when his hit area touches it. */
 export const FLOWER_RADIUS = 34;
 
+/** The mechanic at her shop: Seven is there when his hit area touches this circle. */
+export const SHOP_RADIUS = 90;
+
 /** After the last step, the first wave comes after this time. */
 const LESSON_BREAK_SECONDS = 1.5;
 
@@ -29,7 +32,7 @@ export type LessonHint = LessonStep["kind"] | "refill" | "gas" | "rain";
 
 /** Starts a lesson with its first step. The game calls it for a new game of a lesson. */
 export function startLesson(state: GameState, steps: LessonStep[]): void {
-  state.lesson = { steps, step: 0, stepTicks: 0, flowers: [], drum: "full" };
+  state.lesson = { steps, step: 0, stepTicks: 0, flowers: [], drum: "full", shop: null };
   startStep(state, state.lesson);
 }
 
@@ -63,6 +66,7 @@ export function lessonHint(state: GameState): LessonHint | null {
     case "fly":
     case "shoot":
     case "collect":
+    case "visit":
       return step.kind;
   }
 }
@@ -96,6 +100,9 @@ function startStep(state: GameState, lesson: LessonState): void {
     case "fly":
       lesson.flowers = step.flowers.map((flower, index) => ({ id: index + 1, ...flower }));
       return;
+    case "visit":
+      lesson.shop = { x: step.x, y: step.y };
+      return;
     case "shoot":
     case "spray":
       bringWave(state, step.wave);
@@ -122,11 +129,19 @@ function nextStep(state: GameState, lesson: LessonState, events: SimEvent[]): vo
   startStep(state, lesson);
 }
 
+/** True if Seven is at the shop of the mechanic. */
+export function atShop(state: GameState, shop: { x: number; y: number }): boolean {
+  const { player } = state;
+  return Math.hypot(shop.x - player.x, shop.y - player.y) < SHOP_RADIUS + PLAYER_HIT_RADIUS;
+}
+
 /** True if the step is done now. */
 function isStepDone(state: GameState, lesson: LessonState, step: LessonStep): boolean {
   switch (step.kind) {
     case "fly":
       return lesson.flowers.length === 0;
+    case "visit":
+      return atShop(state, step);
     case "shoot":
     case "spray":
       return state.enemies.length === 0;
