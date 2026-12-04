@@ -771,7 +771,6 @@ const ENGLISH = {
     spray: "Fly close and spray the swarm",
     rocket: "Fire a chestnut rocket",
     rain: "Dodge the drops, burst the big ones",
-    visit: "The spider calls you: fly to her",
   } satisfies Record<LessonHint, string>,
   lessonKeys: {
     fly: "Mouse or WASD",
@@ -783,7 +782,6 @@ const ENGLISH = {
     spray: "Left mouse button or Space",
     rocket: "Right mouse button or F",
     rain: "Big drops give pollen",
-    visit: "Mouse or WASD",
   } satisfies Record<LessonHint, string>,
   /** The lines under the jar of pollen after a won level (the bonus and the pollen of Seven), for a screen reader. */
   pollenSummary: "Your pollen",
@@ -1546,7 +1544,6 @@ const GERMAN: Texts = {
     spray: "Flieg nah ran und sprüh den Schwarm ein",
     rocket: "Feuer eine Kastanienrakete ab",
     rain: "Weich den Tropfen aus, schieß die großen ab",
-    visit: "Die Spinne ruft dich: Flieg zu ihr",
   },
   lessonKeys: {
     fly: "Maus oder WASD",
@@ -1558,7 +1555,6 @@ const GERMAN: Texts = {
     spray: "Linke Maustaste oder Leertaste",
     rocket: "Rechte Maustaste oder F",
     rain: "Große Tropfen geben Pollen",
-    visit: "Maus oder WASD",
   },
   pollenJar: (pollen, dropped) => `Pollen gesammelt: ${String(pollen)} von ${String(dropped)}`,
   levels: "Level",

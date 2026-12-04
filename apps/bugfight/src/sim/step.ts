@@ -1,5 +1,5 @@
 import { burstWithBoss } from "./boss.ts";
-import { moveLesson } from "./lesson.ts";
+import { moveLesson, sceneInput } from "./lesson.ts";
 import { nextWeapon } from "../content/weapons.ts";
 import { moveDrops, moveEnemies } from "./enemies.ts";
 import { moveLeaves } from "./leafcutters.ts";
@@ -21,7 +21,9 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 /** Calculates one tick. Changes `state` in place. Returns what happened in this tick. */
-export function step(state: GameState, input: Input): SimEvent[] {
+export function step(state: GameState, wanted: Input): SimEvent[] {
+  // In a scene (the visit of the workshop), the scene moves Seven: the player controls nothing.
+  const input = sceneInput(state) ?? wanted;
   const events: SimEvent[] = [];
   const { player } = state;
   // The bursts of the last tick are over.

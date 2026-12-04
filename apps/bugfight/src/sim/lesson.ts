@@ -7,6 +7,8 @@ import { createEnemies } from "./enemies.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import { firstAttacks } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
+import { TICK_SECONDS } from "./field.ts";
+import { NO_INPUT, type Input } from "./input.ts";
 import { PLAYER_HIT_RADIUS, type GameState, type LessonState } from "./state.ts";
 
 // A lesson of the tutorial (see "The lesson" in CAMPAIGN.md): steps one after the other. Each step shows a hint and
@@ -15,8 +17,21 @@ import { PLAYER_HIT_RADIUS, type GameState, type LessonState } from "./state.ts"
 /** A flower is this big: Seven reaches it when his hit area touches it. */
 export const FLOWER_RADIUS = 34;
 
-/** The mechanic at her shop: Seven is there when his hit area touches this circle. */
-export const SHOP_RADIUS = 90;
+/**
+ * The scene of the step "visit" (the user's idea: the player controls nothing). While the tree of the shop comes, Seven
+ * waits for `waitSeconds`. Then he flies by himself to his place in front of the hollow (`spot`, from the hollow),
+ * at `speed` field units per second at most: faster in `rampSeconds`, slower over the last `brake` field units.
+ */
+export const VISIT = {
+  waitSeconds: 2.6,
+  speed: 520,
+  rampSeconds: 0.35,
+  brake: 90,
+  spot: { x: -170, y: -90 },
+};
+
+/** Seven is at his place in front of the hollow when he is this near to it. */
+const AT_SPOT = 3;
 
 /** After the last step, the first wave comes after this time. */
 const LESSON_BREAK_SECONDS = 1.5;
@@ -26,9 +41,10 @@ const SHORTEST_STEP_SECONDS = 1.2;
 
 /**
  * The hint that the player sees now: the kind of the step, "refill" while the empty magazine fills again, "gas" while
- * Seven does not carry the gas in the step "spray", and "shoot" for the rest of the group after a special shot.
+ * Seven does not carry the gas in the step "spray", and "shoot" for the rest of the group after a special shot. The
+ * step "visit" has no hint: the player does nothing in it.
  */
-export type LessonHint = LessonStep["kind"] | "refill" | "gas" | "rain";
+export type LessonHint = Exclude<LessonStep["kind"], "visit"> | "refill" | "gas" | "rain";
 
 /** Starts a lesson with its first step. The game calls it for a new game of a lesson. */
 export function startLesson(state: GameState, steps: LessonStep[]): void {
@@ -63,10 +79,11 @@ export function lessonHint(state: GameState): LessonHint | null {
       return state.player.weapon === "spray" ? "spray" : "gas";
     case "rocket":
       return firedSpecial(state) ? "shoot" : "rocket";
+    case "visit":
+      return null;
     case "fly":
     case "shoot":
     case "collect":
-    case "visit":
       return step.kind;
   }
 }
@@ -123,16 +140,39 @@ function nextStep(state: GameState, lesson: LessonState, events: SimEvent[]): vo
   events.push({ type: "lesson-step" });
   if (isLessonOver(lesson)) {
     lesson.flowers = [];
-    state.round.breakTicks = ticksOf(LESSON_BREAK_SECONDS);
+    // At the shop of a workshop, the workshop opens soon: no pause for waves.
+    if (lesson.shop === null) state.round.breakTicks = ticksOf(LESSON_BREAK_SECONDS);
     return;
   }
   startStep(state, lesson);
 }
 
-/** True if Seven is at the shop of the mechanic. */
-export function atShop(state: GameState, shop: { x: number; y: number }): boolean {
-  const { player } = state;
-  return Math.hypot(shop.x - player.x, shop.y - player.y) < SHOP_RADIUS + PLAYER_HIT_RADIUS;
+/** The place of Seven in front of the hollow of the mechanic. */
+export function spotOf(shop: { x: number; y: number }): { x: number; y: number } {
+  return { x: shop.x + VISIT.spot.x, y: shop.y + VISIT.spot.y };
+}
+
+/**
+ * The input of the scene of a workshop, or null in all other levels: the scene moves Seven, not the player. He waits,
+ * then he flies to his place in front of the hollow (the step "visit"), and he stays there. He does not fire.
+ */
+export function sceneInput(state: GameState): Input | null {
+  const { lesson } = state;
+  // The whole level of a workshop is a scene: after the visit, Seven waits at the hollow.
+  if (lesson?.shop === undefined || lesson.shop === null) return null;
+  const step = lesson.steps[lesson.step];
+  if (step?.kind !== "visit") return NO_INPUT;
+  const seconds = lesson.stepTicks * TICK_SECONDS - VISIT.waitSeconds;
+  if (seconds <= 0) return NO_INPUT;
+  const spot = spotOf(step);
+  const dx = spot.x - state.player.x;
+  const dy = spot.y - state.player.y;
+  const distance = Math.hypot(dx, dy);
+  if (distance === 0) return NO_INPUT;
+  const ramp = Math.min(seconds / VISIT.rampSeconds, 1);
+  const brake = Math.max(Math.min(distance / VISIT.brake, 1), 0.15);
+  const move = Math.min(VISIT.speed * TICK_SECONDS * ramp * brake, distance);
+  return { ...NO_INPUT, moveX: (dx / distance) * move, moveY: (dy / distance) * move };
 }
 
 /** True if the step is done now. */
@@ -140,8 +180,10 @@ function isStepDone(state: GameState, lesson: LessonState, step: LessonStep): bo
   switch (step.kind) {
     case "fly":
       return lesson.flowers.length === 0;
-    case "visit":
-      return atShop(state, step);
+    case "visit": {
+      const spot = spotOf(step);
+      return Math.hypot(spot.x - state.player.x, spot.y - state.player.y) < AT_SPOT;
+    }
     case "shoot":
     case "spray":
       return state.enemies.length === 0;

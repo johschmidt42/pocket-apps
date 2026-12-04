@@ -363,11 +363,11 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
-  it("shows the mechanic at her shop in the workshop: she waves with a ! over her head, Seven shows a ?", () => {
+  it("shows the shop in a tree at the right: the mechanic waves out of its hollow, Seven shows a ?", () => {
     const { view, scene } = createView();
     const shop = scene.getObjectByName("shop")!;
     const state = createState();
-    startLesson(state, [{ kind: "visit", x: -430, y: 150 }]);
+    startLesson(state, [{ kind: "visit", x: 705, y: 130 }]);
     // On the map, the game of the level waits at its first tick: no shop yet.
     view.update(state, { seconds: 0.1, alpha: 1, events: [], hitAreas: false });
     expect(shop.visible).toBe(false);
@@ -377,17 +377,21 @@ describe("the picture of the game", () => {
     };
     frame();
     expect(shop.visible).toBe(true);
-    const [place, question] = shop.children;
-    const [, spider, bang] = place!.children;
-    expect(place!.position.x).toBe(-430);
+    const [tree, question] = shop.children;
+    const [, , spider, , bang] = tree!.children;
+    // The tree comes in from the top while the flight stops.
+    expect(tree!.position.x).toBe(705);
+    const high = tree!.position.y;
+    expect(high).toBeGreaterThan(130 + 100);
     expect(bang!.visible).toBe(true);
     expect(question!.visible).toBe(false);
-    for (let index = 0; index < 10; index++) frame();
+    for (let index = 0; index < 12; index++) frame();
     // A moment after the start, Seven notices her.
     expect(question!.visible).toBe(true);
     expect(question!.position.x).toBe(state.player.x);
-    for (let index = 0; index < 30; index++) frame();
+    for (let index = 0; index < 40; index++) frame();
     expect(question!.visible).toBe(false);
+    expect(tree!.position.y).toBeLessThan(130 + 5);
     // Seven is at her shop: the "!" goes.
     state.lesson!.step = 1;
     frame();

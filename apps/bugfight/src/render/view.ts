@@ -88,9 +88,12 @@ const COSMETIC_SEED = 7;
 
 /**
  * True while a boss fight is in its arena: from the start of the entrance of a boss until the boss is gone. The flight
- * stops there: the player stands in the place of the boss.
+ * stops there: the player stands in the place of the boss. The same holds at the shop of the mechanic.
  */
 function inArena(state: GameState): boolean {
+  // The shop of the mechanic in a workshop is such a place too, once the game runs (not behind the map).
+  if (state.tick > 0 && state.lesson?.shop !== null && state.lesson?.shop !== undefined)
+    return true;
   return state.enemies.some((enemy) => isBoss(enemy) && enemy.state !== "waiting");
 }
 
@@ -380,7 +383,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
     shop: {
       object: shop.object,
       update: (state, moment) => {
-        shop.update(state, moment.seconds);
+        shop.update(state, moment.seconds, pace);
       },
       reset: shop.reset,
       dispose: shop.dispose,

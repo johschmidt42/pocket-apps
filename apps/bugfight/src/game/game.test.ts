@@ -865,15 +865,13 @@ describe("the campaign", () => {
     expect(game.info().level?.id).toBe("workshop");
     game.start();
     await untilTick(state, 1);
-    expect(game.info().hud.lesson).toBe("visit");
+    // A scene: no hint, no bar of the way to the goal.
+    expect(game.info().hud.lesson).toBeNull();
     expect(game.info().hud.progress).toBeNull();
     // Nothing to buy outside of the workshop.
     game.buyUpgrade("strength");
     expect(game.info().progress.pollen).toBe(30);
-    // Seven flies to the shop: the workshop opens.
-    const shop = state().lesson!.shop!;
-    state().player.x = shop.x;
-    state().player.y = shop.y;
+    // Seven flies to the shop by himself: the workshop opens.
     game.setTimeFactor(10);
     await vi.waitFor(
       () => {

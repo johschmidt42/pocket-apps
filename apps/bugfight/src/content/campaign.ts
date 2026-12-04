@@ -30,7 +30,8 @@ export type PartId = (typeof PART_IDS)[number];
  *   (`gasOnly` of the aphids).
  * - "rocket": its enemies come (a group), and Seven fires a special shot at them. The step fills his charges first. If
  *   the group is dead and he fired no special shot, the group comes again.
- * - "visit": Seven flies to the shop of the mechanic at this place (the workshop).
+ * - "visit": a short scene with no control of the player: the shop of the mechanic (a hollow in a tree at this
+ *   place) comes, and Seven flies to it by himself (the workshop).
  */
 export type LessonStep =
   | { kind: "fly"; flowers: { x: number; y: number }[] }
@@ -51,8 +52,9 @@ export type LessonStep =
  * - "hazard": no enemies. For `seconds`, things fall from the top: Seven dodges them, and he shoots the big ones for
  *   pollen. Today the only hazard is the shower of rain of the garden (`sim/rain.ts`).
  * - "boss": a boss fight.
- * - "workshop": no enemies. The mechanic waits at her shop (`shop`, a place in the field) and calls Seven. When he is
- *   there, the workshop opens: the player buys upgrades (`offers`, see `content/upgrades.ts`) with pollen.
+ * - "workshop": no enemies, and the player controls nothing: a tree comes in at the right, the mechanic waves out of
+ *   her shop, a hollow in it (`shop`, a place in the field), and Seven flies to her by himself. Then the workshop
+ *   opens: the player buys upgrades (`offers`, see `content/upgrades.ts`) with pollen.
  * The encounter comes later (see CAMPAIGN.md).
  */
 export type CampaignLevel =
@@ -121,7 +123,7 @@ export const CAMPAIGN: CampaignPart[] = [
       {
         id: "workshop",
         kind: "workshop",
-        shop: { x: -430, y: 150 },
+        shop: { x: 705, y: 130 },
         offers: ["strength", "magazine"],
       },
       { id: "mini-boss", kind: "boss", boss: "bigcaterpillar" },

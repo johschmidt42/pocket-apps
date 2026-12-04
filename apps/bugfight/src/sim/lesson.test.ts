@@ -6,7 +6,15 @@ import { SPECIAL } from "../content/weapons.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { hurt } from "./hits.ts";
 import { NO_INPUT } from "./input.ts";
-import { isLessonOver, lessonHint, lessonPart, startLesson } from "./lesson.ts";
+import {
+  isLessonOver,
+  lessonHint,
+  lessonPart,
+  sceneInput,
+  spotOf,
+  startLesson,
+  VISIT,
+} from "./lesson.ts";
 import { roundProgress } from "./round.ts";
 import { createState, type GameState } from "./state.ts";
 import { step } from "./step.ts";
@@ -166,29 +174,31 @@ describe("a lesson", () => {
   );
 });
 
-describe("the step visit of the workshop", () => {
-  test("shows the shop, asks Seven to fly to it, and wins the level when he is there", () => {
+describe("the scene of the visit of the workshop", () => {
+  test("shows the shop; Seven waits, then flies to the hollow by himself; the level is won there", () => {
     const state = createState(1, {});
-    startLesson(state, [{ kind: "visit", x: -430, y: 150 }]);
-    expect(state.lesson?.shop).toEqual({ x: -430, y: 150 });
-    expect(lessonHint(state)).toBe("visit");
-    for (let tick = 0; tick < 2 * TICKS_PER_SECOND; tick++) step(state, NO_INPUT);
-    expect(state.over).toBeNull();
-    state.player.x = -430;
-    state.player.y = 150;
-    runUntil(state, () => state.over === "won");
-    // The mechanic stays at her shop.
-    expect(state.lesson?.shop).toEqual({ x: -430, y: 150 });
-  });
-
-  test("the bot flies to the shop: the level is won", () => {
-    const state = createState(1, {});
-    startLesson(state, [{ kind: "visit", x: -430, y: 150 }]);
-    const bot = createBot();
+    startLesson(state, [{ kind: "visit", x: 705, y: 130 }]);
+    expect(state.lesson?.shop).toEqual({ x: 705, y: 130 });
+    // The player does nothing in the scene: no hint.
+    expect(lessonHint(state)).toBeNull();
+    const start = { x: state.player.x, y: state.player.y };
+    // The input of the player does not count: Seven waits while the tree comes.
+    const pull = { ...NO_INPUT, moveX: -5, fire: true };
+    for (let tick = 0; tick < (VISIT.waitSeconds - 0.1) * TICKS_PER_SECOND; tick++)
+      step(state, pull);
+    expect(state.player).toMatchObject(start);
+    expect(state.seeds).toHaveLength(0);
     runUntil(state, () => {
-      step(state, bot(state));
+      step(state, pull);
       return state.over === "won";
     });
-    expect(state.over).toBe("won");
+    const spot = spotOf(state.lesson!.shop!);
+    expect(Math.hypot(state.player.x - spot.x, state.player.y - spot.y)).toBeLessThan(3);
+    // After the visit, Seven waits at the hollow: the input of the player still does not count.
+    expect(sceneInput(state)).toEqual(NO_INPUT);
+  });
+
+  test("has no scene input outside of the visit", () => {
+    expect(sceneInput(createState())).toBeNull();
   });
 });

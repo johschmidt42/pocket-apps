@@ -255,11 +255,10 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
   };
 }
 
-/** The place that the bot wants in a lesson: the shop of the mechanic, the nearest flower, or the nearest pollen. */
+/** The place that the bot wants in a lesson: the nearest flower, or the nearest pollen. Else null. */
 function lessonGoal(state: GameState): { x: number; y: number } | null {
   const { player } = state;
   const hint = lessonHint(state);
-  if (hint === "visit") return state.lesson?.shop ?? null;
   const places =
     hint === "fly"
       ? (state.lesson?.flowers ?? [])

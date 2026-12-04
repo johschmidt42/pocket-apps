@@ -9,34 +9,44 @@ import {
 } from "three";
 import { spider } from "../models/spider.ts";
 import type { GameState } from "../sim/state.ts";
+import { PACE_SECONDS } from "./background.ts";
+import { cosmeticRandom } from "./cosmetic-random.ts";
 import { createFigureView, type FigureView } from "./figure-view.ts";
 import { context2d } from "./paint-canvas.ts";
+import { paintHollowLip, paintShopTree } from "./shop-painter.ts";
 
 /**
- * The shop of the mechanic in the level of a workshop (the user's idea, 2026-12-04): the jumping spider stands at her
- * shop with a sign. While she waits for Seven (the step "visit" of the lesson), a "!" bobs over her head and she waves
- * to him. A moment after the start, Seven notices her: a "?" shows over his head for a short time. When Seven is at
- * her shop, the "!" goes and she stands still: the workshop opens.
+ * The shop of the mechanic in the level of a workshop (the user's idea, 2026-12-04): a short scene, the player controls
+ * nothing. A tree comes in at the right edge while the flight stops (as in the arena of a boss). Where its branch
+ * leaves the trunk, it has a hollow: the shop. The jumping spider sits in it, waves to Seven, and a "!" bobs over the
+ * hollow. A sign with her mark hangs on the trunk under it. Seven notices her: a "?" shows over his head. Then he
+ * flies to her by himself (`sceneInput()` in `sim/lesson.ts`), and the workshop opens. The pictures are
+ * `shop-painter.ts`.
  */
 export type ShopView = {
   object: Group;
-  update: (state: GameState, seconds: number) => void;
+  /** `pace`: the pace of the flight now (0 to 1): the tree comes in with it, as the bough of the arena does. */
+  update: (state: GameState, seconds: number, pace: number) => void;
   reset: () => void;
   dispose: () => void;
 };
 
-/** The spider is this many times the size of her figure in the gallery. */
-const SPIDER_SIZE = 2.4;
-/** The sign stands at this place next to the spider, and it is this large (field units). */
-const SIGN = { x: 175, y: -30, width: 150, height: 138 };
-/** The bubbles: their size, the "!" over the spider, the "?" over Seven. */
+/** The spider is this many times the size of her figure in the gallery: she fits in the hollow. */
+const SPIDER_SIZE = 2;
+/** She sits a little low in the hollow: the lip hides her lower legs. */
+const SPIDER_DROP = -18;
+/** The sign hangs on the trunk at this place under the hollow, and it is this large (field units). */
+const SIGN = { x: 20, y: -175, width: 120, height: 72 };
+/** The bubbles: their size, the "!" over the hollow, the "?" over Seven. */
 const BUBBLE_SIZE = 64;
-const BANG_Y = 175;
+const BANG_Y = 140;
 const QUESTION_Y = 72;
-/** The "?" over Seven shows from this time after the start for this time. */
-const QUESTION = { from: 0.8, seconds: 2.2 };
-/** The shop grows in at the start of the level in this time. */
-const GROW_SECONDS = 0.35;
+/** The "?" over Seven shows from this time after the start for this time: before he flies. */
+const QUESTION = { from: 1.2, seconds: 1.4 };
+/** The speed of the tree at full pace, in field units per second: it is near to the camera. */
+const TREE_SPEED = 260;
+/** The seed of the pictures of the tree: it looks the same each time. */
+const SEED = 61;
 
 /** Paints a round speech bubble with a sign in it: "!" or "?". */
 function paintBubble(sign: string, color: string): HTMLCanvasElement {
@@ -66,24 +76,14 @@ function paintBubble(sign: string, color: string): HTMLCanvasElement {
 }
 
 /**
- * Paints the sign of the shop: a board of wood on a post, with the mark of the mechanic (a needle with a teal thread
- * and a small gear). The wood is round: light at its top left, darker at its bottom right, with no outline.
+ * Paints the sign of the shop: a board of wood with two nails, with the mark of the mechanic (a needle with a teal
+ * thread and a small gear). The wood is round: light at its top left, darker at its bottom right, with no outline.
  */
 function paintSign(): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
   canvas.width = 240;
-  canvas.height = 220;
+  canvas.height = 144;
   const context = context2d(canvas);
-  // The post, with a soft shade on the ground.
-  context.fillStyle = "rgba(10, 20, 8, 0.35)";
-  context.beginPath();
-  context.ellipse(124, 206, 30, 9, 0, 0, 2 * Math.PI);
-  context.fill();
-  const post = context.createLinearGradient(108, 0, 132, 0);
-  post.addColorStop(0, "#8a6440");
-  post.addColorStop(1, "#4e3420");
-  context.fillStyle = post;
-  context.fillRect(110, 100, 22, 106);
   // The board.
   const board = context.createLinearGradient(20, 14, 220, 130);
   board.addColorStop(0, "#c8955c");
@@ -131,6 +131,13 @@ function paintSign(): HTMLCanvasElement {
   context.moveTo(101, 36);
   context.bezierCurveTo(130, 30, 70, 90, 110, 104);
   context.stroke();
+  // Two nails.
+  context.fillStyle = "#3a3f44";
+  for (const x of [34, 206]) {
+    context.beginPath();
+    context.arc(x, 30, 5, 0, 2 * Math.PI);
+    context.fill();
+  }
   return canvas;
 }
 
@@ -157,46 +164,64 @@ export function createShopView(): ShopView {
   const object = new Group();
   object.name = "shop";
   object.visible = false;
+  /** The tree, the hollow, the spider in it and the sign: they come in together. */
   const shop = new Group();
   object.add(shop);
-  let parts: { figure: FigureView; sign: Picture; bang: Picture; question: Picture } | null = null;
+  let parts: {
+    figure: FigureView;
+    tree: Picture;
+    lip: Picture;
+    sign: Picture;
+    bang: Picture;
+    question: Picture;
+    hollow: { x: number; y: number };
+  } | null = null;
   let time = 0;
 
-  const build = () => {
+  const build = (hollow: { x: number; y: number }) => {
+    const random = cosmeticRandom(SEED);
+    const treePicture = paintShopTree(random, hollow);
+    const tree = picture(treePicture.canvas, treePicture.width, treePicture.height);
+    tree.mesh.position.set(treePicture.middle.x - hollow.x, treePicture.middle.y - hollow.y, -40);
+    const lipPicture = paintHollowLip(hollow);
+    const lip = picture(lipPicture.canvas, lipPicture.width, lipPicture.height);
+    lip.mesh.position.set(0, 0, 60);
     const figure = createFigureView(spider);
     const sign = picture(paintSign(), SIGN.width, SIGN.height);
-    sign.mesh.position.set(SIGN.x, SIGN.y, -5);
+    sign.mesh.position.set(SIGN.x, SIGN.y, -30);
     const bang = picture(paintBubble("!", "#e0431f"), BUBBLE_SIZE, BUBBLE_SIZE);
     const question = picture(paintBubble("?", "#2b6fd6"), BUBBLE_SIZE * 0.85, BUBBLE_SIZE * 0.85);
-    shop.add(sign.mesh, figure.object, bang.mesh);
+    shop.add(tree.mesh, sign.mesh, figure.object, lip.mesh, bang.mesh);
     object.add(question.mesh);
-    return { figure, sign, bang, question };
+    return { figure, tree, lip, sign, bang, question, hollow };
   };
 
   return {
     object,
-    update(state, seconds) {
+    update(state, seconds, pace) {
       const place = state.tick > 0 ? state.lesson?.shop : null;
       if (place === null || place === undefined) {
         object.visible = false;
         time = 0;
         return;
       }
-      parts ??= build();
+      parts ??= build(place);
       object.visible = true;
+      // The way that the flight still goes until it stops: the pace falls as `paceToward()` lets it fall. The flight
+      // stops at the shop and does not start again: the workshop opens there.
+      const ahead = PACE_SECONDS * pace;
       time += seconds;
-      // She waits and waves while Seven flies to her (the step "visit"); then she stands still.
+      // She waves while Seven comes to her (the step "visit"); then she waits.
       const step = state.lesson?.steps[state.lesson.step];
       const waiting = step?.kind === "visit";
       if (waiting && parts.figure.motion() !== "wave") parts.figure.play("wave");
       if (!waiting && parts.figure.motion() === "wave") parts.figure.play("idle");
       parts.figure.update(seconds, { lean: [0, 0], look: [0, 0], spots: 0 });
       parts.figure.object.scale.setScalar(SPIDER_SIZE);
-      const grow = Math.min(time / GROW_SECONDS, 1);
-      shop.scale.setScalar(0.6 + 0.4 * (1 - (1 - grow) ** 3));
-      shop.position.set(place.x, place.y, 0);
+      parts.figure.object.position.set(0, SPIDER_DROP, 0);
+      shop.position.set(place.x, place.y + TREE_SPEED * ahead, 0);
       parts.bang.mesh.visible = waiting;
-      parts.bang.mesh.position.set(0, BANG_Y + Math.sin(time * 5) * 6, 10);
+      parts.bang.mesh.position.set(0, BANG_Y + Math.sin(time * 5) * 6, 80);
       const { player } = state;
       parts.question.mesh.visible =
         waiting && time >= QUESTION.from && time < QUESTION.from + QUESTION.seconds;
@@ -209,7 +234,7 @@ export function createShopView(): ShopView {
     dispose() {
       if (parts === null) return;
       parts.figure.dispose();
-      for (const mesh of [parts.sign, parts.bang, parts.question]) free(mesh);
+      for (const one of [parts.tree, parts.lip, parts.sign, parts.bang, parts.question]) free(one);
     },
   };
 }

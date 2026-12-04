@@ -91,7 +91,10 @@ describe("the storm of a boss", () => {
     settle(view, 1.2, 1);
     const drizzle = drizzleOf(view);
     expect(drizzle.visible).toBe(true);
-    const streak = drizzle.children[0] as Mesh;
+    // The highest streak: it does not reach the bottom edge in the next moment.
+    const streak = drizzle.children.reduce((high, child) =>
+      child.position.y > high.position.y ? child : high,
+    ) as Mesh;
     expect((streak.material as MeshBasicMaterial).opacity).toBeGreaterThan(0);
     const before = streak.position.y;
     view.update(sky(1.2, 1), [], 0.01, 1);
