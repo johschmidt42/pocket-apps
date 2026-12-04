@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { CAMPAIGN_LEVELS, wavesOfLevel, type LessonStep } from "../content/campaign.ts";
+import { CAMPAIGN_LEVELS, lessonOf, wavesOfLevel, type LessonStep } from "../content/campaign.ts";
 import { createBot } from "./bot.ts";
 import { WAVES } from "../content/waves.ts";
 import { SPECIAL } from "../content/weapons.ts";
@@ -206,6 +206,18 @@ describe("the scene of the visit of the workshop", () => {
     expect(Math.hypot(state.player.x - spot.x, state.player.y - spot.y)).toBeLessThan(3);
     // After the visit, Seven waits at the hollow: the input of the player still does not count.
     expect(sceneInput(state)).toEqual(NO_INPUT);
+  });
+
+  test("lets Seven fly straight up to the mechanic in the workshop of the campaign, not on a slant", () => {
+    const workshop = CAMPAIGN_LEVELS.find(({ level }) => level.kind === "workshop")!.level;
+    const state = createState(1, {});
+    startLesson(state, lessonOf(workshop)!);
+    const start = state.player.x;
+    runUntil(state, () => {
+      expect(state.player.x).toBe(start);
+      return state.over === "won";
+    });
+    expect(state.player.perched).toBe(true);
   });
 
   test("has no scene input outside of the visit", () => {

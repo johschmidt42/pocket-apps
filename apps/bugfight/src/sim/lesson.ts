@@ -20,8 +20,9 @@ export const FLOWER_RADIUS = 34;
 /**
  * The scene of the step "visit" (the user's idea: the player controls nothing). While the tree of the shop comes, Seven
  * waits. At `surpriseSeconds` he sees the mechanic and is surprised. At `waitSeconds` he flies by himself, straight to
- * her landing platform under the hollow (`spot`, from the hollow), at `speed` field units per second at most: faster
- * in `rampSeconds`, slower over the last `brake` field units. There he lands and sits.
+ * the fork of the limb next to her knothole (`spot`, from the knothole), at `speed` field units per second at most:
+ * faster in `rampSeconds`, slower over the last `brake` field units. There he lands on the limb and sits. In the first
+ * workshop, his place is right over his start: he flies straight up, not on a slant (the user's wish).
  */
 export const VISIT = {
   surpriseSeconds: 1.2,
@@ -29,7 +30,7 @@ export const VISIT = {
   speed: 400,
   rampSeconds: 0.35,
   brake: 90,
-  spot: { x: -25, y: -82 },
+  spot: { x: -118, y: 0 },
 };
 
 /** Seven is at his place in front of the hollow when he is this near to it. */
@@ -149,7 +150,7 @@ function nextStep(state: GameState, lesson: LessonState, events: SimEvent[]): vo
   startStep(state, lesson);
 }
 
-/** The place of Seven on the landing platform under the hollow of the mechanic. */
+/** The place of Seven on the limb next to the knothole of the mechanic. */
 export function spotOf(shop: { x: number; y: number }): { x: number; y: number } {
   return { x: shop.x + VISIT.spot.x, y: shop.y + VISIT.spot.y };
 }

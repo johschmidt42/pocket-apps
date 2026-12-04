@@ -33,14 +33,14 @@ export type ShopView = {
 };
 
 /** The spider is this many times the size of her figure in the gallery: she fits in the hollow. */
-const SPIDER_SIZE = 2;
+const SPIDER_SIZE = 1.7;
 /** She sits a little low in the hollow: the lip hides her lower legs. */
-const SPIDER_DROP = -18;
+const SPIDER_DROP = -10;
 /** The sign hangs on the trunk at this place under the hollow, and it is this large (field units). */
-const SIGN = { x: 25, y: -300, width: 120, height: 72 };
+const SIGN = { x: 130, y: -20, width: 100, height: 60 };
 /** The signs: their size, the "!" over the hollow, the "?" over Seven. */
 const MARK_SIZE = 104;
-const BANG_Y = 140;
+const BANG_Y = 115;
 const QUESTION_Y = 72;
 /** The "?" over Seven shows from his surprise for this time: until he flies. */
 const QUESTION = {
