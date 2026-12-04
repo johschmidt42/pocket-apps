@@ -34,7 +34,7 @@ export function ActionButton({
         ACTION_FONT,
         main ? GOLD_WOOD : LIGHT_WOOD,
         // A board has only slightly round corners.
-        "h-auto -skew-x-6 rounded-[0.5cqw] border-[0.22cqw] tracking-wider text-[#1a0508] italic hover:bg-transparent hover:brightness-110",
+        "h-auto -skew-x-6 rounded-[0.5cqw] border-[0.22cqw] tracking-wider text-[#1a0508] italic hover:brightness-110",
         main ? "px-[4.5cqw] py-[1cqw] text-[2.6cqw]" : "px-[2.5cqw] py-[0.6cqw] text-[1.6cqw]",
       )}
     >

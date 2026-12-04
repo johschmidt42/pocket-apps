@@ -11,7 +11,7 @@ import { DARK_WOOD, NAILS } from "./wood-style.ts";
 // The selected state has the layer of `GOLD_WOOD`: change both together.
 export const CHOICE_ITEM = cn(
   DARK_WOOD,
-  "h-auto -skew-x-6 text-[#f4f7ee] italic hover:bg-transparent hover:text-[#ffd83a] hover:before:brightness-125 data-[state=on]:bg-transparent data-[state=on]:text-[#1a0508] data-[state=on]:before:[background-image:linear-gradient(180deg,#ffe45c,#ff9a1f),url(/src/ui/wood/plank.webp)] data-[state=on]:before:bg-blend-overlay",
+  "h-auto -skew-x-6 text-[#f4f7ee] italic hover:text-[#ffd83a] hover:brightness-125 data-[state=on]:[background-image:linear-gradient(180deg,#ffe45c,#ff9a1f),url(/src/ui/wood/plank.webp)] data-[state=on]:text-[#1a0508] data-[state=on]:[background-blend-mode:overlay,normal]",
 );
 
 /** The panel of a menu (the setup, the settings, the gallery): a board of dark wood with a nail in each corner. */

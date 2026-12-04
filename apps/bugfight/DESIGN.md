@@ -1496,7 +1496,7 @@ Not in the prototype. The rules follow the reference game. The numbers come when
   - Each board has a light bevel at the top left, a dark edge at the bottom right, a dark outline as the figures have, and a shadow.
   - The panels and the cockpit have a brass nail in each corner. The buttons are boards with only slightly round corners, not pills.
   - The labels and hints are a warm cream.
-  - A panel that can scroll does not scroll itself: its content scrolls (`MENU_SCROLL`). Else the board would scroll away with the content.
+  - A panel that can scroll does not scroll itself: its content scrolls (`MENU_SCROLL`). Else the nails would scroll away with the content.
   - A first try with painted, uneven edges and brush streaks (SVG filters) did not please the user.
 - **The cockpit** at the bottom left (the user asked for a display that is "much cooler", and gave the design to us). It has four instruments in place of bars and dots:
   - A small ladybug with pilot goggles, seen from above. Its spots are the lives: a lost spot is only a pale mark, in the same order as on the figure. With two spots or fewer, it pulses.

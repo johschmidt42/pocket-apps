@@ -7,7 +7,7 @@ Read the related entry before you change a decision. Add an entry for each new d
 
 - **Context:** The user wanted the menus and displays of `bugfight` to look like real wood. A wood texture is an image, and the apps style only with Tailwind classes: no CSS files, no inline style.
 - **Decision:** An image goes into a Tailwind class as an arbitrary value with its path from the root of the app, for example `before:[background-image:url(/src/ui/wood/board.webp)]`. The build of Vite finds the path in the CSS that Tailwind makes and puts the image into the app file as a data URL. The class must be a full, fixed string, as all classes.
-- **Decision:** The background of a board is on a layer behind its content (`before:`), so that a color layer, the bevel and the outline do not touch the text.
+- **Decision:** The wood is the background of the element itself, also under its border (`bg-origin-border`). A first build put it on a layer behind the content (`before:`): that layer was smaller than the element by two border widths, and text at the edge of a button stood out of the board. A color that mixes with the wood mixes only with it (`[background-blend-mode:overlay,normal]`), not with the color of the shadcn variant under it.
 - **Decision:** Photo textures from Poly Haven (CC0). Each source and its license is in a README next to the files (`apps/bugfight/src/ui/wood/README.md`). Keep the files small: 512 pixels as WebP, about 15 to 50 KB.
 - **Rejected:** A wood texture from SVG filters (it looked synthetic), and painted edges with SVG filters (the user did not like them).
 
