@@ -15,8 +15,16 @@ export type DungKind = "hedgehog" | "pellets";
 /** A pile of dung: its kind, its middle, and the direction of its length (a hedgehog dropping). */
 export type Dung = { kind: DungKind; center: Point; angle: number };
 
-/** The colors of the dung: a dull dark brown, darker than all figures. The glints are the shells of eaten beetles. */
-export const DUNG_TONE: Tone = { hue: 26, saturation: 30, lightness: 24 };
+/**
+ * The colors of the dung: a dull dark brown, darker than all figures. The glints are the shells of eaten beetles.
+ */
+export const DUNG_TONE: Tone = { hue: 26, saturation: 22, lightness: 22 };
+/**
+ * The pellets of a rabbit or a deer: nearly black and a little glossy, as fresh pellets are. They are much darker than
+ * the caps of the boletes (`BOLETE`, 30 % lightness), so that a heap of pellets does not look like a group of
+ * mushrooms.
+ */
+export const PELLET_TONE: Tone = { hue: 22, saturation: 22, lightness: 13 };
 export const GLINT_TONE: Tone = { hue: 168, saturation: 16, lightness: 34 };
 
 /** The length and the thickness (the radius) of the dropping of a hedgehog, in field units. */
@@ -63,17 +71,20 @@ export function dungSeats(random: () => number, dung: Dung, count: number): Poin
 }
 
 /**
- * The place of a pile: at a side of the field, never in the middle (200 to 360 field units from an edge: the dark leaves of the near layer pass over the outer part), and free (a
- * scene checks that no stone, path or nest is there). Returns `null` if no free place is found.
+ * The place of a pile: at a side of the field, never in the middle, and free (a scene checks that no stone, path or
+ * nest is there). `inset` is the range of its distance from an edge: by default 200 to 360 field units, because the
+ * dark leaves of the near layer pass over the outer part. A scene with large blurred leaves at its edges (the garden)
+ * moves the pile farther in. Returns `null` if no free place is found.
  */
 export function dungPlace(
   random: () => number,
   tile: number,
   free: (place: Point) => boolean,
+  inset: { least: number; most: number } = { least: 200, most: 360 },
 ): Point | null {
   for (let tries = 0; tries < 80; tries++) {
-    const inset = between(random, 200, 360);
-    const place = { x: random() < 0.5 ? inset : FIELD.width - inset, y: random() * tile };
+    const fromEdge = between(random, inset.least, inset.most);
+    const place = { x: random() < 0.5 ? fromEdge : FIELD.width - fromEdge, y: random() * tile };
     if (free(place)) return place;
   }
   return null;

@@ -1,5 +1,6 @@
 import {
   DUNG_TONE,
+  PELLET_TONE,
   GLINT_TONE,
   HEDGEHOG_DROPPING,
   dungSpot,
@@ -31,7 +32,10 @@ export function paintDung(sheet: Sheet, random: () => number, dung: Dung): void 
   });
 }
 
-/** Paints a small heap of round pellets, each a little glossy at its top left. The back pellets first. */
+/**
+ * Paints a small heap of pellets: nearly black, each a little longer than wide (the shape of an olive) and turned its
+ * own way, with a small wet gloss at its top left. The back pellets first.
+ */
 function paintPellets(
   context: CanvasRenderingContext2D,
   random: () => number,
@@ -41,15 +45,26 @@ function paintPellets(
   for (const { center, radius } of pellets) {
     context.save();
     context.translate(center.x, center.y);
-    paintLump(context, blob(random, { x: 0, y: 0 }, radius, 0.08, 9), radius, DUNG_TONE, 0.6);
-    // The small gloss at the top left.
-    fill(context, hsl(30, 14, 62, 0.35), () => {
+    const shape = blob(random, { x: 0, y: 0 }, radius, 0.06, 10, 0.72, random() * Math.PI);
+    paintLump(context, shape, radius, PELLET_TONE, 0.8);
+    // The wet gloss at the top left: a soft sheen and a small sharp light in it.
+    fill(context, hsl(30, 10, 60, 0.25), () => {
       traceOval(
         context,
-        { x: -radius * 0.38, y: -radius * 0.42 },
-        radius * 0.22,
-        radius * 0.14,
-        -0.6,
+        { x: -radius * 0.3, y: -radius * 0.34 },
+        radius * 0.3,
+        radius * 0.18,
+        -0.7,
+        0,
+      );
+    });
+    fill(context, hsl(40, 12, 82, 0.6), () => {
+      traceOval(
+        context,
+        { x: -radius * 0.36, y: -radius * 0.38 },
+        radius * 0.11,
+        radius * 0.07,
+        -0.7,
         0,
       );
     });
@@ -69,6 +84,16 @@ function paintHedgehogDropping(
   const bend = (random() < 0.5 ? -1 : 1) * (14 + random() * 6);
   const shape = hedgehogOutline(bend).map((point) => turned(point, angle));
   paintLump(context, shape, 40, DUNG_TONE, 1);
+  // A wet gloss along its top: it catches the light, and the dropping shows on the dark lawn.
+  const { length: long } = HEDGEHOG_DROPPING;
+  stroke(context, hsl(36, 14, 66, 0.3), 3, () => {
+    for (let step = 0; step <= 8; step++) {
+      const part = 0.18 + (step / 8) * 0.64;
+      const at = turned({ x: (part - 0.5) * long, y: bend * Math.sin(Math.PI * part) - 7 }, angle);
+      if (step === 0) context.moveTo(at.x, at.y);
+      else context.lineTo(at.x, at.y);
+    }
+  });
   // Two soft creases across it: it looks like a short sausage in a cartoon, not like a stick or a hole.
   const { length, radius } = HEDGEHOG_DROPPING;
   stroke(context, toneColor(DUNG_TONE, -8, 0.7), 2.2, () => {

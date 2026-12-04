@@ -11,11 +11,13 @@ import {
   HEDGEHOG_DROPPING,
   hedgehogOutline,
   PELLET_RADIUS,
+  PELLET_TONE,
   pelletHeap,
   turned,
   type Dung,
 } from "./dung-shapes.ts";
 import { looksGolden, looksPink, type Point } from "./paint-shapes.ts";
+import { BOLETE } from "./forest-shapes.ts";
 
 const far = (from: Point, to: Point) => Math.hypot(to.x - from.x, to.y - from.y);
 
@@ -24,12 +26,16 @@ const PELLETS: Dung = { kind: "pellets", center: { x: 1300, y: 900 }, angle: 0 }
 
 describe("a pile of dung", () => {
   it("is dull and dark: darker than the figures, no gold, no pink", () => {
-    for (const tone of [DUNG_TONE, GLINT_TONE]) {
+    for (const tone of [DUNG_TONE, PELLET_TONE, GLINT_TONE]) {
       expect(looksPink(tone)).toBe(false);
       expect(looksGolden(tone)).toBe(false);
       expect(tone.saturation).toBeLessThanOrEqual(30);
       expect(tone.lightness).toBeLessThanOrEqual(35);
     }
+  });
+
+  it("has pellets much darker than the caps of the boletes, so that a heap does not look like mushrooms", () => {
+    expect(BOLETE.lightness - PELLET_TONE.lightness).toBeGreaterThanOrEqual(12);
   });
 
   it("has the size of real dung next to an ant of 16 units (about 5 mm)", () => {

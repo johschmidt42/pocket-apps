@@ -84,7 +84,14 @@ function stonesOf(): Spot[] {
 function dungOf(): Dung | null {
   const random = cosmeticRandom(DUNG_SEED);
   const stones = stonesOf();
-  const center = dungPlace(random, TILE, (place) => leavesFree(place, 200, stones, TILE));
+  // In a lit part of the lawn, and away from the large blurred leaves at the edges: else the dark dropping does not
+  // show.
+  const center = dungPlace(
+    random,
+    TILE,
+    (place) => leavesFree(place, 200, stones, TILE) && lightAt(place.x, place.y, TILE) > 0.6,
+    { least: 400, most: 560 },
+  );
   return center === null ? null : { kind: "hedgehog", center, angle: random() * FULL };
 }
 
@@ -573,13 +580,14 @@ function paintPlants(random: () => number): Painting {
   low.context.globalCompositeOperation = "source-over";
   drawMoved(low, shadeOf(high, SHADE, 512, 2.5), { x: 11, y: 15 }, 0.5);
   drawMoved(low, high.canvas, { x: 0, y: 0 }, 1);
-  // The dropping of the hedgehog has its own short shade.
-  if (dung !== null) paintDung(low, random, dung);
 
   // The light of the sun goes only on what is painted: the same spots of sun as on the lawn.
   low.context.globalCompositeOperation = "source-atop";
   drawMoved(low, lightOf(), { x: 0, y: 0 }, 1);
   low.context.globalCompositeOperation = "source-over";
+  // The dropping of the hedgehog has its own short shade. It comes after the light: the green of the shade of the
+  // trees made the dark dropping look transparent.
+  if (dung !== null) paintDung(low, random, dung);
   return { canvas: low.canvas, tile };
 }
 
