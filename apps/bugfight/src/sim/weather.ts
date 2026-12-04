@@ -1,0 +1,30 @@
+import { bigCaterpillarStorm } from "./bigcaterpillar.ts";
+import { cloudsOf, rainSoundOf } from "./rain.ts";
+import type { BigCaterpillar, GameState } from "./state.ts";
+
+/**
+ * The weather of a game now: the shower of rain (`sim/rain.ts`), or the storm of the fight with the big caterpillar
+ * (`bigCaterpillarStorm()`). The view and the sounds follow it. In all other games, the sun shines.
+ */
+export type Weather = {
+  /** From 0 (sun) to 1 (the dark of the shower of rain). The storm of a boss can be darker than 1. */
+  clouds: number;
+  /** The sound of the rain, from 0 to 1. */
+  rain: number;
+  /** The patter of the drops of a shower of rain near Seven, from 0 to 1. The drizzle of a storm has none. */
+  patter: number;
+  /** The drizzle in the background, from 0 to 1. It is only a picture. */
+  drizzle: number;
+};
+
+export function weatherOf(state: GameState): Weather {
+  const boss = state.enemies.find(
+    (enemy): enemy is BigCaterpillar => enemy.kind === "bigcaterpillar",
+  );
+  if (boss !== undefined) {
+    const { clouds, drizzle } = bigCaterpillarStorm(boss);
+    return { clouds, rain: drizzle, patter: 0, drizzle };
+  }
+  const rain = rainSoundOf(state);
+  return { clouds: cloudsOf(state), rain, patter: rain, drizzle: 0 };
+}

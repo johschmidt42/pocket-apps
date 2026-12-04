@@ -1,4 +1,3 @@
-import { cloudsOf, rainSoundOf } from "../sim/rain.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import type { EnemyKindName } from "../content/enemies.ts";
 import {
@@ -15,6 +14,7 @@ import type { SimEvent } from "../sim/events.ts";
 import { FIELD } from "../sim/field.ts";
 import { FEW_SPOTS } from "../content/tuning.ts";
 import type { GameState } from "../sim/state.ts";
+import { weatherOf } from "../sim/weather.ts";
 import { HIDES, soundFor } from "./event-sounds.ts";
 import { powered, powerOf, thumpOf } from "./power.ts";
 import type { SoundPlayer } from "./player.ts";
@@ -365,14 +365,15 @@ function levelsOf(state: GameState, screen: Screen, scene: SceneName): Map<Sound
   const levels = new Map<SoundName, number>();
   const music = musicOf(state, screen, scene);
   if (music !== null) levels.set(...music);
-  // In a shower of rain, the sound of the place and of its fliers fades with the clouds, and the sound of the rain comes.
-  const rain = rainSoundOf(state);
+  // In a shower of rain and in the storm of a boss, the sound of the place and of its fliers fades with the clouds,
+  // and the sound of the rain comes.
+  const weather = weatherOf(state);
   const fliers = FLIERS[scene];
   const setAmbience = (level: number) => {
-    const clear = 1 - cloudsOf(state);
+    const clear = 1 - Math.min(weather.clouds, 1);
     levels.set(AMBIENCE[scene], level * clear);
     if (fliers !== undefined) levels.set(fliers, level * clear);
-    levels.set("ambRain", level * rain);
+    levels.set("ambRain", level * weather.rain);
   };
   if (screen === "paused") setAmbience(PAUSED_AMBIENCE);
   if (screen !== "playing" || state.over !== null) return levels;
@@ -390,7 +391,7 @@ function levelsOf(state: GameState, screen: Screen, scene: SceneName): Map<Sound
   if (state.player.gauges.spray.active) levels.set("gasLoop", 1);
   if (state.beam !== null) levels.set("beamLoop", 1);
   if (state.specials.some((shot) => shot.kind === "rocket")) levels.set("rocketWhistle", 1);
-  levels.set("rainLoop", rain);
+  levels.set("rainLoop", weather.patter);
   return levels;
 }
 

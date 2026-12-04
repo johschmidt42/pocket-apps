@@ -1239,6 +1239,13 @@ export const BOSS_RULES = {
 export type BossInfo = {
   radius: number;
   hitPoints: number;
+  /** The boss waits over the field this long before it comes in (its place appears first). 0 when it is missing. */
+  approachSeconds?: number;
+  /**
+   * Its figure reaches this far under its middle (its leaf, for example). It starts its entrance this far over the top
+   * edge: nothing of it shows before its entrance. Its `radius` when it is missing.
+   */
+  entryReach?: number;
   entrySeconds: number;
   roarSeconds: number;
   rageSeconds: number;
@@ -1285,8 +1292,15 @@ export const BIG_CATERPILLAR = {
   radius: 80,
   /** The bot needs about 45 seconds with the "Kernspucker" at level 1, and about 70 seconds with the "Brennglas". */
   hitPoints: 850,
-  /** The leaf slides in from the top in this time. Then it rears up and cries out for `roarSeconds`. */
+  /**
+   * First the tree over its arena fades in and the clouds come, for `approachSeconds` (the user's wish: first the
+   * tree, then the boss). Then its leaf slides in from the top in `entrySeconds`. Then it rears up and cries out for
+   * `roarSeconds`.
+   */
+  approachSeconds: 2,
   entrySeconds: 2.4,
+  /** Its leaf hangs far under its middle. */
+  entryReach: 420,
   roarSeconds: 1.8,
   /**
    * Its twig is a pendulum: it hangs from a point this far over its place. The wind sways it by `swayAngle` (radians)
@@ -1349,6 +1363,24 @@ export const BIG_CATERPILLAR = {
   openDamage: 1.5,
   /** When it dies, this many clumps of pollen fall, and a weapon capsule. */
   lootClumps: 12,
+  /**
+   * The storm of its fight (the user's choice, 2026-12-04): after the shower of rain the sun is out, but in its
+   * entrance the clouds come back, darker than in the rain (1 is the dark of the shower). Its first cry and each cry
+   * of rage come with a lightning. In each phase the clouds get darker and the lightning comes more often. A fine
+   * drizzle falls in the background: it is only a picture, it does not hurt.
+   */
+  storm: {
+    clouds: { 1: 1.3, 2: 1.45, 3: 1.6 },
+    lightning: {
+      1: { min: 7, max: 11 },
+      2: { min: 5, max: 8 },
+      3: { min: 2.5, max: 5 },
+    },
+    /** The drizzle in each phase, from 0 to 1. The sound of the rain follows it. */
+    drizzle: { 1: 0.6, 2: 0.8, 3: 1 },
+  } satisfies Record<"clouds" | "drizzle", Record<1 | 2 | 3, number>> & {
+    lightning: Record<1 | 2 | 3, { min: number; max: number }>;
+  },
 };
 
 /** The boss fight with the queen of the ants: the height of her place in the field. */

@@ -27,6 +27,8 @@ export type Stage = {
 export const LAYER = {
   /** The ground of the scene. */
   background: -500,
+  /** The roots of the tree in the arena of the big caterpillar lie on the ground, under the plants. */
+  treeRoots: -470,
   /** The plants of the scene are in front of the ground. */
   plants: -440,
   /** The small worker ants that walk on the floor of the ant nest, over the things that lie on it. */
@@ -47,6 +49,11 @@ export const LAYER = {
   weather: -150,
   /** The gas of Seven is behind the enemies (at 0), so that it never hides an enemy or a shot. */
   gas: -100,
+  /**
+   * The bough of the tree over the arena of the big caterpillar: near to the camera, in front of the enemies, so that
+   * what hangs from it comes from under it. It covers only a strip at the top edge, and the shots are in front of it.
+   */
+  bough: 150,
   /** Enemy shots are in front of the enemies (at 0) and of the gas. */
   shots: 200,
   /** Sparks and splinters are in front of the shots. */
@@ -55,6 +62,8 @@ export const LAYER = {
   player: 300,
   /** The flash of a lightning lights up the whole picture. */
   flash: 450,
+  /** Under the tree, the light of a lightning falls through the gaps of the crown, over the whole picture. */
+  crownLight: 460,
   debug: 600,
 };
 

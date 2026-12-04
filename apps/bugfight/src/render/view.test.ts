@@ -43,6 +43,7 @@ import { runUntil } from "../sim/testing.ts";
 import { paceToward } from "./background.ts";
 import { cellAt } from "../sim/webs.ts";
 import { LAYER } from "./stage.ts";
+import { PART_PLACES } from "./tree-painter.ts";
 import { webglViewFactory, type View } from "./view.ts";
 
 // jsdom has no WebGL. These fakes replace only the parts that talk to the GPU:
@@ -295,6 +296,67 @@ describe("the picture of the game", () => {
     // A new game starts at full speed.
     view.reset();
     view.update(fight, { seconds: 0.1, alpha: 1, events: [], hitAreas: false });
+    view.dispose();
+  });
+
+  it("puts the fight with the big caterpillar under an old tree: roots, a bough, and light through the crown", () => {
+    const { view, scene } = createView();
+    const [ground, plants] = sceneLayers(scene);
+    const parts = ["tree", "bough", "crown-light"].map((name) => scene.getObjectByName(name)!);
+    const frame = (state: GameState, events: SimEvent[] = []) => {
+      view.update(state, { seconds: 0.1, alpha: 1, events, hitAreas: false });
+    };
+    // No tree in a game with waves.
+    frame(createState());
+    expect(parts.every((part) => !part.visible)).toBe(true);
+    // No tree while the caterpillar waits: the map of the campaign shows a new game of the boss fight behind it.
+    const fight = createState(1, BOSS_WAVES.bigcaterpillar);
+    for (let index = 0; index < 50; index++) frame(fight);
+    expect(parts.every((part) => !part.visible)).toBe(true);
+    // The tree comes with the entrance of the caterpillar. The bough slides in over the top edge while the flight
+    // stops.
+    const boss = fight.enemies[0]!;
+    runUntil(fight, () => boss.state === "entering");
+    frame(fight);
+    expect(parts.every((part) => part.visible)).toBe(true);
+    // The tree paints its parts the first time that it shows. It fades in: nothing pops up.
+    const [roots, bough, light] = parts.map((part) => part.children[0]);
+    const opacity = () => (roots as Mesh<BufferGeometry, MeshBasicMaterial>).material.opacity;
+    expect(opacity()).toBeGreaterThan(0);
+    expect(opacity()).toBeLessThan(0.1);
+    const start = bough!.position.y;
+    for (let index = 0; index < 100; index++) frame(fight);
+    const still = bough!.position.y;
+    expect(start - still).toBeGreaterThan(100);
+    // It stops at its place over the top edge.
+    const top = still + PART_PLACES.bough.height / 2;
+    expect(Math.abs(top - PART_PLACES.bough.top)).toBeLessThan(20);
+    frame(fight);
+    expect(bough!.position.y).toBeCloseTo(still, 0);
+    expect(opacity()).toBe(1);
+    const rootsStill = roots!.position.y;
+    // The roots lie on the ground, under the plants. The bough is in front of the enemies, behind their shots.
+    expect(roots!.position.z * 1.05).toBeGreaterThan(ground!.position.z);
+    expect(roots!.position.z * 1.05).toBeLessThan(plants!.position.z);
+    expect(bough!.position.z).toBeGreaterThan(0);
+    expect(bough!.position.z).toBeLessThan(LAYER.shots);
+    // The light through the crown shows only in the flash of a lightning.
+    expect(light!.visible).toBe(false);
+    frame(fight, [{ type: "lightning" }]);
+    frame(fight);
+    expect(light!.visible).toBe(true);
+    for (let index = 0; index < 10; index++) frame(fight);
+    expect(light!.visible).toBe(false);
+    // After the fight, the tree moves away with the flight and fades. A new game has no tree.
+    frame(createState());
+    const fading = opacity();
+    expect(fading).toBeGreaterThan(0);
+    expect(fading).toBeLessThan(1);
+    expect(roots!.position.y).toBeLessThan(rootsStill);
+    for (let index = 0; index < 20; index++) frame(createState());
+    expect(parts.every((part) => !part.visible)).toBe(true);
+    view.reset();
+    expect(parts.every((part) => !part.visible)).toBe(true);
     view.dispose();
   });
 

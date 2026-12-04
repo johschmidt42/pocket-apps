@@ -8,12 +8,24 @@ import type { Pose, Vec3 } from "./pose.ts";
  * - "capsule", "cone", "cylinder": along the y axis, with the center at the joint. The tip of a cone is at +y.
  *   The length of a capsule is the length without its two round ends.
  * - "torus": a ring in the plane of x and y. `tube` is the radius of the ring material.
+ * - "leaf": see `LeafShape`. "picture": see `PictureShape`.
  */
 export type Shape =
   | { kind: "sphere" | "half"; size: Vec3 }
   | { kind: "capsule" | "cone" | "cylinder"; radius: number; length: number }
   | { kind: "torus"; radius: number; tube: number }
-  | LeafShape;
+  | LeafShape
+  | PictureShape;
+
+/** The names of the painted pictures that a figure can show (`render/pictures.ts` paints them). */
+export type PictureName = "caterpillar-perch";
+
+/**
+ * A flat painted picture in the plane of x and y, `width` wide and `height` high, with its center at the joint. It
+ * looks as the painted scenes: for example the twig and the leaf of the big caterpillar, in the style of the tree over
+ * its arena. The light of the figures falls on it: the clouds make it darker, as the figure.
+ */
+export type PictureShape = { kind: "picture"; picture: PictureName; width: number; height: number };
 
 /** A bite out of the edge of a leaf: at `at` along the leaf (0 to 1), on one side, round, and `depth` of a circle deep. */
 export type LeafBite = { at: number; side: 1 | -1; radius: number; depth: number };

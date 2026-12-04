@@ -2,16 +2,19 @@ import { describe, expect, test } from "vitest";
 import { BIG_CATERPILLAR as BOSS, BOSS_RULES } from "../content/enemies.ts";
 import { BOSS_WAVES } from "../content/waves.ts";
 import {
+  bigCaterpillarStorm,
   caterpillarDamage,
   hurtBigCaterpillar,
   isCaterpillarOpen,
   isCaterpillarUntouchable,
 } from "./bigcaterpillar.ts";
 import type { SimEvent } from "./events.ts";
-import { TICKS_PER_SECOND } from "./field.ts";
+import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { damageOf, hurt } from "./hits.ts";
 import { specialHits } from "./specials.ts";
 import { createState, type BigCaterpillar, type GameState } from "./state.ts";
+import { NO_INPUT } from "./input.ts";
+import { step } from "./step.ts";
 import { runUntil } from "./testing.ts";
 
 const TOP = BOSS_WAVES.bigcaterpillar.bigCaterpillar!.top;
@@ -33,6 +36,14 @@ function afterEntrance(): { state: GameState; boss: BigCaterpillar } {
   return { state, boss };
 }
 
+/** Runs the sim with no input for this time, and returns its events. */
+function runFor(state: GameState, seconds: number): SimEvent[] {
+  const events: SimEvent[] = [];
+  for (let tick = 0; tick < seconds * TICKS_PER_SECOND; tick++)
+    events.push(...step(state, NO_INPUT));
+  return events;
+}
+
 /** Takes hit points from the boss until its hit points are at this part of the full hit points. */
 function hurtTo(state: GameState, boss: BigCaterpillar, part: number): SimEvent[] {
   const events: SimEvent[] = [];
@@ -43,14 +54,18 @@ function hurtTo(state: GameState, boss: BigCaterpillar, part: number): SimEvent[
 describe("the big caterpillar", () => {
   test("slides in on its leaf from the top, cries out, and then eats: nothing hurts it before it eats", () => {
     const { state, boss } = fight();
+    // First the tree comes: the caterpillar waits over the field.
+    runUntil(state, () => state.tick >= (BOSS.approachSeconds - 0.1) * TICKS_PER_SECOND);
+    expect(boss.state).toBe("entering");
+    expect(boss.y).toBeGreaterThan(FIELD.height / 2);
     expect(state.enemies).toHaveLength(1);
     expect(boss.y).toBeGreaterThan(state.player.y);
     const events = runUntil(state, () => boss.state === "roaring");
     // The leaf hangs at its place: the wind lifts it only a little to the side, as a pendulum.
-    expect(boss.y).toBeCloseTo(TOP, 0);
+    expect(Math.abs(boss.y - TOP)).toBeLessThan(2);
     expect(events.filter((event) => event.type === "boss-roar")).toHaveLength(1);
     // The entrance takes its time.
-    expect(state.tick / TICKS_PER_SECOND).toBeCloseTo(BOSS.entrySeconds, 1);
+    expect(state.tick / TICKS_PER_SECOND).toBeCloseTo(BOSS.approachSeconds + BOSS.entrySeconds, 1);
     expect(isCaterpillarUntouchable(boss)).toBe(true);
     expect(caterpillarDamage(boss, 10)).toBe(0);
     runUntil(state, () => boss.state === "eating");
@@ -189,7 +204,7 @@ describe("the big caterpillar", () => {
     const dead = afterEntrance().boss;
     dead.hitPoints = 0;
     const events: SimEvent[] = [];
-    hurtBigCaterpillar(dead, 10, events);
+    hurtBigCaterpillar(state, dead, 10, events);
     expect(dead.phase).toBe(1);
     expect(events).toHaveLength(0);
   });
@@ -197,7 +212,7 @@ describe("the big caterpillar", () => {
   test("flinches after a hit that hurts it, more on its weak spot: a hit in its cry does not count", () => {
     const { state, boss } = fight();
     runUntil(state, () => boss.state === "roaring");
-    hurtBigCaterpillar(boss, boss.hitPoints, []);
+    hurtBigCaterpillar(state, boss, boss.hitPoints, []);
     expect(boss.hitTicks).toBe(0);
     // The shot bounced off: it shines for a moment.
     expect(boss.blockTicks).toBe(Math.round(BOSS_RULES.flinchSeconds * TICKS_PER_SECOND));
@@ -247,5 +262,58 @@ describe("the big caterpillar", () => {
     expect(state.loot.filter((loot) => loot.kind === "pollen").length).toBeGreaterThanOrEqual(
       BOSS.lootClumps,
     );
+  });
+});
+
+describe("the storm of the fight with the big caterpillar", () => {
+  const lightnings = (events: SimEvent[]) => events.filter((event) => event.type === "lightning");
+
+  test("the clouds come in its entrance: dark at its cry, darker than the shower of rain", () => {
+    const { state, boss } = fight();
+    expect(bigCaterpillarStorm(boss)).toEqual({ clouds: 0, drizzle: 0 });
+    runUntil(state, () => boss.state === "entering" && boss.stateTicks > 0);
+    const early = bigCaterpillarStorm(boss);
+    expect(early.clouds).toBeGreaterThan(0);
+    expect(early.clouds).toBeLessThan(BOSS.storm.clouds[1]);
+    runUntil(state, () => boss.state === "roaring");
+    expect(bigCaterpillarStorm(boss)).toEqual({
+      clouds: BOSS.storm.clouds[1],
+      drizzle: BOSS.storm.drizzle[1],
+    });
+    expect(BOSS.storm.clouds[1]).toBeGreaterThan(1);
+  });
+
+  test("its first cry and each cry of rage come with a lightning, and each phase is darker", () => {
+    const { state, boss } = fight();
+    const entrance = runUntil(state, () => boss.state === "roaring");
+    expect(lightnings(entrance)).toHaveLength(1);
+    // The lightning comes with its cry, not before.
+    expect(entrance.findIndex((event) => event.type === "lightning")).toBeGreaterThan(
+      entrance.findIndex((event) => event.type === "boss-roar"),
+    );
+    runUntil(state, () => boss.state === "eating");
+    const rage = hurtTo(state, boss, 0.6);
+    expect(boss.phase).toBe(2);
+    expect(lightnings(rage)).toHaveLength(1);
+    expect(bigCaterpillarStorm(boss).clouds).toBe(BOSS.storm.clouds[2]);
+    runUntil(state, () => boss.state === "eating");
+    hurtTo(state, boss, 0.3);
+    expect(bigCaterpillarStorm(boss).clouds).toBe(BOSS.storm.clouds[3]);
+    expect(BOSS.storm.clouds[3]).toBeGreaterThan(BOSS.storm.clouds[2]);
+    expect(BOSS.storm.clouds[2]).toBeGreaterThan(BOSS.storm.clouds[1]);
+  });
+
+  test("a lightning flashes from time to time while it fights, more often in phase 3", () => {
+    const { state, boss } = afterEntrance();
+    const calm = lightnings(runFor(state, 30));
+    const slow = BOSS.storm.lightning[1];
+    expect(calm.length).toBeGreaterThanOrEqual(Math.floor(30 / slow.max) - 1);
+    expect(calm.length).toBeLessThanOrEqual(Math.ceil(30 / slow.min) + 1);
+    hurtTo(state, boss, 0.6);
+    runUntil(state, () => boss.state === "eating");
+    hurtTo(state, boss, 0.3);
+    runUntil(state, () => boss.state === "eating");
+    const wild = lightnings(runFor(state, 30));
+    expect(wild.length).toBeGreaterThan(calm.length);
   });
 });

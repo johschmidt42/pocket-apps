@@ -34,10 +34,6 @@ const JAW = "#5a3a1e";
 const TOOTH = "#f0e6c8";
 const FORK = "#ff8a1a";
 const FORK_TIP = "#e8501a";
-const LEAF = "#64b246";
-const STALK = "#6f8a3a";
-const BARK = "#6b4a2e";
-const BARK_DARK = "#4f3420";
 
 /**
  * The figure is built at the size of the other caterpillars and then grows by this factor: a boss is big. The middle of
@@ -261,102 +257,47 @@ const head: Part = {
   ],
 };
 
-/** The leaf hangs slanted on its twig: its base up at the left, its tip down at the right. */
-const LEAF_SLANT = 0.3;
-/** The length of the leaf, from its base to its tip. */
-const LEAF_LONG = 330;
-
 /**
- * The twig that carries the leaf: it goes up out of the field, to the bush over the field (who does not fly needs a
- * carrier). The leaf swings at its end: the whole figure turns with it (`swing` in the input).
+ * The twig and the leaf on which the caterpillar sits: one painted picture (`render/perch-painter.ts`), in the style
+ * of the tree over its arena, so that it does not look pasted in (the user's wish). The twig goes up out of the field,
+ * to the bough of the tree (who does not fly needs a carrier). The leaf swings with the whole figure (`swing` in the
+ * input). All values are in the units of the body: the edges of the picture, the base and the tip of the leaf, its
+ * half width, and the bites that the caterpillar ate out of its edge (`at` along the leaf from 0 to 1, side 1 is the
+ * upper edge).
  */
-const twig: Part = {
-  name: "twig",
-  flash: false,
-  // Bark is matte.
-  shine: 0,
-  at: [0, 30, 0],
-  shape: { kind: "capsule", radius: 6, length: 380 },
-  shapeAt: [0, 190, 0],
-  color: BARK,
-  surface: "soft",
-  parts: [
-    {
-      // A knot of the bark, and a small leaf on a side shoot.
-      name: "twig-knot",
-      flash: false,
-      shine: 0,
-      at: [-3, 120, 3],
-      shape: { kind: "sphere", size: [8, 6, 5] },
-      color: BARK_DARK,
-      surface: "soft",
-    },
-    {
-      name: "twig-shoot",
-      flash: false,
-      shine: 0,
-      at: [4, 170, 0],
-      turn: [0, 0, -0.9],
-      shape: { kind: "capsule", radius: 2.4, length: 30 },
-      shapeAt: [0, 14, 0],
-      color: BARK,
-      surface: "soft",
-      parts: [
-        {
-          name: "twig-leaf",
-          flash: false,
-          at: [0, 30, 0],
-          turn: [0.4, 0, Math.PI / 2],
-          shape: { kind: "leaf", length: 46, width: 13, fold: 0.4, curl: 0.4, bites: [] },
-          color: LEAF,
-          surface: "soft",
-        },
-      ],
-    },
+export const PERCH = {
+  left: -290,
+  right: 290,
+  bottom: -170,
+  top: 600,
+  leafBase: [-158, 38] as const,
+  leafTip: [157, -59] as const,
+  leafWidth: 80,
+  bites: [
+    { at: 0.58, side: 1, radius: 26 },
+    { at: 0.74, side: 1, radius: 15 },
+    { at: 0.4, side: -1, radius: 18 },
   ],
 };
 
-/**
- * The leaf behind the caterpillar (`render/leaf-geometry.ts`): long, pointed, cupped, with a tip that curls up and the
- * bites that the caterpillar ate out of its edge. Its stalk goes straight up into its twig.
- */
-const leaf: Part = {
-  name: "leaf",
+const perch: Part = {
+  name: "perch",
   flash: false,
-  at: [-158, 38, -40],
-  turn: [-0.3, 0, -LEAF_SLANT],
+  shine: 0,
+  at: [0, 0, -40],
   shape: {
-    kind: "leaf",
-    length: LEAF_LONG,
-    width: 60,
-    fold: 0.32,
-    curl: 0.55,
-    bites: [
-      { at: 0.58, side: 1, radius: 26, depth: 0.85 },
-      { at: 0.74, side: 1, radius: 15, depth: 0.9 },
-      { at: 0.4, side: -1, radius: 18, depth: 0.6 },
-    ],
+    kind: "picture",
+    picture: "caterpillar-perch",
+    width: PERCH.right - PERCH.left,
+    height: PERCH.top - PERCH.bottom,
   },
-  color: LEAF,
+  shapeAt: [(PERCH.left + PERCH.right) / 2, (PERCH.top + PERCH.bottom) / 2, 0],
   surface: "soft",
-  parts: [
-    {
-      name: "stalk",
-      flash: false,
-      at: [2, 0, 1],
-      turn: [0, 0, LEAF_SLANT + 0.35],
-      shape: { kind: "capsule", radius: 4, length: 34 },
-      shapeAt: [0, 16, 0],
-      color: STALK,
-      surface: "soft",
-      parts: [{ ...twig, turn: [0, 0, -0.35] }],
-    },
-  ],
 };
 
 const root: Part = {
   name: "figure",
-  parts: [{ name: "body", at: [0, -70, 0], parts: [leaf, segment(0)] }],
+  parts: [{ name: "body", at: [0, -70, 0], parts: [perch, segment(0)] }],
 };
 
 /** The body sways and the segments wriggle a little. In its anger it is faster. The fork of its neck is hidden. */

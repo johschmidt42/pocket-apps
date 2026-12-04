@@ -1,4 +1,4 @@
-import { BOSS_RULES } from "../content/enemies.ts";
+import { BOSS_RULES, type BossInfo } from "../content/enemies.ts";
 import { BOSS_CHOICES, BOSS_INFO } from "../content/waves.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { ABOVE_FIELD, setState, ticksOf } from "./enemy-helpers.ts";
@@ -45,9 +45,15 @@ export function isShielded(boss: Boss): boolean {
   );
 }
 
+/** The height over the field where a boss starts its entrance: nothing of it shows there. */
+export function entryStart(info: BossInfo): number {
+  return ABOVE_FIELD + (info.entryReach ?? info.radius);
+}
+
 /**
- * The entrance of a boss in one tick: from its start over the field to its place `y`, slower at the end. At the end of
- * the entrance it roars. Returns false when its state is not its entrance.
+ * The entrance of a boss in one tick: from its start over the field to its place `y`, slower at the end. It waits
+ * over the field for its `approachSeconds` first. At the end of the entrance it roars. Returns false when its state is
+ * not its entrance.
  */
 export function enter(boss: Boss, y: number, events: SimEvent[]): boolean {
   if (boss.state === "waiting") {
@@ -56,9 +62,12 @@ export function enter(boss: Boss, y: number, events: SimEvent[]): boolean {
   }
   if (boss.state !== "entering") return false;
   const info = BOSS_INFO[boss.kind];
-  const part = Math.min(boss.stateTicks / ticksOf(info.entrySeconds), 1);
+  const part = Math.min(
+    Math.max(boss.stateTicks - ticksOf(info.approachSeconds ?? 0), 0) / ticksOf(info.entrySeconds),
+    1,
+  );
   const ease = 1 - (1 - part) ** 3;
-  const start = ABOVE_FIELD + info.radius;
+  const start = entryStart(info);
   boss.y = start + (y - start) * ease;
   if (part >= 1) {
     setState(boss, "roaring");

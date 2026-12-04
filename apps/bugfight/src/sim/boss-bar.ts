@@ -79,7 +79,9 @@ export function bossBar(state: GameState): BossBar | null {
   const percentOf = (hitPoints: number) =>
     Math.max(Math.ceil((hitPoints / info.hitPoints) * 100), 0);
   // The name card: from the start of the fight over its entrance and its roar, and a moment more.
-  const cardTicks = ticksOf(info.entrySeconds + info.roarSeconds + BOSS_RULES.cardSeconds);
+  const cardTicks = ticksOf(
+    (info.approachSeconds ?? 0) + info.entrySeconds + info.roarSeconds + BOSS_RULES.cardSeconds,
+  );
   const length = cryLengthOf(boss);
   const mouth = mouthOf(boss);
   return {

@@ -19,8 +19,9 @@ import { createEnemiesView } from "./enemies-view.ts";
 import { createGalleryView, type GalleryShot } from "./gallery-view.ts";
 import { createGasView } from "./gas-view.ts";
 import { createLights } from "./lights.ts";
+import { createTreeView, OPEN_SKY } from "./tree-view.ts";
 import { createWeatherView } from "./weather-view.ts";
-import { cloudsOf } from "../sim/rain.ts";
+import { weatherOf } from "../sim/weather.ts";
 import { createPlayerView } from "./player-view.ts";
 import { createLootView } from "./loot-view.ts";
 import { createSeedsView } from "./seeds-view.ts";
@@ -91,6 +92,17 @@ function inArena(state: GameState): boolean {
   return state.enemies.some((enemy) => isBoss(enemy) && enemy.state !== "waiting");
 }
 
+/**
+ * True in the fight with the big caterpillar, from the start of its entrance: its arena is under an old tree
+ * (`tree-view.ts`). The waiting caterpillar of a new game behind the map of the campaign brings no tree: the flight
+ * stops only in the arena, and the tree would slide through the picture.
+ */
+function underTree(state: GameState): boolean {
+  return state.enemies.some(
+    (enemy) => enemy.kind === "bigcaterpillar" && enemy.state !== "waiting",
+  );
+}
+
 /** Paints the background of a scene. */
 function backgroundOf(scene: SceneName): Background {
   const background = createBackground(scene, COSMETIC_SEED);
@@ -120,6 +132,7 @@ const SCENE_ORDER = [
   "gallery",
   "armory",
   "background",
+  "tree",
   "gas",
   "stink",
   "webs",
@@ -131,6 +144,7 @@ const SCENE_ORDER = [
   "lanterns",
   "cocoons",
   "showcase",
+  "bough",
   "blasts",
   "specialBursts",
   "shells",
@@ -143,6 +157,7 @@ const SCENE_ORDER = [
   "effects",
   "player",
   "weather",
+  "crownLight",
   "debug",
 ] as const;
 
@@ -190,6 +205,9 @@ const UPDATE_ORDER = allLayers([
   "armory",
   "effects",
   "weather",
+  "tree",
+  "bough",
+  "crownLight",
   "debug",
 ]);
 
@@ -202,6 +220,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   let pace = 1;
   const lights = createLights(background.lights);
   const weather = createWeatherView();
+  const tree = createTreeView();
   const effects = createEffects(COSMETIC_SEED + 1);
   const gas = createGasView();
   const beam = createBeamView();
@@ -444,10 +463,51 @@ function createView(container: HTMLElement, scene: SceneName): View {
       reset: effects.reset,
       dispose: effects.dispose,
     },
+    tree: {
+      object: tree.ground,
+      update: (state, moment) => {
+        tree.update({
+          show: underTree(state),
+          pace,
+          groundSpeed: background.groundSpeed,
+          flash: weather.flash(),
+          light: weather.figureLight(),
+          seconds: moment.seconds,
+        });
+      },
+      reset: tree.reset,
+      dispose: tree.dispose,
+    },
+    // The bough and the light through the crown are parts of the tree: the tree moves them.
+    crownLight: {
+      object: tree.light,
+      update: () => {
+        // Nothing: see the tree.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the tree.
+      },
+    },
+    bough: {
+      object: tree.bough,
+      update: () => {
+        // Nothing: see the tree.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the tree.
+      },
+    },
     weather: {
       object: weather.object,
       update: (state, moment) => {
-        weather.update(cloudsOf(state), moment.events, moment.seconds);
+        weather.update(
+          weatherOf(state),
+          moment.events,
+          moment.seconds,
+          underTree(state) ? OPEN_SKY : 1,
+        );
         lights.dim(weather.figureLight());
       },
       reset: () => {

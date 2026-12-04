@@ -8,6 +8,7 @@ import {
   Group,
   Mesh,
   MeshBasicMaterial,
+  PlaneGeometry,
   Quaternion,
   SphereGeometry,
   TorusGeometry,
@@ -17,6 +18,7 @@ import {
 import type { Figure, FigureInput, FigurePose, Part, Shape } from "../models/model.ts";
 import { ease, mixPoses } from "../models/pose.ts";
 import { leafGeometry } from "./leaf-geometry.ts";
+import { pictureTexture } from "./pictures.ts";
 import { outlineMaterial } from "./outline.ts";
 import { shineOf, toonMaterial } from "./toon.ts";
 
@@ -74,6 +76,9 @@ function geometryOf(shape: Shape): BufferGeometry {
       case "leaf":
         geometry = leafGeometry(shape);
         break;
+      case "picture":
+        geometry = new PlaneGeometry(shape.width, shape.height);
+        break;
     }
     geometries.set(key, geometry);
   }
@@ -96,10 +101,19 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
     const vertexColors = part.shape?.kind === "leaf";
     const flashes = part.flash !== false;
     const shine = shineOf(part, figure.spec.shine);
-    const key = `${surface} ${color} ${String(vertexColors)} ${String(flashes)} ${String(shine)}`;
+    const picture = part.shape?.kind === "picture" ? part.shape.picture : null;
+    const key = `${surface} ${color} ${String(vertexColors)} ${String(flashes)} ${String(shine)} ${String(picture)}`;
     let material = materials.get(key);
     if (material === undefined) {
-      if (surface === "toon" || surface === "soft") {
+      if (picture !== null) {
+        // A painted picture: the light of the figures falls on its colors, with no steps of light on a flat plane.
+        const toon = toonMaterial("#ffffff", { soft: true, shine: 0 });
+        toon.map = pictureTexture(picture);
+        toon.transparent = true;
+        toon.depthWrite = false;
+        if (flashes) toons.push(toon);
+        material = toon;
+      } else if (surface === "toon" || surface === "soft") {
         const toon = toonMaterial(color, { soft: surface === "soft", vertexColors, shine });
         if (flashes) toons.push(toon);
         material = toon;
@@ -143,7 +157,9 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
         group.add(mesh);
       };
       place(new Mesh(geometryOf(shape), materialOf(part)));
-      const outlined = part.outline ?? (part.surface ?? "toon") !== "wing";
+      // A painted picture has no outline: the painted scenes have none.
+      const outlined =
+        shape.kind !== "picture" && (part.outline ?? (part.surface ?? "toon") !== "wing");
       if (outlined) place(new Mesh(geometryOf(shape), outlineMaterial()));
     }
     for (const child of part.parts ?? []) group.add(build(child));

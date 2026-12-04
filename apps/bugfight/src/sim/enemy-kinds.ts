@@ -604,8 +604,8 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     silkProof: isCaterpillarUntouchable,
     // In its entrance and its cries, nothing hurts Seven: also its body does not.
     harmless: isCaterpillarUntouchable,
-    onHurt: (_state, boss, before, events) => {
-      hurtBigCaterpillar(boss, before, events);
+    onHurt: (state, boss, before, events) => {
+      hurtBigCaterpillar(state, boss, before, events);
     },
     onDeath: bigCaterpillarDied,
     botIgnores: isCaterpillarUntouchable,

@@ -35,6 +35,8 @@ export type Background = {
   object: Group;
   /** The lights of the scene for the figures: the sun, or the moon and a lantern. */
   lights: SceneLights;
+  /** The speed of the ground at full pace, in field units per second. Things that lie on the ground move with it. */
+  groundSpeed: number;
   /**
    * Moves the background by this time. `pace` (0 to 1) is the part of the full speed of the flight: 0 in the arena of
    * a boss. The layers and the floor move at this part of their speeds. The walkers walk on, and the dust drifts on
@@ -49,7 +51,7 @@ const DUST_SPEED = 70;
 /** The dust drifts at this part of its speed at least, also when the flight stops: the air is never still. */
 const DUST_LEAST = 0.25;
 /** The time in seconds in which the pace of the flight gets about two thirds of the way to its new value. */
-const PACE_SECONDS = 1.2;
+export const PACE_SECONDS = 1.2;
 
 /**
  * The pace of the flight after `seconds`, from `pace` toward `target` (0 to 1): it changes softly, as a ship that
@@ -265,6 +267,7 @@ export function createBackground(scene: SceneName, seed: number): Background {
   return {
     object,
     lights: art.lights,
+    groundSpeed: art.ground.speed,
     update(seconds, pace) {
       time += seconds;
       travel += seconds * pace;

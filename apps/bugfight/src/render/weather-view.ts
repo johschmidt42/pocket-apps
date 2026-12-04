@@ -2,16 +2,24 @@ import { AdditiveBlending, Group, Mesh, MeshBasicMaterial, PlaneGeometry } from 
 import { keys } from "../models/pose.ts";
 import { FIELD } from "../sim/field.ts";
 import type { SimEvent } from "../sim/events.ts";
+import type { Weather } from "../sim/weather.ts";
 import { LAYER } from "./stage.ts";
 
 /**
- * The weather of a shower of rain (`cloudsOf()` in `sim/rain.ts`): the clouds darken the garden, and a lightning
- * lights up the whole picture for a moment. The figures stay brighter than the background: the player sees them well.
+ * The weather of a game (`weatherOf()` in `sim/weather.ts`): the clouds darken the background, a lightning lights up
+ * the whole picture for a moment, and in the storm of a boss a fine drizzle falls in the background. The figures stay
+ * brighter than the background: the player sees them well.
  */
 export type WeatherView = {
   object: Group;
-  /** `clouds` from 0 (sun) to 1 (dark); `events` of the ticks since the last update; `seconds` since then. */
-  update: (clouds: number, events: readonly SimEvent[], seconds: number) => void;
+  /**
+   * The weather now; `events` of the ticks since the last update; `seconds` since then. `openSky` is the part of the
+   * light of a lightning that reaches the whole picture: 1 under the open sky, less under the crown of a tree (the tree
+   * lets the light fall through its gaps, see `tree-view.ts`).
+   */
+  update: (weather: Weather, events: readonly SimEvent[], seconds: number, openSky: number) => void;
+  /** The light of a lightning now, from 0 to 1. */
+  flash: () => number;
   /** The light of the figures now, as a part of the light of the scene: less under the clouds, more in a flash. */
   figureLight: () => number;
   reset: () => void;
@@ -21,11 +29,33 @@ export type WeatherView = {
 /** The color of the shade of the clouds: a cool dark blue. */
 const SHADE_COLOR = "#141c2b";
 
-/** The shade of full clouds over the background, from 0 to 1. */
+/** The shade of full clouds over the background, from 0 to 1. The storm of a boss is darker (clouds over 1). */
 const SHADE = 0.55;
 
-/** Under full clouds, the figures get this part less light. */
+/** Under full clouds, the figures get this part less light. Darker clouds do not take more: the figures stay clear. */
 const FIGURE_SHADE = 0.3;
+
+/**
+ * The clouds and the drizzle change by this much in a second at most. Thus the sun comes out softly after the death of
+ * a boss, and a darker phase comes softly. The shower of rain changes more slowly.
+ */
+const CHANGE_PER_SECOND = 0.6;
+
+/**
+ * The streaks of the drizzle in three depths: far ones are short, faint and slow, near ones long, clearer and fast.
+ * They fall a little to the left, in the wind. The lengths and the speeds are in field units.
+ */
+const DRIZZLE_DEPTHS = [
+  { count: 40, length: 34, width: 1.6, speed: 900, opacity: 0.16 },
+  { count: 28, length: 60, width: 2.2, speed: 1250, opacity: 0.22 },
+  { count: 14, length: 100, width: 3, speed: 1700, opacity: 0.28 },
+];
+
+/** The angle of the drizzle against the vertical, in radians: the wind blows it to the left. */
+const DRIZZLE_SLANT = 0.2;
+
+/** The pale blue gray of the drizzle. */
+const DRIZZLE_COLOR = "#b8c9de";
 
 /** The light of a lightning over the time, in seconds: a bright flash, a short dark moment, a second flash, then it fades. */
 const FLASH: [number, number][] = [
@@ -47,6 +77,17 @@ const FLASH_LIGHT = 0.3;
 
 /** The planes are larger than the field: the camera shakes. */
 const COVER = 1.5;
+
+/**
+ * The drizzle covers this area: wider and higher than the field, because it falls at a slant and the camera shakes.
+ */
+const WIDE = FIELD.width * 1.4;
+const HIGH = FIELD.height * 1.4;
+
+/** A value that moves from `from` to `to`, by `step` at most. */
+function toward(from: number, to: number, step: number): number {
+  return from < to ? Math.min(from + step, to) : Math.max(from - step, to);
+}
 
 export function createWeatherView(): WeatherView {
   const object = new Group();
@@ -71,35 +112,84 @@ export function createWeatherView(): WeatherView {
   const flash = new Mesh(square, flashMaterial);
   object.position.z = LAYER.flash;
   object.add(shade, flash);
+  // The drizzle falls over the shade: the clouds do not hide it. It is under the enemies.
+  const streak = new PlaneGeometry(1, 1);
+  const drizzle = new Group();
+  drizzle.name = "drizzle";
+  drizzle.position.z = shade.position.z + 1;
+  drizzle.rotation.z = -DRIZZLE_SLANT;
+  drizzle.visible = false;
+  object.add(drizzle);
+  const depths = DRIZZLE_DEPTHS.map((depth) => {
+    const material = new MeshBasicMaterial({
+      color: DRIZZLE_COLOR,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+    });
+    const streaks = Array.from({ length: depth.count }, () => {
+      const mesh = new Mesh(streak, material);
+      mesh.scale.set(depth.width, depth.length, 1);
+      mesh.position.set((Math.random() - 0.5) * WIDE, (Math.random() - 0.5) * HIGH, 0);
+      drizzle.add(mesh);
+      return mesh;
+    });
+    return { ...depth, material, streaks };
+  });
   let clouds = 0;
+  let rain = 0;
   /** The time since the last lightning, or null before the first one. */
   let sinceFlash: number | null = null;
 
   const flashLight = () => (sinceFlash === null ? 0 : keys(FLASH, sinceFlash));
 
+  /** The drizzle falls for `seconds`. A streak under the field comes back at the top. */
+  const fall = (seconds: number) => {
+    drizzle.visible = rain > 0;
+    for (const depth of depths) {
+      depth.material.opacity = depth.opacity * rain;
+      for (const mesh of depth.streaks) {
+        mesh.position.y -= depth.speed * seconds;
+        if (mesh.position.y < -HIGH / 2) {
+          mesh.position.y = HIGH / 2 - ((HIGH / 2 - mesh.position.y) % HIGH);
+          mesh.position.x = (Math.random() - 0.5) * WIDE;
+        }
+      }
+    }
+  };
+
   return {
     object,
-    update(now, events, seconds) {
-      clouds = now;
+    update(weather, events, seconds, openSky) {
+      const step = CHANGE_PER_SECOND * seconds;
+      clouds = toward(clouds, weather.clouds, step);
+      rain = toward(rain, weather.drizzle, step);
+      if (rain > 0) fall(seconds);
+      else drizzle.visible = false;
       if (sinceFlash !== null) sinceFlash += seconds;
       if (events.some((event) => event.type === "lightning")) sinceFlash = 0;
       const light = flashLight();
-      shadeMaterial.opacity = SHADE * clouds * (1 - light);
-      flashMaterial.opacity = FLASH_LIGHT * light;
+      shadeMaterial.opacity = Math.min(SHADE * clouds, 1) * (1 - light * openSky);
+      flashMaterial.opacity = FLASH_LIGHT * light * openSky;
       shade.visible = shadeMaterial.opacity > 0;
       flash.visible = flashMaterial.opacity > 0;
     },
-    figureLight: () => 1 - FIGURE_SHADE * clouds + FIGURE_FLASH * flashLight(),
+    flash: flashLight,
+    figureLight: () => 1 - FIGURE_SHADE * Math.min(clouds, 1) + FIGURE_FLASH * flashLight(),
     reset() {
       clouds = 0;
+      rain = 0;
       sinceFlash = null;
       shade.visible = false;
       flash.visible = false;
+      drizzle.visible = false;
     },
     dispose() {
       square.dispose();
+      streak.dispose();
       shadeMaterial.dispose();
       flashMaterial.dispose();
+      for (const depth of depths) depth.material.dispose();
     },
   };
 }

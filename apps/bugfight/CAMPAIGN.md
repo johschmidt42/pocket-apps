@@ -185,6 +185,26 @@ The hazard level of the tutorial: "Shower of Rain" ("Regenschauer"), the third l
 - **The sounds:** in place of the birds of the garden, steady rain and a far thunder (`ambRain`, a loop of 13.5 s, as the sound of a place), a steady patter (`rainLoop`, a loop of 2.4 s), both while it rains, the thunder after each lightning (`thunder`, each play one of three takes), and a wet splash when a big drop bursts (`raindropSplash`, each play one of three takes). All of them come from ElevenLabs (see `sound-library/README.md`).
 - **The look of the small drops:** a small blue teardrop with a dark rim, a white shine and a faint streak over it. It looks 25 % larger than its hit area.
 
+### The storm of the mini boss (built in version 42.0)
+
+The user wanted a dark place for the mini boss (2026-12-04), and chose this idea: after the shower of rain the sun is out, and the player thinks that the danger is over. Then the storm comes back with the big caterpillar. The numbers are in `storm` in `BIG_CATERPILLAR` (`src/content/enemies.ts`). `weatherOf()` in `src/sim/weather.ts` gives the weather of each game: the shower of rain, the storm of the caterpillar, or the sun.
+
+- **The clouds** come in its entrance (2.4 seconds) and are dark at its first cry. They are darker than in the shower of rain (1 is the dark of the rain): 1.3 in phase 1, 1.45 in phase 2, 1.6 in phase 3. Only the background gets darker than in the rain. The figures keep the light of the rain: they stay clear, and the shots stand out.
+- **Lightning:** its first cry and each cry of rage come with a lightning and its thunder. While it fights, a lightning flashes each 7 to 11 seconds in phase 1, each 5 to 8 in phase 2 and each 2.5 to 5 in phase 3.
+- **The drizzle** falls in the background, a little to the left in the wind: streaks in three depths (far ones short, faint and slow). It is only a picture: it does not hurt, and it does not look like the drops of the shower of rain. The sound of the rain (`ambRain`) follows it, with no patter.
+- **After its death** the sun comes out softly: the view changes the clouds by 0.6 each second at most.
+- The storm comes with the caterpillar in each place of the free play too.
+
+### The tree of the mini boss (built in version 42.0)
+
+The user wanted the player to see that the fight is under a tree, and that the caterpillar does not float (2026-12-04). The old tree stands just behind the top edge of the field. Its pictures are in `src/render/tree-painter.ts`, the view in `src/render/tree-view.ts`. It comes with the entrance of the caterpillar (also in the free play, but not behind the map of the campaign) and fades in in 2 seconds, before the caterpillar comes: nothing pops up. After the fight, it moves away with the flight and fades out in 1.5 seconds.
+
+- **The roots:** thick roots come from the foot of the trunk over the top edge and run far into the lawn, with moss on their lit side and blades of grass over their edges. They lie under the plants and move with the ground.
+- **The bough and the thicket:** a thick branch with leaves along the top edge, near to the camera. At the two sides, a thicket of branches, thin twigs and leaves runs down to about the middle of the field (the user's wish: the player must feel that the fight is under a tree). It is dense at the top corners and thin at its lower end, and it reaches at most about 150 units into the field. The twig of the caterpillar hangs from under it. It slides in over the top edge while the flight stops. **They are in front of the enemies** (the only part of a scene that is): the twig and the small caterpillars on their threads come from under the bough. They cover only the edges, and the shots of the enemies are in front of them.
+- **The twig and the leaf of the caterpillar** are one painted picture in the style of the tree (`src/render/perch-painter.ts`): the user found the smooth 3D leaf "photoshopped" next to the painted leaves. A crooked twig of the same bark as the bough, with a side shoot and small leaves, and a large leaf with a lighter half, a light middle vein, side veins, drops of rain and the bites of the caterpillar with brown edges. The picture is a part of the figure (the shape "picture" in `src/models/model.ts`): it swings and flinches with the caterpillar, and the light of the figures falls on it.
+- **The order of the entrance** (the user's wish): first the tree fades in and the clouds come (2 seconds, `approachSeconds`), then the leaf slides in from the top (2.4 seconds), then the cry. While the tree comes, the caterpillar waits so far over the top edge that its leaf does not show (`entryReach`).
+- **The shadow of the crown in a lightning:** the clouds give no sharp shadow. In a lightning, the light falls through the gaps of the crown: for a moment, the player sees the dappled shadow of the whole crown, with its limbs and leaves, on the ground and on the figures. Under the tree, only 30 % of the light of a lightning reaches the whole picture; the rest falls through the gaps.
+
 ## Numbers
 
 All numbers go into `src/content/tuning.ts`, as today: pollen, the bonus, the drop rates, the time of a shield or a rush, the prices and the steps of the upgrades. We find them while we build chapter 1.

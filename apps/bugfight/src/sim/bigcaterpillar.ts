@@ -3,12 +3,22 @@ import {
   type BigCaterpillarGroup,
   type BossPhase,
 } from "../content/enemies.ts";
-import { enter, flinch, followHit, isShielded, newBossParts, nextPhase } from "./boss.ts";
+import {
+  enter,
+  entryStart,
+  flinch,
+  followHit,
+  isEntering,
+  isShielded,
+  newBossParts,
+  nextPhase,
+} from "./boss.ts";
 import { caterpillarX, newOnThread } from "./caterpillars.ts";
-import { ABOVE_FIELD, setState, ticksOf } from "./enemy-helpers.ts";
+import { setState, ticksOf } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { TICK_SECONDS } from "./field.ts";
 import { dropShower } from "./loot.ts";
+import { random } from "./random.ts";
 import type { BigCaterpillar, Enemy, GameState } from "./state.ts";
 
 /**
@@ -22,9 +32,9 @@ export function addBigCaterpillar(_group: BigCaterpillarGroup, enemies: Enemy[])
     kind: "bigcaterpillar",
     id: enemies.length + 1,
     x: 0,
-    y: ABOVE_FIELD + BOSS.radius,
+    y: entryStart(BOSS),
     prevX: 0,
-    prevY: ABOVE_FIELD + BOSS.radius,
+    prevY: entryStart(BOSS),
     hitPoints: BOSS.hitPoints,
     state: "waiting",
     stateTicks: 0,
@@ -36,6 +46,7 @@ export function addBigCaterpillar(_group: BigCaterpillarGroup, enemies: Enemy[])
     swing: 0,
     callTicks: 0,
     calls: 0,
+    lightningTicks: ticksOf(BOSS.storm.lightning[1].min),
     ...newBossParts(BOSS.hitPoints),
   });
 }
@@ -184,6 +195,42 @@ export function bigCaterpillarCry(boss: BigCaterpillar): number | null {
   }
 }
 
+/** The weather of its fight now (`storm` in `BIG_CATERPILLAR`). */
+export type Storm = {
+  /** From 0 (sun) to the dark of its phase. 1 is the dark of the shower of rain. */
+  clouds: number;
+  /** The drizzle in the background, from 0 to 1. */
+  drizzle: number;
+};
+
+/**
+ * The storm of its fight: the clouds and the drizzle come in its entrance, from the start of its approach to its cry.
+ * Each phase is darker.
+ */
+export function bigCaterpillarStorm(boss: BigCaterpillar): Storm {
+  const { clouds, drizzle } = BOSS.storm;
+  if (!isEntering(boss)) return { clouds: clouds[boss.phase], drizzle: drizzle[boss.phase] };
+  const part =
+    boss.state === "waiting"
+      ? 0
+      : Math.min(boss.stateTicks / ticksOf(BOSS.approachSeconds + BOSS.entrySeconds), 1);
+  return { clouds: part * clouds[1], drizzle: part * drizzle[1] };
+}
+
+/** A lightning flashes, and the time to the next one starts again. */
+function flash(state: GameState, boss: BigCaterpillar, events: SimEvent[]): void {
+  const { min, max } = BOSS.storm.lightning[boss.phase];
+  boss.lightningTicks = ticksOf(min + (max - min) * random(state));
+  events.push({ type: "lightning" });
+}
+
+/** While it fights, a lightning flashes from time to time. Its cries bring their own lightning. */
+function storm(state: GameState, boss: BigCaterpillar, events: SimEvent[]): void {
+  if (isShielded(boss)) return;
+  boss.lightningTicks -= 1;
+  if (boss.lightningTicks <= 0) flash(state, boss, events);
+}
+
 /** Moves the big caterpillar for one tick. */
 export function moveBigCaterpillar(
   state: GameState,
@@ -194,11 +241,13 @@ export function moveBigCaterpillar(
   const place = swingTo(boss, group, state.tick);
   boss.x = place.x;
   followHit(boss);
+  storm(state, boss, events);
   switch (boss.state) {
     case "waiting":
     case "entering":
-      // The twig bends down from the top edge: the leaf comes to its place.
+      // The twig bends down from the top edge: the leaf comes to its place. Its cry comes with a lightning.
       enter(boss, place.y, events);
+      if (bigCaterpillarCry(boss) !== null) flash(state, boss, events);
       return;
     case "roaring":
       boss.y = place.y;
@@ -241,9 +290,15 @@ export function moveBigCaterpillar(
  * After a hit: it flinches (`sim/boss.ts`). When a new phase starts, its first frass (in phase 3) comes in the first
  * tick after its cry of rage, and its first call a short time later.
  */
-export function hurtBigCaterpillar(boss: BigCaterpillar, before: number, events: SimEvent[]): void {
+export function hurtBigCaterpillar(
+  state: GameState,
+  boss: BigCaterpillar,
+  before: number,
+  events: SimEvent[],
+): void {
   flinch(boss, before, isCaterpillarOpen(boss));
   if (!nextPhase(boss, events)) return;
+  flash(state, boss, events);
   boss.frassTicks = 0;
   boss.callTicks = ticksOf(BOSS.firstCallSeconds);
 }

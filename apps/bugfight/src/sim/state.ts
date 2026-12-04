@@ -978,6 +978,8 @@ export type BigCaterpillar = EnemyBase &
     /** The ticks to its next call, and the number of its calls (the places of the small caterpillars follow it). */
     callTicks: number;
     calls: number;
+    /** The ticks to the next lightning of the storm of its fight (`storm` in `BIG_CATERPILLAR`). */
+    lightningTicks: number;
   };
 
 /**

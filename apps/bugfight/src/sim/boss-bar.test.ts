@@ -43,7 +43,8 @@ describe("the bar of a boss", () => {
       state,
       () =>
         state.tick >
-        (BOSS.entrySeconds + BOSS.roarSeconds + BOSS_RULES.cardSeconds) * TICKS_PER_SECOND,
+        (BOSS.approachSeconds + BOSS.entrySeconds + BOSS.roarSeconds + BOSS_RULES.cardSeconds) *
+          TICKS_PER_SECOND,
     );
     expect(bossBar(state)!.card).toBe(false);
   });
