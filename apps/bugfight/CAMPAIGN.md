@@ -113,7 +113,7 @@ The user's idea (2026-12-02): each boss fight starts with an **entrance**, as in
 
 Notes for when we build it:
 
-- The entrance is short: about 3 seconds (the big caterpillar: about 7 seconds the first time, the user agreed on 2026-12-04). After Seven dies, the boss fight starts again (see "When Seven dies"): then the entrance is shorter, or a click skips it.
+- The entrance is short: about 3 seconds (the big caterpillar: about 7 seconds the first time, the user agreed on 2026-12-04). After Seven dies, the boss fight starts again (see "When Seven dies"): then the entrance is shorter. (A click that skips it is not needed: the user found the short entrance short enough.)
 - The sound of the cry comes with the sound of the game (not built yet).
 
 ## The frame of the campaign (built in version 31.0)
@@ -203,14 +203,14 @@ The user wanted the player to see that the fight is under a tree, and that the c
 - **The bough and the thicket:** a thick branch with leaves along the top edge, near to the camera. At the two sides, a thicket of branches, thin twigs and leaves runs down to about the middle of the field (the user's wish: the player must feel that the fight is under a tree). It is dense at the top corners and thin at its lower end, and it reaches at most about 150 units into the field. The twig of the caterpillar hangs from under it. It slides in over the top edge while the flight stops. **They are in front of the enemies** (the only part of a scene that is): the twig and the small caterpillars on their threads come from under the bough. They cover only the edges, and the shots of the enemies are in front of them.
 - **The twig and the leaf of the caterpillar** are one painted picture in the style of the tree (`src/render/perch-painter.ts`): the user found the smooth 3D leaf "photoshopped" next to the painted leaves. A crooked twig of the same bark as the bough, with a side shoot and small leaves, and a large leaf with a lighter half, a light middle vein, side veins, drops of rain and the bites of the caterpillar with brown edges. The picture is a part of the figure (the shape "picture" in `src/models/model.ts`): it swings and flinches with the caterpillar, and the light of the figures falls on it.
 - **The entrance** (the user's wishes, about 7 seconds the first time; numbers in `BIG_CATERPILLAR`, logic in `enterArena()` in `src/sim/bigcaterpillar.ts`):
-  1. The tree fades in and the clouds come (2 seconds). The caterpillar is still over the field, so high that its leaf does not show (`entryReach`). The player hears it munch (`bossEat`), and bits of its leaf fall from the top edge.
+  1. The tree fades in and the clouds come (2 seconds). The caterpillar is still over the field, so high that its leaf does not show (`entryReach`). (A first version let it munch up there, with bits of its leaf that fell: the user found it strange, as nothing of it showed yet.)
   2. Its leaf comes down (1.4 seconds), faster and faster: its weight bends the twig. The leaf goes 40 units under its place and springs back, the twig swings a little, the screen shakes a little, and the twig creaks (`bossSwing`).
   3. It eats on for 1 second: it has not seen Seven.
-  4. It sees Seven (0.9 seconds, the state "noticing", the motion "notice"): the munching stops, it lifts its head and stares with wide eyes, then its face turns furious with red eyes.
+  4. It sees Seven (0.9 seconds, the state "noticing", the motion "notice"): it stops chewing, lifts its head and stares with wide eyes, then its face turns furious with red eyes.
   5. Its cry, with a lightning. Its name card shows from its cry on (`cardTicks` of each boss).
-  - **In a new try after a death** ("Play again", `again` of the round) the entrance is short: the tree comes in 0.6 seconds, the leaf in 0.9 seconds, then at once the cry. No munching, no notice.
+  - **In a new try after a death** ("Play again", `again` of the round) the entrance is short: the tree comes in 0.6 seconds, the leaf in 0.9 seconds, then at once the cry. No notice.
   - Nothing can hurt the caterpillar in its entrance, and it hurts nothing.
-  - Still open: a click that skips the entrance.
+  - No click skips the entrance: the user found it short enough (2026-12-04).
 - **The shadow of the crown in a lightning:** the clouds give no sharp shadow. In a lightning, the light falls through the gaps of the crown: for a moment, the player sees the dappled shadow of the whole crown, with its limbs and leaves, on the ground and on the figures. Under the tree, only 30 % of the light of a lightning reaches the whole picture; the rest falls through the gaps.
 
 ## Numbers

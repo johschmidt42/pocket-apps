@@ -1292,17 +1292,16 @@ export const BIG_CATERPILLAR = {
   hitPoints: 850,
   /**
    * Its entrance (the user's wishes, 2026-12-04): first the tree over its arena fades in and the clouds come, for
-   * `approachSeconds`, while it munches its leaf over the field (one bite in each `munchSeconds`; bits of the leaf
-   * fall). Then its weight bends the twig down: the leaf comes in from the top in `entrySeconds`, goes `bounce.depth`
+   * `approachSeconds`. Then its weight bends the twig down: the leaf comes in from the top in `entrySeconds`, goes `bounce.depth`
    * under its place and springs back. It eats on for `unawareSeconds`: it has not seen Seven. Then it sees him
    * (`noticeSeconds`): it stops, lifts its head, stares with wide eyes, and its face turns furious. Then it cries out
-   * for `roarSeconds`. In a new try after a death, the entrance is short (`again`): no munching, no notice.
+   * for `roarSeconds`. In a new try after a death, the entrance is short (`again`): no notice. (It munched over the
+   * field first, with bits of its leaf that fell: the user found that strange, as nothing of it showed yet.)
    */
   approachSeconds: 2,
   entrySeconds: 1.4,
   unawareSeconds: 1,
   noticeSeconds: 0.9,
-  munchSeconds: 1.1,
   bounce: { depth: 40, seconds: 0.5, swing: 0.06 },
   again: { approachSeconds: 0.6, entrySeconds: 0.9 },
   /** Its leaf hangs far under its middle. */

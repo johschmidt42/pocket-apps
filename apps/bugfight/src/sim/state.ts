@@ -960,8 +960,7 @@ export type BigCaterpillar = EnemyBase &
     kind: "bigcaterpillar";
     /**
      * - "waiting": over the field, before its start.
-     * - "entering": the tree comes while it munches over the field, then its leaf comes down to its place, and it eats
-     *   on. Nothing hurts it.
+     * - "entering": the tree comes, then its leaf comes down to its place, and it eats on. Nothing hurts it.
      * - "noticing": it sees Seven: it stops, stares, and gets furious. Nothing hurts it.
      * - "roaring": it rears up and cries out. Nothing hurts it.
      * - "eating": it eats its leaf: its head is down, and its skin takes little damage.

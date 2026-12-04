@@ -312,8 +312,8 @@ const BOSS_LEAF_BITS: Burst = {
   fall: 700,
 };
 
-/** The bits of the leaf that the big caterpillar bites over the field: they fall slowly and turn. */
-const MUNCH_BITS: Burst = {
+/** Small leaves that fall from the bough when the weight of the big caterpillar bends its twig: slowly, turning. */
+const BOUGH_LEAVES: Burst = {
   count: 6,
   colors: [new Color("#2f5e2c"), new Color("#3c6f33"), new Color("#5a4a2a")],
   slowest: 20,
@@ -800,14 +800,10 @@ export function createEffects(seed: number): Effects {
           case "leaf-cut":
           case "lightning": // The weather view draws the flash of a lightning.
             break;
-          // The caterpillar bites its leaf over the field: bits of the leaf fall from the top edge.
-          case "boss-munch":
-            particles.burst(event.x, FIELD.height / 2 + 10, MUNCH_BITS);
-            break;
           // Its weight bends the twig: the screen shakes a little, and leaves fall from the bough.
           case "boss-land":
             trauma = Math.max(trauma, TRAUMA.bossLand);
-            particles.burst(event.x, FIELD.height / 2 - 20, MUNCH_BITS);
+            particles.burst(event.x, FIELD.height / 2 - 20, BOUGH_LEAVES);
             break;
           // All cries of a boss look the same (the user's wish): its roar, its cry of rage and its call.
           case "boss-roar":

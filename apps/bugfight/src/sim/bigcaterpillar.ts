@@ -210,7 +210,6 @@ export type Entrance = {
   entry: number;
   unaware: number;
   notice: number;
-  munch: boolean;
 };
 
 export function entranceOf(state: GameState): Entrance {
@@ -220,7 +219,6 @@ export function entranceOf(state: GameState): Entrance {
       entry: BOSS.again.entrySeconds,
       unaware: 0,
       notice: 0,
-      munch: false,
     };
   }
   return {
@@ -228,7 +226,6 @@ export function entranceOf(state: GameState): Entrance {
     entry: BOSS.entrySeconds,
     unaware: BOSS.unawareSeconds,
     notice: BOSS.noticeSeconds,
-    munch: true,
   };
 }
 
@@ -274,7 +271,7 @@ function bounceOf(since: number): number {
 }
 
 /**
- * Its entrance in one tick (see `BIG_CATERPILLAR`): it waits over the field and munches while the tree comes, its
+ * Its entrance in one tick (see `BIG_CATERPILLAR`): it waits over the field while the tree comes, its
  * leaf comes down and bounces, it eats on, then it sees Seven ("noticing"). In a new try after a death, it roars at
  * once when its leaf is at its place.
  */
@@ -291,13 +288,6 @@ function enterArena(
   const times = entranceOf(state);
   const seconds = boss.stateTicks * TICK_SECONDS;
   const landing = times.approach + times.entry;
-  if (
-    times.munch &&
-    seconds < landing + times.unaware &&
-    boss.stateTicks % ticksOf(BOSS.munchSeconds) === 0
-  ) {
-    events.push({ type: "boss-munch", x: boss.x, y: boss.y });
-  }
   const start = entryStart(BOSS);
   if (seconds < times.approach) {
     boss.y = start;

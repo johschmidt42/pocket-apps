@@ -327,14 +327,11 @@ describe("the entrance of the big caterpillar", () => {
   const ofType = (events: SimEvent[], type: SimEvent["type"]) =>
     events.filter((event) => event.type === type);
 
-  test("munches over the field while the tree comes, comes down with its weight, eats on, sees Seven, cries out", () => {
+  test("waits while the tree comes, comes down with its weight, eats on, sees Seven, cries out", () => {
     const { state, boss } = fight();
-    // It waits over the field and munches: bits of its leaf fall.
-    const approach = runUntil(state, () => boss.y < entryStart(BOSS));
+    // It waits over the field while the tree comes.
+    runUntil(state, () => boss.y < entryStart(BOSS));
     expect(state.tick / TICKS_PER_SECOND).toBeCloseTo(BOSS.approachSeconds, 1);
-    expect(ofType(approach, "boss-munch").length).toBeGreaterThanOrEqual(
-      Math.floor(BOSS.approachSeconds / BOSS.munchSeconds),
-    );
     // Its leaf comes down. Its weight bends the twig: the leaf goes under its place and springs back.
     const lowest = { y: Infinity };
     const entry = runUntil(state, () => {
@@ -343,18 +340,16 @@ describe("the entrance of the big caterpillar", () => {
     });
     expect(ofType(entry, "boss-land")).toHaveLength(1);
     expect(lowest.y).toBeLessThan(TOP - BOSS.bounce.depth / 2);
-    expect(ofType(entry, "boss-munch").length).toBeGreaterThan(0);
     expect(ofType(entry, "boss-roar")).toHaveLength(0);
-    // It sees Seven: it stops munching. Nothing hurts it, and its bar does not show yet.
+    // It sees Seven. Nothing hurts it, and its bar does not show yet.
     expect(isCaterpillarUntouchable(boss)).toBe(true);
     const notice = runUntil(state, () => boss.state === "roaring");
-    expect(ofType(notice, "boss-munch")).toHaveLength(0);
     expect(ofType(notice, "boss-roar")).toHaveLength(1);
     expect(ofType(notice, "lightning")).toHaveLength(1);
     expect(boss.cardTicks).toBeGreaterThan(0);
   });
 
-  test("is short in a new try after a death: no munching, no notice", () => {
+  test("is short in a new try after a death: no notice", () => {
     const state = createState(1, BOSS_WAVES.bigcaterpillar, { again: true });
     state.player.immortal = true;
     const boss = bossOf(state);
@@ -363,7 +358,6 @@ describe("the entrance of the big caterpillar", () => {
       BOSS.again.approachSeconds + BOSS.again.entrySeconds,
       1,
     );
-    expect(ofType(events, "boss-munch")).toHaveLength(0);
     expect(ofType(events, "boss-land")).toHaveLength(1);
     expect(ofType(events, "lightning")).toHaveLength(1);
   });

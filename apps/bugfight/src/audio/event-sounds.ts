@@ -31,8 +31,7 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "carriers-down": "carriersDown",
   "acid-drip": "acidDrip",
   "frass-drop": "frassDrop",
-  // The caterpillar bites its leaf in its entrance; its weight bends the twig, and the twig creaks.
-  "boss-munch": "bossEat",
+  // The weight of the big caterpillar bends its twig in its entrance: the twig creaks.
   "boss-land": "bossSwing",
   "leaf-cut": "leafCut",
   bombard: "bombard",
