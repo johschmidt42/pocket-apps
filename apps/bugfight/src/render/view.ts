@@ -20,6 +20,8 @@ import { createGalleryView, type GalleryShot } from "./gallery-view.ts";
 import { createGasView } from "./gas-view.ts";
 import { createLights } from "./lights.ts";
 import { createShopView } from "./shop-view.ts";
+import { approachPace } from "./shop-tree.ts";
+import { TICK_SECONDS } from "../sim/field.ts";
 import { createTreeView, OPEN_SKY } from "./tree-view.ts";
 import { createWeatherView } from "./weather-view.ts";
 import { entranceOf } from "../sim/bigcaterpillar.ts";
@@ -88,7 +90,7 @@ const COSMETIC_SEED = 7;
 
 /**
  * True while a boss fight is in its arena: from the start of the entrance of a boss until the boss is gone. The flight
- * stops there: the player stands in the place of the boss. The same holds at the shop of the mechanic.
+ * stops there: the player stands in the place of the boss.
  */
 function inArena(state: GameState): boolean {
   // The shop of the mechanic in a workshop is such a place too, once the game runs (not behind the map).
@@ -266,7 +268,11 @@ function createView(container: HTMLElement, scene: SceneName): View {
         return background.object;
       },
       update: (state, moment) => {
-        pace = paceToward(pace, inArena(state) ? 0 : 1, moment.seconds);
+        // At the shop of a workshop, the flight follows the approach to the shop (`shop-tree.ts`).
+        const shopScene = state.tick > 0 && (state.lesson?.shop ?? null) !== null;
+        pace = shopScene
+          ? approachPace(state.tick * TICK_SECONDS, background.groundSpeed)
+          : paceToward(pace, inArena(state) ? 0 : 1, moment.seconds);
         background.update(moment.seconds, pace);
       },
       reset: () => {
@@ -383,7 +389,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
     shop: {
       object: shop.object,
       update: (state, moment) => {
-        shop.update(state, moment.seconds, pace);
+        shop.update(state, moment.seconds);
       },
       reset: shop.reset,
       dispose: shop.dispose,

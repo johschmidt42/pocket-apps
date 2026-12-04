@@ -11,6 +11,7 @@ import type {
   Scene,
   ShaderMaterial,
 } from "three";
+import { Vector3 } from "three";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { BEETLE, LEAF, MORTAR, NEST, WEAVER, type EnemyKindName } from "../content/enemies.ts";
 import type { SceneName } from "../content/scenes.ts";
@@ -364,40 +365,39 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
-  it("shows the shop in a tree at the right: the mechanic waves out of its hollow, Seven shows a ?", () => {
+  it("shows the shop at the foot of a tall tree: the mechanic waves in its entrance, Seven shows a ?", () => {
     const { view, scene } = createView();
     const shop = scene.getObjectByName("shop")!;
     const state = createState();
-    startLesson(state, [{ kind: "visit", x: 705, y: 130 }]);
+    startLesson(state, [{ kind: "visit", x: 410, y: 120 }]);
     // On the map, the game of the level waits at its first tick: no shop yet.
     view.update(state, { seconds: 0.1, alpha: 1, events: [], hitAreas: false });
     expect(shop.visible).toBe(false);
-    state.tick = 1;
     const frame = () => {
+      state.tick += 12;
       view.update(state, { seconds: 0.1, alpha: 1, events: [], hitAreas: false });
     };
     frame();
     expect(shop.visible).toBe(true);
-    const [tree, question] = shop.children;
-    const [, , spider, , bang] = tree!.children;
-    // The tree comes in from the top while the flight stops.
-    expect(tree!.position.x).toBe(705);
-    const high = tree!.position.y;
-    expect(high).toBeGreaterThan(130 + 100);
+    const [tree, spider, bang, question] = shop.children;
+    expect(tree!.name).toBe("shop-tree");
+    // The foot of the tree comes with the ground: far away at first.
+    const far = spider!.position.y;
+    expect(far).toBeGreaterThan(120 + 300);
     expect(bang!.visible).toBe(true);
     expect(question!.visible).toBe(false);
-    for (let index = 0; index < 12; index++) frame();
-    // A moment after the start, Seven notices her.
+    for (let index = 0; index < 28; index++) frame();
+    // Seven notices her.
     expect(question!.visible).toBe(true);
     expect(question!.position.x).toBe(state.player.x);
-    for (let index = 0; index < 40; index++) frame();
+    for (let index = 0; index < 20; index++) frame();
     expect(question!.visible).toBe(false);
-    expect(tree!.position.y).toBeLessThan(130 + 5);
+    // The flight stopped: the entrance is at its place.
+    expect(spider!.position.y).toBeCloseTo(120 - 22, 0);
     // Seven is at her shop: the "!" goes.
     state.lesson!.step = 1;
     frame();
     expect(bang!.visible).toBe(false);
-    expect(spider).toBeDefined();
     view.reset();
     expect(shop.visible).toBe(false);
     view.dispose();
@@ -868,8 +868,10 @@ describe("the picture of the game", () => {
     state.player.y = -80;
     show(view, state, 0.1);
     const figure = seven(scene);
-    expect(figure.position.x).toBeCloseTo(120, 0);
-    expect(figure.position.y).toBeCloseTo(-80, 0);
+    // A group carries Seven to his place (and turns him in a scene).
+    const place = figure.getWorldPosition(new Vector3());
+    expect(place.x).toBeCloseTo(120, 0);
+    expect(place.y).toBeCloseTo(-80, 0);
     expect(figure.getObjectByName("spot-center")!.scale.x).toBe(1);
     // Seven starts with the drum of the "Kernspucker" on his back, the default primary weapon. A feed tube joins the
     // drum to the barrel.
@@ -921,7 +923,7 @@ describe("the picture of the game", () => {
     expect(colorOf("elytron-right")).toBe("#1b1b22");
     expect(colorOf("spot-center")).toBe("#f2b81c");
     show(view, state, 0.1);
-    expect(seven(scene).position.x).toBeCloseTo(120, 0);
+    expect(seven(scene).getWorldPosition(new Vector3()).x).toBeCloseTo(120, 0);
     expect(seven(scene).getObjectByName("spot-right-3")!.scale.x).toBe(0);
     expect(seven(scene).getObjectByName("drum")!.scale.x).toBe(1);
     view.dispose();

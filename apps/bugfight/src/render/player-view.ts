@@ -34,9 +34,12 @@ const ONCE = ["empty", "shoot", "reload", "hit", "death", "win", "surprise", "la
 export function createPlayerView(): PlayerView {
   // The holder stays in the scene. A new color puts a new figure into it.
   const object = new Group();
+  // The turner carries Seven to his place and turns him in his direction (only a scene turns him).
+  const turner = new Group();
+  object.add(turner);
   let figure = createFigureView(SEVEN_FIGURES[DEFAULT_SEVEN_COLOR]);
   figure.object.position.z = LAYER.player;
-  object.add(figure.object);
+  turner.add(figure.object);
 
   let lastX: number | undefined;
   let lastY = 0;
@@ -80,8 +83,13 @@ export function createPlayerView(): PlayerView {
       if (!ONCE.includes(figure.motion()) && figure.motion() !== wanted) figure.play(wanted);
 
       const carried = player.gauges[player.weapon];
+      const cos = Math.cos(player.heading);
+      const sin = Math.sin(player.heading);
+      const side = speedX * cos + speedY * sin;
+      const forward = -speedX * sin + speedY * cos;
       figure.update(seconds, {
-        lean: [clamp(speedX / FULL_LEAN_SPEED, -1, 1), clamp(speedY / FULL_LEAN_SPEED, -1, 1)],
+        // He leans into his flight as he sees it: the speed turned into his own direction.
+        lean: [clamp(side / FULL_LEAN_SPEED, -1, 1), clamp(forward / FULL_LEAN_SPEED, -1, 1)],
         look: [0, 0],
         spots: player.spots,
         weapon: player.weapon,
@@ -89,10 +97,10 @@ export function createPlayerView(): PlayerView {
         ...(carried.kind === "magazine" ? { ammo: carried.rounds } : {}),
         level: player.level,
       });
-      // The pose can move the figure a little. The place of the sim comes on top of it.
-      figure.object.position.x += x;
-      figure.object.position.y += y;
+      // The pose can move the figure a little. The turner carries it to the place of the sim.
       figure.object.position.z = LAYER.player;
+      turner.position.set(x, y, 0);
+      turner.rotation.z = player.heading;
 
       if (dead !== null) {
         dead += seconds;
@@ -114,13 +122,13 @@ export function createPlayerView(): PlayerView {
     setColor(color) {
       const motion = figure.motion();
       const visible = figure.object.visible;
-      object.remove(figure.object);
+      turner.remove(figure.object);
       figure.dispose();
       figure = createFigureView(SEVEN_FIGURES[color]);
       figure.object.position.z = LAYER.player;
       figure.object.visible = visible;
       figure.play(motion);
-      object.add(figure.object);
+      turner.add(figure.object);
     },
     dispose() {
       figure.dispose();

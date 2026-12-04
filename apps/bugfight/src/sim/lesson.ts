@@ -7,7 +7,7 @@ import { createEnemies } from "./enemies.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import { firstAttacks } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
-import { TICK_SECONDS } from "./field.ts";
+import { FIELD, TICK_SECONDS } from "./field.ts";
 import { NO_INPUT, type Input } from "./input.ts";
 import { PLAYER_HIT_RADIUS, type GameState, type LessonState } from "./state.ts";
 
@@ -18,22 +18,26 @@ import { PLAYER_HIT_RADIUS, type GameState, type LessonState } from "./state.ts"
 export const FLOWER_RADIUS = 34;
 
 /**
- * The scene of the step "visit" (the user's idea: the player controls nothing). While the tree of the shop comes, Seven
- * waits. At `surpriseSeconds` he sees the mechanic and is surprised. At `waitSeconds` he flies by himself, straight to
- * the fork of the limb next to her knothole (`spot`, from the knothole), at `speed` field units per second at most:
- * faster in `rampSeconds`, slower over the last `brake` field units. There he lands on the limb and sits. In the first
- * workshop, his place is right over his start: he flies straight up, not on a slant (the user's wish).
+ * The scene of the step "visit" (the user's ideas, 2026-12-04; the player controls nothing). Seen from above, we fly
+ * to a tall tree (`approach`: the ground still goes `distance` field units, in `seconds`; the view moves all layers
+ * with it). Seven hovers in the middle. At `surpriseSeconds` he sees the mechanic at the entrance of her shop at the
+ * foot of the tree, and is surprised. From `turn.from` he turns to her in `turn.seconds`. At `flight.from` he flies
+ * to her in `flight.seconds`: straight to his place in front of the entrance (`spot`, from the entrance), on a light
+ * S line (`flight.swing` field units to each side), always with his head in the direction of his flight. There he
+ * lands and sits.
  */
 export const VISIT = {
-  surpriseSeconds: 1.2,
-  waitSeconds: 2.6,
-  speed: 400,
-  rampSeconds: 0.35,
-  brake: 90,
-  spot: { x: -118, y: 0 },
+  approach: { distance: 420, seconds: 4.5 },
+  surpriseSeconds: 2.4,
+  turn: { from: 3.1, seconds: 0.6 },
+  flight: { from: 3.8, seconds: 1.8, swing: 60 },
+  spot: { x: -125, y: -45 },
 };
 
-/** Seven is at his place in front of the hollow when he is this near to it. */
+/** The place of Seven at the start of the scene: the start of each game. */
+const SCENE_START = { x: 0, y: -FIELD.height / 2 + 150 };
+
+/** Seven is at his place in front of the entrance when he is this near to it. */
 const AT_SPOT = 3;
 
 /** After the last step, the first wave comes after this time. */
@@ -155,27 +159,66 @@ export function spotOf(shop: { x: number; y: number }): { x: number; y: number }
   return { x: shop.x + VISIT.spot.x, y: shop.y + VISIT.spot.y };
 }
 
+/** A part from 0 to 1 that starts and ends softly. */
+function smoother(part: number): number {
+  const t = Math.min(Math.max(part, 0), 1);
+  return t * t * t * (t * (t * 6 - 15) + 10);
+}
+
+/** The heading of a direction: 0 is up, more is to the left (radians). */
+function headingOf(x: number, y: number): number {
+  return Math.atan2(y, x) - Math.PI / 2;
+}
+
 /**
- * The input of the scene of a workshop, or null in all other levels: the scene moves Seven, not the player. He waits,
- * then he flies to his place in front of the hollow (the step "visit"), and he stays there. He does not fire.
+ * The path of the flight of Seven to the mechanic at a part `u` (0 to 1) of the way: straight from his start to his
+ * place, with a light S to the sides that starts and ends in her direction. Returns the place and the direction of
+ * the path there.
+ */
+function flightPath(
+  spot: { x: number; y: number },
+  u: number,
+): { x: number; y: number; heading: number } {
+  const dx = spot.x - SCENE_START.x;
+  const dy = spot.y - SCENE_START.y;
+  const length = Math.hypot(dx, dy);
+  const side = { x: -dy / length, y: dx / length };
+  // The S: one bow to each side. It starts and ends in the direction of the mechanic: he looks at her.
+  const amount = VISIT.flight.swing;
+  const swing = amount * Math.sin(2 * Math.PI * u) * Math.sin(Math.PI * u);
+  const turn =
+    amount *
+    (2 * Math.PI * Math.cos(2 * Math.PI * u) * Math.sin(Math.PI * u) +
+      Math.PI * Math.sin(2 * Math.PI * u) * Math.cos(Math.PI * u));
+  return {
+    x: SCENE_START.x + dx * u + side.x * swing,
+    y: SCENE_START.y + dy * u + side.y * swing,
+    heading: headingOf(dx + side.x * turn, dy + side.y * turn),
+  };
+}
+
+/**
+ * The input of the scene of a workshop, or null in all other levels: the scene moves Seven, not the player. He hovers,
+ * turns to the mechanic, flies to her on a light S line and stays at his place. He does not fire. The scene also turns
+ * him (`heading` of the player).
  */
 export function sceneInput(state: GameState): Input | null {
-  const { lesson } = state;
-  // The whole level of a workshop is a scene: after the visit, Seven waits at the hollow.
+  const { lesson, player } = state;
+  // The whole level of a workshop is a scene: after the visit, Seven waits at the entrance.
   if (lesson?.shop === undefined || lesson.shop === null) return null;
   const step = lesson.steps[lesson.step];
   if (step?.kind !== "visit") return NO_INPUT;
-  const seconds = lesson.stepTicks * TICK_SECONDS - VISIT.waitSeconds;
-  if (seconds <= 0) return NO_INPUT;
+  const seconds = lesson.stepTicks * TICK_SECONDS;
   const spot = spotOf(step);
-  const dx = spot.x - state.player.x;
-  const dy = spot.y - state.player.y;
-  const distance = Math.hypot(dx, dy);
-  if (distance === 0) return NO_INPUT;
-  const ramp = Math.min(seconds / VISIT.rampSeconds, 1);
-  const brake = Math.max(Math.min(distance / VISIT.brake, 1), 0.15);
-  const move = Math.min(VISIT.speed * TICK_SECONDS * ramp * brake, distance);
-  return { ...NO_INPUT, moveX: (dx / distance) * move, moveY: (dy / distance) * move };
+  const first = flightPath(spot, 0).heading;
+  if (seconds < VISIT.flight.from) {
+    // He turns to her before he flies.
+    player.heading = first * smoother((seconds - VISIT.turn.from) / VISIT.turn.seconds);
+    return NO_INPUT;
+  }
+  const path = flightPath(spot, smoother((seconds - VISIT.flight.from) / VISIT.flight.seconds));
+  player.heading = path.heading;
+  return { ...NO_INPUT, moveX: path.x - player.x, moveY: path.y - player.y };
 }
 
 /** True if the step is done now. */

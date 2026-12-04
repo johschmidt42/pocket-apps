@@ -123,8 +123,8 @@ export const CAMPAIGN: CampaignPart[] = [
       {
         id: "workshop",
         kind: "workshop",
-        // Right over the start of Seven, a little to the right: he flies straight up to the limb.
-        shop: { x: 118, y: 80 },
+        // The entrance of the shop at the foot of the tree, right of the middle.
+        shop: { x: 230, y: 60 },
         offers: ["strength", "magazine"],
       },
       { id: "mini-boss", kind: "boss", boss: "bigcaterpillar" },

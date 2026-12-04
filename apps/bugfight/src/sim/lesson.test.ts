@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { CAMPAIGN_LEVELS, lessonOf, wavesOfLevel, type LessonStep } from "../content/campaign.ts";
+import { CAMPAIGN_LEVELS, wavesOfLevel, type LessonStep } from "../content/campaign.ts";
 import { createBot } from "./bot.ts";
 import { WAVES } from "../content/waves.ts";
 import { SPECIAL } from "../content/weapons.ts";
@@ -176,48 +176,53 @@ describe("a lesson", () => {
 });
 
 describe("the scene of the visit of the workshop", () => {
-  test("shows the shop; Seven is surprised, flies to the platform by himself and lands; the level is won", () => {
+  test("Seven hovers, sees the mechanic, turns to her, flies to her on a light S line and lands", () => {
     const state = createState(1, {});
-    startLesson(state, [{ kind: "visit", x: 705, y: 130 }]);
-    expect(state.lesson?.shop).toEqual({ x: 705, y: 130 });
-    // The player does nothing in the scene: no hint.
+    startLesson(state, [{ kind: "visit", x: 410, y: 120 }]);
+    expect(state.lesson?.shop).toEqual({ x: 410, y: 120 });
+    // The player does nothing in the scene: no hint, and his input does not count.
     expect(lessonHint(state)).toBeNull();
     const start = { x: state.player.x, y: state.player.y };
-    // The input of the player does not count: Seven waits while the tree comes.
     const pull = { ...NO_INPUT, moveX: -5, fire: true };
-    const waiting: SimEvent[] = [];
-    for (let tick = 0; tick < (VISIT.waitSeconds - 0.1) * TICKS_PER_SECOND; tick++) {
-      waiting.push(...step(state, pull));
-    }
+    const run = (seconds: number) => {
+      const events: SimEvent[] = [];
+      while (state.lesson!.stepTicks < seconds * TICKS_PER_SECOND && state.over === null) {
+        events.push(...step(state, pull));
+      }
+      return events;
+    };
+    // He hovers in the middle and sees her.
+    const waiting = run(VISIT.turn.from);
     expect(state.player).toMatchObject(start);
+    expect(state.player.heading).toBeCloseTo(0);
     expect(state.seeds).toHaveLength(0);
-    // He sees the mechanic: he is surprised, one time.
     expect(waiting.filter((event) => event.type === "seven-surprised")).toHaveLength(1);
-    expect(state.player.perched).toBe(false);
+    // He turns to her: to the right, where she is.
+    run(VISIT.flight.from - 0.01);
+    expect(state.player).toMatchObject(start);
+    expect(state.player.heading).toBeLessThan(-0.5);
+    // He flies to her on a light S line: off the straight line on the way, with his head in his direction.
+    const spot = spotOf(state.lesson!.shop!);
+    let farthest = 0;
     const flight: SimEvent[] = [];
     runUntil(state, () => {
       flight.push(...step(state, pull));
+      const along = {
+        x: (spot.x - start.x) / Math.hypot(spot.x - start.x, spot.y - start.y),
+        y: (spot.y - start.y) / Math.hypot(spot.x - start.x, spot.y - start.y),
+      };
+      const off = Math.abs(
+        (state.player.x - start.x) * along.y - (state.player.y - start.y) * along.x,
+      );
+      farthest = Math.max(farthest, off);
       return state.over === "won";
     });
-    // He lands on her platform and sits there.
+    expect(farthest).toBeGreaterThan(VISIT.flight.swing * 0.4);
+    expect(Math.hypot(state.player.x - spot.x, state.player.y - spot.y)).toBeLessThan(3);
+    // He lands and sits there. The input of the player still does not count.
     expect(flight.filter((event) => event.type === "seven-landed")).toHaveLength(1);
     expect(state.player.perched).toBe(true);
-    const spot = spotOf(state.lesson!.shop!);
-    expect(Math.hypot(state.player.x - spot.x, state.player.y - spot.y)).toBeLessThan(3);
-    // After the visit, Seven waits at the hollow: the input of the player still does not count.
     expect(sceneInput(state)).toEqual(NO_INPUT);
-  });
-
-  test("lets Seven fly straight up to the mechanic in the workshop of the campaign, not on a slant", () => {
-    const workshop = CAMPAIGN_LEVELS.find(({ level }) => level.kind === "workshop")!.level;
-    const state = createState(1, {});
-    startLesson(state, lessonOf(workshop)!);
-    const start = state.player.x;
-    runUntil(state, () => {
-      expect(state.player.x).toBe(start);
-      return state.over === "won";
-    });
-    expect(state.player.perched).toBe(true);
   });
 
   test("has no scene input outside of the visit", () => {

@@ -10,47 +10,38 @@ import {
 import { spider } from "../models/spider.ts";
 import { VISIT } from "../sim/lesson.ts";
 import type { GameState } from "../sim/state.ts";
-import { PACE_SECONDS } from "./background.ts";
-import { cosmeticRandom } from "./cosmetic-random.ts";
 import { createFigureView, type FigureView } from "./figure-view.ts";
 import { context2d } from "./paint-canvas.ts";
-import { paintHollowLip, paintShopTree } from "./shop-painter.ts";
+import { approachLeft, createShopTree, type ShopTree } from "./shop-tree.ts";
+import { TICK_SECONDS } from "../sim/field.ts";
 
 /**
- * The shop of the mechanic in the level of a workshop (the user's idea, 2026-12-04): a short scene, the player controls
- * nothing. A tree comes in at the right edge while the flight stops (as in the arena of a boss). Where its branch
- * leaves the trunk, it has a hollow: the shop. The jumping spider sits in it, waves to Seven, and a "!" bobs over the
- * hollow. A sign with her mark hangs on the trunk under it. Seven notices her: a "?" shows over his head. Then he
- * flies to her by himself (`sceneInput()` in `sim/lesson.ts`), and the workshop opens. The pictures are
- * `shop-painter.ts`.
+ * The shop of the mechanic in the level of a workshop (the user's ideas, 2026-12-04): a short scene, seen from above,
+ * the player controls nothing. We fly to a tall tree (`shop-tree.ts`): the flight gets fast and brakes, and the foot
+ * of the tree comes in with the ground. The jumping spider stands in the entrance of her shop at the foot of the
+ * tree, waves to Seven, and a "!" bobs over her. Seven notices her: a "?" shows over his head. Then he turns to her
+ * and flies to her (`sceneInput()` in `sim/lesson.ts`), and the workshop opens.
  */
 export type ShopView = {
   object: Group;
-  /** `pace`: the pace of the flight now (0 to 1): the tree comes in with it, as the bough of the arena does. */
-  update: (state: GameState, seconds: number, pace: number) => void;
+  update: (state: GameState, seconds: number) => void;
   reset: () => void;
   dispose: () => void;
 };
 
-/** The spider is this many times the size of her figure in the gallery: she fits in the hollow. */
-const SPIDER_SIZE = 1.7;
-/** She sits a little low in the hollow: the lip hides her lower legs. */
-const SPIDER_DROP = -10;
-/** The sign hangs on the trunk at this place under the hollow, and it is this large (field units). */
-const SIGN = { x: 130, y: -20, width: 100, height: 60 };
-/** The signs: their size, the "!" over the hollow, the "?" over Seven. */
+/** The spider is this many times the size of her figure in the gallery. */
+const SPIDER_SIZE = 1.9;
+/** She stands a little in front of the dark hole: the hole shows behind her. */
+const SPIDER_PLACE = { x: 12, y: -22 };
+/** The signs: their size, the "!" over the mechanic, the "?" over Seven. */
 const MARK_SIZE = 104;
-const BANG_Y = 115;
+const BANG_Y = 150;
 const QUESTION_Y = 72;
-/** The "?" over Seven shows from his surprise for this time: until he flies. */
+/** The "?" over Seven shows from his surprise until he flies. */
 const QUESTION = {
   from: VISIT.surpriseSeconds,
-  seconds: VISIT.waitSeconds - VISIT.surpriseSeconds,
+  seconds: VISIT.flight.from - VISIT.surpriseSeconds,
 };
-/** The speed of the tree at full pace, in field units per second: it is near to the camera. */
-const TREE_SPEED = 260;
-/** The seed of the pictures of the tree: it looks the same each time. */
-const SEED = 61;
 
 /**
  * Paints a sign ("!" or "?") in the look of the titles of the game: heavy slanted letters (`ACTION_FONT` in
@@ -84,72 +75,6 @@ function paintMark(mark: string): HTMLCanvasElement {
   return canvas;
 }
 
-/**
- * Paints the sign of the shop: a board of wood with two nails, with the mark of the mechanic (a needle with a teal
- * thread and a small gear). The wood is round: light at its top left, darker at its bottom right, with no outline.
- */
-function paintSign(): HTMLCanvasElement {
-  const canvas = document.createElement("canvas");
-  canvas.width = 240;
-  canvas.height = 144;
-  const context = context2d(canvas);
-  // The board.
-  const board = context.createLinearGradient(20, 14, 220, 130);
-  board.addColorStop(0, "#c8955c");
-  board.addColorStop(1, "#7d5430");
-  context.fillStyle = board;
-  context.beginPath();
-  context.moveTo(36, 14);
-  context.arcTo(222, 14, 222, 126, 18);
-  context.arcTo(222, 126, 18, 126, 18);
-  context.arcTo(18, 126, 18, 14, 18);
-  context.arcTo(18, 14, 222, 14, 18);
-  context.fill();
-  context.strokeStyle = "rgba(70, 40, 20, 0.35)";
-  context.lineWidth = 2;
-  for (const y of [42, 70, 98]) {
-    context.beginPath();
-    context.moveTo(30, y);
-    context.bezierCurveTo(90, y - 6, 150, y + 6, 210, y - 2);
-    context.stroke();
-  }
-  // The gear.
-  context.fillStyle = "#2f8f8a";
-  context.beginPath();
-  for (let tooth = 0; tooth < 16; tooth++) {
-    const angle = (tooth / 16) * 2 * Math.PI;
-    const radius = tooth % 2 === 0 ? 30 : 23;
-    context.lineTo(160 + Math.cos(angle) * radius, 70 + Math.sin(angle) * radius);
-  }
-  context.fill();
-  context.fillStyle = "#a6744a";
-  context.beginPath();
-  context.arc(160, 70, 10, 0, 2 * Math.PI);
-  context.fill();
-  // The needle with its thread.
-  context.strokeStyle = "#e8eef0";
-  context.lineWidth = 7;
-  context.lineCap = "round";
-  context.beginPath();
-  context.moveTo(56, 108);
-  context.lineTo(104, 30);
-  context.stroke();
-  context.strokeStyle = "#2f8f8a";
-  context.lineWidth = 4;
-  context.beginPath();
-  context.moveTo(101, 36);
-  context.bezierCurveTo(130, 30, 70, 90, 110, 104);
-  context.stroke();
-  // Two nails.
-  context.fillStyle = "#3a3f44";
-  for (const x of [34, 206]) {
-    context.beginPath();
-    context.arc(x, 30, 5, 0, 2 * Math.PI);
-    context.fill();
-  }
-  return canvas;
-}
-
 /** A flat picture as a plane, with its material and its texture, so that the view can free them. */
 type Picture = { mesh: Mesh; material: MeshBasicMaterial; texture: CanvasTexture };
 
@@ -173,64 +98,47 @@ export function createShopView(): ShopView {
   const object = new Group();
   object.name = "shop";
   object.visible = false;
-  /** The tree, the hollow, the spider in it and the sign: they come in together. */
-  const shop = new Group();
-  object.add(shop);
-  let parts: {
-    figure: FigureView;
-    tree: Picture;
-    lip: Picture;
-    sign: Picture;
-    bang: Picture;
-    question: Picture;
-    hollow: { x: number; y: number };
-  } | null = null;
+  let parts: { figure: FigureView; tree: ShopTree; bang: Picture; question: Picture } | null = null;
   let time = 0;
 
-  const build = (hollow: { x: number; y: number }) => {
-    const random = cosmeticRandom(SEED);
-    const treePicture = paintShopTree(random, hollow);
-    const tree = picture(treePicture.canvas, treePicture.width, treePicture.height);
-    tree.mesh.position.set(treePicture.middle.x - hollow.x, treePicture.middle.y - hollow.y, -40);
-    const lipPicture = paintHollowLip(hollow);
-    const lip = picture(lipPicture.canvas, lipPicture.width, lipPicture.height);
-    lip.mesh.position.set(0, 0, 60);
+  const build = () => {
+    const tree = createShopTree();
     const figure = createFigureView(spider);
-    const sign = picture(paintSign(), SIGN.width, SIGN.height);
-    sign.mesh.position.set(SIGN.x, SIGN.y, -30);
     const bang = picture(paintMark("!"), MARK_SIZE, MARK_SIZE);
     const question = picture(paintMark("?"), MARK_SIZE * 0.9, MARK_SIZE * 0.9);
-    shop.add(tree.mesh, sign.mesh, figure.object, lip.mesh, bang.mesh);
-    object.add(question.mesh);
-    return { figure, tree, lip, sign, bang, question, hollow };
+    object.add(tree.object, figure.object, bang.mesh, question.mesh);
+    return { figure, tree, bang, question };
   };
 
   return {
     object,
-    update(state, seconds, pace) {
+    update(state, seconds) {
       const place = state.tick > 0 ? state.lesson?.shop : null;
       if (place === null || place === undefined) {
         object.visible = false;
         time = 0;
         return;
       }
-      parts ??= build(place);
+      parts ??= build();
       object.visible = true;
-      // The way that the flight still goes until it stops: the pace falls as `paceToward()` lets it fall. The flight
-      // stops at the shop and does not start again: the workshop opens there.
-      const ahead = PACE_SECONDS * pace;
       time += seconds;
-      // She waves while Seven comes to her (the step "visit"); then she waits.
+      // The shop lies on the ground: it comes with the ground, as far as the flight still goes.
+      const entrance = { x: place.x, y: place.y + approachLeft(state.tick * TICK_SECONDS) };
+      parts.tree.place(entrance.x, entrance.y);
+      // She waves in the entrance while Seven comes to her (the step "visit"); then she waits.
       const step = state.lesson?.steps[state.lesson.step];
       const waiting = step?.kind === "visit";
       if (waiting && parts.figure.motion() !== "wave") parts.figure.play("wave");
       if (!waiting && parts.figure.motion() === "wave") parts.figure.play("idle");
       parts.figure.update(seconds, { lean: [0, 0], look: [0, 0], spots: 0 });
       parts.figure.object.scale.setScalar(SPIDER_SIZE);
-      parts.figure.object.position.set(0, SPIDER_DROP, 0);
-      shop.position.set(place.x, place.y + TREE_SPEED * ahead, 0);
+      parts.figure.object.position.set(entrance.x + SPIDER_PLACE.x, entrance.y + SPIDER_PLACE.y, 0);
       parts.bang.mesh.visible = waiting;
-      parts.bang.mesh.position.set(0, BANG_Y + Math.sin(time * 5) * 6, 80);
+      parts.bang.mesh.position.set(
+        entrance.x + SPIDER_PLACE.x,
+        entrance.y + BANG_Y + Math.sin(time * 5) * 6,
+        280,
+      );
       const { player } = state;
       parts.question.mesh.visible =
         waiting && time >= QUESTION.from && time < QUESTION.from + QUESTION.seconds;
@@ -243,7 +151,8 @@ export function createShopView(): ShopView {
     dispose() {
       if (parts === null) return;
       parts.figure.dispose();
-      for (const one of [parts.tree, parts.lip, parts.sign, parts.bang, parts.question]) free(one);
+      parts.tree.dispose();
+      for (const one of [parts.bang, parts.question]) free(one);
     },
   };
 }
