@@ -1,5 +1,6 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { ACTION_FONT } from "./action-font.ts";
+import { DARK_WOOD, NAILS } from "./wood-style.ts";
 
 /**
  * The look of one item of a choice in the menus of the game, for example "Ants" or "Pond", and of the button for the
@@ -7,17 +8,23 @@ import { ACTION_FONT } from "./action-font.ts";
  * the game. Each use adds its own size, border width and round corners.
  * The colors are fixed, as the colors of the picture are.
  */
-export const CHOICE_ITEM =
-  "h-auto -skew-x-6 border-[#ff9a1f] bg-[rgb(8_14_10/0.62)] text-[#f4f7ee] italic hover:bg-[rgb(8_14_10/0.8)] hover:text-[#ffd83a] data-[state=on]:bg-[linear-gradient(180deg,#ffe45c,#ff9a1f)] data-[state=on]:text-[#1a0508]";
+export const CHOICE_ITEM = cn(
+  DARK_WOOD,
+  "h-auto -skew-x-6 text-[#f4f7ee] italic hover:bg-transparent hover:text-[#ffd83a] hover:before:brightness-125 data-[state=on]:bg-transparent data-[state=on]:text-[#1a0508] data-[state=on]:before:[background-image:linear-gradient(180deg,#ffe45c,#ff9a1f),url(/src/ui/wood/plank.webp)] data-[state=on]:before:bg-blend-overlay",
+);
 
-/** The panel of a menu (the setup, the settings, the gallery): dark glass with an orange border. */
-export const MENU_PANEL =
-  "flex flex-col gap-[1.1cqw] rounded-[1.2cqw] border-[0.15cqw] border-[#ff9a1f] bg-[rgb(8_14_10/0.8)] p-[1.6cqw] text-[#f4f7ee]";
+/** The panel of a menu (the setup, the settings, the gallery): a board of dark wood with a nail in each corner. */
+export const MENU_PANEL = cn(
+  DARK_WOOD,
+  NAILS,
+  "flex flex-col gap-[1.1cqw] rounded-[1.2cqw] border-[0.22cqw] p-[1.6cqw] text-[#f4f7ee]",
+);
 
 /** The small label over a group of buttons in a menu panel. It has no extra line height: the gap under it is the room. */
 export const MENU_LABEL = cn(
   ACTION_FONT,
-  "text-[1cqw] leading-none tracking-[0.3em] text-[#b9c4b0]",
+  // A warm cream: the color of light wood, readable on the dark boards.
+  "text-[1cqw] leading-none tracking-[0.3em] text-[#e6d2ad]",
 );
 
 /** One item of a choice or one small button in a menu panel. */

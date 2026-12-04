@@ -5,6 +5,7 @@ import type { LessonHint as Hint } from "../sim/lesson.ts";
 import { ACTION_FONT } from "./action-font.ts";
 import { MouseButton } from "./mouse-button.tsx";
 import { useTexts } from "./texts.ts";
+import { DARK_WOOD } from "./wood-style.ts";
 
 /** A grain of pollen, as on the score. */
 const POLLEN = (
@@ -54,7 +55,12 @@ export function LessonHint({ hint }: { hint: Hint }) {
       >
         {texts.lessonHints[hint]}
       </p>
-      <p className="flex items-center gap-[0.6cqw] rounded-[0.8cqw] bg-[rgb(8_14_10/0.62)] px-[1cqw] py-[0.4cqw] text-[1.3cqw] font-bold text-[#f4f7ee]">
+      <p
+        className={cn(
+          DARK_WOOD,
+          "flex items-center gap-[0.6cqw] rounded-[0.8cqw] border-[0.18cqw] px-[1cqw] py-[0.4cqw] text-[1.3cqw] font-bold text-[#f4f7ee]",
+        )}
+      >
         {KEYS[hint]}
         {texts.lessonKeys[hint]}
       </p>

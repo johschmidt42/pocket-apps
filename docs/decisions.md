@@ -3,6 +3,14 @@
 Short records of why we chose a tool or a pattern. Newest first.
 Read the related entry before you change a decision. Add an entry for each new decision.
 
+## 2026-12-04: Images in Tailwind classes: the wooden boards of bugfight
+
+- **Context:** The user wanted the menus and displays of `bugfight` to look like real wood. A wood texture is an image, and the apps style only with Tailwind classes: no CSS files, no inline style.
+- **Decision:** An image goes into a Tailwind class as an arbitrary value with its path from the root of the app, for example `before:[background-image:url(/src/ui/wood/board.webp)]`. The build of Vite finds the path in the CSS that Tailwind makes and puts the image into the app file as a data URL. The class must be a full, fixed string, as all classes.
+- **Decision:** The background of a board is on a layer behind its content (`before:`), so that a color layer, the bevel and the outline do not touch the text.
+- **Decision:** Photo textures from Poly Haven (CC0). Each source and its license is in a README next to the files (`apps/bugfight/src/ui/wood/README.md`). Keep the files small: 512 pixels as WebP, about 15 to 50 KB.
+- **Rejected:** A wood texture from SVG filters (it looked synthetic), and painted edges with SVG filters (the user did not like them).
+
 ## 2026-12-03: A painted look for the 3D figures of bugfight: a patched toon shader of three.js
 
 - **Context:** The figures of `bugfight` are 3D shapes with toon shading in front of painted backgrounds. Next to the painted design sheet of Seven they looked flat and matte. The user wanted the look of Rayman and Ori.

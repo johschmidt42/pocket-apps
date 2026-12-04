@@ -2,6 +2,7 @@ import { cn } from "@pocket-apps/ui/lib/utils";
 import type { WeaponName } from "../content/weapons.ts";
 import type { Hud as HudValues, HudGauge } from "../game/game.ts";
 import { ACTION_FONT } from "./action-font.ts";
+import { DARK_WOOD, NAILS } from "./wood-style.ts";
 import { HeatGauge } from "./heat-gauge.tsx";
 import { LevelStripes } from "./level-stripes.tsx";
 import { MouseButton } from "./mouse-button.tsx";
@@ -49,7 +50,9 @@ export function Hud({ hud }: { hud: HudValues }) {
     <div
       className={cn(
         ACTION_FONT,
-        "absolute bottom-[2%] left-[1.2%] flex items-center gap-[1cqw] rounded-[1cqw] border-t-[0.25cqw] border-[#ff9a1f] bg-[rgb(8_14_10/0.62)] px-[1cqw] py-[0.6cqw] tracking-wider shadow-[0_0_1.6cqw_rgb(255_122_26/0.3)]",
+        DARK_WOOD,
+        NAILS,
+        "absolute bottom-[2%] left-[1.2%] flex items-center gap-[1cqw] rounded-[1cqw] border-[0.2cqw] px-[1cqw] py-[0.6cqw] tracking-wider",
       )}
     >
       <SpotsBadge spots={hud.spots} color={hud.color} />
