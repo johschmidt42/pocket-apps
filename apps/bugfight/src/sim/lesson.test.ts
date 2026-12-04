@@ -3,6 +3,7 @@ import { CAMPAIGN_LEVELS, wavesOfLevel, type LessonStep } from "../content/campa
 import { createBot } from "./bot.ts";
 import { WAVES } from "../content/waves.ts";
 import { SPECIAL } from "../content/weapons.ts";
+import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { hurt } from "./hits.ts";
 import { NO_INPUT } from "./input.ts";
@@ -175,7 +176,7 @@ describe("a lesson", () => {
 });
 
 describe("the scene of the visit of the workshop", () => {
-  test("shows the shop; Seven waits, then flies to the hollow by himself; the level is won there", () => {
+  test("shows the shop; Seven is surprised, flies to the platform by himself and lands; the level is won", () => {
     const state = createState(1, {});
     startLesson(state, [{ kind: "visit", x: 705, y: 130 }]);
     expect(state.lesson?.shop).toEqual({ x: 705, y: 130 });
@@ -184,14 +185,23 @@ describe("the scene of the visit of the workshop", () => {
     const start = { x: state.player.x, y: state.player.y };
     // The input of the player does not count: Seven waits while the tree comes.
     const pull = { ...NO_INPUT, moveX: -5, fire: true };
-    for (let tick = 0; tick < (VISIT.waitSeconds - 0.1) * TICKS_PER_SECOND; tick++)
-      step(state, pull);
+    const waiting: SimEvent[] = [];
+    for (let tick = 0; tick < (VISIT.waitSeconds - 0.1) * TICKS_PER_SECOND; tick++) {
+      waiting.push(...step(state, pull));
+    }
     expect(state.player).toMatchObject(start);
     expect(state.seeds).toHaveLength(0);
+    // He sees the mechanic: he is surprised, one time.
+    expect(waiting.filter((event) => event.type === "seven-surprised")).toHaveLength(1);
+    expect(state.player.perched).toBe(false);
+    const flight: SimEvent[] = [];
     runUntil(state, () => {
-      step(state, pull);
+      flight.push(...step(state, pull));
       return state.over === "won";
     });
+    // He lands on her platform and sits there.
+    expect(flight.filter((event) => event.type === "seven-landed")).toHaveLength(1);
+    expect(state.player.perched).toBe(true);
     const spot = spotOf(state.lesson!.shop!);
     expect(Math.hypot(state.player.x - spot.x, state.player.y - spot.y)).toBeLessThan(3);
     // After the visit, Seven waits at the hollow: the input of the player still does not count.

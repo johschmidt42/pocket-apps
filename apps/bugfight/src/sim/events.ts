@@ -6,6 +6,10 @@ import { SPECIAL_WEAPONS, type SpecialWeapon } from "../content/weapons.ts";
  * Later, the sound uses the same events.
  */
 export type SimEvent =
+  /** Seven sees the mechanic in the scene of the workshop: he is surprised. */
+  | { type: "seven-surprised" }
+  /** Seven lands on the platform of the mechanic. */
+  | { type: "seven-landed" }
   /** A lightning flashes in a shower of rain. The thunder follows a moment later. */
   | { type: "lightning" }
   /** The tank of Seven is empty. The weapon is locked now. */

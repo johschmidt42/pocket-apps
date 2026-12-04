@@ -8,6 +8,7 @@ import {
   SRGBColorSpace,
 } from "three";
 import { spider } from "../models/spider.ts";
+import { VISIT } from "../sim/lesson.ts";
 import type { GameState } from "../sim/state.ts";
 import { PACE_SECONDS } from "./background.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
@@ -36,42 +37,50 @@ const SPIDER_SIZE = 2;
 /** She sits a little low in the hollow: the lip hides her lower legs. */
 const SPIDER_DROP = -18;
 /** The sign hangs on the trunk at this place under the hollow, and it is this large (field units). */
-const SIGN = { x: 20, y: -175, width: 120, height: 72 };
-/** The bubbles: their size, the "!" over the hollow, the "?" over Seven. */
-const BUBBLE_SIZE = 64;
+const SIGN = { x: 25, y: -300, width: 120, height: 72 };
+/** The signs: their size, the "!" over the hollow, the "?" over Seven. */
+const MARK_SIZE = 104;
 const BANG_Y = 140;
 const QUESTION_Y = 72;
-/** The "?" over Seven shows from this time after the start for this time: before he flies. */
-const QUESTION = { from: 1.2, seconds: 1.4 };
+/** The "?" over Seven shows from his surprise for this time: until he flies. */
+const QUESTION = {
+  from: VISIT.surpriseSeconds,
+  seconds: VISIT.waitSeconds - VISIT.surpriseSeconds,
+};
 /** The speed of the tree at full pace, in field units per second: it is near to the camera. */
 const TREE_SPEED = 260;
 /** The seed of the pictures of the tree: it looks the same each time. */
 const SEED = 61;
 
-/** Paints a round speech bubble with a sign in it: "!" or "?". */
-function paintBubble(sign: string, color: string): HTMLCanvasElement {
+/**
+ * Paints a sign ("!" or "?") in the look of the titles of the game: heavy slanted letters (`ACTION_FONT` in
+ * `ui/action-font.ts`) with the colors of fire, from a pale yellow at the top to a dark red at the bottom, a dark edge
+ * and a dark shade under them.
+ */
+function paintMark(mark: string): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
-  canvas.width = 128;
-  canvas.height = 128;
+  canvas.width = 160;
+  canvas.height = 160;
   const context = context2d(canvas);
-  context.fillStyle = "#1a0d10";
-  context.beginPath();
-  context.moveTo(52, 104);
-  context.lineTo(64, 124);
-  context.lineTo(76, 104);
-  context.fill();
-  context.beginPath();
-  context.arc(64, 58, 52, 0, 2 * Math.PI);
-  context.fill();
-  context.fillStyle = "#fff6d8";
-  context.beginPath();
-  context.arc(64, 58, 45, 0, 2 * Math.PI);
-  context.fill();
-  context.fillStyle = color;
-  context.font = "900 72px sans-serif";
+  context.font = "128px Impact, Haettenschweiler, sans-serif";
   context.textAlign = "center";
   context.textBaseline = "middle";
-  context.fillText(sign, 64, 62);
+  // The letters slant as the titles do.
+  context.setTransform(1, 0, -0.12, 1, 10, 0);
+  context.lineJoin = "round";
+  context.fillStyle = "#1a0508";
+  context.fillText(mark, 82, 90);
+  context.strokeStyle = "#1a0508";
+  context.lineWidth = 14;
+  context.strokeText(mark, 80, 84);
+  const fire = context.createLinearGradient(0, 30, 0, 140);
+  fire.addColorStop(0, "#fff9c9");
+  fire.addColorStop(0.32, "#ffd83a");
+  fire.addColorStop(0.58, "#ff7a1a");
+  fire.addColorStop(0.78, "#d0122a");
+  fire.addColorStop(1, "#5a0717");
+  context.fillStyle = fire;
+  context.fillText(mark, 80, 84);
   return canvas;
 }
 
@@ -189,8 +198,8 @@ export function createShopView(): ShopView {
     const figure = createFigureView(spider);
     const sign = picture(paintSign(), SIGN.width, SIGN.height);
     sign.mesh.position.set(SIGN.x, SIGN.y, -30);
-    const bang = picture(paintBubble("!", "#e0431f"), BUBBLE_SIZE, BUBBLE_SIZE);
-    const question = picture(paintBubble("?", "#2b6fd6"), BUBBLE_SIZE * 0.85, BUBBLE_SIZE * 0.85);
+    const bang = picture(paintMark("!"), MARK_SIZE, MARK_SIZE);
+    const question = picture(paintMark("?"), MARK_SIZE * 0.9, MARK_SIZE * 0.9);
     shop.add(tree.mesh, sign.mesh, figure.object, lip.mesh, bang.mesh);
     object.add(question.mesh);
     return { figure, tree, lip, sign, bang, question, hollow };

@@ -56,6 +56,9 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "lesson-step": "lessonStep",
   "wave-cleared": "waveCleared",
   lightning: "thunder",
+  // The scene of the workshop: a light "pling" when Seven sees the mechanic, a soft tap when he lands.
+  "seven-surprised": "flowerGlow",
+  "seven-landed": "leafHit",
 };
 
 /** The body of each kind of enemy that sounds other than an ant when a weapon hits it or when it dies. */

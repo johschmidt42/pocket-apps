@@ -492,6 +492,10 @@ const LEAN_ROLL = 0.8;
 const LEAN_PITCH = 0.35;
 const LEAN_TURN = 0.22;
 
+/** The length of the motion "surprise" (he sees the mechanic) and of the motion "land" (on her platform). */
+const SURPRISE_SECONDS = 0.8;
+const LAND_SECONDS = 0.7;
+
 /** The motion of the flight. All other motions lie on top of it. `open` is 1 for open wing covers, 0 for closed ones. */
 function flight(
   time: number,
@@ -741,6 +745,57 @@ function motionPose(input: FigureInput): FigurePose {
         flash: 1 - ease(t / 0.25),
       };
     }
+    case "surprise": {
+      // He sees the mechanic: a jump up and back, he gets tall for a moment, his antennas stand straight up, and his
+      // wing covers flare. Then he hovers again.
+      const jump = keys(
+        [
+          [0, 0],
+          [0.12, 1],
+          [0.5, 0.35],
+          [SURPRISE_SECONDS, 0],
+        ],
+        t,
+      );
+      return {
+        parts: addPoses(
+          base(1, 0.22 * jump),
+          spots(input.spots, null),
+          {
+            body: { move: [0, 9 * jump, 0], grow: [1 - 0.1 * jump, 1 + 0.16 * jump, 1] },
+            head: { turn: [-0.25 * jump, 0, 0] },
+          },
+          bothSides("antenna-right", { turn: [-0.5 * jump, 0, 0] }),
+        ),
+        flash: 0,
+      };
+    }
+    case "land": {
+      // He lands on the platform: the wing covers close, his body squashes a little when he sits down, and settles.
+      const open = 1 - ease(Math.min(t / 0.35, 1));
+      const squash = keys(
+        [
+          [0.25, 0],
+          [0.33, 1],
+          [0.5, -0.3],
+          [LAND_SECONDS, 0],
+        ],
+        t,
+      );
+      return {
+        parts: addPoses(base(open), spots(input.spots, null), {
+          body: { grow: [1 + 0.14 * squash, 1 - 0.12 * squash, 1] },
+        }),
+        flash: 0,
+      };
+    }
+    case "perch": {
+      // He sits with closed wing covers and breathes.
+      return {
+        parts: addPoses(flight(time, 0, 0, 0, 0), spots(input.spots, null)),
+        flash: 0,
+      };
+    }
     case "win": {
       // A barrel roll, then the wing covers flare.
       const roll = ease(t / 0.9) * 2 * Math.PI;
@@ -785,6 +840,9 @@ export const seven: Figure = {
     { name: "reload", label: "Nachladen", seconds: 1.1 },
     { name: "death", label: "Tod", seconds: 1.2 },
     { name: "win", label: "Sieg", seconds: 1.4 },
+    { name: "surprise", label: "Überrascht", seconds: SURPRISE_SECONDS },
+    { name: "land", label: "Landen", seconds: LAND_SECONDS },
+    { name: "perch", label: "Sitzen", seconds: null },
   ],
   pose(input) {
     const motion = motionPose(input);

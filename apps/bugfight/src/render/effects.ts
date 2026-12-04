@@ -799,6 +799,8 @@ export function createEffects(seed: number): Effects {
           case "frass-drop":
           case "leaf-cut":
           case "lightning": // The weather view draws the flash of a lightning.
+          case "seven-surprised": // The figure of Seven shows his surprise and his landing.
+          case "seven-landed":
             break;
           // Its weight bends the twig: the screen shakes a little, and leaves fall from the bough.
           case "boss-land":

@@ -137,8 +137,9 @@ function fakeCanvas(webgl = false) {
     clip: vi.fn(),
     rect: vi.fn(),
     createLinearGradient: () => ({ addColorStop: vi.fn() }),
-    // The bubbles over the mechanic and over Seven have a sign in them.
+    // The signs over the mechanic and over Seven: letters with an edge.
     fillText: vi.fn(),
+    strokeText: vi.fn(),
   };
   const loseContext = vi.fn();
   const getContext = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(((

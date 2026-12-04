@@ -19,15 +19,17 @@ export const FLOWER_RADIUS = 34;
 
 /**
  * The scene of the step "visit" (the user's idea: the player controls nothing). While the tree of the shop comes, Seven
- * waits for `waitSeconds`. Then he flies by himself to his place in front of the hollow (`spot`, from the hollow),
- * at `speed` field units per second at most: faster in `rampSeconds`, slower over the last `brake` field units.
+ * waits. At `surpriseSeconds` he sees the mechanic and is surprised. At `waitSeconds` he flies by himself, straight to
+ * her landing platform under the hollow (`spot`, from the hollow), at `speed` field units per second at most: faster
+ * in `rampSeconds`, slower over the last `brake` field units. There he lands and sits.
  */
 export const VISIT = {
+  surpriseSeconds: 1.2,
   waitSeconds: 2.6,
-  speed: 520,
+  speed: 400,
   rampSeconds: 0.35,
   brake: 90,
-  spot: { x: -170, y: -90 },
+  spot: { x: -25, y: -82 },
 };
 
 /** Seven is at his place in front of the hollow when he is this near to it. */
@@ -147,7 +149,7 @@ function nextStep(state: GameState, lesson: LessonState, events: SimEvent[]): vo
   startStep(state, lesson);
 }
 
-/** The place of Seven in front of the hollow of the mechanic. */
+/** The place of Seven on the landing platform under the hollow of the mechanic. */
 export function spotOf(shop: { x: number; y: number }): { x: number; y: number } {
   return { x: shop.x + VISIT.spot.x, y: shop.y + VISIT.spot.y };
 }
@@ -214,11 +216,20 @@ export function moveLesson(state: GameState, events: SimEvent[]): void {
     return !reached;
   });
   lesson.stepTicks += 1;
+  // The scene of the workshop: Seven sees the mechanic.
+  if (step.kind === "visit" && lesson.stepTicks === ticksOf(VISIT.surpriseSeconds)) {
+    events.push({ type: "seven-surprised" });
+  }
   // A group that is dead without a special shot comes again: the step "rocket" teaches the special weapon.
   if (step.kind === "rocket" && state.enemies.length === 0 && !firedSpecial(state)) {
     bringWave(state, step.wave);
   }
   if (isStepDone(state, lesson, step) && lesson.stepTicks >= ticksOf(SHORTEST_STEP_SECONDS)) {
+    // Seven lands on the platform of the mechanic and sits there.
+    if (step.kind === "visit") {
+      player.perched = true;
+      events.push({ type: "seven-landed" });
+    }
     nextStep(state, lesson, events);
   }
 }

@@ -78,6 +78,8 @@ export type Player = {
   safeTicks: number;
   /** Debug: nothing can hurt Seven. */
   immortal: boolean;
+  /** True after Seven landed on the platform of the mechanic in the scene of a workshop: he sits there. */
+  perched: boolean;
   /** The upgrades of the workshop that the player bought (`content/upgrades.ts`). None in the free play. */
   upgrades: Upgrades;
   /** The level of the fire power, from 1 to `MAX_LEVEL`. */
@@ -1300,6 +1302,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       special: DEFAULT_SPECIAL,
       onlyPrimary: false,
       upgrades: { ...NO_UPGRADES },
+      perched: false,
       charges: SPECIAL.charges,
       specialTicks: 0,
     },

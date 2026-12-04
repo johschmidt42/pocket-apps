@@ -28,7 +28,7 @@ const DEATH_SECONDS = 1.15;
 /** While nothing can hurt Seven after a hit, he blinks this number of times per second. */
 const BLINKS_PER_SECOND = 9;
 /** These motions run to their end. The flight does not replace them. */
-const ONCE = ["empty", "shoot", "reload", "hit", "death", "win"];
+const ONCE = ["empty", "shoot", "reload", "hit", "death", "win", "surprise", "land"];
 
 /** Seven in the game: the figure, at the place that the sim gives, with a lean that follows his speed. */
 export function createPlayerView(): PlayerView {
@@ -68,12 +68,15 @@ export function createPlayerView(): PlayerView {
         if (event.type === "player-hit") figure.play("hit");
         // Seven cheers after each wave of a round, and after the last one.
         if (event.type === "wave-cleared" || event.type === "wave-done") figure.play("win");
+        // The scene of the workshop: he sees the mechanic, and he lands on her platform.
+        if (event.type === "seven-surprised") figure.play("surprise");
+        if (event.type === "seven-landed") figure.play("land");
         if (event.type === "player-died") {
           figure.play("death");
           dead = 0;
         }
       }
-      const wanted = player.gauges.spray.active ? "spray" : "hover";
+      const wanted = player.perched ? "perch" : player.gauges.spray.active ? "spray" : "hover";
       if (!ONCE.includes(figure.motion()) && figure.motion() !== wanted) figure.play(wanted);
 
       const carried = player.gauges[player.weapon];

@@ -108,15 +108,112 @@ function curve(from: Point, bend: Point, to: Point, thick: number, thin: number)
   return { points, widths };
 }
 
-/** The trunk: nearly straight up along the right edge, a little bent, thick. */
+/** The foot of the trunk on the lawn, in field units: the tree grows out of the ground there. */
+export const TREE_FOOT = { x: 772, y: -330 };
+
+/** The trunk: from its foot on the lawn up along the right edge, a little bent. It is wide at its foot. */
 function trunkOf(): Root {
   const steps = 40;
+  const height = TREE.top + 60 - TREE_FOOT.y;
   const points = Array.from({ length: steps + 1 }, (_, index) => {
     const part = index / steps;
-    return onTree(770 - 25 * part + 12 * Math.sin(part * Math.PI * 1.5), -560 + 1120 * part);
+    return onTree(
+      TREE_FOOT.x - 25 * part + 12 * Math.sin(part * Math.PI * 1.5),
+      TREE_FOOT.y + height * part,
+    );
   });
-  const widths = points.map((_, index) => 236 - 26 * (index / steps));
+  const widths = points.map((_, index) => {
+    const part = index / steps;
+    const flare = Math.max(1 - part / 0.18, 0) ** 2;
+    return 220 - 24 * part + 110 * flare;
+  });
   return { points, widths };
+}
+
+/**
+ * Paints the foot of the tree: its soft shadow on the lawn, thick roots that run into the lawn, and blades of grass
+ * over the edge of the foot and of the roots.
+ */
+function paintFoot(context: CanvasRenderingContext2D, random: () => number): void {
+  const foot = onTree(TREE_FOOT.x, TREE_FOOT.y);
+  const shade = context.createRadialGradient(
+    foot.x - 40,
+    foot.y + 10,
+    20,
+    foot.x - 40,
+    foot.y + 10,
+    240,
+  );
+  shade.addColorStop(0, hsl(150, 45, 4, 0.55));
+  shade.addColorStop(1, hsl(150, 45, 4, 0));
+  context.fillStyle = shade;
+  context.beginPath();
+  context.ellipse(foot.x - 40, foot.y + 10, 240, 70, 0, 0, 2 * Math.PI);
+  context.fill();
+  for (const angle of [2.75, 2.35, 1.95, 0.6]) {
+    const start = { x: foot.x + Math.cos(angle) * 110, y: foot.y - 10 };
+    paintBranchBark(
+      context,
+      thicker(root(random, start, angle, between(random, 150, 230), 56, 6)),
+      2,
+    );
+  }
+}
+
+/** Paints blades of grass over the foot of the tree: it stands in the lawn. */
+function paintGrass(context: CanvasRenderingContext2D, random: () => number): void {
+  const foot = onTree(TREE_FOOT.x, TREE_FOOT.y);
+  context.lineCap = "round";
+  for (let blade = 0; blade < 70; blade++) {
+    const base = { x: foot.x + between(random, -260, 120), y: foot.y + between(random, -6, 26) };
+    const tip = {
+      x: base.x + between(random, -14, 14),
+      y: base.y - between(random, 18, 42),
+    };
+    context.strokeStyle = hsl(between(random, 95, 125), 38, between(random, 20, 32));
+    context.lineWidth = between(random, 2, 3.5);
+    context.beginPath();
+    context.moveTo(base.x, base.y);
+    context.quadraticCurveTo(base.x, (base.y + tip.y) / 2, tip.x, tip.y);
+    context.stroke();
+  }
+}
+
+/** The landing platform of Seven: a bracket fungus on the trunk under the hollow, from the hollow (field units). */
+export const PLATFORM = { x: -22, y: -116, width: 136, height: 40 };
+
+/**
+ * Paints the landing platform: a bracket fungus that grows out of the trunk. Its top is light, with bands of color,
+ * its rim pale, its underside dark, and it casts a soft shadow on the bark.
+ */
+function paintPlatform(context: CanvasRenderingContext2D, hollow: Point): void {
+  const middle = onTree(hollow.x + PLATFORM.x, hollow.y + PLATFORM.y);
+  const half = PLATFORM.width / 2;
+  context.fillStyle = hsl(20, 30, 6, 0.45);
+  context.beginPath();
+  context.ellipse(middle.x + 8, middle.y + 18, half, PLATFORM.height / 2, 0, 0, 2 * Math.PI);
+  context.fill();
+  // The underside, then the top with its bands.
+  context.fillStyle = hsl(28, 30, 24);
+  context.beginPath();
+  context.ellipse(middle.x, middle.y + 6, half, PLATFORM.height / 2, 0, 0, Math.PI);
+  context.fill();
+  const bands = [hsl(30, 42, 40), hsl(34, 44, 52), hsl(38, 46, 62), hsl(42, 48, 74)];
+  bands.forEach((color, index) => {
+    const shrink = 1 - index * 0.2;
+    context.fillStyle = color;
+    context.beginPath();
+    context.ellipse(
+      middle.x + index * 6,
+      middle.y - index * 2,
+      half * shrink,
+      (PLATFORM.height / 2) * shrink,
+      0,
+      0,
+      2 * Math.PI,
+    );
+    context.fill();
+  });
 }
 
 /** Paints the rim and the dark hole of the hollow at `middle` (in the units of the canvas). */
@@ -193,8 +290,11 @@ export function paintShopTree(random: () => number, hollow: Point): ShopPicture 
       paintBoughLeaf(context, random, tip, between(random, -Math.PI, 0.4), BRANCH_LEAF);
     }
   }
+  paintFoot(context, random);
   paintLimb(context, trunkOf());
+  paintGrass(context, random);
   paintHollow(context, onTree(hollow.x, hollow.y));
+  paintPlatform(context, hollow);
   // Some leaves grow out of the bark near the fork.
   for (let index = 0; index < 5; index++) {
     const at = { x: fork.x + between(random, -40, 60), y: fork.y + between(random, -60, 20) };
