@@ -389,7 +389,8 @@ describe("the picture of the game", () => {
     for (let index = 0; index < 28; index++) frame();
     // Seven notices her.
     expect(question!.visible).toBe(true);
-    expect(question!.position.x).toBe(state.player.x);
+    // At the top right of his head.
+    expect(question!.position.x).toBeGreaterThan(state.player.x);
     for (let index = 0; index < 20; index++) frame();
     expect(question!.visible).toBe(false);
     // The flight stopped: the entrance is at its place.

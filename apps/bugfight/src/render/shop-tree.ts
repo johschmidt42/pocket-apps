@@ -1,7 +1,7 @@
 import {
   type BufferGeometry,
   CanvasTexture,
-  CylinderGeometry,
+  CatmullRomCurve3,
   DoubleSide,
   Group,
   InstancedMesh,
@@ -14,6 +14,7 @@ import {
   Quaternion,
   RepeatWrapping,
   SRGBColorSpace,
+  TubeGeometry,
   Vector2,
   Vector3,
   type Material,
@@ -42,27 +43,32 @@ export type ShopTree = {
 };
 
 /** The height of the camera over the ground, in field units: a lower camera gives a stronger perspective. */
-export const CAMERA_HEIGHT = 2600;
+export const CAMERA_HEIGHT = 1800;
 
 /** The depth of the ground of the tree: on the lawn, under the plants. Its higher parts are nearer. */
 const GROUND_Z = LAYER.treeRoots;
 
+/**
+ * The depth of the foot of the trunk: in front of the haze, the dust and the blurred leaves of the scene (the scene is
+ * 1.05 times its size, its dust at -210). Its top (1500 high) is at -10, behind the figures (at 0).
+ */
+const FRONT_Z = -190;
+
 /** The trunk: its radius at its foot (without the flare), at its top, its height, and the flare at its foot. */
-const TRUNK = { foot: 150, top: 92, height: 1200, flare: 1.5, flareHeight: 150 };
+const TRUNK = { foot: 140, top: 100, height: 1500, flare: 1.22, flareHeight: 240 };
 
 /** The entrance of the shop, from the middle of the trunk: at the edge of its foot, to the front left. */
 const ENTRANCE = { x: -228, y: -78 };
 
 /** The branches: their height, their direction (radians, 0 is to the right), their rise and their length. */
 const BRANCHES: [number, number, number, number][] = [
-  [560, Math.PI * 0.62, 0.35, 520],
-  [720, Math.PI * 0.08, 0.4, 480],
-  [860, Math.PI * -0.3, 0.4, 420],
-  [980, Math.PI * 0.9, 0.5, 380],
+  [560, Math.PI * 0.66, 0.35, 520],
+  [760, Math.PI * 0.06, 0.4, 480],
+  [920, Math.PI * -0.34, 0.4, 420],
 ];
 
 /** The leaves in each clump at the tip of a branch, and their length (field units). */
-const LEAVES_PER_CLUMP = 70;
+const LEAVES_PER_CLUMP = 45;
 const LEAF_LENGTH = 52;
 
 /** The size of the painted ground of the tree (field units). */
@@ -76,10 +82,11 @@ function withPerspective<M extends Material>(material: M): M {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uHeight = { value: CAMERA_HEIGHT };
     shader.uniforms.uGround = { value: GROUND_Z };
+    shader.uniforms.uFront = { value: FRONT_Z };
     shader.vertexShader = shader.vertexShader
       .replace(
         "#include <common>",
-        "#include <common>\nuniform float uHeight;\nuniform float uGround;",
+        "#include <common>\nuniform float uHeight;\nuniform float uGround;\nuniform float uFront;",
       )
       .replace(
         "#include <project_vertex>",
@@ -91,8 +98,9 @@ function withPerspective<M extends Material>(material: M): M {
         float lift = worldPoint.z - uGround;
         float k = uHeight / max( uHeight - lift, 1.0 );
         worldPoint.xy *= k;
-        // Higher parts are nearer, but the whole tree stays behind the figures.
-        worldPoint.z = uGround + lift * 0.4;
+        // The tree rises to the camera: it is in front of the haze and the blurred leaves of the scene (else the
+        // haze covers its lower part, with an edge where it crosses the haze), and behind the figures.
+        worldPoint.z = uFront + lift * 0.12;
         vec4 mvPosition = viewMatrix * worldPoint;
         gl_Position = projectionMatrix * mvPosition;`,
       );
@@ -118,48 +126,47 @@ function canvasTexture(
 
 /** The bark: long, wavy furrows on brown wood, lighter ridges between them, and some gray green lichen. */
 function barkTexture(random: () => number): CanvasTexture {
-  const texture = canvasTexture(256, 512, (context) => {
+  const width = 256;
+  const height = 512;
+  const texture = canvasTexture(width, height, (context) => {
     context.fillStyle = "#5a4535";
-    context.fillRect(0, 0, 256, 512);
+    context.fillRect(0, 0, width, height);
+    // The picture repeats without a seam: each line also shows at the other edge, and the waves repeat in its height.
+    const wavy = (x: number, color: string, lineWidth: number, phase: number) => {
+      context.strokeStyle = color;
+      context.lineWidth = lineWidth;
+      for (const shift of [-width, 0, width]) {
+        context.beginPath();
+        for (let y = 0; y <= height; y += 16) {
+          const wave = Math.sin((y / height) * Math.PI * 4 + phase) * 4;
+          if (y === 0) context.moveTo(x + shift + wave, y);
+          else context.lineTo(x + shift + wave, y);
+        }
+        context.stroke();
+      }
+    };
     for (let furrow = 0; furrow < 22; furrow++) {
-      const x = (furrow / 22) * 256 + random() * 6;
-      context.strokeStyle = furrow % 2 === 0 ? "#2f2219" : "#3a2b20";
-      context.lineWidth = 3 + random() * 4;
-      context.beginPath();
-      for (let y = 0; y <= 512; y += 32) {
-        const wave = Math.sin(y / 60 + furrow) * 4;
-        if (y === 0) context.moveTo(x + wave, y);
-        else context.lineTo(x + wave, y);
-      }
-      context.stroke();
-      context.strokeStyle = "rgba(150, 120, 90, 0.35)";
-      context.lineWidth = 2;
-      context.beginPath();
-      for (let y = 0; y <= 512; y += 32) {
-        const wave = Math.sin(y / 60 + furrow) * 4;
-        if (y === 0) context.moveTo(x + 6 + wave, y);
-        else context.lineTo(x + 6 + wave, y);
-      }
-      context.stroke();
+      const x = (furrow / 22) * width + random() * 6;
+      wavy(x, furrow % 2 === 0 ? "#2f2219" : "#3a2b20", 2 + random() * 2.5, furrow);
+      wavy(x + 6, "rgba(150, 120, 90, 0.2)", 2, furrow);
     }
     for (let spot = 0; spot < 30; spot++) {
+      const x = random() * width;
+      const y = random() * height;
+      const size = { x: 4 + random() * 10, y: 3 + random() * 6 };
       context.fillStyle = `rgba(${String(120 + random() * 30)}, 140, 100, 0.35)`;
-      context.beginPath();
-      context.ellipse(
-        random() * 256,
-        random() * 512,
-        4 + random() * 10,
-        3 + random() * 6,
-        0,
-        0,
-        Math.PI * 2,
-      );
-      context.fill();
+      for (const dx of [-width, 0, width]) {
+        for (const dy of [-height, 0, height]) {
+          context.beginPath();
+          context.ellipse(x + dx, y + dy, size.x, size.y, 0, 0, Math.PI * 2);
+          context.fill();
+        }
+      }
     }
   });
   texture.wrapS = RepeatWrapping;
   texture.wrapT = RepeatWrapping;
-  texture.repeat.set(3, 4);
+  texture.repeat.set(5, 3);
   return texture;
 }
 
@@ -293,6 +300,52 @@ function trunkGeometry(): LatheGeometry {
   return geometry;
 }
 
+/**
+ * A branch: a bent tube that starts deep in the trunk, grows out and up, and gets thin to its tip (no flat cut end:
+ * the tip is nearly a point, in the leaves). Near the trunk it is thicker, a collar where it grows out. Returns its
+ * geometry and the places of its clumps of leaves.
+ */
+function branchGeometry(
+  height: number,
+  angle: number,
+  rise: number,
+  length: number,
+): { geometry: TubeGeometry; clumps: Vector3[] } {
+  const out = new Vector3(Math.cos(angle), Math.sin(angle), 0);
+  const point = (part: number, lift: number) =>
+    new Vector3(out.x * length * part, out.y * length * part, height + lift);
+  const tip = point(1, rise * length);
+  // It bends: first nearly level out of the trunk, then up to its tip, with a little swing to the side.
+  const side = new Vector3(-out.y, out.x, 0).multiplyScalar(length * 0.08);
+  const curve = new CatmullRomCurve3([
+    point(-0.05, -20),
+    point(0.25, rise * length * 0.12).add(side),
+    point(0.6, rise * length * 0.5).sub(side),
+    tip,
+  ]);
+  const along = 28;
+  const around = 12;
+  const geometry = new TubeGeometry(curve, along, 1, around, false);
+  // The tube has the radius 1: each ring gets its own radius.
+  const positions = geometry.getAttribute("position");
+  const center = new Vector3();
+  const vertex = new Vector3();
+  for (let ring = 0; ring <= along; ring++) {
+    const part = ring / along;
+    curve.getPointAt(part, center);
+    const collar = Math.max(1 - part / 0.12, 0) ** 2 * 26;
+    const radius = 56 * (1 - 0.88 * part) + collar;
+    for (let index = 0; index <= around; index++) {
+      const at = ring * (around + 1) + index;
+      vertex.fromBufferAttribute(positions, at).sub(center).multiplyScalar(radius).add(center);
+      positions.setXYZ(at, vertex.x, vertex.y, vertex.z);
+    }
+  }
+  geometry.computeVertexNormals();
+  // Leaves grow at its tip and along its outer half.
+  return { geometry, clumps: [curve.getPointAt(0.55), curve.getPointAt(0.8), tip] };
+}
+
 /** The leaves of the clumps at the tips of the branches: one instanced mesh of painted leaves. */
 function leavesMesh(
   random: () => number,
@@ -337,6 +390,13 @@ export function createShopTree(): ShopTree {
   object.name = "shop-tree";
   const bark = barkTexture(random);
   const barkMaterial = withPerspective(new MeshLambertMaterial({ map: bark }));
+  // On a branch, the furrows run along it: the bark turned by a quarter.
+  const branchBark = bark.clone();
+  branchBark.rotation = Math.PI / 2;
+  branchBark.center.set(0.5, 0.5);
+  branchBark.repeat.set(4, 1);
+  branchBark.needsUpdate = true;
+  const branchMaterial = withPerspective(new MeshLambertMaterial({ map: branchBark }));
   const leaf = leafTexture();
   const leafMaterial = withPerspective(
     new MeshLambertMaterial({ map: leaf, alphaTest: 0.5, side: DoubleSide }),
@@ -354,20 +414,10 @@ export function createShopTree(): ShopTree {
   const tips: Vector3[] = [];
   const geometries: BufferGeometry[] = [trunk.geometry, groundMesh.geometry];
   for (const [height, angle, rise, length] of BRANCHES) {
-    const geometry = new CylinderGeometry(20, 54, length, 14);
+    const { geometry, clumps } = branchGeometry(height, angle, rise, length);
     geometries.push(geometry);
-    const branch = new Mesh(geometry, barkMaterial);
-    const direction = new Vector3(Math.cos(angle), Math.sin(angle), rise).normalize();
-    branch.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), direction);
-    branch.position.set(
-      direction.x * length * 0.5,
-      direction.y * length * 0.5,
-      height + direction.z * length * 0.5,
-    );
-    object.add(branch);
-    tips.push(
-      new Vector3(direction.x * length, direction.y * length, height + direction.z * length),
-    );
+    object.add(new Mesh(geometry, branchMaterial));
+    tips.push(...clumps);
   }
   const leaves = leavesMesh(random, tips, leafMaterial);
   geometries.push(leaves.geometry);
@@ -379,8 +429,10 @@ export function createShopTree(): ShopTree {
     },
     dispose() {
       for (const geometry of geometries) geometry.dispose();
-      for (const material of [barkMaterial, leafMaterial, groundMaterial]) material.dispose();
-      for (const texture of [bark, leaf, ground]) texture.dispose();
+      for (const material of [barkMaterial, branchMaterial, leafMaterial, groundMaterial]) {
+        material.dispose();
+      }
+      for (const texture of [bark, branchBark, leaf, ground]) texture.dispose();
       leaves.dispose();
     },
   };

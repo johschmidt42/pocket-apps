@@ -33,12 +33,13 @@ export type ShopView = {
 const SPIDER_SIZE = 1.9;
 /** She stands a little in front of the dark hole: the hole shows behind her. */
 const SPIDER_PLACE = { x: 12, y: -22 };
-/** The signs: their size, the "!" over the mechanic, the "?" over Seven. */
+/** The size of the signs. */
 const MARK_SIZE = 104;
-const BANG_Y = 150;
-const QUESTION_Y = 72;
-/** The "?" over Seven shows from his surprise until he flies. */
-const QUESTION = {
+/** The signs stand close to the head, at its top right, a little slanted: as in a comic. */
+const BANG = { x: 58, y: 78, turn: -0.18 };
+const QUESTION = { x: 42, y: 52, turn: -0.18 };
+/** The "?" at Seven shows from his surprise until he flies. */
+const QUESTION_TIME = {
   from: VISIT.surpriseSeconds,
   seconds: VISIT.flight.from - VISIT.surpriseSeconds,
 };
@@ -134,15 +135,18 @@ export function createShopView(): ShopView {
       parts.figure.object.scale.setScalar(SPIDER_SIZE);
       parts.figure.object.position.set(entrance.x + SPIDER_PLACE.x, entrance.y + SPIDER_PLACE.y, 0);
       parts.bang.mesh.visible = waiting;
+      const spiderAt = { x: entrance.x + SPIDER_PLACE.x, y: entrance.y + SPIDER_PLACE.y };
       parts.bang.mesh.position.set(
-        entrance.x + SPIDER_PLACE.x,
-        entrance.y + BANG_Y + Math.sin(time * 5) * 6,
+        spiderAt.x + BANG.x,
+        spiderAt.y + BANG.y + Math.sin(time * 5) * 4,
         280,
       );
+      parts.bang.mesh.rotation.z = BANG.turn;
       const { player } = state;
       parts.question.mesh.visible =
-        waiting && time >= QUESTION.from && time < QUESTION.from + QUESTION.seconds;
-      parts.question.mesh.position.set(player.x, player.y + QUESTION_Y, 400);
+        waiting && time >= QUESTION_TIME.from && time < QUESTION_TIME.from + QUESTION_TIME.seconds;
+      parts.question.mesh.position.set(player.x + QUESTION.x, player.y + QUESTION.y, 400);
+      parts.question.mesh.rotation.z = QUESTION.turn;
     },
     reset() {
       object.visible = false;
