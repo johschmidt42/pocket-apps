@@ -261,6 +261,10 @@ const LASTING = [
   "ambRain",
   "dragonflyWings",
   "mothFlutter",
+  "houseFlyBuzz",
+  "bumblebeeBuzz",
+  "gnatWhine",
+  "stormWind",
 ] as const;
 
 /** The sound of each place: it lasts while the game runs there, under the music. */
@@ -279,9 +283,15 @@ const AMBIENCE: Record<SceneName, SoundName> = {
 };
 
 /** The fliers of the scenery that have a sound: they fly over the ground of their place (see `render/fliers.ts`). */
-const FLIERS: Partial<Record<SceneName, SoundName>> = {
-  pond: "dragonflyWings",
-  night: "mothFlutter",
+const FLIERS: Partial<Record<SceneName, readonly SoundName[]>> = {
+  garden: ["houseFlyBuzz"],
+  pond: ["dragonflyWings"],
+  sunflowers: ["bumblebeeBuzz"],
+  greenhouse: ["bumblebeeBuzz"],
+  cellar: ["houseFlyBuzz"],
+  picnic: ["houseFlyBuzz"],
+  forest: ["gnatWhine", "houseFlyBuzz"],
+  night: ["mothFlutter"],
 };
 
 /** The level of the sound of the place in the pause: quieter, as the music. */
@@ -368,11 +378,13 @@ function levelsOf(state: GameState, screen: Screen, scene: SceneName): Map<Sound
   // In a shower of rain and in the storm of a boss, the sound of the place and of its fliers fades with the clouds,
   // and the sound of the rain comes.
   const weather = weatherOf(state);
-  const fliers = FLIERS[scene];
+  const fliers = FLIERS[scene] ?? [];
   const setAmbience = (level: number) => {
     const clear = 1 - Math.min(weather.clouds, 1);
     levels.set(AMBIENCE[scene], level * clear);
-    if (fliers !== undefined) levels.set(fliers, level * clear);
+    for (const flier of fliers) levels.set(flier, level * clear);
+    // The wind of the storm of a boss blows with its drizzle. A shower of rain has no drizzle: no wind.
+    levels.set("stormWind", level * weather.drizzle);
     levels.set("ambRain", level * weather.rain);
   };
   if (screen === "paused") setAmbience(PAUSED_AMBIENCE);

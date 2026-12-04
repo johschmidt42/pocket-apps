@@ -469,6 +469,22 @@ strong tone at 800 Hz in the other two. `mothFlutter-3` has almost no tone, as a
 | `dragonflyWings-*` | 6.0     | loop  | `loop-dragonflyWings-1` | A few dragonflies hover and dart low over a pond, a dry papery whirring of big wings in short bursts with quiet pauses, continuous |
 | `mothFlutter-*`    | 6.0     | loop  | `loop-mothFlutter-3`    | A few moths flutter around a lamp at night, a soft dusty fluttering of wings with tiny taps against the glass, continuous          |
 
+## Prompts of the new fliers and of the storm (2026-12-04)
+
+The scenery got more fliers: house flies (garden, picnic, cellar, forest), bumblebees (sunflowers, greenhouse), gnats
+(forest) and butterflies (garden, forest, autumn). Real butterflies are silent: they have no sound. The fight with the
+big caterpillar got a storm with rain and thunder, but no wind. The game uses the take nearest to the real wingbeat
+(`f0.py`): a house fly beats its wings about 190 times a second, a bumblebee about 130 times (usual values from the
+literature). The gnats have almost no tone: the take with the clearest whine. The storm uses the steadiest loop (LRA
+2.9). The wind follows the drizzle of the storm; a shower of rain has no drizzle and thus no wind.
+
+| Files             | Seconds | Style    | Game                   | Prompt                                                                                                          |
+| ----------------- | ------- | -------- | ---------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `houseFlyBuzz-*`  | 6.0     | loop     | `loop-houseFlyBuzz-3`  | A few house flies circle and land, a busy humming buzz that comes and goes, continuous (190 Hz)                 |
+| `bumblebeeBuzz-*` | 6.0     | loop     | `loop-bumblebeeBuzz-3` | A fat bumblebee flies from flower to flower, a deep warm humming buzz that comes and goes, continuous (129 Hz)  |
+| `gnatWhine-*`     | 6.0     | loop     | `loop-gnatWhine-2`     | A small cloud of tiny gnats dances in the air, a very soft thin high whine, continuous                          |
+| `stormWind-*`     | 12.0    | ambience | `loop-stormWind-2`     | A stormy wind blows through an old tree, gusts that rise and fall, leaves rustle and branches creak, continuous |
+
 ## The wingbeat of the insects (2026-12-03)
 
 The frequency of the wingbeat is the tone of the buzz of an insect. Values from the research:

@@ -196,6 +196,10 @@ export const SOUND_NAMES = [
   "ambRain",
   "dragonflyWings",
   "mothFlutter",
+  "houseFlyBuzz",
+  "bumblebeeBuzz",
+  "gnatWhine",
+  "stormWind",
   // The menus
   "uiClick",
   "uiChoice",
@@ -841,6 +845,13 @@ export const SOUNDS = {
   // lantern at night. 3 dB under the sound of the place.
   dragonflyWings: place("loop-dragonflyWings-1", 5.4, 0.25), // -45 integrated
   mothFlutter: place("loop-mothFlutter-3", 5.4, 0.25), // -45 integrated
+  // More fliers, each take at the real wingbeat: house flies at about 190 Hz, bumblebees at about 130 Hz. The gnats are
+  // only a soft whine. The butterflies of the scenery have no sound: real butterflies are silent.
+  houseFlyBuzz: place("loop-houseFlyBuzz-3", 5.4, 0.34), // -45 integrated
+  bumblebeeBuzz: place("loop-bumblebeeBuzz-3", 5.4, 0.33), // -45 integrated
+  gnatWhine: place("loop-gnatWhine-2", 5.4, 0.14), // -48 integrated
+  // The wind of the storm in the fight with the big caterpillar, under its rain and its thunder.
+  stormWind: place("loop-stormWind-2", 11.4, 0.58), // -40 integrated
   // The last two details: the wasps that get angry when their nest breaks, and the recoil of a bombardier beetle.
   waspsAngry: oneTake("waspsAngry-2", 0.35, 1.4), // -33
   // The shower of rain: the patter while it rains (three loops of 2.4 s), and the splash of a big raindrop that bursts.

@@ -411,6 +411,39 @@ describe("the sounds of the game", () => {
     expect(levels()).toMatchObject({ musicMenu: 0, musicBoss: 0 });
   });
 
+  it("gives the fliers of a place their sound, and a wind to the storm of the big caterpillar", () => {
+    const { sustain, frame } = setup({ candidates: {}, varied: true });
+    const levels = () =>
+      Object.fromEntries(sustain.mock.calls.map(([sound, level]) => [nameOf(sound), level]));
+    const state = createState();
+    const picture = {
+      events: [],
+      state,
+      screen: "playing",
+      scene: "forest",
+      bossBlast: false,
+      levelUnlocked: false,
+      ended: false,
+    } as const;
+    frame(picture);
+    expect(levels()).toMatchObject({
+      gnatWhine: 1,
+      houseFlyBuzz: 1,
+      bumblebeeBuzz: 0,
+      stormWind: 0,
+    });
+    // In the storm of the big caterpillar, the wind blows with the drizzle of its phase.
+    sustain.mockClear();
+    const boss = createState(1, BOSS_WAVES.bigcaterpillar).enemies.find(
+      (enemy) => enemy.kind === "bigcaterpillar",
+    );
+    expect(boss).toBeDefined();
+    if (boss?.kind === "bigcaterpillar") boss.state = "eating";
+    state.enemies.push(boss!);
+    frame({ ...picture, scene: "sunflowers" });
+    expect(levels()).toMatchObject({ bumblebeeBuzz: 0, gnatWhine: 0, stormWind: 0.6 });
+  });
+
   it("whistles while a chestnut rocket flies", () => {
     const { sustain, frame, state } = setup({ candidates: {}, varied: true });
     state.specials.push({ kind: "rocket" } as Parameters<typeof state.specials.push>[0]);
