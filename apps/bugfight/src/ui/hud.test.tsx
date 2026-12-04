@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { expect, it } from "vitest";
 import type { Hud as HudValues, HudGauge } from "../game/game.ts";
+import { DANDELION, SEED_SHOOTER } from "../content/weapons.ts";
 import { Hud } from "./hud.tsx";
 
 /** The full tank of the gas. */
@@ -26,12 +27,12 @@ const FULL: HudValues = {
 
 /** The drum of the "Kernspucker" with this number of stones. */
 function drumGauge(rounds: number, locked: boolean): HudGauge {
-  return { kind: "magazine", weapon: "seeds", rounds, locked };
+  return { kind: "magazine", weapon: "seeds", rounds, full: SEED_SHOOTER.magazine.rounds, locked };
 }
 
 /** The clock of the "Pusteblume" with this number of seeds. */
 function clockGauge(rounds: number, locked: boolean): HudGauge {
-  return { kind: "magazine", weapon: "dandelion", rounds, locked };
+  return { kind: "magazine", weapon: "dandelion", rounds, full: DANDELION.magazine.rounds, locked };
 }
 
 /** The heat of the lens in percent. */

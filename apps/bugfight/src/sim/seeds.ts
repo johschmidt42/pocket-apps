@@ -2,6 +2,7 @@ import { MUZZLE_Y } from "../content/tuning.ts";
 import { seedsOf, SEED_SHOOTER } from "../content/weapons.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
+import { magazineOf } from "../content/upgrades.ts";
 import { cycleMagazine } from "./magazine.ts";
 import type { GameState } from "./state.ts";
 
@@ -12,7 +13,8 @@ import type { GameState } from "./state.ts";
 export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): void {
   const { player } = state;
   const weapon = SEED_SHOOTER;
-  const result = cycleMagazine(player.gauges.seeds, weapon.magazine, wanted, () => {
+  const spec = magazineOf(weapon.magazine, player.upgrades);
+  const result = cycleMagazine(player.gauges.seeds, spec, wanted, () => {
     const { count, damage, radius } = seedsOf(player.level);
     for (let index = 0; index < count; index++) {
       const x = player.x + (index - (count - 1) / 2) * weapon.gap;

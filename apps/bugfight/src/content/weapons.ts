@@ -334,3 +334,9 @@ export function dandelionOf(level: number): { count: number; damage: number; tur
     turnRate: DANDELION.turnRate * (1 + 0.05 * steps),
   };
 }
+
+/** The magazine of each weapon with a magazine. */
+export const MAGAZINE_SPECS: Record<MagazineWeapon, MagazineSpec> = {
+  seeds: SEED_SHOOTER.magazine,
+  dandelion: DANDELION.magazine,
+};

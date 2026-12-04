@@ -2,6 +2,7 @@ import { CLOCK } from "../content/tuning.ts";
 import { DANDELION, dandelionOf } from "../content/weapons.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
+import { magazineOf } from "../content/upgrades.ts";
 import { cycleMagazine } from "./magazine.ts";
 import { random } from "./random.ts";
 import type { Enemy, Fluff, GameState } from "./state.ts";
@@ -15,7 +16,8 @@ const OUT = 60;
  */
 export function blow(state: GameState, wanted: boolean, events: SimEvent[]): void {
   const { player } = state;
-  const result = cycleMagazine(player.gauges.dandelion, DANDELION.magazine, wanted, (rounds) => {
+  const spec = magazineOf(DANDELION.magazine, player.upgrades);
+  const result = cycleMagazine(player.gauges.dandelion, spec, wanted, (rounds) => {
     const { count, damage, turnRate } = dandelionOf(player.level);
     const blown = Math.min(count, rounds);
     for (let index = 0; index < blown; index++) {

@@ -43,6 +43,7 @@ import {
   DEFAULT_PRIMARY,
   DEFAULT_SPECIAL,
   isMagazineWeapon,
+  MAGAZINE_SPECS,
   PRIMARY_WEAPONS,
   SPECIAL_HIT_STOP_SECONDS,
   SPECIAL_WEAPONS,
@@ -65,6 +66,8 @@ import { random } from "../sim/random.ts";
 import { lessonHint, startLesson, type LessonHint } from "../sim/lesson.ts";
 import { roundProgress, waveBanner, type WaveBanner } from "../sim/round.ts";
 import { refillCharges } from "../sim/specials.ts";
+import { applyUpgrades } from "../sim/upgrades.ts";
+import { magazineOf } from "../content/upgrades.ts";
 import { createState, type Player } from "../sim/state.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { step } from "../sim/step.ts";
@@ -106,13 +109,14 @@ export type Stats = {
 export type HudGauge =
   | { kind: "tank"; percent: number; locked: boolean }
   | { kind: "heat"; percent: number; locked: boolean }
-  | { kind: "magazine"; weapon: MagazineWeapon; rounds: number; locked: boolean };
+  | { kind: "magazine"; weapon: MagazineWeapon; rounds: number; full: number; locked: boolean };
 
 /** The gauge of the weapon that Seven carries. */
-function hudGaugeOf({ weapon, gauges }: Player): HudGauge {
+function hudGaugeOf({ weapon, gauges, upgrades }: Player): HudGauge {
   if (isMagazineWeapon(weapon)) {
     const { rounds, locked } = gauges[weapon];
-    return { kind: "magazine", weapon, rounds, locked };
+    const full = magazineOf(MAGAZINE_SPECS[weapon], upgrades).rounds;
+    return { kind: "magazine", weapon, rounds, full, locked };
   }
   const gauge = gauges[weapon];
   switch (gauge.kind) {
@@ -596,6 +600,8 @@ export function createGame(
     Object.assign(state, stateOfGame(again));
     if (options.spots !== undefined) state.player.spots = options.spots;
     state.player.level = startLevel;
+    // A game of the campaign has the upgrades that the player bought in the workshop.
+    if (mode === "campaign") applyUpgrades(state, progress.upgrades);
     state.player.immortal = immortal;
     view.reset();
     hurt = false;

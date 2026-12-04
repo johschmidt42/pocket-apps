@@ -1,6 +1,7 @@
 import type { CampaignProgress } from "../schema.ts";
 import { waveOfChoices } from "./rounds.ts";
 import { NO_DAMAGE_BONUS } from "./tuning.ts";
+import { NO_UPGRADES } from "./upgrades.ts";
 import type { SceneName } from "./scenes.ts";
 import { BOSS_WAVES, type BossChoice, type EnemyChoice, type Wave } from "./waves.ts";
 import type { PrimaryWeapon, SpecialWeapon } from "./weapons.ts";
@@ -128,7 +129,7 @@ export const CAMPAIGN_WEAPONS: { primary: PrimaryWeapon; special: SpecialWeapon 
 };
 
 /** The progress at the start: no level won, and no pollen. The data file keeps the progress (`schema.ts`). */
-export const NEW_PROGRESS: CampaignProgress = { cleared: [], pollen: 0 };
+export const NEW_PROGRESS: CampaignProgress = { cleared: [], pollen: 0, upgrades: NO_UPGRADES };
 
 /** The progress of a player who won all levels before this level, with no pollen: for tests of a later level. */
 export function progressBefore(id: LevelId): CampaignProgress {
@@ -136,6 +137,7 @@ export function progressBefore(id: LevelId): CampaignProgress {
   return {
     cleared: CAMPAIGN_LEVELS.slice(0, Math.max(index, 0)).map(({ level }) => level.id),
     pollen: 0,
+    upgrades: NO_UPGRADES,
   };
 }
 
@@ -179,7 +181,7 @@ export function progressAfterWin(
   const cleared = progress.cleared.includes(level.id)
     ? progress.cleared
     : [...progress.cleared, level.id];
-  return { cleared, pollen: progress.pollen + pollen + bonusOf(pollen, hurt) };
+  return { ...progress, cleared, pollen: progress.pollen + pollen + bonusOf(pollen, hurt) };
 }
 
 /** True if Seven has only his primary weapon in the level: no gas and no special weapon. */

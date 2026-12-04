@@ -5,7 +5,7 @@ import { schema } from "./schema.ts";
 
 describe("the data file of Bugfight", () => {
   it("is at schema version 3: the data file has the progress of the campaign", () => {
-    expect(currentVersion(schema)).toBe(4);
+    expect(currentVersion(schema)).toBe(5);
   });
 
   it("starts with the default setup and no records", () => {
@@ -13,7 +13,11 @@ describe("the data file of Bugfight", () => {
     expect(schema.validate.parse(initial)).toEqual(initial);
     expect(initial.setup.round).toEqual(DEFAULT_ROUND);
     expect(initial.records).toEqual({ games: 0, wins: 0, bestPollen: 0 });
-    expect(initial.campaign).toEqual({ cleared: [], pollen: 0 });
+    expect(initial.campaign).toEqual({
+      cleared: [],
+      pollen: 0,
+      upgrades: { strength: 0, magazine: 0 },
+    });
   });
 
   it("refuses a round with no wave of enemies, too many waves, or an unknown location", () => {

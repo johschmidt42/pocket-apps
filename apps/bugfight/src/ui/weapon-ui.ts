@@ -4,8 +4,11 @@ import { ClockGauge } from "./clock-gauge.tsx";
 import { DrumGauge } from "./drum-gauge.tsx";
 import { isShotStones, type Texts } from "./texts.ts";
 
-/** The look of a magazine in the cockpit: the rounds in it, and if the empty magazine locks the weapon. */
-export type MagazineLook = (props: { rounds: number; locked: boolean }) => ReactNode;
+/**
+ * The look of a magazine in the cockpit: the rounds in it, the rounds of a full magazine (more with the upgrade of the
+ * workshop), and if the empty magazine locks the weapon.
+ */
+export type MagazineLook = (props: { rounds: number; full: number; locked: boolean }) => ReactNode;
 
 /** The parts of the displays that are different for each weapon. The texts are in `texts.ts`. */
 export type WeaponUi<W extends WeaponName> = {

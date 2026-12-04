@@ -12,6 +12,7 @@ import {
 import { toV2 } from "./migrations/to-v2.ts";
 import { toV3 } from "./migrations/to-v3.ts";
 import { toV4 } from "./migrations/to-v4.ts";
+import { toV5 } from "./migrations/to-v5.ts";
 
 /**
  * The data file of Bugfight (`bugfight/bugfight.json` in the data folder).
@@ -20,7 +21,7 @@ import { toV4 } from "./migrations/to-v4.ts";
  * - `records`: the games, the games that Seven won, and the most pollen in one game.
  * - `campaign`: the progress in the campaign: the ids of the levels that the player won (`LEVEL_IDS` in
  *   `content/campaign.ts`), and the pollen that Seven has. An unknown id does no harm: the game asks only for the ids
- *   of its levels. The upgrades come later with the workshop (see CAMPAIGN.md).
+ *   of its levels, and the steps of the upgrades of the workshop that the player bought (`content/upgrades.ts`).
  * - `sound`: the volume of the music and of the sounds, from 0 to 1, and if the game is muted (the key M).
  */
 const setupSchema = z.object({
@@ -34,7 +35,12 @@ const setupSchema = z.object({
 const count = z.number().int().nonnegative();
 const recordsSchema = z.object({ games: count, wins: count, bestPollen: count });
 
-const campaignSchema = z.object({ cleared: z.array(z.string()), pollen: count });
+const upgradesSchema = z.object({ strength: count, magazine: count });
+const campaignSchema = z.object({
+  cleared: z.array(z.string()),
+  pollen: count,
+  upgrades: upgradesSchema,
+});
 
 const volume = z.number().min(0).max(1);
 const soundSchema = z.object({ music: volume, effects: volume, muted: z.boolean() });
@@ -64,11 +70,11 @@ export const schema = defineDataSchema<BugfightData>({
       sevenColor: DEFAULT_SEVEN_COLOR,
     },
     records: { games: 0, wins: 0, bestPollen: 0 },
-    campaign: { cleared: [], pollen: 0 },
+    campaign: { cleared: [], pollen: 0, upgrades: { strength: 0, magazine: 0 } },
     sound: { music: 1, effects: 1, muted: false },
   }),
   // Append new migrations at the end. Never change old ones.
-  migrations: [toV2, toV3, toV4],
+  migrations: [toV2, toV3, toV4, toV5],
 });
 
 /**

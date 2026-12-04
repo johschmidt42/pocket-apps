@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import { NO_UPGRADES } from "../content/upgrades.ts";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { CAMPAIGN_LEVELS, LEVEL_IDS, type CampaignLevel } from "../content/campaign.ts";
@@ -17,7 +18,7 @@ it("shows the won levels and the next level, the chosen level, and the pollen of
   const onBack = vi.fn();
   render(
     <CampaignScreen
-      progress={{ cleared: ["first-wings"], pollen: 42 }}
+      progress={{ cleared: ["first-wings"], pollen: 42, upgrades: NO_UPGRADES }}
       level={levelOf("toolbox")}
       sevenColor="red"
       onLevel={onLevel}
@@ -54,7 +55,7 @@ it("shows the won levels and the next level, the chosen level, and the pollen of
 it("says that the part is complete after its last level, and has no button that starts a level", () => {
   render(
     <CampaignScreen
-      progress={{ cleared: [...LEVEL_IDS], pollen: 0 }}
+      progress={{ cleared: [...LEVEL_IDS], pollen: 0, upgrades: NO_UPGRADES }}
       level={null}
       sevenColor="yellow"
       onLevel={vi.fn()}
@@ -70,7 +71,7 @@ it("says that the part is complete after its last level, and has no button that 
 it("says that a level is a boss fight", () => {
   render(
     <CampaignScreen
-      progress={{ cleared: ["first-wings", "toolbox", "rain"], pollen: 0 }}
+      progress={{ cleared: ["first-wings", "toolbox", "rain"], pollen: 0, upgrades: NO_UPGRADES }}
       level={levelOf("mini-boss")}
       sevenColor="red"
       onLevel={vi.fn()}

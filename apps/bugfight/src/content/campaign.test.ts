@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { NO_UPGRADES } from "./upgrades.ts";
 import {
   bonusOf,
   CAMPAIGN,
@@ -67,6 +68,7 @@ describe("the campaign", () => {
     expect(progressBefore("mini-boss")).toEqual({
       cleared: ["first-wings", "toolbox", "rain"],
       pollen: 0,
+      upgrades: NO_UPGRADES,
     });
     expect(progressBefore("first-wings")).toEqual(NEW_PROGRESS);
   });
@@ -77,18 +79,23 @@ describe("the campaign", () => {
 
   it("plays the levels in their order: the next level is the first level that the player has not won", () => {
     expect(nextLevel(NEW_PROGRESS)?.id).toBe("first-wings");
-    expect(nextLevel({ cleared: ["first-wings"], pollen: 0 })?.id).toBe("toolbox");
+    expect(nextLevel({ cleared: ["first-wings"], pollen: 0, upgrades: NO_UPGRADES })?.id).toBe(
+      "toolbox",
+    );
     // An unknown id (for example of a level that is gone) does no harm.
-    expect(nextLevel({ cleared: ["old-level", "first-wings"], pollen: 0 })?.id).toBe("toolbox");
-    expect(nextLevel({ cleared: [...LEVEL_IDS], pollen: 0 })).toBeNull();
+    expect(
+      nextLevel({ cleared: ["old-level", "first-wings"], pollen: 0, upgrades: NO_UPGRADES })?.id,
+    ).toBe("toolbox");
+    expect(nextLevel({ cleared: [...LEVEL_IDS], pollen: 0, upgrades: NO_UPGRADES })).toBeNull();
   });
 
   it("opens the levels that the player won, and the next level", () => {
     expect(openLevels(NEW_PROGRESS).map((level) => level.id)).toEqual(["first-wings"]);
-    expect(openLevels({ cleared: ["first-wings"], pollen: 0 }).map((level) => level.id)).toEqual([
-      "first-wings",
-      "toolbox",
-    ]);
+    expect(
+      openLevels({ cleared: ["first-wings"], pollen: 0, upgrades: NO_UPGRADES }).map(
+        (level) => level.id,
+      ),
+    ).toEqual(["first-wings", "toolbox"]);
   });
 
   it("knows the part of each level", () => {
@@ -105,11 +112,12 @@ describe("the campaign", () => {
 
   it("counts a won level one time, and adds its pollen and its bonus", () => {
     const first = progressAfterWin(NEW_PROGRESS, levelOf("first-wings"), 20, false);
-    expect(first).toEqual({ cleared: ["first-wings"], pollen: 30 });
+    expect(first).toEqual({ cleared: ["first-wings"], pollen: 30, upgrades: NO_UPGRADES });
     // The player plays a won level again: it counts one time, and its pollen comes again.
     expect(progressAfterWin(first, levelOf("first-wings"), 10, true)).toEqual({
       cleared: ["first-wings"],
       pollen: 40,
+      upgrades: NO_UPGRADES,
     });
   });
 

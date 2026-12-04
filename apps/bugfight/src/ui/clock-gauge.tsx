@@ -1,27 +1,36 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
-import { DANDELION } from "../content/weapons.ts";
 import { useTexts } from "./texts.ts";
 
-/** One ray of the clock for each seed: a fine hair with a white tuft at its tip. */
-const RAYS = Array.from({ length: DANDELION.magazine.rounds }, (_, index) => {
-  const angle = (index / DANDELION.magazine.rounds) * 2 * Math.PI;
-  const tip = { x: 50 + 30 * Math.sin(angle), y: 44 - 30 * Math.cos(angle) };
-  const base = { x: 50 + 6 * Math.sin(angle), y: 44 - 6 * Math.cos(angle) };
-  return { index, tip, base };
-});
+/** One ray of the clock for each seed of a full clock: a fine hair with a white tuft at its tip. */
+function raysOf(full: number) {
+  return Array.from({ length: full }, (_, index) => {
+    const angle = (index / full) * 2 * Math.PI;
+    const tip = { x: 50 + 30 * Math.sin(angle), y: 44 - 30 * Math.cos(angle) };
+    const base = { x: 50 + 6 * Math.sin(angle), y: 44 - 6 * Math.cos(angle) };
+    return { index, tip, base };
+  });
+}
 
 /**
  * The seeds on the dandelion clock of the "Pusteblume" in a round frame, in the look of the other gauges: the green
  * head on its stalk, and one hair with a white tuft for each seed. A puff takes seeds: the clock gets balder. While
  * the clock is locked after it was empty, the frame is red and pulses, and the clock grows back.
  */
-export function ClockGauge({ rounds, locked }: { rounds: number; locked: boolean }) {
+export function ClockGauge({
+  rounds,
+  full,
+  locked,
+}: {
+  rounds: number;
+  full: number;
+  locked: boolean;
+}) {
   const texts = useTexts();
   return (
     <svg
       viewBox="0 0 100 100"
       role="img"
-      aria-label={texts.clockSeeds(rounds, DANDELION.magazine.rounds)}
+      aria-label={texts.clockSeeds(rounds, full)}
       className={cn("size-[5.4cqw] shrink-0", locked && "animate-pulse")}
     >
       <circle
@@ -33,7 +42,7 @@ export function ClockGauge({ rounds, locked }: { rounds: number; locked: boolean
         strokeWidth="5"
       />
       <path d="M50 50 Q47 70 50 92" stroke="#6ea83a" strokeWidth="3.5" fill="none" />
-      {RAYS.map(({ index, tip, base }) => {
+      {raysOf(full).map(({ index, tip, base }) => {
         const there = index < rounds;
         return (
           <g key={index} opacity={there ? 1 : 0.18}>

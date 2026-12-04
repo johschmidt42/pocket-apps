@@ -30,7 +30,7 @@ function WeaponGauge({ gauge }: { gauge: HudGauge }) {
       return <HeatGauge heat={gauge.percent} locked={gauge.locked} />;
     case "magazine": {
       const Look = WEAPON_UI[gauge.weapon].magazineLook;
-      return <Look rounds={gauge.rounds} locked={gauge.locked} />;
+      return <Look rounds={gauge.rounds} full={gauge.full} locked={gauge.locked} />;
     }
     case "tank":
       return <PressureGauge pressure={gauge.percent} locked={gauge.locked} />;

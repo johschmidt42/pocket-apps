@@ -1,4 +1,5 @@
 import userEvent from "@testing-library/user-event";
+import { NO_UPGRADES } from "../content/upgrades.ts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SceneName } from "../content/scenes.ts";
 import type { Part } from "../models/model.ts";
@@ -824,6 +825,7 @@ describe("the campaign", () => {
     expect(game.info().progress).toEqual({
       cleared: ["first-wings"],
       pollen: score + Math.round(score / 2),
+      upgrades: NO_UPGRADES,
     });
     game.toMap();
     expect(game.info().screen).toBe("campaign");
@@ -832,7 +834,7 @@ describe("the campaign", () => {
   }, 30000);
 
   it("starts at the next level of the saved progress, and lets the player choose only the open levels", () => {
-    const { game } = setup({}, { cleared: ["first-wings"], pollen: 30 });
+    const { game } = setup({}, { cleared: ["first-wings"], pollen: 30, upgrades: NO_UPGRADES });
     game.openCampaign();
     expect(game.info().level?.id).toBe("toolbox");
     expect(game.info().progress.pollen).toBe(30);
@@ -855,7 +857,10 @@ describe("the campaign", () => {
   });
 
   it("shows no bar of the way to the goal in a boss fight, also while the boss comes in", async () => {
-    const { game, state } = setup({}, { cleared: ["first-wings", "toolbox", "rain"], pollen: 0 });
+    const { game, state } = setup(
+      {},
+      { cleared: ["first-wings", "toolbox", "rain"], pollen: 0, upgrades: NO_UPGRADES },
+    );
     game.openCampaign();
     expect(game.info().level?.id).toBe("mini-boss");
     game.start();
@@ -865,7 +870,11 @@ describe("the campaign", () => {
   });
 
   it("starts the campaign at the level of the address option: the levels before it count as won", () => {
-    const { game } = setup(readOptions("?campaign=mini-boss"), { cleared: [], pollen: 50 });
+    const { game } = setup(readOptions("?campaign=mini-boss"), {
+      cleared: [],
+      pollen: 50,
+      upgrades: NO_UPGRADES,
+    });
     game.openCampaign();
     expect(game.info().level?.id).toBe("mini-boss");
     expect(game.info().progress.cleared).toEqual(["first-wings", "toolbox", "rain"]);
@@ -875,7 +884,11 @@ describe("the campaign", () => {
   it("shows no level after the last level: start does nothing", () => {
     const { game } = setup(
       {},
-      { cleared: ["first-wings", "toolbox", "rain", "mini-boss"], pollen: 0 },
+      {
+        cleared: ["first-wings", "toolbox", "rain", "mini-boss"],
+        pollen: 0,
+        upgrades: NO_UPGRADES,
+      },
     );
     game.openCampaign();
     expect(game.info().level).toBeNull();
@@ -886,7 +899,7 @@ describe("the campaign", () => {
   it("after a lost level, plays the same level again, or goes to the map; the progress stays", async () => {
     const { game, state } = setup(
       { spots: 1 },
-      { cleared: ["first-wings", "toolbox", "rain"], pollen: 12 },
+      { cleared: ["first-wings", "toolbox", "rain"], pollen: 12, upgrades: NO_UPGRADES },
     );
     // Seven waits at the bottom and does not shoot: the mini boss hits him soon.
     game.setTimeFactor(30);
@@ -902,6 +915,7 @@ describe("the campaign", () => {
     expect(game.info().progress).toEqual({
       cleared: ["first-wings", "toolbox", "rain"],
       pollen: 12,
+      upgrades: NO_UPGRADES,
     });
     game.again();
     expect(game.info().screen).toBe("playing");

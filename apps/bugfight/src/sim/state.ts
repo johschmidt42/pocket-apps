@@ -12,6 +12,7 @@ import {
   type SpecialWeapon,
   type WeaponName,
 } from "../content/weapons.ts";
+import { NO_UPGRADES, type Upgrades } from "../content/upgrades.ts";
 import { FIRST_WAVE, type Wave } from "../content/waves.ts";
 import { createEnemies } from "./enemies.ts";
 import type { Countdown, RowAttack } from "./enemy-helpers.ts";
@@ -63,7 +64,7 @@ type GaugeOfKind = { tank: Tank; magazine: Magazine; heat: Heat };
 export type Gauges = { [W in WeaponName]: GaugeOfKind[(typeof GAUGE_KINDS)[W]] };
 
 /** A full magazine. */
-function fullMagazine(spec: MagazineSpec): Magazine {
+export function fullMagazine(spec: MagazineSpec): Magazine {
   return { kind: "magazine", rounds: spec.rounds, locked: false, waitTicks: 0, idleTicks: 0 };
 }
 
@@ -77,6 +78,8 @@ export type Player = {
   safeTicks: number;
   /** Debug: nothing can hurt Seven. */
   immortal: boolean;
+  /** The upgrades of the workshop that the player bought (`content/upgrades.ts`). None in the free play. */
+  upgrades: Upgrades;
   /** The level of the fire power, from 1 to `MAX_LEVEL`. */
   level: number;
   /** The weapon that Seven carries: his primary weapon or the gas. */
@@ -1293,6 +1296,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       stink: 0,
       special: DEFAULT_SPECIAL,
       onlyPrimary: false,
+      upgrades: { ...NO_UPGRADES },
       charges: SPECIAL.charges,
       specialTicks: 0,
     },
