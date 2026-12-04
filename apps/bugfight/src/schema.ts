@@ -9,6 +9,7 @@ import {
   PRIMARY_WEAPONS,
   SPECIAL_WEAPONS,
 } from "./content/weapons.ts";
+import { NO_UPGRADES, upgradesSchema } from "./content/upgrades.ts";
 import { toV2 } from "./migrations/to-v2.ts";
 import { toV3 } from "./migrations/to-v3.ts";
 import { toV4 } from "./migrations/to-v4.ts";
@@ -35,7 +36,6 @@ const setupSchema = z.object({
 const count = z.number().int().nonnegative();
 const recordsSchema = z.object({ games: count, wins: count, bestPollen: count });
 
-const upgradesSchema = z.object({ strength: count, magazine: count });
 const campaignSchema = z.object({
   cleared: z.array(z.string()),
   pollen: count,
@@ -70,7 +70,7 @@ export const schema = defineDataSchema<BugfightData>({
       sevenColor: DEFAULT_SEVEN_COLOR,
     },
     records: { games: 0, wins: 0, bestPollen: 0 },
-    campaign: { cleared: [], pollen: 0, upgrades: { strength: 0, magazine: 0 } },
+    campaign: { cleared: [], pollen: 0, upgrades: NO_UPGRADES },
     sound: { music: 1, effects: 1, muted: false },
   }),
   // Append new migrations at the end. Never change old ones.

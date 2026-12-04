@@ -1,6 +1,6 @@
 import { MAX_LEVEL } from "../content/tuning.ts";
 import { magazineOf, type Upgrades } from "../content/upgrades.ts";
-import { DANDELION, SEED_SHOOTER } from "../content/weapons.ts";
+import { MAGAZINE_SPECS, MAGAZINE_WEAPONS } from "../content/weapons.ts";
 import { fullMagazine, type GameState } from "./state.ts";
 
 /**
@@ -11,6 +11,7 @@ export function applyUpgrades(state: GameState, upgrades: Upgrades): void {
   const { player } = state;
   player.upgrades = upgrades;
   player.level = Math.min(player.level + upgrades.strength, MAX_LEVEL);
-  player.gauges.seeds = fullMagazine(magazineOf(SEED_SHOOTER.magazine, upgrades));
-  player.gauges.dandelion = fullMagazine(magazineOf(DANDELION.magazine, upgrades));
+  for (const weapon of MAGAZINE_WEAPONS) {
+    player.gauges[weapon] = fullMagazine(magazineOf(MAGAZINE_SPECS[weapon], upgrades));
+  }
 }

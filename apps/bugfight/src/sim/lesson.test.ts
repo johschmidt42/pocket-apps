@@ -180,4 +180,15 @@ describe("the step visit of the workshop", () => {
     // The mechanic stays at her shop.
     expect(state.lesson?.shop).toEqual({ x: -430, y: 150 });
   });
+
+  test("the bot flies to the shop: the level is won", () => {
+    const state = createState(1, {});
+    startLesson(state, [{ kind: "visit", x: -430, y: 150 }]);
+    const bot = createBot();
+    runUntil(state, () => {
+      step(state, bot(state));
+      return state.over === "won";
+    });
+    expect(state.over).toBe("won");
+  });
 });

@@ -4,7 +4,7 @@ import { DEFAULT_ROUND } from "./content/rounds.ts";
 import { schema } from "./schema.ts";
 
 describe("the data file of Bugfight", () => {
-  it("is at schema version 3: the data file has the progress of the campaign", () => {
+  it("is at schema version 5: the data file has the upgrades of the workshop", () => {
     expect(currentVersion(schema)).toBe(5);
   });
 

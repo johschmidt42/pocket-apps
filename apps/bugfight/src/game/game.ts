@@ -68,7 +68,7 @@ import { lessonHint, startLesson, type LessonHint } from "../sim/lesson.ts";
 import { roundProgress, waveBanner, type WaveBanner } from "../sim/round.ts";
 import { refillCharges } from "../sim/specials.ts";
 import { applyUpgrades } from "../sim/upgrades.ts";
-import { magazineOf, priceOf, type UpgradeName } from "../content/upgrades.ts";
+import { canBuy, magazineOf, priceOf, type UpgradeName } from "../content/upgrades.ts";
 import { createState, type Player } from "../sim/state.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { step } from "../sim/step.ts";
@@ -644,9 +644,12 @@ export function createGame(
   const recordWin = () => {
     if (mode !== "campaign" || level === null) return;
     result = { pollen: state.score, dropped: state.dropped, bonus: bonusOf(state.score, hurt) };
+    winLevel(level, state.score, hurt);
+  };
+  /** The level counts as won, with its pollen. A new level opens on the map: the sound plays when the map shows it. */
+  const winLevel = (won: CampaignLevel, pollen: number, damaged: boolean) => {
     const opened = openLevels(progress).length;
-    progress = progressAfterWin(progress, level, state.score, hurt);
-    // A new level opens on the map: the sound plays when the map shows it.
+    progress = progressAfterWin(progress, won, pollen, damaged);
     if (openLevels(progress).length > opened) unlockPending = true;
   };
   /** The enemies that the setup shows at its sides: the enemies of the shown wave, or the boss. */
@@ -843,7 +846,7 @@ export function createGame(
     buyUpgrade(name) {
       if (screen !== "workshop") return;
       const price = priceOf(name, progress.upgrades);
-      if (price === null || price > progress.pollen) return;
+      if (price === null || !canBuy(name, progress.upgrades, progress.pollen)) return;
       progress = {
         ...progress,
         pollen: progress.pollen - price,
@@ -854,9 +857,7 @@ export function createGame(
     leaveWorkshop() {
       if (screen !== "workshop" || level === null) return;
       // The workshop counts as won: the next level opens on the map.
-      const opened = openLevels(progress).length;
-      progress = progressAfterWin(progress, level, 0, false);
-      if (openLevels(progress).length > opened) unlockPending = true;
+      winLevel(level, 0, false);
       level = nextLevel(progress) ?? level;
       showLevel();
       change("map");

@@ -1,7 +1,7 @@
 import { Button } from "@pocket-apps/ui/components/button";
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { Check } from "lucide-react";
-import { priceOf, type UpgradeName } from "../content/upgrades.ts";
+import { canBuy, priceOf, type UpgradeName } from "../content/upgrades.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { ActionButton } from "./action-button.tsx";
 import { ACTION_FONT } from "./action-font.ts";
@@ -31,10 +31,7 @@ export function WorkshopScreen({
   const texts = useTexts();
   const play = useUiSound();
   const bought = offers.some((name) => progress.upgrades[name] > 0);
-  const affordable = offers.some((name) => {
-    const price = priceOf(name, progress.upgrades);
-    return price !== null && price <= progress.pollen;
-  });
+  const affordable = offers.some((name) => canBuy(name, progress.upgrades, progress.pollen));
   return (
     <ScreenFrame title={texts.workshopTitle} dim>
       <p className={cn(LINE, "max-w-[60cqw] text-[1.6cqw]")}>{texts.workshopGreeting}</p>

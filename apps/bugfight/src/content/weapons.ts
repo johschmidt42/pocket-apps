@@ -340,3 +340,6 @@ export const MAGAZINE_SPECS: Record<MagazineWeapon, MagazineSpec> = {
   seeds: SEED_SHOOTER.magazine,
   dandelion: DANDELION.magazine,
 };
+
+/** The weapons with a magazine. */
+export const MAGAZINE_WEAPONS = ["seeds", "dandelion"] as const satisfies readonly MagazineWeapon[];

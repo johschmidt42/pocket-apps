@@ -261,7 +261,7 @@ The workshop also unlocks new weapons.
   - unlocks weapons
   - changes the primary weapon and the special weapon
 - **No extra lives for sale.** Seven has 7 spots, and they are his 7 lives. The name of the hero depends on it.
-- Prices and the number of upgrade steps are open, but for the first workshop.
+- Prices and the number of upgrade steps are open. Only the first workshop has them (see below).
 
 ### The first workshop (built in version 46.0)
 
@@ -269,7 +269,8 @@ The level "Workshop" ("Werkstatt") of the tutorial, before the mini boss (`{ kin
 
 - **In the garden:** no enemies. The mechanic stands at her shop, at the top left, with a sign (a board on a post with her mark: a needle with a teal thread and a gear). A "!" bobs over her head, and she waves to Seven. A moment after the start, Seven notices her: a "?" shows over his head for about 2 seconds. The hint says "The spider calls you: fly to her". The picture is `src/render/shop-view.ts`; the step "visit" of the lesson (`src/sim/lesson.ts`) waits until Seven is at her shop.
 - **The workshop opens** half a second after he is there, with no cheer and no fanfare (the screen "workshop", `src/ui/workshop-screen.tsx`). For now it is a plain menu; later a painted picture lies behind it. The mechanic greets Seven, the screen shows his pollen and the two upgrades, and a hint asks: "Buy an upgrade". With too few pollen for each of them, the hint says so. "Continue" goes back to the map: the workshop counts as won. The music is the calm music of the map.
-- **The upgrades** (`src/content/upgrades.ts`), one step of each, 20 pollen each: **strength** (the fire power starts one level higher) and **a bigger drum** (25 % more stones; it fills in the same time per stone; the drum in the cockpit has more chambers). The bot collects 24 to 35 grains of pollen in the three levels before the workshop: each player can buy one, a good player both.
+- **The upgrades** (`src/content/upgrades.ts`), one step of each, 20 pollen each: **strength** (the fire power starts one level higher) and **a bigger magazine** (the primary weapon holds 25 % more shots: more stones in the drum, more seeds on the clock of the "Pusteblume"; it fills in the same time per shot; the drum in the cockpit has more chambers). The bot collects 24 to 35 grains of pollen in the three levels before the workshop: each player can buy one. A player who collects more, or gets the bonus for no damage, can buy both.
+- **The bot** flies to the shop in the step "visit": with `?bot`, the workshop opens too.
 - **The upgrades last** for the whole campaign: each game of the campaign starts with them. The free play has none.
 
 ## The mentor

@@ -748,11 +748,11 @@ const ENGLISH = {
   /** An upgrade of the workshop: its name and what it does. */
   upgradeNames: {
     strength: "Strength",
-    magazine: "Bigger drum",
+    magazine: "Bigger magazine",
   } satisfies Record<UpgradeName, string>,
   upgradeTexts: {
     strength: "Your fire power starts one level higher.",
-    magazine: "Your drum holds 25 % more stones.",
+    magazine: "Your primary weapon holds 25 % more shots.",
   } satisfies Record<UpgradeName, string>,
   /** The price of an upgrade, the button that buys it, and the mark of an upgrade that the player has. */
   upgradePrice: (pollen: number) => `${String(pollen)} pollen`,
@@ -1526,10 +1526,10 @@ const GERMAN: Texts = {
   workshopHint: "Kauf ein Upgrade",
   workshopPoor: "Du hast zu wenig Pollen. Sammle mehr in den Leveln.",
   workshopDone: "Weiter",
-  upgradeNames: { strength: "Stärke", magazine: "Größere Trommel" },
+  upgradeNames: { strength: "Stärke", magazine: "Größeres Magazin" },
   upgradeTexts: {
     strength: "Deine Feuerkraft startet eine Stufe höher.",
-    magazine: "Deine Trommel fasst 25 % mehr Steine.",
+    magazine: "Deine Hauptwaffe fasst 25 % mehr Schuss.",
   },
   upgradePrice: (pollen) => `${String(pollen)} Pollen`,
   buyUpgrade: "Kaufen",
