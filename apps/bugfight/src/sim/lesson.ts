@@ -31,7 +31,7 @@ export const VISIT = {
   surpriseSeconds: 2.4,
   turn: { from: 3.1, seconds: 0.6 },
   flight: { from: 3.8, seconds: 1.8, swing: 60 },
-  spot: { x: -125, y: -45 },
+  spot: { x: -122, y: -82 },
 };
 
 /** The place of Seven at the start of the scene: the start of each game. */

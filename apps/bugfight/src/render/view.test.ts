@@ -365,7 +365,7 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
-  it("shows the shop at the foot of a tall tree: the mechanic waves in its entrance, Seven shows a ?", () => {
+  it("shows the shop on a tall tree: the mechanic waves in its entrance on a deck, Seven shows a ?", () => {
     const { view, scene } = createView();
     const shop = scene.getObjectByName("shop")!;
     const state = createState();
@@ -381,6 +381,8 @@ describe("the picture of the game", () => {
     expect(shop.visible).toBe(true);
     const [tree, spider, bang, question] = shop.children;
     expect(tree!.name).toBe("shop-tree");
+    // The front of the shop: the deck, its mark for Seven, the entrance and the sign.
+    expect(tree!.getObjectByName("shop-front")!.children).toHaveLength(4);
     // The foot of the tree comes with the ground: far away at first.
     const far = spider!.position.y;
     expect(far).toBeGreaterThan(120 + 300);
@@ -393,8 +395,10 @@ describe("the picture of the game", () => {
     expect(question!.position.x).toBeGreaterThan(state.player.x);
     for (let index = 0; index < 20; index++) frame();
     expect(question!.visible).toBe(false);
-    // The flight stopped: the entrance is at its place.
-    expect(spider!.position.y).toBeCloseTo(120 - 22, 0);
+    // The flight stopped: the mechanic stands at the shop. On her deck, high on the tree, she looks larger.
+    expect(spider!.position.x).toBeCloseTo(410, 6);
+    expect(spider!.position.y).toBeCloseTo(120, 6);
+    expect(spider!.scale.x).toBeGreaterThan(1.3);
     // Seven is at her shop: the "!" goes.
     state.lesson!.step = 1;
     frame();

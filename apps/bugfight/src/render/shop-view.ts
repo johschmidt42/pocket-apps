@@ -31,10 +31,8 @@ export type ShopView = {
   dispose: () => void;
 };
 
-/** The spider is this many times the size of her figure in the gallery. */
-const SPIDER_SIZE = 1.9;
-/** She stands a little in front of the dark hole: the hole shows behind her. */
-const SPIDER_PLACE = { x: 12, y: -22 };
+/** The spider is this many times the size of her figure in the gallery, on the ground (on her deck she looks larger). */
+const SPIDER_SIZE = 1.3;
 /** The size of the signs. */
 const MARK_SIZE = 104;
 /** The signs stand close to the head, at its top right, a little slanted: as in a comic. */
@@ -126,8 +124,7 @@ export function createShopView(): ShopView {
       object.visible = true;
       time += seconds;
       // The shop lies on the ground: it comes with the ground, as far as the flight still goes.
-      const entrance = { x: place.x, y: place.y + approachLeft(state.tick * TICK_SECONDS) };
-      parts.tree.place(entrance.x, entrance.y);
+      const spiderAt = parts.tree.place(place, approachLeft(state.tick * TICK_SECONDS));
       parts.tree.haze.copy(haze);
       // She waves in the entrance while Seven comes to her (the step "visit"); then she waits.
       const step = state.lesson?.steps[state.lesson.step];
@@ -135,10 +132,9 @@ export function createShopView(): ShopView {
       if (waiting && parts.figure.motion() !== "wave") parts.figure.play("wave");
       if (!waiting && parts.figure.motion() === "wave") parts.figure.play("idle");
       parts.figure.update(seconds, { lean: [0, 0], look: [0, 0], spots: 0 });
-      parts.figure.object.scale.setScalar(SPIDER_SIZE);
-      parts.figure.object.position.set(entrance.x + SPIDER_PLACE.x, entrance.y + SPIDER_PLACE.y, 0);
+      parts.figure.object.scale.setScalar(SPIDER_SIZE * spiderAt.scale);
+      parts.figure.object.position.set(spiderAt.x, spiderAt.y, 0);
       parts.bang.mesh.visible = waiting;
-      const spiderAt = { x: entrance.x + SPIDER_PLACE.x, y: entrance.y + SPIDER_PLACE.y };
       parts.bang.mesh.position.set(
         spiderAt.x + BANG.x,
         spiderAt.y + BANG.y + Math.sin(time * 5) * 4,

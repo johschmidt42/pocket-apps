@@ -1,6 +1,6 @@
 import {
   type BufferGeometry,
-  CanvasTexture,
+  type CanvasTexture,
   CatmullRomCurve3,
   Color,
   DoubleSide,
@@ -14,69 +14,53 @@ import {
   PlaneGeometry,
   Quaternion,
   RepeatWrapping,
-  SRGBColorSpace,
   TubeGeometry,
   Vector2,
   Vector3,
-  type Material,
 } from "three";
-import { FIELD } from "../sim/field.ts";
 import { VISIT } from "../sim/lesson.ts";
-import { HAZE_GLSL, SCENE_SCALE } from "./background.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
-import { context2d } from "./paint-canvas.ts";
-import { LAYER } from "./stage.ts";
+import { createShopFront, DECK, spiderOnDeck } from "./shop-front.ts";
+import {
+  canvasTexture,
+  drawnInFront,
+  GROUND_Z,
+  liftScale,
+  withPerspective,
+} from "./tree-perspective.ts";
 
 /**
- * The tall tree of the shop of the mechanic (the user's choice of the prototype of 2026-12-04: a 3D tree with a
- * perspective). The camera looks down on the garden. A tall thing is nearer to the camera at its top: it looks larger
- * there and leans away from the middle of the view, more and more as we fly to it (as the houses of GTA 2). A shader
- * gives each point of the tree this view (`withPerspective()`): a camera that looks straight down from the height
- * `CAMERA_HEIGHT`. At the height 0 it is the flat view of the painted lawn, so the foot of the tree lies exactly on it.
+ * The tall tree of the shop of the mechanic, in 3D with the perspective of `tree-perspective.ts`:
  * - The trunk: a body of revolution with a wide foot and painted bark. Its top leaves the field.
+ * - Roots: they grow out of the foot of the trunk and go down into the ground, where their painted part goes on.
  * - Branches with clumps of painted leaves, high up: they leave the field at the top right.
- * - The ground: its roots, its soft shadow to the bottom right, and the entrance of the shop between two roots at the
- *   edge of its foot: a dark hole under the trunk. The mechanic stands in it.
+ * - The front of the shop on the trunk (`shop-front.ts`): an entrance, a deck and a sign.
+ * - The ground: the painted roots and the soft shadow to the bottom right.
  */
 export type ShopTree = {
   object: Group;
-  /** Puts the tree with the entrance of the shop at this place of the ground (field units). */
-  place: (x: number, y: number) => void;
+  /**
+   * Puts the tree so that the mechanic stands at `shop` (in the view) at the end of the flight. `left` is the way of
+   * the ground that is still to come: the tree comes with the ground. Returns the place of the mechanic in the view
+   * now, and how many times larger she looks there than on the ground.
+   */
+  place: (shop: { x: number; y: number }, left: number) => { x: number; y: number; scale: number };
   /** The color of the haze of the scene. Set it: the lower part of the tree gets the haze of the ground. */
   haze: Color;
   dispose: () => void;
 };
 
-/** The height of the camera over the ground, in field units: a lower camera gives a stronger perspective. */
-export const CAMERA_HEIGHT = 1800;
-
-/**
- * The ground of the scene lies under a dark haze (see `background.ts`). The tree is in front of the haze, so it gets
- * the haze itself: its foot exactly as the ground around it, less and less up to this height. Thus the foot has no
- * edge to the ground, and the top is clear, near to the camera.
- */
-const HAZE_HEIGHT = 700;
-
-/**
- * The roots are painted on the ground, and they start under the trunk. The foot of the trunk gets clear to the ground
- * over this height: the roots grow out of it, with no hard edge.
- */
-const FOOT_FADE = 150;
-
-/** The depth of the ground of the tree: on the lawn, under the plants. Its higher parts are nearer. */
-const GROUND_Z = LAYER.treeRoots;
-
-/**
- * The depth of the foot of the trunk: in front of the haze, the dust and the blurred leaves of the scene (the scene is
- * 1.05 times its size, its dust at -210). Its top (1500 high) is at -10, behind the figures (at 0).
- */
-const FRONT_Z = -190;
+/** The foot of the trunk and the ends of the roots get clear to the ground over this height: they have no hard edge. */
+const FOOT_FADE = 40;
 
 /** The trunk: its radius at its foot (without the flare), at its top, its height, and the flare at its foot. */
 const TRUNK = { foot: 140, top: 100, height: 1500, flare: 1.22, flareHeight: 240 };
 
-/** The entrance of the shop, from the middle of the trunk: at the edge of its foot, to the front left. */
-const ENTRANCE = { x: -228, y: -78 };
+/**
+ * The roots: their directions (radians, 0 is to the right). Each grows out of the flare of the trunk and goes down into
+ * the ground, where its painted part goes on. None goes out under the deck of the shop.
+ */
+const ROOTS = [0.35, 1.15, 1.95, 2.55, -2.3, -1.55, -0.85, -0.2];
 
 /** The branches: their height, their direction (radians, 0 is to the right), their rise and their length. */
 const BRANCHES: [number, number, number, number][] = [
@@ -94,87 +78,6 @@ const GROUND_SIZE = 1400;
 
 /** The seed of the pictures of the tree: it looks the same each time. */
 const SEED = 71;
-
-/** Makes a material draw with the perspective: the height of a point is its z over the ground of the tree. */
-function withPerspective<M extends Material>(material: M, haze: Color, footFade = 0): M {
-  material.onBeforeCompile = (shader) => {
-    shader.uniforms.uHeight = { value: CAMERA_HEIGHT };
-    shader.uniforms.uGround = { value: GROUND_Z };
-    shader.uniforms.uFront = { value: FRONT_Z };
-    shader.uniforms.uScene = {
-      value: new Vector2(FIELD.width, FIELD.height).multiplyScalar(SCENE_SCALE),
-    };
-    shader.uniforms.uHazeColor = { value: haze };
-    shader.uniforms.uHazeHeight = { value: HAZE_HEIGHT };
-    shader.uniforms.uFootFade = { value: footFade };
-    shader.vertexShader = shader.vertexShader
-      .replace(
-        "#include <common>",
-        `#include <common>
-        uniform float uHeight;
-        uniform float uGround;
-        uniform float uFront;
-        uniform vec2 uScene;
-        varying float vLift;
-        varying vec2 vSceneUv;`,
-      )
-      .replace(
-        "#include <project_vertex>",
-        `vec4 localPoint = vec4( transformed, 1.0 );
-        #ifdef USE_INSTANCING
-          localPoint = instanceMatrix * localPoint;
-        #endif
-        vec4 worldPoint = modelMatrix * localPoint;
-        float lift = worldPoint.z - uGround;
-        float k = uHeight / max( uHeight - lift, 1.0 );
-        worldPoint.xy *= k;
-        vLift = lift;
-        vSceneUv = worldPoint.xy / uScene + 0.5;
-        // The tree rises to the camera: it is in front of the haze and the blurred leaves of the scene (else the
-        // haze covers its lower part, with an edge where it crosses the haze), and behind the figures.
-        worldPoint.z = uFront + lift * 0.12;
-        vec4 mvPosition = viewMatrix * worldPoint;
-        gl_Position = projectionMatrix * mvPosition;`,
-      );
-    shader.fragmentShader = shader.fragmentShader
-      .replace(
-        "#include <common>",
-        `#include <common>
-        uniform vec3 uHazeColor;
-        uniform float uHazeHeight;
-        uniform float uFootFade;
-        varying float vLift;
-        varying vec2 vSceneUv;
-        ${HAZE_GLSL}`,
-      )
-      .replace(
-        "#include <dithering_fragment>",
-        `#include <dithering_fragment>
-        // The same haze as the ground at this place of the picture, less and less with the height.
-        float hazeAmount = hazeOf(vSceneUv) * (1.0 - smoothstep(0.0, uHazeHeight, vLift));
-        vec3 hazeLight = linearToOutputTexel(vec4(uHazeColor * hazeAmount, 1.0)).rgb;
-        gl_FragColor.rgb = gl_FragColor.rgb * (1.0 - hazeAmount) + hazeLight;
-        if (uFootFade > 0.0) gl_FragColor.a *= smoothstep(0.0, uFootFade, vLift);`,
-      );
-  };
-  material.customProgramCacheKey = () => "bugfight-shop-tree";
-  return material;
-}
-
-/** A canvas, `width` x `height` pixels, and its texture. */
-function canvasTexture(
-  width: number,
-  height: number,
-  paint: (context: CanvasRenderingContext2D) => void,
-): CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  paint(context2d(canvas));
-  const texture = new CanvasTexture(canvas);
-  texture.colorSpace = SRGBColorSpace;
-  return texture;
-}
 
 /** The bark: long, wavy furrows on brown wood, lighter ridges between them, and some gray green lichen. */
 function barkTexture(random: () => number): CanvasTexture {
@@ -289,7 +192,7 @@ function paintRoot(
 
 /**
  * The ground of the tree, seen from above (`GROUND_SIZE` field units, the middle of the trunk in the middle, y down):
- * the soft shadow of the trunk and the crown to the bottom right, the roots, and the entrance of the shop.
+ * the soft shadow of the trunk and the crown to the bottom right, and the roots.
  */
 function groundTexture(random: () => number): CanvasTexture {
   const pixels = 1024;
@@ -304,35 +207,12 @@ function groundTexture(random: () => number): CanvasTexture {
     context.ellipse(80, 90, 560, 420, 0.5, 0, Math.PI * 2);
     context.fill();
     const flare = TRUNK.foot * TRUNK.flare;
-    // The roots start under the flare of the trunk. The entrance lies between the two roots at the front left.
-    const angles = [2.2, 2.95, 3.5, 4.3, 5.1, 0.25, 1.1, 1.65];
-    for (const angle of angles) {
-      const from = { x: Math.cos(angle) * flare * 0.5, y: Math.sin(angle) * flare * 0.5 };
-      paintRoot(context, from, angle, 240 + random() * 160, 80 + random() * 20);
+    // The painted roots go on where the roots of the trunk go into the ground (y down: the angles turn the other way).
+    for (const root of ROOTS) {
+      const angle = -root;
+      const from = { x: Math.cos(angle) * flare * 0.9, y: Math.sin(angle) * flare * 0.9 };
+      paintRoot(context, from, angle, 260 + random() * 160, 64 + random() * 14);
     }
-    // The entrance: a dark hole under the foot of the trunk (y down: the front is +y).
-    const entrance = { x: ENTRANCE.x, y: -ENTRANCE.y };
-    const hole = context.createRadialGradient(
-      entrance.x + 20,
-      entrance.y - 10,
-      6,
-      entrance.x,
-      entrance.y,
-      90,
-    );
-    hole.addColorStop(0, "#030201");
-    hole.addColorStop(0.6, "#0f0905");
-    hole.addColorStop(1, "rgba(15, 9, 5, 0)");
-    context.fillStyle = hole;
-    context.beginPath();
-    context.ellipse(entrance.x, entrance.y, 92, 70, -0.35, 0, Math.PI * 2);
-    context.fill();
-    // Its lip of earth and bark at the front, lit from the top left.
-    context.strokeStyle = "#7d6146";
-    context.lineWidth = 8;
-    context.beginPath();
-    context.ellipse(entrance.x, entrance.y, 80, 60, -0.35, Math.PI * 0.15, Math.PI * 0.95);
-    context.stroke();
   });
 }
 
@@ -342,9 +222,7 @@ function trunkGeometry(): LatheGeometry {
   const steps = 24;
   for (let step = 0; step <= steps; step++) {
     const h = (step / steps) * TRUNK.height;
-    const flare = Math.max(1 - h / TRUNK.flareHeight, 0) ** 2 * (TRUNK.flare - 1) * TRUNK.foot;
-    const radius = TRUNK.foot + (TRUNK.top - TRUNK.foot) * (h / TRUNK.height) + flare;
-    profile.push(new Vector2(radius, h));
+    profile.push(new Vector2(trunkRadius(h), h));
   }
   const geometry = new LatheGeometry(profile, 40);
   // The lathe turns around y: the tree stands along z, the axis to the camera.
@@ -375,6 +253,16 @@ function branchGeometry(
     point(0.6, rise * length * 0.5).sub(side),
     tip,
   ]);
+  const geometry = taperedTube(curve, (part) => {
+    const collar = Math.max(1 - part / 0.12, 0) ** 2 * 26;
+    return 56 * (1 - 0.88 * part) + collar;
+  });
+  // Leaves grow at its tip and along its outer half.
+  return { geometry, clumps: [curve.getPointAt(0.55), curve.getPointAt(0.8), tip] };
+}
+
+/** A tube along `curve` with its own radius at each part of its length (0 to 1). */
+function taperedTube(curve: CatmullRomCurve3, radiusAt: (part: number) => number): TubeGeometry {
   const along = 28;
   const around = 12;
   const geometry = new TubeGeometry(curve, along, 1, around, false);
@@ -385,8 +273,7 @@ function branchGeometry(
   for (let ring = 0; ring <= along; ring++) {
     const part = ring / along;
     curve.getPointAt(part, center);
-    const collar = Math.max(1 - part / 0.12, 0) ** 2 * 26;
-    const radius = 56 * (1 - 0.88 * part) + collar;
+    const radius = radiusAt(part);
     for (let index = 0; index <= around; index++) {
       const at = ring * (around + 1) + index;
       vertex.fromBufferAttribute(positions, at).sub(center).multiplyScalar(radius).add(center);
@@ -394,8 +281,32 @@ function branchGeometry(
     }
   }
   geometry.computeVertexNormals();
-  // Leaves grow at its tip and along its outer half.
-  return { geometry, clumps: [curve.getPointAt(0.55), curve.getPointAt(0.8), tip] };
+  return geometry;
+}
+
+/**
+ * A root: it starts high in the flare of the trunk, bends out and down, and goes into the ground just after the
+ * flare, where its painted part goes on. It is thick at the trunk and thin at its end.
+ */
+function rootGeometry(angle: number, random: () => number): TubeGeometry {
+  const flare = TRUNK.foot * TRUNK.flare;
+  const out = new Vector3(Math.cos(angle), Math.sin(angle), 0);
+  const side = new Vector3(-out.y, out.x, 0).multiplyScalar((random() - 0.5) * 40);
+  const point = (distance: number, lift: number) => out.clone().multiplyScalar(distance).setZ(lift);
+  const curve = new CatmullRomCurve3([
+    point(flare * 0.45, 170),
+    point(flare * 0.95, 85),
+    point(flare + 70, 32).add(side),
+    point(flare + 150, -12),
+  ]);
+  const thick = 44 + random() * 10;
+  return taperedTube(curve, (part) => thick * (1 - 0.65 * part));
+}
+
+/** The radius of the trunk at this height, with its flare at the foot. */
+function trunkRadius(lift: number): number {
+  const flare = Math.max(1 - lift / TRUNK.flareHeight, 0) ** 2 * (TRUNK.flare - 1) * TRUNK.foot;
+  return TRUNK.foot + (TRUNK.top - TRUNK.foot) * (lift / TRUNK.height) + flare;
 }
 
 /** The leaves of the clumps at the tips of the branches: one instanced mesh of painted leaves. */
@@ -468,13 +379,23 @@ export function createShopTree(): ShopTree {
   });
   const groundMesh = new Mesh(new PlaneGeometry(GROUND_SIZE, GROUND_SIZE), groundMaterial);
   object.add(groundMesh);
-  // The scene draws the clear things from far to near, by the place of each mesh. The trunk stands on the ground
-  // (`GROUND_Z`), but it shows in front of the haze (`FRONT_Z`): its mesh is at `FRONT_Z`, its shape as deep under it.
-  const trunk = new Mesh(trunkGeometry().translate(0, 0, GROUND_Z - FRONT_Z), barkMaterial);
-  trunk.position.z = FRONT_Z - GROUND_Z;
+  const trunk = drawnInFront(new Mesh(trunkGeometry(), barkMaterial));
   object.add(trunk);
-  const tips: Vector3[] = [];
   const geometries: BufferGeometry[] = [trunk.geometry, groundMesh.geometry];
+  // The roots get clear at their ends, as the foot of the trunk.
+  const rootMaterial = withPerspective(
+    new MeshLambertMaterial({ map: branchBark, transparent: true }),
+    haze,
+    FOOT_FADE,
+  );
+  for (const angle of ROOTS) {
+    const root = drawnInFront(new Mesh(rootGeometry(angle, random), rootMaterial));
+    geometries.push(root.geometry);
+    object.add(root);
+  }
+  const front = createShopFront(trunkRadius, haze);
+  object.add(front.object);
+  const tips: Vector3[] = [];
   for (const [height, angle, rise, length] of BRANCHES) {
     const { geometry, clumps } = branchGeometry(height, angle, rise, length);
     geometries.push(geometry);
@@ -487,12 +408,25 @@ export function createShopTree(): ShopTree {
   return {
     object,
     haze,
-    place(x, y) {
-      object.position.set(x - ENTRANCE.x, y - ENTRANCE.y, GROUND_Z);
+    place(shop, left) {
+      // The tree stands on the ground. The mechanic stands on the deck, higher: she looks larger and further out.
+      const scale = liftScale(DECK.lift);
+      const spider = spiderOnDeck(trunkRadius(DECK.lift));
+      const x = shop.x / scale - spider.x;
+      const y = shop.y / scale - spider.y + left;
+      object.position.set(x, y, GROUND_Z);
+      return { x: (x + spider.x) * scale, y: (y + spider.y) * scale, scale };
     },
     dispose() {
       for (const geometry of geometries) geometry.dispose();
-      for (const material of [barkMaterial, branchMaterial, leafMaterial, groundMaterial]) {
+      front.dispose();
+      for (const material of [
+        barkMaterial,
+        branchMaterial,
+        rootMaterial,
+        leafMaterial,
+        groundMaterial,
+      ]) {
         material.dispose();
       }
       for (const texture of [bark, branchBark, leaf, ground]) texture.dispose();
