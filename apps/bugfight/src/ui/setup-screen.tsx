@@ -69,7 +69,7 @@ export function SetupScreen({
           </ActionButton>
           {/* In a narrow field, the line of the controls is too small to read: the browser makes it at least 6 pixels
               high, and then the panel does not fit. It shows from a field of 600 pixels on. */}
-          <p className="text-center text-[0.95cqw] leading-none text-[#b9c4b0] @max-[600px]:hidden">
+          <p className="text-center text-[0.95cqw] leading-none text-[#e6d2ad] @max-[600px]:hidden">
             {texts.controls}
           </p>
         </div>

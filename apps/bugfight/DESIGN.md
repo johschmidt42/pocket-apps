@@ -1489,7 +1489,15 @@ Not in the prototype. The rules follow the reference game. The numbers come when
 ## 12. Displays and menus
 
 - The displays during the game are HTML and SVG on top of the picture. They give sharp text and shapes at each size.
-- **Boards of wood** (since version 47.0, the user's wish: "a realistic wood look"): the panels of the menus, the cockpit, the score, the buttons and the items of a choice are boards of wood (`src/ui/wood-style.ts`). The wood is two photo textures (CC0, see `src/ui/wood/README.md`). There are three woods: dark, stained wood for the panels, the displays and the items that are off (light text on it); wood in the colors of fire for the main button and the items that are on; light, bare wood for the other buttons (dark text on it). Each board has a light bevel at the top left, a dark edge at the bottom right, a dark outline as the figures have, and a shadow. The panels and the cockpit have a brass nail in each corner. The buttons are boards with only slightly round corners, not pills. The labels over the choices are a warm cream. A first try with painted, uneven edges and brush streaks (SVG filters) did not please the user.
+- **Boards of wood** (since version 47.0): the user wanted "a realistic wood look". The panels of the menus, the cockpit, the score, the buttons and the items of a choice are boards of wood (`src/ui/wood-style.ts`). The wood is two photo textures (CC0, see `src/ui/wood/README.md`).
+  - Dark, stained wood for the panels, the displays and the items that are off. Light text goes on it.
+  - Wood in the colors of fire for the main button and the items that are on. Dark text goes on it.
+  - Light, bare wood for the other buttons. Dark text goes on it.
+  - Each board has a light bevel at the top left, a dark edge at the bottom right, a dark outline as the figures have, and a shadow.
+  - The panels and the cockpit have a brass nail in each corner. The buttons are boards with only slightly round corners, not pills.
+  - The labels and hints are a warm cream.
+  - A panel that can scroll does not scroll itself: its content scrolls (`MENU_SCROLL`). Else the board would scroll away with the content.
+  - A first try with painted, uneven edges and brush streaks (SVG filters) did not please the user.
 - **The cockpit** at the bottom left (the user asked for a display that is "much cooler", and gave the design to us). It has four instruments in place of bars and dots:
   - A small ladybug with pilot goggles, seen from above. Its spots are the lives: a lost spot is only a pale mark, in the same order as on the figure. With two spots or fewer, it pulses.
   - The gauge of the weapon that Seven carries. For the gas, a round pressure gauge with a needle and a red zone, as on a real gas bottle: red and pulsing while the tank is locked (until 11.0 also with the word "EMPTY"). For the "Kernspucker", the drum of a revolver from the front with one chamber per stone: it turns one chamber with each shot, and it spins while it fills again. Under the gauge are the weapons with their keys, the carried one bright.

@@ -117,7 +117,7 @@ export function SettingsScreen({
           >
             {texts.figures}
           </Button>
-          <p className="text-[1.15cqw] text-[#b9c4b0]">{texts.figuresInfo}</p>
+          <p className="text-[1.15cqw] text-[#e6d2ad]">{texts.figuresInfo}</p>
         </div>
         <div className="flex items-center gap-[1cqw]">
           <Button
@@ -130,7 +130,7 @@ export function SettingsScreen({
           >
             {texts.sounds}
           </Button>
-          <p className="text-[1.15cqw] text-[#b9c4b0]">{texts.soundsInfo}</p>
+          <p className="text-[1.15cqw] text-[#e6d2ad]">{texts.soundsInfo}</p>
         </div>
       </div>
       <div className="flex flex-col gap-[0.35cqw]">
@@ -146,7 +146,7 @@ export function SettingsScreen({
           >
             {saveGame.saved ? texts.changeStorage : texts.chooseStorage}
           </Button>
-          <div className="text-[1.15cqw] text-[#b9c4b0]">
+          <div className="text-[1.15cqw] text-[#e6d2ad]">
             <p>{saveGame.saved ? texts.saved : texts.notSaved}</p>
             {saveGame.saved && (
               <p>

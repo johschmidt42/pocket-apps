@@ -93,7 +93,7 @@ export function SoundRow({
           {texts.soundFiveTimes}
         </Button>
       </div>
-      <p className="pl-[11.8cqw] text-[1.1cqw] leading-tight text-[#b9c4b0]">
+      <p className="pl-[11.8cqw] text-[1.1cqw] leading-tight text-[#e6d2ad]">
         {isRecording(name, candidate) ? texts.soundRecording : texts.soundCode} ·{" "}
         {texts.soundWhen[name]}
       </p>

@@ -21,7 +21,7 @@ export function LevelStripes({ level, weapon }: { level: number; weapon: WeaponN
       className="flex flex-col gap-[0.2cqw]"
     >
       <p className="flex items-baseline gap-[0.5cqw] leading-none">
-        <span className="text-[1.1cqw] tracking-widest text-[#b9c4b0]">{texts.level}</span>
+        <span className="text-[1.1cqw] tracking-widest text-[#e6d2ad]">{texts.level}</span>
         <span className="bg-[linear-gradient(180deg,#fff9c9,#ffd83a_45%,#ff7a1a)] bg-clip-text pr-[0.15em] text-[2.8cqw] text-transparent italic">
           {level}
         </span>

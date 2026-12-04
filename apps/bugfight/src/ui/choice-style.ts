@@ -8,6 +8,7 @@ import { DARK_WOOD, NAILS } from "./wood-style.ts";
  * the game. Each use adds its own size, border width and round corners.
  * The colors are fixed, as the colors of the picture are.
  */
+// The selected state has the layer of `GOLD_WOOD`: change both together.
 export const CHOICE_ITEM = cn(
   DARK_WOOD,
   "h-auto -skew-x-6 text-[#f4f7ee] italic hover:bg-transparent hover:text-[#ffd83a] hover:before:brightness-125 data-[state=on]:bg-transparent data-[state=on]:text-[#1a0508] data-[state=on]:before:[background-image:linear-gradient(180deg,#ffe45c,#ff9a1f),url(/src/ui/wood/plank.webp)] data-[state=on]:before:bg-blend-overlay",
@@ -19,6 +20,13 @@ export const MENU_PANEL = cn(
   NAILS,
   "flex flex-col gap-[1.1cqw] rounded-[1.2cqw] border-[0.22cqw] p-[1.6cqw] text-[#f4f7ee]",
 );
+
+/**
+ * The content of a menu panel that can scroll. The panel itself does not scroll: its board of wood stays in place.
+ * The content covers the whole board (the negative margin is the padding of the panel) and keeps the same gaps.
+ */
+export const MENU_SCROLL =
+  "-m-[1.6cqw] flex min-h-0 flex-1 flex-col gap-[1.1cqw] overflow-y-auto p-[1.6cqw] [scrollbar-width:none]";
 
 /** The small label over a group of buttons in a menu panel. It has no extra line height: the gap under it is the room. */
 export const MENU_LABEL = cn(

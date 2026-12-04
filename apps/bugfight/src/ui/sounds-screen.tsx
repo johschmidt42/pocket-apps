@@ -51,7 +51,7 @@ export function SoundsScreen({
           }}
         />
       ))}
-      <p className="text-[1.1cqw] text-[#b9c4b0]">{texts.soundTip}</p>
+      <p className="text-[1.1cqw] text-[#e6d2ad]">{texts.soundTip}</p>
     </MenuScreen>
   );
 }

@@ -43,7 +43,7 @@ export function SpecialCharges({
         ))}
       </div>
       {/* The key: a mouse with its right button marked, and the key F. A screen reader reads the full words. */}
-      <p className="flex items-center gap-[0.35cqw] text-[1cqw] text-[#b9c4b0]">
+      <p className="flex items-center gap-[0.35cqw] text-[1cqw] text-[#e6d2ad]">
         <MouseButton side="right" />
         <span aria-hidden="true">/ F</span>
         <span className="sr-only">{texts.specialKey}</span>

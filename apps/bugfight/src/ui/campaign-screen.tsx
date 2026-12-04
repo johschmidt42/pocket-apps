@@ -127,7 +127,7 @@ export function CampaignScreen({
               <PathStep />
               <div
                 aria-hidden="true"
-                className="grid size-[5.5cqw] place-items-center rounded-full border-[0.25cqw] border-dashed border-[#b9c4b0]/60 bg-[rgb(8_14_10/0.5)] text-[2.6cqw] font-black text-[#b9c4b0]/80"
+                className="grid size-[5.5cqw] place-items-center rounded-full border-[0.25cqw] border-dashed border-[#b9c4b0]/60 bg-[rgb(8_14_10/0.5)] text-[2.6cqw] font-black text-[#e6d2ad]/80"
               >
                 ?
               </div>

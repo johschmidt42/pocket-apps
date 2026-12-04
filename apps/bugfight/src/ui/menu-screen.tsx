@@ -2,7 +2,7 @@ import { cn } from "@pocket-apps/ui/lib/utils";
 import { useId, type ReactNode } from "react";
 import { ACTION_FONT } from "./action-font.ts";
 import { BackButton } from "./back-button.tsx";
-import { MENU_PANEL } from "./choice-style.ts";
+import { MENU_PANEL, MENU_SCROLL } from "./choice-style.ts";
 
 /**
  * A screen of the menus, for example the setup or the settings: one panel in the middle with a heading, and the
@@ -25,19 +25,19 @@ export function MenuScreen({
         aria-labelledby={titleId}
         className="absolute inset-0 flex items-center justify-center pt-[3cqw] pb-[12cqw]"
       >
-        <div
-          className={cn(MENU_PANEL, "max-h-full w-[50cqw] overflow-y-auto [scrollbar-width:none]")}
-        >
-          <h2
-            id={titleId}
-            className={cn(
-              ACTION_FONT,
-              "-skew-x-6 text-[2.3cqw] leading-none text-[#ffd83a] italic",
-            )}
-          >
-            {title}
-          </h2>
-          {children}
+        <div className={cn(MENU_PANEL, "max-h-full w-[50cqw]")}>
+          <div className={MENU_SCROLL}>
+            <h2
+              id={titleId}
+              className={cn(
+                ACTION_FONT,
+                "-skew-x-6 text-[2.3cqw] leading-none text-[#ffd83a] italic",
+              )}
+            >
+              {title}
+            </h2>
+            {children}
+          </div>
         </div>
       </section>
       <BackButton onBack={onBack} />
