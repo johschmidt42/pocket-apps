@@ -381,8 +381,11 @@ describe("the picture of the game", () => {
     expect(shop.visible).toBe(true);
     const [tree, spider, bang, question] = shop.children;
     expect(tree!.name).toBe("shop-tree");
-    // The front of the shop: the deck, its mark for Seven, the entrance and the sign.
-    expect(tree!.getObjectByName("shop-front")!.children).toHaveLength(4);
+    // The front of the shop: the deck, its mark for Seven, the entrance, the sign and the lantern.
+    const front = tree!.getObjectByName("shop-front")!;
+    for (const part of ["deck", "landing-mark", "entrance", "sign", "lantern"]) {
+      expect(front.getObjectByName(part)).toBeDefined();
+    }
     // The foot of the tree comes with the ground: far away at first.
     const far = spider!.position.y;
     expect(far).toBeGreaterThan(120 + 300);

@@ -1,17 +1,23 @@
 import {
+  AdditiveBlending,
   type BufferGeometry,
   type CanvasTexture,
+  CatmullRomCurve3,
   CircleGeometry,
   type Color,
+  CylinderGeometry,
   DoubleSide,
   ExtrudeGeometry,
   Group,
+  type Material,
   Matrix4,
   Mesh,
+  MeshBasicMaterial,
   MeshLambertMaterial,
   PlaneGeometry,
   RepeatWrapping,
   Shape,
+  TubeGeometry,
   Vector3,
 } from "three";
 import { VISIT } from "../sim/lesson.ts";
@@ -22,7 +28,9 @@ import { canvasTexture, liftScale, withPerspective } from "./tree-perspective.ts
  * The front of the shop of the mechanic, on the trunk of the tall tree (`shop-tree.ts`), seen from above with the
  * perspective of the tree:
  * - A small entrance in the bark: an arch with a warm light in it. The mechanic stands in it.
- * - A deck of planks around the front of the trunk, as at a tree house, with a round mark where Seven lands.
+ * - A deck of planks around the front of the trunk, as at a tree house, with a rail at its edge and a round mark
+ *   where Seven lands.
+ * - A lantern next to the entrance: its warm light falls on the deck. From above, it shows where the shop is.
  * - A sign that leans on the bark next to the entrance: a gear and a wrench. It has no words: it is the same in each
  *   language.
  * The front faces the middle of the view: we see the deck from above, and the entrance and the sign at a slant.
@@ -36,7 +44,16 @@ export const FACING = Math.PI * 1.11;
  * The deck: the height of its top and its thickness. The mechanic stands `spiderOut` out of the bark, at the entrance.
  * The deck reaches `margin` past the mark where Seven lands.
  */
-export const DECK = { lift: 260, thickness: 22, spiderOut: 30, margin: 60 };
+export const DECK = { lift: 260, thickness: 22, spiderOut: 30, margin: 50 };
+
+/** The rail at the edge of the deck: its height and the space between its posts (field units). */
+const RAIL = { height: 46, space: 64 };
+
+/**
+ * The lantern: its direction from the front (radians, to the side of Seven), how far out of the bark it stands, its
+ * height over the deck, and the radius of its light on the deck.
+ */
+const LANTERN = { turn: 0.5, out: 26, height: 84, light: 130 };
 
 /** The entrance in the bark over the deck: its width and its height (field units). */
 const ENTRANCE = { width: 100, height: 190 };
@@ -225,15 +242,65 @@ function markTexture(): CanvasTexture {
  * around the trunk: its inner edge is in the trunk. It reaches past the sign and past the mark where Seven lands.
  */
 function deckShape(radius: number, landing: { out: number; along: number }): Shape {
-  const outer = Math.hypot(landing.out, landing.along) + DECK.margin;
-  const reach = (angle: number) => Math.abs(angle) + 0.32;
-  const from = -reach(SIGN.turn);
-  const to = reach(Math.atan2(landing.along, landing.out));
+  const { outer, from, to } = deckArc(landing);
   const shape = new Shape();
   shape.absarc(0, 0, outer, from, to, false);
   shape.absarc(0, 0, radius - 12, to, from, true);
   shape.closePath();
   return shape;
+}
+
+/**
+ * The outer edge of the deck: its radius, and the angles (from the front) where it starts and ends: past the sign, past
+ * the mark where Seven lands and past the lantern.
+ */
+function deckArc(landing: { out: number; along: number }): {
+  outer: number;
+  from: number;
+  to: number;
+} {
+  const reach = (angle: number) => Math.abs(angle) + 0.32;
+  return {
+    outer: Math.hypot(landing.out, landing.along) + DECK.margin,
+    from: -reach(SIGN.turn),
+    to: Math.max(reach(Math.atan2(landing.along, landing.out)), reach(LANTERN.turn)),
+  };
+}
+
+/** A point at this distance from the middle of the trunk, in this direction from the front, at this height. */
+function around(distance: number, turn: number, lift: number): Vector3 {
+  return new Vector3(Math.cos(FACING + turn) * distance, Math.sin(FACING + turn) * distance, lift);
+}
+
+/** The parts of the rail: posts along the outer edge of the deck, and a bar over them. */
+function railGeometry(landing: { out: number; along: number }): BufferGeometry[] {
+  const { outer, from, to } = deckArc(landing);
+  const distance = outer - 9;
+  const posts = Math.ceil(((to - from) * distance) / RAIL.space);
+  const parts: BufferGeometry[] = [];
+  const points: Vector3[] = [];
+  for (let index = 0; index <= posts; index++) {
+    const turn = from + 0.04 + ((to - from - 0.08) * index) / posts;
+    const at = around(distance, turn, DECK.lift + RAIL.height / 2);
+    parts.push(
+      new CylinderGeometry(4, 5, RAIL.height, 8).rotateX(Math.PI / 2).translate(at.x, at.y, at.z),
+    );
+    points.push(at.setZ(DECK.lift + RAIL.height));
+  }
+  parts.push(new TubeGeometry(new CatmullRomCurve3(points), posts * 4, 5, 6, false));
+  return parts;
+}
+
+/** A round light: warm in the middle, clear at its edge. */
+function glowTexture(): CanvasTexture {
+  return canvasTexture(128, 128, (context) => {
+    const glow = context.createRadialGradient(64, 64, 0, 64, 64, 64);
+    glow.addColorStop(0, "rgba(255, 200, 110, 1)");
+    glow.addColorStop(0.35, "rgba(255, 160, 60, 0.45)");
+    glow.addColorStop(1, "rgba(255, 140, 40, 0)");
+    context.fillStyle = glow;
+    context.fillRect(0, 0, 128, 128);
+  });
 }
 
 /** Bends a plane onto the bark: its x goes around the trunk, its y up. */
@@ -268,8 +335,13 @@ export function createShopFront(radius: (lift: number) => number, haze: Color): 
   object.name = "shop-front";
   const geometries: BufferGeometry[] = [];
   const textures: CanvasTexture[] = [];
-  const materials: MeshLambertMaterial[] = [];
-  const add = (geometry: BufferGeometry, texture: CanvasTexture, transparent: boolean) => {
+  const materials: Material[] = [];
+  const add = (
+    name: string,
+    geometry: BufferGeometry,
+    texture: CanvasTexture,
+    transparent: boolean,
+  ) => {
     const material = withPerspective(
       new MeshLambertMaterial({ map: texture, transparent, side: DoubleSide }),
       haze,
@@ -278,6 +350,7 @@ export function createShopFront(radius: (lift: number) => number, haze: Color): 
     textures.push(texture);
     materials.push(material);
     const mesh = new Mesh(geometry, material);
+    mesh.name = name;
     object.add(mesh);
     return mesh;
   };
@@ -299,7 +372,9 @@ export function createShopFront(radius: (lift: number) => number, haze: Color): 
   geometries.push(deck);
   textures.push(planks);
   materials.push(...deckMaterials);
-  object.add(new Mesh(deck, deckMaterials));
+  const deckMesh = new Mesh(deck, deckMaterials);
+  deckMesh.name = "deck";
+  object.add(deckMesh);
 
   const mark = new CircleGeometry(MARK_RADIUS, 32);
   const markAt = FRONT.clone()
@@ -307,11 +382,11 @@ export function createShopFront(radius: (lift: number) => number, haze: Color): 
     .addScaledVector(ALONG, landing.along)
     .setZ(DECK.lift + 0.5);
   mark.rotateZ(FACING).translate(markAt.x, markAt.y, markAt.z);
-  add(mark, markTexture(), true);
+  add("landing-mark", mark, markTexture(), true);
 
   const entrance = new PlaneGeometry(ENTRANCE.width, ENTRANCE.height, 10, 1);
   onBark(entrance, radius, DECK.lift);
-  add(entrance, entranceTexture(), true);
+  add("entrance", entrance, entranceTexture(), true);
 
   // The sign leans on the bark: its foot stands on the deck, its top touches the bark, and its face looks up and out.
   const sign = new PlaneGeometry(SIGN.width, SIGN.height);
@@ -325,7 +400,51 @@ export function createShopFront(radius: (lift: number) => number, haze: Color): 
     .setZ(DECK.lift);
   const center = foot.addScaledVector(up, SIGN.height / 2);
   sign.applyMatrix4(new Matrix4().makeBasis(across, up, face).setPosition(center));
-  add(sign, signTexture(), false);
+  add("sign", sign, signTexture(), false);
+
+  const wood = withPerspective(new MeshLambertMaterial({ color: "#8a5e36" }), haze);
+  materials.push(wood);
+  for (const part of railGeometry(landing)) {
+    geometries.push(part);
+    object.add(new Mesh(part, wood));
+  }
+
+  // The lantern on its post, its glow, and its light on the planks. The lights add to the picture.
+  const lanternFoot = around(deckRadius + LANTERN.out, LANTERN.turn, DECK.lift);
+  const post = new CylinderGeometry(3.5, 4.5, LANTERN.height, 8)
+    .rotateX(Math.PI / 2)
+    .translate(lanternFoot.x, lanternFoot.y, DECK.lift + LANTERN.height / 2);
+  geometries.push(post);
+  object.add(new Mesh(post, wood));
+  const lamp = new CylinderGeometry(9, 11, 20, 10)
+    .rotateX(Math.PI / 2)
+    .translate(lanternFoot.x, lanternFoot.y, DECK.lift + LANTERN.height + 6);
+  const lampMaterial = withPerspective(new MeshBasicMaterial({ color: "#ffd77a" }), haze);
+  geometries.push(lamp);
+  materials.push(lampMaterial);
+  const lampMesh = new Mesh(lamp, lampMaterial);
+  lampMesh.name = "lantern";
+  object.add(lampMesh);
+  const glow = glowTexture();
+  textures.push(glow);
+  const light = (size: number, lift: number, opacity: number) => {
+    const geometry = new PlaneGeometry(size, size).translate(lanternFoot.x, lanternFoot.y, lift);
+    const material = withPerspective(
+      new MeshBasicMaterial({
+        map: glow,
+        transparent: true,
+        opacity,
+        depthWrite: false,
+        blending: AdditiveBlending,
+      }),
+      haze,
+    );
+    geometries.push(geometry);
+    materials.push(material);
+    object.add(new Mesh(geometry, material));
+  };
+  light(LANTERN.light * 2, DECK.lift + 1, 0.4);
+  light(90, DECK.lift + LANTERN.height + 8, 0.85);
 
   return {
     object,
