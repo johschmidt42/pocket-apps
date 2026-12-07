@@ -27,8 +27,9 @@ export function ScreenFrame({
   return (
     <section
       className={cn(
-        // The content stays above Seven, who waits at the bottom center.
-        "absolute inset-0 flex flex-col items-center justify-center pb-[9cqw] text-center",
+        // The content stays above Seven, who waits at the bottom center: his middle is 150 field units over the bottom
+        // edge (9.4 % of the width of the field), his top about 12 %.
+        "absolute inset-0 flex flex-col items-center justify-center pb-[13cqw] text-center",
         // The title screen has more parts: they stand closer together.
         logo === undefined ? "gap-[2cqw]" : "gap-[1.4cqw]",
         dim && "bg-[rgb(4_12_6/0.6)]",
