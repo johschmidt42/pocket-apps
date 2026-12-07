@@ -1,5 +1,6 @@
 import {
   AdditiveBlending,
+  BoxGeometry,
   type BufferGeometry,
   type CanvasTexture,
   CatmullRomCurve3,
@@ -30,12 +31,19 @@ import { canvasTexture, liftScale, withPerspective } from "./tree-perspective.ts
  * - A small entrance in the bark: an arch with a warm light in it. The mechanic stands in it.
  * - A deck of planks around the front of the trunk, as at a tree house, with a rail at its edge and a round mark
  *   where Seven lands.
- * - A lantern next to the entrance: its warm light falls on the deck. From above, it shows where the shop is.
+ * - A lantern next to the entrance: its warm light flickers on the deck. The light of the shop falls out of the
+ *   entrance onto the planks too. From above, the lights show where the shop is.
+ * - Things of the mechanic on the deck: a crate with a spool of silk on it, and tools on the planks.
  * - A sign that leans on the bark next to the entrance: a gear and a wrench. It has no words: it is the same in each
  *   language.
  * The front faces the middle of the view: we see the deck from above, and the entrance and the sign at a slant.
  */
-export type ShopFront = { object: Group; dispose: () => void };
+export type ShopFront = {
+  object: Group;
+  /** Lets the lights live: the lantern flickers. `time` is the time of the scene in seconds. */
+  update: (time: number) => void;
+  dispose: () => void;
+};
 
 /** The direction of the front from the middle of the trunk (radians, 0 is to the right): to the left, a little down. */
 export const FACING = Math.PI * 1.11;
@@ -63,6 +71,12 @@ const ENTRANCE = { width: 100, height: 190 };
  * top touches the bark; Seven lands on the other side of the front.
  */
 const SIGN = { width: 104, height: 80, lean: 0.62, turn: -0.48 };
+
+/** The crate with the spool of silk on it: its direction from the front, its distance from the trunk, its size. */
+const CRATE = { turn: -0.42, distance: 262, size: 46, height: 36, spool: 15 };
+
+/** The tools on the planks: their direction from the front, their distance from the trunk, their size. */
+const TOOLS = { turn: -0.66, distance: 236, width: 72, height: 48 };
 
 /** The radius of the mark where Seven lands. */
 const MARK_RADIUS = 46;
@@ -291,6 +305,117 @@ function railGeometry(landing: { out: number; along: number }): BufferGeometry[]
   return parts;
 }
 
+/** The top of the crate, seen from above: boards in a frame, with nails. */
+function crateTexture(): CanvasTexture {
+  return canvasTexture(128, 128, (context) => {
+    context.fillStyle = "#7a5230";
+    context.fillRect(0, 0, 128, 128);
+    for (let board = 0; board < 4; board++) {
+      context.fillStyle = board % 2 === 0 ? "#b07d48" : "#a5733f";
+      context.fillRect(14, 14 + board * 25, 100, 22);
+    }
+    context.fillStyle = "#3e2a18";
+    for (const [x, y] of [
+      [8, 8],
+      [120, 8],
+      [8, 120],
+      [120, 120],
+    ] as const) {
+      context.beginPath();
+      context.arc(x, y, 4, 0, Math.PI * 2);
+      context.fill();
+    }
+  });
+}
+
+/** Tools on the planks, seen from above: a wrench, two nuts and a few screws. Clear around them. */
+function toolsTexture(): CanvasTexture {
+  return canvasTexture(192, 128, (context) => {
+    const metal = "#b9c0c4";
+    const edge = "#3b4045";
+    // The wrench, slanted.
+    context.save();
+    context.translate(70, 64);
+    context.rotate(-0.5);
+    context.fillStyle = edge;
+    roundBox(context, -54, -10, 108, 20, 10);
+    context.fill();
+    context.beginPath();
+    context.arc(-56, 0, 20, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = metal;
+    roundBox(context, -52, -6, 104, 12, 6);
+    context.fill();
+    context.beginPath();
+    context.arc(-56, 0, 16, 0, Math.PI * 2);
+    context.fill();
+    // The open jaw: cut out of the head.
+    context.globalCompositeOperation = "destination-out";
+    context.fillRect(-80, -6, 26, 12);
+    context.globalCompositeOperation = "source-over";
+    context.restore();
+    // Two nuts: hexagons with a hole.
+    for (const [x, y] of [
+      [150, 40],
+      [168, 80],
+    ] as const) {
+      context.fillStyle = edge;
+      context.beginPath();
+      for (let corner = 0; corner < 6; corner++) {
+        const angle = (corner / 6) * Math.PI * 2;
+        context.lineTo(x + Math.cos(angle) * 13, y + Math.sin(angle) * 13);
+      }
+      context.closePath();
+      context.fill();
+      context.fillStyle = metal;
+      context.beginPath();
+      context.arc(x, y, 9, 0, Math.PI * 2);
+      context.fill();
+      context.fillStyle = edge;
+      context.beginPath();
+      context.arc(x, y, 4, 0, Math.PI * 2);
+      context.fill();
+    }
+    // Screws.
+    context.strokeStyle = edge;
+    context.lineWidth = 4;
+    for (const [x, y, turn] of [
+      [128, 100, 0.4],
+      [142, 112, -0.8],
+    ] as const) {
+      context.beginPath();
+      context.moveTo(x - Math.cos(turn) * 9, y - Math.sin(turn) * 9);
+      context.lineTo(x + Math.cos(turn) * 9, y + Math.sin(turn) * 9);
+      context.stroke();
+    }
+  });
+}
+
+/** The spool of silk, seen from above: thread wound round and round, a wooden middle, and a loose end. */
+function spoolTexture(): CanvasTexture {
+  return canvasTexture(128, 128, (context) => {
+    context.fillStyle = "#f4f0e6";
+    context.beginPath();
+    context.arc(64, 64, 64, 0, Math.PI * 2);
+    context.fill();
+    context.strokeStyle = "rgba(150, 140, 125, 0.55)";
+    context.lineWidth = 2;
+    for (let ring = 0; ring < 7; ring++) {
+      context.beginPath();
+      context.arc(64, 64, 24 + ring * 6, ring * 0.9, ring * 0.9 + Math.PI * 1.6);
+      context.stroke();
+    }
+    context.fillStyle = "#8a5e36";
+    context.beginPath();
+    context.arc(64, 64, 16, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = "#3e2a18";
+    context.beginPath();
+    context.arc(64, 64, 6, 0, Math.PI * 2);
+    context.fill();
+  });
+}
+
 /** A round light: warm in the middle, clear at its edge. */
 function glowTexture(): CanvasTexture {
   return canvasTexture(128, 128, (context) => {
@@ -427,8 +552,8 @@ export function createShopFront(radius: (lift: number) => number, haze: Color): 
   object.add(lampMesh);
   const glow = glowTexture();
   textures.push(glow);
-  const light = (size: number, lift: number, opacity: number) => {
-    const geometry = new PlaneGeometry(size, size).translate(lanternFoot.x, lanternFoot.y, lift);
+  const light = (at: Vector3, size: number, opacity: number) => {
+    const geometry = new PlaneGeometry(size, size).translate(at.x, at.y, at.z);
     const material = withPerspective(
       new MeshBasicMaterial({
         map: glow,
@@ -442,12 +567,60 @@ export function createShopFront(radius: (lift: number) => number, haze: Color): 
     geometries.push(geometry);
     materials.push(material);
     object.add(new Mesh(geometry, material));
+    return material;
   };
-  light(LANTERN.light * 2, DECK.lift + 1, 0.4);
-  light(90, DECK.lift + LANTERN.height + 8, 0.85);
+  const lanternLights = [
+    { material: light(lanternFoot.clone().setZ(DECK.lift + 1), LANTERN.light * 2, 0.4), full: 0.4 },
+    {
+      material: light(lanternFoot.clone().setZ(DECK.lift + LANTERN.height + 8), 90, 0.85),
+      full: 0.85,
+    },
+  ];
+  // The light of the shop falls out of the entrance onto the planks.
+  light(around(deckRadius + 30, 0, DECK.lift + 1), 190, 0.45);
+
+  // The crate, and the spool of silk on it.
+  const crateAt = around(CRATE.distance, CRATE.turn, DECK.lift + CRATE.height / 2);
+  const crate = new BoxGeometry(CRATE.size, CRATE.size, CRATE.height)
+    .rotateZ(FACING + CRATE.turn + 0.3)
+    .translate(crateAt.x, crateAt.y, crateAt.z);
+  const crateTop = crateTexture();
+  const crateTopMaterial = withPerspective(new MeshLambertMaterial({ map: crateTop }), haze);
+  geometries.push(crate);
+  textures.push(crateTop);
+  materials.push(crateTopMaterial);
+  // A box has six sides: the fifth one is its top.
+  object.add(new Mesh(crate, [wood, wood, wood, wood, crateTopMaterial, wood]));
+  const spool = new CylinderGeometry(CRATE.spool, CRATE.spool, 20, 16)
+    .rotateX(Math.PI / 2)
+    .translate(crateAt.x, crateAt.y, DECK.lift + CRATE.height + 10);
+  const silk = withPerspective(new MeshLambertMaterial({ color: "#e9e4d8" }), haze);
+  const spoolTop = spoolTexture();
+  const spoolTopMaterial = withPerspective(new MeshLambertMaterial({ map: spoolTop }), haze);
+  geometries.push(spool);
+  textures.push(spoolTop);
+  materials.push(silk, spoolTopMaterial);
+  // A cylinder has its side, its top and its bottom. It lies along z: its top looks to the camera.
+  object.add(new Mesh(spool, [silk, spoolTopMaterial, silk]));
+
+  // The tools lie on the planks.
+  const toolsAt = around(TOOLS.distance, TOOLS.turn, DECK.lift + 0.5);
+  const tools = new PlaneGeometry(TOOLS.width, TOOLS.height)
+    .rotateZ(FACING + TOOLS.turn + 1.2)
+    .translate(toolsAt.x, toolsAt.y, toolsAt.z);
+  add("tools", tools, toolsTexture(), true);
 
   return {
     object,
+    update(time) {
+      // A flame: two slow waves and a fast one.
+      const flicker =
+        0.88 +
+        0.06 * Math.sin(time * 7.3) +
+        0.04 * Math.sin(time * 12.9 + 1) +
+        0.02 * Math.sin(time * 31);
+      for (const { material, full } of lanternLights) material.opacity = full * flicker;
+    },
     dispose() {
       for (const geometry of geometries) geometry.dispose();
       for (const material of materials) material.dispose();

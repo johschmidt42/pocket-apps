@@ -176,7 +176,7 @@ describe("a lesson", () => {
 });
 
 describe("the scene of the visit of the workshop", () => {
-  test("Seven hovers, sees the mechanic, turns to her, flies to her on a light S line and lands", () => {
+  test("Seven hovers, sees the mechanic, turns to her, flies to her on a light S line, lands and faces her", () => {
     const state = createState(1, {});
     startLesson(state, [{ kind: "visit", x: 410, y: 120 }]);
     expect(state.lesson?.shop).toEqual({ x: 410, y: 120 });
@@ -223,6 +223,11 @@ describe("the scene of the visit of the workshop", () => {
     expect(flight.filter((event) => event.type === "seven-landed")).toHaveLength(1);
     expect(state.player.perched).toBe(true);
     expect(sceneInput(state)).toEqual(NO_INPUT);
+    // He turns to her.
+    for (let tick = 0; tick < TICKS_PER_SECOND; tick++) sceneInput(state);
+    const shop = state.lesson!.shop!;
+    const toHer = Math.atan2(shop.y - state.player.y, shop.x - state.player.x) - Math.PI / 2;
+    expect(Math.cos(state.player.heading - toHer)).toBeCloseTo(1, 4);
   });
 
   test("has no scene input outside of the visit", () => {

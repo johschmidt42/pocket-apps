@@ -126,11 +126,13 @@ export function createShopView(): ShopView {
       // The shop lies on the ground: it comes with the ground, as far as the flight still goes.
       const spiderAt = parts.tree.place(place, approachLeft(state.tick * TICK_SECONDS));
       parts.tree.haze.copy(haze);
+      parts.tree.update(time);
       // She waves in the entrance while Seven comes to her (the step "visit"); then she waits.
       const step = state.lesson?.steps[state.lesson.step];
       const waiting = step?.kind === "visit";
       if (waiting && parts.figure.motion() !== "wave") parts.figure.play("wave");
-      if (!waiting && parts.figure.motion() === "wave") parts.figure.play("idle");
+      // When Seven lands, she jumps for joy: she is a jumping spider.
+      if (!waiting && parts.figure.motion() === "wave") parts.figure.play("jump");
       parts.figure.update(seconds, { lean: [0, 0], look: [0, 0], spots: 0 });
       parts.figure.object.scale.setScalar(SPIDER_SIZE * spiderAt.scale);
       parts.figure.object.position.set(spiderAt.x, spiderAt.y, 0);

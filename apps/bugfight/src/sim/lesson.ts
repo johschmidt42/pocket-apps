@@ -37,6 +37,9 @@ export const VISIT = {
 /** The place of Seven at the start of the scene: the start of each game. */
 const SCENE_START = { x: 0, y: -FIELD.height / 2 + 150 };
 
+/** After he landed, Seven turns to the mechanic: in this time, about two thirds of the way. */
+const FACE_SECONDS = 0.18;
+
 /** Seven is at his place in front of the entrance when he is this near to it. */
 const AT_SPOT = 3;
 
@@ -204,10 +207,16 @@ function flightPath(
  */
 export function sceneInput(state: GameState): Input | null {
   const { lesson, player } = state;
-  // The whole level of a workshop is a scene: after the visit, Seven waits at the entrance.
+  // The whole level of a workshop is a scene: after the visit, Seven waits at the entrance, turned to her.
   if (lesson?.shop === undefined || lesson.shop === null) return null;
   const step = lesson.steps[lesson.step];
-  if (step?.kind !== "visit") return NO_INPUT;
+  if (step?.kind !== "visit") {
+    const { shop } = lesson;
+    const to = headingOf(shop.x - player.x, shop.y - player.y) - player.heading;
+    player.heading +=
+      Math.atan2(Math.sin(to), Math.cos(to)) * Math.min(TICK_SECONDS / FACE_SECONDS, 1);
+    return NO_INPUT;
+  }
   const seconds = lesson.stepTicks * TICK_SECONDS;
   const spot = spotOf(step);
   const first = flightPath(spot, 0).heading;

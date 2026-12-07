@@ -45,6 +45,8 @@ export type ShopTree = {
    * now, and how many times larger she looks there than on the ground.
    */
   place: (shop: { x: number; y: number }, left: number) => { x: number; y: number; scale: number };
+  /** Lets the lights of the shop live. `time` is the time of the scene in seconds. */
+  update: (time: number) => void;
   /** The color of the haze of the scene. Set it: the lower part of the tree gets the haze of the ground. */
   haze: Color;
   dispose: () => void;
@@ -408,6 +410,9 @@ export function createShopTree(): ShopTree {
   return {
     object,
     haze,
+    update(time) {
+      front.update(time);
+    },
     place(shop, left) {
       // The tree stands on the ground. The mechanic stands on the deck, higher: she looks larger and further out.
       const scale = liftScale(DECK.lift);
