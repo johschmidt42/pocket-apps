@@ -1373,6 +1373,59 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
+  it("draws the cave-in: a shadow for each fall and each big clod, and the crumbs and roots that fall onto them", () => {
+    const { view, scene } = createView();
+    const state = createState(1, { cavein: { seconds: 38 } });
+    state.player.immortal = true;
+    const fall = (kind: "crumb" | "root", ticks: number) => ({
+      kind,
+      x: 100,
+      y: 50,
+      radius: 40,
+      length: 300,
+      angle: 0.3,
+      ticks,
+      fallTicks: 60,
+      look: 0.4,
+    });
+    state.falls = [fall("crumb", 10), fall("crumb", 50), fall("root", 30), fall("crumb", 60)];
+    state.enemies = [
+      {
+        kind: "clod",
+        id: 1,
+        x: -200,
+        y: 0,
+        prevX: -200,
+        prevY: 0,
+        hitPoints: 20,
+        state: "falling",
+        stateTicks: 30,
+        delayTicks: 0,
+        gasTicks: 0,
+        fallTicks: 156,
+        look: 0.2,
+      },
+    ];
+    show(view, state, 1 / 60);
+    const [shadows, crumbs, roots] = scene.getObjectByName("falls")!.children as InstancedMesh[];
+    // A landed fall has no picture any more.
+    expect(shadows!.count).toBe(4);
+    expect(crumbs!.count).toBe(2);
+    expect(roots!.count).toBe(1);
+    // High up, a crumb is up and to the left of its shadow; it comes down onto it.
+    const at = (mesh: InstancedMesh, index: number) =>
+      mesh.instanceMatrix.array.slice(index * 16 + 12, index * 16 + 14);
+    const [highX = 0, highY = 0] = at(crumbs!, 0);
+    const [lowX = 0, lowY = 0] = at(crumbs!, 1);
+    expect(highX).toBeLessThan(lowX);
+    expect(highY).toBeGreaterThan(lowY);
+    state.falls = [];
+    state.enemies = [];
+    show(view, state, 1 / 60);
+    expect(shadows!.count).toBe(0);
+    view.dispose();
+  });
+
   it("draws the bubble of a mortar beetle larger in the middle of its flight, and a ring at its target", () => {
     const { view, scene } = createView();
     const state = createState(1, WAVES.mortars);

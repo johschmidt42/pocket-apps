@@ -149,13 +149,14 @@ function newClod(state: GameState): Enemy {
 
 /**
  * The row of crumbs of the collapse at the end of the cave-in: one row each `rowSeconds`, from the top edge down to
- * `to`, across the whole field. Returns the falls of the row in this tick, or none.
+ * `to`, across the whole field. Returns the falls of the row in this tick, or none. Its start is an event.
  */
-function collapseRow(state: GameState, group: CaveinGroup): Fall[] {
+function collapseRow(state: GameState, group: CaveinGroup, events: SimEvent[]): Fall[] {
   const { seconds: collapseSeconds, rowSeconds, from, to, spacing, radius } = CAVEIN.collapse;
   const start = group.seconds - collapseSeconds;
   const ticksIn = state.tick - state.round.startTick - ticksOf(start);
   if (ticksIn < 0 || ticksIn % ticksOf(rowSeconds) !== 0) return [];
+  if (ticksIn === 0) events.push({ type: "cavein-collapse" });
   const row = ticksIn / ticksOf(rowSeconds);
   const rows = Math.floor(collapseSeconds / rowSeconds);
   const y = from + ((to - from) * row) / Math.max(rows - 1, 1);
@@ -203,7 +204,7 @@ export function caveinFalls(
   if (caveinSeconds(state) < lastClod && random(state) < fallChance(state, group, CLOD.every)) {
     state.enemies.push(newClod(state));
   }
-  state.falls.push(...collapseRow(state, group));
+  state.falls.push(...collapseRow(state, group, events));
 }
 
 /** True if a point is in the shadow of a fall: in its circle, or for a root in its band. */

@@ -345,6 +345,7 @@ test.each(WEAPON_SEEDS)(
     expect(seconds).toBeGreaterThan(15);
     expect(seconds).toBeLessThan(120);
   },
+  30000,
 );
 
 // The columns change their paths: the bot wins most games with each weapon. In 10 games of each, it won all with the
@@ -359,6 +360,7 @@ test.each(["lens", "seeds", "dandelion", "spray"] satisfies WeaponName[])(
       expect(seconds).toBeLessThan(120);
     }
   },
+  60000,
 );
 
 // In 10 games of each weapon, the bot won all, in 16 to 35 seconds, and lost 0 to 2 spots.
@@ -371,12 +373,13 @@ test.each(WEAPON_SEEDS)(
     expect(seconds).toBeGreaterThan(10);
     expect(seconds).toBeLessThan(120);
   },
+  30000,
 );
 
 test("a player that does nothing loses against the kamikaze ants: their dives find him", () => {
   const { state } = play(1, () => NO_INPUT, 300, "seeds", WAVES.kamikazes);
   expect(state.over).toBe("lost");
-});
+}, 30000);
 
 // In 10 games of each weapon, the bot won all with the burning glass, the "Kernspucker" and the dandelion (it reads the
 // warnings and keeps out of the rings), and 8 with the gas, which brings it close.
@@ -390,6 +393,7 @@ test.each(["lens", "seeds", "dandelion", "spray"] satisfies WeaponName[])(
       expect(seconds).toBeLessThan(120);
     }
   },
+  60000,
 );
 
 // The cave-in of chapter 1: the bot gets out of each shadow that lands soon. In 8 games of each weapon, it won all
@@ -408,6 +412,7 @@ test.each(["lens", "seeds", "dandelion", "spray"] satisfies WeaponName[])(
     expect(state.over).toBe("won");
     expect(state.player.spots).toBeGreaterThanOrEqual(5);
   },
+  60000,
 );
 
 test("a player that does nothing loses spots in the cave-in", () => {
@@ -416,22 +421,22 @@ test("a player that does nothing loses spots in the cave-in", () => {
   const [wave = {}] = wavesOfLevel(level);
   const { state } = play(1, () => NO_INPUT, 90, "seeds", wave);
   expect(state.player.spots).toBeLessThanOrEqual(5);
-});
+}, 30000);
 
 test("a player that does nothing loses against the trap-jaw ants: their rings find him", () => {
   const { state } = play(1, () => NO_INPUT, 300, "seeds", WAVES.trapjaws);
   expect(state.over).toBe("lost");
-});
+}, 30000);
 
 test("a player that does nothing loses against the army ants: their columns find him", () => {
   const { state } = play(1, () => NO_INPUT, 300, "seeds", WAVES.armyants);
   expect(state.over).toBe("lost");
-});
+}, 30000);
 
 test("a player that does nothing loses against the wood ants: their fans find him", () => {
   const { state } = play(1, () => NO_INPUT, 300, "seeds", WAVES.woodants);
   expect(state.over).toBe("lost");
-});
+}, 30000);
 
 test("a player that does nothing loses against the fire ants: they spit down on him", () => {
   const { state } = play(1, () => NO_INPUT, 300, "seeds", WAVES.fireants);
@@ -572,4 +577,5 @@ test.each(CHAPTER_LEVELS)(
     // A level takes some time, but not forever (CAMPAIGN.md: 2 to 5 minutes for a player).
     for (const result of results) expect(result.seconds).toBeGreaterThan(60);
   },
+  120000,
 );

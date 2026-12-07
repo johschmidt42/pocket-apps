@@ -731,6 +731,10 @@ export function createEffects(seed: number): Effects {
             });
             trauma = Math.max(trauma, TRAUMA.blast * 0.12 * event.size);
             break;
+          // The tunnel collapses: the picture shakes hard.
+          case "cavein-collapse":
+            trauma = Math.max(trauma, TRAUMA.blast);
+            break;
           case "jaw-snap":
             particles.burst(event.x, event.y, SNAP_RING);
             trauma = Math.max(trauma, TRAUMA.blast * 0.5);

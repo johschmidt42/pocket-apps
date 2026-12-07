@@ -38,6 +38,7 @@ import { createStinkView } from "./stink-view.ts";
 import { createThreadsView } from "./threads-view.ts";
 import { createBladesView } from "./blades-view.ts";
 import { createLeavesView } from "./leaves-view.ts";
+import { createFallsView } from "./falls-view.ts";
 import { createShellsView } from "./shells-view.ts";
 import { createLanternsView } from "./lanterns-view.ts";
 import { createLessonView } from "./lesson-view.ts";
@@ -149,6 +150,7 @@ const SCENE_ORDER = [
   "shop",
   "enemies",
   "leaves",
+  "falls",
   "lanterns",
   "cocoons",
   "showcase",
@@ -197,6 +199,7 @@ const UPDATE_ORDER = allLayers([
   "shop",
   "enemies",
   "leaves",
+  "falls",
   "lanterns",
   "showcase",
   "cocoons",
@@ -244,6 +247,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const lesson = createLessonView();
   const shop = createShopView();
   const leaves = createLeavesView();
+  const falls = createFallsView();
   const shells = createShellsView();
   const drops = createDropsView();
   const seeds = createSeedsView();
@@ -372,6 +376,14 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: null,
       dispose: blades.dispose,
+    },
+    falls: {
+      object: falls.object,
+      update: (state) => {
+        falls.update(state);
+      },
+      reset: null,
+      dispose: falls.dispose,
     },
     leaves: {
       object: leaves.object,

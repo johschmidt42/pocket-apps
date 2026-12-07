@@ -163,6 +163,14 @@ export const SOUND_NAMES = [
   "leafCut",
   "rainLoop",
   "raindropSplash",
+  "ambCavein",
+  "caveinCrumb",
+  "caveinRoot",
+  "caveinClod",
+  "clodBurst",
+  "caveinCollapse",
+  "jawSnap",
+  "musicCavein",
   "thunder",
   "waveStart",
   "waveDone",
@@ -878,6 +886,19 @@ export const SOUNDS = {
     c: loopFile("loop-rainLoop-3", 2.4, 0.56),
   }, // -37, a loop
   raindropSplash: randomAndTakes("raindropSplash", [0.4, 0.46, 0.47], 0.15), // -33
+  // The cave-in of chapter 1 (made 2026-12-07): the rumble of the earth, the landings, a shot clod, the collapse.
+  ambCavein: {
+    a: loopFile("loop-ambCavein-1", 13.4, 0.34),
+    b: loopFile("loop-ambCavein-2", 13.4, 0.34),
+  }, // -40
+  caveinCrumb: takes("caveinCrumb", [0.38, 0.37, 0.41], 0.08), // -38
+  caveinRoot: takes("caveinRoot", [0.23, 0.25, 0.23], 0.15), // -36
+  caveinClod: takes("caveinClod", [0.46, 0.55, 0.49], 0.2), // -31
+  clodBurst: takes("clodBurst", [0.92, 0.61, 0.46], 0.1), // -34
+  caveinCollapse: takes("caveinCollapse", [0.66, 0.65, 0.66], 3), // -27
+  // The snap of a trap-jaw ant.
+  jawSnap: takes("jawSnap", [0.33, 0.34, 0.32], 0.1), // -35
+  musicCavein: music("loop-musicCavein-1", 48.029, 0.266), // -17.5 integrated
   // The thunder after a lightning. It comes a moment after the flash: the light is faster than the sound.
   thunder: later(randomAndTakes("thunder", [0.55, 0.56, 0.54], 3), THUNDER_DELAY), // -29
   beetleRecoil: oneTake("beetleRecoil-2", 0.28, 0.7), // -36

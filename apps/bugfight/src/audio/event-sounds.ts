@@ -36,11 +36,11 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "frass-drop": "frassDrop",
   // The weight of the big caterpillar bends its twig in its entrance: the twig creaks.
   "boss-land": "bossSwing",
-  // A clod of a cave-in lands: the drop of the frass of the caterpillar, until the cave-in has its own sounds.
-  "clod-impact": "frassDrop",
+  // A clod of a cave-in lands: a crumb. A root and a big clod have their own sounds (see `soundFor`).
+  "clod-impact": "caveinCrumb",
+  "cavein-collapse": "caveinCollapse",
   "leaf-cut": "leafCut",
-  // The snap of a trap-jaw ant: the sharp snip of the jaws of the leafcutter ant, until it has its own sound.
-  "jaw-snap": "leafCut",
+  "jaw-snap": "jawSnap",
   bombard: "bombard",
   "mortar-shot": "mortarShot",
   "mortar-burst": "mortarBurst",
@@ -78,7 +78,8 @@ const DROP_SOUNDS: Record<DropKind, SoundName> = {
 };
 
 /** The body of each kind of enemy that sounds other than an ant when a weapon hits it or when it dies. */
-type Body = "shell" | "soft" | "spider" | "paper" | "wasp" | "mosquito" | "light" | "sac" | "water";
+type Body =
+  "shell" | "soft" | "spider" | "paper" | "wasp" | "mosquito" | "light" | "sac" | "water" | "earth";
 
 const BODIES: Partial<Record<EnemyKindName, Body>> = {
   beetle: "shell",
@@ -90,6 +91,7 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   stinkbug: "shell",
   aphid: "soft",
   raindrop: "water",
+  clod: "earth",
   caterpillar: "soft",
   peacock: "soft",
   processionary: "soft",
@@ -118,6 +120,7 @@ const HITS: Record<Body, SoundName> = {
   light: "hit",
   sac: "hitSquish",
   water: "hitSquish",
+  earth: "hitShell",
 };
 
 /** The death of each body. An ant gets "enemyDied". */
@@ -133,6 +136,8 @@ const DEATHS: Record<Body, SoundName> = {
   sac: "eggsacBurst",
   // A big raindrop splashes.
   water: "raindropSplash",
+  // A big clod bursts into crumbs.
+  earth: "clodBurst",
 };
 
 /** The sound of a hit on an enemy of this kind: a boss and the carriers of the queen have their own. */
@@ -150,12 +155,20 @@ function deathOf(kind: EnemyKindName): SoundName {
   return body === undefined ? "enemyDied" : DEATHS[body];
 }
 
+/** The landing in a cave-in: a crumb, a root, a big clod. */
+const IMPACTS: Record<1 | 2 | 3, SoundName> = {
+  1: "caveinCrumb",
+  2: "caveinRoot",
+  3: "caveinClod",
+};
+
 /** The sound of an event. */
 export function soundFor(event: SimEvent): SoundName {
   if (event.type === "enemy-hit") return hitOf(event.kind);
   if (event.type === "armor-hit") return event.kind === "bearer" ? "guardHit" : "armorHit";
   if (event.type === "enemy-died") return deathOf(event.kind);
   if (event.type === "drop-caught") return DROP_SOUNDS[event.kind];
+  if (event.type === "clod-impact") return IMPACTS[event.size];
   return EVENT_SOUNDS[event.type];
 }
 

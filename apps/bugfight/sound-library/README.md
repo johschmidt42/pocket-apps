@@ -514,6 +514,26 @@ in the library only. All takes are candidates in the sound lab; candidate A play
 | `dropRush-*`   | 1.0     | play  | all, A to C | A soap bubble pops and a sugar rush kicks in, a quick rising sparkly zing, energetic              |
 | `boostEnd-*`   | 0.6     | play  | all, A to C | A magic shield of water fades away, a soft short descending glassy shimmer                        |
 
+## Prompts of the cave-in (2026-12-07)
+
+The hazard level "Cave-in" of chapter 1 (see "The cave-in" in `CAMPAIGN.md`), and the snap of the trap-jaw ant. All
+takes are candidates in the sound lab; candidate A plays until the user chooses. The whole set, with the two takes of
+the music, cost about 475 credits.
+
+| Files              | Seconds | Style | Game                     | Prompt                                                                                                                                                                                                                                                                                                                                                           |
+| ------------------ | ------- | ----- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ambCavein-*`      | 14      | loop  | `loop-ambCavein-1`, `-2` | A deep underground rumble of shifting earth in an ant tunnel, low groaning soil, small trickles of falling sand and pebbles                                                                                                                                                                                                                                      |
+| `caveinCrumb-*`    | 0.6     | play  | all, A to C              | A small clump of dry earth drops onto packed soil with a soft crumbly thud                                                                                                                                                                                                                                                                                       |
+| `caveinRoot-*`     | 0.8     | play  | all, A to C              | A long dry root falls flat onto the earth with a hollow woody thump and a little dust                                                                                                                                                                                                                                                                            |
+| `caveinClod-*`     | 1.0     | play  | all, A to C              | A heavy clod of earth slams onto the ground with a deep thud and crumbles apart                                                                                                                                                                                                                                                                                  |
+| `clodBurst-*`      | 0.6     | play  | all, A to C              | A clump of dry soil bursts into crumbs when a pellet hits it, a crumbly pop                                                                                                                                                                                                                                                                                      |
+| `caveinCollapse-*` | 3       | epic  | all, A to C              | A tunnel of earth collapses with a long rumbling crash of falling soil and stones                                                                                                                                                                                                                                                                                |
+| `jawSnap-*`        | 0.5     | play  | all, A to C              | The jaws of an insect snap shut with an extremely fast sharp click, a tiny springy snap                                                                                                                                                                                                                                                                          |
+| `musicCavein-*`    | 60      | —     | `loop-musicCavein-1`     | Tense urgent music for a cave-in deep inside an underground ant nest in a hand-drawn cartoon game about a brave little ladybug, rumbling low taiko drums and timpani, a nervous pizzicato string ostinato, low bassoon and tuba, creaking wood block hits like falling clods, suspense that builds, playful but dangerous, steady tempo, instrumental, no vocals |
+
+The music: take 1 has the smaller loudness range (7.5 LU against 9.8). It grew from −18.2 to −14.6 LUFS from its start
+to its end: it was made even with `loudnorm=I=-16:LRA=1` before `make-loop.py`. The loop has −17.5 LUFS integrated.
+
 ## The wingbeat of the insects (2026-12-03)
 
 The frequency of the wingbeat is the tone of the buzz of an insect. Values from the research:
