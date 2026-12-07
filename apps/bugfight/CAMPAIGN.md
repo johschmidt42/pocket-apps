@@ -268,15 +268,15 @@ The weapon capsules are gone, in the campaign and in the free play (the user's c
 
 **The weapons of the campaign** (the user's decision of 2026-12-07): the campaign uses only the standard weapon, the "Kernspucker", and the gas. The workshop makes them stronger (its upgrades), but it unlocks no other primary weapon. The burning glass and the dandelion stay in the free play.
 
-| Slot      | Weapons in the campaign                     | Change                          |
-| --------- | ------------------------------------------- | ------------------------------- |
-| Primary   | The "Kernspucker". Always.                  | Never; the workshop upgrades it |
-| Secondary | The gas. Always.                            | Never                           |
-| Special   | The chestnut rocket (taught in the Toolbox) | Open question                   |
+| Slot      | Weapons in the campaign                                  | Change                                          |
+| --------- | -------------------------------------------------------- | ----------------------------------------------- |
+| Primary   | The "Kernspucker". Always.                               | Never; the workshop upgrades it                 |
+| Secondary | The gas. Always.                                         | Never                                           |
+| Special   | The chestnut rocket at the start (taught in the Toolbox) | Later: unlock and choose others in the workshop |
 
 **The start** (the user decided this): 0 pollen, the "Kernspucker" and the chestnut rocket. These are the defaults of today.
 
-The plan before (2026-12-01): the player unlocks the burning glass, the dandelion and the silk bomb in the workshop. The decision of 2026-12-07 replaces it for the primary weapons. The user did not say yet if the special weapon (the chestnut rocket, the silk bomb) stays in the campaign.
+The special weapons (the user's decision of 2026-12-07): the chestnut rocket stays. Later, the player unlocks other special weapons in the workshop (for example the silk bomb) and chooses one of them. The plan before (2026-12-01) also unlocked the burning glass and the dandelion: this is replaced, they stay in the free play.
 
 ## The workshop and the mechanic
 
