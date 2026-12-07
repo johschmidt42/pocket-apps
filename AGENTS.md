@@ -73,6 +73,7 @@ packages/core/             Shared code:
   src/one-of.ts            isOneOf(list, value): narrows a string to one of the list items.
   src/language.ts          readSavedLanguage(), saveLanguage(): the language ("en", "de") of an app that
                            offers English too. The browser keeps it, as it keeps the theme.
+  src/check-marks.ts       useCheckMarks(list): check marks of a list (e.g. ingredients) in this browser.
   src/use-width.ts         useWidth(ref): the width of an element in pixels. 0 in jsdom.
   src/use-fullscreen.ts    useFullscreen(): the full screen for an app that shows a picture.
   src/webgl.ts             supportsWebGL2(): true if the browser can draw with WebGL 2.
@@ -100,7 +101,7 @@ Import boundaries (ESLint enforces them in `apps/` and `launcher/`):
 
 - Import only from `packages/*`. Never import from another app.
 - Use UI components only from `@pocket-apps/ui`. Never import a component library directly.
-- Access data only through `@pocket-apps/core/data-file`. Never use `localStorage`, `sessionStorage`, IndexedDB or the folder and file dialogs directly. There are two exceptions: `@pocket-apps/core/ai` keeps the AI settings and the AI key, and `@pocket-apps/core/language` keeps the language of an app that also offers English.
+- Access data only through `@pocket-apps/core/data-file`. Never use `localStorage`, `sessionStorage`, IndexedDB or the folder and file dialogs directly. There are three exceptions: `@pocket-apps/core/ai` keeps the AI settings and the AI key, `@pocket-apps/core/language` keeps the language of an app that also offers English, and `@pocket-apps/core/check-marks` keeps check marks that help only while the page is open (for example the ingredients of a recipe while the user cooks).
 
 ## Rules
 
