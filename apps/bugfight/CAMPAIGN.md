@@ -138,7 +138,7 @@ decides):
 
 - **A checkpoint:** a won level saves the progress as before, and the next level of the part starts at once: no screen,
   no map, no slow motion, no fanfare. The picture goes on, and Seven keeps his place and his spots; his weapons are
-  full again. The banner "Checkpoint" shows for 2 seconds, with the sound of a step of a lesson.
+  full again. The sign at the bottom right shows a turning circle with "Checkpoint" for 2 seconds (the user's idea: a spinner, as games show a save), with no sound. It stands for the save too: one sign is enough.
 - **The pollen:** the counter at the top left goes on over all levels. The jar comes once, at the end of the part (after
   the mini boss), with the pollen of all its levels.
 - **A death:** "Play again" starts at the last checkpoint: the start of the level, with the pollen and the upgrades of

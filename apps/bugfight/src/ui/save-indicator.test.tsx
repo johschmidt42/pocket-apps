@@ -34,4 +34,12 @@ describe("the sign of a save in the field", () => {
     view.rerender(<SaveIndicator save="saved" />);
     for (const name of NAMES) expect(text(name)).not.toBeInTheDocument();
   });
+
+  it("shows a checkpoint of the journey in place of the save: a turning circle and the word", () => {
+    const view = render(<SaveIndicator save="saving" checkpoint={1} />);
+    expect(text("Checkpoint")).toBeInTheDocument();
+    expect(text("Saving …")).not.toBeInTheDocument();
+    view.rerender(<SaveIndicator save="saved" checkpoint={null} />);
+    expect(text("Checkpoint")).not.toBeInTheDocument();
+  });
 });

@@ -1,7 +1,8 @@
+import type { SaveStatus } from "@pocket-apps/core/data-file";
 import { BossDisplay } from "./boss-display.tsx";
 import { WorkshopScreen } from "./workshop-screen.tsx";
 import { WaveBanner } from "./wave-banner.tsx";
-import { CheckpointBanner } from "./checkpoint-banner.tsx";
+import { SaveIndicator } from "./save-indicator.tsx";
 import type { Language } from "@pocket-apps/core/language";
 import type { Fullscreen } from "@pocket-apps/core/use-fullscreen";
 import { useEffect, useSyncExternalStore } from "react";
@@ -37,6 +38,7 @@ export function Overlay({
   language,
   onLanguageChange,
   saveGame,
+  save,
   soundPlayer,
   soundSettings,
   onSoundSettings,
@@ -49,6 +51,8 @@ export function Overlay({
   language: Language;
   onLanguageChange: (language: Language) => void;
   saveGame: SaveGame;
+  /** The state of the save: the sign at the bottom right shows it, and a checkpoint of the journey. */
+  save: SaveStatus | null;
   soundPlayer: SoundPlayer;
   /** The chosen candidate of each sound, and the variation: the sound lab and the debug panel change them. */
   soundSettings: SoundSettings;
@@ -124,9 +128,6 @@ export function Overlay({
       {inGame && <Score score={info.hud.score} />}
       {/* The waves are inside a level of the campaign: it shows the way to the goal. */}
       {inGame && info.mode === "free" && <WaveBanner wave={info.hud.wave} />}
-      {info.screen === "playing" && info.hud.checkpoint !== null && (
-        <CheckpointBanner checkpoint={info.hud.checkpoint} />
-      )}
       {info.screen === "playing" && info.hud.lesson !== null && (
         // A new key pops the new hint in.
         <LessonHint key={info.hud.lesson} hint={info.hud.lesson} />
@@ -245,6 +246,11 @@ export function Overlay({
           sounds={{ player: soundPlayer, settings: soundSettings, onSettings: onSoundSettings }}
         />
       )}
+      {/* Over all: the sign of a save, or of a checkpoint of the journey while the game runs. */}
+      <SaveIndicator
+        save={save}
+        checkpoint={info.screen === "playing" ? info.hud.checkpoint : null}
+      />
     </>
   );
 }

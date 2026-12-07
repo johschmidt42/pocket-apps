@@ -5,6 +5,12 @@ import { useEffect, useState } from "react";
 import { useTexts } from "./texts.ts";
 import { DARK_WOOD } from "./wood-style.ts";
 
+/** The small board of the sign at the bottom right of the field. */
+const SIGN = cn(
+  DARK_WOOD,
+  "pointer-events-none absolute right-[1.2cqw] bottom-[1.2cqw] flex items-center gap-[0.5cqw] rounded-[0.6cqw] border-[0.15cqw] px-[0.9cqw] py-[0.35cqw] text-[1.1cqw] text-[#f4f7ee] italic",
+);
+
 /** How long "Saved" stays after a save, in milliseconds. */
 const SAVED_SHOWS_MS = 1600;
 
@@ -13,8 +19,18 @@ const SAVED_SHOWS_MS = 1600;
  * short time a check with "Saved". After a failed save, a warning with "Not saved" stays. Nothing shows without a
  * folder, and nothing at the start, when the file is already saved. The status line under the header says the same
  * for a screen reader: this sign is only for the eyes. It shows also in the full screen, which covers the status line.
+ *
+ * At a checkpoint of the journey (`checkpoint`, the user's idea: a spinner, as games show it), the sign shows a turning
+ * circle with "Checkpoint" in place of the save: the game saves there too, and one sign is enough.
  */
-export function SaveIndicator({ save }: { save: SaveStatus | null }) {
+export function SaveIndicator({
+  save,
+  checkpoint = null,
+}: {
+  save: SaveStatus | null;
+  /** The number of the checkpoint that shows now, or null. */
+  checkpoint?: number | null;
+}) {
   const texts = useTexts();
   const [previous, setPrevious] = useState(save);
   const [justSaved, setJustSaved] = useState(false);
@@ -36,15 +52,17 @@ export function SaveIndicator({ save }: { save: SaveStatus | null }) {
 
   const busy = save === "pending" || save === "saving";
   const failed = save === "failed" || save === "conflict";
+  if (checkpoint !== null) {
+    return (
+      <div key={checkpoint} className={SIGN}>
+        <LoaderCircle className="size-[1.4cqw] animate-spin" />
+        {texts.checkpoint}
+      </div>
+    );
+  }
   if (!busy && !failed && !justSaved) return null;
   return (
-    <div
-      aria-hidden="true"
-      className={cn(
-        DARK_WOOD,
-        "pointer-events-none absolute right-[1.2cqw] bottom-[1.2cqw] flex items-center gap-[0.5cqw] rounded-[0.6cqw] border-[0.15cqw] px-[0.9cqw] py-[0.35cqw] text-[1.1cqw] text-[#f4f7ee] italic",
-      )}
-    >
+    <div aria-hidden="true" className={SIGN}>
       {busy ? (
         <LoaderCircle className="size-[1.4cqw] animate-spin" />
       ) : failed ? (

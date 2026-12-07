@@ -82,7 +82,7 @@ export function PollenJar({
         <JarPicture
           share={share * eased}
           label={texts.pollenJar(pollen, dropped)}
-          className={cn("h-[13cqw]", done && "animate-in duration-300 zoom-in-110")}
+          className={cn("h-[10cqw]", done && "animate-in duration-300 zoom-in-110")}
         />
         {done && (
           // A ring of golden light pops out of the full jar.

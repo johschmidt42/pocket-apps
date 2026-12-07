@@ -175,7 +175,7 @@ export type Hud = {
   progress: number | null;
   /** The hint of the step of a lesson of the tutorial now (see `sim/lesson.ts`). Null without a lesson. */
   lesson: LessonHint | null;
-  /** The number of the checkpoint of the journey whose banner the field shows now, or null. */
+  /** The number of the checkpoint of the journey whose sign the field shows now, or null. */
   checkpoint: number | null;
 };
 
@@ -356,8 +356,8 @@ const END_SECONDS = { won: 1.7, lost: 1.5 };
 const WORKSHOP_OPEN_SECONDS = 0.5;
 /** A level of the journey is won: the next one starts after this time (a checkpoint), with no slow motion. */
 const CHECKPOINT_SECONDS = 0.6;
-/** The banner "Checkpoint" shows for this real time. */
-const CHECKPOINT_BANNER_SECONDS = 2;
+/** The sign "Checkpoint" at the bottom right shows for this real time. */
+const CHECKPOINT_SIGN_SECONDS = 2;
 
 /** The number of an option of the address. An option that is missing, empty or no number gives `undefined`. */
 function numberOf(query: URLSearchParams, name: string): number | undefined {
@@ -552,10 +552,9 @@ export function createGame(
   let emptyPresses = 0;
   /** The journey: the pollen that Seven collected and that the enemies dropped in its levels before this one. */
   let journey = { pollen: 0, dropped: 0 };
-  /** The checkpoints of the journey so far, the real time that the banner of the last one still shows, and a sound. */
+  /** The checkpoints of the journey so far, and the real time that the sign of the last one still shows. */
   let checkpoint = 0;
   let checkpointSeconds = 0;
-  let checkpointSound = false;
 
   const controls = createControls(view.canvas, () => {
     if (change("pause")) controls.release();
@@ -689,8 +688,7 @@ export function createGame(
     Object.assign(state.player, { x, y, spots, immortal });
     resetRun();
     checkpoint += 1;
-    checkpointSeconds = CHECKPOINT_BANNER_SECONDS;
-    checkpointSound = true;
+    checkpointSeconds = CHECKPOINT_SIGN_SECONDS;
     publish();
   };
   /** The scene that the picture shows: in the campaign the scene of the part of the level, else the chosen scene. */
@@ -770,8 +768,6 @@ export function createGame(
     const levelUnlocked = unlockPending && screen === "campaign";
     if (levelUnlocked) unlockPending = false;
     const events: SimEvent[] = [];
-    if (checkpointSound) events.push({ type: "checkpoint" });
-    checkpointSound = false;
     if (screen === "playing") {
       checkpointSeconds = Math.max(checkpointSeconds - real, 0);
       // The slow motion holds its factor first. Then it goes back to the normal speed.

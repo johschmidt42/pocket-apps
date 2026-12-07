@@ -17,7 +17,6 @@ import {
 import type { SoundName } from "../content/sounds.ts";
 import { UiSoundContext } from "./ui-sound.ts";
 import { Overlay } from "./overlay.tsx";
-import { SaveIndicator } from "./save-indicator.tsx";
 import { DEFAULT_LANGUAGE, TEXTS, TextsContext } from "./texts.ts";
 
 /**
@@ -174,6 +173,7 @@ export function GameStage({
                 language={language}
                 onLanguageChange={changeLanguage}
                 saveGame={{ saved: hasFolder, records: data.records, onChoose: chooseFolder }}
+                save={save}
                 soundPlayer={soundPlayer}
                 soundSettings={soundSettings}
                 onSoundSettings={setSoundSettings}
@@ -184,7 +184,6 @@ export function GameStage({
                 }}
               />
             </UiSoundContext>
-            <SaveIndicator save={save} />
           </TextsContext>
         )}
       </div>
