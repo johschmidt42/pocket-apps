@@ -5,8 +5,9 @@ import { FIRST_ANTS } from "../content/waves.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT } from "./input.ts";
+import { startLesson } from "./lesson.ts";
 import { dropLoot, dropShower } from "./loot.ts";
-import { createState, type GameState, type Loot } from "./state.ts";
+import { createState, type DropLoot, type GameState, type Loot, type Pollen } from "./state.ts";
 import { step } from "./step.ts";
 
 const FLOOR = -FIELD.height / 2;
@@ -21,12 +22,9 @@ function emptyField(): GameState {
 }
 
 /** One grain of pollen at this place, with no speed. */
-function grainAt(x: number, y: number, grains = 1): Loot {
+function grainAt(x: number, y: number, grains = 1): Pollen {
   return {
     kind: "pollen",
-    drop: null,
-    homeX: x,
-    age: 0,
     x,
     y,
     prevX: x,
@@ -41,14 +39,25 @@ function grainAt(x: number, y: number, grains = 1): Loot {
 }
 
 /** A drop in its bubble at this place. It sinks. */
-function dropAt(x: number, y: number, drop: DropKind = "rush"): Loot {
+function dropAt(x: number, y: number, drop: DropKind = "rush"): DropLoot {
   return {
-    ...grainAt(x, y, 0),
     kind: "drop",
     drop,
+    homeX: x,
+    age: 0,
+    x,
+    y,
+    prevX: x,
+    prevY: y,
+    speedX: 0,
     speedY: -DROPS.speed,
     radius: DROPS.radius,
   };
+}
+
+/** The grains of all pollen on the field. */
+function grainsIn(loot: Loot[]): number {
+  return loot.reduce((sum, piece) => sum + (piece.kind === "pollen" ? piece.grains : 0), 0);
 }
 
 /** Runs the sim. A random number is never this small, so the ant does not spit. */
@@ -101,6 +110,13 @@ test("a drop comes by chance, and for sure after some enemies with no drop", () 
   expect(longest).toBe(DROPS.atLeastEvery - 1);
 });
 
+test("no drop comes by chance while the steps of a lesson run: a lesson brings its own", () => {
+  const state = emptyField();
+  startLesson(state, [{ kind: "collect" }]);
+  for (let death = 0; death < 200; death++) dropLoot(state, 0, 0);
+  expect(state.loot.some((piece) => piece.kind === "drop")).toBe(false);
+});
+
 test("a game with no drops has no drops", () => {
   const state = createState(1, { ants: FIRST_ANTS }, { drops: 0 });
   for (let death = 0; death < 200; death++) dropLoot(state, 0, 0);
@@ -118,7 +134,6 @@ test("a drop sinks in its bubble, sways to the sides, does not hop and leaves th
   }
   expect(farthest).toBeGreaterThan(DROPS.sway.width * 0.8);
   expect(drop.y).toBeCloseTo(-DROPS.speed, 0);
-  expect(drop.bounces).toBe(0);
   run(state, 5);
   expect(state.loot).toHaveLength(0);
 });
@@ -154,7 +169,7 @@ test("the shares of the clumps add up to all drops", () => {
 test("counts the grains of pollen that the enemies dropped", () => {
   const state = createState(1, { ants: FIRST_ANTS });
   for (let enemy = 0; enemy < 40; enemy++) dropLoot(state, 0, 0);
-  const grains = state.loot.reduce((sum, piece) => sum + piece.grains, 0);
+  const grains = grainsIn(state.loot);
   expect(grains).toBeGreaterThan(0);
   expect(state.dropped).toBe(grains);
 });
@@ -164,7 +179,7 @@ test("a dead boss drops a shower of pollen and no drop: the fight is over", () =
   dropShower(state, 0, 0, 10);
   expect(state.loot).toHaveLength(10);
   expect(state.loot.every((piece) => piece.kind === "pollen")).toBe(true);
-  expect(state.dropped).toBe(state.loot.reduce((sum, piece) => sum + piece.grains, 0));
+  expect(state.dropped).toBe(grainsIn(state.loot));
 });
 
 test("a dead ant can drop pollen at its place", () => {

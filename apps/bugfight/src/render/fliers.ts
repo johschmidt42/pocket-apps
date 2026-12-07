@@ -120,7 +120,7 @@ export const LAMP_SPREAD = 0.5;
 
 /**
  * The main color of each look: dull and pale, never golden (the pollen), never pink (the enemy shots), never a bright
- * blue (the weapon capsule). They are scenery under the haze: they must not catch the eye as an enemy does.
+ * blue. They are scenery under the haze: they must not catch the eye as an enemy does.
  */
 export const FLIER_TONES: Record<FlierLook, Tone> = {
   // A darter: a dull olive brown.

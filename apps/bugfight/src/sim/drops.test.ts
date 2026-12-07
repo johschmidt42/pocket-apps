@@ -9,6 +9,7 @@ import {
   isShielded,
   moveBoosts,
   pickDrop,
+  roundsUsed,
   rushed,
 } from "./drops.ts";
 import type { SimEvent } from "./events.ts";
@@ -69,6 +70,26 @@ describe("the drops", () => {
     for (let tick = 0; tick < TICKS_PER_SECOND; tick++) moveBoosts(state.player, events);
     expect(isRushing(state.player)).toBe(false);
     expect(events).toContainEqual({ type: "boost-ended", kind: "rush" });
+  });
+
+  test("the rush starts with a ready primary weapon: a full drum, or a cool glass", () => {
+    const state = createState();
+    state.player.primary = "seeds";
+    state.player.gauges.seeds.rounds = 0;
+    state.player.gauges.seeds.locked = true;
+    catchDrop(state, "rush", 0, 0, []);
+    expect(state.player.gauges.seeds).toMatchObject({
+      rounds: SEED_SHOOTER.magazine.rounds,
+      locked: false,
+    });
+    state.player.primary = "lens";
+    state.player.gauges.lens.heat = 1;
+    state.player.gauges.lens.locked = true;
+    catchDrop(state, "rush", 0, 0, []);
+    expect(state.player.gauges.lens).toMatchObject({ heat: 0, locked: false });
+    expect(roundsUsed(state.player, 3)).toBe(0);
+    state.player.rushTicks = 0;
+    expect(roundsUsed(state.player, 3)).toBe(3);
   });
 
   test("the rush makes a magazine fire faster", () => {

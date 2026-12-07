@@ -54,7 +54,7 @@ import { workersOn, type Workers } from "./workers.ts";
 /**
  * The painter of the pond: the camera looks down on the surface of a garden pond.
  * It paints each layer one time into a 2D canvas, with the brushes of `paint-canvas.ts`.
- * The blue tones stay dark and dull: only the weapon capsule is a bright blue.
+ * The blue tones stay dark and dull: nothing is a bright blue.
  */
 
 /** The color of all shade on the water: a very dark blue green. */

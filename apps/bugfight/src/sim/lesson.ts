@@ -3,7 +3,7 @@ import type { LessonStep } from "../content/campaign.ts";
 import { SPECIAL } from "../content/weapons.ts";
 import type { Wave } from "../content/waves.ts";
 import { refillCharges } from "./specials.ts";
-import { pushDrop } from "./drops.ts";
+import { boostLasts, pushDrop } from "./drops.ts";
 import { createEnemies } from "./enemies.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import { firstAttacks } from "./enemy-kinds.ts";
@@ -20,11 +20,6 @@ import { PLAYER_HIT_RADIUS, type GameState, type LessonState } from "./state.ts"
  * of the field must not hide it.
  */
 const CATCH_START = { x: -480, y: FIELD.height / 2 + 30 };
-
-/** True when Seven has the shield or the rush of a drop that he caught. */
-function caughtIn(state: GameState, drop: "shield" | "rush"): boolean {
-  return drop === "shield" ? state.player.shieldTicks > 0 : state.player.rushTicks > 0;
-}
 
 /** A flower is this big: Seven reaches it when his hit area touches it. */
 export const FLOWER_RADIUS = 34;
@@ -189,8 +184,12 @@ function nextStep(state: GameState, lesson: LessonState, events: SimEvent[]): vo
   events.push({ type: "lesson-step" });
   if (isLessonOver(lesson)) {
     lesson.flowers = [];
-    // At the shop of a workshop, the workshop opens soon: no pause for waves.
-    if (lesson.shop === null) state.round.breakTicks = ticksOf(LESSON_BREAK_SECONDS);
+    // At the shop of a workshop, the workshop opens soon: no pause for waves. After a drop to catch, the waves come
+    // at once: Seven uses its rush on them.
+    const last = lesson.steps.at(-1)?.kind;
+    if (lesson.shop === null && last !== "catch") {
+      state.round.breakTicks = ticksOf(LESSON_BREAK_SECONDS);
+    }
     return;
   }
   startStep(state, lesson);
@@ -345,7 +344,7 @@ function isStepDone(state: GameState, lesson: LessonState, step: LessonStep): bo
     case "collect":
       return !state.loot.some((piece) => piece.kind === "pollen");
     case "catch":
-      return caughtIn(state, step.drop);
+      return boostLasts(state.player, step.drop);
     case "empty": {
       // The magazine of the primary weapon: full first (Seven may have emptied it before), then empty, then full again.
       const { locked } = state.player.gauges[state.player.primary];
@@ -372,8 +371,8 @@ export function moveLesson(state: GameState, events: SimEvent[]): void {
   // A bubble that Seven missed comes again from the top.
   if (
     step.kind === "catch" &&
-    !caughtIn(state, step.drop) &&
-    !state.loot.some((piece) => piece.drop !== null)
+    !boostLasts(state.player, step.drop) &&
+    !state.loot.some((piece) => piece.kind === "drop")
   ) {
     pushDrop(state, step.drop, CATCH_START.x, CATCH_START.y);
   }

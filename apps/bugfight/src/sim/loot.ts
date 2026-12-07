@@ -5,7 +5,13 @@ import { catchDrop, pickDrop, pushDrop } from "./drops.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
 import { random } from "./random.ts";
-import { PLAYER_HIT_RADIUS, type GameState, type Loot } from "./state.ts";
+import {
+  PLAYER_HIT_RADIUS,
+  type DropLoot,
+  type GameState,
+  type Loot,
+  type Pollen,
+} from "./state.ts";
 
 /** The number of grains of a new clump. Most clumps are one grain. A big clump is rare. */
 function grainsOf(pick: number): number {
@@ -17,25 +23,39 @@ function grainsOf(pick: number): number {
   return 1;
 }
 
-/**
- * A dead enemy drops something at its place, but not each enemy: a drop (rare, `content/drops.ts`), or pollen (about
- * each fourth enemy). The settings "drops" and "pollen" of the round make them more or less often.
- */
-export function dropLoot(state: GameState, x: number, y: number): void {
-  const still = {
+/** A clump of `grains` grains of pollen at this place, with this speed. */
+function pushPollen(
+  state: GameState,
+  x: number,
+  y: number,
+  grains: number,
+  speed: { x: number; y: number },
+): void {
+  state.dropped += grains;
+  state.loot.push({
+    kind: "pollen",
     x,
     y,
     prevX: x,
     prevY: y,
+    speedX: speed.x,
+    speedY: speed.y,
+    radius: LOOT.radius + (grains - 1) * LOOT.radiusPerGrain,
+    grains,
     bounces: 0,
     restTicks: 0,
-    drop: null,
-    homeX: x,
-    age: 0,
-  };
-  // A drop comes by chance, and for sure after some enemies without one (bad luck protection).
+  });
+}
+
+/**
+ * A dead enemy drops something at its place, but not each enemy: a drop (rare, `content/drops.ts`), or pollen (about
+ * each fourth enemy). The settings "drops" and "pollen" of the round make them more or less often. While the steps of
+ * a lesson run, no drop comes by chance: a lesson brings its own drop (the step "catch").
+ */
+export function dropLoot(state: GameState, x: number, y: number): void {
   const { pollen, drops } = state.round;
-  if (drops > 0) {
+  // A drop comes by chance, and for sure after some enemies without one (bad luck protection).
+  if (drops > 0 && !isLessonRunning(state)) {
     state.sinceDrop += 1;
     if (
       random(state) < DROPS.chance * drops ||
@@ -48,15 +68,10 @@ export function dropLoot(state: GameState, x: number, y: number): void {
   }
   if (random(state) >= LOOT.chance * pollen) return;
   const grains = grainsOf(random(state));
-  state.dropped += grains;
-  state.loot.push({
-    ...still,
-    kind: "pollen",
-    // The clump pops up a little and flies to a side.
-    speedX: (random(state) * 2 - 1) * LOOT.sideSpeed,
-    speedY: LOOT.popSpeed,
-    grains,
-    radius: LOOT.radius + (grains - 1) * LOOT.radiusPerGrain,
+  // The clump pops up a little and flies to a side.
+  pushPollen(state, x, y, grains, {
+    x: (random(state) * 2 - 1) * LOOT.sideSpeed,
+    y: LOOT.popSpeed,
   });
 }
 
@@ -64,23 +79,7 @@ export function dropLoot(state: GameState, x: number, y: number): void {
  * A dead enemy drops a clump of pollen for sure: an aphid of a lesson, a big raindrop. The clump pops straight up.
  */
 export function dropPollen(state: GameState, x: number, y: number, grains: number): void {
-  state.dropped += grains;
-  state.loot.push({
-    kind: "pollen",
-    drop: null,
-    homeX: x,
-    age: 0,
-    x,
-    y,
-    prevX: x,
-    prevY: y,
-    bounces: 0,
-    restTicks: 0,
-    speedX: 0,
-    speedY: LOOT.popSpeed,
-    grains,
-    radius: LOOT.radius + (grains - 1) * LOOT.radiusPerGrain,
-  });
+  pushPollen(state, x, y, grains, { x: 0, y: LOOT.popSpeed });
 }
 
 /**
@@ -88,35 +87,19 @@ export function dropPollen(state: GameState, x: number, y: number, grains: numbe
  * round makes the shower bigger or smaller. No drop: the fight is over.
  */
 export function dropShower(state: GameState, x: number, y: number, clumps: number): void {
-  const still = {
-    x,
-    y,
-    prevX: x,
-    prevY: y,
-    bounces: 0,
-    restTicks: 0,
-    drop: null,
-    homeX: x,
-    age: 0,
-  };
   const count = Math.max(Math.round(clumps * state.round.pollen), 1);
   for (let clump = 0; clump < count; clump++) {
     const grains = grainsOf(random(state));
-    state.dropped += grains;
-    state.loot.push({
-      ...still,
-      kind: "pollen",
-      speedX: (random(state) * 2 - 1) * LOOT.sideSpeed * 2.5,
-      speedY: LOOT.popSpeed * (1 + random(state)),
-      grains,
-      radius: LOOT.radius + (grains - 1) * LOOT.radiusPerGrain,
+    pushPollen(state, x, y, grains, {
+      x: (random(state) * 2 - 1) * LOOT.sideSpeed * 2.5,
+      y: LOOT.popSpeed * (1 + random(state)),
     });
   }
 }
 
 /** Seven takes a piece of loot. Pollen is the score. A drop gives what it holds. */
 function collect(state: GameState, piece: Loot, events: SimEvent[]): void {
-  if (piece.drop !== null) {
+  if (piece.kind === "drop") {
     catchDrop(state, piece.drop, piece.x, piece.y, events);
     return;
   }
@@ -125,7 +108,7 @@ function collect(state: GameState, piece: Loot, events: SimEvent[]): void {
 }
 
 /** Moves a clump of pollen that falls: it hops at the bottom edge, each time less high, then it lies still. */
-function fall(clump: Loot): void {
+function fall(clump: Pollen): void {
   const floor = -FIELD.height / 2;
   const wall = FIELD.width / 2;
   clump.speedY -= LOOT.gravity * TICK_SECONDS;
@@ -149,6 +132,15 @@ function fall(clump: Loot): void {
   }
 }
 
+/** Moves a drop for one tick: it sinks in its bubble and sways around its home. Returns false when it left the field. */
+function sink(drop: DropLoot): boolean {
+  drop.age += 1;
+  drop.y += drop.speedY * TICK_SECONDS;
+  const { width, perSecond } = DROPS.sway;
+  drop.x = drop.homeX + Math.sin(drop.age * TICK_SECONDS * perSecond * 2 * Math.PI) * width;
+  return drop.y >= -FIELD.height / 2 - DROPS.radius * 2;
+}
+
 /**
  * Moves each piece of loot for one tick. Pollen falls, hops at the bottom edge some times, lies still
  * for a moment and goes away (in a lesson, it stays until Seven collects it). A drop sinks slowly in its bubble,
@@ -160,13 +152,11 @@ export function moveLoot(state: GameState, events: SimEvent[]): void {
   // A dead Seven collects nothing.
   const alive = state.over !== "lost";
   const restTicks = Math.round(LOOT.restSeconds * TICKS_PER_SECOND);
-  const bottom = -FIELD.height / 2 - DROPS.radius * 2;
 
   let kept = 0;
   for (const piece of state.loot) {
     piece.prevX = piece.x;
     piece.prevY = piece.y;
-    piece.age += 1;
     const dx = player.x - piece.x;
     const dy = player.y - piece.y;
     const distance = Math.hypot(dx, dy);
@@ -176,16 +166,13 @@ export function moveLoot(state: GameState, events: SimEvent[]): void {
       continue;
     }
     if (alive && distance < LOOT.magnetDistance) {
-      // The magnet: the piece flies straight to Seven.
+      // The magnet: the piece flies straight to Seven. A drop takes its home with it.
       const part = Math.min((LOOT.magnetSpeed * TICK_SECONDS) / distance, 1);
       piece.x += dx * part;
       piece.y += dy * part;
-      piece.homeX += dx * part;
-    } else if (piece.drop !== null) {
-      piece.y += piece.speedY * TICK_SECONDS;
-      const { width, perSecond } = DROPS.sway;
-      piece.x = piece.homeX + Math.sin(piece.age * TICK_SECONDS * perSecond * 2 * Math.PI) * width;
-      if (piece.y < bottom) continue;
+      if (piece.kind === "drop") piece.homeX += dx * part;
+    } else if (piece.kind === "drop") {
+      if (!sink(piece)) continue;
     } else if (piece.restTicks > 0) {
       // In a lesson, pollen lies until Seven collects it: the step "collect" needs it.
       if (!isLessonRunning(state)) {

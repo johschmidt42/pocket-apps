@@ -69,7 +69,7 @@ import { loneSpiders, workersOn, type Workers } from "./workers.ts";
 /**
  * The painter of the garden at night: the camera looks down on a lawn in the light of the moon.
  * It paints each layer one time into a 2D canvas, with the brushes of `paint-canvas.ts`.
- * The night is violet and silver, dark and dull: only the weapon capsule is bright blue. The one warm color
+ * The night is violet and silver, dark and dull: nothing is bright blue. The one warm color
  * is the light of the lantern at the right edge. Nothing is a small bright dot: only the pollen is.
  */
 

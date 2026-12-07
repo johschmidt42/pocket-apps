@@ -1,4 +1,4 @@
-import { isRushing, rushed } from "./drops.ts";
+import { roundsUsed, rushed } from "./drops.ts";
 import { CLOCK } from "../content/tuning.ts";
 import { DANDELION, dandelionOf } from "../content/weapons.ts";
 import type { SimEvent } from "./events.ts";
@@ -19,7 +19,6 @@ export function blow(state: GameState, wanted: boolean, events: SimEvent[]): voi
   const { player } = state;
   // In the rush of sugar, it blows faster and does not empty.
   const spec = rushed(magazineOf(DANDELION.magazine, player.upgrades), player);
-  const rushing = isRushing(player);
   const result = cycleMagazine(player.gauges.dandelion, spec, wanted, (rounds) => {
     const { count, damage, turnRate } = dandelionOf(player.level);
     const blown = Math.min(count, rounds);
@@ -45,7 +44,7 @@ export function blow(state: GameState, wanted: boolean, events: SimEvent[]): voi
         look: random(state),
       });
     }
-    return rushing ? 0 : blown;
+    return roundsUsed(player, blown);
   });
   if (result !== null) events.push({ type: "fluff-blown" });
   if (result === "emptied") events.push({ type: "clock-empty" });

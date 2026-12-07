@@ -2,7 +2,7 @@ import { CanvasTexture } from "three";
 
 /**
  * A soft round glow: white in the middle, fading smoothly to nothing at the edge. Give it a color with the
- * material. The enemy drops and the weapon capsule use it.
+ * material. The enemy drops and the halo of the bubble of a drop use it.
  */
 export function createGlowTexture(): CanvasTexture {
   const canvas = document.createElement("canvas");

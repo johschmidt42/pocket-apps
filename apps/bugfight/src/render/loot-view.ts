@@ -165,12 +165,13 @@ export function createLootView(): LootView {
           group.visible = false;
           return;
         }
-        const blinks = piece.restTicks > 0 && Math.floor(time * BLINKS_PER_SECOND * 2) % 2 === 1;
+        const resting = piece.kind === "pollen" && piece.restTicks > 0;
+        const blinks = resting && Math.floor(time * BLINKS_PER_SECOND * 2) % 2 === 1;
         group.visible = !blinks;
         const at = between(piece, alpha);
         group.position.set(at.x, at.y, 0);
-        drop.visible = piece.drop !== null;
-        if (piece.drop !== null) {
+        drop.visible = piece.kind === "drop";
+        if (piece.kind === "drop") {
           group.rotation.z = 0;
           content.material = contents.get(contentKey(piece.drop, special)) ?? content.material;
           // A soft film: the bubble gets a little wider and a little less high, and back.
@@ -180,8 +181,7 @@ export function createLootView(): LootView {
           haloMaterial.opacity = HALO_OPACITY * (1 + HALO_PULSE * wave);
         } else {
           // Each clump starts at another angle.
-          group.rotation.z =
-            piece.restTicks > 0 ? 0 : time * TURNS_PER_SECOND * 2 * Math.PI + index;
+          group.rotation.z = resting ? 0 : time * TURNS_PER_SECOND * 2 * Math.PI + index;
         }
         const places = piece.kind === "pollen" ? (PLACES[piece.grains - 1] ?? []) : [];
         grains.forEach((grain, grainIndex) => {

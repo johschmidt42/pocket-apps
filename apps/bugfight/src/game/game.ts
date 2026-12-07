@@ -540,7 +540,6 @@ export function createGame(
     return created;
   };
   const state = stateOfGame();
-  /** Each game starts with this level of the fire power. */
   /** Each game starts with this level of the fire power: the option of the address, or the choice of the free play. */
   const startLevel = () => levelOf(options.level ?? (mode === "free" ? firePower : 1));
   state.player.level = startLevel();
@@ -702,19 +701,19 @@ export function createGame(
   };
   /**
    * A checkpoint of the journey: the next level starts at once. The progress is saved as after each won level, the
-   * picture goes on, and Seven keeps his place and his spots. His weapons are full again.
+   * picture goes on, and Seven keeps his place, his spots, his shield and his rush. His weapons are full again.
    */
   const continueJourney = () => {
     const next = journeyNext();
     if (next === null) return;
-    const { x, y, spots, immortal } = state.player;
+    const { x, y, spots, immortal, shieldTicks, rushTicks } = state.player;
     journey = { pollen: journey.pollen + state.score, dropped: journey.dropped + state.dropped };
     level = next;
     games += 1;
     Object.assign(state, stateOfGame());
     state.player.level = startLevel();
     applyUpgrades(state, progress.upgrades);
-    Object.assign(state.player, { x, y, spots, immortal });
+    Object.assign(state.player, { x, y, spots, immortal, shieldTicks, rushTicks });
     resetRun();
     checkpoint += 1;
     checkpointSeconds = CHECKPOINT_SIGN_SECONDS;

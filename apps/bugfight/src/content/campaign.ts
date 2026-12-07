@@ -1,3 +1,4 @@
+import type { BoostKind } from "./drops.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { waveOfChoices } from "./rounds.ts";
 import { NO_DAMAGE_BONUS } from "./tuning.ts";
@@ -40,7 +41,7 @@ export type LessonStep =
   | { kind: "empty" }
   | { kind: "spray"; wave: Wave }
   | { kind: "rocket"; wave: Wave }
-  | { kind: "catch"; drop: "shield" | "rush" }
+  | { kind: "catch"; drop: BoostKind }
   | { kind: "visit"; x: number; y: number };
 
 /**

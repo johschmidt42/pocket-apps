@@ -1,6 +1,7 @@
-import { DROP_KINDS, DROPS, type DropKind } from "../content/drops.ts";
+import { DROP_KINDS, DROPS, type BoostKind, type DropKind } from "../content/drops.ts";
 import { PLAYER } from "../content/tuning.ts";
-import { SPECIAL, type MagazineSpec } from "../content/weapons.ts";
+import { MAGAZINE_SPECS, SPECIAL, type MagazineSpec } from "../content/weapons.ts";
+import { magazineOf } from "../content/upgrades.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import type { GameState, Player } from "./state.ts";
@@ -21,11 +22,8 @@ export function pushDrop(state: GameState, kind: DropKind, x: number, y: number)
     y,
     prevX: x,
     prevY: y,
-    bounces: 0,
-    restTicks: 0,
     speedX: 0,
     speedY: -DROPS.speed,
-    grains: 0,
     radius: DROPS.radius,
   });
 }
@@ -75,6 +73,7 @@ export function catchDrop(
       break;
     case "rush":
       player.rushTicks = Math.round(DROPS.rushSeconds * TICKS_PER_SECOND);
+      refillPrimary(player);
       break;
   }
   events.push({ type: "drop-caught", kind, x, y });
@@ -92,14 +91,40 @@ export function moveBoosts(player: Player, events: SimEvent[]): void {
   }
 }
 
+/**
+ * The rush starts with a ready primary weapon: an empty magazine is full again, and a hot burning glass is cool. Else a
+ * rush that comes just after the drum emptied loses its first seconds.
+ */
+function refillPrimary(player: Player): void {
+  const { primary, gauges } = player;
+  if (primary === "lens") {
+    gauges.lens.heat = 0;
+    gauges.lens.locked = false;
+    return;
+  }
+  const magazine = gauges[primary];
+  magazine.rounds = magazineOf(MAGAZINE_SPECS[primary], player.upgrades).rounds;
+  magazine.locked = false;
+}
+
+/** True while the shield of dew or the rush of sugar lasts. */
+export function boostLasts(player: Player, kind: BoostKind): boolean {
+  return (kind === "shield" ? player.shieldTicks : player.rushTicks) > 0;
+}
+
 /** True while the rush of sugar lasts. */
 export function isRushing(player: Player): boolean {
-  return player.rushTicks > 0;
+  return boostLasts(player, "rush");
 }
 
 /** True while the shield of dew lasts. */
 export function isShielded(player: Player): boolean {
-  return player.shieldTicks > 0;
+  return boostLasts(player, "shield");
+}
+
+/** The rounds that a shot takes from a magazine: none in the rush (it does not empty), else `rounds`. */
+export function roundsUsed(player: Player, rounds: number): number {
+  return isRushing(player) ? 0 : rounds;
 }
 
 /** The magazine of a primary weapon in the rush: it fires `rushFactor` times as fast. Else as it is. */

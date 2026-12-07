@@ -1,4 +1,4 @@
-import type { DropKind } from "../content/drops.ts";
+import type { BoostKind, DropKind } from "../content/drops.ts";
 import type { EnemyKindName } from "../content/enemies.ts";
 import { SPECIAL_WEAPONS, type SpecialWeapon } from "../content/weapons.ts";
 
@@ -106,7 +106,7 @@ export type SimEvent =
   /** Seven caught a drop in its bubble (`content/drops.ts`): the bubble pops. */
   | { type: "drop-caught"; kind: DropKind; x: number; y: number }
   /** The shield of dew or the rush of sugar is over. */
-  | { type: "boost-ended"; kind: "shield" | "rush" }
+  | { type: "boost-ended"; kind: BoostKind }
   /** Seven lost a spot. */
   | { type: "player-hit" }
   /** Seven lost his last spot. The game is lost. */

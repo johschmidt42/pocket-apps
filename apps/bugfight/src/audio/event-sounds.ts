@@ -19,7 +19,7 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   blast: "caterpillarBurst",
   "silk-burst": "silkBurst",
   "loot-collected": "pollen",
-  // Each drop has its own sound (`dropSoundOf()`): this is only the one of the list.
+  // Each drop has its own sound (`DROP_SOUNDS` in `soundFor()`): this entry is only for the list.
   "drop-caught": "dropRush",
   "boost-ended": "boostEnd",
   "player-hit": "sevenHit",

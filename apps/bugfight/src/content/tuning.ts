@@ -38,8 +38,8 @@ export const CLOCK = { y: 50, radius: 10 };
 export const NOZZLE = { x: 0, y: 41 };
 
 /**
- * A level of the campaign without damage gives this part of its pollen once more, as a bonus (see CAMPAIGN.md). A
- * level of the campaign drops no weapon capsules: the workshop makes Seven stronger later.
+ * A level of the campaign without damage gives this part of its pollen once more, as a bonus (see CAMPAIGN.md). The
+ * workshop makes Seven stronger.
  */
 export const NO_DAMAGE_BONUS = 0.5;
 
@@ -89,17 +89,4 @@ export const LOOT = {
   magnetSpeed: 900,
   /** Seven collects a clump that is this near to his hit area. */
   catchDistance: 8,
-};
-
-/** The weapon capsule that dead enemies drop. All lengths are in field units, all times in seconds. */
-export const CAPSULE = {
-  /** This part of the dead enemies drops a capsule. */
-  chance: 0.1,
-  /** After this number of dead enemies with no capsule, the next one drops a capsule for sure. */
-  atLeastEvery: 9,
-  /** A capsule sinks straight down with this speed. It does not hop: thus it differs from pollen. */
-  speed: 150,
-  radius: 13,
-  /** At the highest level, a capsule gives this number of points. */
-  scoreAtMaxLevel: 5,
 };

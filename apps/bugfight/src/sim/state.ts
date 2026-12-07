@@ -1165,18 +1165,8 @@ export type Drop = {
   water?: boolean;
 };
 
-/**
- * Something that a dead enemy dropped and that Seven collects: pollen (one grain or a clump of grains), or a drop in
- * its bubble (`content/drops.ts`).
- */
-export type Loot = {
-  kind: "pollen" | "drop";
-  /** The kind of a drop. Null for pollen. */
-  drop: DropKind | null;
-  /** A drop sways around this x while it sinks. */
-  homeX: number;
-  /** The ticks since the loot came. */
-  age: number;
+/** The place and the motion of a piece of loot. */
+type LootMotion = {
   x: number;
   y: number;
   prevX: number;
@@ -1184,14 +1174,31 @@ export type Loot = {
   /** The speed in field units per second. */
   speedX: number;
   speedY: number;
-  /** Pollen: the number of grains, from 1 to 4. Each grain is one point of the score. A drop has 0. */
-  grains: number;
   radius: number;
+};
+
+/** A grain of pollen or a clump of grains. It falls, hops at the bottom edge, lies still and goes away. */
+export type Pollen = LootMotion & {
+  kind: "pollen";
+  /** The number of grains, from 1 to 4. Each grain is one point of the score. */
+  grains: number;
   /** The number of contacts with the bottom edge. */
   bounces: number;
   /** 0 while the clump moves. Then the ticks since it lies still. */
   restTicks: number;
 };
+
+/** A drop in its bubble (`content/drops.ts`). It sinks and sways around `homeX`. */
+export type DropLoot = LootMotion & {
+  kind: "drop";
+  drop: DropKind;
+  homeX: number;
+  /** The ticks since the drop came. */
+  age: number;
+};
+
+/** Something that a dead enemy dropped and that Seven collects: pollen or a drop. */
+export type Loot = Pollen | DropLoot;
 
 /** The full state of the game. `step()` changes it in place. */
 export type GameState = {

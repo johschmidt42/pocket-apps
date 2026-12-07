@@ -30,6 +30,7 @@ import {
   type Firefly,
   type GameState,
   type Mosquito,
+  type Pollen,
   type Stinkbug,
   type Nest,
   type Wasp,
@@ -2005,16 +2006,8 @@ describe("the picture of the game", () => {
     const { view, scene } = createView();
     const state = createState();
     const clump = { x: 50, y: 60, prevX: 50, prevY: 60, speedX: 0, speedY: 0, radius: 14 };
-    state.loot.push({
-      ...clump,
-      kind: "pollen",
-      drop: null,
-      homeX: 50,
-      age: 0,
-      grains: 3,
-      bounces: 0,
-      restTicks: 0,
-    });
+    const pollen: Pollen = { ...clump, kind: "pollen", grains: 3, bounces: 0, restTicks: 0 };
+    state.loot.push(pollen);
     show(view, state, 0.05, [{ type: "loot-collected", x: 0, y: 0, grains: 4 }]);
     const group = scene.children.find((child) => child.name === "loot")!;
     const picture = group.children[0]!;
@@ -2025,7 +2018,7 @@ describe("the picture of the game", () => {
     expect(instanced(scene, "fade").count).toBeGreaterThan(10);
 
     // A clump that lies still blinks. A clump that is gone has no visible picture.
-    state.loot[0]!.restTicks = 5;
+    pollen.restTicks = 5;
     const seen = new Set<boolean>();
     for (let step = 0; step < 20; step++) {
       show(view, state, 0.03);
@@ -2047,9 +2040,6 @@ describe("the picture of the game", () => {
       drop: "charge",
       homeX: -40,
       age: 0,
-      grains: 0,
-      bounces: 0,
-      restTicks: 0,
     });
     show(view, state, 0.05, [{ type: "drop-caught", kind: "shield", x: 0, y: 0 }]);
     const group = scene.children.find((child) => child.name === "loot")!;

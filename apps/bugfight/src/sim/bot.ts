@@ -265,7 +265,7 @@ function lessonGoal(state: GameState): { x: number; y: number } | null {
       : hint === "collect"
         ? state.loot.filter((piece) => piece.kind === "pollen")
         : hint === "catch"
-          ? state.loot.filter((piece) => piece.drop !== null)
+          ? state.loot.filter((piece) => piece.kind === "drop")
           : [];
   let nearest: { x: number; y: number } | null = null;
   for (const place of places) {
