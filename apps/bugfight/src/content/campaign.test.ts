@@ -6,10 +6,12 @@ import {
   CAMPAIGN,
   CAMPAIGN_LEVELS,
   LEVEL_IDS,
+  levelToShowIn,
   NEW_PROGRESS,
   nextLevel,
   onlyPrimaryIn,
   openLevels,
+  openParts,
   partOf,
   progressAfterWin,
   progressBefore,
@@ -27,7 +29,7 @@ function levelOf(id: string): CampaignLevel {
 
 describe("the campaign", () => {
   it("starts with the tutorial in the garden: two lessons, the shower of rain and the mini boss", () => {
-    expect(CAMPAIGN.map((part) => part.id)).toEqual(["tutorial"]);
+    expect(CAMPAIGN.map((part) => part.id)).toEqual(["tutorial", "chapter1"]);
     expect(CAMPAIGN[0]?.scene).toBe("garden");
     expect(CAMPAIGN_LEVELS.map(({ level }) => level.id)).toEqual(LEVEL_IDS);
     expect(levelOf("mini-boss")).toEqual({
@@ -35,6 +37,33 @@ describe("the campaign", () => {
       kind: "boss",
       boss: "bigcaterpillar",
     });
+  });
+
+  it("goes on with chapter 1 in the ant nest: three levels with waves of ants, then the queen of the ants", () => {
+    const chapter = CAMPAIGN[1];
+    expect(chapter?.scene).toBe("antnest");
+    expect(chapter?.levels.map((level) => level.kind)).toEqual(["waves", "waves", "waves", "boss"]);
+    expect(levelOf("queen")).toEqual({ id: "queen", kind: "boss", boss: "antqueen" });
+    // Drops come by chance in chapter 1: the tutorial taught them.
+    expect(dropsIn(levelOf("nest-entrance"))).toBe(true);
+    expect(onlyPrimaryIn(levelOf("nest-entrance"))).toBe(false);
+  });
+
+  it("names the parts in which the player can play, and the level that the map shows in each", () => {
+    const tutorial = CAMPAIGN[0]!;
+    const chapter = CAMPAIGN[1]!;
+    const start = { cleared: [], pollen: 0, upgrades: NO_UPGRADES };
+    expect(openParts(start)).toEqual([tutorial]);
+    expect(levelToShowIn(tutorial, start)?.id).toBe("first-wings");
+    expect(levelToShowIn(chapter, start)).toBeUndefined();
+    // After the tutorial: the next level is in chapter 1, and the tutorial shows its last level.
+    const later = {
+      ...start,
+      cleared: ["first-wings", "toolbox", "rain", "workshop", "mini-boss"],
+    };
+    expect(openParts(later)).toEqual([tutorial, chapter]);
+    expect(levelToShowIn(chapter, later)?.id).toBe("nest-entrance");
+    expect(levelToShowIn(tutorial, later)?.id).toBe("mini-boss");
   });
 
   it("gives Seven only his primary weapon in the first level: the gas and the special weapon come later", () => {

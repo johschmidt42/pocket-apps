@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { BOSS_WAVES, FIRST_WAVE, WAVES, type Wave } from "../content/waves.ts";
+import { CAMPAIGN_LEVELS, wavesOfLevel } from "../content/campaign.ts";
 import type { WeaponName } from "../content/weapons.ts";
 import { createBot } from "./bot.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
@@ -439,5 +440,30 @@ test.each(BOSS_GAMES)(
     // A boss fight takes longer than a wave of ants, but not forever.
     expect(seconds).toBeGreaterThan(20);
     expect(seconds).toBeLessThan(200);
+  },
+);
+
+/**
+ * The levels with waves of chapter 1, as the campaign plays them: the "Kernspucker", the chestnut rocket and the gas,
+ * the fire power 1 of a player who bought no strength, and drops. In the balance test of 2026-12-07, the bot won 10 of
+ * 10 games of each level, in 75 to 145 seconds.
+ */
+const CHAPTER_GAMES = CAMPAIGN_LEVELS.filter(
+  ({ part, level }) => part.id === "chapter1" && level.kind === "waves",
+).flatMap(({ level }) => [1, 2, 3].map((seed) => ({ id: level.id, level, seed })));
+
+test.each(CHAPTER_GAMES)(
+  "the bot wins the level $id of chapter 1 with the fire power 1 (seed $seed)",
+  ({ level, seed }) => {
+    const [first = {}, ...next] = wavesOfLevel(level);
+    const state = createState(seed, first, { next, drops: 1 });
+    state.player.primary = "seeds";
+    state.player.weapon = "seeds";
+    state.player.special = "rocket";
+    const bot = createBot();
+    while (state.over === null && state.tick < 300 * TICKS_PER_SECOND) step(state, bot(state));
+    expect(state.over).toBe("won");
+    // A level takes some time, but not forever (CAMPAIGN.md: 2 to 5 minutes for a player).
+    expect(state.tick / TICKS_PER_SECOND).toBeGreaterThan(40);
   },
 );

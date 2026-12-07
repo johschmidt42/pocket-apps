@@ -745,14 +745,23 @@ const ENGLISH = {
   /** The heading of the map of the campaign. */
   mapTitle: "Campaign",
   /** The name of each part of the campaign, and of each level. */
-  partNames: { tutorial: "Tutorial · The Garden" } satisfies Record<PartId, string>,
+  partNames: {
+    tutorial: "Tutorial · The Garden",
+    chapter1: "Chapter 1 · The Ant Nest",
+  } satisfies Record<PartId, string>,
   levelNames: {
     "first-wings": "First Wings",
     toolbox: "The Toolbox",
     rain: "Shower of Rain",
     workshop: "Workshop",
     "mini-boss": "Mini Boss",
+    "nest-entrance": "The Entrance",
+    tunnels: "The Tunnels",
+    "brood-chambers": "The Brood Chambers",
+    queen: "The Queen",
   } satisfies Record<LevelId, string>,
+  /** The round arrows at the sides of the map: they go to the part before or after. */
+  goToPart: (name: string) => `Go to ${name}`,
   /** Under the name of a boss fight on the map. The other levels show only their name: their waves are inside. */
   bossLevel: "Boss fight",
   /** Under the name of a workshop on the map. */
@@ -816,11 +825,14 @@ const ENGLISH = {
   /** The pollen that Seven has, on the map and after a level. */
   pollenOwned: (pollen: number) => `Your pollen: ${String(pollen)}`,
   /** The map after the last level. */
-  campaignDone: "Tutorial complete! Chapter 1 comes soon.",
+  campaignDone: "Chapter 1 complete! Chapter 2 comes soon.",
   /** The end of a won level of the campaign. */
   levelWon: "Level cleared!",
   /** The title after the last level of a part in one journey. */
-  partCleared: { tutorial: "Tutorial cleared!" } satisfies Record<PartId, string>,
+  partCleared: {
+    tutorial: "Tutorial cleared!",
+    chapter1: "Chapter 1 cleared!",
+  } satisfies Record<PartId, string>,
   noDamageBonus: (bonus: number) => `No damage bonus: +${String(bonus)}`,
   /** The button after a won level, and the button back to the map. */
   next: "Continue",
@@ -1550,14 +1562,19 @@ const GERMAN: Texts = {
   campaign: "Kampagne",
   freePlay: "Freies Spiel",
   mapTitle: "Kampagne",
-  partNames: { tutorial: "Tutorial · Der Garten" },
+  partNames: { tutorial: "Tutorial · Der Garten", chapter1: "Kapitel 1 · Das Ameisennest" },
   levelNames: {
     "first-wings": "Erste Flügel",
     toolbox: "Werkzeugkiste",
     rain: "Regenschauer",
     workshop: "Werkstatt",
     "mini-boss": "Mini-Boss",
+    "nest-entrance": "Der Eingang",
+    tunnels: "Die Gänge",
+    "brood-chambers": "Die Brutkammern",
+    queen: "Die Königin",
   },
+  goToPart: (name) => `Zu ${name}`,
   bossLevel: "Bosskampf",
   workshopLevel: "Upgrades kaufen",
   workshopTitle: "Werkstatt",
@@ -1604,9 +1621,9 @@ const GERMAN: Texts = {
   levelLabel: (number, name, cleared) =>
     `Level ${String(number)}: ${name}${cleared ? " (geschafft)" : ""}`,
   pollenOwned: (pollen) => `Deine Pollen: ${String(pollen)}`,
-  campaignDone: "Tutorial geschafft! Kapitel 1 kommt bald.",
+  campaignDone: "Kapitel 1 geschafft! Kapitel 2 kommt bald.",
   levelWon: "Level geschafft!",
-  partCleared: { tutorial: "Tutorial geschafft!" },
+  partCleared: { tutorial: "Tutorial geschafft!", chapter1: "Kapitel 1 geschafft!" },
   noDamageBonus: (bonus) => `Bonus ohne Schaden: +${String(bonus)}`,
   next: "Weiter",
   toMap: "Zur Karte",

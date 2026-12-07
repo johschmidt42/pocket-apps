@@ -1,5 +1,6 @@
 import userEvent from "@testing-library/user-event";
 import { NO_UPGRADES } from "../content/upgrades.ts";
+import { LEVEL_IDS } from "../content/campaign.ts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SceneName } from "../content/scenes.ts";
 import type { Part } from "../models/model.ts";
@@ -985,7 +986,7 @@ describe("the campaign", () => {
     const { game } = setup(
       {},
       {
-        cleared: ["first-wings", "toolbox", "rain", "workshop", "mini-boss"],
+        cleared: [...LEVEL_IDS],
         pollen: 0,
         upgrades: NO_UPGRADES,
       },

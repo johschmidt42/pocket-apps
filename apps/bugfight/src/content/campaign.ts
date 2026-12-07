@@ -10,16 +10,25 @@ import type { PrimaryWeapon, SpecialWeapon } from "./weapons.ts";
 
 /**
  * The campaign (see CAMPAIGN.md): parts one after the other, each at one location, each with its levels. The player
- * plays the levels in their order. Today the campaign has the tutorial in the garden. Chapter 1 (the ant nest) comes
- * later.
+ * plays the levels in their order. Today the campaign has the tutorial in the garden and chapter 1 in the ant nest.
  */
 
 /** The ids of the levels. A new level gets a new id: the data file keeps the ids of the levels that the player won. */
-export const LEVEL_IDS = ["first-wings", "toolbox", "rain", "workshop", "mini-boss"] as const;
+export const LEVEL_IDS = [
+  "first-wings",
+  "toolbox",
+  "rain",
+  "workshop",
+  "mini-boss",
+  "nest-entrance",
+  "tunnels",
+  "brood-chambers",
+  "queen",
+] as const;
 export type LevelId = (typeof LEVEL_IDS)[number];
 
 /** The ids of the parts of the campaign. */
-export const PART_IDS = ["tutorial"] as const;
+export const PART_IDS = ["tutorial", "chapter1"] as const;
 export type PartId = (typeof PART_IDS)[number];
 
 /**
@@ -146,6 +155,43 @@ export const CAMPAIGN: CampaignPart[] = [
       { id: "mini-boss", kind: "boss", boss: "bigcaterpillar" },
     ],
   },
+  {
+    // Chapter 1: the ant nest, with the queen of the ants at its end. Nearly all enemies are ants: each level brings
+    // kinds of ants that the player has not met yet. The hazard level, the mentor and the workshop come later.
+    id: "chapter1",
+    scene: "antnest",
+    levels: [
+      // At the entrance of the nest: the flying ants that the player knows, then the guard ants that block the way.
+      {
+        id: "nest-entrance",
+        kind: "waves",
+        waves: [["ants"], ["guards"], ["ants", "fireants"]],
+        amount: 0.8,
+        onlyPrimary: false,
+      },
+      // In the tunnels: the leafcutter ants with their leaves, then the carpenter ants that dive.
+      {
+        id: "tunnels",
+        kind: "waves",
+        waves: [["leafcutters"], ["carpenters"], ["fireants", "leafcutters"]],
+        amount: 0.9,
+        onlyPrimary: false,
+      },
+      // Near the queen: her brood chambers, with all kinds of ants together.
+      {
+        id: "brood-chambers",
+        kind: "waves",
+        waves: [
+          ["fireants", "guards"],
+          ["carpenters", "ants"],
+          ["guards", "leafcutters", "fireants"],
+        ],
+        amount: 1,
+        onlyPrimary: false,
+      },
+      { id: "queen", kind: "boss", boss: "antqueen" },
+    ],
+  },
 ];
 
 /** All levels of the campaign in their order, with their part. */
@@ -200,6 +246,26 @@ export function openLevels(progress: CampaignProgress): CampaignLevel[] {
 /** The level that the map shows: the chosen level, or after the last level the last level. */
 export function shownLevel(level: CampaignLevel | null): CampaignLevel | undefined {
   return level ?? CAMPAIGN_LEVELS.at(-1)?.level;
+}
+
+/** The parts in which the player can play a level now (see `openLevels()`), in their order. */
+export function openParts(progress: CampaignProgress): CampaignPart[] {
+  const open = openLevels(progress);
+  return CAMPAIGN.filter((part) => part.levels.some((level) => open.includes(level)));
+}
+
+/**
+ * The level that the map shows when the player goes to a part: the next level if it is in the part, else the last
+ * level of the part that the player can play.
+ */
+export function levelToShowIn(
+  part: CampaignPart,
+  progress: CampaignProgress,
+): CampaignLevel | undefined {
+  const next = nextLevel(progress);
+  if (next !== null && part.levels.includes(next)) return next;
+  const open = openLevels(progress);
+  return part.levels.filter((level) => open.includes(level)).at(-1);
 }
 
 /** The part of a level. */

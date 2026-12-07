@@ -63,9 +63,53 @@ it("says that the part is complete after its last level, and has no button that 
       onBack={vi.fn()}
     />,
   );
-  expect(screen.getByText("Tutorial complete! Chapter 1 comes soon.")).toBeVisible();
-  expect(screen.getByRole("radio", { name: "Level 5: Mini Boss (cleared)" })).toBeVisible();
+  expect(screen.getByText("Chapter 1 complete! Chapter 2 comes soon.")).toBeVisible();
+  // The map shows the last part: chapter 1, with its levels from 1.
+  expect(screen.getByText("Chapter 1 · The Ant Nest")).toBeVisible();
+  expect(screen.getByRole("radio", { name: "Level 4: The Queen (cleared)" })).toBeVisible();
   expect(screen.queryByRole("button", { name: "Start" })).not.toBeInTheDocument();
+});
+
+it("shows one part at a time; the arrows at its sides go to the part before or after", async () => {
+  const onLevel = vi.fn();
+  const progress = {
+    cleared: ["first-wings", "toolbox", "rain", "workshop", "mini-boss"],
+    pollen: 0,
+    upgrades: NO_UPGRADES,
+  };
+  const { rerender } = render(
+    <CampaignScreen
+      progress={progress}
+      level={levelOf("nest-entrance")}
+      sevenColor="red"
+      onLevel={onLevel}
+      onStart={vi.fn()}
+      onBack={vi.fn()}
+    />,
+  );
+  // Chapter 1: its first level, and the fog after it. No level of the tutorial.
+  expect(screen.getByText("Chapter 1 · The Ant Nest")).toBeVisible();
+  expect(screen.getAllByRole("radio")).toHaveLength(1);
+  expect(screen.getByRole("radio", { name: "Level 1: The Entrance" })).toBeChecked();
+  expect(screen.queryByRole("button", { name: /Go to Chapter 1/ })).not.toBeInTheDocument();
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("button", { name: "Go to Tutorial · The Garden" }));
+  expect(onLevel).toHaveBeenCalledWith("mini-boss");
+  rerender(
+    <CampaignScreen
+      progress={progress}
+      level={levelOf("mini-boss")}
+      sevenColor="red"
+      onLevel={onLevel}
+      onStart={vi.fn()}
+      onBack={vi.fn()}
+    />,
+  );
+  expect(screen.getByText("Tutorial · The Garden")).toBeVisible();
+  expect(screen.getAllByRole("radio")).toHaveLength(5);
+  expect(screen.queryByRole("button", { name: /Go to Tutorial/ })).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Go to Chapter 1 · The Ant Nest" }));
+  expect(onLevel).toHaveBeenLastCalledWith("nest-entrance");
 });
 
 it("says that a level is a boss fight", () => {
