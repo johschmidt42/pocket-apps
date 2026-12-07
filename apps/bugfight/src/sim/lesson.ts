@@ -28,11 +28,11 @@ export const FLOWER_RADIUS = 34;
  * The scene of the step "visit" (the user's ideas, 2026-12-04; the player controls nothing). Seen from above, we fly
  * to a tall tree (`approach`: the ground still goes `distance` field units, in `seconds`; the view moves all layers
  * with it). At the start, the tree with its roots is out of the field: it comes with the ground and never pops up
- * (in the journey, the level starts in the middle of a flight). Seven hovers in the middle. At `surpriseSeconds` he sees the mechanic at the entrance of her shop at the
- * foot of the tree, and is surprised. From `turn.from` he turns to her in `turn.seconds`. At `flight.from` he flies
- * to her in `flight.seconds`: straight to his place in front of the entrance (`spot`, from the entrance), on a light
- * S line (`flight.swing` field units to each side), always with his head in the direction of his flight. There he
- * lands and sits.
+ * (in the journey, the level starts in the middle of a flight). Seven hovers in the middle. At `surpriseSeconds`,
+ * when her deck is in the field, he sees the mechanic at the entrance of her shop and is surprised. From `turn.from`
+ * he turns to her in `turn.seconds`. At `flight.from` he flies to her in `flight.seconds`: straight to his place on
+ * her deck (`spot`, from her), on a light S line (`flight.swing` field units to each side), always with his head in
+ * the direction of his flight. There he lands and sits.
  */
 export const VISIT = {
   approach: { distance: 1100, seconds: 4.5 },
