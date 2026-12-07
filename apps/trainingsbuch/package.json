@@ -1,6 +1,6 @@
 {
   "name": "trainingsbuch",
-  "version": "7.0.0",
+  "version": "7.1.0",
   "private": true,
   "type": "module",
   "description": "Speichert deine Ergebnisse bei Benchmark-, Hero- und Open-Workouts und deine eigenen Workouts. Auf Wunsch liest die KI sie aus Text oder Foto.",

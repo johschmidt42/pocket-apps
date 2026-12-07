@@ -20,6 +20,8 @@ export type DragHandleProps = ComponentProps<typeof Button> & {
 export function DragHandle({ name, small = false, ...props }: DragHandleProps) {
   return (
     <Button
+      // In a form, a button without a type would send the form.
+      type="button"
       variant="ghost"
       size={small ? "icon-xs" : "icon-sm"}
       className={
