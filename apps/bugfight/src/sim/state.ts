@@ -13,6 +13,7 @@ import {
   type WeaponName,
 } from "../content/weapons.ts";
 import type { DropKind } from "../content/drops.ts";
+import type { ArmyPath } from "../content/enemies.ts";
 import type { EnemyKindName } from "../content/enemies.ts";
 import { NO_UPGRADES, type Upgrades } from "../content/upgrades.ts";
 import { FIRST_WAVE, type Wave } from "../content/waves.ts";
@@ -398,9 +399,13 @@ export type ArmyAnt = EnemyBase & {
   column: number;
   delayTicks: number;
   travel: number;
-  /** The lap of its way that it flies now (-1 before its start), and the middle of the lane of that lap. */
+  /** The number of the lap that it flies now (-1 before its start), and its travel at the start of the lap. */
   lap: number;
+  lapStart: number;
+  /** The lap: its path, the middle of its lane, and its side. See `Lap` in `armyants.ts`. */
+  path: ArmyPath;
   lane: number;
+  side: 1 | -1;
 };
 
 /** A leafcutter ant: a variant of the flying ant. It cuts leaves that fall. See `leafcutters.ts`. */

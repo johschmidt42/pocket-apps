@@ -189,6 +189,17 @@ export const WOODANT = {
   fan: { drops: 5, spread: 0.95, speed: 330, radius: 8 },
 };
 
+/**
+ * The shapes of the laps of a column (the user's wish, 2026-12-07: more than one kind of path). The head of a column
+ * chooses one for each lap; the ants behind it follow it.
+ * - "wave": a wave line down through the field.
+ * - "slant": from one top corner across the field to the other bottom corner.
+ * - "loop": straight down, a full loop in the middle of the field, and on down.
+ * - "uturn": down to the height over Seven, and back up: a U.
+ */
+export const ARMY_PATHS = ["wave", "slant", "loop", "uturn"] as const;
+export type ArmyPath = (typeof ARMY_PATHS)[number];
+
 /** The columns of army ants of a wave: `columns` columns of `length` ants. */
 export type ArmyGroup = { columns: number; length: number };
 
