@@ -305,6 +305,8 @@ export type GameOptions = {
   boss?: BossChoice;
   /** The campaign starts at this level: all levels before it count as won. For tests of a later level. */
   campaign?: LevelId;
+  /** The pollen of Seven in the campaign at the start, for tests of the workshop. */
+  pollen?: number;
   /** The scene at the start. */
   scene?: SceneName;
   /** The special weapon at the start: the chestnut rocket or the silk bomb. */
@@ -350,7 +352,7 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
  * Reads the options from the address: `?debug`, `?hit`, `?level=5`, `?weapon=spray`, `?spots=1`, `?rows=1`, `?bot`,
  * `?enemies=mosquitoes`, `?boss=bigcaterpillar` (or another name in `BOSS_CHOICES`), `?scene=pond` (or another name in `SCENES`), `?special=silk` (or `rocket`),
  * `?formation=ring` (or another name in `BLOCK_FORMATIONS`), `?entry=loop` (or another name in `BLOCK_ENTRIES`),
- * `?flights=2`, `?campaign=mini-boss` (or another id in `LEVEL_IDS`).
+ * `?flights=2`, `?campaign=mini-boss` (or another id in `LEVEL_IDS`), `?pollen=60`.
  */
 export function readOptions(search: string): GameOptions {
   const query = new URLSearchParams(search);
@@ -373,6 +375,8 @@ export function readOptions(search: string): GameOptions {
   if (boss !== null && isOneOf(BOSS_CHOICES, boss)) options.boss = boss;
   const campaign = query.get("campaign");
   if (campaign !== null && isOneOf(LEVEL_IDS, campaign)) options.campaign = campaign;
+  const pollen = numberOf(query, "pollen");
+  if (pollen !== undefined) options.pollen = Math.max(Math.round(pollen), 0);
   const scene = query.get("scene");
   if (scene !== null && isOneOf(SCENES, scene)) options.scene = scene;
   const special = query.get("special");
@@ -434,6 +438,7 @@ export function createGame(
   let special: SpecialWeapon = options.special ?? saved?.special ?? DEFAULT_SPECIAL;
   let mode: Mode = "free";
   let progress = options.campaign === undefined ? savedProgress : progressBefore(options.campaign);
+  if (options.pollen !== undefined) progress = { ...progress, pollen: options.pollen };
   /** The level of the campaign that the map shows: at first the next level. */
   let level: CampaignLevel | null = nextLevel(progress);
   let result: LevelResult | null = null;

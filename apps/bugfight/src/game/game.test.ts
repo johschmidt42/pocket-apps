@@ -927,6 +927,13 @@ describe("the campaign", () => {
     expect(readOptions("?campaign=moon")).not.toHaveProperty("campaign");
   });
 
+  it("gives Seven the pollen of the address option: the workshop can be tested at once", () => {
+    const { game } = setup(readOptions("?campaign=workshop&pollen=60"));
+    expect(game.info().progress.pollen).toBe(60);
+    expect(readOptions("?pollen=-5").pollen).toBe(0);
+    expect(readOptions("?pollen=many")).not.toHaveProperty("pollen");
+  });
+
   it("shows no level after the last level: start does nothing", () => {
     const { game } = setup(
       {},
