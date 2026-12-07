@@ -24,8 +24,15 @@ const RANGE = testEntry("r", { kind: "range", start: "2020", end: "2022" });
 const DATA: ZeitstrahlData = {
   activeTimelineId: "a",
   timelines: [
-    { id: "a", name: "A", scale: "real", trunk: "gray", entries: [POINT, RANGE] },
-    { id: "b", name: "B", scale: "real", trunk: "gray", entries: [] },
+    {
+      id: "a",
+      name: "A",
+      scale: "real",
+      orientation: "vertical",
+      trunk: "gray",
+      entries: [POINT, RANGE],
+    },
+    { id: "b", name: "B", scale: "real", orientation: "vertical", trunk: "gray", entries: [] },
   ],
 };
 
@@ -48,6 +55,7 @@ describe("timelines", () => {
       id: "c",
       name: "C",
       scale: "real",
+      orientation: "vertical",
       trunk: "gray",
       entries: [],
     });

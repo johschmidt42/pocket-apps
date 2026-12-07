@@ -228,6 +228,78 @@ test.describe("zeitstrahl in Chrome and Edge", () => {
   });
 });
 
+test.describe("zeitstrahl from left to right", () => {
+  test("converts an old file, shows the timeline from left to right and keeps it after a reload", async ({
+    page,
+    pageErrors,
+  }) => {
+    await page.setViewportSize({ width: 1300, height: 900 });
+    await withDataFolder(page);
+    await page.goto(releaseUrl("zeitstrahl.html"));
+    // A file of schema version 1 (Zeitstrahl 2.6): its timeline has no orientation.
+    const entry = (id: string, year: number) => ({
+      id,
+      title: id,
+      description: "",
+      when: { kind: "range", start: String(year), end: String(year + 2) },
+      side: "auto",
+      visible: true,
+    });
+    await writeDataFile(
+      page,
+      "zeitstrahl/zeitstrahl.json",
+      dataFileText("zeitstrahl", 1, {
+        activeTimelineId: "a",
+        timelines: [
+          {
+            id: "a",
+            name: "Test",
+            scale: "real",
+            trunk: "gray",
+            entries: [entry("Erstens", 2000), entry("Zweitens", 2008), entry("Drittens", 2016)],
+          },
+        ],
+      }),
+    );
+    await page.getByRole("button", { name: "Ordner wählen …" }).click();
+    await expect(page.getByRole("radio", { name: "Senkrecht" })).toBeChecked();
+
+    await page.getByRole("radio", { name: "Waagerecht" }).click();
+    await expect(page.getByRole("status")).toHaveText("Gespeichert");
+    const box = async (title: string) => {
+      const found = await page.getByRole("button", { name: new RegExp(`^${title}`) }).boundingBox();
+      if (!found) throw new Error(`No card ${title}`);
+      return found;
+    };
+    const trunk = await page
+      .getByRole("button", { name: /^Farbe des Stamms ändern/ })
+      .boundingBox();
+    const [first, second, third] = [
+      await box("Erstens"),
+      await box("Zweitens"),
+      await box("Drittens"),
+    ];
+    // Time goes from left to right. The cards take turns above and below the trunk.
+    expect(first.x).toBeLessThan(second.x);
+    expect(second.x).toBeLessThan(third.x);
+    expect(trunk && trunk.width > trunk.height).toBe(true);
+    expect(first.y + first.height).toBeLessThan(trunk?.y ?? 0);
+    expect(second.y).toBeGreaterThan((trunk?.y ?? 0) + (trunk?.height ?? 0));
+
+    const saved = JSON.parse((await readDataFile(page, "zeitstrahl/zeitstrahl.json")) ?? "") as {
+      schemaVersion: number;
+      data: { timelines: { orientation: string }[] };
+    };
+    expect(saved.schemaVersion).toBe(3);
+    expect(saved.data.timelines[0]?.orientation).toBe("horizontal");
+    expect(await readDataFile(page, "zeitstrahl/zeitstrahl.backup-v1.json")).not.toBeNull();
+
+    await page.reload();
+    await expect(page.getByRole("radio", { name: "Waagerecht" })).toBeChecked();
+    expect(pageErrors).toEqual([]);
+  });
+});
+
 test.describe("zeitstrahl on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 

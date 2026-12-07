@@ -3,12 +3,20 @@ import { isOneOf } from "@pocket-apps/core/one-of";
 import { Button } from "@pocket-apps/ui/components/button";
 import { Toggle } from "@pocket-apps/ui/components/toggle";
 import { ToggleGroup, ToggleGroupItem } from "@pocket-apps/ui/components/toggle-group";
-import { Eye, Pencil, Plus, Trash2 } from "lucide-react";
+import { Eye, MoveHorizontal, MoveVertical, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { periodStart } from "./dates.ts";
 import { EntryDialog, type EntryDraft, type EntryInput } from "./entry-dialog.tsx";
 import { EXAMPLE_ENTRIES } from "./example.ts";
-import { SCALES, useDataFile, type Entry, type Scale } from "./schema.ts";
+import { HintTooltip } from "./hint-tooltip.tsx";
+import {
+  ORIENTATIONS,
+  SCALES,
+  useDataFile,
+  type Entry,
+  type Orientation,
+  type Scale,
+} from "./schema.ts";
 import { TimelineBar } from "./timeline-bar.tsx";
 import { TimelineChart } from "./timeline-chart.tsx";
 import {
@@ -20,6 +28,7 @@ import {
   removeTimeline,
   renameTimeline,
   selectTimeline,
+  setOrientation,
   setScale,
   toggleEntry,
   upsertEntry,
@@ -35,6 +44,16 @@ const TIMELINE_NAME_TEXTS = {
 const SCALE_LABELS: Record<Scale, string> = {
   real: "Echte Abstände",
   compact: "Lücken kürzen",
+};
+
+const ORIENTATION_LABELS: Record<Orientation, string> = {
+  vertical: "Senkrecht",
+  horizontal: "Waagerecht",
+};
+
+const ORIENTATION_ICONS: Record<Orientation, typeof MoveVertical> = {
+  vertical: MoveVertical,
+  horizontal: MoveHorizontal,
 };
 
 /** The timelines and their entries. Use it only inside `DataFileProvider`. */
@@ -148,6 +167,29 @@ export function ZeitstrahlView({ today }: { today: string }) {
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              spacing={0}
+              size="sm"
+              aria-label="Richtung"
+              value={timeline.orientation}
+              onValueChange={(value) => {
+                if (isOneOf(ORIENTATIONS, value))
+                  update((current) => setOrientation(current, timeline.id, value));
+              }}
+            >
+              {ORIENTATIONS.map((value) => {
+                const Icon = ORIENTATION_ICONS[value];
+                return (
+                  <HintTooltip key={value} hint={ORIENTATION_LABELS[value]} side="bottom">
+                    <ToggleGroupItem value={value} aria-label={ORIENTATION_LABELS[value]}>
+                      <Icon />
+                    </ToggleGroupItem>
+                  </HintTooltip>
+                );
+              })}
+            </ToggleGroup>
             <Button
               size="sm"
               onClick={() => {
@@ -170,6 +212,7 @@ export function ZeitstrahlView({ today }: { today: string }) {
             <TimelineChart
               entries={EXAMPLE_ENTRIES}
               scale={timeline.scale}
+              orientation={timeline.orientation}
               today={todayNumber}
               showHidden={false}
               actions={{ kind: "example" }}
@@ -181,6 +224,7 @@ export function ZeitstrahlView({ today }: { today: string }) {
           <TimelineChart
             entries={timeline.entries}
             scale={timeline.scale}
+            orientation={timeline.orientation}
             today={todayNumber}
             showHidden={showingHidden}
             actions={{ kind: "edit", onEdit: edit, onToggle: toggle }}

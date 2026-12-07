@@ -3,14 +3,23 @@ import { describe, expect, it } from "vitest";
 import { initialData, schema, type ZeitstrahlData } from "./schema.ts";
 
 describe("zeitstrahl schema", () => {
-  it("starts at version 1 with one empty timeline", () => {
-    expect(currentVersion(schema)).toBe(1);
+  it("starts at version 3 with one empty timeline", () => {
+    expect(currentVersion(schema)).toBe(3);
     const initial = schema.initial();
     expect(schema.validate.parse(initial)).toEqual(initial);
     let next = 0;
     expect(initialData(() => String(++next))).toEqual({
       activeTimelineId: "1",
-      timelines: [{ id: "1", name: "Mein Zeitstrahl", scale: "real", trunk: "gray", entries: [] }],
+      timelines: [
+        {
+          id: "1",
+          name: "Mein Zeitstrahl",
+          scale: "real",
+          orientation: "vertical",
+          trunk: "gray",
+          entries: [],
+        },
+      ],
     });
   });
 
@@ -22,6 +31,7 @@ describe("zeitstrahl schema", () => {
           id: "a",
           name: "A",
           scale: "real",
+          orientation: "vertical",
           trunk: "gray",
           entries: [
             {
@@ -31,6 +41,7 @@ describe("zeitstrahl schema", () => {
               when: { kind: "point", date },
               side: "auto",
               visible: true,
+              color: "blue",
             },
           ],
         },
@@ -47,7 +58,9 @@ describe("zeitstrahl schema", () => {
   it("needs an active timeline that exists", () => {
     const result = schema.validate.safeParse({
       activeTimelineId: "x",
-      timelines: [{ id: "a", name: "A", scale: "real", trunk: "gray", entries: [] }],
+      timelines: [
+        { id: "a", name: "A", scale: "real", orientation: "vertical", trunk: "gray", entries: [] },
+      ],
     });
     expect(result.success).toBe(false);
     expect(schema.validate.safeParse({ activeTimelineId: "a", timelines: [] }).success).toBe(false);

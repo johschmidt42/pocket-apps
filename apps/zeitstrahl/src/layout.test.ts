@@ -2,11 +2,17 @@ import { describe, expect, it } from "vitest";
 import { dayNumber } from "./dates.ts";
 import {
   buildScale,
+  cardEdge,
+  cardLength,
+  chipDistance,
+  chipWidth,
   dateChips,
   GEOMETRY,
   layoutTimeline,
+  placeStaircase,
   placeLabels,
   resolveSides,
+  TODAY_LABEL,
   tickDays,
   tickLabel,
   tickStep,
@@ -83,11 +89,9 @@ describe("layoutTimeline", () => {
     expect(layout.height).toBeGreaterThanOrEqual(GEOMETRY.pad * 2 + axis);
   });
 
-  it("keeps the order of the sides and the colors in one column", () => {
+  it("puts all cards right of the trunk in one column", () => {
     const layout = layoutTimeline(CV, "real", TODAY, "one");
     expect(layout.marks.map((entry) => entry.side)).toEqual(["right", "right", "right", "right"]);
-    expect(mark(layout, "birth").colorSide).toBe("left");
-    expect(mark(layout, "school").colorSide).toBe("right");
   });
 
   it("keeps the sides of the other entries when an entry is hidden", () => {
@@ -180,6 +184,88 @@ describe("layoutTimeline", () => {
     expect(labels).toEqual(["2002", "2004", "2006", "2008"]);
   });
 
+  it("puts the cards of a horizontal timeline above and below the trunk, with free stems", () => {
+    const entries = Array.from({ length: 8 }, (_, index) =>
+      testEntry(String(index), { kind: "point", date: `${String(2000 + index)}-06-01` }),
+    );
+    const layout = layoutTimeline(entries, "real", TODAY, "across");
+    for (const side of ["left", "right"] as const) {
+      const onSide = layout.marks.filter((each) => each.side === side);
+      expect(onSide).toHaveLength(4);
+      const covers = (a: Mark, x: number) => a.labelTop <= x && x < a.labelTop + GEOMETRY.cardWidth;
+      for (const card of onSide) {
+        // The stem of the card starts at its entry and meets the card near its left edge.
+        expect(card.labelTop).toBe(card.y1 - GEOMETRY.stemInset);
+        // No stem goes through a card nearer the trunk.
+        const crossed = onSide.filter((other) => other.lane < card.lane && covers(other, card.y1));
+        expect(crossed).toEqual([]);
+        // Two cards in a row do not overlap.
+        const overlapping = onSide.filter(
+          (other) =>
+            other !== card &&
+            other.lane === card.lane &&
+            Math.abs(other.labelTop - card.labelTop) < GEOMETRY.cardWidth + GEOMETRY.labelGap,
+        );
+        expect(overlapping).toEqual([]);
+      }
+    }
+    expect(cardLength("across")).toBe(GEOMETRY.cardWidth);
+    expect(cardLength("two")).toBe(GEOMETRY.labelHeight);
+    expect(cardEdge({ lane: 0 })).toBe(GEOMETRY.labelEdge);
+    expect(cardEdge({ lane: 1 })).toBe(
+      GEOMETRY.labelEdge + GEOMETRY.labelHeight + GEOMETRY.labelGap,
+    );
+  });
+
+  it("fills the width of the window with a horizontal timeline", () => {
+    const entries = [
+      testEntry("a", { kind: "point", date: "2000" }),
+      testEntry("b", { kind: "point", date: "2001" }),
+    ];
+    expect(layoutTimeline(entries, "real", TODAY, "across", false, 1200).height).toBe(1200);
+    // A short window does not make the picture shorter than without it.
+    const alone = layoutTimeline(entries, "real", TODAY, "across").height;
+    expect(layoutTimeline(entries, "real", TODAY, "across", false, 100).height).toBe(alone);
+  });
+
+  it("leaves out the tick chips under a ring by the half chip width on a horizontal trunk", () => {
+    const entries = [
+      testEntry("a", { kind: "point", date: "2000" }),
+      testEntry("b", { kind: "point", date: "2010" }),
+    ];
+    const layout = layoutTimeline(entries, "real", TODAY, "across");
+    const clearance = chipWidth("2000") / 2 + GEOMETRY.ringRadius;
+    expect(layout.ticks.length).toBeGreaterThan(0);
+    for (const tick of layout.ticks) {
+      for (const placed of layout.marks) {
+        expect(Math.abs(tick.y - placed.y1)).toBeGreaterThanOrEqual(clearance);
+      }
+    }
+  });
+
+  it("leaves out the tick chips that the chip of today or of a cut gap would touch", () => {
+    const entries = [
+      testEntry("old", { kind: "point", date: "1990" }),
+      testEntry("job", { kind: "ongoing", start: "2020-01" }),
+    ];
+    for (const form of ["two", "across"] as const) {
+      const layout = layoutTimeline(entries, "compact", TODAY, form);
+      expect(layout.breaks).toHaveLength(1);
+      const chips = [
+        { y: layout.today ?? 0, label: TODAY_LABEL },
+        ...layout.breaks.map((gap) => ({ y: (gap.top + gap.bottom) / 2, label: gap.label })),
+      ];
+      expect(layout.ticks.length).toBeGreaterThan(0);
+      for (const tick of layout.ticks) {
+        for (const chip of chips) {
+          expect(Math.abs(tick.y - chip.y)).toBeGreaterThanOrEqual(
+            chipDistance(chip.label, tick.label, form, GEOMETRY.dateClearance),
+          );
+        }
+      }
+    }
+  });
+
   it("places the hidden entries too when the user wants to see them", () => {
     const entries = [
       testEntry("a", { kind: "point", date: "2000" }),
@@ -194,30 +280,44 @@ describe("layoutTimeline", () => {
 describe("dateChips", () => {
   const at = (when: When, y1: number, y2: number): Mark => ({
     entry: testEntry("e", when),
-    colorSide: "left",
     side: "left",
     y1,
     y2,
     labelTop: 0,
+    lane: 0,
   });
 
   it("shows the start and the end of a range where the branch touches the trunk", () => {
-    expect(dateChips(at({ kind: "range", start: "2018-10", end: "2021-09" }, 100, 300))).toEqual([
+    expect(
+      dateChips(at({ kind: "range", start: "2018-10", end: "2021-09" }, 100, 300), "two"),
+    ).toEqual([
       { y: 100, label: "10/2018" },
       { y: 300, label: "09/2021" },
     ]);
   });
 
+  it("shows one chip for a range that is too short for two chips side by side", () => {
+    const range = { kind: "range", start: "2018-10", end: "2021-09" } as const;
+    const apart = chipDistance("10/2018", "09/2021", "across", GEOMETRY.dateGap);
+    expect(apart).toBe(chipWidth("10/2018") + GEOMETRY.chipSpace);
+    expect(dateChips(at(range, 100, 100 + apart), "across")).toHaveLength(2);
+    expect(dateChips(at(range, 100, 100 + apart - 1), "across")).toEqual([
+      { y: 100 + (apart - 1) / 2, label: "10/2018 – 09/2021" },
+    ]);
+    // Vertical chips need less space: they are side by side only in height.
+    expect(dateChips(at(range, 100, 100 + GEOMETRY.dateGap), "two")).toHaveLength(2);
+  });
+
   it("shows one chip for a point, an ongoing range and a short range", () => {
-    expect(dateChips(at({ kind: "point", date: "1995-04-12" }, 50, 50))).toEqual([
+    expect(dateChips(at({ kind: "point", date: "1995-04-12" }, 50, 50), "two")).toEqual([
       { y: 50, label: "12.04.1995" },
     ]);
-    expect(dateChips(at({ kind: "ongoing", start: "2024-01" }, 50, 400))).toEqual([
+    expect(dateChips(at({ kind: "ongoing", start: "2024-01" }, 50, 400), "two")).toEqual([
       { y: 50, label: "01/2024" },
     ]);
-    expect(dateChips(at({ kind: "range", start: "2016-02", end: "2016-07" }, 50, 60))).toEqual([
-      { y: 55, label: "02/2016 – 07/2016" },
-    ]);
+    expect(
+      dateChips(at({ kind: "range", start: "2016-02", end: "2016-07" }, 50, 60), "two"),
+    ).toEqual([{ y: 55, label: "02/2016 – 07/2016" }]);
   });
 });
 
@@ -322,5 +422,36 @@ describe("scales", () => {
       400,
     );
     expect(scale.pieces).toEqual([{ from: 0, to: 200, top: GEOMETRY.pad }]);
+  });
+});
+
+describe("placeStaircase", () => {
+  const inset = GEOMETRY.stemInset;
+  const reach = GEOMETRY.cardWidth + GEOMETRY.labelGap;
+
+  it("puts cards next to the trunk when they do not cover each other", () => {
+    expect(placeStaircase([100, 100 + reach])).toEqual([
+      { start: 100 - inset, lane: 0 },
+      { start: 100 - inset + reach, lane: 0 },
+    ]);
+  });
+
+  it("puts a card one row farther out than the later cards that it covers", () => {
+    // The first card covers the second, and the second covers the third.
+    expect(placeStaircase([100, 200, 300])).toEqual([
+      { start: 100 - inset, lane: 2 },
+      { start: 200 - inset, lane: 1 },
+      { start: 300 - inset, lane: 0 },
+    ]);
+    // The first card covers only the second. The third card is free.
+    expect(placeStaircase([100, 150, 150 + reach + inset])).toEqual([
+      { start: 100 - inset, lane: 1 },
+      { start: 150 - inset, lane: 0 },
+      { start: 150 + reach, lane: 0 },
+    ]);
+  });
+
+  it("does not put a card left of 0", () => {
+    expect(placeStaircase([0])).toEqual([{ start: 0, lane: 0 }]);
   });
 });

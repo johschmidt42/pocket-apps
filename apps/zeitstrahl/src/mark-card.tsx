@@ -2,7 +2,9 @@ import { Button } from "@pocket-apps/ui/components/button";
 import { Eye, EyeOff, MessageSquareText } from "lucide-react";
 import type { BubblePlace } from "./bubble-place.ts";
 import { durationText, formatWhen } from "./dates.ts";
-import { GEOMETRY, type Columns, type Mark } from "./layout.ts";
+import type { Outward } from "./bubble-place.ts";
+import { cardEdge, GEOMETRY, type Form, type Mark } from "./layout.ts";
+import { ENTRY_COLOR_STYLES } from "./entry-colors.ts";
 import { HintTooltip } from "./hint-tooltip.tsx";
 import { LeafTooltip } from "./leaf-tooltip.tsx";
 import type { Entry } from "./schema.ts";
@@ -23,62 +25,88 @@ export type ChartActions =
   | { kind: "example" };
 
 /**
- * The look of a card. The name tells the side of the card in the picture and its color.
- * - `leaf`: a leaf shape. Two corners are round, two are small. The left side is the mirror.
- * - `color`: a light tint of the side color on the full card, and a border in the side color.
- *   The border gets stronger while the card is active.
- * A card on the left always has `--chart-1`. Only in one column, a card on the right can have
- * `--chart-1`.
+ * The leaf shape of a card. Two corners are round, two are small. `mirror` is the other shape:
+ * the card left of a vertical trunk, or below a horizontal trunk. The color comes from the entry
+ * (see `ENTRY_COLOR_STYLES`).
  */
-const LOOKS = {
-  rightChart1: {
-    leaf: "rounded-[1.25rem_0.375rem]",
-    color: "border-chart-1/30 bg-chart-1/8 group-hover/card:border-chart-1/60",
-  },
-  rightChart2: {
-    leaf: "rounded-[1.25rem_0.375rem]",
-    color: "border-chart-2/30 bg-chart-2/8 group-hover/card:border-chart-2/60",
-  },
-  leftChart1: {
-    leaf: "rounded-[0.375rem_1.25rem]",
-    color: "border-chart-1/30 bg-chart-1/8 group-hover/card:border-chart-1/60",
-  },
+const LEAVES = {
+  leaf: "rounded-[1.25rem_0.375rem]",
+  mirror: "rounded-[0.375rem_1.25rem]",
+};
+
+type CardBox = {
+  x: number | string;
+  y: number;
+  width: number | string;
+  /** The classes of the box around the card. */
+  box: string;
+  leaf: string;
+  /** The side of the card away from the trunk: there, its description bubble goes. */
+  outward: Outward;
 };
 
 /**
- * The card box: its left edge, its width, the padding to the trunk (`labelEdge`) and its look. The
- * box reaches to the middle of the trunk. Thus the `foreignObject` of the box lets pointer events
- * through, and only the card in it takes them. Else the box would cover the trunk, and a click on
- * the trunk would not work.
+ * The card box: its place, its width, the padding to the trunk (`labelEdge`) and its leaf shape.
+ * Vertical: the box reaches to the middle of the trunk. Thus the `foreignObject` of the box lets
+ * pointer events through, and only the card in it takes them. Else the box would cover the trunk,
+ * and a click on the trunk would not work. Horizontal (`across`): the box is as large as the card,
+ * in its row above or below the trunk (see `cardEdge`). There, the picture puts the trunk at y = 0.
  */
-function cardBox(mark: Mark, columns: Columns) {
-  if (columns === "one") {
-    // 36 px (the trunk) + 64 px (labelEdge) = 100 px = pl-25.
-    return {
-      x: 0,
-      width: "100%",
-      box: "flex h-full items-center justify-start pl-25",
-      look: mark.colorSide === "left" ? LOOKS.rightChart1 : LOOKS.rightChart2,
-    };
-  }
-  return mark.side === "left"
-    ? {
+function cardBox(mark: Mark, form: Form): CardBox {
+  const y = mark.labelTop;
+  switch (form) {
+    case "one":
+      // 36 px (the trunk) + 64 px (labelEdge) = 100 px = pl-25.
+      return {
         x: 0,
-        width: "50%",
-        box: "flex h-full items-center justify-end pr-16",
-        look: LOOKS.leftChart1,
-      }
-    : {
-        x: "50%",
-        width: "50%",
-        box: "flex h-full items-center justify-start pl-16",
-        look: LOOKS.rightChart2,
+        y,
+        width: "100%",
+        box: "flex h-full items-center justify-start pl-25",
+        leaf: LEAVES.leaf,
+        outward: "right",
       };
+    case "two":
+      return mark.side === "left"
+        ? {
+            x: 0,
+            y,
+            width: "50%",
+            box: "flex h-full items-center justify-end pr-16",
+            leaf: LEAVES.mirror,
+            outward: "left",
+          }
+        : {
+            x: "50%",
+            y,
+            width: "50%",
+            box: "flex h-full items-center justify-start pl-16",
+            leaf: LEAVES.leaf,
+            outward: "right",
+          };
+    case "across":
+      return mark.side === "left"
+        ? {
+            x: mark.labelTop,
+            y: -cardEdge(mark) - GEOMETRY.labelHeight,
+            width: GEOMETRY.cardWidth,
+            box: "flex h-full items-center",
+            leaf: LEAVES.leaf,
+            outward: "top",
+          }
+        : {
+            x: mark.labelTop,
+            y: cardEdge(mark),
+            width: GEOMETRY.cardWidth,
+            box: "flex h-full items-center",
+            leaf: LEAVES.mirror,
+            outward: "bottom",
+          };
+  }
 }
 
 export type MarkCardProps = {
   mark: Mark;
-  columns: Columns;
+  form: Form;
   today: number;
   dimmed: boolean;
   /** `true` shows the description bubble. */
@@ -103,7 +131,7 @@ export type MarkCardProps = {
  */
 export function MarkCard({
   mark,
-  columns,
+  form,
   today,
   dimmed,
   showBubble,
@@ -115,14 +143,14 @@ export function MarkCard({
   const { entry } = mark;
   const hidden = !entry.visible;
   const duration = durationText(entry.when, today);
-  const box = cardBox(mark, columns);
+  const box = cardBox(mark, form);
   // The card gives the white base and the shadow. The button on it gives the border and the tint.
   const look = hidden
     ? "bg-card/40 text-muted-foreground"
     : // No movement on hover: a card that moves away from a resting mouse loses the hover.
       "bg-card shadow-xs group-hover/card:shadow-md";
   const fade = dimmed ? "opacity-50" : hidden ? "opacity-80" : "";
-  const mainClass = `flex h-full w-full min-w-0 flex-col justify-center gap-0.5 border px-4 text-left transition-colors ${box.look.leaf} ${hidden ? "border-dashed border-border" : box.look.color}`;
+  const mainClass = `flex h-full w-full min-w-0 flex-col justify-center gap-0.5 border px-4 text-left transition-colors ${box.leaf} ${hidden ? "border-dashed border-border" : ENTRY_COLOR_STYLES[entry.color].card}`;
   const content = (
     <>
       <span className="flex max-w-full min-w-0 items-center gap-1.5 pr-5">
@@ -164,15 +192,15 @@ export function MarkCard({
   return (
     <foreignObject
       x={box.x}
-      y={mark.labelTop}
+      y={box.y}
       width={box.width}
       height={GEOMETRY.labelHeight}
       className="pointer-events-none overflow-visible"
     >
       <div className={box.box}>
         <div
-          {...{ [CARD_ATTRIBUTE]: entry.id, [OUTWARD_ATTRIBUTE]: mark.side }}
-          className={`group/card pointer-events-auto relative flex h-full w-full max-w-72 min-w-0 items-center transition-all ${box.look.leaf} ${look} ${fade}`}
+          {...{ [CARD_ATTRIBUTE]: entry.id, [OUTWARD_ATTRIBUTE]: box.outward }}
+          className={`group/card pointer-events-auto relative flex h-full w-full max-w-72 min-w-0 items-center transition-all ${box.leaf} ${look} ${fade}`}
         >
           {hasDescription(entry) ? (
             <LeafTooltip
@@ -180,7 +208,7 @@ export function MarkCard({
               place={bubble}
               onEscape={onCloseBubble}
               text={entry.description}
-              colorSide={mark.colorSide}
+              color={entry.color}
             >
               {main}
             </LeafTooltip>
@@ -188,8 +216,11 @@ export function MarkCard({
             main
           )}
           {actions.kind === "edit" && (
-            // Below the button: above it, the hint would cover the description bubble.
-            <HintTooltip hint={hidden ? "Einblenden" : "Ausblenden"} side="bottom">
+            // Away from the bubble: else the hint would cover the description.
+            <HintTooltip
+              hint={hidden ? "Einblenden" : "Ausblenden"}
+              side={box.outward === "bottom" ? "top" : "bottom"}
+            >
               <Button
                 {...{ [ACTION_ATTRIBUTE]: "" }}
                 variant="ghost"

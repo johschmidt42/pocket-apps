@@ -2,23 +2,20 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@pocket-apps/ui/compone
 import type { ReactElement } from "react";
 import { STEM_LENGTH, type BubblePlace } from "./bubble-place.ts";
 import { DescriptionText } from "./description-text.tsx";
-import type { ResolvedSide } from "./layout.ts";
-import { SIDE_COLORS } from "./side-colors.ts";
+import { ENTRY_COLOR_STYLES } from "./entry-colors.ts";
+import type { EntryColor } from "./schema.ts";
 import { BUBBLE_ATTRIBUTE } from "./use-active-card.ts";
 
 /**
- * The width classes of the bubble (see `bubblePlace()`). Above the card, the bubble is also never
- * wider than the window.
+ * The width classes of the bubble (see `bubblePlace()`). Above or below the card, the bubble is
+ * also never wider than the window.
  */
 const WIDTHS = {
   320: "max-w-80",
   240: "max-w-60",
   200: "max-w-50",
-  top: "max-w-[min(20rem,calc(100vw-1rem))]",
+  aboveOrBelow: "max-w-[min(20rem,calc(100vw-1rem))]",
 } as const;
-
-/** The border of the bubble, in the color of the side. */
-const BORDERS = { left: "border-chart-1/40", right: "border-chart-2/40" } as const;
 
 /**
  * The stem for each side of the bubble (where Radix puts the bubble, `data-side`). Each stem is
@@ -66,8 +63,8 @@ export type LeafTooltipProps = {
   onEscape: () => void;
   /** The description, with lists and bold text (see `description.ts`). */
   text: string;
-  /** The color side of the entry: `left` is `--chart-1`, `right` is `--chart-2`. */
-  colorSide: ResolvedSide;
+  /** The color of the entry. */
+  color: EntryColor;
   /** The card. It must accept a ref and the props of the trigger. */
   children: ReactElement;
 };
@@ -79,15 +76,8 @@ export type LeafTooltipProps = {
  * bubble. The bubble has nothing to click. Thus it lets the mouse through: else it would cover
  * the cards near it.
  */
-export function LeafTooltip({
-  open,
-  place,
-  onEscape,
-  text,
-  colorSide,
-  children,
-}: LeafTooltipProps) {
-  const color = SIDE_COLORS[colorSide];
+export function LeafTooltip({ open, place, onEscape, text, color, children }: LeafTooltipProps) {
+  const style = ENTRY_COLOR_STYLES[color];
   return (
     // `disableHoverableContent`: Radix must not track the way of the mouse to the bubble. That
     // tracking sets a flag in the shared provider. When the app closes the bubble on the way, the
@@ -102,7 +92,7 @@ export function LeafTooltip({
         onEscapeKeyDown={onEscape}
         {...{ [BUBBLE_ATTRIBUTE]: "" }}
         // `*:last:hidden` hides the arrow of the tooltip: the stem replaces it.
-        className={`group/tip pointer-events-none relative ${place.side === "top" ? WIDTHS.top : WIDTHS[place.width]} rounded-[1rem_0.375rem] border bg-card px-3.5 py-2.5 text-card-foreground shadow-md *:last:hidden ${BORDERS[colorSide]}`}
+        className={`group/tip pointer-events-none relative ${place.side === "top" || place.side === "bottom" ? WIDTHS.aboveOrBelow : WIDTHS[place.width]} rounded-[1rem_0.375rem] border bg-card px-3.5 py-2.5 text-card-foreground shadow-md *:last:hidden ${style.bubble}`}
       >
         <DescriptionText text={text} />
         {STEMS.map((stem) => (
@@ -114,7 +104,13 @@ export function LeafTooltip({
             viewBox={`0 0 ${String(stem.width)} ${String(stem.height)}`}
             className={stem.className}
           >
-            <path d={stem.d} fill={color} fillOpacity={0.35} stroke={color} strokeOpacity={0.8} />
+            <path
+              d={stem.d}
+              fill={style.svg}
+              fillOpacity={0.35}
+              stroke={style.svg}
+              strokeOpacity={0.8}
+            />
           </svg>
         ))}
       </TooltipContent>

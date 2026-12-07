@@ -1,11 +1,10 @@
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { useEffect, useRef, useState } from "react";
-import { bubblePlace, type BubblePlace } from "./bubble-place.ts";
-import { RESOLVED_SIDES } from "./layout.ts";
+import { bubblePlace, OUTWARDS, type BubblePlace } from "./bubble-place.ts";
 
 /** The attribute that marks a card. Its value is the ID of the entry of the card. */
 export const CARD_ATTRIBUTE = "data-entry-id";
-/** The attribute of a card with its outer side: `left` or `right`. */
+/** The attribute of a card with its outer side: `left`, `right`, `top` or `bottom`. */
 export const OUTWARD_ATTRIBUTE = "data-outward";
 /** The attribute of a branch (and of the ring of a point). Its value is the ID of the entry. */
 export const BRANCH_ATTRIBUTE = "data-branch-of";
@@ -82,7 +81,7 @@ function moveTo(card: Element | null) {
     const id = card?.getAttribute(CARD_ATTRIBUTE) ?? null;
     if (id === current.id) return current;
     const outward = card?.getAttribute(OUTWARD_ATTRIBUTE) ?? "";
-    if (!card || id === null || !isOneOf(RESOLVED_SIDES, outward)) return none(current);
+    if (!card || id === null || !isOneOf(OUTWARDS, outward)) return none(current);
     const place = bubblePlace(card.getBoundingClientRect(), window.innerWidth, outward);
     return { id, dismissed: false, places: new Map(current.places).set(id, place) };
   };

@@ -1,6 +1,8 @@
-// The layout of a vertical timeline: pure calculations, no React.
-// Time goes from top to bottom. The center line is the axis. Entries are left or right of it.
-// All y values are pixels from the top of the picture. All x values are pixels from the center line.
+// The layout of a timeline: pure calculations, no React.
+// The trunk is the time axis. Entries are on both sides of it, or (in one column) right of it.
+// The names come from the vertical timeline: time goes from top to bottom, and all y values
+// (`y1`, `top`, `height` …) are pixels along the time axis. In the horizontal form `across`, time
+// goes from left to right: there, these values are x values, and `height` is the width.
 
 import {
   dayNumber,
@@ -26,6 +28,13 @@ export const GEOMETRY = {
   /** The height of a label card (title and date) and the space between two cards. */
   labelHeight: 60,
   labelGap: 10,
+  /** The width of a card in the form `across`. There, the cards stand side by side. */
+  cardWidth: 224,
+  /**
+   * In the form `across`, the stem of a branch meets its card this far from the left edge of the
+   * card.
+   */
+  stemInset: 16,
   /**
    * The length of the axis: 90 px per entry, at least 400 px, at most 1600 px. But the axis is
    * always long enough for the cards of the side with the most cards. Else the cards move far
@@ -54,33 +63,78 @@ export const GEOMETRY = {
   labelEdge: 64,
   /** The smallest distance between two ticks. */
   minTickSpacing: 56,
+  /** The radius of the ring of a point on the trunk. */
+  ringRadius: 6,
   /**
    * A point has a ring on the trunk. A tick chip nearer than 15 px to a ring is left out, because
-   * the ring would cover it (half the chip height 9 px + the ring radius 6 px).
+   * the ring would cover it (half the chip height 9 px + the ring radius 6 px). In the form
+   * `across`, the half chip width counts instead of the half height.
    */
   tickClearance: 15,
   /**
    * The date chips of the active entry are 18 px high, like the tick chips. A tick chip nearer than
    * 20 px to a date chip is left out. Two date chips need at least 22 px between their centers.
+   * In the form `across`, two chips need their half widths and 4 px between their centers.
    */
   dateClearance: 20,
   dateGap: 22,
+  chipSpace: 4,
 } as const;
 
-/** `two`: the center line in the middle, entries on both sides. `one`: all entries right of it. */
-export type Columns = "one" | "two";
+/**
+ * The form of the picture.
+ * - `two`: vertical, the trunk in the middle, entries left and right of it.
+ * - `one`: vertical, the trunk on the left, all entries right of it.
+ * - `across`: horizontal, the trunk in the middle, entries above (`left`) and below (`right`) it.
+ */
+export type Form = "one" | "two" | "across";
+
+/** The text of the chip of today on the trunk. */
+export const TODAY_LABEL = "Heute";
+
+/** The width of a chip on the trunk with this text, for example "2015" or "Heute". */
+export function chipWidth(label: string): number {
+  return label.length * 6 + 14;
+}
+
+/**
+ * The smallest distance along the trunk between the centers of two chips. Vertical chips have the
+ * same height: there, the distance is `vertical`. Horizontal chips have the width of their texts.
+ */
+export function chipDistance(a: string, b: string, form: Form, vertical: number): number {
+  return form === "across" ? (chipWidth(a) + chipWidth(b)) / 2 + GEOMETRY.chipSpace : vertical;
+}
+
+/**
+ * The distance from the middle of the trunk to the inner edge of a card. Vertical cards and the
+ * cards in row 0 are `labelEdge` away. Each outer row is a card height and a gap farther away.
+ */
+export function cardEdge(mark: Pick<Mark, "lane">): number {
+  return GEOMETRY.labelEdge + mark.lane * (GEOMETRY.labelHeight + GEOMETRY.labelGap);
+}
+
+/** The size of a card along the trunk. */
+export function cardLength(form: Form): number {
+  return form === "across" ? GEOMETRY.cardWidth : GEOMETRY.labelHeight;
+}
 
 export type Mark = {
   entry: Entry;
-  /** The side of the entry in two columns. It gives the color, also in one column. */
-  colorSide: ResolvedSide;
-  /** Where the picture shows the entry. In one column, this is always `right`. */
+  /**
+   * Where the picture shows the entry. In one column, this is always `right`. In the form
+   * `across`, `left` is above the trunk and `right` is below it.
+   */
   side: ResolvedSide;
   /** The start and the end. A point has `y1 === y2`. */
   y1: number;
   y2: number;
-  /** The top of the label. */
+  /** The top of the label (in the form `across`: its left edge). */
   labelTop: number;
+  /**
+   * The row of the card in the form `across`: 0 is next to the trunk, each next row is farther
+   * out. Vertical cards are always in row 0.
+   */
+  lane: number;
 };
 
 export type Tick = { y: number; label: string };
@@ -268,35 +322,67 @@ export function placeLabels(anchors: readonly number[]): number[] {
   );
 }
 
+/** The place of a card along the trunk (its top, or its left edge) and its row. */
+type CardPlace = { start: number; lane: number };
+
+/**
+ * The left edges and the rows of the cards on one side of a horizontal trunk, as a staircase. The
+ * anchors are in time order. Each card starts at its anchor (minus `stemInset`) and reaches to the
+ * right. A straight stem goes from the trunk to the card at its anchor. A card that covers the
+ * anchor of a later card goes one row farther out than that card. Thus no stem goes through a card,
+ * and no two cards in a row overlap. A card never moves along the trunk.
+ */
+export function placeStaircase(anchors: readonly number[]): CardPlace[] {
+  const starts = anchors.map((anchor) => Math.max(0, anchor - GEOMETRY.stemInset));
+  const lanes: number[] = anchors.map(() => 0);
+  // From the last card to the first: a card needs the rows of the later cards that it covers.
+  for (let index = anchors.length - 1; index >= 0; index -= 1) {
+    const end = (starts[index] ?? 0) + GEOMETRY.cardWidth + GEOMETRY.labelGap;
+    const covered = lanes.filter(
+      (_, later) => later > index && (anchors[later] ?? 0) - GEOMETRY.stemInset < end,
+    );
+    lanes[index] = covered.length === 0 ? 0 : Math.max(...covered) + 1;
+  }
+  return starts.map((start, index) => ({ start, lane: lanes[index] ?? 0 }));
+}
+
 /**
  * The layout of the visible entries of a timeline. With `showHidden`, it also places the hidden
- * entries. `today` is a day number.
+ * entries. `today` is a day number. The picture is at least `minLength` long: in the form
+ * `across`, the timeline fills the width of the window.
  */
 export function layoutTimeline(
   entries: readonly Entry[],
   scale: Scale,
   today: number,
-  columns: Columns,
+  form: Form,
   showHidden = false,
+  minLength = 0,
 ): Layout {
   const sorted = sortEntries(entries, today);
   // The sides come from all entries. Thus hiding an entry does not move the other entries.
   const allSides = resolveSides(sorted);
   const shown = sorted.flatMap((entry, index) =>
-    entry.visible || showHidden ? [{ entry, colorSide: allSides[index] ?? "left" }] : [],
+    entry.visible || showHidden ? [{ entry, twoColumnSide: allSides[index] ?? "left" }] : [],
   );
   const visible = shown.map(({ entry }) => entry);
   if (visible.length === 0) {
     return { height: 0, segments: [], breaks: [], ticks: [], today: null, marks: [] };
   }
   const spans = visible.map((entry) => interval(entry.when, today));
-  const sideOf = (colorSide: ResolvedSide): ResolvedSide =>
-    columns === "one" ? "right" : colorSide;
-  const leftCount = shown.filter(({ colorSide }) => sideOf(colorSide) === "left").length;
+  const sideOf = (twoColumnSide: ResolvedSide): ResolvedSide =>
+    form === "one" ? "right" : twoColumnSide;
+  const cardSize = cardLength(form);
+  const leftCount = shown.filter(({ twoColumnSide }) => sideOf(twoColumnSide) === "left").length;
+  // Vertical cards stand in one row per side. Horizontal cards go farther out instead.
   const cardStack =
-    Math.max(leftCount, shown.length - leftCount) * (GEOMETRY.labelHeight + GEOMETRY.labelGap);
+    form === "across"
+      ? 0
+      : Math.max(leftCount, shown.length - leftCount) * (cardSize + GEOMETRY.labelGap);
   const axisLength = Math.max(
     cardStack,
+    // Horizontal: the card of the last entry starts at its mark and reaches past the axis.
+    minLength - GEOMETRY.pad - (GEOMETRY.cardWidth - GEOMETRY.stemInset + GEOMETRY.labelGap),
     Math.min(GEOMETRY.maxAxis, Math.max(GEOMETRY.minAxis, visible.length * GEOMETRY.perEntry)),
   );
   const timeScale = buildScale(spans, scale, axisLength);
@@ -333,23 +419,27 @@ export function layoutTimeline(
     const y1 = yOf(timeScale, span.from);
     const isPoint = entry.when.kind === "point";
     const y2 = isPoint ? y1 : Math.max(yOf(timeScale, span.to), y1 + GEOMETRY.minBar);
-    const colorSide = shown[index]?.colorSide ?? "left";
-    const side = sideOf(colorSide);
-    return { entry, colorSide, side, y1, y2 };
+    const side = sideOf(shown[index]?.twoColumnSide ?? "left");
+    return { entry, side, y1, y2 };
   });
 
   const marks: Mark[] = [];
   for (const side of RESOLVED_SIDES) {
     const onSide = placed.filter((mark) => mark.side === side);
-    const tops = placeLabels(onSide.map((mark) => mark.y1));
+    const anchors = onSide.map((mark) => mark.y1);
+    const places =
+      form === "across"
+        ? placeStaircase(anchors)
+        : placeLabels(anchors).map((start) => ({ start, lane: 0 }));
     onSide.forEach((mark, index) => {
+      const place = places[index] ?? { start: 0, lane: 0 };
       marks.push({
         entry: mark.entry,
-        colorSide: mark.colorSide,
         side,
         y1: mark.y1,
         y2: mark.y2,
-        labelTop: tops[index] ?? 0,
+        labelTop: place.start,
+        lane: place.lane,
       });
     });
   }
@@ -357,19 +447,35 @@ export function layoutTimeline(
   const first = Math.min(...spans.map((span) => span.from));
   const last = Math.max(...spans.map((span) => span.to));
   const axisBottom = segments.at(-1)?.bottom ?? GEOMETRY.pad;
-  const labelBottom = Math.max(...marks.map((mark) => mark.labelTop + GEOMETRY.labelHeight));
+  const labelBottom = Math.max(...marks.map((mark) => mark.labelTop + cardSize));
+  const todayAt = today >= first && today <= last ? yOf(timeScale, today) : null;
+  // The chips that a tick chip must not touch: the chip of today and the chips of the cut gaps.
+  const fixedChips = [
+    ...(todayAt === null ? [] : [{ y: todayAt, label: TODAY_LABEL }]),
+    ...breaks.map((gap) => ({ y: (gap.top + gap.bottom) / 2, label: gap.label })),
+  ];
   return {
     height: Math.ceil(Math.max(axisBottom + GEOMETRY.pad, labelBottom + GEOMETRY.labelGap)),
     segments,
     breaks,
-    ticks: ticks.filter((tick) =>
-      marks.every(
-        (placed) =>
-          placed.entry.when.kind !== "point" ||
-          Math.abs(placed.y1 - tick.y) >= GEOMETRY.tickClearance,
-      ),
-    ),
-    today: today >= first && today <= last ? yOf(timeScale, today) : null,
+    ticks: ticks.filter((tick) => {
+      const clearance =
+        form === "across"
+          ? chipWidth(tick.label) / 2 + GEOMETRY.ringRadius
+          : GEOMETRY.tickClearance;
+      return (
+        marks.every(
+          (placed) =>
+            placed.entry.when.kind !== "point" || Math.abs(placed.y1 - tick.y) >= clearance,
+        ) &&
+        fixedChips.every(
+          (chip) =>
+            Math.abs(chip.y - tick.y) >=
+            chipDistance(chip.label, tick.label, form, GEOMETRY.dateClearance),
+        )
+      );
+    }),
+    today: todayAt,
     marks,
   };
 }
@@ -382,20 +488,23 @@ export type DateChip = { y: number; label: string };
  * end of a range, or the day of a point. An ongoing range has only its start: "Heute" is its end.
  * If the start and the end of a range are too near, one chip shows the whole range.
  */
-export function dateChips(mark: Mark): DateChip[] {
+export function dateChips(mark: Mark, form: Form): DateChip[] {
   const { when } = mark.entry;
   switch (when.kind) {
     case "point":
       return [{ y: mark.y1, label: formatPartial(when.date) }];
     case "ongoing":
       return [{ y: mark.y1, label: formatPartial(when.start) }];
-    case "range":
-      if (mark.y2 - mark.y1 < GEOMETRY.dateGap) {
+    case "range": {
+      const start = formatPartial(when.start);
+      const end = formatPartial(when.end);
+      if (mark.y2 - mark.y1 < chipDistance(start, end, form, GEOMETRY.dateGap)) {
         return [{ y: (mark.y1 + mark.y2) / 2, label: formatWhen(when) }];
       }
       return [
-        { y: mark.y1, label: formatPartial(when.start) },
-        { y: mark.y2, label: formatPartial(when.end) },
+        { y: mark.y1, label: start },
+        { y: mark.y2, label: end },
       ];
+    }
   }
 }
