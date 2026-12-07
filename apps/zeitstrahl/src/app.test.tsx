@@ -15,6 +15,7 @@ const DATA: ZeitstrahlData = {
       id: "cv",
       name: "Lebenslauf",
       scale: "real",
+      orientation: "vertical",
       trunk: "gray",
       entries: [
         testEntry("birth", { kind: "point", date: "1995-04-12" }, { title: "Geburt" }),
@@ -26,7 +27,14 @@ const DATA: ZeitstrahlData = {
         testEntry("job", { kind: "ongoing", start: "2018-11" }, { title: "Job" }),
       ],
     },
-    { id: "doc", name: "Arzttermine", scale: "real", trunk: "gray", entries: [] },
+    {
+      id: "doc",
+      name: "Arzttermine",
+      scale: "real",
+      orientation: "vertical",
+      trunk: "gray",
+      entries: [],
+    },
   ],
 };
 
@@ -36,7 +44,7 @@ async function openApp(data?: ZeitstrahlData) {
     folder.files.set("zeitstrahl/zeitstrahl.json", {
       text: JSON.stringify({
         app: "zeitstrahl",
-        schemaVersion: 1,
+        schemaVersion: 3,
         savedWith: "1.0",
         savedAt: "2026-11-14T10:00:00.000Z",
         data,
@@ -134,6 +142,7 @@ describe("Zeitstrahl", () => {
           id: "cv",
           name: "Lebenslauf",
           scale: "real",
+          orientation: "vertical",
           trunk: "gray",
           entries: [
             testEntry(
@@ -296,6 +305,9 @@ describe("Zeitstrahl", () => {
     await user.type(screen.getByLabelText("Von"), "2001");
     await user.type(screen.getByLabelText("Bis"), "2013");
     await user.selectOptions(screen.getByLabelText("Seite"), "right");
+    // A new entry is blue. The user picks another color.
+    expect(screen.getByRole("radio", { name: "Blau" })).toBeChecked();
+    await user.click(screen.getByRole("radio", { name: "Grün" }));
     await user.click(screen.getByRole("button", { name: "Speichern" }));
 
     await user.click(screen.getByRole("button", { name: "Neuer Eintrag" }));
@@ -306,6 +318,8 @@ describe("Zeitstrahl", () => {
     await user.click(screen.getByRole("button", { name: "Speichern" }));
 
     expect(chartLabel("Verein")).toHaveTextContent("seit 2020");
+    expect(chartLabel("Schule")).toHaveClass("border-chart-3/30");
+    expect(chartLabel("Verein")).toHaveClass("border-chart-1/30");
     await screen.findByText("Gespeichert");
     await vi.waitFor(() => {
       expect(savedData(folder).timelines[0]?.entries.slice(3)).toMatchObject([
@@ -315,8 +329,14 @@ describe("Zeitstrahl", () => {
           when: { kind: "point", date: "2018-10-01" },
           side: "auto",
           visible: true,
+          color: "blue",
         },
-        { title: "Schule", when: { kind: "range", start: "2001", end: "2013" }, side: "right" },
+        {
+          title: "Schule",
+          when: { kind: "range", start: "2001", end: "2013" },
+          side: "right",
+          color: "green",
+        },
         { title: "Verein", when: { kind: "ongoing", start: "2020" } },
       ]);
     });
@@ -460,6 +480,37 @@ describe("Zeitstrahl", () => {
     await vi.waitFor(() => {
       expect(savedData(folder).timelines[0]?.scale).toBe("compact");
     });
+  });
+
+  it("shows the timeline from left to right when the user selects it", async () => {
+    const { folder, user } = await openApp(DATA);
+
+    expect(screen.getByRole("radio", { name: "Senkrecht" })).toBeChecked();
+    await user.click(screen.getByRole("radio", { name: "Waagerecht" }));
+    expect(screen.getByRole("radio", { name: "Waagerecht" })).toBeChecked();
+    await vi.waitFor(() => {
+      expect(savedData(folder).timelines[0]?.orientation).toBe("horizontal");
+    });
+
+    // The cards stand above and below the trunk: the leaf shape below is the vertical mirror.
+    expect(chartLabel("Geburt")).toHaveClass("rounded-[1.25rem_0.375rem]");
+    expect(chartLabel("Studium")).toHaveClass("rounded-[0.375rem_1.25rem]");
+
+    // The description, the dates on the trunk and the hint on the trunk work as in a vertical
+    // timeline.
+    await user.hover(chartLabel("Studium"));
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Informatik in Köln");
+    expect(screen.getByText("10/2013")).toBeInTheDocument();
+    expect(screen.getByText("09/2018")).toBeInTheDocument();
+    await user.hover(screen.getByRole("button", { name: /^Farbe des Stamms ändern/ }));
+    expect(screen.getByText("Klicken: Farbe ändern")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("radio", { name: "Lücken kürzen" }));
+    expect(screen.getByText("18 Jahre")).toBeInTheDocument();
+
+    // Each timeline has its own direction.
+    await user.click(screen.getByRole("radio", { name: "Arzttermine" }));
+    expect(screen.getByRole("radio", { name: "Senkrecht" })).toBeChecked();
   });
 
   it("adds, selects, renames and deletes timelines", async () => {

@@ -24,7 +24,15 @@ import {
   toDateInput,
   type Precision,
 } from "./dates.ts";
-import { SIDES, type Entry, type Side, type When } from "./schema.ts";
+import { ENTRY_COLOR_STYLES } from "./entry-colors.ts";
+import {
+  ENTRY_COLORS,
+  SIDES,
+  type Entry,
+  type EntryColor,
+  type Side,
+  type When,
+} from "./schema.ts";
 import { startOf } from "./timelines.ts";
 
 const KINDS = ["point", "range", "ongoing"] as const;
@@ -38,15 +46,15 @@ const KIND_LABELS: Record<Kind, string> = {
 
 const SIDE_LABELS: Record<Side, string> = {
   auto: "Automatisch (abwechselnd)",
-  left: "Links",
-  right: "Rechts",
+  left: "Links / oben",
+  right: "Rechts / unten",
 };
 
 /** What the dialog edits. A new entry starts with `precision`. */
 export type EntryDraft = { kind: "new"; precision: Precision } | { kind: "edit"; entry: Entry };
 
 /** What the user typed. The view adds the ID and keeps `visible`. */
-export type EntryInput = Pick<Entry, "title" | "description" | "when" | "side">;
+export type EntryInput = Pick<Entry, "title" | "description" | "when" | "side" | "color">;
 
 export type EntryDialogProps = {
   /** `null` closes the dialog. */
@@ -107,6 +115,7 @@ function EntryForm({ draft, onSave, onRemove }: EntryFormProps) {
   const savedEnd = entry ? endOf(entry) : null;
   const [end, setEnd] = useState(savedEnd === null ? "" : toDateInput(savedEnd, firstPrecision));
   const [side, setSide] = useState<Side>(entry?.side ?? "auto");
+  const [color, setColor] = useState<EntryColor>(entry?.color ?? "blue");
   const [description, setDescription] = useState(entry?.description ?? "");
   const [showErrors, setShowErrors] = useState(false);
 
@@ -156,7 +165,13 @@ function EntryForm({ draft, onSave, onRemove }: EntryFormProps) {
       onSubmit={(event) => {
         event.preventDefault();
         if (titleError === null && endError === null && result !== null) {
-          onSave({ title: title.trim(), description: description.trim(), when: result, side });
+          onSave({
+            title: title.trim(),
+            description: description.trim(),
+            when: result,
+            side,
+            color,
+          });
         } else {
           setShowErrors(true);
         }
@@ -267,6 +282,34 @@ function EntryForm({ draft, onSave, onRemove }: EntryFormProps) {
             </NativeSelectOption>
           ))}
         </NativeSelect>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <span id="entry-color-label" className="text-sm leading-none font-medium">
+          Farbe
+        </span>
+        <ToggleGroup
+          type="single"
+          variant="outline"
+          spacing={2}
+          aria-labelledby="entry-color-label"
+          className="grid w-fit grid-cols-4 sm:flex"
+          value={color}
+          onValueChange={(value) => {
+            if (isOneOf(ENTRY_COLORS, value)) setColor(value);
+          }}
+        >
+          {ENTRY_COLORS.map((value) => (
+            <ToggleGroupItem
+              key={value}
+              value={value}
+              aria-label={ENTRY_COLOR_STYLES[value].label}
+              className="data-[state=on]:border-foreground"
+            >
+              <span className={`size-4 rounded-full ${ENTRY_COLOR_STYLES[value].swatch}`} />
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
       </div>
 
       <div className="flex flex-col gap-2">

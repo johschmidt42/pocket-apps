@@ -1,7 +1,9 @@
 import { interval, precisionOf, type Precision } from "./dates.ts";
 import {
+  newTimeline,
   TRUNK_COLORS,
   type Entry,
+  type Orientation,
   type Scale,
   type Timeline,
   type ZeitstrahlData,
@@ -36,7 +38,7 @@ export function selectTimeline(data: ZeitstrahlData, id: string): ZeitstrahlData
 /** Adds an empty timeline at the end and shows it. */
 export function addTimeline(data: ZeitstrahlData, name: string, id: string): ZeitstrahlData {
   return {
-    timelines: [...data.timelines, { id, name, scale: "real", trunk: "gray", entries: [] }],
+    timelines: [...data.timelines, newTimeline(id, name)],
     activeTimelineId: id,
   };
 }
@@ -58,6 +60,14 @@ export function removeTimeline(data: ZeitstrahlData, id: string): ZeitstrahlData
 
 export function setScale(data: ZeitstrahlData, id: string, scale: Scale): ZeitstrahlData {
   return mapTimeline(data, id, (timeline) => ({ ...timeline, scale }));
+}
+
+export function setOrientation(
+  data: ZeitstrahlData,
+  id: string,
+  orientation: Orientation,
+): ZeitstrahlData {
+  return mapTimeline(data, id, (timeline) => ({ ...timeline, orientation }));
 }
 
 /** Gives the trunk of the timeline the next color. After the last color, it starts again. */

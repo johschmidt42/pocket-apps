@@ -32,4 +32,12 @@ describe("bubblePlace", () => {
       width: 320,
     });
   });
+
+  it("puts the bubble above or below a card of a horizontal timeline", () => {
+    expect(bubblePlace({ left: 0, right: 224 }, 400, "top")).toEqual({ side: "top", width: 320 });
+    expect(bubblePlace({ left: 0, right: 224 }, 400, "bottom")).toEqual({
+      side: "bottom",
+      width: 320,
+    });
+  });
 });

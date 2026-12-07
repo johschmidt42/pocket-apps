@@ -11,7 +11,7 @@ export type HintTooltipProps = {
 };
 
 /**
- * A short hint at a button in the timeline. It shows at once (the `TooltipProvider` of the app has
+ * A short hint at a button in the timeline or at an icon button of its toolbar. It shows at once (the `TooltipProvider` of the app has
  * no delay), not after the delay of a `title` attribute. Like a description bubble, it lets the
  * mouse through and closes as soon as the mouse leaves the button. Its attribute
  * `data-leaf-bubble` tells `useActiveCard()` to look for the card below it. Else the box of Radix

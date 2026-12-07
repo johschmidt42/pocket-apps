@@ -9,6 +9,7 @@ export function testEntry(id: string, when: When, extra: Partial<Entry> = {}): E
     when,
     side: "auto",
     visible: true,
+    color: "blue",
     ...extra,
   };
 }
