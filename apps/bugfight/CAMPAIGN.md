@@ -266,17 +266,17 @@ The weapon capsules are gone, in the campaign and in the free play (the user's c
 
 ## Weapons
 
-Seven always carries three weapons:
+**The weapons of the campaign** (the user's decision of 2026-12-07): the campaign uses only the standard weapon, the "Kernspucker", and the gas. The workshop makes them stronger (its upgrades), but it unlocks no other primary weapon. The burning glass and the dandelion stay in the free play.
 
-| Slot      | Weapons                                                      | Change          |
-| --------- | ------------------------------------------------------------ | --------------- |
-| Primary   | One of: burning glass, "Kernspucker", dandelion (more later) | In the workshop |
-| Secondary | The gas. Always.                                             | Never           |
-| Special   | One of: chestnut rocket, silk bomb (more later)              | In the workshop |
+| Slot      | Weapons in the campaign                     | Change                          |
+| --------- | ------------------------------------------- | ------------------------------- |
+| Primary   | The "Kernspucker". Always.                  | Never; the workshop upgrades it |
+| Secondary | The gas. Always.                            | Never                           |
+| Special   | The chestnut rocket (taught in the Toolbox) | Open question                   |
 
-The workshop also unlocks new weapons.
+**The start** (the user decided this): 0 pollen, the "Kernspucker" and the chestnut rocket. These are the defaults of today.
 
-**The start** (the user decided this): 0 pollen, the "Kernspucker" and the chestnut rocket. These are the defaults of today. The player unlocks the burning glass, the dandelion and the silk bomb in the workshop.
+The plan before (2026-12-01): the player unlocks the burning glass, the dandelion and the silk bomb in the workshop. The decision of 2026-12-07 replaces it for the primary weapons. The user did not say yet if the special weapon (the chestnut rocket, the silk bomb) stays in the campaign.
 
 ## The workshop and the mechanic
 
