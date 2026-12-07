@@ -2,7 +2,7 @@ import { Color } from "three";
 import { CLOCK, MUZZLE_Y } from "../content/tuning.ts";
 import type { DropKind } from "../content/drops.ts";
 import { BOSS_DEATH } from "../content/boss-death.ts";
-import { bodyOf, STINK } from "../content/enemies.ts";
+import { bodyOf, STINK, TRAPJAW } from "../content/enemies.ts";
 import { cryLengthOf, mouthOf } from "../sim/boss-bar.ts";
 import { isBoss, isBossKind } from "../sim/boss.ts";
 import type { EnemyKindName } from "../content/enemies.ts";
@@ -324,6 +324,19 @@ const RAGE_TRAIL: Burst = {
   seconds: 0.4,
 };
 const RAGE_TRAIL_PER_SECOND = 12;
+
+/**
+ * The snap of a trap-jaw ant: a ring of pale sparks that flies out to the radius of its ring of shock in its time. All
+ * sparks have nearly the same speed: the player sees the ring that hurts.
+ */
+const SNAP_RING: Burst = {
+  count: 48,
+  colors: [glow("#fff6d8"), glow("#ffd98a")],
+  slowest: TRAPJAW.shockRadius / TRAPJAW.shockSeconds - 20,
+  fastest: TRAPJAW.shockRadius / TRAPJAW.shockSeconds,
+  size: 6,
+  seconds: TRAPJAW.shockSeconds,
+};
 
 /** The cry of a boss: a ring of pale dust flies out of it. */
 const ROAR_DUST: Burst = {
@@ -694,6 +707,10 @@ export function createEffects(seed: number): Effects {
                 }
               }
             }
+            break;
+          case "jaw-snap":
+            particles.burst(event.x, event.y, SNAP_RING);
+            trauma = Math.max(trauma, TRAUMA.blast * 0.5);
             break;
           case "blast":
             particles.burst(event.x, event.y, BLAST_ACID);

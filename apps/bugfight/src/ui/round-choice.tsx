@@ -80,8 +80,8 @@ const WAVE_VALUES = ["0", "1", "2", "3", "4"] as const;
  * The round on the setup screen. Two tabs at the start of the first row choose what the round fights: its waves or a
  * boss.
  * - Waves: a row of the waves, each with the small icons of its enemies, and under it the grid of the enemies of the
- *   wave that is on, in two rows of 13, with the dice at the end (with 12 in a row, the dice of the 24th enemy got a
- *   third row, and the panel got too high). A click on an enemy puts it into the wave or takes
+ *   wave that is on, in two rows of 14, with the dice at the end (when the dice gets a third row, the panel is too
+ *   high: with each new kind of enemy, check that the grid has room for all choices in two rows). A click on an enemy puts it into the wave or takes
  *   it out. A wave has at most `MAX_KINDS` enemies: then the other enemies are off. The dice makes the wave a random
  *   wave (see `rollRound()`). An empty wave is not played.
  * - Bosses: the grid of the bosses. A click chooses the boss. The round keeps its waves for the next fight with waves.
@@ -219,7 +219,7 @@ export function RoundChoice({
           <ToggleGroup
             type="single"
             aria-labelledby={bossesId}
-            className="grid w-full grid-cols-13 gap-[0.3cqw]"
+            className="grid w-full grid-cols-14 gap-[0.3cqw]"
             value={round.boss}
             onValueChange={(next) => {
               // A click on the boss that is on gives no value. The choice stays.
@@ -242,7 +242,7 @@ export function RoundChoice({
           <ToggleGroup
             type="multiple"
             aria-labelledby={enemiesId}
-            className="grid w-full grid-cols-13 gap-[0.3cqw]"
+            className="grid w-full grid-cols-14 gap-[0.3cqw]"
             value={choices}
             onValueChange={(next) => {
               // One click puts one enemy in or takes one out: the one that differs.

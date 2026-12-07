@@ -426,6 +426,35 @@ export type Kamikaze = Omit<Ant, "kind" | "state"> & {
   burst: boolean;
 };
 
+/**
+ * A trap-jaw ant in its row. In turns, it jumps to a place near Seven and snaps there. See `trapjaws.ts`.
+ * - "waiting", "entering", "floating": out of the field, on its way in, at its place in the row.
+ * - "cocking": at its place, it opens its jaws wide: the warning.
+ * - "jumping": a jump in a flash from (`fromX`, `fromY`) to (`toX`, `toY`), near Seven.
+ * - "bracing": it braces itself there: a second warning.
+ * - "snapping": its jaws snap, and a ring of shock grows around it.
+ * - "resting": it rests a moment, open to the shots.
+ * - "returning": a jump back to its place in the row.
+ */
+export type Trapjaw = EnemyBase & {
+  kind: "trapjaw";
+  state:
+    | "waiting"
+    | "entering"
+    | "floating"
+    | "cocking"
+    | "jumping"
+    | "bracing"
+    | "snapping"
+    | "resting"
+    | "returning";
+  slot: number;
+  fromX: number;
+  fromY: number;
+  toX: number;
+  toY: number;
+};
+
 /** A leafcutter ant: a variant of the flying ant. It cuts leaves that fall. See `leafcutters.ts`. */
 export type Leafcutter = Omit<Ant, "kind"> & { kind: "leafcutter" };
 
@@ -1140,6 +1169,7 @@ export type Enemy =
   | WoodAnt
   | ArmyAnt
   | Kamikaze
+  | Trapjaw
   | Mosquito
   | Anopheles
   | Firefly
@@ -1196,6 +1226,8 @@ export type Attacks = {
   woodant: Countdown;
   /** After `ticks`, the next kamikaze ant swells and dives. */
   kamikaze: Countdown;
+  /** After `ticks`, the next trap-jaw ant opens its jaws and jumps. */
+  trapjaw: Countdown;
   /** After `ticks`, a stink bug lobs the next stink bomb. */
   stinkbug: Countdown;
   /** After `ticks`, the wasp that rested longest in the swarm buzzes. */

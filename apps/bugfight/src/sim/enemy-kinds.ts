@@ -5,6 +5,7 @@ import {
   CATERPILLAR,
   GUARD,
   HORNET,
+  TRAPJAW,
   type EnemyKindName,
 } from "../content/enemies.ts";
 import {
@@ -23,6 +24,13 @@ import { addRaindrops, firstLightning, moveRaindrop, rainFalls, raindropDied } f
 import { addFireAnts, alarmNeighbors, moveFireAnt } from "./fireants.ts";
 import { addWoodAnts, firstWoodAntAttack, moveWoodAnt, startWoodAntAttacks } from "./woodants.ts";
 import { addArmyAnts, isOutOfField, moveArmyAnt } from "./armyants.ts";
+import {
+  addTrapjaws,
+  firstTrapjawAttack,
+  moveTrapjaw,
+  shockOf,
+  startTrapjawAttacks,
+} from "./trapjaws.ts";
 import {
   addKamikazes,
   burstRing,
@@ -354,6 +362,22 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     onDeath: burstRing,
     fuseOver: kamikazeBursts,
     inLine: diveLine,
+    botWeapon: () => "own",
+  },
+  // The trap-jaw ant floats in a row, and in turns jumps near Seven and snaps: its ring of shock hurts him (see
+  // `trapjaws.ts`).
+  trapjaw: {
+    ...PLAIN,
+    add: addTrapjaws,
+    move: moveTrapjaw,
+    startAttacks: startTrapjawAttacks,
+    moreBodies: (ant) => {
+      const shock = shockOf(ant);
+      return shock === null ? [] : [shock];
+    },
+    // The bot keeps away from a trap-jaw ant that braces itself or snaps near it.
+    botKeep: (ant) =>
+      ant.state === "bracing" || ant.state === "snapping" ? TRAPJAW.shockRadius + 40 : null,
     botWeapon: () => "own",
   },
   // The leafcutter ant reuses the block of the flying ants (see `leafcutters.ts`).
@@ -771,6 +795,7 @@ export function firstAttacks(): Attacks {
     guard: firstGuardAttack(),
     woodant: firstWoodAntAttack(),
     kamikaze: firstKamikazeAttack(),
+    trapjaw: firstTrapjawAttack(),
     stinkbug: firstStinkbugAttack(),
     wasp: firstWaspAttack(),
     hornet: firstHornetAttack(),

@@ -11,6 +11,7 @@ export const ENEMY_KINDS = [
   "woodant",
   "armyant",
   "kamikaze",
+  "trapjaw",
   "mosquito",
   "anopheles",
   "firefly",
@@ -257,6 +258,47 @@ export const KAMIKAZE = {
   burstDistance: 95,
   /** Its ring: this many drops, at this speed. (The user found 10 drops too many.) */
   ring: { drops: 7, speed: 230, radius: 8 },
+};
+
+/** The trap-jaw ants of a wave: `count` in a loose row at the height `top`. */
+export type TrapjawGroup = { count: number; top: number };
+
+/**
+ * The trap-jaw ant ("Schnappkieferameise"): a loose row at the top. In turns, one opens its jaws wide (`cockSeconds`,
+ * the warning), jumps in a flash to a place near Seven, braces itself (`braceSeconds`, a second warning) and snaps: a
+ * ring of shock grows around it to `shockRadius` and hurts Seven in it. Then it rests and jumps back to its place. All
+ * lengths are in field units, all times in seconds.
+ */
+export const TRAPJAW = {
+  radius: 21,
+  /** Four cherry stones at level 1. (With three, the bot shot the row in 8 seconds.) */
+  hitPoints: 28,
+  /** The part of the width of the field that the row uses. */
+  rowWidth: 0.8,
+  /** It flies in from the top edge in this time. The ants start one after the other. */
+  entrySeconds: 1.3,
+  entryGapSeconds: 0.25,
+  /** The first snap comes after this time, then one each `attackEverySeconds`. */
+  firstAttackSeconds: 2,
+  attackEverySeconds: 1.2,
+  /** At most this many attack at the same time. */
+  mostAttacking: 3,
+  /** It opens its jaws for this time, then it jumps, for this time. */
+  cockSeconds: 0.6,
+  jumpSeconds: 0.18,
+  /**
+   * It lands this far from Seven, at an angle over him: at most this far (radians) to each side of straight over him.
+   * In the ring of its shock: Seven must get out of it. (At 190, farther than the ring, a still Seven was safe.)
+   */
+  landDistance: 110,
+  landSpread: 1.1,
+  /** It braces itself for this time at its landing place, then it snaps. */
+  braceSeconds: 0.45,
+  /** The ring of shock grows to this radius in this time. */
+  shockRadius: 150,
+  shockSeconds: 0.25,
+  /** After its snap, it rests for this time (open to the shots), then it jumps back. */
+  restSeconds: 0.7,
 };
 
 export const LEAFCUTTER = {
@@ -1783,6 +1825,7 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   woodant: WOODANT,
   armyant: ARMYANT,
   kamikaze: KAMIKAZE,
+  trapjaw: TRAPJAW,
   mosquito: MOSQUITO,
   anopheles: ANOPHELES,
   firefly: FIREFLY,

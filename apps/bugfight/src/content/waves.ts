@@ -1,6 +1,7 @@
 import { ANT_QUEEN, BIG_CATERPILLAR, type BlockEntry, type BossInfo } from "./enemies.ts";
 import type {
   ArmyGroup,
+  TrapjawGroup,
   AntGroup,
   BeetleGroup,
   AntQueenGroup,
@@ -44,6 +45,8 @@ export type Wave = {
   armyants?: ArmyGroup;
   /** The block of kamikaze ants: a block as the one of the flying ants. */
   kamikazes?: AntGroup;
+  /** The trap-jaw ants: a loose row. */
+  trapjaws?: TrapjawGroup;
   mosquitoes?: MosquitoGroup;
   /** The squads of malaria mosquitoes: squads as the ones of the mosquitoes. */
   anopheles?: MosquitoGroup;
@@ -91,6 +94,7 @@ export const GROUP_OF = {
   woodant: "woodants",
   armyant: "armyants",
   kamikaze: "kamikazes",
+  trapjaw: "trapjaws",
   mosquito: "mosquitoes",
   anopheles: "anopheles",
   firefly: "fireflies",
@@ -205,6 +209,7 @@ export const ENEMY_CHOICES = [
   "woodants",
   "armyants",
   "kamikazes",
+  "trapjaws",
   "guards",
   "mosquitoes",
   "anopheles",
@@ -238,6 +243,7 @@ export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
   woodants: ["woodant"],
   armyants: ["armyant"],
   kamikazes: ["kamikaze"],
+  trapjaws: ["trapjaw"],
   mosquitoes: ["mosquito"],
   anopheles: ["anopheles"],
   fireflies: ["firefly"],
@@ -323,6 +329,7 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   chafers: { chafers: { count: 7, top: 260 } },
   // 6 guard ants in a loose row. Now and then one curls up into a ball and bounces through the field.
   guards: { guards: { count: 6, top: 300 } },
+  trapjaws: { trapjaws: { count: 12, top: 320 } },
   // 4 bombardier beetles in a row.
   bombardiers: { bombardiers: { count: 4, top: 300 } },
   // 4 mortar beetles in a row.

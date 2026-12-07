@@ -104,6 +104,7 @@ const ENGLISH = {
     woodants: "Wood Ants",
     armyants: "Army Ants",
     kamikazes: "Kamikaze Ants",
+    trapjaws: "Trap-Jaw Ants",
     mosquitoes: "Mosquitoes",
     anopheles: "Malaria Mosquitoes",
     fireflies: "Fireflies",
@@ -561,6 +562,7 @@ const ENGLISH = {
     woodant: "Wood Ant",
     armyant: "Army Ant",
     kamikaze: "Kamikaze Ant",
+    trapjaw: "Trap-Jaw Ant",
     mosquito: "Tiger Mosquito",
     anopheles: "Malaria Mosquito",
     firefly: "Firefly",
@@ -601,6 +603,8 @@ const ENGLISH = {
       "Black, big and very tough. It spits as the flying ant. Hit it, and it opens its jaws and dives straight at Seven.",
     fireant:
       "Small, fire red, with a stinger. When one dies, its neighbors get angry: they blink and spit much faster. Shoot the block from its edge.",
+    trapjaw:
+      "Holds its long jaws open as a trap. It opens them wide, jumps in a flash to a place near Seven, trembles, and snaps: a ring of shock grows around it. Fly away from it when it lands.",
     kamikaze:
       "Full of poison. It swells and blinks, then it dives at Seven and bursts near him in a ring of sticky drops. Each one bursts when it dies: shoot it early, far from you.",
     armyant:
@@ -955,6 +959,7 @@ const GERMAN: Texts = {
     woodants: "Waldameisen",
     armyants: "Wanderameisen",
     kamikazes: "Kamikaze-Ameisen",
+    trapjaws: "Schnappkieferameisen",
     mosquitoes: "Mücken",
     anopheles: "Malariamücken",
     fireflies: "Glühwürmchen",
@@ -1397,6 +1402,7 @@ const GERMAN: Texts = {
     woodant: "Waldameise",
     armyant: "Wanderameise",
     kamikaze: "Kamikaze-Ameise",
+    trapjaw: "Schnappkieferameise",
     mosquito: "Tigermücke",
     anopheles: "Malariamücke",
     firefly: "Glühwürmchen",
@@ -1436,6 +1442,8 @@ const GERMAN: Texts = {
       "Schwarz, groß und sehr zäh. Sie spuckt wie die Flugameise. Triff sie, und sie öffnet ihre Kiefer und stürzt sich direkt auf Seven.",
     fireant:
       "Klein, feuerrot, mit Stachel. Stirbt eine, werden ihre Nachbarn wütend: Sie blinken und spucken viel schneller. Schieß den Block vom Rand her ab.",
+    trapjaw:
+      "Hält ihre langen Kiefer offen wie eine Falle. Sie reißt sie weit auf, springt im Nu an eine Stelle nah bei Seven, zittert und schnappt zu: Ein Stoßring wächst um sie herum. Flieg weg von ihr, wenn sie landet.",
     kamikaze:
       "Voller Gift. Sie schwillt an und blinkt, dann stürzt sie sich auf Seven und platzt nah bei ihm in einem Ring aus klebrigen Tropfen. Jede platzt, wenn sie stirbt: Schieß sie früh ab, weit weg von dir.",
     armyant:

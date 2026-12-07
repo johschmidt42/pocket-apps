@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { BLOCK_PATTERNS, WAVES, withEntry, withPattern } from "./waves.ts";
+import { BLOCK_PATTERNS, ENEMY_CHOICES, WAVES, withEntry, withPattern } from "./waves.ts";
 
 describe("the patterns of a block", () => {
   test("a wave of one block alone gets the pattern", () => {
@@ -38,4 +38,8 @@ describe("the patterns of a block", () => {
     }
     for (const entry of ["corners", "snake", "rain", "loop"]) expect(count("entry", entry)).toBe(2);
   });
+});
+
+test("all choices of the enemies fit in two rows of 14 on the setup screen: a third row makes the panel too high", () => {
+  expect(ENEMY_CHOICES.length).toBeLessThanOrEqual(2 * 14);
 });

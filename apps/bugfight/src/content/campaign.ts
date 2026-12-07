@@ -216,7 +216,7 @@ export const CAMPAIGN: CampaignPart[] = [
         amount: 0.9,
         onlyPrimary: false,
       },
-      // The fungus garden of the leafcutter ants: first the kamikaze ants alone, then mixed waves.
+      // The fungus garden of the leafcutter ants: the kamikaze ants alone, mixed waves, and the trap-jaw ants alone.
       {
         id: "fungus-garden",
         kind: "waves",
@@ -224,7 +224,7 @@ export const CAMPAIGN: CampaignPart[] = [
         waves: [
           ["kamikazes"],
           ["carpenters", "guards"],
-          ["fireants", "leafcutters"],
+          ["trapjaws"],
           ["guards", "carpenters", "ants"],
         ],
         entries: ["zigzag", "spiral", "swoop", "spiral"],
@@ -240,7 +240,7 @@ export const CAMPAIGN: CampaignPart[] = [
         waves: [
           ["fireants", "guards"],
           ["armyants", "carpenters"],
-          ["leafcutters", "fireants", "guards"],
+          ["trapjaws", "fireants", "leafcutters"],
           ["kamikazes", "carpenters", "guards"],
           ["woodants", "leafcutters", "carpenters"],
         ],

@@ -173,6 +173,17 @@ const kamikaze = antIcon(
   />,
 );
 
+/** The trap-jaw ant: dark chestnut, with two long, straight, light brown jaws held open to the sides. */
+const trapjaw = antIcon(
+  { body: "#6a3218", shine: "#8e5434", thorax: "#3a1a0c", limbs: "#24100a" },
+  <path
+    d="M6.5 19.5 L17.5 19.5 M22.5 19.5 L33.5 19.5"
+    stroke="#c4844a"
+    strokeWidth="2.4"
+    strokeLinecap="round"
+  />,
+);
+
 /** The fire ant: bright fire red, a nearly black back part with two rings in the color of embers, and a stinger. */
 const fireant = antIcon(
   { body: "#ff4d1a", shine: "#ff8a5c", thorax: "#1f0c08", limbs: "#5c1a0c" },
@@ -995,6 +1006,7 @@ export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   woodants: woodant,
   armyants: armyant,
   kamikazes: kamikaze,
+  trapjaws: trapjaw,
   mosquitoes: mosquito,
   anopheles,
   fireflies: firefly,

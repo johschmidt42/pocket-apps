@@ -8,6 +8,7 @@ import { leafcutter } from "../models/leafcutter.ts";
 import { woodant } from "../models/woodant.ts";
 import { armyant } from "../models/armyant.ts";
 import { kamikaze } from "../models/kamikaze.ts";
+import { trapjaw } from "../models/trapjaw.ts";
 import { anopheles } from "../models/anopheles.ts";
 import { argiope } from "../models/argiope.ts";
 import { beetle } from "../models/beetle.ts";
@@ -301,6 +302,31 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       ...SPLINTERS,
       count: 14,
       colors: [new Color("#b8862e"), new Color("#ffd92a"), new Color("#7a4a14")],
+    },
+  },
+  trapjaw: {
+    figure: trapjaw,
+    motion: byState({
+      waiting: "hover",
+      entering: "enter",
+      floating: "hover",
+      cocking: "cock",
+      jumping: "jump",
+      bracing: "brace",
+      snapping: "snap",
+      resting: "hover",
+      returning: "jump",
+    }),
+    attackMotions: ["cock", "jump", "brace", "snap"],
+    input: null,
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    // Dark chestnut, and its black jaws.
+    splinters: {
+      ...SPLINTERS,
+      count: 10,
+      colors: [new Color("#6a3218"), new Color("#3a1a0c"), new Color("#1c0c06")],
     },
   },
   mosquito: {

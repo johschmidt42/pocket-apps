@@ -374,6 +374,25 @@ test("a player that does nothing loses against the kamikaze ants: their dives fi
   expect(state.over).toBe("lost");
 });
 
+// In 10 games of each weapon, the bot won all with the burning glass, the "Kernspucker" and the dandelion (it reads the
+// warnings and keeps out of the rings), and 8 with the gas, which brings it close.
+test.each(["lens", "seeds", "dandelion", "spray"] satisfies WeaponName[])(
+  "the bot wins against the trap-jaw ants with %s in at least two of three games: it gets out of their rings",
+  (weapon) => {
+    const games = [1, 2, 3].map((seed) => play(seed, createBot(), 150, weapon, WAVES.trapjaws));
+    expect(games.filter(({ state }) => state.over === "won").length).toBeGreaterThanOrEqual(2);
+    for (const { seconds } of games) {
+      expect(seconds).toBeGreaterThan(10);
+      expect(seconds).toBeLessThan(120);
+    }
+  },
+);
+
+test("a player that does nothing loses against the trap-jaw ants: their rings find him", () => {
+  const { state } = play(1, () => NO_INPUT, 300, "seeds", WAVES.trapjaws);
+  expect(state.over).toBe("lost");
+});
+
 test("a player that does nothing loses against the army ants: their columns find him", () => {
   const { state } = play(1, () => NO_INPUT, 300, "seeds", WAVES.armyants);
   expect(state.over).toBe("lost");

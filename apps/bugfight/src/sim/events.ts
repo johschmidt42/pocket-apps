@@ -52,6 +52,8 @@ export type SimEvent =
   | { type: "boss-land"; x: number; y: number }
   /** A leafcutter ant cuts a piece of a leaf here. The piece falls. */
   | { type: "leaf-cut"; x: number; y: number }
+  /** A trap-jaw ant snaps its jaws: its ring of shock grows. */
+  | { type: "jaw-snap"; x: number; y: number }
   /** The queen of the ants drips a drop of acid from here, as she flies. */
   | { type: "acid-drip"; x: number; y: number }
   /** The last carrier of the queen of the ants is dead: she falls from here. */

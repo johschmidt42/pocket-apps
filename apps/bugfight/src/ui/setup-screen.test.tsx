@@ -79,6 +79,7 @@ const ENEMIES = [
   "Wood Ants",
   "Army Ants",
   "Kamikaze Ants",
+  "Trap-Jaw Ants",
   "Guard Ants",
   "Mosquitoes",
   "Malaria Mosquitoes",
