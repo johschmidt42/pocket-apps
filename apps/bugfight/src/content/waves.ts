@@ -1,5 +1,6 @@
 import { ANT_QUEEN, BIG_CATERPILLAR, type BlockEntry, type BossInfo } from "./enemies.ts";
 import type {
+  ArmyGroup,
   AntGroup,
   BeetleGroup,
   AntQueenGroup,
@@ -39,6 +40,8 @@ export type Wave = {
   leafcutters?: AntGroup;
   /** The block of wood ants: a block as the one of the flying ants. */
   woodants?: AntGroup;
+  /** The columns of army ants. */
+  armyants?: ArmyGroup;
   mosquitoes?: MosquitoGroup;
   /** The squads of malaria mosquitoes: squads as the ones of the mosquitoes. */
   anopheles?: MosquitoGroup;
@@ -84,6 +87,7 @@ export const GROUP_OF = {
   fireant: "fireants",
   leafcutter: "leafcutters",
   woodant: "woodants",
+  armyant: "armyants",
   mosquito: "mosquitoes",
   anopheles: "anopheles",
   firefly: "fireflies",
@@ -196,6 +200,7 @@ export const ENEMY_CHOICES = [
   "fireants",
   "leafcutters",
   "woodants",
+  "armyants",
   "guards",
   "mosquitoes",
   "anopheles",
@@ -227,6 +232,7 @@ export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
   fireants: ["fireant"],
   leafcutters: ["leafcutter"],
   woodants: ["woodant"],
+  armyants: ["armyant"],
   mosquitoes: ["mosquito"],
   anopheles: ["anopheles"],
   fireflies: ["firefly"],
@@ -267,6 +273,8 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   },
   // 40 fire ants in a block as the one of the flying ants.
   fireants: { fireants: FIRST_ANTS },
+  // 2 columns of 18 army ants.
+  armyants: { armyants: { columns: 2, length: 18 } },
   // 24 wood ants in 3 rows of 8: they are big, and each one sprays a fan.
   woodants: {
     woodants: { ...FIRST_ANTS, columns: 8, rows: 3, spacingX: 130, spacingY: 95, top: 300 },

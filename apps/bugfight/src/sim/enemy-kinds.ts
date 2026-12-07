@@ -22,6 +22,7 @@ import { addAphids, aphidDied, moveAphid } from "./aphids.ts";
 import { addRaindrops, firstLightning, moveRaindrop, rainFalls, raindropDied } from "./rain.ts";
 import { addFireAnts, alarmNeighbors, moveFireAnt } from "./fireants.ts";
 import { addWoodAnts, firstWoodAntAttack, moveWoodAnt, startWoodAntAttacks } from "./woodants.ts";
+import { addArmyAnts, isOutOfField, moveArmyAnt } from "./armyants.ts";
 import { addLeafcutters, moveLeafcutter } from "./leafcutters.ts";
 import { addCarpenters, isDiving, moveCarpenter, wakeCarpenter } from "./carpenters.ts";
 import {
@@ -319,6 +320,17 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     add: addWoodAnts,
     move: moveWoodAnt,
     startAttacks: startWoodAntAttacks,
+    botWeapon: () => "own",
+  },
+  // The army ant flies in long columns through the field (see `armyants.ts`). Out of the field, between two laps, the
+  // bot does not aim at it.
+  armyant: {
+    ...PLAIN,
+    add: addArmyAnts,
+    move: (state, ant) => {
+      moveArmyAnt(state, ant);
+    },
+    botIgnores: isOutOfField,
     botWeapon: () => "own",
   },
   // The leafcutter ant reuses the block of the flying ants (see `leafcutters.ts`).

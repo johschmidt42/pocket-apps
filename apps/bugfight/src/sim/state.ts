@@ -388,6 +388,21 @@ export type WoodAnt = Omit<Ant, "kind" | "state"> & {
   aimY: number;
 };
 
+/**
+ * An army ant in its column. It waits over the top edge for its turn, then follows the way of its column (`travel`
+ * field units so far), lap by lap, each lap in a lane. See `armyants.ts`.
+ */
+export type ArmyAnt = EnemyBase & {
+  kind: "armyant";
+  state: "waiting" | "marching";
+  column: number;
+  delayTicks: number;
+  travel: number;
+  /** The lap of its way that it flies now (-1 before its start), and the middle of the lane of that lap. */
+  lap: number;
+  lane: number;
+};
+
 /** A leafcutter ant: a variant of the flying ant. It cuts leaves that fall. See `leafcutters.ts`. */
 export type Leafcutter = Omit<Ant, "kind"> & { kind: "leafcutter" };
 
@@ -1100,6 +1115,7 @@ export type Enemy =
   | FireAnt
   | Leafcutter
   | WoodAnt
+  | ArmyAnt
   | Mosquito
   | Anopheles
   | Firefly

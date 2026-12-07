@@ -6,6 +6,7 @@ import { ant } from "../models/ant.ts";
 import { fireant } from "../models/fireant.ts";
 import { leafcutter } from "../models/leafcutter.ts";
 import { woodant } from "../models/woodant.ts";
+import { armyant } from "../models/armyant.ts";
 import { anopheles } from "../models/anopheles.ts";
 import { argiope } from "../models/argiope.ts";
 import { beetle } from "../models/beetle.ts";
@@ -263,6 +264,21 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       ...SPLINTERS,
       count: 12,
       colors: [new Color("#a8301c"), new Color("#17100d"), new Color("#e8e27a")],
+    },
+  },
+  armyant: {
+    figure: armyant,
+    motion: byState({ waiting: "hover", marching: "march" }),
+    attackMotions: [],
+    input: null,
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    // Amber brown, and its dark jaws.
+    splinters: {
+      ...SPLINTERS,
+      count: 8,
+      colors: [new Color("#a8642a"), new Color("#5a3012"), new Color("#24120a")],
     },
   },
   mosquito: {

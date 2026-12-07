@@ -1369,6 +1369,17 @@ The user asked for more kinds of flying ants with other attacks (2026-12-07) and
 - **The bot** wins with each weapon. With the gas it flies close to the block, where a fan is hard to dodge: it wins with few spots. The gas is a risk against them.
 - **In chapter 1** (CAMPAIGN.md): the last wave of "The Entrance" (above ground, where they build their mounds), and in mixed waves later.
 
+### The army ant (built in version 50.0)
+
+The second of the four new ants (the user's choice, 2026-12-07): the army ant ("Wanderameise", `armyant`). The numbers are in `ARMYANT` in `src/content/enemies.ts`, the logic in `src/sim/armyants.ts`, the figure in `src/models/armyant.ts`.
+
+- **The real animal:** army ants have no nest. They march in long columns and take what is in their way.
+- **The play:** it takes no place in a formation. The choice "Army Ants" ("Wanderameisen") is 2 columns of 18. Each column is a chain (38 units from ant to ant) that flies down through the field at 230 units per second, on a wave line (150 units to each side, 600 units for one wave). It leaves the field at the bottom, waits a short time over the top edge, and comes back in a new lane, again and again, until its ants are dead. The second column starts 2.5 seconds after the first. The head of a column chooses the new lane: with a chance of one half near Seven (at most 220 units from him), else anywhere; the ants behind it follow it in the same lane. Its body hurts Seven. 12 hit points: two cherry stones at level 1.
+- **Tuning:** with one stone per ant and lanes always near Seven, the bot with the "Kernspucker" won in 10 seconds (a column flies into the shots), and with two stones and lanes always near him, it lost with most weapons. Now it wins with each weapon but the gas: with the gas, it flies close and into the columns. Against the army ants, the gas is a risk.
+- **The look:** the figure of the flying ant, smaller, amber brown, with the long sickle jaws of the soldiers of the real army ants; it clacks them all the time (motion "march"). Between two laps, the picture does not draw it on its way from the bottom to the top.
+- **The bot** does not aim at an army ant out of the field.
+- **In chapter 1** (CAMPAIGN.md): alone in the first wave of "The Storerooms", and with the carpenter ants in "The Brood Chambers".
+
 ### The leafcutter ant (built in version 21.0)
 
 - **The real animal:** the leafcutter ant cuts pieces of leaves and carries them high over its head.

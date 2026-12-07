@@ -150,6 +150,18 @@ const woodant = antIcon(
   <circle cx="20" cy="37.6" r="2.2" fill="#e8e27a" stroke={OUTLINE} strokeWidth="1" />,
 );
 
+/** The army ant: amber brown, with two long sickle jaws under its head. */
+const armyant = antIcon(
+  { body: "#a8642a", shine: "#cc8a4a", thorax: "#5a3012", limbs: "#2e1608" },
+  <path
+    d="M17.2 17.5 Q14.2 22 17.6 24.4 M22.8 17.5 Q25.8 22 22.4 24.4"
+    fill="none"
+    stroke="#24120a"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+  />,
+);
+
 /** The fire ant: bright fire red, a nearly black back part with two rings in the color of embers, and a stinger. */
 const fireant = antIcon(
   { body: "#ff4d1a", shine: "#ff8a5c", thorax: "#1f0c08", limbs: "#5c1a0c" },
@@ -970,6 +982,7 @@ export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   fireants: fireant,
   leafcutters: leafcutter,
   woodants: woodant,
+  armyants: armyant,
   mosquitoes: mosquito,
   anopheles,
   fireflies: firefly,

@@ -201,13 +201,13 @@ export const CAMPAIGN: CampaignPart[] = [
         onlyPrimary: false,
       },
       // Later: the hazard level "Cave-in" and the first workshop of the chapter.
-      // The storerooms: the kinds of ants together.
+      // The storerooms: first the columns of the army ants alone, then the kinds of ants together.
       {
         id: "storerooms",
         kind: "waves",
         form: "storerooms",
         waves: [
-          ["guards", "ants"],
+          ["armyants"],
           ["leafcutters", "carpenters"],
           ["fireants", "guards"],
           ["ants", "fireants", "leafcutters"],
@@ -239,7 +239,7 @@ export const CAMPAIGN: CampaignPart[] = [
         form: "brood",
         waves: [
           ["fireants", "guards"],
-          ["carpenters", "ants"],
+          ["armyants", "carpenters"],
           ["leafcutters", "fireants", "guards"],
           ["carpenters", "guards", "fireants"],
           ["woodants", "leafcutters", "carpenters"],

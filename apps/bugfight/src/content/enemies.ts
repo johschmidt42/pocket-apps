@@ -9,6 +9,7 @@ export const ENEMY_KINDS = [
   "fireant",
   "leafcutter",
   "woodant",
+  "armyant",
   "mosquito",
   "anopheles",
   "firefly",
@@ -186,6 +187,36 @@ export const WOODANT = {
   sprayLeaveSeconds: 0.12,
   /** The fan: this many drops, spread evenly over this angle (in radians), at this speed. */
   fan: { drops: 5, spread: 0.95, speed: 330, radius: 8 },
+};
+
+/** The columns of army ants of a wave: `columns` columns of `length` ants. */
+export type ArmyGroup = { columns: number; length: number };
+
+/**
+ * The army ant ("Wanderameise"): no formation. Each column is a long chain of small ants that flies down through the
+ * field on a wave line, leaves it at the bottom and comes back from the top in another lane. Its body hurts Seven.
+ * All lengths are in field units, all times in seconds.
+ */
+export const ARMYANT = {
+  radius: 17,
+  /** Two cherry stones at level 1: with one, a column that flies into the shots of Seven was gone in a moment. */
+  hitPoints: 12,
+  /** The speed of a column on its way down. */
+  speed: 230,
+  /** The distance from one ant to the next in a column. */
+  spacing: 38,
+  /** After its way down, a column waits this far (as a way) over the top edge before its next lap. */
+  pause: 260,
+  /** The second column starts this much later than the first, and so on. */
+  columnGapSeconds: 2.5,
+  /** The wave line of a column: this far to each side, and this long for one full wave. */
+  sway: { width: 150, length: 600 },
+  /**
+   * The head of a column chooses its next lane near Seven with this chance (at most `aimSpread` from him, to each
+   * side), else anywhere. Always near him was too hard.
+   */
+  aimChance: 0.5,
+  aimSpread: 220,
 };
 
 export const LEAFCUTTER = {
@@ -1710,6 +1741,7 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   fireant: FIREANT,
   leafcutter: LEAFCUTTER,
   woodant: WOODANT,
+  armyant: ARMYANT,
   mosquito: MOSQUITO,
   anopheles: ANOPHELES,
   firefly: FIREFLY,

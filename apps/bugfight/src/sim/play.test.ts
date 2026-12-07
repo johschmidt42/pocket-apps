@@ -343,6 +343,23 @@ test.each(WEAPON_SEEDS)(
   },
 );
 
+// The gas needs close range: the bot flies into the columns. Against the army ants, the gas is a risk.
+test.each(WEAPON_SEEDS.filter((game) => game.weapon !== "spray"))(
+  "the bot wins against the army ants with $weapon (seed $seed): it gets out of the way of their columns",
+  ({ weapon, seed }) => {
+    const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.armyants);
+    expect(state.over).toBe("won");
+    expect(state.player.spots).toBeGreaterThanOrEqual(2);
+    expect(seconds).toBeGreaterThan(10);
+    expect(seconds).toBeLessThan(120);
+  },
+);
+
+test("a player that does nothing loses against the army ants: their columns find him", () => {
+  const { state } = play(1, () => NO_INPUT, 300, "seeds", WAVES.armyants);
+  expect(state.over).toBe("lost");
+});
+
 test("a player that does nothing loses against the wood ants: their fans find him", () => {
   const { state } = play(1, () => NO_INPUT, 300, "seeds", WAVES.woodants);
   expect(state.over).toBe("lost");

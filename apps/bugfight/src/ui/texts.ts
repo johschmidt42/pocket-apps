@@ -102,6 +102,7 @@ const ENGLISH = {
     fireants: "Fire Ants",
     leafcutters: "Leafcutter Ants",
     woodants: "Wood Ants",
+    armyants: "Army Ants",
     mosquitoes: "Mosquitoes",
     anopheles: "Malaria Mosquitoes",
     fireflies: "Fireflies",
@@ -557,6 +558,7 @@ const ENGLISH = {
     fireant: "Fire Ant",
     leafcutter: "Leafcutter Ant",
     woodant: "Wood Ant",
+    armyant: "Army Ant",
     mosquito: "Tiger Mosquito",
     anopheles: "Malaria Mosquito",
     firefly: "Firefly",
@@ -597,6 +599,8 @@ const ENGLISH = {
       "Black, big and very tough. It spits as the flying ant. Hit it, and it opens its jaws and dives straight at Seven.",
     fireant:
       "Small, fire red, with a stinger. When one dies, its neighbors get angry: they blink and spit much faster. Shoot the block from its edge.",
+    armyant:
+      "Never takes a place: it flies in long columns down through the field, on a wave line, and comes back from the top in another lane. Get out of the way of the column, or cut it with your shots.",
     woodant:
       "Big and deep red, with a black back part. It does not spit down: it rears up, bends its back part forward, aims at Seven and sprays a fan of acid. Find the gap in the fan, or get out of it.",
     leafcutter:
@@ -945,6 +949,7 @@ const GERMAN: Texts = {
     fireants: "Feuerameisen",
     leafcutters: "Blattschneiderameisen",
     woodants: "Waldameisen",
+    armyants: "Wanderameisen",
     mosquitoes: "Mücken",
     anopheles: "Malariamücken",
     fireflies: "Glühwürmchen",
@@ -1385,6 +1390,7 @@ const GERMAN: Texts = {
     fireant: "Feuerameise",
     leafcutter: "Blattschneiderameise",
     woodant: "Waldameise",
+    armyant: "Wanderameise",
     mosquito: "Tigermücke",
     anopheles: "Malariamücke",
     firefly: "Glühwürmchen",
@@ -1424,6 +1430,8 @@ const GERMAN: Texts = {
       "Schwarz, groß und sehr zäh. Sie spuckt wie die Flugameise. Triff sie, und sie öffnet ihre Kiefer und stürzt sich direkt auf Seven.",
     fireant:
       "Klein, feuerrot, mit Stachel. Stirbt eine, werden ihre Nachbarn wütend: Sie blinken und spucken viel schneller. Schieß den Block vom Rand her ab.",
+    armyant:
+      "Nimmt nie einen Platz ein: Sie fliegt in langen Kolonnen durch das Feld nach unten, in einer Wellenlinie, und kommt in einer anderen Bahn von oben zurück. Weich der Kolonne aus, oder schneide sie mit deinen Schüssen.",
     woodant:
       "Groß und dunkelrot, mit schwarzem Hinterleib. Sie spuckt nicht nach unten: Sie richtet sich auf, biegt den Hinterleib nach vorn, zielt auf Seven und sprüht einen Fächer aus Säure. Such die Lücke im Fächer, oder flieg aus ihm heraus.",
     leafcutter:
