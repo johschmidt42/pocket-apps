@@ -499,6 +499,38 @@ describe("RecipeBookView: steps in the form", () => {
     expect(screen.getByLabelText("Schritt 4")).toHaveFocus();
   });
 
+  it("moves a step with the arrow keys on its grip, and saves the new order", async () => {
+    const { folder, user } = await openBook();
+    await user.click(screen.getByRole("button", { name: "Linsensuppe" }));
+    await user.click(screen.getByRole("button", { name: "Bearbeiten" }));
+    const grip = () => screen.getByRole("button", { name: "Schritt 2 verschieben" });
+    expect(grip()).toHaveAccessibleDescription(/Pfeiltaste/);
+
+    await user.click(grip());
+    await user.keyboard("{ArrowUp}");
+
+    expect(screen.getByLabelText("Schritt 1")).toHaveValue("Linsen 20 Minuten kochen.");
+    expect(screen.getByLabelText("Schritt 2")).toHaveValue("Zwiebel würfeln.");
+    // The step keeps the focus on its grip, now with the name of its new place.
+    expect(screen.getByRole("button", { name: "Schritt 1 verschieben" })).toHaveFocus();
+
+    await user.click(screen.getByRole("button", { name: "Speichern" }));
+    expect((await savedRecipes(folder))[0]?.steps.map((step) => step.text)).toEqual([
+      "Linsen 20 Minuten kochen.",
+      "Zwiebel würfeln.",
+    ]);
+  });
+
+  it("shows no grip with only one step", async () => {
+    const { user } = await openBook();
+
+    await user.click(screen.getByRole("button", { name: "Neues Rezept" }));
+
+    expect(screen.queryByRole("button", { name: /verschieben/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Schritt hinzufügen" }));
+    expect(screen.getAllByRole("button", { name: /verschieben/ })).toHaveLength(2);
+  });
+
   it("deletes only a letter with Backspace in a step with text", async () => {
     const user = await openForm();
 

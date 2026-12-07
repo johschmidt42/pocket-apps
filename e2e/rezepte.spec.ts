@@ -77,6 +77,14 @@ test.describe("rezepte in Chrome and Edge", () => {
     await page.getByLabel("Schritt 1", { exact: true }).press("Enter");
     await expect(page.getByLabel("Schritt 2", { exact: true })).toBeFocused();
     await page.keyboard.type("Ausbacken.");
+    // Drag "Ausbacken." by its grip onto the upper half of "Verrühren.": it goes before it.
+    const grip = page.getByRole("button", { name: "Schritt 2 verschieben" });
+    await expect(grip).toHaveCSS("cursor", "grab");
+    await grip.dragTo(page.getByLabel("Schritt 1", { exact: true }), {
+      targetPosition: { x: 5, y: 2 },
+    });
+    await expect(page.getByLabel("Schritt 1", { exact: true })).toHaveValue("Ausbacken.");
+    await expect(page.getByLabel("Schritt 2", { exact: true })).toHaveValue("Verrühren.");
     await page.getByRole("button", { name: "Speichern" }).click();
 
     await expect(page.getByRole("heading", { level: 2, name: "Pfannkuchen" })).toBeFocused();
