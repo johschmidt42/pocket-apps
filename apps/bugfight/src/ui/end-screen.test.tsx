@@ -23,16 +23,17 @@ it("says that the game is lost", () => {
   expect(screen.getByText("Seven spots. All gone.")).toBeVisible();
 });
 
-it("after a won level of the campaign, shows its pollen, its bonus and the pollen of Seven, and leads to the map", async () => {
+it("after a won level of the campaign, shows its pollen, its bonus and the pollen of Seven, and leads to the map or the main menu", async () => {
   const onMap = vi.fn();
   const onAgain = vi.fn();
+  const onQuit = vi.fn();
   render(
     <EndScreen
       won
       score={40}
       campaign={{ result: { pollen: 40, dropped: 52, bonus: 20, part: null }, owned: 75, onMap }}
       onAgain={onAgain}
-      onQuit={vi.fn()}
+      onQuit={onQuit}
     />,
   );
   expect(screen.getByRole("heading", { level: 2, name: "Level cleared!" })).toBeVisible();
@@ -49,6 +50,8 @@ it("after a won level of the campaign, shows its pollen, its bonus and the polle
   expect(onMap).toHaveBeenCalledOnce();
   await user.click(screen.getByRole("button", { name: "Play again" }));
   expect(onAgain).toHaveBeenCalledOnce();
+  await user.click(screen.getByRole("button", { name: "Main menu" }));
+  expect(onQuit).toHaveBeenCalledOnce();
 });
 
 it("shows no bonus after a level with damage", () => {
@@ -86,19 +89,22 @@ it("names the part after the last level of a journey", () => {
   expect(screen.getByRole("heading", { name: "Tutorial cleared!" })).toBeInTheDocument();
 });
 
-it("after a lost level of the campaign, starts it again or goes to the map", async () => {
+it("after a lost level of the campaign, starts it again or goes to the map or the main menu", async () => {
   const onMap = vi.fn();
+  const onQuit = vi.fn();
   render(
     <EndScreen
       won={false}
       score={3}
       campaign={{ result: null, owned: 10, onMap }}
       onAgain={vi.fn()}
-      onQuit={vi.fn()}
+      onQuit={onQuit}
     />,
   );
   expect(screen.getByRole("heading", { level: 2, name: "Game Over" })).toBeVisible();
-  expect(screen.queryByRole("button", { name: "Main menu" })).not.toBeInTheDocument();
-  await userEvent.setup().click(screen.getByRole("button", { name: "Map" }));
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("button", { name: "Map" }));
   expect(onMap).toHaveBeenCalledOnce();
+  await user.click(screen.getByRole("button", { name: "Main menu" }));
+  expect(onQuit).toHaveBeenCalledOnce();
 });

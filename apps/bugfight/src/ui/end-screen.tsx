@@ -63,9 +63,13 @@ export function EndScreen({
         <ActionButton main onClick={campaign.onMap}>
           {texts.next}
         </ActionButton>
-        <ActionButton sound="uiStart" onClick={onAgain}>
-          {texts.again}
-        </ActionButton>
+        {/* Side by side: the screen with the jar is high. The main menu is the way out (the user missed it). */}
+        <div className="flex gap-[1.2cqw]">
+          <ActionButton sound="uiStart" onClick={onAgain}>
+            {texts.again}
+          </ActionButton>
+          <ActionButton onClick={onQuit}>{texts.mainMenu}</ActionButton>
+        </div>
       </ScreenFrame>
     );
   }
@@ -83,7 +87,10 @@ export function EndScreen({
       {campaign === null ? (
         <ActionButton onClick={onQuit}>{texts.mainMenu}</ActionButton>
       ) : (
-        <ActionButton onClick={campaign.onMap}>{texts.toMap}</ActionButton>
+        <div className="flex gap-[1.2cqw]">
+          <ActionButton onClick={campaign.onMap}>{texts.toMap}</ActionButton>
+          <ActionButton onClick={onQuit}>{texts.mainMenu}</ActionButton>
+        </div>
       )}
     </ScreenFrame>
   );
