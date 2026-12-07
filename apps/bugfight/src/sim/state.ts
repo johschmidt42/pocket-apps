@@ -1071,6 +1071,8 @@ export type LessonState = {
   shop: { x: number; y: number } | null;
   /** The tick at which Seven left the shop in the journey (`leaveShop()`), or null. */
   leftAt: number | null;
+  /** True after Seven caught the drop of the step "catch". */
+  caught: boolean;
 };
 
 /** One enemy of the wave. */

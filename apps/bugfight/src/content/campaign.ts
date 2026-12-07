@@ -41,7 +41,7 @@ export type LessonStep =
   | { kind: "empty" }
   | { kind: "spray"; wave: Wave }
   | { kind: "rocket"; wave: Wave }
-  | { kind: "catch"; drop: BoostKind }
+  | { kind: "catch"; drop: BoostKind; wave: Wave }
   | { kind: "visit"; x: number; y: number };
 
 /**
@@ -113,8 +113,13 @@ export const CAMPAIGN: CampaignPart[] = [
         steps: [
           { kind: "spray", wave: { aphids: { count: 8, top: 120, width: 0.22, gasOnly: true } } },
           { kind: "rocket", wave: { aphids: { count: 6, top: 150, width: 0.18 } } },
-          // A drop: a bubble with a rush of sugar floats down. Then the waves come, and Seven fires fast at them.
-          { kind: "catch", drop: "rush" },
+          // A drop: a bubble with a rush of sugar floats down, with a swarm of aphids. Seven catches it and fires fast
+          // at them (the user found the rush gone before the first wave came).
+          {
+            kind: "catch",
+            drop: "rush",
+            wave: { aphids: { count: 10, top: 150, width: 0.3 } },
+          },
         ],
         waves: [["ants", "caterpillars"]],
         amount: 0.7,

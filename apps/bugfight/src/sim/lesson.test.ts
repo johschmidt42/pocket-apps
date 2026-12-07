@@ -233,6 +233,30 @@ describe("the scene of the visit of the workshop", () => {
     expect(Math.cos(state.player.heading - toHer)).toBeCloseTo(1, 4);
   });
 
+  test("the step catch brings a bubble and aphids: after the catch, Seven shoots them with the rush", () => {
+    const state = createState(1, {});
+    startLesson(state, [
+      { kind: "catch", drop: "rush", wave: { aphids: { count: 4, top: 150, width: 0.2 } } },
+    ]);
+    expect(state.loot.filter((piece) => piece.kind === "drop")).toHaveLength(1);
+    expect(state.enemies.length).toBeGreaterThan(0);
+    expect(lessonHint(state)).toBe("catch");
+    // A bubble that Seven misses comes again.
+    state.loot = [];
+    step(state, NO_INPUT);
+    expect(state.loot.some((piece) => piece.kind === "drop")).toBe(true);
+    // He catches it: the hint asks him to shoot, and the step waits for the aphids.
+    state.player.rushTicks = 100;
+    step(state, NO_INPUT);
+    expect(state.lesson!.caught).toBe(true);
+    expect(lessonHint(state)).toBe("shoot");
+    expect(isLessonOver(state.lesson!)).toBe(false);
+    for (const enemy of state.enemies) hurt(state, enemy, 1000, []);
+    state.enemies = [];
+    runUntil(state, () => isLessonOver(state.lesson!), 3);
+    expect(isLessonOver(state.lesson!)).toBe(true);
+  });
+
   test("has no scene input outside of the visit", () => {
     expect(sceneInput(createState())).toBeNull();
     // Without a shop, there is nothing to leave.

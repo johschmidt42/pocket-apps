@@ -87,6 +87,7 @@ export function startLesson(state: GameState, steps: LessonStep[]): void {
     drum: "full",
     shop: null,
     leftAt: null,
+    caught: false,
   };
   startStep(state, state.lesson);
 }
@@ -119,7 +120,7 @@ export function lessonHint(state: GameState): LessonHint | null {
     case "rocket":
       return firedSpecial(state) ? "shoot" : "rocket";
     case "catch":
-      return "catch";
+      return lesson.caught ? "shoot" : "catch";
     case "visit":
       return null;
     case "fly":
@@ -170,7 +171,9 @@ function startStep(state: GameState, lesson: LessonState): void {
       bringWave(state, step.wave);
       return;
     case "catch":
+      lesson.caught = false;
       pushDrop(state, step.drop, CATCH_START.x, CATCH_START.y);
+      bringWave(state, step.wave);
       return;
     case "collect":
     case "empty":
@@ -184,12 +187,8 @@ function nextStep(state: GameState, lesson: LessonState, events: SimEvent[]): vo
   events.push({ type: "lesson-step" });
   if (isLessonOver(lesson)) {
     lesson.flowers = [];
-    // At the shop of a workshop, the workshop opens soon: no pause for waves. After a drop to catch, the waves come
-    // at once: Seven uses its rush on them.
-    const last = lesson.steps.at(-1)?.kind;
-    if (lesson.shop === null && last !== "catch") {
-      state.round.breakTicks = ticksOf(LESSON_BREAK_SECONDS);
-    }
+    // At the shop of a workshop, the workshop opens soon: no pause for waves.
+    if (lesson.shop === null) state.round.breakTicks = ticksOf(LESSON_BREAK_SECONDS);
     return;
   }
   startStep(state, lesson);
@@ -344,7 +343,7 @@ function isStepDone(state: GameState, lesson: LessonState, step: LessonStep): bo
     case "collect":
       return !state.loot.some((piece) => piece.kind === "pollen");
     case "catch":
-      return boostLasts(state.player, step.drop);
+      return lesson.caught && state.enemies.length === 0;
     case "empty": {
       // The magazine of the primary weapon: full first (Seven may have emptied it before), then empty, then full again.
       const { locked } = state.player.gauges[state.player.primary];
@@ -368,13 +367,12 @@ export function moveLesson(state: GameState, events: SimEvent[]): void {
     return !reached;
   });
   lesson.stepTicks += 1;
-  // A bubble that Seven missed comes again from the top.
-  if (
-    step.kind === "catch" &&
-    !boostLasts(state.player, step.drop) &&
-    !state.loot.some((piece) => piece.kind === "drop")
-  ) {
-    pushDrop(state, step.drop, CATCH_START.x, CATCH_START.y);
+  // Seven caught the bubble: he has its shield or its rush. A bubble that he missed comes again from the top.
+  if (step.kind === "catch") {
+    if (boostLasts(state.player, step.drop)) lesson.caught = true;
+    if (!lesson.caught && !state.loot.some((piece) => piece.kind === "drop")) {
+      pushDrop(state, step.drop, CATCH_START.x, CATCH_START.y);
+    }
   }
   // The scene of the workshop: Seven sees the mechanic.
   if (step.kind === "visit" && lesson.stepTicks === ticksOf(VISIT.surpriseSeconds)) {
