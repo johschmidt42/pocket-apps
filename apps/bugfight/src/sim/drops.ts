@@ -74,6 +74,8 @@ export function catchDrop(
     case "rush":
       player.rushTicks = Math.round(DROPS.rushSeconds * TICKS_PER_SECOND);
       refillPrimary(player);
+      // The rush is for the primary weapon: Seven takes it, also when he carries the gas (the user's wish).
+      player.weapon = player.primary;
       break;
   }
   events.push({ type: "drop-caught", kind, x, y });

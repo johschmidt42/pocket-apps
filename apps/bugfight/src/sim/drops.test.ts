@@ -72,12 +72,15 @@ describe("the drops", () => {
     expect(events).toContainEqual({ type: "boost-ended", kind: "rush" });
   });
 
-  test("the rush starts with a ready primary weapon: a full drum, or a cool glass", () => {
+  test("the rush starts with a ready primary weapon in Seven's hands: a full drum, or a cool glass", () => {
     const state = createState();
+    // He carries the gas: the rush gives him his primary weapon.
+    state.player.weapon = "spray";
     state.player.primary = "seeds";
     state.player.gauges.seeds.rounds = 0;
     state.player.gauges.seeds.locked = true;
     catchDrop(state, "rush", 0, 0, []);
+    expect(state.player.weapon).toBe("seeds");
     expect(state.player.gauges.seeds).toMatchObject({
       rounds: SEED_SHOOTER.magazine.rounds,
       locked: false,
