@@ -39,24 +39,31 @@ const LOOK_SECONDS = 0.25;
 /** The size of the signs. */
 const MARK_SIZE = 104;
 /**
- * The signs stand over the head, as in a comic: `ahead` in the direction of the look of the figure, and `side` to its
- * right. They go with the head when the figure turns. They stay upright and a little slanted: we read them.
+ * The signs stand over the figure, as in a comic (the user's rule: always over the head, never over the figure). They
+ * stand above its picture, with a small gap, and to the side where its head is: they go to the side with the head
+ * when the figure turns. They stay upright and a little slanted: we read them. For each figure: from its middle to the
+ * top of its picture (`top`) and to its head (`head`), in field units on the ground (the deck makes the mechanic
+ * larger), and the half height of its sign (`half`).
  */
-const BANG = { ahead: 72, side: 30, turn: -0.18 };
-const QUESTION = { ahead: 64, side: 26, turn: -0.18 };
+const BANG = { top: 46, head: 30, half: 40, turn: -0.18 };
+const QUESTION = { top: 58, head: 30, half: 36, turn: -0.18 };
 
-/** The place of a sign over the head of a figure at `at` that looks in the direction `look` (a unit vector). */
+/** The gap between a figure and its sign, and how far the sign stands to the right of the head (field units). */
+const MARK_GAP = { above: 6, right: 12 };
+
+/** The place of a sign over a figure at `at` that looks in the direction `look` (a unit vector). */
 function overHead(
   at: { x: number; y: number },
   look: { x: number; y: number },
-  place: { ahead: number; side: number },
+  place: { top: number; head: number; half: number },
   scale: number,
 ): { x: number; y: number } {
   return {
-    x: at.x + (look.x * place.ahead + look.y * place.side) * scale,
-    y: at.y + (look.y * place.ahead - look.x * place.side) * scale,
+    x: at.x + look.x * place.head * scale + MARK_GAP.right,
+    y: at.y + place.top * scale + MARK_GAP.above + place.half,
   };
 }
+
 /** The "?" at Seven shows from his surprise until he flies. */
 const QUESTION_TIME = {
   from: VISIT.surpriseSeconds,

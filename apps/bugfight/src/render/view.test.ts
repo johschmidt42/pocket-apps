@@ -394,13 +394,14 @@ describe("the picture of the game", () => {
     for (let index = 0; index < 28; index++) frame();
     // Seven notices her.
     expect(question!.visible).toBe(true);
-    // Over his head, a little to his right: he still looks up.
+    // Over him, never over his picture: he still looks up.
     expect(question!.position.x).toBeGreaterThan(state.player.x);
-    expect(question!.position.y).toBeGreaterThan(state.player.y + 40);
-    // It goes with his head when he turns: to the left.
+    expect(question!.position.y).toBeGreaterThan(state.player.y + 80);
+    // It goes to the side with his head when he turns: to the left. It stays over him.
     state.player.heading = Math.PI / 2;
     frame();
-    expect(question!.position.x).toBeLessThan(state.player.x - 40);
+    expect(question!.position.x).toBeLessThan(state.player.x - 10);
+    expect(question!.position.y).toBeGreaterThan(state.player.y + 80);
     state.player.heading = 0;
     for (let index = 0; index < 20; index++) frame();
     expect(question!.visible).toBe(false);
@@ -413,16 +414,9 @@ describe("the picture of the game", () => {
       Math.atan2(state.player.y - spider!.position.y, state.player.x - spider!.position.x) +
       Math.PI / 2;
     expect(Math.cos(spider!.rotation.z - toSeven)).toBeCloseTo(1, 3);
-    // The "!" is over her head: on the side of Seven, where she looks.
-    const toBang = {
-      x: bang!.position.x - spider!.position.x,
-      y: bang!.position.y - spider!.position.y,
-    };
-    const toPlayer = {
-      x: state.player.x - spider!.position.x,
-      y: state.player.y - spider!.position.y,
-    };
-    expect(toBang.x * toPlayer.x + toBang.y * toPlayer.y).toBeGreaterThan(0);
+    // The "!" is over her, never over her picture, and to the side of her head: she looks to the left, to Seven.
+    expect(bang!.position.y).toBeGreaterThan(spider!.position.y + 90);
+    expect(bang!.position.x).toBeLessThan(spider!.position.x);
     // Seven is at her shop: the "!" goes.
     state.lesson!.step = 1;
     frame();
