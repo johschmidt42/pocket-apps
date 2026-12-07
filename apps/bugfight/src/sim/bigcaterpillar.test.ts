@@ -164,6 +164,11 @@ describe("the big caterpillar", () => {
     const events = runUntil(state, () => boss.state === "calling");
     expect(events.filter((event) => event.type === "caterpillar-drum")).toHaveLength(1);
     expect(isCaterpillarOpen(boss)).toBe(true);
+    // It drums, and it rocks its twig on meanwhile (a call is no cry).
+    const rock = boss.rock;
+    step(state, NO_INPUT);
+    expect(boss.state).toBe("calling");
+    expect(boss.rock).toBeGreaterThan(rock);
     const small = () => state.enemies.filter((enemy) => enemy.kind === "caterpillar");
     expect(small()).toHaveLength(BOSS.phases[2].summon.count);
     // They have their own ids and places, and come one after the other.

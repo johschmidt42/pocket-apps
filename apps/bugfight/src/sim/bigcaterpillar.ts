@@ -349,8 +349,9 @@ export function moveBigCaterpillar(
       eat(state, boss, events);
       return;
     case "calling":
-      // A cry calls the caterpillars: it does not rock its twig meanwhile.
+      // It drums on its twig to call the caterpillars. A call is no cry: it rocks its twig on meanwhile.
       boss.y = place.y;
+      rockAndFrass(state, boss, events);
       if (boss.stateTicks >= ticksOf(BOSS.callSeconds)) startEating(boss);
       return;
     case "rearing":
