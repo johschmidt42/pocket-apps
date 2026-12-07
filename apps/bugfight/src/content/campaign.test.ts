@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { NO_UPGRADES } from "./upgrades.ts";
 import {
+  dropsIn,
   bonusOf,
   CAMPAIGN,
   CAMPAIGN_LEVELS,
@@ -60,6 +61,10 @@ describe("the campaign", () => {
     expect(lesson.kind).toBe("lesson");
     if (lesson.kind !== "lesson") return;
     expect(lesson.steps.map((step) => step.kind)).toEqual(["spray", "rocket", "catch"]);
+    // The drops come from this level on, not before it.
+    expect(dropsIn(lesson)).toBe(true);
+    expect(dropsIn(levelOf("first-wings"))).toBe(false);
+    expect(dropsIn(levelOf("mini-boss"))).toBe(true);
     expect(lesson.calm).toBe(false);
     expect(onlyPrimaryIn(lesson)).toBe(false);
   });

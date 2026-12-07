@@ -95,7 +95,8 @@ export const CAMPAIGN: CampaignPart[] = [
               { x: 480, y: -120 },
             ],
           },
-          { kind: "shoot", wave: { aphids: { count: 6, top: 230 } } },
+          // The aphids float under the hint at the top of the field: it must not hide them.
+          { kind: "shoot", wave: { aphids: { count: 6, top: 150 } } },
           { kind: "collect" },
           { kind: "empty" },
         ],
@@ -111,7 +112,7 @@ export const CAMPAIGN: CampaignPart[] = [
         kind: "lesson",
         steps: [
           { kind: "spray", wave: { aphids: { count: 8, top: 120, width: 0.22, gasOnly: true } } },
-          { kind: "rocket", wave: { aphids: { count: 6, top: 220, width: 0.18 } } },
+          { kind: "rocket", wave: { aphids: { count: 6, top: 150, width: 0.18 } } },
           // A drop: a bubble with a rush of sugar floats down. Then the waves come, and Seven fires fast at them.
           { kind: "catch", drop: "rush" },
         ],
@@ -140,6 +141,17 @@ export const CAMPAIGN: CampaignPart[] = [
 export const CAMPAIGN_LEVELS: { part: CampaignPart; level: CampaignLevel }[] = CAMPAIGN.flatMap(
   (part) => part.levels.map((level) => ({ part, level })),
 );
+
+/**
+ * True if the drops come in this level: from the level that teaches them on (its lesson has the step "catch"). Before
+ * it, the player does not know them yet.
+ */
+export function dropsIn(level: CampaignLevel): boolean {
+  const teaches = CAMPAIGN_LEVELS.findIndex(
+    ({ level: one }) => one.kind === "lesson" && one.steps.some((step) => step.kind === "catch"),
+  );
+  return CAMPAIGN_LEVELS.findIndex(({ level: one }) => one.id === level.id) >= teaches;
+}
 
 /** The weapons of Seven in the campaign: the defaults, until the workshop lets the player change them. */
 export const CAMPAIGN_WEAPONS: { primary: PrimaryWeapon; special: SpecialWeapon } = {

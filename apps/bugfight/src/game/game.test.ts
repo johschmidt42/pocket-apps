@@ -788,8 +788,8 @@ describe("the campaign", () => {
     expect(view.setScene).toHaveBeenLastCalledWith("garden");
     game.start();
     await untilTick(state, 1);
-    // The drops come as in the free play.
-    expect(state().round.drops).toBe(1);
+    // No drops yet: the Toolbox teaches them.
+    expect(state().round.drops).toBe(0);
     expect(state().player.primary).toBe("seeds");
     expect(state().player.special).toBe("rocket");
     // The first level teaches the primary weapon alone: no gas, no special weapon.

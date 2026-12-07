@@ -6,6 +6,7 @@ import {
   CAMPAIGN_WEAPONS,
   NEW_PROGRESS,
   CAMPAIGN_LEVELS,
+  dropsIn,
   nextLevel,
   onlyPrimaryIn,
   openLevels,
@@ -507,7 +508,7 @@ export function createGame(
   };
   /**
    * The state of a new game. A block alone gets the next pattern in each game and in each wave, so that each wave
-   * looks new. A level of the campaign has the normal toughness, pollen and drops. `again`: a new
+   * looks new. A level of the campaign has the normal toughness, pollen and drops (no drops before the level that teaches them). `again`: a new
    * try after a death ("Play again"): a boss enters fast.
    */
   const stateOfGame = (again = false) => {
@@ -522,7 +523,7 @@ export function createGame(
     const [first = {}, ...next] = lesson === null ? patterned : [{}, ...patterned];
     const rules =
       mode === "campaign"
-        ? { toughness: 1, pollen: 1, drops: 1 }
+        ? { toughness: 1, pollen: 1, drops: level !== null && dropsIn(level) ? 1 : 0 }
         : {
             toughness: FACTORS.toughness[round.settings.toughness],
             pollen: FACTORS.pollen[round.settings.pollen],
