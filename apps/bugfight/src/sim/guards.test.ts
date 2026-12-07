@@ -85,7 +85,7 @@ describe("the guard ants", () => {
     expect(signs.size).toBeGreaterThan(1);
   });
 
-  test("after its roll it is dazed: its armor is open and its body does not hurt Seven; then it flies back", () => {
+  test("after its roll it is dazed: its armor is open and its body does not hurt Seven; then it flies back, and hurts again", () => {
     const state = inPlace();
     const guard = curlNow(state);
     const start = state.tick;
@@ -99,7 +99,13 @@ describe("the guard ants", () => {
     expect(simOf("guard").harmless?.(guard)).toBe(true);
     runUntil(state, () => guard.state === "returning");
     expect(simOf("guard").harmless?.(guard)).toBe(true);
+    // After a short time on its way back, its body hurts Seven again. The way back takes its time.
+    const back = state.tick;
+    runUntil(state, () => simOf("guard").harmless?.(guard) === false);
+    expect((state.tick - back) / TICKS_PER_SECOND).toBeCloseTo(GUARD.returnHarmlessSeconds, 1);
+    expect(guard.state).toBe("returning");
     runUntil(state, () => guard.state === "floating");
+    expect((state.tick - back) / TICKS_PER_SECOND).toBeCloseTo(GUARD.returnSeconds, 1);
     const place = guardPlaceOf(GROUP, guard, state.tick - 1);
     expect(guard.x).toBeCloseTo(place.x, 5);
   });

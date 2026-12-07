@@ -57,6 +57,14 @@ export function isBall(guard: Guard): boolean {
   return guard.state === "curling" || guard.state === "rolling";
 }
 
+/** True while its body does not hurt Seven: dazed, and at the start of its way back. */
+export function isGuardHarmless(guard: Guard): boolean {
+  return (
+    guard.state === "dazed" ||
+    (guard.state === "returning" && guard.stateTicks < ticksOf(GUARD.returnHarmlessSeconds))
+  );
+}
+
 /** The part of the damage of a hit that it takes: none as a ball, all when it is dazed, else what its armor lets through. */
 export function guardDamage(guard: Guard, damage: number): number {
   if (isBall(guard)) return 0;
@@ -98,10 +106,10 @@ function roll(guard: Guard): void {
   }
 }
 
-/** Its way back to its place, from where it was dazed: fast at first, slow at the end. Returns true at its place. */
+/** Its way back to its place, from where it was dazed: slow at first and at the end. Returns true at its place. */
 function flyBack(guard: Guard, place: Point): boolean {
   const part = Math.min(guard.stateTicks / ticksOf(GUARD.returnSeconds), 1);
-  const ease = 1 - (1 - part) ** 3;
+  const ease = part * part * (3 - 2 * part);
   guard.x = guard.fromX + (place.x - guard.fromX) * ease;
   guard.y = guard.fromY + (place.y - guard.fromY) * ease;
   return part >= 1;

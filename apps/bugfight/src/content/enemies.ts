@@ -345,8 +345,13 @@ export const GUARD = {
   ballRadius: 24,
   /** After its roll, it is dazed for this time: its armor is open. */
   dazedSeconds: 1.3,
-  /** Then it flies back to its place in this time. */
-  returnSeconds: 1.2,
+  /**
+   * Then it flies back to its place in this time: slow at first, faster in the middle, slow at the end. On its way back
+   * its body hurts Seven again, after a short time (`returnHarmlessSeconds`): a guard that was dazed on Seven does not
+   * hurt him at once. (The user found the first way back, 1.2 seconds and harmless, too fast and with no danger.)
+   */
+  returnSeconds: 2.4,
+  returnHarmlessSeconds: 0.4,
 };
 
 /** The squads of mosquitoes in a wave. They come in from the top edge and float in their squads. */
