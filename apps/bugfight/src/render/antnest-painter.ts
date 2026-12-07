@@ -89,6 +89,11 @@ const TILE = 1600;
  * painter draws anyway: the side chambers, the walls, the light and the workers.
  */
 type NestLook = {
+  /**
+   * The number of the plan: each form has its own places of the side chambers, the tunnels and the trails, and its own
+   * wave of the walls (0: the plan of the free play).
+   */
+  variant: number;
   /** What the side chambers hold, one after the other (null: the mix of the free play), and their number at each side. */
   chambers: ChamberKind[] | null;
   perSide: number;
@@ -124,7 +129,7 @@ type SmallThing = "grain" | "pupa" | "egg" | "larva" | "fungus" | "leafBit";
 
 function planOf(look: NestLook): NestPlan {
   return nestPlan(
-    cosmeticRandom(PLAN_SEED),
+    cosmeticRandom(PLAN_SEED + 101 * look.variant),
     WIDTH,
     TILE,
     look.perSide,
@@ -140,15 +145,19 @@ function planOf(look: NestLook): NestPlan {
 const TRAIL_SEED = 5821;
 
 function trailsOf(look: NestLook): Trail[] {
-  return nestTrails(cosmeticRandom(TRAIL_SEED), planOf(look), WIDTH, TILE, (y, right) =>
-    footInset(y, right, look),
+  return nestTrails(
+    cosmeticRandom(TRAIL_SEED + 101 * look.variant),
+    planOf(look),
+    WIDTH,
+    TILE,
+    (y, right) => footInset(y, right, look),
   );
 }
 
 /** The workers that walk on the trails: `look.workers` of them, spread evenly over the trails. */
 function workersOf(look: NestLook): Workers {
   const trails = trailsOf(look);
-  const all = placeWorkers(cosmeticRandom(TRAIL_SEED + 1), trails);
+  const all = placeWorkers(cosmeticRandom(TRAIL_SEED + 1 + 101 * look.variant), trails);
   const share = look.workers;
   const workers = all.filter(
     (_, index) => Math.floor((index + 1) * share) > Math.floor(index * share),
@@ -166,7 +175,8 @@ const WALL_PHASE = { left: 0.7, right: 2.9 };
 
 /** The distance of the foot of a wall from the edge of the field at the height `y`. */
 function footInset(y: number, right: boolean, look: NestLook): number {
-  return wallFoot(y, TILE, right ? WALL_PHASE.right : WALL_PHASE.left) + look.narrow;
+  const phase = (right ? WALL_PHASE.right : WALL_PHASE.left) + 1.3 * look.variant;
+  return wallFoot(y, TILE, phase) + look.narrow;
 }
 
 /** The place of the foot of a wall at the height `y`, as x in the field. */
@@ -1460,6 +1470,7 @@ const FLOOR_SPEED = 26;
  * and all workers.
  */
 const FREE_LOOK: NestLook = {
+  variant: 0,
   chambers: null,
   perSide: 4,
   narrow: 0,
@@ -1483,6 +1494,7 @@ const FREE_LOOK: NestLook = {
  */
 const NEST_LOOKS: Record<Exclude<NestForm, "entrance">, NestLook> = {
   tunnels: {
+    variant: 1,
     chambers: ["pupae", "seeds"],
     perSide: 2,
     narrow: 110,
@@ -1498,8 +1510,9 @@ const NEST_LOOKS: Record<Exclude<NestForm, "entrance">, NestLook> = {
     },
   },
   storerooms: {
+    variant: 2,
     chambers: ["seeds"],
-    perSide: 4,
+    perSide: 5,
     narrow: 20,
     shafts: { count: 2, strength: 0.8, hue: 36 },
     glow: { strength: 0.8, hue: 34 },
@@ -1510,8 +1523,9 @@ const NEST_LOOKS: Record<Exclude<NestForm, "entrance">, NestLook> = {
     lights: ANTNEST_LIGHTS,
   },
   fungus: {
+    variant: 3,
     chambers: ["fungus", "fungus", "seeds"],
-    perSide: 4,
+    perSide: 3,
     narrow: 30,
     shafts: { count: 1, strength: 0.6, hue: 190 },
     glow: { strength: 1.4, hue: 170 },
@@ -1532,6 +1546,7 @@ const NEST_LOOKS: Record<Exclude<NestForm, "entrance">, NestLook> = {
     },
   },
   brood: {
+    variant: 4,
     chambers: ["eggs", "larvae", "pupae"],
     perSide: 4,
     narrow: 10,
