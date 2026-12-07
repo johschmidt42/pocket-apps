@@ -53,6 +53,32 @@ else if (result.kind !== "canceled") show(aiMessage(result)); // a German messag
 
 `aiMessage(result)` gives the German message for each failure.
 
+## One request from a text and photos
+
+Use `AiReadForm` when the AI reads something once, without a chat. For example, it reads a recipe or a workout, and the answer fills a form. The user checks the form and saves. `AiReadForm` shows the text field, the buttons "Foto aufnehmen" and "Foto wählen", the list of photos, the `AiDataNotice`, and a spinner with "Abbrechen" while the request runs. Put it inside `AiGate`.
+
+```tsx
+<AiReadForm
+  provider={ai.provider}
+  textLabel="Text des Rezepts"
+  placeholder="z. B. aus einer Webseite kopiert"
+  photoText="Hier sind Fotos des Rezepts." // the text of a message with only photos
+  maxPhotos={3}
+  data="dein Text und deine Fotos" // for AiDataNotice
+  readingText="Die KI liest das Rezept …"
+  submitLabel="Rezept lesen"
+  read={async (message, signal) => {
+    const result = await ai.ask({ instructions, messages: [message], schema, signal });
+    if (result.kind === "canceled") return null;
+    if (result.kind !== "ok") return aiMessage(result);
+    onRead(result.data, result.usage); // for example: close the dialog and fill the form
+    return null;
+  }}
+/>
+```
+
+`read` returns a German error message, or `null`. After an error, the form shows the message and keeps the text and the photos. Show the cost of the request with `AiUsageSummary` above the filled form. See `apps/rezepte/src/ai-recipe-dialog.tsx` and `apps/trainingsbuch/src/ai-workout-reader.tsx`.
+
 ## Conversations
 
 For a conversation (for example a question of the AI back to the user), keep the messages in React state, with the type `AiMessage[]`. Do not keep them in the data file. A message of the user has `text` and optional `images`. A message of the AI has only `text`. The first message is a message of the user.

@@ -199,6 +199,58 @@ test.describe("trainingsbuch in Chrome and Edge", () => {
     await expect(page.getByRole("button", { name: /^Fran.*6:42/ })).toBeVisible();
     expect(pageErrors).toEqual([]);
   });
+
+  test("adds a new workout without a result from a text with the AI", async ({
+    page,
+    pageErrors,
+  }) => {
+    const requests = await fakeClaude(page, {
+      status: "workout",
+      message: null,
+      workout: {
+        name: "Freitag Chipper",
+        scoreType: "time",
+        timeCapMinutes: null,
+        rounds: 5,
+        parts: [
+          {
+            exercise: "thruster",
+            amount: 15,
+            unit: "reps",
+            kg: 43,
+            kgWomen: 29,
+            boxInches: null,
+            boxInchesWomen: null,
+          },
+        ],
+        notes: "",
+      },
+    });
+    await withDataFolder(page);
+    await page.goto(releaseUrl("trainingsbuch.html"));
+    await page.getByRole("button", { name: "Ordner wählen …" }).click();
+
+    await page.getByRole("button", { name: "Eigenes Workout" }).click();
+    await page.getByRole("button", { name: "Mit KI ausfüllen" }).click();
+    const reader = await setUpAi(page, "Workout mit KI ausfüllen");
+    await reader.getByLabel("Das Workout").fill("5 RFT: 15 Thruster 43/29 kg");
+    await reader.getByRole("button", { name: "Workout lesen" }).click();
+
+    const form = page.getByRole("dialog", { name: "Eigenes Workout" });
+    await expect(form.getByText("Von der KI gelesen")).toBeVisible();
+    await expect(form.getByLabel("Name (optional)")).toHaveValue("Freitag Chipper");
+    expect(requests).toHaveLength(1);
+    expect(requests[0]).toContain("5 RFT: 15 Thruster 43/29 kg");
+
+    await form.getByRole("button", { name: "Speichern" }).click();
+    await expect(page.getByRole("heading", { level: 2, name: "Freitag Chipper" })).toBeVisible();
+    await expect(page.getByRole("status")).toHaveText("Gespeichert");
+    const file = (await readDataFile(page, "trainingsbuch/trainingsbuch.json")) ?? "";
+    expect(JSON.parse(file)).toMatchObject({
+      data: { workouts: [{ name: "Freitag Chipper", rounds: 5 }], results: [] },
+    });
+    expect(pageErrors).toEqual([]);
+  });
 });
 
 test.describe("trainingsbuch on a phone", () => {

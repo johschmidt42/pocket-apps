@@ -1,4 +1,5 @@
 // Shared helpers for the tests of the whole trainingsbuch app (app-*.test.tsx).
+import type { AskAi } from "@pocket-apps/core/ai";
 import { createMemoryFolder, createMemoryFolderHost } from "@pocket-apps/core/data-file/testing";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -57,8 +58,11 @@ export function fran(id: string, seconds: number, extra: Partial<Result> = {}): 
 /** A data file of a test. Without `units` and `loadsFor`: metric, loads for men. */
 type TestData = Omit<Logbook, "units" | "loadsFor"> & Partial<Pick<Logbook, "units" | "loadsFor">>;
 
-/** Opens the app with a data folder. With `data`, the folder has a data file first. */
-export async function openApp(data?: TestData) {
+/**
+ * Opens the app with a data folder. With `data`, the folder has a data file first. With `ask`,
+ * the AI is a fake.
+ */
+export async function openApp(data?: TestData, ask?: AskAi) {
   const folder = createMemoryFolder();
   if (data) {
     folder.files.set(FILE, {
@@ -73,7 +77,7 @@ export async function openApp(data?: TestData) {
     });
   }
   const user = userEvent.setup();
-  render(<App folderHost={createMemoryFolderHost({ saved: folder })} />);
+  render(<App folderHost={createMemoryFolderHost({ saved: folder })} {...(ask && { ask })} />);
   await screen.findByRole("tab", { name: "Workouts" });
   return { folder, user };
 }

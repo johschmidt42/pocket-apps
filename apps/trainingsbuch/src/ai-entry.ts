@@ -18,7 +18,8 @@ import { allWorkouts, fromOwn, newId, type Workout } from "./workouts.ts";
 // the JSON schema of the answer. `checkDraft()` checks the values.
 const count = z.number().int().nullable();
 
-const newWorkoutSchema = z.object({
+/** A new own workout in an answer of the AI. "Workout mit KI ausfüllen" uses it too. */
+export const aiWorkoutSchema = z.object({
   name: z.string().describe("A short name, not the name of a workout in the list."),
   scoreType: z.enum(SCORE_TYPES),
   timeCapMinutes: count.describe(
@@ -54,7 +55,7 @@ const draftSchema = z.object({
     .string()
     .nullable()
     .describe("The id of the workout in the list. null for a new workout."),
-  newWorkout: newWorkoutSchema
+  newWorkout: aiWorkoutSchema
     .nullable()
     .describe("Only if the workout is not in the list. Else null."),
   date: z.string().describe("The day of the workout: YYYY-MM-DD."),
@@ -84,6 +85,7 @@ export const aiAnswerSchema = z.object({
 
 export type AiAnswer = z.infer<typeof aiAnswerSchema>;
 export type AiDraft = z.infer<typeof draftSchema>;
+export type AiWorkout = z.infer<typeof aiWorkoutSchema>;
 
 /** A checked draft: the workout, a new own workout (or `null`) and the result. */
 export type AiEntry = { workout: Workout; newWorkout: OwnWorkout | null; result: Result };
@@ -220,13 +222,10 @@ function scoreOf(workout: Workout, score: AiDraft["score"]): Score | string {
   }
 }
 
-function checkNewWorkout(
-  draft: NonNullable<AiDraft["newWorkout"]>,
-  takenNames: readonly string[],
-): OwnWorkout | string {
+function checkNewWorkout(draft: AiWorkout, takenNames: readonly string[]): OwnWorkout | string {
   const name = draft.name.trim();
   if (name === "") return "The new workout needs a name.";
-  if (takenNames.some((taken) => taken.toLowerCase() === name.toLowerCase())) {
+  if (isTakenName(name, takenNames)) {
     return `The name "${name}" is taken. Choose another name.`;
   }
   if (draft.parts.length === 0) return "The new workout needs at least one exercise.";
@@ -247,44 +246,68 @@ function checkNewWorkout(
     ) {
       return `kgWomen of ${part.exercise} must be more than 0 kg and needs kg, or it is null.`;
     }
-    if (hasBox(part.exercise) && !(isCount(part.boxInches) && part.boxInches > 0)) {
+    if (hasBox(part.exercise) && !isPositiveCount(part.boxInches)) {
       return `${part.exercise} needs boxInches: the box height in inches, for example 24 or 30. Ask the user if the input does not say it.`;
     }
   }
-  const cap =
-    isCount(draft.timeCapMinutes) && draft.timeCapMinutes > 0 ? draft.timeCapMinutes : null;
-  if (draft.scoreType === "time-or-reps" && cap === null) {
+  if (draft.scoreType === "time-or-reps" && !isPositiveCount(draft.timeCapMinutes)) {
     return "A workout for time with time cap needs timeCapMinutes as a whole number.";
   }
+  return ownFromAi(draft, name);
+}
+
+/** True if a workout in the list has this name. Upper and lower case do not count. */
+export function isTakenName(name: string, takenNames: readonly string[]): boolean {
+  return takenNames.some((taken) => taken.toLowerCase() === name.toLowerCase());
+}
+
+function isPositiveCount(value: number | null): value is number {
+  return isCount(value) && value > 0;
+}
+
+/**
+ * The own workout from a workout of the AI. It keeps only the values that fit the schema. A value
+ * that does not fit becomes `null`: for example a load for an exercise without a weight, or an
+ * amount in a unit that the exercise does not have. The form asks only for a missing box height
+ * and a missing time cap. An empty amount or load is valid, so the user must check them.
+ */
+export function ownFromAi(draft: AiWorkout, name: string): OwnWorkout {
   // Only these score types have a time cap or a length (see schema.ts).
   const usesCap = draft.scoreType !== "time" && draft.scoreType !== "load";
-  const rounds =
-    draft.scoreType !== "rounds-reps" && isCount(draft.rounds) && draft.rounds > 1
-      ? draft.rounds
-      : null;
   return {
     id: newId(),
     name,
     scoreType: draft.scoreType,
-    timeCapMinutes: usesCap ? cap : null,
-    rounds,
-    parts: draft.parts.map((part) => ({
-      id: newId(),
-      exercise: part.exercise,
-      amount: part.amount,
-      unit: part.unit,
+    timeCapMinutes: usesCap && isPositiveCount(draft.timeCapMinutes) ? draft.timeCapMinutes : null,
+    rounds:
+      draft.scoreType !== "rounds-reps" && isCount(draft.rounds) && draft.rounds > 1
+        ? draft.rounds
+        : null,
+    parts: draft.parts.map((part) => {
+      const units = unitsOf(part.exercise);
+      const unitFits = units.includes(part.unit);
       // An exercise without a weight has no kg, also if the AI gives one. The same for a box.
-      kg: isWeighted(part.exercise) ? part.kg : null,
-      kgWomen: isWeighted(part.exercise) && part.kgWomen !== part.kg ? part.kgWomen : null,
-      boxInches: hasBox(part.exercise) ? part.boxInches : null,
-      boxInchesWomen:
-        hasBox(part.exercise) &&
-        isCount(part.boxInchesWomen) &&
-        part.boxInchesWomen > 0 &&
-        part.boxInchesWomen !== part.boxInches
-          ? part.boxInchesWomen
-          : null,
-    })),
+      const kg = isWeighted(part.exercise) && isPositive(part.kg) ? part.kg : null;
+      const boxInches =
+        hasBox(part.exercise) && isPositiveCount(part.boxInches) ? part.boxInches : null;
+      return {
+        id: newId(),
+        exercise: part.exercise,
+        // An amount in a wrong unit would mean something else: the user gives it in the form.
+        amount: unitFits && isPositive(part.amount) ? part.amount : null,
+        unit: unitFits ? part.unit : (units[0] ?? "reps"),
+        kg,
+        kgWomen:
+          kg !== null && isPositive(part.kgWomen) && part.kgWomen !== kg ? part.kgWomen : null,
+        boxInches,
+        boxInchesWomen:
+          boxInches !== null &&
+          isPositiveCount(part.boxInchesWomen) &&
+          part.boxInchesWomen !== boxInches
+            ? part.boxInchesWomen
+            : null,
+      };
+    }),
     notes: draft.notes.trim(),
   };
 }

@@ -84,6 +84,8 @@ export function AiEntryDialog({ state, ask, onSave, onClose }: AiEntryDialogProp
               ? `${focus.name}: Schreib dein Ergebnis, oder schick ein Foto vom Whiteboard.`
               : "Beschreib dein Workout und dein Ergebnis, oder schick ein Foto vom Whiteboard."}{" "}
             Du prüfst den Eintrag, bevor die App ihn speichert.
+            {!focus &&
+              " Nur ein Workout ohne Ergebnis? Dann wähle „Eigenes Workout“ und „Mit KI ausfüllen“."}
           </DialogDescription>
         </DialogHeader>
         {/* A new conversation starts each time the dialog opens. */}
