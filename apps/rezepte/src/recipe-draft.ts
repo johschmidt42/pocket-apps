@@ -1,24 +1,30 @@
 // The form of a recipe: texts that the user types, and the recipe that they give.
+import { z } from "zod";
 import { formatIngredient, parseIngredient } from "./ingredients.ts";
 import { emptyStep } from "./draft-steps.ts";
 import { newId } from "./recipes.ts";
-import type { Recipe, Step } from "./schema.ts";
+import type { Recipe } from "./schema.ts";
 import { cleanText } from "./text.ts";
 
-/** What the form of a recipe holds while the user types. */
-export type RecipeDraft = {
-  title: string;
+/**
+ * What the form of a recipe holds while the user types. A schema, because the open form also
+ * comes back from the browser history (see open-form.ts).
+ */
+export const draftSchema = z.object({
+  title: z.string(),
   /** Only digits. Empty: not known. */
-  servings: string;
+  servings: z.string(),
   /** Only digits. Empty: not known. */
-  minutes: string;
-  labels: string[];
+  minutes: z.string(),
+  labels: z.array(z.string()),
   /** One ingredient per line, for example "200 g Mehl". */
-  ingredients: string;
-  /** One field per step. The form always has one step at least. */
-  steps: Step[];
-  notes: string;
-};
+  ingredients: z.string(),
+  /** One field per step. The form always has one step at least. A step can be empty. */
+  steps: z.array(z.object({ id: z.string().min(1), text: z.string() })),
+  notes: z.string(),
+});
+
+export type RecipeDraft = z.infer<typeof draftSchema>;
 
 /** The form of a new recipe: all empty, with one empty step. */
 export function emptyDraft(): RecipeDraft {
