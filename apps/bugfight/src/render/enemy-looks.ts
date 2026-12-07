@@ -7,6 +7,7 @@ import { fireant } from "../models/fireant.ts";
 import { leafcutter } from "../models/leafcutter.ts";
 import { woodant } from "../models/woodant.ts";
 import { armyant } from "../models/armyant.ts";
+import { kamikaze } from "../models/kamikaze.ts";
 import { anopheles } from "../models/anopheles.ts";
 import { argiope } from "../models/argiope.ts";
 import { beetle } from "../models/beetle.ts";
@@ -279,6 +280,27 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       ...SPLINTERS,
       count: 8,
       colors: [new Color("#a8642a"), new Color("#5a3012"), new Color("#24120a")],
+    },
+  },
+  kamikaze: {
+    figure: kamikaze,
+    motion: byState({
+      waiting: "hover",
+      entering: "enter",
+      formation: "hover",
+      swelling: "swell",
+      diving: "dive",
+    }),
+    attackMotions: ["swell", "dive"],
+    input: null,
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    // Ochre, and drops of yellow poison.
+    splinters: {
+      ...SPLINTERS,
+      count: 14,
+      colors: [new Color("#b8862e"), new Color("#ffd92a"), new Color("#7a4a14")],
     },
   },
   mosquito: {

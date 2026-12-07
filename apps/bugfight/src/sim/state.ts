@@ -408,6 +408,24 @@ export type ArmyAnt = EnemyBase & {
   side: 1 | -1;
 };
 
+/**
+ * A kamikaze ant of a block. In turns, it swells and dives at Seven; near him, it bursts in a ring of drops. Each death
+ * is a burst. See `kamikazes.ts`.
+ */
+export type Kamikaze = Omit<Ant, "kind" | "state"> & {
+  kind: "kamikaze";
+  /**
+   * - "waiting", "entering", "formation": as the flying ant.
+   * - "swelling": at its place, it swells and blinks: the warning.
+   * - "diving": it flies at Seven (`speedX`, `speedY`), and its way bends after him.
+   */
+  state: "waiting" | "entering" | "formation" | "swelling" | "diving";
+  speedX: number;
+  speedY: number;
+  /** True when it bursts in this tick without a weapon: near Seven, or at the end of its dive. */
+  burst: boolean;
+};
+
 /** A leafcutter ant: a variant of the flying ant. It cuts leaves that fall. See `leafcutters.ts`. */
 export type Leafcutter = Omit<Ant, "kind"> & { kind: "leafcutter" };
 
@@ -1121,6 +1139,7 @@ export type Enemy =
   | Leafcutter
   | WoodAnt
   | ArmyAnt
+  | Kamikaze
   | Mosquito
   | Anopheles
   | Firefly
@@ -1175,6 +1194,8 @@ export type Attacks = {
   guard: Countdown;
   /** After `ticks`, the next wood ant aims and sprays its fan. */
   woodant: Countdown;
+  /** After `ticks`, the next kamikaze ant swells and dives. */
+  kamikaze: Countdown;
   /** After `ticks`, a stink bug lobs the next stink bomb. */
   stinkbug: Countdown;
   /** After `ticks`, the wasp that rested longest in the swarm buzzes. */

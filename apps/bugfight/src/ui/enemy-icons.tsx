@@ -162,6 +162,17 @@ const armyant = antIcon(
   />,
 );
 
+/** The kamikaze ant: ochre, with a big back part and two bright yellow bands of poison on it. */
+const kamikaze = antIcon(
+  { body: "#b8862e", shine: "#dcae5a", thorax: "#7a4a14", limbs: "#3a240c" },
+  <path
+    d="M13.6 28.6 Q20 31 26.4 28.6 M14.4 33 Q20 35.2 25.6 33"
+    fill="none"
+    stroke="#ffd92a"
+    strokeWidth="1.8"
+  />,
+);
+
 /** The fire ant: bright fire red, a nearly black back part with two rings in the color of embers, and a stinger. */
 const fireant = antIcon(
   { body: "#ff4d1a", shine: "#ff8a5c", thorax: "#1f0c08", limbs: "#5c1a0c" },
@@ -983,6 +994,7 @@ export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   leafcutters: leafcutter,
   woodants: woodant,
   armyants: armyant,
+  kamikazes: kamikaze,
   mosquitoes: mosquito,
   anopheles,
   fireflies: firefly,

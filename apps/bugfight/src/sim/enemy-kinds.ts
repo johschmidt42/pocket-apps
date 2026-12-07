@@ -23,6 +23,15 @@ import { addRaindrops, firstLightning, moveRaindrop, rainFalls, raindropDied } f
 import { addFireAnts, alarmNeighbors, moveFireAnt } from "./fireants.ts";
 import { addWoodAnts, firstWoodAntAttack, moveWoodAnt, startWoodAntAttacks } from "./woodants.ts";
 import { addArmyAnts, isOutOfField, moveArmyAnt } from "./armyants.ts";
+import {
+  addKamikazes,
+  burstRing,
+  diveLine,
+  firstKamikazeAttack,
+  kamikazeBursts,
+  moveKamikaze,
+  startKamikazeAttacks,
+} from "./kamikazes.ts";
 import { addLeafcutters, moveLeafcutter } from "./leafcutters.ts";
 import { addCarpenters, isDiving, moveCarpenter, wakeCarpenter } from "./carpenters.ts";
 import {
@@ -331,6 +340,20 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
       moveArmyAnt(state, ant);
     },
     botIgnores: isOutOfField,
+    botWeapon: () => "own",
+  },
+  // The kamikaze ant flies in a block, and dives at Seven in turns. Each death is a burst in a ring of drops (see
+  // `kamikazes.ts`).
+  kamikaze: {
+    ...PLAIN,
+    add: addKamikazes,
+    move: (state, ant, block) => {
+      moveKamikaze(state, ant, block);
+    },
+    startAttacks: startKamikazeAttacks,
+    onDeath: burstRing,
+    fuseOver: kamikazeBursts,
+    inLine: diveLine,
     botWeapon: () => "own",
   },
   // The leafcutter ant reuses the block of the flying ants (see `leafcutters.ts`).
@@ -747,6 +770,7 @@ export function firstAttacks(): Attacks {
     chafer: firstChaferAttack(),
     guard: firstGuardAttack(),
     woodant: firstWoodAntAttack(),
+    kamikaze: firstKamikazeAttack(),
     stinkbug: firstStinkbugAttack(),
     wasp: firstWaspAttack(),
     hornet: firstHornetAttack(),

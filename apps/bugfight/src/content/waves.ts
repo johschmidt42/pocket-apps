@@ -42,6 +42,8 @@ export type Wave = {
   woodants?: AntGroup;
   /** The columns of army ants. */
   armyants?: ArmyGroup;
+  /** The block of kamikaze ants: a block as the one of the flying ants. */
+  kamikazes?: AntGroup;
   mosquitoes?: MosquitoGroup;
   /** The squads of malaria mosquitoes: squads as the ones of the mosquitoes. */
   anopheles?: MosquitoGroup;
@@ -88,6 +90,7 @@ export const GROUP_OF = {
   leafcutter: "leafcutters",
   woodant: "woodants",
   armyant: "armyants",
+  kamikaze: "kamikazes",
   mosquito: "mosquitoes",
   anopheles: "anopheles",
   firefly: "fireflies",
@@ -164,7 +167,7 @@ export const BLOCK_PATTERNS: readonly BlockPattern[] = [
 ];
 
 /** The groups of a wave that are blocks. */
-const BLOCKS = ["ants", "carpenters", "fireants", "leafcutters", "woodants"] as const;
+const BLOCKS = ["ants", "carpenters", "fireants", "leafcutters", "woodants", "kamikazes"] as const;
 
 /**
  * The wave with a pattern for its block. Only a wave of one block alone gets it: in a mixed wave, the other enemies
@@ -201,6 +204,7 @@ export const ENEMY_CHOICES = [
   "leafcutters",
   "woodants",
   "armyants",
+  "kamikazes",
   "guards",
   "mosquitoes",
   "anopheles",
@@ -233,6 +237,7 @@ export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
   leafcutters: ["leafcutter"],
   woodants: ["woodant"],
   armyants: ["armyant"],
+  kamikazes: ["kamikaze"],
   mosquitoes: ["mosquito"],
   anopheles: ["anopheles"],
   fireflies: ["firefly"],
@@ -273,6 +278,10 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   },
   // 40 fire ants in a block as the one of the flying ants.
   fireants: { fireants: FIRST_ANTS },
+  // 18 kamikaze ants in 3 rows of 6: each one bursts in a ring.
+  kamikazes: {
+    kamikazes: { ...FIRST_ANTS, columns: 6, rows: 3, spacingX: 150, spacingY: 95, top: 330 },
+  },
   // 2 columns of 18 army ants.
   armyants: { armyants: { columns: 2, length: 18 } },
   // 24 wood ants in 3 rows of 8: they are big, and each one sprays a fan.

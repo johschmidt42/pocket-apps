@@ -10,6 +10,7 @@ export const ENEMY_KINDS = [
   "leafcutter",
   "woodant",
   "armyant",
+  "kamikaze",
   "mosquito",
   "anopheles",
   "firefly",
@@ -228,6 +229,33 @@ export const ARMYANT = {
    */
   aimChance: 0.5,
   aimSpread: 220,
+};
+
+/**
+ * The kamikaze ant ("Kamikaze-Ameise"; the real animal is an exploding ant of the genus Colobopsis): a small block. In
+ * turns, the one nearest over Seven swells and blinks (`swellSeconds`, the warning), then dives at him, and its way
+ * bends a little after him. Near him, it bursts in a ring of sticky drops. Each death is a burst: a shot one bursts
+ * too. All lengths are in field units, all times in seconds.
+ */
+export const KAMIKAZE = {
+  radius: 19,
+  /** Two cherry stones at level 1. (With one, the bot shot the block in 10 seconds, before most of them dived.) */
+  hitPoints: 16,
+  /** The first dive comes after this time, then one each `attackEverySeconds`. */
+  firstAttackSeconds: 1.5,
+  attackEverySeconds: 1.5,
+  /** At most this many swell or dive at the same time. */
+  mostAttacking: 2,
+  /** It swells and blinks for this time, then it dives. */
+  swellSeconds: 0.9,
+  /** Its dive: this fast, its way bends after Seven at most this much per second (radians), and it lasts at most this long. */
+  diveSpeed: 340,
+  turnPerSecond: 1.4,
+  diveSeconds: 4,
+  /** It bursts when it is this near to Seven. */
+  burstDistance: 95,
+  /** Its ring: this many drops, at this speed. */
+  ring: { drops: 10, speed: 230, radius: 8 },
 };
 
 export const LEAFCUTTER = {
@@ -1753,6 +1781,7 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   leafcutter: LEAFCUTTER,
   woodant: WOODANT,
   armyant: ARMYANT,
+  kamikaze: KAMIKAZE,
   mosquito: MOSQUITO,
   anopheles: ANOPHELES,
   firefly: FIREFLY,

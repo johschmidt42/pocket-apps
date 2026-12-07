@@ -357,6 +357,23 @@ test.each(["lens", "seeds", "dandelion", "spray"] satisfies WeaponName[])(
   },
 );
 
+// In 10 games of each weapon, the bot won all, in 15 to 29 seconds, and lost 0 to 4 spots.
+test.each(WEAPON_SEEDS)(
+  "the bot wins against the kamikaze ants with $weapon (seed $seed): it lives through their bursts",
+  ({ weapon, seed }) => {
+    const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.kamikazes);
+    expect(state.over).toBe("won");
+    expect(state.player.spots).toBeGreaterThanOrEqual(2);
+    expect(seconds).toBeGreaterThan(10);
+    expect(seconds).toBeLessThan(120);
+  },
+);
+
+test("a player that does nothing loses against the kamikaze ants: their dives find him", () => {
+  const { state } = play(1, () => NO_INPUT, 300, "seeds", WAVES.kamikazes);
+  expect(state.over).toBe("lost");
+});
+
 test("a player that does nothing loses against the army ants: their columns find him", () => {
   const { state } = play(1, () => NO_INPUT, 300, "seeds", WAVES.armyants);
   expect(state.over).toBe("lost");

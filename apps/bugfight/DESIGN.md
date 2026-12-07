@@ -1381,6 +1381,17 @@ The second of the four new ants (the user's choice, 2026-12-07): the army ant ("
 - **The bot** does not aim at an army ant out of the field.
 - **In chapter 1** (CAMPAIGN.md): alone in the first wave of "The Storerooms", and with the carpenter ants in "The Brood Chambers".
 
+### The kamikaze ant (built in version 50.0)
+
+The third of the four new ants (the user's choice, 2026-12-07): the kamikaze ant ("Kamikaze-Ameise", `kamikaze`). The numbers are in `KAMIKAZE` in `src/content/enemies.ts`, the logic in `src/sim/kamikazes.ts`, the figure in `src/models/kamikaze.ts`.
+
+- **The real animal:** the exploding ants of the genus Colobopsis burst their back part when an enemy attacks them, and spray a sticky poison.
+- **The play:** a block of 18 in 3 rows of 6 (the choice "Kamikaze Ants", "Kamikaze-Ameisen"), with all formations and ways in of a block. In turns (each 1.5 seconds, the first after 1.5 seconds), the kamikaze ant at its place nearest over Seven swells and blinks for 0.9 seconds (the warning), then dives at him at 340 units per second; its way bends after him, at most 1.4 radians per second. Within 95 units of him (or out of the field, or after 4 seconds) it bursts: a ring of 10 drops that fly out at 230 units per second, and no loot. At most 2 swell or dive at the same time. Each death is a burst: a shot kamikaze ant bursts in its ring where it is. Shot far from Seven, its ring has wide gaps when it reaches him. 16 hit points: two cherry stones at level 1.
+- **The gas stifles it:** a kamikaze ant that dies in the gas does not burst. The gas kills many at once near Seven: with a ring for each one, the bot lost each game with the gas.
+- **Tuning:** with one stone per ant and a dive each 2.2 seconds, the bot shot the block in 10 seconds, before most of them dived. Now it wins each game with each weapon (10 of 10), in 15 to 29 seconds, and loses 0 to 4 spots.
+- **The look:** the figure of the flying ant, in a dull ochre, with a big back part with two bright yellow bands of poison (`models/kamikaze.ts`). The motion "swell": its back part grows and blinks faster and faster; "dive": it leans forward, its back part big. The bot gets out of the line of a dive.
+- **In chapter 1** (CAMPAIGN.md): alone in the first wave of "The Fungus Garden", and mixed in "The Brood Chambers".
+
 ### The leafcutter ant (built in version 21.0)
 
 - **The real animal:** the leafcutter ant cuts pieces of leaves and carries them high over its head.

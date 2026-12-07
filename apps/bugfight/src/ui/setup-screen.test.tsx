@@ -78,6 +78,7 @@ const ENEMIES = [
   "Leafcutter Ants",
   "Wood Ants",
   "Army Ants",
+  "Kamikaze Ants",
   "Guard Ants",
   "Mosquitoes",
   "Malaria Mosquitoes",
