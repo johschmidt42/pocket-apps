@@ -15,12 +15,12 @@ import {
   Vector2,
 } from "three";
 import { FIELD } from "../sim/field.ts";
-import type { SceneName } from "../content/scenes.ts";
+import type { NestForm, SceneName } from "../content/scenes.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import type { SceneLights } from "./lights.ts";
 import { paintDot, type Painting } from "./paint-canvas.ts";
 import type { PaintLayer, SceneArt } from "./scene-art.ts";
-import { SCENE_ARTS } from "./scenes.ts";
+import { artOf } from "./scenes.ts";
 import { LAYER } from "./stage.ts";
 import { createFliersView } from "./fliers-view.ts";
 import { createWorkersView } from "./workers-view.ts";
@@ -197,12 +197,19 @@ function createLayer(painting: Painting, look: LayerLook, geometry: PlaneGeometr
   };
 }
 
-/** Paints the scene and makes its layers. The same scene and seed give the same picture each time. */
-export function createBackground(scene: SceneName, seed: number): Background {
+/**
+ * Paints the scene (in its form, if it has one) and makes its layers. The same scene, form and seed give the same
+ * picture each time.
+ */
+export function createBackground(
+  scene: SceneName,
+  seed: number,
+  form: NestForm | null = null,
+): Background {
   const random = cosmeticRandom(seed);
   const object = new Group();
   const geometry = new PlaneGeometry(FIELD.width, FIELD.height);
-  const art = SCENE_ARTS[scene];
+  const art = artOf(scene, form);
 
   const layers = layersOf(art).map((layer) =>
     createLayer(layer.paint(random), layer.look, geometry),

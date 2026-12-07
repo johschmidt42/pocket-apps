@@ -7,6 +7,7 @@ import {
   NEW_PROGRESS,
   CAMPAIGN_LEVELS,
   dropsIn,
+  formOf,
   stayingIn,
   nextLevel,
   onlyPrimaryIn,
@@ -735,7 +736,7 @@ export function createGame(
   const showLevel = () => {
     journey = { pollen: 0, dropped: 0 };
     const shown = shownLevel(level);
-    if (shown !== undefined) view.setScene(partOf(shown).scene);
+    if (shown !== undefined) view.setScene(partOf(shown).scene, formOf(shown));
     newGame();
   };
   /** True in the level of a workshop of the campaign. */

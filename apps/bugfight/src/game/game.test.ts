@@ -786,7 +786,7 @@ describe("the campaign", () => {
     expect(game.info().screen).toBe("campaign");
     expect(game.info().mode).toBe("campaign");
     expect(game.info().level?.id).toBe("first-wings");
-    expect(view.setScene).toHaveBeenLastCalledWith("garden");
+    expect(view.setScene).toHaveBeenLastCalledWith("garden", null);
     game.start();
     await untilTick(state, 1);
     // No drops yet: the Toolbox teaches them.
@@ -848,6 +848,22 @@ describe("the campaign", () => {
     game.back();
     game.chooseLevel("toolbox");
     expect(game.info().level?.id).toBe("first-wings");
+  });
+
+  it("shows each level of chapter 1 in its own form of the ant nest", () => {
+    const { game, view } = setup(
+      {},
+      {
+        cleared: ["first-wings", "toolbox", "rain", "workshop", "mini-boss"],
+        pollen: 0,
+        upgrades: NO_UPGRADES,
+      },
+    );
+    game.openCampaign();
+    expect(game.info().level?.id).toBe("nest-entrance");
+    expect(view.setScene).toHaveBeenLastCalledWith("antnest", "entrance");
+    game.chooseLevel("mini-boss");
+    expect(view.setScene).toHaveBeenLastCalledWith("garden", null);
   });
 
   it("starts the first level with the primary weapon, also with the gas of the address option", async () => {

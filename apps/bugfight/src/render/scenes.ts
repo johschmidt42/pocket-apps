@@ -1,5 +1,5 @@
-import type { SceneName } from "../content/scenes.ts";
-import { ANTNEST_ART } from "./antnest-painter.ts";
+import type { NestForm, SceneName } from "../content/scenes.ts";
+import { ANTNEST_ART, NEST_ARTS } from "./antnest-painter.ts";
 import { AUTUMN_ART } from "./autumn-painter.ts";
 import { CAVE_ART } from "./cave-painter.ts";
 import { CELLAR_ART } from "./cellar-painter.ts";
@@ -29,3 +29,8 @@ export const SCENE_ARTS: Record<SceneName, SceneArt> = {
   cave: CAVE_ART,
   night: NIGHT_ART,
 };
+
+/** The picture of a scene in a form (only the ant nest has forms), or of the scene itself with no form. */
+export function artOf(scene: SceneName, form: NestForm | null): SceneArt {
+  return scene === "antnest" && form !== null ? NEST_ARTS[form] : SCENE_ARTS[scene];
+}

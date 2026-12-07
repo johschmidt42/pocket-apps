@@ -100,11 +100,13 @@ export function nestPlan(
   width: number,
   tile: number,
   perSide: number,
+  kinds: ChamberKind[] = KINDS,
+  narrow = 0,
 ): NestPlan {
   const slot = tile / perSide;
   const chambers: Chamber[] = [];
   const tunnels: Tunnel[] = [];
-  let kind = Math.floor(random() * KINDS.length);
+  let kind = Math.floor(random() * kinds.length);
   for (const right of [false, true]) {
     // The other side starts half a part later: the chambers of the two sides are not side by side.
     const offset = right ? slot / 2 : 0;
@@ -114,12 +116,12 @@ export function nestPlan(
     );
     ys.sort((one, other) => one - other);
     for (const y of ys) {
-      const inset = between(random, 225, 255);
+      const inset = between(random, 225, 255) + narrow;
       chambers.push({
         center: { x: right ? width - inset : inset, y },
         radiusX: between(random, 80, 100),
         radiusY: between(random, 0.18, 0.25) * slot,
-        kind: KINDS[kind % KINDS.length] ?? "eggs",
+        kind: kinds[kind % kinds.length] ?? "eggs",
       });
       kind += 1;
     }

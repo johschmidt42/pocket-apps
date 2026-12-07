@@ -3,7 +3,7 @@ import type { CampaignProgress } from "../schema.ts";
 import { waveOfChoices } from "./rounds.ts";
 import { NO_DAMAGE_BONUS } from "./tuning.ts";
 import { NO_UPGRADES, type UpgradeName } from "./upgrades.ts";
-import type { SceneName } from "./scenes.ts";
+import type { NestForm, SceneName } from "./scenes.ts";
 import type { EnemyKindName } from "./enemies.ts";
 import { BOSS_WAVES, type BossChoice, type EnemyChoice, type Wave } from "./waves.ts";
 import type { PrimaryWeapon, SpecialWeapon } from "./weapons.ts";
@@ -72,7 +72,15 @@ export type LessonStep =
  * The encounter comes later (see CAMPAIGN.md).
  */
 export type CampaignLevel =
-  | { id: LevelId; kind: "waves"; waves: EnemyChoice[][]; amount: number; onlyPrimary: boolean }
+  | {
+      id: LevelId;
+      kind: "waves";
+      waves: EnemyChoice[][];
+      amount: number;
+      onlyPrimary: boolean;
+      /** Optional. The form of the scene of its part: the place changes a little with each level (`NEST_FORMS`). */
+      form?: NestForm;
+    }
   | {
       id: LevelId;
       kind: "lesson";
@@ -170,6 +178,7 @@ export const CAMPAIGN: CampaignPart[] = [
       {
         id: "nest-entrance",
         kind: "waves",
+        form: "entrance",
         waves: [["ants"], ["fireants"], ["ants", "leafcutters"], ["ants", "fireants"]],
         amount: 0.8,
         onlyPrimary: false,
@@ -178,6 +187,7 @@ export const CAMPAIGN: CampaignPart[] = [
       {
         id: "tunnels",
         kind: "waves",
+        form: "tunnels",
         waves: [["carpenters"], ["leafcutters", "fireants"], ["guards"], ["ants", "carpenters"]],
         amount: 0.85,
         onlyPrimary: false,
@@ -187,6 +197,7 @@ export const CAMPAIGN: CampaignPart[] = [
       {
         id: "storerooms",
         kind: "waves",
+        form: "storerooms",
         waves: [
           ["guards", "ants"],
           ["leafcutters", "carpenters"],
@@ -200,6 +211,7 @@ export const CAMPAIGN: CampaignPart[] = [
       {
         id: "fungus-garden",
         kind: "waves",
+        form: "fungus",
         waves: [
           ["leafcutters", "ants"],
           ["carpenters", "guards"],
@@ -214,6 +226,7 @@ export const CAMPAIGN: CampaignPart[] = [
       {
         id: "brood-chambers",
         kind: "waves",
+        form: "brood",
         waves: [
           ["fireants", "guards"],
           ["carpenters", "ants"],
@@ -302,6 +315,11 @@ export function levelToShowIn(
   if (next !== null && part.levels.includes(next)) return next;
   const open = openLevels(progress);
   return part.levels.filter((level) => open.includes(level)).at(-1);
+}
+
+/** The form of the scene of a level, or null: the scene of its part as it is (see `NEST_FORMS`). */
+export function formOf(level: CampaignLevel): NestForm | null {
+  return level.kind === "waves" ? (level.form ?? null) : null;
 }
 
 /** The part of a level. */

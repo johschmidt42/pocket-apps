@@ -2,7 +2,7 @@ import type { SevenColor } from "../content/seven-colors.ts";
 import { supportsWebGL2 } from "@pocket-apps/core/webgl";
 import { Group, type Object3D } from "three";
 import type { EnemyKindName } from "../content/enemies.ts";
-import type { SceneName } from "../content/scenes.ts";
+import type { NestForm, SceneName } from "../content/scenes.ts";
 import type { SimEvent } from "../sim/events.ts";
 import type { GameState } from "../sim/state.ts";
 import { isBoss } from "../sim/boss.ts";
@@ -72,10 +72,10 @@ export type View = {
   /** Forgets the last game. Call it when a new game starts. */
   reset: () => void;
   /**
-   * Paints the background of this scene in place of the one before, and changes the lights of the figures
-   * to the lights of this scene. It frees the old background.
+   * Paints the background of this scene (in this form, for a level of chapter 1) in place of the one before, and
+   * changes the lights of the figures to the lights of this scene. It frees the old background.
    */
-  setScene: (scene: SceneName) => void;
+  setScene: (scene: SceneName, form?: NestForm | null) => void;
   /** Gives Seven another color of his back. */
   setSevenColor: (color: SevenColor) => void;
   /**
@@ -111,9 +111,9 @@ function underTree(state: GameState): boolean {
   );
 }
 
-/** Paints the background of a scene. */
-function backgroundOf(scene: SceneName): Background {
-  const background = createBackground(scene, COSMETIC_SEED);
+/** Paints the background of a scene, in a form or with none. */
+function backgroundOf(scene: SceneName, form: NestForm | null = null): Background {
+  const background = createBackground(scene, COSMETIC_SEED, form);
   background.object.scale.setScalar(SCENE_SCALE);
   return background;
 }
@@ -224,6 +224,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const stage = createStage(container);
 
   let shown = scene;
+  let shownForm: NestForm | null = null;
   let background = backgroundOf(scene);
   /** The pace of the flight, from 0 to 1: the flight stops in the arena of a boss. */
   let pace = 1;
@@ -572,12 +573,13 @@ function createView(container: HTMLElement, scene: SceneName): View {
     hideFigures() {
       figures = false;
     },
-    setScene(next) {
-      if (next === shown) return;
+    setScene(next, form = null) {
+      if (next === shown && form === shownForm) return;
       shown = next;
+      shownForm = form;
       stage.scene.remove(background.object);
       background.dispose();
-      background = backgroundOf(next);
+      background = backgroundOf(next, form);
       stage.scene.add(background.object);
       lights.set(background.lights);
     },

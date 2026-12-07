@@ -1,3 +1,4 @@
+import { NEST_FORMS } from "../content/scenes.ts";
 import type * as Three from "three";
 import type {
   BufferGeometry,
@@ -776,6 +777,25 @@ describe("the picture of the game", () => {
     // No light of the night is white: the moon is cool, the lantern is warm.
     for (const light of lightsOf(scene)) expect(light.color.getHexString()).not.toBe("ffffff");
     view.dispose();
+  });
+
+  it("paints each form of the ant nest, each with its own lights; the same form twice paints nothing new", () => {
+    const { view, scene } = createView();
+    for (const form of NEST_FORMS) {
+      view.setScene("antnest", form);
+      expect(lightsOf(scene)).toHaveLength(2);
+    }
+    // The brood chambers have a warm, red light.
+    expect(lightsOf(scene)[0]?.color.getHexString()).toBe("ffe8dc");
+    const before = [...scene.children];
+    view.setScene("antnest", "brood");
+    expect(scene.children.every((child, index) => child === before[index])).toBe(true);
+    view.setScene("antnest", "fungus");
+    expect(scene.children.every((child, index) => child === before[index])).toBe(false);
+    view.setScene("antnest", "brood");
+    // The nest of the free play has no form: it is another picture.
+    view.setScene("antnest");
+    expect(lightsOf(scene)[0]?.color.getHexString()).toBe("fff6ea");
   });
 
   it("changes the lights with the scene, also for the figure of the gallery", () => {

@@ -15,9 +15,11 @@ import {
   tunnelMouth,
   wallFoot,
   type Chamber,
+  type ChamberKind,
   type NestPlan,
   type Tunnel,
 } from "./antnest-shapes.ts";
+import type { NestForm } from "../content/scenes.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import type { SceneLights } from "./lights.ts";
 import type { SceneArt } from "./scene-art.ts";
@@ -80,8 +82,40 @@ const DEEP = hsl(24, 30, 4);
 const PLAN_SEED = 4417;
 const TILE = 1600;
 
-function planOf(): NestPlan {
-  return nestPlan(cosmeticRandom(PLAN_SEED), WIDTH, TILE, 4);
+/**
+ * What the ant nest looks like: in the free play, or in one of its forms (`NEST_FORMS`): each level of chapter 1 shows
+ * its own part of the nest, deeper from level to level (the user's wish, 2026-12-07). A form changes only what the
+ * painter draws anyway: the side chambers, the walls, the light and the workers.
+ */
+type NestLook = {
+  /** What the side chambers hold, one after the other (null: the mix of the free play), and their number at each side. */
+  chambers: ChamberKind[] | null;
+  perSide: number;
+  /** The walls come this many field units farther into the field (less than 0: farther out). */
+  narrow: number;
+  /** The shafts of light from the roof: their number, how strong they are (1: as in the free play), and their hue. */
+  shafts: { count: number; strength: number; hue: number };
+  /** The soft areas of light on the floor: how strong they are (1: as in the free play), and their hue. */
+  glow: { strength: number; hue: number };
+  /** A color over the floor and the things on it: darker deep in the nest, warmer or cooler. Null: none. */
+  wash: string | null;
+  /** The part of the workers that walk, from 0 to 1. */
+  workers: number;
+  /** Each `hanging`th root of the walls hangs far into the picture. */
+  hanging: number;
+  /** The lights of the figures. */
+  lights: SceneLights;
+};
+
+function planOf(look: NestLook): NestPlan {
+  return nestPlan(
+    cosmeticRandom(PLAN_SEED),
+    WIDTH,
+    TILE,
+    look.perSide,
+    look.chambers ?? undefined,
+    look.narrow,
+  );
 }
 
 /**
@@ -90,14 +124,21 @@ function planOf(): NestPlan {
  */
 const TRAIL_SEED = 5821;
 
-function trailsOf(): Trail[] {
-  return nestTrails(cosmeticRandom(TRAIL_SEED), planOf(), WIDTH, TILE, footInset);
+function trailsOf(look: NestLook): Trail[] {
+  return nestTrails(cosmeticRandom(TRAIL_SEED), planOf(look), WIDTH, TILE, (y, right) =>
+    footInset(y, right, look),
+  );
 }
 
-/** The workers that walk on the trails. */
-function workersOf(): Workers {
-  const trails = trailsOf();
-  return { tile: TILE, trails, workers: placeWorkers(cosmeticRandom(TRAIL_SEED + 1), trails) };
+/** The workers that walk on the trails: `look.workers` of them, spread evenly over the trails. */
+function workersOf(look: NestLook): Workers {
+  const trails = trailsOf(look);
+  const all = placeWorkers(cosmeticRandom(TRAIL_SEED + 1), trails);
+  const share = look.workers;
+  const workers = all.filter(
+    (_, index) => Math.floor((index + 1) * share) > Math.floor(index * share),
+  );
+  return { tile: TILE, trails, workers };
 }
 
 /** A color, lighter or darker by `lift` percent. */
@@ -109,13 +150,13 @@ function lifted(tone: Tone, lift: number): Tone {
 const WALL_PHASE = { left: 0.7, right: 2.9 };
 
 /** The distance of the foot of a wall from the edge of the field at the height `y`. */
-function footInset(y: number, right: boolean): number {
-  return wallFoot(y, TILE, right ? WALL_PHASE.right : WALL_PHASE.left);
+function footInset(y: number, right: boolean, look: NestLook): number {
+  return wallFoot(y, TILE, right ? WALL_PHASE.right : WALL_PHASE.left) + look.narrow;
 }
 
 /** The place of the foot of a wall at the height `y`, as x in the field. */
-function footX(y: number, right: boolean): number {
-  const inset = footInset(y, right);
+function footX(y: number, right: boolean, look: NestLook): number {
+  const inset = footInset(y, right, look);
   return right ? WIDTH - inset : inset;
 }
 
@@ -125,12 +166,12 @@ function footX(y: number, right: boolean): number {
  * line where the wall meets the floor. The right wall faces the light from the top left, the left wall faces away
  * from it.
  */
-function paintWallFace(sheet: Sheet, random: () => number, right: boolean): void {
+function paintWallFace(sheet: Sheet, random: () => number, right: boolean, look: NestLook): void {
   const { context, tile } = sheet;
   const steps = 64;
   const line = Array.from({ length: steps + 1 }, (_, step) => {
     const y = (tile * step) / steps;
-    return { x: footX(y, right), y };
+    return { x: footX(y, right, look), y };
   });
   const edge = right ? WIDTH + 40 : -40;
   const top = line[0]?.x ?? 0;
@@ -162,7 +203,7 @@ function paintWallFace(sheet: Sheet, random: () => number, right: boolean): void
   }));
   for (let index = 0; index < 1500; index++) {
     const y = random() * tile;
-    const from = right ? WIDTH - footX(y, true) : footX(y, false);
+    const from = right ? WIDTH - footX(y, true, look) : footX(y, false, look);
     const part = random() ** 0.6;
     const inset = from * part;
     const size = between(random, 6, 15);
@@ -188,7 +229,8 @@ function paintWallFace(sheet: Sheet, random: () => number, right: boolean): void
   stroke(context, hsl(24, 26, 8, 0.5), 1.6, () => {
     for (let index = 0; index < 50; index++) {
       const y = random() * tile;
-      const inset = (right ? WIDTH - footX(y, true) : footX(y, false)) * between(random, 0.15, 0.9);
+      const inset =
+        (right ? WIDTH - footX(y, true, look) : footX(y, false, look)) * between(random, 0.15, 0.9);
       const x = right ? WIDTH - inset : inset;
       const length = between(random, 30, 100);
       for (const shift of wrapShifts(y, length, tile)) {
@@ -205,7 +247,8 @@ function paintWallFace(sheet: Sheet, random: () => number, right: boolean): void
   // Small stones in the earth of the wall, each with a dark edge.
   for (let index = 0; index < 26; index++) {
     const y = random() * tile;
-    const inset = (right ? WIDTH - footX(y, true) : footX(y, false)) * between(random, 0.3, 0.9);
+    const inset =
+      (right ? WIDTH - footX(y, true, look) : footX(y, false, look)) * between(random, 0.3, 0.9);
     const center = { x: right ? WIDTH - inset : inset, y };
     const size = between(random, 4, 9);
     const shape = blob(random, center, size, 0.2, 8, between(random, 0.6, 0.9), random() * FULL);
@@ -222,7 +265,8 @@ function paintWallFace(sheet: Sheet, random: () => number, right: boolean): void
   // The cut ends of thin roots in the wall: small dark dots with a light ring.
   for (let index = 0; index < 18; index++) {
     const y = random() * tile;
-    const inset = (right ? WIDTH - footX(y, true) : footX(y, false)) * between(random, 0.2, 0.8);
+    const inset =
+      (right ? WIDTH - footX(y, true, look) : footX(y, false, look)) * between(random, 0.2, 0.8);
     const center = { x: right ? WIDTH - inset : inset, y };
     const size = between(random, 2, 4);
     for (const shift of wrapShifts(y, size + 2, tile)) {
@@ -255,11 +299,11 @@ function paintWallFace(sheet: Sheet, random: () => number, right: boolean): void
  * sand, lit at its top, where the light from the top left falls on it. In the mouth, the shade gets darker with the
  * depth. The packed track of the workers leads into it. The mouth is at the foot of the wall, out of the dark frame.
  */
-function paintTunnel(sheet: Sheet, random: () => number, tunnel: Tunnel): void {
+function paintTunnel(sheet: Sheet, random: () => number, tunnel: Tunnel, look: NestLook): void {
   const { context, tile } = sheet;
   const half = tunnel.width * 0.6;
   const depth = half * 1.25;
-  const base = footInset(tunnel.y, tunnel.right) + 16;
+  const base = footInset(tunnel.y, tunnel.right, look) + 16;
   const at = (inset: number, y: number): Point => ({
     x: tunnel.right ? WIDTH - inset : inset,
     y,
@@ -506,9 +550,9 @@ function paintBuriedStone(sheet: Sheet, random: () => number, center: Point, siz
  * the walls with layers of sand at the two sides, the worn paths of the workers, the mouths of the tunnels and the
  * hollows of the side chambers, crumbs and grains of sand, and soft areas of light from the holes above. It is a little soft, because it is far from the camera.
  */
-function paintFloor(random: () => number): Painting {
+function paintFloor(random: () => number, look: NestLook): Painting {
   const tile = TILE;
-  const plan = planOf();
+  const plan = planOf(look);
 
   // First the large areas of color, small and blurred: each part of the floor gets its own loam.
   const under = createSheet(256, 256, tile);
@@ -576,9 +620,9 @@ function paintFloor(random: () => number): Painting {
     );
   }
 
-  for (const right of [false, true]) paintWallFace(sheet, random, right);
-  paintWornPaths(sheet, trailsOf());
-  for (const tunnel of plan.tunnels) paintTunnel(sheet, random, tunnel);
+  for (const right of [false, true]) paintWallFace(sheet, random, right, look);
+  paintWornPaths(sheet, trailsOf(look));
+  for (const tunnel of plan.tunnels) paintTunnel(sheet, random, tunnel, look);
   for (const chamber of plan.chambers) paintChamberHollow(sheet, random, chamber);
 
   // Crumbs of earth: small and dark. Grains of sand: small and a little lighter, most of them at the walls.
@@ -624,7 +668,7 @@ function paintFloor(random: () => number): Painting {
         traceBlob(light.context, shape, shift);
     }
   });
-  fill(light.context, hsl(34, 30, 52, 0.07), () => {
+  fill(light.context, hsl(look.glow.hue, 30, 52, 0.07 * look.glow.strength), () => {
     for (let index = 0; index < 4; index++) {
       const center = { x: between(random, 260, WIDTH - 260), y: ((index + random()) * tile) / 4 };
       const radius = between(random, 150, 230);
@@ -634,6 +678,10 @@ function paintFloor(random: () => number): Painting {
     }
   });
   context.drawImage(soften(light, 6), 0, 0, WIDTH, tile);
+  if (look.wash !== null) {
+    context.fillStyle = look.wash;
+    context.fillRect(0, 0, WIDTH, tile);
+  }
   return { canvas: softGround(sheet, 0.7, toneColor(LOAM, 0)), tile };
 }
 
@@ -971,10 +1019,10 @@ function paintClod(sheet: Sheet, random: () => number, center: Point, size: numb
 }
 
 /** A place near the walls, out of the side chambers, the tunnels and the calm middle. */
-function nearWall(random: () => number, plan: NestPlan): Point {
+function nearWall(random: () => number, plan: NestPlan, look: NestLook): Point {
   for (let tries = 0; tries < 20; tries++) {
     const right = random() < 0.5;
-    const inset = between(random, 150, 420);
+    const inset = between(random, 150, 420) + look.narrow;
     const place = { x: right ? WIDTH - inset : inset, y: random() * TILE };
     const free = plan.chambers.every((chamber) => {
       const down = Math.abs(place.y - chamber.center.y) % TILE;
@@ -984,7 +1032,7 @@ function nearWall(random: () => number, plan: NestPlan): Point {
     });
     if (free) return place;
   }
-  return { x: between(random, 100, 200), y: random() * TILE };
+  return { x: between(random, 100, 200) + look.narrow, y: random() * TILE };
 }
 
 /**
@@ -992,26 +1040,26 @@ function nearWall(random: () => number, plan: NestPlan): Point {
  * of seeds. At the walls: small stones, clods and crumbs of earth, and some lost seeds. The middle of the large chamber
  * stays calm and open for the fight. Each thing casts a short, soft shade that touches it: they lie on the floor.
  */
-function paintThings(random: () => number): Painting {
+function paintThings(random: () => number, look: NestLook): Painting {
   const tile = TILE;
-  const plan = planOf();
+  const plan = planOf(look);
   const low = createSheet(2048, 2048, tile);
   const high = createSheet(2048, 2048, tile);
   for (const chamber of plan.chambers) paintChamberThings(low, random, chamber);
   for (let index = 0; index < 34; index++) {
-    paintPebble(high, random, nearWall(random, plan), between(random, 6, 13));
+    paintPebble(high, random, nearWall(random, plan, look), between(random, 6, 13));
   }
   for (let index = 0; index < 70; index++) {
-    paintClod(low, random, nearWall(random, plan), between(random, 3, 8));
+    paintClod(low, random, nearWall(random, plan, look), between(random, 3, 8));
   }
   for (let index = 0; index < 18; index++) {
-    paintSmall(low, random, nearWall(random, plan), paintGrain);
+    paintSmall(low, random, nearWall(random, plan, look), paintGrain);
   }
   // Thin roots that grew out of the foot of a wall and lie on the floor.
   for (let index = 0; index < 14; index++) {
     const right = index % 2 === 1;
     const y = random() * tile;
-    const start = { x: footX(y, right) + (right ? 6 : -6), y };
+    const start = { x: footX(y, right, look) + (right ? 6 : -6), y };
     const length = between(random, 60, 150);
     const one = root(
       random,
@@ -1049,6 +1097,13 @@ function paintThings(random: () => number): Painting {
   low.context.globalCompositeOperation = "source-over";
   drawMoved(low, shadeOf(high, SHADE, 512, 1.5), { x: 3, y: 4 }, 0.65);
   drawMoved(low, high.canvas, { x: 0, y: 0 }, 1);
+  // The color of the form lies on the things too, and only on them: they get as dark as the floor.
+  if (look.wash !== null) {
+    low.context.globalCompositeOperation = "source-atop";
+    low.context.fillStyle = look.wash;
+    low.context.fillRect(0, 0, WIDTH, tile);
+    low.context.globalCompositeOperation = "source-over";
+  }
   return { canvas: low.canvas, tile };
 }
 
@@ -1083,7 +1138,7 @@ function paintRoot(
  * come through them. Some long roots hang from the roof of the chamber far into the picture. They are dark and a
  * little out of focus, because they are nearer to the camera.
  */
-function paintWalls(random: () => number): Painting {
+function paintWalls(random: () => number, look: NestLook): Painting {
   const tile = 3200;
   const sheet = createSheet(512, 1024, tile);
   const { context } = sheet;
@@ -1096,6 +1151,7 @@ function paintWalls(random: () => number): Painting {
       const turn = (FULL * y) / tile;
       const inset =
         70 +
+        look.narrow +
         24 * Math.sin(3 * turn + phase) +
         12 * Math.sin(7 * turn + 2 * phase) +
         between(random, -6, 6);
@@ -1127,7 +1183,7 @@ function paintWalls(random: () => number): Painting {
     });
     // Roots that come through the wall, and some long roots that hang far into the picture.
     for (let index = 0; index < 12; index++) {
-      const hanging = index % 4 === 3;
+      const hanging = index % look.hanging === look.hanging - 1;
       const start = { x: right ? WIDTH + 10 : -10, y: random() * tile };
       const length = hanging ? between(random, 320, 460) : between(random, 140, 300);
       const angle = (right ? Math.PI : 0) + between(random, -0.6, 0.6);
@@ -1160,11 +1216,11 @@ function paintWalls(random: () => number): Painting {
  * crumbs of earth and sand that trickle down near the walls. The light is soft and has no bright spot: a bright spot
  * looks like pollen or like a shot.
  */
-function paintTrickle(random: () => number): Painting {
+function paintTrickle(random: () => number, look: NestLook): Painting {
   const tile = 4000;
   const sheet = createSheet(512, 1024, tile);
   const { context } = sheet;
-  const shafts = 3;
+  const shafts = look.shafts.count;
   for (let index = 0; index < shafts; index++) {
     const start = {
       x: between(random, -120, 200),
@@ -1174,8 +1230,8 @@ function paintTrickle(random: () => number): Painting {
     const width = between(random, 80, 130);
     const side = { x: -Math.sin(0.65) * width, y: Math.cos(0.65) * width };
     const gradient = context.createLinearGradient(start.x, start.y, end.x, end.y);
-    gradient.addColorStop(0, hsl(36, 30, 76, 0.022));
-    gradient.addColorStop(1, hsl(36, 30, 76, 0));
+    gradient.addColorStop(0, hsl(look.shafts.hue, 30, 76, 0.022 * look.shafts.strength));
+    gradient.addColorStop(1, hsl(look.shafts.hue, 30, 76, 0));
     // Three shapes on top of each other, each narrower: the shaft is lighter in its middle and has soft edges.
     for (const part of [1.3, 0.85, 0.45]) {
       for (const shift of wrapShifts(start.y, 1000, tile)) {
@@ -1208,7 +1264,9 @@ function paintTrickle(random: () => number): Painting {
   for (let index = 0; index < streams; index++) {
     const right = index % 2 === 1;
     const middle = {
-      x: right ? WIDTH - between(random, 30, 200) : between(random, 30, 200),
+      x: right
+        ? WIDTH - look.narrow - between(random, 30, 200)
+        : look.narrow + between(random, 30, 200),
       y: ((index + between(random, 0.2, 0.8)) * tile) / streams,
     };
     fill(context, hsl(32, 18, 34, 0.3), () => {
@@ -1260,19 +1318,130 @@ export const ANTNEST_LIGHTS: SceneLights = {
 const FLOOR_SPEED = 26;
 
 /**
- * The ant nest: the floor of the large chamber with the tunnels and the side chambers, the things on the floor, the
- * workers that walk on it, the tops of the walls with the roots, and the sand that trickles down in the shafts of light. The floor is deep below
- * the roof: it moves slower than the lawn of the garden. The brood, the seeds and the stones lie on the floor: they
- * move with it, at the same speed. Else they slide over the loam and seem to float.
+ * The ant nest in the free play: the mix of the side chambers, the walls at their place, three faint shafts of light,
+ * and all workers.
  */
-export const ANTNEST_ART: SceneArt = {
-  ground: { paint: paintFloor, speed: FLOOR_SPEED },
-  plants: { paint: paintThings, speed: FLOOR_SPEED },
-  workers: workersOf,
-  fliers: null,
-  near: paintWalls,
-  blur: paintTrickle,
-  haze: new Color(0.03, 0.022, 0.016),
+const FREE_LOOK: NestLook = {
+  chambers: null,
+  perSide: 4,
+  narrow: 0,
+  shafts: { count: 3, strength: 1, hue: 36 },
+  glow: { strength: 1, hue: 34 },
+  wash: null,
+  workers: 1,
+  hanging: 4,
   lights: ANTNEST_LIGHTS,
-  dust: 0.1,
+};
+
+/**
+ * The forms of the ant nest in chapter 1, from the surface down: the deeper, the darker and the warmer (the levels of
+ * chapter 1 in CAMPAIGN.md). All floors stay much darker than the brown enemies.
+ * - "entrance": near the surface. Wide, with many shafts of daylight, few side chambers (stores of seeds), few workers,
+ *   and many roots that hang through the roof.
+ * - "tunnels": the walls come close, the light is dim, few side chambers.
+ * - "storerooms": side chambers full of seeds.
+ * - "fungus": the gardens of fungus of the leafcutter ants: damp, cool and dim.
+ * - "brood": the brood chambers near the queen: eggs, larvae and pupae, in a warm, red light, with no shaft of light.
+ */
+const NEST_LOOKS: Record<NestForm, NestLook> = {
+  entrance: {
+    chambers: ["seeds"],
+    perSide: 2,
+    narrow: -40,
+    shafts: { count: 6, strength: 2.6, hue: 44 },
+    glow: { strength: 2.2, hue: 40 },
+    wash: "hsla(40, 30%, 60%, 0.07)",
+    workers: 0.4,
+    hanging: 2,
+    lights: {
+      beams: [{ color: "#fffaf0", strength: 2.2, from: [-0.6, 0.8, 1] }],
+      around: { color: "#f6f0e8", strength: 0.95 },
+    },
+  },
+  tunnels: {
+    chambers: ["pupae", "seeds"],
+    perSide: 2,
+    narrow: 110,
+    shafts: { count: 1, strength: 0.7, hue: 36 },
+    glow: { strength: 0.5, hue: 34 },
+    wash: "hsla(24, 40%, 3%, 0.2)",
+    workers: 0.7,
+    hanging: 3,
+    lights: {
+      beams: [{ color: "#fff0e0", strength: 1.8, from: [-0.6, 0.8, 1] }],
+      around: { color: "#eee4d8", strength: 0.85 },
+    },
+  },
+  storerooms: {
+    chambers: ["seeds"],
+    perSide: 4,
+    narrow: 20,
+    shafts: { count: 2, strength: 0.8, hue: 36 },
+    glow: { strength: 0.8, hue: 34 },
+    wash: "hsla(24, 40%, 3%, 0.12)",
+    workers: 1,
+    hanging: 4,
+    lights: ANTNEST_LIGHTS,
+  },
+  fungus: {
+    chambers: ["fungus", "fungus", "seeds"],
+    perSide: 4,
+    narrow: 30,
+    shafts: { count: 1, strength: 0.6, hue: 190 },
+    glow: { strength: 1.4, hue: 170 },
+    wash: "hsla(185, 35%, 16%, 0.24)",
+    workers: 1,
+    hanging: 4,
+    lights: {
+      beams: [{ color: "#eef4f0", strength: 1.8, from: [-0.6, 0.8, 1] }],
+      around: { color: "#e4ebe8", strength: 0.85 },
+    },
+  },
+  brood: {
+    chambers: ["eggs", "larvae", "pupae"],
+    perSide: 4,
+    narrow: 10,
+    shafts: { count: 0, strength: 0, hue: 36 },
+    glow: { strength: 2.6, hue: 12 },
+    wash: "hsla(6, 55%, 16%, 0.22)",
+    workers: 1,
+    hanging: 5,
+    lights: {
+      beams: [{ color: "#ffe8dc", strength: 1.9, from: [-0.6, 0.8, 1] }],
+      around: { color: "#f0dcd0", strength: 0.85 },
+    },
+  },
+};
+
+/**
+ * The ant nest with a look: the floor of the large chamber with the tunnels and the side chambers, the things on the
+ * floor, the workers that walk on it, the tops of the walls with the roots, and the sand that trickles down in the
+ * shafts of light. The floor is deep below the roof: it moves slower than the lawn of the garden. The brood, the seeds
+ * and the stones lie on the floor: they move with it, at the same speed. Else they slide over the loam and seem to
+ * float.
+ */
+function nestArt(look: NestLook): SceneArt {
+  return {
+    ground: { paint: (random) => paintFloor(random, look), speed: FLOOR_SPEED },
+    plants: { paint: (random) => paintThings(random, look), speed: FLOOR_SPEED },
+    workers: () => workersOf(look),
+    fliers: null,
+    near: (random) => paintWalls(random, look),
+    blur: (random) => paintTrickle(random, look),
+    haze: new Color(0.03, 0.022, 0.016),
+    lights: look.lights,
+    dust: 0.1,
+  };
+}
+
+/** The ant nest of the free play. */
+export const ANTNEST_ART: SceneArt = nestArt(FREE_LOOK);
+
+/** The ant nest in each of its forms (chapter 1 of the campaign). */
+export const NEST_ARTS: Record<NestForm, SceneArt> = {
+  entrance: nestArt(NEST_LOOKS.entrance),
+  tunnels: nestArt(NEST_LOOKS.tunnels),
+  storerooms: nestArt(NEST_LOOKS.storerooms),
+  fungus: nestArt(NEST_LOOKS.fungus),
+  brood: nestArt(NEST_LOOKS.brood),
 };

@@ -151,7 +151,15 @@ Rules and numbers:
 - **The levels get longer and harder.** The bot (with the fire power 1, the "Kernspucker", the chestnut rocket and the gas, with drops) wins each level with waves: about 2 minutes for the first, 2.2, 2.7, 2.9 and 3.6 for the last (8 games each; one loss in the brood chambers). A test plays 3 games of each level and asks for 2 wins.
 - **The queen** is good with the strength 2 to 3 (the user, 2026-12-07): the player has it after the workshop of the tutorial and the workshops of chapter 1. The bot needs the fire power 4, but a player is better than the bot.
 - **The map shows one part at a time:** the part of the chosen level, with its levels from 1. Round arrows at the sides of the path go to the part before or after, when the player can play a level there. The arrow chooses the next level if it is in that part, else the last level of the part that the player can play. After the tutorial, the map shows chapter 1.
-- **Still open:** the two hazard levels, the two workshops (new upgrades, for example a second step of the strength), the mentor, and a look of the ant nest that changes from level to level.
+- **Each level has its own form of the ant nest** (the user's wish: the place changes a little with each level; round 1 built in 50.0). A level with waves can name a form of the scene of its part (`form`, `NEST_FORMS` in `src/content/scenes.ts`). The nest gets deeper from level to level: darker and warmer. A form changes only what the painter draws anyway (`NEST_LOOKS` in `src/render/antnest-painter.ts`): what the side chambers hold and their number, how far the walls come into the field, the shafts of light and their color, the soft areas of light on the floor, a color over the floor and the things, the part of the workers, the hanging roots and the light on the figures. The free play keeps its nest as before.
+  - "entrance": near the surface, wide, with six bright shafts of daylight, few side chambers with seeds, few workers and many hanging roots.
+  - "tunnels": the walls come 110 units closer, dim, few side chambers.
+  - "storerooms": all side chambers hold seeds, a little darker.
+  - "fungus": the gardens of fungus, in a cool and damp light.
+  - "brood": eggs, larvae and pupae, in a warm, red light, with no shaft of light.
+  - Round 2 (later, one at a time, with the user's look): new things to paint, for example the hole of daylight with grass at the entrance, the wing cases of beetles in the storerooms, workers that carry leaves in the fungus garden.
+  - In the journey (`?flow=journey`), the next level keeps the form of the level before: the journey is a test of the tutorial only.
+- **Still open:** the two hazard levels, the two workshops (new upgrades, for example a second step of the strength), the mentor, and round 2 of the forms.
 
 ## The journey (a test, 2026-12-07)
 
