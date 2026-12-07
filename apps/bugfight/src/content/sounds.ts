@@ -124,7 +124,8 @@ export const SOUND_NAMES = [
   "bossIntro",
   "bossRoar",
   "bossRage",
-  "bossCall",
+  "caterpillarDrum",
+  "queenCommand",
   "bossHit",
   "bossEat",
   "bossRear",
@@ -385,9 +386,8 @@ function oneThenOther(
 }
 
 /**
- * The three takes of the roar of a boss (`bossRoarGrowl`), played `rate` times as fast: higher and shorter. The other
- * cries of a boss are variations of its roar (the user's wish: the first recordings of the rage and of the call did not
- * fit the boss).
+ * The three takes of the roar of a boss (`bossRoarGrowl`), played `rate` times as fast: higher and shorter. Its cry of
+ * rage is a variation of its roar (the user's wish: the first recordings of the rage did not fit the boss).
  */
 function roarAt(rate: number, gap: number): Candidates {
   const at = (take: number, volume: number): Sound => {
@@ -648,9 +648,11 @@ export const SOUNDS = {
   glowwormCall: takes("glowwormCall", [0.23, 0.28, 0.26], 0.6), // -37
   fireflyVolley: takes("fireflyVolley", [0.44, 0.4, 0.38], 0.7), // -33
   bossRoar: takes("bossRoarGrowl", [0.92, 0.94, 0.93], 2.1), // -24
-  // The cry of rage at a new phase and the call in a phase are variations of the roar: faster, so higher and angrier.
+  // The cry of rage at a new phase is a variation of the roar: faster, so higher and angrier.
   bossRage: roarAt(1.12, 1.6), // -24
-  bossCall: roarAt(1.25, 1.3), // -25
+  // A call in a phase is no cry (the user's rule): the big caterpillar drums on its twig, the queen chirps.
+  caterpillarDrum: takes("caterpillarDrum", [0.51, 0.52, 0.49], 1.2), // -30
+  queenCommand: takes("queenCommand", [0.48, 0.55, 0.47], 1), // -30
   bossHit: takes("bossHit", [0.8, 1.06], 0.4), // -33
   guardHit: {
     a: recording("armorHit-2", 0.27, 0.3),

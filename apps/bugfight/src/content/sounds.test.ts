@@ -59,15 +59,15 @@ describe("the sounds of the sound lab", () => {
 });
 
 describe("the cries of a boss", () => {
-  it.each([
-    ["bossRage", 1.12],
-    ["bossCall", 1.25],
-  ] as const)("%s is a variation of the roar: the same recordings, faster", (name, rate) => {
-    // The roar plays its take 2 (candidate B): the variations start with the same take.
-    const roar = soundOf("bossRoar", "b").layers[0];
-    const cry = soundOf(name, "a").layers[0];
-    expect(cry?.kind).toBe("clip");
-    expect(cry?.kind === "clip" && cry.rate).toBe(rate);
-    expect(cry?.kind === "clip" && roar?.kind === "clip" && cry.data === roar.data).toBe(true);
-  });
+  it.each([["bossRage", 1.12]] as const)(
+    "%s is a variation of the roar: the same recordings, faster",
+    (name, rate) => {
+      // The roar plays its take 2 (candidate B): the variations start with the same take.
+      const roar = soundOf("bossRoar", "b").layers[0];
+      const cry = soundOf(name, "a").layers[0];
+      expect(cry?.kind).toBe("clip");
+      expect(cry?.kind === "clip" && cry.rate).toBe(rate);
+      expect(cry?.kind === "clip" && roar?.kind === "clip" && cry.data === roar.data).toBe(true);
+    },
+  );
 });

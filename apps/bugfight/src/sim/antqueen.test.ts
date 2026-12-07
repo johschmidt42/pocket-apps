@@ -172,12 +172,13 @@ describe("the ant queen", () => {
     expect(aimed).toBe(true);
   });
 
-  test("cries out and commands her soldiers, and skips that while enough of them live", () => {
+  test("commands her soldiers without a cry, and skips that while enough of them live", () => {
     const { state, queen } = atFirstPlace();
     const events = runUntil(state, () => queen.state === "commanding", 60);
-    expect(events.some((event) => event.type === "boss-call")).toBe(true);
-    expect(antQueenCry(queen)).toBe(QUEEN.commandSeconds);
-    // Her cry that commands shields her, as her other cries.
+    expect(events.some((event) => event.type === "queen-command")).toBe(true);
+    // A command is no cry: a boss cries out only at its entrance and at a new phase.
+    expect(antQueenCry(queen)).toBeNull();
+    // Her command shields her, as her cries.
     expect(queenDamage(queen, 10)).toBe(0);
     expect(soldiersOf(state)).toHaveLength(QUEEN.phases[1].soldiers);
     // Her first block of ants: the flying ants, as wide as her phase says.

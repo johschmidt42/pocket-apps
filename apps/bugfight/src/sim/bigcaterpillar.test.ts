@@ -162,7 +162,7 @@ describe("the big caterpillar", () => {
     const { state, boss } = afterEntrance();
     hurtTo(state, boss, 0.6);
     const events = runUntil(state, () => boss.state === "calling");
-    expect(events.filter((event) => event.type === "boss-call")).toHaveLength(1);
+    expect(events.filter((event) => event.type === "caterpillar-drum")).toHaveLength(1);
     expect(isCaterpillarOpen(boss)).toBe(true);
     const small = () => state.enemies.filter((enemy) => enemy.kind === "caterpillar");
     expect(small()).toHaveLength(BOSS.phases[2].summon.count);

@@ -55,8 +55,8 @@ describe("the bar of a boss", () => {
     expect(bossBar(state)!.cry).toMatchObject({ length: BOSS.rageSeconds });
     runUntil(state, () => bossBar(state)!.trail === 60);
     expect(bossBar(state)!.hit).toBe(false);
-    // Its cry that calls the small caterpillars looks the same.
+    // Its call of the small caterpillars is no cry: it drums on its twig.
     runUntil(state, () => boss.state === "calling");
-    expect(bossBar(state)!.cry).toMatchObject({ length: BOSS.callSeconds });
+    expect(bossBar(state)!.cry).toBeNull();
   });
 });

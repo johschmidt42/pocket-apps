@@ -427,6 +427,44 @@ function roar(input: FigureInput, seconds: number): Pose {
   );
 }
 
+/** The taps of its jaws on the twig per second, while it calls the small caterpillars. */
+const DRUM_TAPS_PER_SECOND = 5;
+
+/**
+ * It calls the small caterpillars (`seconds` long): it lifts its head and drums its jaws on its twig, in fast taps,
+ * as real caterpillars send signals. It is no cry (the user's rule: a boss cries out only at its entrance and at a new
+ * phase): its mouth stays shut, its face is stern, and its body stays calm. Its head is up: the weak spot.
+ */
+function drum(input: FigureInput, seconds: number): Pose {
+  const up = keys(
+    [
+      [0, 0],
+      [0.2, 1],
+      [seconds - 0.2, 1],
+      [seconds, 0],
+    ],
+    input.motionTime,
+  );
+  // Each tap is quick down and back: a sharp knock, then a rest.
+  const tap =
+    Math.max(Math.sin(input.motionTime * DRUM_TAPS_PER_SECOND * 2 * Math.PI), 0) ** 3 * up;
+  return addPoses(
+    sway(input, 0.15),
+    face(input, mixMood(restMood(input), ANGRY, up)),
+    forkPose(input, 0),
+    {
+      "segment-5": { turn: [-0.1 * up + 0.1 * tap, 0, 0], move: [0, 3 * up, 0] },
+      head: {
+        turn: [-0.15 * up + 0.4 * tap, 0, 0],
+        move: [0, 6 * up - 3 * tap, 0],
+        grow: 1 + 0.06 * up,
+      },
+      mouth: { grow: [1, 1 - 0.3 * up, 1] },
+    },
+    bothSides("jaw-right", { turn: [0, 0, 0.4 * tap] }),
+  );
+}
+
 /** Surprised: wide open eyes, raised brows, small pupils. For the moment in which it sees Seven. */
 const SURPRISED: Mood = {
   lid: 3,
@@ -488,8 +526,8 @@ function motionPose(input: FigureInput): FigurePose {
       return { parts: roar(input, BIG_CATERPILLAR.roarSeconds), flash: 0 };
     case "rage":
       return { parts: roar(input, BIG_CATERPILLAR.rageSeconds), flash: 0 };
-    case "call":
-      return { parts: roar(input, BIG_CATERPILLAR.callSeconds), flash: 0 };
+    case "drum":
+      return { parts: drum(input, BIG_CATERPILLAR.callSeconds), flash: 0 };
     case "rear":
       return {
         parts: rear(input, Math.min(input.motionTime / BIG_CATERPILLAR.rearSeconds, 1)),
@@ -542,7 +580,7 @@ export const bigCaterpillar: Figure = {
     { name: "notice", label: "Bemerken", seconds: BIG_CATERPILLAR.noticeSeconds },
     { name: "roar", label: "Schrei", seconds: BIG_CATERPILLAR.roarSeconds },
     { name: "rage", label: "Wutschrei", seconds: BIG_CATERPILLAR.rageSeconds },
-    { name: "call", label: "Rufen", seconds: BIG_CATERPILLAR.callSeconds },
+    { name: "drum", label: "Trommeln", seconds: BIG_CATERPILLAR.callSeconds },
     { name: "rear", label: "Aufrichten", seconds: BIG_CATERPILLAR.rearSeconds },
     { name: "spit", label: "Spucken", seconds: 0.5 },
     { name: "death", label: "Tod", seconds: BOSS_DEATH_MOTION_SECONDS },

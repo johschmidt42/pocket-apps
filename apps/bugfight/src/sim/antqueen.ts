@@ -128,16 +128,18 @@ export function isQueenHarmless(queen: AntQueen): boolean {
   );
 }
 
-/** The length of her cry now, or null: her roar, her cry of rage and her cry that commands her soldiers. */
+/**
+ * The length of her cry now, or null: her roar and her cry of rage. Her command to her soldiers is no cry (the user's
+ * rule: a boss cries out only at its entrance and at a new phase): she points with a leg and chirps.
+ */
 export function antQueenCry(queen: AntQueen): number | null {
   switch (queen.state) {
     case "roaring":
       return QUEEN.roarSeconds;
     case "raging":
       return QUEEN.rageSeconds;
-    case "commanding":
-      return QUEEN.commandSeconds;
     case "waiting":
+    case "commanding":
     case "entering":
     case "flying":
     case "idle":
@@ -521,7 +523,7 @@ function attack(state: GameState, queen: AntQueen, events: SimEvent[]): void {
       return;
     case "command":
       setState(queen, "commanding");
-      events.push({ type: "boss-call", x: queen.x, y: queen.y });
+      events.push({ type: "queen-command", x: queen.x, y: queen.y });
       if (!squadAlive(state)) callNextSquad(state, queen);
       command(state, queen, Math.max(soldiers - living, 0));
       return;

@@ -696,13 +696,13 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       noticing: "notice",
       roaring: "roar",
       raging: "rage",
-      calling: "call",
+      calling: "drum",
       eating: "eat",
       rearing: "rear",
       spitting: "spit",
     }),
     // No hit hides a motion of the boss: it has no motion "hit". It flinches through its input (`hurt`).
-    attackMotions: ["eat", "notice", "roar", "rage", "call", "rear", "spit"],
+    attackMotions: ["eat", "notice", "roar", "rage", "drum", "rear", "spit"],
     input: (boss) => ({
       angry: boss.phase > 1,
       swing: boss.swing,

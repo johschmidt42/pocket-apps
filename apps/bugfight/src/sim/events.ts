@@ -34,8 +34,13 @@ export type SimEvent =
   | { type: "boss-roar"; x: number; y: number }
   /** A boss starts its second phase: it gets angry. */
   | { type: "boss-rage"; x: number; y: number }
-  /** A boss calls its helpers, for example the big caterpillar the small caterpillars. */
-  | { type: "boss-call"; x: number; y: number }
+  /**
+   * The big caterpillar calls the small caterpillars: it drums its jaws on its twig. A call is no cry (the user's rule:
+   * a boss cries out only at its entrance and at a new phase).
+   */
+  | { type: "caterpillar-drum"; x: number; y: number }
+  /** The ant queen commands her soldiers: a sharp chirp. A command is no cry either. */
+  | { type: "queen-command"; x: number; y: number }
   /** An ant spat a drop from here. */
   | { type: "enemy-spit"; x: number; y: number }
   /** An enemy (a carpenter ant, a soldier of the queen) starts its dive at Seven. */

@@ -164,7 +164,7 @@ function eat(state: GameState, boss: BigCaterpillar, events: SimEvent[]): void {
   if (summon !== null) {
     if (boss.callTicks <= 0) {
       setState(boss, "calling");
-      events.push({ type: "boss-call", x: boss.x, y: boss.y });
+      events.push({ type: "caterpillar-drum", x: boss.x, y: boss.y });
       callCaterpillars(state, summon, boss);
       boss.callTicks = ticksOf(summon.everySeconds);
       return;
@@ -175,8 +175,9 @@ function eat(state: GameState, boss: BigCaterpillar, events: SimEvent[]): void {
 }
 
 /**
- * The length of its cry now, or null: its roar at its entrance, its cry of rage at a new phase, and its cry that calls
- * the small caterpillars. All its cries look the same (the user's wish).
+ * The length of its cry now, or null: its roar at its entrance and its cry of rage at a new phase. They look the same
+ * (the user's wish). Its call of the small caterpillars is no cry: it drums on its twig (the user's rule: a boss cries
+ * out only at its entrance and at a new phase).
  */
 export function bigCaterpillarCry(boss: BigCaterpillar): number | null {
   switch (boss.state) {
@@ -184,9 +185,8 @@ export function bigCaterpillarCry(boss: BigCaterpillar): number | null {
       return BOSS.roarSeconds;
     case "raging":
       return BOSS.rageSeconds;
-    case "calling":
-      return BOSS.callSeconds;
     case "waiting":
+    case "calling":
     case "entering":
     case "noticing":
     case "eating":

@@ -312,6 +312,17 @@ const BOSS_LEAF_BITS: Burst = {
   fall: 700,
 };
 
+/** Crumbs of bark that fly when the big caterpillar drums its jaws on its twig: few, small and slow. */
+const DRUM_CRUMBS: Burst = {
+  count: 9,
+  colors: [new Color("#6b5137"), new Color("#8a6a48"), new Color("#4e3a26")],
+  slowest: 60,
+  fastest: 200,
+  size: 4,
+  seconds: 0.7,
+  fall: 500,
+};
+
 /** Small leaves that fall from the bough when the weight of the big caterpillar bends its twig: slowly, turning. */
 const BOUGH_LEAVES: Burst = {
   count: 6,
@@ -807,12 +818,18 @@ export function createEffects(seed: number): Effects {
             trauma = Math.max(trauma, TRAUMA.bossLand);
             particles.burst(event.x, FIELD.height / 2 - 20, BOUGH_LEAVES);
             break;
-          // All cries of a boss look the same (the user's wish): its roar, its cry of rage and its call.
+          // Both cries of a boss look the same (the user's wish): its roar and its cry of rage.
           case "boss-roar":
           case "boss-rage":
-          case "boss-call":
             particles.burst(event.x, event.y, ROAR_DUST);
             particles.burst(event.x, event.y - 40, BOSS_LEAF_BITS);
+            break;
+          // A call is no cry: no dust and no shake. The big caterpillar drums on its twig, and crumbs of bark fly.
+          case "caterpillar-drum":
+            particles.burst(event.x, event.y + 40, DRUM_CRUMBS);
+            break;
+          // The queen points with a leg: her figure shows the command.
+          case "queen-command":
             break;
         }
       }

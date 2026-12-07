@@ -485,6 +485,18 @@ literature). The gnats have almost no tone: the take with the clearest whine. Th
 | `gnatWhine-*`     | 6.0     | loop     | `loop-gnatWhine-2`     | A small cloud of tiny gnats dances in the air, a very soft thin high whine, continuous                          |
 | `stormWind-*`     | 12.0    | ambience | `loop-stormWind-2`     | A stormy wind blows through an old tree, gusts that rise and fall, leaves rustle and branches creak, continuous |
 
+## Prompts of the calls of the bosses (2026-12-07)
+
+A boss cries out only at its entrance and at a new phase (the user's rule). Its call in a phase is no cry: the big
+caterpillar drums its jaws on its twig, as real caterpillars send signals, and the ant queen chirps a command. Before,
+the call was the roar 1.25 times as fast (`bossCall-*` is an older try that did not fit the boss). All takes are
+candidates in the sound lab: the user chooses.
+
+| Files               | Seconds | Style | Game        | Prompt                                                                                                                                                     |
+| ------------------- | ------- | ----- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `caterpillarDrum-*` | 1.4     | play  | all, A to C | A big caterpillar drums its hard jaws on a wooden twig to call its young, a fast rhythmic series of dry wooden knocks and scrapes, organic, no voice       |
+| `queenCommand-*`    | 0.9     | play  | all, A to C | An ant queen gives a sharp order to her soldiers, a short raspy stridulating chirp with two quick clicks of her mandibles, insect sound, no roar, no growl |
+
 ## The wingbeat of the insects (2026-12-03)
 
 The frequency of the wingbeat is the tone of the buzz of an insect. Values from the research:
