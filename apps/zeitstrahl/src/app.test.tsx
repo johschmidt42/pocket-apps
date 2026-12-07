@@ -196,6 +196,67 @@ describe("Zeitstrahl", () => {
     expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
   });
 
+  it("shows the description after a tap and opens the entry after a second tap", async () => {
+    const { user } = await openApp(DATA);
+    const tap = (target: Element) => user.pointer({ keys: "[TouchA]", target });
+
+    await tap(chartLabel("Studium"));
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Informatik in Köln");
+    expect(screen.queryByRole("heading", { name: "Eintrag bearbeiten" })).not.toBeInTheDocument();
+    // After the tap, the finger leaves the page, and the page scrolls. The description stays.
+    act(() => {
+      document.documentElement.dispatchEvent(
+        new PointerEvent("pointerleave", { pointerType: "touch" }),
+      );
+      window.dispatchEvent(new Event("scroll"));
+    });
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Informatik in Köln");
+
+    // A tap at another place closes the description.
+    await tap(screen.getByRole("heading", { level: 2, name: "Lebenslauf" }));
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+
+    await tap(chartLabel("Studium"));
+    expect(await screen.findByRole("tooltip")).toBeInTheDocument();
+    await tap(chartLabel("Studium"));
+    expect(screen.getByRole("heading", { name: "Eintrag bearbeiten" })).toBeVisible();
+    // The keyboard of a phone stays closed: the title does not get the focus.
+    expect(screen.getByLabelText("Bezeichnung")).not.toHaveFocus();
+    await user.keyboard("{Escape}");
+
+    // Escape closes the description. A tap on the card shows it again.
+    await tap(chartLabel("Job"));
+    await tap(chartLabel("Studium"));
+    expect(await screen.findByRole("tooltip")).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+    await tap(chartLabel("Studium"));
+    expect(await screen.findByRole("tooltip")).toBeInTheDocument();
+
+    // Enter on the card opens it at once, also after a tap.
+    act(() => {
+      chartLabel("Job").focus();
+    });
+    await user.keyboard("{Enter}");
+    expect(screen.getByRole("heading", { name: "Eintrag bearbeiten" })).toBeVisible();
+  });
+
+  it("shows no description after a tap on the eye button", async () => {
+    const { user } = await openApp(DATA);
+    const tap = (target: Element) => user.pointer({ keys: "[TouchA]", target });
+
+    await tap(screen.getByRole("button", { name: "„Studium“ ausblenden" }));
+    await tap(screen.getByRole("button", { name: /Ausgeblendete zeigen/ }));
+    await tap(screen.getByRole("button", { name: "„Studium“ einblenden" }));
+    expect(screen.getByRole("button", { name: "„Studium“ ausblenden" })).toBeInTheDocument();
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+
+    // After a key, the keyboard focus shows the description again.
+    await user.keyboard("{Shift>}{Tab}{/Shift}");
+    expect(chartLabel("Studium")).toHaveFocus();
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Informatik in Köln");
+  });
+
   it("shows the description of a card with the keyboard focus", async () => {
     const { user } = await openApp(DATA);
 

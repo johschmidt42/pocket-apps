@@ -97,6 +97,8 @@ export function LeafTooltip({
       <TooltipContent
         side={place.side}
         sideOffset={STEM_LENGTH}
+        // On a phone, the bubble is as wide as the window. It keeps a margin to the edge.
+        collisionPadding={8}
         onEscapeKeyDown={onEscape}
         {...{ [BUBBLE_ATTRIBUTE]: "" }}
         // `*:last:hidden` hides the arrow of the tooltip: the stem replaces it.

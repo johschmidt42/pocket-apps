@@ -57,8 +57,8 @@ export type TimelineChartProps = {
  * range has a wide branch. The branch of a point is narrow and has a ring on the trunk. Each
  * branch is thin at the card. A click on the trunk changes its color. A card shows the title and
  * the time of its entry. A card with a description has an icon, and the mouse on the card (or the
- * keyboard focus in it) shows the description. While the mouse is on a card, the other entries
- * fade.
+ * keyboard focus in it, or a tap on it) shows the description. While the mouse is on a card, the
+ * other entries fade.
  */
 export function TimelineChart({
   entries,
@@ -143,6 +143,8 @@ export function TimelineChart({
               className="block h-full w-full cursor-pointer rounded-full outline-none hover:bg-foreground/10 focus-visible:ring-[3px] focus-visible:ring-ring/50"
               onClick={onTrunkClick}
               onPointerMove={(event) => {
+                // A finger has no hover. It scrolls over the trunk and must not leave a hint.
+                if (event.pointerType === "touch") return;
                 // The button starts at the top of the picture: its offset is the height in it.
                 setTrunkHover(event.nativeEvent.offsetY);
               }}
@@ -173,6 +175,7 @@ export function TimelineChart({
             showBubble={isActive(mark) && !card.active.dismissed}
             bubble={card.active.places.get(mark.entry.id) ?? DEFAULT_PLACE}
             onCloseBubble={card.dismiss}
+            opens={card.opens}
             actions={actions}
           />
         ))}
