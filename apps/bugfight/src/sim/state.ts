@@ -1073,6 +1073,8 @@ export type LessonState = {
   leftAt: number | null;
   /** True after Seven caught the drop of the step "catch". */
   caught: boolean;
+  /** The rocket kills of the game at the start of the step "rocket": a rocket that kills more is a hit. */
+  rocketKillsBefore: number;
 };
 
 /** One enemy of the wave. */
@@ -1230,6 +1232,8 @@ export type GameState = {
   lesson: LessonState | null;
   /** The number of dead enemies since the last drop. */
   sinceDrop: number;
+  /** The enemies that the bursts of chestnut rockets killed in this game. The lesson asks for a hit. */
+  rocketKills: number;
   /** The next attack of each kind of enemy that attacks in turns. */
   attacks: Attacks;
   stinkBombs: StinkBomb[];
@@ -1344,6 +1348,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
     dropped: 0,
     lesson: null,
     sinceDrop: 0,
+    rocketKills: 0,
     attacks: firstAttacks(),
     stinkBombs: [],
     clouds: [],

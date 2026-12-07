@@ -133,7 +133,10 @@ function rocketBurst(state: GameState, burst: SpecialBurst, events: SimEvent[]):
       const part = Math.min(distance / blastRadius, 1);
       const damage = centerDamage - (centerDamage - edgeDamage) * part;
       // The kind can change the damage of a blast: a boss in its cry takes none.
-      if (hurt(state, enemy, damageOf(enemy, "blast", damage), events)) continue;
+      if (hurt(state, enemy, damageOf(enemy, "blast", damage), events)) {
+        state.rocketKills += 1;
+        continue;
+      }
     }
     state.enemies[kept] = enemy;
     kept += 1;

@@ -139,7 +139,7 @@ describe("a lesson", () => {
     runUntil(state, () => isLessonOver(state.lesson!), 3);
   });
 
-  test("asks for a special shot: it fills the charges, and a group that dies without one comes again", () => {
+  test("asks for a special shot that hits: it fills the charges, and a group that dies without one comes again", () => {
     const state = createState(1, {}, { next: [WAVES.ants] });
     state.player.immortal = true;
     state.player.charges = 0;
@@ -152,10 +152,16 @@ describe("a lesson", () => {
     step(state, NO_INPUT);
     expect(state.enemies).toHaveLength(3);
     expect(isLessonOver(state.lesson!)).toBe(false);
-    // A special shot, then the rest of the group: the step is done.
-    runUntil(state, () => state.enemies.every((enemy) => enemy.state === "floating"), 5);
+    // A rocket that hits nothing: the step still asks for a rocket. When all charges are gone, they fill again.
     step(state, { ...NO_INPUT, special: true });
     expect(state.player.charges).toBe(SPECIAL.charges - 1);
+    expect(lessonHint(state)).toBe("rocket");
+    state.player.charges = 0;
+    state.specials = [];
+    step(state, NO_INPUT);
+    expect(state.player.charges).toBe(SPECIAL.charges);
+    // A rocket that kills, then the rest of the group: the step is done.
+    state.rocketKills += 1;
     expect(lessonHint(state)).toBe("shoot");
     state.enemies = [];
     runUntil(state, () => isLessonOver(state.lesson!), 3);

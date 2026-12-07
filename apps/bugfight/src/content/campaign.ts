@@ -112,7 +112,8 @@ export const CAMPAIGN: CampaignPart[] = [
         kind: "lesson",
         steps: [
           { kind: "spray", wave: { aphids: { count: 8, top: 120, width: 0.22, gasOnly: true } } },
-          { kind: "rocket", wave: { aphids: { count: 6, top: 150, width: 0.18 } } },
+          // A tight group: one target for one rocket (the user's wish).
+          { kind: "rocket", wave: { aphids: { count: 6, top: 150, width: 0.1 } } },
           // A drop: a bubble with a rush of sugar floats down, with a swarm of aphids. Seven catches it and fires fast
           // at them (the user found the rush gone before the first wave came).
           {

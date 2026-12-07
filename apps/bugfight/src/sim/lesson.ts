@@ -1,6 +1,5 @@
 import { showsRainHint } from "./rain.ts";
 import type { LessonStep } from "../content/campaign.ts";
-import { SPECIAL } from "../content/weapons.ts";
 import type { Wave } from "../content/waves.ts";
 import { refillCharges } from "./specials.ts";
 import { boostLasts, pushDrop } from "./drops.ts";
@@ -88,6 +87,7 @@ export function startLesson(state: GameState, steps: LessonStep[]): void {
     shop: null,
     leftAt: null,
     caught: false,
+    rocketKillsBefore: 0,
   };
   startStep(state, state.lesson);
 }
@@ -118,7 +118,7 @@ export function lessonHint(state: GameState): LessonHint | null {
     case "spray":
       return state.player.weapon === "spray" ? "spray" : "gas";
     case "rocket":
-      return firedSpecial(state) ? "shoot" : "rocket";
+      return rocketHit(state, lesson) ? "shoot" : "rocket";
     case "catch":
       return lesson.caught ? "shoot" : "catch";
     case "visit":
@@ -130,9 +130,9 @@ export function lessonHint(state: GameState): LessonHint | null {
   }
 }
 
-/** True after Seven fired a special shot in the step: the step filled his charges at its start. */
-function firedSpecial(state: GameState): boolean {
-  return state.player.charges < SPECIAL.charges;
+/** True when a chestnut rocket killed an enemy in the step "rocket". */
+function rocketHit(state: GameState, lesson: LessonState): boolean {
+  return state.rocketKills > lesson.rocketKillsBefore;
 }
 
 /** The part of the steps that are done, from 0 to 1. */
@@ -168,6 +168,7 @@ function startStep(state: GameState, lesson: LessonState): void {
       return;
     case "rocket":
       refillCharges(state);
+      lesson.rocketKillsBefore = state.rocketKills;
       bringWave(state, step.wave);
       return;
     case "catch":
@@ -339,7 +340,7 @@ function isStepDone(state: GameState, lesson: LessonState, step: LessonStep): bo
     case "spray":
       return state.enemies.length === 0;
     case "rocket":
-      return state.enemies.length === 0 && firedSpecial(state);
+      return state.enemies.length === 0 && rocketHit(state, lesson);
     case "collect":
       return !state.loot.some((piece) => piece.kind === "pollen");
     case "catch":
@@ -378,9 +379,11 @@ export function moveLesson(state: GameState, events: SimEvent[]): void {
   if (step.kind === "visit" && lesson.stepTicks === ticksOf(VISIT.surpriseSeconds)) {
     events.push({ type: "seven-surprised" });
   }
-  // A group that is dead without a special shot comes again: the step "rocket" teaches the special weapon.
-  if (step.kind === "rocket" && state.enemies.length === 0 && !firedSpecial(state)) {
-    bringWave(state, step.wave);
+  // The step "rocket" teaches the special weapon: it waits for a rocket that hits. A group that is dead without such a
+  // hit comes again. When all rockets missed, Seven gets a new charge.
+  if (step.kind === "rocket" && !rocketHit(state, lesson)) {
+    if (state.enemies.length === 0) bringWave(state, step.wave);
+    if (state.player.charges === 0 && state.specials.length === 0) refillCharges(state);
   }
   if (isStepDone(state, lesson, step) && lesson.stepTicks >= ticksOf(SHORTEST_STEP_SECONDS)) {
     // Seven lands on the platform of the mechanic and sits there.
