@@ -111,6 +111,10 @@ test.describe("rezepte in Chrome and Edge", () => {
     await page.getByRole("button", { name: "Bearbeiten" }).click();
     await expect(page.getByLabel("Name")).toBeFocused();
     await page.getByLabel("Name").fill("Rote Linsensuppe");
+    // A reload keeps the open form with the change.
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 2, name: "Rezept bearbeiten" })).toBeVisible();
+    await expect(page.getByLabel("Name")).toHaveValue("Rote Linsensuppe");
     await page.getByRole("button", { name: "Speichern" }).click();
 
     await expect(page.getByRole("heading", { level: 2, name: "Rote Linsensuppe" })).toBeVisible();
@@ -163,10 +167,19 @@ test.describe("rezepte with the AI", () => {
     expect(requests).toHaveLength(1);
     expect(requests[0]).toContain("1 cup Milch");
 
+    // A reload at once after a change keeps the form, the notice and the cost.
+    await page.getByLabel("Name").fill("Dünne Pfannkuchen");
+    await page.reload();
+    await expect(page.getByText("Von der KI gelesen")).toBeVisible();
+    await expect(page.getByText("3.120 Token")).toBeVisible();
+    await expect(page.getByLabel("Name")).toHaveValue("Dünne Pfannkuchen");
+    await expect(page.getByLabel("Zutaten")).toHaveValue("250 ml Milch\n2 Eier");
+    expect(requests).toHaveLength(1);
+
     await page.getByRole("button", { name: "Speichern" }).click();
-    await expect(page.getByRole("heading", { level: 2, name: "Pfannkuchen" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Dünne Pfannkuchen" })).toBeVisible();
     const saved = await savedFile(page);
-    expect(saved.data.recipes[0]).toMatchObject({ title: "Pfannkuchen", labels: ["süß"] });
+    expect(saved.data.recipes[0]).toMatchObject({ title: "Dünne Pfannkuchen", labels: ["süß"] });
     expect(await readDataFile(page, FILE)).not.toContain("sk-ant-e2e");
     expect(pageErrors).toEqual([]);
   });

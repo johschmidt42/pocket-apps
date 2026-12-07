@@ -251,6 +251,30 @@ describe("Rezept mit KI lesen", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("keeps what the AI read, with the cost, over a reload", async () => {
+    const ask = fakeAsk(ok(PANCAKES));
+    const folder = createMemoryFolder();
+    const user = userEvent.setup();
+    const app = () => (
+      <App folderHost={createMemoryFolderHost({ saved: folder })} ask={ask as unknown as AskAi} />
+    );
+    const { unmount } = render(app());
+    await user.click(await screen.findByRole("button", { name: "Rezept mit KI lesen" }));
+    await user.type(dialog().getByLabelText("Text des Rezepts"), "Pfannkuchen");
+    await user.click(dialog().getByRole("button", { name: "Rezept lesen" }));
+    await user.type(await screen.findByLabelText("Name"), " mit Zimt");
+
+    // A reload: a new page with the same browser history.
+    unmount();
+    render(app());
+
+    expect(await screen.findByText("Von der KI gelesen")).toBeInTheDocument();
+    expect(screen.getByText("ca. 1,1 US-Cent")).toBeInTheDocument();
+    expect(screen.getByLabelText("Name")).toHaveValue("Pfannkuchen mit Zimt");
+    expect(screen.getByLabelText("Zutaten")).toHaveValue("250 ml Milch\n2 Eier");
+    expect(ask).toHaveBeenCalledTimes(1);
+  });
+
   it("offers the AI on the start screen without recipes", async () => {
     const { user } = await openApp(fakeAsk(), []);
 

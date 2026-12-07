@@ -3,6 +3,16 @@
 Short records of why we chose a tool or a pattern. Newest first.
 Read the related entry before you change a decision. Add an entry for each new decision.
 
+## 2026-12-07: An open form stays over a reload, in the browser history (core, rezepte)
+
+- **Context:** In `rezepte`, a reload lost an open form: what the AI read (the user paid for it), a new recipe that the user started, and the changes of a recipe. On a phone, Android can reload a page in the background.
+- **Decision:** `useSubPage()` keeps data for the open sub-page in its entry of the browser history (`history.state`): `open(page, data)` and `setData(data)`. A reload and the back and forward buttons give it back. `rezepte` keeps the open form there, with the cost of the AI. A recipe with data on its sub-page shows its form, so a reload also keeps the form of a change.
+- **Decision:** The history is not browser storage: the rule "never use `localStorage`" stays without a new exception. The data goes away when the tab closes. A draft needs no more.
+- **Decision:** `setData()` writes the first change at once, and the next changes at most every 300 ms: Safari refuses more than 100 changes of the history in 30 seconds. `setData(null)` (a closed form) writes at once. Before `back()`, `open()`, a reload and the end of the hook, it writes the last change. A browser test showed that Chrome keeps a change for the reload only before `beforeunload` ends, not in `pagehide`. Thus a change that waits has a `beforeunload` listener, but only while it waits: Firefox keeps a page with such a listener out of its back-forward cache. If the browser refuses a change, the data waits for the next write.
+- **Limit:** A change in the last 300 ms before the back button of the browser is lost: the browser shows the entry before already when the app hears of it.
+- **Rejected:** `localStorage` or `sessionStorage` for the form (a new exception of the rule, and a draft would stay after the tab closes). A write after each key (Safari stops the page).
+- **Replaces:** The limit "A reload of the form loses what the AI read" in "Read a recipe with the AI".
+
 ## 2026-12-07: A new workout with the AI, and AiReadForm in core (trainingsbuch, rezepte, core)
 
 - **Context:** The user wants to add a workout without a result in `trainingsbuch`, also with the AI. The form "Eigenes Workout" saved a workout without a result already. "Mit KI eintragen" needs a result.
@@ -17,7 +27,7 @@ Read the related entry before you change a decision. Add an entry for each new d
 - **Decision:** One request, no chat. The answer fills the form "Neues Rezept". The user checks it there and saves it, as a recipe without the AI. A notice above the form shows the cost.
 - **Decision:** The answer schema allows only the German units of the app. The instructions say how to convert cups, ounces and pounds. A German measure that is not a unit of the app (Zehe, Becher, Msp. …) stays in the name of the ingredient.
 - **Decision:** `AiGate` in `core/ai` shows "Lädt …", the setup notice and the error of the settings, and renders the feature only when the AI is ready. `rezepte` and `trainingsbuch` had the same code for it.
-- **Limit:** A reload of the form loses what the AI read: it is only in the memory of the page. The rule for data forbids the browser storage, and a new read costs about one US cent.
+- **Limit:** A reload of the form loses what the AI read: it is only in the memory of the page. The rule for data forbids the browser storage, and a new read costs about one US cent. (Changed: "An open form stays over a reload, in the browser history" keeps it.)
 
 ## 2026-12-07: Check marks of a recipe only in the browser (core, rezepte)
 
