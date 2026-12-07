@@ -1,0 +1,166 @@
+import { expect, type Page } from "@playwright/test";
+import {
+  dataFileText,
+  listApps,
+  readDataFile,
+  releaseUrl,
+  test,
+  withDataFolder,
+  writeDataFile,
+} from "./helpers.ts";
+
+const app = listApps().find((candidate) => candidate.name === "rezepte");
+if (!app) throw new Error("App rezepte is missing.");
+const version = app.version;
+const FILE = "rezepte/rezepte.json";
+
+type SavedFile = {
+  app: string;
+  schemaVersion: number;
+  savedWith: string;
+  data: {
+    recipes: {
+      title: string;
+      notes: string;
+      labels: string[];
+      ingredients: unknown[];
+    }[];
+  };
+};
+
+const SOUP = {
+  id: "a1",
+  title: "Linsensuppe",
+  servings: 4,
+  minutes: 45,
+  labels: ["vegan"],
+  ingredients: [{ id: "i1", amount: 200, unit: "g", name: "rote Linsen" }],
+  steps: [{ id: "s1", text: "Linsen kochen." }],
+  notes: "",
+};
+
+async function savedFile(page: Page): Promise<SavedFile> {
+  await expect(page.getByRole("status")).toHaveText("Gespeichert");
+  return JSON.parse((await readDataFile(page, FILE)) ?? "") as SavedFile;
+}
+
+/** Opens the app. If `fileText` is set, the data folder has this file first. */
+async function openWithFolder(page: Page, fileText?: string) {
+  await withDataFolder(page);
+  await page.goto(releaseUrl("rezepte.html"));
+  if (fileText !== undefined) await writeDataFile(page, FILE, fileText);
+  await page.getByRole("button", { name: "Ordner wählen …" }).click();
+}
+
+function overflow(page: Page) {
+  return page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+}
+
+test.describe("rezepte in Chrome and Edge", () => {
+  test("adds a recipe, writes a note, filters by label and keeps all after a reload", async ({
+    page,
+    pageErrors,
+  }) => {
+    await openWithFolder(page, dataFileText("rezepte", 1, { recipes: [SOUP] }));
+
+    await page.getByRole("button", { name: "Neues Rezept" }).click();
+    await page.getByLabel("Name").fill("Pfannkuchen");
+    await page.getByLabel("Portionen").fill("2");
+    await page.getByLabel("Neues Label").fill("süß");
+    await page.getByLabel("Neues Label").press("Enter");
+    await page.getByLabel("Zutaten").fill("250 ml Milch\n2 Eier\n1 Prise Salz");
+    await page.getByLabel("Schritt 1", { exact: true }).fill("Verrühren.");
+    await page.getByLabel("Schritt 1", { exact: true }).press("Enter");
+    await expect(page.getByLabel("Schritt 2", { exact: true })).toBeFocused();
+    await page.keyboard.type("Ausbacken.");
+    await page.getByRole("button", { name: "Speichern" }).click();
+
+    await expect(page.getByRole("heading", { level: 2, name: "Pfannkuchen" })).toBeFocused();
+    await expect(page.getByText("250 ml")).toBeVisible();
+    await page.getByLabel("Notizen").fill("Dünn ausbacken.");
+
+    const saved = await savedFile(page);
+    expect(saved).toMatchObject({ app: "rezepte", schemaVersion: 1, savedWith: version });
+    expect(saved.data.recipes[1]).toMatchObject({
+      title: "Pfannkuchen",
+      labels: ["süß"],
+      notes: "Dünn ausbacken.",
+    });
+    expect(saved.data.recipes[1]?.ingredients).toHaveLength(3);
+
+    // The reload keeps the open recipe. The back button shows the list.
+    await page.reload();
+    await expect(page.getByLabel("Notizen")).toHaveValue("Dünn ausbacken.");
+    await page.goBack();
+    const filter = page.getByRole("group", { name: "Nach Labels filtern" });
+    await filter.getByRole("button", { name: "vegan" }).click();
+    await expect(
+      page.getByRole("list", { name: "Gefundene Rezepte" }).getByRole("button"),
+    ).toHaveText([/Linsensuppe/]);
+    expect(pageErrors).toEqual([]);
+  });
+
+  test("changes a recipe in its form", async ({ page, pageErrors }) => {
+    await openWithFolder(page, dataFileText("rezepte", 1, { recipes: [SOUP] }));
+
+    await page.getByRole("button", { name: "Linsensuppe" }).click();
+    await page.getByRole("button", { name: "Bearbeiten" }).click();
+    await expect(page.getByLabel("Name")).toBeFocused();
+    await page.getByLabel("Name").fill("Rote Linsensuppe");
+    await page.getByRole("button", { name: "Speichern" }).click();
+
+    await expect(page.getByRole("heading", { level: 2, name: "Rote Linsensuppe" })).toBeVisible();
+    const saved = await savedFile(page);
+    expect(saved.data.recipes.map((recipe) => recipe.title)).toEqual(["Rote Linsensuppe"]);
+    expect(pageErrors).toEqual([]);
+  });
+});
+
+test.describe("rezepte on a phone", () => {
+  test.use({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true });
+
+  test("shows a recipe with long words without a wide page", async ({ page, pageErrors }) => {
+    const long = { ...SOUP, title: "Riesen" + "suppe".repeat(20), labels: ["x".repeat(60)] };
+    await openWithFolder(page, dataFileText("rezepte", 1, { recipes: [long] }));
+
+    await expect(page.getByRole("button", { name: "Neues Rezept" })).toBeVisible();
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+
+    await page.getByRole("button", { name: long.title }).tap();
+    await expect(page.getByRole("heading", { level: 2, name: long.title })).toBeVisible();
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+
+    await page.getByRole("button", { name: "Bearbeiten" }).tap();
+    await expect(page.getByLabel("Name")).toBeVisible();
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+    expect(pageErrors).toEqual([]);
+  });
+
+  test("checks off an ingredient with a tap on its text and keeps it after a reload", async ({
+    page,
+    pageErrors,
+  }) => {
+    await openWithFolder(page, dataFileText("rezepte", 1, { recipes: [SOUP] }));
+    await page.getByRole("button", { name: "Linsensuppe" }).tap();
+
+    // The first check must not move the rows: the row of the progress is always there.
+    const row = page.getByText("Linsen kochen.");
+    const before = await row.boundingBox();
+    await page.getByText("rote Linsen").tap();
+
+    await expect(page.getByRole("checkbox", { name: "200 g rote Linsen" })).toBeChecked();
+    expect((await row.boundingBox())?.y).toBe(before?.y);
+    await expect(page.getByText("1 von 2 abgehakt")).toBeVisible();
+    // Only the browser keeps the check. The store waits 500 ms before a save: wait longer.
+    await page.waitForTimeout(800);
+    await expect(page.getByRole("status")).toHaveText("Gespeichert");
+    expect(await readDataFile(page, FILE)).toBe(dataFileText("rezepte", 1, { recipes: [SOUP] }));
+    await page.reload();
+    await expect(page.getByRole("checkbox", { name: "200 g rote Linsen" })).toBeChecked();
+    await page.getByRole("button", { name: "Zurücksetzen" }).tap();
+    await expect(page.getByRole("checkbox", { name: "200 g rote Linsen" })).not.toBeChecked();
+    expect(pageErrors).toEqual([]);
+  });
+});
