@@ -23,7 +23,7 @@ export {
   type AiImage,
   type ImageCheck,
 } from "./images.ts";
-export { addUsage, formatUsage, type AiUsage } from "./pricing.ts";
+export { addUsage, aiUsageSchema, formatUsage, type AiUsage } from "./pricing.ts";
 export {
   activeAccess,
   AI_PROVIDER_LABELS,

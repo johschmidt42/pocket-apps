@@ -20,6 +20,8 @@ export type RecipeEditorProps = {
   knownLabels: readonly string[];
   onSave: (draft: RecipeDraft) => void;
   onCancel: () => void;
+  /** Gets the whole form after each change, for example to keep it over a reload. */
+  onChange: (draft: RecipeDraft) => void;
   /** Optional, below the heading: for example the notice of a recipe that the AI read. */
   notice?: ReactNode;
 };
@@ -35,12 +37,15 @@ export function RecipeEditor({
   knownLabels,
   onSave,
   onCancel,
+  onChange,
   notice = null,
 }: RecipeEditorProps) {
   const [draft, setDraft] = useState(initial);
 
   function change(changes: Partial<RecipeDraft>) {
-    setDraft((current) => ({ ...current, ...changes }));
+    const next = { ...draft, ...changes };
+    setDraft(next);
+    onChange(next);
   }
 
   return (

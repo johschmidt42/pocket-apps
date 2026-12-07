@@ -77,7 +77,8 @@ packages/core/             Shared code:
   src/use-width.ts         useWidth(ref): the width of an element in pixels. 0 in jsdom.
   src/use-fullscreen.ts    useFullscreen(): the full screen for an app that shows a picture.
   src/webgl.ts             supportsWebGL2(): true if the browser can draw with WebGL 2.
-  src/sub-page.ts          useSubPage(): one sub-page of the app in the browser history.
+  src/sub-page.ts          useSubPage(): one sub-page of the app in the browser history, with optional
+                           data (for example an open form that stays over a reload).
   src/testing.ts           testAppInfo() for unit tests.
 packages/ui/               UI components (vendor code) and the Tailwind theme (globals.css).
   src/charts.ts            The Recharts parts for apps (own code, not vendor code).

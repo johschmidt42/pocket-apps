@@ -530,3 +530,93 @@ describe("RecipeBookView: labels in the form", () => {
     expect(screen.getByRole("heading", { name: "Neues Rezept" })).toBeInTheDocument();
   });
 });
+
+describe("RecipeBookView: the open form over a reload", () => {
+  /** A reload: a new page with the same browser history. */
+  async function reload(unmount: () => void) {
+    unmount();
+    return openBook();
+  }
+
+  it("keeps a new recipe that the user started", async () => {
+    const first = await openBook();
+    await first.user.click(screen.getByRole("button", { name: "Neues Rezept" }));
+    await first.user.type(screen.getByLabelText("Name"), "Brot");
+    await first.user.type(screen.getByLabelText("Zutaten"), "500 g Mehl");
+    await first.user.type(screen.getByLabelText("Schritt 1"), "Kneten.");
+
+    const { folder, user } = await reload(first.unmount);
+
+    expect(screen.getByRole("heading", { name: "Neues Rezept" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Name")).toHaveValue("Brot");
+    expect(screen.getByLabelText("Zutaten")).toHaveValue("500 g Mehl");
+    expect(screen.getByLabelText("Schritt 1")).toHaveValue("Kneten.");
+    // Nothing is in the data file before "Speichern".
+    expect(folder.files.get(FILE)?.text).not.toContain("Brot");
+
+    await user.click(screen.getByRole("button", { name: "Speichern" }));
+    expect(screen.getByRole("heading", { level: 2, name: "Brot" })).toBeInTheDocument();
+  });
+
+  it("keeps the changes of a recipe in its form, and a cancel shows the recipe as before", async () => {
+    const first = await openBook();
+    await first.user.click(screen.getByRole("button", { name: "Linsensuppe" }));
+    await first.user.click(screen.getByRole("button", { name: "Bearbeiten" }));
+    await first.user.type(screen.getByLabelText("Name"), " scharf");
+
+    const second = await reload(first.unmount);
+
+    expect(screen.getByRole("heading", { name: "Rezept bearbeiten" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Name")).toHaveValue("Linsensuppe scharf");
+
+    await second.user.click(screen.getByRole("button", { name: "Abbrechen" }));
+    expect(screen.getByRole("heading", { level: 2, name: "Linsensuppe" })).toHaveFocus();
+
+    // The form is closed: a reload shows the recipe.
+    await reload(second.unmount);
+    expect(screen.getByRole("heading", { level: 2, name: "Linsensuppe" })).toBeInTheDocument();
+  });
+
+  it("keeps the form after back and forward", async () => {
+    const { user } = await openBook();
+    await user.click(screen.getByRole("button", { name: "Neues Rezept" }));
+    await user.type(screen.getByLabelText("Name"), "Tee");
+    // The history gets the form at most every 300 ms.
+    await new Promise((resolve) => setTimeout(resolve, 400));
+
+    act(() => {
+      window.history.back();
+    });
+    await screen.findByRole("heading", { name: "Alle Rezepte" });
+    act(() => {
+      window.history.forward();
+    });
+
+    expect(await screen.findByLabelText("Name")).toHaveValue("Tee");
+  });
+
+  it("shows no cancelled form after a cancel and forward", async () => {
+    const { user } = await openBook();
+    await user.click(screen.getByRole("button", { name: "Neues Rezept" }));
+    await user.type(screen.getByLabelText("Name"), "Tee");
+    await user.click(screen.getByRole("button", { name: "Abbrechen" }));
+    await screen.findByRole("heading", { name: "Alle Rezepte" });
+
+    act(() => {
+      window.history.forward();
+    });
+
+    expect(await screen.findByLabelText("Name")).toHaveValue("");
+  });
+
+  it("starts a new recipe empty after a form that the user left", async () => {
+    const { user } = await openBook();
+    await user.click(screen.getByRole("button", { name: "Neues Rezept" }));
+    await user.type(screen.getByLabelText("Name"), "Tee");
+    await user.click(screen.getByRole("button", { name: "Abbrechen" }));
+
+    await user.click(await screen.findByRole("button", { name: "Neues Rezept" }));
+
+    expect(screen.getByLabelText("Name")).toHaveValue("");
+  });
+});

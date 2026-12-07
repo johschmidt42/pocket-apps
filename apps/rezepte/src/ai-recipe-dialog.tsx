@@ -3,7 +3,6 @@ import {
   aiMessage,
   AiReadForm,
   type AiProvider,
-  type AiUsage,
   type AiUserMessage,
   type AskAi,
 } from "@pocket-apps/core/ai";
@@ -15,11 +14,7 @@ import {
   DialogTitle,
 } from "@pocket-apps/ui/components/dialog";
 import { aiAnswerSchema, buildInstructions, draftFromAnswer } from "./recipe-ai.ts";
-import type { RecipeDraft } from "./recipe-draft.ts";
-import { newId } from "./recipes.ts";
-
-/** What the AI read: the form of the new recipe, and the cost of the request. */
-export type AiRead = { id: string; draft: RecipeDraft; usage: AiUsage };
+import type { OpenForm } from "./open-form.ts";
 
 export type AiRecipeDialogProps = {
   open: boolean;
@@ -27,7 +22,8 @@ export type AiRecipeDialogProps = {
   knownLabels: readonly string[];
   /** Only for tests: a fake for the requests to the AI. */
   ask?: AskAi | undefined;
-  onRead: (read: AiRead) => void;
+  /** Gets the form of the new recipe that the AI read, with the cost of the request. */
+  onRead: (form: OpenForm) => void;
   onClose: () => void;
 };
 
@@ -87,7 +83,7 @@ function ReadForm({
   knownLabels: readonly string[];
   ask: AskAi;
   provider: AiProvider;
-  onRead: (read: AiRead) => void;
+  onRead: (form: OpenForm) => void;
 }) {
   async function read(message: AiUserMessage, signal: AbortSignal): Promise<string | null> {
     const result = await ask({
@@ -104,7 +100,7 @@ function ReadForm({
     }
     const draft = draftFromAnswer(answer.recipe, knownLabels);
     if (draft.title === "") return "Die KI hat keinen Namen für das Rezept gefunden.";
-    onRead({ id: newId(), draft, usage: result.usage });
+    onRead({ draft, aiUsage: result.usage });
     return null;
   }
 

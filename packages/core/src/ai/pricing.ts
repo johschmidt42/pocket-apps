@@ -1,13 +1,17 @@
+import { z } from "zod";
+
 /**
  * The tokens of a request and the cost in US dollars (`null` without a known price).
  * `inputTokens` counts all input, also the part from the cache. `cachedTokens` is that part.
  */
-export type AiUsage = {
-  inputTokens: number;
-  cachedTokens: number;
-  outputTokens: number;
-  costUsd: number | null;
-};
+export const aiUsageSchema = z.object({
+  inputTokens: z.number(),
+  cachedTokens: z.number(),
+  outputTokens: z.number(),
+  costUsd: z.number().nullable(),
+});
+
+export type AiUsage = z.infer<typeof aiUsageSchema>;
 
 /** The input tokens of a Claude request, in the three groups that have different prices. */
 export type ClaudeTokens = { input: number; cacheWrite: number; cacheRead: number; output: number };
