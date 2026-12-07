@@ -651,8 +651,10 @@ export const SOUNDS = {
   // The cry of rage at a new phase is a variation of the roar: faster, so higher and angrier.
   bossRage: roarAt(1.12, 1.6), // -24
   // A call in a phase is no cry (the user's rule): the big caterpillar drums on its twig, the queen chirps.
-  caterpillarDrum: takes("caterpillarDrum", [0.51, 0.52, 0.49], 1.2), // -30
-  queenCommand: takes("queenCommand", [0.48, 0.55, 0.47], 1), // -30
+  // Chosen by measure (the user left it to the agent): take 3 is a steady roll of 9 knocks, 0.1 s apart; take 1 of the
+  // command has its clicks and its chirp, with few deep tones (no growl).
+  caterpillarDrum: oneTake("caterpillarDrum-3", 0.49, 1.2), // -30
+  queenCommand: oneTake("queenCommand-1", 0.48, 1), // -30
   bossHit: takes("bossHit", [0.8, 1.06], 0.4), // -33
   guardHit: {
     a: recording("armorHit-2", 0.27, 0.3),

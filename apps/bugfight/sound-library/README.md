@@ -489,13 +489,15 @@ literature). The gnats have almost no tone: the take with the clearest whine. Th
 
 A boss cries out only at its entrance and at a new phase (the user's rule). Its call in a phase is no cry: the big
 caterpillar drums its jaws on its twig, as real caterpillars send signals, and the ant queen chirps a command. Before,
-the call was the roar 1.25 times as fast (`bossCall-*` is an older try that did not fit the boss). All takes are
-candidates in the sound lab: the user chooses.
+the call was the roar 1.25 times as fast (`bossCall-*` is an older try that did not fit the boss). The user left the
+choice to the agent, which cannot listen: it measured the takes. `caterpillarDrum-3` is a steady roll (9 knocks,
+0.100 ± 0.011 s apart, 1.36 s); take 1 is uneven, take 2 has only 3 knocks. `queenCommand-1` has clicks and a chirp
+(4 onsets) and few deep tones (8 % under 300 Hz); take 2 has more deep tones, take 3 is one hiss without clicks.
 
-| Files               | Seconds | Style | Game        | Prompt                                                                                                                                                     |
-| ------------------- | ------- | ----- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `caterpillarDrum-*` | 1.4     | play  | all, A to C | A big caterpillar drums its hard jaws on a wooden twig to call its young, a fast rhythmic series of dry wooden knocks and scrapes, organic, no voice       |
-| `queenCommand-*`    | 0.9     | play  | all, A to C | An ant queen gives a sharp order to her soldiers, a short raspy stridulating chirp with two quick clicks of her mandibles, insect sound, no roar, no growl |
+| Files               | Seconds | Style | Game                | Prompt                                                                                                                                                     |
+| ------------------- | ------- | ----- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `caterpillarDrum-*` | 1.4     | play  | `caterpillarDrum-3` | A big caterpillar drums its hard jaws on a wooden twig to call its young, a fast rhythmic series of dry wooden knocks and scrapes, organic, no voice       |
+| `queenCommand-*`    | 0.9     | play  | `queenCommand-1`    | An ant queen gives a sharp order to her soldiers, a short raspy stridulating chirp with two quick clicks of her mandibles, insect sound, no roar, no growl |
 
 ## The wingbeat of the insects (2026-12-03)
 
