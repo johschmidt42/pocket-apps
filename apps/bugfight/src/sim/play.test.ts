@@ -357,7 +357,7 @@ test.each(["lens", "seeds", "dandelion", "spray"] satisfies WeaponName[])(
   },
 );
 
-// In 10 games of each weapon, the bot won all, in 15 to 29 seconds, and lost 0 to 4 spots.
+// In 10 games of each weapon, the bot won all, in 16 to 35 seconds, and lost 0 to 2 spots.
 test.each(WEAPON_SEEDS)(
   "the bot wins against the kamikaze ants with $weapon (seed $seed): it lives through their bursts",
   ({ weapon, seed }) => {

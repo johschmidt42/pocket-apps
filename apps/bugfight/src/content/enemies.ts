@@ -243,7 +243,8 @@ export const KAMIKAZE = {
   hitPoints: 16,
   /** The first dive comes after this time, then one each `attackEverySeconds`. */
   firstAttackSeconds: 1.5,
-  attackEverySeconds: 1.5,
+  /** The user found the dives one after the other too fast at 1.5 seconds. */
+  attackEverySeconds: 2.2,
   /** At most this many swell or dive at the same time. */
   mostAttacking: 2,
   /** It swells and blinks for this time, then it dives. */
@@ -254,8 +255,8 @@ export const KAMIKAZE = {
   diveSeconds: 4,
   /** It bursts when it is this near to Seven. */
   burstDistance: 95,
-  /** Its ring: this many drops, at this speed. */
-  ring: { drops: 10, speed: 230, radius: 8 },
+  /** Its ring: this many drops, at this speed. (The user found 10 drops too many.) */
+  ring: { drops: 7, speed: 230, radius: 8 },
 };
 
 export const LEAFCUTTER = {
