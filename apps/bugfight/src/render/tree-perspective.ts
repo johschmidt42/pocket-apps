@@ -1,7 +1,8 @@
 import type { Color } from "three";
 import { CanvasTexture, type Material, type Mesh, SRGBColorSpace, Vector2 } from "three";
 import { FIELD } from "../sim/field.ts";
-import { HAZE_GLSL, SCENE_SCALE } from "./background.ts";
+import { SCENE_SCALE } from "./background.ts";
+import { HAZE_OF } from "./glsl.ts";
 import { context2d } from "./paint-canvas.ts";
 import { LAYER } from "./stage.ts";
 
@@ -98,7 +99,7 @@ export function withPerspective<M extends Material>(material: M, haze: Color, fo
         uniform float uFootFade;
         varying float vLift;
         varying vec2 vSceneUv;
-        ${HAZE_GLSL}`,
+        ${HAZE_OF}`,
       )
       .replace(
         "#include <dithering_fragment>",

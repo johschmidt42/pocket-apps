@@ -8,14 +8,16 @@ import { ACTION_FONT } from "./action-font.ts";
 import { ScreenFrame } from "./screen-frame.tsx";
 import { useTexts } from "./texts.ts";
 import { useUiSound } from "./ui-sound.ts";
+import { DARK_WOOD, LIGHT_WOOD, NAILS } from "./wood-style.ts";
 
 /** The look of a line of text on the screen. */
 const LINE = "font-bold [text-shadow:0_2px_8px_rgb(0_0_0/0.8)]";
 
 /**
- * The workshop of the mechanic (see CAMPAIGN.md): a plain menu for now (a painted picture comes later). The mechanic
- * greets Seven, the screen shows his pollen and her upgrades, each with its price. Until the player bought one, a hint
- * asks for it; with too few pollen for each of them, the hint says so. "Continue" goes back to the map.
+ * The workshop of the mechanic (see CAMPAIGN.md): a menu over the scene at her shop, with a board of dark wood for each
+ * upgrade, as the other menus (`wood-style.ts`). The mechanic greets Seven, the screen shows his pollen and her
+ * upgrades, each with its price. Until the player bought one, a hint asks for it; with too few pollen for each of them,
+ * the hint says so. "Continue" goes back to the map.
  */
 export function WorkshopScreen({
   offers,
@@ -45,7 +47,11 @@ export function WorkshopScreen({
           return (
             <li
               key={name}
-              className="flex w-[24cqw] flex-col items-center gap-[0.6cqw] rounded-[1cqw] bg-[rgb(8_14_10/0.72)] p-[1.2cqw]"
+              className={cn(
+                DARK_WOOD,
+                NAILS,
+                "flex w-[24cqw] flex-col items-center gap-[0.6cqw] rounded-[1cqw] border-[0.22cqw] p-[1.4cqw]",
+              )}
             >
               <h3
                 className={cn(
@@ -68,7 +74,12 @@ export function WorkshopScreen({
                     play("capsule");
                     onBuy(name);
                   }}
-                  className="h-auto px-[1.4cqw] py-[0.5cqw] text-[1.4cqw]"
+                  variant="secondary"
+                  className={cn(
+                    LIGHT_WOOD,
+                    // A board has only slightly round corners.
+                    "h-auto rounded-[0.5cqw] border-[0.22cqw] px-[1.4cqw] py-[0.5cqw] text-[1.4cqw] font-bold text-[#1a0508] hover:brightness-110",
+                  )}
                 >
                   {texts.buyUpgrade} · {texts.upgradePrice(price)}
                 </Button>
