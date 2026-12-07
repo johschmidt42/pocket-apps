@@ -35,22 +35,25 @@ function grain(x: number): ReactNode {
   return <circle cx={x} cy="20" r="5" fill="#ffd83a" stroke="#7a4a00" strokeWidth="1.4" />;
 }
 
-/** The soap bubble of a drop: a light circle with a shine, as the drops float in the game. */
+/**
+ * The soap bubble of a drop: a light circle with a shine, as the drops float in the game. As large as a grain of
+ * pollen: three bigger bubbles touched each other and the edges of their button (the user saw it).
+ */
 function bubble(x: number): ReactNode {
   return (
     <g>
       <circle
         cx={x}
         cy="19"
-        r="6.5"
+        r="5"
         fill="rgb(190 240 255 / 0.35)"
         stroke="#bff3ff"
-        strokeWidth="1.6"
+        strokeWidth="1.4"
       />
       <path
-        d={`M${String(x - 3.6)} 16.5 A4 4 0 0 1 ${String(x - 0.5)} 14`}
+        d={`M${String(x - 2.8)} 17.6 A3 3 0 0 1 ${String(x - 0.4)} 15.6`}
         stroke="#ffffff"
-        strokeWidth="1.4"
+        strokeWidth="1.2"
         strokeLinecap="round"
         fill="none"
       />

@@ -225,6 +225,9 @@ export const DRUM: Part = {
   // The round side of the drum looks up, to the camera.
   shapeTurn: [Math.PI / 2, 0, 0],
   color: GUNMETAL,
+  // A weak glint: on the turning stand of the setup screen, the flat face of the drum flashed as a white disc (the
+  // user saw it).
+  shine: 0.1,
   parts: [
     ...Array.from({ length: STONES }, (_, index): Part => {
       const outer = index < OUTER_STONES;
