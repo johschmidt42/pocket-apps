@@ -3,7 +3,7 @@ import { Input } from "@pocket-apps/ui/components/input";
 import { Label } from "@pocket-apps/ui/components/label";
 import { Textarea } from "@pocket-apps/ui/components/textarea";
 import { Check } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { LabelChooser } from "./label-chooser.tsx";
 import { SmallNumber } from "./small-number.tsx";
 import { StepsEditor } from "./steps-editor.tsx";
@@ -20,6 +20,8 @@ export type RecipeEditorProps = {
   knownLabels: readonly string[];
   onSave: (draft: RecipeDraft) => void;
   onCancel: () => void;
+  /** Optional, below the heading: for example the notice of a recipe that the AI read. */
+  notice?: ReactNode;
 };
 
 /**
@@ -33,6 +35,7 @@ export function RecipeEditor({
   knownLabels,
   onSave,
   onCancel,
+  notice = null,
 }: RecipeEditorProps) {
   const [draft, setDraft] = useState(initial);
 
@@ -52,6 +55,7 @@ export function RecipeEditor({
       <h2 id="editor-heading" className="font-serif text-2xl font-bold">
         {heading}
       </h2>
+      {notice}
 
       <div className="flex flex-col gap-2">
         <Label htmlFor={titleInputId}>Name</Label>

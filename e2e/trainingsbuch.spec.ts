@@ -1,5 +1,5 @@
-import { expect, type Page } from "@playwright/test";
-import { readDataFile, releaseUrl, test, withDataFolder } from "./helpers.ts";
+import { expect } from "@playwright/test";
+import { fakeClaude, readDataFile, releaseUrl, setUpAi, test, withDataFolder } from "./helpers.ts";
 
 /** The date of today as "YYYY-MM-DD", in local time like the app. */
 function todayText(): string {
@@ -9,61 +9,6 @@ function todayText(): string {
     String(now.getMonth() + 1).padStart(2, "0"),
     String(now.getDate()).padStart(2, "0"),
   ].join("-");
-}
-
-/**
- * The tests have no internet. Fake answers stand for the Claude API: the model list and one
- * answer for each request. Returns the bodies of the requests.
- */
-async function fakeClaude(page: Page, answer: unknown): Promise<string[]> {
-  const cors = { "access-control-allow-origin": "*" };
-  await page.route("https://api.anthropic.com/v1/models**", (route) =>
-    route.fulfill({
-      json: {
-        data: [
-          {
-            type: "model",
-            id: "claude-opus-5-5",
-            display_name: "Claude Opus 5.5",
-            created_at: "2026-10-01T00:00:00Z",
-          },
-        ],
-        has_more: false,
-      },
-      headers: cors,
-    }),
-  );
-  const requests: string[] = [];
-  await page.route("https://api.anthropic.com/v1/messages**", (route) => {
-    requests.push(route.request().postData() ?? "");
-    return route.fulfill({
-      json: {
-        id: "msg_1",
-        type: "message",
-        role: "assistant",
-        model: "claude-opus-5-5",
-        content: [{ type: "text", text: JSON.stringify(answer) }],
-        stop_reason: "end_turn",
-        stop_sequence: null,
-        usage: { input_tokens: 3000, output_tokens: 120 },
-      },
-      headers: cors,
-    });
-  });
-  return requests;
-}
-
-/** Sets up the AI with a fake key: the dialog "Mit KI eintragen" asks for it first. */
-async function setUpAi(page: Page) {
-  const entry = page.getByRole("dialog", { name: "Mit KI eintragen" });
-  await entry.getByRole("button", { name: "KI einrichten" }).click();
-  const setup = page.getByRole("dialog", { name: "KI einrichten" });
-  await setup.getByLabel("API-Key").fill("sk-ant-e2e");
-  await setup.getByRole("button", { name: "Verbindung prüfen" }).click();
-  await expect(setup.getByText(/Der Key funktioniert/)).toBeVisible();
-  await setup.getByRole("button", { name: "Speichern" }).click();
-  await expect(setup).toBeHidden();
-  return entry;
 }
 
 test.describe("trainingsbuch in Chrome and Edge", () => {
@@ -226,7 +171,7 @@ test.describe("trainingsbuch in Chrome and Edge", () => {
 
     // Without a key, the dialog first asks for the AI setup.
     await page.getByRole("button", { name: "Mit KI eintragen" }).click();
-    const entry = await setUpAi(page);
+    const entry = await setUpAi(page, "Mit KI eintragen");
 
     await entry.getByLabel("Was hast du trainiert?").fill("Fran 6:42 Rx, Pull-ups in 3 Sätzen");
     await entry.getByRole("button", { name: "Senden" }).click();
@@ -272,7 +217,7 @@ test.describe("trainingsbuch on a phone", () => {
     await page.goto(releaseUrl("trainingsbuch.html"));
     await page.getByRole("button", { name: "Ordner wählen …" }).click();
     await page.getByRole("button", { name: "Mit KI eintragen" }).click();
-    const entry = await setUpAi(page);
+    const entry = await setUpAi(page, "Mit KI eintragen");
 
     // A camera photo: 4000 × 3000 pixels and larger than the limit of 3.75 MiB.
     const photo = await page.evaluate(async () => {

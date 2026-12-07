@@ -1,4 +1,4 @@
-import { test as base, type Page } from "@playwright/test";
+import { expect, test as base, type Locator, type Page } from "@playwright/test";
 import { listApps, type AppInfo } from "../packages/vite-config/index.js";
 
 export { listApps, type AppInfo };
@@ -118,4 +118,62 @@ export function dataFileText(app: string, schemaVersion: number, data: unknown):
     savedAt: "2026-11-09T12:00:00.000Z",
     data,
   });
+}
+
+/**
+ * The tests have no internet. Fake answers stand for the Claude API: the model list (one model,
+ * `model`) and `answer` as the JSON text of each message. Returns the bodies of the requests.
+ * The usage of each answer: 3,000 input tokens and 120 output tokens.
+ */
+export async function fakeClaude(
+  page: Page,
+  answer: unknown,
+  model = "claude-opus-5-5",
+): Promise<string[]> {
+  const cors = { "access-control-allow-origin": "*" };
+  await page.route("https://api.anthropic.com/v1/models**", (route) =>
+    route.fulfill({
+      json: {
+        data: [
+          { type: "model", id: model, display_name: model, created_at: "2026-10-01T00:00:00Z" },
+        ],
+        has_more: false,
+      },
+      headers: cors,
+    }),
+  );
+  const requests: string[] = [];
+  await page.route("https://api.anthropic.com/v1/messages**", (route) => {
+    requests.push(route.request().postData() ?? "");
+    return route.fulfill({
+      json: {
+        id: "msg_1",
+        type: "message",
+        role: "assistant",
+        model,
+        content: [{ type: "text", text: JSON.stringify(answer) }],
+        stop_reason: "end_turn",
+        stop_sequence: null,
+        usage: { input_tokens: 3000, output_tokens: 120 },
+      },
+      headers: cors,
+    });
+  });
+  return requests;
+}
+
+/**
+ * Sets up the AI with the fake key "sk-ant-e2e" from the open dialog `dialogName` of an AI feature:
+ * without a key, it shows "KI einrichten" first. Use it after `fakeClaude()`. Returns the dialog.
+ */
+export async function setUpAi(page: Page, dialogName: string): Promise<Locator> {
+  const dialog = page.getByRole("dialog", { name: dialogName });
+  await dialog.getByRole("button", { name: "KI einrichten" }).click();
+  const setup = page.getByRole("dialog", { name: "KI einrichten" });
+  await setup.getByLabel("API-Key").fill("sk-ant-e2e");
+  await setup.getByRole("button", { name: "Verbindung prüfen" }).click();
+  await expect(setup.getByText(/Der Key funktioniert/)).toBeVisible();
+  await setup.getByRole("button", { name: "Speichern" }).click();
+  await expect(setup).toBeHidden();
+  return dialog;
 }

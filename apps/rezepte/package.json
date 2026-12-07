@@ -1,14 +1,15 @@
 {
   "name": "rezepte",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Deine Rezepte mit Zutaten, Schritten und Notizen. Labels helfen beim Filtern.",
+  "description": "Deine Rezepte mit Zutaten, Schritten und Notizen. Labels helfen beim Filtern. Auf Wunsch liest die KI ein Rezept aus Text oder Foto.",
   "pocketApp": {
     "title": "Rezepte",
     "emoji": "🍲",
     "stateful": true,
-    "network": false
+    "network": true,
+    "ai": true
   },
   "scripts": {
     "dev": "vite",

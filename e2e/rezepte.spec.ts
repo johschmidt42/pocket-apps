@@ -1,9 +1,11 @@
 import { expect, type Page } from "@playwright/test";
 import {
   dataFileText,
+  fakeClaude,
   listApps,
   readDataFile,
   releaseUrl,
+  setUpAi,
   test,
   withDataFolder,
   writeDataFile,
@@ -114,6 +116,58 @@ test.describe("rezepte in Chrome and Edge", () => {
     await expect(page.getByRole("heading", { level: 2, name: "Rote Linsensuppe" })).toBeVisible();
     const saved = await savedFile(page);
     expect(saved.data.recipes.map((recipe) => recipe.title)).toEqual(["Rote Linsensuppe"]);
+    expect(pageErrors).toEqual([]);
+  });
+});
+
+test.describe("rezepte with the AI", () => {
+  test("reads a recipe from a text, and saves it after the user checks it", async ({
+    page,
+    pageErrors,
+  }) => {
+    const requests = await fakeClaude(
+      page,
+      {
+        status: "recipe",
+        message: null,
+        recipe: {
+          title: "Pfannkuchen",
+          servings: 2,
+          minutes: 20,
+          labels: ["süß"],
+          ingredients: [
+            { amount: 250, unit: "ml", name: "Milch" },
+            { amount: 2, unit: null, name: "Eier" },
+          ],
+          steps: ["Alles verrühren.", "Dünn ausbacken."],
+          notes: null,
+        },
+      },
+      "claude-sonnet-5-5",
+    );
+    await openWithFolder(page);
+
+    // Without a key, the dialog first asks for the AI setup.
+    await page.getByRole("button", { name: "Rezept mit KI lesen" }).click();
+    const read = await setUpAi(page, "Rezept mit KI lesen");
+
+    await read.getByLabel("Text des Rezepts").fill("Pfannkuchen für 2: 1 cup Milch, 2 Eier");
+    await read.getByRole("button", { name: "Rezept lesen" }).click();
+
+    await expect(page.getByRole("heading", { level: 2, name: "Neues Rezept" })).toBeVisible();
+    await expect(page.getByText("Von der KI gelesen")).toBeVisible();
+    await expect(page.getByText("3.120 Token")).toBeVisible();
+    // As for a new recipe without the AI: the cursor is in the name.
+    await expect(page.getByLabel("Name")).toBeFocused();
+    await expect(page.getByLabel("Zutaten")).toHaveValue("250 ml Milch\n2 Eier");
+    expect(requests).toHaveLength(1);
+    expect(requests[0]).toContain("1 cup Milch");
+
+    await page.getByRole("button", { name: "Speichern" }).click();
+    await expect(page.getByRole("heading", { level: 2, name: "Pfannkuchen" })).toBeVisible();
+    const saved = await savedFile(page);
+    expect(saved.data.recipes[0]).toMatchObject({ title: "Pfannkuchen", labels: ["süß"] });
+    expect(await readDataFile(page, FILE)).not.toContain("sk-ant-e2e");
     expect(pageErrors).toEqual([]);
   });
 });

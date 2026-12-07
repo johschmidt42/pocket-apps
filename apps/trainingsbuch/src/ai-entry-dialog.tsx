@@ -1,12 +1,11 @@
 import {
   addUsage,
   AiDataNotice,
+  AiGate,
   aiMessage,
-  AiSetupNotice,
   AiUsageSummary,
   imageForAi,
   imageMessage,
-  useAi,
   type AiImage,
   type AiMessage,
   type AiProvider,
@@ -88,44 +87,16 @@ export function AiEntryDialog({ state, ask, onSave, onClose }: AiEntryDialogProp
           </DialogDescription>
         </DialogHeader>
         {/* A new conversation starts each time the dialog opens. */}
-        {state && <AiEntryContent focus={focus} ask={ask} onSave={onSave} />}
+        {state && (
+          <AiGate ask={ask} feature="trägt dein Ergebnis aus Text oder Foto ein">
+            {(ai) => (
+              <Conversation focus={focus} ask={ai.ask} provider={ai.provider} onSave={onSave} />
+            )}
+          </AiGate>
+        )}
       </DialogContent>
     </Dialog>
   );
-}
-
-function AiEntryContent({
-  focus,
-  ask,
-  onSave,
-}: {
-  focus: Workout | null;
-  ask: AskAi | undefined;
-  onSave: (entry: AiEntry) => void;
-}) {
-  const { state, reload } = useAi(ask);
-  switch (state.status) {
-    case "loading":
-      return (
-        <p role="status" className="text-sm text-muted-foreground">
-          Lädt die KI-Einstellungen …
-        </p>
-      );
-    case "not-set-up":
-      return (
-        <AiSetupNotice feature="trägt dein Ergebnis aus Text oder Foto ein" onClose={reload} />
-      );
-    case "error":
-      return (
-        <Alert variant="destructive">
-          <AlertDescription>{state.message}</AlertDescription>
-        </Alert>
-      );
-    case "ready":
-      return (
-        <Conversation focus={focus} ask={state.ask} provider={state.provider} onSave={onSave} />
-      );
-  }
 }
 
 /** One line of the chat. The messages that fix a draft are not in it. */

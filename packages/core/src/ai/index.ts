@@ -2,6 +2,7 @@
 // the dialog to set them up, and the requests to the provider.
 // An app uses `useAi()`: `ask()` sends a request and gives a parsed answer.
 export { AiDataNotice, type AiDataNoticeProps } from "./ai-data-notice.tsx";
+export { AiGate, type AiGateProps, type ReadyAi } from "./ai-gate.tsx";
 export { AiSettingsDialog, type AiSettingsDialogProps } from "./ai-settings-dialog.tsx";
 export { AiSetupNotice, type AiSetupNoticeProps } from "./ai-setup-notice.tsx";
 export { AiUsageSummary, type AiUsageSummaryProps } from "./ai-usage-summary.tsx";
