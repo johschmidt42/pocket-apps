@@ -820,6 +820,7 @@ describe("the campaign", () => {
       pollen: score,
       dropped: state().dropped,
       bonus: Math.round(score / 2),
+      part: null,
     });
     expect(game.info().hud.progress).toBe(1);
     expect(game.info().progress).toEqual({

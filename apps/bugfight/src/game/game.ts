@@ -14,6 +14,7 @@ import {
   progressBefore,
   LEVEL_IDS,
   type LevelId,
+  type PartId,
   shownLevel,
   wavesOfLevel,
   type CampaignLevel,
@@ -189,7 +190,13 @@ export type Mode = "campaign" | "free";
  * The pollen of a won level of the campaign: what Seven collected, the pollen that the enemies dropped, and the bonus
  * for no damage.
  */
-export type LevelResult = { pollen: number; dropped: number; bonus: number };
+export type LevelResult = {
+  pollen: number;
+  dropped: number;
+  bonus: number;
+  /** The part of the campaign that the player cleared in one journey (`?flow=journey`), or null after one level. */
+  part: PartId | null;
+};
 
 /** What the user interface shows. The object is new after each change. */
 export type GameInfo = {
@@ -713,6 +720,7 @@ export function createGame(
       pollen: journey.pollen + state.score,
       dropped: journey.dropped + state.dropped,
       bonus: bonusOf(state.score, hurt),
+      part: options.journey === true && journeyNext() === null ? partOf(level).id : null,
     };
     winLevel(level, state.score, hurt);
   };

@@ -30,7 +30,7 @@ it("after a won level of the campaign, shows its pollen, its bonus and the polle
     <EndScreen
       won
       score={40}
-      campaign={{ result: { pollen: 40, dropped: 52, bonus: 20 }, owned: 75, onMap }}
+      campaign={{ result: { pollen: 40, dropped: 52, bonus: 20, part: null }, owned: 75, onMap }}
       onAgain={onAgain}
       onQuit={vi.fn()}
     />,
@@ -56,13 +56,34 @@ it("shows no bonus after a level with damage", () => {
     <EndScreen
       won
       score={40}
-      campaign={{ result: { pollen: 40, dropped: 40, bonus: 0 }, owned: 40, onMap: vi.fn() }}
+      campaign={{
+        result: { pollen: 40, dropped: 40, bonus: 0, part: null },
+        owned: 40,
+        onMap: vi.fn(),
+      }}
       onAgain={vi.fn()}
       onQuit={vi.fn()}
     />,
   );
   expect(screen.getByText("Your pollen: 40")).toBeInTheDocument();
   expect(screen.queryByText(/No damage bonus/)).not.toBeInTheDocument();
+});
+
+it("names the part after the last level of a journey", () => {
+  render(
+    <EndScreen
+      won
+      score={90}
+      campaign={{
+        result: { pollen: 90, dropped: 120, bonus: 0, part: "tutorial" },
+        owned: 90,
+        onMap: vi.fn(),
+      }}
+      onAgain={vi.fn()}
+      onQuit={vi.fn()}
+    />,
+  );
+  expect(screen.getByRole("heading", { name: "Tutorial cleared!" })).toBeInTheDocument();
 });
 
 it("after a lost level of the campaign, starts it again or goes to the map", async () => {

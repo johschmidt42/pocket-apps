@@ -40,7 +40,12 @@ export function EndScreen({
   const texts = useTexts();
   if (campaign !== null && won) {
     return (
-      <ScreenFrame title={texts.levelWon} dim>
+      <ScreenFrame
+        title={
+          campaign.result?.part == null ? texts.levelWon : texts.partCleared[campaign.result.part]
+        }
+        dim
+      >
         <PollenJar
           pollen={score}
           dropped={campaign.result?.dropped ?? score}

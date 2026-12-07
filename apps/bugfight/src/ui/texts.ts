@@ -804,6 +804,8 @@ const ENGLISH = {
   campaignDone: "Tutorial complete! Chapter 1 comes soon.",
   /** The end of a won level of the campaign. */
   levelWon: "Level cleared!",
+  /** The title after the last level of a part in one journey. */
+  partCleared: { tutorial: "Tutorial cleared!" } satisfies Record<PartId, string>,
   noDamageBonus: (bonus: number) => `No damage bonus: +${String(bonus)}`,
   /** The button after a won level, and the button back to the map. */
   next: "Continue",
@@ -1571,6 +1573,7 @@ const GERMAN: Texts = {
   pollenOwned: (pollen) => `Deine Pollen: ${String(pollen)}`,
   campaignDone: "Tutorial geschafft! Kapitel 1 kommt bald.",
   levelWon: "Level geschafft!",
+  partCleared: { tutorial: "Tutorial geschafft!" },
   noDamageBonus: (bonus) => `Bonus ohne Schaden: +${String(bonus)}`,
   next: "Weiter",
   toMap: "Zur Karte",
