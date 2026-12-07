@@ -20,6 +20,7 @@ import {
   type Tunnel,
 } from "./antnest-shapes.ts";
 import type { NestForm } from "../content/scenes.ts";
+import { SURFACE_ART } from "./antnest-surface-painter.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import type { SceneLights } from "./lights.ts";
 import type { SceneArt } from "./scene-art.ts";
@@ -105,7 +106,21 @@ type NestLook = {
   hanging: number;
   /** The lights of the figures. */
   lights: SceneLights;
+  /**
+   * What lies in the middle of the large chamber besides some stones and seeds (null: nothing more, as in the free
+   * play): heaps of dug-out earth, roots across the floor, and small things in a mix (`scatter`). The user found the
+   * empty middle too uniform (2026-12-07).
+   */
+  middle: {
+    heaps: number;
+    roots: number;
+    /** Piles of small things: `piles` piles of `each` things of a kind. */
+    scatter: { thing: SmallThing; piles: number; each: number }[];
+  } | null;
 };
+
+/** The small things that can lie in the middle of the chamber. */
+type SmallThing = "grain" | "pupa" | "egg" | "larva" | "fungus" | "leafBit";
 
 function planOf(look: NestLook): NestPlan {
   return nestPlan(
@@ -1091,6 +1106,8 @@ function paintThings(random: () => number, look: NestLook): Painting {
     );
   }
 
+  if (look.middle !== null) paintMiddle(low, high, random, look.middle);
+
   // The shades are short and touch the things: they lie on the floor and do not float over it.
   low.context.globalCompositeOperation = "destination-over";
   drawMoved(low, shadeOf(low, SHADE, 512, 1.2), { x: 2, y: 3 }, 0.6);
@@ -1105,6 +1122,127 @@ function paintThings(random: () => number, look: NestLook): Painting {
     low.context.globalCompositeOperation = "source-over";
   }
   return { canvas: low.canvas, tile };
+}
+
+/**
+ * A piece of a leaf that a leafcutter ant cut and lost: a small green piece with straight cut edges and a lighter
+ * middle vein. Its green is dull, darker than the green leaves of the leafcutter ants that fall in the fight.
+ */
+function paintLeafBit(
+  context: CanvasRenderingContext2D,
+  random: () => number,
+  center: Point,
+  shift: number,
+): void {
+  const size = between(random, 10, 17);
+  const angle = random() * FULL;
+  const corners = Array.from({ length: 5 }, (_, index) =>
+    away(
+      center,
+      angle + (FULL * index) / 5 + between(random, -0.3, 0.3),
+      size * between(random, 0.6, 1),
+    ),
+  );
+  const tone = {
+    hue: between(random, 80, 100),
+    saturation: 26,
+    lightness: between(random, 24, 30),
+  };
+  fill(context, toneColor(tone, 0), () => {
+    corners.forEach((corner, index) => {
+      if (index === 0) context.moveTo(corner.x, corner.y + shift);
+      else context.lineTo(corner.x, corner.y + shift);
+    });
+    context.closePath();
+  });
+  stroke(context, toneColor(tone, 8, 0.6), 1, () => {
+    const from = corners[0] ?? center;
+    context.moveTo(from.x, from.y + shift);
+    context.lineTo(center.x, center.y + shift);
+  });
+}
+
+/** The painter of each small thing of the middle. */
+const SMALL_PAINTERS: Record<SmallThing, PaintSmall> = {
+  grain: paintGrain,
+  pupa: paintPupa,
+  egg: paintEgg,
+  larva: paintLarva,
+  fungus: paintFungusLump,
+  leafBit: paintLeafBit,
+};
+
+/**
+ * A heap of earth that the ants dug out of the nest: a low dome of crumbs of loam, lit at its top left, with a short
+ * shade at its bottom right and no hard edge.
+ */
+function paintHeap(sheet: Sheet, random: () => number, center: Point, radius: number): void {
+  const { context, tile } = sheet;
+  const tone = pick(random, SAND_TONES, LOAM);
+  type Crumb = { at: Point; size: number; lit: number };
+  const crumbs: Crumb[] = Array.from({ length: Math.round(radius * 9) }, () => {
+    const at = away(center, random() * FULL, radius * Math.sqrt(random()));
+    const facing = (center.x - at.x + (center.y - at.y)) / (radius * 1.4);
+    return { at, size: between(random, 1.2, 2.8), lit: facing + between(random, -0.4, 0.4) };
+  });
+  for (const shift of wrapShifts(center.y, radius * 1.4, tile)) {
+    fill(
+      context,
+      glow(
+        context,
+        { x: center.x - radius * 0.3, y: center.y - radius * 0.3 },
+        shift,
+        radius * 1.3,
+        [toneColor(tone, 2), toneColor(tone, -4, 0.9), toneColor(tone, -8, 0)],
+      ),
+      () => {
+        traceOval(context, center, radius * 1.15, radius * 1.05, 0, shift);
+      },
+    );
+    for (const [low, high, lighter] of [
+      [-9, -0.3, -9],
+      [-0.3, 0.3, 0],
+      [0.3, 9, 9],
+    ] as const) {
+      fill(context, toneColor(tone, lighter), () => {
+        for (const crumb of crumbs) {
+          if (crumb.lit >= low && crumb.lit < high) {
+            traceOval(context, crumb.at, crumb.size, crumb.size * 0.85, 0, shift);
+          }
+        }
+      });
+    }
+  }
+}
+
+/** The things in the middle of the large chamber: heaps of earth, roots across the floor, and small things. */
+function paintMiddle(
+  low: Sheet,
+  high: Sheet,
+  random: () => number,
+  middle: NonNullable<NestLook["middle"]>,
+): void {
+  const tile = low.tile;
+  const inMiddle = (): Point => ({ x: between(random, 380, WIDTH - 380), y: random() * tile });
+  for (let index = 0; index < middle.heaps; index++) {
+    paintHeap(low, random, inMiddle(), between(random, 34, 64));
+  }
+  for (let index = 0; index < middle.roots; index++) {
+    const start = inMiddle();
+    const length = between(random, 140, 260);
+    const one = root(random, start, random() * FULL, length, between(random, 8, 13), 9);
+    for (const shift of wrapShifts(start.y, length, tile)) {
+      paintRoot(high.context, one.points, one.widths, shift, 21);
+    }
+  }
+  for (const { thing, piles, each } of middle.scatter) {
+    for (let pile = 0; pile < piles; pile++) {
+      const reach = 6 + Math.sqrt(each) * 7;
+      for (const place of heap(random, inMiddle(), reach, 0.8, each)) {
+        paintSmall(low, random, place, SMALL_PAINTERS[thing]);
+      }
+    }
+  }
 }
 
 /** Paints a root: dark brown, thick at the wall and thin at its tip, with a lit line along its top left side. */
@@ -1331,33 +1469,19 @@ const FREE_LOOK: NestLook = {
   workers: 1,
   hanging: 4,
   lights: ANTNEST_LIGHTS,
+  middle: null,
 };
 
 /**
  * The forms of the ant nest in chapter 1, from the surface down: the deeper, the darker and the warmer (the levels of
  * chapter 1 in CAMPAIGN.md). All floors stay much darker than the brown enemies.
- * - "entrance": near the surface. Wide, with many shafts of daylight, few side chambers (stores of seeds), few workers,
- *   and many roots that hang through the roof.
+ * The form "entrance" is no look of the nest: it is the ground over the nest (`antnest-surface-painter.ts`).
  * - "tunnels": the walls come close, the light is dim, few side chambers.
  * - "storerooms": side chambers full of seeds.
  * - "fungus": the gardens of fungus of the leafcutter ants: damp, cool and dim.
  * - "brood": the brood chambers near the queen: eggs, larvae and pupae, in a warm, red light, with no shaft of light.
  */
-const NEST_LOOKS: Record<NestForm, NestLook> = {
-  entrance: {
-    chambers: ["seeds"],
-    perSide: 2,
-    narrow: -40,
-    shafts: { count: 6, strength: 2.6, hue: 44 },
-    glow: { strength: 2.2, hue: 40 },
-    wash: "hsla(40, 30%, 60%, 0.07)",
-    workers: 0.4,
-    hanging: 2,
-    lights: {
-      beams: [{ color: "#fffaf0", strength: 2.2, from: [-0.6, 0.8, 1] }],
-      around: { color: "#f6f0e8", strength: 0.95 },
-    },
-  },
+const NEST_LOOKS: Record<Exclude<NestForm, "entrance">, NestLook> = {
   tunnels: {
     chambers: ["pupae", "seeds"],
     perSide: 2,
@@ -1367,6 +1491,7 @@ const NEST_LOOKS: Record<NestForm, NestLook> = {
     wash: "hsla(24, 40%, 3%, 0.2)",
     workers: 0.7,
     hanging: 3,
+    middle: { heaps: 5, roots: 7, scatter: [{ thing: "grain", piles: 3, each: 5 }] },
     lights: {
       beams: [{ color: "#fff0e0", strength: 1.8, from: [-0.6, 0.8, 1] }],
       around: { color: "#eee4d8", strength: 0.85 },
@@ -1381,6 +1506,7 @@ const NEST_LOOKS: Record<NestForm, NestLook> = {
     wash: "hsla(24, 40%, 3%, 0.12)",
     workers: 1,
     hanging: 4,
+    middle: { heaps: 3, roots: 2, scatter: [{ thing: "grain", piles: 7, each: 22 }] },
     lights: ANTNEST_LIGHTS,
   },
   fungus: {
@@ -1392,6 +1518,14 @@ const NEST_LOOKS: Record<NestForm, NestLook> = {
     wash: "hsla(185, 35%, 16%, 0.24)",
     workers: 1,
     hanging: 4,
+    middle: {
+      heaps: 2,
+      roots: 2,
+      scatter: [
+        { thing: "leafBit", piles: 8, each: 7 },
+        { thing: "fungus", piles: 5, each: 26 },
+      ],
+    },
     lights: {
       beams: [{ color: "#eef4f0", strength: 1.8, from: [-0.6, 0.8, 1] }],
       around: { color: "#e4ebe8", strength: 0.85 },
@@ -1406,6 +1540,15 @@ const NEST_LOOKS: Record<NestForm, NestLook> = {
     wash: "hsla(6, 55%, 16%, 0.22)",
     workers: 1,
     hanging: 5,
+    middle: {
+      heaps: 2,
+      roots: 1,
+      scatter: [
+        { thing: "pupa", piles: 4, each: 12 },
+        { thing: "egg", piles: 4, each: 20 },
+        { thing: "larva", piles: 3, each: 7 },
+      ],
+    },
     lights: {
       beams: [{ color: "#ffe8dc", strength: 1.9, from: [-0.6, 0.8, 1] }],
       around: { color: "#f0dcd0", strength: 0.85 },
@@ -1439,7 +1582,7 @@ export const ANTNEST_ART: SceneArt = nestArt(FREE_LOOK);
 
 /** The ant nest in each of its forms (chapter 1 of the campaign). */
 export const NEST_ARTS: Record<NestForm, SceneArt> = {
-  entrance: nestArt(NEST_LOOKS.entrance),
+  entrance: SURFACE_ART,
   tunnels: nestArt(NEST_LOOKS.tunnels),
   storerooms: nestArt(NEST_LOOKS.storerooms),
   fungus: nestArt(NEST_LOOKS.fungus),
