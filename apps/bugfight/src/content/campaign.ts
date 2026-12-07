@@ -106,7 +106,7 @@ export const CAMPAIGN: CampaignPart[] = [
         calm: true,
       },
       // The second lesson: the gas against a swarm, the chestnut rocket against a group, and a drop to catch. Then ants
-      // that spit, together with caterpillars.
+      // that spit, together with caterpillars, and then fire ants: another kind of ant comes (the user's wish).
       {
         id: "toolbox",
         kind: "lesson",
@@ -122,7 +122,7 @@ export const CAMPAIGN: CampaignPart[] = [
             wave: { aphids: { count: 10, top: 150, width: 0.3 } },
           },
         ],
-        waves: [["ants", "caterpillars"]],
+        waves: [["ants", "caterpillars"], ["fireants"]],
         amount: 0.7,
         onlyPrimary: false,
         calm: false,

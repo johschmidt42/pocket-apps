@@ -130,10 +130,11 @@ describe("the campaign", () => {
   it("builds the waves of a level: its choices of the enemies with its amount, its rain, or its boss", () => {
     const toolbox = levelOf("toolbox");
     const waves = wavesOfLevel(toolbox);
-    // The ants and the caterpillars come together, in one wave (the user's wish).
-    expect(waves).toHaveLength(1);
+    // The ants and the caterpillars come together, in one wave (the user's wish). Then fire ants: another kind of ant.
+    expect(waves).toHaveLength(2);
     expect(waves[0]?.ants).toBeDefined();
     expect(waves[0]?.caterpillars).toBeDefined();
+    expect(Object.keys(waves[1] ?? {})).toEqual(["fireants"]);
     expect(wavesOfLevel(levelOf("rain"))).toEqual([{ rain: { seconds: 35 } }]);
     expect(wavesOfLevel(levelOf("mini-boss"))).toEqual([BOSS_WAVES.bigcaterpillar]);
   });

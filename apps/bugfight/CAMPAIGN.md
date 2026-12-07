@@ -25,7 +25,7 @@ Thus we build **the tutorial and chapter 1 completely first**.
 
 1. Encounter: the mentor greets Seven, with 2 or 3 lines of the story.
 2. Lesson "First Wings" ("Erste Flügel"): fly to three glowing flowers, shoot targets that do not shoot back, collect their pollen, empty the drum and see it fill again. Then a small wave of ants that do not spit. (The first plan had the drum before the pollen; the pollen comes first, so that the player collects it while it lies there.)
-3. Lesson "The Toolbox" ("Werkzeugkiste"): the gas against a dense swarm, the chestnut rocket against a group, a drop (later). Then ants that spit, together with caterpillars.
+3. Lesson "The Toolbox" ("Werkzeugkiste"): the gas against a dense swarm, the chestnut rocket against a group, a drop (later). Then ants that spit, together with caterpillars, then fire ants.
 4. Hazard level "Shower of rain" ("Regenschauer"): giant drops fall; Seven dodges them and shoots the large drops (the user wanted the rain in the tutorial: the player meets each kind of level early).
 5. Workshop: the mechanic sells the first upgrades (see "The first workshop" below).
 6. Boss fight: the big caterpillar.
@@ -164,7 +164,7 @@ A lesson is a level of the tutorial that teaches the controls step by step (`kin
 - **The way to the goal:** the steps count as one wave of the bar. With one wave after the steps, the steps fill the first half; with two waves, the first third.
 - **The game waits** for the steps: an empty field does not win a lesson. After the last step, the first wave comes after 1.5 seconds. A lesson without waves ends after its last step.
 - **The bot** plays a lesson too: it flies to the flowers and to the pollen, and it fires in the step "empty". Thus the tests can win a lesson.
-- **"The Toolbox"** ("Werkzeugkiste"): all weapons. Steps: spray a swarm of 8 aphids with the gas; fire a chestnut rocket at a group of 6 aphids; catch a rush of sugar and shoot 10 aphids with it. Then one wave: flying ants that spit together with caterpillars (the user's wish), 0.7 times the normal number.
+- **"The Toolbox"** ("Werkzeugkiste"): all weapons. Steps: spray a swarm of 8 aphids with the gas; fire a chestnut rocket at a group of 6 aphids; catch a rush of sugar and shoot 10 aphids with it. Then two waves, 0.7 times the normal number: flying ants that spit together with caterpillars (the user's wish), then fire ants (the user wanted another kind of ant after the ants).
 - **"First Wings"** ("Erste Flügel"): only the "Kernspucker" (no gas, no special weapon). Steps: fly to three flowers (one at the left, one in the middle, one at the right of the field); shoot 6 aphids; collect their pollen; empty the drum and wait until it is full. Then one wave: a block of flying ants with half the normal number of ants, which are calm: they do not spit.
 
 ## Hazard levels
