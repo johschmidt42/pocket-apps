@@ -331,6 +331,23 @@ test.each(WEAPON_SEEDS)(
   },
 );
 
+test.each(WEAPON_SEEDS)(
+  "the bot wins against the wood ants with $weapon (seed $seed): it gets out of their fans of acid",
+  ({ weapon, seed }) => {
+    const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.woodants);
+    expect(state.over).toBe("won");
+    // Close to the block, a fan is hard to dodge: the gas is a risk against them.
+    expect(state.player.spots).toBeGreaterThanOrEqual(weapon === "spray" ? 1 : 3);
+    expect(seconds).toBeGreaterThan(15);
+    expect(seconds).toBeLessThan(120);
+  },
+);
+
+test("a player that does nothing loses against the wood ants: their fans find him", () => {
+  const { state } = play(1, () => NO_INPUT, 300, "seeds", WAVES.woodants);
+  expect(state.over).toBe("lost");
+});
+
 test("a player that does nothing loses against the fire ants: they spit down on him", () => {
   const { state } = play(1, () => NO_INPUT, 300, "seeds", WAVES.fireants);
   expect(state.over).toBe("lost");

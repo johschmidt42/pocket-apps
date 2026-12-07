@@ -144,6 +144,12 @@ const guard = antIcon(
   </>,
 );
 
+/** The wood ant: deep red, a black back part, and a pale yellow tip of acid. */
+const woodant = antIcon(
+  { body: "#a8301c", shine: "#d0583c", thorax: "#17100d", limbs: "#5a160c" },
+  <circle cx="20" cy="37.6" r="2.2" fill="#e8e27a" stroke={OUTLINE} strokeWidth="1" />,
+);
+
 /** The fire ant: bright fire red, a nearly black back part with two rings in the color of embers, and a stinger. */
 const fireant = antIcon(
   { body: "#ff4d1a", shine: "#ff8a5c", thorax: "#1f0c08", limbs: "#5c1a0c" },
@@ -963,6 +969,7 @@ export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   carpenters: carpenter,
   fireants: fireant,
   leafcutters: leafcutter,
+  woodants: woodant,
   mosquitoes: mosquito,
   anopheles,
   fireflies: firefly,

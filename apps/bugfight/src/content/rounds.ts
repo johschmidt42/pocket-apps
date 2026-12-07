@@ -166,6 +166,7 @@ const GROUPS_OF: Record<EnemyChoice, GroupKey[]> = {
   carpenters: ["carpenters"],
   fireants: ["fireants"],
   leafcutters: ["leafcutters"],
+  woodants: ["woodants"],
   mosquitoes: ["mosquitoes"],
   anopheles: ["anopheles"],
   fireflies: ["fireflies"],
@@ -207,6 +208,7 @@ const BANDED: GroupKey[] = [
   "carpenters",
   "fireants",
   "leafcutters",
+  "woodants",
   "fireflies",
   "mosquitoes",
   "anopheles",
@@ -252,6 +254,7 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     carpenters: block(wave.carpenters),
     fireants: block(wave.fireants),
     leafcutters: block(wave.leafcutters),
+    woodants: block(wave.woodants),
     mosquitoes: wave.mosquitoes && {
       ...wave.mosquitoes,
       squads: scaled(wave.mosquitoes.squads, factor),

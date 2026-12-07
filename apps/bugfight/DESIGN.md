@@ -1359,6 +1359,16 @@ The user asked for stronger ants. Of three drafts (fire ants, leafcutter ants, a
 - **The look:** the figure of the flying ant, smaller, bright orange-red, with a nearly black back part, two rings on it in the color of embers, and a stinger (`models/fireant.ts`). The first colors (a darker red, a dark brown back part) looked too much like the flying ant in the game. An angry fire ant trembles, its brows go down, its stinger comes out, and it blinks white (input `angry`). The player sees which ants spit fast now.
 - **The numbers:** the bot needs 25 to 43 seconds (the flying ants: 18 to 31) and loses at most one spot. A player who stands still loses only after about 2.5 minutes: the calm ants spit seldom, and nobody makes them angry.
 
+### The wood ant (built in version 50.0)
+
+The user asked for more kinds of flying ants with other attacks (2026-12-07) and chose four of four drafts: the wood ant, the army ant, the kamikaze ant and the trap-jaw ant. The wood ant ("Rote Waldameise", `woodant`) is the first. The numbers are in `WOODANT` in `src/content/enemies.ts`, the logic in `src/sim/woodants.ts`, the figure in `src/models/woodant.ts`.
+
+- **The real animal:** the red wood ant builds large mounds in forests and at their edges. It bends its back part forward under its body and sprays formic acid at an enemy.
+- **The play:** a block of 24 in 3 rows of 8 (the choice "Wood Ants", "Waldameisen"), with all formations and ways in of a block. It does not spit straight down. In turns (each 1.8 seconds, the first after 2.4 seconds), the wood ant at its place nearest over Seven rears up and aims at him for 0.8 seconds (the warning: it follows him with its aim, and the tip of acid glows faster and faster). Then it sprays a fan of 5 drops at the place where he was, spread over 0.95 radians (about 54 degrees), at 330 units per second. At most 2 aim or spray at the same time. Seven finds a gap in the fan (far from the block, the gaps are wide) or gets out of it. 16 hit points: two cherry stones at level 1.
+- **The look:** the figure of the flying ant, 15 % bigger, deep red, with a black back part and a pale yellow tip of acid at its end (`models/woodant.ts`). The motion "aim": it rears up, bends its back part forward and the tip grows and glows; "spray": its back part jerks forward. A first try had a black head too: the red middle hides behind the head, and the ants were dark on the dark floor of the nest.
+- **The bot** wins with each weapon. With the gas it flies close to the block, where a fan is hard to dodge: it wins with few spots. The gas is a risk against them.
+- **In chapter 1** (CAMPAIGN.md): the last wave of "The Entrance" (above ground, where they build their mounds), and in mixed waves later.
+
 ### The leafcutter ant (built in version 21.0)
 
 - **The real animal:** the leafcutter ant cuts pieces of leaves and carries them high over its head.

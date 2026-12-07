@@ -8,6 +8,7 @@ export const ENEMY_KINDS = [
   "carpenter",
   "fireant",
   "leafcutter",
+  "woodant",
   "mosquito",
   "anopheles",
   "firefly",
@@ -163,6 +164,30 @@ export const FIREANT = {
  * in a zigzag: a curtain between Seven and the block that catches his stones. The leaves do no harm. All lengths are in
  * field units, all times in seconds.
  */
+/**
+ * The wood ant ("Rote Waldameise"): a big ant of a block, red with a black head and a black back part. It does not spit
+ * straight down. In turns, the wood ant nearest over Seven rears up, bends its back part forward and aims at him
+ * (`aimSeconds`, a warning), then sprays a fan of drops at the place where he was. All lengths are in field units, all
+ * times in seconds.
+ */
+export const WOODANT = {
+  radius: 23,
+  /** Two cherry stones at level 1. */
+  hitPoints: 16,
+  /** The first fan comes after this time, then one each `attackEverySeconds`. */
+  firstAttackSeconds: 2.4,
+  attackEverySeconds: 1.8,
+  /** At most this many wood ants aim or spray at the same time. */
+  mostSpraying: 2,
+  /** It aims for this time: it follows Seven. Then it sprays. */
+  aimSeconds: 0.8,
+  /** The spray: the fan leaves at this moment of it. */
+  spraySeconds: 0.45,
+  sprayLeaveSeconds: 0.12,
+  /** The fan: this many drops, spread evenly over this angle (in radians), at this speed. */
+  fan: { drops: 5, spread: 0.95, speed: 330, radius: 8 },
+};
+
 export const LEAFCUTTER = {
   radius: 20,
   /** One stone kills it, as the flying ant: its strength is the curtain of leaves, not its body. */
@@ -1684,6 +1709,7 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   carpenter: CARPENTER,
   fireant: FIREANT,
   leafcutter: LEAFCUTTER,
+  woodant: WOODANT,
   mosquito: MOSQUITO,
   anopheles: ANOPHELES,
   firefly: FIREFLY,

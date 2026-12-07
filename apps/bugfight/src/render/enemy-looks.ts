@@ -5,6 +5,7 @@ import { NEST, type EnemyKindName } from "../content/enemies.ts";
 import { ant } from "../models/ant.ts";
 import { fireant } from "../models/fireant.ts";
 import { leafcutter } from "../models/leafcutter.ts";
+import { woodant } from "../models/woodant.ts";
 import { anopheles } from "../models/anopheles.ts";
 import { argiope } from "../models/argiope.ts";
 import { beetle } from "../models/beetle.ts";
@@ -241,6 +242,27 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     splinters: {
       ...SPLINTERS,
       colors: [new Color("#b5651d"), new Color("#5f9e3a"), new Color("#4a240c")],
+    },
+  },
+  woodant: {
+    figure: woodant,
+    motion: byState({
+      waiting: "hover",
+      entering: "enter",
+      formation: "hover",
+      aiming: "aim",
+      spraying: "spray",
+    }),
+    attackMotions: ["aim", "spray"],
+    input: null,
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    // Deep red, its black head and back part, and drops of pale acid.
+    splinters: {
+      ...SPLINTERS,
+      count: 12,
+      colors: [new Color("#a8301c"), new Color("#17100d"), new Color("#e8e27a")],
     },
   },
   mosquito: {

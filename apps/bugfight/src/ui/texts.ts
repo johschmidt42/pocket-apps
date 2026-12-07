@@ -101,6 +101,7 @@ const ENGLISH = {
     carpenters: "Carpenter Ants",
     fireants: "Fire Ants",
     leafcutters: "Leafcutter Ants",
+    woodants: "Wood Ants",
     mosquitoes: "Mosquitoes",
     anopheles: "Malaria Mosquitoes",
     fireflies: "Fireflies",
@@ -555,6 +556,7 @@ const ENGLISH = {
     carpenter: "Carpenter Ant",
     fireant: "Fire Ant",
     leafcutter: "Leafcutter Ant",
+    woodant: "Wood Ant",
     mosquito: "Tiger Mosquito",
     anopheles: "Malaria Mosquito",
     firefly: "Firefly",
@@ -595,6 +597,8 @@ const ENGLISH = {
       "Black, big and very tough. It spits as the flying ant. Hit it, and it opens its jaws and dives straight at Seven.",
     fireant:
       "Small, fire red, with a stinger. When one dies, its neighbors get angry: they blink and spit much faster. Shoot the block from its edge.",
+    woodant:
+      "Big and deep red, with a black back part. It does not spit down: it rears up, bends its back part forward, aims at Seven and sprays a fan of acid. Find the gap in the fan, or get out of it.",
     leafcutter:
       "Cuts pieces of leaves and lets them fall. The leaves sail down as a curtain and catch your stones. Find the gaps, burn the leaves with the glass, or use the gas: it goes through.",
     mosquito: "Aims at Seven in a squad, blinks, and stings in a straight line.",
@@ -940,6 +944,7 @@ const GERMAN: Texts = {
     carpenters: "Rossameisen",
     fireants: "Feuerameisen",
     leafcutters: "Blattschneiderameisen",
+    woodants: "Waldameisen",
     mosquitoes: "Mücken",
     anopheles: "Malariamücken",
     fireflies: "Glühwürmchen",
@@ -1379,6 +1384,7 @@ const GERMAN: Texts = {
     carpenter: "Rossameise",
     fireant: "Feuerameise",
     leafcutter: "Blattschneiderameise",
+    woodant: "Waldameise",
     mosquito: "Tigermücke",
     anopheles: "Malariamücke",
     firefly: "Glühwürmchen",
@@ -1418,6 +1424,8 @@ const GERMAN: Texts = {
       "Schwarz, groß und sehr zäh. Sie spuckt wie die Flugameise. Triff sie, und sie öffnet ihre Kiefer und stürzt sich direkt auf Seven.",
     fireant:
       "Klein, feuerrot, mit Stachel. Stirbt eine, werden ihre Nachbarn wütend: Sie blinken und spucken viel schneller. Schieß den Block vom Rand her ab.",
+    woodant:
+      "Groß und dunkelrot, mit schwarzem Hinterleib. Sie spuckt nicht nach unten: Sie richtet sich auf, biegt den Hinterleib nach vorn, zielt auf Seven und sprüht einen Fächer aus Säure. Such die Lücke im Fächer, oder flieg aus ihm heraus.",
     leafcutter:
       "Schneidet Blattstücke ab und lässt sie fallen. Die Blätter segeln als Vorhang herab und fangen deine Kerne. Such die Lücken, verbrenn die Blätter mit dem Glas, oder nimm das Gas: Es zieht hindurch.",
     mosquito: "Zielt im Trupp auf Seven, blinkt und sticht in gerader Linie zu.",

@@ -3,6 +3,7 @@ import { aphid } from "./aphid.ts";
 import { raindrop } from "./raindrop.ts";
 import { fireant } from "./fireant.ts";
 import { leafcutter } from "./leafcutter.ts";
+import { woodant } from "./woodant.ts";
 import { anopheles } from "./anopheles.ts";
 import { argiope } from "./argiope.ts";
 import { beetle } from "./beetle.ts";
@@ -50,6 +51,7 @@ export const FIGURES: Figure[] = [
   carpenter,
   fireant,
   leafcutter,
+  woodant,
   mosquito,
   anopheles,
   firefly,

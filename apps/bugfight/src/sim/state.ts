@@ -373,6 +373,21 @@ export type FireAnt = Omit<Ant, "kind"> & {
   alarmTicks: number;
 };
 
+/**
+ * A wood ant of a block. It does not spit: in turns, it aims at Seven and sprays a fan of drops. See `woodants.ts`.
+ */
+export type WoodAnt = Omit<Ant, "kind" | "state"> & {
+  kind: "woodant";
+  /**
+   * - "waiting", "entering", "formation": as the flying ant.
+   * - "aiming": at its place, it rears up and follows Seven with its aim (`aimX`, `aimY`).
+   * - "spraying": it sprays the fan at its aim.
+   */
+  state: "waiting" | "entering" | "formation" | "aiming" | "spraying";
+  aimX: number;
+  aimY: number;
+};
+
 /** A leafcutter ant: a variant of the flying ant. It cuts leaves that fall. See `leafcutters.ts`. */
 export type Leafcutter = Omit<Ant, "kind"> & { kind: "leafcutter" };
 
@@ -1084,6 +1099,7 @@ export type Enemy =
   | Carpenter
   | FireAnt
   | Leafcutter
+  | WoodAnt
   | Mosquito
   | Anopheles
   | Firefly
@@ -1136,6 +1152,8 @@ export type Attacks = {
   chafer: Countdown;
   /** After `ticks`, the next guard ant curls up into a ball. */
   guard: Countdown;
+  /** After `ticks`, the next wood ant aims and sprays its fan. */
+  woodant: Countdown;
   /** After `ticks`, a stink bug lobs the next stink bomb. */
   stinkbug: Countdown;
   /** After `ticks`, the wasp that rested longest in the swarm buzzes. */

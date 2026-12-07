@@ -178,13 +178,14 @@ export const CAMPAIGN: CampaignPart[] = [
     id: "chapter1",
     scene: "antnest",
     levels: [
-      // At the entrance of the nest: the flying ants that the player knows, then the fire ants. The leafcutter ants
-      // come only with other ants: alone, their leaves do no harm (the user).
+      // At the entrance of the nest, above ground: the flying ants that the player knows, then the fire ants, then the
+      // wood ants that build their mounds there. The leafcutter ants come only with other ants: alone, their leaves do
+      // no harm (the user).
       {
         id: "nest-entrance",
         kind: "waves",
         form: "entrance",
-        waves: [["ants"], ["fireants"], ["ants", "leafcutters"], ["ants", "fireants"]],
+        waves: [["ants"], ["fireants"], ["ants", "leafcutters"], ["woodants"]],
         entries: [null, "swoop", null, "zigzag"],
         amount: 0.8,
         onlyPrimary: false,
@@ -194,7 +195,7 @@ export const CAMPAIGN: CampaignPart[] = [
         id: "tunnels",
         kind: "waves",
         form: "tunnels",
-        waves: [["carpenters"], ["leafcutters", "fireants"], ["guards"], ["ants", "carpenters"]],
+        waves: [["carpenters"], ["leafcutters", "woodants"], ["guards"], ["ants", "carpenters"]],
         entries: ["spiral", "swoop", null, "zigzag"],
         amount: 0.85,
         onlyPrimary: false,
@@ -241,7 +242,7 @@ export const CAMPAIGN: CampaignPart[] = [
           ["carpenters", "ants"],
           ["leafcutters", "fireants", "guards"],
           ["carpenters", "guards", "fireants"],
-          ["ants", "leafcutters", "carpenters"],
+          ["woodants", "leafcutters", "carpenters"],
         ],
         entries: ["spiral", "swoop", "zigzag", "spiral", "swoop"],
         amount: 1,

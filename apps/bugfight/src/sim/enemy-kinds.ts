@@ -21,6 +21,7 @@ import { addAnts, moveAnt } from "./ants.ts";
 import { addAphids, aphidDied, moveAphid } from "./aphids.ts";
 import { addRaindrops, firstLightning, moveRaindrop, rainFalls, raindropDied } from "./rain.ts";
 import { addFireAnts, alarmNeighbors, moveFireAnt } from "./fireants.ts";
+import { addWoodAnts, firstWoodAntAttack, moveWoodAnt, startWoodAntAttacks } from "./woodants.ts";
 import { addLeafcutters, moveLeafcutter } from "./leafcutters.ts";
 import { addCarpenters, isDiving, moveCarpenter, wakeCarpenter } from "./carpenters.ts";
 import {
@@ -310,6 +311,14 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     move: moveFireAnt,
     // Its death makes its neighbors angry.
     onDeath: alarmNeighbors,
+    botWeapon: () => "own",
+  },
+  // The wood ant flies in a block, and sprays a fan in turns (see `woodants.ts`).
+  woodant: {
+    ...PLAIN,
+    add: addWoodAnts,
+    move: moveWoodAnt,
+    startAttacks: startWoodAntAttacks,
     botWeapon: () => "own",
   },
   // The leafcutter ant reuses the block of the flying ants (see `leafcutters.ts`).
@@ -725,6 +734,7 @@ export function firstAttacks(): Attacks {
     bombardier: firstBombardierAttack(),
     chafer: firstChaferAttack(),
     guard: firstGuardAttack(),
+    woodant: firstWoodAntAttack(),
     stinkbug: firstStinkbugAttack(),
     wasp: firstWaspAttack(),
     hornet: firstHornetAttack(),
