@@ -143,14 +143,15 @@ export const CAMPAIGN_LEVELS: { part: CampaignPart; level: CampaignLevel }[] = C
 );
 
 /**
- * True if the drops come in this level: from the level that teaches them on (its lesson has the step "catch"). Before
- * it, the player does not know them yet.
+ * True if the drops come by chance in this level: after the level that teaches them (its lesson has the step "catch").
+ * Before it, the player does not know them yet. The level that teaches them has only its own drop (the user's wish:
+ * one rush in the tutorial level is enough).
  */
 export function dropsIn(level: CampaignLevel): boolean {
   const teaches = CAMPAIGN_LEVELS.findIndex(
     ({ level: one }) => one.kind === "lesson" && one.steps.some((step) => step.kind === "catch"),
   );
-  return CAMPAIGN_LEVELS.findIndex(({ level: one }) => one.id === level.id) >= teaches;
+  return CAMPAIGN_LEVELS.findIndex(({ level: one }) => one.id === level.id) > teaches;
 }
 
 /** The weapons of Seven in the campaign: the defaults, until the workshop lets the player change them. */

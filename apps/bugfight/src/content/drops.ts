@@ -4,7 +4,7 @@
  * - "spot": a lost spot comes back (one life).
  * - "charge": one charge of the special weapon.
  * - "shield": a shield of dew: nothing hurts Seven for `shieldSeconds`.
- * - "rush": a rush of sugar: the primary weapon fires twice as fast and does not empty for `rushSeconds`.
+ * - "rush": a rush of sugar: the primary weapon fires faster (`rushFactor`) and does not empty for `rushSeconds`.
  */
 export const DROP_KINDS = ["spot", "charge", "shield", "rush"] as const;
 export type DropKind = (typeof DROP_KINDS)[number];
@@ -35,5 +35,6 @@ export const DROPS = {
   shieldSeconds: 5,
   rushSeconds: 6,
   /** In the rush, the primary weapon fires this many times as fast (the burning glass burns this many times as hot). */
-  rushFactor: 2,
+  // The user found twice as fast too much.
+  rushFactor: 1.5,
 };

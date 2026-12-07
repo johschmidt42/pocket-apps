@@ -61,8 +61,9 @@ describe("the campaign", () => {
     expect(lesson.kind).toBe("lesson");
     if (lesson.kind !== "lesson") return;
     expect(lesson.steps.map((step) => step.kind)).toEqual(["spray", "rocket", "catch"]);
-    // The drops come from this level on, not before it.
-    expect(dropsIn(lesson)).toBe(true);
+    // The drops come by chance after this level: it has only its own drop.
+    expect(dropsIn(lesson)).toBe(false);
+    expect(dropsIn(levelOf("rain"))).toBe(true);
     expect(dropsIn(levelOf("first-wings"))).toBe(false);
     expect(dropsIn(levelOf("mini-boss"))).toBe(true);
     expect(lesson.calm).toBe(false);

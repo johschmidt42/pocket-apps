@@ -508,8 +508,8 @@ export function createGame(
   };
   /**
    * The state of a new game. A block alone gets the next pattern in each game and in each wave, so that each wave
-   * looks new. A level of the campaign has the normal toughness, pollen and drops (no drops before the level that teaches them). `again`: a new
-   * try after a death ("Play again"): a boss enters fast.
+   * looks new. A level of the campaign has the normal toughness, pollen and drops (no drops by chance up to the level
+   * that teaches them). `again`: a new try after a death ("Play again"): a boss enters fast.
    */
   const stateOfGame = (again = false) => {
     const patterned = wavesOfGame().map((wave, index) =>
