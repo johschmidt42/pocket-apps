@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import { canBuy, priceOf, type UpgradeName } from "../content/upgrades.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { ActionButton } from "./action-button.tsx";
+import { JarPicture } from "./jar-picture.tsx";
 import { ACTION_FONT } from "./action-font.ts";
 import { useTexts } from "./texts.ts";
 import { useUiSound } from "./ui-sound.ts";
@@ -15,7 +16,8 @@ const LINE = "font-bold [text-shadow:0_2px_6px_rgb(0_0_0/0.8)]";
 /**
  * The workshop of the mechanic (see CAMPAIGN.md): a board of dark wood at the left side of the field, as the other
  * menus (`wood-style.ts`). The scene at her shop stays free at the right: the mechanic and Seven on her deck. Only the
- * left side gets darker. The mechanic greets Seven, the board shows his pollen and her upgrades, each with its price.
+ * left side gets darker. The mechanic greets Seven, the board shows his pollen (the jar of pollen with the number,
+ * full when they buy all upgrades that are left) and her upgrades, each with its price.
  * Until the player bought one, a hint asks for it; with too few pollen for each of them, the hint says so. "Continue"
  * goes back to the map.
  */
@@ -34,6 +36,8 @@ export function WorkshopScreen({
   const play = useUiSound();
   const bought = offers.some((name) => progress.upgrades[name] > 0);
   const affordable = offers.some((name) => canBuy(name, progress.upgrades, progress.pollen));
+  // The jar is full when the pollen of Seven buy all upgrades that are left.
+  const cost = offers.reduce((sum, name) => sum + (priceOf(name, progress.upgrades) ?? 0), 0);
   return (
     <section className="absolute inset-0 bg-[linear-gradient(90deg,rgb(4_12_6/0.6)_0%,rgb(4_12_6/0.4)_45%,transparent_62%)]">
       <div
@@ -53,9 +57,22 @@ export function WorkshopScreen({
           {texts.workshopTitle}
         </h2>
         <p className={cn(LINE, "text-[1.4cqw]")}>{texts.workshopGreeting}</p>
-        <p className={cn(LINE, "text-[1.5cqw] text-[#ffd83a]")}>
-          {texts.pollenOwned(progress.pollen)}
-        </p>
+        <div className="flex items-center gap-[1cqw]">
+          <JarPicture
+            share={cost === 0 ? 1 : progress.pollen / cost}
+            label={texts.pollenOwned(progress.pollen)}
+            className="h-[5.5cqw]"
+          />
+          <p
+            aria-hidden="true"
+            className={cn(
+              ACTION_FONT,
+              "-skew-x-6 text-[3.4cqw] leading-none text-[#ffd83a] italic [text-shadow:0_2px_8px_rgb(0_0_0/0.8)]",
+            )}
+          >
+            {progress.pollen}
+          </p>
+        </div>
         <ul className="flex w-full flex-col gap-[0.8cqw]">
           {offers.map((name) => {
             const price = priceOf(name, progress.upgrades);

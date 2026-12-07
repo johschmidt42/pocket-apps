@@ -741,7 +741,7 @@ const ENGLISH = {
   workshopLevel: "Buy upgrades",
   /** The workshop of the mechanic: its heading, her words, the hint, and the button that goes on. */
   workshopTitle: "Workshop",
-  workshopGreeting: "The mechanic: “For a few pollen, I make your weapons better. Choose one!”",
+  workshopGreeting: "For a few pollen, I make your weapons better. I promise!",
   workshopHint: "Buy an upgrade",
   workshopPoor: "You have too few pollen. Collect more in the levels.",
   workshopDone: "Continue",
@@ -1519,8 +1519,7 @@ const GERMAN: Texts = {
   bossLevel: "Bosskampf",
   workshopLevel: "Upgrades kaufen",
   workshopTitle: "Werkstatt",
-  workshopGreeting:
-    "Die Mechanikerin: „Für ein paar Pollen mache ich deine Waffen besser. Such dir etwas aus!“",
+  workshopGreeting: "Für ein paar Pollen mache ich deine Waffen besser. Versprochen!",
   workshopHint: "Kauf ein Upgrade",
   workshopPoor: "Du hast zu wenig Pollen. Sammle mehr in den Leveln.",
   workshopDone: "Weiter",

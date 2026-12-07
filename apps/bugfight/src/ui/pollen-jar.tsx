@@ -1,15 +1,12 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ACTION_FONT } from "./action-font.ts";
+import { JarPicture } from "./jar-picture.tsx";
 import { useTexts } from "./texts.ts";
 import { useUiSound } from "./ui-sound.ts";
 
 /** The jar fills in this time, while the number of the pollen counts up. */
 const FILL_SECONDS = 1.4;
-
-/** The inside of the jar in the units of its picture: from this height at the top to its bottom. */
-const INSIDE_TOP = 24;
-const INSIDE_BOTTOM = 94;
 
 /**
  * The pieces of the confetti: each flies to its own side and fades. The classes are full class names (Tailwind finds
@@ -34,19 +31,6 @@ const CONFETTI = [
   "bg-[#ffffff] slide-out-to-top-[21cqw] slide-out-to-left-[8cqw] spin-out-[220deg]",
 ];
 
-/** The grains that glow in the pollen of the jar: their places in the units of its picture. */
-const GRAINS: [number, number][] = [
-  [22, 86],
-  [40, 80],
-  [56, 88],
-  [30, 68],
-  [50, 62],
-  [24, 48],
-  [44, 42],
-  [58, 52],
-  [36, 32],
-];
-
 /**
  * The jar of pollen at the end of a won level of the campaign (an idea of the user, after the jar of Rayman Legends).
  * The jar fills from its bottom while the number of the collected pollen counts up. It is full when Seven collected
@@ -63,7 +47,6 @@ export function PollenJar({
   after: ReactNode;
 }) {
   const texts = useTexts();
-  const ids = useId();
   // The time of the animation from 0 to 1. The frames of the browser are an external system: an effect runs them.
   const [time, setTime] = useState(0);
   const play = useUiSound();
@@ -92,82 +75,15 @@ export function PollenJar({
   }, [play]);
   const eased = 1 - (1 - time) ** 3;
   const share = dropped === 0 ? 1 : Math.min(pollen / dropped, 1);
-  const height = (INSIDE_BOTTOM - INSIDE_TOP) * share * eased;
   const done = time >= 1;
   return (
     <div className="flex flex-col items-center gap-[0.6cqw]">
       <div className="relative">
-        <svg
-          viewBox="0 0 80 100"
-          role="img"
-          aria-label={texts.pollenJar(pollen, dropped)}
+        <JarPicture
+          share={share * eased}
+          label={texts.pollenJar(pollen, dropped)}
           className={cn("h-[13cqw]", done && "animate-in duration-300 zoom-in-110")}
-        >
-          <defs>
-            <clipPath id={`${ids}-inside`}>
-              <rect x="10" y={INSIDE_TOP} width="60" height={INSIDE_BOTTOM - INSIDE_TOP} rx="13" />
-            </clipPath>
-            <linearGradient id={`${ids}-pollen`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#fff3a0" />
-              <stop offset="0.35" stopColor="#ffcf3a" />
-              <stop offset="1" stopColor="#ff9a1f" />
-            </linearGradient>
-          </defs>
-          {/* The glass. */}
-          <rect
-            x="8"
-            y="20"
-            width="64"
-            height="77"
-            rx="15"
-            fill="rgb(220 240 255 / 0.16)"
-            stroke="#e8f4ff"
-            strokeWidth="2.5"
-          />
-          {/* The pollen in it: it rises from the bottom. */}
-          <g clipPath={`url(#${ids}-inside)`}>
-            <rect
-              x="10"
-              y={INSIDE_BOTTOM - height}
-              width="60"
-              height={height}
-              fill={`url(#${ids}-pollen)`}
-            />
-            {GRAINS.filter(([, y]) => y > INSIDE_BOTTOM - height + 3).map(([x, y]) => (
-              <circle key={`${String(x)} ${String(y)}`} cx={x} cy={y} r="2.2" fill="#fff9d8" />
-            ))}
-          </g>
-          {/* The shine of the glass. */}
-          <path
-            d="M 16 34 Q 15 60 17 84"
-            stroke="rgb(255 255 255 / 0.55)"
-            strokeWidth="3.5"
-            strokeLinecap="round"
-            fill="none"
-          />
-          {/* The neck and the lid. */}
-          <rect
-            x="18"
-            y="12"
-            width="44"
-            height="10"
-            rx="3"
-            fill="rgb(220 240 255 / 0.2)"
-            stroke="#e8f4ff"
-            strokeWidth="2"
-          />
-          <rect
-            x="13"
-            y="3"
-            width="54"
-            height="12"
-            rx="4"
-            fill="#b0662a"
-            stroke="#1a0d10"
-            strokeWidth="2"
-          />
-          <path d="M 17 8 L 63 8" stroke="#d98c45" strokeWidth="2" strokeLinecap="round" />
-        </svg>
+        />
         {done && (
           // A ring of golden light pops out of the full jar.
           <span

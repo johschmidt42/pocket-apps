@@ -16,7 +16,12 @@ it("shows the upgrades with their prices, buys one, and goes on", async () => {
     />,
   );
   expect(screen.getByRole("heading", { name: "Workshop" })).toBeVisible();
-  expect(screen.getByText("Your pollen: 25")).toBeVisible();
+  expect(
+    screen.getByText("For a few pollen, I make your weapons better. I promise!"),
+  ).toBeVisible();
+  // The jar of pollen with the number.
+  expect(screen.getByRole("img", { name: "Your pollen: 25" })).toBeVisible();
+  expect(screen.getByText("25")).toBeVisible();
   expect(screen.getByRole("status")).toHaveTextContent("Buy an upgrade");
   await userEvent.click(screen.getAllByRole("button", { name: "Buy · 20 pollen" })[1]!);
   expect(onBuy).toHaveBeenCalledWith("magazine");
@@ -51,4 +56,18 @@ it("says so when the pollen are too few for each upgrade", () => {
   for (const button of screen.getAllByRole("button", { name: "Buy · 20 pollen" })) {
     expect(button).toBeDisabled();
   }
+});
+
+it("shows a full jar and no button to buy when Seven owns all upgrades", () => {
+  render(
+    <WorkshopScreen
+      offers={["strength", "magazine"]}
+      progress={{ cleared: [], pollen: 0, upgrades: { strength: 1, magazine: 1 } }}
+      onBuy={vi.fn()}
+      onDone={vi.fn()}
+    />,
+  );
+  expect(screen.getAllByText("Bought")).toHaveLength(2);
+  expect(screen.queryByRole("button", { name: /Buy/ })).not.toBeInTheDocument();
+  expect(screen.getByRole("img", { name: "Your pollen: 0" })).toBeVisible();
 });
