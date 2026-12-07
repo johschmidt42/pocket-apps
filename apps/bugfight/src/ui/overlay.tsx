@@ -1,6 +1,7 @@
 import { BossDisplay } from "./boss-display.tsx";
 import { WorkshopScreen } from "./workshop-screen.tsx";
 import { WaveBanner } from "./wave-banner.tsx";
+import { CheckpointBanner } from "./checkpoint-banner.tsx";
 import type { Language } from "@pocket-apps/core/language";
 import type { Fullscreen } from "@pocket-apps/core/use-fullscreen";
 import { useEffect, useSyncExternalStore } from "react";
@@ -123,6 +124,9 @@ export function Overlay({
       {inGame && <Score score={info.hud.score} />}
       {/* The waves are inside a level of the campaign: it shows the way to the goal. */}
       {inGame && info.mode === "free" && <WaveBanner wave={info.hud.wave} />}
+      {info.screen === "playing" && info.hud.checkpoint !== null && (
+        <CheckpointBanner checkpoint={info.hud.checkpoint} />
+      )}
       {info.screen === "playing" && info.hud.lesson !== null && (
         // A new key pops the new hint in.
         <LessonHint key={info.hud.lesson} hint={info.hud.lesson} />

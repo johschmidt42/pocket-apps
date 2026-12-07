@@ -812,6 +812,7 @@ export function createEffects(seed: number): Effects {
           case "lightning": // The weather view draws the flash of a lightning.
           case "seven-surprised": // The figure of Seven shows his surprise and his landing.
           case "seven-landed":
+          case "checkpoint": // The banner of the cockpit shows a checkpoint of the journey.
             break;
           // Its weight bends the twig: the screen shakes a little, and leaves fall from the bough.
           case "boss-land":

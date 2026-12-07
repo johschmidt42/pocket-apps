@@ -462,3 +462,18 @@ export function approachPace(seconds: number, groundSpeed: number): number {
   const slope = 30 * x ** 4 - 60 * x ** 3 + 30 * x ** 2;
   return (distance * slope) / length / groundSpeed;
 }
+
+/**
+ * The way of the ground since Seven left the shop in the journey (`VISIT.depart`), in field units: the flight gets
+ * faster in its ramp, then it keeps its speed. The tree goes down with the ground.
+ */
+export function departGone(seconds: number): number {
+  const { ramp, speed } = VISIT.depart;
+  return seconds < ramp ? (speed * seconds * seconds) / (2 * ramp) : speed * (seconds - ramp / 2);
+}
+
+/** The pace of the flight since Seven left the shop, as a part of the full speed of the ground. */
+export function departPace(seconds: number, groundSpeed: number): number {
+  const { ramp, speed } = VISIT.depart;
+  return (speed * Math.min(seconds / ramp, 1)) / groundSpeed;
+}

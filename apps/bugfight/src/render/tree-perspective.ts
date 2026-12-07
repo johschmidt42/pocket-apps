@@ -27,6 +27,17 @@ export const GROUND_Z = LAYER.treeRoots;
 export const FRONT_Z = -190;
 
 /**
+ * Seven and the enemies fly under this height (Seven lands on the deck of the shop, 260 high). The parts of a tall
+ * thing over it are over them, nearer to the camera: they hide a figure under them, for example the crown of the tree
+ * when Seven flies under it. Their depth starts at `OVER.z`: in front of the figure of Seven (it is at 300, with its
+ * thickness), behind the flash of a lightning (450).
+ */
+const OVER = { lift: 450, z: 360 };
+
+/** The signs over the heads of the figures ("!", "?") are in front of the high parts of a tall thing. */
+export const SIGN_Z = 445;
+
+/**
  * The ground of the scene lies under a dark haze (see `background.ts`). A tall thing is in front of the haze, so it
  * gets the haze itself: its foot exactly as the ground around it, less and less up to this height. Thus the foot has
  * no edge to the ground, and the top is clear, near to the camera.
@@ -55,6 +66,7 @@ export function withPerspective<M extends Material>(material: M, haze: Color, fo
     shader.uniforms.uHeight = { value: CAMERA_HEIGHT };
     shader.uniforms.uGround = { value: GROUND_Z };
     shader.uniforms.uFront = { value: FRONT_Z };
+    shader.uniforms.uOver = { value: new Vector2(OVER.lift, OVER.z) };
     shader.uniforms.uScene = {
       value: new Vector2(FIELD.width, FIELD.height).multiplyScalar(SCENE_SCALE),
     };
@@ -68,6 +80,7 @@ export function withPerspective<M extends Material>(material: M, haze: Color, fo
         uniform float uHeight;
         uniform float uGround;
         uniform float uFront;
+        uniform vec2 uOver;
         uniform vec2 uScene;
         varying float vLift;
         varying vec2 vSceneUv;`,
@@ -85,8 +98,9 @@ export function withPerspective<M extends Material>(material: M, haze: Color, fo
         vLift = lift;
         vSceneUv = worldPoint.xy / uScene + 0.5;
         // The tree rises to the camera: it is in front of the haze and the blurred leaves of the scene (else the
-        // haze covers its lower part, with an edge where it crosses the haze), and behind the figures.
-        worldPoint.z = uFront + lift * 0.12;
+        // haze covers its lower part, with an edge where it crosses the haze), and behind the figures. Its parts over
+        // the height of the figures are in front of them (OVER).
+        worldPoint.z = lift > uOver.x ? uOver.y + (lift - uOver.x) * 0.08 : uFront + lift * 0.12;
         vec4 mvPosition = viewMatrix * worldPoint;
         gl_Position = projectionMatrix * mvPosition;`,
       );

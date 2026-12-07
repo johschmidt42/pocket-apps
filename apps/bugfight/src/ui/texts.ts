@@ -56,6 +56,8 @@ const ENGLISH = {
   waves: "Waves",
   /** The label of one wave, and the big words at its start: "Wave 2 / 5". */
   wave: "Wave",
+  /** The banner of a checkpoint of the journey: the next level starts at once. */
+  checkpoint: "Checkpoint",
   /** The name of an empty wave for a screen reader. */
   emptyWave: "empty",
   /** The choice of the enemies of a wave: at most 3. */
@@ -879,6 +881,7 @@ const GERMAN: Texts = {
   enemies: "Gegner",
   waves: "Wellen",
   wave: "Welle",
+  checkpoint: "Checkpoint",
   emptyWave: "leer",
   enemiesOfWave: "Gegner der Welle",
   fightKind: "Kampf",

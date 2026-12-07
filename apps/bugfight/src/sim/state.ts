@@ -1064,6 +1064,8 @@ export type LessonState = {
   drum: "filling" | "full" | "emptied";
   /** The shop of the mechanic, from the first step "visit" on: she stays at her shop. Null before. */
   shop: { x: number; y: number } | null;
+  /** The tick at which Seven left the shop in the journey (`leaveShop()`), or null. */
+  leftAt: number | null;
 };
 
 /** One enemy of the wave. */

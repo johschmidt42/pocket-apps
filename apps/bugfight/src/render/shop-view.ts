@@ -9,11 +9,12 @@ import {
   SRGBColorSpace,
 } from "three";
 import { spider } from "../models/spider.ts";
-import { VISIT } from "../sim/lesson.ts";
+import { secondsSinceLeft, VISIT } from "../sim/lesson.ts";
 import type { GameState } from "../sim/state.ts";
 import { createFigureView, type FigureView } from "./figure-view.ts";
 import { context2d } from "./paint-canvas.ts";
-import { approachLeft, createShopTree, type ShopTree } from "./shop-tree.ts";
+import { approachLeft, createShopTree, departGone, type ShopTree } from "./shop-tree.ts";
+import { SIGN_Z } from "./tree-perspective.ts";
 import { TICK_SECONDS } from "../sim/field.ts";
 
 /**
@@ -152,7 +153,11 @@ export function createShopView(): ShopView {
       object.visible = true;
       time += seconds;
       // The shop lies on the ground: it comes with the ground, as far as the flight still goes.
-      const spiderAt = parts.tree.place(place, approachLeft(state.tick * TICK_SECONDS));
+      // In the journey, the shop goes down with the ground when Seven left it.
+      const since = secondsSinceLeft(state);
+      const left =
+        approachLeft(state.tick * TICK_SECONDS) - (since === null ? 0 : departGone(since));
+      const spiderAt = parts.tree.place(place, left);
       parts.tree.haze.copy(haze);
       parts.tree.update(time);
       // She waves in the entrance while Seven comes to her (the step "visit"); then she waits.
@@ -178,7 +183,7 @@ export function createShopView(): ShopView {
         BANG,
         spiderAt.scale,
       );
-      parts.bang.mesh.position.set(bang.x, bang.y + Math.sin(time * 5) * 4, 280);
+      parts.bang.mesh.position.set(bang.x, bang.y + Math.sin(time * 5) * 4, SIGN_Z);
       parts.bang.mesh.rotation.z = BANG.turn;
       parts.question.mesh.visible =
         waiting && time >= QUESTION_TIME.from && time < QUESTION_TIME.from + QUESTION_TIME.seconds;
@@ -189,7 +194,7 @@ export function createShopView(): ShopView {
         QUESTION,
         1,
       );
-      parts.question.mesh.position.set(question.x, question.y, 400);
+      parts.question.mesh.position.set(question.x, question.y, SIGN_Z);
       parts.question.mesh.rotation.z = QUESTION.turn;
     },
     reset() {

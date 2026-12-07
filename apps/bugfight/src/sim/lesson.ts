@@ -28,6 +28,18 @@ export const FLOWER_RADIUS = 34;
  */
 export const VISIT = {
   approach: { distance: 420, seconds: 4.5 },
+  /**
+   * In the journey (`?flow=journey`), Seven comes from where the level before ended: first he glides to his start
+   * (`speed` field units per second at most), his head in his direction. Then he turns up again (`turnSeconds`: in
+   * this time about two thirds of a turn). He is at his start when he is `near` to it.
+   */
+  glide: { speed: 700, turnSeconds: 0.12, near: 6 },
+  /**
+   * In the journey, Seven leaves the shop after the workshop (`leaveShop()`): he takes off, turns up, and the flight
+   * goes on. The ground gets faster in `ramp` seconds, up to `speed` field units per second: the tree goes down out of
+   * the field. After `seconds`, the next level starts.
+   */
+  depart: { ramp: 1, speed: 320, seconds: 4.5 },
   surpriseSeconds: 2.4,
   turn: { from: 3.1, seconds: 0.6 },
   flight: { from: 3.8, seconds: 1.8, swing: 60 },
@@ -58,7 +70,15 @@ export type LessonHint = Exclude<LessonStep["kind"], "visit"> | "refill" | "gas"
 
 /** Starts a lesson with its first step. The game calls it for a new game of a lesson. */
 export function startLesson(state: GameState, steps: LessonStep[]): void {
-  state.lesson = { steps, step: 0, stepTicks: 0, flowers: [], drum: "full", shop: null };
+  state.lesson = {
+    steps,
+    step: 0,
+    stepTicks: 0,
+    flowers: [],
+    drum: "full",
+    shop: null,
+    leftAt: null,
+  };
   startStep(state, state.lesson);
 }
 
@@ -200,26 +220,85 @@ function flightPath(
   };
 }
 
+/** Turns `heading` toward `target` on the shorter way: `part` of the way (0 to 1). */
+function turnToward(heading: number, target: number, part: number): number {
+  const to = target - heading;
+  return heading + Math.atan2(Math.sin(to), Math.cos(to)) * Math.min(part, 1);
+}
+
+/**
+ * Seven glides to the start of the scene (the journey): he turns his head to his way first, then he flies, faster the
+ * more he faces it. Returns null when he is there.
+ */
+function glideToStart(state: GameState): Input | null {
+  const { player } = state;
+  const dx = SCENE_START.x - player.x;
+  const dy = SCENE_START.y - player.y;
+  const distance = Math.hypot(dx, dy);
+  if (distance <= VISIT.glide.near) return null;
+  const way = headingOf(dx, dy);
+  player.heading = turnToward(player.heading, way, TICK_SECONDS / VISIT.glide.turnSeconds);
+  const facing = Math.max(Math.cos(way - player.heading), 0);
+  const move = Math.min(distance, VISIT.glide.speed * TICK_SECONDS * facing);
+  return { ...NO_INPUT, moveX: (dx / distance) * move, moveY: (dy / distance) * move };
+}
+
+/**
+ * Seven leaves the shop in the journey: he takes off, and the flight goes on (`VISIT.depart`). The game calls it when
+ * the player leaves the workshop.
+ */
+export function leaveShop(state: GameState): void {
+  const { lesson } = state;
+  if (lesson?.shop === undefined || lesson.shop === null) return;
+  lesson.leftAt = state.tick;
+  state.player.perched = false;
+}
+
+/** The seconds since Seven left the shop, or null before. */
+export function secondsSinceLeft(state: GameState): number | null {
+  const leftAt = state.lesson?.leftAt ?? null;
+  return leftAt === null ? null : (state.tick - leftAt) * TICK_SECONDS;
+}
+
+/** True when Seven left the shop and the tree is out of the field: the next level of the journey can start. */
+export function departed(state: GameState): boolean {
+  return (secondsSinceLeft(state) ?? 0) >= VISIT.depart.seconds;
+}
+
 /**
  * The input of the scene of a workshop, or null in all other levels: the scene moves Seven, not the player. He hovers,
  * turns to the mechanic, flies to her on a light S line and stays at his place. He does not fire. The scene also turns
- * him (`heading` of the player).
+ * him (`heading` of the player). In the journey, he glides to his start first, and he leaves the shop at the end.
  */
 export function sceneInput(state: GameState): Input | null {
   const { lesson, player } = state;
   // The whole level of a workshop is a scene: after the visit, Seven waits at the entrance, turned to her.
   if (lesson?.shop === undefined || lesson.shop === null) return null;
+  // He left the shop: he looks up, in the direction of the flight.
+  if (lesson.leftAt !== null) {
+    player.heading = turnToward(player.heading, 0, TICK_SECONDS / FACE_SECONDS);
+    return NO_INPUT;
+  }
   const step = lesson.steps[lesson.step];
   if (step?.kind !== "visit") {
     const { shop } = lesson;
-    const to = headingOf(shop.x - player.x, shop.y - player.y) - player.heading;
-    player.heading +=
-      Math.atan2(Math.sin(to), Math.cos(to)) * Math.min(TICK_SECONDS / FACE_SECONDS, 1);
+    player.heading = turnToward(
+      player.heading,
+      headingOf(shop.x - player.x, shop.y - player.y),
+      TICK_SECONDS / FACE_SECONDS,
+    );
     return NO_INPUT;
   }
   const seconds = lesson.stepTicks * TICK_SECONDS;
   const spot = spotOf(step);
   const first = flightPath(spot, 0).heading;
+  if (seconds < VISIT.turn.from) {
+    // In the journey he comes from elsewhere: he glides to his start, then he looks up again.
+    const glide = glideToStart(state);
+    if (glide !== null) return glide;
+    player.heading = turnToward(player.heading, 0, TICK_SECONDS / VISIT.glide.turnSeconds);
+    return NO_INPUT;
+  }
   if (seconds < VISIT.flight.from) {
     // He turns to her before he flies.
     player.heading = first * smoother((seconds - VISIT.turn.from) / VISIT.turn.seconds);

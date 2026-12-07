@@ -902,6 +902,52 @@ describe("the campaign", () => {
     expect(state().player.level).toBe(2);
   });
 
+  it("flies on in the journey: a won level is a checkpoint, and Seven leaves the workshop to the next level", async () => {
+    const { game, state } = setup(readOptions("?flow=journey"), {
+      cleared: ["first-wings", "toolbox"],
+      pollen: 30,
+      upgrades: NO_UPGRADES,
+    });
+    game.openCampaign();
+    expect(game.info().level?.id).toBe("rain");
+    game.start();
+    game.setImmortal(true);
+    game.setTimeFactor(40);
+    // The shower of rain ends: no screen, no map. The workshop comes at once.
+    await vi.waitFor(
+      () => {
+        expect(game.info().level?.id).toBe("workshop");
+      },
+      { timeout: 15000 },
+    );
+    expect(game.info().screen).toBe("playing");
+    expect(game.info().hud.checkpoint).toBe(1);
+    expect(game.info().progress.cleared).toContain("rain");
+    // Seven flies to the shop by himself: the workshop opens.
+    await vi.waitFor(
+      () => {
+        expect(game.info().screen).toBe("workshop");
+      },
+      { timeout: 15000 },
+    );
+    game.buyUpgrade("strength");
+    game.leaveWorkshop();
+    // He leaves the shop: the game runs again, and the mini boss comes when the tree is gone.
+    expect(game.info().screen).toBe("playing");
+    expect(state().player.perched).toBe(false);
+    await vi.waitFor(
+      () => {
+        expect(game.info().level?.id).toBe("mini-boss");
+      },
+      { timeout: 15000 },
+    );
+    expect(game.info().screen).toBe("playing");
+    expect(game.info().progress.cleared).toContain("workshop");
+    // The upgrade counts at once.
+    expect(state().player.level).toBe(2);
+    expect(state().player.immortal).toBe(true);
+  }, 60000);
+
   it("shows no bar of the way to the goal in a boss fight, also while the boss comes in", async () => {
     const { game, state } = setup(
       {},

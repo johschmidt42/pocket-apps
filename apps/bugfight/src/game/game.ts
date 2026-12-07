@@ -4,6 +4,7 @@ import {
   bonusOf,
   CAMPAIGN_WEAPONS,
   NEW_PROGRESS,
+  CAMPAIGN_LEVELS,
   nextLevel,
   onlyPrimaryIn,
   openLevels,
@@ -64,7 +65,14 @@ import { burstTypeOf, type SimEvent } from "../sim/events.ts";
 import { TICK_SECONDS } from "../sim/field.ts";
 import { NO_INPUT } from "../sim/input.ts";
 import { random } from "../sim/random.ts";
-import { lessonHint, startLesson, type LessonHint } from "../sim/lesson.ts";
+import {
+  departed,
+  leaveShop,
+  lessonHint,
+  secondsSinceLeft,
+  startLesson,
+  type LessonHint,
+} from "../sim/lesson.ts";
 import { roundProgress, waveBanner, type WaveBanner } from "../sim/round.ts";
 import { refillCharges } from "../sim/specials.ts";
 import { applyUpgrades } from "../sim/upgrades.ts";
@@ -167,6 +175,8 @@ export type Hud = {
   progress: number | null;
   /** The hint of the step of a lesson of the tutorial now (see `sim/lesson.ts`). Null without a lesson. */
   lesson: LessonHint | null;
+  /** The number of the checkpoint of the journey whose banner the field shows now, or null. */
+  checkpoint: number | null;
 };
 
 /**
@@ -307,6 +317,11 @@ export type GameOptions = {
   campaign?: LevelId;
   /** The pollen of Seven in the campaign at the start, for tests of the workshop. */
   pollen?: number;
+  /**
+   * The journey (`?flow=journey`, a test of the user's idea of 2026-12-07): a part of the campaign is one flight. A won
+   * level is a checkpoint: the next level starts at once, with no screen and no map, and the picture goes on.
+   */
+  journey?: boolean;
   /** The scene at the start. */
   scene?: SceneName;
   /** The special weapon at the start: the chestnut rocket or the silk bomb. */
@@ -339,6 +354,10 @@ const END_SECONDS = { won: 1.7, lost: 1.5 };
 
 /** Seven is at the shop of the mechanic: the workshop opens after this time. */
 const WORKSHOP_OPEN_SECONDS = 0.5;
+/** A level of the journey is won: the next one starts after this time (a checkpoint), with no slow motion. */
+const CHECKPOINT_SECONDS = 0.6;
+/** The banner "Checkpoint" shows for this real time. */
+const CHECKPOINT_BANNER_SECONDS = 2;
 
 /** The number of an option of the address. An option that is missing, empty or no number gives `undefined`. */
 function numberOf(query: URLSearchParams, name: string): number | undefined {
@@ -352,7 +371,7 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
  * Reads the options from the address: `?debug`, `?hit`, `?level=5`, `?weapon=spray`, `?spots=1`, `?rows=1`, `?bot`,
  * `?enemies=mosquitoes`, `?boss=bigcaterpillar` (or another name in `BOSS_CHOICES`), `?scene=pond` (or another name in `SCENES`), `?special=silk` (or `rocket`),
  * `?formation=ring` (or another name in `BLOCK_FORMATIONS`), `?entry=loop` (or another name in `BLOCK_ENTRIES`),
- * `?flights=2`, `?campaign=mini-boss` (or another id in `LEVEL_IDS`), `?pollen=60`.
+ * `?flights=2`, `?campaign=mini-boss` (or another id in `LEVEL_IDS`), `?pollen=60`, `?flow=journey`.
  */
 export function readOptions(search: string): GameOptions {
   const query = new URLSearchParams(search);
@@ -390,6 +409,7 @@ export function readOptions(search: string): GameOptions {
   if (flights !== undefined) pattern.flights = flights;
   if (Object.keys(pattern).length > 0) options.pattern = pattern;
   if (query.get("hide_ui") === "true") options.hideUi = true;
+  if (query.get("flow") === "journey") options.journey = true;
   return options;
 }
 
@@ -530,6 +550,12 @@ export function createGame(
   let alpha = 1;
   /** The presses of the special weapon with no charge left, in this game. */
   let emptyPresses = 0;
+  /** The journey: the pollen that Seven collected and that the enemies dropped in its levels before this one. */
+  let journey = { pollen: 0, dropped: 0 };
+  /** The checkpoints of the journey so far, the real time that the banner of the last one still shows, and a sound. */
+  let checkpoint = 0;
+  let checkpointSeconds = 0;
+  let checkpointSound = false;
 
   const controls = createControls(view.canvas, () => {
     if (change("pause")) controls.release();
@@ -542,7 +568,8 @@ export function createGame(
     weapon: state.player.weapon,
     primary: state.player.primary,
     color: sevenColor,
-    score: state.score,
+    // The journey counts all its pollen.
+    score: journey.pollen + state.score,
     special: state.player.special,
     onlyPrimary: state.player.onlyPrimary,
     charges: state.player.charges,
@@ -554,6 +581,7 @@ export function createGame(
         ? bestProgress
         : null,
     lesson: mode === "campaign" ? lessonHint(state) : null,
+    checkpoint: checkpointSeconds > 0 ? checkpoint : null,
   });
   const readInfo = (): GameInfo => ({
     screen,
@@ -620,6 +648,11 @@ export function createGame(
     if (mode === "campaign") applyUpgrades(state, progress.upgrades);
     state.player.immortal = immortal;
     view.reset();
+    resetRun();
+    alpha = 1;
+  };
+  /** The values of one game: its hurt, its progress, its result and its end. */
+  const resetRun = () => {
     hurt = false;
     bestProgress = 0;
     result = null;
@@ -630,7 +663,35 @@ export function createGame(
     heldCleared = false;
     victoryIn = null;
     wonEnd = null;
-    alpha = 1;
+  };
+  /** The level after this one in a journey through its part, or null: then a won level ends as before. */
+  const journeyNext = (): CampaignLevel | null => {
+    if (options.journey !== true || mode !== "campaign" || level === null) return null;
+    const { id } = level;
+    const index = CAMPAIGN_LEVELS.findIndex((entry) => entry.level.id === id);
+    const next = CAMPAIGN_LEVELS[index + 1];
+    return next?.part === partOf(level) ? next.level : null;
+  };
+  /**
+   * A checkpoint of the journey: the next level starts at once. The progress is saved as after each won level, the
+   * picture goes on, and Seven keeps his place and his spots. His weapons are full again.
+   */
+  const continueJourney = () => {
+    const next = journeyNext();
+    if (next === null) return;
+    const { x, y, spots, immortal } = state.player;
+    journey = { pollen: journey.pollen + state.score, dropped: journey.dropped + state.dropped };
+    level = next;
+    games += 1;
+    Object.assign(state, stateOfGame());
+    state.player.level = startLevel;
+    applyUpgrades(state, progress.upgrades);
+    Object.assign(state.player, { x, y, spots, immortal });
+    resetRun();
+    checkpoint += 1;
+    checkpointSeconds = CHECKPOINT_BANNER_SECONDS;
+    checkpointSound = true;
+    publish();
   };
   /** The scene that the picture shows: in the campaign the scene of the part of the level, else the chosen scene. */
   const shownScene = () => {
@@ -639,6 +700,7 @@ export function createGame(
   };
   /** The map shows a level of the campaign: the scene of its part behind it, and a new game of it. */
   const showLevel = () => {
+    journey = { pollen: 0, dropped: 0 };
     const shown = shownLevel(level);
     if (shown !== undefined) view.setScene(partOf(shown).scene);
     newGame();
@@ -648,7 +710,12 @@ export function createGame(
   /** A won level of the campaign: its pollen and its bonus, and the new progress. */
   const recordWin = () => {
     if (mode !== "campaign" || level === null) return;
-    result = { pollen: state.score, dropped: state.dropped, bonus: bonusOf(state.score, hurt) };
+    // At the end of a journey, the jar shows the pollen of all its levels.
+    result = {
+      pollen: journey.pollen + state.score,
+      dropped: journey.dropped + state.dropped,
+      bonus: bonusOf(state.score, hurt),
+    };
     winLevel(level, state.score, hurt);
   };
   /** The level counts as won, with its pollen. A new level opens on the map: the sound plays when the map shows it. */
@@ -703,7 +770,10 @@ export function createGame(
     const levelUnlocked = unlockPending && screen === "campaign";
     if (levelUnlocked) unlockPending = false;
     const events: SimEvent[] = [];
+    if (checkpointSound) events.push({ type: "checkpoint" });
+    checkpointSound = false;
     if (screen === "playing") {
+      checkpointSeconds = Math.max(checkpointSeconds - real, 0);
       // The slow motion holds its factor first. Then it goes back to the normal speed.
       slowSeconds = Math.max(slowSeconds - real, 0);
       const slow = Math.min(slowSeconds / SLOW_MOTION.returnSeconds, 1);
@@ -731,8 +801,9 @@ export function createGame(
           blastIn = BOSS_DEATH.blastSeconds;
         }
         if (event.type === "wave-cleared") {
-          // At the shop of the mechanic, the workshop opens soon: no slow motion.
+          // At the shop of the mechanic, the workshop opens soon: no slow motion. A checkpoint of the journey too.
           if (inWorkshop()) wonEnd = WORKSHOP_OPEN_SECONDS;
+          else if (journeyNext() !== null) wonEnd = CHECKPOINT_SECONDS;
           // After the death of a boss, the game ends only after its blast.
           else if (blastIn === null) {
             slowSeconds = SLOW_MOTION.holdSeconds + SLOW_MOTION.returnSeconds;
@@ -740,8 +811,8 @@ export function createGame(
           } else wonEnd = blastIn + BOSS_DEATH.afterBlastSeconds;
         }
       }
-      // Seven at the shop is no victory: no cheer, no fanfare.
-      if (inWorkshop()) {
+      // Seven at the shop is no victory: no cheer, no fanfare. A checkpoint of the journey has its own sound.
+      if (inWorkshop() || journeyNext() !== null) {
         events.splice(0, events.length, ...events.filter((event) => event.type !== "wave-cleared"));
       }
       // The win after a boss: its cheer and its fanfare wait for the blast.
@@ -778,12 +849,20 @@ export function createGame(
           // The victory comes at the latest with the end: a fast time of the game must not lose it.
           if (victoryIn !== null) events.push({ type: "wave-cleared" });
           victoryIn = null;
-          if (state.over === "won" && inWorkshop()) change("shop");
-          else {
+          if (state.over === "won" && inWorkshop()) {
+            // In the journey, Seven leaves the shop after the workshop: the next level comes when the tree is gone.
+            if (secondsSinceLeft(state) === null) {
+              change("shop");
+              controls.release();
+            } else if (departed(state)) continueJourney();
+          } else if (state.over === "won" && journeyNext() !== null) {
+            recordWin();
+            continueJourney();
+          } else {
             if (state.over === "won") recordWin();
             change(state.over === "won" ? "win" : "lose");
+            controls.release();
           }
-          controls.release();
         }
       }
     } else if (screen !== "paused") {
@@ -863,6 +942,12 @@ export function createGame(
       if (screen !== "workshop" || level === null) return;
       // The workshop counts as won: the next level opens on the map.
       winLevel(level, 0, false);
+      // In the journey, the flight goes on: Seven leaves the shop, and the next level comes after it.
+      if (journeyNext() !== null) {
+        leaveShop(state);
+        if (change("leave")) controls.lock();
+        return;
+      }
       level = nextLevel(progress) ?? level;
       showLevel();
       change("map");
@@ -894,6 +979,7 @@ export function createGame(
     },
     quit() {
       if (nextScreen(screen, "quit") === screen) return;
+      journey = { pollen: 0, dropped: 0 };
       newGame();
       change("quit");
     },

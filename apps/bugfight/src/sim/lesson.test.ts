@@ -8,10 +8,13 @@ import { TICKS_PER_SECOND } from "./field.ts";
 import { hurt } from "./hits.ts";
 import { NO_INPUT } from "./input.ts";
 import {
+  departed,
   isLessonOver,
+  leaveShop,
   lessonHint,
   lessonPart,
   sceneInput,
+  secondsSinceLeft,
   spotOf,
   startLesson,
   VISIT,
@@ -232,5 +235,42 @@ describe("the scene of the visit of the workshop", () => {
 
   test("has no scene input outside of the visit", () => {
     expect(sceneInput(createState())).toBeNull();
+    // Without a shop, there is nothing to leave.
+    const state = createState();
+    leaveShop(state);
+    expect(secondsSinceLeft(state)).toBeNull();
+    expect(departed(state)).toBe(false);
+  });
+
+  test("in the journey, Seven glides to his start first, his head in his way, then he looks up", () => {
+    const state = createState(1, {});
+    startLesson(state, [{ kind: "visit", x: 410, y: 120 }]);
+    const start = { x: state.player.x, y: state.player.y };
+    // The level before ended at the left.
+    state.player.x = -500;
+    state.player.y = 150;
+    const way = Math.atan2(start.y - 150, start.x + 500) - Math.PI / 2;
+    for (let tick = 0; tick < TICKS_PER_SECOND / 2; tick++) step(state, NO_INPUT);
+    expect(Math.cos(state.player.heading - way)).toBeGreaterThan(0.99);
+    runUntil(state, () => state.lesson!.stepTicks >= VISIT.turn.from * TICKS_PER_SECOND - 1);
+    expect(Math.hypot(state.player.x - start.x, state.player.y - start.y)).toBeLessThan(
+      VISIT.glide.near + 1,
+    );
+    expect(Math.cos(state.player.heading)).toBeGreaterThan(0.99);
+  });
+
+  test("in the journey, Seven leaves the shop: he takes off, looks up, and the flight goes on", () => {
+    const state = createState(1, {});
+    startLesson(state, [{ kind: "visit", x: 410, y: 120 }]);
+    runUntil(state, () => state.player.perched);
+    expect(secondsSinceLeft(state)).toBeNull();
+    leaveShop(state);
+    expect(state.player.perched).toBe(false);
+    expect(secondsSinceLeft(state)).toBe(0);
+    const place = { x: state.player.x, y: state.player.y };
+    runUntil(state, () => departed(state));
+    // He stays where he is, and looks up, in the direction of the flight.
+    expect(state.player).toMatchObject(place);
+    expect(Math.cos(state.player.heading)).toBeGreaterThan(0.99);
   });
 });

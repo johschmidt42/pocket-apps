@@ -130,6 +130,26 @@ The parts that each kind of level needs. The lesson, the hazard level and the en
 - **When Seven dies,** the end screen offers "Play again" (the level starts again; its pollen is gone) and "Map". The pause offers "Map" in place of "Main menu".
 - **Saving:** the data file keeps the ids of the won levels and the pollen of Seven (`campaign` in `src/schema.ts`, schema version 3). The next level is the first level of the list that the player has not won. An id that the list does not have does no harm. A new level gets a new id. Without a data folder, the progress lasts until the page closes. A page with options in its address (for example `?bot`) saves nothing, as in the free play. The address option `?campaign=mini-boss` (or another id of a level) starts the campaign at that level: all levels before it count as won. It is for tests of a later level. The option `?pollen=60` gives Seven that many pollen, for tests of the workshop (`?campaign=workshop&pollen=60`). The records in the settings (games, wins, the most pollen) count only the free play.
 
+## The journey (a test, 2026-12-07)
+
+The user's idea: the tutorial is one flight, not a list of levels that the player starts on the map. The levels are only
+checkpoints. It is a test behind the address option `?flow=journey` (the normal flow stays as it is until the user
+decides):
+
+- **A checkpoint:** a won level saves the progress as before, and the next level of the part starts at once: no screen,
+  no map, no slow motion, no fanfare. The picture goes on, and Seven keeps his place and his spots; his weapons are
+  full again. The banner "Checkpoint" shows for 2 seconds, with the sound of a step of a lesson.
+- **The pollen:** the counter at the top left goes on over all levels. The jar comes once, at the end of the part (after
+  the mini boss), with the pollen of all its levels.
+- **A death:** "Play again" starts at the last checkpoint: the start of the level, with the pollen and the upgrades of
+  then.
+- **The workshop:** Seven comes from where the level before ended. He glides to his start first, his head in his way
+  (he never flies on a slant), and turns up. Then the scene runs as before. After "Continue", he takes off from the deck
+  and looks up, the flight goes on fast (`VISIT.depart`), and the tree goes down out of the field. He flies under its
+  crown: the parts of a tall thing over 450 units (higher than the figures) are in front of the figures. Then the mini
+  boss comes.
+- **The map** stays as it is for the test: "Start" on a level starts the journey from there.
+
 ## The lesson (built in version 35.0)
 
 A lesson is a level of the tutorial that teaches the controls step by step (`kind: "lesson"` in `content/campaign.ts`, the logic in `src/sim/lesson.ts`). Its steps come first; then its waves come, as in a level with waves.

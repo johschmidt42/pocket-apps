@@ -20,7 +20,8 @@ import { createGalleryView, type GalleryShot } from "./gallery-view.ts";
 import { createGasView } from "./gas-view.ts";
 import { createLights } from "./lights.ts";
 import { createShopView } from "./shop-view.ts";
-import { approachPace } from "./shop-tree.ts";
+import { approachPace, departPace } from "./shop-tree.ts";
+import { secondsSinceLeft } from "../sim/lesson.ts";
 import { TICK_SECONDS } from "../sim/field.ts";
 import { createTreeView, OPEN_SKY } from "./tree-view.ts";
 import { createWeatherView } from "./weather-view.ts";
@@ -267,11 +268,13 @@ function createView(container: HTMLElement, scene: SceneName): View {
         return background.object;
       },
       update: (state, moment) => {
-        // At the shop of a workshop, the flight follows the approach to the shop (`shop-tree.ts`).
+        // At the shop of a workshop, the flight follows the approach to the shop (`shop-tree.ts`), and in the journey
+        // the departure from it.
         const shopScene = state.tick > 0 && (state.lesson?.shop ?? null) !== null;
-        pace = shopScene
-          ? approachPace(state.tick * TICK_SECONDS, background.groundSpeed)
-          : paceToward(pace, inArena(state) ? 0 : 1, moment.seconds);
+        const since = secondsSinceLeft(state);
+        if (shopScene && since !== null) pace = departPace(since, background.groundSpeed);
+        else if (shopScene) pace = approachPace(state.tick * TICK_SECONDS, background.groundSpeed);
+        else pace = paceToward(pace, inArena(state) ? 0 : 1, moment.seconds);
         background.update(moment.seconds, pace);
       },
       reset: () => {

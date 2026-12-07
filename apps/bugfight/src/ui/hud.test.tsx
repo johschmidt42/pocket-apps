@@ -23,6 +23,7 @@ const FULL: HudValues = {
   boss: null,
   progress: null,
   lesson: null,
+  checkpoint: null,
 };
 
 /** The drum of the "Kernspucker" with this number of stones. */
