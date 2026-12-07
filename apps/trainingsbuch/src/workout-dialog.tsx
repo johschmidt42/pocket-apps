@@ -1,3 +1,4 @@
+import type { AskAi } from "@pocket-apps/core/ai";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { Button } from "@pocket-apps/ui/components/button";
 import {
@@ -14,9 +15,12 @@ import { NativeSelect, NativeSelectOption } from "@pocket-apps/ui/components/nat
 import { Textarea } from "@pocket-apps/ui/components/textarea";
 import { moveById, moveTo, useDragSort } from "@pocket-apps/ui/drag-sort";
 import { SortHint } from "@pocket-apps/ui/sort-hint";
-import { Dices } from "lucide-react";
-import { useState } from "react";
+import { Dices, Sparkles } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
+import { AiWorkoutNotice } from "./ai-workout-notice.tsx";
+import { AiWorkoutReader } from "./ai-workout-reader.tsx";
+import type { AiWorkoutRead } from "./ai-workout.ts";
 import { EXERCISE_IDS, exercisesByName } from "./exercises.ts";
 import { Field } from "@pocket-apps/ui/field";
 import { PartRow } from "./part-row.tsx";
@@ -40,12 +44,17 @@ export type WorkoutDialogProps = {
   state: WorkoutDialogState;
   /** The names of the other workouts. A random name is never one of them. */
   takenNames: readonly string[];
+  /** Only for tests: a fake for the requests to the AI. */
+  ask?: AskAi | undefined;
   onSave: (workout: OwnWorkout) => void;
   onClose: () => void;
 };
 
-/** The dialog to add or change an own workout. */
-export function WorkoutDialog({ state, takenNames, onSave, onClose }: WorkoutDialogProps) {
+/**
+ * The dialog to add or change an own workout. A new workout has no result. The AI can fill the
+ * form of a new workout from a text or a photo.
+ */
+export function WorkoutDialog({ state, takenNames, ask, onSave, onClose }: WorkoutDialogProps) {
   return (
     <Dialog
       open={state.kind !== "closed"}
@@ -53,20 +62,19 @@ export function WorkoutDialog({ state, takenNames, onSave, onClose }: WorkoutDia
         if (!open) onClose();
       }}
     >
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-xl">
-        {state.kind === "new" && (
-          <WorkoutForm
-            key="new"
-            workout={null}
-            lockScoreType={false}
-            takenNames={takenNames}
-            onSave={onSave}
-          />
-        )}
+      <DialogContent
+        className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-xl"
+        // A click outside must not lose the inputs by mistake. Escape and × still close it.
+        onInteractOutside={(event) => {
+          event.preventDefault();
+        }}
+      >
+        {state.kind === "new" && <NewWorkout takenNames={takenNames} ask={ask} onSave={onSave} />}
         {state.kind === "edit" && (
           <WorkoutForm
             key={state.workout.id}
-            workout={state.workout}
+            initial={state.workout}
+            editing
             lockScoreType={state.resultCount > 0}
             takenNames={takenNames}
             onSave={onSave}
@@ -75,6 +83,66 @@ export function WorkoutDialog({ state, takenNames, onSave, onClose }: WorkoutDia
       </DialogContent>
     </Dialog>
   );
+}
+
+/** A new workout: the form, or the AI that fills it. `read`: what the AI read, or `null`. */
+type NewView = { kind: "form"; read: AiWorkoutRead | null } | { kind: "ai" };
+
+function NewWorkout({
+  takenNames,
+  ask,
+  onSave,
+}: {
+  takenNames: readonly string[];
+  ask: AskAi | undefined;
+  onSave: (workout: OwnWorkout) => void;
+}) {
+  // The dialog content unmounts when the dialog closes: it opens again with the empty form.
+  const [view, setView] = useState<NewView>({ kind: "form", read: null });
+  switch (view.kind) {
+    case "ai":
+      return (
+        <AiWorkoutReader
+          takenNames={takenNames}
+          ask={ask}
+          onRead={(read) => {
+            setView({ kind: "form", read });
+          }}
+          onBack={() => {
+            setView({ kind: "form", read: null });
+          }}
+        />
+      );
+    case "form":
+      return (
+        <WorkoutForm
+          // A new form for each read of the AI.
+          key={view.read?.workout.id ?? "new"}
+          initial={view.read?.workout ?? null}
+          editing={false}
+          lockScoreType={false}
+          takenNames={takenNames}
+          onSave={onSave}
+          notice={
+            view.read ? (
+              <AiWorkoutNotice read={view.read} />
+            ) : (
+              <Button
+                type="button"
+                variant="outline"
+                className="self-start"
+                onClick={() => {
+                  setView({ kind: "ai" });
+                }}
+              >
+                <Sparkles data-icon="inline-start" />
+                Mit KI ausfüllen
+              </Button>
+            )
+          }
+        />
+      );
+  }
 }
 
 /** The label of the minutes field. `null`: the score type has no minutes. */
@@ -92,23 +160,30 @@ function minutesLabel(scoreType: ScoreType): string | null {
 }
 
 function WorkoutForm({
-  workout,
+  initial,
+  editing,
   lockScoreType,
   takenNames,
   onSave,
+  notice = null,
 }: {
-  workout: OwnWorkout | null;
+  /** The values at the start: the workout to change, a workout that the AI read, or `null`. */
+  initial: OwnWorkout | null;
+  /** True for a change of a saved workout. False for a new workout. */
+  editing: boolean;
   /** True if the workout has results. Their scores need the same score type. */
   lockScoreType: boolean;
   takenNames: readonly string[];
   onSave: (workout: OwnWorkout) => void;
+  /** Below the heading: the button "Mit KI ausfüllen", or the notice of what the AI read. */
+  notice?: ReactNode;
 }) {
-  const [name, setName] = useState(workout?.name ?? "");
-  const [scoreType, setScoreType] = useState<ScoreType>(workout?.scoreType ?? "time");
-  const [minutes, setMinutes] = useState(workout?.timeCapMinutes?.toString() ?? "");
-  const [rounds, setRounds] = useState(workout?.rounds?.toString() ?? "");
-  const [drafts, setDrafts] = useState<PartDraft[]>(workout?.parts.map(draftFromPart) ?? []);
-  const [notes, setNotes] = useState(workout?.notes ?? "");
+  const [name, setName] = useState(initial?.name ?? "");
+  const [scoreType, setScoreType] = useState<ScoreType>(initial?.scoreType ?? "time");
+  const [minutes, setMinutes] = useState(initial?.timeCapMinutes?.toString() ?? "");
+  const [rounds, setRounds] = useState(initial?.rounds?.toString() ?? "");
+  const [drafts, setDrafts] = useState<PartDraft[]>(initial?.parts.map(draftFromPart) ?? []);
+  const [notes, setNotes] = useState(initial?.notes ?? "");
   const [showErrors, setShowErrors] = useState(false);
   const sort = useDragSort({
     onDrop: (draggedId, targetId, position) => {
@@ -163,7 +238,7 @@ function WorkoutForm({
         }
         const parts: Part[] = checks.flatMap((check) => (check.kind === "ok" ? [check.part] : []));
         onSave({
-          id: workout?.id ?? newId(),
+          id: initial?.id ?? newId(),
           // Without a name, the workout gets a random name.
           name: name.trim() === "" ? randomWorkoutName(takenNames) : name.trim(),
           scoreType,
@@ -175,11 +250,14 @@ function WorkoutForm({
       }}
     >
       <DialogHeader>
-        <DialogTitle>{workout ? "Workout bearbeiten" : "Eigenes Workout"}</DialogTitle>
+        <DialogTitle>{editing ? "Workout bearbeiten" : "Eigenes Workout"}</DialogTitle>
         <DialogDescription>
-          Zum Beispiel ein Workout aus deiner Box, das du wiederholen willst.
+          {editing
+            ? "Zum Beispiel ein Workout aus deiner Box, das du wiederholen willst."
+            : "Zum Beispiel ein Workout aus deiner Box. Dein Ergebnis trägst du später ein."}
         </DialogDescription>
       </DialogHeader>
+      {notice}
 
       <Field id="workout-name" label="Name (optional)">
         <div className="flex gap-2">

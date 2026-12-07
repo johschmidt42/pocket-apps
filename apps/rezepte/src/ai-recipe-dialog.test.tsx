@@ -149,7 +149,7 @@ describe("Rezept mit KI lesen", () => {
     await user.click(dialog().getByRole("button", { name: "Rezept lesen" }));
 
     expect(dialog().getByRole("alert")).toHaveTextContent(
-      "Füg einen Text ein, oder wähle ein Foto.",
+      "Gib einen Text ein, oder wähle ein Foto.",
     );
     expect(ask).not.toHaveBeenCalled();
   });

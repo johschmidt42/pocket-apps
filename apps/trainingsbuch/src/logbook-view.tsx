@@ -191,6 +191,7 @@ export function LogbookView({ ask }: LogbookViewProps) {
 
       <WorkoutDialog
         state={workoutDialog}
+        ask={ask}
         takenNames={workouts
           .filter(
             (workout) => workoutDialog.kind !== "edit" || workout.id !== workoutDialog.workout.id,

@@ -3,6 +3,14 @@
 Short records of why we chose a tool or a pattern. Newest first.
 Read the related entry before you change a decision. Add an entry for each new decision.
 
+## 2026-12-07: A new workout with the AI, and AiReadForm in core (trainingsbuch, rezepte, core)
+
+- **Context:** The user wants to add a workout without a result in `trainingsbuch`, also with the AI. The form "Eigenes Workout" saved a workout without a result already. "Mit KI eintragen" needs a result.
+- **Decision:** The dialog "Eigenes Workout" has the button "Mit KI ausfüllen". One request reads a text or up to 2 photos (for example the whiteboard), and the answer fills the form. This is the same flow as "Rezept mit KI lesen". The chat "Mit KI eintragen" stays for results.
+- **Decision:** The answer uses the schema of a new workout of the chat (`aiWorkoutSchema`). `ownFromAi()` makes the own workout for both features. A value that does not fit the exercise becomes `null`, so that the form asks for it. The chat checks the values first and asks the AI again. If another workout has the name already, the name field stays empty, and a notice tells it.
+- **Decision:** `AiReadForm` in `core/ai` has the form of the request: the text, the photos, the data notice, the spinner and "Abbrechen". `rezepte` and `trainingsbuch` had the same form. An app gives the texts and a function `read` that sends the request.
+- **Decision:** The dialog "Eigenes Workout" closes no more on a click outside, as the other AI dialogs. Else a click by mistake loses the text and the photos.
+
 ## 2026-12-07: Read a recipe with the AI (rezepte, core)
 
 - **Context:** The user wants to add recipes from a photo, a screenshot or a copied text. `trainingsbuch` already reads a result with the AI.
