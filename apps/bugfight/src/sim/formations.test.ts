@@ -1,5 +1,10 @@
 import { describe, expect, test } from "vitest";
-import type { AntGroup, BlockEntry, BlockFormation } from "../content/enemies.ts";
+import {
+  BLOCK_ENTRIES,
+  type AntGroup,
+  type BlockEntry,
+  type BlockFormation,
+} from "../content/enemies.ts";
 import { FIRST_ANTS } from "../content/waves.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import {
@@ -99,7 +104,7 @@ describe("the formations of a block", () => {
 
 describe("the ways in of a block", () => {
   test("each way starts out of the field and ends at the place", () => {
-    for (const entry of ["corners", "snake", "rain", "loop"] as const) {
+    for (const entry of BLOCK_ENTRIES) {
       const block = blockOf("block", entry);
       for (const start of blockStarts(block)) {
         expect(outOfField(start.start)).toBe(true);
@@ -113,6 +118,38 @@ describe("the ways in of a block", () => {
       }
     }
   });
+
+  test.each(["swoop", "spiral", "zigzag"] as const)(
+    "the long way %s: the members of a side fly one path, one after the other, low in the field, and take their places late",
+    (entry) => {
+      const block = blockOf("block", entry);
+      const corners = blockOf("block", "corners");
+      const left = member(0, 0, -1);
+      const far = member(4, 3, -1);
+      const place = placeOf(block, left, 0);
+      // Early on the way, members with other places are at the same point: they fly one path.
+      const early = entryOf(block, { ...left, stateTicks: 60 }, place).point;
+      const other = entryOf(block, { ...far, stateTicks: 60 }, placeOf(block, far, 0)).point;
+      expect(early.x).toBeCloseTo(other.x, 6);
+      expect(early.y).toBeCloseTo(other.y, 6);
+      // A member from the right flies the mirror picture.
+      const right = entryOf(block, { ...member(9, 0, 1), stateTicks: 60 }, place).point;
+      expect(right.x).toBeCloseTo(-early.x, 6);
+      // The path goes low into the field, near Seven.
+      let lowest = Infinity;
+      let ticks = 0;
+      while (!entryOf(block, { ...left, stateTicks: ticks }, place).arrived) {
+        lowest = Math.min(lowest, entryOf(block, { ...left, stateTicks: ticks }, place).point.y);
+        ticks += 1;
+      }
+      expect(lowest).toBeLessThan(-80);
+      // It takes more than three times as long as the way from the corners.
+      let cornerTicks = 0;
+      while (!entryOf(corners, { ...left, stateTicks: cornerTicks }, place).arrived)
+        cornerTicks += 1;
+      expect(ticks).toBeGreaterThan(3 * cornerTicks);
+    },
+  );
 
   test("the snake: a flight comes from one side on one line, the farthest places first", () => {
     const block = blockOf("block", "snake");

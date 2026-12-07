@@ -7,6 +7,7 @@ import {
   NEW_PROGRESS,
   CAMPAIGN_LEVELS,
   dropsIn,
+  entryOfWave,
   formOf,
   stayingIn,
   nextLevel,
@@ -32,6 +33,7 @@ import {
   BOSS_KINDS,
   ENEMY_CHOICES,
   KINDS_OF,
+  withEntry,
   withPattern,
   type BlockPattern,
   type Wave,
@@ -514,12 +516,15 @@ export function createGame(
    * that teaches them). `again`: a new try after a death ("Play again"): a boss enters fast.
    */
   const stateOfGame = (again = false) => {
-    const patterned = wavesOfGame().map((wave, index) =>
-      withPattern(withRows(wave, options.rows), {
+    const patterned = wavesOfGame().map((wave, index) => {
+      const shaped = withPattern(withRows(wave, options.rows), {
         ...BLOCK_PATTERNS[(games - 1 + index) % BLOCK_PATTERNS.length],
         ...options.pattern,
-      }),
-    );
+      });
+      // A level of the campaign can name the way in of a wave: it stays, also in a wave with a pattern.
+      const entry = mode === "campaign" && level !== null ? entryOfWave(level, index) : null;
+      return entry === null ? shaped : withEntry(shaped, entry);
+    });
     // A lesson starts with its steps in an empty field: its waves come after them.
     const lesson = mode === "campaign" && level !== null ? lessonOf(level) : null;
     const [first = {}, ...next] = lesson === null ? patterned : [{}, ...patterned];

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { NO_UPGRADES } from "./upgrades.ts";
 import {
   dropsIn,
+  entryOfWave,
   bonusOf,
   CAMPAIGN,
   CAMPAIGN_LEVELS,
@@ -167,6 +168,17 @@ describe("the campaign", () => {
       pollen: 40,
       upgrades: NO_UPGRADES,
     });
+  });
+
+  it("gives a wave of a level its way in, or the usual one", () => {
+    const entrance = levelOf("nest-entrance");
+    expect(entryOfWave(entrance, 0)).toBeNull();
+    expect(entryOfWave(entrance, 1)).toBe("swoop");
+    expect(entryOfWave(entrance, 9)).toBeNull();
+    expect(entryOfWave(levelOf("toolbox"), 0)).toBeNull();
+    const [first, second] = wavesOfLevel(entrance);
+    expect(first?.ants?.entry).toBe("corners");
+    expect(second?.fireants?.entry).toBe("swoop");
   });
 
   it("builds the waves of a level: its choices of the enemies with its amount, its rain, or its boss", () => {

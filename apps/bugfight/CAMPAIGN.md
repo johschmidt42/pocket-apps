@@ -147,6 +147,7 @@ The user started chapter 1 on 2026-12-07. After the first try, the user found it
 
 Rules and numbers:
 
+- **Long ways in** (the user's wish, 2026-12-07: waves get more varied when the ants first fly complex paths and take their places very late): most waves of chapter 1 fly in on a long way, "swoop", "spiral" or "zigzag" (see "The ways in" in DESIGN.md), named for each wave in `entries`. Some waves keep the usual way in from the corners.
 - **The leafcutter ants come only with other ants** (the user): alone, they only drop leaves that do no harm. A unit test checks it.
 - **The levels get longer and harder.** The bot (with the fire power 1, the "Kernspucker", the chestnut rocket and the gas, with drops) wins each level with waves: about 2 minutes for the first, 2.2, 2.7, 2.9 and 3.6 for the last (8 games each; one loss in the brood chambers). A test plays 3 games of each level and asks for 2 wins.
 - **The queen** is good with the strength 2 to 3 (the user, 2026-12-07): the player has it after the workshop of the tutorial and the workshops of chapter 1. The bot needs the fire power 4, but a player is better than the bot.

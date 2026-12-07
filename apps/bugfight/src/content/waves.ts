@@ -1,4 +1,4 @@
-import { ANT_QUEEN, BIG_CATERPILLAR, type BossInfo } from "./enemies.ts";
+import { ANT_QUEEN, BIG_CATERPILLAR, type BlockEntry, type BossInfo } from "./enemies.ts";
 import type {
   AntGroup,
   BeetleGroup,
@@ -171,6 +171,19 @@ export function withPattern(wave: Wave, pattern: Partial<BlockPattern>): Wave {
     if (block !== undefined) patterned[key] = { ...block, ...pattern };
   }
   return patterned;
+}
+
+/**
+ * The wave with the way in `entry` for each of its blocks, also in a mixed wave: the way in does not change the
+ * places, only the flight to them.
+ */
+export function withEntry(wave: Wave, entry: BlockEntry): Wave {
+  const entered: Wave = { ...wave };
+  for (const key of BLOCKS) {
+    const block = wave[key];
+    if (block !== undefined) entered[key] = { ...block, entry };
+  }
+  return entered;
 }
 
 /** The enemies that the player can choose on the title screen of the demo. */

@@ -4,8 +4,8 @@ import { waveOfChoices } from "./rounds.ts";
 import { NO_DAMAGE_BONUS } from "./tuning.ts";
 import { NO_UPGRADES, type UpgradeName } from "./upgrades.ts";
 import type { NestForm, SceneName } from "./scenes.ts";
-import type { EnemyKindName } from "./enemies.ts";
-import { BOSS_WAVES, type BossChoice, type EnemyChoice, type Wave } from "./waves.ts";
+import type { BlockEntry, EnemyKindName } from "./enemies.ts";
+import { BOSS_WAVES, withEntry, type BossChoice, type EnemyChoice, type Wave } from "./waves.ts";
 import type { PrimaryWeapon, SpecialWeapon } from "./weapons.ts";
 
 /**
@@ -80,6 +80,11 @@ export type CampaignLevel =
       onlyPrimary: boolean;
       /** Optional. The form of the scene of its part: the place changes a little with each level (`NEST_FORMS`). */
       form?: NestForm;
+      /**
+       * Optional. The way in of the blocks of each wave, in the order of the waves (null: the usual way in). The user's
+       * wish (2026-12-07): some waves fly long, complex paths first and take their places late.
+       */
+      entries?: (BlockEntry | null)[];
     }
   | {
       id: LevelId;
@@ -180,6 +185,7 @@ export const CAMPAIGN: CampaignPart[] = [
         kind: "waves",
         form: "entrance",
         waves: [["ants"], ["fireants"], ["ants", "leafcutters"], ["ants", "fireants"]],
+        entries: [null, "swoop", null, "zigzag"],
         amount: 0.8,
         onlyPrimary: false,
       },
@@ -189,6 +195,7 @@ export const CAMPAIGN: CampaignPart[] = [
         kind: "waves",
         form: "tunnels",
         waves: [["carpenters"], ["leafcutters", "fireants"], ["guards"], ["ants", "carpenters"]],
+        entries: ["spiral", "swoop", null, "zigzag"],
         amount: 0.85,
         onlyPrimary: false,
       },
@@ -204,6 +211,7 @@ export const CAMPAIGN: CampaignPart[] = [
           ["fireants", "guards"],
           ["ants", "fireants", "leafcutters"],
         ],
+        entries: ["swoop", "zigzag", "spiral", null],
         amount: 0.9,
         onlyPrimary: false,
       },
@@ -218,6 +226,7 @@ export const CAMPAIGN: CampaignPart[] = [
           ["fireants", "leafcutters"],
           ["guards", "carpenters", "ants"],
         ],
+        entries: ["zigzag", "spiral", "swoop", "spiral"],
         amount: 1,
         onlyPrimary: false,
       },
@@ -234,6 +243,7 @@ export const CAMPAIGN: CampaignPart[] = [
           ["carpenters", "guards", "fireants"],
           ["ants", "leafcutters", "carpenters"],
         ],
+        entries: ["spiral", "swoop", "zigzag", "spiral", "swoop"],
         amount: 1,
         onlyPrimary: false,
       },
@@ -317,6 +327,11 @@ export function levelToShowIn(
   return part.levels.filter((level) => open.includes(level)).at(-1);
 }
 
+/** The way in of the blocks of a wave of a level, or null for the usual way in. */
+export function entryOfWave(level: CampaignLevel, index: number): BlockEntry | null {
+  return level.kind === "waves" ? (level.entries?.[index] ?? null) : null;
+}
+
 /** The form of the scene of a level, or null: the scene of its part as it is (see `NEST_FORMS`). */
 export function formOf(level: CampaignLevel): NestForm | null {
   return level.kind === "waves" ? (level.form ?? null) : null;
@@ -374,7 +389,10 @@ function calmed(wave: Wave): Wave {
 export function wavesOfLevel(level: CampaignLevel): Wave[] {
   switch (level.kind) {
     case "waves":
-      return choiceWaves(level.waves, level.amount);
+      return choiceWaves(level.waves, level.amount).map((wave, index) => {
+        const entry = entryOfWave(level, index);
+        return entry === null ? wave : withEntry(wave, entry);
+      });
     case "lesson": {
       const waves = choiceWaves(level.waves, level.amount);
       return level.calm ? waves.map(calmed) : waves;

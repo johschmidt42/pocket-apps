@@ -53,7 +53,15 @@ export const BLOCK_FORMATIONS = ["block", "wedge", "ring", "wings"] as const;
 export type BlockFormation = (typeof BLOCK_FORMATIONS)[number];
 
 /** The ways in of a block: see `sim/formations.ts`. */
-export const BLOCK_ENTRIES = ["corners", "snake", "rain", "loop"] as const;
+export const BLOCK_ENTRIES = [
+  "corners",
+  "snake",
+  "rain",
+  "loop",
+  "swoop",
+  "spiral",
+  "zigzag",
+] as const;
 export type BlockEntry = (typeof BLOCK_ENTRIES)[number];
 
 /**

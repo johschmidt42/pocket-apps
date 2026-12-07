@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { BLOCK_PATTERNS, WAVES, withPattern } from "./waves.ts";
+import { BLOCK_PATTERNS, WAVES, withEntry, withPattern } from "./waves.ts";
 
 describe("the patterns of a block", () => {
   test("a wave of one block alone gets the pattern", () => {
@@ -10,6 +10,16 @@ describe("the patterns of a block", () => {
     expect(withPattern(WAVES.leafcutters, ring).leafcutters).toMatchObject(ring);
     // The wave itself stays as it was.
     expect(WAVES.ants.ants).toMatchObject({ formation: "block", entry: "corners" });
+  });
+
+  test("a way in goes to each block, also in a mixed wave; the other enemies stay as they are", () => {
+    const mixed = { ...WAVES.ants, ...WAVES.leafcutters, ...WAVES.mosquitoes };
+    const entered = withEntry(mixed, "swoop");
+    expect(entered.ants?.entry).toBe("swoop");
+    expect(entered.leafcutters?.entry).toBe("swoop");
+    expect(entered.ants?.formation).toBe(mixed.ants?.formation);
+    expect(entered.mosquitoes).toBe(mixed.mosquitoes);
+    expect(mixed.ants?.entry).toBe("corners");
   });
 
   test("a mixed wave and a wave with no block keep their places", () => {

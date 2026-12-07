@@ -26,7 +26,145 @@ const ENTRY: Record<BlockEntry, { time: number; evenSpeed: boolean; gap: number 
   snake: { time: 1.7, evenSpeed: true, gap: 1.4 },
   rain: { time: 0.8, evenSpeed: false, gap: 1 },
   loop: { time: 1.6, evenSpeed: true, gap: 1 },
+  swoop: { time: 3.2, evenSpeed: true, gap: 1.2 },
+  spiral: { time: 3.4, evenSpeed: true, gap: 1.2 },
+  zigzag: { time: 3.8, evenSpeed: true, gap: 1.2 },
 };
+
+/** The long ways in: each member follows one long path through the field, and takes its place only at its end. */
+type PathEntry = Extract<BlockEntry, "swoop" | "spiral" | "zigzag">;
+
+/** The middle of the spiral of the way "spiral". */
+const SPIRAL_MIDDLE: Point = { x: 0, y: -30 };
+
+/**
+ * The paths of the long ways in, for a member from the left side (a member from the right flies the mirror picture),
+ * and the part of the way at which the member leaves the path for its place (the user's wish, 2026-12-07: the ants fly
+ * complex paths first and take their places very late).
+ * - "swoop": from the top corner deep down past Seven, across the field, in a wide curve up again, and to the middle.
+ * - "spiral": from over the middle, around the middle of the field in a spiral that gets smaller, up to the middle.
+ * - "zigzag": across the field and back, lower each time, then up through the middle.
+ */
+const PATH_POINTS: Record<PathEntry, { points: Point[]; leave: number }> = {
+  swoop: {
+    points: [
+      { x: -920, y: 300 },
+      { x: -600, y: 120 },
+      { x: -300, y: -190 },
+      { x: 0, y: -310 },
+      { x: 300, y: -260 },
+      { x: 560, y: -60 },
+      { x: 560, y: 160 },
+      { x: 300, y: 260 },
+      { x: 0, y: 220 },
+    ],
+    leave: 0.86,
+  },
+  spiral: {
+    points: [
+      { x: -60, y: 560 },
+      ...Array.from({ length: 17 }, (_, step) => {
+        const angle = Math.PI / 2 + (step / 16) * 2 * Math.PI;
+        const radius = 330 - (step / 16) * 150;
+        return {
+          x: SPIRAL_MIDDLE.x + Math.cos(angle) * radius * 1.35,
+          y: SPIRAL_MIDDLE.y + Math.sin(angle) * radius,
+        };
+      }),
+    ],
+    leave: 0.88,
+  },
+  zigzag: {
+    points: [
+      { x: -920, y: 330 },
+      { x: 450, y: 260 },
+      { x: 590, y: 150 },
+      { x: -450, y: 60 },
+      { x: -590, y: -60 },
+      { x: 450, y: -150 },
+      { x: 590, y: -260 },
+      { x: 200, y: -260 },
+      { x: 0, y: -90 },
+      { x: 0, y: 120 },
+    ],
+    leave: 0.86,
+  },
+};
+
+/**
+ * A path through its points, as a smooth curve (Catmull-Rom) of many short steps, with the length along it at each
+ * point: the members fly it at one speed.
+ */
+type SampledPath = { points: Point[]; lengths: number[] };
+
+function samplePath(through: Point[]): SampledPath {
+  const points: Point[] = [];
+  for (let index = 0; index < through.length - 1; index++) {
+    const before = through[index - 1] ?? through[index] ?? { x: 0, y: 0 };
+    const from = through[index] ?? before;
+    const to = through[index + 1] ?? from;
+    const after = through[index + 2] ?? to;
+    for (let step = 0; step < 16; step++) {
+      const t = step / 16;
+      const t2 = t * t;
+      const t3 = t2 * t;
+      const along = (a: number, b: number, c: number, d: number) =>
+        0.5 *
+        (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (3 * b - a - 3 * c + d) * t3);
+      points.push({
+        x: along(before.x, from.x, to.x, after.x),
+        y: along(before.y, from.y, to.y, after.y),
+      });
+    }
+  }
+  points.push(through[through.length - 1] ?? { x: 0, y: 0 });
+  const lengths = [0];
+  for (let index = 1; index < points.length; index++) {
+    const from = points[index - 1] ?? { x: 0, y: 0 };
+    const to = points[index] ?? from;
+    lengths.push((lengths[index - 1] ?? 0) + Math.hypot(to.x - from.x, to.y - from.y));
+  }
+  return { points, lengths };
+}
+
+const SAMPLED: Record<PathEntry, SampledPath> = {
+  swoop: samplePath(PATH_POINTS.swoop.points),
+  spiral: samplePath(PATH_POINTS.spiral.points),
+  zigzag: samplePath(PATH_POINTS.zigzag.points),
+};
+
+/** The point at the part `part` (0 to 1) of the length of a path. */
+function alongPath(path: SampledPath, part: number): Point {
+  const total = path.lengths[path.lengths.length - 1] ?? 0;
+  const wanted = clamp(part, 0, 1) * total;
+  let index = 1;
+  while (index < path.lengths.length - 1 && (path.lengths[index] ?? 0) < wanted) index += 1;
+  const before = path.lengths[index - 1] ?? 0;
+  const span = (path.lengths[index] ?? before) - before;
+  const from = path.points[index - 1] ?? { x: 0, y: 0 };
+  const to = path.points[index] ?? from;
+  const t = span <= 0 ? 0 : (wanted - before) / span;
+  return { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t };
+}
+
+/**
+ * The point of a member on a long way in: on the path (mirrored for a member from the right), then from the end of
+ * the path on a soft curve to its place.
+ */
+function pathEntryPoint(entry: PathEntry, side: Side, place: Point, part: number): Point {
+  const { leave } = PATH_POINTS[entry];
+  const mirror = (point: Point): Point => ({ x: -side * point.x, y: point.y });
+  if (part <= leave) return mirror(alongPath(SAMPLED[entry], part / leave));
+  const end = mirror(alongPath(SAMPLED[entry], 1));
+  const before = mirror(alongPath(SAMPLED[entry], 0.97));
+  const ahead = { x: end.x + (end.x - before.x) * 3, y: end.y + (end.y - before.y) * 3 };
+  const t = smooth((part - leave) / (1 - leave));
+  const rest = 1 - t;
+  return {
+    x: rest * rest * end.x + 2 * rest * t * ahead.x + t * t * place.x,
+    y: rest * rest * end.y + 2 * rest * t * ahead.y + t * t * place.y,
+  };
+}
 
 /** `value`, but not less than `least` and not more than `most`. */
 const clamp = (value: number, least: number, most: number): number =>
@@ -187,6 +325,7 @@ const rainStart = (place: Point): Point => ({ x: place.x, y: FIELD.height / 2 + 
  *   chain. Each one leaves the line to its place a little before the line is over its place.
  * - "rain": straight down from over its place, with a small swing.
  * - "loop": from its top corner, a full loop in the field at its side, then up to its place.
+ * - "swoop", "spiral", "zigzag": the long ways in (`PATH_POINTS`).
  */
 function entryPoint(block: AntGroup, member: InBlock, place: Point, part: number): Point {
   const side = member.side;
@@ -250,6 +389,10 @@ function entryPoint(block: AntGroup, member: InBlock, place: Point, part: number
         (part - 0.65) / 0.35,
       );
     }
+    case "swoop":
+    case "spiral":
+    case "zigzag":
+      return pathEntryPoint(block.entry, side, place, part);
   }
 }
 
@@ -298,6 +441,8 @@ export type BlockStart = {
  * - "snake": each flight comes from one side, in turns from the left and from the right. The members with the
  *   farthest places come first.
  * - "rain": column by column from one side, in turns from the left and from the right.
+ * - "swoop", "spiral": as "corners": each half of the block on its own path, as mirror pictures that cross.
+ * - "zigzag": as "snake": each flight from one side.
  */
 export function blockStarts(block: AntGroup): BlockStart[] {
   const flights = clamp(Math.round(block.flights), 1, block.rows);
@@ -321,9 +466,12 @@ export function blockStarts(block: AntGroup): BlockStart[] {
     switch (block.entry) {
       case "corners":
       case "loop":
+      case "swoop":
+      case "spiral":
         return cornerSide(member);
       case "snake":
       case "rain":
+      case "zigzag":
         return flightSide(member);
     }
   };
@@ -338,6 +486,8 @@ export function blockStarts(block: AntGroup): BlockStart[] {
     switch (block.entry) {
       case "corners":
       case "loop":
+      case "swoop":
+      case "spiral":
         // Row by row, and in each row the outer member first at each corner.
         return rankOf(
           member,
@@ -345,6 +495,7 @@ export function blockStarts(block: AntGroup): BlockStart[] {
           (a, b) => a.inFlight - b.inFlight || Math.abs(b.place.x) - Math.abs(a.place.x),
         );
       case "snake":
+      case "zigzag":
         // The farthest place first.
         return rankOf(
           member,
