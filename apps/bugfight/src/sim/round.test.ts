@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { ANT } from "../content/enemies.ts";
-import { LOOT, WAVE_BREAK_SECONDS } from "../content/tuning.ts";
+import { LOOT, STAYING_BREAK_SECONDS, WAVE_BREAK_SECONDS } from "../content/tuning.ts";
 import { DROPS } from "../content/drops.ts";
 import { WAVES } from "../content/waves.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
@@ -177,7 +177,8 @@ describe("the chains of the processionary caterpillars", () => {
       hurt(state, enemy, 10_000, []);
     }
     state.enemies = state.enemies.filter((enemy) => enemy.kind !== "ant");
-    runUntil(state, () => state.round.number === 2, WAVE_BREAK_SECONDS + 0.5);
+    // A short pause: the caterpillars are still there.
+    runUntil(state, () => state.round.number === 2, STAYING_BREAK_SECONDS + 0.1);
     expect(state.enemies.filter((enemy) => enemy.kind === "caterpillar")).toHaveLength(
       caterpillars.length,
     );

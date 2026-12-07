@@ -1,7 +1,13 @@
 import { isShowerRunning } from "./rain.ts";
 import { isLessonRunning } from "./lesson.ts";
 import { bodyOf, CATERPILLAR, WEAVER } from "../content/enemies.ts";
-import { GAS_HITS_PER_SECOND, MUZZLE_Y, PLAYER, WAVE_BREAK_SECONDS } from "../content/tuning.ts";
+import {
+  GAS_HITS_PER_SECOND,
+  MUZZLE_Y,
+  PLAYER,
+  STAYING_BREAK_SECONDS,
+  WAVE_BREAK_SECONDS,
+} from "../content/tuning.ts";
 import { BURNING_GLASS, DANDELION, lensOf } from "../content/weapons.ts";
 import { isWrapped } from "./cocoons.ts";
 import { ticksOf } from "./enemy-helpers.ts";
@@ -313,7 +319,9 @@ export function checkWon(state: GameState, events: SimEvent[]): void {
   // A shower of rain is won when the sun is out again after the rain.
   if (isShowerRunning(state)) return;
   if (round.next.length > 0) {
-    round.breakTicks = ticksOf(WAVE_BREAK_SECONDS);
+    round.breakTicks = ticksOf(
+      state.enemies.length > 0 ? STAYING_BREAK_SECONDS : WAVE_BREAK_SECONDS,
+    );
     events.push({ type: "wave-done", number: round.number });
     return;
   }

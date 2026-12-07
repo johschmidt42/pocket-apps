@@ -57,6 +57,11 @@ export const GAS_HITS_PER_SECOND = 10;
 /** The pollen that dead enemies drop. All lengths are in field units, all times in seconds. */
 /** Between two waves of a round, the field is free for this time. Seven can collect the pollen. */
 export const WAVE_BREAK_SECONDS = 2.5;
+/**
+ * The pause is this short when enemies of the old wave stay in the field (`RoundState.staying`): the field is not free,
+ * and the player must not wait long for the next wave (the user's wish).
+ */
+export const STAYING_BREAK_SECONDS = 0.5;
 
 export const LOOT = {
   /** This part of the dead enemies drops pollen: about each fourth. */
