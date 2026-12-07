@@ -38,9 +38,25 @@ const LOOK_SECONDS = 0.25;
 
 /** The size of the signs. */
 const MARK_SIZE = 104;
-/** The signs stand close to the head, at its top right, a little slanted: as in a comic. */
-const BANG = { x: 58, y: 78, turn: -0.18 };
-const QUESTION = { x: 42, y: 52, turn: -0.18 };
+/**
+ * The signs stand over the head, as in a comic: `ahead` in the direction of the look of the figure, and `side` to its
+ * right. They go with the head when the figure turns. They stay upright and a little slanted: we read them.
+ */
+const BANG = { ahead: 72, side: 30, turn: -0.18 };
+const QUESTION = { ahead: 64, side: 26, turn: -0.18 };
+
+/** The place of a sign over the head of a figure at `at` that looks in the direction `look` (a unit vector). */
+function overHead(
+  at: { x: number; y: number },
+  look: { x: number; y: number },
+  place: { ahead: number; side: number },
+  scale: number,
+): { x: number; y: number } {
+  return {
+    x: at.x + (look.x * place.ahead + look.y * place.side) * scale,
+    y: at.y + (look.y * place.ahead - look.x * place.side) * scale,
+  };
+}
 /** The "?" at Seven shows from his surprise until he flies. */
 const QUESTION_TIME = {
   from: VISIT.surpriseSeconds,
@@ -149,15 +165,24 @@ export function createShopView(): ShopView {
       look += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(seconds / LOOK_SECONDS, 1);
       parts.figure.object.rotation.z = look;
       parts.bang.mesh.visible = waiting;
-      parts.bang.mesh.position.set(
-        spiderAt.x + BANG.x,
-        spiderAt.y + BANG.y + Math.sin(time * 5) * 4,
-        280,
+      const bang = overHead(
+        spiderAt,
+        { x: Math.sin(look), y: -Math.cos(look) },
+        BANG,
+        spiderAt.scale,
       );
+      parts.bang.mesh.position.set(bang.x, bang.y + Math.sin(time * 5) * 4, 280);
       parts.bang.mesh.rotation.z = BANG.turn;
       parts.question.mesh.visible =
         waiting && time >= QUESTION_TIME.from && time < QUESTION_TIME.from + QUESTION_TIME.seconds;
-      parts.question.mesh.position.set(player.x + QUESTION.x, player.y + QUESTION.y, 400);
+      // Seven looks up at the heading 0; a larger heading turns him to the left.
+      const question = overHead(
+        player,
+        { x: -Math.sin(player.heading), y: Math.cos(player.heading) },
+        QUESTION,
+        1,
+      );
+      parts.question.mesh.position.set(question.x, question.y, 400);
       parts.question.mesh.rotation.z = QUESTION.turn;
     },
     reset() {
