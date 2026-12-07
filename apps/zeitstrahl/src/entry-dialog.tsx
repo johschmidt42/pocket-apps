@@ -66,7 +66,16 @@ export function EntryDialog({ draft, onSave, onRemove, onClose }: EntryDialogPro
         if (!open) onClose();
       }}
     >
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
+      <DialogContent
+        className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
+        // An existing entry: focus the dialog, not the title. On a phone, the keyboard would open
+        // and cover the entry, also when the user only wants to read it.
+        onOpenAutoFocus={(event) => {
+          if (draft?.kind !== "edit") return;
+          event.preventDefault();
+          if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus();
+        }}
+      >
         {draft && (
           <EntryForm
             key={draft.kind === "edit" ? draft.entry.id : "new"}
@@ -265,7 +274,7 @@ function EntryForm({ draft, onSave, onRemove }: EntryFormProps) {
         <Textarea
           id="entry-description"
           value={description}
-          placeholder="Erscheint, wenn die Maus auf dem Eintrag ist."
+          placeholder="Erscheint, wenn du auf den Eintrag zeigst oder tippst."
           aria-describedby="entry-description-hint"
           onChange={(event) => {
             setDescription(event.target.value);

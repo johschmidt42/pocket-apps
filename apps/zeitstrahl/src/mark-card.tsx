@@ -7,10 +7,10 @@ import { HintTooltip } from "./hint-tooltip.tsx";
 import { LeafTooltip } from "./leaf-tooltip.tsx";
 import type { Entry } from "./schema.ts";
 import { hasDescription } from "./timelines.ts";
-import { CARD_ATTRIBUTE, OUTWARD_ATTRIBUTE } from "./use-active-card.ts";
+import { ACTION_ATTRIBUTE, CARD_ATTRIBUTE, OUTWARD_ATTRIBUTE } from "./use-active-card.ts";
 
 /**
- * `edit`: a click on a card opens the entry, and the eye button on a card hides or shows the
+ * `edit`: a click on a card opens the entry (on a touch screen: a second tap), and the eye button on a card hides or shows the
  * entry. `example`: the cards only show the entries, with their descriptions.
  */
 export type ChartActions =
@@ -86,6 +86,8 @@ export type MarkCardProps = {
   bubble: BubblePlace;
   /** Closes the bubble of this card, for example on Escape or before the dialog opens. */
   onCloseBubble: () => void;
+  /** `true` if a click on the card opens the entry now (see `useActiveCard().opens`). */
+  opens: (id: string) => boolean;
   actions: ChartActions;
 };
 
@@ -107,6 +109,7 @@ export function MarkCard({
   showBubble,
   bubble,
   onCloseBubble,
+  opens,
   actions,
 }: MarkCardProps) {
   const { entry } = mark;
@@ -147,6 +150,8 @@ export function MarkCard({
         type="button"
         className={`cursor-pointer outline-none after:absolute after:inset-0 after:rounded-[inherit] focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50 ${mainClass}`}
         onClick={() => {
+          // On a touch screen, the first tap only shows the description and the dates.
+          if (!opens(entry.id)) return;
           onCloseBubble();
           actions.onEdit(entry);
         }}
@@ -186,12 +191,13 @@ export function MarkCard({
             // Below the button: above it, the hint would cover the description bubble.
             <HintTooltip hint={hidden ? "Einblenden" : "Ausblenden"} side="bottom">
               <Button
+                {...{ [ACTION_ATTRIBUTE]: "" }}
                 variant="ghost"
                 size="icon-xs"
                 className={
                   hidden
-                    ? "absolute top-1.5 right-2 cursor-pointer text-muted-foreground"
-                    : "absolute top-1.5 right-2 cursor-pointer text-muted-foreground transition-opacity group-focus-within/card:opacity-100 group-hover/card:opacity-100 pointer-fine:opacity-0"
+                    ? "absolute top-1.5 right-2 cursor-pointer text-muted-foreground pointer-coarse:size-8"
+                    : "absolute top-1.5 right-2 cursor-pointer text-muted-foreground transition-opacity group-focus-within/card:opacity-100 group-hover/card:opacity-100 pointer-coarse:size-8 pointer-fine:opacity-0"
                 }
                 aria-label={hidden ? `„${entry.title}“ einblenden` : `„${entry.title}“ ausblenden`}
                 onClick={() => {

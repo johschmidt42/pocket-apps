@@ -227,3 +227,47 @@ test.describe("zeitstrahl in Chrome and Edge", () => {
     expect(pageErrors).toEqual([]);
   });
 });
+
+test.describe("zeitstrahl on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("shows the description after a tap and opens the entry after a second tap", async ({
+    page,
+    pageErrors,
+  }) => {
+    await withDataFolder(page);
+    await page.goto(releaseUrl("zeitstrahl.html"));
+    await page.getByRole("button", { name: "Ordner wählen …" }).click();
+
+    // The example: its cards have no click, but a tap shows the description.
+    await page.getByText("Studium", { exact: true }).tap();
+    await expect(page.getByRole("tooltip")).toContainText("Bachelor und Master in Informatik");
+    await page.getByRole("heading", { level: 2 }).tap();
+    await expect(page.getByRole("tooltip")).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Neuer Eintrag" }).tap();
+    await page.getByLabel("Bezeichnung").fill("Studium");
+    await page.getByLabel("Genauigkeit").selectOption("day");
+    await page.getByLabel("Datum").fill("2026-12-03");
+    await page.getByLabel("Beschreibung (optional)").fill("Informatik in Köln");
+    await page.getByRole("button", { name: "Speichern" }).tap();
+
+    // In Chrome, the tap focuses the card before its click. The first tap still does not open it.
+    const card = page.getByRole("button", { name: /^Studium/ });
+    await card.tap();
+    await expect(page.getByRole("tooltip")).toContainText("Informatik in Köln");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await card.tap();
+    await expect(page.getByRole("heading", { name: "Eintrag bearbeiten" })).toBeVisible();
+    await expect(page.getByLabel("Bezeichnung")).not.toBeFocused();
+    await page.getByRole("button", { name: "Close" }).tap();
+
+    // A tap on the eye button hides or shows the entry, but it does not show the description.
+    await page.getByRole("button", { name: "„Studium“ ausblenden" }).tap();
+    await page.getByRole("button", { name: /Ausgeblendete zeigen/ }).tap();
+    await page.getByRole("button", { name: "„Studium“ einblenden" }).tap();
+    await expect(page.getByRole("button", { name: "„Studium“ ausblenden" })).toBeVisible();
+    await expect(page.getByRole("tooltip")).toHaveCount(0);
+    expect(pageErrors).toEqual([]);
+  });
+});
