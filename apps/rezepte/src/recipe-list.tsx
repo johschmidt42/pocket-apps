@@ -1,7 +1,7 @@
 import { Button } from "@pocket-apps/ui/components/button";
 import { Input } from "@pocket-apps/ui/components/input";
 import { Label } from "@pocket-apps/ui/components/label";
-import { ChefHat, Plus, Search } from "lucide-react";
+import { ChefHat, Plus, Search, Sparkles } from "lucide-react";
 import { LabelToggle } from "./label-toggle.tsx";
 import { RecipeCard } from "./recipe-card.tsx";
 import { filterRecipes, hasLabel, removeLabel, sortByTitle } from "./recipes.ts";
@@ -19,6 +19,8 @@ export type RecipeListProps = {
   onFilter: (filter: string[]) => void;
   onOpen: (id: string) => void;
   onNew: () => void;
+  /** Opens "Rezept mit KI lesen". */
+  onAi: () => void;
 };
 
 /** All recipes from A to Z, with a search field and a filter by labels. */
@@ -31,6 +33,7 @@ export function RecipeList({
   onFilter,
   onOpen,
   onNew,
+  onAi,
 }: RecipeListProps) {
   const found = sortByTitle(filterRecipes(recipes, search, filter));
   const filtered = search.trim() !== "" || filter.length > 0;
@@ -52,12 +55,16 @@ export function RecipeList({
             type="search"
             className="pl-9"
             value={search}
-            placeholder="Rezept oder Zutat"
+            placeholder="Rezept, Zutat"
             onChange={(event) => {
               onSearch(event.target.value);
             }}
           />
         </div>
+        <Button variant="outline" aria-label="Rezept mit KI lesen" onClick={onAi}>
+          <Sparkles data-icon="inline-start" />
+          KI
+        </Button>
         <Button aria-label="Neues Rezept" onClick={onNew}>
           <Plus data-icon="inline-start" />
           <span aria-hidden="true" className="sm:hidden">
@@ -91,10 +98,16 @@ export function RecipeList({
           <p className="max-w-xs text-sm text-muted-foreground">
             Lege dein erstes Rezept an. Nur der Name ist Pflicht.
           </p>
-          <Button onClick={onNew}>
-            <Plus data-icon="inline-start" />
-            Erstes Rezept anlegen
-          </Button>
+          <div className="flex flex-wrap justify-center gap-2">
+            <Button onClick={onNew}>
+              <Plus data-icon="inline-start" />
+              Erstes Rezept anlegen
+            </Button>
+            <Button variant="outline" onClick={onAi}>
+              <Sparkles data-icon="inline-start" />
+              Mit KI lesen
+            </Button>
+          </div>
         </div>
       ) : (
         <>

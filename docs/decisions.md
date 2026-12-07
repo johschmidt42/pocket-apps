@@ -3,6 +3,14 @@
 Short records of why we chose a tool or a pattern. Newest first.
 Read the related entry before you change a decision. Add an entry for each new decision.
 
+## 2026-12-07: Read a recipe with the AI (rezepte, core)
+
+- **Context:** The user wants to add recipes from a photo, a screenshot or a copied text. `trainingsbuch` already reads a result with the AI.
+- **Decision:** One request, no chat. The answer fills the form "Neues Rezept". The user checks it there and saves it, as a recipe without the AI. A notice above the form shows the cost.
+- **Decision:** The answer schema allows only the German units of the app. The instructions say how to convert cups, ounces and pounds. A German measure that is not a unit of the app (Zehe, Becher, Msp. …) stays in the name of the ingredient.
+- **Decision:** `AiGate` in `core/ai` shows "Lädt …", the setup notice and the error of the settings, and renders the feature only when the AI is ready. `rezepte` and `trainingsbuch` had the same code for it.
+- **Limit:** A reload of the form loses what the AI read: it is only in the memory of the page. The rule for data forbids the browser storage, and a new read costs about one US cent.
+
 ## 2026-12-07: Check marks of a recipe only in the browser (core, rezepte)
 
 - **Context:** In `rezepte`, the user checks off ingredients and steps on the phone: which ingredients are at home, which step is done. The user wants these checks only in the browser, not in the data file and not in Dropbox. The rule "Never use `localStorage`" protects data: data in the browser is lost when the user clears it, and other devices do not see it. Check marks are no data: they help only while the user cooks, and the loss of them costs nothing.
