@@ -183,6 +183,17 @@ describe("the chains of the processionary caterpillars", () => {
     );
     expect(state.enemies.some((enemy) => enemy.kind === "fireant")).toBe(true);
     expect(state.round.startCount).toBe(state.enemies.length);
+    // The caterpillars keep their group: they go on drifting down (they hung still in the air without it).
+    expect(state.wave.caterpillars).toEqual(WAVES.caterpillars.caterpillars);
+    expect(state.wave.ants).toBeUndefined();
+    const before = state.enemies
+      .filter((enemy) => enemy.kind === "caterpillar")
+      .map((enemy) => enemy.y);
+    for (let tick = 0; tick < 3 * TICKS_PER_SECOND; tick++) step(state, NO_INPUT);
+    const after = state.enemies
+      .filter((enemy) => enemy.kind === "caterpillar")
+      .map((enemy) => enemy.y);
+    expect(after).not.toEqual(before);
     // The last wave: the fire ants are dead, but the game waits for the caterpillars.
     state.enemies = state.enemies.filter((enemy) => enemy.kind !== "fireant");
     step(state, NO_INPUT);

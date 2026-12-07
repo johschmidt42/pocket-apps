@@ -4,7 +4,8 @@ import { createEnemies } from "./enemies.ts";
 import { firstAttacks } from "./enemy-kinds.ts";
 import { WAVE_BREAK_SECONDS } from "../content/tuning.ts";
 import { ticksOf } from "./enemy-helpers.ts";
-import type { GameState } from "./state.ts";
+import { GROUP_OF, type Wave } from "../content/waves.ts";
+import type { Enemy, GameState } from "./state.ts";
 
 /** The big words of a new wave show this long after its start. */
 const BANNER_SECONDS = 1.6;
@@ -59,8 +60,8 @@ export function nextWave(state: GameState): void {
   if (round.breakTicks > 0) return;
   const wave = round.next.shift();
   if (wave === undefined) return;
-  state.wave = wave;
   const coming = createEnemies(wave, state.nextId);
+  state.wave = withGroupsOf(state.enemies, state.wave, wave);
   // The chains of the processionary caterpillars belong to their wave: a new chain starts new.
   if (state.enemies.length === 0) state.chains = [];
   state.enemies = [...state.enemies, ...coming];
@@ -69,4 +70,19 @@ export function nextWave(state: GameState): void {
   round.startCount = state.enemies.length;
   round.number += 1;
   round.startTick = state.tick;
+}
+
+/**
+ * The next wave with the groups of the old wave that the enemies that stay need: each enemy moves and attacks with
+ * the group of its kind in the wave (the caterpillars hung still in the air without it). A group of the next wave
+ * comes first.
+ */
+function withGroupsOf(staying: Enemy[], old: Wave, next: Wave): Wave {
+  const kept: Wave = {};
+  for (const enemy of staying) copyGroup(old, kept, GROUP_OF[enemy.kind]);
+  return { ...kept, ...next };
+}
+
+function copyGroup<K extends keyof Wave>(from: Pick<Wave, K>, to: Pick<Wave, K>, key: K): void {
+  to[key] = from[key];
 }
