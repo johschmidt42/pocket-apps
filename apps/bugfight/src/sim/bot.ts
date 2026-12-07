@@ -301,7 +301,7 @@ function groupAhead(state: GameState): number {
   ).length;
 }
 
-/** An area that the bot keeps out of: a stink cloud, or the place where a stink bomb bursts. */
+/** An area that the bot keeps out of: a stink cloud, the place where a stink bomb bursts, or a shadow of a cave-in. */
 type Zone = { x: number; y: number; keep: number };
 
 /** The stink clouds and the places of the bursts of the stink bombs, each with the distance that the bot keeps. */
@@ -325,7 +325,33 @@ function stinkZones(state: GameState): Zone[] {
       y: shell.targetY,
       keep: MORTAR.markRadius + STINK_MARGIN,
     })),
+    ...fallZones(state),
   ];
+}
+
+/** The bot gets out of the shadow of a fall of a cave-in that lands within this time. */
+const FALL_WARNING_SECONDS = 0.8;
+
+/**
+ * The shadows of the crumbs and the roots of a cave-in that land soon. A root is a row of circles along it: a zone is a
+ * circle.
+ */
+function fallZones(state: GameState): Zone[] {
+  const soon = state.falls.filter(
+    (fall) => (fall.fallTicks - fall.ticks) * TICK_SECONDS < FALL_WARNING_SECONDS,
+  );
+  return soon.flatMap((fall) => {
+    if (fall.kind === "crumb") return [{ x: fall.x, y: fall.y, keep: fall.radius + STINK_MARGIN }];
+    const parts = Math.ceil(fall.length / (fall.radius * 2));
+    return Array.from({ length: parts + 1 }, (_, index) => {
+      const along = (index / parts - 0.5) * fall.length;
+      return {
+        x: fall.x + Math.cos(fall.angle) * along,
+        y: fall.y + Math.sin(fall.angle) * along,
+        keep: fall.radius * 1.5 + STINK_MARGIN,
+      };
+    });
+  });
 }
 
 /** A place in a zone moves to the edge of the zone. Two rounds: a place that leaves one zone can land in the next. */

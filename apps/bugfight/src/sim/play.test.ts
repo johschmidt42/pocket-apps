@@ -392,6 +392,32 @@ test.each(["lens", "seeds", "dandelion", "spray"] satisfies WeaponName[])(
   },
 );
 
+// The cave-in of chapter 1: the bot gets out of each shadow that lands soon. In 8 games of each weapon, it won all
+// with no damage; a player who does nothing lost 3 to 7 spots, and died in 2 of 6 games.
+test.each(["lens", "seeds", "dandelion", "spray"] satisfies WeaponName[])(
+  "the bot lives through the cave-in with %s: it gets out of the shadows",
+  (weapon) => {
+    const level = CAMPAIGN_LEVELS.find((entry) => entry.level.id === "cave-in")?.level;
+    if (level === undefined) throw new Error("No cave-in.");
+    const [wave = {}] = wavesOfLevel(level);
+    const state = createState(1, wave, { drops: 1 });
+    state.player.primary = weapon === "spray" ? "lens" : weapon;
+    state.player.weapon = weapon;
+    const bot = createBot();
+    while (state.over === null && state.tick < 90 * TICKS_PER_SECOND) step(state, bot(state));
+    expect(state.over).toBe("won");
+    expect(state.player.spots).toBeGreaterThanOrEqual(5);
+  },
+);
+
+test("a player that does nothing loses spots in the cave-in", () => {
+  const level = CAMPAIGN_LEVELS.find((entry) => entry.level.id === "cave-in")?.level;
+  if (level === undefined) throw new Error("No cave-in.");
+  const [wave = {}] = wavesOfLevel(level);
+  const { state } = play(1, () => NO_INPUT, 90, "seeds", wave);
+  expect(state.player.spots).toBeLessThanOrEqual(5);
+});
+
 test("a player that does nothing loses against the trap-jaw ants: their rings find him", () => {
   const { state } = play(1, () => NO_INPUT, 300, "seeds", WAVES.trapjaws);
   expect(state.over).toBe("lost");

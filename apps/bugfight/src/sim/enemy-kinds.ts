@@ -3,6 +3,7 @@ import {
   BEARER,
   BEETLE,
   CATERPILLAR,
+  CLOD,
   GUARD,
   HORNET,
   TRAPJAW,
@@ -21,6 +22,15 @@ import type { GroupOf } from "../content/waves.ts";
 import { addAnts, moveAnt } from "./ants.ts";
 import { addAphids, aphidDied, moveAphid } from "./aphids.ts";
 import { addRaindrops, firstLightning, moveRaindrop, rainFalls, raindropDied } from "./rain.ts";
+import {
+  addClods,
+  caveinFalls,
+  clodDied,
+  clodGone,
+  clodImpact,
+  isFalling,
+  moveClod,
+} from "./cavein.ts";
 import { addFireAnts, alarmNeighbors, moveFireAnt } from "./fireants.ts";
 import { addWoodAnts, firstWoodAntAttack, moveWoodAnt, startWoodAntAttacks } from "./woodants.ts";
 import { addArmyAnts, isOutOfField, moveArmyAnt } from "./armyants.ts";
@@ -91,7 +101,7 @@ import {
   moveEarwig,
   startEarwigAttacks,
 } from "./earwigs.ts";
-import type { Heading } from "./enemy-helpers.ts";
+import { ticksOf, type Heading } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { addHornets, firstHornetAttack, moveHornet, startHornetAttacks } from "./hornets.ts";
 import {
@@ -757,6 +767,26 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     // It falls straight down. High up, the bot shoots it; in the lower half of the field, the bot gets out from under
     // it.
     inLine: (drop) => (drop.y < 0 ? { x: drop.x, y: drop.y, aimX: 0, aimY: -1 } : null),
+    botWeapon: () => "own",
+  },
+  // A big clod of a cave-in (see `cavein.ts`). Its kind brings the cave-in: the crumbs and the roots fall in its
+  // `startAttacks`. In its fall it is over Seven: its body does not hurt, but Seven can shoot it. When it lands, it hurts
+  // in its shadow, and it is gone.
+  clod: {
+    ...PLAIN,
+    add: addClods,
+    move: moveClod,
+    startAttacks: caveinFalls,
+    onDeath: clodDied,
+    fuseOver: clodGone,
+    harmless: isFalling,
+    moreBodies: clodImpact,
+    lootless: true,
+    // The bot gets out of the shadow of a clod that lands soon.
+    botKeep: (clod) =>
+      clod.state === "falling" && clod.fallTicks - clod.stateTicks < ticksOf(0.9)
+        ? CLOD.impactRadius + 30
+        : null,
     botWeapon: () => "own",
   },
 };

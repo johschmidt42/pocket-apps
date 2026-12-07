@@ -152,6 +152,8 @@ export type FigureInput = {
   tilt?: number;
   /** Only the big caterpillar: a hit that bounced off makes it shine a little, from 1 to 0. Without it, 0. */
   blocked?: number;
+  /** Only a big clod of a cave-in: the part of its fall that is over, from 0 (at the roof) to 1 (on the floor). */
+  fall?: number;
 };
 
 /** The pose of a figure at one moment. */

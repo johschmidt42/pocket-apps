@@ -1,0 +1,140 @@
+import { describe, expect, test } from "vitest";
+import { CAVEIN, CLOD } from "../content/enemies.ts";
+import {
+  caveinPart,
+  fallHurts,
+  inShadow,
+  isCaveinRunning,
+  isCollapsing,
+  rumbleOf,
+  showsCaveinHint,
+} from "./cavein.ts";
+import { simOf } from "./enemy-kinds.ts";
+import type { SimEvent } from "./events.ts";
+import { TICKS_PER_SECOND } from "./field.ts";
+import { hurt } from "./hits.ts";
+import { NO_INPUT } from "./input.ts";
+import { lessonHint } from "./lesson.ts";
+import { roundProgress } from "./round.ts";
+import { createState, type Clod, type Fall, type GameState } from "./state.ts";
+import { step } from "./step.ts";
+import { runUntil } from "./testing.ts";
+
+const SECONDS = 38;
+
+/** A game of a cave-in. Nothing can hurt Seven. */
+function game(): GameState {
+  const state = createState(1, { cavein: { seconds: SECONDS } });
+  state.player.immortal = true;
+  return state;
+}
+
+const clodsOf = (state: GameState): Clod[] =>
+  state.enemies.filter((enemy): enemy is Clod => enemy.kind === "clod");
+
+/** A fall that lands now at (0, 0). */
+function landing(kind: Fall["kind"]): Fall {
+  return { kind, x: 0, y: 0, radius: 40, length: 300, angle: 0, ticks: 10, fallTicks: 10, look: 0 };
+}
+
+describe("the cave-in", () => {
+  test("starts calm: in its first seconds, nothing falls, and the hint shows", () => {
+    const state = game();
+    runUntil(state, () => state.tick >= (CAVEIN.calmSeconds - 0.1) * TICKS_PER_SECOND, 5);
+    expect(state.falls).toHaveLength(0);
+    expect(clodsOf(state)).toHaveLength(0);
+    expect(showsCaveinHint(state)).toBe(true);
+    expect(lessonHint(state)).toBe("cavein");
+    expect(isCollapsing(state)).toBe(true);
+  });
+
+  test("then crumbs, roots and big clods fall, more and more, and each one lands with an event", () => {
+    const state = game();
+    const kinds = new Set<string>();
+    const impacts: SimEvent[] = [];
+    for (let tick = 0; tick < 25 * TICKS_PER_SECOND; tick++) {
+      impacts.push(...step(state, NO_INPUT).filter((event) => event.type === "clod-impact"));
+      for (const fall of state.falls) kinds.add(fall.kind);
+      if (clodsOf(state).length > 0) kinds.add("clod");
+    }
+    expect([...kinds].sort()).toEqual(["clod", "crumb", "root"]);
+    expect(impacts.length).toBeGreaterThan(30);
+    expect(showsCaveinHint(state)).toBe(false);
+  });
+
+  test("a crumb hurts Seven in its circle when it lands, a root in its band, and not before", () => {
+    expect(inShadow(landing("crumb"), 30, 0, 15)).toBe(true);
+    expect(inShadow(landing("crumb"), 70, 0, 15)).toBe(false);
+    expect(inShadow(landing("root"), 140, 0, 15)).toBe(true);
+    expect(inShadow(landing("root"), 0, 70, 15)).toBe(false);
+    const state = game();
+    state.player.x = 0;
+    state.player.y = 0;
+    state.falls = [landing("crumb")];
+    expect(fallHurts(state)).toBe(true);
+    state.falls = [{ ...landing("crumb"), ticks: 5 }];
+    expect(fallHurts(state)).toBe(false);
+  });
+
+  test("a big clod falls; its body does not hurt in its fall; when it lands, its shadow hurts, and it is gone", () => {
+    const state = game();
+    runUntil(state, () => clodsOf(state).length > 0, 20);
+    const clod = clodsOf(state)[0]!;
+    expect(simOf("clod").harmless?.(clod)).toBe(true);
+    expect(simOf("clod").moreBodies?.(clod)).toEqual([]);
+    runUntil(state, () => clod.state === "landed", CLOD.fallSeconds + 0.1);
+    expect(simOf("clod").harmless?.(clod)).toBe(false);
+    expect(simOf("clod").moreBodies?.(clod)).toEqual([
+      { x: clod.x, y: clod.y, radius: CLOD.impactRadius },
+    ]);
+    step(state, NO_INPUT);
+    expect(state.enemies.includes(clod)).toBe(false);
+    // A landed clod drops no pollen.
+    expect(state.loot.filter((loot) => loot.kind === "pollen")).toHaveLength(0);
+  });
+
+  test("a big clod that Seven shoots in its fall drops its pollen", () => {
+    const state = game();
+    runUntil(state, () => clodsOf(state).length > 0, 20);
+    const clod = clodsOf(state)[0]!;
+    expect(hurt(state, clod, 100, [])).toBe(true);
+    const grains = state.loot.reduce(
+      (sum, loot) => sum + (loot.kind === "pollen" ? loot.grains : 0),
+      0,
+    );
+    expect(grains).toBe(CLOD.pollen);
+  });
+
+  test("at the end, the tunnel collapses: rows of crumbs come down from the top edge", () => {
+    const state = game();
+    const start = (SECONDS - CAVEIN.collapse.seconds) * TICKS_PER_SECOND;
+    runUntil(state, () => state.tick >= start + 1, SECONDS);
+    const row = state.falls.filter((fall) => fall.radius === CAVEIN.collapse.radius);
+    expect(row.length).toBeGreaterThan(8);
+    expect(Math.min(...row.map((fall) => fall.y))).toBeGreaterThan(CAVEIN.collapse.from - 30);
+  });
+
+  test("it rumbles more and more, the way to the goal counts its time, and it is won when the dust has settled", () => {
+    const state = game();
+    const early = rumbleOf(state);
+    runUntil(state, () => state.tick >= 20 * TICKS_PER_SECOND, 21);
+    expect(rumbleOf(state)).toBeGreaterThan(early);
+    expect(caveinPart(state)).toBeCloseTo(20 / (SECONDS + CAVEIN.settleSeconds), 2);
+    expect(roundProgress(state)).toBeCloseTo(caveinPart(state), 5);
+    runUntil(state, () => !isCollapsing(state), SECONDS);
+    expect(isCaveinRunning(state)).toBe(true);
+    expect(state.over).toBeNull();
+    runUntil(state, () => state.over !== null, CAVEIN.settleSeconds + 1);
+    expect(state.over).toBe("won");
+    expect(rumbleOf(state)).toBe(0);
+  });
+
+  test("without a cave-in, nothing of it happens", () => {
+    const state = createState(1, {});
+    expect(isCollapsing(state)).toBe(false);
+    expect(isCaveinRunning(state)).toBe(false);
+    expect(caveinPart(state)).toBe(0);
+    expect(rumbleOf(state)).toBe(0);
+    expect(showsCaveinHint(state)).toBe(false);
+  });
+});

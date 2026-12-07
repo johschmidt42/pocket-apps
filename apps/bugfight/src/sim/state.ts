@@ -1132,6 +1132,37 @@ export type Raindrop = EnemyBase & {
   look: number;
 };
 
+/**
+ * A big clod of a cave-in. It falls from the roof to its place on the floor (`x`, `y`: the middle of its shadow) for
+ * `fallTicks`. Then it lands. See `cavein.ts`.
+ */
+export type Clod = EnemyBase & {
+  kind: "clod";
+  /** "falling": Seven can shoot it, its body does not hurt (it is over him). "landed": it hurts in its shadow. */
+  state: "falling" | "landed";
+  fallTicks: number;
+  /** A number from 0 to 1 that differs for each clod: its shape and its turn. */
+  look: number;
+};
+
+/**
+ * A crumb or a root of a cave-in: no enemy. It falls from the roof to its place on the floor for `fallTicks`, and its
+ * shadow grows there. When it lands (`ticks` reaches `fallTicks`), it hurts Seven in its shadow: a circle of `radius`,
+ * or for a root a band of `length` and the width `radius * 2`, turned by `angle`. See `cavein.ts`.
+ */
+export type Fall = {
+  kind: "crumb" | "root";
+  x: number;
+  y: number;
+  radius: number;
+  length: number;
+  angle: number;
+  ticks: number;
+  fallTicks: number;
+  /** A number from 0 to 1 that differs for each fall: its shape. */
+  look: number;
+};
+
 /** A flower of a lesson: Seven flies to it. */
 export type LessonFlower = { id: number; x: number; y: number };
 
@@ -1197,7 +1228,8 @@ export type Enemy =
   | Soldier
   | Bearer
   | Aphid
-  | Raindrop;
+  | Raindrop
+  | Clod;
 
 /**
  * The next attack of each kind of enemy that attacks in turns. Each one counts down `ticks` to the next attack. The file
@@ -1313,6 +1345,8 @@ export type GameState = {
   beam: Beam | null;
   enemies: Enemy[];
   drops: Drop[];
+  /** The crumbs and roots of a cave-in that fall now. */
+  falls: Fall[];
   loot: Loot[];
   /** The grains of pollen that Seven collected. */
   score: number;
@@ -1442,6 +1476,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
     beam: null,
     enemies,
     drops: [],
+    falls: [],
     loot: [],
     score: 0,
     dropped: 0,

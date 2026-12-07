@@ -22,12 +22,17 @@ export const LEVEL_IDS = [
   "mini-boss",
   "nest-entrance",
   "tunnels",
+  "cave-in",
   "storerooms",
   "fungus-garden",
   "brood-chambers",
   "queen",
 ] as const;
 export type LevelId = (typeof LEVEL_IDS)[number];
+
+/** The hazards of the hazard levels: the shower of rain and the cave-in. */
+export const HAZARDS = ["rain", "cavein"] as const;
+export type Hazard = (typeof HAZARDS)[number];
 
 /** The ids of the parts of the campaign. */
 export const PART_IDS = ["tutorial", "chapter1"] as const;
@@ -63,8 +68,9 @@ export type LessonStep =
  *   has only his primary weapon: no gas and no special weapon (the first level of the tutorial).
  * - "lesson": a level with waves that teaches the controls: first its `steps`, then its waves. With `calm`, its ants
  *   do not spit.
- * - "hazard": no enemies. For `seconds`, things fall from the top: Seven dodges them, and he shoots the big ones for
- *   pollen. Today the only hazard is the shower of rain of the garden (`sim/rain.ts`).
+ * - "hazard": no enemies. For `seconds`, things fall: Seven dodges them, and he shoots the big ones for pollen. The
+ *   hazard is the shower of rain of the garden (`sim/rain.ts`) or the cave-in of the tunnels of the ant nest
+ *   (`sim/cavein.ts`). It can name a form of the scene of its part (`form`).
  * - "boss": a boss fight.
  * - "workshop": no enemies, and the player controls nothing: a tree comes in at the right, the mechanic waves out of
  *   her shop, a hollow in it (`shop`, a place in the field), and Seven flies to her by himself. Then the workshop
@@ -97,7 +103,7 @@ export type CampaignLevel =
       /** Optional. Enemies of these kinds do not hold the next wave: they stay and fight on with it. */
       staying?: EnemyKindName[];
     }
-  | { id: LevelId; kind: "hazard"; seconds: number }
+  | { id: LevelId; kind: "hazard"; hazard: Hazard; seconds: number; form?: NestForm }
   | { id: LevelId; kind: "boss"; boss: BossChoice }
   | { id: LevelId; kind: "workshop"; shop: { x: number; y: number }; offers: UpgradeName[] };
 
@@ -158,7 +164,7 @@ export const CAMPAIGN: CampaignPart[] = [
       },
       // The hazard level: a shower of rain (the user wanted it in the tutorial: the player meets each kind of level
       // early).
-      { id: "rain", kind: "hazard", seconds: 35 },
+      { id: "rain", kind: "hazard", hazard: "rain", seconds: 35 },
       // The first workshop, before the mini boss (the user's wish): the pollen of the tutorial buys one upgrade.
       {
         id: "workshop",
@@ -200,7 +206,9 @@ export const CAMPAIGN: CampaignPart[] = [
         amount: 0.85,
         onlyPrimary: false,
       },
-      // Later: the hazard level "Cave-in" and the first workshop of the chapter.
+      // The hazard level: the roof of the tunnels caves in (the user agreed to the idea, 2026-12-07).
+      { id: "cave-in", kind: "hazard", hazard: "cavein", seconds: 38, form: "tunnels" },
+      // Later: the first workshop of the chapter.
       // The storerooms: first the columns of the army ants alone, then the kinds of ants together.
       {
         id: "storerooms",
@@ -335,7 +343,7 @@ export function entryOfWave(level: CampaignLevel, index: number): BlockEntry | n
 
 /** The form of the scene of a level, or null: the scene of its part as it is (see `NEST_FORMS`). */
 export function formOf(level: CampaignLevel): NestForm | null {
-  return level.kind === "waves" ? (level.form ?? null) : null;
+  return level.kind === "waves" || level.kind === "hazard" ? (level.form ?? null) : null;
 }
 
 /** The part of a level. */
@@ -399,7 +407,11 @@ export function wavesOfLevel(level: CampaignLevel): Wave[] {
       return level.calm ? waves.map(calmed) : waves;
     }
     case "hazard":
-      return [{ rain: { seconds: level.seconds } }];
+      return [
+        level.hazard === "rain"
+          ? { rain: { seconds: level.seconds } }
+          : { cavein: { seconds: level.seconds } },
+      ];
     case "boss":
       return [BOSS_WAVES[level.boss]];
     case "workshop":

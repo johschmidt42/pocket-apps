@@ -136,7 +136,7 @@ The user started chapter 1 on 2026-12-07. After the first try, the user found it
 
 1. "The Entrance" ("Der Eingang"), waves: flying ants; fire ants; flying ants with leafcutter ants; flying ants with fire ants. 0.8 times the normal number. (The first draft had guard ants here: the user found them wrong at the entrance.)
 2. "The Tunnels" ("Die Gänge"), waves: carpenter ants; leafcutter ants with fire ants; guard ants; flying ants with carpenter ants. 0.85 times.
-3. Hazard level 1: "Cave-in" ("Einsturz"), not built yet.
+3. Hazard level 1: "Cave-in" ("Einsturz"), 38 seconds in the form "tunnels" of the nest (built in 51.0, see "The cave-in" below).
 4. Workshop 1, not built yet.
 5. "The Storerooms" ("Die Vorratskammern"), waves: four mixed waves of the kinds of ants. 0.9 times.
 6. "The Fungus Garden" ("Der Pilzgarten"), waves: four mixed waves. The normal number.
@@ -238,6 +238,16 @@ The hazard level of the tutorial: "Shower of Rain" ("Regenschauer"), the third l
 - **The music:** calm music of its own, quiet under the rain (`musicRain`, the user's wish: the fight music was too much here).
 - **The sounds:** in place of the birds of the garden, steady rain and a far thunder (`ambRain`, a loop of 13.5 s, as the sound of a place), a steady patter (`rainLoop`, a loop of 2.4 s), both while it rains, the thunder after each lightning (`thunder`, each play one of three takes), and a wet splash when a big drop bursts (`raindropSplash`, each play one of three takes). All of them come from ElevenLabs (see `sound-library/README.md`).
 - **The look of the small drops:** a small blue teardrop with a dark rim, a white shine and a faint streak over it. It looks 25 % larger than its hit area.
+
+### The cave-in (built in version 51.0)
+
+The hazard level of chapter 1 (the user agreed to the idea on 2026-12-07): "Cave-in" ("Einsturz"), the third level, in the tunnels of the nest. The level is `{ kind: "hazard", hazard: "cavein", seconds: 38, form: "tunnels" }` in `src/content/campaign.ts`. Its one wave has the group `cavein` and no enemies at its start. The numbers are in `CAVEIN` and `CLOD` in `src/content/enemies.ts`, the logic is in `src/sim/cavein.ts`.
+
+- **The idea:** not rain in brown. The roof of the tunnel caves in: the clods fall from the roof to the floor, away from the camera. First a **shadow** grows on the floor where a clod will land (the warning), then it lands there with a cloud of dust and a shake of the picture, and it hurts Seven in its shadow. The rule for the player: get out of the shadows.
+- **Three kinds:** crumbs (`state.falls`, no enemies: small circles, 34 to 50 units, a fall of 1.1 seconds; at the start one each 0.55 seconds, at the end one each 0.18 seconds); roots (`state.falls` too: long, thin bands of 300 to 440 units across the field, a fall of 1.5 seconds, one each 5 to 2.6 seconds); big clods (the enemy kind `clod`: a fall of 2.6 seconds, in which Seven can shoot it, three stones, 2 grains of pollen; if it lands, it hurts within 70 units). A third of the falls lands near Seven. In the second half, 15 % more falls come.
+- **The course:** 3 calm seconds (the hint "Get out of the shadows, shoot the big clods"), then the falls, more and more. **The collapse** in the last 6 seconds: rows of crumbs across the whole field come down from the top edge, one each 0.45 seconds, nearer and nearer (down to 60 units under the middle). Then the dust settles for 3 seconds, and the level is won. The way to the goal counts the whole time. `rumbleOf()` grows from the start to the collapse: the sound and the picture use it.
+- **The bot** keeps out of each shadow that lands within 0.8 seconds (`fallZones` in `src/sim/bot.ts`, a root as a row of circles), and out of the shadow of a big clod that lands soon (`botKeep`). It lived through each game with no damage. A player who does nothing lost 3 to 7 spots, and died in 2 of 6 games.
+- **Still open:** the picture of the shadows and of the falling crumbs and roots, the flicker of the light, the sounds (a rumble, the impacts, the burst of a big clod, the trickle of sand, the collapse) and its own music, made with ElevenLabs (the user's wish, 2026-12-07).
 
 ### The storm of the mini boss (built in version 42.0)
 

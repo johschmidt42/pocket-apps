@@ -48,6 +48,7 @@ const KEYS: Record<Hint, ReactNode> = {
   spray: <MouseButton side="left" />,
   rocket: <MouseButton side="right" />,
   rain: POLLEN,
+  cavein: POLLEN,
   catch: BUBBLE,
 };
 

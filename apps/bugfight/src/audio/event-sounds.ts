@@ -36,6 +36,8 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "frass-drop": "frassDrop",
   // The weight of the big caterpillar bends its twig in its entrance: the twig creaks.
   "boss-land": "bossSwing",
+  // A clod of a cave-in lands: the drop of the frass of the caterpillar, until the cave-in has its own sounds.
+  "clod-impact": "frassDrop",
   "leaf-cut": "leafCut",
   // The snap of a trap-jaw ant: the sharp snip of the jaws of the leafcutter ant, until it has its own sound.
   "jaw-snap": "leafCut",

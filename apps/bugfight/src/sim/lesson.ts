@@ -1,4 +1,5 @@
 import { showsRainHint } from "./rain.ts";
+import { showsCaveinHint } from "./cavein.ts";
 import type { LessonStep } from "../content/campaign.ts";
 import type { Wave } from "../content/waves.ts";
 import { refillCharges } from "./specials.ts";
@@ -74,7 +75,8 @@ const SHORTEST_STEP_SECONDS = 1.2;
  * Seven does not carry the gas in the step "spray", and "shoot" for the rest of the group after a special shot. The
  * step "visit" has no hint: the player does nothing in it.
  */
-export type LessonHint = Exclude<LessonStep["kind"], "visit"> | "refill" | "gas" | "rain";
+export type LessonHint =
+  Exclude<LessonStep["kind"], "visit"> | "refill" | "gas" | "rain" | "cavein";
 
 /** Starts a lesson with its first step. The game calls it for a new game of a lesson. */
 export function startLesson(state: GameState, steps: LessonStep[]): void {
@@ -103,12 +105,13 @@ export function isLessonOver(lesson: LessonState): boolean {
 }
 
 /**
- * The hint of the step now, or null without a lesson or after its last step. A shower of rain shows its hint in its
- * first seconds.
+ * The hint of the step now, or null without a lesson or after its last step. A shower of rain and a cave-in show their
+ * hint in their first seconds.
  */
 export function lessonHint(state: GameState): LessonHint | null {
   const { lesson } = state;
   if (showsRainHint(state)) return "rain";
+  if (showsCaveinHint(state)) return "cavein";
   if (lesson === null) return null;
   const step = lesson.steps[lesson.step];
   if (step === undefined) return null;

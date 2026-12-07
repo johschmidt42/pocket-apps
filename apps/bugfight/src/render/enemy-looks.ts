@@ -9,6 +9,7 @@ import { woodant } from "../models/woodant.ts";
 import { armyant } from "../models/armyant.ts";
 import { kamikaze } from "../models/kamikaze.ts";
 import { trapjaw } from "../models/trapjaw.ts";
+import { clod } from "../models/clod.ts";
 import { anopheles } from "../models/anopheles.ts";
 import { argiope } from "../models/argiope.ts";
 import { beetle } from "../models/beetle.ts";
@@ -75,7 +76,7 @@ export type Facing = {
 /** The part of the input of the animator that only some kinds have. */
 export type KindInput = Pick<
   FigureInput,
-  "plates" | "wear" | "angry" | "follower" | "light" | "ripe"
+  "plates" | "wear" | "angry" | "follower" | "light" | "ripe" | "fall"
 >;
 
 /**
@@ -907,6 +908,26 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       ...SPLINTERS,
       count: 10,
       colors: [new Color("#9ad45a"), new Color("#c9ec8f"), new Color("#6fae3a")],
+    },
+  },
+  clod: {
+    figure: clod,
+    motion: byState({ falling: "fall", landed: "fall" }),
+    attackMotions: [],
+    // The part of its fall that is over: it gets smaller on its way down.
+    input: (enemy) => ({
+      fall: enemy.state === "landed" ? 1 : Math.min(enemy.stateTicks / enemy.fallTicks, 1),
+    }),
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    // Crumbs of loam and pebbles that fly wide.
+    splinters: {
+      ...SPLINTERS,
+      count: 18,
+      colors: [new Color("#6e5038"), new Color("#8c6a4c"), new Color("#8e8a82")],
+      size: 6,
+      fastest: 420,
     },
   },
   raindrop: {

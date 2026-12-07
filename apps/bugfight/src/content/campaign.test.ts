@@ -40,17 +40,21 @@ describe("the campaign", () => {
     });
   });
 
-  it("goes on with chapter 1 in the ant nest: five levels with waves of ants, then the queen of the ants", () => {
+  it("goes on with chapter 1 in the ant nest: five levels with waves of ants, the cave-in, then the queen of the ants", () => {
     const chapter = CAMPAIGN[1];
     expect(chapter?.scene).toBe("antnest");
     expect(chapter?.levels.map((level) => level.kind)).toEqual([
       "waves",
       "waves",
+      "hazard",
       "waves",
       "waves",
       "waves",
       "boss",
     ]);
+    // The cave-in plays in the tunnels of the nest.
+    expect(levelOf("cave-in")).toMatchObject({ hazard: "cavein", form: "tunnels" });
+    expect(wavesOfLevel(levelOf("cave-in"))).toEqual([{ cavein: { seconds: 38 } }]);
     // The leafcutter ants come only with other ants: alone, their leaves do no harm (the user).
     const waves = (chapter?.levels ?? []).flatMap((level) =>
       level.kind === "waves" ? level.waves : [],

@@ -40,6 +40,7 @@ export const ENEMY_KINDS = [
   "bearer",
   "aphid",
   "raindrop",
+  "clod",
 ] as const;
 
 /** The name of a kind of enemy. */
@@ -397,6 +398,73 @@ export const APHID = {
  * the top for `seconds`, more and more. See `RAIN` and `sim/rain.ts`.
  */
 export type RainGroup = { seconds: number };
+
+/** The cave-in of a tunnel of the ant nest: its time. */
+export type CaveinGroup = { seconds: number };
+
+/** The time between two falls of a cave-in: at its start and at its end. */
+export type FallGap = { start: number; end: number };
+
+/**
+ * The cave-in ("Einsturz"): the hazard level of the tunnels of chapter 1. No enemy comes. The roof of the tunnel caves
+ * in: clods of earth fall from the roof to the floor, toward the floor and away from the camera. First a shadow grows
+ * on the floor where a clod will land (the warning), then it lands there with a cloud of dust, and it hurts Seven in
+ * its shadow. Three kinds fall: crumbs (small, many), roots (long and thin, across the field) and big clods (an enemy
+ * kind: Seven can shoot them in their fall, and they give pollen). The falls get denser. In the last seconds, the
+ * tunnel collapses behind Seven: rows of crumbs come down from the top edge, nearer and nearer. All lengths are in
+ * field units, all times in seconds.
+ */
+export const CAVEIN = {
+  /** In the first seconds, only sand trickles and the floor cracks: nothing falls yet. */
+  calmSeconds: 3,
+  /** After the last fall, the dust settles for this time. Then the level is won. */
+  settleSeconds: 3,
+  /** The hint shows this long at the start. */
+  hintSeconds: 6,
+  /** In the second half, this many times as many falls come. */
+  secondHalf: 1.15,
+  /** A crumb: the time between two at the start and at the end, its radius, and its fall. */
+  crumb: {
+    every: { start: 0.55, end: 0.18 } satisfies FallGap,
+    radius: { min: 34, max: 50 },
+    fallSeconds: 1.1,
+  },
+  /** A root: the time between two, its length and width, and its fall. It lies at most `tilt` (radians) off flat. */
+  root: {
+    every: { start: 5, end: 2.6 } satisfies FallGap,
+    length: { min: 300, max: 440 },
+    width: 30,
+    tilt: 0.5,
+    fallSeconds: 1.5,
+  },
+  /** This part of the falls lands near Seven: at most `aimSpread` from him. */
+  aimedPart: 0.3,
+  aimSpread: 220,
+  /** The places stay this far from the side edges. */
+  edge: 60,
+  /** The collapse at the end: for this time, rows of crumbs come down from the top edge, one row each `rowSeconds`. */
+  collapse: { seconds: 6, rowSeconds: 0.45, from: 380, to: -60, spacing: 130, radius: 52 },
+};
+
+/**
+ * A big clod of a cave-in: an enemy kind. It falls slowly from the roof: Seven can shoot it in its fall (it bursts
+ * into crumbs and gives pollen). If it lands, it hurts Seven in its shadow. All lengths are in field units, all times
+ * in seconds.
+ */
+export const CLOD = {
+  /** Its shadow on the floor, and the hit area of the shots. */
+  radius: 46,
+  /** Three stones of the "Kernspucker". */
+  hitPoints: 20,
+  /** The time between two big clods at the start and at the end. */
+  every: { start: 3.6, end: 2 } satisfies FallGap,
+  /** Its fall takes this long: time to shoot it. */
+  fallSeconds: 2.6,
+  /** When it lands, it hurts Seven this far from its middle. */
+  impactRadius: 70,
+  /** A burst clod drops this much pollen. */
+  pollen: 2,
+};
 
 /**
  * The shower of rain. Small drops fall fast: Seven cannot shoot them, he can only dodge them (they are drops as the
@@ -1854,6 +1922,7 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   bearer: BEARER,
   aphid: APHID,
   raindrop: RAINDROP,
+  clod: CLOD,
 };
 
 /** The size and the hit points of a kind of enemy. */

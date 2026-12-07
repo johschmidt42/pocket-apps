@@ -14,6 +14,7 @@ import type {
   GuardGroup,
   AphidGroup,
   RainGroup,
+  CaveinGroup,
   EarwigGroup,
   EnemyKindName,
   FireflyGroup,
@@ -83,6 +84,8 @@ export type Wave = {
   aphids?: AphidGroup;
   /** A shower of rain: only in the hazard level of the tutorial (see `content/campaign.ts`). */
   rain?: RainGroup;
+  /** A cave-in: only in the hazard level of the tunnels of chapter 1 (see `content/campaign.ts`). */
+  cavein?: CaveinGroup;
 };
 
 /** The group of a wave that each kind of enemy reads. The nests and the wasps share one group. */
@@ -123,6 +126,7 @@ export const GROUP_OF = {
   bearer: "bearers",
   aphid: "aphids",
   raindrop: "rain",
+  clod: "cavein",
 } as const satisfies Record<EnemyKindName, keyof Wave>;
 
 /** The type of the group of a kind of enemy. */

@@ -773,6 +773,7 @@ const ENGLISH = {
     "mini-boss": "Mini Boss",
     "nest-entrance": "The Entrance",
     tunnels: "The Tunnels",
+    "cave-in": "Cave-in",
     storerooms: "The Storerooms",
     "fungus-garden": "The Fungus Garden",
     "brood-chambers": "The Brood Chambers",
@@ -816,6 +817,7 @@ const ENGLISH = {
     spray: "Fly close and spray the swarm",
     rocket: "Fire a chestnut rocket",
     rain: "Dodge the drops, burst the big ones",
+    cavein: "Get out of the shadows, shoot the big clods",
     catch: "Catch the bubble: a sugar rush!",
   } satisfies Record<LessonHint, string>,
   lessonKeys: {
@@ -829,6 +831,7 @@ const ENGLISH = {
     spray: "Left mouse button or Space",
     rocket: "Right mouse button or F",
     rain: "Big drops give pollen",
+    cavein: "Big clods give pollen",
   } satisfies Record<LessonHint, string>,
   /** The lines under the jar of pollen after a won level (the bonus and the pollen of Seven), for a screen reader. */
   pollenSummary: "Your pollen",
@@ -1605,6 +1608,7 @@ const GERMAN: Texts = {
     "mini-boss": "Mini-Boss",
     "nest-entrance": "Der Eingang",
     tunnels: "Die Gänge",
+    "cave-in": "Einsturz",
     storerooms: "Die Vorratskammern",
     "fungus-garden": "Der Pilzgarten",
     "brood-chambers": "Die Brutkammern",
@@ -1639,6 +1643,7 @@ const GERMAN: Texts = {
     spray: "Flieg nah ran und sprüh den Schwarm ein",
     rocket: "Feuer eine Kastanienrakete ab",
     rain: "Weich den Tropfen aus, schieß die großen ab",
+    cavein: "Raus aus den Schatten, schieß die großen Brocken ab",
   },
   lessonKeys: {
     fly: "Maus oder WASD",
@@ -1651,6 +1656,7 @@ const GERMAN: Texts = {
     spray: "Linke Maustaste oder Leertaste",
     rocket: "Rechte Maustaste oder F",
     rain: "Große Tropfen geben Pollen",
+    cavein: "Große Brocken geben Pollen",
   },
   pollenJar: (pollen, dropped) => `Pollen gesammelt: ${String(pollen)} von ${String(dropped)}`,
   levels: "Level",

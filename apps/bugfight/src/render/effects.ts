@@ -338,6 +338,21 @@ const SNAP_RING: Burst = {
   seconds: TRAPJAW.shockSeconds,
 };
 
+/**
+ * A clod of a cave-in lands: a cloud of dust of loam puffs out of its shadow. A crumb makes a small cloud, a root a
+ * wider one, a big clod the biggest (`size` of the event, from 1 to 3).
+ */
+const IMPACT_DUST: Burst = {
+  look: "puff",
+  count: 10,
+  colors: [new Color("#8a6d52"), new Color("#a08466"), new Color("#6e5640")],
+  slowest: 40,
+  fastest: 200,
+  size: 9,
+  seconds: 0.8,
+  fall: 0,
+};
+
 /** The cry of a boss: a ring of pale dust flies out of it. */
 const ROAR_DUST: Burst = {
   look: "puff",
@@ -707,6 +722,14 @@ export function createEffects(seed: number): Effects {
                 }
               }
             }
+            break;
+          case "clod-impact":
+            particles.burst(event.x, event.y, {
+              ...IMPACT_DUST,
+              count: IMPACT_DUST.count * event.size,
+              fastest: IMPACT_DUST.fastest * (0.8 + 0.2 * event.size),
+            });
+            trauma = Math.max(trauma, TRAUMA.blast * 0.12 * event.size);
             break;
           case "jaw-snap":
             particles.burst(event.x, event.y, SNAP_RING);

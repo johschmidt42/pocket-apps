@@ -1,4 +1,5 @@
 import { rainPart } from "./rain.ts";
+import { caveinPart } from "./cavein.ts";
 import { isLessonOver, lessonPart } from "./lesson.ts";
 import { createEnemies } from "./enemies.ts";
 import { firstAttacks } from "./enemy-kinds.ts";
@@ -40,6 +41,8 @@ export function roundProgress(state: GameState): number {
   if (state.lesson !== null && !isLessonOver(state.lesson)) return lessonPart(state.lesson) / count;
   // A shower of rain counts its time: its drops are not a number of enemies.
   if (state.wave.rain !== undefined) return (number - 1 + rainPart(state)) / count;
+  // A cave-in counts its time too.
+  if (state.wave.cavein !== undefined) return (number - 1 + caveinPart(state)) / count;
   if (breakTicks > 0) return number / count;
   const dead =
     startCount === 0 ? 0 : Math.min(Math.max(1 - state.enemies.length / startCount, 0), 1);

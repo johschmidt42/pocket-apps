@@ -7,6 +7,7 @@ import { woodant } from "./woodant.ts";
 import { armyant } from "./armyant.ts";
 import { kamikaze } from "./kamikaze.ts";
 import { trapjaw } from "./trapjaw.ts";
+import { clod } from "./clod.ts";
 import { anopheles } from "./anopheles.ts";
 import { argiope } from "./argiope.ts";
 import { beetle } from "./beetle.ts";
@@ -51,6 +52,7 @@ export const FIGURES: Figure[] = [
   ant,
   aphid,
   raindrop,
+  clod,
   carpenter,
   fireant,
   leafcutter,

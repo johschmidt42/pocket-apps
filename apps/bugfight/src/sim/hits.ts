@@ -1,4 +1,5 @@
 import { isShowerRunning } from "./rain.ts";
+import { fallHurts, isCaveinRunning } from "./cavein.ts";
 import { isLessonRunning } from "./lesson.ts";
 import { bodyOf, CATERPILLAR, WEAVER } from "../content/enemies.ts";
 import {
@@ -318,6 +319,8 @@ export function checkWon(state: GameState, events: SimEvent[]): void {
   if (isLessonRunning(state)) return;
   // A shower of rain is won when the sun is out again after the rain.
   if (isShowerRunning(state)) return;
+  // A cave-in is won when the dust has settled after it.
+  if (isCaveinRunning(state)) return;
   if (round.next.length > 0) {
     round.breakTicks = ticksOf(
       state.enemies.length > 0 ? STAYING_BREAK_SECONDS : WAVE_BREAK_SECONDS,
@@ -381,7 +384,8 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
     ),
   );
   const stink = stinkHurts(state);
-  if (drop === -1 && bodies.length === 0 && !blast && !stink) return;
+  const fall = fallHurts(state);
+  if (drop === -1 && bodies.length === 0 && !blast && !stink && !fall) return;
 
   // The drop that hit Seven is gone.
   if (drop !== -1) state.drops.splice(drop, 1);
