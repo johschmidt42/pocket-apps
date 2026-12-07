@@ -1,9 +1,5 @@
 import type { FixkostenData, Profile } from "./schema.ts";
 
-export function newId(): string {
-  return crypto.randomUUID();
-}
-
 /** The active profile. */
 export function activeProfile(data: FixkostenData): Profile {
   return data.profiles.find((profile) => profile.id === data.activeProfileId) ?? firstProfile(data);

@@ -70,6 +70,7 @@ packages/core/             Shared code:
   src/camera-button.tsx    CameraButton: opens the camera on the back of a phone. Only on touch screens.
   src/folder-button.tsx    FolderButton: opens the folder dialog, gives all files of the folder (read
                            only, not remembered, not related to the data folder).
+  src/new-id.ts            newId(): a random ID of 16 hex digits for an item of a data file.
   src/one-of.ts            isOneOf(list, value): narrows a string to one of the list items.
   src/language.ts          readSavedLanguage(), saveLanguage(): the language ("en", "de") of an app that
                            offers English too. The browser keeps it, as it keeps the theme.

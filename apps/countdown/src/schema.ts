@@ -1,5 +1,6 @@
 import { createDataFileStore, defineDataSchema } from "@pocket-apps/core/data-file";
 import { z } from "zod";
+import { newId } from "@pocket-apps/core/new-id";
 
 const eventSchema = z.object({
   id: z.string().min(1),
@@ -38,7 +39,7 @@ export function initialData(now: Date, id: string): CountdownData {
 export const schema = defineDataSchema<CountdownData>({
   app: "countdown",
   validate: countdownSchema,
-  initial: () => initialData(new Date(), crypto.randomUUID()),
+  initial: () => initialData(new Date(), newId()),
   // Version 1 has no migrations. Append new ones at the end. Never change old ones.
   migrations: [],
 });

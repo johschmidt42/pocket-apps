@@ -23,6 +23,7 @@ import { AiWorkoutReader } from "./ai-workout-reader.tsx";
 import type { AiWorkoutRead } from "./ai-workout.ts";
 import { EXERCISE_IDS, exercisesByName } from "./exercises.ts";
 import { Field } from "@pocket-apps/ui/field";
+import { newId } from "@pocket-apps/core/new-id";
 import { PartRow } from "./part-row.tsx";
 import {
   amountInputId,
@@ -34,7 +35,6 @@ import {
 import { SCORE_TYPES, type OwnWorkout, type Part, type ScoreType } from "./schema.ts";
 import { parseCount, SCORE_TYPE_LABELS } from "./score.ts";
 import { randomWorkoutName } from "./workout-names.ts";
-import { newId } from "./workouts.ts";
 
 /** What the dialog does. `resultCount`: the number of results of the workout. */
 export type WorkoutDialogState =

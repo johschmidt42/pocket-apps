@@ -10,6 +10,7 @@ import { AiDataNotice } from "./ai-data-notice.tsx";
 import type { AiMessage } from "./ask.ts";
 import { imageForAi, imageMessage, type AiImage } from "./images.ts";
 import type { AiProvider } from "./settings.ts";
+import { newId } from "../new-id.ts";
 
 /** The message of the user: the text and the photos. */
 export type AiUserMessage = Extract<AiMessage, { role: "user" }>;
@@ -99,10 +100,7 @@ export function AiReadForm({
     }
     setInputError(null);
     setPhotos((current) =>
-      [...current, { id: crypto.randomUUID(), name: file.name, image: check.image }].slice(
-        0,
-        maxPhotos,
-      ),
+      [...current, { id: newId(), name: file.name, image: check.image }].slice(0, maxPhotos),
     );
   }
 

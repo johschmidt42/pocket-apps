@@ -4,7 +4,6 @@ import {
   changePurchase,
   formatDate,
   formatEuro,
-  newId,
   parseAppId,
   parsePrice,
   pictureUrl,
@@ -111,9 +110,5 @@ describe("list changes", () => {
     expect(changed.purchases[1]).toEqual({ ...input, priceCents: 600, id: "f" });
     expect(changed.purchases[0]).toBe(hades);
     expect(removePurchase(changed, "h").purchases).toEqual([changed.purchases[1]]);
-  });
-
-  it("makes a new ID of 16 hex characters", () => {
-    expect(newId()).toMatch(/^[0-9a-f]{16}$/);
   });
 });

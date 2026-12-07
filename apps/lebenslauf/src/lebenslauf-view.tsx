@@ -28,6 +28,7 @@ import { ProfileCard } from "./profile-card.tsx";
 import { PhotoError } from "./photo.ts";
 import { moveById, moveTo, useDragSort } from "@pocket-apps/ui/drag-sort";
 import { SortHint } from "@pocket-apps/ui/sort-hint";
+import { newId } from "@pocket-apps/core/new-id";
 import { usePhotoUrl } from "./use-photo-url.ts";
 import { VariantBar } from "./variant-bar.tsx";
 import { VariantDialog } from "./variant-dialog.tsx";
@@ -38,7 +39,6 @@ import {
   duplicateVariant,
   photoFileName,
   moveEntry,
-  newId,
   removeActiveVariant,
   removeById,
   removeEntry,

@@ -1,8 +1,9 @@
 // The form of a recipe: texts that the user types, and the recipe that they give.
 import { z } from "zod";
+import { newId } from "@pocket-apps/core/new-id";
 import { formatIngredient, parseIngredient } from "./ingredients.ts";
 import { emptyStep } from "./draft-steps.ts";
-import { newId } from "./recipes.ts";
+
 import type { Recipe } from "./schema.ts";
 import { cleanText } from "./text.ts";
 

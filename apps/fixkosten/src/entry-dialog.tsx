@@ -13,10 +13,11 @@ import { Label } from "@pocket-apps/ui/components/label";
 import { NativeSelect, NativeSelectOption } from "@pocket-apps/ui/components/native-select";
 import { ToggleGroup, ToggleGroupItem } from "@pocket-apps/ui/components/toggle-group";
 import { useState } from "react";
+import { newId } from "@pocket-apps/core/new-id";
 import { CATEGORY_INFO } from "./categories.ts";
 import { ICONS } from "./icons.ts";
 import { centsToInput, INTERVAL_LABELS, MONTH_LABELS, parseEuro } from "./money.ts";
-import { newId } from "./profiles.ts";
+
 import {
   CATEGORIES,
   ICON_NAMES,

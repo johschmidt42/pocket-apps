@@ -1,12 +1,6 @@
 import { parseNumber } from "@pocket-apps/core/numbers";
 import type { Purchase, PurchaseList } from "./schema.ts";
 
-/** A random ID. Works without a secure context, also under file://. */
-export function newId(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(8));
-  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
-}
-
 /** The orders of the list, in the order of the select box. */
 export const SORTS = [
   "date-desc",

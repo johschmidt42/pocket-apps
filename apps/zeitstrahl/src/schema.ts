@@ -1,5 +1,6 @@
 import { createDataFileStore, defineDataSchema } from "@pocket-apps/core/data-file";
 import { z } from "zod";
+import { newId } from "@pocket-apps/core/new-id";
 import { MONTH_PATTERN, YEAR_PATTERN } from "./dates.ts";
 import { toV2 } from "./migrations/to-v2.ts";
 import { toV3 } from "./migrations/to-v3.ts";
@@ -98,7 +99,7 @@ export function initialData(newId: () => string): ZeitstrahlData {
 export const schema = defineDataSchema<ZeitstrahlData>({
   app: "zeitstrahl",
   validate: zeitstrahlSchema,
-  initial: () => initialData(() => crypto.randomUUID()),
+  initial: () => initialData(newId),
   // Append new migrations at the end. Never change old ones.
   migrations: [toV2, toV3],
 });

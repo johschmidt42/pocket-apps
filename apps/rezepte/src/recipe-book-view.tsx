@@ -2,6 +2,7 @@ import type { AskAi } from "@pocket-apps/core/ai";
 import { useSubPage } from "@pocket-apps/core/sub-page";
 import { useState } from "react";
 import { flushSync } from "react-dom";
+import { newId } from "@pocket-apps/core/new-id";
 import { AiReadNotice } from "./ai-read-notice.tsx";
 import { AiRecipeDialog } from "./ai-recipe-dialog.tsx";
 import { readOpenForm, type OpenForm } from "./open-form.ts";
@@ -9,7 +10,7 @@ import { emptyDraft, fromDraft, toDraft, type RecipeDraft } from "./recipe-draft
 import { RecipeDetail } from "./recipe-detail.tsx";
 import { RecipeEditor } from "./recipe-editor.tsx";
 import { RecipeList } from "./recipe-list.tsx";
-import { allLabels, hasLabel, newId, removeRecipe, saveRecipe, setNotes } from "./recipes.ts";
+import { allLabels, hasLabel, removeRecipe, saveRecipe, setNotes } from "./recipes.ts";
 import { useDataFile, type Recipe } from "./schema.ts";
 
 /** The sub-page of a new recipe: `rezepte.html#neu`. A recipe ID has only hex digits. */

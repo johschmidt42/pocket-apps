@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addIdea, editIdea, newId, removeIdea } from "./ideas.ts";
+import { addIdea, editIdea, removeIdea } from "./ideas.ts";
 import type { IdeaList } from "./schema.ts";
 
 const list: IdeaList = {
@@ -11,16 +11,6 @@ const list: IdeaList = {
 };
 
 const order = (result: IdeaList) => result.ideas.map((idea) => idea.id);
-
-describe("newId", () => {
-  it("returns a 16-digit hex ID", () => {
-    expect(newId()).toMatch(/^[0-9a-f]{16}$/);
-  });
-
-  it("returns a different ID each time", () => {
-    expect(newId()).not.toBe(newId());
-  });
-});
 
 describe("addIdea", () => {
   it("adds a trimmed idea at the end", () => {

@@ -6,7 +6,6 @@ import {
   filterRecipes,
   formatMinutes,
   formatServings,
-  newId,
   removeRecipe,
   saveRecipe,
   setNotes,
@@ -40,13 +39,6 @@ const pasta = recipe("c", "Zucchini-Pasta", {
 const book: RecipeBook = { recipes: [soup, cake, pasta] };
 
 const titles = (recipes: readonly Recipe[]) => recipes.map((item) => item.title);
-
-describe("newId", () => {
-  it("returns a 16-digit hex ID, different each time", () => {
-    expect(newId()).toMatch(/^[0-9a-f]{16}$/);
-    expect(newId()).not.toBe(newId());
-  });
-});
 
 describe("sortByTitle", () => {
   it("sorts from A to Z without regard to case", () => {

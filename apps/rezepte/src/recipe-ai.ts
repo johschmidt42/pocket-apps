@@ -2,9 +2,10 @@
 // the form that the answer gives. The dialog is in ai-recipe-dialog.tsx.
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { z } from "zod";
+import { newId } from "@pocket-apps/core/new-id";
 import { formatIngredient } from "./ingredients.ts";
 import { emptyDraft, type RecipeDraft } from "./recipe-draft.ts";
-import { addLabel, newId } from "./recipes.ts";
+import { addLabel } from "./recipes.ts";
 import { UNITS } from "./schema.ts";
 import { cleanText } from "./text.ts";
 

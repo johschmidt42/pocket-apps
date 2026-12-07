@@ -12,13 +12,13 @@ import { NativeSelect, NativeSelectOption } from "@pocket-apps/ui/components/nat
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { Plus } from "lucide-react";
 import { useState } from "react";
+import { newId } from "@pocket-apps/core/new-id";
 import { PurchaseDialog, type DialogState } from "./purchase-dialog.tsx";
 import { PurchaseRow } from "./purchase-row.tsx";
 import {
   addPurchase,
   changePurchase,
   formatEuro,
-  newId,
   removePurchase,
   SORT_LABELS,
   SORTS,

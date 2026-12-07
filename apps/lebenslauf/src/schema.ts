@@ -1,5 +1,6 @@
 import { createDataFileStore, defineDataSchema } from "@pocket-apps/core/data-file";
 import { z } from "zod";
+import { newId } from "@pocket-apps/core/new-id";
 import { toV2 } from "./migrations/to-v2.ts";
 import { toV3 } from "./migrations/to-v3.ts";
 
@@ -145,7 +146,7 @@ export type Design = (typeof DESIGN_NAMES)[number];
 export type LebenslaufData = z.infer<typeof lebenslaufSchema>;
 
 /** A new file has one empty variant with the design "klassisch". */
-export function initialData(id: string = crypto.randomUUID()): LebenslaufData {
+export function initialData(id: string = newId()): LebenslaufData {
   return {
     person: { name: "", contacts: [] },
     variants: [

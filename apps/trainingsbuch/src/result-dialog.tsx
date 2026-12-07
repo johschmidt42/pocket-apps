@@ -16,10 +16,11 @@ import { Textarea } from "@pocket-apps/ui/components/textarea";
 import { useState } from "react";
 import { decimalInput } from "./decimal.ts";
 import { Field } from "@pocket-apps/ui/field";
+import { newId } from "@pocket-apps/core/new-id";
 import { isoDay } from "./dates.ts";
 import { DIVISIONS, type Division, type Result } from "./schema.ts";
 import { inputFromScore, parseKg, scoreFromInput, type ScoreInput } from "./score.ts";
-import { newId, type Workout } from "./workouts.ts";
+import { type Workout } from "./workouts.ts";
 
 /** What the dialog edits. `result` is `null` for a new result. */
 export type ResultDraft = { workout: Workout; result: Result | null };

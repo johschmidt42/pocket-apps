@@ -2,6 +2,7 @@ import { Button } from "@pocket-apps/ui/components/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@pocket-apps/ui/components/card";
 import { Plus } from "lucide-react";
 import { useState } from "react";
+import { newId } from "@pocket-apps/core/new-id";
 import { buildEvent, removeEvent, splitEvents, upsertEvent } from "./countdown.ts";
 import { EventCard } from "./event-card.tsx";
 import { EventDialog, type DialogState } from "./event-dialog.tsx";
@@ -76,7 +77,7 @@ export function CountdownView({ clock }: { clock?: Clock }) {
         state={dialog}
         onSave={(input) => {
           const existing = dialog.kind === "edit" ? dialog.event : null;
-          const event = buildEvent(input, existing, now, crypto.randomUUID());
+          const event = buildEvent(input, existing, now, newId());
           update((current) => ({ events: upsertEvent(current.events, event) }));
           setDialog({ kind: "closed" });
         }}

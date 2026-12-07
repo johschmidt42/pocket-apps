@@ -27,6 +27,7 @@ import { Label } from "@pocket-apps/ui/components/label";
 import { Textarea } from "@pocket-apps/ui/components/textarea";
 import { Camera, ImageIcon, LoaderCircle, Send, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { newId } from "@pocket-apps/core/new-id";
 import { AiDraftCard } from "./ai-draft-card.tsx";
 import {
   aiAnswerSchema,
@@ -37,7 +38,7 @@ import {
 } from "./ai-entry.ts";
 import { isoDay } from "./dates.ts";
 import { useDataFile } from "./schema.ts";
-import { allWorkouts, newId, type Workout } from "./workouts.ts";
+import { allWorkouts, type Workout } from "./workouts.ts";
 
 /** `null`: closed. `focus`: the workout that the user opened, or `null` (from the list). */
 export type AiEntryState = { focus: Workout | null } | null;
