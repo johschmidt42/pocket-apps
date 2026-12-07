@@ -39,10 +39,23 @@ describe("the campaign", () => {
     });
   });
 
-  it("goes on with chapter 1 in the ant nest: three levels with waves of ants, then the queen of the ants", () => {
+  it("goes on with chapter 1 in the ant nest: five levels with waves of ants, then the queen of the ants", () => {
     const chapter = CAMPAIGN[1];
     expect(chapter?.scene).toBe("antnest");
-    expect(chapter?.levels.map((level) => level.kind)).toEqual(["waves", "waves", "waves", "boss"]);
+    expect(chapter?.levels.map((level) => level.kind)).toEqual([
+      "waves",
+      "waves",
+      "waves",
+      "waves",
+      "waves",
+      "boss",
+    ]);
+    // The leafcutter ants come only with other ants: alone, their leaves do no harm (the user).
+    const waves = (chapter?.levels ?? []).flatMap((level) =>
+      level.kind === "waves" ? level.waves : [],
+    );
+    expect(waves.filter((wave) => wave.includes("leafcutters") && wave.length === 1)).toEqual([]);
+    expect(waves.filter((wave) => wave.includes("leafcutters")).length).toBeGreaterThan(0);
     expect(levelOf("queen")).toEqual({ id: "queen", kind: "boss", boss: "antqueen" });
     // Drops come by chance in chapter 1: the tutorial taught them.
     expect(dropsIn(levelOf("nest-entrance"))).toBe(true);

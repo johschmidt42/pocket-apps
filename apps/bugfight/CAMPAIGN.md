@@ -132,18 +132,26 @@ The parts that each kind of level needs. The lesson, the hazard level and the en
 
 ## Chapter 1 (built from version 50.0)
 
-The user started chapter 1 on 2026-12-07. We build it in four steps:
+The user started chapter 1 on 2026-12-07. After the first try, the user found it too short, with too few levels, and decided the structure: **9 levels and the boss fight**. 2 of the 9 are workshops, one of them just before the boss. The other 7 are 5 levels with waves and 2 hazard levels (levels to dodge things). This replaces the plan of 5 levels and 2 encounters above. The order:
 
-1. **The frame and the levels with waves** (built in 50.0): chapter 1 is the second part of the campaign (`chapter1` in `src/content/campaign.ts`, the scene `antnest`), after the mini boss. Three levels with waves and the queen. The levels are about ants: each level brings kinds of ants that the player has not met yet.
-   - "The Entrance" ("Der Eingang"): flying ants; guard ants; flying ants with fire ants. 0.8 times the normal number.
-   - "The Tunnels" ("Die Gänge"): leafcutter ants; carpenter ants; fire ants with leafcutter ants. 0.9 times. (A first draft had earwigs: they cling at the edge of the field, and the bot could not end the level.)
-   - "The Brood Chambers" ("Die Brutkammern"): fire ants with guard ants; carpenter ants with flying ants; guard ants, leafcutter ants and fire ants. The normal number.
-   - "The Queen" ("Die Königin"): the boss fight.
-   - The bot wins each level with waves with the fire power 1 (10 of 10 games, 75 to 145 seconds; a test plays 3 games of each). The queen is too hard for it today: with the fire power 2 or 3, it won 1 of 12 games (it needs 4). Step 3 changes this.
-   - **The map shows one part at a time:** the part of the chosen level, with its levels from 1. Round arrows at the sides of the path go to the part before or after, when the player can play a level there. The arrow chooses the next level if it is in that part, else the last level of the part that the player can play. After the tutorial, the map shows chapter 1.
-2. **The hazard level** "Cave-in" ("Einsturz"): clods of earth fall (see "Hazard levels"). It comes before the third level with waves.
-3. **The workshop of chapter 1** before the queen, with new upgrades, and the balance of the queen for the fire power of the campaign.
-4. **The encounter with the mentor**, who introduces the queen.
+1. "The Entrance" ("Der Eingang"), waves: flying ants; fire ants; flying ants with leafcutter ants; flying ants with fire ants. 0.8 times the normal number. (The first draft had guard ants here: the user found them wrong at the entrance.)
+2. "The Tunnels" ("Die Gänge"), waves: carpenter ants; leafcutter ants with fire ants; guard ants; flying ants with carpenter ants. 0.85 times.
+3. Hazard level 1: "Cave-in" ("Einsturz"), not built yet.
+4. Workshop 1, not built yet.
+5. "The Storerooms" ("Die Vorratskammern"), waves: four mixed waves of the kinds of ants. 0.9 times.
+6. "The Fungus Garden" ("Der Pilzgarten"), waves: four mixed waves. The normal number.
+7. Hazard level 2, not built yet.
+8. "The Brood Chambers" ("Die Brutkammern"), waves: five mixed waves, the longest level. The normal number.
+9. Workshop 2, just before the queen, not built yet.
+10. "The Queen" ("Die Königin"): the boss fight.
+
+Rules and numbers:
+
+- **The leafcutter ants come only with other ants** (the user): alone, they only drop leaves that do no harm. A unit test checks it.
+- **The levels get longer and harder.** The bot (with the fire power 1, the "Kernspucker", the chestnut rocket and the gas, with drops) wins each level with waves: about 2 minutes for the first, 2.2, 2.7, 2.9 and 3.6 for the last (8 games each; one loss in the brood chambers). A test plays 3 games of each level and asks for 2 wins.
+- **The queen** is good with the strength 2 to 3 (the user, 2026-12-07): the player has it after the workshop of the tutorial and the workshops of chapter 1. The bot needs the fire power 4, but a player is better than the bot.
+- **The map shows one part at a time:** the part of the chosen level, with its levels from 1. Round arrows at the sides of the path go to the part before or after, when the player can play a level there. The arrow chooses the next level if it is in that part, else the last level of the part that the player can play. After the tutorial, the map shows chapter 1.
+- **Still open:** the two hazard levels, the two workshops (new upgrades, for example a second step of the strength), the mentor, and a look of the ant nest that changes from level to level.
 
 ## The journey (a test, 2026-12-07)
 

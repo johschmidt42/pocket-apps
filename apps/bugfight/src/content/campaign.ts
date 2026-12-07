@@ -22,6 +22,8 @@ export const LEVEL_IDS = [
   "mini-boss",
   "nest-entrance",
   "tunnels",
+  "storerooms",
+  "fungus-garden",
   "brood-chambers",
   "queen",
 ] as const;
@@ -157,38 +159,72 @@ export const CAMPAIGN: CampaignPart[] = [
   },
   {
     // Chapter 1: the ant nest, with the queen of the ants at its end. Nearly all enemies are ants: each level brings
-    // kinds of ants that the player has not met yet. The hazard level, the mentor and the workshop come later.
+    // kinds of ants that the player has not met yet, and the levels get longer and harder. The plan of the user
+    // (2026-12-07): five levels with waves, two hazard levels and two workshops, the second one just before the queen.
+    // The hazard levels and the workshops come later (see "Chapter 1" in CAMPAIGN.md).
     id: "chapter1",
     scene: "antnest",
     levels: [
-      // At the entrance of the nest: the flying ants that the player knows, then the guard ants that block the way.
+      // At the entrance of the nest: the flying ants that the player knows, then the fire ants. The leafcutter ants
+      // come only with other ants: alone, their leaves do no harm (the user).
       {
         id: "nest-entrance",
         kind: "waves",
-        waves: [["ants"], ["guards"], ["ants", "fireants"]],
+        waves: [["ants"], ["fireants"], ["ants", "leafcutters"], ["ants", "fireants"]],
         amount: 0.8,
         onlyPrimary: false,
       },
-      // In the tunnels: the leafcutter ants with their leaves, then the carpenter ants that dive.
+      // In the tunnels: the carpenter ants that dive, and the guard ants with their armored balls.
       {
         id: "tunnels",
         kind: "waves",
-        waves: [["leafcutters"], ["carpenters"], ["fireants", "leafcutters"]],
+        waves: [["carpenters"], ["leafcutters", "fireants"], ["guards"], ["ants", "carpenters"]],
+        amount: 0.85,
+        onlyPrimary: false,
+      },
+      // Later: the hazard level "Cave-in" and the first workshop of the chapter.
+      // The storerooms: the kinds of ants together.
+      {
+        id: "storerooms",
+        kind: "waves",
+        waves: [
+          ["guards", "ants"],
+          ["leafcutters", "carpenters"],
+          ["fireants", "guards"],
+          ["ants", "fireants", "leafcutters"],
+        ],
         amount: 0.9,
         onlyPrimary: false,
       },
-      // Near the queen: her brood chambers, with all kinds of ants together.
+      // The fungus garden of the leafcutter ants.
+      {
+        id: "fungus-garden",
+        kind: "waves",
+        waves: [
+          ["leafcutters", "ants"],
+          ["carpenters", "guards"],
+          ["fireants", "leafcutters"],
+          ["guards", "carpenters", "ants"],
+        ],
+        amount: 1,
+        onlyPrimary: false,
+      },
+      // Later: the second hazard level.
+      // Near the queen: her brood chambers, the longest level.
       {
         id: "brood-chambers",
         kind: "waves",
         waves: [
           ["fireants", "guards"],
           ["carpenters", "ants"],
-          ["guards", "leafcutters", "fireants"],
+          ["leafcutters", "fireants", "guards"],
+          ["carpenters", "guards", "fireants"],
+          ["ants", "leafcutters", "carpenters"],
         ],
         amount: 1,
         onlyPrimary: false,
       },
+      // Later: the second workshop, just before the queen.
       { id: "queen", kind: "boss", boss: "antqueen" },
     ],
   },
