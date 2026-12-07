@@ -402,6 +402,11 @@ describe("the picture of the game", () => {
     expect(spider!.position.x).toBeCloseTo(410, 6);
     expect(spider!.position.y).toBeCloseTo(120, 6);
     expect(spider!.scale.x).toBeGreaterThan(1.3);
+    // She looks at Seven: her face is at the bottom of her figure.
+    const toSeven =
+      Math.atan2(state.player.y - spider!.position.y, state.player.x - spider!.position.x) +
+      Math.PI / 2;
+    expect(Math.cos(spider!.rotation.z - toSeven)).toBeCloseTo(1, 3);
     // Seven is at her shop: the "!" goes.
     state.lesson!.step = 1;
     frame();

@@ -33,6 +33,9 @@ export type ShopView = {
 
 /** The spider is this many times the size of her figure in the gallery, on the ground (on her deck she looks larger). */
 const SPIDER_SIZE = 1.3;
+/** She turns to Seven: in this time, about two thirds of the way. */
+const LOOK_SECONDS = 0.25;
+
 /** The size of the signs. */
 const MARK_SIZE = 104;
 /** The signs stand close to the head, at its top right, a little slanted: as in a comic. */
@@ -101,6 +104,8 @@ export function createShopView(): ShopView {
   object.visible = false;
   let parts: { figure: FigureView; tree: ShopTree; bang: Picture; question: Picture } | null = null;
   let time = 0;
+  /** The direction of the look of the mechanic (radians, 0: to the bottom of the view). */
+  let look = 0;
 
   const build = () => {
     const tree = createShopTree();
@@ -136,6 +141,13 @@ export function createShopView(): ShopView {
       parts.figure.update(seconds, { lean: [0, 0], look: [0, 0], spots: 0 });
       parts.figure.object.scale.setScalar(SPIDER_SIZE * spiderAt.scale);
       parts.figure.object.position.set(spiderAt.x, spiderAt.y, 0);
+      // She looks at Seven: her face is at the bottom of her figure.
+      const { player } = state;
+      const toSeven = Math.atan2(player.y - spiderAt.y, player.x - spiderAt.x) + Math.PI / 2;
+      // The figure sets its own turn in each frame: the view keeps the direction of her look.
+      const turn = toSeven - look;
+      look += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(seconds / LOOK_SECONDS, 1);
+      parts.figure.object.rotation.z = look;
       parts.bang.mesh.visible = waiting;
       parts.bang.mesh.position.set(
         spiderAt.x + BANG.x,
@@ -143,7 +155,6 @@ export function createShopView(): ShopView {
         280,
       );
       parts.bang.mesh.rotation.z = BANG.turn;
-      const { player } = state;
       parts.question.mesh.visible =
         waiting && time >= QUESTION_TIME.from && time < QUESTION_TIME.from + QUESTION_TIME.seconds;
       parts.question.mesh.position.set(player.x + QUESTION.x, player.y + QUESTION.y, 400);
@@ -152,6 +163,7 @@ export function createShopView(): ShopView {
     reset() {
       object.visible = false;
       time = 0;
+      look = 0;
     },
     dispose() {
       if (parts === null) return;

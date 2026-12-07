@@ -67,16 +67,24 @@ const LANTERN = { turn: 0.5, out: 26, height: 84, light: 130 };
 const ENTRANCE = { width: 100, height: 190 };
 
 /**
- * The sign: its size, how far it leans back (radians from upright) and its direction from the front (radians). Its
- * top touches the bark; Seven lands on the other side of the front.
+ * The sign: a board on the deck like the sign of a shop on a street, with a second board behind it (an A). Its size,
+ * how far each board leans back (radians from upright), its direction from the front of the trunk (radians, on the
+ * other side than Seven) and its distance from the middle of the trunk. It faces the bottom of the view, where Seven
+ * comes from: so we read it upright, also from above.
  */
-const SIGN = { width: 104, height: 80, lean: 0.62, turn: -0.48 };
+const SIGN = { width: 104, height: 80, lean: 0.95, turn: -0.5, distance: 205 };
 
 /** The crate with the spool of silk on it: its direction from the front, its distance from the trunk, its size. */
-const CRATE = { turn: -0.42, distance: 262, size: 46, height: 36, spool: 15 };
+const CRATE = { turn: 0.62, distance: 252, size: 46, height: 36, spool: 15 };
 
 /** The tools on the planks: their direction from the front, their distance from the trunk, their size. */
-const TOOLS = { turn: -0.66, distance: 236, width: 72, height: 48 };
+const TOOLS = { turn: -0.25, distance: 292, width: 72, height: 48 };
+
+/** The round corners of the deck (field units). */
+const DECK_CORNER = 30;
+
+/** The soft edge of the deck (field units). */
+const DECK_BEVEL = 4;
 
 /** The radius of the mark where Seven lands. */
 const MARK_RADIUS = 46;
@@ -257,9 +265,20 @@ function markTexture(): CanvasTexture {
  */
 function deckShape(radius: number, landing: { out: number; along: number }): Shape {
   const { outer, from, to } = deckArc(landing);
+  const inner = radius - 12;
+  const corner = DECK_CORNER / outer;
+  const at = (distance: number, angle: number): [number, number] => [
+    Math.cos(angle) * distance,
+    Math.sin(angle) * distance,
+  ];
   const shape = new Shape();
-  shape.absarc(0, 0, outer, from, to, false);
-  shape.absarc(0, 0, radius - 12, to, from, true);
+  shape.moveTo(...at(inner, from));
+  shape.lineTo(...at(outer - DECK_CORNER, from));
+  shape.quadraticCurveTo(...at(outer, from), ...at(outer, from + corner));
+  shape.absarc(0, 0, outer, from + corner, to - corner, false);
+  shape.quadraticCurveTo(...at(outer, to), ...at(outer - DECK_CORNER, to));
+  shape.lineTo(...at(inner, to));
+  shape.absarc(0, 0, inner, to, from, true);
   shape.closePath();
   return shape;
 }
@@ -294,7 +313,7 @@ function railGeometry(landing: { out: number; along: number }): BufferGeometry[]
   const parts: BufferGeometry[] = [];
   const points: Vector3[] = [];
   for (let index = 0; index <= posts; index++) {
-    const turn = from + 0.04 + ((to - from - 0.08) * index) / posts;
+    const turn = from + 0.1 + ((to - from - 0.2) * index) / posts;
     const at = around(distance, turn, DECK.lift + RAIL.height / 2);
     parts.push(
       new CylinderGeometry(4, 5, RAIL.height, 8).rotateX(Math.PI / 2).translate(at.x, at.y, at.z),
@@ -480,14 +499,22 @@ export function createShopFront(radius: (lift: number) => number, haze: Color): 
     return mesh;
   };
 
+  // Plain wood for the rail, the posts, the crate and the back of the sign.
+  const wood = withPerspective(new MeshLambertMaterial({ color: "#8a5e36" }), haze);
+  materials.push(wood);
+
   const deckRadius = radius(DECK.lift);
   const landing = landingOnDeck(deckRadius);
   const deck = new ExtrudeGeometry(deckShape(deckRadius, landing), {
-    depth: DECK.thickness,
-    bevelEnabled: false,
+    depth: DECK.thickness - 2 * DECK_BEVEL,
+    // A soft edge: the light falls on it in another way than on the top.
+    bevelEnabled: true,
+    bevelThickness: DECK_BEVEL,
+    bevelSize: DECK_BEVEL,
+    bevelSegments: 2,
   });
   deck.rotateZ(FACING);
-  deck.translate(0, 0, DECK.lift - DECK.thickness);
+  deck.translate(0, 0, DECK.lift - DECK.thickness + DECK_BEVEL);
   const planks = planksTexture();
   // Its top has planks. Its edge is dark, cut wood: the deck has a thickness.
   const deckMaterials = [
@@ -513,22 +540,27 @@ export function createShopFront(radius: (lift: number) => number, haze: Color): 
   onBark(entrance, radius, DECK.lift);
   add("entrance", entrance, entranceTexture(), true);
 
-  // The sign leans on the bark: its foot stands on the deck, its top touches the bark, and its face looks up and out.
-  const sign = new PlaneGeometry(SIGN.width, SIGN.height);
-  const out = new Vector3(Math.cos(FACING + SIGN.turn), Math.sin(FACING + SIGN.turn), 0);
-  const across = new Vector3(-out.y, out.x, 0);
-  const up = new Vector3(0, 0, Math.cos(SIGN.lean)).addScaledVector(out, -Math.sin(SIGN.lean));
-  const face = new Vector3().crossVectors(across, up);
-  const foot = out
-    .clone()
-    .multiplyScalar(radius(DECK.lift + SIGN.height) + SIGN.height * Math.sin(SIGN.lean))
-    .setZ(DECK.lift);
-  const center = foot.addScaledVector(up, SIGN.height / 2);
-  sign.applyMatrix4(new Matrix4().makeBasis(across, up, face).setPosition(center));
-  add("sign", sign, signTexture(), false);
+  // The sign: a board that faces the bottom of the view and leans back, and a plain board behind it. They meet at
+  // the top.
+  const facing = new Vector3(0, -1, 0);
+  const across = new Vector3(1, 0, 0);
+  const lean = (side: number) =>
+    new Vector3(0, 0, Math.cos(SIGN.lean)).addScaledVector(facing, -side * Math.sin(SIGN.lean));
+  const foot = around(SIGN.distance, SIGN.turn, DECK.lift);
+  const top = foot.clone().addScaledVector(lean(1), SIGN.height);
+  const board = (side: number) => {
+    const up = lean(side);
+    const face = new Vector3().crossVectors(across, up);
+    const center = top.clone().addScaledVector(up, -SIGN.height / 2);
+    return new PlaneGeometry(SIGN.width, SIGN.height).applyMatrix4(
+      new Matrix4().makeBasis(across, up, face).setPosition(center),
+    );
+  };
+  add("sign", board(1), signTexture(), false);
+  const back = board(-1);
+  geometries.push(back);
+  object.add(new Mesh(back, wood));
 
-  const wood = withPerspective(new MeshLambertMaterial({ color: "#8a5e36" }), haze);
-  materials.push(wood);
   for (const part of railGeometry(landing)) {
     geometries.push(part);
     object.add(new Mesh(part, wood));
