@@ -2,12 +2,6 @@
 import type { Recipe, RecipeBook } from "./schema.ts";
 import { cleanText, countText } from "./text.ts";
 
-/** A random ID. Works without a secure context, also under file://. */
-export function newId(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(8));
-  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
-}
-
 const collator = new Intl.Collator("de", { sensitivity: "base", numeric: true });
 
 /** The recipes by title, from A to Z. */

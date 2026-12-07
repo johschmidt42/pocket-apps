@@ -15,6 +15,7 @@
     "./folder-button": "./src/folder-button.tsx",
     "./language": "./src/language.ts",
     "./name-dialog": "./src/name-dialog.tsx",
+    "./new-id": "./src/new-id.ts",
     "./numbers": "./src/numbers.ts",
     "./one-of": "./src/one-of.ts",
     "./sub-page": "./src/sub-page.ts",

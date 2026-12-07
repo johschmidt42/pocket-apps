@@ -1,5 +1,6 @@
 import { createDataFileStore, defineDataSchema } from "@pocket-apps/core/data-file";
 import { z } from "zod";
+import { newId } from "@pocket-apps/core/new-id";
 import { MAX_CENTS } from "./money.ts";
 
 export const INTERVALS = ["monthly", "quarterly", "half-yearly", "yearly"] as const;
@@ -98,7 +99,7 @@ export type Profile = z.infer<typeof profileSchema>;
 export type FixkostenData = z.infer<typeof fixkostenSchema>;
 
 /** A new file has one empty profile. */
-export function initialData(id: string = crypto.randomUUID()): FixkostenData {
+export function initialData(id: string = newId()): FixkostenData {
   return { profiles: [{ id, name: "Mein Haushalt", incomes: [], costs: [] }], activeProfileId: id };
 }
 

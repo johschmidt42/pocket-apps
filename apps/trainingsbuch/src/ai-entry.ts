@@ -1,6 +1,7 @@
 // The logic of "Mit KI eintragen": the shape of the AI answer, the instructions for the AI and
 // the check of a draft. The dialog is in ai-entry-dialog.tsx.
 import { z } from "zod";
+import { newId } from "@pocket-apps/core/new-id";
 import { EXERCISE_IDS, hasBox, isWeighted, UNITS, unitsOf } from "./exercises.ts";
 import {
   DIVISIONS,
@@ -12,7 +13,7 @@ import {
   type ScoreType,
   type UnitSystem,
 } from "./schema.ts";
-import { allWorkouts, fromOwn, newId, type Workout } from "./workouts.ts";
+import { allWorkouts, fromOwn, type Workout } from "./workouts.ts";
 
 // The schema has no limits such as `.min()` or `.positive()`: not all providers accept them in
 // the JSON schema of the answer. `checkDraft()` checks the values.

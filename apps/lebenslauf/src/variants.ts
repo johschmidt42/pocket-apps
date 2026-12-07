@@ -8,10 +8,6 @@ import {
   type Variant,
 } from "./schema.ts";
 
-export function newId(): string {
-  return crypto.randomUUID();
-}
-
 /** The entries of the section kind `K`. */
 export type EntryOf<K extends Section["kind"]> = Extract<Section, { kind: K }>["entries"][number];
 

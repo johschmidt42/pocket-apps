@@ -265,9 +265,3 @@ export function removeQuestion(name: string, resultCount: number): string {
   const results = resultCount === 1 ? "sein Ergebnis" : `seine ${String(resultCount)} Ergebnisse`;
   return `„${name}“ und ${results} löschen?`;
 }
-
-/** A random ID. Works without a secure context. */
-export function newId(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(8));
-  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
-}

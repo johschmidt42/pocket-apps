@@ -10,11 +10,11 @@ import { Input } from "@pocket-apps/ui/components/input";
 import { Label } from "@pocket-apps/ui/components/label";
 import { Textarea } from "@pocket-apps/ui/components/textarea";
 import { useState } from "react";
+import { newId } from "@pocket-apps/core/new-id";
 import { errorId } from "./dom-ids.ts";
 import { FormField } from "./form-field.tsx";
 import type { Station } from "./schema.ts";
 import { fromLines, isMonth, toLines } from "./text.ts";
-import { newId } from "./variants.ts";
 
 export type StationFormProps = {
   /** `null` for a new station. */

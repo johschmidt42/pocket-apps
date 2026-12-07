@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   activeProfile,
   addProfile,
-  newId,
   removeActiveProfile,
   removeById,
   setActiveProfile,
@@ -55,9 +54,5 @@ describe("profiles", () => {
     expect(upsert(list, { id: "1", value: 2 })).toEqual([{ id: "1", value: 2 }]);
     expect(upsert(list, { id: "2", value: 3 })).toEqual([...list, { id: "2", value: 3 }]);
     expect(removeById(list, "1")).toEqual([]);
-  });
-
-  it("makes new IDs", () => {
-    expect(newId()).not.toBe(newId());
   });
 });

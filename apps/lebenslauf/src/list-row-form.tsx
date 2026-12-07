@@ -8,11 +8,11 @@ import {
 import { Input } from "@pocket-apps/ui/components/input";
 import { Textarea } from "@pocket-apps/ui/components/textarea";
 import { useState } from "react";
+import { newId } from "@pocket-apps/core/new-id";
 import { errorId } from "./dom-ids.ts";
 import { FormField } from "./form-field.tsx";
 import type { ListRow } from "./schema.ts";
 import { fromLines, toLines } from "./text.ts";
-import { newId } from "./variants.ts";
 
 export type ListRowFormProps = {
   /** `null` for a new row. */

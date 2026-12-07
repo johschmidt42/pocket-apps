@@ -5,6 +5,7 @@ import { Toggle } from "@pocket-apps/ui/components/toggle";
 import { ToggleGroup, ToggleGroupItem } from "@pocket-apps/ui/components/toggle-group";
 import { Eye, MoveHorizontal, MoveVertical, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { newId } from "@pocket-apps/core/new-id";
 import { periodStart } from "./dates.ts";
 import { EntryDialog, type EntryDraft, type EntryInput } from "./entry-dialog.tsx";
 import { EXAMPLE_ENTRIES } from "./example.ts";
@@ -89,7 +90,7 @@ export function ZeitstrahlView({ today }: { today: string }) {
     const existing = entryDraft?.kind === "edit" ? entryDraft.entry : null;
     const entry: Entry = existing
       ? { ...existing, ...input }
-      : { ...input, id: crypto.randomUUID(), visible: true };
+      : { ...input, id: newId(), visible: true };
     update((current) => upsertEntry(current, timeline.id, entry));
     setEntryDraft(null);
   }
@@ -259,7 +260,7 @@ export function ZeitstrahlView({ today }: { today: string }) {
           if (nameRequest?.kind === "rename") {
             update((current) => renameTimeline(current, timeline.id, name));
           } else {
-            update((current) => addTimeline(current, name, crypto.randomUUID()));
+            update((current) => addTimeline(current, name, newId()));
           }
           setNameRequest(null);
         }}

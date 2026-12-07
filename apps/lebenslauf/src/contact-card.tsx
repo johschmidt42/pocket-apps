@@ -15,12 +15,12 @@ import { flushSync } from "react-dom";
 import { useDragSort } from "@pocket-apps/ui/drag-sort";
 import { CONTACT_LABELS, CONTACT_PLACEHOLDERS } from "./contact-kinds.ts";
 import { DragHandle } from "@pocket-apps/ui/drag-handle";
+import { newId } from "@pocket-apps/core/new-id";
 import { CONTACT_KINDS, type Person } from "./schema.ts";
 import {
   addContact,
   dropContact,
   moveContact,
-  newId,
   removeContact,
   setName,
   updateContact,

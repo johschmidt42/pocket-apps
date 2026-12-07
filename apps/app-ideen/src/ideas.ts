@@ -3,12 +3,6 @@ import type { Idea, IdeaList } from "./schema.ts";
 /** The fields of an idea that the user can change. */
 export type IdeaChanges = Pick<Idea, "title" | "description">;
 
-/** A random ID. Works without a secure context, also under file://. */
-export function newId(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(8));
-  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
-}
-
 /** Adds an idea at the end. Ignores an empty title. */
 export function addIdea(list: IdeaList, idea: Idea): IdeaList {
   const title = idea.title.trim();

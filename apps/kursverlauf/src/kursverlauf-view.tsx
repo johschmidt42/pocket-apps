@@ -17,6 +17,7 @@ import { ApiKeyForm } from "./api-key-form.tsx";
 import { ComparisonChart } from "./comparison-chart.tsx";
 import { EtfCard } from "./etf-card.tsx";
 import type { FetchJson } from "@pocket-apps/core/fetch-json";
+import { newId } from "@pocket-apps/core/new-id";
 import { addEtf, priceStatus, removeEtf } from "./etfs.ts";
 import { formatDay, formatFetchedAt } from "./format.ts";
 import { refreshableSymbols } from "./load-prices.ts";
@@ -257,7 +258,7 @@ export function KursverlaufView({ fetchJson, gapMs }: KursverlaufViewProps) {
         existing={data.etfs.map((etf) => etf.symbol)}
         fetchJson={fetchJson}
         onAdd={(etf) => {
-          update((current) => addEtf(current, { id: crypto.randomUUID(), ...etf }));
+          update((current) => addEtf(current, { id: newId(), ...etf }));
           setDialog("none");
         }}
         onClose={() => {

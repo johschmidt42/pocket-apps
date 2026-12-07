@@ -8,7 +8,6 @@ import {
   fromOwn,
   groupWorkouts,
   newestFirst,
-  newId,
   openYear,
   partLine,
   removeQuestion,
@@ -213,11 +212,6 @@ describe("changes", () => {
       units: "metric",
       loadsFor: "men",
     });
-  });
-
-  it("makes random hex IDs", () => {
-    expect(newId()).toMatch(/^[0-9a-f]{16}$/);
-    expect(newId()).not.toBe(newId());
   });
 });
 

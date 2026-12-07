@@ -10,6 +10,7 @@ import {
 import { Plus, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { flushSync } from "react-dom";
+import { newId } from "@pocket-apps/core/new-id";
 import { summarize } from "./budget.ts";
 import { ChartsPanel } from "./charts-panel.tsx";
 import { EntryDialog, type EntryDraft, type SavedEntry } from "./entry-dialog.tsx";
@@ -20,7 +21,6 @@ import { ProfileBar } from "./profile-bar.tsx";
 import {
   activeProfile,
   addProfile,
-  newId,
   removeActiveProfile,
   removeById,
   setActiveProfile,

@@ -1,5 +1,6 @@
+import { newId } from "@pocket-apps/core/new-id";
 // The steps in the form of a recipe: one field per step.
-import { newId } from "./recipes.ts";
+
 import type { Step } from "./schema.ts";
 
 /** A new empty step. */

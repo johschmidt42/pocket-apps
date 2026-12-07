@@ -15,9 +15,10 @@ import { SortHint } from "@pocket-apps/ui/sort-hint";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { flushSync } from "react-dom";
+import { newId } from "@pocket-apps/core/new-id";
 import { deleteButtonId, editButtonId, editTitleInputId } from "./dom-ids.ts";
 import { IdeaEditForm } from "./idea-edit-form.tsx";
-import { addIdea, editIdea, newId, removeIdea, type IdeaChanges } from "./ideas.ts";
+import { addIdea, editIdea, removeIdea, type IdeaChanges } from "./ideas.ts";
 import { useDataFile, type Idea } from "./schema.ts";
 
 const TITLE_INPUT_ID = "idea-title";
