@@ -4,6 +4,7 @@ import { clamp } from "../models/pose.ts";
 import { SEVEN_FIGURES } from "../models/seven.ts";
 import type { SimEvent } from "../sim/events.ts";
 import type { Player } from "../sim/state.ts";
+import { createBoostView } from "./boost-view.ts";
 import { createFigureView } from "./figure-view.ts";
 import { LAYER } from "./stage.ts";
 
@@ -36,7 +37,9 @@ export function createPlayerView(): PlayerView {
   const object = new Group();
   // The turner carries Seven to his place and turns him in his direction (only a scene turns him).
   const turner = new Group();
-  object.add(turner);
+  // The shield of dew and the rush of sugar around him (drops).
+  const boosts = createBoostView();
+  object.add(turner, boosts.object);
   let figure = createFigureView(SEVEN_FIGURES[DEFAULT_SEVEN_COLOR]);
   figure.object.position.z = LAYER.player;
   turner.add(figure.object);
@@ -101,6 +104,8 @@ export function createPlayerView(): PlayerView {
       figure.object.position.z = LAYER.player;
       turner.position.set(x, y, 0);
       turner.rotation.z = player.heading;
+      boosts.update(player, seconds);
+      boosts.object.visible = dead === null;
 
       if (dead !== null) {
         dead += seconds;
@@ -132,6 +137,7 @@ export function createPlayerView(): PlayerView {
     },
     dispose() {
       figure.dispose();
+      boosts.dispose();
     },
   };
 }

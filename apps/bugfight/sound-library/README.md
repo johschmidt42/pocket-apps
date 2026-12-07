@@ -499,6 +499,21 @@ choice to the agent, which cannot listen: it measured the takes. `caterpillarDru
 | `caterpillarDrum-*` | 1.4     | play  | `caterpillarDrum-3` | A big caterpillar drums its hard jaws on a wooden twig to call its young, a fast rhythmic series of dry wooden knocks and scrapes, organic, no voice       |
 | `queenCommand-*`    | 0.9     | play  | `queenCommand-1`    | An ant queen gives a sharp order to her soldiers, a short raspy stridulating chirp with two quick clicks of her mandibles, insect sound, no roar, no growl |
 
+## Prompts of the drops (2026-12-07)
+
+The weapon capsules are gone; four drops in soap bubbles took their place (see "Drops" in `CAMPAIGN.md`). The old
+takes `capsule-*` now play when the player buys an upgrade in the workshop (`upgradeBought`); `capsuleAppear-*` stays
+in the library only. All takes are candidates in the sound lab; candidate A plays until the user chooses.
+
+| Files          | Seconds | Style | Game        | Prompt                                                                                            |
+| -------------- | ------- | ----- | ----------- | ------------------------------------------------------------------------------------------------- |
+| `dropAppear-*` | 0.8     | play  | all, A to C | A soap bubble with a small treasure inside floats in, a soft shimmering wobble, light and magical |
+| `dropSpot-*`   | 0.9     | play  | all, A to C | A soap bubble pops and a warm healing chime rises, a lost life comes back, bright and happy       |
+| `dropCharge-*` | 0.9     | play  | all, A to C | A soap bubble pops and a small round clicks into place, a satisfying wooden reload clack          |
+| `dropShield-*` | 1.2     | play  | all, A to C | A soap bubble pops and a shimmering shield of dew wraps around, a glassy watery shimmer, magical  |
+| `dropRush-*`   | 1.0     | play  | all, A to C | A soap bubble pops and a sugar rush kicks in, a quick rising sparkly zing, energetic              |
+| `boostEnd-*`   | 0.6     | play  | all, A to C | A magic shield of water fades away, a soft short descending glassy shimmer                        |
+
 ## The wingbeat of the insects (2026-12-03)
 
 The frequency of the wingbeat is the tone of the buzz of an insect. Values from the research:

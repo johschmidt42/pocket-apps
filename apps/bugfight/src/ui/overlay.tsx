@@ -3,6 +3,7 @@ import { BossDisplay } from "./boss-display.tsx";
 import { WorkshopScreen } from "./workshop-screen.tsx";
 import { WaveBanner } from "./wave-banner.tsx";
 import { SaveIndicator } from "./save-indicator.tsx";
+import { BoostTimers } from "./boost-timers.tsx";
 import type { Language } from "@pocket-apps/core/language";
 import type { Fullscreen } from "@pocket-apps/core/use-fullscreen";
 import { useEffect, useSyncExternalStore } from "react";
@@ -125,6 +126,7 @@ export function Overlay({
       {/* The boss first: its cry makes the field dark, but not the displays over it. */}
       {inGame && info.hud.boss !== null && <BossDisplay boss={info.hud.boss} />}
       {inGame && <Hud hud={info.hud} />}
+      {inGame && <BoostTimers boosts={info.hud.boosts} />}
       {inGame && <Score score={info.hud.score} />}
       {/* The waves are inside a level of the campaign: it shows the way to the goal. */}
       {inGame && info.mode === "free" && <WaveBanner wave={info.hud.wave} />}
@@ -164,6 +166,8 @@ export function Overlay({
           onWeapon={game.setPrimary}
           special={info.special}
           onSpecial={game.setSpecial}
+          firePower={info.firePower}
+          onFirePower={game.setFirePower}
           round={info.round}
           shownWave={info.shownWave}
           onScene={game.setScene}

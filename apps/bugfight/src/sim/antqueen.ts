@@ -673,7 +673,7 @@ export function hurtAntQueen(queen: AntQueen, before: number, events: SimEvent[]
   queen.rageFrom = was === "ramming" || was === "falling" ? was : null;
 }
 
-/** Her death: a shower of pollen and a weapon capsule. */
+/** Her death: a shower of pollen. */
 export function antQueenDied(state: GameState, queen: AntQueen): void {
   dropShower(state, queen.x, queen.y, QUEEN.lootClumps);
 }

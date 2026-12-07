@@ -9,6 +9,7 @@ const SETUP: SavedSetup = {
   primary: "seeds",
   special: "rocket",
   sevenColor: "red",
+  firePower: 1,
 };
 const RECORDS = { games: 3, wins: 1, bestPollen: 40 };
 
@@ -16,6 +17,7 @@ describe("the setup in the data file", () => {
   it("is the same only when all choices are the same", () => {
     expect(sameSetup(SETUP, { ...SETUP })).toBe(true);
     expect(sameSetup(SETUP, { ...SETUP, scene: "cave" })).toBe(false);
+    expect(sameSetup(SETUP, { ...SETUP, firePower: 3 })).toBe(false);
     expect(
       sameSetup(SETUP, {
         ...SETUP,

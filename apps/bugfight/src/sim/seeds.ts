@@ -1,3 +1,4 @@
+import { isRushing, rushed } from "./drops.ts";
 import { MUZZLE_Y } from "../content/tuning.ts";
 import { seedsOf, SEED_SHOOTER } from "../content/weapons.ts";
 import type { SimEvent } from "./events.ts";
@@ -13,7 +14,9 @@ import type { GameState } from "./state.ts";
 export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): void {
   const { player } = state;
   const weapon = SEED_SHOOTER;
-  const spec = magazineOf(weapon.magazine, player.upgrades);
+  // In the rush of sugar, it fires faster and does not empty.
+  const spec = rushed(magazineOf(weapon.magazine, player.upgrades), player);
+  const rushing = isRushing(player);
   const result = cycleMagazine(player.gauges.seeds, spec, wanted, () => {
     const { count, damage, radius } = seedsOf(player.level);
     for (let index = 0; index < count; index++) {
@@ -29,7 +32,7 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
         damage,
       });
     }
-    return 1;
+    return rushing ? 0 : 1;
   });
   if (result !== null) events.push({ type: "seed-shot" });
   if (result === "emptied") events.push({ type: "drum-empty" });

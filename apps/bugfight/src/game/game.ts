@@ -1,4 +1,5 @@
 import { DEFAULT_SEVEN_COLOR, type SevenColor } from "../content/seven-colors.ts";
+import { DROPS } from "../content/drops.ts";
 import type { CampaignProgress, SavedSetup } from "../schema.ts";
 import {
   bonusOf,
@@ -21,7 +22,7 @@ import {
 } from "../content/campaign.ts";
 import { SEVEN_FIGURES } from "../models/seven.ts";
 import { DEFAULT_SCENE, SCENES, type SceneName } from "../content/scenes.ts";
-import { levelOf } from "../content/tuning.ts";
+import { levelOf, MOST_FIRE_POWER } from "../content/tuning.ts";
 import {
   BLOCK_PATTERNS,
   BOSS_CHOICES,
@@ -63,7 +64,7 @@ import { isBossKind } from "../sim/boss.ts";
 import { createBot } from "../sim/bot.ts";
 import type { SoundFrame } from "../audio/game-sounds.ts";
 import { burstTypeOf, type SimEvent } from "../sim/events.ts";
-import { TICK_SECONDS } from "../sim/field.ts";
+import { TICK_SECONDS, TICKS_PER_SECOND } from "../sim/field.ts";
 import { NO_INPUT } from "../sim/input.ts";
 import { random } from "../sim/random.ts";
 import {
@@ -178,6 +179,8 @@ export type Hud = {
   lesson: LessonHint | null;
   /** The number of the checkpoint of the journey whose sign the field shows now, or null. */
   checkpoint: number | null;
+  /** The part that is left of the shield of dew and of the rush of sugar (drops), from 0 (none) to 1. */
+  boosts: { shield: number; rush: number };
 };
 
 /**
@@ -225,6 +228,8 @@ export type GameInfo = {
   primary: PrimaryWeapon;
   /** The special weapon of the next game. The player chooses it on the setup screen. */
   special: SpecialWeapon;
+  /** The fire power at the start of a game of the free play (1 to `MOST_FIRE_POWER`), on the setup screen. */
+  firePower: number;
   /** The gallery of the figures: the figure, its motion and the speed. */
   gallery: Gallery;
   hud: Hud;
@@ -269,6 +274,8 @@ export type Game = {
   setSevenColor: (color: SevenColor) => void;
   /** Chooses the special weapon. Only on the setup screen. */
   setSpecial: (special: SpecialWeapon) => void;
+  /** Chooses the fire power at the start of a game of the free play. Only on the setup screen. */
+  setFirePower: (level: number) => void;
   /** Opens the gallery of the figures. Only in the settings. `back()` goes back to the settings. */
   openFigures: () => void;
   /** Opens the sound lab. Only in the settings. `back()` goes back to the settings. */
@@ -365,6 +372,16 @@ const WORKSHOP_OPEN_SECONDS = 0.5;
 const CHECKPOINT_SECONDS = 0.6;
 /** The sign "Checkpoint" at the bottom right shows for this real time. */
 const CHECKPOINT_SIGN_SECONDS = 2;
+
+/** The part that is left of the shield and of the rush, rounded: the displays change only in steps of 2 %. */
+function boostsOf(player: Player): Hud["boosts"] {
+  const part = (ticks: number, seconds: number) =>
+    Math.round((ticks / (seconds * TICKS_PER_SECOND)) * 50) / 50;
+  return {
+    shield: part(player.shieldTicks, DROPS.shieldSeconds),
+    rush: part(player.rushTicks, DROPS.rushSeconds),
+  };
+}
 
 /** The number of an option of the address. An option that is missing, empty or no number gives `undefined`. */
 function numberOf(query: URLSearchParams, name: string): number | undefined {
@@ -463,6 +480,8 @@ export function createGame(
       ? options.weapon
       : (saved?.primary ?? DEFAULT_PRIMARY);
   let special: SpecialWeapon = options.special ?? saved?.special ?? DEFAULT_SPECIAL;
+  // The weapon capsules are gone: in the free play, the player chooses the fire power (the user's choice, 2026-12-07).
+  let firePower = saved?.firePower ?? 1;
   let mode: Mode = "free";
   let progress = options.campaign === undefined ? savedProgress : progressBefore(options.campaign);
   if (options.pollen !== undefined) progress = { ...progress, pollen: options.pollen };
@@ -488,7 +507,7 @@ export function createGame(
   };
   /**
    * The state of a new game. A block alone gets the next pattern in each game and in each wave, so that each wave
-   * looks new. A level of the campaign has the normal toughness and pollen, and no weapon capsules. `again`: a new
+   * looks new. A level of the campaign has the normal toughness, pollen and drops. `again`: a new
    * try after a death ("Play again"): a boss enters fast.
    */
   const stateOfGame = (again = false) => {
@@ -503,11 +522,11 @@ export function createGame(
     const [first = {}, ...next] = lesson === null ? patterned : [{}, ...patterned];
     const rules =
       mode === "campaign"
-        ? { toughness: 1, pollen: 1, upgrades: 0 }
+        ? { toughness: 1, pollen: 1, drops: 1 }
         : {
             toughness: FACTORS.toughness[round.settings.toughness],
             pollen: FACTORS.pollen[round.settings.pollen],
-            upgrades: FACTORS.upgrades[round.settings.upgrades],
+            drops: FACTORS.drops[round.settings.drops],
           };
     const created = createState(games, first, { next, again, ...rules });
     const weapons = weaponsOfGame();
@@ -522,8 +541,9 @@ export function createGame(
   };
   const state = stateOfGame();
   /** Each game starts with this level of the fire power. */
-  const startLevel = levelOf(options.level ?? 1);
-  state.player.level = startLevel;
+  /** Each game starts with this level of the fire power: the option of the address, or the choice of the free play. */
+  const startLevel = () => levelOf(options.level ?? (mode === "free" ? firePower : 1));
+  state.player.level = startLevel();
   if (options.spots !== undefined) state.player.spots = options.spots;
   const bot = createBot({ rockets: true });
   const loop = createLoop(TICK_SECONDS);
@@ -588,6 +608,7 @@ export function createGame(
         : null,
     lesson: mode === "campaign" ? lessonHint(state) : null,
     checkpoint: checkpointSeconds > 0 ? checkpoint : null,
+    boosts: boostsOf(state.player),
   });
   const readInfo = (): GameInfo => ({
     screen,
@@ -605,6 +626,7 @@ export function createGame(
     sevenColor,
     primary,
     special,
+    firePower,
     gallery,
     hud: readHud(),
     stats: {
@@ -649,7 +671,7 @@ export function createGame(
     games += 1;
     Object.assign(state, stateOfGame(again));
     if (options.spots !== undefined) state.player.spots = options.spots;
-    state.player.level = startLevel;
+    state.player.level = startLevel();
     // A game of the campaign has the upgrades that the player bought in the workshop.
     if (mode === "campaign") applyUpgrades(state, progress.upgrades);
     state.player.immortal = immortal;
@@ -690,7 +712,7 @@ export function createGame(
     level = next;
     games += 1;
     Object.assign(state, stateOfGame());
-    state.player.level = startLevel;
+    state.player.level = startLevel();
     applyUpgrades(state, progress.upgrades);
     Object.assign(state.player, { x, y, spots, immortal });
     resetRun();
@@ -1007,6 +1029,13 @@ export function createGame(
       if (screen !== "setup" || next === special) return;
       special = next;
       state.player.special = special;
+      publish();
+    },
+    setFirePower(next) {
+      const level = Math.min(Math.max(Math.round(next), 1), MOST_FIRE_POWER);
+      if (screen !== "setup" || level === firePower) return;
+      firePower = level;
+      state.player.level = startLevel();
       publish();
     },
     setSevenColor(next) {

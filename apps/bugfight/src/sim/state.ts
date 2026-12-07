@@ -12,6 +12,7 @@ import {
   type SpecialWeapon,
   type WeaponName,
 } from "../content/weapons.ts";
+import type { DropKind } from "../content/drops.ts";
 import { NO_UPGRADES, type Upgrades } from "../content/upgrades.ts";
 import { FIRST_WAVE, type Wave } from "../content/waves.ts";
 import { createEnemies } from "./enemies.ts";
@@ -108,6 +109,10 @@ export type Player = {
   charges: number;
   /** The next special shot is possible after this number of ticks. */
   specialTicks: number;
+  /** The shield of dew (a drop, `content/drops.ts`): nothing hurts Seven for this number of ticks. */
+  shieldTicks: number;
+  /** The rush of sugar (a drop): the primary weapon fires faster and does not empty for this number of ticks. */
+  rushTicks: number;
 };
 
 /**
@@ -1161,11 +1166,17 @@ export type Drop = {
 };
 
 /**
- * Something that a dead enemy dropped and that Seven collects: pollen (one grain or a clump of grains),
- * or a weapon capsule.
+ * Something that a dead enemy dropped and that Seven collects: pollen (one grain or a clump of grains), or a drop in
+ * its bubble (`content/drops.ts`).
  */
 export type Loot = {
-  kind: "pollen" | "capsule";
+  kind: "pollen" | "drop";
+  /** The kind of a drop. Null for pollen. */
+  drop: DropKind | null;
+  /** A drop sways around this x while it sinks. */
+  homeX: number;
+  /** The ticks since the loot came. */
+  age: number;
   x: number;
   y: number;
   prevX: number;
@@ -1173,7 +1184,7 @@ export type Loot = {
   /** The speed in field units per second. */
   speedX: number;
   speedY: number;
-  /** Pollen: the number of grains, from 1 to 4. Each grain is one point of the score. A capsule has 0. */
+  /** Pollen: the number of grains, from 1 to 4. Each grain is one point of the score. A drop has 0. */
   grains: number;
   radius: number;
   /** The number of contacts with the bottom edge. */
@@ -1208,8 +1219,8 @@ export type GameState = {
   dropped: number;
   /** The lesson of a level of the tutorial (`sim/lesson.ts`): its steps, before its waves. Null without a lesson. */
   lesson: LessonState | null;
-  /** The number of dead enemies since the last weapon capsule. */
-  sinceCapsule: number;
+  /** The number of dead enemies since the last drop. */
+  sinceDrop: number;
   /** The next attack of each kind of enemy that attacks in turns. */
   attacks: Attacks;
   stinkBombs: StinkBomb[];
@@ -1251,8 +1262,8 @@ export type RoundState = {
   toughness: number;
   /** The chance of pollen is `pollen` times as high. */
   pollen: number;
-  /** The chance of a weapon capsule (an upgrade) is `upgrades` times as high. */
-  upgrades: number;
+  /** The chance of a drop is `drops` times as high. 0: no drops. */
+  drops: number;
   /** The ticks of the pause before the next wave. 0 while a wave runs. */
   breakTicks: number;
   /** True in a new try of the same game after a death ("Play again"): a boss enters fast. */
@@ -1272,7 +1283,7 @@ export type RoundRules = {
   next?: Wave[];
   toughness?: number;
   pollen?: number;
-  upgrades?: number;
+  drops?: number;
   again?: boolean;
 };
 
@@ -1310,6 +1321,8 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       heading: 0,
       charges: SPECIAL.charges,
       specialTicks: 0,
+      shieldTicks: 0,
+      rushTicks: 0,
     },
     puffs: [],
     seeds: [],
@@ -1321,7 +1334,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
     score: 0,
     dropped: 0,
     lesson: null,
-    sinceCapsule: 0,
+    sinceDrop: 0,
     attacks: firstAttacks(),
     stinkBombs: [],
     clouds: [],
@@ -1341,7 +1354,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       startCount: enemies.length,
       toughness: rules.toughness ?? 1,
       pollen: rules.pollen ?? 1,
-      upgrades: rules.upgrades ?? 1,
+      drops: rules.drops ?? 1,
       again: rules.again ?? false,
       breakTicks: 0,
       startTick: 0,

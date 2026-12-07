@@ -1,3 +1,4 @@
+import type { DropKind } from "../content/drops.ts";
 import type { EnemyKindName } from "../content/enemies.ts";
 import { SPECIAL_WEAPONS, type SpecialWeapon } from "../content/weapons.ts";
 
@@ -102,8 +103,10 @@ export type SimEvent =
   | { type: "silk-torn"; id: number; x: number; y: number }
   /** Seven collected a clump of pollen with this number of grains. */
   | { type: "loot-collected"; x: number; y: number; grains: number }
-  /** Seven collected a weapon capsule. `level` is the level of the fire power after it. */
-  | { type: "capsule-collected"; x: number; y: number; level: number }
+  /** Seven caught a drop in its bubble (`content/drops.ts`): the bubble pops. */
+  | { type: "drop-caught"; kind: DropKind; x: number; y: number }
+  /** The shield of dew or the rush of sugar is over. */
+  | { type: "boost-ended"; kind: "shield" | "rush" }
   /** Seven lost a spot. */
   | { type: "player-hit" }
   /** Seven lost his last spot. The game is lost. */

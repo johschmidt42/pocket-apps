@@ -124,7 +124,7 @@ The parts that each kind of level needs. The lesson, the hazard level and the en
 - **The title** has three buttons: "Campaign" ("Kampagne", the main button: the Enter key does the same), "Free Play" ("Freies Spiel", the setup of each game, as before) and "Settings". The free play stays: it has all enemies, bosses and locations (the answer to the open question).
 - **The levels** are in `src/content/campaign.ts`: the parts of the campaign (today the tutorial), each with its location and its levels in their order. A level has an id, its kind and its content. Today the tutorial has the lessons "First Wings" and "The Toolbox" (see "The lesson" below), the shower of rain (see "Hazard levels" below) and the mini boss. The encounter comes later.
 - **The map** (`ui/campaign-screen.tsx`, a first form; the map with the growing path comes later): the name of the part, a path of the levels that the player won (with a check) and of the next level, where a small Seven waits. After them, one level in the fog with a question mark: more comes, but the player does not see where the path goes. A click on a won level chooses it again. Under the path: the name of the chosen level (and "Boss fight" under a boss fight), the pollen of Seven and "Start". The map does not say that a level has waves: the waves are only inside the game (the user's wish). After the last level, the map says "Tutorial complete! Chapter 1 comes soon." The scene of the part is behind the map.
-- **A level of the campaign** plays as a game of the free play, with these differences: the weapons are the defaults ("Kernspucker" and the chestnut rocket, until the workshop), the toughness and the pollen are normal, and no enemy drops a weapon capsule (`upgrades: 0`). The fire power stays at level 1. A boss drops no capsule either.
+- **A level of the campaign** plays as a game of the free play, with these differences: the weapons are the defaults ("Kernspucker" and the chestnut rocket, until the workshop), the toughness, the pollen and the drops are normal (see "Drops"). The fire power starts at level 1, and the workshop makes it stronger. A boss drops no drop.
 - **The way to the goal:** a level with waves shows no "Wave 2 / 5". A bar at the top shows the way to the goal: a golden track that fills, a small Seven that flies along it, and a flower at its end (`ui/level-progress.tsx`). It counts the waves that are over and the part of the dead enemies of this wave (`roundProgress()` in `sim/round.ts`). It never goes back: enemies that come later in a wave (for example spiderlings) do not move it back. A boss fight has the bar of the boss instead. In the first level ("First Wings"), Seven has only the "Kernspucker": no gas and no special weapon (`onlyPrimary`), and the cockpit does not show them. They come in "The Toolbox".
 - **The end of a won level** ("Level cleared!", "Level geschafft!"): a jar of pollen (the user's idea, after the jar of Rayman Legends, `ui/pollen-jar.tsx`). In 1.4 seconds, the jar fills from its bottom while the number of the pollen counts up, for example "17 / 19": the jar is full when Seven collected all pollen that the enemies dropped. Then a ring of golden light pops, confetti bursts out of the jar, and the lines under it show: the bonus without damage (half the pollen once more, `NO_DAMAGE_BONUS` in `content/tuning.ts`; a lost spot ends the bonus), and the pollen that Seven has now. "Continue" goes to the map, where the small Seven waits on the next level. "Play again" plays the level again. A level that the player plays again gives its pollen again.
 - **When Seven dies,** the end screen offers "Play again" (the level starts again; its pollen is gone) and "Map". The pause offers "Map" in place of "Main menu".
@@ -246,18 +246,23 @@ All numbers go into `src/content/tuning.ts`, as today: pollen, the bonus, the dr
 - The player spends pollen in the workshop.
 - **The score is separate.** It comes from the performance and shows at the end of a level: kills, hit rate, no damage. A purchase does not lower the score.
 
-## Drops
+## Drops (built in version 49.0)
 
-The weapon capsules go. With the workshop, they would be a second way to get stronger, and the balance would break.
+The weapon capsules are gone, in the campaign and in the free play (the user's choice of 2026-12-07). With the workshop, they would be a second way to get stronger, and the balance would break. In their place come four drops. The numbers are in `src/content/drops.ts`, the logic in `src/sim/drops.ts` and `src/sim/loot.ts`.
 
-New drops:
-
-- **A spot comes back:** one life.
-- **A charge for the special weapon.**
-- **A shield:** Seven cannot be hurt for some seconds.
-- **A rush:** double rate of fire for some seconds. It keeps the good feeling of the capsule, but only for a short time.
-
-No drops of ammunition for the primary weapon: the drum and the dandelion clock grow back by themselves.
+- **The four drops:**
+  - **A spot comes back:** one life (at most the 7 spots of the start).
+  - **A charge for the special weapon** (at most its 3 charges).
+  - **A shield of dew** ("Tauschild"): for 5 seconds, nothing hurts Seven; a shot of an enemy that touches it bursts on it, and the stink clouds do not hurt.
+  - **A rush of sugar** ("Zuckerrausch"): for 6 seconds, the primary weapon fires twice as fast and does not empty (the burning glass burns twice as hot and does not get hot). It keeps the good feeling of the capsule, but only for a short time.
+- **No drops of ammunition** for the primary weapon: the drum and the dandelion clock grow back by themselves.
+- **How they fall** (researched: a small chance for each dead enemy with bad luck protection is usual in games): each dead enemy drops one with a chance of 4 %, and after 25 dead enemies with no drop, the next one drops one for sure. On the average, about each 16th dead enemy drops one (the capsules came about each 6th, but they were weaker). The setting "Drops" of the free play makes this half or twice as often. A boss drops no drop: its death ends the fight.
+- **Only what Seven needs:** no spot with all spots, no charge with all charges (and none in a level with only the primary weapon). A spot is more likely with each lost spot. A shield and a rush can always come.
+- **The look:** each drop floats in a soap bubble (`src/render/drop-painter.ts`): clear, with a rim in the colors of a soap film, a bright shine, and a soft halo. It sinks slowly, sways to the sides and wobbles a little, and the magnet of the pollen pulls it to Seven. In it: a piece of Seven's red wing cover with a black spot (a spot), the chestnut or the ball of silk (a charge, as the special weapon of Seven), a drop of dew (the shield), a sparkling cube of sugar (the rush). When Seven catches it, it pops with drops of soap film and sparks in its colors.
+- **The shield and the rush on Seven:** the shield is a clear drop of dew around him with a light blue film; it blinks in its last 1.5 seconds. The rush is a warm glow under him that throbs fast. Over the cockpit, a small board shows each with its sign and a bar that runs out.
+- **The sounds** (ElevenLabs, see `sound-library/README.md`): a soft wobble when a bubble comes, its own pop for each drop, and a fading shimmer when the shield or the rush ends.
+- **The tutorial:** the lesson "The Toolbox" ends with the step "Catch the bubble: a sugar rush!": a bubble with a rush floats down from the top (again, when Seven misses it). Then the waves come, and Seven fires fast at them.
+- **The fire power in the free play:** without capsules, Seven stays at his fire power in a game. The setup screen has a choice of the fire power at the start, 1 to 5 (the user's choice). The bot beats the ant queen with the "Kernspucker" only from level 4 (with 1 or 2 never in 30 games, with 3 once).
 
 ## Weapons
 
@@ -277,7 +282,7 @@ The workshop also unlocks new weapons.
 
 - The mechanic (the jumping spider in the gallery) has **many sisters**. Thus a sister can run a workshop at each location. Spiders hatch from one egg sac in large numbers, so this fits.
 - In the workshop, the player:
-  - buys upgrades: **strength** (today the fire power from the capsules), **magazine size**, **reload speed**, **capacity of the special weapon**
+  - buys upgrades: **strength** (the fire power, which the capsules gave until 49.0), **magazine size**, **reload speed**, **capacity of the special weapon**
   - unlocks weapons
   - changes the primary weapon and the special weapon
 - **No extra lives for sale.** Seven has 7 spots, and they are his 7 lives. The name of the hero depends on it.

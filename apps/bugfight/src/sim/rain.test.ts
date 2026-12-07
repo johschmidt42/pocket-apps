@@ -77,8 +77,8 @@ describe("the shower of rain", () => {
     expect(events.filter((event) => event.type === "enemy-died")).toHaveLength(0);
   });
 
-  test("a burst big drop always drops its pollen, and no capsule", () => {
-    const state = createState(1, { rain: { seconds: 20 } }, { upgrades: 1 });
+  test("a burst big drop always drops its pollen, and no drop in a bubble", () => {
+    const state = createState(1, { rain: { seconds: 20 } }, { drops: 1 });
     state.player.immortal = true;
     runUntil(state, () => state.enemies.length > 0, 10);
     const [target] = state.enemies;
@@ -93,7 +93,7 @@ describe("the shower of rain", () => {
     expect(state.enemies).not.toContain(target);
     const pollen = state.loot.filter((piece) => piece.kind === "pollen");
     expect(pollen.map((piece) => piece.grains)).toContain(RAINDROP.pollen);
-    expect(state.loot.some((piece) => piece.kind === "capsule")).toBe(false);
+    expect(state.loot.some((piece) => piece.kind === "drop")).toBe(false);
   });
 
   test("the level is won when the sun is out after the rain, not before; the way to the goal counts the time", () => {
@@ -169,7 +169,7 @@ describe("the shower of rain", () => {
     const level = CAMPAIGN_LEVELS.find((entry) => entry.level.id === "rain")?.level;
     if (level?.kind !== "hazard") throw new Error("No shower of rain.");
     const [first, ...next] = wavesOfLevel(level);
-    const state = createState(1, first, { next, upgrades: 0 });
+    const state = createState(1, first, { next, drops: 0 });
     const bot = createBot();
     for (let tick = 0; tick < 60 * TICKS_PER_SECOND && state.over === null; tick++) {
       step(state, bot(state));

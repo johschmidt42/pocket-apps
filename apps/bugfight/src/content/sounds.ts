@@ -48,9 +48,14 @@ export const SOUND_NAMES = [
   "rocketWhistle",
   "sevenWings",
   "pollen",
-  "capsule",
+  "upgradeBought",
   "lootDrop",
-  "capsuleAppear",
+  "dropAppear",
+  "dropSpot",
+  "dropCharge",
+  "dropShield",
+  "dropRush",
+  "boostEnd",
   "sevenHit",
   "sevenGag",
   "heartbeat",
@@ -614,7 +619,8 @@ export const SOUNDS = {
   sevenWings: takes("loop-sevenWings", [0.045, 0.048], 2.4), // -56
   silkBurst: takes("silkBurst", [0.62, 0.71, 0.7], 0.9), // -28
   pollen: codeAndTakes(POLLEN, "pollen", [0.29, 0.29, 0.29]), // -36
-  capsule: takes("capsule", [0.42, 0.44, 0.41], 0.9), // -31
+  // The old sound of a weapon capsule: now a purchase in the workshop.
+  upgradeBought: takes("capsule", [0.42, 0.44, 0.41], 0.9), // -31
   // A: each play picks one of the three takes. B to D: one take each.
   sevenHit: {
     a: anyTake("sevenHitThud", [1.12, 1.43, 1.51], 0.5),
@@ -818,7 +824,13 @@ export const SOUNDS = {
   // The feedback of the game (group 2 of the list of the missing sounds).
   heartbeat: { a: HEARTBEAT }, // -36
   lootDrop: oneTake("lootDrop-1", 0.14, 0.6), // -42
-  capsuleAppear: oneTake("capsuleAppear-1", 0.43, 1), // -34
+  // The drops (`content/drops.ts`): a bubble comes, Seven catches it, and the shield or the rush ends.
+  dropAppear: takes("dropAppear", [0.34, 0.41, 0.34], 1), // -34
+  dropSpot: takes("dropSpot", [0.48, 0.45, 0.46], 0.4), // -31
+  dropCharge: takes("dropCharge", [0.46, 0.46, 0.47], 0.4), // -31
+  dropShield: takes("dropShield", [0.58, 0.52, 0.5], 0.4), // -31
+  dropRush: takes("dropRush", [0.42, 0.42, 0.42], 0.4), // -31
+  boostEnd: takes("boostEnd", [0.29, 0.31, 0.3], 0.6), // -36
   rocketWhistle: oneTake("loop-rocketWhistle-1", 1.55, 3.2), // -36, a loop
   shieldEnd: oneTake("shieldEnd-3", 0.21, 0.9), // -38
   bossIntro: oneTake("bossIntro-1", 0.78, 2.2), // -26

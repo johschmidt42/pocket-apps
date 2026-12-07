@@ -1366,7 +1366,7 @@ export const BIG_CATERPILLAR = {
   /** The part of the damage that it takes with its head down, and with its head up (the weak spot). */
   closedDamage: 0.4,
   openDamage: 1.5,
-  /** When it dies, this many clumps of pollen fall, and a weapon capsule. */
+  /** When it dies, this many clumps of pollen fall. */
   lootClumps: 12,
   /**
    * The storm of its fight (the user's choice, 2026-12-04): after the shower of rain the sun is out, but in its
@@ -1604,7 +1604,7 @@ export const ANT_QUEEN = {
   /** The part of the damage that she takes with her armor, and with the skin of her back part open (the weak spot). */
   closedDamage: 0.6,
   openDamage: 1.5,
-  /** When she dies, this many clumps of pollen fall, and a weapon capsule. */
+  /** When she dies, this many clumps of pollen fall. */
   lootClumps: 16,
 };
 

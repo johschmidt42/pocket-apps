@@ -268,7 +268,7 @@ describe("the big caterpillar", () => {
     const events: SimEvent[] = [];
     expect(hurt(state, boss, boss.hitPoints + 1, events)).toBe(true);
     expect(events.some((event) => event.type === "enemy-died")).toBe(true);
-    expect(state.loot.filter((loot) => loot.kind === "capsule").length).toBeGreaterThanOrEqual(1);
+    expect(state.loot.some((loot) => loot.kind === "drop")).toBe(false);
     expect(state.loot.filter((loot) => loot.kind === "pollen").length).toBeGreaterThanOrEqual(
       BOSS.lootClumps,
     );

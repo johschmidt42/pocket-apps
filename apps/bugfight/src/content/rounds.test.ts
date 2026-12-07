@@ -52,7 +52,7 @@ describe("a round", () => {
       amount: "normal",
       toughness: "high",
       pollen: "normal",
-      upgrades: "normal",
+      drops: "normal",
     });
   });
 

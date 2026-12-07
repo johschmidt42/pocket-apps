@@ -103,9 +103,9 @@ type Seen = {
   weapon: string;
   stink: number;
   breakTicks: number;
-  /** The pollen and the capsules that fall or lie on the field. */
+  /** The pollen and the drops that fall or lie on the field. */
   pollen: number;
-  capsules: number;
+  drops: number;
   safeTicks: number;
   /** True while the beam glances off the mirror shell of a rose chafer. */
   mirror: boolean;
@@ -143,7 +143,7 @@ function see(state: GameState, screen: Screen): Seen {
     stink: state.player.stink,
     breakTicks: state.round.breakTicks,
     pollen: state.loot.filter((loot) => loot.kind === "pollen").length,
-    capsules: state.loot.filter((loot) => loot.kind === "capsule").length,
+    drops: state.loot.filter((loot) => loot.kind === "drop").length,
     safeTicks: state.player.safeTicks,
     mirror: state.beam?.mirror === true,
     angry: new Set(
@@ -231,10 +231,10 @@ export function createWatcher(): (state: GameState, screen: Screen) => Heard[] {
     if (now.stink > before.stink) hear("sevenGag", sevenX);
     if (before.breakTicks > 0 && now.breakTicks === 0) hear("waveStart");
     // New loot comes at the end of the list.
-    const newest = (kind: "pollen" | "capsule") =>
+    const newest = (kind: "pollen" | "drop") =>
       state.loot.findLast((loot) => loot.kind === kind)?.x ?? null;
     if (now.pollen > before.pollen) hear("lootDrop", newest("pollen"));
-    if (now.capsules > before.capsules) hear("capsuleAppear", newest("capsule"));
+    if (now.drops > before.drops) hear("dropAppear", newest("drop"));
     if (before.safeTicks > 0 && now.safeTicks === 0) hear("shieldEnd", sevenX);
     if (now.mirror && !before.mirror) hear("beamGlance", state.beam?.x ?? null);
     const angry = [...now.angry].find((id) => !before.angry.has(id));

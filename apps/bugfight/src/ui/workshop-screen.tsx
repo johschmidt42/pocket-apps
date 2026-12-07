@@ -102,7 +102,7 @@ export function WorkshopScreen({
                   <Button
                     disabled={price > progress.pollen}
                     onClick={() => {
-                      play("capsule");
+                      play("upgradeBought");
                       onBuy(name);
                     }}
                     variant="secondary"

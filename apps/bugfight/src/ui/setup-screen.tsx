@@ -7,24 +7,27 @@ import { RoundChoice } from "./round-choice.tsx";
 import { RoundSettings } from "./round-settings.tsx";
 import { SceneChoice } from "./scene-choice.tsx";
 import { SpecialChoice } from "./special-choice.tsx";
+import { FirePowerChoice } from "./fire-power-choice.tsx";
 import { useTexts } from "./texts.ts";
 import { WeaponChoice } from "./weapon-choice.tsx";
 
 /**
  * The setup of the next game, after "Start" on the title: the location, the primary weapon and the special weapon
- * side by side, the round (its waves with their enemies, and its three settings), then the button that starts the
- * fight. The picture shows the location behind the panel, the enemies of the wave that is on at its sides, and the
+ * side by side, the round (its waves with their enemies, and its four settings) with the fire power at the start, then
+ * the button that starts the fight. The picture shows the location behind the panel, the enemies of the wave that is on at its sides, and the
  * chosen weapons under it.
  */
 export function SetupScreen({
   scene,
   weapon,
   special,
+  firePower,
   round,
   shownWave,
   onScene,
   onWeapon,
   onSpecial,
+  onFirePower,
   onRound,
   onStart,
   onBack,
@@ -32,12 +35,15 @@ export function SetupScreen({
   scene: SceneName;
   weapon: PrimaryWeapon;
   special: SpecialWeapon;
+  /** The fire power at the start of the game. */
+  firePower: number;
   round: Round;
   /** The wave of the round that is on, from 0. */
   shownWave: number;
   onScene: (scene: SceneName) => void;
   onWeapon: (weapon: PrimaryWeapon) => void;
   onSpecial: (special: SpecialWeapon) => void;
+  onFirePower: (level: number) => void;
   onRound: (round: Round, shownWave: number) => void;
   onStart: () => void;
   onBack: () => void;
@@ -57,12 +63,17 @@ export function SetupScreen({
           <SpecialChoice special={special} onChange={onSpecial} />
         </div>
         <RoundChoice round={round} shown={shownWave} onChange={onRound} />
-        <RoundSettings
-          round={round}
-          onChange={(next) => {
-            onRound(next, shownWave);
-          }}
-        />
+        {/* The settings of the round, and the fire power at the start: one row. */}
+        <div className="grid grid-cols-[1fr_auto_auto] gap-[0.6cqw]">
+          <RoundSettings
+            round={round}
+            onChange={(next) => {
+              onRound(next, shownWave);
+            }}
+          />
+          <div aria-hidden="true" className="w-[0.12cqw] self-stretch bg-[#ff9a1f]/40" />
+          <FirePowerChoice level={firePower} onChange={onFirePower} />
+        </div>
         <div className="flex flex-col items-center gap-[0.3cqw]">
           <ActionButton main sound="uiStart" onClick={onStart}>
             {texts.fight}

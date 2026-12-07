@@ -12,8 +12,8 @@ const iconsOf = (setting: Setting) => ({
 
 /**
  * The four settings of the round on the setup screen, side by side: the amount of the enemies, their toughness, the
- * pollen and the upgrades (the weapon capsules) that they drop. Each has three steps: one, two or three ants,
- * shields, grains of pollen or blue drops. Only the icons show: four labels and four names do not fit in one row. The
+ * pollen and the drops (in their bubbles) that they drop. Each has three steps: one, two or three ants,
+ * shields, grains of pollen or bubbles. Only the icons show: four labels and four names do not fit in one row. The
  * name of a step shows as a tooltip under the mouse. Thus the player can test a wave with many weak enemies, or with
  * few tough ones.
  */

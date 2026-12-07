@@ -10,14 +10,21 @@ import { TEXTS, TextsContext, type Texts } from "./texts.ts";
 function renderSetup(texts: Texts, first: Round = DEFAULT_ROUND) {
   const ignore = () => undefined;
   const rounds: Round[] = [];
+  const powers: number[] = [];
   function Setup() {
     const [round, setRound] = useState(first);
     const [shown, setShown] = useState(0);
+    const [power, setPower] = useState(1);
     return (
       <SetupScreen
         scene="night"
         weapon="lens"
         special="silk"
+        firePower={power}
+        onFirePower={(next) => {
+          powers.push(next);
+          setPower(next);
+        }}
         round={round}
         shownWave={shown}
         onScene={ignore}
@@ -38,7 +45,7 @@ function renderSetup(texts: Texts, first: Round = DEFAULT_ROUND) {
       <Setup />
     </TextsContext>,
   );
-  return { rounds, user: userEvent.setup() };
+  return { rounds, powers, user: userEvent.setup() };
 }
 
 /** The names of the items of each choice on the setup screen, in English. */
@@ -61,7 +68,7 @@ const CHOICES = {
   Amount: ["Few", "Normal", "Many"],
   Toughness: ["Soft", "Normal", "Tough"],
   Pollen: ["Little", "Normal", "Lots"],
-  Upgrades: ["Rare", "Normal", "Often"],
+  Drops: ["Rare", "Normal", "Often"],
 };
 
 const ENEMIES = [
@@ -188,7 +195,7 @@ it("builds a round: up to 3 enemies in a wave, and up to 5 waves", async () => {
     amount: "normal",
     toughness: "high",
     pollen: "high",
-    upgrades: "low",
+    drops: "low",
   });
   // A click on the wave that is on changes nothing.
   const before = rounds.length;
@@ -242,4 +249,18 @@ it("shows the name of a step of a setting as a tooltip, and no name next to the 
   expect(names.map((name) => name.textContent)).toEqual(["Night"]);
   // The other choices keep no tooltip.
   expect(screen.getByRole("radio", { name: "Pond" })).not.toHaveAttribute("title");
+});
+
+it("chooses the fire power at the start: from 1 up to 5, with minus and plus", async () => {
+  const { powers, user } = renderSetup(TEXTS.en);
+  const firePower = screen.getByRole("group", { name: "Firepower" });
+  expect(within(firePower).getByRole("img", { name: "Firepower: level 1 of 5" })).toBeVisible();
+  expect(within(firePower).getByRole("button", { name: "Less firepower" })).toBeDisabled();
+  for (let step = 0; step < 4; step++) {
+    await user.click(within(firePower).getByRole("button", { name: "More firepower" }));
+  }
+  expect(powers).toEqual([2, 3, 4, 5]);
+  expect(within(firePower).getByRole("button", { name: "More firepower" })).toBeDisabled();
+  await user.click(within(firePower).getByRole("button", { name: "Less firepower" }));
+  expect(powers.at(-1)).toBe(4);
 });

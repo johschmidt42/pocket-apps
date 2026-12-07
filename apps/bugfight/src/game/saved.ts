@@ -16,6 +16,7 @@ export function setupOf(info: GameInfo): SavedSetup {
     primary: info.primary,
     special: info.special,
     sevenColor: info.sevenColor,
+    firePower: info.firePower,
   };
 }
 
@@ -31,7 +32,8 @@ export function sameSetup(one: SavedSetup, two: SavedSetup): boolean {
     one.scene !== two.scene ||
     one.primary !== two.primary ||
     one.special !== two.special ||
-    one.sevenColor !== two.sevenColor
+    one.sevenColor !== two.sevenColor ||
+    one.firePower !== two.firePower
   ) {
     return false;
   }

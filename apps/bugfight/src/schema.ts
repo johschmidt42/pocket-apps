@@ -1,6 +1,7 @@
 import { createDataFileStore, defineDataSchema } from "@pocket-apps/core/data-file";
 import { z } from "zod";
 import { DEFAULT_ROUND, roundSchema } from "./content/rounds.ts";
+import { MOST_FIRE_POWER } from "./content/tuning.ts";
 import { DEFAULT_SCENE, SCENES } from "./content/scenes.ts";
 import { DEFAULT_SEVEN_COLOR, SEVEN_COLORS } from "./content/seven-colors.ts";
 import {
@@ -14,11 +15,12 @@ import { toV2 } from "./migrations/to-v2.ts";
 import { toV3 } from "./migrations/to-v3.ts";
 import { toV4 } from "./migrations/to-v4.ts";
 import { toV5 } from "./migrations/to-v5.ts";
+import { toV6 } from "./migrations/to-v6.ts";
 
 /**
  * The data file of Bugfight (`bugfight/bugfight.json` in the data folder).
- * - `setup`: the choices of the last game: the round (its waves and its settings), the location, the two weapons and
- *   the color of Seven. The setup screen shows them again at the next start.
+ * - `setup`: the choices of the last game: the round (its waves and its settings), the location, the two weapons, the
+ *   color of Seven and the fire power at the start of a game of the free play. The setup screen shows them again at the next start.
  * - `records`: the games, the games that Seven won, and the most pollen in one game.
  * - `campaign`: the progress in the campaign: the ids of the levels that the player won (`LEVEL_IDS` in
  *   `content/campaign.ts`), and the pollen that Seven has. An unknown id does no harm: the game asks only for the ids
@@ -31,6 +33,7 @@ const setupSchema = z.object({
   primary: z.enum(PRIMARY_WEAPONS),
   special: z.enum(SPECIAL_WEAPONS),
   sevenColor: z.enum(SEVEN_COLORS),
+  firePower: z.number().int().min(1).max(MOST_FIRE_POWER),
 });
 
 const count = z.number().int().nonnegative();
@@ -68,13 +71,14 @@ export const schema = defineDataSchema<BugfightData>({
       primary: DEFAULT_PRIMARY,
       special: DEFAULT_SPECIAL,
       sevenColor: DEFAULT_SEVEN_COLOR,
+      firePower: 1,
     },
     records: { games: 0, wins: 0, bestPollen: 0 },
     campaign: { cleared: [], pollen: 0, upgrades: NO_UPGRADES },
     sound: { music: 1, effects: 1, muted: false },
   }),
   // Append new migrations at the end. Never change old ones.
-  migrations: [toV2, toV3, toV4, toV5],
+  migrations: [toV2, toV3, toV4, toV5, toV6],
 });
 
 /**

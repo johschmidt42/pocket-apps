@@ -1,0 +1,110 @@
+import { DROP_KINDS, DROPS, type DropKind } from "../content/drops.ts";
+import { PLAYER } from "../content/tuning.ts";
+import { SPECIAL, type MagazineSpec } from "../content/weapons.ts";
+import type { SimEvent } from "./events.ts";
+import { TICKS_PER_SECOND } from "./field.ts";
+import type { GameState, Player } from "./state.ts";
+
+/**
+ * The drops in the sim (`content/drops.ts`): which one comes, what it gives, and the shield and the rush while they
+ * last. `loot.ts` drops them and moves them; `hits.ts` asks for the shield; the primary weapons ask for the rush.
+ */
+
+/** A drop in its bubble at this place: it sinks and sways. */
+export function pushDrop(state: GameState, kind: DropKind, x: number, y: number): void {
+  state.loot.push({
+    kind: "drop",
+    drop: kind,
+    homeX: x,
+    age: 0,
+    x,
+    y,
+    prevX: x,
+    prevY: y,
+    bounces: 0,
+    restTicks: 0,
+    speedX: 0,
+    speedY: -DROPS.speed,
+    grains: 0,
+    radius: DROPS.radius,
+  });
+}
+
+/** The weight of each kind that Seven needs now. A kind that he does not need has the weight 0. */
+export function dropWeights(player: Player): Record<DropKind, number> {
+  const lost = PLAYER.spots - player.spots;
+  return {
+    // A spot only after a lost one, more likely with each lost spot.
+    spot: lost > 0 ? DROPS.weights.spot * lost : 0,
+    charge: !player.onlyPrimary && player.charges < SPECIAL.charges ? DROPS.weights.charge : 0,
+    shield: DROPS.weights.shield,
+    rush: DROPS.weights.rush,
+  };
+}
+
+/** The kind of a new drop, by `pick` (0 to 1) and the weights of what Seven needs. */
+export function pickDrop(player: Player, pick: number): DropKind {
+  const weights = dropWeights(player);
+  const total = DROP_KINDS.reduce((sum, kind) => sum + weights[kind], 0);
+  let rest = pick * total;
+  for (const kind of DROP_KINDS) {
+    if (rest < weights[kind]) return kind;
+    rest -= weights[kind];
+  }
+  return "rush";
+}
+
+/** Seven catches a drop: it gives what it holds. */
+export function catchDrop(
+  state: GameState,
+  kind: DropKind,
+  x: number,
+  y: number,
+  events: SimEvent[],
+): void {
+  const { player } = state;
+  switch (kind) {
+    case "spot":
+      player.spots = Math.min(player.spots + 1, PLAYER.spots);
+      break;
+    case "charge":
+      player.charges = Math.min(player.charges + 1, SPECIAL.charges);
+      break;
+    case "shield":
+      player.shieldTicks = Math.round(DROPS.shieldSeconds * TICKS_PER_SECOND);
+      break;
+    case "rush":
+      player.rushTicks = Math.round(DROPS.rushSeconds * TICKS_PER_SECOND);
+      break;
+  }
+  events.push({ type: "drop-caught", kind, x, y });
+}
+
+/** The shield and the rush for one tick: they get shorter, and an end is an event. */
+export function moveBoosts(player: Player, events: SimEvent[]): void {
+  if (player.shieldTicks > 0) {
+    player.shieldTicks -= 1;
+    if (player.shieldTicks === 0) events.push({ type: "boost-ended", kind: "shield" });
+  }
+  if (player.rushTicks > 0) {
+    player.rushTicks -= 1;
+    if (player.rushTicks === 0) events.push({ type: "boost-ended", kind: "rush" });
+  }
+}
+
+/** True while the rush of sugar lasts. */
+export function isRushing(player: Player): boolean {
+  return player.rushTicks > 0;
+}
+
+/** True while the shield of dew lasts. */
+export function isShielded(player: Player): boolean {
+  return player.shieldTicks > 0;
+}
+
+/** The magazine of a primary weapon in the rush: it fires `rushFactor` times as fast. Else as it is. */
+export function rushed(spec: MagazineSpec, player: Player): MagazineSpec {
+  return isRushing(player)
+    ? { ...spec, usesPerSecond: spec.usesPerSecond * DROPS.rushFactor }
+    : spec;
+}

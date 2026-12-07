@@ -207,7 +207,7 @@ export type EnemyKindSim<K extends EnemyKindName> = {
   harmless: ((enemy: EnemyOf<K>) => boolean) | null;
   /**
    * True if the enemy drops no loot when it dies: the spiderlings come again and again out of the egg sacs, and the
-   * player must not farm them for pollen and capsules.
+   * player must not farm them for pollen and drops. A boss drops its own shower of pollen (`onDeath`) and no drop.
    */
   lootless: boolean;
   /**
@@ -608,6 +608,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
       hurtBigCaterpillar(state, boss, before, events);
     },
     onDeath: bigCaterpillarDied,
+    lootless: true,
     botIgnores: isCaterpillarUntouchable,
     botWeapon: () => "own",
   },
@@ -629,6 +630,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
       hurtAntQueen(queen, before, events);
     },
     onDeath: antQueenDied,
+    lootless: true,
     botIgnores: botIgnoresQueen,
     botKeep: queenKeep,
     botWeapon: () => "own",

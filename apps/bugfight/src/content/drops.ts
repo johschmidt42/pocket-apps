@@ -1,0 +1,36 @@
+/**
+ * The drops (see "Drops" in CAMPAIGN.md, the user's choice of 2026-12-07): things that a dead enemy can drop besides
+ * pollen. They replace the weapon capsules. Each drop floats in a soap bubble that sinks slowly; Seven catches it.
+ * - "spot": a lost spot comes back (one life).
+ * - "charge": one charge of the special weapon.
+ * - "shield": a shield of dew: nothing hurts Seven for `shieldSeconds`.
+ * - "rush": a rush of sugar: the primary weapon fires twice as fast and does not empty for `rushSeconds`.
+ */
+export const DROP_KINDS = ["spot", "charge", "shield", "rush"] as const;
+export type DropKind = (typeof DROP_KINDS)[number];
+
+/** All lengths are in field units, all times in seconds. */
+export const DROPS = {
+  /**
+   * This part of the dead enemies drops something (with the setting "drops" of the free play as a factor). A chance
+   * with bad luck protection, as in many games: after `atLeastEvery` dead enemies with no drop, the next one drops one
+   * for sure. On the average, about each 16th dead enemy drops something.
+   */
+  chance: 0.04,
+  atLeastEvery: 25,
+  /**
+   * The weight of each kind in the choice. A drop that Seven does not need does not come: no spot with all spots, no
+   * charge with all charges (and none in a game with only the primary weapon). A spot is more likely when Seven has
+   * fewer spots: its weight grows with each lost spot.
+   */
+  weights: { spot: 0.6, charge: 1, shield: 1, rush: 1.2 } satisfies Record<DropKind, number>,
+  /** The bubble sinks with this speed and sways to the sides; it leaves the field at the bottom. */
+  speed: 95,
+  sway: { width: 18, perSecond: 0.7 },
+  radius: 22,
+  /** The shield of dew and the rush of sugar last this time. */
+  shieldSeconds: 5,
+  rushSeconds: 6,
+  /** In the rush, the primary weapon fires this many times as fast (the burning glass burns this many times as hot). */
+  rushFactor: 2,
+};

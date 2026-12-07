@@ -166,7 +166,7 @@ describe("a lesson", () => {
     (id) => {
       const level = CAMPAIGN_LEVELS.find((entry) => entry.level.id === id)?.level;
       if (level?.kind !== "lesson") throw new Error(`No lesson ${id}.`);
-      const state = createState(1, {}, { next: wavesOfLevel(level), upgrades: 0 });
+      const state = createState(1, {}, { next: wavesOfLevel(level), drops: 0 });
       state.player.onlyPrimary = level.onlyPrimary;
       startLesson(state, level.steps);
       const bot = createBot();

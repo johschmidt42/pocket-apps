@@ -1,3 +1,4 @@
+import { isRushing } from "./drops.ts";
 import { BURNING_GLASS } from "../content/weapons.ts";
 import type { SimEvent } from "./events.ts";
 import { TICK_SECONDS } from "./field.ts";
@@ -15,6 +16,8 @@ export function heatLens(state: GameState, wanted: boolean, events: SimEvent[]):
     lens.heat = Math.max(lens.heat - TICK_SECONDS / BURNING_GLASS.coolSeconds, 0);
     return;
   }
+  // In the rush of sugar, the glass does not get hot.
+  if (isRushing(state.player)) return;
   lens.heat = Math.min(lens.heat + TICK_SECONDS / BURNING_GLASS.heatSeconds, 1);
   if (lens.heat === 1) {
     lens.locked = true;

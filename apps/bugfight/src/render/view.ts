@@ -447,7 +447,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
     loot: {
       object: loot.object,
       update: (state, moment) => {
-        loot.update(state.loot, moment.alpha, moment.seconds);
+        loot.update(state.loot, moment.alpha, moment.seconds, state.player.special);
       },
       reset: null,
       dispose: loot.dispose,

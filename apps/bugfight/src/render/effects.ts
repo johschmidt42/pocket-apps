@@ -1,5 +1,6 @@
 import { Color } from "three";
 import { CLOCK, MUZZLE_Y } from "../content/tuning.ts";
+import type { DropKind } from "../content/drops.ts";
 import { BOSS_DEATH } from "../content/boss-death.ts";
 import { bodyOf, STINK } from "../content/enemies.ts";
 import { cryLengthOf, mouthOf } from "../sim/boss-bar.ts";
@@ -204,14 +205,49 @@ const LOOT_SPARKS: Burst = {
   size: 4,
   seconds: 0.35,
 };
-/** Blue sparks around Seven when a capsule makes his weapons stronger. */
-const LEVEL_SPARKS: Burst = {
-  count: 26,
-  colors: [glow("#7fd0ff"), glow("#2f9bff"), glow("#ffffff")],
-  slowest: 120,
-  fastest: 520,
-  size: 5,
-  seconds: 0.5,
+/** A bubble of a drop pops: small drops of soap film in its colors fly off. */
+const BUBBLE_POP: Burst = {
+  count: 16,
+  colors: [glow("#ffffff"), glow("#bff3ff"), glow("#ffb8e6"), glow("#fff0a0")],
+  slowest: 160,
+  fastest: 420,
+  size: 4,
+  seconds: 0.4,
+};
+/** What the drop gave: sparks around Seven in its colors. */
+const DROP_SPARKS: Record<DropKind, Burst> = {
+  spot: {
+    count: 20,
+    colors: [glow("#ff6a55"), glow("#ffffff")],
+    slowest: 80,
+    fastest: 320,
+    size: 5,
+    seconds: 0.55,
+  },
+  charge: {
+    count: 16,
+    colors: [glow("#ffd27a"), glow("#ffffff")],
+    slowest: 80,
+    fastest: 300,
+    size: 4,
+    seconds: 0.5,
+  },
+  shield: {
+    count: 24,
+    colors: [glow("#a6e6ff"), glow("#ffffff")],
+    slowest: 120,
+    fastest: 380,
+    size: 5,
+    seconds: 0.6,
+  },
+  rush: {
+    count: 26,
+    colors: [glow("#fff6b8"), glow("#ff9ad5"), glow("#ffffff")],
+    slowest: 160,
+    fastest: 520,
+    size: 4,
+    seconds: 0.5,
+  },
 };
 /** The flash at the end of the barrel. */
 const MUZZLE_FLASH: Burst = {
@@ -714,8 +750,12 @@ export function createEffects(seed: number): Effects {
               count: LOOT_SPARKS.count + 3 * event.grains,
             });
             break;
-          case "capsule-collected":
-            particles.burst(player.x, player.y, LEVEL_SPARKS);
+          case "drop-caught":
+            particles.burst(event.x, event.y, BUBBLE_POP);
+            particles.burst(player.x, player.y, DROP_SPARKS[event.kind]);
+            break;
+          // The view of Seven shows the end of the shield and of the rush.
+          case "boost-ended":
             break;
           case "bombard":
           case "mortar-shot":

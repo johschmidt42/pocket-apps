@@ -353,11 +353,11 @@ describe("the ant queen", () => {
     expect(state.player.spots).toBeLessThan(spots);
   });
 
-  test("bursts into a shower of pollen and a weapon capsule when she dies", () => {
+  test("bursts into a shower of pollen when she dies, and no drop: the fight is over", () => {
     const { state, queen } = atFirstPlace();
     state.loot = [];
     expect(hurt(state, queen, queen.hitPoints + 1, [])).toBe(true);
-    expect(state.loot.filter((loot) => loot.kind === "capsule").length).toBeGreaterThanOrEqual(1);
+    expect(state.loot.some((loot) => loot.kind === "drop")).toBe(false);
     expect(state.loot.filter((loot) => loot.kind === "pollen").length).toBeGreaterThanOrEqual(
       QUEEN.lootClumps,
     );

@@ -381,11 +381,11 @@ describe("the game", () => {
     const round = {
       ...DEFAULT_ROUND,
       waves: [["hornets"], [], ["mothers"], [], []],
-      settings: { amount: "low", toughness: "low", pollen: "high", upgrades: "low" },
+      settings: { amount: "low", toughness: "low", pollen: "high", drops: "low" },
     } satisfies Round;
     game.setRound(round, 0);
     await vi.waitFor(() => {
-      expect(state().round).toMatchObject({ count: 2, toughness: 0.5, pollen: 2, upgrades: 0.5 });
+      expect(state().round).toMatchObject({ count: 2, toughness: 0.5, pollen: 2, drops: 0.5 });
     });
     expect(state().enemies.filter((enemy) => enemy.kind === "hornet")).toHaveLength(2);
     game.start();
@@ -788,8 +788,8 @@ describe("the campaign", () => {
     expect(view.setScene).toHaveBeenLastCalledWith("garden");
     game.start();
     await untilTick(state, 1);
-    // No weapon capsules: the workshop makes Seven stronger later.
-    expect(state().round.upgrades).toBe(0);
+    // The drops come as in the free play.
+    expect(state().round.drops).toBe(1);
     expect(state().player.primary).toBe("seeds");
     expect(state().player.special).toBe("rocket");
     // The first level teaches the primary weapon alone: no gas, no special weapon.

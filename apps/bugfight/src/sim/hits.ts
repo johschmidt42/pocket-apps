@@ -9,6 +9,8 @@ import { simOf, type HitBy } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
 import { dropLoot } from "./loot.ts";
+import { isRushing, isShielded } from "./drops.ts";
+import { DROPS } from "../content/drops.ts";
 import { PLAYER_HIT_RADIUS, type Enemy, type GameState } from "./state.ts";
 import { stinkHurts } from "./stink.ts";
 import { burnLeaf, catchInLeaf, leafInBeam } from "./leafcutters.ts";
@@ -238,7 +240,9 @@ export function beamHits(state: GameState, events: SimEvent[]): void {
 
   state.beam.burnTicks = Math.round(TICKS_PER_SECOND / BURNING_GLASS.burnsPerSecond);
   const share = BURNING_GLASS.coolShare + (1 - BURNING_GLASS.coolShare) * focus;
-  const burn = (lens.damage * share) / BURNING_GLASS.burnsPerSecond;
+  // In the rush of sugar, the glass burns hotter.
+  const rush = isRushing(player) ? DROPS.rushFactor : 1;
+  const burn = (lens.damage * share * rush) / BURNING_GLASS.burnsPerSecond;
   if (web !== null) {
     // Silk burns well.
     tearCell(web.web, web.cell, burn * WEAVER.beamBurn, { x: player.x, y: toY }, events);
@@ -324,6 +328,15 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
     return;
   }
   if (player.immortal) return;
+  // The shield of dew: no hit hurts Seven. A drop of an enemy that touches it bursts on it.
+  if (isShielded(player)) {
+    state.drops = state.drops.filter(
+      (candidate) =>
+        !touch(candidate.x, candidate.y, player.x, player.y, candidate.radius + PLAYER_HIT_RADIUS),
+    );
+    player.stink = 0;
+    return;
+  }
 
   const drop = state.drops.findIndex((candidate) =>
     touch(candidate.x, candidate.y, player.x, player.y, candidate.radius + PLAYER_HIT_RADIUS),

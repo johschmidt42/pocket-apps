@@ -157,8 +157,8 @@ describe("the watcher of the sounds", () => {
     const next = watching(state);
     state.loot.push({ kind: "pollen" } as GameState["loot"][number]);
     expect(next()).toEqual(["lootDrop"]);
-    state.loot.push({ kind: "capsule" } as GameState["loot"][number]);
-    expect(next()).toEqual(["capsuleAppear"]);
+    state.loot.push({ kind: "drop" } as GameState["loot"][number]);
+    expect(next()).toEqual(["dropAppear"]);
     state.player.safeTicks = 0;
     expect(next()).toEqual(["shieldEnd"]);
     enemyOf(state, "bigcaterpillar").state = "entering";
@@ -213,14 +213,14 @@ describe("the watcher of the sounds", () => {
     beetle.x = 250;
     state.player.x = 120;
     state.player.stink = 0.2;
-    state.loot.push({ kind: "capsule", x: 40 } as GameState["loot"][number]);
+    state.loot.push({ kind: "drop", x: 40 } as GameState["loot"][number]);
     state.tick += 1;
     expect(watch(state, "playing")).toEqual(
       expect.arrayContaining([
         { name: "waspsAngry", x: -300 },
         { name: "beetleRecoil", x: 250 },
         { name: "sevenGag", x: 120 },
-        { name: "capsuleAppear", x: 40 },
+        { name: "dropAppear", x: 40 },
       ]),
     );
     // The heart beats in the middle.

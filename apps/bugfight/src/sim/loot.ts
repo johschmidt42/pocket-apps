@@ -1,5 +1,7 @@
+import { DROPS } from "../content/drops.ts";
 import { isLessonRunning } from "./lesson.ts";
-import { CAPSULE, LOOT, MAX_LEVEL } from "../content/tuning.ts";
+import { LOOT } from "../content/tuning.ts";
+import { catchDrop, pickDrop, pushDrop } from "./drops.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
 import { random } from "./random.ts";
@@ -16,29 +18,33 @@ function grainsOf(pick: number): number {
 }
 
 /**
- * A dead enemy drops something at its place, but not each enemy: a weapon capsule (rare),
- * or pollen (about each fourth enemy). The settings "upgrades" and "pollen" of the round make them more or less
- * often.
+ * A dead enemy drops something at its place, but not each enemy: a drop (rare, `content/drops.ts`), or pollen (about
+ * each fourth enemy). The settings "drops" and "pollen" of the round make them more or less often.
  */
 export function dropLoot(state: GameState, x: number, y: number): void {
-  const still = { x, y, prevX: x, prevY: y, bounces: 0, restTicks: 0 };
-  // A capsule comes by chance, and for sure after some enemies without one. Thus no game is without capsules.
-  state.sinceCapsule += 1;
-  const { pollen, upgrades } = state.round;
-  if (
-    random(state) < CAPSULE.chance * upgrades ||
-    state.sinceCapsule >= Math.round(CAPSULE.atLeastEvery / upgrades)
-  ) {
-    state.sinceCapsule = 0;
-    state.loot.push({
-      ...still,
-      kind: "capsule",
-      speedX: 0,
-      speedY: -CAPSULE.speed,
-      grains: 0,
-      radius: CAPSULE.radius,
-    });
-    return;
+  const still = {
+    x,
+    y,
+    prevX: x,
+    prevY: y,
+    bounces: 0,
+    restTicks: 0,
+    drop: null,
+    homeX: x,
+    age: 0,
+  };
+  // A drop comes by chance, and for sure after some enemies without one (bad luck protection).
+  const { pollen, drops } = state.round;
+  if (drops > 0) {
+    state.sinceDrop += 1;
+    if (
+      random(state) < DROPS.chance * drops ||
+      state.sinceDrop >= Math.round(DROPS.atLeastEvery / drops)
+    ) {
+      state.sinceDrop = 0;
+      pushDrop(state, pickDrop(state.player, random(state)), x, y);
+      return;
+    }
   }
   if (random(state) >= LOOT.chance * pollen) return;
   const grains = grainsOf(random(state));
@@ -61,6 +67,9 @@ export function dropPollen(state: GameState, x: number, y: number, grains: numbe
   state.dropped += grains;
   state.loot.push({
     kind: "pollen",
+    drop: null,
+    homeX: x,
+    age: 0,
     x,
     y,
     prevX: x,
@@ -75,23 +84,21 @@ export function dropPollen(state: GameState, x: number, y: number, grains: numbe
 }
 
 /**
- * A dead boss drops a shower: a weapon capsule for sure (but none in a game without capsules, as a level of the
- * campaign), and `clumps` clumps of pollen that pop up and fly to the sides. The setting "pollen" of the round makes
- * the shower bigger or smaller.
+ * A dead boss drops a shower: `clumps` clumps of pollen that pop up and fly to the sides. The setting "pollen" of the
+ * round makes the shower bigger or smaller. No drop: the fight is over.
  */
 export function dropShower(state: GameState, x: number, y: number, clumps: number): void {
-  const still = { x, y, prevX: x, prevY: y, bounces: 0, restTicks: 0 };
-  state.sinceCapsule = 0;
-  if (state.round.upgrades > 0) {
-    state.loot.push({
-      ...still,
-      kind: "capsule",
-      speedX: 0,
-      speedY: -CAPSULE.speed,
-      grains: 0,
-      radius: CAPSULE.radius,
-    });
-  }
+  const still = {
+    x,
+    y,
+    prevX: x,
+    prevY: y,
+    bounces: 0,
+    restTicks: 0,
+    drop: null,
+    homeX: x,
+    age: 0,
+  };
   const count = Math.max(Math.round(clumps * state.round.pollen), 1);
   for (let clump = 0; clump < count; clump++) {
     const grains = grainsOf(random(state));
@@ -107,18 +114,14 @@ export function dropShower(state: GameState, x: number, y: number, clumps: numbe
   }
 }
 
-/** Seven takes a piece of loot. Pollen is the score. A capsule makes the weapons one level stronger. */
+/** Seven takes a piece of loot. Pollen is the score. A drop gives what it holds. */
 function collect(state: GameState, piece: Loot, events: SimEvent[]): void {
-  const { player } = state;
-  if (piece.kind === "pollen") {
-    state.score += piece.grains;
-    events.push({ type: "loot-collected", x: piece.x, y: piece.y, grains: piece.grains });
+  if (piece.drop !== null) {
+    catchDrop(state, piece.drop, piece.x, piece.y, events);
     return;
   }
-  // At the highest level, a capsule is worth some points.
-  if (player.level >= MAX_LEVEL) state.score += CAPSULE.scoreAtMaxLevel;
-  else player.level += 1;
-  events.push({ type: "capsule-collected", x: piece.x, y: piece.y, level: player.level });
+  state.score += piece.grains;
+  events.push({ type: "loot-collected", x: piece.x, y: piece.y, grains: piece.grains });
 }
 
 /** Moves a clump of pollen that falls: it hops at the bottom edge, each time less high, then it lies still. */
@@ -148,7 +151,8 @@ function fall(clump: Loot): void {
 
 /**
  * Moves each piece of loot for one tick. Pollen falls, hops at the bottom edge some times, lies still
- * for a moment and goes away (in a lesson, it stays until Seven collects it). A capsule sinks slowly and leaves the field at the bottom.
+ * for a moment and goes away (in a lesson, it stays until Seven collects it). A drop sinks slowly in its bubble,
+ * sways to the sides, and leaves the field at the bottom.
  * Near Seven, each piece flies to him, and he collects a piece that he touches.
  */
 export function moveLoot(state: GameState, events: SimEvent[]): void {
@@ -156,12 +160,13 @@ export function moveLoot(state: GameState, events: SimEvent[]): void {
   // A dead Seven collects nothing.
   const alive = state.over !== "lost";
   const restTicks = Math.round(LOOT.restSeconds * TICKS_PER_SECOND);
-  const bottom = -FIELD.height / 2 - CAPSULE.radius * 2;
+  const bottom = -FIELD.height / 2 - DROPS.radius * 2;
 
   let kept = 0;
   for (const piece of state.loot) {
     piece.prevX = piece.x;
     piece.prevY = piece.y;
+    piece.age += 1;
     const dx = player.x - piece.x;
     const dy = player.y - piece.y;
     const distance = Math.hypot(dx, dy);
@@ -175,8 +180,11 @@ export function moveLoot(state: GameState, events: SimEvent[]): void {
       const part = Math.min((LOOT.magnetSpeed * TICK_SECONDS) / distance, 1);
       piece.x += dx * part;
       piece.y += dy * part;
-    } else if (piece.kind === "capsule") {
+      piece.homeX += dx * part;
+    } else if (piece.drop !== null) {
       piece.y += piece.speedY * TICK_SECONDS;
+      const { width, perSecond } = DROPS.sway;
+      piece.x = piece.homeX + Math.sin(piece.age * TICK_SECONDS * perSecond * 2 * Math.PI) * width;
       if (piece.y < bottom) continue;
     } else if (piece.restTicks > 0) {
       // In a lesson, pollen lies until Seven collects it: the step "collect" needs it.

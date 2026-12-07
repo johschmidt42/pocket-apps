@@ -1,3 +1,4 @@
+import type { DropKind } from "../content/drops.ts";
 import type { EnemyKindName } from "../content/enemies.ts";
 import type { SoundName } from "../content/sounds.ts";
 import { isBossKind } from "../sim/boss.ts";
@@ -18,7 +19,9 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   blast: "caterpillarBurst",
   "silk-burst": "silkBurst",
   "loot-collected": "pollen",
-  "capsule-collected": "capsule",
+  // Each drop has its own sound (`dropSoundOf()`): this is only the one of the list.
+  "drop-caught": "dropRush",
+  "boost-ended": "boostEnd",
   "player-hit": "sevenHit",
   "player-died": "sevenDied",
   "enemy-hit": "hit",
@@ -60,6 +63,14 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   // The scene of the workshop: a light "pling" when Seven sees the mechanic, a soft tap when he lands.
   "seven-surprised": "flowerGlow",
   "seven-landed": "leafHit",
+};
+
+/** The sound of each drop when Seven catches it. */
+const DROP_SOUNDS: Record<DropKind, SoundName> = {
+  spot: "dropSpot",
+  charge: "dropCharge",
+  shield: "dropShield",
+  rush: "dropRush",
 };
 
 /** The body of each kind of enemy that sounds other than an ant when a weapon hits it or when it dies. */
@@ -140,6 +151,7 @@ export function soundFor(event: SimEvent): SoundName {
   if (event.type === "enemy-hit") return hitOf(event.kind);
   if (event.type === "armor-hit") return event.kind === "bearer" ? "guardHit" : "armorHit";
   if (event.type === "enemy-died") return deathOf(event.kind);
+  if (event.type === "drop-caught") return DROP_SOUNDS[event.kind];
   return EVENT_SOUNDS[event.type];
 }
 

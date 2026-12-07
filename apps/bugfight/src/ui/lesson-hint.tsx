@@ -15,6 +15,20 @@ const POLLEN = (
   </svg>
 );
 
+/** The soap bubble of a drop, as in the game. */
+const BUBBLE = (
+  <svg viewBox="0 0 100 100" aria-hidden="true" className="h-[2cqw] shrink-0">
+    <circle cx="50" cy="50" r="42" fill="rgb(190 240 255 / 0.3)" stroke="#bff3ff" strokeWidth="8" />
+    <path
+      d="M24 40 A28 28 0 0 1 44 22"
+      stroke="#ffffff"
+      strokeWidth="8"
+      strokeLinecap="round"
+      fill="none"
+    />
+  </svg>
+);
+
 /** The picture of the key of each hint. */
 const KEYS: Record<Hint, ReactNode> = {
   fly: <Move aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
@@ -34,6 +48,7 @@ const KEYS: Record<Hint, ReactNode> = {
   spray: <MouseButton side="left" />,
   rocket: <MouseButton side="right" />,
   rain: POLLEN,
+  catch: BUBBLE,
 };
 
 /**

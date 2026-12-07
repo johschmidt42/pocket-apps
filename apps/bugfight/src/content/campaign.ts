@@ -40,6 +40,7 @@ export type LessonStep =
   | { kind: "empty" }
   | { kind: "spray"; wave: Wave }
   | { kind: "rocket"; wave: Wave }
+  | { kind: "catch"; drop: "shield" | "rush" }
   | { kind: "visit"; x: number; y: number };
 
 /**
@@ -102,14 +103,16 @@ export const CAMPAIGN: CampaignPart[] = [
         onlyPrimary: true,
         calm: true,
       },
-      // The second lesson: the gas against a swarm, the chestnut rocket against a group. Then ants that spit, together
-      // with caterpillars. The drops come later (they are not in the game yet).
+      // The second lesson: the gas against a swarm, the chestnut rocket against a group, and a drop to catch. Then ants
+      // that spit, together with caterpillars.
       {
         id: "toolbox",
         kind: "lesson",
         steps: [
           { kind: "spray", wave: { aphids: { count: 8, top: 120, width: 0.22, gasOnly: true } } },
           { kind: "rocket", wave: { aphids: { count: 6, top: 220, width: 0.18 } } },
+          // A drop: a bubble with a rush of sugar floats down. Then the waves come, and Seven fires fast at them.
+          { kind: "catch", drop: "rush" },
         ],
         waves: [["ants", "caterpillars"]],
         amount: 0.7,

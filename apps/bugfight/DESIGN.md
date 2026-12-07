@@ -11,22 +11,22 @@ This document holds each design decision and its reason. We decide one topic aft
 
 ## Topics
 
-| No. | Topic                 | Status                                    |
-| --- | --------------------- | ----------------------------------------- |
-| 1   | Scope                 | Decided                                   |
-| 2   | Play field and camera | Decided                                   |
-| 3   | Architecture          | Decided                                   |
-| 4   | Look of the figures   | Accepted by the user in step P2           |
-| 5   | Animation             | Accepted by the user in step P2           |
-| 6   | Effects               | Built in step P5, accepted                |
-| 7   | Controls              | Built in step P1, accepted                |
-| 8   | Weapons and hits      | Built: two weapons, hits (step P4)        |
-| 9   | Enemies and waves     | Built in step P4: the wave of ants        |
-| 10  | Bosses                | Later, not in the prototype               |
-| 11  | Progression           | Pollen, score, capsules built. Rest later |
-| 12  | Displays and menus    | Built                                     |
-| 13  | Saving                | Decided, not in the prototype             |
-| 14  | Tests and tools       | Built, but no replays yet                 |
+| No. | Topic                 | Status                                        |
+| --- | --------------------- | --------------------------------------------- |
+| 1   | Scope                 | Decided                                       |
+| 2   | Play field and camera | Decided                                       |
+| 3   | Architecture          | Decided                                       |
+| 4   | Look of the figures   | Accepted by the user in step P2               |
+| 5   | Animation             | Accepted by the user in step P2               |
+| 6   | Effects               | Built in step P5, accepted                    |
+| 7   | Controls              | Built in step P1, accepted                    |
+| 8   | Weapons and hits      | Built: two weapons, hits (step P4)            |
+| 9   | Enemies and waves     | Built in step P4: the wave of ants            |
+| 10  | Bosses                | Later, not in the prototype                   |
+| 11  | Progression           | Pollen, score, drops built (49.0). Rest later |
+| 12  | Displays and menus    | Built                                         |
+| 13  | Saving                | Decided, not in the prototype                 |
+| 14  | Tests and tools       | Built, but no replays yet                     |
 
 Parked: phones, play with more than one player, a second ship.
 
@@ -289,7 +289,7 @@ The layers, from far to near:
 
 - The water is slower than the lawn of the garden (24 in place of 30). The bottom of a pond is farther from the surface than the lawn is from the plants.
 - `src/render/pond-painter.ts` paints the layers. `src/render/pond-shapes.ts` has the math of the pond only: the depth of the water, the outline of a pad with its cut, the veins, the duckweed and the threads of algae. (The lit part of the rim of a pad moved to `paint-shapes.ts` in version 14.0: the night garden uses it too.) Its unit tests check the shapes and the seam.
-- The rules of the garden hold here too. The centers of the water lilies are dull olive and ochre, not golden: they must not look like pollen. The blue tones of the water stay dark and dull, and nothing is a bright blue dot: only the weapon capsule is bright blue. The pads are a dull blue green, darker than the bright yellow green of a caterpillar. The dark enemies (beetles, earwigs, mosquitoes) stand out on the teal water.
+- The rules of the garden hold here too. The centers of the water lilies are dull olive and ochre, not golden: they must not look like pollen. The blue tones of the water stay dark and dull, and nothing is a bright blue dot: nothing is bright blue (the color of the weapon capsule until 49.0; the drops since then float in clear soap bubbles). The pads are a dull blue green, darker than the bright yellow green of a caterpillar. The dark enemies (beetles, earwigs, mosquitoes) stand out on the teal water.
 - Most pads, flowers and drifts are at the sides of the field: the middle stays calm for the fight.
 - The haze of the pond has a dark teal color in place of the dark green of the garden.
 - Speed, measured on the computer of the user with the built file, the median of 3 to 5 starts of the title. With a graphics card (Metal): the Start button shows after 261 milliseconds with the pond and after 341 milliseconds with the garden. Both run at 60 pictures per second. The painting of the pond alone needs about 140 milliseconds, the garden about 200. With WebGL in software (SwiftShader, as on the CI computer): the Start button shows after 357 milliseconds with the pond and after 456 milliseconds with the garden. Both scenes have the same number of pictures per second. The pond is not slower than the garden.
@@ -317,7 +317,7 @@ The layers, from far to near:
 - The rules of the garden and the pond hold here too: the middle stays calm, and nothing looks like pollen or like a thing to collect. Pollen is golden, as the sunflowers are. Thus in this scene, the background can most easily look like loot:
   - The petals are an ochre: matte, with no glow. Measured in a screenshot of the game (HSL), a petal has a lightness of about 37 % and a saturation of about 60 %. A grain of pollen has about 72 % and 100 %, and it glows. A petal is also much larger than a grain and has a tip.
   - The seeds are small dark dots on a dark disc. The fallen petals are long, narrow and dull. Nothing in the field is a bright yellow dot.
-  - Nothing in the field is blue: only the weapon capsule is bright blue.
+  - Nothing in the field is blue: nothing is bright blue (the color of the weapon capsule until 49.0; the drops since then float in clear soap bubbles).
   - The earth is dark and has less color than the red brown of an ant, the brown of an earwig and the golden brown of a rhinoceros beetle. The gold is in the heads, not in the earth.
   - The large heads are at the sides, their green leaves reach farther in, and the middle is the dark lane. A green leaf is a good background for a brown enemy.
 - The haze of the field has a dark, warm brown color.
@@ -373,7 +373,7 @@ The layers, from far to near:
 - Two more scenes now use some helpers. Thus they moved to the shared modules. `src/render/paint-shapes.ts` now has the direction of the brush (`flowAt`, from the garden), the heart-shaped leaf with its veins (`heartLeaf`, `leafVeins`, from the sunflower field) and the lit part of an outline (`litRim`, from the pond). `src/render/paint-canvas.ts` now has the brush for a list of strokes (`fillStrokes`) and the painter of the large blurred leaves (`paintBlurLeaves`), which the garden uses by day and at night.
 - The haze of the night has a dark violet color.
 
-The rules of the other scenes hold here too: the middle stays calm, nothing looks like pollen or like a thing to collect, nothing but the weapon capsule is bright blue, and no part of the background glows. The night makes each of these rules harder. All values below are HSL values (hue in degrees, lightness and saturation in percent), measured in screenshots of the game. A value of an area is the mean color of that area. "The middle" is the middle third of the width of the field, with its pools of light and the shade between them:
+The rules of the other scenes hold here too: the middle stays calm, nothing looks like pollen or like a thing to collect, nothing is bright blue (the color of the old weapon capsule), and no part of the background glows. The night makes each of these rules harder. All values below are HSL values (hue in degrees, lightness and saturation in percent), measured in screenshots of the game. A value of an area is the mean color of that area. "The middle" is the middle third of the width of the field, with its pools of light and the shade between them:
 
 | What                                                          | Hue          | Lightness        | Saturation       |
 | ------------------------------------------------------------- | ------------ | ---------------- | ---------------- |
@@ -440,7 +440,7 @@ The layers, from far to near:
 - `src/render/autumn-painter.ts` paints the layers. `src/render/autumn-shapes.ts` has the math of the autumn only: the colors of the leaves, the maple leaf, the oak leaf, the twig and the spines of a husk. Its unit tests check the shapes, and that no leaf color is pink or golden.
 - The haze of the autumn garden has a dark red brown color.
 
-The rules of the other scenes hold here too: the middle stays calm, nothing looks like pollen or like a thing to collect, nothing but the weapon capsule is bright blue, and no part of the background glows. Autumn makes two rules harder: many enemies are red brown, as the leaves are, and the enemy shots are a hot pink (`#ff2e88`), near to a light red. All values below are HSL values (hue in degrees, lightness and saturation in percent), measured in screenshots of the title without the menus, after 2 seconds, in the same way for each scene:
+The rules of the other scenes hold here too: the middle stays calm, nothing looks like pollen or like a thing to collect, nothing is bright blue (the color of the old weapon capsule), and no part of the background glows. Autumn makes two rules harder: many enemies are red brown, as the leaves are, and the enemy shots are a hot pink (`#ff2e88`), near to a light red. All values below are HSL values (hue in degrees, lightness and saturation in percent), measured in screenshots of the title without the menus, after 2 seconds, in the same way for each scene:
 
 | What                                              | Hue               | Lightness              | Saturation             |
 | ------------------------------------------------- | ----------------- | ---------------------- | ---------------------- |
@@ -497,7 +497,7 @@ The layers, from far to near:
 - The haze of the cellar has a dark blue gray color.
 - The cellar has its own lights for the figures: see "The lights of a scene".
 
-The rules of the other scenes hold here too: the middle stays calm, nothing looks like pollen or like a thing to collect, nothing but the weapon capsule is bright blue, and no part of the background glows. The spiders make the cellar hard: the orb weaver is brown (`#8a4b26`), the wasp spider yellow and black, the spider mother a gray brown (`#7a6a5a`), the spiderlings yellow. The gray brown spider mother on a gray stone is the hardest case. All values below are HSL values (hue in degrees, lightness and saturation in percent), measured in screenshots of the game at 1280 x 720 pixels:
+The rules of the other scenes hold here too: the middle stays calm, nothing looks like pollen or like a thing to collect, nothing is bright blue (the color of the old weapon capsule), and no part of the background glows. The spiders make the cellar hard: the orb weaver is brown (`#8a4b26`), the wasp spider yellow and black, the spider mother a gray brown (`#7a6a5a`), the spiderlings yellow. The gray brown spider mother on a gray stone is the hardest case. All values below are HSL values (hue in degrees, lightness and saturation in percent), measured in screenshots of the game at 1280 x 720 pixels:
 
 | What                                                     | Hue      | Lightness  | Saturation   |
 | -------------------------------------------------------- | -------- | ---------- | ------------ |
@@ -553,7 +553,7 @@ The layers, from far to near:
 - The haze of the greenhouse has a dark green color.
 - The greenhouse has its own lights for the figures: see "The lights of a scene".
 
-The rules of the other scenes hold here too: the middle stays calm, nothing looks like pollen or like a thing to collect, nothing but the weapon capsule is bright blue, and no part of the background glows. The greenhouse makes three rules harder: many enemies are red brown, as the clay is, the ripe tomatoes are red, near to the enemy shots, and the green of the plants is near to the green leaves of the leafcutter ants. All values below are HSL values (hue in degrees, lightness and saturation in percent), measured in a screenshot of the title without the menus, after 2 seconds, at 1280 x 720 pixels:
+The rules of the other scenes hold here too: the middle stays calm, nothing looks like pollen or like a thing to collect, nothing is bright blue (the color of the old weapon capsule), and no part of the background glows. The greenhouse makes three rules harder: many enemies are red brown, as the clay is, the ripe tomatoes are red, near to the enemy shots, and the green of the plants is near to the green leaves of the leafcutter ants. All values below are HSL values (hue in degrees, lightness and saturation in percent), measured in a screenshot of the title without the menus, after 2 seconds, at 1280 x 720 pixels:
 
 | What                                                         | Hue      | Lightness  | Saturation   |
 | ------------------------------------------------------------ | -------- | ---------- | ------------ |
@@ -623,7 +623,7 @@ The layers, from far to near:
 - **Their place in the picture.** `SceneArt` has the field `workers`: a function that makes the trails and the workers of a scene, or `null`. The ant nest and, since 25.0, the picnic have workers. `src/render/background.ts` makes the mesh, adds it to the background and moves it with the floor. The mesh is at `LAYER.workers` (-420): in front of the floor and of the things on it, behind the tops of the walls, the haze, the gas, all figures and all shots. The workers are scenery: the sim does not know them. They cannot be hit and they never shoot.
 - The unit tests check the lanes, the places, the walk at the speed of the trail, the load until the turn, the hole, the steps of the legs, the move with the floor, the trails of the nest and the colors (`workers.test.ts`, `antnest-shapes.test.ts`), and the mesh with a fake canvas (`workers-view.test.ts`, `view.test.ts`).
 
-The rules of the other scenes hold here too: the middle stays calm, nothing looks like pollen or like a thing to collect, nothing but the weapon capsule is bright blue, and no part of the background glows. The ant nest makes three rules harder: many enemies are rust red or brown, as the earth is; the brood is cream, as the seeds that Seven shoots are (`#f3d39a`); and the seeds in the stores can look golden. All values below are HSL values (hue in degrees, lightness and saturation in percent), measured in a screenshot of the title after 2 seconds, at 1280 x 720 pixels:
+The rules of the other scenes hold here too: the middle stays calm, nothing looks like pollen or like a thing to collect, nothing is bright blue (the color of the old weapon capsule), and no part of the background glows. The ant nest makes three rules harder: many enemies are rust red or brown, as the earth is; the brood is cream, as the seeds that Seven shoots are (`#f3d39a`); and the seeds in the stores can look golden. All values below are HSL values (hue in degrees, lightness and saturation in percent), measured in a screenshot of the title after 2 seconds, at 1280 x 720 pixels:
 
 | What                                    | Hue    | Lightness  | Saturation   |
 | --------------------------------------- | ------ | ---------- | ------------ |
@@ -1343,7 +1343,7 @@ The user's idea (2026-11-30): a spider mother with an egg sac that bursts into a
 - **The carrier:** each mother hangs on a long thread (380 units) from a point over the top edge, and swings on it as a pendulum (0.55 radians to each side, one swing in 7 seconds). Her head points down along the thread. Her thread is her carrier: the field `carrier` of the looks gives it, and the web view draws it. The blades of the glowworms are the other carrier of this field.
 - **The egg sac** (kind `eggsac`): she spins it 0.5 seconds after she is down. It hangs at her head, under her. It ripens in 6 seconds: it swells, and the eggs in it move. A ripe egg sac bursts (the registry field `fuseOver`): 10 spiderlings fly out to all sides. A player who shoots the egg sac before (24 hit points, three stones) stops the brood. As long as the mother lives, she spins a new egg sac 4 seconds after the old one is gone. When she dies, her egg sac falls slowly and ripens on.
 - **The spiderlings** (kind `spiderling`): small, yellow, with a dark patch, as young garden spiders are. They spread out for 0.5 seconds, then they crawl at Seven and wobble to the sides. One stone kills one (6 hit points). A touch costs a spot. The gas is good against the swarm.
-- **No loot from spiderlings** (version 33.0, the user's wish): a spiderling drops no pollen and no capsule, and it does not count toward the next capsule (the registry field `lootless`). Else a player could let a mother live and farm her broods. The user chose this without a balance: with the burning glass or the dandelion, the wave is now hard (the bot does not win with them).
+- **No loot from spiderlings** (version 33.0, the user's wish): a spiderling drops no pollen and no drop, and it does not count toward the next drop (the registry field `lootless`). Else a player could let a mother live and farm her broods. The user chose this without a balance: with the burning glass or the dandelion, the wave is now hard (the bot does not win with them).
 - **The sim** (`sim/mothers.ts`): the egg sacs and the spiderlings come during the game, with ids from `state.nextId`, as the wasps out of a nest. The three kinds share the wave group `mothers`.
 - **The look:** the mother and the spiderling use the figure of the orb weaver in other colors (`models/mother.ts`, `models/spiderling.ts`; the spiderling at 0.42 of its size, with the fast legs of the run on the web). The egg sac is its own figure: a ball of white silk with loose threads and the shadows of the eggs (`models/eggsac.ts`, input `ripe`).
 - **The numbers:** a mother has 160 hit points (20 stones). With 90 and 2 mothers, the bot shot them in 8 to 10 seconds, before the first egg sac was ripe. With 3 mothers of 160, the bot needs about 19 seconds with the "Kernspucker", 29 to 32 with the gas, 39 to 53 with the burning glass and 35 to 83 with the dandelion, and keeps all its spots. A player who stands still loses in about 22 seconds.
@@ -1396,7 +1396,9 @@ The user asked for something that enemies drop and that the player collects: not
 - The numbers are in `LOOT` in `src/content/tuning.ts`, and the logic is in `src/sim/loot.ts`.
 - **Rejected:** aphids (ladybugs eat them, and ants keep them, but they are green as the garden), and drops of honeydew (too similar to the drops that the ants spit).
 
-### Weapon capsules and the fire power (built in version 3.0)
+### Weapon capsules and the fire power (built in version 3.0, gone in 49.0)
+
+The weapon capsules are gone since version 49.0 (the user's choice of 2026-12-07): the drops in their soap bubbles took their place (see "Drops" in CAMPAIGN.md). The fire power now comes from the workshop in the campaign, and from a choice on the setup screen in the free play (1 to 5). The text below is the history.
 
 - **What:** a dead enemy sometimes drops a blue capsule that glows. Blue is the color of the capsule only. Seven collects it, and the fire power of both weapons goes up one level.
 - **Look:** since version 9.0, the capsule is a blue dewdrop with a white arrow up in it, 1.5 times the size of its hit area. It fits the garden, and the arrow says "stronger". The user did not like the first look, a blue pill with a white band. A soft blue glow lies behind it and fades smoothly to its edge (the same glow texture as the enemy drops, `render/glow-texture.ts`). It pulses slowly, about once per second (the user's wish): the drop breathes by 3 %, the glow by 6 % in size and by 20 % in light. The first halos were four hard circles, too large and too bright, and their pulse was too aggressive for the user.
@@ -1431,7 +1433,7 @@ The mini boss of the tutorial (CAMPAIGN.md). It teaches what a boss is: its entr
   - Phase 2, at 2/3 of its life: a cry of rage. It rocks its twig to and fro, and each 2.1 seconds it spits a fan of 5. Each 9 seconds it cries out and calls 2 small caterpillars (the user's wish: "so ein Schrei soll die Raupen herbeibeschwören"): they come down on their silk threads, as the caterpillars of the waves, and burst near Seven. The first call comes about 2.5 seconds after the end of the cry of rage, when it eats.
   - Phase 3, at 1/3 of its life: a cry of rage again. It rocks faster, spits each 1.5 seconds, calls 2 black caterpillars of the peacock butterfly each 8 seconds (the user's wish: their burst shoots rings of spines), and drops balls of frass that fall slowly.
   - During a cry of rage, nothing hurts it: one strong hit cannot jump over a phase.
-- **Its death:** a shower of pollen dust, 12 clumps of pollen and a weapon capsule. The picture: see "The death of a boss" in "How the effects are built".
+- **Its death:** a shower of pollen dust, 12 clumps of pollen (since 49.0 no drop: the fight is over). The picture: see "The death of a boss" in "How the effects are built".
 - **The balance:** the bot beats it in about 45 seconds with the "Kernspucker" at level 1 and in about 70 seconds with the "Brennglas" (`src/sim/play.test.ts`).
 - **The setup:** two tabs at the start of the row of the waves, "Waves" and "Bosses" ("Wellen", "Bosse"). The tab "Bosses" shows the grid of the bosses in place of the waves: a click chooses the boss. The round keeps its waves for the next fight with waves. The settings toughness, pollen and upgrades work in a boss fight too. The amount does not: there is one boss. The address option `?boss=bigcaterpillar` starts with the boss fight.
 - **The data file:** the round has two new fields, `fight` ("waves" or "boss") and `boss`. A migration (`src/migrations/to-v2.ts`) gives an old round the fight "waves".
@@ -1473,7 +1475,7 @@ The boss of the ant nest (CAMPAIGN.md). The numbers are in `ANT_QUEEN` and `SOLD
 - **Her cries:** her roar and her cries of rage last 1.8 seconds, her cry that commands 1.2 seconds. In each of her cries (also the cry that commands) nothing hurts her, the silk of a silk bomb does not wrap her, and her body does not hurt Seven. At other times her body hurts Seven, also in her ram.
 - **The soldiers** (`soldier`, a new kind of enemy): the shape and the motions of the carpenter ant in her dark red. A soldier flies out of her to a place over the field, aims at Seven for 1 second (it opens its jaws: a warning), and dives in a straight line (520 units per second). Out of the field at the bottom, it comes back from the top to a new place (1.5 seconds) and dives again, until a weapon kills it. One cherry stone kills it. She has 2 soldiers at a time in phase 1 and 2, and 3 in phase 3.
 - **The phases:** phase 2 (at 2/3 of her life) and phase 3 (at 1/3) start with a cry of rage. In each phase she flies faster (340, 420, 500 units per second) and rams faster (760, 900, 1050). Her fan has 7 drops in phase 1, 9 in phase 2, and two crossing sweeps of 7 in phase 3 (speed 290). Her ring has 14 drops, 16 in phase 2, and two rings of 16 in phase 3 (speed 230).
-- **Her death:** a shower of pollen dust, 16 clumps of pollen and a weapon capsule. The picture: see "The death of a boss" in "How the effects are built". When a boss dies, all other enemies in the field burst with it, and their shots are gone (the user's wish; `burstWithBoss()` in `sim/boss.ts`): her carriers, her soldiers and her blocks of ants, or the small caterpillars of the big caterpillar. They drop no loot: the boss drops its shower. First they stayed, and the player had to shoot them after the boss.
+- **Her death:** a shower of pollen dust, 16 clumps of pollen (since 49.0 no drop: the fight is over). The picture: see "The death of a boss" in "How the effects are built". When a boss dies, all other enemies in the field burst with it, and their shots are gone (the user's wish; `burstWithBoss()` in `sim/boss.ts`): her carriers, her soldiers and her blocks of ants, or the small caterpillars of the big caterpillar. They drop no loot: the boss drops its shower. First they stayed, and the player had to shoot them after the boss.
 - **The balance:** she has 1600 hit points, nearly twice the mini boss (850). She is meant to be hard. With the "Kernspucker" the bot wins about 1 of 6 games (5 of 30), with the other weapons none: it dodges worse than a player (`src/sim/play.test.ts`: each fight comes to an end, and the bot wins at least two of five known games: one long game can end in another way on the Linux of the CI). The bot aims only at her, not at her armored carriers (`botIgnores`): their armor would take its stones. It gets out of her ram: her line is wider than the line of a small enemy (`inLine` and the radius of her body), and while she rams, the bot does not aim at her and keeps away from her body (`botIgnores`, `botKeep`). Without that, the bot flew back to her as its target and into her body.
 
 ### Later

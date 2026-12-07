@@ -255,7 +255,7 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
   };
 }
 
-/** The place that the bot wants in a lesson: the nearest flower, or the nearest pollen. Else null. */
+/** The place that the bot wants in a lesson: the nearest flower, pollen or bubble of a drop. Else null. */
 function lessonGoal(state: GameState): { x: number; y: number } | null {
   const { player } = state;
   const hint = lessonHint(state);
@@ -264,7 +264,9 @@ function lessonGoal(state: GameState): { x: number; y: number } | null {
       ? (state.lesson?.flowers ?? [])
       : hint === "collect"
         ? state.loot.filter((piece) => piece.kind === "pollen")
-        : [];
+        : hint === "catch"
+          ? state.loot.filter((piece) => piece.drop !== null)
+          : [];
   let nearest: { x: number; y: number } | null = null;
   for (const place of places) {
     if (

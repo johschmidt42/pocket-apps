@@ -1,0 +1,82 @@
+import { describe, expect, test } from "vitest";
+import { DROPS } from "../content/drops.ts";
+import { PLAYER } from "../content/tuning.ts";
+import { SEED_SHOOTER, SPECIAL } from "../content/weapons.ts";
+import {
+  catchDrop,
+  dropWeights,
+  isRushing,
+  isShielded,
+  moveBoosts,
+  pickDrop,
+  rushed,
+} from "./drops.ts";
+import type { SimEvent } from "./events.ts";
+import { TICKS_PER_SECOND } from "./field.ts";
+import { createState } from "./state.ts";
+
+describe("the drops", () => {
+  test("come only when Seven needs them: no spot with all spots, no charge with all charges", () => {
+    const { player } = createState();
+    expect(dropWeights(player)).toEqual({ spot: 0, charge: 0, shield: 1, rush: 1.2 });
+    player.spots = PLAYER.spots - 2;
+    player.charges = SPECIAL.charges - 1;
+    // A spot is more likely with each lost spot.
+    expect(dropWeights(player)).toMatchObject({ spot: 1.2, charge: 1 });
+    // No charge in a game with only the primary weapon.
+    player.onlyPrimary = true;
+    expect(dropWeights(player).charge).toBe(0);
+  });
+
+  test("are picked by their weights", () => {
+    const { player } = createState();
+    // Shield 1 and rush 1.2 of 2.2: the first part is the shield, the rest the rush.
+    expect(pickDrop(player, 0)).toBe("shield");
+    expect(pickDrop(player, 0.44)).toBe("shield");
+    expect(pickDrop(player, 0.47)).toBe("rush");
+    expect(pickDrop(player, 0.999)).toBe("rush");
+    player.spots = 1;
+    expect(pickDrop(player, 0)).toBe("spot");
+  });
+
+  test("give a spot and a charge, at most up to the full number", () => {
+    const state = createState();
+    const events: SimEvent[] = [];
+    state.player.spots = PLAYER.spots - 1;
+    state.player.charges = SPECIAL.charges - 1;
+    catchDrop(state, "spot", 1, 2, events);
+    catchDrop(state, "spot", 1, 2, events);
+    catchDrop(state, "charge", 1, 2, events);
+    catchDrop(state, "charge", 1, 2, events);
+    expect(state.player.spots).toBe(PLAYER.spots);
+    expect(state.player.charges).toBe(SPECIAL.charges);
+    expect(events).toHaveLength(4);
+  });
+
+  test("give a shield and a rush for some seconds, and say when they end", () => {
+    const state = createState();
+    const events: SimEvent[] = [];
+    catchDrop(state, "shield", 0, 0, events);
+    catchDrop(state, "rush", 0, 0, events);
+    expect(isShielded(state.player)).toBe(true);
+    expect(isRushing(state.player)).toBe(true);
+    for (let tick = 0; tick < DROPS.shieldSeconds * TICKS_PER_SECOND; tick++) {
+      moveBoosts(state.player, events);
+    }
+    expect(isShielded(state.player)).toBe(false);
+    expect(isRushing(state.player)).toBe(true);
+    expect(events).toContainEqual({ type: "boost-ended", kind: "shield" });
+    for (let tick = 0; tick < TICKS_PER_SECOND; tick++) moveBoosts(state.player, events);
+    expect(isRushing(state.player)).toBe(false);
+    expect(events).toContainEqual({ type: "boost-ended", kind: "rush" });
+  });
+
+  test("the rush makes a magazine fire faster", () => {
+    const { player } = createState();
+    expect(rushed(SEED_SHOOTER.magazine, player)).toBe(SEED_SHOOTER.magazine);
+    player.rushTicks = 10;
+    expect(rushed(SEED_SHOOTER.magazine, player).usesPerSecond).toBe(
+      SEED_SHOOTER.magazine.usesPerSecond * DROPS.rushFactor,
+    );
+  });
+});

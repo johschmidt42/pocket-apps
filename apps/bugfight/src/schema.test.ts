@@ -5,7 +5,7 @@ import { schema } from "./schema.ts";
 
 describe("the data file of Bugfight", () => {
   it("is at schema version 5: the data file has the upgrades of the workshop", () => {
-    expect(currentVersion(schema)).toBe(5);
+    expect(currentVersion(schema)).toBe(6);
   });
 
   it("starts with the default setup and no records", () => {

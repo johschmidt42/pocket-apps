@@ -14,8 +14,10 @@ function play(
   mostSeconds: number,
   weapon: WeaponName = "seeds",
   wave: Wave = FIRST_WAVE,
+  level = 1,
 ) {
   const state = createState(seed, wave);
+  state.player.level = level;
   // The game starts with the weapon. With the gas, the primary weapon is the burning glass.
   state.player.primary = weapon === "spray" ? "lens" : weapon;
   state.player.weapon = weapon;
@@ -47,7 +49,8 @@ const ROCKET_GAMES = GAMES.filter((game) => game.weapon !== "dandelion");
 test.each(ROCKET_GAMES)(
   "the bot wins the first wave with $weapon and the chestnut rockets (seed $seed): each rocket bursts in the block",
   ({ weapon, seed }) => {
-    const state = createState(seed, FIRST_WAVE);
+    // No drops: the test is about the rockets alone, and a drop changes the game by chance.
+    const state = createState(seed, FIRST_WAVE, { drops: 0 });
     state.player.primary = weapon === "spray" ? "lens" : weapon;
     state.player.weapon = weapon;
     const bot = createBot({ rockets: true });
@@ -413,14 +416,16 @@ test.each(QUEEN_GAMES)(
 );
 
 /**
- * The games that the bot won with the "Kernspucker" on a Mac. A long game can end in another way on another computer
- * (the CI runs on Linux): small differences in the numbers grow. Thus the test asks for two wins of the five.
+ * Games against the queen with the fire power 4, a choice of the free play (the weapon capsules that made Seven
+ * stronger in a game are gone). With 1 or 2, the bot never beat her in 30 games, with 3 once, with 4 in each game. A
+ * long game can end in another way on another computer (the CI runs on Linux): small differences in the numbers grow.
+ * Thus the test asks for two wins of the five.
  */
-const QUEEN_WINS = [7, 18, 19, 23, 30];
+const QUEEN_WINS = [1, 2, 3, 4, 5];
 
-test("the bot can beat the ant queen with seeds: it wins at least two of five known games, through her three phases", () => {
+test("the bot can beat the ant queen with seeds and the fire power 4: it wins at least two of five games, through her three phases", () => {
   const wins = QUEEN_WINS.filter((seed) => {
-    const { state, seconds } = play(seed, createBot(), 300, "seeds", BOSS_WAVES.antqueen);
+    const { state, seconds } = play(seed, createBot(), 300, "seeds", BOSS_WAVES.antqueen, 4);
     return state.over === "won" && seconds > 40;
   });
   expect(wins.length).toBeGreaterThanOrEqual(2);

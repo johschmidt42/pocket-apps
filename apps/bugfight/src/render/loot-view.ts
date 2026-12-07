@@ -1,28 +1,30 @@
 import {
   AdditiveBlending,
-  BoxGeometry,
   PlaneGeometry,
   Color,
-  ConeGeometry,
   Group,
   Mesh,
   MeshBasicMaterial,
   SphereGeometry,
 } from "three";
-import { CAPSULE, LOOT } from "../content/tuning.ts";
+import { DROP_KINDS, DROPS, type DropKind } from "../content/drops.ts";
+import { LOOT } from "../content/tuning.ts";
+import { SPECIAL_WEAPONS, type SpecialWeapon } from "../content/weapons.ts";
 import type { Loot } from "../sim/state.ts";
+import { paintBubble, paintContent } from "./drop-painter.ts";
 import { createGlowTexture } from "./glow-texture.ts";
 import { outlineMaterial } from "./outline.ts";
 import { LAYER } from "./stage.ts";
 import { between } from "./between.ts";
 
 /**
- * The pictures of what Seven collects: golden pollen, alone or as a clump, and the weapon capsule. The capsule
- * is a blue, glowing dewdrop with a white arrow up in it: it makes the weapons stronger.
+ * The pictures of what Seven collects: golden pollen, alone or as a clump, and the drops (`content/drops.ts`). A drop
+ * floats in a soap bubble with a soft halo (`drop-painter.ts`): what it holds shows in it. A charge shows the special
+ * weapon of Seven (`special`).
  */
 export type LootView = {
   object: Group;
-  update: (loot: Loot[], alpha: number, seconds: number) => void;
+  update: (loot: Loot[], alpha: number, seconds: number, special: SpecialWeapon) => void;
   dispose: () => void;
 };
 
@@ -54,19 +56,23 @@ const PLACES: [number, number][][] = [
 const TURNS_PER_SECOND = 0.6;
 /** A clump that lies still blinks this number of times per second, until it goes away. */
 const BLINKS_PER_SECOND = 7;
-/**
- * The dewdrop swings a little while it sinks (radians). It pulses slowly, this many times per second: the user
- * found a faster and larger pulse too aggressive.
- */
-const DROP_SWING = 0.15;
-const DROP_PULSES_PER_SECOND = 1.1;
-/** The halo around the dewdrop: a soft glow that fades smoothly to its edge. Its radius in units of the drop. */
-const HALO_SIZE = 2.4;
-/** The light of the halo, and how much the pulse changes it. */
-const HALO_OPACITY = 0.8;
+/** The bubble wobbles a little, this many times per second: a soap film is soft. */
+const WOBBLES_PER_SECOND = 1.3;
+/** The halo around the bubble: a soft glow, its radius in units of the bubble, its light and its pulse. */
+const HALO_SIZE = 1.9;
+const HALO_OPACITY = 0.55;
 const HALO_PULSE = 0.2;
-/** The dewdrop is this much larger than the hit area of the capsule: it must stand out. */
-const DROP_SIZE = 1.5;
+/** What a bubble holds is this part of the bubble. */
+const CONTENT_SIZE = 0.62;
+/** The bubble is this much larger than the area where Seven catches it: it must stand out, as the capsule did. */
+const BUBBLE_SIZE = 1.5;
+
+/** The key of the picture of what a drop holds: a charge has one picture for each special weapon. */
+type ContentKey = Exclude<DropKind, "charge"> | `charge-${SpecialWeapon}`;
+
+function contentKey(kind: DropKind, special: SpecialWeapon): ContentKey {
+  return kind === "charge" ? `charge-${special}` : kind;
+}
 
 export function createLootView(): LootView {
   const object = new Group();
@@ -74,29 +80,43 @@ export function createLootView(): LootView {
   object.position.z = LAYER.shots;
 
   const ball = new SphereGeometry(1, 16, 12);
-  // The dewdrop: a round body and a pointed top. Its unit is the radius of the capsule.
-  const dropTop = new ConeGeometry(0.72, 1.05, 16, 1, true);
-  // One arm of the arrow up.
-  const arm = new BoxGeometry(0.16, 0.62, 0.1);
   // Gold that is a little brighter than white in its red part: the glow effect makes it shine softly.
   const gold = new MeshBasicMaterial({ color: new Color("#ffcf3a").multiplyScalar(1.7) });
   const shine = new MeshBasicMaterial({ color: "#fff6c4" });
-  // Blue is the color of the capsule only. Nothing else in the game uses it.
-  const blue = new MeshBasicMaterial({ color: new Color("#2f9bff").multiplyScalar(2.2) });
-  const white = new MeshBasicMaterial({ color: "#f2fbff" });
-  // The halo of the drop: a soft glow that adds its light to the picture behind it.
-  const halo = new PlaneGeometry(2, 2);
+  // The bubble, its halo and what it holds: flat pictures that look to the camera.
+  const plane = new PlaneGeometry(2, 2);
   const glowTexture = createGlowTexture();
   const haloMaterial = new MeshBasicMaterial({
     map: glowTexture,
-    color: new Color("#5fb8ff"),
+    color: new Color("#b8ecff"),
     transparent: true,
     opacity: HALO_OPACITY,
     blending: AdditiveBlending,
     depthWrite: false,
   });
+  const bubbleTexture = paintBubble();
+  const bubbleMaterial = new MeshBasicMaterial({
+    map: bubbleTexture,
+    transparent: true,
+    depthWrite: false,
+  });
+  const contents = new Map<ContentKey, MeshBasicMaterial>();
+  for (const kind of DROP_KINDS) {
+    for (const special of SPECIAL_WEAPONS) {
+      const key = contentKey(kind, special);
+      if (contents.has(key)) continue;
+      contents.set(
+        key,
+        new MeshBasicMaterial({
+          map: paintContent(kind, special),
+          transparent: true,
+          depthWrite: false,
+        }),
+      );
+    }
+  }
   /** One picture per piece of loot. The list grows when the sim has more pieces. */
-  const pictures: { group: Group; grains: Group[]; capsule: Group }[] = [];
+  const pictures: { group: Group; grains: Group[]; drop: Group; content: Mesh }[] = [];
   let time = 0;
 
   const create = () => {
@@ -112,49 +132,34 @@ export function createLootView(): LootView {
       group.add(grain);
       return grain;
     });
-    const capsule = new Group();
-    capsule.name = "capsule";
-    // The body of the drop, and its pointed top.
-    const body = new Mesh(ball, blue);
-    body.scale.setScalar(0.8);
-    body.position.y = -0.2;
-    const bodyLine = new Mesh(ball, outlineMaterial());
-    bodyLine.scale.setScalar(0.8);
-    bodyLine.position.y = -0.2;
-    const top = new Mesh(dropTop, blue);
-    top.position.y = 0.6;
-    const topLine = new Mesh(dropTop, outlineMaterial());
-    topLine.position.y = 0.6;
-    // A light spot at the top left, and the arrow up in front.
-    const light = new Mesh(ball, white);
-    light.scale.setScalar(0.17);
-    light.position.set(-0.32, 0.12, 0.75);
-    const left = new Mesh(arm, white);
-    left.position.set(-0.17, -0.2, 0.85);
-    left.rotation.z = -0.75;
-    const right = new Mesh(arm, white);
-    right.position.set(0.17, -0.2, 0.85);
-    right.rotation.z = 0.75;
-    // The halo lies behind the drop.
-    const glow = new Mesh(halo, haloMaterial);
+    const drop = new Group();
+    drop.name = "drop";
+    // The halo behind, what it holds in the middle, and the clear bubble over it.
+    const glow = new Mesh(plane, haloMaterial);
     glow.name = "halo";
     glow.scale.setScalar(HALO_SIZE);
     glow.position.z = -1.2;
-    capsule.add(glow, body, bodyLine, top, topLine, light, left, right);
-    capsule.scale.setScalar(CAPSULE.radius * DROP_SIZE);
-    group.add(capsule);
+    const content = new Mesh(plane, contents.get("rush"));
+    content.name = "content";
+    content.scale.setScalar(CONTENT_SIZE);
+    const bubble = new Mesh(plane, bubbleMaterial);
+    bubble.name = "bubble";
+    bubble.position.z = 0.5;
+    drop.add(glow, content, bubble);
+    drop.scale.setScalar(DROPS.radius * BUBBLE_SIZE);
+    group.add(drop);
     object.add(group);
-    const picture = { group, grains, capsule };
+    const picture = { group, grains, drop, content };
     pictures.push(picture);
     return picture;
   };
 
   return {
     object,
-    update(loot, alpha, seconds) {
+    update(loot, alpha, seconds, special) {
       time += seconds;
       while (pictures.length < loot.length) create();
-      pictures.forEach(({ group, grains, capsule }, index) => {
+      pictures.forEach(({ group, grains, drop, content }, index) => {
         const piece = loot[index];
         if (piece === undefined) {
           group.visible = false;
@@ -164,13 +169,14 @@ export function createLootView(): LootView {
         group.visible = !blinks;
         const at = between(piece, alpha);
         group.position.set(at.x, at.y, 0);
-        capsule.visible = piece.kind === "capsule";
-        if (piece.kind === "capsule") {
-          group.rotation.z = Math.sin(time * 3 + index) * DROP_SWING;
-          // A calm pulse: the drop breathes a little, and its halo gets a little larger and brighter.
-          const wave = Math.sin(time * DROP_PULSES_PER_SECOND * 2 * Math.PI);
-          capsule.scale.setScalar(CAPSULE.radius * DROP_SIZE * (1 + 0.03 * wave));
-          capsule.getObjectByName("halo")?.scale.setScalar(HALO_SIZE * (1 + 0.06 * wave));
+        drop.visible = piece.drop !== null;
+        if (piece.drop !== null) {
+          group.rotation.z = 0;
+          content.material = contents.get(contentKey(piece.drop, special)) ?? content.material;
+          // A soft film: the bubble gets a little wider and a little less high, and back.
+          const wave = Math.sin((time + index * 0.37) * WOBBLES_PER_SECOND * 2 * Math.PI);
+          const size = DROPS.radius * BUBBLE_SIZE;
+          drop.scale.set(size * (1 + 0.04 * wave), size * (1 - 0.04 * wave), size);
           haloMaterial.opacity = HALO_OPACITY * (1 + HALO_PULSE * wave);
         } else {
           // Each clump starts at another angle.
@@ -189,15 +195,17 @@ export function createLootView(): LootView {
     },
     dispose() {
       ball.dispose();
-      dropTop.dispose();
-      arm.dispose();
+      plane.dispose();
       gold.dispose();
       shine.dispose();
-      blue.dispose();
-      white.dispose();
-      halo.dispose();
       glowTexture.dispose();
       haloMaterial.dispose();
+      bubbleTexture.dispose();
+      bubbleMaterial.dispose();
+      for (const material of contents.values()) {
+        material.map?.dispose();
+        material.dispose();
+      }
     },
   };
 }

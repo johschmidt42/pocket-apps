@@ -29,16 +29,16 @@ export type Step = (typeof STEPS)[number];
 const stepSchema = z.enum(STEPS);
 
 /**
- * The settings of a round: the number of the enemies, their hit points, the pollen they drop, and the weapon capsules
- * (the upgrades) they drop.
+ * The settings of a round: the number of the enemies, their hit points, the pollen they drop, and the drops
+ * (`content/drops.ts`) they drop.
  */
-export const SETTINGS = ["amount", "toughness", "pollen", "upgrades"] as const;
+export const SETTINGS = ["amount", "toughness", "pollen", "drops"] as const;
 export type Setting = (typeof SETTINGS)[number];
 const roundSettingsSchema = z.object({
   amount: stepSchema,
   toughness: stepSchema,
   pollen: stepSchema,
-  upgrades: stepSchema,
+  drops: stepSchema,
 });
 export type RoundSettings = z.infer<typeof roundSettingsSchema>;
 
@@ -47,7 +47,7 @@ export const FACTORS: Record<Setting, Record<Step, number>> = {
   amount: { low: 0.5, normal: 1, high: 1.5 },
   toughness: { low: 0.5, normal: 1, high: 2 },
   pollen: { low: 0.5, normal: 1, high: 2 },
-  upgrades: { low: 0.5, normal: 1, high: 2 },
+  drops: { low: 0.5, normal: 1, high: 2 },
 };
 
 /**
@@ -87,7 +87,7 @@ export const DEFAULT_ROUND: Round = {
   fight: "waves",
   boss: "bigcaterpillar",
   waves: [["ants"], [], [], [], []],
-  settings: { amount: "normal", toughness: "normal", pollen: "normal", upgrades: "normal" },
+  settings: { amount: "normal", toughness: "normal", pollen: "normal", drops: "normal" },
 };
 
 /** A round with one wave of one choice: for the option `?enemies=` and for the tests. */

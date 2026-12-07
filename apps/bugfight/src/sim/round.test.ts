@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { ANT } from "../content/enemies.ts";
-import { CAPSULE, LOOT, WAVE_BREAK_SECONDS } from "../content/tuning.ts";
+import { LOOT, WAVE_BREAK_SECONDS } from "../content/tuning.ts";
+import { DROPS } from "../content/drops.ts";
 import { WAVES } from "../content/waves.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { earwigDamage } from "./earwigs.ts";
@@ -100,31 +101,31 @@ describe("the settings of a round", () => {
     expect(hurt(soft, soft.enemies[0]!, 4, [])).toBe(true);
   });
 
-  test("pollen and upgrades: more or fewer, each by its own setting", () => {
-    const drops = (loot: number) => {
-      const state = createState(1, WAVES.ants, { pollen: loot, upgrades: loot });
-      for (let index = 0; index < 400; index++) dropLoot(state, 0, 0);
+  test("pollen and drops: more or fewer, each by its own setting", () => {
+    const counts = (factor: number) => {
+      const state = createState(1, WAVES.ants, { pollen: factor, drops: factor });
+      for (let index = 0; index < 1200; index++) dropLoot(state, 0, 0);
       return {
         pollen: state.loot.filter((piece) => piece.kind === "pollen").length,
-        capsules: state.loot.filter((piece) => piece.kind === "capsule").length,
+        drops: state.loot.filter((piece) => piece.kind === "drop").length,
       };
     };
-    const normal = drops(1);
-    const lots = drops(2);
-    const little = drops(0.5);
+    const normal = counts(1);
+    const lots = counts(2);
+    const little = counts(0.5);
     expect(lots.pollen).toBeGreaterThan(normal.pollen * 1.4);
-    expect(lots.capsules).toBeGreaterThan(normal.capsules * 1.4);
+    expect(lots.drops).toBeGreaterThan(normal.drops * 1.4);
     expect(little.pollen).toBeLessThan(normal.pollen * 0.75);
-    expect(little.capsules).toBeLessThan(normal.capsules * 0.75);
-    // At least one capsule after twice as many enemies as before.
-    expect(little.capsules).toBeGreaterThanOrEqual(400 / (2 * CAPSULE.atLeastEvery) - 1);
+    expect(little.drops).toBeLessThan(normal.drops * 0.75);
+    // At least one drop after twice as many enemies as before.
+    expect(little.drops).toBeGreaterThanOrEqual(1200 / (2 * DROPS.atLeastEvery) - 1);
     expect(LOOT.chance * 2).toBeLessThan(1);
     // Each setting alone.
-    const onlyUpgrades = createState(1, WAVES.ants, { upgrades: 2 });
-    for (let index = 0; index < 400; index++) dropLoot(onlyUpgrades, 0, 0);
-    const capsules = onlyUpgrades.loot.filter((piece) => piece.kind === "capsule").length;
-    expect(capsules).toBeGreaterThan(normal.capsules * 1.4);
-    expect(onlyUpgrades.loot.length - capsules).toBeLessThan(normal.pollen * 1.2);
+    const onlyDrops = createState(1, WAVES.ants, { drops: 2 });
+    for (let index = 0; index < 1200; index++) dropLoot(onlyDrops, 0, 0);
+    const drops = onlyDrops.loot.filter((piece) => piece.kind === "drop").length;
+    expect(drops).toBeGreaterThan(normal.drops * 1.4);
+    expect(onlyDrops.loot.length - drops).toBeLessThan(normal.pollen * 1.2);
   });
 
   test("toughness: the armor of a beetle takes a part of the damage too", () => {

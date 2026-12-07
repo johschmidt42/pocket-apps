@@ -390,7 +390,7 @@ export function hurtBigCaterpillar(
   boss.callTicks = ticksOf(BOSS.firstCallSeconds);
 }
 
-/** Its death: a shower of pollen and a weapon capsule. */
+/** Its death: a shower of pollen. */
 export function bigCaterpillarDied(state: GameState, boss: BigCaterpillar): void {
   dropShower(state, boss.x, boss.y, BOSS.lootClumps);
 }
