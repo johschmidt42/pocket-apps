@@ -391,9 +391,10 @@ describe("the picture of the game", () => {
     expect(far).toBeGreaterThan(120 + 300);
     expect(bang!.visible).toBe(true);
     expect(question!.visible).toBe(false);
-    for (let index = 0; index < 28; index++) frame();
-    // Seven notices her.
+    for (let index = 0; index < 30; index++) frame();
+    // Seven notices her: she is in the field then.
     expect(question!.visible).toBe(true);
+    expect(spider!.position.y).toBeLessThan(FIELD.height / 2 - 40);
     // Over him, never over his picture: he still looks up.
     expect(question!.position.x).toBeGreaterThan(state.player.x);
     expect(question!.position.y).toBeGreaterThan(state.player.y + 80);

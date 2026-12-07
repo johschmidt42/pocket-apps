@@ -20,14 +20,15 @@ export const FLOWER_RADIUS = 34;
 /**
  * The scene of the step "visit" (the user's ideas, 2026-12-04; the player controls nothing). Seen from above, we fly
  * to a tall tree (`approach`: the ground still goes `distance` field units, in `seconds`; the view moves all layers
- * with it). Seven hovers in the middle. At `surpriseSeconds` he sees the mechanic at the entrance of her shop at the
+ * with it). At the start, the tree with its roots is out of the field: it comes with the ground and never pops up
+ * (in the journey, the level starts in the middle of a flight). Seven hovers in the middle. At `surpriseSeconds` he sees the mechanic at the entrance of her shop at the
  * foot of the tree, and is surprised. From `turn.from` he turns to her in `turn.seconds`. At `flight.from` he flies
  * to her in `flight.seconds`: straight to his place in front of the entrance (`spot`, from the entrance), on a light
  * S line (`flight.swing` field units to each side), always with his head in the direction of his flight. There he
  * lands and sits.
  */
 export const VISIT = {
-  approach: { distance: 420, seconds: 4.5 },
+  approach: { distance: 1100, seconds: 4.5 },
   /**
    * In the journey (`?flow=journey`), Seven comes from where the level before ended: first he glides to his start
    * (`speed` field units per second at most), his head in his direction. Then he turns up again (`turnSeconds`: in
@@ -40,9 +41,10 @@ export const VISIT = {
    * the field. After `seconds`, the next level starts.
    */
   depart: { ramp: 1, speed: 320, seconds: 4.5 },
-  surpriseSeconds: 2.4,
-  turn: { from: 3.1, seconds: 0.6 },
-  flight: { from: 3.8, seconds: 1.8, swing: 60 },
+  // He sees her when her deck is in the field.
+  surpriseSeconds: 3,
+  turn: { from: 3.6, seconds: 0.6 },
+  flight: { from: 4.3, seconds: 1.8, swing: 60 },
   spot: { x: -122, y: -82 },
 };
 
