@@ -3,6 +3,15 @@
 Short records of why we chose a tool or a pattern. Newest first.
 Read the related entry before you change a decision. Add an entry for each new decision.
 
+## 2026-12-07: Check marks of a recipe only in the browser (core, rezepte)
+
+- **Context:** In `rezepte`, the user checks off ingredients and steps on the phone: which ingredients are at home, which step is done. The user wants these checks only in the browser, not in the data file and not in Dropbox. The rule "Never use `localStorage`" protects data: data in the browser is lost when the user clears it, and other devices do not see it. Check marks are no data: they help only while the user cooks, and the loss of them costs nothing.
+- **Decision:** `@pocket-apps/core/check-marks` has the hook `useCheckMarks(list)`. It keeps the IDs of the checked items of one list in `localStorage`, under the key `pocket-apps-checks:<list>`. `rezepte` names the list `rezepte/<recipe id>`. The module is the third exception of the rule in `AGENTS.md`, after `core/ai` and `core/language`, and it works like `core/language`. ESLint still forbids `localStorage` in the apps.
+- **Decision:** A change of the recipe keeps the ID of each step (each step has its own field in the form) and of each ingredient line that did not change (the same text). Thus their checks stay. A changed or new ingredient line gets a new ID and no check. IDs of items that do not exist stay in the storage. They are a few bytes, and a cleanup would need a list of all recipes in the module.
+- **Decision:** `vitest.setup.ts` clears `localStorage` after each test, so that each test starts without checks.
+- **Limit:** Two open windows of the same recipe (for example a browser tab and the installed app) do not see the checks of each other until a reload. The last tap wins. This is rare, so the hook does not listen to the `storage` event.
+- **Rejected:** The checks in the data file (the user does not want them synced, and each tap would write to Dropbox). The checks only in the memory of the page (Android often closes an app in the background, for example when the user switches to a timer: the checks would be lost while the user cooks). `sessionStorage` (an installed app that Android closed starts with an empty session).
+
 ## 2026-12-04: Images in Tailwind classes: the wooden boards of bugfight
 
 - **Context:** The user wanted the menus and displays of `bugfight` to look like real wood. A wood texture is an image, and the apps style only with Tailwind classes: no CSS files, no inline style.
