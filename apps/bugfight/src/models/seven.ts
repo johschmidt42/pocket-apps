@@ -492,6 +492,13 @@ const LEAN_ROLL = 0.8;
 const LEAN_PITCH = 0.35;
 const LEAN_TURN = 0.22;
 
+/**
+ * How deep the weapon on the back (the drum or the tank) sinks when the wing covers close. In flight it lies between
+ * the open covers: the player sees his weapon. Closed covers lie over it, as over the back of a real beetle (the user
+ * saw the drum stick out of the closed covers).
+ */
+const BACK_GEAR_SINK = 10;
+
 /** The length of the motion "surprise" (he sees the mechanic) and of the motion "land" (on her platform). */
 const SURPRISE_SECONDS = 0.8;
 const LAND_SECONDS = 0.7;
@@ -540,6 +547,10 @@ function flight(
     },
     // The cover on the side of the lean stands a little less open.
     bothSides("elytron-right", cover(side), cover(-side)),
+    {
+      drum: { move: [0, 0, -BACK_GEAR_SINK * (1 - open)] },
+      tank: { move: [0, 0, -BACK_GEAR_SINK * (1 - open)] },
+    },
     bothSides("wing-right", wing(0)),
     bothSides("wing-ghost-right", wing(0.3)),
     // The antennas follow late: they point against the flight.

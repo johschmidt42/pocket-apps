@@ -76,6 +76,16 @@ test("Seven hides the spots that he lost, the spot in the middle last", () => {
   expect(hidden(0)).toContain("spot-center");
 });
 
+test("Seven carries his weapon between the open wing covers, and under the closed ones", () => {
+  const seven = FIGURES.find((figure) => figure.name === "seven");
+  const lift = (motion: string, weapon: "seeds" | "spray") =>
+    seven?.pose({ ...INPUT, motion, weapon }).parts[weapon === "seeds" ? "drum" : "tank"]
+      ?.move?.[2] ?? 0;
+  expect(lift("hover", "seeds")).toBe(0);
+  expect(lift("perch", "seeds")).toBeLessThan(-5);
+  expect(lift("perch", "spray")).toBeLessThan(-5);
+});
+
 test("the mirror picture of a part has the other side in each name and the other sign in x", () => {
   const left = mirror({
     name: "leg-right",
