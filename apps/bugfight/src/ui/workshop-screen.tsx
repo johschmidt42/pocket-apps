@@ -5,19 +5,19 @@ import { canBuy, priceOf, type UpgradeName } from "../content/upgrades.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { ActionButton } from "./action-button.tsx";
 import { ACTION_FONT } from "./action-font.ts";
-import { ScreenFrame } from "./screen-frame.tsx";
 import { useTexts } from "./texts.ts";
 import { useUiSound } from "./ui-sound.ts";
 import { DARK_WOOD, LIGHT_WOOD, NAILS } from "./wood-style.ts";
 
-/** The look of a line of text on the screen. */
-const LINE = "font-bold [text-shadow:0_2px_8px_rgb(0_0_0/0.8)]";
+/** The look of a line of text on the board. */
+const LINE = "font-bold [text-shadow:0_2px_6px_rgb(0_0_0/0.8)]";
 
 /**
- * The workshop of the mechanic (see CAMPAIGN.md): a menu over the scene at her shop, with a board of dark wood for each
- * upgrade, as the other menus (`wood-style.ts`). The mechanic greets Seven, the screen shows his pollen and her
- * upgrades, each with its price. Until the player bought one, a hint asks for it; with too few pollen for each of them,
- * the hint says so. "Continue" goes back to the map.
+ * The workshop of the mechanic (see CAMPAIGN.md): a board of dark wood at the left side of the field, as the other
+ * menus (`wood-style.ts`). The scene at her shop stays free at the right: the mechanic and Seven on her deck. Only the
+ * left side gets darker. The mechanic greets Seven, the board shows his pollen and her upgrades, each with its price.
+ * Until the player bought one, a hint asks for it; with too few pollen for each of them, the hint says so. "Continue"
+ * goes back to the map.
  */
 export function WorkshopScreen({
   offers,
@@ -35,67 +35,82 @@ export function WorkshopScreen({
   const bought = offers.some((name) => progress.upgrades[name] > 0);
   const affordable = offers.some((name) => canBuy(name, progress.upgrades, progress.pollen));
   return (
-    <ScreenFrame title={texts.workshopTitle} dim>
-      <p className={cn(LINE, "max-w-[60cqw] text-[1.6cqw]")}>{texts.workshopGreeting}</p>
-      <p className={cn(LINE, "text-[1.7cqw] text-[#ffd83a]")}>
-        {texts.pollenOwned(progress.pollen)}
-      </p>
-      <ul className="grid grid-cols-1 gap-[1.2cqw] sm:grid-cols-2">
-        {offers.map((name) => {
-          const price = priceOf(name, progress.upgrades);
-          const owned = price === null;
-          return (
-            <li
-              key={name}
-              className={cn(
-                DARK_WOOD,
-                NAILS,
-                "flex w-[24cqw] flex-col items-center gap-[0.6cqw] rounded-[1cqw] border-[0.22cqw] p-[1.4cqw]",
-              )}
-            >
-              <h3
-                className={cn(
-                  ACTION_FONT,
-                  "-skew-x-6 text-[2cqw] leading-none text-[#ffd83a] italic",
-                )}
-              >
-                {texts.upgradeNames[name]}
-              </h3>
-              <p className="text-[1.3cqw] text-[#f4f7ee]">{texts.upgradeTexts[name]}</p>
-              {owned ? (
-                <p className="flex items-center gap-[0.4cqw] text-[1.4cqw] font-bold text-[#8be07a]">
-                  <Check aria-hidden="true" className="size-[1.6cqw]" />
-                  {texts.upgradeBought}
-                </p>
-              ) : (
-                <Button
-                  disabled={price > progress.pollen}
-                  onClick={() => {
-                    play("capsule");
-                    onBuy(name);
-                  }}
-                  variant="secondary"
-                  className={cn(
-                    LIGHT_WOOD,
-                    // A board has only slightly round corners.
-                    "h-auto rounded-[0.5cqw] border-[0.22cqw] px-[1.4cqw] py-[0.5cqw] text-[1.4cqw] font-bold text-[#1a0508] hover:brightness-110",
-                  )}
-                >
-                  {texts.buyUpgrade} · {texts.upgradePrice(price)}
-                </Button>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      {!bought && (
-        <p role="status" className={cn(LINE, "text-[1.6cqw] text-[#ffd83a]")}>
-          {affordable ? texts.workshopHint : texts.workshopPoor}
+    <section className="absolute inset-0 bg-[linear-gradient(90deg,rgb(4_12_6/0.6)_0%,rgb(4_12_6/0.4)_45%,transparent_62%)]">
+      <div
+        className={cn(
+          DARK_WOOD,
+          NAILS,
+          "absolute top-1/2 left-[3cqw] flex w-[42cqw] -translate-y-1/2 flex-col items-center gap-[1.1cqw] rounded-[1.2cqw] border-[0.22cqw] px-[2cqw] py-[1.8cqw] text-center text-[#f4f7ee]",
+        )}
+      >
+        <h2
+          className={cn(
+            ACTION_FONT,
+            // The color of the text is a background. Without room at the sides, it cuts the slanted last letter.
+            "-skew-x-6 bg-[linear-gradient(180deg,#fff9c9_0%,#ffd83a_32%,#ff7a1a_58%,#d0122a_78%,#5a0717_100%)] bg-clip-text px-[0.2em] text-[5cqw] leading-none tracking-wide text-transparent italic drop-shadow-[0_0.05em_0_#1a0508]",
+          )}
+        >
+          {texts.workshopTitle}
+        </h2>
+        <p className={cn(LINE, "text-[1.4cqw]")}>{texts.workshopGreeting}</p>
+        <p className={cn(LINE, "text-[1.5cqw] text-[#ffd83a]")}>
+          {texts.pollenOwned(progress.pollen)}
         </p>
-      )}
-      <ActionButton main onClick={onDone}>
-        {texts.workshopDone}
-      </ActionButton>
-    </ScreenFrame>
+        <ul className="flex w-full flex-col gap-[0.8cqw]">
+          {offers.map((name) => {
+            const price = priceOf(name, progress.upgrades);
+            const owned = price === null;
+            return (
+              <li
+                key={name}
+                className="flex items-center gap-[1.2cqw] rounded-[0.8cqw] bg-[rgb(10_4_1/0.45)] px-[1.2cqw] py-[0.8cqw] text-left"
+              >
+                <div className="flex flex-1 flex-col gap-[0.3cqw]">
+                  <h3
+                    className={cn(
+                      ACTION_FONT,
+                      "-skew-x-6 text-[1.8cqw] leading-none text-[#ffd83a] italic",
+                    )}
+                  >
+                    {texts.upgradeNames[name]}
+                  </h3>
+                  <p className="text-[1.2cqw]">{texts.upgradeTexts[name]}</p>
+                </div>
+                {owned ? (
+                  <p className="flex items-center gap-[0.4cqw] text-[1.3cqw] font-bold text-[#8be07a]">
+                    <Check aria-hidden="true" className="size-[1.5cqw]" />
+                    {texts.upgradeBought}
+                  </p>
+                ) : (
+                  <Button
+                    disabled={price > progress.pollen}
+                    onClick={() => {
+                      play("capsule");
+                      onBuy(name);
+                    }}
+                    variant="secondary"
+                    className={cn(
+                      LIGHT_WOOD,
+                      // A board has only slightly round corners.
+                      "h-auto shrink-0 rounded-[0.5cqw] border-[0.22cqw] px-[1.2cqw] py-[0.5cqw] text-[1.3cqw] font-bold text-[#1a0508] hover:brightness-110",
+                    )}
+                  >
+                    {texts.buyUpgrade} · {texts.upgradePrice(price)}
+                  </Button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+        {!bought && (
+          <p role="status" className={cn(LINE, "text-[1.3cqw] text-[#ffd83a]")}>
+            {affordable ? texts.workshopHint : texts.workshopPoor}
+          </p>
+        )}
+        <ActionButton main onClick={onDone}>
+          {texts.workshopDone}
+        </ActionButton>
+      </div>
+    </section>
   );
 }
