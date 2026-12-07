@@ -276,7 +276,7 @@ describe("RecipeBookView: one recipe", () => {
     expect(screen.getByText("Keine Zutaten.")).toBeInTheDocument();
     expect(screen.getByText("Keine Schritte.")).toBeInTheDocument();
     // Nothing to check off: no hint.
-    expect(screen.queryByText(/abzuhaken/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Zum Abhaken/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Portion/)).not.toBeInTheDocument();
   });
 
@@ -380,7 +380,7 @@ describe("RecipeBookView: check off while cooking", () => {
   it("checks off ingredients and steps with a tap on the row, saves and resets them", async () => {
     const { folder, user } = await openBook();
     await user.click(screen.getByRole("button", { name: "Linsensuppe" }));
-    expect(screen.getByText("Tippe auf eine Zeile, um sie abzuhaken.")).toBeInTheDocument();
+    expect(screen.getByText("Zum Abhaken eine Zeile antippen.")).toBeInTheDocument();
 
     // A tap on the text of the row checks it off, not only a tap on the box.
     await user.click(screen.getByText("rote Linsen"));
@@ -402,7 +402,7 @@ describe("RecipeBookView: check off while cooking", () => {
 
     await user.click(screen.getByRole("button", { name: "Zurücksetzen" }));
 
-    expect(screen.getByText("Tippe auf eine Zeile, um sie abzuhaken.")).toBeInTheDocument();
+    expect(screen.getByText("Zum Abhaken eine Zeile antippen.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Zurücksetzen" })).not.toBeInTheDocument();
     expect(screen.getByRole("checkbox", { name: "Zwiebel würfeln." })).not.toBeChecked();
   });
