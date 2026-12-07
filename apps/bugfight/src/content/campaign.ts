@@ -4,6 +4,7 @@ import { waveOfChoices } from "./rounds.ts";
 import { NO_DAMAGE_BONUS } from "./tuning.ts";
 import { NO_UPGRADES, type UpgradeName } from "./upgrades.ts";
 import type { SceneName } from "./scenes.ts";
+import type { EnemyKindName } from "./enemies.ts";
 import { BOSS_WAVES, type BossChoice, type EnemyChoice, type Wave } from "./waves.ts";
 import type { PrimaryWeapon, SpecialWeapon } from "./weapons.ts";
 
@@ -69,6 +70,8 @@ export type CampaignLevel =
       amount: number;
       onlyPrimary: boolean;
       calm: boolean;
+      /** Optional. Enemies of these kinds do not hold the next wave: they stay and fight on with it. */
+      staying?: EnemyKindName[];
     }
   | { id: LevelId; kind: "hazard"; seconds: number }
   | { id: LevelId; kind: "boss"; boss: BossChoice }
@@ -123,6 +126,8 @@ export const CAMPAIGN: CampaignPart[] = [
           },
         ],
         waves: [["ants", "caterpillars"], ["fireants"]],
+        // The fire ants come when the flying ants are dead: the caterpillars stay (the user's wish).
+        staying: ["caterpillar"],
         amount: 0.7,
         onlyPrimary: false,
         calm: false,
@@ -261,6 +266,11 @@ export function wavesOfLevel(level: CampaignLevel): Wave[] {
     case "workshop":
       return [];
   }
+}
+
+/** The kinds of enemies of a level that do not hold its next wave (see `RoundState.staying`). */
+export function stayingIn(level: CampaignLevel): EnemyKindName[] {
+  return level.kind === "lesson" ? (level.staying ?? []) : [];
 }
 
 /** The steps of the lesson of a level, or null: a lesson has its steps, the workshop asks Seven to visit the shop. */

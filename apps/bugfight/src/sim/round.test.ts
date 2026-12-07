@@ -163,6 +163,35 @@ describe("the displays of a round", () => {
 });
 
 describe("the chains of the processionary caterpillars", () => {
+  test("enemies that stay do not hold the next wave: they fight on with it, and the last wave waits for all", () => {
+    const state = createState(
+      1,
+      { ...WAVES.ants, ...WAVES.caterpillars },
+      { next: [WAVES.fireants], staying: ["caterpillar"] },
+    );
+    state.player.immortal = true;
+    const caterpillars = state.enemies.filter((enemy) => enemy.kind === "caterpillar");
+    expect(caterpillars.length).toBeGreaterThan(0);
+    // The flying ants die: the fire ants come, and the caterpillars stay.
+    for (const enemy of state.enemies.filter((enemy) => enemy.kind === "ant")) {
+      hurt(state, enemy, 10_000, []);
+    }
+    state.enemies = state.enemies.filter((enemy) => enemy.kind !== "ant");
+    runUntil(state, () => state.round.number === 2, WAVE_BREAK_SECONDS + 0.5);
+    expect(state.enemies.filter((enemy) => enemy.kind === "caterpillar")).toHaveLength(
+      caterpillars.length,
+    );
+    expect(state.enemies.some((enemy) => enemy.kind === "fireant")).toBe(true);
+    expect(state.round.startCount).toBe(state.enemies.length);
+    // The last wave: the fire ants are dead, but the game waits for the caterpillars.
+    state.enemies = state.enemies.filter((enemy) => enemy.kind !== "fireant");
+    step(state, NO_INPUT);
+    expect(state.over).toBeNull();
+    killAll(state);
+    runUntil(state, () => state.over !== null);
+    expect(state.over).toBe("won");
+  });
+
   test("a new wave starts new chains", () => {
     const state = createState(1, WAVES.processionaries, { next: [WAVES.processionaries] });
     state.player.immortal = true;

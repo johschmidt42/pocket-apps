@@ -7,6 +7,7 @@ import {
   NEW_PROGRESS,
   CAMPAIGN_LEVELS,
   dropsIn,
+  stayingIn,
   nextLevel,
   onlyPrimaryIn,
   openLevels,
@@ -523,7 +524,12 @@ export function createGame(
     const [first = {}, ...next] = lesson === null ? patterned : [{}, ...patterned];
     const rules =
       mode === "campaign"
-        ? { toughness: 1, pollen: 1, drops: level !== null && dropsIn(level) ? 1 : 0 }
+        ? {
+            toughness: 1,
+            pollen: 1,
+            drops: level !== null && dropsIn(level) ? 1 : 0,
+            staying: level === null ? [] : stayingIn(level),
+          }
         : {
             toughness: FACTORS.toughness[round.settings.toughness],
             pollen: FACTORS.pollen[round.settings.pollen],

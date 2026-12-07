@@ -299,17 +299,22 @@ export function blastHits(state: GameState, events: SimEvent[]): void {
 
 /**
  * The last enemy of a wave is dead: the next wave of the round comes after a pause (see `nextWave()` in `round.ts`).
- * After the last wave, the game is won.
+ * Enemies of the kinds that stay (`round.staying`) do not hold the next wave. After the last wave, the game is won.
  */
 export function checkWon(state: GameState, events: SimEvent[]): void {
-  if (state.enemies.length > 0 || state.over !== null || state.round.breakTicks > 0) return;
+  const { round } = state;
+  const holding =
+    round.next.length > 0
+      ? state.enemies.filter((enemy) => !round.staying.includes(enemy.kind))
+      : state.enemies;
+  if (holding.length > 0 || state.over !== null || round.breakTicks > 0) return;
   // A lesson waits for its steps: its waves come after them.
   if (isLessonRunning(state)) return;
   // A shower of rain is won when the sun is out again after the rain.
   if (isShowerRunning(state)) return;
-  if (state.round.next.length > 0) {
-    state.round.breakTicks = ticksOf(WAVE_BREAK_SECONDS);
-    events.push({ type: "wave-done", number: state.round.number });
+  if (round.next.length > 0) {
+    round.breakTicks = ticksOf(WAVE_BREAK_SECONDS);
+    events.push({ type: "wave-done", number: round.number });
     return;
   }
   state.over = "won";

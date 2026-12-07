@@ -47,9 +47,10 @@ export function roundProgress(state: GameState): number {
 
 /**
  * The pause between two waves of a round: it counts down. At its end, the next wave comes: its enemies wait out of
- * the field, with new ids, and the attacks of the kinds start again from their first delay. The chains of the
- * processionary caterpillars of the old wave go. The pollen, the shots, the level and the spots of Seven stay. A game
- * that is over gets no next wave.
+ * the field, with new ids, and the attacks of the kinds start again from their first delay. The enemies of the old
+ * wave that stay (`round.staying`) fight on with the new ones. Without them, the chains of the processionary
+ * caterpillars of the old wave go. The pollen, the shots, the level and the spots of Seven stay. A game that is over
+ * gets no next wave.
  */
 export function nextWave(state: GameState): void {
   const { round } = state;
@@ -59,10 +60,11 @@ export function nextWave(state: GameState): void {
   const wave = round.next.shift();
   if (wave === undefined) return;
   state.wave = wave;
-  state.enemies = createEnemies(wave, state.nextId);
+  const coming = createEnemies(wave, state.nextId);
   // The chains of the processionary caterpillars belong to their wave: a new chain starts new.
-  state.chains = [];
-  state.nextId += state.enemies.length;
+  if (state.enemies.length === 0) state.chains = [];
+  state.enemies = [...state.enemies, ...coming];
+  state.nextId += coming.length;
   state.attacks = firstAttacks();
   round.startCount = state.enemies.length;
   round.number += 1;

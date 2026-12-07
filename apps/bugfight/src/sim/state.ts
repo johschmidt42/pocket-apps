@@ -13,6 +13,7 @@ import {
   type WeaponName,
 } from "../content/weapons.ts";
 import type { DropKind } from "../content/drops.ts";
+import type { EnemyKindName } from "../content/enemies.ts";
 import { NO_UPGRADES, type Upgrades } from "../content/upgrades.ts";
 import { FIRST_WAVE, type Wave } from "../content/waves.ts";
 import { createEnemies } from "./enemies.ts";
@@ -1277,6 +1278,11 @@ export type RoundState = {
   pollen: number;
   /** The chance of a drop is `drops` times as high. 0: no drops. */
   drops: number;
+  /**
+   * Enemies of these kinds do not hold the next wave: it comes when only they are left, and they stay in the field
+   * (the user's wish for the caterpillars in the Toolbox). The last wave waits for all enemies.
+   */
+  staying: EnemyKindName[];
   /** The ticks of the pause before the next wave. 0 while a wave runs. */
   breakTicks: number;
   /** True in a new try of the same game after a death ("Play again"): a boss enters fast. */
@@ -1297,6 +1303,7 @@ export type RoundRules = {
   toughness?: number;
   pollen?: number;
   drops?: number;
+  staying?: EnemyKindName[];
   again?: boolean;
 };
 
@@ -1369,6 +1376,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       toughness: rules.toughness ?? 1,
       pollen: rules.pollen ?? 1,
       drops: rules.drops ?? 1,
+      staying: rules.staying ?? [],
       again: rules.again ?? false,
       breakTicks: 0,
       startTick: 0,
