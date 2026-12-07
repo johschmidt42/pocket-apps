@@ -107,12 +107,13 @@ export function RecipeDetail({
 
       {/* The row is always there with the same height: a check must not move the page. */}
       {progress.total > 0 && (
-        <div className="-my-2 flex min-h-10 items-center justify-between gap-2 rounded-xl bg-muted/50 py-1 pr-1 pl-3 text-sm text-muted-foreground">
+        <div className="-my-2 flex h-10 items-center justify-between gap-2 rounded-xl bg-muted/50 py-1 pr-1 pl-3 text-sm text-muted-foreground">
           {progress.done === 0 ? (
-            <span>Tippe auf eine Zeile, um sie abzuhaken.</span>
+            // One line only: a second line would change the height. A long text ends in "…".
+            <span className="min-w-0 truncate">Zum Abhaken eine Zeile antippen.</span>
           ) : (
             <>
-              <span className="tabular-nums">
+              <span className="min-w-0 truncate tabular-nums">
                 {progress.done} von {progress.total} abgehakt
               </span>
               <Button variant="ghost" size="sm" onClick={checks.clear}>
