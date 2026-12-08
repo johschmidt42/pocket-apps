@@ -2,7 +2,8 @@ import { ChevronRight } from "lucide-react";
 import { formatDay } from "./dates.ts";
 import type { Result } from "./schema.ts";
 import { DivisionBadge } from "./division-badge.tsx";
-import { formatKg, formatScore } from "./score.ts";
+import { formatLoads } from "./loads.ts";
+import { formatScore } from "./score.ts";
 import type { Workout } from "./workouts.ts";
 
 export type HistoryListProps = {
@@ -41,7 +42,7 @@ export function HistoryList({ results, workouts, onOpen }: HistoryListProps) {
                 <span className="font-medium">{name}</span>
                 <span className="text-sm text-muted-foreground">
                   {formatDay(result.date)}
-                  {result.loadKg !== null && ` · mit ${formatKg(result.loadKg)}`}
+                  {result.loads.length > 0 && ` · ${formatLoads(result.loads)}`}
                 </span>
                 {result.notes !== "" && (
                   <span className="truncate text-sm text-muted-foreground">{result.notes}</span>

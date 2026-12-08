@@ -68,7 +68,7 @@ function result(id: string, workoutId: string, date: string): Result {
     date,
     division: "rx",
     score: { kind: "reps", reps: 1 },
-    loadKg: null,
+    loads: [],
     notes: "",
   };
 }

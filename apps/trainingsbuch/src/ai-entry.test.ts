@@ -51,7 +51,7 @@ function draft(patch: Partial<AiDraft> = {}): AiDraft {
     date: TODAY,
     division: "rx",
     score: { ...NO_SCORE, seconds: 402 },
-    loadKg: null,
+    loads: [],
     notes: " Pull-ups in 3 Sätzen ",
     ...patch,
   };
@@ -169,7 +169,7 @@ describe("check of a draft", () => {
           date: TODAY,
           division: "rx",
           score: { kind: "time", seconds: 402 },
-          loadKg: null,
+          loads: [],
           notes: "Pull-ups in 3 Sätzen",
         },
       },
@@ -375,7 +375,20 @@ describe("check of a draft", () => {
     );
     expect(problem({ date: "2026-02-30" })).toContain("is not a day");
     expect(problem({ date: "2026-11-19" })).toBe("The day 2026-11-19 is in the future.");
-    expect(problem({ loadKg: 0 })).toBe("loadKg must be more than 0, or null.");
+    expect(problem({ loads: [{ exercise: "thruster", kg: 0 }] })).toBe(
+      "Each kg in loads must be more than 0.",
+    );
+    expect(problem({ loads: [{ exercise: "wall-ball", kg: 9 }] })).toBe(
+      "wall-ball is not an exercise of Fran. Use one of these: thruster, pull-up. Or use null for the whole workout.",
+    );
+  });
+
+  it("keeps the weights with their exercises", () => {
+    const loads = [
+      { exercise: "thruster" as const, kg: 43 },
+      { exercise: null, kg: 9 },
+    ];
+    expect(check({ loads })).toMatchObject({ entry: { result: { loads } } });
   });
 
   it("needs Rx or Scaled for a built-in workout with a weight", () => {
@@ -437,9 +450,11 @@ describe("check of a draft", () => {
     expect(score("", { reps: 150 }, reps)).toMatchObject({
       entry: { result: { score: { kind: "reps", reps: 150 } } },
     });
-    expect(check({ score: { ...NO_SCORE, kg: 100 }, loadKg: 100 }, load)).toMatchObject({
+    expect(
+      check({ score: { ...NO_SCORE, kg: 100 }, loads: [{ exercise: null, kg: 100 }] }, load),
+    ).toMatchObject({
       // A weight as the score needs no extra weight.
-      entry: { result: { score: { kind: "load", kg: 100 }, loadKg: null } },
+      entry: { result: { score: { kind: "load", kg: 100 }, loads: [] } },
     });
     expect(score("", { kg: null }, load)).toMatchObject({
       problem: expect.stringContaining("heaviest load") as unknown,

@@ -21,7 +21,7 @@ function result(id: string, score: Score, extra: Partial<Result> = {}): Result {
     date: "2026-11-01",
     division: "rx",
     score,
-    loadKg: null,
+    loads: [],
     notes: "",
     ...extra,
   };

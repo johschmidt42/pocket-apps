@@ -85,6 +85,9 @@ test.describe("trainingsbuch in Chrome and Edge", () => {
     await dialog.getByLabel("Datum").fill("2026-11-17");
     await dialog.getByLabel("Minuten").fill("4");
     await dialog.getByLabel("Sekunden").fill("5");
+    // Fran has one exercise with a weight: the row of weights has the thruster.
+    await expect(dialog.getByLabel("Übung")).toHaveValue("thruster");
+    await dialog.getByLabel("Gewicht in kg").fill("43");
     await dialog.getByLabel("Notizen (optional)").fill("Unbroken");
     await dialog.getByRole("button", { name: "Speichern" }).click();
 
@@ -94,9 +97,16 @@ test.describe("trainingsbuch in Chrome and Edge", () => {
     await expect(page.getByRole("status")).toHaveText("Gespeichert");
     const saved = JSON.parse(
       (await readDataFile(page, "trainingsbuch/trainingsbuch.json")) ?? "",
-    ) as { data: { results: { workoutId: string; date: string; score: unknown }[] } };
+    ) as {
+      data: { results: { workoutId: string; date: string; score: unknown; loads: unknown }[] };
+    };
     expect(saved.data.results).toMatchObject([
-      { workoutId: "fran", date: "2026-11-17", score: { kind: "time", seconds: 245 } },
+      {
+        workoutId: "fran",
+        date: "2026-11-17",
+        score: { kind: "time", seconds: 245 },
+        loads: [{ exercise: "thruster", kg: 43 }],
+      },
     ]);
 
     // A reload shows the open workout again. The back button of the browser shows the list.
@@ -160,7 +170,7 @@ test.describe("trainingsbuch in Chrome and Edge", () => {
         date: today,
         division: "rx",
         score: { seconds: 402, capped: false, rounds: null, reps: null, kg: null },
-        loadKg: null,
+        loads: [],
         notes: "Pull-ups in 3 Sätzen",
       },
     };
