@@ -142,6 +142,11 @@ const ENGLISH = {
   soundOnOff: "Sound (key M)",
   volumeMusic: "Music",
   volumeEffects: "Sounds",
+  campaignFlow: "Campaign",
+  campaignFlowNames: { levels: "Level by level", journey: "One flight" } satisfies Record<
+    "levels" | "journey",
+    string
+  >,
   volumeLevels: {
     "0": "Off",
     "25": "25 %",
@@ -1018,6 +1023,8 @@ const GERMAN: Texts = {
   soundOnOff: "Ton (Taste M)",
   volumeMusic: "Musik",
   volumeEffects: "Klänge",
+  campaignFlow: "Kampagne",
+  campaignFlowNames: { levels: "Level für Level", journey: "Durchgehend" },
   volumeLevels: { "0": "Aus", "25": "25 %", "50": "50 %", "75": "75 %", "100": "100 %" },
   soundPlay: "Abspielen",
   soundFiveTimes: "5×",

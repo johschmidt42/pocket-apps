@@ -1,6 +1,6 @@
 import { DEFAULT_SEVEN_COLOR, type SevenColor } from "../content/seven-colors.ts";
 import { DROPS } from "../content/drops.ts";
-import type { CampaignProgress, SavedSetup } from "../schema.ts";
+import type { CampaignFlow, CampaignProgress, SavedSetup } from "../schema.ts";
 import {
   bonusOf,
   CAMPAIGN_WEAPONS,
@@ -273,6 +273,11 @@ export type Game = {
   setPrimary: (primary: PrimaryWeapon) => void;
   /** Chooses the color of Seven. Only in the settings. */
   setSevenColor: (color: SevenColor) => void;
+  /**
+   * Sets the flow of the campaign (a setting of the save game): "journey" makes a part of the campaign one flight.
+   * The address option `?flow=journey` makes it a journey too.
+   */
+  setFlow: (flow: CampaignFlow) => void;
   /** Chooses the special weapon. Only on the setup screen. */
   setSpecial: (special: SpecialWeapon) => void;
   /** Chooses the fire power at the start of a game of the free play. Only on the setup screen. */
@@ -333,8 +338,9 @@ export type GameOptions = {
   /** The pollen of Seven in the campaign at the start, for tests of the workshop. */
   pollen?: number;
   /**
-   * The journey (`?flow=journey`, a test of the user's idea of 2026-12-07): a part of the campaign is one flight. A won
-   * level is a checkpoint: the next level starts at once, with no screen and no map, and the picture goes on.
+   * The journey (`?flow=journey`; the user's idea of 2026-12-07, a setting since 52.0: `setFlow`): a part of the
+   * campaign is one flight. A won level is a checkpoint: the next level starts at once, with no screen and no map,
+   * and the picture goes on.
    */
   journey?: boolean;
   /** The scene at the start. */
@@ -587,6 +593,8 @@ export function createGame(
   let emptyPresses = 0;
   /** The journey: the pollen that Seven collected and that the enemies dropped in its levels before this one. */
   let journey = { pollen: 0, dropped: 0 };
+  /** The flow of the campaign from the settings. */
+  let flow: CampaignFlow = "levels";
   /** The checkpoints of the journey so far, and the real time that the sign of the last one still shows. */
   let checkpoint = 0;
   let checkpointSeconds = 0;
@@ -698,9 +706,11 @@ export function createGame(
     victoryIn = null;
     wonEnd = null;
   };
+  /** True when a part of the campaign is one flight: by the setting or by the address. */
+  const journeyOn = () => flow === "journey" || options.journey === true;
   /** The level after this one in a journey through its part, or null: then a won level ends as before. */
   const journeyNext = (): CampaignLevel | null => {
-    if (options.journey !== true || mode !== "campaign" || level === null) return null;
+    if (!journeyOn() || mode !== "campaign" || level === null) return null;
     const { id } = level;
     const index = CAMPAIGN_LEVELS.findIndex((entry) => entry.level.id === id);
     const next = CAMPAIGN_LEVELS[index + 1];
@@ -748,7 +758,7 @@ export function createGame(
       pollen: journey.pollen + state.score,
       dropped: journey.dropped + state.dropped,
       bonus: bonusOf(state.score, hurt),
-      part: options.journey === true && journeyNext() === null ? partOf(level).id : null,
+      part: journeyOn() && journeyNext() === null ? partOf(level).id : null,
     };
     winLevel(level, state.score, hurt);
   };
@@ -1043,6 +1053,9 @@ export function createGame(
       firePower = level;
       state.player.level = startLevel();
       publish();
+    },
+    setFlow(next) {
+      flow = next;
     },
     setSevenColor(next) {
       if (screen !== "settings" || next === sevenColor) return;

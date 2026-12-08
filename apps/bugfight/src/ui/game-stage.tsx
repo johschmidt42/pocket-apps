@@ -5,7 +5,7 @@ import { cn } from "@pocket-apps/ui/lib/utils";
 import { useEffect, useRef, useState } from "react";
 import { createGame, readOptions, type Game } from "../game/game.ts";
 import { recordsAfter, sameSetup, setupOf } from "../game/saved.ts";
-import { useDataFile, type SoundVolume } from "../schema.ts";
+import { useDataFile, type CampaignFlow, type SoundVolume } from "../schema.ts";
 import type { ViewFactory } from "../render/view.ts";
 import type { SoundPlayer } from "../audio/player.ts";
 import {
@@ -67,6 +67,17 @@ export function GameStage({
     if (hasFolder) update((current) => ({ ...current, sound: next }));
     else setTabVolume(next);
   }
+  // The flow of the campaign, as the volume: in the save game, or only in this tab without a data folder.
+  const [tabFlow, setTabFlow] = useState<CampaignFlow | null>(null);
+  const flow = hasFolder ? data.flow : (tabFlow ?? data.flow);
+  function changeFlow(next: CampaignFlow): void {
+    if (hasFolder) update((current) => ({ ...current, flow: next }));
+    else setTabFlow(next);
+  }
+  // The flow goes to the game: the game is an external system.
+  useEffect(() => {
+    game?.setFlow(flow);
+  }, [game, flow]);
   // The volume goes to the player: the player is an external system.
   useEffect(() => {
     soundPlayer.setVolume(volume);
@@ -179,6 +190,8 @@ export function GameStage({
                 onSoundSettings={setSoundSettings}
                 volume={volume}
                 onVolume={changeVolume}
+                flow={flow}
+                onFlow={changeFlow}
                 onToggleMute={() => {
                   changeVolume({ ...volume, muted: !volume.muted });
                 }}

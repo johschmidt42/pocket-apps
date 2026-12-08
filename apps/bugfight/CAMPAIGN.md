@@ -165,11 +165,14 @@ Rules and numbers:
   - In the journey (`?flow=journey`), the next level keeps the form of the level before: the journey is a test of the tutorial only.
 - **Still open:** the second hazard level, the two workshops (new upgrades, for example a second step of the strength), the mentor, and more new things in the forms.
 
-## The journey (a test, 2026-12-07)
+## The journey (a test since 2026-12-07, a setting since 52.0)
 
 The user's idea: the tutorial is one flight, not a list of levels that the player starts on the map. The levels are only
-checkpoints. It is a test behind the address option `?flow=journey` (the normal flow stays as it is until the user
-decides):
+checkpoints. First it was a test behind the address option `?flow=journey`. Since 52.0 it is a setting (the user's
+wish, 2026-12-08): "Campaign" in the settings, "Level by level" (the default) or "One flight" ("Level für Level",
+"Durchgehend"). The save game keeps it (`flow` in the data file, schema version 7). Without a data folder, it lasts
+only in the tab. The address option still makes a journey, for tests. It works in each part: the tutorial and
+chapter 1:
 
 - **A checkpoint:** a won level saves the progress as before, and the next level of the part starts at once: no screen,
   no map, no slow motion, no fanfare. The picture goes on, and Seven keeps his place and his spots; his weapons are

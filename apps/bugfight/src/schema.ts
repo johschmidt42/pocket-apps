@@ -16,6 +16,8 @@ import { toV3 } from "./migrations/to-v3.ts";
 import { toV4 } from "./migrations/to-v4.ts";
 import { toV5 } from "./migrations/to-v5.ts";
 import { toV6 } from "./migrations/to-v6.ts";
+import { toV7 } from "./migrations/to-v7.ts";
+import { CAMPAIGN_FLOWS } from "./content/campaign.ts";
 
 /**
  * The data file of Bugfight (`bugfight/bugfight.json` in the data folder).
@@ -26,6 +28,7 @@ import { toV6 } from "./migrations/to-v6.ts";
  *   `content/campaign.ts`), and the pollen that Seven has. An unknown id does no harm: the game asks only for the ids
  *   of its levels, and the steps of the upgrades of the workshop that the player bought (`content/upgrades.ts`).
  * - `sound`: the volume of the music and of the sounds, from 0 to 1, and if the game is muted (the key M).
+ * - `flow`: the flow of the campaign, a setting (`CAMPAIGN_FLOWS` in `content/campaign.ts`).
  */
 const setupSchema = z.object({
   round: roundSchema,
@@ -53,6 +56,7 @@ const bugfightSchema = z.object({
   records: recordsSchema,
   campaign: campaignSchema,
   sound: soundSchema,
+  flow: z.enum(CAMPAIGN_FLOWS),
 });
 
 export type BugfightData = z.infer<typeof bugfightSchema>;
@@ -60,6 +64,7 @@ export type SavedSetup = z.infer<typeof setupSchema>;
 export type Records = z.infer<typeof recordsSchema>;
 export type CampaignProgress = z.infer<typeof campaignSchema>;
 export type SoundVolume = z.infer<typeof soundSchema>;
+export type CampaignFlow = BugfightData["flow"];
 
 export const schema = defineDataSchema<BugfightData>({
   app: "bugfight",
@@ -76,9 +81,10 @@ export const schema = defineDataSchema<BugfightData>({
     records: { games: 0, wins: 0, bestPollen: 0 },
     campaign: { cleared: [], pollen: 0, upgrades: NO_UPGRADES },
     sound: { music: 1, effects: 1, muted: false },
+    flow: "levels",
   }),
   // Append new migrations at the end. Never change old ones.
-  migrations: [toV2, toV3, toV4, toV5, toV6],
+  migrations: [toV2, toV3, toV4, toV5, toV6, toV7],
 });
 
 /**

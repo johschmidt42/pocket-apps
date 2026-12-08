@@ -13,6 +13,13 @@ import type { PrimaryWeapon, SpecialWeapon } from "./weapons.ts";
  * plays the levels in their order. Today the campaign has the tutorial in the garden and chapter 1 in the ant nest.
  */
 
+/**
+ * The flows of the campaign, a setting (the user's wish, 2026-12-08). "levels": the player starts each level on the
+ * map. "journey": a part of the campaign is one flight, and its levels are only checkpoints (CAMPAIGN.md "The
+ * journey").
+ */
+export const CAMPAIGN_FLOWS = ["levels", "journey"] as const;
+
 /** The ids of the levels. A new level gets a new id: the data file keeps the ids of the levels that the player won. */
 export const LEVEL_IDS = [
   "first-wings",

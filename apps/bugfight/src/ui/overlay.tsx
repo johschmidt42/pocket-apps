@@ -27,7 +27,7 @@ import type { SoundPlayer } from "../audio/player.ts";
 import type { SoundSettings } from "../audio/game-sounds.ts";
 import { TitleScreen } from "./title-screen.tsx";
 import { useUiSound } from "./ui-sound.ts";
-import type { SoundVolume } from "../schema.ts";
+import type { CampaignFlow, SoundVolume } from "../schema.ts";
 
 /** The screens of a game: they show the displays and the score. */
 const IN_GAME: readonly Screen[] = ["playing", "paused", "won", "lost"];
@@ -45,6 +45,8 @@ export function Overlay({
   onSoundSettings,
   volume,
   onVolume,
+  flow,
+  onFlow,
   onToggleMute,
 }: {
   game: Game;
@@ -61,6 +63,9 @@ export function Overlay({
   /** The volume of the music and of the sounds, from the save game, and its change. */
   volume: SoundVolume;
   onVolume: (volume: SoundVolume) => void;
+  /** The flow of the campaign, from the save game, and its change. */
+  flow: CampaignFlow;
+  onFlow: (flow: CampaignFlow) => void;
   /** The key M turns the sound off and on again. */
   onToggleMute: () => void;
 }) {
@@ -188,6 +193,8 @@ export function Overlay({
           saveGame={saveGame}
           volume={volume}
           onVolume={onVolume}
+          flow={flow}
+          onFlow={onFlow}
         />
       )}
       {info.screen === "figures" && (

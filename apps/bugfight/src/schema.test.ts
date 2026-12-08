@@ -4,8 +4,8 @@ import { DEFAULT_ROUND } from "./content/rounds.ts";
 import { schema } from "./schema.ts";
 
 describe("the data file of Bugfight", () => {
-  it("is at schema version 6: the setting of the drops and the fire power of the free play", () => {
-    expect(currentVersion(schema)).toBe(6);
+  it("is at schema version 7: the flow of the campaign is a setting", () => {
+    expect(currentVersion(schema)).toBe(7);
   });
 
   it("starts with the default setup and no records", () => {
@@ -13,6 +13,7 @@ describe("the data file of Bugfight", () => {
     expect(schema.validate.parse(initial)).toEqual(initial);
     expect(initial.setup.round).toEqual(DEFAULT_ROUND);
     expect(initial.records).toEqual({ games: 0, wins: 0, bestPollen: 0 });
+    expect(initial.flow).toBe("levels");
     expect(initial.campaign).toEqual({
       cleared: [],
       pollen: 0,

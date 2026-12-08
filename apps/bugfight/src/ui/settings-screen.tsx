@@ -10,7 +10,8 @@ import { MenuScreen } from "./menu-screen.tsx";
 import { SEVEN_COLOR_ICONS } from "./seven-color-icons.tsx";
 import { useTexts } from "./texts.ts";
 import { useUiSound } from "./ui-sound.ts";
-import type { SoundVolume } from "../schema.ts";
+import type { CampaignFlow, SoundVolume } from "../schema.ts";
+import { CAMPAIGN_FLOWS } from "../content/campaign.ts";
 
 /** The save game as the settings show it. */
 export type SaveGame = {
@@ -32,8 +33,8 @@ function levelOf(value: number): (typeof LEVELS)[number] {
 }
 
 /**
- * The settings, after "Settings" on the title: the language, the color of Seven, and the ways to the gallery of the
- * figures and to the sound lab.
+ * The settings, after "Settings" on the title: the language, the color of Seven, the flow of the campaign, the sound,
+ * and the ways to the gallery of the figures and to the sound lab.
  */
 export function SettingsScreen({
   language,
@@ -46,6 +47,8 @@ export function SettingsScreen({
   saveGame,
   volume,
   onVolume,
+  flow,
+  onFlow,
 }: {
   language: Language;
   onLanguage: (language: Language) => void;
@@ -59,6 +62,9 @@ export function SettingsScreen({
   /** The volume of the music and of the sounds, and if the game is muted. */
   volume: SoundVolume;
   onVolume: (volume: SoundVolume) => void;
+  /** The flow of the campaign: level by level, or one flight through each part. */
+  flow: CampaignFlow;
+  onFlow: (flow: CampaignFlow) => void;
 }) {
   const play = useUiSound();
   const texts = useTexts();
@@ -73,6 +79,14 @@ export function SettingsScreen({
         columns={3}
         value={sevenColor}
         onChange={onSevenColor}
+      />
+      <MenuChoice
+        label={texts.campaignFlow}
+        choices={CAMPAIGN_FLOWS}
+        names={texts.campaignFlowNames}
+        columns={2}
+        value={flow}
+        onChange={onFlow}
       />
       <MenuChoice
         label={texts.soundOnOff}

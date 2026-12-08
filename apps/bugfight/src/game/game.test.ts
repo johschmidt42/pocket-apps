@@ -966,6 +966,39 @@ describe("the campaign", () => {
     expect(state().player.immortal).toBe(true);
   }, 60000);
 
+  it("makes the journey a setting: with the flow of one flight, a won level is a checkpoint; level by level, it ends", async () => {
+    const progress = { cleared: ["first-wings", "toolbox"], pollen: 30, upgrades: NO_UPGRADES };
+    const flight = setup({}, progress);
+    flight.game.setFlow("journey");
+    flight.game.openCampaign();
+    flight.game.start();
+    flight.game.setImmortal(true);
+    flight.game.setTimeFactor(40);
+    await vi.waitFor(
+      () => {
+        expect(flight.game.info().level?.id).toBe("workshop");
+      },
+      { timeout: 15000 },
+    );
+    expect(flight.game.info().screen).toBe("playing");
+    expect(flight.game.info().hud.checkpoint).toBe(1);
+    // The setting back to level by level: the next won level ends with its screen.
+    const levels = setup({}, progress);
+    levels.game.setFlow("journey");
+    levels.game.setFlow("levels");
+    levels.game.openCampaign();
+    levels.game.start();
+    levels.game.setImmortal(true);
+    levels.game.setTimeFactor(40);
+    await vi.waitFor(
+      () => {
+        expect(levels.game.info().screen).toBe("won");
+      },
+      { timeout: 15000 },
+    );
+    expect(levels.game.info().level?.id).toBe("rain");
+  }, 60000);
+
   it("shows no bar of the way to the goal in a boss fight, also while the boss comes in", async () => {
     const { game, state } = setup(
       {},
