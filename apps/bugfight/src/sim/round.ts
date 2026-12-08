@@ -44,8 +44,9 @@ export function roundProgress(state: GameState): number {
   // A cave-in counts its time too.
   if (caveinHazard(state.wave) !== null) return (number - 1 + caveinPart(state)) / count;
   if (breakTicks > 0) return number / count;
-  const dead =
-    startCount === 0 ? 0 : Math.min(Math.max(1 - state.enemies.length / startCount, 0), 1);
+  // The big clods of a crumbling roof come and go: they do not count.
+  const living = state.enemies.filter((enemy) => enemy.kind !== "clod").length;
+  const dead = startCount === 0 ? 0 : Math.min(Math.max(1 - living / startCount, 0), 1);
   return (number - 1 + dead) / count;
 }
 

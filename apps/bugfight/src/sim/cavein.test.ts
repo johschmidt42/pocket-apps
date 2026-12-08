@@ -510,6 +510,17 @@ describe("the crumbling roof", () => {
     expect(state.enemies).toHaveLength(0);
   });
 
+  test("a big clod does not move the way to the goal back: only the ants count", () => {
+    const state = roofGame();
+    runUntil(state, () => clodsOf(state).length > 0, 20);
+    const ants = state.enemies.filter((enemy) => enemy.kind === "ant");
+    state.enemies = [...ants.slice(10), ...clodsOf(state)];
+    const progress = roundProgress(state);
+    expect(progress).toBeCloseTo(10 / 40, 5);
+    state.enemies.push({ ...clodsOf(state)[0]!, id: 999 });
+    expect(roundProgress(state)).toBe(progress);
+  });
+
   test("in a boss fight, it crumbles only in the last phase of the boss", () => {
     const state = createState(1, { ...BOSS_WAVES.antqueen, cavein: ROOF.boss });
     state.player.immortal = true;

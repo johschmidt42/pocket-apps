@@ -30,10 +30,10 @@ export function addClods(): void {
 }
 
 /** The cave-in of the hazard level, with its time. */
-type Hazard = Extract<CaveinGroup, { kind: "hazard" }>;
+type HazardCavein = Extract<CaveinGroup, { kind: "hazard" }>;
 
 /** The cave-in of the hazard level in a wave, or `null` (also with a crumbling roof). */
-export function caveinHazard(wave: Wave): Hazard | null {
+export function caveinHazard(wave: Wave): HazardCavein | null {
   return wave.cavein?.kind === "hazard" ? wave.cavein : null;
 }
 
@@ -94,7 +94,7 @@ export function rumbleOf(state: GameState): number {
 }
 
 /** The chance that a new fall of a kind comes in this tick: one each `every` on average, more in the second half. */
-function fallChance(state: GameState, group: Hazard, every: FallGap): number {
+function fallChance(state: GameState, group: HazardCavein, every: FallGap): number {
   const seconds = caveinSeconds(state);
   const falling = group.seconds - CAVEIN.calmSeconds;
   const part = Math.min(Math.max((seconds - CAVEIN.calmSeconds) / falling, 0), 1);
@@ -197,7 +197,7 @@ function newClod(state: GameState, rich = random(state) < CLOD.richPart): Enemy 
  * The row of crumbs of the collapse at the end of the cave-in: one row each `rowSeconds`, from the top edge down to
  * `to`, across the whole field, with a gap. Returns the falls of the row in this tick, or none. Its start is an event.
  */
-function collapseRow(state: GameState, group: Hazard, events: SimEvent[]): Fall[] {
+function collapseRow(state: GameState, group: HazardCavein, events: SimEvent[]): Fall[] {
   const { seconds: collapseSeconds, rowSeconds, from, to, spacing, radius } = CAVEIN.collapse;
   const start = group.seconds - collapseSeconds;
   const ticksIn = state.tick - state.round.startTick - ticksOf(start);
@@ -545,7 +545,9 @@ function roofFalls(state: GameState, group: Roof, events: SimEvent[]): void {
   if (state.over !== null || !crumbles(state, group) || caveinSeconds(state) < ROOF.calmSeconds) {
     return;
   }
-  if (random(state) < TICK_SECONDS / group.crumbEvery) state.falls.push(newCrumb(state));
+  if (group.crumbEvery !== null && random(state) < TICK_SECONDS / group.crumbEvery) {
+    state.falls.push(newCrumb(state));
+  }
   if (random(state) < TICK_SECONDS / group.clodEvery) dropClod(state, events);
 }
 
@@ -554,7 +556,7 @@ function roofFalls(state: GameState, group: Roof, events: SimEvent[]): void {
  * more. Patterns come between them: while one comes, nothing else falls. In the last seconds, only the rows of the
  * collapse come.
  */
-function hazardFalls(state: GameState, group: Hazard, events: SimEvent[]): void {
+function hazardFalls(state: GameState, group: HazardCavein, events: SimEvent[]): void {
   if (!isCollapsing(state) || state.over !== null) return;
   if (caveinSeconds(state) < CAVEIN.calmSeconds) return;
   state.falls.push(...collapseRow(state, group, events));
