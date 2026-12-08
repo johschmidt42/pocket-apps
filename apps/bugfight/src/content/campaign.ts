@@ -207,7 +207,8 @@ export const CAMPAIGN: CampaignPart[] = [
         onlyPrimary: false,
       },
       // The hazard level: the roof of the tunnels caves in (the user agreed to the idea, 2026-12-07).
-      { id: "cave-in", kind: "hazard", hazard: "cavein", seconds: 38, form: "tunnels" },
+      // (38 seconds were very short for the user, 2026-12-08.)
+      { id: "cave-in", kind: "hazard", hazard: "cavein", seconds: 62, form: "tunnels" },
       // Later: the first workshop of the chapter.
       // The storerooms: first the columns of the army ants alone, then the kinds of ants together.
       {

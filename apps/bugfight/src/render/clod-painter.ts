@@ -6,17 +6,51 @@ import { context2d } from "./paint-canvas.ts";
  * flat faces that break off at edges, light at its top left (the light of the scene) and dark at its bottom right,
  * cracks with a light rim, pebbles, fibres of roots, grains, and loose crumbs at its edge. The crumbs that fall use
  * small ones (`paintClodCanvas` with several seeds), the big clod a bigger one (`render/pictures.ts`). (The first clods
- * were smooth round balls with dots: the user found them not good.)
+ * were smooth round balls with dots: the user found them not good.) There are several kinds of earth (`EARTHS`): all
+ * clods of one kind looked the same to the user.
  */
 
 type Point = { x: number; y: number };
 
-/** The colors of the loam, from the lit face to the face in shade. */
-const LIT = "#b08a62";
-const MIDDLE = "#7a583c";
-const SHADE = "#3e2a1a";
+/**
+ * A kind of earth: its colors from the lit face to the face in shade, its pebbles, its fibres of roots, and veins of
+ * pollen (gold) in a rich clod.
+ */
+export type Earth = {
+  lit: string;
+  middle: string;
+  shade: string;
+  pebbles: number;
+  fibres: number;
+  gold: boolean;
+};
+
 const CRACK = "#22150c";
 const PEBBLE = "#8f897e";
+
+/** The kinds of earth: loam, red clay, dark humus, pale sand, gray stone, and loam with veins of pollen. */
+export const EARTHS = {
+  loam: { lit: "#b08a62", middle: "#7a583c", shade: "#3e2a1a", pebbles: 3, fibres: 2, gold: false },
+  clay: { lit: "#c4805a", middle: "#8c4c30", shade: "#44210f", pebbles: 1, fibres: 1, gold: false },
+  humus: {
+    lit: "#7e6852",
+    middle: "#4c3a2a",
+    shade: "#211710",
+    pebbles: 1,
+    fibres: 4,
+    gold: false,
+  },
+  sand: { lit: "#d8bf92", middle: "#a68a64", shade: "#5c4832", pebbles: 2, fibres: 0, gold: false },
+  stone: {
+    lit: "#b0aaa0",
+    middle: "#74706a",
+    shade: "#33312d",
+    pebbles: 6,
+    fibres: 0,
+    gold: false,
+  },
+  rich: { lit: "#b08a62", middle: "#7a583c", shade: "#3e2a1a", pebbles: 1, fibres: 1, gold: true },
+} satisfies Record<string, Earth>;
 
 /** The outline of the chunk: `corners` points around the middle, each at its own distance, a little rounded. */
 function outline(random: () => number, middle: number, radius: number, corners: number): Point[] {
@@ -45,10 +79,62 @@ function trace(context: CanvasRenderingContext2D, points: Point[]): void {
 }
 
 /**
+ * Veins of pollen in a rich clod: bright golden lines through the loam, with glowing grains on them. The player sees
+ * from afar that this clod is worth a shot.
+ */
+function paintGold(
+  context: CanvasRenderingContext2D,
+  random: () => number,
+  points: Point[],
+  size: number,
+): void {
+  const middle = size / 2;
+  for (let vein = 0; vein < 3; vein++) {
+    const start = points[Math.floor(random() * points.length)] ?? { x: middle, y: middle };
+    const end = points[Math.floor(random() * points.length)] ?? { x: middle, y: middle };
+    const bend = {
+      x: middle + (random() - 0.5) * size * 0.3,
+      y: middle + (random() - 0.5) * size * 0.3,
+    };
+    for (const [color, width] of [
+      ["rgba(255, 200, 60, 0.35)", size * 0.05],
+      ["#ffd84a", size * 0.018],
+    ] as const) {
+      context.strokeStyle = color;
+      context.lineWidth = width;
+      context.lineCap = "round";
+      context.beginPath();
+      context.moveTo(start.x, start.y);
+      context.quadraticCurveTo(bend.x, bend.y, end.x, end.y);
+      context.stroke();
+    }
+    // Grains of pollen on the vein: round, bright at their top left.
+    for (let grain = 0; grain < 4; grain++) {
+      const along = random();
+      const x = (1 - along) ** 2 * start.x + 2 * (1 - along) * along * bend.x + along ** 2 * end.x;
+      const y = (1 - along) ** 2 * start.y + 2 * (1 - along) * along * bend.y + along ** 2 * end.y;
+      const r = size * (0.022 + random() * 0.018);
+      const shine = context.createRadialGradient(x - r * 0.4, y - r * 0.4, 0, x, y, r);
+      shine.addColorStop(0, "#fff6c0");
+      shine.addColorStop(0.5, "#ffd23a");
+      shine.addColorStop(1, "#c8860a");
+      context.fillStyle = shine;
+      context.beginPath();
+      context.arc(x, y, r, 0, Math.PI * 2);
+      context.fill();
+    }
+  }
+}
+
+/**
  * Paints a clod on a square canvas of `size` pixels. `seed` gives each clod its own shape. The clod fills most of the
  * canvas; the loose crumbs lie in the rest.
  */
-export function paintClodCanvas(seed: number, size: number): HTMLCanvasElement {
+export function paintClodCanvas(
+  seed: number,
+  size: number,
+  earth: Earth = EARTHS.loam,
+): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
@@ -69,7 +155,7 @@ export function paintClodCanvas(seed: number, size: number): HTMLCanvasElement {
     context.beginPath();
     context.arc(x + bit * 0.4, y + bit * 0.5, bit, 0, Math.PI * 2);
     context.fill();
-    context.fillStyle = random() < 0.5 ? MIDDLE : LIT;
+    context.fillStyle = random() < 0.5 ? earth.middle : earth.lit;
     context.beginPath();
     context.arc(x, y, bit, 0, Math.PI * 2);
     context.fill();
@@ -82,9 +168,9 @@ export function paintClodCanvas(seed: number, size: number): HTMLCanvasElement {
     middle + radius,
     middle + radius,
   );
-  body.addColorStop(0, LIT);
-  body.addColorStop(0.45, MIDDLE);
-  body.addColorStop(1, SHADE);
+  body.addColorStop(0, earth.lit);
+  body.addColorStop(0.45, earth.middle);
+  body.addColorStop(1, earth.shade);
   context.fillStyle = body;
   trace(context, points);
   context.fill();
@@ -144,7 +230,7 @@ export function paintClodCanvas(seed: number, size: number): HTMLCanvasElement {
     }
   }
   // Pebbles in the loam: gray, light at their top left, with a dark edge at their bottom right.
-  for (let pebble = 0; pebble < 2 + Math.floor(random() * 3); pebble++) {
+  for (let pebble = 0; pebble < earth.pebbles + Math.floor(random() * 2); pebble++) {
     const x = middle + (random() * 2 - 1) * radius * 0.6;
     const y = middle + (random() * 2 - 1) * radius * 0.6;
     const r = size * (0.025 + random() * 0.03);
@@ -160,12 +246,13 @@ export function paintClodCanvas(seed: number, size: number): HTMLCanvasElement {
     context.ellipse(x, y, r, r * 0.8, random(), 0, Math.PI * 2);
     context.fill();
   }
+  if (earth.gold) paintGold(context, random, points, size);
   context.restore();
 
   // Fibres of roots that stick out of the clod.
   context.strokeStyle = "#2e1c10";
   context.lineCap = "round";
-  for (let fibre = 0; fibre < 2; fibre++) {
+  for (let fibre = 0; fibre < earth.fibres; fibre++) {
     const from = points[Math.floor(random() * points.length)] ?? { x: middle, y: middle };
     const angle = Math.atan2(from.y - middle, from.x - middle) + (random() - 0.5) * 0.8;
     context.lineWidth = size * 0.012;

@@ -9,7 +9,7 @@ import { woodant } from "../models/woodant.ts";
 import { armyant } from "../models/armyant.ts";
 import { kamikaze } from "../models/kamikaze.ts";
 import { trapjaw } from "../models/trapjaw.ts";
-import { clod, fallTurn } from "../models/clod.ts";
+import { clod, fallTurn, RICH_PICTURE } from "../models/clod.ts";
 import { anopheles } from "../models/anopheles.ts";
 import { argiope } from "../models/argiope.ts";
 import { beetle } from "../models/beetle.ts";
@@ -923,6 +923,8 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
         fall: fallen / enemy.fallTicks,
         size: enemy.size,
         turn: fallTurn(enemy.look, fallen * TICK_SECONDS),
+        // A rich clod shows its veins of pollen; the others are of one of the other kinds of earth.
+        earth: enemy.rich ? RICH_PICTURE : Math.floor(enemy.look * RICH_PICTURE),
       };
     },
     seenFromAbove: null,

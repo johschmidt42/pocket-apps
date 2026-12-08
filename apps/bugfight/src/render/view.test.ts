@@ -1402,6 +1402,7 @@ describe("the picture of the game", () => {
         gasTicks: 0,
         fallTicks: 156,
         lieTicks: 0,
+        rich: false,
         look: 0.2,
         size: 1.2,
       },
@@ -1418,9 +1419,9 @@ describe("the picture of the game", () => {
     const width = (mesh: InstancedMesh, index: number) => mesh.instanceMatrix.array[index * 16]!;
     expect(width(timeRings!, 0)).toBeGreaterThan(width(timeRings!, 1));
     expect(width(timeRings!, 1)).toBeGreaterThan(width(shadows!, 1));
-    // The crumbs show one of three painted kinds, by their look.
-    expect(crumbKinds).toHaveLength(3);
-    const crumbs = crumbKinds[1]!;
+    // The crumbs show one of ten painted kinds of five kinds of earth, by their look.
+    expect(crumbKinds).toHaveLength(10);
+    const crumbs = crumbKinds[4]!;
     expect(crumbs.count).toBe(2);
     // High up, a crumb is up and to the left of its shadow; it comes down onto it.
     const at = (mesh: InstancedMesh, index: number) =>

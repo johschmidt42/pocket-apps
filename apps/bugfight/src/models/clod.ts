@@ -1,5 +1,5 @@
 import { CLOD } from "../content/enemies.ts";
-import type { Figure, FigureInput, FigurePose, Part } from "./model.ts";
+import type { Figure, FigureInput, FigurePose, Part, PictureName } from "./model.ts";
 import { addPoses, ease, keys, type Pose } from "./pose.ts";
 
 // A big clod of a cave-in, the hazard level of the tunnels of chapter 1: a painted chunk of packed loam with pebbles,
@@ -10,29 +10,59 @@ import { addPoses, ease, keys, type Pose } from "./pose.ts";
 /** The picture is this wide: the chunk in it is about as wide as the shadow of a clod of the size 1 (`CLOD.radius`). */
 const PICTURE_SIZE = CLOD.radius * 2.6;
 
+/**
+ * The pictures of the big clods: loam, red clay, dark humus, gray stone, and the last one is a rich clod with veins of
+ * pollen. A clod shows one of them (input `earth`). (All clods looked the same: the user did not like it.)
+ */
+export const CLOD_PICTURES = [
+  "earth-clod",
+  "clay-clod",
+  "humus-clod",
+  "stone-clod",
+  "rich-clod",
+] as const satisfies readonly PictureName[];
+
+/** The number of the picture of a rich clod. */
+export const RICH_PICTURE = CLOD_PICTURES.length - 1;
+
 const root: Part = {
   name: "body",
-  parts: [
-    {
-      // A painted chunk of loam, in the style of the crumbs that fall with it (`render/clod-painter.ts`). (A first
-      // clod of 3D spheres looked as smooth balls: the user found them not good.)
-      name: "chunk",
-      shape: { kind: "picture", picture: "earth-clod", width: PICTURE_SIZE, height: PICTURE_SIZE },
-      surface: "soft",
-      shine: 0,
-    },
-  ],
+  // Painted chunks in the style of the crumbs that fall with them (`render/clod-painter.ts`), one for each picture.
+  // (A first clod of 3D spheres looked as smooth balls: the user found them not good.)
+  parts: CLOD_PICTURES.map((picture) => ({
+    name: picture,
+    shape: { kind: "picture", picture, width: PICTURE_SIZE, height: PICTURE_SIZE },
+    surface: "soft",
+    shine: 0,
+  })),
 };
 
+/** Only the picture of the clod shows: the others are of the size 0. */
+function onePicture(input: FigureInput): Pose {
+  return Object.fromEntries(
+    CLOD_PICTURES.map((picture, index) => [
+      picture,
+      { grow: index === (input.earth ?? 0) ? 1 : 0 },
+    ]),
+  );
+}
+
+/** This part of the falls tumbles; the others fall calm and only rock a little. */
+const TUMBLING = 0.35;
+
 /**
- * The turn of a falling clod or crumb after `seconds` of its fall, in radians: each one, by its `look`, has its own
- * start, its own direction and its own speed, from 0.6 to 3 radians per second. (All turned the same way at the same
- * speed: the user did not like it.)
+ * The turn of a falling clod or crumb after `seconds` of its fall, in radians. Each one, by its `look`, has its own
+ * start. About a third tumbles, each in its own direction and at its own speed, from 0.6 to 3 radians per second; the
+ * others only rock a little. (All turned the same way at the same speed: the user did not like it. Then all
+ * turned: the user asked if all need a turn.)
  */
 export function fallTurn(look: number, seconds: number): number {
+  const start = look * Math.PI * 2;
+  const pick = (look * 7.31) % 1;
+  if (pick >= TUMBLING) return start + Math.sin(seconds * (2 + pick * 3) + look * 20) * 0.12;
   const direction = look < 0.5 ? -1 : 1;
-  const speed = 0.6 + 2.4 * ((look * 7.31) % 1);
-  return look * Math.PI * 2 + direction * speed * seconds;
+  const speed = 0.6 + 2.4 * (pick / TUMBLING);
+  return start + direction * speed * seconds;
 }
 
 /** The size of the clod near the roof, as a factor of its size on the floor. */
@@ -52,7 +82,10 @@ function pose(input: FigureInput): FigurePose {
       // A stone knocks crumbs off it: it shakes and flashes.
       const shake = 1 - ease(t / 0.25);
       return {
-        parts: addPoses(falling(input), { body: { move: [Math.sin(t * 90) * 3 * shake, 0, 0] } }),
+        parts: addPoses(falling(input), {
+          ...onePicture(input),
+          body: { move: [Math.sin(t * 90) * 3 * shake, 0, 0] },
+        }),
         flash: shake,
       };
     }
@@ -68,12 +101,12 @@ function pose(input: FigureInput): FigurePose {
       );
       const size = input.size ?? 1;
       return {
-        parts: { body: { grow: [wide * size, wide * size, size] } },
+        parts: { ...onePicture(input), body: { grow: [wide * size, wide * size, size] } },
         flash: 1 - ease(t / 0.12),
       };
     }
     default:
-      return { parts: falling(input), flash: 0 };
+      return { parts: { ...falling(input), ...onePicture(input) }, flash: 0 };
   }
 }
 

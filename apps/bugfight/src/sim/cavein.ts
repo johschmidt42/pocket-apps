@@ -160,6 +160,7 @@ function newClod(state: GameState): Enemy {
     gasTicks: 0,
     fallTicks: ticksOf(within(state, CLOD.fallSeconds)),
     lieTicks: 0,
+    rich: random(state) < CLOD.richPart,
     look: random(state),
     size,
   };
@@ -249,30 +250,69 @@ function patternNow(
   return end <= cavein.seconds - CAVEIN.collapse.seconds ? { kind, index, ticks } : null;
 }
 
-/** The hint of a ring or of a checkerboard: in the first seconds of its first one. */
-export function patternHint(state: GameState): "ring" | "checker" | null {
+/** The hint of a ring, a checkerboard or a corridor: in the first seconds of its first one. */
+export function patternHint(state: GameState): "ring" | "checker" | "corridor" | null {
   const pattern = patternNow(state);
   if (pattern === null || pattern.ticks >= ticksOf(CAVEIN.patterns.hintSeconds)) return null;
   const { kind, index } = pattern;
-  if (kind === "crack" || CAVEIN.patterns.order.indexOf(kind) !== index) return null;
-  return kind;
+  if (kind === "crack" || kind === "cross") return null;
+  return CAVEIN.patterns.order.indexOf(kind) === index ? kind : null;
 }
 
-/** A crack across the roof: crumbs on a line through a place near Seven, one after the other. */
-function crackFalls(state: GameState): Fall[] {
-  const { spacing, radius, stepSeconds, fallSeconds, aimSpread } = CAVEIN.patterns.crack;
-  const angle = random(state) * Math.PI;
-  const middleX = state.player.x + (random(state) * 2 - 1) * aimSpread;
-  const middleY = state.player.y + (random(state) * 2 - 1) * aimSpread;
-  const reach = Math.hypot(FIELD.width, FIELD.height) / 2 + Math.hypot(middleX, middleY);
+/**
+ * Crumbs on a straight line through a place, at an angle, moved `offset` to its side: they land one after the other,
+ * from one end to the other.
+ */
+function lineFalls(
+  state: GameState,
+  middleX: number,
+  middleY: number,
+  angle: number,
+  offset: number,
+): Fall[] {
+  const { spacing, radius, stepSeconds, fallSeconds } = CAVEIN.patterns.crack;
+  const startX = middleX - Math.sin(angle) * offset;
+  const startY = middleY + Math.cos(angle) * offset;
+  const reach = Math.hypot(FIELD.width, FIELD.height) / 2 + Math.hypot(startX, startY);
   const falls: Fall[] = [];
   for (let along = -reach; along <= reach; along += spacing) {
-    const x = middleX + Math.cos(angle) * along;
-    const y = middleY + Math.sin(angle) * along;
+    const x = startX + Math.cos(angle) * along;
+    const y = startY + Math.sin(angle) * along;
     if (inField(x, y))
       falls.push(fallAt(state, x, y, radius, fallSeconds, falls.length * stepSeconds));
   }
   return falls;
+}
+
+/** A place near Seven, where a crack runs through. */
+function nearSeven(state: GameState): { x: number; y: number } {
+  const { aimSpread } = CAVEIN.patterns.crack;
+  return {
+    x: state.player.x + (random(state) * 2 - 1) * aimSpread,
+    y: state.player.y + (random(state) * 2 - 1) * aimSpread,
+  };
+}
+
+/** A crack across the roof: crumbs on a line through a place near Seven, one after the other. */
+function crackFalls(state: GameState): Fall[] {
+  const angle = random(state) * Math.PI;
+  const { x, y } = nearSeven(state);
+  return lineFalls(state, x, y, angle, 0);
+}
+
+/** A corridor: two cracks side by side, to the left and to the right of Seven. */
+function corridorFalls(state: GameState): Fall[] {
+  const angle = random(state) * Math.PI;
+  const { gap } = CAVEIN.patterns.corridor;
+  const { x, y } = state.player;
+  return [...lineFalls(state, x, y, angle, gap), ...lineFalls(state, x, y, angle, -gap)];
+}
+
+/** A cross: two cracks at a right angle, through a place near Seven. */
+function crossFalls(state: GameState): Fall[] {
+  const angle = random(state) * Math.PI;
+  const { x, y } = nearSeven(state);
+  return [...lineFalls(state, x, y, angle, 0), ...lineFalls(state, x, y, angle + Math.PI / 2, 0)];
 }
 
 /**
@@ -334,6 +374,10 @@ function patternFalls(state: GameState, kind: CaveinPattern): Fall[] {
       return ringFalls(state);
     case "checker":
       return checkerFalls(state);
+    case "corridor":
+      return corridorFalls(state);
+    case "cross":
+      return crossFalls(state);
   }
 }
 
@@ -407,7 +451,9 @@ export function moveClod(
     setState(clod, "landed");
     const untilCollapse = Math.max(ticksOf(-collapseSeconds(state)), 0);
     clod.lieTicks =
-      clod.size >= CLOD.liesFrom ? Math.min(ticksOf(CLOD.lieSeconds), untilCollapse) : 0;
+      clod.rich || clod.size >= CLOD.liesFrom
+        ? Math.min(ticksOf(CLOD.lieSeconds), untilCollapse)
+        : 0;
     events.push({ type: "clod-impact", x: clod.x, y: clod.y, size: 3 });
     // Its rubble lies on the floor for a time: a landed crumb of its size, which does not hurt.
     state.falls.push({
@@ -452,8 +498,9 @@ export function clodImpact(clod: Clod): Circle[] {
  * landing and a boulder that crumbled drop nothing.
  */
 export function clodDied(state: GameState, clod: Clod): void {
-  if (clod.state === "falling") dropPollen(state, clod.x, clod.y, CLOD.pollen);
-  if (clod.state === "lying" && clod.stateTicks < clod.lieTicks) {
-    dropPollen(state, clod.x, clod.y, CLOD.lyingPollen);
-  }
+  const shot =
+    clod.state === "falling" || (clod.state === "lying" && clod.stateTicks < clod.lieTicks);
+  if (!shot) return;
+  const pollen = clod.state === "falling" ? CLOD.pollen : CLOD.lyingPollen;
+  dropPollen(state, clod.x, clod.y, clod.rich ? CLOD.richPollen : pollen);
 }

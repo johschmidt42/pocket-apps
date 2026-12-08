@@ -17,7 +17,7 @@ import { fallTurn } from "../models/clod.ts";
 import { ease } from "../models/pose.ts";
 import { TICK_SECONDS } from "../sim/field.ts";
 import type { GameState } from "../sim/state.ts";
-import { paintClodCanvas } from "./clod-painter.ts";
+import { EARTHS, paintClodCanvas } from "./clod-painter.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import { context2d } from "./paint-canvas.ts";
 import { LAYER } from "./stage.ts";
@@ -167,8 +167,10 @@ function rubbleTexture(): CanvasTexture {
   });
 }
 
+/** The kinds of earth of the crumbs: two painted crumbs of each. (Three crumbs of loam looked all the same.) */
+const CRUMB_EARTHS = [EARTHS.loam, EARTHS.clay, EARTHS.humus, EARTHS.sand, EARTHS.stone];
 /** The number of painted kinds of crumbs: each fall shows one of them (by its `look`). */
-const CRUMB_KINDS = 3;
+const CRUMB_KINDS = CRUMB_EARTHS.length * 2;
 /** The grains of sand that trickle behind one fall. */
 const TRAIL = 5;
 
@@ -177,7 +179,8 @@ export function createFallsView(): FallsView {
   object.name = "falls";
   const geometry = new PlaneGeometry(2, 2);
   const crumbTextures = Array.from({ length: CRUMB_KINDS }, (_, kind) => {
-    const map = new CanvasTexture(paintClodCanvas(1201 + kind * 97, 128));
+    const earth = CRUMB_EARTHS[kind % CRUMB_EARTHS.length] ?? EARTHS.loam;
+    const map = new CanvasTexture(paintClodCanvas(1201 + kind * 97, 128, earth));
     map.colorSpace = SRGBColorSpace;
     return map;
   });

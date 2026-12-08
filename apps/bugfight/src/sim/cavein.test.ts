@@ -175,6 +175,56 @@ describe("the cave-in", () => {
     expect(patternHint(state)).toBeNull();
   });
 
+  test("a corridor runs past Seven on both sides, and a cross is two cracks at a right angle", () => {
+    const state = game();
+    for (let pattern = 0; pattern < 3; pattern++) nextPattern(state);
+    const corridor = nextPattern(state);
+    expect(lessonHint(state)).toBe("corridor");
+    const { x, y } = state.player;
+    expect(corridor.some((fall) => inShadow(fall, x, y, PLAYER_HIT_RADIUS))).toBe(false);
+    // Two lines: the crumbs lie at the same distance from Seven's line, on both sides.
+    const [one, two] = corridor;
+    const angle = Math.atan2(two!.y - one!.y, two!.x - one!.x);
+    const sides = corridor.map(
+      (fall) => -Math.sin(angle) * (fall.x - x) + Math.cos(angle) * (fall.y - y),
+    );
+    for (const side of sides) {
+      expect(Math.abs(side)).toBeCloseTo(CAVEIN.patterns.corridor.gap, 0);
+    }
+    expect(sides.some((side) => side > 0)).toBe(true);
+    expect(sides.some((side) => side < 0)).toBe(true);
+
+    nextPattern(state);
+    const cross = nextPattern(state);
+    expect(patternHint(state)).toBeNull();
+    // The first crumbs of the two cracks wait no time; their lines are at a right angle.
+    const starts = cross.filter((fall) => fall.ticks === 0);
+    expect(starts).toHaveLength(2);
+    const lineOf = (start: Fall) => {
+      const next = cross.find(
+        (fall) =>
+          fall.ticks === start.ticks - 6 && Math.hypot(fall.x - start.x, fall.y - start.y) < 80,
+      )!;
+      return Math.atan2(next.y - start.y, next.x - start.x);
+    };
+    expect(Math.abs(Math.cos(lineOf(starts[0]!) - lineOf(starts[1]!)))).toBeLessThan(0.01);
+  });
+
+  test("a rich clod has veins of pollen: it always lies on the floor, and a shot drops more pollen", () => {
+    const state = game();
+    runUntil(state, () => clodsOf(state).length > 0, 20);
+    const clod = clodsOf(state)[0]!;
+    clod.size = CLOD.size.min;
+    clod.rich = true;
+    runUntil(state, () => clod.state === "lying", CLOD.fallSeconds.max + 0.2);
+    expect(hurt(state, clod, 1000, [])).toBe(true);
+    const grains = state.loot.reduce(
+      (sum, loot) => sum + (loot.kind === "pollen" ? loot.grains : 0),
+      0,
+    );
+    expect(grains).toBe(CLOD.richPollen);
+  });
+
   test("a crumb hurts Seven in its circle when it lands, and not before", () => {
     expect(inShadow(landing(), 30, 0, 15)).toBe(true);
     expect(inShadow(landing(), 70, 0, 15)).toBe(false);
@@ -237,14 +287,18 @@ describe("the cave-in", () => {
     // A clod that lands near the collapse lies only until the collapse starts.
     const late = game();
     const collapse = (SECONDS - CAVEIN.collapse.seconds) * TICKS_PER_SECOND;
-    runUntil(
-      late,
-      () => late.tick > collapse - 4 * TICKS_PER_SECOND && clodsOf(late).length > 0,
-      SECONDS,
-    );
-    const lateClod = clodsOf(late)[0]!;
-    lateClod.size = CLOD.liesFrom + 0.1;
-    runUntil(late, () => lateClod.state !== "falling", CLOD.fallSeconds.max + 0.2);
+    runUntil(late, () => late.tick - late.round.startTick >= collapse - TICKS_PER_SECOND, SECONDS);
+    const lateClod: Clod = {
+      ...clod,
+      id: 999,
+      state: "falling",
+      stateTicks: 100,
+      fallTicks: 100,
+      lieTicks: 0,
+    };
+    late.enemies.push(lateClod);
+    runUntil(late, () => lateClod.state !== "falling", 1);
+    expect(lateClod.lieTicks).toBeGreaterThan(0);
     expect(lateClod.lieTicks).toBeLessThan(CLOD.lieSeconds * TICKS_PER_SECOND);
     expect(late.tick + lateClod.lieTicks).toBeLessThanOrEqual(late.round.startTick + collapse + 1);
   });

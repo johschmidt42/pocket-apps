@@ -1146,6 +1146,8 @@ export type Clod = EnemyBase & {
   fallTicks: number;
   /** The ticks that it lies on the floor after it landed. 0: it bursts when it lands. */
   lieTicks: number;
+  /** True if it has veins of pollen: it always lies on the floor, and it drops more pollen (`CLOD.richPollen`). */
+  rich: boolean;
   /** A number from 0 to 1 that differs for each clod: its shape and its turn. */
   look: number;
   /** Its size: a factor for its radius, its hit points, its picture and the place where it hurts (`CLOD.size`). */

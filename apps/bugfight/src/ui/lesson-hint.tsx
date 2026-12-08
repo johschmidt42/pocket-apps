@@ -1,5 +1,5 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
-import { ArrowDown, CircleDot, Grid2x2, Hourglass, Move } from "lucide-react";
+import { ArrowDown, CircleDot, Columns2, Grid2x2, Hourglass, Move } from "lucide-react";
 import type { ReactNode } from "react";
 import type { LessonHint as Hint } from "../sim/lesson.ts";
 import { ACTION_FONT } from "./action-font.ts";
@@ -52,6 +52,7 @@ const KEYS: Record<Hint, ReactNode> = {
   collapse: <ArrowDown aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
   ring: <CircleDot aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
   checker: <Grid2x2 aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
+  corridor: <Columns2 aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
   catch: BUBBLE,
 };
 

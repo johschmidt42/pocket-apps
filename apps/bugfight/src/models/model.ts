@@ -18,7 +18,8 @@ export type Shape =
   | PictureShape;
 
 /** The names of the painted pictures that a figure can show (`render/pictures.ts` paints them). */
-export type PictureName = "caterpillar-perch" | "earth-clod";
+export type PictureName =
+  "caterpillar-perch" | "earth-clod" | "clay-clod" | "humus-clod" | "stone-clod" | "rich-clod";
 
 /**
  * A flat painted picture in the plane of x and y, `width` wide and `height` high, with its center at the joint. It
@@ -143,6 +144,8 @@ export type FigureInput = {
   size?: number;
   /** Only the big clod of a cave-in: its turn in radians. Without it, it turns slowly with the time. */
   turn?: number;
+  /** Only the big clod of a cave-in: the number of its picture in `CLOD_PICTURES`. Without it, 0. */
+  earth?: number;
   /** Only the big caterpillar: the angle of its twig, in radians (more than 0: its leaf swings to the right). */
   swing?: number;
   /** Only the big caterpillar: a hit flashes it, from 1 at the hit to 0. Without it, 0. */
