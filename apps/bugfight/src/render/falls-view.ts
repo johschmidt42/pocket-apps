@@ -100,23 +100,24 @@ function shadowTexture(): CanvasTexture {
 }
 
 /**
- * The ring of time: a bright ring that closes on the edge of the shadow and touches it when the fall lands. The falls
- * have different times; the ring shows when each one lands (the user found it hard to tell, 2026-12-08). Its line is
- * at 108 of its 128 pixels (54 of 64), as the ring of sand of the shadow.
+ * The fill of time: a warm disc that grows in the shadow from its middle and fills it when the fall lands. The falls
+ * have different times; the fill shows when each one lands (the user found it hard to tell, 2026-12-08). It stays in its
+ * shadow, as the fills of the zones of many games (Guild Wars 2, Final Fantasy XIV). (First a ring closed on the
+ * shadow from outside: when the whole field fell, a hundred rings crossed each other, and the user lost the overview.)
+ * Its edge is at 108 of its 128 pixels (54 of 64), as the ring of sand of the shadow, and a little brighter: the
+ * player sees how far it has grown.
  */
-function timeRingTexture(): CanvasTexture {
-  // A thin line with a soft glow. (The first line was 4 times as thick: the user found it too thick.)
+function timeFillTexture(): CanvasTexture {
   return texture(256, 256, (context) => {
-    context.strokeStyle = "rgba(255, 190, 90, 0.3)";
-    context.lineWidth = 6;
+    const fill = context.createRadialGradient(128, 128, 0, 128, 128, 108);
+    fill.addColorStop(0, "rgba(255, 160, 50, 0.22)");
+    fill.addColorStop(0.85, "rgba(255, 170, 60, 0.34)");
+    fill.addColorStop(0.97, "rgba(255, 205, 120, 0.6)");
+    fill.addColorStop(1, "rgba(255, 205, 120, 0)");
+    context.fillStyle = fill;
     context.beginPath();
     context.arc(128, 128, 108, 0, Math.PI * 2);
-    context.stroke();
-    context.strokeStyle = "rgba(255, 226, 160, 0.95)";
-    context.lineWidth = 2.5;
-    context.beginPath();
-    context.arc(128, 128, 108, 0, Math.PI * 2);
-    context.stroke();
+    context.fill();
   });
 }
 
@@ -140,9 +141,6 @@ function gapLightTexture(): CanvasTexture {
     context.stroke();
   });
 }
-
-/** The ring of time starts this many times as wide as the shadow. */
-const TIME_RING_START = 2.2;
 
 /** An instanced mesh of quads with a texture, for up to `most` things. */
 function quads(map: CanvasTexture, most: number, geometry: PlaneGeometry) {
@@ -202,7 +200,7 @@ const GIANT_LIFT = 6;
 const GIANT_ROOF_SIZE = 1.25;
 /**
  * The crumbs of a whole field that falls are drawn this many times as big as the others: they cover the whole floor,
- * and at full size they hid the shadows and the rings of time.
+ * and at full size they hid the shadows and the fills of time.
  */
 const FIELD_CRUMB_SIZE = 0.55;
 /** The rubble of a giant clod is this many heaps. */
@@ -226,28 +224,28 @@ export function createFallsView(): FallsView {
     shadowTexture(),
     sandTexture(),
     rubbleTexture(),
-    timeRingTexture(),
+    timeFillTexture(),
     giantMap,
     ...crumbTextures,
   ];
-  const [shadowMap, sandMap, rubbleMap, timeRingMap] = textures;
+  const [shadowMap, sandMap, rubbleMap, timeFillMap] = textures;
   if (
     shadowMap === undefined ||
     sandMap === undefined ||
     rubbleMap === undefined ||
-    timeRingMap === undefined
+    timeFillMap === undefined
   ) {
     throw new Error("The textures of the falls are missing.");
   }
   const shadows = quads(shadowMap, MOST.shadows, geometry);
   const rubble = quads(rubbleMap, MOST.shadows, geometry);
-  const timeRings = quads(timeRingMap, MOST.shadows, geometry);
+  const timeFills = quads(timeFillMap, MOST.shadows, geometry);
   const crumbs = crumbTextures.map((map) => quads(map, MOST.crumbs, geometry));
   const giants = quads(giantMap, 4, geometry);
   const sand = quads(sandMap, MOST.crumbs * TRAIL, geometry);
   shadows.mesh.position.z = SHADOW_DEPTH;
   rubble.mesh.position.z = SHADOW_DEPTH + 5;
-  timeRings.mesh.position.z = SHADOW_DEPTH + 8;
+  timeFills.mesh.position.z = SHADOW_DEPTH + 8;
   sand.mesh.position.z = FALL_DEPTH - 2;
   for (const one of crumbs) one.mesh.position.z = FALL_DEPTH;
   giants.mesh.position.z = FALL_DEPTH;
@@ -255,11 +253,11 @@ export function createFallsView(): FallsView {
     shadows.mesh,
     rubble.mesh,
     sand.mesh,
-    timeRings.mesh,
+    timeFills.mesh,
     giants.mesh,
     ...crumbs.map((one) => one.mesh),
   );
-  const all = [shadows, rubble, sand, timeRings, giants, ...crumbs];
+  const all = [shadows, rubble, sand, timeFills, giants, ...crumbs];
   const gapLightMap = gapLightTexture();
   textures.push(gapLightMap);
   const gapLightMaterial = new MeshBasicMaterial({
@@ -299,14 +297,14 @@ export function createFallsView(): FallsView {
     mesh.setMatrixAt(index, matrix);
   };
   /**
-   * The shadow of a fall: at its full size at once, so the player sees at once where it hurts; and the ring of time,
-   * which closes on its edge from `TIME_RING_START` times its size until the fall lands (`part` 1).
+   * The shadow of a fall: at its full size at once, so the player sees at once where it hurts; and the fill of time,
+   * which grows in it until it fills it when the fall lands (`part` 1).
    */
-  const shadowAndRing = (x: number, y: number, radius: number, part: number) => {
+  const shadowAndFill = (x: number, y: number, radius: number, part: number) => {
     const edge = radius * RING;
     put(shadows.mesh, x, y, 0, edge, edge);
-    const ring = edge * (1 + (TIME_RING_START - 1) * (1 - part));
-    put(timeRings.mesh, x, y, 0, ring, ring);
+    const fill = edge * part;
+    put(timeFills.mesh, x, y, 0, fill, fill);
   };
   /** Grains of sand that trickle from the roof onto a fall: on the line from it up to the top left. */
   const trail = (x: number, y: number, high: number, look: number) => {
@@ -356,7 +354,7 @@ export function createFallsView(): FallsView {
         const fallX = fall.x + LIFT.x * high;
         const fallY = fall.y + LIFT.y * high;
         trail(fallX, fallY, 1, fall.look);
-        shadowAndRing(fall.x, fall.y, fall.radius, part);
+        shadowAndFill(fall.x, fall.y, fall.radius, part);
         if (giant) {
           const wide = fall.radius * 1.1 * near;
           put(
@@ -375,12 +373,12 @@ export function createFallsView(): FallsView {
         if (kind !== undefined)
           put(kind.mesh, fallX, fallY, fallTurn(fall.look, fall.ticks * TICK_SECONDS), wide, wide);
       }
-      // The shadows and the rings of time of the big clods: as wide as the place where they hurt (each clod has its own
+      // The shadows and the fills of time of the big clods: as wide as the place where they hurt (each clod has its own
       // size). Sand trickles from the roof over them.
       for (const enemy of state.enemies) {
         if (enemy.kind !== "clod" || enemy.state !== "falling") continue;
         const part = Math.min(enemy.stateTicks / enemy.fallTicks, 1);
-        shadowAndRing(enemy.x, enemy.y, clodImpactRadius(enemy), part);
+        shadowAndFill(enemy.x, enemy.y, clodImpactRadius(enemy), part);
         trail(enemy.x, enemy.y, 1.6 * enemy.size, enemy.look);
       }
       for (const one of all) {

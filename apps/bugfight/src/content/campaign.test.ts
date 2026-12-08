@@ -54,7 +54,7 @@ describe("the campaign", () => {
     ]);
     // The cave-in plays in the tunnels of the nest.
     expect(levelOf("cave-in")).toMatchObject({ hazard: "cavein", form: "tunnels" });
-    expect(wavesOfLevel(levelOf("cave-in"))).toEqual([{ cavein: { seconds: 62 } }]);
+    expect(wavesOfLevel(levelOf("cave-in"))).toEqual([{ cavein: { seconds: 71 } }]);
     // The leafcutter ants come only with other ants: alone, their leaves do no harm (the user).
     const waves = (chapter?.levels ?? []).flatMap((level) =>
       level.kind === "waves" ? level.waves : [],

@@ -489,6 +489,8 @@ export const CAVEIN = {
       "checker",
       "gap",
       "corridor",
+      "giant",
+      "cross",
       "gap",
     ] satisfies CaveinPattern[],
     /** The hint of a ring, a checkerboard, a corridor, a giant clod and a gap shows this long, the first time. */

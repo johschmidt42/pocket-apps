@@ -1373,7 +1373,7 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
-  it("draws the cave-in: shadows with rings of time, the painted crumbs that fall onto them with sand behind them, and rubble", () => {
+  it("draws the cave-in: shadows with fills of time, the painted crumbs that fall onto them with sand behind them, and rubble", () => {
     const { view, scene } = createView();
     const state = createState(1, { cavein: { seconds: 38 } });
     state.player.immortal = true;
@@ -1408,19 +1408,19 @@ describe("the picture of the game", () => {
       },
     ];
     show(view, state, 1 / 60);
-    const [shadows, rubble, sand, timeRings, giants, ...crumbKinds] = scene
+    const [shadows, rubble, sand, timeFills, giants, ...crumbKinds] = scene
       .getObjectByName("falls")!
       .children.filter((child): child is InstancedMesh => "isInstancedMesh" in child);
-    // Two crumbs and the big clod in the air have shadows, rings of time and trails of sand; the landed crumb is rubble.
+    // Two crumbs and the big clod in the air have shadows, fills of time and trails of sand; the landed crumb is rubble.
     expect(shadows!.count).toBe(3);
-    expect(timeRings!.count).toBe(3);
+    expect(timeFills!.count).toBe(3);
     expect(giants!.count).toBe(0);
     expect(sand!.count).toBe(3 * 5);
     expect(rubble!.count).toBe(1);
-    // The ring of time closes on the shadow: early in the fall it is wider than late in the fall.
+    // The fill of time grows in the shadow: early in the fall it is smaller than late in the fall.
     const width = (mesh: InstancedMesh, index: number) => mesh.instanceMatrix.array[index * 16]!;
-    expect(width(timeRings!, 0)).toBeGreaterThan(width(timeRings!, 1));
-    expect(width(timeRings!, 1)).toBeGreaterThan(width(shadows!, 1));
+    expect(width(timeFills!, 0)).toBeLessThan(width(timeFills!, 1));
+    expect(width(timeFills!, 1)).toBeLessThan(width(shadows!, 1));
     // The crumbs show one of ten painted kinds of five kinds of earth, by their look.
     expect(crumbKinds).toHaveLength(10);
     const crumbs = crumbKinds[4]!;
