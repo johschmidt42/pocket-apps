@@ -14,7 +14,7 @@ import {
 } from "./cavein.ts";
 import { simOf } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
-import { TICKS_PER_SECOND } from "./field.ts";
+import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { hurt } from "./hits.ts";
 import { NO_INPUT } from "./input.ts";
 import { lessonHint } from "./lesson.ts";
@@ -83,7 +83,10 @@ describe("the cave-in", () => {
     const clods = new Set<Clod>();
     for (let tick = 0; tick < 30 * TICKS_PER_SECOND; tick++) {
       step(state, NO_INPUT);
-      for (const fall of state.falls) if (fall.ticks === 1) crumbs.add(fall);
+      // The crumbs, without the giant clod of a pattern.
+      for (const fall of state.falls) {
+        if (fall.ticks === 1 && fall.radius < CAVEIN.patterns.giant.radius) crumbs.add(fall);
+      }
       for (const clod of clodsOf(state)) clods.add(clod);
     }
     const spread = (values: number[]) => Math.max(...values) - Math.min(...values);
@@ -168,15 +171,15 @@ describe("the cave-in", () => {
         Math.hypot(two.x - state.player.x, two.y - state.player.y),
     )[0]!;
     expect(later).toContain(nearest);
-    // The hint shows only for the first ring and the first checkerboard.
+    // The hint shows only the first time; a crack has none.
     runUntil(state, () => patternHint(state) === null, CAVEIN.patterns.hintSeconds + 0.1);
-    nextPattern(state);
-    nextPattern(state);
+    for (let pattern = 0; pattern < 3; pattern++) nextPattern(state);
     expect(patternHint(state)).toBeNull();
   });
 
   test("a corridor runs past Seven on both sides, and a cross is two cracks at a right angle", () => {
-    const state = game();
+    const state = createState(1, { cavein: { seconds: 62 } });
+    state.player.immortal = true;
     for (let pattern = 0; pattern < 3; pattern++) nextPattern(state);
     const corridor = nextPattern(state);
     expect(lessonHint(state)).toBe("corridor");
@@ -195,6 +198,7 @@ describe("the cave-in", () => {
     expect(sides.some((side) => side < 0)).toBe(true);
 
     nextPattern(state);
+    nextPattern(state);
     const cross = nextPattern(state);
     expect(patternHint(state)).toBeNull();
     // The first crumbs of the two cracks wait no time; their lines are at a right angle.
@@ -210,19 +214,49 @@ describe("the cave-in", () => {
     expect(Math.abs(Math.cos(lineOf(starts[0]!) - lineOf(starts[1]!)))).toBeLessThan(0.01);
   });
 
-  test("a rich clod has veins of pollen: it always lies on the floor, and a shot drops more pollen", () => {
+  test("a giant clod covers almost the whole height of the field, over Seven, and lands with a boom", () => {
     const state = game();
-    runUntil(state, () => clodsOf(state).length > 0, 20);
-    const clod = clodsOf(state)[0]!;
-    clod.size = CLOD.size.min;
-    clod.rich = true;
-    runUntil(state, () => clod.state === "lying", CLOD.fallSeconds.max + 0.2);
-    expect(hurt(state, clod, 1000, [])).toBe(true);
-    const grains = state.loot.reduce(
-      (sum, loot) => sum + (loot.kind === "pollen" ? loot.grains : 0),
-      0,
+    for (let pattern = 0; pattern < 4; pattern++) nextPattern(state);
+    const [giant, ...others] = nextPattern(state);
+    expect(others).toEqual([]);
+    expect(lessonHint(state)).toBe("giant");
+    expect(giant!.radius * 2).toBeGreaterThan(FIELD.height * 0.75);
+    expect(inShadow(giant!, state.player.x, state.player.y, 0)).toBe(true);
+    const events = runUntil(state, () => giant!.ticks > giant!.fallTicks, 3);
+    expect(events).toContainEqual({ type: "clod-impact", x: giant!.x, y: giant!.y, size: 3 });
+  });
+
+  test("the whole field falls but one gap, far from Seven: the bot flies there", () => {
+    const state = createState(1, { cavein: { seconds: 62 } });
+    state.player.immortal = true;
+    for (let pattern = 0; pattern < 8; pattern++) nextPattern(state);
+    const field = nextPattern(state);
+    expect(lessonHint(state)).toBe("gap");
+    const gap = state.fallGap!;
+    const { gapRadius, gapFrom, radius } = CAVEIN.patterns.gap;
+    expect(field.length).toBeGreaterThan(80);
+    expect(Math.hypot(gap.x - state.player.x, gap.y - state.player.y)).toBeGreaterThan(
+      gapFrom - 200,
     );
-    expect(grains).toBe(CLOD.richPollen);
+    // Only the gap is free: a point of the field is in a shadow, the middle of the gap is not.
+    expect(field.some((fall) => inShadow(fall, gap.x, gap.y, PLAYER_HIT_RADIUS))).toBe(false);
+    for (const [x, y] of [
+      [0, 0],
+      [-500, 200],
+      [600, -300],
+    ] as const) {
+      if (Math.hypot(x - gap.x, y - gap.y) < gapRadius + radius) continue;
+      expect(field.some((fall) => inShadow(fall, x, y, 0))).toBe(true);
+    }
+    // Many crumbs land at once: only some make a sound, and one big landing.
+    const events = runUntil(state, () => field[0]!.ticks > field[0]!.fallTicks, 3);
+    const landings = events.filter(
+      (event): event is Extract<SimEvent, { type: "clod-impact" }> => event.type === "clod-impact",
+    );
+    expect(landings.length).toBeLessThan(15);
+    expect(landings.some((event) => event.size === 3)).toBe(true);
+    // The gap is over with its pattern.
+    runUntil(state, () => state.fallGap === null, CAVEIN.patterns.quietSeconds);
   });
 
   test("a crumb hurts Seven in its circle when it lands, and not before", () => {
@@ -241,8 +275,9 @@ describe("the cave-in", () => {
     const state = game();
     runUntil(state, () => clodsOf(state).length > 0, 20);
     const clod = clodsOf(state)[0]!;
-    // A small clod: it does not lie on the floor.
-    clod.size = 0.8;
+    // A clod without veins of pollen, even a big one: it does not lie on the floor.
+    clod.size = CLOD.size.max;
+    clod.rich = false;
     expect(simOf("clod").harmless?.(clod)).toBe(true);
     expect(simOf("clod").moreBodies?.(clod)).toEqual([]);
     runUntil(state, () => clod.state === "landed", CLOD.fallSeconds.max + 0.1);
@@ -256,11 +291,12 @@ describe("the cave-in", () => {
     expect(state.loot.filter((loot) => loot.kind === "pollen")).toHaveLength(0);
   });
 
-  test("a big clod lies on the floor as a boulder: its body hurts, Seven can shoot it for less pollen", () => {
+  test("only a rich clod, with veins of pollen, lies on the floor as a boulder: its body hurts, and a shot drops much pollen", () => {
     const state = game();
     runUntil(state, () => clodsOf(state).length > 0, 20);
     const clod = clodsOf(state)[0]!;
-    clod.size = CLOD.liesFrom + 0.1;
+    clod.size = CLOD.size.min;
+    clod.rich = true;
     runUntil(state, () => clod.state === "lying", CLOD.fallSeconds.max + 0.2);
     expect(clod.lieTicks).toBe(CLOD.lieSeconds * TICKS_PER_SECOND);
     expect(simOf("clod").harmless?.(clod)).toBe(false);
@@ -273,14 +309,14 @@ describe("the cave-in", () => {
       (sum, loot) => sum + (loot.kind === "pollen" ? loot.grains : 0),
       0,
     );
-    expect(grains).toBe(CLOD.lyingPollen);
+    expect(grains).toBe(CLOD.richPollen);
   });
 
   test("a boulder crumbles after its time, without pollen, and at the collapse at the latest", () => {
     const state = game();
     runUntil(state, () => clodsOf(state).length > 0, 20);
     const clod = clodsOf(state)[0]!;
-    clod.size = CLOD.liesFrom + 0.1;
+    clod.rich = true;
     runUntil(state, () => clod.state === "lying", CLOD.fallSeconds.max + 0.2);
     runUntil(state, () => !state.enemies.includes(clod), CLOD.lieSeconds + 0.2);
     expect(state.loot.filter((loot) => loot.kind === "pollen")).toHaveLength(0);
@@ -338,6 +374,7 @@ describe("the cave-in", () => {
     const state = game();
     runUntil(state, () => clodsOf(state).length > 0, 20);
     const clod = clodsOf(state)[0]!;
+    clod.rich = false;
     expect(hurt(state, clod, 100, [])).toBe(true);
     const grains = state.loot.reduce(
       (sum, loot) => sum + (loot.kind === "pollen" ? loot.grains : 0),

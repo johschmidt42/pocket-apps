@@ -1,9 +1,11 @@
 import {
+  AdditiveBlending,
   CanvasTexture,
   DynamicDrawUsage,
   Group,
   InstancedMesh,
   Matrix4,
+  Mesh,
   MeshBasicMaterial,
   PlaneGeometry,
   Quaternion,
@@ -118,6 +120,27 @@ function timeRingTexture(): CanvasTexture {
   });
 }
 
+/**
+ * The light through the gap of a whole field that falls (`state.fallGap`): a warm glow with a bright edge, as if day
+ * fell through the hole in the roof. It lies over the falling crumbs: they covered the gap, and the player did not see
+ * where to fly. Its edge is at 108 of its 128 pixels.
+ */
+function gapLightTexture(): CanvasTexture {
+  return texture(256, 256, (context) => {
+    const glow = context.createRadialGradient(128, 128, 0, 128, 128, 128);
+    glow.addColorStop(0, "rgba(255, 236, 180, 0.75)");
+    glow.addColorStop(0.7, "rgba(255, 210, 120, 0.35)");
+    glow.addColorStop(1, "rgba(255, 190, 90, 0)");
+    context.fillStyle = glow;
+    context.fillRect(0, 0, 256, 256);
+    context.strokeStyle = "rgba(255, 240, 200, 0.9)";
+    context.lineWidth = 4;
+    context.beginPath();
+    context.arc(128, 128, 108, 0, Math.PI * 2);
+    context.stroke();
+  });
+}
+
 /** The ring of time starts this many times as wide as the shadow. */
 const TIME_RING_START = 2.2;
 
@@ -171,6 +194,19 @@ function rubbleTexture(): CanvasTexture {
 const CRUMB_EARTHS = [EARTHS.loam, EARTHS.clay, EARTHS.humus, EARTHS.sand, EARTHS.stone];
 /** The number of painted kinds of crumbs: each fall shows one of them (by its `look`). */
 const CRUMB_KINDS = CRUMB_EARTHS.length * 2;
+/**
+ * A giant clod (`CAVEIN.patterns.giant`) comes from this many times farther up and to the left, and near the roof it is
+ * only this many times as big: else it covered the whole screen and its own shadow, the warning.
+ */
+const GIANT_LIFT = 6;
+const GIANT_ROOF_SIZE = 1.25;
+/**
+ * The crumbs of a whole field that falls are drawn this many times as big as the others: they cover the whole floor,
+ * and at full size they hid the shadows and the rings of time.
+ */
+const FIELD_CRUMB_SIZE = 0.55;
+/** The rubble of a giant clod is this many heaps. */
+const GIANT_HEAPS = 14;
 /** The grains of sand that trickle behind one fall. */
 const TRAIL = 5;
 
@@ -184,11 +220,14 @@ export function createFallsView(): FallsView {
     map.colorSpace = SRGBColorSpace;
     return map;
   });
+  const giantMap = new CanvasTexture(paintClodCanvas(9001, 512, EARTHS.loam));
+  giantMap.colorSpace = SRGBColorSpace;
   const textures = [
     shadowTexture(),
     sandTexture(),
     rubbleTexture(),
     timeRingTexture(),
+    giantMap,
     ...crumbTextures,
   ];
   const [shadowMap, sandMap, rubbleMap, timeRingMap] = textures;
@@ -204,20 +243,35 @@ export function createFallsView(): FallsView {
   const rubble = quads(rubbleMap, MOST.shadows, geometry);
   const timeRings = quads(timeRingMap, MOST.shadows, geometry);
   const crumbs = crumbTextures.map((map) => quads(map, MOST.crumbs, geometry));
+  const giants = quads(giantMap, 4, geometry);
   const sand = quads(sandMap, MOST.crumbs * TRAIL, geometry);
   shadows.mesh.position.z = SHADOW_DEPTH;
   rubble.mesh.position.z = SHADOW_DEPTH + 5;
   timeRings.mesh.position.z = SHADOW_DEPTH + 8;
   sand.mesh.position.z = FALL_DEPTH - 2;
   for (const one of crumbs) one.mesh.position.z = FALL_DEPTH;
+  giants.mesh.position.z = FALL_DEPTH;
   object.add(
     shadows.mesh,
     rubble.mesh,
     sand.mesh,
     timeRings.mesh,
+    giants.mesh,
     ...crumbs.map((one) => one.mesh),
   );
-  const all = [shadows, rubble, sand, timeRings, ...crumbs];
+  const all = [shadows, rubble, sand, timeRings, giants, ...crumbs];
+  const gapLightMap = gapLightTexture();
+  textures.push(gapLightMap);
+  const gapLightMaterial = new MeshBasicMaterial({
+    map: gapLightMap,
+    transparent: true,
+    depthWrite: false,
+    blending: AdditiveBlending,
+  });
+  const gapLight = new Mesh(geometry, gapLightMaterial);
+  gapLight.name = "gap-light";
+  gapLight.visible = false;
+  object.add(gapLight);
 
   const matrix = new Matrix4();
   const turn = new Quaternion();
@@ -275,22 +329,49 @@ export function createFallsView(): FallsView {
           // Rubble: it lies flat, and in its last third it sinks into the floor.
           const age = (fall.ticks - fall.fallTicks) / rubbleTicks;
           const fade = Math.min((1 - age) * 3, 1);
+          if (fall.radius >= CAVEIN.patterns.giant.radius) {
+            // The rubble of a giant clod: many heaps over its shadow. (One heap of its size had lumps as big as Seven.)
+            for (let heap = 0; heap < GIANT_HEAPS; heap++) {
+              const angle = heap * 2.4 + fall.look * 6;
+              const reach = fall.radius * 0.75 * Math.sqrt((heap + 0.5) / GIANT_HEAPS);
+              const size = fall.radius * 0.32 * fade;
+              const x = fall.x + Math.cos(angle) * reach;
+              const y = fall.y + Math.sin(angle) * reach;
+              put(rubble.mesh, x, y, angle, size, size);
+            }
+            continue;
+          }
           const wide = fall.radius * 1.1 * fade;
           put(rubble.mesh, fall.x, fall.y, fall.look * Math.PI * 2, wide, wide);
           continue;
         }
         const part = fall.ticks / fall.fallTicks;
+        const giant = fall.radius >= CAVEIN.patterns.giant.radius;
         // The fall gets smaller, faster at the end.
-        const near = ROOF_SIZE + (1 - ROOF_SIZE) * ease(part);
+        const roof = giant ? GIANT_ROOF_SIZE : ROOF_SIZE;
+        const near = roof + (1 - roof) * ease(part);
         // High up, the fall is up and to the left of its shadow (the light falls from the top left), and it comes
         // down onto it. Straight over its shadow, it would hide the shadow, the warning, until it lands.
-        const high = 1 - ease(part);
+        const high = (1 - ease(part)) * (giant ? GIANT_LIFT : 1);
         const fallX = fall.x + LIFT.x * high;
         const fallY = fall.y + LIFT.y * high;
         trail(fallX, fallY, 1, fall.look);
         shadowAndRing(fall.x, fall.y, fall.radius, part);
+        if (giant) {
+          const wide = fall.radius * 1.1 * near;
+          put(
+            giants.mesh,
+            fallX,
+            fallY,
+            fallTurn(fall.look, fall.ticks * TICK_SECONDS),
+            wide,
+            wide,
+          );
+          continue;
+        }
         const kind = crumbs[Math.floor(fall.look * CRUMB_KINDS) % CRUMB_KINDS] ?? crumbs[0];
-        const wide = fall.radius * 1.1 * near;
+        const small = state.fallGap !== null && fall.radius === CAVEIN.patterns.gap.radius;
+        const wide = fall.radius * 1.1 * near * (small ? FIELD_CRUMB_SIZE : 1);
         if (kind !== undefined)
           put(kind.mesh, fallX, fallY, fallTurn(fall.look, fall.ticks * TICK_SECONDS), wide, wide);
       }
@@ -306,11 +387,21 @@ export function createFallsView(): FallsView {
         one.mesh.count = counts.get(one.mesh) ?? 0;
         one.mesh.instanceMatrix.needsUpdate = true;
       }
+      // The light through the gap: it breathes a little.
+      const gap = state.fallGap;
+      gapLight.visible = gap !== null;
+      if (gap !== null) {
+        const size = (CAVEIN.patterns.gap.gapRadius * 128) / 108;
+        const breath = 1 + 0.06 * Math.sin(state.tick * TICK_SECONDS * 6);
+        gapLight.position.set(gap.x, gap.y, FALL_DEPTH + 10);
+        gapLight.scale.set(size * breath, size * breath, 1);
+      }
     },
     dispose() {
       geometry.dispose();
       for (const map of textures) map.dispose();
       for (const one of all) one.material.dispose();
+      gapLightMaterial.dispose();
     },
   };
 }

@@ -412,7 +412,7 @@ export type Range = { min: number; max: number };
  * A pattern of falls of a cave-in: a crack across the field, a ring around Seven, a checkerboard, a corridor of two
  * cracks, or a cross of two cracks.
  */
-export type CaveinPattern = "crack" | "ring" | "checker" | "corridor" | "cross";
+export type CaveinPattern = "crack" | "ring" | "checker" | "corridor" | "cross" | "giant" | "gap";
 
 /**
  * The cave-in ("Einsturz"): the hazard level of the tunnels of chapter 1. No enemy comes. The roof of the tunnel caves
@@ -483,15 +483,15 @@ export const CAVEIN = {
       "ring",
       "checker",
       "corridor",
+      "giant",
       "crack",
       "cross",
-      "ring",
       "checker",
+      "gap",
       "corridor",
-      "cross",
-      "checker",
+      "gap",
     ] satisfies CaveinPattern[],
-    /** The hint of a ring, a checkerboard and a corridor shows this long, the first time. */
+    /** The hint of a ring, a checkerboard, a corridor, a giant clod and a gap shows this long, the first time. */
     hintSeconds: 2.4,
     /**
      * A crack runs across the roof: crumbs fall on a straight line through a place near Seven, one after the other,
@@ -503,6 +503,23 @@ export const CAVEIN = {
      * he is safe.
      */
     corridor: { gap: 130 },
+    /**
+     * A giant clod (the user's wish, 2026-12-08): its shadow covers almost the whole height of the field, over Seven.
+     * It falls slowly: Seven has time to fly to the side.
+     */
+    giant: { radius: 360, fallSeconds: 2.2, aimSpread: 100 },
+    /**
+     * The whole field falls, but one gap (the user's wish, 2026-12-08): crumbs of `radius` close together cover the
+     * field, but none falls within `gapRadius` of a place `gapFrom` to `gapTo` from Seven. He must fly there.
+     */
+    gap: {
+      spacing: 120,
+      radius: 72,
+      gapRadius: 150,
+      gapFrom: 260,
+      gapTo: 460,
+      fallSeconds: 1.8,
+    },
     /** A ring of crumbs falls around Seven, all at once: in its middle he is safe. */
     ring: { reach: 190, radius: 55, fallSeconds: 1.2 },
     /**
@@ -544,20 +561,15 @@ export const CLOD = {
   /** A clod that Seven shoots in its fall drops this much pollen. */
   pollen: 2,
   /**
-   * A clod of at least this size does not burst when it lands: it lies on the floor as a boulder for `lieSeconds`, until
-   * the collapse at the end at the latest (the user's idea, 2026-12-08). Its body hurts. Seven can shoot it for
-   * `lyingPollen`, less than in its fall. Then it crumbles.
-   */
-  liesFrom: 1.05,
-  lieSeconds: 10,
-  lyingPollen: 1,
-  /**
    * This part of the big clods is rich: it has veins of pollen, which shine golden (the user wanted the level more
-   * enjoyable, 2026-12-08). It always lies on the floor, and it drops `richPollen`, in its fall or on the floor: a
-   * reason to fly into the danger.
+   * enjoyable, 2026-12-08). Only a rich clod does not burst when it lands: it lies on the floor as a boulder for
+   * `lieSeconds`, until the collapse at the end at the latest (the user's idea). Its body hurts. It drops `richPollen`,
+   * in its fall or on the floor: a reason to fly into the danger. Then it crumbles. (First all big clods of the size 1.05
+   * or more lay on the floor: the user wanted to see which ones stay.)
    */
-  richPart: 0.3,
+  richPart: 0.35,
   richPollen: 5,
+  lieSeconds: 10,
 };
 
 /**

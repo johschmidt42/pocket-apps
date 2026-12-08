@@ -213,18 +213,25 @@ export function showsCollapseHint(state: GameState): boolean {
 function moveFalls(state: GameState, events: SimEvent[]): void {
   const rubble = ticksOf(CAVEIN.rubbleSeconds);
   state.falls = state.falls.filter((fall) => fall.ticks < fall.fallTicks + rubble);
+  let landed = 0;
   for (const fall of state.falls) {
     fall.ticks += 1;
-    if (fall.ticks === fall.fallTicks) {
-      events.push({
-        type: "clod-impact",
-        x: fall.x,
-        y: fall.y,
-        size: 1,
-      });
+    if (fall.ticks !== fall.fallTicks) continue;
+    landed += 1;
+    // A giant clod lands with the boom of a big clod. When many crumbs land at once (a whole field), only some of
+    // them make a sound and dust: a hundred at once were too much.
+    const giant = fall.radius >= CAVEIN.patterns.giant.radius;
+    if (giant || landed <= MOST_LANDINGS) {
+      events.push({ type: "clod-impact", x: fall.x, y: fall.y, size: giant ? 3 : 1 });
+    }
+    if (landed === MOST_LANDINGS + 1) {
+      events.push({ type: "clod-impact", x: state.player.x, y: state.player.y, size: 3 });
     }
   }
 }
+
+/** At most this many landings in one tick make a sound and dust; more make one big landing. */
+const MOST_LANDINGS = 8;
 
 /** True if a place is in the field, away from its edges: a crumb of a pattern falls only there. */
 function inField(x: number, y: number): boolean {
@@ -250,8 +257,11 @@ function patternNow(
   return end <= cavein.seconds - CAVEIN.collapse.seconds ? { kind, index, ticks } : null;
 }
 
-/** The hint of a ring, a checkerboard or a corridor: in the first seconds of its first one. */
-export function patternHint(state: GameState): "ring" | "checker" | "corridor" | null {
+/** A pattern with a hint, the first time. */
+export type HintedPattern = Exclude<CaveinPattern, "crack" | "cross">;
+
+/** The hint of a ring, a checkerboard, a corridor, a giant clod or a gap: in the first seconds of its first one. */
+export function patternHint(state: GameState): HintedPattern | null {
   const pattern = patternNow(state);
   if (pattern === null || pattern.ticks >= ticksOf(CAVEIN.patterns.hintSeconds)) return null;
   const { kind, index } = pattern;
@@ -365,6 +375,50 @@ function checkerFalls(state: GameState): Fall[] {
   return falls;
 }
 
+/** A giant clod over Seven: its shadow covers almost the whole height of the field. */
+function giantFalls(state: GameState): Fall[] {
+  const { radius, fallSeconds, aimSpread } = CAVEIN.patterns.giant;
+  const limitX = FIELD.width / 2 - radius;
+  const limitY = Math.max(FIELD.height / 2 - radius, 0);
+  const x = state.player.x + (random(state) * 2 - 1) * aimSpread;
+  const y = state.player.y;
+  return [
+    fallAt(
+      state,
+      Math.min(Math.max(x, -limitX), limitX),
+      Math.min(Math.max(y, -limitY), limitY),
+      radius,
+      fallSeconds,
+    ),
+  ];
+}
+
+/**
+ * The whole field falls, but one gap: crumbs close together (in rows that are moved by half a place, so that they
+ * cover the floor), and none near the gap. The gap is in the field, away from Seven: he must fly there.
+ */
+function gapFalls(state: GameState): Fall[] {
+  const { spacing, radius, gapRadius, gapFrom, gapTo, fallSeconds } = CAVEIN.patterns.gap;
+  const angle = random(state) * 2 * Math.PI;
+  const reach = gapFrom + (gapTo - gapFrom) * random(state);
+  const limitX = FIELD.width / 2 - CAVEIN.edge - gapRadius / 2;
+  const limitY = FIELD.height / 2 - CAVEIN.edge - gapRadius / 2;
+  const gapX = Math.min(Math.max(state.player.x + Math.cos(angle) * reach, -limitX), limitX);
+  const gapY = Math.min(Math.max(state.player.y + Math.sin(angle) * reach, -limitY), limitY);
+  state.fallGap = { x: gapX, y: gapY };
+  const rowHeight = (spacing * Math.sqrt(3)) / 2;
+  const falls: Fall[] = [];
+  for (let row = 0; row * rowHeight <= FIELD.height; row++) {
+    const y = -FIELD.height / 2 + row * rowHeight;
+    const shift = row % 2 === 0 ? 0 : spacing / 2;
+    for (let x = -FIELD.width / 2 + shift; x <= FIELD.width / 2; x += spacing) {
+      if (Math.hypot(x - gapX, y - gapY) < gapRadius) continue;
+      falls.push(fallAt(state, x, y, radius, fallSeconds));
+    }
+  }
+  return falls;
+}
+
 /** The crumbs of a pattern. */
 function patternFalls(state: GameState, kind: CaveinPattern): Fall[] {
   switch (kind) {
@@ -378,6 +432,10 @@ function patternFalls(state: GameState, kind: CaveinPattern): Fall[] {
       return corridorFalls(state);
     case "cross":
       return crossFalls(state);
+    case "giant":
+      return giantFalls(state);
+    case "gap":
+      return gapFalls(state);
   }
 }
 
@@ -393,6 +451,8 @@ export function caveinFalls(
   events: SimEvent[],
 ): void {
   moveFalls(state, events);
+  // The gap is over with its pattern.
+  if (patternNow(state)?.kind !== "gap") state.fallGap = null;
   if (!isCollapsing(state) || state.over !== null) return;
   if (caveinSeconds(state) < CAVEIN.calmSeconds) return;
   state.falls.push(...collapseRow(state, group, events));
@@ -450,10 +510,7 @@ export function moveClod(
   if (clod.state === "falling" && clod.stateTicks >= clod.fallTicks) {
     setState(clod, "landed");
     const untilCollapse = Math.max(ticksOf(-collapseSeconds(state)), 0);
-    clod.lieTicks =
-      clod.rich || clod.size >= CLOD.liesFrom
-        ? Math.min(ticksOf(CLOD.lieSeconds), untilCollapse)
-        : 0;
+    clod.lieTicks = clod.rich ? Math.min(ticksOf(CLOD.lieSeconds), untilCollapse) : 0;
     events.push({ type: "clod-impact", x: clod.x, y: clod.y, size: 3 });
     // Its rubble lies on the floor for a time: a landed crumb of its size, which does not hurt.
     state.falls.push({
@@ -501,6 +558,5 @@ export function clodDied(state: GameState, clod: Clod): void {
   const shot =
     clod.state === "falling" || (clod.state === "lying" && clod.stateTicks < clod.lieTicks);
   if (!shot) return;
-  const pollen = clod.state === "falling" ? CLOD.pollen : CLOD.lyingPollen;
-  dropPollen(state, clod.x, clod.y, clod.rich ? CLOD.richPollen : pollen);
+  dropPollen(state, clod.x, clod.y, clod.rich ? CLOD.richPollen : CLOD.pollen);
 }

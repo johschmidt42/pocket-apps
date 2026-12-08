@@ -838,6 +838,8 @@ const ENGLISH = {
     ring: "Stay in the middle!",
     checker: "Fly onto the fresh rubble!",
     corridor: "Stay between the cracks!",
+    giant: "Get out from under the giant clod!",
+    gap: "Fly to the gap!",
     catch: "Catch the bubble: a sugar rush!",
   } satisfies Record<LessonHint, string>,
   lessonKeys: {
@@ -856,6 +858,8 @@ const ENGLISH = {
     ring: "The ring closes around you",
     checker: "The other half falls next",
     corridor: "They run past you",
+    giant: "Fly to the side",
+    gap: "Only there nothing falls",
   } satisfies Record<LessonHint, string>,
   /** The lines under the jar of pollen after a won level (the bonus and the pollen of Seven), for a screen reader. */
   pollenSummary: "Your pollen",
@@ -1688,6 +1692,8 @@ const GERMAN: Texts = {
     ring: "Bleib in der Mitte!",
     checker: "Flieg auf den frischen Schutt!",
     corridor: "Bleib zwischen den Rissen!",
+    giant: "Raus unter dem Riesenbrocken!",
+    gap: "Flieg zur Lücke!",
   },
   lessonKeys: {
     fly: "Maus oder WASD",
@@ -1705,6 +1711,8 @@ const GERMAN: Texts = {
     ring: "Der Ring schließt sich um dich",
     checker: "Die andere Hälfte fällt gleich",
     corridor: "Sie laufen an dir vorbei",
+    giant: "Flieg zur Seite",
+    gap: "Nur dort fällt nichts",
   },
   pollenJar: (pollen, dropped) => `Pollen gesammelt: ${String(pollen)} von ${String(dropped)}`,
   levels: "Level",

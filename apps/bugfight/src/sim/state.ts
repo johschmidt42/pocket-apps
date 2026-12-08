@@ -1352,8 +1352,13 @@ export type GameState = {
   beam: Beam | null;
   enemies: Enemy[];
   drops: Drop[];
-  /** The crumbs and roots of a cave-in that fall now. */
+  /** The crumbs of a cave-in that fall now. */
   falls: Fall[];
+  /**
+   * The middle of the only gap while the whole field of a cave-in falls (the pattern "gap"), else `null`. The player
+   * sees the gap; the bot flies there.
+   */
+  fallGap: { x: number; y: number } | null;
   loot: Loot[];
   /** The grains of pollen that Seven collected. */
   score: number;
@@ -1484,6 +1489,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
     enemies,
     drops: [],
     falls: [],
+    fallGap: null,
     loot: [],
     score: 0,
     dropped: 0,

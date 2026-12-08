@@ -1408,11 +1408,13 @@ describe("the picture of the game", () => {
       },
     ];
     show(view, state, 1 / 60);
-    const [shadows, rubble, sand, timeRings, ...crumbKinds] = scene.getObjectByName("falls")!
-      .children as InstancedMesh[];
+    const [shadows, rubble, sand, timeRings, giants, ...crumbKinds] = scene
+      .getObjectByName("falls")!
+      .children.filter((child): child is InstancedMesh => "isInstancedMesh" in child);
     // Two crumbs and the big clod in the air have shadows, rings of time and trails of sand; the landed crumb is rubble.
     expect(shadows!.count).toBe(3);
     expect(timeRings!.count).toBe(3);
+    expect(giants!.count).toBe(0);
     expect(sand!.count).toBe(3 * 5);
     expect(rubble!.count).toBe(1);
     // The ring of time closes on the shadow: early in the fall it is wider than late in the fall.
@@ -1435,6 +1437,13 @@ describe("the picture of the game", () => {
     show(view, state, 1 / 60);
     expect(shadows!.count).toBe(0);
     expect(rubble!.count).toBe(0);
+    // While a whole field falls, a light shows the gap.
+    const light = scene.getObjectByName("gap-light")!;
+    expect(light.visible).toBe(false);
+    state.fallGap = { x: 120, y: -80 };
+    show(view, state, 1 / 60);
+    expect(light.visible).toBe(true);
+    expect(light.position.x).toBe(120);
     view.dispose();
   });
 

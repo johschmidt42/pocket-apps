@@ -84,7 +84,9 @@ export type LessonHint =
   | "collapse"
   | "ring"
   | "checker"
-  | "corridor";
+  | "corridor"
+  | "giant"
+  | "gap";
 
 /** Starts a lesson with its first step. The game calls it for a new game of a lesson. */
 export function startLesson(state: GameState, steps: LessonStep[]): void {
