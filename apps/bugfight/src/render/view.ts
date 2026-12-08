@@ -25,6 +25,7 @@ import { secondsSinceLeft } from "../sim/lesson.ts";
 import { TICK_SECONDS } from "../sim/field.ts";
 import { createTreeView, OPEN_SKY } from "./tree-view.ts";
 import { createCourtView } from "./court-view.ts";
+import { createPassageView } from "./passage-view.ts";
 import { createWeatherView } from "./weather-view.ts";
 import { entranceOf } from "../sim/bigcaterpillar.ts";
 import { antQueenAlarm } from "../sim/antqueen.ts";
@@ -79,6 +80,11 @@ export type View = {
    * changes the lights of the figures to the lights of this scene. It frees the old background.
    */
   setScene: (scene: SceneName, form?: NestForm | null) => void;
+  /**
+   * The same as `setScene`, but softly, in the flight of a journey: the floor gets dark, the new picture comes, and the
+   * floor gets light again (`passage-view.ts`). Nothing happens when the picture is the same.
+   */
+  passTo: (scene: SceneName, form?: NestForm | null) => void;
   /** Gives Seven another color of his back. */
   setSevenColor: (color: SevenColor) => void;
   /**
@@ -152,6 +158,7 @@ const SCENE_ORDER = [
   "background",
   "court",
   "tree",
+  "passage",
   "gas",
   "stink",
   "webs",
@@ -201,6 +208,7 @@ function allLayers<const T extends readonly LayerName[]>(order: T & AllLayers<T>
  */
 const UPDATE_ORDER = allLayers([
   "background",
+  "passage",
   "court",
   "gas",
   "stink",
@@ -247,6 +255,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const weather = createWeatherView();
   const tree = createTreeView();
   const court = createCourtView();
+  const passage = createPassageView();
   const effects = createEffects(COSMETIC_SEED + 1);
   const gas = createGasView();
   const beam = createBeamView();
@@ -513,6 +522,15 @@ function createView(container: HTMLElement, scene: SceneName): View {
       reset: effects.reset,
       dispose: effects.dispose,
     },
+    passage: {
+      object: passage.object,
+      update: (_, moment) => {
+        passage.update(moment.seconds);
+      },
+      // A new game shows its picture at once.
+      reset: passage.finish,
+      dispose: passage.dispose,
+    },
     court: {
       object: court.object,
       update: (state, moment) => {
@@ -595,6 +613,18 @@ function createView(container: HTMLElement, scene: SceneName): View {
     },
   };
 
+  /** Paints the background of a scene in place of the one before, with its lights. */
+  const paintScene = (next: SceneName, form: NestForm | null) => {
+    if (next === shown && form === shownForm) return;
+    shown = next;
+    shownForm = form;
+    stage.scene.remove(background.object);
+    background.dispose();
+    background = backgroundOf(next, form);
+    stage.scene.add(background.object);
+    lights.set(background.lights);
+  };
+
   stage.scene.add(lights.object);
   for (const name of SCENE_ORDER) stage.scene.add(layers[name].object);
   let figures = true;
@@ -618,14 +648,14 @@ function createView(container: HTMLElement, scene: SceneName): View {
       figures = false;
     },
     setScene(next, form = null) {
+      passage.cancel();
+      paintScene(next, form);
+    },
+    passTo(next, form = null) {
       if (next === shown && form === shownForm) return;
-      shown = next;
-      shownForm = form;
-      stage.scene.remove(background.object);
-      background.dispose();
-      background = backgroundOf(next, form);
-      stage.scene.add(background.object);
-      lights.set(background.lights);
+      passage.start(() => {
+        paintScene(next, form);
+      });
     },
     dispose() {
       for (const name of UPDATE_ORDER) layers[name].dispose();

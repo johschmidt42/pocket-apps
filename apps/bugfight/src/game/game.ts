@@ -274,8 +274,8 @@ export type Game = {
   /** Chooses the color of Seven. Only in the settings. */
   setSevenColor: (color: SevenColor) => void;
   /**
-   * Sets the flow of the campaign (a setting of the save game): "journey" makes a part of the campaign one flight.
-   * The address option `?flow=journey` makes it a journey too.
+   * Sets the flow of the campaign (a setting of the save game), on any screen: "journey" makes a part of the campaign
+   * one flight. The address option `?flow=journey` makes it a journey too.
    */
   setFlow: (flow: CampaignFlow) => void;
   /** Chooses the special weapon. Only on the setup screen. */
@@ -727,6 +727,8 @@ export function createGame(
     journey = { pollen: journey.pollen + state.score, dropped: journey.dropped + state.dropped };
     level = next;
     games += 1;
+    // In chapter 1, each level has its own part of the nest: Seven flies through a dark passage to it.
+    view.passTo(partOf(next).scene, formOf(next));
     Object.assign(state, stateOfGame());
     state.player.level = startLevel();
     applyUpgrades(state, progress.upgrades);

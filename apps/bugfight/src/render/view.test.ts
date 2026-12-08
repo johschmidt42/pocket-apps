@@ -814,6 +814,30 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
+  it("passes softly to another picture of the nest in a journey: dark first, then the new picture", () => {
+    const { view, scene } = createView("antnest");
+    const state = createState(1);
+    const passage = () => scene.getObjectByName("passage")!;
+    view.setScene("antnest", "brood");
+    const lights = lightsOf(scene)[0]?.color.getHexString();
+    view.passTo("antnest", "brood");
+    expect(passage().visible).toBe(false);
+    view.passTo("antnest", "fungus");
+    show(view, state, 0.1);
+    expect(passage().visible).toBe(true);
+    // Still dark: the old picture.
+    expect(lightsOf(scene)[0]?.color.getHexString()).toBe(lights);
+    show(view, state, 2);
+    expect(passage().visible).toBe(false);
+    expect(lightsOf(scene)[0]?.color.getHexString()).not.toBe(lights);
+    // A picture at once ends a passage, with no change after it.
+    view.passTo("antnest", "brood");
+    view.setScene("antnest", "tunnels");
+    show(view, state, 2);
+    expect(passage().visible).toBe(false);
+    view.dispose();
+  });
+
   it("changes the lights with the scene, also for the figure of the gallery", () => {
     const { view, scene } = createView();
     expect(lightsOf(scene)).toHaveLength(2);

@@ -29,6 +29,7 @@ function setup(options: GameOptions = {}, progress?: CampaignProgress) {
     draw: vi.fn<() => void>(),
     reset: vi.fn<() => void>(),
     setScene: vi.fn<View["setScene"]>(),
+    passTo: vi.fn<View["passTo"]>(),
     setSevenColor: vi.fn<View["setSevenColor"]>(),
     hideFigures: vi.fn<View["hideFigures"]>(),
     dispose: vi.fn<() => void>(),
@@ -921,7 +922,7 @@ describe("the campaign", () => {
   });
 
   it("flies on in the journey: a won level is a checkpoint, and Seven leaves the workshop to the next level", async () => {
-    const { game, state } = setup(readOptions("?flow=journey"), {
+    const { game, state, view } = setup(readOptions("?flow=journey"), {
       cleared: ["first-wings", "toolbox"],
       pollen: 30,
       upgrades: NO_UPGRADES,
@@ -941,6 +942,8 @@ describe("the campaign", () => {
     expect(game.info().screen).toBe("playing");
     expect(game.info().hud.checkpoint).toBe(1);
     expect(game.info().progress.cleared).toContain("rain");
+    // The picture passes softly to the place of the next level (in the tutorial, the same garden).
+    expect(view.passTo).toHaveBeenCalledWith("garden", null);
     // Seven flies to the shop by himself: the workshop opens.
     await vi.waitFor(
       () => {

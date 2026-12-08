@@ -49,6 +49,8 @@ export const LAYER = {
   dust: -200,
   /** The shade of the clouds of a shower of rain lies over the background, under the gas and the enemies. */
   weather: -150,
+  /** The dark veil of a passage to the next picture of a place in a journey (`passage-view.ts`): over the floor. */
+  passage: -140,
   /** The gas of Seven is behind the enemies (at 0), so that it never hides an enemy or a shot. */
   gas: -100,
   /**

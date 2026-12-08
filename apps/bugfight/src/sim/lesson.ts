@@ -37,7 +37,7 @@ export const FLOWER_RADIUS = 34;
 export const VISIT = {
   approach: { distance: 1100, seconds: 4.5 },
   /**
-   * In the journey (`?flow=journey`), Seven comes from where the level before ended: first he glides to his start
+   * In the journey (the setting "One flight"), Seven comes from where the level before ended: first he glides to his start
    * (`speed` field units per second at most), his head in his direction. Then he turns up again (`turnSeconds`: in
    * this time about two thirds of a turn). He is at his start when he is `near` to it.
    */

@@ -4,6 +4,7 @@ import { createContext, useContext } from "react";
 import type { SceneName } from "../content/scenes.ts";
 import type { Fight } from "../content/rounds.ts";
 import type { LevelId, PartId } from "../content/campaign.ts";
+import type { CampaignFlow } from "../schema.ts";
 import type { LessonHint } from "../sim/lesson.ts";
 import type { BossChoice, EnemyChoice } from "../content/waves.ts";
 import type { SoundName } from "../content/sounds.ts";
@@ -144,7 +145,7 @@ const ENGLISH = {
   volumeEffects: "Sounds",
   campaignFlow: "Campaign",
   campaignFlowNames: { levels: "Level by level", journey: "One flight" } satisfies Record<
-    "levels" | "journey",
+    CampaignFlow,
     string
   >,
   volumeLevels: {

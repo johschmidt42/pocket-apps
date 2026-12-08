@@ -67,7 +67,7 @@ export function GameStage({
     if (hasFolder) update((current) => ({ ...current, sound: next }));
     else setTabVolume(next);
   }
-  // The flow of the campaign, as the volume: in the save game, or only in this tab without a data folder.
+  // The flow of the campaign, the same as the volume: in the save game, or only in this tab without a data folder.
   const [tabFlow, setTabFlow] = useState<CampaignFlow | null>(null);
   const flow = hasFolder ? data.flow : (tabFlow ?? data.flow);
   function changeFlow(next: CampaignFlow): void {

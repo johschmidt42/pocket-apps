@@ -28,7 +28,7 @@ export type Screen =
  * - "campaign", "setup", "settings": the three buttons of the title.
  * - "map": back to the map of the campaign, from the pause, after a level, or out of the workshop.
  * - "shop": Seven is at the shop of the mechanic: the workshop opens.
- * - "leave": out of the workshop, the journey goes on (`?flow=journey`): the game runs again.
+ * - "leave": out of the workshop, the journey goes on (the setting "One flight"): the game runs again.
  * - "figures", "sounds": the buttons of the settings that open the figures and the sound lab.
  * - "back": one step back in the menus: to the title, or from the figures or the sound lab to the settings.
  * - "start": the button of the setup or of the map. "again": the button after a game. Both start a new game.

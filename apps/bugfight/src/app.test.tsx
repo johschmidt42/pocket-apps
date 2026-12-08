@@ -20,6 +20,7 @@ function fakeFactory(supported = true) {
       draw: vi.fn<View["draw"]>(),
       reset: vi.fn<View["reset"]>(),
       setScene: vi.fn<View["setScene"]>(),
+      passTo: vi.fn<View["passTo"]>(),
       setSevenColor: vi.fn<View["setSevenColor"]>(),
       hideFigures: vi.fn<View["hideFigures"]>(),
       dispose: vi.fn<View["dispose"]>(),
@@ -334,6 +335,15 @@ describe("bugfight", () => {
     expect(setVolume).toHaveBeenLastCalledWith({ music: 0.5, effects: 1, muted: false });
     await user.keyboard("{Control>}m{/Control}");
     expect(setVolume).toHaveBeenLastCalledWith({ music: 0.5, effects: 1, muted: false });
+  });
+
+  it("sets the flow of the campaign in the settings: level by level first, then one flight", async () => {
+    const { user } = setup();
+    await user.click(await screen.findByRole("button", { name: "Settings" }));
+    const flow = screen.getByRole("radiogroup", { name: "Campaign" });
+    expect(within(flow).getByRole("radio", { name: "Level by level" })).toBeChecked();
+    await user.click(within(flow).getByRole("radio", { name: "One flight" }));
+    expect(within(flow).getByRole("radio", { name: "One flight" })).toBeChecked();
   });
 
   it("opens the sound lab from the settings, and goes back", async () => {

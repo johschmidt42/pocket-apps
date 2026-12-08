@@ -162,17 +162,17 @@ Rules and numbers:
   - "brood": eggs, larvae and pupae, in a warm, red light, with no shaft of light. In the middle: piles of pupae, eggs and larvae.
   - **The middle is not empty** (the user, 2026-12-07: the nest was too uniform, always hollows at the sides and a free middle). Things in the middle may stand out as in the garden: the figures and the shots still show well on them.
   - Later, one at a time with the user's look: more new things, for example the wing cases of beetles in the storerooms or workers that carry leaves in the fungus garden.
-  - In the journey (`?flow=journey`), the next level keeps the form of the level before: the journey is a test of the tutorial only.
+  - In the journey, Seven flies through a dark passage to the form of the next level: the floor gets dark, the new form comes, and the floor gets light again (`render/passage-view.ts`; the user wanted a soft change, not a cut).
 - **Still open:** the second hazard level, the two workshops (new upgrades, for example a second step of the strength), the mentor, and more new things in the forms.
 
 ## The journey (a test since 2026-12-07, a setting since 52.0)
 
 The user's idea: the tutorial is one flight, not a list of levels that the player starts on the map. The levels are only
 checkpoints. First it was a test behind the address option `?flow=journey`. Since 52.0 it is a setting (the user's
-wish, 2026-12-08): "Campaign" in the settings, "Level by level" (the default) or "One flight" ("Level für Level",
-"Durchgehend"). The save game keeps it (`flow` in the data file, schema version 7). Without a data folder, it lasts
-only in the tab. The address option still makes a journey, for tests. It works in each part: the tutorial and
-chapter 1:
+wish, 2026-12-08). The setting is "Campaign" in the settings. Its choices are "Level by level" (the default) and "One
+flight" ("Level für Level", "Durchgehend"). The save game keeps it (`flow` in the data file, schema version 7).
+Without a data folder, it lasts only in the tab. The address option still makes a journey, for tests. It works in
+each part: the tutorial and chapter 1:
 
 - **A checkpoint:** a won level saves the progress as before, and the next level of the part starts at once: no screen,
   no map, no slow motion, no fanfare. The picture goes on, and Seven keeps his place and his spots; his weapons are
