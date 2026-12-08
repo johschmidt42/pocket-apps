@@ -2,7 +2,7 @@ import type { Migration } from "@pocket-apps/core/data-file";
 import { z } from "zod";
 
 /**
- * The data of schema version 6 (Bugfight 49.0 to 51.0): the setup with the fire power of the free play, the records,
+ * The data of schema version 6 (Bugfight 49.0 to 52.0): the setup with the fire power of the free play, the records,
  * the progress of the campaign with the upgrades of the workshop, and the volume of the sound.
  */
 const v6 = z.object({
@@ -34,7 +34,7 @@ const v6 = z.object({
 });
 
 /**
- * Version 7 (52.0): the flow of the campaign is a setting. "levels": the player starts each level on the map, as
+ * Version 7 (53.0): the flow of the campaign is a setting. "levels": the player starts each level on the map, as
  * before. "journey": a part of the campaign is one flight, and its levels are checkpoints.
  */
 export const toV7: Migration = (data) => ({ ...v6.parse(data), flow: "levels" });

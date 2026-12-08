@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { toV7 } from "./to-v7.ts";
 
-/** Data of schema version 6, as Bugfight 51.0 wrote it. */
+/** Data of schema version 6, as Bugfight 52.0 wrote it. */
 const V6 = {
   setup: {
     round: {

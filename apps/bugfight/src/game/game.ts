@@ -338,7 +338,7 @@ export type GameOptions = {
   /** The pollen of Seven in the campaign at the start, for tests of the workshop. */
   pollen?: number;
   /**
-   * The journey (`?flow=journey`; the user's idea of 2026-12-07, a setting since 52.0: `setFlow`): a part of the
+   * The journey (`?flow=journey`; the user's idea of 2026-12-07, a setting since 53.0: `setFlow`): a part of the
    * campaign is one flight. A won level is a checkpoint: the next level starts at once, with no screen and no map,
    * and the picture goes on.
    */

@@ -165,10 +165,10 @@ Rules and numbers:
   - In the journey, Seven flies through a dark passage to the form of the next level: the floor gets dark, the new form comes, and the floor gets light again (`render/passage-view.ts`; the user wanted a soft change, not a cut).
 - **Still open:** the second hazard level, the two workshops (new upgrades, for example a second step of the strength), the mentor, and more new things in the forms.
 
-## The journey (a test since 2026-12-07, a setting since 52.0)
+## The journey (a test since 2026-12-07, a setting since 53.0)
 
 The user's idea: the tutorial is one flight, not a list of levels that the player starts on the map. The levels are only
-checkpoints. First it was a test behind the address option `?flow=journey`. Since 52.0 it is a setting (the user's
+checkpoints. First it was a test behind the address option `?flow=journey`. Since 53.0 it is a setting (the user's
 wish, 2026-12-08). The setting is "Campaign" in the settings. Its choices are "Level by level" (the default) and "One
 flight" ("Level für Level", "Durchgehend"). The save game keeps it (`flow` in the data file, schema version 7).
 Without a data folder, it lasts only in the tab. The address option still makes a journey, for tests. It works in
