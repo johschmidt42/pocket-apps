@@ -9,7 +9,7 @@ import { woodant } from "../models/woodant.ts";
 import { armyant } from "../models/armyant.ts";
 import { kamikaze } from "../models/kamikaze.ts";
 import { trapjaw } from "../models/trapjaw.ts";
-import { clod } from "../models/clod.ts";
+import { clod, fallTurn } from "../models/clod.ts";
 import { anopheles } from "../models/anopheles.ts";
 import { argiope } from "../models/argiope.ts";
 import { beetle } from "../models/beetle.ts";
@@ -912,13 +912,19 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
   },
   clod: {
     figure: clod,
-    motion: byState({ falling: "fall", landed: "fall" }),
+    motion: byState({ falling: "fall", landed: "fall", lying: "fall" }),
     attackMotions: [],
-    // The part of its fall that is over: it gets smaller on its way down. Each clod has its own size.
-    input: (enemy) => ({
-      fall: enemy.state === "landed" ? 1 : Math.min(enemy.stateTicks / enemy.fallTicks, 1),
-      size: enemy.size,
-    }),
+    // The part of its fall that is over: it gets smaller on its way down. Each clod has its own size and its own turn;
+    // on the floor, it turns no more.
+    input: (enemy) => {
+      const fallen =
+        enemy.state === "falling" ? Math.min(enemy.stateTicks, enemy.fallTicks) : enemy.fallTicks;
+      return {
+        fall: fallen / enemy.fallTicks,
+        size: enemy.size,
+        turn: fallTurn(enemy.look, fallen * TICK_SECONDS),
+      };
+    },
     seenFromAbove: null,
     carrier: null,
     lantern: null,

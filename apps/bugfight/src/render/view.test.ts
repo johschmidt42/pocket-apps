@@ -1401,6 +1401,7 @@ describe("the picture of the game", () => {
         delayTicks: 0,
         gasTicks: 0,
         fallTicks: 156,
+        lieTicks: 0,
         look: 0.2,
         size: 1.2,
       },

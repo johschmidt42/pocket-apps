@@ -13,7 +13,9 @@ import {
 import { CAVEIN } from "../content/enemies.ts";
 import { clodImpactRadius } from "../sim/cavein.ts";
 import { ticksOf } from "../sim/enemy-helpers.ts";
+import { fallTurn } from "../models/clod.ts";
 import { ease } from "../models/pose.ts";
+import { TICK_SECONDS } from "../sim/field.ts";
 import type { GameState } from "../sim/state.ts";
 import { paintClodCanvas } from "./clod-painter.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
@@ -98,19 +100,20 @@ function shadowTexture(): CanvasTexture {
 /**
  * The ring of time: a bright ring that closes on the edge of the shadow and touches it when the fall lands. The falls
  * have different times; the ring shows when each one lands (the user found it hard to tell, 2026-12-08). Its line is
- * at 54 of its 64 pixels, as the ring of sand of the shadow.
+ * at 108 of its 128 pixels (54 of 64), as the ring of sand of the shadow.
  */
 function timeRingTexture(): CanvasTexture {
-  return texture(128, 128, (context) => {
-    context.strokeStyle = "rgba(255, 190, 90, 0.35)";
-    context.lineWidth = 9;
+  // A thin line with a soft glow. (The first line was 4 times as thick: the user found it too thick.)
+  return texture(256, 256, (context) => {
+    context.strokeStyle = "rgba(255, 190, 90, 0.3)";
+    context.lineWidth = 6;
     context.beginPath();
-    context.arc(64, 64, 54, 0, Math.PI * 2);
+    context.arc(128, 128, 108, 0, Math.PI * 2);
     context.stroke();
     context.strokeStyle = "rgba(255, 226, 160, 0.95)";
-    context.lineWidth = 3.5;
+    context.lineWidth = 2.5;
     context.beginPath();
-    context.arc(64, 64, 54, 0, Math.PI * 2);
+    context.arc(128, 128, 108, 0, Math.PI * 2);
     context.stroke();
   });
 }
@@ -286,7 +289,7 @@ export function createFallsView(): FallsView {
         const kind = crumbs[Math.floor(fall.look * CRUMB_KINDS) % CRUMB_KINDS] ?? crumbs[0];
         const wide = fall.radius * 1.1 * near;
         if (kind !== undefined)
-          put(kind.mesh, fallX, fallY, fall.look * Math.PI * 2 + part * 2.5, wide, wide);
+          put(kind.mesh, fallX, fallY, fallTurn(fall.look, fall.ticks * TICK_SECONDS), wide, wide);
       }
       // The shadows and the rings of time of the big clods: as wide as the place where they hurt (each clod has its own
       // size). Sand trickles from the roof over them.

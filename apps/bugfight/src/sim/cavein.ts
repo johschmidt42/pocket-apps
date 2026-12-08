@@ -159,6 +159,7 @@ function newClod(state: GameState): Enemy {
     delayTicks: 0,
     gasTicks: 0,
     fallTicks: ticksOf(within(state, CLOD.fallSeconds)),
+    lieTicks: 0,
     look: random(state),
     size,
   };
@@ -388,15 +389,25 @@ export function fallHurts(state: GameState): boolean {
   );
 }
 
-/** Moves one big clod for one tick: it falls; at the end of its fall it lands, and it is an event. */
+/**
+ * Moves one big clod for one tick: it falls; at the end of its fall it lands, and it is an event. A big one then lies
+ * on the floor as a boulder, until the collapse at the end at the latest: there the player needs the whole floor.
+ */
 export function moveClod(
   state: GameState,
   clod: Clod,
   _group: CaveinGroup,
   events: SimEvent[],
 ): void {
+  if (clod.state === "landed" && clod.lieTicks > 0 && clod.stateTicks >= 1) {
+    setState(clod, "lying");
+    return;
+  }
   if (clod.state === "falling" && clod.stateTicks >= clod.fallTicks) {
     setState(clod, "landed");
+    const untilCollapse = Math.max(ticksOf(-collapseSeconds(state)), 0);
+    clod.lieTicks =
+      clod.size >= CLOD.liesFrom ? Math.min(ticksOf(CLOD.lieSeconds), untilCollapse) : 0;
     events.push({ type: "clod-impact", x: clod.x, y: clod.y, size: 3 });
     // Its rubble lies on the floor for a time: a landed crumb of its size, which does not hurt.
     state.falls.push({
@@ -415,17 +426,34 @@ export function isFalling(clod: Clod): boolean {
   return clod.state === "falling";
 }
 
-/** A landed clod is gone in the next tick: its landing hurt in the tick before. */
+/**
+ * A landed clod bursts in the next tick (its landing hurt in the tick before), or a boulder crumbles at the end of its
+ * time.
+ */
 export function clodGone(clod: Clod): boolean {
-  return clod.state === "landed" && clod.stateTicks >= 1;
+  if (clod.state === "landed") return clod.lieTicks === 0 && clod.stateTicks >= 1;
+  return clod.state === "lying" && clod.stateTicks >= clod.lieTicks;
 }
 
-/** The shadow of a landed clod hurts Seven: a circle around it. */
+/** A landed clod hurts Seven in its shadow, a circle around it; a boulder with its whole body. */
 export function clodImpact(clod: Clod): Circle[] {
-  return clod.state === "landed" ? [{ x: clod.x, y: clod.y, radius: clodImpactRadius(clod) }] : [];
+  switch (clod.state) {
+    case "falling":
+      return [];
+    case "landed":
+      return [{ x: clod.x, y: clod.y, radius: clodImpactRadius(clod) }];
+    case "lying":
+      return [{ x: clod.x, y: clod.y, radius: clodRadius(clod) }];
+  }
 }
 
-/** A big clod that Seven shot in its fall drops its pollen. A landed one drops nothing. */
+/**
+ * A big clod that Seven shot in its fall drops its pollen; a boulder that he shot drops less. A clod that burst on its
+ * landing and a boulder that crumbled drop nothing.
+ */
 export function clodDied(state: GameState, clod: Clod): void {
   if (clod.state === "falling") dropPollen(state, clod.x, clod.y, CLOD.pollen);
+  if (clod.state === "lying" && clod.stateTicks < clod.lieTicks) {
+    dropPollen(state, clod.x, clod.y, CLOD.lyingPollen);
+  }
 }

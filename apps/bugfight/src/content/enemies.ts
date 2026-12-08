@@ -520,8 +520,16 @@ export const CLOD = {
   fallSeconds: { min: 1.9, max: 2.9 } satisfies Range,
   /** When it lands, it hurts Seven this far from its middle, for a clod of the size 1. */
   impactRadius: 85,
-  /** A burst clod drops this much pollen. */
+  /** A clod that Seven shoots in its fall drops this much pollen. */
   pollen: 2,
+  /**
+   * A clod of at least this size does not burst when it lands: it lies on the floor as a boulder for `lieSeconds`, until
+   * the collapse at the end at the latest (the user's idea, 2026-12-08). Its body hurts. Seven can shoot it for
+   * `lyingPollen`, less than in its fall. Then it crumbles.
+   */
+  liesFrom: 1.05,
+  lieSeconds: 10,
+  lyingPollen: 1,
 };
 
 /**

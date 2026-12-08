@@ -785,11 +785,13 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     lootless: true,
     // Each clod has its own size.
     targetRadius: clodRadius,
-    // The bot gets out of the shadow of a clod that lands soon.
-    botKeep: (clod) =>
-      clod.state === "falling" && clod.fallTicks - clod.stateTicks < ticksOf(0.9)
+    // The bot gets out of the shadow of a clod that lands soon, and keeps away from a boulder.
+    botKeep: (clod) => {
+      if (clod.state === "lying") return clodRadius(clod) + 30;
+      return clod.state === "falling" && clod.fallTicks - clod.stateTicks < ticksOf(0.9)
         ? clodImpactRadius(clod) + 30
-        : null,
+        : null;
+    },
     botWeapon: () => "own",
   },
 };

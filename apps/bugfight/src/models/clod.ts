@@ -24,14 +24,25 @@ const root: Part = {
   ],
 };
 
+/**
+ * The turn of a falling clod or crumb after `seconds` of its fall, in radians: each one, by its `look`, has its own
+ * start, its own direction and its own speed, from 0.6 to 3 radians per second. (All turned the same way at the same
+ * speed: the user did not like it.)
+ */
+export function fallTurn(look: number, seconds: number): number {
+  const direction = look < 0.5 ? -1 : 1;
+  const speed = 0.6 + 2.4 * ((look * 7.31) % 1);
+  return look * Math.PI * 2 + direction * speed * seconds;
+}
+
 /** The size of the clod near the roof, as a factor of its size on the floor. */
 const ROOF_SIZE = 2.4;
 
-/** Its fall: big near the camera, smaller and smaller to the floor, and it turns slowly. */
+/** Its fall: big near the camera, smaller and smaller to the floor, and it turns (input `turn`). */
 function falling(input: FigureInput): Pose {
   const part = input.fall ?? 1;
   const size = (ROOF_SIZE + (1 - ROOF_SIZE) * ease(part)) * (input.size ?? 1);
-  return { body: { grow: size, turn: [0, 0, input.time * 0.9] } };
+  return { body: { grow: size, turn: [0, 0, input.turn ?? input.time * 0.9] } };
 }
 
 function pose(input: FigureInput): FigurePose {

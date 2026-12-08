@@ -1138,9 +1138,14 @@ export type Raindrop = EnemyBase & {
  */
 export type Clod = EnemyBase & {
   kind: "clod";
-  /** "falling": Seven can shoot it, its body does not hurt (it is over him). "landed": it hurts in its shadow. */
-  state: "falling" | "landed";
+  /**
+   * "falling": Seven can shoot it, its body does not hurt (it is over him). "landed": it hurts in its shadow, for one
+   * tick. "lying": a big one lies on the floor as a boulder; its body hurts, and Seven can shoot it.
+   */
+  state: "falling" | "landed" | "lying";
   fallTicks: number;
+  /** The ticks that it lies on the floor after it landed. 0: it bursts when it lands. */
+  lieTicks: number;
   /** A number from 0 to 1 that differs for each clod: its shape and its turn. */
   look: number;
   /** Its size: a factor for its radius, its hit points, its picture and the place where it hurts (`CLOD.size`). */

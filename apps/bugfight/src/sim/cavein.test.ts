@@ -191,6 +191,8 @@ describe("the cave-in", () => {
     const state = game();
     runUntil(state, () => clodsOf(state).length > 0, 20);
     const clod = clodsOf(state)[0]!;
+    // A small clod: it does not lie on the floor.
+    clod.size = 0.8;
     expect(simOf("clod").harmless?.(clod)).toBe(true);
     expect(simOf("clod").moreBodies?.(clod)).toEqual([]);
     runUntil(state, () => clod.state === "landed", CLOD.fallSeconds.max + 0.1);
@@ -202,6 +204,49 @@ describe("the cave-in", () => {
     expect(state.enemies.includes(clod)).toBe(false);
     // A landed clod drops no pollen.
     expect(state.loot.filter((loot) => loot.kind === "pollen")).toHaveLength(0);
+  });
+
+  test("a big clod lies on the floor as a boulder: its body hurts, Seven can shoot it for less pollen", () => {
+    const state = game();
+    runUntil(state, () => clodsOf(state).length > 0, 20);
+    const clod = clodsOf(state)[0]!;
+    clod.size = CLOD.liesFrom + 0.1;
+    runUntil(state, () => clod.state === "lying", CLOD.fallSeconds.max + 0.2);
+    expect(clod.lieTicks).toBe(CLOD.lieSeconds * TICKS_PER_SECOND);
+    expect(simOf("clod").harmless?.(clod)).toBe(false);
+    expect(simOf("clod").moreBodies?.(clod)).toEqual([
+      { x: clod.x, y: clod.y, radius: clodRadius(clod) },
+    ]);
+    expect(simOf("clod").botKeep?.(clod)).toBe(clodRadius(clod) + 30);
+    expect(hurt(state, clod, 1000, [])).toBe(true);
+    const grains = state.loot.reduce(
+      (sum, loot) => sum + (loot.kind === "pollen" ? loot.grains : 0),
+      0,
+    );
+    expect(grains).toBe(CLOD.lyingPollen);
+  });
+
+  test("a boulder crumbles after its time, without pollen, and at the collapse at the latest", () => {
+    const state = game();
+    runUntil(state, () => clodsOf(state).length > 0, 20);
+    const clod = clodsOf(state)[0]!;
+    clod.size = CLOD.liesFrom + 0.1;
+    runUntil(state, () => clod.state === "lying", CLOD.fallSeconds.max + 0.2);
+    runUntil(state, () => !state.enemies.includes(clod), CLOD.lieSeconds + 0.2);
+    expect(state.loot.filter((loot) => loot.kind === "pollen")).toHaveLength(0);
+    // A clod that lands near the collapse lies only until the collapse starts.
+    const late = game();
+    const collapse = (SECONDS - CAVEIN.collapse.seconds) * TICKS_PER_SECOND;
+    runUntil(
+      late,
+      () => late.tick > collapse - 4 * TICKS_PER_SECOND && clodsOf(late).length > 0,
+      SECONDS,
+    );
+    const lateClod = clodsOf(late)[0]!;
+    lateClod.size = CLOD.liesFrom + 0.1;
+    runUntil(late, () => lateClod.state !== "falling", CLOD.fallSeconds.max + 0.2);
+    expect(lateClod.lieTicks).toBeLessThan(CLOD.lieSeconds * TICKS_PER_SECOND);
+    expect(late.tick + lateClod.lieTicks).toBeLessThanOrEqual(late.round.startTick + collapse + 1);
   });
 
   test("a landed fall lies as rubble for a time; it does not hurt, and then it is gone", () => {
