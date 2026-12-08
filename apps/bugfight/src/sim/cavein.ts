@@ -1,12 +1,15 @@
 import {
   CAVEIN,
   CLOD,
+  ROOF,
   type CaveinGroup,
   type CaveinPattern,
   type FallGap,
   type Range,
 } from "../content/enemies.ts";
 import { setState, ticksOf, type Circle } from "./enemy-helpers.ts";
+import type { Wave } from "../content/waves.ts";
+import { bossInLastPhase } from "./boss.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
 import { dropPollen } from "./loot.ts";
@@ -18,11 +21,20 @@ import { PLAYER_HIT_RADIUS, type Clod, type Enemy, type Fall, type GameState } f
 // lands there and hurts Seven in its shadow. Crumbs are no enemies (`state.falls`); big clods are an enemy
 // kind that Seven can shoot in its fall, for pollen. The falls get denser, and at the end the tunnel collapses behind
 // Seven: rows of crumbs come down from the top edge. Then the dust settles, and the level is won.
-// See `CAVEIN` and `CLOD` in `content/enemies.ts`.
+// See `CAVEIN` and `CLOD` in `content/enemies.ts`. The same falls come in a lighter form while Seven fights other
+// enemies: the crumbling roof (`ROOF`), in a level with waves and in the last phase of the queen.
 
 /** A wave of a cave-in has no enemies at its start: the clods come while the roof caves in. */
 export function addClods(): void {
   // Nothing to add.
+}
+
+/** The cave-in of the hazard level, with its time. */
+type Hazard = Extract<CaveinGroup, { kind: "hazard" }>;
+
+/** The cave-in of the hazard level in a wave, or `null` (also with a crumbling roof). */
+export function caveinHazard(wave: Wave): Hazard | null {
+  return wave.cavein?.kind === "hazard" ? wave.cavein : null;
 }
 
 /** The seconds since the cave-in started. */
@@ -32,26 +44,39 @@ function caveinSeconds(state: GameState): number {
 
 /** True while things fall: until the end of the cave-in. */
 export function isCollapsing(state: GameState): boolean {
-  const { cavein } = state.wave;
-  return cavein !== undefined && caveinSeconds(state) < cavein.seconds;
+  const cavein = caveinHazard(state.wave);
+  return cavein !== null && caveinSeconds(state) < cavein.seconds;
 }
 
 /** True until the dust has settled after the cave-in: the level is not won before. */
 export function isCaveinRunning(state: GameState): boolean {
-  const { cavein } = state.wave;
-  return cavein !== undefined && caveinSeconds(state) < cavein.seconds + CAVEIN.settleSeconds;
+  const cavein = caveinHazard(state.wave);
+  return cavein !== null && caveinSeconds(state) < cavein.seconds + CAVEIN.settleSeconds;
 }
 
 /** The part of the cave-in that is over, from 0 to 1, until the dust has settled. 0 without a cave-in. */
 export function caveinPart(state: GameState): number {
-  const { cavein } = state.wave;
-  if (cavein === undefined) return 0;
+  const cavein = caveinHazard(state.wave);
+  if (cavein === null) return 0;
   return Math.min(caveinSeconds(state) / (cavein.seconds + CAVEIN.settleSeconds), 1);
 }
 
 /** True in the first seconds of the cave-in: the hint shows. */
 export function showsCaveinHint(state: GameState): boolean {
-  return state.wave.cavein !== undefined && caveinSeconds(state) < CAVEIN.hintSeconds;
+  return caveinHazard(state.wave) !== null && caveinSeconds(state) < CAVEIN.hintSeconds;
+}
+
+/** True while an enemy lives that is not a big clod: only then the roof crumbles. */
+function othersLive(state: GameState): boolean {
+  return state.enemies.some((enemy) => enemy.kind !== "clod");
+}
+
+/** A crumbling roof. */
+type Roof = Extract<CaveinGroup, { kind: "roof" }>;
+
+/** True while the roof crumbles: other enemies live, and with `lastPhase`, a boss is in its last phase. */
+function crumbles(state: GameState, roof: Roof): boolean {
+  return othersLive(state) && (!roof.lastPhase || bossInLastPhase(state));
 }
 
 /**
@@ -61,6 +86,7 @@ export function showsCaveinHint(state: GameState): boolean {
 export function rumbleOf(state: GameState): number {
   const { cavein } = state.wave;
   if (cavein === undefined) return 0;
+  if (cavein.kind === "roof") return crumbles(state, cavein) ? ROOF.rumble : 0;
   const seconds = caveinSeconds(state);
   const grow = Math.min(0.3 + (0.7 * seconds) / cavein.seconds, 1);
   const fade = 1 - Math.min(Math.max((seconds - cavein.seconds) / CAVEIN.settleSeconds, 0), 1);
@@ -68,7 +94,7 @@ export function rumbleOf(state: GameState): number {
 }
 
 /** The chance that a new fall of a kind comes in this tick: one each `every` on average, more in the second half. */
-function fallChance(state: GameState, group: CaveinGroup, every: FallGap): number {
+function fallChance(state: GameState, group: Hazard, every: FallGap): number {
   const seconds = caveinSeconds(state);
   const falling = group.seconds - CAVEIN.calmSeconds;
   const part = Math.min(Math.max((seconds - CAVEIN.calmSeconds) / falling, 0), 1);
@@ -171,7 +197,7 @@ function newClod(state: GameState, rich = random(state) < CLOD.richPart): Enemy 
  * The row of crumbs of the collapse at the end of the cave-in: one row each `rowSeconds`, from the top edge down to
  * `to`, across the whole field, with a gap. Returns the falls of the row in this tick, or none. Its start is an event.
  */
-function collapseRow(state: GameState, group: CaveinGroup, events: SimEvent[]): Fall[] {
+function collapseRow(state: GameState, group: Hazard, events: SimEvent[]): Fall[] {
   const { seconds: collapseSeconds, rowSeconds, from, to, spacing, radius } = CAVEIN.collapse;
   const start = group.seconds - collapseSeconds;
   const ticksIn = state.tick - state.round.startTick - ticksOf(start);
@@ -196,8 +222,8 @@ function collapseRow(state: GameState, group: CaveinGroup, events: SimEvent[]): 
 
 /** The seconds since the collapse at the end started, or a negative number before it. */
 function collapseSeconds(state: GameState): number {
-  const { cavein } = state.wave;
-  if (cavein === undefined) return -1;
+  const cavein = caveinHazard(state.wave);
+  if (cavein === null) return -1;
   return caveinSeconds(state) - (cavein.seconds - CAVEIN.collapse.seconds);
 }
 
@@ -245,8 +271,8 @@ function inField(x: number, y: number): boolean {
 function patternNow(
   state: GameState,
 ): { kind: CaveinPattern; index: number; ticks: number } | null {
-  const { cavein } = state.wave;
-  if (cavein === undefined) return null;
+  const cavein = caveinHazard(state.wave);
+  if (cavein === null) return null;
   const { first, every, quietSeconds, order } = CAVEIN.patterns;
   const since = state.tick - state.round.startTick - ticksOf(first);
   if (since < 0) return null;
@@ -482,9 +508,8 @@ function patternFalls(state: GameState, kind: CaveinPattern): Fall[] {
 }
 
 /**
- * The cave-in for one tick (`startAttacks` of the kind "clod"): the falls fall on, and after the calm start and before
- * the collapse, new ones come, more and more. Patterns come between them: while one comes, nothing else falls. In the
- * last seconds, only the rows of the collapse come.
+ * The falls for one tick (`startAttacks` of the kind "clod"): the falls fall on, and new ones come, in the cave-in of
+ * the hazard level or from the crumbling roof.
  */
 export function caveinFalls(
   state: GameState,
@@ -495,6 +520,41 @@ export function caveinFalls(
   moveFalls(state, events);
   // The gap is over with its pattern.
   if (patternNow(state)?.kind !== "gap") state.fallGap = null;
+  switch (group.kind) {
+    case "hazard":
+      hazardFalls(state, group, events);
+      return;
+    case "roof":
+      roofFalls(state, group, events);
+      return;
+  }
+}
+
+/** A new big clod falls: the roof cracks over it, the warning of a big clod. */
+function dropClod(state: GameState, events: SimEvent[], rich?: boolean): void {
+  const clod = newClod(state, rich);
+  state.enemies.push(clod);
+  events.push({ type: "roof-crack", x: clod.x, y: clod.y });
+}
+
+/**
+ * The crumbling roof for one tick: while it crumbles (`crumbles`), after the calm start of the wave, now and then a big
+ * clod or a crumb falls.
+ */
+function roofFalls(state: GameState, group: Roof, events: SimEvent[]): void {
+  if (state.over !== null || !crumbles(state, group) || caveinSeconds(state) < ROOF.calmSeconds) {
+    return;
+  }
+  if (random(state) < TICK_SECONDS / group.crumbEvery) state.falls.push(newCrumb(state));
+  if (random(state) < TICK_SECONDS / group.clodEvery) dropClod(state, events);
+}
+
+/**
+ * The cave-in of the hazard level for one tick: after the calm start and before the collapse, new falls come, more and
+ * more. Patterns come between them: while one comes, nothing else falls. In the last seconds, only the rows of the
+ * collapse come.
+ */
+function hazardFalls(state: GameState, group: Hazard, events: SimEvent[]): void {
   if (!isCollapsing(state) || state.over !== null) return;
   if (caveinSeconds(state) < CAVEIN.calmSeconds) return;
   state.falls.push(...collapseRow(state, group, events));
@@ -512,9 +572,7 @@ export function caveinFalls(
       pattern.ticks === ticksOf(quietSeconds - rewardLead) &&
       rewardAfter.some((kind) => kind === pattern.kind)
     ) {
-      const clod = newClod(state, true);
-      state.enemies.push(clod);
-      events.push({ type: "roof-crack", x: clod.x, y: clod.y });
+      dropClod(state, events, true);
     }
     return;
   }
@@ -523,10 +581,7 @@ export function caveinFalls(
   // The last big clod lands before the end: the level ends on time.
   const lastClod = group.seconds - CLOD.fallSeconds.max;
   if (caveinSeconds(state) < lastClod && random(state) < fallChance(state, group, CLOD.every)) {
-    const clod = newClod(state);
-    state.enemies.push(clod);
-    // The roof cracks over it: the warning of a big clod.
-    events.push({ type: "roof-crack", x: clod.x, y: clod.y });
+    dropClod(state, events);
   }
 }
 
@@ -545,22 +600,29 @@ export function fallHurts(state: GameState): boolean {
 }
 
 /**
- * Moves one big clod for one tick: it falls; at the end of its fall it lands, and it is an event. A big one then lies
- * on the floor as a boulder, until the collapse at the end at the latest: there the player needs the whole floor.
+ * Moves one big clod for one tick: it falls; at the end of its fall it lands, and it is an event. A rich one then lies
+ * on the floor as a boulder: in the cave-in until the collapse at the end at the latest (there the player needs the
+ * whole floor), under a crumbling roof until the last other enemy is dead (then the wave is over).
  */
 export function moveClod(
   state: GameState,
   clod: Clod,
-  _group: CaveinGroup,
+  group: CaveinGroup,
   events: SimEvent[],
 ): void {
   if (clod.state === "landed" && clod.lieTicks > 0 && clod.stateTicks >= 1) {
     setState(clod, "lying");
     return;
   }
+  if (clod.state === "lying" && group.kind === "roof" && !othersLive(state)) {
+    // It crumbles now (`clodGone`).
+    clod.lieTicks = Math.min(clod.lieTicks, clod.stateTicks);
+    return;
+  }
   if (clod.state === "falling" && clod.stateTicks >= clod.fallTicks) {
     setState(clod, "landed");
-    const untilCollapse = Math.max(ticksOf(-collapseSeconds(state)), 0);
+    const untilCollapse =
+      group.kind === "hazard" ? Math.max(ticksOf(-collapseSeconds(state)), 0) : Infinity;
     clod.lieTicks = clod.rich ? Math.min(ticksOf(CLOD.lieSeconds), untilCollapse) : 0;
     events.push({ type: "clod-impact", x: clod.x, y: clod.y, size: 3 });
     // Its rubble lies on the floor for a time: a landed crumb of its size, which does not hurt.

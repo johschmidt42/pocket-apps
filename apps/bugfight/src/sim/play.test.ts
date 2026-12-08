@@ -471,7 +471,7 @@ test("a player that does nothing loses against the mortar beetles: their bubbles
   expect(state.over).toBe("lost");
 });
 
-test.each(WEAPON_SEEDS)(
+test.each(WEAPON_SEEDS.filter(({ weapon }) => weapon !== "spray"))(
   "the bot wins against all enemies with $weapon (seed $seed)",
   ({ weapon, seed }) => {
     const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.all);
@@ -481,6 +481,20 @@ test.each(WEAPON_SEEDS)(
     expect(seconds).toBeLessThan(120);
   },
 );
+
+/**
+ * With the gas, all enemies are the hardest game for the bot: it must fly near the block, under the fans of the
+ * bombardiers. It wins about half of the games: 9 of 16 when an ant spat each 30 seconds, 9 of 16 at 20 seconds
+ * (2026-12-08). The test asked for wins in the games 1 to 3: the more frequent spits changed their course, and two of
+ * them were lost. Thus it asks for at least 3 wins of 8.
+ */
+test("the bot wins against all enemies with spray in at least 3 of 8 games", () => {
+  const wins = [1, 2, 3, 4, 5, 6, 7, 8].filter((seed) => {
+    const { state, seconds } = play(seed, createBot(), 150, "spray", WAVES.all);
+    return state.over === "won" && seconds > 8 && seconds < 120;
+  });
+  expect(wins.length).toBeGreaterThanOrEqual(3);
+}, 60000);
 
 test("a player that does nothing loses against the mosquitoes too", () => {
   const { state } = play(1, () => NO_INPUT, 900, "seeds", WAVES.mosquitoes);

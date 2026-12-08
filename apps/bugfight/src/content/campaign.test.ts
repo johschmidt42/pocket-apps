@@ -19,6 +19,7 @@ import {
   wavesOfLevel,
   type CampaignLevel,
 } from "./campaign.ts";
+import { ROOF } from "./enemies.ts";
 import { BOSS_WAVES } from "./waves.ts";
 
 /** The level with this id. */
@@ -40,7 +41,7 @@ describe("the campaign", () => {
     });
   });
 
-  it("goes on with chapter 1 in the ant nest: five levels with waves of ants, the cave-in, then the queen of the ants", () => {
+  it("goes on with chapter 1 in the ant nest: six levels with waves of ants, the cave-in, then the queen of the ants", () => {
     const chapter = CAMPAIGN[1];
     expect(chapter?.scene).toBe("antnest");
     expect(chapter?.levels.map((level) => level.kind)).toEqual([
@@ -50,18 +51,29 @@ describe("the campaign", () => {
       "waves",
       "waves",
       "waves",
+      "waves",
       "boss",
     ]);
     // The cave-in plays in the tunnels of the nest.
     expect(levelOf("cave-in")).toMatchObject({ hazard: "cavein", form: "tunnels" });
-    expect(wavesOfLevel(levelOf("cave-in"))).toEqual([{ cavein: { seconds: 90 } }]);
+    expect(wavesOfLevel(levelOf("cave-in"))).toEqual([{ cavein: { kind: "hazard", seconds: 90 } }]);
+    // In the last phase of the queen, the roof of her chamber crumbles.
+    expect(wavesOfLevel(levelOf("queen"))).toEqual([{ ...BOSS_WAVES.antqueen, cavein: ROOF.boss }]);
+    // In "The Crumbling Roof", the roof crumbles in each wave; in the other levels with waves, it does not.
+    for (const level of chapter?.levels ?? []) {
+      if (level.kind !== "waves") continue;
+      const roofs = wavesOfLevel(level).map((wave) => wave.cavein);
+      expect(roofs).toEqual(
+        roofs.map(() => (level.id === "crumbling-roof" ? ROOF.waves : undefined)),
+      );
+    }
     // The leafcutter ants come only with other ants: alone, their leaves do no harm (the user).
     const waves = (chapter?.levels ?? []).flatMap((level) =>
       level.kind === "waves" ? level.waves : [],
     );
     expect(waves.filter((wave) => wave.includes("leafcutters") && wave.length === 1)).toEqual([]);
     expect(waves.filter((wave) => wave.includes("leafcutters")).length).toBeGreaterThan(0);
-    expect(levelOf("queen")).toEqual({ id: "queen", kind: "boss", boss: "antqueen" });
+    expect(levelOf("queen")).toEqual({ id: "queen", kind: "boss", boss: "antqueen", roof: true });
     // Drops come by chance in chapter 1: the tutorial taught them.
     expect(dropsIn(levelOf("nest-entrance"))).toBe(true);
     expect(onlyPrimaryIn(levelOf("nest-entrance"))).toBe(false);

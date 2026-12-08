@@ -1375,7 +1375,7 @@ describe("the picture of the game", () => {
 
   it("draws the cave-in: shadows with fills of time, the painted crumbs that fall onto them with sand behind them, and rubble", () => {
     const { view, scene } = createView();
-    const state = createState(1, { cavein: { seconds: 38 } });
+    const state = createState(1, { cavein: { kind: "hazard", seconds: 38 } });
     state.player.immortal = true;
     const fall = (ticks: number) => ({
       x: 100,

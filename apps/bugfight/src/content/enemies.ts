@@ -104,8 +104,11 @@ export const ANT = {
   radius: 20,
   hitPoints: 8,
   spit: {
-    /** One enemy in the formation spits one time in this time, on average. */
-    everySeconds: 30,
+    /**
+     * One enemy in the formation spits one time in this time, on average. (30 seconds were too few spits for the user,
+     * 2026-12-08.)
+     */
+    everySeconds: 20,
     /** The length of the spit, and the moment in it at which the drop leaves. They must fit the motion "spit" of the figure. */
     seconds: 0.6,
     leaveSeconds: 0.4,
@@ -399,8 +402,16 @@ export const APHID = {
  */
 export type RainGroup = { seconds: number };
 
-/** The cave-in of a tunnel of the ant nest: its time. */
-export type CaveinGroup = { seconds: number };
+/**
+ * Things fall from the roof of the ant nest:
+ * - "hazard": the cave-in, the hazard level of the tunnels (`CAVEIN`). No enemy comes: things fall for `seconds`.
+ * - "roof": the roof crumbles while Seven fights other enemies (`ROOF`): big clods and some crumbs fall, one each
+ *   `clodEvery` and `crumbEvery` on average, as long as other enemies live. No patterns and no collapse come. With
+ *   `lastPhase`, only while a boss is in its last phase.
+ */
+export type CaveinGroup =
+  | { kind: "hazard"; seconds: number }
+  | { kind: "roof"; clodEvery: number; crumbEvery: number; lastPhase: boolean };
 
 /** The time between two falls of a cave-in: at its start and at its end. */
 export type FallGap = { start: number; end: number };
@@ -555,6 +566,26 @@ export const CAVEIN = {
       secondFallSeconds: 1,
     },
   },
+};
+
+/**
+ * The roof crumbles while Seven fights (the user's wish, 2026-12-08: a level that mixes waves and clods, and some clods
+ * in the last phase of the queen). Big clods fall, half of them rich with veins of gold, and now and then a crumb, as
+ * in the cave-in, but no patterns and no collapse. They fall only while other enemies live: when the last one is dead,
+ * nothing more falls, and a rich clod that lies on the floor crumbles. All times are in seconds.
+ */
+export const ROOF = {
+  /** In a level with waves (`roof` in `content/campaign.ts`). */
+  waves: { kind: "roof", clodEvery: 3.5, crumbEvery: 1.8, lastPhase: false } satisfies CaveinGroup,
+  /**
+   * In the last phase of the queen in the campaign: fewer ("not too many, but some", the user). (In the free play, she
+   * can fight in a scene without a roof, for example the garden: there nothing falls.)
+   */
+  boss: { kind: "roof", clodEvery: 5, crumbEvery: 3.5, lastPhase: true } satisfies CaveinGroup,
+  /** At the start of a wave, nothing falls for this time: the enemies fly in first. */
+  calmSeconds: 4,
+  /** The roof rumbles this loud (0 to 1) while it crumbles. */
+  rumble: 0.35,
 };
 
 /**

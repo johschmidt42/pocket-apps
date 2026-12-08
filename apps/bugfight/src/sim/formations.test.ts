@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
+  ANT,
   BLOCK_ENTRIES,
   type AntGroup,
   type BlockEntry,
@@ -7,6 +8,7 @@ import {
 } from "../content/enemies.ts";
 import { FIRST_ANTS } from "../content/waves.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
+import { PLAYER_HIT_RADIUS, PLAYER_MARGIN } from "./state.ts";
 import {
   blockStarts,
   entryOf,
@@ -148,6 +150,28 @@ describe("the ways in of a block", () => {
       while (!entryOf(corners, { ...left, stateTicks: cornerTicks }, place).arrived)
         cornerTicks += 1;
       expect(ticks).toBeGreaterThan(3 * cornerTicks);
+    },
+  );
+
+  test.each(["swoop", "zigzag", "loop"] as const)(
+    "the way %s goes along the bottom edge: an ant on it touches Seven at the lowest place that he can reach",
+    (entry) => {
+      const block = blockOf("block", entry);
+      const left = member(0, 0, -1);
+      const place = placeOf(block, left, 0);
+      const points: { x: number; y: number }[] = [];
+      for (let ticks = 0; !entryOf(block, { ...left, stateTicks: ticks }, place).arrived; ticks++) {
+        points.push(entryOf(block, { ...left, stateTicks: ticks }, place).point);
+      }
+      const sevenY = -FIELD.height / 2 + PLAYER_MARGIN;
+      const touches = ANT.radius * 0.8 + PLAYER_HIT_RADIUS;
+      const low = points.filter((point) => point.y < sevenY + touches);
+      expect(low.length).toBeGreaterThan(0);
+      // Its body stays in the field: the player sees it.
+      expect(Math.min(...points.map((point) => point.y))).toBeGreaterThan(-FIELD.height / 2);
+      // The low pass goes along the edge, not only through one point.
+      const xs = low.map((point) => point.x);
+      expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(entry === "loop" ? 100 : 300);
     },
   );
 

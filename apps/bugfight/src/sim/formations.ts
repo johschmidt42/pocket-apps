@@ -35,6 +35,16 @@ const ENTRY: Record<BlockEntry, { time: number; evenSpeed: boolean; gap: number 
 /** The long ways in: each member follows one long path through the field, and takes its place only at its end. */
 type PathEntry = Extract<BlockEntry, "swoop" | "spiral" | "zigzag">;
 
+/**
+ * The height of the low passes of the ways "swoop", "zigzag" and "loop": along the bottom edge. There, an ant on its way
+ * touches Seven even at the lowest place that he can reach. (The user's wish, 2026-12-08: before, Seven was safe from
+ * all ways in at the bottom edge.)
+ */
+export const BOTTOM_PASS = -410;
+
+/** The ways in that go low into the field, near Seven: the long ways and the loop. */
+export const LOW_WAYS = ["swoop", "spiral", "zigzag", "loop"] as const satisfies BlockEntry[];
+
 /** The middle of the spiral of the way "spiral". */
 const SPIRAL_MIDDLE: Point = { x: 0, y: -30 };
 
@@ -42,19 +52,22 @@ const SPIRAL_MIDDLE: Point = { x: 0, y: -30 };
  * The paths of the long ways in, for a member from the left side (a member from the right flies the mirror picture),
  * and the part of the way at which the member leaves the path for its place (the user's wish, 2026-12-07: the ants fly
  * complex paths first and take their places very late).
- * - "swoop": from the top corner deep down past Seven, across the field, in a wide curve up again, and to the middle.
+ * - "swoop": from the top corner down to the bottom edge, along it past Seven, in a wide curve up again, and to the
+ *   middle.
  * - "spiral": from over the middle, around the middle of the field in a spiral that gets smaller, up to the middle.
- * - "zigzag": across the field and back, lower each time, then up through the middle.
+ * - "zigzag": across the field and back, lower each time, the last time along the bottom edge, then up through the
+ *   middle.
  */
 const PATH_POINTS: Record<PathEntry, { points: Point[]; leave: number }> = {
   swoop: {
     points: [
       { x: -920, y: 300 },
-      { x: -600, y: 120 },
-      { x: -300, y: -190 },
-      { x: 0, y: -310 },
-      { x: 300, y: -260 },
-      { x: 560, y: -60 },
+      { x: -620, y: 80 },
+      { x: -430, y: -290 },
+      { x: -150, y: BOTTOM_PASS },
+      { x: 200, y: BOTTOM_PASS },
+      { x: 500, y: -270 },
+      { x: 590, y: -40 },
       { x: 560, y: 160 },
       { x: 300, y: 260 },
       { x: 0, y: 220 },
@@ -80,12 +93,12 @@ const PATH_POINTS: Record<PathEntry, { points: Point[]; leave: number }> = {
       { x: -920, y: 330 },
       { x: 450, y: 260 },
       { x: 590, y: 150 },
-      { x: -450, y: 60 },
-      { x: -590, y: -60 },
-      { x: 450, y: -150 },
-      { x: 590, y: -260 },
-      { x: 200, y: -260 },
-      { x: 0, y: -90 },
+      { x: -450, y: 40 },
+      { x: -590, y: -90 },
+      { x: 450, y: -290 },
+      { x: 590, y: BOTTOM_PASS },
+      { x: -100, y: BOTTOM_PASS },
+      { x: -150, y: -200 },
       { x: 0, y: 120 },
     ],
     leave: 0.86,
@@ -256,8 +269,8 @@ function smooth(value: number): number {
 
 /** The middle of the loop of the way "loop", and its radius. */
 const loopAt = (side: Side): { middle: Point; radius: number } => ({
-  middle: { x: side * 260, y: 0 },
-  radius: 150,
+  middle: { x: side * 260, y: BOTTOM_PASS + 210 },
+  radius: 210,
 });
 
 /** The way "snake" goes this far across the field. */
@@ -275,7 +288,7 @@ const rainStart = (place: Point): Point => ({ x: place.x, y: FIELD.height / 2 + 
  * - "snake": all members of a flight come from one side edge on the same wavy line, one after the other as a long
  *   chain. Each one leaves the line to its place a little before the line is over its place.
  * - "rain": straight down from over its place, with a small swing.
- * - "loop": from its top corner, a full loop in the field at its side, then up to its place.
+ * - "loop": from its top corner, a full loop in the field at its side, down to the bottom edge, then up to its place.
  * - "swoop", "spiral", "zigzag": the long ways in (`PATH_POINTS`).
  */
 function entryPoint(block: AntGroup, member: InBlock, place: Point, part: number): Point {

@@ -1,6 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { CAVEIN, CLOD } from "../content/enemies.ts";
+import { CAVEIN, CLOD, ROOF } from "../content/enemies.ts";
+import { BOSS_WAVES, FIRST_ANTS } from "../content/waves.ts";
 import {
+  caveinHazard,
   caveinPart,
   patternHint,
   clodImpactRadius,
@@ -19,7 +21,14 @@ import { hurt } from "./hits.ts";
 import { NO_INPUT } from "./input.ts";
 import { lessonHint } from "./lesson.ts";
 import { roundProgress } from "./round.ts";
-import { createState, PLAYER_HIT_RADIUS, type Clod, type Fall, type GameState } from "./state.ts";
+import {
+  createState,
+  PLAYER_HIT_RADIUS,
+  type AntQueen,
+  type Clod,
+  type Fall,
+  type GameState,
+} from "./state.ts";
 import { step } from "./step.ts";
 import { runUntil } from "./testing.ts";
 
@@ -27,7 +36,7 @@ const SECONDS = 38;
 
 /** A game of a cave-in. Nothing can hurt Seven. */
 function game(): GameState {
-  const state = createState(1, { cavein: { seconds: SECONDS } });
+  const state = createState(1, { cavein: { kind: "hazard", seconds: SECONDS } });
   state.player.immortal = true;
   return state;
 }
@@ -183,7 +192,7 @@ describe("the cave-in", () => {
   });
 
   test("a corridor runs past Seven on both sides, and a cross is two cracks at a right angle", () => {
-    const state = createState(1, { cavein: { seconds: 90 } });
+    const state = createState(1, { cavein: { kind: "hazard", seconds: 90 } });
     state.player.immortal = true;
     for (let pattern = 0; pattern < 3; pattern++) nextPattern(state);
     const corridor = nextPattern(state);
@@ -228,7 +237,7 @@ describe("the cave-in", () => {
   });
 
   test("the whole field falls but one gap, far from Seven: the bot flies there", () => {
-    const state = createState(1, { cavein: { seconds: 90 } });
+    const state = createState(1, { cavein: { kind: "hazard", seconds: 90 } });
     state.player.immortal = true;
     let field = nextPattern(state);
     while (state.fallGap === null) field = nextPattern(state);
@@ -443,5 +452,74 @@ describe("the cave-in", () => {
     expect(caveinPart(state)).toBe(0);
     expect(rumbleOf(state)).toBe(0);
     expect(showsCaveinHint(state)).toBe(false);
+  });
+});
+
+describe("the crumbling roof", () => {
+  /** A wave of ants under a crumbling roof. Nothing can hurt Seven. */
+  function roofGame(): GameState {
+    const state = createState(1, { ants: FIRST_ANTS, cavein: ROOF.waves });
+    state.player.immortal = true;
+    return state;
+  }
+
+  test("while the ants fight, big clods and crumbs fall after a calm start, but no pattern, no collapse and no hint", () => {
+    const state = roofGame();
+    runUntil(state, () => state.tick >= (ROOF.calmSeconds - 0.1) * TICKS_PER_SECOND, 5);
+    expect(state.falls).toHaveLength(0);
+    expect(clodsOf(state)).toHaveLength(0);
+    let clods = 0;
+    let crumbs = 0;
+    for (let tick = 0; tick < 30 * TICKS_PER_SECOND; tick++) {
+      const before = state.falls.length;
+      const events = step(state, NO_INPUT);
+      clods += events.filter((event) => event.type === "roof-crack").length;
+      // One crumb at a time: no pattern brings many at once.
+      expect(state.falls.length - before).toBeLessThanOrEqual(2);
+      crumbs += Math.max(state.falls.length - before, 0);
+      expect(patternHint(state)).toBeNull();
+    }
+    // About one big clod each `clodEvery` and one crumb each `crumbEvery`.
+    expect(clods).toBeGreaterThan(30 / ROOF.waves.clodEvery / 2);
+    expect(clods).toBeLessThan((30 / ROOF.waves.clodEvery) * 2);
+    expect(crumbs).toBeGreaterThan(30 / ROOF.waves.crumbEvery / 2);
+    expect(caveinHazard(state.wave)).toBeNull();
+    expect(isCollapsing(state)).toBe(false);
+    expect(isCaveinRunning(state)).toBe(false);
+    expect(caveinPart(state)).toBe(0);
+    expect(showsCaveinHint(state)).toBe(false);
+    expect(rumbleOf(state)).toBe(ROOF.rumble);
+  });
+
+  test("when the last ant is dead, nothing more falls, a boulder crumbles without pollen, and the wave is won", () => {
+    const state = roofGame();
+    runUntil(state, () => clodsOf(state).length > 0, 20);
+    const clod = clodsOf(state)[0]!;
+    clod.rich = true;
+    runUntil(state, () => clod.state === "lying", CLOD.fallSeconds.max + 0.2);
+    expect(clod.lieTicks).toBe(CLOD.lieSeconds * TICKS_PER_SECOND);
+    state.enemies = state.enemies.filter((enemy) => enemy.kind === "clod");
+    const pollen = state.loot.length;
+    step(state, NO_INPUT);
+    step(state, NO_INPUT);
+    expect(state.enemies).not.toContain(clod);
+    expect(state.loot).toHaveLength(pollen);
+    expect(rumbleOf(state)).toBe(0);
+    runUntil(state, () => state.over !== null, CLOD.fallSeconds.max + 1);
+    expect(state.over).toBe("won");
+    expect(state.enemies).toHaveLength(0);
+  });
+
+  test("in a boss fight, it crumbles only in the last phase of the boss", () => {
+    const state = createState(1, { ...BOSS_WAVES.antqueen, cavein: ROOF.boss });
+    state.player.immortal = true;
+    const queen = state.enemies.find((enemy): enemy is AntQueen => enemy.kind === "antqueen")!;
+    runUntil(state, () => state.tick >= 20 * TICKS_PER_SECOND, 21);
+    expect(clodsOf(state)).toHaveLength(0);
+    expect(state.falls).toHaveLength(0);
+    expect(rumbleOf(state)).toBe(0);
+    queen.phase = 3;
+    runUntil(state, () => clodsOf(state).length > 0, 30);
+    expect(rumbleOf(state)).toBe(ROOF.rumble);
   });
 });

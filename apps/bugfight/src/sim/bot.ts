@@ -6,7 +6,10 @@ import { botIgnores, botKeepOf, lineOf, simOf } from "./enemy-kinds.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import type { Input } from "./input.ts";
 import { dodgeWasps, leaveSwarm } from "./bot-wasps.ts";
-import type { Enemy, GameState } from "./state.ts";
+import type { Drop, Enemy, GameState } from "./state.ts";
+import { groupOf } from "../content/waves.ts";
+import { isOneOf } from "@pocket-apps/core/one-of";
+import { LOW_WAYS } from "./formations.ts";
 import { harmDistanceOf } from "./stink.ts";
 import { isBiting, isWebSpider } from "./weavers.ts";
 
@@ -146,6 +149,9 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
         const nearY = drop.y + along.y * ahead;
         wantX = nearX + along.y * side * 95;
         if (along.x !== 0) wantY = nearY - along.x * side * 95;
+        // A drop that falls straight down: if another drop falls at that point, the bot goes to the other side, or
+        // farther. (With many spitting ants, it went from one drop into the next.)
+        else wantX = freeOfDrops(state, nearX, along.y * side) ?? wantX;
       }
     }
 
@@ -261,6 +267,29 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
   };
 }
 
+/**
+ * A place beside a drop that falls straight down at `x` where no other drop falls on the bot: first 95 units to the
+ * side `side`, then to the other side, then twice as far. `null` if none is free.
+ */
+function freeOfDrops(state: GameState, x: number, side: number): number | null {
+  const { player } = state;
+  const falls = (drop: Drop, at: number) =>
+    drop.speedX === 0 &&
+    drop.speedY < 0 &&
+    Math.abs(drop.x - at) < 50 &&
+    drop.y - player.y > -20 &&
+    drop.y - player.y < 240;
+  return (
+    [side * 95, -side * 95, side * 190, -side * 190]
+      .map((offset) => x + offset)
+      .find(
+        (at) =>
+          Math.abs(at) < FIELD.width / 2 - EDGE_KEEP &&
+          !state.drops.some((drop) => falls(drop, at)),
+      ) ?? null
+  );
+}
+
 /** The place that the bot wants in a lesson: the nearest flower, pollen or bubble of a drop. Else null. */
 function lessonGoal(state: GameState): { x: number; y: number } | null {
   const { player } = state;
@@ -332,7 +361,38 @@ function stinkZones(state: GameState): Zone[] {
       keep: MORTAR.markRadius + STINK_MARGIN,
     })),
     ...fallZones(state),
+    ...entryZones(state),
   ];
+}
+
+/** The bot looks this far ahead on the way of an enemy on its way in, in seconds, in these steps. */
+const ENTRY_LOOK_AHEAD = [0, 0.08, 0.16];
+/** The bot keeps this far from the body of an enemy on its way in. */
+const ENTRY_MARGIN = 25;
+
+/** True if an enemy is in a block whose way in goes low into the field (`LOW_WAYS`). */
+function goesLow(state: GameState, enemy: Enemy): boolean {
+  const group = groupOf(state.wave, enemy.kind);
+  return group !== undefined && "entry" in group && isOneOf(LOW_WAYS, group.entry);
+}
+
+/**
+ * The places of the enemies on a way in that goes low into the field, now and soon (along their flight in the last
+ * tick): some go along the bottom edge. (Without them, the bot flew into the chains of ants.)
+ */
+function entryZones(state: GameState): Zone[] {
+  return state.enemies
+    .filter((enemy) => enemy.state === "entering" && goesLow(state, enemy))
+    .flatMap((enemy) => {
+      const keep = bodyOf(enemy.kind).radius + ENTRY_MARGIN;
+      const speedX = (enemy.x - enemy.prevX) / TICK_SECONDS;
+      const speedY = (enemy.y - enemy.prevY) / TICK_SECONDS;
+      return ENTRY_LOOK_AHEAD.map((seconds) => ({
+        x: enemy.x + speedX * seconds,
+        y: enemy.y + speedY * seconds,
+        keep,
+      }));
+    });
 }
 
 /**

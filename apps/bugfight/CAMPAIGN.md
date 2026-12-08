@@ -140,16 +140,18 @@ The user started chapter 1 on 2026-12-07. After the first try, the user found it
 4. Workshop 1, not built yet.
 5. "The Storerooms" ("Die Vorratskammern"), waves: four mixed waves of the kinds of ants. 0.9 times.
 6. "The Fungus Garden" ("Der Pilzgarten"), waves: four mixed waves. The normal number.
-7. Hazard level 2, not built yet.
-8. "The Brood Chambers" ("Die Brutkammern"), waves: five mixed waves, the longest level. The normal number.
-9. Workshop 2, just before the queen, not built yet.
-10. "The Queen" ("Die Königin"): the boss fight.
+7. "The Crumbling Roof" ("Die bröckelnde Decke"), waves and clods at the same time (built in 51.0, see "The crumbling roof" below): fire ants; flying ants with leafcutter ants; carpenter ants with wood ants; army ants with fire ants. 0.85 times, in the form "fungus".
+8. Hazard level 2, not built yet.
+9. "The Brood Chambers" ("Die Brutkammern"), waves: five mixed waves, the longest level. The normal number.
+10. Workshop 2, just before the queen, not built yet.
+11. "The Queen" ("Die Königin"): the boss fight. In her last phase, the roof of her chamber crumbles (see "The crumbling roof" below).
 
 Rules and numbers:
 
 - **Long ways in** (the user's wish, 2026-12-07: waves get more varied when the ants first fly complex paths and take their places very late): most waves of chapter 1 fly in on a long way, "swoop", "spiral" or "zigzag" (see "The ways in" in DESIGN.md), named for each wave in `entries`. Some waves keep the usual way in from the corners.
 - **The leafcutter ants come only with other ants** (the user): alone, they only drop leaves that do no harm. A unit test checks it.
-- **The levels get longer and harder.** The bot (with the fire power 1, the "Kernspucker", the chestnut rocket and the gas, with drops) wins each level with waves: about 2 minutes for the first, 2.2, 2.7, 2.9 and 3.6 for the last (8 games each; one loss in the brood chambers). A test plays 3 games of each level and asks for 2 wins.
+- **The levels get longer and harder.** The bot (with the fire power 1, the "Kernspucker", the chestnut rocket and the gas, with drops) wins each level with waves: about 2 minutes for the first, 2.2, 2.7, 2.9 and 3.6 for the last (8 games each; one loss in the brood chambers). A test plays 3 games of each level and asks for 2 wins. In the balance test of 2026-12-08 (more spits, the low ways in, the crumbling roof): the storerooms 8 of 8 in about 2.2 minutes, the fungus garden 8 of 8 in 1.8, the crumbling roof 6 of 8 in 3, the brood chambers 8 of 8 in 3.4.
+- **The low ways in** (the user, 2026-12-08: at the bottom edge, Seven was safe from all flights of the ants): the ways "swoop", "zigzag" and "loop" go along the bottom edge (`BOTTOM_PASS` in `src/sim/formations.ts`). An ant on them touches Seven also at the lowest place that he can reach. "Spiral", "corners", "snake" and "rain" stay higher.
 - **The queen** is good with the strength 2 to 3 (the user, 2026-12-07): the player has it after the workshop of the tutorial and the workshops of chapter 1. The bot needs the fire power 4, but a player is better than the bot.
 - **The map shows one part at a time:** the part of the chosen level, with its levels from 1. Round arrows at the sides of the path go to the part before or after, when the player can play a level there. The arrow chooses the next level if it is in that part, else the last level of the part that the player can play. After the tutorial, the map shows chapter 1.
 - **Each level has its own form of the ant nest** (the user's wish: the place changes a little with each level; round 1 built in 50.0). A level with waves can name a form of the scene of its part (`form`, `NEST_FORMS` in `src/content/scenes.ts`). The nest gets deeper from level to level: darker and warmer. A form changes only what the painter draws anyway (`NEST_LOOKS` in `src/render/antnest-painter.ts`): what the side chambers hold and their number, how far the walls come into the field, the shafts of light and their color, the soft areas of light on the floor, a color over the floor and the things, the part of the workers, the hanging roots and the light on the figures. The free play keeps its nest as before.
@@ -161,7 +163,7 @@ Rules and numbers:
   - **The middle is not empty** (the user, 2026-12-07: the nest was too uniform, always hollows at the sides and a free middle). Things in the middle may stand out as in the garden: the figures and the shots still show well on them.
   - Later, one at a time with the user's look: more new things, for example the wing cases of beetles in the storerooms or workers that carry leaves in the fungus garden.
   - In the journey (`?flow=journey`), the next level keeps the form of the level before: the journey is a test of the tutorial only.
-- **Still open:** the two hazard levels, the two workshops (new upgrades, for example a second step of the strength), the mentor, and more new things in the forms.
+- **Still open:** the second hazard level, the two workshops (new upgrades, for example a second step of the strength), the mentor, and more new things in the forms.
 
 ## The journey (a test, 2026-12-07)
 
@@ -257,6 +259,15 @@ The hazard level of chapter 1 (the user agreed to the idea on 2026-12-07): "Cave
 - **The picture** (`src/render/falls-view.ts`): each fall has a dark shadow on the floor with a ring of pale sand at its edge: the ring is where it hurts (a shadow alone was hard to see on the dark floor). A falling crumb comes from up and to the left of its shadow (the light falls from the top left) and gets smaller until it lands on it: straight over its shadow, it hid the warning. Grains of sand trickle behind each fall. The crumbs and the big clod are painted chunks of loam (`src/render/clod-painter.ts`): flat faces, cracks with a light rim, pebbles, fibres of roots and loose crumbs at the edge, three kinds of crumbs (the first ones were smooth round balls: the user found them not good). The big clod is a figure with the painted chunk (`src/models/clod.ts`), 2.4 times as big near the roof, and as big as its size. Each landing makes a cloud of dust and chips of loam that fly out, and shakes the picture; a shot big clod breaks apart in big chunks and dust (the user missed effects of breaking clods); a new big clod lets sand trickle from the roof; the collapse shakes the picture hard.
 - **The sounds** (ElevenLabs, see `sound-library/README.md`): the rumble of the earth (`ambCavein`, louder and louder with `rumbleOf()`), the landing of a crumb and of a big clod, the burst of a shot clod, the crack of the roof over a new big clod, the collapse, and its own tense music (`musicCavein`: taiko drums, pizzicato strings, low brass; the user liked it). The first set of sounds (2026-12-07) was not menacing enough for the user; the second set (2026-12-08) has deep, heavy, menacing prompts.
 - **Still open:** the flicker of the light, the workers that run away in panic.
+
+### The crumbling roof (built in version 51.0)
+
+The user's wish after the first play of chapter 1 (2026-12-08): a level that is not only waves and not only clods, but a mix, and some clods in the last phase of the queen. The numbers are in `ROOF` in `src/content/enemies.ts`, the logic is in `roofFalls()` in `src/sim/cavein.ts`.
+
+- **The group:** the group `cavein` of a wave has two kinds: "hazard" (the cave-in above, with its time) and "roof" (the crumbling roof). A level with waves gets the roof in each wave with `roof: true` (`ROOF.waves`), a boss level in the last phase of its boss (`ROOF.boss`, `lastPhase`). Only the campaign gives the queen the roof: in the free play, she can fight in the garden, which has no roof.
+- **What falls:** big clods (one each 3.5 seconds on average, at the queen one each 5 seconds) and crumbs (one each 1.8 seconds, at the queen one each 3.5 seconds), with the shadows, the fill of time and the pictures of the cave-in. Half of the big clods are rich with gold: they lie on the floor as boulders and give 4 grains of pollen. No patterns, no collapse and no hints come: the player knows the falls from the cave-in.
+- **When:** after 4 calm seconds at the start of each wave (the ants fly in first), and only while other enemies live. When the last one is dead, nothing more falls, and a boulder crumbles at once, without pollen: the wave is over. The rumble of the earth sounds soft (0.35) while the roof crumbles. The music stays the music of the fight.
+- **The bot** won the queen of the campaign with the fire power 4 in 6 of 6 games: 2 to 6 big clods fell in her last phase. A player with less fire power stays longer in the last phase and sees more of them.
 
 ### The storm of the mini boss (built in version 42.0)
 

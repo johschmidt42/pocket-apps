@@ -4,7 +4,7 @@ import { waveOfChoices } from "./rounds.ts";
 import { NO_DAMAGE_BONUS } from "./tuning.ts";
 import { NO_UPGRADES, type UpgradeName } from "./upgrades.ts";
 import type { NestForm, SceneName } from "./scenes.ts";
-import type { BlockEntry, EnemyKindName } from "./enemies.ts";
+import { ROOF, type BlockEntry, type EnemyKindName } from "./enemies.ts";
 import { BOSS_WAVES, withEntry, type BossChoice, type EnemyChoice, type Wave } from "./waves.ts";
 import type { PrimaryWeapon, SpecialWeapon } from "./weapons.ts";
 
@@ -25,6 +25,7 @@ export const LEVEL_IDS = [
   "cave-in",
   "storerooms",
   "fungus-garden",
+  "crumbling-roof",
   "brood-chambers",
   "queen",
 ] as const;
@@ -91,6 +92,8 @@ export type CampaignLevel =
        * wish (2026-12-07): some waves fly long, complex paths first and take their places late.
        */
       entries?: (BlockEntry | null)[];
+      /** Optional. True if the roof crumbles in each wave: big clods and crumbs fall (`ROOF.waves`). */
+      roof?: boolean;
     }
   | {
       id: LevelId;
@@ -104,7 +107,13 @@ export type CampaignLevel =
       staying?: EnemyKindName[];
     }
   | { id: LevelId; kind: "hazard"; hazard: Hazard; seconds: number; form?: NestForm }
-  | { id: LevelId; kind: "boss"; boss: BossChoice }
+  | {
+      id: LevelId;
+      kind: "boss";
+      boss: BossChoice;
+      /** Optional. True if the roof crumbles in the last phase of the boss (`ROOF.boss`). */
+      roof?: boolean;
+    }
   | { id: LevelId; kind: "workshop"; shop: { x: number; y: number }; offers: UpgradeName[] };
 
 /** A part of the campaign: its location and its levels. */
@@ -246,6 +255,23 @@ export const CAMPAIGN: CampaignPart[] = [
         amount: 1,
         onlyPrimary: false,
       },
+      // The roof crumbles (the user's wish, 2026-12-08: a level with waves and clods at the same time, a mix of both):
+      // in each wave, big clods and crumbs fall while the ants fight.
+      {
+        id: "crumbling-roof",
+        kind: "waves",
+        form: "fungus",
+        waves: [
+          ["fireants"],
+          ["ants", "leafcutters"],
+          ["carpenters", "woodants"],
+          ["armyants", "fireants"],
+        ],
+        entries: ["swoop", "zigzag", "spiral", null],
+        amount: 0.85,
+        onlyPrimary: false,
+        roof: true,
+      },
       // Later: the second hazard level.
       // Near the queen: her brood chambers, the longest level.
       {
@@ -264,7 +290,9 @@ export const CAMPAIGN: CampaignPart[] = [
         onlyPrimary: false,
       },
       // Later: the second workshop, just before the queen.
-      { id: "queen", kind: "boss", boss: "antqueen" },
+      // In her last phase, the roof of her chamber crumbles (the user's wish, 2026-12-08): some big clods, half of them
+      // rich with gold.
+      { id: "queen", kind: "boss", boss: "antqueen", roof: true },
     ],
   },
 ];
@@ -407,7 +435,8 @@ export function wavesOfLevel(level: CampaignLevel): Wave[] {
     case "waves":
       return choiceWaves(level.waves, level.amount).map((wave, index) => {
         const entry = entryOfWave(level, index);
-        return entry === null ? wave : withEntry(wave, entry);
+        const entered = entry === null ? wave : withEntry(wave, entry);
+        return level.roof === true ? { ...entered, cavein: ROOF.waves } : entered;
       });
     case "lesson": {
       const waves = choiceWaves(level.waves, level.amount);
@@ -417,10 +446,14 @@ export function wavesOfLevel(level: CampaignLevel): Wave[] {
       return [
         level.hazard === "rain"
           ? { rain: { seconds: level.seconds } }
-          : { cavein: { seconds: level.seconds } },
+          : { cavein: { kind: "hazard", seconds: level.seconds } },
       ];
     case "boss":
-      return [BOSS_WAVES[level.boss]];
+      return [
+        level.roof === true
+          ? { ...BOSS_WAVES[level.boss], cavein: ROOF.boss }
+          : BOSS_WAVES[level.boss],
+      ];
     case "workshop":
       return [];
   }
