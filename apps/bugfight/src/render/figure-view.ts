@@ -40,8 +40,8 @@ export type FigureView = {
   /** Shows the pose of an exact moment, with no blend from the motion before. */
   show: (input: FigureInput) => void;
   /**
-   * Makes the whole figure clear (1, as built) or see-through, down to 0: a figure that comes out of the dark. Its
-   * parts that are see-through anyway stay so much more see-through.
+   * Makes the whole figure clear (1, as built) or see-through, down to 0: a figure that comes out of the dark. A part
+   * that is see-through as built (a wing) gets more see-through by the same factor.
    */
   fade: (opacity: number) => void;
   dispose: () => void;
@@ -102,6 +102,7 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
   const outlines: Mesh[] = [];
   /** The outline of this figure while it fades, or `null`: then it has the shared outline. */
   let fadingOutline: ShaderMaterial | null = null;
+  const outlineOpacity = { value: 1 };
 
   const materialOf = (part: Part): Material => {
     const surface = part.surface ?? "toon";
@@ -261,9 +262,9 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
       if (opacity === faded) return;
       faded = opacity;
       if (opacity < 1) {
-        fadingOutline ??= fadingOutlineMaterial();
+        fadingOutline ??= fadingOutlineMaterial(outlineOpacity);
         // The dark lines come last: a veil has no sharp edges.
-        fadingOutline.uniforms.opacity = { value: opacity ** 3 };
+        outlineOpacity.value = opacity ** 3;
       }
       const outline = opacity < 1 && fadingOutline !== null ? fadingOutline : outlineMaterial();
       for (const mesh of outlines) mesh.material = outline;

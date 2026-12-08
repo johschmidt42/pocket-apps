@@ -41,7 +41,7 @@ export function outlineMaterial(): ShaderMaterial {
  * The outline of one figure that fades (`FigureView.fade`): its own copy of the outline, see-through by `opacity`.
  * The shared outline is always clear: a fading figure kept its dark lines.
  */
-export function fadingOutlineMaterial(): ShaderMaterial {
+export function fadingOutlineMaterial(opacity: { value: number }): ShaderMaterial {
   return new ShaderMaterial({
     side: BackSide,
     transparent: true,
@@ -49,7 +49,7 @@ export function fadingOutlineMaterial(): ShaderMaterial {
     uniforms: {
       width: { value: OUTLINE_WIDTH },
       color: { value: new Color(COLOR) },
-      opacity: { value: 1 },
+      opacity,
     },
     vertexShader: VERTEX,
     fragmentShader: `

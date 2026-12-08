@@ -1,5 +1,6 @@
 import { ANT_QUEEN } from "../content/enemies.ts";
 import { FIELD } from "../sim/field.ts";
+import { clamp, ease } from "../models/pose.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import { ENTRANCE_UNITS, ENTRANCE_WAY } from "./hall-painter.ts";
 import type { Point } from "./paint-shapes.ts";
@@ -174,8 +175,8 @@ const OUT_OF_DARK = 90;
 
 /** How clear and how big a worker is, this far from the deep end of the tunnel. */
 function outOfTunnel(distance: number): { opacity: number; size: number } {
-  const part = Math.min(Math.max(distance / OUT_OF_DARK, 0), 1);
-  return { opacity: part * part * (3 - 2 * part), size: 0.5 + 0.5 * part };
+  const part = clamp(distance / OUT_OF_DARK, 0, 1);
+  return { opacity: ease(part), size: 0.5 + 0.5 * part };
 }
 
 /**

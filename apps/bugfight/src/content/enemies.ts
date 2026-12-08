@@ -1760,7 +1760,6 @@ export const BIG_CATERPILLAR = {
   },
 };
 
-/** The boss fight with the queen of the ants: the height of her place in the field. */
 /**
  * The group of the queen: `top` is the height of her first place. `gatherSeconds`: in her hall, she waits over the
  * field this long before her entrance, while her court comes (`render/court.ts`). Not in the free play.
@@ -2015,7 +2014,7 @@ export const ANT_QUEEN = {
     swoop: [
       { x: 290, y: 110 },
       { x: 250, y: 320 },
-    ],
+    ] as const,
     overshoot: 1.2,
   },
   squad: {

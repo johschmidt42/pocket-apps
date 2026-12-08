@@ -10,6 +10,7 @@ import { armyant } from "../models/armyant.ts";
 import { kamikaze } from "../models/kamikaze.ts";
 import { trapjaw } from "../models/trapjaw.ts";
 import { clod, fallTurn, RICH_PICTURE } from "../models/clod.ts";
+import { clamp } from "../models/pose.ts";
 import { anopheles } from "../models/anopheles.ts";
 import { argiope } from "../models/argiope.ts";
 import { beetle } from "../models/beetle.ts";
@@ -132,14 +133,20 @@ export type Carrier = { kind: "thread"; from: Point } | { kind: "blade" };
 export type Lantern = { dx: number; dy: number; light: number };
 
 /**
- * How clear the queen of the ants and her carriers are at the height `rise` (`AntQueen.rise`), as they come up out of
- * the dark of her tunnel: a faint veil deep in it, then clearer and clearer, and clear at the foot of its ramp (the
- * user's wish, 2026-12-08). Clear at her full height.
+ * How far the queen of the ants came up out of her tunnel at the height `rise` (`AntQueen.rise`): 0 deep in it, 1 at
+ * the foot of its ramp and higher.
+ */
+export function upFromTunnel(rise: number): number {
+  const { riseFrom, crawl } = ANT_QUEEN.hall;
+  return clamp((rise - riseFrom) / (crawl.rise - riseFrom), 0, 1);
+}
+
+/**
+ * How clear the queen of the ants and her carriers are at the height `rise`. Deep in her tunnel, they are a faint
+ * veil. They get clearer as they come up. They are clear at the foot of its ramp (the user's wish, 2026-12-08).
  */
 export function outOfTheDark(rise: number): number {
-  const { riseFrom, crawl } = ANT_QUEEN.hall;
-  const part = Math.min(Math.max((rise - riseFrom) / (crawl.rise - riseFrom), 0), 1);
-  return VEIL + (1 - VEIL) * part ** 1.6;
+  return VEIL + (1 - VEIL) * upFromTunnel(rise) ** 1.6;
 }
 
 /** The queen deep in her tunnel is only a faint veil. */

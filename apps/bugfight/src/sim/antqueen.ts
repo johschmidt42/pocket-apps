@@ -40,6 +40,7 @@ import type { AntQueen, Enemy, GameState } from "./state.ts";
 
 /** Adds the queen of a boss fight to the list. She waits over the field. Her height comes in her moves. */
 export function addAntQueen(group: AntQueenGroup, enemies: Enemy[]): void {
+  const gather = group.gatherSeconds ?? 0;
   const y = ABOVE_FIELD + QUEEN.radius;
   enemies.push({
     kind: "antqueen",
@@ -60,10 +61,10 @@ export function addAntQueen(group: AntQueenGroup, enemies: Enemy[]): void {
     sent: 0,
     squads: 0,
     squadTicks: ticksOf(QUEEN.squadPauseSeconds),
-    gatherTicks: ticksOf(group.gatherSeconds ?? 0),
-    fromHill: (group.gatherSeconds ?? 0) > 0,
+    gatherTicks: ticksOf(gather),
+    fromHill: gather > 0,
     // In her hall, she and her carriers are not in the picture until she comes up out of the tunnel.
-    rise: (group.gatherSeconds ?? 0) > 0 ? 0 : 1,
+    rise: gather > 0 ? 0 : 1,
     tilt: 0,
     places: 0,
     fromX: 0,
@@ -303,9 +304,8 @@ function startComeBack(
 /** She peeks in at the bottom edge in one tick: she comes up to `PEEK_Y` in the first half of her warning, and waits. */
 function peek(queen: AntQueen, tick: number): void {
   const part = Math.min(queen.stateTicks / ticksOf(QUEEN.peekSeconds / 2), 1);
-  const ease = part * part * (3 - 2 * part);
   queen.x = queen.fromX + swayAt(tick);
-  queen.y = UNDER_FIELD + (PEEK_Y - UNDER_FIELD) * ease;
+  queen.y = UNDER_FIELD + (PEEK_Y - UNDER_FIELD) * smooth(part);
 }
 
 /** All her carriers are dead: she falls from where she is. Her sway stops. */
@@ -364,7 +364,7 @@ function isCarried(queen: AntQueen): boolean {
  */
 function fly(queen: AntQueen, tick: number, after = 0): boolean {
   const part = Math.min(Math.max(queen.stateTicks - after, 0) / queen.flightTicks, 1);
-  const ease = part * part * (3 - 2 * part);
+  const ease = smooth(part);
   queen.x = queen.fromX + (queen.toX - queen.fromX) * ease + swayAt(tick);
   queen.y = queen.fromY + (queen.toY - queen.fromY) * ease;
   return part >= 1;
@@ -634,11 +634,8 @@ function overshot(part: number, strength: number): number {
 }
 
 /** The point at the part `part` of a curve through its first and last points, bent by the two middle points. */
-function curve(
-  points: readonly [Point, Point | undefined, Point | undefined, Point],
-  part: number,
-): Point {
-  const [from, first = from, second = from, to] = points;
+function curve(points: readonly [Point, Point, Point, Point], part: number): Point {
+  const [from, first, second, to] = points;
   const rest = 1 - part;
   const weights = [rest ** 3, 3 * rest ** 2 * part, 3 * rest * part ** 2, part ** 3] as const;
   return {

@@ -18,6 +18,7 @@ import {
 } from "three";
 import { TO_LINEAR } from "./glsl.ts";
 import { ANT_QUEEN } from "../content/enemies.ts";
+import { clamp } from "../models/pose.ts";
 import { FIELD } from "../sim/field.ts";
 import { context2d } from "./paint-canvas.ts";
 import type { Point, Tone } from "./paint-shapes.ts";
@@ -39,6 +40,7 @@ import {
   paintRoad,
   ROAD_REACH,
 } from "./hall-painter.ts";
+import { upFromTunnel } from "./enemy-looks.ts";
 import { paintWorker } from "./workers-view.ts";
 
 /**
@@ -181,7 +183,7 @@ function hillPicture(): CanvasTexture {
 
 /** From 0 at `from` to 1 at `to`. */
 function ramp(value: number, from: number, to: number): number {
-  return Math.min(Math.max((value - from) / (to - from), 0), 1);
+  return clamp((value - from) / (to - from), 0, 1);
 }
 
 /** The picture of a soft dark shade: dark in the middle, with no edge. */
@@ -225,20 +227,22 @@ export function createCourtView(): CourtView {
     const opacities = new InstancedBufferAttribute(new Float32Array(court.length), 1);
     opacities.setUsage(DynamicDrawUsage);
     shape.setAttribute("opacity", opacities);
+    const map: { value: CanvasTexture | null } = { value: null };
+    const fade = { value: 1 };
     const material = new ShaderMaterial({
       vertexShader: CROWD_VERTEX,
       fragmentShader: CROWD_FRAGMENT,
       transparent: true,
       premultipliedAlpha: true,
       depthWrite: false,
-      uniforms: { map: { value: null }, fade: { value: 1 } },
+      uniforms: { map, fade },
     });
     const mesh = new InstancedMesh(shape, material, court.length);
     mesh.instanceMatrix.setUsage(DynamicDrawUsage);
     mesh.frustumCulled = false;
     mesh.count = 0;
     object.add(mesh);
-    return { mesh, material, opacities, shape };
+    return { mesh, material, opacities, shape, map, fade };
   });
   // The hill and the road lie under the workers: the workers climb out of the tunnel and walk on them.
   const hillMaterial = new MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0 });
@@ -280,8 +284,8 @@ export function createCourtView(): CourtView {
   const paint = () => {
     if (painted) return;
     painted = true;
-    crowds.forEach(({ material }, step) => {
-      material.uniforms.map = { value: workerPicture(step) };
+    crowds.forEach(({ map }, step) => {
+      map.value = workerPicture(step);
     });
     hillMaterial.map = hillPicture();
     hillMaterial.needsUpdate = true;
@@ -300,11 +304,11 @@ export function createCourtView(): CourtView {
   /** Places her shade under her while she comes up out of her tunnel. */
   const placeShade = (scene: CourtScene) => {
     const { queen, rise } = scene;
-    const { riseFrom, crawl } = ANT_QUEEN.hall;
+    const { crawl } = ANT_QUEEN.hall;
     const opacity =
       queen === null
         ? 0
-        : SHADE.dark * ramp(rise, riseFrom, crawl.rise) * Math.sqrt(1 - ramp(rise, crawl.rise, 1));
+        : SHADE.dark * upFromTunnel(rise) * Math.sqrt(1 - ramp(rise, crawl.rise, 1));
     shade.visible = opacity > 0;
     if (queen === null || opacity <= 0) return;
     shadeMaterial.opacity = opacity;
@@ -369,7 +373,7 @@ export function createCourtView(): CourtView {
         return;
       }
       placeCourt({ time, queen: scene.queen, drum: fled === null ? scene.drum : 0, frenzy, fled });
-      for (const { material } of crowds) material.uniforms.fade = { value: fleeOpacity(fled) };
+      for (const { fade } of crowds) fade.value = fleeOpacity(fled);
     },
     reset: hide,
     dispose() {
@@ -378,9 +382,8 @@ export function createCourtView(): CourtView {
         material.map?.dispose();
         material.dispose();
       }
-      for (const { mesh, material, shape } of crowds) {
-        const map: unknown = material.uniforms.map?.value;
-        if (map instanceof CanvasTexture) map.dispose();
+      for (const { mesh, material, shape, map } of crowds) {
+        map.value?.dispose();
         material.dispose();
         shape.dispose();
         mesh.dispose();

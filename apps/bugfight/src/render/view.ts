@@ -4,7 +4,7 @@ import { Group, type Object3D } from "three";
 import { ANT_QUEEN, type EnemyKindName } from "../content/enemies.ts";
 import type { NestForm, SceneName } from "../content/scenes.ts";
 import type { SimEvent } from "../sim/events.ts";
-import type { AntQueen, GameState } from "../sim/state.ts";
+import type { AntQueen, Enemy, GameState } from "../sim/state.ts";
 import { isBoss } from "../sim/boss.ts";
 import { createBackground, paceToward, SCENE_SCALE, type Background } from "./background.ts";
 import { createBlastView } from "./blast-view.ts";
@@ -96,7 +96,7 @@ const COSMETIC_SEED = 7;
  * True for a boss in its fight: not while it waits behind the map of the campaign (a new game, before its first tick).
  * The queen of the ants can wait longer in her hall, while her court comes: her fight has started then.
  */
-function isPresent(state: GameState, boss: { state: string }): boolean {
+function isPresent(state: GameState, boss: Enemy): boolean {
   return boss.state !== "waiting" || state.tick > 0;
 }
 
@@ -520,7 +520,8 @@ function createView(container: HTMLElement, scene: SceneName): View {
           (enemy): enemy is AntQueen => enemy.kind === "antqueen" && isPresent(state, enemy),
         );
         court.update({
-          show: shown === "antnest",
+          // Her hall is only in her own form of the nest: the other forms have walls at the sides.
+          show: shown === "antnest" && shownForm === "throne",
           queen: queen === undefined ? null : { x: queen.x, y: queen.y },
           rise: queen?.rise ?? 1,
           drum: queen === undefined ? 0 : antQueenAlarm(state, queen).drum,

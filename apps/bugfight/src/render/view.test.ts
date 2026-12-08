@@ -799,6 +799,21 @@ describe("the picture of the game", () => {
     expect(lightsOf(scene)[0]?.color.getHexString()).toBe("fff6ea");
   });
 
+  it("shows the hall of the queen (her hill, her road, her court) only in her own form of the nest", () => {
+    fakeCanvas();
+    const { view, scene } = createView();
+    const state = createState(1, BOSS_WAVES.antqueen);
+    step(state, NO_INPUT);
+    const court = () => scene.getObjectByName("court")!;
+    view.setScene("antnest");
+    show(view, state, 0.1);
+    expect(court().visible).toBe(false);
+    view.setScene("antnest", "throne");
+    show(view, state, 0.1);
+    expect(court().visible).toBe(true);
+    view.dispose();
+  });
+
   it("changes the lights with the scene, also for the figure of the gallery", () => {
     const { view, scene } = createView();
     expect(lightsOf(scene)).toHaveLength(2);
