@@ -209,15 +209,11 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
     for (const toon of toons) toon.emissive.setScalar(pose.flash);
   };
 
-  /** The opacity, the see-through and the depth of each material as built: a fade starts from them. */
+  /** The opacity and the see-through of each material as built: a fade starts from them. */
   const built = new Map(
     [...materials.values()].map((material) => [
       material,
-      {
-        opacity: material.opacity,
-        transparent: material.transparent,
-        depthWrite: material.depthWrite,
-      },
+      { opacity: material.opacity, transparent: material.transparent },
     ]),
   );
   let faded = 1;
@@ -266,7 +262,8 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
       faded = opacity;
       if (opacity < 1) {
         fadingOutline ??= fadingOutlineMaterial();
-        fadingOutline.uniforms.opacity = { value: opacity };
+        // The dark lines come last: a veil has no sharp edges.
+        fadingOutline.uniforms.opacity = { value: opacity ** 3 };
       }
       const outline = opacity < 1 && fadingOutline !== null ? fadingOutline : outlineMaterial();
       for (const mesh of outlines) mesh.material = outline;
@@ -276,8 +273,7 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
       }
       for (const [material, base] of built) {
         material.opacity = base.opacity * opacity;
-        // A see-through figure writes no depth: its parts behind show through, as a veil.
-        material.depthWrite = opacity < 1 ? false : base.depthWrite;
+        // The parts keep their depth: else the dark outlines behind them cover the whole figure.
         const transparent = base.transparent || opacity < 1;
         if (material.transparent !== transparent) {
           material.transparent = transparent;
