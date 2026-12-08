@@ -1,0 +1,244 @@
+import { describe, expect, it } from "vitest";
+import {
+  addFact,
+  addGroup,
+  changeFact,
+  earlierRangeText,
+  type FactInput,
+  findFact,
+  hasValue,
+  newId,
+  removeEarlierValue,
+  removeFact,
+  removeGroup,
+  renameGroup,
+} from "./facts.ts";
+import { schema, type Business, type Fact } from "./schema.ts";
+
+function fact(id: string, label: string, value: string, more: Partial<Fact> = {}): Fact {
+  return { id, label, value, validFrom: null, link: "", note: "", earlier: [], ...more };
+}
+
+const DATA: Business = {
+  groups: [
+    {
+      id: "tax",
+      title: "Steuer",
+      facts: [
+        fact("vat", "Umsatzsteuer-ID", "DE123456789"),
+        fact("number", "Steuernummer", "257/123/45678", {
+          validFrom: "2024-02-01",
+          earlier: [{ id: "old", value: "111/111/11111", validFrom: null }],
+        }),
+      ],
+    },
+    { id: "bank", title: "Geschäftskonto", facts: [fact("iban", "IBAN", "")] },
+  ],
+  projects: [],
+  platforms: [
+    {
+      id: "agency",
+      title: "Muster Vermittlung",
+      facts: [fact("fee", "Gebühr", "5 %")],
+      contacts: [],
+      documents: [],
+    },
+  ],
+  clients: [
+    {
+      id: "acme",
+      title: "Muster GmbH",
+      facts: [fact("city", "Ort", "Köln")],
+      contacts: [
+        {
+          id: "p1",
+          name: "Anna Beispiel",
+          role: "",
+          email: "",
+          phone: "",
+          note: "",
+          reference: true,
+        },
+      ],
+      documents: [],
+    },
+  ],
+};
+
+const INPUT: FactInput = {
+  label: "Steuernummer",
+  value: "257/555/00000",
+  validFrom: "2026-09-01",
+  link: "https://example.com/",
+  note: "nach dem Umzug",
+};
+
+describe("newId", () => {
+  it("gives a new ID for each call", () => {
+    expect(newId()).toMatch(/^[0-9a-f]{16}$/);
+    expect(newId()).not.toBe(newId());
+  });
+});
+
+describe("groups", () => {
+  it("adds an empty group at the end", () => {
+    const next = addGroup(DATA, "groups", "g3", "Versicherungen");
+
+    expect(next.groups.map((group) => group.title)).toEqual([
+      "Steuer",
+      "Geschäftskonto",
+      "Versicherungen",
+    ]);
+    expect(next.groups[2]?.facts).toEqual([]);
+    expect(next.clients).toBe(DATA.clients);
+  });
+
+  it("adds a client at the end of the clients, and leaves the groups", () => {
+    const next = addGroup(DATA, "clients", "c2", "Beispiel AG");
+
+    expect(next.clients.map((client) => client.title)).toEqual(["Muster GmbH", "Beispiel AG"]);
+    expect(next.clients[1]?.contacts).toEqual([]);
+    expect(next.groups).toBe(DATA.groups);
+    expect(schema.validate.safeParse(next).success).toBe(true);
+  });
+
+  it("adds, changes and removes a platform, and leaves the other lists", () => {
+    const added = addGroup(DATA, "platforms", "p2", "Beispiel Portal");
+    expect(added.platforms.map((item) => item.title)).toEqual([
+      "Muster Vermittlung",
+      "Beispiel Portal",
+    ]);
+    expect(added.platforms[1]).toEqual({
+      id: "p2",
+      title: "Beispiel Portal",
+      facts: [],
+      contacts: [],
+      documents: [],
+    });
+    expect(added.clients).toBe(DATA.clients);
+    expect(schema.validate.safeParse(added).success).toBe(true);
+
+    expect(renameGroup(DATA, "agency", "Muster AG").platforms[0]?.title).toBe("Muster AG");
+    expect(findFact(DATA, "fee")?.value).toBe("5 %");
+    expect(removeFact(DATA, "fee").platforms[0]?.facts).toEqual([]);
+    const removed = removeGroup(DATA, "agency");
+    expect(removed.platforms).toEqual([]);
+    expect(removed.clients).toEqual(DATA.clients);
+  });
+
+  it("renames and removes a client by its ID", () => {
+    const renamed = renameGroup(DATA, "acme", "Muster AG").clients[0];
+    expect(renamed?.title).toBe("Muster AG");
+    expect(renamed?.contacts).toBe(DATA.clients[0]?.contacts);
+
+    const next = removeGroup(DATA, "acme");
+    expect(next.clients).toEqual([]);
+    expect(next.groups.map((group) => group.id)).toEqual(["tax", "bank"]);
+  });
+
+  it("adds and changes a fact of a client", () => {
+    const added = addFact(DATA, "acme", "f9", { ...INPUT, label: "Zeitraum", value: "2024" });
+    expect(added.clients[0]?.facts.map((item) => item.label)).toEqual(["Ort", "Zeitraum"]);
+    expect(added.clients[0]?.contacts.map((contact) => contact.name)).toEqual(["Anna Beispiel"]);
+    expect(schema.validate.safeParse(added).success).toBe(true);
+
+    const changed = changeFact(DATA, "city", { ...INPUT, label: "Ort", value: "Bonn" }, "kept");
+    expect(findFact(changed, "city")).toMatchObject({
+      value: "Bonn",
+      earlier: [{ id: "kept", value: "Köln", validFrom: null }],
+    });
+    expect(removeFact(DATA, "city").clients[0]?.facts).toEqual([]);
+  });
+
+  it("renames only the group with the ID", () => {
+    expect(renameGroup(DATA, "bank", "Konto").groups.map((group) => group.title)).toEqual([
+      "Steuer",
+      "Konto",
+    ]);
+  });
+
+  it("removes a group with its facts", () => {
+    const next = removeGroup(DATA, "tax");
+
+    expect(next.groups.map((group) => group.id)).toEqual(["bank"]);
+    expect(findFact(next, "vat")).toBeNull();
+  });
+});
+
+describe("facts", () => {
+  it("adds a fact at the end of its group", () => {
+    const next = addFact(DATA, "bank", "bic", { ...INPUT, label: "BIC", value: "BYLADEM1001" });
+
+    expect(next.groups[1]?.facts.map((item) => item.label)).toEqual(["IBAN", "BIC"]);
+    expect(findFact(next, "bic")).toMatchObject({ value: "BYLADEM1001", earlier: [] });
+    expect(next.groups[0]).toBe(DATA.groups[0]);
+    expect(schema.validate.safeParse(next).success).toBe(true);
+  });
+
+  it("corrects a fact and keeps its earlier values", () => {
+    const next = changeFact(DATA, "number", INPUT, null);
+
+    expect(findFact(next, "number")).toEqual({
+      id: "number",
+      ...INPUT,
+      earlier: [{ id: "old", value: "111/111/11111", validFrom: null }],
+    });
+    expect(findFact(next, "vat")).toBe(findFact(DATA, "vat"));
+  });
+
+  it("keeps the old value with its first day as the newest earlier value", () => {
+    const next = changeFact(DATA, "number", INPUT, "kept");
+
+    expect(findFact(next, "number")?.earlier).toEqual([
+      { id: "kept", value: "257/123/45678", validFrom: "2024-02-01" },
+      { id: "old", value: "111/111/11111", validFrom: null },
+    ]);
+    expect(schema.validate.safeParse(next).success).toBe(true);
+  });
+
+  it("does not keep an empty old value", () => {
+    const next = changeFact(DATA, "iban", { ...INPUT, label: "IBAN" }, "kept");
+
+    expect(findFact(next, "iban")?.earlier).toEqual([]);
+  });
+
+  it("removes a fact", () => {
+    const next = removeFact(DATA, "vat");
+
+    expect(next.groups[0]?.facts.map((item) => item.id)).toEqual(["number"]);
+  });
+
+  it("removes one earlier value", () => {
+    const next = removeEarlierValue(DATA, "number", "old");
+
+    expect(findFact(next, "number")?.earlier).toEqual([]);
+    expect(findFact(next, "vat")).toBe(findFact(DATA, "vat"));
+  });
+
+  it("names the time of each earlier value", () => {
+    const item = fact("a", "Adresse", "C", {
+      validFrom: "2026-09-01",
+      earlier: [
+        { id: "b", value: "B", validFrom: "2024-02-01" },
+        { id: "a", value: "A", validFrom: null },
+      ],
+    });
+
+    expect(earlierRangeText(item, 0)).toBe("01.02.2024 bis 01.09.2026");
+    expect(earlierRangeText(item, 1)).toBe("bis 01.02.2024");
+    expect(earlierRangeText({ ...item, validFrom: null, earlier: item.earlier.slice(1) }, 0)).toBe(
+      "Früher",
+    );
+    expect(earlierRangeText(item, 5)).toBe("Früher");
+  });
+
+  it("knows whether a fact has a value", () => {
+    expect(hasValue(fact("a", "IBAN", "DE02"))).toBe(true);
+    expect(hasValue(fact("a", "IBAN", "  "))).toBe(false);
+  });
+
+  it("finds a fact in any group, or nothing", () => {
+    expect(findFact(DATA, "iban")?.label).toBe("IBAN");
+    expect(findFact(DATA, "missing")).toBeNull();
+  });
+});
