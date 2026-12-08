@@ -1,12 +1,13 @@
-import type { InstancedMesh, MeshBasicMaterial } from "three";
+import type { InstancedMesh, Mesh, MeshBasicMaterial } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FLEE_SECONDS, courtiers } from "./court.ts";
 import { createCourtView, type CourtScene } from "./court-view.ts";
 
-/** jsdom has no 2D canvas. The pictures of the workers paint into this fake. */
+/** jsdom has no 2D canvas. The pictures of the hall paint into this fake. */
 function fakeCanvas() {
+  const gradient = () => ({ addColorStop: vi.fn() });
   const context = new Proxy(
-    { filter: "none", createRadialGradient: () => ({ addColorStop: vi.fn() }) },
+    { filter: "none", createRadialGradient: gradient, createLinearGradient: gradient },
     { get: (target, key) => (key in target ? target[key as keyof typeof target] : vi.fn()) },
   );
   return vi
@@ -22,12 +23,18 @@ const FIGHT: CourtScene = {
   seconds: 0.25,
 };
 
-const meshesOf = (view: ReturnType<typeof createCourtView>) =>
-  view.object.children as InstancedMesh<never, MeshBasicMaterial>[];
-const shown = (view: ReturnType<typeof createCourtView>) =>
-  meshesOf(view).reduce((sum, mesh) => sum + mesh.count, 0);
+type View = ReturnType<typeof createCourtView>;
 
-describe("the view of the court of the queen", () => {
+const meshesOf = (view: View) =>
+  view.object.children.filter(
+    (child): child is InstancedMesh<never, MeshBasicMaterial> =>
+      "isInstancedMesh" in child && child.isInstancedMesh === true,
+  );
+const shown = (view: View) => meshesOf(view).reduce((sum, mesh) => sum + mesh.count, 0);
+const ground = (view: View, name: "hill" | "road") =>
+  (view.object.getObjectByName(name) as Mesh<never, MeshBasicMaterial>).material;
+
+describe("the view of the hall of the queen", () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
@@ -41,25 +48,37 @@ describe("the view of the court of the queen", () => {
     view.dispose();
   });
 
-  it("comes with the queen, shows all workers, and runs away and fades after her death", () => {
+  it("comes with the queen: the hill and the road fade in, and all workers are there", () => {
     fakeCanvas();
     const view = createCourtView();
     view.update(FIGHT);
     expect(view.object.visible).toBe(true);
     expect(shown(view)).toBe(courtiers().length);
-    const half = meshesOf(view)[0]!.material.opacity;
-    expect(half).toBeGreaterThan(0);
-    expect(half).toBeLessThan(1);
-    for (let index = 0; index < 4; index++) view.update(FIGHT);
+    expect(ground(view, "hill").opacity).toBeGreaterThan(0);
+    expect(ground(view, "hill").opacity).toBeLessThan(1);
+    expect(ground(view, "road").opacity).toBe(ground(view, "hill").opacity);
+    for (let index = 0; index < 8; index++) view.update(FIGHT);
+    expect(ground(view, "hill").opacity).toBe(1);
     expect(meshesOf(view)[0]!.material.opacity).toBe(1);
-    // She dies: the court runs away and fades, then it is gone.
+    view.dispose();
+  });
+
+  it("lets the court run away and fade after her death, and keeps the hill and the road", () => {
+    fakeCanvas();
+    const view = createCourtView();
+    for (let index = 0; index < 8; index++) view.update(FIGHT);
     view.update({ ...FIGHT, queen: null, seconds: FLEE_SECONDS / 2 });
     expect(view.object.visible).toBe(true);
     expect(meshesOf(view)[0]!.material.opacity).toBe(1);
     view.update({ ...FIGHT, queen: null, seconds: FLEE_SECONDS / 2 - 0.3 });
     expect(meshesOf(view)[0]!.material.opacity).toBeCloseTo(0.5);
     view.update({ ...FIGHT, queen: null, seconds: FLEE_SECONDS });
-    expect(view.object.visible).toBe(false);
+    expect(shown(view)).toBe(0);
+    expect(view.object.visible).toBe(true);
+    expect(ground(view, "hill").opacity).toBe(1);
+    // She comes again (a new game): the court comes again too.
+    view.update(FIGHT);
+    expect(shown(view)).toBe(courtiers().length);
     view.dispose();
   });
 

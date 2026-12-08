@@ -6,22 +6,41 @@ import {
   LinearFilter,
   LinearMipmapLinearFilter,
   Matrix4,
+  Mesh,
   MeshBasicMaterial,
   PlaneGeometry,
   Quaternion,
   SRGBColorSpace,
   Vector3,
 } from "three";
+import { FIELD } from "../sim/field.ts";
 import { context2d } from "./paint-canvas.ts";
 import type { Point, Tone } from "./paint-shapes.ts";
 import { LAYER } from "./stage.ts";
-import { courtierPose, courtiers, fleeOpacity, FLEE_SECONDS, type CourtMoment } from "./court.ts";
+import {
+  courtierPose,
+  courtiers,
+  fleeOpacity,
+  FLEE_SECONDS,
+  HILL,
+  onHill,
+  type CourtMoment,
+} from "./court.ts";
+import {
+  ENTRANCE_REACH,
+  ENTRANCE_UNITS,
+  ENTRANCE_WAY,
+  paintEntrance,
+  paintRoad,
+  ROAD_REACH,
+} from "./hall-painter.ts";
 import { paintWorker } from "./workers-view.ts";
 
 /**
- * The court of the queen of the ants in the picture (see `court.ts`): two meshes, one for each step of the legs, each
- * with all workers in one draw call. The court shows only in the ant nest. Its workers walk in with her entrance, and
- * after her death they run away.
+ * The hall of the queen of the ants in the picture (see `court.ts`): the hill at its top, the road, and her court in two
+ * meshes, one for each step of the legs, each with all workers in one draw call. The hall shows only in the ant nest.
+ * The hill and the road fade in with her entrance, and her workers come out of the tunnel and from out of the picture.
+ * After her death, her workers run away. The hill and the road stay until the scene changes.
  */
 export type CourtView = {
   object: Group;
@@ -31,9 +50,8 @@ export type CourtView = {
 };
 
 /**
- * `show`: the queen is in the game, in the ant nest. `queen`: her place, or `null` when she is not in the game.
- * `drum`: how far the court drums to her now. `frenzy`: from 0 to 1, from her phase. `seconds`: the time since the
- * last update.
+ * `show`: the scene is the ant nest. `queen`: her place, or `null` when she is not in the game. `drum`: how far the
+ * court drums to her now. `frenzy`: from 0 to 1, from her phase. `seconds`: the time since the last update.
  */
 export type CourtScene = {
   show: boolean;
@@ -49,28 +67,68 @@ export type CourtScene = {
  */
 export const COURTIER_SIZE = 62;
 
-/** The court fades in in this time: its workers walk in from out of the picture, but a wide screen shows more. */
-const FADE_IN_SECONDS = 0.5;
+/**
+ * The hill and the road are this much farther from the camera than the court: the workers walk on them. They are
+ * still over the workers on the trails (`LAYER.workers`).
+ */
+const HILL_DEPTH = 2;
+const ROAD_DEPTH = 3;
+
+/** The hill and the road fade in in this time. */
+const HILL_FADE_SECONDS = 1.2;
 
 /** The number of pixels of one picture of a worker, as the picture of a worker on a trail. */
 const CELL = 64;
+/** The number of pixels of the picture of the hill, and of the picture of the road (across and along). */
+const HILL_PIXELS = 512;
+const ROAD_PIXELS = { across: 160, along: 480 };
+
+/** The road runs from the foot of the ramp to a little under the bottom edge of the field. */
+const ROAD_TOP = onHill(ENTRANCE_WAY.rampFoot).y;
+const ROAD_LENGTH = ROAD_TOP + FIELD.height / 2 + 30;
 
 /** The workers of the court are a dark warm brown, a little lighter than the workers on the trails. */
 const COURT_TONE: Tone = { hue: 18, saturation: 34, lightness: 17 };
 const COURT_SHINE: Tone = { hue: 24, saturation: 28, lightness: 38 };
 
-/** The picture of a worker of the court with its legs in one step. */
-function courtierPicture(step: number): CanvasTexture {
+/** A texture of a canvas that `paint` paints. */
+function picture(
+  pixels: number,
+  paint: (context: CanvasRenderingContext2D) => void,
+  high = pixels,
+): CanvasTexture {
   const canvas = document.createElement("canvas");
-  canvas.width = CELL;
-  canvas.height = CELL;
-  const context = context2d(canvas);
-  paintWorker(context, 0, step, null, COURT_TONE, COURT_SHINE);
+  canvas.width = pixels;
+  canvas.height = high;
+  paint(context2d(canvas));
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   texture.minFilter = LinearMipmapLinearFilter;
   texture.magFilter = LinearFilter;
   return texture;
+}
+
+/** The picture of the hill: its middle is the middle of the canvas. */
+function hillPicture(): CanvasTexture {
+  return picture(HILL_PIXELS, (context) => {
+    context.translate(HILL_PIXELS / 2, HILL_PIXELS / 2);
+    context.scale(HILL_PIXELS / (2 * ENTRANCE_REACH), HILL_PIXELS / (2 * ENTRANCE_REACH));
+    paintEntrance(context);
+  });
+}
+
+/** The picture of the road: the middle of its top is the middle of the top of the canvas. */
+function roadPicture(): CanvasTexture {
+  const { across, along } = ROAD_PIXELS;
+  return picture(
+    across,
+    (context) => {
+      context.scale(across / (2 * ROAD_REACH), along / ROAD_LENGTH);
+      context.translate(ROAD_REACH, 0);
+      paintRoad(context, ROAD_LENGTH);
+    },
+    along,
+  );
 }
 
 export function createCourtView(): CourtView {
@@ -81,7 +139,7 @@ export function createCourtView(): CourtView {
   const court = courtiers();
   const geometry = new PlaneGeometry(1, 1);
   const materials = [0, 1].map(
-    () => new MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0 }),
+    () => new MeshBasicMaterial({ transparent: true, depthWrite: false }),
   );
   const meshes = materials.map((material) => {
     const mesh = new InstancedMesh(geometry, material, court.length);
@@ -91,14 +149,27 @@ export function createCourtView(): CourtView {
     object.add(mesh);
     return mesh;
   });
-  /** The pictures are painted the first time that the court shows: most games never show it. */
+  // The hill and the road lie under the workers: the workers climb out of the tunnel and walk on them.
+  const hillMaterial = new MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0 });
+  const hill = new Mesh(geometry, hillMaterial);
+  hill.name = "hill";
+  const hillSide = (2 * ENTRANCE_REACH * HILL.radius) / ENTRANCE_UNITS;
+  hill.scale.set(hillSide, hillSide, 1);
+  hill.position.set(HILL.x, HILL.y, -HILL_DEPTH);
+  const roadMaterial = new MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0 });
+  const road = new Mesh(geometry, roadMaterial);
+  road.name = "road";
+  road.scale.set(2 * ROAD_REACH, ROAD_LENGTH, 1);
+  road.position.set(HILL.x, ROAD_TOP - ROAD_LENGTH / 2, -ROAD_DEPTH);
+  object.add(road, hill);
+
+  /** The pictures are painted the first time that the hall shows: most games never show it. */
   let painted = false;
-  let presence = 0;
-  /** The time since the court came. */
-  let time = 0;
-  /** The time since her death, or `null` while she lives or before she came. */
+  /** The time since the hall came, or `null` while it does not show. */
+  let time: number | null = null;
+  /** The time since her death, or `null` while she lives. */
   let fled: number | null = null;
-  /** Her last frenzy: it stays while the court flees. */
+  /** Her last frenzy: it stays while the court runs away. */
   let frenzy = 0;
 
   const matrix = new Matrix4();
@@ -111,68 +182,78 @@ export function createCourtView(): CourtView {
     if (painted) return;
     painted = true;
     materials.forEach((material, step) => {
-      material.map = courtierPicture(step);
+      material.map = picture(CELL, (context) => {
+        paintWorker(context, 0, step, null, COURT_TONE, COURT_SHINE);
+      });
       material.needsUpdate = true;
     });
+    hillMaterial.map = hillPicture();
+    hillMaterial.needsUpdate = true;
+    roadMaterial.map = roadPicture();
+    roadMaterial.needsUpdate = true;
   };
 
   const hide = () => {
     object.visible = false;
-    presence = 0;
+    time = null;
     fled = null;
-    time = 0;
+  };
+
+  /** Places the workers of the court at a moment. */
+  const placeCourt = (moment: CourtMoment) => {
+    const counts = [0, 0];
+    for (const courtier of court) {
+      const pose = courtierPose(courtier, moment);
+      place.set(pose.x, pose.y, 0);
+      turn.setFromAxisAngle(zAxis, pose.turn);
+      scale.set(COURTIER_SIZE * pose.size, COURTIER_SIZE * pose.size, 1);
+      matrix.compose(place, turn, scale);
+      const count = counts[pose.step] ?? 0;
+      meshes[pose.step]?.setMatrixAt(count, matrix);
+      counts[pose.step] = count + 1;
+    }
+    meshes.forEach((mesh, step) => {
+      mesh.count = counts[step] ?? 0;
+      mesh.instanceMatrix.needsUpdate = true;
+    });
   };
 
   return {
     object,
     update(scene) {
-      if (scene.show && scene.queen !== null) {
-        time += scene.seconds;
-        presence = Math.min(presence + scene.seconds / FADE_IN_SECONDS, 1);
-        fled = null;
-        frenzy = scene.frenzy;
-      } else if (presence > 0) {
-        // She is dead (or the scene changed): the court runs away.
-        time += scene.seconds;
-        fled = (fled ?? 0) + scene.seconds;
-        if (fled >= FLEE_SECONDS || !scene.show) {
-          hide();
-          return;
-        }
-      } else {
-        object.visible = false;
+      if (!scene.show) {
+        hide();
         return;
       }
+      if (scene.queen !== null) {
+        // She came, or she came again after the court ran away.
+        if (time === null || fled !== null) time = 0;
+        fled = null;
+        frenzy = scene.frenzy;
+      } else if (time === null) {
+        object.visible = false;
+        return;
+      } else {
+        // She is dead: the court runs away. The hill and the road stay.
+        fled = (fled ?? 0) + scene.seconds;
+      }
+      time += scene.seconds;
       paint();
       object.visible = true;
-      const moment: CourtMoment = {
-        time,
-        queen: scene.queen,
-        drum: fled === null ? scene.drum : 0,
-        frenzy,
-        fled,
-      };
-      const counts = [0, 0];
-      for (const courtier of court) {
-        const pose = courtierPose(courtier, moment);
-        place.set(pose.x, pose.y, 0);
-        turn.setFromAxisAngle(zAxis, pose.turn);
-        scale.set(COURTIER_SIZE * pose.size, COURTIER_SIZE * pose.size, 1);
-        matrix.compose(place, turn, scale);
-        const count = counts[pose.step] ?? 0;
-        meshes[pose.step]?.setMatrixAt(count, matrix);
-        counts[pose.step] = count + 1;
+      hillMaterial.opacity = Math.min(time / HILL_FADE_SECONDS, 1);
+      roadMaterial.opacity = hillMaterial.opacity;
+      const gone = fled !== null && fled >= FLEE_SECONDS;
+      if (gone) {
+        for (const mesh of meshes) mesh.count = 0;
+        return;
       }
-      meshes.forEach((mesh, step) => {
-        mesh.count = counts[step] ?? 0;
-        mesh.instanceMatrix.needsUpdate = true;
-      });
-      for (const material of materials) material.opacity = presence * fleeOpacity(fled);
+      placeCourt({ time, queen: scene.queen, drum: fled === null ? scene.drum : 0, frenzy, fled });
+      for (const material of materials) material.opacity = fleeOpacity(fled);
     },
     reset: hide,
     dispose() {
       geometry.dispose();
-      for (const material of materials) {
+      for (const material of [...materials, hillMaterial, roadMaterial]) {
         material.map?.dispose();
         material.dispose();
       }

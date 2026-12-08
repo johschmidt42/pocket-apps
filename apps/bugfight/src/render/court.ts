@@ -1,75 +1,172 @@
+import { FIELD } from "../sim/field.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
+import { ENTRANCE_UNITS, ENTRANCE_WAY } from "./hall-painter.ts";
 import type { Point } from "./paint-shapes.ts";
 
 /**
  * The court of the queen of the ants (the user's wish, 2026-12-08: her place looks like no other, and something happens
- * in it, as the storm in the fight with the big caterpillar). Small workers walk in on the floor of her hall at her
- * entrance and stand in a half circle (left, top, right) around the fight. They are far below Seven: small and under
- * the haze, as the workers on the trails. They are scenery: the sim does not know them, they cannot be hit and they do
- * not attack. In phase 1 they watch calmly. From phase 2 on, they drum to her with their heads in the beat of the alarm
- * of the nest. In phase 3 they are frantic. When she dies, they run away fast, each to its own side. This file has the
- * math and no three.js calls: `court-view.ts` draws them.
+ * in it, as the storm in the fight with the big caterpillar). At the top of her hall stands a hill with the entrance
+ * to the nest under the floor, and the cup of an acorn as its top. A road runs from it to the bottom edge
+ * (`hall-painter.ts`). At her entrance, her workers climb out of the tunnel and walk in from out of the picture. They
+ * stand in a loose crowd on the left, at the top and on the right, also in the corners, around the hill. They are on
+ * the floor, far below Seven: small and under the haze, as the workers on the trails. They are scenery: the sim does
+ * not know them, they cannot be hit and they do not attack. In phase 1 they watch calmly. From phase 2 on, they drum to
+ * her with their heads in the beat of the alarm of the nest. In phase 3 they are frantic. When she dies, they run away
+ * fast, all in a jumble: out of the picture, or back down into the tunnel. This file has the math and no three.js
+ * calls: `court-view.ts` draws them.
  */
 
 /**
- * One worker of the court: its place in the half circle, the direction out of the half circle (`out`, length 1), its
- * own number from 0 to 1, and its own panic after her death: the turn of its way from `out` (radians), its speed and
+ * The hill of her hall, at the top in the middle (behind her, not under Seven): its center and its radius, in field
+ * units. Its tunnel faces Seven.
+ */
+export const HILL = { x: 0, y: 250, radius: 130 };
+
+/** A point of the picture of the hill (`hall-painter.ts`: its own units, y down) in the field. */
+export function onHill(point: Point): Point {
+  const scale = HILL.radius / ENTRANCE_UNITS;
+  return { x: HILL.x + point.x * scale, y: HILL.y - point.y * scale };
+}
+
+/**
+ * One worker of the court: its place, its own way to it (the first point is its start: out of the picture, or deep in
+ * the tunnel: `fromHill`), the turn of its head from the way to the queen (radians: they are not all in line), its own number from 0
+ * to 1, and its own panic after her death: back into the hill or away, the turn of its way (radians), its speed and
  * its moment of shock before it runs.
  */
 export type Courtier = {
   x: number;
   y: number;
-  out: Point;
+  way: Point[];
+  fromHill: boolean;
+  tilt: number;
   seed: number;
-  panic: { turn: number; speed: number; delay: number };
+  panic: { home: boolean; turn: number; speed: number; delay: number };
 };
 
-/** The middle of the half circle: low in the field, so that its ends reach down the sides. */
-const MIDDLE = { x: 0, y: -330 };
+/**
+ * The court stands out of an ellipse around the fight, with this middle and these half axes: the bottom of the field,
+ * where Seven flies, stays open. Its inner edge is not even.
+ */
+const OPEN = { x: 0, y: -330, wide: 600, high: 640 };
 
-/** The two rows of the half circle: the widths and the heights of their ellipses, in field units. */
-const ROWS = [
-  { wide: 640, high: 680 },
-  { wide: 688, high: 728 },
-];
+/** The court stands this far from the edges of the field, and its workers keep this distance at least. */
+const EDGE = 26;
+const SPACING = 30;
+/** The court stops at this height at the sides. */
+const LOWEST = -260;
+/** The number of tries for a place of a worker. */
+const TRIES = 2600;
+/** The part of the workers that come out of the hill. */
+const FROM_HILL = 0.35;
+/** A worker this near to the foot of the ramp can run home into the tunnel after her death. */
+const HOME_REACH = 480;
+/** The workers that come from out of the picture start this far out of the field. */
+const WALK_OUT = 80;
 
-/** The distance of two workers in a row. */
-const SPACING = 34;
+/** How far out of the open ellipse a place is: 1 on its edge. */
+function openness(point: Point): number {
+  return Math.hypot((point.x - OPEN.x) / OPEN.wide, (point.y - OPEN.y) / OPEN.high);
+}
+
+/** A slow wave over the floor, from 0 to 1: the crowd is dense in some parts and thin in others. */
+function crowding(point: Point): number {
+  const wave =
+    Math.sin(point.x / 97 + 1.3) * Math.sin(point.y / 83 + 0.4) +
+    0.6 * Math.sin((point.x + point.y) / 61 + 2.1);
+  return Math.min(Math.max(0.5 + 0.4 * wave, 0), 1);
+}
 
 /** The places of the workers of the court. The same each time: they belong to the hall. */
 export function courtiers(): Courtier[] {
   const random = cosmeticRandom(9137);
-  const court: Courtier[] = [];
-  ROWS.forEach((row, index) => {
-    // The second row stands in the gaps of the first one.
-    let walked = index === 0 ? 0 : SPACING / 2;
-    let last = { x: row.wide, y: MIDDLE.y };
-    for (let angle = 0; angle <= Math.PI; angle += 0.002) {
-      const at = {
-        x: MIDDLE.x + Math.cos(angle) * row.wide,
-        y: MIDDLE.y + Math.sin(angle) * row.high,
-      };
-      walked -= Math.hypot(at.x - last.x, at.y - last.y);
-      last = at;
-      if (walked > 0) continue;
-      walked += SPACING;
-      const x = at.x + (random() - 0.5) * 10;
-      const y = at.y + (random() - 0.5) * 10;
-      const length = Math.hypot(x - MIDDLE.x, y - MIDDLE.y);
-      court.push({
-        x,
-        y,
-        out: { x: (x - MIDDLE.x) / length, y: (y - MIDDLE.y) / length },
-        seed: random(),
-        panic: {
-          turn: (random() - 0.5) * 2.2,
-          speed: 380 + random() * 260,
-          delay: random() * 0.3,
-        },
-      });
+  const places: Point[] = [];
+  for (let attempt = 0; attempt < TRIES; attempt++) {
+    const place = {
+      x: (random() - 0.5) * (FIELD.width - 2 * EDGE),
+      y: LOWEST + random() * (FIELD.height / 2 - EDGE - LOWEST),
+    };
+    const angle = Math.atan2(place.y - OPEN.y, place.x - OPEN.x);
+    const ragged = 1 + 0.08 * Math.sin(angle * 7 + 1) + 0.05 * Math.sin(angle * 13);
+    if (openness(place) < ragged) continue;
+    if (random() > 0.25 + 0.75 * crowding(place)) continue;
+    if (Math.hypot(place.x - HILL.x, place.y - HILL.y) < HILL.radius * 1.2) continue;
+    if (places.some((other) => Math.hypot(other.x - place.x, other.y - place.y) < SPACING)) {
+      continue;
     }
+    places.push(place);
+  }
+  return places.map((place) => {
+    const seed = random();
+    const fromHill = random() < FROM_HILL;
+    return {
+      ...place,
+      way: fromHill ? hillWay(place) : [outOf(place), place],
+      fromHill,
+      tilt: (random() - 0.5) * 0.7,
+      seed,
+      panic: {
+        home: random() < FROM_HILL && nearHill(place),
+        turn: (random() - 0.5) * 2.2,
+        speed: 380 + random() * 260,
+        delay: random() * 0.3,
+      },
+    };
   });
-  return court;
+}
+
+/** True for a place near the tunnel: a worker there can run home in its panic. */
+function nearHill(place: Point): boolean {
+  const foot = onHill(ENTRANCE_WAY.rampFoot);
+  return Math.hypot(place.x - foot.x, place.y - foot.y) < HOME_REACH;
+}
+
+/** The direction out of the open ellipse at a place, with length 1. */
+function outward(place: Point): Point {
+  const x = place.x - OPEN.x;
+  const y = place.y - OPEN.y;
+  const length = Math.hypot(x, y);
+  return { x: x / length, y: y / length };
+}
+
+/** The start of a worker that walks in from out of the picture: out of the field on its way out, and a little more. */
+function outOf(place: Point): Point {
+  const out = outward(place);
+  const across = (at: number, way: number, half: number) =>
+    way === 0 ? Infinity : (Math.sign(way) * half - at) / way;
+  const edge = Math.min(
+    across(place.x, out.x, FIELD.width / 2),
+    across(place.y, out.y, FIELD.height / 2),
+  );
+  const way = edge + WALK_OUT;
+  return { x: place.x + out.x * way, y: place.y + out.y * way };
+}
+
+/**
+ * The way of a worker out of the tunnel to its place: from deep in the tunnel up to its mouth, down the ramp, to the
+ * side of the road, then to its place.
+ */
+function hillWay(place: Point): Point[] {
+  const side = place.x < HILL.x ? -1 : 1;
+  const foot = onHill(ENTRANCE_WAY.rampFoot);
+  return [
+    onHill(ENTRANCE_WAY.deep),
+    onHill(ENTRANCE_WAY.rampTop),
+    foot,
+    { x: foot.x + side * HILL.radius * 0.8, y: foot.y - 15 },
+    place,
+  ];
+}
+
+/**
+ * The size of a worker in the tunnel: it climbs up out of the deep (from half its size to its size) on the first part
+ * of its way. `distance` is how far it is from the deep end of its way.
+ */
+function climbing(way: Point[], distance: number): number {
+  const [deep, mouth] = way;
+  if (deep === undefined || mouth === undefined) return 1;
+  const part = Math.hypot(mouth.x - deep.x, mouth.y - deep.y);
+  return 0.5 + 0.5 * Math.min(Math.max(distance / part, 0), 1);
 }
 
 /**
@@ -94,11 +191,14 @@ export type CourtMoment = {
  */
 export type CourtierPose = { x: number; y: number; turn: number; step: 0 | 1; size: number };
 
-/** The workers start this far out of their places, out of the picture, and walk in at this speed. */
-const WALK_IN = 460;
+/** The workers walk in at this speed. */
 const WALK_SPEED = 190;
-/** The last worker starts this late: they do not come as one block. */
-const LATEST_START = 1.8;
+/**
+ * The first worker starts after this time (the hill fades in first: a worker under it must not show through), the
+ * last one this much later: they do not come as one block.
+ */
+const FIRST_START = 1.2;
+const STARTS = 3.5;
 /** After it arrives, a worker turns to the queen in this time. */
 const TURN_SECONDS = 0.4;
 
@@ -123,22 +223,20 @@ export function courtierPose(courtier: Courtier, moment: CourtMoment): CourtierP
   const own = courtier.seed * 40;
   if (moment.fled !== null) return fleeing(courtier, moment.fled, moment.time + own);
   const { time, frenzy } = moment;
-  const inward = Math.atan2(-courtier.out.y, -courtier.out.x);
-  const start = courtier.seed * LATEST_START;
-  const left = Math.max(WALK_IN - Math.max(time - start, 0) * WALK_SPEED, 0);
-  if (left > 0) {
+  const walked = Math.max(time - FIRST_START - courtier.seed * STARTS, 0) * WALK_SPEED;
+  const walking = along(courtier.way, walked);
+  if (walking.left > 0) {
     return {
-      x: courtier.x + courtier.out.x * left,
-      y: courtier.y + courtier.out.y * left,
-      turn: inward - Math.PI / 2,
+      ...walking.at,
+      turn: walking.angle - Math.PI / 2,
       step: stepAt(time * 12 + own),
-      size: 1,
+      size: courtier.fromHill ? climbing(courtier.way, walked) : 1,
     };
   }
   const target = moment.queen ?? { x: 0, y: 0 };
-  const toQueen = Math.atan2(target.y - courtier.y, target.x - courtier.x);
-  const arrived = time - start - WALK_IN / WALK_SPEED;
-  const facing = turnToward(inward, toQueen, Math.min(arrived / TURN_SECONDS, 1));
+  const toQueen = Math.atan2(target.y - courtier.y, target.x - courtier.x) + courtier.tilt;
+  const arrived = (walked - walking.length) / WALK_SPEED;
+  const facing = turnToward(walking.angle, toQueen, Math.min(arrived / TURN_SECONDS, 1));
   // The drum in the beat of the alarm, to the queen; a shake when frantic.
   const drum = moment.drum * DRUM;
   const shake = frenzy * SHAKE;
@@ -151,20 +249,56 @@ export function courtierPose(courtier: Courtier, moment: CourtMoment): CourtierP
   };
 }
 
-/** A worker that runs away after her death: in a shock for a moment, then fast and in a zigzag to its own side. */
+/**
+ * A worker that runs away after her death: in a shock for a moment, then fast. It runs back down into the tunnel on
+ * the way of the workers out of it (and is gone at its deep end), or in a zigzag to its own side, out of the picture.
+ */
 function fleeing(courtier: Courtier, fled: number, beat: number): CourtierPose {
-  const { turn, speed, delay } = courtier.panic;
-  const way = Math.atan2(courtier.out.y, courtier.out.x) + turn;
-  const run = Math.max(fled - delay, 0);
-  const wiggle = Math.sin(run * (8 + courtier.seed * 6) + beat) * 14 * Math.min(run * 4, 1);
-  const along = run * speed;
+  const { home, turn, speed, delay } = courtier.panic;
+  const run = Math.max(fled - delay, 0) * speed;
+  const step = stepAt(beat * 16);
+  if (home) {
+    const way = hillWay(courtier).reverse();
+    way[0] = courtier;
+    const back = along(way, run);
+    const size = back.left > 0 ? climbing(way.slice().reverse(), back.left) : 0;
+    return { ...back.at, turn: back.angle - Math.PI / 2, step, size };
+  }
+  const out = outward(courtier);
+  const way = Math.atan2(out.y, out.x) + turn;
+  const wiggle = Math.sin(run / 40 + beat) * 14 * Math.min(run / 100, 1);
   return {
-    x: courtier.x + Math.cos(way) * along - Math.sin(way) * wiggle,
-    y: courtier.y + Math.sin(way) * along + Math.cos(way) * wiggle,
+    x: courtier.x + Math.cos(way) * run - Math.sin(way) * wiggle,
+    y: courtier.y + Math.sin(way) * run + Math.cos(way) * wiggle,
     turn: way - Math.PI / 2,
-    step: stepAt(beat * 16),
+    step,
     size: 1,
   };
+}
+
+/**
+ * The point at the distance `distance` along a way: its place, the direction of the way there (radians), the length
+ * of the whole way and the part of it that is left. After the end, the place is the end.
+ */
+function along(
+  way: Point[],
+  distance: number,
+): { at: Point; angle: number; length: number; left: number } {
+  let walked = 0;
+  let at = way[0] ?? { x: 0, y: 0 };
+  let angle = 0;
+  let found: Point | null = null;
+  for (const next of way.slice(1)) {
+    const part = Math.hypot(next.x - at.x, next.y - at.y);
+    if (part > 0 && found === null) angle = Math.atan2(next.y - at.y, next.x - at.x);
+    if (found === null && walked + part >= distance) {
+      const share = part > 0 ? (distance - walked) / part : 1;
+      found = { x: at.x + (next.x - at.x) * share, y: at.y + (next.y - at.y) * share };
+    }
+    walked += part;
+    at = next;
+  }
+  return { at: found ?? at, angle, length: walked, left: Math.max(walked - distance, 0) };
 }
 
 /** The angle at the part `part` (0 to 1) of the turn from `from` to `to`, the short way round. */

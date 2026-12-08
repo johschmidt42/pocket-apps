@@ -1,48 +1,76 @@
 import { describe, expect, it } from "vitest";
 import { FIELD } from "../sim/field.ts";
-import { courtierPose, courtiers, fleeOpacity, FLEE_SECONDS, type CourtMoment } from "./court.ts";
+import {
+  courtierPose,
+  courtiers,
+  fleeOpacity,
+  FLEE_SECONDS,
+  HILL,
+  onHill,
+  type CourtMoment,
+} from "./court.ts";
+import { ENTRANCE_WAY } from "./hall-painter.ts";
 
 /** A calm moment long after the court came: all workers stand in their places. */
-const CALM: CourtMoment = { time: 10, queen: { x: 0, y: 200 }, drum: 0, frenzy: 0, fled: null };
+const CALM: CourtMoment = { time: 20, queen: { x: 0, y: 200 }, drum: 0, frenzy: 0, fled: null };
 
 const inField = (point: { x: number; y: number }) =>
   Math.abs(point.x) < FIELD.width / 2 && Math.abs(point.y) < FIELD.height / 2;
 
 describe("the court of the queen", () => {
-  it("stands in a half circle on the left, at the top and on the right, in the field, the same each time", () => {
+  it("stands in a loose crowd on the left, at the top and on the right, around the hill, the same each time", () => {
     const court = courtiers();
     expect(court).toEqual(courtiers());
-    expect(court.length).toBeGreaterThan(80);
+    expect(court.length).toBeGreaterThan(150);
     expect(court.every(inField)).toBe(true);
-    // Left, top and right: the bottom of the field, where Seven flies, stays open.
+    // Left, top and right, also in the top corners: the bottom of the field, where Seven flies, stays open.
     expect(court.some((courtier) => courtier.x < -600)).toBe(true);
     expect(court.some((courtier) => courtier.x > 600)).toBe(true);
-    expect(court.some((courtier) => courtier.y > 300 && Math.abs(courtier.x) < 50)).toBe(true);
+    expect(court.some((courtier) => courtier.x < -650 && courtier.y > 350)).toBe(true);
+    expect(court.some((courtier) => courtier.x > 650 && courtier.y > 350)).toBe(true);
     expect(court.every((courtier) => courtier.y > -FIELD.height / 2 + 80)).toBe(true);
     expect(court.filter((courtier) => Math.abs(courtier.x) < 400 && courtier.y < 0)).toEqual([]);
+    // Nobody stands on the hill.
+    expect(
+      court.every((courtier) => Math.hypot(courtier.x - HILL.x, courtier.y - HILL.y) > HILL.radius),
+    ).toBe(true);
+    // Some come out of the tunnel, the others from out of the picture.
+    expect(court.some((courtier) => courtier.fromHill)).toBe(true);
+    expect(court.some((courtier) => !courtier.fromHill)).toBe(true);
   });
 
-  it("walks in from out of the picture, one after the other, and stands in its place", () => {
+  it("comes one after the other: out of the tunnel (it climbs up and grows) and from out of the picture", () => {
     const court = courtiers();
     const at = (time: number) => court.map((courtier) => courtierPose(courtier, { ...CALM, time }));
-    expect(at(0).some(inField)).toBe(false);
-    const coming = at(2.5);
-    expect(coming.filter(inField).length).toBeGreaterThan(0);
-    expect(coming.filter(inField).length).toBeLessThan(court.length);
+    const start = at(0);
+    const deep = onHill(ENTRANCE_WAY.deep);
+    const fromHill = court.flatMap((courtier, index) => (courtier.fromHill ? [start[index]!] : []));
+    expect(fromHill.every((pose) => pose.size === 0.5)).toBe(true);
+    expect(fromHill.every((pose) => Math.hypot(pose.x - deep.x, pose.y - deep.y) < 1e-6)).toBe(
+      true,
+    );
+    const fromOut = court.flatMap((courtier, index) => (courtier.fromHill ? [] : [start[index]!]));
+    expect(fromOut.some(inField)).toBe(false);
+    const coming = at(4);
+    const placed = coming.filter((pose, index) => pose.x === court[index]!.x);
+    expect(placed.length).toBeGreaterThan(0);
+    expect(placed.length).toBeLessThan(court.length);
     at(CALM.time).forEach((pose, index) => {
       expect(pose.x).toBeCloseTo(court[index]!.x, 5);
       expect(pose.y).toBeCloseTo(court[index]!.y, 5);
+      expect(pose.size).toBe(1);
     });
   });
 
-  it("looks at the queen when it stands: the head of each worker points to her", () => {
-    for (const courtier of courtiers()) {
+  it("looks at the queen when it stands, each worker a little in its own way", () => {
+    const cosines = courtiers().map((courtier) => {
       const pose = courtierPose(courtier, CALM);
       const head = { x: -Math.sin(pose.turn), y: Math.cos(pose.turn) };
       const toQueen = { x: 0 - pose.x, y: 200 - pose.y };
-      const length = Math.hypot(toQueen.x, toQueen.y);
-      expect((head.x * toQueen.x + head.y * toQueen.y) / length).toBeGreaterThan(0.99);
-    }
+      return (head.x * toQueen.x + head.y * toQueen.y) / Math.hypot(toQueen.x, toQueen.y);
+    });
+    expect(Math.min(...cosines)).toBeGreaterThan(0.93);
+    expect(Math.min(...cosines)).toBeLessThan(0.99);
   });
 
   it("drums to the queen, rears up in a drum, and shakes when frantic", () => {
@@ -63,12 +91,18 @@ describe("the court of the queen", () => {
     expect(steps(1)).toBeGreaterThan(3 * steps(0));
   });
 
-  it("runs away after her death, each worker to its own side, out of the picture, and fades", () => {
+  it("runs away after her death, all in a jumble: out of the picture or down into the tunnel, and fades", () => {
     const court = courtiers();
     const gone = court.map((courtier) =>
       courtierPose(courtier, { ...CALM, queen: null, fled: FLEE_SECONDS }),
     );
-    expect(gone.some(inField)).toBe(false);
+    // Each one is out of the picture, or gone down into the tunnel. Some run home.
+    expect(gone.every((pose) => !inField(pose) || pose.size === 0)).toBe(true);
+    expect(gone.some((pose) => pose.size === 0)).toBe(true);
+    const halfway = court.map((courtier) =>
+      courtierPose(courtier, { ...CALM, queen: null, fled: 0.8 }),
+    );
+    expect(halfway.some((pose) => pose.size > 0.5 && pose.size < 1)).toBe(true);
     // A jumble: the ways of the workers are not all straight out of the half circle.
     const turns = court.map((courtier) => courtier.panic.turn);
     expect(Math.min(...turns)).toBeLessThan(-0.8);

@@ -1552,7 +1552,9 @@ const NEST_LOOKS: Record<Exclude<NestForm, "entrance">, NestLook> = {
     variant: 5,
     chambers: ["eggs"],
     perSide: 3,
-    narrow: 60,
+    // The walls stand out of the picture: her hall is wide and open, her court walks in from all sides (the user's
+    // wish, 2026-12-08).
+    narrow: -300,
     shafts: { count: 1, strength: 1.3, hue: 32 },
     glow: { strength: 2.2, hue: 26 },
     wash: "hsla(16, 50%, 12%, 0.16)",
