@@ -2001,6 +2001,17 @@ export const ANT_QUEEN = {
   openDamage: 1.5,
   /** When she dies, this many clumps of pollen fall. */
   lootClumps: 16,
+  /**
+   * The alarm of her nest (the user's wish, 2026-12-08: something for her, as the storm for the big caterpillar). In
+   * her entrance, her hall gets darker (`gloom`, as the clouds of the storm). From phase 2 on, a red light of alarm
+   * pulses at the edges of the picture in the beat of a heart (`red`, `beats` per second), and her court drums. Her
+   * cries light up the alarm fully.
+   */
+  alarm: {
+    gloom: { 1: 0.35, 2: 0.5, 3: 0.65 },
+    red: { 1: 0, 2: 0.5, 3: 0.9 },
+    beats: { 1: 0.6, 2: 1, 3: 1.6 },
+  } satisfies Record<"gloom" | "red" | "beats", Record<1 | 2 | 3, number>>,
 };
 
 /** The carriers of the queen: their group has four, at the rim of her cap. */

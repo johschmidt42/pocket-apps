@@ -131,6 +131,7 @@ export const SOUND_NAMES = [
   "bossRage",
   "caterpillarDrum",
   "queenCommand",
+  "courtDrum",
   "bossHit",
   "bossEat",
   "bossRear",
@@ -669,6 +670,8 @@ export const SOUNDS = {
   // command has its clicks and its chirp, with few deep tones (no growl).
   caterpillarDrum: oneTake("caterpillarDrum-3", 0.49, 1.2), // -30
   queenCommand: oneTake("queenCommand-1", 0.48, 1), // -30
+  // The court of the queen drums in the beat of the alarm (2026-12-08). The user chooses the take.
+  courtDrum: takes("courtDrum", [0.47, 0.49, 0.52], 0.2), // -32
   bossHit: takes("bossHit", [0.8, 1.06], 0.4), // -33
   guardHit: {
     a: recording("armorHit-2", 0.27, 0.3),

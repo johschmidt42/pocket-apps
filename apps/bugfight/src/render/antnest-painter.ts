@@ -1545,6 +1545,25 @@ const NEST_LOOKS: Record<Exclude<NestForm, "entrance">, NestLook> = {
       around: { color: "#e4ebe8", strength: 0.85 },
     },
   },
+  // The hall of the queen (the user's wish, 2026-12-08: her place looks like no other): a wide, clean floor with the
+  // eggs that she laid, chambers full of eggs, one shaft of warm light on the middle, and a warm amber glow. Her court
+  // stands along the walls (`court-view.ts`).
+  throne: {
+    variant: 5,
+    chambers: ["eggs"],
+    perSide: 3,
+    narrow: 60,
+    shafts: { count: 1, strength: 1.3, hue: 32 },
+    glow: { strength: 2.2, hue: 26 },
+    wash: "hsla(16, 50%, 12%, 0.16)",
+    workers: 1,
+    hanging: 6,
+    middle: { heaps: 0, roots: 0, scatter: [{ thing: "egg", piles: 9, each: 26 }] },
+    lights: {
+      beams: [{ color: "#fff0dc", strength: 2, from: [-0.6, 0.8, 1] }],
+      around: { color: "#f2e2d0", strength: 0.85 },
+    },
+  },
   brood: {
     variant: 4,
     chambers: ["eggs", "larvae", "pupae"],
@@ -1602,4 +1621,5 @@ export const NEST_ARTS: Record<NestForm, SceneArt> = {
   storerooms: nestArt(NEST_LOOKS.storerooms),
   fungus: nestArt(NEST_LOOKS.fungus),
   brood: nestArt(NEST_LOOKS.brood),
+  throne: nestArt(NEST_LOOKS.throne),
 };

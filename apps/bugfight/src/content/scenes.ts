@@ -20,10 +20,18 @@ export type SceneName = (typeof SCENES)[number];
 
 /**
  * The forms of the ant nest: in the campaign, each level of chapter 1 shows its own part of the nest, deeper from level
- * to level (the user's wish, 2026-12-07: the place changes a little with each level). The free play shows the nest
- * with no form. See `NEST_ARTS` in `render/antnest-painter.ts`.
+ * to level (the user's wish, 2026-12-07: the place changes a little with each level). The queen fights in her own hall
+ * (`throne`, the user's wish, 2026-12-08: her place looks like no other, as the tree of the big caterpillar). The free
+ * play shows the nest with no form. See `NEST_ARTS` in `render/antnest-painter.ts`.
  */
-export const NEST_FORMS = ["entrance", "tunnels", "storerooms", "fungus", "brood"] as const;
+export const NEST_FORMS = [
+  "entrance",
+  "tunnels",
+  "storerooms",
+  "fungus",
+  "brood",
+  "throne",
+] as const;
 export type NestForm = (typeof NEST_FORMS)[number];
 
 /** The scene of the first game. */

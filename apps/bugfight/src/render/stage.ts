@@ -34,6 +34,11 @@ export const LAYER = {
   /** The small worker ants that walk on the floor of the ant nest, over the things that lie on it. */
   workers: -420,
   /**
+   * The court of the queen of the ants stands on the floor in front of the walls of her hall, over the haze: its dark
+   * frame hid it.
+   */
+  court: -290,
+  /**
    * The small insects that fly low over the ground (the dragonflies of the pond, the moths at the lantern), with their
    * shadows. They are higher than the walkers and lower than the near layer: its reeds and leaves pass over them.
    */

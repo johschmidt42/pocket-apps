@@ -786,6 +786,7 @@ describe("the picture of the game", () => {
       expect(lightsOf(scene)).toHaveLength(2);
     }
     // The brood chambers have a warm, red light.
+    view.setScene("antnest", "brood");
     expect(lightsOf(scene)[0]?.color.getHexString()).toBe("ffe8dc");
     const before = [...scene.children];
     view.setScene("antnest", "brood");

@@ -6,7 +6,15 @@ import {
   type QueenPhase,
 } from "../content/enemies.ts";
 import { arrivingBearer, bearersOf, newBearer } from "./bearers.ts";
-import { enter, flinch, followHit, isShielded, newBossParts, nextPhase } from "./boss.ts";
+import {
+  enter,
+  flinch,
+  followHit,
+  isEntering,
+  isShielded,
+  newBossParts,
+  nextPhase,
+} from "./boss.ts";
 import {
   ABOVE_FIELD,
   OUT_OF_FIELD,
@@ -540,6 +548,19 @@ export function moveAntQueen(
 ): void {
   moveQueen(state, queen, events);
   tiltQueen(queen);
+  drum(state, queen, events);
+}
+
+/** The number of the beat of the alarm in a tick: it counts the beats of her phase. */
+function beatAt(tick: number, queen: AntQueen): number {
+  return Math.floor(tick * TICK_SECONDS * QUEEN.alarm.beats[queen.phase]);
+}
+
+/** At each beat of the alarm, her court drums: from phase 2 on, while the red light pulses (`antQueenAlarm`). */
+function drum(state: GameState, queen: AntQueen, events: SimEvent[]): void {
+  if (QUEEN.alarm.red[queen.phase] === 0 || isShielded(queen) || state.over !== null) return;
+  if (beatAt(state.tick, queen) !== beatAt(state.tick - 1, queen))
+    events.push({ type: "court-drum" });
 }
 
 /**
@@ -674,6 +695,30 @@ export function hurtAntQueen(queen: AntQueen, before: number, events: SimEvent[]
   // The first ants of a new phase are of its first kind.
   queen.squads = 0;
   queen.rageFrom = was === "ramming" || was === "falling" ? was : null;
+}
+
+/** A beat of a heart at the part `part` (0 to 1) of one beat: two thumps, then a rest. From 0 to 1. */
+export function heartbeat(part: number): number {
+  const thump = (at: number) => Math.exp(-(((part - at) / 0.06) ** 2));
+  return Math.max(thump(0.08), 0.7 * thump(0.3));
+}
+
+/**
+ * The alarm of her nest now (`QUEEN.alarm`): the gloom of her hall (as the clouds of a storm), and the red light of
+ * the alarm, from 0 to 1, in the beat of a heart.
+ */
+export function antQueenAlarm(state: GameState, queen: AntQueen): { gloom: number; alarm: number } {
+  const { gloom, red, beats } = QUEEN.alarm;
+  if (isEntering(queen)) {
+    const entry = ticksOf(QUEEN.entrySeconds);
+    const part = queen.state === "waiting" ? 0 : Math.min(queen.stateTicks / entry, 1);
+    return { gloom: part * gloom[1], alarm: 0 };
+  }
+  if (queen.state === "roaring" || queen.state === "raging") {
+    return { gloom: gloom[queen.phase], alarm: 1 };
+  }
+  const beat = (state.tick * TICK_SECONDS * beats[queen.phase]) % 1;
+  return { gloom: gloom[queen.phase], alarm: red[queen.phase] * (0.3 + 0.7 * heartbeat(beat)) };
 }
 
 /** Her death: a shower of pollen. */

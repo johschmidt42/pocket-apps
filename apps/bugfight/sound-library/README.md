@@ -514,6 +514,15 @@ in the library only. All takes are candidates in the sound lab; candidate A play
 | `dropRush-*`   | 1.0     | play  | all, A to C | A soap bubble pops and a sugar rush kicks in, a quick rising sparkly zing, energetic              |
 | `boostEnd-*`   | 0.6     | play  | all, A to C | A magic shield of water fades away, a soft short descending glassy shimmer                        |
 
+## Prompts of the court of the queen (2026-12-08)
+
+The court of the queen of the ants drums in the beat of the alarm of her nest, from her phase 2 on (see "Her command"
+and the alarm in `DESIGN.md`). All takes are candidates in the sound lab; candidate A plays until the user chooses.
+
+| Files         | Seconds | Style | Game        | Prompt                                                                                                                                                                        |
+| ------------- | ------- | ----- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `courtDrum-*` | 0.9     | boss  | all, A to C | A crowd of hundreds of ants drums their heads on a hollow floor of packed earth in alarm: one heavy, muffled double thump like a heartbeat, deep and ominous, under the earth |
+
 ## Prompts of the cave-in (2026-12-07)
 
 The hazard level "Cave-in" of chapter 1 (see "The cave-in" in `CAMPAIGN.md`), and the snap of the trap-jaw ant. All

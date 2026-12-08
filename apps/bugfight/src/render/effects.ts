@@ -966,8 +966,10 @@ export function createEffects(seed: number): Effects {
           case "caterpillar-drum":
             particles.burst(event.x, event.y + 40, DRUM_CRUMBS);
             break;
-          // The queen points with a leg: her figure shows the command.
+          // The queen points with a leg: her figure shows the command. Her court drums in the picture
+          // (`court-view.ts`).
           case "queen-command":
+          case "court-drum":
             break;
         }
       }

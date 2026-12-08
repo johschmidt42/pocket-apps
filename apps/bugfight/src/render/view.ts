@@ -4,7 +4,7 @@ import { Group, type Object3D } from "three";
 import type { EnemyKindName } from "../content/enemies.ts";
 import type { NestForm, SceneName } from "../content/scenes.ts";
 import type { SimEvent } from "../sim/events.ts";
-import type { GameState } from "../sim/state.ts";
+import type { AntQueen, GameState } from "../sim/state.ts";
 import { isBoss } from "../sim/boss.ts";
 import { createBackground, paceToward, SCENE_SCALE, type Background } from "./background.ts";
 import { createBlastView } from "./blast-view.ts";
@@ -24,6 +24,7 @@ import { approachPace, departPace } from "./shop-tree.ts";
 import { secondsSinceLeft } from "../sim/lesson.ts";
 import { TICK_SECONDS } from "../sim/field.ts";
 import { createTreeView, OPEN_SKY } from "./tree-view.ts";
+import { createCourtView } from "./court-view.ts";
 import { createWeatherView } from "./weather-view.ts";
 import { entranceOf } from "../sim/bigcaterpillar.ts";
 import { weatherOf } from "../sim/weather.ts";
@@ -112,6 +113,9 @@ function underTree(state: GameState): boolean {
   );
 }
 
+/** The frenzy of the court of the queen in each of her phases (`court.ts`): calm, restless, frantic. */
+const FRENZY = { 1: 0, 2: 0.45, 3: 1 } as const;
+
 /** Paints the background of a scene, in a form or with none. */
 function backgroundOf(scene: SceneName, form: NestForm | null = null): Background {
   const background = createBackground(scene, COSMETIC_SEED, form);
@@ -140,6 +144,7 @@ const SCENE_ORDER = [
   "gallery",
   "armory",
   "background",
+  "court",
   "tree",
   "gas",
   "stink",
@@ -190,6 +195,7 @@ function allLayers<const T extends readonly LayerName[]>(order: T & AllLayers<T>
  */
 const UPDATE_ORDER = allLayers([
   "background",
+  "court",
   "gas",
   "stink",
   "webs",
@@ -234,6 +240,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const lights = createLights(background.lights);
   const weather = createWeatherView();
   const tree = createTreeView();
+  const court = createCourtView();
   const effects = createEffects(COSMETIC_SEED + 1);
   const gas = createGasView();
   const beam = createBeamView();
@@ -499,6 +506,23 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: effects.reset,
       dispose: effects.dispose,
+    },
+    court: {
+      object: court.object,
+      update: (state, moment) => {
+        const queen = state.enemies.find(
+          (enemy): enemy is AntQueen => enemy.kind === "antqueen" && enemy.state !== "waiting",
+        );
+        court.update({
+          show: shown === "antnest",
+          queen: queen === undefined ? null : { x: queen.x, y: queen.y },
+          alarm: weatherOf(state).alarm,
+          frenzy: queen === undefined ? 0 : FRENZY[queen.phase],
+          seconds: moment.seconds,
+        });
+      },
+      reset: court.reset,
+      dispose: court.dispose,
     },
     tree: {
       object: tree.ground,

@@ -16,7 +16,7 @@ import { FIELD } from "../sim/field.ts";
 import { SPIDER_SHINE, SPIDER_TONE } from "./cave-shapes.ts";
 import { STRIDER_SHINE, STRIDER_TONE } from "./pond-shapes.ts";
 import { context2d, fill, glow, stroke, traceOval } from "./paint-canvas.ts";
-import { hsl, toneColor, type Point } from "./paint-shapes.ts";
+import { hsl, toneColor, type Point, type Tone } from "./paint-shapes.ts";
 import { LAYER } from "./stage.ts";
 import {
   floorToField,
@@ -133,16 +133,21 @@ function legs(side: number, step: number): Point[][] {
   ];
 }
 
-/** Paints one worker into its picture, with its head up: its legs, its three parts, its antennas and its load. */
-function paintWorker(
+/**
+ * Paints one worker into its picture of 64 pixels, with its head up: its legs, its three parts, its antennas and its
+ * load. `tone` and `shine` are its colors: the workers of the court of the queen are lighter (`court-view.ts`).
+ */
+export function paintWorker(
   context: CanvasRenderingContext2D,
   left: number,
   step: number,
   load: Load | null,
+  tone: Tone = WORKER_TONE,
+  shine: Tone = WORKER_SHINE,
 ): void {
   context.save();
   context.translate(left, 0);
-  const body = toneColor(WORKER_TONE, 0);
+  const body = toneColor(tone, 0);
   const trace = (paths: Point[][]) => {
     for (const path of paths) {
       path.forEach((point, index) => {
@@ -205,13 +210,13 @@ function paintWorker(
   fill(context, body, () => {
     for (const part of parts) traceOval(context, part.center, part.radiusX, part.radiusY, 0, 0);
   });
-  fill(context, toneColor(WORKER_SHINE, 0, 0.8), () => {
+  fill(context, toneColor(shine, 0, 0.8), () => {
     for (const part of parts) {
-      const shine = {
+      const light = {
         x: part.center.x - part.radiusX * 0.35,
         y: part.center.y - part.radiusY * 0.35,
       };
-      traceOval(context, shine, part.radiusX * 0.35, part.radiusY * 0.3, 0, 0);
+      traceOval(context, light, part.radiusX * 0.35, part.radiusY * 0.3, 0, 0);
     }
   });
   context.restore();

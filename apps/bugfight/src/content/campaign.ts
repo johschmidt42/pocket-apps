@@ -107,7 +107,13 @@ export type CampaignLevel =
       staying?: EnemyKindName[];
     }
   | { id: LevelId; kind: "hazard"; hazard: Hazard; seconds: number; form?: NestForm }
-  | { id: LevelId; kind: "boss"; boss: BossChoice }
+  | {
+      id: LevelId;
+      kind: "boss";
+      boss: BossChoice;
+      /** Optional. The form of the scene of its part: the hall of the boss. */
+      form?: NestForm;
+    }
   | { id: LevelId; kind: "workshop"; shop: { x: number; y: number }; offers: UpgradeName[] };
 
 /** A part of the campaign: its location and its levels. */
@@ -284,7 +290,8 @@ export const CAMPAIGN: CampaignPart[] = [
         onlyPrimary: false,
       },
       // Later: the second workshop, just before the queen.
-      { id: "queen", kind: "boss", boss: "antqueen" },
+      // The queen fights in her own hall: no other level has its look (the user's wish, 2026-12-08).
+      { id: "queen", kind: "boss", boss: "antqueen", form: "throne" },
     ],
   },
 ];
@@ -370,7 +377,9 @@ export function entryOfWave(level: CampaignLevel, index: number): BlockEntry | n
 
 /** The form of the scene of a level, or null: the scene of its part as it is (see `NEST_FORMS`). */
 export function formOf(level: CampaignLevel): NestForm | null {
-  return level.kind === "waves" || level.kind === "hazard" ? (level.form ?? null) : null;
+  return level.kind === "waves" || level.kind === "hazard" || level.kind === "boss"
+    ? (level.form ?? null)
+    : null;
 }
 
 /** The part of a level. */

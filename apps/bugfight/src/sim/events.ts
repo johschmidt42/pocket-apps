@@ -42,6 +42,8 @@ export type SimEvent =
   | { type: "caterpillar-drum"; x: number; y: number }
   /** The ant queen commands her soldiers: a sharp chirp. A command is no cry either. */
   | { type: "queen-command"; x: number; y: number }
+  /** A beat of the alarm of the nest of the queen (from her phase 2 on): her court drums. */
+  | { type: "court-drum" }
   /** An ant spat a drop from here. */
   | { type: "enemy-spit"; x: number; y: number }
   /** An enemy (a carpenter ant, a soldier of the queen) starts its dive at Seven. */

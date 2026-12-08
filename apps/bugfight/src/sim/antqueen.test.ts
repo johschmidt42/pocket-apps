@@ -19,6 +19,8 @@ import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { damageOf, hurt, playerHits } from "./hits.ts";
 import { specialHits } from "./specials.ts";
 import { createState, type AntQueen, type GameState, type Soldier } from "./state.ts";
+import { NO_INPUT } from "./input.ts";
+import { step } from "./step.ts";
 import { runUntil } from "./testing.ts";
 
 const TOP = BOSS_WAVES.antqueen.antQueen!.top;
@@ -322,6 +324,29 @@ describe("the ant queen", () => {
     state.drops = [];
     runUntil(state, () => queen.state === "flying");
     expect(state.drops).toHaveLength(2 * QUEEN.phases[3].shots);
+  });
+
+  test("her court drums in the beat of the alarm: not in phase 1, then faster in each phase", () => {
+    const { state, queen } = atFirstPlace();
+    const drumsIn = (seconds: number) => {
+      let drums = 0;
+      for (let tick = 0; tick < seconds * TICKS_PER_SECOND; tick++) {
+        drums += step(state, NO_INPUT).filter((event) => event.type === "court-drum").length;
+      }
+      return drums;
+    };
+    expect(drumsIn(5)).toBe(0);
+    hurtTo(state, queen, 0.6);
+    runUntil(state, () => queen.state !== "raging");
+    // A beat each second; not while she commands (nothing hurts her then, as in her cries).
+    const second = drumsIn(10);
+    expect(second).toBeGreaterThanOrEqual(10 * QUEEN.alarm.beats[2] - 3);
+    expect(second).toBeLessThanOrEqual(10 * QUEEN.alarm.beats[2]);
+    hurtTo(state, queen, 0.3);
+    runUntil(state, () => queen.state !== "raging");
+    const third = drumsIn(10);
+    expect(third).toBeGreaterThan(second);
+    expect(third).toBeLessThanOrEqual(10 * QUEEN.alarm.beats[3]);
   });
 
   test("takes no damage from a chestnut rocket in her cries, and the silk of a silk bomb does not wrap her then", () => {

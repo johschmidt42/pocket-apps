@@ -1,11 +1,11 @@
-import type { Group, Mesh, MeshBasicMaterial } from "three";
+import type { Group, Mesh, MeshBasicMaterial, PlaneGeometry } from "three";
 import { describe, expect, it } from "vitest";
 import { createWeatherView } from "./weather-view.ts";
 
 /** The shade and the flash of the view, as their materials. */
 function planes(view: ReturnType<typeof createWeatherView>): MeshBasicMaterial[] {
-  return (view.object.children.slice(0, 2) as Mesh[]).map(
-    (plane) => plane.material as MeshBasicMaterial,
+  return ["shade", "flash"].map(
+    (name) => (view.object.getObjectByName(name) as Mesh).material as MeshBasicMaterial,
   );
 }
 
@@ -15,7 +15,13 @@ function drizzleOf(view: ReturnType<typeof createWeatherView>): Group {
 }
 
 /** A weather with these clouds and this drizzle. */
-const sky = (clouds: number, drizzle = 0) => ({ clouds, rain: drizzle, patter: 0, drizzle });
+const sky = (clouds: number, drizzle = 0, alarm = 0) => ({
+  clouds,
+  rain: drizzle,
+  patter: 0,
+  drizzle,
+  alarm,
+});
 
 /** Gives the view this weather for a long time: the clouds are there. */
 function settle(view: ReturnType<typeof createWeatherView>, clouds: number, drizzle = 0): void {
@@ -117,17 +123,34 @@ describe("the storm of a boss", () => {
       [open, 1],
       [tree, 0.3],
     ] as const) {
-      view.update({ clouds: 1.3, rain: 1, patter: 0, drizzle: 1 }, [], 5, sky);
+      view.update({ clouds: 1.3, rain: 1, patter: 0, drizzle: 1, alarm: 0 }, [], 5, sky);
       view.update(
-        { clouds: 1.3, rain: 1, patter: 0, drizzle: 1 },
+        { clouds: 1.3, rain: 1, patter: 0, drizzle: 1, alarm: 0 },
         [{ type: "lightning" }],
         0.016,
         sky,
       );
-      view.update({ clouds: 1.3, rain: 1, patter: 0, drizzle: 1 }, [], 0.01, sky);
+      view.update({ clouds: 1.3, rain: 1, patter: 0, drizzle: 1, alarm: 0 }, [], 0.01, sky);
     }
     expect(planes(tree)[1]?.opacity).toBeLessThan(planes(open)[1]?.opacity ?? 0);
     expect(planes(tree)[0]?.opacity).toBeGreaterThan(planes(open)[0]?.opacity ?? 1);
     expect(tree.flash()).toBe(open.flash());
+  });
+});
+
+describe("the alarm of the nest of the queen", () => {
+  it("lights up the edges in red as strong as the alarm, at once, and goes out", () => {
+    const view = createWeatherView();
+    const alarm = view.object.getObjectByName("alarm") as Mesh<PlaneGeometry, MeshBasicMaterial>;
+    view.update(sky(0.5, 0, 0), [], 0.016, 1);
+    expect(alarm.visible).toBe(false);
+    view.update(sky(0.5, 0, 1), [], 0.016, 1);
+    expect(alarm.visible).toBe(true);
+    const strong = alarm.material.opacity;
+    view.update(sky(0.5, 0, 0.5), [], 0.016, 1);
+    expect(alarm.material.opacity).toBeCloseTo(strong / 2, 5);
+    view.reset();
+    expect(alarm.visible).toBe(false);
+    view.dispose();
   });
 });

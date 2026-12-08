@@ -71,7 +71,12 @@ describe("the campaign", () => {
     );
     expect(waves.filter((wave) => wave.includes("leafcutters") && wave.length === 1)).toEqual([]);
     expect(waves.filter((wave) => wave.includes("leafcutters")).length).toBeGreaterThan(0);
-    expect(levelOf("queen")).toEqual({ id: "queen", kind: "boss", boss: "antqueen" });
+    expect(levelOf("queen")).toEqual({
+      id: "queen",
+      kind: "boss",
+      boss: "antqueen",
+      form: "throne",
+    });
     // Drops come by chance in chapter 1: the tutorial taught them.
     expect(dropsIn(levelOf("nest-entrance"))).toBe(true);
     expect(onlyPrimaryIn(levelOf("nest-entrance"))).toBe(false);

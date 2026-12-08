@@ -54,6 +54,7 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "boss-rage": "bossRage",
   "caterpillar-drum": "caterpillarDrum",
   "queen-command": "queenCommand",
+  "court-drum": "courtDrum",
   "web-hit": "webHit",
   "web-bounce": "webBounce",
   "web-torn": "webTorn",
