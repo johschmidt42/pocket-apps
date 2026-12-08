@@ -1,10 +1,14 @@
-import type { Business, DocumentLink } from "./schema.ts";
+import { allFacts } from "./facts.ts";
+import type { Business, DocumentLink, Fact, Group } from "./schema.ts";
 import { isLink } from "./values.ts";
 
 /** The fields of a link to a document that the user types. */
 export type DocumentInput = Omit<DocumentLink, "id">;
 
-/** Changes the documents of each client, platform and project. `ownerId` is the ID of that item. */
+/**
+ * Changes the documents of each owner: a client, a platform, a project, a fact or an earlier value
+ * of a fact. `ownerId` is the ID of that item.
+ */
 function changeDocuments(
   data: Business,
   change: (documents: readonly DocumentLink[], ownerId: string) => DocumentLink[],
@@ -13,15 +17,25 @@ function changeDocuments(
     ...owner,
     documents: change(owner.documents, owner.id),
   });
+  const changeFact = (fact: Fact): Fact => ({
+    ...changeOwner(fact),
+    earlier: fact.earlier.map(changeOwner),
+  });
+  const changeFacts = <T extends Group>(group: T): T => ({
+    ...group,
+    facts: group.facts.map(changeFact),
+    earlier: group.earlier.map((state) => ({ ...state, facts: state.facts.map(changeFact) })),
+  });
   return {
     ...data,
-    clients: data.clients.map(changeOwner),
-    platforms: data.platforms.map(changeOwner),
+    groups: data.groups.map(changeFacts),
+    clients: data.clients.map((client) => changeOwner(changeFacts(client))),
+    platforms: data.platforms.map((platform) => changeOwner(changeFacts(platform))),
     projects: data.projects.map(changeOwner),
   };
 }
 
-/** Adds a document at the end of the documents of the client, platform or project `ownerId`. */
+/** Adds a document at the end of the documents of the owner `ownerId`. */
 export function addDocument(
   data: Business,
   ownerId: string,
@@ -43,12 +57,20 @@ export function removeDocument(data: Business, documentId: string): Business {
   return changeDocuments(data, (documents) => documents.filter((item) => item.id !== documentId));
 }
 
-/** The documents of the client, platform or project `ownerId`. `null`: no item has this ID. */
+/**
+ * The documents of the owner `ownerId`: a client, a platform, a project, a fact or an earlier
+ * value of a fact. `null`: no item has this ID.
+ */
 export function documentsOf(data: Business, ownerId: string): readonly DocumentLink[] | null {
-  const owner = [...data.clients, ...data.platforms, ...data.projects].find(
-    (item) => item.id === ownerId,
-  );
-  return owner?.documents ?? null;
+  const facts = allFacts(data);
+  const owners = [
+    ...data.clients,
+    ...data.platforms,
+    ...data.projects,
+    ...facts,
+    ...facts.flatMap((fact) => fact.earlier),
+  ];
+  return owners.find((item) => item.id === ownerId)?.documents ?? null;
 }
 
 /**

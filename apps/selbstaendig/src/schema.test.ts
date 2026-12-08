@@ -7,15 +7,15 @@ const FACT: Fact = {
   label: "Steuernummer",
   value: "257/123/45678",
   validFrom: "2026-09-01",
-  link: "https://www.finanzamt.bayern.de/",
   note: "",
+  documents: [{ id: "d1", title: "Schreiben", link: "https://example.com/neu", note: "" }],
   earlier: [
     {
       id: "e1",
       value: "257/999/11111",
       validFrom: null,
-      link: "https://example.com/alt",
       note: "",
+      documents: [{ id: "d0", title: "Schreiben", link: "https://example.com/alt", note: "" }],
     },
   ],
 };
@@ -34,9 +34,9 @@ describe("selbstaendig schema", () => {
     expect(schema.app).toBe("selbstaendig");
   });
 
-  it("is at version 2", () => {
+  it("is at version 3", () => {
     // When you add a migration, update this test and add a test for the migration.
-    expect(currentVersion(schema)).toBe(2);
+    expect(currentVersion(schema)).toBe(3);
   });
 
   it("starts with the preset groups, and all their facts are empty", () => {
@@ -122,9 +122,9 @@ describe("selbstaendig schema", () => {
     expect(schema.initial()).toEqual(schema.initial());
   });
 
-  it("accepts a fact with a link, a first day and an earlier value", () => {
+  it("accepts a fact with documents, a first day and an earlier value", () => {
     expect(isValid(FACT)).toBe(true);
-    expect(isValid({ ...FACT, value: "", link: "", validFrom: null, earlier: [] })).toBe(true);
+    expect(isValid({ ...FACT, value: "", documents: [], validFrom: null, earlier: [] })).toBe(true);
   });
 
   it("accepts a project with and without a client and days, and rejects a wrong day", () => {
@@ -192,22 +192,27 @@ describe("selbstaendig schema", () => {
     expect(isValid({ ...FACT, label: "" })).toBe(false);
   });
 
-  it("rejects a link that the browser must not open", () => {
-    expect(isValid({ ...FACT, link: "javascript:alert(1)" })).toBe(false);
-    expect(isValid({ ...FACT, link: "www.example.com" })).toBe(false);
+  it("rejects a document with a link that the browser must not open", () => {
+    const document = { id: "d1", title: "Schreiben", link: "https://example.com/neu", note: "" };
+
+    expect(isValid({ ...FACT, documents: [{ ...document, link: "javascript:alert(1)" }] })).toBe(
+      false,
+    );
+    expect(isValid({ ...FACT, documents: [{ ...document, link: "www.example.com" }] })).toBe(false);
+    expect(isValid({ ...FACT, documents: [{ ...document, title: "" }] })).toBe(false);
   });
 
   it("rejects a first day that is not an ISO day", () => {
     expect(isValid({ ...FACT, validFrom: "01.09.2026" })).toBe(false);
   });
 
-  it("rejects an empty earlier value, and one with a link that the browser must not open", () => {
-    const earlier = { id: "e1", value: "257/999/11111", validFrom: null, link: "", note: "" };
+  it("rejects an empty earlier value, and one without a list of documents", () => {
+    const earlier = { id: "e1", value: "257/999/11111", validFrom: null, note: "", documents: [] };
 
     expect(isValid({ ...FACT, earlier: [earlier] })).toBe(true);
     expect(isValid({ ...FACT, earlier: [{ ...earlier, value: "" }] })).toBe(false);
-    expect(isValid({ ...FACT, earlier: [{ ...earlier, link: "javascript:alert(1)" }] })).toBe(
-      false,
-    );
+    expect(
+      isValid({ ...FACT, earlier: [{ id: "e1", value: "1", validFrom: null, note: "" }] }),
+    ).toBe(false);
   });
 });

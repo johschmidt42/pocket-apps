@@ -11,6 +11,7 @@ import {
   findFact,
   hasValue,
   newId,
+  removeQuestion,
   type ListName,
   removeFact,
   removeGroup,
@@ -101,7 +102,6 @@ export function FactListView({ list, only = null, onOpenEntry, onBack }: FactLis
               <GroupItem
                 key={group.id}
                 group={group}
-                isOpen={only !== null || openGroups.includes(group.id)}
                 standalone={only !== null}
                 onOpenPage={
                   onOpenEntry && list !== "groups"
@@ -202,7 +202,9 @@ export function FactListView({ list, only = null, onOpenEntry, onBack }: FactLis
         }}
         onRemove={() => {
           if (target.kind !== "edit" || !editedFact) return;
-          if (!window.confirm(`Angabe „${editedFact.label}“ löschen?`)) return;
+          const { label, documents, earlier } = editedFact;
+          const question = removeQuestion(`Angabe „${label}“`, documents.length, earlier.length);
+          if (!window.confirm(question)) return;
           const { factId } = target;
           update((business) => removeFact(business, factId));
           closeFactDialog();

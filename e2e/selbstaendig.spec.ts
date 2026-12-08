@@ -15,14 +15,21 @@ if (!app) throw new Error("App selbstaendig is missing.");
 const version = app.version;
 const FILE = "selbstaendig/selbstaendig.json";
 
-type Earlier = { id: string; value: string; validFrom: string | null; link: string; note: string };
+type DocumentLink = { id: string; title: string; link: string; note: string };
+type Earlier = {
+  id: string;
+  value: string;
+  validFrom: string | null;
+  note: string;
+  documents: DocumentLink[];
+};
 type Fact = {
   id: string;
   label: string;
   value: string;
   validFrom: string | null;
-  link: string;
   note: string;
+  documents: DocumentLink[];
   earlier: Earlier[];
 };
 type EarlierState = { id: string; validFrom: string | null; facts: Fact[] };
@@ -42,7 +49,6 @@ type Contact = {
   note: string;
   reference: boolean;
 };
-type DocumentLink = { id: string; title: string; link: string; note: string };
 type Client = Group & { contacts: Contact[]; documents: DocumentLink[] };
 type Project = {
   id: string;
@@ -64,7 +70,7 @@ type SavedFile = {
 };
 
 function fact(id: string, label: string, value: string, more: Partial<Fact> = {}): Fact {
-  return { id, label, value, validFrom: null, link: "", note: "", earlier: [], ...more };
+  return { id, label, value, validFrom: null, note: "", documents: [], earlier: [], ...more };
 }
 
 const businessFile = (
@@ -72,7 +78,7 @@ const businessFile = (
   clients: Client[] = [],
   platforms: Client[] = [],
   projects: Project[] = [],
-) => dataFileText("selbstaendig", 2, { groups, clients, platforms, projects });
+) => dataFileText("selbstaendig", 3, { groups, clients, platforms, projects });
 
 async function savedFile(page: Page): Promise<SavedFile> {
   await expect(page.getByRole("status")).toHaveText("Gespeichert");
@@ -132,31 +138,40 @@ test.describe("selbstaendig in Chrome and Edge", () => {
     const dialog = page.getByRole("dialog", { name: "Angabe bearbeiten" });
     await dialog.getByLabel("Wert", { exact: true }).fill("DE123456789");
     await dialog.getByLabel("Gilt seit (optional)").fill("2024-01-23");
-    await dialog.getByLabel("Link (optional)").fill("https://www.bzst.de/");
     await dialog.getByRole("button", { name: "Speichern" }).click();
 
     const tax = page.getByRole("group", { name: "Steuer", exact: true });
     await expect(tax.getByText("DE123456789")).toBeVisible();
     await expect(tax.getByText("seit 23.01.2024")).toBeVisible();
+    // The documents of a fact are in its details.
+    await tax.getByRole("button", { name: "Umsatzsteuer-ID: Dokumente" }).click();
+    await tax.getByRole("button", { name: "Dokument zu Umsatzsteuer-ID hinzufügen" }).click();
+    const documentDialog = page.getByRole("dialog", { name: "Neues Dokument" });
+    await documentDialog.getByLabel("Name").fill("Bescheid");
+    await documentDialog.getByLabel("Link", { exact: true }).fill("https://www.bzst.de/");
+    await documentDialog.getByRole("button", { name: "Speichern" }).click();
+    await expect(tax.getByRole("link", { name: "Bescheid" })).toBeVisible();
     await expect(page.getByText("1 von 18 Angaben eingetragen")).toBeVisible();
     const saved = await savedFile(page);
-    expect(saved).toMatchObject({ app: "selbstaendig", schemaVersion: 2, savedWith: version });
+    expect(saved).toMatchObject({ app: "selbstaendig", schemaVersion: 3, savedWith: version });
     expect(savedFact(saved, "Umsatzsteuer-ID")).toMatchObject({
       value: "DE123456789",
       validFrom: "2024-01-23",
-      link: "https://www.bzst.de/",
+      documents: [{ title: "Bescheid", link: "https://www.bzst.de/", note: "" }],
     });
 
     await page.reload();
 
-    // The closed group shows its first value and how many facts have no value.
-    await expect(tax.getByText("DE123456789")).toBeVisible();
+    // The closed group shows how many facts it has and how many have no value, but no value.
+    await expect(tax.getByText("DE123456789")).toBeHidden();
     await expect(tax.getByText("1 offen")).toBeVisible();
     await expect(tax.getByRole("button", { name: "Umsatzsteuer-ID kopieren" })).toBeHidden();
     await openGroup(page, "Steuer");
     await expect(tax.getByRole("button", { name: "Umsatzsteuer-ID kopieren" })).toBeVisible();
     await expect(tax.getByRole("button", { name: "Umsatzsteuer-ID bearbeiten" })).toBeHidden();
-    await expect(tax.getByRole("link", { name: "Umsatzsteuer-ID: Link öffnen" })).toHaveAttribute(
+    await expect(tax.getByRole("link", { name: "Bescheid" })).toBeHidden();
+    await tax.getByRole("button", { name: "Umsatzsteuer-ID: 1 Dokument" }).click();
+    await expect(tax.getByRole("link", { name: "Bescheid" })).toHaveAttribute(
       "href",
       "https://www.bzst.de/",
     );
@@ -174,7 +189,14 @@ test.describe("selbstaendig in Chrome and Edge", () => {
           earlier: [],
           facts: [
             fact("a1", "Wohnadresse", "Alte Gasse 2\n54321 Altstadt", {
-              link: "https://example.com/alter-mietvertrag",
+              documents: [
+                {
+                  id: "d1",
+                  title: "Alter Mietvertrag",
+                  link: "https://example.com/alter-mietvertrag",
+                  note: "",
+                },
+              ],
             }),
           ],
         },
@@ -186,25 +208,24 @@ test.describe("selbstaendig in Chrome and Edge", () => {
     await page.getByRole("button", { name: "Wohnadresse bearbeiten" }).click();
     const dialog = page.getByRole("dialog");
     await dialog.getByLabel("Wert", { exact: true }).fill("Neue Straße 7\n12345 Musterstadt");
-    await dialog.getByLabel("Alten Wert im Verlauf behalten").check();
-    // The link belongs to the old value. The new value starts without a link.
-    await expect(dialog.getByLabel("Link (optional)")).toHaveValue("");
+    await dialog.getByLabel("Alten Wert als früheren Wert behalten").check();
     await dialog.getByLabel("Gilt seit (optional)").fill("2026-09-01");
     await dialog.getByRole("button", { name: "Speichern" }).click();
 
     const card = page.getByRole("group", { name: "Adresse" });
     await expect(card.getByText("Neue Straße 7")).toBeVisible();
     await expect(card.getByText("seit 01.09.2026")).toBeVisible();
-    const history = card.getByRole("button", { name: "Verlauf (1)" });
+    const history = card.getByRole("button", { name: "Wohnadresse: 1 früherer Wert" });
     await expect(history).toHaveCSS("cursor", "pointer");
     await history.click();
     const earlier = card.getByRole("list", { name: "Frühere Werte: Wohnadresse" });
     await expect(earlier).toContainText("bis 01.09.2026");
     await expect(earlier).toContainText("Alte Gasse 2");
-    // The old value keeps the link to its document. The user adds a note to it later.
-    await expect(
-      earlier.getByRole("link", { name: /^Früherer Wert Alte Gasse 2/ }),
-    ).toHaveAttribute("href", "https://example.com/alter-mietvertrag");
+    // The old value keeps its document. The new value has none. The user adds a note later.
+    await expect(earlier.getByRole("link", { name: "Alter Mietvertrag" })).toHaveAttribute(
+      "href",
+      "https://example.com/alter-mietvertrag",
+    );
     await earlier.getByRole("button", { name: /^Früheren Wert Alte Gasse 2/ }).click();
     const earlierDialog = page.getByRole("dialog", { name: "Früheren Wert bearbeiten" });
     await earlierDialog.getByLabel("Notiz (optional)").fill("Mietvertrag bis 2026");
@@ -221,13 +242,13 @@ test.describe("selbstaendig in Chrome and Edge", () => {
     expect(savedFact(saved, "Wohnadresse")).toMatchObject({
       value: "Neue Straße 7\n12345 Musterstadt",
       validFrom: "2026-09-01",
-      link: "",
+      documents: [],
       earlier: [
         {
           value: "Alte Gasse 2\n54321 Altstadt",
           validFrom: null,
-          link: "https://example.com/alter-mietvertrag",
           note: "Mietvertrag bis 2026",
+          documents: [{ id: "d1", title: "Alter Mietvertrag" }],
         },
       ],
     });
@@ -300,9 +321,17 @@ test.describe("selbstaendig in Chrome and Edge", () => {
     page,
     pageErrors,
   }) => {
-    // In version 1, an earlier value had no link and no note.
+    // In version 1, a fact had one link, and an earlier value had no link and no note.
     const v1Earlier = { id: "e1", value: "257/999/11111", validFrom: null };
-    const v1Fact = { ...fact("t1", "Steuernummer", "257/123/45678"), earlier: [v1Earlier] };
+    const v1Fact = {
+      id: "t1",
+      label: "Steuernummer",
+      value: "257/123/45678",
+      validFrom: null,
+      link: "https://example.com/bescheid",
+      note: "",
+      earlier: [v1Earlier],
+    };
     const v1Data = {
       groups: [{ id: "g1", title: "Steuer", facts: [v1Fact] }],
       clients: [{ id: "c1", title: "Muster GmbH", facts: [], contacts: [], documents: [] }],
@@ -315,13 +344,26 @@ test.describe("selbstaendig in Chrome and Edge", () => {
     await openGroup(page, "Steuer");
     await expect(page.getByText("257/123/45678")).toBeVisible();
     const saved = await savedFile(page);
-    expect(saved.schemaVersion).toBe(2);
+    expect(saved.schemaVersion).toBe(3);
     expect(saved.data.groups[0]).toEqual({
       id: "g1",
       title: "Steuer",
       validFrom: null,
       earlier: [],
-      facts: [{ ...v1Fact, earlier: [{ ...v1Earlier, link: "", note: "" }] }],
+      facts: [
+        {
+          id: "t1",
+          label: "Steuernummer",
+          value: "257/123/45678",
+          validFrom: null,
+          note: "",
+          // The link of the old versions is a document without a name of its own.
+          documents: [
+            { id: "doc-t1", title: "Dokument", link: "https://example.com/bescheid", note: "" },
+          ],
+          earlier: [{ ...v1Earlier, note: "", documents: [] }],
+        },
+      ],
     });
     expect(saved.data.clients[0]).toEqual({ ...v1Data.clients[0], validFrom: null, earlier: [] });
     expect(await readDataFile(page, "selbstaendig/selbstaendig.backup-v1.json")).toBe(v1Text);
@@ -412,7 +454,9 @@ test.describe("selbstaendig: the clients", () => {
     await page.getByRole("tab", { name: "Kunden" }).click();
     await expect(page.getByRole("heading", { level: 2, name: "Kunden" })).toBeVisible();
     const first = page.getByRole("group", { name: "Muster GmbH", exact: true });
-    await expect(first.getByText("Köln")).toBeVisible();
+    // A closed client shows the number of its facts, but no value.
+    await expect(first.getByText("Köln")).toBeHidden();
+    await expect(first.getByText(/^\d+ Angaben?$/)).toBeVisible();
     await expect(page.getByRole("group", { name: "Steuer", exact: true })).toBeHidden();
 
     await page.getByRole("button", { name: "Kunden hinzufügen" }).click();
@@ -446,8 +490,9 @@ test.describe("selbstaendig: the clients", () => {
     await page.getByRole("tab", { name: "Kunden" }).click();
 
     const second = page.getByRole("group", { name: "Beispiel AG", exact: true });
-    await expect(second.getByText("seit 01.01.2025")).toBeVisible();
+    await expect(second.getByText("1 Angabe", { exact: true })).toBeVisible();
     await openGroup(page, "Beispiel AG");
+    await expect(second.getByText("seit 01.01.2025")).toBeVisible();
     await expect(second.getByRole("button", { name: "Zeitraum kopieren" })).toBeVisible();
     const people = second.getByRole("list", { name: "Kontakte" });
     await expect(people.getByText("Referenz")).toBeVisible();
@@ -498,8 +543,9 @@ test.describe("selbstaendig: the platforms", () => {
     await page.getByRole("tab", { name: "Plattformen" }).click();
     await expect(page.getByRole("heading", { level: 2, name: "Plattformen" })).toBeVisible();
     const agency = page.getByRole("group", { name: "Muster Vermittlung", exact: true });
-    await expect(agency.getByText("5 % der Umsätze")).toBeVisible();
+    await expect(agency.getByText("5 % der Umsätze")).toBeHidden();
     await openGroup(page, "Muster Vermittlung");
+    await expect(agency.getByText("5 % der Umsätze")).toBeVisible();
     await expect(agency.getByText("Account Manager")).toBeVisible();
     await expect(agency.getByRole("link", { name: "0211 123456" })).toHaveAttribute(
       "href",
@@ -633,15 +679,24 @@ test.describe("selbstaendig on a phone", () => {
           earlier: [],
           facts: [
             fact("w1", "Website", "https://example.com/" + "x".repeat(80), {
-              link: "https://example.com/",
               note: "y".repeat(90),
+              documents: [
+                { id: "d1", title: "t".repeat(90), link: "https://example.com/", note: "" },
+              ],
               earlier: [
                 {
                   id: "e1",
                   value: "z".repeat(90),
                   validFrom: "2024-01-01",
-                  link: "https://example.com/" + "a".repeat(80),
                   note: "n".repeat(90),
+                  documents: [
+                    {
+                      id: "d0",
+                      title: "u".repeat(90),
+                      link: "https://example.com/" + "a".repeat(80),
+                      note: "v".repeat(90),
+                    },
+                  ],
                 },
               ],
             }),
@@ -656,7 +711,7 @@ test.describe("selbstaendig on a phone", () => {
       await expect(page.getByRole("tab", { name: tab })).toBeInViewport({ ratio: 1 });
     }
     await page.getByRole("button", { name: /^Auftritt im Netz/ }).tap();
-    await page.getByRole("button", { name: "Verlauf (1)" }).tap();
+    await page.getByRole("button", { name: "Website: 1 Dokument, 1 früherer Wert" }).tap();
     expect(await overflow(page)).toBeLessThanOrEqual(0);
 
     await page.getByRole("button", { name: /^Gruppe Auftritt im Netz .* bearbeiten$/ }).tap();

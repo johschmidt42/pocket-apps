@@ -32,7 +32,15 @@ const DATA: Business = {
       validFrom: null,
       earlier: [],
       facts: [
-        { id: "f1", label: "Ort", value: "Köln", validFrom: null, link: "", note: "", earlier: [] },
+        {
+          id: "f1",
+          label: "Ort",
+          value: "Köln",
+          validFrom: null,
+          note: "",
+          documents: [],
+          earlier: [],
+        },
       ],
       contacts: [],
       documents: [],
@@ -79,8 +87,8 @@ async function open(data: Business = DATA, hash = "") {
   folder.files.set(FILE, {
     text: JSON.stringify({
       app: "selbstaendig",
-      schemaVersion: 2,
-      savedWith: "2.0",
+      schemaVersion: 3,
+      savedWith: "3.0",
       savedAt: "2026-12-07T12:00:00.000Z",
       data,
     }),

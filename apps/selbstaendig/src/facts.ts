@@ -8,10 +8,10 @@ export function newId(): string {
 }
 
 /** The fields of a fact that the user types. */
-export type FactInput = Pick<Fact, "label" | "value" | "validFrom" | "link" | "note">;
+export type FactInput = Pick<Fact, "label" | "value" | "validFrom" | "note">;
 
 /** The fields of an earlier value that the user types. */
-export type EarlierValueInput = Pick<EarlierValue, "value" | "validFrom" | "link" | "note">;
+export type EarlierValueInput = Pick<EarlierValue, "value" | "validFrom" | "note">;
 
 /** A list of groups in the data file: the master data (`groups`), the clients or the platforms. */
 export type ListName = "groups" | "clients" | "platforms";
@@ -33,6 +33,43 @@ function changeFacts(data: Business, change: (facts: readonly Fact[]) => Fact[])
     facts: change(group.facts),
     earlier: group.earlier.map((state) => ({ ...state, facts: change(state.facts) })),
   }));
+}
+
+/** The number of facts as German text, for the card of a group: "4 Angaben". */
+export function factCountText(count: number): string {
+  if (count === 0) return "Noch keine Angaben";
+  return count === 1 ? "1 Angabe" : `${String(count)} Angaben`;
+}
+
+/** The number of documents as German text: "1 Dokument", "2 Dokumente". */
+export function documentCountText(count: number): string {
+  return count === 1 ? "1 Dokument" : `${String(count)} Dokumente`;
+}
+
+/** The number of earlier values as German text: "1 früherer Wert", "2 frühere Werte". */
+export function earlierCountText(count: number): string {
+  return count === 1 ? "1 früherer Wert" : `${String(count)} frühere Werte`;
+}
+
+/**
+ * What the details of a fact hold, as German text for the name of the button that shows them:
+ * "2 Dokumente, 1 früherer Wert". Without documents and earlier values: "Dokumente".
+ */
+export function detailsText(documentCount: number, earlierCount: number): string {
+  const parts = [];
+  if (documentCount > 0) parts.push(documentCountText(documentCount));
+  if (earlierCount > 0) parts.push(earlierCountText(earlierCount));
+  return parts.length === 0 ? "Dokumente" : parts.join(", ");
+}
+
+/**
+ * The question before the app removes `what`, for example a fact. It names the documents and the
+ * earlier values that go away with it.
+ */
+export function removeQuestion(what: string, documentCount: number, earlierCount: number): string {
+  const question = `${what} löschen?`;
+  if (documentCount === 0 && earlierCount === 0) return question;
+  return `${question} Das löscht auch: ${detailsText(documentCount, earlierCount)}.`;
 }
 
 /** True if the fact has a value. */
@@ -76,7 +113,9 @@ export function removeGroup(data: Business, groupId: string): Business {
 /** Adds a fact at the end of `ownerId`: a group (its facts of today) or an earlier state. */
 export function addFact(data: Business, ownerId: string, id: string, input: FactInput): Business {
   const add = (owner: { id: string; facts: Fact[] }) =>
-    owner.id === ownerId ? [...owner.facts, { ...input, id, earlier: [] }] : owner.facts;
+    owner.id === ownerId
+      ? [...owner.facts, { ...input, id, documents: [], earlier: [] }]
+      : owner.facts;
   return changeGroups(data, (group) => ({
     ...group,
     facts: add(group),
@@ -89,8 +128,9 @@ export function addFact(data: Business, ownerId: string, id: string, input: Fact
  *
  * `keepOldValueAs` is the ID for the old value in the list of earlier values. Give it for a real
  * change, for example a new address after a move: the old value stays visible with its first day,
- * its link and its note. `null` corrects the fact, for example a typing error: the old value goes
- * away. An empty old value never goes into the list.
+ * its note and its documents, and the new value starts without documents. `null` corrects the
+ * fact, for example a typing error: the old value goes away. An empty old value never goes into
+ * the list.
  */
 export function changeFact(
   data: Business,
@@ -102,9 +142,9 @@ export function changeFact(
     facts.map((fact) => {
       if (fact.id !== factId) return fact;
       if (keepOldValueAs === null || !hasValue(fact)) return { ...fact, ...input };
-      const { value, validFrom, link, note } = fact;
-      const old = { id: keepOldValueAs, value, validFrom, link, note };
-      return { ...fact, ...input, earlier: [old, ...fact.earlier] };
+      const { value, validFrom, note, documents } = fact;
+      const old = { id: keepOldValueAs, value, validFrom, note, documents };
+      return { ...fact, ...input, documents: [], earlier: [old, ...fact.earlier] };
     }),
   );
 }
@@ -113,7 +153,7 @@ export function removeFact(data: Business, factId: string): Business {
   return changeFacts(data, (facts) => facts.filter((fact) => fact.id !== factId));
 }
 
-/** Changes one earlier value of the fact `factId`, for example to add the link to an old letter. */
+/** Changes one earlier value of the fact `factId`, for example its note. */
 export function changeEarlierValue(
   data: Business,
   factId: string,
@@ -161,13 +201,15 @@ export function earlierRangeText(owner: WithEarlier, index: number): string {
   return rangeText(owner.earlier[index]?.validFrom ?? null, until) || "Früher";
 }
 
+/** All facts of the data file: the facts of today of each group and of its earlier states. */
+export function allFacts(data: Business): Fact[] {
+  return [...data.groups, ...data.clients, ...data.platforms].flatMap((group) => [
+    ...group.facts,
+    ...group.earlier.flatMap((state) => state.facts),
+  ]);
+}
+
 /** The fact with the ID `factId`, or `null`. It can be a fact of an earlier state. */
 export function findFact(data: Business, factId: string): Fact | null {
-  for (const group of [...data.groups, ...data.clients, ...data.platforms]) {
-    for (const facts of [group.facts, ...group.earlier.map((state) => state.facts)]) {
-      const fact = facts.find((candidate) => candidate.id === factId);
-      if (fact) return fact;
-    }
-  }
-  return null;
+  return allFacts(data).find((fact) => fact.id === factId) ?? null;
 }
