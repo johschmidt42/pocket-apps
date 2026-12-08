@@ -30,7 +30,7 @@ import { soldier } from "../models/soldier.ts";
 import { bearer } from "../models/bearer.ts";
 import { guard } from "../models/guard.ts";
 import { slotOf } from "../sim/bearers.ts";
-import { BOSS_RULES, EGGSAC } from "../content/enemies.ts";
+import { ANT_QUEEN, BOSS_RULES, EGGSAC } from "../content/enemies.ts";
 import type { BossParts } from "../sim/state.ts";
 import { ticksOf } from "../sim/enemy-helpers.ts";
 import type { Figure, FigureInput } from "../models/model.ts";
@@ -118,6 +118,8 @@ export type EnemyLook<K extends EnemyKindName> = {
    * up out of her tunnel (far from the camera). Without it, 1.
    */
   size?: (enemy: EnemyOf<K>) => number;
+  /** Optional: how clear the figure is, from 0 to 1 (see `FigureView.fade`). Without it, 1. */
+  opacity?: (enemy: EnemyOf<K>) => number;
 };
 
 /**
@@ -128,6 +130,20 @@ export type Carrier = { kind: "thread"; from: Point } | { kind: "blade" };
 
 /** The light of a lantern on an enemy: its place relative to the middle of the enemy, and its light from 0 to 1. */
 export type Lantern = { dx: number; dy: number; light: number };
+
+/**
+ * How clear the queen of the ants and her carriers are at the height `rise` (`AntQueen.rise`), as they come up out of
+ * the dark of her tunnel: a faint veil deep in it, then clearer and clearer, and clear at the foot of its ramp (the
+ * user's wish, 2026-12-08). Clear at her full height.
+ */
+export function outOfTheDark(rise: number): number {
+  const { riseFrom, crawl } = ANT_QUEEN.hall;
+  const part = Math.min(Math.max((rise - riseFrom) / (crawl.rise - riseFrom), 0), 1);
+  return VEIL + (1 - VEIL) * part ** 1.6;
+}
+
+/** The queen deep in her tunnel is only a faint veil. */
+const VEIL = 0.12;
 
 /** The lantern of a firefly is this far behind its middle, along its flight. */
 const LANTERN_BACK = 19;
@@ -839,6 +855,7 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     attackMotions: ["idle", "roar", "command", "spray", "swell", "burst", "aim", "ram", "stuck"],
     input: (queen) => ({ angry: queen.phase > 1, tilt: queen.tilt, ...bossInput(queen) }),
     size: (queen) => queen.rise,
+    opacity: (queen) => outOfTheDark(queen.rise),
     seenFromAbove: null,
     carrier: null,
     lantern: null,
@@ -901,6 +918,7 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     // The back carriers fly behind her cap, the front carriers in front of it.
     depth: (carrier) => slotOf(carrier.slot).depth,
     size: (carrier) => carrier.rise,
+    opacity: (carrier) => outOfTheDark(carrier.rise),
   },
   aphid: {
     figure: aphid,

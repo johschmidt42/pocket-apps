@@ -1,4 +1,4 @@
-import type { InstancedMesh, Mesh, MeshBasicMaterial } from "three";
+import type { InstancedMesh, Mesh, MeshBasicMaterial, ShaderMaterial } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ANT_QUEEN } from "../content/enemies.ts";
 import { FLEE_SECONDS, courtiers } from "./court.ts";
@@ -29,9 +29,11 @@ type View = ReturnType<typeof createCourtView>;
 
 const meshesOf = (view: View) =>
   view.object.children.filter(
-    (child): child is InstancedMesh<never, MeshBasicMaterial> =>
+    (child): child is InstancedMesh<never, ShaderMaterial> =>
       "isInstancedMesh" in child && child.isInstancedMesh === true,
   );
+/** How clear the whole court is now (it fades after her death). */
+const fadeOf = (view: View): unknown => meshesOf(view)[0]!.material.uniforms.fade?.value;
 const shown = (view: View) => meshesOf(view).reduce((sum, mesh) => sum + mesh.count, 0);
 const ground = (view: View, name: "hill" | "road") =>
   (view.object.getObjectByName(name) as Mesh<never, MeshBasicMaterial>).material;
@@ -61,7 +63,7 @@ describe("the view of the hall of the queen", () => {
     expect(ground(view, "road").opacity).toBe(ground(view, "hill").opacity);
     for (let index = 0; index < 8; index++) view.update(FIGHT);
     expect(ground(view, "hill").opacity).toBe(1);
-    expect(meshesOf(view)[0]!.material.opacity).toBe(1);
+    expect(fadeOf(view)).toBe(1);
     view.dispose();
   });
 
@@ -71,9 +73,9 @@ describe("the view of the hall of the queen", () => {
     for (let index = 0; index < 8; index++) view.update(FIGHT);
     view.update({ ...FIGHT, queen: null, seconds: FLEE_SECONDS / 2 });
     expect(view.object.visible).toBe(true);
-    expect(meshesOf(view)[0]!.material.opacity).toBe(1);
+    expect(fadeOf(view)).toBe(1);
     view.update({ ...FIGHT, queen: null, seconds: FLEE_SECONDS / 2 - 0.3 });
-    expect(meshesOf(view)[0]!.material.opacity).toBeCloseTo(0.5);
+    expect(fadeOf(view) as number).toBeCloseTo(0.5);
     view.update({ ...FIGHT, queen: null, seconds: FLEE_SECONDS });
     expect(shown(view)).toBe(0);
     expect(view.object.visible).toBe(true);

@@ -2,17 +2,21 @@ import {
   CanvasTexture,
   DynamicDrawUsage,
   Group,
+  InstancedBufferAttribute,
   InstancedMesh,
   LinearFilter,
   LinearMipmapLinearFilter,
   Matrix4,
   Mesh,
   MeshBasicMaterial,
+  NoColorSpace,
   PlaneGeometry,
   Quaternion,
+  ShaderMaterial,
   SRGBColorSpace,
   Vector3,
 } from "three";
+import { TO_LINEAR } from "./glsl.ts";
 import { ANT_QUEEN } from "../content/enemies.ts";
 import { FIELD } from "../sim/field.ts";
 import { context2d } from "./paint-canvas.ts";
@@ -109,6 +113,46 @@ const ROAD_LENGTH = ROAD_TOP + FIELD.height / 2 + 30;
 const COURT_TONE: Tone = { hue: 18, saturation: 34, lightness: 17 };
 const COURT_SHINE: Tone = { hue: 24, saturation: 28, lightness: 38 };
 
+/**
+ * The shader of the workers of the court: each one has its own opacity. The colors of the picture are multiplied by
+ * its alpha, as in the workers on the trails (`workers-view.ts`).
+ */
+const CROWD_VERTEX = `
+  attribute float opacity;
+  varying vec2 vUv;
+  varying float vOpacity;
+  void main() {
+    vUv = uv;
+    vOpacity = opacity;
+    gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+  }
+`;
+
+const CROWD_FRAGMENT = `
+  uniform sampler2D map;
+  uniform float fade;
+  varying vec2 vUv;
+  varying float vOpacity;
+  ${TO_LINEAR}
+  void main() {
+    vec4 paint = texture2D(map, vUv);
+    vec3 color = toLinear(paint.rgb / max(paint.a, 0.001));
+    float alpha = paint.a * vOpacity * fade;
+    gl_FragColor = vec4(color * alpha, alpha);
+    #include <colorspace_fragment>
+  }
+`;
+
+/** The picture of a worker of the court with its legs in one step, for the shader of the workers. */
+function workerPicture(step: number): CanvasTexture {
+  const texture = picture(CELL, (context) => {
+    paintWorker(context, 0, step, null, COURT_TONE, COURT_SHINE);
+  });
+  texture.colorSpace = NoColorSpace;
+  texture.premultiplyAlpha = true;
+  return texture;
+}
+
 /** A texture of a canvas that `paint` paints. */
 function picture(
   pixels: number,
@@ -175,16 +219,26 @@ export function createCourtView(): CourtView {
   object.visible = false;
   const court = courtiers();
   const geometry = new PlaneGeometry(1, 1);
-  const materials = [0, 1].map(
-    () => new MeshBasicMaterial({ transparent: true, depthWrite: false }),
-  );
-  const meshes = materials.map((material) => {
-    const mesh = new InstancedMesh(geometry, material, court.length);
+  // One mesh for each step of the legs. Each worker has its own opacity: it comes out of the dark of the tunnel.
+  const crowds = [0, 1].map(() => {
+    const shape = new PlaneGeometry(1, 1);
+    const opacities = new InstancedBufferAttribute(new Float32Array(court.length), 1);
+    opacities.setUsage(DynamicDrawUsage);
+    shape.setAttribute("opacity", opacities);
+    const material = new ShaderMaterial({
+      vertexShader: CROWD_VERTEX,
+      fragmentShader: CROWD_FRAGMENT,
+      transparent: true,
+      premultipliedAlpha: true,
+      depthWrite: false,
+      uniforms: { map: { value: null }, fade: { value: 1 } },
+    });
+    const mesh = new InstancedMesh(shape, material, court.length);
     mesh.instanceMatrix.setUsage(DynamicDrawUsage);
     mesh.frustumCulled = false;
     mesh.count = 0;
     object.add(mesh);
-    return mesh;
+    return { mesh, material, opacities, shape };
   });
   // The hill and the road lie under the workers: the workers climb out of the tunnel and walk on them.
   const hillMaterial = new MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0 });
@@ -226,11 +280,8 @@ export function createCourtView(): CourtView {
   const paint = () => {
     if (painted) return;
     painted = true;
-    materials.forEach((material, step) => {
-      material.map = picture(CELL, (context) => {
-        paintWorker(context, 0, step, null, COURT_TONE, COURT_SHINE);
-      });
-      material.needsUpdate = true;
+    crowds.forEach(({ material }, step) => {
+      material.uniforms.map = { value: workerPicture(step) };
     });
     hillMaterial.map = hillPicture();
     hillMaterial.needsUpdate = true;
@@ -275,12 +326,15 @@ export function createCourtView(): CourtView {
       scale.set(COURTIER_SIZE * pose.size, COURTIER_SIZE * pose.size, 1);
       matrix.compose(place, turn, scale);
       const count = counts[pose.step] ?? 0;
-      meshes[pose.step]?.setMatrixAt(count, matrix);
+      const crowd = crowds[pose.step];
+      crowd?.mesh.setMatrixAt(count, matrix);
+      crowd?.opacities.setX(count, pose.opacity);
       counts[pose.step] = count + 1;
     }
-    meshes.forEach((mesh, step) => {
+    crowds.forEach(({ mesh, opacities }, step) => {
       mesh.count = counts[step] ?? 0;
       mesh.instanceMatrix.needsUpdate = true;
+      opacities.needsUpdate = true;
     });
   };
 
@@ -311,20 +365,26 @@ export function createCourtView(): CourtView {
       placeShade(scene);
       const gone = fled !== null && fled >= FLEE_SECONDS;
       if (gone) {
-        for (const mesh of meshes) mesh.count = 0;
+        for (const { mesh } of crowds) mesh.count = 0;
         return;
       }
       placeCourt({ time, queen: scene.queen, drum: fled === null ? scene.drum : 0, frenzy, fled });
-      for (const material of materials) material.opacity = fleeOpacity(fled);
+      for (const { material } of crowds) material.uniforms.fade = { value: fleeOpacity(fled) };
     },
     reset: hide,
     dispose() {
       geometry.dispose();
-      for (const material of [...materials, hillMaterial, roadMaterial, shadeMaterial]) {
+      for (const material of [hillMaterial, roadMaterial, shadeMaterial]) {
         material.map?.dispose();
         material.dispose();
       }
-      for (const mesh of meshes) mesh.dispose();
+      for (const { mesh, material, shape } of crowds) {
+        const map: unknown = material.uniforms.map?.value;
+        if (map instanceof CanvasTexture) map.dispose();
+        material.dispose();
+        shape.dispose();
+        mesh.dispose();
+      }
     },
   };
 }

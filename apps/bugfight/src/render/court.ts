@@ -146,29 +146,36 @@ function outOf(place: Point): Point {
 
 /**
  * The way of a worker out of the tunnel to its place: from deep in the tunnel up to its mouth, down the ramp, to the
- * side of the road, then to its place.
+ * side of the road, then to its place. The workers come in two lanes: the workers of the left side on the left.
  */
 function hillWay(place: Point): Point[] {
   const side = place.x < HILL.x ? -1 : 1;
-  const foot = onHill(ENTRANCE_WAY.rampFoot);
+  const lane = (point: Point) => {
+    const at = onHill(point);
+    return { x: at.x + side * LANE, y: at.y };
+  };
+  const foot = lane(ENTRANCE_WAY.rampFoot);
   return [
-    onHill(ENTRANCE_WAY.deep),
-    onHill(ENTRANCE_WAY.rampTop),
+    lane(ENTRANCE_WAY.deep),
+    lane(ENTRANCE_WAY.rampTop),
     foot,
     { x: foot.x + side * HILL.radius * 0.8, y: foot.y - 15 },
     place,
   ];
 }
 
+/** Each lane of the workers out of the tunnel is this far from the middle of the tunnel. */
+const LANE = 9;
 /**
- * The size of a worker in the tunnel: it climbs up out of the deep (from half its size to its size) on the first part
- * of its way. `distance` is how far it is from the deep end of its way.
+ * A worker comes out of the dark of the tunnel on this first part of its way: it gets clear (from nothing) and grows
+ * (from half its size: it is far down).
  */
-function climbing(way: Point[], distance: number): number {
-  const [deep, mouth] = way;
-  if (deep === undefined || mouth === undefined) return 1;
-  const part = Math.hypot(mouth.x - deep.x, mouth.y - deep.y);
-  return 0.5 + 0.5 * Math.min(Math.max(distance / part, 0), 1);
+const OUT_OF_DARK = 90;
+
+/** How clear and how big a worker is, this far from the deep end of the tunnel. */
+function outOfTunnel(distance: number): { opacity: number; size: number } {
+  const part = Math.min(Math.max(distance / OUT_OF_DARK, 0), 1);
+  return { opacity: part * part * (3 - 2 * part), size: 0.5 + 0.5 * part };
 }
 
 /**
@@ -188,10 +195,17 @@ export type CourtMoment = {
 };
 
 /**
- * A worker at a moment: its place, its turn (radians; at 0 its head points up), the step of its legs, and its size
- * (1, more when it rears up in a drum).
+ * A worker at a moment: its place, its turn (radians; at 0 its head points up), the step of its legs, its size (1, more
+ * when it rears up in a drum), and how clear it is (0 in the dark of the tunnel, 1).
  */
-export type CourtierPose = { x: number; y: number; turn: number; step: 0 | 1; size: number };
+export type CourtierPose = {
+  x: number;
+  y: number;
+  turn: number;
+  step: 0 | 1;
+  size: number;
+  opacity: number;
+};
 
 /** The workers walk in at this speed. */
 const WALK_SPEED = 240;
@@ -232,7 +246,7 @@ export function courtierPose(courtier: Courtier, moment: CourtMoment): CourtierP
       ...walking.at,
       turn: walking.angle - Math.PI / 2,
       step: stepAt(time * 12 + own),
-      size: courtier.fromHill ? climbing(courtier.way, walked) : 1,
+      ...(courtier.fromHill ? outOfTunnel(walked) : { opacity: 1, size: 1 }),
     };
   }
   const target = moment.queen ?? { x: 0, y: 0 };
@@ -248,6 +262,7 @@ export function courtierPose(courtier: Courtier, moment: CourtMoment): CourtierP
     turn: facing - Math.PI / 2,
     step: stepAt(time * (0.7 + 9 * frenzy) + own),
     size: 1 + REAR * moment.drum,
+    opacity: 1,
   };
 }
 
@@ -263,8 +278,7 @@ function fleeing(courtier: Courtier, fled: number, beat: number): CourtierPose {
     const way = hillWay(courtier).reverse();
     way[0] = courtier;
     const back = along(way, run);
-    const size = back.left > 0 ? climbing(way.slice().reverse(), back.left) : 0;
-    return { ...back.at, turn: back.angle - Math.PI / 2, step, size };
+    return { ...back.at, turn: back.angle - Math.PI / 2, step, ...outOfTunnel(back.left) };
   }
   const out = outward(courtier);
   const way = Math.atan2(out.y, out.x) + turn;
@@ -275,6 +289,7 @@ function fleeing(courtier: Courtier, fled: number, beat: number): CourtierPose {
     turn: way - Math.PI / 2,
     step,
     size: 1,
+    opacity: 1,
   };
 }
 

@@ -130,6 +130,8 @@ export function createEnemiesView(): EnemiesView {
         // The size on top of the size of the pose (a boss grows in its pose): the update set the pose just now.
         const size = look.size?.(enemy);
         if (size !== undefined) figure.object.scale.multiplyScalar(size);
+        const opacity = look.opacity?.(enemy);
+        if (opacity !== undefined) figure.fade(opacity);
         const facing = look.seenFromAbove?.(enemy);
         if (facing !== undefined) figure.object.rotation.z = turnTo(enemy.id, facing, seconds);
       }

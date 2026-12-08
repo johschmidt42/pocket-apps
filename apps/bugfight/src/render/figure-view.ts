@@ -1,4 +1,4 @@
-import type { BufferGeometry, MeshToonMaterial } from "three";
+import type { BufferGeometry, MeshToonMaterial, ShaderMaterial } from "three";
 import {
   CapsuleGeometry,
   ConeGeometry,
@@ -19,7 +19,7 @@ import type { Figure, FigureInput, FigurePose, Part, Shape } from "../models/mod
 import { ease, mixPoses } from "../models/pose.ts";
 import { leafGeometry } from "./leaf-geometry.ts";
 import { pictureTexture } from "./pictures.ts";
-import { outlineMaterial } from "./outline.ts";
+import { fadingOutlineMaterial, outlineMaterial } from "./outline.ts";
 import { shineOf, toonMaterial } from "./toon.ts";
 
 /** What the game knows about a figure at each picture. The view adds the times. */
@@ -39,6 +39,11 @@ export type FigureView = {
   update: (seconds: number, live: LiveInput) => void;
   /** Shows the pose of an exact moment, with no blend from the motion before. */
   show: (input: FigureInput) => void;
+  /**
+   * Makes the whole figure clear (1, as built) or see-through, down to 0: a figure that comes out of the dark. Its
+   * parts that are see-through anyway stay so much more see-through.
+   */
+  fade: (opacity: number) => void;
   dispose: () => void;
 };
 
@@ -93,6 +98,10 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
   /** Each figure has its own materials, so that a flash changes only this figure. */
   const materials = new Map<string, Material>();
   const toons: MeshToonMaterial[] = [];
+  /** The meshes of the outline: a fade gives them an outline of their own. */
+  const outlines: Mesh[] = [];
+  /** The outline of this figure while it fades, or `null`: then it has the shared outline. */
+  let fadingOutline: ShaderMaterial | null = null;
 
   const materialOf = (part: Part): Material => {
     const surface = part.surface ?? "toon";
@@ -160,7 +169,11 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
       // A painted picture has no outline: the painted scenes have none.
       const outlined =
         shape.kind !== "picture" && (part.outline ?? (part.surface ?? "toon") !== "wing");
-      if (outlined) place(new Mesh(geometryOf(shape), outlineMaterial()));
+      if (outlined) {
+        const outline = new Mesh(geometryOf(shape), outlineMaterial());
+        outlines.push(outline);
+        place(outline);
+      }
     }
     for (const child of part.parts ?? []) group.add(build(child));
     return group;
@@ -195,6 +208,19 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
     }
     for (const toon of toons) toon.emissive.setScalar(pose.flash);
   };
+
+  /** The opacity, the see-through and the depth of each material as built: a fade starts from them. */
+  const built = new Map(
+    [...materials.values()].map((material) => [
+      material,
+      {
+        opacity: material.opacity,
+        transparent: material.transparent,
+        depthWrite: material.depthWrite,
+      },
+    ]),
+  );
+  let faded = 1;
 
   let time = startTime;
   let motion = base;
@@ -235,8 +261,33 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
     show(input) {
       apply(figure.pose(input));
     },
+    fade(opacity) {
+      if (opacity === faded) return;
+      faded = opacity;
+      if (opacity < 1) {
+        fadingOutline ??= fadingOutlineMaterial();
+        fadingOutline.uniforms.opacity = { value: opacity };
+      }
+      const outline = opacity < 1 && fadingOutline !== null ? fadingOutline : outlineMaterial();
+      for (const mesh of outlines) mesh.material = outline;
+      if (opacity >= 1) {
+        fadingOutline?.dispose();
+        fadingOutline = null;
+      }
+      for (const [material, base] of built) {
+        material.opacity = base.opacity * opacity;
+        // A see-through figure writes no depth: its parts behind show through, as a veil.
+        material.depthWrite = opacity < 1 ? false : base.depthWrite;
+        const transparent = base.transparent || opacity < 1;
+        if (material.transparent !== transparent) {
+          material.transparent = transparent;
+          material.needsUpdate = true;
+        }
+      }
+    },
     dispose() {
       for (const material of materials.values()) material.dispose();
+      fadingOutline?.dispose();
     },
   };
   view.show({ time: 0, motion: base, motionTime: 0, lean: [0, 0], look: [0, 0], spots: 7 });
