@@ -1,13 +1,13 @@
 import { Badge } from "@pocket-apps/ui/components/badge";
 import { Button } from "@pocket-apps/ui/components/button";
-import { ArrowUpRight, CalendarDays, ChevronDown, History, Pencil } from "lucide-react";
+import { CalendarDays, ChevronDown, History, Pencil } from "lucide-react";
 import { useId, useState } from "react";
 import { CopyButton } from "./copy-button.tsx";
-import { sourceName } from "./documents.ts";
+import { EarlierValueList } from "./earlier-value-list.tsx";
 import { FactValue } from "./fact-value.tsx";
-import { earlierRangeText, hasValue } from "./facts.ts";
+import { hasValue } from "./facts.ts";
+import { LinkChip } from "./link-chip.tsx";
 import type { Fact } from "./schema.ts";
-import { SourceIcon } from "./source-icon.tsx";
 import { copyText, formatDay } from "./values.ts";
 
 type FactRowProps = {
@@ -19,7 +19,8 @@ type FactRowProps = {
 
 /**
  * One fact in a `<dl>`: the label, the value with the button to copy it, the note, and one row of
- * chips: since when the value applies, the link to its document, and the earlier values.
+ * chips: since when the value applies, the link to its document, and the earlier values. Use it
+ * only inside `DataFileProvider`.
  */
 export function FactRow({ fact, editing, onEdit }: FactRowProps) {
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -59,27 +60,7 @@ export function FactRow({ fact, editing, onEdit }: FactRowProps) {
                 seit {formatDay(fact.validFrom)}
               </Badge>
             )}
-            {fact.link !== "" && (
-              <Button
-                asChild
-                size="xs"
-                variant="outline"
-                // The accordion gives each link in it a line below the text. A chip has none.
-                className="font-normal no-underline! pointer-coarse:h-8"
-              >
-                <a
-                  href={fact.link}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`${fact.label}: Link öffnen`}
-                  title={`${fact.label}: Link öffnen`}
-                >
-                  <SourceIcon link={fact.link} />
-                  {sourceName(fact.link)}
-                  <ArrowUpRight className="text-muted-foreground" />
-                </a>
-              </Button>
-            )}
+            {fact.link !== "" && <LinkChip link={fact.link} name={fact.label} />}
             {fact.earlier.length > 0 && (
               <Button
                 size="xs"
@@ -104,26 +85,7 @@ export function FactRow({ fact, editing, onEdit }: FactRowProps) {
           </div>
         )}
         {historyOpen && fact.earlier.length > 0 && (
-          // A time line: one dot for each earlier value, the newest first.
-          <ul
-            id={historyId}
-            aria-label={`Frühere Werte: ${fact.label}`}
-            className="ml-2.5 flex flex-col gap-3 border-l pb-1 pl-4"
-          >
-            {fact.earlier.map((earlier, index) => (
-              <li
-                key={earlier.id}
-                className="relative flex flex-col gap-0.5 before:absolute before:top-1 before:-left-[21px] before:size-2.5 before:rounded-full before:border-2 before:border-muted-foreground/60 before:bg-card"
-              >
-                <span className="text-xs text-muted-foreground">
-                  {earlierRangeText(fact, index)}
-                </span>
-                <span className="text-muted-foreground">
-                  <FactValue value={earlier.value} />
-                </span>
-              </li>
-            ))}
-          </ul>
+          <EarlierValueList id={historyId} fact={fact} editing={editing} />
         )}
       </dd>
       {editing && (

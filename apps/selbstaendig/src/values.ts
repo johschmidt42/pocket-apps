@@ -41,6 +41,12 @@ export function toLink(text: string): string | null {
   return BARE_DOMAIN.test(trimmed) ? `https://${trimmed}` : null;
 }
 
+/** The German text that tells why a typed link is wrong, or `null`. An empty field is not wrong. */
+export function linkError(typed: string): string | null {
+  if (typed.trim() === "" || toLink(typed) !== null) return null;
+  return "Gib eine Web-Adresse ein, zum Beispiel https://example.com, oder lass das Feld leer.";
+}
+
 /** True for a text that looks like an e-mail address. */
 export function isEmail(text: string): boolean {
   return EMAIL.test(text);
@@ -107,4 +113,40 @@ export function rangeText(from: string | null, until: string | null): string {
   if (until !== null) return `bis ${formatDay(until)}`;
   if (from !== null) return `ab ${formatDay(from)}`;
   return "";
+}
+
+/**
+ * The days between which the first day at `position` of `days` must lie, so that the days stay in
+ * order. `days` are the first days of the values of a fact or of the states of a group, the newest
+ * first. A day of `null` is not known. `null` as a limit: no limit.
+ */
+export function dayLimits(
+  days: readonly (string | null)[],
+  position: number,
+): { min: string | null; max: string | null } {
+  const known = (day: string | null) => day !== null;
+  return {
+    min: days.slice(position + 1).find(known) ?? null,
+    max: days.slice(0, position).reverse().find(known) ?? null,
+  };
+}
+
+/**
+ * The German text that tells why `day` is not between `min` and `max`, or `null` if it is. A day
+ * or a limit of `null` is never wrong. `thing` names what the days belong to.
+ */
+export function dayError(
+  day: string | null,
+  min: string | null,
+  max: string | null,
+  thing: "Stand" | "Wert",
+): string | null {
+  if (day === null) return null;
+  if (min !== null && day < min) {
+    return `Der ${thing} davor gilt seit ${formatDay(min)}. Wähle diesen Tag oder einen späteren.`;
+  }
+  if (max !== null && day > max) {
+    return `Der nächste ${thing} gilt seit ${formatDay(max)}. Wähle diesen Tag oder einen früheren.`;
+  }
+  return null;
 }

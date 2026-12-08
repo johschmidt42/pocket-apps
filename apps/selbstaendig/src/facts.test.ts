@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   addFact,
   addGroup,
+  changeEarlierValue,
   changeFact,
   earlierRangeText,
   type FactInput,
@@ -24,21 +25,33 @@ const DATA: Business = {
     {
       id: "tax",
       title: "Steuer",
+      validFrom: null,
+      earlier: [],
       facts: [
         fact("vat", "Umsatzsteuer-ID", "DE123456789"),
         fact("number", "Steuernummer", "257/123/45678", {
           validFrom: "2024-02-01",
-          earlier: [{ id: "old", value: "111/111/11111", validFrom: null }],
+          link: "https://example.com/bescheid-2024",
+          note: "Bescheid vom 01.02.2024",
+          earlier: [{ id: "old", value: "111/111/11111", validFrom: null, link: "", note: "" }],
         }),
       ],
     },
-    { id: "bank", title: "Geschäftskonto", facts: [fact("iban", "IBAN", "")] },
+    {
+      id: "bank",
+      title: "Geschäftskonto",
+      validFrom: null,
+      earlier: [],
+      facts: [fact("iban", "IBAN", "")],
+    },
   ],
   projects: [],
   platforms: [
     {
       id: "agency",
       title: "Muster Vermittlung",
+      validFrom: null,
+      earlier: [],
       facts: [fact("fee", "Gebühr", "5 %")],
       contacts: [],
       documents: [],
@@ -48,6 +61,8 @@ const DATA: Business = {
     {
       id: "acme",
       title: "Muster GmbH",
+      validFrom: null,
+      earlier: [],
       facts: [fact("city", "Ort", "Köln")],
       contacts: [
         {
@@ -111,6 +126,8 @@ describe("groups", () => {
     expect(added.platforms[1]).toEqual({
       id: "p2",
       title: "Beispiel Portal",
+      validFrom: null,
+      earlier: [],
       facts: [],
       contacts: [],
       documents: [],
@@ -145,7 +162,7 @@ describe("groups", () => {
     const changed = changeFact(DATA, "city", { ...INPUT, label: "Ort", value: "Bonn" }, "kept");
     expect(findFact(changed, "city")).toMatchObject({
       value: "Bonn",
-      earlier: [{ id: "kept", value: "Köln", validFrom: null }],
+      earlier: [{ id: "kept", value: "Köln", validFrom: null, link: "", note: "" }],
     });
     expect(removeFact(DATA, "city").clients[0]?.facts).toEqual([]);
   });
@@ -171,7 +188,7 @@ describe("facts", () => {
 
     expect(next.groups[1]?.facts.map((item) => item.label)).toEqual(["IBAN", "BIC"]);
     expect(findFact(next, "bic")).toMatchObject({ value: "BYLADEM1001", earlier: [] });
-    expect(next.groups[0]).toBe(DATA.groups[0]);
+    expect(next.groups[0]).toEqual(DATA.groups[0]);
     expect(schema.validate.safeParse(next).success).toBe(true);
   });
 
@@ -181,18 +198,41 @@ describe("facts", () => {
     expect(findFact(next, "number")).toEqual({
       id: "number",
       ...INPUT,
-      earlier: [{ id: "old", value: "111/111/11111", validFrom: null }],
+      earlier: [{ id: "old", value: "111/111/11111", validFrom: null, link: "", note: "" }],
     });
     expect(findFact(next, "vat")).toBe(findFact(DATA, "vat"));
   });
 
-  it("keeps the old value with its first day as the newest earlier value", () => {
+  it("keeps the old value with its first day, link and note as the newest earlier value", () => {
     const next = changeFact(DATA, "number", INPUT, "kept");
 
     expect(findFact(next, "number")?.earlier).toEqual([
-      { id: "kept", value: "257/123/45678", validFrom: "2024-02-01" },
-      { id: "old", value: "111/111/11111", validFrom: null },
+      {
+        id: "kept",
+        value: "257/123/45678",
+        validFrom: "2024-02-01",
+        link: "https://example.com/bescheid-2024",
+        note: "Bescheid vom 01.02.2024",
+      },
+      { id: "old", value: "111/111/11111", validFrom: null, link: "", note: "" },
     ]);
+    expect(findFact(next, "number")).toMatchObject({ link: INPUT.link, note: INPUT.note });
+    expect(schema.validate.safeParse(next).success).toBe(true);
+  });
+
+  it("changes one earlier value", () => {
+    const input = {
+      value: "111/111/00000",
+      validFrom: "2020-05-01",
+      link: "https://example.com/bescheid-2020",
+      note: "Erster Bescheid",
+    };
+    const next = changeEarlierValue(DATA, "number", "old", input);
+
+    expect(findFact(next, "number")?.earlier).toEqual([{ id: "old", ...input }]);
+    expect(findFact(next, "number")?.value).toBe("257/123/45678");
+    expect(findFact(next, "vat")).toBe(findFact(DATA, "vat"));
+    expect(changeEarlierValue(DATA, "number", "nothing", input)).toEqual(DATA);
     expect(schema.validate.safeParse(next).success).toBe(true);
   });
 
@@ -219,8 +259,8 @@ describe("facts", () => {
     const item = fact("a", "Adresse", "C", {
       validFrom: "2026-09-01",
       earlier: [
-        { id: "b", value: "B", validFrom: "2024-02-01" },
-        { id: "a", value: "A", validFrom: null },
+        { id: "b", value: "B", validFrom: "2024-02-01", link: "", note: "" },
+        { id: "a", value: "A", validFrom: null, link: "", note: "" },
       ],
     });
 
@@ -240,5 +280,68 @@ describe("facts", () => {
   it("finds a fact in any group, or nothing", () => {
     expect(findFact(DATA, "iban")?.label).toBe("IBAN");
     expect(findFact(DATA, "missing")).toBeNull();
+  });
+});
+
+describe("facts of an earlier state", () => {
+  const STATE = { id: "s1", validFrom: null, facts: [fact("old-iban", "IBAN", "DE00 alt")] };
+  const WITH_STATE: Business = {
+    ...DATA,
+    groups: DATA.groups.map((group) =>
+      group.id === "bank" ? { ...group, earlier: [STATE] } : group,
+    ),
+  };
+
+  it("finds, changes and removes a fact of an earlier state", () => {
+    expect(findFact(WITH_STATE, "old-iban")?.value).toBe("DE00 alt");
+
+    const input: FactInput = {
+      label: "IBAN",
+      value: "DE11 alt",
+      validFrom: null,
+      link: "",
+      note: "",
+    };
+    const changed = changeFact(WITH_STATE, "old-iban", input, null);
+    expect(changed.groups[1]?.earlier[0]?.facts[0]).toMatchObject({
+      id: "old-iban",
+      value: "DE11 alt",
+    });
+    expect(changed.groups[1]?.facts).toEqual(WITH_STATE.groups[1]?.facts);
+
+    const kept = changeFact(WITH_STATE, "old-iban", input, "e1");
+    expect(kept.groups[1]?.earlier[0]?.facts[0]?.earlier).toEqual([
+      { id: "e1", value: "DE00 alt", validFrom: null, link: "", note: "" },
+    ]);
+    expect(
+      removeEarlierValue(kept, "old-iban", "e1").groups[1]?.earlier[0]?.facts[0]?.earlier,
+    ).toEqual([]);
+
+    expect(removeFact(WITH_STATE, "old-iban").groups[1]?.earlier[0]?.facts).toEqual([]);
+  });
+
+  it("adds a fact to an earlier state, and not to the facts of today", () => {
+    const input: FactInput = {
+      label: "BIC",
+      value: "ALTDEFFXXX",
+      validFrom: null,
+      link: "",
+      note: "",
+    };
+    const next = addFact(WITH_STATE, "s1", "old-bic", input);
+
+    expect(next.groups[1]?.earlier[0]?.facts.map((item) => item.label)).toEqual(["IBAN", "BIC"]);
+    expect(next.groups[1]?.facts).toEqual(WITH_STATE.groups[1]?.facts);
+    expect(schema.validate.safeParse(next).success).toBe(true);
+  });
+
+  it("gives the time of an earlier state of a group", () => {
+    const group = {
+      validFrom: "2026-10-27",
+      earlier: [{ validFrom: "2023-12-05" }, { validFrom: null }],
+    };
+
+    expect(earlierRangeText(group, 0)).toBe("05.12.2023 bis 27.10.2026");
+    expect(earlierRangeText(group, 1)).toBe("bis 05.12.2023");
   });
 });

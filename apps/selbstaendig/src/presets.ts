@@ -19,6 +19,8 @@ export function presetGroups(): Group[] {
   return PRESETS.map(([title, labels], groupIndex) => ({
     id: `preset-${String(groupIndex + 1)}`,
     title,
+    validFrom: null,
+    earlier: [],
     facts: labels.map((label, factIndex) => ({
       id: `preset-${String(groupIndex + 1)}-${String(factIndex + 1)}`,
       label,

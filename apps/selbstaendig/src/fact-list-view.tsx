@@ -12,11 +12,11 @@ import {
   hasValue,
   newId,
   type ListName,
-  removeEarlierValue,
   removeFact,
   removeGroup,
   renameGroup,
 } from "./facts.ts";
+import { GroupHistory } from "./group-history.tsx";
 import { listIconName } from "./group-icon.ts";
 import { ContactList } from "./contact-list.tsx";
 import { contactCount } from "./contacts.ts";
@@ -139,6 +139,22 @@ export function FactListView({ list, only = null, onOpenEntry, onBack }: FactLis
                   if (only !== null) onBack?.();
                 }}
               >
+                {list === "groups" && (
+                  <GroupHistory
+                    group={group}
+                    editing={editedGroups.includes(group.id)}
+                    onEditFact={(factId) => {
+                      setTarget({ kind: "edit", factId });
+                    }}
+                    onAddFact={(stateId, range) => {
+                      setTarget({
+                        kind: "new",
+                        groupId: stateId,
+                        groupTitle: `${group.title} (${range})`,
+                      });
+                    }}
+                  />
+                )}
                 {list !== "groups" && (
                   <>
                     <ContactList partnerId={group.id} editing={editedGroups.includes(group.id)} />
@@ -190,13 +206,6 @@ export function FactListView({ list, only = null, onOpenEntry, onBack }: FactLis
           const { factId } = target;
           update((business) => removeFact(business, factId));
           closeFactDialog();
-        }}
-        onRemoveEarlier={(earlierId) => {
-          if (target.kind !== "edit") return;
-          const value = editedFact?.earlier.find((earlier) => earlier.id === earlierId)?.value;
-          if (!window.confirm(`Früheren Wert „${value ?? ""}“ löschen?`)) return;
-          const { factId } = target;
-          update((business) => removeEarlierValue(business, factId, earlierId));
         }}
         onClose={closeFactDialog}
       />

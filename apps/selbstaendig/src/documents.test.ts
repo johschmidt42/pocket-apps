@@ -14,9 +14,29 @@ import { schema, type Business } from "./schema.ts";
 const CONTRACT = { id: "d1", title: "Rahmenvertrag", link: "https://1drv.ms/b/abc", note: "" };
 
 const DATA: Business = {
-  groups: [{ id: "g1", title: "Steuer", facts: [] }],
-  clients: [{ id: "c1", title: "Muster GmbH", facts: [], contacts: [], documents: [CONTRACT] }],
-  platforms: [{ id: "a1", title: "Muster Vermittlung", facts: [], contacts: [], documents: [] }],
+  groups: [{ id: "g1", title: "Steuer", validFrom: null, earlier: [], facts: [] }],
+  clients: [
+    {
+      id: "c1",
+      title: "Muster GmbH",
+      validFrom: null,
+      earlier: [],
+      facts: [],
+      contacts: [],
+      documents: [CONTRACT],
+    },
+  ],
+  platforms: [
+    {
+      id: "a1",
+      title: "Muster Vermittlung",
+      validFrom: null,
+      earlier: [],
+      facts: [],
+      contacts: [],
+      documents: [],
+    },
+  ],
   projects: [
     {
       id: "p1",

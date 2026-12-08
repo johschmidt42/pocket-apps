@@ -9,12 +9,20 @@ const FACT: Fact = {
   validFrom: "2026-09-01",
   link: "https://www.finanzamt.bayern.de/",
   note: "",
-  earlier: [{ id: "e1", value: "257/999/11111", validFrom: null }],
+  earlier: [
+    {
+      id: "e1",
+      value: "257/999/11111",
+      validFrom: null,
+      link: "https://example.com/alt",
+      note: "",
+    },
+  ],
 };
 
 function isValid(fact: unknown): boolean {
   return schema.validate.safeParse({
-    groups: [{ id: "g1", title: "Steuer", facts: [fact] }],
+    groups: [{ id: "g1", title: "Steuer", validFrom: null, earlier: [], facts: [fact] }],
     clients: [],
     platforms: [],
     projects: [],
@@ -26,9 +34,9 @@ describe("selbstaendig schema", () => {
     expect(schema.app).toBe("selbstaendig");
   });
 
-  it("is at version 1", () => {
+  it("is at version 2", () => {
     // When you add a migration, update this test and add a test for the migration.
-    expect(currentVersion(schema)).toBe(1);
+    expect(currentVersion(schema)).toBe(2);
   });
 
   it("starts with the preset groups, and all their facts are empty", () => {
@@ -73,6 +81,8 @@ describe("selbstaendig schema", () => {
     const client = {
       id: "c1",
       title: "Muster GmbH",
+      validFrom: null,
+      earlier: [],
       facts: [FACT],
       contacts: [contact],
       documents: [document],
@@ -150,6 +160,34 @@ describe("selbstaendig schema", () => {
     expect(schema.validate.parse(schema.initial()).projects).toEqual([]);
   });
 
+  it("accepts a group with an earlier state, and rejects a wrong first day of a state", () => {
+    const file = (state: object, validFrom: unknown = "2026-10-27") => ({
+      groups: [{ id: "g1", title: "Finanzamt", validFrom, facts: [FACT], earlier: [state] }],
+      clients: [],
+      platforms: [],
+      projects: [],
+    });
+    const state = { id: "s1", validFrom: null, facts: [{ ...FACT, id: "f0" }] };
+
+    expect(schema.validate.safeParse(file(state)).success).toBe(true);
+    expect(schema.validate.safeParse(file({ ...state, validFrom: "2023-12-05" })).success).toBe(
+      true,
+    );
+    expect(schema.validate.safeParse(file({ ...state, validFrom: "05.12.2023" })).success).toBe(
+      false,
+    );
+    expect(schema.validate.safeParse(file({ ...state, id: "" })).success).toBe(false);
+    expect(schema.validate.safeParse(file(state, "27.10.2026")).success).toBe(false);
+    expect(
+      schema.validate.safeParse({
+        groups: [{ id: "g1", title: "Finanzamt", validFrom: null, facts: [] }],
+        clients: [],
+        platforms: [],
+        projects: [],
+      }).success,
+    ).toBe(false);
+  });
+
   it("rejects a fact without a label", () => {
     expect(isValid({ ...FACT, label: "" })).toBe(false);
   });
@@ -163,7 +201,13 @@ describe("selbstaendig schema", () => {
     expect(isValid({ ...FACT, validFrom: "01.09.2026" })).toBe(false);
   });
 
-  it("rejects an empty earlier value", () => {
-    expect(isValid({ ...FACT, earlier: [{ id: "e1", value: "", validFrom: null }] })).toBe(false);
+  it("rejects an empty earlier value, and one with a link that the browser must not open", () => {
+    const earlier = { id: "e1", value: "257/999/11111", validFrom: null, link: "", note: "" };
+
+    expect(isValid({ ...FACT, earlier: [earlier] })).toBe(true);
+    expect(isValid({ ...FACT, earlier: [{ ...earlier, value: "" }] })).toBe(false);
+    expect(isValid({ ...FACT, earlier: [{ ...earlier, link: "javascript:alert(1)" }] })).toBe(
+      false,
+    );
   });
 });
