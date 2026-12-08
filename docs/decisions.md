@@ -3,6 +3,22 @@
 Short records of why we chose a tool or a pattern. Newest first.
 Read the related entry before you change a decision. Add an entry for each new decision.
 
+## 2026-12-08: Logos of OneDrive and Google Drive (selbstaendig)
+
+- **Context:** `selbstaendig` shows links to documents. The user wants to see at a look whether a link goes to OneDrive or to Google Drive, with the real logo of the service. `lucide-react` has no logos of companies, and the rule was "Use icons only from `lucide-react`".
+- **Decision:** An app can show the logo of an external service as an own SVG component: one file for each logo (`onedrive-logo.tsx`, `google-drive-logo.tsx`), with the colors of the logo in the `fill` attributes. The paths come from the files on Wikimedia Commons (OneDrive: the logo of 2019, Google Drive: the logo of 2020). The logo is `aria-hidden`, and the name of the service stands next to it as text.
+- **Decision:** `sourceKind(link)` in `documents.ts` reads the service from the host name of the link. A service without a logo in the app (Dropbox) and each other address get an icon of `lucide-react`.
+- **Limit:** The logos are trademarks of Microsoft and Google. The app uses them only to name the service of a link. The OneDrive logo of 2025 has gradients with IDs, which need a unique ID for each copy on the page. The flat logo of 2019 has none.
+- **Rejected:** A cloud and a triangle from `lucide-react` in a color (the user did not know the service from them). A package of brand icons (a new dependency for two logos, and the current sets have no Microsoft logos).
+
+## 2026-12-08: Links to documents, not copies (selbstaendig)
+
+- **Context:** The user wants to connect documents (contracts, letters of the tax office) with the items of `selbstaendig`. The documents are in OneDrive and Google Drive. The data folder of the app is in Dropbox.
+- **Decision:** The app keeps only a link: a name, a web address and a note. A client, a platform and a project have a list "Dokumente". A fact of the master data has one link field. The user copies the link in OneDrive or Google Drive ("Teilen", "Link kopieren"). On an Android phone, such a link opens in the app of the service. The address from the address bar of the browser opens only in the browser.
+- **Decision:** A link without "https://" gets it (`documentAddress()`), because the short links (`1drv.ms/…`) are often pasted without it.
+- **Limit:** A link from "Teilen" can be open for each person who knows it. The app cannot see this. The dialog tells the user to check who can open the link.
+- **Rejected:** A copy of the file in the app folder (each file would be in two places, and the copy would be in Dropbox). A path on the computer (a web page cannot open a local file). A file picker of OneDrive in the app (it needs read access to all files of the user, not only to the app folder; planned as a later step, if the user wants it).
+
 ## 2026-12-07: An open form stays over a reload, in the browser history (core, rezepte)
 
 - **Context:** In `rezepte`, a reload lost an open form: what the AI read (the user paid for it), a new recipe that the user started, and the changes of a recipe. On a phone, Android can reload a page in the background.
