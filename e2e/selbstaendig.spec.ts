@@ -15,7 +15,7 @@ if (!app) throw new Error("App selbstaendig is missing.");
 const version = app.version;
 const FILE = "selbstaendig/selbstaendig.json";
 
-type Earlier = { id: string; value: string; validFrom: string | null };
+type Earlier = { id: string; value: string; validFrom: string | null; link: string; note: string };
 type Fact = {
   id: string;
   label: string;
@@ -25,7 +25,14 @@ type Fact = {
   note: string;
   earlier: Earlier[];
 };
-type Group = { id: string; title: string; facts: Fact[] };
+type EarlierState = { id: string; validFrom: string | null; facts: Fact[] };
+type Group = {
+  id: string;
+  title: string;
+  validFrom: string | null;
+  facts: Fact[];
+  earlier: EarlierState[];
+};
 type Contact = {
   id: string;
   name: string;
@@ -65,7 +72,7 @@ const businessFile = (
   clients: Client[] = [],
   platforms: Client[] = [],
   projects: Project[] = [],
-) => dataFileText("selbstaendig", 1, { groups, clients, platforms, projects });
+) => dataFileText("selbstaendig", 2, { groups, clients, platforms, projects });
 
 async function savedFile(page: Page): Promise<SavedFile> {
   await expect(page.getByRole("status")).toHaveText("Gespeichert");
@@ -133,7 +140,7 @@ test.describe("selbstaendig in Chrome and Edge", () => {
     await expect(tax.getByText("seit 23.01.2024")).toBeVisible();
     await expect(page.getByText("1 von 18 Angaben eingetragen")).toBeVisible();
     const saved = await savedFile(page);
-    expect(saved).toMatchObject({ app: "selbstaendig", schemaVersion: 1, savedWith: version });
+    expect(saved).toMatchObject({ app: "selbstaendig", schemaVersion: 2, savedWith: version });
     expect(savedFact(saved, "Umsatzsteuer-ID")).toMatchObject({
       value: "DE123456789",
       validFrom: "2024-01-23",
@@ -163,7 +170,13 @@ test.describe("selbstaendig in Chrome and Edge", () => {
         {
           id: "g1",
           title: "Adresse",
-          facts: [fact("a1", "Wohnadresse", "Alte Gasse 2\n54321 Altstadt")],
+          validFrom: null,
+          earlier: [],
+          facts: [
+            fact("a1", "Wohnadresse", "Alte Gasse 2\n54321 Altstadt", {
+              link: "https://example.com/alter-mietvertrag",
+            }),
+          ],
         },
       ]),
     );
@@ -174,6 +187,8 @@ test.describe("selbstaendig in Chrome and Edge", () => {
     const dialog = page.getByRole("dialog");
     await dialog.getByLabel("Wert", { exact: true }).fill("Neue Straße 7\n12345 Musterstadt");
     await dialog.getByLabel("Alten Wert im Verlauf behalten").check();
+    // The link belongs to the old value. The new value starts without a link.
+    await expect(dialog.getByLabel("Link (optional)")).toHaveValue("");
     await dialog.getByLabel("Gilt seit (optional)").fill("2026-09-01");
     await dialog.getByRole("button", { name: "Speichern" }).click();
 
@@ -186,17 +201,130 @@ test.describe("selbstaendig in Chrome and Edge", () => {
     const earlier = card.getByRole("list", { name: "Frühere Werte: Wohnadresse" });
     await expect(earlier).toContainText("bis 01.09.2026");
     await expect(earlier).toContainText("Alte Gasse 2");
+    // The old value keeps the link to its document. The user adds a note to it later.
+    await expect(
+      earlier.getByRole("link", { name: /^Früherer Wert Alte Gasse 2/ }),
+    ).toHaveAttribute("href", "https://example.com/alter-mietvertrag");
+    await earlier.getByRole("button", { name: /^Früheren Wert Alte Gasse 2/ }).click();
+    const earlierDialog = page.getByRole("dialog", { name: "Früheren Wert bearbeiten" });
+    await earlierDialog.getByLabel("Notiz (optional)").fill("Mietvertrag bis 2026");
+    await earlierDialog.getByRole("button", { name: "Speichern" }).click();
+    await expect(earlier).toContainText("Mietvertrag bis 2026");
     // The open group grew by the new lines and the history. It must not cut them off.
+    // The first region is the content of the card. The second is the history of the group.
     const cut = await card
       .getByRole("region")
+      .first()
       .evaluate((region) => region.scrollHeight - region.clientHeight);
     expect(cut).toBeLessThanOrEqual(0);
     const saved = await savedFile(page);
     expect(savedFact(saved, "Wohnadresse")).toMatchObject({
       value: "Neue Straße 7\n12345 Musterstadt",
       validFrom: "2026-09-01",
-      earlier: [{ value: "Alte Gasse 2\n54321 Altstadt", validFrom: null }],
+      link: "",
+      earlier: [
+        {
+          value: "Alte Gasse 2\n54321 Altstadt",
+          validFrom: null,
+          link: "https://example.com/alter-mietvertrag",
+          note: "Mietvertrag bis 2026",
+        },
+      ],
     });
+    expect(pageErrors).toEqual([]);
+  });
+
+  test("keeps the whole entry as an earlier state after a change of the tax office", async ({
+    page,
+    pageErrors,
+  }) => {
+    const office: Group = {
+      id: "g1",
+      title: "Finanzamt",
+      validFrom: null,
+      earlier: [],
+      facts: [
+        fact("o1", "Name", "Finanzamt Altstadt"),
+        fact("o2", "IBAN", "DE02120300000000202051"),
+      ],
+    };
+    await openWithFolder(page, businessFile([office]));
+
+    await openGroup(page, "Finanzamt");
+    await editGroup(page, "Finanzamt");
+    const card = page.getByRole("group", { name: "Finanzamt" });
+    await card.getByRole("button", { name: "Wechsel bei Finanzamt eintragen" }).click();
+    const dialog = page.getByRole("dialog", { name: "Wechsel eintragen" });
+    await dialog.getByLabel("Neu seit (optional)").fill("2026-10-27");
+    await dialog.getByRole("button", { name: "Wechsel eintragen" }).click();
+    await card.getByRole("button", { name: "Name bearbeiten" }).click();
+    await page.getByLabel("Wert", { exact: true }).fill("Finanzamt Musterstadt");
+    await page.getByRole("button", { name: "Speichern" }).click();
+    await card.getByRole("button", { name: "Fertig" }).click();
+
+    const saved = await savedFile(page);
+    expect(saved.data.groups[0]).toMatchObject({
+      validFrom: "2026-10-27",
+      facts: [
+        { label: "Name", value: "Finanzamt Musterstadt" },
+        { label: "IBAN", value: "" },
+      ],
+      earlier: [{ validFrom: null, facts: office.facts }],
+    });
+
+    // The earlier state is still there after a reload, with all its facts.
+    await page.reload();
+    await openGroup(page, "Finanzamt");
+    const history = card.getByRole("list", { name: "Verlauf" });
+    await expect(history).toContainText("seit 27.10.2026");
+    const earlier = history.getByRole("button", { name: /^bis 27.10.2026/ });
+    await expect(earlier).toContainText("Finanzamt Altstadt");
+    await expect(earlier).toHaveCSS("cursor", "pointer");
+    await earlier.click();
+    await expect(history.getByText("Finanzamt Altstadt")).toBeVisible();
+    await expect(history.getByText("DE02 1203 0000 0000 2020 51")).toBeVisible();
+    // The open group grew by the history. It must not cut it off. The first region is the content
+    // of the card, the second is the history. The group opened a moment ago: wait for its end.
+    await expect
+      .poll(() =>
+        card
+          .getByRole("region")
+          .first()
+          .evaluate((region) => region.scrollHeight - region.clientHeight),
+      )
+      .toBeLessThanOrEqual(0);
+    expect(pageErrors).toEqual([]);
+  });
+
+  test("loads a file of schema version 1 and keeps a backup of it", async ({
+    page,
+    pageErrors,
+  }) => {
+    // In version 1, an earlier value had no link and no note.
+    const v1Earlier = { id: "e1", value: "257/999/11111", validFrom: null };
+    const v1Fact = { ...fact("t1", "Steuernummer", "257/123/45678"), earlier: [v1Earlier] };
+    const v1Data = {
+      groups: [{ id: "g1", title: "Steuer", facts: [v1Fact] }],
+      clients: [{ id: "c1", title: "Muster GmbH", facts: [], contacts: [], documents: [] }],
+      platforms: [],
+      projects: [],
+    };
+    const v1Text = dataFileText("selbstaendig", 1, v1Data);
+    await openWithFolder(page, v1Text);
+
+    await openGroup(page, "Steuer");
+    await expect(page.getByText("257/123/45678")).toBeVisible();
+    const saved = await savedFile(page);
+    expect(saved.schemaVersion).toBe(2);
+    expect(saved.data.groups[0]).toEqual({
+      id: "g1",
+      title: "Steuer",
+      validFrom: null,
+      earlier: [],
+      facts: [{ ...v1Fact, earlier: [{ ...v1Earlier, link: "", note: "" }] }],
+    });
+    expect(saved.data.clients[0]).toEqual({ ...v1Data.clients[0], validFrom: null, earlier: [] });
+    expect(await readDataFile(page, "selbstaendig/selbstaendig.backup-v1.json")).toBe(v1Text);
     expect(pageErrors).toEqual([]);
   });
 
@@ -208,6 +336,8 @@ test.describe("selbstaendig in Chrome and Edge", () => {
         {
           id: "g1",
           title: "Geschäftskonto",
+          validFrom: null,
+          earlier: [],
           facts: [fact("i1", "IBAN", "DE02120300000000202051")],
         },
       ]),
@@ -256,11 +386,21 @@ test.describe("selbstaendig: the clients", () => {
     await openWithFolder(
       page,
       businessFile(
-        [{ id: "g1", title: "Steuer", facts: [fact("t1", "Steuernummer", "257/123/45678")] }],
+        [
+          {
+            id: "g1",
+            title: "Steuer",
+            validFrom: null,
+            earlier: [],
+            facts: [fact("t1", "Steuernummer", "257/123/45678")],
+          },
+        ],
         [
           {
             id: "c1",
             title: "Muster GmbH",
+            validFrom: null,
+            earlier: [],
             facts: [fact("c1a", "Ort", "Köln")],
             contacts: [],
             documents: [],
@@ -335,6 +475,8 @@ test.describe("selbstaendig: the platforms", () => {
           {
             id: "p1",
             title: "Muster Vermittlung",
+            validFrom: null,
+            earlier: [],
             facts: [fact("p1a", "Gebühr", "5 % der Umsätze")],
             contacts: [
               {
@@ -391,6 +533,8 @@ test.describe("selbstaendig: the projects", () => {
           {
             id: "c1",
             title: "Muster GmbH",
+            validFrom: null,
+            earlier: [],
             facts: [fact("c1a", "Ort", "Köln")],
             contacts: [],
             documents: [],
@@ -485,11 +629,21 @@ test.describe("selbstaendig on a phone", () => {
         {
           id: "g1",
           title: "Auftritt im Netz mit einem sehr langen Namen der Gruppe",
+          validFrom: null,
+          earlier: [],
           facts: [
             fact("w1", "Website", "https://example.com/" + "x".repeat(80), {
               link: "https://example.com/",
               note: "y".repeat(90),
-              earlier: [{ id: "e1", value: "z".repeat(90), validFrom: "2024-01-01" }],
+              earlier: [
+                {
+                  id: "e1",
+                  value: "z".repeat(90),
+                  validFrom: "2024-01-01",
+                  link: "https://example.com/" + "a".repeat(80),
+                  note: "n".repeat(90),
+                },
+              ],
             }),
             fact("i1", "IBAN", "DE02120300000000202051"),
           ],

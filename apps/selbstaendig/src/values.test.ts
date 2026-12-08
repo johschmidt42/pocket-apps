@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   copyText,
+  dayError,
+  dayLimits,
   formatDay,
   formatIban,
   isLink,
+  linkError,
   linkText,
   previewText,
   rangeText,
@@ -122,5 +125,58 @@ describe("dates", () => {
     expect(rangeText(null, "2026-09-01")).toBe("bis 01.09.2026");
     expect(rangeText("2024-02-01", null)).toBe("ab 01.02.2024");
     expect(rangeText(null, null)).toBe("");
+  });
+});
+
+describe("linkError", () => {
+  it("accepts an empty field and a web address, also without https://", () => {
+    expect(linkError("")).toBeNull();
+    expect(linkError("  ")).toBeNull();
+    expect(linkError("https://example.com/brief.pdf")).toBeNull();
+    expect(linkError("example.com/brief")).toBeNull();
+  });
+
+  it("tells what to type for a text that is no web address", () => {
+    expect(linkError("im Ordner Finanzamt")).toBe(
+      "Gib eine Web-Adresse ein, zum Beispiel https://example.com, oder lass das Feld leer.",
+    );
+  });
+});
+
+describe("dayLimits", () => {
+  // The first days, the newest first.
+  const DAYS = ["2027-03-01", "2026-10-27", "2023-12-05"];
+
+  it("gives the next older and the next newer day", () => {
+    expect(dayLimits(DAYS, 0)).toEqual({ min: "2026-10-27", max: null });
+    expect(dayLimits(DAYS, 1)).toEqual({ min: "2023-12-05", max: "2027-03-01" });
+    expect(dayLimits(DAYS, 2)).toEqual({ min: null, max: "2026-10-27" });
+  });
+
+  it("skips a day that is not known", () => {
+    const days = [null, null, "2024-01-01", null, "2020-01-01"];
+
+    expect(dayLimits(days, 0)).toEqual({ min: "2024-01-01", max: null });
+    expect(dayLimits(days, 3)).toEqual({ min: "2020-01-01", max: "2024-01-01" });
+    expect(dayLimits(days, 1)).toEqual({ min: "2024-01-01", max: null });
+    expect(dayLimits([null], 0)).toEqual({ min: null, max: null });
+  });
+});
+
+describe("dayError", () => {
+  it("accepts a day between the limits, and a day or a limit that is not known", () => {
+    expect(dayError(null, "2024-01-01", "2025-01-01", "Stand")).toBeNull();
+    expect(dayError("2024-06-01", "2024-01-01", "2025-01-01", "Stand")).toBeNull();
+    expect(dayError("2024-01-01", "2024-01-01", "2024-01-01", "Wert")).toBeNull();
+    expect(dayError("2030-01-01", null, null, "Wert")).toBeNull();
+  });
+
+  it("tells why a day is outside its limits", () => {
+    expect(dayError("2023-12-31", "2024-01-01", null, "Stand")).toBe(
+      "Der Stand davor gilt seit 01.01.2024. Wähle diesen Tag oder einen späteren.",
+    );
+    expect(dayError("2025-01-02", null, "2025-01-01", "Wert")).toBe(
+      "Der nächste Wert gilt seit 01.01.2025. Wähle diesen Tag oder einen früheren.",
+    );
   });
 });

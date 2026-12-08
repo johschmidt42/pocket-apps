@@ -30,9 +30,29 @@ function project(id: string, more: Partial<Project> = {}): Project {
 }
 
 const DATA: Business = {
-  groups: [{ id: "g1", title: "Steuer", facts: [] }],
-  clients: [{ id: "c1", title: "Muster GmbH", facts: [], contacts: [], documents: [] }],
-  platforms: [{ id: "a1", title: "Muster Vermittlung", facts: [], contacts: [], documents: [] }],
+  groups: [{ id: "g1", title: "Steuer", validFrom: null, earlier: [], facts: [] }],
+  clients: [
+    {
+      id: "c1",
+      title: "Muster GmbH",
+      validFrom: null,
+      earlier: [],
+      facts: [],
+      contacts: [],
+      documents: [],
+    },
+  ],
+  platforms: [
+    {
+      id: "a1",
+      title: "Muster Vermittlung",
+      validFrom: null,
+      earlier: [],
+      facts: [],
+      contacts: [],
+      documents: [],
+    },
+  ],
   projects: [
     project("old", { clientId: "c1", start: "2024-02-01", end: "2024-12-31" }),
     project("new", { clientId: "c1", platformId: "a1", start: "2025-01-01" }),

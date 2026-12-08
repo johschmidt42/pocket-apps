@@ -1,4 +1,4 @@
-import type { Business, Fact, Group } from "./schema.ts";
+import type { Business, EarlierValue, Fact, Group } from "./schema.ts";
 import { rangeText } from "./values.ts";
 
 /** A random ID. Works without a secure context, also under file://. */
@@ -10,11 +10,14 @@ export function newId(): string {
 /** The fields of a fact that the user types. */
 export type FactInput = Pick<Fact, "label" | "value" | "validFrom" | "link" | "note">;
 
+/** The fields of an earlier value that the user types. */
+export type EarlierValueInput = Pick<EarlierValue, "value" | "validFrom" | "link" | "note">;
+
 /** A list of groups in the data file: the master data (`groups`), the clients or the platforms. */
 export type ListName = "groups" | "clients" | "platforms";
 
 /** Changes the groups of all lists. A partner keeps its other fields. An ID is in one list only. */
-function changeGroups(data: Business, change: <T extends Group>(group: T) => T): Business {
+export function changeGroups(data: Business, change: <T extends Group>(group: T) => T): Business {
   return {
     ...data,
     groups: data.groups.map(change),
@@ -23,8 +26,13 @@ function changeGroups(data: Business, change: <T extends Group>(group: T) => T):
   };
 }
 
+/** Changes each list of facts: the facts of today of each group, and those of its earlier states. */
 function changeFacts(data: Business, change: (facts: readonly Fact[]) => Fact[]): Business {
-  return changeGroups(data, (group) => ({ ...group, facts: change(group.facts) }));
+  return changeGroups(data, (group) => ({
+    ...group,
+    facts: change(group.facts),
+    earlier: group.earlier.map((state) => ({ ...state, facts: change(state.facts) })),
+  }));
 }
 
 /** True if the fact has a value. */
@@ -36,7 +44,7 @@ export function hasValue(fact: Fact): boolean {
 
 /** Adds an empty group at the end of the list `list`. */
 export function addGroup(data: Business, list: ListName, id: string, title: string): Business {
-  const group = { id, title, facts: [] };
+  const group = { id, title, validFrom: null, facts: [], earlier: [] };
   if (list === "groups") return { ...data, groups: [...data.groups, group] };
   const partner = { ...group, contacts: [], documents: [] };
   return list === "clients"
@@ -65,22 +73,24 @@ export function removeGroup(data: Business, groupId: string): Business {
 
 // Facts
 
-/** Adds a fact at the end of the group `groupId`. */
-export function addFact(data: Business, groupId: string, id: string, input: FactInput): Business {
-  return changeGroups(data, (group) =>
-    group.id === groupId
-      ? { ...group, facts: [...group.facts, { ...input, id, earlier: [] }] }
-      : group,
-  );
+/** Adds a fact at the end of `ownerId`: a group (its facts of today) or an earlier state. */
+export function addFact(data: Business, ownerId: string, id: string, input: FactInput): Business {
+  const add = (owner: { id: string; facts: Fact[] }) =>
+    owner.id === ownerId ? [...owner.facts, { ...input, id, earlier: [] }] : owner.facts;
+  return changeGroups(data, (group) => ({
+    ...group,
+    facts: add(group),
+    earlier: group.earlier.map((state) => ({ ...state, facts: add(state) })),
+  }));
 }
 
 /**
  * Changes the fact `factId`.
  *
  * `keepOldValueAs` is the ID for the old value in the list of earlier values. Give it for a real
- * change, for example a new address after a move: the old value stays visible with its first day.
- * `null` corrects the fact, for example a typing error: the old value goes away. An empty old
- * value never goes into the list.
+ * change, for example a new address after a move: the old value stays visible with its first day,
+ * its link and its note. `null` corrects the fact, for example a typing error: the old value goes
+ * away. An empty old value never goes into the list.
  */
 export function changeFact(
   data: Business,
@@ -91,20 +101,37 @@ export function changeFact(
   return changeFacts(data, (facts) =>
     facts.map((fact) => {
       if (fact.id !== factId) return fact;
-      const keep = keepOldValueAs !== null && hasValue(fact);
-      return {
-        ...fact,
-        ...input,
-        earlier: keep
-          ? [{ id: keepOldValueAs, value: fact.value, validFrom: fact.validFrom }, ...fact.earlier]
-          : fact.earlier,
-      };
+      if (keepOldValueAs === null || !hasValue(fact)) return { ...fact, ...input };
+      const { value, validFrom, link, note } = fact;
+      const old = { id: keepOldValueAs, value, validFrom, link, note };
+      return { ...fact, ...input, earlier: [old, ...fact.earlier] };
     }),
   );
 }
 
 export function removeFact(data: Business, factId: string): Business {
   return changeFacts(data, (facts) => facts.filter((fact) => fact.id !== factId));
+}
+
+/** Changes one earlier value of the fact `factId`, for example to add the link to an old letter. */
+export function changeEarlierValue(
+  data: Business,
+  factId: string,
+  earlierId: string,
+  input: EarlierValueInput,
+): Business {
+  return changeFacts(data, (facts) =>
+    facts.map((fact) =>
+      fact.id === factId
+        ? {
+            ...fact,
+            earlier: fact.earlier.map((earlier) =>
+              earlier.id === earlierId ? { ...earlier, ...input } : earlier,
+            ),
+          }
+        : fact,
+    ),
+  );
 }
 
 /** Removes one earlier value of the fact `factId`. */
@@ -118,20 +145,29 @@ export function removeEarlierValue(data: Business, factId: string, earlierId: st
   );
 }
 
+/** A fact with its earlier values, or a group with its earlier states. */
+type WithEarlier = {
+  validFrom: string | null;
+  earlier: readonly { validFrom: string | null }[];
+};
+
 /**
  * The time of the earlier value `index` of a fact as text, for example "01.02.2024 bis 01.09.2026".
- * An earlier value ends on the first day of the next value. "Früher": no day is known.
+ * An earlier value ends on the first day of the next value. "Früher": no day is known. It also
+ * gives the time of the earlier state `index` of a group.
  */
-export function earlierRangeText(fact: Fact, index: number): string {
-  const until = index === 0 ? fact.validFrom : (fact.earlier[index - 1]?.validFrom ?? null);
-  return rangeText(fact.earlier[index]?.validFrom ?? null, until) || "Früher";
+export function earlierRangeText(owner: WithEarlier, index: number): string {
+  const until = index === 0 ? owner.validFrom : (owner.earlier[index - 1]?.validFrom ?? null);
+  return rangeText(owner.earlier[index]?.validFrom ?? null, until) || "Früher";
 }
 
-/** The fact with the ID `factId`, or `null`. */
+/** The fact with the ID `factId`, or `null`. It can be a fact of an earlier state. */
 export function findFact(data: Business, factId: string): Fact | null {
   for (const group of [...data.groups, ...data.clients, ...data.platforms]) {
-    const fact = group.facts.find((candidate) => candidate.id === factId);
-    if (fact) return fact;
+    for (const facts of [group.facts, ...group.earlier.map((state) => state.facts)]) {
+      const fact = facts.find((candidate) => candidate.id === factId);
+      if (fact) return fact;
+    }
   }
   return null;
 }

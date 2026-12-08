@@ -1,14 +1,25 @@
 import { createDataFileStore, defineDataSchema } from "@pocket-apps/core/data-file";
 import { z } from "zod";
+import { toV2 } from "./migrations/to-v2.ts";
 import { presetGroups } from "./presets.ts";
 import { isLink } from "./values.ts";
 
-/** A value that a fact had before a change, for example the old tax number. */
+/** A web address that shows where a value comes from, or an empty text. */
+const sourceLinkSchema = z.string().refine((text) => text === "" || isLink(text), {
+  message: "A link is empty or starts with http:// or https://.",
+});
+
+/**
+ * A value that a fact had before a change, for example the old tax number. It keeps its own link
+ * and note, for example the old letter of the tax office.
+ */
 const earlierValueSchema = z.object({
   id: z.string().min(1),
   value: z.string().min(1),
   /** The first day of this value. `null`: the day is not known. */
   validFrom: z.iso.date().nullable(),
+  link: sourceLinkSchema,
+  note: z.string(),
 });
 
 /** One fact of the business, for example the VAT ID or the IBAN of the business account. */
@@ -20,21 +31,34 @@ const factSchema = z.object({
   value: z.string(),
   /** The first day of the value of today. `null`: the day is not known. */
   validFrom: z.iso.date().nullable(),
-  /** A web address that shows where the value comes from, or an empty text. */
-  link: z.string().refine((text) => text === "" || isLink(text), {
-    message: "A link is empty or starts with http:// or https://.",
-  }),
+  link: sourceLinkSchema,
   note: z.string(),
   /** The values before the value of today. The newest is first. */
   earlier: z.array(earlierValueSchema),
+});
+
+/**
+ * The facts that a group had before a change of the whole entry, for example the tax office
+ * before a move. An earlier state ends on the first day of the next state.
+ */
+const earlierStateSchema = z.object({
+  id: z.string().min(1),
+  /** The first day of this state. `null`: the day is not known. */
+  validFrom: z.iso.date().nullable(),
+  /** The order of the array is the order on the screen. */
+  facts: z.array(factSchema),
 });
 
 /** A group of facts, for example "Steuer". */
 const groupSchema = z.object({
   id: z.string().min(1),
   title: z.string().min(1),
-  /** The order of the array is the order on the screen. */
+  /** The first day of the facts of today, after a change of the whole entry. `null`: not known. */
+  validFrom: z.iso.date().nullable(),
+  /** The facts of today. The order of the array is the order on the screen. */
   facts: z.array(factSchema),
+  /** The states before the facts of today. The newest is first. */
+  earlier: z.array(earlierStateSchema),
 });
 
 /** A link to a document that lies in another place, for example a contract in OneDrive. */
@@ -106,6 +130,7 @@ const businessSchema = z.object({
 
 export type EarlierValue = z.infer<typeof earlierValueSchema>;
 export type Fact = z.infer<typeof factSchema>;
+export type EarlierState = z.infer<typeof earlierStateSchema>;
 export type Group = z.infer<typeof groupSchema>;
 export type Contact = z.infer<typeof contactSchema>;
 export type DocumentLink = z.infer<typeof documentLinkSchema>;
@@ -117,8 +142,8 @@ export const schema = defineDataSchema<Business>({
   app: "selbstaendig",
   validate: businessSchema,
   initial: () => ({ groups: presetGroups(), clients: [], platforms: [], projects: [] }),
-  // Version 1 has no migrations. Append new ones at the end. Never change old ones.
-  migrations: [],
+  // Append new migrations at the end. Never change old ones.
+  migrations: [toV2],
 });
 
 export const { DataFileProvider, useDataFile } = createDataFileStore(schema, {

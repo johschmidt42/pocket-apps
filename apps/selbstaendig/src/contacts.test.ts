@@ -24,10 +24,36 @@ const ANNA = {
 const DATA: Business = {
   groups: [],
   projects: [],
-  platforms: [{ id: "a1", title: "Muster Vermittlung", facts: [], contacts: [], documents: [] }],
+  platforms: [
+    {
+      id: "a1",
+      title: "Muster Vermittlung",
+      validFrom: null,
+      earlier: [],
+      facts: [],
+      contacts: [],
+      documents: [],
+    },
+  ],
   clients: [
-    { id: "c1", title: "Muster GmbH", facts: [], contacts: [ANNA], documents: [] },
-    { id: "c2", title: "Beispiel AG", facts: [], contacts: [], documents: [] },
+    {
+      id: "c1",
+      title: "Muster GmbH",
+      validFrom: null,
+      earlier: [],
+      facts: [],
+      contacts: [ANNA],
+      documents: [],
+    },
+    {
+      id: "c2",
+      title: "Beispiel AG",
+      validFrom: null,
+      earlier: [],
+      facts: [],
+      contacts: [],
+      documents: [],
+    },
   ],
 };
 

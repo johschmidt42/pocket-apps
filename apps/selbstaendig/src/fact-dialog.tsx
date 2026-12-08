@@ -15,10 +15,9 @@ import { Field } from "@pocket-apps/ui/field";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
-import { FactValue } from "./fact-value.tsx";
-import { earlierRangeText, type FactInput } from "./facts.ts";
+import type { FactInput } from "./facts.ts";
 import type { Fact } from "./schema.ts";
-import { formatDay, toLink } from "./values.ts";
+import { dayError, dayLimits, linkError, toLink } from "./values.ts";
 
 /** What the dialog does. */
 export type FactDialogState =
@@ -30,11 +29,10 @@ export type FactDialogProps = {
   state: FactDialogState;
   /** Today as an ISO day: the first day of a new value after a change. */
   today: string;
-  /** `keepOldValue`: the old value goes into the list of earlier values. */
+  /** `keepOldValue`: the old value goes into the list of earlier values, with its link and note. */
   onSave: (input: FactInput, keepOldValue: boolean) => void;
   /** Removes the fact of the dialog. */
   onRemove: () => void;
-  onRemoveEarlier: (earlierId: string) => void;
   onClose: () => void;
 };
 
@@ -64,13 +62,15 @@ type FactFormProps = Omit<FactDialogProps, "state" | "onClose"> & {
   groupTitle: string | null;
 };
 
-function FactForm({ fact, groupTitle, today, onSave, onRemove, onRemoveEarlier }: FactFormProps) {
+function FactForm({ fact, groupTitle, today, onSave, onRemove }: FactFormProps) {
   const [label, setLabel] = useState(fact?.label ?? "");
   const [value, setValue] = useState(fact?.value ?? "");
   // The day that the user typed. `null`: the user did not change the day field.
   const [typedDay, setTypedDay] = useState<string | null>(null);
-  const [link, setLink] = useState(fact?.link ?? "");
-  const [note, setNote] = useState(fact?.note ?? "");
+  // The link that the user typed. `null`: the user did not change the link field.
+  const [typedLink, setTypedLink] = useState<string | null>(null);
+  // The note that the user typed. `null`: the user did not change the note field.
+  const [typedNote, setTypedNote] = useState<string | null>(null);
   const [keepOldValue, setKeepOldValue] = useState(false);
   // The errors show only after the first try to save.
   const [triedSave, setTriedSave] = useState(false);
@@ -84,17 +84,19 @@ function FactForm({ fact, groupTitle, today, onSave, onRemove, onRemoveEarlier }
   const shownDay = typedDay ?? (keep ? today : (oldDay ?? ""));
   const day = z.iso.date().safeParse(shownDay);
   const validFrom = day.success ? day.data : null;
-  const linkAddress = toLink(link);
+  // The link and the note belong to the value: they go with the old value into the history, and
+  // the new value starts without them.
+  const link = typedLink ?? (keep ? "" : (fact?.link ?? ""));
+  const note = typedNote ?? (keep ? "" : (fact?.note ?? ""));
+  // The first days of the values before the value of the form, the newest first.
+  const olderDays = [
+    ...(keep ? [oldDay] : []),
+    ...(fact?.earlier.map((earlier) => earlier.validFrom) ?? []),
+  ];
   const errors = {
     label: label.trim() === "" ? "Gib eine Bezeichnung ein." : null,
-    validFrom:
-      keep && validFrom !== null && oldDay !== null && validFrom < oldDay
-        ? `Der alte Wert gilt seit ${formatDay(oldDay)}. Wähle diesen Tag oder einen späteren.`
-        : null,
-    link:
-      link.trim() === "" || linkAddress !== null
-        ? null
-        : "Gib eine Web-Adresse ein, zum Beispiel https://example.com, oder lass das Feld leer.",
+    validFrom: dayError(validFrom, dayLimits([validFrom, ...olderDays], 0).min, null, "Wert"),
+    link: linkError(link),
   };
   const visibleError = (error: string | null) => (triedSave ? error : null);
 
@@ -111,7 +113,7 @@ function FactForm({ fact, groupTitle, today, onSave, onRemove, onRemoveEarlier }
             label: label.trim(),
             value: value.trim(),
             validFrom,
-            link: linkAddress ?? "",
+            link: toLink(link) ?? "",
             note: note.trim(),
           },
           keep,
@@ -163,8 +165,8 @@ function FactForm({ fact, groupTitle, today, onSave, onRemove, onRemoveEarlier }
               Alten Wert im Verlauf behalten
             </Label>
             <p className="text-xs text-muted-foreground">
-              Für eine echte Änderung, zum Beispiel nach einem Umzug. Für einen Tippfehler bleibt
-              das Feld leer.
+              Für eine echte Änderung, zum Beispiel nach einem Umzug. Der alte Wert nimmt seinen
+              Link und seine Notiz mit in den Verlauf. Für einen Tippfehler bleibt das Feld leer.
             </p>
           </div>
         </div>
@@ -193,7 +195,7 @@ function FactForm({ fact, groupTitle, today, onSave, onRemove, onRemoveEarlier }
           placeholder="https://… (wo dieser Wert steht)"
           aria-invalid={visibleError(errors.link) !== null}
           onChange={(event) => {
-            setLink(event.target.value);
+            setTypedLink(event.target.value);
           }}
         />
       </Field>
@@ -202,38 +204,10 @@ function FactForm({ fact, groupTitle, today, onSave, onRemove, onRemoveEarlier }
           id="fact-note"
           value={note}
           onChange={(event) => {
-            setNote(event.target.value);
+            setTypedNote(event.target.value);
           }}
         />
       </Field>
-      {fact && fact.earlier.length > 0 && (
-        <div className="flex flex-col gap-2">
-          <h3 className="text-sm font-medium">Verlauf</h3>
-          <ul aria-label="Frühere Werte" className="flex flex-col divide-y rounded-lg border px-3">
-            {fact.earlier.map((earlier, index) => (
-              <li key={earlier.id} className="flex items-start gap-2 py-2">
-                <div className="flex min-w-0 flex-1 flex-col text-sm wrap-anywhere">
-                  <span className="text-xs text-muted-foreground">
-                    {earlierRangeText(fact, index)}
-                  </span>
-                  <FactValue value={earlier.value} />
-                </div>
-                <Button
-                  type="button"
-                  size="icon-sm"
-                  variant="ghost"
-                  aria-label={`Früheren Wert ${earlier.value} löschen`}
-                  onClick={() => {
-                    onRemoveEarlier(earlier.id);
-                  }}
-                >
-                  <Trash2 />
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
       <DialogFooter className="sm:justify-between">
         {fact ? (
           <Button type="button" variant="destructive" onClick={onRemove}>

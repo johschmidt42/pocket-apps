@@ -24,20 +24,40 @@ function project(id: string, title: string, more: Partial<Project> = {}): Projec
 }
 
 const DATA: Business = {
-  groups: [{ id: "g1", title: "Steuer", facts: [] }],
+  groups: [{ id: "g1", title: "Steuer", validFrom: null, earlier: [], facts: [] }],
   clients: [
     {
       id: "c1",
       title: "Muster GmbH",
+      validFrom: null,
+      earlier: [],
       facts: [
         { id: "f1", label: "Ort", value: "Köln", validFrom: null, link: "", note: "", earlier: [] },
       ],
       contacts: [],
       documents: [],
     },
-    { id: "c2", title: "Beispiel AG", facts: [], contacts: [], documents: [] },
+    {
+      id: "c2",
+      title: "Beispiel AG",
+      validFrom: null,
+      earlier: [],
+      facts: [],
+      contacts: [],
+      documents: [],
+    },
   ],
-  platforms: [{ id: "a1", title: "Muster Vermittlung", facts: [], contacts: [], documents: [] }],
+  platforms: [
+    {
+      id: "a1",
+      title: "Muster Vermittlung",
+      validFrom: null,
+      earlier: [],
+      facts: [],
+      contacts: [],
+      documents: [],
+    },
+  ],
   projects: [
     project("old", "ID-Graph", { clientId: "c1", start: "2024-02-01", end: "2024-12-31" }),
     project("new", "Videoplattform", {
@@ -59,8 +79,8 @@ async function open(data: Business = DATA, hash = "") {
   folder.files.set(FILE, {
     text: JSON.stringify({
       app: "selbstaendig",
-      schemaVersion: 1,
-      savedWith: "1.0",
+      schemaVersion: 2,
+      savedWith: "2.0",
       savedAt: "2026-12-07T12:00:00.000Z",
       data,
     }),
