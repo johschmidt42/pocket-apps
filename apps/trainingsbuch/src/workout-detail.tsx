@@ -9,7 +9,8 @@ import { ExerciseSection } from "./exercise-section.tsx";
 import { PlanView } from "./plan-view.tsx";
 import { ProgressChart } from "./progress-chart.tsx";
 import { LOADS_FOR, UNIT_SYSTEMS, type Result } from "./schema.ts";
-import { bestResult, DIVISION_LABELS, formatKg, formatScore } from "./score.ts";
+import { formatLoads } from "./loads.ts";
+import { bestResult, DIVISION_LABELS, formatScore } from "./score.ts";
 import { hasLoadInBothUnits, hasMenWomen, showLine, type TextDisplay } from "./units.ts";
 import { CATEGORY_COLORS, CATEGORY_LABELS, formatLabel, type Workout } from "./workouts.ts";
 
@@ -237,7 +238,7 @@ export function WorkoutDetail({
                   </div>
                   <p className="text-sm text-muted-foreground">
                     {formatDay(result.date)}
-                    {result.loadKg !== null && ` · mit ${formatKg(result.loadKg)}`}
+                    {result.loads.length > 0 && ` · ${formatLoads(result.loads)}`}
                   </p>
                   {result.notes !== "" && (
                     <p className="text-sm whitespace-pre-line">{result.notes}</p>

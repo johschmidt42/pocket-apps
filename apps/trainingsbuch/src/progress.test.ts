@@ -3,7 +3,7 @@ import { progressPoints } from "./progress.ts";
 import type { Result, Score } from "./schema.ts";
 
 function result(id: string, date: string, score: Score): Result {
-  return { id, workoutId: "w", date, division: "rx", score, loadKg: null, notes: "" };
+  return { id, workoutId: "w", date, division: "rx", score, loads: [], notes: "" };
 }
 
 describe("progress points", () => {

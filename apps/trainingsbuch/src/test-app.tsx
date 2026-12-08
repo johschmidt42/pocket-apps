@@ -49,7 +49,7 @@ export function fran(id: string, seconds: number, extra: Partial<Result> = {}): 
     date: "2026-11-01",
     division: "rx",
     score: { kind: "time", seconds },
-    loadKg: null,
+    loads: [],
     notes: "",
     ...extra,
   };
@@ -68,7 +68,7 @@ export async function openApp(data?: TestData, ask?: AskAi) {
     folder.files.set(FILE, {
       text: JSON.stringify({
         app: "trainingsbuch",
-        schemaVersion: 3,
+        schemaVersion: 4,
         savedWith: "1.0",
         savedAt: "2026-11-17T12:00:00.000Z",
         data: { loadsFor: "men", ...data },

@@ -68,10 +68,19 @@ const draftSchema = z.object({
     reps: count.describe("reps, rounds-reps (the extra reps) and capped time-or-reps."),
     kg: z.number().nullable().describe("load only: the heaviest weight in kg."),
   }),
-  loadKg: z
-    .number()
-    .nullable()
-    .describe("The weight that the user moved in kg, if the score is not a weight. Else null."),
+  loads: z
+    .array(
+      z.object({
+        exercise: z
+          .enum(EXERCISE_IDS)
+          .nullable()
+          .describe("An exercise of the workout. null: for the whole workout, e.g. a weight vest."),
+        kg: z.number(),
+      }),
+    )
+    .describe(
+      "The weights that the user moved, one per exercise, if the score is not a weight. Else empty.",
+    ),
   notes: z.string().describe("Details of the result in German, for example sets or scaling."),
 });
 
@@ -133,7 +142,7 @@ export function buildInstructions({ today, units, workouts, focus }: Instruction
   const workoutPart = focus
     ? [
         `The user did this workout. Use workoutId "${focus.id}" and newWorkout null:`,
-        `${focus.name} · ${scoring(focus)}`,
+        `${focus.name} · ${scoring(focus)} · ${focus.exercises.join(", ")}`,
         ...focus.lines,
         ...(focus.notes ?? []),
       ]
@@ -168,6 +177,10 @@ export function buildInstructions({ today, units, workouts, focus }: Instruction
     "  from the input. If the input does not give it, ask the user (Rx for men: 24 or 30 in).",
     '- A pair such as "52.5/35 kg" or "24/20 in" is for men/women: the first value goes into',
     "  kg or boxInches, the second into kgWomen or boxInchesWomen.",
+    "- Give each weight that the user moved with its exercise from the workout, for example",
+    "  thruster 43 kg and pull-up 10 kg. If the workout has only one exercise with a weight, the",
+    "  weight is for this exercise. If it has more than one, ask for which exercise. Use null",
+    "  only for a weight of the whole workout, for example a weight vest.",
     "- Put details of the result into the notes, for example sets, scaling or how it felt.",
     "- Write all text for the user in German: short, friendly, with du.",
     "- When the user corrects a value, give the full draft again.",
@@ -382,8 +395,16 @@ export function checkDraft(draft: AiDraft, { data, focus, today }: DraftContext)
       problem: `${workout.name} has a prescribed load. Ask the user if the result was Rx or Scaled.`,
     };
   }
-  if (draft.loadKg !== null && !isPositive(draft.loadKg)) {
-    return { kind: "problem", problem: "loadKg must be more than 0, or null." };
+  for (const load of draft.loads) {
+    if (!isPositive(load.kg)) {
+      return { kind: "problem", problem: "Each kg in loads must be more than 0." };
+    }
+    if (load.exercise !== null && !workout.exercises.includes(load.exercise)) {
+      return {
+        kind: "problem",
+        problem: `${load.exercise} is not an exercise of ${workout.name}. Use one of these: ${workout.exercises.join(", ")}. Or use null for the whole workout.`,
+      };
+    }
   }
 
   return {
@@ -397,7 +418,7 @@ export function checkDraft(draft: AiDraft, { data, focus, today }: DraftContext)
         date: draft.date,
         division: draft.division,
         score,
-        loadKg: workout.scoreType === "load" ? null : draft.loadKg,
+        loads: workout.scoreType === "load" ? [] : draft.loads,
         notes: draft.notes.trim(),
       },
     },

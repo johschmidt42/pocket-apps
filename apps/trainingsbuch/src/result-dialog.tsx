@@ -14,12 +14,13 @@ import { Label } from "@pocket-apps/ui/components/label";
 import { NativeSelect, NativeSelectOption } from "@pocket-apps/ui/components/native-select";
 import { Textarea } from "@pocket-apps/ui/components/textarea";
 import { useState } from "react";
-import { decimalInput } from "./decimal.ts";
 import { Field } from "@pocket-apps/ui/field";
 import { newId } from "@pocket-apps/core/new-id";
 import { isoDay } from "./dates.ts";
+import { LoadFields } from "./load-fields.tsx";
+import { initialLoadDrafts, readLoads } from "./loads.ts";
 import { DIVISIONS, type Division, type Result } from "./schema.ts";
-import { inputFromScore, parseKg, scoreFromInput, type ScoreInput } from "./score.ts";
+import { inputFromScore, scoreFromInput, type ScoreInput } from "./score.ts";
 import { type Workout } from "./workouts.ts";
 
 /** What the dialog edits. `result` is `null` for a new result. */
@@ -57,18 +58,16 @@ function ResultForm({ draft, onSave }: { draft: ResultDraft; onSave: (result: Re
     result ? result.division : workout.category === "own" ? null : "rx",
   );
   const [input, setInput] = useState<ScoreInput>(inputFromScore(result?.score ?? null));
-  const [load, setLoad] = useState(
-    result && result.loadKg !== null ? decimalInput(result.loadKg) : "",
+  const [loads, setLoads] = useState(() =>
+    initialLoadDrafts(result?.loads ?? [], workout.exercises),
   );
   const [notes, setNotes] = useState(result?.notes ?? "");
   const [showErrors, setShowErrors] = useState(false);
 
   const check = scoreFromInput(workout.scoreType, input);
-  const loadKg = load.trim() === "" ? null : parseKg(load);
+  const loadCheck = readLoads(loads);
   const dateError = /^\d{4}-\d{2}-\d{2}$/.test(date) ? null : "Bitte ein Datum eingeben.";
   const scoreError = check.kind === "error" ? check.message : null;
-  const loadError =
-    load.trim() !== "" && loadKg === null ? "Bitte ein Gewicht in kg eingeben, z. B. 42,5." : null;
   const withTime =
     workout.scoreType === "time" || (workout.scoreType === "time-or-reps" && !input.capped);
   const withReps =
@@ -84,7 +83,7 @@ function ResultForm({ draft, onSave }: { draft: ResultDraft; onSave: (result: Re
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
-        if (check.kind === "error" || dateError !== null || loadError !== null) {
+        if (check.kind === "error" || dateError !== null || loadCheck.kind === "error") {
           setShowErrors(true);
           return;
         }
@@ -94,7 +93,7 @@ function ResultForm({ draft, onSave }: { draft: ResultDraft; onSave: (result: Re
           date,
           division,
           score: check.score,
-          loadKg: workout.scoreType === "load" ? null : loadKg,
+          loads: workout.scoreType === "load" ? [] : loadCheck.loads,
           notes: notes.trim(),
         });
       }}
@@ -234,22 +233,12 @@ function ResultForm({ draft, onSave }: { draft: ResultDraft; onSave: (result: Re
       )}
 
       {workout.scoreType !== "load" && (
-        <Field
-          id="result-load"
-          label="Gewicht in kg (optional)"
-          error={showErrors ? loadError : null}
-        >
-          <Input
-            id="result-load"
-            inputMode="decimal"
-            value={load}
-            placeholder="z. B. 42,5"
-            aria-invalid={showErrors && loadError !== null}
-            onChange={(event) => {
-              setLoad(event.target.value);
-            }}
-          />
-        </Field>
+        <LoadFields
+          exercises={workout.exercises}
+          drafts={loads}
+          showErrors={showErrors}
+          onChange={setLoads}
+        />
       )}
 
       <Field id="result-notes" label="Notizen (optional)">

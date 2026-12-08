@@ -3,7 +3,8 @@ import { Button } from "@pocket-apps/ui/components/button";
 import { Check } from "lucide-react";
 import type { AiEntry } from "./ai-entry.ts";
 import { formatDay } from "./dates.ts";
-import { DIVISION_LABELS, formatKg, formatScore } from "./score.ts";
+import { formatLoads } from "./loads.ts";
+import { DIVISION_LABELS, formatScore } from "./score.ts";
 import { formatLabel, partLine } from "./workouts.ts";
 
 export type AiDraftCardProps = { entry: AiEntry; onSave: () => void };
@@ -47,10 +48,10 @@ export function AiDraftCard({ entry, onSave }: AiDraftCardProps) {
           {formatScore(result.score)}
           {result.division !== null && ` · ${DIVISION_LABELS[result.division]}`}
         </dd>
-        {result.loadKg !== null && (
+        {result.loads.length > 0 && (
           <>
             <dt className="text-muted-foreground">Gewicht</dt>
-            <dd>{formatKg(result.loadKg)}</dd>
+            <dd>{formatLoads(result.loads)}</dd>
           </>
         )}
         {result.notes !== "" && (

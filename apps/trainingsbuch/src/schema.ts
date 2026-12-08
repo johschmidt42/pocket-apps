@@ -3,6 +3,7 @@ import { z } from "zod";
 import { EXERCISE_IDS, UNITS } from "./exercises.ts";
 import { toV2 } from "./migrations/to-v2.ts";
 import { toV3 } from "./migrations/to-v3.ts";
+import { toV4 } from "./migrations/to-v4.ts";
 
 /**
  * How a workout is scored:
@@ -28,6 +29,16 @@ const scoreSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("load"), kg: z.number().positive() }),
 ]);
 
+/** A weight that the user moved in a result, for example 43 kg at the thrusters. */
+const loadSchema = z.object({
+  /**
+   * The exercise of the workout with this weight. `null`: no exercise, for example a weight vest
+   * for the whole workout, or a weight from before schema version 4.
+   */
+  exercise: z.enum(EXERCISE_IDS).nullable(),
+  kg: z.number().positive(),
+});
+
 const resultSchema = z.object({
   id: z.string().min(1),
   /** The ID of a built-in workout (for example "fran") or of an own workout. */
@@ -39,8 +50,8 @@ const resultSchema = z.object({
    */
   division: z.enum(DIVISIONS).nullable(),
   score: scoreSchema,
-  /** The weight that the user moved, if the score is not a weight. */
-  loadKg: z.number().positive().nullable(),
+  /** The weights that the user moved, if the score is not a weight. Can be empty. */
+  loads: z.array(loadSchema),
   notes: z.string(),
 });
 
@@ -93,6 +104,7 @@ export type Division = (typeof DIVISIONS)[number];
 export type UnitSystem = (typeof UNIT_SYSTEMS)[number];
 export type LoadsFor = (typeof LOADS_FOR)[number];
 export type Score = z.infer<typeof scoreSchema>;
+export type Load = z.infer<typeof loadSchema>;
 export type Result = z.infer<typeof resultSchema>;
 export type Part = z.infer<typeof partSchema>;
 export type OwnWorkout = z.infer<typeof ownWorkoutSchema>;
@@ -103,7 +115,7 @@ export const schema = defineDataSchema<Logbook>({
   validate: logbookSchema,
   initial: () => ({ workouts: [], results: [], units: "metric", loadsFor: "men" }),
   // Append new migrations at the end. Never change old ones.
-  migrations: [toV2, toV3],
+  migrations: [toV2, toV3, toV4],
 });
 
 export const { DataFileProvider, useDataFile } = createDataFileStore(schema, {

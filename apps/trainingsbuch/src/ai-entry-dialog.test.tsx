@@ -26,7 +26,7 @@ function franDraft(patch: Partial<AiDraft> = {}): AiDraft {
     date: TODAY,
     division: "rx",
     score: { ...NO_SCORE, seconds: 402 },
-    loadKg: null,
+    loads: [],
     notes: "Pull-ups in 3 Sätzen",
     ...patch,
   };
@@ -159,7 +159,7 @@ describe("Mit KI eintragen", () => {
         },
         division: "scaled",
         score: { ...NO_SCORE, rounds: 7, reps: 12 },
-        loadKg: 6,
+        loads: [{ exercise: "wall-ball", kg: 6 }],
       }),
     };
     const { folder, user } = await openApp(fakeAsk(ok(answer)));
@@ -170,14 +170,16 @@ describe("Mit KI eintragen", () => {
     expect(within(card).getByText("Neues Workout")).toBeInTheDocument();
     expect(within(card).getByText("10 × Wall Ball, 9 kg")).toBeInTheDocument();
     expect(within(card).getByText("7 Runden + 12 Wdh. · Scaled")).toBeInTheDocument();
-    expect(within(card).getByText("6 kg")).toBeInTheDocument();
+    expect(within(card).getByText("Wall Ball 6 kg")).toBeInTheDocument();
 
     await user.click(within(card).getByRole("button", { name: "Workout und Ergebnis speichern" }));
     expect(screen.getByRole("heading", { name: "WOD Mittwoch", level: 2 })).toBeInTheDocument();
     await vi.waitFor(() => {
       const saved = savedData(folder);
       expect(saved.workouts).toMatchObject([{ name: "WOD Mittwoch" }]);
-      expect(saved.results).toMatchObject([{ workoutId: saved.workouts[0]?.id, loadKg: 6 }]);
+      expect(saved.results).toMatchObject([
+        { workoutId: saved.workouts[0]?.id, loads: [{ exercise: "wall-ball", kg: 6 }] },
+      ]);
     });
   });
 

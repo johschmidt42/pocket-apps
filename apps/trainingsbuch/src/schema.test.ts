@@ -8,7 +8,7 @@ const RESULT = {
   date: "2026-11-17",
   division: "rx",
   score: { kind: "time", seconds: 245 },
-  loadKg: null,
+  loads: [],
   notes: "",
 };
 
@@ -34,8 +34,8 @@ const OWN = {
 };
 
 describe("trainingsbuch schema", () => {
-  it("starts at version 3 with an empty logbook", () => {
-    expect(currentVersion(schema)).toBe(3);
+  it("starts at version 4 with an empty logbook", () => {
+    expect(currentVersion(schema)).toBe(4);
     expect(schema.initial()).toEqual({
       workouts: [],
       results: [],
@@ -49,7 +49,16 @@ describe("trainingsbuch schema", () => {
       workouts: [OWN],
       results: [
         RESULT,
-        { ...RESULT, id: "r2", division: "scaled", loadKg: 30, notes: "Band" },
+        {
+          ...RESULT,
+          id: "r2",
+          division: "scaled",
+          loads: [
+            { exercise: "thruster", kg: 30 },
+            { exercise: null, kg: 9 },
+          ],
+          notes: "Band",
+        },
         { ...RESULT, id: "r6", division: null },
         { ...RESULT, id: "r3", score: { kind: "rounds-reps", rounds: 20, reps: 3 } },
         { ...RESULT, id: "r4", score: { kind: "load", kg: 102.5 } },
@@ -69,6 +78,8 @@ describe("trainingsbuch schema", () => {
       { ...RESULT, score: { kind: "points", points: 3 } },
       { ...RESULT, division: "elite" },
       { ...RESULT, date: "17.11.2026" },
+      { ...RESULT, loads: [{ exercise: "thruster", kg: 0 }] },
+      { ...RESULT, loads: [{ exercise: "juggling", kg: 20 }] },
     ];
     for (const result of bad) {
       expect(schema.validate.safeParse({ workouts: [], results: [result] }).success).toBe(false);

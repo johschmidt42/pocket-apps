@@ -35,19 +35,37 @@ describe("Trainingsbuch: results", () => {
     await user.selectOptions(within(dialog).getByLabelText("Rx / Scaled"), "scaled");
     await user.type(within(dialog).getByLabelText("Minuten"), "6");
     await user.type(within(dialog).getByLabelText("Sekunden"), "5");
-    await user.type(within(dialog).getByLabelText("Gewicht in kg (optional)"), "schwer");
+    // Fran has one exercise with a weight: the first row of weights has the thruster.
+    const weights = within(dialog).getByRole("group", { name: "Gewichte (optional)" });
+    expect(within(weights).getByLabelText("Übung 1")).toHaveDisplayValue("Thruster");
+    await user.type(within(weights).getByLabelText("Gewicht in kg 1"), "schwer");
     await user.click(within(dialog).getByRole("button", { name: "Speichern" }));
     expect(within(dialog).getByText(/Bitte ein Gewicht in kg eingeben/)).toBeInTheDocument();
 
-    await user.clear(within(dialog).getByLabelText("Gewicht in kg (optional)"));
-    await user.type(within(dialog).getByLabelText("Gewicht in kg (optional)"), "30");
+    await user.clear(within(weights).getByLabelText("Gewicht in kg 1"));
+    await user.type(within(weights).getByLabelText("Gewicht in kg 1"), "30");
+    // A second weight needs its exercise.
+    await user.click(within(weights).getByRole("button", { name: "Gewicht hinzufügen" }));
+    await user.type(within(weights).getByLabelText("Gewicht in kg 2"), "10");
+    await user.click(within(dialog).getByRole("button", { name: "Speichern" }));
+    expect(within(dialog).getByText("Bitte zu jedem Gewicht eine Übung wählen.")).toBeVisible();
+    const choices = within(weights).getByLabelText("Übung 2");
+    expect(
+      within(choices)
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual(["Übung wählen …", "Thruster", "Pull-up", "Ohne Übung (z. B. Weste)"]);
+    await user.selectOptions(choices, "pull-up");
+    // A third row without a weight does not count.
+    await user.click(within(weights).getByRole("button", { name: "Gewicht hinzufügen" }));
+    expect(within(weights).getByLabelText("Übung 3")).toHaveDisplayValue("Übung wählen …");
     await user.type(within(dialog).getByLabelText("Notizen (optional)"), "Pull-ups mit Band");
     await user.click(within(dialog).getByRole("button", { name: "Speichern" }));
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     const best = screen.getByRole("complementary", { name: "Dein Bestwert" });
     expect(best).toHaveTextContent("6:05Scaled · 17.11.2026 · 1 Versuch");
-    expect(screen.getByText("Di., 17.11.2026 · mit 30 kg")).toBeInTheDocument();
+    expect(screen.getByText("Di., 17.11.2026 · Thruster 30 kg, Pull-up 10 kg")).toBeInTheDocument();
     expect(screen.getByText("Pull-ups mit Band")).toBeInTheDocument();
     await waitForSave();
     expect(savedData(folder).results).toEqual([
@@ -57,7 +75,10 @@ describe("Trainingsbuch: results", () => {
         date: "2026-11-17",
         division: "scaled",
         score: { kind: "time", seconds: 365 },
-        loadKg: 30,
+        loads: [
+          { exercise: "thruster", kg: 30 },
+          { exercise: "pull-up", kg: 10 },
+        ],
         notes: "Pull-ups mit Band",
       },
     ]);
@@ -110,7 +131,11 @@ describe("Trainingsbuch: results", () => {
   it("marks the best result, edits a result and removes it", async () => {
     const { folder, user } = await openApp({
       workouts: [],
-      results: [fran("a", 300), fran("b", 280, { date: "2026-11-10" })],
+      results: [
+        // A weight from before schema version 4 has no exercise.
+        fran("a", 300, { loads: [{ exercise: null, kg: 40 }] }),
+        fran("b", 280, { date: "2026-11-10" }),
+      ],
     });
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
 
@@ -130,11 +155,18 @@ describe("Trainingsbuch: results", () => {
       screen.getByRole("button", { name: "Ergebnis vom So., 01.11.2026 bearbeiten" }),
     );
     const dialog = screen.getByRole("dialog", { name: "Ergebnis bearbeiten" });
+    expect(within(list).getByText("So., 01.11.2026 · mit 40 kg")).toBeInTheDocument();
     expect(within(dialog).getByLabelText("Minuten")).toHaveValue("5");
+    expect(within(dialog).getByLabelText("Gewicht in kg 1")).toHaveValue("40");
+    // The old weight was for the only exercise of Fran with a weight.
+    expect(within(dialog).getByLabelText("Übung 1")).toHaveDisplayValue("Thruster");
+    await user.click(within(dialog).getByRole("button", { name: "Gewicht 1 entfernen" }));
+    expect(within(dialog).queryByLabelText("Gewicht in kg 1")).not.toBeInTheDocument();
     await user.clear(within(dialog).getByLabelText("Minuten"));
     await user.type(within(dialog).getByLabelText("Minuten"), "4");
     await user.click(within(dialog).getByRole("button", { name: "Speichern" }));
     expect(within(list).getByText("4:00")).toBeInTheDocument();
+    expect(within(list).getByText("So., 01.11.2026")).toBeInTheDocument();
 
     const remove = screen.getByRole("button", { name: "Ergebnis vom So., 01.11.2026 löschen" });
     await user.click(remove);
@@ -196,7 +228,7 @@ describe("Trainingsbuch: results", () => {
     await user.click(card("1RM Clean"));
     await user.click(screen.getByRole("button", { name: "Ergebnis eintragen" }));
     dialog = screen.getByRole("dialog", { name: "Ergebnis eintragen" });
-    expect(within(dialog).queryByLabelText("Gewicht in kg (optional)")).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole("group", { name: "Gewichte (optional)" })).toBeNull();
     await user.type(within(dialog).getByLabelText("Gewicht in kg"), "82,5");
     await user.click(within(dialog).getByRole("button", { name: "Speichern" }));
     expect(screen.getAllByText("82,5 kg")).toHaveLength(2);
