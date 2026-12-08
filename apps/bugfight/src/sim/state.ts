@@ -1156,6 +1156,7 @@ export type Fall = {
   x: number;
   y: number;
   radius: number;
+  /** The ticks since its fall started. Negative while it waits: its shadow does not show yet. */
   ticks: number;
   fallTicks: number;
   /** A number from 0 to 1 that differs for each fall: its shape. */

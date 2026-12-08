@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import { CAVEIN, CLOD } from "../content/enemies.ts";
 import {
   caveinPart,
+  patternHint,
   clodImpactRadius,
   clodRadius,
   fallHurts,
@@ -18,7 +19,7 @@ import { hurt } from "./hits.ts";
 import { NO_INPUT } from "./input.ts";
 import { lessonHint } from "./lesson.ts";
 import { roundProgress } from "./round.ts";
-import { createState, type Clod, type Fall, type GameState } from "./state.ts";
+import { createState, PLAYER_HIT_RADIUS, type Clod, type Fall, type GameState } from "./state.ts";
 import { step } from "./step.ts";
 import { runUntil } from "./testing.ts";
 
@@ -33,6 +34,19 @@ function game(): GameState {
 
 const clodsOf = (state: GameState): Clod[] =>
   state.enemies.filter((enemy): enemy is Clod => enemy.kind === "clod");
+
+/** Runs the game until the next pattern starts: the roof cracks over Seven. Returns the new crumbs of the pattern. */
+function nextPattern(state: GameState): Fall[] {
+  for (let tick = 0; tick < 10 * TICKS_PER_SECOND; tick++) {
+    const before = new Set(state.falls);
+    const events = step(state, NO_INPUT);
+    const { x, y } = state.player;
+    if (events.some((event) => event.type === "roof-crack" && event.x === x && event.y === y)) {
+      return state.falls.filter((fall) => !before.has(fall));
+    }
+  }
+  throw new Error("No pattern came.");
+}
 
 /** A crumb that lands now at (0, 0). */
 function landing(): Fall {
@@ -67,7 +81,7 @@ describe("the cave-in", () => {
     const state = game();
     const crumbs = new Set<Fall>();
     const clods = new Set<Clod>();
-    for (let tick = 0; tick < 25 * TICKS_PER_SECOND; tick++) {
+    for (let tick = 0; tick < 30 * TICKS_PER_SECOND; tick++) {
       step(state, NO_INPUT);
       for (const fall of state.falls) if (fall.ticks === 1) crumbs.add(fall);
       for (const clod of clodsOf(state)) clods.add(clod);
@@ -92,6 +106,73 @@ describe("the cave-in", () => {
     expect(clodRadius(big!)).toBeGreaterThan(clodRadius(small!));
     expect(simOf("clod").targetRadius?.(big!)).toBe(clodRadius(big!));
     expect(clodImpactRadius(big!)).toBeGreaterThan(clodImpactRadius(small!));
+  });
+
+  test("patterns come between the random falls: a crack, a ring, a checkerboard; while one comes, nothing else falls", () => {
+    const state = game();
+    // The crack: crumbs on a straight line, one after the other.
+    const crack = nextPattern(state);
+    const late = state.tick - state.round.startTick - CAVEIN.patterns.first * TICKS_PER_SECOND;
+    expect(Math.abs(late)).toBeLessThanOrEqual(1);
+    expect(crack.length).toBeGreaterThan(10);
+    const waits = crack.map((fall) => -fall.ticks);
+    expect(waits).toEqual([...waits].sort((one, two) => one - two));
+    expect(Math.max(...waits)).toBeGreaterThan(0);
+    const [start, second] = crack;
+    const angle = Math.atan2(second!.y - start!.y, second!.x - start!.x);
+    for (const fall of crack.slice(1)) {
+      const along = Math.atan2(fall.y - start!.y, fall.x - start!.x);
+      expect(Math.abs(Math.sin(along - angle))).toBeLessThan(0.01);
+    }
+    expect(patternHint(state)).toBeNull();
+    // While it comes, no other crumb and no big clod comes.
+    const clods = clodsOf(state).length;
+    const quiet = (CAVEIN.patterns.quietSeconds - 0.1) * TICKS_PER_SECOND;
+    for (let tick = 0; tick < quiet; tick++) {
+      const before = new Set(state.falls);
+      step(state, NO_INPUT);
+      // The rubble of a big clod that fell before can come.
+      const fresh = state.falls.filter((fall) => !before.has(fall) && fall.ticks < fall.fallTicks);
+      expect(fresh).toEqual([]);
+    }
+    expect(clodsOf(state).length).toBeLessThanOrEqual(clods);
+
+    // The ring: all at once, around Seven, and he is safe in its middle.
+    const ring = nextPattern(state);
+    expect(lessonHint(state)).toBe("ring");
+    expect(ring.every((fall) => fall.ticks === 0 && fall.fallTicks === ring[0]!.fallTicks)).toBe(
+      true,
+    );
+    const middleX = ring.reduce((sum, fall) => sum + fall.x, 0) / ring.length;
+    const middleY = ring.reduce((sum, fall) => sum + fall.y, 0) / ring.length;
+    for (const fall of ring) {
+      expect(Math.hypot(fall.x - middleX, fall.y - middleY)).toBeCloseTo(
+        CAVEIN.patterns.ring.reach,
+        0,
+      );
+      expect(inShadow(fall, state.player.x, state.player.y, PLAYER_HIT_RADIUS)).toBe(false);
+    }
+
+    // The checkerboard: first one half, then the other; the field of Seven falls second.
+    const checker = nextPattern(state);
+    expect(lessonHint(state)).toBe("checker");
+    const { columns, rows, fallSeconds } = CAVEIN.patterns.checker;
+    expect(checker).toHaveLength(columns * rows);
+    const first = checker.filter((fall) => fall.ticks === 0);
+    const later = checker.filter((fall) => fall.ticks < 0);
+    expect(first).toHaveLength(Math.ceil((columns * rows) / 2));
+    expect(later.every((fall) => fall.ticks === -fallSeconds * TICKS_PER_SECOND)).toBe(true);
+    const nearest = [...checker].sort(
+      (one, two) =>
+        Math.hypot(one.x - state.player.x, one.y - state.player.y) -
+        Math.hypot(two.x - state.player.x, two.y - state.player.y),
+    )[0]!;
+    expect(later).toContain(nearest);
+    // The hint shows only for the first ring and the first checkerboard.
+    runUntil(state, () => patternHint(state) === null, CAVEIN.patterns.hintSeconds + 0.1);
+    nextPattern(state);
+    nextPattern(state);
+    expect(patternHint(state)).toBeNull();
   });
 
   test("a crumb hurts Seven in its circle when it lands, and not before", () => {

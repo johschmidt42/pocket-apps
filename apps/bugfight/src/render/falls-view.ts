@@ -21,9 +21,10 @@ import { context2d } from "./paint-canvas.ts";
 import { LAYER } from "./stage.ts";
 
 /**
- * The cave-in (`sim/cavein.ts`) in the picture: the shadows on the floor, and the crumbs that fall from the roof. The camera looks down: a fall comes from near the camera and lands on the floor, away from it. Thus a crumb is
- * big at the start of its fall and gets smaller until it lands. Its shadow grows and gets sharper under it: the player
- * sees where it lands. The big clods are figures (`models/clod.ts`): this view draws only their shadows.
+ * The cave-in (`sim/cavein.ts`) in the picture: the shadows on the floor, and the crumbs that fall from the roof. The
+ * camera looks down: a fall comes from near the camera and lands on the floor, away from it. Thus a crumb is big at the
+ * start of its fall and gets smaller until it lands. Its shadow shows where it lands, and a ring that closes on the edge
+ * of the shadow shows when. The big clods are figures (`models/clod.ts`): this view draws only their shadows.
  */
 export type FallsView = {
   object: Group;
@@ -94,6 +95,29 @@ function shadowTexture(): CanvasTexture {
   });
 }
 
+/**
+ * The ring of time: a bright ring that closes on the edge of the shadow and touches it when the fall lands. The falls
+ * have different times; the ring shows when each one lands (the user found it hard to tell, 2026-12-08). Its line is
+ * at 54 of its 64 pixels, as the ring of sand of the shadow.
+ */
+function timeRingTexture(): CanvasTexture {
+  return texture(128, 128, (context) => {
+    context.strokeStyle = "rgba(255, 190, 90, 0.35)";
+    context.lineWidth = 9;
+    context.beginPath();
+    context.arc(64, 64, 54, 0, Math.PI * 2);
+    context.stroke();
+    context.strokeStyle = "rgba(255, 226, 160, 0.95)";
+    context.lineWidth = 3.5;
+    context.beginPath();
+    context.arc(64, 64, 54, 0, Math.PI * 2);
+    context.stroke();
+  });
+}
+
+/** The ring of time starts this many times as wide as the shadow. */
+const TIME_RING_START = 2.2;
+
 /** An instanced mesh of quads with a texture, for up to `most` things. */
 function quads(map: CanvasTexture, most: number, geometry: PlaneGeometry) {
   const material = new MeshBasicMaterial({ map, transparent: true, depthWrite: false });
@@ -154,21 +178,40 @@ export function createFallsView(): FallsView {
     map.colorSpace = SRGBColorSpace;
     return map;
   });
-  const textures = [shadowTexture(), sandTexture(), rubbleTexture(), ...crumbTextures];
-  const [shadowMap, sandMap, rubbleMap] = textures;
-  if (shadowMap === undefined || sandMap === undefined || rubbleMap === undefined) {
+  const textures = [
+    shadowTexture(),
+    sandTexture(),
+    rubbleTexture(),
+    timeRingTexture(),
+    ...crumbTextures,
+  ];
+  const [shadowMap, sandMap, rubbleMap, timeRingMap] = textures;
+  if (
+    shadowMap === undefined ||
+    sandMap === undefined ||
+    rubbleMap === undefined ||
+    timeRingMap === undefined
+  ) {
     throw new Error("The textures of the falls are missing.");
   }
   const shadows = quads(shadowMap, MOST.shadows, geometry);
   const rubble = quads(rubbleMap, MOST.shadows, geometry);
+  const timeRings = quads(timeRingMap, MOST.shadows, geometry);
   const crumbs = crumbTextures.map((map) => quads(map, MOST.crumbs, geometry));
   const sand = quads(sandMap, MOST.crumbs * TRAIL, geometry);
   shadows.mesh.position.z = SHADOW_DEPTH;
   rubble.mesh.position.z = SHADOW_DEPTH + 5;
+  timeRings.mesh.position.z = SHADOW_DEPTH + 8;
   sand.mesh.position.z = FALL_DEPTH - 2;
   for (const one of crumbs) one.mesh.position.z = FALL_DEPTH;
-  object.add(shadows.mesh, rubble.mesh, sand.mesh, ...crumbs.map((one) => one.mesh));
-  const all = [shadows, rubble, sand, ...crumbs];
+  object.add(
+    shadows.mesh,
+    rubble.mesh,
+    sand.mesh,
+    timeRings.mesh,
+    ...crumbs.map((one) => one.mesh),
+  );
+  const all = [shadows, rubble, sand, timeRings, ...crumbs];
 
   const matrix = new Matrix4();
   const turn = new Quaternion();
@@ -195,6 +238,16 @@ export function createFallsView(): FallsView {
     matrix.compose(place, turn, size);
     mesh.setMatrixAt(index, matrix);
   };
+  /**
+   * The shadow of a fall: at its full size at once, so the player sees at once where it hurts; and the ring of time,
+   * which closes on its edge from `TIME_RING_START` times its size until the fall lands (`part` 1).
+   */
+  const shadowAndRing = (x: number, y: number, radius: number, part: number) => {
+    const edge = radius * RING;
+    put(shadows.mesh, x, y, 0, edge, edge);
+    const ring = edge * (1 + (TIME_RING_START - 1) * (1 - part));
+    put(timeRings.mesh, x, y, 0, ring, ring);
+  };
   /** Grains of sand that trickle from the roof onto a fall: on the line from it up to the top left. */
   const trail = (x: number, y: number, high: number, look: number) => {
     for (let grain = 0; grain < TRAIL; grain++) {
@@ -210,6 +263,8 @@ export function createFallsView(): FallsView {
     update(state) {
       counts.clear();
       for (const fall of state.falls) {
+        // A crumb of a pattern that waits: it does not show yet.
+        if (fall.ticks < 0) continue;
         if (fall.ticks >= fall.fallTicks) {
           // Rubble: it lies flat, and in its last third it sinks into the floor.
           const age = (fall.ticks - fall.fallTicks) / rubbleTicks;
@@ -219,8 +274,6 @@ export function createFallsView(): FallsView {
           continue;
         }
         const part = fall.ticks / fall.fallTicks;
-        // The shadow grows from a faint spot to its full size.
-        const shadow = 0.55 + 0.45 * part;
         // The fall gets smaller, faster at the end.
         const near = ROOF_SIZE + (1 - ROOF_SIZE) * ease(part);
         // High up, the fall is up and to the left of its shadow (the light falls from the top left), and it comes
@@ -229,20 +282,18 @@ export function createFallsView(): FallsView {
         const fallX = fall.x + LIFT.x * high;
         const fallY = fall.y + LIFT.y * high;
         trail(fallX, fallY, 1, fall.look);
-        const ring = fall.radius * RING * shadow;
-        put(shadows.mesh, fall.x, fall.y, 0, ring, ring);
+        shadowAndRing(fall.x, fall.y, fall.radius, part);
         const kind = crumbs[Math.floor(fall.look * CRUMB_KINDS) % CRUMB_KINDS] ?? crumbs[0];
         const wide = fall.radius * 1.1 * near;
         if (kind !== undefined)
           put(kind.mesh, fallX, fallY, fall.look * Math.PI * 2 + part * 2.5, wide, wide);
       }
-      // The shadows of the big clods: as wide as the place where they hurt (each clod has its own size). Sand trickles
-      // from the roof over them.
+      // The shadows and the rings of time of the big clods: as wide as the place where they hurt (each clod has its own
+      // size). Sand trickles from the roof over them.
       for (const enemy of state.enemies) {
         if (enemy.kind !== "clod" || enemy.state !== "falling") continue;
         const part = Math.min(enemy.stateTicks / enemy.fallTicks, 1);
-        const radius = clodImpactRadius(enemy) * RING * (0.55 + 0.45 * part);
-        put(shadows.mesh, enemy.x, enemy.y, 0, radius, radius);
+        shadowAndRing(enemy.x, enemy.y, clodImpactRadius(enemy), part);
         trail(enemy.x, enemy.y, 1.6 * enemy.size, enemy.look);
       }
       for (const one of all) {

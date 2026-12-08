@@ -1,5 +1,5 @@
 import { showsRainHint } from "./rain.ts";
-import { showsCaveinHint, showsCollapseHint } from "./cavein.ts";
+import { patternHint, showsCaveinHint, showsCollapseHint } from "./cavein.ts";
 import type { LessonStep } from "../content/campaign.ts";
 import type { Wave } from "../content/waves.ts";
 import { refillCharges } from "./specials.ts";
@@ -76,7 +76,14 @@ const SHORTEST_STEP_SECONDS = 1.2;
  * step "visit" has no hint: the player does nothing in it.
  */
 export type LessonHint =
-  Exclude<LessonStep["kind"], "visit"> | "refill" | "gas" | "rain" | "cavein" | "collapse";
+  | Exclude<LessonStep["kind"], "visit">
+  | "refill"
+  | "gas"
+  | "rain"
+  | "cavein"
+  | "collapse"
+  | "ring"
+  | "checker";
 
 /** Starts a lesson with its first step. The game calls it for a new game of a lesson. */
 export function startLesson(state: GameState, steps: LessonStep[]): void {
@@ -113,6 +120,8 @@ export function lessonHint(state: GameState): LessonHint | null {
   if (showsRainHint(state)) return "rain";
   if (showsCaveinHint(state)) return "cavein";
   if (showsCollapseHint(state)) return "collapse";
+  const pattern = patternHint(state);
+  if (pattern !== null) return pattern;
   if (lesson === null) return null;
   const step = lesson.steps[lesson.step];
   if (step === undefined) return null;

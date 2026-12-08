@@ -1,4 +1,11 @@
-import { CAVEIN, CLOD, type CaveinGroup, type FallGap, type Range } from "../content/enemies.ts";
+import {
+  CAVEIN,
+  CLOD,
+  type CaveinGroup,
+  type CaveinPattern,
+  type FallGap,
+  type Range,
+} from "../content/enemies.ts";
 import { setState, ticksOf, type Circle } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
@@ -89,16 +96,31 @@ function within(state: GameState, { min, max }: Range): number {
   return min + (max - min) * random(state);
 }
 
-/** A new crumb at a place, with a fall of a time in `fallSeconds`. */
-function crumbAt(state: GameState, x: number, y: number, radius: number, fallSeconds: Range): Fall {
+/**
+ * A new crumb at a place: it falls for `fallSeconds`. Its shadow shows after `waitSeconds`: the crumbs of a pattern
+ * come one after the other.
+ */
+function fallAt(
+  state: GameState,
+  x: number,
+  y: number,
+  radius: number,
+  fallSeconds: number,
+  waitSeconds = 0,
+): Fall {
   return {
     x,
     y,
     radius,
-    ticks: 0,
-    fallTicks: ticksOf(within(state, fallSeconds)),
+    ticks: -ticksOf(waitSeconds),
+    fallTicks: ticksOf(fallSeconds),
     look: random(state),
   };
+}
+
+/** A new crumb at a place, with a fall of a time in `fallSeconds`. */
+function crumbAt(state: GameState, x: number, y: number, radius: number, fallSeconds: Range): Fall {
+  return fallAt(state, x, y, radius, within(state, fallSeconds));
 }
 
 /** A new crumb at a place on the floor: each one of its own size, and each falls at its own speed. */
@@ -182,11 +204,6 @@ export function showsCollapseHint(state: GameState): boolean {
   return seconds >= 0 && seconds < CAVEIN.collapse.hintSeconds;
 }
 
-/** True while a fall falls: it has not landed yet. */
-export function isInAir(fall: Fall): boolean {
-  return fall.ticks < fall.fallTicks;
-}
-
 /**
  * The falls for one tick: they fall on, a fall that lands now is an event, and a landed one lies as rubble for a time
  * (it does not hurt), then it is gone.
@@ -207,9 +224,122 @@ function moveFalls(state: GameState, events: SimEvent[]): void {
   }
 }
 
+/** True if a place is in the field, away from its edges: a crumb of a pattern falls only there. */
+function inField(x: number, y: number): boolean {
+  return (
+    Math.abs(x) <= FIELD.width / 2 - CAVEIN.edge && Math.abs(y) <= FIELD.height / 2 - CAVEIN.edge
+  );
+}
+
+/** The pattern that comes now, and the ticks since its start; `null` between the patterns and in the collapse. */
+function patternNow(
+  state: GameState,
+): { kind: CaveinPattern; index: number; ticks: number } | null {
+  const { cavein } = state.wave;
+  if (cavein === undefined) return null;
+  const { first, every, quietSeconds, order } = CAVEIN.patterns;
+  const since = state.tick - state.round.startTick - ticksOf(first);
+  if (since < 0) return null;
+  const index = Math.floor(since / ticksOf(every));
+  const kind = order[index];
+  const ticks = since - index * ticksOf(every);
+  const end = first + index * every + quietSeconds;
+  if (kind === undefined || ticks >= ticksOf(quietSeconds)) return null;
+  return end <= cavein.seconds - CAVEIN.collapse.seconds ? { kind, index, ticks } : null;
+}
+
+/** The hint of a ring or of a checkerboard: in the first seconds of its first one. */
+export function patternHint(state: GameState): "ring" | "checker" | null {
+  const pattern = patternNow(state);
+  if (pattern === null || pattern.ticks >= ticksOf(CAVEIN.patterns.hintSeconds)) return null;
+  const { kind, index } = pattern;
+  if (kind === "crack" || CAVEIN.patterns.order.indexOf(kind) !== index) return null;
+  return kind;
+}
+
+/** A crack across the roof: crumbs on a line through a place near Seven, one after the other. */
+function crackFalls(state: GameState): Fall[] {
+  const { spacing, radius, stepSeconds, fallSeconds, aimSpread } = CAVEIN.patterns.crack;
+  const angle = random(state) * Math.PI;
+  const middleX = state.player.x + (random(state) * 2 - 1) * aimSpread;
+  const middleY = state.player.y + (random(state) * 2 - 1) * aimSpread;
+  const reach = Math.hypot(FIELD.width, FIELD.height) / 2 + Math.hypot(middleX, middleY);
+  const falls: Fall[] = [];
+  for (let along = -reach; along <= reach; along += spacing) {
+    const x = middleX + Math.cos(angle) * along;
+    const y = middleY + Math.sin(angle) * along;
+    if (inField(x, y))
+      falls.push(fallAt(state, x, y, radius, fallSeconds, falls.length * stepSeconds));
+  }
+  return falls;
+}
+
+/**
+ * A ring of crumbs around Seven, all at once: they touch each other. The whole ring is in the field: near an edge, its
+ * middle is not at Seven, but he is still in its middle part, where nothing falls.
+ */
+function ringFalls(state: GameState): Fall[] {
+  const { reach, radius, fallSeconds } = CAVEIN.patterns.ring;
+  const limitX = FIELD.width / 2 - CAVEIN.edge - reach;
+  const limitY = FIELD.height / 2 - CAVEIN.edge - reach;
+  const middleX = Math.min(Math.max(state.player.x, -limitX), limitX);
+  const middleY = Math.min(Math.max(state.player.y, -limitY), limitY);
+  const count = Math.floor((2 * Math.PI * reach) / (radius * 1.9));
+  const turn = random(state) * 2 * Math.PI;
+  return Array.from({ length: count }, (_, index) => {
+    const angle = turn + (2 * Math.PI * index) / count;
+    const x = middleX + Math.cos(angle) * reach;
+    const y = middleY + Math.sin(angle) * reach;
+    return fallAt(state, x, y, radius, fallSeconds);
+  });
+}
+
+/**
+ * A checkerboard of crumbs around Seven, in the field: first one half of its fields, then the other half. The middle
+ * field, where Seven is, falls second.
+ */
+function checkerFalls(state: GameState): Fall[] {
+  const { columns, rows, spacing, radius, fallSeconds, secondFallSeconds } =
+    CAVEIN.patterns.checker;
+  const halfX = ((columns - 1) / 2) * spacing;
+  const halfY = ((rows - 1) / 2) * spacing;
+  const limitX = FIELD.width / 2 - CAVEIN.edge - halfX;
+  const limitY = FIELD.height / 2 - CAVEIN.edge - halfY;
+  const middleX = Math.min(Math.max(state.player.x, -limitX), limitX);
+  const middleY = Math.min(Math.max(state.player.y, -limitY), limitY);
+  const middle = (columns - 1) / 2 + (rows - 1) / 2;
+  const falls: Fall[] = [];
+  for (let column = 0; column < columns; column++) {
+    for (let row = 0; row < rows; row++) {
+      const x = middleX - halfX + column * spacing;
+      const y = middleY - halfY + row * spacing;
+      const second = (column + row) % 2 === middle % 2;
+      falls.push(
+        second
+          ? fallAt(state, x, y, radius, secondFallSeconds, fallSeconds)
+          : fallAt(state, x, y, radius, fallSeconds),
+      );
+    }
+  }
+  return falls;
+}
+
+/** The crumbs of a pattern. */
+function patternFalls(state: GameState, kind: CaveinPattern): Fall[] {
+  switch (kind) {
+    case "crack":
+      return crackFalls(state);
+    case "ring":
+      return ringFalls(state);
+    case "checker":
+      return checkerFalls(state);
+  }
+}
+
 /**
  * The cave-in for one tick (`startAttacks` of the kind "clod"): the falls fall on, and after the calm start and before
- * the collapse, new ones come, more and more. In the last seconds, only the rows of the collapse come.
+ * the collapse, new ones come, more and more. Patterns come between them: while one comes, nothing else falls. In the
+ * last seconds, only the rows of the collapse come.
  */
 export function caveinFalls(
   state: GameState,
@@ -223,6 +353,15 @@ export function caveinFalls(
   state.falls.push(...collapseRow(state, group, events));
   // While the tunnel collapses, only its rows come: the player sees the wall and its gaps.
   if (collapseSeconds(state) >= 0) return;
+  const pattern = patternNow(state);
+  if (pattern !== null) {
+    if (pattern.ticks === 0) {
+      state.falls.push(...patternFalls(state, pattern.kind));
+      // The roof cracks over Seven: a pattern comes.
+      events.push({ type: "roof-crack", x: state.player.x, y: state.player.y });
+    }
+    return;
+  }
   if (random(state) < fallChance(state, group, CAVEIN.crumb.every))
     state.falls.push(newCrumb(state));
   // The last big clod lands before the end: the level ends on time.

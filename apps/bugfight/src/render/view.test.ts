@@ -1373,7 +1373,7 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
-  it("draws the cave-in: shadows, the painted crumbs that fall onto them with sand behind them, and rubble", () => {
+  it("draws the cave-in: shadows with rings of time, the painted crumbs that fall onto them with sand behind them, and rubble", () => {
     const { view, scene } = createView();
     const state = createState(1, { cavein: { seconds: 38 } });
     state.player.immortal = true;
@@ -1385,7 +1385,8 @@ describe("the picture of the game", () => {
       fallTicks: 60,
       look: 0.4,
     });
-    state.falls = [fall(10), fall(50), fall(60)];
+    // The last crumb waits: it does not show yet.
+    state.falls = [fall(10), fall(50), fall(60), fall(-20)];
     state.enemies = [
       {
         kind: "clod",
@@ -1405,12 +1406,17 @@ describe("the picture of the game", () => {
       },
     ];
     show(view, state, 1 / 60);
-    const [shadows, rubble, sand, ...crumbKinds] = scene.getObjectByName("falls")!
+    const [shadows, rubble, sand, timeRings, ...crumbKinds] = scene.getObjectByName("falls")!
       .children as InstancedMesh[];
-    // Two crumbs and the big clod in the air have shadows and trails of sand; the landed crumb is rubble.
+    // Two crumbs and the big clod in the air have shadows, rings of time and trails of sand; the landed crumb is rubble.
     expect(shadows!.count).toBe(3);
+    expect(timeRings!.count).toBe(3);
     expect(sand!.count).toBe(3 * 5);
     expect(rubble!.count).toBe(1);
+    // The ring of time closes on the shadow: early in the fall it is wider than late in the fall.
+    const width = (mesh: InstancedMesh, index: number) => mesh.instanceMatrix.array[index * 16]!;
+    expect(width(timeRings!, 0)).toBeGreaterThan(width(timeRings!, 1));
+    expect(width(timeRings!, 1)).toBeGreaterThan(width(shadows!, 1));
     // The crumbs show one of three painted kinds, by their look.
     expect(crumbKinds).toHaveLength(3);
     const crumbs = crumbKinds[1]!;

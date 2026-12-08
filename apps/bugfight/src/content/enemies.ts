@@ -408,6 +408,9 @@ export type FallGap = { start: number; end: number };
 /** A range: each fall gets its own number in it, so that no two are the same. */
 export type Range = { min: number; max: number };
 
+/** A pattern of falls of a cave-in: a crack across the field, a ring around Seven, or a checkerboard. */
+export type CaveinPattern = "crack" | "ring" | "checker";
+
 /**
  * The cave-in ("Einsturz"): the hazard level of the tunnels of chapter 1. No enemy comes. The roof of the tunnel caves
  * in: clods of earth fall from the roof to the floor, toward the floor and away from the camera. First a shadow grows
@@ -462,6 +465,38 @@ export const CAVEIN = {
   },
   /** A landed crumb lies on the floor as rubble for this time. It does not hurt. */
   rubbleSeconds: 1.8,
+  /**
+   * The patterns (the user found the level boring with only random falls, 2026-12-08): from `first` on, one each
+   * `every`, in the order of `order`, until the collapse. For `quietSeconds` from its start, nothing else falls and no
+   * big clod comes: the player sees the pattern clearly. Chaos and patterns take turns.
+   */
+  patterns: {
+    first: 8,
+    every: 4.5,
+    quietSeconds: 2.8,
+    order: ["crack", "ring", "checker", "crack", "checker"] satisfies CaveinPattern[],
+    /** The hint of a ring and of a checkerboard shows this long, the first time. */
+    hintSeconds: 2.4,
+    /**
+     * A crack runs across the roof: crumbs fall on a straight line through a place near Seven, one after the other,
+     * from one end to the other. Its angle is random.
+     */
+    crack: { spacing: 70, radius: 46, stepSeconds: 0.05, fallSeconds: 1, aimSpread: 80 },
+    /** A ring of crumbs falls around Seven, all at once: in its middle he is safe. */
+    ring: { reach: 190, radius: 55, fallSeconds: 1.2 },
+    /**
+     * A checkerboard of crumbs around Seven: first the one half of its fields falls, then, when it lies as rubble, the
+     * other half. The field of Seven falls second: he must fly onto the fresh rubble.
+     */
+    checker: {
+      columns: 5,
+      rows: 3,
+      spacing: 120,
+      radius: 64,
+      fallSeconds: 1.1,
+      secondFallSeconds: 1,
+    },
+  },
 };
 
 /**

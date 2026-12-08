@@ -835,6 +835,8 @@ const ENGLISH = {
     rain: "Dodge the drops, burst the big ones",
     cavein: "Get out of the shadows, shoot the big clods",
     collapse: "The tunnel collapses: fly down!",
+    ring: "Stay in the middle!",
+    checker: "Fly onto the fresh rubble!",
     catch: "Catch the bubble: a sugar rush!",
   } satisfies Record<LessonHint, string>,
   lessonKeys: {
@@ -850,6 +852,8 @@ const ENGLISH = {
     rain: "Big drops give pollen",
     cavein: "Big clods give pollen",
     collapse: "Or slip through a gap",
+    ring: "The ring closes around you",
+    checker: "The other half falls next",
   } satisfies Record<LessonHint, string>,
   /** The lines under the jar of pollen after a won level (the bonus and the pollen of Seven), for a screen reader. */
   pollenSummary: "Your pollen",
@@ -1679,6 +1683,8 @@ const GERMAN: Texts = {
     rain: "Weich den Tropfen aus, schieß die großen ab",
     cavein: "Raus aus den Schatten, schieß die großen Brocken ab",
     collapse: "Der Gang bricht ein: flieg nach unten!",
+    ring: "Bleib in der Mitte!",
+    checker: "Flieg auf den frischen Schutt!",
   },
   lessonKeys: {
     fly: "Maus oder WASD",
@@ -1693,6 +1699,8 @@ const GERMAN: Texts = {
     rain: "Große Tropfen geben Pollen",
     cavein: "Große Brocken geben Pollen",
     collapse: "Oder schlüpf durch eine Lücke",
+    ring: "Der Ring schließt sich um dich",
+    checker: "Die andere Hälfte fällt gleich",
   },
   pollenJar: (pollen, dropped) => `Pollen gesammelt: ${String(pollen)} von ${String(dropped)}`,
   levels: "Level",
