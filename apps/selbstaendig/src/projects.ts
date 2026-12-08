@@ -37,11 +37,14 @@ export function projectsOf(data: Business, partnerId: string): Project[] {
 }
 
 /** The kind of an item that has its own page. */
-export type EntryKind = "clients" | "platforms" | "projects";
+export type EntryKind = "clients" | "platforms" | "projects" | "applications";
 
-/** The kind of the item with the ID `id`: a client, a platform or a project. `null`: no such item. */
+/**
+ * The kind of the item with the ID `id`: a client, a platform, a project or an application.
+ * `null`: no such item.
+ */
 export function entryKind(data: Business, id: string): EntryKind | null {
-  const kinds = ["clients", "platforms", "projects"] satisfies EntryKind[];
+  const kinds = ["clients", "platforms", "projects", "applications"] satisfies EntryKind[];
   return kinds.find((kind) => data[kind].some((entry) => entry.id === id)) ?? null;
 }
 

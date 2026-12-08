@@ -31,6 +31,9 @@ function contentText(facts: number, contacts: number, one: string, many: string)
 /** The name of the tab of the projects and of its heading. The projects are no list of facts. */
 export const PROJECTS_HEADING = "Projekte";
 
+/** The name of the tab of the applications and of its heading. */
+export const APPLICATIONS_HEADING = "Bewerbungen";
+
 export const LIST_TEXTS: Record<ListName, ListTexts> = {
   groups: {
     heading: "Stammdaten",

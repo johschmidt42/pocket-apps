@@ -23,15 +23,17 @@ export type ContactDialogState =
 
 export type ContactDialogProps = {
   state: ContactDialogState;
-  /** The name of the client or the platform of the contact. */
-  partnerTitle: string;
+  /** Whose contact it is, for example "Eine Person bei „Muster GmbH“." */
+  description: string;
+  /** True for a client or a platform: the user can mark the person as a reference. */
+  withReference: boolean;
   onSave: (input: ContactInput) => void;
   /** Removes the contact of the dialog. */
   onRemove: () => void;
   onClose: () => void;
 };
 
-/** Adds a contact to a client, or changes or removes a contact. */
+/** Adds a contact to a client, a platform or an application, or changes or removes a contact. */
 export function ContactDialog({ state, onClose, ...props }: ContactDialogProps) {
   return (
     // The dialog has no trigger. Thus it calls onOpenChange only to close.
@@ -54,7 +56,7 @@ type ContactFormProps = Omit<ContactDialogProps, "state" | "onClose"> & {
   contact: Contact | null;
 };
 
-function ContactForm({ contact, partnerTitle, onSave, onRemove }: ContactFormProps) {
+function ContactForm({ contact, description, withReference, onSave, onRemove }: ContactFormProps) {
   const [name, setName] = useState(contact?.name ?? "");
   const [role, setRole] = useState(contact?.role ?? "");
   const [email, setEmail] = useState(contact?.email ?? "");
@@ -94,7 +96,7 @@ function ContactForm({ contact, partnerTitle, onSave, onRemove }: ContactFormPro
       <DialogHeader>
         <DialogTitle>{contact ? "Kontakt bearbeiten" : "Neuer Kontakt"}</DialogTitle>
         <DialogDescription>
-          Eine Person bei „{partnerTitle}“. Alle Felder außer dem Namen können leer bleiben.
+          {description} Alle Felder außer dem Namen können leer bleiben.
         </DialogDescription>
       </DialogHeader>
       <Field id="contact-name" label="Name" error={visibleError(errors.name)}>
@@ -152,24 +154,26 @@ function ContactForm({ contact, partnerTitle, onSave, onRemove }: ContactFormPro
           }}
         />
       </Field>
-      <div className="flex items-start gap-2 rounded-lg bg-muted/60 p-3">
-        <Checkbox
-          id="contact-reference"
-          className="mt-0.5 pointer-coarse:size-5"
-          checked={reference}
-          onCheckedChange={(checked) => {
-            setReference(checked === true);
-          }}
-        />
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="contact-reference" className="cursor-pointer">
-            Referenz
-          </Label>
-          <p className="text-xs text-muted-foreground">
-            Die Person ist einverstanden, dass du sie als Referenz für deine Arbeit nennst.
-          </p>
+      {withReference && (
+        <div className="flex items-start gap-2 rounded-lg bg-muted/60 p-3">
+          <Checkbox
+            id="contact-reference"
+            className="mt-0.5 pointer-coarse:size-5"
+            checked={reference}
+            onCheckedChange={(checked) => {
+              setReference(checked === true);
+            }}
+          />
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="contact-reference" className="cursor-pointer">
+              Referenz
+            </Label>
+            <p className="text-xs text-muted-foreground">
+              Die Person ist einverstanden, dass du sie als Referenz für deine Arbeit nennst.
+            </p>
+          </div>
         </div>
-      </div>
+      )}
       <DialogFooter className="sm:justify-between">
         {contact ? (
           <Button type="button" variant="destructive" onClick={onRemove}>

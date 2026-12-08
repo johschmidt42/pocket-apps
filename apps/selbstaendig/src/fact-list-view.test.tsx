@@ -17,6 +17,7 @@ const DATA: Business = {
   clients: [],
   platforms: [],
   projects: [],
+  applications: [],
   groups: [
     {
       id: "tax",
@@ -77,8 +78,8 @@ const DATA: Business = {
 function fileText(data: Business): string {
   return JSON.stringify({
     app: "selbstaendig",
-    schemaVersion: 3,
-    savedWith: "3.0",
+    schemaVersion: 4,
+    savedWith: "4.0",
     savedAt: "2026-12-07T12:00:00.000Z",
     data,
   });
@@ -880,6 +881,7 @@ describe("FactListView", () => {
       clients: [],
       platforms: [],
       projects: [],
+      applications: [],
       groups: [
         {
           id: "g",
@@ -912,6 +914,7 @@ describe("FactListView", () => {
         groups: DATA.groups,
         platforms: [],
         projects: [],
+        applications: [],
         clients: [
           {
             id: "c1",
@@ -993,6 +996,7 @@ describe("FactListView", () => {
         groups: [],
         platforms: [],
         projects: [],
+        applications: [],
         clients: [
           {
             id: "c1",
@@ -1097,6 +1101,7 @@ describe("FactListView", () => {
         groups: DATA.groups,
         platforms: [],
         projects: [],
+        applications: [],
         clients: [
           {
             id: "c1",

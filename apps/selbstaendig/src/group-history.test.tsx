@@ -49,7 +49,13 @@ const EMPTY: Group = {
   earlier: [],
 };
 
-const DATA: Business = { groups: [OFFICE, BANK, EMPTY], clients: [], platforms: [], projects: [] };
+const DATA: Business = {
+  groups: [OFFICE, BANK, EMPTY],
+  clients: [],
+  platforms: [],
+  projects: [],
+  applications: [],
+};
 
 const HEADINGS = { groups: "Stammdaten", clients: "Kunden", platforms: "Plattformen" };
 
@@ -58,8 +64,8 @@ async function open(data: Business, edit?: "edit", list: ListName = "groups") {
   const folder = createMemoryFolder();
   const text = JSON.stringify({
     app: "selbstaendig",
-    schemaVersion: 3,
-    savedWith: "3.0",
+    schemaVersion: 4,
+    savedWith: "4.0",
     savedAt: "2026-12-08T12:00:00.000Z",
     data,
   });

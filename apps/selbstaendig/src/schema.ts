@@ -2,6 +2,7 @@ import { createDataFileStore, defineDataSchema } from "@pocket-apps/core/data-fi
 import { z } from "zod";
 import { toV2 } from "./migrations/to-v2.ts";
 import { toV3 } from "./migrations/to-v3.ts";
+import { toV4 } from "./migrations/to-v4.ts";
 import { presetGroups } from "./presets.ts";
 import { isLink } from "./values.ts";
 
@@ -69,7 +70,7 @@ const groupSchema = z.object({
   earlier: z.array(earlierStateSchema),
 });
 
-/** A person at a partner, for example the contact for a project. */
+/** A person at a partner or in an application, for example the contact for a project. */
 const contactSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
@@ -115,6 +116,54 @@ const projectSchema = z.object({
   documents: z.array(documentLinkSchema),
 });
 
+/**
+ * What can happen in an application. The newest step of an application is its status. The order
+ * is the order of the select box.
+ */
+export const STEP_KINDS = [
+  "applied",
+  "contacted",
+  "replied",
+  "followedUp",
+  "presented",
+  "interview",
+  "accepted",
+  "rejected",
+  "withdrawn",
+  "ghosted",
+] as const;
+
+/** One step of an application, for example "the platform showed the profile to the client". */
+const applicationStepSchema = z.object({
+  id: z.string().min(1),
+  kind: z.enum(STEP_KINDS),
+  /** The day of the step. A talk that the partners planned can be in the future. */
+  day: z.iso.date(),
+  note: z.string(),
+  /** The links to the documents that the other side got with this step, for example the CV. */
+  documents: z.array(documentLinkSchema),
+});
+
+/**
+ * An application for a project: the user applied, or a platform or a client asked the user. It
+ * has at least one step.
+ */
+const applicationSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().min(1),
+  /** The company that has the project, or an empty text: a platform does not always name it. */
+  company: z.string(),
+  /** The ID of the platform between the user and the company. `null`: direct, or not picked. */
+  platformId: z.string().nullable(),
+  /** The rate that the user named, as free text, for example "95 € pro Stunde". */
+  rate: z.string(),
+  note: z.string(),
+  /** The steps in the order in which the user added them. The screen sorts them by their day. */
+  steps: z.array(applicationStepSchema).min(1),
+  /** The persons of this application. The order of the array is the order on the screen. */
+  contacts: z.array(contactSchema),
+});
+
 const businessSchema = z.object({
   /** The master data. The order of the array is the order on the screen. */
   groups: z.array(groupSchema),
@@ -124,6 +173,8 @@ const businessSchema = z.object({
   platforms: z.array(partnerSchema),
   /** The projects, in the order in which the user added them. The screen shows the newest first. */
   projects: z.array(projectSchema),
+  /** The applications, in the order in which the user added them. The screen sorts them. */
+  applications: z.array(applicationSchema),
 });
 
 export type EarlierValue = z.infer<typeof earlierValueSchema>;
@@ -134,14 +185,23 @@ export type Contact = z.infer<typeof contactSchema>;
 export type DocumentLink = z.infer<typeof documentLinkSchema>;
 export type Partner = z.infer<typeof partnerSchema>;
 export type Project = z.infer<typeof projectSchema>;
+export type StepKind = (typeof STEP_KINDS)[number];
+export type ApplicationStep = z.infer<typeof applicationStepSchema>;
+export type Application = z.infer<typeof applicationSchema>;
 export type Business = z.infer<typeof businessSchema>;
 
 export const schema = defineDataSchema<Business>({
   app: "selbstaendig",
   validate: businessSchema,
-  initial: () => ({ groups: presetGroups(), clients: [], platforms: [], projects: [] }),
+  initial: () => ({
+    groups: presetGroups(),
+    clients: [],
+    platforms: [],
+    projects: [],
+    applications: [],
+  }),
   // Append new migrations at the end. Never change old ones.
-  migrations: [toV2, toV3],
+  migrations: [toV2, toV3, toV4],
 });
 
 export const { DataFileProvider, useDataFile } = createDataFileStore(schema, {

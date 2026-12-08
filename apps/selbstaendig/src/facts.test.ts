@@ -53,6 +53,7 @@ const DATA: Business = {
     },
   ],
   projects: [],
+  applications: [],
   platforms: [
     {
       id: "agency",

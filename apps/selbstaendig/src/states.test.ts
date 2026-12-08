@@ -51,6 +51,7 @@ const DATA: Business = {
   ],
   platforms: [],
   projects: [],
+  applications: [],
 };
 
 /** Gives "n1", "n2" and so on. */

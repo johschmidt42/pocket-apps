@@ -3,7 +3,7 @@ import { Plus } from "lucide-react";
 import { useId, useState } from "react";
 import { ContactDialog, type ContactDialogState } from "./contact-dialog.tsx";
 import { ContactRow } from "./contact-row.tsx";
-import { addContact, changeContact, findPartner, removeContact } from "./contacts.ts";
+import { addContact, changeContact, findContactOwner, removeContact } from "./contacts.ts";
 import { newId } from "./facts.ts";
 import { useDataFile } from "./schema.ts";
 
@@ -11,22 +11,24 @@ import { useDataFile } from "./schema.ts";
 type ContactTarget = { kind: "closed" } | { kind: "new" } | { kind: "edit"; contactId: string };
 
 type ContactListProps = {
-  /** The ID of a client or of a platform. */
-  partnerId: string;
-  /** True while the user changes the partner. Then the list shows the buttons to change it. */
+  /** The ID of a client, of a platform or of an application. */
+  ownerId: string;
+  /** True while the user changes the owner. Then the list shows the buttons to change it. */
   editing: boolean;
+  /** True for the persons of an application: they have no mark "Referenz". */
+  ofApplication?: boolean;
 };
 
 /**
- * The persons at one client or platform and the dialog that changes them. It shows nothing for an
- * ID that is not a partner. Use it only inside `DataFileProvider`.
+ * The persons at one client or platform, or of one application, and the dialog that changes them.
+ * It shows nothing for an ID that no such item has. Use it only inside `DataFileProvider`.
  */
-export function ContactList({ partnerId, editing }: ContactListProps) {
+export function ContactList({ ownerId, editing, ofApplication = false }: ContactListProps) {
   const { data, update } = useDataFile();
   const [target, setTarget] = useState<ContactTarget>({ kind: "closed" });
   const headingId = useId();
 
-  const partner = findPartner(data, partnerId);
+  const partner = findContactOwner(data, ownerId);
   if (!partner) return null;
 
   const edited =
@@ -67,7 +69,9 @@ export function ContactList({ partnerId, editing }: ContactListProps) {
       </div>
       {partner.contacts.length === 0 ? (
         <p className="text-muted-foreground">
-          Noch keine Kontakte, zum Beispiel ein Ansprechpartner oder eine Referenz.
+          {ofApplication
+            ? "Noch keine Kontakte, zum Beispiel die Person beim Vermittler."
+            : "Noch keine Kontakte, zum Beispiel ein Ansprechpartner oder eine Referenz."}
         </p>
       ) : (
         <ul aria-labelledby={headingId} className="flex flex-col">
@@ -85,13 +89,18 @@ export function ContactList({ partnerId, editing }: ContactListProps) {
       )}
       <ContactDialog
         state={dialog}
-        partnerTitle={partner.title}
+        description={
+          ofApplication
+            ? `Eine Person der Bewerbung „${partner.title}“.`
+            : `Eine Person bei „${partner.title}“.`
+        }
+        withReference={!ofApplication}
         onSave={(input) => {
           if (target.kind === "edit") {
             const { contactId } = target;
             update((business) => changeContact(business, contactId, input));
           } else {
-            update((business) => addContact(business, partnerId, newId(), input));
+            update((business) => addContact(business, ownerId, newId(), input));
           }
           closeDialog();
         }}

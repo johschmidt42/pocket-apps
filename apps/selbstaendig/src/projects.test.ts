@@ -53,6 +53,7 @@ const DATA: Business = {
       documents: [],
     },
   ],
+  applications: [],
   projects: [
     project("old", { clientId: "c1", start: "2024-02-01", end: "2024-12-31" }),
     project("new", { clientId: "c1", platformId: "a1", start: "2025-01-01" }),
@@ -123,6 +124,24 @@ describe("projects", () => {
 
     expect(removeGroup(DATA, "a1").projects[1]).toMatchObject({ clientId: "c1", platformId: null });
     expect(removeGroup(DATA, "g1").projects).toEqual(DATA.projects);
+  });
+
+  it("finds an application by the ID, and removes its link to a platform that goes away", () => {
+    const application = {
+      id: "b1",
+      title: "Data Engineer",
+      company: "",
+      platformId: "a1",
+      rate: "",
+      note: "",
+      steps: [{ id: "s1", kind: "applied" as const, day: "2026-12-01", note: "", documents: [] }],
+      contacts: [],
+    };
+    const data = { ...DATA, applications: [application] };
+
+    expect(entryKind(data, "b1")).toBe("applications");
+    expect(removeGroup(data, "a1").applications[0]?.platformId).toBeNull();
+    expect(removeGroup(data, "c1").applications[0]?.platformId).toBe("a1");
   });
 });
 

@@ -37,6 +37,7 @@ const DATA: Business = {
       documents: [],
     },
   ],
+  applications: [],
   projects: [
     {
       id: "p1",
@@ -163,6 +164,34 @@ describe("documents of a fact", () => {
     const removed = removeDocument(removeDocument(WITH_FACTS, "d7"), "d6");
     expect(documentsOf(removed, "f1")).toEqual([]);
     expect(documentsOf(removed, "e1")).toEqual([]);
+  });
+});
+
+describe("documents of a step of an application", () => {
+  const data: Business = {
+    ...DATA,
+    applications: [
+      {
+        id: "b1",
+        title: "Data Engineer",
+        company: "",
+        platformId: "a1",
+        rate: "",
+        note: "",
+        steps: [{ id: "s1", kind: "applied", day: "2026-12-01", note: "", documents: [] }],
+        contacts: [],
+      },
+    ],
+  };
+
+  it("adds, changes and removes a document of a step", () => {
+    const added = addDocument(data, "s1", "d5", INPUT);
+    expect(documentsOf(added, "s1")).toEqual([{ ...INPUT, id: "d5" }]);
+    expect(schema.validate.safeParse(added).success).toBe(true);
+
+    const changed = changeDocument(added, "d5", { ...INPUT, title: "Lebenslauf" });
+    expect(documentsOf(changed, "s1")?.[0]?.title).toBe("Lebenslauf");
+    expect(documentsOf(removeDocument(changed, "d5"), "s1")).toEqual([]);
   });
 });
 

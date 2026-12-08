@@ -62,11 +62,28 @@ type Project = {
   tech: string;
   documents: DocumentLink[];
 };
+type Step = { id: string; kind: string; day: string; note: string; documents: DocumentLink[] };
+type Application = {
+  id: string;
+  title: string;
+  company: string;
+  platformId: string | null;
+  rate: string;
+  note: string;
+  steps: Step[];
+  contacts: Contact[];
+};
 type SavedFile = {
   app: string;
   schemaVersion: number;
   savedWith: string;
-  data: { groups: Group[]; clients: Client[]; platforms: Client[]; projects: Project[] };
+  data: {
+    groups: Group[];
+    clients: Client[];
+    platforms: Client[];
+    projects: Project[];
+    applications: Application[];
+  };
 };
 
 function fact(id: string, label: string, value: string, more: Partial<Fact> = {}): Fact {
@@ -78,7 +95,8 @@ const businessFile = (
   clients: Client[] = [],
   platforms: Client[] = [],
   projects: Project[] = [],
-) => dataFileText("selbstaendig", 3, { groups, clients, platforms, projects });
+  applications: Application[] = [],
+) => dataFileText("selbstaendig", 4, { groups, clients, platforms, projects, applications });
 
 async function savedFile(page: Page): Promise<SavedFile> {
   await expect(page.getByRole("status")).toHaveText("Gespeichert");
@@ -153,7 +171,7 @@ test.describe("selbstaendig in Chrome and Edge", () => {
     await expect(tax.getByRole("link", { name: "Bescheid" })).toBeVisible();
     await expect(page.getByText("1 von 18 Angaben eingetragen")).toBeVisible();
     const saved = await savedFile(page);
-    expect(saved).toMatchObject({ app: "selbstaendig", schemaVersion: 3, savedWith: version });
+    expect(saved).toMatchObject({ app: "selbstaendig", schemaVersion: 4, savedWith: version });
     expect(savedFact(saved, "Umsatzsteuer-ID")).toMatchObject({
       value: "DE123456789",
       validFrom: "2024-01-23",
@@ -344,7 +362,8 @@ test.describe("selbstaendig in Chrome and Edge", () => {
     await openGroup(page, "Steuer");
     await expect(page.getByText("257/123/45678")).toBeVisible();
     const saved = await savedFile(page);
-    expect(saved.schemaVersion).toBe(3);
+    expect(saved.schemaVersion).toBe(4);
+    expect(saved.data.applications).toEqual([]);
     expect(saved.data.groups[0]).toEqual({
       id: "g1",
       title: "Steuer",
@@ -662,6 +681,107 @@ test.describe("selbstaendig: the projects", () => {
   });
 });
 
+test.describe("selbstaendig: the applications", () => {
+  test("adds an application with the sent document, adds a step and shows it after a reload", async ({
+    page,
+    pageErrors,
+  }) => {
+    const platform: Client = {
+      id: "a1",
+      title: "Muster Vermittlung",
+      validFrom: null,
+      earlier: [],
+      facts: [],
+      contacts: [],
+      documents: [],
+    };
+    await openWithFolder(page, businessFile([], [], [platform]));
+
+    await page.getByRole("tab", { name: "Bewerbungen" }).click();
+    await expect(page.getByText("Noch keine Bewerbungen. Füge die erste hinzu.")).toBeVisible();
+    await page.getByRole("button", { name: "Bewerbung hinzufügen" }).click();
+    const dialog = page.getByRole("dialog", { name: "Neue Bewerbung" });
+    await dialog.getByLabel("Titel").fill("Data Engineer");
+    await dialog.getByLabel("Firma (optional)").fill("Muster AG");
+    await dialog.getByLabel("Vermittler").selectOption("Muster Vermittlung");
+    await dialog.getByLabel("Tag").fill("2026-11-02");
+    await dialog.getByLabel("Link zum Dokument").fill("https://1drv.ms/b/c/profil");
+    await dialog.getByLabel("Name des Dokuments").fill("Profil für die Vermittlung");
+    await dialog.getByRole("button", { name: "Speichern" }).click();
+
+    const card = page.getByRole("group", { name: "Data Engineer", exact: true });
+    const steps = card.getByRole("list", { name: "Verlauf: Data Engineer" });
+    await expect(steps.getByText("02.11.2026")).toBeVisible();
+    await expect(steps.getByRole("link", { name: "Profil für die Vermittlung" })).toHaveAttribute(
+      "href",
+      "https://1drv.ms/b/c/profil",
+    );
+
+    await card.getByRole("button", { name: "Schritt zu Data Engineer hinzufügen" }).click();
+    const stepDialog = page.getByRole("dialog", { name: "Neuer Schritt" });
+    await expect(stepDialog.getByLabel("Was ist passiert?")).toHaveValue("presented");
+    await stepDialog.getByLabel("Tag").fill("2026-11-05");
+    await stepDialog.getByLabel("Link zum Dokument").fill("https://1drv.ms/b/c/kunde");
+    await stepDialog.getByLabel("Name des Dokuments").fill("Profil für den Kunden");
+    await stepDialog.getByRole("button", { name: "Speichern" }).click();
+    await expect(steps.getByRole("listitem").first()).toContainText("Beim Kunden vorgestellt");
+
+    const saved = await savedFile(page);
+    expect(saved.data.applications).toMatchObject([
+      {
+        title: "Data Engineer",
+        company: "Muster AG",
+        platformId: "a1",
+        steps: [
+          {
+            kind: "applied",
+            day: "2026-11-02",
+            documents: [
+              { title: "Profil für die Vermittlung", link: "https://1drv.ms/b/c/profil" },
+            ],
+          },
+          {
+            kind: "presented",
+            day: "2026-11-05",
+            documents: [{ title: "Profil für den Kunden", link: "https://1drv.ms/b/c/kunde" }],
+          },
+        ],
+        contacts: [],
+      },
+    ]);
+
+    // After a reload the card is closed: it shows the status, the company and the platform.
+    await page.reload();
+    await page.getByRole("tab", { name: "Bewerbungen" }).click();
+    await expect(card.getByText("Beim Kunden vorgestellt")).toBeVisible();
+    await expect(card.getByText(/^Muster AG · über Muster Vermittlung · /)).toBeVisible();
+
+    // The own page of the application stays over a reload, and the browser goes back.
+    await card.getByRole("button", { expanded: false }).click();
+    await card.getByRole("button", { name: "Seite von Data Engineer öffnen" }).click();
+    await expect(page.getByRole("tab", { name: "Bewerbungen" })).toBeHidden();
+    await page.reload();
+    await expect(steps.getByRole("link", { name: "Profil für den Kunden" })).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole("tab", { name: "Bewerbungen" })).toBeVisible();
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+    expect(pageErrors).toEqual([]);
+  });
+
+  test("loads a file of schema version 3 and keeps a backup of it", async ({ page }) => {
+    const v3Data = { groups: [], clients: [], platforms: [], projects: [] };
+    const v3Text = dataFileText("selbstaendig", 3, v3Data);
+    await openWithFolder(page, v3Text);
+
+    await page.getByRole("tab", { name: "Bewerbungen" }).click();
+    await expect(page.getByText("Noch keine Bewerbungen. Füge die erste hinzu.")).toBeVisible();
+    const saved = await savedFile(page);
+    expect(saved.schemaVersion).toBe(4);
+    expect(saved.data).toEqual({ ...v3Data, applications: [] });
+    expect(await readDataFile(page, "selbstaendig/selbstaendig.backup-v3.json")).toBe(v3Text);
+  });
+});
+
 test.describe("selbstaendig on a phone", () => {
   test.use({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true });
 
@@ -707,7 +827,7 @@ test.describe("selbstaendig on a phone", () => {
     );
 
     expect(await overflow(page)).toBeLessThanOrEqual(0);
-    for (const tab of ["Stammdaten", "Kunden", "Projekte", "Plattformen"]) {
+    for (const tab of ["Stammdaten", "Kunden", "Projekte", "Bewerbungen", "Plattformen"]) {
       await expect(page.getByRole("tab", { name: tab })).toBeInViewport({ ratio: 1 });
     }
     await page.getByRole("button", { name: /^Auftritt im Netz/ }).tap();
