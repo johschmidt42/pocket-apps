@@ -1,4 +1,4 @@
-import { CAVEIN, CLOD, type CaveinGroup, type FallGap } from "../content/enemies.ts";
+import { CAVEIN, CLOD, type CaveinGroup, type FallGap, type Range } from "../content/enemies.ts";
 import { setState, ticksOf, type Circle } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
@@ -8,7 +8,7 @@ import { PLAYER_HIT_RADIUS, type Clod, type Enemy, type Fall, type GameState } f
 
 // The cave-in ("Einsturz", the user's choice, 2026-12-07): the hazard level of the tunnels of chapter 1. No enemy
 // comes. The roof of the tunnel caves in. Each fall first casts a shadow on the floor that grows (the warning), then it
-// lands there and hurts Seven in its shadow. Crumbs and roots are no enemies (`state.falls`); big clods are an enemy
+// lands there and hurts Seven in its shadow. Crumbs are no enemies (`state.falls`); big clods are an enemy
 // kind that Seven can shoot in its fall, for pollen. The falls get denser, and at the end the tunnel collapses behind
 // Seven: rows of crumbs come down from the top edge. Then the dust settles, and the level is won.
 // See `CAVEIN` and `CLOD` in `content/enemies.ts`.
@@ -84,50 +84,44 @@ function fallPlace(state: GameState, reach: number): { x: number; y: number } {
   };
 }
 
-/** A new crumb at a place. */
-function crumbAt(state: GameState, x: number, y: number, radius: number): Fall {
+/** A random number in a range. */
+function within(state: GameState, { min, max }: Range): number {
+  return min + (max - min) * random(state);
+}
+
+/** A new crumb at a place, with a fall of a time in `fallSeconds`. */
+function crumbAt(state: GameState, x: number, y: number, radius: number, fallSeconds: Range): Fall {
   return {
-    kind: "crumb",
     x,
     y,
     radius,
-    length: 0,
-    angle: 0,
     ticks: 0,
-    fallTicks: ticksOf(CAVEIN.crumb.fallSeconds),
+    fallTicks: ticksOf(within(state, fallSeconds)),
     look: random(state),
   };
 }
 
-/** A new crumb at a place on the floor. */
+/** A new crumb at a place on the floor: each one of its own size, and each falls at its own speed. */
 function newCrumb(state: GameState): Fall {
-  const { min, max } = CAVEIN.crumb.radius;
-  const radius = min + (max - min) * random(state);
+  const radius = within(state, CAVEIN.crumb.radius);
   const { x, y } = fallPlace(state, radius);
-  return crumbAt(state, x, y, radius);
+  return crumbAt(state, x, y, radius, CAVEIN.crumb.fallSeconds);
 }
 
-/** A new root across the floor: long, thin and nearly flat. */
-function newRoot(state: GameState): Fall {
-  const { length, width, tilt, fallSeconds } = CAVEIN.root;
-  const long = length.min + (length.max - length.min) * random(state);
-  const { x, y } = fallPlace(state, long / 4);
-  return {
-    kind: "root",
-    x,
-    y,
-    radius: width / 2,
-    length: long,
-    angle: (random(state) * 2 - 1) * tilt,
-    ticks: 0,
-    fallTicks: ticksOf(fallSeconds),
-    look: random(state),
-  };
+/** The radius of a big clod: the hit area of the shots. */
+export function clodRadius(clod: Clod): number {
+  return CLOD.radius * clod.size;
 }
 
-/** A new big clod over its place on the floor. */
+/** The place where a big clod hurts Seven when it lands: a circle of this radius around it. */
+export function clodImpactRadius(clod: Clod): number {
+  return CLOD.impactRadius * clod.size;
+}
+
+/** A new big clod over its place on the floor: each one of its own size, and each falls at its own speed. */
 function newClod(state: GameState): Enemy {
-  const { x, y } = fallPlace(state, CLOD.radius);
+  const size = within(state, CLOD.size);
+  const { x, y } = fallPlace(state, CLOD.radius * size);
   const id = state.nextId;
   state.nextId += 1;
   return {
@@ -137,13 +131,14 @@ function newClod(state: GameState): Enemy {
     y,
     prevX: x,
     prevY: y,
-    hitPoints: CLOD.hitPoints,
+    hitPoints: Math.round(CLOD.hitPoints * size),
     state: "falling",
     stateTicks: 0,
     delayTicks: 0,
     gasTicks: 0,
-    fallTicks: ticksOf(CLOD.fallSeconds),
+    fallTicks: ticksOf(within(state, CLOD.fallSeconds)),
     look: random(state),
+    size,
   };
 }
 
@@ -167,7 +162,9 @@ function collapseRow(state: GameState, group: CaveinGroup, events: SimEvent[]): 
   for (let index = 0; index <= count; index++) {
     if (index >= gapStart && index < gapStart + CAVEIN.collapse.gap) continue;
     const x = -FIELD.width / 2 + CAVEIN.edge + index * spacing + (random(state) - 0.5) * 20;
-    crumbs.push(crumbAt(state, x, y + (random(state) - 0.5) * 30, radius));
+    crumbs.push(
+      crumbAt(state, x, y + (random(state) - 0.5) * 30, radius, CAVEIN.collapse.fallSeconds),
+    );
   }
   return crumbs;
 }
@@ -204,7 +201,7 @@ function moveFalls(state: GameState, events: SimEvent[]): void {
         type: "clod-impact",
         x: fall.x,
         y: fall.y,
-        size: fall.kind === "root" ? 2 : 1,
+        size: 1,
       });
     }
   }
@@ -228,9 +225,8 @@ export function caveinFalls(
   if (collapseSeconds(state) >= 0) return;
   if (random(state) < fallChance(state, group, CAVEIN.crumb.every))
     state.falls.push(newCrumb(state));
-  if (random(state) < fallChance(state, group, CAVEIN.root.every)) state.falls.push(newRoot(state));
   // The last big clod lands before the end: the level ends on time.
-  const lastClod = group.seconds - CLOD.fallSeconds;
+  const lastClod = group.seconds - CLOD.fallSeconds.max;
   if (caveinSeconds(state) < lastClod && random(state) < fallChance(state, group, CLOD.every)) {
     const clod = newClod(state);
     state.enemies.push(clod);
@@ -239,18 +235,12 @@ export function caveinFalls(
   }
 }
 
-/** True if a point is in the shadow of a fall: in its circle, or for a root in its band. */
+/** True if a point is in the shadow of a fall: in its circle. */
 export function inShadow(fall: Fall, x: number, y: number, margin: number): boolean {
-  const dx = x - fall.x;
-  const dy = y - fall.y;
-  if (fall.kind === "crumb") return Math.hypot(dx, dy) < fall.radius + margin;
-  // Along the root and across it.
-  const along = dx * Math.cos(fall.angle) + dy * Math.sin(fall.angle);
-  const across = -dx * Math.sin(fall.angle) + dy * Math.cos(fall.angle);
-  return Math.abs(along) < fall.length / 2 + margin && Math.abs(across) < fall.radius + margin;
+  return Math.hypot(x - fall.x, y - fall.y) < fall.radius + margin;
 }
 
-/** True if a crumb or a root lands on Seven in this tick. */
+/** True if a crumb lands on Seven in this tick. */
 export function fallHurts(state: GameState): boolean {
   const { player } = state;
   return state.falls.some(
@@ -271,12 +261,9 @@ export function moveClod(
     events.push({ type: "clod-impact", x: clod.x, y: clod.y, size: 3 });
     // Its rubble lies on the floor for a time: a landed crumb of its size, which does not hurt.
     state.falls.push({
-      kind: "crumb",
       x: clod.x,
       y: clod.y,
-      radius: CLOD.radius * 1.2,
-      length: 0,
-      angle: 0,
+      radius: clodRadius(clod) * 1.2,
       ticks: 2,
       fallTicks: 1,
       look: clod.look,
@@ -296,7 +283,7 @@ export function clodGone(clod: Clod): boolean {
 
 /** The shadow of a landed clod hurts Seven: a circle around it. */
 export function clodImpact(clod: Clod): Circle[] {
-  return clod.state === "landed" ? [{ x: clod.x, y: clod.y, radius: CLOD.impactRadius }] : [];
+  return clod.state === "landed" ? [{ x: clod.x, y: clod.y, radius: clodImpactRadius(clod) }] : [];
 }
 
 /** A big clod that Seven shot in its fall drops its pollen. A landed one drops nothing. */

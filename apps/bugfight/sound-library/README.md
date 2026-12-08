@@ -532,7 +532,8 @@ the music, cost about 475 credits.
 | `musicCavein-*`    | 60      | —     | `loop-musicCavein-1`     | Tense urgent music for a cave-in deep inside an underground ant nest in a hand-drawn cartoon game about a brave little ladybug, rumbling low taiko drums and timpani, a nervous pizzicato string ostinato, low bassoon and tuba, creaking wood block hits like falling clods, suspense that builds, playful but dangerous, steady tempo, instrumental, no vocals |
 
 The user found the sounds not menacing (2026-12-08): a second set with the style `boss` or `epic` and heavy words
-replaced them in the game. The first set stays in the library.
+replaced them in the game. The first set stays in the library. The roots are not in the game any more (the user found
+them silly, 2026-12-08): `caveinRoot` and `caveinRootSlam` stay only in the library.
 
 | Files              | Seconds | Style | Game                           | Prompt                                                                                                                                    |
 | ------------------ | ------- | ----- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |

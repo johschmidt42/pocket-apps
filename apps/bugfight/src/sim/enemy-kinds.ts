@@ -3,7 +3,6 @@ import {
   BEARER,
   BEETLE,
   CATERPILLAR,
-  CLOD,
   GUARD,
   HORNET,
   TRAPJAW,
@@ -28,6 +27,8 @@ import {
   clodDied,
   clodGone,
   clodImpact,
+  clodImpactRadius,
+  clodRadius,
   isFalling,
   moveClod,
 } from "./cavein.ts";
@@ -769,7 +770,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     inLine: (drop) => (drop.y < 0 ? { x: drop.x, y: drop.y, aimX: 0, aimY: -1 } : null),
     botWeapon: () => "own",
   },
-  // A big clod of a cave-in (see `cavein.ts`). Its kind brings the cave-in: the crumbs and the roots fall in its
+  // A big clod of a cave-in (see `cavein.ts`). Its kind brings the cave-in: the crumbs fall in its
   // `startAttacks`. In its fall it is over Seven: its body does not hurt, but Seven can shoot it. When it lands, it hurts
   // in its shadow, and it is gone.
   clod: {
@@ -782,10 +783,12 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     harmless: isFalling,
     moreBodies: clodImpact,
     lootless: true,
+    // Each clod has its own size.
+    targetRadius: clodRadius,
     // The bot gets out of the shadow of a clod that lands soon.
     botKeep: (clod) =>
       clod.state === "falling" && clod.fallTicks - clod.stateTicks < ticksOf(0.9)
-        ? CLOD.impactRadius + 30
+        ? clodImpactRadius(clod) + 30
         : null,
     botWeapon: () => "own",
   },

@@ -165,7 +165,6 @@ export const SOUND_NAMES = [
   "raindropSplash",
   "ambCavein",
   "caveinCrumb",
-  "caveinRoot",
   "caveinClod",
   "clodBurst",
   "caveinCollapse",
@@ -888,6 +887,7 @@ export const SOUNDS = {
   }, // -37, a loop
   raindropSplash: randomAndTakes("raindropSplash", [0.4, 0.46, 0.47], 0.15), // -33
   // The cave-in of chapter 1: the rumble of the earth, the landings, a shot clod, the collapse, the crack of the roof.
+  // (A root fell too, with its own sound: the user found the roots silly.)
   // The second set (2026-12-08): the first one (`ambCavein-*`, `caveinCrumb-*` and so on) was not menacing enough for
   // the user; it stays in the library.
   ambCavein: {
@@ -895,7 +895,6 @@ export const SOUNDS = {
     b: loopFile("loop-ambCaveinDeep-2", 13.4, 0.4),
   }, // -38
   caveinCrumb: takes("caveinThud", [0.33, 0.31, 0.34], 0.08), // -35
-  caveinRoot: takes("caveinRootSlam", [0.43, 0.49, 0.5], 0.15), // -33
   caveinClod: takes("caveinBoom", [0.68, 0.68, 0.66], 0.2), // -28
   clodBurst: takes("clodCrunch", [0.52, 0.47, 0.56], 0.1), // -31
   caveinCollapse: takes("caveinRoar", [0.82, 0.83, 0.83], 4), // -25

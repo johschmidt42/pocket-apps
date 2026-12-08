@@ -914,9 +914,10 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     figure: clod,
     motion: byState({ falling: "fall", landed: "fall" }),
     attackMotions: [],
-    // The part of its fall that is over: it gets smaller on its way down.
+    // The part of its fall that is over: it gets smaller on its way down. Each clod has its own size.
     input: (enemy) => ({
       fall: enemy.state === "landed" ? 1 : Math.min(enemy.stateTicks / enemy.fallTicks, 1),
+      size: enemy.size,
     }),
     seenFromAbove: null,
     carrier: null,

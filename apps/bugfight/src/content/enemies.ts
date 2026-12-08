@@ -405,12 +405,15 @@ export type CaveinGroup = { seconds: number };
 /** The time between two falls of a cave-in: at its start and at its end. */
 export type FallGap = { start: number; end: number };
 
+/** A range: each fall gets its own number in it, so that no two are the same. */
+export type Range = { min: number; max: number };
+
 /**
  * The cave-in ("Einsturz"): the hazard level of the tunnels of chapter 1. No enemy comes. The roof of the tunnel caves
  * in: clods of earth fall from the roof to the floor, toward the floor and away from the camera. First a shadow grows
  * on the floor where a clod will land (the warning), then it lands there with a cloud of dust, and it hurts Seven in
- * its shadow. Three kinds fall: crumbs (small, many), roots (long and thin, across the field) and big clods (an enemy
- * kind: Seven can shoot them in their fall, and they give pollen). The falls get denser. In the last seconds, the
+ * its shadow. Two kinds fall: crumbs (small, many) and big clods (an enemy kind: Seven can shoot them in their fall,
+ * and they give pollen). (Roots fell too: the user found them silly, 2026-12-08.) The falls get denser. In the last seconds, the
  * tunnel collapses behind Seven: rows of crumbs come down from the top edge, nearer and nearer. All lengths are in
  * field units, all times in seconds.
  */
@@ -425,20 +428,13 @@ export const CAVEIN = {
   secondHalf: 1.2,
   /**
    * A crumb: the time between two at the start and at the end, its radius, and its fall. (The first numbers, a crumb
-   * each 0.55 to 0.18 seconds of 34 to 50 units, and a fall of 1.1 seconds, were too easy for the user.)
+   * each 0.55 to 0.18 seconds of 34 to 50 units, and a fall of 1.1 seconds, were too easy for the user. Then all
+   * crumbs fell in 0.95 seconds, with a radius of 38 to 58: the user found them too much the same.)
    */
   crumb: {
     every: { start: 0.42, end: 0.12 } satisfies FallGap,
-    radius: { min: 38, max: 58 },
-    fallSeconds: 0.95,
-  },
-  /** A root: the time between two, its length and width, and its fall. It lies at most `tilt` (radians) off flat. */
-  root: {
-    every: { start: 3.6, end: 1.8 } satisfies FallGap,
-    length: { min: 320, max: 480 },
-    width: 34,
-    tilt: 0.5,
-    fallSeconds: 1.3,
+    radius: { min: 28, max: 68 } satisfies Range,
+    fallSeconds: { min: 0.7, max: 1.3 } satisfies Range,
   },
   /** This part of the falls lands near Seven: at most `aimSpread` from him. */
   aimedPart: 0.45,
@@ -454,6 +450,8 @@ export const CAVEIN = {
    */
   collapse: {
     seconds: 7,
+    /** The fall of a crumb of a row: a little different for each, but the row stays a wall. */
+    fallSeconds: { min: 0.85, max: 1.05 } satisfies Range,
     rowSeconds: 0.4,
     from: 380,
     to: -90,
@@ -462,7 +460,7 @@ export const CAVEIN = {
     gap: 2,
     hintSeconds: 3,
   },
-  /** A landed crumb or root lies on the floor as rubble for this time. It does not hurt. */
+  /** A landed crumb lies on the floor as rubble for this time. It does not hurt. */
   rubbleSeconds: 1.8,
 };
 
@@ -472,15 +470,20 @@ export const CAVEIN = {
  * in seconds.
  */
 export const CLOD = {
-  /** Its shadow on the floor, and the hit area of the shots. */
+  /** The hit area of the shots, for a clod of the size 1. */
   radius: 46,
-  /** Four stones of the "Kernspucker". */
+  /** Four stones of the "Kernspucker", for a clod of the size 1. */
   hitPoints: 28,
+  /**
+   * The size of each clod, a factor for its radius, its hit points, its picture and the place where it hurts. (All
+   * clods were of the size 1 and fell in 2.4 seconds: the user found them too much the same.)
+   */
+  size: { min: 0.75, max: 1.35 } satisfies Range,
   /** The time between two big clods at the start and at the end. */
   every: { start: 2.8, end: 1.5 } satisfies FallGap,
-  /** Its fall takes this long: time to shoot it. */
-  fallSeconds: 2.4,
-  /** When it lands, it hurts Seven this far from its middle. */
+  /** Its fall takes this long: time to shoot it. Each clod gets its own time. */
+  fallSeconds: { min: 1.9, max: 2.9 } satisfies Range,
+  /** When it lands, it hurts Seven this far from its middle, for a clod of the size 1. */
   impactRadius: 85,
   /** A burst clod drops this much pollen. */
   pollen: 2,

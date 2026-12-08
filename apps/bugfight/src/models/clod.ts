@@ -7,7 +7,7 @@ import { addPoses, ease, keys, type Pose } from "./pose.ts";
 // the camera: at the roof it is near the camera and big, and it gets smaller until it lands (input `fall`). It turns
 // slowly in its fall. +y is up, +z is to the camera.
 
-/** The picture is this wide: the chunk in it is about as wide as the shadow of the clod (`CLOD.radius`). */
+/** The picture is this wide: the chunk in it is about as wide as the shadow of a clod of the size 1 (`CLOD.radius`). */
 const PICTURE_SIZE = CLOD.radius * 2.6;
 
 const root: Part = {
@@ -30,7 +30,7 @@ const ROOF_SIZE = 2.4;
 /** Its fall: big near the camera, smaller and smaller to the floor, and it turns slowly. */
 function falling(input: FigureInput): Pose {
   const part = input.fall ?? 1;
-  const size = ROOF_SIZE + (1 - ROOF_SIZE) * ease(part);
+  const size = (ROOF_SIZE + (1 - ROOF_SIZE) * ease(part)) * (input.size ?? 1);
   return { body: { grow: size, turn: [0, 0, input.time * 0.9] } };
 }
 
@@ -55,7 +55,11 @@ function pose(input: FigureInput): FigurePose {
         ],
         t,
       );
-      return { parts: { body: { grow: [wide, wide, 1] } }, flash: 1 - ease(t / 0.12) };
+      const size = input.size ?? 1;
+      return {
+        parts: { body: { grow: [wide * size, wide * size, size] } },
+        flash: 1 - ease(t / 0.12),
+      };
     }
     default:
       return { parts: falling(input), flash: 0 };

@@ -2,6 +2,8 @@ import { describe, expect, test } from "vitest";
 import { CAVEIN, CLOD } from "../content/enemies.ts";
 import {
   caveinPart,
+  clodImpactRadius,
+  clodRadius,
   fallHurts,
   inShadow,
   isCaveinRunning,
@@ -32,9 +34,9 @@ function game(): GameState {
 const clodsOf = (state: GameState): Clod[] =>
   state.enemies.filter((enemy): enemy is Clod => enemy.kind === "clod");
 
-/** A fall that lands now at (0, 0). */
-function landing(kind: Fall["kind"]): Fall {
-  return { kind, x: 0, y: 0, radius: 40, length: 300, angle: 0, ticks: 10, fallTicks: 10, look: 0 };
+/** A crumb that lands now at (0, 0). */
+function landing(): Fall {
+  return { x: 0, y: 0, radius: 40, ticks: 10, fallTicks: 10, look: 0 };
 }
 
 describe("the cave-in", () => {
@@ -48,31 +50,59 @@ describe("the cave-in", () => {
     expect(isCollapsing(state)).toBe(true);
   });
 
-  test("then crumbs, roots and big clods fall, more and more, and each one lands with an event", () => {
+  test("then crumbs and big clods fall, more and more, and each one lands with an event", () => {
     const state = game();
-    const kinds = new Set<string>();
+    let clods = 0;
     const impacts: SimEvent[] = [];
     for (let tick = 0; tick < 25 * TICKS_PER_SECOND; tick++) {
       impacts.push(...step(state, NO_INPUT).filter((event) => event.type === "clod-impact"));
-      for (const fall of state.falls) kinds.add(fall.kind);
-      if (clodsOf(state).length > 0) kinds.add("clod");
+      clods = Math.max(clods, clodsOf(state).length);
     }
-    expect([...kinds].sort()).toEqual(["clod", "crumb", "root"]);
+    expect(clods).toBeGreaterThan(0);
     expect(impacts.length).toBeGreaterThan(30);
     expect(showsCaveinHint(state)).toBe(false);
   });
 
-  test("a crumb hurts Seven in its circle when it lands, a root in its band, and not before", () => {
-    expect(inShadow(landing("crumb"), 30, 0, 15)).toBe(true);
-    expect(inShadow(landing("crumb"), 70, 0, 15)).toBe(false);
-    expect(inShadow(landing("root"), 140, 0, 15)).toBe(true);
-    expect(inShadow(landing("root"), 0, 70, 15)).toBe(false);
+  test("the crumbs and the big clods differ: each has its own size and falls at its own speed", () => {
+    const state = game();
+    const crumbs = new Set<Fall>();
+    const clods = new Set<Clod>();
+    for (let tick = 0; tick < 25 * TICKS_PER_SECOND; tick++) {
+      step(state, NO_INPUT);
+      for (const fall of state.falls) if (fall.ticks === 1) crumbs.add(fall);
+      for (const clod of clodsOf(state)) clods.add(clod);
+    }
+    const spread = (values: number[]) => Math.max(...values) - Math.min(...values);
+    const second = TICKS_PER_SECOND;
+    const crumbList = [...crumbs];
+    expect(spread(crumbList.map((fall) => fall.radius))).toBeGreaterThan(25);
+    expect(spread(crumbList.map((fall) => fall.fallTicks))).toBeGreaterThan(0.4 * second);
+    for (const fall of crumbList) {
+      expect(fall.radius).toBeGreaterThanOrEqual(CAVEIN.crumb.radius.min);
+      expect(fall.radius).toBeLessThanOrEqual(CAVEIN.crumb.radius.max);
+    }
+    const clodList = [...clods];
+    expect(clodList.length).toBeGreaterThan(3);
+    expect(spread(clodList.map((clod) => clod.size))).toBeGreaterThan(0.25);
+    expect(spread(clodList.map((clod) => clod.fallTicks))).toBeGreaterThan(0.4 * second);
+    // A bigger clod is a bigger target, needs more stones, and hurts in a wider circle.
+    const [small, big] = [...clodList]
+      .sort((one, two) => one.size - two.size)
+      .filter((_, index, all) => index === 0 || index === all.length - 1);
+    expect(clodRadius(big!)).toBeGreaterThan(clodRadius(small!));
+    expect(simOf("clod").targetRadius?.(big!)).toBe(clodRadius(big!));
+    expect(clodImpactRadius(big!)).toBeGreaterThan(clodImpactRadius(small!));
+  });
+
+  test("a crumb hurts Seven in its circle when it lands, and not before", () => {
+    expect(inShadow(landing(), 30, 0, 15)).toBe(true);
+    expect(inShadow(landing(), 70, 0, 15)).toBe(false);
     const state = game();
     state.player.x = 0;
     state.player.y = 0;
-    state.falls = [landing("crumb")];
+    state.falls = [landing()];
     expect(fallHurts(state)).toBe(true);
-    state.falls = [{ ...landing("crumb"), ticks: 5 }];
+    state.falls = [{ ...landing(), ticks: 5 }];
     expect(fallHurts(state)).toBe(false);
   });
 
@@ -82,10 +112,10 @@ describe("the cave-in", () => {
     const clod = clodsOf(state)[0]!;
     expect(simOf("clod").harmless?.(clod)).toBe(true);
     expect(simOf("clod").moreBodies?.(clod)).toEqual([]);
-    runUntil(state, () => clod.state === "landed", CLOD.fallSeconds + 0.1);
+    runUntil(state, () => clod.state === "landed", CLOD.fallSeconds.max + 0.1);
     expect(simOf("clod").harmless?.(clod)).toBe(false);
     expect(simOf("clod").moreBodies?.(clod)).toEqual([
-      { x: clod.x, y: clod.y, radius: CLOD.impactRadius },
+      { x: clod.x, y: clod.y, radius: CLOD.impactRadius * clod.size },
     ]);
     step(state, NO_INPUT);
     expect(state.enemies.includes(clod)).toBe(false);
@@ -97,7 +127,7 @@ describe("the cave-in", () => {
     const state = game();
     state.player.x = 0;
     state.player.y = 0;
-    state.falls = [{ ...landing("crumb"), ticks: 9 }];
+    state.falls = [{ ...landing(), ticks: 9 }];
     step(state, NO_INPUT);
     expect(state.falls).toHaveLength(1);
     step(state, NO_INPUT);
@@ -116,7 +146,7 @@ describe("the cave-in", () => {
     while (clodsOf(state).length === 0) events.push(...step(state, NO_INPUT));
     const clod = clodsOf(state)[0]!;
     expect(events).toContainEqual({ type: "roof-crack", x: clod.x, y: clod.y });
-    runUntil(state, () => clod.state === "landed", CLOD.fallSeconds + 0.1);
+    runUntil(state, () => clod.state === "landed", CLOD.fallSeconds.max + 0.1);
     expect(
       state.falls.some(
         (fall) => fall.x === clod.x && fall.y === clod.y && fall.ticks > fall.fallTicks,

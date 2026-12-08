@@ -1143,20 +1143,19 @@ export type Clod = EnemyBase & {
   fallTicks: number;
   /** A number from 0 to 1 that differs for each clod: its shape and its turn. */
   look: number;
+  /** Its size: a factor for its radius, its hit points, its picture and the place where it hurts (`CLOD.size`). */
+  size: number;
 };
 
 /**
- * A crumb or a root of a cave-in: no enemy. It falls from the roof to its place on the floor for `fallTicks`, and its
- * shadow grows there. When it lands (`ticks` reaches `fallTicks`), it hurts Seven in its shadow: a circle of `radius`,
- * or for a root a band of `length` and the width `radius * 2`, turned by `angle`. See `cavein.ts`.
+ * A crumb of a cave-in: no enemy. It falls from the roof to its place on the floor for `fallTicks`, and its shadow
+ * grows there. When it lands (`ticks` reaches `fallTicks`), it hurts Seven in its shadow, a circle of `radius`. Then it
+ * lies as rubble for a time. See `cavein.ts`.
  */
 export type Fall = {
-  kind: "crumb" | "root";
   x: number;
   y: number;
   radius: number;
-  length: number;
-  angle: number;
   ticks: number;
   fallTicks: number;
   /** A number from 0 to 1 that differs for each fall: its shape. */

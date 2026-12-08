@@ -139,6 +139,8 @@ export type FigureInput = {
   light?: number;
   /** Only the egg sac: how ripe it is, from 0 to 1. Without it, the motion decides. */
   ripe?: number;
+  /** Only the big clod of a cave-in: its size, a factor (`CLOD.size`). Without it, 1. */
+  size?: number;
   /** Only the big caterpillar: the angle of its twig, in radians (more than 0: its leaf swings to the right). */
   swing?: number;
   /** Only the big caterpillar: a hit flashes it, from 1 at the hit to 0. Without it, 0. */

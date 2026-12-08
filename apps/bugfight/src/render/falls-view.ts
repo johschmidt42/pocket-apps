@@ -10,7 +10,8 @@ import {
   SRGBColorSpace,
   Vector3,
 } from "three";
-import { CAVEIN, CLOD } from "../content/enemies.ts";
+import { CAVEIN } from "../content/enemies.ts";
+import { clodImpactRadius } from "../sim/cavein.ts";
 import { ticksOf } from "../sim/enemy-helpers.ts";
 import { ease } from "../models/pose.ts";
 import type { GameState } from "../sim/state.ts";
@@ -20,8 +21,7 @@ import { context2d } from "./paint-canvas.ts";
 import { LAYER } from "./stage.ts";
 
 /**
- * The cave-in (`sim/cavein.ts`) in the picture: the shadows on the floor, and the crumbs and roots that fall from the
- * roof. The camera looks down: a fall comes from near the camera and lands on the floor, away from it. Thus a crumb is
+ * The cave-in (`sim/cavein.ts`) in the picture: the shadows on the floor, and the crumbs that fall from the roof. The camera looks down: a fall comes from near the camera and lands on the floor, away from it. Thus a crumb is
  * big at the start of its fall and gets smaller until it lands. Its shadow grows and gets sharper under it: the player
  * sees where it lands. The big clods are figures (`models/clod.ts`): this view draws only their shadows.
  */
@@ -31,12 +31,12 @@ export type FallsView = {
   dispose: () => void;
 };
 
-/** The picture shows at most this many shadows, crumbs and roots at the same time. */
-const MOST = { shadows: 260, crumbs: 200, roots: 40 };
+/** The picture shows at most this many shadows and crumbs at the same time. */
+const MOST = { shadows: 260, crumbs: 200 };
 
 /** The shadows lie on the floor: over the ground and the shade of the weather, under the gas and the enemies. */
 const SHADOW_DEPTH = -120;
-/** The falling crumbs and roots are near the camera: in front of the enemies and the shots, behind Seven. */
+/** The falling crumbs are near the camera: in front of the enemies and the shots, behind Seven. */
 const FALL_DEPTH = LAYER.player - 20;
 
 /** The ring of sand of the shadow texture is at 54 of its 64 pixels: the full shadow puts it on the hurt radius. */
@@ -93,118 +93,6 @@ function shadowTexture(): CanvasTexture {
     }
   });
 }
-
-/**
- * A root that broke out of the roof: a gnarled, curved root, thick at one end and thin at the other, with bark, knots,
- * side roots with fine hairs, and clumps of loam that cling to it. It is lit at its top, in shade below. The picture is
- * 4 times as wide as high (`ROOT_ASPECT`). (The first root was a straight bar on a thin picture: on the floor it looked
- * as a stray line.)
- */
-function rootTexture(): CanvasTexture {
-  return texture(512, 128, (context) => {
-    const random = cosmeticRandom(6203);
-    // The middle line of the root: a soft S from the left to the right.
-    const steps = 24;
-    const line = Array.from({ length: steps + 1 }, (_, step) => {
-      const part = step / steps;
-      return {
-        x: 24 + part * 464,
-        y: 64 + Math.sin(part * Math.PI * 2 + 0.6) * 12 + Math.sin(part * 17) * 2,
-      };
-    });
-    const widthAt = (part: number) => 22 * (1 - part) + 5 * part;
-    // Side roots with fine hairs, behind the main root.
-    context.lineCap = "round";
-    for (let side = 0; side < 7; side++) {
-      const step = 3 + Math.floor(random() * (steps - 6));
-      const from = line[step] ?? { x: 256, y: 64 };
-      const down = random() < 0.5 ? -1 : 1;
-      const reach = 30 + random() * 34;
-      const to = { x: from.x + (random() * 30 + 14), y: from.y + down * reach };
-      context.strokeStyle = "#3a2516";
-      context.lineWidth = 3.5 * (1 - step / steps) + 1.5;
-      context.beginPath();
-      context.moveTo(from.x, from.y);
-      context.quadraticCurveTo(from.x + 4, from.y + down * reach * 0.6, to.x, to.y);
-      context.stroke();
-      context.lineWidth = 0.8;
-      context.strokeStyle = "rgba(90, 64, 40, 0.8)";
-      for (let hair = 0; hair < 5; hair++) {
-        const along = 0.3 + hair * 0.15;
-        const at = { x: from.x + (to.x - from.x) * along, y: from.y + (to.y - from.y) * along };
-        context.beginPath();
-        context.moveTo(at.x, at.y);
-        context.lineTo(at.x + (random() - 0.5) * 10, at.y + down * (4 + random() * 6));
-        context.stroke();
-      }
-    }
-    // The body: a band around the middle line, dark below, its color, lit at its top.
-    for (const [color, grow, shift] of [
-      ["#24160c", 1.15, 2],
-      ["#5a3a22", 1, 0],
-      ["#8a6240", 0.45, -0.35],
-    ] as const) {
-      context.fillStyle = color;
-      context.beginPath();
-      line.forEach((point, index) => {
-        const width = widthAt(index / steps) * grow;
-        const y = point.y - width / 2 + shift * widthAt(index / steps);
-        if (index === 0) context.moveTo(point.x, y);
-        else context.lineTo(point.x, y);
-      });
-      for (let index = steps; index >= 0; index--) {
-        const point = line[index] ?? { x: 0, y: 64 };
-        const width = widthAt(index / steps) * grow;
-        context.lineTo(point.x, point.y + width / 2 + shift * widthAt(index / steps));
-      }
-      context.closePath();
-      context.fill();
-    }
-    // Bark: short dark lines along the root, and some knots.
-    context.strokeStyle = "rgba(30, 18, 10, 0.6)";
-    context.lineWidth = 1.2;
-    for (let mark = 0; mark < 40; mark++) {
-      const step = Math.floor(random() * steps);
-      const point = line[step] ?? { x: 0, y: 64 };
-      const width = widthAt(step / steps);
-      const y = point.y + (random() - 0.5) * width * 0.8;
-      context.beginPath();
-      context.moveTo(point.x, y);
-      context.lineTo(point.x + 6 + random() * 12, y + (random() - 0.5) * 2);
-      context.stroke();
-    }
-    for (let knot = 0; knot < 3; knot++) {
-      const point = line[4 + knot * 6] ?? { x: 0, y: 64 };
-      context.fillStyle = "#3a2516";
-      context.beginPath();
-      context.ellipse(point.x, point.y, 5, 3.5, 0.3, 0, Math.PI * 2);
-      context.fill();
-      context.fillStyle = "rgba(170, 130, 90, 0.5)";
-      context.beginPath();
-      context.ellipse(point.x - 1.5, point.y - 1.5, 2.5, 1.5, 0.3, 0, Math.PI * 2);
-      context.fill();
-    }
-    // Clumps of loam that cling to the root: small lumps, lit at their top left.
-    for (let clump = 0; clump < 4; clump++) {
-      const point = line[2 + Math.floor(random() * (steps - 4))] ?? { x: 0, y: 64 };
-      for (let bit = 0; bit < 5; bit++) {
-        const x = point.x + (random() - 0.5) * 18;
-        const y = point.y + (random() - 0.5) * 14;
-        const size = 3 + random() * 4;
-        const lump = context.createLinearGradient(x - size, y - size, x + size, y + size);
-        lump.addColorStop(0, "#b08a62");
-        lump.addColorStop(1, "#4a3220");
-        context.fillStyle = lump;
-        context.beginPath();
-        context.ellipse(x, y, size, size * 0.8, random(), 0, Math.PI * 2);
-        context.fill();
-      }
-    }
-  });
-}
-
-/** The root picture is this many times as wide as high. */
-const ROOT_ASPECT = 4;
 
 /** An instanced mesh of quads with a texture, for up to `most` things. */
 function quads(map: CanvasTexture, most: number, geometry: PlaneGeometry) {
@@ -266,34 +154,21 @@ export function createFallsView(): FallsView {
     map.colorSpace = SRGBColorSpace;
     return map;
   });
-  const textures = [
-    shadowTexture(),
-    rootTexture(),
-    sandTexture(),
-    rubbleTexture(),
-    ...crumbTextures,
-  ];
-  const [shadowMap, rootMap, sandMap, rubbleMap] = textures;
-  if (
-    shadowMap === undefined ||
-    rootMap === undefined ||
-    sandMap === undefined ||
-    rubbleMap === undefined
-  ) {
+  const textures = [shadowTexture(), sandTexture(), rubbleTexture(), ...crumbTextures];
+  const [shadowMap, sandMap, rubbleMap] = textures;
+  if (shadowMap === undefined || sandMap === undefined || rubbleMap === undefined) {
     throw new Error("The textures of the falls are missing.");
   }
   const shadows = quads(shadowMap, MOST.shadows, geometry);
   const rubble = quads(rubbleMap, MOST.shadows, geometry);
   const crumbs = crumbTextures.map((map) => quads(map, MOST.crumbs, geometry));
-  const roots = quads(rootMap, MOST.roots, geometry);
   const sand = quads(sandMap, MOST.crumbs * TRAIL, geometry);
   shadows.mesh.position.z = SHADOW_DEPTH;
   rubble.mesh.position.z = SHADOW_DEPTH + 5;
-  roots.mesh.position.z = FALL_DEPTH;
   sand.mesh.position.z = FALL_DEPTH - 2;
   for (const one of crumbs) one.mesh.position.z = FALL_DEPTH;
-  object.add(shadows.mesh, rubble.mesh, sand.mesh, roots.mesh, ...crumbs.map((one) => one.mesh));
-  const all = [shadows, rubble, roots, sand, ...crumbs];
+  object.add(shadows.mesh, rubble.mesh, sand.mesh, ...crumbs.map((one) => one.mesh));
+  const all = [shadows, rubble, sand, ...crumbs];
 
   const matrix = new Matrix4();
   const turn = new Quaternion();
@@ -339,19 +214,8 @@ export function createFallsView(): FallsView {
           // Rubble: it lies flat, and in its last third it sinks into the floor.
           const age = (fall.ticks - fall.fallTicks) / rubbleTicks;
           const fade = Math.min((1 - age) * 3, 1);
-          if (fall.kind === "crumb") {
-            const wide = fall.radius * 1.1 * fade;
-            put(rubble.mesh, fall.x, fall.y, fall.look * Math.PI * 2, wide, wide);
-          } else {
-            put(
-              roots.mesh,
-              fall.x,
-              fall.y,
-              fall.angle,
-              (fall.length / 2) * fade,
-              fall.radius * fade,
-            );
-          }
+          const wide = fall.radius * 1.1 * fade;
+          put(rubble.mesh, fall.x, fall.y, fall.look * Math.PI * 2, wide, wide);
           continue;
         }
         const part = fall.ticks / fall.fallTicks;
@@ -365,27 +229,21 @@ export function createFallsView(): FallsView {
         const fallX = fall.x + LIFT.x * high;
         const fallY = fall.y + LIFT.y * high;
         trail(fallX, fallY, 1, fall.look);
-        if (fall.kind === "crumb") {
-          const ring = fall.radius * RING * shadow;
-          put(shadows.mesh, fall.x, fall.y, 0, ring, ring);
-          const kind = crumbs[Math.floor(fall.look * CRUMB_KINDS) % CRUMB_KINDS] ?? crumbs[0];
-          const wide = fall.radius * 1.1 * near;
-          if (kind !== undefined)
-            put(kind.mesh, fallX, fallY, fall.look * Math.PI * 2 + part * 2.5, wide, wide);
-        } else {
-          const long = (fall.length / 2) * (0.8 + 0.2 * part) * 1.1;
-          put(shadows.mesh, fall.x, fall.y, fall.angle, long, fall.radius * 1.6 * shadow);
-          const rootLong = (fall.length / 2) * near;
-          put(roots.mesh, fallX, fallY, fall.angle, rootLong, rootLong / ROOT_ASPECT);
-        }
+        const ring = fall.radius * RING * shadow;
+        put(shadows.mesh, fall.x, fall.y, 0, ring, ring);
+        const kind = crumbs[Math.floor(fall.look * CRUMB_KINDS) % CRUMB_KINDS] ?? crumbs[0];
+        const wide = fall.radius * 1.1 * near;
+        if (kind !== undefined)
+          put(kind.mesh, fallX, fallY, fall.look * Math.PI * 2 + part * 2.5, wide, wide);
       }
-      // The shadows of the big clods: as wide as the place where they hurt. Sand trickles from the roof over them.
+      // The shadows of the big clods: as wide as the place where they hurt (each clod has its own size). Sand trickles
+      // from the roof over them.
       for (const enemy of state.enemies) {
         if (enemy.kind !== "clod" || enemy.state !== "falling") continue;
         const part = Math.min(enemy.stateTicks / enemy.fallTicks, 1);
-        const radius = CLOD.impactRadius * RING * (0.55 + 0.45 * part);
+        const radius = clodImpactRadius(enemy) * RING * (0.55 + 0.45 * part);
         put(shadows.mesh, enemy.x, enemy.y, 0, radius, radius);
-        trail(enemy.x, enemy.y, 1.6, enemy.look);
+        trail(enemy.x, enemy.y, 1.6 * enemy.size, enemy.look);
       }
       for (const one of all) {
         one.mesh.count = counts.get(one.mesh) ?? 0;

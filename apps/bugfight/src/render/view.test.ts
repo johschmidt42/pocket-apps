@@ -1373,22 +1373,19 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
-  it("draws the cave-in: shadows, the painted crumbs and roots that fall onto them with sand behind them, and rubble", () => {
+  it("draws the cave-in: shadows, the painted crumbs that fall onto them with sand behind them, and rubble", () => {
     const { view, scene } = createView();
     const state = createState(1, { cavein: { seconds: 38 } });
     state.player.immortal = true;
-    const fall = (kind: "crumb" | "root", ticks: number) => ({
-      kind,
+    const fall = (ticks: number) => ({
       x: 100,
       y: 50,
       radius: 40,
-      length: 300,
-      angle: 0.3,
       ticks,
       fallTicks: 60,
       look: 0.4,
     });
-    state.falls = [fall("crumb", 10), fall("crumb", 50), fall("root", 30), fall("crumb", 60)];
+    state.falls = [fall(10), fall(50), fall(60)];
     state.enemies = [
       {
         kind: "clod",
@@ -1404,16 +1401,16 @@ describe("the picture of the game", () => {
         gasTicks: 0,
         fallTicks: 156,
         look: 0.2,
+        size: 1.2,
       },
     ];
     show(view, state, 1 / 60);
-    const [shadows, rubble, sand, roots, ...crumbKinds] = scene.getObjectByName("falls")!
+    const [shadows, rubble, sand, ...crumbKinds] = scene.getObjectByName("falls")!
       .children as InstancedMesh[];
-    // Three falls and the big clod in the air have shadows and trails of sand; the landed crumb is rubble.
-    expect(shadows!.count).toBe(4);
-    expect(sand!.count).toBe(4 * 5);
+    // Two crumbs and the big clod in the air have shadows and trails of sand; the landed crumb is rubble.
+    expect(shadows!.count).toBe(3);
+    expect(sand!.count).toBe(3 * 5);
     expect(rubble!.count).toBe(1);
-    expect(roots!.count).toBe(1);
     // The crumbs show one of three painted kinds, by their look.
     expect(crumbKinds).toHaveLength(3);
     const crumbs = crumbKinds[1]!;

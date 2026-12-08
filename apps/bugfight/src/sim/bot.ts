@@ -332,28 +332,15 @@ function stinkZones(state: GameState): Zone[] {
 /** The bot gets out of the shadow of a fall of a cave-in that lands within this time. */
 const FALL_WARNING_SECONDS = 0.8;
 
-/**
- * The shadows of the crumbs and the roots of a cave-in that land soon. A root is a row of circles along it: a zone is a
- * circle.
- */
+/** The shadows of the crumbs of a cave-in that land soon. */
 function fallZones(state: GameState): Zone[] {
-  const soon = state.falls.filter(
-    (fall) =>
-      fall.ticks < fall.fallTicks &&
-      (fall.fallTicks - fall.ticks) * TICK_SECONDS < FALL_WARNING_SECONDS,
-  );
-  return soon.flatMap((fall) => {
-    if (fall.kind === "crumb") return [{ x: fall.x, y: fall.y, keep: fall.radius + STINK_MARGIN }];
-    const parts = Math.ceil(fall.length / (fall.radius * 2));
-    return Array.from({ length: parts + 1 }, (_, index) => {
-      const along = (index / parts - 0.5) * fall.length;
-      return {
-        x: fall.x + Math.cos(fall.angle) * along,
-        y: fall.y + Math.sin(fall.angle) * along,
-        keep: fall.radius * 1.5 + STINK_MARGIN,
-      };
-    });
-  });
+  return state.falls
+    .filter(
+      (fall) =>
+        fall.ticks < fall.fallTicks &&
+        (fall.fallTicks - fall.ticks) * TICK_SECONDS < FALL_WARNING_SECONDS,
+    )
+    .map((fall) => ({ x: fall.x, y: fall.y, keep: fall.radius + STINK_MARGIN }));
 }
 
 /** A place in a zone moves to the edge of the zone. Two rounds: a place that leaves one zone can land in the next. */
