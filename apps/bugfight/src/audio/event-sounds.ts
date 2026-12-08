@@ -40,6 +40,8 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "clod-impact": "caveinCrumb",
   // Earth falls off as the queen comes up out of her tunnel.
   "queen-emerge": "caveinCrumb",
+  // Her carriers take off with a swoosh of wings.
+  "queen-takeoff": "enemyDive",
   "cavein-collapse": "caveinCollapse",
   "roof-crack": "roofCrack",
   "leaf-cut": "leafCut",

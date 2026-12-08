@@ -1,5 +1,6 @@
 import type { InstancedMesh, Mesh, MeshBasicMaterial } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ANT_QUEEN } from "../content/enemies.ts";
 import { FLEE_SECONDS, courtiers } from "./court.ts";
 import { createCourtView, type CourtScene } from "./court-view.ts";
 
@@ -18,6 +19,7 @@ function fakeCanvas() {
 const FIGHT: CourtScene = {
   show: true,
   queen: { x: 0, y: 200 },
+  rise: 1,
   drum: 0,
   frenzy: 0,
   seconds: 0.25,
@@ -79,6 +81,24 @@ describe("the view of the hall of the queen", () => {
     // She comes again (a new game): the court comes again too.
     view.update(FIGHT);
     expect(shown(view)).toBe(courtiers().length);
+    view.dispose();
+  });
+
+  it("lays her shade on the floor while she comes up out of her tunnel: farther from her and paler as she rises", () => {
+    fakeCanvas();
+    const view = createCourtView();
+    const shade = view.object.getObjectByName("shade") as Mesh<never, MeshBasicMaterial>;
+    view.update({ ...FIGHT, rise: 0 });
+    expect(shade.visible).toBe(false);
+    view.update({ ...FIGHT, rise: ANT_QUEEN.hall.crawl.rise });
+    expect(shade.visible).toBe(true);
+    const low = { at: shade.position.clone(), dark: shade.material.opacity };
+    view.update({ ...FIGHT, rise: 0.8 });
+    expect(shade.position.x).toBeGreaterThan(low.at.x + 50);
+    expect(shade.position.y).toBeLessThan(low.at.y - 50);
+    expect(shade.material.opacity).toBeLessThan(low.dark);
+    view.update(FIGHT);
+    expect(shade.visible).toBe(false);
     view.dispose();
   });
 

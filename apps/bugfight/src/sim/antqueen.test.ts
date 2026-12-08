@@ -365,7 +365,7 @@ describe("the ant queen", () => {
     expect(queen.state).toBe("entering");
   });
 
-  test("in her hall, she and her carriers come up out of the tunnel: small at first, then they grow, then she roars", () => {
+  test("in her hall, she and her carriers come up out of the tunnel: low first, then they take off in a curve, grow, and she roars", () => {
     const state = createState(1, {
       ...BOSS_WAVES.antqueen,
       antQueen: { top: 180, gatherSeconds: 1 },
@@ -384,16 +384,23 @@ describe("the ant queen", () => {
       expect(carrier.prevY).toBe(carrier.y);
       expect(Math.hypot(carrier.x - queen.x, carrier.y - queen.y)).toBeLessThan(60);
     }
-    const sizes: number[] = [];
+    const way: { x: number; y: number; rise: number }[] = [];
+    const all: SimEvent[] = [];
     while (queen.state === "entering") {
-      step(state, NO_INPUT);
-      sizes.push(queen.rise);
+      all.push(...step(state, NO_INPUT));
+      way.push({ x: queen.x, y: queen.y, rise: queen.rise });
     }
     expect(queen.state).toBe("roaring");
     expect(queen.rise).toBe(1);
+    expect(queen.x).toBeCloseTo(0, 5);
     expect(queen.y).toBeCloseTo(180, 5);
-    expect(sizes.every((size, index) => index === 0 || size >= sizes[index - 1]!)).toBe(true);
-    expect(sizes.length).toBeGreaterThanOrEqual(QUEEN.hall.riseSeconds * TICKS_PER_SECOND - 1);
+    expect(way.length).toBeGreaterThanOrEqual(QUEEN.hall.riseSeconds * TICKS_PER_SECOND - 1);
+    // Low down the ramp first: she takes off at its foot.
+    const takeoff = all.find((event) => event.type === "queen-takeoff");
+    expect(takeoff).toMatchObject(QUEEN.hall.rampFoot);
+    // Not the straight way: a curve to the side. She grows a little over her size and back.
+    expect(Math.max(...way.map((at) => at.x))).toBeGreaterThan(100);
+    expect(Math.max(...way.map((at) => at.rise))).toBeGreaterThan(1.02);
     expect(carriers().every((carrier) => carrier.rise === 1)).toBe(true);
   });
 

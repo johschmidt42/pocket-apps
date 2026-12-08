@@ -773,8 +773,12 @@ export function createEffects(seed: number): Effects {
             break;
           // The queen comes up out of her tunnel: earth flies out of it.
           case "queen-emerge":
+            trauma = Math.max(trauma, TRAUMA.bang);
             particles.burst(event.x, event.y, IMPACT_DUST);
             particles.burst(event.x, event.y, IMPACT_CHIPS);
+            break;
+          case "queen-takeoff":
+            particles.burst(event.x, event.y, CLOD_DUST);
             break;
           case "clod-impact":
             particles.burst(event.x, event.y, {

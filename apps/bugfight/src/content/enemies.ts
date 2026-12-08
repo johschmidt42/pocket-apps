@@ -1997,15 +1997,26 @@ export const ANT_QUEEN = {
   gatherSeconds: 6.5,
   /**
    * Her hall (`render/court.ts`, `render/hall-painter.ts`): the hill at the top in the middle (its middle and its
-   * radius), and the deep end of the tunnel in its front slope. In her hall, she comes out of the tunnel (the user's
-   * wish, 2026-12-08): her carriers lift her up out of the dark in `riseSeconds`. She starts far down, at the part
-   * `riseFrom` of her size, and she grows as she comes up to the camera.
+   * radius), the deep end of the tunnel in its front slope, and the foot of its ramp. In her hall, she comes out of
+   * the tunnel (the user's wish, 2026-12-08), in `riseSeconds`. Her size in the picture shows her height: she starts
+   * far down, at the part `riseFrom` of her size. First her carriers bring her low up the tunnel and down the ramp
+   * (the first part `crawl.part` of the time, up to the size `crawl.rise`). Then they take off: she flies in a curve to
+   * the side and up to her first place (`swoop`: the two middle points of the curve), and she grows to her full size,
+   * a little over it at the end (`overshoot`), and back. Her shade stays on the floor (`render/court-view.ts`). The
+   * user did not like a straight way up.
    */
   hall: {
     hill: { x: 0, y: 250, radius: 130 },
     tunnel: { x: 0, y: 211 },
-    riseSeconds: 2.6,
-    riseFrom: 0.3,
+    rampFoot: { x: 0, y: 104 },
+    riseSeconds: 3.6,
+    riseFrom: 0.15,
+    crawl: { part: 0.35, rise: 0.4 },
+    swoop: [
+      { x: 290, y: 110 },
+      { x: 250, y: 320 },
+    ],
+    overshoot: 1.2,
   },
   squad: {
     rows: 1,

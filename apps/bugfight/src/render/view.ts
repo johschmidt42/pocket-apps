@@ -522,6 +522,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
         court.update({
           show: shown === "antnest",
           queen: queen === undefined ? null : { x: queen.x, y: queen.y },
+          rise: queen?.rise ?? 1,
           drum: queen === undefined ? 0 : antQueenAlarm(state, queen).drum,
           frenzy: queen === undefined ? 0 : ANT_QUEEN.alarm.frenzy[queen.phase],
           seconds: moment.seconds,

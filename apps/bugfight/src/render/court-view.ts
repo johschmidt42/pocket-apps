@@ -13,6 +13,7 @@ import {
   SRGBColorSpace,
   Vector3,
 } from "three";
+import { ANT_QUEEN } from "../content/enemies.ts";
 import { FIELD } from "../sim/field.ts";
 import { context2d } from "./paint-canvas.ts";
 import type { Point, Tone } from "./paint-shapes.ts";
@@ -50,12 +51,14 @@ export type CourtView = {
 };
 
 /**
- * `show`: the scene is the ant nest. `queen`: her place, or `null` when she is not in the game. `drum`: how far the
- * court drums to her now. `frenzy`: from 0 to 1, from her phase. `seconds`: the time since the last update.
+ * `show`: the scene is the ant nest. `queen`: her place, or `null` when she is not in the game. `rise`: her height
+ * (`AntQueen.rise`: less than 1 while she comes up out of her tunnel). `drum`: how far the court drums to her now.
+ * `frenzy`: from 0 to 1, from her phase. `seconds`: the time since the last update.
  */
 export type CourtScene = {
   show: boolean;
   queen: Point | null;
+  rise: number;
   drum: number;
   frenzy: number;
   seconds: number;
@@ -73,6 +76,21 @@ export const COURTIER_SIZE = 62;
  */
 const HILL_DEPTH = 2;
 const ROAD_DEPTH = 3;
+/** Her shade is over the haze (`LAYER.haze`): this much nearer to the camera than the court. */
+const SHADE_RISE = LAYER.haze - LAYER.court + 5;
+
+/**
+ * Her shade on the floor while she comes up out of her tunnel: its size at the floor, how far it lies from her at the
+ * floor, and how far more at her full height (to the bottom right: the light comes from the top left). It shows when
+ * she comes out of the dark of the tunnel, and it fades as she flies up: then her shade is far and soft.
+ */
+const SHADE = {
+  wide: 300,
+  high: 200,
+  floor: { x: 16, y: -22 },
+  away: { x: 150, y: -190 },
+  dark: 1,
+};
 
 /** The hill and the road fade in in this time. */
 const HILL_FADE_SECONDS = 1.2;
@@ -114,6 +132,25 @@ function hillPicture(): CanvasTexture {
     context.translate(HILL_PIXELS / 2, HILL_PIXELS / 2);
     context.scale(HILL_PIXELS / (2 * ENTRANCE_REACH), HILL_PIXELS / (2 * ENTRANCE_REACH));
     paintEntrance(context);
+  });
+}
+
+/** From 0 at `from` to 1 at `to`. */
+function ramp(value: number, from: number, to: number): number {
+  return Math.min(Math.max((value - from) / (to - from), 0), 1);
+}
+
+/** The picture of a soft dark shade: dark in the middle, with no edge. */
+function shadePicture(): CanvasTexture {
+  const pixels = 128;
+  return picture(pixels, (context) => {
+    const middle = pixels / 2;
+    const gradient = context.createRadialGradient(middle, middle, 0, middle, middle, middle);
+    gradient.addColorStop(0, "rgba(6, 4, 2, 0.95)");
+    gradient.addColorStop(0.5, "rgba(6, 4, 2, 0.7)");
+    gradient.addColorStop(1, "rgba(8, 5, 3, 0)");
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, pixels, pixels);
   });
 }
 
@@ -162,6 +199,14 @@ export function createCourtView(): CourtView {
   road.scale.set(2 * ROAD_REACH, ROAD_LENGTH, 1);
   road.position.set(HILL.x, ROAD_TOP - ROAD_LENGTH / 2, -ROAD_DEPTH);
   object.add(road, hill);
+  // Her shade lies over the workers and the hill: it falls on them. It is over the haze too: under it, the dark floor
+  // hid it.
+  const shadeMaterial = new MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0 });
+  const shade = new Mesh(geometry, shadeMaterial);
+  shade.name = "shade";
+  shade.position.z = SHADE_RISE;
+  shade.visible = false;
+  object.add(shade);
 
   /** The pictures are painted the first time that the hall shows: most games never show it. */
   let painted = false;
@@ -191,12 +236,33 @@ export function createCourtView(): CourtView {
     hillMaterial.needsUpdate = true;
     roadMaterial.map = roadPicture();
     roadMaterial.needsUpdate = true;
+    shadeMaterial.map = shadePicture();
+    shadeMaterial.needsUpdate = true;
   };
 
   const hide = () => {
     object.visible = false;
     time = null;
     fled = null;
+  };
+
+  /** Places her shade under her while she comes up out of her tunnel. */
+  const placeShade = (scene: CourtScene) => {
+    const { queen, rise } = scene;
+    const { riseFrom, crawl } = ANT_QUEEN.hall;
+    const opacity =
+      queen === null
+        ? 0
+        : SHADE.dark * ramp(rise, riseFrom, crawl.rise) * Math.sqrt(1 - ramp(rise, crawl.rise, 1));
+    shade.visible = opacity > 0;
+    if (queen === null || opacity <= 0) return;
+    shadeMaterial.opacity = opacity;
+    // Her height over the floor: 0 at the foot of the ramp.
+    const height = Math.max(rise - crawl.rise, 0) / (1 - crawl.rise);
+    const size = crawl.rise * (1 + 0.6 * height);
+    shade.scale.set(SHADE.wide * size, SHADE.high * size, 1);
+    shade.position.x = queen.x + SHADE.floor.x + SHADE.away.x * height;
+    shade.position.y = queen.y + SHADE.floor.y + SHADE.away.y * height;
   };
 
   /** Places the workers of the court at a moment. */
@@ -242,6 +308,7 @@ export function createCourtView(): CourtView {
       object.visible = true;
       hillMaterial.opacity = Math.min(time / HILL_FADE_SECONDS, 1);
       roadMaterial.opacity = hillMaterial.opacity;
+      placeShade(scene);
       const gone = fled !== null && fled >= FLEE_SECONDS;
       if (gone) {
         for (const mesh of meshes) mesh.count = 0;
@@ -253,7 +320,7 @@ export function createCourtView(): CourtView {
     reset: hide,
     dispose() {
       geometry.dispose();
-      for (const material of [...materials, hillMaterial, roadMaterial]) {
+      for (const material of [...materials, hillMaterial, roadMaterial, shadeMaterial]) {
         material.map?.dispose();
         material.dispose();
       }

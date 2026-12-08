@@ -594,17 +594,57 @@ function intoTunnel(state: GameState, queen: AntQueen, events: SimEvent[]): void
 }
 
 /**
- * Her rise out of the tunnel in one tick: her carriers lift her up to the camera (she grows) and a little forward to
- * her first place, slowly at the start and at the end. At the top she roars.
+ * Her rise out of the tunnel in one tick (`QUEEN.hall`): low up the tunnel and down its ramp, then she takes off and
+ * flies in a curve to the side and up to her first place, and she grows to the camera, a little over her size and
+ * back. At the top she roars.
  */
 function riseOutOfHill(queen: AntQueen, events: SimEvent[]): void {
-  const { tunnel, riseSeconds, riseFrom } = QUEEN.hall;
-  const part = Math.min(queen.stateTicks / ticksOf(riseSeconds), 1);
-  const lift = part * part * (3 - 2 * part);
-  queen.x = tunnel.x;
-  queen.y = tunnel.y + (queen.toY - tunnel.y) * lift;
-  queen.rise = riseFrom + (1 - riseFrom) * lift;
-  if (part >= 1) roar(queen, events);
+  const { tunnel, rampFoot, riseSeconds, riseFrom, crawl, swoop, overshoot } = QUEEN.hall;
+  const ticks = ticksOf(riseSeconds);
+  const takeoff = Math.round(ticks * crawl.part);
+  if (queen.stateTicks < takeoff) {
+    const low = smooth(queen.stateTicks / takeoff);
+    queen.x = tunnel.x + (rampFoot.x - tunnel.x) * low;
+    queen.y = tunnel.y + (rampFoot.y - tunnel.y) * low;
+    queen.rise = riseFrom + (crawl.rise - riseFrom) * low;
+    return;
+  }
+  if (queen.stateTicks === takeoff) events.push({ type: "queen-takeoff", ...rampFoot });
+  const part = Math.min((queen.stateTicks - takeoff) / (ticks - takeoff), 1);
+  const [first, second] = swoop;
+  const at = curve([rampFoot, first, second, { x: tunnel.x, y: queen.toY }], smooth(part));
+  queen.x = at.x;
+  queen.y = at.y;
+  queen.rise = crawl.rise + (1 - crawl.rise) * overshot(part, overshoot);
+  if (part >= 1) {
+    queen.rise = 1;
+    roar(queen, events);
+  }
+}
+
+/** Slow at the start and at the end: from 0 to 1. */
+function smooth(part: number): number {
+  return part * part * (3 - 2 * part);
+}
+
+/** From 0 to 1, a little over 1 near the end and back (`strength`: how far over). */
+function overshot(part: number, strength: number): number {
+  const rest = part - 1;
+  return 1 + (strength + 1) * rest ** 3 + strength * rest ** 2;
+}
+
+/** The point at the part `part` of a curve through its first and last points, bent by the two middle points. */
+function curve(
+  points: readonly [Point, Point | undefined, Point | undefined, Point],
+  part: number,
+): Point {
+  const [from, first = from, second = from, to] = points;
+  const rest = 1 - part;
+  const weights = [rest ** 3, 3 * rest ** 2 * part, 3 * rest * part ** 2, part ** 3] as const;
+  return {
+    x: weights[0] * from.x + weights[1] * first.x + weights[2] * second.x + weights[3] * to.x,
+    y: weights[0] * from.y + weights[1] * first.y + weights[2] * second.y + weights[3] * to.y,
+  };
 }
 
 /** At each beat of the alarm, her court drums: from phase 2 on (`antQueenAlarm`). */
