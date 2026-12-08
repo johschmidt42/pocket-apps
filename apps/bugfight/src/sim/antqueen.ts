@@ -58,6 +58,7 @@ export function addAntQueen(group: AntQueenGroup, enemies: Enemy[]): void {
     sprayed: 0,
     sent: 0,
     squads: 0,
+    squadTicks: ticksOf(QUEEN.squadPauseSeconds),
     tilt: 0,
     places: 0,
     fromX: 0,
@@ -508,14 +509,14 @@ function attackAt(queen: AntQueen, index: number): QueenAttack {
   return attacks[index % attacks.length] ?? "fan";
 }
 
-/** Her next attack in the order of her phase. She skips "command" while enough soldiers live. */
+/** Her next attack in the order of her phase. She skips "command" (her soldiers) while enough of them live. */
 function attack(state: GameState, queen: AntQueen, events: SimEvent[]): void {
   const { soldiers } = phaseOf(queen);
   const living = state.enemies.filter((enemy) => enemy.kind === "soldier").length;
   let next = attackAt(queen, queen.attacks);
   queen.attacks += 1;
-  // Nothing to command: a block of ants and enough soldiers live.
-  if (next === "command" && living >= soldiers && squadAlive(state)) {
+  // Nothing to command: enough soldiers live.
+  if (next === "command" && living >= soldiers) {
     next = attackAt(queen, queen.attacks);
     queen.attacks += 1;
   }
@@ -533,7 +534,6 @@ function attack(state: GameState, queen: AntQueen, events: SimEvent[]): void {
     case "command":
       setState(queen, "commanding");
       events.push({ type: "queen-command", x: queen.x, y: queen.y });
-      if (!squadAlive(state)) callNextSquad(state, queen);
       command(state, queen, Math.max(soldiers - living, 0));
       return;
   }
@@ -549,18 +549,37 @@ export function moveAntQueen(
   moveQueen(state, queen, events);
   tiltQueen(queen);
   drum(state, queen, events);
+  callAnts(state, queen, events);
 }
 
-/** The number of the beat of the alarm in a tick: it counts the beats of her phase. */
-function beatAt(tick: number, queen: AntQueen): number {
-  return Math.floor(tick * TICK_SECONDS * QUEEN.alarm.beats[queen.phase]);
+/**
+ * When none of her ants lives, she calls the next ones after `squadPauseSeconds`, with a chirp: thus each kind of her
+ * phase comes. (First she called ants only with her soldiers, once in each round of her attacks: in a real fight,
+ * only one kind came in each phase.)
+ */
+function callAnts(state: GameState, queen: AntQueen, events: SimEvent[]): void {
+  if (isEntering(queen) || queen.state === "roaring" || state.over !== null) return;
+  if (squadAlive(state)) {
+    queen.squadTicks = ticksOf(QUEEN.squadPauseSeconds);
+    return;
+  }
+  queen.squadTicks -= 1;
+  if (queen.squadTicks > 0) return;
+  queen.squadTicks = ticksOf(QUEEN.squadPauseSeconds);
+  callNextSquad(state, queen);
+  events.push({ type: "queen-command", x: queen.x, y: queen.y });
+}
+
+/** The beats of the alarm until a tick, in the beat of her phase: its whole part counts the beats. */
+function beatsAt(tick: number, queen: AntQueen): number {
+  return tick * TICK_SECONDS * QUEEN.alarm.beats[queen.phase];
 }
 
 /** At each beat of the alarm, her court drums: from phase 2 on, while the red light pulses (`antQueenAlarm`). */
 function drum(state: GameState, queen: AntQueen, events: SimEvent[]): void {
   if (QUEEN.alarm.red[queen.phase] === 0 || isShielded(queen) || state.over !== null) return;
-  if (beatAt(state.tick, queen) !== beatAt(state.tick - 1, queen))
-    events.push({ type: "court-drum" });
+  const beat = Math.floor(beatsAt(state.tick, queen));
+  if (beat !== Math.floor(beatsAt(state.tick - 1, queen))) events.push({ type: "court-drum" });
 }
 
 /**
@@ -708,7 +727,7 @@ export function heartbeat(part: number): number {
  * the alarm, from 0 to 1, in the beat of a heart.
  */
 export function antQueenAlarm(state: GameState, queen: AntQueen): { gloom: number; alarm: number } {
-  const { gloom, red, beats } = QUEEN.alarm;
+  const { gloom, red } = QUEEN.alarm;
   if (isEntering(queen)) {
     const entry = ticksOf(QUEEN.entrySeconds);
     const part = queen.state === "waiting" ? 0 : Math.min(queen.stateTicks / entry, 1);
@@ -717,7 +736,7 @@ export function antQueenAlarm(state: GameState, queen: AntQueen): { gloom: numbe
   if (queen.state === "roaring" || queen.state === "raging") {
     return { gloom: gloom[queen.phase], alarm: 1 };
   }
-  const beat = (state.tick * TICK_SECONDS * beats[queen.phase]) % 1;
+  const beat = beatsAt(state.tick, queen) % 1;
   return { gloom: gloom[queen.phase], alarm: red[queen.phase] * (0.3 + 0.7 * heartbeat(beat)) };
 }
 

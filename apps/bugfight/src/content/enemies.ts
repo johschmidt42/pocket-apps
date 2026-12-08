@@ -1979,10 +1979,12 @@ export const ANT_QUEEN = {
   } satisfies Record<1 | 2 | 3, QueenPhase>,
   /**
    * The ants that she calls (`squadKinds` of her phase). A block is one row over her places, with `squadColumns` of her
-   * phase. She calls new ants only when the last ones are dead. (First, she called only the flying ants, the fire ants,
+   * phase. She calls new ants when the last ones are dead (`squadPauseSeconds`). (First, she called only the flying ants, the fire ants,
    * the leafcutter ants and the carpenter ants, 5 to 7 in a row, and some big clods fell in her last phase. The user
    * wanted all kinds of ants and more of them, and no clods, 2026-12-08.)
    */
+  /** When none of her ants lives, she calls the next ones after this time. */
+  squadPauseSeconds: 2.5,
   squad: {
     rows: 1,
     spacingX: 125,
@@ -2011,7 +2013,9 @@ export const ANT_QUEEN = {
     gloom: { 1: 0.35, 2: 0.5, 3: 0.65 },
     red: { 1: 0, 2: 0.5, 3: 0.9 },
     beats: { 1: 0.6, 2: 1, 3: 1.6 },
-  } satisfies Record<"gloom" | "red" | "beats", Record<1 | 2 | 3, number>>,
+    /** Her court (`render/court.ts`) is calm (0), restless, or frantic (1). */
+    frenzy: { 1: 0, 2: 0.45, 3: 1 },
+  } satisfies Record<"gloom" | "red" | "beats" | "frenzy", Record<1 | 2 | 3, number>>,
 };
 
 /** The carriers of the queen: their group has four, at the rim of her cap. */

@@ -975,6 +975,8 @@ export type AntQueen = EnemyBase &
     sent: number;
     /** The number of times that she called ants in this phase: the kind of her next ants follows it. */
     squads: number;
+    /** The ticks until she calls her next ants. They run only while none of her ants lives. */
+    squadTicks: number;
     /**
      * Her tilt with her cap, in radians around the axis to the camera: more than 0 is to the left (counterclockwise).
      * Her carriers keep to the rim of the tilted cap.

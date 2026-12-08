@@ -144,7 +144,8 @@ describe("the ant queen", () => {
     runUntil(state, () => queen.state === "bending");
     expect(isQueenOpen(queen)).toBe(true);
     expect(queenDamage(queen, 10)).toBeCloseTo(10 * QUEEN.openDamage);
-    // Only the drops of her fan: not the drops of her flight before.
+    // Only the drops of her fan: not the drops of her flight before, and not the spits of her ants.
+    state.enemies = state.enemies.filter((enemy) => !isOneOf(SQUAD_KINDS, enemy.kind));
     state.drops = [];
     runUntil(state, () => queen.state === "flying");
     expect(state.drops).toHaveLength(QUEEN.phases[1].shots);
@@ -183,33 +184,31 @@ describe("the ant queen", () => {
     // Her command shields her, as her cries.
     expect(queenDamage(queen, 10)).toBe(0);
     expect(soldiersOf(state)).toHaveLength(QUEEN.phases[1].soldiers);
-    // Her first block of ants: the flying ants, as wide as her phase says.
-    const ants = state.enemies.filter((enemy) => enemy.kind === "ant");
-    expect(ants).toHaveLength(QUEEN.phases[1].squadColumns);
-    // Her soldiers and her block live: her next turn to command is skipped.
+    // Her soldiers live: her next turn to command is skipped.
     runUntil(state, () => queen.state === "flying");
     const { attacks } = QUEEN.phases[1];
     const turns = attacks.length;
     expect(attackOrder(state, queen, turns - 1)).not.toContain("commanding");
   });
 
-  test("each phase calls its kinds of ants by turns, a new one only when the last one is dead: all kinds come", () => {
-    const { state, queen } = atFirstPlace();
+  test("each phase calls its kinds of ants by turns, the next ones a moment after the last ones are dead: all kinds come", () => {
+    const { state, queen } = fight();
+    const squadOf = () => state.enemies.filter((enemy) => isOneOf(SQUAD_KINDS, enemy.kind));
     const called = new Set<string>();
     for (const phase of [1, 2, 3] as const) {
       if (phase > 1) hurtTo(state, queen, QUEEN.phases[phase].from - 0.01);
       expect(queen.phase).toBe(phase);
       for (const kind of QUEEN.phases[phase].squadKinds) {
-        runUntil(state, () => queen.state === "commanding", 60);
-        const squad = state.enemies.filter((enemy) => isOneOf(SQUAD_KINDS, enemy.kind));
+        // Her first ants come soon after her entrance, the next ones a moment after the last ones are dead.
+        runUntil(state, () => squadOf().length > 0, 12);
+        const squad = squadOf();
         expect(squad.length).toBeGreaterThanOrEqual(QUEEN.phases[phase].squadColumns - 2);
         expect(squad.every((enemy) => enemy.kind === kind)).toBe(true);
         called.add(kind);
-        // A weapon kills the ants and the soldiers: she commands again at her next turn.
-        state.enemies = state.enemies.filter(
-          (enemy) => !isOneOf(SQUAD_KINDS, enemy.kind) && enemy.kind !== "soldier",
-        );
-        runUntil(state, () => queen.state !== "commanding");
+        // A weapon kills them: for a moment, no ants come.
+        state.enemies = state.enemies.filter((enemy) => !isOneOf(SQUAD_KINDS, enemy.kind));
+        for (let tick = 0; tick < TICKS_PER_SECOND; tick++) step(state, NO_INPUT);
+        expect(squadOf()).toHaveLength(0);
       }
     }
     expect([...called].sort()).toEqual([...SQUAD_KINDS].sort());

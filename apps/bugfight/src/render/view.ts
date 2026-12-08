@@ -1,7 +1,7 @@
 import type { SevenColor } from "../content/seven-colors.ts";
 import { supportsWebGL2 } from "@pocket-apps/core/webgl";
 import { Group, type Object3D } from "three";
-import type { EnemyKindName } from "../content/enemies.ts";
+import { ANT_QUEEN, type EnemyKindName } from "../content/enemies.ts";
 import type { NestForm, SceneName } from "../content/scenes.ts";
 import type { SimEvent } from "../sim/events.ts";
 import type { AntQueen, GameState } from "../sim/state.ts";
@@ -112,9 +112,6 @@ function underTree(state: GameState): boolean {
     (enemy) => enemy.kind === "bigcaterpillar" && enemy.state !== "waiting",
   );
 }
-
-/** The frenzy of the court of the queen in each of her phases (`court.ts`): calm, restless, frantic. */
-const FRENZY = { 1: 0, 2: 0.45, 3: 1 } as const;
 
 /** Paints the background of a scene, in a form or with none. */
 function backgroundOf(scene: SceneName, form: NestForm | null = null): Background {
@@ -517,7 +514,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
           show: shown === "antnest",
           queen: queen === undefined ? null : { x: queen.x, y: queen.y },
           alarm: weatherOf(state).alarm,
-          frenzy: queen === undefined ? 0 : FRENZY[queen.phase],
+          frenzy: queen === undefined ? 0 : ANT_QUEEN.alarm.frenzy[queen.phase],
           seconds: moment.seconds,
         });
       },
