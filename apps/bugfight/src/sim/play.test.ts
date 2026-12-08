@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { BOSS_WAVES, FIRST_WAVE, WAVES, type Wave } from "../content/waves.ts";
 import { CAMPAIGN_LEVELS, wavesOfLevel } from "../content/campaign.ts";
 import type { WeaponName } from "../content/weapons.ts";
@@ -7,6 +7,10 @@ import { TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT, type Input } from "./input.ts";
 import { createState, type GameState } from "./state.ts";
 import { step } from "./step.ts";
+
+// Each test plays whole games of up to some minutes of game time. On the computers of the CI, the
+// longest games need more than the 5 seconds that a test has by default.
+vi.setConfig({ testTimeout: 30_000 });
 
 /** Plays a game until it is over or the time ends. Returns the state and the seconds that the game took. */
 function play(
