@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { CAVEIN, CLOD, ROOF } from "../content/enemies.ts";
-import { BOSS_WAVES, FIRST_ANTS } from "../content/waves.ts";
+import { FIRST_ANTS } from "../content/waves.ts";
 import {
   caveinHazard,
   caveinPart,
@@ -21,14 +21,7 @@ import { hurt } from "./hits.ts";
 import { NO_INPUT } from "./input.ts";
 import { lessonHint } from "./lesson.ts";
 import { roundProgress } from "./round.ts";
-import {
-  createState,
-  PLAYER_HIT_RADIUS,
-  type AntQueen,
-  type Clod,
-  type Fall,
-  type GameState,
-} from "./state.ts";
+import { createState, PLAYER_HIT_RADIUS, type Clod, type Fall, type GameState } from "./state.ts";
 import { step } from "./step.ts";
 import { runUntil } from "./testing.ts";
 
@@ -519,18 +512,5 @@ describe("the crumbling roof", () => {
     expect(progress).toBeCloseTo(10 / 40, 5);
     state.enemies.push({ ...clodsOf(state)[0]!, id: 999 });
     expect(roundProgress(state)).toBe(progress);
-  });
-
-  test("in a boss fight, it crumbles only in the last phase of the boss", () => {
-    const state = createState(1, { ...BOSS_WAVES.antqueen, cavein: ROOF.boss });
-    state.player.immortal = true;
-    const queen = state.enemies.find((enemy): enemy is AntQueen => enemy.kind === "antqueen")!;
-    runUntil(state, () => state.tick >= 20 * TICKS_PER_SECOND, 21);
-    expect(clodsOf(state)).toHaveLength(0);
-    expect(state.falls).toHaveLength(0);
-    expect(rumbleOf(state)).toBe(0);
-    queen.phase = 3;
-    runUntil(state, () => clodsOf(state).length > 0, 30);
-    expect(rumbleOf(state)).toBe(ROOF.rumble);
   });
 });

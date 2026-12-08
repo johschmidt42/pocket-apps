@@ -191,19 +191,26 @@ describe("the ant queen", () => {
     expect(attackOrder(state, queen, turns - 1)).not.toContain("commanding");
   });
 
-  test("calls a block of each kind of flying ant by turns, a new one only when the last one is dead", () => {
+  test("each phase calls its kinds of ants by turns, a new one only when the last one is dead: all kinds come", () => {
     const { state, queen } = atFirstPlace();
-    for (const kind of QUEEN.squads) {
-      runUntil(state, () => queen.state === "commanding", 60);
-      const block = state.enemies.filter((enemy) => isOneOf(SQUAD_KINDS, enemy.kind));
-      expect(block.length).toBeGreaterThan(0);
-      expect(block.every((enemy) => enemy.kind === kind)).toBe(true);
-      // A weapon kills the block and the soldiers: she commands again at her next turn.
-      state.enemies = state.enemies.filter(
-        (enemy) => !isOneOf(SQUAD_KINDS, enemy.kind) && enemy.kind !== "soldier",
-      );
-      runUntil(state, () => queen.state !== "commanding");
+    const called = new Set<string>();
+    for (const phase of [1, 2, 3] as const) {
+      if (phase > 1) hurtTo(state, queen, QUEEN.phases[phase].from - 0.01);
+      expect(queen.phase).toBe(phase);
+      for (const kind of QUEEN.phases[phase].squadKinds) {
+        runUntil(state, () => queen.state === "commanding", 60);
+        const squad = state.enemies.filter((enemy) => isOneOf(SQUAD_KINDS, enemy.kind));
+        expect(squad.length).toBeGreaterThanOrEqual(QUEEN.phases[phase].squadColumns - 2);
+        expect(squad.every((enemy) => enemy.kind === kind)).toBe(true);
+        called.add(kind);
+        // A weapon kills the ants and the soldiers: she commands again at her next turn.
+        state.enemies = state.enemies.filter(
+          (enemy) => !isOneOf(SQUAD_KINDS, enemy.kind) && enemy.kind !== "soldier",
+        );
+        runUntil(state, () => queen.state !== "commanding");
+      }
     }
+    expect([...called].sort()).toEqual([...SQUAD_KINDS].sort());
   });
 
   test("lets her soldiers fly out, aim, dive at Seven, and come back from the top", () => {
@@ -305,10 +312,13 @@ describe("the ant queen", () => {
     runUntil(state, () => queen.state === "flying");
     expect(attackOrder(state, queen, 3)).toEqual(orderOf(3, 0, 3));
     runUntil(state, () => queen.state === "bursting");
+    // Only her drops count: the ants that she called spit too.
+    state.enemies = state.enemies.filter((enemy) => !isOneOf(SQUAD_KINDS, enemy.kind));
     state.drops = [];
     runUntil(state, () => queen.state === "flying");
     expect(state.drops).toHaveLength(2 * QUEEN.phases[3].ringShots);
     runUntil(state, () => queen.state === "spraying");
+    state.enemies = state.enemies.filter((enemy) => !isOneOf(SQUAD_KINDS, enemy.kind));
     state.drops = [];
     runUntil(state, () => queen.state === "flying");
     expect(state.drops).toHaveLength(2 * QUEEN.phases[3].shots);

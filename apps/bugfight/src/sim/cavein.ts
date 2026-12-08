@@ -9,7 +9,6 @@ import {
 } from "../content/enemies.ts";
 import { setState, ticksOf, type Circle } from "./enemy-helpers.ts";
 import type { Wave } from "../content/waves.ts";
-import { bossInLastPhase } from "./boss.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
 import { dropPollen } from "./loot.ts";
@@ -22,7 +21,7 @@ import { PLAYER_HIT_RADIUS, type Clod, type Enemy, type Fall, type GameState } f
 // kind that Seven can shoot in its fall, for pollen. The falls get denser, and at the end the tunnel collapses behind
 // Seven: rows of crumbs come down from the top edge. Then the dust settles, and the level is won.
 // See `CAVEIN` and `CLOD` in `content/enemies.ts`. The same falls come in a lighter form while Seven fights other
-// enemies: the crumbling roof (`ROOF`), in a level with waves and in the last phase of the queen.
+// enemies: the crumbling roof (`ROOF`), in a level with waves.
 
 /** A wave of a cave-in has no enemies at its start: the clods come while the roof caves in. */
 export function addClods(): void {
@@ -74,11 +73,6 @@ function othersLive(state: GameState): boolean {
 /** A crumbling roof. */
 type Roof = Extract<CaveinGroup, { kind: "roof" }>;
 
-/** True while the roof crumbles: other enemies live, and with `lastPhase`, a boss is in its last phase. */
-function crumbles(state: GameState, roof: Roof): boolean {
-  return othersLive(state) && (!roof.lastPhase || bossInLastPhase(state));
-}
-
 /**
  * How strong the cave-in rumbles now, from 0 to 1: it grows from the start to the collapse at the end, and it fades
  * while the dust settles. The sound and the picture use it.
@@ -86,7 +80,7 @@ function crumbles(state: GameState, roof: Roof): boolean {
 export function rumbleOf(state: GameState): number {
   const { cavein } = state.wave;
   if (cavein === undefined) return 0;
-  if (cavein.kind === "roof") return crumbles(state, cavein) ? ROOF.rumble : 0;
+  if (cavein.kind === "roof") return othersLive(state) ? ROOF.rumble : 0;
   const seconds = caveinSeconds(state);
   const grow = Math.min(0.3 + (0.7 * seconds) / cavein.seconds, 1);
   const fade = 1 - Math.min(Math.max((seconds - cavein.seconds) / CAVEIN.settleSeconds, 0), 1);
@@ -538,16 +532,12 @@ function dropClod(state: GameState, events: SimEvent[], rich?: boolean): void {
 }
 
 /**
- * The crumbling roof for one tick: while it crumbles (`crumbles`), after the calm start of the wave, now and then a big
- * clod or a crumb falls.
+ * The crumbling roof for one tick: while other enemies live, after the calm start of the wave, now and then a big clod
+ * or a crumb falls.
  */
 function roofFalls(state: GameState, group: Roof, events: SimEvent[]): void {
-  if (state.over !== null || !crumbles(state, group) || caveinSeconds(state) < ROOF.calmSeconds) {
-    return;
-  }
-  if (group.crumbEvery !== null && random(state) < TICK_SECONDS / group.crumbEvery) {
-    state.falls.push(newCrumb(state));
-  }
+  if (state.over !== null || !othersLive(state) || caveinSeconds(state) < ROOF.calmSeconds) return;
+  if (random(state) < TICK_SECONDS / group.crumbEvery) state.falls.push(newCrumb(state));
   if (random(state) < TICK_SECONDS / group.clodEvery) dropClod(state, events);
 }
 

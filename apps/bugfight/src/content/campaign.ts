@@ -107,13 +107,7 @@ export type CampaignLevel =
       staying?: EnemyKindName[];
     }
   | { id: LevelId; kind: "hazard"; hazard: Hazard; seconds: number; form?: NestForm }
-  | {
-      id: LevelId;
-      kind: "boss";
-      boss: BossChoice;
-      /** Optional. True if the roof crumbles in the last phase of the boss (`ROOF.boss`). */
-      roof?: boolean;
-    }
+  | { id: LevelId; kind: "boss"; boss: BossChoice }
   | { id: LevelId; kind: "workshop"; shop: { x: number; y: number }; offers: UpgradeName[] };
 
 /** A part of the campaign: its location and its levels. */
@@ -290,9 +284,7 @@ export const CAMPAIGN: CampaignPart[] = [
         onlyPrimary: false,
       },
       // Later: the second workshop, just before the queen.
-      // In her last phase, the roof of her chamber crumbles (the user's wish, 2026-12-08): some big clods, half of them
-      // rich with gold.
-      { id: "queen", kind: "boss", boss: "antqueen", roof: true },
+      { id: "queen", kind: "boss", boss: "antqueen" },
     ],
   },
 ];
@@ -449,11 +441,7 @@ export function wavesOfLevel(level: CampaignLevel): Wave[] {
           : { cavein: { kind: "hazard", seconds: level.seconds } },
       ];
     case "boss":
-      return [
-        level.roof === true
-          ? { ...BOSS_WAVES[level.boss], cavein: ROOF.boss }
-          : BOSS_WAVES[level.boss],
-      ];
+      return [BOSS_WAVES[level.boss]];
     case "workshop":
       return [];
   }

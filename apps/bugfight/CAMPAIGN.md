@@ -144,7 +144,7 @@ The user started chapter 1 on 2026-12-07. After the first try, the user found it
 8. Hazard level 2, not built yet.
 9. "The Brood Chambers" ("Die Brutkammern"), waves: five mixed waves, the longest level. The normal number.
 10. Workshop 2, just before the queen, not built yet.
-11. "The Queen" ("Die Königin"): the boss fight. In her last phase, the roof of her chamber crumbles (see "The crumbling roof" below).
+11. "The Queen" ("Die Königin"): the boss fight. She calls each kind of ant of the waves but the guard ant: the easy kinds in phase 1, the hard kinds in phase 3 (see "Her command" in DESIGN.md).
 
 Rules and numbers:
 
@@ -262,12 +262,11 @@ The hazard level of chapter 1 (the user agreed to the idea on 2026-12-07): "Cave
 
 ### The crumbling roof (built in version 51.0)
 
-The user's wish after the first play of chapter 1 (2026-12-08): a level that is not only waves and not only clods, but a mix, and some clods in the last phase of the queen. The numbers are in `ROOF` in `src/content/enemies.ts`, the logic is in `roofFalls()` in `src/sim/cavein.ts`.
+The user's wish after the first play of chapter 1 (2026-12-08): a level that is not only waves and not only clods, but a mix. (Some clods fell in the last phase of the queen too: the user wanted more ants there instead, 2026-12-08.) The numbers are in `ROOF` in `src/content/enemies.ts`, the logic is in `roofFalls()` in `src/sim/cavein.ts`.
 
-- **The group:** the group `cavein` of a wave has two kinds: "hazard" (the cave-in above, with its time) and "roof" (the crumbling roof). A level with waves gets the roof in each wave with `roof: true` (`ROOF.waves`), a boss level in the last phase of its boss (`ROOF.boss`, `lastPhase`). Only the campaign gives the queen the roof: in the free play, she can fight in the garden, which has no roof.
-- **What falls:** big clods (one each 3.5 seconds on average, at the queen one each 5 seconds) and crumbs (one each 1.8 seconds; at the queen none), with the shadows, the fill of time and the pictures of the cave-in. Half of the big clods are rich with gold: they lie on the floor as boulders and give 4 grains of pollen. No patterns, no collapse and no hints come: the player knows the falls from the cave-in.
+- **The group:** the group `cavein` of a wave has two kinds: "hazard" (the cave-in above, with its time) and "roof" (the crumbling roof). A level with waves gets the roof in each wave with `roof: true` (`ROOF.waves`).
+- **What falls:** big clods (one each 3.5 seconds on average) and crumbs (one each 1.8 seconds), with the shadows, the fill of time and the pictures of the cave-in. Half of the big clods are rich with gold: they lie on the floor as boulders and give 4 grains of pollen. No patterns, no collapse and no hints come: the player knows the falls from the cave-in.
 - **When:** after 4 calm seconds at the start of each wave (the ants fly in first), and only while other enemies live. When the last one is dead, nothing more falls, and a boulder crumbles at once, without pollen: the wave is over. The rumble of the earth sounds soft (0.35) while the roof crumbles. The music stays the music of the fight.
-- **The bot** won the queen of the campaign with the fire power 4 in 6 of 6 games: 2 to 6 big clods fell in her last phase. A player with less fire power stays longer in the last phase and sees more of them.
 
 ### The storm of the mini boss (built in version 42.0)
 

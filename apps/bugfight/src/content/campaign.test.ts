@@ -57,8 +57,6 @@ describe("the campaign", () => {
     // The cave-in plays in the tunnels of the nest.
     expect(levelOf("cave-in")).toMatchObject({ hazard: "cavein", form: "tunnels" });
     expect(wavesOfLevel(levelOf("cave-in"))).toEqual([{ cavein: { kind: "hazard", seconds: 90 } }]);
-    // In the last phase of the queen, the roof of her chamber crumbles.
-    expect(wavesOfLevel(levelOf("queen"))).toEqual([{ ...BOSS_WAVES.antqueen, cavein: ROOF.boss }]);
     // In "The Crumbling Roof", the roof crumbles in each wave; in the other levels with waves, it does not.
     for (const level of chapter?.levels ?? []) {
       if (level.kind !== "waves") continue;
@@ -73,7 +71,7 @@ describe("the campaign", () => {
     );
     expect(waves.filter((wave) => wave.includes("leafcutters") && wave.length === 1)).toEqual([]);
     expect(waves.filter((wave) => wave.includes("leafcutters")).length).toBeGreaterThan(0);
-    expect(levelOf("queen")).toEqual({ id: "queen", kind: "boss", boss: "antqueen", roof: true });
+    expect(levelOf("queen")).toEqual({ id: "queen", kind: "boss", boss: "antqueen" });
     // Drops come by chance in chapter 1: the tutorial taught them.
     expect(dropsIn(levelOf("nest-entrance"))).toBe(true);
     expect(onlyPrimaryIn(levelOf("nest-entrance"))).toBe(false);

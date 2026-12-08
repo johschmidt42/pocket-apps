@@ -35,11 +35,6 @@ export function newBossParts(hitPoints: number): BossParts {
   };
 }
 
-/** True while a boss is in its last phase. */
-export function bossInLastPhase(state: GameState): boolean {
-  return state.enemies.some((enemy) => isBoss(enemy) && NEXT_PHASE[enemy.phase] === null);
-}
-
 /** True if the kind of an enemy is a boss. */
 export function isBossKind(kind: Enemy["kind"]): boolean {
   return isOneOf(BOSS_CHOICES, kind);

@@ -973,7 +973,7 @@ export type AntQueen = EnemyBase &
     sprayed: number;
     /** The number of soldiers that she sent: the places of her next soldiers follow it. */
     sent: number;
-    /** The number of blocks of ants that she called: the kind of her next block follows it. */
+    /** The number of times that she called ants in this phase: the kind of her next ants follows it. */
     squads: number;
     /**
      * Her tilt with her cap, in radians around the axis to the camera: more than 0 is to the left (counterclockwise).

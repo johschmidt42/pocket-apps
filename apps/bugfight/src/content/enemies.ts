@@ -406,12 +406,10 @@ export type RainGroup = { seconds: number };
  * Things fall from the roof of the ant nest:
  * - "hazard": the cave-in, the hazard level of the tunnels (`CAVEIN`). No enemy comes: things fall for `seconds`.
  * - "roof": the roof crumbles while Seven fights other enemies (`ROOF`): big clods and some crumbs fall, one each
- *   `clodEvery` and `crumbEvery` on average (`null`: no crumbs), as long as other enemies live. No patterns and no collapse come. With
- *   `lastPhase`, only while a boss is in its last phase.
+ *   `clodEvery` and `crumbEvery` on average, as long as other enemies live. No patterns and no collapse come.
  */
 export type CaveinGroup =
-  | { kind: "hazard"; seconds: number }
-  | { kind: "roof"; clodEvery: number; crumbEvery: number | null; lastPhase: boolean };
+  { kind: "hazard"; seconds: number } | { kind: "roof"; clodEvery: number; crumbEvery: number };
 
 /** The time between two falls of a cave-in: at its start and at its end. */
 export type FallGap = { start: number; end: number };
@@ -569,19 +567,15 @@ export const CAVEIN = {
 };
 
 /**
- * The roof crumbles while Seven fights (the user's wish, 2026-12-08): a level that mixes waves and clods, and some
- * clods in the last phase of the queen. Big clods fall as in the cave-in. Half of them are rich with veins of gold. In
- * a level, crumbs fall too. No patterns and no collapse come. Things fall only while other enemies live. When the last
- * one is dead, nothing more falls, and a rich clod on the floor crumbles. All times are in seconds.
+ * The roof crumbles while Seven fights (the user's wish, 2026-12-08): a level that mixes waves and clods. Big clods
+ * and crumbs fall as in the cave-in. Half of the big clods are rich with veins of gold. No patterns and no collapse
+ * come. Things fall only while other enemies live. When the last one is dead, nothing more falls, and a rich clod on
+ * the floor crumbles. (Some clods fell in the last phase of the queen too: the user wanted more ants there instead.)
+ * All times are in seconds.
  */
 export const ROOF = {
   /** In a level with waves (`roof` in `content/campaign.ts`). */
-  waves: { kind: "roof", clodEvery: 3.5, crumbEvery: 1.8, lastPhase: false } satisfies CaveinGroup,
-  /**
-   * In the last phase of the queen in the campaign: only some big clods, no crumbs ("not too many, but some", the
-   * user). (In the free play, she can fight in a scene without a roof, for example the garden. There, nothing falls.)
-   */
-  boss: { kind: "roof", clodEvery: 5, crumbEvery: null, lastPhase: true } satisfies CaveinGroup,
+  waves: { kind: "roof", clodEvery: 3.5, crumbEvery: 1.8 } satisfies CaveinGroup,
   /** At the start of a wave, nothing falls for this time: the enemies fly in first. */
   calmSeconds: 4,
   /** The roof rumbles this loud (0 to 1) while it crumbles. */
@@ -1780,8 +1774,20 @@ export type AntQueenGroup = {
  */
 export type QueenAttack = "fan" | "ring" | "ram" | "command";
 
-/** The kinds of ants of the blocks that the queen calls: all flying ants of the waves. */
-export const SQUAD_KINDS = ["ant", "fireant", "leafcutter", "carpenter"] as const;
+/**
+ * The kinds of ants that the queen calls: all ants of the waves but the guard ant (the user's wish, 2026-12-08: each
+ * kind of ant comes in her fight).
+ */
+export const SQUAD_KINDS = [
+  "ant",
+  "fireant",
+  "leafcutter",
+  "carpenter",
+  "woodant",
+  "armyant",
+  "kamikaze",
+  "trapjaw",
+] as const;
 export type SquadKind = (typeof SQUAD_KINDS)[number];
 
 /** One phase of the queen of the ants. */
@@ -1809,7 +1815,15 @@ export type QueenPhase = {
   dripEverySeconds: number;
   /** She commands this many soldiers at a time, and only while fewer of them live. */
   soldiers: number;
-  /** The blocks of ants that she calls have this many ants, in one row. */
+  /**
+   * The kinds of ants that she calls in this phase, by turns: the easy ones first, the hardest ones last (the user's
+   * wish, 2026-12-08).
+   */
+  squadKinds: readonly SquadKind[];
+  /**
+   * A block of ants that she calls has this many ants, in one row. A column of army ants has 2 more, and the row of
+   * trap-jaw ants 2 fewer (`squads.ts`).
+   */
   squadColumns: number;
 };
 
@@ -1929,7 +1943,8 @@ export const ANT_QUEEN = {
       ramSpeed: 760,
       dripEverySeconds: 0.7,
       soldiers: 2,
-      squadColumns: 5,
+      squadKinds: ["ant", "leafcutter", "fireant"],
+      squadColumns: 8,
     },
     2: {
       from: 2 / 3,
@@ -1943,7 +1958,8 @@ export const ANT_QUEEN = {
       ramSpeed: 900,
       dripEverySeconds: 0.4,
       soldiers: 2,
-      squadColumns: 6,
+      squadKinds: ["carpenter", "woodant", "armyant"],
+      squadColumns: 9,
     },
     3: {
       from: 1 / 3,
@@ -1957,15 +1973,16 @@ export const ANT_QUEEN = {
       ramSpeed: 1050,
       dripEverySeconds: 0.28,
       soldiers: 3,
-      squadColumns: 7,
+      squadKinds: ["kamikaze", "trapjaw"],
+      squadColumns: 9,
     },
   } satisfies Record<1 | 2 | 3, QueenPhase>,
   /**
-   * The blocks of ants that she calls, by turns: the flying ants (they spit), the fire ants (their anger), the
-   * leafcutter ants (their curtain of leaves) and the carpenter ants (they dive). Each block is one row over her places,
-   * with `squadColumns` of her phase. She calls a new block only when the last one is dead.
+   * The ants that she calls (`squadKinds` of her phase). A block is one row over her places, with `squadColumns` of her
+   * phase. She calls new ants only when the last ones are dead. (First, she called only the flying ants, the fire ants,
+   * the leafcutter ants and the carpenter ants, 5 to 7 in a row, and some big clods fell in her last phase. The user
+   * wanted all kinds of ants and more of them, and no clods, 2026-12-08.)
    */
-  squads: SQUAD_KINDS,
   squad: {
     rows: 1,
     spacingX: 125,

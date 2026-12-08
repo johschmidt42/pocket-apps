@@ -486,10 +486,11 @@ function command(state: GameState, queen: AntQueen, count: number): void {
   queen.sent += count;
 }
 
-/** She calls the next block of ants, by turns of the kinds, as wide as her phase says. */
+/** She calls the next ants: the kinds of her phase by turns, as many as her phase says. */
 function callNextSquad(state: GameState, queen: AntQueen): void {
-  const kind = QUEEN.squads[queen.squads % QUEEN.squads.length] ?? "ant";
-  callSquad(state, kind, { ...QUEEN.squad, columns: phaseOf(queen).squadColumns });
+  const { squadKinds, squadColumns } = phaseOf(queen);
+  const kind = squadKinds[queen.squads % squadKinds.length] ?? "ant";
+  callSquad(state, kind, squadColumns);
   queen.squads += 1;
 }
 
@@ -670,6 +671,8 @@ export function hurtAntQueen(queen: AntQueen, before: number, events: SimEvent[]
   const was = queen.state;
   if (!nextPhase(queen, events)) return;
   queen.attacks = 0;
+  // The first ants of a new phase are of its first kind.
+  queen.squads = 0;
   queen.rageFrom = was === "ramming" || was === "falling" ? was : null;
 }
 
