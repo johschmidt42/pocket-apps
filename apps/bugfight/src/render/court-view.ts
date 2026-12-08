@@ -20,8 +20,8 @@ import { paintWorker } from "./workers-view.ts";
 
 /**
  * The court of the queen of the ants in the picture (see `court.ts`): two meshes, one for each step of the legs, each
- * with all workers in one draw call. The court shows only in the ant nest. It fades in with her entrance, and after her
- * death its workers flee into the walls.
+ * with all workers in one draw call. The court shows only in the ant nest. Its workers walk in with her entrance, and
+ * after her death they run away.
  */
 export type CourtView = {
   object: Group;
@@ -32,29 +32,32 @@ export type CourtView = {
 
 /**
  * `show`: the queen is in the game, in the ant nest. `queen`: her place, or `null` when she is not in the game.
- * `alarm`: the red light of the alarm now. `frenzy`: from 0 to 1, from her phase. `seconds`: the time since the last
- * update.
+ * `drum`: how far the court drums to her now. `frenzy`: from 0 to 1, from her phase. `seconds`: the time since the
+ * last update.
  */
 export type CourtScene = {
   show: boolean;
   queen: Point | null;
-  alarm: number;
+  drum: number;
   frenzy: number;
   seconds: number;
 };
 
-/** The side of the square of one worker of the court, in field units: bigger than the workers on the trails. */
-export const COURTIER_SIZE = 108;
+/**
+ * The side of the square of one worker of the court, in field units (the worker fills about a third of it). It is on
+ * the floor, far below Seven: bigger than the workers on the trails, and much smaller than the flying ants.
+ */
+export const COURTIER_SIZE = 62;
 
-/** The court fades in in this time. */
-const FADE_IN_SECONDS = 1.5;
+/** The court fades in in this time: its workers walk in from out of the picture, but a wide screen shows more. */
+const FADE_IN_SECONDS = 0.5;
 
-/** The number of pixels of one picture of a worker: twice the picture of a worker on a trail. */
-const CELL = 128;
+/** The number of pixels of one picture of a worker, as the picture of a worker on a trail. */
+const CELL = 64;
 
-/** The workers of the court are a warm red brown, lighter than the workers on the trails: they stand out. */
-const COURT_TONE: Tone = { hue: 16, saturation: 45, lightness: 27 };
-const COURT_SHINE: Tone = { hue: 26, saturation: 45, lightness: 55 };
+/** The workers of the court are a dark warm brown, a little lighter than the workers on the trails. */
+const COURT_TONE: Tone = { hue: 18, saturation: 34, lightness: 17 };
+const COURT_SHINE: Tone = { hue: 24, saturation: 28, lightness: 38 };
 
 /** The picture of a worker of the court with its legs in one step. */
 function courtierPicture(step: number): CanvasTexture {
@@ -62,7 +65,6 @@ function courtierPicture(step: number): CanvasTexture {
   canvas.width = CELL;
   canvas.height = CELL;
   const context = context2d(canvas);
-  context.scale(CELL / 64, CELL / 64);
   paintWorker(context, 0, step, null, COURT_TONE, COURT_SHINE);
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
@@ -92,6 +94,7 @@ export function createCourtView(): CourtView {
   /** The pictures are painted the first time that the court shows: most games never show it. */
   let painted = false;
   let presence = 0;
+  /** The time since the court came. */
   let time = 0;
   /** The time since her death, or `null` while she lives or before she came. */
   let fled: number | null = null;
@@ -102,7 +105,7 @@ export function createCourtView(): CourtView {
   const turn = new Quaternion();
   const zAxis = new Vector3(0, 0, 1);
   const place = new Vector3();
-  const scale = new Vector3(COURTIER_SIZE, COURTIER_SIZE, 1);
+  const scale = new Vector3();
 
   const paint = () => {
     if (painted) return;
@@ -117,18 +120,20 @@ export function createCourtView(): CourtView {
     object.visible = false;
     presence = 0;
     fled = null;
+    time = 0;
   };
 
   return {
     object,
     update(scene) {
-      time += scene.seconds;
       if (scene.show && scene.queen !== null) {
+        time += scene.seconds;
         presence = Math.min(presence + scene.seconds / FADE_IN_SECONDS, 1);
         fled = null;
         frenzy = scene.frenzy;
       } else if (presence > 0) {
-        // She is dead (or the scene changed): the court flees.
+        // She is dead (or the scene changed): the court runs away.
+        time += scene.seconds;
         fled = (fled ?? 0) + scene.seconds;
         if (fled >= FLEE_SECONDS || !scene.show) {
           hide();
@@ -143,7 +148,7 @@ export function createCourtView(): CourtView {
       const moment: CourtMoment = {
         time,
         queen: scene.queen,
-        alarm: fled === null ? scene.alarm : 0,
+        drum: fled === null ? scene.drum : 0,
         frenzy,
         fled,
       };
@@ -152,6 +157,7 @@ export function createCourtView(): CourtView {
         const pose = courtierPose(courtier, moment);
         place.set(pose.x, pose.y, 0);
         turn.setFromAxisAngle(zAxis, pose.turn);
+        scale.set(COURTIER_SIZE * pose.size, COURTIER_SIZE * pose.size, 1);
         matrix.compose(place, turn, scale);
         const count = counts[pose.step] ?? 0;
         meshes[pose.step]?.setMatrixAt(count, matrix);
@@ -163,10 +169,7 @@ export function createCourtView(): CourtView {
       });
       for (const material of materials) material.opacity = presence * fleeOpacity(fled);
     },
-    reset() {
-      hide();
-      time = 0;
-    },
+    reset: hide,
     dispose() {
       geometry.dispose();
       for (const material of materials) {

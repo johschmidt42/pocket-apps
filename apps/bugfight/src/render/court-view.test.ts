@@ -17,9 +17,9 @@ function fakeCanvas() {
 const FIGHT: CourtScene = {
   show: true,
   queen: { x: 0, y: 200 },
-  alarm: 0,
+  drum: 0,
   frenzy: 0,
-  seconds: 0.5,
+  seconds: 0.25,
 };
 
 const meshesOf = (view: ReturnType<typeof createCourtView>) =>
@@ -41,7 +41,7 @@ describe("the view of the court of the queen", () => {
     view.dispose();
   });
 
-  it("fades in with the queen, shows all workers, and flees and fades after her death", () => {
+  it("comes with the queen, shows all workers, and runs away and fades after her death", () => {
     fakeCanvas();
     const view = createCourtView();
     view.update(FIGHT);
@@ -52,9 +52,11 @@ describe("the view of the court of the queen", () => {
     expect(half).toBeLessThan(1);
     for (let index = 0; index < 4; index++) view.update(FIGHT);
     expect(meshesOf(view)[0]!.material.opacity).toBe(1);
-    // She dies: the court flees and fades, then it is gone.
+    // She dies: the court runs away and fades, then it is gone.
     view.update({ ...FIGHT, queen: null, seconds: FLEE_SECONDS / 2 });
     expect(view.object.visible).toBe(true);
+    expect(meshesOf(view)[0]!.material.opacity).toBe(1);
+    view.update({ ...FIGHT, queen: null, seconds: FLEE_SECONDS / 2 - 0.3 });
     expect(meshesOf(view)[0]!.material.opacity).toBeCloseTo(0.5);
     view.update({ ...FIGHT, queen: null, seconds: FLEE_SECONDS });
     expect(view.object.visible).toBe(false);

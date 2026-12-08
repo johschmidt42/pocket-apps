@@ -144,7 +144,7 @@ The user started chapter 1 on 2026-12-07. After the first try, the user found it
 8. Hazard level 2, not built yet.
 9. "The Brood Chambers" ("Die Brutkammern"), waves: five mixed waves, the longest level. The normal number.
 10. Workshop 2, just before the queen, not built yet.
-11. "The Queen" ("Die Königin"): the boss fight, in her own hall (the form "throne"), with her court along the walls and the red light of the alarm from phase 2 on (see "Her hall, her court and the alarm" in DESIGN.md). She calls each kind of ant of the waves but the guard ant: the easy kinds in phase 1, the hard kinds in phase 3 (see "Her command" in DESIGN.md).
+11. "The Queen" ("Die Königin"): the boss fight, in her own hall (the form "throne"), with her court in a half circle on the floor, which drums from phase 2 on (see "Her hall, her court and the alarm" in DESIGN.md). She calls each kind of ant of the waves but the guard ant: the easy kinds in phase 1, the hard kinds in phase 3 (see "Her command" in DESIGN.md).
 
 Rules and numbers:
 

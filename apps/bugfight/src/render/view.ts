@@ -27,6 +27,7 @@ import { createTreeView, OPEN_SKY } from "./tree-view.ts";
 import { createCourtView } from "./court-view.ts";
 import { createWeatherView } from "./weather-view.ts";
 import { entranceOf } from "../sim/bigcaterpillar.ts";
+import { antQueenAlarm } from "../sim/antqueen.ts";
 import { weatherOf } from "../sim/weather.ts";
 import { createPlayerView } from "./player-view.ts";
 import { createLootView } from "./loot-view.ts";
@@ -513,7 +514,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
         court.update({
           show: shown === "antnest",
           queen: queen === undefined ? null : { x: queen.x, y: queen.y },
-          alarm: weatherOf(state).alarm,
+          drum: queen === undefined ? 0 : antQueenAlarm(state, queen).drum,
           frenzy: queen === undefined ? 0 : ANT_QUEEN.alarm.frenzy[queen.phase],
           seconds: moment.seconds,
         });

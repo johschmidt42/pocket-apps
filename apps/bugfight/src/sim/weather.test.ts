@@ -9,7 +9,7 @@ import { weatherOf } from "./weather.ts";
 describe("the weather of a game", () => {
   test("the sun shines in a game with waves", () => {
     const state = createState(1);
-    expect(weatherOf(state)).toEqual({ clouds: 0, rain: 0, patter: 0, drizzle: 0, alarm: 0 });
+    expect(weatherOf(state)).toEqual({ clouds: 0, rain: 0, patter: 0, drizzle: 0 });
   });
 
   test("a shower of rain has its clouds and its rain, but no drizzle in the background", () => {
@@ -32,29 +32,22 @@ describe("the weather of a game", () => {
       rain: BIG_CATERPILLAR.storm.drizzle[1],
       patter: 0,
       drizzle: BIG_CATERPILLAR.storm.drizzle[1],
-      alarm: 0,
     });
   });
 
-  test("the fight with the queen of the ants has the alarm of her nest: darker, and a red light that pulses from phase 2 on", () => {
+  test("the fight with the queen of the ants has the gloom of her nest: darker in each phase, without rain", () => {
     const state = createState(1, BOSS_WAVES.antqueen);
     state.player.immortal = true;
     const queen = state.enemies.find((enemy): enemy is AntQueen => enemy.kind === "antqueen")!;
-    expect(weatherOf(state)).toEqual({ clouds: 0, rain: 0, patter: 0, drizzle: 0, alarm: 0 });
-    // Her entrance cry lights up the alarm.
+    expect(weatherOf(state)).toEqual({ clouds: 0, rain: 0, patter: 0, drizzle: 0 });
     runUntil(state, () => queen.state === "roaring");
-    expect(weatherOf(state)).toMatchObject({ clouds: ANT_QUEEN.alarm.gloom[1], alarm: 1 });
-    // In phase 1, no alarm.
-    runUntil(state, () => queen.state === "idle");
-    expect(weatherOf(state).alarm).toBe(0);
-    // In phase 2, the alarm pulses.
-    queen.phase = 2;
-    const alarms = Array.from({ length: TICKS_PER_SECOND }, () => {
-      state.tick += 1;
-      return weatherOf(state).alarm;
+    expect(weatherOf(state)).toEqual({
+      clouds: ANT_QUEEN.alarm.gloom[1],
+      rain: 0,
+      patter: 0,
+      drizzle: 0,
     });
-    expect(Math.min(...alarms)).toBeCloseTo(0.3 * ANT_QUEEN.alarm.red[2], 2);
-    expect(Math.max(...alarms)).toBeCloseTo(ANT_QUEEN.alarm.red[2], 2);
+    queen.phase = 2;
     expect(weatherOf(state).clouds).toBe(ANT_QUEEN.alarm.gloom[2]);
   });
 });

@@ -2005,17 +2005,17 @@ export const ANT_QUEEN = {
   lootClumps: 16,
   /**
    * The alarm of her nest (the user's wish, 2026-12-08: something for her, as the storm for the big caterpillar). In
-   * her entrance, her hall gets darker (`gloom`, as the clouds of the storm). From phase 2 on, a red light of alarm
-   * pulses at the edges of the picture in the beat of a heart (`red`, `beats` per second), and her court drums. Her
-   * cries light up the alarm fully.
+   * her entrance, her hall gets darker (`gloom`, as the clouds of the storm). From phase 2 on, her court drums to her
+   * with their heads in the beat of a heart (`drum`: how far, `beats` per second). In her cries, they drum fully. No
+   * red light: the user said that a red pulse looks as if Seven is near his death.
    */
   alarm: {
     gloom: { 1: 0.35, 2: 0.5, 3: 0.65 },
-    red: { 1: 0, 2: 0.5, 3: 0.9 },
+    drum: { 1: 0, 2: 0.5, 3: 0.9 },
     beats: { 1: 0.6, 2: 1, 3: 1.6 },
     /** Her court (`render/court.ts`) is calm (0), restless, or frantic (1). */
     frenzy: { 1: 0, 2: 0.45, 3: 1 },
-  } satisfies Record<"gloom" | "red" | "beats" | "frenzy", Record<1 | 2 | 3, number>>,
+  } satisfies Record<"gloom" | "drum" | "beats" | "frenzy", Record<1 | 2 | 3, number>>,
 };
 
 /** The carriers of the queen: their group has four, at the rim of her cap. */

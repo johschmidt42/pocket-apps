@@ -1,11 +1,4 @@
-import {
-  AdditiveBlending,
-  BufferAttribute,
-  Group,
-  Mesh,
-  MeshBasicMaterial,
-  PlaneGeometry,
-} from "three";
+import { AdditiveBlending, Group, Mesh, MeshBasicMaterial, PlaneGeometry } from "three";
 import { keys } from "../models/pose.ts";
 import { FIELD } from "../sim/field.ts";
 import type { SimEvent } from "../sim/events.ts";
@@ -14,9 +7,8 @@ import { LAYER } from "./stage.ts";
 
 /**
  * The weather of a game (`weatherOf()` in `sim/weather.ts`): the clouds darken the background, a lightning lights up
- * the whole picture for a moment, and in the storm of a boss a fine drizzle falls in the background. In the hall of
- * the queen of the ants, the red light of the alarm pulses at the edges. The figures stay brighter than the
- * background: the player sees them well.
+ * the whole picture for a moment, and in the storm of a boss a fine drizzle falls in the background. The figures stay
+ * brighter than the background: the player sees them well.
  */
 export type WeatherView = {
   object: Group;
@@ -83,33 +75,6 @@ const FLASH_COLOR = "#dfe8ff";
 /** The flash is this bright at most over the whole picture. */
 const FLASH_LIGHT = 0.3;
 
-/** The deep red of the alarm of the nest. */
-const ALARM_COLOR = "#ff2a12";
-
-/** The red light of the alarm at its strongest: the opacity of the edges of the picture. */
-const ALARM_LIGHT = 0.5;
-
-/**
- * The plane of the light of the alarm: clear in the middle, red at the edges of the field and beyond them. Each corner
- * of its grid has its own opacity (a fourth part of its color): no picture is needed.
- */
-function alarmPlane(): PlaneGeometry {
-  const plane = new PlaneGeometry(FIELD.width * COVER, FIELD.height * COVER, 32, 18);
-  const corners = plane.getAttribute("position");
-  const colors = new Float32Array(corners.count * 4);
-  for (let index = 0; index < corners.count; index++) {
-    // 1 at the middle of each edge of the field, about 1.4 at its corners.
-    const reach = Math.hypot(
-      corners.getX(index) / (FIELD.width / 2),
-      corners.getY(index) / (FIELD.height / 2),
-    );
-    const light = Math.min(Math.max((reach - 0.45) / 0.6, 0), 1) ** 1.3;
-    colors.set([1, 1, 1, light], index * 4);
-  }
-  plane.setAttribute("color", new BufferAttribute(colors, 4));
-  return plane;
-}
-
 /** The planes are larger than the field: the camera shakes. */
 const COVER = 1.5;
 
@@ -141,26 +106,12 @@ export function createWeatherView(): WeatherView {
     blending: AdditiveBlending,
     depthWrite: false,
   });
-  const alarmShape = alarmPlane();
-  const alarmMaterial = new MeshBasicMaterial({
-    color: ALARM_COLOR,
-    vertexColors: true,
-    transparent: true,
-    opacity: 0,
-    depthWrite: false,
-  });
-  // The shade lies over the background and under the gas, the enemies and Seven. The flash lies over all. The light of
-  // the alarm lies over the shade: the figures stay clear.
+  // The shade lies over the background and under the gas, the enemies and Seven. The flash lies over all.
   const shade = new Mesh(square, shadeMaterial);
-  shade.name = "shade";
   shade.position.z = LAYER.weather - LAYER.flash;
-  const alarm = new Mesh(alarmShape, alarmMaterial);
-  alarm.name = "alarm";
-  alarm.position.z = shade.position.z + 2;
   const flash = new Mesh(square, flashMaterial);
-  flash.name = "flash";
   object.position.z = LAYER.flash;
-  object.add(shade, alarm, flash);
+  object.add(shade, flash);
   // The drizzle falls over the shade: the clouds do not hide it. It is under the enemies.
   const streak = new PlaneGeometry(1, 1);
   const drizzle = new Group();
@@ -222,9 +173,6 @@ export function createWeatherView(): WeatherView {
       flashMaterial.opacity = FLASH_LIGHT * light * openSky;
       shade.visible = shadeMaterial.opacity > 0;
       flash.visible = flashMaterial.opacity > 0;
-      // The alarm follows its beat at once: a soft change would smear the beat.
-      alarmMaterial.opacity = ALARM_LIGHT * weather.alarm;
-      alarm.visible = alarmMaterial.opacity > 0;
     },
     flash: flashLight,
     figureLight: () => 1 - FIGURE_SHADE * Math.min(clouds, 1) + FIGURE_FLASH * flashLight(),
@@ -234,7 +182,6 @@ export function createWeatherView(): WeatherView {
       sinceFlash = null;
       shade.visible = false;
       flash.visible = false;
-      alarm.visible = false;
       drizzle.visible = false;
     },
     dispose() {
@@ -242,8 +189,6 @@ export function createWeatherView(): WeatherView {
       streak.dispose();
       shadeMaterial.dispose();
       flashMaterial.dispose();
-      alarmMaterial.dispose();
-      alarmShape.dispose();
       for (const depth of depths) depth.material.dispose();
     },
   };

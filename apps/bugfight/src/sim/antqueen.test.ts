@@ -3,6 +3,7 @@ import { isOneOf } from "@pocket-apps/core/one-of";
 import { ANT_QUEEN as QUEEN, SOLDIER, SQUAD_KINDS, type QueenAttack } from "../content/enemies.ts";
 import { BOSS_WAVES } from "../content/waves.ts";
 import {
+  antQueenAlarm,
   antQueenCry,
   isQueenHarmless,
   isQueenPeeking,
@@ -346,6 +347,22 @@ describe("the ant queen", () => {
     const third = drumsIn(10);
     expect(third).toBeGreaterThan(second);
     expect(third).toBeLessThanOrEqual(10 * QUEEN.alarm.beats[3]);
+  });
+
+  test("the alarm of her nest: her court drums from phase 2 on, in the beat of a heart, and fully in her cries", () => {
+    const { state, queen } = fight();
+    expect(antQueenAlarm(state, queen)).toEqual({ gloom: 0, drum: 0 });
+    runUntil(state, () => queen.state === "roaring");
+    expect(antQueenAlarm(state, queen)).toEqual({ gloom: QUEEN.alarm.gloom[1], drum: 1 });
+    runUntil(state, () => queen.state === "idle");
+    expect(antQueenAlarm(state, queen).drum).toBe(0);
+    queen.phase = 2;
+    const drums = Array.from({ length: TICKS_PER_SECOND }, () => {
+      state.tick += 1;
+      return antQueenAlarm(state, queen).drum;
+    });
+    expect(Math.min(...drums)).toBeCloseTo(0.3 * QUEEN.alarm.drum[2], 2);
+    expect(Math.max(...drums)).toBeCloseTo(QUEEN.alarm.drum[2], 2);
   });
 
   test("takes no damage from a chestnut rocket in her cries, and the silk of a silk bomb does not wrap her then", () => {

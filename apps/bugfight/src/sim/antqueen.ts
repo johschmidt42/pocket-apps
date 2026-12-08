@@ -575,9 +575,9 @@ function beatsAt(tick: number, queen: AntQueen): number {
   return tick * TICK_SECONDS * QUEEN.alarm.beats[queen.phase];
 }
 
-/** At each beat of the alarm, her court drums: from phase 2 on, while the red light pulses (`antQueenAlarm`). */
+/** At each beat of the alarm, her court drums: from phase 2 on (`antQueenAlarm`). */
 function drum(state: GameState, queen: AntQueen, events: SimEvent[]): void {
-  if (QUEEN.alarm.red[queen.phase] === 0 || isShielded(queen) || state.over !== null) return;
+  if (QUEEN.alarm.drum[queen.phase] === 0 || isShielded(queen) || state.over !== null) return;
   const beat = Math.floor(beatsAt(state.tick, queen));
   if (beat !== Math.floor(beatsAt(state.tick - 1, queen))) events.push({ type: "court-drum" });
 }
@@ -723,21 +723,21 @@ export function heartbeat(part: number): number {
 }
 
 /**
- * The alarm of her nest now (`QUEEN.alarm`): the gloom of her hall (as the clouds of a storm), and the red light of
- * the alarm, from 0 to 1, in the beat of a heart.
+ * The alarm of her nest now (`QUEEN.alarm`): the gloom of her hall (as the clouds of a storm), and how far her court
+ * drums to her, from 0 to 1, in the beat of a heart.
  */
-export function antQueenAlarm(state: GameState, queen: AntQueen): { gloom: number; alarm: number } {
-  const { gloom, red } = QUEEN.alarm;
+export function antQueenAlarm(state: GameState, queen: AntQueen): { gloom: number; drum: number } {
+  const { gloom, drum } = QUEEN.alarm;
   if (isEntering(queen)) {
     const entry = ticksOf(QUEEN.entrySeconds);
     const part = queen.state === "waiting" ? 0 : Math.min(queen.stateTicks / entry, 1);
-    return { gloom: part * gloom[1], alarm: 0 };
+    return { gloom: part * gloom[1], drum: 0 };
   }
   if (queen.state === "roaring" || queen.state === "raging") {
-    return { gloom: gloom[queen.phase], alarm: 1 };
+    return { gloom: gloom[queen.phase], drum: 1 };
   }
   const beat = beatsAt(state.tick, queen) % 1;
-  return { gloom: gloom[queen.phase], alarm: red[queen.phase] * (0.3 + 0.7 * heartbeat(beat)) };
+  return { gloom: gloom[queen.phase], drum: drum[queen.phase] * (0.3 + 0.7 * heartbeat(beat)) };
 }
 
 /** Her death: a shower of pollen. */

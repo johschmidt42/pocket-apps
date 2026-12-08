@@ -17,8 +17,6 @@ export type Weather = {
   patter: number;
   /** The drizzle in the background, from 0 to 1. It is only a picture. */
   drizzle: number;
-  /** The red light of the alarm of the nest of the queen, from 0 to 1. It pulses. */
-  alarm: number;
 };
 
 export function weatherOf(state: GameState): Weather {
@@ -27,13 +25,12 @@ export function weatherOf(state: GameState): Weather {
   );
   if (boss !== undefined) {
     const { clouds, drizzle } = bigCaterpillarStorm(state, boss);
-    return { clouds, rain: drizzle, patter: 0, drizzle, alarm: 0 };
+    return { clouds, rain: drizzle, patter: 0, drizzle };
   }
   const queen = state.enemies.find((enemy): enemy is AntQueen => enemy.kind === "antqueen");
   if (queen !== undefined) {
-    const { gloom, alarm } = antQueenAlarm(state, queen);
-    return { clouds: gloom, rain: 0, patter: 0, drizzle: 0, alarm };
+    return { clouds: antQueenAlarm(state, queen).gloom, rain: 0, patter: 0, drizzle: 0 };
   }
   const rain = rainSoundOf(state);
-  return { clouds: cloudsOf(state), rain, patter: rain, drizzle: 0, alarm: 0 };
+  return { clouds: cloudsOf(state), rain, patter: rain, drizzle: 0 };
 }
