@@ -1,5 +1,5 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
-import { Hourglass, Move } from "lucide-react";
+import { ArrowDown, Hourglass, Move } from "lucide-react";
 import type { ReactNode } from "react";
 import type { LessonHint as Hint } from "../sim/lesson.ts";
 import { ACTION_FONT } from "./action-font.ts";
@@ -49,6 +49,7 @@ const KEYS: Record<Hint, ReactNode> = {
   rocket: <MouseButton side="right" />,
   rain: POLLEN,
   cavein: POLLEN,
+  collapse: <ArrowDown aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
   catch: BUBBLE,
 };
 

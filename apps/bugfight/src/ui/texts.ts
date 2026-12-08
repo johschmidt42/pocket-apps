@@ -836,6 +836,7 @@ const ENGLISH = {
     rocket: "Fire a chestnut rocket",
     rain: "Dodge the drops, burst the big ones",
     cavein: "Get out of the shadows, shoot the big clods",
+    collapse: "The tunnel collapses: fly down!",
     catch: "Catch the bubble: a sugar rush!",
   } satisfies Record<LessonHint, string>,
   lessonKeys: {
@@ -850,6 +851,7 @@ const ENGLISH = {
     rocket: "Right mouse button or F",
     rain: "Big drops give pollen",
     cavein: "Big clods give pollen",
+    collapse: "Or slip through a gap",
   } satisfies Record<LessonHint, string>,
   /** The lines under the jar of pollen after a won level (the bonus and the pollen of Seven), for a screen reader. */
   pollenSummary: "Your pollen",
@@ -1680,6 +1682,7 @@ const GERMAN: Texts = {
     rocket: "Feuer eine Kastanienrakete ab",
     rain: "Weich den Tropfen aus, schieß die großen ab",
     cavein: "Raus aus den Schatten, schieß die großen Brocken ab",
+    collapse: "Der Gang bricht ein: flieg nach unten!",
   },
   lessonKeys: {
     fly: "Maus oder WASD",
@@ -1693,6 +1696,7 @@ const GERMAN: Texts = {
     rocket: "Rechte Maustaste oder F",
     rain: "Große Tropfen geben Pollen",
     cavein: "Große Brocken geben Pollen",
+    collapse: "Oder schlüpf durch eine Lücke",
   },
   pollenJar: (pollen, dropped) => `Pollen gesammelt: ${String(pollen)} von ${String(dropped)}`,
   levels: "Level",

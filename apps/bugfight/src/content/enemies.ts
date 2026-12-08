@@ -446,10 +446,22 @@ export const CAVEIN = {
   /** The places stay this far from the side edges. */
   edge: 60,
   /**
-   * The collapse at the end: for this time, rows of crumbs come down from the top edge, one row each `rowSeconds`, to
-   * `to`. The crumbs of a row touch each other: a wall that pushes Seven down.
+   * The collapse at the end ("the roller"): for this time, rows of crumbs come down from the top edge, one row each
+   * `rowSeconds`, to `to`. The crumbs of a row touch each other, but `gap` of them are missing at a random place: a
+   * wall with a gap that pushes Seven down. Under `to`, a strip of the field stays free: there Seven is safe. Nothing
+   * else falls while it comes, and a hint says to fly down. (Without gaps, down to 170 units under the middle, and with
+   * the other falls, the user did not see how to escape it.)
    */
-  collapse: { seconds: 7, rowSeconds: 0.4, from: 380, to: -170, spacing: 118, radius: 60 },
+  collapse: {
+    seconds: 7,
+    rowSeconds: 0.4,
+    from: 380,
+    to: -90,
+    spacing: 118,
+    radius: 60,
+    gap: 2,
+    hintSeconds: 3,
+  },
   /** A landed crumb or root lies on the floor as rubble for this time. It does not hurt. */
   rubbleSeconds: 1.8,
 };

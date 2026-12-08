@@ -145,6 +145,33 @@ describe("the cave-in", () => {
     expect(Math.min(...row.map((fall) => fall.y))).toBeGreaterThan(CAVEIN.collapse.from - 30);
   });
 
+  test("the roller has a gap in each row, nothing else falls while it comes, a hint says to fly down, and the bottom stays free", () => {
+    const state = game();
+    const start = (SECONDS - CAVEIN.collapse.seconds) * TICKS_PER_SECOND;
+    runUntil(state, () => state.tick >= start + 1, SECONDS);
+    expect(lessonHint(state)).toBe("collapse");
+    const rows: { xs: number[]; y: number }[] = [];
+    while (isCollapsing(state)) {
+      step(state, NO_INPUT);
+      // The crumbs that started to fall in this tick: one row.
+      const fresh = state.falls.filter((fall) => fall.ticks === 1);
+      if (fresh.length === 0) continue;
+      // Only the crumbs of the rows fall now.
+      expect(fresh.every((fall) => fall.radius === CAVEIN.collapse.radius)).toBe(true);
+      rows.push({ xs: fresh.map((fall) => fall.x), y: Math.min(...fresh.map((fall) => fall.y)) });
+    }
+    expect(lessonHint(state)).toBeNull();
+    expect(rows.length).toBeGreaterThan(10);
+    for (const { xs } of rows) {
+      // A gap: two places next to each other are free, wider than a crumb.
+      const sorted = [...xs].sort((one, two) => one - two);
+      const widest = Math.max(...sorted.slice(1).map((x, index) => x - (sorted[index] ?? x)));
+      expect(widest).toBeGreaterThan(CAVEIN.collapse.spacing * 2);
+    }
+    const lowest = Math.min(...rows.map((row) => row.y));
+    expect(lowest).toBeGreaterThan(CAVEIN.collapse.to - 60);
+  });
+
   test("it rumbles more and more, the way to the goal counts its time, and it is won when the dust has settled", () => {
     const state = game();
     const early = rumbleOf(state);

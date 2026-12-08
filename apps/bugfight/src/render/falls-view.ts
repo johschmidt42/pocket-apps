@@ -94,42 +94,117 @@ function shadowTexture(): CanvasTexture {
   });
 }
 
-/** A root: a long, dark brown bar, thicker at one end, with a light line along its top and some thin rootlets. */
+/**
+ * A root that broke out of the roof: a gnarled, curved root, thick at one end and thin at the other, with bark, knots,
+ * side roots with fine hairs, and clumps of loam that cling to it. It is lit at its top, in shade below. The picture is
+ * 4 times as wide as high (`ROOT_ASPECT`). (The first root was a straight bar on a thin picture: on the floor it looked
+ * as a stray line.)
+ */
 function rootTexture(): CanvasTexture {
-  return texture(256, 32, (context) => {
+  return texture(512, 128, (context) => {
+    const random = cosmeticRandom(6203);
+    // The middle line of the root: a soft S from the left to the right.
+    const steps = 24;
+    const line = Array.from({ length: steps + 1 }, (_, step) => {
+      const part = step / steps;
+      return {
+        x: 24 + part * 464,
+        y: 64 + Math.sin(part * Math.PI * 2 + 0.6) * 12 + Math.sin(part * 17) * 2,
+      };
+    });
+    const widthAt = (part: number) => 22 * (1 - part) + 5 * part;
+    // Side roots with fine hairs, behind the main root.
     context.lineCap = "round";
-    context.strokeStyle = "#3a2618";
-    context.lineWidth = 2;
-    for (const [x, side] of [
-      [60, -1],
-      [120, 1],
-      [180, -1],
-    ] as const) {
+    for (let side = 0; side < 7; side++) {
+      const step = 3 + Math.floor(random() * (steps - 6));
+      const from = line[step] ?? { x: 256, y: 64 };
+      const down = random() < 0.5 ? -1 : 1;
+      const reach = 30 + random() * 34;
+      const to = { x: from.x + (random() * 30 + 14), y: from.y + down * reach };
+      context.strokeStyle = "#3a2516";
+      context.lineWidth = 3.5 * (1 - step / steps) + 1.5;
       context.beginPath();
-      context.moveTo(x, 16);
-      context.lineTo(x + 18, 16 + side * 13);
+      context.moveTo(from.x, from.y);
+      context.quadraticCurveTo(from.x + 4, from.y + down * reach * 0.6, to.x, to.y);
+      context.stroke();
+      context.lineWidth = 0.8;
+      context.strokeStyle = "rgba(90, 64, 40, 0.8)";
+      for (let hair = 0; hair < 5; hair++) {
+        const along = 0.3 + hair * 0.15;
+        const at = { x: from.x + (to.x - from.x) * along, y: from.y + (to.y - from.y) * along };
+        context.beginPath();
+        context.moveTo(at.x, at.y);
+        context.lineTo(at.x + (random() - 0.5) * 10, at.y + down * (4 + random() * 6));
+        context.stroke();
+      }
+    }
+    // The body: a band around the middle line, dark below, its color, lit at its top.
+    for (const [color, grow, shift] of [
+      ["#24160c", 1.15, 2],
+      ["#5a3a22", 1, 0],
+      ["#8a6240", 0.45, -0.35],
+    ] as const) {
+      context.fillStyle = color;
+      context.beginPath();
+      line.forEach((point, index) => {
+        const width = widthAt(index / steps) * grow;
+        const y = point.y - width / 2 + shift * widthAt(index / steps);
+        if (index === 0) context.moveTo(point.x, y);
+        else context.lineTo(point.x, y);
+      });
+      for (let index = steps; index >= 0; index--) {
+        const point = line[index] ?? { x: 0, y: 64 };
+        const width = widthAt(index / steps) * grow;
+        context.lineTo(point.x, point.y + width / 2 + shift * widthAt(index / steps));
+      }
+      context.closePath();
+      context.fill();
+    }
+    // Bark: short dark lines along the root, and some knots.
+    context.strokeStyle = "rgba(30, 18, 10, 0.6)";
+    context.lineWidth = 1.2;
+    for (let mark = 0; mark < 40; mark++) {
+      const step = Math.floor(random() * steps);
+      const point = line[step] ?? { x: 0, y: 64 };
+      const width = widthAt(step / steps);
+      const y = point.y + (random() - 0.5) * width * 0.8;
+      context.beginPath();
+      context.moveTo(point.x, y);
+      context.lineTo(point.x + 6 + random() * 12, y + (random() - 0.5) * 2);
       context.stroke();
     }
-    context.strokeStyle = "#4a3020";
-    for (const [from, to, width] of [
-      [8, 90, 14],
-      [90, 170, 11],
-      [170, 248, 8],
-    ] as const) {
-      context.lineWidth = width;
+    for (let knot = 0; knot < 3; knot++) {
+      const point = line[4 + knot * 6] ?? { x: 0, y: 64 };
+      context.fillStyle = "#3a2516";
       context.beginPath();
-      context.moveTo(from, 16);
-      context.lineTo(to, 16);
-      context.stroke();
+      context.ellipse(point.x, point.y, 5, 3.5, 0.3, 0, Math.PI * 2);
+      context.fill();
+      context.fillStyle = "rgba(170, 130, 90, 0.5)";
+      context.beginPath();
+      context.ellipse(point.x - 1.5, point.y - 1.5, 2.5, 1.5, 0.3, 0, Math.PI * 2);
+      context.fill();
     }
-    context.strokeStyle = "rgba(170, 130, 90, 0.7)";
-    context.lineWidth = 2.5;
-    context.beginPath();
-    context.moveTo(10, 11);
-    context.lineTo(246, 13);
-    context.stroke();
+    // Clumps of loam that cling to the root: small lumps, lit at their top left.
+    for (let clump = 0; clump < 4; clump++) {
+      const point = line[2 + Math.floor(random() * (steps - 4))] ?? { x: 0, y: 64 };
+      for (let bit = 0; bit < 5; bit++) {
+        const x = point.x + (random() - 0.5) * 18;
+        const y = point.y + (random() - 0.5) * 14;
+        const size = 3 + random() * 4;
+        const lump = context.createLinearGradient(x - size, y - size, x + size, y + size);
+        lump.addColorStop(0, "#b08a62");
+        lump.addColorStop(1, "#4a3220");
+        context.fillStyle = lump;
+        context.beginPath();
+        context.ellipse(x, y, size, size * 0.8, random(), 0, Math.PI * 2);
+        context.fill();
+      }
+    }
   });
 }
+
+/** The root picture is this many times as wide as high. */
+const ROOT_ASPECT = 4;
 
 /** An instanced mesh of quads with a texture, for up to `most` things. */
 function quads(map: CanvasTexture, most: number, geometry: PlaneGeometry) {
@@ -300,7 +375,8 @@ export function createFallsView(): FallsView {
         } else {
           const long = (fall.length / 2) * (0.8 + 0.2 * part) * 1.1;
           put(shadows.mesh, fall.x, fall.y, fall.angle, long, fall.radius * 1.6 * shadow);
-          put(roots.mesh, fallX, fallY, fall.angle, (fall.length / 2) * near, fall.radius * near);
+          const rootLong = (fall.length / 2) * near;
+          put(roots.mesh, fallX, fallY, fall.angle, rootLong, rootLong / ROOT_ASPECT);
         }
       }
       // The shadows of the big clods: as wide as the place where they hurt. Sand trickles from the roof over them.

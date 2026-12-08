@@ -149,7 +149,7 @@ function newClod(state: GameState): Enemy {
 
 /**
  * The row of crumbs of the collapse at the end of the cave-in: one row each `rowSeconds`, from the top edge down to
- * `to`, across the whole field. Returns the falls of the row in this tick, or none. Its start is an event.
+ * `to`, across the whole field, with a gap. Returns the falls of the row in this tick, or none. Its start is an event.
  */
 function collapseRow(state: GameState, group: CaveinGroup, events: SimEvent[]): Fall[] {
   const { seconds: collapseSeconds, rowSeconds, from, to, spacing, radius } = CAVEIN.collapse;
@@ -161,10 +161,28 @@ function collapseRow(state: GameState, group: CaveinGroup, events: SimEvent[]): 
   const rows = Math.floor(collapseSeconds / rowSeconds);
   const y = from + ((to - from) * row) / Math.max(rows - 1, 1);
   const count = Math.floor((FIELD.width - 2 * CAVEIN.edge) / spacing);
-  return Array.from({ length: count + 1 }, (_, index) => {
-    const x = -FIELD.width / 2 + CAVEIN.edge + index * spacing + (random(state) - 0.5) * 30;
-    return crumbAt(state, x, y + (random(state) - 0.5) * 40, radius);
-  });
+  // The gap: `gap` crumbs next to each other are missing, not at the edges.
+  const gapStart = 1 + Math.floor(random(state) * (count - CAVEIN.collapse.gap - 1));
+  const crumbs: Fall[] = [];
+  for (let index = 0; index <= count; index++) {
+    if (index >= gapStart && index < gapStart + CAVEIN.collapse.gap) continue;
+    const x = -FIELD.width / 2 + CAVEIN.edge + index * spacing + (random(state) - 0.5) * 20;
+    crumbs.push(crumbAt(state, x, y + (random(state) - 0.5) * 30, radius));
+  }
+  return crumbs;
+}
+
+/** The seconds since the collapse at the end started, or a negative number before it. */
+function collapseSeconds(state: GameState): number {
+  const { cavein } = state.wave;
+  if (cavein === undefined) return -1;
+  return caveinSeconds(state) - (cavein.seconds - CAVEIN.collapse.seconds);
+}
+
+/** True in the first seconds of the collapse at the end: the hint "fly down" shows. */
+export function showsCollapseHint(state: GameState): boolean {
+  const seconds = collapseSeconds(state);
+  return seconds >= 0 && seconds < CAVEIN.collapse.hintSeconds;
 }
 
 /** True while a fall falls: it has not landed yet. */
@@ -194,7 +212,7 @@ function moveFalls(state: GameState, events: SimEvent[]): void {
 
 /**
  * The cave-in for one tick (`startAttacks` of the kind "clod"): the falls fall on, and after the calm start and before
- * the end, new ones come, more and more. In the last seconds, the rows of the collapse come too.
+ * the collapse, new ones come, more and more. In the last seconds, only the rows of the collapse come.
  */
 export function caveinFalls(
   state: GameState,
@@ -205,6 +223,9 @@ export function caveinFalls(
   moveFalls(state, events);
   if (!isCollapsing(state) || state.over !== null) return;
   if (caveinSeconds(state) < CAVEIN.calmSeconds) return;
+  state.falls.push(...collapseRow(state, group, events));
+  // While the tunnel collapses, only its rows come: the player sees the wall and its gaps.
+  if (collapseSeconds(state) >= 0) return;
   if (random(state) < fallChance(state, group, CAVEIN.crumb.every))
     state.falls.push(newCrumb(state));
   if (random(state) < fallChance(state, group, CAVEIN.root.every)) state.falls.push(newRoot(state));
@@ -216,7 +237,6 @@ export function caveinFalls(
     // The roof cracks over it: the warning of a big clod.
     events.push({ type: "roof-crack", x: clod.x, y: clod.y });
   }
-  state.falls.push(...collapseRow(state, group, events));
 }
 
 /** True if a point is in the shadow of a fall: in its circle, or for a root in its band. */
