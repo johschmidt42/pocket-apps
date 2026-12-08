@@ -22,19 +22,31 @@ type DocumentListProps = {
    * list has no heading and no line above it, and the button to add a document is below it.
    */
   inset?: boolean;
+  /**
+   * False for a list that has no button to add a document: the user adds a document of a step of
+   * an application in the dialog of the step. The buttons that change a document stay.
+   */
+  canAdd?: boolean;
 };
 
 /**
  * The links to the documents of one owner, and the dialog that changes them. It shows nothing for
- * an owner without documents while the user only reads, and nothing for an ID that no item has. Use it only inside `DataFileProvider`.
+ * an owner without documents while the user only reads, and nothing for an ID that no item has.
+ * Use it only inside `DataFileProvider`.
  */
-export function DocumentList({ ownerId, ownerTitle, editing, inset = false }: DocumentListProps) {
+export function DocumentList({
+  ownerId,
+  ownerTitle,
+  editing,
+  inset = false,
+  canAdd = true,
+}: DocumentListProps) {
   const { data, update } = useDataFile();
   const [target, setTarget] = useState<DocumentTarget>({ kind: "closed" });
   const headingId = useId();
 
   const documents = documentsOf(data, ownerId);
-  if (documents === null || (documents.length === 0 && !editing)) return null;
+  if (documents === null || (documents.length === 0 && !(editing && canAdd))) return null;
 
   const edited =
     target.kind === "edit" ? documents.find((item) => item.id === target.documentId) : undefined;
@@ -92,7 +104,7 @@ export function DocumentList({ ownerId, ownerTitle, editing, inset = false }: Do
             {rows}
           </ul>
         )}
-        {editing && (
+        {editing && canAdd && (
           <Button
             size="xs"
             variant="outline"

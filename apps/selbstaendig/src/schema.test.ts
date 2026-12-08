@@ -26,6 +26,7 @@ function isValid(fact: unknown): boolean {
     clients: [],
     platforms: [],
     projects: [],
+    applications: [],
   }).success;
 }
 
@@ -34,9 +35,9 @@ describe("selbstaendig schema", () => {
     expect(schema.app).toBe("selbstaendig");
   });
 
-  it("is at version 3", () => {
+  it("is at version 4", () => {
     // When you add a migration, update this test and add a test for the migration.
-    expect(currentVersion(schema)).toBe(3);
+    expect(currentVersion(schema)).toBe(4);
   });
 
   it("starts with the preset groups, and all their facts are empty", () => {
@@ -60,6 +61,46 @@ describe("selbstaendig schema", () => {
     );
     expect(initial.clients).toEqual([]);
     expect(initial.platforms).toEqual([]);
+    expect(initial.applications).toEqual([]);
+  });
+
+  it("accepts an application with steps, and rejects one without a step or with a wrong step", () => {
+    const step = {
+      id: "s1",
+      kind: "applied",
+      day: "2026-12-01",
+      note: "",
+      documents: [{ id: "d1", title: "Lebenslauf", link: "https://1drv.ms/b/cv", note: "" }],
+    };
+    const application = {
+      id: "b1",
+      title: "Data Engineer",
+      company: "",
+      platformId: null,
+      rate: "",
+      note: "",
+      steps: [step],
+      contacts: [],
+    };
+    const isApplication = (change: object) =>
+      schema.validate.safeParse({
+        groups: [],
+        clients: [],
+        platforms: [],
+        projects: [],
+        applications: [{ ...application, ...change }],
+      }).success;
+
+    expect(isApplication({})).toBe(true);
+    expect(isApplication({ platformId: "a1", steps: [step, { ...step, id: "s2" }] })).toBe(true);
+    expect(isApplication({ steps: [] })).toBe(false);
+    expect(isApplication({ title: "" })).toBe(false);
+    expect(isApplication({ steps: [{ ...step, kind: "hired" }] })).toBe(false);
+    expect(isApplication({ steps: [{ ...step, day: "01.12.2026" }] })).toBe(false);
+    expect(isApplication({ contacts: undefined })).toBe(false);
+    expect(
+      schema.validate.safeParse({ groups: [], clients: [], platforms: [], projects: [] }).success,
+    ).toBe(false);
   });
 
   it("accepts a client with facts, and rejects a file without the list of clients", () => {
@@ -92,12 +133,18 @@ describe("selbstaendig schema", () => {
       clients: [{ ...client, ...change }],
       platforms: [],
       projects: [],
+      applications: [],
     });
 
     expect(schema.validate.safeParse(clients({})).success).toBe(true);
     expect(
-      schema.validate.safeParse({ groups: [], clients: [], platforms: [client], projects: [] })
-        .success,
+      schema.validate.safeParse({
+        groups: [],
+        clients: [],
+        platforms: [client],
+        projects: [],
+        applications: [],
+      }).success,
     ).toBe(true);
     expect(schema.validate.safeParse({ groups: [], platforms: [], projects: [] }).success).toBe(
       false,
@@ -147,6 +194,7 @@ describe("selbstaendig schema", () => {
       clients: [],
       platforms: [],
       projects: [{ ...project, ...change }],
+      applications: [],
     });
 
     expect(schema.validate.safeParse(file({})).success).toBe(true);
@@ -166,6 +214,7 @@ describe("selbstaendig schema", () => {
       clients: [],
       platforms: [],
       projects: [],
+      applications: [],
     });
     const state = { id: "s1", validFrom: null, facts: [{ ...FACT, id: "f0" }] };
 
@@ -184,6 +233,7 @@ describe("selbstaendig schema", () => {
         clients: [],
         platforms: [],
         projects: [],
+        applications: [],
       }).success,
     ).toBe(false);
   });

@@ -6,8 +6,8 @@ import { isLink } from "./values.ts";
 export type DocumentInput = Omit<DocumentLink, "id">;
 
 /**
- * Changes the documents of each owner: a client, a platform, a project, a fact or an earlier value
- * of a fact. `ownerId` is the ID of that item.
+ * Changes the documents of each owner: a client, a platform, a project, a fact, an earlier value
+ * of a fact or a step of an application. `ownerId` is the ID of that item.
  */
 function changeDocuments(
   data: Business,
@@ -32,6 +32,10 @@ function changeDocuments(
     clients: data.clients.map((client) => changeOwner(changeFacts(client))),
     platforms: data.platforms.map((platform) => changeOwner(changeFacts(platform))),
     projects: data.projects.map(changeOwner),
+    applications: data.applications.map((application) => ({
+      ...application,
+      steps: application.steps.map(changeOwner),
+    })),
   };
 }
 
@@ -58,8 +62,8 @@ export function removeDocument(data: Business, documentId: string): Business {
 }
 
 /**
- * The documents of the owner `ownerId`: a client, a platform, a project, a fact or an earlier
- * value of a fact. `null`: no item has this ID.
+ * The documents of the owner `ownerId`: a client, a platform, a project, a fact, an earlier value
+ * of a fact or a step of an application. `null`: no item has this ID.
  */
 export function documentsOf(data: Business, ownerId: string): readonly DocumentLink[] | null {
   const facts = allFacts(data);
@@ -69,6 +73,7 @@ export function documentsOf(data: Business, ownerId: string): readonly DocumentL
     ...data.projects,
     ...facts,
     ...facts.flatMap((fact) => fact.earlier),
+    ...data.applications.flatMap((application) => application.steps),
   ];
   return owners.find((item) => item.id === ownerId)?.documents ?? null;
 }

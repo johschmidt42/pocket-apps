@@ -1,32 +1,36 @@
-import type { Business, Contact, Partner } from "./schema.ts";
+import type { Business, Contact } from "./schema.ts";
 
 /** The fields of a contact that the user types. */
 export type ContactInput = Omit<Contact, "id">;
 
+/** An item that has contacts: a client, a platform or an application. */
+export type ContactOwner = { id: string; title: string; contacts: Contact[] };
+
 function changeContacts(
   data: Business,
-  change: (contacts: readonly Contact[], partner: Partner) => Contact[],
+  change: (contacts: readonly Contact[], ownerId: string) => Contact[],
 ): Business {
-  const changePartner = (partner: Partner) => ({
-    ...partner,
-    contacts: change(partner.contacts, partner),
+  const changeOwner = <T extends ContactOwner>(owner: T): T => ({
+    ...owner,
+    contacts: change(owner.contacts, owner.id),
   });
   return {
     ...data,
-    clients: data.clients.map(changePartner),
-    platforms: data.platforms.map(changePartner),
+    clients: data.clients.map(changeOwner),
+    platforms: data.platforms.map(changeOwner),
+    applications: data.applications.map(changeOwner),
   };
 }
 
-/** Adds a contact at the end of the contacts of the client or the platform `partnerId`. */
+/** Adds a contact at the end of the contacts of the client, platform or application `ownerId`. */
 export function addContact(
   data: Business,
-  partnerId: string,
+  ownerId: string,
   id: string,
   input: ContactInput,
 ): Business {
-  return changeContacts(data, (contacts, partner) =>
-    partner.id === partnerId ? [...contacts, { ...input, id }] : [...contacts],
+  return changeContacts(data, (contacts, owner) =>
+    owner === ownerId ? [...contacts, { ...input, id }] : [...contacts],
   );
 }
 
@@ -40,14 +44,15 @@ export function removeContact(data: Business, contactId: string): Business {
   return changeContacts(data, (contacts) => contacts.filter((contact) => contact.id !== contactId));
 }
 
-/** The client or the platform with the ID `partnerId`, or `null`. */
-export function findPartner(data: Business, partnerId: string): Partner | null {
-  return [...data.clients, ...data.platforms].find((item) => item.id === partnerId) ?? null;
+/** The client, the platform or the application with the ID `ownerId`, or `null`. */
+export function findContactOwner(data: Business, ownerId: string): ContactOwner | null {
+  const owners: ContactOwner[] = [...data.clients, ...data.platforms, ...data.applications];
+  return owners.find((item) => item.id === ownerId) ?? null;
 }
 
-/** The number of contacts of the client or the platform `partnerId`. 0 for another ID. */
-export function contactCount(data: Business, partnerId: string): number {
-  return findPartner(data, partnerId)?.contacts.length ?? 0;
+/** The number of contacts of the client, platform or application `ownerId`. 0 for another ID. */
+export function contactCount(data: Business, ownerId: string): number {
+  return findContactOwner(data, ownerId)?.contacts.length ?? 0;
 }
 
 /** The first letters of the first and the last word of a name: "Anna Maria Beispiel" gives "AB". */

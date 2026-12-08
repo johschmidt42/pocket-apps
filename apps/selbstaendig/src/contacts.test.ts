@@ -3,7 +3,7 @@ import {
   addContact,
   changeContact,
   contactCount,
-  findPartner,
+  findContactOwner,
   initials,
   phoneAddress,
   removeContact,
@@ -24,6 +24,7 @@ const ANNA = {
 const DATA: Business = {
   groups: [],
   projects: [],
+  applications: [],
   platforms: [
     {
       id: "a1",
@@ -98,13 +99,42 @@ describe("contacts", () => {
   });
 });
 
+describe("contacts of an application", () => {
+  const data: Business = {
+    ...DATA,
+    applications: [
+      {
+        id: "b1",
+        title: "Data Engineer",
+        company: "",
+        platformId: "a1",
+        rate: "",
+        note: "",
+        steps: [{ id: "s1", kind: "applied", day: "2026-12-01", note: "", documents: [] }],
+        contacts: [],
+      },
+    ],
+  };
+
+  it("adds, changes and removes a contact of an application", () => {
+    const added = addContact(data, "b1", "k1", INPUT);
+    expect(added.applications[0]?.contacts).toEqual([{ ...INPUT, id: "k1" }]);
+    expect(added.clients).toEqual(data.clients);
+    expect(findContactOwner(added, "b1")?.title).toBe("Data Engineer");
+
+    const changed = changeContact(added, "k1", { ...INPUT, name: "Anna Muster" });
+    expect(changed.applications[0]?.contacts[0]?.name).toBe("Anna Muster");
+    expect(removeContact(changed, "k1").applications[0]?.contacts).toEqual([]);
+  });
+});
+
 describe("contactCount", () => {
   it("counts the contacts of a client or a platform, and gives 0 for another ID", () => {
     expect(contactCount(DATA, "c1")).toBe(1);
     expect(contactCount(DATA, "a1")).toBe(0);
     expect(contactCount(DATA, "missing")).toBe(0);
-    expect(findPartner(DATA, "a1")?.title).toBe("Muster Vermittlung");
-    expect(findPartner(DATA, "missing")).toBeNull();
+    expect(findContactOwner(DATA, "a1")?.title).toBe("Muster Vermittlung");
+    expect(findContactOwner(DATA, "missing")).toBeNull();
   });
 });
 

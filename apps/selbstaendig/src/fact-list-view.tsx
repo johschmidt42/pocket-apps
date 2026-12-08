@@ -24,6 +24,7 @@ import { contactCount } from "./contacts.ts";
 import { DocumentList } from "./document-list.tsx";
 import { GroupItem } from "./group-item.tsx";
 import { LIST_TEXTS } from "./list-texts.ts";
+import { PartnerApplications } from "./partner-applications.tsx";
 import { PartnerProjects } from "./partner-projects.tsx";
 import { useDataFile } from "./schema.ts";
 import { todayIso } from "./values.ts";
@@ -157,14 +158,17 @@ export function FactListView({ list, only = null, onOpenEntry, onBack }: FactLis
                 )}
                 {list !== "groups" && (
                   <>
-                    <ContactList partnerId={group.id} editing={editedGroups.includes(group.id)} />
+                    <ContactList ownerId={group.id} editing={editedGroups.includes(group.id)} />
                     <DocumentList
                       ownerId={group.id}
                       ownerTitle={group.title}
                       editing={editedGroups.includes(group.id)}
                     />
                     {onOpenEntry && (
-                      <PartnerProjects partnerId={group.id} onOpenEntry={onOpenEntry} />
+                      <>
+                        <PartnerProjects partnerId={group.id} onOpenEntry={onOpenEntry} />
+                        <PartnerApplications partnerId={group.id} onOpenEntry={onOpenEntry} />
+                      </>
                     )}
                   </>
                 )}

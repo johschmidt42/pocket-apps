@@ -1,9 +1,9 @@
 {
   "name": "selbstaendig",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "private": true,
   "type": "module",
-  "description": "Die Daten deiner Selbständigkeit an einem Ort: Stammdaten, Kunden, Projekte und Plattformen.",
+  "description": "Die Daten deiner Selbständigkeit an einem Ort: Stammdaten, Kunden, Projekte, Bewerbungen und Plattformen.",
   "pocketApp": {
     "title": "Selbständig",
     "emoji": "💼",

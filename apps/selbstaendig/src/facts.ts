@@ -93,7 +93,10 @@ export function renameGroup(data: Business, groupId: string, title: string): Bus
   return changeGroups(data, (group) => (group.id === groupId ? { ...group, title } : group));
 }
 
-/** Removes a group with all its facts. A project of a removed client or platform loses the link. */
+/**
+ * Removes a group with all its facts. A project of a removed client or platform loses the link,
+ * and so does an application through a removed platform.
+ */
 export function removeGroup(data: Business, groupId: string): Business {
   return {
     ...data,
@@ -104,6 +107,10 @@ export function removeGroup(data: Business, groupId: string): Business {
       ...project,
       clientId: project.clientId === groupId ? null : project.clientId,
       platformId: project.platformId === groupId ? null : project.platformId,
+    })),
+    applications: data.applications.map((application) => ({
+      ...application,
+      platformId: application.platformId === groupId ? null : application.platformId,
     })),
   };
 }

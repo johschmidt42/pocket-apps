@@ -66,6 +66,7 @@ const DATA: Business = {
       documents: [],
     },
   ],
+  applications: [],
   projects: [
     project("old", "ID-Graph", { clientId: "c1", start: "2024-02-01", end: "2024-12-31" }),
     project("new", "Videoplattform", {
@@ -87,8 +88,8 @@ async function open(data: Business = DATA, hash = "") {
   folder.files.set(FILE, {
     text: JSON.stringify({
       app: "selbstaendig",
-      schemaVersion: 3,
-      savedWith: "3.0",
+      schemaVersion: 4,
+      savedWith: "4.0",
       savedAt: "2026-12-07T12:00:00.000Z",
       data,
     }),
@@ -132,6 +133,7 @@ describe("Pages", () => {
       "Stammdaten",
       "Kunden",
       "Projekte",
+      "Bewerbungen",
       "Plattformen",
     ]);
     expect(screen.getByRole("tab", { name: "Stammdaten" })).toHaveAttribute(
