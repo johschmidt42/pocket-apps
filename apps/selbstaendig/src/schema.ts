@@ -1,25 +1,32 @@
 import { createDataFileStore, defineDataSchema } from "@pocket-apps/core/data-file";
 import { z } from "zod";
 import { toV2 } from "./migrations/to-v2.ts";
+import { toV3 } from "./migrations/to-v3.ts";
 import { presetGroups } from "./presets.ts";
 import { isLink } from "./values.ts";
 
-/** A web address that shows where a value comes from, or an empty text. */
-const sourceLinkSchema = z.string().refine((text) => text === "" || isLink(text), {
-  message: "A link is empty or starts with http:// or https://.",
+/** A link to a document that lies in another place, for example a contract in OneDrive. */
+const documentLinkSchema = z.object({
+  id: z.string().min(1),
+  /** The name that the screen shows, for example "Rahmenvertrag". */
+  title: z.string().min(1),
+  /** The web address of the file or of the folder. */
+  link: z.string().refine(isLink, { message: "A link starts with http:// or https://." }),
+  note: z.string(),
 });
 
 /**
- * A value that a fact had before a change, for example the old tax number. It keeps its own link
- * and note, for example the old letter of the tax office.
+ * A value that a fact had before a change, for example the old tax number. It keeps its own note
+ * and documents, for example the old letter of the tax office.
  */
 const earlierValueSchema = z.object({
   id: z.string().min(1),
   value: z.string().min(1),
   /** The first day of this value. `null`: the day is not known. */
   validFrom: z.iso.date().nullable(),
-  link: sourceLinkSchema,
   note: z.string(),
+  /** The links to the documents that show this value, in the order of the screen. */
+  documents: z.array(documentLinkSchema),
 });
 
 /** One fact of the business, for example the VAT ID or the IBAN of the business account. */
@@ -31,8 +38,9 @@ const factSchema = z.object({
   value: z.string(),
   /** The first day of the value of today. `null`: the day is not known. */
   validFrom: z.iso.date().nullable(),
-  link: sourceLinkSchema,
   note: z.string(),
+  /** The links to the documents that show the value of today, in the order of the screen. */
+  documents: z.array(documentLinkSchema),
   /** The values before the value of today. The newest is first. */
   earlier: z.array(earlierValueSchema),
 });
@@ -59,16 +67,6 @@ const groupSchema = z.object({
   facts: z.array(factSchema),
   /** The states before the facts of today. The newest is first. */
   earlier: z.array(earlierStateSchema),
-});
-
-/** A link to a document that lies in another place, for example a contract in OneDrive. */
-const documentLinkSchema = z.object({
-  id: z.string().min(1),
-  /** The name that the screen shows, for example "Rahmenvertrag". */
-  title: z.string().min(1),
-  /** The web address of the file or of the folder. */
-  link: z.string().refine(isLink, { message: "A link starts with http:// or https://." }),
-  note: z.string(),
 });
 
 /** A person at a partner, for example the contact for a project. */
@@ -143,7 +141,7 @@ export const schema = defineDataSchema<Business>({
   validate: businessSchema,
   initial: () => ({ groups: presetGroups(), clients: [], platforms: [], projects: [] }),
   // Append new migrations at the end. Never change old ones.
-  migrations: [toV2],
+  migrations: [toV2, toV3],
 });
 
 export const { DataFileProvider, useDataFile } = createDataFileStore(schema, {

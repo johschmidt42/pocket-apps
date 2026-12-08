@@ -15,7 +15,7 @@ import { useState } from "react";
 import { z } from "zod";
 import type { EarlierValueInput } from "./facts.ts";
 import type { EarlierValue } from "./schema.ts";
-import { dayError, linkError, toLink } from "./values.ts";
+import { dayError } from "./values.ts";
 
 /** The earlier value that the open dialog changes. */
 export type EarlierValueTarget = {
@@ -37,7 +37,7 @@ type EarlierValueDialogProps = {
   onClose: () => void;
 };
 
-/** Changes or removes an earlier value of a fact, for example to add the link to an old letter. */
+/** Changes or removes an earlier value of a fact. Its documents have their own dialog. */
 export function EarlierValueDialog({ target, onSave, onRemove, onClose }: EarlierValueDialogProps) {
   return (
     // The dialog has no trigger. Thus it calls onOpenChange only to close.
@@ -63,7 +63,6 @@ type EarlierValueFormProps = Pick<EarlierValueDialogProps, "onSave" | "onRemove"
 function EarlierValueForm({ target, onSave, onRemove }: EarlierValueFormProps) {
   const [value, setValue] = useState(target.earlier.value);
   const [typedDay, setTypedDay] = useState(target.earlier.validFrom ?? "");
-  const [link, setLink] = useState(target.earlier.link);
   const [note, setNote] = useState(target.earlier.note);
   // The errors show only after the first try to save.
   const [triedSave, setTriedSave] = useState(false);
@@ -73,7 +72,6 @@ function EarlierValueForm({ target, onSave, onRemove }: EarlierValueFormProps) {
   const errors = {
     value: value.trim() === "" ? "Gib einen Wert ein." : null,
     validFrom: dayError(validFrom, target.min, target.max, "Wert"),
-    link: linkError(link),
   };
   const visibleError = (error: string | null) => (triedSave ? error : null);
 
@@ -84,11 +82,10 @@ function EarlierValueForm({ target, onSave, onRemove }: EarlierValueFormProps) {
       onSubmit={(event) => {
         event.preventDefault();
         setTriedSave(true);
-        if (errors.value !== null || errors.validFrom !== null || errors.link !== null) return;
+        if (errors.value !== null || errors.validFrom !== null) return;
         onSave(target.earlier.id, {
           value: value.trim(),
           validFrom,
-          link: toLink(link) ?? "",
           note: note.trim(),
         });
       }}
@@ -125,18 +122,6 @@ function EarlierValueForm({ target, onSave, onRemove }: EarlierValueFormProps) {
           aria-invalid={visibleError(errors.validFrom) !== null}
           onChange={(event) => {
             setTypedDay(event.target.value);
-          }}
-        />
-      </Field>
-      <Field id="earlier-link" label="Link (optional)" error={visibleError(errors.link)}>
-        <Input
-          id="earlier-link"
-          inputMode="url"
-          value={link}
-          placeholder="https://… (wo dieser Wert steht)"
-          aria-invalid={visibleError(errors.link) !== null}
-          onChange={(event) => {
-            setLink(event.target.value);
           }}
         />
       </Field>

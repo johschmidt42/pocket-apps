@@ -98,6 +98,74 @@ describe("documents", () => {
   });
 });
 
+describe("documents of a fact", () => {
+  const LETTER = { id: "d7", title: "Schreiben", link: "https://1drv.ms/b/neu", note: "" };
+  const OLD_LETTER = {
+    id: "d6",
+    title: "Altes Schreiben",
+    link: "https://1drv.ms/b/alt",
+    note: "",
+  };
+  const number = {
+    id: "f1",
+    label: "Steuernummer",
+    value: "249/268/90251",
+    validFrom: null,
+    note: "",
+    documents: [LETTER],
+    earlier: [
+      { id: "e1", value: "257/269/22317", validFrom: null, note: "", documents: [OLD_LETTER] },
+    ],
+  };
+  const office = { ...number, id: "f0", documents: [], earlier: [] };
+  const city = { ...number, id: "f2", documents: [], earlier: [] };
+  const WITH_FACTS: Business = {
+    ...DATA,
+    groups: [
+      {
+        id: "g1",
+        title: "Steuer",
+        validFrom: null,
+        facts: [number],
+        earlier: [{ id: "s1", validFrom: null, facts: [office] }],
+      },
+    ],
+    clients: DATA.clients.map((client) => ({ ...client, facts: [city] })),
+  };
+
+  it("gives the documents of a fact and of an earlier value", () => {
+    expect(documentsOf(WITH_FACTS, "f1")).toEqual([LETTER]);
+    expect(documentsOf(WITH_FACTS, "e1")).toEqual([OLD_LETTER]);
+    expect(documentsOf(WITH_FACTS, "f0")).toEqual([]);
+    expect(documentsOf(WITH_FACTS, "f2")).toEqual([]);
+  });
+
+  it("adds a document to a fact, to an earlier value and to a fact of an earlier state", () => {
+    const next = ["f1", "e1", "f0", "f2"].reduce(
+      (data, ownerId) => addDocument(data, ownerId, `new-${ownerId}`, INPUT),
+      WITH_FACTS,
+    );
+
+    expect(documentsOf(next, "f1")).toEqual([LETTER, { ...INPUT, id: "new-f1" }]);
+    expect(documentsOf(next, "e1")).toEqual([OLD_LETTER, { ...INPUT, id: "new-e1" }]);
+    expect(documentsOf(next, "f0")).toEqual([{ ...INPUT, id: "new-f0" }]);
+    expect(documentsOf(next, "f2")).toEqual([{ ...INPUT, id: "new-f2" }]);
+    // The documents of the client itself stay.
+    expect(next.clients[0]?.documents).toEqual([CONTRACT]);
+    expect(schema.validate.safeParse(next).success).toBe(true);
+  });
+
+  it("changes and removes a document of a fact and of an earlier value", () => {
+    const changed = changeDocument(WITH_FACTS, "d6", INPUT);
+    expect(documentsOf(changed, "e1")).toEqual([{ ...INPUT, id: "d6" }]);
+    expect(documentsOf(changed, "f1")).toEqual([LETTER]);
+
+    const removed = removeDocument(removeDocument(WITH_FACTS, "d7"), "d6");
+    expect(documentsOf(removed, "f1")).toEqual([]);
+    expect(documentsOf(removed, "e1")).toEqual([]);
+  });
+});
+
 describe("documentAddress", () => {
   it("keeps a web address, without spaces at the ends", () => {
     expect(documentAddress("  https://1drv.ms/b/c/abc?e=x1!y#z ")).toBe(

@@ -9,8 +9,8 @@ function emptyFacts(facts: readonly Fact[], nextId: () => string): Fact[] {
     label: fact.label,
     value: "",
     validFrom: null,
-    link: "",
     note: "",
+    documents: [],
     earlier: [],
   }));
 }

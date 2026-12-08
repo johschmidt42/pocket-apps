@@ -10,7 +10,7 @@ import { formatDay, todayIso } from "./values.ts";
 const FILE = "selbstaendig/selbstaendig.json";
 
 function fact(id: string, label: string, value: string, more: Partial<Fact> = {}): Fact {
-  return { id, label, value, validFrom: null, link: "", note: "", earlier: [], ...more };
+  return { id, label, value, validFrom: null, note: "", documents: [], earlier: [], ...more };
 }
 
 const DATA: Business = {
@@ -26,8 +26,10 @@ const DATA: Business = {
       facts: [
         fact("vat", "Umsatzsteuer-ID", "DE123456789", {
           validFrom: "2024-01-23",
-          link: "https://www.bzst.de/",
           note: "vom Bundeszentralamt",
+          documents: [
+            { id: "d-vat", title: "Bescheid BZSt", link: "https://www.bzst.de/", note: "Seite 1" },
+          ],
         }),
         fact("number", "Steuernummer", "257/123/45678", {
           validFrom: "2024-02-01",
@@ -36,10 +38,17 @@ const DATA: Business = {
               id: "old-2",
               value: "222/222/22222",
               validFrom: "2023-01-01",
-              link: "https://1drv.ms/b/alter-bescheid",
               note: "Bescheid vom alten Finanzamt",
+              documents: [
+                {
+                  id: "d-old",
+                  title: "Alter Bescheid",
+                  link: "https://1drv.ms/b/alter-bescheid",
+                  note: "",
+                },
+              ],
             },
-            { id: "old-1", value: "111/111/11111", validFrom: null, link: "", note: "" },
+            { id: "old-1", value: "111/111/11111", validFrom: null, note: "", documents: [] },
           ],
         }),
       ],
@@ -68,8 +77,8 @@ const DATA: Business = {
 function fileText(data: Business): string {
   return JSON.stringify({
     app: "selbstaendig",
-    schemaVersion: 2,
-    savedWith: "2.0",
+    schemaVersion: 3,
+    savedWith: "3.0",
     savedAt: "2026-12-07T12:00:00.000Z",
     data,
   });
@@ -141,7 +150,9 @@ describe("FactListView", () => {
     expect(
       screen.getByRole("button", { name: "Geschäftskonto 1 von 2 Angaben eingetragen" }),
     ).toBeInTheDocument();
-    expect(group("Steuer").getByText("DE123456789 · 257/123/45678")).toBeInTheDocument();
+    // A closed group shows how many facts it has, but no value: a value can be private.
+    expect(group("Steuer").getByText("2 Angaben")).toBeInTheDocument();
+    expect(group("Steuer").queryByText(/DE123456789/)).toBeNull();
     expect(group("Geschäftskonto").getByText("1 offen")).toBeInTheDocument();
     expect(group("Steuer").queryByText(/offen$/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Umsatzsteuer-ID bearbeiten" })).toBeNull();
@@ -149,7 +160,7 @@ describe("FactListView", () => {
 
     await user.click(screen.getByRole("button", { name: /^Steuer \d/ }));
     expect(group("Steuer").getByText("DE123456789")).toBeInTheDocument();
-    expect(group("Steuer").queryByText("DE123456789 · 257/123/45678")).toBeNull();
+    expect(group("Steuer").getByText("2 Angaben")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "IBAN bearbeiten" })).toBeNull();
 
     await user.click(screen.getByRole("button", { name: /^Geschäftskonto \d/ }));
@@ -170,7 +181,7 @@ describe("FactListView", () => {
       group("Steuer").getByRole("button", { name: "Umsatzsteuer-ID kopieren" }),
     ).toBeInTheDocument();
     expect(
-      group("Steuer").getByRole("link", { name: "Umsatzsteuer-ID: Link öffnen" }),
+      group("Steuer").getByRole("button", { name: "Umsatzsteuer-ID: 1 Dokument" }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Umsatzsteuer-ID bearbeiten" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Angabe zu Steuer hinzufügen" })).toBeNull();
@@ -239,16 +250,35 @@ describe("FactListView", () => {
     });
   });
 
-  it("shows the first day, the note and the link of a fact", async () => {
-    await open(DATA);
+  it("shows the first day and the note of a fact, and its documents after a click", async () => {
+    const { user } = await open(DATA, "closed");
+    await user.click(screen.getByRole("button", { name: /^Steuer \d/ }));
 
     expect(group("Steuer").getByText("seit 23.01.2024")).toBeInTheDocument();
     expect(group("Steuer").getByText("vom Bundeszentralamt")).toBeInTheDocument();
-    const link = group("Steuer").getByRole("link", { name: "Umsatzsteuer-ID: Link öffnen" });
-    expect(link).toHaveTextContent("bzst.de");
+    expect(screen.getByText("6 von 7 Angaben eingetragen")).toBeInTheDocument();
+    // The documents are details of the fact: a button says how many there are.
+    expect(group("Steuer").queryByRole("link", { name: "Bescheid BZSt" })).toBeNull();
+    const details = group("Steuer").getByRole("button", { name: "Umsatzsteuer-ID: 1 Dokument" });
+    expect(details).toHaveAttribute("aria-expanded", "false");
+
+    await user.click(details);
+
+    expect(details).toHaveAttribute("aria-expanded", "true");
+    const documents = within(
+      group("Steuer").getByRole("list", { name: "Dokumente: Umsatzsteuer-ID" }),
+    );
+    const link = documents.getByRole("link", { name: "Bescheid BZSt" });
     expect(link).toHaveAttribute("href", "https://www.bzst.de/");
     expect(link).toHaveAttribute("target", "_blank");
-    expect(screen.getByText("6 von 7 Angaben eingetragen")).toBeInTheDocument();
+    expect(documents.getByText("bzst.de · Seite 1")).toBeInTheDocument();
+    // A reader cannot change the documents.
+    expect(
+      screen.queryByRole("button", { name: "Dokument zu Umsatzsteuer-ID hinzufügen" }),
+    ).toBeNull();
+
+    await user.click(details);
+    expect(group("Steuer").queryByRole("link", { name: "Bescheid BZSt" })).toBeNull();
   });
 
   it("shows an IBAN in groups of four and copies it without spaces", async () => {
@@ -277,26 +307,62 @@ describe("FactListView", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows the earlier values with their time, note and link after a click on the history", async () => {
-    const { user } = await open(DATA);
-    const toggle = group("Steuer").getByRole("button", { name: "Verlauf (2)" });
+  it("shows since when a value applies and its note in one line", async () => {
+    await open(DATA);
+
+    const lines = group("Steuer")
+      .getAllByRole("paragraph")
+      .map((line) => line.textContent);
+    expect(lines).toContain("seit 23.01.2024 · vom Bundeszentralamt");
+    // A day without a note has no dot.
+    expect(lines).toContain("seit 01.02.2024");
+    expect(group("Geschäftskonto").queryByText(/^seit /)).toBeNull();
+  });
+
+  it("names the documents and the earlier values on the button that shows them", async () => {
+    const { user } = await open(DATA, "closed");
+    await user.click(screen.getByRole("button", { name: /^Steuer \d/ }));
+    await user.click(screen.getByRole("button", { name: /^Geschäftskonto \d/ }));
+
+    expect(
+      group("Steuer").getByRole("button", { name: "Steuernummer: 2 frühere Werte" }),
+    ).toHaveTextContent("2 frühere Werte");
+    expect(
+      group("Steuer").getByRole("button", { name: "Umsatzsteuer-ID: 1 Dokument" }),
+    ).toHaveTextContent("1 Dokument");
+    // A fact without documents and earlier values has no details.
+    expect(group("Geschäftskonto").queryByRole("button", { name: /^IBAN: / })).toBeNull();
+
+    // While the user changes the group, each fact has details: there the user adds a document.
+    await user.click(screen.getByRole("button", { name: "Gruppe Geschäftskonto bearbeiten" }));
+    expect(
+      group("Geschäftskonto").getByRole("button", { name: "IBAN: Dokumente" }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows the earlier values with their time, note and documents in the details", async () => {
+    const { user } = await open(DATA, "closed");
+    await user.click(screen.getByRole("button", { name: /^Steuer \d/ }));
+    const toggle = group("Steuer").getByRole("button", { name: "Steuernummer: 2 frühere Werte" });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
 
     await user.click(toggle);
 
-    const [newer, older] = within(
-      screen.getByRole("list", { name: "Frühere Werte: Steuernummer" }),
-    ).getAllByRole("listitem");
-    expect(newer).toHaveTextContent("01.01.2023 bis 01.02.2024");
-    expect(newer).toHaveTextContent("222/222/22222");
-    // An earlier value shows its own note and the link to its own document.
-    expect(newer).toHaveTextContent("Bescheid vom alten Finanzamt");
+    const list = within(screen.getByRole("list", { name: "Frühere Werte: Steuernummer" }));
+    expect(list.getByText("01.01.2023 bis 01.02.2024")).toBeInTheDocument();
+    expect(list.getByText("222/222/22222")).toBeInTheDocument();
+    // An earlier value shows its own note and its own documents.
+    expect(list.getByText("Bescheid vom alten Finanzamt")).toBeInTheDocument();
     expect(
-      within(newer!).getByRole("link", { name: "Früherer Wert 222/222/22222: Link öffnen" }),
+      within(list.getByRole("list", { name: "Dokumente: Früherer Wert 222/222/22222" })).getByRole(
+        "link",
+        { name: "Alter Bescheid" },
+      ),
     ).toHaveAttribute("href", "https://1drv.ms/b/alter-bescheid");
-    expect(older).toHaveTextContent("bis 01.01.2023");
-    expect(older).toHaveTextContent("111/111/11111");
-    expect(within(older!).queryByRole("link")).toBeNull();
+    expect(list.getByText("bis 01.01.2023")).toBeInTheDocument();
+    expect(list.getByText("111/111/11111")).toBeInTheDocument();
+    expect(list.queryByRole("list", { name: "Dokumente: Früherer Wert 111/111/11111" })).toBeNull();
+
     await user.click(toggle);
     expect(screen.queryByRole("list", { name: "Frühere Werte: Steuernummer" })).toBeNull();
   });
@@ -306,17 +372,19 @@ describe("FactListView", () => {
 
     await user.click(screen.getByRole("button", { name: "IBAN bearbeiten" }));
     const dialog = within(screen.getByRole("dialog"));
-    expect(dialog.queryByLabelText("Alten Wert im Verlauf behalten")).toBeNull();
+    expect(dialog.queryByLabelText("Alten Wert als früheren Wert behalten")).toBeNull();
     await user.clear(dialog.getByLabelText("Wert"));
     await user.type(dialog.getByLabelText("Wert"), "DE89370400440532013000");
-    await user.click(dialog.getByLabelText("Alten Wert im Verlauf behalten"));
+    await user.click(dialog.getByLabelText("Alten Wert als früheren Wert behalten"));
     // A change starts today, if the fact had no other day.
     expect(dialog.getByLabelText("Gilt seit (optional)")).toHaveValue(todayIso());
     await save(user);
 
     expect(group("Geschäftskonto").getByText("DE89 3704 0044 0532 0130 00")).toBeInTheDocument();
     expect(group("Geschäftskonto").getByText(`seit ${formatDay(todayIso())}`)).toBeInTheDocument();
-    await user.click(group("Geschäftskonto").getByRole("button", { name: "Verlauf (1)" }));
+    await user.click(
+      group("Geschäftskonto").getByRole("button", { name: "IBAN: 1 früherer Wert" }),
+    );
     expect(group("Geschäftskonto").getByText(`bis ${formatDay(todayIso())}`)).toBeInTheDocument();
     expect(group("Geschäftskonto").getByText("DE02 1203 0000 0000 2020 51")).toBeInTheDocument();
     await waitFor(() => {
@@ -335,7 +403,7 @@ describe("FactListView", () => {
     await user.type(dialog.getByLabelText("Wert"), "257/555/00000");
     await user.clear(dialog.getByLabelText("Gilt seit (optional)"));
     await user.type(dialog.getByLabelText("Gilt seit (optional)"), "2026-09-01");
-    await user.click(dialog.getByLabelText("Alten Wert im Verlauf behalten"));
+    await user.click(dialog.getByLabelText("Alten Wert als früheren Wert behalten"));
     expect(dialog.getByLabelText("Gilt seit (optional)")).toHaveValue("2026-09-01");
     await save(user);
 
@@ -358,9 +426,9 @@ describe("FactListView", () => {
     await user.click(screen.getByRole("button", { name: "Steuernummer bearbeiten" }));
     const dialog = within(screen.getByRole("dialog"));
     await user.type(dialog.getByLabelText("Wert"), "9");
-    await user.click(dialog.getByLabelText("Alten Wert im Verlauf behalten"));
+    await user.click(dialog.getByLabelText("Alten Wert als früheren Wert behalten"));
     expect(dialog.getByLabelText("Gilt seit (optional)")).toHaveValue(todayIso());
-    await user.click(dialog.getByLabelText("Alten Wert im Verlauf behalten"));
+    await user.click(dialog.getByLabelText("Alten Wert als früheren Wert behalten"));
     expect(dialog.getByLabelText("Gilt seit (optional)")).toHaveValue("2024-02-01");
     await save(user);
 
@@ -379,7 +447,7 @@ describe("FactListView", () => {
     await user.click(screen.getByRole("button", { name: "Steuernummer bearbeiten" }));
     const dialog = within(screen.getByRole("dialog"));
     await user.type(dialog.getByLabelText("Wert"), "9");
-    await user.click(dialog.getByLabelText("Alten Wert im Verlauf behalten"));
+    await user.click(dialog.getByLabelText("Alten Wert als früheren Wert behalten"));
     await user.clear(dialog.getByLabelText("Gilt seit (optional)"));
     await user.type(dialog.getByLabelText("Gilt seit (optional)"), "2023-12-31");
     await save(user);
@@ -396,7 +464,9 @@ describe("FactListView", () => {
     await save(user);
 
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(group("Steuer").getByRole("button", { name: "Verlauf (3)" })).toBeInTheDocument();
+    expect(
+      group("Steuer").getByRole("button", { name: "Steuernummer: 3 frühere Werte" }),
+    ).toBeInTheDocument();
   });
 
   it("refuses a first day before an earlier value, also for a correction", async () => {
@@ -426,7 +496,9 @@ describe("FactListView", () => {
 
   it("refuses a first day of an earlier value before the value that was before it", async () => {
     const { user } = await open(DATA);
-    await user.click(group("Steuer").getByRole("button", { name: "Verlauf (2)" }));
+    await user.click(
+      group("Steuer").getByRole("button", { name: "Steuernummer: 2 frühere Werte" }),
+    );
     await user.click(
       screen.getByRole("button", { name: "Früheren Wert 111/111/11111 bearbeiten" }),
     );
@@ -471,47 +543,48 @@ describe("FactListView", () => {
     });
   });
 
-  it("moves the link and the note of the old value into the history after a real change", async () => {
+  it("moves the note and the documents of the old value to the earlier value", async () => {
     const { user, folder } = await open(DATA);
 
     await user.click(screen.getByRole("button", { name: "Umsatzsteuer-ID bearbeiten" }));
     const dialog = within(screen.getByRole("dialog"));
-    expect(dialog.getByLabelText("Link (optional)")).toHaveValue("https://www.bzst.de/");
     await user.clear(dialog.getByLabelText("Wert"));
     await user.type(dialog.getByLabelText("Wert"), "DE999999999");
-    await user.click(dialog.getByLabelText("Alten Wert im Verlauf behalten"));
-    // The link and the note belong to the old value. The new value starts without them.
-    expect(dialog.getByLabelText("Link (optional)")).toHaveValue("");
+    await user.click(dialog.getByLabelText("Alten Wert als früheren Wert behalten"));
+    // The note belongs to the old value. The new value starts without it.
     expect(dialog.getByLabelText("Notiz (optional)")).toHaveValue("");
-    await user.click(dialog.getByLabelText("Alten Wert im Verlauf behalten"));
-    expect(dialog.getByLabelText("Link (optional)")).toHaveValue("https://www.bzst.de/");
+    await user.click(dialog.getByLabelText("Alten Wert als früheren Wert behalten"));
     expect(dialog.getByLabelText("Notiz (optional)")).toHaveValue("vom Bundeszentralamt");
-    await user.click(dialog.getByLabelText("Alten Wert im Verlauf behalten"));
-    await user.type(dialog.getByLabelText("Link (optional)"), "example.com/neu");
+    await user.click(dialog.getByLabelText("Alten Wert als früheren Wert behalten"));
     await user.type(dialog.getByLabelText("Notiz (optional)"), "neuer Bescheid");
     await save(user);
 
     await waitFor(() => {
       expect(savedFact(folder, "Umsatzsteuer-ID")).toMatchObject({
         value: "DE999999999",
-        link: "https://example.com/neu",
         note: "neuer Bescheid",
+        documents: [],
         earlier: [
           {
             value: "DE123456789",
             validFrom: "2024-01-23",
-            link: "https://www.bzst.de/",
             note: "vom Bundeszentralamt",
+            documents: [{ id: "d-vat", title: "Bescheid BZSt" }],
           },
         ],
       });
     });
+    expect(
+      group("Steuer").getByRole("button", { name: "Umsatzsteuer-ID: 1 früherer Wert" }),
+    ).toBeInTheDocument();
   });
 
   it("shows the button to change an earlier value only while the user changes the group", async () => {
     const { user } = await open(DATA, "closed");
     await user.click(screen.getByRole("button", { name: /^Steuer / }));
-    await user.click(group("Steuer").getByRole("button", { name: "Verlauf (2)" }));
+    await user.click(
+      group("Steuer").getByRole("button", { name: "Steuernummer: 2 frühere Werte" }),
+    );
 
     expect(screen.queryByRole("button", { name: /^Früheren Wert .+ bearbeiten$/ })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Gruppe Steuer bearbeiten" }));
@@ -521,9 +594,39 @@ describe("FactListView", () => {
     );
   });
 
-  it("adds a link, a note and a first day to an earlier value", async () => {
+  it("adds a document to an earlier value", async () => {
     const { user, folder } = await open(DATA);
-    await user.click(group("Steuer").getByRole("button", { name: "Verlauf (2)" }));
+    await user.click(
+      group("Steuer").getByRole("button", { name: "Steuernummer: 2 frühere Werte" }),
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: "Dokument zu Früherer Wert 111/111/11111 hinzufügen" }),
+    );
+    const dialog = within(screen.getByRole("dialog", { name: "Neues Dokument" }));
+    await user.type(dialog.getByLabelText("Name"), "Erster Bescheid");
+    await user.type(dialog.getByLabelText("Link"), "https://1drv.ms/b/erster-bescheid");
+    await save(user);
+
+    expect(
+      within(
+        screen.getByRole("list", { name: "Dokumente: Früherer Wert 111/111/11111" }),
+      ).getByRole("link", { name: "Erster Bescheid" }),
+    ).toHaveAttribute("href", "https://1drv.ms/b/erster-bescheid");
+    await waitFor(() => {
+      expect(savedFact(folder, "Steuernummer")?.earlier[1]?.documents).toMatchObject([
+        { title: "Erster Bescheid", link: "https://1drv.ms/b/erster-bescheid" },
+      ]);
+    });
+    // The documents of the value of today did not change.
+    expect(savedFact(folder, "Steuernummer")?.documents).toEqual([]);
+  });
+
+  it("adds a note and a first day to an earlier value", async () => {
+    const { user, folder } = await open(DATA);
+    await user.click(
+      group("Steuer").getByRole("button", { name: "Steuernummer: 2 frühere Werte" }),
+    );
 
     await user.click(
       screen.getByRole("button", { name: "Früheren Wert 111/111/11111 bearbeiten" }),
@@ -533,21 +636,13 @@ describe("FactListView", () => {
     expect(dialog.getByLabelText("Wert")).toHaveValue("111/111/11111");
     expect(dialog.getByLabelText("Galt seit (optional)")).toHaveValue("");
     await user.type(dialog.getByLabelText("Galt seit (optional)"), "2020-05-01");
-    await user.type(dialog.getByLabelText("Link (optional)"), "https://1drv.ms/b/erster-bescheid");
     await user.type(dialog.getByLabelText("Notiz (optional)"), " Erster Bescheid ");
     await save(user);
 
     expect(screen.queryByRole("dialog")).toBeNull();
-    const item = within(
-      within(screen.getByRole("list", { name: "Frühere Werte: Steuernummer" })).getAllByRole(
-        "listitem",
-      )[1]!,
-    );
-    expect(item.getByText("01.05.2020 bis 01.01.2023")).toBeInTheDocument();
-    expect(item.getByText("Erster Bescheid")).toBeInTheDocument();
-    expect(
-      item.getByRole("link", { name: "Früherer Wert 111/111/11111: Link öffnen" }),
-    ).toHaveAttribute("href", "https://1drv.ms/b/erster-bescheid");
+    const list = within(screen.getByRole("list", { name: "Frühere Werte: Steuernummer" }));
+    expect(list.getByText("01.05.2020 bis 01.01.2023")).toBeInTheDocument();
+    expect(list.getByText("Erster Bescheid")).toBeInTheDocument();
     await waitFor(() => {
       expect(savedFact(folder, "Steuernummer")?.earlier).toEqual([
         DATA.groups[0]?.facts[1]?.earlier[0],
@@ -555,16 +650,18 @@ describe("FactListView", () => {
           id: "old-1",
           value: "111/111/11111",
           validFrom: "2020-05-01",
-          link: "https://1drv.ms/b/erster-bescheid",
           note: "Erster Bescheid",
+          documents: [],
         },
       ]);
     });
   });
 
-  it("refuses an earlier value without a value, with a wrong link or with a wrong day", async () => {
+  it("refuses an earlier value without a value or with a wrong day", async () => {
     const { user, folder } = await open(DATA);
-    await user.click(group("Steuer").getByRole("button", { name: "Verlauf (2)" }));
+    await user.click(
+      group("Steuer").getByRole("button", { name: "Steuernummer: 2 frühere Werte" }),
+    );
 
     await user.click(
       screen.getByRole("button", { name: "Früheren Wert 222/222/22222 bearbeiten" }),
@@ -573,8 +670,6 @@ describe("FactListView", () => {
     await user.clear(dialog.getByLabelText("Wert"));
     await user.clear(dialog.getByLabelText("Galt seit (optional)"));
     await user.type(dialog.getByLabelText("Galt seit (optional)"), "2024-03-01");
-    await user.clear(dialog.getByLabelText("Link (optional)"));
-    await user.type(dialog.getByLabelText("Link (optional)"), "im Ordner");
     expect(dialog.queryByText("Gib einen Wert ein.")).toBeNull();
     await save(user);
 
@@ -586,12 +681,9 @@ describe("FactListView", () => {
       ),
     ).toBeInTheDocument();
     expect(dialog.getByLabelText("Galt seit (optional)")).toBeInvalid();
-    expect(dialog.getByText(/^Gib eine Web-Adresse ein/)).toBeInTheDocument();
-    expect(dialog.getByLabelText("Link (optional)")).toBeInvalid();
 
     await user.type(dialog.getByLabelText("Wert"), "222/222/00000");
     await user.clear(dialog.getByLabelText("Galt seit (optional)"));
-    await user.clear(dialog.getByLabelText("Link (optional)"));
     await save(user);
 
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -600,8 +692,9 @@ describe("FactListView", () => {
         id: "old-2",
         value: "222/222/00000",
         validFrom: null,
-        link: "",
         note: "Bescheid vom alten Finanzamt",
+        // The change of the value keeps the documents.
+        documents: DATA.groups[0]?.facts[1]?.earlier[0]?.documents,
       });
     });
   });
@@ -609,18 +702,24 @@ describe("FactListView", () => {
   it("removes an earlier value after the user confirms", async () => {
     const { user, folder } = await open(DATA);
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
-    await user.click(group("Steuer").getByRole("button", { name: "Verlauf (2)" }));
+    await user.click(
+      group("Steuer").getByRole("button", { name: "Steuernummer: 2 frühere Werte" }),
+    );
 
     await user.click(
       screen.getByRole("button", { name: "Früheren Wert 222/222/22222 bearbeiten" }),
     );
     await user.click(screen.getByRole("button", { name: "Früheren Wert löschen" }));
-    expect(confirm).toHaveBeenCalledWith("Früheren Wert „222/222/22222“ löschen?");
+    expect(confirm).toHaveBeenCalledWith(
+      "Früheren Wert „222/222/22222“ löschen? Das löscht auch: 1 Dokument.",
+    );
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     // Escape closes the dialog and changes nothing.
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(group("Steuer").getByRole("button", { name: "Verlauf (2)" })).toBeInTheDocument();
+    expect(
+      group("Steuer").getByRole("button", { name: "Steuernummer: 2 frühere Werte" }),
+    ).toBeInTheDocument();
     confirm.mockReturnValue(true);
 
     await user.click(
@@ -642,10 +741,10 @@ describe("FactListView", () => {
     );
     await user.click(screen.getByRole("button", { name: "Früheren Wert löschen" }));
     expect(screen.queryByRole("list", { name: "Frühere Werte: Steuernummer" })).toBeNull();
-    expect(group("Steuer").queryByRole("button", { name: /^Verlauf/ })).toBeNull();
+    expect(group("Steuer").queryByRole("button", { name: /frühere Werte/ })).toBeNull();
   });
 
-  it("adds a fact with a link to a group", async () => {
+  it("adds a fact to a group, and a document to the fact", async () => {
     const { user, folder } = await open(DATA);
 
     await user.click(screen.getByRole("button", { name: "Angabe zu Geschäftskonto hinzufügen" }));
@@ -656,15 +755,11 @@ describe("FactListView", () => {
     expect(dialog.queryByRole("button", { name: "Angabe löschen" })).toBeNull();
     await user.type(dialog.getByLabelText("Bezeichnung"), "Bank");
     await user.type(dialog.getByLabelText("Wert"), "Musterbank");
-    await user.type(dialog.getByLabelText("Link (optional)"), "bank.example.com/konto");
     await user.type(dialog.getByLabelText("Notiz (optional)"), "seit der Gründung");
     await save(user);
 
     expect(group("Geschäftskonto").getByText("Musterbank")).toBeInTheDocument();
     expect(group("Geschäftskonto").getByText("seit der Gründung")).toBeInTheDocument();
-    expect(
-      group("Geschäftskonto").getByRole("link", { name: "Bank: Link öffnen" }),
-    ).toHaveAttribute("href", "https://bank.example.com/konto");
     await waitFor(() => {
       expect(savedData(folder)?.groups[1]?.facts.map((item) => item.label)).toEqual([
         "IBAN",
@@ -672,27 +767,40 @@ describe("FactListView", () => {
         "Bank",
       ]);
     });
+
+    await user.click(group("Geschäftskonto").getByRole("button", { name: "Bank: Dokumente" }));
+    await user.click(screen.getByRole("button", { name: "Dokument zu Bank hinzufügen" }));
+    const documentDialog = within(screen.getByRole("dialog", { name: "Neues Dokument" }));
+    await user.type(documentDialog.getByLabelText("Name"), "Kontovertrag");
+    await user.type(documentDialog.getByLabelText("Link"), "bank.example.com/vertrag");
+    await save(user);
+
+    expect(group("Geschäftskonto").getByRole("link", { name: "Kontovertrag" })).toHaveAttribute(
+      "href",
+      "https://bank.example.com/vertrag",
+    );
+    expect(
+      group("Geschäftskonto").getByRole("button", { name: "Bank: 1 Dokument" }),
+    ).toHaveAttribute("aria-expanded", "true");
+    await waitFor(() => {
+      expect(savedFact(folder, "Bank")?.documents).toMatchObject([
+        { title: "Kontovertrag", link: "https://bank.example.com/vertrag", note: "" },
+      ]);
+    });
   });
 
-  it("asks for a label and a correct link before it saves", async () => {
+  it("asks for a label before it saves", async () => {
     const { user } = await open(DATA);
 
     await user.click(screen.getByRole("button", { name: "Angabe zu Steuer hinzufügen" }));
     const dialog = within(screen.getByRole("dialog"));
-    await user.type(dialog.getByLabelText("Link (optional)"), "eine Seite");
     expect(dialog.queryByText("Gib eine Bezeichnung ein.")).toBeNull();
     await save(user);
 
     expect(dialog.getByText("Gib eine Bezeichnung ein.")).toBeInTheDocument();
-    expect(
-      dialog.getByText(
-        "Gib eine Web-Adresse ein, zum Beispiel https://example.com, oder lass das Feld leer.",
-      ),
-    ).toBeInTheDocument();
     expect(dialog.getByLabelText("Bezeichnung")).toBeInvalid();
 
     await user.type(dialog.getByLabelText("Bezeichnung"), "Betriebsnummer");
-    await user.clear(dialog.getByLabelText("Link (optional)"));
     await save(user);
 
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -835,12 +943,11 @@ describe("FactListView", () => {
 
     expect(groupTitles()).toEqual(["Muster GmbH", "Beispiel AG"]);
     expect(screen.getByText("2 von 4 Angaben eingetragen")).toBeInTheDocument();
-    expect(
-      group("Muster GmbH").getByText("Beispielplatz 1, 50679 Köln · example.com"),
-    ).toBeInTheDocument();
+    expect(group("Muster GmbH").getByText("3 Angaben")).toBeInTheDocument();
+    expect(group("Muster GmbH").queryByText(/Köln/)).toBeNull();
     expect(group("Muster GmbH").getByText("1 offen")).toBeInTheDocument();
-    expect(group("Beispiel AG").getByText("Noch nichts eingetragen")).toBeInTheDocument();
-    expect(group("Beispiel AG").queryByText(/offen$/)).toBeNull();
+    expect(group("Beispiel AG").getByText("1 Angabe")).toBeInTheDocument();
+    expect(group("Beispiel AG").getByText("1 offen")).toBeInTheDocument();
   });
 
   it("adds a client with a fact, renames the client and removes it", async () => {

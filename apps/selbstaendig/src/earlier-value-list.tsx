@@ -1,16 +1,20 @@
 import { Button } from "@pocket-apps/ui/components/button";
 import { Pencil } from "lucide-react";
 import { useState } from "react";
+import { DocumentList } from "./document-list.tsx";
 import { EarlierValueDialog } from "./earlier-value-dialog.tsx";
 import { FactValue } from "./fact-value.tsx";
-import { changeEarlierValue, earlierRangeText, removeEarlierValue } from "./facts.ts";
-import { LinkChip } from "./link-chip.tsx";
+import {
+  changeEarlierValue,
+  earlierRangeText,
+  removeEarlierValue,
+  removeQuestion,
+} from "./facts.ts";
+import { MetaLine } from "./meta-line.tsx";
 import { useDataFile, type Fact } from "./schema.ts";
 import { dayLimits } from "./values.ts";
 
 type EarlierValueListProps = {
-  /** The ID of the list element: the button that shows the list names it in `aria-controls`. */
-  id: string;
   fact: Fact;
   /** True while the user changes the group. Then each value has the button to change it. */
   editing: boolean;
@@ -18,9 +22,9 @@ type EarlierValueListProps = {
 
 /**
  * The earlier values of a fact as a time line, the newest first. Each value shows its time, its
- * note and the link to its document. Use it only inside `DataFileProvider`.
+ * note and its documents. Use it only inside `DataFileProvider`.
  */
-export function EarlierValueList({ id, fact, editing }: EarlierValueListProps) {
+export function EarlierValueList({ fact, editing }: EarlierValueListProps) {
   const { update } = useDataFile();
   const [editedId, setEditedId] = useState<string | null>(null);
 
@@ -31,44 +35,42 @@ export function EarlierValueList({ id, fact, editing }: EarlierValueListProps) {
   return (
     <>
       <ul
-        id={id}
         aria-label={`Frühere Werte: ${fact.label}`}
-        className="ml-2.5 flex flex-col gap-3 border-l pb-1 pl-4"
+        className="ml-1.5 flex flex-col gap-4 border-l pl-4"
       >
         {fact.earlier.map((earlier, index) => (
           <li
             key={earlier.id}
             // One dot of the time line for each value.
-            className="relative flex items-start gap-2 before:absolute before:top-1 before:-left-[21px] before:size-2.5 before:rounded-full before:border-2 before:border-muted-foreground/60 before:bg-card"
+            className="relative flex flex-col gap-0.5 before:absolute before:top-1 before:-left-[21px] before:size-2.5 before:rounded-full before:border-2 before:border-muted-foreground/60 before:bg-card"
           >
-            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="text-xs text-muted-foreground">{earlierRangeText(fact, index)}</span>
-              <span className="text-muted-foreground">
+            {/* The button is in the line of the value: the documents below use the full width. */}
+            <div className="flex items-start gap-2">
+              <span className="min-w-0 flex-1 font-medium">
                 <FactValue value={earlier.value} />
               </span>
-              {earlier.note !== "" && (
-                <span className="text-xs text-muted-foreground">{earlier.note}</span>
-              )}
-              {earlier.link !== "" && (
-                <div className="pt-1">
-                  <LinkChip link={earlier.link} name={`Früherer Wert ${earlier.value}`} />
-                </div>
+              {editing && (
+                <Button
+                  size="icon-xs"
+                  variant="outline"
+                  className="pointer-coarse:size-8"
+                  aria-label={`Früheren Wert ${earlier.value} bearbeiten`}
+                  title="Früheren Wert bearbeiten"
+                  onClick={() => {
+                    setEditedId(earlier.id);
+                  }}
+                >
+                  <Pencil />
+                </Button>
               )}
             </div>
-            {editing && (
-              <Button
-                size="icon-xs"
-                variant="outline"
-                className="pointer-coarse:size-8"
-                aria-label={`Früheren Wert ${earlier.value} bearbeiten`}
-                title="Früheren Wert bearbeiten"
-                onClick={() => {
-                  setEditedId(earlier.id);
-                }}
-              >
-                <Pencil />
-              </Button>
-            )}
+            <MetaLine time={earlierRangeText(fact, index)} note={earlier.note} />
+            <DocumentList
+              ownerId={earlier.id}
+              ownerTitle={`Früherer Wert ${earlier.value}`}
+              editing={editing}
+              inset
+            />
           </li>
         ))}
       </ul>
@@ -83,7 +85,8 @@ export function EarlierValueList({ id, fact, editing }: EarlierValueListProps) {
           setEditedId(null);
         }}
         onRemove={(earlier) => {
-          if (!window.confirm(`Früheren Wert „${earlier.value}“ löschen?`)) return;
+          const what = `Früheren Wert „${earlier.value}“`;
+          if (!window.confirm(removeQuestion(what, earlier.documents.length, 0))) return;
           update((business) => removeEarlierValue(business, fact.id, earlier.id));
           setEditedId(null);
         }}

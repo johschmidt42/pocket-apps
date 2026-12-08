@@ -69,7 +69,7 @@ export function EarlierStateItem({
           {state.facts.length === 0 ? (
             <p className="text-muted-foreground">Dieser Stand hat noch keine Angaben.</p>
           ) : (
-            <dl className="flex flex-col">
+            <dl className="flex flex-col divide-y">
               {state.facts.map((fact) => (
                 <FactRow
                   key={fact.id}

@@ -4,20 +4,23 @@ import {
   addGroup,
   changeEarlierValue,
   changeFact,
+  detailsText,
   earlierRangeText,
+  factCountText,
   type FactInput,
   findFact,
   hasValue,
   newId,
   removeEarlierValue,
   removeFact,
+  removeQuestion,
   removeGroup,
   renameGroup,
 } from "./facts.ts";
 import { schema, type Business, type Fact } from "./schema.ts";
 
 function fact(id: string, label: string, value: string, more: Partial<Fact> = {}): Fact {
-  return { id, label, value, validFrom: null, link: "", note: "", earlier: [], ...more };
+  return { id, label, value, validFrom: null, note: "", documents: [], earlier: [], ...more };
 }
 
 const DATA: Business = {
@@ -31,9 +34,13 @@ const DATA: Business = {
         fact("vat", "Umsatzsteuer-ID", "DE123456789"),
         fact("number", "Steuernummer", "257/123/45678", {
           validFrom: "2024-02-01",
-          link: "https://example.com/bescheid-2024",
           note: "Bescheid vom 01.02.2024",
-          earlier: [{ id: "old", value: "111/111/11111", validFrom: null, link: "", note: "" }],
+          documents: [
+            { id: "d9", title: "Bescheid", link: "https://example.com/bescheid-2024", note: "" },
+          ],
+          earlier: [
+            { id: "old", value: "111/111/11111", validFrom: null, note: "", documents: [] },
+          ],
         }),
       ],
     },
@@ -84,7 +91,6 @@ const INPUT: FactInput = {
   label: "Steuernummer",
   value: "257/555/00000",
   validFrom: "2026-09-01",
-  link: "https://example.com/",
   note: "nach dem Umzug",
 };
 
@@ -162,7 +168,7 @@ describe("groups", () => {
     const changed = changeFact(DATA, "city", { ...INPUT, label: "Ort", value: "Bonn" }, "kept");
     expect(findFact(changed, "city")).toMatchObject({
       value: "Bonn",
-      earlier: [{ id: "kept", value: "Köln", validFrom: null, link: "", note: "" }],
+      earlier: [{ id: "kept", value: "Köln", validFrom: null, note: "", documents: [] }],
     });
     expect(removeFact(DATA, "city").clients[0]?.facts).toEqual([]);
   });
@@ -198,12 +204,16 @@ describe("facts", () => {
     expect(findFact(next, "number")).toEqual({
       id: "number",
       ...INPUT,
-      earlier: [{ id: "old", value: "111/111/11111", validFrom: null, link: "", note: "" }],
+      // A correction keeps the documents of the value.
+      documents: [
+        { id: "d9", title: "Bescheid", link: "https://example.com/bescheid-2024", note: "" },
+      ],
+      earlier: [{ id: "old", value: "111/111/11111", validFrom: null, note: "", documents: [] }],
     });
     expect(findFact(next, "vat")).toBe(findFact(DATA, "vat"));
   });
 
-  it("keeps the old value with its first day, link and note as the newest earlier value", () => {
+  it("keeps the old value with its first day, note and documents as the newest earlier value", () => {
     const next = changeFact(DATA, "number", INPUT, "kept");
 
     expect(findFact(next, "number")?.earlier).toEqual([
@@ -211,12 +221,15 @@ describe("facts", () => {
         id: "kept",
         value: "257/123/45678",
         validFrom: "2024-02-01",
-        link: "https://example.com/bescheid-2024",
         note: "Bescheid vom 01.02.2024",
+        documents: [
+          { id: "d9", title: "Bescheid", link: "https://example.com/bescheid-2024", note: "" },
+        ],
       },
-      { id: "old", value: "111/111/11111", validFrom: null, link: "", note: "" },
+      { id: "old", value: "111/111/11111", validFrom: null, note: "", documents: [] },
     ]);
-    expect(findFact(next, "number")).toMatchObject({ link: INPUT.link, note: INPUT.note });
+    // The new value starts without documents.
+    expect(findFact(next, "number")).toMatchObject({ note: INPUT.note, documents: [] });
     expect(schema.validate.safeParse(next).success).toBe(true);
   });
 
@@ -224,12 +237,11 @@ describe("facts", () => {
     const input = {
       value: "111/111/00000",
       validFrom: "2020-05-01",
-      link: "https://example.com/bescheid-2020",
       note: "Erster Bescheid",
     };
     const next = changeEarlierValue(DATA, "number", "old", input);
 
-    expect(findFact(next, "number")?.earlier).toEqual([{ id: "old", ...input }]);
+    expect(findFact(next, "number")?.earlier).toEqual([{ id: "old", ...input, documents: [] }]);
     expect(findFact(next, "number")?.value).toBe("257/123/45678");
     expect(findFact(next, "vat")).toBe(findFact(DATA, "vat"));
     expect(changeEarlierValue(DATA, "number", "nothing", input)).toEqual(DATA);
@@ -259,8 +271,8 @@ describe("facts", () => {
     const item = fact("a", "Adresse", "C", {
       validFrom: "2026-09-01",
       earlier: [
-        { id: "b", value: "B", validFrom: "2024-02-01", link: "", note: "" },
-        { id: "a", value: "A", validFrom: null, link: "", note: "" },
+        { id: "b", value: "B", validFrom: "2024-02-01", note: "", documents: [] },
+        { id: "a", value: "A", validFrom: null, note: "", documents: [] },
       ],
     });
 
@@ -270,6 +282,26 @@ describe("facts", () => {
       "Früher",
     );
     expect(earlierRangeText(item, 5)).toBe("Früher");
+  });
+
+  it("names the number of facts", () => {
+    expect(factCountText(0)).toBe("Noch keine Angaben");
+    expect(factCountText(1)).toBe("1 Angabe");
+    expect(factCountText(4)).toBe("4 Angaben");
+  });
+
+  it("names what the details of a fact hold", () => {
+    expect(detailsText(1, 0)).toBe("1 Dokument");
+    expect(detailsText(2, 1)).toBe("2 Dokumente, 1 früherer Wert");
+    expect(detailsText(0, 3)).toBe("3 frühere Werte");
+    expect(detailsText(0, 0)).toBe("Dokumente");
+  });
+
+  it("asks before it removes a value, and names what goes away with it", () => {
+    expect(removeQuestion("Angabe „BIC“", 0, 0)).toBe("Angabe „BIC“ löschen?");
+    expect(removeQuestion("Angabe „Steuernummer“", 1, 2)).toBe(
+      "Angabe „Steuernummer“ löschen? Das löscht auch: 1 Dokument, 2 frühere Werte.",
+    );
   });
 
   it("knows whether a fact has a value", () => {
@@ -299,7 +331,6 @@ describe("facts of an earlier state", () => {
       label: "IBAN",
       value: "DE11 alt",
       validFrom: null,
-      link: "",
       note: "",
     };
     const changed = changeFact(WITH_STATE, "old-iban", input, null);
@@ -311,7 +342,7 @@ describe("facts of an earlier state", () => {
 
     const kept = changeFact(WITH_STATE, "old-iban", input, "e1");
     expect(kept.groups[1]?.earlier[0]?.facts[0]?.earlier).toEqual([
-      { id: "e1", value: "DE00 alt", validFrom: null, link: "", note: "" },
+      { id: "e1", value: "DE00 alt", validFrom: null, note: "", documents: [] },
     ]);
     expect(
       removeEarlierValue(kept, "old-iban", "e1").groups[1]?.earlier[0]?.facts[0]?.earlier,
@@ -325,7 +356,6 @@ describe("facts of an earlier state", () => {
       label: "BIC",
       value: "ALTDEFFXXX",
       validFrom: null,
-      link: "",
       note: "",
     };
     const next = addFact(WITH_STATE, "s1", "old-bic", input);

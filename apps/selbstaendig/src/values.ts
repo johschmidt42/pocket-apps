@@ -41,12 +41,6 @@ export function toLink(text: string): string | null {
   return BARE_DOMAIN.test(trimmed) ? `https://${trimmed}` : null;
 }
 
-/** The German text that tells why a typed link is wrong, or `null`. An empty field is not wrong. */
-export function linkError(typed: string): string | null {
-  if (typed.trim() === "" || toLink(typed) !== null) return null;
-  return "Gib eine Web-Adresse ein, zum Beispiel https://example.com, oder lass das Feld leer.";
-}
-
 /** True for a text that looks like an e-mail address. */
 export function isEmail(text: string): boolean {
   return EMAIL.test(text);

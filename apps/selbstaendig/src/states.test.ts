@@ -10,7 +10,7 @@ import {
 } from "./states.ts";
 
 function fact(id: string, label: string, value: string, more: Partial<Fact> = {}): Fact {
-  return { id, label, value, validFrom: null, link: "", note: "", earlier: [], ...more };
+  return { id, label, value, validFrom: null, note: "", documents: [], earlier: [], ...more };
 }
 
 const OLD_OFFICE = {
@@ -28,7 +28,9 @@ const DATA: Business = {
       facts: [
         fact("name", "Name", "Finanzamt Musterstadt", {
           note: "Zuständig seit dem Umzug",
-          link: "https://www.finanzamt.bayern.de/",
+          documents: [
+            { id: "d1", title: "Schreiben", link: "https://www.finanzamt.bayern.de/", note: "" },
+          ],
         }),
         fact("iban", "IBAN", "DE02120300000000202051"),
       ],

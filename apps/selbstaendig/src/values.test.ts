@@ -6,7 +6,6 @@ import {
   formatDay,
   formatIban,
   isLink,
-  linkError,
   linkText,
   previewText,
   rangeText,
@@ -125,21 +124,6 @@ describe("dates", () => {
     expect(rangeText(null, "2026-09-01")).toBe("bis 01.09.2026");
     expect(rangeText("2024-02-01", null)).toBe("ab 01.02.2024");
     expect(rangeText(null, null)).toBe("");
-  });
-});
-
-describe("linkError", () => {
-  it("accepts an empty field and a web address, also without https://", () => {
-    expect(linkError("")).toBeNull();
-    expect(linkError("  ")).toBeNull();
-    expect(linkError("https://example.com/brief.pdf")).toBeNull();
-    expect(linkError("example.com/brief")).toBeNull();
-  });
-
-  it("tells what to type for a text that is no web address", () => {
-    expect(linkError("im Ordner Finanzamt")).toBe(
-      "Gib eine Web-Adresse ein, zum Beispiel https://example.com, oder lass das Feld leer.",
-    );
   });
 });
 

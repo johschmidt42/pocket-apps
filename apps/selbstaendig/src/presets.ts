@@ -26,8 +26,8 @@ export function presetGroups(): Group[] {
       label,
       value: "",
       validFrom: null,
-      link: "",
       note: "",
+      documents: [],
       earlier: [],
     })),
   }));

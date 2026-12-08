@@ -9,15 +9,12 @@ import { cn } from "@pocket-apps/ui/lib/utils";
 import { Check, Pencil, Plus, SquareArrowOutUpRight, TextCursorInput, Trash2 } from "lucide-react";
 import { useId, type ReactNode } from "react";
 import { FactRow } from "./fact-row.tsx";
-import { hasValue } from "./facts.ts";
+import { factCountText, hasValue } from "./facts.ts";
 import { GROUP_ICON_CLASSES, GROUP_ICONS, type GroupIconName } from "./group-icon.ts";
 import type { Group } from "./schema.ts";
-import { previewText } from "./values.ts";
 
 type GroupItemProps = {
   group: Group;
-  /** True while the group shows its facts. Then the line with the first values is not there. */
-  isOpen: boolean;
   icon: GroupIconName;
   /** True while the user changes the group. Then the group shows the buttons to change it. */
   editing: boolean;
@@ -39,13 +36,13 @@ type GroupItemProps = {
 };
 
 /**
- * One group as a card in the accordion. Closed: the icon, the title, the first values in one line,
- * and how many facts have no value. Open: the facts, to read and to copy. The buttons that change
+ * One group as a card in the accordion. Closed: the icon, the title, the number of facts, and how
+ * many facts have no value. It shows no value: a value can be private, for example the number of a
+ * card. Open: the facts, to read and to copy. The buttons that change
  * the group and its facts show only after a click on "Bearbeiten". Use it only inside `Accordion`.
  */
 export function GroupItem({
   group,
-  isOpen,
   icon,
   editing,
   onEditingChange,
@@ -62,8 +59,8 @@ export function GroupItem({
 }: GroupItemProps) {
   const Icon = GROUP_ICONS[icon];
   const titleId = useId();
-  const values = group.facts.filter(hasValue).map((fact) => previewText(fact.value));
-  const emptyCount = group.facts.length - values.length;
+  const filledCount = group.facts.filter(hasValue).length;
+  const emptyCount = group.facts.length - filledCount;
   return (
     <AccordionItem
       value={group.id}
@@ -91,15 +88,13 @@ export function GroupItem({
             {group.title}
           </span>{" "}
           <span className="sr-only">
-            {values.length} von {group.facts.length} Angaben eingetragen
+            {filledCount} von {group.facts.length} Angaben eingetragen
           </span>
-          {!isOpen && (
-            <span aria-hidden className="truncate text-xs font-normal text-muted-foreground">
-              {values.length === 0 ? "Noch nichts eingetragen" : values.join(" · ")}
-            </span>
-          )}
+          <span aria-hidden className="text-xs font-normal text-muted-foreground">
+            {factCountText(group.facts.length)}
+          </span>
         </span>
-        {emptyCount > 0 && values.length > 0 && (
+        {emptyCount > 0 && (
           <Badge variant="outline" aria-hidden className="font-normal text-muted-foreground">
             {emptyCount} offen
           </Badge>
@@ -113,7 +108,7 @@ export function GroupItem({
             Noch keine Angaben. Füge die erste mit „Bearbeiten“ und „Angabe“ hinzu.
           </p>
         ) : (
-          <dl className="flex flex-col">
+          <dl className="flex flex-col divide-y">
             {group.facts.map((fact) => (
               <FactRow
                 key={fact.id}

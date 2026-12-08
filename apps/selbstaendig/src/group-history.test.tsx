@@ -10,7 +10,7 @@ import { formatDay, todayIso } from "./values.ts";
 const FILE = "selbstaendig/selbstaendig.json";
 
 function fact(id: string, label: string, value: string, more: Partial<Fact> = {}): Fact {
-  return { id, label, value, validFrom: null, link: "", note: "", earlier: [], ...more };
+  return { id, label, value, validFrom: null, note: "", documents: [], earlier: [], ...more };
 }
 
 const OFFICE: Group = {
@@ -58,8 +58,8 @@ async function open(data: Business, edit?: "edit", list: ListName = "groups") {
   const folder = createMemoryFolder();
   const text = JSON.stringify({
     app: "selbstaendig",
-    schemaVersion: 2,
-    savedWith: "2.0",
+    schemaVersion: 3,
+    savedWith: "3.0",
     savedAt: "2026-12-08T12:00:00.000Z",
     data,
   });

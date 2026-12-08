@@ -17,7 +17,7 @@ import { useState } from "react";
 import { z } from "zod";
 import type { FactInput } from "./facts.ts";
 import type { Fact } from "./schema.ts";
-import { dayError, dayLimits, linkError, toLink } from "./values.ts";
+import { dayError, dayLimits } from "./values.ts";
 
 /** What the dialog does. */
 export type FactDialogState =
@@ -29,7 +29,7 @@ export type FactDialogProps = {
   state: FactDialogState;
   /** Today as an ISO day: the first day of a new value after a change. */
   today: string;
-  /** `keepOldValue`: the old value goes into the list of earlier values, with its link and note. */
+  /** `keepOldValue`: the old value goes into the list of earlier values, with its note. */
   onSave: (input: FactInput, keepOldValue: boolean) => void;
   /** Removes the fact of the dialog. */
   onRemove: () => void;
@@ -67,8 +67,6 @@ function FactForm({ fact, groupTitle, today, onSave, onRemove }: FactFormProps) 
   const [value, setValue] = useState(fact?.value ?? "");
   // The day that the user typed. `null`: the user did not change the day field.
   const [typedDay, setTypedDay] = useState<string | null>(null);
-  // The link that the user typed. `null`: the user did not change the link field.
-  const [typedLink, setTypedLink] = useState<string | null>(null);
   // The note that the user typed. `null`: the user did not change the note field.
   const [typedNote, setTypedNote] = useState<string | null>(null);
   const [keepOldValue, setKeepOldValue] = useState(false);
@@ -84,9 +82,8 @@ function FactForm({ fact, groupTitle, today, onSave, onRemove }: FactFormProps) 
   const shownDay = typedDay ?? (keep ? today : (oldDay ?? ""));
   const day = z.iso.date().safeParse(shownDay);
   const validFrom = day.success ? day.data : null;
-  // The link and the note belong to the value: they go with the old value into the history, and
-  // the new value starts without them.
-  const link = typedLink ?? (keep ? "" : (fact?.link ?? ""));
+  // The note belongs to the value: it goes with the old value into the list of earlier values,
+  // and the new value starts without it.
   const note = typedNote ?? (keep ? "" : (fact?.note ?? ""));
   // The first days of the values before the value of the form, the newest first.
   const olderDays = [
@@ -96,7 +93,6 @@ function FactForm({ fact, groupTitle, today, onSave, onRemove }: FactFormProps) 
   const errors = {
     label: label.trim() === "" ? "Gib eine Bezeichnung ein." : null,
     validFrom: dayError(validFrom, dayLimits([validFrom, ...olderDays], 0).min, null, "Wert"),
-    link: linkError(link),
   };
   const visibleError = (error: string | null) => (triedSave ? error : null);
 
@@ -107,13 +103,12 @@ function FactForm({ fact, groupTitle, today, onSave, onRemove }: FactFormProps) 
       onSubmit={(event) => {
         event.preventDefault();
         setTriedSave(true);
-        if (errors.label !== null || errors.validFrom !== null || errors.link !== null) return;
+        if (errors.label !== null || errors.validFrom !== null) return;
         onSave(
           {
             label: label.trim(),
             value: value.trim(),
             validFrom,
-            link: toLink(link) ?? "",
             note: note.trim(),
           },
           keep,
@@ -162,11 +157,11 @@ function FactForm({ fact, groupTitle, today, onSave, onRemove }: FactFormProps) 
           />
           <div className="flex flex-col gap-1">
             <Label htmlFor="fact-keep" className="cursor-pointer">
-              Alten Wert im Verlauf behalten
+              Alten Wert als früheren Wert behalten
             </Label>
             <p className="text-xs text-muted-foreground">
-              Für eine echte Änderung, zum Beispiel nach einem Umzug. Der alte Wert nimmt seinen
-              Link und seine Notiz mit in den Verlauf. Für einen Tippfehler bleibt das Feld leer.
+              Für eine echte Änderung, zum Beispiel nach einem Umzug. Der alte Wert behält seine
+              Notiz und seine Dokumente. Für einen Tippfehler bleibt das Feld leer.
             </p>
           </div>
         </div>
@@ -184,18 +179,6 @@ function FactForm({ fact, groupTitle, today, onSave, onRemove }: FactFormProps) 
           aria-invalid={visibleError(errors.validFrom) !== null}
           onChange={(event) => {
             setTypedDay(event.target.value);
-          }}
-        />
-      </Field>
-      <Field id="fact-link" label="Link (optional)" error={visibleError(errors.link)}>
-        <Input
-          id="fact-link"
-          inputMode="url"
-          value={link}
-          placeholder="https://… (wo dieser Wert steht)"
-          aria-invalid={visibleError(errors.link) !== null}
-          onChange={(event) => {
-            setTypedLink(event.target.value);
           }}
         />
       </Field>
