@@ -979,6 +979,13 @@ export type AntQueen = EnemyBase &
     squadTicks: number;
     /** The ticks that she still waits over the field for her court before her entrance (only in her hall). */
     gatherTicks: number;
+    /** True in her hall: she comes out of the tunnel of the hill, not in from the top edge. */
+    fromHill: boolean;
+    /**
+     * Her height over the floor, as a part of the height of her flight: 1, less while she comes up out of the tunnel,
+     * 0 while she is in it. The picture draws her and her carriers smaller, and her carriers nearer to her.
+     */
+    rise: number;
     /**
      * Her tilt with her cap, in radians around the axis to the camera: more than 0 is to the left (counterclockwise).
      * Her carriers keep to the rim of the tilted cap.
@@ -1026,6 +1033,8 @@ export type Bearer = EnemyBase & {
   fromX: number;
   fromY: number;
   arriveTicks: number;
+  /** Her height (`AntQueen.rise`): the carrier lifts her, at the same height. */
+  rise: number;
 };
 
 /** A soldier of the queen of the ants. See `SOLDIER` in `content/enemies.ts` and `sim/soldiers.ts`. */

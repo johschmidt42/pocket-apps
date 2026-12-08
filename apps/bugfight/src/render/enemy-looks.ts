@@ -113,6 +113,11 @@ export type EnemyLook<K extends EnemyKindName> = {
    * the ants fly behind her cap or in front of it. Without it, 0.
    */
   depth?: (enemy: EnemyOf<K>) => number;
+  /**
+   * Optional: the size of the figure, as a factor. The queen of the ants and her carriers are smaller while they come
+   * up out of her tunnel (far from the camera). Without it, 1.
+   */
+  size?: (enemy: EnemyOf<K>) => number;
 };
 
 /**
@@ -833,6 +838,7 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     // No hit hides a motion of the boss: it has no motion "hit". It flinches through its input (`hurt`).
     attackMotions: ["idle", "roar", "command", "spray", "swell", "burst", "aim", "ram", "stuck"],
     input: (queen) => ({ angry: queen.phase > 1, tilt: queen.tilt, ...bossInput(queen) }),
+    size: (queen) => queen.rise,
     seenFromAbove: null,
     carrier: null,
     lantern: null,
@@ -894,6 +900,7 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     },
     // The back carriers fly behind her cap, the front carriers in front of it.
     depth: (carrier) => slotOf(carrier.slot).depth,
+    size: (carrier) => carrier.rise,
   },
   aphid: {
     figure: aphid,

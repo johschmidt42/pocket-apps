@@ -48,6 +48,7 @@ export function newBearer(id: number, slot: number, queen: Point): Bearer {
     fromX: x,
     fromY: y,
     arriveTicks: 1,
+    rise: 1,
   };
 }
 
@@ -88,14 +89,8 @@ export function moveBearer(state: GameState, bearer: Bearer): void {
     bearer.y += BEARER.fleeSpeed * TICK_SECONDS;
     return;
   }
-  // Its place at the rim of her cap, turned with her tilt.
-  const corner = slotOf(bearer.slot);
-  const cos = Math.cos(queen.tilt);
-  const sin = Math.sin(queen.tilt);
-  const place = {
-    x: queen.x + corner.x * cos - corner.y * sin,
-    y: queen.y + corner.x * sin + corner.y * cos,
-  };
+  const place = placeAtCap(queen, bearer.slot);
+  bearer.rise = queen.rise;
   if (bearer.state === "arriving") {
     // Fast at first, slow at the end.
     const part = Math.min(bearer.stateTicks / bearer.arriveTicks, 1);
@@ -110,6 +105,32 @@ export function moveBearer(state: GameState, bearer: Bearer): void {
   const rush = queen.state === "aiming" || queen.state === "ramming";
   const wanted = rush ? "rushing" : "carrying";
   if (bearer.state !== wanted) setState(bearer, wanted);
+}
+
+/**
+ * The place of a carrier at the rim of her cap, turned with her tilt. While she comes up out of the tunnel, her cap is
+ * smaller in the picture: the carriers are nearer to her.
+ */
+function placeAtCap(queen: AntQueen, slot: number): Point {
+  const corner = slotOf(slot);
+  const cos = Math.cos(queen.tilt);
+  const sin = Math.sin(queen.tilt);
+  return {
+    x: queen.x + (corner.x * cos - corner.y * sin) * queen.rise,
+    y: queen.y + (corner.x * sin + corner.y * cos) * queen.rise,
+  };
+}
+
+/** Puts her carriers at once at their places (after a jump of hers): no carrier streaks through the picture. */
+export function placeBearers(state: GameState, queen: AntQueen): void {
+  for (const bearer of bearersOf(state)) {
+    const place = placeAtCap(queen, bearer.slot);
+    bearer.x = place.x;
+    bearer.y = place.y;
+    bearer.prevX = place.x;
+    bearer.prevY = place.y;
+    bearer.rise = queen.rise;
+  }
 }
 
 /** True when a carrier that flies away is out of the field: it is gone, with no loot. */

@@ -54,6 +54,8 @@ export type SimEvent =
   | { type: "boss-land"; x: number; y: number }
   /** A leafcutter ant cuts a piece of a leaf here. The piece falls. */
   | { type: "leaf-cut"; x: number; y: number }
+  /** The queen of the ants starts to come up out of the tunnel of her hill: crumbs of earth fly. */
+  | { type: "queen-emerge"; x: number; y: number }
   /** A clod of a cave-in lands: 1 a crumb, 3 a big clod. */
   | { type: "clod-impact"; x: number; y: number; size: 1 | 3 }
   /** The roof cracks over the place where a big clod of a cave-in will land. */

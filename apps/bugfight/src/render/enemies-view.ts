@@ -127,6 +127,7 @@ export function createEnemiesView(): EnemiesView {
         });
         const at = between(enemy, alpha);
         place(figure, at.x, at.y, enemy.id, look.depth?.(enemy) ?? 0);
+        figure.object.scale.setScalar(look.size?.(enemy) ?? 1);
         const facing = look.seenFromAbove?.(enemy);
         if (facing !== undefined) figure.object.rotation.z = turnTo(enemy.id, facing, seconds);
       }

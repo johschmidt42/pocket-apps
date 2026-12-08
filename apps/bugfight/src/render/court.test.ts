@@ -63,6 +63,12 @@ describe("the court of the queen", () => {
     });
   });
 
+  it("lets the queen come up out of the deep end of the tunnel of the picture of her hill", () => {
+    const deep = onHill(ENTRANCE_WAY.deep);
+    expect(ANT_QUEEN.hall.tunnel.x).toBeCloseTo(deep.x, 0);
+    expect(ANT_QUEEN.hall.tunnel.y).toBeCloseTo(deep.y, 0);
+  });
+
   it("stands complete before the queen comes into her hall", () => {
     for (const courtier of courtiers()) {
       const pose = courtierPose(courtier, { ...CALM, time: ANT_QUEEN.gatherSeconds });

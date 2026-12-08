@@ -5,7 +5,7 @@ import {
   type QueenAttack,
   type QueenPhase,
 } from "../content/enemies.ts";
-import { arrivingBearer, bearersOf, newBearer } from "./bearers.ts";
+import { arrivingBearer, bearersOf, newBearer, placeBearers } from "./bearers.ts";
 import {
   enter,
   flinch,
@@ -14,6 +14,7 @@ import {
   isShielded,
   newBossParts,
   nextPhase,
+  roar,
 } from "./boss.ts";
 import {
   ABOVE_FIELD,
@@ -60,6 +61,9 @@ export function addAntQueen(group: AntQueenGroup, enemies: Enemy[]): void {
     squads: 0,
     squadTicks: ticksOf(QUEEN.squadPauseSeconds),
     gatherTicks: ticksOf(group.gatherSeconds ?? 0),
+    fromHill: (group.gatherSeconds ?? 0) > 0,
+    // In her hall, she and her carriers are not in the picture until she comes up out of the tunnel.
+    rise: (group.gatherSeconds ?? 0) > 0 ? 0 : 1,
     tilt: 0,
     places: 0,
     fromX: 0,
@@ -576,6 +580,33 @@ function beatsAt(tick: number, queen: AntQueen): number {
   return tick * TICK_SECONDS * QUEEN.alarm.beats[queen.phase];
 }
 
+/** The start of her rise out of her hill: she is deep in the tunnel, small, with her carriers around her. */
+function intoTunnel(state: GameState, queen: AntQueen, events: SimEvent[]): void {
+  const { tunnel, riseFrom } = QUEEN.hall;
+  setState(queen, "entering");
+  queen.x = tunnel.x;
+  queen.y = tunnel.y;
+  queen.prevX = tunnel.x;
+  queen.prevY = tunnel.y;
+  queen.rise = riseFrom;
+  placeBearers(state, queen);
+  events.push({ type: "queen-emerge", x: tunnel.x, y: tunnel.y });
+}
+
+/**
+ * Her rise out of the tunnel in one tick: her carriers lift her up to the camera (she grows) and a little forward to
+ * her first place, slowly at the start and at the end. At the top she roars.
+ */
+function riseOutOfHill(queen: AntQueen, events: SimEvent[]): void {
+  const { tunnel, riseSeconds, riseFrom } = QUEEN.hall;
+  const part = Math.min(queen.stateTicks / ticksOf(riseSeconds), 1);
+  const lift = part * part * (3 - 2 * part);
+  queen.x = tunnel.x;
+  queen.y = tunnel.y + (queen.toY - tunnel.y) * lift;
+  queen.rise = riseFrom + (1 - riseFrom) * lift;
+  if (part >= 1) roar(queen, events);
+}
+
 /** At each beat of the alarm, her court drums: from phase 2 on (`antQueenAlarm`). */
 function drum(state: GameState, queen: AntQueen, events: SimEvent[]): void {
   if (QUEEN.alarm.drum[queen.phase] === 0 || isShielded(queen) || state.over !== null) return;
@@ -613,15 +644,23 @@ function moveQueen(state: GameState, queen: AntQueen, events: SimEvent[]): void 
   if (isCarried(queen)) replaceCarriers(state, queen);
   switch (queen.state) {
     case "waiting":
-      // In her hall, she waits until her court stands.
+      // In her hall, she waits until her court stands. Then she comes out of the tunnel.
       if (queen.gatherTicks > 0) {
         queen.gatherTicks -= 1;
+        return;
+      }
+      if (queen.fromHill) {
+        intoTunnel(state, queen, events);
         return;
       }
       queen.x = swayAt(tick);
       enter(queen, queen.toY, events);
       return;
     case "entering":
+      if (queen.fromHill) {
+        riseOutOfHill(queen, events);
+        return;
+      }
       // Her carriers bring her down from the top edge.
       queen.x = swayAt(tick);
       enter(queen, queen.toY, events);

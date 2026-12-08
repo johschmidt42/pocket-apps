@@ -1,3 +1,4 @@
+import { ANT_QUEEN } from "../content/enemies.ts";
 import { FIELD } from "../sim/field.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import { ENTRANCE_UNITS, ENTRANCE_WAY } from "./hall-painter.ts";
@@ -20,7 +21,7 @@ import type { Point } from "./paint-shapes.ts";
  * The hill of her hall, at the top in the middle (behind her, not under Seven): its center and its radius, in field
  * units. Its tunnel faces Seven.
  */
-export const HILL = { x: 0, y: 250, radius: 130 };
+export const HILL = ANT_QUEEN.hall.hill;
 
 /** A point of the picture of the hill (`hall-painter.ts`: its own units, y down) in the field. */
 export function onHill(point: Point): Point {

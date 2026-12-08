@@ -1995,6 +1995,18 @@ export const ANT_QUEEN = {
    * 2026-12-08). The court needs this time (`render/court.ts`).
    */
   gatherSeconds: 6.5,
+  /**
+   * Her hall (`render/court.ts`, `render/hall-painter.ts`): the hill at the top in the middle (its middle and its
+   * radius), and the deep end of the tunnel in its front slope. In her hall, she comes out of the tunnel (the user's
+   * wish, 2026-12-08): her carriers lift her up out of the dark in `riseSeconds`. She starts far down, at the part
+   * `riseFrom` of her size, and she grows as she comes up to the camera.
+   */
+  hall: {
+    hill: { x: 0, y: 250, radius: 130 },
+    tunnel: { x: 0, y: 211 },
+    riseSeconds: 2.6,
+    riseFrom: 0.3,
+  },
   squad: {
     rows: 1,
     spacingX: 125,

@@ -365,6 +365,38 @@ describe("the ant queen", () => {
     expect(queen.state).toBe("entering");
   });
 
+  test("in her hall, she and her carriers come up out of the tunnel: small at first, then they grow, then she roars", () => {
+    const state = createState(1, {
+      ...BOSS_WAVES.antqueen,
+      antQueen: { top: 180, gatherSeconds: 1 },
+    });
+    state.player.immortal = true;
+    const queen = queenOf(state);
+    const carriers = () => state.enemies.filter((enemy) => enemy.kind === "bearer");
+    // While she waits, she and her carriers are not in the picture.
+    expect(queen.rise).toBe(0);
+    let events: SimEvent[] = [];
+    while (queen.state === "waiting") events = step(state, NO_INPUT);
+    expect(events).toContainEqual({ type: "queen-emerge", ...QUEEN.hall.tunnel });
+    expect(queen).toMatchObject({ ...QUEEN.hall.tunnel, rise: QUEEN.hall.riseFrom });
+    // No streak: her carriers are at their places at once, near her.
+    for (const carrier of carriers()) {
+      expect(carrier.prevY).toBe(carrier.y);
+      expect(Math.hypot(carrier.x - queen.x, carrier.y - queen.y)).toBeLessThan(60);
+    }
+    const sizes: number[] = [];
+    while (queen.state === "entering") {
+      step(state, NO_INPUT);
+      sizes.push(queen.rise);
+    }
+    expect(queen.state).toBe("roaring");
+    expect(queen.rise).toBe(1);
+    expect(queen.y).toBeCloseTo(180, 5);
+    expect(sizes.every((size, index) => index === 0 || size >= sizes[index - 1]!)).toBe(true);
+    expect(sizes.length).toBeGreaterThanOrEqual(QUEEN.hall.riseSeconds * TICKS_PER_SECOND - 1);
+    expect(carriers().every((carrier) => carrier.rise === 1)).toBe(true);
+  });
+
   test("the alarm of her nest: her court drums from phase 2 on, in the beat of a heart, and fully in her cries", () => {
     const { state, queen } = fight();
     expect(antQueenAlarm(state, queen)).toEqual({ gloom: 0, drum: 0 });
