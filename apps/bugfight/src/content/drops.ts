@@ -17,10 +17,11 @@ export const DROPS = {
   /**
    * This part of the dead enemies drops something (with the setting "drops" of the free play as a factor). A chance
    * with bad luck protection, as in many games: the `atLeastEvery`th dead enemy with no drop before it drops one for
-   * sure. On the average, about each 16th dead enemy drops something.
+   * sure. On the average, about each 32nd dead enemy drops something. (Each 16th, with 0.04 and 25, was too often for
+   * the user, 2026-12-08.)
    */
-  chance: 0.04,
-  atLeastEvery: 25,
+  chance: 0.02,
+  atLeastEvery: 50,
   /**
    * The weight of each kind in the choice. A drop that Seven does not need does not come: no spot with all spots, no
    * charge with all charges (and none in a game with only the primary weapon). A spot is more likely when Seven has
