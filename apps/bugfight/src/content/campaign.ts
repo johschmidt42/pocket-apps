@@ -4,7 +4,7 @@ import { waveOfChoices } from "./rounds.ts";
 import { NO_DAMAGE_BONUS } from "./tuning.ts";
 import { NO_UPGRADES, type UpgradeName } from "./upgrades.ts";
 import type { NestForm, SceneName } from "./scenes.ts";
-import { ROOF, type BlockEntry, type EnemyKindName } from "./enemies.ts";
+import { ANT_QUEEN, ROOF, type BlockEntry, type EnemyKindName } from "./enemies.ts";
 import { BOSS_WAVES, withEntry, type BossChoice, type EnemyChoice, type Wave } from "./waves.ts";
 import type { PrimaryWeapon, SpecialWeapon } from "./weapons.ts";
 
@@ -450,10 +450,16 @@ export function wavesOfLevel(level: CampaignLevel): Wave[] {
           : { cavein: { kind: "hazard", seconds: level.seconds } },
       ];
     case "boss":
-      return [BOSS_WAVES[level.boss]];
+      return [level.form === "throne" ? gathering(BOSS_WAVES[level.boss]) : BOSS_WAVES[level.boss]];
     case "workshop":
       return [];
   }
+}
+
+/** The wave of the queen in her hall: she comes after her court (`gatherSeconds`). */
+function gathering(wave: Wave): Wave {
+  if (wave.antQueen === undefined) return wave;
+  return { ...wave, antQueen: { ...wave.antQueen, gatherSeconds: ANT_QUEEN.gatherSeconds } };
 }
 
 /** The kinds of enemies of a level that do not hold its next wave (see `RoundState.staying`). */

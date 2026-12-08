@@ -1761,8 +1761,13 @@ export const BIG_CATERPILLAR = {
 };
 
 /** The boss fight with the queen of the ants: the height of her place in the field. */
+/**
+ * The group of the queen: `top` is the height of her first place. `gatherSeconds`: in her hall, she waits over the
+ * field this long before her entrance, while her court comes (`render/court.ts`). Not in the free play.
+ */
 export type AntQueenGroup = {
   top: number;
+  gatherSeconds?: number;
 };
 
 /**
@@ -1985,6 +1990,11 @@ export const ANT_QUEEN = {
    */
   /** When none of her ants lives, she calls the next ones after this time. */
   squadPauseSeconds: 2.5,
+  /**
+   * In her hall, she comes after her court: all of her workers stand at their places first (the user's wish,
+   * 2026-12-08). The court needs this time (`render/court.ts`).
+   */
+  gatherSeconds: 6.5,
   squad: {
     rows: 1,
     spacingX: 125,

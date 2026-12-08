@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ANT_QUEEN } from "./enemies.ts";
 import { NO_UPGRADES } from "./upgrades.ts";
 import {
   dropsIn,
@@ -77,6 +78,14 @@ describe("the campaign", () => {
       boss: "antqueen",
       form: "throne",
     });
+    // In her hall, the queen comes after her court. In a boss level without her hall, she does not wait.
+    expect(wavesOfLevel(levelOf("queen"))[0]?.antQueen?.gatherSeconds).toBe(
+      ANT_QUEEN.gatherSeconds,
+    );
+    expect(
+      wavesOfLevel({ id: "queen", kind: "boss", boss: "antqueen" })[0]?.antQueen?.gatherSeconds,
+    ).toBeUndefined();
+    expect(wavesOfLevel(levelOf("mini-boss"))[0]?.antQueen).toBeUndefined();
     // Drops come by chance in chapter 1: the tutorial taught them.
     expect(dropsIn(levelOf("nest-entrance"))).toBe(true);
     expect(onlyPrimaryIn(levelOf("nest-entrance"))).toBe(false);

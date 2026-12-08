@@ -57,8 +57,8 @@ const SPACING = 30;
 const LOWEST = -260;
 /** The number of tries for a place of a worker. */
 const TRIES = 2600;
-/** The part of the workers that come out of the hill. */
-const FROM_HILL = 0.35;
+/** The part of the workers near the tunnel that come out of it, and that run back into it after her death. */
+const FROM_HILL = 0.6;
 /** A worker this near to the foot of the ramp can run home into the tunnel after her death. */
 const HOME_REACH = 480;
 /** The workers that come from out of the picture start this far out of the field. */
@@ -98,7 +98,8 @@ export function courtiers(): Courtier[] {
   }
   return places.map((place) => {
     const seed = random();
-    const fromHill = random() < FROM_HILL;
+    // Only the workers near the tunnel come out of it: the court must stand before the queen comes.
+    const fromHill = random() < FROM_HILL && nearHill(place);
     return {
       ...place,
       way: fromHill ? hillWay(place) : [outOf(place), place],
@@ -192,13 +193,13 @@ export type CourtMoment = {
 export type CourtierPose = { x: number; y: number; turn: number; step: 0 | 1; size: number };
 
 /** The workers walk in at this speed. */
-const WALK_SPEED = 190;
+const WALK_SPEED = 240;
 /**
  * The first worker starts after this time (the hill fades in first: a worker under it must not show through), the
  * last one this much later: they do not come as one block.
  */
 const FIRST_START = 1.2;
-const STARTS = 3.5;
+const STARTS = 2.4;
 /** After it arrives, a worker turns to the queen in this time. */
 const TURN_SECONDS = 0.4;
 

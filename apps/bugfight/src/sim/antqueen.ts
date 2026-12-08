@@ -59,6 +59,7 @@ export function addAntQueen(group: AntQueenGroup, enemies: Enemy[]): void {
     sent: 0,
     squads: 0,
     squadTicks: ticksOf(QUEEN.squadPauseSeconds),
+    gatherTicks: ticksOf(group.gatherSeconds ?? 0),
     tilt: 0,
     places: 0,
     fromX: 0,
@@ -612,6 +613,14 @@ function moveQueen(state: GameState, queen: AntQueen, events: SimEvent[]): void 
   if (isCarried(queen)) replaceCarriers(state, queen);
   switch (queen.state) {
     case "waiting":
+      // In her hall, she waits until her court stands.
+      if (queen.gatherTicks > 0) {
+        queen.gatherTicks -= 1;
+        return;
+      }
+      queen.x = swayAt(tick);
+      enter(queen, queen.toY, events);
+      return;
     case "entering":
       // Her carriers bring her down from the top edge.
       queen.x = swayAt(tick);

@@ -977,6 +977,8 @@ export type AntQueen = EnemyBase &
     squads: number;
     /** The ticks until she calls her next ants. They run only while none of her ants lives. */
     squadTicks: number;
+    /** The ticks that she still waits over the field for her court before her entrance (only in her hall). */
+    gatherTicks: number;
     /**
      * Her tilt with her cap, in radians around the axis to the camera: more than 0 is to the left (counterclockwise).
      * Her carriers keep to the rim of the tilted cap.

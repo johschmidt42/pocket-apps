@@ -349,6 +349,22 @@ describe("the ant queen", () => {
     expect(third).toBeLessThanOrEqual(10 * QUEEN.alarm.beats[3]);
   });
 
+  test("waits over the field in her hall until her court stands, then she enters", () => {
+    const state = createState(1, {
+      ...BOSS_WAVES.antqueen,
+      antQueen: { top: 180, gatherSeconds: 2 },
+    });
+    state.player.immortal = true;
+    const queen = queenOf(state);
+    const start = queen.y;
+    for (let tick = 0; tick < 2 * TICKS_PER_SECOND - 1; tick++) step(state, NO_INPUT);
+    expect(queen.state).toBe("waiting");
+    expect(queen.y).toBe(start);
+    step(state, NO_INPUT);
+    step(state, NO_INPUT);
+    expect(queen.state).toBe("entering");
+  });
+
   test("the alarm of her nest: her court drums from phase 2 on, in the beat of a heart, and fully in her cries", () => {
     const { state, queen } = fight();
     expect(antQueenAlarm(state, queen)).toEqual({ gloom: 0, drum: 0 });

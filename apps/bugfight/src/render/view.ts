@@ -93,14 +93,22 @@ export type View = {
 const COSMETIC_SEED = 7;
 
 /**
- * True while a boss fight is in its arena: from the start of the entrance of a boss until the boss is gone. The flight
- * stops there: the player stands in the place of the boss.
+ * True for a boss in its fight: not while it waits behind the map of the campaign (a new game, before its first tick).
+ * The queen of the ants can wait longer in her hall, while her court comes: her fight has started then.
+ */
+function isPresent(state: GameState, boss: { state: string }): boolean {
+  return boss.state !== "waiting" || state.tick > 0;
+}
+
+/**
+ * True while a boss fight is in its arena: from the start of a boss fight until the boss is gone. The flight stops
+ * there: the player stands in the place of the boss.
  */
 function inArena(state: GameState): boolean {
   // The shop of the mechanic in a workshop is such a place too, once the game runs (not behind the map).
   if (state.tick > 0 && state.lesson?.shop !== null && state.lesson?.shop !== undefined)
     return true;
-  return state.enemies.some((enemy) => isBoss(enemy) && enemy.state !== "waiting");
+  return state.enemies.some((enemy) => isBoss(enemy) && isPresent(state, enemy));
 }
 
 /**
@@ -509,7 +517,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
       object: court.object,
       update: (state, moment) => {
         const queen = state.enemies.find(
-          (enemy): enemy is AntQueen => enemy.kind === "antqueen" && enemy.state !== "waiting",
+          (enemy): enemy is AntQueen => enemy.kind === "antqueen" && isPresent(state, enemy),
         );
         court.update({
           show: shown === "antnest",

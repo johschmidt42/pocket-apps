@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ANT_QUEEN } from "../content/enemies.ts";
 import { FIELD } from "../sim/field.ts";
 import {
   courtierPose,
@@ -60,6 +61,13 @@ describe("the court of the queen", () => {
       expect(pose.y).toBeCloseTo(court[index]!.y, 5);
       expect(pose.size).toBe(1);
     });
+  });
+
+  it("stands complete before the queen comes into her hall", () => {
+    for (const courtier of courtiers()) {
+      const pose = courtierPose(courtier, { ...CALM, time: ANT_QUEEN.gatherSeconds });
+      expect(Math.hypot(pose.x - courtier.x, pose.y - courtier.y)).toBeLessThan(5);
+    }
   });
 
   it("looks at the queen when it stands, each worker a little in its own way", () => {
