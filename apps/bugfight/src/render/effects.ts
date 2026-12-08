@@ -353,6 +353,46 @@ const IMPACT_DUST: Burst = {
   fall: 0,
 };
 
+/** Chips of loam fly out of a landing of a cave-in, in all directions: more and faster with its `size`. */
+const IMPACT_CHIPS: Burst = {
+  look: "chip",
+  count: 8,
+  colors: [new Color("#7a583c"), new Color("#b08a62"), new Color("#4a3220"), new Color("#8f897e")],
+  slowest: 120,
+  fastest: 340,
+  size: 6,
+  seconds: 0.55,
+  fall: 0,
+};
+
+/**
+ * A big clod that Seven shot breaks apart in the air: big chunks and small chips fly wide, and a cloud of dust puffs
+ * out. (The user missed effects of the breaking clods.)
+ */
+const CLOD_CHUNKS: Burst = {
+  look: "chip",
+  count: 26,
+  colors: [new Color("#7a583c"), new Color("#b08a62"), new Color("#3e2a1a"), new Color("#8f897e")],
+  slowest: 160,
+  fastest: 560,
+  size: 11,
+  seconds: 0.75,
+  fall: 0,
+};
+const CLOD_DUST: Burst = { ...IMPACT_DUST, count: 26, fastest: 300, size: 14, seconds: 1 };
+
+/** The roof cracks over the place where a big clod will land: sand trickles down there, pale and soft. */
+const ROOF_SAND: Burst = {
+  look: "puff",
+  count: 14,
+  colors: [new Color("#c8ad88"), new Color("#a8906c")],
+  slowest: 10,
+  fastest: 70,
+  size: 6,
+  seconds: 1.2,
+  fall: 0,
+};
+
 /** The cry of a boss: a ring of pale dust flies out of it. */
 const ROAR_DUST: Burst = {
   look: "puff",
@@ -699,8 +739,16 @@ export function createEffects(seed: number): Effects {
           continue;
         }
         switch (event.type) {
+          case "roof-crack":
+            particles.burst(event.x, event.y, ROOF_SAND);
+            break;
           case "enemy-died":
             particles.burst(event.x, event.y, lookOf(event.kind).splinters);
+            // A big clod of a cave-in breaks apart in chunks and dust.
+            if (event.kind === "clod") {
+              particles.burst(event.x, event.y, CLOD_CHUNKS);
+              particles.burst(event.x, event.y, CLOD_DUST);
+            }
             particles.burst(event.x, event.y, DEATH_SPARKS);
             particles.burst(event.x, event.y, DEATH_STAR);
             trauma += deathTrauma(event.kind);
@@ -728,6 +776,12 @@ export function createEffects(seed: number): Effects {
               ...IMPACT_DUST,
               count: IMPACT_DUST.count * event.size,
               fastest: IMPACT_DUST.fastest * (0.8 + 0.2 * event.size),
+            });
+            particles.burst(event.x, event.y, {
+              ...IMPACT_CHIPS,
+              count: IMPACT_CHIPS.count * event.size * event.size,
+              fastest: IMPACT_CHIPS.fastest * (0.7 + 0.3 * event.size),
+              size: IMPACT_CHIPS.size + 2 * event.size,
             });
             trauma = Math.max(trauma, TRAUMA.blast * 0.12 * event.size);
             break;

@@ -54,6 +54,8 @@ export type SimEvent =
   | { type: "leaf-cut"; x: number; y: number }
   /** A clod of a cave-in lands: 1 a crumb, 2 a root, 3 a big clod. */
   | { type: "clod-impact"; x: number; y: number; size: 1 | 2 | 3 }
+  /** The roof cracks over the place where a big clod of a cave-in will land. */
+  | { type: "roof-crack"; x: number; y: number }
   /** The tunnel collapses at the end of a cave-in: the rows of crumbs start to come. */
   | { type: "cavein-collapse" }
   /** A trap-jaw ant snaps its jaws: its ring of shock grows. */

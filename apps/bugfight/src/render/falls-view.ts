@@ -10,9 +10,12 @@ import {
   SRGBColorSpace,
   Vector3,
 } from "three";
-import { CLOD } from "../content/enemies.ts";
+import { CAVEIN, CLOD } from "../content/enemies.ts";
+import { ticksOf } from "../sim/enemy-helpers.ts";
 import { ease } from "../models/pose.ts";
 import type { GameState } from "../sim/state.ts";
+import { paintClodCanvas } from "./clod-painter.ts";
+import { cosmeticRandom } from "./cosmetic-random.ts";
 import { context2d } from "./paint-canvas.ts";
 import { LAYER } from "./stage.ts";
 
@@ -29,7 +32,7 @@ export type FallsView = {
 };
 
 /** The picture shows at most this many shadows, crumbs and roots at the same time. */
-const MOST = { shadows: 220, crumbs: 180, roots: 24 };
+const MOST = { shadows: 260, crumbs: 200, roots: 40 };
 
 /** The shadows lie on the floor: over the ground and the shade of the weather, under the gas and the enemies. */
 const SHADOW_DEPTH = -120;
@@ -91,36 +94,6 @@ function shadowTexture(): CanvasTexture {
   });
 }
 
-/** A crumb of packed loam: a round lump, light at its top left, dark at its bottom right, with grains on it. */
-function crumbTexture(): CanvasTexture {
-  return texture(64, 64, (context) => {
-    const gradient = context.createRadialGradient(24, 22, 2, 32, 32, 30);
-    gradient.addColorStop(0, "#a07c5a");
-    gradient.addColorStop(0.55, "#6e5038");
-    gradient.addColorStop(1, "#3e2a1c");
-    context.fillStyle = gradient;
-    context.beginPath();
-    context.moveTo(32, 4);
-    context.bezierCurveTo(50, 4, 60, 18, 58, 34);
-    context.bezierCurveTo(56, 52, 42, 60, 30, 59);
-    context.bezierCurveTo(14, 58, 4, 46, 6, 30);
-    context.bezierCurveTo(8, 14, 18, 4, 32, 4);
-    context.fill();
-    context.fillStyle = "rgba(200, 180, 150, 0.55)";
-    for (const [x, y, size] of [
-      [22, 20, 2.4],
-      [38, 16, 1.8],
-      [30, 34, 2],
-      [44, 40, 1.6],
-      [18, 42, 1.8],
-    ] as const) {
-      context.beginPath();
-      context.arc(x, y, size, 0, Math.PI * 2);
-      context.fill();
-    }
-  });
-}
-
 /** A root: a long, dark brown bar, thicker at one end, with a light line along its top and some thin rootlets. */
 function rootTexture(): CanvasTexture {
   return texture(256, 32, (context) => {
@@ -168,49 +141,144 @@ function quads(map: CanvasTexture, most: number, geometry: PlaneGeometry) {
   return { mesh, material };
 }
 
+/** A grain of sand: a small, pale, soft dot. Grains trickle behind each fall, from the roof. */
+function sandTexture(): CanvasTexture {
+  return texture(16, 16, (context) => {
+    const gradient = context.createRadialGradient(8, 8, 0, 8, 8, 8);
+    gradient.addColorStop(0, "rgba(220, 196, 156, 0.95)");
+    gradient.addColorStop(1, "rgba(220, 196, 156, 0)");
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, 16, 16);
+  });
+}
+
+/** Rubble on the floor after a landing: loose crumbs of loam around a flat heap, with short shades. */
+function rubbleTexture(): CanvasTexture {
+  return texture(128, 128, (context) => {
+    const random = cosmeticRandom(9157);
+    for (let bit = 0; bit < 34; bit++) {
+      const angle = random() * Math.PI * 2;
+      const reach = 46 * Math.sqrt(random());
+      const x = 64 + Math.cos(angle) * reach;
+      const y = 64 + Math.sin(angle) * reach;
+      const size = 3 + random() * (bit < 6 ? 9 : 5);
+      context.fillStyle = "rgba(15, 8, 3, 0.55)";
+      context.beginPath();
+      context.ellipse(x + size * 0.35, y + size * 0.45, size, size * 0.8, random(), 0, Math.PI * 2);
+      context.fill();
+      const lump = context.createLinearGradient(x - size, y - size, x + size, y + size);
+      lump.addColorStop(0, "#a8825a");
+      lump.addColorStop(1, "#4a3220");
+      context.fillStyle = lump;
+      context.beginPath();
+      context.ellipse(x, y, size, size * 0.8, random(), 0, Math.PI * 2);
+      context.fill();
+    }
+  });
+}
+
+/** The number of painted kinds of crumbs: each fall shows one of them (by its `look`). */
+const CRUMB_KINDS = 3;
+/** The grains of sand that trickle behind one fall. */
+const TRAIL = 5;
+
 export function createFallsView(): FallsView {
   const object = new Group();
   object.name = "falls";
   const geometry = new PlaneGeometry(2, 2);
-  const textures = { shadow: shadowTexture(), crumb: crumbTexture(), root: rootTexture() };
-  const shadows = quads(textures.shadow, MOST.shadows, geometry);
-  const crumbs = quads(textures.crumb, MOST.crumbs, geometry);
-  const roots = quads(textures.root, MOST.roots, geometry);
+  const crumbTextures = Array.from({ length: CRUMB_KINDS }, (_, kind) => {
+    const map = new CanvasTexture(paintClodCanvas(1201 + kind * 97, 128));
+    map.colorSpace = SRGBColorSpace;
+    return map;
+  });
+  const textures = [
+    shadowTexture(),
+    rootTexture(),
+    sandTexture(),
+    rubbleTexture(),
+    ...crumbTextures,
+  ];
+  const [shadowMap, rootMap, sandMap, rubbleMap] = textures;
+  if (
+    shadowMap === undefined ||
+    rootMap === undefined ||
+    sandMap === undefined ||
+    rubbleMap === undefined
+  ) {
+    throw new Error("The textures of the falls are missing.");
+  }
+  const shadows = quads(shadowMap, MOST.shadows, geometry);
+  const rubble = quads(rubbleMap, MOST.shadows, geometry);
+  const crumbs = crumbTextures.map((map) => quads(map, MOST.crumbs, geometry));
+  const roots = quads(rootMap, MOST.roots, geometry);
+  const sand = quads(sandMap, MOST.crumbs * TRAIL, geometry);
   shadows.mesh.position.z = SHADOW_DEPTH;
-  crumbs.mesh.position.z = FALL_DEPTH;
+  rubble.mesh.position.z = SHADOW_DEPTH + 5;
   roots.mesh.position.z = FALL_DEPTH;
-  object.add(shadows.mesh, crumbs.mesh, roots.mesh);
+  sand.mesh.position.z = FALL_DEPTH - 2;
+  for (const one of crumbs) one.mesh.position.z = FALL_DEPTH;
+  object.add(shadows.mesh, rubble.mesh, sand.mesh, roots.mesh, ...crumbs.map((one) => one.mesh));
+  const all = [shadows, rubble, roots, sand, ...crumbs];
 
   const matrix = new Matrix4();
   const turn = new Quaternion();
   const zAxis = new Vector3(0, 0, 1);
   const place = new Vector3();
   const size = new Vector3();
-  /** Puts one quad of a mesh at a place, with a turn and a size (half its width and half its height). */
+  /** The next free quad of each mesh in this picture. */
+  const counts = new Map<InstancedMesh, number>();
+  /** Puts the next quad of a mesh at a place, with a turn and a size (half its width and half its height). */
   const put = (
     mesh: InstancedMesh,
-    index: number,
     x: number,
     y: number,
     angle: number,
     wide: number,
     high: number,
   ) => {
+    const index = counts.get(mesh) ?? 0;
+    if (index >= mesh.instanceMatrix.count) return;
+    counts.set(mesh, index + 1);
     turn.setFromAxisAngle(zAxis, angle);
     place.set(x, y, 0);
     size.set(wide, high, 1);
     matrix.compose(place, turn, size);
     mesh.setMatrixAt(index, matrix);
   };
+  /** Grains of sand that trickle from the roof onto a fall: on the line from it up to the top left. */
+  const trail = (x: number, y: number, high: number, look: number) => {
+    for (let grain = 0; grain < TRAIL; grain++) {
+      const along = (grain + 1) * (0.18 + 0.04 * Math.sin(look * 40 + grain)) * high;
+      const side = Math.sin(look * 70 + grain * 2.3) * 8;
+      put(sand.mesh, x + LIFT.x * along + side, y + LIFT.y * along - side, 0, 3.5, 3.5);
+    }
+  };
+  const rubbleTicks = ticksOf(CAVEIN.rubbleSeconds);
 
   return {
     object,
     update(state) {
-      let shadowCount = 0;
-      let crumbCount = 0;
-      let rootCount = 0;
+      counts.clear();
       for (const fall of state.falls) {
-        if (fall.ticks >= fall.fallTicks) continue;
+        if (fall.ticks >= fall.fallTicks) {
+          // Rubble: it lies flat, and in its last third it sinks into the floor.
+          const age = (fall.ticks - fall.fallTicks) / rubbleTicks;
+          const fade = Math.min((1 - age) * 3, 1);
+          if (fall.kind === "crumb") {
+            const wide = fall.radius * 1.1 * fade;
+            put(rubble.mesh, fall.x, fall.y, fall.look * Math.PI * 2, wide, wide);
+          } else {
+            put(
+              roots.mesh,
+              fall.x,
+              fall.y,
+              fall.angle,
+              (fall.length / 2) * fade,
+              fall.radius * fade,
+            );
+          }
+          continue;
+        }
         const part = fall.ticks / fall.fallTicks;
         // The shadow grows from a faint spot to its full size.
         const shadow = 0.55 + 0.45 * part;
@@ -221,82 +289,37 @@ export function createFallsView(): FallsView {
         const high = 1 - ease(part);
         const fallX = fall.x + LIFT.x * high;
         const fallY = fall.y + LIFT.y * high;
+        trail(fallX, fallY, 1, fall.look);
         if (fall.kind === "crumb") {
-          if (shadowCount < MOST.shadows) {
-            put(
-              shadows.mesh,
-              shadowCount,
-              fall.x,
-              fall.y,
-              0,
-              fall.radius * RING * shadow,
-              fall.radius * RING * shadow,
-            );
-            shadowCount += 1;
-          }
-          if (crumbCount < MOST.crumbs) {
-            const angle = fall.look * Math.PI * 2 + part * 2.5;
-            put(
-              crumbs.mesh,
-              crumbCount,
-              fallX,
-              fallY,
-              angle,
-              fall.radius * 0.8 * near,
-              fall.radius * 0.8 * near,
-            );
-            crumbCount += 1;
-          }
+          const ring = fall.radius * RING * shadow;
+          put(shadows.mesh, fall.x, fall.y, 0, ring, ring);
+          const kind = crumbs[Math.floor(fall.look * CRUMB_KINDS) % CRUMB_KINDS] ?? crumbs[0];
+          const wide = fall.radius * 1.1 * near;
+          if (kind !== undefined)
+            put(kind.mesh, fallX, fallY, fall.look * Math.PI * 2 + part * 2.5, wide, wide);
         } else {
-          if (shadowCount < MOST.shadows) {
-            const long = (fall.length / 2) * (0.8 + 0.2 * part) * 1.1;
-            put(
-              shadows.mesh,
-              shadowCount,
-              fall.x,
-              fall.y,
-              fall.angle,
-              long,
-              fall.radius * 1.6 * shadow,
-            );
-            shadowCount += 1;
-          }
-          if (rootCount < MOST.roots) {
-            put(
-              roots.mesh,
-              rootCount,
-              fallX,
-              fallY,
-              fall.angle,
-              (fall.length / 2) * near,
-              fall.radius * near,
-            );
-            rootCount += 1;
-          }
+          const long = (fall.length / 2) * (0.8 + 0.2 * part) * 1.1;
+          put(shadows.mesh, fall.x, fall.y, fall.angle, long, fall.radius * 1.6 * shadow);
+          put(roots.mesh, fallX, fallY, fall.angle, (fall.length / 2) * near, fall.radius * near);
         }
       }
-      // The shadows of the big clods: as wide as the place where they hurt.
+      // The shadows of the big clods: as wide as the place where they hurt. Sand trickles from the roof over them.
       for (const enemy of state.enemies) {
-        if (enemy.kind !== "clod" || enemy.state !== "falling" || shadowCount >= MOST.shadows)
-          continue;
+        if (enemy.kind !== "clod" || enemy.state !== "falling") continue;
         const part = Math.min(enemy.stateTicks / enemy.fallTicks, 1);
         const radius = CLOD.impactRadius * RING * (0.55 + 0.45 * part);
-        put(shadows.mesh, shadowCount, enemy.x, enemy.y, 0, radius, radius);
-        shadowCount += 1;
+        put(shadows.mesh, enemy.x, enemy.y, 0, radius, radius);
+        trail(enemy.x, enemy.y, 1.6, enemy.look);
       }
-      for (const [mesh, count] of [
-        [shadows.mesh, shadowCount],
-        [crumbs.mesh, crumbCount],
-        [roots.mesh, rootCount],
-      ] as const) {
-        mesh.count = count;
-        mesh.instanceMatrix.needsUpdate = true;
+      for (const one of all) {
+        one.mesh.count = counts.get(one.mesh) ?? 0;
+        one.mesh.instanceMatrix.needsUpdate = true;
       }
     },
     dispose() {
       geometry.dispose();
-      for (const map of Object.values(textures)) map.dispose();
-      for (const one of [shadows, crumbs, roots]) one.material.dispose();
+      for (const map of textures) map.dispose();
+      for (const one of all) one.material.dispose();
     },
   };
 }

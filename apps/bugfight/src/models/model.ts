@@ -18,7 +18,7 @@ export type Shape =
   | PictureShape;
 
 /** The names of the painted pictures that a figure can show (`render/pictures.ts` paints them). */
-export type PictureName = "caterpillar-perch";
+export type PictureName = "caterpillar-perch" | "earth-clod";
 
 /**
  * A flat painted picture in the plane of x and y, `width` wide and `height` high, with its center at the joint. It

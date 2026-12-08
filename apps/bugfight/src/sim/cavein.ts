@@ -167,9 +167,18 @@ function collapseRow(state: GameState, group: CaveinGroup, events: SimEvent[]): 
   });
 }
 
-/** The falls for one tick: the landed ones are gone, the others fall on, and a fall that lands now is an event. */
+/** True while a fall falls: it has not landed yet. */
+export function isInAir(fall: Fall): boolean {
+  return fall.ticks < fall.fallTicks;
+}
+
+/**
+ * The falls for one tick: they fall on, a fall that lands now is an event, and a landed one lies as rubble for a time
+ * (it does not hurt), then it is gone.
+ */
 function moveFalls(state: GameState, events: SimEvent[]): void {
-  state.falls = state.falls.filter((fall) => fall.ticks < fall.fallTicks);
+  const rubble = ticksOf(CAVEIN.rubbleSeconds);
+  state.falls = state.falls.filter((fall) => fall.ticks < fall.fallTicks + rubble);
   for (const fall of state.falls) {
     fall.ticks += 1;
     if (fall.ticks === fall.fallTicks) {
@@ -202,7 +211,10 @@ export function caveinFalls(
   // The last big clod lands before the end: the level ends on time.
   const lastClod = group.seconds - CLOD.fallSeconds;
   if (caveinSeconds(state) < lastClod && random(state) < fallChance(state, group, CLOD.every)) {
-    state.enemies.push(newClod(state));
+    const clod = newClod(state);
+    state.enemies.push(clod);
+    // The roof cracks over it: the warning of a big clod.
+    events.push({ type: "roof-crack", x: clod.x, y: clod.y });
   }
   state.falls.push(...collapseRow(state, group, events));
 }
@@ -229,7 +241,7 @@ export function fallHurts(state: GameState): boolean {
 
 /** Moves one big clod for one tick: it falls; at the end of its fall it lands, and it is an event. */
 export function moveClod(
-  _state: GameState,
+  state: GameState,
   clod: Clod,
   _group: CaveinGroup,
   events: SimEvent[],
@@ -237,6 +249,18 @@ export function moveClod(
   if (clod.state === "falling" && clod.stateTicks >= clod.fallTicks) {
     setState(clod, "landed");
     events.push({ type: "clod-impact", x: clod.x, y: clod.y, size: 3 });
+    // Its rubble lies on the floor for a time: a landed crumb of its size, which does not hurt.
+    state.falls.push({
+      kind: "crumb",
+      x: clod.x,
+      y: clod.y,
+      radius: CLOD.radius * 1.2,
+      length: 0,
+      angle: 0,
+      ticks: 2,
+      fallTicks: 1,
+      look: clod.look,
+    });
   }
 }
 

@@ -93,6 +93,37 @@ describe("the cave-in", () => {
     expect(state.loot.filter((loot) => loot.kind === "pollen")).toHaveLength(0);
   });
 
+  test("a landed fall lies as rubble for a time; it does not hurt, and then it is gone", () => {
+    const state = game();
+    state.player.x = 0;
+    state.player.y = 0;
+    state.falls = [{ ...landing("crumb"), ticks: 9 }];
+    step(state, NO_INPUT);
+    expect(state.falls).toHaveLength(1);
+    step(state, NO_INPUT);
+    expect(state.falls).toHaveLength(1);
+    expect(fallHurts(state)).toBe(false);
+    runUntil(
+      state,
+      () => state.falls.every((fall) => fall.radius !== 40),
+      CAVEIN.rubbleSeconds + 0.1,
+    );
+  });
+
+  test("the roof cracks over each new big clod, and a landed clod leaves its rubble", () => {
+    const state = game();
+    const events: SimEvent[] = [];
+    while (clodsOf(state).length === 0) events.push(...step(state, NO_INPUT));
+    const clod = clodsOf(state)[0]!;
+    expect(events).toContainEqual({ type: "roof-crack", x: clod.x, y: clod.y });
+    runUntil(state, () => clod.state === "landed", CLOD.fallSeconds + 0.1);
+    expect(
+      state.falls.some(
+        (fall) => fall.x === clod.x && fall.y === clod.y && fall.ticks > fall.fallTicks,
+      ),
+    ).toBe(true);
+  });
+
   test("a big clod that Seven shoots in its fall drops its pollen", () => {
     const state = game();
     runUntil(state, () => clodsOf(state).length > 0, 20);

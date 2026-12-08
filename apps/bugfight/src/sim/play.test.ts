@@ -396,8 +396,8 @@ test.each(["lens", "seeds", "dandelion", "spray"] satisfies WeaponName[])(
   60000,
 );
 
-// The cave-in of chapter 1: the bot gets out of each shadow that lands soon. In 8 games of each weapon, it won all
-// with no damage; a player who does nothing lost 3 to 7 spots, and died in 2 of 6 games.
+// The cave-in of chapter 1: the bot gets out of each shadow that lands soon. In 8 games, it won all and lost at most one
+// spot; a player who does nothing died in each game (the user found the first numbers too easy, 2026-12-08).
 test.each(["lens", "seeds", "dandelion", "spray"] satisfies WeaponName[])(
   "the bot lives through the cave-in with %s: it gets out of the shadows",
   (weapon) => {
@@ -415,12 +415,12 @@ test.each(["lens", "seeds", "dandelion", "spray"] satisfies WeaponName[])(
   60000,
 );
 
-test("a player that does nothing loses spots in the cave-in", () => {
+test("a player that does nothing dies in the cave-in", () => {
   const level = CAMPAIGN_LEVELS.find((entry) => entry.level.id === "cave-in")?.level;
   if (level === undefined) throw new Error("No cave-in.");
   const [wave = {}] = wavesOfLevel(level);
   const { state } = play(1, () => NO_INPUT, 90, "seeds", wave);
-  expect(state.player.spots).toBeLessThanOrEqual(5);
+  expect(state.over).toBe("lost");
 }, 30000);
 
 test("a player that does nothing loses against the trap-jaw ants: their rings find him", () => {

@@ -338,7 +338,9 @@ const FALL_WARNING_SECONDS = 0.8;
  */
 function fallZones(state: GameState): Zone[] {
   const soon = state.falls.filter(
-    (fall) => (fall.fallTicks - fall.ticks) * TICK_SECONDS < FALL_WARNING_SECONDS,
+    (fall) =>
+      fall.ticks < fall.fallTicks &&
+      (fall.fallTicks - fall.ticks) * TICK_SECONDS < FALL_WARNING_SECONDS,
   );
   return soon.flatMap((fall) => {
     if (fall.kind === "crumb") return [{ x: fall.x, y: fall.y, keep: fall.radius + STINK_MARGIN }];

@@ -1,10 +1,13 @@
 import { CanvasTexture, LinearFilter, SRGBColorSpace } from "three";
 import type { PictureName } from "../models/model.ts";
+import { paintClodCanvas } from "./clod-painter.ts";
 import { paintPerch } from "./perch-painter.ts";
 
 /** The painter of each picture that a figure can show (`PictureShape` in `models/model.ts`). */
 const PAINTERS: Record<PictureName, () => HTMLCanvasElement> = {
   "caterpillar-perch": paintPerch,
+  // The big clod of a cave-in: a big painted chunk of loam.
+  "earth-clod": () => paintClodCanvas(4711, 256),
 };
 
 /** Each picture is painted one time: all figures share its texture, as they share their shapes. */

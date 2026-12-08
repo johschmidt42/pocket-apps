@@ -531,6 +531,19 @@ the music, cost about 475 credits.
 | `jawSnap-*`        | 0.5     | play  | all, A to C              | The jaws of an insect snap shut with an extremely fast sharp click, a tiny springy snap                                                                                                                                                                                                                                                                          |
 | `musicCavein-*`    | 60      | —     | `loop-musicCavein-1`     | Tense urgent music for a cave-in deep inside an underground ant nest in a hand-drawn cartoon game about a brave little ladybug, rumbling low taiko drums and timpani, a nervous pizzicato string ostinato, low bassoon and tuba, creaking wood block hits like falling clods, suspense that builds, playful but dangerous, steady tempo, instrumental, no vocals |
 
+The user found the sounds not menacing (2026-12-08): a second set with the style `boss` or `epic` and heavy words
+replaced them in the game. The first set stays in the library.
+
+| Files              | Seconds | Style | Game                           | Prompt                                                                                                                                    |
+| ------------------ | ------- | ----- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `ambCaveinDeep-*`  | 14      | boss  | `loop-ambCaveinDeep-1`, `-2`   | An ominous deep underground rumble, the earth groans and cracks overhead, menacing low bass, distant rocks falling, tense and threatening |
+| `caveinThud-*`     | 0.8     | boss  | all, A to C (`caveinCrumb`)    | A heavy chunk of earth crashes down onto the ground with a deep booming thud and gritty crumbling debris                                  |
+| `caveinRootSlam-*` | 1.0     | boss  | all, A to C (`caveinRoot`)     | A thick root snaps from the ceiling and slams onto the ground with a deep heavy woody crack and thud                                      |
+| `caveinBoom-*`     | 1.4     | epic  | all, A to C (`caveinClod`)     | A huge boulder of earth crashes down with a massive deep boom, the ground shakes, rocks and soil scatter                                  |
+| `clodCrunch-*`     | 0.8     | boss  | all, A to C (`clodBurst`)      | A big clod of earth is shot and explodes into crumbling rocks and dirt, a crunchy heavy burst                                             |
+| `caveinRoar-*`     | 4       | epic  | all, A to C (`caveinCollapse`) | A whole underground tunnel collapses, a terrifying deep roar of tons of earth and rocks crashing down, long rumble                        |
+| `roofCrack-*`      | 1.0     | boss  | all, A to C                    | The earth roof of a tunnel cracks overhead with a sharp ominous creak, followed by trickling sand                                         |
+
 The music: take 1 has the smaller loudness range (7.5 LU against 9.8). It grew from −18.2 to −14.6 LUFS from its start
 to its end: it was made even with `loudnorm=I=-16:LRA=1` before `make-loop.py`. The loop has −17.5 LUFS integrated.
 

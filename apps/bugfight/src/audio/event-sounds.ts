@@ -39,6 +39,7 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   // A clod of a cave-in lands: a crumb. A root and a big clod have their own sounds (see `soundFor`).
   "clod-impact": "caveinCrumb",
   "cavein-collapse": "caveinCollapse",
+  "roof-crack": "roofCrack",
   "leaf-cut": "leafCut",
   "jaw-snap": "jawSnap",
   bombard: "bombard",

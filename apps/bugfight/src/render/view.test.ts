@@ -1373,7 +1373,7 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
-  it("draws the cave-in: a shadow for each fall and each big clod, and the crumbs and roots that fall onto them", () => {
+  it("draws the cave-in: shadows, the painted crumbs and roots that fall onto them with sand behind them, and rubble", () => {
     const { view, scene } = createView();
     const state = createState(1, { cavein: { seconds: 38 } });
     state.player.immortal = true;
@@ -1407,22 +1407,29 @@ describe("the picture of the game", () => {
       },
     ];
     show(view, state, 1 / 60);
-    const [shadows, crumbs, roots] = scene.getObjectByName("falls")!.children as InstancedMesh[];
-    // A landed fall has no picture any more.
+    const [shadows, rubble, sand, roots, ...crumbKinds] = scene.getObjectByName("falls")!
+      .children as InstancedMesh[];
+    // Three falls and the big clod in the air have shadows and trails of sand; the landed crumb is rubble.
     expect(shadows!.count).toBe(4);
-    expect(crumbs!.count).toBe(2);
+    expect(sand!.count).toBe(4 * 5);
+    expect(rubble!.count).toBe(1);
     expect(roots!.count).toBe(1);
+    // The crumbs show one of three painted kinds, by their look.
+    expect(crumbKinds).toHaveLength(3);
+    const crumbs = crumbKinds[1]!;
+    expect(crumbs.count).toBe(2);
     // High up, a crumb is up and to the left of its shadow; it comes down onto it.
     const at = (mesh: InstancedMesh, index: number) =>
       mesh.instanceMatrix.array.slice(index * 16 + 12, index * 16 + 14);
-    const [highX = 0, highY = 0] = at(crumbs!, 0);
-    const [lowX = 0, lowY = 0] = at(crumbs!, 1);
+    const [highX = 0, highY = 0] = at(crumbs, 0);
+    const [lowX = 0, lowY = 0] = at(crumbs, 1);
     expect(highX).toBeLessThan(lowX);
     expect(highY).toBeGreaterThan(lowY);
     state.falls = [];
     state.enemies = [];
     show(view, state, 1 / 60);
     expect(shadows!.count).toBe(0);
+    expect(rubble!.count).toBe(0);
     view.dispose();
   });
 

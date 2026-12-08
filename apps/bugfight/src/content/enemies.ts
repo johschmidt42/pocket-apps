@@ -422,28 +422,36 @@ export const CAVEIN = {
   /** The hint shows this long at the start. */
   hintSeconds: 6,
   /** In the second half, this many times as many falls come. */
-  secondHalf: 1.15,
-  /** A crumb: the time between two at the start and at the end, its radius, and its fall. */
+  secondHalf: 1.2,
+  /**
+   * A crumb: the time between two at the start and at the end, its radius, and its fall. (The first numbers, a crumb
+   * each 0.55 to 0.18 seconds of 34 to 50 units, and a fall of 1.1 seconds, were too easy for the user.)
+   */
   crumb: {
-    every: { start: 0.55, end: 0.18 } satisfies FallGap,
-    radius: { min: 34, max: 50 },
-    fallSeconds: 1.1,
+    every: { start: 0.42, end: 0.12 } satisfies FallGap,
+    radius: { min: 38, max: 58 },
+    fallSeconds: 0.95,
   },
   /** A root: the time between two, its length and width, and its fall. It lies at most `tilt` (radians) off flat. */
   root: {
-    every: { start: 5, end: 2.6 } satisfies FallGap,
-    length: { min: 300, max: 440 },
-    width: 30,
+    every: { start: 3.6, end: 1.8 } satisfies FallGap,
+    length: { min: 320, max: 480 },
+    width: 34,
     tilt: 0.5,
-    fallSeconds: 1.5,
+    fallSeconds: 1.3,
   },
   /** This part of the falls lands near Seven: at most `aimSpread` from him. */
-  aimedPart: 0.3,
-  aimSpread: 220,
+  aimedPart: 0.45,
+  aimSpread: 180,
   /** The places stay this far from the side edges. */
   edge: 60,
-  /** The collapse at the end: for this time, rows of crumbs come down from the top edge, one row each `rowSeconds`. */
-  collapse: { seconds: 6, rowSeconds: 0.45, from: 380, to: -60, spacing: 130, radius: 52 },
+  /**
+   * The collapse at the end: for this time, rows of crumbs come down from the top edge, one row each `rowSeconds`, to
+   * `to`. The crumbs of a row touch each other: a wall that pushes Seven down.
+   */
+  collapse: { seconds: 7, rowSeconds: 0.4, from: 380, to: -170, spacing: 118, radius: 60 },
+  /** A landed crumb or root lies on the floor as rubble for this time. It does not hurt. */
+  rubbleSeconds: 1.8,
 };
 
 /**
@@ -454,14 +462,14 @@ export const CAVEIN = {
 export const CLOD = {
   /** Its shadow on the floor, and the hit area of the shots. */
   radius: 46,
-  /** Three stones of the "Kernspucker". */
-  hitPoints: 20,
+  /** Four stones of the "Kernspucker". */
+  hitPoints: 28,
   /** The time between two big clods at the start and at the end. */
-  every: { start: 3.6, end: 2 } satisfies FallGap,
+  every: { start: 2.8, end: 1.5 } satisfies FallGap,
   /** Its fall takes this long: time to shoot it. */
-  fallSeconds: 2.6,
+  fallSeconds: 2.4,
   /** When it lands, it hurts Seven this far from its middle. */
-  impactRadius: 70,
+  impactRadius: 85,
   /** A burst clod drops this much pollen. */
   pollen: 2,
 };
