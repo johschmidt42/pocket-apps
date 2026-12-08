@@ -112,7 +112,8 @@ function fallAt(
     x,
     y,
     radius,
-    ticks: -ticksOf(waitSeconds),
+    // (0 minus, not a minus sign: without a wait, the ticks are 0, not -0.)
+    ticks: 0 - ticksOf(waitSeconds),
     fallTicks: ticksOf(fallSeconds),
     look: random(state),
   };
@@ -258,14 +259,14 @@ function patternNow(
 }
 
 /** A pattern with a hint, the first time. */
-export type HintedPattern = Exclude<CaveinPattern, "crack" | "cross">;
+export type HintedPattern = Exclude<CaveinPattern, "cross">;
 
-/** The hint of a ring, a checkerboard, a corridor, a giant clod or a gap: in the first seconds of its first one. */
+/** The hint of each pattern but the cross: in the first seconds of its first one. */
 export function patternHint(state: GameState): HintedPattern | null {
   const pattern = patternNow(state);
   if (pattern === null || pattern.ticks >= ticksOf(CAVEIN.patterns.hintSeconds)) return null;
   const { kind, index } = pattern;
-  if (kind === "crack" || kind === "cross") return null;
+  if (kind === "cross") return null;
   return CAVEIN.patterns.order.indexOf(kind) === index ? kind : null;
 }
 
@@ -303,11 +304,33 @@ function nearSeven(state: GameState): { x: number; y: number } {
   };
 }
 
-/** A crack across the roof: crumbs on a line through a place near Seven, one after the other. */
-function crackFalls(state: GameState): Fall[] {
-  const angle = random(state) * Math.PI;
-  const { x, y } = nearSeven(state);
-  return lineFalls(state, x, y, angle, 0);
+/**
+ * A star: rays of crumbs from a place near Seven. Its middle lands first, then the landings run out along the rays,
+ * until the edge of the field.
+ */
+function starFalls(state: GameState): Fall[] {
+  const { rays, stepSeconds, edgeX, edgeY } = CAVEIN.patterns.star;
+  const { spacing, radius, fallSeconds } = CAVEIN.patterns.crack;
+  const turn = random(state) * Math.PI;
+  const near = nearSeven(state);
+  const limitX = FIELD.width / 2 - edgeX;
+  const limitY = FIELD.height / 2 - edgeY;
+  const middle = {
+    x: Math.min(Math.max(near.x, -limitX), limitX),
+    y: Math.min(Math.max(near.y, -limitY), limitY),
+  };
+  const falls = [fallAt(state, middle.x, middle.y, radius, fallSeconds)];
+  const reach = Math.hypot(FIELD.width, FIELD.height);
+  for (let ray = 0; ray < rays; ray++) {
+    const angle = turn + (2 * Math.PI * ray) / rays;
+    for (let step = 1; step * spacing < reach; step++) {
+      const x = middle.x + Math.cos(angle) * step * spacing;
+      const y = middle.y + Math.sin(angle) * step * spacing;
+      if (!inField(x, y)) break;
+      falls.push(fallAt(state, x, y, radius, fallSeconds, step * stepSeconds));
+    }
+  }
+  return falls;
 }
 
 /** A corridor: two cracks side by side, to the left and to the right of Seven. */
@@ -393,18 +416,37 @@ function giantFalls(state: GameState): Fall[] {
   ];
 }
 
+/** The gap of a whole field that falls is in one of these directions from Seven. */
+const GAP_DIRECTIONS = 12;
+
 /**
  * The whole field falls, but one gap: crumbs close together (in rows that are moved by half a place, so that they
  * cover the floor), and none near the gap. The gap is in the field, away from Seven: he must fly there.
  */
 function gapFalls(state: GameState): Fall[] {
   const { spacing, radius, gapRadius, gapFrom, gapTo, fallSeconds } = CAVEIN.patterns.gap;
-  const angle = random(state) * 2 * Math.PI;
+  const start = random(state) * 2 * Math.PI;
   const reach = gapFrom + (gapTo - gapFrom) * random(state);
   const limitX = FIELD.width / 2 - CAVEIN.edge - gapRadius / 2;
   const limitY = FIELD.height / 2 - CAVEIN.edge - gapRadius / 2;
-  const gapX = Math.min(Math.max(state.player.x + Math.cos(angle) * reach, -limitX), limitX);
-  const gapY = Math.min(Math.max(state.player.y + Math.sin(angle) * reach, -limitY), limitY);
+  const { player } = state;
+  // The first direction in which the gap is in the field. (A gap that was pushed back into the field from outside
+  // could lie next to Seven, at an edge.) The middle of the field is always far enough from Seven in one direction.
+  const turns = Array.from(
+    { length: GAP_DIRECTIONS },
+    (_, turn) => start + (2 * Math.PI * turn) / GAP_DIRECTIONS,
+  );
+  const places = turns.map((angle) => ({
+    x: player.x + Math.cos(angle) * reach,
+    y: player.y + Math.sin(angle) * reach,
+  }));
+  const inside = places.find((place) => Math.abs(place.x) <= limitX && Math.abs(place.y) <= limitY);
+  const toMiddle = Math.atan2(-player.y, -player.x);
+  const gap = inside ?? {
+    x: Math.min(Math.max(player.x + Math.cos(toMiddle) * reach, -limitX), limitX),
+    y: Math.min(Math.max(player.y + Math.sin(toMiddle) * reach, -limitY), limitY),
+  };
+  const { x: gapX, y: gapY } = gap;
   state.fallGap = { x: gapX, y: gapY };
   const rowHeight = (spacing * Math.sqrt(3)) / 2;
   const falls: Fall[] = [];
@@ -422,8 +464,8 @@ function gapFalls(state: GameState): Fall[] {
 /** The crumbs of a pattern. */
 function patternFalls(state: GameState, kind: CaveinPattern): Fall[] {
   switch (kind) {
-    case "crack":
-      return crackFalls(state);
+    case "star":
+      return starFalls(state);
     case "ring":
       return ringFalls(state);
     case "checker":

@@ -409,10 +409,10 @@ export type FallGap = { start: number; end: number };
 export type Range = { min: number; max: number };
 
 /**
- * A pattern of falls of a cave-in: a crack across the field, a ring around Seven, a checkerboard, a corridor of two
- * cracks, or a cross of two cracks.
+ * A pattern of falls of a cave-in: a star of three cracks, a ring around Seven, a checkerboard, a corridor of two
+ * cracks, a cross of two cracks, a giant clod, or a whole field with one gap.
  */
-export type CaveinPattern = "crack" | "ring" | "checker" | "corridor" | "cross" | "giant" | "gap";
+export type CaveinPattern = "star" | "ring" | "checker" | "corridor" | "cross" | "giant" | "gap";
 
 /**
  * The cave-in ("Einsturz"): the hazard level of the tunnels of chapter 1. No enemy comes. The roof of the tunnel caves
@@ -481,16 +481,16 @@ export const CAVEIN = {
      * A rich clod comes as a reward toward the end of each of these patterns, `rewardLead` before its end: it lands
      * soon after. (In the quiet time of the patterns no big clods came, and the user saw only one rich clod in a game.)
      */
-    rewardAfter: ["crack", "ring", "checker", "corridor", "cross"] satisfies CaveinPattern[],
+    rewardAfter: ["star", "ring", "checker", "corridor", "cross"] satisfies CaveinPattern[],
     rewardLead: 1.5,
     // (The first level had 5 patterns in 38 seconds: the user found it very short, 2026-12-08. Then 11 and 13.)
     order: [
-      "crack",
+      "star",
       "ring",
       "checker",
       "corridor",
       "giant",
-      "crack",
+      "star",
       "cross",
       "ring",
       "checker",
@@ -499,7 +499,7 @@ export const CAVEIN = {
       "cross",
       "giant",
       "checker",
-      "crack",
+      "star",
       "gap",
       "cross",
       "gap",
@@ -508,9 +508,16 @@ export const CAVEIN = {
     hintSeconds: 2.4,
     /**
      * A crack runs across the roof: crumbs fall on a straight line through a place near Seven, one after the other,
-     * from one end to the other. Its angle is random.
+     * from one end to the other. Its angle is random. The corridor, the cross and the star are made of cracks. (A crack
+     * alone was a pattern: the user found it too easy to fly over it, 2026-12-08.)
      */
     crack: { spacing: 70, radius: 46, stepSeconds: 0.05, fallSeconds: 1, aimSpread: 80 },
+    /**
+     * A star: three cracks through a place near Seven, six rays. Its middle lands first, then the landings run out
+     * along the rays, one each `stepSeconds`. Between two rays, far enough from the middle, Seven is safe.
+     */
+    /** Its middle stays `edgeX` and `edgeY` from the edges: near Seven at an edge, half of its rays left the field. */
+    star: { rays: 6, stepSeconds: 0.08, edgeX: 340, edgeY: 200 },
     /**
      * A corridor: two cracks run side by side, `gap` to the left and to the right of a line through Seven. Between them,
      * he is safe.

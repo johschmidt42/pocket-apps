@@ -2,6 +2,7 @@ import { cn } from "@pocket-apps/ui/lib/utils";
 import {
   ArrowDown,
   ArrowLeftRight,
+  Asterisk,
   CircleDot,
   Columns2,
   Crosshair,
@@ -64,6 +65,7 @@ const KEYS: Record<Hint, ReactNode> = {
   corridor: <Columns2 aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
   giant: <ArrowLeftRight aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
   gap: <Crosshair aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
+  star: <Asterisk aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
   catch: BUBBLE,
 };
 

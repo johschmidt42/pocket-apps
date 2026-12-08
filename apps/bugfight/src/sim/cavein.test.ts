@@ -111,23 +111,26 @@ describe("the cave-in", () => {
     expect(clodImpactRadius(big!)).toBeGreaterThan(clodImpactRadius(small!));
   });
 
-  test("patterns come between the random falls: a crack, a ring, a checkerboard; while one comes, nothing else falls", () => {
+  test("patterns come between the random falls: a star, a ring, a checkerboard; while one comes, nothing else falls", () => {
     const state = game();
-    // The crack: crumbs on a straight line, one after the other.
-    const crack = nextPattern(state);
+    // The star: its middle lands first, then the landings run out along six rays.
+    const star = nextPattern(state);
     const late = state.tick - state.round.startTick - CAVEIN.patterns.first * TICKS_PER_SECOND;
     expect(Math.abs(late)).toBeLessThanOrEqual(1);
-    expect(crack.length).toBeGreaterThan(10);
-    const waits = crack.map((fall) => -fall.ticks);
-    expect(waits).toEqual([...waits].sort((one, two) => one - two));
-    expect(Math.max(...waits)).toBeGreaterThan(0);
-    const [start, second] = crack;
-    const angle = Math.atan2(second!.y - start!.y, second!.x - start!.x);
-    for (const fall of crack.slice(1)) {
-      const along = Math.atan2(fall.y - start!.y, fall.x - start!.x);
-      expect(Math.abs(Math.sin(along - angle))).toBeLessThan(0.01);
+    expect(lessonHint(state)).toBe("star");
+    expect(star.length).toBeGreaterThan(20);
+    const [middle, ...rays] = star;
+    expect(middle!.ticks).toBe(0);
+    const away = (fall: Fall) => Math.hypot(fall.x - middle!.x, fall.y - middle!.y);
+    const angleOf = (fall: Fall) => Math.atan2(fall.y - middle!.y, fall.x - middle!.x);
+    const firstRay = angleOf(rays[0]!);
+    for (const fall of rays) {
+      // Each crumb lies on one of the six rays, and a crumb farther out lands later.
+      expect(Math.abs(Math.sin((angleOf(fall) - firstRay) * 3))).toBeLessThan(0.01);
+      const steps = Math.round(away(fall) / CAVEIN.patterns.crack.spacing);
+      const wait = Math.round(steps * CAVEIN.patterns.star.stepSeconds * TICKS_PER_SECOND);
+      expect(-fall.ticks).toBe(wait);
     }
-    expect(patternHint(state)).toBeNull();
     // While it comes, no other crumb comes, and only one big clod: a rich one, the reward, toward its end.
     const clodsBefore = new Set(clodsOf(state));
     const quiet = (CAVEIN.patterns.quietSeconds - 0.1) * TICKS_PER_SECOND;
@@ -233,8 +236,8 @@ describe("the cave-in", () => {
     const gap = state.fallGap;
     const { gapRadius, gapFrom, radius } = CAVEIN.patterns.gap;
     expect(field.length).toBeGreaterThan(80);
-    expect(Math.hypot(gap.x - state.player.x, gap.y - state.player.y)).toBeGreaterThan(
-      gapFrom - 200,
+    expect(Math.hypot(gap.x - state.player.x, gap.y - state.player.y)).toBeGreaterThanOrEqual(
+      gapFrom - 1,
     );
     // Only the gap is free: a point of the field is in a shadow, the middle of the gap is not.
     expect(field.some((fall) => inShadow(fall, gap.x, gap.y, PLAYER_HIT_RADIUS))).toBe(false);

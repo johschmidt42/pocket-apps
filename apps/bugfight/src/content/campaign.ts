@@ -196,12 +196,18 @@ export const CAMPAIGN: CampaignPart[] = [
         amount: 0.8,
         onlyPrimary: false,
       },
-      // In the tunnels: the carpenter ants that dive, and the guard ants with their armored balls.
+      // In the tunnels: the carpenter ants that dive. (The guard ants were in this level and in later ones: the user found
+      // them no fun, 2026-12-08.)
       {
         id: "tunnels",
         kind: "waves",
         form: "tunnels",
-        waves: [["carpenters"], ["leafcutters", "woodants"], ["guards"], ["ants", "carpenters"]],
+        waves: [
+          ["carpenters"],
+          ["leafcutters", "woodants"],
+          ["fireants", "woodants"],
+          ["ants", "carpenters"],
+        ],
         entries: ["spiral", "swoop", null, "zigzag"],
         amount: 0.85,
         onlyPrimary: false,
@@ -218,7 +224,7 @@ export const CAMPAIGN: CampaignPart[] = [
         waves: [
           ["armyants"],
           ["leafcutters", "carpenters"],
-          ["fireants", "guards"],
+          ["fireants", "carpenters"],
           ["ants", "fireants", "leafcutters"],
         ],
         entries: ["swoop", "zigzag", "spiral", null],
@@ -232,9 +238,9 @@ export const CAMPAIGN: CampaignPart[] = [
         form: "fungus",
         waves: [
           ["kamikazes"],
-          ["carpenters", "guards"],
+          ["carpenters", "woodants"],
           ["trapjaws"],
-          ["guards", "carpenters", "ants"],
+          ["armyants", "carpenters", "ants"],
         ],
         entries: ["zigzag", "spiral", "swoop", "spiral"],
         amount: 1,
@@ -247,10 +253,10 @@ export const CAMPAIGN: CampaignPart[] = [
         kind: "waves",
         form: "brood",
         waves: [
-          ["fireants", "guards"],
+          ["fireants", "woodants"],
           ["armyants", "carpenters"],
           ["trapjaws", "fireants", "leafcutters"],
-          ["kamikazes", "carpenters", "guards"],
+          ["kamikazes", "carpenters", "ants"],
           ["woodants", "leafcutters", "carpenters"],
         ],
         entries: ["spiral", "swoop", "zigzag", "spiral", "swoop"],
