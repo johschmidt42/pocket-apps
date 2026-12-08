@@ -1,5 +1,6 @@
 import { SHELL_COLORS, type SevenColor, type ShellColors } from "../content/seven-colors.ts";
-import { DANDELION, SEED_SHOOTER, seedsOf } from "../content/weapons.ts";
+import { FEW_SPOTS } from "../content/tuning.ts";
+import { DANDELION, SEED_SHOOTER, seedsOf, type WeaponName } from "../content/weapons.ts";
 import { pair, type Figure, type FigureInput, type FigurePose, type Part } from "./model.ts";
 import {
   addPoses,
@@ -25,11 +26,22 @@ const GLASS = "#9fe3ff";
 const STEEL = "#aeb6c0";
 const DARK_STEEL = "#3a3a44";
 const TANK = "#f2c230";
+const TANK_GLASS = "#2c3440";
+const ALARM = "#ff2a1a";
 export const GUNMETAL = "#4a4f5c";
 const STONE = "#c99a62";
 
 /** Seven has at most this number of barrels: one for each stone of a shot at the highest level. */
 const MOST_BARRELS = 4;
+
+/** The length of the gas in a full tank, from end to end. */
+const TANK_GAS_LENGTH = 19;
+/** The blinks of the red light of a locked tank, per second. Less than 3 flashes per second is safe for the eyes. */
+const ALARM_BLINKS = 2.5;
+/** The beats of the heart of Seven per second, when he has few spots left: the spots that are left beat with it. */
+const HEARTBEATS = 1.25;
+/** The length of the pop of a weapon when Seven takes it. */
+const SWITCH_SECONDS = 0.3;
 
 /** The number of cherry stones in the drum. */
 // The drum of the game holds 24 stones. That number of stones is too small to see on Seven.
@@ -351,12 +363,30 @@ const root: Part = {
       ],
     },
     {
-      // The gas tank on his back. The tank pressure of the game belongs to it.
+      // The gas tank on his back: a shell of dark glass with the yellow gas in it. The gas shows the pressure of the
+      // tank. Thus the player needs no gauge in the cockpit.
       name: "tank",
       at: [0, -10, 12.5],
       shape: { kind: "capsule", radius: 4.6, length: 12 },
-      color: TANK,
+      color: TANK_GLASS,
       parts: [
+        {
+          // The gas. It gets shorter from the valve to the back end when the pressure goes down (`tankPose`).
+          name: "tank-gas",
+          at: [0, 0, 0.9],
+          shape: { kind: "capsule", radius: 3.9, length: TANK_GAS_LENGTH - 2 * 3.9 },
+          color: TANK,
+          outline: false,
+        },
+        {
+          // A red light over the whole tank. It blinks while the tank is locked. Without a lock, it has no size.
+          name: "tank-alarm",
+          at: [0, 0, 0.4],
+          shape: { kind: "capsule", radius: 4.9, length: 12 },
+          color: ALARM,
+          surface: "flat",
+          outline: false,
+        },
         {
           name: "tank-band",
           at: [0, 1, 0],
@@ -659,6 +689,68 @@ function gear(input: FigureInput): Pose {
   return pose;
 }
 
+/**
+ * The gas in the tank shows the pressure: it gets shorter from the valve to the back end. While the tank is locked,
+ * a red light blinks over it, until the pressure is back.
+ */
+function tank(input: FigureInput): Pose {
+  const pressure = Math.min(Math.max(input.pressure ?? 1, 0), 1);
+  const blink = input.locked === true && Math.floor(input.time * ALARM_BLINKS * 2) % 2 === 0;
+  return {
+    "tank-gas": {
+      grow: pressure > 0 ? [1, pressure, 1] : 0,
+      // The back end of the gas stays in its place.
+      move: [0, (-TANK_GAS_LENGTH / 2) * (1 - pressure), 0],
+    },
+    "tank-alarm": { grow: blink ? 1 : 0 },
+  };
+}
+
+/**
+ * With few spots left, the spots that are left beat as a heart: two fast beats, then a rest. The player sees the
+ * danger on Seven himself. The sound has the heartbeat too.
+ */
+function heartbeat(input: FigureInput): Pose {
+  if (input.spots <= 0 || input.spots > FEW_SPOTS) return {};
+  const beat = keys(
+    [
+      [0, 1],
+      [0.07, 1.55],
+      [0.16, 1],
+      [0.24, 1.35],
+      [0.34, 1],
+    ],
+    (input.time * HEARTBEATS) % 1,
+  );
+  const pose: Pose = {};
+  for (const name of SPOT_ORDER.slice(SPOT_ORDER.length - input.spots)) pose[name] = { grow: beat };
+  return pose;
+}
+
+/** The parts of each weapon that pop when Seven takes it. */
+export const WEAPON_PARTS: Record<WeaponName, string[]> = {
+  seeds: ["drum", "barrel"],
+  spray: ["tank", "nozzle"],
+  lens: ["lens"],
+  dandelion: ["clock"],
+};
+
+/** The weapon that Seven takes pops up: it grows over its size and settles. The player sees the change on Seven. */
+function switchPop(input: FigureInput): Pose {
+  if (input.switched === undefined || input.switched >= SWITCH_SECONDS) return {};
+  const size = keys(
+    [
+      [0, 0.3],
+      [0.12, 1.35],
+      [SWITCH_SECONDS, 1],
+    ],
+    input.switched,
+  );
+  const pose: Pose = {};
+  for (const name of WEAPON_PARTS[input.weapon ?? "spray"]) pose[name] = { grow: size };
+  return pose;
+}
+
 function motionPose(input: FigureInput): FigurePose {
   const { time, motion, motionTime: t } = input;
   const [side, forward] = input.lean;
@@ -860,7 +952,10 @@ export const seven: Figure = {
   ],
   pose(input) {
     const motion = motionPose(input);
-    return { parts: addPoses(motion.parts, gear(input)), flash: motion.flash };
+    return {
+      parts: addPoses(motion.parts, gear(input), tank(input), heartbeat(input), switchPop(input)),
+      flash: motion.flash,
+    };
   },
 };
 

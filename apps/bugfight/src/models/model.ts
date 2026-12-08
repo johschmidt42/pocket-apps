@@ -128,6 +128,12 @@ export type FigureInput = {
   ammo?: number;
   /** Only Seven: the level of the fire power. It shows on his weapon. Without it, the level is 1. */
   level?: number;
+  /** Only Seven: the pressure of his gas tank, from 0 (empty) to 1 (full). Without it, the tank is full. */
+  pressure?: number;
+  /** Only Seven: true while his gas tank is locked (after it was empty). A red light blinks on it. */
+  locked?: boolean;
+  /** Only Seven: the seconds since he took the weapon that he carries. Without it, he took it long ago. */
+  switched?: number;
   /** Only the rhinoceros beetle: the plates of armor that it has left. Without it, it has all plates. */
   plates?: number;
   /** Only the wasp nest: the part of its hit points that it lost, from 0 to 1. It shows cracks. Without it, 0. */

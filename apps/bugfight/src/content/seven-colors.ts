@@ -13,8 +13,8 @@ export const SEVEN_COLORS = [
 ] as const;
 export type SevenColor = (typeof SEVEN_COLORS)[number];
 
-/** The colors of the back of Seven: the wing covers, the spots, and a lost spot on the badge of the cockpit. */
-export type ShellColors = { shell: string; spots: string; lost: string };
+/** The colors of the back of Seven: the wing covers and the spots. */
+export type ShellColors = { shell: string; spots: string };
 
 const BLACK = "#1b1b22";
 const RED = "#e0241b";
@@ -22,12 +22,12 @@ const YELLOW = "#f2b81c";
 const ORANGE = "#f2761c";
 
 export const SHELL_COLORS: Record<SevenColor, ShellColors> = {
-  red: { shell: RED, spots: BLACK, lost: "#b31f18" },
-  yellow: { shell: YELLOW, spots: BLACK, lost: "#c4911a" },
-  orange: { shell: ORANGE, spots: BLACK, lost: "#c25a14" },
-  "black-red": { shell: BLACK, spots: RED, lost: "#3a3a44" },
-  "black-yellow": { shell: BLACK, spots: YELLOW, lost: "#3a3a44" },
-  "black-orange": { shell: BLACK, spots: ORANGE, lost: "#3a3a44" },
+  red: { shell: RED, spots: BLACK },
+  yellow: { shell: YELLOW, spots: BLACK },
+  orange: { shell: ORANGE, spots: BLACK },
+  "black-red": { shell: BLACK, spots: RED },
+  "black-yellow": { shell: BLACK, spots: YELLOW },
+  "black-orange": { shell: BLACK, spots: ORANGE },
 };
 
 /** Seven starts red, as before the choice. */

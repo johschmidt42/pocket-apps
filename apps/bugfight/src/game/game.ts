@@ -153,10 +153,6 @@ export type Hud = {
   level: number;
   /** The weapon that Seven carries: his primary weapon or the gas. */
   weapon: WeaponName;
-  /** The primary weapon: on the key 1. */
-  primary: PrimaryWeapon;
-  /** The color of the back of Seven: the small ladybug of the cockpit has it too. */
-  color: SevenColor;
   /** The grains of pollen that Seven collected. */
   score: number;
   /** The special weapon: on the right mouse button. */
@@ -604,8 +600,6 @@ export function createGame(
     spots: state.player.spots,
     level: state.player.level,
     weapon: state.player.weapon,
-    primary: state.player.primary,
-    color: sevenColor,
     // The journey counts all its pollen.
     score: journey.pollen + state.score,
     special: state.player.special,

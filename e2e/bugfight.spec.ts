@@ -172,7 +172,7 @@ test.describe("bugfight", () => {
       await expect(page.getByRole("radio", { name: location })).toBeChecked();
     }
     await page.getByRole("button", { name: "Fight!" }).click();
-    await expect(page.getByRole("img", { name: "Lives: 7 of 7 spots" })).toBeVisible();
+    await expect(page.getByText("Lives: 7 of 7 spots")).toBeAttached();
     await expect(page.getByRole("heading", { level: 2, name: "Bugfight" })).toHaveCount(0);
     await expect(page.getByLabel("Pollen: 0")).toBeVisible();
 
@@ -285,7 +285,7 @@ test.describe("bugfight", () => {
     await expect(page.getByText(/^Pollen collected: \d+$/)).toBeVisible();
     await page.getByRole("button", { name: "Play again" }).click();
     await expect(page.getByRole("heading", { level: 2, name: "Victory" })).toHaveCount(0);
-    await expect(page.getByRole("img", { name: /^Lives: \d of 7 spots$/ })).toBeVisible();
+    await expect(page.getByText(/^Lives: \d of 7 spots$/)).toBeAttached();
     expect(pageErrors).toEqual([]);
   });
 });

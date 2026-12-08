@@ -7,7 +7,6 @@ import type { LevelId, PartId } from "../content/campaign.ts";
 import type { LessonHint } from "../sim/lesson.ts";
 import type { BossChoice, EnemyChoice } from "../content/waves.ts";
 import type { SoundName } from "../content/sounds.ts";
-import type { WeaponName } from "../content/weapons.ts";
 
 /** The numbers of stones in one shot that have a name. */
 export type ShotStones = 2 | 3 | 4;
@@ -898,26 +897,15 @@ const ENGLISH = {
   noWebGlText:
     "Your browser can't render the game. Open this page in an up-to-date Chrome or Edge.",
 
-  // The cockpit.
+  // The values of the cockpit, for a screen reader (the eye sees them on Seven).
   lives: (spots: number, all: number) => `Lives: ${String(spots)} of ${String(all)} spots`,
   seedsLeft: (seeds: number, all: number) => `Seeds: ${String(seeds)} of ${String(all)}`,
   clockSeeds: (seeds: number, all: number) => `Dandelion seeds: ${String(seeds)} of ${String(all)}`,
   tankPressure: "Tank pressure",
-  gaugeGas: "GAS",
   lensHeat: "Lens heat",
-  gaugeHeat: "HEAT",
-  /** The short name of each weapon in the cockpit. */
-  weaponLabels: {
-    lens: "Lens",
-    seeds: "Seeds",
-    dandelion: "Fluff",
-    spray: "Gas",
-  } satisfies Record<WeaponName, string>,
-  /** The charges of the special weapon in the cockpit, and the short name of its key: the right mouse button. */
+  /** The charges of the special weapon in the cockpit. */
   charges: (name: string, charges: number, all: number) =>
     `${name}: ${String(charges)} of ${String(all)}`,
-  specialKey: "Right mouse button or F",
-  fireKey: "Left mouse button or Space",
   level: "Level",
   firePower: (level: number, all: number) => `Firepower: level ${String(level)} of ${String(all)}`,
   /** The choice of the fire power at the start of a game of the free play, and its two buttons. */
@@ -1746,18 +1734,8 @@ const GERMAN: Texts = {
   seedsLeft: (seeds, all) => `Kerne: ${String(seeds)} von ${String(all)}`,
   clockSeeds: (seeds, all) => `Flugsamen: ${String(seeds)} von ${String(all)}`,
   tankPressure: "Druck im Tank",
-  gaugeGas: "GAS",
   lensHeat: "Hitze der Linse",
-  gaugeHeat: "HITZE",
-  weaponLabels: {
-    lens: "Glas",
-    seeds: "Kerne",
-    dandelion: "Puste",
-    spray: "Gas",
-  },
   charges: (name, charges, all) => `${name}: ${String(charges)} von ${String(all)}`,
-  specialKey: "Rechte Maustaste oder F",
-  fireKey: "Linke Maustaste oder Leertaste",
   level: "Stufe",
   firePower: (level, all) => `Feuerkraft: Stufe ${String(level)} von ${String(all)}`,
   firePowerChoice: "Feuerkraft",

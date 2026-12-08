@@ -79,8 +79,7 @@ function setup(options: { supported?: boolean; folderHost?: FolderHost } = {}) {
 
 type User = ReturnType<typeof userEvent.setup>;
 
-const lives = (count: number) =>
-  screen.findByRole("img", { name: `Lives: ${String(count)} of 7 spots` });
+const lives = (count: number) => screen.findByText(`Lives: ${String(count)} of 7 spots`);
 
 /** "Free Play" on the title, then "Fight!" on the setup screen. */
 async function startGame(user: User) {
@@ -104,9 +103,9 @@ describe("bugfight", () => {
   it("starts the game after the setup and shows the spots, the stones and the score", async () => {
     const { user } = setup();
     await startGame(user);
-    expect(await lives(7)).toBeVisible();
+    expect(await lives(7)).toBeInTheDocument();
     // Seven starts with the "Kernspucker", the default primary weapon.
-    expect(screen.getByRole("img", { name: "Seeds: 24 of 24" })).toBeVisible();
+    expect(screen.getByText("Seeds: 24 of 24")).toBeInTheDocument();
     expect(screen.getByLabelText("Pollen: 0")).toBeVisible();
     expect(screen.queryByRole("heading", { name: "Bugfight" })).not.toBeInTheDocument();
   });
@@ -126,7 +125,7 @@ describe("bugfight", () => {
     await waitFor(() => {
       expect(screen.queryByRole("heading", { name: "Paused" })).not.toBeInTheDocument();
     });
-    expect(await lives(7)).toBeVisible();
+    expect(await lives(7)).toBeInTheDocument();
   });
 
   it("goes back to the title from the setup with the button and with Esc", async () => {
@@ -162,11 +161,10 @@ describe("bugfight", () => {
     const { user } = setup();
     await startGame(user);
     await lives(7);
-    expect(screen.getByText("1 Seeds")).toBeVisible();
     await user.keyboard("2");
     expect(await screen.findByRole("progressbar", { name: "Tank pressure" })).toBeVisible();
     await user.keyboard("1");
-    expect(await screen.findByRole("img", { name: "Seeds: 24 of 24" })).toBeVisible();
+    expect(await screen.findByText("Seeds: 24 of 24")).toBeInTheDocument();
   });
 
   it("lets the player choose the dandelion as the primary weapon on the setup screen", async () => {
@@ -175,8 +173,7 @@ describe("bugfight", () => {
     await user.click(await screen.findByRole("radio", { name: "Dandelion" }));
     expect(screen.getByRole("radio", { name: "Dandelion" })).toBeChecked();
     await user.click(screen.getByRole("button", { name: "Fight!" }));
-    expect(await screen.findByRole("img", { name: "Dandelion seeds: 30 of 30" })).toBeVisible();
-    expect(screen.getByText("1 Fluff")).toBeVisible();
+    expect(await screen.findByText("Dandelion seeds: 30 of 30")).toBeInTheDocument();
   });
 
   it("lets the player choose the burning glass as the primary weapon on the setup screen", async () => {
@@ -194,7 +191,6 @@ describe("bugfight", () => {
       "aria-valuenow",
       "0",
     );
-    expect(screen.getByText("1 Lens")).toBeVisible();
     expect(screen.queryByText(/Seeds/)).not.toBeInTheDocument();
     await user.keyboard("2");
     expect(await screen.findByRole("progressbar", { name: "Tank pressure" })).toBeVisible();
@@ -465,7 +461,7 @@ describe("bugfight", () => {
     const { user } = setup();
     expect(await screen.findByRole("complementary", { name: "Debug" })).toBeVisible();
     await startGame(user);
-    expect(await lives(3)).toBeVisible();
+    expect(await lives(3)).toBeInTheDocument();
     expect(screen.getByRole("progressbar", { name: "Tank pressure" })).toBeVisible();
   });
 
@@ -536,9 +532,8 @@ describe("the language", () => {
     await user.click(screen.getByRole("button", { name: "← Zurück" }));
     await user.click(await screen.findByRole("button", { name: "Freies Spiel" }));
     await user.click(await screen.findByRole("button", { name: "Los!" }));
-    expect(await screen.findByRole("img", { name: "Leben: 7 von 7 Punkten" })).toBeVisible();
-    expect(screen.getByRole("img", { name: "Kerne: 24 von 24" })).toBeVisible();
-    expect(screen.getByRole("img", { name: "Feuerkraft: Stufe 1 von 10" })).toBeVisible();
+    expect(await screen.findByText("Leben: 7 von 7 Punkten")).toBeInTheDocument();
+    expect(screen.getByText("Kerne: 24 von 24")).toBeInTheDocument();
 
     await user.keyboard("{Escape}");
     expect(await screen.findByRole("button", { name: "Weiter" })).toBeVisible();

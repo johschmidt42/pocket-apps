@@ -25,7 +25,18 @@ import { shineOf, toonMaterial } from "./toon.ts";
 /** What the game knows about a figure at each picture. The view adds the times. */
 export type LiveInput = Pick<
   FigureInput,
-  "lean" | "look" | "spots" | "weapon" | "ammo" | "level" | "plates" | "wear" | "angry"
+  | "lean"
+  | "look"
+  | "spots"
+  | "weapon"
+  | "ammo"
+  | "level"
+  | "pressure"
+  | "locked"
+  | "switched"
+  | "plates"
+  | "wear"
+  | "angry"
 >;
 
 /** The picture of one figure: three.js objects, built from the data of the figure. */

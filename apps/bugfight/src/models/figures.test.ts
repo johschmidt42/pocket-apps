@@ -1,6 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { FIGURES } from "./figures.ts";
+import type { WeaponName } from "../content/weapons.ts";
 import { mirror, partNames, type FigureInput } from "./model.ts";
+import { WEAPON_PARTS } from "./seven.ts";
 
 const INPUT: FigureInput = {
   time: 1.37,
@@ -84,6 +86,57 @@ test("Seven carries his weapon between the open wing covers, and under the close
   expect(lift("hover", "seeds")).toBe(0);
   expect(lift("perch", "seeds")).toBeLessThan(-5);
   expect(lift("perch", "spray")).toBeLessThan(-5);
+});
+
+/** The size of a part in x: a pose can give one number or three. */
+const sizeOf = (grow: number | [number, number, number] | undefined) =>
+  grow === undefined ? undefined : [grow].flat()[0];
+
+test("Seven shows the pressure of his tank with the gas in it, and blinks red while the tank is locked", () => {
+  const seven = FIGURES.find((figure) => figure.name === "seven")!;
+  const parts = (input: Partial<FigureInput>) =>
+    seven.pose({ ...INPUT, weapon: "spray", ...input }).parts;
+  expect(parts({})["tank-gas"]?.grow).toEqual([1, 1, 1]);
+  expect(parts({ pressure: 0.4 })["tank-gas"]?.grow).toEqual([1, 0.4, 1]);
+  // The back end of the gas stays in its place: the gas moves back by half of what it lost.
+  expect(parts({ pressure: 0.4 })["tank-gas"]?.move?.[1]).toBeLessThan(0);
+  expect(sizeOf(parts({ pressure: 0 })["tank-gas"]?.grow)).toBe(0);
+  expect(sizeOf(parts({})["tank-alarm"]?.grow)).toBe(0);
+  // A locked tank blinks: the red light is on for one half of each blink, off for the other half.
+  const alarm = [0, 0.2].map((time) => sizeOf(parts({ locked: true, time })["tank-alarm"]?.grow));
+  expect(alarm).toEqual([1, 0]);
+});
+
+test("Seven's last spots beat as a heart when he has few left", () => {
+  const seven = FIGURES.find((figure) => figure.name === "seven")!;
+  // At this time, the first beat is at its peak.
+  const center = (spots: number) =>
+    sizeOf(seven.pose({ ...INPUT, spots, time: 0.07 / 1.25 }).parts["spot-center"]?.grow);
+  expect(center(3)).toBeUndefined();
+  expect(center(2)).toBeGreaterThan(1.4);
+  expect(center(1)).toBeGreaterThan(1.4);
+});
+
+test("Seven's new weapon pops up and settles", () => {
+  const seven = FIGURES.find((figure) => figure.name === "seven")!;
+  const drum = (switched: number | undefined) =>
+    sizeOf(
+      seven.pose({ ...INPUT, weapon: "seeds", ...(switched === undefined ? {} : { switched }) })
+        .parts.drum?.grow,
+    );
+  expect(drum(0)).toBeLessThan(1);
+  expect(drum(0.12)).toBeGreaterThan(1.3);
+  expect(drum(1) ?? 1).toBe(1);
+  expect(drum(undefined) ?? 1).toBe(1);
+  // Each weapon pops with parts that exist in the figure.
+  const names = partNames(seven.spec.root);
+  for (const [weapon, parts] of Object.entries(WEAPON_PARTS)) {
+    const pose = seven.pose({ ...INPUT, weapon: weapon as WeaponName, switched: 0.12 }).parts;
+    for (const part of parts) {
+      expect(names).toContain(part);
+      expect(sizeOf(pose[part]?.grow)).toBeGreaterThan(1.3);
+    }
+  }
 });
 
 test("the mirror picture of a part has the other side in each name and the other sign in x", () => {

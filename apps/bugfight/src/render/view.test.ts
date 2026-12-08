@@ -945,9 +945,11 @@ describe("the picture of the game", () => {
     expect(figure.getObjectByName("clock")!.visible).toBe(false);
     expect(figure.getObjectByName("drum")!.visible).toBe(true);
 
-    // The "Brennglas" in front of his head.
+    // The "Brennglas" in front of his head. A new weapon pops up, then it settles.
     state.player.weapon = "lens";
     show(view, state, 0.1);
+    expect(figure.getObjectByName("lens")!.scale.x).not.toBe(1);
+    show(view, state, 0.5);
     expect(figure.getObjectByName("lens")!.scale.x).toBe(1);
     expect(figure.getObjectByName("lens")!.visible).toBe(true);
     expect(figure.getObjectByName("drum")!.visible).toBe(false);
@@ -957,7 +959,7 @@ describe("the picture of the game", () => {
     // The gas tank shows on his back, and a lost spot is gone.
     state.player.weapon = "spray";
     state.player.spots = 6;
-    show(view, state, 0.1);
+    show(view, state, 0.5);
     expect(figure.getObjectByName("tank")!.scale.x).toBe(1);
     expect(figure.getObjectByName("drum")!.scale.x).toBe(0);
     expect(figure.getObjectByName("lens")!.scale.x).toBe(0);

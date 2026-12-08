@@ -2,6 +2,7 @@ import { Group } from "three";
 import { DEFAULT_SEVEN_COLOR, type SevenColor } from "../content/seven-colors.ts";
 import { clamp } from "../models/pose.ts";
 import { SEVEN_FIGURES } from "../models/seven.ts";
+import type { WeaponName } from "../content/weapons.ts";
 import type { SimEvent } from "../sim/events.ts";
 import type { Player } from "../sim/state.ts";
 import { createBoostView } from "./boost-view.ts";
@@ -51,6 +52,9 @@ export function createPlayerView(): PlayerView {
   let time = 0;
   /** The seconds since Seven died, or `null` while he lives. */
   let dead: number | null = null;
+  /** The weapon that Seven carried in the last picture, and the time of the last change of the weapon. */
+  let lastWeapon: WeaponName | null = null;
+  let switchedAt = Number.NEGATIVE_INFINITY;
 
   return {
     object,
@@ -85,7 +89,11 @@ export function createPlayerView(): PlayerView {
       const wanted = player.perched ? "perch" : player.gauges.spray.active ? "spray" : "hover";
       if (!ONCE.includes(figure.motion()) && figure.motion() !== wanted) figure.play(wanted);
 
+      // A new weapon pops up on Seven. The first weapon of a game does not.
+      if (lastWeapon !== null && player.weapon !== lastWeapon) switchedAt = time;
+      lastWeapon = player.weapon;
       const carried = player.gauges[player.weapon];
+      const { spray } = player.gauges;
       const cos = Math.cos(player.heading);
       const sin = Math.sin(player.heading);
       const side = speedX * cos + speedY * sin;
@@ -99,6 +107,10 @@ export function createPlayerView(): PlayerView {
         // A magazine shows its rounds: the drum its stones, the dandelion clock its seeds.
         ...(carried.kind === "magazine" ? { ammo: carried.rounds } : {}),
         level: player.level,
+        // The gas in the tank on his back shows the pressure, and a red light blinks while the tank is locked.
+        pressure: spray.pressure,
+        locked: spray.locked,
+        switched: time - switchedAt,
       });
       // The pose can move the figure a little. The turner carries it to the place of the sim.
       figure.object.position.z = LAYER.player;
@@ -118,6 +130,8 @@ export function createPlayerView(): PlayerView {
     },
     reset() {
       dead = null;
+      lastWeapon = null;
+      switchedAt = Number.NEGATIVE_INFINITY;
       lastX = undefined;
       speedX = 0;
       speedY = 0;

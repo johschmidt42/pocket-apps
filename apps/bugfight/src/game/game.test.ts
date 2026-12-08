@@ -531,13 +531,13 @@ describe("the game", () => {
       part.name === "plate" ? part : part.parts?.map(plate).find((found) => found !== undefined);
     expect(plate(lastMoment().gallery!.figure.spec.root)?.color).toBe("#1b1b22");
 
-    // The cockpit shows the color too.
+    // The game keeps the color.
     game.back();
     game.back();
     game.openSetup();
     game.start();
     await untilTick(state, 3);
-    expect(game.info().hud.color).toBe("black-orange");
+    expect(game.info().sevenColor).toBe("black-orange");
   });
 
   it("goes from the title to the setup or the settings, and back", () => {
@@ -621,7 +621,7 @@ describe("the game", () => {
     // The same choice again changes nothing.
     game.setPrimary("seeds");
     expect(game.info().primary).toBe("seeds");
-    expect(game.info().hud).toMatchObject({ weapon: "seeds", primary: "seeds" });
+    expect(game.info().hud).toMatchObject({ weapon: "seeds" });
     await vi.waitFor(() => {
       expect(view.update.mock.lastCall![1].armory).toEqual({ primary: "seeds", special: "rocket" });
     });
