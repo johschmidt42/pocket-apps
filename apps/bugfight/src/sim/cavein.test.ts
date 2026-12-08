@@ -128,8 +128,8 @@ describe("the cave-in", () => {
       expect(Math.abs(Math.sin(along - angle))).toBeLessThan(0.01);
     }
     expect(patternHint(state)).toBeNull();
-    // While it comes, no other crumb and no big clod comes.
-    const clods = clodsOf(state).length;
+    // While it comes, no other crumb comes, and only one big clod: a rich one, the reward, toward its end.
+    const clodsBefore = new Set(clodsOf(state));
     const quiet = (CAVEIN.patterns.quietSeconds - 0.1) * TICKS_PER_SECOND;
     for (let tick = 0; tick < quiet; tick++) {
       const before = new Set(state.falls);
@@ -138,7 +138,9 @@ describe("the cave-in", () => {
       const fresh = state.falls.filter((fall) => !before.has(fall) && fall.ticks < fall.fallTicks);
       expect(fresh).toEqual([]);
     }
-    expect(clodsOf(state).length).toBeLessThanOrEqual(clods);
+    const newClods = clodsOf(state).filter((clod) => !clodsBefore.has(clod));
+    expect(newClods).toHaveLength(1);
+    expect(newClods[0]!.rich).toBe(true);
 
     // The ring: all at once, around Seven, and he is safe in its middle.
     const ring = nextPattern(state);
@@ -178,7 +180,7 @@ describe("the cave-in", () => {
   });
 
   test("a corridor runs past Seven on both sides, and a cross is two cracks at a right angle", () => {
-    const state = createState(1, { cavein: { seconds: 62 } });
+    const state = createState(1, { cavein: { seconds: 90 } });
     state.player.immortal = true;
     for (let pattern = 0; pattern < 3; pattern++) nextPattern(state);
     const corridor = nextPattern(state);
@@ -202,16 +204,12 @@ describe("the cave-in", () => {
     const cross = nextPattern(state);
     expect(patternHint(state)).toBeNull();
     // The first crumbs of the two cracks wait no time; their lines are at a right angle.
-    const starts = cross.filter((fall) => fall.ticks === 0);
-    expect(starts).toHaveLength(2);
-    const lineOf = (start: Fall) => {
-      const next = cross.find(
-        (fall) =>
-          fall.ticks === start.ticks - 6 && Math.hypot(fall.x - start.x, fall.y - start.y) < 80,
-      )!;
-      return Math.atan2(next.y - start.y, next.x - start.x);
-    };
-    expect(Math.abs(Math.cos(lineOf(starts[0]!) - lineOf(starts[1]!)))).toBeLessThan(0.01);
+    const second = cross.findIndex((fall, index) => index > 0 && fall.ticks === 0);
+    expect(second).toBeGreaterThan(1);
+    const angleOf = (line: Fall[]) =>
+      Math.atan2(line.at(-1)!.y - line[0]!.y, line.at(-1)!.x - line[0]!.x);
+    const turn = angleOf(cross.slice(0, second)) - angleOf(cross.slice(second));
+    expect(Math.abs(Math.cos(turn))).toBeLessThan(0.01);
   });
 
   test("a giant clod covers almost the whole height of the field, over Seven, and lands with a boom", () => {
@@ -227,12 +225,12 @@ describe("the cave-in", () => {
   });
 
   test("the whole field falls but one gap, far from Seven: the bot flies there", () => {
-    const state = createState(1, { cavein: { seconds: 62 } });
+    const state = createState(1, { cavein: { seconds: 90 } });
     state.player.immortal = true;
-    for (let pattern = 0; pattern < 8; pattern++) nextPattern(state);
-    const field = nextPattern(state);
+    let field = nextPattern(state);
+    while (state.fallGap === null) field = nextPattern(state);
     expect(lessonHint(state)).toBe("gap");
-    const gap = state.fallGap!;
+    const gap = state.fallGap;
     const { gapRadius, gapFrom, radius } = CAVEIN.patterns.gap;
     expect(field.length).toBeGreaterThan(80);
     expect(Math.hypot(gap.x - state.player.x, gap.y - state.player.y)).toBeGreaterThan(
@@ -249,11 +247,12 @@ describe("the cave-in", () => {
       expect(field.some((fall) => inShadow(fall, x, y, 0))).toBe(true);
     }
     // Many crumbs land at once: only some make a sound, and one big landing.
-    const events = runUntil(state, () => field[0]!.ticks > field[0]!.fallTicks, 3);
+    runUntil(state, () => field[0]!.ticks === field[0]!.fallTicks - 1, 3);
+    const events = step(state, NO_INPUT);
     const landings = events.filter(
       (event): event is Extract<SimEvent, { type: "clod-impact" }> => event.type === "clod-impact",
     );
-    expect(landings.length).toBeLessThan(15);
+    expect(landings.length).toBeLessThanOrEqual(10);
     expect(landings.some((event) => event.size === 3)).toBe(true);
     // The gap is over with its pattern.
     runUntil(state, () => state.fallGap === null, CAVEIN.patterns.quietSeconds);

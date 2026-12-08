@@ -141,7 +141,7 @@ export function clodImpactRadius(clod: Clod): number {
 }
 
 /** A new big clod over its place on the floor: each one of its own size, and each falls at its own speed. */
-function newClod(state: GameState): Enemy {
+function newClod(state: GameState, rich = random(state) < CLOD.richPart): Enemy {
   const size = within(state, CLOD.size);
   const { x, y } = fallPlace(state, CLOD.radius * size);
   const id = state.nextId;
@@ -160,7 +160,7 @@ function newClod(state: GameState): Enemy {
     gasTicks: 0,
     fallTicks: ticksOf(within(state, CLOD.fallSeconds)),
     lieTicks: 0,
-    rich: random(state) < CLOD.richPart,
+    rich,
     look: random(state),
     size,
   };
@@ -464,6 +464,15 @@ export function caveinFalls(
       state.falls.push(...patternFalls(state, pattern.kind));
       // The roof cracks over Seven: a pattern comes.
       events.push({ type: "roof-crack", x: state.player.x, y: state.player.y });
+    }
+    const { quietSeconds, rewardLead, rewardAfter } = CAVEIN.patterns;
+    if (
+      pattern.ticks === ticksOf(quietSeconds - rewardLead) &&
+      rewardAfter.some((kind) => kind === pattern.kind)
+    ) {
+      const clod = newClod(state, true);
+      state.enemies.push(clod);
+      events.push({ type: "roof-crack", x: clod.x, y: clod.y });
     }
     return;
   }

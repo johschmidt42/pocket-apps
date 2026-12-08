@@ -477,7 +477,13 @@ export const CAVEIN = {
     first: 7,
     every: 4.2,
     quietSeconds: 2.8,
-    // (The first level had 5 patterns in 38 seconds: the user found it very short, 2026-12-08.)
+    /**
+     * A rich clod comes as a reward toward the end of each of these patterns, `rewardLead` before its end: it lands
+     * soon after. (In the quiet time of the patterns no big clods came, and the user saw only one rich clod in a game.)
+     */
+    rewardAfter: ["crack", "ring", "checker", "corridor", "cross"] satisfies CaveinPattern[],
+    rewardLead: 1.5,
+    // (The first level had 5 patterns in 38 seconds: the user found it very short, 2026-12-08. Then 11 and 13.)
     order: [
       "crack",
       "ring",
@@ -486,10 +492,15 @@ export const CAVEIN = {
       "giant",
       "crack",
       "cross",
+      "ring",
       "checker",
       "gap",
       "corridor",
+      "cross",
       "giant",
+      "checker",
+      "crack",
+      "gap",
       "cross",
       "gap",
     ] satisfies CaveinPattern[],
@@ -569,8 +580,10 @@ export const CLOD = {
    * in its fall or on the floor: a reason to fly into the danger. Then it crumbles. (First all big clods of the size 1.05
    * or more lay on the floor: the user wanted to see which ones stay.)
    */
-  richPart: 0.35,
-  richPollen: 5,
+  richPart: 0.5,
+  // (5 grains were planned for a few rich clods. With one after each pattern, there are many more: the user had only
+  // one in a game, 2026-12-08.)
+  richPollen: 4,
   lieSeconds: 10,
 };
 

@@ -408,7 +408,7 @@ test.each(["lens", "seeds", "dandelion", "spray"] satisfies WeaponName[])(
     state.player.primary = weapon === "spray" ? "lens" : weapon;
     state.player.weapon = weapon;
     const bot = createBot();
-    while (state.over === null && state.tick < 90 * TICKS_PER_SECOND) step(state, bot(state));
+    while (state.over === null && state.tick < 120 * TICKS_PER_SECOND) step(state, bot(state));
     expect(state.over).toBe("won");
     expect(state.player.spots).toBeGreaterThanOrEqual(5);
   },
