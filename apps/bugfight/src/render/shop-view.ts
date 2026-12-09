@@ -198,6 +198,8 @@ export function createShopView(): ShopView {
     kind: MechanicStand;
     object: Group;
     figure: FigureView;
+    /** The mechanic is built standing, with her face to the front: this holder shows her from above, turned to Seven. */
+    holder: Group;
     stand: Stand;
     bang: Picture;
     question: Picture;
@@ -215,9 +217,18 @@ export function createShopView(): ShopView {
     // The shop, the mechanic and her signs are one group: a workshop with only a mark hides it.
     const group = new Group();
     group.name = "shop-stand";
-    group.add(stand.object, figure.object, bang.mesh, question.mesh);
+    // The figure is built as she stands, seen from the front (+y up, +z her face). The game is seen from above: a turn
+    // by a quarter around the x axis shows her back to the camera and her face to the bottom of the view. The holder
+    // turns her to Seven: the figure sets the turn of its own root in each frame.
+    const lying = new Group();
+    lying.rotation.x = Math.PI / 2;
+    lying.add(figure.object);
+    const holder = new Group();
+    holder.name = "mechanic";
+    holder.add(lying);
+    group.add(stand.object, holder, bang.mesh, question.mesh);
     object.add(group);
-    return { kind, object: group, figure, stand, bang, question };
+    return { kind, object: group, figure, holder, stand, bang, question };
   };
 
   /** Frees the shop and its mechanic. */
@@ -277,15 +288,15 @@ export function createShopView(): ShopView {
       // When Seven lands, she jumps for joy: she is a jumping spider.
       if (!waiting && parts.figure.motion() === "wave") parts.figure.play("jump");
       parts.figure.update(seconds, { lean: [0, 0], look: [0, 0], spots: 0 });
-      parts.figure.object.scale.setScalar(SPIDER_SIZE * spiderAt.scale);
-      parts.figure.object.position.set(spiderAt.x, spiderAt.y, 0);
+      parts.holder.scale.setScalar(SPIDER_SIZE * spiderAt.scale);
+      parts.holder.position.set(spiderAt.x, spiderAt.y, 0);
       // She looks at Seven: her face is at the bottom of her figure.
       const { player } = state;
       const toSeven = Math.atan2(player.y - spiderAt.y, player.x - spiderAt.x) + Math.PI / 2;
       // The figure sets its own turn in each frame: the view keeps the direction of her look.
       const turn = toSeven - look;
       look += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(seconds / LOOK_SECONDS, 1);
-      parts.figure.object.rotation.z = look;
+      parts.holder.rotation.z = look;
       parts.bang.mesh.visible = waiting;
       const bang = overHead(
         spiderAt,

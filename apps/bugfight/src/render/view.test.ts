@@ -523,6 +523,8 @@ describe("the picture of the game", () => {
     expect(spider!.position.x).toBeCloseTo(410, 6);
     expect(spider!.position.y).toBeCloseTo(120, 6);
     expect(spider!.scale.x).toBeGreaterThan(1.3);
+    // The game is seen from above: she shows her back to the camera, not her face (the user, 2026-12-09).
+    expect(spider!.children[0]!.rotation.x).toBeCloseTo(Math.PI / 2, 6);
     // She looks at Seven: her face is at the bottom of her figure.
     const toSeven =
       Math.atan2(state.player.y - spider!.position.y, state.player.x - spider!.position.x) +
