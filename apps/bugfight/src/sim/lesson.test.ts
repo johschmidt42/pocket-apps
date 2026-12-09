@@ -3,6 +3,7 @@ import {
   CAMPAIGN_LEVELS,
   TRICK_SECONDS,
   TRICKS,
+  type Stunt,
   wavesOfLevel,
   type LessonStep,
 } from "../content/campaign.ts";
@@ -296,30 +297,37 @@ describe("the scene of the visit of the workshop", () => {
     expect(Math.cos(state.player.heading - toHer)).toBeCloseTo(1, 4);
   });
 
-  test("to a workshop of the ant nest, Seven flies longer and in two loops", () => {
-    const fly = (stand: "tree" | "mound") => {
+  test("to a workshop of the ant nest, Seven flies longer; the stunt loops are two loops in place of a trick", () => {
+    const fly = (stand: "tree" | "mound", trick: Stunt | null) => {
       const state = createState(1, {});
-      startLesson(state, [{ kind: "visit", x: 480, y: 110, stand }]);
+      startLesson(state, [
+        { kind: "visit", x: 480, y: 110, stand, ...(trick === null ? {} : { trick }) },
+      ]);
       let turned = 0;
       let last = state.player.heading;
       let seconds = 0;
+      let tricks = 0;
       while (state.over === null && state.tick < 20 * TICKS_PER_SECOND) {
-        step(state, NO_INPUT);
+        tricks += step(state, NO_INPUT).filter((event) => event.type === "seven-trick").length;
         const change = state.player.heading - last;
         turned += Math.atan2(Math.sin(change), Math.cos(change));
         last = state.player.heading;
         seconds = state.tick / TICKS_PER_SECOND;
       }
-      return { turned: Math.abs(turned), seconds, won: state.over === "won" };
+      return { turned: Math.abs(turned), seconds, tricks, won: state.over === "won" };
     };
-    const tree = fly("tree");
-    const mound = fly("mound");
-    expect(mound.won).toBe(true);
-    // Two loops: he turns about two whole turns more than on the short flight to the tree.
-    expect(mound.turned - tree.turned).toBeGreaterThan(3 * Math.PI);
-    expect(mound.seconds - tree.seconds).toBeGreaterThan(
+    const tree = fly("tree", null);
+    const long = fly("mound", null);
+    const loops = fly("mound", "loops");
+    expect(loops.won).toBe(true);
+    expect(long.seconds - tree.seconds).toBeGreaterThan(
       FLIGHTS.mound.seconds - FLIGHTS.tree.seconds - 0.5,
     );
+    // Two loops: he turns about two whole turns more than on the same flight without them.
+    expect(loops.turned - long.turned).toBeGreaterThan(3 * Math.PI);
+    expect(Math.abs(long.turned - tree.turned)).toBeLessThan(Math.PI);
+    // The loops are his stunt: no trick before he lands.
+    expect(loops.tricks).toBe(0);
   });
 
   test.each(
@@ -340,9 +348,6 @@ describe("the scene of the visit of the workshop", () => {
       const ends = trickStart(trick, stand) + TRICK_SECONDS[trick];
       expect(ends).toBeLessThan(landed);
       expect(landed - ends).toBeLessThan(0.3);
-      // On a flight with loops, the trick comes after the loops.
-      const loopsEnd = FLIGHTS[stand].seconds * (FLIGHTS[stand].loops?.to ?? 0);
-      expect(trickStart(trick, stand)).toBeGreaterThanOrEqual(VISIT.flight.from + loopsEnd);
     },
   );
 

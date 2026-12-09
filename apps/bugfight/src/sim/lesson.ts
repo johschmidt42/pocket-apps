@@ -261,32 +261,32 @@ function headingOf(x: number, y: number): number {
 }
 
 /**
- * The flight of Seven to each kind of shop: its length in seconds, how far its S bows to the sides (field units), and
- * its loops: from and to which part of the way, their radius, and how many. To the tree of the tutorial it is short.
- * To the workshops of the ant nest it is longer, with two loops (the user's wish, 2026-12-09: the flight was short).
+ * The flight of Seven to each kind of shop: its length in seconds, and how far its S bows to the sides (field units).
+ * To the tree of the tutorial it is short. To the workshops of the ant nest it is longer (the user's wish, 2026-12-09:
+ * the flight was short).
  */
-export const FLIGHTS: Record<
-  ShopStand,
-  {
-    seconds: number;
-    swing: number;
-    loops: { from: number; to: number; radius: number; count: number } | null;
-  }
-> = {
-  tree: { seconds: VISIT.flight.seconds, swing: VISIT.flight.swing, loops: null },
-  mark: { seconds: VISIT.flight.seconds, swing: VISIT.flight.swing, loops: null },
-  mound: { seconds: 4, swing: 110, loops: { from: 0.15, to: 0.6, radius: 60, count: 2 } },
-  brood: { seconds: 4, swing: 110, loops: { from: 0.15, to: 0.6, radius: 60, count: 2 } },
+export const FLIGHTS: Record<ShopStand, { seconds: number; swing: number }> = {
+  tree: { seconds: VISIT.flight.seconds, swing: VISIT.flight.swing },
+  mark: { seconds: VISIT.flight.seconds, swing: VISIT.flight.swing },
+  mound: { seconds: 4, swing: 110 },
+  brood: { seconds: 4, swing: 110 },
 };
 
 /**
+ * The loops of the stunt "loops": from and to which part of the way, their radius (field units), and how many. Seven
+ * flies them as a stunt pilot, in the place of a trick before he lands.
+ */
+export const LOOPS = { from: 0.15, to: 0.6, radius: 60, count: 2 };
+
+/**
  * The place on the flight of Seven to the mechanic at a part `u` (0 to 1) of the way: straight from his start to his
- * place, with a light S to the sides that starts and ends in her direction, and the loops of the flight. A loop is a
- * circle that starts and ends softly on the way.
+ * place, with a light S to the sides that starts and ends in her direction, and with `loops` the loops (`LOOPS`). A
+ * loop is a circle that starts and ends softly on the way.
  */
 function flightPlace(
   spot: { x: number; y: number },
   stand: ShopStand,
+  loops: boolean,
   u: number,
 ): { x: number; y: number } {
   const flight = FLIGHTS[stand];
@@ -299,13 +299,12 @@ function flightPlace(
   const swing = flight.swing * Math.sin(2 * Math.PI * u) * Math.sin(Math.PI * u);
   let x = SCENE_START.x + dx * u + side.x * swing;
   let y = SCENE_START.y + dy * u + side.y * swing;
-  const { loops } = flight;
-  if (loops !== null && u > loops.from && u < loops.to) {
-    const part = (u - loops.from) / (loops.to - loops.from);
+  if (loops && u > LOOPS.from && u < LOOPS.to) {
+    const part = (u - LOOPS.from) / (LOOPS.to - LOOPS.from);
     const soft = part * part * (3 - 2 * part);
-    const angle = 2 * Math.PI * loops.count * soft;
-    x += loops.radius * (along.x * Math.sin(angle) + side.x * (1 - Math.cos(angle)));
-    y += loops.radius * (along.y * Math.sin(angle) + side.y * (1 - Math.cos(angle)));
+    const angle = 2 * Math.PI * LOOPS.count * soft;
+    x += LOOPS.radius * (along.x * Math.sin(angle) + side.x * (1 - Math.cos(angle)));
+    y += LOOPS.radius * (along.y * Math.sin(angle) + side.y * (1 - Math.cos(angle)));
   }
   return { x, y };
 }
@@ -317,12 +316,13 @@ function flightPlace(
 function flightPath(
   spot: { x: number; y: number },
   stand: ShopStand,
+  loops: boolean,
   u: number,
 ): { x: number; y: number; heading: number } {
-  const place = flightPlace(spot, stand, u);
+  const place = flightPlace(spot, stand, loops, u);
   const step = 0.001;
-  const before = flightPlace(spot, stand, Math.max(u - step, 0));
-  const after = flightPlace(spot, stand, Math.min(u + step, 1));
+  const before = flightPlace(spot, stand, loops, Math.max(u - step, 0));
+  const after = flightPlace(spot, stand, loops, Math.min(u + step, 1));
   return { ...place, heading: headingOf(after.x - before.x, after.y - before.y) };
 }
 
@@ -397,7 +397,8 @@ export function sceneInput(state: GameState): Input | null {
   const spot = spotOf(step);
   const stand = step.stand ?? "tree";
   const flight = FLIGHTS[stand];
-  const first = flightPath(spot, stand, 0).heading;
+  const loops = step.trick === "loops";
+  const first = flightPath(spot, stand, loops, 0).heading;
   if (seconds < VISIT.turn.from) {
     // In the journey he comes from elsewhere: he glides to his start, then he looks up again.
     const glide = glideToStart(state);
@@ -410,7 +411,12 @@ export function sceneInput(state: GameState): Input | null {
     player.heading = first * smoother((seconds - VISIT.turn.from) / VISIT.turn.seconds);
     return NO_INPUT;
   }
-  const path = flightPath(spot, stand, smoother((seconds - VISIT.flight.from) / flight.seconds));
+  const path = flightPath(
+    spot,
+    stand,
+    loops,
+    smoother((seconds - VISIT.flight.from) / flight.seconds),
+  );
   player.heading = path.heading;
   return { ...NO_INPUT, moveX: path.x - player.x, moveY: path.y - player.y };
 }
@@ -470,6 +476,7 @@ export function moveLesson(state: GameState, events: SimEvent[]): void {
     }
     if (
       step.trick !== undefined &&
+      step.trick !== "loops" &&
       lesson.stepTicks === ticksOf(trickStart(step.trick, step.stand ?? "tree"))
     ) {
       events.push({ type: "seven-trick", trick: step.trick });

@@ -69,10 +69,17 @@ export type Trick = (typeof TRICKS)[number];
 export const TRICK_SECONDS: Record<Trick, number> = { flip: 0.85, twist: 1 };
 
 /**
- * The place of a workshop in the field: the shop of the mechanic (`stand` "tree") or the mark where Seven lands
- * ("mark"). Optional: `stand` (default "tree") and the `trick` of Seven before he lands (default none).
+ * What Seven shows on his flight to a workshop: a trick just before he lands (`TRICKS`), or "loops": two loops on the
+ * first part of a long flight (`LOOPS` in `sim/lesson.ts`). Never both (the user, 2026-12-09).
  */
-export type ShopPlace = { x: number; y: number; stand?: ShopStand; trick?: Trick };
+export const STUNTS = [...TRICKS, "loops"] as const;
+export type Stunt = (typeof STUNTS)[number];
+
+/**
+ * The place of a workshop in the field: the shop of the mechanic (`stand` "tree") or the mark where Seven lands
+ * ("mark"). Optional: `stand` (default "tree") and the `trick` of Seven on his flight (default none).
+ */
+export type ShopPlace = { x: number; y: number; stand?: ShopStand; trick?: Stunt };
 
 /**
  * What the mechanic says in a workshop (the user's wish, 2026-12-09: the sister in the nest has her own words):
@@ -283,11 +290,11 @@ export const CAMPAIGN: CampaignPart[] = [
       // (38 seconds were very short for the user; then 62 and 71 seconds; the user wanted 90, 2026-12-08.)
       { id: "cave-in", kind: "hazard", hazard: "cavein", seconds: 90, form: "tunnels" },
       // The first workshop of the chapter, after the cave-in: on a high mound of earth in the tunnels, which stood. A
-      // sister of the mechanic runs it, an ant-mimic jumping spider. Seven flies a somersault before he lands.
+      // sister of the mechanic runs it, an ant-mimic jumping spider. Seven flies two loops on his way.
       {
         id: "nest-workshop",
         kind: "workshop",
-        shop: { x: 480, y: 110, stand: "mound", trick: "flip" },
+        shop: { x: 480, y: 110, stand: "mound", trick: "loops" },
         offers: ["strength", "magazine"],
         upTo: 2,
         form: "tunnels",

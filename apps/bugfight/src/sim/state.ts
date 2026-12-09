@@ -1,4 +1,4 @@
-import type { LessonStep, ShopStand, Trick } from "../content/campaign.ts";
+import type { LessonStep, ShopStand, Stunt } from "../content/campaign.ts";
 import { PLAYER } from "../content/tuning.ts";
 import {
   DANDELION,
@@ -1203,9 +1203,9 @@ export type LessonState = {
   drum: "filling" | "full" | "emptied";
   /**
    * The shop of the mechanic, from the first step "visit" on: she stays at her shop. Null before. Its `stand` (the tree,
-   * or only a mark) and the `trick` of Seven before he lands (null: none).
+   * or only a mark) and the `trick` of Seven on his flight (null: none).
    */
-  shop: { x: number; y: number; stand: ShopStand; trick: Trick | null } | null;
+  shop: { x: number; y: number; stand: ShopStand; trick: Stunt | null } | null;
   /** The tick at which Seven left the shop in the journey (`leaveShop()`), or null. */
   leftAt: number | null;
   /** True after Seven caught the drop of the step "catch". */
