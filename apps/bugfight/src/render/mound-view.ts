@@ -26,10 +26,11 @@ import { cosmeticRandom } from "./cosmetic-random.ts";
 import { context2d } from "./paint-canvas.ts";
 import {
   edgeOf,
-  LANTERN,
+  GLOWS,
+  lumpOf,
   MOUND,
   MOUND_SCALE,
-  MOUND_SIGN,
+  MOUND_SIGNS,
   type MoundKind,
   PUPA,
   paintFoot,
@@ -69,17 +70,33 @@ const FOOT_FADE = 30;
 /** The light of the lantern: its radius, how bright it is, and how much and how fast it flickers. */
 const LIGHT = { radius: 80, strength: 0.2, flicker: 0.05, speed: [7.3, 11.9] as const };
 
-/** The way from the foot to the top: the radius at each part of the height. The slope is steep and gets round at the top. */
-const PROFILE: [number, number][] = [
-  [1, 0],
-  [0.97, 0.08],
-  [0.9, 0.3],
-  [0.84, 0.6],
-  [0.8, 0.82],
-  [0.77, 0.94],
-  [0.72, 0.99],
-  [MOUND.radius / MOUND.foot, 1],
-];
+/**
+ * The way from the foot to the top of each kind: the radius at each part of the height. The mound of the tunnels is
+ * steep and gets round at the top. The mound of the brood chambers has a wide foot and a round belly.
+ */
+const PROFILES: Record<MoundKind, [number, number][]> = {
+  tunnels: [
+    [1, 0],
+    [0.97, 0.08],
+    [0.9, 0.3],
+    [0.84, 0.6],
+    [0.8, 0.82],
+    [0.77, 0.94],
+    [0.72, 0.99],
+    [MOUND.radius / MOUND.foot, 1],
+  ],
+  brood: [
+    [1.06, 0],
+    [0.96, 0.05],
+    [0.9, 0.16],
+    [0.9, 0.34],
+    [0.87, 0.55],
+    [0.81, 0.76],
+    [0.77, 0.9],
+    [0.73, 0.98],
+    [MOUND.radius / MOUND.foot, 1],
+  ],
+};
 
 function texture(canvas: HTMLCanvasElement): CanvasTexture {
   const result = new CanvasTexture(canvas);
@@ -106,13 +123,17 @@ function painted(
   return texture(canvas);
 }
 
-/** Moves each point of a shape away from the middle of the mound by its uneven edge (`edgeOf`). */
-function uneven(geometry: BufferGeometry): void {
+/**
+ * Moves each point of a shape away from the middle of the mound by its uneven edge (`edgeOf`), and on the slopes by
+ * their lumps (`lumpOf`).
+ */
+function uneven(geometry: BufferGeometry, kind: MoundKind): void {
   const position = geometry.getAttribute("position");
   for (let index = 0; index < position.count; index++) {
     const x = position.getX(index);
     const y = position.getY(index);
-    const factor = edgeOf(Math.atan2(y, x));
+    const angle = Math.atan2(y, x);
+    const factor = edgeOf(angle, kind) + lumpOf(angle, position.getZ(index) / MOUND.lift, kind);
     position.setXY(index, x * factor, y * factor);
   }
   position.needsUpdate = true;
@@ -120,21 +141,21 @@ function uneven(geometry: BufferGeometry): void {
 }
 
 /** The slopes of the mound: a shape turned around its upright axis, from the floor to the edge of its top. */
-function slopeGeometry(): BufferGeometry {
-  const points = PROFILE.map(
+function slopeGeometry(kind: MoundKind): BufferGeometry {
+  const points = PROFILES[kind].map(
     ([radius, height]) => new Vector2(radius * MOUND.foot, height * MOUND.lift),
   );
   const geometry = new LatheGeometry(points, 64);
   // The lathe turns around its y axis: the height goes to z, to the camera.
   geometry.rotateX(Math.PI / 2);
-  uneven(geometry);
+  uneven(geometry, kind);
   return geometry;
 }
 
 /** The flat top of the mound, with the picture of the top on it. */
-function topGeometry(): BufferGeometry {
+function topGeometry(kind: MoundKind): BufferGeometry {
   const geometry = new CircleGeometry(MOUND.radius, 72);
-  uneven(geometry);
+  uneven(geometry, kind);
   // The picture covers a square around the middle: each point gets its place in it.
   const position = geometry.getAttribute("position");
   const uv = geometry.getAttribute("uv");
@@ -174,7 +195,7 @@ function createStuckSign(haze: Color, kind: MoundKind): { object: Group; dispose
   const object = new Group();
   object.name = "mound-sign";
   const { radius } = SIGN_BOARD_SIZE;
-  const ground = new Vector3(MOUND_SIGN.x, MOUND_SIGN.y, MOUND.lift);
+  const ground = new Vector3(MOUND_SIGNS[kind].x, MOUND_SIGNS[kind].y, MOUND.lift);
   // The heap of earth under its lumps: a low half ball.
   const heapGeometry = new SphereGeometry(1, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2)
     .rotateX(Math.PI / 2)
@@ -417,7 +438,14 @@ export function createMoundView(kind: MoundKind): MoundView {
   object.add(mound);
 
   const footSize = MOUND.foot * 3;
-  const footPicture = painted(footSize, footSize, { x: footSize / 2, y: footSize / 2 }, paintFoot);
+  const footPicture = painted(
+    footSize,
+    footSize,
+    { x: footSize / 2, y: footSize / 2 },
+    (context) => {
+      paintFoot(context, kind);
+    },
+  );
   const footMaterial = new MeshBasicMaterial({
     map: footPicture,
     transparent: true,
@@ -442,7 +470,7 @@ export function createMoundView(kind: MoundKind): MoundView {
     haze,
     FOOT_FADE,
   );
-  const slope = drawnInFront(new Mesh(slopeGeometry(), slopeMaterial));
+  const slope = drawnInFront(new Mesh(slopeGeometry(kind), slopeMaterial));
   slope.name = "mound-slope";
   mound.add(slope);
 
@@ -455,7 +483,7 @@ export function createMoundView(kind: MoundKind): MoundView {
     },
   );
   const topMaterial = withPerspective(new MeshLambertMaterial({ map: topPicture }), haze);
-  const top = drawnInFront(new Mesh(topGeometry(), topMaterial));
+  const top = drawnInFront(new Mesh(topGeometry(kind), topMaterial));
   top.name = "mound-top";
   mound.add(top);
 
@@ -468,7 +496,7 @@ export function createMoundView(kind: MoundKind): MoundView {
   const lightMaterial = withPerspective(
     new MeshBasicMaterial({
       map: lightPicture,
-      color: "#ffd27a",
+      color: GLOWS[kind].color,
       transparent: true,
       depthWrite: false,
       blending: AdditiveBlending,
@@ -477,7 +505,7 @@ export function createMoundView(kind: MoundKind): MoundView {
     haze,
   );
   const lightGeometry = new PlaneGeometry(2 * LIGHT.radius, 2 * LIGHT.radius);
-  lightGeometry.translate(LANTERN.x, LANTERN.y, MOUND.lift + 2);
+  lightGeometry.translate(GLOWS[kind].x, GLOWS[kind].y, MOUND.lift + 2);
   const light = drawnInFront(new Mesh(lightGeometry, lightMaterial));
   light.name = "lantern-light";
   object.add(light);

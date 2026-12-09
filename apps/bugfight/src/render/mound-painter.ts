@@ -34,10 +34,14 @@ export const CAP = {
 };
 
 /**
- * The two kinds of mound (the user's wish, 2026-12-09: a workshop in the tunnels and one just before the queen):
- * - "tunnels": the entrance of her workshop is a hole in the top, with a ladder in it.
- * - "brood": in the brood chambers, the earth is warmer and redder, and her workshop is an empty pupa case that lies
- *   on the top, cut open at its end, with a curtain of silk in its opening (`mound-view.ts`).
+ * The two kinds of mound (the user's wish, 2026-12-09: a workshop in the tunnels and one just before the queen, each
+ * with its own shape and its own things):
+ * - "tunnels": a round, steep mound. The entrance of her workshop is a hole in the top, with a ladder in it. Pins, a
+ *   thimble and a lantern lie on the top.
+ * - "brood": in the brood chambers, a long mound in the shape of a bean, with a round, lumpy belly. The earth is warmer
+ *   and redder, and her workshop is an empty pupa case that lies on the top, cut open at its end, with a curtain of
+ *   silk in its opening (`mound-view.ts`). A pile of ant eggs, a spool of thread, a burnt match and glowing mushrooms
+ *   lie on the top.
  */
 export type MoundKind = "tunnels" | "brood";
 
@@ -75,16 +79,59 @@ export const WARMTHS: Record<MoundKind, typeof WARMTH> = {
   brood: { ...WARMTH, color: "#ff8a5a" },
 };
 
-/** The lantern: a glass bead with a glowworm in it. The view adds its flickering light there. */
-export const LANTERN = { x: -42, y: 82, radius: 12 };
+/** The lantern of the tunnels: a glass bead with a glowworm in it. */
+const LANTERN = { x: -42, y: 82, radius: 12 };
 
-/** The sign of the workshop: a 3D model (`mound-view.ts`), stuck in a heap of earth at this place. */
-export const MOUND_SIGN = { x: 58, y: 108 };
+/** The glowing mushrooms of the brood chambers: small caps that glow pale green. */
+const MUSHROOMS = { x: -48, y: 96 };
+
+/**
+ * The light of the top of each kind (the lantern, or the mushrooms): its place and its color. The view adds its
+ * flickering light there.
+ */
+export const GLOWS: Record<MoundKind, { x: number; y: number; color: string }> = {
+  tunnels: { x: LANTERN.x, y: LANTERN.y, color: "#ffd27a" },
+  brood: { x: MUSHROOMS.x, y: MUSHROOMS.y, color: "#a8f0c8" },
+};
+
+/** The sign of the workshop: a 3D model (`mound-view.ts`), stuck in a heap of earth at this place on each kind. */
+export const MOUND_SIGNS: Record<MoundKind, { x: number; y: number }> = {
+  tunnels: { x: 58, y: 108 },
+  brood: { x: -100, y: 40 },
+};
 const THIMBLE = { x: 96, y: -92 };
 const PINS = [
   { from: { x: -128, y: 52 }, to: { x: -62, y: 24 }, head: hsl(352, 70, 52) },
   { from: { x: -120, y: 72 }, to: { x: -52, y: 66 }, head: hsl(48, 80, 56) },
 ];
+const EGGS = { x: 108, y: -72 };
+/** The spool lies on its side: its middle, and the direction of its axis (radians). */
+const SPOOL = { x: 38, y: 118, turn: 0.35 };
+const MATCH = { from: { x: -6, y: -128 }, to: { x: 62, y: -110 } };
+
+/**
+ * The things on the top of each kind, with the room that each takes (its middle and radius): they all lie inside the
+ * edge of the top (a test checks it).
+ */
+export const THINGS_ON_TOP: Record<MoundKind, { x: number; y: number; radius: number }[]> = {
+  tunnels: [
+    { ...LANTERN, radius: LANTERN.radius },
+    { ...THIMBLE, radius: 16 },
+    ...PINS.flatMap((pin) => [
+      { ...pin.from, radius: 5 },
+      { ...pin.to, radius: 3 },
+    ]),
+    { ...MOUND_SIGNS.tunnels, radius: 36 },
+  ],
+  brood: [
+    { ...MUSHROOMS, radius: 26 },
+    { ...EGGS, radius: 28 },
+    { ...SPOOL, radius: 30 },
+    { ...MATCH.from, radius: 4 },
+    { ...MATCH.to, radius: 6 },
+    { ...MOUND_SIGNS.brood, radius: 36 },
+  ],
+};
 
 const FULL = 2 * Math.PI;
 
@@ -93,10 +140,37 @@ const EARTH: Tone = { hue: 27, saturation: 25, lightness: 20 };
 
 /**
  * How far the edge of the mound is from its middle in the direction `angle`, as a part of its radius: not a perfect
- * circle (the user's wish for the hill of the queen). The shape and the picture of its top use the same edge.
+ * circle (the user's wish for the hill of the queen). The mound of the brood chambers is long, in the shape of a bean:
+ * longer to the top right, where the pupa case lies. The shape and the picture of its top use the same edge.
  */
-export function edgeOf(angle: number): number {
-  return 1 + 0.07 * Math.sin(3 * angle + 0.6) + 0.04 * Math.sin(5 * angle + 2.1);
+export function edgeOf(angle: number, kind: MoundKind): number {
+  switch (kind) {
+    case "tunnels":
+      return 1 + 0.07 * Math.sin(3 * angle + 0.6) + 0.04 * Math.sin(5 * angle + 2.1);
+    case "brood":
+      return (
+        1 +
+        0.13 * Math.cos(2 * (angle - 0.45)) +
+        0.06 * Math.sin(3 * angle + 1.3) +
+        0.03 * Math.sin(7 * angle + 0.4)
+      );
+  }
+}
+
+/**
+ * The slopes of the mound of the brood chambers are lumpy: how far a point of the slope at `angle` and at the part
+ * `height` (0 at the foot, 1 at the top) goes out or in, as a part of its radius. None at the foot and at the top.
+ */
+export function lumpOf(angle: number, height: number, kind: MoundKind): number {
+  switch (kind) {
+    case "tunnels":
+      return 0;
+    case "brood":
+      return (
+        Math.sin(Math.PI * height) *
+        (0.05 * Math.sin(6 * angle + 7 * height) + 0.03 * Math.sin(11 * angle - 5 * height + 1))
+      );
+  }
 }
 
 /** The picture of the top reaches this far from its middle, in field units: a little more than its edge. */
@@ -119,7 +193,7 @@ export function paintTop(context: CanvasRenderingContext2D, kind: MoundKind): vo
     for (let index = 0; index <= corners; index++) {
       const angle = (FULL * index) / corners;
       // The picture has y down: the angle of the shape (y up) goes the other way.
-      const point = away({ x: 0, y: 0 }, -angle, MOUND.radius * edgeOf(angle));
+      const point = away({ x: 0, y: 0 }, -angle, MOUND.radius * edgeOf(angle, kind));
       if (index === 0) context.moveTo(point.x, point.y);
       else context.lineTo(point.x, point.y);
     }
@@ -137,7 +211,7 @@ export function paintTop(context: CanvasRenderingContext2D, kind: MoundKind): vo
     edge,
   );
   paintPatches(context, random);
-  paintPath(context, random);
+  paintPath(context, random, kind);
   // The edge of the top bends down into the slopes: a little darker, with crumbs that lie on it.
   context.filter = "blur(6px)";
   stroke(context, toneColor(EARTH, -6, 0.6), 16, edge);
@@ -147,15 +221,19 @@ export function paintTop(context: CanvasRenderingContext2D, kind: MoundKind): vo
   switch (kind) {
     case "tunnels":
       paintDoor(context, random);
+      for (const pin of PINS) paintPin(context, onTop(pin.from), onTop(pin.to), pin.head);
+      paintThimble(context, onTop(THIMBLE));
+      paintLantern(context, onTop(LANTERN));
       break;
     case "brood":
       paintPupaBed(context);
+      paintMatch(context, onTop(MATCH.from), onTop(MATCH.to));
+      paintSpool(context, onTop(SPOOL), -SPOOL.turn);
+      paintEggs(context, onTop(EGGS), random);
+      paintMushrooms(context, onTop(MUSHROOMS));
       break;
   }
   paintCap(context, onTop(CAP));
-  for (const pin of PINS) paintPin(context, onTop(pin.from), onTop(pin.to), pin.head);
-  paintThimble(context, onTop(THIMBLE));
-  paintLantern(context, onTop(LANTERN));
   tint(context, kind, TOP_REACH);
 }
 
@@ -212,11 +290,18 @@ export function paintSlope(
  * The shade of the mound on the floor, at its foot: soft, larger at its bottom right (the light comes from the top
  * left), with crumbs that rolled down. `context` has its origin at the middle of the foot, in field units, y down.
  */
-export function paintFoot(context: CanvasRenderingContext2D): void {
+export function paintFoot(context: CanvasRenderingContext2D, kind: MoundKind): void {
   const random = cosmeticRandom(9159);
   context.filter = "blur(22px)";
   fill(context, hsl(20, 30, 3, 0.7), () => {
-    traceOval(context, { x: 40, y: 46 }, MOUND.foot * 1.08, MOUND.foot * 1.02, 0, 0);
+    const corners = 48;
+    for (let index = 0; index <= corners; index++) {
+      const angle = (FULL * index) / corners;
+      // The picture has y down: the angle of the shape (y up) goes the other way.
+      const point = away({ x: 40, y: 46 }, -angle, MOUND.foot * 1.06 * edgeOf(angle, kind));
+      if (index === 0) context.moveTo(point.x, point.y);
+      else context.lineTo(point.x, point.y);
+    }
   });
   context.filter = "none";
   paintCrumbs(
@@ -262,9 +347,9 @@ function paintPatches(context: CanvasRenderingContext2D, random: () => number): 
   }
 }
 
-/** A trodden path from the entrance to the bottle cap: lighter and smoother earth where she walks. */
-function paintPath(context: CanvasRenderingContext2D, random: () => number): void {
-  const from = onTop(DOOR);
+/** A trodden path from the entrance (or the pupa case) to the bottle cap: lighter and smoother earth where she walks. */
+function paintPath(context: CanvasRenderingContext2D, random: () => number, kind: MoundKind): void {
+  const from = onTop(kind === "tunnels" ? DOOR : PUPA);
   const to = onTop(CAP);
   const points = Array.from({ length: 7 }, (_, step) => {
     const part = step / 6;
@@ -652,4 +737,144 @@ function paintLantern(context: CanvasRenderingContext2D, center: Point): void {
   stroke(context, hsl(0, 0, 100, 0.7), 1.8, () => {
     context.arc(center.x, center.y, radius * 0.78, 1.15 * Math.PI, 1.45 * Math.PI);
   });
+}
+
+/**
+ * A pile of ant eggs (the brood of the nest, which she keeps warm for the ants): small, shiny, cream ovals that lie on
+ * each other, each with a soft shade and a light spot at its top left.
+ */
+function paintEggs(context: CanvasRenderingContext2D, center: Point, random: () => number): void {
+  context.filter = "blur(5px)";
+  fill(context, hsl(20, 30, 3, 0.45), () => {
+    traceOval(context, { x: center.x + 5, y: center.y + 6 }, 28, 22, 0, 0);
+  });
+  context.filter = "none";
+  // From the edge of the pile to its middle: the eggs in the middle lie on top.
+  const eggs = Array.from({ length: 13 }, (_, index) => {
+    const ring = index < 7 ? 17 : index < 11 ? 8 : 0;
+    const angle = (FULL * index) / 7 + between(random, -0.3, 0.3);
+    return { at: away(center, angle, ring + between(random, -2, 2)), turn: random() * Math.PI };
+  });
+  for (const { at, turn } of eggs) {
+    fill(context, hsl(30, 30, 20, 0.35), () => {
+      traceOval(context, { x: at.x + 1.5, y: at.y + 2 }, 9, 6, turn, 0);
+    });
+    fill(
+      context,
+      glow(context, { x: at.x - 2, y: at.y - 2 }, 0, 9, [
+        hsl(48, 60, 97),
+        hsl(42, 45, 84),
+        hsl(34, 30, 62),
+      ]),
+      () => {
+        traceOval(context, at, 9, 6, turn, 0);
+      },
+    );
+    fill(context, hsl(0, 0, 100, 0.8), () => {
+      traceOval(context, { x: at.x - 2.2, y: at.y - 1.6 }, 1.6, 1, turn, 0);
+    });
+  }
+}
+
+/**
+ * A spool of thread that lies on its side, from above: red thread wound around its middle, a wooden disc at each end,
+ * and a loose end of the thread that lies on the earth. `turn` is the direction of its axis in the picture.
+ */
+function paintSpool(context: CanvasRenderingContext2D, center: Point, turn: number): void {
+  const along = { x: Math.cos(turn), y: Math.sin(turn) };
+  const side = { x: -along.y, y: along.x };
+  const at = (out: number, across: number): Point => ({
+    x: center.x + along.x * out + side.x * across,
+    y: center.y + along.y * out + side.y * across,
+  });
+  context.filter = "blur(4px)";
+  fill(context, hsl(20, 30, 3, 0.5), () => {
+    traceOval(context, { x: center.x + 6, y: center.y + 8 }, 30, 22, turn, 0);
+  });
+  context.filter = "none";
+  // The loose end of the thread: from the spool in a soft curve over the earth.
+  stroke(context, hsl(356, 62, 40, 0.9), 1.6, () => {
+    traceLine(context, [at(-4, 14), at(-14, 30), at(-36, 34), at(-50, 22), at(-62, 26)], 8);
+  });
+  // The thread: a band across the middle, lit at its top left, with the lines of the windings.
+  const thread = () => {
+    traceLine(context, [at(-16, -15), at(16, -15), at(16, 15), at(-16, 15)], 0, true);
+  };
+  fill(
+    context,
+    glow(context, at(-4, -8), 0, 30, [hsl(356, 70, 58), hsl(356, 66, 42), hsl(354, 60, 26)]),
+    thread,
+  );
+  for (let line = -14; line <= 14; line += 2.5) {
+    stroke(context, hsl(354, 60, 22, 0.35), 0.7, () => {
+      traceLine(context, [at(line, -15), at(line + 1.2, 15)], 0);
+    });
+  }
+  // The two discs of wood at its ends: from above, narrow and as wide as the spool.
+  for (const end of [-19, 19]) {
+    fill(
+      context,
+      glow(context, at(end - 2, -12), 0, 30, [hsl(34, 48, 68), hsl(30, 44, 46), hsl(26, 40, 30)]),
+      () => {
+        traceOval(context, at(end, 0), 22, 5, turn + Math.PI / 2, 0);
+      },
+    );
+  }
+}
+
+/** A burnt match: a light stick of wood with a black, burnt head and a dark part of charred wood next to it. */
+function paintMatch(context: CanvasRenderingContext2D, from: Point, to: Point): void {
+  stroke(context, hsl(20, 30, 3, 0.45), 6, () => {
+    traceLine(context, [from, to], 4);
+  });
+  stroke(context, hsl(38, 50, 70), 5, () => {
+    traceLine(context, [from, to], 0);
+  });
+  const burnt = { x: to.x + (from.x - to.x) * 0.25, y: to.y + (from.y - to.y) * 0.25 };
+  stroke(context, hsl(20, 30, 14), 5, () => {
+    traceLine(context, [burnt, to], 0);
+  });
+  fill(
+    context,
+    glow(context, { x: to.x - 2, y: to.y - 2 }, 0, 8, [hsl(0, 0, 30), hsl(0, 0, 6)]),
+    () => {
+      traceOval(context, to, 6.5, 5, Math.atan2(to.y - from.y, to.x - from.x), 0);
+    },
+  );
+}
+
+/** Glowing mushrooms: three small pale caps with a green light in them, and a soft green glow around them. */
+function paintMushrooms(context: CanvasRenderingContext2D, center: Point): void {
+  fill(context, glow(context, center, 0, 56, [hsl(140, 80, 72, 0.45), hsl(150, 60, 50, 0)]), () => {
+    traceOval(context, center, 56, 56, 0, 0);
+  });
+  const caps = [
+    { x: 0, y: 0, radius: 14 },
+    { x: 18, y: 10, radius: 10 },
+    { x: -12, y: 15, radius: 8 },
+  ];
+  for (const cap of caps) {
+    const at = { x: center.x + cap.x, y: center.y + cap.y };
+    fill(context, hsl(20, 30, 3, 0.4), () => {
+      traceOval(context, { x: at.x + 3, y: at.y + 4 }, cap.radius, cap.radius, 0, 0);
+    });
+    fill(
+      context,
+      glow(
+        context,
+        { x: at.x - cap.radius * 0.3, y: at.y - cap.radius * 0.3 },
+        0,
+        cap.radius * 1.4,
+        [hsl(120, 80, 92), hsl(140, 60, 70), hsl(160, 40, 42)],
+      ),
+      () => {
+        traceOval(context, at, cap.radius, cap.radius, 0, 0);
+      },
+    );
+    fill(context, hsl(150, 50, 96, 0.7), () => {
+      for (let spot = 0; spot < 3; spot++) {
+        traceOval(context, away(at, spot * 2.1 + cap.radius, cap.radius * 0.5), 1.2, 1.2, 0, 0);
+      }
+    });
+  }
 }
