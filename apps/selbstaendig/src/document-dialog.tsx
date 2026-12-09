@@ -7,11 +7,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@pocket-apps/ui/components/dialog";
+import { useOneDriveFiles } from "@pocket-apps/core/onedrive-files";
 import { Input } from "@pocket-apps/ui/components/input";
 import { Field } from "@pocket-apps/ui/field";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
-import { documentAddress, type DocumentInput } from "./documents.ts";
+import { documentAddress, type DocumentFields, type KnownPlace } from "./documents.ts";
+import { DocumentPlace } from "./document-place.tsx";
 import { OneDrivePickButton } from "./onedrive-pick-button.tsx";
 import type { DocumentLink } from "./schema.ts";
 
@@ -21,7 +23,11 @@ export type DocumentDialogState =
 
 export type DocumentDialogProps = {
   state: DocumentDialogState;
-  onSave: (input: DocumentInput) => void;
+  /**
+   * Saves the fields. `known`: the place in OneDrive of the file that the user picked in this
+   * form, or `null`. It belongs only to its link.
+   */
+  onSave: (fields: DocumentFields, known: KnownPlace | null) => void;
   /** Removes the document of the dialog. */
   onRemove: () => void;
   onClose: () => void;
@@ -51,9 +57,11 @@ type DocumentFormProps = Omit<DocumentDialogProps, "state" | "onClose"> & {
 };
 
 function DocumentForm({ item, onSave, onRemove }: DocumentFormProps) {
+  const files = useOneDriveFiles();
   const [title, setTitle] = useState(item?.title ?? "");
   const [link, setLink] = useState(item?.link ?? "");
   const [note, setNote] = useState(item?.note ?? "");
+  const [known, setKnown] = useState<KnownPlace | null>(null);
   // The errors show only after the first try to save.
   const [triedSave, setTriedSave] = useState(false);
 
@@ -73,7 +81,7 @@ function DocumentForm({ item, onSave, onRemove }: DocumentFormProps) {
         event.preventDefault();
         setTriedSave(true);
         if (errors.title !== null || address === null) return;
-        onSave({ title: title.trim(), link: address, note: note.trim() });
+        onSave({ title: title.trim(), link: address, note: note.trim() }, known);
       }}
     >
       <DialogHeader>
@@ -83,7 +91,14 @@ function DocumentForm({ item, onSave, onRemove }: DocumentFormProps) {
           OneDrive oder Google Drive.
         </DialogDescription>
       </DialogHeader>
-      <OneDrivePickButton title={title} onLinkChange={setLink} onTitleChange={setTitle} />
+      <OneDrivePickButton
+        title={title}
+        onPick={(picked) => {
+          setLink(picked.link);
+          setKnown(picked);
+        }}
+        onTitleChange={setTitle}
+      />
       <Field id="document-title" label="Name" error={visibleError(errors.title)}>
         <Input
           id="document-title"
@@ -122,6 +137,8 @@ function DocumentForm({ item, onSave, onRemove }: DocumentFormProps) {
           }}
         />
       </Field>
+      {/* The place of the saved link: a link that the user changes here is not saved yet. */}
+      {item !== null && files.canFind(item.link) && <DocumentPlace item={item} />}
       <DialogFooter className="sm:justify-between">
         {item ? (
           <Button type="button" variant="destructive" onClick={onRemove}>

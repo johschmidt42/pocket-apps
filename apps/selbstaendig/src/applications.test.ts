@@ -87,7 +87,13 @@ describe("steps of an application", () => {
   });
 
   it("changes a step and keeps its documents", () => {
-    const document = { id: "d1", title: "Lebenslauf", link: "https://1drv.ms/b/cv", note: "" };
+    const document = {
+      id: "d1",
+      title: "Lebenslauf",
+      link: "https://1drv.ms/b/cv",
+      note: "",
+      oneDrive: null,
+    };
     const data = {
       ...DATA,
       applications: [
@@ -184,7 +190,13 @@ describe("texts of an application", () => {
   });
 
   it("names what goes away with an application", () => {
-    const document = { id: "d1", title: "Lebenslauf", link: "https://1drv.ms/b/cv", note: "" };
+    const document = {
+      id: "d1",
+      title: "Lebenslauf",
+      link: "https://1drv.ms/b/cv",
+      note: "",
+      oneDrive: null,
+    };
     const contact = {
       id: "k1",
       name: "Anna Beispiel",
@@ -214,13 +226,30 @@ describe("texts of an application", () => {
 });
 
 describe("sentDocument", () => {
+  it("gives the document the place of the picked file, for its link only", () => {
+    const place = {
+      folder: "/",
+      fileName: "cv.pdf",
+      found: true,
+      checkedAt: "2026-12-09T12:00:00.000Z",
+    };
+    const known = { link: "https://1drv.ms/b/cv", place };
+
+    expect(sentDocument("https://1drv.ms/b/cv", "Lebenslauf", known).document?.oneDrive).toBe(
+      place,
+    );
+    expect(
+      sentDocument("https://1drv.ms/b/neu", "Lebenslauf", known).document?.oneDrive,
+    ).toBeNull();
+  });
+
   it("gives no document for two empty fields", () => {
     expect(sentDocument("", " ")).toEqual({ document: null, error: null });
   });
 
   it("gives the document with a full web address", () => {
     expect(sentDocument(" 1drv.ms/b/cv ", " Lebenslauf ")).toEqual({
-      document: { title: "Lebenslauf", link: "https://1drv.ms/b/cv", note: "" },
+      document: { title: "Lebenslauf", link: "https://1drv.ms/b/cv", note: "", oneDrive: null },
       error: null,
     });
   });

@@ -7,6 +7,7 @@ import { useState } from "react";
 import { ApplicationListView } from "./application-list-view.tsx";
 import { FactListView } from "./fact-list-view.tsx";
 import { APPLICATIONS_HEADING, LIST_TEXTS, PROJECTS_HEADING } from "./list-texts.ts";
+import { MissingDocumentsNotice } from "./missing-documents-notice.tsx";
 import { ProjectListView } from "./project-list-view.tsx";
 import { entryKind } from "./projects.ts";
 import { useDataFile } from "./schema.ts";
@@ -95,6 +96,7 @@ export function Pages() {
           {TAB_NAMES.platforms}
         </TabsTrigger>
       </TabsList>
+      <MissingDocumentsNotice />
       <TabsContent value="groups">
         <FactListView list="groups" />
       </TabsContent>

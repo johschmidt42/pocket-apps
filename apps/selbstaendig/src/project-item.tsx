@@ -8,6 +8,7 @@ import { cn } from "@pocket-apps/ui/lib/utils";
 import { FolderKanban } from "lucide-react";
 import { useId, type ReactNode } from "react";
 import { CardActions } from "./card-actions.tsx";
+import { CheckDocumentsButton } from "./check-documents-button.tsx";
 import { DetailRow } from "./detail-row.tsx";
 import { EntryLink } from "./entry-link.tsx";
 import { durationText, periodText } from "./projects.ts";
@@ -104,7 +105,9 @@ export function ProjectItem({
                   onOpenEntry(project.id);
                 }
           }
-        />
+        >
+          <CheckDocumentsButton itemId={project.id} title={project.title} />
+        </CardActions>
         {hasDetails ? (
           <dl className="flex flex-col">
             {clientId !== null && clientTitle !== null && (

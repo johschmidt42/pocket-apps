@@ -8,7 +8,7 @@ import {
 import { DataFileError } from "../data-file/errors.ts";
 import { ONEDRIVE } from "../data-file/onedrive-folder.ts";
 import type { KeyValueStore } from "../data-file/settings-store.ts";
-import { browserOneDriveFiles, createOneDriveFiles } from "./files.ts";
+import { browserOneDriveFiles, createOneDriveFiles, oneDriveFileId } from "./files.ts";
 import { ONEDRIVE_FILES } from "../data-file/onedrive-files-login.ts";
 
 const DRIVE = "https://graph.microsoft.com/v1.0/me/drive";
@@ -241,6 +241,88 @@ describe("the files in OneDrive", () => {
     const noJson = setup();
     noJson.deps.fetch.mockResolvedValue(new Response("<html>"));
     await expect(noJson.files.list(null)).rejects.toBeInstanceOf(DataFileError);
+  });
+});
+
+describe("a file by the ID in its link", () => {
+  const LINK = "https://onedrive.live.com?cid=ABC&id=ABC!s1f2e";
+
+  it("takes the ID of the links of the dialog and of the address bar of OneDrive", () => {
+    expect(oneDriveFileId(LINK)).toBe("ABC!s1f2e");
+    expect(
+      oneDriveFileId("https://www.onedrive.live.com/?id=ABC%21390&cid=ABC&parId=ABC%21s9&o=OneUp"),
+    ).toBe("ABC!390");
+  });
+
+  it("finds no ID in a link from Teilen, a link without ID, another host or no address", () => {
+    for (const link of [
+      "https://1drv.ms/b/c/abc/xyz",
+      "https://onedrive.live.com/?cid=ABC",
+      "https://onedrive.live.com/?cid=ABC&id=",
+      "http://onedrive.live.com/?id=ABC!s1",
+      "https://onedrive.live.com.example.org/?id=ABC!s1",
+      "kein Link",
+    ]) {
+      expect(oneDriveFileId(link)).toBeNull();
+    }
+    expect(setup().files.canFind("https://1drv.ms/b/c/abc/xyz")).toBe(false);
+    expect(setup().files.canFind(LINK)).toBe(true);
+  });
+
+  it("finds the file as it is now: its name and its folder", async () => {
+    const { files, requests } = setup({
+      answers: {
+        [`${DRIVE}/items/ABC!s1f2e`]: {
+          body: graphItem("Bescheid neu.pdf", {
+            parentReference: { path: "/drive/root:/Steuer/2024" },
+          }),
+        },
+      },
+    });
+
+    expect(await files.find(LINK)).toMatchObject({
+      name: "Bescheid neu.pdf",
+      kind: "file",
+      folder: "/Steuer/2024",
+    });
+    expect(requests).toEqual([
+      `${DRIVE}/items/ABC!s1f2e?$select=id,name,folder,file,webUrl,parentReference,deleted`,
+    ]);
+  });
+
+  it("finds nothing for a file that is gone, in the recycle bin or of another kind", async () => {
+    const gone = setup();
+    expect(await gone.files.find(LINK)).toBeNull();
+
+    const deleted = setup({
+      answers: { [`${DRIVE}/items/`]: { body: graphItem("a.pdf", { deleted: { state: "x" } }) } },
+    });
+    expect(await deleted.files.find(LINK)).toBeNull();
+
+    const notebook = setup({
+      answers: { [`${DRIVE}/items/`]: { body: graphItem("Notizbuch", { file: undefined }) } },
+    });
+    expect(await notebook.files.find(LINK)).toBeNull();
+  });
+
+  it("gives German errors for a link without ID, a failure and an answer of an unexpected shape", async () => {
+    await expect(setup().files.find("https://1drv.ms/b/abc")).rejects.toThrow(
+      "Dieser Link hat keine ID einer Datei in OneDrive.",
+    );
+
+    const failed = setup({ answers: { [`${DRIVE}/items/`]: { status: 503, body: {} } } });
+    await expect(failed.files.find(LINK)).rejects.toThrow(
+      "OneDrive hat mit dem Fehler 503 geantwortet.",
+    );
+
+    const odd = setup({ answers: { [`${DRIVE}/items/`]: { body: { value: [] } } } });
+    await expect(odd.files.find(LINK)).rejects.toThrow(
+      "OneDrive hat eine unerwartete Antwort geschickt.",
+    );
+
+    const noJson = setup();
+    noJson.deps.fetch.mockResolvedValue(new Response("<html>"));
+    await expect(noJson.files.find(LINK)).rejects.toBeInstanceOf(DataFileError);
   });
 });
 

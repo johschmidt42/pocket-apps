@@ -9,6 +9,7 @@ import { cn } from "@pocket-apps/ui/lib/utils";
 import { Plus, TextCursorInput, Trash2 } from "lucide-react";
 import { useId, type ReactNode } from "react";
 import { CardActions } from "./card-actions.tsx";
+import { CheckDocumentsButton } from "./check-documents-button.tsx";
 import { FactRow } from "./fact-row.tsx";
 import { factCountText, hasValue } from "./facts.ts";
 import { GROUP_ICON_CLASSES, GROUP_ICONS, type GroupIconName } from "./group-icon.ts";
@@ -115,7 +116,9 @@ export function GroupItem({
           }}
           pageLabel={`Seite von ${group.title} öffnen`}
           onOpenPage={standalone ? null : onOpenPage}
-        />
+        >
+          <CheckDocumentsButton itemId={group.id} title={group.title} />
+        </CardActions>
         {group.facts.length === 0 ? (
           <p className="px-1 text-muted-foreground">
             Noch keine Angaben. Füge die erste mit „Bearbeiten“ und „Angabe“ hinzu.

@@ -10,6 +10,7 @@
     "./check-marks": "./src/check-marks.ts",
     "./data-file": "./src/data-file/index.ts",
     "./data-file/testing": "./src/data-file/testing.ts",
+    "./error-text": "./src/error-text.ts",
     "./fetch-json": "./src/fetch-json.ts",
     "./file-button": "./src/file-button.tsx",
     "./folder-button": "./src/folder-button.tsx",

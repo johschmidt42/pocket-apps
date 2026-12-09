@@ -2,6 +2,7 @@ import { Input } from "@pocket-apps/ui/components/input";
 import { Field } from "@pocket-apps/ui/field";
 import { useId } from "react";
 import { sentDocumentErrorText, type SentDocumentError } from "./applications.ts";
+import type { KnownPlace } from "./documents.ts";
 import { OneDrivePickButton } from "./onedrive-pick-button.tsx";
 
 type SentDocumentFieldsProps = {
@@ -14,6 +15,8 @@ type SentDocumentFieldsProps = {
   /** The error to show, or `null`. */
   error: SentDocumentError | null;
   onLinkChange: (link: string) => void;
+  /** The user picked a file in OneDrive: its link and its place. */
+  onPick: (picked: KnownPlace) => void;
   onTitleChange: (title: string) => void;
 };
 
@@ -28,6 +31,7 @@ export function SentDocumentFields({
   title,
   error,
   onLinkChange,
+  onPick,
   onTitleChange,
 }: SentDocumentFieldsProps) {
   const headingId = useId();
@@ -51,7 +55,7 @@ export function SentDocumentFields({
             : "Zum Beispiel dein Lebenslauf als PDF, so wie ihn der Empfänger bekommen hat. Die App speichert nur den Link. Ein weiteres Dokument fügst du später am Schritt hinzu: „Bearbeiten“, dann der Stift."}
         </p>
       </div>
-      <OneDrivePickButton title={title} onLinkChange={onLinkChange} onTitleChange={onTitleChange} />
+      <OneDrivePickButton title={title} onPick={onPick} onTitleChange={onTitleChange} />
       <Field id={`${idPrefix}-link`} label="Link zum Dokument" error={linkError}>
         <Input
           id={`${idPrefix}-link`}

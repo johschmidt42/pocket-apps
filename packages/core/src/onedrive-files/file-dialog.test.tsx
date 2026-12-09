@@ -65,6 +65,7 @@ describe("OneDriveFileDialog", () => {
     expect(onPick).toHaveBeenCalledExactlyOnceWith({
       name: "Bescheid 2024.pdf",
       link: "https://onedrive.example/Dokumente/Finanzamt/Bescheid%202024.pdf",
+      folder: "/Dokumente/Finanzamt",
     });
   });
 
@@ -284,6 +285,8 @@ describe("OneDriveFileDialog", () => {
       list: (folderId) =>
         folderId === null ? Promise.resolve([item("Alt"), item("Neu")]) : later(),
       search: () => later(),
+      canFind: () => false,
+      find: () => Promise.resolve(null),
     };
     const { user } = open(files);
 

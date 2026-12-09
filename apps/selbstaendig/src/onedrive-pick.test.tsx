@@ -48,7 +48,7 @@ async function open(tab: string) {
   folder.files.set(FILE, {
     text: JSON.stringify({
       app: "selbstaendig",
-      schemaVersion: 4,
+      schemaVersion: 5,
       savedWith: "5.0",
       savedAt: "2026-12-08T12:00:00.000Z",
       data: DATA,
@@ -116,6 +116,8 @@ describe("a document from OneDrive", () => {
         {
           title: "Rahmenvertrag 2026",
           link: "https://onedrive.example/Dokumente/Rahmenvertrag%202026.pdf",
+          // The place of the file in OneDrive helps to find it again later.
+          oneDrive: { folder: "/Dokumente", fileName: "Rahmenvertrag 2026.pdf", found: true },
         },
       ]);
     });
@@ -144,6 +146,26 @@ describe("a document from OneDrive", () => {
     );
   });
 
+  it("saves no place in OneDrive when the user types another link after the pick", async () => {
+    const { user, folder } = await open("Kunden");
+    await user.click(screen.getByRole("button", { name: /^Muster GmbH/ }));
+    await user.click(screen.getByRole("button", { name: "Kunden Muster GmbH bearbeiten" }));
+    await user.click(screen.getByRole("button", { name: "Dokument zu Muster GmbH hinzufügen" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Neues Dokument" }));
+    await user.click(dialog.getByRole("button", { name: "Aus OneDrive wählen" }));
+    await pickInOneDrive(user, "Lebenslauf.pdf");
+
+    await user.clear(dialog.getByLabelText("Link"));
+    await user.type(dialog.getByLabelText("Link"), "https://1drv.ms/b/lebenslauf");
+    await user.click(dialog.getByRole("button", { name: "Speichern" }));
+
+    await waitFor(() => {
+      expect(saved(folder).clients[0]?.documents).toMatchObject([
+        { title: "Lebenslauf", link: "https://1drv.ms/b/lebenslauf", oneDrive: null },
+      ]);
+    });
+  });
+
   it("fills the document of a new step of an application", async () => {
     const { user, folder } = await open("Bewerbungen");
     await user.click(screen.getByRole("button", { name: /^Data Engineer/ }));
@@ -164,6 +186,7 @@ describe("a document from OneDrive", () => {
         {
           title: "Lebenslauf",
           link: "https://onedrive.example/Dokumente/Rahmenvertrag%202026.pdf",
+          oneDrive: { folder: "/Dokumente", fileName: "Rahmenvertrag 2026.pdf" },
         },
       ]);
     });

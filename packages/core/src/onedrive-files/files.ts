@@ -1,6 +1,7 @@
-// The files of the person in OneDrive, to pick a document: the items of a folder and a search,
-// over Microsoft Graph. The login is in `../data-file/cloud-login.ts`, with the provider
-// `ONEDRIVE_FILES` of `../data-file/onedrive-files-login.ts`.
+// The files of the person in OneDrive, to pick a document and to find it again later: the items
+// of a folder, a search and one file by the ID in its link, over Microsoft Graph. The login is in
+// `../data-file/cloud-login.ts`, with the provider `ONEDRIVE_FILES` of
+// `../data-file/onedrive-files-login.ts`.
 import { z } from "zod";
 import { createCloudSession, type CloudDeps } from "../data-file/cloud-login.ts";
 import { ONEDRIVE_FILES } from "../data-file/onedrive-files-login.ts";
@@ -38,6 +39,16 @@ export type OneDriveFiles = {
   list: (folderId: string | null) => Promise<OneDriveItem[]>;
   /** The items in all folders that match the text, the best match first. */
   search: (text: string) => Promise<OneDriveItem[]>;
+  /**
+   * True if `find` can look for the file of the link: the link has the ID of a file in OneDrive,
+   * as the links of the dialog have. A link from "Teilen" ("1drv.ms/…") or a web page has none.
+   */
+  canFind: (link: string) => boolean;
+  /**
+   * The file of a link as it is now: its name and its folder. `null`: OneDrive has no file with
+   * this ID, or the file is in the recycle bin. Call it only for a link that `canFind` accepts.
+   */
+  find: (link: string) => Promise<OneDriveItem | null>;
 };
 
 const itemSchema = z.object({
@@ -47,6 +58,8 @@ const itemSchema = z.object({
   folder: z.unknown().optional(),
   file: z.unknown().optional(),
   parentReference: z.object({ path: z.string().optional() }).optional(),
+  /** Only an item in the recycle bin has it. */
+  deleted: z.unknown().optional(),
 });
 /**
  * One page of a list. A special item can have another shape, for example the personal vault. It
@@ -56,6 +69,21 @@ const pageSchema = z.object({
   value: z.array(z.unknown()),
   "@odata.nextLink": z.string().optional(),
 });
+
+/**
+ * The ID of the file of a link of OneDrive, or `null`. The links of the dialog
+ * ("https://onedrive.live.com?cid=…&id=…") and the links from the address bar of OneDrive have it in
+ * the field "id".
+ */
+export function oneDriveFileId(link: string): string | null {
+  if (!URL.canParse(link)) return null;
+  const url = new URL(link);
+  if (url.protocol !== "https:" || url.hostname.replace(/^www\./, "") !== "onedrive.live.com") {
+    return null;
+  }
+  const id = url.searchParams.get("id");
+  return id === null || id === "" ? null : id;
+}
 
 /** The folder of an item as text: "/drive/root:/Dokumente/Briefe%202024" gives "/Dokumente/Briefe 2024". */
 function folderText(path: string | undefined): string {
@@ -131,6 +159,25 @@ export function createOneDriveFiles(overrides: Partial<CloudDeps> = {}): OneDriv
       // A quote in the text is doubled: the text is inside quotes in the address.
       const query = encodeURIComponent(text.replaceAll("'", "''"));
       return pages(`${DRIVE}/root/search(q='${query}')?${FIELDS}&$top=50`);
+    },
+    canFind: (link) => oneDriveFileId(link) !== null,
+    find: async (link) => {
+      const id = oneDriveFileId(link);
+      if (id === null) throw session.failure("Dieser Link hat keine ID einer Datei in OneDrive.");
+      const response = await session.request(
+        `${DRIVE}/items/${encodeURIComponent(id)}?${FIELDS},deleted`,
+      );
+      if (response.status === 404) return null;
+      if (!response.ok) {
+        throw session.failure(
+          `OneDrive hat mit dem Fehler ${String(response.status)} geantwortet.`,
+        );
+      }
+      const parsed = itemSchema.safeParse(await response.json().catch(() => null));
+      if (!parsed.success)
+        throw session.failure("OneDrive hat eine unerwartete Antwort geschickt.");
+      if (parsed.data.deleted !== undefined) return null;
+      return toItems([parsed.data])[0] ?? null;
     },
   };
 }

@@ -1,5 +1,6 @@
 import { Button } from "@pocket-apps/ui/components/button";
 import { Check, Pencil, SquareArrowOutUpRight } from "lucide-react";
+import type { ReactNode } from "react";
 
 type CardActionsProps = {
   /** True while the user changes the item. Then the row has only the button "Fertig". */
@@ -14,6 +15,8 @@ type CardActionsProps = {
   pageLabel: string;
   /** Shows the own page of the item. `null`: no button, for example on the own page. */
   onOpenPage: (() => void) | null;
+  /** More buttons after "Eigene Seite", only while the user reads, for example "Dokumente prüfen". */
+  children?: ReactNode;
 };
 
 /**
@@ -29,6 +32,7 @@ export function CardActions({
   onDone,
   pageLabel,
   onOpenPage,
+  children,
 }: CardActionsProps) {
   return (
     <div className="flex min-h-11 flex-wrap items-center gap-2">
@@ -55,6 +59,7 @@ export function CardActions({
           Eigene Seite
         </Button>
       )}
+      {!editing && children}
     </div>
   );
 }

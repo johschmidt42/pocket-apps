@@ -3,6 +3,19 @@
 Short records of why we chose a tool or a pattern. Newest first.
 Read the related entry before you change a decision. Add an entry for each new decision.
 
+## 2026-12-09: Check the documents in OneDrive (core, selbstaendig)
+
+- **Context:** A document of `selbstaendig` is a link to a file in OneDrive. When the user deletes the file in OneDrive, the link stays in the app and opens "Element nicht gefunden". The user asked for a way to check one document, a button to check all documents of a group, and the folder of each file.
+- **Test with the account of the user (2026-12-09):** The check found a picked file by the ID in its link after a move and a new name. After a delete in OneDrive (the file is then in the recycle bin), the check showed it as not found.
+- **Decision:** `OneDriveFiles` can find a file by the ID in its link: `canFind(link)` and `find(link)` (`GET /me/drive/items/{id}`). The ID is the field `id` of an address of `onedrive.live.com`: the links of the dialog and the links from the address bar of OneDrive have it. A link from "Teilen" (`1drv.ms/…`) has none, so the app cannot check it. A file in the recycle bin counts as not found.
+- **Decision:** A document has the field `oneDrive` (schema version 5): the folder, the name of the file, `found` and the time of the last check. "Aus OneDrive wählen" fills it, and each check updates it. A file that is gone keeps the folder and the name of the check before: they help the user to find it in the recycle bin. A new link of the document clears the field; a new name or note keeps it.
+- **Decision:** The check runs only when the user starts it: "Dokumente prüfen" at the top of an open card (a group, a client, a platform, a project, an application) checks all documents of that card. "In OneDrive prüfen" in the dialog of a document checks one. There is no check at the start of the app: the login of a browser app holds for 24 hours, and a silent login needs cookies of Microsoft in a frame, which browsers block.
+- **Decision:** The login part of the dialog is its own component, `OneDriveAccess`. `OneDriveFileDialog` and the check use it. It shows its content only with a login, else the button for the login in a window of its own.
+- **Decision:** For a file that is gone, the result has the buttons "Neu wählen" (the dialog of OneDrive; the name and the note of the document stay) and "Entfernen". The dialog saves the result of each file at once: when the user closes it during the check, the results so far stay.
+- **Decision:** The documents whose file the last check did not find stay in a list until the user decides about each one. The list comes from the data file (`found: false`), so it stays after a reload and on each device; it needs no field of its own. A notice above the tabs ("2 Dokumente in OneDrive nicht gefunden") opens it. The list has "Neu wählen" and "Entfernen" per document, and "Erneut prüfen" for all of them, for example after a restore from the recycle bin.
+- **Limit:** A file in the recycle bin comes back with its ID, and then its link works again. A link with an ID of another account also counts as not found.
+- **Rejected:** A check of all documents of the app at once (the user wants it per group first). A login at the start of the app (see above). A link from "Teilen" checked through `/shares/…` (it needs a wider permission).
+
 ## 2026-12-08: Pick a document in OneDrive (core, selbstaendig)
 
 - **Context:** In `selbstaendig`, a document is a link (see "Links to documents, not copies"). To add one, the user went to OneDrive, found the file, copied a link with "Teilen" and pasted it. The user asked for a way to pick the file in the app. The user also asked what happens to a link when the folders in OneDrive change.

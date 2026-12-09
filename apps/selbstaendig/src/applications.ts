@@ -1,4 +1,4 @@
-import { documentAddress, type DocumentInput } from "./documents.ts";
+import { documentAddress, placeFor, type DocumentInput, type KnownPlace } from "./documents.ts";
 import { documentCountText } from "./facts.ts";
 import type { Application, ApplicationStep, Business, StepKind } from "./schema.ts";
 import { formatDay } from "./values.ts";
@@ -237,17 +237,22 @@ export type SentDocumentError = "link" | "title";
 
 /**
  * The document that the user typed for a new step: the link and the name. Both empty: the step
- * gets no document (`document` is `null`). A link needs a name, and a name needs a link.
+ * gets no document (`document` is `null`). A link needs a name, and a name needs a link. `known`:
+ * the place in OneDrive of the file that the user picked, for its link only.
  */
 export function sentDocument(
   link: string,
   title: string,
+  known: KnownPlace | null = null,
 ): { document: DocumentInput | null; error: null } | { document: null; error: SentDocumentError } {
   if (link.trim() === "" && title.trim() === "") return { document: null, error: null };
   const address = documentAddress(link);
   if (address === null) return { document: null, error: "link" };
   if (title.trim() === "") return { document: null, error: "title" };
-  return { document: { title: title.trim(), link: address, note: "" }, error: null };
+  return {
+    document: { title: title.trim(), link: address, note: "", oneDrive: placeFor(address, known) },
+    error: null,
+  };
 }
 
 /** The German text for an error of `sentDocument`, for the field `field`, or `null`. */

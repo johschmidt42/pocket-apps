@@ -8,14 +8,18 @@ const FACT: Fact = {
   value: "257/123/45678",
   validFrom: "2026-09-01",
   note: "",
-  documents: [{ id: "d1", title: "Schreiben", link: "https://example.com/neu", note: "" }],
+  documents: [
+    { id: "d1", title: "Schreiben", link: "https://example.com/neu", note: "", oneDrive: null },
+  ],
   earlier: [
     {
       id: "e1",
       value: "257/999/11111",
       validFrom: null,
       note: "",
-      documents: [{ id: "d0", title: "Schreiben", link: "https://example.com/alt", note: "" }],
+      documents: [
+        { id: "d0", title: "Schreiben", link: "https://example.com/alt", note: "", oneDrive: null },
+      ],
     },
   ],
 };
@@ -37,7 +41,7 @@ describe("selbstaendig schema", () => {
 
   it("is at version 4", () => {
     // When you add a migration, update this test and add a test for the migration.
-    expect(currentVersion(schema)).toBe(4);
+    expect(currentVersion(schema)).toBe(5);
   });
 
   it("starts with the preset groups, and all their facts are empty", () => {
@@ -70,7 +74,9 @@ describe("selbstaendig schema", () => {
       kind: "applied",
       day: "2026-12-01",
       note: "",
-      documents: [{ id: "d1", title: "Lebenslauf", link: "https://1drv.ms/b/cv", note: "" }],
+      documents: [
+        { id: "d1", title: "Lebenslauf", link: "https://1drv.ms/b/cv", note: "", oneDrive: null },
+      ],
     };
     const application = {
       id: "b1",
@@ -118,6 +124,7 @@ describe("selbstaendig schema", () => {
       title: "Rahmenvertrag",
       link: "https://1drv.ms/b/abc",
       note: "",
+      oneDrive: null,
     };
     const client = {
       id: "c1",
@@ -186,7 +193,13 @@ describe("selbstaendig schema", () => {
       description: "",
       tech: "",
       documents: [
-        { id: "d1", title: "Angebot", link: "https://drive.google.com/file/d/1", note: "" },
+        {
+          id: "d1",
+          title: "Angebot",
+          link: "https://drive.google.com/file/d/1",
+          note: "",
+          oneDrive: null,
+        },
       ],
     };
     const file = (change: object) => ({
@@ -243,7 +256,13 @@ describe("selbstaendig schema", () => {
   });
 
   it("rejects a document with a link that the browser must not open", () => {
-    const document = { id: "d1", title: "Schreiben", link: "https://example.com/neu", note: "" };
+    const document = {
+      id: "d1",
+      title: "Schreiben",
+      link: "https://example.com/neu",
+      note: "",
+      oneDrive: null,
+    };
 
     expect(isValid({ ...FACT, documents: [{ ...document, link: "javascript:alert(1)" }] })).toBe(
       false,
