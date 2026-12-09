@@ -4,6 +4,7 @@ import { NO_UPGRADES } from "./upgrades.ts";
 import {
   dropsIn,
   entryOfWave,
+  formOf,
   bonusOf,
   CAMPAIGN,
   CAMPAIGN_LEVELS,
@@ -42,19 +43,35 @@ describe("the campaign", () => {
     });
   });
 
-  it("goes on with chapter 1 in the ant nest: six levels with waves of ants, the cave-in, then the queen of the ants", () => {
+  it("goes on with chapter 1 in the ant nest: six levels with waves of ants, the cave-in, two workshops, then the queen of the ants", () => {
     const chapter = CAMPAIGN[1];
     expect(chapter?.scene).toBe("antnest");
     expect(chapter?.levels.map((level) => level.kind)).toEqual([
       "waves",
       "waves",
       "hazard",
+      "workshop",
       "waves",
       "waves",
       "waves",
       "waves",
+      "workshop",
       "boss",
     ]);
+    // The workshops of the nest show only their mark, each with its own trick, and each sells one step more. The
+    // second one comes just before the queen.
+    expect(levelOf("nest-workshop")).toMatchObject({
+      shop: { stand: "mark", trick: "flip" },
+      upTo: 2,
+      form: "tunnels",
+    });
+    expect(levelOf("queen-workshop")).toMatchObject({
+      shop: { stand: "mark", trick: "twist" },
+      upTo: 3,
+      form: "brood",
+    });
+    expect(formOf(levelOf("queen-workshop"))).toBe("brood");
+    expect(chapter?.levels.at(-2)?.id).toBe("queen-workshop");
     // The cave-in plays in the tunnels of the nest.
     expect(levelOf("cave-in")).toMatchObject({ hazard: "cavein", form: "tunnels" });
     expect(wavesOfLevel(levelOf("cave-in"))).toEqual([{ cavein: { kind: "hazard", seconds: 90 } }]);

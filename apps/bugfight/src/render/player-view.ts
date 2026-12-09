@@ -30,7 +30,18 @@ const DEATH_SECONDS = 1.15;
 /** While nothing can hurt Seven after a hit, he blinks this number of times per second. */
 const BLINKS_PER_SECOND = 9;
 /** These motions run to their end. The flight does not replace them. */
-const ONCE = ["empty", "shoot", "reload", "hit", "death", "win", "surprise", "land"];
+const ONCE = [
+  "empty",
+  "shoot",
+  "reload",
+  "hit",
+  "death",
+  "win",
+  "surprise",
+  "land",
+  "flip",
+  "twist",
+];
 
 /** Seven in the game: the figure, at the place that the sim gives, with a lean that follows his speed. */
 export function createPlayerView(): PlayerView {
@@ -81,6 +92,8 @@ export function createPlayerView(): PlayerView {
         // The scene of the workshop: he sees the mechanic, and he lands on her platform.
         if (event.type === "seven-surprised") figure.play("surprise");
         if (event.type === "seven-landed") figure.play("land");
+        // Just before he lands at a workshop, he flies a trick: the motion has its name.
+        if (event.type === "seven-trick") figure.play(event.trick);
         if (event.type === "player-died") {
           figure.play("death");
           dead = 0;

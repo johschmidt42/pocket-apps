@@ -1,6 +1,7 @@
 import { Button } from "@pocket-apps/ui/components/button";
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { Check } from "lucide-react";
+import { useState } from "react";
 import { canBuy, priceOf, type UpgradeName } from "../content/upgrades.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { ActionButton } from "./action-button.tsx";
@@ -17,27 +18,31 @@ const LINE = "font-bold [text-shadow:0_2px_6px_rgb(0_0_0/0.8)]";
  * The workshop of the mechanic (see CAMPAIGN.md): a board of dark wood at the left side of the field, as the other
  * menus (`wood-style.ts`). The scene at her shop stays free at the right: the mechanic and Seven on her deck. Only the
  * left side gets darker. The mechanic greets Seven, the board shows his pollen (the jar of pollen with the number,
- * full when they buy all upgrades that are left) and her upgrades, each with its price.
- * Until the player bought one, a hint asks for it; with too few pollen for each of them, the hint says so. "Continue"
- * goes back to the map.
+ * full when they buy all upgrades that are left) and her upgrades, each with the price of its next step, up to the
+ * step `upTo`. Until the player bought one here, a hint asks for it; with too few pollen for each of them, the hint
+ * says so. "Continue" goes back to the map.
  */
 export function WorkshopScreen({
   offers,
+  upTo,
   progress,
   onBuy,
   onDone,
 }: {
   offers: UpgradeName[];
+  upTo: number;
   progress: CampaignProgress;
   onBuy: (name: UpgradeName) => void;
   onDone: () => void;
 }) {
   const texts = useTexts();
   const play = useUiSound();
-  const bought = offers.some((name) => progress.upgrades[name] > 0);
-  const affordable = offers.some((name) => canBuy(name, progress.upgrades, progress.pollen));
+  // The steps that Seven had when he came: a step of a workshop before does not count as bought here.
+  const [before] = useState(progress.upgrades);
+  const bought = offers.some((name) => progress.upgrades[name] > before[name]);
+  const affordable = offers.some((name) => canBuy(name, progress.upgrades, progress.pollen, upTo));
   // The jar is full when the pollen of Seven buy all upgrades that are left.
-  const cost = offers.reduce((sum, name) => sum + (priceOf(name, progress.upgrades) ?? 0), 0);
+  const cost = offers.reduce((sum, name) => sum + (priceOf(name, progress.upgrades, upTo) ?? 0), 0);
   return (
     <section className="absolute inset-0 bg-[linear-gradient(90deg,rgb(4_12_6/0.6)_0%,rgb(4_12_6/0.4)_45%,transparent_62%)]">
       <div
@@ -75,7 +80,7 @@ export function WorkshopScreen({
         </div>
         <ul className="flex w-full flex-col gap-[0.8cqw]">
           {offers.map((name) => {
-            const price = priceOf(name, progress.upgrades);
+            const price = priceOf(name, progress.upgrades, upTo);
             const owned = price === null;
             return (
               <li

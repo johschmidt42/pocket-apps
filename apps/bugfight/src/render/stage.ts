@@ -47,6 +47,11 @@ export const LAYER = {
   /** Large blurred leaves pass in front of the haze. */
   leaves: -250,
   dust: -200,
+  /**
+   * The mark where Seven lands at a workshop without a shop (`shop-view.ts`) lies on the floor, but over the haze and
+   * the dust: it shines in the dark nest. The veil of a passage covers it.
+   */
+  mark: -170,
   /** The shade of the clouds of a shower of rain lies over the background, under the gas and the enemies. */
   weather: -150,
   /** The dark veil of a passage to the next picture of a place in a journey (`passage-view.ts`): over the floor. */

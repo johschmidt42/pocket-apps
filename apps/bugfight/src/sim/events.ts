@@ -1,3 +1,4 @@
+import type { Trick } from "../content/campaign.ts";
 import type { BoostKind, DropKind } from "../content/drops.ts";
 import type { EnemyKindName } from "../content/enemies.ts";
 import { SPECIAL_WEAPONS, type SpecialWeapon } from "../content/weapons.ts";
@@ -11,6 +12,8 @@ export type SimEvent =
   | { type: "seven-surprised" }
   /** Seven lands on the platform of the mechanic. */
   | { type: "seven-landed" }
+  /** Seven flies a trick just before he lands at a workshop. */
+  | { type: "seven-trick"; trick: Trick }
   /** A lightning flashes in a shower of rain. The thunder follows a moment later. */
   | { type: "lightning" }
   /** The tank of Seven is empty. The weapon is locked now. */

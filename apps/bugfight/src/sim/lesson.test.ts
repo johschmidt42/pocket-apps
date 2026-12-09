@@ -188,7 +188,7 @@ describe("the scene of the visit of the workshop", () => {
   test("Seven hovers, sees the mechanic, turns to her, flies to her on a light S line, lands and faces her", () => {
     const state = createState(1, {});
     startLesson(state, [{ kind: "visit", x: 410, y: 120 }]);
-    expect(state.lesson?.shop).toEqual({ x: 410, y: 120 });
+    expect(state.lesson?.shop).toEqual({ x: 410, y: 120, stand: "tree", trick: null });
     // The player does nothing in the scene: no hint, and his input does not count.
     expect(lessonHint(state)).toBeNull();
     const start = { x: state.player.x, y: state.player.y };
@@ -206,6 +206,8 @@ describe("the scene of the visit of the workshop", () => {
     expect(state.player.heading).toBeCloseTo(0);
     expect(state.seeds).toHaveLength(0);
     expect(waiting.filter((event) => event.type === "seven-surprised")).toHaveLength(1);
+    // The first workshop has no trick.
+    expect(waiting.some((event) => event.type === "seven-trick")).toBe(false);
     // He turns to her: to the right, where she is.
     run(VISIT.flight.from - 0.01);
     expect(state.player).toMatchObject(start);
@@ -237,6 +239,37 @@ describe("the scene of the visit of the workshop", () => {
     const shop = state.lesson!.shop!;
     const toHer = Math.atan2(shop.y - state.player.y, shop.x - state.player.x) - Math.PI / 2;
     expect(Math.cos(state.player.heading - toHer)).toBeCloseTo(1, 4);
+  });
+
+  test("at a workshop with only a mark, Seven is not surprised, flies his trick just before he lands on the mark, and looks up", () => {
+    const state = createState(1, {});
+    startLesson(state, [{ kind: "visit", x: 170, y: 110, stand: "mark", trick: "flip" }]);
+    expect(state.lesson?.shop).toEqual({ x: 170, y: 110, stand: "mark", trick: "flip" });
+    // He lands on the mark itself, not next to a mechanic.
+    expect(spotOf(state.lesson!.shop!)).toEqual({ x: 170, y: 110 });
+    const events: SimEvent[] = [];
+    const tricks: number[] = [];
+    let landed = 0;
+    while (state.over === null && state.tick < 20 * TICKS_PER_SECOND) {
+      for (const event of step(state, NO_INPUT)) {
+        events.push(event);
+        if (event.type === "seven-trick") tricks.push(state.lesson!.stepTicks);
+        if (event.type === "seven-landed") landed = state.lesson!.stepTicks;
+      }
+    }
+    expect(state.over).toBe("won");
+    expect(events.some((event) => event.type === "seven-surprised")).toBe(false);
+    expect(events.filter((event) => event.type === "seven-trick")).toEqual([
+      { type: "seven-trick", trick: "flip" },
+    ]);
+    // The trick starts in his flight, and before he lands.
+    const trickAt = tricks[0]! / TICKS_PER_SECOND;
+    expect(trickAt).toBeGreaterThan(VISIT.flight.from);
+    expect(trickAt).toBeLessThan(landed / TICKS_PER_SECOND);
+    expect(Math.hypot(state.player.x - 170, state.player.y - 110)).toBeLessThan(3);
+    // Nobody is there: he looks up.
+    for (let tick = 0; tick < TICKS_PER_SECOND; tick++) sceneInput(state);
+    expect(Math.cos(state.player.heading)).toBeCloseTo(1, 4);
   });
 
   test("the step catch brings a bubble and aphids: after the catch, Seven shoots them with the rush", () => {

@@ -972,9 +972,9 @@ export function createGame(
       publish();
     },
     buyUpgrade(name) {
-      if (screen !== "workshop") return;
-      const price = priceOf(name, progress.upgrades);
-      if (price === null || !canBuy(name, progress.upgrades, progress.pollen)) return;
+      if (screen !== "workshop" || level?.kind !== "workshop") return;
+      const price = priceOf(name, progress.upgrades, level.upTo);
+      if (price === null || !canBuy(name, progress.upgrades, progress.pollen, level.upTo)) return;
       progress = {
         ...progress,
         pollen: progress.pollen - price,

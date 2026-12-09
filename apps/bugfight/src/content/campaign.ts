@@ -30,10 +30,12 @@ export const LEVEL_IDS = [
   "nest-entrance",
   "tunnels",
   "cave-in",
+  "nest-workshop",
   "storerooms",
   "fungus-garden",
   "crumbling-roof",
   "brood-chambers",
+  "queen-workshop",
   "queen",
 ] as const;
 export type LevelId = (typeof LEVEL_IDS)[number];
@@ -41,6 +43,28 @@ export type LevelId = (typeof LEVEL_IDS)[number];
 /** The hazards of the hazard levels: the shower of rain and the cave-in. */
 export const HAZARDS = ["rain", "cavein"] as const;
 export type Hazard = (typeof HAZARDS)[number];
+
+/**
+ * What stands at the place of a workshop (`ShopPlace`):
+ * - "tree": the tree with the shop of the mechanic on its deck, and the mechanic (the first workshop, in the garden).
+ * - "mark": only the round mark where Seven lands (the user's wish, 2026-12-09: the workshops of the ant nest work
+ *   first, their models come later). No mechanic shows.
+ */
+export const SHOP_STANDS = ["tree", "mark"] as const;
+export type ShopStand = (typeof SHOP_STANDS)[number];
+
+/**
+ * The tricks that Seven flies just before he lands at a workshop (the user's wish, 2026-12-09: a variation at each
+ * workshop): "flip" is a somersault forward, "twist" a somersault with a full twist.
+ */
+export const TRICKS = ["flip", "twist"] as const;
+export type Trick = (typeof TRICKS)[number];
+
+/**
+ * The place of a workshop in the field: the shop of the mechanic (`stand` "tree") or the mark where Seven lands
+ * ("mark"). Optional: `stand` (default "tree") and the `trick` of Seven before he lands (default none).
+ */
+export type ShopPlace = { x: number; y: number; stand?: ShopStand; trick?: Trick };
 
 /** The ids of the parts of the campaign. */
 export const PART_IDS = ["tutorial", "chapter1"] as const;
@@ -57,7 +81,7 @@ export type PartId = (typeof PART_IDS)[number];
  * - "rocket": its enemies come (a group), and Seven fires a special shot at them. The step fills his charges first. If
  *   the group is dead and he fired no special shot, the group comes again.
  * - "visit": a short scene with no control of the player: the shop of the mechanic (a hollow in a tree at this
- *   place) comes, and Seven flies to it by himself (the workshop).
+ *   place) or a mark comes, and Seven flies to it by himself (the workshop).
  */
 export type LessonStep =
   | { kind: "fly"; flowers: { x: number; y: number }[] }
@@ -67,7 +91,7 @@ export type LessonStep =
   | { kind: "spray"; wave: Wave }
   | { kind: "rocket"; wave: Wave }
   | { kind: "catch"; drop: BoostKind; wave: Wave }
-  | { kind: "visit"; x: number; y: number };
+  | ({ kind: "visit" } & ShopPlace);
 
 /**
  * One level of the campaign. Each kind of level has its fields:
@@ -81,8 +105,9 @@ export type LessonStep =
  *   (`sim/cavein.ts`). It can name a form of the scene of its part (`form`).
  * - "boss": a boss fight.
  * - "workshop": no enemies, and the player controls nothing: a tree comes in at the right, the mechanic waves out of
- *   her shop, a hollow in it (`shop`, a place in the field), and Seven flies to her by himself. Then the workshop
- *   opens: the player buys upgrades (`offers`, see `content/upgrades.ts`) with pollen.
+ *   her shop, a hollow in it (`shop`, a place in the field), and Seven flies to her by himself. Or only a mark comes
+ *   (`shop.stand`). Then the workshop opens: the player buys upgrades (`offers`, see `content/upgrades.ts`) with
+ *   pollen, up to the step `upTo` of each. It can name a form of the scene of its part (`form`).
  * The encounter comes later (see CAMPAIGN.md).
  */
 export type CampaignLevel =
@@ -121,7 +146,14 @@ export type CampaignLevel =
       /** Optional. The form of the scene of its part: the hall of the boss. */
       form?: NestForm;
     }
-  | { id: LevelId; kind: "workshop"; shop: { x: number; y: number }; offers: UpgradeName[] };
+  | {
+      id: LevelId;
+      kind: "workshop";
+      shop: ShopPlace;
+      offers: UpgradeName[];
+      upTo: number;
+      form?: NestForm;
+    };
 
 /** A part of the campaign: its location and its levels. */
 export type CampaignPart = { id: PartId; scene: SceneName; levels: CampaignLevel[] };
@@ -188,6 +220,7 @@ export const CAMPAIGN: CampaignPart[] = [
         // The entrance of the shop at the foot of the tree, right of the middle.
         shop: { x: 230, y: 60 },
         offers: ["strength", "magazine"],
+        upTo: 1,
       },
       { id: "mini-boss", kind: "boss", boss: "bigcaterpillar" },
     ],
@@ -196,7 +229,7 @@ export const CAMPAIGN: CampaignPart[] = [
     // Chapter 1: the ant nest, with the queen of the ants at its end. Nearly all enemies are ants: each level brings
     // kinds of ants that the player has not met yet, and the levels get longer and harder. The plan of the user
     // (2026-12-07): five levels with waves, two hazard levels and two workshops, the second one just before the queen.
-    // The hazard levels and the workshops come later (see "Chapter 1" in CAMPAIGN.md).
+    // The second hazard level comes later (see "Chapter 1" in CAMPAIGN.md).
     id: "chapter1",
     scene: "antnest",
     levels: [
@@ -231,7 +264,16 @@ export const CAMPAIGN: CampaignPart[] = [
       // The hazard level: the roof of the tunnels caves in (the user agreed to the idea, 2026-12-07).
       // (38 seconds were very short for the user; then 62 and 71 seconds; the user wanted 90, 2026-12-08.)
       { id: "cave-in", kind: "hazard", hazard: "cavein", seconds: 90, form: "tunnels" },
-      // Later: the first workshop of the chapter.
+      // The first workshop of the chapter, after the cave-in, in a side chamber of the tunnels that stood. Only its
+      // mark shows: its model comes later (the user, 2026-12-09). Seven flies a somersault before he lands.
+      {
+        id: "nest-workshop",
+        kind: "workshop",
+        shop: { x: 170, y: 110, stand: "mark", trick: "flip" },
+        offers: ["strength", "magazine"],
+        upTo: 2,
+        form: "tunnels",
+      },
       // The storerooms: first the columns of the army ants alone, then the kinds of ants together.
       {
         id: "storerooms",
@@ -296,7 +338,17 @@ export const CAMPAIGN: CampaignPart[] = [
         amount: 1,
         onlyPrimary: false,
       },
-      // Later: the second workshop, just before the queen.
+      // The second workshop, just before the queen, in the brood chambers: the last pollen buy strength for her.
+      // Seven flies a somersault with a twist. (Its mark is at the right, as the first one: the menu of the workshop
+      // covers the left side.)
+      {
+        id: "queen-workshop",
+        kind: "workshop",
+        shop: { x: 250, y: 20, stand: "mark", trick: "twist" },
+        offers: ["strength", "magazine"],
+        upTo: 3,
+        form: "brood",
+      },
       // The queen fights in her own hall: no other level has its look (the user's wish, 2026-12-08).
       { id: "queen", kind: "boss", boss: "antqueen", form: "throne" },
     ],
@@ -384,9 +436,7 @@ export function entryOfWave(level: CampaignLevel, index: number): BlockEntry | n
 
 /** The form of the scene of a level, or null: the scene of its part as it is (see `NEST_FORMS`). */
 export function formOf(level: CampaignLevel): NestForm | null {
-  return level.kind === "waves" || level.kind === "hazard" || level.kind === "boss"
-    ? (level.form ?? null)
-    : null;
+  return level.kind === "lesson" ? null : (level.form ?? null);
 }
 
 /** The part of a level. */

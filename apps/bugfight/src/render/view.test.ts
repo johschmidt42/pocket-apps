@@ -367,6 +367,71 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
+  /** How far the back of Seven turns away from the camera at least in each trick (1: not at all). */
+  const BACK_AWAY = { flip: -0.5, twist: 1 };
+  it.each(["flip", "twist"] as const)(
+    "Seven flies the trick %s before he lands at a workshop: a somersault, high and large",
+    (trick) => {
+      const { view, scene } = createView("antnest");
+      const state = createState();
+      show(view, state, 0.1);
+      const body = seven(scene);
+      show(view, state, 0.05, [{ type: "seven-trick", trick }]);
+      // In the trick, he turns far, and he is higher: larger. In the flip, his back turns away from the camera. (In
+      // the twist, the turn around his long axis brings his back up again at half way.)
+      let farthest = 0;
+      let lowest = 1;
+      let largest = 0;
+      for (let index = 0; index < 20; index++) {
+        show(view, state, 0.05);
+        farthest = Math.max(farthest, 2 * Math.acos(Math.min(Math.abs(body.quaternion.w), 1)));
+        lowest = Math.min(lowest, new Vector3(0, 0, 1).applyQuaternion(body.quaternion).z);
+        largest = Math.max(largest, body.scale.x);
+      }
+      expect(farthest).toBeGreaterThan(2.5);
+      expect(lowest).toBeLessThan(BACK_AWAY[trick]);
+      expect(largest).toBeGreaterThan(1.2);
+      // After it, he flies on as before.
+      for (let index = 0; index < 10; index++) show(view, state, 0.1);
+      expect(new Vector3(0, 0, 1).applyQuaternion(body.quaternion).z).toBeCloseTo(1, 3);
+      view.dispose();
+    },
+  );
+
+  it("shows only a mark at a workshop without a shop: it comes with the ground and shines where Seven lands", () => {
+    const { view, scene } = createView("antnest");
+    const shop = scene.getObjectByName("shop")!;
+    const state = createState();
+    startLesson(state, [{ kind: "visit", x: 170, y: 110, stand: "mark", trick: "flip" }]);
+    const frame = () => {
+      state.tick += 12;
+      view.update(state, { seconds: 0.1, alpha: 1, events: [], hitAreas: false });
+    };
+    frame();
+    expect(shop.visible).toBe(true);
+    // No tree, no mechanic, no signs: they are not even built.
+    expect(shop.getObjectByName("shop-stand")).toBeUndefined();
+    const mark = shop.getObjectByName("landing-mark")!;
+    expect(mark.visible).toBe(true);
+    // It lies on the floor, over the haze, and it comes with the ground: far away at first.
+    expect(mark.position.z).toBe(LAYER.mark);
+    expect(mark.position.y).toBeGreaterThan(110 + 300);
+    const shines = new Set<number>();
+    for (let index = 0; index < 60; index++) {
+      frame();
+      shines.add(
+        Math.round(
+          (mark as Three.Mesh<Three.BufferGeometry, Three.MeshBasicMaterial>).material.opacity * 10,
+        ),
+      );
+    }
+    expect(mark.position.x).toBeCloseTo(170, 6);
+    expect(mark.position.y).toBeCloseTo(110, 6);
+    // It shines brighter and less.
+    expect(shines.size).toBeGreaterThan(1);
+    view.dispose();
+  });
+
   it("shows the shop on a tall tree: the mechanic waves in its entrance on a deck, Seven shows a ?", () => {
     const { view, scene } = createView();
     const shop = scene.getObjectByName("shop")!;
@@ -381,7 +446,7 @@ describe("the picture of the game", () => {
     };
     frame();
     expect(shop.visible).toBe(true);
-    const [tree, spider, bang, question] = shop.children;
+    const [tree, spider, bang, question] = shop.getObjectByName("shop-stand")!.children;
     expect(tree!.name).toBe("shop-tree");
     // The front of the shop: the deck, its mark for Seven, the entrance, the sign and the lantern.
     const front = tree!.getObjectByName("shop-front")!;

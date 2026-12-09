@@ -226,6 +226,7 @@ export function Overlay({
       {info.screen === "workshop" && info.level?.kind === "workshop" && (
         <WorkshopScreen
           offers={info.level.offers}
+          upTo={info.level.upTo}
           progress={info.progress}
           onBuy={game.buyUpgrade}
           onDone={game.leaveWorkshop}

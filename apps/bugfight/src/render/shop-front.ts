@@ -240,8 +240,11 @@ function signTexture(): CanvasTexture {
   });
 }
 
-/** The mark where Seven lands, painted on the planks: a light ring of dashes and a dot in the middle. */
-function markTexture(): CanvasTexture {
+/**
+ * The mark where Seven lands, painted on the planks: a light ring of dashes and a dot in the middle. A workshop without
+ * a shop has only this mark (`shop-view.ts`).
+ */
+export function markTexture(): CanvasTexture {
   return canvasTexture(128, 128, (context) => {
     context.strokeStyle = "rgba(246, 230, 190, 0.9)";
     context.lineWidth = 9;

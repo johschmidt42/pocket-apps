@@ -1,5 +1,6 @@
 import {
   CanvasTexture,
+  CircleGeometry,
   type Color,
   Group,
   LinearFilter,
@@ -9,11 +10,13 @@ import {
   SRGBColorSpace,
 } from "three";
 import { spider } from "../models/spider.ts";
-import { secondsSinceLeft, VISIT } from "../sim/lesson.ts";
+import { secondsSinceLeft, spotOf, VISIT } from "../sim/lesson.ts";
 import type { GameState } from "../sim/state.ts";
 import { createFigureView, type FigureView } from "./figure-view.ts";
 import { context2d } from "./paint-canvas.ts";
+import { markTexture } from "./shop-front.ts";
 import { approachLeft, createShopTree, departGone, type ShopTree } from "./shop-tree.ts";
+import { LAYER } from "./stage.ts";
 import { SIGN_Z } from "./tree-perspective.ts";
 import { TICK_SECONDS } from "../sim/field.ts";
 
@@ -22,7 +25,9 @@ import { TICK_SECONDS } from "../sim/field.ts";
  * the player controls nothing. We fly to a tall tree (`shop-tree.ts`): the flight gets fast and brakes, and the foot
  * of the tree comes in with the ground. The jumping spider stands in the entrance of her shop at the foot of the
  * tree, waves to Seven, and a "!" bobs over her. Seven notices her: a "?" shows over his head. Then he turns to her
- * and flies to her (`sceneInput()` in `sim/lesson.ts`), and the workshop opens.
+ * and flies to her (`sceneInput()` in `sim/lesson.ts`), and the workshop opens. A workshop without a shop (`stand`
+ * "mark", the workshops of the ant nest until they get a model) shows only the round mark where Seven lands. It comes
+ * with the ground, as the tree.
  */
 export type ShopView = {
   object: Group;
@@ -48,6 +53,9 @@ const MARK_SIZE = 104;
  */
 const BANG = { top: 46, head: 30, half: 40, turn: -0.18 };
 const QUESTION = { top: 58, head: 30, half: 36, turn: -0.18 };
+
+/** The radius of the mark of a workshop without a shop, and how fast and how much it shines brighter and less. */
+const MARK = { radius: 54, beat: 3, least: 0.7 };
 
 /** The gap between a figure and its sign, and how far the sign stands to the right of the head (field units). */
 const MARK_GAP = { above: 6, right: 12 };
@@ -122,11 +130,27 @@ function free({ mesh, material, texture }: Picture): void {
   texture.dispose();
 }
 
+/** The mark of a workshop without a shop: a flat circle on the floor. */
+function createMark(): Picture {
+  const texture = markTexture();
+  const material = new MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false });
+  const mesh = new Mesh(new CircleGeometry(MARK.radius, 40), material);
+  mesh.name = "landing-mark";
+  return { mesh, material, texture };
+}
+
 export function createShopView(): ShopView {
   const object = new Group();
   object.name = "shop";
   object.visible = false;
-  let parts: { figure: FigureView; tree: ShopTree; bang: Picture; question: Picture } | null = null;
+  let parts: {
+    object: Group;
+    figure: FigureView;
+    tree: ShopTree;
+    bang: Picture;
+    question: Picture;
+  } | null = null;
+  let mark: Picture | null = null;
   let time = 0;
   /** The direction of the look of the mechanic (radians, 0: to the bottom of the view). */
   let look = 0;
@@ -136,8 +160,24 @@ export function createShopView(): ShopView {
     const figure = createFigureView(spider);
     const bang = picture(paintMark("!"), MARK_SIZE, MARK_SIZE);
     const question = picture(paintMark("?"), MARK_SIZE * 0.9, MARK_SIZE * 0.9);
-    object.add(tree.object, figure.object, bang.mesh, question.mesh);
-    return { figure, tree, bang, question };
+    // The tree, the mechanic and her signs are one group: a workshop with only a mark hides it.
+    const group = new Group();
+    group.name = "shop-stand";
+    group.add(tree.object, figure.object, bang.mesh, question.mesh);
+    object.add(group);
+    return { object: group, figure, tree, bang, question };
+  };
+
+  /** The mark at the place where Seven lands, `left` field units further up: it comes with the ground. */
+  const showMark = (spot: { x: number; y: number }, left: number) => {
+    if (mark === null) {
+      mark = createMark();
+      object.add(mark.mesh);
+    }
+    mark.mesh.position.set(spot.x, spot.y + left, LAYER.mark);
+    // It shines brighter and less: here he lands.
+    mark.material.opacity =
+      MARK.least + (1 - MARK.least) * (0.5 + 0.5 * Math.sin(time * MARK.beat));
   };
 
   return {
@@ -149,7 +189,6 @@ export function createShopView(): ShopView {
         time = 0;
         return;
       }
-      parts ??= build();
       object.visible = true;
       time += seconds;
       // The shop lies on the ground: it comes with the ground, as far as the flight still goes.
@@ -157,6 +196,14 @@ export function createShopView(): ShopView {
       const since = secondsSinceLeft(state);
       const left =
         approachLeft(state.tick * TICK_SECONDS) - (since === null ? 0 : departGone(since));
+      // Only one of the two shows: the tree with the mechanic, or the mark.
+      if (parts !== null) parts.object.visible = place.stand === "tree";
+      if (mark !== null) mark.mesh.visible = place.stand === "mark";
+      if (place.stand === "mark") {
+        showMark(spotOf(place), left);
+        return;
+      }
+      parts ??= build();
       const spiderAt = parts.tree.place(place, left);
       parts.tree.haze.copy(haze);
       parts.tree.update(time);
@@ -203,6 +250,7 @@ export function createShopView(): ShopView {
       look = 0;
     },
     dispose() {
+      if (mark !== null) free(mark);
       if (parts === null) return;
       parts.figure.dispose();
       parts.tree.dispose();

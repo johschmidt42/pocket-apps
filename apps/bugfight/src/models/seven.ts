@@ -536,6 +536,36 @@ const BACK_GEAR_SINK = 10;
 const SURPRISE_SECONDS = 0.8;
 const LAND_SECONDS = 0.7;
 
+/**
+ * The tricks before he lands at a workshop (the user's wish, 2026-12-09): "flip", a somersault forward, and "twist", a
+ * somersault with a full twist. Their length in seconds.
+ */
+const FLIP_SECONDS = 0.85;
+const TWIST_SECONDS = 1;
+
+/**
+ * A somersault forward in `seconds`, with `twists` full turns around his long axis at the same time. He rises in it:
+ * he gets larger (seen from above, a higher thing is nearer), and his wing covers flare.
+ */
+function somersault(
+  base: (open?: number, extraSpread?: number) => Pose,
+  spotsPose: Pose,
+  t: number,
+  seconds: number,
+  twists: number,
+): FigurePose {
+  const part = Math.min(t / seconds, 1);
+  const turn = ease(part) * 2 * Math.PI;
+  const rise = Math.sin(Math.PI * part);
+  return {
+    parts: addPoses(base(1, 0.25 * rise), spotsPose, {
+      // A turn around the side axis brings his head down to the floor first: a somersault forward.
+      body: { turn: [-turn, turn * twists, 0], grow: 1 + 0.35 * rise },
+    }),
+    flash: 0,
+  };
+}
+
 /** The motion of the flight. All other motions lie on top of it. `open` is 1 for open wing covers, 0 for closed ones. */
 function flight(
   time: number,
@@ -895,6 +925,10 @@ function motionPose(input: FigureInput): FigurePose {
         flash: 0,
       };
     }
+    case "flip":
+      return somersault(base, spots(input.spots, null), t, FLIP_SECONDS, 0);
+    case "twist":
+      return somersault(base, spots(input.spots, null), t, TWIST_SECONDS, 1);
     case "perch": {
       // He sits with closed wing covers and breathes.
       return {
@@ -949,6 +983,8 @@ export const seven: Figure = {
     { name: "surprise", label: "Überrascht", seconds: SURPRISE_SECONDS },
     { name: "land", label: "Landen", seconds: LAND_SECONDS },
     { name: "perch", label: "Sitzen", seconds: null },
+    { name: "flip", label: "Salto", seconds: FLIP_SECONDS },
+    { name: "twist", label: "Schraubensalto", seconds: TWIST_SECONDS },
   ],
   pose(input) {
     const motion = motionPose(input);

@@ -1,6 +1,6 @@
 import { showsRainHint } from "./rain.ts";
 import { patternHint, showsCaveinHint, showsCollapseHint } from "./cavein.ts";
-import type { LessonStep } from "../content/campaign.ts";
+import type { LessonStep, ShopStand } from "../content/campaign.ts";
 import type { Wave } from "../content/waves.ts";
 import { refillCharges } from "./specials.ts";
 import { boostLasts, pushDrop } from "./drops.ts";
@@ -32,7 +32,9 @@ export const FLOWER_RADIUS = 34;
  * when her deck is in the field, he sees the mechanic at the entrance of her shop and is surprised. From `turn.from`
  * he turns to her in `turn.seconds`. At `flight.from` he flies to her in `flight.seconds`: straight to his place on
  * her deck (`spot`, from her), on a light S line (`flight.swing` field units to each side), always with his head in
- * the direction of his flight. There he lands and sits.
+ * the direction of his flight. There he lands and sits. At a workshop with only a mark (`stand` "mark"), no mechanic
+ * shows: he does not see her and is not surprised, and he lands on the mark. A workshop can give him a trick: he flies
+ * it from `trick.from` seconds after the start of his flight, just before he lands.
  */
 export const VISIT = {
   approach: { distance: 1100, seconds: 4.5 },
@@ -52,6 +54,7 @@ export const VISIT = {
   surpriseSeconds: 3,
   turn: { from: 3.6, seconds: 0.6 },
   flight: { from: 4.3, seconds: 1.8, swing: 60 },
+  trick: { from: 0.75 },
   spot: { x: -122, y: -82 },
 };
 
@@ -177,7 +180,12 @@ function startStep(state: GameState, lesson: LessonState): void {
       lesson.flowers = step.flowers.map((flower, index) => ({ id: index + 1, ...flower }));
       return;
     case "visit":
-      lesson.shop = { x: step.x, y: step.y };
+      lesson.shop = {
+        x: step.x,
+        y: step.y,
+        stand: step.stand ?? "tree",
+        trick: step.trick ?? null,
+      };
       return;
     case "shoot":
     case "spray":
@@ -212,8 +220,12 @@ function nextStep(state: GameState, lesson: LessonState, events: SimEvent[]): vo
   startStep(state, lesson);
 }
 
-/** The place of Seven on the limb next to the knothole of the mechanic. */
-export function spotOf(shop: { x: number; y: number }): { x: number; y: number } {
+/** The place where Seven lands: on the deck next to the mechanic, or on the mark of a workshop without a shop. */
+export function spotOf(shop: { x: number; y: number; stand?: ShopStand }): {
+  x: number;
+  y: number;
+} {
+  if (shop.stand === "mark") return { x: shop.x, y: shop.y };
   return { x: shop.x + VISIT.spot.x, y: shop.y + VISIT.spot.y };
 }
 
@@ -316,12 +328,10 @@ export function sceneInput(state: GameState): Input | null {
   }
   const step = lesson.steps[lesson.step];
   if (step?.kind !== "visit") {
+    // He turns to the mechanic. On a mark, nobody is there: he looks up, in the direction of the flight.
     const { shop } = lesson;
-    player.heading = turnToward(
-      player.heading,
-      headingOf(shop.x - player.x, shop.y - player.y),
-      TICK_SECONDS / FACE_SECONDS,
-    );
+    const facing = shop.stand === "mark" ? 0 : headingOf(shop.x - player.x, shop.y - player.y);
+    player.heading = turnToward(player.heading, facing, TICK_SECONDS / FACE_SECONDS);
     return NO_INPUT;
   }
   const seconds = lesson.stepTicks * TICK_SECONDS;
@@ -392,9 +402,17 @@ export function moveLesson(state: GameState, events: SimEvent[]): void {
       pushDrop(state, step.drop, CATCH_START.x, CATCH_START.y);
     }
   }
-  // The scene of the workshop: Seven sees the mechanic.
-  if (step.kind === "visit" && lesson.stepTicks === ticksOf(VISIT.surpriseSeconds)) {
-    events.push({ type: "seven-surprised" });
+  // The scene of the workshop: Seven sees the mechanic. Just before he lands, he flies his trick.
+  if (step.kind === "visit") {
+    if (step.stand !== "mark" && lesson.stepTicks === ticksOf(VISIT.surpriseSeconds)) {
+      events.push({ type: "seven-surprised" });
+    }
+    if (
+      step.trick !== undefined &&
+      lesson.stepTicks === ticksOf(VISIT.flight.from + VISIT.trick.from)
+    ) {
+      events.push({ type: "seven-trick", trick: step.trick });
+    }
   }
   // The step "rocket" teaches the special weapon: it waits for a rocket that hits. A group that is dead without such a
   // hit comes again. When all rockets missed, Seven gets a new charge.

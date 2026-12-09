@@ -73,6 +73,8 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   // The scene of the workshop: a light "pling" when Seven sees the mechanic, a soft tap when he lands.
   "seven-surprised": "flowerGlow",
   "seven-landed": "leafHit",
+  // His trick before he lands: the whoosh of a swing.
+  "seven-trick": "spiderSwing",
 };
 
 /** The sound of each drop when Seven catches it. */

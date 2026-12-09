@@ -22,28 +22,45 @@ export type Upgrades = z.infer<typeof upgradesSchema>;
 export const NO_UPGRADES: Upgrades = { strength: 0, magazine: 0 };
 
 /**
- * The price of each step in pollen, and the number of steps. The first workshop (in the tutorial, before the mini
- * boss) sells one step of each. The price lets each player buy one of them: the bot collects 24 to 35 grains in the
- * three levels before it (measured on 2026-12-04). A player who collects more, or gets the bonus for no damage, can
- * buy both.
+ * The price of each step in pollen, and the number of steps. A workshop sells the steps up to its `upTo`: the first
+ * workshop (in the tutorial, before the mini boss) the first step of each, the workshop of the tunnels the second, the
+ * workshop before the queen the third. A step that the player did not buy in a workshop stays for sale in the next.
+ * In each workshop, each player can buy one step, and a player who collects more, or gets the bonus for no damage,
+ * can buy both. The pollen of the bot in the levels before (with drops, measured on 2026-12-04 and 2026-12-09):
+ * - before the first workshop: 24 to 35 grains in the three levels of the tutorial.
+ * - before the workshop of the tunnels: about 105 grains (the entrance 28, the tunnels 26, the cave-in 52).
+ * - before the workshop of the queen: about 185 grains (the storerooms 37, the fungus garden 32, the crumbling roof
+ *   72, the brood chambers 45).
  */
 export const UPGRADES: Record<UpgradeName, { prices: number[] }> = {
-  strength: { prices: [20] },
-  magazine: { prices: [20] },
+  strength: { prices: [20, 60, 110] },
+  magazine: { prices: [20, 45, 80] },
 };
 
 /** The magazine holds this part more rounds for each step of the upgrade "magazine". */
 export const MAGAZINE_EXTRA = 0.25;
 
-/** True if the player can buy the next step of an upgrade: it has one, and the pollen are enough. */
-export function canBuy(name: UpgradeName, upgrades: Upgrades, pollen: number): boolean {
-  const price = priceOf(name, upgrades);
+/**
+ * True if the player can buy the next step of an upgrade in a workshop that sells its steps up to `upTo`: it has one,
+ * and the pollen are enough.
+ */
+export function canBuy(
+  name: UpgradeName,
+  upgrades: Upgrades,
+  pollen: number,
+  upTo: number,
+): boolean {
+  const price = priceOf(name, upgrades, upTo);
   return price !== null && price <= pollen;
 }
 
-/** The price of the next step of an upgrade, or null if the player has all its steps. */
-export function priceOf(name: UpgradeName, upgrades: Upgrades): number | null {
-  return UPGRADES[name].prices[upgrades[name]] ?? null;
+/**
+ * The price of the next step of an upgrade in a workshop that sells its steps up to `upTo`, or null if the player has
+ * all these steps.
+ */
+export function priceOf(name: UpgradeName, upgrades: Upgrades, upTo: number): number | null {
+  const step = upgrades[name];
+  return step < upTo ? (UPGRADES[name].prices[step] ?? null) : null;
 }
 
 /** A magazine with the steps of the upgrade "magazine": more rounds, and the same time to fill one round. */

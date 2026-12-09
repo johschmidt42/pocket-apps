@@ -137,13 +137,13 @@ The user started chapter 1 on 2026-12-07. After the first try, the user found it
 1. "The Entrance" ("Der Eingang"), waves: flying ants; fire ants; flying ants with leafcutter ants; flying ants with fire ants. 0.8 times the normal number. (The first draft had guard ants here: the user found them wrong at the entrance.)
 2. "The Tunnels" ("Die Gänge"), waves: carpenter ants; leafcutter ants with wood ants; fire ants with wood ants; flying ants with carpenter ants. 0.85 times. (The guard ants were in this level and in the later ones: the user found them no fun, 2026-12-08. They stay in the free play.)
 3. Hazard level 1: "Cave-in" ("Einsturz"), 90 seconds in the form "tunnels" of the nest (built in 51.0, see "The cave-in" below).
-4. Workshop 1, not built yet.
+4. Workshop 1 ("Werkstatt"), in the form "tunnels" (built in 54.0, see "The workshops of the ant nest" below).
 5. "The Storerooms" ("Die Vorratskammern"), waves: four mixed waves of the kinds of ants. 0.9 times.
 6. "The Fungus Garden" ("Der Pilzgarten"), waves: four mixed waves. The normal number.
 7. "The Crumbling Roof" ("Die bröckelnde Decke"), waves and clods at the same time (built in 51.0, see "The crumbling roof" below): fire ants; flying ants with leafcutter ants; carpenter ants with wood ants; army ants with fire ants. 0.85 times, in the form "fungus".
 8. Hazard level 2, not built yet.
 9. "The Brood Chambers" ("Die Brutkammern"), waves: five mixed waves, the longest level. The normal number.
-10. Workshop 2, just before the queen, not built yet.
+10. Workshop 2 ("Werkstatt"), just before the queen, in the form "brood" (built in 54.0).
 11. "The Queen" ("Die Königin"): the boss fight, in her own hall (the form "throne"), without side walls, with a hill and its tunnel at the top, a road to the bottom edge, and her court in a loose crowd on the floor, which drums from phase 2 on (see "Her hall, her court and the alarm" in DESIGN.md). She calls each kind of ant of the waves but the guard ant: the easy kinds in phase 1, the hard kinds in phase 3 (see "Her command" in DESIGN.md).
 
 Rules and numbers:
@@ -163,7 +163,7 @@ Rules and numbers:
   - **The middle is not empty** (the user, 2026-12-07: the nest was too uniform, always hollows at the sides and a free middle). Things in the middle may stand out as in the garden: the figures and the shots still show well on them.
   - Later, one at a time with the user's look: more new things, for example the wing cases of beetles in the storerooms or workers that carry leaves in the fungus garden.
   - In the journey, Seven flies through a dark passage to the form of the next level: the floor gets dark, the new form comes, and the floor gets light again (`render/passage-view.ts`; the user wanted a soft change, not a cut).
-- **Still open:** the second hazard level, the two workshops (new upgrades, for example a second step of the strength), the mentor, and more new things in the forms.
+- **Still open:** the second hazard level, the models of the two workshops, new kinds of upgrades (for example the reload speed), the mentor, and more new things in the forms.
 
 ## The journey (a test since 2026-12-07, a setting since 53.0)
 
@@ -351,7 +351,7 @@ The special weapons (the user's decision of 2026-12-07): the chestnut rocket sta
   - unlocks weapons
   - changes the primary weapon and the special weapon
 - **No extra lives for sale.** Seven has 7 spots, and they are his 7 lives. The name of the hero depends on it.
-- Prices and the number of upgrade steps are open. Only the first workshop has them (see below).
+- Each workshop sells the steps of the upgrades up to its own step (`upTo`): the first workshop the first step, the workshops of chapter 1 the second and the third. A step that the player did not buy stays for sale in the next workshop. The prices are in `src/content/upgrades.ts`.
 
 ### The first workshop (built in version 48.0)
 
@@ -361,6 +361,18 @@ The level "Workshop" ("Werkstatt") of the tutorial, before the mini boss (`{ kin
 - **The workshop opens** half a second after he landed, with no cheer and no fanfare (the screen "workshop", `src/ui/workshop-screen.tsx`). The menu is a board of dark wood at the left side of the field, as the other menus; the scene at the shop stays free at the right, with the mechanic and Seven on her deck (the user saw a menu in the middle cover them). The mechanic greets Seven ("For a few pollen, I make your weapons better. I promise!"), the screen shows his pollen (the jar of pollen with the number: full when they buy all upgrades that are left) and the two upgrades, and a hint asks: "Buy an upgrade". With too few pollen for each of them, the hint says so. "Continue" goes back to the map: the workshop counts as won. The music is the calm music of the map.
 - **The upgrades** (`src/content/upgrades.ts`), one step of each, 20 pollen each: **strength** (the fire power starts one level higher) and **a bigger magazine** (the primary weapon holds 25 % more shots: more stones in the drum, more seeds on the clock of the "Pusteblume"; it fills in the same time per shot; the drum in the cockpit has more chambers). The bot collects 24 to 35 grains of pollen in the three levels before the workshop: each player can buy one. A player who collects more, or gets the bonus for no damage, can buy both.
 - **The upgrades last** for the whole campaign: each game of the campaign starts with them. The free play has none.
+
+### The workshops of the ant nest (built in version 54.0)
+
+The levels "nest-workshop" (after the cave-in) and "queen-workshop" (just before the queen) of chapter 1. The user's wish (2026-12-09): they work first, their 3D models come later.
+
+- **Only a mark:** the same round mark as on the deck of the first workshop (a light ring of dashes and a dot) lies on the floor of the nest (`stand: "mark"`), at the right side of the field: the menu covers the left side. No tree and no mechanic show. The mark comes with the ground, as the tree, and it shines brighter and less. It lies over the haze (`LAYER.mark`): it shows on the dark floor.
+- **The scene:** as at the first workshop, but Seven sees nobody: no surprise, no "?". He turns to the mark, flies to it on the light S line and lands on it. Then he looks up.
+- **A trick before he lands** (the user's wish: a variation, and a cool trick at each workshop): at the first workshop of the nest a somersault forward ("flip"), at the second one a somersault with a full twist ("twist"). It starts 0.75 seconds after the start of his flight. He gets larger in it: he is higher. The sound is a whoosh. The trick is a motion of Seven (`src/models/seven.ts`); the gallery shows it too.
+- **The forms:** the first workshop is in the form "tunnels" (as the cave-in before it: in the journey, no passage), the second one in the form "brood" (as the brood chambers). The passage to the hall of the queen comes after the second workshop.
+- **The upgrades and their prices** (the pollen of the bot in the levels before, measured on 2026-12-09): before the first workshop of the nest, the bot has about 105 grains (the entrance 28, the tunnels 26, the cave-in 52), before the second one about 185 (the storerooms 37, the fungus garden 32, the crumbling roof 72, the brood chambers 45). The second step of the strength costs 60, of the magazine 45; the third steps cost 110 and 80. Thus each player can buy one step in each workshop, and a player who collects well can buy both. The queen needs the strength 2 to 3.
+- **The hint** "Buy an upgrade" shows until the player buys a step in this workshop: the steps of a workshop before do not count.
+- **A saved game** from before 54.0 stays valid: the data file keeps the ids of the won levels as text. The next level of a player who already won the cave-in is the new workshop.
 
 ## The mentor
 

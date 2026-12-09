@@ -1,4 +1,4 @@
-import type { LessonStep } from "../content/campaign.ts";
+import type { LessonStep, ShopStand, Trick } from "../content/campaign.ts";
 import { PLAYER } from "../content/tuning.ts";
 import {
   DANDELION,
@@ -1193,7 +1193,7 @@ export type LessonFlower = { id: number; x: number; y: number };
  * - `flowers`: the flowers of the step "fly" that Seven has not reached yet.
  * - `drum`: in the step "empty", the magazine of the primary weapon: "filling" (it was empty at the start of the step:
  *   the step waits until it is full), "full" (Seven must empty it now), "emptied" (it fills again: the end is near).
- * - `shop`: the shop of the mechanic of the step "visit".
+ * - `shop`: the shop of the mechanic of the step "visit", or its mark.
  */
 export type LessonState = {
   steps: LessonStep[];
@@ -1201,8 +1201,11 @@ export type LessonState = {
   stepTicks: number;
   flowers: LessonFlower[];
   drum: "filling" | "full" | "emptied";
-  /** The shop of the mechanic, from the first step "visit" on: she stays at her shop. Null before. */
-  shop: { x: number; y: number } | null;
+  /**
+   * The shop of the mechanic, from the first step "visit" on: she stays at her shop. Null before. Its `stand` (the tree,
+   * or only a mark) and the `trick` of Seven before he lands (null: none).
+   */
+  shop: { x: number; y: number; stand: ShopStand; trick: Trick | null } | null;
   /** The tick at which Seven left the shop in the journey (`leaveShop()`), or null. */
   leftAt: number | null;
   /** True after Seven caught the drop of the step "catch". */
