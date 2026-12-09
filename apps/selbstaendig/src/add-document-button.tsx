@@ -19,7 +19,7 @@ type AddDocumentButtonProps = {
 };
 
 /**
- * The button "+ Dokument" and the dialog of a new document. It adds the document at the end of
+ * The button "+ Dokument oder Link" and the dialog of a new document. It adds the document at the end of
  * the documents of the owner. Use it only inside `DataFileProvider`.
  */
 export function AddDocumentButton({
@@ -37,13 +37,13 @@ export function AddDocumentButton({
         size={size}
         variant="outline"
         className={className}
-        aria-label={`Dokument zu ${ownerTitle} hinzufügen`}
+        aria-label={`Dokument oder Link zu ${ownerTitle} hinzufügen`}
         onClick={() => {
           setOpen(true);
         }}
       >
         <Plus data-icon="inline-start" />
-        Dokument
+        Dokument oder Link
       </Button>
       <DocumentDialog
         state={open ? { kind: "new" } : { kind: "closed" }}

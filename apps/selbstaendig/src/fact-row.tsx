@@ -1,6 +1,6 @@
 import { Button } from "@pocket-apps/ui/components/button";
 import { cn } from "@pocket-apps/ui/lib/utils";
-import { ChevronDown, History, Paperclip, Pencil } from "lucide-react";
+import { ChevronDown, History, Link, Paperclip, Pencil } from "lucide-react";
 import { useId, useState } from "react";
 import { AddDocumentButton } from "./add-document-button.tsx";
 import { CopyButton } from "./copy-button.tsx";
@@ -8,7 +8,8 @@ import { ABOVE_ROW_CLASS, LINKS_ABOVE_ROW_CLASS, ROW_BUTTON_CLASS } from "./row-
 import { DocumentList } from "./document-list.tsx";
 import { EarlierValueList } from "./earlier-value-list.tsx";
 import { FactValue } from "./fact-value.tsx";
-import { documentCountText, earlierCountText, hasValue } from "./facts.ts";
+import { earlierCountText, hasValue } from "./facts.ts";
+import { documentsText, linkKind } from "./sources.ts";
 import { MetaLine } from "./meta-line.tsx";
 import type { Fact } from "./schema.ts";
 import { copyText, formatDay } from "./values.ts";
@@ -39,7 +40,12 @@ export function FactRow({ fact, editing, onEdit }: FactRowProps) {
   const earlierCount = fact.earlier.length;
   const showsDocuments = documentsOpen && documentCount > 0;
   const showsEarlier = earlierOpen && earlierCount > 0;
-  const documentsName = `${fact.label}: ${documentCountText(documentCount)}`;
+  const documentsLabel = documentsText(fact.documents);
+  const documentsName = `${fact.label}: ${documentsLabel}`;
+  // A paper clip with a document, a chain with links only.
+  const DocumentsIcon = fact.documents.some((item) => linkKind(item.link) === "document")
+    ? Paperclip
+    : Link;
   const earlierName = `${fact.label}: ${earlierCountText(earlierCount)}`;
   const addsDocument = documentCount === 0 && editing;
 
@@ -87,8 +93,8 @@ export function FactRow({ fact, editing, onEdit }: FactRowProps) {
                 setDocumentsOpen(!documentsOpen);
               }}
             >
-              <Paperclip />
-              {documentCountText(documentCount)}
+              <DocumentsIcon />
+              {documentsLabel}
               <ChevronDown
                 className={
                   showsDocuments ? "rotate-180 transition-transform" : "transition-transform"

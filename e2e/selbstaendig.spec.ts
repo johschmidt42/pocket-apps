@@ -169,8 +169,10 @@ test.describe("selbstaendig in Chrome and Edge", () => {
     await expect(tax.getByText("DE123456789")).toBeVisible();
     await expect(tax.getByText("seit 23.01.2024")).toBeVisible();
     // A fact without documents has the button for its first document in the row.
-    await tax.getByRole("button", { name: "Dokument zu Umsatzsteuer-ID hinzufügen" }).click();
-    const documentDialog = page.getByRole("dialog", { name: "Neues Dokument" });
+    await tax
+      .getByRole("button", { name: "Dokument oder Link zu Umsatzsteuer-ID hinzufügen" })
+      .click();
+    const documentDialog = page.getByRole("dialog", { name: "Dokument oder Link hinzufügen" });
     await documentDialog.getByLabel("Name").fill("Bescheid");
     await documentDialog.getByLabel("Link", { exact: true }).fill("https://www.bzst.de/");
     await documentDialog.getByRole("button", { name: "Speichern" }).click();
@@ -194,7 +196,7 @@ test.describe("selbstaendig in Chrome and Edge", () => {
     await expect(tax.getByRole("button", { name: "Umsatzsteuer-ID kopieren" })).toBeVisible();
     await expect(tax.getByRole("button", { name: "Umsatzsteuer-ID bearbeiten" })).toBeHidden();
     await expect(tax.getByRole("link", { name: "Bescheid" })).toBeHidden();
-    await tax.getByRole("button", { name: "Umsatzsteuer-ID: 1 Dokument" }).click();
+    await tax.getByRole("button", { name: "Umsatzsteuer-ID: 1 Link" }).click();
     await expect(tax.getByRole("link", { name: "Bescheid" })).toHaveAttribute(
       "href",
       "https://www.bzst.de/",
@@ -720,8 +722,10 @@ test.describe("selbstaendig: the projects", () => {
       end: null,
     });
 
-    await page.getByRole("button", { name: "Dokument zu Videoplattform hinzufügen" }).click();
-    const document = page.getByRole("dialog", { name: "Neues Dokument" });
+    await page
+      .getByRole("button", { name: "Dokument oder Link zu Videoplattform hinzufügen" })
+      .click();
+    const document = page.getByRole("dialog", { name: "Dokument oder Link hinzufügen" });
     await document.getByLabel("Name").fill("Projektvertrag");
     await document.getByLabel("Link").fill("https://1drv.ms/b/c/abc");
     await document.getByRole("button", { name: "Speichern" }).click();
@@ -918,8 +922,10 @@ test.describe("selbstaendig: a document from OneDrive", () => {
     await page.getByRole("tab", { name: "Kunden" }).click();
     await openGroup(page, "Muster GmbH");
     await page.getByRole("button", { name: "Kunden Muster GmbH bearbeiten" }).click();
-    await page.getByRole("button", { name: "Dokument zu Muster GmbH hinzufügen" }).click();
-    const dialog = page.getByRole("dialog", { name: "Neues Dokument" });
+    await page
+      .getByRole("button", { name: "Dokument oder Link zu Muster GmbH hinzufügen" })
+      .click();
+    const dialog = page.getByRole("dialog", { name: "Dokument oder Link hinzufügen" });
     await dialog.getByRole("button", { name: "Aus OneDrive wählen" }).click();
 
     // The login runs in a window of its own: the start page gets the tokens and closes it.
@@ -1029,7 +1035,7 @@ test.describe("selbstaendig on a phone", () => {
       await expect(page.getByRole("tab", { name: tab })).toBeInViewport({ ratio: 1 });
     }
     await page.getByRole("button", { name: /^Auftritt im Netz/ }).tap();
-    await page.getByRole("button", { name: "Website: 1 Dokument" }).tap();
+    await page.getByRole("button", { name: "Website: 1 Link" }).tap();
     await page.getByRole("button", { name: "Website: 1 früherer Wert" }).tap();
     expect(await overflow(page)).toBeLessThanOrEqual(0);
 

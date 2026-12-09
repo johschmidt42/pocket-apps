@@ -1,6 +1,6 @@
 {
   "name": "selbstaendig",
-  "version": "5.0.0",
+  "version": "5.1.0",
   "private": true,
   "type": "module",
   "description": "Die Daten deiner Selbständigkeit an einem Ort: Stammdaten, Kunden, Projekte, Bewerbungen und Plattformen.",

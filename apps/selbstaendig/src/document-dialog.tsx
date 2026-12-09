@@ -14,6 +14,7 @@ import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { documentAddress, type DocumentFields, type KnownPlace } from "./documents.ts";
 import { DocumentPlace } from "./document-place.tsx";
+import { linkKind } from "./sources.ts";
 import { OneDrivePickButton } from "./onedrive-pick-button.tsx";
 import type { DocumentLink } from "./schema.ts";
 
@@ -58,6 +59,8 @@ type DocumentFormProps = Omit<DocumentDialogProps, "state" | "onClose"> & {
 
 function DocumentForm({ item, onSave, onRemove }: DocumentFormProps) {
   const files = useOneDriveFiles();
+  // The saved link tells the word: a link that the user types here is not saved yet.
+  const kindName = item !== null && linkKind(item.link) === "link" ? "Link" : "Dokument";
   const [title, setTitle] = useState(item?.title ?? "");
   const [link, setLink] = useState(item?.link ?? "");
   const [note, setNote] = useState(item?.note ?? "");
@@ -85,7 +88,9 @@ function DocumentForm({ item, onSave, onRemove }: DocumentFormProps) {
       }}
     >
       <DialogHeader>
-        <DialogTitle>{item ? "Dokument bearbeiten" : "Neues Dokument"}</DialogTitle>
+        <DialogTitle>
+          {item ? `${kindName} bearbeiten` : "Dokument oder Link hinzufügen"}
+        </DialogTitle>
         <DialogDescription>
           Die App speichert nur den Link. Das Dokument bleibt an seinem Ort, zum Beispiel in
           OneDrive oder Google Drive.
@@ -143,7 +148,7 @@ function DocumentForm({ item, onSave, onRemove }: DocumentFormProps) {
         {item ? (
           <Button type="button" variant="destructive" onClick={onRemove}>
             <Trash2 data-icon="inline-start" />
-            Dokument löschen
+            {kindName} löschen
           </Button>
         ) : (
           <span />

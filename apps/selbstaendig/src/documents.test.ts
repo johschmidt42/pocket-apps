@@ -9,8 +9,6 @@ import {
   placeFor,
   removeDocument,
   setPlaces,
-  sourceKind,
-  sourceName,
   type DocumentInput,
 } from "./documents.ts";
 import { schema, type Business } from "./schema.ts";
@@ -290,38 +288,5 @@ describe("documentTitleOf", () => {
     expect(documentTitleOf(".gitignore")).toBe(".gitignore");
     expect(documentTitleOf("Brief vom 05.12.2023")).toBe("Brief vom 05.12.2023");
     expect(documentTitleOf("Scan.PDF")).toBe("Scan");
-  });
-});
-
-describe("sourceName", () => {
-  it("knows OneDrive, Google Drive and Dropbox", () => {
-    expect(sourceName("https://1drv.ms/b/c/abc")).toBe("OneDrive");
-    expect(sourceName("https://onedrive.live.com/?id=1")).toBe("OneDrive");
-    expect(sourceName("https://firma-my.sharepoint.com/personal/x")).toBe("OneDrive");
-    expect(sourceName("https://drive.google.com/file/d/1/view")).toBe("Google Drive");
-    expect(sourceName("https://docs.google.com/document/d/1")).toBe("Google Drive");
-    expect(sourceName("https://www.dropbox.com/s/abc/file.pdf")).toBe("Dropbox");
-  });
-
-  it("gives the host name of another address, without www", () => {
-    expect(sourceName("https://www.example.com/a.pdf")).toBe("example.com");
-    expect(sourceName("https://evil-1drv.ms/b/abc")).toBe("evil-1drv.ms");
-    expect(sourceName("https://notonedrive.live.com.example.org/")).toBe(
-      "notonedrive.live.com.example.org",
-    );
-  });
-
-  it("gives nothing for a text that is no web address", () => {
-    expect(sourceName("Ordner im Schrank")).toBe("");
-  });
-
-  it("gives the kind of the place for the symbol", () => {
-    expect(sourceKind("https://1drv.ms/b/c/abc")).toBe("onedrive");
-    expect(sourceKind("https://onedrive.live.com/?id=1")).toBe("onedrive");
-    expect(sourceKind("https://docs.google.com/document/d/1")).toBe("google-drive");
-    expect(sourceKind("https://www.dropbox.com/s/abc")).toBe("dropbox");
-    expect(sourceKind("https://example.com/a.pdf")).toBe("other");
-    expect(sourceKind("https://evil-1drv.ms/b/abc")).toBe("other");
-    expect(sourceKind("kein link")).toBe("other");
   });
 });

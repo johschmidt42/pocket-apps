@@ -89,8 +89,10 @@ describe("a document from OneDrive", () => {
     const { user, folder } = await open("Kunden");
     await user.click(screen.getByRole("button", { name: /^Muster GmbH/ }));
     await user.click(screen.getByRole("button", { name: "Kunden Muster GmbH bearbeiten" }));
-    await user.click(screen.getByRole("button", { name: "Dokument zu Muster GmbH hinzufügen" }));
-    const dialog = within(screen.getByRole("dialog", { name: "Neues Dokument" }));
+    await user.click(
+      screen.getByRole("button", { name: "Dokument oder Link zu Muster GmbH hinzufügen" }),
+    );
+    const dialog = within(screen.getByRole("dialog", { name: "Dokument oder Link hinzufügen" }));
 
     await user.click(dialog.getByRole("button", { name: "Aus OneDrive wählen" }));
     // A search in the dialog of OneDrive does not save the form of the document behind it.
@@ -127,8 +129,10 @@ describe("a document from OneDrive", () => {
     const { user } = await open("Kunden");
     await user.click(screen.getByRole("button", { name: /^Muster GmbH/ }));
     await user.click(screen.getByRole("button", { name: "Kunden Muster GmbH bearbeiten" }));
-    await user.click(screen.getByRole("button", { name: "Dokument zu Muster GmbH hinzufügen" }));
-    const dialog = within(screen.getByRole("dialog", { name: "Neues Dokument" }));
+    await user.click(
+      screen.getByRole("button", { name: "Dokument oder Link zu Muster GmbH hinzufügen" }),
+    );
+    const dialog = within(screen.getByRole("dialog", { name: "Dokument oder Link hinzufügen" }));
     await user.type(dialog.getByLabelText("Name"), "Vertrag mit Muster");
 
     await user.click(dialog.getByRole("button", { name: "Aus OneDrive wählen" }));
@@ -150,8 +154,10 @@ describe("a document from OneDrive", () => {
     const { user, folder } = await open("Kunden");
     await user.click(screen.getByRole("button", { name: /^Muster GmbH/ }));
     await user.click(screen.getByRole("button", { name: "Kunden Muster GmbH bearbeiten" }));
-    await user.click(screen.getByRole("button", { name: "Dokument zu Muster GmbH hinzufügen" }));
-    const dialog = within(screen.getByRole("dialog", { name: "Neues Dokument" }));
+    await user.click(
+      screen.getByRole("button", { name: "Dokument oder Link zu Muster GmbH hinzufügen" }),
+    );
+    const dialog = within(screen.getByRole("dialog", { name: "Dokument oder Link hinzufügen" }));
     await user.click(dialog.getByRole("button", { name: "Aus OneDrive wählen" }));
     await pickInOneDrive(user, "Lebenslauf.pdf");
 

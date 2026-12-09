@@ -207,7 +207,7 @@ export function FactListView({ list, only = null, onOpenEntry, onBack }: FactLis
         onRemove={() => {
           if (target.kind !== "edit" || !editedFact) return;
           const { label, documents, earlier } = editedFact;
-          const question = removeQuestion(`Angabe „${label}“`, documents.length, earlier.length);
+          const question = removeQuestion(`Angabe „${label}“`, documents, earlier.length);
           if (!window.confirm(question)) return;
           const { factId } = target;
           update((business) => removeFact(business, factId));

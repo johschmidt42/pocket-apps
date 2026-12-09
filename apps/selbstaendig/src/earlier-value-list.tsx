@@ -92,7 +92,7 @@ export function EarlierValueList({ fact, editing }: EarlierValueListProps) {
         }}
         onRemove={(earlier) => {
           const what = `Früheren Wert „${earlier.value}“`;
-          if (!window.confirm(removeQuestion(what, earlier.documents.length, 0))) return;
+          if (!window.confirm(removeQuestion(what, earlier.documents, 0))) return;
           update((business) => removeEarlierValue(business, fact.id, earlier.id));
           setEditedId(null);
         }}
