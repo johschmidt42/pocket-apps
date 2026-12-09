@@ -11,7 +11,7 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { FIELD } from "../sim/field.ts";
-import { createResolution, nextResolution } from "./resolution.ts";
+import { createResolution, edgeSamples, nextResolution } from "./resolution.ts";
 
 /** The canvas, the camera and the scene. The picture always has the shape of the field (16:9). */
 export type Stage = {
@@ -86,10 +86,13 @@ export const GLOW = 3;
  * Puts a canvas into `container` and keeps it as large as possible with the shape of the field.
  * The camera has no perspective and looks straight at the field: one field unit has the same size at each place.
  * After the picture, a glow effect (bloom) adds light around all that is brighter than white.
- * On a slow computer, the picture gets fewer pixels (see `resolution.ts`). Its size on the page stays the same.
+ * On a slow computer, the picture gets fewer pixels (see `resolution.ts`). Its size on the page stays the same. On a
+ * sharp screen, the edges are not smoothed (`edgeSamples`): a frame then takes about half the time.
  */
 export function createStage(container: HTMLElement): Stage {
-  const renderer = new WebGLRenderer({ antialias: true });
+  // No smoothing of the edges in the canvas: the chain of effects draws the picture into its own target, and only
+  // a full rectangle comes to the canvas. The smoothing there cost about 10 % of a frame and did nothing.
+  const renderer = new WebGLRenderer({ antialias: false });
   const fullPixelRatio = Math.min(window.devicePixelRatio, 2);
   renderer.setPixelRatio(fullPixelRatio);
   const canvas = renderer.domElement;
@@ -107,7 +110,11 @@ export function createStage(container: HTMLElement): Stage {
   camera.position.z = 1000;
 
   // The picture keeps values over 1 (brighter than white) until the glow effect used them.
-  const target = new WebGLRenderTarget(1, 1, { samples: 4, type: HalfFloatType });
+  // The edges are smoothed in this target, but not on a sharp screen (see `edgeSamples`).
+  const target = new WebGLRenderTarget(1, 1, {
+    samples: edgeSamples(window.devicePixelRatio),
+    type: HalfFloatType,
+  });
   const composer = new EffectComposer(renderer, target);
   composer.setPixelRatio(fullPixelRatio);
   composer.addPass(new RenderPass(scene, camera));

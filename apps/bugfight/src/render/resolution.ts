@@ -45,3 +45,14 @@ export function nextResolution(resolution: Resolution, frameMs: number): Resolut
   }
   return { factor: resolution.factor, slowFrames, fastFrames };
 }
+
+/**
+ * The samples of the smoothing of the edges (MSAA) for a screen with this pixel ratio. On a sharp screen (a pixel
+ * ratio of 2 or more), the pixels are so small that steps at the edges are hard to see, and the smoothing cost the
+ * most time of a frame: in full screen on a laptop with a sharp screen (3024 x 1700 pixels), the game ran at 73 frames
+ * per second with 4 samples and at 155 without them (measured on 2026-12-09). Thus a sharp screen gets none, and the
+ * other screens get 4.
+ */
+export function edgeSamples(pixelRatio: number): number {
+  return pixelRatio >= 2 ? 0 : 4;
+}

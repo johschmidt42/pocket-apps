@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { createResolution, nextResolution, RESOLUTION, type Resolution } from "./resolution.ts";
+import {
+  createResolution,
+  edgeSamples,
+  nextResolution,
+  RESOLUTION,
+  type Resolution,
+} from "./resolution.ts";
 
 /** The resolution after `count` frames of `frameMs` milliseconds each. */
 function frames(start: Resolution, count: number, frameMs: number): Resolution {
@@ -46,5 +52,14 @@ describe("the resolution of the picture", () => {
   it("keeps the resolution between slow and fast", () => {
     const one = frames(createResolution(), RESOLUTION.slowFrames, 200);
     expect(frames(one, 1000, 35).factor).toBe(one.factor);
+  });
+});
+
+describe("the smoothing of the edges", () => {
+  it("smooths the edges only on a screen that is not sharp: there, the steps show", () => {
+    expect(edgeSamples(1)).toBe(4);
+    expect(edgeSamples(1.5)).toBe(4);
+    expect(edgeSamples(2)).toBe(0);
+    expect(edgeSamples(3)).toBe(0);
   });
 });
