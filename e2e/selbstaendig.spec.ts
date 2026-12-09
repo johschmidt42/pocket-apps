@@ -161,8 +161,7 @@ test.describe("selbstaendig in Chrome and Edge", () => {
     const tax = page.getByRole("group", { name: "Steuer", exact: true });
     await expect(tax.getByText("DE123456789")).toBeVisible();
     await expect(tax.getByText("seit 23.01.2024")).toBeVisible();
-    // The documents of a fact are in its details.
-    await tax.getByRole("button", { name: "Umsatzsteuer-ID: Dokumente" }).click();
+    // A fact without documents has the button for its first document in the row.
     await tax.getByRole("button", { name: "Dokument zu Umsatzsteuer-ID hinzufügen" }).click();
     const documentDialog = page.getByRole("dialog", { name: "Neues Dokument" });
     await documentDialog.getByLabel("Name").fill("Bescheid");
@@ -412,6 +411,67 @@ test.describe("selbstaendig in Chrome and Edge", () => {
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
       "DE02120300000000202051",
     );
+    expect(pageErrors).toEqual([]);
+  });
+
+  test("opens the dialog of a row with a click anywhere on it, while the user changes the group", async ({
+    page,
+    context,
+    pageErrors,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    const letter = { id: "d1", title: "Bescheid", link: "https://1drv.ms/b/c/neu", note: "" };
+    await openWithFolder(
+      page,
+      businessFile([
+        {
+          id: "g1",
+          title: "Steuer",
+          validFrom: null,
+          earlier: [],
+          facts: [
+            fact("t1", "Steuernummer", "257/123/45678", {
+              documents: [letter],
+              earlier: [
+                { id: "e1", value: "257/999/11111", validFrom: null, note: "", documents: [] },
+              ],
+            }),
+          ],
+        },
+      ]),
+    );
+    const card = page.getByRole("group", { name: "Steuer", exact: true });
+    await openGroup(page, "Steuer");
+    await card.getByRole("button", { name: "Steuernummer: 1 Dokument" }).click();
+    await card.getByRole("button", { name: "Steuernummer: 1 früherer Wert" }).click();
+    // The pencil covers the row. A click goes to the element that is on top of the place.
+    const clickOn = (text: string) => card.getByText(text, { exact: true }).click({ force: true });
+    const close = async () => {
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+    };
+
+    // While the user only reads, a click on the row opens nothing.
+    await clickOn("Steuernummer");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+
+    await editGroup(page, "Steuer");
+    await clickOn("Steuernummer");
+    await expect(page.getByRole("dialog", { name: "Angabe bearbeiten" })).toBeVisible();
+    await close();
+    await clickOn("OneDrive");
+    await expect(page.getByRole("dialog", { name: "Dokument bearbeiten" })).toBeVisible();
+    await close();
+    await clickOn("257/999/11111");
+    await expect(page.getByRole("dialog", { name: "Früheren Wert bearbeiten" })).toBeVisible();
+    await close();
+
+    // The other controls of the row keep their own task.
+    await card.getByRole("button", { name: "Steuernummer kopieren" }).click();
+    await expect(card.getByRole("button", { name: "Steuernummer kopiert" })).toBeVisible();
+    await card.getByRole("button", { name: "Steuernummer: 1 früherer Wert" }).click();
+    await expect(card.getByText("257/999/11111", { exact: true })).toBeHidden();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
     expect(pageErrors).toEqual([]);
   });
 
@@ -782,6 +842,105 @@ test.describe("selbstaendig: the applications", () => {
   });
 });
 
+test.describe("selbstaendig: a document from OneDrive", () => {
+  test("picks a file in OneDrive after the login in a window of its own", async ({
+    page,
+    context,
+    pageErrors,
+  }) => {
+    // The tests have no internet. These fakes stand for the Microsoft login and for OneDrive.
+    const cors = { "access-control-allow-origin": "*" };
+    const tokenForms: Record<string, string>[] = [];
+    const graphItem = (id: string, name: string, kind: "folder" | "file") => ({
+      id,
+      name,
+      webUrl: `https://onedrive.live.com?cid=E2E&id=${id}`,
+      [kind]: {},
+      parentReference: { path: "/drive/root:" },
+    });
+    await context.route(
+      "https://login.microsoftonline.com/common/oauth2/v2.0/authorize?**",
+      (route) => {
+        const url = new URL(route.request().url());
+        const back = new URL(url.searchParams.get("redirect_uri") ?? "");
+        back.searchParams.set("code", "e2e-code");
+        back.searchParams.set("state", url.searchParams.get("state") ?? "");
+        return route.fulfill({ status: 302, headers: { location: back.href } });
+      },
+    );
+    await context.route("https://login.microsoftonline.com/common/oauth2/v2.0/token", (route) => {
+      tokenForms.push(Object.fromEntries(new URLSearchParams(route.request().postData() ?? "")));
+      return route.fulfill({
+        headers: cors,
+        json: { access_token: "e2e-access", refresh_token: "e2e-refresh", expires_in: 3600 },
+      });
+    });
+    await context.route("https://graph.microsoft.com/v1.0/me/drive/**", (route) => {
+      const url = decodeURIComponent(route.request().url());
+      const value = url.includes("/root/children")
+        ? [graphItem("E2E!s1", "Dokumente", "folder")]
+        : url.includes("/items/E2E!s1/children")
+          ? [graphItem("E2E!s2", "Rahmenvertrag 2026.pdf", "file")]
+          : [];
+      return route.fulfill({ headers: cors, json: { value } });
+    });
+    const client: Client = {
+      id: "c1",
+      title: "Muster GmbH",
+      validFrom: null,
+      earlier: [],
+      facts: [],
+      contacts: [],
+      documents: [],
+    };
+    await openWithFolder(page, businessFile([], [client]));
+
+    await page.getByRole("tab", { name: "Kunden" }).click();
+    await openGroup(page, "Muster GmbH");
+    await page.getByRole("button", { name: "Kunden Muster GmbH bearbeiten" }).click();
+    await page.getByRole("button", { name: "Dokument zu Muster GmbH hinzufügen" }).click();
+    const dialog = page.getByRole("dialog", { name: "Neues Dokument" });
+    await dialog.getByRole("button", { name: "Aus OneDrive wählen" }).click();
+
+    // The login runs in a window of its own: the start page gets the tokens and closes it.
+    const picker = page.getByRole("dialog", { name: "Aus OneDrive wählen" });
+    const loginWindow = page.waitForEvent("popup");
+    await picker.getByRole("button", { name: "Bei OneDrive anmelden" }).click();
+    const popup = await loginWindow;
+    if (!popup.isClosed()) await popup.waitForEvent("close");
+    expect(tokenForms).toEqual([
+      expect.objectContaining({
+        grant_type: "authorization_code",
+        code: "e2e-code",
+        redirect_uri: releaseUrl(""),
+      }),
+    ]);
+    // The user is back in the window of the app.
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+
+    await picker.getByRole("button", { name: "Ordner: Dokumente" }).click();
+    await picker.getByRole("button", { name: "Datei: Rahmenvertrag 2026.pdf" }).click();
+    await expect(picker).toBeHidden();
+    await expect(dialog.getByLabel("Name")).toHaveValue("Rahmenvertrag 2026");
+    await expect(dialog.getByLabel("Link")).toHaveValue(
+      "https://onedrive.live.com?cid=E2E&id=E2E!s2",
+    );
+    await dialog.getByRole("button", { name: "Speichern" }).click();
+
+    const card = page.getByRole("group", { name: "Muster GmbH", exact: true });
+    await expect(card.getByRole("link", { name: "Rahmenvertrag 2026" })).toBeVisible();
+    await expect(card.getByText("OneDrive", { exact: true })).toBeVisible();
+    const saved = await savedFile(page);
+    expect(saved.data.clients[0]?.documents).toMatchObject([
+      { title: "Rahmenvertrag 2026", link: "https://onedrive.live.com?cid=E2E&id=E2E!s2" },
+    ]);
+    // The login for the files is not a storage: the data folder stays on this computer.
+    await expect(page.getByRole("button", { name: `${FOLDER_NAME} / ${FILE}` })).toBeVisible();
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+    expect(pageErrors).toEqual([]);
+  });
+});
+
 test.describe("selbstaendig on a phone", () => {
   test.use({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true });
 
@@ -831,12 +990,14 @@ test.describe("selbstaendig on a phone", () => {
       await expect(page.getByRole("tab", { name: tab })).toBeInViewport({ ratio: 1 });
     }
     await page.getByRole("button", { name: /^Auftritt im Netz/ }).tap();
-    await page.getByRole("button", { name: "Website: 1 Dokument, 1 früherer Wert" }).tap();
+    await page.getByRole("button", { name: "Website: 1 Dokument" }).tap();
+    await page.getByRole("button", { name: "Website: 1 früherer Wert" }).tap();
     expect(await overflow(page)).toBeLessThanOrEqual(0);
 
     await page.getByRole("button", { name: /^Gruppe Auftritt im Netz .* bearbeiten$/ }).tap();
     expect(await overflow(page)).toBeLessThanOrEqual(0);
-    await page.getByRole("button", { name: "IBAN bearbeiten" }).tap();
+    // A tap on the value opens the dialog: the whole row is the button of the pencil.
+    await page.getByText("DE02 1203 0000 0000 2020 51").tap({ force: true });
     const dialog = page.getByRole("dialog");
     await dialog.getByLabel("Notiz (optional)").fill("Geschäftskonto");
     await dialog.getByRole("button", { name: "Speichern" }).tap();

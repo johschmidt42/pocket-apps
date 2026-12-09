@@ -4,6 +4,7 @@
 import {
   createCloudSession,
   finishCloudLogin,
+  startRequestedLogin,
   type CloudDeps,
   type CloudProvider,
   type CloudSession,
@@ -18,6 +19,7 @@ import {
   type FileSnapshot,
   type FolderHost,
 } from "./folder.ts";
+import { ONEDRIVE_FILES } from "./onedrive-files-login.ts";
 import { createOneDriveFolder, ONEDRIVE } from "./onedrive-folder.ts";
 import { FOLDER_KEY, indexedDbStore, type KeyValueStore } from "./settings-store.ts";
 
@@ -130,7 +132,10 @@ export type CloudStorage = {
 /** All cloud storages, in the order of the choice. */
 export type CloudStorages = {
   storages: Record<CloudKind, CloudStorage>;
-  /** Ends a login when a provider sent the person back (see `finishCloudLogin`). */
+  /**
+   * Ends a login when a provider sent the person back (see `finishCloudLogin`). On the start page
+   * in a window of a login that is not a storage, it starts that login (see `startRequestedLogin`).
+   */
   finishLogin: () => Promise<void>;
 };
 
@@ -151,11 +156,12 @@ export function createCloudStorages(overrides: Partial<CloudDeps> = {}): CloudSt
   };
   return {
     storages: { onedrive: storage(PROVIDERS.onedrive), dropbox: storage(PROVIDERS.dropbox) },
-    finishLogin: () =>
-      finishCloudLogin(
-        entries.map((entry) => entry.provider),
-        overrides,
-      ),
+    finishLogin: async () => {
+      // The logins that are not a storage end on the start page too.
+      const providers = [...entries.map((entry) => entry.provider), ONEDRIVE_FILES];
+      await finishCloudLogin(providers, overrides);
+      await startRequestedLogin(providers, overrides);
+    },
   };
 }
 

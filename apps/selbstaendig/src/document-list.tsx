@@ -1,68 +1,65 @@
-import { Button } from "@pocket-apps/ui/components/button";
-import { Plus } from "lucide-react";
 import { useId, useState } from "react";
+import { AddDocumentButton } from "./add-document-button.tsx";
 import { DocumentDialog, type DocumentDialogState } from "./document-dialog.tsx";
 import { DocumentRow } from "./document-row.tsx";
-import { addDocument, changeDocument, documentsOf, removeDocument } from "./documents.ts";
-import { newId } from "./facts.ts";
+import { changeDocument, documentsOf, removeDocument } from "./documents.ts";
 import { useDataFile } from "./schema.ts";
 
-/** What the document dialog works on. The dialog gets the document from the data of the moment. */
-type DocumentTarget = { kind: "closed" } | { kind: "new" } | { kind: "edit"; documentId: string };
+/** The document that the dialog changes. The dialog gets it from the data of the moment. */
+type DocumentTarget = { kind: "closed" } | { kind: "edit"; documentId: string };
+
+/**
+ * When the list has the button to add a document. "editing": only while the user changes the
+ * item. "always": also while the user only reads, because a new document changes nothing that
+ * is there. "never": the user adds a document in another place, for example in the dialog of a
+ * step of an application.
+ */
+export type AddDocument = "editing" | "always" | "never";
 
 type DocumentListProps = {
   /** The ID of the owner: a client, a platform, a project, a fact or an earlier value of a fact. */
   ownerId: string;
   /** The name of that item, for the names of the buttons. */
   ownerTitle: string;
-  /** True while the user can change the documents. Then the list shows the buttons for it. */
+  /** True while the user can change the documents. Then each document has the button for it. */
   editing: boolean;
   /**
    * True for the documents of a fact or of an earlier value, inside the details of the fact: the
    * list has no heading and no line above it, and the button to add a document is below it.
    */
   inset?: boolean;
-  /**
-   * False for a list that has no button to add a document: the user adds a document of a step of
-   * an application in the dialog of the step. The buttons that change a document stay.
-   */
-  canAdd?: boolean;
+  add?: AddDocument;
 };
 
 /**
  * The links to the documents of one owner, and the dialog that changes them. It shows nothing for
- * an owner without documents while the user only reads, and nothing for an ID that no item has.
- * Use it only inside `DataFileProvider`.
+ * an owner without documents and without the button to add one, and nothing for an ID that no
+ * item has. Use it only inside `DataFileProvider`.
  */
 export function DocumentList({
   ownerId,
   ownerTitle,
   editing,
   inset = false,
-  canAdd = true,
+  add = "editing",
 }: DocumentListProps) {
   const { data, update } = useDataFile();
   const [target, setTarget] = useState<DocumentTarget>({ kind: "closed" });
   const headingId = useId();
 
   const documents = documentsOf(data, ownerId);
-  if (documents === null || (documents.length === 0 && !(editing && canAdd))) return null;
+  const canAdd = add === "always" || (add === "editing" && editing);
+  if (documents === null || (documents.length === 0 && !canAdd)) return null;
 
   const edited =
     target.kind === "edit" ? documents.find((item) => item.id === target.documentId) : undefined;
   // A document that is gone (for example after a load of another version) closes the dialog.
-  const dialog: DocumentDialogState =
-    target.kind === "edit"
-      ? edited
-        ? { kind: "edit", item: edited }
-        : { kind: "closed" }
-      : target;
+  const dialog: DocumentDialogState = edited ? { kind: "edit", item: edited } : { kind: "closed" };
 
   function closeDialog() {
     setTarget({ kind: "closed" });
   }
 
-  const addName = `Dokument zu ${ownerTitle} hinzufügen`;
   const rows = documents.map((item) => (
     <DocumentRow
       key={item.id}
@@ -77,12 +74,9 @@ export function DocumentList({
     <DocumentDialog
       state={dialog}
       onSave={(input) => {
-        if (target.kind === "edit") {
-          const { documentId } = target;
-          update((business) => changeDocument(business, documentId, input));
-        } else {
-          update((business) => addDocument(business, ownerId, newId(), input));
-        }
+        if (!edited) return;
+        const { id } = edited;
+        update((business) => changeDocument(business, id, input));
         closeDialog();
       }}
       onRemove={() => {
@@ -104,19 +98,13 @@ export function DocumentList({
             {rows}
           </ul>
         )}
-        {editing && canAdd && (
-          <Button
+        {canAdd && (
+          <AddDocumentButton
+            ownerId={ownerId}
+            ownerTitle={ownerTitle}
             size="xs"
-            variant="outline"
             className="self-start pointer-coarse:h-8"
-            aria-label={addName}
-            onClick={() => {
-              setTarget({ kind: "new" });
-            }}
-          >
-            <Plus data-icon="inline-start" />
-            Dokument
-          </Button>
+          />
         )}
         {documentDialog}
       </div>
@@ -129,19 +117,7 @@ export function DocumentList({
         <h4 id={headingId} className="text-sm font-semibold">
           Dokumente
         </h4>
-        {editing && (
-          <Button
-            size="sm"
-            variant="outline"
-            aria-label={addName}
-            onClick={() => {
-              setTarget({ kind: "new" });
-            }}
-          >
-            <Plus data-icon="inline-start" />
-            Dokument
-          </Button>
-        )}
+        {canAdd && <AddDocumentButton ownerId={ownerId} ownerTitle={ownerTitle} size="sm" />}
       </div>
       {documents.length === 0 ? (
         <p className="text-muted-foreground">

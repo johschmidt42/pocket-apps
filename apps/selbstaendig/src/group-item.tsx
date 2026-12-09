@@ -6,8 +6,9 @@ import {
 import { Badge } from "@pocket-apps/ui/components/badge";
 import { Button } from "@pocket-apps/ui/components/button";
 import { cn } from "@pocket-apps/ui/lib/utils";
-import { Check, Pencil, Plus, SquareArrowOutUpRight, TextCursorInput, Trash2 } from "lucide-react";
+import { Plus, TextCursorInput, Trash2 } from "lucide-react";
 import { useId, type ReactNode } from "react";
+import { CardActions } from "./card-actions.tsx";
 import { FactRow } from "./fact-row.tsx";
 import { factCountText, hasValue } from "./facts.ts";
 import { GROUP_ICON_CLASSES, GROUP_ICONS, type GroupIconName } from "./group-icon.ts";
@@ -38,7 +39,7 @@ type GroupItemProps = {
 /**
  * One group as a card in the accordion. Closed: the icon, the title, the number of facts, and how
  * many facts have no value. It shows no value: a value can be private, for example the number of a
- * card. Open: the facts, to read and to copy. The buttons that change
+ * card. Open: "Bearbeiten" at the top, then the facts, to read and to copy. The buttons that change
  * the group and its facts show only after a click on "Bearbeiten". Use it only inside `Accordion`.
  */
 export function GroupItem({
@@ -103,6 +104,18 @@ export function GroupItem({
       {/* `h-auto`: the content grows while the group is open (a new fact, the history of a fact).
           The fixed height of the component would cut it off. */}
       <AccordionContent className="flex h-auto flex-col gap-2 [&_p:not(:last-child)]:mb-0">
+        <CardActions
+          editing={editing}
+          editLabel={editLabel}
+          onEdit={() => {
+            onEditingChange(true);
+          }}
+          onDone={() => {
+            onEditingChange(false);
+          }}
+          pageLabel={`Seite von ${group.title} öffnen`}
+          onOpenPage={standalone ? null : onOpenPage}
+        />
         {group.facts.length === 0 ? (
           <p className="px-1 text-muted-foreground">
             Noch keine Angaben. Füge die erste mit „Bearbeiten“ und „Angabe“ hinzu.
@@ -122,7 +135,7 @@ export function GroupItem({
           </dl>
         )}
         {children}
-        {editing ? (
+        {editing && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
             <Button
               size="sm"
@@ -154,43 +167,7 @@ export function GroupItem({
               >
                 <Trash2 />
               </Button>
-              <Button
-                size="sm"
-                onClick={() => {
-                  onEditingChange(false);
-                }}
-              >
-                <Check data-icon="inline-start" />
-                Fertig
-              </Button>
             </div>
-          </div>
-        ) : (
-          <div className="flex flex-wrap items-center justify-end gap-1">
-            {onOpenPage && !standalone && (
-              <Button
-                size="sm"
-                variant="ghost"
-                className="text-muted-foreground"
-                aria-label={`Seite von ${group.title} öffnen`}
-                onClick={onOpenPage}
-              >
-                <SquareArrowOutUpRight data-icon="inline-start" />
-                Eigene Seite
-              </Button>
-            )}
-            <Button
-              size="sm"
-              variant="ghost"
-              className="-mr-2 text-muted-foreground"
-              aria-label={editLabel}
-              onClick={() => {
-                onEditingChange(true);
-              }}
-            >
-              <Pencil data-icon="inline-start" />
-              Bearbeiten
-            </Button>
           </div>
         )}
       </AccordionContent>

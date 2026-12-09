@@ -4,6 +4,7 @@ import {
   changeDocument,
   documentAddress,
   documentsOf,
+  documentTitleOf,
   removeDocument,
   sourceKind,
   sourceName,
@@ -218,6 +219,17 @@ describe("documentAddress", () => {
     expect(documentAddress("ftp://example.com/a.pdf")).toBeNull();
     expect(documentAddress("https://exa mple.com")).toBeNull();
     expect(documentAddress("Ordner/Vertrag.pdf")).toBeNull();
+  });
+});
+
+describe("documentTitleOf", () => {
+  it("takes the name of the file without its ending", () => {
+    expect(documentTitleOf("Vertrag 2026.pdf")).toBe("Vertrag 2026");
+    expect(documentTitleOf("archiv.tar.gz")).toBe("archiv.tar");
+    expect(documentTitleOf("Notizen")).toBe("Notizen");
+    expect(documentTitleOf(".gitignore")).toBe(".gitignore");
+    expect(documentTitleOf("Brief vom 05.12.2023")).toBe("Brief vom 05.12.2023");
+    expect(documentTitleOf("Scan.PDF")).toBe("Scan");
   });
 });
 

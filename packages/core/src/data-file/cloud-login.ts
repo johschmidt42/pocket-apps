@@ -3,9 +3,10 @@
 // The login always comes back to the start page of the site (`/pocket-apps/`). Then the app
 // registration of a provider needs only one address per web address, also for new apps. The start
 // page ends the login and goes back to the page of the app where the login started.
+// A provider can also give access without being a storage, for example to the names of the files
+// in OneDrive. Such a login runs in a window of its own: the page of the app stays as it is.
 import { z } from "zod";
 import { DataFileError } from "./errors.ts";
-import type { CloudKind } from "./folder.ts";
 import { FOLDER_KEY, indexedDbStore, type KeyValueStore } from "./settings-store.ts";
 
 /** What the cloud code needs from the browser. Tests give fakes. */
@@ -21,6 +22,10 @@ export type CloudDeps = {
   navigate: (url: string) => void;
   /** Changes the address without a new page, for example to remove the login code. */
   replaceAddress: (url: string) => void;
+  /** Opens a page in a new window. False: the browser blocked the window. */
+  openWindow: (url: string) => boolean;
+  /** Closes this window, if a page opened it. */
+  closeWindow: () => void;
   now: () => number;
 };
 
@@ -36,6 +41,10 @@ function browserDeps(): CloudDeps {
     replaceAddress: (url) => {
       window.history.replaceState(window.history.state, "", url);
     },
+    openWindow: (url) => window.open(url, "_blank", "popup,width=520,height=680") !== null,
+    closeWindow: () => {
+      window.close();
+    },
     now: () => Date.now(),
   };
 }
@@ -45,9 +54,15 @@ export function cloudDeps(overrides: Partial<CloudDeps> = {}): CloudDeps {
   return { ...browserDeps(), ...overrides };
 }
 
-/** A cloud storage with OAuth 2.0 and PKCE. */
+/** A cloud service with OAuth 2.0 and PKCE: a storage, or one more access to a service. */
 export type CloudProvider = {
-  kind: CloudKind;
+  /** The name of the login in the settings of the browser. The kind of a storage is its name. */
+  kind: string;
+  /**
+   * True: a login makes this provider the storage of the data folder. False: the login only gives
+   * access to the service, and the storage stays.
+   */
+  storage: boolean;
   /** The name of the storage in messages: "OneDrive". */
   name: string;
   /** The company of the login in messages: "Microsoft". */
@@ -65,6 +80,8 @@ export type CloudProvider = {
 };
 
 const LOGIN_KEY = "pocket-apps-cloud-login";
+/** The field of the address that asks the start page for a login in a window of its own. */
+const LOGIN_PARAM = "login";
 /** A login error on the start page, for the page of the app. */
 const LOGIN_ERROR_KEY = "pocket-apps-cloud-login-error";
 
@@ -183,6 +200,12 @@ export type CloudSession = {
    * `chooseAccount`: the provider shows the list of accounts, also if one account is logged in.
    */
   startLogin: (options: { chooseAccount: boolean }) => Promise<never>;
+  /**
+   * Opens the start page in a new window, and the start page starts the login there (see
+   * `startRequestedLogin`). The window closes after the login. This page stays as it is. Call it
+   * in a click handler. False: the browser blocked the window.
+   */
+  openLogin: () => boolean;
   /** Forgets the tokens, for example when the person picks another storage. */
   forget: () => Promise<void>;
   /** A German error of the storage, for example "OneDrive hat mit dem Fehler 503 geantwortet." */
@@ -277,16 +300,40 @@ export function createCloudSession(
       deps.navigate(url.href);
       return stayOnPage();
     },
+    openLogin: () => {
+      const url = new URL(startPageOf(deps.address()));
+      url.searchParams.set(LOGIN_PARAM, provider.kind);
+      return deps.openWindow(url.href);
+    },
     forget: () => deps.store.set(tokenKey(provider), null),
     failure,
   };
 }
 
 /**
- * Ends a login when a provider sent the person back to this page. Then this provider is the
- * picked storage. If the login started on another page, the promise does not end: the page goes
- * back there, also after a failed login. Then that page throws the error. Does nothing on a
- * normal visit. `overrides` is only for tests.
+ * Starts the login that another page asked for with `openLogin()`: the address of the start page
+ * has the kind of a provider that is not a storage. Then the promise does not end, because the
+ * page goes to the provider. Does nothing on a normal visit, and nothing on the page of an app:
+ * a link to an app must not start a login. `overrides` is only for tests.
+ */
+export async function startRequestedLogin(
+  providers: readonly CloudProvider[],
+  overrides: Partial<CloudDeps> = {},
+): Promise<void> {
+  const deps = cloudDeps(overrides);
+  const address = deps.address();
+  if (withoutQuery(address) !== startPageOf(address)) return;
+  const kind = new URL(address).searchParams.get(LOGIN_PARAM);
+  const provider = providers.find((item) => !item.storage && item.kind === kind);
+  if (provider) await createCloudSession(provider, overrides).startLogin({ chooseAccount: false });
+}
+
+/**
+ * Ends a login when a provider sent the person back to this page. Then a provider that is a
+ * storage is the picked storage. If the login started on another page, the promise does not end:
+ * the page goes back there, also after a failed login. Then that page throws the error. After the
+ * login of a provider that is not a storage, the window closes: the page that opened it goes on.
+ * Does nothing on a normal visit. `overrides` is only for tests.
  */
 export async function finishCloudLogin(
   providers: readonly CloudProvider[],
@@ -308,7 +355,11 @@ export async function finishCloudLogin(
   // The code works only once. It must not stay in the address or in the browser history.
   deps.replaceAddress(withoutQuery(address));
   const provider = providers.find((item) => item.kind === login?.provider) ?? null;
-  const elsewhere = login !== null && withoutQuery(login.returnTo) !== withoutQuery(address);
+  // A login without a storage never goes to another page: it runs in a window of its own.
+  const elsewhere =
+    login !== null &&
+    provider?.storage !== false &&
+    withoutQuery(login.returnTo) !== withoutQuery(address);
   try {
     await redeemCode(
       params,
@@ -319,6 +370,10 @@ export async function finishCloudLogin(
   } catch (error) {
     if (!elsewhere || !(error instanceof DataFileError)) throw error;
     deps.session.setItem(LOGIN_ERROR_KEY, error.message);
+  } finally {
+    // The window of a login without a storage closes, also after a failed login: the page that
+    // opened it looks for the login.
+    if (provider?.storage === false) deps.closeWindow();
   }
   if (elsewhere) {
     deps.navigate(login.returnTo);
@@ -354,10 +409,11 @@ export async function finishCloudLogin(
     if (!(await requestTokens(from, deps, fields, null))) {
       throw loginError(`Die Anmeldung bei ${name} hat nicht geklappt. Versuche es noch einmal.`);
     }
+    if (!from.storage) return;
     await deps.store.set(FOLDER_KEY, from.kind);
-    // Only the picked storage keeps a login.
+    // Only the picked storage keeps a login. A login that is not a storage stays.
     for (const other of providers) {
-      if (other !== from) await deps.store.set(tokenKey(other), null);
+      if (other !== from && other.storage) await deps.store.set(tokenKey(other), null);
     }
   }
 }

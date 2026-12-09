@@ -273,10 +273,17 @@ describe("FactListView", () => {
     expect(link).toHaveAttribute("href", "https://www.bzst.de/");
     expect(link).toHaveAttribute("target", "_blank");
     expect(documents.getByText("bzst.de · Seite 1")).toBeInTheDocument();
-    // A reader cannot change the documents.
-    expect(
-      screen.queryByRole("button", { name: "Dokument zu Umsatzsteuer-ID hinzufügen" }),
-    ).toBeNull();
+    // A reader cannot change a document, but can add one: a new document changes nothing.
+    expect(screen.queryByRole("button", { name: "Dokument Bescheid BZSt bearbeiten" })).toBeNull();
+    await user.click(
+      screen.getByRole("button", { name: "Dokument zu Umsatzsteuer-ID hinzufügen" }),
+    );
+    const dialog = within(screen.getByRole("dialog", { name: "Neues Dokument" }));
+    await user.type(dialog.getByLabelText("Name"), "Bestätigung");
+    await user.type(dialog.getByLabelText("Link"), "https://www.bzst.de/bestaetigung");
+    await user.click(dialog.getByRole("button", { name: "Speichern" }));
+    expect(documents.getByRole("link", { name: "Bestätigung" })).toBeInTheDocument();
+    expect(details).toHaveAccessibleName("Umsatzsteuer-ID: 2 Dokumente");
 
     await user.click(details);
     expect(group("Steuer").queryByRole("link", { name: "Bescheid BZSt" })).toBeNull();
@@ -334,11 +341,38 @@ describe("FactListView", () => {
     // A fact without documents and earlier values has no details.
     expect(group("Geschäftskonto").queryByRole("button", { name: /^IBAN: / })).toBeNull();
 
-    // While the user changes the group, each fact has details: there the user adds a document.
+    // While the user changes the group, a fact without details has the button for a document.
     await user.click(screen.getByRole("button", { name: "Gruppe Geschäftskonto bearbeiten" }));
     expect(
-      group("Geschäftskonto").getByRole("button", { name: "IBAN: Dokumente" }),
+      group("Geschäftskonto").getByRole("button", { name: "Dokument zu IBAN hinzufügen" }),
     ).toBeInTheDocument();
+    expect(group("Geschäftskonto").queryByRole("button", { name: /^IBAN: / })).toBeNull();
+  });
+
+  it("opens the documents and the earlier values of a fact each on its own", async () => {
+    const data = structuredClone(DATA);
+    const number = data.groups[0]?.facts.find((fact) => fact.label === "Steuernummer");
+    number?.documents.push({
+      id: "d-number",
+      title: "Neuer Bescheid",
+      link: "https://1drv.ms/b/neu",
+      note: "",
+    });
+    const { user } = await open(data, "closed");
+    await user.click(screen.getByRole("button", { name: /^Steuer \d/ }));
+    const documents = group("Steuer").getByRole("button", { name: "Steuernummer: 1 Dokument" });
+    const earlier = group("Steuer").getByRole("button", { name: "Steuernummer: 2 frühere Werte" });
+
+    await user.click(documents);
+    expect(group("Steuer").getByRole("link", { name: "Neuer Bescheid" })).toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Frühere Werte: Steuernummer" })).toBeNull();
+    expect(earlier).toHaveAttribute("aria-expanded", "false");
+
+    await user.click(earlier);
+    expect(screen.getByRole("list", { name: "Frühere Werte: Steuernummer" })).toBeInTheDocument();
+    await user.click(documents);
+    expect(group("Steuer").queryByRole("link", { name: "Neuer Bescheid" })).toBeNull();
+    expect(screen.getByRole("list", { name: "Frühere Werte: Steuernummer" })).toBeInTheDocument();
   });
 
   it("shows the earlier values with their time, note and documents in the details", async () => {
@@ -363,6 +397,22 @@ describe("FactListView", () => {
     expect(list.getByText("bis 01.01.2023")).toBeInTheDocument();
     expect(list.getByText("111/111/11111")).toBeInTheDocument();
     expect(list.queryByRole("list", { name: "Dokumente: Früherer Wert 111/111/11111" })).toBeNull();
+    // A reader adds a document to an earlier value, but cannot change the value or a document.
+    expect(list.queryByRole("button", { name: /bearbeiten$/ })).toBeNull();
+    await user.click(
+      list.getByRole("button", { name: "Dokument zu Früherer Wert 111/111/11111 hinzufügen" }),
+    );
+    const dialog = within(screen.getByRole("dialog", { name: "Neues Dokument" }));
+    await user.type(dialog.getByLabelText("Name"), "Erster Bescheid");
+    await user.type(dialog.getByLabelText("Link"), "https://1drv.ms/b/erster-bescheid");
+    await user.click(dialog.getByRole("button", { name: "Speichern" }));
+    expect(
+      within(list.getByRole("list", { name: "Dokumente: Früherer Wert 111/111/11111" })).getByRole(
+        "link",
+        { name: "Erster Bescheid" },
+      ),
+    ).toBeInTheDocument();
+    expect(toggle).toHaveAccessibleName("Steuernummer: 2 frühere Werte");
 
     await user.click(toggle);
     expect(screen.queryByRole("list", { name: "Frühere Werte: Steuernummer" })).toBeNull();
@@ -769,7 +819,6 @@ describe("FactListView", () => {
       ]);
     });
 
-    await user.click(group("Geschäftskonto").getByRole("button", { name: "Bank: Dokumente" }));
     await user.click(screen.getByRole("button", { name: "Dokument zu Bank hinzufügen" }));
     const documentDialog = within(screen.getByRole("dialog", { name: "Neues Dokument" }));
     await user.type(documentDialog.getByLabelText("Name"), "Kontovertrag");

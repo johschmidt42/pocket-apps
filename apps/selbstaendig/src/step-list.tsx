@@ -4,6 +4,7 @@ import { Pencil } from "lucide-react";
 import { STEP_LABELS, stepsNewestFirst } from "./applications.ts";
 import { DocumentList } from "./document-list.tsx";
 import { MetaLine } from "./meta-line.tsx";
+import { ABOVE_ROW_CLASS, ROW_BUTTON_CLASS } from "./row-button.ts";
 import type { Application } from "./schema.ts";
 import { formatDay } from "./values.ts";
 
@@ -49,7 +50,7 @@ export function StepList({ application, editing, onEditStep }: StepListProps) {
                 <Button
                   size="icon-xs"
                   variant="outline"
-                  className="pointer-coarse:size-8"
+                  className={cn("pointer-coarse:size-8", ROW_BUTTON_CLASS)}
                   aria-label={`Schritt ${name} bearbeiten`}
                   title="Schritt bearbeiten"
                   onClick={() => {
@@ -62,13 +63,15 @@ export function StepList({ application, editing, onEditStep }: StepListProps) {
             </div>
             <MetaLine time="" note={step.note} />
             {/* No button to add a document here: the dialog of the step adds it. */}
-            <DocumentList
-              ownerId={step.id}
-              ownerTitle={name}
-              editing={editing}
-              inset
-              canAdd={false}
-            />
+            <div className={ABOVE_ROW_CLASS}>
+              <DocumentList
+                ownerId={step.id}
+                ownerTitle={name}
+                editing={editing}
+                inset
+                add="never"
+              />
+            </div>
           </li>
         );
       })}

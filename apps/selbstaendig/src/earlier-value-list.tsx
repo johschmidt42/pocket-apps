@@ -1,4 +1,5 @@
 import { Button } from "@pocket-apps/ui/components/button";
+import { cn } from "@pocket-apps/ui/lib/utils";
 import { Pencil } from "lucide-react";
 import { useState } from "react";
 import { DocumentList } from "./document-list.tsx";
@@ -11,6 +12,7 @@ import {
   removeQuestion,
 } from "./facts.ts";
 import { MetaLine } from "./meta-line.tsx";
+import { ABOVE_ROW_CLASS, LINKS_ABOVE_ROW_CLASS, ROW_BUTTON_CLASS } from "./row-button.ts";
 import { useDataFile, type Fact } from "./schema.ts";
 import { dayLimits } from "./values.ts";
 
@@ -22,7 +24,7 @@ type EarlierValueListProps = {
 
 /**
  * The earlier values of a fact as a time line, the newest first. Each value shows its time, its
- * note and its documents. Use it only inside `DataFileProvider`.
+ * note, its documents and the button to add a document. Use it only inside `DataFileProvider`.
  */
 export function EarlierValueList({ fact, editing }: EarlierValueListProps) {
   const { update } = useDataFile();
@@ -46,14 +48,14 @@ export function EarlierValueList({ fact, editing }: EarlierValueListProps) {
           >
             {/* The button is in the line of the value: the documents below use the full width. */}
             <div className="flex items-start gap-2">
-              <span className="min-w-0 flex-1 font-medium">
+              <span className={cn("min-w-0 flex-1 font-medium", LINKS_ABOVE_ROW_CLASS)}>
                 <FactValue value={earlier.value} />
               </span>
               {editing && (
                 <Button
                   size="icon-xs"
                   variant="outline"
-                  className="pointer-coarse:size-8"
+                  className={cn("pointer-coarse:size-8", ROW_BUTTON_CLASS)}
                   aria-label={`Früheren Wert ${earlier.value} bearbeiten`}
                   title="Früheren Wert bearbeiten"
                   onClick={() => {
@@ -65,12 +67,16 @@ export function EarlierValueList({ fact, editing }: EarlierValueListProps) {
               )}
             </div>
             <MetaLine time={earlierRangeText(fact, index)} note={earlier.note} />
-            <DocumentList
-              ownerId={earlier.id}
-              ownerTitle={`Früherer Wert ${earlier.value}`}
-              editing={editing}
-              inset
-            />
+            <div className={ABOVE_ROW_CLASS}>
+              <DocumentList
+                ownerId={earlier.id}
+                ownerTitle={`Früherer Wert ${earlier.value}`}
+                editing={editing}
+                inset
+                // The old letter often comes later: the user adds it also while reading.
+                add="always"
+              />
+            </div>
           </li>
         ))}
       </ul>
