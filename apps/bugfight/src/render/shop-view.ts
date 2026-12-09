@@ -42,6 +42,13 @@ export type ShopView = {
   dispose: () => void;
 };
 
+/**
+ * How far the mechanic is turned from standing (0: her face to the camera) to lying (a quarter turn: her back to the
+ * camera). The user wanted a middle (2026-12-09): from the front, she did not fit the view from above, and fully from
+ * above, her face and her goggles did not show. A jumping spider rears up when it looks at a thing.
+ */
+const REAR = Math.PI / 4;
+
 /** The spider is this many times the size of her figure in the gallery, on the ground (on her deck she looks larger). */
 const SPIDER_SIZE = 1.3;
 /** She turns to Seven: in this time, about two thirds of the way. */
@@ -217,11 +224,11 @@ export function createShopView(): ShopView {
     // The shop, the mechanic and her signs are one group: a workshop with only a mark hides it.
     const group = new Group();
     group.name = "shop-stand";
-    // The figure is built as she stands, seen from the front (+y up, +z her face). The game is seen from above: a turn
-    // by a quarter around the x axis shows her back to the camera and her face to the bottom of the view. The holder
-    // turns her to Seven: the figure sets the turn of its own root in each frame.
+    // The figure is built as she stands, seen from the front (+y up, +z her face). The game is seen from above: she
+    // rears up to Seven, as a jumping spider does when it looks at a thing (`REAR`): the camera sees her back and her
+    // face. The holder turns her to Seven: the figure sets the turn of its own root in each frame.
     const lying = new Group();
-    lying.rotation.x = Math.PI / 2;
+    lying.rotation.x = REAR;
     lying.add(figure.object);
     const holder = new Group();
     holder.name = "mechanic";
