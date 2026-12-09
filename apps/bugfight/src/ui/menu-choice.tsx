@@ -153,10 +153,12 @@ export function MenuChoice<Choice extends string>({
                 role="presentation"
                 aria-hidden="true"
                 className={
+                  // A row of icons with narrow items (the settings of the round next to the fire power): the icon
+                  // gets smaller with its item, and never sticks out of it.
                   iconsOnly
                     ? smallNames
-                      ? "size-[2.4cqw]"
-                      : "size-[3cqw]"
+                      ? "size-[2.4cqw] max-w-full"
+                      : "size-[3cqw] max-w-full"
                     : iconsAbove
                       ? "size-[2.8cqw]"
                       : smallNames
