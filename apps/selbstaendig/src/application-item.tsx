@@ -6,9 +6,10 @@ import {
 import { Badge } from "@pocket-apps/ui/components/badge";
 import { Button } from "@pocket-apps/ui/components/button";
 import { cn } from "@pocket-apps/ui/lib/utils";
-import { Check, Pencil, Plus, Send, SquareArrowOutUpRight, Trash2 } from "lucide-react";
+import { Pencil, Plus, Send, Trash2 } from "lucide-react";
 import { useId } from "react";
 import { isClosed, latestStep, STEP_LABELS, summaryText } from "./applications.ts";
+import { CardActions } from "./card-actions.tsx";
 import { ContactList } from "./contact-list.tsx";
 import { DetailRow } from "./detail-row.tsx";
 import { EntryLink } from "./entry-link.tsx";
@@ -113,6 +114,24 @@ export function ApplicationItem({
       </AccordionTrigger>
       {/* `h-auto`: the content grows while the application is open (a new step, a document). */}
       <AccordionContent className="flex h-auto flex-col gap-3 [&_p:not(:last-child)]:mb-0">
+        <CardActions
+          editing={editing}
+          editLabel={`Bewerbung ${title} bearbeiten`}
+          onEdit={() => {
+            onEditingChange(true);
+          }}
+          onDone={() => {
+            onEditingChange(false);
+          }}
+          pageLabel={`Seite von ${title} öffnen`}
+          onOpenPage={
+            standalone
+              ? null
+              : () => {
+                  onOpenEntry(application.id);
+                }
+          }
+        />
         {hasDetails && (
           <dl className="flex flex-col">
             {application.company !== "" && (
@@ -155,7 +174,7 @@ export function ApplicationItem({
         {(application.contacts.length > 0 || editing) && (
           <ContactList ownerId={application.id} editing={editing} ofApplication />
         )}
-        {editing ? (
+        {editing && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
             <Button
               size="sm"
@@ -166,55 +185,15 @@ export function ApplicationItem({
               <Pencil data-icon="inline-start" />
               Angaben
             </Button>
-            <div className="flex items-center gap-1">
-              <Button
-                size="icon-sm"
-                variant="ghost"
-                className="text-muted-foreground"
-                aria-label={`Bewerbung ${title} löschen`}
-                title={`Bewerbung ${title} löschen`}
-                onClick={onRemove}
-              >
-                <Trash2 />
-              </Button>
-              <Button
-                size="sm"
-                onClick={() => {
-                  onEditingChange(false);
-                }}
-              >
-                <Check data-icon="inline-start" />
-                Fertig
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <div className="flex flex-wrap items-center justify-end gap-1">
-            {!standalone && (
-              <Button
-                size="sm"
-                variant="ghost"
-                className="text-muted-foreground"
-                aria-label={`Seite von ${title} öffnen`}
-                onClick={() => {
-                  onOpenEntry(application.id);
-                }}
-              >
-                <SquareArrowOutUpRight data-icon="inline-start" />
-                Eigene Seite
-              </Button>
-            )}
             <Button
-              size="sm"
+              size="icon-sm"
               variant="ghost"
-              className="-mr-2 text-muted-foreground"
-              aria-label={`Bewerbung ${title} bearbeiten`}
-              onClick={() => {
-                onEditingChange(true);
-              }}
+              className="text-muted-foreground"
+              aria-label={`Bewerbung ${title} löschen`}
+              title={`Bewerbung ${title} löschen`}
+              onClick={onRemove}
             >
-              <Pencil data-icon="inline-start" />
-              Bearbeiten
+              <Trash2 />
             </Button>
           </div>
         )}

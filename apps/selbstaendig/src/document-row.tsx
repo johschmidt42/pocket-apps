@@ -3,6 +3,7 @@ import { cn } from "@pocket-apps/ui/lib/utils";
 import { ArrowUpRight, Pencil } from "lucide-react";
 import { sourceName } from "./documents.ts";
 import { LINK_CLASS } from "./link-class.ts";
+import { ABOVE_ROW_CLASS, ROW_BUTTON_CLASS } from "./row-button.ts";
 import type { DocumentLink } from "./schema.ts";
 import { SourceIcon } from "./source-icon.tsx";
 
@@ -17,7 +18,7 @@ type DocumentRowProps = {
 export function DocumentRow({ item, editing, onEdit }: DocumentRowProps) {
   const details = [sourceName(item.link), item.note].filter((part) => part !== "");
   return (
-    <li className="-mx-2 flex items-start gap-3 rounded-xl px-2 py-2 hover:bg-muted/50">
+    <li className="relative -mx-2 flex items-start gap-3 rounded-xl px-2 py-2 hover:bg-muted/50">
       <span
         aria-hidden
         className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-muted"
@@ -32,6 +33,7 @@ export function DocumentRow({ item, editing, onEdit }: DocumentRowProps) {
           className={cn(
             "inline-flex min-h-6 items-center gap-1 self-start font-medium pointer-coarse:min-h-8",
             LINK_CLASS,
+            ABOVE_ROW_CLASS,
           )}
         >
           {item.title}
@@ -45,6 +47,7 @@ export function DocumentRow({ item, editing, onEdit }: DocumentRowProps) {
         <Button
           size="icon-sm"
           variant="outline"
+          className={ROW_BUTTON_CLASS}
           aria-label={`Dokument ${item.title} bearbeiten`}
           title={`Dokument ${item.title} bearbeiten`}
           onClick={onEdit}

@@ -13,6 +13,7 @@ const SCOPE = "Files.ReadWrite.AppFolder offline_access";
 /** The app registration "Pocket Apps" in the Entra tenant of the project owner. */
 export const ONEDRIVE: CloudProvider = {
   kind: "onedrive",
+  storage: true,
   name: "OneDrive",
   company: "Microsoft",
   clientId: "33746798-d776-4907-85da-27d3636bf316",

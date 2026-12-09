@@ -2,6 +2,7 @@ import { Input } from "@pocket-apps/ui/components/input";
 import { Field } from "@pocket-apps/ui/field";
 import { useId } from "react";
 import { sentDocumentErrorText, type SentDocumentError } from "./applications.ts";
+import { OneDrivePickButton } from "./onedrive-pick-button.tsx";
 
 type SentDocumentFieldsProps = {
   /** The start of the IDs of the two inputs. Each form on the page has its own. */
@@ -50,6 +51,7 @@ export function SentDocumentFields({
             : "Zum Beispiel dein Lebenslauf als PDF, so wie ihn der Empfänger bekommen hat. Die App speichert nur den Link. Ein weiteres Dokument fügst du später am Schritt hinzu: „Bearbeiten“, dann der Stift."}
         </p>
       </div>
+      <OneDrivePickButton title={title} onLinkChange={onLinkChange} onTitleChange={onTitleChange} />
       <Field id={`${idPrefix}-link`} label="Link zum Dokument" error={linkError}>
         <Input
           id={`${idPrefix}-link`}

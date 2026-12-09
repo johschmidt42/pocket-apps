@@ -12,6 +12,7 @@ import { Field } from "@pocket-apps/ui/field";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { documentAddress, type DocumentInput } from "./documents.ts";
+import { OneDrivePickButton } from "./onedrive-pick-button.tsx";
 import type { DocumentLink } from "./schema.ts";
 
 /** What the dialog does. */
@@ -82,6 +83,7 @@ function DocumentForm({ item, onSave, onRemove }: DocumentFormProps) {
           OneDrive oder Google Drive.
         </DialogDescription>
       </DialogHeader>
+      <OneDrivePickButton title={title} onLinkChange={setLink} onTitleChange={setTitle} />
       <Field id="document-title" label="Name" error={visibleError(errors.title)}>
         <Input
           id="document-title"
@@ -107,8 +109,9 @@ function DocumentForm({ item, onSave, onRemove }: DocumentFormProps) {
         />
       </Field>
       <p id="document-link-hint" className="-mt-2 text-xs text-muted-foreground">
-        Kopiere den Link dort mit „Teilen“ und „Link kopieren“. Prüfe dort, wer den Link öffnen
-        darf.
+        Ein Link aus „Aus OneDrive wählen“ öffnet die Datei nur mit deiner Anmeldung. Oder kopiere
+        den Link im Speicherdienst mit „Teilen“ und „Link kopieren“. Prüfe dann dort, wer den Link
+        öffnen darf.
       </p>
       <Field id="document-note" label="Notiz (optional)">
         <Input

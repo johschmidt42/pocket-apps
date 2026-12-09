@@ -4,10 +4,10 @@ import {
   AccordionTrigger,
 } from "@pocket-apps/ui/components/accordion";
 import { Badge } from "@pocket-apps/ui/components/badge";
-import { Button } from "@pocket-apps/ui/components/button";
 import { cn } from "@pocket-apps/ui/lib/utils";
-import { FolderKanban, Pencil, SquareArrowOutUpRight } from "lucide-react";
+import { FolderKanban } from "lucide-react";
 import { useId, type ReactNode } from "react";
+import { CardActions } from "./card-actions.tsx";
 import { DetailRow } from "./detail-row.tsx";
 import { EntryLink } from "./entry-link.tsx";
 import { durationText, periodText } from "./projects.ts";
@@ -92,6 +92,19 @@ export function ProjectItem({
       </AccordionTrigger>
       {/* `h-auto`: the content can grow while the project is open. */}
       <AccordionContent className="flex h-auto flex-col gap-2 [&_p:not(:last-child)]:mb-0">
+        <CardActions
+          editing={false}
+          editLabel={`Projekt ${project.title} bearbeiten`}
+          onEdit={onEdit}
+          pageLabel={`Seite von ${project.title} öffnen`}
+          onOpenPage={
+            standalone
+              ? null
+              : () => {
+                  onOpenEntry(project.id);
+                }
+          }
+        />
         {hasDetails ? (
           <dl className="flex flex-col">
             {clientId !== null && clientTitle !== null && (
@@ -129,32 +142,6 @@ export function ProjectItem({
           </p>
         )}
         {children}
-        <div className="flex flex-wrap items-center justify-end gap-1">
-          {!standalone && (
-            <Button
-              size="sm"
-              variant="ghost"
-              className="text-muted-foreground"
-              aria-label={`Seite von ${project.title} öffnen`}
-              onClick={() => {
-                onOpenEntry(project.id);
-              }}
-            >
-              <SquareArrowOutUpRight data-icon="inline-start" />
-              Eigene Seite
-            </Button>
-          )}
-          <Button
-            size="sm"
-            variant="ghost"
-            className="-mr-2 text-muted-foreground"
-            aria-label={`Projekt ${project.title} bearbeiten`}
-            onClick={onEdit}
-          >
-            <Pencil data-icon="inline-start" />
-            Bearbeiten
-          </Button>
-        </div>
       </AccordionContent>
     </AccordionItem>
   );

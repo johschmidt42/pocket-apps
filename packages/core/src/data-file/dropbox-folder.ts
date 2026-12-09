@@ -12,6 +12,7 @@ const CONTENT = "https://content.dropboxapi.com/2";
 /** The Dropbox app "Pocket Apps" with the access type "App folder". */
 export const DROPBOX: CloudProvider = {
   kind: "dropbox",
+  storage: true,
   name: "Dropbox",
   company: "Dropbox",
   clientId: "pv0wm263lwajq14",

@@ -92,6 +92,15 @@ export function documentAddress(text: string): string | null {
   return isLink(address) ? address : null;
 }
 
+/**
+ * The name of a document from the name of its file: without the ending. "Vertrag 2026.pdf" gives
+ * "Vertrag 2026". An ending starts with a letter and is short: the year of "Brief 05.12.2023"
+ * stays. A name that is only an ending (".gitignore") stays too.
+ */
+export function documentTitleOf(fileName: string): string {
+  return fileName.replace(/(?<=.)\.[a-z][a-z0-9]{0,4}$/i, "");
+}
+
 /** A place for documents that the app knows, or "other" for each other web address. */
 export type SourceKind = "onedrive" | "google-drive" | "dropbox" | "other";
 

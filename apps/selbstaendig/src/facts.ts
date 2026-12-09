@@ -52,8 +52,8 @@ export function earlierCountText(count: number): string {
 }
 
 /**
- * What the details of a fact hold, as German text for the name of the button that shows them:
- * "2 Dokumente, 1 früherer Wert". Without documents and earlier values: "Dokumente".
+ * The documents and the earlier values of a fact as German text, for the question before a
+ * removal: "2 Dokumente, 1 früherer Wert". Without documents and earlier values: "Dokumente".
  */
 export function detailsText(documentCount: number, earlierCount: number): string {
   const parts = [];

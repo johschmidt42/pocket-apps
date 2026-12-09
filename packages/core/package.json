@@ -18,6 +18,8 @@
     "./new-id": "./src/new-id.ts",
     "./numbers": "./src/numbers.ts",
     "./one-of": "./src/one-of.ts",
+    "./onedrive-files": "./src/onedrive-files/index.ts",
+    "./onedrive-files/testing": "./src/onedrive-files/testing.ts",
     "./sub-page": "./src/sub-page.ts",
     "./testing": "./src/testing.ts",
     "./use-fullscreen": "./src/use-fullscreen.ts",
