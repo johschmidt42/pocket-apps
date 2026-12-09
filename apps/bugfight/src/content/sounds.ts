@@ -75,6 +75,18 @@ export const SOUND_NAMES = [
   "deathWasp",
   "deathMosquito",
   "deathFirefly",
+  "trickFlip",
+  "trickTwist",
+  "deathCarpenter",
+  "deathFireant",
+  "deathLeafcutter",
+  "deathWoodant",
+  "deathArmyant",
+  "deathKamikaze",
+  "deathTrapjaw",
+  "deathGuard",
+  "deathSoldier",
+  "deathBearer",
   "caterpillarBurst",
   "eggsacBurst",
   "nestDeath",
@@ -773,6 +785,20 @@ export const SOUNDS = {
   deathWasp: oneTake("deathWasp-1", 0.33, 0.9), // -34
   deathMosquito: oneTake("deathMosquito-3", 0.28, 0.7), // -36
   deathFirefly: oneTake("deathFirefly-1", 0.27, 0.8), // -35
+  // Each kind of ant but the flying ant dies with its own sound (the user's wish, 2026-12-09); the flying ant keeps
+  // "enemyDied". The tricks of Seven before he lands at a workshop. All takes are candidates.
+  trickFlip: takes("trickFlip", [0.32, 0.34, 0.33], 0.5), // -33
+  trickTwist: takes("trickTwist", [0.33, 0.38, 0.33], 0.5), // -33
+  deathCarpenter: takes("deathCarpenter", [0.42, 0.37, 0.36], 0.4), // -34
+  deathFireant: takes("deathFireant", [0.37, 0.43, 0.36], 0.4), // -34
+  deathLeafcutter: takes("deathLeafcutter", [0.43, 0.39, 0.37], 0.4), // -34
+  deathWoodant: takes("deathWoodant", [0.34, 0.35, 0.35], 0.4), // -34
+  deathArmyant: takes("deathArmyant", [0.49, 0.4, 0.35], 0.4), // -34
+  deathKamikaze: takes("deathKamikaze", [0.46, 0.67, 0.95], 0.4), // -34
+  deathTrapjaw: takes("deathTrapjaw", [0.48, 0.86, 0.51], 0.4), // -34
+  deathGuard: takes("deathGuard", [0.85, 1.1, 0.72], 0.5), // -33
+  deathSoldier: takes("deathSoldier", [0.53, 0.47, 0.42], 0.5), // -32
+  deathBearer: takes("deathBearer", [0.45, 0.48, 0.47], 0.6), // -32
   eggsacBurst: oneTake("eggsacBurst-1", 0.59, 0.9), // -34
   nestDeath: oneTake("nestDeath-2", 0.48, 1.3), // -30
   // The first click did not please the player: four new candidates of two prompts.

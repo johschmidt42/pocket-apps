@@ -34,6 +34,31 @@ describe("the sound of an event", () => {
     expect(death("raindrop")).toBe("raindropSplash");
   });
 
+  it("gives each kind of ant its own death, but the flying ant keeps the death of the simplest ant", () => {
+    const ants: EnemyKindName[] = [
+      "carpenter",
+      "fireant",
+      "leafcutter",
+      "woodant",
+      "armyant",
+      "kamikaze",
+      "trapjaw",
+      "guard",
+      "soldier",
+      "bearer",
+    ];
+    const deaths = ants.map(death);
+    expect(new Set(deaths).size).toBe(ants.length);
+    expect(deaths).not.toContain("enemyDied");
+    expect(death("guard")).toBe("deathGuard");
+    expect(death("ant")).toBe("enemyDied");
+  });
+
+  it("gives each trick of Seven its own whoosh", () => {
+    expect(soundFor({ type: "seven-trick", trick: "flip" })).toBe("trickFlip");
+    expect(soundFor({ type: "seven-trick", trick: "twist" })).toBe("trickTwist");
+  });
+
   it("gives the sparks on the carriers of the queen their hit, and the other events their sound", () => {
     expect(soundFor({ type: "armor-hit", kind: "bearer", x: 0, y: 0 })).toBe("guardHit");
     expect(soundFor({ type: "armor-hit", kind: "earwig", x: 0, y: 0 })).toBe("armorHit");

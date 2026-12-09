@@ -1,3 +1,4 @@
+import type { Trick } from "../content/campaign.ts";
 import type { DropKind } from "../content/drops.ts";
 import type { EnemyKindName } from "../content/enemies.ts";
 import type { SoundName } from "../content/sounds.ts";
@@ -73,8 +74,8 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   // The scene of the workshop: a light "pling" when Seven sees the mechanic, a soft tap when he lands.
   "seven-surprised": "flowerGlow",
   "seven-landed": "leafHit",
-  // His trick before he lands: the whoosh of a swing.
-  "seven-trick": "spiderSwing",
+  // His trick before he lands: each trick has its own whoosh (see `TRICK_SOUNDS`).
+  "seven-trick": "trickFlip",
 };
 
 /** The sound of each drop when Seven catches it. */
@@ -156,9 +157,31 @@ function hitOf(kind: EnemyKindName): SoundName {
   return body === undefined ? "hit" : HITS[body];
 }
 
+/**
+ * The death of each kind of ant (the user's wish, 2026-12-09: each ant dies with its own sound). The flying ant, the
+ * simplest ant, keeps "enemyDied". The guard ant has a shell, but its death is its own too.
+ */
+const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
+  carpenter: "deathCarpenter",
+  fireant: "deathFireant",
+  leafcutter: "deathLeafcutter",
+  woodant: "deathWoodant",
+  armyant: "deathArmyant",
+  kamikaze: "deathKamikaze",
+  trapjaw: "deathTrapjaw",
+  guard: "deathGuard",
+  soldier: "deathSoldier",
+  bearer: "deathBearer",
+};
+
+/** The whoosh of each trick of Seven before he lands at a workshop. */
+const TRICK_SOUNDS: Record<Trick, SoundName> = { flip: "trickFlip", twist: "trickTwist" };
+
 /** The sound of the death of an enemy of this kind: a boss has its build-up to the big blast (see `bossBlast`). */
 function deathOf(kind: EnemyKindName): SoundName {
   if (isBossKind(kind)) return "bossDying";
+  const ant = ANT_DEATHS[kind];
+  if (ant !== undefined) return ant;
   const body = BODIES[kind];
   return body === undefined ? "enemyDied" : DEATHS[body];
 }
@@ -174,6 +197,7 @@ export function soundFor(event: SimEvent): SoundName {
   if (event.type === "enemy-hit") return hitOf(event.kind);
   if (event.type === "armor-hit") return event.kind === "bearer" ? "guardHit" : "armorHit";
   if (event.type === "enemy-died") return deathOf(event.kind);
+  if (event.type === "seven-trick") return TRICK_SOUNDS[event.trick];
   if (event.type === "drop-caught") return DROP_SOUNDS[event.kind];
   if (event.type === "clod-impact") return IMPACTS[event.size];
   return EVENT_SOUNDS[event.type];

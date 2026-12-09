@@ -523,6 +523,29 @@ and the alarm in `DESIGN.md`). All takes are candidates in the sound lab; candid
 | ------------- | ------- | ----- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `courtDrum-*` | 0.9     | boss  | all, A to C | A crowd of hundreds of ants drums their heads on a hollow floor of packed earth in alarm: one heavy, muffled double thump like a heartbeat, deep and ominous, under the earth |
 
+## Prompts of the deaths of the ants and the tricks of Seven (2026-12-09)
+
+The user's wish: each kind of ant dies with its own sound; the flying ant, the simplest ant, keeps `death-1-1`. Seven
+flies a trick before he lands at a workshop of the ant nest: a somersault (`trickFlip`) or a twisting somersault
+(`trickTwist`). All takes are candidates in the sound lab; candidate A plays until the user chooses. The set cost about
+330 credits. A first run of the same set was lost: ffmpeg was not in the path, and `make-sounds.sh` deletes its raw
+files at its end. Now the script stops before the first request when ffmpeg, ffprobe or bc is missing.
+
+| Files               | Seconds | Style | Game        | Prompt                                                                                                                                                    |
+| ------------------- | ------- | ----- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `trickFlip-*`       | 0.9     | play  | all, A to C | A small ladybug does a quick somersault in the air: a playful airy whoosh that swirls once around, with a tiny happy flutter of wings at the end          |
+| `trickTwist-*`      | 1.1     | play  | all, A to C | A small ladybug spins in a twisting corkscrew somersault in the air: a playful rising spiral whoosh that whirls around twice, then a bright happy flutter |
+| `deathCarpenter-*`  | 0.6     | play  | all, A to C | A big black carpenter ant is squashed: a dry woody crunch like a snapping twig, with a short squeak                                                       |
+| `deathFireant-*`    | 0.6     | play  | all, A to C | A tiny red fire ant pops: a short sizzling pop like a hot ember that goes out, with a tiny squeak                                                         |
+| `deathLeafcutter-*` | 0.6     | play  | all, A to C | A leafcutter ant pops and drops its leaf: a soft crunchy pop with a papery rustle of a leaf                                                               |
+| `deathWoodant-*`    | 0.6     | play  | all, A to C | A wood ant pops with a sour fizz: a short crunchy pop with a little hiss of acid spray                                                                    |
+| `deathArmyant-*`    | 0.6     | play  | all, A to C | A hard armored army ant cracks: a sharp crunchy snap with a quick clicking of mandibles                                                                   |
+| `deathKamikaze-*`   | 0.6     | play  | all, A to C | A swollen ant bursts: a wet sticky gooey splat pop, like a bubble of glue that bursts                                                                     |
+| `deathTrapjaw-*`    | 0.6     | play  | all, A to C | An ant with long jaws dies: its jaws snap shut a last time with a springy twang, then a crunchy pop                                                       |
+| `deathGuard-*`      | 0.6     | play  | all, A to C | An armored ant with a hard round head cracks open like a nut: a hard woody crack with a hollow knock                                                      |
+| `deathSoldier-*`    | 0.7     | boss  | all, A to C | A big soldier ant falls: a heavy crunchy thud of armor with a short deep grunt                                                                            |
+| `deathBearer-*`     | 0.8     | boss  | all, A to C | A big armored carrier ant collapses: a heavy hollow crunch of its armor and a low thud on the earth                                                       |
+
 ## Prompts of the cave-in (2026-12-07)
 
 The hazard level "Cave-in" of chapter 1 (see "The cave-in" in `CAMPAIGN.md`), and the snap of the trap-jaw ant. All

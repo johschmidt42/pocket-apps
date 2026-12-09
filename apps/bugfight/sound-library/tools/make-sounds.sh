@@ -5,6 +5,10 @@
 # Makes the takes that are not in the library yet, normalizes them into the library and copies them to src/sounds/.
 # The plan allows two requests at the same time: more give the error 429 "concurrent_limit_exceeded".
 set -u
+# Without ffmpeg, the takes cost credits and are lost: the raw folder goes at the end. Stop before the first request.
+for tool in ffmpeg ffprobe bc; do
+  command -v $tool > /dev/null || { echo "$tool is missing: add its folder (for example /opt/homebrew/bin) to PATH"; exit 1; }
+done
 TOOLS=${0:A:h}
 LIBRARY=${TOOLS:h}
 APP=${LIBRARY:h}
