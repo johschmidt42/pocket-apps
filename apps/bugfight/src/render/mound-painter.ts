@@ -1,0 +1,375 @@
+import { SPOTS } from "../sim/lesson.ts";
+import { cosmeticRandom } from "./cosmetic-random.ts";
+import { paintCrumbs } from "./hall-painter.ts";
+import { fill, glow, stroke, traceLine, traceOval } from "./paint-canvas.ts";
+import { away, between, hsl, toneColor, type Point, type Tone } from "./paint-shapes.ts";
+import { liftScale } from "./tree-perspective.ts";
+
+/**
+ * The pictures of the workshop of the ant nest (see "The workshops of the ant nest" in CAMPAIGN.md): a sister of the
+ * mechanic has her workshop on the flat top of a high mound of earth in the tunnels. The mound is a 3D shape with the
+ * perspective of the tall tree (`mound-view.ts`): its top is near the camera, as the deck of the tree, and the
+ * workshop looks as large as Seven, while the small ants walk on the floor far under it (the user, 2026-12-09).
+ *
+ * The places are in field units around the sister (`MOUND` and the others, y up), on the top of the mound. The light
+ * comes from the top left, as in all of the nest.
+ */
+
+/**
+ * The mound: the height of its top (the height of the deck of the tree: Seven lands there), the middle of its top
+ * from the sister, the radius of its top, and the radius of its foot on the floor.
+ */
+export const MOUND = { lift: 260, top: { x: 20, y: -10 }, radius: 185, foot: 265 };
+
+/** The perspective makes the top of the mound this many times larger than the floor. */
+export const MOUND_SCALE = liftScale(MOUND.lift);
+
+/** The bottle cap where Seven lands: at his place (`SPOTS.mound` in the view), on the top. */
+export const CAP = {
+  x: SPOTS.mound.x / MOUND_SCALE,
+  y: SPOTS.mound.y / MOUND_SCALE,
+  radius: 44,
+};
+
+/** The entrance of her workshop into the mound, behind her: a dark hole with a warm light in it. */
+const DOOR = { x: 72, y: 22, wide: 36, high: 30 };
+
+/** The lantern: a glass bead with a glowworm in it. The view adds its flickering light there. */
+export const LANTERN = { x: -42, y: 82, radius: 12 };
+
+const SIGN = { x: 58, y: 108 };
+const THIMBLE = { x: 96, y: -92 };
+const PINS = [
+  { from: { x: -128, y: 52 }, to: { x: -62, y: 24 }, head: hsl(352, 70, 52) },
+  { from: { x: -120, y: 72 }, to: { x: -52, y: 66 }, head: hsl(48, 80, 56) },
+];
+
+const FULL = 2 * Math.PI;
+
+/** The earth of the mound: a little lighter and warmer than the floor of the tunnels. */
+const EARTH: Tone = { hue: 27, saturation: 25, lightness: 20 };
+
+/**
+ * How far the edge of the mound is from its middle in the direction `angle`, as a part of its radius: not a perfect
+ * circle (the user's wish for the hill of the queen). The shape and the picture of its top use the same edge.
+ */
+export function edgeOf(angle: number): number {
+  return 1 + 0.07 * Math.sin(3 * angle + 0.6) + 0.04 * Math.sin(5 * angle + 2.1);
+}
+
+/** The picture of the top reaches this far from its middle, in field units: a little more than its edge. */
+export const TOP_REACH = MOUND.radius * 1.15;
+
+/** A place on the top (y up, from the sister) in the picture of the top (y down, from its middle). */
+function onTop(point: Point): Point {
+  return { x: point.x - MOUND.top.x, y: -(point.y - MOUND.top.y) };
+}
+
+/**
+ * Paints the top of the mound: trodden earth, lit at its top left, with a darker edge, crumbs, the entrance of the
+ * workshop, the bottle cap, the lantern, the sign, pins and a thimble. `context` has its origin at the middle of the
+ * top, in field units, y down.
+ */
+export function paintTop(context: CanvasRenderingContext2D): void {
+  const random = cosmeticRandom(9157);
+  const edge = () => {
+    const corners = 72;
+    for (let index = 0; index <= corners; index++) {
+      const angle = (FULL * index) / corners;
+      // The picture has y down: the angle of the shape (y up) goes the other way.
+      const point = away({ x: 0, y: 0 }, -angle, MOUND.radius * edgeOf(angle));
+      if (index === 0) context.moveTo(point.x, point.y);
+      else context.lineTo(point.x, point.y);
+    }
+  };
+  fill(context, toneColor(EARTH, 4), () => {
+    traceOval(context, { x: 0, y: 0 }, TOP_REACH, TOP_REACH, 0, 0);
+  });
+  fill(
+    context,
+    glow(context, { x: -60, y: -60 }, 0, MOUND.radius * 1.6, [
+      toneColor(EARTH, 16),
+      toneColor(EARTH, 8),
+      toneColor(EARTH, 0),
+    ]),
+    edge,
+  );
+  // The edge of the top bends down into the slopes: a little darker.
+  context.filter = "blur(6px)";
+  stroke(context, toneColor(EARTH, -6, 0.6), 16, edge);
+  context.filter = "none";
+  paintCrumbs(context, random, { x: 0, y: 0 }, MOUND.radius * 0.95, 260, [0.8, 2.2]);
+  paintDoor(context);
+  paintCap(context, onTop(CAP));
+  for (const pin of PINS) paintPin(context, onTop(pin.from), onTop(pin.to), pin.head);
+  paintThimble(context, onTop(THIMBLE));
+  paintLantern(context, onTop(LANTERN));
+  paintSign(context, onTop(SIGN));
+}
+
+/** Paints the earth of the slopes, for the whole way around the mound (x) from its foot (bottom) to its top (top). */
+export function paintSlope(context: CanvasRenderingContext2D, width: number, height: number): void {
+  const random = cosmeticRandom(9158);
+  const slope = context.createLinearGradient(0, height, 0, 0);
+  slope.addColorStop(0, toneColor(EARTH, -6));
+  slope.addColorStop(1, toneColor(EARTH, 10));
+  context.fillStyle = slope;
+  context.fillRect(0, 0, width, height);
+  // Layers of earth: soft bands across the slope.
+  for (let band = 0; band < 7; band++) {
+    const y = between(random, 0.1, 0.9) * height;
+    context.filter = "blur(3px)";
+    stroke(context, toneColor(EARTH, between(random, -8, 8), 0.5), between(random, 3, 8), () => {
+      traceLine(
+        context,
+        Array.from({ length: 13 }, (_, step) => ({
+          x: (width * step) / 12,
+          y: y + 6 * Math.sin(step * 1.7 + band),
+        })),
+        0,
+      );
+    });
+  }
+  context.filter = "none";
+  // Pebbles and crumbs in the earth.
+  for (let index = 0; index < 240; index++) {
+    const at = { x: random() * width, y: random() * height };
+    const size = between(random, 1, 4);
+    fill(context, hsl(24, 30, 6, 0.5), () => {
+      traceOval(context, { x: at.x + size * 0.4, y: at.y + size * 0.5 }, size, size * 0.8, 0, 0);
+    });
+    fill(context, toneColor(EARTH, between(random, 6, 20)), () => {
+      traceOval(context, at, size, size * 0.8, 0, 0);
+    });
+  }
+}
+
+/**
+ * The shade of the mound on the floor, at its foot: soft, larger at its bottom right (the light comes from the top
+ * left), with crumbs that rolled down. `context` has its origin at the middle of the foot, in field units, y down.
+ */
+export function paintFoot(context: CanvasRenderingContext2D): void {
+  const random = cosmeticRandom(9159);
+  context.filter = "blur(22px)";
+  fill(context, hsl(20, 30, 3, 0.7), () => {
+    traceOval(context, { x: 40, y: 46 }, MOUND.foot * 1.08, MOUND.foot * 1.02, 0, 0);
+  });
+  context.filter = "none";
+  paintCrumbs(
+    context,
+    random,
+    { x: 0, y: 0 },
+    MOUND.foot * 1.25,
+    220,
+    [0.8, 2.4],
+    MOUND.foot * 0.9,
+  );
+}
+
+/**
+ * The entrance of her workshop into the mound: a round hole, dark at its back, with a warm light in it that falls
+ * out over its edge. Its rim is a bank of dug-out earth, lit at its top left.
+ */
+function paintDoor(context: CanvasRenderingContext2D): void {
+  const center = onTop(DOOR);
+  context.filter = "blur(4px)";
+  fill(context, toneColor(EARTH, 20, 0.8), () => {
+    traceOval(
+      context,
+      { x: center.x - 3, y: center.y - 3 },
+      DOOR.wide * 1.35,
+      DOOR.high * 1.35,
+      0,
+      0,
+    );
+  });
+  context.filter = "none";
+  fill(
+    context,
+    glow(context, { x: center.x - 8, y: center.y + 6 }, 0, DOOR.wide * 1.3, [
+      hsl(38, 90, 62),
+      hsl(30, 70, 30),
+      hsl(22, 40, 6),
+    ]),
+    () => {
+      traceOval(context, center, DOOR.wide, DOOR.high, 0, 0);
+    },
+  );
+  // The light falls out over the earth in front of it, to her and to Seven.
+  fill(
+    context,
+    glow(context, { x: center.x - DOOR.wide, y: center.y + 10 }, 0, 110, [
+      hsl(38, 80, 60, 0.25),
+      hsl(34, 70, 50, 0),
+    ]),
+    () => {
+      traceOval(context, { x: center.x - DOOR.wide, y: center.y + 10 }, 110, 110, 0, 0);
+    },
+  );
+}
+
+/**
+ * The bottle cap, from above: the place where Seven lands. A teal top with a cream ring, a rim of crimps around it,
+ * and the mark of the first workshop on it (a light ring of dashes and a dot).
+ */
+function paintCap(context: CanvasRenderingContext2D, center: Point): void {
+  const { radius } = CAP;
+  context.filter = "blur(4px)";
+  fill(context, hsl(20, 30, 3, 0.6), () => {
+    traceOval(context, { x: center.x + 6, y: center.y + 7 }, radius * 1.08, radius * 1.08, 0, 0);
+  });
+  context.filter = "none";
+  const crimps = 21;
+  const rim = Array.from({ length: crimps * 2 }, (_, index) =>
+    away(center, (FULL * index) / (crimps * 2), index % 2 === 0 ? radius * 1.08 : radius * 0.98),
+  );
+  fill(
+    context,
+    glow(context, { x: center.x - radius * 0.4, y: center.y - radius * 0.4 }, 0, radius * 1.8, [
+      hsl(200, 8, 82),
+      hsl(205, 10, 52),
+      hsl(210, 12, 28),
+    ]),
+    () => {
+      traceLine(context, rim, 0, true);
+    },
+  );
+  fill(
+    context,
+    glow(context, { x: center.x - radius * 0.3, y: center.y - radius * 0.3 }, 0, radius * 1.2, [
+      hsl(176, 62, 46),
+      hsl(178, 70, 30),
+    ]),
+    () => {
+      traceOval(context, center, radius * 0.86, radius * 0.86, 0, 0);
+    },
+  );
+  stroke(context, hsl(44, 60, 86, 0.9), 3, () => {
+    traceOval(context, center, radius * 0.72, radius * 0.72, 0, 0);
+  });
+  for (let dash = 0; dash < 12; dash++) {
+    const from = (dash / 12) * FULL;
+    stroke(context, hsl(44, 70, 92, 0.95), 3, () => {
+      context.arc(center.x, center.y, radius * 0.5, from, from + Math.PI * 0.11);
+    });
+  }
+  fill(context, hsl(44, 70, 92, 0.95), () => {
+    traceOval(context, center, 4.5, 4.5, 0, 0);
+  });
+  stroke(context, hsl(0, 0, 100, 0.5), 2.5, () => {
+    context.arc(center.x, center.y, radius * 0.95, 1.1 * Math.PI, 1.4 * Math.PI);
+  });
+}
+
+/** A pin: a long silver line with a round head, and its thin shade. */
+function paintPin(context: CanvasRenderingContext2D, from: Point, to: Point, head: string): void {
+  stroke(context, hsl(20, 30, 3, 0.5), 2.5, () => {
+    traceLine(context, [from, to], 3);
+  });
+  stroke(context, hsl(210, 10, 78), 1.8, () => {
+    traceLine(context, [from, to], 0);
+  });
+  fill(
+    context,
+    glow(context, { x: from.x - 1.5, y: from.y - 1.5 }, 0, 7, [hsl(0, 0, 100), head]),
+    () => {
+      traceOval(context, from, 5, 5, 0, 0);
+    },
+  );
+}
+
+/** A thimble from above: a grey circle with small pits. */
+function paintThimble(context: CanvasRenderingContext2D, center: Point): void {
+  context.filter = "blur(3px)";
+  fill(context, hsl(20, 30, 3, 0.5), () => {
+    traceOval(context, { x: center.x + 4, y: center.y + 5 }, 16, 16, 0, 0);
+  });
+  context.filter = "none";
+  fill(
+    context,
+    glow(context, { x: center.x - 5, y: center.y - 5 }, 0, 21, [hsl(40, 10, 88), hsl(35, 8, 48)]),
+    () => {
+      traceOval(context, center, 14, 14, 0, 0);
+    },
+  );
+  fill(context, hsl(30, 8, 30, 0.55), () => {
+    for (let ring = 1; ring <= 2; ring++) {
+      for (let pit = 0; pit < 6 * ring; pit++) {
+        traceOval(context, away(center, (FULL * pit) / (6 * ring), ring * 4.6), 1.1, 1.1, 0, 0);
+      }
+    }
+  });
+}
+
+/** The lantern: a clear glass bead with a glowworm in it, which glows green-yellow. */
+function paintLantern(context: CanvasRenderingContext2D, center: Point): void {
+  const { radius } = LANTERN;
+  fill(context, hsl(20, 30, 3, 0.45), () => {
+    traceOval(context, { x: center.x + 4, y: center.y + 5 }, radius, radius, 0, 0);
+  });
+  fill(
+    context,
+    glow(context, center, 0, radius, [
+      hsl(70, 90, 80),
+      hsl(80, 70, 50, 0.7),
+      hsl(190, 30, 60, 0.35),
+    ]),
+    () => {
+      traceOval(context, center, radius, radius, 0, 0);
+    },
+  );
+  stroke(context, hsl(64, 100, 88), 2.5, () => {
+    context.arc(center.x, center.y + 2, 4, 1.1 * Math.PI, 2 * Math.PI);
+  });
+  stroke(context, hsl(0, 0, 100, 0.7), 1.8, () => {
+    context.arc(center.x, center.y, radius * 0.78, 1.15 * Math.PI, 1.45 * Math.PI);
+  });
+}
+
+/**
+ * The sign of the workshop: a round board on a stake, as the sign of the first workshop, with a gear and a wrench and
+ * no words. From above, the board leans a little: it is a flat oval, and its stake throws a shade.
+ */
+function paintSign(context: CanvasRenderingContext2D, center: Point): void {
+  stroke(context, hsl(20, 30, 3, 0.45), 3.5, () => {
+    traceLine(context, [center, { x: center.x + 15, y: center.y + 20 }], 0);
+  });
+  context.filter = "blur(3px)";
+  fill(context, hsl(20, 30, 3, 0.5), () => {
+    traceOval(context, { x: center.x + 7, y: center.y + 9 }, 24, 19, 0, 0);
+  });
+  context.filter = "none";
+  fill(
+    context,
+    glow(context, { x: center.x - 7, y: center.y - 7 }, 0, 30, [hsl(34, 50, 52), hsl(28, 46, 30)]),
+    () => {
+      traceOval(context, center, 22, 18, 0, 0);
+    },
+  );
+  stroke(context, hsl(26, 40, 18), 2, () => {
+    traceOval(context, center, 22, 18, 0, 0);
+  });
+  const gear = { x: center.x - 6, y: center.y };
+  const teeth = Array.from({ length: 16 }, (_, index) =>
+    away(gear, (FULL * index) / 16, index % 2 === 0 ? 9.5 : 7.3),
+  );
+  fill(context, hsl(40, 30, 84), () => {
+    traceLine(context, teeth, 0, true);
+  });
+  fill(context, hsl(28, 46, 34), () => {
+    traceOval(context, gear, 3.4, 3.4, 0, 0);
+  });
+  stroke(context, hsl(210, 10, 80), 3, () => {
+    traceLine(
+      context,
+      [
+        { x: center.x - 2, y: center.y + 8 },
+        { x: center.x + 11, y: center.y - 7 },
+      ],
+      0,
+    );
+  });
+  stroke(context, hsl(210, 10, 80), 2.6, () => {
+    context.arc(center.x + 12, center.y - 8, 3.5, 0.6 * Math.PI, 2.2 * Math.PI);
+  });
+}

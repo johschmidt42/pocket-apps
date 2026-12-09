@@ -21,6 +21,7 @@ import {
   lessonPart,
   sceneInput,
   secondsSinceLeft,
+  SPOTS,
   spotOf,
   startLesson,
   trickStart,
@@ -283,10 +284,10 @@ describe("the scene of the visit of the workshop", () => {
     expect(Math.cos(state.player.heading)).toBeCloseTo(1, 4);
   });
 
-  test("at the niche of the ant nest, Seven sees the sister and lands next to her, as at the first workshop", () => {
+  test("at the mound of the ant nest, Seven sees the sister and lands in front of her, as at the first workshop", () => {
     const state = createState(1, {});
-    startLesson(state, [{ kind: "visit", x: 480, y: 110, stand: "niche", trick: "flip" }]);
-    expect(spotOf(state.lesson!.shop!)).toEqual({ x: 480 + VISIT.spot.x, y: 110 + VISIT.spot.y });
+    startLesson(state, [{ kind: "visit", x: 480, y: 110, stand: "mound", trick: "flip" }]);
+    expect(spotOf(state.lesson!.shop!)).toEqual({ x: 480 + SPOTS.mound.x, y: 110 + SPOTS.mound.y });
     const events = runUntil(state, () => state.over === "won", 20);
     expect(events.some((event) => event.type === "seven-surprised")).toBe(true);
     // He turns to her.

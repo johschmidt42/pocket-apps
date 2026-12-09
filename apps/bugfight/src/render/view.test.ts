@@ -403,37 +403,42 @@ describe("the picture of the game", () => {
     },
   );
 
-  it("shows the niche of the ant nest with the sister of the mechanic: it comes with the ground, and the lantern flickers", () => {
+  it("shows the mound of the ant nest with the sister of the mechanic on its top: it comes with the ground, and the lantern flickers", () => {
     const { view, scene } = createView("antnest");
     const shop = scene.getObjectByName("shop")!;
     const state = createState();
-    startLesson(state, [{ kind: "visit", x: 480, y: 110, stand: "niche", trick: "flip" }]);
+    startLesson(state, [{ kind: "visit", x: 480, y: 110, stand: "mound", trick: "flip" }]);
     const frame = () => {
       state.tick += 12;
       view.update(state, { seconds: 0.1, alpha: 1, events: [], hitAreas: false });
     };
     frame();
-    const niche = shop.getObjectByName("workshop-niche")!;
-    expect(niche.getObjectByName("niche")!.position.z).toBe(LAYER.niche);
+    const mound = shop.getObjectByName("workshop-mound")!;
+    for (const part of ["mound-foot", "mound-slope", "mound-top", "lantern-light"]) {
+      expect(mound.getObjectByName(part)).toBeDefined();
+    }
     // The sister has her disguise: a headband with false antennas.
     expect(shop.getObjectByName("headband")).toBeDefined();
-    // The niche lies on the ground and comes with it: far away at first.
-    expect(niche.position.y).toBeGreaterThan(110 + 300);
-    const light = niche.getObjectByName("lantern-light") as Mesh<BufferGeometry, MeshBasicMaterial>;
+    // The mound stands on the floor and comes with it: far away at first.
+    expect(mound.position.y).toBeGreaterThan(300);
+    const light = mound.getObjectByName("lantern-light") as Mesh<BufferGeometry, MeshBasicMaterial>;
     const flicker = new Set<number>();
     for (let index = 0; index < 60; index++) {
       frame();
       flicker.add(Math.round(light.material.opacity * 100));
     }
-    expect(niche.position.x).toBe(480);
-    expect(niche.position.y).toBeCloseTo(110, 6);
     expect(flicker.size).toBeGreaterThan(1);
-    // A level with the tree after it: the tree and the mechanic take the place of the niche and her sister.
+    // On its high top, she looks larger than on the floor, and she stands at the place of the shop.
+    const sister = shop.getObjectByName("shop-stand")!.children[1]!;
+    expect(sister.position.x).toBeCloseTo(480, 6);
+    expect(sister.position.y).toBeCloseTo(110, 6);
+    expect(sister.scale.x).toBeGreaterThan(1.3 * 1.1);
+    // A level with the tree after it: the tree and the mechanic take the place of the mound and the sister.
     const garden = createState();
     startLesson(garden, [{ kind: "visit", x: 410, y: 120 }]);
     garden.tick = 12;
     view.update(garden, { seconds: 0.1, alpha: 1, events: [], hitAreas: false });
-    expect(shop.getObjectByName("workshop-niche")).toBeUndefined();
+    expect(shop.getObjectByName("workshop-mound")).toBeUndefined();
     expect(shop.getObjectByName("headband")).toBeUndefined();
     expect(shop.getObjectByName("shop-tree")).toBeDefined();
     view.dispose();

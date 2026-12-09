@@ -19,7 +19,7 @@ import { createFigureView, type FigureView } from "./figure-view.ts";
 import { context2d } from "./paint-canvas.ts";
 import { markTexture } from "./shop-front.ts";
 import { arrivalLeft } from "./arrival.ts";
-import { createNicheView } from "./niche-view.ts";
+import { createMoundView } from "./mound-view.ts";
 import { createShopTree, departGone } from "./shop-tree.ts";
 import { LAYER } from "./stage.ts";
 import { SIGN_Z } from "./tree-perspective.ts";
@@ -136,7 +136,7 @@ function free({ mesh, material, texture }: Picture): void {
 }
 
 /**
- * The shop of a mechanic: the tree of the first workshop with its deck, or the niche in the wall of the ant nest. It
+ * The shop of a mechanic: the tree of the first workshop with its deck, or the mound of earth in the ant nest. It
  * puts the mechanic at her place (`place`, with her size: on the deck she looks larger), and it moves its own things
  * (`update`: the leaves, the light of a lantern).
  */
@@ -164,19 +164,22 @@ function createStand(kind: MechanicStand): Stand {
         dispose: tree.dispose,
       };
     }
-    case "niche": {
-      const niche = createNicheView();
+    case "mound": {
+      const mound = createMoundView();
       return {
-        object: niche.object,
-        place: niche.place,
-        update: niche.update,
-        dispose: niche.dispose,
+        object: mound.object,
+        place: mound.place,
+        update(time, haze) {
+          mound.haze.copy(haze);
+          mound.update(time);
+        },
+        dispose: mound.dispose,
       };
     }
   }
 }
 
-const MECHANICS = { tree: spider, niche: antSpider };
+const MECHANICS = { tree: spider, mound: antSpider };
 
 /** The mark of a workshop without a shop: a flat circle on the floor. */
 function createMark(): Picture {

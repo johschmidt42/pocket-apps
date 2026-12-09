@@ -227,13 +227,24 @@ export function trickStart(trick: Trick): number {
   return VISIT.flight.from + VISIT.flight.seconds * VISIT.trick.endsAt - TRICK_SECONDS[trick];
 }
 
-/** The place where Seven lands: on the deck next to the mechanic, or on the mark of a workshop without a shop. */
+/**
+ * The place where Seven lands, from the place of the mechanic: on the deck next to her (the tree), on the bottle cap
+ * on the top of the mound in front of her sister (the mound of the ant nest), or on the mark of a workshop without a
+ * shop.
+ */
+export const SPOTS: Record<ShopStand, { x: number; y: number }> = {
+  tree: VISIT.spot,
+  mound: { x: -100, y: -52 },
+  mark: { x: 0, y: 0 },
+};
+
+/** The place where Seven lands at a shop (`SPOTS`). */
 export function spotOf(shop: { x: number; y: number; stand?: ShopStand }): {
   x: number;
   y: number;
 } {
-  if (shop.stand === "mark") return { x: shop.x, y: shop.y };
-  return { x: shop.x + VISIT.spot.x, y: shop.y + VISIT.spot.y };
+  const spot = SPOTS[shop.stand ?? "tree"];
+  return { x: shop.x + spot.x, y: shop.y + spot.y };
 }
 
 /** A part from 0 to 1 that starts and ends softly. */
