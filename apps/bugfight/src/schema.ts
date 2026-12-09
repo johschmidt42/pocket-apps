@@ -17,7 +17,9 @@ import { toV4 } from "./migrations/to-v4.ts";
 import { toV5 } from "./migrations/to-v5.ts";
 import { toV6 } from "./migrations/to-v6.ts";
 import { toV7 } from "./migrations/to-v7.ts";
+import { toV8 } from "./migrations/to-v8.ts";
 import { CAMPAIGN_FLOWS } from "./content/campaign.ts";
+import { FRAME_LIMITS } from "./content/frame-limits.ts";
 
 /**
  * The data file of Bugfight (`bugfight/bugfight.json` in the data folder).
@@ -29,6 +31,7 @@ import { CAMPAIGN_FLOWS } from "./content/campaign.ts";
  *   of its levels, and the steps of the upgrades of the workshop that the player bought (`content/upgrades.ts`).
  * - `sound`: the volume of the music and of the sounds, from 0 to 1, and if the game is muted (the key M).
  * - `flow`: the flow of the campaign, a setting (`CAMPAIGN_FLOWS` in `content/campaign.ts`).
+ * - `frameLimit`: the limit of the frame rate, a setting (`content/frame-limits.ts`).
  */
 const setupSchema = z.object({
   round: roundSchema,
@@ -57,6 +60,7 @@ const bugfightSchema = z.object({
   campaign: campaignSchema,
   sound: soundSchema,
   flow: z.enum(CAMPAIGN_FLOWS),
+  frameLimit: z.enum(FRAME_LIMITS),
 });
 
 export type BugfightData = z.infer<typeof bugfightSchema>;
@@ -82,9 +86,10 @@ export const schema = defineDataSchema<BugfightData>({
     campaign: { cleared: [], pollen: 0, upgrades: NO_UPGRADES },
     sound: { music: 1, effects: 1, muted: false },
     flow: "levels",
+    frameLimit: "screen",
   }),
   // Append new migrations at the end. Never change old ones.
-  migrations: [toV2, toV3, toV4, toV5, toV6, toV7],
+  migrations: [toV2, toV3, toV4, toV5, toV6, toV7, toV8],
 });
 
 /**

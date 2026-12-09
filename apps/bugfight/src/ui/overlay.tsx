@@ -1,3 +1,4 @@
+import type { FrameLimit } from "../content/frame-limits.ts";
 import type { SaveStatus } from "@pocket-apps/core/data-file";
 import { BossDisplay } from "./boss-display.tsx";
 import { WorkshopScreen } from "./workshop-screen.tsx";
@@ -47,6 +48,8 @@ export function Overlay({
   onVolume,
   flow,
   onFlow,
+  frameLimit,
+  onFrameLimit,
   onToggleMute,
 }: {
   game: Game;
@@ -66,6 +69,9 @@ export function Overlay({
   /** The flow of the campaign, from the save game, and its change. */
   flow: CampaignFlow;
   onFlow: (flow: CampaignFlow) => void;
+  /** The limit of the frame rate, from the save game, and its change. */
+  frameLimit: FrameLimit;
+  onFrameLimit: (limit: FrameLimit) => void;
   /** The key M turns the sound off and on again. */
   onToggleMute: () => void;
 }) {
@@ -195,6 +201,8 @@ export function Overlay({
           onVolume={onVolume}
           flow={flow}
           onFlow={onFlow}
+          frameLimit={frameLimit}
+          onFrameLimit={onFrameLimit}
         />
       )}
       {info.screen === "figures" && (

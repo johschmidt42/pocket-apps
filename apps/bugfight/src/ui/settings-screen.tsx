@@ -12,6 +12,7 @@ import { useTexts } from "./texts.ts";
 import { useUiSound } from "./ui-sound.ts";
 import type { CampaignFlow, SoundVolume } from "../schema.ts";
 import { CAMPAIGN_FLOWS } from "../content/campaign.ts";
+import { FRAME_LIMITS, type FrameLimit } from "../content/frame-limits.ts";
 
 /** The save game as the settings show it. */
 export type SaveGame = {
@@ -34,6 +35,7 @@ function levelOf(value: number): (typeof LEVELS)[number] {
 
 /**
  * The settings, after "Settings" on the title: the language, the color of Seven, the flow of the campaign, the sound,
+ * the limit of the frame rate,
  * and the ways to the gallery of the figures and to the sound lab.
  */
 export function SettingsScreen({
@@ -49,6 +51,8 @@ export function SettingsScreen({
   onVolume,
   flow,
   onFlow,
+  frameLimit,
+  onFrameLimit,
 }: {
   language: Language;
   onLanguage: (language: Language) => void;
@@ -65,6 +69,9 @@ export function SettingsScreen({
   /** The flow of the campaign: level by level, or one flight through each part. */
   flow: CampaignFlow;
   onFlow: (flow: CampaignFlow) => void;
+  /** The limit of the frame rate: the rate of the screen, or 60 to save the battery. */
+  frameLimit: FrameLimit;
+  onFrameLimit: (limit: FrameLimit) => void;
 }) {
   const play = useUiSound();
   const texts = useTexts();
@@ -88,16 +95,27 @@ export function SettingsScreen({
         value={flow}
         onChange={onFlow}
       />
-      <MenuChoice
-        label={texts.soundOnOff}
-        choices={ON_OFF}
-        names={texts.onOffNames}
-        columns={2}
-        value={volume.muted ? "off" : "on"}
-        onChange={(value) => {
-          onVolume({ ...volume, muted: value === "off" });
-        }}
-      />
+      {/* The sound and the frame rate: two short choices side by side, so that the panel stays low. */}
+      <div className="grid grid-cols-2 gap-[1.2cqw]">
+        <MenuChoice
+          label={texts.soundOnOff}
+          choices={ON_OFF}
+          names={texts.onOffNames}
+          columns={2}
+          value={volume.muted ? "off" : "on"}
+          onChange={(value) => {
+            onVolume({ ...volume, muted: value === "off" });
+          }}
+        />
+        <MenuChoice
+          label={texts.frameLimit}
+          choices={FRAME_LIMITS}
+          names={texts.frameLimitNames}
+          columns={2}
+          value={frameLimit}
+          onChange={onFrameLimit}
+        />
+      </div>
       <MenuChoice
         label={texts.volumeMusic}
         choices={LEVELS}

@@ -346,6 +346,15 @@ describe("bugfight", () => {
     expect(within(flow).getByRole("radio", { name: "One flight" })).toBeChecked();
   });
 
+  it("sets the limit of the frame rate in the settings: the maximum first, then 60 to save the battery", async () => {
+    const { user } = setup();
+    await user.click(await screen.findByRole("button", { name: "Settings" }));
+    const limit = screen.getByRole("radiogroup", { name: "Frame rate" });
+    expect(within(limit).getByRole("radio", { name: "Maximum" })).toBeChecked();
+    await user.click(within(limit).getByRole("radio", { name: "60 · battery" }));
+    expect(within(limit).getByRole("radio", { name: "60 · battery" })).toBeChecked();
+  });
+
   it("opens the sound lab from the settings, and goes back", async () => {
     const { user } = setup();
     await user.click(await screen.findByRole("button", { name: "Settings" }));

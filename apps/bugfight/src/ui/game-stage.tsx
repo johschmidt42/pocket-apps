@@ -5,7 +5,7 @@ import { cn } from "@pocket-apps/ui/lib/utils";
 import { useEffect, useRef, useState } from "react";
 import { createGame, readOptions, type Game } from "../game/game.ts";
 import { recordsAfter, sameSetup, setupOf } from "../game/saved.ts";
-import { useDataFile, type CampaignFlow, type SoundVolume } from "../schema.ts";
+import { useDataFile, type BugfightData } from "../schema.ts";
 import type { ViewFactory } from "../render/view.ts";
 import type { SoundPlayer } from "../audio/player.ts";
 import {
@@ -18,6 +18,26 @@ import type { SoundName } from "../content/sounds.ts";
 import { UiSoundContext } from "./ui-sound.ts";
 import { Overlay } from "./overlay.tsx";
 import { DEFAULT_LANGUAGE, TEXTS, TextsContext } from "./texts.ts";
+
+/** The settings in the save game that the settings screen changes. */
+type SettingKey = "sound" | "flow" | "frameLimit";
+
+/**
+ * A setting of the save game and its change: with a data folder, in the save game; without one, only in this tab
+ * (`update` saves nothing then).
+ */
+function useSetting<Key extends SettingKey>(
+  key: Key,
+): [BugfightData[Key], (next: BugfightData[Key]) => void] {
+  const { data, update, hasFolder } = useDataFile();
+  const [inTab, setInTab] = useState<BugfightData[Key] | null>(null);
+  const value = hasFolder ? data[key] : (inTab ?? data[key]);
+  const change = (next: BugfightData[Key]) => {
+    if (hasFolder) update((current) => ({ ...current, [key]: next }));
+    else setInTab(next);
+  };
+  return [value, change];
+}
 
 /**
  * The game: the picture of the field, and the screens and displays on top of it.
@@ -60,24 +80,17 @@ export function GameStage({
   useEffect(() => {
     latestPlayer.current = soundPlayer;
   }, [soundPlayer]);
-  // The volume: with a data folder in the save game, without one only in this tab (`update` saves nothing then).
-  const [tabVolume, setTabVolume] = useState<SoundVolume | null>(null);
-  const volume = hasFolder ? data.sound : (tabVolume ?? data.sound);
-  function changeVolume(next: SoundVolume): void {
-    if (hasFolder) update((current) => ({ ...current, sound: next }));
-    else setTabVolume(next);
-  }
-  // The flow of the campaign, the same as the volume: in the save game, or only in this tab without a data folder.
-  const [tabFlow, setTabFlow] = useState<CampaignFlow | null>(null);
-  const flow = hasFolder ? data.flow : (tabFlow ?? data.flow);
-  function changeFlow(next: CampaignFlow): void {
-    if (hasFolder) update((current) => ({ ...current, flow: next }));
-    else setTabFlow(next);
-  }
-  // The flow goes to the game: the game is an external system.
+  // The settings of the save game: the volume, the flow of the campaign and the limit of the frame rate.
+  const [volume, changeVolume] = useSetting("sound");
+  const [flow, changeFlow] = useSetting("flow");
+  const [frameLimit, changeFrameLimit] = useSetting("frameLimit");
+  // The flow and the limit go to the game: the game is an external system.
   useEffect(() => {
     game?.setFlow(flow);
   }, [game, flow]);
+  useEffect(() => {
+    game?.setFrameLimit(frameLimit);
+  }, [game, frameLimit]);
   // The volume goes to the player: the player is an external system.
   useEffect(() => {
     soundPlayer.setVolume(volume);
@@ -192,6 +205,8 @@ export function GameStage({
                 onVolume={changeVolume}
                 flow={flow}
                 onFlow={changeFlow}
+                frameLimit={frameLimit}
+                onFrameLimit={changeFrameLimit}
                 onToggleMute={() => {
                   changeVolume({ ...volume, muted: !volume.muted });
                 }}

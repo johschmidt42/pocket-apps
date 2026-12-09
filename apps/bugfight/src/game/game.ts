@@ -1,3 +1,4 @@
+import { drawsNow, type FrameLimit } from "../content/frame-limits.ts";
 import { DEFAULT_SEVEN_COLOR, type SevenColor } from "../content/seven-colors.ts";
 import { DROPS } from "../content/drops.ts";
 import type { CampaignFlow, CampaignProgress, SavedSetup } from "../schema.ts";
@@ -278,6 +279,8 @@ export type Game = {
    * one flight. The address option `?flow=journey` makes it a journey too.
    */
   setFlow: (flow: CampaignFlow) => void;
+  /** Sets the limit of the frame rate (a setting of the save game), on any screen. */
+  setFrameLimit: (limit: FrameLimit) => void;
   /** Chooses the special weapon. Only on the setup screen. */
   setSpecial: (special: SpecialWeapon) => void;
   /** Chooses the fire power at the start of a game of the free play. Only on the setup screen. */
@@ -595,6 +598,8 @@ export function createGame(
   let journey = { pollen: 0, dropped: 0 };
   /** The flow of the campaign from the settings. */
   let flow: CampaignFlow = "levels";
+  /** The limit of the frame rate from the settings. */
+  let frameLimit: FrameLimit = "screen";
   /** The checkpoints of the journey so far, and the real time that the sign of the last one still shows. */
   let checkpoint = 0;
   let checkpointSeconds = 0;
@@ -807,6 +812,11 @@ export function createGame(
   let statSeconds = 0;
   let statPictures = 0;
   const picture = (now: number) => {
+    // With a limit of the frame rate, this frame of the screen can have no picture. The time goes on to the next one.
+    if (!drawsNow(now - last, frameLimit)) {
+      handle = requestAnimationFrame(picture);
+      return;
+    }
     const real = Math.max(now - last, 0) / 1000;
     last = now;
     let seconds = 0;
@@ -1058,6 +1068,9 @@ export function createGame(
     },
     setFlow(next) {
       flow = next;
+    },
+    setFrameLimit(next) {
+      frameLimit = next;
     },
     setSevenColor(next) {
       if (screen !== "settings" || next === sevenColor) return;

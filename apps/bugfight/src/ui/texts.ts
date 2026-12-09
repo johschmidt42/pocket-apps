@@ -1,3 +1,4 @@
+import type { FrameLimit } from "../content/frame-limits.ts";
 import type { Language } from "@pocket-apps/core/language";
 import type { UpgradeName } from "../content/upgrades.ts";
 import { createContext, useContext } from "react";
@@ -143,6 +144,9 @@ const ENGLISH = {
   soundOnOff: "Sound (key M)",
   volumeMusic: "Music",
   volumeEffects: "Sounds",
+  /** The settings: the limit of the frame rate. */
+  frameLimit: "Frame rate",
+  frameLimitNames: { screen: "Maximum", "60": "60 · battery" } satisfies Record<FrameLimit, string>,
   campaignFlow: "Campaign",
   campaignFlowNames: { levels: "Level by level", journey: "One flight" } satisfies Record<
     CampaignFlow,
@@ -1050,6 +1054,8 @@ const GERMAN: Texts = {
   soundOnOff: "Ton (Taste M)",
   volumeMusic: "Musik",
   volumeEffects: "Klänge",
+  frameLimit: "Bildrate",
+  frameLimitNames: { screen: "Maximal", "60": "60 · Akku" },
   campaignFlow: "Kampagne",
   campaignFlowNames: { levels: "Level für Level", journey: "Durchgehend" },
   volumeLevels: { "0": "Aus", "25": "25 %", "50": "50 %", "75": "75 %", "100": "100 %" },
