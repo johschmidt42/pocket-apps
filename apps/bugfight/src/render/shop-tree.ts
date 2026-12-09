@@ -440,29 +440,6 @@ export function createShopTree(): ShopTree {
   };
 }
 
-function smoother(part: number): number {
-  const t = Math.min(Math.max(part, 0), 1);
-  return t * t * t * (t * (t * 6 - 15) + 10);
-}
-
-/** The way of the ground to the shop that is still to come at this time of the scene, in field units. */
-export function approachLeft(seconds: number): number {
-  const { distance, seconds: length } = VISIT.approach;
-  return distance * (1 - smoother(seconds / length));
-}
-
-/**
- * The pace of the flight at this time of the scene, as a part of the full speed of the ground: the flight starts, gets
- * fast and brakes until the shop is at its place. All layers move with it: nothing flies in by itself.
- */
-export function approachPace(seconds: number, groundSpeed: number): number {
-  const { distance, seconds: length } = VISIT.approach;
-  const x = seconds / length;
-  if (x <= 0 || x >= 1) return 0;
-  const slope = 30 * x ** 4 - 60 * x ** 3 + 30 * x ** 2;
-  return (distance * slope) / length / groundSpeed;
-}
-
 /**
  * The way of the ground since Seven left the shop in the journey (`VISIT.depart`), in field units: the flight gets
  * faster in its ramp, then it keeps its speed. The tree goes down with the ground.

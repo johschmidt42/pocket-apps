@@ -18,6 +18,7 @@ function fakeCanvas() {
 
 const FIGHT: CourtScene = {
   show: true,
+  arrival: 0,
   queen: { x: 0, y: 200 },
   rise: 1,
   drum: 0,
@@ -52,17 +53,18 @@ describe("the view of the hall of the queen", () => {
     view.dispose();
   });
 
-  it("comes with the queen: the hill and the road fade in, and all workers are there", () => {
+  it("comes with the ground in the arrival: nothing fades in, and all workers are there", () => {
     fakeCanvas();
     const view = createCourtView();
-    view.update(FIGHT);
+    view.update({ ...FIGHT, arrival: 900 });
     expect(view.object.visible).toBe(true);
     expect(shown(view)).toBe(courtiers().length);
-    expect(ground(view, "hill").opacity).toBeGreaterThan(0);
-    expect(ground(view, "hill").opacity).toBeLessThan(1);
-    expect(ground(view, "road").opacity).toBe(ground(view, "hill").opacity);
-    for (let index = 0; index < 8; index++) view.update(FIGHT);
+    // The whole hall is still far up, out of the field: it lies on the ground, which brings it.
+    expect(view.object.position.y).toBe(900);
     expect(ground(view, "hill").opacity).toBe(1);
+    expect(ground(view, "road").opacity).toBe(1);
+    view.update(FIGHT);
+    expect(view.object.position.y).toBe(0);
     expect(fadeOf(view)).toBe(1);
     view.dispose();
   });

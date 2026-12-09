@@ -8,6 +8,7 @@ import { createEnemies } from "./enemies.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import { firstAttacks } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
+import { ARRIVAL } from "../content/tuning.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { NO_INPUT, type Input } from "./input.ts";
 import { PLAYER_HIT_RADIUS, type GameState, type LessonState } from "./state.ts";
@@ -38,7 +39,7 @@ export const FLOWER_RADIUS = 34;
  * place, and his landing does not cut it off.
  */
 export const VISIT = {
-  approach: { distance: 1100, seconds: 4.5 },
+  approach: ARRIVAL,
   /**
    * In the journey (the setting "One flight"), Seven comes from where the level before ended: first he glides to his start
    * (`speed` field units per second at most), his head in his direction. Then he turns up again (`turnSeconds`: in

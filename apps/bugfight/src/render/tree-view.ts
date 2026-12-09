@@ -31,9 +31,10 @@ import {
  * - The light of a lightning falls through the gaps of the crown: for a moment, a lightning shows the dappled shadow
  *   of the whole crown. The clouds give no sharp shadow. Under the tree, the weather lets only `OPEN_SKY` of the light
  *   of a lightning reach the whole picture (`weather-view.ts`).
- * The tree fades in with the entrance of the caterpillar, before the caterpillar comes (`fadeInSeconds`): the roots lie on
- * the ground, which moves too little to bring them into the picture. After the fight, the tree moves away with the
- * flight and fades out (`FADE_OUT_SECONDS`): the roots start behind the top edge, and their cut ends must not show.
+ * At the start of the fight, Seven flies to the tree (`arrival`): the tree comes with the ground from out of the
+ * field, and nothing fades in (the user's wish, 2026-12-09). A fight with no arrival (a new try after a death) fades
+ * the tree in, before the caterpillar comes (`fadeInSeconds`). After the fight, the tree moves away with the flight and
+ * fades out (`FADE_OUT_SECONDS`): the roots start behind the top edge, and their cut ends must not show.
  */
 export type TreeView = {
   /** The roots: they go into the scene after the background. */
@@ -50,8 +51,9 @@ export type TreeView = {
 /**
  * `show`: a big caterpillar is in the game. `pace`: the pace of the flight now (0 to 1). `groundSpeed`: the speed of
  * the ground of the scene at full pace. `flash`: the light of a lightning (0 to 1). `light`: the light of the figures
- * (`figureLight()` of the weather): the bough gets it too. `fadeInSeconds`: the tree fades in in this time, before
- * the leaf of the caterpillar comes. `seconds`: the time since the last update.
+ * (`figureLight()` of the weather): the bough gets it too. `arrival`: the way of the ground to the tree that is still
+ * to come, in field units (`arrival.ts`), 0 without an arrival. `fadeInSeconds`: without an arrival, the tree fades in
+ * in this time, before the leaf of the caterpillar comes. `seconds`: the time since the last update.
  */
 export type TreeMoment = {
   show: boolean;
@@ -59,6 +61,7 @@ export type TreeMoment = {
   groundSpeed: number;
   flash: number;
   light: number;
+  arrival: number;
   fadeInSeconds: number;
   seconds: number;
 };
@@ -172,10 +175,14 @@ export function createTreeView(): TreeView {
       if (ahead === null) {
         if (!moment.show) return;
         parts ??= paint();
-        // The way that the flight still goes until it stops: the pace falls as `paceToward()` lets it fall.
-        ahead = PACE_SECONDS * moment.pace;
-        shown = 0;
+        // In the arrival, the tree is out of the field: it shows at once and comes with the ground. Else the flight
+        // still goes a little until it stops (the pace falls as `paceToward()` lets it fall), and the tree fades in.
+        ahead =
+          moment.arrival > 0 ? moment.arrival / moment.groundSpeed : PACE_SECONDS * moment.pace;
+        shown = moment.arrival > 0 ? 1 : 0;
         show(true);
+      } else if (moment.show && moment.arrival > 0) {
+        ahead = moment.arrival / moment.groundSpeed;
       } else {
         ahead -= moment.pace * moment.seconds;
       }

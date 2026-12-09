@@ -15,7 +15,8 @@ import type { GameState } from "../sim/state.ts";
 import { createFigureView, type FigureView } from "./figure-view.ts";
 import { context2d } from "./paint-canvas.ts";
 import { markTexture } from "./shop-front.ts";
-import { approachLeft, createShopTree, departGone, type ShopTree } from "./shop-tree.ts";
+import { arrivalLeft } from "./arrival.ts";
+import { createShopTree, departGone, type ShopTree } from "./shop-tree.ts";
 import { LAYER } from "./stage.ts";
 import { SIGN_Z } from "./tree-perspective.ts";
 import { TICK_SECONDS } from "../sim/field.ts";
@@ -195,7 +196,7 @@ export function createShopView(): ShopView {
       // In the journey, the shop goes down with the ground when Seven left it.
       const since = secondsSinceLeft(state);
       const left =
-        approachLeft(state.tick * TICK_SECONDS) - (since === null ? 0 : departGone(since));
+        arrivalLeft(state.tick * TICK_SECONDS) - (since === null ? 0 : departGone(since));
       // Only one of the two shows: the tree with the mechanic, or the mark.
       if (parts !== null) parts.object.visible = place.stand === "tree";
       if (mark !== null) mark.mesh.visible = place.stand === "mark";

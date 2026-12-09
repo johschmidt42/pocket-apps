@@ -63,6 +63,11 @@ export type CourtView = {
  */
 export type CourtScene = {
   show: boolean;
+  /**
+   * The way of the ground to the hall that is still to come, in field units (`arrival.ts`): at the start of her fight,
+   * Seven flies to her hall, and the hill, the road and the court come with the ground. 0 without an arrival.
+   */
+  arrival: number;
   queen: Point | null;
   rise: number;
   drum: number;
@@ -97,9 +102,6 @@ const SHADE = {
   away: { x: 150, y: -190 },
   dark: 1,
 };
-
-/** The hill and the road fade in in this time. */
-const HILL_FADE_SECONDS = 1.2;
 
 /** The number of pixels of one picture of a worker, as the picture of a worker on a trail. */
 const CELL = 64;
@@ -245,13 +247,13 @@ export function createCourtView(): CourtView {
     return { mesh, material, opacities, shape, map, fade };
   });
   // The hill and the road lie under the workers: the workers climb out of the tunnel and walk on them.
-  const hillMaterial = new MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0 });
+  const hillMaterial = new MeshBasicMaterial({ transparent: true, depthWrite: false });
   const hill = new Mesh(geometry, hillMaterial);
   hill.name = "hill";
   const hillSide = (2 * ENTRANCE_REACH * HILL.radius) / ENTRANCE_UNITS;
   hill.scale.set(hillSide, hillSide, 1);
   hill.position.set(HILL.x, HILL.y, -HILL_DEPTH);
-  const roadMaterial = new MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0 });
+  const roadMaterial = new MeshBasicMaterial({ transparent: true, depthWrite: false });
   const road = new Mesh(geometry, roadMaterial);
   road.name = "road";
   road.scale.set(2 * ROAD_REACH, ROAD_LENGTH, 1);
@@ -364,8 +366,8 @@ export function createCourtView(): CourtView {
       time += scene.seconds;
       paint();
       object.visible = true;
-      hillMaterial.opacity = Math.min(time / HILL_FADE_SECONDS, 1);
-      roadMaterial.opacity = hillMaterial.opacity;
+      // The hall lies on the floor: it comes with the ground (the user's wish, 2026-12-09: nothing fades in).
+      object.position.y = scene.arrival;
       placeShade(scene);
       const gone = fled !== null && fled >= FLEE_SECONDS;
       if (gone) {

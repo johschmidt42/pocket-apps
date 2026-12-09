@@ -19,7 +19,8 @@ import type { SceneName } from "../content/scenes.ts";
 import { BOSS_WAVES, WAVES } from "../content/waves.ts";
 import { createBot } from "../sim/bot.ts";
 import type { SimEvent } from "../sim/events.ts";
-import { FIELD, TICK_SECONDS } from "../sim/field.ts";
+import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "../sim/field.ts";
+import { ARRIVAL } from "../content/tuning.ts";
 import { NO_INPUT } from "../sim/input.ts";
 import {
   createState,
@@ -247,6 +248,14 @@ function movedDown(layer: GardenLayer): number {
   return (scroll.y * FIELD.height) / scroll.x;
 }
 
+/** The sim and the picture run together for `seconds`, in pictures of 0.1 seconds. */
+function live(view: View, state: GameState, seconds: number): void {
+  for (let picture = 0; picture < Math.round(seconds * 10); picture++) {
+    for (let tick = 0; tick < TICKS_PER_SECOND / 10; tick++) step(state, NO_INPUT);
+    view.update(state, { seconds: 0.1, alpha: 1, events: [], hitAreas: false });
+  }
+}
+
 describe("the picture of the game", () => {
   beforeEach(() => {
     fakeCanvas();
@@ -272,28 +281,25 @@ describe("the picture of the game", () => {
     expect(leaves).toBeCloseTo(380, 6);
   });
 
-  it("stops the flight softly in the arena of a boss, and starts it again when the boss is gone", () => {
+  it("flies into the arena of a boss: the ground goes the way of the arrival and stops, and flies on when the boss is gone", () => {
     const { view, scene } = createView();
     const [ground, plants, near] = sceneLayers(scene);
     const fight = createState(1, BOSS_WAVES.bigcaterpillar);
-    // While the boss waits, the flight goes on.
+    // While the boss waits (behind the map of the campaign), the flight goes on.
     view.update(fight, { seconds: 1, alpha: 1, events: [], hitAreas: false });
     expect(movedDown(ground!)).toBeCloseTo(30, 0);
-    // From its entrance on, the flight brakes softly: in 10 seconds, the ground moves only about 36 units more.
-    const boss = fight.enemies[0]!;
-    runUntil(fight, () => boss.state === "entering");
-    for (let index = 0; index < 100; index++) {
-      view.update(fight, { seconds: 0.1, alpha: 1, events: [], hitAreas: false });
-    }
+    const before = movedDown(ground!);
+    // The arrival: the sim and the picture run together. The ground goes about the way of the arrival, then it stops.
+    live(view, fight, ARRIVAL.seconds + 0.5);
     const stopped = movedDown(ground!);
-    expect(stopped).toBeGreaterThan(60);
-    expect(stopped).toBeLessThan(70);
+    expect(stopped - before).toBeGreaterThan(ARRIVAL.distance * 0.9);
+    expect(stopped - before).toBeLessThan(ARRIVAL.distance * 1.1);
     // Then all layers stand still: the plants and the near blades too.
-    const before = [plants, near].map((layer) => movedDown(layer!));
-    view.update(fight, { seconds: 1, alpha: 1, events: [], hitAreas: false });
+    const still = [plants, near].map((layer) => movedDown(layer!));
+    live(view, fight, 1);
     expect(movedDown(ground!)).toBeCloseTo(stopped, 0);
     [plants, near].forEach((layer, index) => {
-      expect(movedDown(layer!)).toBeCloseTo(before[index]!, 0);
+      expect(movedDown(layer!)).toBeCloseTo(still[index]!, 0);
     });
     // Without the boss, the flight starts again.
     for (let index = 0; index < 50; index++) {
@@ -320,27 +326,26 @@ describe("the picture of the game", () => {
     const fight = createState(1, BOSS_WAVES.bigcaterpillar);
     for (let index = 0; index < 50; index++) frame(fight);
     expect(parts.every((part) => !part.visible)).toBe(true);
-    // The tree comes with the entrance of the caterpillar. The bough slides in over the top edge while the flight
-    // stops.
+    // The tree comes with the entrance of the caterpillar: Seven flies to it. It shows at once, far up, out of the
+    // field, and comes with the ground: nothing fades in (the user's wish, 2026-12-09).
     const boss = fight.enemies[0]!;
     runUntil(fight, () => boss.state === "entering");
     frame(fight);
     expect(parts.every((part) => part.visible)).toBe(true);
-    // The tree paints its parts the first time that it shows. It fades in: nothing pops up.
+    // The tree paints its parts the first time that it shows.
     const [roots, bough, light] = parts.map((part) => part.children[0]);
     const opacity = () => (roots as Mesh<BufferGeometry, MeshBasicMaterial>).material.opacity;
-    expect(opacity()).toBeGreaterThan(0);
-    expect(opacity()).toBeLessThan(0.1);
-    const start = bough!.position.y;
-    for (let index = 0; index < 100; index++) frame(fight);
+    expect(opacity()).toBe(1);
+    const start = roots!.position.y;
+    expect(start).toBeGreaterThan(FIELD.height / 2);
+    live(view, fight, ARRIVAL.seconds);
     const still = bough!.position.y;
-    expect(start - still).toBeGreaterThan(100);
-    // It stops at its place over the top edge.
+    expect(start - roots!.position.y).toBeGreaterThan(ARRIVAL.distance * 0.9);
+    // The bough stops at its place over the top edge.
     const top = still + PART_PLACES.bough.height / 2;
     expect(Math.abs(top - PART_PLACES.bough.top)).toBeLessThan(20);
-    frame(fight);
+    live(view, fight, 0.2);
     expect(bough!.position.y).toBeCloseTo(still, 0);
-    expect(opacity()).toBe(1);
     const rootsStill = roots!.position.y;
     // The roots lie on the ground, under the plants. The bough is in front of the enemies, behind their shots.
     expect(roots!.position.z * 1.05).toBeGreaterThan(ground!.position.z);

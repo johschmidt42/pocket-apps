@@ -20,7 +20,8 @@ import { createGalleryView, type GalleryShot } from "./gallery-view.ts";
 import { createGasView } from "./gas-view.ts";
 import { createLights } from "./lights.ts";
 import { createShopView } from "./shop-view.ts";
-import { approachPace, departPace } from "./shop-tree.ts";
+import { arrivalLeft } from "./arrival.ts";
+import { departPace } from "./shop-tree.ts";
 import { secondsSinceLeft } from "../sim/lesson.ts";
 import { TICK_SECONDS } from "../sim/field.ts";
 import { createTreeView, OPEN_SKY } from "./tree-view.ts";
@@ -115,6 +116,15 @@ function inArena(state: GameState): boolean {
   if (state.tick > 0 && state.lesson?.shop !== null && state.lesson?.shop !== undefined)
     return true;
   return state.enemies.some((enemy) => isBoss(enemy) && isPresent(state, enemy));
+}
+
+/**
+ * The way of the ground into the place of a shop or of a boss that is still to come, in field units (`arrival.ts`):
+ * the things of the place lie on the ground and come with it. 0 after the arrival, and in a new try after a death: the
+ * player saw the place already, and it is there at once.
+ */
+function arrivalOf(state: GameState): number {
+  return state.round.again ? 0 : arrivalLeft(state.tick * TICK_SECONDS);
 }
 
 /**
@@ -251,6 +261,11 @@ function createView(container: HTMLElement, scene: SceneName): View {
   let background = backgroundOf(scene);
   /** The pace of the flight, from 0 to 1: the flight stops in the arena of a boss. */
   let pace = 1;
+  /**
+   * From the arrival at a place until Seven leaves it: the way of the ground that was still to come in the last picture
+   * (0 after the arrival). Null outside such a place.
+   */
+  let arrived: number | null = null;
   const lights = createLights(background.lights);
   const weather = createWeatherView();
   const tree = createTreeView();
@@ -295,17 +310,26 @@ function createView(container: HTMLElement, scene: SceneName): View {
         return background.object;
       },
       update: (state, moment) => {
-        // At the shop of a workshop, the flight follows the approach to the shop (`shop-tree.ts`), and in the journey
-        // the departure from it.
+        // Into the place of a shop or of a boss, the ground goes the way of the arrival (`arrival.ts`): in each picture
+        // just as far as the things of the place, which come with it. While the game pauses, it does not move. In the
+        // journey, Seven leaves the shop: the flight follows the departure from it.
         const shopScene = state.tick > 0 && (state.lesson?.shop ?? null) !== null;
         const since = secondsSinceLeft(state);
+        // After the arrival, the ground stands still in the place: it does not creep on.
+        const here = inArena(state);
+        const left = here ? arrivalOf(state) : 0;
+        const arriving = here && (left > 0 || arrived !== null);
         if (shopScene && since !== null) pace = departPace(since, background.groundSpeed);
-        else if (shopScene) pace = approachPace(state.tick * TICK_SECONDS, background.groundSpeed);
-        else pace = paceToward(pace, inArena(state) ? 0 : 1, moment.seconds);
+        else if (arriving) {
+          const way = arrived === null ? 0 : arrived - left;
+          pace = moment.seconds > 0 ? way / (background.groundSpeed * moment.seconds) : 0;
+        } else pace = paceToward(pace, here ? 0 : 1, moment.seconds);
+        arrived = arriving ? left : null;
         background.update(moment.seconds, pace);
       },
       reset: () => {
         pace = 1;
+        arrived = null;
       },
       dispose: () => {
         background.dispose();
@@ -540,6 +564,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
         court.update({
           // Her hall is only in her own form of the nest: the other forms have walls at the sides.
           show: shown === "antnest" && shownForm === "throne",
+          arrival: arrivalOf(state),
           queen: queen === undefined ? null : { x: queen.x, y: queen.y },
           rise: queen?.rise ?? 1,
           drum: queen === undefined ? 0 : antQueenAlarm(state, queen).drum,
@@ -559,6 +584,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
           groundSpeed: background.groundSpeed,
           flash: weather.flash(),
           light: weather.figureLight(),
+          arrival: underTree(state) ? arrivalOf(state) : 0,
           fadeInSeconds: entranceOf(state).approach,
           seconds: moment.seconds,
         });

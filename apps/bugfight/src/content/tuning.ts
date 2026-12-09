@@ -95,3 +95,11 @@ export const LOOT = {
   /** Seven collects a clump that is this near to his hit area. */
   catchDistance: 8,
 };
+
+/**
+ * The arrival at a place: at a workshop and at the start of a boss fight, Seven flies over the scene until the place
+ * is under him (the user's wish, 2026-12-09: nothing pops up or fades in when a level starts). The ground still goes
+ * `distance` field units, in `seconds`: the flight gets fast and brakes. The tree, the hall of the queen and the shop
+ * come with the ground from out of the field.
+ */
+export const ARRIVAL = { distance: 1100, seconds: 4.5 };

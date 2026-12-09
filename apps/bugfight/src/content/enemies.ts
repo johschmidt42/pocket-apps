@@ -1,3 +1,5 @@
+import { ARRIVAL } from "./tuning.ts";
+
 /**
  * The kinds of enemies, in the order in which a wave creates them. The ids of the enemies follow this order: the nests
  * come before the wasps, because a wasp needs the id of its nest. In each tick, the kinds also start their attacks in
@@ -1663,14 +1665,15 @@ export const BIG_CATERPILLAR = {
   /** The bot needs about 45 seconds with the "Kernspucker" at level 1, and about 70 seconds with the "Brennglas". */
   hitPoints: 850,
   /**
-   * Its entrance (the user's wishes, 2026-12-04): first the tree over its arena fades in and the clouds come, for
-   * `approachSeconds`. Then its weight bends the twig down: the leaf comes in from the top in `entrySeconds`, goes `bounce.depth`
+   * Its entrance (the user's wishes, 2026-12-04): first Seven flies to the tree over its arena, and the clouds come,
+   * for `approachSeconds`: the arrival (`ARRIVAL`, the user's wish of 2026-12-09: the tree comes with the ground, it
+   * does not fade in). Then its weight bends the twig down: the leaf comes in from the top in `entrySeconds`, goes `bounce.depth`
    * under its place and springs back. It eats on for `unawareSeconds`: it has not seen Seven. Then it sees him
    * (`noticeSeconds`): it stops, lifts its head, stares with wide eyes, and its face turns furious. Then it cries out
    * for `roarSeconds`. In a new try after a death, the entrance is short (`again`): no notice. (It munched over the
    * field first, with bits of its leaf that fell: the user found that strange, as nothing of it showed yet.)
    */
-  approachSeconds: 2,
+  approachSeconds: ARRIVAL.seconds,
   entrySeconds: 1.4,
   unawareSeconds: 1,
   noticeSeconds: 0.9,
