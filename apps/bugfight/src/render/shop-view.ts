@@ -13,7 +13,7 @@ import {
   SRGBColorSpace,
 } from "three";
 import { antSpider } from "../models/antspider.ts";
-import { spider } from "../models/spider.ts";
+import { HEAD_TURN, spider } from "../models/spider.ts";
 import type { ShopStand } from "../content/campaign.ts";
 import { secondsSinceLeft, SPOTS, spotOf, VISIT } from "../sim/lesson.ts";
 import type { GameState } from "../sim/state.ts";
@@ -33,9 +33,9 @@ import { TICK_SECONDS } from "../sim/field.ts";
  * the player controls nothing. We fly to a tall tree (`shop-tree.ts`): the flight gets fast and brakes, and the foot
  * of the tree comes in with the ground. The jumping spider stands in the entrance of her shop at the foot of the
  * tree, waves to Seven, and a "!" bobs over her. Seven notices her: a "?" shows over his head. Then he turns to her
- * and flies to her (`sceneInput()` in `sim/lesson.ts`), and the workshop opens. A workshop without a shop (`stand`
- * "mark", the workshops of the ant nest until they get a model) shows only the round mark where Seven lands. It comes
- * with the ground, as the tree.
+ * and flies to her (`sceneInput()` in `sim/lesson.ts`), and the workshop opens. In the ant nest, her sister stands on
+ * a high mound (`mound-view.ts`) in the place of the tree. A workshop without a shop (`stand` "mark") shows only the
+ * round mark where Seven lands. All of them come with the ground.
  */
 export type ShopView = {
   object: Group;
@@ -61,11 +61,11 @@ const MECHANIC_SHADE = { wide: 96, high: 72, offset: { x: 18, y: -22 }, z: -70 }
 /** The spider is this many times the size of her figure in the gallery, on the ground (on her deck she looks larger). */
 const SPIDER_SIZE = 1.3;
 /**
- * She stands turned to the place where Seven lands: he comes from there. Only her head follows him, at most this far
- * to each side (radians), and it turns in this time about two thirds of the way. (Her whole body turned after him on
- * the spot: the user found it did not look good, 2026-12-09.)
+ * She stands turned to the place where Seven lands: he comes from there. Only her head follows him, at most as far as
+ * her model turns it (`HEAD_TURN`), and it turns in this time about two thirds of the way. (Her whole body turned
+ * after him on the spot: the user found it did not look good, 2026-12-09.)
  */
-const HEAD = { reach: 0.6, seconds: 0.25 };
+const HEAD_SECONDS = 0.25;
 
 /** The size of the signs. */
 const MARK_SIZE = 104;
@@ -191,10 +191,11 @@ function createStand(kind: MechanicStand): Stand {
     }
     case "mound":
     case "brood": {
-      const mound = createMoundView(kind === "mound" ? "tunnels" : "brood");
+      const moundKind = kind === "mound" ? "tunnels" : "brood";
+      const mound = createMoundView(moundKind);
       return {
         object: mound.object,
-        warmth: WARMTHS[kind === "mound" ? "tunnels" : "brood"],
+        warmth: WARMTHS[moundKind],
         place: mound.place,
         update(time, haze) {
           mound.haze.copy(haze);
@@ -230,6 +231,8 @@ export function createShopView(): ShopView {
     /** Her soft shade on the deck or on the top of the mound. */
     shade: SoftShade;
     stand: Stand;
+    /** The warm light of the shop (`Stand.warmth`), or null. */
+    warm: PointLight | null;
     bang: Picture;
     question: Picture;
   } | null = null;
@@ -261,14 +264,15 @@ export function createShopView(): ShopView {
     shade.setDarkness(1);
     group.add(stand.object, shade.object, holder, bang.mesh, question.mesh);
     // The warm light of the shop on the figures: on her, and on Seven when he lands.
+    let warm: PointLight | null = null;
     if (stand.warmth !== undefined) {
       const { color, strength, reach } = stand.warmth;
-      const warm = new PointLight(color, strength, reach, 1);
+      warm = new PointLight(color, strength, reach, 1);
       warm.name = "shop-warmth";
       group.add(warm);
     }
     object.add(group);
-    return { kind, object: group, figure, holder, shade, stand, bang, question };
+    return { kind, object: group, figure, holder, shade, stand, warm, bang, question };
   };
 
   /** Frees the shop and its mechanic. */
@@ -334,9 +338,9 @@ export function createShopView(): ShopView {
       const { player } = state;
       const toSeven = Math.atan2(player.y - spiderAt.y, player.x - spiderAt.x) + Math.PI / 2;
       const away = Math.atan2(Math.sin(toSeven - facing), Math.cos(toSeven - facing));
-      const wanted = Math.min(Math.max(away, -HEAD.reach), HEAD.reach);
-      look += (wanted - look) * Math.min(seconds / HEAD.seconds, 1);
-      parts.figure.update(seconds, { lean: [0, 0], look: [look / HEAD.reach, 0], spots: 0 });
+      const wanted = Math.min(Math.max(away, -HEAD_TURN), HEAD_TURN);
+      look += (wanted - look) * Math.min(seconds / HEAD_SECONDS, 1);
+      parts.figure.update(seconds, { lean: [0, 0], look: [look / HEAD_TURN, 0], spots: 0 });
       parts.holder.scale.setScalar(SPIDER_SIZE * spiderAt.scale);
       parts.holder.position.set(spiderAt.x, spiderAt.y, 0);
       parts.holder.rotation.z = facing;
@@ -351,9 +355,7 @@ export function createShopView(): ShopView {
       );
       const warmth = parts.stand.warmth;
       if (warmth !== undefined) {
-        parts.object
-          .getObjectByName("shop-warmth")
-          ?.position.set(spiderAt.x + warmth.x, spiderAt.y + warmth.y, warmth.height);
+        parts.warm?.position.set(spiderAt.x + warmth.x, spiderAt.y + warmth.y, warmth.height);
       }
       parts.bang.mesh.visible = waiting;
       const bang = overHead(

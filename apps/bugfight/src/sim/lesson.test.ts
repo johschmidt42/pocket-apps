@@ -271,10 +271,9 @@ describe("the scene of the visit of the workshop", () => {
     expect(events.filter((event) => event.type === "seven-trick")).toEqual([
       { type: "seven-trick", trick: "flip" },
     ]);
-    // The trick starts in his flight, and before he lands.
     // The trick starts in his flight, and it ends just before he lands: his landing does not cut it off.
     const trickAt = tricks[0]! / TICKS_PER_SECOND;
-    expect(trickAt).toBeCloseTo(trickStart("flip"), 1);
+    expect(trickAt).toBeCloseTo(trickStart("flip", "tree"), 1);
     expect(trickAt).toBeGreaterThan(VISIT.flight.from);
     const ends = trickAt + TRICK_SECONDS.flip;
     expect(ends).toBeLessThan(landed / TICKS_PER_SECOND);
@@ -323,17 +322,29 @@ describe("the scene of the visit of the workshop", () => {
     );
   });
 
-  test.each(TRICKS)("the trick %s ends before Seven reaches his place", (trick) => {
-    const state = createState(1, {});
-    startLesson(state, [{ kind: "visit", x: 250, y: 20, stand: "mark", trick }]);
-    let landed = 0;
-    while (state.over === null && state.tick < 20 * TICKS_PER_SECOND) {
-      for (const event of step(state, NO_INPUT)) {
-        if (event.type === "seven-landed") landed = state.lesson!.stepTicks / TICKS_PER_SECOND;
+  test.each(
+    TRICKS.flatMap((trick) =>
+      (["mark", "mound", "brood"] as const).map((stand) => [trick, stand] as const),
+    ),
+  )(
+    "the trick %s ends just before Seven reaches his place (%s), also after a long flight",
+    (trick, stand) => {
+      const state = createState(1, {});
+      startLesson(state, [{ kind: "visit", x: 250, y: 20, stand, trick }]);
+      let landed = 0;
+      while (state.over === null && state.tick < 20 * TICKS_PER_SECOND) {
+        for (const event of step(state, NO_INPUT)) {
+          if (event.type === "seven-landed") landed = state.lesson!.stepTicks / TICKS_PER_SECOND;
+        }
       }
-    }
-    expect(trickStart(trick, "mark") + TRICK_SECONDS[trick]).toBeLessThan(landed);
-  });
+      const ends = trickStart(trick, stand) + TRICK_SECONDS[trick];
+      expect(ends).toBeLessThan(landed);
+      expect(landed - ends).toBeLessThan(0.3);
+      // On a flight with loops, the trick comes after the loops.
+      const loopsEnd = FLIGHTS[stand].seconds * (FLIGHTS[stand].loops?.to ?? 0);
+      expect(trickStart(trick, stand)).toBeGreaterThanOrEqual(VISIT.flight.from + loopsEnd);
+    },
+  );
 
   test("the step catch brings a bubble and aphids: after the catch, Seven shoots them with the rush", () => {
     const state = createState(1, {});

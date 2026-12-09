@@ -36,7 +36,8 @@ export const FLOWER_RADIUS = 34;
  * the direction of his flight. There he lands and sits. At a workshop with only a mark (`stand` "mark"), no mechanic
  * shows: he does not see her and is not surprised, and he lands on the mark. A workshop can give him a trick: he flies
  * it just before he lands. It ends at the part `trick.endsAt` of the time of his flight: then he is nearly at his
- * place, and his landing does not cut it off.
+ * place, and his landing does not cut it off. (He lands when he is near his place, before the end of the flight: on
+ * a long flight earlier, because he slows down more at its end.)
  */
 export const VISIT = {
   approach: ARRIVAL,
@@ -223,7 +224,7 @@ function nextStep(state: GameState, lesson: LessonState, events: SimEvent[]): vo
 }
 
 /** The time in the scene (seconds from its start) when Seven starts his trick: it ends just before he lands. */
-export function trickStart(trick: Trick, stand: ShopStand = "tree"): number {
+export function trickStart(trick: Trick, stand: ShopStand): number {
   return VISIT.flight.from + FLIGHTS[stand].seconds * VISIT.trick.endsAt - TRICK_SECONDS[trick];
 }
 
@@ -469,7 +470,7 @@ export function moveLesson(state: GameState, events: SimEvent[]): void {
     }
     if (
       step.trick !== undefined &&
-      lesson.stepTicks === ticksOf(trickStart(step.trick, step.stand))
+      lesson.stepTicks === ticksOf(trickStart(step.trick, step.stand ?? "tree"))
     ) {
       events.push({ type: "seven-trick", trick: step.trick });
     }

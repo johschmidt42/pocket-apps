@@ -24,7 +24,7 @@ const LINE = "font-bold [text-shadow:0_2px_6px_rgb(0_0_0/0.8)]";
  * says so. "Continue" goes back to the map.
  */
 export function WorkshopScreen({
-  greeting = "promise",
+  greeting,
   offers,
   upTo,
   progress,
@@ -32,7 +32,7 @@ export function WorkshopScreen({
   onDone,
 }: {
   /** What the mechanic says. */
-  greeting?: WorkshopGreeting;
+  greeting: WorkshopGreeting;
   offers: UpgradeName[];
   upTo: number;
   progress: CampaignProgress;

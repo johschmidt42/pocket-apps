@@ -536,7 +536,7 @@ const root: Part = {
 const BASE: Pose = { strap: { grow: [1, 0.86, 1] }, "needle-eye": { grow: [1, 2, 1] } };
 
 /** Her head turns this far to the side when she looks to the side (`look`), in radians. */
-const HEAD_TURN = 0.6;
+export const HEAD_TURN = 0.6;
 
 /** She breathes and moves her feelers a little. Her head turns where she looks (`look`: [to the side, up]). */
 function idle(input: FigureInput): Pose {

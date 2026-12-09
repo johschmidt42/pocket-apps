@@ -11,7 +11,7 @@ import { liftScale } from "./tree-perspective.ts";
  * perspective of the tall tree (`mound-view.ts`): its top is near the camera, as the deck of the tree, and the
  * workshop looks as large as Seven, while the small ants walk on the floor far under it (the user, 2026-12-09).
  *
- * The warm light of the entrance falls on her and on Seven too: `WARMTH`, a light of the scene (`shop-view.ts`).
+ * The warm light of the entrance falls on her and on Seven too: `WARMTHS`, a light of the scene (`shop-view.ts`).
  *
  * The places are in field units around the sister (`MOUND` and the others, y up), on the top of the mound. The light
  * comes from the top left, as in all of the nest.
@@ -39,8 +39,7 @@ export const CAP = {
  * - "brood": in the brood chambers, the earth is warmer and redder, and her workshop is an empty pupa case that lies
  *   on the top, cut open at its end, with a curtain of silk in its opening (`mound-view.ts`).
  */
-export const MOUND_KINDS = ["tunnels", "brood"] as const;
-export type MoundKind = (typeof MOUND_KINDS)[number];
+export type MoundKind = "tunnels" | "brood";
 
 /** The color over the pictures of each kind: the brood chambers have a warm, red light. */
 const TINT: Record<MoundKind, string | null> = {

@@ -407,7 +407,7 @@ function curtainTexture(): CanvasTexture {
   return texture(canvas);
 }
 
-export function createMoundView(kind: MoundKind = "tunnels"): MoundView {
+export function createMoundView(kind: MoundKind): MoundView {
   const object = new Group();
   object.name = "workshop-mound";
   const haze = new Color();

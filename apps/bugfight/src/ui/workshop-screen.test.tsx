@@ -9,6 +9,7 @@ it("shows the upgrades with their prices, buys one, and goes on", async () => {
   const onDone = vi.fn();
   render(
     <WorkshopScreen
+      greeting="promise"
       offers={["strength", "magazine"]}
       upTo={1}
       progress={{ cleared: [], pollen: 25, upgrades: NO_UPGRADES }}
@@ -33,6 +34,7 @@ it("shows the upgrades with their prices, buys one, and goes on", async () => {
 it("marks a bought upgrade, and hides the hint after a purchase", () => {
   const screenWith = (pollen: number, upgrades: Upgrades) => (
     <WorkshopScreen
+      greeting="promise"
       offers={["strength", "magazine"]}
       upTo={1}
       progress={{ cleared: [], pollen, upgrades }}
@@ -51,6 +53,7 @@ it("marks a bought upgrade, and hides the hint after a purchase", () => {
 it("sells the next steps in a later workshop: the steps of a workshop before do not count as bought here", () => {
   render(
     <WorkshopScreen
+      greeting="promise"
       offers={["strength", "magazine"]}
       upTo={2}
       progress={{ cleared: [], pollen: 70, upgrades: { strength: 1, magazine: 2 } }}
@@ -68,6 +71,7 @@ it("sells the next steps in a later workshop: the steps of a workshop before do 
 it("says so when the pollen are too few for each upgrade", () => {
   render(
     <WorkshopScreen
+      greeting="promise"
       offers={["strength", "magazine"]}
       upTo={1}
       progress={{ cleared: [], pollen: 3, upgrades: NO_UPGRADES }}
@@ -84,6 +88,7 @@ it("says so when the pollen are too few for each upgrade", () => {
 it("shows a full jar and no button to buy when Seven owns all upgrades", () => {
   render(
     <WorkshopScreen
+      greeting="promise"
       offers={["strength", "magazine"]}
       upTo={1}
       progress={{ cleared: [], pollen: 0, upgrades: { strength: 1, magazine: 1 } }}

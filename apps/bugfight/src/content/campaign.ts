@@ -47,8 +47,8 @@ export type Hazard = (typeof HAZARDS)[number];
 /**
  * What stands at the place of a workshop (`ShopPlace`):
  * - "tree": the tree with the shop of the mechanic on its deck, and the mechanic (the first workshop, in the garden).
- * - "mark": only the round mark where Seven lands (the user's wish, 2026-12-09: the workshops of the ant nest work
- *   first, their models come later). No mechanic shows.
+ * - "mark": only the round mark where Seven lands, with no mechanic: for a workshop before its model is made (so the
+ *   workshops of the ant nest started, 2026-12-09).
  * - "mound": a high mound of earth in the tunnels of the ant nest, with the workshop on its flat top, a bottle cap where
  *   Seven lands, and a sister of the mechanic: an ant-mimic jumping spider (`models/antspider.ts`, the user agreed on
  *   2026-12-09). It is high, as the deck of the tree: the workshop is larger than the small ants on the floor.
@@ -358,7 +358,7 @@ export const CAMPAIGN: CampaignPart[] = [
         onlyPrimary: false,
       },
       // The second workshop, just before the queen, in the brood chambers: the last pollen buy strength for her.
-      // Seven flies a somersault with a twist. (Its mark is at the right, as the first one: the menu of the workshop
+      // Seven flies a somersault with a twist. (Its mound is at the right, as the first one: the menu of the workshop
       // covers the left side.)
       {
         id: "queen-workshop",
