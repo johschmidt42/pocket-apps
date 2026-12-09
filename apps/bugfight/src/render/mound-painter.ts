@@ -52,7 +52,8 @@ export const WARMTH = {
 /** The lantern: a glass bead with a glowworm in it. The view adds its flickering light there. */
 export const LANTERN = { x: -42, y: 82, radius: 12 };
 
-const SIGN = { x: 58, y: 108 };
+/** The sign of the workshop: a 3D model (`mound-view.ts`), stuck in a heap of earth at this place. */
+export const MOUND_SIGN = { x: 58, y: 108 };
 const THIMBLE = { x: 96, y: -92 };
 const PINS = [
   { from: { x: -128, y: 52 }, to: { x: -62, y: 24 }, head: hsl(352, 70, 52) },
@@ -122,7 +123,6 @@ export function paintTop(context: CanvasRenderingContext2D): void {
   for (const pin of PINS) paintPin(context, onTop(pin.from), onTop(pin.to), pin.head);
   paintThimble(context, onTop(THIMBLE));
   paintLantern(context, onTop(LANTERN));
-  paintSign(context, onTop(SIGN));
 }
 
 /** Paints the earth of the slopes, for the whole way around the mound (x) from its foot (bottom) to its top (top). */
@@ -557,53 +557,5 @@ function paintLantern(context: CanvasRenderingContext2D, center: Point): void {
   });
   stroke(context, hsl(0, 0, 100, 0.7), 1.8, () => {
     context.arc(center.x, center.y, radius * 0.78, 1.15 * Math.PI, 1.45 * Math.PI);
-  });
-}
-
-/**
- * The sign of the workshop: a round board on a stake, as the sign of the first workshop, with a gear and a wrench and
- * no words. From above, the board leans a little: it is a flat oval, and its stake throws a shade.
- */
-function paintSign(context: CanvasRenderingContext2D, center: Point): void {
-  stroke(context, hsl(20, 30, 3, 0.45), 3.5, () => {
-    traceLine(context, [center, { x: center.x + 15, y: center.y + 20 }], 0);
-  });
-  context.filter = "blur(3px)";
-  fill(context, hsl(20, 30, 3, 0.5), () => {
-    traceOval(context, { x: center.x + 7, y: center.y + 9 }, 24, 19, 0, 0);
-  });
-  context.filter = "none";
-  fill(
-    context,
-    glow(context, { x: center.x - 7, y: center.y - 7 }, 0, 30, [hsl(34, 50, 52), hsl(28, 46, 30)]),
-    () => {
-      traceOval(context, center, 22, 18, 0, 0);
-    },
-  );
-  stroke(context, hsl(26, 40, 18), 2, () => {
-    traceOval(context, center, 22, 18, 0, 0);
-  });
-  const gear = { x: center.x - 6, y: center.y };
-  const teeth = Array.from({ length: 16 }, (_, index) =>
-    away(gear, (FULL * index) / 16, index % 2 === 0 ? 9.5 : 7.3),
-  );
-  fill(context, hsl(40, 30, 84), () => {
-    traceLine(context, teeth, 0, true);
-  });
-  fill(context, hsl(28, 46, 34), () => {
-    traceOval(context, gear, 3.4, 3.4, 0, 0);
-  });
-  stroke(context, hsl(210, 10, 80), 3, () => {
-    traceLine(
-      context,
-      [
-        { x: center.x - 2, y: center.y + 8 },
-        { x: center.x + 11, y: center.y - 7 },
-      ],
-      0,
-    );
-  });
-  stroke(context, hsl(210, 10, 80), 2.6, () => {
-    context.arc(center.x + 12, center.y - 8, 3.5, 0.6 * Math.PI, 2.2 * Math.PI);
   });
 }

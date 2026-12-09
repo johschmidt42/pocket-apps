@@ -449,7 +449,15 @@ describe("the picture of the game", () => {
     };
     frame();
     const mound = shop.getObjectByName("workshop-mound")!;
-    for (const part of ["mound-foot", "mound-slope", "mound-top", "lantern-light"]) {
+    // The sign of the workshop: the round shop sign, stuck in a heap of earth.
+    for (const part of [
+      "mound-foot",
+      "mound-slope",
+      "mound-top",
+      "lantern-light",
+      "mound-sign-heap",
+      "mound-sign-picture",
+    ]) {
       expect(mound.getObjectByName(part)).toBeDefined();
     }
     // The sister has her disguise: a headband with false antennas.

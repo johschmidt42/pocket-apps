@@ -4,6 +4,7 @@ import {
   CanvasTexture,
   CircleGeometry,
   Color,
+  DoubleSide,
   Group,
   LatheGeometry,
   LinearFilter,
@@ -13,8 +14,10 @@ import {
   MeshLambertMaterial,
   PlaneGeometry,
   RepeatWrapping,
+  SphereGeometry,
   SRGBColorSpace,
   Vector2,
+  Vector3,
 } from "three";
 import { context2d } from "./paint-canvas.ts";
 import {
@@ -22,11 +25,13 @@ import {
   LANTERN,
   MOUND,
   MOUND_SCALE,
+  MOUND_SIGN,
   paintFoot,
   paintSlope,
   paintTop,
   TOP_REACH,
 } from "./mound-painter.ts";
+import { SIGN_BOARD_SIZE, signGeometries, signTexture } from "./shop-sign.ts";
 import { drawnInFront, GROUND_Z, withPerspective } from "./tree-perspective.ts";
 
 /**
@@ -154,6 +159,66 @@ function softLight(): CanvasTexture {
   return new CanvasTexture(canvas);
 }
 
+/**
+ * The sign of the workshop on the top of the mound (the user's wish, 2026-12-09): the round shop sign of the first
+ * workshop, a fifth of it stuck in a heap of earth. The heap is a part of the model. The board leans back, turned to
+ * the camera, as the sign of the first workshop: its picture stands upright in the view.
+ */
+function createStuckSign(haze: Color): { object: Group; dispose: () => void } {
+  const object = new Group();
+  object.name = "mound-sign";
+  const { radius } = SIGN_BOARD_SIZE;
+  const ground = new Vector3(MOUND_SIGN.x, MOUND_SIGN.y, MOUND.lift);
+  // The heap of earth: a flat half ball on the top.
+  const heapGeometry = new SphereGeometry(1, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2)
+    .rotateX(Math.PI / 2)
+    .scale(STUCK.heap.wide, STUCK.heap.deep, STUCK.heap.high)
+    .translate(ground.x, ground.y, ground.z);
+  const heapMaterial = withPerspective(new MeshLambertMaterial({ color: STUCK.heap.color }), haze);
+  const heap = new Mesh(heapGeometry, heapMaterial);
+  heap.name = "mound-sign-heap";
+  // The board: its face looks to the bottom of the view and up, to the camera.
+  const face = new Vector3(0, -Math.cos(STUCK.lean), Math.sin(STUCK.lean));
+  const up = new Vector3(0, Math.sin(STUCK.lean), Math.cos(STUCK.lean));
+  const across = new Vector3().crossVectors(up, face);
+  // A fifth of its height is in the heap: its lowest point is that far under the top of the heap.
+  const heapTop = ground.clone().setZ(ground.z + STUCK.heap.high);
+  const middle = heapTop.clone().addScaledVector(up, radius - STUCK.buried * 2 * radius);
+  const { board, picture } = signGeometries(across, up, face, middle);
+  const woodMaterial = withPerspective(new MeshLambertMaterial({ color: "#8a5e36" }), haze);
+  const boardMesh = new Mesh(board, woodMaterial);
+  const pictureTexture = signTexture();
+  const pictureMaterial = withPerspective(
+    new MeshLambertMaterial({ map: pictureTexture, transparent: true, side: DoubleSide }),
+    haze,
+  );
+  pictureMaterial.polygonOffset = true;
+  pictureMaterial.polygonOffsetFactor = -2;
+  pictureMaterial.polygonOffsetUnits = -2;
+  const pictureMesh = new Mesh(picture, pictureMaterial);
+  pictureMesh.name = "mound-sign-picture";
+  pictureMesh.renderOrder = 1;
+  object.add(boardMesh, pictureMesh, heap);
+  return {
+    object,
+    dispose() {
+      for (const geometry of [heapGeometry, board, picture]) geometry.dispose();
+      for (const material of [heapMaterial, woodMaterial, pictureMaterial]) material.dispose();
+      pictureTexture.dispose();
+    },
+  };
+}
+
+/**
+ * The sign in its heap: how far the board leans back from upright (radians: it is turned to the camera), the part of
+ * its height in the heap, and the size and the color of the heap.
+ */
+const STUCK = {
+  lean: 0.95,
+  buried: 0.2,
+  heap: { wide: 40, deep: 30, high: 18, color: "#9a7650" },
+};
+
 export function createMoundView(): MoundView {
   const object = new Group();
   object.name = "workshop-mound";
@@ -204,6 +269,9 @@ export function createMoundView(): MoundView {
   top.name = "mound-top";
   mound.add(top);
 
+  const sign = createStuckSign(haze);
+  object.add(sign.object);
+
   const lightPicture = softLight();
   const lightMaterial = withPerspective(
     new MeshBasicMaterial({
@@ -239,6 +307,7 @@ export function createMoundView(): MoundView {
         LIGHT.flicker * (Math.sin(time * slow) * 0.6 + Math.sin(time * fast) * 0.4);
     },
     dispose() {
+      sign.dispose();
       for (const mesh of [foot, slope, top, light]) mesh.geometry.dispose();
       for (const material of [footMaterial, slopeMaterial, topMaterial, lightMaterial])
         material.dispose();

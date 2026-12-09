@@ -22,7 +22,7 @@ import {
   Vector3,
 } from "three";
 import { VISIT } from "../sim/lesson.ts";
-import { traceRounded } from "./picnic-things.ts";
+import { roundBox, SIGN_BOARD_SIZE, signGeometries, signTexture } from "./shop-sign.ts";
 import { canvasTexture, liftScale, withPerspective } from "./tree-perspective.ts";
 
 /**
@@ -79,8 +79,6 @@ const ENTRANCE = { width: 100, height: 190 };
 const SIGN = {
   arm: { lift: 600, length: 30, thickness: 9 },
   turn: -0.32,
-  radius: 34,
-  thickness: 7,
   rope: 12,
   lean: 0.8,
 };
@@ -106,25 +104,6 @@ const MARK_RADIUS = 46;
 /** The direction of the front and the direction along the bark (to the left of the front), on the ground. */
 const FRONT = new Vector3(Math.cos(FACING), Math.sin(FACING), 0);
 const ALONG = new Vector3(-Math.sin(FACING), Math.cos(FACING), 0);
-
-/** Traces a box with round corners (the canvas of the tests has no `roundRect`). */
-function roundBox(
-  context: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  radius: number,
-): void {
-  const corners = [
-    { x, y },
-    { x: x + width, y },
-    { x: x + width, y: y + height },
-    { x, y: y + height },
-  ];
-  context.beginPath();
-  traceRounded(context, corners, radius);
-}
 
 /** The planks of the deck, seen from above: 4 planks in 256 units, along the bark, with nails at their ends. */
 function planksTexture(): CanvasTexture {
@@ -231,74 +210,6 @@ function entranceTexture(): CanvasTexture {
     context.fill();
     context.filter = "none";
   });
-}
-
-/** The sign: a dark board with a light frame and four nails, a light gear and wrench on it. */
-function signTexture(): CanvasTexture {
-  return canvasTexture(256, 256, (context) => {
-    // A round board: a rim of light wood, a dark middle, and four nails.
-    context.fillStyle = "#c79a5c";
-    context.beginPath();
-    context.arc(128, 128, 126, 0, Math.PI * 2);
-    context.fill();
-    context.fillStyle = SIGN_BOARD;
-    context.beginPath();
-    context.arc(128, 128, 110, 0, Math.PI * 2);
-    context.fill();
-    context.fillStyle = "#c79a5c";
-    for (let nail = 0; nail < 4; nail++) {
-      const angle = Math.PI / 4 + (nail * Math.PI) / 2;
-      context.beginPath();
-      context.arc(128 + Math.cos(angle) * 96, 128 + Math.sin(angle) * 96, 6, 0, Math.PI * 2);
-      context.fill();
-    }
-    paintGearAndWrench(context, 128, 132, 0.85);
-  });
-}
-
-/** The dark board of the sign, and the light gear and wrench on it. */
-const SIGN_BOARD = "#4a2e19";
-const SIGN_LIGHT = "#f1dcae";
-
-/** A gear with a wrench across it, with its middle at (`x`, `y`), `size` times its first size. */
-function paintGearAndWrench(
-  context: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  size: number,
-): void {
-  context.save();
-  context.translate(x, y);
-  context.scale(size, size);
-  context.fillStyle = SIGN_LIGHT;
-  for (let tooth = 0; tooth < 8; tooth++) {
-    context.rotate(Math.PI / 4);
-    context.fillRect(-10, -56, 20, 22);
-  }
-  context.beginPath();
-  context.arc(0, 0, 42, 0, Math.PI * 2);
-  context.fill();
-  context.fillStyle = SIGN_BOARD;
-  context.beginPath();
-  context.arc(0, 0, 16, 0, Math.PI * 2);
-  context.fill();
-  // The wrench across it, from the bottom left to the top right, with a dark edge: it lies on the gear.
-  context.rotate(Math.PI / 4);
-  const wrench = (grow: number) => {
-    roundBox(context, -9 - grow, -54, 18 + grow * 2, 124 + grow, 9 + grow);
-    context.fill();
-    context.beginPath();
-    context.arc(0, -62, 24 + grow, 0, Math.PI * 2);
-    context.fill();
-  };
-  context.fillStyle = SIGN_BOARD;
-  wrench(7);
-  context.fillStyle = SIGN_LIGHT;
-  wrench(0);
-  // The open jaw at its head.
-  context.fillStyle = SIGN_BOARD;
-  context.fillRect(-9, -92, 18, 32);
-  context.restore();
 }
 
 /**
@@ -515,13 +426,11 @@ function glowTexture(): CanvasTexture {
  * A picture on the bark (the entrance, the sign) is drawn after the bark and a little in front of it: the bark is
  * see-through at its foot, so it is drawn with the see-through things, and with the same depth it covered the sign.
  */
-function onTheBark(mesh: Mesh): void {
+function onTheBark(mesh: Mesh<BufferGeometry, Material>): void {
   mesh.renderOrder = 1;
-  const material = mesh.material;
-  if (Array.isArray(material)) return;
-  material.polygonOffset = true;
-  material.polygonOffsetFactor = -2;
-  material.polygonOffsetUnits = -2;
+  mesh.material.polygonOffset = true;
+  mesh.material.polygonOffsetFactor = -2;
+  mesh.material.polygonOffsetUnits = -2;
 }
 
 /** Bends a plane onto the bark: its x goes around the trunk, its y up. */
@@ -566,7 +475,7 @@ function addHangingSign(
     geometry: BufferGeometry,
     texture: CanvasTexture,
     transparent: boolean,
-  ) => Mesh,
+  ) => Mesh<BufferGeometry, Material>,
   addWood: (mesh: Mesh) => void,
 ): void {
   const { arm } = SIGN;
@@ -593,18 +502,9 @@ function addHangingSign(
   // Its top hangs under the end of the arm on the ropes, and it swings out to the camera.
   const hang = new Vector3().crossVectors(face, along).normalize();
   const top = around(bark + arm.length - 8, SIGN.turn, arm.lift - arm.thickness / 2 - SIGN.rope);
-  const middle = top.clone().addScaledVector(hang, -SIGN.radius);
-  const board = new CylinderGeometry(SIGN.radius, SIGN.radius, SIGN.thickness, 40).applyMatrix4(
-    new Matrix4()
-      .makeBasis(pictureAcross, face, new Vector3().crossVectors(pictureAcross, face))
-      .setPosition(middle),
-  );
+  const middle = top.clone().addScaledVector(hang, -SIGN_BOARD_SIZE.radius);
+  const { board, picture } = signGeometries(pictureAcross, pictureUp, face, middle);
   addWood(new Mesh(board, wood));
-  const picture = new CircleGeometry(SIGN.radius * 0.98, 40).applyMatrix4(
-    new Matrix4()
-      .makeBasis(pictureAcross, pictureUp, face)
-      .setPosition(middle.clone().addScaledVector(face, SIGN.thickness / 2 + 0.6)),
-  );
   onTheBark(add("sign", picture, signTexture(), true));
   // The two ropes, from the arm to the top of the board.
   for (const side of [-1, 1]) {
@@ -615,7 +515,7 @@ function addHangingSign(
     ).addScaledVector(along, side * 15);
     const to = middle
       .clone()
-      .addScaledVector(hang, SIGN.radius * 0.86)
+      .addScaledVector(hang, SIGN_BOARD_SIZE.radius * 0.86)
       .addScaledVector(along, side * 15);
     const rope = new TubeGeometry(new CatmullRomCurve3([from, to]), 2, 1.4, 5, false);
     addWood(new Mesh(rope, wood));
