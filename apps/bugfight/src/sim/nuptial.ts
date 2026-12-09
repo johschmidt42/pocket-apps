@@ -2,7 +2,7 @@ import {
   NUPTIAL,
   PRINCESS,
   DRONE,
-  type NuptialFlight,
+  type NuptialSwarm,
   type NuptialGroup,
   type NuptialPath,
 } from "../content/enemies.ts";
@@ -12,15 +12,12 @@ import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
 import { dropPollen } from "./loot.ts";
 import { alongPath, pathLength, samplePath, type SampledPath } from "./paths.ts";
 import { random } from "./random.ts";
-import type { Drone, Enemy, GameState, Princess } from "./state.ts";
+import type { Drone, Enemy, GameState, Swarmer } from "./state.ts";
 
 // The nuptial flight ("Hochzeitsflug"): a hazard level of the ant nest. No enemy attacks. The winged males and the
 // young queens of the nest fly out in swarms: each swarm is a chain on one path through the field and out again. Seven
 // shoots as many as he can. A swarm in which he hits each member is perfect: a bonus of pollen. The level is won when
 // the last swarm is gone. See `NUPTIAL` in `content/enemies.ts`.
-
-/** A member of a swarm: a winged male or a young queen. */
-type Swarmer = Drone | Princess;
 
 /** A lemniscate (a figure eight on its side) around (0, 60), from its left end once around. */
 function figureEight(): Point[] {
@@ -44,8 +41,8 @@ function spiralIn(): Point[] {
  * starts and ends out of the field (x ±800, y ±450):
  * - "arc": a wide arc down through the middle and up again.
  * - "wave": a wave across the field.
- * - "drop": a straight column from the top edge down, past Seven, out at the bottom. It falls at the place that
- *   `aim` of the swarm says, by Seven.
+ * - "drop": a straight column from the top edge down, past Seven, out at the bottom. The `aim` of the swarm gives
+ *   its place: on Seven or at one of his sides.
  * - "loop": across the top, a loop down to the lower half, and out.
  * - "dive": down at the side, a curve near the bottom edge, up at the other side.
  * - "eight": a figure eight across the field.
@@ -119,8 +116,11 @@ const SAMPLED: Record<NuptialPath, SampledPath> = {
   spiral: samplePath(PATH_POINTS.spiral),
 };
 
-/** A column that falls at Seven stays this far from the left and the right edge: the player sees it whole. */
-const AIM_EDGE = 120;
+/**
+ * A column that falls by Seven stays this far from the left and the right edge. Seven can fly nearer to the edge, but
+ * then his hit area touches a column there.
+ */
+export const AIM_EDGE = 40;
 
 /**
  * The point of a member on its path after the way `flown`, mirrored for a swarm from the right, and moved to the
@@ -132,26 +132,32 @@ export function swarmPoint(path: NuptialPath, side: 1 | -1, flown: number, shift
   return { x: side * point.x + shift, y: point.y };
 }
 
-/** The shift of the path of a swarm: for a swarm with `aim`, its place by Seven, but never near an edge. */
-function shiftOf(state: GameState, flight: NuptialFlight): number {
-  if (flight.aim === null) return 0;
+/**
+ * The shift of the path of a swarm: for a swarm with `aim`, its place by Seven. A column at his side that does not fit
+ * between him and the edge falls at his other side: it must not fall on him. A column never falls nearer to the edge
+ * than `AIM_EDGE`.
+ */
+function shiftOf(state: GameState, swarm: NuptialSwarm): number {
+  if (swarm.aim === null) return 0;
   const most = FIELD.width / 2 - AIM_EDGE;
-  return Math.min(Math.max(state.player.x + flight.aim, -most), most);
+  const wanted = state.player.x + swarm.aim;
+  const x = Math.abs(wanted) <= most ? wanted : state.player.x - swarm.aim;
+  return Math.min(Math.max(x, -most), most);
 }
 
 /** The time from the start of a swarm until its last member left the field at the end of the path. */
-export function flightSeconds(flight: NuptialFlight): number {
-  const members = flight.count + (flight.princess ? 1 : 0);
-  return (members - 1) * NUPTIAL.gapSeconds + pathLength(SAMPLED[flight.path]) / flight.speed;
+export function swarmSeconds(swarm: NuptialSwarm): number {
+  const members = swarm.count + (swarm.princess ? 1 : 0);
+  return (members - 1) * NUPTIAL.gapSeconds + pathLength(SAMPLED[swarm.path]) / swarm.speed;
 }
 
 /** The time of the whole nuptial flight: until the last member of the last swarm is gone. */
 export function nuptialSeconds(group: NuptialGroup): number {
-  return Math.max(0, ...group.flights.map((flight) => flight.at + flightSeconds(flight)));
+  return Math.max(0, ...group.swarms.map((swarm) => swarm.at + swarmSeconds(swarm)));
 }
 
 /** The seconds since the nuptial flight started. */
-function flightTime(state: GameState): number {
+function nuptialTime(state: GameState): number {
   return (state.tick - state.round.startTick) / TICKS_PER_SECOND;
 }
 
@@ -165,22 +171,27 @@ export function firstNuptialAttack(): GameState["attacks"]["drone"] {
   return { next: 0, perfectTicks: 0, perfect: null };
 }
 
-/** True while swarms are still to come: the level is not won before. */
+/**
+ * True while swarms are still to come, and while the bonus of a perfect swarm drops and its hint shows: the level is
+ * not won before. Thus Seven can also collect the bonus of the last swarm.
+ */
 export function isNuptialRunning(state: GameState): boolean {
   const group = state.wave.nuptial;
-  return group !== undefined && state.attacks.drone.next < group.flights.length;
+  if (group === undefined) return false;
+  const { next, perfect, perfectTicks } = state.attacks.drone;
+  return next < group.swarms.length || perfect !== null || perfectTicks > 0;
 }
 
 /** The part of the nuptial flight that is over, from 0 to 1, by its time. 0 without a nuptial flight. */
 export function nuptialPart(state: GameState): number {
   const group = state.wave.nuptial;
   if (group === undefined) return 0;
-  return Math.min(flightTime(state) / nuptialSeconds(group), 1);
+  return Math.min(nuptialTime(state) / nuptialSeconds(group), 1);
 }
 
 /** True in the first seconds of the nuptial flight: its hint shows. */
 export function showsNuptialHint(state: GameState): boolean {
-  return state.wave.nuptial !== undefined && flightTime(state) < NUPTIAL.hintSeconds;
+  return state.wave.nuptial !== undefined && nuptialTime(state) < NUPTIAL.hintSeconds;
 }
 
 /** True for a short time after a perfect swarm: its hint shows. */
@@ -189,36 +200,36 @@ export function showsPerfectHint(state: GameState): boolean {
 }
 
 /** The members of a swarm: its males in a chain, and its young queen at the end. They wait for their start. */
-function swarmOf(state: GameState, flight: NuptialFlight, number: number): Swarmer[] {
+function swarmOf(state: GameState, swarm: NuptialSwarm, index: number): Swarmer[] {
   const firstId = state.nextId;
   const gap = ticksOf(NUPTIAL.gapSeconds);
-  const shift = shiftOf(state, flight);
-  const start = swarmPoint(flight.path, flight.side, 0, shift);
-  const member = (index: number) => ({
-    id: firstId + index,
+  const shift = shiftOf(state, swarm);
+  const start = swarmPoint(swarm.path, swarm.side, 0, shift);
+  const member = (place: number): Omit<Swarmer, "kind" | "hitPoints"> => ({
+    id: firstId + place,
     x: start.x,
     y: start.y,
     prevX: start.x,
     prevY: start.y,
-    state: "waiting" as const,
+    state: "waiting",
     stateTicks: 0,
-    delayTicks: index * gap,
+    delayTicks: place * gap,
     gasTicks: 0,
-    flight: number,
-    path: flight.path,
-    side: flight.side,
-    speed: flight.speed,
+    swarm: index,
+    path: swarm.path,
+    side: swarm.side,
+    speed: swarm.speed,
     shift,
     flown: 0,
     spoiled: false,
   });
-  const drones: Swarmer[] = Array.from({ length: flight.count }, (_, index) => ({
-    ...member(index),
+  const drones: Swarmer[] = Array.from({ length: swarm.count }, (_, place) => ({
+    ...member(place),
     kind: "drone",
     hitPoints: DRONE.hitPoints,
   }));
-  if (!flight.princess) return drones;
-  return [...drones, { ...member(flight.count), kind: "princess", hitPoints: PRINCESS.hitPoints }];
+  if (!swarm.princess) return drones;
+  return [...drones, { ...member(swarm.count), kind: "princess", hitPoints: PRINCESS.hitPoints }];
 }
 
 /** True for a member of a swarm. */
@@ -235,7 +246,7 @@ function removeEscaped(state: GameState): void {
   );
   if (escaped.length === 0) return;
   for (const enemy of state.enemies) {
-    if (isSwarmer(enemy) && escaped.some((one) => isSwarmer(one) && one.flight === enemy.flight)) {
+    if (isSwarmer(enemy) && escaped.some((one) => isSwarmer(one) && one.swarm === enemy.swarm)) {
       enemy.spoiled = true;
     }
   }
@@ -263,13 +274,13 @@ export function nuptialFlies(
     director.perfect = null;
   }
   if (state.over !== null) return;
-  const seconds = flightTime(state);
+  const seconds = nuptialTime(state);
   for (;;) {
-    const flight = group.flights[director.next];
-    if (flight === undefined || flight.at > seconds) return;
-    const swarm = swarmOf(state, flight, director.next);
-    state.enemies.push(...swarm);
-    state.nextId += swarm.length;
+    const swarm = group.swarms[director.next];
+    if (swarm === undefined || swarm.at > seconds) return;
+    const members = swarmOf(state, swarm, director.next);
+    state.enemies.push(...members);
+    state.nextId += members.length;
     director.next += 1;
   }
 }
@@ -301,7 +312,7 @@ export function swarmerDied(state: GameState, member: Swarmer): void {
   const others = state.enemies.some(
     (enemy) =>
       isSwarmer(enemy) &&
-      enemy.flight === member.flight &&
+      enemy.swarm === member.swarm &&
       enemy.id !== member.id &&
       enemy.hitPoints > 0,
   );

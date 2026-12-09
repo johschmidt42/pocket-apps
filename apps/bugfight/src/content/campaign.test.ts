@@ -81,7 +81,7 @@ describe("the campaign", () => {
     // The nuptial flight plays in the wide hall of the storerooms, with its swarms.
     expect(levelOf("nuptial-flight")).toMatchObject({ hazard: "nuptial", form: "storerooms" });
     expect(wavesOfLevel(levelOf("nuptial-flight"))).toEqual([
-      { nuptial: { flights: NUPTIAL.flights } },
+      { nuptial: { swarms: NUPTIAL.swarms } },
     ]);
     // In "The Crumbling Roof", the roof crumbles in each wave; in the other levels with waves, it does not.
     for (const level of chapter?.levels ?? []) {

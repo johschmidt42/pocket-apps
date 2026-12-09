@@ -425,7 +425,8 @@ test("a player that does nothing dies in the cave-in", () => {
 
 // The nuptial flight of chapter 1: the bot shoots the swarms and gets out of their way. With the "Kernspucker", it hit
 // 172 of 232 members and 7 of 23 swarms whole, collected about 50 grains of pollen and lost 5 spots. A player who does
-// nothing died after about 60 seconds: the columns fall at him.
+// nothing died after about 60 seconds: the columns fall at him. One seed is enough: the swarms come by a fixed list,
+// and the bot played the same game with each of 6 seeds (only the pollen of the males differed).
 test("the bot wins the nuptial flight with the Kernspucker, and a player that does nothing loses", () => {
   const level = CAMPAIGN_LEVELS.find((entry) => entry.level.id === "nuptial-flight")?.level;
   if (level === undefined) throw new Error("No nuptial flight.");

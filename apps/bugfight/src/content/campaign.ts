@@ -556,7 +556,7 @@ function hazardWave(level: Extract<CampaignLevel, { kind: "hazard" }>): Wave {
     case "cavein":
       return { cavein: { kind: "hazard", seconds: level.seconds } };
     case "nuptial":
-      return { nuptial: { flights: NUPTIAL.flights } };
+      return { nuptial: { swarms: NUPTIAL.swarms } };
   }
 }
 

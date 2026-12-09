@@ -695,7 +695,7 @@ export type NuptialPath = (typeof NUPTIAL_PATHS)[number];
  * field units per second. With `aim` (only for the path "drop"), the column falls this far to the right of Seven (a
  * negative number: to the left): the path takes his place at the start of the swarm.
  */
-export type NuptialFlight = {
+export type NuptialSwarm = {
   at: number;
   path: NuptialPath;
   side: 1 | -1;
@@ -706,15 +706,15 @@ export type NuptialFlight = {
 };
 
 /** The nuptial flight in a wave: its swarms, in the order of their times. See `NUPTIAL` and `sim/nuptial.ts`. */
-export type NuptialGroup = { flights: readonly NuptialFlight[] };
+export type NuptialGroup = { swarms: readonly NuptialSwarm[] };
 
 /** A swarm of the nuptial flight with the usual numbers: from the left, no princess, the usual speed, not aimed. */
 function swarm(
   at: number,
   path: NuptialPath,
   count: number,
-  more: Partial<NuptialFlight> = {},
-): NuptialFlight {
+  more: Partial<NuptialSwarm> = {},
+): NuptialSwarm {
   return { at, path, side: 1, count, princess: false, speed: 460, aim: null, ...more };
 }
 
@@ -724,7 +724,7 @@ function swarm(
  * leave the nest. They fly in swarms, in long chains on wide paths through the field, and out again. They do not
  * attack, but a touch of their bodies costs Seven a spot. Seven shoots as many as he can: a male falls to one stone,
  * a young queen to three. A swarm in which Seven hits each member is "perfect": a bonus of pollen. The level is won
- * when the last swarm is gone. As the challenge stages of the classic shooters. All lengths are in field units, all
+ * when the last swarm is gone. The challenge stages of the classic shooters are the model. All lengths are in field units, all
  * times in seconds.
  */
 export const NUPTIAL = {
@@ -732,7 +732,7 @@ export const NUPTIAL = {
    * The swarms of the level, one each 3 to 4 seconds, often two at once, and slowly harder: more members, faster,
    * and columns that fall at Seven or at his sides.
    */
-  flights: [
+  swarms: [
     swarm(2.5, "arc", 10),
     swarm(5.5, "arc", 10, { side: -1 }),
     swarm(8.5, "wave", 12),

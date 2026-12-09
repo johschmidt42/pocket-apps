@@ -18,7 +18,7 @@ import type { EnemyKindName } from "../content/enemies.ts";
 import { NO_UPGRADES, type Upgrades } from "../content/upgrades.ts";
 import { FIRST_WAVE, type Wave } from "../content/waves.ts";
 import { createEnemies } from "./enemies.ts";
-import type { Countdown, RowAttack } from "./enemy-helpers.ts";
+import type { Countdown, Point, RowAttack } from "./enemy-helpers.ts";
 import { firstAttacks } from "./enemy-kinds.ts";
 import { FIELD } from "./field.ts";
 
@@ -1219,11 +1219,11 @@ export type LessonState = {
  * A member of a swarm of the nuptial flight: a winged male or a young queen. See `NUPTIAL` in `content/enemies.ts`
  * and `nuptial.ts`. It waits out of the field until its start (`delayTicks`), then it flies the path of its swarm.
  */
-type Swarmer = EnemyBase & {
+type SwarmMember = EnemyBase & {
   /** "waiting": before its start, with no picture. "flying": on the path. */
   state: "waiting" | "flying";
-  /** The number of its swarm in the list of the flight. The members of a swarm have the same number. */
-  flight: number;
+  /** The number of its swarm in the list of the swarms. The members of a swarm have the same number. */
+  swarm: number;
   path: NuptialPath;
   /** 1: it flies the path from the left. -1: the mirror picture, from the right. */
   side: Side;
@@ -1238,10 +1238,13 @@ type Swarmer = EnemyBase & {
 };
 
 /** A winged male of the nuptial flight. */
-export type Drone = Swarmer & { kind: "drone" };
+export type Drone = SwarmMember & { kind: "drone" };
 
 /** A young queen of the nuptial flight: at the end of a chain. */
-export type Princess = Swarmer & { kind: "princess" };
+export type Princess = SwarmMember & { kind: "princess" };
+
+/** A member of a swarm of the nuptial flight: a winged male or a young queen. */
+export type Swarmer = Drone | Princess;
 
 export type Enemy =
   | Ant
@@ -1329,7 +1332,7 @@ export type Attacks = {
    * The nuptial flight: the number of the next swarm in its list, the ticks that the hint of a perfect swarm still
    * shows, and the place of a perfect swarm whose bonus comes in the next tick (or `null`).
    */
-  drone: { next: number; perfectTicks: number; perfect: { x: number; y: number } | null };
+  drone: { next: number; perfectTicks: number; perfect: Point | null };
 };
 
 /** A burst of a caterpillar in this tick. */
