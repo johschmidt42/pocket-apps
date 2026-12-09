@@ -2,11 +2,14 @@ import { Button } from "@pocket-apps/ui/components/button";
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { ArrowUpRight, Pencil } from "lucide-react";
 import { folderText, missingText } from "./document-check.ts";
-import { sourceName } from "./documents.ts";
+import { linkKind, sourceName } from "./sources.ts";
 import { LINK_CLASS } from "./link-class.ts";
 import { ABOVE_ROW_CLASS, ROW_BUTTON_CLASS } from "./row-button.ts";
 import type { DocumentLink } from "./schema.ts";
 import { SourceIcon } from "./source-icon.tsx";
+
+/** The word for a link of each kind, for the names of the buttons. */
+const KIND_NAMES = { document: "Dokument", link: "Link" };
 
 type DocumentRowProps = {
   item: DocumentLink;
@@ -61,8 +64,8 @@ export function DocumentRow({ item, editing, onEdit }: DocumentRowProps) {
           size="icon-sm"
           variant="outline"
           className={ROW_BUTTON_CLASS}
-          aria-label={`Dokument ${item.title} bearbeiten`}
-          title={`Dokument ${item.title} bearbeiten`}
+          aria-label={`${KIND_NAMES[linkKind(item.link)]} ${item.title} bearbeiten`}
+          title={`${KIND_NAMES[linkKind(item.link)]} ${item.title} bearbeiten`}
           onClick={onEdit}
         >
           <Pencil />

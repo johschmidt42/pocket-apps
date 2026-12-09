@@ -4,7 +4,6 @@ import {
   addGroup,
   changeEarlierValue,
   changeFact,
-  detailsText,
   earlierRangeText,
   factCountText,
   type FactInput,
@@ -309,17 +308,18 @@ describe("facts", () => {
     expect(factCountText(4)).toBe("4 Angaben");
   });
 
-  it("names what the details of a fact hold", () => {
-    expect(detailsText(1, 0)).toBe("1 Dokument");
-    expect(detailsText(2, 1)).toBe("2 Dokumente, 1 früherer Wert");
-    expect(detailsText(0, 3)).toBe("3 frühere Werte");
-    expect(detailsText(0, 0)).toBe("Dokumente");
-  });
-
   it("asks before it removes a value, and names what goes away with it", () => {
-    expect(removeQuestion("Angabe „BIC“", 0, 0)).toBe("Angabe „BIC“ löschen?");
-    expect(removeQuestion("Angabe „Steuernummer“", 1, 2)).toBe(
+    const vertrag = { link: "https://1drv.ms/b/c/vertrag" };
+    const seite = { link: "https://www.bzst.de/" };
+    expect(removeQuestion("Angabe „BIC“", [], 0)).toBe("Angabe „BIC“ löschen?");
+    expect(removeQuestion("Angabe „Steuernummer“", [vertrag], 2)).toBe(
       "Angabe „Steuernummer“ löschen? Das löscht auch: 1 Dokument, 2 frühere Werte.",
+    );
+    expect(removeQuestion("Angabe „Website“", [seite, vertrag], 0)).toBe(
+      "Angabe „Website“ löschen? Das löscht auch: 1 Dokument, 1 Link.",
+    );
+    expect(removeQuestion("Angabe „Name“", [], 3)).toBe(
+      "Angabe „Name“ löschen? Das löscht auch: 3 frühere Werte.",
     );
   });
 

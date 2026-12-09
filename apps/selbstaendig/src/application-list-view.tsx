@@ -261,7 +261,7 @@ export function ApplicationListView({
           if (stepDialog.kind !== "edit") return;
           const { step } = stepDialog;
           const what = `Schritt „${STEP_LABELS[step.kind]} am ${formatDay(step.day)}“`;
-          if (!window.confirm(removeQuestion(what, step.documents.length, 0))) return;
+          if (!window.confirm(removeQuestion(what, step.documents, 0))) return;
           update((business) => removeStep(business, step.id));
           closeStepDialog();
         }}

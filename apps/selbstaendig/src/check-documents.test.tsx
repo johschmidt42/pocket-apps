@@ -183,7 +183,7 @@ describe("the check of the documents of a card", () => {
 
     // The rows show the folder, and the hint at the file that is gone.
     await user.click(dialog.getByRole("button", { name: "Schließen" }));
-    await user.click(screen.getByRole("button", { name: "Steuernummer: 2 Dokumente" }));
+    await user.click(screen.getByRole("button", { name: "Steuernummer: 2 Links" }));
     const documents = within(screen.getByRole("list", { name: "Dokumente: Steuernummer" }));
     // The fake links go to "onedrive.example", not to OneDrive.
     expect(documents.getByText("onedrive.example · /Steuer")).toBeInTheDocument();
@@ -195,9 +195,9 @@ describe("the check of the documents of a card", () => {
 
     // The dialog of the document tells the same.
     await user.click(screen.getByRole("button", { name: "Gruppe Steuer bearbeiten" }));
-    await user.click(screen.getByRole("button", { name: "Dokument Alter Brief bearbeiten" }));
+    await user.click(screen.getByRole("button", { name: "Link Alter Brief bearbeiten" }));
     expect(
-      within(screen.getByRole("dialog", { name: "Dokument bearbeiten" })).getByText(
+      within(screen.getByRole("dialog", { name: "Link bearbeiten" })).getByText(
         /^Nicht gefunden \(geprüft am .+\) · zuletzt: Brief\.pdf in \/Steuer\/Alt$/,
       ),
     ).toBeInTheDocument();
@@ -295,9 +295,9 @@ describe("the check of the documents of a card", () => {
   it("checks one document from its dialog and shows its new place there", async () => {
     const { user, folder } = await open();
     await user.click(screen.getByRole("button", { name: "Gruppe Steuer bearbeiten" }));
-    await user.click(screen.getByRole("button", { name: "Umsatzsteuer-ID: 2 Dokumente" }));
-    await user.click(screen.getByRole("button", { name: "Dokument Vertrag bearbeiten" }));
-    const documentDialog = within(screen.getByRole("dialog", { name: "Dokument bearbeiten" }));
+    await user.click(screen.getByRole("button", { name: "Umsatzsteuer-ID: 2 Links" }));
+    await user.click(screen.getByRole("button", { name: "Link Vertrag bearbeiten" }));
+    const documentDialog = within(screen.getByRole("dialog", { name: "Link bearbeiten" }));
     expect(
       documentDialog.getByText(/^Vertrag\.pdf in \/Steuer \(geprüft am .+\)$/),
     ).toBeInTheDocument();
@@ -338,8 +338,8 @@ describe("the check of the documents of a card", () => {
     const { user } = await open();
     await user.click(screen.getByRole("button", { name: "Gruppe Steuer bearbeiten" }));
     await user.click(screen.getByRole("button", { name: "Steuernummer: 1 früherer Wert" }));
-    await user.click(screen.getByRole("button", { name: "Dokument Bescheid 2023 bearbeiten" }));
-    const dialog = within(screen.getByRole("dialog", { name: "Dokument bearbeiten" }));
+    await user.click(screen.getByRole("button", { name: "Link Bescheid 2023 bearbeiten" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Link bearbeiten" }));
     expect(dialog.getByText("Die App hat die Datei noch nicht geprüft.")).toBeInTheDocument();
     // The check of one document tells where its file is.
     await user.click(dialog.getByRole("button", { name: "In OneDrive prüfen" }));
@@ -348,11 +348,11 @@ describe("the check of the documents of a card", () => {
     await user.click(check.getByRole("button", { name: "Schließen" }));
     await user.click(dialog.getByRole("button", { name: "Close" }));
 
-    await user.click(screen.getByRole("button", { name: "Umsatzsteuer-ID: 2 Dokumente" }));
-    await user.click(screen.getByRole("button", { name: "Dokument Seite bearbeiten" }));
+    await user.click(screen.getByRole("button", { name: "Umsatzsteuer-ID: 2 Links" }));
+    await user.click(screen.getByRole("button", { name: "Link Seite bearbeiten" }));
 
     expect(
-      within(screen.getByRole("dialog", { name: "Dokument bearbeiten" })).queryByRole("button", {
+      within(screen.getByRole("dialog", { name: "Link bearbeiten" })).queryByRole("button", {
         name: "In OneDrive prüfen",
       }),
     ).toBeNull();

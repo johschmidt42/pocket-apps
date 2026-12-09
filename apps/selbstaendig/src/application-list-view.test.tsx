@@ -405,8 +405,8 @@ describe("ApplicationListView", () => {
     );
     expect(documents.getByRole("link", { name: "Agenda" })).toBeInTheDocument();
     // The user can change the document: its row has the button for the dialog.
-    await user.click(documents.getByRole("button", { name: "Dokument Agenda bearbeiten" }));
-    const documentDialog = within(screen.getByRole("dialog", { name: "Dokument bearbeiten" }));
+    await user.click(documents.getByRole("button", { name: "Link Agenda bearbeiten" }));
+    const documentDialog = within(screen.getByRole("dialog", { name: "Link bearbeiten" }));
     await user.clear(documentDialog.getByLabelText("Name"));
     await user.type(documentDialog.getByLabelText("Name"), "Agenda des Gesprächs");
     await user.click(documentDialog.getByRole("button", { name: "Speichern" }));

@@ -1,7 +1,7 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { Box, Link2 } from "lucide-react";
 import type { ComponentType } from "react";
-import { sourceKind, type SourceKind } from "./documents.ts";
+import { sourceKind, type SourceKind } from "./sources.ts";
 import { GoogleDriveLogo } from "./google-drive-logo.tsx";
 import { OneDriveLogo } from "./onedrive-logo.tsx";
 

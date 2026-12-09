@@ -1,4 +1,5 @@
 import type { Business, EarlierValue, Fact, Group } from "./schema.ts";
+import { documentsText } from "./sources.ts";
 import { rangeText } from "./values.ts";
 
 /** A random ID. Works without a secure context, also under file://. */
@@ -52,24 +53,19 @@ export function earlierCountText(count: number): string {
 }
 
 /**
- * The documents and the earlier values of a fact as German text, for the question before a
- * removal: "2 Dokumente, 1 früherer Wert". Without documents and earlier values: "Dokumente".
+ * The question before the app removes `what`, for example a fact. It names the documents, the
+ * links and the earlier values that go away with it: "2 Dokumente, 1 Link, 1 früherer Wert".
  */
-export function detailsText(documentCount: number, earlierCount: number): string {
-  const parts = [];
-  if (documentCount > 0) parts.push(documentCountText(documentCount));
+export function removeQuestion(
+  what: string,
+  documents: readonly { link: string }[],
+  earlierCount: number,
+): string {
+  const parts = [documentsText(documents, ", ")];
   if (earlierCount > 0) parts.push(earlierCountText(earlierCount));
-  return parts.length === 0 ? "Dokumente" : parts.join(", ");
-}
-
-/**
- * The question before the app removes `what`, for example a fact. It names the documents and the
- * earlier values that go away with it.
- */
-export function removeQuestion(what: string, documentCount: number, earlierCount: number): string {
+  const details = parts.filter((part) => part !== "").join(", ");
   const question = `${what} löschen?`;
-  if (documentCount === 0 && earlierCount === 0) return question;
-  return `${question} Das löscht auch: ${detailsText(documentCount, earlierCount)}.`;
+  return details === "" ? question : `${question} Das löscht auch: ${details}.`;
 }
 
 /** True if the fact has a value. */

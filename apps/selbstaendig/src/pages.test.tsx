@@ -419,18 +419,21 @@ describe("Pages", () => {
   it("adds a link to a document to a client, changes it and removes it", async () => {
     const { user, folder } = await open(DATA, "#c1");
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
-    const documents = () => within(group("Muster GmbH").getByRole("list", { name: "Dokumente" }));
+    const documents = () =>
+      within(group("Muster GmbH").getByRole("list", { name: "Dokumente und Links" }));
 
-    expect(screen.queryByRole("heading", { name: "Dokumente" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Dokumente und Links" })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Kunden Muster GmbH bearbeiten" }));
     expect(
       group("Muster GmbH").getByText(
-        "Noch keine Dokumente. Füge einen Link hinzu, zum Beispiel auf einen Vertrag in OneDrive.",
+        "Noch keine Dokumente und Links. Füge zum Beispiel einen Vertrag aus OneDrive hinzu.",
       ),
     ).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Dokument zu Muster GmbH hinzufügen" }));
-    const dialog = within(screen.getByRole("dialog", { name: "Neues Dokument" }));
+    await user.click(
+      screen.getByRole("button", { name: "Dokument oder Link zu Muster GmbH hinzufügen" }),
+    );
+    const dialog = within(screen.getByRole("dialog", { name: "Dokument oder Link hinzufügen" }));
     await user.type(dialog.getByLabelText("Link"), "kein link");
     await user.click(dialog.getByRole("button", { name: "Speichern" }));
     expect(dialog.getByText("Gib einen Namen ein.")).toBeInTheDocument();
@@ -475,20 +478,22 @@ describe("Pages", () => {
 
     await user.click(group("Muster GmbH").getByRole("button", { name: "Fertig" }));
     expect(documents().getByRole("link", { name: "Vertrag" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Dokument Vertrag bearbeiten" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Dokument zu Muster GmbH hinzufügen" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Link Vertrag bearbeiten" })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Dokument oder Link zu Muster GmbH hinzufügen" }),
+    ).toBeNull();
 
     await user.click(screen.getByRole("button", { name: "Kunden Muster GmbH bearbeiten" }));
-    await user.click(screen.getByRole("button", { name: "Dokument Vertrag bearbeiten" }));
+    await user.click(screen.getByRole("button", { name: "Link Vertrag bearbeiten" }));
     confirm.mockReturnValueOnce(false);
-    await user.click(screen.getByRole("button", { name: "Dokument löschen" }));
-    expect(confirm).toHaveBeenCalledWith("Dokument „Vertrag“ löschen?");
-    expect(screen.getByRole("dialog", { name: "Dokument bearbeiten" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Link löschen" }));
+    expect(confirm).toHaveBeenCalledWith("Link „Vertrag“ löschen?");
+    expect(screen.getByRole("dialog", { name: "Link bearbeiten" })).toBeInTheDocument();
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).toBeNull();
 
-    await user.click(screen.getByRole("button", { name: "Dokument Vertrag bearbeiten" }));
-    await user.click(screen.getByRole("button", { name: "Dokument löschen" }));
+    await user.click(screen.getByRole("button", { name: "Link Vertrag bearbeiten" }));
+    await user.click(screen.getByRole("button", { name: "Link löschen" }));
     expect(screen.queryByRole("link", { name: "Vertrag" })).toBeNull();
     await waitFor(() => {
       expect(saved(folder).clients[0]?.documents).toEqual([]);
@@ -498,12 +503,14 @@ describe("Pages", () => {
   it("adds a link to a document to a project, and the project keeps it after a change", async () => {
     const { user, folder } = await open(DATA, "#old");
 
-    await user.click(screen.getByRole("button", { name: "Dokument zu ID-Graph hinzufügen" }));
+    await user.click(
+      screen.getByRole("button", { name: "Dokument oder Link zu ID-Graph hinzufügen" }),
+    );
     await user.type(screen.getByLabelText("Name"), "Einzelvertrag");
     await user.type(screen.getByLabelText("Link"), "https://drive.google.com/file/d/1/view");
     await user.click(screen.getByRole("button", { name: "Speichern" }));
 
-    const documents = within(group("ID-Graph").getByRole("list", { name: "Dokumente" }));
+    const documents = within(group("ID-Graph").getByRole("list", { name: "Dokumente und Links" }));
     expect(documents.getByRole("link", { name: "Einzelvertrag" })).toHaveAttribute(
       "href",
       "https://drive.google.com/file/d/1/view",

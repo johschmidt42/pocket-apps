@@ -1,5 +1,5 @@
 import { documentAddress, placeFor, type DocumentInput, type KnownPlace } from "./documents.ts";
-import { documentCountText } from "./facts.ts";
+import { documentsText } from "./sources.ts";
 import type { Application, ApplicationStep, Business, StepKind } from "./schema.ts";
 import { formatDay } from "./values.ts";
 
@@ -222,10 +222,13 @@ export function summaryText(
 /** The question before the app removes an application. It names what goes away with it. */
 export function applicationRemoveQuestion(application: Application): string {
   const steps = application.steps.length;
-  const documents = application.steps.reduce((sum, step) => sum + step.documents.length, 0);
+  const documents = documentsText(
+    application.steps.flatMap((step) => step.documents),
+    ", ",
+  );
   const contacts = application.contacts.length;
   const parts = [steps === 1 ? "1 Schritt" : `${String(steps)} Schritte`];
-  if (documents > 0) parts.push(documentCountText(documents));
+  if (documents !== "") parts.push(documents);
   if (contacts > 0) parts.push(contacts === 1 ? "1 Kontakt" : `${String(contacts)} Kontakte`);
   return `Bewerbung „${application.title}“ löschen? Das löscht auch: ${parts.join(", ")}.`;
 }

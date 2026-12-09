@@ -4,6 +4,7 @@ import { DocumentDialog, type DocumentDialogState } from "./document-dialog.tsx"
 import { DocumentRow } from "./document-row.tsx";
 import { changeDocument, documentsOf, removeDocument } from "./documents.ts";
 import { useDataFile } from "./schema.ts";
+import { linkKind } from "./sources.ts";
 
 /** The document that the dialog changes. The dialog gets it from the data of the moment. */
 type DocumentTarget = { kind: "closed" } | { kind: "edit"; documentId: string };
@@ -81,7 +82,8 @@ export function DocumentList({
       }}
       onRemove={() => {
         if (!edited) return;
-        if (!window.confirm(`Dokument „${edited.title}“ löschen?`)) return;
+        const kind = linkKind(edited.link) === "link" ? "Link" : "Dokument";
+        if (!window.confirm(`${kind} „${edited.title}“ löschen?`)) return;
         const { id } = edited;
         update((business) => removeDocument(business, id));
         closeDialog();
@@ -115,13 +117,13 @@ export function DocumentList({
     <section aria-labelledby={headingId} className="flex flex-col gap-1 border-t pt-3">
       <div className="flex min-h-8 items-center justify-between gap-2">
         <h4 id={headingId} className="text-sm font-semibold">
-          Dokumente
+          Dokumente und Links
         </h4>
         {canAdd && <AddDocumentButton ownerId={ownerId} ownerTitle={ownerTitle} size="sm" />}
       </div>
       {documents.length === 0 ? (
         <p className="text-muted-foreground">
-          Noch keine Dokumente. Füge einen Link hinzu, zum Beispiel auf einen Vertrag in OneDrive.
+          Noch keine Dokumente und Links. Füge zum Beispiel einen Vertrag aus OneDrive hinzu.
         </p>
       ) : (
         <ul aria-labelledby={headingId} className="flex flex-col">

@@ -189,7 +189,7 @@ describe("FactListView", () => {
       group("Steuer").getByRole("button", { name: "Umsatzsteuer-ID kopieren" }),
     ).toBeInTheDocument();
     expect(
-      group("Steuer").getByRole("button", { name: "Umsatzsteuer-ID: 1 Dokument" }),
+      group("Steuer").getByRole("button", { name: "Umsatzsteuer-ID: 1 Link" }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Umsatzsteuer-ID bearbeiten" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Angabe zu Steuer hinzufügen" })).toBeNull();
@@ -267,7 +267,7 @@ describe("FactListView", () => {
     expect(screen.getByText("6 von 7 Angaben eingetragen")).toBeInTheDocument();
     // The documents are details of the fact: a button says how many there are.
     expect(group("Steuer").queryByRole("link", { name: "Bescheid BZSt" })).toBeNull();
-    const details = group("Steuer").getByRole("button", { name: "Umsatzsteuer-ID: 1 Dokument" });
+    const details = group("Steuer").getByRole("button", { name: "Umsatzsteuer-ID: 1 Link" });
     expect(details).toHaveAttribute("aria-expanded", "false");
 
     await user.click(details);
@@ -283,14 +283,14 @@ describe("FactListView", () => {
     // A reader cannot change a document, but can add one: a new document changes nothing.
     expect(screen.queryByRole("button", { name: "Dokument Bescheid BZSt bearbeiten" })).toBeNull();
     await user.click(
-      screen.getByRole("button", { name: "Dokument zu Umsatzsteuer-ID hinzufügen" }),
+      screen.getByRole("button", { name: "Dokument oder Link zu Umsatzsteuer-ID hinzufügen" }),
     );
-    const dialog = within(screen.getByRole("dialog", { name: "Neues Dokument" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Dokument oder Link hinzufügen" }));
     await user.type(dialog.getByLabelText("Name"), "Bestätigung");
     await user.type(dialog.getByLabelText("Link"), "https://www.bzst.de/bestaetigung");
     await user.click(dialog.getByRole("button", { name: "Speichern" }));
     expect(documents.getByRole("link", { name: "Bestätigung" })).toBeInTheDocument();
-    expect(details).toHaveAccessibleName("Umsatzsteuer-ID: 2 Dokumente");
+    expect(details).toHaveAccessibleName("Umsatzsteuer-ID: 2 Links");
 
     await user.click(details);
     expect(group("Steuer").queryByRole("link", { name: "Bescheid BZSt" })).toBeNull();
@@ -343,15 +343,17 @@ describe("FactListView", () => {
       group("Steuer").getByRole("button", { name: "Steuernummer: 2 frühere Werte" }),
     ).toHaveTextContent("2 frühere Werte");
     expect(
-      group("Steuer").getByRole("button", { name: "Umsatzsteuer-ID: 1 Dokument" }),
-    ).toHaveTextContent("1 Dokument");
+      group("Steuer").getByRole("button", { name: "Umsatzsteuer-ID: 1 Link" }),
+    ).toHaveTextContent("1 Link");
     // A fact without documents and earlier values has no details.
     expect(group("Geschäftskonto").queryByRole("button", { name: /^IBAN: / })).toBeNull();
 
     // While the user changes the group, a fact without details has the button for a document.
     await user.click(screen.getByRole("button", { name: "Gruppe Geschäftskonto bearbeiten" }));
     expect(
-      group("Geschäftskonto").getByRole("button", { name: "Dokument zu IBAN hinzufügen" }),
+      group("Geschäftskonto").getByRole("button", {
+        name: "Dokument oder Link zu IBAN hinzufügen",
+      }),
     ).toBeInTheDocument();
     expect(group("Geschäftskonto").queryByRole("button", { name: /^IBAN: / })).toBeNull();
   });
@@ -408,9 +410,11 @@ describe("FactListView", () => {
     // A reader adds a document to an earlier value, but cannot change the value or a document.
     expect(list.queryByRole("button", { name: /bearbeiten$/ })).toBeNull();
     await user.click(
-      list.getByRole("button", { name: "Dokument zu Früherer Wert 111/111/11111 hinzufügen" }),
+      list.getByRole("button", {
+        name: "Dokument oder Link zu Früherer Wert 111/111/11111 hinzufügen",
+      }),
     );
-    const dialog = within(screen.getByRole("dialog", { name: "Neues Dokument" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Dokument oder Link hinzufügen" }));
     await user.type(dialog.getByLabelText("Name"), "Erster Bescheid");
     await user.type(dialog.getByLabelText("Link"), "https://1drv.ms/b/erster-bescheid");
     await user.click(dialog.getByRole("button", { name: "Speichern" }));
@@ -660,9 +664,11 @@ describe("FactListView", () => {
     );
 
     await user.click(
-      screen.getByRole("button", { name: "Dokument zu Früherer Wert 111/111/11111 hinzufügen" }),
+      screen.getByRole("button", {
+        name: "Dokument oder Link zu Früherer Wert 111/111/11111 hinzufügen",
+      }),
     );
-    const dialog = within(screen.getByRole("dialog", { name: "Neues Dokument" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Dokument oder Link hinzufügen" }));
     await user.type(dialog.getByLabelText("Name"), "Erster Bescheid");
     await user.type(dialog.getByLabelText("Link"), "https://1drv.ms/b/erster-bescheid");
     await save(user);
@@ -827,8 +833,10 @@ describe("FactListView", () => {
       ]);
     });
 
-    await user.click(screen.getByRole("button", { name: "Dokument zu Bank hinzufügen" }));
-    const documentDialog = within(screen.getByRole("dialog", { name: "Neues Dokument" }));
+    await user.click(screen.getByRole("button", { name: "Dokument oder Link zu Bank hinzufügen" }));
+    const documentDialog = within(
+      screen.getByRole("dialog", { name: "Dokument oder Link hinzufügen" }),
+    );
     await user.type(documentDialog.getByLabelText("Name"), "Kontovertrag");
     await user.type(documentDialog.getByLabelText("Link"), "bank.example.com/vertrag");
     await save(user);
@@ -837,9 +845,10 @@ describe("FactListView", () => {
       "href",
       "https://bank.example.com/vertrag",
     );
-    expect(
-      group("Geschäftskonto").getByRole("button", { name: "Bank: 1 Dokument" }),
-    ).toHaveAttribute("aria-expanded", "true");
+    expect(group("Geschäftskonto").getByRole("button", { name: "Bank: 1 Link" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
     await waitFor(() => {
       expect(savedFact(folder, "Bank")?.documents).toMatchObject([
         {
