@@ -15,7 +15,7 @@ import { Field } from "@pocket-apps/ui/field";
 import { useState } from "react";
 import { z } from "zod";
 import { FIRST_STEP_KINDS, sentDocument, type FirstStepKind } from "./applications.ts";
-import type { DocumentInput } from "./documents.ts";
+import type { DocumentInput, KnownPlace } from "./documents.ts";
 import type { Application, Partner } from "./schema.ts";
 import { SentDocumentFields } from "./sent-document-fields.tsx";
 
@@ -96,13 +96,14 @@ function ApplicationForm({ state, platforms, onSave }: ApplicationFormProps) {
   const [firstKind, setFirstKind] = useState<FirstStepKind>("applied");
   const [day, setDay] = useState(state.kind === "new" ? state.today : "");
   const [link, setLink] = useState("");
+  const [known, setKnown] = useState<KnownPlace | null>(null);
   const [documentTitle, setDocumentTitle] = useState("");
   // The errors show only after the first try to save.
   const [triedSave, setTriedSave] = useState(false);
 
   const isNew = application === null;
   const parsedDay = z.iso.date().safeParse(day);
-  const sent = sentDocument(link, documentTitle);
+  const sent = sentDocument(link, documentTitle, known);
   const errors = {
     title: title.trim() === "" ? "Gib einen Titel ein." : null,
     platformTitle:
@@ -270,6 +271,10 @@ function ApplicationForm({ state, platforms, onSave }: ApplicationFormProps) {
             title={documentTitle}
             error={triedSave ? errors.document : null}
             onLinkChange={setLink}
+            onPick={(picked) => {
+              setLink(picked.link);
+              setKnown(picked);
+            }}
             onTitleChange={setDocumentTitle}
           />
         </>

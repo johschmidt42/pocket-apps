@@ -1,6 +1,7 @@
 import { Button } from "@pocket-apps/ui/components/button";
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { ArrowUpRight, Pencil } from "lucide-react";
+import { folderText, missingText } from "./document-check.ts";
 import { sourceName } from "./documents.ts";
 import { LINK_CLASS } from "./link-class.ts";
 import { ABOVE_ROW_CLASS, ROW_BUTTON_CLASS } from "./row-button.ts";
@@ -14,9 +15,15 @@ type DocumentRowProps = {
   onEdit: () => void;
 };
 
-/** One link to a document in a `<ul>`: the name as a link, and where the link goes. */
+/**
+ * One link to a document in a `<ul>`: the name as a link, where the link goes, and the folder of
+ * the file in OneDrive. A file that the last check did not find has a hint in red.
+ */
 export function DocumentRow({ item, editing, onEdit }: DocumentRowProps) {
-  const details = [sourceName(item.link), item.note].filter((part) => part !== "");
+  const place = item.oneDrive;
+  // The top folder tells nothing more than "OneDrive".
+  const folder = place?.found === true && place.folder !== "/" ? place.folder : "";
+  const details = [sourceName(item.link), folder, item.note].filter((part) => part !== "");
   return (
     <li className="relative -mx-2 flex items-start gap-3 rounded-xl px-2 py-2 hover:bg-muted/50">
       <span
@@ -41,6 +48,12 @@ export function DocumentRow({ item, editing, onEdit }: DocumentRowProps) {
         </a>
         {details.length > 0 && (
           <span className="text-xs text-muted-foreground">{details.join(" · ")}</span>
+        )}
+        {place?.found === false && (
+          <span className="text-xs text-destructive">
+            {missingText(place)}
+            {place.folder !== "" && ` · zuletzt in ${folderText(place.folder)}`}
+          </span>
         )}
       </div>
       {editing && (

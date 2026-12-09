@@ -29,7 +29,13 @@ const DATA: Business = {
         fact("name", "Name", "Finanzamt Musterstadt", {
           note: "Zuständig seit dem Umzug",
           documents: [
-            { id: "d1", title: "Schreiben", link: "https://www.finanzamt.bayern.de/", note: "" },
+            {
+              id: "d1",
+              title: "Schreiben",
+              link: "https://www.finanzamt.bayern.de/",
+              note: "",
+              oneDrive: null,
+            },
           ],
         }),
         fact("iban", "IBAN", "DE02120300000000202051"),

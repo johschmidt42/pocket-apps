@@ -36,7 +36,13 @@ const DATA: Business = {
           validFrom: "2024-02-01",
           note: "Bescheid vom 01.02.2024",
           documents: [
-            { id: "d9", title: "Bescheid", link: "https://example.com/bescheid-2024", note: "" },
+            {
+              id: "d9",
+              title: "Bescheid",
+              link: "https://example.com/bescheid-2024",
+              note: "",
+              oneDrive: null,
+            },
           ],
           earlier: [
             { id: "old", value: "111/111/11111", validFrom: null, note: "", documents: [] },
@@ -207,7 +213,13 @@ describe("facts", () => {
       ...INPUT,
       // A correction keeps the documents of the value.
       documents: [
-        { id: "d9", title: "Bescheid", link: "https://example.com/bescheid-2024", note: "" },
+        {
+          id: "d9",
+          title: "Bescheid",
+          link: "https://example.com/bescheid-2024",
+          note: "",
+          oneDrive: null,
+        },
       ],
       earlier: [{ id: "old", value: "111/111/11111", validFrom: null, note: "", documents: [] }],
     });
@@ -224,7 +236,13 @@ describe("facts", () => {
         validFrom: "2024-02-01",
         note: "Bescheid vom 01.02.2024",
         documents: [
-          { id: "d9", title: "Bescheid", link: "https://example.com/bescheid-2024", note: "" },
+          {
+            id: "d9",
+            title: "Bescheid",
+            link: "https://example.com/bescheid-2024",
+            note: "",
+            oneDrive: null,
+          },
         ],
       },
       { id: "old", value: "111/111/11111", validFrom: null, note: "", documents: [] },

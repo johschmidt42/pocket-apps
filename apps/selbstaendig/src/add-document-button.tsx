@@ -2,7 +2,7 @@ import { Button } from "@pocket-apps/ui/components/button";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { DocumentDialog } from "./document-dialog.tsx";
-import { addDocument } from "./documents.ts";
+import { addDocument, placeFor } from "./documents.ts";
 import { newId } from "./facts.ts";
 import { useDataFile } from "./schema.ts";
 
@@ -47,7 +47,8 @@ export function AddDocumentButton({
       </Button>
       <DocumentDialog
         state={open ? { kind: "new" } : { kind: "closed" }}
-        onSave={(input) => {
+        onSave={(fields, known) => {
+          const input = { ...fields, oneDrive: placeFor(fields.link, known) };
           update((business) => addDocument(business, ownerId, newId(), input));
           setOpen(false);
           onAdded?.();

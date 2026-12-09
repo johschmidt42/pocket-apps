@@ -450,7 +450,12 @@ describe("Pages", () => {
     expect(documents().getByText("OneDrive · vom 29.01.2024")).toBeInTheDocument();
     await waitFor(() => {
       expect(saved(folder).clients[0]?.documents).toMatchObject([
-        { title: "Rahmenvertrag", link: "https://1drv.ms/b/c/abc", note: "vom 29.01.2024" },
+        {
+          title: "Rahmenvertrag",
+          link: "https://1drv.ms/b/c/abc",
+          note: "vom 29.01.2024",
+          oneDrive: null,
+        },
       ]);
     });
 

@@ -5,14 +5,23 @@ import {
   documentAddress,
   documentsOf,
   documentTitleOf,
+  pickedPlace,
+  placeFor,
   removeDocument,
+  setPlaces,
   sourceKind,
   sourceName,
   type DocumentInput,
 } from "./documents.ts";
 import { schema, type Business } from "./schema.ts";
 
-const CONTRACT = { id: "d1", title: "Rahmenvertrag", link: "https://1drv.ms/b/abc", note: "" };
+const CONTRACT = {
+  id: "d1",
+  title: "Rahmenvertrag",
+  link: "https://1drv.ms/b/abc",
+  note: "",
+  oneDrive: null,
+};
 
 const DATA: Business = {
   groups: [{ id: "g1", title: "Steuer", validFrom: null, earlier: [], facts: [] }],
@@ -59,6 +68,7 @@ const INPUT: DocumentInput = {
   title: "Angebot",
   link: "https://drive.google.com/file/d/1/view",
   note: "Stand 2026",
+  oneDrive: null,
 };
 
 describe("documents", () => {
@@ -81,7 +91,7 @@ describe("documents", () => {
   });
 
   it("changes only the document with the ID, and keeps the ID", () => {
-    const next = changeDocument(addDocument(DATA, "p1", "d2", INPUT), "d1", INPUT);
+    const next = changeDocument(addDocument(DATA, "p1", "d2", INPUT), "d1", INPUT, null);
 
     expect(next.clients[0]?.documents).toEqual([{ ...INPUT, id: "d1" }]);
     expect(next.projects[0]?.documents).toEqual([{ ...INPUT, id: "d2" }]);
@@ -101,12 +111,19 @@ describe("documents", () => {
 });
 
 describe("documents of a fact", () => {
-  const LETTER = { id: "d7", title: "Schreiben", link: "https://1drv.ms/b/neu", note: "" };
+  const LETTER = {
+    id: "d7",
+    title: "Schreiben",
+    link: "https://1drv.ms/b/neu",
+    note: "",
+    oneDrive: null,
+  };
   const OLD_LETTER = {
     id: "d6",
     title: "Altes Schreiben",
     link: "https://1drv.ms/b/alt",
     note: "",
+    oneDrive: null,
   };
   const number = {
     id: "f1",
@@ -158,7 +175,7 @@ describe("documents of a fact", () => {
   });
 
   it("changes and removes a document of a fact and of an earlier value", () => {
-    const changed = changeDocument(WITH_FACTS, "d6", INPUT);
+    const changed = changeDocument(WITH_FACTS, "d6", INPUT, null);
     expect(documentsOf(changed, "e1")).toEqual([{ ...INPUT, id: "d6" }]);
     expect(documentsOf(changed, "f1")).toEqual([LETTER]);
 
@@ -190,9 +207,52 @@ describe("documents of a step of an application", () => {
     expect(documentsOf(added, "s1")).toEqual([{ ...INPUT, id: "d5" }]);
     expect(schema.validate.safeParse(added).success).toBe(true);
 
-    const changed = changeDocument(added, "d5", { ...INPUT, title: "Lebenslauf" });
+    const changed = changeDocument(added, "d5", { ...INPUT, title: "Lebenslauf" }, null);
     expect(documentsOf(changed, "s1")?.[0]?.title).toBe("Lebenslauf");
     expect(documentsOf(removeDocument(changed, "d5"), "s1")).toEqual([]);
+  });
+});
+
+describe("the place of a file in OneDrive", () => {
+  const PICKED = pickedPlace(
+    { name: "Angebot.pdf", link: "https://onedrive.live.com?id=A!s1", folder: "/Kunden" },
+    new Date("2026-12-09T12:00:00.000Z"),
+  );
+  const PLACE = PICKED.place;
+
+  it("takes the place of the picked file, for its link only", () => {
+    expect(PICKED).toEqual({
+      link: "https://onedrive.live.com?id=A!s1",
+      place: {
+        folder: "/Kunden",
+        fileName: "Angebot.pdf",
+        found: true,
+        checkedAt: "2026-12-09T12:00:00.000Z",
+      },
+    });
+    expect(placeFor("https://onedrive.live.com?id=A!s1", PICKED)).toBe(PLACE);
+    expect(placeFor("https://1drv.ms/b/x", PICKED)).toBeNull();
+    expect(placeFor("https://onedrive.live.com?id=A!s1", null)).toBeNull();
+  });
+
+  it("keeps the place of a document while its link stays, and takes the place of a new pick", () => {
+    const withPlace = setPlaces(DATA, new Map([["d1", PLACE]]));
+    expect(withPlace.clients[0]?.documents[0]?.oneDrive).toBe(PLACE);
+    expect(setPlaces(DATA, new Map())).toEqual(DATA);
+
+    const renamed = changeDocument(withPlace, "d1", { ...CONTRACT, title: "Vertrag" }, null);
+    expect(renamed.clients[0]?.documents[0]).toMatchObject({ title: "Vertrag", oneDrive: PLACE });
+
+    const other = changeDocument(
+      withPlace,
+      "d1",
+      { ...CONTRACT, link: "https://1drv.ms/b/x" },
+      null,
+    );
+    expect(other.clients[0]?.documents[0]?.oneDrive).toBeNull();
+
+    const picked = changeDocument(DATA, "d1", { ...CONTRACT, link: PICKED.link }, PICKED);
+    expect(picked.clients[0]?.documents[0]?.oneDrive).toBe(PLACE);
   });
 });
 

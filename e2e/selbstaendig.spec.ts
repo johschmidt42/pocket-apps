@@ -15,7 +15,14 @@ if (!app) throw new Error("App selbstaendig is missing.");
 const version = app.version;
 const FILE = "selbstaendig/selbstaendig.json";
 
-type DocumentLink = { id: string; title: string; link: string; note: string };
+type DocumentLink = {
+  id: string;
+  title: string;
+  link: string;
+  note: string;
+  /** Only in the saved file: the files of the tests are of schema version 4, without it. */
+  oneDrive?: { folder: string; fileName: string; found: boolean; checkedAt: string } | null;
+};
 type Earlier = {
   id: string;
   value: string;
@@ -170,7 +177,7 @@ test.describe("selbstaendig in Chrome and Edge", () => {
     await expect(tax.getByRole("link", { name: "Bescheid" })).toBeVisible();
     await expect(page.getByText("1 von 18 Angaben eingetragen")).toBeVisible();
     const saved = await savedFile(page);
-    expect(saved).toMatchObject({ app: "selbstaendig", schemaVersion: 4, savedWith: version });
+    expect(saved).toMatchObject({ app: "selbstaendig", schemaVersion: 5, savedWith: version });
     expect(savedFact(saved, "Umsatzsteuer-ID")).toMatchObject({
       value: "DE123456789",
       validFrom: "2024-01-23",
@@ -361,7 +368,7 @@ test.describe("selbstaendig in Chrome and Edge", () => {
     await openGroup(page, "Steuer");
     await expect(page.getByText("257/123/45678")).toBeVisible();
     const saved = await savedFile(page);
-    expect(saved.schemaVersion).toBe(4);
+    expect(saved.schemaVersion).toBe(5);
     expect(saved.data.applications).toEqual([]);
     expect(saved.data.groups[0]).toEqual({
       id: "g1",
@@ -377,7 +384,13 @@ test.describe("selbstaendig in Chrome and Edge", () => {
           note: "",
           // The link of the old versions is a document without a name of its own.
           documents: [
-            { id: "doc-t1", title: "Dokument", link: "https://example.com/bescheid", note: "" },
+            {
+              id: "doc-t1",
+              title: "Dokument",
+              link: "https://example.com/bescheid",
+              note: "",
+              oneDrive: null,
+            },
           ],
           earlier: [{ ...v1Earlier, note: "", documents: [] }],
         },
@@ -836,7 +849,7 @@ test.describe("selbstaendig: the applications", () => {
     await page.getByRole("tab", { name: "Bewerbungen" }).click();
     await expect(page.getByText("Noch keine Bewerbungen. Füge die erste hinzu.")).toBeVisible();
     const saved = await savedFile(page);
-    expect(saved.schemaVersion).toBe(4);
+    expect(saved.schemaVersion).toBe(5);
     expect(saved.data).toEqual({ ...v3Data, applications: [] });
     expect(await readDataFile(page, "selbstaendig/selbstaendig.backup-v3.json")).toBe(v3Text);
   });
@@ -851,12 +864,12 @@ test.describe("selbstaendig: a document from OneDrive", () => {
     // The tests have no internet. These fakes stand for the Microsoft login and for OneDrive.
     const cors = { "access-control-allow-origin": "*" };
     const tokenForms: Record<string, string>[] = [];
-    const graphItem = (id: string, name: string, kind: "folder" | "file") => ({
+    const graphItem = (id: string, name: string, kind: "folder" | "file", folder = "") => ({
       id,
       name,
       webUrl: `https://onedrive.live.com?cid=E2E&id=${id}`,
       [kind]: {},
-      parentReference: { path: "/drive/root:" },
+      parentReference: { path: `/drive/root:${folder}` },
     });
     await context.route(
       "https://login.microsoftonline.com/common/oauth2/v2.0/authorize?**",
@@ -877,10 +890,17 @@ test.describe("selbstaendig: a document from OneDrive", () => {
     });
     await context.route("https://graph.microsoft.com/v1.0/me/drive/**", (route) => {
       const url = decodeURIComponent(route.request().url());
+      // The check asks for the file by its ID: the user moved and renamed it after the pick.
+      if (url.includes("/items/E2E!s2?")) {
+        return route.fulfill({
+          headers: cors,
+          json: graphItem("E2E!s2", "Rahmenvertrag 2026 final.pdf", "file", "/Archiv"),
+        });
+      }
       const value = url.includes("/root/children")
         ? [graphItem("E2E!s1", "Dokumente", "folder")]
         : url.includes("/items/E2E!s1/children")
-          ? [graphItem("E2E!s2", "Rahmenvertrag 2026.pdf", "file")]
+          ? [graphItem("E2E!s2", "Rahmenvertrag 2026.pdf", "file", "/Dokumente")]
           : [];
       return route.fulfill({ headers: cors, json: { value } });
     });
@@ -929,11 +949,30 @@ test.describe("selbstaendig: a document from OneDrive", () => {
 
     const card = page.getByRole("group", { name: "Muster GmbH", exact: true });
     await expect(card.getByRole("link", { name: "Rahmenvertrag 2026" })).toBeVisible();
-    await expect(card.getByText("OneDrive", { exact: true })).toBeVisible();
+    await expect(card.getByText("OneDrive · /Dokumente", { exact: true })).toBeVisible();
     const saved = await savedFile(page);
     expect(saved.data.clients[0]?.documents).toMatchObject([
-      { title: "Rahmenvertrag 2026", link: "https://onedrive.live.com?cid=E2E&id=E2E!s2" },
+      {
+        title: "Rahmenvertrag 2026",
+        link: "https://onedrive.live.com?cid=E2E&id=E2E!s2",
+        oneDrive: { folder: "/Dokumente", fileName: "Rahmenvertrag 2026.pdf", found: true },
+      },
     ]);
+
+    // The check of the card finds the file by its ID, also after a move and a new name.
+    await card.getByRole("button", { name: "Fertig" }).click();
+    await card.getByRole("button", { name: "Dokumente von Muster GmbH prüfen" }).click();
+    const check = page.getByRole("dialog", { name: "Dokumente prüfen" });
+    await expect(check.getByText("1 Dokument geprüft. Alle Dateien sind da.")).toBeVisible();
+    await expect(check.getByRole("list", { name: "Verschoben oder umbenannt" })).toContainText(
+      "Die Datei heißt jetzt Rahmenvertrag 2026 final.pdf. Sie liegt jetzt in /Archiv.",
+    );
+    await check.getByRole("button", { name: "Schließen" }).click();
+    await expect(card.getByText("OneDrive · /Archiv", { exact: true })).toBeVisible();
+    const checked = await savedFile(page);
+    expect(checked.data.clients[0]?.documents[0]).toMatchObject({
+      oneDrive: { folder: "/Archiv", fileName: "Rahmenvertrag 2026 final.pdf", found: true },
+    });
     // The login for the files is not a storage: the data folder stays on this computer.
     await expect(page.getByRole("button", { name: `${FOLDER_NAME} / ${FILE}` })).toBeVisible();
     expect(await overflow(page)).toBeLessThanOrEqual(0);

@@ -16,7 +16,7 @@ import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
 import { sentDocument, STEP_LABELS, type StepInput } from "./applications.ts";
-import type { DocumentInput } from "./documents.ts";
+import type { DocumentInput, KnownPlace } from "./documents.ts";
 import { STEP_KINDS, type ApplicationStep, type StepKind } from "./schema.ts";
 import { SentDocumentFields } from "./sent-document-fields.tsx";
 
@@ -66,13 +66,14 @@ function StepForm({ state, onSave, onRemove }: StepFormProps) {
   const [day, setDay] = useState(state.kind === "edit" ? state.step.day : state.today);
   const [note, setNote] = useState(step?.note ?? "");
   const [link, setLink] = useState("");
+  const [known, setKnown] = useState<KnownPlace | null>(null);
   const [documentTitle, setDocumentTitle] = useState("");
   // The errors show only after the first try to save.
   const [triedSave, setTriedSave] = useState(false);
 
   const parsedDay = z.iso.date().safeParse(day);
   const dayError = parsedDay.success ? null : "Wähle einen Tag.";
-  const sent = sentDocument(link, documentTitle);
+  const sent = sentDocument(link, documentTitle, known);
 
   return (
     <form
@@ -142,6 +143,10 @@ function StepForm({ state, onSave, onRemove }: StepFormProps) {
         title={documentTitle}
         error={triedSave ? sent.error : null}
         onLinkChange={setLink}
+        onPick={(picked) => {
+          setLink(picked.link);
+          setKnown(picked);
+        }}
         onTitleChange={setDocumentTitle}
       />
       <DialogFooter className="sm:justify-between">

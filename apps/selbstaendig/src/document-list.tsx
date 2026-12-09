@@ -73,10 +73,10 @@ export function DocumentList({
   const documentDialog = (
     <DocumentDialog
       state={dialog}
-      onSave={(input) => {
+      onSave={(fields, known) => {
         if (!edited) return;
         const { id } = edited;
-        update((business) => changeDocument(business, id, input));
+        update((business) => changeDocument(business, id, fields, known));
         closeDialog();
       }}
       onRemove={() => {

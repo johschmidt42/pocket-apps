@@ -1,9 +1,33 @@
+import type { PickedFile } from "@pocket-apps/core/onedrive-files";
 import { allFacts } from "./facts.ts";
-import type { Business, DocumentLink, Fact, Group } from "./schema.ts";
+import type { Business, DocumentLink, Fact, Group, OneDrivePlace } from "./schema.ts";
 import { isLink } from "./values.ts";
 
 /** The fields of a link to a document that the user types. */
+export type DocumentFields = Omit<DocumentLink, "id" | "oneDrive">;
+
+/** A new document without its ID: the fields and the place of its file in OneDrive. */
 export type DocumentInput = Omit<DocumentLink, "id">;
+
+/**
+ * The place of a file in OneDrive that a form knows: the place of the file that the user picked
+ * with "Aus OneDrive wählen". It belongs only to `link`: a link that the user types later has no
+ * known place.
+ */
+export type KnownPlace = { link: string; place: OneDrivePlace };
+
+/** The place of the file that the user picked, at the time `now`. */
+export function pickedPlace(file: PickedFile, now: Date): KnownPlace {
+  return {
+    link: file.link,
+    place: { folder: file.folder, fileName: file.name, found: true, checkedAt: now.toISOString() },
+  };
+}
+
+/** The place for a document with the link `link`: the known place of this link, or `null`. */
+export function placeFor(link: string, known: KnownPlace | null): OneDrivePlace | null {
+  return known !== null && known.link === link ? known.place : null;
+}
 
 /**
  * Changes the documents of each owner: a client, a platform, a project, a fact, an earlier value
@@ -51,9 +75,32 @@ export function addDocument(
   );
 }
 
-export function changeDocument(data: Business, documentId: string, input: DocumentInput): Business {
+/**
+ * Changes the fields of a document. Its place in OneDrive: the known place of the new link, else
+ * the place that the document has if the link stays, else `null` (another file, not checked yet).
+ */
+export function changeDocument(
+  data: Business,
+  documentId: string,
+  fields: DocumentFields,
+  known: KnownPlace | null,
+): Business {
   return changeDocuments(data, (documents) =>
-    documents.map((item) => (item.id === documentId ? { ...input, id: documentId } : item)),
+    documents.map((item) => {
+      if (item.id !== documentId) return item;
+      const kept = fields.link === item.link ? item.oneDrive : null;
+      return { ...fields, id: documentId, oneDrive: placeFor(fields.link, known) ?? kept };
+    }),
+  );
+}
+
+/** Gives the documents with an ID in `places` their new place in OneDrive, for example after a check. */
+export function setPlaces(data: Business, places: ReadonlyMap<string, OneDrivePlace>): Business {
+  return changeDocuments(data, (documents) =>
+    documents.map((item) => {
+      const place = places.get(item.id);
+      return place === undefined ? item : { ...item, oneDrive: place };
+    }),
   );
 }
 

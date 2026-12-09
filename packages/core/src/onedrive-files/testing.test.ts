@@ -47,12 +47,35 @@ describe("fakeOneDriveFiles", () => {
     expect(await files.search("nichts")).toEqual([]);
   });
 
+  it("finds a file by its link, but not a folder, a file at another path or another link", async () => {
+    const files = fakeOneDriveFiles(TREE);
+    const link = "https://onedrive.example/Dokumente/Vertrag%202026.pdf";
+
+    expect(files.canFind(link)).toBe(true);
+    expect(files.canFind("https://1drv.ms/b/abc")).toBe(false);
+    expect(await files.find(link)).toEqual({
+      id: "/Dokumente/Vertrag 2026.pdf",
+      name: "Vertrag 2026.pdf",
+      kind: "file",
+      link,
+      folder: "/Dokumente",
+    });
+    expect(await files.find("https://onedrive.example/Lebenslauf.pdf")).toMatchObject({
+      folder: "/",
+    });
+    expect(await files.find("https://onedrive.example/Dokumente")).toBeNull();
+    expect(await files.find("https://onedrive.example/Alt/Vertrag%202026.pdf")).toBeNull();
+  });
+
   it("fails each request with the message of the test", async () => {
     const files = fakeOneDriveFiles(TREE);
     files.failure = "OneDrive hat mit dem Fehler 503 geantwortet.";
 
     await expect(files.list(null)).rejects.toThrow("Fehler 503");
     await expect(files.search("a")).rejects.toThrow("Fehler 503");
+    await expect(files.find("https://onedrive.example/Lebenslauf.pdf")).rejects.toThrow(
+      "Fehler 503",
+    );
   });
 
   it("has access at the start, or gets it with a login in the window", async () => {

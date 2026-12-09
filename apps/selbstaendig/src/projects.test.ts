@@ -82,7 +82,13 @@ describe("projects", () => {
   });
 
   it("changes only the project with the ID, and keeps the ID and the documents", () => {
-    const document = { id: "d1", title: "Vertrag", link: "https://1drv.ms/b/abc", note: "" };
+    const document = {
+      id: "d1",
+      title: "Vertrag",
+      link: "https://1drv.ms/b/abc",
+      note: "",
+      oneDrive: null,
+    };
     const withDocument = {
       ...DATA,
       projects: DATA.projects.map((item) =>

@@ -41,7 +41,13 @@ function application(
   };
 }
 
-const CV = { id: "d1", title: "Lebenslauf für Hays", link: "https://1drv.ms/b/cv", note: "" };
+const CV = {
+  id: "d1",
+  title: "Lebenslauf für Hays",
+  link: "https://1drv.ms/b/cv",
+  note: "",
+  oneDrive: null,
+};
 
 const DATA: Business = {
   groups: [],
@@ -232,7 +238,14 @@ describe("ApplicationListView", () => {
               kind: "contacted",
               day: todayIso(),
               note: "",
-              documents: [{ title: "Profil als PDF", link: "https://1drv.ms/b/profil", note: "" }],
+              documents: [
+                {
+                  title: "Profil als PDF",
+                  link: "https://1drv.ms/b/profil",
+                  note: "",
+                  oneDrive: null,
+                },
+              ],
             },
           ],
           contacts: [],

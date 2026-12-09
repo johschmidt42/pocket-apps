@@ -10,6 +10,7 @@ import { Pencil, Plus, Send, Trash2 } from "lucide-react";
 import { useId } from "react";
 import { isClosed, latestStep, STEP_LABELS, summaryText } from "./applications.ts";
 import { CardActions } from "./card-actions.tsx";
+import { CheckDocumentsButton } from "./check-documents-button.tsx";
 import { ContactList } from "./contact-list.tsx";
 import { DetailRow } from "./detail-row.tsx";
 import { EntryLink } from "./entry-link.tsx";
@@ -131,7 +132,9 @@ export function ApplicationItem({
                   onOpenEntry(application.id);
                 }
           }
-        />
+        >
+          <CheckDocumentsButton itemId={application.id} title={title} />
+        </CardActions>
         {hasDetails && (
           <dl className="flex flex-col">
             {application.company !== "" && (

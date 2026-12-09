@@ -29,7 +29,13 @@ const DATA: Business = {
           validFrom: "2024-01-23",
           note: "vom Bundeszentralamt",
           documents: [
-            { id: "d-vat", title: "Bescheid BZSt", link: "https://www.bzst.de/", note: "Seite 1" },
+            {
+              id: "d-vat",
+              title: "Bescheid BZSt",
+              link: "https://www.bzst.de/",
+              note: "Seite 1",
+              oneDrive: null,
+            },
           ],
         }),
         fact("number", "Steuernummer", "257/123/45678", {
@@ -46,6 +52,7 @@ const DATA: Business = {
                   title: "Alter Bescheid",
                   link: "https://1drv.ms/b/alter-bescheid",
                   note: "",
+                  oneDrive: null,
                 },
               ],
             },
@@ -357,6 +364,7 @@ describe("FactListView", () => {
       title: "Neuer Bescheid",
       link: "https://1drv.ms/b/neu",
       note: "",
+      oneDrive: null,
     });
     const { user } = await open(data, "closed");
     await user.click(screen.getByRole("button", { name: /^Steuer \d/ }));
@@ -834,7 +842,12 @@ describe("FactListView", () => {
     ).toHaveAttribute("aria-expanded", "true");
     await waitFor(() => {
       expect(savedFact(folder, "Bank")?.documents).toMatchObject([
-        { title: "Kontovertrag", link: "https://bank.example.com/vertrag", note: "" },
+        {
+          title: "Kontovertrag",
+          link: "https://bank.example.com/vertrag",
+          note: "",
+          oneDrive: null,
+        },
       ]);
     });
   });
