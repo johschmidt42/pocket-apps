@@ -35,5 +35,5 @@ const v7 = z.object({
   flow: z.string(),
 });
 
-/** Version 8 (55.0): the limit of the frame rate is a setting. "screen": no limit, as before. */
-export const toV8: Migration = (data) => ({ ...v7.parse(data), frameLimit: "screen" });
+/** Version 8 (55.0): the limit of the frame rate is a setting. "60" is the default (the user's choice). */
+export const toV8: Migration = (data) => ({ ...v7.parse(data), frameLimit: "60" });

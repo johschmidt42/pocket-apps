@@ -599,7 +599,7 @@ export function createGame(
   /** The flow of the campaign from the settings. */
   let flow: CampaignFlow = "levels";
   /** The limit of the frame rate from the settings. */
-  let frameLimit: FrameLimit = "screen";
+  let frameLimit: FrameLimit = "60";
   /** The checkpoints of the journey so far, and the real time that the sign of the last one still shows. */
   let checkpoint = 0;
   let checkpointSeconds = 0;

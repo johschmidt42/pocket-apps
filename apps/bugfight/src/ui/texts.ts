@@ -146,7 +146,7 @@ const ENGLISH = {
   volumeEffects: "Sounds",
   /** The settings: the limit of the frame rate. */
   frameLimit: "Frame rate",
-  frameLimitNames: { screen: "Maximum", "60": "60 · battery" } satisfies Record<FrameLimit, string>,
+  frameLimitNames: { "60": "60", screen: "Maximum" } satisfies Record<FrameLimit, string>,
   campaignFlow: "Campaign",
   campaignFlowNames: { levels: "Level by level", journey: "One flight" } satisfies Record<
     CampaignFlow,
@@ -1055,7 +1055,7 @@ const GERMAN: Texts = {
   volumeMusic: "Musik",
   volumeEffects: "Klänge",
   frameLimit: "Bildrate",
-  frameLimitNames: { screen: "Maximal", "60": "60 · Akku" },
+  frameLimitNames: { "60": "60", screen: "Maximal" },
   campaignFlow: "Kampagne",
   campaignFlowNames: { levels: "Level für Level", journey: "Durchgehend" },
   volumeLevels: { "0": "Aus", "25": "25 %", "50": "50 %", "75": "75 %", "100": "100 %" },

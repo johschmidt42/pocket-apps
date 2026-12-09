@@ -14,7 +14,7 @@ describe("the data file of Bugfight", () => {
     expect(initial.setup.round).toEqual(DEFAULT_ROUND);
     expect(initial.records).toEqual({ games: 0, wins: 0, bestPollen: 0 });
     expect(initial.flow).toBe("levels");
-    expect(initial.frameLimit).toBe("screen");
+    expect(initial.frameLimit).toBe("60");
     expect(initial.campaign).toEqual({
       cleared: [],
       pollen: 0,

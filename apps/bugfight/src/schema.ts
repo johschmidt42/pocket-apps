@@ -86,7 +86,7 @@ export const schema = defineDataSchema<BugfightData>({
     campaign: { cleared: [], pollen: 0, upgrades: NO_UPGRADES },
     sound: { music: 1, effects: 1, muted: false },
     flow: "levels",
-    frameLimit: "screen",
+    frameLimit: "60",
   }),
   // Append new migrations at the end. Never change old ones.
   migrations: [toV2, toV3, toV4, toV5, toV6, toV7, toV8],

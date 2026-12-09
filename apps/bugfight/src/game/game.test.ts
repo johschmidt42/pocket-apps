@@ -969,7 +969,7 @@ describe("the campaign", () => {
     expect(state().player.immortal).toBe(true);
   }, 60000);
 
-  it("draws a picture in each second frame of a screen of 120 Hz with the limit 60, and in each frame without it", () => {
+  it("draws a picture in each second frame of a screen of 120 Hz with the limit 60 (the default), and in each frame without it", () => {
     const frames: FrameRequestCallback[] = [];
     vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
       frames.push(callback);
@@ -983,14 +983,14 @@ describe("the campaign", () => {
         frames.shift()!(time);
       }
     };
-    run(1);
-    view.draw.mockClear();
-    run(12);
-    expect(view.draw).toHaveBeenCalledTimes(12);
-    game.setFrameLimit("60");
+    run(2);
     view.draw.mockClear();
     run(12);
     expect(view.draw).toHaveBeenCalledTimes(6);
+    game.setFrameLimit("screen");
+    view.draw.mockClear();
+    run(12);
+    expect(view.draw).toHaveBeenCalledTimes(12);
   });
 
   it("makes the journey a setting: with the flow of one flight, a won level is a checkpoint; level by level, it ends", async () => {

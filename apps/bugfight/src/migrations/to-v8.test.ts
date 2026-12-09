@@ -26,6 +26,6 @@ const V7 = {
   flow: "journey",
 };
 
-it("adds the limit of the frame rate: no limit, as before, and keeps the rest", () => {
-  expect(toV8(V7)).toEqual({ ...V7, frameLimit: "screen" });
+it("adds the limit of the frame rate: 60, the default, and keeps the rest", () => {
+  expect(toV8(V7)).toEqual({ ...V7, frameLimit: "60" });
 });
