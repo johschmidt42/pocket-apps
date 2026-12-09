@@ -142,7 +142,7 @@ The user started chapter 1 on 2026-12-07. After the first try, the user found it
 5. "The Storerooms" ("Die Vorratskammern"), waves: four mixed waves of the kinds of ants. 0.9 times.
 6. "The Fungus Garden" ("Der Pilzgarten"), waves: four mixed waves. The normal number.
 7. "The Crumbling Roof" ("Die bröckelnde Decke"), waves and clods at the same time (built in 51.0, see "The crumbling roof" below): fire ants; flying ants with leafcutter ants; carpenter ants with wood ants; army ants with fire ants. 0.85 times, in the form "fungus".
-8. Hazard level 2, not built yet.
+8. Hazard level 2: "The Nuptial Flight" ("Der Hochzeitsflug"), swarms of winged ants in the form "storerooms" (built in 57.0, see "The nuptial flight" below). If the user likes it more than the cave-in, it can take the place of the cave-in.
 9. "The Brood Chambers" ("Die Brutkammern"), waves: five mixed waves, the longest level. The normal number.
 10. Workshop 2 ("Werkstatt"), just before the queen, in the form "brood" (built in 54.0).
 11. "The Queen" ("Die Königin"): the boss fight, in her own hall (the form "throne"), without side walls, with a hill and its tunnel at the top, a road to the bottom edge, and her court in a loose crowd on the floor, which drums from phase 2 on (see "Her hall, her court and the alarm" in DESIGN.md). She calls each kind of ant of the waves but the guard ant: the easy kinds in phase 1, the hard kinds in phase 3 (see "Her command" in DESIGN.md).
@@ -166,7 +166,7 @@ Rules and numbers:
   - **The middle is not empty** (the user, 2026-12-07: the nest was too uniform, always hollows at the sides and a free middle). Things in the middle may stand out as in the garden: the figures and the shots still show well on them.
   - Later, one at a time with the user's look: more new things, for example the wing cases of beetles in the storerooms or workers that carry leaves in the fungus garden.
   - In the journey, Seven flies through a dark passage to the form of the next level: the floor gets dark, the new form comes, and the floor gets light again (`render/passage-view.ts`; the user wanted a soft change, not a cut).
-- **Still open:** the second hazard level, new kinds of upgrades (for example the reload speed), the mentor, and more new things in the forms.
+- **Still open:** new kinds of upgrades (for example the reload speed), the mentor, and more new things in the forms.
 
 ## The journey (a test since 2026-12-07, a setting since 53.0)
 
@@ -223,11 +223,11 @@ A hazard level makes the game less uniform. Seven dodges things, and sometimes h
 | Greenhouse      | The gardener sprays poison: clouds to dodge |
 | Ant nest        | A tunnel caves in: falling clods of earth   |
 
-Start with **one kind** of hazard level: dodge things that fall. Only the look changes for each location. Other kinds come later, for example "protect a larva" or "survive for a time".
+Start with **one kind** of hazard level: dodge things that fall. Only the look changes for each location. Other kinds come later, for example "protect a larva" or "survive for a time". The second kind is the nuptial flight (57.0): a challenge stage, as in the classic shooters.
 
 Rules of a hazard level:
 
-- It ends after a fixed time.
+- It ends after a fixed time (the nuptial flight: when its last swarm is gone).
 - A hit costs one spot, as the hit of an enemy does.
 - Some things break when Seven shoots them, for example a large drop. They can drop pollen.
 
@@ -265,6 +265,18 @@ The hazard level of chapter 1 (the user agreed to the idea on 2026-12-07): "Cave
 - **The picture** (`src/render/falls-view.ts`): each fall has a dark shadow on the floor with a ring of pale sand at its edge: the ring is where it hurts (a shadow alone was hard to see on the dark floor). A falling crumb comes from up and to the left of its shadow (the light falls from the top left) and gets smaller until it lands on it: straight over its shadow, it hid the warning. Grains of sand trickle behind each fall. The crumbs and the big clod are painted chunks of loam (`src/render/clod-painter.ts`): flat faces, cracks with a light rim, pebbles, fibres of roots and loose crumbs at the edge, three kinds of crumbs (the first ones were smooth round balls: the user found them not good). The big clod is a figure with the painted chunk (`src/models/clod.ts`), 2.4 times as big near the roof, and as big as its size. Each landing makes a cloud of dust and chips of loam that fly out, and shakes the picture; a shot big clod breaks apart in big chunks and dust (the user missed effects of breaking clods); a new big clod lets sand trickle from the roof; the collapse shakes the picture hard.
 - **The sounds** (ElevenLabs, see `sound-library/README.md`): the rumble of the earth (`ambCavein`, louder and louder with `rumbleOf()`), the landing of a crumb and of a big clod, the burst of a shot clod, the crack of the roof over a new big clod, the collapse, and its own tense music (`musicCavein`: taiko drums, pizzicato strings, low brass; the user liked it). The first set of sounds (2026-12-07) was not menacing enough for the user; the second set (2026-12-08) has deep, heavy, menacing prompts.
 - **Still open:** the flicker of the light, the workers that run away in panic.
+
+### The nuptial flight (built in version 57.0)
+
+The user found the cave-in no fun (2026-12-09) and wanted the second hazard level to be something else. In the cave-in, Seven only dodges: the player waits, reads shadows and flies away. The nuptial flight ("Hochzeitsflug") is a challenge stage, as in the classic shooters (Galaga, Chicken Invaders): Seven shoots all the time, and the danger moves. The numbers and the swarms are in `NUPTIAL` in `src/content/enemies.ts`, the logic in `src/sim/nuptial.ts`.
+
+- **The idea:** on a warm summer day, the winged males and the young queens of the nest leave it on their nuptial flight. They fly in swarms through the wide hall of the storerooms (the form "storerooms").
+- **The swarms:** 23 swarms in about 63 seconds, one each 3 to 4 seconds, often two at once. Each swarm is a chain of 7 to 14 males (`drone`, "Geflügeltes Männchen": small and almost black, one stone) on one path through the field and out again, 0.17 seconds apart. Four swarms have a young queen at their end (`princess`, "Jungkönigin": 1.45 times as large, golden, three stones). The paths (`PATH_POINTS` in `sim/nuptial.ts`): an arc, a wave, a loop, a dive along the bottom, a figure eight, a zigzag, a spiral, and a column that falls straight down. A column falls at Seven or at his sides: its `aim` takes his place at the start of the swarm. Two columns at once leave a corridor around him. Later swarms are faster (460 to 560 units per second).
+- **The danger:** the members do not attack, but a touch of their bodies costs a spot. A player who does nothing dies after about 60 seconds: the columns fall at him.
+- **The pollen:** a dead male drops a grain with the chance 0.25, a young queen always 3 grains. A swarm in which Seven hits each member is perfect: 3 more grains, a ring of gold, a golden pop, and the hint "Perfekt! Der ganze Schwarm!" for 1.6 seconds. A member that leaves the field at the end of its path is gone: its swarm can no longer be perfect.
+- **The end:** the level is won when the last member of the last swarm is gone. The way to the goal counts the time. The hint at the start says "Hochzeitsflug: Schieß die Schwärme ab!" and "Sie greifen nicht an. Aber berühr sie nicht".
+- **The bot** (with the "Kernspucker"): it hits 172 of 232 members and 7 of 23 swarms whole, collects about 50 grains of pollen and loses 5 of 7 spots.
+- **Still open:** the user's verdict, and if it takes the place of the cave-in. Own sounds (a buzz of the swarm) and the light of a summer day from above.
 
 ### The crumbling roof (built in version 51.0)
 

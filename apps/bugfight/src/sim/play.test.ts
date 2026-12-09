@@ -423,6 +423,19 @@ test("a player that does nothing dies in the cave-in", () => {
   expect(state.over).toBe("lost");
 }, 30000);
 
+// The nuptial flight of chapter 1: the bot shoots the swarms and gets out of their way. With the "Kernspucker", it hit
+// 172 of 232 members and 7 of 23 swarms whole, collected about 50 grains of pollen and lost 5 spots. A player who does
+// nothing died after about 60 seconds: the columns fall at him.
+test("the bot wins the nuptial flight with the Kernspucker, and a player that does nothing loses", () => {
+  const level = CAMPAIGN_LEVELS.find((entry) => entry.level.id === "nuptial-flight")?.level;
+  if (level === undefined) throw new Error("No nuptial flight.");
+  const [wave = {}] = wavesOfLevel(level);
+  const won = play(1, createBot(), 90, "seeds", wave);
+  expect(won.state.over).toBe("won");
+  expect(won.state.score).toBeGreaterThan(30);
+  expect(play(1, () => NO_INPUT, 90, "seeds", wave).state.over).toBe("lost");
+}, 60000);
+
 test("a player that does nothing loses against the trap-jaw ants: their rings find him", () => {
   const { state } = play(1, () => NO_INPUT, 300, "seeds", WAVES.trapjaws);
   expect(state.over).toBe("lost");

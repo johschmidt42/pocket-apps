@@ -1,5 +1,6 @@
 import { showsRainHint } from "./rain.ts";
 import { patternHint, showsCaveinHint, showsCollapseHint } from "./cavein.ts";
+import { showsNuptialHint, showsPerfectHint } from "./nuptial.ts";
 import { TRICK_SECONDS, type LessonStep, type ShopStand, type Trick } from "../content/campaign.ts";
 import type { Wave } from "../content/waves.ts";
 import { refillCharges } from "./specials.ts";
@@ -87,6 +88,8 @@ export type LessonHint =
   | "gas"
   | "rain"
   | "cavein"
+  | "nuptial"
+  | "perfect"
   | "collapse"
   | "ring"
   | "checker"
@@ -128,6 +131,8 @@ export function isLessonOver(lesson: LessonState): boolean {
 export function lessonHint(state: GameState): LessonHint | null {
   const { lesson } = state;
   if (showsRainHint(state)) return "rain";
+  if (showsPerfectHint(state)) return "perfect";
+  if (showsNuptialHint(state)) return "nuptial";
   if (showsCaveinHint(state)) return "cavein";
   if (showsCollapseHint(state)) return "collapse";
   const pattern = patternHint(state);

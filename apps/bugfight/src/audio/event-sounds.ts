@@ -76,6 +76,8 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "seven-landed": "leafHit",
   // His trick before he lands: each trick has its own whoosh (see `TRICK_SOUNDS`).
   "seven-trick": "trickFlip",
+  // A perfect swarm of the nuptial flight: a golden pop, as the confetti of the jar of pollen.
+  "swarm-perfect": "confettiPop",
 };
 
 /** The sound of each drop when Seven catches it. */

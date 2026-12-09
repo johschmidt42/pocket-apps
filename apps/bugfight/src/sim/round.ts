@@ -1,5 +1,6 @@
 import { rainPart } from "./rain.ts";
 import { caveinHazard, caveinPart } from "./cavein.ts";
+import { nuptialPart } from "./nuptial.ts";
 import { isLessonOver, lessonPart } from "./lesson.ts";
 import { createEnemies } from "./enemies.ts";
 import { firstAttacks } from "./enemy-kinds.ts";
@@ -43,6 +44,8 @@ export function roundProgress(state: GameState): number {
   if (state.wave.rain !== undefined) return (number - 1 + rainPart(state)) / count;
   // A cave-in counts its time too.
   if (caveinHazard(state.wave) !== null) return (number - 1 + caveinPart(state)) / count;
+  // The nuptial flight counts its time: the swarms come on time, and many get away.
+  if (state.wave.nuptial !== undefined) return (number - 1 + nuptialPart(state)) / count;
   if (breakTicks > 0) return number / count;
   // The big clods of a crumbling roof come and go: they do not count.
   const living = state.enemies.filter((enemy) => enemy.kind !== "clod").length;

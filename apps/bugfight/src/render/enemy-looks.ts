@@ -28,6 +28,8 @@ import { spiderling } from "../models/spiderling.ts";
 import { bigCaterpillar } from "../models/bigcaterpillar.ts";
 import { antQueen } from "../models/antqueen.ts";
 import { soldier } from "../models/soldier.ts";
+import { drone } from "../models/drone.ts";
+import { princess } from "../models/princess.ts";
 import { bearer } from "../models/bearer.ts";
 import { guard } from "../models/guard.ts";
 import { slotOf } from "../sim/bearers.ts";
@@ -988,6 +990,39 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       fastest: 480,
       fall: 900,
     },
+  },
+  // The members of the nuptial flight fly fast on their paths: they always show the motion of the fast flight.
+  drone: {
+    figure: drone,
+    motion: byState({ waiting: "enter", flying: "enter" }),
+    attackMotions: [],
+    input: null,
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 7,
+      colors: [new Color("#3b2a26"), new Color("#24191a"), new Color("#d9dde6")],
+    },
+    // A male is a little smaller than a flying ant of the waves.
+    size: () => 0.85,
+  },
+  princess: {
+    figure: princess,
+    motion: byState({ waiting: "enter", flying: "enter" }),
+    attackMotions: [],
+    input: null,
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 14,
+      colors: [new Color("#d4912e"), new Color("#9a5a1c"), new Color("#fff1c9")],
+    },
+    // A young queen is much larger than a male: the player sees her at the end of the chain.
+    size: () => 1.45,
   },
 };
 

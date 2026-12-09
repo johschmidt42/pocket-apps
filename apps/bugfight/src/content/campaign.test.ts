@@ -21,7 +21,7 @@ import {
   wavesOfLevel,
   type CampaignLevel,
 } from "./campaign.ts";
-import { ROOF } from "./enemies.ts";
+import { NUPTIAL, ROOF } from "./enemies.ts";
 import { BOSS_WAVES } from "./waves.ts";
 
 /** The level with this id. */
@@ -43,7 +43,7 @@ describe("the campaign", () => {
     });
   });
 
-  it("goes on with chapter 1 in the ant nest: six levels with waves of ants, the cave-in, two workshops, then the queen of the ants", () => {
+  it("goes on with chapter 1 in the ant nest: six levels with waves of ants, two hazard levels, two workshops, then the queen of the ants", () => {
     const chapter = CAMPAIGN[1];
     expect(chapter?.scene).toBe("antnest");
     expect(chapter?.levels.map((level) => level.kind)).toEqual([
@@ -54,6 +54,7 @@ describe("the campaign", () => {
       "waves",
       "waves",
       "waves",
+      "hazard",
       "waves",
       "workshop",
       "boss",
@@ -77,6 +78,11 @@ describe("the campaign", () => {
     // The cave-in plays in the tunnels of the nest.
     expect(levelOf("cave-in")).toMatchObject({ hazard: "cavein", form: "tunnels" });
     expect(wavesOfLevel(levelOf("cave-in"))).toEqual([{ cavein: { kind: "hazard", seconds: 90 } }]);
+    // The nuptial flight plays in the wide hall of the storerooms, with its swarms.
+    expect(levelOf("nuptial-flight")).toMatchObject({ hazard: "nuptial", form: "storerooms" });
+    expect(wavesOfLevel(levelOf("nuptial-flight"))).toEqual([
+      { nuptial: { flights: NUPTIAL.flights } },
+    ]);
     // In "The Crumbling Roof", the roof crumbles in each wave; in the other levels with waves, it does not.
     for (const level of chapter?.levels ?? []) {
       if (level.kind !== "waves") continue;

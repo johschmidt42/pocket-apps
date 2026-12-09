@@ -135,7 +135,9 @@ export type SimEvent =
   /** The last enemy of a wave is dead, and another wave of the round comes after a pause. */
   | { type: "wave-done"; number: number }
   /** The last enemy of the last wave is dead. The game is won. */
-  | { type: "wave-cleared" };
+  | { type: "wave-cleared" }
+  /** Seven hit each member of a swarm of the nuptial flight: its bonus of pollen drops at this place. */
+  | { type: "swarm-perfect"; x: number; y: number };
 
 /**
  * The event of the burst of a special shot. Its type is the name of the special weapon and "-burst". Each special

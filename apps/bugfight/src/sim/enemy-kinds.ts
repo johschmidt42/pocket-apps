@@ -164,6 +164,13 @@ import { addBearers, isBearerGone, moveBearer } from "./bearers.ts";
 import { addMortars, firstMortarAttack, moveMortar, startMortarAttacks } from "./mortars.ts";
 import { addArgiopes, firstArgiopeAttack, moveArgiope, startArgiopeAttacks } from "./argiopes.ts";
 import { dropWeb } from "./webs.ts";
+import {
+  addSwarmers,
+  firstNuptialAttack,
+  moveSwarmer,
+  nuptialFlies,
+  swarmerDied,
+} from "./nuptial.ts";
 
 /**
  * The sim logic of each kind of enemy, in one record. Each kind has its own file with its start, its moves and its
@@ -794,6 +801,26 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     },
     botWeapon: () => "own",
   },
+  // A winged male of the nuptial flight (see `nuptial.ts`). Its kind brings the swarms: they start in its
+  // `startAttacks`. It does not attack, but its body hurts Seven. It drops its own pollen, and no drop.
+  drone: {
+    ...PLAIN,
+    add: addSwarmers,
+    move: moveSwarmer,
+    startAttacks: nuptialFlies,
+    onDeath: swarmerDied,
+    lootless: true,
+    botWeapon: () => "own",
+  },
+  // A young queen of the nuptial flight: at the end of a chain, larger and tougher, with more pollen.
+  princess: {
+    ...PLAIN,
+    add: addSwarmers,
+    move: moveSwarmer,
+    onDeath: swarmerDied,
+    lootless: true,
+    botWeapon: () => "own",
+  },
 };
 
 /** The line of the attack of an enemy that attacks in a straight line now (see `inLine`), else `null`. */
@@ -837,5 +864,6 @@ export function firstAttacks(): Attacks {
     weaver: firstWeaverAttack(),
     argiope: firstArgiopeAttack(),
     raindrop: firstLightning(),
+    drone: firstNuptialAttack(),
   };
 }

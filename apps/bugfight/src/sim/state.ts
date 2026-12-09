@@ -13,7 +13,7 @@ import {
   type WeaponName,
 } from "../content/weapons.ts";
 import type { DropKind } from "../content/drops.ts";
-import type { ArmyPath } from "../content/enemies.ts";
+import type { ArmyPath, NuptialPath } from "../content/enemies.ts";
 import type { EnemyKindName } from "../content/enemies.ts";
 import { NO_UPGRADES, type Upgrades } from "../content/upgrades.ts";
 import { FIRST_WAVE, type Wave } from "../content/waves.ts";
@@ -1215,6 +1215,34 @@ export type LessonState = {
 };
 
 /** One enemy of the wave. */
+/**
+ * A member of a swarm of the nuptial flight: a winged male or a young queen. See `NUPTIAL` in `content/enemies.ts`
+ * and `nuptial.ts`. It waits out of the field until its start (`delayTicks`), then it flies the path of its swarm.
+ */
+type Swarmer = EnemyBase & {
+  /** "waiting": before its start, with no picture. "flying": on the path. */
+  state: "waiting" | "flying";
+  /** The number of its swarm in the list of the flight. The members of a swarm have the same number. */
+  flight: number;
+  path: NuptialPath;
+  /** 1: it flies the path from the left. -1: the mirror picture, from the right. */
+  side: Side;
+  /** Its speed on the path, in field units per second. */
+  speed: number;
+  /** Its path is this far to the right: a column that falls by Seven (`aim` of its swarm). Else 0. */
+  shift: number;
+  /** The way that it flew on the path. At the end of the path, it is gone. */
+  flown: number;
+  /** True when a member of its swarm got away: the swarm can no longer be perfect. */
+  spoiled: boolean;
+};
+
+/** A winged male of the nuptial flight. */
+export type Drone = Swarmer & { kind: "drone" };
+
+/** A young queen of the nuptial flight: at the end of a chain. */
+export type Princess = Swarmer & { kind: "princess" };
+
 export type Enemy =
   | Ant
   | Carpenter
@@ -1252,7 +1280,9 @@ export type Enemy =
   | Bearer
   | Aphid
   | Raindrop
-  | Clod;
+  | Clod
+  | Drone
+  | Princess;
 
 /**
  * The next attack of each kind of enemy that attacks in turns. Each one counts down `ticks` to the next attack. The file
@@ -1295,6 +1325,11 @@ export type Attacks = {
   argiope: Countdown;
   /** After `ticks`, the next lightning of a shower of rain flashes. */
   raindrop: Countdown;
+  /**
+   * The nuptial flight: the number of the next swarm in its list, the ticks that the hint of a perfect swarm still
+   * shows, and the place of a perfect swarm whose bonus comes in the next tick (or `null`).
+   */
+  drone: { next: number; perfectTicks: number; perfect: { x: number; y: number } | null };
 };
 
 /** A burst of a caterpillar in this tick. */

@@ -43,6 +43,8 @@ export const ENEMY_KINDS = [
   "aphid",
   "raindrop",
   "clod",
+  "drone",
+  "princess",
 ] as const;
 
 /** The name of a kind of enemy. */
@@ -670,6 +672,108 @@ export const RAINDROP = {
   /** The grains of pollen that a burst drop drops. */
   pollen: 2,
 };
+
+/**
+ * The paths of the swarms of the nuptial flight (see `NUPTIAL`). Each path goes from outside the field through it and
+ * out again. A swarm from the right flies the mirror picture.
+ */
+export const NUPTIAL_PATHS = [
+  "arc",
+  "wave",
+  "drop",
+  "loop",
+  "dive",
+  "eight",
+  "zigzag",
+  "spiral",
+] as const;
+export type NuptialPath = (typeof NUPTIAL_PATHS)[number];
+
+/**
+ * One swarm of the nuptial flight: at `at` seconds, `count` winged males fly the path one after the other, from the
+ * left (`side` 1) or from the right (-1). With `princess`, a young queen flies at the end of the chain. `speed` is in
+ * field units per second. With `aim` (only for the path "drop"), the column falls this far to the right of Seven (a
+ * negative number: to the left): the path takes his place at the start of the swarm.
+ */
+export type NuptialFlight = {
+  at: number;
+  path: NuptialPath;
+  side: 1 | -1;
+  count: number;
+  princess: boolean;
+  speed: number;
+  aim: number | null;
+};
+
+/** The nuptial flight in a wave: its swarms, in the order of their times. See `NUPTIAL` and `sim/nuptial.ts`. */
+export type NuptialGroup = { flights: readonly NuptialFlight[] };
+
+/** A swarm of the nuptial flight with the usual numbers: from the left, no princess, the usual speed, not aimed. */
+function swarm(
+  at: number,
+  path: NuptialPath,
+  count: number,
+  more: Partial<NuptialFlight> = {},
+): NuptialFlight {
+  return { at, path, side: 1, count, princess: false, speed: 460, aim: null, ...more };
+}
+
+/**
+ * The nuptial flight ("Hochzeitsflug"): a hazard level of the ant nest (the user, 2026-12-09: the cave-in was no fun,
+ * and the second hazard level must be something else). On a warm summer day, the winged males and the young queens
+ * leave the nest. They fly in swarms, in long chains on wide paths through the field, and out again. They do not
+ * attack, but a touch of their bodies costs Seven a spot. Seven shoots as many as he can: a male falls to one stone,
+ * a young queen to three. A swarm in which Seven hits each member is "perfect": a bonus of pollen. The level is won
+ * when the last swarm is gone. As the challenge stages of the classic shooters. All lengths are in field units, all
+ * times in seconds.
+ */
+export const NUPTIAL = {
+  /**
+   * The swarms of the level, one each 3 to 4 seconds, often two at once, and slowly harder: more members, faster,
+   * and columns that fall at Seven or at his sides.
+   */
+  flights: [
+    swarm(2.5, "arc", 10),
+    swarm(5.5, "arc", 10, { side: -1 }),
+    swarm(8.5, "wave", 12),
+    swarm(12, "drop", 7, { aim: -150 }),
+    swarm(12.6, "drop", 7, { side: -1, aim: 150 }),
+    swarm(15.5, "loop", 12, { princess: true }),
+    swarm(19.5, "dive", 10),
+    swarm(21, "wave", 10, { side: -1, speed: 480 }),
+    swarm(25, "eight", 14, { side: -1, princess: true }),
+    swarm(29, "zigzag", 12, { speed: 500 }),
+    swarm(31, "drop", 8, { speed: 520, aim: 0 }),
+    swarm(34.5, "arc", 10, { speed: 500 }),
+    swarm(34.5, "arc", 10, { side: -1, speed: 500 }),
+    swarm(38.5, "spiral", 14, { princess: true }),
+    swarm(42, "drop", 8, { speed: 540, aim: -140 }),
+    swarm(42.6, "drop", 8, { side: -1, speed: 540, aim: 140 }),
+    swarm(45.5, "dive", 10, { speed: 520 }),
+    swarm(46.5, "dive", 10, { side: -1, speed: 520 }),
+    swarm(50.5, "zigzag", 12, { side: -1, speed: 520 }),
+    swarm(52, "wave", 12, { speed: 540 }),
+    swarm(55.5, "drop", 8, { speed: 560, aim: 0 }),
+    swarm(57, "loop", 14, { princess: true, speed: 540 }),
+    swarm(58, "loop", 12, { side: -1, speed: 540 }),
+  ],
+  /** The time between the starts of two members of a swarm: they fly in a chain. */
+  gapSeconds: 0.17,
+  /** A dead male drops one grain of pollen with this chance, a dead young queen always `princessPollen` grains. */
+  dronePollenChance: 0.25,
+  princessPollen: 3,
+  /** A perfect swarm drops this many grains more, at the place of its last member. */
+  perfectPollen: 3,
+  /** The hint at the start shows for this time, the hint of a perfect swarm for `perfectSeconds`. */
+  hintSeconds: 5,
+  perfectSeconds: 1.6,
+};
+
+/** A winged male of the nuptial flight: small and dark. One cherry stone at level 1. */
+export const DRONE = { radius: 16, hitPoints: 8 };
+
+/** A young queen of the nuptial flight: large and golden, with long wings. Three cherry stones at level 1. */
+export const PRINCESS = { radius: 26, hitPoints: 24 };
 
 /** The guard ants of a wave. They float in a loose row near the top of the field, as the rose chafers do. */
 export type GuardGroup = {
@@ -2149,6 +2253,8 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   aphid: APHID,
   raindrop: RAINDROP,
   clod: CLOD,
+  drone: DRONE,
+  princess: PRINCESS,
 };
 
 /** The size and the hit points of a kind of enemy. */

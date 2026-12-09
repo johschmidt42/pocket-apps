@@ -1270,6 +1270,13 @@ The big raindrop (`raindrop`, "Regentropfen") falls in the shower of rain, the h
 - **The play:** it falls slowly from the top edge (170 units per second) and sways a little. Its body costs Seven a spot. It has 20 hit points (three stones) and drops 2 grains of pollen. The rain itself is the attack of the kind (`startAttacks`): each tick, new small and big drops can fall.
 - **The rule "who does not fly needs a carrier"** does not apply to it: it falls.
 
+### The winged male and the young queen (built in version 57.0)
+
+The members of the swarms of the nuptial flight, the second hazard level of the ant nest (see "The nuptial flight" in CAMPAIGN.md). They are no choice of the setup. The numbers are in `NUPTIAL`, `DRONE` and `PRINCESS` in `src/content/enemies.ts`, the logic in `src/sim/nuptial.ts`, the figures in `src/models/drone.ts` and `src/models/princess.ts`.
+
+- **The look:** the figure and the motions of the flying ant with other colors (`recolorParts()`). The male (`drone`) is almost black, with smoky wings, and a little smaller (0.85). The young queen (`princess`) is warm gold, with wings that shine golden, and 1.45 times as large. Both always show the fast flight ("enter").
+- **The play:** they fly the path of their swarm and leave the field at its end. They do not attack. Their bodies cost Seven a spot. A male has 8 hit points (one stone), a young queen 24 (three stones). They drop their own pollen and no drop (`lootless`). The swarms come in the `startAttacks` of the kind "drone".
+
 ### The peacock caterpillar (built in version 19.0)
 
 The second round of variants (the user's choice, in this order): the peacock caterpillar, the malaria mosquito and the wasp spider.

@@ -9,6 +9,7 @@ import {
   Grid2x2,
   Hourglass,
   Move,
+  ShieldAlert,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import type { LessonHint as Hint } from "../sim/lesson.ts";
@@ -59,6 +60,8 @@ const KEYS: Record<Hint, ReactNode> = {
   rocket: <MouseButton side="right" />,
   rain: POLLEN,
   cavein: POLLEN,
+  nuptial: <ShieldAlert aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
+  perfect: POLLEN,
   collapse: <ArrowDown aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
   ring: <CircleDot aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
   checker: <Grid2x2 aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,

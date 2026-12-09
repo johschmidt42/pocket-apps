@@ -4,7 +4,7 @@ import { waveOfChoices } from "./rounds.ts";
 import { NO_DAMAGE_BONUS } from "./tuning.ts";
 import { NO_UPGRADES, type UpgradeName } from "./upgrades.ts";
 import type { NestForm, SceneName } from "./scenes.ts";
-import { ANT_QUEEN, ROOF, type BlockEntry, type EnemyKindName } from "./enemies.ts";
+import { ANT_QUEEN, NUPTIAL, ROOF, type BlockEntry, type EnemyKindName } from "./enemies.ts";
 import { BOSS_WAVES, withEntry, type BossChoice, type EnemyChoice, type Wave } from "./waves.ts";
 import type { PrimaryWeapon, SpecialWeapon } from "./weapons.ts";
 
@@ -34,15 +34,22 @@ export const LEVEL_IDS = [
   "storerooms",
   "fungus-garden",
   "crumbling-roof",
+  "nuptial-flight",
   "brood-chambers",
   "queen-workshop",
   "queen",
 ] as const;
 export type LevelId = (typeof LEVEL_IDS)[number];
 
-/** The hazards of the hazard levels: the shower of rain and the cave-in. */
-export const HAZARDS = ["rain", "cavein"] as const;
+/**
+ * The hazards of the hazard levels: the shower of rain and the cave-in, which last `seconds`, and the nuptial flight,
+ * which lasts until its last swarm is gone (`NUPTIAL` in `content/enemies.ts`).
+ */
+export const HAZARDS = ["rain", "cavein", "nuptial"] as const;
 export type Hazard = (typeof HAZARDS)[number];
+
+/** The hazards that last a fixed time. */
+type TimedHazard = Exclude<Hazard, "nuptial">;
 
 /**
  * What stands at the place of a workshop (`ShopPlace`):
@@ -123,9 +130,11 @@ export type LessonStep =
  *   has only his primary weapon: no gas and no special weapon (the first level of the tutorial).
  * - "lesson": a level with waves that teaches the controls: first its `steps`, then its waves. With `calm`, its ants
  *   do not spit.
- * - "hazard": no enemies. For `seconds`, things fall: Seven dodges them, and he shoots the big ones for pollen. The
- *   hazard is the shower of rain of the garden (`sim/rain.ts`) or the cave-in of the tunnels of the ant nest
- *   (`sim/cavein.ts`). It can name a form of the scene of its part (`form`).
+ * - "hazard": no enemies that attack. For `seconds`, things fall: Seven dodges them, and he shoots the big ones for
+ *   pollen. The hazard is the shower of rain of the garden (`sim/rain.ts`) or the cave-in of the tunnels of the ant
+ *   nest (`sim/cavein.ts`). Or the nuptial flight (`sim/nuptial.ts`): swarms of winged ants fly through the field,
+ *   and Seven shoots them; it has no `seconds`, it ends after its last swarm. It can name a form of the scene of its
+ *   part (`form`).
  * - "boss": a boss fight.
  * - "workshop": no enemies, and the player controls nothing: a tree comes in at the right, the mechanic waves out of
  *   her shop, a hollow in it (`shop`, a place in the field), and Seven flies to her by himself. Or only a mark comes
@@ -161,7 +170,8 @@ export type CampaignLevel =
       /** Optional. Enemies of these kinds do not hold the next wave: they stay and fight on with it. */
       staying?: EnemyKindName[];
     }
-  | { id: LevelId; kind: "hazard"; hazard: Hazard; seconds: number; form?: NestForm }
+  | { id: LevelId; kind: "hazard"; hazard: TimedHazard; seconds: number; form?: NestForm }
+  | { id: LevelId; kind: "hazard"; hazard: "nuptial"; form?: NestForm }
   | {
       id: LevelId;
       kind: "boss";
@@ -347,7 +357,9 @@ export const CAMPAIGN: CampaignPart[] = [
         onlyPrimary: false,
         roof: true,
       },
-      // Later: the second hazard level.
+      // The second hazard level: the nuptial flight (the user, 2026-12-09: the cave-in was no fun, this one must be
+      // something else). Swarms of winged ants fly through the wide hall of the storerooms: Seven shoots them.
+      { id: "nuptial-flight", kind: "hazard", hazard: "nuptial", form: "storerooms" },
       // Near the queen: her brood chambers, the longest level.
       {
         id: "brood-chambers",
@@ -528,15 +540,23 @@ export function wavesOfLevel(level: CampaignLevel): Wave[] {
       return level.calm ? waves.map(calmed) : waves;
     }
     case "hazard":
-      return [
-        level.hazard === "rain"
-          ? { rain: { seconds: level.seconds } }
-          : { cavein: { kind: "hazard", seconds: level.seconds } },
-      ];
+      return [hazardWave(level)];
     case "boss":
       return [level.form === "throne" ? gathering(BOSS_WAVES[level.boss]) : BOSS_WAVES[level.boss]];
     case "workshop":
       return [];
+  }
+}
+
+/** The wave of a hazard level: its rain, its cave-in or its nuptial flight. */
+function hazardWave(level: Extract<CampaignLevel, { kind: "hazard" }>): Wave {
+  switch (level.hazard) {
+    case "rain":
+      return { rain: { seconds: level.seconds } };
+    case "cavein":
+      return { cavein: { kind: "hazard", seconds: level.seconds } };
+    case "nuptial":
+      return { nuptial: { flights: NUPTIAL.flights } };
   }
 }
 

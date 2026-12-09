@@ -608,6 +608,8 @@ const ENGLISH = {
     ant: "Flying Ant",
     aphid: "Aphid",
     raindrop: "Raindrop",
+    drone: "Winged Male",
+    princess: "Young Queen",
     carpenter: "Carpenter Ant",
     fireant: "Fire Ant",
     leafcutter: "Leafcutter Ant",
@@ -689,6 +691,10 @@ const ENGLISH = {
       "A winged aphid: soft, green and scared. It does nothing. Ladybugs eat aphids: one stone, and it drops a grain of pollen.",
     raindrop:
       "A giant drop of a shower of rain. It falls slowly, and a hit costs a spot. Three stones burst it, and it drops pollen. The small drops fall fast: dodge them.",
+    drone:
+      "A winged male of the ant nest on its nuptial flight. It flies in a long chain with its swarm and does not attack, but do not touch it. One stone, and it falls. Hit the whole swarm for a bonus.",
+    princess:
+      "A young queen on her nuptial flight: large and golden, at the end of a swarm. She does not attack. Three stones, and she drops lots of pollen.",
     guard:
       "A flying ant in armor: most of each hit glances off. It curls up into a ball, glints, and bounces through the field. As a ball nothing hurts it. Then it is dazed: shoot it now.",
     bombardier: "Turns its back to Seven and shoots a fan of three hot drops, with a bang.",
@@ -832,6 +838,7 @@ const ENGLISH = {
     storerooms: "The Storerooms",
     "fungus-garden": "The Fungus Garden",
     "crumbling-roof": "The Crumbling Roof",
+    "nuptial-flight": "The Nuptial Flight",
     "brood-chambers": "The Brood Chambers",
     "queen-workshop": "Workshop",
     queen: "The Queen",
@@ -880,6 +887,8 @@ const ENGLISH = {
     rocket: "Fire a chestnut rocket",
     rain: "Dodge the drops, burst the big ones",
     cavein: "Get out of the shadows, shoot the big clods",
+    nuptial: "The nuptial flight: shoot the swarms!",
+    perfect: "Perfect! The whole swarm!",
     collapse: "The tunnel collapses: fly down!",
     ring: "Stay in the middle!",
     checker: "Fly onto the fresh rubble!",
@@ -901,6 +910,8 @@ const ENGLISH = {
     rocket: "Right mouse button or F",
     rain: "Big drops give pollen",
     cavein: "Golden clods give lots of pollen",
+    nuptial: "They do not attack, but do not touch them",
+    perfect: "Bonus pollen",
     collapse: "Or slip through a gap",
     ring: "The ring closes around you",
     checker: "The other half falls next",
@@ -1511,6 +1522,8 @@ const GERMAN: Texts = {
     ant: "Flugameise",
     aphid: "Blattlaus",
     raindrop: "Regentropfen",
+    drone: "Geflügeltes Männchen",
+    princess: "Jungkönigin",
     carpenter: "Rossameise",
     fireant: "Feuerameise",
     leafcutter: "Blattschneiderameise",
@@ -1592,6 +1605,10 @@ const GERMAN: Texts = {
       "Eine geflügelte Blattlaus: weich, grün und ängstlich. Sie tut nichts. Marienkäfer fressen Blattläuse: ein Kern, und sie lässt ein Pollenkorn fallen.",
     raindrop:
       "Ein Riesentropfen aus einem Regenschauer. Er fällt langsam, und ein Treffer kostet einen Punkt. Drei Kerne lassen ihn platzen, und er lässt Pollen fallen. Die kleinen Tropfen fallen schnell: weich ihnen aus.",
+    drone:
+      "Ein geflügeltes Männchen des Ameisennests auf seinem Hochzeitsflug. Es fliegt mit seinem Schwarm in einer langen Kette und greift nicht an. Aber berühr es nicht. Ein Kern, und es fällt. Triff den ganzen Schwarm für einen Bonus.",
+    princess:
+      "Eine Jungkönigin auf ihrem Hochzeitsflug: groß und golden, am Ende eines Schwarms. Sie greift nicht an. Drei Kerne, und sie lässt viel Pollen fallen.",
     guard:
       "Eine Flugameise mit Panzer: Die meisten Treffer prallen ab. Sie rollt sich zur Kugel ein, blitzt auf und prallt durch das Feld. Als Kugel ist sie unverwundbar. Danach ist sie benommen: Jetzt schieß.",
     bombardier:
@@ -1727,6 +1744,7 @@ const GERMAN: Texts = {
     storerooms: "Die Vorratskammern",
     "fungus-garden": "Der Pilzgarten",
     "crumbling-roof": "Die bröckelnde Decke",
+    "nuptial-flight": "Der Hochzeitsflug",
     "brood-chambers": "Die Brutkammern",
     "queen-workshop": "Werkstatt",
     queen: "Die Königin",
@@ -1766,6 +1784,8 @@ const GERMAN: Texts = {
     rocket: "Feuer eine Kastanienrakete ab",
     rain: "Weich den Tropfen aus, schieß die großen ab",
     cavein: "Raus aus den Schatten, schieß die großen Brocken ab",
+    nuptial: "Hochzeitsflug: Schieß die Schwärme ab!",
+    perfect: "Perfekt! Der ganze Schwarm!",
     collapse: "Der Gang bricht ein: flieg nach unten!",
     ring: "Bleib in der Mitte!",
     checker: "Flieg auf den frischen Schutt!",
@@ -1786,6 +1806,8 @@ const GERMAN: Texts = {
     rocket: "Rechte Maustaste oder F",
     rain: "Große Tropfen geben Pollen",
     cavein: "Goldene Brocken geben viel Pollen",
+    nuptial: "Sie greifen nicht an. Aber berühr sie nicht",
+    perfect: "Bonus-Pollen",
     collapse: "Oder schlüpf durch eine Lücke",
     ring: "Der Ring schließt sich um dich",
     checker: "Die andere Hälfte fällt gleich",

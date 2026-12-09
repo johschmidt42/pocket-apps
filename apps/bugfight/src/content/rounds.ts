@@ -305,6 +305,7 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     rain: wave.rain,
     // The cave-in comes only in its level: the amount does not change it.
     cavein: wave.cavein,
+    nuptial: wave.nuptial,
   };
   return withoutEmpty(scaledWave);
 }

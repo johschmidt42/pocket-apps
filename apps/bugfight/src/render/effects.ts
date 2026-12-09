@@ -522,6 +522,15 @@ const GOLD_RING: Burst = {
   size: 8,
   seconds: 1.1,
 };
+/** A perfect swarm of the nuptial flight: a small, fast ring of gold, as the gold ring of a boss, but much smaller. */
+const PERFECT_RING: Burst = {
+  count: 36,
+  colors: [glow("#fff3b0"), glow("#ffd36b"), glow("#ffb347")],
+  slowest: 420,
+  fastest: 460,
+  size: 7,
+  seconds: 0.5,
+};
 /** The core of the blast of a boss: a dense ball of fire and light. */
 const BLAST_CORE: Burst = {
   look: "puff",
@@ -797,6 +806,11 @@ export function createEffects(seed: number): Effects {
           // The tunnel collapses: the picture shakes hard.
           case "cavein-collapse":
             trauma = Math.max(trauma, TRAUMA.blast);
+            break;
+          // A perfect swarm of the nuptial flight: a small ring of gold pops where its last member fell.
+          case "swarm-perfect":
+            particles.burst(event.x, event.y, PERFECT_RING);
+            particles.burst(event.x, event.y, DEATH_STAR);
             break;
           case "jaw-snap":
             particles.burst(event.x, event.y, SNAP_RING);

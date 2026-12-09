@@ -8,6 +8,8 @@ import { armyant } from "./armyant.ts";
 import { kamikaze } from "./kamikaze.ts";
 import { trapjaw } from "./trapjaw.ts";
 import { clod } from "./clod.ts";
+import { drone } from "./drone.ts";
+import { princess } from "./princess.ts";
 import { anopheles } from "./anopheles.ts";
 import { argiope } from "./argiope.ts";
 import { beetle } from "./beetle.ts";
@@ -55,6 +57,8 @@ export const FIGURES: Figure[] = [
   aphid,
   raindrop,
   clod,
+  drone,
+  princess,
   carpenter,
   fireant,
   leafcutter,
