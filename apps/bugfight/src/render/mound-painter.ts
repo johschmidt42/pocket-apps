@@ -196,45 +196,124 @@ function paintSisterShade(context: CanvasRenderingContext2D): void {
 }
 
 /**
- * The entrance of her workshop into the mound: a round hole, dark at its back, with a warm light in it that falls
- * out over its edge. Its rim is a bank of dug-out earth, lit at its top left.
+ * The entrance of her workshop into the mound, from above: a hole with a raised rim of dug-out earth (lit at its top
+ * left, dark at its bottom right), dark inside, its upper inner wall in shade and its lower inner wall in the warm
+ * light that comes up from the workshop under it. The top of a small wooden ladder leans out of it: it is a way down.
+ * (The first version had its brightest light in the middle: the user saw a lump, not a hole, 2026-12-09.)
  */
 function paintDoor(context: CanvasRenderingContext2D): void {
   const center = onTop(DOOR);
+  const { wide, high } = DOOR;
+  const hole = () => {
+    traceOval(context, center, wide, high, 0, 0);
+  };
+  // The rim: a bank of earth around the hole.
+  context.filter = "blur(3px)";
+  stroke(context, hsl(20, 30, 4, 0.55), 12, () => {
+    traceOval(context, { x: center.x + 4, y: center.y + 5 }, wide + 6, high + 6, 0, 0);
+  });
+  context.filter = "none";
+  const rim = context.createLinearGradient(
+    center.x - wide,
+    center.y - high,
+    center.x + wide,
+    center.y + high,
+  );
+  rim.addColorStop(0, toneColor(EARTH, 30));
+  rim.addColorStop(0.5, toneColor(EARTH, 14));
+  rim.addColorStop(1, toneColor(EARTH, -4));
+  context.strokeStyle = rim;
+  context.lineWidth = 10;
+  context.beginPath();
+  traceOval(context, center, wide + 4, high + 4, 0, 0);
+  context.stroke();
+  // The hole: dark, with the warm light of the workshop on its lower inner wall.
+  context.save();
+  context.beginPath();
+  hole();
+  context.clip();
+  fill(context, hsl(22, 34, 5), hole);
+  fill(
+    context,
+    glow(context, { x: center.x + wide * 0.25, y: center.y + high * 0.55 }, 0, wide * 1.1, [
+      hsl(36, 92, 62, 0.95),
+      hsl(30, 80, 40, 0.55),
+      hsl(24, 60, 12, 0),
+    ]),
+    hole,
+  );
+  // The shade of the rim on the upper inner wall.
   context.filter = "blur(4px)";
-  fill(context, toneColor(EARTH, 20, 0.8), () => {
+  fill(context, hsl(20, 40, 2, 0.85), () => {
     traceOval(
       context,
-      { x: center.x - 3, y: center.y - 3 },
-      DOOR.wide * 1.35,
-      DOOR.high * 1.35,
+      { x: center.x - wide * 0.25, y: center.y - high * 0.55 },
+      wide * 0.95,
+      high * 0.6,
       0,
       0,
     );
   });
   context.filter = "none";
+  context.restore();
+  paintLadder(context, center);
+  // A little of the warm light falls out over the earth in front of it, to her.
   fill(
     context,
-    glow(context, { x: center.x - 8, y: center.y + 6 }, 0, DOOR.wide * 1.3, [
-      hsl(38, 90, 62),
-      hsl(30, 70, 30),
-      hsl(22, 40, 6),
-    ]),
-    () => {
-      traceOval(context, center, DOOR.wide, DOOR.high, 0, 0);
-    },
-  );
-  // The light falls out over the earth in front of it, to her and to Seven.
-  fill(
-    context,
-    glow(context, { x: center.x - DOOR.wide, y: center.y + 10 }, 0, 110, [
-      hsl(38, 80, 60, 0.25),
+    glow(context, { x: center.x - wide, y: center.y + 10 }, 0, 90, [
+      hsl(38, 80, 60, 0.18),
       hsl(34, 70, 50, 0),
     ]),
     () => {
-      traceOval(context, { x: center.x - DOOR.wide, y: center.y + 10 }, 110, 110, 0, 0);
+      traceOval(context, { x: center.x - wide, y: center.y + 10 }, 90, 90, 0, 0);
     },
   );
+}
+
+/** The top of a small wooden ladder that leans out of the hole: two rails and three rungs, with their shade. */
+function paintLadder(context: CanvasRenderingContext2D, center: Point): void {
+  // From deep in the hole up over its rim, to the top left.
+  const foot = { x: center.x + 6, y: center.y + 4 };
+  const top = { x: center.x - DOOR.wide * 0.55, y: center.y - DOOR.high * 0.95 };
+  const along = { x: top.x - foot.x, y: top.y - foot.y };
+  const length = Math.hypot(along.x, along.y);
+  const side = { x: (-along.y / length) * 7, y: (along.x / length) * 7 };
+  const rail = (sign: 1 | -1, shift: Point) => [
+    { x: foot.x + sign * side.x + shift.x, y: foot.y + sign * side.y + shift.y },
+    { x: top.x + sign * side.x + shift.x, y: top.y + sign * side.y + shift.y },
+  ];
+  const rungs = (shift: Point) =>
+    [0.35, 0.6, 0.85].map((part) => {
+      const at = { x: foot.x + along.x * part + shift.x, y: foot.y + along.y * part + shift.y };
+      return [
+        { x: at.x - side.x, y: at.y - side.y },
+        { x: at.x + side.x, y: at.y + side.y },
+      ];
+    });
+  const shade = { x: 4, y: 5 };
+  for (const line of [rail(1, shade), rail(-1, shade), ...rungs(shade)]) {
+    stroke(context, hsl(20, 30, 3, 0.45), 3.5, () => {
+      traceLine(context, line, 0);
+    });
+  }
+  const still = { x: 0, y: 0 };
+  for (const line of rungs(still)) {
+    stroke(context, hsl(32, 44, 46), 2.6, () => {
+      traceLine(context, line, 0);
+    });
+  }
+  for (const line of [rail(1, still), rail(-1, still)]) {
+    stroke(context, hsl(30, 46, 38), 3.4, () => {
+      traceLine(context, line, 0);
+    });
+    stroke(context, hsl(36, 50, 62, 0.7), 1.2, () => {
+      traceLine(
+        context,
+        line.map((point) => ({ x: point.x - 0.8, y: point.y - 0.8 })),
+        0,
+      );
+    });
+  }
 }
 
 /**
