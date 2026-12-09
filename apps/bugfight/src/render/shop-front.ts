@@ -73,15 +73,15 @@ const ENTRANCE = { width: 100, height: 190 };
  * bark over the door (its height, its length), and a round board hangs from it on two ropes (its radius, its
  * thickness, the length of the ropes). A board that hangs straight down shows only its edge from above: it hangs
  * turned to the camera by `lean` (radians), as the mechanic rears up to Seven. It is round: its gear and wrench stand
- * upright in the view, whatever the turn of the trunk. It hangs a little around the trunk from the door (`turn`, to
- * the top of the view), as a sign on the side of a door: straight over the door, it covered the mechanic in front of it.
+ * upright in the view, whatever the turn of the trunk. It hangs high over the door and a little around the trunk
+ * (`turn`): so it is straight over the entrance in the view (the user's wish), and it does not cover the mechanic.
  */
 const SIGN = {
-  arm: { lift: 520, length: 46, thickness: 9 },
-  turn: -0.6,
+  arm: { lift: 600, length: 30, thickness: 9 },
+  turn: -0.32,
   radius: 34,
   thickness: 7,
-  rope: 14,
+  rope: 12,
   lean: 0.8,
 };
 
