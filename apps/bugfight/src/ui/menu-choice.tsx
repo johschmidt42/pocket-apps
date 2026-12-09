@@ -137,7 +137,8 @@ export function MenuChoice<Choice extends string>({
               iconsOnly
                 ? "px-[0.2cqw] py-[0.15cqw]"
                 : iconsAbove
-                  ? "flex-col gap-[0.1cqw] px-[0.2cqw] py-[0.2cqw]"
+                  ? // More room under the name: its letters with a tail ("p" in "Kernspucker") touched the edge.
+                    "flex-col gap-[0.1cqw] px-[0.2cqw] pt-[0.2cqw] pb-[0.45cqw]"
                   : smallNames
                     ? "gap-[0.3cqw] px-[0.5cqw] py-[0.15cqw] text-[1.1cqw] leading-[1.2]"
                     : "gap-[0.45cqw] py-[0.45cqw] text-[1.35cqw]",

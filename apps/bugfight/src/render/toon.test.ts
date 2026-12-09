@@ -2,6 +2,7 @@ import { ShaderLib, type WebGLProgramParametersWithUniforms } from "three";
 import { expect, it } from "vitest";
 import type { Shape } from "../models/model.ts";
 import { DEFAULT_SHINE, shineOf, toonMaterial } from "./toon.ts";
+import { DRUM } from "../models/seven.ts";
 
 /** The toon shader of three.js after the patch of a toon material. */
 function patchedShader(shine?: number) {
@@ -57,4 +58,10 @@ it("gives a part without its own shine the shine of its figure, but keeps small 
   expect(shineOf({ name: "cover", shape: ball }, 0.9)).toBe(0.9);
   expect(shineOf({ name: "spot", shape: ball, outline: false }, 0.9)).toBe(0);
   expect(shineOf({ name: "glass", shape: ball, shine: 0.2 }, 0.9)).toBe(0.2);
+});
+
+it("gives the flat face of the drum of the Kernspucker no glint: it flashed white and made a noise of white spots", () => {
+  expect(shineOf(DRUM)).toBe(0);
+  // The glint needs a shine: without it, the shader makes none.
+  expect(patchedShader(0).uniforms.shine?.value).toBe(0);
 });

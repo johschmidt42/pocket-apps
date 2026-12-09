@@ -238,9 +238,10 @@ export const DRUM: Part = {
   // The round side of the drum looks up, to the camera.
   shapeTurn: [Math.PI / 2, 0, 0],
   color: GUNMETAL,
-  // A weak glint: on the turning stand of the setup screen, the flat face of the drum flashed as a white disc (the
-  // user saw it).
-  shine: 0.1,
+  // No glint. On a flat face, the glint is nearly the same everywhere: on the turning stand of the setup screen, the
+  // face flashed as a white disc, and where the glint was just at its edge, the strokes of the brush made a white
+  // noise of spots on it (the user saw both).
+  shine: 0,
   parts: [
     ...Array.from({ length: STONES }, (_, index): Part => {
       const outer = index < OUTER_STONES;
