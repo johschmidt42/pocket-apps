@@ -1,6 +1,6 @@
 import { showsRainHint } from "./rain.ts";
 import { patternHint, showsCaveinHint, showsCollapseHint } from "./cavein.ts";
-import type { LessonStep, ShopStand } from "../content/campaign.ts";
+import { TRICK_SECONDS, type LessonStep, type ShopStand, type Trick } from "../content/campaign.ts";
 import type { Wave } from "../content/waves.ts";
 import { refillCharges } from "./specials.ts";
 import { boostLasts, pushDrop } from "./drops.ts";
@@ -34,7 +34,8 @@ export const FLOWER_RADIUS = 34;
  * her deck (`spot`, from her), on a light S line (`flight.swing` field units to each side), always with his head in
  * the direction of his flight. There he lands and sits. At a workshop with only a mark (`stand` "mark"), no mechanic
  * shows: he does not see her and is not surprised, and he lands on the mark. A workshop can give him a trick: he flies
- * it from `trick.from` seconds after the start of his flight, just before he lands.
+ * it just before he lands. It ends at the part `trick.endsAt` of the time of his flight: then he is nearly at his
+ * place, and his landing does not cut it off.
  */
 export const VISIT = {
   approach: { distance: 1100, seconds: 4.5 },
@@ -54,7 +55,7 @@ export const VISIT = {
   surpriseSeconds: 3,
   turn: { from: 3.6, seconds: 0.6 },
   flight: { from: 4.3, seconds: 1.8, swing: 60 },
-  trick: { from: 0.75 },
+  trick: { endsAt: 0.85 },
   spot: { x: -122, y: -82 },
 };
 
@@ -218,6 +219,11 @@ function nextStep(state: GameState, lesson: LessonState, events: SimEvent[]): vo
     return;
   }
   startStep(state, lesson);
+}
+
+/** The time in the scene (seconds from its start) when Seven starts his trick: it ends just before he lands. */
+export function trickStart(trick: Trick): number {
+  return VISIT.flight.from + VISIT.flight.seconds * VISIT.trick.endsAt - TRICK_SECONDS[trick];
 }
 
 /** The place where Seven lands: on the deck next to the mechanic, or on the mark of a workshop without a shop. */
@@ -407,10 +413,7 @@ export function moveLesson(state: GameState, events: SimEvent[]): void {
     if (step.stand !== "mark" && lesson.stepTicks === ticksOf(VISIT.surpriseSeconds)) {
       events.push({ type: "seven-surprised" });
     }
-    if (
-      step.trick !== undefined &&
-      lesson.stepTicks === ticksOf(VISIT.flight.from + VISIT.trick.from)
-    ) {
+    if (step.trick !== undefined && lesson.stepTicks === ticksOf(trickStart(step.trick))) {
       events.push({ type: "seven-trick", trick: step.trick });
     }
   }

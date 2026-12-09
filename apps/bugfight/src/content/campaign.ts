@@ -60,6 +60,9 @@ export type ShopStand = (typeof SHOP_STANDS)[number];
 export const TRICKS = ["flip", "twist"] as const;
 export type Trick = (typeof TRICKS)[number];
 
+/** The length of each trick in seconds: the motion of Seven, and the time that the scene gives it before he lands. */
+export const TRICK_SECONDS: Record<Trick, number> = { flip: 0.85, twist: 1 };
+
 /**
  * The place of a workshop in the field: the shop of the mechanic (`stand` "tree") or the mark where Seven lands
  * ("mark"). Optional: `stand` (default "tree") and the `trick` of Seven before he lands (default none).

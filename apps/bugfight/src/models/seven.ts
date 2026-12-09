@@ -1,3 +1,4 @@
+import { TRICK_SECONDS } from "../content/campaign.ts";
 import { SHELL_COLORS, type SevenColor, type ShellColors } from "../content/seven-colors.ts";
 import { FEW_SPOTS } from "../content/tuning.ts";
 import { DANDELION, SEED_SHOOTER, seedsOf, type WeaponName } from "../content/weapons.ts";
@@ -540,8 +541,8 @@ const LAND_SECONDS = 0.7;
  * The tricks before he lands at a workshop (the user's wish, 2026-12-09): "flip", a somersault forward, and "twist", a
  * somersault with a full twist. Their length in seconds.
  */
-const FLIP_SECONDS = 0.85;
-const TWIST_SECONDS = 1;
+const FLIP_SECONDS = TRICK_SECONDS.flip;
+const TWIST_SECONDS = TRICK_SECONDS.twist;
 
 /**
  * A somersault forward in `seconds`, with `twists` full turns around his long axis at the same time. He rises in it:

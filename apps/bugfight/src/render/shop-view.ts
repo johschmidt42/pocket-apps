@@ -55,7 +55,7 @@ const BANG = { top: 46, head: 30, half: 40, turn: -0.18 };
 const QUESTION = { top: 58, head: 30, half: 36, turn: -0.18 };
 
 /** The radius of the mark of a workshop without a shop, and how fast and how much it shines brighter and less. */
-const MARK = { radius: 54, beat: 3, least: 0.7 };
+const MARK = { radius: 54, beat: 3, dimmest: 0.7 };
 
 /** The gap between a figure and its sign, and how far the sign stands to the right of the head (field units). */
 const MARK_GAP = { above: 6, right: 12 };
@@ -177,7 +177,7 @@ export function createShopView(): ShopView {
     mark.mesh.position.set(spot.x, spot.y + left, LAYER.mark);
     // It shines brighter and less: here he lands.
     mark.material.opacity =
-      MARK.least + (1 - MARK.least) * (0.5 + 0.5 * Math.sin(time * MARK.beat));
+      MARK.dimmest + (1 - MARK.dimmest) * (0.5 + 0.5 * Math.sin(time * MARK.beat));
   };
 
   return {
