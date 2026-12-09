@@ -35,9 +35,9 @@ import { canvasTexture, liftScale, withPerspective } from "./tree-perspective.ts
  * - A lantern next to the entrance: its warm light flickers on the deck. The light of the shop falls out of the
  *   entrance onto the planks too. From above, the lights show where the shop is.
  * - Things of the mechanic on the deck: a crate with a spool of silk on it, and tools on the planks.
- * - A shop sign at the entrance: a round board that hangs from an arm out of the bark (`SIGN`), with a gear and a
- *   wrench. It has no words: it is the same in each language. (It stood on the deck first: the user wanted a normal
- *   sign that hangs over the door, 2026-12-09.)
+ * - A shop sign over the entrance: a round board nailed to the bark (`SIGN`), with a gear and a wrench. It has no
+ *   words: it is the same in each language. (It stood on the deck first: the user wanted it nailed over the door, as
+ *   in a drawing, 2026-12-09.)
  * The front faces the middle of the view: we see the deck from above, and the entrance and the sign at a slant.
  */
 export type ShopFront = {
@@ -69,19 +69,12 @@ const LANTERN = { turn: 0.5, out: 26, height: 84, light: 130 };
 const ENTRANCE = { width: 100, height: 190 };
 
 /**
- * The sign over the entrance, as a shop sign over a door (the user's wish, 2026-12-09): an arm of wood juts out of the
- * bark over the door (its height, its length), and a round board hangs from it on two ropes (its radius, its
- * thickness, the length of the ropes). A board that hangs straight down shows only its edge from above: it hangs
- * turned to the camera by `lean` (radians), as the mechanic rears up to Seven. It is round: its gear and wrench stand
- * upright in the view, whatever the turn of the trunk. It hangs high over the door and a little around the trunk
- * (`turn`): so it is straight over the entrance in the view (the user's wish), and it does not cover the mechanic.
+ * The sign over the entrance, as in the drawing of the user (2026-12-09): a round board on the bark, in the middle
+ * over the door, held by one nail at its top. Flat on the bark, it showed only as a thin strip from above: its bottom
+ * stands off the bark by `tilt` (radians), and its top stays at the nail. `gap` is the room between the top of the
+ * entrance and the bottom of the board.
  */
-const SIGN = {
-  arm: { lift: 600, length: 30, thickness: 9 },
-  turn: -0.32,
-  rope: 12,
-  lean: 0.8,
-};
+const SIGN = { tilt: 0.5, gap: 200, nail: { radius: 3, depth: 6 } };
 
 /** The deck reaches this far around the trunk to the side away from Seven (radians from the front). */
 const DECK_OTHER_SIDE = -0.5;
@@ -464,62 +457,48 @@ export function spiderOnDeck(radius: number): { x: number; y: number } {
 }
 
 /**
- * The sign over the entrance (`SIGN`): the arm out of the bark, the two ropes and the round board, turned to the
- * camera. `add` adds the painted face of the board; `addWood` adds a part of plain wood.
+ * The sign over the entrance (`SIGN`): the round board, nailed to the bark in the middle over the door, its bottom a
+ * little off the bark. `add` adds the painted face of the board; `addPart` adds the board of wood and the nail.
  */
-function addHangingSign(
+function addNailedSign(
   radius: (lift: number) => number,
   wood: Material,
+  metal: Material,
   add: (
     name: string,
     geometry: BufferGeometry,
     texture: CanvasTexture,
     transparent: boolean,
   ) => Mesh<BufferGeometry, Material>,
-  addWood: (mesh: Mesh) => void,
+  addPart: (mesh: Mesh) => void,
 ): void {
-  const { arm } = SIGN;
-  const bark = radius(arm.lift);
+  const size = SIGN_BOARD_SIZE.radius;
   const up = new Vector3(0, 0, 1);
-  // The directions out of the bark and along it at the place of the sign.
-  const out = new Vector3(Math.cos(FACING + SIGN.turn), Math.sin(FACING + SIGN.turn), 0);
-  const along = new Vector3(-out.y, out.x, 0);
-  // The arm: from in the bark out over the door.
-  const armGeometry = new BoxGeometry(arm.length + 12, arm.thickness, arm.thickness).applyMatrix4(
-    new Matrix4()
-      .makeBasis(out, along, up)
-      .setPosition(around(bark + arm.length / 2 - 6, SIGN.turn, arm.lift)),
-  );
-  addWood(new Mesh(armGeometry, wood));
-  // The board: its face looks out and up, to the camera. Its picture stands upright in the view.
-  const face = out
+  // The board leans with its top to the bark: its face looks out of the bark and a little up, to the camera.
+  const face = FRONT.clone()
+    .multiplyScalar(Math.cos(SIGN.tilt))
+    .addScaledVector(up, Math.sin(SIGN.tilt));
+  const boardUp = up
     .clone()
-    .multiplyScalar(Math.cos(SIGN.lean))
-    .addScaledVector(up, Math.sin(SIGN.lean));
-  const viewUp = new Vector3(0, 1, 0);
-  const pictureUp = viewUp.clone().addScaledVector(face, -face.dot(viewUp)).normalize();
-  const pictureAcross = new Vector3().crossVectors(pictureUp, face);
-  // Its top hangs under the end of the arm on the ropes, and it swings out to the camera.
-  const hang = new Vector3().crossVectors(face, along).normalize();
-  const top = around(bark + arm.length - 8, SIGN.turn, arm.lift - arm.thickness / 2 - SIGN.rope);
-  const middle = top.clone().addScaledVector(hang, -SIGN_BOARD_SIZE.radius);
-  const { board, picture } = signGeometries(pictureAcross, pictureUp, face, middle);
-  addWood(new Mesh(board, wood));
+    .multiplyScalar(Math.cos(SIGN.tilt))
+    .addScaledVector(FRONT, -Math.sin(SIGN.tilt));
+  const across = new Vector3().crossVectors(boardUp, face);
+  // Its bottom is `gap` over the entrance: its top, at the nail, is the height of the board higher.
+  const topLift = DECK.lift + ENTRANCE.height + SIGN.gap + 2 * size * Math.cos(SIGN.tilt);
+  const top = around(radius(topLift) + SIGN_BOARD_SIZE.thickness / 2 + 1, 0, topLift);
+  const middle = top.clone().addScaledVector(boardUp, -size);
+  const { board, picture } = signGeometries(across, boardUp, face, middle);
+  addPart(new Mesh(board, wood));
   onTheBark(add("sign", picture, signTexture(), true));
-  // The two ropes, from the arm to the top of the board.
-  for (const side of [-1, 1]) {
-    const from = around(
-      bark + arm.length - 8,
-      SIGN.turn,
-      arm.lift - arm.thickness / 2,
-    ).addScaledVector(along, side * 15);
-    const to = middle
-      .clone()
-      .addScaledVector(hang, SIGN_BOARD_SIZE.radius * 0.86)
-      .addScaledVector(along, side * 15);
-    const rope = new TubeGeometry(new CatmullRomCurve3([from, to]), 2, 1.4, 5, false);
-    addWood(new Mesh(rope, wood));
-  }
+  // The nail: its head on the face of the board, near its top.
+  const nailAt = top
+    .clone()
+    .addScaledVector(boardUp, -SIGN.nail.depth - SIGN.nail.radius)
+    .addScaledVector(face, SIGN_BOARD_SIZE.thickness / 2 + 1.2);
+  const nail = new CylinderGeometry(SIGN.nail.radius, SIGN.nail.radius, 1.6, 12).applyMatrix4(
+    new Matrix4().makeBasis(across, face, boardUp.clone().negate()).setPosition(nailAt),
+  );
+  addPart(new Mesh(nail, metal));
 }
 
 /** Makes the front of the shop on a trunk with this radius at each height. `haze` is the haze of the scene. */
@@ -548,9 +527,10 @@ export function createShopFront(radius: (lift: number) => number, haze: Color): 
     return mesh;
   };
 
-  // Plain wood for the rail, the posts, the crate and the back of the sign.
+  // Plain wood for the rail, the posts, the crate and the board of the sign. The nail of the sign is of steel.
   const wood = withPerspective(new MeshLambertMaterial({ color: "#8a5e36" }), haze);
-  materials.push(wood);
+  const signNail = withPerspective(new MeshLambertMaterial({ color: "#b9c0c4" }), haze);
+  materials.push(wood, signNail);
 
   const deckRadius = radius(DECK.lift);
   const landing = landingOnDeck(deckRadius);
@@ -594,7 +574,7 @@ export function createShopFront(radius: (lift: number) => number, haze: Color): 
     object.add(new Mesh(part, wood));
   }
 
-  addHangingSign(radius, wood, add, (mesh) => {
+  addNailedSign(radius, wood, signNail, add, (mesh) => {
     geometries.push(mesh.geometry);
     object.add(mesh);
   });

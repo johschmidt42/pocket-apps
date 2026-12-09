@@ -1,11 +1,13 @@
 import {
   AdditiveBlending,
   type BufferGeometry,
+  type Material,
   CanvasTexture,
   CircleGeometry,
   Color,
   DoubleSide,
   Group,
+  IcosahedronGeometry,
   LatheGeometry,
   LinearFilter,
   LinearMipmapLinearFilter,
@@ -19,6 +21,7 @@ import {
   Vector2,
   Vector3,
 } from "three";
+import { cosmeticRandom } from "./cosmetic-random.ts";
 import { context2d } from "./paint-canvas.ts";
 import {
   edgeOf,
@@ -169,7 +172,7 @@ function createStuckSign(haze: Color): { object: Group; dispose: () => void } {
   object.name = "mound-sign";
   const { radius } = SIGN_BOARD_SIZE;
   const ground = new Vector3(MOUND_SIGN.x, MOUND_SIGN.y, MOUND.lift);
-  // The heap of earth: a flat half ball on the top.
+  // The heap of earth under its lumps: a low half ball.
   const heapGeometry = new SphereGeometry(1, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2)
     .rotateX(Math.PI / 2)
     .scale(STUCK.heap.wide, STUCK.heap.deep, STUCK.heap.high)
@@ -199,11 +202,48 @@ function createStuckSign(haze: Color): { object: Group; dispose: () => void } {
   pictureMesh.name = "mound-sign-picture";
   pictureMesh.renderOrder = 1;
   object.add(boardMesh, pictureMesh, heap);
+  // The heap is a pile of lumps of earth and stones, in the colors of the top: higher at the board, lower to its
+  // edge, and loose rubble past its edge. (A smooth half ball stood out too much, 2026-12-09.)
+  const rubbleGeometry = new IcosahedronGeometry(1, 0);
+  const rubbleMaterials = STUCK.rubble.colors.map((color) =>
+    withPerspective(new MeshLambertMaterial({ color, flatShading: true }), haze),
+  );
+  const random = cosmeticRandom(STUCK.rubble.seed);
+  const lump = (reach: number, angle: number, size: number, lift: number, material: Material) => {
+    const mesh = new Mesh(rubbleGeometry, material);
+    mesh.position.set(
+      ground.x + Math.cos(angle) * STUCK.heap.wide * reach,
+      ground.y + Math.sin(angle) * STUCK.heap.deep * reach,
+      ground.z + lift,
+    );
+    mesh.scale.set(size, size * (0.7 + random() * 0.5), size * 0.6);
+    mesh.rotation.set(random() * 3, random() * 3, random() * 3);
+    object.add(mesh);
+  };
+  for (const material of rubbleMaterials) {
+    for (let index = 0; index < STUCK.rubble.inHeap; index++) {
+      const reach = Math.sqrt(random()) * 0.95;
+      const size = between(random, STUCK.rubble.size);
+      lump(
+        reach,
+        random() * Math.PI * 2,
+        size,
+        STUCK.heap.high * (1 - reach * reach) + size * 0.2,
+        material,
+      );
+    }
+    for (let index = 0; index < STUCK.rubble.loose; index++) {
+      const size = between(random, STUCK.rubble.size) * 0.7;
+      lump(1 + random() * STUCK.rubble.reach, random() * Math.PI * 2, size, size * 0.3, material);
+    }
+  }
   return {
     object,
     dispose() {
-      for (const geometry of [heapGeometry, board, picture]) geometry.dispose();
-      for (const material of [heapMaterial, woodMaterial, pictureMaterial]) material.dispose();
+      for (const geometry of [heapGeometry, board, picture, rubbleGeometry]) geometry.dispose();
+      for (const material of [heapMaterial, woodMaterial, pictureMaterial, ...rubbleMaterials]) {
+        material.dispose();
+      }
       pictureTexture.dispose();
     },
   };
@@ -216,8 +256,26 @@ function createStuckSign(haze: Color): { object: Group; dispose: () => void } {
 const STUCK = {
   lean: 0.95,
   buried: 0.2,
-  heap: { wide: 40, deep: 30, high: 18, color: "#9a7650" },
+  /** The heap under the lumps: low, in a dark color of the earth, so that no gap shows between them. */
+  heap: { wide: 36, deep: 26, high: 12, color: "#4f3d2c" },
+  /**
+   * The lumps of the heap, for each color: how many lie in the heap and how many loose past its edge, how far out the
+   * loose ones lie (a part of the size of the heap), and their sizes.
+   */
+  rubble: {
+    inHeap: 9,
+    loose: 4,
+    reach: 0.7,
+    size: [3, 7] as const,
+    colors: ["#5a4634", "#4c3a2a", "#6b5440", "#5d5750"],
+    seed: 4417,
+  },
 };
+
+/** A number between the two of `range`. */
+function between(random: () => number, [low, high]: readonly [number, number]): number {
+  return low + random() * (high - low);
+}
 
 export function createMoundView(): MoundView {
   const object = new Group();
