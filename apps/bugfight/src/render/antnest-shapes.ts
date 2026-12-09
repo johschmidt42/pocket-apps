@@ -120,7 +120,8 @@ export function nestPlan(
       chambers.push({
         center: { x: right ? width - inset : inset, y },
         radiusX: between(random, 80, 100),
-        radiusY: between(random, 0.18, 0.25) * slot,
+        // With few chambers, the parts are long: a chamber does not get longer than with four at each side.
+        radiusY: between(random, 0.18, 0.25) * Math.min(slot, tile / 4),
         kind: kinds[kind % kinds.length] ?? "eggs",
       });
       kind += 1;
@@ -130,7 +131,7 @@ export function nestPlan(
       tunnels.push({
         y: ((y + next) / 2) % tile,
         right,
-        width: between(random, 0.2, 0.26) * slot,
+        width: between(random, 0.2, 0.26) * Math.min(slot, tile / 4),
       });
     });
   }

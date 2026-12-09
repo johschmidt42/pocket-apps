@@ -25,6 +25,7 @@ import { cosmeticRandom } from "./cosmetic-random.ts";
 import type { SceneLights } from "./lights.ts";
 import type { SceneArt } from "./scene-art.ts";
 import {
+  context2d,
   createSheet,
   drawMoved,
   fill,
@@ -105,6 +106,12 @@ type NestLook = {
   glow: { strength: number; hue: number };
   /** A color over the floor and the things on it: darker deep in the nest, warmer or cooler. Null: none. */
   wash: string | null;
+  /**
+   * The earth of this part of the nest: a filter of the colors (CSS) on the floor and the walls, but not on the things
+   * on the floor (the brood stays cream). Each part has its own earth (the user found all floors the same color,
+   * 2026-12-09). Null: the gray brown loam of the free play.
+   */
+  earth: string | null;
   /** The part of the workers that walk, from 0 to 1. */
   workers: number;
   /** Each `hanging`th root of the walls hangs far into the picture. */
@@ -707,7 +714,20 @@ function paintFloor(random: () => number, look: NestLook): Painting {
     context.fillStyle = look.wash;
     context.fillRect(0, 0, WIDTH, tile);
   }
-  return { canvas: softGround(sheet, 0.7, toneColor(LOAM, 0)), tile };
+  return { canvas: graded(softGround(sheet, 0.7, toneColor(LOAM, 0)), look.earth), tile };
+}
+
+/** The canvas with the colors of the earth of a part of the nest (`NestLook.earth`): a new canvas, or the same one. */
+function graded(canvas: HTMLCanvasElement, earth: string | null): HTMLCanvasElement {
+  if (earth === null) return canvas;
+  const result = document.createElement("canvas");
+  result.width = canvas.width;
+  result.height = canvas.height;
+  const context = context2d(result);
+  context.filter = earth;
+  context.drawImage(canvas, 0, 0);
+  context.filter = "none";
+  return result;
 }
 
 /** Paints one egg: a small dull cream oval with a soft light at its top left. */
@@ -1356,7 +1376,7 @@ function paintWalls(random: () => number, look: NestLook): Painting {
   context.globalCompositeOperation = "destination-over";
   drawMoved(sheet, shadeOf(sheet, SHADE, 256, 3), { x: 22, y: 30 }, 0.5);
   context.globalCompositeOperation = "source-over";
-  return { canvas: soften(sheet, 1.2), tile };
+  return { canvas: graded(soften(sheet, 1.2), look.earth), tile };
 }
 
 /**
@@ -1477,6 +1497,7 @@ const FREE_LOOK: NestLook = {
   shafts: { count: 3, strength: 1, hue: 36 },
   glow: { strength: 1, hue: 34 },
   wash: null,
+  earth: null,
   workers: 1,
   hanging: 4,
   lights: ANTNEST_LIGHTS,
@@ -1496,11 +1517,13 @@ const NEST_LOOKS: Record<Exclude<NestForm, "entrance">, NestLook> = {
   tunnels: {
     variant: 1,
     chambers: ["pupae", "seeds"],
-    perSide: 2,
+    perSide: 1,
     narrow: 110,
     shafts: { count: 1, strength: 0.7, hue: 36 },
     glow: { strength: 0.5, hue: 34 },
     wash: "hsla(24, 40%, 3%, 0.2)",
+    // Cool, gray clay: the tunnels are deep in the clay under the garden.
+    earth: "saturate(0.35) brightness(1.04)",
     workers: 0.7,
     hanging: 3,
     middle: { heaps: 5, roots: 7, scatter: [{ thing: "grain", piles: 3, each: 5 }] },
@@ -1512,11 +1535,13 @@ const NEST_LOOKS: Record<Exclude<NestForm, "entrance">, NestLook> = {
   storerooms: {
     variant: 2,
     chambers: ["seeds"],
-    perSide: 5,
+    perSide: 2,
     narrow: 20,
     shafts: { count: 2, strength: 0.8, hue: 36 },
     glow: { strength: 0.8, hue: 34 },
     wash: "hsla(24, 40%, 3%, 0.12)",
+    // Dry, light, sandy loam: the stores must stay dry.
+    earth: "sepia(0.4) saturate(1.5) brightness(1.2)",
     workers: 1,
     hanging: 4,
     middle: { heaps: 3, roots: 2, scatter: [{ thing: "grain", piles: 7, each: 22 }] },
@@ -1525,11 +1550,13 @@ const NEST_LOOKS: Record<Exclude<NestForm, "entrance">, NestLook> = {
   fungus: {
     variant: 3,
     chambers: ["fungus", "fungus", "seeds"],
-    perSide: 3,
+    perSide: 2,
     narrow: 30,
     shafts: { count: 1, strength: 0.6, hue: 190 },
     glow: { strength: 1.4, hue: 170 },
     wash: "hsla(185, 35%, 16%, 0.24)",
+    // Damp, dark, olive earth: the fungus needs it wet.
+    earth: "hue-rotate(38deg) saturate(1.5) brightness(0.95)",
     workers: 1,
     hanging: 4,
     middle: {
@@ -1558,6 +1585,7 @@ const NEST_LOOKS: Record<Exclude<NestForm, "entrance">, NestLook> = {
     shafts: { count: 1, strength: 1.3, hue: 32 },
     glow: { strength: 2.2, hue: 26 },
     wash: "hsla(16, 50%, 12%, 0.16)",
+    earth: null,
     workers: 1,
     hanging: 6,
     middle: { heaps: 0, roots: 0, scatter: [{ thing: "egg", piles: 9, each: 26 }] },
@@ -1569,11 +1597,13 @@ const NEST_LOOKS: Record<Exclude<NestForm, "entrance">, NestLook> = {
   brood: {
     variant: 4,
     chambers: ["eggs", "larvae", "pupae"],
-    perSide: 4,
+    perSide: 2,
     narrow: 10,
     shafts: { count: 0, strength: 0, hue: 36 },
     glow: { strength: 2.6, hue: 12 },
     wash: "hsla(6, 55%, 16%, 0.22)",
+    // Red clay, warm near the queen.
+    earth: "hue-rotate(-12deg) saturate(1.6) brightness(0.95)",
     workers: 1,
     hanging: 5,
     middle: {
