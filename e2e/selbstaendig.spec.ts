@@ -996,15 +996,28 @@ test.describe("selbstaendig on a phone", () => {
 
     await page.getByRole("button", { name: /^Gruppe Auftritt im Netz .* bearbeiten$/ }).tap();
     expect(await overflow(page)).toBeLessThanOrEqual(0);
-    // A tap on the value opens the dialog: the whole row is the button of the pencil.
-    await page.getByText("DE02 1203 0000 0000 2020 51").tap({ force: true });
+    // A tap on the value opens the dialog: the whole row is the button of the pencil. The tap needs `force`: the
+    // button covers the value. Thus the test waits until the value stands still: the rows above opened, and the edit
+    // mode moved the rows. A tap before hit the row above it (seen in the CI, 2026-12-09).
+    const iban = page.getByText("DE02 1203 0000 0000 2020 51");
+    await expect
+      .poll(async () => {
+        const before = (await iban.boundingBox())?.y;
+        await page.waitForTimeout(150);
+        return before !== undefined && before === (await iban.boundingBox())?.y;
+      })
+      .toBe(true);
+    await iban.tap({ force: true });
     const dialog = page.getByRole("dialog");
+    await expect(dialog.getByLabel("Wert")).toHaveValue("DE02120300000000202051");
     await dialog.getByLabel("Notiz (optional)").fill("Geschäftskonto");
     await dialog.getByRole("button", { name: "Speichern" }).tap();
 
     await expect(page.getByText("Geschäftskonto", { exact: true })).toBeVisible();
-    const saved = await savedFile(page);
-    expect(savedFact(saved, "IBAN")).toMatchObject({ note: "Geschäftskonto" });
+    // The status shows "Gespeichert" from the save before too: read the file again until the new save is in it.
+    await expect
+      .poll(async () => savedFact(await savedFile(page), "IBAN")?.note)
+      .toBe("Geschäftskonto");
     expect(await overflow(page)).toBeLessThanOrEqual(0);
     expect(pageErrors).toEqual([]);
   });
