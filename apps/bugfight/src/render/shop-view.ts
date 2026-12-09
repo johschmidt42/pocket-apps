@@ -7,18 +7,20 @@ import {
   Mesh,
   MeshBasicMaterial,
   type Object3D,
+  PointLight,
   PlaneGeometry,
   SRGBColorSpace,
 } from "three";
 import { antSpider } from "../models/antspider.ts";
 import { spider } from "../models/spider.ts";
 import type { ShopStand } from "../content/campaign.ts";
-import { secondsSinceLeft, spotOf, VISIT } from "../sim/lesson.ts";
+import { secondsSinceLeft, SPOTS, spotOf, VISIT } from "../sim/lesson.ts";
 import type { GameState } from "../sim/state.ts";
 import { createFigureView, type FigureView } from "./figure-view.ts";
 import { context2d } from "./paint-canvas.ts";
 import { markTexture } from "./shop-front.ts";
 import { arrivalLeft } from "./arrival.ts";
+import { WARMTH } from "./mound-painter.ts";
 import { createMoundView } from "./mound-view.ts";
 import { createShopTree, departGone } from "./shop-tree.ts";
 import { LAYER } from "./stage.ts";
@@ -51,8 +53,12 @@ const REAR = Math.PI / 4;
 
 /** The spider is this many times the size of her figure in the gallery, on the ground (on her deck she looks larger). */
 const SPIDER_SIZE = 1.3;
-/** She turns to Seven: in this time, about two thirds of the way. */
-const LOOK_SECONDS = 0.25;
+/**
+ * She stands turned to the place where Seven lands: he comes from there. Only her head follows him, at most this far
+ * to each side (radians), and it turns in this time about two thirds of the way. (Her whole body turned after him on
+ * the spot: the user found it did not look good, 2026-12-09.)
+ */
+const HEAD = { reach: 0.6, seconds: 0.25 };
 
 /** The size of the signs. */
 const MARK_SIZE = 104;
@@ -149,6 +155,11 @@ function free({ mesh, material, texture }: Picture): void {
  */
 type Stand = {
   object: Object3D;
+  /**
+   * Optional. A warm light of the shop that falls on the figures: its place from the mechanic, in the height of the
+   * figures, its color, its strength and how far it reaches.
+   */
+  warmth?: { x: number; y: number; height: number; color: string; strength: number; reach: number };
   place: (shop: { x: number; y: number }, left: number) => { x: number; y: number; scale: number };
   update: (time: number, haze: Color) => void;
   dispose: () => void;
@@ -175,6 +186,7 @@ function createStand(kind: MechanicStand): Stand {
       const mound = createMoundView();
       return {
         object: mound.object,
+        warmth: WARMTH,
         place: mound.place,
         update(time, haze) {
           mound.haze.copy(haze);
@@ -213,7 +225,7 @@ export function createShopView(): ShopView {
   } | null = null;
   let mark: Picture | null = null;
   let time = 0;
-  /** The direction of the look of the mechanic (radians, 0: to the bottom of the view). */
+  /** The turn of the head of the mechanic from her body, to Seven (radians). */
   let look = 0;
 
   const build = (kind: MechanicStand) => {
@@ -234,6 +246,13 @@ export function createShopView(): ShopView {
     holder.name = "mechanic";
     holder.add(lying);
     group.add(stand.object, holder, bang.mesh, question.mesh);
+    // The warm light of the shop on the figures: on her, and on Seven when he lands.
+    if (stand.warmth !== undefined) {
+      const { color, strength, reach } = stand.warmth;
+      const warm = new PointLight(color, strength, reach, 1);
+      warm.name = "shop-warmth";
+      group.add(warm);
+    }
     object.add(group);
     return { kind, object: group, figure, holder, stand, bang, question };
   };
@@ -294,20 +313,28 @@ export function createShopView(): ShopView {
       if (waiting && parts.figure.motion() !== "wave") parts.figure.play("wave");
       // When Seven lands, she jumps for joy: she is a jumping spider.
       if (!waiting && parts.figure.motion() === "wave") parts.figure.play("jump");
-      parts.figure.update(seconds, { lean: [0, 0], look: [0, 0], spots: 0 });
-      parts.holder.scale.setScalar(SPIDER_SIZE * spiderAt.scale);
-      parts.holder.position.set(spiderAt.x, spiderAt.y, 0);
-      // She looks at Seven: her face is at the bottom of her figure.
+      // Her face is at the bottom of her figure. Her body faces the place where Seven lands, her head follows him.
+      const spot = SPOTS[place.stand];
+      const facing = Math.atan2(spot.y, spot.x) + Math.PI / 2;
       const { player } = state;
       const toSeven = Math.atan2(player.y - spiderAt.y, player.x - spiderAt.x) + Math.PI / 2;
-      // The figure sets its own turn in each frame: the view keeps the direction of her look.
-      const turn = toSeven - look;
-      look += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(seconds / LOOK_SECONDS, 1);
-      parts.holder.rotation.z = look;
+      const away = Math.atan2(Math.sin(toSeven - facing), Math.cos(toSeven - facing));
+      const wanted = Math.min(Math.max(away, -HEAD.reach), HEAD.reach);
+      look += (wanted - look) * Math.min(seconds / HEAD.seconds, 1);
+      parts.figure.update(seconds, { lean: [0, 0], look: [look / HEAD.reach, 0], spots: 0 });
+      parts.holder.scale.setScalar(SPIDER_SIZE * spiderAt.scale);
+      parts.holder.position.set(spiderAt.x, spiderAt.y, 0);
+      parts.holder.rotation.z = facing;
+      const warmth = parts.stand.warmth;
+      if (warmth !== undefined) {
+        parts.object
+          .getObjectByName("shop-warmth")
+          ?.position.set(spiderAt.x + warmth.x, spiderAt.y + warmth.y, warmth.height);
+      }
       parts.bang.mesh.visible = waiting;
       const bang = overHead(
         spiderAt,
-        { x: Math.sin(look), y: -Math.cos(look) },
+        { x: Math.sin(facing + look), y: -Math.cos(facing + look) },
         BANG,
         spiderAt.scale,
       );

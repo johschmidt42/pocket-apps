@@ -42,7 +42,7 @@ import { ant } from "../models/ant.ts";
 import { beetle } from "../models/beetle.ts";
 import { bombardier } from "../models/bombardier.ts";
 import type { Figure } from "../models/model.ts";
-import { startLesson } from "../sim/lesson.ts";
+import { startLesson, VISIT } from "../sim/lesson.ts";
 import { step } from "../sim/step.ts";
 import { runUntil } from "../sim/testing.ts";
 import { paceToward } from "./background.ts";
@@ -527,11 +527,22 @@ describe("the picture of the game", () => {
     // 2026-12-09).
     expect(spider!.children[0]!.rotation.x).toBeGreaterThan(0.5);
     expect(spider!.children[0]!.rotation.x).toBeLessThan(Math.PI / 2 - 0.5);
-    // She looks at Seven: her face is at the bottom of her figure.
-    const toSeven =
-      Math.atan2(state.player.y - spider!.position.y, state.player.x - spider!.position.x) +
-      Math.PI / 2;
-    expect(Math.cos(spider!.rotation.z - toSeven)).toBeCloseTo(1, 3);
+    // Her body faces the place where Seven lands: her face is at the bottom of her figure. Only her head follows him.
+    const toSpot = Math.atan2(VISIT.spot.y, VISIT.spot.x) + Math.PI / 2;
+    expect(Math.cos(spider!.rotation.z - toSpot)).toBeCloseTo(1, 6);
+    // Her head turns to Seven: to one side when he is at her left, to the other side when he is at her right.
+    const head = spider!.getObjectByName("carapace")!;
+    const headTurn = (x: number) => {
+      state.player.x = x;
+      state.player.y = spider!.position.y - 200;
+      for (let index = 0; index < 10; index++) frame();
+      return head.quaternion.y;
+    };
+    const atLeft = headTurn(spider!.position.x - 400);
+    const atRight = headTurn(spider!.position.x + 400);
+    expect(Math.abs(atLeft - atRight)).toBeGreaterThan(0.1);
+    // Her body stays turned to the place where Seven lands.
+    expect(Math.cos(spider!.rotation.z - toSpot)).toBeCloseTo(1, 6);
     // The "!" is over her, never over her picture, and to the side of her head: she looks to the left, to Seven.
     expect(bang!.position.y).toBeGreaterThan(spider!.position.y + 90);
     expect(bang!.position.x).toBeLessThan(spider!.position.x);

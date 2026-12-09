@@ -535,15 +535,19 @@ const root: Part = {
 /** The parts of the base pose. The strap is an oval, so that it lies on the head. */
 const BASE: Pose = { strap: { grow: [1, 0.86, 1] }, "needle-eye": { grow: [1, 2, 1] } };
 
-/** She breathes and moves her feelers a little. */
+/** Her head turns this far to the side when she looks to the side (`look`), in radians. */
+const HEAD_TURN = 0.6;
+
+/** She breathes and moves her feelers a little. Her head turns where she looks (`look`: [to the side, up]). */
 function idle(input: FigureInput): Pose {
   const t = input.time;
+  const [side, up] = input.look;
   return addPoses(
     BASE,
     {
       body: { move: [0, 0.5 * wave(t, 0.7), 0] },
       abdomen: { grow: 1 + 0.025 * wave(t, 0.7, 0.2), turn: [0.04 * wave(t, 0.7), 0, 0] },
-      carapace: { turn: [0, 0.05 * wave(t, 0.23), 0] },
+      carapace: { turn: [-0.3 * up, HEAD_TURN * side + 0.05 * wave(t, 0.23), 0] },
     },
     bothSides(
       "palp-right",

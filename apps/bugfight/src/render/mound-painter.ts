@@ -11,6 +11,8 @@ import { liftScale } from "./tree-perspective.ts";
  * perspective of the tall tree (`mound-view.ts`): its top is near the camera, as the deck of the tree, and the
  * workshop looks as large as Seven, while the small ants walk on the floor far under it (the user, 2026-12-09).
  *
+ * The warm light of the entrance falls on her and on Seven too: `WARMTH`, a light of the scene (`shop-view.ts`).
+ *
  * The places are in field units around the sister (`MOUND` and the others, y up), on the top of the mound. The light
  * comes from the top left, as in all of the nest.
  */
@@ -33,6 +35,19 @@ export const CAP = {
 
 /** The entrance of her workshop into the mound, behind her: a dark hole with a warm light in it. */
 const DOOR = { x: 72, y: 22, wide: 36, high: 30 };
+
+/**
+ * The warm light out of the entrance, which falls on the figures on the top: its place from the sister (over the
+ * entrance, in the height of the figures), its color, its strength and how far it reaches.
+ */
+export const WARMTH = {
+  x: DOOR.x * MOUND_SCALE,
+  y: DOOR.y * MOUND_SCALE,
+  height: 70,
+  color: "#ffb45a",
+  strength: 6,
+  reach: 320,
+};
 
 /** The lantern: a glass bead with a glowworm in it. The view adds its flickering light there. */
 export const LANTERN = { x: -42, y: 82, radius: 12 };
@@ -100,6 +115,7 @@ export function paintTop(context: CanvasRenderingContext2D): void {
   context.filter = "none";
   paintCrumbs(context, random, { x: 0, y: 0 }, MOUND.radius * 0.95, 260, [0.8, 2.2]);
   paintDoor(context);
+  paintSisterShade(context);
   paintCap(context, onTop(CAP));
   for (const pin of PINS) paintPin(context, onTop(pin.from), onTop(pin.to), pin.head);
   paintThimble(context, onTop(THIMBLE));
@@ -164,6 +180,19 @@ export function paintFoot(context: CanvasRenderingContext2D): void {
     [0.8, 2.4],
     MOUND.foot * 0.9,
   );
+}
+
+/**
+ * Her soft shade on the top, under her and a little to the bottom right: she stands on the earth, she does not float.
+ * The light of the entrance makes it weaker on its side.
+ */
+function paintSisterShade(context: CanvasRenderingContext2D): void {
+  const center = onTop({ x: 16, y: -20 });
+  context.filter = "blur(8px)";
+  fill(context, hsl(20, 30, 3, 0.7), () => {
+    traceOval(context, center, 46, 32, -0.5, 0);
+  });
+  context.filter = "none";
 }
 
 /**
