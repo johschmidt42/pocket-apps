@@ -11,13 +11,14 @@ export type FrameLimit = (typeof FRAME_LIMITS)[number];
 const GAPS: Record<FrameLimit, number | null> = { screen: null, "60": 1000 / 60 };
 
 /**
- * A frame of the screen comes a little early or late. A picture comes when this part of the gap is over: on a screen
- * of 120 Hz, each second frame (16.7 ms after the last picture); on a screen of 60 Hz, each frame.
+ * A frame of the screen comes a little early or late. A picture comes when this part of the gap is over. On a screen
+ * of 120 Hz, each second frame gets a picture (16.7 ms after the last one). On a screen of 60 Hz, each frame gets one.
+ * A screen of up to 75 Hz gets a picture in each frame: it has no rate between 60 and its own that is smooth.
  */
-const EARLY = 0.8;
+const TOLERANCE = 0.8;
 
 /** True if the game draws a picture in this frame: `since` is the time since the last picture, in milliseconds. */
 export function drawsNow(since: number, limit: FrameLimit): boolean {
   const gap = GAPS[limit];
-  return gap === null || since >= gap * EARLY;
+  return gap === null || since >= gap * TOLERANCE;
 }

@@ -35,8 +35,7 @@ function levelOf(value: number): (typeof LEVELS)[number] {
 
 /**
  * The settings, after "Settings" on the title: the language, the color of Seven, the flow of the campaign, the sound,
- * the limit of the frame rate,
- * and the ways to the gallery of the figures and to the sound lab.
+ * the limit of the frame rate, and the ways to the gallery of the figures and to the sound lab.
  */
 export function SettingsScreen({
   language,
