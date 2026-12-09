@@ -1,3 +1,4 @@
+import { ARRIVAL } from "../content/tuning.ts";
 import {
   CanvasTexture,
   DynamicDrawUsage,
@@ -46,7 +47,8 @@ import { paintWorker } from "./workers-view.ts";
 /**
  * The hall of the queen of the ants in the picture (see `court.ts`): the hill at its top, the road, and her court in two
  * meshes, one for each step of the legs, each with all workers in one draw call. The hall shows only in the ant nest.
- * The hill and the road fade in with her entrance, and her workers come out of the tunnel and from out of the picture.
+ * The hill and the road come with the ground in the arrival, and her workers come out of the tunnel and from out of
+ * the picture.
  * After her death, her workers run away. The hill and the road stay until the scene changes.
  */
 export type CourtView = {
@@ -105,13 +107,17 @@ const SHADE = {
 
 /** The number of pixels of one picture of a worker, as the picture of a worker on a trail. */
 const CELL = 64;
-/** The number of pixels of the picture of the hill, and of the picture of the road (across and along). */
+/** The number of pixels of the picture of the hill. */
 const HILL_PIXELS = 512;
-const ROAD_PIXELS = { across: 160, along: 480 };
-
-/** The road runs from the foot of the ramp to a little under the bottom edge of the field. */
+/**
+ * The road runs from the foot of the ramp to far under the bottom edge of the field. In the arrival, the hall lies up
+ * to `ARRIVAL.distance` higher: then the end of the road must still be under the bottom edge (the user saw it end in
+ * the middle of the picture, 2026-12-09).
+ */
 const ROAD_TOP = onHill(ENTRANCE_WAY.rampFoot).y;
-const ROAD_LENGTH = ROAD_TOP + FIELD.height / 2 + 30;
+const ROAD_LENGTH = ROAD_TOP + FIELD.height / 2 + ARRIVAL.distance + 30;
+/** The picture of the road has about 0.8 pixels for each field unit along it. */
+const ROAD_PIXELS = { across: 160, along: Math.round(ROAD_LENGTH * 0.82) };
 
 /** The workers of the court are a dark warm brown, a little lighter than the workers on the trails. */
 const COURT_TONE: Tone = { hue: 18, saturation: 34, lightness: 17 };

@@ -1,3 +1,5 @@
+import { ARRIVAL } from "../content/tuning.ts";
+import { FIELD } from "../sim/field.ts";
 import type { InstancedMesh, Mesh, MeshBasicMaterial, ShaderMaterial } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ANT_QUEEN } from "../content/enemies.ts";
@@ -63,6 +65,9 @@ describe("the view of the hall of the queen", () => {
     expect(view.object.position.y).toBe(900);
     expect(ground(view, "hill").opacity).toBe(1);
     expect(ground(view, "road").opacity).toBe(1);
+    // The end of the road is under the bottom edge of the field, also at the start of the arrival.
+    const road = view.object.getObjectByName("road")!;
+    expect(road.position.y - road.scale.y / 2 + ARRIVAL.distance).toBeLessThan(-FIELD.height / 2);
     view.update(FIGHT);
     expect(view.object.position.y).toBe(0);
     expect(fadeOf(view)).toBe(1);
