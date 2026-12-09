@@ -28,14 +28,15 @@ import { canvasTexture, liftScale, withPerspective } from "./tree-perspective.ts
 /**
  * The front of the shop of the mechanic, on the trunk of the tall tree (`shop-tree.ts`), seen from above with the
  * perspective of the tree:
- * - A small entrance in the bark: an arch with a warm light in it. The mechanic stands in it.
+ * - A small entrance in the bark: a round knothole with a thick lip of bark and a warm light deep in it. The mechanic
+ *   stands in front of it. (It was an arch with straight sides: from above, the user saw a rectangle, 2026-12-09.)
  * - A deck of planks around the front of the trunk, as at a tree house, with a rail at its edge and a round mark
  *   where Seven lands.
  * - A lantern next to the entrance: its warm light flickers on the deck. The light of the shop falls out of the
  *   entrance onto the planks too. From above, the lights show where the shop is.
  * - Things of the mechanic on the deck: a crate with a spool of silk on it, and tools on the planks.
- * - A sign that leans on the bark next to the entrance: a gear and a wrench. It has no words: it is the same in each
- *   language.
+ * - A sign on the bark over the entrance, as the sign over the door of a shop: a gear and a wrench. It has no words:
+ *   it is the same in each language. (It stood on the deck first: the user wanted it over the entrance, 2026-12-09.)
  * The front faces the middle of the view: we see the deck from above, and the entrance and the sign at a slant.
  */
 export type ShopFront = {
@@ -67,12 +68,15 @@ const LANTERN = { turn: 0.5, out: 26, height: 84, light: 130 };
 const ENTRANCE = { width: 100, height: 190 };
 
 /**
- * The sign: a board on the deck like the sign of a shop on a street, with a second board behind it (an A). Its size,
- * how far each board leans back (radians from upright), its direction from the front of the trunk (radians, on the
- * other side than Seven) and its distance from the middle of the trunk. It faces the bottom of the view, where Seven
- * comes from: so we read it upright, also from above.
+ * The sign over the entrance, in the view: a board that juts out of the bark, nearly flat, so that we read it from
+ * above (on the bark itself, it showed as a thin strip). It is a little around the trunk from the entrance (`turn`, to
+ * the top of the view): straight over the door, the mechanic in front of the door covered it. Its size, its height over
+ * the ground, how far its middle is out of the bark, and how far it leans to the bottom of the view (radians from flat).
  */
-const SIGN = { width: 104, height: 80, lean: 0.95, turn: -0.5, distance: 205 };
+const SIGN = { width: 104, height: 80, turn: -0.62, lift: 400, out: 30, lean: 0.45 };
+
+/** The deck reaches this far around the trunk to the side away from Seven (radians from the front). */
+const DECK_OTHER_SIDE = -0.5;
 
 /** The crate with the spool of silk on it: its direction from the front, its distance from the trunk, its size. */
 const CRATE = { turn: 0.62, distance: 252, size: 46, height: 36, spool: 15 };
@@ -155,31 +159,67 @@ function planksTexture(): CanvasTexture {
   return texture;
 }
 
-/** The entrance: an arch with a rim of worn wood, dark in it, with the warm light of a lamp deep in the shop. */
+/**
+ * The entrance: a round knothole, a little higher than wide, with a thick, uneven lip of bark around it (light at its
+ * top left, dark at its bottom right), dark in it, and the warm light of a lamp deep in the shop at its bottom. Out of
+ * the lip, the picture is see-through: the bark of the trunk shows.
+ */
 function entranceTexture(): CanvasTexture {
   return canvasTexture(128, 200, (context) => {
-    const arch = (inset: number) => {
+    const center = { x: 64, y: 112 };
+    // An uneven oval: the radius changes a little around it.
+    const hole = (radiusX: number, radiusY: number) => {
       context.beginPath();
-      context.moveTo(inset, 200);
-      context.lineTo(inset, 64);
-      context.arc(64, 64, 64 - inset, Math.PI, 0);
-      context.lineTo(128 - inset, 200);
+      for (let step = 0; step <= 48; step++) {
+        const angle = (step / 48) * Math.PI * 2;
+        const wobble = 1 + 0.05 * Math.sin(3 * angle + 0.7) + 0.03 * Math.sin(7 * angle + 2);
+        const x = center.x + Math.cos(angle) * radiusX * wobble;
+        const y = center.y + Math.sin(angle) * radiusY * wobble;
+        if (step === 0) context.moveTo(x, y);
+        else context.lineTo(x, y);
+      }
       context.closePath();
     };
-    context.fillStyle = "#8a6a48";
-    arch(0);
+    // The lip of bark: a soft ring, lit at its top left.
+    const lip = context.createLinearGradient(10, 20, 118, 200);
+    lip.addColorStop(0, "#9a7552");
+    lip.addColorStop(0.5, "#5e4128");
+    lip.addColorStop(1, "#2e1d10");
+    context.filter = "blur(2px)";
+    context.fillStyle = lip;
+    hole(60, 86);
     context.fill();
-    context.fillStyle = "#4e3826";
-    arch(6);
-    context.fill();
-    const dark = context.createRadialGradient(64, 190, 8, 64, 150, 120);
+    context.filter = "none";
+    // Rings of the wood in the lip, as around a knot.
+    context.strokeStyle = "rgba(40, 24, 12, 0.45)";
+    context.lineWidth = 2;
+    for (const grow of [0.92, 0.84]) {
+      hole(60 * grow, 86 * grow);
+      context.stroke();
+    }
+    // The hole: dark, with the warm light deep in it, at its bottom.
+    const dark = context.createRadialGradient(
+      center.x,
+      center.y + 50,
+      6,
+      center.x,
+      center.y + 10,
+      80,
+    );
     dark.addColorStop(0, "#c27a2c");
-    dark.addColorStop(0.25, "#5a3212");
-    dark.addColorStop(0.6, "#160b05");
+    dark.addColorStop(0.3, "#5a3212");
+    dark.addColorStop(0.65, "#160b05");
     dark.addColorStop(1, "#070403");
     context.fillStyle = dark;
-    arch(14);
+    hole(44, 70);
     context.fill();
+    // The shade of the lip on the inside, at its top.
+    context.filter = "blur(4px)";
+    context.fillStyle = "rgba(4, 2, 1, 0.7)";
+    context.beginPath();
+    context.ellipse(center.x - 6, center.y - 46, 36, 20, 0, 0, Math.PI * 2);
+    context.fill();
+    context.filter = "none";
   });
 }
 
@@ -298,7 +338,7 @@ function deckArc(landing: { out: number; along: number }): {
   const reach = (angle: number) => Math.abs(angle) + 0.32;
   return {
     outer: Math.hypot(landing.out, landing.along) + DECK.margin,
-    from: -reach(SIGN.turn),
+    from: -reach(DECK_OTHER_SIDE),
     to: Math.max(reach(Math.atan2(landing.along, landing.out)), reach(LANTERN.turn)),
   };
 }
@@ -450,10 +490,27 @@ function glowTexture(): CanvasTexture {
   });
 }
 
+/**
+ * A picture on the bark (the entrance, the sign) is drawn after the bark and a little in front of it: the bark is
+ * see-through at its foot, so it is drawn with the see-through things, and with the same depth it covered the sign.
+ */
+function onTheBark(mesh: Mesh): void {
+  mesh.renderOrder = 1;
+  const material = mesh.material;
+  if (Array.isArray(material)) return;
+  material.polygonOffset = true;
+  material.polygonOffsetFactor = -2;
+  material.polygonOffsetUnits = -2;
+}
+
 /** Bends a plane onto the bark: its x goes around the trunk, its y up. */
-function onBark(geometry: PlaneGeometry, radius: (lift: number) => number, bottom: number): void {
+function onBark(
+  geometry: PlaneGeometry,
+  radius: (lift: number) => number,
+  bottom: number,
+  height: number,
+): void {
   const positions = geometry.getAttribute("position");
-  const height = ENTRANCE.height;
   for (let index = 0; index < positions.count; index++) {
     const lift = bottom + height / 2 + positions.getY(index);
     const out = radius(lift) + 2;
@@ -540,30 +597,19 @@ export function createShopFront(radius: (lift: number) => number, haze: Color): 
   add("landing-mark", mark, markTexture(), true);
 
   const entrance = new PlaneGeometry(ENTRANCE.width, ENTRANCE.height, 10, 1);
-  onBark(entrance, radius, DECK.lift);
-  add("entrance", entrance, entranceTexture(), true);
+  onBark(entrance, radius, DECK.lift, ENTRANCE.height);
+  onTheBark(add("entrance", entrance, entranceTexture(), true));
 
-  // The sign: a board that faces the bottom of the view and leans back, and a plain board behind it. They meet at
-  // the top.
-  const facing = new Vector3(0, -1, 0);
+  // The sign: a board over the entrance that juts out of the bark. Its picture is upright in the view: its top is to
+  // the top of the view, and it leans a little to the bottom of the view, where Seven comes from.
   const across = new Vector3(1, 0, 0);
-  const lean = (side: number) =>
-    new Vector3(0, 0, Math.cos(SIGN.lean)).addScaledVector(facing, -side * Math.sin(SIGN.lean));
-  const foot = around(SIGN.distance, SIGN.turn, DECK.lift);
-  const top = foot.clone().addScaledVector(lean(1), SIGN.height);
-  const board = (side: number) => {
-    const up = lean(side);
-    const face = new Vector3().crossVectors(across, up);
-    const center = top.clone().addScaledVector(up, -SIGN.height / 2);
-    return new PlaneGeometry(SIGN.width, SIGN.height).applyMatrix4(
-      new Matrix4().makeBasis(across, up, face).setPosition(center),
-    );
-  };
-  // See-through at its round corners: else the corners of the plane show dark (the user saw them, 2026-12-09).
-  add("sign", board(1), signTexture(), true);
-  const back = board(-1);
-  geometries.push(back);
-  object.add(new Mesh(back, wood));
+  const up = new Vector3(0, Math.cos(SIGN.lean), Math.sin(SIGN.lean));
+  const face = new Vector3().crossVectors(across, up);
+  const signAt = around(radius(SIGN.lift) + SIGN.out, SIGN.turn, SIGN.lift);
+  const sign = new PlaneGeometry(SIGN.width, SIGN.height).applyMatrix4(
+    new Matrix4().makeBasis(across, up, face).setPosition(signAt),
+  );
+  onTheBark(add("sign", sign, signTexture(), true));
 
   for (const part of railGeometry(landing)) {
     geometries.push(part);

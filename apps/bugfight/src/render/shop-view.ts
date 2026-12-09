@@ -1,3 +1,4 @@
+import { createSoftShade, type SoftShade } from "./soft-shade.ts";
 import {
   CanvasTexture,
   CircleGeometry,
@@ -50,6 +51,12 @@ export type ShopView = {
  * above, her face and her goggles did not show. A jumping spider rears up when it looks at a thing.
  */
 const REAR = Math.PI / 4;
+
+/**
+ * The soft shade of the mechanic: its size and its place from her (field units on the floor, larger with her), and its
+ * depth: under her figure (her lowest parts are about 45 under her middle), over the deck and the top of the mound.
+ */
+const MECHANIC_SHADE = { wide: 96, high: 72, offset: { x: 18, y: -22 }, z: -70 };
 
 /** The spider is this many times the size of her figure in the gallery, on the ground (on her deck she looks larger). */
 const SPIDER_SIZE = 1.3;
@@ -219,6 +226,8 @@ export function createShopView(): ShopView {
     figure: FigureView;
     /** The mechanic is built standing, with her face to the front: this holder shows her from above, turned to Seven. */
     holder: Group;
+    /** Her soft shade on the deck or on the top of the mound. */
+    shade: SoftShade;
     stand: Stand;
     bang: Picture;
     question: Picture;
@@ -233,6 +242,8 @@ export function createShopView(): ShopView {
     const figure = createFigureView(MECHANICS[kind]);
     const bang = picture(paintMark("!"), MARK_SIZE, MARK_SIZE);
     const question = picture(paintMark("?"), MARK_SIZE * 0.9, MARK_SIZE * 0.9);
+    bang.mesh.name = "bang";
+    question.mesh.name = "question";
     // The shop, the mechanic and her signs are one group: a workshop with only a mark hides it.
     const group = new Group();
     group.name = "shop-stand";
@@ -245,7 +256,9 @@ export function createShopView(): ShopView {
     const holder = new Group();
     holder.name = "mechanic";
     holder.add(lying);
-    group.add(stand.object, holder, bang.mesh, question.mesh);
+    const shade = createSoftShade("mechanic-shade");
+    shade.setDarkness(1);
+    group.add(stand.object, shade.object, holder, bang.mesh, question.mesh);
     // The warm light of the shop on the figures: on her, and on Seven when he lands.
     if (stand.warmth !== undefined) {
       const { color, strength, reach } = stand.warmth;
@@ -254,7 +267,7 @@ export function createShopView(): ShopView {
       group.add(warm);
     }
     object.add(group);
-    return { kind, object: group, figure, holder, stand, bang, question };
+    return { kind, object: group, figure, holder, shade, stand, bang, question };
   };
 
   /** Frees the shop and its mechanic. */
@@ -262,6 +275,7 @@ export function createShopView(): ShopView {
     if (parts === null) return;
     object.remove(parts.object);
     parts.figure.dispose();
+    parts.shade.dispose();
     parts.stand.dispose();
     for (const one of [parts.bang, parts.question]) free(one);
     parts = null;
@@ -325,6 +339,15 @@ export function createShopView(): ShopView {
       parts.holder.scale.setScalar(SPIDER_SIZE * spiderAt.scale);
       parts.holder.position.set(spiderAt.x, spiderAt.y, 0);
       parts.holder.rotation.z = facing;
+      // Her shade lies under her, to the bottom right (the light comes from the top left). It stays on the deck when
+      // she jumps.
+      const size = spiderAt.scale;
+      parts.shade.object.scale.set(MECHANIC_SHADE.wide * size, MECHANIC_SHADE.high * size, 1);
+      parts.shade.object.position.set(
+        spiderAt.x + MECHANIC_SHADE.offset.x * size,
+        spiderAt.y + MECHANIC_SHADE.offset.y * size,
+        MECHANIC_SHADE.z,
+      );
       const warmth = parts.stand.warmth;
       if (warmth !== undefined) {
         parts.object

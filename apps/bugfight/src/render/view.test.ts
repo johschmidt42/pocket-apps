@@ -464,10 +464,16 @@ describe("the picture of the game", () => {
     }
     expect(flicker.size).toBeGreaterThan(1);
     // On its high top, she looks larger than on the floor, and she stands at the place of the shop.
-    const sister = shop.getObjectByName("shop-stand")!.children[1]!;
+    const sister = shop.getObjectByName("mechanic")!;
     expect(sister.position.x).toBeCloseTo(480, 6);
     expect(sister.position.y).toBeCloseTo(110, 6);
     expect(sister.scale.x).toBeGreaterThan(1.3 * 1.1);
+    // Her soft shade lies under her, to the bottom right, and under her figure.
+    const shade = shop.getObjectByName("mechanic-shade")!;
+    expect(shade.visible).toBe(true);
+    expect(shade.position.x).toBeGreaterThan(sister.position.x);
+    expect(shade.position.y).toBeLessThan(sister.position.y);
+    expect(shade.position.z).toBeLessThan(sister.position.z);
     // A level with the tree after it: the tree and the mechanic take the place of the mound and the sister.
     const garden = createState();
     startLesson(garden, [{ kind: "visit", x: 410, y: 120 }]);
@@ -527,7 +533,9 @@ describe("the picture of the game", () => {
     };
     frame();
     expect(shop.visible).toBe(true);
-    const [tree, spider, bang, question] = shop.getObjectByName("shop-stand")!.children;
+    const [tree, spider, bang, question] = ["shop-tree", "mechanic", "bang", "question"].map(
+      (name) => shop.getObjectByName(name),
+    );
     expect(tree!.name).toBe("shop-tree");
     // The front of the shop: the deck, its mark for Seven, the entrance, the sign and the lantern.
     const front = tree!.getObjectByName("shop-front")!;

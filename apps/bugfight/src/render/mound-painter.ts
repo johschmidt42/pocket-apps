@@ -118,7 +118,6 @@ export function paintTop(context: CanvasRenderingContext2D): void {
   paintCrumbs(context, random, { x: 0, y: 0 }, MOUND.radius * 0.95, 420, [0.8, 2.4]);
   paintPebbles(context, random);
   paintDoor(context, random);
-  paintSisterShade(context);
   paintCap(context, onTop(CAP));
   for (const pin of PINS) paintPin(context, onTop(pin.from), onTop(pin.to), pin.head);
   paintThimble(context, onTop(THIMBLE));
@@ -259,19 +258,6 @@ function paintPebbles(context: CanvasRenderingContext2D, random: () => number): 
       },
     );
   }
-}
-
-/**
- * Her soft shade on the top, under her and a little to the bottom right: she stands on the earth, she does not float.
- * The light of the entrance makes it weaker on its side.
- */
-function paintSisterShade(context: CanvasRenderingContext2D): void {
-  const center = onTop({ x: 16, y: -20 });
-  context.filter = "blur(8px)";
-  fill(context, hsl(20, 30, 3, 0.7), () => {
-    traceOval(context, center, 46, 32, -0.5, 0);
-  });
-  context.filter = "none";
 }
 
 /**
