@@ -4,7 +4,7 @@ import type { UpgradeName } from "../content/upgrades.ts";
 import { createContext, useContext } from "react";
 import type { SceneName } from "../content/scenes.ts";
 import type { Fight } from "../content/rounds.ts";
-import type { LevelId, PartId } from "../content/campaign.ts";
+import type { LevelId, PartId, WorkshopGreeting } from "../content/campaign.ts";
 import type { CampaignFlow } from "../schema.ts";
 import type { LessonHint } from "../sim/lesson.ts";
 import type { BossChoice, EnemyChoice } from "../content/waves.ts";
@@ -844,7 +844,12 @@ const ENGLISH = {
   workshopLevel: "Buy upgrades",
   /** The workshop of the mechanic: its heading, her words, the hint, and the button that goes on. */
   workshopTitle: "Workshop",
-  workshopGreeting: "For a few pollen, I make your weapons better. I promise!",
+  workshopGreetings: {
+    promise: "For a few pollen, I make your weapons better. I promise!",
+    disguise:
+      "Psst! With my false antennas, the ants think I am one of them. Pollen for better weapons?",
+    ahead: "I ran ahead. The queen is very near: get strong!",
+  } satisfies Record<WorkshopGreeting, string>,
   workshopHint: "Buy an upgrade",
   workshopPoor: "You have too few pollen. Collect more in the levels.",
   workshopDone: "Continue",
@@ -1730,7 +1735,12 @@ const GERMAN: Texts = {
   bossLevel: "Bosskampf",
   workshopLevel: "Upgrades kaufen",
   workshopTitle: "Werkstatt",
-  workshopGreeting: "Für ein paar Pollen mache ich deine Waffen besser. Versprochen!",
+  workshopGreetings: {
+    promise: "Für ein paar Pollen mache ich deine Waffen besser. Versprochen!",
+    disguise:
+      "Psst! Mit meinen falschen Fühlern halten mich die Ameisen für eine von ihnen. Pollen gegen bessere Waffen?",
+    ahead: "Ich bin vorausgelaufen. Die Königin ist ganz nah: Mach dich stark!",
+  },
   workshopHint: "Kauf ein Upgrade",
   workshopPoor: "Du hast zu wenig Pollen. Sammle mehr in den Leveln.",
   workshopDone: "Weiter",

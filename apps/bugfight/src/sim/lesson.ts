@@ -223,8 +223,8 @@ function nextStep(state: GameState, lesson: LessonState, events: SimEvent[]): vo
 }
 
 /** The time in the scene (seconds from its start) when Seven starts his trick: it ends just before he lands. */
-export function trickStart(trick: Trick): number {
-  return VISIT.flight.from + VISIT.flight.seconds * VISIT.trick.endsAt - TRICK_SECONDS[trick];
+export function trickStart(trick: Trick, stand: ShopStand = "tree"): number {
+  return VISIT.flight.from + FLIGHTS[stand].seconds * VISIT.trick.endsAt - TRICK_SECONDS[trick];
 }
 
 /**
@@ -235,6 +235,7 @@ export function trickStart(trick: Trick): number {
 export const SPOTS: Record<ShopStand, { x: number; y: number }> = {
   tree: VISIT.spot,
   mound: { x: -100, y: -52 },
+  brood: { x: -100, y: -52 },
   mark: { x: 0, y: 0 },
 };
 
@@ -259,30 +260,69 @@ function headingOf(x: number, y: number): number {
 }
 
 /**
- * The path of the flight of Seven to the mechanic at a part `u` (0 to 1) of the way: straight from his start to his
- * place, with a light S to the sides that starts and ends in her direction. Returns the place and the direction of
- * the path there.
+ * The flight of Seven to each kind of shop: its length in seconds, how far its S bows to the sides (field units), and
+ * its loops: from and to which part of the way, their radius, and how many. To the tree of the tutorial it is short.
+ * To the workshops of the ant nest it is longer, with two loops (the user's wish, 2026-12-09: the flight was short).
  */
-function flightPath(
+export const FLIGHTS: Record<
+  ShopStand,
+  {
+    seconds: number;
+    swing: number;
+    loops: { from: number; to: number; radius: number; count: number } | null;
+  }
+> = {
+  tree: { seconds: VISIT.flight.seconds, swing: VISIT.flight.swing, loops: null },
+  mark: { seconds: VISIT.flight.seconds, swing: VISIT.flight.swing, loops: null },
+  mound: { seconds: 4, swing: 110, loops: { from: 0.15, to: 0.6, radius: 60, count: 2 } },
+  brood: { seconds: 4, swing: 110, loops: { from: 0.15, to: 0.6, radius: 60, count: 2 } },
+};
+
+/**
+ * The place on the flight of Seven to the mechanic at a part `u` (0 to 1) of the way: straight from his start to his
+ * place, with a light S to the sides that starts and ends in her direction, and the loops of the flight. A loop is a
+ * circle that starts and ends softly on the way.
+ */
+function flightPlace(
   spot: { x: number; y: number },
+  stand: ShopStand,
   u: number,
-): { x: number; y: number; heading: number } {
+): { x: number; y: number } {
+  const flight = FLIGHTS[stand];
   const dx = spot.x - SCENE_START.x;
   const dy = spot.y - SCENE_START.y;
   const length = Math.hypot(dx, dy);
-  const side = { x: -dy / length, y: dx / length };
-  // The S: one bow to each side. It starts and ends in the direction of the mechanic: he looks at her.
-  const amount = VISIT.flight.swing;
-  const swing = amount * Math.sin(2 * Math.PI * u) * Math.sin(Math.PI * u);
-  const turn =
-    amount *
-    (2 * Math.PI * Math.cos(2 * Math.PI * u) * Math.sin(Math.PI * u) +
-      Math.PI * Math.sin(2 * Math.PI * u) * Math.cos(Math.PI * u));
-  return {
-    x: SCENE_START.x + dx * u + side.x * swing,
-    y: SCENE_START.y + dy * u + side.y * swing,
-    heading: headingOf(dx + side.x * turn, dy + side.y * turn),
-  };
+  const along = { x: dx / length, y: dy / length };
+  const side = { x: -along.y, y: along.x };
+  // The S: one bow to each side.
+  const swing = flight.swing * Math.sin(2 * Math.PI * u) * Math.sin(Math.PI * u);
+  let x = SCENE_START.x + dx * u + side.x * swing;
+  let y = SCENE_START.y + dy * u + side.y * swing;
+  const { loops } = flight;
+  if (loops !== null && u > loops.from && u < loops.to) {
+    const part = (u - loops.from) / (loops.to - loops.from);
+    const soft = part * part * (3 - 2 * part);
+    const angle = 2 * Math.PI * loops.count * soft;
+    x += loops.radius * (along.x * Math.sin(angle) + side.x * (1 - Math.cos(angle)));
+    y += loops.radius * (along.y * Math.sin(angle) + side.y * (1 - Math.cos(angle)));
+  }
+  return { x, y };
+}
+
+/**
+ * The flight of Seven to the mechanic at a part `u` (0 to 1) of the way (`flightPlace`): the place and the direction
+ * of the way there. He always has his head in this direction.
+ */
+function flightPath(
+  spot: { x: number; y: number },
+  stand: ShopStand,
+  u: number,
+): { x: number; y: number; heading: number } {
+  const place = flightPlace(spot, stand, u);
+  const step = 0.001;
+  const before = flightPlace(spot, stand, Math.max(u - step, 0));
+  const after = flightPlace(spot, stand, Math.min(u + step, 1));
+  return { ...place, heading: headingOf(after.x - before.x, after.y - before.y) };
 }
 
 /** Turns `heading` toward `target` on the shorter way: `part` of the way (0 to 1). */
@@ -354,7 +394,9 @@ export function sceneInput(state: GameState): Input | null {
   }
   const seconds = lesson.stepTicks * TICK_SECONDS;
   const spot = spotOf(step);
-  const first = flightPath(spot, 0).heading;
+  const stand = step.stand ?? "tree";
+  const flight = FLIGHTS[stand];
+  const first = flightPath(spot, stand, 0).heading;
   if (seconds < VISIT.turn.from) {
     // In the journey he comes from elsewhere: he glides to his start, then he looks up again.
     const glide = glideToStart(state);
@@ -367,7 +409,7 @@ export function sceneInput(state: GameState): Input | null {
     player.heading = first * smoother((seconds - VISIT.turn.from) / VISIT.turn.seconds);
     return NO_INPUT;
   }
-  const path = flightPath(spot, smoother((seconds - VISIT.flight.from) / VISIT.flight.seconds));
+  const path = flightPath(spot, stand, smoother((seconds - VISIT.flight.from) / flight.seconds));
   player.heading = path.heading;
   return { ...NO_INPUT, moveX: path.x - player.x, moveY: path.y - player.y };
 }
@@ -425,7 +467,10 @@ export function moveLesson(state: GameState, events: SimEvent[]): void {
     if (step.stand !== "mark" && lesson.stepTicks === ticksOf(VISIT.surpriseSeconds)) {
       events.push({ type: "seven-surprised" });
     }
-    if (step.trick !== undefined && lesson.stepTicks === ticksOf(trickStart(step.trick))) {
+    if (
+      step.trick !== undefined &&
+      lesson.stepTicks === ticksOf(trickStart(step.trick, step.stand))
+    ) {
       events.push({ type: "seven-trick", trick: step.trick });
     }
   }

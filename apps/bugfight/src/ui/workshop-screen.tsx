@@ -2,6 +2,7 @@ import { Button } from "@pocket-apps/ui/components/button";
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { Check } from "lucide-react";
 import { useState } from "react";
+import type { WorkshopGreeting } from "../content/campaign.ts";
 import { canBuy, priceOf, type UpgradeName } from "../content/upgrades.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { ActionButton } from "./action-button.tsx";
@@ -23,12 +24,15 @@ const LINE = "font-bold [text-shadow:0_2px_6px_rgb(0_0_0/0.8)]";
  * says so. "Continue" goes back to the map.
  */
 export function WorkshopScreen({
+  greeting = "promise",
   offers,
   upTo,
   progress,
   onBuy,
   onDone,
 }: {
+  /** What the mechanic says. */
+  greeting?: WorkshopGreeting;
   offers: UpgradeName[];
   upTo: number;
   progress: CampaignProgress;
@@ -61,7 +65,7 @@ export function WorkshopScreen({
         >
           {texts.workshopTitle}
         </h2>
-        <p className={cn(LINE, "text-[1.4cqw]")}>{texts.workshopGreeting}</p>
+        <p className={cn(LINE, "text-[1.4cqw]")}>{texts.workshopGreetings[greeting]}</p>
         <div className="flex items-center gap-[1cqw]">
           <JarPicture
             share={cost === 0 ? 1 : progress.pollen / cost}

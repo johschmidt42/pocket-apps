@@ -233,6 +233,7 @@ export function Overlay({
       )}
       {info.screen === "workshop" && info.level?.kind === "workshop" && (
         <WorkshopScreen
+          greeting={info.level.greeting ?? "promise"}
           offers={info.level.offers}
           upTo={info.level.upTo}
           progress={info.progress}

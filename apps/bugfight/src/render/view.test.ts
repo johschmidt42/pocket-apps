@@ -493,6 +493,37 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
+  it("shows the mound in the brood chambers with the empty pupa case on its top, and a warmer light", () => {
+    const { view, scene } = createView("antnest");
+    const shop = scene.getObjectByName("shop")!;
+    const state = createState();
+    startLesson(state, [{ kind: "visit", x: 480, y: 80, stand: "brood", trick: "twist" }]);
+    state.tick = 12;
+    view.update(state, { seconds: 0.1, alpha: 1, events: [], hitAreas: false });
+    const mound = shop.getObjectByName("workshop-mound")!;
+    for (const part of [
+      "mound-pupa-case",
+      "mound-pupa-curtain",
+      "mound-sign-heap",
+      "lantern-light",
+    ]) {
+      expect(mound.getObjectByName(part)).toBeDefined();
+    }
+    expect(shop.getObjectByName("headband")).toBeDefined();
+    // The same sister, above the place of this shop: the mound still comes with the ground.
+    const sister = shop.getObjectByName("mechanic")!;
+    expect(sister.position.x).toBeCloseTo(480, 6);
+    expect(sister.position.y).toBeGreaterThan(80);
+    // The first mound has no pupa case.
+    const tunnels = createState();
+    startLesson(tunnels, [{ kind: "visit", x: 480, y: 110, stand: "mound", trick: "flip" }]);
+    tunnels.tick = 12;
+    view.update(tunnels, { seconds: 0.1, alpha: 1, events: [], hitAreas: false });
+    expect(shop.getObjectByName("mound-pupa-case")).toBeUndefined();
+    expect(shop.getObjectByName("workshop-mound")).toBeDefined();
+    view.dispose();
+  });
+
   it("shows only a mark at a workshop without a shop: it comes with the ground and shines where Seven lands", () => {
     const { view, scene } = createView("antnest");
     const shop = scene.getObjectByName("shop")!;

@@ -52,8 +52,10 @@ export type Hazard = (typeof HAZARDS)[number];
  * - "mound": a high mound of earth in the tunnels of the ant nest, with the workshop on its flat top, a bottle cap where
  *   Seven lands, and a sister of the mechanic: an ant-mimic jumping spider (`models/antspider.ts`, the user agreed on
  *   2026-12-09). It is high, as the deck of the tree: the workshop is larger than the small ants on the floor.
+ * - "brood": the same mound in the brood chambers, just before the queen: redder earth, and the workshop is an empty
+ *   pupa case with a curtain of silk.
  */
-export const SHOP_STANDS = ["tree", "mark", "mound"] as const;
+export const SHOP_STANDS = ["tree", "mark", "mound", "brood"] as const;
 export type ShopStand = (typeof SHOP_STANDS)[number];
 
 /**
@@ -71,6 +73,14 @@ export const TRICK_SECONDS: Record<Trick, number> = { flip: 0.85, twist: 1 };
  * ("mark"). Optional: `stand` (default "tree") and the `trick` of Seven before he lands (default none).
  */
 export type ShopPlace = { x: number; y: number; stand?: ShopStand; trick?: Trick };
+
+/**
+ * What the mechanic says in a workshop (the user's wish, 2026-12-09: the sister in the nest has her own words):
+ * "promise" (the mechanic in the garden), "disguise" (her sister in the tunnels, about her false antennas), "ahead"
+ * (her sister just before the queen: she ran ahead).
+ */
+export const WORKSHOP_GREETINGS = ["promise", "disguise", "ahead"] as const;
+export type WorkshopGreeting = (typeof WORKSHOP_GREETINGS)[number];
 
 /** The ids of the parts of the campaign. */
 export const PART_IDS = ["tutorial", "chapter1"] as const;
@@ -159,6 +169,8 @@ export type CampaignLevel =
       offers: UpgradeName[];
       upTo: number;
       form?: NestForm;
+      /** Optional. What the mechanic says (`WORKSHOP_GREETINGS`); "promise" without it. */
+      greeting?: WorkshopGreeting;
     };
 
 /** A part of the campaign: its location and its levels. */
@@ -279,6 +291,7 @@ export const CAMPAIGN: CampaignPart[] = [
         offers: ["strength", "magazine"],
         upTo: 2,
         form: "tunnels",
+        greeting: "disguise",
       },
       // The storerooms: first the columns of the army ants alone, then the kinds of ants together.
       {
@@ -350,10 +363,11 @@ export const CAMPAIGN: CampaignPart[] = [
       {
         id: "queen-workshop",
         kind: "workshop",
-        shop: { x: 250, y: 20, stand: "mark", trick: "twist" },
+        shop: { x: 480, y: 80, stand: "brood", trick: "twist" },
         offers: ["strength", "magazine"],
         upTo: 3,
         form: "brood",
+        greeting: "ahead",
       },
       // The queen fights in her own hall: no other level has its look (the user's wish, 2026-12-08).
       { id: "queen", kind: "boss", boss: "antqueen", form: "throne" },

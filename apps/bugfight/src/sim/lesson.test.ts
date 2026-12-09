@@ -21,6 +21,7 @@ import {
   lessonPart,
   sceneInput,
   secondsSinceLeft,
+  FLIGHTS,
   SPOTS,
   spotOf,
   startLesson,
@@ -296,6 +297,32 @@ describe("the scene of the visit of the workshop", () => {
     expect(Math.cos(state.player.heading - toHer)).toBeCloseTo(1, 4);
   });
 
+  test("to a workshop of the ant nest, Seven flies longer and in two loops", () => {
+    const fly = (stand: "tree" | "mound") => {
+      const state = createState(1, {});
+      startLesson(state, [{ kind: "visit", x: 480, y: 110, stand }]);
+      let turned = 0;
+      let last = state.player.heading;
+      let seconds = 0;
+      while (state.over === null && state.tick < 20 * TICKS_PER_SECOND) {
+        step(state, NO_INPUT);
+        const change = state.player.heading - last;
+        turned += Math.atan2(Math.sin(change), Math.cos(change));
+        last = state.player.heading;
+        seconds = state.tick / TICKS_PER_SECOND;
+      }
+      return { turned: Math.abs(turned), seconds, won: state.over === "won" };
+    };
+    const tree = fly("tree");
+    const mound = fly("mound");
+    expect(mound.won).toBe(true);
+    // Two loops: he turns about two whole turns more than on the short flight to the tree.
+    expect(mound.turned - tree.turned).toBeGreaterThan(3 * Math.PI);
+    expect(mound.seconds - tree.seconds).toBeGreaterThan(
+      FLIGHTS.mound.seconds - FLIGHTS.tree.seconds - 0.5,
+    );
+  });
+
   test.each(TRICKS)("the trick %s ends before Seven reaches his place", (trick) => {
     const state = createState(1, {});
     startLesson(state, [{ kind: "visit", x: 250, y: 20, stand: "mark", trick }]);
@@ -305,7 +332,7 @@ describe("the scene of the visit of the workshop", () => {
         if (event.type === "seven-landed") landed = state.lesson!.stepTicks / TICKS_PER_SECOND;
       }
     }
-    expect(trickStart(trick) + TRICK_SECONDS[trick]).toBeLessThan(landed);
+    expect(trickStart(trick, "mark") + TRICK_SECONDS[trick]).toBeLessThan(landed);
   });
 
   test("the step catch brings a bubble and aphids: after the catch, Seven shoots them with the rush", () => {

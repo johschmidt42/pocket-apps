@@ -21,7 +21,7 @@ import { createFigureView, type FigureView } from "./figure-view.ts";
 import { context2d } from "./paint-canvas.ts";
 import { markTexture } from "./shop-front.ts";
 import { arrivalLeft } from "./arrival.ts";
-import { WARMTH } from "./mound-painter.ts";
+import { WARMTHS } from "./mound-painter.ts";
 import { createMoundView } from "./mound-view.ts";
 import { createShopTree, departGone } from "./shop-tree.ts";
 import { LAYER } from "./stage.ts";
@@ -189,11 +189,12 @@ function createStand(kind: MechanicStand): Stand {
         dispose: tree.dispose,
       };
     }
-    case "mound": {
-      const mound = createMoundView();
+    case "mound":
+    case "brood": {
+      const mound = createMoundView(kind === "mound" ? "tunnels" : "brood");
       return {
         object: mound.object,
-        warmth: WARMTH,
+        warmth: WARMTHS[kind === "mound" ? "tunnels" : "brood"],
         place: mound.place,
         update(time, haze) {
           mound.haze.copy(haze);
@@ -205,7 +206,7 @@ function createStand(kind: MechanicStand): Stand {
   }
 }
 
-const MECHANICS = { tree: spider, mound: antSpider };
+const MECHANICS = { tree: spider, mound: antSpider, brood: antSpider };
 
 /** The mark of a workshop without a shop: a flat circle on the floor. */
 function createMark(): Picture {

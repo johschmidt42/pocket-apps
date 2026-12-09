@@ -9,6 +9,7 @@ import {
   Group,
   IcosahedronGeometry,
   LatheGeometry,
+  Matrix4,
   LinearFilter,
   LinearMipmapLinearFilter,
   Mesh,
@@ -29,6 +30,8 @@ import {
   MOUND,
   MOUND_SCALE,
   MOUND_SIGN,
+  type MoundKind,
+  PUPA,
   paintFoot,
   paintSlope,
   paintTop,
@@ -167,7 +170,7 @@ function softLight(): CanvasTexture {
  * workshop, a fifth of it stuck in a heap of earth. The heap is a part of the model. The board leans back, turned to
  * the camera, as the sign of the first workshop: its picture stands upright in the view.
  */
-function createStuckSign(haze: Color): { object: Group; dispose: () => void } {
+function createStuckSign(haze: Color, kind: MoundKind): { object: Group; dispose: () => void } {
   const object = new Group();
   object.name = "mound-sign";
   const { radius } = SIGN_BOARD_SIZE;
@@ -205,7 +208,7 @@ function createStuckSign(haze: Color): { object: Group; dispose: () => void } {
   // The heap is a pile of lumps of earth and stones, in the colors of the top: higher at the board, lower to its
   // edge, and loose rubble past its edge. (A smooth half ball stood out too much, 2026-12-09.)
   const rubbleGeometry = new IcosahedronGeometry(1, 0);
-  const rubbleMaterials = STUCK.rubble.colors.map((color) =>
+  const rubbleMaterials = STUCK.rubble.colors[kind].map((color) =>
     withPerspective(new MeshLambertMaterial({ color, flatShading: true }), haze),
   );
   const random = cosmeticRandom(STUCK.rubble.seed);
@@ -267,7 +270,10 @@ const STUCK = {
     loose: 4,
     reach: 0.7,
     size: [3, 7] as const,
-    colors: ["#5a4634", "#4c3a2a", "#6b5440", "#5d5750"],
+    colors: {
+      tunnels: ["#5a4634", "#4c3a2a", "#6b5440", "#5d5750"],
+      brood: ["#5e3c2c", "#4e2e22", "#704634", "#5d4a46"],
+    },
     seed: 4417,
   },
 };
@@ -277,7 +283,131 @@ function between(random: () => number, [low, high]: readonly [number, number]): 
   return low + random() * (high - low);
 }
 
-export function createMoundView(): MoundView {
+/**
+ * The empty pupa case of the workshop in the brood chambers (`PUPA`): a long cream case of silk with rings, lying on
+ * the top, cut open at the end next to her. In its opening hangs a curtain of silk, parted in the middle, with the warm
+ * light of her workshop behind it.
+ */
+function createPupa(haze: Color): { object: Group; dispose: () => void } {
+  const object = new Group();
+  object.name = "mound-pupa";
+  // The case turned around its long axis: from the cut (`0`) to its round closed end. It is open at the cut.
+  const points = Array.from({ length: 14 }, (_, step) => {
+    const part = 0.12 + (0.88 * step) / 13;
+    const round = Math.sin(Math.PI * part) ** 0.6;
+    return new Vector2(Math.max(PUPA.radius * round, 0.5), PUPA.length * part);
+  });
+  const caseGeometry = new LatheGeometry(points, 32);
+  const casePicture = pupaPicture();
+  const caseMaterial = withPerspective(
+    new MeshLambertMaterial({ map: casePicture, side: DoubleSide }),
+    haze,
+  );
+  // Dark in the case: its far end is in shade.
+  const insideGeometry = new CircleGeometry(PUPA.radius * 0.92, 32);
+  const insideMaterial = withPerspective(new MeshBasicMaterial({ color: "#1c0d07" }), haze);
+  const curtainPicture = curtainTexture();
+  const curtainGeometry = new CircleGeometry(PUPA.radius * 0.95, 32);
+  const curtainMaterial = withPerspective(
+    new MeshLambertMaterial({ map: curtainPicture, transparent: true, side: DoubleSide }),
+    haze,
+  );
+  // The case lies on the top, half its radius sunk in the earth, its long axis along `turn`.
+  const along = new Vector3(Math.cos(PUPA.turn), Math.sin(PUPA.turn), 0);
+  const side = new Vector3(-along.y, along.x, 0);
+  const up = new Vector3(0, 0, 1);
+  const open = new Vector3(PUPA.x, PUPA.y, MOUND.lift + PUPA.radius * 0.55);
+  const lying = new Matrix4().makeBasis(side, along, up).setPosition(open);
+  caseGeometry.applyMatrix4(
+    new Matrix4().makeTranslation(0, -PUPA.length * 0.12, 0).premultiply(lying),
+  );
+  // The disc in the case and the curtain face the open end: their faces look back along the case.
+  const facing = new Matrix4().makeBasis(side, up, along.clone().negate());
+  insideGeometry.applyMatrix4(
+    facing.clone().setPosition(open.clone().addScaledVector(along, PUPA.length * 0.35)),
+  );
+  curtainGeometry.applyMatrix4(facing.clone().setPosition(open.clone().addScaledVector(along, 2)));
+  const caseMesh = new Mesh(caseGeometry, caseMaterial);
+  caseMesh.name = "mound-pupa-case";
+  const inside = new Mesh(insideGeometry, insideMaterial);
+  const curtain = new Mesh(curtainGeometry, curtainMaterial);
+  curtain.name = "mound-pupa-curtain";
+  curtain.renderOrder = 1;
+  object.add(inside, caseMesh, curtain);
+  return {
+    object,
+    dispose() {
+      for (const geometry of [caseGeometry, insideGeometry, curtainGeometry]) geometry.dispose();
+      for (const material of [caseMaterial, insideMaterial, curtainMaterial]) material.dispose();
+      casePicture.dispose();
+      curtainPicture.dispose();
+    },
+  };
+}
+
+/** The silk of the pupa case: cream, with darker rings around it and soft spots. */
+function pupaPicture(): CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 128;
+  canvas.height = 256;
+  const context = context2d(canvas);
+  context.fillStyle = "#d9c39a";
+  context.fillRect(0, 0, 128, 256);
+  const random = cosmeticRandom(6121);
+  for (let spot = 0; spot < 60; spot++) {
+    context.fillStyle = `rgba(${String(150 + Math.round(random() * 60))}, 120, 80, 0.18)`;
+    context.beginPath();
+    context.ellipse(
+      random() * 128,
+      random() * 256,
+      4 + random() * 10,
+      3 + random() * 6,
+      0,
+      0,
+      Math.PI * 2,
+    );
+    context.fill();
+  }
+  context.strokeStyle = "rgba(110, 78, 44, 0.45)";
+  context.lineWidth = 3;
+  for (let ring = 1; ring < 9; ring++) {
+    const y = (256 * ring) / 9;
+    context.beginPath();
+    context.moveTo(0, y);
+    context.bezierCurveTo(40, y + 4, 88, y - 4, 128, y);
+    context.stroke();
+  }
+  return texture(canvas);
+}
+
+/** The curtain of silk: white strands that hang down, parted in the middle, with the warm light behind them. */
+function curtainTexture(): CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 128;
+  canvas.height = 128;
+  const context = context2d(canvas);
+  const light = context.createRadialGradient(64, 76, 4, 64, 70, 64);
+  light.addColorStop(0, "rgba(255, 170, 90, 0.95)");
+  light.addColorStop(0.5, "rgba(170, 70, 30, 0.85)");
+  light.addColorStop(1, "rgba(30, 12, 6, 0.95)");
+  context.fillStyle = light;
+  context.fillRect(0, 0, 128, 128);
+  const random = cosmeticRandom(6122);
+  for (let strand = 0; strand < 26; strand++) {
+    const x = random() * 128;
+    // The curtain is parted in the middle: the strands bend to the sides at their bottom.
+    const bend = (x < 64 ? -1 : 1) * (10 + random() * 16) * (1 - Math.abs(x - 64) / 64);
+    context.strokeStyle = `rgba(250, 244, 230, ${(0.45 + random() * 0.4).toFixed(2)})`;
+    context.lineWidth = 1 + random() * 1.5;
+    context.beginPath();
+    context.moveTo(x, 0);
+    context.quadraticCurveTo(x, 70, x + bend, 128);
+    context.stroke();
+  }
+  return texture(canvas);
+}
+
+export function createMoundView(kind: MoundKind = "tunnels"): MoundView {
   const object = new Group();
   object.name = "workshop-mound";
   const haze = new Color();
@@ -302,7 +432,7 @@ export function createMoundView(): MoundView {
     256 / PIXELS_PER_UNIT,
     { x: 0, y: 0 },
     (context) => {
-      paintSlope(context, 1024 / PIXELS_PER_UNIT, 256 / PIXELS_PER_UNIT);
+      paintSlope(context, 1024 / PIXELS_PER_UNIT, 256 / PIXELS_PER_UNIT, kind);
     },
   );
   slopePicture.wrapS = RepeatWrapping;
@@ -320,15 +450,19 @@ export function createMoundView(): MoundView {
     2 * TOP_REACH,
     2 * TOP_REACH,
     { x: TOP_REACH, y: TOP_REACH },
-    paintTop,
+    (context) => {
+      paintTop(context, kind);
+    },
   );
   const topMaterial = withPerspective(new MeshLambertMaterial({ map: topPicture }), haze);
   const top = drawnInFront(new Mesh(topGeometry(), topMaterial));
   top.name = "mound-top";
   mound.add(top);
 
-  const sign = createStuckSign(haze);
+  const sign = createStuckSign(haze, kind);
   object.add(sign.object);
+  const pupa = kind === "brood" ? createPupa(haze) : null;
+  if (pupa !== null) object.add(pupa.object);
 
   const lightPicture = softLight();
   const lightMaterial = withPerspective(
@@ -366,6 +500,7 @@ export function createMoundView(): MoundView {
     },
     dispose() {
       sign.dispose();
+      pupa?.dispose();
       for (const mesh of [foot, slope, top, light]) mesh.geometry.dispose();
       for (const material of [footMaterial, slopeMaterial, topMaterial, lightMaterial])
         material.dispose();

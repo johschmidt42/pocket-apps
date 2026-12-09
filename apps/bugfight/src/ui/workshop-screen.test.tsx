@@ -95,3 +95,23 @@ it("shows a full jar and no button to buy when Seven owns all upgrades", () => {
   expect(screen.queryByRole("button", { name: /Buy/ })).not.toBeInTheDocument();
   expect(screen.getByRole("img", { name: "Your pollen: 0" })).toBeVisible();
 });
+
+it.each([
+  [
+    "disguise",
+    "Psst! With my false antennas, the ants think I am one of them. Pollen for better weapons?",
+  ],
+  ["ahead", "I ran ahead. The queen is very near: get strong!"],
+] as const)("greets with the words of its place: %s", (greeting, words) => {
+  render(
+    <WorkshopScreen
+      offers={["strength", "magazine"]}
+      upTo={2}
+      greeting={greeting}
+      progress={{ cleared: [], pollen: 0, upgrades: NO_UPGRADES }}
+      onBuy={vi.fn()}
+      onDone={vi.fn()}
+    />,
+  );
+  expect(screen.getByText(words)).toBeVisible();
+});

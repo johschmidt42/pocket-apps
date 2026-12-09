@@ -33,8 +33,29 @@ export const CAP = {
   radius: 44,
 };
 
+/**
+ * The two kinds of mound (the user's wish, 2026-12-09: a workshop in the tunnels and one just before the queen):
+ * - "tunnels": the entrance of her workshop is a hole in the top, with a ladder in it.
+ * - "brood": in the brood chambers, the earth is warmer and redder, and her workshop is an empty pupa case that lies
+ *   on the top, cut open at its end, with a curtain of silk in its opening (`mound-view.ts`).
+ */
+export const MOUND_KINDS = ["tunnels", "brood"] as const;
+export type MoundKind = (typeof MOUND_KINDS)[number];
+
+/** The color over the pictures of each kind: the brood chambers have a warm, red light. */
+const TINT: Record<MoundKind, string | null> = {
+  tunnels: null,
+  brood: "rgba(160, 60, 34, 0.17)",
+};
+
 /** The entrance of her workshop into the mound, behind her: a dark hole with a warm light in it. */
 const DOOR = { x: 72, y: 22, wide: 36, high: 30 };
+
+/**
+ * The empty pupa case of the workshop in the brood chambers: the middle of its open end (behind her, where the
+ * entrance of the tunnels is), the direction to its closed end (radians), its length and its largest radius.
+ */
+export const PUPA = { x: 74, y: 26, turn: 0.3, length: 120, radius: 30 };
 
 /**
  * The warm light out of the entrance, which falls on the figures on the top: its place from the sister (over the
@@ -47,6 +68,12 @@ export const WARMTH = {
   color: "#ffb45a",
   strength: 6,
   reach: 320,
+};
+
+/** The warm light of each kind: the light out of the pupa case in the brood chambers is redder. */
+export const WARMTHS: Record<MoundKind, typeof WARMTH> = {
+  tunnels: WARMTH,
+  brood: { ...WARMTH, color: "#ff8a5a" },
 };
 
 /** The lantern: a glass bead with a glowworm in it. The view adds its flickering light there. */
@@ -86,7 +113,7 @@ function onTop(point: Point): Point {
  * workshop, the bottle cap, the lantern, the sign, pins and a thimble. `context` has its origin at the middle of the
  * top, in field units, y down.
  */
-export function paintTop(context: CanvasRenderingContext2D): void {
+export function paintTop(context: CanvasRenderingContext2D, kind: MoundKind): void {
   const random = cosmeticRandom(9157);
   const edge = () => {
     const corners = 72;
@@ -118,15 +145,28 @@ export function paintTop(context: CanvasRenderingContext2D): void {
   context.filter = "none";
   paintCrumbs(context, random, { x: 0, y: 0 }, MOUND.radius * 0.95, 420, [0.8, 2.4]);
   paintPebbles(context, random);
-  paintDoor(context, random);
+  switch (kind) {
+    case "tunnels":
+      paintDoor(context, random);
+      break;
+    case "brood":
+      paintPupaBed(context);
+      break;
+  }
   paintCap(context, onTop(CAP));
   for (const pin of PINS) paintPin(context, onTop(pin.from), onTop(pin.to), pin.head);
   paintThimble(context, onTop(THIMBLE));
   paintLantern(context, onTop(LANTERN));
+  tint(context, kind, TOP_REACH);
 }
 
 /** Paints the earth of the slopes, for the whole way around the mound (x) from its foot (bottom) to its top (top). */
-export function paintSlope(context: CanvasRenderingContext2D, width: number, height: number): void {
+export function paintSlope(
+  context: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  kind: MoundKind,
+): void {
   const random = cosmeticRandom(9158);
   const slope = context.createLinearGradient(0, height, 0, 0);
   slope.addColorStop(0, toneColor(EARTH, -6));
@@ -159,6 +199,13 @@ export function paintSlope(context: CanvasRenderingContext2D, width: number, hei
     fill(context, toneColor(EARTH, between(random, 6, 20)), () => {
       traceOval(context, at, size, size * 0.8, 0, 0);
     });
+  }
+  const color = TINT[kind];
+  if (color !== null) {
+    context.globalCompositeOperation = "source-atop";
+    context.fillStyle = color;
+    context.fillRect(0, 0, width, height);
+    context.globalCompositeOperation = "source-over";
   }
 }
 
@@ -257,6 +304,54 @@ function paintPebbles(context: CanvasRenderingContext2D, random: () => number): 
         traceBlob(context, outline, 0);
       },
     );
+  }
+}
+
+/**
+ * Lays the color of the kind over all that is painted in a square of `reach` around the origin: the brood chambers
+ * have a warm, red light. Only where paint is: the see-through parts stay see-through.
+ */
+function tint(context: CanvasRenderingContext2D, kind: MoundKind, reach: number): void {
+  const color = TINT[kind];
+  if (color === null) return;
+  context.globalCompositeOperation = "source-atop";
+  context.fillStyle = color;
+  context.fillRect(-reach, -reach, 2 * reach, 2 * reach);
+  context.globalCompositeOperation = "source-over";
+}
+
+/**
+ * Where the pupa case lies (`PUPA`, a 3D model in `mound-view.ts`): a soft shade under it, and threads of silk that
+ * hold it to the earth.
+ */
+function paintPupaBed(context: CanvasRenderingContext2D): void {
+  const open = onTop(PUPA);
+  // The picture has y down: the direction of the case goes the other way.
+  const middle = away(open, -PUPA.turn, PUPA.length / 2);
+  context.filter = "blur(9px)";
+  fill(context, hsl(20, 30, 3, 0.65), () => {
+    traceOval(
+      context,
+      { x: middle.x + 10, y: middle.y + 12 },
+      PUPA.length * 0.55,
+      PUPA.radius * 1.15,
+      -PUPA.turn,
+      0,
+    );
+  });
+  context.filter = "none";
+  for (const side of [-1, 1]) {
+    for (const part of [0.25, 0.55, 0.85]) {
+      const at = away(open, -PUPA.turn, PUPA.length * part);
+      const out = away(at, -PUPA.turn + (side * Math.PI) / 2, PUPA.radius * 1.5);
+      stroke(context, hsl(40, 30, 88, 0.45), 0.9, () => {
+        traceLine(
+          context,
+          [away(at, -PUPA.turn + (side * Math.PI) / 2, PUPA.radius * 0.8), out],
+          0,
+        );
+      });
+    }
   }
 }
 
