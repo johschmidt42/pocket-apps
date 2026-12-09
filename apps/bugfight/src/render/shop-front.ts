@@ -559,7 +559,8 @@ export function createShopFront(radius: (lift: number) => number, haze: Color): 
       new Matrix4().makeBasis(across, up, face).setPosition(center),
     );
   };
-  add("sign", board(1), signTexture(), false);
+  // See-through at its round corners: else the corners of the plane show dark (the user saw them, 2026-12-09).
+  add("sign", board(1), signTexture(), true);
   const back = board(-1);
   geometries.push(back);
   object.add(new Mesh(back, wood));

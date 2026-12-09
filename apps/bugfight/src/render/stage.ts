@@ -7,6 +7,7 @@ import {
   WebGLRenderTarget,
 } from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { FXAAPass } from "three/addons/postprocessing/FXAAPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
@@ -122,6 +123,10 @@ export function createStage(container: HTMLElement): Stage {
   const bloom = new UnrealBloomPass(new Vector2(1, 1), 0.55, 0.5, 1);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
+  // Without MSAA, the edges of the 3D shapes showed steps (the user saw them, 2026-12-09). A cheap smoothing of the
+  // finished picture (FXAA) takes its place: in full screen, it costs a little of the time that MSAA cost.
+  const smoothing = edgeSamples(window.devicePixelRatio) === 0 ? new FXAAPass() : null;
+  if (smoothing !== null) composer.addPass(smoothing);
 
   const fit = () => {
     const scale = Math.min(
@@ -169,6 +174,7 @@ export function createStage(container: HTMLElement): Stage {
     dispose() {
       observer.disconnect();
       bloom.dispose();
+      smoothing?.dispose();
       composer.dispose();
       target.dispose();
       renderer.dispose();

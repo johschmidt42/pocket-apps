@@ -1,8 +1,8 @@
 import { SPOTS } from "../sim/lesson.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import { paintCrumbs } from "./hall-painter.ts";
-import { fill, glow, stroke, traceLine, traceOval } from "./paint-canvas.ts";
-import { away, between, hsl, toneColor, type Point, type Tone } from "./paint-shapes.ts";
+import { fill, glow, stroke, traceBlob, traceLine, traceOval } from "./paint-canvas.ts";
+import { away, between, blob, hsl, toneColor, type Point, type Tone } from "./paint-shapes.ts";
 import { liftScale } from "./tree-perspective.ts";
 
 /**
@@ -109,12 +109,15 @@ export function paintTop(context: CanvasRenderingContext2D): void {
     ]),
     edge,
   );
-  // The edge of the top bends down into the slopes: a little darker.
+  paintPatches(context, random);
+  paintPath(context, random);
+  // The edge of the top bends down into the slopes: a little darker, with crumbs that lie on it.
   context.filter = "blur(6px)";
   stroke(context, toneColor(EARTH, -6, 0.6), 16, edge);
   context.filter = "none";
-  paintCrumbs(context, random, { x: 0, y: 0 }, MOUND.radius * 0.95, 260, [0.8, 2.2]);
-  paintDoor(context);
+  paintCrumbs(context, random, { x: 0, y: 0 }, MOUND.radius * 0.95, 420, [0.8, 2.4]);
+  paintPebbles(context, random);
+  paintDoor(context, random);
   paintSisterShade(context);
   paintCap(context, onTop(CAP));
   for (const pin of PINS) paintPin(context, onTop(pin.from), onTop(pin.to), pin.head);
@@ -183,6 +186,82 @@ export function paintFoot(context: CanvasRenderingContext2D): void {
 }
 
 /**
+ * Soft patches of lighter and darker earth: the top is dug and trodden, not smooth (the user found it much too smooth,
+ * 2026-12-09).
+ */
+function paintPatches(context: CanvasRenderingContext2D, random: () => number): void {
+  context.filter = "blur(6px)";
+  for (let index = 0; index < 34; index++) {
+    const at = away({ x: 0, y: 0 }, random() * FULL, MOUND.radius * 0.9 * Math.sqrt(random()));
+    const lighter = between(random, -10, 12);
+    fill(context, toneColor(EARTH, 6 + lighter, 0.35), () => {
+      traceBlob(context, blob(random, at, between(random, 10, 30), 0.35, 7), 0);
+    });
+  }
+  // Fine grain: short strokes of a brush.
+  context.filter = "none";
+  for (let index = 0; index < 500; index++) {
+    const at = away({ x: 0, y: 0 }, random() * FULL, MOUND.radius * 0.97 * Math.sqrt(random()));
+    const angle = random() * Math.PI;
+    const length = between(random, 2, 6);
+    stroke(context, toneColor(EARTH, between(random, -6, 18), 0.35), 1, () => {
+      traceLine(
+        context,
+        [
+          { x: at.x - Math.cos(angle) * length, y: at.y - Math.sin(angle) * length },
+          { x: at.x + Math.cos(angle) * length, y: at.y + Math.sin(angle) * length },
+        ],
+        0,
+      );
+    });
+  }
+}
+
+/** A trodden path from the entrance to the bottle cap: lighter and smoother earth where she walks. */
+function paintPath(context: CanvasRenderingContext2D, random: () => number): void {
+  const from = onTop(DOOR);
+  const to = onTop(CAP);
+  const points = Array.from({ length: 7 }, (_, step) => {
+    const part = step / 6;
+    return {
+      x: from.x + (to.x - from.x) * part + between(random, -6, 6),
+      y: from.y + (to.y - from.y) * part + 10 * Math.sin(part * Math.PI) + between(random, -6, 6),
+    };
+  });
+  context.filter = "blur(7px)";
+  stroke(context, toneColor(EARTH, 14, 0.45), 30, () => {
+    traceLine(context, points, 0);
+  });
+  context.filter = "none";
+}
+
+/** Small stones on the top, each lit at its top left, with a shade at its bottom right. */
+function paintPebbles(context: CanvasRenderingContext2D, random: () => number): void {
+  for (let index = 0; index < 16; index++) {
+    const at = away({ x: 0, y: 0 }, random() * FULL, MOUND.radius * (0.35 + 0.6 * random()));
+    const size = between(random, 3, 7);
+    const outline = blob(random, at, size, 0.25, 6);
+    fill(context, hsl(20, 30, 4, 0.5), () => {
+      traceBlob(
+        context,
+        outline.map((point) => ({ x: point.x + 2, y: point.y + 2.5 })),
+        0,
+      );
+    });
+    fill(
+      context,
+      glow(context, { x: at.x - size * 0.4, y: at.y - size * 0.4 }, 0, size * 1.6, [
+        hsl(30, 10, between(random, 52, 66)),
+        hsl(28, 12, 30),
+      ]),
+      () => {
+        traceBlob(context, outline, 0);
+      },
+    );
+  }
+}
+
+/**
  * Her soft shade on the top, under her and a little to the bottom right: she stands on the earth, she does not float.
  * The light of the entrance makes it weaker on its side.
  */
@@ -201,32 +280,57 @@ function paintSisterShade(context: CanvasRenderingContext2D): void {
  * light that comes up from the workshop under it. The top of a small wooden ladder leans out of it: it is a way down.
  * (The first version had its brightest light in the middle: the user saw a lump, not a hole, 2026-12-09.)
  */
-function paintDoor(context: CanvasRenderingContext2D): void {
+function paintDoor(context: CanvasRenderingContext2D, random: () => number): void {
   const center = onTop(DOOR);
   const { wide, high } = DOOR;
+  // Not a perfect oval: an uneven hole.
+  const outline = blob(random, { x: 0, y: 0 }, 1, 0.12, 11).map((point) => ({
+    x: center.x + point.x * wide,
+    y: center.y + point.y * high,
+  }));
   const hole = () => {
-    traceOval(context, center, wide, high, 0, 0);
+    traceBlob(context, outline, 0);
   };
-  // The rim: a bank of earth around the hole.
-  context.filter = "blur(3px)";
-  stroke(context, hsl(20, 30, 4, 0.55), 12, () => {
-    traceOval(context, { x: center.x + 4, y: center.y + 5 }, wide + 6, high + 6, 0, 0);
+  // The bank of dug-out earth around it: a soft shade at its bottom right, then clods and crumbs on it.
+  context.filter = "blur(5px)";
+  fill(context, hsl(20, 30, 4, 0.45), () => {
+    traceOval(context, { x: center.x + 5, y: center.y + 6 }, wide + 16, high + 16, 0, 0);
+  });
+  fill(context, toneColor(EARTH, 14, 0.8), () => {
+    traceOval(context, { x: center.x - 2, y: center.y - 2 }, wide + 12, high + 12, 0, 0);
   });
   context.filter = "none";
-  const rim = context.createLinearGradient(
-    center.x - wide,
-    center.y - high,
-    center.x + wide,
-    center.y + high,
-  );
-  rim.addColorStop(0, toneColor(EARTH, 30));
-  rim.addColorStop(0.5, toneColor(EARTH, 14));
-  rim.addColorStop(1, toneColor(EARTH, -4));
-  context.strokeStyle = rim;
-  context.lineWidth = 10;
-  context.beginPath();
-  traceOval(context, center, wide + 4, high + 4, 0, 0);
-  context.stroke();
+  for (let index = 0; index < 16; index++) {
+    const angle = (FULL * index) / 16 + between(random, -0.15, 0.15);
+    const at = away(center, angle, 0);
+    const reach = {
+      x: Math.cos(angle) * (wide + between(random, 4, 11)),
+      y: Math.sin(angle) * (high + between(random, 4, 11)),
+    };
+    const spot = { x: at.x + reach.x, y: at.y + reach.y };
+    const size = between(random, 4, 8);
+    const clod = blob(random, spot, size, 0.3, 6);
+    // The light from the top left: the clods there are lit, the clods at the bottom right in shade.
+    const light = -Math.cos(angle + Math.PI / 4);
+    fill(context, hsl(20, 30, 4, 0.45), () => {
+      traceBlob(
+        context,
+        clod.map((point) => ({ x: point.x + 2, y: point.y + 2.5 })),
+        0,
+      );
+    });
+    fill(
+      context,
+      glow(context, { x: spot.x - size * 0.4, y: spot.y - size * 0.4 }, 0, size * 1.6, [
+        toneColor(EARTH, 22 + 10 * light),
+        toneColor(EARTH, 6 + 6 * light),
+      ]),
+      () => {
+        traceBlob(context, clod, 0);
+      },
+    );
+  }
+  paintCrumbs(context, random, center, wide + 22, 90, [0.8, 2.2], wide + 2);
   // The hole: dark, with the warm light of the workshop on its lower inner wall.
   context.save();
   context.beginPath();
@@ -242,7 +346,18 @@ function paintDoor(context: CanvasRenderingContext2D): void {
     ]),
     hole,
   );
-  // The shade of the rim on the upper inner wall.
+  // Roots and stones in its wall, and the shade of the rim on its upper inner wall.
+  for (let index = 0; index < 5; index++) {
+    const angle = between(random, 0, FULL);
+    const from = { x: center.x + Math.cos(angle) * wide, y: center.y + Math.sin(angle) * high };
+    const to = {
+      x: from.x - Math.cos(angle) * between(random, 6, 14),
+      y: from.y - Math.sin(angle) * between(random, 6, 14),
+    };
+    stroke(context, hsl(26, 30, 18, 0.8), 1.6, () => {
+      traceLine(context, [from, to], 0);
+    });
+  }
   context.filter = "blur(4px)";
   fill(context, hsl(20, 40, 2, 0.85), () => {
     traceOval(
@@ -256,7 +371,9 @@ function paintDoor(context: CanvasRenderingContext2D): void {
   });
   context.filter = "none";
   context.restore();
-  paintLadder(context, center);
+  // The rim of the hole is ragged: crumbs fall over its edge.
+  stroke(context, toneColor(EARTH, -2, 0.5), 2, hole);
+  paintLadder(context, center, random);
   // A little of the warm light falls out over the earth in front of it, to her.
   fill(
     context,
@@ -270,50 +387,73 @@ function paintDoor(context: CanvasRenderingContext2D): void {
   );
 }
 
-/** The top of a small wooden ladder that leans out of the hole: two rails and three rungs, with their shade. */
-function paintLadder(context: CanvasRenderingContext2D, center: Point): void {
+/**
+ * The top of a small ladder that leans out of the hole: two crooked twigs as rails and three short twigs as rungs,
+ * tied with silk (she is a spider), with their shade.
+ */
+function paintLadder(context: CanvasRenderingContext2D, center: Point, random: () => number): void {
   // From deep in the hole up over its rim, to the top left.
   const foot = { x: center.x + 6, y: center.y + 4 };
-  const top = { x: center.x - DOOR.wide * 0.55, y: center.y - DOOR.high * 0.95 };
+  const top = { x: center.x - DOOR.wide * 0.55, y: center.y - DOOR.high * 1.05 };
   const along = { x: top.x - foot.x, y: top.y - foot.y };
   const length = Math.hypot(along.x, along.y);
   const side = { x: (-along.y / length) * 7, y: (along.x / length) * 7 };
-  const rail = (sign: 1 | -1, shift: Point) => [
-    { x: foot.x + sign * side.x + shift.x, y: foot.y + sign * side.y + shift.y },
-    { x: top.x + sign * side.x + shift.x, y: top.y + sign * side.y + shift.y },
-  ];
-  const rungs = (shift: Point) =>
-    [0.35, 0.6, 0.85].map((part) => {
-      const at = { x: foot.x + along.x * part + shift.x, y: foot.y + along.y * part + shift.y };
-      return [
-        { x: at.x - side.x, y: at.y - side.y },
-        { x: at.x + side.x, y: at.y + side.y },
-      ];
+  const crooked = (from: Point, to: Point): Point[] =>
+    Array.from({ length: 5 }, (_, step) => {
+      const part = step / 4;
+      const bend = step === 0 || step === 4 ? 0 : between(random, -1.4, 1.4);
+      return {
+        x: from.x + (to.x - from.x) * part + side.x * 0.15 * bend,
+        y: from.y + (to.y - from.y) * part + side.y * 0.15 * bend,
+      };
     });
-  const shade = { x: 4, y: 5 };
-  for (const line of [rail(1, shade), rail(-1, shade), ...rungs(shade)]) {
-    stroke(context, hsl(20, 30, 3, 0.45), 3.5, () => {
-      traceLine(context, line, 0);
+  const rails = ([1, -1] as const).map((sign) =>
+    crooked(
+      { x: foot.x + sign * side.x, y: foot.y + sign * side.y },
+      {
+        x: top.x + sign * side.x * 1.1 + between(random, -1, 1),
+        y: top.y + sign * side.y * 1.1 + between(random, -1, 1),
+      },
+    ),
+  );
+  const rungs = [0.35, 0.62, 0.88].map((part) => {
+    const at = { x: foot.x + along.x * part, y: foot.y + along.y * part };
+    const tilt = between(random, -0.15, 0.15);
+    return crooked(
+      { x: at.x - side.x * (1.3 + tilt), y: at.y - side.y * (1.3 - tilt) },
+      { x: at.x + side.x * (1.3 - tilt), y: at.y + side.y * (1.3 + tilt) },
+    );
+  });
+  for (const twig of [...rails, ...rungs]) {
+    stroke(context, hsl(20, 30, 3, 0.45), 3.6, () => {
+      traceLine(context, twig, 4.5);
     });
   }
-  const still = { x: 0, y: 0 };
-  for (const line of rungs(still)) {
-    stroke(context, hsl(32, 44, 46), 2.6, () => {
-      traceLine(context, line, 0);
+  for (const twig of rungs) {
+    stroke(context, hsl(28, 36, 30), 2.6, () => {
+      traceLine(context, twig, 0);
     });
   }
-  for (const line of [rail(1, still), rail(-1, still)]) {
-    stroke(context, hsl(30, 46, 38), 3.4, () => {
-      traceLine(context, line, 0);
+  for (const twig of rails) {
+    stroke(context, hsl(26, 34, 26), 3.4, () => {
+      traceLine(context, twig, 0);
     });
-    stroke(context, hsl(36, 50, 62, 0.7), 1.2, () => {
+    stroke(context, hsl(32, 40, 50, 0.6), 1.1, () => {
       traceLine(
         context,
-        line.map((point) => ({ x: point.x - 0.8, y: point.y - 0.8 })),
+        twig.map((point) => ({ x: point.x - 0.8, y: point.y - 0.8 })),
         0,
       );
     });
   }
+  // The knots of silk where a rung meets a rail.
+  fill(context, hsl(40, 30, 92, 0.85), () => {
+    for (const twig of rungs) {
+      for (const end of [twig[0], twig.at(-1)]) {
+        if (end !== undefined) traceOval(context, end, 1.8, 1.8, 0, 0);
+      }
+    }
+  });
 }
 
 /**

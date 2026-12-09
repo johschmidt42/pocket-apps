@@ -107,6 +107,11 @@ vi.mock("three/addons/postprocessing/UnrealBloomPass.js", () => ({
     dispose = vi.fn();
   },
 }));
+vi.mock("three/addons/postprocessing/FXAAPass.js", () => ({
+  FXAAPass: class {
+    dispose = vi.fn();
+  },
+}));
 vi.mock("three/addons/postprocessing/OutputPass.js", () => ({
   OutputPass: class {
     readonly fake = true;
@@ -369,6 +374,36 @@ describe("the picture of the game", () => {
     expect(parts.every((part) => !part.visible)).toBe(true);
     view.reset();
     expect(parts.every((part) => !part.visible)).toBe(true);
+    view.dispose();
+  });
+
+  it("gives Seven a soft shade when he sits on a shop, and takes it away when he takes off", () => {
+    const { view, scene } = createView("antnest");
+    const shade = scene.getObjectByName("perch-shade")!;
+    const oval = shade.children[0] as Mesh<BufferGeometry, MeshBasicMaterial>;
+    const state = createState();
+    const frames = (count: number) => {
+      for (let index = 0; index < count; index++) {
+        view.update(state, { seconds: 0.1, alpha: 1, events: [], hitAreas: false });
+      }
+    };
+    // In the flight, he has no shade.
+    frames(3);
+    expect(shade.visible).toBe(false);
+    state.player.perched = true;
+    frames(1);
+    const coming = oval.material.opacity;
+    expect(coming).toBeGreaterThan(0);
+    frames(5);
+    expect(oval.material.opacity).toBeGreaterThan(coming);
+    expect(shade.visible).toBe(true);
+    // Under him, to the bottom right, and under his figure.
+    expect(shade.position.x).toBeGreaterThan(state.player.x);
+    expect(shade.position.y).toBeLessThan(state.player.y);
+    expect(shade.position.z).toBeLessThan(LAYER.player);
+    state.player.perched = false;
+    frames(5);
+    expect(shade.visible).toBe(false);
     view.dispose();
   });
 
@@ -2061,11 +2096,12 @@ describe("the picture of the game", () => {
     caterpillar.state = "falling";
     caterpillar.x = 100;
     caterpillar.y = 50;
-    /** The rings of the bursts: their meshes have a ring or a circle as their shape. */
+    /** The rings of the bursts: their meshes have a ring or a circle as their shape (the shade of Seven is not one). */
     const circles = () => {
       const found: Object3D[] = [];
       scene.traverse((object) => {
         const geometry = (object as Mesh).geometry as BufferGeometry | undefined;
+        if (object.parent?.name === "perch-shade") return;
         if (geometry?.type === "RingGeometry" || geometry?.type === "CircleGeometry") {
           found.push(object);
         }

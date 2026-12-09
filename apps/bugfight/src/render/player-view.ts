@@ -1,4 +1,4 @@
-import { Group } from "three";
+import { CircleGeometry, Group, Mesh, MeshBasicMaterial } from "three";
 import { DEFAULT_SEVEN_COLOR, type SevenColor } from "../content/seven-colors.ts";
 import { clamp } from "../models/pose.ts";
 import { SEVEN_FIGURES } from "../models/seven.ts";
@@ -29,6 +29,28 @@ const LEAN_RATE = 11;
 const DEATH_SECONDS = 1.15;
 /** While nothing can hurt Seven after a hit, he blinks this number of times per second. */
 const BLINKS_PER_SECOND = 9;
+/**
+ * His shade when he sits on the deck of a shop or on the bottle cap (the user missed it, 2026-12-09): a soft dark oval
+ * under him, to the bottom right (the light comes from the top left). It comes in this time when he lands, and goes
+ * when he takes off. In the flight, he is high over the ground, and he has no shade. It lies under his figure and over
+ * the deck (`LAYER.player`, less `depth`). `dark` is the darkness of one of its ovals (`SHADE_LAYERS`).
+ */
+const PERCH_SHADE = {
+  wide: 118,
+  high: 92,
+  offset: { x: 14, y: -18 },
+  dark: 0.075,
+  seconds: 0.25,
+  depth: 40,
+};
+
+/**
+ * The shade is this many ovals on top of each other, each smaller, all with the same small darkness: together they are
+ * dark in the middle and soft at the edge, in steps too small to see. (A shade with a soft edge in a texture or in the
+ * colors of its points did not show in the picture.)
+ */
+const SHADE_LAYERS = 24;
+
 /** These motions run to their end. The flight does not replace them. */
 const ONCE = [
   "empty",
@@ -51,7 +73,24 @@ export function createPlayerView(): PlayerView {
   const turner = new Group();
   // The shield of dew and the rush of sugar around him (drops).
   const boosts = createBoostView();
-  object.add(turner, boosts.object);
+  const shadeMaterial = new MeshBasicMaterial({
+    color: "#0a0603",
+    transparent: true,
+    depthWrite: false,
+    opacity: 0,
+  });
+  const shadeGeometry = new CircleGeometry(0.5, 48);
+  const shade = new Group();
+  for (let layer = 0; layer < SHADE_LAYERS; layer++) {
+    const oval = new Mesh(shadeGeometry, shadeMaterial);
+    oval.scale.setScalar(1 - (0.7 * layer) / SHADE_LAYERS);
+    oval.position.z = layer * 0.01;
+    shade.add(oval);
+  }
+  shade.scale.set(PERCH_SHADE.wide, PERCH_SHADE.high, 1);
+  shade.name = "perch-shade";
+  shade.visible = false;
+  object.add(shade, turner, boosts.object);
   let figure = createFigureView(SEVEN_FIGURES[DEFAULT_SEVEN_COLOR]);
   figure.object.position.z = LAYER.player;
   turner.add(figure.object);
@@ -129,6 +168,17 @@ export function createPlayerView(): PlayerView {
       figure.object.position.z = LAYER.player;
       turner.position.set(x, y, 0);
       turner.rotation.z = player.heading;
+      // His shade comes when he sits, and goes when he takes off.
+      const step = seconds / PERCH_SHADE.seconds;
+      shadeMaterial.opacity = player.perched
+        ? Math.min(shadeMaterial.opacity + step * PERCH_SHADE.dark, PERCH_SHADE.dark)
+        : Math.max(shadeMaterial.opacity - step * PERCH_SHADE.dark, 0);
+      shade.visible = shadeMaterial.opacity > 0 && dead === null;
+      shade.position.set(
+        x + PERCH_SHADE.offset.x,
+        y + PERCH_SHADE.offset.y,
+        LAYER.player - PERCH_SHADE.depth,
+      );
       boosts.update(player, seconds);
       boosts.object.visible = dead === null;
 
@@ -143,6 +193,8 @@ export function createPlayerView(): PlayerView {
     },
     reset() {
       dead = null;
+      shadeMaterial.opacity = 0;
+      shade.visible = false;
       lastWeapon = null;
       switchedAt = Number.NEGATIVE_INFINITY;
       lastX = undefined;
@@ -165,6 +217,8 @@ export function createPlayerView(): PlayerView {
     dispose() {
       figure.dispose();
       boosts.dispose();
+      shadeGeometry.dispose();
+      shadeMaterial.dispose();
     },
   };
 }
