@@ -35,8 +35,9 @@ import { canvasTexture, liftScale, withPerspective } from "./tree-perspective.ts
  * - A lantern next to the entrance: its warm light flickers on the deck. The light of the shop falls out of the
  *   entrance onto the planks too. From above, the lights show where the shop is.
  * - Things of the mechanic on the deck: a crate with a spool of silk on it, and tools on the planks.
- * - A sign on the bark over the entrance, as the sign over the door of a shop: a gear and a wrench. It has no words:
- *   it is the same in each language. (It stood on the deck first: the user wanted it over the entrance, 2026-12-09.)
+ * - A shop sign at the entrance: a round board that hangs from an arm out of the bark (`SIGN`), with a gear and a
+ *   wrench. It has no words: it is the same in each language. (It stood on the deck first: the user wanted a normal
+ *   sign that hangs over the door, 2026-12-09.)
  * The front faces the middle of the view: we see the deck from above, and the entrance and the sign at a slant.
  */
 export type ShopFront = {
@@ -68,12 +69,21 @@ const LANTERN = { turn: 0.5, out: 26, height: 84, light: 130 };
 const ENTRANCE = { width: 100, height: 190 };
 
 /**
- * The sign over the entrance, in the view: a board that juts out of the bark, nearly flat, so that we read it from
- * above (on the bark itself, it showed as a thin strip). It is a little around the trunk from the entrance (`turn`, to
- * the top of the view): straight over the door, the mechanic in front of the door covered it. Its size, its height over
- * the ground, how far its middle is out of the bark, and how far it leans to the bottom of the view (radians from flat).
+ * The sign over the entrance, as a shop sign over a door (the user's wish, 2026-12-09): an arm of wood juts out of the
+ * bark over the door (its height, its length), and a round board hangs from it on two ropes (its radius, its
+ * thickness, the length of the ropes). A board that hangs straight down shows only its edge from above: it hangs
+ * turned to the camera by `lean` (radians), as the mechanic rears up to Seven. It is round: its gear and wrench stand
+ * upright in the view, whatever the turn of the trunk. It hangs a little around the trunk from the door (`turn`, to
+ * the top of the view), as a sign on the side of a door: straight over the door, it covered the mechanic in front of it.
  */
-const SIGN = { width: 104, height: 80, turn: -0.62, lift: 400, out: 30, lean: 0.45 };
+const SIGN = {
+  arm: { lift: 520, length: 46, thickness: 9 },
+  turn: -0.6,
+  radius: 34,
+  thickness: 7,
+  rope: 14,
+  lean: 0.8,
+};
 
 /** The deck reaches this far around the trunk to the side away from Seven (radians from the front). */
 const DECK_OTHER_SIDE = -0.5;
@@ -225,59 +235,70 @@ function entranceTexture(): CanvasTexture {
 
 /** The sign: a dark board with a light frame and four nails, a light gear and wrench on it. */
 function signTexture(): CanvasTexture {
-  const light = "#f1dcae";
-  const board = "#4a2e19";
-  return canvasTexture(256, 196, (context) => {
+  return canvasTexture(256, 256, (context) => {
+    // A round board: a rim of light wood, a dark middle, and four nails.
     context.fillStyle = "#c79a5c";
-    roundBox(context, 0, 0, 256, 196, 22);
+    context.beginPath();
+    context.arc(128, 128, 126, 0, Math.PI * 2);
     context.fill();
-    context.fillStyle = board;
-    roundBox(context, 12, 12, 232, 172, 12);
+    context.fillStyle = SIGN_BOARD;
+    context.beginPath();
+    context.arc(128, 128, 110, 0, Math.PI * 2);
     context.fill();
     context.fillStyle = "#c79a5c";
-    for (const [x, y] of [
-      [28, 28],
-      [228, 28],
-      [28, 168],
-      [228, 168],
-    ] as const) {
+    for (let nail = 0; nail < 4; nail++) {
+      const angle = Math.PI / 4 + (nail * Math.PI) / 2;
       context.beginPath();
-      context.arc(x, y, 6, 0, Math.PI * 2);
+      context.arc(128 + Math.cos(angle) * 96, 128 + Math.sin(angle) * 96, 6, 0, Math.PI * 2);
       context.fill();
     }
-    // The gear in the middle.
-    context.fillStyle = light;
-    context.save();
-    context.translate(128, 98);
-    for (let tooth = 0; tooth < 8; tooth++) {
-      context.rotate(Math.PI / 4);
-      context.fillRect(-10, -56, 20, 22);
-    }
-    context.beginPath();
-    context.arc(0, 0, 42, 0, Math.PI * 2);
-    context.fill();
-    context.fillStyle = board;
-    context.beginPath();
-    context.arc(0, 0, 16, 0, Math.PI * 2);
-    context.fill();
-    // The wrench across it, from the bottom left to the top right, with a dark edge: it lies on the gear.
-    context.rotate(Math.PI / 4);
-    const wrench = (grow: number) => {
-      roundBox(context, -9 - grow, -54, 18 + grow * 2, 124 + grow, 9 + grow);
-      context.fill();
-      context.beginPath();
-      context.arc(0, -62, 24 + grow, 0, Math.PI * 2);
-      context.fill();
-    };
-    context.fillStyle = board;
-    wrench(7);
-    context.fillStyle = light;
-    wrench(0);
-    // The open jaw at its head.
-    context.fillStyle = board;
-    context.fillRect(-9, -92, 18, 32);
-    context.restore();
+    paintGearAndWrench(context, 128, 132, 0.85);
   });
+}
+
+/** The dark board of the sign, and the light gear and wrench on it. */
+const SIGN_BOARD = "#4a2e19";
+const SIGN_LIGHT = "#f1dcae";
+
+/** A gear with a wrench across it, with its middle at (`x`, `y`), `size` times its first size. */
+function paintGearAndWrench(
+  context: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+): void {
+  context.save();
+  context.translate(x, y);
+  context.scale(size, size);
+  context.fillStyle = SIGN_LIGHT;
+  for (let tooth = 0; tooth < 8; tooth++) {
+    context.rotate(Math.PI / 4);
+    context.fillRect(-10, -56, 20, 22);
+  }
+  context.beginPath();
+  context.arc(0, 0, 42, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = SIGN_BOARD;
+  context.beginPath();
+  context.arc(0, 0, 16, 0, Math.PI * 2);
+  context.fill();
+  // The wrench across it, from the bottom left to the top right, with a dark edge: it lies on the gear.
+  context.rotate(Math.PI / 4);
+  const wrench = (grow: number) => {
+    roundBox(context, -9 - grow, -54, 18 + grow * 2, 124 + grow, 9 + grow);
+    context.fill();
+    context.beginPath();
+    context.arc(0, -62, 24 + grow, 0, Math.PI * 2);
+    context.fill();
+  };
+  context.fillStyle = SIGN_BOARD;
+  wrench(7);
+  context.fillStyle = SIGN_LIGHT;
+  wrench(0);
+  // The open jaw at its head.
+  context.fillStyle = SIGN_BOARD;
+  context.fillRect(-9, -92, 18, 32);
+  context.restore();
 }
 
 /**
@@ -533,6 +554,74 @@ export function spiderOnDeck(radius: number): { x: number; y: number } {
   return { x: FRONT.x * out, y: FRONT.y * out };
 }
 
+/**
+ * The sign over the entrance (`SIGN`): the arm out of the bark, the two ropes and the round board, turned to the
+ * camera. `add` adds the painted face of the board; `addWood` adds a part of plain wood.
+ */
+function addHangingSign(
+  radius: (lift: number) => number,
+  wood: Material,
+  add: (
+    name: string,
+    geometry: BufferGeometry,
+    texture: CanvasTexture,
+    transparent: boolean,
+  ) => Mesh,
+  addWood: (mesh: Mesh) => void,
+): void {
+  const { arm } = SIGN;
+  const bark = radius(arm.lift);
+  const up = new Vector3(0, 0, 1);
+  // The directions out of the bark and along it at the place of the sign.
+  const out = new Vector3(Math.cos(FACING + SIGN.turn), Math.sin(FACING + SIGN.turn), 0);
+  const along = new Vector3(-out.y, out.x, 0);
+  // The arm: from in the bark out over the door.
+  const armGeometry = new BoxGeometry(arm.length + 12, arm.thickness, arm.thickness).applyMatrix4(
+    new Matrix4()
+      .makeBasis(out, along, up)
+      .setPosition(around(bark + arm.length / 2 - 6, SIGN.turn, arm.lift)),
+  );
+  addWood(new Mesh(armGeometry, wood));
+  // The board: its face looks out and up, to the camera. Its picture stands upright in the view.
+  const face = out
+    .clone()
+    .multiplyScalar(Math.cos(SIGN.lean))
+    .addScaledVector(up, Math.sin(SIGN.lean));
+  const viewUp = new Vector3(0, 1, 0);
+  const pictureUp = viewUp.clone().addScaledVector(face, -face.dot(viewUp)).normalize();
+  const pictureAcross = new Vector3().crossVectors(pictureUp, face);
+  // Its top hangs under the end of the arm on the ropes, and it swings out to the camera.
+  const hang = new Vector3().crossVectors(face, along).normalize();
+  const top = around(bark + arm.length - 8, SIGN.turn, arm.lift - arm.thickness / 2 - SIGN.rope);
+  const middle = top.clone().addScaledVector(hang, -SIGN.radius);
+  const board = new CylinderGeometry(SIGN.radius, SIGN.radius, SIGN.thickness, 40).applyMatrix4(
+    new Matrix4()
+      .makeBasis(pictureAcross, face, new Vector3().crossVectors(pictureAcross, face))
+      .setPosition(middle),
+  );
+  addWood(new Mesh(board, wood));
+  const picture = new CircleGeometry(SIGN.radius * 0.98, 40).applyMatrix4(
+    new Matrix4()
+      .makeBasis(pictureAcross, pictureUp, face)
+      .setPosition(middle.clone().addScaledVector(face, SIGN.thickness / 2 + 0.6)),
+  );
+  onTheBark(add("sign", picture, signTexture(), true));
+  // The two ropes, from the arm to the top of the board.
+  for (const side of [-1, 1]) {
+    const from = around(
+      bark + arm.length - 8,
+      SIGN.turn,
+      arm.lift - arm.thickness / 2,
+    ).addScaledVector(along, side * 15);
+    const to = middle
+      .clone()
+      .addScaledVector(hang, SIGN.radius * 0.86)
+      .addScaledVector(along, side * 15);
+    const rope = new TubeGeometry(new CatmullRomCurve3([from, to]), 2, 1.4, 5, false);
+    addWood(new Mesh(rope, wood));
+  }
+}
+
 /** Makes the front of the shop on a trunk with this radius at each height. `haze` is the haze of the scene. */
 export function createShopFront(radius: (lift: number) => number, haze: Color): ShopFront {
   const object = new Group();
@@ -600,21 +689,15 @@ export function createShopFront(radius: (lift: number) => number, haze: Color): 
   onBark(entrance, radius, DECK.lift, ENTRANCE.height);
   onTheBark(add("entrance", entrance, entranceTexture(), true));
 
-  // The sign: a board over the entrance that juts out of the bark. Its picture is upright in the view: its top is to
-  // the top of the view, and it leans a little to the bottom of the view, where Seven comes from.
-  const across = new Vector3(1, 0, 0);
-  const up = new Vector3(0, Math.cos(SIGN.lean), Math.sin(SIGN.lean));
-  const face = new Vector3().crossVectors(across, up);
-  const signAt = around(radius(SIGN.lift) + SIGN.out, SIGN.turn, SIGN.lift);
-  const sign = new PlaneGeometry(SIGN.width, SIGN.height).applyMatrix4(
-    new Matrix4().makeBasis(across, up, face).setPosition(signAt),
-  );
-  onTheBark(add("sign", sign, signTexture(), true));
-
   for (const part of railGeometry(landing)) {
     geometries.push(part);
     object.add(new Mesh(part, wood));
   }
+
+  addHangingSign(radius, wood, add, (mesh) => {
+    geometries.push(mesh.geometry);
+    object.add(mesh);
+  });
 
   // The lantern on its post, its glow, and its light on the planks. The lights add to the picture.
   const lanternFoot = around(deckRadius + LANTERN.out, LANTERN.turn, DECK.lift);
