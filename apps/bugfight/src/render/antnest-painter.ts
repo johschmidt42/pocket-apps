@@ -100,6 +100,8 @@ type NestLook = {
   perSide: number;
   /** The walls come this many field units farther into the field (less than 0: farther out). */
   narrow: number;
+  /** The shape of the large chamber: where its walls are, and pillars in it. */
+  shape: ChamberShape;
   /** The shafts of light from the roof: their number, how strong they are (1: as in the free play), and their hue. */
   shafts: { count: number; strength: number; hue: number };
   /** The soft areas of light on the floor: how strong they are (1: as in the free play), and their hue. */
@@ -131,6 +133,59 @@ type NestLook = {
   } | null;
 };
 
+/**
+ * The shape of the large chamber (the user, 2026-12-09: each level of the nest was the same long corridor with one wall
+ * at each side):
+ * - "corridor": the two walls wave a little (the free play).
+ * - "winding": the corridor winds: both walls swing `swing` field units to one side, then to the other, `turns` times in
+ *   a tile.
+ * - "bays": each wall has a deep, round bay for each side chamber (`depth` field units). The bays of the two sides come
+ *   one after the other.
+ * - "hall": a wide hall with `pillars` pillars of earth in a tile.
+ * - "open": the wall at one `side` stands `out` field units farther out, out of the picture: the chamber opens to that
+ *   side.
+ */
+type ChamberShape =
+  | { kind: "corridor" }
+  | { kind: "winding"; swing: number; turns: number }
+  | { kind: "bays"; depth: number }
+  | { kind: "hall"; pillars: number }
+  | { kind: "open"; side: "left" | "right"; out: number };
+
+/** A pillar of earth in a hall: its middle on the floor and its radius. */
+type Pillar = { center: Point; radius: number };
+
+const PILLAR_SEED = 7331;
+
+/**
+ * The pillars of a hall: one in each equal part of the tile, by turns in the left and the right half of the middle, so
+ * that they do not stand in a line.
+ */
+function pillarsOf(look: NestLook): Pillar[] {
+  if (look.shape.kind !== "hall") return [];
+  const random = cosmeticRandom(PILLAR_SEED + 101 * look.variant);
+  const count = look.shape.pillars;
+  return Array.from({ length: count }, (_, index) => {
+    const left = index % 2 === 0;
+    return {
+      center: {
+        x: (left ? 0.34 : 0.66) * WIDTH + between(random, -90, 90),
+        y: ((index + between(random, 0.35, 0.65)) * TILE) / count,
+      },
+      radius: between(random, 70, 105),
+    };
+  });
+}
+
+/** True if `place` is at least `margin` away from each pillar, also at the seam of the tile. */
+function clearOfPillars(place: Point, pillars: Pillar[], margin: number): boolean {
+  return pillars.every((pillar) => {
+    const down = Math.abs(place.y - pillar.center.y) % TILE;
+    const dy = Math.min(down, TILE - down);
+    return Math.hypot(place.x - pillar.center.x, dy) > pillar.radius + margin;
+  });
+}
+
 /** The small things that can lie in the middle of the chamber. */
 type SmallThing = "grain" | "pupa" | "egg" | "larva" | "fungus" | "leafBit";
 
@@ -141,7 +196,7 @@ function planOf(look: NestLook): NestPlan {
     TILE,
     look.perSide,
     look.chambers ?? undefined,
-    look.narrow,
+    (y, right) => footInset(y, right, look),
   );
 }
 
@@ -183,7 +238,36 @@ const WALL_PHASE = { left: 0.7, right: 2.9 };
 /** The distance of the foot of a wall from the edge of the field at the height `y`. */
 function footInset(y: number, right: boolean, look: NestLook): number {
   const phase = (right ? WALL_PHASE.right : WALL_PHASE.left) + 1.3 * look.variant;
-  return wallFoot(y, TILE, phase) + look.narrow;
+  return wallFoot(y, TILE, phase) + look.narrow + shapeInset(y, right, look);
+}
+
+/** How much farther in (more than 0) or out (less than 0) the shape of the chamber puts a wall at the height `y`. */
+function shapeInset(y: number, right: boolean, look: NestLook): number {
+  const { shape } = look;
+  switch (shape.kind) {
+    case "corridor":
+    case "hall":
+      return 0;
+    case "winding":
+      return (right ? -1 : 1) * shape.swing * Math.sin((FULL * shape.turns * y) / TILE);
+    case "bays": {
+      // The bays are where the side chambers are (`nestPlan`): in the middle of each part of the tile, half a part later
+      // at the right side.
+      const part = TILE / look.perSide;
+      const from = (right ? part / 2 : 0) + part / 2;
+      const along = ((((y - from) % part) + part) % part) / part;
+      const off = Math.min(along, 1 - along);
+      return -shape.depth * Math.exp(-((off / 0.17) ** 2));
+    }
+    case "open":
+      return right === (shape.side === "right") ? -shape.out : 0;
+  }
+}
+
+/** How much farther out the top of a wall is in the near layer: only an open side is out of the picture there too. */
+function nearInset(right: boolean, look: NestLook): number {
+  const { shape } = look;
+  return shape.kind === "open" && right === (shape.side === "right") ? -shape.out : 0;
 }
 
 /** The place of the foot of a wall at the height `y`, as x in the field. */
@@ -577,6 +661,71 @@ function paintBuriedStone(sheet: Sheet, random: () => number, center: Point, siz
 }
 
 /**
+ * A pillar of earth in a hall, from above: a lumpy round of earth in the colors of the walls, lit at its top left, with
+ * a soft shade on the floor at its bottom right and lumps in its earth. (A dark middle looked like a hole.)
+ */
+function paintPillar(sheet: Sheet, random: () => number, pillar: Pillar): void {
+  const { context, tile } = sheet;
+  const { center, radius } = pillar;
+  const outline = blob(random, center, radius, 0.16, 11, between(random, 0.85, 1), random() * FULL);
+  for (const shift of wrapShifts(center.y, radius * 1.6, tile)) {
+    context.filter = "blur(10px)";
+    fill(context, hsl(24, 30, 4, 0.55), () => {
+      traceBlob(context, moved(outline, center, 1.12, { x: 22, y: 30 }), shift);
+    });
+    context.filter = "none";
+    fill(
+      context,
+      glow(context, { x: center.x - radius * 0.5, y: center.y - radius * 0.5 }, shift, radius * 2, [
+        toneColor(SAND_TONES[0] ?? LOAM, 2),
+        toneColor(SAND_TONES[3] ?? LOAM, -4),
+        hsl(26, 20, 10),
+      ]),
+      () => {
+        traceBlob(context, outline, shift);
+      },
+    );
+    context.save();
+    context.beginPath();
+    traceBlob(context, outline, shift);
+    context.clip();
+    for (let index = 0; index < 90; index++) {
+      const at = away(center, random() * FULL, radius * Math.sqrt(random()));
+      const size = between(random, 5, 12);
+      const lit = -Math.cos(Math.atan2(at.y - center.y, at.x - center.x) + Math.PI / 4);
+      fill(context, hsl(24, 22, 9, 0.5), () => {
+        traceOval(context, { x: at.x + 1.6, y: at.y + 1.6 }, size, size * 0.75, 0, shift);
+      });
+      fill(context, toneColor(SAND_TONES[1] ?? LOAM, -6 + 6 * lit, 0.6), () => {
+        traceOval(context, at, size * 0.8, size * 0.6, 0, shift);
+      });
+    }
+    // Its round top is nearer to the light: lighter at its top left, darker to its edge at the bottom right.
+    fill(
+      context,
+      glow(
+        context,
+        { x: center.x - radius * 0.3, y: center.y - radius * 0.3 },
+        shift,
+        radius * 1.2,
+        [
+          toneColor(SAND_TONES[2] ?? LOAM, 6, 0.55),
+          toneColor(SAND_TONES[0] ?? LOAM, 0, 0.2),
+          hsl(24, 26, 10, 0),
+        ],
+      ),
+      () => {
+        traceOval(context, center, radius, radius, 0, shift);
+      },
+    );
+    context.restore();
+    stroke(context, hsl(24, 26, 7, 0.6), 3, () => {
+      traceBlob(context, outline, shift);
+    });
+  }
+}
+
+/**
  * The far layer: the floor of the large chamber, of packed gray brown loam as short strokes of a brush, with patches
  * of dry sand, of damp loam and of cool gray loam, small cracks and larger stones that lie partly in it. The foot of
  * the walls with layers of sand at the two sides, the worn paths of the workers, the mouths of the tunnels and the
@@ -653,6 +802,7 @@ function paintFloor(random: () => number, look: NestLook): Painting {
   }
 
   for (const right of [false, true]) paintWallFace(sheet, random, right, look);
+  for (const pillar of pillarsOf(look)) paintPillar(sheet, random, pillar);
   paintWornPaths(sheet, trailsOf(look));
   for (const tunnel of plan.tunnels) paintTunnel(sheet, random, tunnel, look);
   for (const chamber of plan.chambers) paintChamberHollow(sheet, random, chamber);
@@ -1065,19 +1215,24 @@ function paintClod(sheet: Sheet, random: () => number, center: Point, size: numb
 
 /** A place near the walls, out of the side chambers, the tunnels and the calm middle. */
 function nearWall(random: () => number, plan: NestPlan, look: NestLook): Point {
+  const pillars = pillarsOf(look);
   for (let tries = 0; tries < 20; tries++) {
     const right = random() < 0.5;
-    const inset = between(random, 150, 420) + look.narrow;
-    const place = { x: right ? WIDTH - inset : inset, y: random() * TILE };
-    const free = plan.chambers.every((chamber) => {
-      const down = Math.abs(place.y - chamber.center.y) % TILE;
-      const dy = Math.min(down, TILE - down) / (chamber.radiusY + 24);
-      const dx = (place.x - chamber.center.x) / (chamber.radiusX + 24);
-      return dx * dx + dy * dy > 1;
-    });
+    const y = random() * TILE;
+    const inset = footInset(y, right, look) + between(random, -60, 210);
+    const place = { x: right ? WIDTH - inset : inset, y };
+    const free =
+      clearOfPillars(place, pillars, 20) &&
+      plan.chambers.every((chamber) => {
+        const down = Math.abs(place.y - chamber.center.y) % TILE;
+        const dy = Math.min(down, TILE - down) / (chamber.radiusY + 24);
+        const dx = (place.x - chamber.center.x) / (chamber.radiusX + 24);
+        return dx * dx + dy * dy > 1;
+      });
     if (free) return place;
   }
-  return { x: between(random, 100, 200) + look.narrow, y: random() * TILE };
+  const y = random() * TILE;
+  return { x: footInset(y, false, look) - between(random, 10, 110), y };
 }
 
 /**
@@ -1136,7 +1291,7 @@ function paintThings(random: () => number, look: NestLook): Painting {
     );
   }
 
-  if (look.middle !== null) paintMiddle(low, high, random, look.middle);
+  if (look.middle !== null) paintMiddle(low, high, random, look.middle, pillarsOf(look));
 
   // The shades are short and touch the things: they lie on the floor and do not float over it.
   low.context.globalCompositeOperation = "destination-over";
@@ -1251,9 +1406,17 @@ function paintMiddle(
   high: Sheet,
   random: () => number,
   middle: NonNullable<NestLook["middle"]>,
+  pillars: Pillar[],
 ): void {
   const tile = low.tile;
-  const inMiddle = (): Point => ({ x: between(random, 380, WIDTH - 380), y: random() * tile });
+  /** A place in the middle, out of the pillars (after some tries, any place in the middle). */
+  const inMiddle = (): Point => {
+    let place = { x: between(random, 380, WIDTH - 380), y: random() * tile };
+    for (let tries = 0; tries < 12 && !clearOfPillars(place, pillars, 70); tries++) {
+      place = { x: between(random, 380, WIDTH - 380), y: random() * tile };
+    }
+    return place;
+  };
   for (let index = 0; index < middle.heaps; index++) {
     paintHeap(low, random, inMiddle(), between(random, 34, 64));
   }
@@ -1320,6 +1483,7 @@ function paintWalls(random: () => number, look: NestLook): Painting {
       const inset =
         70 +
         look.narrow +
+        nearInset(right, look) +
         24 * Math.sin(3 * turn + phase) +
         12 * Math.sin(7 * turn + 2 * phase) +
         between(random, -6, 6);
@@ -1494,6 +1658,7 @@ const FREE_LOOK: NestLook = {
   chambers: null,
   perSide: 4,
   narrow: 0,
+  shape: { kind: "corridor" },
   shafts: { count: 3, strength: 1, hue: 36 },
   glow: { strength: 1, hue: 34 },
   wash: null,
@@ -1519,6 +1684,8 @@ const NEST_LOOKS: Record<Exclude<NestForm, "entrance">, NestLook> = {
     chambers: ["pupae", "seeds"],
     perSide: 1,
     narrow: 110,
+    // A winding tunnel.
+    shape: { kind: "winding", swing: 170, turns: 1 },
     shafts: { count: 1, strength: 0.7, hue: 36 },
     glow: { strength: 0.5, hue: 34 },
     wash: "hsla(24, 40%, 3%, 0.2)",
@@ -1536,7 +1703,9 @@ const NEST_LOOKS: Record<Exclude<NestForm, "entrance">, NestLook> = {
     variant: 2,
     chambers: ["seeds"],
     perSide: 2,
-    narrow: 20,
+    narrow: -120,
+    // A wide hall with pillars of earth: the store of the nest.
+    shape: { kind: "hall", pillars: 3 },
     shafts: { count: 2, strength: 0.8, hue: 36 },
     glow: { strength: 0.8, hue: 34 },
     wash: "hsla(24, 40%, 3%, 0.12)",
@@ -1551,7 +1720,9 @@ const NEST_LOOKS: Record<Exclude<NestForm, "entrance">, NestLook> = {
     variant: 3,
     chambers: ["fungus", "fungus", "seeds"],
     perSide: 2,
-    narrow: 30,
+    narrow: 60,
+    // The garden lies at the left wall and opens to the right, into the dark.
+    shape: { kind: "open", side: "right", out: 450 },
     shafts: { count: 1, strength: 0.6, hue: 190 },
     glow: { strength: 1.4, hue: 170 },
     wash: "hsla(185, 35%, 16%, 0.24)",
@@ -1582,6 +1753,7 @@ const NEST_LOOKS: Record<Exclude<NestForm, "entrance">, NestLook> = {
     // The walls stand out of the picture: her hall is wide and open, her court walks in from all sides (the user's
     // wish, 2026-12-08).
     narrow: -300,
+    shape: { kind: "corridor" },
     shafts: { count: 1, strength: 1.3, hue: 32 },
     glow: { strength: 2.2, hue: 26 },
     wash: "hsla(16, 50%, 12%, 0.16)",
@@ -1598,7 +1770,9 @@ const NEST_LOOKS: Record<Exclude<NestForm, "entrance">, NestLook> = {
     variant: 4,
     chambers: ["eggs", "larvae", "pupae"],
     perSide: 2,
-    narrow: 10,
+    narrow: 150,
+    // Deep, round bays for the brood, by turns at the left and at the right.
+    shape: { kind: "bays", depth: 230 },
     shafts: { count: 0, strength: 0, hue: 36 },
     glow: { strength: 2.6, hue: 12 },
     wash: "hsla(6, 55%, 16%, 0.22)",

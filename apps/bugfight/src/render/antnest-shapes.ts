@@ -93,7 +93,8 @@ export type NestPlan = { chambers: Chamber[]; tunnels: Tunnel[] };
 /**
  * The plan of the nest: `perSide` side chambers at each side, one in each equal part of the tile, and a tunnel in the
  * middle between each two chambers of a side. A chamber and a tunnel never touch, also at the seam of the tile. The
- * middle of the field stays free: it is the large chamber, the place of the fight.
+ * middle of the field stays free: it is the large chamber, the place of the fight. `foot` gives the distance of the
+ * foot of a wall from the edge of the field at a height: a chamber lies a little in front of it.
  */
 export function nestPlan(
   random: () => number,
@@ -101,7 +102,7 @@ export function nestPlan(
   tile: number,
   perSide: number,
   kinds: ChamberKind[] = KINDS,
-  narrow = 0,
+  foot: (y: number, right: boolean) => number = () => 210,
 ): NestPlan {
   const slot = tile / perSide;
   const chambers: Chamber[] = [];
@@ -116,7 +117,7 @@ export function nestPlan(
     );
     ys.sort((one, other) => one - other);
     for (const y of ys) {
-      const inset = between(random, 225, 255) + narrow;
+      const inset = foot(y, right) + between(random, 15, 45);
       chambers.push({
         center: { x: right ? width - inset : inset, y },
         radiusX: between(random, 80, 100),
