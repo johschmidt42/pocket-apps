@@ -603,6 +603,7 @@ const ENGLISH = {
   figureNames: names({
     seven: "Seven",
     spider: "Jumping Spider",
+    antspider: "Ant-Mimic Spider",
     scarab: "Scarab",
     ant: "Flying Ant",
     aphid: "Aphid",
@@ -647,6 +648,8 @@ const ENGLISH = {
       "A seven-spot ladybug with pilot goggles. His spots are his lives. He burns with a lens, spits cherry stones and sprays gas.",
     spider:
       "The mechanic of Seven. She sews armor from silk and ties new weapons to him with her threads.",
+    antspider:
+      "A sister of the mechanic. She looks like an ant, with false antennas on a headband, and has her workshops deep in the ant nest.",
     scarab:
       "An old scarab with a crown of six gold teeth. He finds his way by the stars of the Milky Way, and Seven listens to his advice.",
     ant: "Flies in a block with the others and spits drops of formic acid.",
@@ -1498,6 +1501,7 @@ const GERMAN: Texts = {
   figureNames: {
     seven: "Seven",
     spider: "Springspinne",
+    antspider: "Ameisenspringspinne",
     scarab: "Skarabäus",
     ant: "Flugameise",
     aphid: "Blattlaus",
@@ -1541,6 +1545,8 @@ const GERMAN: Texts = {
       "Ein Siebenpunkt-Marienkäfer mit Fliegerbrille. Seine Punkte sind seine Leben. Er brennt mit einer Linse, spuckt Kirschkerne und sprüht Gas.",
     spider:
       "Die Mechanikerin von Seven. Sie näht ihm Rüstung aus Seide und bindet neue Waffen mit ihren Fäden an ihn.",
+    antspider:
+      "Eine Schwester der Mechanikerin. Sie sieht aus wie eine Ameise, mit falschen Fühlern an einem Haarreif, und hat ihre Werkstätten tief im Ameisennest.",
     scarab:
       "Ein alter Skarabäus mit einer Krone aus sechs goldenen Zähnen. Er findet seinen Weg an den Sternen der Milchstraße, und Seven hört auf seinen Rat.",
     ant: "Fliegt mit den anderen im Block und spuckt Tropfen aus Ameisensäure.",

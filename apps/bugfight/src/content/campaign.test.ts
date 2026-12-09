@@ -58,10 +58,10 @@ describe("the campaign", () => {
       "workshop",
       "boss",
     ]);
-    // The workshops of the nest show only their mark, each with its own trick, and each sells one step more. The
-    // second one comes just before the queen.
+    // The workshops of the nest: the first one is a niche in the wall, the second one shows only its mark (its model
+    // comes later). Each has its own trick, and each sells one step more. The second one comes just before the queen.
     expect(levelOf("nest-workshop")).toMatchObject({
-      shop: { stand: "mark", trick: "flip" },
+      shop: { stand: "niche", trick: "flip" },
       upTo: 2,
       form: "tunnels",
     });

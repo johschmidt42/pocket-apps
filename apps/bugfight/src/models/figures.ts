@@ -36,6 +36,7 @@ import { nest } from "./nest.ts";
 import { scarab } from "./scarab.ts";
 import { seven } from "./seven.ts";
 import { spider } from "./spider.ts";
+import { antSpider } from "./antspider.ts";
 import { stinkbug } from "./stinkbug.ts";
 import { wasp } from "./wasp.ts";
 import { weaver } from "./weaver.ts";
@@ -48,6 +49,7 @@ import { weaver } from "./weaver.ts";
 export const FIGURES: Figure[] = [
   seven,
   spider,
+  antSpider,
   scarab,
   ant,
   aphid,

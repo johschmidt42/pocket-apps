@@ -277,7 +277,7 @@ function paintCup(context: CanvasRenderingContext2D, random: () => number, cente
  * Small crumbs of earth in a circle of the radius `reach` around `center` (and out of the circle of the radius
  * `from`): each a small lump, lit at its top left, with a shade at its bottom right.
  */
-function paintCrumbs(
+export function paintCrumbs(
   context: CanvasRenderingContext2D,
   random: () => number,
   center: Point,

@@ -6,17 +6,21 @@ import {
   LinearFilter,
   Mesh,
   MeshBasicMaterial,
+  type Object3D,
   PlaneGeometry,
   SRGBColorSpace,
 } from "three";
+import { antSpider } from "../models/antspider.ts";
 import { spider } from "../models/spider.ts";
+import type { ShopStand } from "../content/campaign.ts";
 import { secondsSinceLeft, spotOf, VISIT } from "../sim/lesson.ts";
 import type { GameState } from "../sim/state.ts";
 import { createFigureView, type FigureView } from "./figure-view.ts";
 import { context2d } from "./paint-canvas.ts";
 import { markTexture } from "./shop-front.ts";
 import { arrivalLeft } from "./arrival.ts";
-import { createShopTree, departGone, type ShopTree } from "./shop-tree.ts";
+import { createNicheView } from "./niche-view.ts";
+import { createShopTree, departGone } from "./shop-tree.ts";
 import { LAYER } from "./stage.ts";
 import { SIGN_Z } from "./tree-perspective.ts";
 import { TICK_SECONDS } from "../sim/field.ts";
@@ -131,6 +135,49 @@ function free({ mesh, material, texture }: Picture): void {
   texture.dispose();
 }
 
+/**
+ * The shop of a mechanic: the tree of the first workshop with its deck, or the niche in the wall of the ant nest. It
+ * puts the mechanic at her place (`place`, with her size: on the deck she looks larger), and it moves its own things
+ * (`update`: the leaves, the light of a lantern).
+ */
+type Stand = {
+  object: Object3D;
+  place: (shop: { x: number; y: number }, left: number) => { x: number; y: number; scale: number };
+  update: (time: number, haze: Color) => void;
+  dispose: () => void;
+};
+
+/** The shops with a mechanic, and the mechanic of each: the jumping spider, or her sister in the ant nest. */
+type MechanicStand = Exclude<ShopStand, "mark">;
+
+function createStand(kind: MechanicStand): Stand {
+  switch (kind) {
+    case "tree": {
+      const tree = createShopTree();
+      return {
+        object: tree.object,
+        place: tree.place,
+        update(time, haze) {
+          tree.haze.copy(haze);
+          tree.update(time);
+        },
+        dispose: tree.dispose,
+      };
+    }
+    case "niche": {
+      const niche = createNicheView();
+      return {
+        object: niche.object,
+        place: niche.place,
+        update: niche.update,
+        dispose: niche.dispose,
+      };
+    }
+  }
+}
+
+const MECHANICS = { tree: spider, niche: antSpider };
+
 /** The mark of a workshop without a shop: a flat circle on the floor. */
 function createMark(): Picture {
   const texture = markTexture();
@@ -145,9 +192,10 @@ export function createShopView(): ShopView {
   object.name = "shop";
   object.visible = false;
   let parts: {
+    kind: MechanicStand;
     object: Group;
     figure: FigureView;
-    tree: ShopTree;
+    stand: Stand;
     bang: Picture;
     question: Picture;
   } | null = null;
@@ -156,17 +204,27 @@ export function createShopView(): ShopView {
   /** The direction of the look of the mechanic (radians, 0: to the bottom of the view). */
   let look = 0;
 
-  const build = () => {
-    const tree = createShopTree();
-    const figure = createFigureView(spider);
+  const build = (kind: MechanicStand) => {
+    const stand = createStand(kind);
+    const figure = createFigureView(MECHANICS[kind]);
     const bang = picture(paintMark("!"), MARK_SIZE, MARK_SIZE);
     const question = picture(paintMark("?"), MARK_SIZE * 0.9, MARK_SIZE * 0.9);
-    // The tree, the mechanic and her signs are one group: a workshop with only a mark hides it.
+    // The shop, the mechanic and her signs are one group: a workshop with only a mark hides it.
     const group = new Group();
     group.name = "shop-stand";
-    group.add(tree.object, figure.object, bang.mesh, question.mesh);
+    group.add(stand.object, figure.object, bang.mesh, question.mesh);
     object.add(group);
-    return { object: group, figure, tree, bang, question };
+    return { kind, object: group, figure, stand, bang, question };
+  };
+
+  /** Frees the shop and its mechanic. */
+  const freeParts = () => {
+    if (parts === null) return;
+    object.remove(parts.object);
+    parts.figure.dispose();
+    parts.stand.dispose();
+    for (const one of [parts.bang, parts.question]) free(one);
+    parts = null;
   };
 
   /** The mark at the place where Seven lands, `left` field units further up: it comes with the ground. */
@@ -197,17 +255,18 @@ export function createShopView(): ShopView {
       const since = secondsSinceLeft(state);
       const left =
         arrivalLeft(state.tick * TICK_SECONDS) - (since === null ? 0 : departGone(since));
-      // Only one of the two shows: the tree with the mechanic, or the mark.
-      if (parts !== null) parts.object.visible = place.stand === "tree";
+      // Only one shows: a shop with its mechanic, or the mark.
+      if (parts !== null) parts.object.visible = place.stand !== "mark";
       if (mark !== null) mark.mesh.visible = place.stand === "mark";
       if (place.stand === "mark") {
         showMark(spotOf(place), left);
         return;
       }
-      parts ??= build();
-      const spiderAt = parts.tree.place(place, left);
-      parts.tree.haze.copy(haze);
-      parts.tree.update(time);
+      // Another kind of shop than the last one: a new shop and a new mechanic.
+      if (parts !== null && parts.kind !== place.stand) freeParts();
+      parts ??= build(place.stand);
+      const spiderAt = parts.stand.place(place, left);
+      parts.stand.update(time, haze);
       // She waves in the entrance while Seven comes to her (the step "visit"); then she waits.
       const step = state.lesson?.steps[state.lesson.step];
       const waiting = step?.kind === "visit";
@@ -252,10 +311,7 @@ export function createShopView(): ShopView {
     },
     dispose() {
       if (mark !== null) free(mark);
-      if (parts === null) return;
-      parts.figure.dispose();
-      parts.tree.dispose();
-      for (const one of [parts.bang, parts.question]) free(one);
+      freeParts();
     },
   };
 }

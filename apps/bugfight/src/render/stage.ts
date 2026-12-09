@@ -35,6 +35,8 @@ export const LAYER = {
   workers: -420,
   /** The court of the queen of the ants stands on the floor of her hall, over the workers on the trails. */
   court: -415,
+  /** The workshop of the ant nest lies on the floor of the tunnels, over the workers on the trails (`niche-view.ts`). */
+  niche: -412,
   /**
    * The small insects that fly low over the ground (the dragonflies of the pond, the moths at the lantern), with their
    * shadows. They are higher than the walkers and lower than the near layer: its reeds and leaves pass over them.

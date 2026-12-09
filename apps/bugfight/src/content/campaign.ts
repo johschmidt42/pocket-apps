@@ -49,8 +49,10 @@ export type Hazard = (typeof HAZARDS)[number];
  * - "tree": the tree with the shop of the mechanic on its deck, and the mechanic (the first workshop, in the garden).
  * - "mark": only the round mark where Seven lands (the user's wish, 2026-12-09: the workshops of the ant nest work
  *   first, their models come later). No mechanic shows.
+ * - "niche": a niche in the right wall of the tunnels of the ant nest, with a bottle cap where Seven lands, and a
+ *   sister of the mechanic: an ant-mimic jumping spider (`models/antspider.ts`, the user agreed on 2026-12-09).
  */
-export const SHOP_STANDS = ["tree", "mark"] as const;
+export const SHOP_STANDS = ["tree", "mark", "niche"] as const;
 export type ShopStand = (typeof SHOP_STANDS)[number];
 
 /**
@@ -267,12 +269,12 @@ export const CAMPAIGN: CampaignPart[] = [
       // The hazard level: the roof of the tunnels caves in (the user agreed to the idea, 2026-12-07).
       // (38 seconds were very short for the user; then 62 and 71 seconds; the user wanted 90, 2026-12-08.)
       { id: "cave-in", kind: "hazard", hazard: "cavein", seconds: 90, form: "tunnels" },
-      // The first workshop of the chapter, after the cave-in, in a side chamber of the tunnels that stood. Only its
-      // mark shows: its model comes later (the user, 2026-12-09). Seven flies a somersault before he lands.
+      // The first workshop of the chapter, after the cave-in: a niche in the right wall of the tunnels, which stood. A
+      // sister of the mechanic runs it, an ant-mimic jumping spider. Seven flies a somersault before he lands.
       {
         id: "nest-workshop",
         kind: "workshop",
-        shop: { x: 170, y: 110, stand: "mark", trick: "flip" },
+        shop: { x: 480, y: 110, stand: "niche", trick: "flip" },
         offers: ["strength", "magazine"],
         upTo: 2,
         form: "tunnels",

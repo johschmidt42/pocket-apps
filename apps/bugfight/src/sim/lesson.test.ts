@@ -283,6 +283,18 @@ describe("the scene of the visit of the workshop", () => {
     expect(Math.cos(state.player.heading)).toBeCloseTo(1, 4);
   });
 
+  test("at the niche of the ant nest, Seven sees the sister and lands next to her, as at the first workshop", () => {
+    const state = createState(1, {});
+    startLesson(state, [{ kind: "visit", x: 480, y: 110, stand: "niche", trick: "flip" }]);
+    expect(spotOf(state.lesson!.shop!)).toEqual({ x: 480 + VISIT.spot.x, y: 110 + VISIT.spot.y });
+    const events = runUntil(state, () => state.over === "won", 20);
+    expect(events.some((event) => event.type === "seven-surprised")).toBe(true);
+    // He turns to her.
+    for (let tick = 0; tick < TICKS_PER_SECOND; tick++) sceneInput(state);
+    const toHer = Math.atan2(110 - state.player.y, 480 - state.player.x) - Math.PI / 2;
+    expect(Math.cos(state.player.heading - toHer)).toBeCloseTo(1, 4);
+  });
+
   test.each(TRICKS)("the trick %s ends before Seven reaches his place", (trick) => {
     const state = createState(1, {});
     startLesson(state, [{ kind: "visit", x: 250, y: 20, stand: "mark", trick }]);
