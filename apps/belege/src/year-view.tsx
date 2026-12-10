@@ -1,12 +1,10 @@
-import { Badge } from "@pocket-apps/ui/components/badge";
 import { Button } from "@pocket-apps/ui/components/button";
 import { Card, CardContent } from "@pocket-apps/ui/components/card";
-import { Progress } from "@pocket-apps/ui/components/progress";
 import { ToggleGroup, ToggleGroupItem } from "@pocket-apps/ui/components/toggle-group";
 import { ChevronLeft, ChevronRight, Plus, Settings2 } from "lucide-react";
 import { formatEuro } from "./money.ts";
 import { ReceiptRow } from "./receipt-row.tsx";
-import { allowanceFor, yearsToChoose, yearSummary } from "./receipts.ts";
+import { yearsToChoose, yearSummary } from "./receipts.ts";
 import { useDataFile, type Group } from "./schema.ts";
 
 export type YearViewProps = {
@@ -23,7 +21,6 @@ export type YearViewProps = {
 export function YearView({ year, group, onYear, onGroup, onAdd, onOpen, onGroups }: YearViewProps) {
   const { data } = useDataFile();
   const summary = yearSummary(data, group, year);
-  const allowance = allowanceFor(group, year);
   const years = yearsToChoose(data, new Date().getFullYear());
   const older = years.find((item) => item < year);
   const newer = years.toReversed().find((item) => item > year);
@@ -98,9 +95,6 @@ export function YearView({ year, group, onYear, onGroup, onAdd, onOpen, onGroups
               {count === 1 ? "1 Beleg" : `${String(count)} Belege`}
             </span>
           </div>
-          {allowance !== null && (
-            <AllowanceBar totalCents={summary.totalCents} allowanceCents={allowance} />
-          )}
           {usedCategories.length > 0 && (
             <ul aria-label="Summen nach Kategorie" className="flex flex-col gap-2 border-t pt-3">
               {usedCategories.map((item) => (
@@ -146,37 +140,5 @@ export function YearView({ year, group, onYear, onGroup, onAdd, onOpen, onGroups
         </Card>
       )}
     </main>
-  );
-}
-
-/** The sum compared with the lump sum: the receipts pay off only above it. */
-function AllowanceBar({
-  totalCents,
-  allowanceCents,
-}: {
-  totalCents: number;
-  allowanceCents: number;
-}) {
-  const percent = allowanceCents === 0 ? 100 : Math.min(100, (totalCents / allowanceCents) * 100);
-  const over = totalCents - allowanceCents;
-  return (
-    <div className="flex flex-col gap-2">
-      <Progress value={Math.max(0, percent)} aria-label="Anteil am Pauschbetrag" />
-      <p className="flex flex-wrap items-center gap-2 text-sm">
-        {over > 0 ? (
-          <>
-            <Badge>Lohnt sich</Badge>
-            <span>
-              {formatEuro(over)} über dem Pauschbetrag von {formatEuro(allowanceCents)}
-            </span>
-          </>
-        ) : (
-          <span className="text-muted-foreground">
-            Noch {formatEuro(allowanceCents - totalCents)} bis zum Pauschbetrag von{" "}
-            {formatEuro(allowanceCents)}
-          </span>
-        )}
-      </p>
-    </div>
   );
 }

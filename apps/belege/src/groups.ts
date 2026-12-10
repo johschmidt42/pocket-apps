@@ -1,4 +1,4 @@
-// Changes of the groups, their categories and their lump sums.
+// Changes of the groups and their categories.
 
 import type { Group, ReceiptData } from "./schema.ts";
 
@@ -16,7 +16,7 @@ function changeGroup(
   };
 }
 
-/** Adds a group at the end, with one category and without a lump sum. */
+/** Adds a group at the end, with one category. */
 export function addGroup(
   data: ReceiptData,
   ids: { groupId: string; categoryId: string },
@@ -30,7 +30,6 @@ export function addGroup(
         id: ids.groupId,
         name: name.trim(),
         categories: [{ id: ids.categoryId, name: FIRST_CATEGORY }],
-        allowances: [],
       },
     ],
   };
@@ -115,18 +114,4 @@ export function removeCategory(
     ...group,
     categories: group.categories.filter((category) => category.id !== categoryId),
   }));
-}
-
-/** Sets the lump sum from `year` on. `null` removes the entry of this year. */
-export function setAllowance(
-  data: ReceiptData,
-  groupId: string,
-  year: number,
-  amountCents: number | null,
-): ReceiptData {
-  return changeGroup(data, groupId, (group) => {
-    const others = group.allowances.filter((allowance) => allowance.year !== year);
-    const allowances = amountCents === null ? others : [...others, { year, amountCents }];
-    return { ...group, allowances: allowances.toSorted((a, b) => a.year - b.year) };
-  });
 }

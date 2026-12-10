@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  allowanceFor,
   categoryColor,
   receiptSum,
   removeReceipt,
@@ -22,20 +21,6 @@ describe("receipts", () => {
   it("knows the year and the sum of a receipt", () => {
     expect(yearOf(BOOK)).toBe(2026);
     expect(receiptSum(MONITOR)).toBe(41_980);
-  });
-
-  it("takes the lump sum of the year or of the newest year before", () => {
-    const group = {
-      ...WORK,
-      allowances: [
-        { year: 2020, amountCents: 100_000 },
-        { year: 2023, amountCents: 123_000 },
-      ],
-    };
-    expect(allowanceFor(group, 2019)).toBeNull();
-    expect(allowanceFor(group, 2021)).toBe(100_000);
-    expect(allowanceFor(group, 2026)).toBe(123_000);
-    expect(allowanceFor(CAR, 2026)).toBeNull();
   });
 
   it("sums a group in a year, by category, the newest receipt first", () => {

@@ -17,7 +17,7 @@ const NEW_GROUP_TEXTS = {
   placeholder: "z. B. Auto",
 };
 
-/** The page "Gruppen": the groups, their categories and their lump sums. */
+/** The page "Gruppen": the groups and their categories. */
 export function GroupsPage({ onBack }: { onBack: () => void }) {
   const { data, update } = useDataFile();
   const [request, setRequest] = useState<NameRequest | null>(null);

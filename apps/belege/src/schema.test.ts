@@ -8,19 +8,18 @@ describe("belege schema", () => {
     expect(schema.app).toBe("belege");
   });
 
-  it("is at version 1", () => {
+  it("is at version 2", () => {
     // When you add a migration, update this test and add a test for the migration.
-    expect(currentVersion(schema)).toBe(1);
+    expect(currentVersion(schema)).toBe(2);
   });
 
-  it("starts with the group Werbungskosten and its lump sum", () => {
+  it("starts with the group Werbungskosten and its categories", () => {
     const data = schema.validate.parse(schema.initial());
     expect(data.receipts).toEqual([]);
     expect(data.groups.map((group) => group.name)).toEqual(["Werbungskosten"]);
     expect(data.groups[0]?.categories.map((category) => category.name)).toEqual([
       ...WORK_CATEGORIES,
     ]);
-    expect(data.groups[0]?.allowances).toEqual([{ year: 2023, amountCents: 123_000 }]);
   });
 
   it("accepts the test data", () => {

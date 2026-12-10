@@ -61,7 +61,9 @@ test.describe("belege in Chrome and Edge", () => {
     await page.goto(releaseUrl("belege.html"));
     await page.getByRole("button", { name: "Ordner wählen …" }).click();
     await expect(page.getByRole("button", { name: `${FOLDER_NAME} / ${FILE}` })).toBeVisible();
-    await expect(page.getByText("Noch 1.230,00 € bis zum Pauschbetrag")).toBeVisible();
+    await expect(
+      page.getByText(`Noch keine Belege in Werbungskosten ${String(YEAR)}.`),
+    ).toBeVisible();
 
     await page.getByRole("button", { name: "Beleg hinzufügen" }).click();
     await page.getByLabel("Beleg-Datei").setInputFiles({
