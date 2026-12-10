@@ -48,7 +48,15 @@ function setup(options: GameOptions = {}, progress?: CampaignProgress) {
   });
   const createView = vi.fn<(container: HTMLElement, scene: SceneName) => View>(() => view);
   const onFrame = vi.fn<(frame: SoundFrame) => void>();
-  const created = createGame(container, options, createView, undefined, progress, onFrame);
+  // The random numbers start at the number of the game, as in a replay.
+  const created = createGame(
+    container,
+    { seed: 0, ...options },
+    createView,
+    undefined,
+    progress,
+    onFrame,
+  );
   game = created;
   /** The state of the sim that the game showed last. */
   const state = () => view.update.mock.lastCall![0];

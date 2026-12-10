@@ -376,6 +376,12 @@ export type GameOptions = {
   special?: SpecialWeapon;
   /** The kind of the stones of the "Kernspucker" (a prototype of the upgrades): plain, piercing or splitting. */
   core?: SeedCore;
+  /**
+   * The base of the random numbers: each game starts its random numbers at this number plus its number in the session.
+   * Without it, each session has its own random base: the same level plays different after a reload (the user saw the
+   * same drop at the same enemy after each reload, 2026-12-10). The tests give 0.
+   */
+  seed?: number;
   /** The barrel of the "Kernspucker" (a prototype of the upgrades): single, double or long. */
   barrel?: SeedBarrel;
   /** The drum of the "Kernspucker" (a prototype of the upgrades): plain, big or fast. */
@@ -521,6 +527,7 @@ export function createGame(
   if (options.hideUi === true) view.hideFigures();
   /** Each game has another seed. Thus the ants spit at other moments. */
   let games = 1;
+  const seedBase = options.seed ?? Math.floor(Math.random() * 1_000_000_000);
   let round: Round = startRound(options, saved);
   /** The wave of the round whose enemies the setup shows. */
   let shownWave = 0;
@@ -591,7 +598,7 @@ export function createGame(
             pollen: FACTORS.pollen[round.settings.pollen],
             drops: FACTORS.drops[round.settings.drops],
           };
-    const created = createState(games, first, { next, again, ...rules });
+    const created = createState(seedBase + games, first, { next, again, ...rules });
     const weapons = weaponsOfGame();
     created.player.primary = weapons.primary;
     created.player.weapon = startWeapon();
