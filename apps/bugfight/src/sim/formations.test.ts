@@ -274,28 +274,33 @@ describe("the ways in of a block", () => {
     expect(starts.find((start) => start.column === 9 && start.row === 0)!.delayTicks).toBe(0);
   });
 
-  test("the rise: each member waits under the bottom edge, its head shows first, then it rises to its place", () => {
+  test("the rise: a column waits under the bottom edge, its head shows first, then it rises as one train", () => {
     const block = blockOf("block", "rise");
     const starts = blockStarts(block, "ant");
     for (const start of starts) expect(start.start.y).toBeLessThan(-FIELD.height / 2);
-    const left = { ...member(0, 3, -1), stateTicks: 0 };
-    const place = placeOf(block, left, 0);
-    const pointAt = (part: number) => {
+    const pointAt = (row: number, part: number) => {
+      const one = { ...member(0, row, -1), stateTicks: 0 };
       const ticks = Math.round(part * block.entrySeconds * 1.5 * TICKS_PER_SECOND);
-      return entryOf(block, { ...left, stateTicks: ticks }, place).point;
+      return entryOf(block, { ...one, stateTicks: ticks }, placeOf(block, one, 0)).point;
     };
-    // The warning: for a while, only the head shows over the bottom edge.
-    const peek = pointAt(0.3);
+    // The warning: for a while, only the head of the column shows over the bottom edge.
+    const peek = pointAt(0, 0.3);
     expect(peek.y).toBeGreaterThan(-FIELD.height / 2 - ANT.radius);
     expect(peek.y).toBeLessThan(-FIELD.height / 2 + ANT.radius);
-    expect(pointAt(0.15).y).toBeLessThan(peek.y);
-    // Then it rises past the place of Seven, straight under its place.
-    expect(pointAt(0.8).y).toBeGreaterThan(-100);
-    expect(pointAt(0.8).x).toBeCloseTo(place.x, -1);
-    // Column by column from the side of its flight.
-    const delayOf = (column: number) =>
-      starts.find((start) => start.column === column && start.row === 0)!.delayTicks;
-    expect(delayOf(0)).toBeLessThan(delayOf(5));
+    expect(pointAt(0, 0.15).y).toBeLessThan(peek.y);
+    expect(pointAt(1, 0.3).y).toBeLessThan(-FIELD.height / 2 - ANT.radius);
+    // Then it rises past the place of Seven, straight under its place, each row the room behind the row over it.
+    const place = placeOf(block, member(0, 0), 0);
+    expect(pointAt(0, 0.8).y).toBeGreaterThan(-100);
+    expect(pointAt(0, 0.8).x).toBeCloseTo(place.x, -1);
+    for (const part of [0, 0.3, 0.6, 0.9]) {
+      expect(pointAt(0, part).y - pointAt(1, part).y).toBeGreaterThanOrEqual(roomOf("ant") - 0.001);
+    }
+    // Column by column from the side of its flight; the rows of a column start together.
+    const delayOf = (column: number, row: number) =>
+      starts.find((start) => start.column === column && start.row === row)!.delayTicks;
+    expect(delayOf(0, 0)).toBeLessThan(delayOf(5, 0));
+    expect(delayOf(0, 3)).toBe(delayOf(0, 0));
   });
 
   test("the sides: each half from its side edge, each row at its height, the inner member first", () => {

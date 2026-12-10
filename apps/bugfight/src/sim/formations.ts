@@ -495,7 +495,8 @@ const sidesStart = (side: Side, place: Point): Point => ({
  * - "rain": straight down from over its place, with a small swing.
  * - "loop": from its top corner, a full loop in the field at its side, down to the bottom edge, then up to its place.
  * - "swoop", "spiral", "zigzag": the long ways in (`PATH_POINTS`).
- * - "rise": from under the bottom edge: its head shows first, then it rises past Seven to its place (`RISE`).
+ * - "rise": from under the bottom edge: the head of each column shows first, then the column rises past Seven as one
+ *   train to its places (`RISE`).
  * - "sides": from its side edge, nearly level, on a soft curve to its place.
  */
 function entryPoint(block: AntGroup, member: InBlock, place: Point, part: number): Point {
@@ -565,17 +566,19 @@ function entryPoint(block: AntGroup, member: InBlock, place: Point, part: number
     case "zigzag":
       return pathEntryPoint(block.entry, side, place, part);
     case "rise": {
-      // It rises under its place: it moves to the sides with the block.
+      // The members of a column rise as one train under their places, each row the room of a row behind the row over
+      // it: the head of the train peeks, the rest waits under the edge. It moves to the sides with the block.
+      const behind = member.row * Math.max(block.spacingY, roomOf(member.kind));
       if (part < RISE.peekPart) {
         return {
           x: place.x,
-          y: RISE.below + (RISE.peek - RISE.below) * smooth(part / RISE.peekPart),
+          y: RISE.below + (RISE.peek - RISE.below) * smooth(part / RISE.peekPart) - behind,
         };
       }
       const up = (part - RISE.peekPart) / (1 - RISE.peekPart);
       return {
         x: place.x + 16 * Math.sin(up * Math.PI * 3) * (1 - up),
-        y: RISE.peek + (place.y - RISE.peek) * smooth(up),
+        y: RISE.peek + (place.y + behind - RISE.peek) * smooth(up) - behind,
       };
     }
     case "sides": {
@@ -620,37 +623,48 @@ export function entryOf(
   };
 }
 
-/** The length of the wavy line of the way "snake". */
-const SNAKE_LINE = samplePath(
-  Array.from({ length: 41 }, (_, step) => {
-    const part = step / 40;
-    return { x: -SNAKE_LENGTH * part, y: -150 * Math.sin(2 * Math.PI * 1.25 * part) };
-  }),
-);
-
 /**
- * The least time between the starts of two members of a kind on a way on which they fly one after the other on one
- * line: the time in which a member flies the room of its kind (`roomOf()`). 0 for the other ways.
+ * The part of each way on which all members of a side fly on one line, one after the other: "snake" until the first
+ * member leaves the line, "loop" until the end of the loop, the long ways until they leave their paths. 0 for the ways
+ * on which each member has its own line.
  */
-function chainGap(block: AntGroup, kind: BlockKind): number {
-  const seconds = block.entrySeconds * ENTRY[block.entry].time;
-  const speedOf = (length: number, part: number) => length / (seconds * part);
-  switch (block.entry) {
+function sharedPart(entry: BlockEntry): number {
+  switch (entry) {
     case "snake":
-      return roomOf(kind) / speedOf(pathLength(SNAKE_LINE), 1);
+      return 0.1;
+    case "loop":
+      return 0.65;
     case "swoop":
     case "spiral":
-    case "zigzag": {
-      const entry = block.entry;
-      return roomOf(kind) / speedOf(pathLength(SAMPLED[entry]), PATH_POINTS[entry].leave);
-    }
+    case "zigzag":
+      return PATH_POINTS[entry].leave;
     case "corners":
     case "rain":
-    case "loop":
     case "rise":
     case "sides":
       return 0;
   }
+}
+
+/**
+ * The least time between the starts of two members of a kind on the line of a way (`sharedPart()`): the time in which
+ * a member flies the room of its kind (`roomOf()`) where the line is slowest. 0 for the other ways.
+ */
+function chainGap(block: AntGroup, kind: BlockKind): number {
+  const shared = sharedPart(block.entry);
+  if (shared === 0) return 0;
+  const seconds = block.entrySeconds * ENTRY[block.entry].time;
+  const member: InBlock = { kind, column: 0, row: 0, side: -1, stateTicks: 0 };
+  const steps = 120;
+  let slowest = Infinity;
+  let before = entryPoint(block, member, { x: 0, y: 0 }, 0);
+  for (let step = 1; step <= steps; step++) {
+    const point = entryPoint(block, member, { x: 0, y: 0 }, (shared * step) / steps);
+    const speed = Math.hypot(point.x - before.x, point.y - before.y) / ((seconds * shared) / steps);
+    slowest = Math.min(slowest, speed);
+    before = point;
+  }
+  return roomOf(kind) / slowest;
 }
 
 /** A place in a block, with the start of its way in and its delay. */
@@ -673,11 +687,11 @@ export type BlockStart = {
  * - "rain": column by column from one side, in turns from the left and from the right.
  * - "swoop", "spiral": as "corners": each half of the block on its own path, as mirror pictures that cross.
  * - "zigzag": as "snake": each flight from one side.
- * - "rise": as "rain", from under the bottom edge.
+ * - "rise": as "rain", from under the bottom edge; the members of a column come together, one train.
  * - "sides": each half of the block from its own side edge, all rows at the same time, and in each row the inner
  *   member first.
- * - The ways on which the members fly one after the other on one line ("snake" and the long ways) keep the room of
- *   the kind between two members (`roomOf()`).
+ * - The ways on which the members fly one after the other on one line ("snake", "loop" and the long ways) keep the
+ *   room of the kind between two members (`chainGap()`).
  * - A block whose motion brings it into the field (`ownsEntry()`, the flyby) has no way in: all members start at once
  *   at their places, out of the field.
  */
@@ -743,12 +757,13 @@ export function blockStarts(block: AntGroup, kind: BlockKind): BlockStart[] {
         );
       case "rain":
       case "rise": {
-        // Column by column from the side of its flight.
+        // Column by column from the side of its flight. The members of a column rise together as one train.
         const xs = members
           .filter((other) => other.flight === member.flight)
           .map((other) => other.place.x);
         const near = side < 0 ? Math.min(...xs) : Math.max(...xs);
-        return (2 * Math.abs(member.place.x - near)) / block.spacingX + member.inFlight * 0.6;
+        const rows = block.entry === "rain" ? member.inFlight * 0.6 : 0;
+        return (2 * Math.abs(member.place.x - near)) / block.spacingX + rows;
       }
       case "sides":
         // Each row at its own height, the inner member first.
