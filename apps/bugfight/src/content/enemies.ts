@@ -2224,10 +2224,18 @@ export const SEED_CRACKER = {
   entrySeconds: 2.4,
   roarSeconds: 1.8,
   rageSeconds: 1.8,
-  /** Its jaws, with the grain, are this far over its middle. The cry and the shards come out of them. */
-  mouthY: 0,
+  /**
+   * Its jaws, with the grain, are this far over its middle (a negative number: under it). The cry, the shards and the
+   * big seeds come out of them.
+   */
+  mouthY: -13,
   /** It stays this far from the side edges. */
   edge: 240,
+  /**
+   * On its line it bobs up and down by `bob` units, `bobPerSecond` times a second. Under its line (after a cry in its
+   * leap), it climbs back at `climb` units per second, and its next attack waits until it is within `near` of its line.
+   */
+  hover: { bob: 6, bobPerSecond: 0.38, climb: 340, near: 20 },
   /** The part of the damage that it takes on its weak spot, and else (its head is armor). */
   openDamage: 1.5,
   closedDamage: 0.6,
@@ -2266,7 +2274,10 @@ export const SEED_CRACKER = {
       rainSpeed: 270,
     },
   } satisfies Record<1 | 2 | 3, SeedCrackerPhase>,
-  /** Its crack: it squeezes for `squeezeSeconds`, then the shards fly across `arc` (radians). Two fans are `gap` apart. */
+  /**
+   * Its crack: it squeezes for `squeezeSeconds`, then the shards fly across `arc` (radians). A second fan comes
+   * `fanGapSeconds` after the first.
+   */
   crack: {
     squeezeSeconds: 0.9,
     shardSpeed: 300,
@@ -2279,8 +2290,8 @@ export const SEED_CRACKER = {
   toss: { windSeconds: 0.6, spread: 0.45, afterSeconds: 0.5 },
   /**
    * Its rain: it slams its head against the roof for `slamSeconds`. Then a row of grains falls from the top edge: one
-   * grain each `spacing` across the field, but none in a gap of `gap` units near Seven. A second row comes `rowGap`
-   * later, with its own gap.
+   * grain each `spacing` across the field, but none in a gap of `gap` units near Seven. A second row comes
+   * `rowGapSeconds` later, with its own gap.
    */
   rain: {
     slamSeconds: 0.8,

@@ -174,7 +174,6 @@ import {
 import { addHoneypots, firstHoneyAttack, honeyFlies, honeypotDied, moveHoneypot } from "./honey.ts";
 import {
   addSeedCracker,
-  botIgnoresSeedCracker,
   hurtSeedCracker,
   isSeedCrackerHarmless,
   isSeedCrackerUntouchable,
@@ -729,7 +728,8 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     },
     onDeath: seedCrackerDied,
     lootless: true,
-    botIgnores: botIgnoresSeedCracker,
+    // The bot does not aim at it while nothing hurts it, and in the air of its leap.
+    botIgnores: isSeedCrackerHarmless,
     botWeapon: () => "own",
   },
   // A big seed of the seed cracker (see `bigseeds.ts`): it bounces through the field. Its kind removes the seeds that

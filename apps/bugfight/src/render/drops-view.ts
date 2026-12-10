@@ -52,8 +52,8 @@ const TIP = teardropTip(1, 2.2);
 const RAIN_LOOK_SIZE = 1.25;
 
 /**
- * One picture of a drop: the glowing ball of a shot, the teardrop of a raindrop and the teardrop of honey. A drop shows
- * one of them.
+ * One picture of a drop: the glowing ball of a shot, the teardrop of a raindrop, the teardrop of honey and the grain of
+ * the seed cracker. A drop shows one of them.
  */
 type DropPicture = { group: Group; shot: Group; rain: Group; honey: Group; grain: Group };
 

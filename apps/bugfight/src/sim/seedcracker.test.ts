@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { BIG_SEED, SEED_CRACKER as BOSS } from "../content/enemies.ts";
 import { BOSS_WAVES } from "../content/waves.ts";
-import { bigSeedDied, newBigSeed } from "./bigseeds.ts";
+import { bigSeedDied, newBigSeed, tossAngles } from "./bigseeds.ts";
 import { entryStart } from "./boss.ts";
 import { cryLengthOf } from "./boss-bar.ts";
 import { simOf } from "./enemy-kinds.ts";
@@ -111,11 +111,17 @@ describe("the seed cracker", () => {
     expect(seed.y).toBeLessThan(-FIELD.height / 2);
   });
 
-  test("a big seed always flies down, also when Seven is over its place, and drops pollen when it cracks", () => {
-    const up = newBigSeed(1, { x: 0, y: 0 }, Math.PI / 2 + 0.2);
-    expect(up.speedY).toBeLessThan(0);
-    expect(up.speedX).toBeLessThan(0);
-    const right = newBigSeed(2, { x: 0, y: 0 }, 0);
+  test("big seeds always fly down on their own paths, also when Seven is over the jaws, and drop pollen when they crack", () => {
+    const [up] = tossAngles(Math.PI / 2 + 0.2, 1, 0.45);
+    const left = newBigSeed(1, { x: 0, y: 0 }, up ?? 0);
+    expect(left.speedY).toBeLessThan(0);
+    expect(left.speedX).toBeLessThan(0);
+    // Two seeds level with the jaws: both fly down, and not on one path.
+    const pair = tossAngles(0, 2, 0.45);
+    expect(pair).toHaveLength(2);
+    for (const angle of pair) expect(angle).toBeLessThanOrEqual(-BIG_SEED.down + 1e-9);
+    expect(Math.abs((pair[1] ?? 0) - (pair[0] ?? 0))).toBeCloseTo(0.45);
+    const right = newBigSeed(2, { x: 0, y: 0 }, pair[1] ?? 0);
     expect(right.speedY).toBeLessThan(0);
     expect(right.speedX).toBeGreaterThan(0);
     const { state } = fight();
@@ -189,10 +195,13 @@ describe("the seed cracker", () => {
     // A new phase in the air: it rages there, then flies up to its line.
     hurtTo(state, boss, 0.3);
     expect(boss.state).toBe("raging");
-    expect(boss.lift).toBe(0);
-    runUntil(state, () => boss.state === "hovering");
-    runUntil(state, () => Math.abs(boss.y - TOP) < 10 || boss.state !== "hovering");
-    expect(boss.y).toBeGreaterThan(0);
+    // It does not jump to its size: it sinks back.
+    expect(boss.lift).toBeGreaterThan(0.4);
+    runUntil(state, () => boss.lift === 0, 1);
+    // It climbs back to its line before its next attack: no attack comes from low in the field.
+    runUntil(state, () => boss.state !== "raging");
+    runUntil(state, () => boss.state !== "hovering", 5);
+    expect(Math.abs(boss.y - TOP)).toBeLessThanOrEqual(BOSS.hover.near + BOSS.hover.bob);
   });
 
   test("in phase 3, its crack is two fans and its rain two rows", () => {

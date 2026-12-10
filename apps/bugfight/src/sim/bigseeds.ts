@@ -6,19 +6,32 @@ import { dropPollen } from "./loot.ts";
 import type { BigSeed, GameState } from "./state.ts";
 
 // The big seeds of the seed cracker (`seedcracker.ts`): it tosses them at Seven. A seed flies in a straight line, always
-// down, bounces off the sides of the field and leaves the field at the bottom. It spins. See `BIG_SEED`.
+// down, bounces off the sides of the field and leaves the field at the bottom. It spins. See `BIG_SEED`. A seed moves
+// only in a wave with the group `bigSeeds` (as each enemy): the wave of the boss fight has it (`BOSS_WAVES`).
 
 /** A wave of the seed cracker has no big seeds at its start: they come when it tosses them. */
 export function addBigSeeds(): void {
   // Nothing to add.
 }
 
-/** A new big seed at a place, in a direction (radians), but always at least `BIG_SEED.down` down. */
+/** The steepest and the flattest directions of a big seed (radians): always at least `BIG_SEED.down` down. */
+const LOWEST = -Math.PI + BIG_SEED.down;
+const HIGHEST = -BIG_SEED.down;
+
+/**
+ * The directions (radians) of `count` big seeds of one toss at `aim`, `spread` apart: always down. The whole fan moves
+ * into the directions that go down, so that two seeds never fly on one path.
+ */
+export function tossAngles(aim: number, count: number, spread: number): number[] {
+  const half = (spread * (count - 1)) / 2;
+  // Over the jaws and to the left, the clamp would give the right side: the seeds fly down at the left side.
+  const down = aim > Math.PI / 2 ? LOWEST : aim;
+  const middle = Math.min(Math.max(down, LOWEST + half), HIGHEST - half);
+  return Array.from({ length: count }, (_, index) => middle - half + index * spread);
+}
+
+/** A new big seed at a place, in a direction (radians). */
 export function newBigSeed(id: number, at: Point, angle: number): BigSeed {
-  const lowest = -Math.PI + BIG_SEED.down;
-  const highest = -BIG_SEED.down;
-  // Over its place and to the left, the clamp would give the right side: it flies down at the left side.
-  const aim = angle > Math.PI / 2 ? lowest : Math.min(Math.max(angle, lowest), highest);
   return {
     kind: "bigseed",
     id,
@@ -31,8 +44,8 @@ export function newBigSeed(id: number, at: Point, angle: number): BigSeed {
     stateTicks: 0,
     delayTicks: 0,
     gasTicks: 0,
-    speedX: Math.cos(aim) * BIG_SEED.speed,
-    speedY: Math.sin(aim) * BIG_SEED.speed,
+    speedX: Math.cos(angle) * BIG_SEED.speed,
+    speedY: Math.sin(angle) * BIG_SEED.speed,
     spin: 0,
   };
 }

@@ -1601,7 +1601,7 @@ const GERMAN: Texts = {
     bigcaterpillar: "Große Raupe",
     antqueen: "Ameisenkönigin",
     seedcracker: "Körnerknacker",
-    bigseed: "Großes Korn",
+    bigseed: "Großer Samen",
     soldier: "Soldatin",
     bearer: "Trägerameise",
   },

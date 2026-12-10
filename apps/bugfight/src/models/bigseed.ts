@@ -77,7 +77,7 @@ function pose(input: FigureInput): FigurePose {
 
 export const bigSeed: Figure = {
   name: "bigseed",
-  label: "Großes Korn",
+  label: "Großer Samen",
   spec: { root },
   motions: [
     { name: "fly", label: "Flug", seconds: null },

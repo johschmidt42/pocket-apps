@@ -430,7 +430,7 @@ test("the bot wins the honey chamber with the Kernspucker, and a player that doe
 }, 60000);
 
 // The seed cracker, the mini boss of chapter 1: with the "Kernspucker" and the fire power 2 to 3 (a player at its place
-// in the chapter), the bot won 4 of 4 games in 54 to 62 seconds and kept 2 or 3 spots. With the fire power 1, it lost.
+// in the chapter), the bot won 4 of 4 games in 54 to 62 seconds and kept 1 or 2 spots. With the fire power 1, it lost 2 of 2.
 // A player who does nothing died after about 26 seconds.
 test.each([1, 2])(
   "the bot beats the seed cracker with the Kernspucker and the fire power 2 (game %i)",

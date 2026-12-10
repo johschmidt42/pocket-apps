@@ -4,7 +4,7 @@ import {
   type SeedCrackerGroup,
   type SeedCrackerPhase,
 } from "../content/enemies.ts";
-import { newBigSeed } from "./bigseeds.ts";
+import { newBigSeed, tossAngles } from "./bigseeds.ts";
 import {
   enter,
   entryStart,
@@ -131,11 +131,6 @@ export function leapLine(boss: SeedCracker): Heading | null {
   return { x: boss.x, y: boss.y, aimX: dx / length, aimY: dy / length };
 }
 
-/** The bot does not aim at it while nothing hurts it, and while it is in the air of its leap. */
-export function botIgnoresSeedCracker(boss: SeedCracker): boolean {
-  return isSeedCrackerHarmless(boss);
-}
-
 /** A number between `low` and `high`. */
 function within(value: number, low: number, high: number): number {
   return Math.min(Math.max(value, low), high);
@@ -151,15 +146,23 @@ function startHover(boss: SeedCracker): void {
 }
 
 /**
- * It hovers on its line: it follows Seven to the side at the speed of its phase, and it goes up to its line when it is
- * under it (after a cry in its leap). It bobs a little.
+ * It hovers on its line: it follows Seven to the side at the speed of its phase, and it climbs back to its line when it
+ * is under it (after a cry in its leap). It bobs a little. Returns true when it is on its line: only then its next
+ * attack comes nearer.
  */
-function hover(state: GameState, boss: SeedCracker, group: SeedCrackerGroup): void {
+function hover(state: GameState, boss: SeedCracker, group: SeedCrackerGroup): boolean {
+  const { bob, bobPerSecond, climb, near } = BOSS.hover;
   const step = phaseOf(boss).follow * TICK_SECONDS;
   boss.x = within(boss.x + within(state.player.x - boss.x, -step, step), -SIDE, SIDE);
-  const line = group.top + Math.sin(state.tick * TICK_SECONDS * 2.4) * 6;
-  const up = BOSS.radius * 4 * TICK_SECONDS;
+  const line = group.top + Math.sin(state.tick * TICK_SECONDS * 2 * Math.PI * bobPerSecond) * bob;
+  const up = climb * TICK_SECONDS;
   boss.y += within(line - boss.y, -up, up);
+  return Math.abs(boss.y - group.top) <= near;
+}
+
+/** The part of a fan for the item `index` of `count`: from -0.5 (one side) to 0.5 (the other side), 0 alone. */
+function spreadPart(index: number, count: number): number {
+  return count > 1 ? index / (count - 1) - 0.5 : 0;
 }
 
 /** Its jaws, with the seed: the shards and the big seeds come out of them. */
@@ -186,9 +189,8 @@ function crack(state: GameState, boss: SeedCracker, events: SimEvent[]): void {
   const at = jaws(boss);
   const middle = Math.atan2(state.player.y - at.y, state.player.x - at.x);
   for (let shard = 0; shard < shards; shard++) {
-    const part = shards > 1 ? shard / (shards - 1) - 0.5 : 0;
     const { shardSpeed, shardRadius, arc } = BOSS.crack;
-    addDrop(state, at, middle + part * arc, shardSpeed, shardRadius);
+    addDrop(state, at, middle + spreadPart(shard, shards) * arc, shardSpeed, shardRadius);
   }
   boss.fired += 1;
   events.push({ type: "seed-crack", x: at.x, y: at.y });
@@ -199,9 +201,8 @@ function toss(state: GameState, boss: SeedCracker, events: SimEvent[]): void {
   const { seeds } = phaseOf(boss);
   const at = jaws(boss);
   const aim = Math.atan2(state.player.y - at.y, state.player.x - at.x);
-  for (let seed = 0; seed < seeds; seed++) {
-    const part = seeds > 1 ? seed / (seeds - 1) - 0.5 : 0;
-    state.enemies.push(newBigSeed(state.nextId, at, aim + part * BOSS.toss.spread));
+  for (const angle of tossAngles(aim, seeds, BOSS.toss.spread)) {
+    state.enemies.push(newBigSeed(state.nextId, at, angle));
     state.nextId += 1;
   }
   events.push({ type: "seed-toss", x: at.x, y: at.y });
@@ -249,6 +250,9 @@ function aimLeap(state: GameState, boss: SeedCracker): void {
   boss.toY = Math.max(state.player.y, BOSS.leap.lowest);
 }
 
+/** After a cry in the air of its leap, its size sinks back in this time. */
+const LIFT_FADE_SECONDS = 0.3;
+
 /** Its next attack in the order of its phase. */
 function attack(state: GameState, boss: SeedCracker): void {
   const { attacks } = phaseOf(boss);
@@ -277,12 +281,21 @@ function smooth(part: number): number {
   return part * part * (3 - 2 * part);
 }
 
-/** Its jump to the mark: an arc toward the camera, slow at its top. At the end it lands. */
-function leap(state: GameState, boss: SeedCracker, events: SimEvent[]): void {
-  const part = Math.min(boss.stateTicks / ticksOf(BOSS.leap.flightSeconds), 1);
+/**
+ * It moves on its way from its start (`fromX`, `fromY`) to its end (`toX`, `toY`): the part of the time `seconds` that
+ * is over, slow at the start and at the end. Returns the part, from 0 to 1.
+ */
+function moveOnWay(boss: SeedCracker, seconds: number): number {
+  const part = Math.min(boss.stateTicks / ticksOf(seconds), 1);
   const way = smooth(part);
   boss.x = boss.fromX + (boss.toX - boss.fromX) * way;
   boss.y = boss.fromY + (boss.toY - boss.fromY) * way;
+  return part;
+}
+
+/** Its jump to the mark: an arc toward the camera, slow at its top. At the end it lands. */
+function leap(state: GameState, boss: SeedCracker, events: SimEvent[]): void {
+  const part = moveOnWay(boss, BOSS.leap.flightSeconds);
   boss.lift = Math.sin(Math.PI * part);
   if (part < 1) return;
   boss.lift = 0;
@@ -299,13 +312,9 @@ function startReturn(boss: SeedCracker, group: SeedCrackerGroup): void {
   setState(boss, "returning");
 }
 
-/** Its way back up to its line. */
+/** Its way back up to its line. Returns true at its end. */
 function goBack(boss: SeedCracker): boolean {
-  const part = Math.min(boss.stateTicks / ticksOf(BOSS.leap.backSeconds), 1);
-  const way = smooth(part);
-  boss.x = boss.fromX + (boss.toX - boss.fromX) * way;
-  boss.y = boss.fromY + (boss.toY - boss.fromY) * way;
-  return part >= 1;
+  return moveOnWay(boss, BOSS.leap.backSeconds) >= 1;
 }
 
 /** True when the time of the state is over: `seconds` after its start. */
@@ -321,6 +330,9 @@ export function moveSeedCracker(
   events: SimEvent[],
 ): void {
   followHit(boss);
+  // A cry in the air of its leap: it sinks back to its size, it does not jump to it.
+  if (boss.state !== "leaping")
+    boss.lift = Math.max(boss.lift - TICK_SECONDS / LIFT_FADE_SECONDS, 0);
   const { fans, rows } = phaseOf(boss);
   switch (boss.state) {
     case "waiting":
@@ -334,7 +346,8 @@ export function moveSeedCracker(
       if (after(boss, BOSS.rageSeconds)) startHover(boss);
       return;
     case "hovering":
-      hover(state, boss, group);
+      // Under its line (after a cry in its leap), it climbs back first: no attack comes from low in the field.
+      if (!hover(state, boss, group)) return;
       boss.attackTicks -= 1;
       if (boss.attackTicks <= 0) attack(state, boss);
       return;
@@ -345,7 +358,7 @@ export function moveSeedCracker(
       return;
     case "cracked": {
       const { fanGapSeconds, afterSeconds } = BOSS.crack;
-      if (boss.fired < fans && after(boss, fanGapSeconds)) crack(state, boss, events);
+      if (boss.fired < fans && after(boss, boss.fired * fanGapSeconds)) crack(state, boss, events);
       if (after(boss, afterSeconds + (fans - 1) * fanGapSeconds)) startHover(boss);
       return;
     }
@@ -365,7 +378,7 @@ export function moveSeedCracker(
       return;
     case "shaking": {
       const { rowGapSeconds, afterSeconds } = BOSS.rain;
-      if (boss.fired < rows && after(boss, rowGapSeconds)) rainRow(state, boss);
+      if (boss.fired < rows && after(boss, boss.fired * rowGapSeconds)) rainRow(state, boss);
       if (after(boss, afterSeconds + (rows - 1) * rowGapSeconds)) startHover(boss);
       return;
     }
@@ -391,7 +404,6 @@ export function hurtSeedCracker(boss: SeedCracker, before: number, events: SimEv
   flinch(boss, before, isSeedCrackerOpen(boss));
   if (!nextPhase(boss, events)) return;
   boss.attacks = 0;
-  boss.lift = 0;
 }
 
 /** Its death: a shower of pollen. */
