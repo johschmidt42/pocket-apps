@@ -85,7 +85,7 @@ export function buildInstructions(group: Group): string {
     `The person collects costs of the group "${group.name}" for the tax return.`,
     "",
     "Give:",
-    "- vendor: the shop or the company that sent the invoice.",
+    '- vendor: the short, well-known name of the shop or the company that sent the invoice, without the legal form, for example "Edeka", "Thalia" or "Amazon".',
     "- date: the day of the invoice as YYYY-MM-DD.",
     "- total: the total amount of the whole invoice in euros, with VAT.",
     "- items: one entry for each line of the invoice. text: a short German name of the article. amount: the gross amount of the line in euros (with VAT, after the discount of the line). Give shipping as its own line. Give a discount on the whole invoice as its own line with a negative amount.",

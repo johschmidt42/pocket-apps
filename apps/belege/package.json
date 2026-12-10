@@ -1,6 +1,6 @@
 {
   "name": "belege",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": true,
   "type": "module",
   "description": "Belege für die Steuer: hochladen, von der KI lesen lassen und im Jahr zusammenzählen.",
