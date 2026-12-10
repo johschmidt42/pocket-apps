@@ -30,12 +30,14 @@ export const LEVEL_IDS = [
   "nest-entrance",
   "tunnels",
   "nuptial-flight",
+  "bullet-ant",
   "nest-workshop",
   "storerooms",
-  "seed-cracker",
-  "fungus-garden",
-  "crumbling-roof",
   "honey-chamber",
+  "fungus-garden",
+  "seed-cracker",
+  "cracker-workshop",
+  "crumbling-roof",
   "brood-chambers",
   "queen-workshop",
   "queen",
@@ -89,10 +91,10 @@ export type ShopPlace = { x: number; y: number; stand?: ShopStand; trick?: Stunt
 
 /**
  * What the mechanic says in a workshop (the user's wish, 2026-12-09: the sister in the nest has her own words):
- * "promise" (the mechanic in the garden), "disguise" (her sister in the tunnels, about her false antennas), "ahead"
- * (her sister just before the queen: she ran ahead).
+ * "promise" (the mechanic in the garden), "disguise" (her sister in the tunnels, about her false antennas), "grains"
+ * (her sister after the seed cracker), "ahead" (her sister just before the queen: she ran ahead).
  */
-export const WORKSHOP_GREETINGS = ["promise", "disguise", "ahead"] as const;
+export const WORKSHOP_GREETINGS = ["promise", "disguise", "grains", "ahead"] as const;
 export type WorkshopGreeting = (typeof WORKSHOP_GREETINGS)[number];
 
 /** The ids of the parts of the campaign. */
@@ -264,9 +266,9 @@ export const CAMPAIGN: CampaignPart[] = [
     // Chapter 1: the ant nest, with the queen of the ants at its end. Nearly all enemies are ants: each level brings
     // kinds of ants that the player has not met yet, and the levels get longer and harder. The plan of the user
     // (2026-12-07): five levels with waves, two hazard levels and two workshops, the second one just before the queen.
-    // Today: six levels with waves (in one of them, the roof crumbles), two hazard levels, two workshops and a mini boss
-    // in the middle. The user found the cave-in no fun: the nuptial flight took its place, and the honey chamber came
-    // (2026-12-10). See "Chapter 1" in CAMPAIGN.md.
+    // Today: six levels with waves (in one of them, the roof crumbles), two hazard levels, two mini bosses with at least
+    // 3 levels between them, a workshop after each mini boss and one before the queen (the user, 2026-12-10). The user found the cave-in no fun: the
+    // nuptial flight took its place, and the honey chamber came (2026-12-10). See "Chapter 1" in CAMPAIGN.md.
     id: "chapter1",
     scene: "antnest",
     levels: [
@@ -301,8 +303,12 @@ export const CAMPAIGN: CampaignPart[] = [
       // The hazard level: the nuptial flight. Swarms of winged ants fly through the tunnels, and Seven shoots them. (The
       // cave-in was here first: the user found it no fun. The nuptial flight replaced it, 2026-12-10.)
       { id: "nuptial-flight", kind: "hazard", hazard: "nuptial", form: "tunnels" },
-      // The first workshop of the chapter: on a high mound of earth in the tunnels. A sister of the mechanic runs it,
-      // an ant-mimic jumping spider. Seven flies two loops on his way.
+      // The first mini boss of the chapter (the user's wish, 2026-12-10: the bullet ant comes first, and at least 3
+      // levels lie between two mini bosses): the bullet ant lurks in her burrow in the floor of the tunnels.
+      { id: "bullet-ant", kind: "boss", boss: "bulletant", form: "tunnels" },
+      // The first workshop of the chapter, just after the bullet ant (the user, 2026-12-10: a workshop comes after each
+      // mini boss): on a high mound of earth in the tunnels. A sister of the mechanic runs it, an ant-mimic jumping
+      // spider. Seven flies two loops on his way. (Later, a workshop with a fork comes at the start of each chapter.)
       {
         id: "nest-workshop",
         kind: "workshop",
@@ -327,9 +333,10 @@ export const CAMPAIGN: CampaignPart[] = [
         amount: 0.9,
         onlyPrimary: false,
       },
-      // The mini boss of the chapter, in its middle (the user's wish, 2026-12-10: each chapter has a mini boss at about
-      // its middle): the seed cracker guards the storerooms.
-      { id: "seed-cracker", kind: "boss", boss: "seedcracker", form: "storerooms" },
+      // The second hazard level (the user's wish, 2026-12-10, after the big ships of Chicken Invaders 3): in the
+      // storerooms, where the nest keeps its honey, honeypot ants fly slowly through the field on long paths and lay
+      // drops of honey. Seven dodges the drops and shoots the ants for pollen.
+      { id: "honey-chamber", kind: "hazard", hazard: "honey", form: "storerooms" },
       // The fungus garden of the leafcutter ants: the kamikaze ants alone, mixed waves, and the trap-jaw ants alone.
       {
         id: "fungus-garden",
@@ -344,6 +351,19 @@ export const CAMPAIGN: CampaignPart[] = [
         entries: ["zigzag", "spiral", "swoop", "spiral"],
         amount: 1,
         onlyPrimary: false,
+      },
+      // The second mini boss of the chapter (the user's wish, 2026-12-10: each chapter has a mini boss; this chapter
+      // of the ants has two): the seed cracker guards the storerooms.
+      { id: "seed-cracker", kind: "boss", boss: "seedcracker", form: "storerooms" },
+      // The second workshop, just after the seed cracker: on a mound in the storerooms. Seven flies a somersault.
+      {
+        id: "cracker-workshop",
+        kind: "workshop",
+        shop: { x: 480, y: 110, stand: "mound", trick: "flip" },
+        offers: ["strength", "magazine"],
+        upTo: 3,
+        form: "storerooms",
+        greeting: "grains",
       },
       // The roof crumbles (the user's wish, 2026-12-08: a level with waves and clods at the same time, a mix of both):
       // in each wave, big clods and crumbs fall while the ants fight.
@@ -362,10 +382,6 @@ export const CAMPAIGN: CampaignPart[] = [
         onlyPrimary: false,
         roof: true,
       },
-      // The second hazard level (the user's wish, 2026-12-10, after the big ships of Chicken Invaders 3): in the
-      // storerooms, where the nest keeps its honey, honeypot ants fly slowly through the field on long paths and lay
-      // drops of honey. Seven dodges the drops and shoots the ants for pollen.
-      { id: "honey-chamber", kind: "hazard", hazard: "honey", form: "storerooms" },
       // Near the queen: her brood chambers, the longest level.
       {
         id: "brood-chambers",

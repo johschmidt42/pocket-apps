@@ -46,23 +46,37 @@ describe("the campaign", () => {
     });
   });
 
-  it("goes on with chapter 1 in the ant nest: six levels with waves of ants, two hazard levels, two workshops, a mini boss in the middle, then the queen of the ants", () => {
+  it("goes on with chapter 1 in the ant nest: waves, two hazard levels, two mini bosses with a workshop after each, then the queen", () => {
     const chapter = CAMPAIGN[1];
     expect(chapter?.scene).toBe("antnest");
     expect(chapter?.levels.map((level) => level.kind)).toEqual([
       "waves",
       "waves",
       "hazard",
+      "boss",
       "workshop",
       "waves",
-      "boss",
-      "waves",
-      "waves",
       "hazard",
+      "waves",
+      "boss",
+      "workshop",
+      "waves",
       "waves",
       "workshop",
       "boss",
     ]);
+    // The two mini bosses: the bullet ant first, at least 3 levels before the seed cracker (the user, 2026-12-10).
+    const ids = chapter?.levels.map((level) => level.id) ?? [];
+    expect(levelOf("bullet-ant")).toMatchObject({ boss: "bulletant", form: "tunnels" });
+    expect(ids.indexOf("seed-cracker") - ids.indexOf("bullet-ant")).toBeGreaterThan(3);
+    // A workshop comes after each mini boss.
+    expect(ids[ids.indexOf("bullet-ant") + 1]).toBe("nest-workshop");
+    expect(ids[ids.indexOf("seed-cracker") + 1]).toBe("cracker-workshop");
+    expect(levelOf("cracker-workshop")).toMatchObject({
+      greeting: "grains",
+      upTo: 3,
+      form: "storerooms",
+    });
     // The workshops of the nest: high mounds, the second one in the brood chambers with a pupa case. Each has its own
     // trick and its own greeting, and each sells one step more. The second one comes just before the queen.
     expect(levelOf("nest-workshop")).toMatchObject({

@@ -196,7 +196,12 @@ export type BulletAntPhase = {
  */
 export const BULLET_ANT = {
   radius: 62,
-  hitPoints: 1400,
+  /**
+   * The first mini boss of chapter 1 (61.0): with 1150 hit points, the bot with the fire power 2 wins in about 67 s and
+   * keeps about 4 spots (the seed cracker: 68 s, 1.5 spots), with the fire power 1 in about 77 s. With 1400, the fight
+   * took 75 s and 94 s. The bot dodges each sprint: for a human, the sprints are more danger.
+   */
+  hitPoints: 1150,
   entrySeconds: ARRIVAL.seconds,
   /**
    * She lurks in her burrow, a dark hole in the floor of the tunnel near the top edge: only her feelers and her evil
