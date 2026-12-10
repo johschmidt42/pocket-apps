@@ -1,5 +1,7 @@
 // Images for a request to the AI, for example a photo of a whiteboard.
 
+import { fileToBase64 } from "./base64.ts";
+
 /** The image formats that both providers accept. */
 export const AI_IMAGE_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp"] as const;
 export type AiImageType = (typeof AI_IMAGE_TYPES)[number];
@@ -28,23 +30,11 @@ const JPEG_QUALITY = 0.85;
  */
 export type ShrinkImage = (file: Blob) => Promise<Blob | null>;
 
-/** The number of bytes for each call of `String.fromCharCode()`. */
-const CHUNK_BYTES = 0x8000;
-
 export type ImageCheck =
   { kind: "ok"; image: AiImage } | { kind: "wrong-type" } | { kind: "too-large" };
 
 function isImageType(type: string): type is AiImageType {
   return AI_IMAGE_TYPES.some((item) => item === type);
-}
-
-function toBase64(bytes: Uint8Array): string {
-  let text = "";
-  // In parts: a very long argument list for String.fromCharCode() can fail.
-  for (let start = 0; start < bytes.length; start += CHUNK_BYTES) {
-    text += String.fromCharCode(...bytes.subarray(start, start + CHUNK_BYTES));
-  }
-  return btoa(text);
 }
 
 /**
@@ -88,8 +78,7 @@ export async function imageForAi(
   const image = (await shrink(file)) ?? file;
   if (!isImageType(image.type)) return { kind: "wrong-type" };
   if (image.size > MAX_IMAGE_BYTES) return { kind: "too-large" };
-  const bytes = new Uint8Array(await image.arrayBuffer());
-  return { kind: "ok", image: { mediaType: image.type, base64: toBase64(bytes) } };
+  return { kind: "ok", image: { mediaType: image.type, base64: await fileToBase64(image) } };
 }
 
 /** The problem with an image as a German sentence. */

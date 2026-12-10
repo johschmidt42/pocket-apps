@@ -3,6 +3,16 @@
 Short records of why we chose a tool or a pattern. Newest first.
 Read the related entry before you change a decision. Add an entry for each new decision.
 
+## 2026-12-10: The AI reads PDF files (core)
+
+- **Context:** A new app will read invoices with the AI. Many invoices are PDF files, for example from an online shop. Before, `core/ai` sent only images.
+- **Decision:** A message of the user can have `pdfs` next to `images`. `pdfForAi(file)` reads a PDF file as base64. Claude gets a `document` block (`source.type: "base64"`, `media_type: "application/pdf"`), OpenAI an `input_file` with `file_data` as a data URL. Both providers read the text and an image of each page. Thus a scan without text also works, and we need no PDF library in the browser (pdf.js) and no OCR.
+- **Decision:** The limit is 10 MiB for each file. Claude accepts up to 32 MB in one request, and base64 makes the file 4/3 as large. The limit leaves space for photos in the same request. The app does not count the pages: the provider refuses a file with too many pages, and the app shows the message of the error.
+- **Decision:** The name of the file stays on the device: it can hold private data, and the AI does not need it. OpenAI needs a file name, so the request gives `document-1.pdf`, `document-2.pdf` and so on. Claude gets no title.
+- **Decision:** The PDF files come first in the message, then the images, then the text. The Claude docs recommend this order.
+- **Rejected:** pdf.js in the browser, to make an image of each page and send the images. The app file gets much larger, and the AI loses the text layer of the PDF.
+- **Rejected:** The Files API of the providers (upload once, then send the ID). It needs one more request and keeps the file at the provider. An invoice goes to the AI only once.
+
 ## 2026-12-10: Upload a document to OneDrive (core, selbstaendig)
 
 - **Context:** In `selbstaendig`, the user can pick a file that is in OneDrive. The user also wants to put a file of the device into OneDrive from the app, for example a scan or a photo of a letter, and get its link at once.
