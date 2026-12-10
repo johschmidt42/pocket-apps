@@ -910,6 +910,32 @@ describe("the campaign", () => {
     game.start();
     await untilTick(state, 1);
     expect(state().player.weapon).toBe("seeds");
+    expect(state().player.hasGas).toBe(false);
+  });
+
+  it("has no gas, also in the levels with the special weapon: the key 2 does not take it, the free play keeps it", async () => {
+    const { game, state, user } = setup(
+      { weapon: "spray" },
+      { cleared: ["first-wings"], pollen: 0, upgrades: NO_UPGRADES, spots: 7 },
+    );
+    game.openCampaign();
+    expect(game.info().level?.id).toBe("toolbox");
+    game.start();
+    await untilTick(state, 1);
+    expect(state().player).toMatchObject({ weapon: "seeds", hasGas: false, onlyPrimary: false });
+    await user.keyboard("2");
+    const tick = state().tick;
+    await untilTick(state, tick + 3);
+    expect(game.info().hud.weapon).toBe("seeds");
+    // The free play has the gas: the option starts the game with it.
+    await user.keyboard("{Escape}");
+    game.toMap();
+    game.back();
+    game.openSetup();
+    game.start();
+    await vi.waitFor(() => {
+      expect(state().player).toMatchObject({ weapon: "spray", hasGas: true });
+    });
   });
 
   it("opens the workshop at the shop of the mechanic: an upgrade costs pollen and lasts in the next levels", async () => {

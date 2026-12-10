@@ -116,6 +116,11 @@ export type Player = {
    * the primary weapon alone.
    */
   onlyPrimary: boolean;
+  /**
+   * True if Seven has the gas: he can change to it (the key 2 or the mouse wheel). False in each game of the campaign
+   * (the user's choice of 2026-12-10, for now) and with only the primary weapon.
+   */
+  hasGas: boolean;
   /** The charges of the special weapon that are left. `refillCharges()` fills them again. */
   charges: number;
   /** The next special shot is possible after this number of ticks. */
@@ -1829,6 +1834,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       barrel: "single",
       drum: "plain",
       onlyPrimary: false,
+      hasGas: true,
       upgrades: { ...NO_UPGRADES },
       perched: false,
       heading: 0,

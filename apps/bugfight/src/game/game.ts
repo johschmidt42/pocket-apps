@@ -172,7 +172,7 @@ export type Hud = {
   score: number;
   /** The special weapon: on the right mouse button. */
   special: SpecialWeapon;
-  /** True if Seven has only his primary weapon: the cockpit shows no gas and no special weapon. */
+  /** True if Seven has only his primary weapon: the cockpit shows no special weapon. */
   onlyPrimary: boolean;
   /** The charges of the special weapon that are left. */
   charges: number;
@@ -338,7 +338,8 @@ export type GameOptions = {
   level?: number;
   /**
    * The weapon at the start. A primary weapon ("lens" or "seeds") is also the choice of the setup screen. With
-   * "spray", each game starts with the gas, and the primary weapon is the "Kernspucker".
+   * "spray", each game of the free play starts with the gas, and the primary weapon is the "Kernspucker". The
+   * campaign has no gas: its games start with the primary weapon.
    */
   weapon?: WeaponName;
   /** The number of spots at the start of each game. */
@@ -544,8 +545,9 @@ export function createGame(
   let hurt = false;
   /** The highest progress of this game (`roundProgress()`): new enemies in a wave do not move the bar back. */
   let bestProgress = 0;
-  /** The weapons of a game: the choices of the setup, or the weapons of the campaign. */
-  const weaponsOfGame = () => (mode === "campaign" ? CAMPAIGN_WEAPONS : { primary, special });
+  /** The weapons of a game: the choices of the setup and the gas, or the weapons of the campaign. */
+  const weaponsOfGame = () =>
+    mode === "campaign" ? CAMPAIGN_WEAPONS : { primary, special, gas: true };
   /** Each game starts with the primary weapon, or with the gas of the option. */
   const startWeapon = (): WeaponName =>
     options.weapon === "spray" ? "spray" : weaponsOfGame().primary;
@@ -599,9 +601,10 @@ export function createGame(
     created.player.drum = options.drum ?? "plain";
     created.player.gauges.seeds = fullMagazine(magazineOfPlayer("seeds", created.player));
     created.player.onlyPrimary = mode === "campaign" && level !== null && onlyPrimaryIn(level);
+    created.player.hasGas = weapons.gas && !created.player.onlyPrimary;
     if (lesson !== null) startLesson(created, lesson);
-    // With only the primary weapon, the gas of the address option does not count either.
-    if (created.player.onlyPrimary) created.player.weapon = weapons.primary;
+    // Without the gas, the gas of the address option does not count either.
+    if (!created.player.hasGas) created.player.weapon = weapons.primary;
     return created;
   };
   const state = stateOfGame();

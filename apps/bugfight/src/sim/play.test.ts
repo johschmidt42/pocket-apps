@@ -615,8 +615,8 @@ test.each(BOSS_GAMES)(
 );
 
 /**
- * The levels with waves of chapter 1, as the campaign plays them: the "Kernspucker", the chestnut rocket and the gas,
- * the fire power 1 of a player who bought no strength, and drops. In the balance test of 2026-12-07, the bot won 8 of 8
+ * The levels with waves of chapter 1, as the campaign plays them: the "Kernspucker" and the chestnut rocket (no gas
+ * since 2026-12-10: the bot did not take it in these levels before either), the fire power 1 of a player who bought no strength, and drops. In the balance test of 2026-12-07, the bot won 8 of 8
  * games of each level (7 of 8 in the brood chambers), in about 2 to 3.5 minutes. A long game of the bot can end in
  * another way on another computer: the test asks for 2 wins of 3.
  */
@@ -633,6 +633,7 @@ test.each(CHAPTER_LEVELS)(
       state.player.primary = "seeds";
       state.player.weapon = "seeds";
       state.player.special = "rocket";
+      state.player.hasGas = false;
       const bot = createBot();
       while (state.over === null && state.tick < 400 * TICKS_PER_SECOND) step(state, bot(state));
       return { won: state.over === "won", seconds: state.tick / TICKS_PER_SECOND };

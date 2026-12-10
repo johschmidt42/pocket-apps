@@ -121,9 +121,10 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
       if (Math.hypot(enemy.x - player.x, enemy.y - player.y) < 110) wantY = HEIGHT - 200;
     }
     const hint = lessonHint(state);
-    // A lesson asks for the gas: the bot takes it.
-    const weapon =
+    // A lesson asks for the gas: the bot takes it. Without the gas (the campaign), it keeps its primary weapon.
+    const wanted =
       hint === "gas" || hint === "spray" ? "spray" : weaponFor(target, own, player.primary);
+    const weapon = wanted === "spray" && !player.hasGas ? player.primary : wanted;
     const aimed = nearest < 50;
     if (weapon === "spray" && wantY === HEIGHT) {
       const column = targets.filter((enemy) => Math.abs(enemy.x - wantX) < COLUMN_WIDTH);

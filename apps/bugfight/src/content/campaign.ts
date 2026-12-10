@@ -108,7 +108,7 @@ export type PartId = (typeof PART_IDS)[number];
  * - "collect": Seven collects all pollen in the field.
  * - "empty": Seven fires until the magazine of his primary weapon is empty, and waits until it is full again.
  * - "spray": its enemies come (a swarm), and Seven takes the gas and sprays them all. Only the gas hurts them
- *   (`gasOnly` of the aphids).
+ *   (`gasOnly` of the aphids). No lesson has this step now: the campaign has no gas (`CAMPAIGN_WEAPONS`).
  * - "rocket": its enemies come (a group), and Seven fires a special shot at them. The step fills his charges first. If
  *   the group is dead and he fired no special shot, the group comes again.
  * - "visit": a short scene with no control of the player: the shop of the mechanic (a hollow in a tree at this
@@ -223,13 +223,13 @@ export const CAMPAIGN: CampaignPart[] = [
         onlyPrimary: true,
         calm: true,
       },
-      // The second lesson: the gas against a swarm, the chestnut rocket against a group, and a drop to catch. Then ants
-      // that spit, together with caterpillars, and then fire ants: another kind of ant comes (the user's wish).
+      // The second lesson: the chestnut rocket against a group, and a drop to catch. Then ants that spit, together with
+      // caterpillars, and then fire ants: another kind of ant comes (the user's wish). The step with the gas (a swarm
+      // that only the gas hurts) is gone: the campaign has no gas (`CAMPAIGN_WEAPONS`, the user's choice of 2026-12-10).
       {
         id: "toolbox",
         kind: "lesson",
         steps: [
-          { kind: "spray", wave: { aphids: { count: 8, top: 120, width: 0.22, gasOnly: true } } },
           // A tight group: one target for one rocket (the user's wish).
           { kind: "rocket", wave: { aphids: { count: 6, top: 150, width: 0.1 } } },
           // A drop: a bubble with a rush of sugar floats down, with a swarm of aphids. Seven catches it and fires fast
@@ -433,10 +433,14 @@ export function dropsIn(level: CampaignLevel): boolean {
   return CAMPAIGN_LEVELS.findIndex(({ level: one }) => one.id === level.id) > teaches;
 }
 
-/** The weapons of Seven in the campaign: the defaults, until the workshop lets the player change them. */
-export const CAMPAIGN_WEAPONS: { primary: PrimaryWeapon; special: SpecialWeapon } = {
+/**
+ * The weapons of Seven in the campaign: the defaults, until the workshop lets the player change them. The campaign has
+ * no gas (`gas`): the user removed it on 2026-12-10, for now. The free play keeps it.
+ */
+export const CAMPAIGN_WEAPONS: { primary: PrimaryWeapon; special: SpecialWeapon; gas: boolean } = {
   primary: "seeds",
   special: "rocket",
+  gas: false,
 };
 
 /** The progress at the start: no level won, and no pollen. The data file keeps the progress (`schema.ts`). */

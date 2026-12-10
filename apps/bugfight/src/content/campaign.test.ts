@@ -8,6 +8,8 @@ import {
   bonusOf,
   CAMPAIGN,
   CAMPAIGN_LEVELS,
+  CAMPAIGN_WEAPONS,
+  lessonOf,
   LEVEL_IDS,
   levelToShowIn,
   NEW_PROGRESS,
@@ -151,7 +153,13 @@ describe("the campaign", () => {
     expect(levelToShowIn(tutorial, later)?.id).toBe("mini-boss");
   });
 
-  it("gives Seven only his primary weapon in the first level: the gas and the special weapon come later", () => {
+  it("has no gas: no lesson teaches it, and Seven never carries it (the user's choice of 2026-12-10)", () => {
+    expect(CAMPAIGN_WEAPONS.gas).toBe(false);
+    const steps = CAMPAIGN_LEVELS.flatMap(({ level }) => lessonOf(level) ?? []);
+    expect(steps.map((step) => step.kind)).not.toContain("spray");
+  });
+
+  it("gives Seven only his primary weapon in the first level: the special weapon comes later", () => {
     expect(onlyPrimaryIn(levelOf("first-wings"))).toBe(true);
     expect(onlyPrimaryIn(levelOf("toolbox"))).toBe(false);
     expect(onlyPrimaryIn(levelOf("rain"))).toBe(false);
@@ -170,11 +178,11 @@ describe("the campaign", () => {
     expect(spitting?.ants?.calm).toBeUndefined();
   });
 
-  it("has the lesson The Toolbox: the gas against a swarm, a chestnut rocket against a group, a drop, then ants that spit", () => {
+  it("has the lesson The Toolbox: a chestnut rocket against a group, a drop, then ants that spit", () => {
     const lesson = levelOf("toolbox");
     expect(lesson.kind).toBe("lesson");
     if (lesson.kind !== "lesson") return;
-    expect(lesson.steps.map((step) => step.kind)).toEqual(["spray", "rocket", "catch"]);
+    expect(lesson.steps.map((step) => step.kind)).toEqual(["rocket", "catch"]);
     // The drops come by chance after this level: it has only its own drop.
     expect(dropsIn(lesson)).toBe(false);
     expect(dropsIn(levelOf("rain"))).toBe(true);

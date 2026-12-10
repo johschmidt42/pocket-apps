@@ -19,19 +19,24 @@ test("a tick moves Seven by the move of the input", () => {
   expect(state.tick).toBe(1);
 });
 
-test("with only the primary weapon, Seven cannot change to the gas and cannot fire the special weapon", () => {
+test("with only the primary weapon, Seven cannot fire the special weapon", () => {
   const state = createState();
   state.player.onlyPrimary = true;
   const charges = state.player.charges;
+  const events = step(state, { ...NO_INPUT, special: true });
+  expect(state.player.charges).toBe(charges);
+  expect(events).not.toContainEqual({ type: "special-empty" });
+});
+
+test("without the gas (the campaign), Seven cannot change to it", () => {
+  const state = createState();
+  state.player.hasGas = false;
   for (const weapon of ["spray", "next"] as const) {
     step(state, { ...NO_INPUT, weapon });
     expect(state.player.weapon).toBe(state.player.primary);
   }
-  const events = step(state, { ...NO_INPUT, special: true });
-  expect(state.player.charges).toBe(charges);
-  expect(events).not.toContainEqual({ type: "special-empty" });
-  // Without the lock, he can.
-  state.player.onlyPrimary = false;
+  // With the gas (the free play), he can.
+  state.player.hasGas = true;
   step(state, { ...NO_INPUT, weapon: "spray" });
   expect(state.player.weapon).toBe("spray");
 });

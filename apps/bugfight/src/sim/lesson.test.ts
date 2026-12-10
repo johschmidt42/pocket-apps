@@ -152,6 +152,17 @@ describe("a lesson", () => {
     runUntil(state, () => isLessonOver(state.lesson!), 3);
   });
 
+  test("without the gas (the campaign), the bot keeps its primary weapon, also when a step asks for the gas", () => {
+    const state = createState(1, {}, { next: [WAVES.ants] });
+    state.player.hasGas = false;
+    startLesson(state, [{ kind: "spray", wave: { aphids: { count: 4, top: 100, width: 0.2 } } }]);
+    const bot = createBot();
+    const input = bot(state);
+    expect(input.weapon).toBeNull();
+    step(state, input);
+    expect(state.player.weapon).toBe(state.player.primary);
+  });
+
   test("asks for a special shot that hits: it fills the charges, and a group that dies without one comes again", () => {
     const state = createState(1, {}, { next: [WAVES.ants] });
     state.player.immortal = true;
@@ -187,6 +198,8 @@ describe("a lesson", () => {
       if (level?.kind !== "lesson") throw new Error(`No lesson ${id}.`);
       const state = createState(1, {}, { next: wavesOfLevel(level), drops: 0 });
       state.player.onlyPrimary = level.onlyPrimary;
+      // The campaign has no gas.
+      state.player.hasGas = false;
       startLesson(state, level.steps);
       const bot = createBot();
       for (let tick = 0; tick < 180 * TICKS_PER_SECOND && state.over === null; tick++) {
