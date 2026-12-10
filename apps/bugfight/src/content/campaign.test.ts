@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ANT_QUEEN } from "./enemies.ts";
-import { NO_UPGRADES, SPOT_PRICE } from "./upgrades.ts";
+import { LEAST_SPOTS, NO_UPGRADES, spotPrice } from "./upgrades.ts";
 import {
   dropsIn,
   entryOfWave,
@@ -17,10 +17,9 @@ import {
   openParts,
   partOf,
   canBuySpot,
-  progressAfterDeath,
+  priceOfAllSpots,
   progressAfterSpot,
   progressAfterWin,
-  SPOTS_AFTER_DEATH,
   progressBefore,
   wavesOfLevel,
   type CampaignLevel,
@@ -243,20 +242,26 @@ describe("the campaign", () => {
     });
   });
 
-  it("keeps the spots after a death, but at least some; and sells spots in the workshop, up to all", () => {
-    const few = { ...NEW_PROGRESS, spots: 1, pollen: 40 };
-    expect(progressAfterDeath(few).spots).toBe(SPOTS_AFTER_DEATH);
-    const many = { ...NEW_PROGRESS, spots: 5 };
-    expect(progressAfterDeath(many)).toBe(many);
+  it("keeps at least 3 spots after a won level, and sells spots in the workshop at rising prices, up to all", () => {
+    expect(progressAfterWin(NEW_PROGRESS, levelOf("first-wings"), 0, true, 1).spots).toBe(
+      LEAST_SPOTS,
+    );
+    expect([3, 4, 5, 6].map(spotPrice)).toEqual([15, 20, 25, 30]);
+    expect(priceOfAllSpots(3)).toBe(90);
+    expect(priceOfAllSpots(7)).toBe(0);
+    const few = { ...NEW_PROGRESS, spots: 3, pollen: 40 };
     expect(canBuySpot(few)).toBe(true);
-    expect(progressAfterSpot(few)).toEqual({ ...few, spots: 2, pollen: 40 - SPOT_PRICE });
-    // All spots, or too few pollen: nothing to buy.
+    const one = progressAfterSpot(few);
+    expect(one).toEqual({ ...few, spots: 4, pollen: 25 });
+    // The next spot costs 20: 25 pollen buy it, then 5 are left, too few for the third one.
+    const two = progressAfterSpot(one);
+    expect(two).toEqual({ ...few, spots: 5, pollen: 5 });
+    expect(canBuySpot(two)).toBe(false);
+    expect(progressAfterSpot(two)).toBe(two);
+    // All spots: nothing to buy.
     const full = { ...NEW_PROGRESS, pollen: 100 };
     expect(canBuySpot(full)).toBe(false);
     expect(progressAfterSpot(full)).toBe(full);
-    const poor = { ...few, pollen: SPOT_PRICE - 1 };
-    expect(canBuySpot(poor)).toBe(false);
-    expect(progressAfterSpot(poor)).toBe(poor);
   });
 
   it("gives a wave of a level its way in, or the usual one", () => {

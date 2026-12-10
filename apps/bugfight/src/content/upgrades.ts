@@ -40,10 +40,19 @@ export const UPGRADES: Record<UpgradeName, { prices: number[] }> = {
 };
 
 /**
- * The price of one spot of Seven in a workshop (the user's decision of 2026-12-10: the spots stay from level to level,
- * and the player buys them). Seven has at most `PLAYER.spots`.
+ * Seven starts each level of the campaign with at least this many spots (the user's decision of 2026-12-10). The save
+ * game keeps no fewer.
  */
-export const SPOT_PRICE = 15;
+export const LEAST_SPOTS = 3;
+
+/**
+ * The price of the next spot of Seven in a workshop, when he has `spots` (the user's decision of 2026-12-10: the spots
+ * stay from level to level, and the player buys them). The spot from 3 to 4 costs 15 pollen, each next one 5 more: 15,
+ * 20, 25, 30. Seven has at most `PLAYER.spots`.
+ */
+export function spotPrice(spots: number): number {
+  return 15 + 5 * Math.max(spots - LEAST_SPOTS, 0);
+}
 
 /** The magazine holds this part more rounds for each step of the upgrade "magazine". */
 export const MAGAZINE_EXTRA = 0.25;

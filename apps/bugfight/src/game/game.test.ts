@@ -1,6 +1,6 @@
 import userEvent from "@testing-library/user-event";
-import { NO_UPGRADES, SPOT_PRICE } from "../content/upgrades.ts";
-import { LEVEL_IDS, SPOTS_AFTER_DEATH } from "../content/campaign.ts";
+import { LEAST_SPOTS, NO_UPGRADES, spotPrice } from "../content/upgrades.ts";
+import { LEVEL_IDS } from "../content/campaign.ts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SceneName } from "../content/scenes.ts";
 import type { Part } from "../models/model.ts";
@@ -938,16 +938,16 @@ describe("the campaign", () => {
         cleared: ["first-wings", "toolbox"],
         pollen: 0,
         upgrades: NO_UPGRADES,
-        spots: 4,
+        spots: 6,
       },
     );
     game.openCampaign();
     expect(game.info().level?.id).toBe("rain");
     game.start();
     await untilTick(state, 1);
-    expect(state().player.spots).toBe(4);
+    expect(state().player.spots).toBe(6);
     // Seven loses two spots in the rain; the immortal Seven loses no more. The level is won.
-    state().player.spots = 2;
+    state().player.spots = 4;
     game.setImmortal(true);
     game.setTimeFactor(40);
     await vi.waitFor(
@@ -956,10 +956,10 @@ describe("the campaign", () => {
       },
       { timeout: 15000 },
     );
-    expect(game.info().progress.spots).toBe(2);
+    expect(game.info().progress.spots).toBe(4);
   });
 
-  it("starts a level again after a death with the spots of its start, but with at least some", async () => {
+  it("starts each level with at least 3 spots, also after a death", async () => {
     const { game, state } = setup(
       {},
       {
@@ -972,7 +972,7 @@ describe("the campaign", () => {
     game.openCampaign();
     game.start();
     await untilTick(state, 1);
-    expect(state().player.spots).toBe(1);
+    expect(state().player.spots).toBe(LEAST_SPOTS);
     state().over = "lost";
     await vi.waitFor(
       () => {
@@ -980,11 +980,10 @@ describe("the campaign", () => {
       },
       { timeout: 10000 },
     );
-    expect(game.info().progress.spots).toBe(SPOTS_AFTER_DEATH);
-    // "Play again": the new try starts with these spots.
+    // "Play again": the new try starts with at least 3 spots too.
     game.again();
     await untilTick(state, 1);
-    expect(state().player.spots).toBe(SPOTS_AFTER_DEATH);
+    expect(state().player.spots).toBe(LEAST_SPOTS);
   });
 
   it("sells spots in the workshop, for pollen, up to all of them", async () => {
@@ -992,7 +991,7 @@ describe("the campaign", () => {
       {},
       {
         cleared: ["first-wings", "toolbox", "rain"],
-        pollen: 2 * SPOT_PRICE + 5,
+        pollen: spotPrice(5) + spotPrice(6) + 5,
         upgrades: NO_UPGRADES,
         spots: 5,
       },
@@ -1012,7 +1011,7 @@ describe("the campaign", () => {
     );
     game.setTimeFactor(1);
     game.buySpot();
-    expect(game.info().progress).toMatchObject({ spots: 6, pollen: SPOT_PRICE + 5 });
+    expect(game.info().progress).toMatchObject({ spots: 6, pollen: spotPrice(6) + 5 });
     expect(state().player.spots).toBe(6);
     game.buySpot();
     expect(game.info().progress).toMatchObject({ spots: 7, pollen: 5 });
@@ -1034,7 +1033,8 @@ describe("the campaign", () => {
     game.start();
     await untilTick(state, 1);
     expect(state().player.spots).toBe(5);
-    // Seven loses three spots in the rain and flies on: the checkpoint saves the two that are left.
+    // Seven loses three spots in the rain and flies on: the next level starts with at least 3, and the checkpoint saves
+    // them.
     state().player.spots = 2;
     game.setImmortal(true);
     game.setTimeFactor(40);
@@ -1044,9 +1044,9 @@ describe("the campaign", () => {
       },
       { timeout: 15000 },
     );
-    expect(game.info().progress.spots).toBe(2);
-    expect(state().player.spots).toBe(2);
-    // He dies in the next level: the new try starts from the checkpoint, with at least some spots.
+    expect(game.info().progress.spots).toBe(LEAST_SPOTS);
+    expect(state().player.spots).toBe(LEAST_SPOTS);
+    // He dies in the next level: the new try starts from the checkpoint.
     game.setImmortal(false);
     state().over = "lost";
     await vi.waitFor(
@@ -1055,7 +1055,7 @@ describe("the campaign", () => {
       },
       { timeout: 10000 },
     );
-    expect(game.info().progress.spots).toBe(SPOTS_AFTER_DEATH);
+    expect(game.info().progress.spots).toBe(LEAST_SPOTS);
   });
 
   it("flies on in the journey: a won level is a checkpoint, and Seven leaves the workshop to the next level", async () => {

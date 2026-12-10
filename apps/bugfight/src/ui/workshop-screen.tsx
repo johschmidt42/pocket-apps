@@ -1,8 +1,8 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { useState } from "react";
-import { canBuySpot, type WorkshopGreeting } from "../content/campaign.ts";
+import { canBuySpot, priceOfAllSpots, type WorkshopGreeting } from "../content/campaign.ts";
 import { PLAYER } from "../content/tuning.ts";
-import { canBuy, priceOf, SPOT_PRICE, type UpgradeName } from "../content/upgrades.ts";
+import { canBuy, priceOf, spotPrice, type UpgradeName } from "../content/upgrades.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { ActionButton } from "./action-button.tsx";
 import { WorkshopRow } from "./workshop-row.tsx";
@@ -57,7 +57,7 @@ export function WorkshopScreen({
   // The jar is full when the pollen of Seven buy all upgrades that are left, and all spots that he lacks.
   const cost =
     offers.reduce((sum, name) => sum + (priceOf(name, progress.upgrades, upTo) ?? 0), 0) +
-    (PLAYER.spots - progress.spots) * SPOT_PRICE;
+    priceOfAllSpots(progress.spots);
   return (
     <section className="absolute inset-0 bg-[linear-gradient(90deg,rgb(4_12_6/0.6)_0%,rgb(4_12_6/0.4)_45%,transparent_62%)]">
       <div
@@ -135,7 +135,7 @@ export function WorkshopScreen({
                 ))}
               </p>
             }
-            price={SPOT_PRICE}
+            price={spotPrice(progress.spots)}
             done={fullSpots ? texts.spotsFull : null}
             disabled={!canBuySpot(progress)}
             onBuy={onBuySpot}

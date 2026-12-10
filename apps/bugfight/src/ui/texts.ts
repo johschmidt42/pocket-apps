@@ -1129,7 +1129,7 @@ const GERMAN: Texts = {
     sevenWings: "Flügel von Seven",
     pollen: "Pollen",
     upgradeBought: "Upgrade gekauft",
-    dropSpot: "Drop: Punkt",
+    dropSpot: "Drop: Tupfen",
     dropCharge: "Drop: Ladung",
     dropShield: "Drop: Tauschild",
     dropRush: "Drop: Zuckerrausch",
@@ -1340,13 +1340,13 @@ const GERMAN: Texts = {
     sevenWings: "Die Flügel von Seven, die ganze Zeit, solange das Spiel läuft.",
     pollen: "Seven sammelt Pollen.",
     upgradeBought: "Der Spieler kauft ein Upgrade in der Werkstatt.",
-    dropSpot: "Seven fängt eine Blase mit einem Punkt: ein verlorener Punkt kommt zurück.",
+    dropSpot: "Seven fängt eine Blase mit einem Tupfen: ein verlorener Tupfen kommt zurück.",
     dropCharge: "Seven fängt eine Blase mit einer Ladung der Spezialwaffe.",
     dropShield: "Seven fängt eine Blase mit Tau: ein Schild aus Tau umhüllt ihn.",
     dropRush: "Seven fängt eine Blase mit Zucker: ein Zuckerrausch.",
     boostEnd: "Der Tauschild oder der Zuckerrausch endet.",
-    sevenHit: "Seven verliert einen Punkt.",
-    sevenDied: "Seven verliert den letzten Punkt.",
+    sevenHit: "Seven verliert einen Tupfen.",
+    sevenDied: "Seven verliert den letzten Tupfen.",
     hit: "Eine Waffe trifft einen Gegner, und der Gegner lebt weiter.",
     armorHit: "Ein Stein trifft die geschlossenen Flügeldecken eines Ohrwurms.",
     armorBroke: "Eine Platte vom Panzer eines Käfers bricht ab.",
@@ -1498,7 +1498,7 @@ const GERMAN: Texts = {
     musicCave: "Die Musik im Kampf am Ort Höhle. In der Pause ist sie leiser.",
     musicNight: "Die Musik im Kampf am Ort Nacht. In der Pause ist sie leiser.",
     musicBoss: "Die Musik, solange ein Boss im Feld ist.",
-    heartbeat: "Seven hat nur noch wenige Punkte: sein Herz schlägt.",
+    heartbeat: "Seven hat nur noch wenige Tupfen: sein Herz schlägt.",
     shieldEnd: "Die Zeit nach einem Treffer, in der Seven nichts schadet, endet.",
     rocketWhistle: "Eine Kastanienrakete fliegt.",
     lootDrop: "Ein Gegner lässt Pollen fallen.",
@@ -1615,7 +1615,7 @@ const GERMAN: Texts = {
   },
   figureInfos: {
     seven:
-      "Ein Siebenpunkt-Marienkäfer mit Fliegerbrille. Seine Punkte sind seine Leben. Er brennt mit einer Linse, spuckt Kirschkerne und sprüht Gas.",
+      "Ein Siebenpunkt-Marienkäfer mit Fliegerbrille. Seine sieben Tupfen sind seine Leben. Er brennt mit einer Linse, spuckt Kirschkerne und sprüht Gas.",
     spider:
       "Die Mechanikerin von Seven. Sie näht ihm Rüstung aus Seide und bindet neue Waffen mit ihren Fäden an ihn.",
     antspider:
@@ -1659,7 +1659,7 @@ const GERMAN: Texts = {
     aphid:
       "Eine geflügelte Blattlaus: weich, grün und ängstlich. Sie tut nichts. Marienkäfer fressen Blattläuse: ein Kern, und sie lässt ein Pollenkorn fallen.",
     raindrop:
-      "Ein Riesentropfen aus einem Regenschauer. Er fällt langsam, und ein Treffer kostet einen Punkt. Drei Kerne lassen ihn platzen, und er lässt Pollen fallen. Die kleinen Tropfen fallen schnell: weich ihnen aus.",
+      "Ein Riesentropfen aus einem Regenschauer. Er fällt langsam, und ein Treffer kostet einen Tupfen. Drei Kerne lassen ihn platzen, und er lässt Pollen fallen. Die kleinen Tropfen fallen schnell: weich ihnen aus.",
     drone:
       "Ein geflügeltes Männchen des Ameisennests auf seinem Hochzeitsflug. Es fliegt mit seinem Schwarm in einer langen Kette und greift nicht an. Aber berühr es nicht. Ein Kern, und es fällt. Triff den ganzen Schwarm für einen Bonus.",
     princess:
@@ -1677,7 +1677,7 @@ const GERMAN: Texts = {
     wasp: "Schwärmt um ihr Nest. Sie summt und jagt Seven dann im Bogen. Ein Haken zur Seite lässt sie vorbeifliegen.",
     nest: "Papier in Schichten. Alle paar Sekunden kriecht eine Wespe heraus. Zerstörst du es, werden seine Wespen rasend.",
     hornet:
-      "Groß, braun und golden, und zäh. Sie jagt allein und gibt nicht auf: Sie wendet und kommt ein zweites Mal. Ihr Stich kostet zwei Punkte.",
+      "Groß, braun und golden, und zäh. Sie jagt allein und gibt nicht auf: Sie wendet und kommt ein zweites Mal. Ihr Stich kostet zwei Tupfen.",
     weaver:
       "Spinnt ein Netz, das deine Kerne fängt. Bist du unter ihr, lässt sie sich fallen und beißt. Sie flickt jedes Loch, und dann ist sie offen für Treffer.",
     mother:
@@ -1785,7 +1785,7 @@ const GERMAN: Texts = {
   mainMenu: "Hauptmenü",
   won: "Gewonnen",
   lost: "Verloren",
-  lostLine: "Kein Punkt mehr übrig.",
+  lostLine: "Kein Tupfen mehr übrig.",
   again: "Nochmal",
   pollenCollected: (score) => `Pollen gesammelt: ${String(score)}`,
   campaign: "Kampagne",
@@ -1832,12 +1832,12 @@ const GERMAN: Texts = {
   upgradePrice: (pollen) => `${String(pollen)} Pollen`,
   buyUpgrade: "Kaufen",
   upgradeBought: "Gekauft",
-  spotOffer: "Ein Punkt",
+  spotOffer: "Ein Tupfen",
   spotOfferText:
-    "Ein Punkt mehr auf deinen Flügeldecken: ein Leben mehr. Deine Punkte bleiben von Level zu Level.",
-  spotsFull: "Alle Punkte",
-  spotsOwned: (spots, most) => `Deine Punkte: ${String(spots)} von ${String(most)}`,
-  nextTrySpots: (spots) => `Dein nächster Versuch beginnt mit ${String(spots)} Punkten.`,
+    "Ein Tupfen mehr auf deinen Flügeldecken: ein Leben mehr. Deine Tupfen bleiben von Level zu Level.",
+  spotsFull: "Alle Tupfen",
+  spotsOwned: (spots, most) => `Deine Tupfen: ${String(spots)} von ${String(most)}`,
+  nextTrySpots: (spots) => `Dein nächster Versuch beginnt mit ${String(spots)} Tupfen.`,
   levelProgress: "Weg zum Ziel",
   pollenSummary: "Deine Pollen",
   lessonHints: {
@@ -1890,7 +1890,7 @@ const GERMAN: Texts = {
   noWebGlText:
     "Dein Browser kann das Bild des Spiels nicht zeichnen. Öffne die Seite in einem aktuellen Chrome oder Edge.",
 
-  lives: (spots, all) => `Leben: ${String(spots)} von ${String(all)} Punkten`,
+  lives: (spots, all) => `Leben: ${String(spots)} von ${String(all)} Tupfen`,
   seedsLeft: (seeds, all) => `Kerne: ${String(seeds)} von ${String(all)}`,
   clockSeeds: (seeds, all) => `Flugsamen: ${String(seeds)} von ${String(all)}`,
   tankPressure: "Druck im Tank",

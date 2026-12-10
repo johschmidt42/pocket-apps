@@ -141,7 +141,8 @@ it("sells a spot of Seven: his dots show his spots, a click buys one; with all s
     />,
   );
   expect(screen.getByLabelText("Your spots: 4 of 7")).toBeVisible();
-  const buttons = screen.getAllByRole("button", { name: "Buy · 15 pollen" });
+  // The spot from 4 to 5 costs 20 pollen.
+  const buttons = screen.getAllByRole("button", { name: "Buy · 20 pollen" });
   await userEvent.click(buttons.at(-1)!);
   expect(onBuySpot).toHaveBeenCalledOnce();
   rerender(

@@ -551,7 +551,7 @@ describe("the language", () => {
     await user.click(screen.getByRole("button", { name: "← Zurück" }));
     await user.click(await screen.findByRole("button", { name: "Freies Spiel" }));
     await user.click(await screen.findByRole("button", { name: "Los!" }));
-    expect(await screen.findByText("Leben: 7 von 7 Punkten")).toBeInTheDocument();
+    expect(await screen.findByText("Leben: 7 von 7 Tupfen")).toBeInTheDocument();
     expect(screen.getByText("Kerne: 24 von 24")).toBeInTheDocument();
 
     await user.keyboard("{Escape}");
