@@ -246,53 +246,74 @@ function jaws(open: number): Pose {
 /** No drop of venom on her sting. */
 const DRY: Pose = { venom: { grow: 0 } };
 
-/** She sits on the floor: her wings lie flat, her legs stand. */
-function sit(input: FigureInput): Pose {
+/** The parts of her that the dark of her burrow hides: all but her head, her eyes and her feelers. */
+const BURIED = [
+  "thorax",
+  "node",
+  "gaster",
+  "wing-right",
+  "wing-left",
+  "jaw-right",
+  "jaw-left",
+  "leg-front-right",
+  "leg-front-left",
+  "leg-mid-right",
+  "leg-mid-left",
+  "leg-rear-right",
+  "leg-rear-left",
+];
+
+/**
+ * How far she is out of her burrow, from 0 (only her head shows, deep in the hole) to 1 (all of her). Her head sits in
+ * the middle of the hole: her body is under it, in the dark.
+ */
+function inBurrow(out: number): Pose {
+  const grow = Math.max(out, 0.001);
   return addPoses(
-    { gaster: { turn: [wave(input.time, 0.5) * 0.03, 0, 0] }, mouth: { grow: 0 } },
-    bothSides("wing-right", { turn: [0, 0, 0.1] }),
+    Object.fromEntries(BURIED.map((name) => [name, { grow }])),
+    { body: { move: [0, -20 * (1 - out), -6 * (1 - out)] }, mouth: { grow: 0 } },
     DRY,
   );
 }
 
 /**
- * She sits on the floor and cleans her feelers: her front legs rub them, her head tilts. She has not seen Seven: her
- * eyes are half shut.
+ * She lurks in her burrow: only her feelers and her evil eyes show in the dark. Her feelers twitch and feel the air.
+ * She has not seen Seven yet.
  */
-function groom(input: FigureInput): Pose {
+function lurk(input: FigureInput): Pose {
   const { time } = input;
-  const rub = wave(time, 2.2);
   return addPoses(
-    sit(input),
-    face(input, mixMood(PROUD, DAZED, 0.5), 0.55),
-    { head: { turn: [0, 0, wave(time, 0.5) * 0.15] } },
+    inBurrow(0),
+    face(input, mixMood(PROUD, FURIOUS, 0.5), 0.55),
+    { head: { turn: [0, 0, wave(time, 0.4) * 0.12] } },
     bothSides(
-      "leg-front-right",
-      { turn: [0, 0, 1.1 + 0.2 * rub] },
-      { turn: [0, 0, 1.1 - 0.2 * rub] },
+      "feeler-right",
+      { turn: [0, 0, wave(time, 3.1) * 0.25 + wave(time, 0.7) * 0.2] },
+      { turn: [0, 0, wave(time, 2.7, 0.4) * 0.25 + wave(time, 0.6, 0.2) * 0.2] },
     ),
-    bothSides("feeler-right", { turn: [0, 0, -0.5 + 0.15 * rub] }),
   );
 }
 
-/** She sees Seven: her head snaps up, her eyes go wide, her face turns furious, her jaws open. */
+/** She sees Seven: her eyes go wide, then furious; her feelers point at him. She is still in her burrow. */
 function notice(input: FigureInput): Pose {
   const t = input.motionTime;
   const { noticeSeconds } = BULLET_ANT.entrance;
   const up = ease(Math.min(t / 0.18, 1));
   const anger = ease(Math.min(Math.max((t - noticeSeconds * 0.45) / (noticeSeconds * 0.4), 0), 1));
   return addPoses(
-    sit(input),
+    inBurrow(0.15 * anger),
     face(input, mixMood(SURPRISED, FURIOUS, anger), 0.55),
-    { head: { grow: 1 + 0.06 * up * (1 - anger) } },
-    jaws(0.8 * anger),
+    {
+      head: { grow: 1 + 0.08 * up * (1 - anger), move: [wave(input.time, 18) * anger * 0.6, 0, 0] },
+    },
     bothSides("feeler-right", { turn: [0, 0, 0.35 * up] }),
   );
 }
 
-/** She lifts off: her wings beat fast, she glares at Seven. */
+/** She bursts out of her burrow: her body comes out of the dark in a moment, her wings beat fast, she glares. */
 function rise(input: FigureInput): Pose {
-  return addPoses(fly(input, 22), face(input, FURIOUS, 0.55), DRY, jaws(0.4));
+  const out = ease(Math.min(0.15 + input.motionTime / 0.3, 1));
+  return addPoses(fly(input, 22), inBurrow(out), face(input, FURIOUS, 0.55), jaws(0.4 * out));
 }
 
 /** She stalks Seven: she flies, proud (angry in phase 2 and 3), her jaws work. */
@@ -425,8 +446,8 @@ function spray(input: FigureInput): Pose {
 
 function motionPose(input: FigureInput): FigurePose {
   switch (input.motion) {
-    case "groom":
-      return { parts: groom(input), flash: 0 };
+    case "lurk":
+      return { parts: lurk(input), flash: 0 };
     case "notice":
       return { parts: notice(input), flash: 0 };
     case "rise":
@@ -476,7 +497,7 @@ export const bulletAnt: Figure = {
   spec: { root },
   motions: [
     { name: "idle", label: "Ruhe", seconds: null },
-    { name: "groom", label: "Fühler putzen", seconds: null },
+    { name: "lurk", label: "Lauern", seconds: null },
     { name: "notice", label: "Bemerken", seconds: BULLET_ANT.entrance.noticeSeconds },
     { name: "rise", label: "Abheben", seconds: null },
     { name: "roar", label: "Schrei", seconds: BULLET_ANT.roarSeconds },

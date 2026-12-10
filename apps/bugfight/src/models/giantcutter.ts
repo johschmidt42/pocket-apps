@@ -33,10 +33,10 @@ import {
 
 // The giant leafcutter ("Riesen-Blattschneiderin"), a prototype of a mini boss: a soldier of the leafcutter ants (Atta).
 // As the real soldiers, she has a huge head with two lobes and spines at its back, and spines on her thorax. Her jaws
-// are long and thin and cross as the blades of scissors. She is full of leaves (the user's wish): a big cut leaf lies
-// over her back as a sail, small pieces of leaves stick on the lobes of her head, and she holds a piece of a green leaf
-// in her jaws. Before a throw, a fan of sharp leaf blades shows in her jaws. She has the face of the bosses
-// (`boss-face.ts`). See `GIANT_CUTTER`.
+// are long and thin and cross as the blades of scissors. As real leafcutters do, she holds a big jagged piece of a
+// leaf high in her jaws by its stem: it floats over her body with a clear gap (no leaf touches her body: the user found
+// the leaves that cut into her body ugly), and it sways as she flies. Before a throw, a fan of sharp leaf blades shows
+// in her jaws. She has the face of the bosses (`boss-face.ts`). See `GIANT_CUTTER`.
 
 const HEAD = "#b4562a";
 const RIDGE = "#7a3414";
@@ -48,10 +48,9 @@ const EDGE = "#e4ddcc";
 const WING = "#eaf2ea";
 const BROW = "#3b120a";
 const MOUTH = "#3a0e08";
-const LEAF = "#6aa83d";
-const SAIL = "#7fbf4a";
+const LEAF = "#7fbf4a";
+const STEM = "#4e7a2a";
 const BLADE = "#b4e67a";
-const BIT = "#5e9a34";
 
 /** The figure is this much larger than the flying ant: its radius in the sim is much larger. */
 const SIZE = 3;
@@ -134,21 +133,40 @@ const JAW_RIGHT: Part = {
   ],
 };
 
-/** The piece of a green leaf in her jaws: a half moon with a bite out of its edge, as the leafcutters cut them. */
+/**
+ * The height of the leaf over the crossing of her jaws: higher than her head and her body, so that it never touches
+ * them, also when her head bends.
+ */
+const LEAF_LIFT = 20;
+
+/**
+ * The big piece of a leaf that she holds high in her jaws (head-local): a short stem from the crossing of her jaws up
+ * to the leaf, and the leaf, which points away from her head (down in the picture) and floats over her body. Its edge
+ * is jagged: she cut it out of a leaf. The view sways it (`hover()`).
+ */
 const LEAF_PART: Part = {
   name: "leaf",
-  at: [-14, -17, 15.5],
-  turn: [0, 0, 0.12],
-  shape: {
-    kind: "leaf",
-    length: 28,
-    width: 10,
-    fold: 0.35,
-    curl: 0.25,
-    bites: [{ at: 0.55, side: 1, radius: 5, depth: 0.5 }],
-  },
-  color: LEAF,
-  flash: false,
+  at: [0, -20, 12],
+  parts: [
+    {
+      name: "leaf-stem",
+      at: [0, 0, LEAF_LIFT / 2],
+      turn: [Math.PI / 2, 0, 0],
+      shape: { kind: "capsule", radius: 0.9, length: LEAF_LIFT },
+      color: STEM,
+      outline: false,
+      flash: false,
+    },
+    {
+      name: "leaf-blade",
+      at: [0, 0, LEAF_LIFT],
+      turn: [0, 0, -Math.PI / 2],
+      shape: leafShape(46, 19, 4),
+      color: LEAF,
+      shine: 0,
+      flash: false,
+    },
+  ],
 };
 
 /** A leaf shape: a blade along +x from its base, cupped, with bites out of its edge where she cut it. */
@@ -171,7 +189,7 @@ function leafShape(length: number, width: number, bites: number): LeafShape {
 /** The sharp leaf blades that she fans out in her jaws before a throw. They show only then (see `pose()`). */
 const BLADES: Part[] = [-0.55, 0, 0.55].map((turn, index): Part => ({
   name: `blade-${String(index)}`,
-  at: [0, -15, 16.5],
+  at: [0, -15, 21],
   turn: [0, 0, -Math.PI / 2 + turn],
   shape: leafShape(24, 4.5, 0),
   color: BLADE,
@@ -199,18 +217,7 @@ const HEAD_PART: Part = {
       shape: { kind: "sphere", size: [9.5, 8.5, 9] },
       color: HEAD,
       shine: 0.5,
-      parts: [
-        spine("lobe-spine-right", [4, 4, 3], -0.6, 9),
-        // A small piece of leaf sticks on the lobe, as on a leafcutter that works in the leaves all day.
-        {
-          name: "lobe-leaf-right",
-          at: [-1, 3, 8.5],
-          turn: [0, 0, 0.9],
-          shape: leafShape(12, 4.5, 1),
-          color: BIT,
-          flash: false,
-        },
-      ],
+      parts: [spine("lobe-spine-right", [4, 4, 3], -0.6, 9)],
     }),
     ...pair(bossEye([7.4, 15, 14.6], HEAD, 0.7)),
     ...pair({
@@ -292,17 +299,6 @@ const root: Part = {
           parts: [
             ...pair(spine("spine-front-right", [5, 4, 5], -0.7, 7)),
             ...pair(spine("spine-back-right", [4, -5, 5], -1.3, 6)),
-            // The big leaf over her back, as a sail: from her thorax down over her back part, with bites where she cut
-            // it. She cuts her blades from it.
-            {
-              name: "sail",
-              at: [0, 2, 10],
-              turn: [0, 0, -Math.PI / 2 + 0.08],
-              shape: leafShape(44, 17, 2),
-              color: SAIL,
-              shine: 0,
-              flash: false,
-            },
           ],
         },
         {
@@ -348,6 +344,14 @@ function hover(input: FigureInput, wingsPerSecond = 12): Pose {
       head: { turn: [0.1, 0, wave(time, 0.6) * 0.03] },
       gaster: { turn: [wave(time, 1.2, 0.3) * 0.07, 0, 0] },
       mouth: { grow: 0 },
+      // Her leaf sways on its stem as she flies, and it trails a little behind her turns.
+      leaf: {
+        turn: [
+          wave(time, 0.9) * 0.05,
+          wave(time, 0.7, 0.3) * 0.06,
+          wave(time, 0.55) * 0.14 + side * 0.25,
+        ],
+      },
     },
     bothSides("wing-right", wing(0)),
     bothSides("wing-small-right", wing(0.15)),
@@ -508,8 +512,8 @@ function throwBlades(input: FigureInput): Pose {
 }
 
 /**
- * She cuts new blades from the sail on her back: her head bends back to it, her jaws snip fast, the sail shakes. Her
- * face is busy, not on guard: her weak spot.
+ * She cuts new blades from the leaf in her jaws: her head bends back, her jaws snip fast, the leaf shakes. Her face is
+ * busy, not on guard: her weak spot.
  */
 function recut(input: FigureInput): Pose {
   const bend = ease(Math.min(input.motionTime / 0.25, 1));
@@ -518,10 +522,9 @@ function recut(input: FigureInput): Pose {
   return addPoses(
     hover(input, 10),
     face(input, mixMood(ANGRY, DAZED, 0.35), 0.7),
-    NO_LEAF,
     {
       head: { turn: [-0.5 * bend, 0, wave(input.time, 1.5) * 0.08] },
-      sail: { turn: [shake * 0.06, 0, shake * 0.05] },
+      leaf: { turn: [shake * 0.06, shake * 0.05, shake * 0.08] },
     },
     jaws(0.1 + 0.55 * snipping),
     bothSides("leg-front-right", { turn: [0, 0, 0.5 * bend] }),

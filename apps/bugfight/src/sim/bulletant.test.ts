@@ -40,13 +40,16 @@ function hurtTo(state: GameState, boss: BulletAnt, part: number): SimEvent[] {
 }
 
 describe("the bullet ant", () => {
-  test("sits on the floor, which comes with the ground; she sees Seven, lifts off, cries out: nothing hurts her before", () => {
+  test("lurks in her burrow, which comes with the ground; she sees Seven, bursts out, cries out: nothing hurts her before", () => {
     const { state, boss } = fight();
     expect(boss.y).toBe(entryStart(BOSS));
     step(state, NO_INPUT);
     expect(boss.state).toBe("entering");
     runUntil(state, () => boss.state === "noticing");
     expect(boss.y).toBe(BOSS.entrance.floorY);
+    // She bursts out of her burrow.
+    const burst = runUntil(state, () => boss.state === "rising");
+    expect(burst.filter((event) => event.type === "burrow-burst")).toHaveLength(1);
     expect(bulletAntDamage(boss, 10)).toBe(0);
     expect(simOf("bulletant").harmless?.(boss)).toBe(true);
     const events = runUntil(state, () => boss.state === "roaring");

@@ -187,6 +187,8 @@ import {
   addGiantCutter,
   cutterDamage,
   cutterKeep,
+  cutterTargetRadius,
+  isCutterShielded,
   giantCutterDied,
   hurtGiantCutter,
   isCutterUntouchable,
@@ -777,16 +779,17 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     add: addGiantCutter,
     move: moveGiantCutter,
     damage: (boss, _by, damage) => cutterDamage(boss, damage),
-    gasProof: isCutterUntouchable,
-    silkProof: isCutterUntouchable,
+    // In her whirl, her ring catches each shot, the beam and the bursts at its edge, and it blows the gas and the net
+    // of a silk bomb away: nothing hurts her.
+    targetRadius: cutterTargetRadius,
+    gasProof: isCutterShielded,
+    silkProof: isCutterShielded,
     harmless: isCutterUntouchable,
     moreBodies: whirlPieces,
-    onHurt: (_state, boss, before, events) => {
-      hurtGiantCutter(boss, before, events);
-    },
+    onHurt: hurtGiantCutter,
     onDeath: giantCutterDied,
     lootless: true,
-    botIgnores: isCutterUntouchable,
+    botIgnores: isCutterShielded,
     // The bot keeps out of the ring of her whirl.
     botKeep: cutterKeep,
     botWeapon: () => "own",

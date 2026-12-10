@@ -71,6 +71,8 @@ export type SimEvent =
   | { type: "whirl-spin"; x: number; y: number }
   /** The ring of the whirl of the giant leafcutter flies off here. */
   | { type: "whirl-burst"; x: number; y: number }
+  /** The bullet ant bursts out of her burrow, here: clods of earth fly. */
+  | { type: "burrow-burst"; x: number; y: number }
   /** The bullet ant starts her sprint from here. */
   | { type: "bullet-sprint"; x: number; y: number }
   /** The bullet ant brakes at the end of her sprint, here. */

@@ -45,21 +45,21 @@ export type GiantCutterPhase = {
 
 /**
  * The giant leafcutter ("Riesen-Blattschneiderin"): a prototype of a mini boss for the gardens of fungus of the ant nest.
- * A soldier of the leafcutter ants: a huge head with jaws as sharp as scissors, and leaves on her: a big leaf over her
- * back as a sail, small pieces of leaves on her head, a piece in her jaws. In her entrance she sits on a big pile of cut
- * leaves. She hovers on a line near the top and glides from place to place on it before each attack. Her attacks:
+ * A soldier of the leafcutter ants: a huge head with jaws as sharp as scissors. She holds a big piece of a leaf high in
+ * her jaws. In her entrance she sits on a big pile of cut leaves. She hovers on a line near the top and glides from
+ * place to place on it before each attack. Her attacks:
  * - "throw": she fans out sharp leaf blades in her jaws, and a mark shows on the floor at the place of Seven (the
- *   warning). Then she throws them: they fly in arcs from both sides, spin, and meet at the mark (`LEAF_BLADE`). In
- *   phase 3, two volleys come one after the other. Then she bends her head back to her sail and cuts new blades: her
- *   weak spot.
- * - "whirl" (from phase 2 on): she spins: pieces of leaf circle around her, and she cuts her way down to Seven. At the
- *   end twice as many pieces fly off, and she is dizzy for a moment: her weak spot. Then she flies back to her line.
+ *   warning). Then she throws them: they fly in arcs from both sides, spin, and meet at the mark (`LEAF_BLADE`). Two
+ *   volleys come one after the other. Then she bends her head back and cuts new blades from her leaf: her weak spot.
+ * - "whirl" (from phase 2 on): she spins: pieces of leaf circle around her, and she sweeps down and across the whole
+ *   field at the height of Seven. Her ring catches each shot. At the end twice as many pieces fly off, and she is dizzy
+ *   for a moment: her weak spot. Then she flies back to her line.
  * All lengths are in field units, all times in seconds.
  */
 export const GIANT_CUTTER = {
   /** Her body is about 180 units wide: the circle covers her head and her middle. */
   radius: 80,
-  hitPoints: 1600,
+  hitPoints: 1250,
   entrySeconds: ARRIVAL.seconds,
   /** She sits on her pile of cut leaves near the top edge and cuts a leaf, then she sees Seven. */
   entrance: {
@@ -82,21 +82,21 @@ export const GIANT_CUTTER = {
   /** Her glide: at least `least` to the side, and she bobs `bob` up and down. */
   glide: { least: 280, bob: 6, bobPerSecond: 0.5 },
   phases: {
-    1: { from: 1, attacks: ["throw", "throw"], glideSeconds: 1, blades: 5, volleys: 2, pieces: 6 },
+    1: { from: 1, attacks: ["throw", "throw"], glideSeconds: 1, blades: 4, volleys: 2, pieces: 6 },
     2: {
       from: 2 / 3,
       attacks: ["whirl", "throw", "throw"],
       glideSeconds: 0.85,
-      blades: 6,
+      blades: 5,
       volleys: 2,
       pieces: 8,
     },
     3: {
       from: 1 / 3,
-      attacks: ["whirl", "throw", "whirl", "throw"],
+      attacks: ["whirl", "throw", "throw"],
       glideSeconds: 0.7,
-      blades: 7,
-      volleys: 3,
+      blades: 6,
+      volleys: 2,
       pieces: 10,
     },
   } satisfies Record<1 | 2 | 3, GiantCutterPhase>,
@@ -114,9 +114,12 @@ export const GIANT_CUTTER = {
     markRadius: 70,
   },
   /**
-   * Her whirl: she spins for `spinSeconds` while the ring of pieces grows to `reach`. Then she cuts her way down to Seven
-   * in `diveSeconds` (no lower than `lowest`; the ring turns `turnsPerSecond`). At the end, twice as many pieces as in
-   * the ring fly off at `flySpeed`, she is dizzy for `dizzySeconds`, and she flies back to her line in `backSeconds`.
+   * Her whirl: she spins for `spinSeconds` while the ring of pieces grows to `reach` (the ring turns `turnsPerSecond`).
+   * Then she sweeps through the field at `speed` on average: down to her side of the field (`sweepX` from the middle),
+   * at `above` over the height of Seven (no lower than `lowest`, no higher than `highest`), and across the whole field
+   * to the other side. While her ring turns, it catches each shot of Seven: nothing hurts her. At the end, twice as many
+   * pieces as in the ring fly off at `flySpeed`, she is dizzy for `dizzySeconds`, and she flies back to her line in
+   * `backSeconds`.
    */
   whirl: {
     spinSeconds: 0.6,
@@ -124,9 +127,11 @@ export const GIANT_CUTTER = {
     pieceRadius: 20,
     flyRadius: 17,
     turnsPerSecond: 0.8,
-    diveSeconds: 1.7,
-    lowest: -200,
-    above: 60,
+    speed: 720,
+    sweepX: 600,
+    above: 40,
+    lowest: -260,
+    highest: 120,
     flySpeed: 280,
     dizzySeconds: 1.1,
     backSeconds: 1,
@@ -193,7 +198,11 @@ export const BULLET_ANT = {
   radius: 62,
   hitPoints: 1400,
   entrySeconds: ARRIVAL.seconds,
-  /** She sits on the floor near the top edge and cleans her feelers, then she sees Seven. */
+  /**
+   * She lurks in her burrow, a dark hole in the floor of the tunnel near the top edge: only her feelers and her evil
+   * eyes show. The hole comes with the ground. She sees Seven, bursts out of it (clods of earth fly), and cries out. The
+   * hole stays on the floor for the fight.
+   */
   entrance: {
     floorY: 300,
     unawareSeconds: 1.2,

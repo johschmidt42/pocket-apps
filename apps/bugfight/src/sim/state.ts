@@ -1040,7 +1040,7 @@ export type GiantCutter = EnemyBase &
      * - "throwing": her blades fly (a second volley in phase 3).
      * - "recutting": she bends her head back to her sail and cuts new blades: her weak spot.
      * - "spinning": she spins on her line: the ring of pieces of leaf grows around her.
-     * - "whirling": she cuts her way down to Seven in her ring.
+     * - "whirling": she sweeps down and across the field in her ring (`leg` 0: down to her side, 1: across).
      * - "dizzy": the pieces flew off, she is dizzy: her weak spot.
      * - "returning": she flies back up to her line.
      */
@@ -1069,6 +1069,10 @@ export type GiantCutter = EnemyBase &
     /** The turn of her ring of leaf pieces in radians, and its size now (0 to 1 of its reach). */
     spin: number;
     ring: number;
+    /** The part of her sweep in her whirl: 0 down to her side, 1 across the field to the end (`endX`, `endY`). */
+    leg: number;
+    endX: number;
+    endY: number;
   };
 
 /** A leaf blade that the giant leafcutter threw. See `LEAF_BLADE` in `content/minibosses.ts`. */
@@ -1093,9 +1097,10 @@ export type BulletAnt = EnemyBase &
     kind: "bulletant";
     /**
      * - "waiting": over the field, before her start.
-     * - "entering": she sits on the floor, which comes with the ground, and cleans her feelers. Nothing hurts her.
+     * - "entering": she lurks in her burrow, which comes with the ground: only her feelers and her eyes show. Nothing
+     *   hurts her.
      * - "noticing": she sees Seven. Nothing hurts her.
-     * - "rising": she lifts off the floor and flies to her place. Nothing hurts her.
+     * - "rising": she bursts out of her burrow and flies to her place. Nothing hurts her.
      * - "roaring": she cries out. Nothing hurts her.
      * - "raging": her cry of rage at the start of phase 2 and 3. Nothing hurts her.
      * - "stalking": she flies to a place over Seven and waits for her next attack.

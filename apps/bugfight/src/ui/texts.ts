@@ -755,11 +755,11 @@ const ENGLISH = {
     bigseed:
       "A big seed of the seed cracker. It bounces off the sides of the field. Three stones crack it, and it drops pollen.",
     giantcutter:
-      "A soldier of the leafcutter ants, with jaws as sharp as scissors and leaves all over her. She glides along the top. A mark shows where you are, then she throws sharp leaf blades in arcs: they meet at the mark. From her second phase on she spins and cuts her way down to you. Hit her while she cuts new blades from the leaf on her back, or when she is dizzy after her whirl.",
+      "A soldier of the leafcutter ants, with jaws as sharp as scissors. She holds a big leaf high in her jaws and glides along the top. A mark shows where you are, then she throws sharp leaf blades in arcs: they meet at the mark. From her second phase on she spins and sweeps across the field, and her ring of leaves catches all your shots. Hit her while she cuts new blades from her leaf, or when she is dizzy after her whirl.",
     leafblade:
       "A sharp leaf blade of the giant leafcutter. It flies in an arc and whirls. Two stones tear it.",
     bulletant:
-      "The ant with the most painful sting in the world: big, black and fast. She hunts you. A line shows her sprint, then she shoots along it. Her sting costs two spots. She also shoots venom from her sting. The less life she has, the faster she gets. Hit her while she pants after her sprints.",
+      "The ant with the most painful sting in the world: big, black and fast. She lurks in her burrow, then she hunts you. A line shows her sprint, then she shoots along it. Her sting costs two spots. She also shoots venom from her sting. The less life she has, the faster she gets. Hit her while she pants after her sprints.",
     antqueen:
       "The boss of the ant nest. Four carrier ants carry her in the cap of an acorn from place to place. She sprays a fan of acid, bursts out rings of acid, rams through the field and commands her soldiers. When her huge back part bends or swells, its pale skin is open: shoot it there. Her carriers wear armor, and a new one comes for a dead one. Shoot all four fast, and she falls.",
     soldier:
@@ -1718,11 +1718,11 @@ const GERMAN: Texts = {
     bigseed:
       "Ein großer Samen des Körnerknackers. Er prallt an den Seiten des Feldes ab. Drei Kerne knacken ihn, und er lässt Pollen fallen.",
     giantcutter:
-      "Eine Soldatin der Blattschneiderameisen mit Kiefern so scharf wie eine Schere und Blättern überall. Sie gleitet oben hin und her. Eine Marke zeigt, wo du bist. Dann wirft sie scharfe Blattklingen im Bogen: Sie treffen sich an der Marke. Ab ihrer zweiten Phase dreht sie sich und schneidet sich zu dir hinunter. Triff sie, während sie neue Klingen aus dem Blatt auf ihrem Rücken schneidet oder wenn ihr nach dem Wirbel schwindlig ist.",
+      "Eine Soldatin der Blattschneiderameisen mit Kiefern so scharf wie eine Schere. Sie hält ein großes Blatt hoch in den Kiefern und gleitet oben hin und her. Eine Marke zeigt, wo du bist. Dann wirft sie scharfe Blattklingen im Bogen: Sie treffen sich an der Marke. Ab ihrer zweiten Phase dreht sie sich und fegt quer durch das Feld. Ihr Ring aus Blättern fängt dann alle deine Schüsse ab. Triff sie, während sie neue Klingen aus ihrem Blatt schneidet oder wenn ihr nach dem Wirbel schwindlig ist.",
     leafblade:
       "Eine scharfe Blattklinge der Riesen-Blattschneiderin. Sie fliegt im Bogen und wirbelt. Zwei Kerne zerreißen sie.",
     bulletant:
-      "Die Ameise mit dem schmerzhaftesten Stich der Welt: groß, schwarz und schnell. Sie jagt dich. Eine Linie zeigt ihren Sprint, dann schießt sie entlang der Linie. Ihr Stich kostet zwei Tupfen. Sie schießt auch Gift aus ihrem Stachel. Je weniger Leben sie hat, desto schneller wird sie. Triff sie, während sie nach ihren Sprints keucht.",
+      "Die Ameise mit dem schmerzhaftesten Stich der Welt: groß, schwarz und schnell. Sie lauert in ihrem Erdloch, dann jagt sie dich. Eine Linie zeigt ihren Sprint, dann schießt sie entlang der Linie. Ihr Stich kostet zwei Tupfen. Sie schießt auch Gift aus ihrem Stachel. Je weniger Leben sie hat, desto schneller wird sie. Triff sie, während sie nach ihren Sprints keucht.",
     antqueen:
       "Der Boss des Ameisennests. Vier Trägerameisen tragen sie in einem Eichelhütchen von Platz zu Platz. Sie sprüht Säurefächer, schleudert Säureringe, rammt quer durch das Feld und befiehlt ihren Soldatinnen. Biegt sich ihr riesiger Hinterleib oder schwillt er an, liegt seine helle Haut offen: Dort schieß hin. Ihre Träger tragen Panzer, und für einen toten kommt ein neuer. Schieß alle vier schnell ab, dann stürzt sie.",
     soldier:

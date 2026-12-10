@@ -1009,8 +1009,8 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
   bulletant: {
     figure: bulletAnt,
     motion: byState({
-      waiting: "groom",
-      entering: "groom",
+      waiting: "lurk",
+      entering: "lurk",
       noticing: "notice",
       rising: "rise",
       roaring: "roar",
@@ -1026,7 +1026,7 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     }),
     attackMotions: [
       "idle",
-      "groom",
+      "lurk",
       "notice",
       "rise",
       "roar",

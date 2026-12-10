@@ -1024,6 +1024,12 @@ export function createEffects(seed: number): Effects {
             particles.burst(event.x, event.y, LEAF_BITS);
             trauma = Math.max(trauma, TRAUMA.bang);
             break;
+          // The bullet ant bursts out of her burrow: clods and dust of earth fly, the screen shakes.
+          case "burrow-burst":
+            particles.burst(event.x, event.y, CLOD_CHUNKS);
+            particles.burst(event.x, event.y, CLOD_DUST);
+            trauma = Math.max(trauma, TRAUMA.blast);
+            break;
           // The bullet ant brakes at the end of her sprint: dust flies. A drop of venom leaves her sting with a flash.
           case "bullet-brake":
             particles.burst(event.x, event.y, IMPACT_DUST);

@@ -53,6 +53,9 @@ export function addGiantCutter(_group: GiantCutterGroup, enemies: Enemy[]): void
     markY: 0,
     spin: 0,
     ring: 0,
+    leg: 0,
+    endX: 0,
+    endY: 0,
     ...newBossParts(BOSS.hitPoints),
   });
 }
@@ -72,9 +75,31 @@ export function isCutterOpen(boss: GiantCutter): boolean {
   return boss.state === "recutting" || boss.state === "dizzy";
 }
 
-/** The part of the damage of a hit that she takes: none in her cries, much on her weak spot, little else. */
+/** True while the ring of her whirl turns around her: it catches each shot. */
+export function isRingUp(boss: GiantCutter): boolean {
+  return boss.state === "spinning" || boss.state === "whirling";
+}
+
+/** True while no weapon hurts her: in her entrance, her cries, and while her ring catches the shots. */
+export function isCutterShielded(boss: GiantCutter): boolean {
+  return isCutterUntouchable(boss) || isRingUp(boss);
+}
+
+/**
+ * The radius in which the weapons hit her: in her whirl, the outer edge of her ring. There her ring catches the shots,
+ * the beam and the bursts.
+ */
+export function cutterTargetRadius(boss: GiantCutter): number {
+  if (!isRingUp(boss)) return BOSS.radius;
+  return Math.max(BOSS.radius, BOSS.whirl.reach * boss.ring + BOSS.whirl.pieceRadius);
+}
+
+/**
+ * The part of the damage of a hit that she takes: none in her cries and in her whirl, much on her weak spot, little
+ * else.
+ */
 export function cutterDamage(boss: GiantCutter, damage: number): number {
-  if (isCutterUntouchable(boss)) return 0;
+  if (isCutterShielded(boss)) return 0;
   return damage * (isCutterOpen(boss) ? BOSS.openDamage : BOSS.closedDamage);
 }
 
@@ -242,14 +267,37 @@ function turnRing(boss: GiantCutter): void {
   boss.spin += BOSS.whirl.turnsPerSecond * 2 * Math.PI * TICK_SECONDS;
 }
 
-/** She cuts her way down to Seven: to a place a little over him, no lower than `lowest`. */
-function startDive(state: GameState, boss: GiantCutter): void {
-  const { above, lowest } = BOSS.whirl;
+/**
+ * Her sweep: first down to her side of the field, at the height of Seven, then across the whole field to the other
+ * side. A sweep from the middle goes to the side away from Seven first.
+ */
+function startSweep(state: GameState, boss: GiantCutter): void {
+  const { sweepX, above, lowest, highest } = BOSS.whirl;
+  const side = boss.x === 0 ? (state.player.x > 0 ? -1 : 1) : Math.sign(boss.x);
+  const y = within(state.player.y + above, lowest, highest);
   boss.fromX = boss.x;
   boss.fromY = boss.y;
-  boss.toX = within(state.player.x, -FIELD.width / 2 + BOSS.radius, FIELD.width / 2 - BOSS.radius);
-  boss.toY = Math.max(state.player.y + above, lowest);
+  boss.toX = side * sweepX;
+  boss.toY = y;
+  boss.endX = -side * sweepX;
+  boss.endY = y;
+  boss.leg = 0;
   setState(boss, "whirling");
+}
+
+/** Her sweep in one tick, at her speed on each part of its way. Returns true at its end. */
+function sweep(boss: GiantCutter): boolean {
+  const way = Math.hypot(boss.toX - boss.fromX, boss.toY - boss.fromY);
+  if (moveOnWay(boss, way / BOSS.whirl.speed) < 1) return false;
+  if (boss.leg > 0) return true;
+  // The first part is over: now across the field.
+  boss.leg = 1;
+  boss.fromX = boss.x;
+  boss.fromY = boss.y;
+  boss.toX = boss.endX;
+  boss.toY = boss.endY;
+  boss.stateTicks = 0;
+  return false;
 }
 
 /** After she is dizzy: she flies back up to her line. */
@@ -319,11 +367,11 @@ export function moveGiantCutter(
     case "spinning":
       turnRing(boss);
       boss.ring = Math.min(boss.stateTicks / ticksOf(BOSS.whirl.spinSeconds), 1);
-      if (boss.ring >= 1) startDive(state, boss);
+      if (boss.ring >= 1) startSweep(state, boss);
       return;
     case "whirling":
       turnRing(boss);
-      if (moveOnWay(boss, BOSS.whirl.diveSeconds) < 1) return;
+      if (!sweep(boss)) return;
       burstRing(state, boss, events);
       setState(boss, "dizzy");
       return;
@@ -336,9 +384,26 @@ export function moveGiantCutter(
   }
 }
 
-/** After a hit: she flinches. A new phase starts with a cry of rage, and with the first attack of its order. */
-export function hurtGiantCutter(boss: GiantCutter, before: number, events: SimEvent[]): void {
+/**
+ * After a hit: she flinches. In her whirl, her ring caught the shot: bits of leaf fly at the side of the ring to Seven.
+ * A new phase starts with a cry of rage, and with the first attack of its order.
+ */
+export function hurtGiantCutter(
+  state: GameState,
+  boss: GiantCutter,
+  before: number,
+  events: SimEvent[],
+): void {
   flinch(boss, before, isCutterOpen(boss));
+  if (isRingUp(boss)) {
+    const angle = Math.atan2(state.player.y - boss.y, state.player.x - boss.x);
+    const reach = BOSS.whirl.reach * boss.ring;
+    events.push({
+      type: "leaf-hit",
+      x: boss.x + Math.cos(angle) * reach,
+      y: boss.y + Math.sin(angle) * reach,
+    });
+  }
   if (!nextPhase(boss, events)) return;
   boss.attacks = 0;
   // Her cry stops her whirl: the pieces fall away.

@@ -89,6 +89,7 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "blade-throw": "jawSnap",
   "whirl-spin": "trickTwist",
   "whirl-burst": "leafCut",
+  "burrow-burst": "caveinClod",
   "bullet-sprint": "hornetHunt",
   "bullet-brake": "chaferDrop",
   "venom-shot": "enemySpit",

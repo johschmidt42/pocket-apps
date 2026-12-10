@@ -163,7 +163,7 @@ describe("the giant leafcutter", () => {
     expect(simOf("leafblade").lootless).toBe(true);
   });
 
-  test("at 2/3 of her life she rages; then she whirls: a ring of pieces, down to Seven, they fly off, she is dizzy", () => {
+  test("at 2/3 of her life she rages; then she whirls: a ring of pieces, a sweep down and across the field, twice as many pieces fly off, she is dizzy", () => {
     const { state, boss } = afterEntrance();
     const events = hurtTo(state, boss, 0.6);
     expect(events.some((event) => event.type === "boss-rage")).toBe(true);
@@ -183,11 +183,18 @@ describe("the giant leafcutter", () => {
     expect(simOf("giantcutter").moreBodies?.(boss)).toHaveLength(BOSS.phases[2].pieces);
     const before = state.drops.length;
     const spin = boss.spin;
+    // Her sweep: first down to her side of the field, at the height of Seven, then across the whole field.
+    const side = Math.sign(boss.toX);
+    expect(Math.abs(boss.toX)).toBe(BOSS.whirl.sweepX);
+    expect(boss.toY).toBeCloseTo(-150 + BOSS.whirl.above);
+    expect(boss.endX).toBe(-side * BOSS.whirl.sweepX);
     step(state, NO_INPUT);
     // The ring turns.
     expect(boss.spin).toBeGreaterThan(spin);
+    runUntil(state, () => boss.leg === 1);
+    expect(boss.x).toBeCloseTo(side * BOSS.whirl.sweepX);
     runUntil(state, () => boss.state === "dizzy");
-    expect(boss.x).toBeCloseTo(250);
+    expect(boss.x).toBeCloseTo(-side * BOSS.whirl.sweepX);
     expect(boss.y).toBeCloseTo(-150 + BOSS.whirl.above);
     // Twice as many pieces as in the ring fly off, away from her.
     const flying = state.drops.slice(before).filter((drop) => drop.look === "leaf");
@@ -201,12 +208,41 @@ describe("the giant leafcutter", () => {
     expect(boss.y).toBeCloseTo(TOP, 0);
   });
 
-  test("never whirls down too low", () => {
+  test("never sweeps too low or too high, and from the middle she goes to the side away from Seven first", () => {
     const { state, boss } = afterEntrance();
     hurtTo(state, boss, 0.6);
     state.player.y = -420;
+    runUntil(state, () => boss.state === "spinning", 30);
+    boss.x = 0;
+    state.player.x = 200;
+    runUntil(state, () => boss.state === "whirling");
+    expect(boss.toX).toBe(-BOSS.whirl.sweepX);
     runUntil(state, () => boss.state === "dizzy", 30);
     expect(boss.y).toBeCloseTo(BOSS.whirl.lowest);
+    hurtTo(state, boss, 0.3);
+    state.player.y = 400;
+    runUntil(state, () => boss.state === "whirling", 30);
+    expect(boss.toY).toBe(BOSS.whirl.highest);
+  });
+
+  test("her ring catches each shot in her whirl: nothing hurts her, and bits of leaf fly", () => {
+    const { state, boss } = afterEntrance();
+    hurtTo(state, boss, 0.6);
+    runUntil(state, () => boss.state === "whirling", 30);
+    const sim = simOf("giantcutter");
+    // The weapons hit her at the edge of her ring, and do nothing.
+    expect(sim.targetRadius?.(boss)).toBeCloseTo(BOSS.whirl.reach + BOSS.whirl.pieceRadius);
+    expect(sim.damage?.(boss, "stone", 10)).toBe(0);
+    expect(sim.gasProof?.(boss)).toBe(true);
+    expect(sim.silkProof?.(boss)).toBe(true);
+    const hitPoints = boss.hitPoints;
+    const events: SimEvent[] = [];
+    hurt(state, boss, 0, events);
+    expect(boss.hitPoints).toBe(hitPoints);
+    expect(events.some((event) => event.type === "leaf-hit")).toBe(true);
+    // Out of her whirl, the weapons hit her body.
+    runUntil(state, () => boss.state === "dizzy", 30);
+    expect(sim.targetRadius?.(boss)).toBe(BOSS.radius);
   });
 
   test("a cry in her whirl stops the ring", () => {

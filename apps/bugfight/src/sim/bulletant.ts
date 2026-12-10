@@ -344,7 +344,7 @@ function after(boss: BulletAnt, seconds: number): boolean {
   return boss.stateTicks >= ticksOf(seconds / rageOf(boss));
 }
 
-/** Her entrance in one tick: she sits on the floor, sees Seven, lifts off and cries out. */
+/** Her entrance in one tick: she lurks in her burrow, sees Seven, bursts out and cries out. */
 function enterArena(
   state: GameState,
   boss: BulletAnt,
@@ -357,6 +357,10 @@ function enterArena(
   }
   if (boss.state !== "entering" && boss.state !== "noticing" && boss.state !== "rising") return;
   const next = floorEntrance(state, boss, boss.state, BOSS.entrance, BOSS.entrySeconds, group.top);
+  // She bursts out of her burrow.
+  if (next === "rising" && boss.state !== "rising") {
+    events.push({ type: "burrow-burst", x: boss.x, y: boss.y });
+  }
   if (next === "roar") roar(boss, events);
   else if (next !== boss.state) setState(boss, next);
 }

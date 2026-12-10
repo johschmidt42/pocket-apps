@@ -48,6 +48,7 @@ import { createShellsView } from "./shells-view.ts";
 import { createLeapMarkView } from "./leap-mark-view.ts";
 import { createBossMarksView } from "./boss-marks-view.ts";
 import { createLeafPileView } from "./leaf-pile-view.ts";
+import { createBurrowView } from "./burrow-view.ts";
 import { createSeedPileView } from "./seed-pile-view.ts";
 import { createLanternsView } from "./lanterns-view.ts";
 import { createLessonView } from "./lesson-view.ts";
@@ -186,6 +187,7 @@ const SCENE_ORDER = [
   "shop",
   "seedPile",
   "leafPile",
+  "burrow",
   "leapMark",
   "bossMarks",
   "enemies",
@@ -241,6 +243,7 @@ const UPDATE_ORDER = allLayers([
   "shop",
   "seedPile",
   "leafPile",
+  "burrow",
   "leapMark",
   "bossMarks",
   "enemies",
@@ -306,6 +309,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const leapMark = createLeapMarkView();
   const bossMarks = createBossMarksView();
   const leafPile = createLeafPileView();
+  const burrow = createBurrowView();
   const seedPile = createSeedPileView();
   const drops = createDropsView();
   const seeds = createSeedsView();
@@ -509,6 +513,18 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: null,
       dispose: leafPile.dispose,
+    },
+    // The burrow of the bullet ant: as the piles of the other mini bosses.
+    burrow: {
+      object: burrow.object,
+      update: (state) => {
+        const show = state.enemies.some(
+          (enemy) => enemy.kind === "bulletant" && enemy.state !== "waiting",
+        );
+        burrow.update(show, show ? arrivalOf(state) : 0);
+      },
+      reset: null,
+      dispose: burrow.dispose,
     },
     // The mark of the leap of the seed cracker, on the floor under the enemies.
     leapMark: {
