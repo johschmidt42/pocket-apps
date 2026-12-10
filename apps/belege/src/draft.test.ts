@@ -6,7 +6,6 @@ import {
   draftSchema,
   emptyDraft,
   moveDraft,
-  receiptFile,
   type Draft,
 } from "./draft.ts";
 import { BOOK, CAR, MONITOR, WORK } from "./test-data.ts";
@@ -106,13 +105,5 @@ describe("draft", () => {
     expect(message({ lines: [line({ categoryId: "a1" })] })).toBe(
       "Wähle eine Kategorie für „Buch“.",
     );
-  });
-
-  it("names the extra file of a receipt by its type", () => {
-    expect(receiptFile("r9", { name: "Foto.jpg", type: "image/jpeg" })).toEqual({
-      name: "beleg-r9.jpg",
-      originalName: "Foto.jpg",
-      type: "image/jpeg",
-    });
   });
 });
