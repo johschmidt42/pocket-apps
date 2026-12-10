@@ -1,0 +1,532 @@
+import {
+  AiDataNotice,
+  aiMessage,
+  AiSetupNotice,
+  AiUsageSummary,
+  imageForAi,
+  imageMessage,
+  pdfForAi,
+  pdfMessage,
+  useAi,
+  type AiMessage,
+  type AiUsage,
+  type AskAi,
+} from "@pocket-apps/core/ai";
+import { CameraButton } from "@pocket-apps/core/camera-button";
+import { errorText } from "@pocket-apps/core/error-text";
+import { FileButton } from "@pocket-apps/core/file-button";
+import { newId } from "@pocket-apps/core/new-id";
+import { Alert, AlertDescription } from "@pocket-apps/ui/components/alert";
+import { Button } from "@pocket-apps/ui/components/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@pocket-apps/ui/components/card";
+import { Input } from "@pocket-apps/ui/components/input";
+import { Label } from "@pocket-apps/ui/components/label";
+import { NativeSelect, NativeSelectOption } from "@pocket-apps/ui/components/native-select";
+import { Textarea } from "@pocket-apps/ui/components/textarea";
+import {
+  ArrowLeft,
+  Camera,
+  FileText,
+  LoaderCircle,
+  Paperclip,
+  Plus,
+  Sparkles,
+  X,
+} from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  checkDraft,
+  checkedSum,
+  moveDraft,
+  receiptFile,
+  type Draft,
+  type DraftLine,
+} from "./draft.ts";
+import { LineRow } from "./line-row.tsx";
+import { formatEuro } from "./money.ts";
+import { aiAnswerSchema, buildInstructions, draftFromAnswer, FILE_TEXT } from "./receipt-ai.ts";
+import { saveReceipt } from "./receipts.ts";
+import { useDataFile, type Receipt } from "./schema.ts";
+
+export type ReceiptFormPageProps = {
+  /** The saved receipt, or `null` for a new one. */
+  receipt: Receipt | null;
+  /** The form. It comes from the browser history, so it stays over a reload. */
+  draft: Draft;
+  /** Only for tests: a fake for the requests to the AI. */
+  ask: AskAi | undefined;
+  onDraft: (draft: Draft) => void;
+  onSaved: (receipt: Receipt) => void;
+  onCancel: () => void;
+};
+
+type Phase = { kind: "idle" } | { kind: "reading" } | { kind: "saving" };
+
+/** The size of a file for the screen: "240 KB" or "3,4 MB". */
+function fileSize(bytes: number): string {
+  if (bytes < 1024 * 1024) return `${String(Math.max(1, Math.round(bytes / 1024)))} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1).replace(".", ",")} MB`;
+}
+
+/** The message to the AI with the file, or the problem with the file as a German sentence. */
+async function fileMessage(file: File): Promise<AiMessage | string> {
+  if (file.type === "application/pdf") {
+    const check = await pdfForAi(file);
+    if (check.kind !== "ok") return pdfMessage(check);
+    return { role: "user", text: FILE_TEXT, pdfs: [check.pdf] };
+  }
+  if (file.type.startsWith("image/")) {
+    const check = await imageForAi(file);
+    if (check.kind !== "ok") return imageMessage(check);
+    return { role: "user", text: FILE_TEXT, images: [check.image] };
+  }
+  return "Die KI liest nur Fotos und PDF-Dateien.";
+}
+
+/**
+ * The form of a new or a saved receipt. The user picks a photo or a PDF file, lets the AI read
+ * it, checks the lines that count and saves. Without the AI, the user types the lines.
+ */
+export function ReceiptFormPage({
+  receipt,
+  draft,
+  ask,
+  onDraft,
+  onSaved,
+  onCancel,
+}: ReceiptFormPageProps) {
+  const { data, update, files } = useDataFile();
+  const { state: ai, reload } = useAi(ask);
+  // The picked file. It is not in the browser history: it is gone after a reload.
+  const [file, setFile] = useState<File | null>(null);
+  const [phase, setPhase] = useState<Phase>({ kind: "idle" });
+  const [error, setError] = useState<string | null>(null);
+  const [usage, setUsage] = useState<AiUsage | null>(null);
+  const request = useRef<AbortController | null>(null);
+  const group = data.groups.find((item) => item.id === draft.groupId) ?? data.groups[0];
+
+  // Cancel a running request when the page closes.
+  useEffect(() => {
+    return () => {
+      request.current?.abort();
+    };
+  }, []);
+
+  if (!group) return null;
+  const busy = phase.kind !== "idle";
+  const lostFile = file === null && receipt === null && draft.fileName !== null;
+
+  function changeLine(changed: DraftLine) {
+    onDraft({
+      ...draft,
+      lines: draft.lines.map((line) => (line.id === changed.id ? changed : line)),
+    });
+  }
+
+  function pickFile(picked: File) {
+    setFile(picked);
+    setError(null);
+    const next = { ...draft, fileName: picked.name };
+    onDraft(next);
+    // The AI reads the file at once, if it is set up.
+    if (ai.status === "ready") void read(ai.ask, picked, next);
+  }
+
+  /** The AI reads `source`, and its answer fills `base`: the form at the start of the request. */
+  async function read(askAi: AskAi, source: File, base: Draft) {
+    if (!group) return;
+    setError(null);
+    const message = await fileMessage(source);
+    if (typeof message === "string") {
+      setError(message);
+      return;
+    }
+    const controller = new AbortController();
+    request.current = controller;
+    setPhase({ kind: "reading" });
+    const result = await askAi({
+      instructions: buildInstructions(group),
+      messages: [message],
+      schema: aiAnswerSchema,
+      signal: controller.signal,
+    });
+    setPhase({ kind: "idle" });
+    if (result.kind === "canceled") return;
+    if (result.kind !== "ok") {
+      setError(aiMessage(result));
+      return;
+    }
+    setUsage(result.usage);
+    if (result.data.status === "no_receipt") {
+      setError(result.data.message ?? "Die KI hat in der Datei keinen Beleg gefunden.");
+      return;
+    }
+    onDraft(draftFromAnswer(base, result.data, group));
+  }
+
+  async function save() {
+    if (lostFile) {
+      setError("Die Datei fehlt. Wähle sie noch einmal, oder speichere ohne Datei.");
+      return;
+    }
+    const check = checkDraft(draft, data.groups);
+    if (check.kind === "error") {
+      setError(check.message);
+      return;
+    }
+    setError(null);
+    const id = receipt?.id ?? newId();
+    const oldFile = receipt?.file ?? null;
+    let savedFile = oldFile;
+    if (file) {
+      if (!files) {
+        setError("Die App hat keinen Speicherort für die Datei.");
+        return;
+      }
+      savedFile = receiptFile(id, file);
+      setPhase({ kind: "saving" });
+      try {
+        await files.write(savedFile.name, file);
+      } catch (writeError) {
+        setPhase({ kind: "idle" });
+        setError(`Die Datei wurde nicht gespeichert: ${errorText(writeError)}`);
+        return;
+      }
+      setPhase({ kind: "idle" });
+    }
+    const saved: Receipt = { id, file: savedFile, ...check.fields };
+    update((current) => saveReceipt(current, saved));
+    // A new file with another extension replaces the old file.
+    if (files && oldFile && savedFile && oldFile.name !== savedFile.name) {
+      // A failed remove only leaves a file behind.
+      files.remove(oldFile.name).catch(() => undefined);
+    }
+    onSaved(saved);
+  }
+
+  const sum = checkedSum(draft);
+
+  return (
+    <main className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4">
+      <div className="flex items-center gap-2">
+        <Button variant="ghost" size="icon" aria-label="Zurück" onClick={onCancel}>
+          <ArrowLeft />
+        </Button>
+        <h2 className="text-xl font-semibold">{receipt ? "Beleg bearbeiten" : "Neuer Beleg"}</h2>
+      </div>
+
+      <form
+        className="flex flex-col gap-4"
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          void save();
+        }}
+      >
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              <h3>Datei</h3>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            {file ? (
+              <div className="flex min-w-0 items-center gap-2 rounded-xl border p-2 text-sm">
+                <FileText aria-hidden="true" className="size-4 shrink-0" />
+                <span className="min-w-0 flex-1 truncate">{file.name}</span>
+                <span className="shrink-0 text-muted-foreground">{fileSize(file.size)}</span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  className="pointer-coarse:size-8"
+                  aria-label={`${file.name} abwählen`}
+                  disabled={busy}
+                  onClick={() => {
+                    setFile(null);
+                    setUsage(null);
+                    onDraft({ ...draft, fileName: receipt?.file?.originalName ?? null });
+                  }}
+                >
+                  <X />
+                </Button>
+              </div>
+            ) : receipt?.file ? (
+              <p className="flex min-w-0 items-center gap-2 text-sm">
+                <Paperclip aria-hidden="true" className="size-4 shrink-0" />
+                <span className="truncate">{receipt.file.originalName || receipt.file.name}</span>
+              </p>
+            ) : lostFile ? (
+              <Alert>
+                <AlertDescription className="flex flex-col items-start gap-2">
+                  Die Datei „{draft.fileName}“ ist nach dem Neuladen weg. Wähle sie noch einmal.
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setError(null);
+                      onDraft({ ...draft, fileName: null });
+                    }}
+                  >
+                    Ohne Datei weiter
+                  </Button>
+                </AlertDescription>
+              </Alert>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Ein Foto oder ein PDF der Rechnung. Ohne Datei trägst du die Positionen von Hand
+                ein.
+              </p>
+            )}
+            <div className="grid grid-cols-1 gap-2 sm:flex">
+              <CameraButton variant="outline" inputLabel="Kamera" disabled={busy} onFile={pickFile}>
+                <Camera data-icon="inline-start" />
+                Foto aufnehmen
+              </CameraButton>
+              <FileButton
+                variant="outline"
+                accept="image/*,application/pdf"
+                inputLabel="Beleg-Datei"
+                disabled={busy}
+                onFile={pickFile}
+              >
+                <Paperclip data-icon="inline-start" />
+                {receipt?.file || file ? "Andere Datei wählen" : "Datei wählen"}
+              </FileButton>
+            </div>
+
+            {file && aiPart(file)}
+            {usage && <AiUsageSummary usage={usage} label="KI-Anfrage" />}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              <h3>Angaben</h3>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Field label="Gruppe" id="receipt-group">
+              <NativeSelect
+                id="receipt-group"
+                className="w-full"
+                value={group.id}
+                disabled={busy}
+                onChange={(event) => {
+                  const next = data.groups.find((item) => item.id === event.target.value);
+                  if (next) onDraft(moveDraft(draft, next));
+                }}
+              >
+                {data.groups.map((item) => (
+                  <NativeSelectOption key={item.id} value={item.id}>
+                    {item.name}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </Field>
+            <Field label="Datum der Zahlung" id="receipt-date">
+              <Input
+                id="receipt-date"
+                type="date"
+                value={draft.date}
+                disabled={busy}
+                onChange={(event) => {
+                  onDraft({ ...draft, date: event.target.value });
+                }}
+              />
+            </Field>
+            <Field label="Titel" id="receipt-title">
+              <Input
+                id="receipt-title"
+                value={draft.title}
+                placeholder="z. B. Fachbuch TypeScript"
+                disabled={busy}
+                onChange={(event) => {
+                  onDraft({ ...draft, title: event.target.value });
+                }}
+              />
+            </Field>
+            <Field label="Händler" id="receipt-vendor">
+              <Input
+                id="receipt-vendor"
+                value={draft.vendor}
+                placeholder="z. B. Thalia"
+                disabled={busy}
+                onChange={(event) => {
+                  onDraft({ ...draft, vendor: event.target.value });
+                }}
+              />
+            </Field>
+            <Field label="Summe der ganzen Rechnung (optional)" id="receipt-total">
+              <Input
+                id="receipt-total"
+                inputMode="decimal"
+                className="tabular-nums"
+                value={draft.total}
+                placeholder="0,00"
+                disabled={busy}
+                onChange={(event) => {
+                  onDraft({ ...draft, total: event.target.value });
+                }}
+              />
+            </Field>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              <h3>Positionen</h3>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            {draft.lines.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                Noch keine Positionen. Lass die KI die Datei lesen, oder füge eine Position hinzu.
+              </p>
+            ) : (
+              <ul aria-label="Positionen" className="flex flex-col gap-2">
+                {draft.lines.map((line, index) => (
+                  <LineRow
+                    key={line.id}
+                    line={line}
+                    number={index + 1}
+                    categories={group.categories}
+                    disabled={busy}
+                    onChange={changeLine}
+                    onRemove={() => {
+                      onDraft({
+                        ...draft,
+                        lines: draft.lines.filter((item) => item.id !== line.id),
+                      });
+                    }}
+                  />
+                ))}
+              </ul>
+            )}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={busy}
+                onClick={() => {
+                  const line: DraftLine = {
+                    id: newId(),
+                    checked: true,
+                    text: "",
+                    amount: "",
+                    categoryId: group.categories[0]?.id ?? "",
+                  };
+                  onDraft({ ...draft, lines: [...draft.lines, line] });
+                }}
+              >
+                <Plus data-icon="inline-start" />
+                Position hinzufügen
+              </Button>
+              <p className="text-sm">
+                Angehakt: <span className="font-semibold tabular-nums">{formatEuro(sum)}</span>
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Field label="Notiz" id="receipt-note">
+          <Textarea
+            id="receipt-note"
+            value={draft.note}
+            disabled={busy}
+            onChange={(event) => {
+              onDraft({ ...draft, note: event.target.value });
+            }}
+          />
+        </Field>
+
+        {error && (
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
+
+        <div className="flex justify-end gap-2">
+          <Button type="button" variant="ghost" disabled={busy} onClick={onCancel}>
+            Abbrechen
+          </Button>
+          <Button type="submit" disabled={busy}>
+            {phase.kind === "saving" && (
+              <LoaderCircle data-icon="inline-start" className="animate-spin" />
+            )}
+            Speichern
+          </Button>
+        </div>
+      </form>
+    </main>
+  );
+
+  /** The AI part under the file: the notice and the button, or what the AI needs first. */
+  function aiPart(picked: File): ReactNode {
+    switch (ai.status) {
+      case "loading":
+        return null;
+      case "not-set-up":
+        return <AiSetupNotice feature="liest deine Belege" onClose={reload} />;
+      case "error":
+        return (
+          <Alert variant="destructive">
+            <AlertDescription>{ai.message}</AlertDescription>
+          </Alert>
+        );
+      case "ready": {
+        const askAi = ai.ask;
+        return (
+          <div className="flex flex-col gap-3 border-t pt-3">
+            <AiDataNotice
+              provider={ai.provider}
+              data="die Datei und die Namen der Gruppe und ihrer Kategorien"
+            />
+            {phase.kind === "reading" ? (
+              <div className="flex items-center justify-between gap-2">
+                <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+                  Die KI liest den Beleg …
+                </p>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    request.current?.abort();
+                  }}
+                >
+                  Abbrechen
+                </Button>
+              </div>
+            ) : (
+              <Button
+                type="button"
+                className="self-start"
+                disabled={busy}
+                onClick={() => void read(askAi, picked, draft)}
+              >
+                <Sparkles data-icon="inline-start" />
+                Mit KI lesen
+              </Button>
+            )}
+          </div>
+        );
+      }
+    }
+  }
+}
+
+/** A label above an input. */
+function Field({ label, id, children }: { label: string; id: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <Label htmlFor={id}>{label}</Label>
+      {children}
+    </div>
+  );
+}
