@@ -102,7 +102,7 @@ import {
   moveEarwig,
   startEarwigAttacks,
 } from "./earwigs.ts";
-import { ticksOf, type Heading } from "./enemy-helpers.ts";
+import { ticksOf, type Heading, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { addHornets, firstHornetAttack, moveHornet, startHornetAttacks } from "./hornets.ts";
 import {
@@ -183,6 +183,32 @@ import {
   seedCrackerDied,
 } from "./seedcracker.ts";
 import { addBigSeeds, bigSeedDied, moveBigSeed, seedsLeave } from "./bigseeds.ts";
+import {
+  addGiantCutter,
+  cutterDamage,
+  cutterKeep,
+  cutterTargetRadius,
+  isCutterShielded,
+  ringCatch,
+  giantCutterDied,
+  hurtGiantCutter,
+  isCutterUntouchable,
+  moveGiantCutter,
+  whirlPieces,
+} from "./giantcutter.ts";
+import { addLeafBlades, bladeLine, bladesLeave, moveLeafBlade } from "./leafblades.ts";
+import {
+  addBulletAnt,
+  bulletAntDamage,
+  bulletAntDied,
+  bulletAntKeep,
+  bulletAntParts,
+  hurtBulletAnt,
+  isBulletAntUntouchable,
+  moveBulletAnt,
+  sprintLine,
+} from "./bulletant.ts";
+import { BULLET_ANT } from "../content/minibosses.ts";
 
 /**
  * The sim logic of each kind of enemy, in one record. Each kind has its own file with its start, its moves and its
@@ -235,6 +261,12 @@ export type EnemyKindSim<K extends EnemyKindName> = {
    */
   startAttacks:
     ((state: GameState, free: EnemyOf<K>[], group: GroupOf<K>, events: SimEvent[]) => void) | null;
+  /**
+   * A cover around the enemy that catches each hit now, for example the ring of leaves of the giant leafcutter: the
+   * place where it catches the hit (at its side to Seven), or null while there is none. A caught hit does nothing: no
+   * damage, no hit of the enemy. `null`: the kind has no such cover.
+   */
+  shield: ((state: GameState, enemy: EnemyOf<K>) => Point | null) | null;
   /** A shell that takes a hit before the body. Returns true if it took the hit: then the body is not hurt. */
   shell: ((enemy: EnemyOf<K>, damage: number, events: SimEvent[]) => boolean) | null;
   /** Comes after each hit on the body, also after the last one. `before` is the hit points before the hit. */
@@ -295,6 +327,7 @@ export type EnemyKindSim<K extends EnemyKindName> = {
  */
 const PLAIN = {
   startAttacks: null,
+  shield: null,
   shell: null,
   onHurt: null,
   onDeath: null,
@@ -747,6 +780,72 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
   },
   // The boss of chapter 1 (see `antqueen.ts`). Nothing hurts her in her entrance. The open skin of her back part is
   // her weak spot.
+  // A prototype of a mini boss (see `giantcutter.ts`). Nothing hurts her in her entrance and her cries. While she whets
+  // her jaws after a throw, and while she is dizzy after her whirl, she is open. The pieces of her whirl hurt Seven.
+  giantcutter: {
+    ...PLAIN,
+    add: addGiantCutter,
+    move: moveGiantCutter,
+    damage: (boss, _by, damage) => cutterDamage(boss, damage),
+    // In her whirl, her ring catches each shot, the beam and the bursts at its edge, and it blows the gas and the net
+    // of a silk bomb away: nothing hurts her.
+    targetRadius: cutterTargetRadius,
+    shield: ringCatch,
+    gasProof: isCutterShielded,
+    silkProof: isCutterShielded,
+    harmless: isCutterUntouchable,
+    moreBodies: whirlPieces,
+    onHurt: (_state, boss, before, events) => {
+      hurtGiantCutter(boss, before, events);
+    },
+    onDeath: giantCutterDied,
+    lootless: true,
+    botIgnores: isCutterShielded,
+    // The bot keeps out of the ring of her whirl.
+    botKeep: cutterKeep,
+    botWeapon: () => "own",
+  },
+  // A leaf blade of the giant leafcutter (see `leafblades.ts`): it flies on an arc. Its kind removes the blades that left
+  // the field. The bot gets out of its way and does not aim at it; two stones tear it.
+  leafblade: {
+    ...PLAIN,
+    add: addLeafBlades,
+    move: (_state, blade) => {
+      moveLeafBlade(blade);
+    },
+    startAttacks: (state) => {
+      bladesLeave(state);
+    },
+    inLine: bladeLine,
+    lootless: true,
+    botIgnores: () => true,
+    botWeapon: () => "own",
+  },
+  // A prototype of a mini boss (see `bulletant.ts`). Nothing hurts her in her entrance and her cries. She pants after
+  // her sprints: her weak spot. Her sting hurts more than other bodies.
+  bulletant: {
+    ...PLAIN,
+    add: addBulletAnt,
+    move: moveBulletAnt,
+    damage: (boss, _by, damage) => bulletAntDamage(boss, damage),
+    gasProof: isBulletAntUntouchable,
+    silkProof: isBulletAntUntouchable,
+    harmless: isBulletAntUntouchable,
+    stingSpots: BULLET_ANT.stingSpots,
+    // Her head and her sting reach out of the circle of her body.
+    moreBodies: bulletAntParts,
+    // Her sprint goes in a straight line: the bot gets out of it.
+    inLine: sprintLine,
+    onHurt: (_state, boss, before, events) => {
+      hurtBulletAnt(boss, before, events);
+    },
+    onDeath: bulletAntDied,
+    lootless: true,
+    botIgnores: isBulletAntUntouchable,
+    // The bot keeps away from her body: she flies fast, and her sting costs two spots. Also while she pants.
+    botKeep: bulletAntKeep,
+    botWeapon: () => "own",
+  },
   antqueen: {
     ...PLAIN,
     add: addAntQueen,

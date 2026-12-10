@@ -1157,9 +1157,82 @@ const seedCracker = (
   </>
 );
 
+/**
+ * The giant leafcutter (a prototype): a huge rust head with two lobes and spines at its back, angry eyes, long feelers,
+ * two dark jaws that cross as scissors, and a green piece of leaf in them. A small body under it.
+ */
+const giantCutter = (
+  <>
+    <ellipse cx="20" cy="34" rx="6" ry="4.4" fill="#4e2412" stroke={OUTLINE} strokeWidth="1.4" />
+    {both(
+      <>
+        {limb("M11.5 10 L5.5 5.5 L2.5 9", "#5a2a12", 1.2)}
+        <path d="M10 8.5 L6.5 2.5 L13.5 6" fill="#7a3414" stroke={OUTLINE} strokeWidth="1" />
+        <circle cx="13" cy="10" r="6.6" fill="#b4562a" stroke={OUTLINE} strokeWidth="1.6" />
+      </>,
+    )}
+    <ellipse cx="20" cy="16" rx="13" ry="10.5" fill="#b4562a" stroke={OUTLINE} strokeWidth="1.8" />
+    <path d="M20 6.5 L20 11" stroke="#7a3414" strokeWidth="1.1" strokeLinecap="round" />
+    {both(
+      <>
+        {eye(14.8, 15.5, 2.6)}
+        {brow("M11.2 11.6 L17.4 13.6")}
+      </>,
+    )}
+    <path
+      d="M13 29.5 Q19.5 37.5 27 30.5 L26 28.5 Q19.5 33 14.5 27.5 Z"
+      fill="#6aa83d"
+      stroke={OUTLINE}
+      strokeWidth="1.1"
+    />
+    {both(
+      <path
+        d="M15 23 Q16.5 30 25 33.5"
+        fill="none"
+        stroke="#2b1a12"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+      />,
+    )}
+  </>
+);
+
+/**
+ * The bullet ant (a prototype): a glossy black ant seen from above, her head at the top with angry eyes and toothed
+ * jaws, a hump on her thorax, a big node, a heavy back part with a red shine, and a long sting with a pink drop of venom.
+ */
+const bulletAnt = (
+  <>
+    {both(
+      <>
+        {limb("M17 17 L10 13 L6 15.5", "#3a1f18", 1.3)}
+        {limb("M17 19.5 L9 21 L6 26", "#3a1f18", 1.3)}
+        {limb("M17.5 21.5 L12 27.5 L11 33", "#3a1f18", 1.3)}
+        {limb("M17 6 L12.5 3 L9 5.5", "#3a1f18", 1.1)}
+        <path d="M16.5 4 Q15.5 1 18.5 0.8" fill="#3a1a12" stroke={OUTLINE} strokeWidth="1" />
+      </>,
+    )}
+    <ellipse cx="20" cy="30" rx="6.6" ry="6.4" fill="#1d1211" stroke={OUTLINE} strokeWidth="1.5" />
+    <ellipse cx="18" cy="28.5" rx="1.8" ry="3" fill="#5a2a22" />
+    <path d="M18.6 36 L20 39.6 L21.4 36 Z" fill="#6b1e14" stroke={OUTLINE} strokeWidth="0.8" />
+    <circle cx="20" cy="39" r="1.1" fill="#ff7ab8" />
+    <circle cx="20" cy="22.5" r="2.6" fill="#1d1211" stroke={OUTLINE} strokeWidth="1.2" />
+    <ellipse cx="20" cy="17" rx="4.2" ry="4.6" fill="#1d1211" stroke={OUTLINE} strokeWidth="1.4" />
+    <ellipse cx="20" cy="8.5" rx="7.2" ry="6.4" fill="#2c1614" stroke={OUTLINE} strokeWidth="1.6" />
+    {both(
+      <>
+        {eye(16.6, 8.6, 2.3)}
+        {brow("M13.6 5.2 L18.2 6.8")}
+      </>,
+    )}
+  </>
+);
+
 /** The icon of each boss, in the grid of the bosses on the setup screen. */
 export const BOSS_ICONS: Record<BossChoice, ReactNode> = {
   bigcaterpillar: bigCaterpillar,
   seedcracker: seedCracker,
+  giantcutter: giantCutter,
+  bulletant: bulletAnt,
   antqueen: antQueen,
 };

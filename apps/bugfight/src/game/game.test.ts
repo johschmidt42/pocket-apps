@@ -100,6 +100,8 @@ describe("the options in the address", () => {
     expect(readOptions("?core=pierce")).toMatchObject({ core: "pierce" });
     expect(readOptions("?core=chili")).toMatchObject({ core: "chili" });
     expect(readOptions("?core=resin")).toMatchObject({ core: "resin" });
+    expect(readOptions("?form=fungus")).toMatchObject({ form: "fungus" });
+    expect(readOptions("?form=cellar")).not.toHaveProperty("form");
     expect(readOptions("?core=laser")).not.toHaveProperty("core");
     expect(readOptions("?barrel=double&drum=fast")).toMatchObject({
       barrel: "double",
@@ -432,6 +434,11 @@ describe("the game", () => {
     );
     expect(game.info().hud.wave.banner).toBe(false);
   }, 30000);
+
+  it("paints the form of the ant nest of the address at the start", () => {
+    const { view } = setup({ scene: "antnest", form: "fungus", boss: "giantcutter" });
+    expect(view.setScene).toHaveBeenCalledExactlyOnceWith("antnest", "fungus");
+  });
 
   it("paints the garden first, and lets the player choose the pond on the setup screen", async () => {
     const { game, view, createView, state } = setup();

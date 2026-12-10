@@ -1045,6 +1045,138 @@ export type BigSeed = EnemyBase & {
 };
 
 /**
+ * The way and the entrance of a mini boss that sits on the floor in its entrance (`sim/floor-entrance.ts`): the start
+ * (`fromX`, `fromY`) and the end (`toX`, `toY`) of its way now, and how far it flew up from the floor.
+ */
+export type FloorWay = {
+  fromX: number;
+  fromY: number;
+  toX: number;
+  toY: number;
+  /** How far it flew up from the floor in its entrance: 0 on the floor (it looks smaller), 1 on its line. */
+  up: number;
+};
+
+/**
+ * The giant leafcutter: a prototype of a mini boss. See `GIANT_CUTTER` in `content/minibosses.ts` and
+ * `sim/giantcutter.ts`.
+ */
+export type GiantCutter = EnemyBase &
+  BossParts &
+  FloorWay & {
+    kind: "giantcutter";
+    /**
+     * - "waiting": over the field, before her start.
+     * - "entering": she sits on her pile of leaves, which comes with the ground, and cuts a leaf. Nothing hurts her.
+     * - "noticing": she sees Seven. Nothing hurts her.
+     * - "rising": she lifts off the floor and flies to her line. Nothing hurts her.
+     * - "roaring": she cries out. Nothing hurts her.
+     * - "raging": her cry of rage at the start of phase 2 and 3. Nothing hurts her.
+     * - "gliding": she glides to a new place on her line: an attack comes.
+     * - "winding": she fans out her leaf blades: the mark of her throw shows at the place of Seven.
+     * - "throwing": her blades fly (a second volley in phase 3).
+     * - "whetting": she whets her blunt jaws after her throw: her weak spot.
+     * - "spinning": she spins on her line: the ring of pieces of leaf grows around her.
+     * - "whirling": she sweeps down and across the field in her ring (`leg` 0: down to her side, 1: across).
+     * - "dizzy": the pieces flew off, she is dizzy: her weak spot.
+     * - "returning": she flies back up to her line.
+     */
+    state:
+      | "waiting"
+      | "entering"
+      | "noticing"
+      | "rising"
+      | "roaring"
+      | "raging"
+      | "gliding"
+      | "winding"
+      | "throwing"
+      | "whetting"
+      | "spinning"
+      | "whirling"
+      | "dizzy"
+      | "returning";
+    /** The number of her attacks in this phase: her next attack follows it. */
+    attacks: number;
+    /** The volleys of this throw that flew so far. */
+    fired: number;
+    /** The mark of her throw: the place of Seven at the start of the volley, where her blades meet. */
+    markX: number;
+    markY: number;
+    /** The turn of her ring of leaf pieces in radians, and its size now (0 to 1 of its reach). */
+    spin: number;
+    ring: number;
+    /** The part of her sweep in her whirl: 0 down to her side, 1 across the field to the end (`endX`, `endY`). */
+    leg: number;
+    endX: number;
+    endY: number;
+  };
+
+/** A leaf blade that the giant leafcutter threw. See `LEAF_BLADE` in `content/minibosses.ts`. */
+export type LeafBlade = EnemyBase & {
+  kind: "leafblade";
+  /** It flies from its throw until it leaves the field. */
+  state: "flying";
+  /** Its speed in field units per second. */
+  speedX: number;
+  speedY: number;
+  /** Its turn in radians per second, and the turn that is still to come: then it flies straight. */
+  turn: number;
+  turnLeft: number;
+  /** Its spin in radians: the view turns it. */
+  spin: number;
+};
+
+/** The bullet ant: a prototype of a mini boss. See `BULLET_ANT` in `content/minibosses.ts` and `sim/bulletant.ts`. */
+export type BulletAnt = EnemyBase &
+  BossParts &
+  FloorWay & {
+    kind: "bulletant";
+    /**
+     * - "waiting": over the field, before her start.
+     * - "entering": she lurks in her burrow, which comes with the ground: only her feelers and her eyes show. Nothing
+     *   hurts her.
+     * - "noticing": she sees Seven. Nothing hurts her.
+     * - "rising": she bursts out of her burrow and flies to her place. Nothing hurts her.
+     * - "roaring": she cries out. Nothing hurts her.
+     * - "raging": her cry of rage at the start of phase 2 and 3. Nothing hurts her.
+     * - "stalking": she flies to a place over Seven and waits for her next attack.
+     * - "aiming": she crouches and aims her sprint: its line shows.
+     * - "sprinting": she shoots along the lane, her sting first, out of the field.
+     * - "turning": out of sight, she turns and comes back in at the same edge for her next sprint.
+     * - "returning": after her last sprint, she comes in over the top edge to her place to pant.
+     * - "panting": she pants after her run of sprints and its salvo, near the top: her weak spot.
+     * - "rearing": she turns her back on Seven and aims her sting: a salvo comes.
+     * - "spraying": her shots of venom fly.
+     */
+    state:
+      | "waiting"
+      | "entering"
+      | "noticing"
+      | "rising"
+      | "roaring"
+      | "raging"
+      | "stalking"
+      | "aiming"
+      | "sprinting"
+      | "turning"
+      | "returning"
+      | "panting"
+      | "rearing"
+      | "spraying";
+    /** The ticks to her next attack, and the number of her attacks in this phase: her next attack follows it. */
+    attackTicks: number;
+    attacks: number;
+    /** The sprints or the shots of this attack that came so far. */
+    fired: number;
+    /** The direction of her head (a unit vector): to Seven, or along her sprint. */
+    aimX: number;
+    aimY: number;
+    /** True while her salvo ends a run of sprints: after it, she pants. */
+    ending: boolean;
+  };
+
+/**
  * The queen of the ants: a boss. See `ANT_QUEEN` in `content/enemies.ts` and `sim/antqueen.ts`.
  */
 export type AntQueen = EnemyBase &
@@ -1429,7 +1561,10 @@ export type Enemy =
   | Princess
   | Honeypot
   | SeedCracker
-  | BigSeed;
+  | BigSeed
+  | GiantCutter
+  | LeafBlade
+  | BulletAnt;
 
 /**
  * The next attack of each kind of enemy that attacks in turns. Each one counts down `ticks` to the next attack. The file
@@ -1485,7 +1620,7 @@ export type Attacks = {
 export type Blast = { x: number; y: number };
 
 /** The looks of a drop that is not a shot of an enemy. */
-export type DropLook = "water" | "honey" | "grain";
+export type DropLook = "water" | "honey" | "grain" | "leaf";
 
 /**
  * One drop that an enemy spat. It flies in a straight line: a drop of an ant falls straight down, a drop of a
@@ -1503,7 +1638,7 @@ export type Drop = {
   /**
    * Optional. The look of a drop that is not a shot: "water" for a small raindrop of a shower (`sim/rain.ts`), "honey"
    * for a drop of honey of a honeypot ant (`sim/honey.ts`), "grain" for a grain of the rain of the seed cracker
-   * (`sim/seedcracker.ts`). Without it, the view draws the pink shot of an enemy.
+   * (`sim/seedcracker.ts`), "leaf" for a piece of leaf of the giant leafcutter (`sim/giantcutter.ts`). Without it, the view draws the pink shot of an enemy.
    */
   look?: DropLook;
 };

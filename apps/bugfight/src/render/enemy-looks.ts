@@ -32,6 +32,10 @@ import { drone } from "../models/drone.ts";
 import { honeypot } from "../models/honeypot.ts";
 import { seedCracker } from "../models/seedcracker.ts";
 import { bigSeed } from "../models/bigseed.ts";
+import { giantCutter } from "../models/giantcutter.ts";
+import { leafBlade } from "../models/leafblade.ts";
+import { bulletAnt } from "../models/bulletant.ts";
+import { BULLET_ANT, GIANT_CUTTER } from "../content/minibosses.ts";
 import { princess } from "../models/princess.ts";
 import { bearer } from "../models/bearer.ts";
 import { guard } from "../models/guard.ts";
@@ -924,6 +928,137 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       count: 14,
       size: 7,
       colors: [new Color("#d9a955"), new Color("#b07c34"), new Color("#fff1c8")],
+    },
+  },
+  // A prototype of a mini boss: she glides, fans out and throws her leaf blades, cuts new ones, and spins. On her pile
+  // in her entrance she is smaller (far from the camera).
+  giantcutter: {
+    figure: giantCutter,
+    motion: byState({
+      waiting: "cutleaf",
+      entering: "cutleaf",
+      noticing: "notice",
+      rising: "rise",
+      roaring: "roar",
+      raging: "roar",
+      gliding: "idle",
+      winding: "wind",
+      throwing: "throw",
+      whetting: "whet",
+      spinning: "spin",
+      whirling: "spin",
+      dizzy: "dizzy",
+      returning: "idle",
+    }),
+    // No hit hides a motion of the boss: it has no motion "hit". It flinches through its input (`hurt`).
+    attackMotions: [
+      "idle",
+      "cutleaf",
+      "notice",
+      "rise",
+      "roar",
+      "wind",
+      "throw",
+      "whet",
+      "spin",
+      "dizzy",
+    ],
+    input: (boss) => ({ angry: boss.phase > 1, ...bossInput(boss) }),
+    size: (boss) => 1 - GIANT_CUTTER.entrance.sitting * (1 - boss.up),
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    // Green bits of leaves, the rust of her head and dark bits of her body.
+    splinters: {
+      ...SPLINTERS,
+      count: 44,
+      size: 10,
+      fastest: 600,
+      seconds: 1,
+      colors: [
+        new Color("#6aa83d"),
+        new Color("#a6d870"),
+        new Color("#d9733a"),
+        new Color("#fff1c8"),
+        new Color("#b4562a"),
+      ],
+    },
+  },
+  // A leaf blade of the giant leafcutter whirls in its flight: the player sees it from above, turned by its spin.
+  leafblade: {
+    figure: leafBlade,
+    motion: byState({ flying: "fly" }),
+    attackMotions: [],
+    input: null,
+    seenFromAbove: (blade) => ({
+      front: { x: blade.x, y: blade.y, aimX: Math.cos(blade.spin), aimY: Math.sin(blade.spin) },
+      atOnce: true,
+    }),
+    carrier: null,
+    lantern: null,
+    // It tears into green bits.
+    splinters: {
+      ...SPLINTERS,
+      count: 12,
+      size: 6,
+      colors: [new Color("#8fcf52"), new Color("#6aa83d"), new Color("#e2f5c4")],
+    },
+  },
+  // A prototype of a mini boss: the player sees her from above, her head along her way (at once while she aims and
+  // sprints). On the floor in her entrance she is smaller.
+  bulletant: {
+    figure: bulletAnt,
+    motion: byState({
+      waiting: "lurk",
+      entering: "lurk",
+      noticing: "notice",
+      rising: "rise",
+      roaring: "roar",
+      raging: "roar",
+      stalking: "idle",
+      aiming: "aim",
+      sprinting: "sprint",
+      turning: "turn",
+      returning: "idle",
+      panting: "pant",
+      rearing: "rear",
+      spraying: "spray",
+    }),
+    attackMotions: [
+      "idle",
+      "lurk",
+      "notice",
+      "rise",
+      "roar",
+      "aim",
+      "sprint",
+      "turn",
+      "pant",
+      "rear",
+      "spray",
+    ],
+    input: (boss) => ({ angry: boss.phase > 1, ...bossInput(boss) }),
+    size: (boss) => 1 - BULLET_ANT.entrance.sitting * (1 - boss.up),
+    seenFromAbove: (boss) => ({
+      front: { x: boss.x, y: boss.y, aimX: boss.aimX, aimY: boss.aimY },
+      atOnce: lineOf(boss) !== null,
+    }),
+    carrier: null,
+    lantern: null,
+    // Pieces of her black armor with a red shine, and pink drops of venom: bright pieces show on the dark floor.
+    splinters: {
+      ...SPLINTERS,
+      count: 44,
+      size: 10,
+      fastest: 600,
+      seconds: 1,
+      colors: [
+        new Color("#ff7ab8"),
+        new Color("#ffb0d4"),
+        new Color("#c4452a"),
+        new Color("#fff1c8"),
+        new Color("#5a2a22"),
+      ],
     },
   },
   antqueen: {

@@ -446,6 +446,33 @@ test("a player that does nothing loses against the seed cracker", () => {
   expect(state.over).toBe("lost");
 }, 30000);
 
+// The prototypes of two mini bosses (2026-12-10, third round after the user played them), with the "Kernspucker" (the
+// times include the entrance of about 9.5 seconds). The giant leafcutter (her whirl sweeps across the field, her ring
+// catches the shots): with the fire power 2, the bot won 10 of 12 games in 73 to 82 seconds and kept 1 to 6 spots;
+// with the fire power 3, 6 of 6 in 65 to 70 seconds; with the fire power 1, 3 of 6. The bullet ant: with the fire power
+// 2, the bot won 12 of 12 games in 71 to 78 seconds and kept 1 to 4 spots; with the fire power 3, 6 of 6 in about 68
+// seconds; with the fire power 1, 6 of 6 in about 95 seconds. Her sprints never hit the bot (it sees her lane): only her
+// venom does. A player who does nothing died after about 38 seconds (the leafcutter) and 18 seconds (the bullet ant).
+// A long game can end in another way on the Linux of the CI: the tests ask for 3 wins of 4 known games.
+test("the bot beats the giant leafcutter with the Kernspucker and the fire power 2 in most games", () => {
+  const games = [1, 2, 3, 5].map(
+    (seed) => play(seed, createBot(), 120, "seeds", BOSS_WAVES.giantcutter, 2).state,
+  );
+  expect(games.filter((state) => state.over === "won").length).toBeGreaterThanOrEqual(3);
+}, 120000);
+
+test("the bot beats the bullet ant with the Kernspucker and the fire power 2 in most games", () => {
+  const games = [1, 2, 4, 5].map(
+    (seed) => play(seed, createBot(), 120, "seeds", BOSS_WAVES.bulletant, 2).state,
+  );
+  expect(games.filter((state) => state.over === "won").length).toBeGreaterThanOrEqual(3);
+}, 120000);
+
+test("a player that does nothing loses against the giant leafcutter and against the bullet ant", () => {
+  expect(play(1, () => NO_INPUT, 90, "seeds", BOSS_WAVES.giantcutter).state.over).toBe("lost");
+  expect(play(1, () => NO_INPUT, 90, "seeds", BOSS_WAVES.bulletant).state.over).toBe("lost");
+}, 30000);
+
 test("a player that does nothing loses against the trap-jaw ants: their rings find him", () => {
   const { state } = play(1, () => NO_INPUT, 300, "seeds", WAVES.trapjaws);
   expect(state.over).toBe("lost");

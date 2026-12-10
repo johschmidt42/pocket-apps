@@ -546,12 +546,38 @@ describe("the sounds of the game", () => {
 
   it("dips the music under a big sound, and makes it dull with few spots", () => {
     const { duck, muffle, sounds, state } = setup({ candidates: {}, varied: true });
-    sounds([{ type: "boss-roar", x: 0, y: 0 }]);
+    sounds([{ type: "boss-roar", x: 0, y: 0, boss: "bigcaterpillar" }]);
     expect(duck).toHaveBeenCalledWith(1.8);
     expect(muffle).toHaveBeenLastCalledWith(false);
     state.player.spots = 1;
     sounds([]);
     expect(muffle).toHaveBeenLastCalledWith(true);
+  });
+
+  it("plays the whirl of the giant leafcutter as long as her ring turns, and stops it at its end", () => {
+    const { sustain, frame, state } = setup({ candidates: {}, varied: true });
+    const cutter = createState(1, BOSS_WAVES.giantcutter).enemies.find(
+      (enemy) => enemy.kind === "giantcutter",
+    )!;
+    state.enemies.push(cutter);
+    const levelOfWhirl = (whirl: typeof cutter.state) => {
+      cutter.state = whirl;
+      sustain.mockClear();
+      frame({
+        events: [],
+        state,
+        screen: "playing",
+        scene: "antnest",
+        bossBlast: false,
+        levelUnlocked: false,
+        ended: false,
+      });
+      return sustain.mock.calls.find(([sound]) => sound === SOUNDS.whirlLoop.a)?.[1];
+    };
+    expect(levelOfWhirl("spinning")).toBe(1);
+    expect(levelOfWhirl("whirling")).toBe(1);
+    expect(levelOfWhirl("dizzy")).toBe(0);
+    expect(levelOfWhirl("gliding")).toBe(0);
   });
 
   it("plays the faster boss music in the last phase of a boss", () => {

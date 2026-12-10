@@ -1,4 +1,5 @@
 import { ARRIVAL } from "./tuning.ts";
+import { BULLET_ANT, GIANT_CUTTER, LEAF_BLADE } from "./minibosses.ts";
 
 /**
  * The kinds of enemies, in the order in which a wave creates them. The ids of the enemies follow this order: the nests
@@ -48,6 +49,9 @@ export const ENEMY_KINDS = [
   "honeypot",
   "seedcracker",
   "bigseed",
+  "giantcutter",
+  "leafblade",
+  "bulletant",
 ] as const;
 
 /** The name of a kind of enemy. */
@@ -2401,6 +2405,9 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   bearer: BEARER,
   seedcracker: SEED_CRACKER,
   bigseed: BIG_SEED,
+  giantcutter: GIANT_CUTTER,
+  leafblade: LEAF_BLADE,
+  bulletant: BULLET_ANT,
   aphid: APHID,
   raindrop: RAINDROP,
   clod: CLOD,

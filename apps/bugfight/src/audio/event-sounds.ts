@@ -3,6 +3,8 @@ import type { DropKind } from "../content/drops.ts";
 import type { EnemyKindName } from "../content/enemies.ts";
 import type { SoundName } from "../content/sounds.ts";
 import { isBossKind } from "../sim/boss.ts";
+import { BOSS_CHOICES, type BossChoice } from "../content/waves.ts";
+import { isOneOf } from "@pocket-apps/core/one-of";
 import type { SimEvent } from "../sim/events.ts";
 
 /** The sound of each event of the game. Hits and deaths choose another sound by the kind of the enemy. */
@@ -54,8 +56,9 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "wasp-hatched": "waspHatched",
   "glowworm-call": "glowwormCall",
   "firefly-volley": "fireflyVolley",
-  "boss-roar": "bossRoar",
-  "boss-rage": "bossRage",
+  // Each boss has its own cry (`BOSS_ROARS`, `BOSS_RAGES`): these entries are only for the list.
+  "boss-roar": "caterpillarRoar",
+  "boss-rage": "caterpillarRage",
   "caterpillar-drum": "caterpillarDrum",
   "queen-command": "queenCommand",
   "court-drum": "courtDrum",
@@ -84,6 +87,15 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "boss-leap": "bossLeap",
   "leap-land": "leapLand",
   "seed-bounce": "seedBounce",
+  // The prototypes of the giant leafcutter and the bullet ant (2026-12-10) have their own sounds.
+  "blade-throw": "bladeThrow",
+  "whirl-spin": "whirlStart",
+  "whirl-burst": "whirlBurst",
+  "ring-catch": "ringCatch",
+  "burrow-burst": "burrowBurst",
+  "bullet-sprint": "bulletDash",
+  "bullet-brake": "bulletReturn",
+  "venom-shot": "venomSpit",
   // The prototype of the stones of the "Kernspucker": a soft tick when a stone flies on through an enemy, a flick when
   // it splits. Own sounds come if the user keeps them.
   "seed-pierce": "fluffHit",
@@ -199,13 +211,41 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   honeypot: "deathHoneypot",
   // A big seed cracks as the grain in the jaws of the seed cracker.
   bigseed: "seedCrack",
+  // A leaf blade of the giant leafcutter tears.
+  leafblade: "bladeTorn",
 };
 
 /** The whoosh of each trick of Seven before he lands at a workshop. */
 const TRICK_SOUNDS: Record<Trick, SoundName> = { flip: "trickFlip", twist: "trickTwist" };
 
+/** The bosses with a death cry of their own (the user's wish: each new kind of enemy dies with its own sound). */
+const BOSS_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
+  giantcutter: "cutterDeath",
+  bulletant: "bulletDeath",
+};
+
+/** The cry of each boss at the end of its entrance (the user's wish, 2026-12-10: each boss has its own cry). */
+const BOSS_ROARS: Record<BossChoice, SoundName> = {
+  bigcaterpillar: "caterpillarRoar",
+  seedcracker: "crackerRoar",
+  giantcutter: "cutterRoar",
+  bulletant: "bulletCry",
+  antqueen: "queenRoar",
+};
+
+/** The cry of rage of each boss at a new phase: a variation of its own roar. */
+const BOSS_RAGES: Record<BossChoice, SoundName> = {
+  bigcaterpillar: "caterpillarRage",
+  seedcracker: "crackerRage",
+  giantcutter: "cutterRage",
+  bulletant: "bulletRage",
+  antqueen: "queenRage",
+};
+
 /** The sound of the death of an enemy of this kind: a boss has its build-up to the big blast (see `bossBlast`). */
 function deathOf(kind: EnemyKindName): SoundName {
+  const own = BOSS_DEATHS[kind];
+  if (own !== undefined) return own;
   if (isBossKind(kind)) return "bossDying";
   const ant = ANT_DEATHS[kind];
   if (ant !== undefined) return ant;
@@ -243,6 +283,10 @@ export function soundFor(event: SimEvent): SoundName {
   if (event.type === "drop-caught") return DROP_SOUNDS[event.kind];
   if (event.type === "finale-tick") return finaleTickOf(event.left);
   if (event.type === "clod-impact") return IMPACTS[event.size];
+  if (event.type === "boss-roar" && isOneOf(BOSS_CHOICES, event.boss))
+    return BOSS_ROARS[event.boss];
+  if (event.type === "boss-rage" && isOneOf(BOSS_CHOICES, event.boss))
+    return BOSS_RAGES[event.boss];
   return EVENT_SOUNDS[event.type];
 }
 
@@ -257,6 +301,8 @@ export const HIDES: Partial<Record<SoundName, readonly SoundName[]>> = {
   guardHit: ["hit"],
   caterpillarBurst: ["enemyDied", "hitSquish"],
   bossDying: ["bossHit", "enemyDied"],
+  cutterDeath: ["bossHit", "enemyDied"],
+  bulletDeath: ["bossHit", "enemyDied"],
   deathShell: ["hitShell"],
   nestDeath: ["hitPaper"],
 };

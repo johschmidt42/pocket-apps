@@ -34,10 +34,13 @@ export type SimEvent =
   | { type: "enemy-hit"; id: number; kind: EnemyKindName }
   /** An enemy is dead. It is no longer in the state. */
   | { type: "enemy-died"; id: number; kind: EnemyKindName; x: number; y: number }
-  /** A boss rears up and cries out at the end of its entrance: the screen shakes, rays of light burst out of it. */
-  | { type: "boss-roar"; x: number; y: number }
-  /** A boss starts its second phase: it gets angry. */
-  | { type: "boss-rage"; x: number; y: number }
+  /**
+   * A boss rears up and cries out at the end of its entrance: the screen shakes, rays of light burst out of it. `boss`:
+   * its kind: each boss has its own cry.
+   */
+  | { type: "boss-roar"; x: number; y: number; boss: EnemyKindName }
+  /** A boss starts its second phase: it gets angry. `boss`: its kind, for its own cry. */
+  | { type: "boss-rage"; x: number; y: number; boss: EnemyKindName }
   /**
    * The big caterpillar calls the small caterpillars: it drums its jaws on its twig. A call is no cry (the user's rule:
    * a boss cries out only at its entrance and at a new phase).
@@ -65,6 +68,22 @@ export type SimEvent =
   | { type: "boss-leap"; x: number; y: number }
   /** The seed cracker lands from its leap: a ring of shards and dust. */
   | { type: "leap-land"; x: number; y: number }
+  /** The giant leafcutter throws a volley of leaf blades from her jaws, here. */
+  | { type: "blade-throw"; x: number; y: number }
+  /** The giant leafcutter starts to spin: the ring of her whirl grows. */
+  | { type: "whirl-spin"; x: number; y: number }
+  /** The ring of leaves of the giant leafcutter caught a shot, a burn of the beam or a burst, here. */
+  | { type: "ring-catch"; x: number; y: number }
+  /** The ring of the whirl of the giant leafcutter flies off here. */
+  | { type: "whirl-burst"; x: number; y: number }
+  /** The bullet ant bursts out of her burrow, here: clods of earth fly. */
+  | { type: "burrow-burst"; x: number; y: number }
+  /** The bullet ant starts her sprint from here. */
+  | { type: "bullet-sprint"; x: number; y: number }
+  /** The bullet ant brakes at the end of her sprint, here. */
+  | { type: "bullet-brake"; x: number; y: number }
+  /** The bullet ant shoots a drop of venom from the tip of her sting, here. */
+  | { type: "venom-shot"; x: number; y: number }
   /** A piercing stone of the "Kernspucker" flies on through an enemy. */
   | { type: "seed-pierce"; x: number; y: number }
   /** A splitting stone of the "Kernspucker" bursts into splinters. */

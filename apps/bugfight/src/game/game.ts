@@ -27,7 +27,13 @@ import {
   type CampaignLevel,
 } from "../content/campaign.ts";
 import { SEVEN_FIGURES } from "../models/seven.ts";
-import { DEFAULT_SCENE, SCENES, type SceneName } from "../content/scenes.ts";
+import {
+  DEFAULT_SCENE,
+  NEST_FORMS,
+  SCENES,
+  type NestForm,
+  type SceneName,
+} from "../content/scenes.ts";
 import { levelOf, MOST_FIRE_POWER } from "../content/tuning.ts";
 import {
   BLOCK_PATTERNS,
@@ -360,6 +366,11 @@ export type GameOptions = {
   journey?: boolean;
   /** The scene at the start. */
   scene?: SceneName;
+  /**
+   * The form of the ant nest at the start of the free play (`?form=fungus`), for example for a boss that the campaign
+   * does not have yet. Only the ant nest has forms.
+   */
+  form?: NestForm;
   /** The special weapon at the start: the chestnut rocket or the silk bomb. */
   special?: SpecialWeapon;
   /** The kind of the stones of the "Kernspucker" (a prototype of the upgrades): plain, piercing or splitting. */
@@ -424,7 +435,8 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
  * `?enemies=mosquitoes`, `?boss=bigcaterpillar` (or another name in `BOSS_CHOICES`), `?scene=pond` (or another name in `SCENES`), `?special=silk` (or `rocket`),
  * `?formation=ring` (or another name in `BLOCK_FORMATIONS`), `?entry=loop` (or another name in `BLOCK_ENTRIES`),
  * `?flights=2`, `?campaign=mini-boss` (or another id in `LEVEL_IDS`), `?pollen=60`, `?flow=journey`, `?core=pierce` (or
- * `split`, another name in `SEED_CORES`), `?barrel=double` (or `long`), `?drum=big` (or `fast`).
+ * `split`, `chili`, `resin`: `SEED_CORES`), `?barrel=double` (or `long`), `?drum=big` (or `fast`, `refill`, `finale`),
+ * `?form=fungus` (or another name in `NEST_FORMS`).
  */
 export function readOptions(search: string): GameOptions {
   const query = new URLSearchParams(search);
@@ -451,6 +463,8 @@ export function readOptions(search: string): GameOptions {
   if (pollen !== undefined) options.pollen = Math.max(Math.round(pollen), 0);
   const scene = query.get("scene");
   if (scene !== null && isOneOf(SCENES, scene)) options.scene = scene;
+  const form = query.get("form");
+  if (form !== null && isOneOf(NEST_FORMS, form)) options.form = form;
   const special = query.get("special");
   if (special !== null && isOneOf(SPECIAL_WEAPONS, special)) options.special = special;
   const core = query.get("core");
@@ -502,6 +516,7 @@ export function createGame(
   let scene = options.scene ?? saved?.scene ?? DEFAULT_SCENE;
   let sevenColor: SevenColor = saved?.sevenColor ?? DEFAULT_SEVEN_COLOR;
   const view = createView(container, scene);
+  if (options.form !== undefined) view.setScene(scene, options.form);
   if (options.hideUi === true) view.hideFigures();
   /** Each game has another seed. Thus the ants spit at other moments. */
   let games = 1;

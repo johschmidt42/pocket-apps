@@ -1175,6 +1175,38 @@ export function createEffects(seed: number): Effects {
           case "seed-bounce":
             particles.burst(event.x, event.y, IMPACT_DUST);
             break;
+          // The giant leafcutter: her blades flash as they leave her jaws, bits of leaf fly.
+          case "blade-throw":
+            particles.burst(event.x, event.y, BOUNCE_SPARKS);
+            particles.burst(event.x, event.y, LEAF_BITS);
+            trauma = Math.max(trauma, TRAUMA.bang);
+            break;
+          // Her ring catches a shot: bits of leaf fly.
+          case "ring-catch":
+            particles.burst(event.x, event.y, LEAF_BITS);
+            break;
+          case "whirl-burst":
+            particles.burst(event.x, event.y, LEAF_BITS);
+            trauma = Math.max(trauma, TRAUMA.bang);
+            break;
+          // The bullet ant bursts out of her burrow: clods and dust of earth fly, the screen shakes.
+          case "burrow-burst":
+            particles.burst(event.x, event.y, CLOD_CHUNKS);
+            particles.burst(event.x, event.y, CLOD_DUST);
+            trauma = Math.max(trauma, TRAUMA.blast);
+            break;
+          // The bullet ant brakes at the end of her sprint: dust flies. A drop of venom leaves her sting with a flash.
+          case "bullet-brake":
+            particles.burst(event.x, event.y, IMPACT_DUST);
+            trauma = Math.max(trauma, TRAUMA.bang);
+            break;
+          case "venom-shot":
+            particles.burst(event.x, event.y, MUZZLE_FLASH);
+            break;
+          // Their figures show the spin and the start of the sprint.
+          case "whirl-spin":
+          case "bullet-sprint":
+            break;
           // A stone of the "Kernspucker" flies on through an enemy, or splits into splinters.
           case "seed-pierce":
             particles.burst(event.x, event.y, HIT_SPARKS);

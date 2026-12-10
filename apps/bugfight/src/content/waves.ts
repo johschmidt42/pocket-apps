@@ -5,6 +5,13 @@ import {
   type BlockEntry,
   type BossInfo,
 } from "./enemies.ts";
+import {
+  BULLET_ANT,
+  GIANT_CUTTER,
+  type BulletAntGroup,
+  type GiantCutterGroup,
+  type LeafBladeGroup,
+} from "./minibosses.ts";
 import type {
   ArmyGroup,
   TrapjawGroup,
@@ -93,6 +100,10 @@ export type Wave = {
   /** The seed cracker: a boss (see `BOSS_CHOICES`), and the big seeds that it tosses. */
   seedCracker?: SeedCrackerGroup;
   bigSeeds?: BigSeedGroup;
+  /** The prototypes of two mini bosses: the giant leafcutter and the bullet ant (see `content/minibosses.ts`). */
+  giantCutter?: GiantCutterGroup;
+  leafBlades?: LeafBladeGroup;
+  bulletAnt?: BulletAntGroup;
   /** The aphids: only in a lesson of the tutorial (see `content/campaign.ts`). */
   aphids?: AphidGroup;
   /** A shower of rain: only in the hazard level of the tutorial (see `content/campaign.ts`). */
@@ -149,6 +160,9 @@ export const GROUP_OF = {
   honeypot: "honey",
   seedcracker: "seedCracker",
   bigseed: "bigSeeds",
+  giantcutter: "giantCutter",
+  leafblade: "leafBlades",
+  bulletant: "bulletAnt",
 } as const satisfies Record<EnemyKindName, keyof Wave>;
 
 /** The type of the group of a kind of enemy. */
@@ -413,7 +427,13 @@ export const WAVES: Record<EnemyChoice, Wave> = {
  * The bosses that the player can fight on the setup screen, in the tab "Bosses". A boss fight is one wave with the boss
  * alone. The campaign has the same bosses at the end of its chapters (CAMPAIGN.md).
  */
-export const BOSS_CHOICES = ["bigcaterpillar", "seedcracker", "antqueen"] as const;
+export const BOSS_CHOICES = [
+  "bigcaterpillar",
+  "seedcracker",
+  "giantcutter",
+  "bulletant",
+  "antqueen",
+] as const;
 
 export type BossChoice = (typeof BOSS_CHOICES)[number];
 
@@ -421,6 +441,8 @@ export type BossChoice = (typeof BOSS_CHOICES)[number];
 export const BOSS_KINDS: Record<BossChoice, EnemyKindName[]> = {
   bigcaterpillar: ["bigcaterpillar"],
   seedcracker: ["seedcracker"],
+  giantcutter: ["giantcutter"],
+  bulletant: ["bulletant"],
   antqueen: ["antqueen"],
 };
 
@@ -434,6 +456,10 @@ export const BOSS_WAVES: Record<BossChoice, Wave> = {
   },
   // The big seeds come only when it tosses them.
   seedcracker: { seedCracker: { top: 210 }, bigSeeds: { count: 0 } },
+  // The prototypes of two mini bosses (the user decides later where they go in the campaign).
+  // Her leaf blades come only when she throws them.
+  giantcutter: { giantCutter: { top: 230 }, leafBlades: { count: 0 } },
+  bulletant: { bulletAnt: { top: 200 } },
   // Her soldiers come only when she commands them.
   antqueen: { antQueen: { top: 180 }, soldiers: { count: 0 }, bearers: { count: 4 } },
 };
@@ -442,5 +468,7 @@ export const BOSS_WAVES: Record<BossChoice, Wave> = {
 export const BOSS_INFO: Record<BossChoice, BossInfo> = {
   bigcaterpillar: BIG_CATERPILLAR,
   seedcracker: SEED_CRACKER,
+  giantcutter: GIANT_CUTTER,
+  bulletant: BULLET_ANT,
   antqueen: ANT_QUEEN,
 };

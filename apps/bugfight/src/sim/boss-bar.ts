@@ -2,6 +2,8 @@ import { BOSS_INFO, type BossChoice } from "../content/waves.ts";
 import { antQueenCry } from "./antqueen.ts";
 import { bigCaterpillarCry } from "./bigcaterpillar.ts";
 import { seedCrackerCry } from "./seedcracker.ts";
+import { cutterCry } from "./giantcutter.ts";
+import { bulletAntCry } from "./bulletant.ts";
 import { isBoss, isEntering, type Boss } from "./boss.ts";
 import { TICK_SECONDS } from "./field.ts";
 import type { GameState } from "./state.ts";
@@ -59,6 +61,10 @@ export function cryLengthOf(boss: Boss): number | null {
       return bigCaterpillarCry(boss);
     case "seedcracker":
       return seedCrackerCry(boss);
+    case "giantcutter":
+      return cutterCry(boss);
+    case "bulletant":
+      return bulletAntCry(boss);
     case "antqueen":
       return antQueenCry(boss);
   }
