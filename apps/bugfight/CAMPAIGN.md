@@ -393,6 +393,7 @@ The user's wish (2026-12-10): the menu of the workshop was cut off in small wind
 - **The offers are things on the bench** (`src/models/workshop-items.ts`): a cherry stone with a glowing heart (the strength), a drum full of stones (the magazine), a pot of black paint with a brush (a spot). Over each thing lies a button (`src/ui/workshop-screen.tsx`, the places in `src/ui/offer-places.ts`) with a tag of paper on a thread: its name and its price, and its text while the pointer or the focus is on it. The thing under the pointer grows and glows.
 - **A purchase is a small show:** the thing flies in an arc to the weapon (a spot: to Seven) and shrinks; golden sparks burst there (a spot: black paint), the weapon or Seven bounces, the mechanic works, and the thing comes back to its place.
 - **It fits each window:** no list and no scrolling. The jar of pollen and the hint are at the top left, "Continue" at the bottom.
+- **Painted pictures later** (the user, 2026-12-10: "first good"): the user thinks that the workbench needs painted pictures later, in place of the 3D models of the weapon and the things.
 - **Still open:** the legs of the spider that screw the part on, a weapon that looks different after each upgrade, the pollen that runs from the jar into a funnel, and a fork of two things where the other one rolls off the bench.
 
 ### The first workshop (built in version 48.0)
