@@ -8,6 +8,7 @@
 import { z } from "zod";
 import { DataFileError } from "./errors.ts";
 import { FOLDER_KEY, indexedDbStore, type KeyValueStore } from "./settings-store.ts";
+import { xhrSend } from "./xhr-send.ts";
 
 /** What the cloud code needs from the browser. Tests give fakes. */
 export type CloudDeps = {
@@ -16,6 +17,8 @@ export type CloudDeps = {
   /** Keeps the login while the page goes to the provider and back. */
   session: Pick<Storage, "getItem" | "setItem" | "removeItem">;
   fetch: typeof fetch;
+  /** Sends a request and tells how much of the body is sent, from 0 to 1. See `xhrSend`. */
+  sendWithProgress: typeof xhrSend;
   /** The address of the page. */
   address: () => string;
   /** Opens another page: the login of the provider, or the page of the app after the login. */
@@ -34,6 +37,7 @@ function browserDeps(): CloudDeps {
     store: indexedDbStore,
     session: window.sessionStorage,
     fetch: (input, init) => window.fetch(input, init),
+    sendWithProgress: xhrSend,
     address: () => window.location.href,
     navigate: (url) => {
       window.location.assign(url);
@@ -80,7 +84,11 @@ export type CloudProvider = {
 };
 
 const LOGIN_KEY = "pocket-apps-cloud-login";
-/** The field of the address that asks the start page for a login in a window of its own. */
+/**
+ * The field of the address that asks the start page for a login in a window of its own. It has
+ * the kind of one provider, or the kinds of several, separated by commas: then the window runs the
+ * logins one after the other.
+ */
 const LOGIN_PARAM = "login";
 /** A login error on the start page, for the page of the app. */
 const LOGIN_ERROR_KEY = "pocket-apps-cloud-login-error";
@@ -102,6 +110,8 @@ const loginSchema = z.object({
   verifier: z.string(),
   state: z.string(),
   returnTo: z.string(),
+  /** The kinds of the providers whose login comes next in the same window. */
+  next: z.array(z.string()).optional(),
 });
 
 function tokenKey(provider: CloudProvider): string {
@@ -141,11 +151,23 @@ const stayOnPage = () => new Promise<never>(() => undefined);
 const loginError = (message: string) => new DataFileError("cloud-login", message);
 const failure = (message: string) => new DataFileError("cloud-failed", message);
 
-/** Sends a request. A failed connection is a German error. */
-async function send(deps: CloudDeps, name: string, url: string, init: RequestInit) {
+/**
+ * Sends a request. With `onProgress`, it tells how much of the body is sent. A failed connection
+ * is a German error. A request that its signal aborted fails with the `AbortError`.
+ */
+async function send(
+  deps: CloudDeps,
+  name: string,
+  url: string,
+  init: RequestInit,
+  onProgress?: (fraction: number) => void,
+) {
   try {
-    return await deps.fetch(url, init);
-  } catch {
+    return await (onProgress
+      ? deps.sendWithProgress(url, init, onProgress)
+      : deps.fetch(url, init));
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") throw error;
     throw failure(`${name} ist nicht erreichbar. Prüfe deine Internetverbindung.`);
   }
 }
@@ -192,20 +214,28 @@ export type CloudSession = {
   queryAccess: () => Promise<PermissionState>;
   /**
    * A request with the access token. Without a login, or after 401 (the login is not valid, the
-   * tokens go away), it throws a German error.
+   * tokens go away), it throws a German error. With `onProgress`, it tells how much of the body
+   * is sent, from 0 to 1, for example for the bar of an upload.
    */
-  request: (url: string, init?: RequestInit) => Promise<Response>;
+  request: (
+    url: string,
+    init?: RequestInit,
+    onProgress?: (fraction: number) => void,
+  ) => Promise<Response>;
   /**
    * Goes to the login of the provider. The promise does not end, because the page leaves.
    * `chooseAccount`: the provider shows the list of accounts, also if one account is logged in.
+   * `next`: the kinds of the providers whose login comes after this one, in the same window.
    */
-  startLogin: (options: { chooseAccount: boolean }) => Promise<never>;
+  startLogin: (options: { chooseAccount: boolean; next?: readonly string[] }) => Promise<never>;
   /**
    * Opens the start page in a new window, and the start page starts the login there (see
    * `startRequestedLogin`). The window closes after the login. This page stays as it is. Call it
-   * in a click handler. False: the browser blocked the window.
+   * in a click handler. `next`: the kinds of more providers that are not a storage: the window
+   * gets their logins too, one after the other, so that one click gives all of them. False: the
+   * browser blocked the window.
    */
-  openLogin: () => boolean;
+  openLogin: (next?: readonly string[]) => boolean;
   /** Forgets the tokens, for example when the person picks another storage. */
   forget: () => Promise<void>;
   /** A German error of the storage, for example "OneDrive hat mit dem Fehler 503 geantwortet." */
@@ -256,35 +286,40 @@ export function createCloudSession(
     return tokens.expiresAt - 60_000 > deps.now() ? tokens.accessToken : refreshOnce(tokens);
   }
 
-  function withToken(url: string, init: RequestInit, token: string): Promise<Response> {
+  function withToken(
+    url: string,
+    init: RequestInit,
+    token: string,
+    onProgress?: (fraction: number) => void,
+  ): Promise<Response> {
     const headers = new Headers(init.headers);
     headers.set("Authorization", `Bearer ${token}`);
-    return send(deps, provider.name, url, { ...init, headers });
+    return send(deps, provider.name, url, { ...init, headers }, onProgress);
   }
 
   return {
     provider,
     queryAccess: async () => ((await accessToken()) === null ? "prompt" : "granted"),
-    async request(url, init = {}) {
+    async request(url, init = {}, onProgress) {
       const token = await accessToken();
       if (token === null) throw loginExpired();
-      let response = await withToken(url, init, token);
+      let response = await withToken(url, init, token, onProgress);
       // The provider rejects the token, for example because the clock of the device is wrong.
       // One refresh can fix it. Only if that fails, the person must log in again.
       const tokens = response.status === 401 ? await savedTokens() : null;
       const fresh = tokens ? await refreshOnce(tokens) : null;
-      if (fresh !== null) response = await withToken(url, init, fresh);
+      if (fresh !== null) response = await withToken(url, init, fresh, onProgress);
       if (response.status === 401) {
         await deps.store.set(tokenKey(provider), null);
         throw loginExpired();
       }
       return response;
     },
-    async startLogin({ chooseAccount }) {
+    async startLogin({ chooseAccount, next = [] }) {
       const verifier = randomText();
       const state = randomText();
       const address = deps.address();
-      const login = { provider: provider.kind, verifier, state, returnTo: address };
+      const login = { provider: provider.kind, verifier, state, returnTo: address, next };
       deps.session.setItem(LOGIN_KEY, JSON.stringify(login));
       const url = new URL(provider.authorizeUrl);
       url.search = new URLSearchParams({
@@ -300,9 +335,9 @@ export function createCloudSession(
       deps.navigate(url.href);
       return stayOnPage();
     },
-    openLogin: () => {
+    openLogin: (next = []) => {
       const url = new URL(startPageOf(deps.address()));
-      url.searchParams.set(LOGIN_PARAM, provider.kind);
+      url.searchParams.set(LOGIN_PARAM, [provider.kind, ...next].join(","));
       return deps.openWindow(url.href);
     },
     forget: () => deps.store.set(tokenKey(provider), null),
@@ -323,17 +358,20 @@ export async function startRequestedLogin(
   const deps = cloudDeps(overrides);
   const address = deps.address();
   if (withoutQuery(address) !== startPageOf(address)) return;
-  const kind = new URL(address).searchParams.get(LOGIN_PARAM);
+  const [kind, ...next] = (new URL(address).searchParams.get(LOGIN_PARAM) ?? "").split(",");
   const provider = providers.find((item) => !item.storage && item.kind === kind);
-  if (provider) await createCloudSession(provider, overrides).startLogin({ chooseAccount: false });
+  if (provider) {
+    await createCloudSession(provider, overrides).startLogin({ chooseAccount: false, next });
+  }
 }
 
 /**
  * Ends a login when a provider sent the person back to this page. Then a provider that is a
  * storage is the picked storage. If the login started on another page, the promise does not end:
  * the page goes back there, also after a failed login. Then that page throws the error. After the
- * login of a provider that is not a storage, the window closes: the page that opened it goes on.
- * Does nothing on a normal visit. `overrides` is only for tests.
+ * login of a provider that is not a storage, the window starts the next login of the list, if
+ * there is one; after the last one, or after a failed one, the window closes: the page that
+ * opened it goes on. Does nothing on a normal visit. `overrides` is only for tests.
  */
 export async function finishCloudLogin(
   providers: readonly CloudProvider[],
@@ -360,6 +398,7 @@ export async function finishCloudLogin(
     login !== null &&
     provider?.storage !== false &&
     withoutQuery(login.returnTo) !== withoutQuery(address);
+  let redeemed = false;
   try {
     await redeemCode(
       params,
@@ -367,13 +406,23 @@ export async function finishCloudLogin(
       provider,
       login?.state === params.get("state") ? login : null,
     );
+    redeemed = true;
   } catch (error) {
     if (!elsewhere || !(error instanceof DataFileError)) throw error;
     deps.session.setItem(LOGIN_ERROR_KEY, error.message);
   } finally {
-    // The window of a login without a storage closes, also after a failed login: the page that
-    // opened it looks for the login.
-    if (provider?.storage === false) deps.closeWindow();
+    // A login without a storage goes on with the next login of its list in the same window. After
+    // the last one, or after a failed one, the window closes: the page that opened it looks for
+    // the login.
+    if (provider?.storage === false) {
+      const [kind, ...next] = redeemed ? (login?.next ?? []) : [];
+      const following = providers.find((item) => !item.storage && item.kind === kind);
+      if (following) {
+        await createCloudSession(following, overrides).startLogin({ chooseAccount: false, next });
+      } else {
+        deps.closeWindow();
+      }
+    }
   }
   if (elsewhere) {
     deps.navigate(login.returnTo);

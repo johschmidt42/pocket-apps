@@ -474,7 +474,11 @@ test.describe("selbstaendig in Chrome and Edge", () => {
     await clickOn("Steuernummer");
     await expect(page.getByRole("dialog", { name: "Angabe bearbeiten" })).toBeVisible();
     await close();
-    await clickOn("OneDrive");
+    // The symbol at the start of the row of the document.
+    await card
+      .getByRole("list", { name: "Dokumente: Steuernummer" })
+      .getByRole("listitem")
+      .click({ position: { x: 12, y: 12 }, force: true });
     await expect(page.getByRole("dialog", { name: "Dokument bearbeiten" })).toBeVisible();
     await close();
     await clickOn("257/999/11111");
@@ -732,7 +736,8 @@ test.describe("selbstaendig: the projects", () => {
     const contract = added.getByRole("link", { name: "Projektvertrag" });
     await expect(contract).toHaveAttribute("href", "https://1drv.ms/b/c/abc");
     await expect(contract).toHaveAttribute("target", "_blank");
-    await expect(added.getByText("OneDrive", { exact: true })).toBeVisible();
+    // The logo tells OneDrive: no line names it.
+    await expect(added.getByText("OneDrive", { exact: true })).toHaveCount(0);
     expect((await savedFile(page)).data.projects[1]?.documents).toMatchObject([
       { title: "Projektvertrag", link: "https://1drv.ms/b/c/abc", note: "" },
     ]);
@@ -860,7 +865,7 @@ test.describe("selbstaendig: the applications", () => {
 });
 
 test.describe("selbstaendig: a document from OneDrive", () => {
-  test("picks a file in OneDrive after the login in a window of its own", async ({
+  test("picks a file in OneDrive after the login in a window of its own, checks it and uploads one", async ({
     page,
     context,
     pageErrors,
@@ -868,6 +873,8 @@ test.describe("selbstaendig: a document from OneDrive", () => {
     // The tests have no internet. These fakes stand for the Microsoft login and for OneDrive.
     const cors = { "access-control-allow-origin": "*" };
     const tokenForms: Record<string, string>[] = [];
+    const scopes: string[] = [];
+    const uploads: { url: string; type: string | null; size: number }[] = [];
     const graphItem = (id: string, name: string, kind: "folder" | "file", folder = "") => ({
       id,
       name,
@@ -879,6 +886,7 @@ test.describe("selbstaendig: a document from OneDrive", () => {
       "https://login.microsoftonline.com/common/oauth2/v2.0/authorize?**",
       (route) => {
         const url = new URL(route.request().url());
+        scopes.push(url.searchParams.get("scope") ?? "");
         const back = new URL(url.searchParams.get("redirect_uri") ?? "");
         back.searchParams.set("code", "e2e-code");
         back.searchParams.set("state", url.searchParams.get("state") ?? "");
@@ -894,6 +902,24 @@ test.describe("selbstaendig: a document from OneDrive", () => {
     });
     await context.route("https://graph.microsoft.com/v1.0/me/drive/**", (route) => {
       const url = decodeURIComponent(route.request().url());
+      // An upload goes into the app folder, and OneDrive renames a file with a name that is there.
+      if (route.request().method() === "PUT") {
+        uploads.push({
+          url,
+          type: route.request().headers()["content-type"] ?? null,
+          size: route.request().postDataBuffer()?.length ?? 0,
+        });
+        return route.fulfill({
+          status: 201,
+          headers: cors,
+          json: graphItem(
+            "E2E!s9",
+            "Brief 1.pdf",
+            "file",
+            "/Apps/Pocket Apps/selbstaendig/Dokumente",
+          ),
+        });
+      }
       // The check asks for the file by its ID: the user moved and renamed it after the pick.
       if (url.includes("/items/E2E!s2?")) {
         return route.fulfill({
@@ -934,12 +960,17 @@ test.describe("selbstaendig: a document from OneDrive", () => {
     await picker.getByRole("button", { name: "Bei OneDrive anmelden" }).click();
     const popup = await loginWindow;
     if (!popup.isClosed()) await popup.waitForEvent("close");
-    expect(tokenForms).toEqual([
-      expect.objectContaining({
-        grant_type: "authorization_code",
-        code: "e2e-code",
-        redirect_uri: releaseUrl(""),
-      }),
+    // One click gives both logins in the window, one after the other: to read the files, and to
+    // write into the app folder. Microsoft refuses both scopes in one login.
+    const login = expect.objectContaining({
+      grant_type: "authorization_code",
+      code: "e2e-code",
+      redirect_uri: releaseUrl(""),
+    });
+    expect(tokenForms).toEqual([login, login]);
+    expect(scopes).toEqual([
+      "Files.Read offline_access",
+      "Files.ReadWrite.AppFolder offline_access",
     ]);
     // The user is back in the window of the app.
     await page.evaluate(() => window.dispatchEvent(new Event("focus")));
@@ -947,15 +978,18 @@ test.describe("selbstaendig: a document from OneDrive", () => {
     await picker.getByRole("button", { name: "Ordner: Dokumente" }).click();
     await picker.getByRole("button", { name: "Datei: Rahmenvertrag 2026.pdf" }).click();
     await expect(picker).toBeHidden();
-    await expect(dialog.getByLabel("Name")).toHaveValue("Rahmenvertrag 2026");
-    await expect(dialog.getByLabel("Link")).toHaveValue(
-      "https://onedrive.live.com?cid=E2E&id=E2E!s2",
-    );
+    // The name and the link come from OneDrive: the form shows the file, not the fields.
+    await expect(
+      dialog.getByRole("group", { name: "Datei in OneDrive: Rahmenvertrag 2026" }),
+    ).toContainText("Rahmenvertrag 2026.pdf in /Dokumente");
+    await expect(dialog.getByLabel("Link", { exact: true })).toHaveCount(0);
     await dialog.getByRole("button", { name: "Speichern" }).click();
 
     const card = page.getByRole("group", { name: "Muster GmbH", exact: true });
     await expect(card.getByRole("link", { name: "Rahmenvertrag 2026" })).toBeVisible();
-    await expect(card.getByText("OneDrive · /Dokumente", { exact: true })).toBeVisible();
+    // The logo tells OneDrive; the folder shows at once on hover.
+    await card.getByRole("link", { name: "Rahmenvertrag 2026" }).hover();
+    await expect(page.getByRole("tooltip")).toHaveText("/Dokumente");
     const saved = await savedFile(page);
     expect(saved.data.clients[0]?.documents).toMatchObject([
       {
@@ -974,11 +1008,45 @@ test.describe("selbstaendig: a document from OneDrive", () => {
       "Die Datei heißt jetzt Rahmenvertrag 2026 final.pdf. Sie liegt jetzt in /Archiv.",
     );
     await check.getByRole("button", { name: "Schließen" }).click();
-    await expect(card.getByText("OneDrive · /Archiv", { exact: true })).toBeVisible();
+    await card.getByRole("link", { name: "Rahmenvertrag 2026" }).hover();
+    await expect(page.getByRole("tooltip")).toHaveText("/Archiv");
     const checked = await savedFile(page);
     expect(checked.data.clients[0]?.documents[0]).toMatchObject({
       oneDrive: { folder: "/Archiv", fileName: "Rahmenvertrag 2026 final.pdf", found: true },
     });
+    // A file of the device goes into the app folder in OneDrive, and the document gets its link.
+    await card.getByRole("button", { name: "Kunden Muster GmbH bearbeiten" }).click();
+    await card
+      .getByRole("button", { name: "Dokument oder Link zu Muster GmbH hinzufügen" })
+      .click();
+    await dialog.getByLabel("Datei zum Hochladen").setInputFiles({
+      name: "Brief.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("%PDF-1.7 Brief"),
+    });
+    const upload = page.getByRole("dialog", { name: "In OneDrive hochladen" });
+    await expect(upload.getByText("Brief.pdf", { exact: true })).toBeVisible();
+    // The login of the upload came with the first click: no second window.
+    await upload.getByRole("button", { name: "Hochladen" }).click();
+    await expect(upload).toBeHidden();
+    await expect(dialog.getByRole("group", { name: "Datei in OneDrive: Brief 1" })).toContainText(
+      "Brief 1.pdf in /Apps/Pocket Apps/selbstaendig/Dokumente",
+    );
+    expect(uploads).toEqual([
+      {
+        url: "https://graph.microsoft.com/v1.0/me/drive/special/approot:/selbstaendig/Dokumente/Brief.pdf:/content?@microsoft.graph.conflictBehavior=rename",
+        type: "application/pdf",
+        size: 14,
+      },
+    ]);
+    await dialog.getByRole("button", { name: "Speichern" }).click();
+    await expect(card.getByRole("link", { name: "Brief 1" })).toBeVisible();
+    const uploaded = await savedFile(page);
+    expect(uploaded.data.clients[0]?.documents[1]).toMatchObject({
+      title: "Brief 1",
+      oneDrive: { folder: "/Apps/Pocket Apps/selbstaendig/Dokumente", fileName: "Brief 1.pdf" },
+    });
+
     // The login for the files is not a storage: the data folder stays on this computer.
     await expect(page.getByRole("button", { name: `${FOLDER_NAME} / ${FILE}` })).toBeVisible();
     expect(await overflow(page)).toBeLessThanOrEqual(0);

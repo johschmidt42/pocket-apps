@@ -1,9 +1,11 @@
+import { useOneDriveFiles } from "@pocket-apps/core/onedrive-files";
 import { Input } from "@pocket-apps/ui/components/input";
 import { Field } from "@pocket-apps/ui/field";
-import { useId } from "react";
+import { useId, type Dispatch, type SetStateAction } from "react";
 import { sentDocumentErrorText, type SentDocumentError } from "./applications.ts";
 import type { KnownPlace } from "./documents.ts";
-import { OneDrivePickButton } from "./onedrive-pick-button.tsx";
+import { OneDriveFileCard } from "./onedrive-file-card.tsx";
+import { OneDriveButtons } from "./onedrive-buttons.tsx";
 
 type SentDocumentFieldsProps = {
   /** The start of the IDs of the two inputs. Each form on the page has its own. */
@@ -17,7 +19,9 @@ type SentDocumentFieldsProps = {
   onLinkChange: (link: string) => void;
   /** The user picked a file in OneDrive: its link and its place. */
   onPick: (picked: KnownPlace) => void;
-  onTitleChange: (title: string) => void;
+  onTitleChange: Dispatch<SetStateAction<string>>;
+  /** The place in OneDrive of the file that the user picked or uploaded, or `null`. */
+  known: KnownPlace | null;
 };
 
 /**
@@ -33,7 +37,11 @@ export function SentDocumentFields({
   onLinkChange,
   onPick,
   onTitleChange,
+  known,
 }: SentDocumentFieldsProps) {
+  const files = useOneDriveFiles();
+  // A file in OneDrive: its name and its link come from OneDrive.
+  const fromOneDrive = files.canFind(link);
   const headingId = useId();
   const hintId = useId();
   const linkError = sentDocumentErrorText(error, "link");
@@ -55,30 +63,44 @@ export function SentDocumentFields({
             : "Zum Beispiel dein Lebenslauf als PDF, so wie ihn der Empfänger bekommen hat. Die App speichert nur den Link. Ein weiteres Dokument fügst du später am Schritt hinzu: „Bearbeiten“, dann der Stift."}
         </p>
       </div>
-      <OneDrivePickButton title={title} onPick={onPick} onTitleChange={onTitleChange} />
-      <Field id={`${idPrefix}-link`} label="Link zum Dokument" error={linkError}>
-        <Input
-          id={`${idPrefix}-link`}
-          inputMode="url"
-          value={link}
-          placeholder="https://…"
-          aria-invalid={linkError !== null}
-          onChange={(event) => {
-            onLinkChange(event.target.value);
+      <OneDriveButtons onPick={onPick} onTitleChange={onTitleChange} />
+      {fromOneDrive ? (
+        <OneDriveFileCard
+          title={title}
+          saved={null}
+          picked={known !== null && known.link === link ? known.place : null}
+          onRemove={() => {
+            onLinkChange("");
+            onTitleChange("");
           }}
         />
-      </Field>
-      <Field id={`${idPrefix}-title`} label="Name des Dokuments" error={titleError}>
-        <Input
-          id={`${idPrefix}-title`}
-          value={title}
-          placeholder="z. B. Lebenslauf für Muster AG"
-          aria-invalid={titleError !== null}
-          onChange={(event) => {
-            onTitleChange(event.target.value);
-          }}
-        />
-      </Field>
+      ) : (
+        <>
+          <Field id={`${idPrefix}-link`} label="Link zum Dokument" error={linkError}>
+            <Input
+              id={`${idPrefix}-link`}
+              inputMode="url"
+              value={link}
+              placeholder="https://…"
+              aria-invalid={linkError !== null}
+              onChange={(event) => {
+                onLinkChange(event.target.value);
+              }}
+            />
+          </Field>
+          <Field id={`${idPrefix}-title`} label="Name des Dokuments" error={titleError}>
+            <Input
+              id={`${idPrefix}-title`}
+              value={title}
+              placeholder="z. B. Lebenslauf für Muster AG"
+              aria-invalid={titleError !== null}
+              onChange={(event) => {
+                onTitleChange(event.target.value);
+              }}
+            />
+          </Field>
+        </>
+      )}
     </div>
   );
 }

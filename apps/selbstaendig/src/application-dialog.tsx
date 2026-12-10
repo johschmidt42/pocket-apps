@@ -276,6 +276,7 @@ function ApplicationForm({ state, platforms, onSave }: ApplicationFormProps) {
               setKnown(picked);
             }}
             onTitleChange={setDocumentTitle}
+            known={known}
           />
         </>
       )}

@@ -2,11 +2,13 @@ import { Button } from "@pocket-apps/ui/components/button";
 import { useEffect, useEffectEvent, useState, type ReactNode } from "react";
 import { errorText } from "../error-text.ts";
 import { useOneDriveFiles } from "./files-context.ts";
-import type { OneDriveFiles } from "./files.ts";
+import type { OneDriveLogin } from "./files.ts";
 
 type OneDriveAccessProps = {
   /** Why the app needs the login, for example "Für die Auswahl liest die App …". */
   reason: string;
+  /** "read", the default: the login to read the files. "upload": the login to write into the app folder. */
+  login?: "read" | "upload";
   /**
    * The content with a login. It calls `loginLost` when a request fails because the login ended
    * in the meantime: then the login shows again, and after it the content starts anew.
@@ -27,8 +29,8 @@ const WINDOW_BLOCKED =
 /** If the person is logged in. `error` is a German error: the component could not look for it. */
 type Found = { granted: boolean; error: string | null };
 
-function lookForLogin(files: OneDriveFiles): Promise<Found> {
-  return files.hasAccess().then(
+function lookForLogin(login: OneDriveLogin): Promise<Found> {
+  return login.hasAccess().then(
     (granted) => ({ granted, error: null }),
     (error: unknown) => ({ granted: false, error: errorText(error) }),
   );
@@ -40,8 +42,9 @@ function lookForLogin(files: OneDriveFiles): Promise<Found> {
  * When the person comes back from that window, the component looks for the login again. Use it in
  * a dialog, for example. Tests give a fake OneDrive with `OneDriveFilesContext`.
  */
-export function OneDriveAccess({ reason, children }: OneDriveAccessProps) {
+export function OneDriveAccess({ reason, login: kind = "read", children }: OneDriveAccessProps) {
   const files = useOneDriveFiles();
+  const login = kind === "upload" ? files.uploadLogin : files;
   const [access, setAccess] = useState<Access>({ kind: "checking" });
 
   /**
@@ -59,7 +62,7 @@ export function OneDriveAccess({ reason, children }: OneDriveAccessProps) {
   }
 
   async function check(message: string | null, waiting: boolean) {
-    show(await lookForLogin(files), message, waiting);
+    show(await lookForLogin(login), message, waiting);
   }
 
   const onLooked = useEffectEvent((found: Found) => {
@@ -71,7 +74,7 @@ export function OneDriveAccess({ reason, children }: OneDriveAccessProps) {
     if (access.kind === "login" && access.waiting) void check(null, true);
   });
   useEffect(() => {
-    void lookForLogin(files).then((found) => {
+    void lookForLogin(login).then((found) => {
       onLooked(found);
     });
     const listener = () => {
@@ -85,7 +88,7 @@ export function OneDriveAccess({ reason, children }: OneDriveAccessProps) {
       window.removeEventListener("focus", listener);
       document.removeEventListener("visibilitychange", listener);
     };
-  }, [files]);
+  }, [login]);
 
   if (access.kind === "checking") {
     return (
@@ -127,7 +130,7 @@ export function OneDriveAccess({ reason, children }: OneDriveAccessProps) {
         )}
         <Button
           onClick={() => {
-            const opened = files.openLogin();
+            const opened = login.openLogin();
             setAccess({
               kind: "login",
               waiting: opened,

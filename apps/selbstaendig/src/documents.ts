@@ -147,3 +147,15 @@ export function documentAddress(text: string): string | null {
 export function documentTitleOf(fileName: string): string {
   return fileName.replace(/(?<=.)\.[a-z][a-z0-9]{0,4}$/i, "");
 }
+
+/**
+ * The name of a photo of the camera, with the day and the time of `now` in the time zone of the
+ * device: "Foto 2026-12-10 14-05.jpg". It keeps the ending of the name of the camera.
+ */
+export function photoFileName(cameraName: string, now: Date): string {
+  const two = (value: number) => String(value).padStart(2, "0");
+  const day = `${String(now.getFullYear())}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+  const time = `${two(now.getHours())}-${two(now.getMinutes())}`;
+  const ending = /\.[a-z0-9]{1,5}$/i.exec(cameraName)?.[0] ?? ".jpg";
+  return `Foto ${day} ${time}${ending}`;
+}

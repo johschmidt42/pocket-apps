@@ -148,6 +148,7 @@ function StepForm({ state, onSave, onRemove }: StepFormProps) {
           setKnown(picked);
         }}
         onTitleChange={setDocumentTitle}
+        known={known}
       />
       <DialogFooter className="sm:justify-between">
         {state.kind === "edit" && state.canRemove ? (
