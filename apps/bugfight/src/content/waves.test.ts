@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { BLOCK_PATTERNS, ENEMY_CHOICES, WAVES, withEntry, withPattern } from "./waves.ts";
+import { BAND_MOTIONS, BLOCK_ENTRIES, BLOCK_FORMATIONS, BLOCK_MOTIONS } from "./enemies.ts";
+import { BLOCK_PATTERNS, blocksIn, ENEMY_CHOICES, WAVES, withMoves, withPattern } from "./waves.ts";
 
 describe("the patterns of a block", () => {
   test("a wave of one block alone gets the pattern", () => {
@@ -12,14 +13,22 @@ describe("the patterns of a block", () => {
     expect(WAVES.ants.ants).toMatchObject({ formation: "block", entry: "corners" });
   });
 
-  test("a way in goes to each block, also in a mixed wave; the other enemies stay as they are", () => {
+  test("the moves go to each block, also in a mixed wave; the other enemies stay as they are", () => {
     const mixed = { ...WAVES.ants, ...WAVES.leafcutters, ...WAVES.mosquitoes };
-    const entered = withEntry(mixed, "swoop");
-    expect(entered.ants?.entry).toBe("swoop");
-    expect(entered.leafcutters?.entry).toBe("swoop");
-    expect(entered.ants?.formation).toBe(mixed.ants?.formation);
-    expect(entered.mosquitoes).toBe(mixed.mosquitoes);
+    const moved = withMoves(mixed, { entry: "swoop", motion: "orbit", formation: "ring" });
+    expect(moved.ants).toMatchObject({ entry: "swoop", motion: "orbit" });
+    expect(moved.leafcutters).toMatchObject({ entry: "swoop", motion: "orbit" });
+    // A mixed wave keeps its formations: each block has its band.
+    expect(moved.ants?.formation).toBe(mixed.ants?.formation);
+    expect(moved.mosquitoes).toBe(mixed.mosquitoes);
     expect(mixed.ants?.entry).toBe("corners");
+    expect(blocksIn(moved)).toBe(2);
+    // A block alone takes the formation too.
+    const alone = withMoves(WAVES.fireants, { entry: "rise", motion: "dive", formation: "wheels" });
+    expect(alone.fireants).toMatchObject({ entry: "rise", motion: "dive", formation: "wheels" });
+    expect(withMoves(WAVES.fireants, { entry: "rise", motion: "dive" }).fireants?.formation).toBe(
+      "block",
+    );
   });
 
   test("a mixed wave and a wave with no block keep their places", () => {
@@ -29,14 +38,31 @@ describe("the patterns of a block", () => {
     expect(withPattern(WAVES.mosquitoes, ring)).toEqual(WAVES.mosquitoes);
   });
 
-  test("the first pattern is the classic block, and each formation and way in comes two times", () => {
-    expect(BLOCK_PATTERNS[0]).toEqual({ formation: "block", entry: "corners", flights: 1 });
-    const count = (key: "formation" | "entry", value: string) =>
+  test("the first pattern is the classic block; each formation, way in and motion comes at least two times", () => {
+    expect(BLOCK_PATTERNS[0]).toEqual({
+      formation: "block",
+      entry: "corners",
+      flights: 1,
+      motion: "sway",
+    });
+    const count = (key: "formation" | "entry" | "motion", value: string) =>
       BLOCK_PATTERNS.filter((pattern) => pattern[key] === value).length;
-    for (const formation of ["block", "wedge", "ring", "wings"]) {
-      expect(count("formation", formation)).toBe(2);
+    for (const formation of BLOCK_FORMATIONS)
+      expect(count("formation", formation)).toBeGreaterThanOrEqual(2);
+    // A flyby has no way in: its entry does not count.
+    for (const entry of BLOCK_ENTRIES) {
+      const real = BLOCK_PATTERNS.filter((one) => one.entry === entry && one.motion !== "flyby");
+      expect(real.length).toBeGreaterThanOrEqual(2);
     }
-    for (const entry of ["corners", "snake", "rain", "loop"]) expect(count("entry", entry)).toBe(2);
+    for (const motion of BLOCK_MOTIONS) expect(count("motion", motion)).toBeGreaterThanOrEqual(2);
+    // No two patterns are the same, and two patterns in a row have other motions.
+    const names = BLOCK_PATTERNS.map((pattern) => JSON.stringify(pattern));
+    expect(new Set(names).size).toBe(names.length);
+    BLOCK_PATTERNS.forEach((pattern, index) => {
+      const next = BLOCK_PATTERNS[(index + 1) % BLOCK_PATTERNS.length];
+      expect(next?.motion).not.toBe(pattern.motion);
+    });
+    expect(BAND_MOTIONS).not.toContain("pendulum");
   });
 });
 

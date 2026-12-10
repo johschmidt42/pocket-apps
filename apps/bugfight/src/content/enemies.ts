@@ -64,8 +64,31 @@ export type EnemyBody = {
   hitPoints: number;
 };
 
+/** The kinds of enemies that fly in a block (`AntGroup`). */
+export const BLOCK_KINDS = [
+  "ant",
+  "carpenter",
+  "fireant",
+  "leafcutter",
+  "woodant",
+  "kamikaze",
+] as const;
+export type BlockKind = (typeof BLOCK_KINDS)[number];
+
+/**
+ * The least free room between the bodies of two members of a formation (the user, 2026-12-10: the ants were
+ * sometimes much too close). Each formation keeps it at each time, for each kind: the shapes grow with the bodies
+ * (`roomOf()`). The bands of a mixed wave keep it too (`content/rounds.ts`).
+ */
+export const BODY_GAP = 40;
+
+/** The least distance between the middles of two members of a kind in a formation: their bodies and the gap. */
+export function roomOf(kind: BlockKind): number {
+  return 2 * bodyOf(kind).radius + BODY_GAP;
+}
+
 /** The shapes of a block: see `sim/formations.ts`. */
-export const BLOCK_FORMATIONS = ["block", "wedge", "ring", "wings"] as const;
+export const BLOCK_FORMATIONS = ["block", "wedge", "ring", "wings", "wheels", "squads"] as const;
 export type BlockFormation = (typeof BLOCK_FORMATIONS)[number];
 
 /** The ways in of a block: see `sim/formations.ts`. */
@@ -77,13 +100,41 @@ export const BLOCK_ENTRIES = [
   "swoop",
   "spiral",
   "zigzag",
+  "rise",
+  "sides",
 ] as const;
 export type BlockEntry = (typeof BLOCK_ENTRIES)[number];
 
+/** The motions of a block at its places: see `sim/motions.ts`. */
+export const BLOCK_MOTIONS = [
+  "sway",
+  "orbit",
+  "figure8",
+  "pendulum",
+  "dive",
+  "split",
+  "flyby",
+] as const;
+export type BlockMotion = (typeof BLOCK_MOTIONS)[number];
+
 /**
- * A block in a wave: the flying ants, the fire ants, the carpenter ants or the leafcutter ants. The members fly in
- * on their way in (`entry`) and take their places in the formation (`formation`). The block moves to the left and to
- * the right. All lengths are in field units, all times in seconds.
+ * The motions that move all blocks of a mixed wave in step: each block has its own band (`content/rounds.ts`), and
+ * these motions move the bands up and down by the same distance at the same time. Thus the bands do not meet. The
+ * pendulum tilts each block around its own middle: it is only for a block alone.
+ */
+export const BAND_MOTIONS = [
+  "sway",
+  "orbit",
+  "figure8",
+  "dive",
+  "split",
+  "flyby",
+] as const satisfies BlockMotion[];
+
+/**
+ * A block in a wave: one of the kinds of `BLOCK_KINDS`. The members fly in on their way in (`entry`) and take their
+ * places in the formation (`formation`). At their places, the block moves (`motion`): to the left and to the right, in
+ * circles, and so on. All lengths are in field units, all times in seconds.
  */
 export type AntGroup = {
   columns: number;
@@ -106,6 +157,8 @@ export type AntGroup = {
   entry: BlockEntry;
   /** The block comes in this many flights, one after the other: each flight is some rows. */
   flights: number;
+  /** How the block moves at its places, for example to the sides or in circles. */
+  motion: BlockMotion;
   /** True if the ants do not spit: the first lesson of the tutorial. Only the flying ant uses it. */
   calm?: boolean;
 };
@@ -2178,6 +2231,7 @@ export const ANT_QUEEN = {
     formation: "block",
     entry: "corners",
     flights: 1,
+    motion: "sway",
   } satisfies Omit<AntGroup, "columns">,
   /** The part of the damage that she takes with her armor, and with the skin of her back part open (the weak spot). */
   closedDamage: 0.6,

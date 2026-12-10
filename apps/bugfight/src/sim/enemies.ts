@@ -1,10 +1,18 @@
-import { ENEMY_KINDS, type EnemyKindName } from "../content/enemies.ts";
+import {
+  BLOCK_KINDS,
+  ENEMY_KINDS,
+  type BlockKind,
+  type EnemyKindName,
+} from "../content/enemies.ts";
 import { groupOf, type Wave } from "../content/waves.ts";
 import { isWrapped, settleShare } from "./cocoons.ts";
 import { movesNow } from "./core-effects.ts";
 import { simOf } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
+import { ownsEntry } from "./motions.ts";
+import { isOneOf } from "@pocket-apps/core/one-of";
+import { ticksOf } from "./enemy-helpers.ts";
 import type { Enemy, GameState } from "./state.ts";
 
 /**
@@ -15,7 +23,8 @@ import type { Enemy, GameState } from "./state.ts";
 /**
  * The enemies of a wave at the start: all wait out of the field. The kinds come in the order of `ENEMY_KINDS`. A kind
  * with no group in the wave adds no enemies. The ids start at `firstId`: a later wave of a round gets new ids, so that
- * the picture does not take a new enemy for an old one.
+ * the picture does not take a new enemy for an old one. The blocks of a mixed wave come one after the other
+ * (`queueBlocks()`).
  */
 export function createEnemies(wave: Wave, firstId = 1): Enemy[] {
   const enemies: Enemy[] = [];
@@ -23,6 +32,7 @@ export function createEnemies(wave: Wave, firstId = 1): Enemy[] {
     const group = groupOf(wave, kind);
     if (group !== undefined) simOf(kind).add(group, enemies);
   }
+  queueBlocks(wave, enemies);
   const shift = firstId - 1;
   for (const enemy of enemies) {
     enemy.id += shift;
@@ -30,6 +40,32 @@ export function createEnemies(wave: Wave, firstId = 1): Enemy[] {
     if (enemy.kind === "wasp") enemy.nestId += shift;
   }
   return enemies;
+}
+
+/** The next block of a mixed wave starts this long after the last member of the block before it. */
+const QUEUE_SECONDS = 0.4;
+
+/** An enemy of a block. */
+type BlockMember = Extract<Enemy, { kind: BlockKind }>;
+
+const isBlockMember = (enemy: Enemy): enemy is BlockMember => isOneOf(BLOCK_KINDS, enemy.kind);
+
+/**
+ * The blocks of a mixed wave come one after the other, in the order of `BLOCK_KINDS`: the first member of a block
+ * starts after the last member of the block before it. On the same way in, the members of two blocks flew on top of
+ * each other (the user, 2026-12-10: the ants were sometimes much too close). A block that flies by comes at once: its
+ * motion brings it in (`ownsEntry()`).
+ */
+function queueBlocks(wave: Wave, enemies: Enemy[]): void {
+  const members = enemies.filter(isBlockMember);
+  let start = 0;
+  for (const kind of BLOCK_KINDS) {
+    const block = groupOf(wave, kind);
+    if (block === undefined || ownsEntry(block.motion)) continue;
+    const own = members.filter((member) => member.kind === kind);
+    for (const member of own) member.delayTicks += start;
+    start = Math.max(start, ...own.map((member) => member.delayTicks)) + ticksOf(QUEUE_SECONDS);
+  }
 }
 
 /**

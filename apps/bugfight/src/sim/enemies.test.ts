@@ -1,7 +1,8 @@
 import type { SimEvent } from "./events.ts";
 import { expect, test } from "vitest";
 import { ANT } from "../content/enemies.ts";
-import { FIRST_ANTS } from "../content/waves.ts";
+import { FIRST_ANTS, withMoves } from "../content/waves.ts";
+import { waveOfChoices } from "../content/rounds.ts";
 import { placeOf } from "./formations.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT } from "./input.ts";
@@ -123,4 +124,24 @@ test("the ants spit about as often as their kind says", () => {
   // 40 ants, each one time in 30 seconds: about 80 drops in 60 seconds.
   expect(drops).toBeGreaterThan(50);
   expect(drops).toBeLessThan(115);
+});
+
+test("the blocks of a mixed wave come one after the other: the first fire ant starts after the last ant", () => {
+  const wave = withMoves(waveOfChoices(["ants", "fireants"], 1), {
+    entry: "swoop",
+    motion: "sway",
+  });
+  const enemies = createState(1, wave).enemies;
+  const delays = (kind: string) =>
+    enemies
+      .filter((enemy) => enemy.kind === kind)
+      .map((enemy) => ("delayTicks" in enemy ? enemy.delayTicks : 0));
+  expect(Math.min(...delays("fireant"))).toBeGreaterThan(Math.max(...delays("ant")));
+  // A block that flies by comes at once with its motion.
+  const flyby = withMoves(waveOfChoices(["ants", "fireants"], 1), {
+    entry: "swoop",
+    motion: "flyby",
+  });
+  const all = createState(1, flyby).enemies;
+  expect(all.every((enemy) => "delayTicks" in enemy && enemy.delayTicks === 0)).toBe(true);
 });

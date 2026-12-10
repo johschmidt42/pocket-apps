@@ -4,8 +4,15 @@ import { waveOfChoices } from "./rounds.ts";
 import { NO_DAMAGE_BONUS, PLAYER } from "./tuning.ts";
 import { LEAST_SPOTS, NO_UPGRADES, spotPrice, type UpgradeName } from "./upgrades.ts";
 import type { NestForm, SceneName } from "./scenes.ts";
-import { ANT_QUEEN, HONEY, NUPTIAL, ROOF, type BlockEntry, type EnemyKindName } from "./enemies.ts";
-import { BOSS_WAVES, withEntry, type BossChoice, type EnemyChoice, type Wave } from "./waves.ts";
+import { ANT_QUEEN, HONEY, NUPTIAL, ROOF, type EnemyKindName } from "./enemies.ts";
+import {
+  BOSS_WAVES,
+  withMoves,
+  type BossChoice,
+  type EnemyChoice,
+  type Wave,
+  type WaveMoves,
+} from "./waves.ts";
 import type { PrimaryWeapon, SpecialWeapon } from "./weapons.ts";
 
 /**
@@ -154,10 +161,12 @@ export type CampaignLevel =
       /** Optional. The form of the scene of its part: the place changes a little with each level (`NEST_FORMS`). */
       form?: NestForm;
       /**
-       * Optional. The way in of the blocks of each wave, in the order of the waves (null: the usual way in). The user's
-       * wish (2026-12-07): some waves fly long, complex paths first and take their places late.
+       * Optional. The moves of the blocks of each wave, in the order of the waves: the way in, the motion at the places
+       * and, for a block alone, the formation (null: the classic block from the corners that sways). The user's wishes:
+       * long, complex paths first (2026-12-07), and much more variety (2026-12-10): no two waves of a level have the
+       * same motion or the same way in.
        */
-      entries?: (BlockEntry | null)[];
+      moves?: (WaveMoves | null)[];
       /** Optional. True if the roof crumbles in each wave: big clods and crumbs fall (`ROOF.waves`). */
       roof?: boolean;
     }
@@ -280,7 +289,14 @@ export const CAMPAIGN: CampaignPart[] = [
         kind: "waves",
         form: "entrance",
         waves: [["ants"], ["fireants"], ["ants", "leafcutters"], ["woodants"]],
-        entries: [null, "swoop", null, "zigzag"],
+        // The wings come from the sides and circle; the wheels of the fire ants turn and drift; the mixed bands dive;
+        // the squads of the wood ants fly a figure eight.
+        moves: [
+          { formation: "wings", entry: "sides", motion: "orbit" },
+          { formation: "wheels", entry: "swoop", motion: "sway" },
+          { entry: "rain", motion: "dive" },
+          { formation: "squads", entry: "zigzag", motion: "figure8" },
+        ],
         amount: 0.8,
         onlyPrimary: false,
       },
@@ -296,7 +312,14 @@ export const CAMPAIGN: CampaignPart[] = [
           ["fireants", "woodants"],
           ["ants", "carpenters"],
         ],
-        entries: ["spiral", "swoop", null, "zigzag"],
+        // The carpenter ants rise from under the bottom edge and swing; the halves split; the fire ants and the wood
+        // ants fly by from the sides; the last bands circle.
+        moves: [
+          { formation: "wedge", entry: "rise", motion: "pendulum" },
+          { entry: "swoop", motion: "split" },
+          { entry: "sides", motion: "flyby" },
+          { entry: "zigzag", motion: "orbit" },
+        ],
         amount: 0.85,
         onlyPrimary: false,
       },
@@ -329,7 +352,12 @@ export const CAMPAIGN: CampaignPart[] = [
           ["fireants", "carpenters"],
           ["ants", "fireants", "leafcutters"],
         ],
-        entries: ["swoop", "zigzag", "spiral", null],
+        moves: [
+          null,
+          { entry: "zigzag", motion: "figure8" },
+          { entry: "rise", motion: "sway" },
+          { entry: "corners", motion: "orbit" },
+        ],
         amount: 0.9,
         onlyPrimary: false,
       },
@@ -348,7 +376,12 @@ export const CAMPAIGN: CampaignPart[] = [
           ["trapjaws"],
           ["armyants", "carpenters", "ants"],
         ],
-        entries: ["zigzag", "spiral", "swoop", "spiral"],
+        moves: [
+          { formation: "squads", entry: "sides", motion: "orbit" },
+          { entry: "spiral", motion: "split" },
+          null,
+          { entry: "swoop", motion: "flyby" },
+        ],
         amount: 1,
         onlyPrimary: false,
       },
@@ -377,7 +410,12 @@ export const CAMPAIGN: CampaignPart[] = [
           ["carpenters", "woodants"],
           ["armyants", "fireants"],
         ],
-        entries: ["swoop", "zigzag", "spiral", null],
+        moves: [
+          { formation: "ring", entry: "loop", motion: "figure8" },
+          { entry: "rise", motion: "orbit" },
+          { entry: "zigzag", motion: "dive" },
+          { entry: "swoop", motion: "sway" },
+        ],
         amount: 0.85,
         onlyPrimary: false,
         roof: true,
@@ -394,7 +432,13 @@ export const CAMPAIGN: CampaignPart[] = [
           ["kamikazes", "carpenters", "ants"],
           ["woodants", "leafcutters", "carpenters"],
         ],
-        entries: ["spiral", "swoop", "zigzag", "spiral", "swoop"],
+        moves: [
+          { entry: "spiral", motion: "figure8" },
+          { entry: "sides", motion: "flyby" },
+          { entry: "rain", motion: "orbit" },
+          { entry: "rise", motion: "split" },
+          { entry: "sides", motion: "sway" },
+        ],
         amount: 1,
         onlyPrimary: false,
       },
@@ -500,9 +544,9 @@ export function levelToShowIn(
   return part.levels.filter((level) => open.includes(level)).at(-1);
 }
 
-/** The way in of the blocks of a wave of a level, or null for the usual way in. */
-export function entryOfWave(level: CampaignLevel, index: number): BlockEntry | null {
-  return level.kind === "waves" ? (level.entries?.[index] ?? null) : null;
+/** The moves of the blocks of a wave of a level, or null for the classic block that sways. */
+export function movesOfWave(level: CampaignLevel, index: number): WaveMoves | null {
+  return level.kind === "waves" ? (level.moves?.[index] ?? null) : null;
 }
 
 /** The form of the scene of a level, or null: the scene of its part as it is (see `NEST_FORMS`). */
@@ -594,9 +638,9 @@ export function wavesOfLevel(level: CampaignLevel): Wave[] {
   switch (level.kind) {
     case "waves":
       return choiceWaves(level.waves, level.amount).map((wave, index) => {
-        const entry = entryOfWave(level, index);
-        const entered = entry === null ? wave : withEntry(wave, entry);
-        return level.roof === true ? { ...entered, cavein: ROOF.waves } : entered;
+        const moves = movesOfWave(level, index);
+        const moved = moves === null ? wave : withMoves(wave, moves);
+        return level.roof === true ? { ...moved, cavein: ROOF.waves } : moved;
       });
     case "lesson": {
       const waves = choiceWaves(level.waves, level.amount);

@@ -11,7 +11,7 @@ import type { SimEvent } from "./events.ts";
 
 /** Adds the block of fire ants of a wave to the list. All wait out of the field. */
 export function addFireAnts(block: AntGroup, enemies: Enemy[]): void {
-  for (const { column, row, side, start, delayTicks } of blockStarts(block)) {
+  for (const { column, row, side, start, delayTicks } of blockStarts(block, "fireant")) {
     enemies.push({
       kind: "fireant",
       id: enemies.length + 1,

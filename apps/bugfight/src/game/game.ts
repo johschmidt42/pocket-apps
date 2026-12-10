@@ -8,7 +8,6 @@ import {
   NEW_PROGRESS,
   CAMPAIGN_LEVELS,
   dropsIn,
-  entryOfWave,
   formOf,
   stayingIn,
   nextLevel,
@@ -41,7 +40,6 @@ import {
   BOSS_KINDS,
   ENEMY_CHOICES,
   KINDS_OF,
-  withEntry,
   withPattern,
   type BlockPattern,
   type Wave,
@@ -55,7 +53,7 @@ import {
   type Round,
 } from "../content/rounds.ts";
 import type { BossChoice, EnemyChoice } from "../content/waves.ts";
-import { BLOCK_ENTRIES, BLOCK_FORMATIONS } from "../content/enemies.ts";
+import { BLOCK_ENTRIES, BLOCK_FORMATIONS, BLOCK_MOTIONS } from "../content/enemies.ts";
 import {
   DEFAULT_PRIMARY,
   DEFAULT_SPECIAL,
@@ -441,7 +439,7 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
  * Reads the options from the address: `?debug`, `?hit`, `?level=5`, `?weapon=spray`, `?spots=1`, `?rows=1`, `?bot`,
  * `?enemies=mosquitoes`, `?boss=bigcaterpillar` (or another name in `BOSS_CHOICES`), `?scene=pond` (or another name in `SCENES`), `?special=silk` (or `rocket`),
  * `?formation=ring` (or another name in `BLOCK_FORMATIONS`), `?entry=loop` (or another name in `BLOCK_ENTRIES`),
- * `?flights=2`, `?campaign=mini-boss` (or another id in `LEVEL_IDS`), `?pollen=60`, `?flow=journey`, `?core=pierce` (or
+ * `?motion=orbit` (or another name in `BLOCK_MOTIONS`), `?flights=2`, `?campaign=mini-boss` (or another id in `LEVEL_IDS`), `?pollen=60`, `?flow=journey`, `?core=pierce` (or
  * `split`, `chili`, `resin`: `SEED_CORES`), `?barrel=double` (or `long`), `?drum=big` (or `fast`, `refill`, `finale`),
  * `?form=fungus` (or another name in `NEST_FORMS`).
  */
@@ -485,6 +483,8 @@ export function readOptions(search: string): GameOptions {
   if (formation !== null && isOneOf(BLOCK_FORMATIONS, formation)) pattern.formation = formation;
   const entry = query.get("entry");
   if (entry !== null && isOneOf(BLOCK_ENTRIES, entry)) pattern.entry = entry;
+  const motion = query.get("motion");
+  if (motion !== null && isOneOf(BLOCK_MOTIONS, motion)) pattern.motion = motion;
   const flights = numberOf(query, "flights");
   if (flights !== undefined) pattern.flights = flights;
   if (Object.keys(pattern).length > 0) options.pattern = pattern;
@@ -567,20 +567,19 @@ export function createGame(
     return wavesOfFight(round, rolled);
   };
   /**
-   * The state of a new game. A block alone gets the next pattern in each game and in each wave, so that each wave
-   * looks new. A level of the campaign has the normal toughness, pollen and drops (no drops by chance up to the level
+   * The state of a new game. In the free play, a block alone gets the next pattern in each game and in each wave, so
+   * that each wave looks new. A level of the campaign has the normal toughness, pollen and drops (no drops by chance up to the level
    * that teaches them). `again`: a new try after a death ("Play again"): a boss enters fast.
    */
   const stateOfGame = (again = false) => {
-    const patterned = wavesOfGame().map((wave, index) => {
-      const shaped = withPattern(withRows(wave, options.rows), {
-        ...BLOCK_PATTERNS[(games - 1 + index) % BLOCK_PATTERNS.length],
+    // A level of the campaign names the moves of its waves itself (`moves` in `content/campaign.ts`). The pattern of
+    // the address goes on top, also in the campaign.
+    const patterned = wavesOfGame().map((wave, index) =>
+      withPattern(withRows(wave, options.rows), {
+        ...(mode === "campaign" ? {} : BLOCK_PATTERNS[(games - 1 + index) % BLOCK_PATTERNS.length]),
         ...options.pattern,
-      });
-      // A level of the campaign can name the way in of a wave: it stays, also in a wave with a pattern.
-      const entry = mode === "campaign" && level !== null ? entryOfWave(level, index) : null;
-      return entry === null ? shaped : withEntry(shaped, entry);
-    });
+      }),
+    );
     // A lesson starts with its steps in an empty field: its waves come after them.
     const lesson = mode === "campaign" && level !== null ? lessonOf(level) : null;
     const [first = {}, ...next] = lesson === null ? patterned : [{}, ...patterned];

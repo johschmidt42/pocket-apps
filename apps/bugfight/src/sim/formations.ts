@@ -1,18 +1,33 @@
-import type { AntGroup, BlockEntry } from "../content/enemies.ts";
+import { roomOf, type AntGroup, type BlockEntry, type BlockKind } from "../content/enemies.ts";
 import { ticksOf, type Point } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
-import { alongPath, samplePath, type SampledPath } from "./paths.ts";
-import type { Side } from "./state.ts";
+import { moved, ownsEntry, type Extent } from "./motions.ts";
+import { alongPath, pathLength, samplePath, type SampledPath } from "./paths.ts";
+import type { GameState, Side } from "./state.ts";
 
 /**
- * The formations and the ways in of a block: the flying ants, the fire ants, the carpenter ants and the leafcutter
- * ants. A block has `columns × rows` places. Its group says the shape of the places (`formation`), the way of each
- * enemy to its place (`entry`) and in how many flights the block comes (`flights`). All are pure functions of the
- * group, the place in the block and the tick.
+ * The formations and the ways in of a block: the kinds of `BLOCK_KINDS`. A block has `columns × rows` places. Its
+ * group says the shape of the places (`formation`), the way of each enemy to its place (`entry`), in how many flights
+ * the block comes (`flights`) and how the block moves at its places (`motion`, see `motions.ts`). All are pure
+ * functions of the group, the kind, the place in the block and the time since the start of the wave.
  */
 
-/** A member of a block: its column and row in the block, the side from which it comes, and its time in its state. */
-export type InBlock = { column: number; row: number; side: Side; stateTicks: number };
+/** The ticks since the start of the wave: the motions of a block start with its wave. */
+export function waveTick(state: GameState): number {
+  return state.tick - state.round.startTick;
+}
+
+/**
+ * A member of a block: its kind, its column and row in the block, the side from which it comes, and its time in its
+ * state.
+ */
+export type InBlock = {
+  kind: BlockKind;
+  column: number;
+  row: number;
+  side: Side;
+  stateTicks: number;
+};
 
 /**
  * The numbers of each way in:
@@ -30,6 +45,8 @@ const ENTRY: Record<BlockEntry, { time: number; evenSpeed: boolean; gap: number 
   swoop: { time: 3.2, evenSpeed: true, gap: 1.2 },
   spiral: { time: 3.4, evenSpeed: true, gap: 1.2 },
   zigzag: { time: 3.8, evenSpeed: true, gap: 1.2 },
+  rise: { time: 1.5, evenSpeed: true, gap: 1 },
+  sides: { time: 1.3, evenSpeed: false, gap: 1 },
 };
 
 /** The long ways in: each member follows one long path through the field, and takes its place only at its end. */
@@ -42,8 +59,14 @@ type PathEntry = Extract<BlockEntry, "swoop" | "spiral" | "zigzag">;
  */
 export const BOTTOM_PASS = -410;
 
-/** The ways in that go low into the field, near Seven: the long ways and the loop. */
-export const LOW_WAYS = ["swoop", "spiral", "zigzag", "loop"] as const satisfies BlockEntry[];
+/** The ways in that go low into the field, near Seven: the long ways, the loop and the rise from the bottom edge. */
+export const LOW_WAYS = [
+  "swoop",
+  "spiral",
+  "zigzag",
+  "loop",
+  "rise",
+] as const satisfies BlockEntry[];
 
 /** The middle of the spiral of the way "spiral". */
 const SPIRAL_MIDDLE: Point = { x: 0, y: -30 };
@@ -136,8 +159,8 @@ const clamp = (value: number, least: number, most: number): number =>
 
 /**
  * The rings of the formation "ring" are ellipses, wider than high: thus 40 ants fit in the field. `RING_GAP` is the
- * distance between two rings from top to bottom, `RING_WIDE` the ratio of width to height, and `RING_SPACING` the
- * least distance of two places in a ring.
+ * least distance between two rings from top to bottom, `RING_WIDE` the ratio of width to height, and `RING_SPACING` the
+ * least distance of two places along a ring. Both grow to the room of the kind (`roomOf()`).
  */
 const RING_GAP = 70;
 const RING_WIDE = 1.6;
@@ -145,33 +168,83 @@ const RING_SPACING = 80;
 /** A ring turns one time in this time per ring from the middle: the outer rings turn slower. */
 const RING_TURN_SECONDS = 9;
 
-/** The length of the ellipse of ring number `ring` (1 is the inner ring), after Ramanujan. */
-function ringLength(ring: number): number {
-  const high = RING_GAP * ring;
-  const wide = high * RING_WIDE;
-  return Math.PI * (3 * (wide + high) - Math.sqrt((3 * wide + high) * (wide + 3 * high)));
+/** An ellipse as a table of its points, evenly along its length, from its top to the left. */
+type Ellipse = { points: Point[]; length: number };
+const ELLIPSE_STEPS = 720;
+const ELLIPSES = new Map<string, Ellipse>();
+
+/** The ellipse with the half width `wide` and the half height `high`, with its points evenly along its length. */
+function ellipseOf(wide: number, high: number): Ellipse {
+  const key = `${String(wide)}:${String(high)}`;
+  const known = ELLIPSES.get(key);
+  if (known !== undefined) return known;
+  const fine: Point[] = [];
+  for (let step = 0; step <= ELLIPSE_STEPS * 4; step++) {
+    const angle = Math.PI / 2 + (2 * Math.PI * step) / (ELLIPSE_STEPS * 4);
+    fine.push({ x: Math.cos(angle) * wide, y: Math.sin(angle) * high });
+  }
+  const path = samplePath(fine);
+  const points = Array.from({ length: ELLIPSE_STEPS }, (_, step) =>
+    alongPath(path, step / ELLIPSE_STEPS),
+  );
+  const ellipse = { points, length: pathLength(path) };
+  ELLIPSES.set(key, ellipse);
+  return ellipse;
+}
+
+/** The point at the part `part` of the length of an ellipse (any number: the ellipse goes round). */
+function onEllipse(ellipse: Ellipse, part: number): Point {
+  const at = (((part % 1) + 1) % 1) * ELLIPSE_STEPS;
+  const index = Math.floor(at);
+  const from = ellipse.points[index % ELLIPSE_STEPS] ?? { x: 0, y: 0 };
+  const to = ellipse.points[(index + 1) % ELLIPSE_STEPS] ?? from;
+  const t = at - index;
+  return { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t };
+}
+
+/** The half height of ring number `ring` (1 is the inner ring) for a room. */
+const ringHigh = (ring: number, room: number): number => Math.max(RING_GAP, room) * ring;
+
+/**
+ * The most places that ring number `ring` has for a room: two neighbors keep the room also where the ellipse bends
+ * most (at its sides), at each turn of the ring.
+ */
+function ringRoom(ring: number, room: number): number {
+  const high = ringHigh(ring, room);
+  const ellipse = ellipseOf(high * RING_WIDE, high);
+  let places = Math.floor(ellipse.length / Math.max(RING_SPACING, room));
+  const fits = (count: number) => {
+    // Two neighbors around the side of the ellipse (a quarter of the length from the top).
+    const a = onEllipse(ellipse, 0.25 - 0.5 / count);
+    const b = onEllipse(ellipse, 0.25 + 0.5 / count);
+    return Math.hypot(a.x - b.x, a.y - b.y) >= room;
+  };
+  while (places > 1 && !fits(places)) places -= 1;
+  return places;
 }
 
 /** The middle of a block from left to right, in columns. */
 const middleOf = (block: AntGroup): number => (block.columns - 1) / 2;
 
 /**
- * The number of places in each ring of the formation "ring", from the inner ring out. There are as few rings as
- * possible, and an outer ring has more places, in the ratio of its radius.
+ * The number of places in each ring of the formation "ring", from the inner ring out, for a room (the room of the
+ * flying ant without one). There are as few rings as possible, and an outer ring has more places, in the ratio of its
+ * length.
  */
-export function ringCounts(count: number): number[] {
-  let rings = 1;
-  let room = 0;
-  for (;;) {
-    room += Math.floor(ringLength(rings) / RING_SPACING);
-    if (room >= count) break;
-    rings += 1;
+export function ringCounts(count: number, room = roomOf("ant")): number[] {
+  const rooms: number[] = [];
+  let all = 0;
+  while (all < count) {
+    const places = ringRoom(rooms.length + 1, room);
+    rooms.push(places);
+    all += places;
   }
-  const weight = (rings * (rings + 1)) / 2;
   const counts: number[] = [];
   let before = 0;
-  for (let ring = 1; ring <= rings; ring++) {
-    const upTo = Math.round((count * ((ring * (ring + 1)) / 2)) / weight);
+  let sum = 0;
+  for (const places of rooms) {
+    sum += places;
+    const upTo = Math.round((count * sum) / all);
     counts.push(upTo - before);
     before = upTo;
   }
@@ -179,38 +252,123 @@ export function ringCounts(count: number): number[] {
 }
 
 /** The place of number `slot` in the formation "ring", around the point (0, 0), at a tick. */
-function ringPlace(slot: number, count: number, tick: number): Point {
-  const counts = ringCounts(count);
+function ringPlace(slot: number, count: number, room: number, tick: number): Point {
+  const counts = ringCounts(count, room);
   let first = 0;
   let ring = 0;
   while (slot >= first + (counts[ring] ?? 0)) {
     first += counts[ring] ?? 0;
     ring += 1;
   }
-  const high = RING_GAP * (ring + 1);
-  // One ring turns to the left, the next ring to the right.
-  const turn =
-    ((ring % 2 === 0 ? 1 : -1) * 2 * Math.PI * tick * TICK_SECONDS) /
-    (RING_TURN_SECONDS * (ring + 1));
-  const angle = Math.PI / 2 + (2 * Math.PI * (slot - first)) / (counts[ring] ?? 1) + turn;
-  return { x: Math.cos(angle) * high * RING_WIDE, y: Math.sin(angle) * high };
+  const high = ringHigh(ring + 1, room);
+  // One ring turns to the left, the next ring to the right. The places of a ring are even along its length.
+  const turn = ((ring % 2 === 0 ? 1 : -1) * tick * TICK_SECONDS) / (RING_TURN_SECONDS * (ring + 1));
+  return onEllipse(ellipseOf(high * RING_WIDE, high), (slot - first) / (counts[ring] ?? 1) + turn);
 }
 
-/** The place of a member in the shape of its formation, with no sway. The middle of the block is at x = 0. */
+/**
+ * The formations of small turning circles: "wheels" are up to 3 large wheels side by side, "squads" are many small
+ * squads of `size` in rows of up to 4 (the user's wish, 2026-12-10: the enemies circle all the time). `turnSeconds` is
+ * the time of one turn; neighbors turn the other way.
+ */
+const CLUSTERS = {
+  wheels: { size: 14, perRow: 3, turnSeconds: 7 },
+  squads: { size: 5, perRow: 4, turnSeconds: 3.5 },
+} as const;
+
+/** The places on the circles of one cluster, from the inner circle out: each neighbor keeps the room. */
+function circleCounts(count: number): number[] {
+  const counts: number[] = [];
+  let left = count;
+  for (let circle = 1; left > 0; circle++) {
+    // The radius of circle number `circle` is `circle` rooms: a chord of the room fits this many times.
+    const most = Math.max(Math.floor(Math.PI / Math.asin(Math.min(1 / (2 * circle), 1))), 3);
+    const places = Math.min(most, left);
+    counts.push(places);
+    left -= places;
+  }
+  return counts;
+}
+
+/** The radius of the circle of a squad of `count` members: two neighbors keep the room. */
+const squadRadius = (count: number, room: number): number =>
+  count <= 1 ? 0 : room / (2 * Math.sin(Math.PI / Math.max(count, 2)));
+
+/** The place of a member in a formation of clusters ("wheels" or "squads"), with the middle at x = 0. */
+function clusterPlace(
+  kind: keyof typeof CLUSTERS,
+  block: AntGroup,
+  slot: number,
+  room: number,
+  tick: number,
+): Point {
+  const { size, perRow, turnSeconds } = CLUSTERS[kind];
+  const count = block.columns * block.rows;
+  const clusters = Math.max(
+    kind === "wheels" ? Math.min(Math.ceil(count / size), perRow) : Math.ceil(count / size),
+    1,
+  );
+  // The members spread evenly over the clusters.
+  const cluster = Math.floor((slot * clusters) / count);
+  const firstOf = (index: number) => Math.ceil((index * count) / clusters);
+  const members = firstOf(cluster + 1) - firstOf(cluster);
+  const index = slot - firstOf(cluster);
+  const largest = Math.ceil(count / clusters);
+  // The radius of a cluster, and the place of the member in its cluster.
+  let radius: number;
+  let local: { radius: number; part: number };
+  if (kind === "wheels") {
+    const circles = circleCounts(largest);
+    radius = circles.length * room;
+    const own = circleCounts(members);
+    let first = 0;
+    let circle = 0;
+    while (index >= first + (own[circle] ?? 0)) {
+      first += own[circle] ?? 0;
+      circle += 1;
+    }
+    local = { radius: (circle + 1) * room, part: (index - first) / (own[circle] ?? 1) };
+  } else {
+    radius = squadRadius(largest, room);
+    local = { radius: squadRadius(members, room), part: index / members };
+  }
+  // The clusters in rows from the top; a row is as wide as it needs.
+  const row = Math.floor(cluster / perRow);
+  const inRow = cluster - row * perRow;
+  const rowCount = Math.min(perRow, clusters - row * perRow);
+  const across = Math.max(2 * radius + room + 60, block.spacingX * 2.6);
+  const down = 2 * radius + room + 40;
+  const top = Math.min(block.top, FIELD.height / 2 - 40) - radius;
+  const middle = { x: (inRow - (rowCount - 1) / 2) * across, y: top - row * down };
+  const way = cluster % 2 === 0 ? 1 : -1;
+  const angle =
+    Math.PI / 2 + 2 * Math.PI * (local.part + (way * tick * TICK_SECONDS) / turnSeconds);
+  return {
+    x: middle.x + Math.cos(angle) * local.radius,
+    y: middle.y + Math.sin(angle) * local.radius,
+  };
+}
+
+/** The place of a member in the shape of its formation, with no motion. The middle of the block is at x = 0. */
 function shapePlace(block: AntGroup, member: InBlock, tick: number): Point {
+  const room = roomOf(member.kind);
+  // The places keep the room of the kind: a block of big ants grows.
+  const spacingX = Math.max(block.spacingX, room);
+  const spacingY = Math.max(block.spacingY, room);
   const middle = middleOf(block);
   const fromMiddle = member.column - middle;
-  const top = block.top - member.row * block.spacingY;
-  const center = block.top - ((block.rows - 1) * block.spacingY) / 2;
+  const top = block.top - member.row * spacingY;
+  const center = block.top - ((block.rows - 1) * spacingY) / 2;
+  const slot = member.row * block.columns + member.column;
   switch (block.formation) {
     case "block":
-      return { x: fromMiddle * block.spacingX, y: top };
+      return { x: fromMiddle * spacingX, y: top };
     case "wedge": {
       // A V that points down at Seven: the middle columns hang lower.
-      const dip = block.spacingY * 0.35;
+      const dip = spacingY * 0.35;
       return {
-        x: fromMiddle * block.spacingX,
-        y: top - (middle - Math.abs(fromMiddle)) * dip - block.spacingY * 0.5,
+        x: fromMiddle * spacingX,
+        y: top - (middle - Math.abs(fromMiddle)) * dip - spacingY * 0.5,
       };
     }
     case "wings": {
@@ -218,29 +376,63 @@ function shapePlace(block: AntGroup, member: InBlock, tick: number): Point {
       // The middle column of an odd block stays in the middle of the gap.
       const side = Math.sign(fromMiddle);
       return {
-        x: fromMiddle * block.spacingX * 0.85 + side * block.spacingX * 0.9,
-        y: top + Math.abs(fromMiddle) * block.spacingY * 0.12 - block.spacingY * 0.25,
+        x: fromMiddle * Math.max(spacingX * 0.85, room) + side * spacingX * 0.9,
+        y: top + Math.abs(fromMiddle) * spacingY * 0.12 - spacingY * 0.25,
       };
     }
     case "ring": {
-      const ring = ringPlace(
-        member.row * block.columns + member.column,
-        block.columns * block.rows,
-        tick,
-      );
+      const count = block.columns * block.rows;
+      const ring = ringPlace(slot, count, room, tick);
       // A small block (with few rows) has its middle high: the outer ring stays under the top edge.
-      const outer = RING_GAP * ringCounts(block.columns * block.rows).length;
+      const outer = ringHigh(ringCounts(count, room).length, room);
       return { x: ring.x, y: Math.min(center, FIELD.height / 2 - 40 - outer) + ring.y };
     }
+    case "wheels":
+    case "squads":
+      return clusterPlace(block.formation, block, slot, room, tick);
   }
 }
 
-/** The place of a member in its formation at a tick. The block moves to the left and to the right. */
+/** The extents of the shapes of the blocks, for each kind: the motions need them. */
+const EXTENTS = new WeakMap<AntGroup, Map<BlockKind, Extent>>();
+
+/** The extent of the shape of a block of a kind (see `Extent`). */
+function extentOf(block: AntGroup, kind: BlockKind): Extent {
+  const known = EXTENTS.get(block)?.get(kind);
+  if (known !== undefined) return known;
+  const places: Point[] = [];
+  for (let row = 0; row < block.rows; row++) {
+    for (let column = 0; column < block.columns; column++) {
+      places.push(shapePlace(block, { kind, column, row, side: -1, stateTicks: 0 }, 0));
+    }
+  }
+  const xs = places.map((place) => place.x);
+  const ys = places.map((place) => place.y);
+  const middle = {
+    x: (Math.min(...xs) + Math.max(...xs)) / 2,
+    y: (Math.min(...ys) + Math.max(...ys)) / 2,
+  };
+  // The rings, the wheels and the squads turn: their places at the start do not show their whole width.
+  const turns =
+    block.formation === "ring" || block.formation === "wheels" || block.formation === "squads";
+  const extent = {
+    middle,
+    halfWidth: Math.max(...xs.map((x) => Math.abs(x - middle.x))) + (turns ? roomOf(kind) / 2 : 0),
+    highest: Math.max(...ys) + (turns ? roomOf(kind) / 2 : 0),
+    margin: roomOf(kind) / 2,
+  };
+  const byKind = EXTENTS.get(block) ?? new Map<BlockKind, Extent>();
+  byKind.set(kind, extent);
+  EXTENTS.set(block, byKind);
+  return extent;
+}
+
+/**
+ * The place of a member in its formation at a tick since the start of its wave: its place in the shape, moved by the
+ * motion of the block (`moved()` in `motions.ts`).
+ */
 export function placeOf(block: AntGroup, member: InBlock, tick: number): Point {
-  const sway =
-    Math.sin((2 * Math.PI * tick * TICK_SECONDS) / block.swaySeconds) * block.swayDistance;
-  const shape = shapePlace(block, member, tick);
-  return { x: shape.x + sway, y: shape.y };
+  return moved(block, extentOf(block, member.kind), shapePlace(block, member, tick), tick);
 }
 
 /** The top corner out of the field at a side. */
@@ -283,6 +475,19 @@ const snakeStart = (side: Side): Point => ({ x: side * (FIELD.width / 2 + 120), 
 const rainStart = (place: Point): Point => ({ x: place.x, y: FIELD.height / 2 + 80 });
 
 /**
+ * The way "rise" from the bottom edge: the member waits under the edge, comes up slowly until its head shows over the
+ * edge (`peek`, the warning: in the first `peekPart` of its time), then it rises straight up past Seven to its place.
+ * It is slow near the edge and fast in the middle of the field.
+ */
+const RISE = { below: -FIELD.height / 2 - 60, peek: -FIELD.height / 2 + 18, peekPart: 0.3 };
+
+/** The start of the way "sides": out of the field at its side edge, a little over the height of its place. */
+const sidesStart = (side: Side, place: Point): Point => ({
+  x: side * (FIELD.width / 2 + 100),
+  y: place.y + 60,
+});
+
+/**
  * The point of a member on its way in. `part` goes from 0 (the start out of the field) to 1 (its place).
  * - "corners": from its top corner, it dives down into the field, then it climbs to its place.
  * - "snake": all members of a flight come from one side edge on the same wavy line, one after the other as a long
@@ -290,6 +495,9 @@ const rainStart = (place: Point): Point => ({ x: place.x, y: FIELD.height / 2 + 
  * - "rain": straight down from over its place, with a small swing.
  * - "loop": from its top corner, a full loop in the field at its side, down to the bottom edge, then up to its place.
  * - "swoop", "spiral", "zigzag": the long ways in (`PATH_POINTS`).
+ * - "rise": from under the bottom edge: the head of each column shows first, then the column rises past Seven as one
+ *   train to its places (`RISE`).
+ * - "sides": from its side edge, nearly level, on a soft curve to its place.
  */
 function entryPoint(block: AntGroup, member: InBlock, place: Point, part: number): Point {
   const side = member.side;
@@ -357,6 +565,32 @@ function entryPoint(block: AntGroup, member: InBlock, place: Point, part: number
     case "spiral":
     case "zigzag":
       return pathEntryPoint(block.entry, side, place, part);
+    case "rise": {
+      // The members of a column rise as one train under their places, each row the room of a row behind the row over
+      // it: the head of the train peeks, the rest waits under the edge. It moves to the sides with the block.
+      const behind = member.row * Math.max(block.spacingY, roomOf(member.kind));
+      if (part < RISE.peekPart) {
+        return {
+          x: place.x,
+          y: RISE.below + (RISE.peek - RISE.below) * smooth(part / RISE.peekPart) - behind,
+        };
+      }
+      const up = (part - RISE.peekPart) / (1 - RISE.peekPart);
+      return {
+        x: place.x + 16 * Math.sin(up * Math.PI * 3) * (1 - up),
+        y: RISE.peek + (place.y + behind - RISE.peek) * smooth(up) - behind,
+      };
+    }
+    case "sides": {
+      const start = sidesStart(side, place);
+      return bezier(
+        start,
+        { x: side * (FIELD.width / 2 - 250), y: start.y },
+        { x: place.x + side * 220, y: place.y - 70 },
+        place,
+        part,
+      );
+    }
   }
 }
 
@@ -378,6 +612,8 @@ export function entryOf(
   member: InBlock,
   place: Point,
 ): { point: Point; arrived: boolean } {
+  // A block whose motion brings it into the field (a flyby) is at its place at once.
+  if (ownsEntry(block.motion)) return { point: place, arrived: true };
   const entryTicks = entryTicksOf(block);
   const done = Math.min(member.stateTicks / entryTicks, 1);
   const rest = 1 - done;
@@ -385,6 +621,50 @@ export function entryOf(
     point: entryPoint(block, member, place, ENTRY[block.entry].evenSpeed ? done : 1 - rest * rest),
     arrived: member.stateTicks >= entryTicks,
   };
+}
+
+/**
+ * The part of each way on which all members of a side fly on one line, one after the other: "snake" until the first
+ * member leaves the line, "loop" until the end of the loop, the long ways until they leave their paths. 0 for the ways
+ * on which each member has its own line.
+ */
+function sharedPart(entry: BlockEntry): number {
+  switch (entry) {
+    case "snake":
+      return 0.1;
+    case "loop":
+      return 0.65;
+    case "swoop":
+    case "spiral":
+    case "zigzag":
+      return PATH_POINTS[entry].leave;
+    case "corners":
+    case "rain":
+    case "rise":
+    case "sides":
+      return 0;
+  }
+}
+
+/**
+ * The least time between the starts of two members of a kind on the line of a way (`sharedPart()`): the time in which
+ * a member flies the room of its kind (`roomOf()`) where the line is slowest. 0 for the other ways.
+ */
+function chainGap(block: AntGroup, kind: BlockKind): number {
+  const shared = sharedPart(block.entry);
+  if (shared === 0) return 0;
+  const seconds = block.entrySeconds * ENTRY[block.entry].time;
+  const member: InBlock = { kind, column: 0, row: 0, side: -1, stateTicks: 0 };
+  const steps = 120;
+  let slowest = Infinity;
+  let before = entryPoint(block, member, { x: 0, y: 0 }, 0);
+  for (let step = 1; step <= steps; step++) {
+    const point = entryPoint(block, member, { x: 0, y: 0 }, (shared * step) / steps);
+    const speed = Math.hypot(point.x - before.x, point.y - before.y) / ((seconds * shared) / steps);
+    slowest = Math.min(slowest, speed);
+    before = point;
+  }
+  return roomOf(kind) / slowest;
 }
 
 /** A place in a block, with the start of its way in and its delay. */
@@ -407,10 +687,17 @@ export type BlockStart = {
  * - "rain": column by column from one side, in turns from the left and from the right.
  * - "swoop", "spiral": as "corners": each half of the block on its own path, as mirror pictures that cross.
  * - "zigzag": as "snake": each flight from one side.
+ * - "rise": as "rain", from under the bottom edge; the members of a column come together, one train.
+ * - "sides": each half of the block from its own side edge, all rows at the same time, and in each row the inner
+ *   member first.
+ * - The ways on which the members fly one after the other on one line ("snake", "loop" and the long ways) keep the
+ *   room of the kind between two members (`chainGap()`).
+ * - A block whose motion brings it into the field (`ownsEntry()`, the flyby) has no way in: all members start at once
+ *   at their places, out of the field.
  */
-export function blockStarts(block: AntGroup): BlockStart[] {
+export function blockStarts(block: AntGroup, kind: BlockKind): BlockStart[] {
   const flights = clamp(Math.round(block.flights), 1, block.rows);
-  const gap = block.entryGapSeconds * ENTRY[block.entry].gap;
+  const gap = Math.max(block.entryGapSeconds * ENTRY[block.entry].gap, chainGap(block, kind));
   // Each member with its flight, its row in the flight and its place at the start. The side and the order come from
   // the place, not from the column: in a ring, the column says nothing about the place.
   type Member = { column: number; row: number; flight: number; inFlight: number; place: Point };
@@ -420,7 +707,7 @@ export function blockStarts(block: AntGroup): BlockStart[] {
     const flight = Math.floor((row * flights) / block.rows);
     const inFlight = row - Math.ceil((flight * block.rows) / flights);
     for (let column = 0; column < block.columns; column++) {
-      const place = placeOf(block, { column, row, side: -1, stateTicks: 0 }, 0);
+      const place = placeOf(block, { kind, column, row, side: -1, stateTicks: 0 }, 0);
       members.push({ column, row, flight, inFlight, place });
     }
   }
@@ -432,10 +719,12 @@ export function blockStarts(block: AntGroup): BlockStart[] {
       case "loop":
       case "swoop":
       case "spiral":
+      case "sides":
         return cornerSide(member);
       case "snake":
       case "rain":
       case "zigzag":
+      case "rise":
         return flightSide(member);
     }
   };
@@ -466,19 +755,43 @@ export function blockStarts(block: AntGroup): BlockStart[] {
           (other) => other.flight === member.flight,
           (a, b) => side * (a.place.x - b.place.x) || a.inFlight - b.inFlight,
         );
-      case "rain": {
-        // Column by column from the side of its flight.
+      case "rain":
+      case "rise": {
+        // Column by column from the side of its flight. The members of a column rise together as one train.
         const xs = members
           .filter((other) => other.flight === member.flight)
           .map((other) => other.place.x);
         const near = side < 0 ? Math.min(...xs) : Math.max(...xs);
-        return (2 * Math.abs(member.place.x - near)) / block.spacingX + member.inFlight * 0.6;
+        const rows = block.entry === "rain" ? member.inFlight * 0.6 : 0;
+        return (2 * Math.abs(member.place.x - near)) / block.spacingX + rows;
       }
+      case "sides":
+        // Each row at its own height, the inner member first.
+        return (
+          rankOf(
+            member,
+            (other) =>
+              other.flight === member.flight &&
+              other.inFlight === member.inFlight &&
+              sideOf(other) === side,
+            (a, b) => Math.abs(a.place.x) - Math.abs(b.place.x),
+          ) +
+          member.inFlight * 0.5
+        );
     }
   };
+  if (ownsEntry(block.motion)) {
+    return members.map((member) => ({
+      column: member.column,
+      row: member.row,
+      side: cornerSide(member),
+      start: member.place,
+      delayTicks: 0,
+    }));
+  }
   const drafts = members.map((member) => {
     const side = sideOf(member);
-    const start = entryStart(block, { ...member, side, stateTicks: 0 }, member.place);
+    const start = entryStart(block, { ...member, kind, side, stateTicks: 0 }, member.place);
     return {
       column: member.column,
       row: member.row,

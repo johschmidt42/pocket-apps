@@ -1,7 +1,8 @@
 import { KAMIKAZE, type AntGroup } from "../content/enemies.ts";
 import { RETRY_SECONDS, setState, ticksOf, type Countdown, type Heading } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
-import { blockStarts, entryOf, placeOf } from "./formations.ts";
+import { blockStarts, entryOf, placeOf, waveTick } from "./formations.ts";
+import { inView } from "./motions.ts";
 import type { Enemy, GameState, Kamikaze } from "./state.ts";
 
 // The kamikaze ant ("Kamikaze-Ameise", the user's choice, 2026-12-07; the real animal is an exploding ant of the
@@ -12,7 +13,7 @@ import type { Enemy, GameState, Kamikaze } from "./state.ts";
 
 /** Adds the block of kamikaze ants of a wave to the list. All wait out of the field. */
 export function addKamikazes(block: AntGroup, enemies: Enemy[]): void {
-  for (const { column, row, side, start, delayTicks } of blockStarts(block)) {
+  for (const { column, row, side, start, delayTicks } of blockStarts(block, "kamikaze")) {
     enemies.push({
       kind: "kamikaze",
       id: enemies.length + 1,
@@ -78,7 +79,7 @@ export function moveKamikaze(state: GameState, ant: Kamikaze, block: AntGroup): 
     dive(state, ant);
     return;
   }
-  const place = placeOf(block, ant, state.tick);
+  const place = placeOf(block, ant, waveTick(state));
   if (ant.state === "waiting") {
     if (ant.stateTicks < ant.delayTicks) return;
     setState(ant, "entering");
@@ -145,7 +146,8 @@ export function startKamikazeAttacks(state: GameState, free: Kamikaze[]): void {
   let nearestSide = Infinity;
   for (const ant of free) {
     const side = Math.abs(ant.x - state.player.x);
-    if (ant.state === "formation" && side < nearestSide) {
+    // Only a member in the field attacks: a block that flies by waits out of the field.
+    if (ant.state === "formation" && inView(ant) && side < nearestSide) {
       nearest = ant;
       nearestSide = side;
     }

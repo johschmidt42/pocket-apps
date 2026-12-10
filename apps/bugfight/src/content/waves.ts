@@ -3,6 +3,8 @@ import {
   BIG_CATERPILLAR,
   SEED_CRACKER,
   type BlockEntry,
+  type BlockFormation,
+  type BlockMotion,
   type BossInfo,
 } from "./enemies.ts";
 import {
@@ -187,31 +189,59 @@ export const FIRST_ANTS: AntGroup = {
   formation: "block",
   entry: "corners",
   flights: 1,
+  motion: "sway",
 };
 
 /** The wave of the prototype: only the block of ants. */
 export const FIRST_WAVE: Wave = { ants: FIRST_ANTS };
 
-/** The shape, the way in and the flights of a block. */
-export type BlockPattern = Pick<AntGroup, "formation" | "entry" | "flights">;
+/** The shape, the way in, the flights and the motion of a block. */
+export type BlockPattern = Pick<AntGroup, "formation" | "entry" | "flights" | "motion">;
 
 /**
- * The patterns of a wave of one block, in the order of the games: each new game takes the next one. The first one is
- * the classic block from the corners. Each formation and each way in comes two times, each time with another partner.
+ * The patterns of a wave of one block, in the order of the games: each new game takes the next one, and each wave of a
+ * round the next one after it. The first one is the classic block from the corners. Each formation, each way in and
+ * each motion comes at least two times, each time with another partner (the user's wish, 2026-12-10: much more
+ * variety, as in Chicken Invaders). A flyby has no way in: its block comes in by its motion. Two patterns in a row
+ * have other motions.
  */
 export const BLOCK_PATTERNS: readonly BlockPattern[] = [
-  { formation: "block", entry: "corners", flights: 1 },
-  { formation: "wedge", entry: "snake", flights: 2 },
-  { formation: "ring", entry: "loop", flights: 1 },
-  { formation: "wings", entry: "rain", flights: 2 },
-  { formation: "block", entry: "loop", flights: 2 },
-  { formation: "wedge", entry: "rain", flights: 1 },
-  { formation: "ring", entry: "snake", flights: 2 },
-  { formation: "wings", entry: "corners", flights: 2 },
+  { formation: "block", entry: "corners", flights: 1, motion: "sway" },
+  { formation: "wedge", entry: "rise", flights: 1, motion: "dive" },
+  { formation: "wheels", entry: "sides", flights: 1, motion: "sway" },
+  { formation: "wings", entry: "sides", flights: 1, motion: "flyby" },
+  { formation: "ring", entry: "loop", flights: 1, motion: "orbit" },
+  { formation: "squads", entry: "snake", flights: 2, motion: "figure8" },
+  { formation: "wings", entry: "zigzag", flights: 2, motion: "split" },
+  { formation: "block", entry: "spiral", flights: 1, motion: "pendulum" },
+  { formation: "wedge", entry: "swoop", flights: 1, motion: "orbit" },
+  { formation: "squads", entry: "rain", flights: 1, motion: "sway" },
+  { formation: "ring", entry: "rise", flights: 1, motion: "figure8" },
+  { formation: "wings", entry: "corners", flights: 2, motion: "dive" },
+  { formation: "wheels", entry: "spiral", flights: 1, motion: "pendulum" },
+  { formation: "block", entry: "loop", flights: 2, motion: "split" },
+  { formation: "wedge", entry: "snake", flights: 2, motion: "sway" },
+  { formation: "block", entry: "rain", flights: 2, motion: "flyby" },
+  { formation: "ring", entry: "swoop", flights: 1, motion: "dive" },
+  { formation: "squads", entry: "zigzag", flights: 1, motion: "orbit" },
+  { formation: "wheels", entry: "sides", flights: 1, motion: "figure8" },
+  { formation: "wings", entry: "rain", flights: 1, motion: "pendulum" },
 ];
 
 /** The groups of a wave that are blocks. */
-const BLOCKS = ["ants", "carpenters", "fireants", "leafcutters", "woodants", "kamikazes"] as const;
+export const BLOCKS = [
+  "ants",
+  "carpenters",
+  "fireants",
+  "leafcutters",
+  "woodants",
+  "kamikazes",
+] as const satisfies (keyof Wave)[];
+
+/** The number of blocks in a wave. */
+export function blocksIn(wave: Wave): number {
+  return BLOCKS.filter((key) => wave[key] !== undefined).length;
+}
 
 /**
  * The wave with a pattern for its block. Only a wave of one block alone gets it: in a mixed wave, the other enemies
@@ -228,16 +258,27 @@ export function withPattern(wave: Wave, pattern: Partial<BlockPattern>): Wave {
 }
 
 /**
- * The wave with the way in `entry` for each of its blocks, also in a mixed wave: the way in does not change the
- * places, only the flight to them.
+ * The moves of the blocks of a wave in the campaign: the way in and the motion of each block, and the formation of a
+ * block alone. A mixed wave keeps its formations (each block in its band, `content/rounds.ts`), and its motion is one
+ * of `BAND_MOTIONS`: the bands move in step.
  */
-export function withEntry(wave: Wave, entry: BlockEntry): Wave {
-  const entered: Wave = { ...wave };
+export type WaveMoves = { entry: BlockEntry; motion: BlockMotion; formation?: BlockFormation };
+
+/**
+ * The wave with its moves for each of its blocks: a block alone also gets the formation. The way in and the motion do
+ * not change the places of a mixed wave, only the flight to them and the motion of the bands together.
+ */
+export function withMoves(wave: Wave, moves: WaveMoves): Wave {
+  const { formation, ...rest } = moves;
+  const alone = Object.keys(wave).length === 1;
+  const moved: Wave = { ...wave };
   for (const key of BLOCKS) {
     const block = wave[key];
-    if (block !== undefined) entered[key] = { ...block, entry };
+    if (block === undefined) continue;
+    moved[key] =
+      alone && formation !== undefined ? { ...block, ...rest, formation } : { ...block, ...rest };
   }
-  return entered;
+  return moved;
 }
 
 /** The enemies that the player can choose on the title screen of the demo. */

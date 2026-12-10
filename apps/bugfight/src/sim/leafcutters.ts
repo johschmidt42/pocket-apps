@@ -1,6 +1,7 @@
 import { ANT, LEAF, LEAFCUTTER, type AntGroup } from "../content/enemies.ts";
 import { moveInBlock } from "./ants.ts";
 import { blockStarts } from "./formations.ts";
+import { inView } from "./motions.ts";
 import type { Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
@@ -15,7 +16,7 @@ import type { Enemy, FallingLeaf, GameState, Leafcutter, Seed } from "./state.ts
 
 /** Adds the block of leafcutter ants of a wave to the list. All wait out of the field. */
 export function addLeafcutters(block: AntGroup, enemies: Enemy[]): void {
-  for (const { column, row, side, start, delayTicks } of blockStarts(block)) {
+  for (const { column, row, side, start, delayTicks } of blockStarts(block, "leafcutter")) {
     enemies.push({
       kind: "leafcutter",
       id: enemies.length + 1,
@@ -43,7 +44,7 @@ export function moveLeafcutter(
   events: SimEvent[],
 ): void {
   moveInBlock(state, ant, block, ANT.spit.everySeconds, events);
-  if (ant.state !== "formation" || state.over !== null) return;
+  if (ant.state !== "formation" || state.over !== null || !inView(ant)) return;
   if (random(state) < TICK_SECONDS / LEAFCUTTER.cutEverySeconds) cutLeaf(state, ant, events);
 }
 
