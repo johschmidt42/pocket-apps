@@ -1038,7 +1038,7 @@ export type GiantCutter = EnemyBase &
      * - "gliding": she glides to a new place on her line: an attack comes.
      * - "winding": she fans out her leaf blades: the mark of her throw shows at the place of Seven.
      * - "throwing": her blades fly (a second volley in phase 3).
-     * - "recutting": she bends her head back to her sail and cuts new blades: her weak spot.
+     * - "whetting": she whets her blunt jaws after her throw: her weak spot.
      * - "spinning": she spins on her line: the ring of pieces of leaf grows around her.
      * - "whirling": she sweeps down and across the field in her ring (`leg` 0: down to her side, 1: across).
      * - "dizzy": the pieces flew off, she is dizzy: her weak spot.
@@ -1054,7 +1054,7 @@ export type GiantCutter = EnemyBase &
       | "gliding"
       | "winding"
       | "throwing"
-      | "recutting"
+      | "whetting"
       | "spinning"
       | "whirling"
       | "dizzy"

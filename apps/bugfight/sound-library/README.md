@@ -575,6 +575,33 @@ sound lab; candidate A plays.
 | `leapLand-*`   | 1.0     | boss  | all, A to C | A heavy armored ant lands hard on an earthen floor: a deep heavy thump with a short crunch and dust                     |
 | `seedBounce-*` | 0.5     | play  | all, A to C | A big hard seed bounces off an earthen wall: a short hollow woody tock                                                  |
 
+## Prompts of the two mini boss prototypes (2026-12-10)
+
+The giant leafcutter and the bullet ant, two prototypes of mini bosses (see DESIGN.md). The user asked for own sounds
+after the first plays. All takes are candidates in the sound lab; candidate A (take 1) plays. The targets: hits −37,
+attacks −29 to −35, the cry of the bullet ant −24 (as the roar of the bosses), the deaths −26 (as the death of the
+bosses).
+
+| Files            | Seconds | Style | Game        | Prompt                                                                                                                                   |
+| ---------------- | ------- | ----- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `cutterFan-*`    | 0.8     | play  | all, A to C | A giant ant fans out sharp leaf blades in its jaws: a quick scissor snip and a dry papery rattle of crisp leaves                         |
+| `bladeThrow-*`   | 0.9     | play  | all, A to C | A volley of sharp spinning leaves is flung through the air: a fast fluttering whoosh with whirring leafy spins                           |
+| `bladeTorn-*`    | 0.5     | play  | all, A to C | A crisp green leaf blade is torn apart by a small stone: a short sharp papery rip with a tiny flutter                                    |
+| `whirlSpin-*`    | 3       | boss  | all, A to C | A big ant spins fast inside a whirlwind of leaves: a rushing leafy cyclone that rustles and swooshes round and round, rising and falling |
+| `whirlBurst-*`   | 1       | play  | all, A to C | A whirlwind of leaves bursts apart: a big leafy whoosh and a scatter of fluttering leaves that fly away in all directions                |
+| `ringCatch-*`    | 0.5     | play  | all, A to C | A small pebble hits a fast spinning shield of leaves and glances off: a short leafy thwack with a light rustle                           |
+| `cutterDizzy-*`  | 1.2     | play  | all, A to C | A dizzy cartoon bug wobbles after a fast spin: a woozy descending warble with a soft rustle of leaves                                    |
+| `cutterWhet-*`   | 1.1     | play  | all, A to C | A giant ant sharpens its scissor jaws by rubbing them together: quick scraping strokes of hard horn blades, like shears being whetted    |
+| `cutterEmerge-*` | 1.2     | play  | all, A to C | A big ant bursts up out of a pile of dry cut leaves: a loud rustling crunch of leaves and a flutter of wings that take off               |
+| `cutterDeath-*`  | 1.8     | boss  | all, A to C | A giant leafcutter ant shrieks as it falls apart: a high buzzing insect screech that fades, with a shower of rustling leaves             |
+| `laneWarn-*`     | 0.8     | play  | all, A to C | A big ant scratches the ground with its claws, ready to dash: a rising skittering hiss full of tension                                   |
+| `bulletDash-*`   | 0.7     | play  | all, A to C | A big hard ant dashes past at great speed: a sharp fast skitter of claws and a quick hard whoosh                                         |
+| `venomSpit-*`    | 0.5     | play  | all, A to C | A big ant squirts a drop of venom from its stinger: a short wet stinging spit with a tiny hiss                                           |
+| `bulletPant-*`   | 1.4     | play  | all, A to C | A tired big insect pants hard: quick raspy clicking breaths, huffing and wheezing                                                        |
+| `burrowBurst-*`  | 1.2     | boss  | all, A to C | A big ant bursts out of a hole in the earth: a crumbling burst of soil, clods of dirt thump and scatter                                  |
+| `bulletCry-*`    | 1.6     | boss  | all, A to C | A furious giant black ant screams: a harsh raspy insect shriek with angry clicking jaws                                                  |
+| `bulletDeath-*`  | 1.8     | boss  | all, A to C | A giant black ant gives a last angry shriek that breaks and fades, with a dry crackle of its armor                                       |
+
 ## Prompts of the cave-in (2026-12-07)
 
 The hazard level "Cave-in" of chapter 1 (see "The cave-in" in `CAMPAIGN.md`), and the snap of the trap-jaw ant. All

@@ -102,7 +102,7 @@ describe("the giant leafcutter", () => {
     expect(seen).toEqual(["blade-throw", "blade-throw", "blade-throw", "blade-throw"]);
   });
 
-  test("her throw: a mark at the place of Seven, then a volley of blades in arcs to it; then she cuts new blades", () => {
+  test("her throw: a mark at the place of Seven, then a volley of blades in arcs to it; then she whets her jaws", () => {
     const { state, boss } = afterEntrance();
     state.player.x = 300;
     state.player.y = -200;
@@ -116,8 +116,8 @@ describe("the giant leafcutter", () => {
     const blades = bladesOf(state);
     expect(blades).toHaveLength(BOSS.phases[1].blades);
     for (const blade of blades) expect(lineOf(blade)).not.toBeNull();
-    // The second volley, then she cuts new blades: her weak spot.
-    runUntil(state, () => boss.state === "recutting", 10);
+    // The second volley, then she whets her jaws: her weak spot.
+    runUntil(state, () => boss.state === "whetting", 10);
     expect(throwMark(boss)).toBeNull();
     expect(cutterDamage(boss, 10)).toBe(10 * BOSS.openDamage);
     runUntil(state, () => boss.state === "gliding");
@@ -225,44 +225,84 @@ describe("the giant leafcutter", () => {
     expect(boss.toY).toBe(BOSS.whirl.highest);
   });
 
-  test("her ring catches each shot in her whirl: nothing hurts her, and bits of leaf fly", () => {
+  test.each(["seeds", "lens", "dandelion"] as const)(
+    "her ring catches each shot of the %s in each state of her whirl: her hit points do not change, and she is not hit",
+    (weapon) => {
+      const { state, boss } = afterEntrance();
+      state.player.level = 3;
+      state.player.primary = weapon;
+      state.player.weapon = weapon;
+      hurtTo(state, boss, 0.6);
+      runUntil(state, () => boss.state === "spinning", 30);
+      const hitPoints = boss.hitPoints;
+      const seen = new Set<string>();
+      let caught = 0;
+      while (boss.state === "spinning" || boss.state === "whirling") {
+        seen.add(boss.state);
+        // Seven flies under her and fires all the time, also into her ring.
+        const dx = boss.x - state.player.x;
+        const dy = boss.y - 150 - state.player.y;
+        const events = step(state, {
+          moveX: Math.max(Math.min(dx, 8), -8),
+          moveY: Math.max(Math.min(dy, 8), -8),
+          fire: true,
+          weapon: null,
+          special: false,
+        });
+        expect(events.some((event) => event.type === "enemy-hit")).toBe(false);
+        caught += events.filter((event) => event.type === "ring-catch").length;
+        expect(boss.hitPoints).toBe(hitPoints);
+      }
+      expect([...seen]).toEqual(["spinning", "whirling"]);
+      expect(caught).toBeGreaterThan(0);
+      // Out of her whirl, the weapons hit her body again.
+      const sim = simOf("giantcutter");
+      expect(sim.targetRadius?.(boss)).toBe(BOSS.radius);
+      expect(sim.shield?.(state, boss)).toBeNull();
+    },
+  );
+
+  test("her ring catches the gas, the silk and the bursts too, at the edge of the ring", () => {
     const { state, boss } = afterEntrance();
     hurtTo(state, boss, 0.6);
     runUntil(state, () => boss.state === "whirling", 30);
     const sim = simOf("giantcutter");
-    // The weapons hit her at the edge of her ring, and do nothing.
     expect(sim.targetRadius?.(boss)).toBeCloseTo(BOSS.whirl.reach + BOSS.whirl.pieceRadius);
-    expect(sim.damage?.(boss, "stone", 10)).toBe(0);
+    expect(sim.damage?.(boss, "blast", 10)).toBe(0);
     expect(sim.gasProof?.(boss)).toBe(true);
     expect(sim.silkProof?.(boss)).toBe(true);
-    const hitPoints = boss.hitPoints;
     const events: SimEvent[] = [];
-    hurt(state, boss, 0, events);
+    const hitPoints = boss.hitPoints;
+    expect(hurt(state, boss, 50, events)).toBe(false);
     expect(boss.hitPoints).toBe(hitPoints);
-    expect(events.some((event) => event.type === "leaf-hit")).toBe(true);
-    // Out of her whirl, the weapons hit her body.
-    runUntil(state, () => boss.state === "dizzy", 30);
-    expect(sim.targetRadius?.(boss)).toBe(BOSS.radius);
+    const [catchEvent] = events;
+    expect(catchEvent?.type).toBe("ring-catch");
+    if (catchEvent?.type !== "ring-catch") return;
+    expect(Math.hypot(catchEvent.x - boss.x, catchEvent.y - boss.y)).toBeCloseTo(BOSS.whirl.reach);
   });
 
-  test("a cry in her whirl stops the ring", () => {
+  test("no hit in her whirl starts her next phase; a new phase after it starts with no ring", () => {
     const { state, boss } = afterEntrance();
     hurtTo(state, boss, 0.6);
     runUntil(state, () => boss.state === "whirling", 30);
+    hurtTo(state, boss, 0.3);
+    expect(boss.state).toBe("whirling");
+    expect(boss.phase).toBe(2);
+    runUntil(state, () => boss.state === "dizzy", 30);
     hurtTo(state, boss, 0.3);
     expect(boss.state).toBe("raging");
     expect(boss.ring).toBe(0);
     expect(whirlPieces(boss)).toHaveLength(0);
   });
 
-  test("in phase 3, her throw has three volleys of more blades", () => {
+  test("in phase 3, her throw has two volleys of more blades", () => {
     const { state, boss } = afterEntrance();
     hurtTo(state, boss, 0.6);
     hurtTo(state, boss, 0.3);
     expect(boss.phase).toBe(3);
     runUntil(state, () => boss.state === "winding", 30);
     let volleys = 0;
-    while (boss.state !== "recutting") {
+    while (boss.state !== "whetting") {
       volleys += step(state, NO_INPUT).filter((event) => event.type === "blade-throw").length;
     }
     expect(volleys).toBe(BOSS.phases[3].volleys);

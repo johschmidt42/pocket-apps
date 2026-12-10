@@ -84,15 +84,16 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "boss-leap": "bossLeap",
   "leap-land": "leapLand",
   "seed-bounce": "seedBounce",
-  // The prototypes of the giant leafcutter and the bullet ant (2026-12-10) reuse sounds of the game: the snap of the
-  // jaws of a trap-jaw ant, a whoosh for a spin, a cut leaf, the hunt of a hornet, a skid, and the spit of an ant.
-  "blade-throw": "jawSnap",
-  "whirl-spin": "trickTwist",
-  "whirl-burst": "leafCut",
-  "burrow-burst": "caveinClod",
-  "bullet-sprint": "hornetHunt",
+  // The prototypes of the giant leafcutter and the bullet ant (2026-12-10) have their own sounds. Only her way back into
+  // the field (the drop of a rose chafer) reuses a sound of the game.
+  "blade-throw": "bladeThrow",
+  "whirl-spin": "whirlSpin",
+  "whirl-burst": "whirlBurst",
+  "ring-catch": "ringCatch",
+  "burrow-burst": "burrowBurst",
+  "bullet-sprint": "bulletDash",
   "bullet-brake": "chaferDrop",
-  "venom-shot": "enemySpit",
+  "venom-shot": "venomSpit",
   // The prototype of the stones of the "Kernspucker": a soft tick when a stone flies on through an enemy, a flick when
   // it splits. Own sounds come if the user keeps them.
   "seed-pierce": "fluffHit",
@@ -199,13 +200,28 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   honeypot: "deathHoneypot",
   // A big seed cracks as the grain in the jaws of the seed cracker.
   bigseed: "seedCrack",
+  // A leaf blade of the giant leafcutter tears.
+  leafblade: "bladeTorn",
 };
 
 /** The whoosh of each trick of Seven before he lands at a workshop. */
 const TRICK_SOUNDS: Record<Trick, SoundName> = { flip: "trickFlip", twist: "trickTwist" };
 
+/** The bosses with a death cry of their own (the user's wish: each new kind of enemy dies with its own sound). */
+const BOSS_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
+  giantcutter: "cutterDeath",
+  bulletant: "bulletDeath",
+};
+
+/** The bosses with a cry of their own: their roar and their cry of rage. The other bosses share the roar. */
+const BOSS_CRIES: Partial<Record<EnemyKindName, SoundName>> = {
+  bulletant: "bulletCry",
+};
+
 /** The sound of the death of an enemy of this kind: a boss has its build-up to the big blast (see `bossBlast`). */
 function deathOf(kind: EnemyKindName): SoundName {
+  const own = BOSS_DEATHS[kind];
+  if (own !== undefined) return own;
   if (isBossKind(kind)) return "bossDying";
   const ant = ANT_DEATHS[kind];
   if (ant !== undefined) return ant;
@@ -227,6 +243,10 @@ export function soundFor(event: SimEvent): SoundName {
   if (event.type === "seven-trick") return TRICK_SOUNDS[event.trick];
   if (event.type === "drop-caught") return DROP_SOUNDS[event.kind];
   if (event.type === "clod-impact") return IMPACTS[event.size];
+  if (event.type === "boss-roar" || event.type === "boss-rage") {
+    const cry = event.boss === undefined ? undefined : BOSS_CRIES[event.boss];
+    if (cry !== undefined) return cry;
+  }
   return EVENT_SOUNDS[event.type];
 }
 
@@ -241,6 +261,8 @@ export const HIDES: Partial<Record<SoundName, readonly SoundName[]>> = {
   guardHit: ["hit"],
   caterpillarBurst: ["enemyDied", "hitSquish"],
   bossDying: ["bossHit", "enemyDied"],
+  cutterDeath: ["bossHit", "enemyDied"],
+  bulletDeath: ["bossHit", "enemyDied"],
   deathShell: ["hitShell"],
   nestDeath: ["hitPaper"],
 };

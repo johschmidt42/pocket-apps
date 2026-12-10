@@ -102,7 +102,7 @@ import {
   moveEarwig,
   startEarwigAttacks,
 } from "./earwigs.ts";
-import { ticksOf, type Heading } from "./enemy-helpers.ts";
+import { ticksOf, type Heading, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { addHornets, firstHornetAttack, moveHornet, startHornetAttacks } from "./hornets.ts";
 import {
@@ -189,6 +189,7 @@ import {
   cutterKeep,
   cutterTargetRadius,
   isCutterShielded,
+  ringCatch,
   giantCutterDied,
   hurtGiantCutter,
   isCutterUntouchable,
@@ -260,6 +261,12 @@ export type EnemyKindSim<K extends EnemyKindName> = {
    */
   startAttacks:
     ((state: GameState, free: EnemyOf<K>[], group: GroupOf<K>, events: SimEvent[]) => void) | null;
+  /**
+   * A cover around the enemy that catches each hit now, for example the ring of leaves of the giant leafcutter: the
+   * place where it catches the hit (at its side to Seven), or null while there is none. A caught hit does nothing: no
+   * damage, no hit of the enemy. `null`: the kind has no such cover.
+   */
+  shield: ((state: GameState, enemy: EnemyOf<K>) => Point | null) | null;
   /** A shell that takes a hit before the body. Returns true if it took the hit: then the body is not hurt. */
   shell: ((enemy: EnemyOf<K>, damage: number, events: SimEvent[]) => boolean) | null;
   /** Comes after each hit on the body, also after the last one. `before` is the hit points before the hit. */
@@ -320,6 +327,7 @@ export type EnemyKindSim<K extends EnemyKindName> = {
  */
 const PLAIN = {
   startAttacks: null,
+  shield: null,
   shell: null,
   onHurt: null,
   onDeath: null,
@@ -772,8 +780,8 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
   },
   // The boss of chapter 1 (see `antqueen.ts`). Nothing hurts her in her entrance. The open skin of her back part is
   // her weak spot.
-  // A prototype of a mini boss (see `giantcutter.ts`). Nothing hurts her in her entrance and her cries. While she cuts
-  // new blades after a throw, and while she is dizzy after her whirl, she is open. The pieces of her whirl hurt Seven.
+  // A prototype of a mini boss (see `giantcutter.ts`). Nothing hurts her in her entrance and her cries. While she whets
+  // her jaws after a throw, and while she is dizzy after her whirl, she is open. The pieces of her whirl hurt Seven.
   giantcutter: {
     ...PLAIN,
     add: addGiantCutter,
@@ -782,11 +790,14 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     // In her whirl, her ring catches each shot, the beam and the bursts at its edge, and it blows the gas and the net
     // of a silk bomb away: nothing hurts her.
     targetRadius: cutterTargetRadius,
+    shield: ringCatch,
     gasProof: isCutterShielded,
     silkProof: isCutterShielded,
     harmless: isCutterUntouchable,
     moreBodies: whirlPieces,
-    onHurt: hurtGiantCutter,
+    onHurt: (_state, boss, before, events) => {
+      hurtGiantCutter(boss, before, events);
+    },
     onDeath: giantCutterDied,
     lootless: true,
     botIgnores: isCutterShielded,

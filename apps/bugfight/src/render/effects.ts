@@ -1020,6 +1020,10 @@ export function createEffects(seed: number): Effects {
             particles.burst(event.x, event.y, LEAF_BITS);
             trauma = Math.max(trauma, TRAUMA.bang);
             break;
+          // Her ring catches a shot: bits of leaf fly.
+          case "ring-catch":
+            particles.burst(event.x, event.y, LEAF_BITS);
+            break;
           case "whirl-burst":
             particles.burst(event.x, event.y, LEAF_BITS);
             trauma = Math.max(trauma, TRAUMA.bang);

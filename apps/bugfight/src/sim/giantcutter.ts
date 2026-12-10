@@ -70,9 +70,9 @@ export function isCutterUntouchable(boss: GiantCutter): boolean {
   return isShielded(boss) || boss.state === "rising";
 }
 
-/** True while her weak spot is open: she cuts new blades after her throw, or she is dizzy after her whirl. */
+/** True while her weak spot is open: she whets her jaws after her throw, or she is dizzy after her whirl. */
 export function isCutterOpen(boss: GiantCutter): boolean {
-  return boss.state === "recutting" || boss.state === "dizzy";
+  return boss.state === "whetting" || boss.state === "dizzy";
 }
 
 /** True while the ring of her whirl turns around her: it catches each shot. */
@@ -117,7 +117,7 @@ export function cutterCry(boss: GiantCutter): number | null {
     case "gliding":
     case "winding":
     case "throwing":
-    case "recutting":
+    case "whetting":
     case "spinning":
     case "whirling":
     case "dizzy":
@@ -359,10 +359,10 @@ export function moveGiantCutter(
     case "throwing":
       if (!after(boss, BOSS.throw.afterSeconds)) return;
       if (boss.fired < volleys) startWind(state, boss);
-      else setState(boss, "recutting");
+      else setState(boss, "whetting");
       return;
-    case "recutting":
-      if (after(boss, BOSS.throw.recutSeconds)) startGlide(state, boss, group);
+    case "whetting":
+      if (after(boss, BOSS.throw.whetSeconds)) startGlide(state, boss, group);
       return;
     case "spinning":
       turnRing(boss);
@@ -385,25 +385,19 @@ export function moveGiantCutter(
 }
 
 /**
- * After a hit: she flinches. In her whirl, her ring caught the shot: bits of leaf fly at the side of the ring to Seven.
- * A new phase starts with a cry of rage, and with the first attack of its order.
+ * While her ring turns, it catches each hit: the place where it catches it, at the side of the ring to Seven. Null at
+ * other times. A caught hit does nothing to her: no damage, no flinch, no sound of a hit (`hurt()` in `hits.ts`).
  */
-export function hurtGiantCutter(
-  state: GameState,
-  boss: GiantCutter,
-  before: number,
-  events: SimEvent[],
-): void {
+export function ringCatch(state: GameState, boss: GiantCutter): Point | null {
+  if (!isRingUp(boss)) return null;
+  const angle = Math.atan2(state.player.y - boss.y, state.player.x - boss.x);
+  const reach = Math.max(BOSS.whirl.reach * boss.ring, BOSS.radius * 0.6);
+  return { x: boss.x + Math.cos(angle) * reach, y: boss.y + Math.sin(angle) * reach };
+}
+
+/** After a hit: she flinches. A new phase starts with a cry of rage, and with the first attack of its order. */
+export function hurtGiantCutter(boss: GiantCutter, before: number, events: SimEvent[]): void {
   flinch(boss, before, isCutterOpen(boss));
-  if (isRingUp(boss)) {
-    const angle = Math.atan2(state.player.y - boss.y, state.player.x - boss.x);
-    const reach = BOSS.whirl.reach * boss.ring;
-    events.push({
-      type: "leaf-hit",
-      x: boss.x + Math.cos(angle) * reach,
-      y: boss.y + Math.sin(angle) * reach,
-    });
-  }
   if (!nextPhase(boss, events)) return;
   boss.attacks = 0;
   // Her cry stops her whirl: the pieces fall away.

@@ -31,7 +31,7 @@ describe("the marks of the attacks of the mini boss prototypes", () => {
     view.update(state);
     // The shadow and the ring of blades.
     expect(shown(view)).toHaveLength(9);
-    runUntil(state, () => boss.state === "recutting", 10);
+    runUntil(state, () => boss.state === "whetting", 10);
     view.update(state);
     expect(shown(view)).toHaveLength(0);
 

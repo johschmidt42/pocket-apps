@@ -56,20 +56,19 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
     spitting: "bossSpit",
   },
   seedcracker: { entering: "bossIntro", rising: "bossLeap" },
-  // The prototypes of two mini bosses reuse the sounds of other enemies.
+  // The prototypes of two mini bosses. The bullet ant bursts out of her burrow with an event ("burrow-burst").
   giantcutter: {
     entering: "bossIntro",
-    rising: "bossLeap",
-    winding: "bombardierAim",
-    recutting: "leafCut",
-    dizzy: "guardDazed",
+    rising: "cutterEmerge",
+    winding: "cutterFan",
+    whetting: "cutterWhet",
+    dizzy: "cutterDizzy",
   },
   bulletant: {
     entering: "bossIntro",
-    rising: "bossLeap",
-    aiming: "beetleWarn",
-    returning: "hornetHunt",
-    panting: "guardDazed",
+    aiming: "laneWarn",
+    returning: "bulletDash",
+    panting: "bulletPant",
     rearing: "bombardierAim",
   },
   antqueen: {

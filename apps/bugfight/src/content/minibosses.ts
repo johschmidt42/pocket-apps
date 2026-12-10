@@ -45,12 +45,12 @@ export type GiantCutterPhase = {
 
 /**
  * The giant leafcutter ("Riesen-Blattschneiderin"): a prototype of a mini boss for the gardens of fungus of the ant nest.
- * A soldier of the leafcutter ants: a huge head with jaws as sharp as scissors. She holds a big piece of a leaf high in
- * her jaws. In her entrance she sits on a big pile of cut leaves. She hovers on a line near the top and glides from
- * place to place on it before each attack. Her attacks:
+ * A soldier of the leafcutter ants: a huge head with jaws as sharp as scissors. In her entrance she sits on a big pile
+ * of cut leaves. She hovers on a line near the top and glides from place to place on it before each attack. Her
+ * attacks:
  * - "throw": she fans out sharp leaf blades in her jaws, and a mark shows on the floor at the place of Seven (the
  *   warning). Then she throws them: they fly in arcs from both sides, spin, and meet at the mark (`LEAF_BLADE`). Two
- *   volleys come one after the other. Then she bends her head back and cuts new blades from her leaf: her weak spot.
+ *   volleys come one after the other. Then she whets her blunt jaws: her weak spot.
  * - "whirl" (from phase 2 on): she spins: pieces of leaf circle around her, and she sweeps down and across the whole
  *   field at the height of Seven. Her ring catches each shot. At the end twice as many pieces fly off, and she is dizzy
  *   for a moment: her weak spot. Then she flies back to her line.
@@ -103,14 +103,14 @@ export const GIANT_CUTTER = {
   /**
    * Her throw: she fans out her blades for `windSeconds` (`nextWindSeconds` for the next volley), while the mark shows at
    * the place of Seven. Then the blades fly. The outer blades start `bend` (radians) to the side of the straight way.
-   * After the last volley, she cuts new blades for `recutSeconds`: her weak spot.
+   * After the last volley, she whets her jaws for `whetSeconds`: her weak spot.
    */
   throw: {
     windSeconds: 0.8,
     nextWindSeconds: 0.55,
     bend: 0.95,
     afterSeconds: 0.45,
-    recutSeconds: 1,
+    whetSeconds: 1,
     markRadius: 70,
   },
   /**

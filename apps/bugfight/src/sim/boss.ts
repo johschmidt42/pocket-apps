@@ -58,7 +58,7 @@ export function roar(boss: Boss, events: SimEvent[]): void {
   const info = BOSS_INFO[boss.kind];
   setState(boss, "roaring");
   boss.cardTicks = ticksOf(info.roarSeconds + BOSS_RULES.cardSeconds);
-  events.push({ type: "boss-roar", x: boss.x, y: boss.y });
+  events.push({ type: "boss-roar", x: boss.x, y: boss.y, boss: boss.kind });
 }
 
 /**
@@ -130,7 +130,7 @@ export function nextPhase(boss: Boss, events: SimEvent[]): boolean {
   if (boss.hitPoints > info.hitPoints * info.phases[next].from) return false;
   boss.phase = next;
   setState(boss, "raging");
-  events.push({ type: "boss-rage", x: boss.x, y: boss.y });
+  events.push({ type: "boss-rage", x: boss.x, y: boss.y, boss: boss.kind });
   return true;
 }
 

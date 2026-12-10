@@ -98,6 +98,23 @@ export const SOUND_NAMES = [
   "bossLeap",
   "leapLand",
   "seedBounce",
+  "cutterFan",
+  "bladeThrow",
+  "bladeTorn",
+  "whirlSpin",
+  "whirlBurst",
+  "ringCatch",
+  "cutterDizzy",
+  "cutterWhet",
+  "cutterEmerge",
+  "cutterDeath",
+  "laneWarn",
+  "bulletDash",
+  "venomSpit",
+  "bulletPant",
+  "burrowBurst",
+  "bulletCry",
+  "bulletDeath",
   "caterpillarBurst",
   "eggsacBurst",
   "nestDeath",
@@ -823,6 +840,24 @@ export const SOUNDS = {
   bossLeap: takes("bossLeap", [0.38, 0.48, 0.41], 0.4), // -32
   leapLand: takes("leapLand", [0.9, 0.88, 1.1], 0.4), // -27
   seedBounce: takes("seedBounce", [0.44, 0.39, 0.53], 0.1), // -37
+  // The prototypes of two mini bosses (2026-12-10): the giant leafcutter and the bullet ant. All takes are candidates.
+  cutterFan: takes("cutterFan", [0.43, 0.47, 0.41], 0.4), // -32
+  bladeThrow: takes("bladeThrow", [0.43, 0.42, 0.43], 0.3), // -31
+  bladeTorn: takes("bladeTorn", [0.22, 0.22, 0.21], 0.08), // -37
+  whirlSpin: takes("whirlSpin", [0.46, 0.46, 0.48], 2.5), // -30
+  whirlBurst: takes("whirlBurst", [0.77, 0.73, 0.78], 0.5), // -29
+  ringCatch: takes("ringCatch", [0.38, 0.29, 0.52], 0.08), // -37
+  cutterDizzy: takes("cutterDizzy", [0.33, 0.33, 0.34], 1), // -33
+  cutterWhet: takes("cutterWhet", [0.32, 0.32, 0.35], 1), // -33
+  cutterEmerge: takes("cutterEmerge", [0.63, 0.55, 0.6], 1), // -29
+  cutterDeath: takes("cutterDeath", [0.79, 0.76, 0.82], 2.2), // -26
+  laneWarn: takes("laneWarn", [0.33, 0.33, 0.37], 0.3), // -33
+  bulletDash: takes("bulletDash", [0.79, 0.47, 0.48], 0.3), // -30
+  venomSpit: takes("venomSpit", [0.36, 0.36, 0.35], 0.1), // -35
+  bulletPant: takes("bulletPant", [0.32, 0.33, 0.32], 1.2), // -33
+  burrowBurst: takes("burrowBurst", [0.78, 0.83, 0.71], 1), // -27
+  bulletCry: takes("bulletCry", [0.95, 0.95, 1.01], 1.5), // -24
+  bulletDeath: takes("bulletDeath", [0.83, 0.79, 0.81], 2.2), // -26
   eggsacBurst: oneTake("eggsacBurst-1", 0.59, 0.9), // -34
   nestDeath: oneTake("nestDeath-2", 0.48, 1.3), // -30
   // The first click did not please the player: four new candidates of two prompts.

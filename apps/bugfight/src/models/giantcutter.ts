@@ -33,10 +33,9 @@ import {
 
 // The giant leafcutter ("Riesen-Blattschneiderin"), a prototype of a mini boss: a soldier of the leafcutter ants (Atta).
 // As the real soldiers, she has a huge head with two lobes and spines at its back, and spines on her thorax. Her jaws
-// are long and thin and cross as the blades of scissors. As real leafcutters do, she holds a big jagged piece of a
-// leaf high in her jaws by its stem: it floats over her body with a clear gap (no leaf touches her body: the user found
-// the leaves that cut into her body ugly), and it sways as she flies. Before a throw, a fan of sharp leaf blades shows
-// in her jaws. She has the face of the bosses (`boss-face.ts`). See `GIANT_CUTTER`.
+// are long and thin and cross as the blades of scissors. She carries no leaf (the user's wish, 2026-12-10: she has
+// enough leaves when she throws): before a throw, a fan of sharp leaf blades shows in her jaws, over her body. She has
+// the face of the bosses (`boss-face.ts`). See `GIANT_CUTTER`.
 
 const HEAD = "#b4562a";
 const RIDGE = "#7a3414";
@@ -48,8 +47,6 @@ const EDGE = "#e4ddcc";
 const WING = "#eaf2ea";
 const BROW = "#3b120a";
 const MOUTH = "#3a0e08";
-const LEAF = "#7fbf4a";
-const STEM = "#4e7a2a";
 const BLADE = "#b4e67a";
 
 /** The figure is this much larger than the flying ant: its radius in the sim is much larger. */
@@ -133,42 +130,6 @@ const JAW_RIGHT: Part = {
   ],
 };
 
-/**
- * The height of the leaf over the crossing of her jaws: higher than her head and her body, so that it never touches
- * them, also when her head bends.
- */
-const LEAF_LIFT = 20;
-
-/**
- * The big piece of a leaf that she holds high in her jaws (head-local): a short stem from the crossing of her jaws up
- * to the leaf, and the leaf, which points away from her head (down in the picture) and floats over her body. Its edge
- * is jagged: she cut it out of a leaf. The view sways it (`hover()`).
- */
-const LEAF_PART: Part = {
-  name: "leaf",
-  at: [0, -20, 12],
-  parts: [
-    {
-      name: "leaf-stem",
-      at: [0, 0, LEAF_LIFT / 2],
-      turn: [Math.PI / 2, 0, 0],
-      shape: { kind: "capsule", radius: 0.9, length: LEAF_LIFT },
-      color: STEM,
-      outline: false,
-      flash: false,
-    },
-    {
-      name: "leaf-blade",
-      at: [0, 0, LEAF_LIFT],
-      turn: [0, 0, -Math.PI / 2],
-      shape: leafShape(46, 19, 4),
-      color: LEAF,
-      shine: 0,
-      flash: false,
-    },
-  ],
-};
-
 /** A leaf shape: a blade along +x from its base, cupped, with bites out of its edge where she cut it. */
 function leafShape(length: number, width: number, bites: number): LeafShape {
   return {
@@ -200,8 +161,8 @@ const BLADES: Part[] = [-0.55, 0, 0.55].map((turn, index): Part => ({
 const BLADE_NAMES = BLADES.map((blade) => blade.name);
 
 /**
- * Her huge head: two lobes at its back with a spine and a small piece of leaf on each, the eyes of the bosses, steep brows, long feelers, the
- * scissor jaws and the leaf.
+ * Her huge head: two lobes at its back with a spine on each, the eyes of the bosses, steep brows, long feelers, the
+ * scissor jaws and the fan of blades.
  */
 const HEAD_PART: Part = {
   name: "head",
@@ -244,7 +205,6 @@ const HEAD_PART: Part = {
       outline: false,
     },
     ...pair(JAW_RIGHT),
-    LEAF_PART,
     ...BLADES,
     ...pair({
       name: "feeler-right",
@@ -344,14 +304,6 @@ function hover(input: FigureInput, wingsPerSecond = 12): Pose {
       head: { turn: [0.1, 0, wave(time, 0.6) * 0.03] },
       gaster: { turn: [wave(time, 1.2, 0.3) * 0.07, 0, 0] },
       mouth: { grow: 0 },
-      // Her leaf sways on its stem as she flies, and it trails a little behind her turns.
-      leaf: {
-        turn: [
-          wave(time, 0.9) * 0.05,
-          wave(time, 0.7, 0.3) * 0.06,
-          wave(time, 0.55) * 0.14 + side * 0.25,
-        ],
-      },
     },
     bothSides("wing-right", wing(0)),
     bothSides("wing-small-right", wing(0.15)),
@@ -368,14 +320,11 @@ function jaws(open: number): Pose {
   return bothSides("jaw-right", { turn: [0, 0, 0.55 * open] });
 }
 
-/** Her jaws snip a little at the leaf. In her anger, faster. */
+/** Her jaws snip a little in the air. In her anger, faster. */
 function snip(input: FigureInput): Pose {
   const fury = input.angry === true ? 1 : 0;
   return jaws(0.08 + 0.08 * Math.max(wave(input.time, 1.1 + 2.5 * fury), 0));
 }
-
-/** The leaf is gone from her jaws (she dropped it, or it flies in her whirl). */
-const NO_LEAF: Pose = { leaf: { grow: 0 } };
 
 /** She sits on the floor: her wings lie still on her back, her legs rest. */
 function sit(input: FigureInput): Pose {
@@ -399,8 +348,8 @@ function sit(input: FigureInput): Pose {
 }
 
 /**
- * She sits on the floor and cuts her leaf, content: her head turns along the edge of the leaf, her jaws snip fast. She
- * has not seen Seven: her eyes are half shut.
+ * She sits on her pile and cuts leaves, content: her head bobs down to the pile and turns, her jaws snip fast. She has
+ * not seen Seven: her eyes are half shut.
  */
 function cutLeaf(input: FigureInput): Pose {
   const { time } = input;
@@ -408,28 +357,21 @@ function cutLeaf(input: FigureInput): Pose {
   return addPoses(
     sit(input),
     face(input, mixMood(PROUD, DAZED, 0.55), 0.7),
-    {
-      head: { turn: [0.2, 0, wave(time, 0.45) * 0.12] },
-      leaf: { turn: [0, 0, wave(time, 0.45) * 0.1] },
-    },
+    { head: { turn: [0.2 + 0.1 * snipping, 0, wave(time, 0.45) * 0.12] } },
     jaws(0.1 + 0.35 * snipping),
   );
 }
 
-/** She sees Seven: her head snaps up, her eyes go wide, her leaf falls, and her face turns furious. */
+/** She sees Seven: her head snaps up, her eyes go wide, and her face turns furious. */
 function notice(input: FigureInput): Pose {
   const t = input.motionTime;
   const { noticeSeconds } = GIANT_CUTTER.entrance;
   const up = ease(Math.min(t / 0.18, 1));
   const anger = ease(Math.min(Math.max((t - noticeSeconds * 0.45) / (noticeSeconds * 0.4), 0), 1));
-  const drop = ease(Math.min(Math.max((t - 0.15) / 0.25, 0), 1));
   return addPoses(
     sit(input),
     face(input, mixMood(SURPRISED, FURIOUS, anger), 0.7),
-    {
-      head: { turn: [-0.25 * up, 0, 0], grow: 1 + 0.05 * up * (1 - anger) },
-      leaf: { grow: 1 - drop, move: [0, -8 * drop, 0] },
-    },
+    { head: { turn: [-0.25 * up, 0, 0], grow: 1 + 0.05 * up * (1 - anger) } },
     jaws(0.6 * up * (1 - anger)),
     bothSides("feeler-right", { turn: [0.4 * up, 0, -0.3 * up] }),
   );
@@ -440,7 +382,6 @@ function rise(input: FigureInput): Pose {
   return addPoses(
     hover(input, 20),
     face(input, FURIOUS, 0.7),
-    NO_LEAF,
     { body: { turn: [-0.15, 0, 0] } },
     bothSides("leg-front-right", { turn: [0, 0, 0.4] }),
     bothSides("leg-mid-right", { turn: [0, 0, 0.4] }),
@@ -448,7 +389,7 @@ function rise(input: FigureInput): Pose {
   );
 }
 
-/** At rest on her line: she hovers, proud (angry in phase 2 and 3), and snips at her leaf. */
+/** At rest on her line: she hovers, proud (angry in phase 2 and 3), and snips her jaws. */
 function idle(input: FigureInput): Pose {
   return addPoses(hover(input), face(input, restMood(input), 0.7), snip(input));
 }
@@ -468,7 +409,6 @@ function roar(input: FigureInput, seconds: number): Pose {
   return addPoses(
     hover(input, 16),
     face(input, mixMood(restMood(input), FURIOUS, up), 0.7),
-    NO_LEAF,
     {
       body: { move: [shake * 2, 5 * up, 0] },
       head: { turn: [-0.35 * up, 0, shake * 0.04], grow: 1 + 0.06 * up },
@@ -491,7 +431,6 @@ function wind(input: FigureInput): Pose {
   return addPoses(
     hover(input, 15),
     face(input, mixMood(ANGRY, FURIOUS, open), 0.7),
-    NO_LEAF,
     { head: { turn: [-0.3 * open, 0, tremble * 0.03] }, body: { move: [tremble * 0.6, 0, 0] } },
     { "blade-0": fan(-0.25), "blade-1": fan(0), "blade-2": fan(0.25) },
     jaws(0.9 * open),
@@ -505,29 +444,28 @@ function throwBlades(input: FigureInput): Pose {
   return addPoses(
     hover(input, 15),
     face(input, FURIOUS, 0.7),
-    NO_LEAF,
     { head: { turn: [0.4 * snap, 0, 0], grow: 1 + 0.05 * snap } },
     jaws(-0.2 * snap),
   );
 }
 
 /**
- * She cuts new blades from the leaf in her jaws: her head bends back, her jaws snip fast, the leaf shakes. Her face is
- * busy, not on guard: her weak spot.
+ * After a throw she whets her blunt jaws: her head bends down, her front legs hold her jaws, and the two blades rub
+ * against each other, fast. Her eyes look down at her work, not at Seven: her weak spot.
  */
-function recut(input: FigureInput): Pose {
+function whet(input: FigureInput): Pose {
   const bend = ease(Math.min(input.motionTime / 0.25, 1));
-  const snipping = Math.max(wave(input.time, 7), 0);
-  const shake = wave(input.time, 9) * bend;
+  const rub = wave(input.time, 6);
   return addPoses(
     hover(input, 10),
-    face(input, mixMood(ANGRY, DAZED, 0.35), 0.7),
-    {
-      head: { turn: [-0.5 * bend, 0, wave(input.time, 1.5) * 0.08] },
-      leaf: { turn: [shake * 0.06, shake * 0.05, shake * 0.08] },
-    },
-    jaws(0.1 + 0.55 * snipping),
-    bothSides("leg-front-right", { turn: [0, 0, 0.5 * bend] }),
+    face({ ...input, look: [0, -1] }, mixMood(ANGRY, DAZED, 0.35), 0.7),
+    { head: { turn: [0.3 * bend, 0, rub * 0.04] } },
+    bothSides(
+      "jaw-right",
+      { turn: [0, 0, -0.12 + 0.1 * rub] },
+      { turn: [0, 0, -0.12 - 0.1 * rub] },
+    ),
+    bothSides("leg-front-right", { turn: [0, 0, 0.9 * bend] }),
   );
 }
 
@@ -537,7 +475,6 @@ function spin(input: FigureInput): Pose {
   return addPoses(
     hover(input, 22),
     face(input, FURIOUS, 0.7),
-    NO_LEAF,
     { body: { turn: [0, 0, input.motionTime * 2 * Math.PI * 1.6 * speed] } },
     jaws(0.8),
     bothSides("leg-front-right", { turn: [0, 0, -0.4] }),
@@ -549,14 +486,12 @@ function spin(input: FigureInput): Pose {
 /** Dizzy after her whirl: her eyes half shut, her head and her body wobble, her feelers hang down. */
 function dizzy(input: FigureInput): Pose {
   const wobble = wave(input.time, 0.9);
-  const slow = Math.max(1 - input.motionTime / 0.5, 0);
   return addPoses(
     hover(input, 7),
     face(input, DAZED, 0.7),
-    NO_LEAF,
     {
       head: { turn: [0.2, 0, 0.16 * wobble] },
-      body: { turn: [0, 0, 0.08 * wobble + slow * 1.2] },
+      body: { turn: [0, 0, 0.08 * wobble] },
     },
     jaws(0.3),
     bothSides("feeler-right", { turn: [-0.5, 0, -0.4] }),
@@ -577,8 +512,8 @@ function motionPose(input: FigureInput): FigurePose {
       return { parts: wind(input), flash: 0 };
     case "throw":
       return { parts: throwBlades(input), flash: 0 };
-    case "recut":
-      return { parts: recut(input), flash: 0 };
+    case "whet":
+      return { parts: whet(input), flash: 0 };
     case "spin":
       return { parts: spin(input), flash: 0 };
     case "dizzy":
@@ -624,7 +559,7 @@ export const giantCutter: Figure = {
     { name: "roar", label: "Schrei", seconds: GIANT_CUTTER.roarSeconds },
     { name: "wind", label: "Klingen fächern", seconds: GIANT_CUTTER.throw.windSeconds },
     { name: "throw", label: "Werfen", seconds: 0.5 },
-    { name: "recut", label: "Klingen schneiden", seconds: GIANT_CUTTER.throw.recutSeconds },
+    { name: "whet", label: "Kiefer schärfen", seconds: GIANT_CUTTER.throw.whetSeconds },
     { name: "spin", label: "Wirbel", seconds: null },
     { name: "dizzy", label: "Schwindlig", seconds: null },
     { name: "death", label: "Tod", seconds: BOSS_DEATH_MOTION_SECONDS },
