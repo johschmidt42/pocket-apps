@@ -178,18 +178,19 @@ export const SEED_SHOOTER = {
    * drum; with 1.5 times the stones, the big drum was weaker than the fast one.
    *
    * The second fork of the drum: a "refill" drum gets `rounds` stones back for each enemy that a stone kills (it
-   * rewards hits); with a "pulse" drum, after `restSeconds` without a shot, the next `stones` shots hit with `damage`
-   * times the damage and are `radius` times as large (it rewards a rhythm). The rest can also be the refill of an
-   * empty drum. Measured with the bot (2026-12-10, fire power 3): the refill drum clears swarms faster (block of flying
-   * ants 18.1 s against 21.2 s plain, army ants 7.0 s against 8.5 s), the rest pulse tough enemies and bosses (guard
-   * ants 25.7 s against 33.0 s, the seed cracker 51.6 s and 3.8 spots lost against 60.8 s and 6). With 5 shots of
-   * twice the damage, the rest pulse won against nearly all; with 2 stones for a kill, the refill drum was weak.
+   * rewards hits, and the drum seldom gets empty); with a "finale" drum, the last shot of a full drum is a blast stone,
+   * `size` times as large: at its hit, it bursts and hurts each enemy in `radius` with `damage` times the damage of a
+   * stone (it rewards an empty drum). The user found a rest pulse dull (2026-12-10): the finale took its place.
+   * Measured with the bot (2026-12-10): the refill drum clears swarms faster (block of flying ants 18.1 s against 21.2 s
+   * plain, army ants 7.0 s against 8.5 s at fire power 3), the finale drum divers, wasps, beetles and bosses (the seed
+   * cracker 49.2 s and 4.3 spots lost against 60.8 s and 6). With 6 times the damage in a radius of 120, the finale won
+   * nearly everywhere; with 2 stones for a kill, the refill drum was weak.
    */
   drums: {
     big: { rounds: 2 },
     fast: { refill: 0.5 },
     refill: { rounds: 3 },
-    pulse: { restSeconds: 0.6, stones: 4, damage: 1.75, radius: 1.3 },
+    finale: { radius: 100, damage: 4, size: 1.8 },
   },
   /**
    * The chili stone (`SeedCore` "chili"): its hit has `damage` of the damage, and sets the enemy on fire. Each hit adds
@@ -231,10 +232,10 @@ export type SeedBarrel = (typeof SEED_BARRELS)[number];
 /**
  * The drum of the "Kernspucker" (a prototype of the upgrades, 2026-12-10): the "plain" drum, and two forks. The first
  * fork: a "big" drum (more stones: long bursts) or a "fast" drum (it fills again much faster: short bursts). The second
- * fork: "refill" (each kill gives stones back) or "pulse" (after a rest, the next shots are stronger). The player takes
- * one of the two ways of a fork.
+ * fork: "refill" (each kill gives stones back) or "finale" (the last stone of the drum bursts). The player takes one
+ * of the two ways of a fork.
  */
-export const SEED_DRUMS = ["plain", "big", "fast", "refill", "pulse"] as const;
+export const SEED_DRUMS = ["plain", "big", "fast", "refill", "finale"] as const;
 export type SeedDrum = (typeof SEED_DRUMS)[number];
 
 /** The magazine of the "Kernspucker" with its drum: more stones, or a faster fill. */
@@ -242,7 +243,7 @@ export function withDrum(spec: MagazineSpec, drum: SeedDrum): MagazineSpec {
   switch (drum) {
     case "plain":
     case "refill":
-    case "pulse":
+    case "finale":
       return spec;
     case "big":
       return { ...spec, rounds: Math.round(spec.rounds * SEED_SHOOTER.drums.big.rounds) };

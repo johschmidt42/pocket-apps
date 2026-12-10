@@ -73,10 +73,10 @@ export type SimEvent =
   | { type: "seed-burn"; x: number; y: number }
   /** A resin stone sticks an enemy. */
   | { type: "seed-stick"; x: number; y: number }
-  /** The drum of the rest pulse is charged: the next shots are stronger. */
-  | { type: "pulse-ready" }
-  /** A stone killed an enemy, and the refill drum got stones back. */
-  | { type: "stones-back" }
+  /** The blast stone of the finale drum bursts. */
+  | { type: "finale-blast"; x: number; y: number }
+  /** A stone killed an enemy there, and the refill drum got stones back: they fly from there to Seven. */
+  | { type: "stones-back"; x: number; y: number; stones: number }
   /** A big seed bounces off a side of the field. */
   | { type: "seed-bounce"; x: number; y: number }
   /** A leafcutter ant cuts a piece of a leaf here. The piece falls. */

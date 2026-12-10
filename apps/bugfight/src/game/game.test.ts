@@ -107,7 +107,7 @@ describe("the options in the address", () => {
     });
     expect(readOptions("?barrel=long&drum=big")).toMatchObject({ barrel: "long", drum: "big" });
     expect(readOptions("?drum=refill")).toMatchObject({ drum: "refill" });
-    expect(readOptions("?drum=pulse")).toMatchObject({ drum: "pulse" });
+    expect(readOptions("?drum=finale")).toMatchObject({ drum: "finale" });
     expect(readOptions("?barrel=triple&drum=huge")).not.toHaveProperty("barrel");
     expect(readOptions("?barrel=triple&drum=huge")).not.toHaveProperty("drum");
     expect(readOptions("?hide_ui=false")).not.toHaveProperty("hideUi");

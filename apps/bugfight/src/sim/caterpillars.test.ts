@@ -132,7 +132,7 @@ describe("the caterpillars", () => {
       speedX: 0,
       kind: "stone",
       pierce: 0,
-      charged: false,
+      finale: false,
       hit: [],
       speedY: 0,
       radius: 7,

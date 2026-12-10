@@ -1,10 +1,11 @@
+import { bodyOf } from "../content/enemies.ts";
 import { SEED_SHOOTER } from "../content/weapons.ts";
 import { isBossKind } from "./boss.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { hurt } from "./hits.ts";
-import type { Enemy, GameState } from "./state.ts";
+import type { Enemy, GameState, Seed } from "./state.ts";
 
 /**
  * What the chili stones and the resin stones leave on an enemy (a prototype of the upgrades, 2026-12-10). A chili stone
@@ -103,4 +104,23 @@ export function movesNow(state: GameState, enemy: Enemy): boolean {
   if (sticky.carry < 1) return false;
   sticky.carry -= 1;
   return true;
+}
+
+/**
+ * The blast stone of the finale drum bursts: each enemy in its radius (but not one that waits out of the field) takes
+ * `damage` times the damage of the stone. A kill gives the refill drum nothing: the two drums are two ways.
+ */
+export function finaleBlast(state: GameState, seed: Seed, events: SimEvent[]): void {
+  const { radius, damage } = SEED_SHOOTER.drums.finale;
+  events.push({ type: "finale-blast", x: seed.x, y: seed.y });
+  let kept = 0;
+  for (const enemy of state.enemies) {
+    const near =
+      Math.hypot(enemy.x - seed.x, enemy.y - seed.y) < radius + bodyOf(enemy.kind).radius;
+    if (enemy.state !== "waiting" && near && hurt(state, enemy, seed.damage * damage, events))
+      continue;
+    state.enemies[kept] = enemy;
+    kept += 1;
+  }
+  state.enemies.length = kept;
 }

@@ -230,14 +230,24 @@ const FIRE_PUFF: Burst = {
   fall: -320,
   look: "puff",
 };
-/** The drum of the rest pulse is charged. */
-const PULSE_READY: Burst = {
-  count: 16,
-  colors: [glow("#fff4c2"), glow("#ffd25a")],
-  slowest: 160,
-  fastest: 220,
-  size: 4,
-  seconds: 0.35,
+/** The blast stone of the finale drum bursts: a ball of fire and a ring of fast sparks. */
+const FINALE_FIRE: Burst = {
+  count: 18,
+  colors: [glow("#ff7a1a"), glow("#ffc24a"), glow("#ff3d12")],
+  slowest: 40,
+  fastest: 200,
+  size: 22,
+  seconds: 0.5,
+  fall: -120,
+  look: "puff",
+};
+const FINALE_SPARKS: Burst = {
+  count: 26,
+  colors: [glow("#fff1a8"), glow("#ffb347")],
+  slowest: 300,
+  fastest: 620,
+  size: 4.5,
+  seconds: 0.4,
   look: "spark",
 };
 /** A kill gives the refill drum stones back. */
@@ -1167,13 +1177,16 @@ export function createEffects(seed: number): Effects {
           case "seed-stick":
             particles.burst(event.x, event.y, RESIN_SPLASH);
             break;
-          // The drum of the rest pulse is charged: a ring of white-gold sparks around Seven.
-          case "pulse-ready":
-            particles.burst(player.x, player.y, PULSE_READY);
+          // The blast stone of the finale drum bursts: a ball of fire, sparks and a shake.
+          case "finale-blast":
+            particles.burst(event.x, event.y, FINALE_FIRE);
+            particles.burst(event.x, event.y, FINALE_SPARKS);
+            particles.burst(event.x, event.y, FIRE_PUFF);
+            trauma += TRAUMA.blast;
             break;
-          // A kill gives the refill drum stones back: golden sparks fly into the drum of Seven.
+          // A kill gives the refill drum stones back: a golden glint where they come from (`refills-view.ts`).
           case "stones-back":
-            particles.burst(player.x, player.y - 10, STONES_BACK);
+            particles.burst(event.x, event.y, STONES_BACK);
             break;
           // Its figure shows its toss and its jump.
           case "seed-toss":

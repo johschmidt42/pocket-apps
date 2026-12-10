@@ -328,30 +328,30 @@ describe("the chili and the resin stones (a prototype of the upgrades)", () => {
   });
 });
 
-describe("the refill and the rest pulse drums (a prototype of the upgrades)", () => {
-  test("after a rest, the drum of the rest pulse charges: its next shots are stronger and larger", () => {
-    const state = withSeeds();
-    state.player.drum = "pulse";
-    const events = run(state, SEED_SHOOTER.drums.pulse.restSeconds + 0.05, NO_INPUT);
-    expect(count(events, "pulse-ready")).toBe(1);
-    expect(state.player.charged).toBe(SEED_SHOOTER.drums.pulse.stones);
+describe("the refill and the finale drums (a prototype of the upgrades)", () => {
+  test("the last shot of the finale drum is a blast stone: it bursts and hurts each enemy near it", () => {
+    const state = twoInLine("plain");
+    state.player.drum = "finale";
+    state.player.gauges.seeds.rounds = 2;
     step(state, FIRE);
-    expect(state.seeds[0]).toMatchObject({
-      charged: true,
-      damage: SEED_SHOOTER.damage * SEED_SHOOTER.drums.pulse.damage,
-    });
-    // Each shot uses one charge; then the stones are plain again.
-    run(state, 1.5, FIRE);
-    expect(state.player.charged).toBe(0);
-    state.seeds.length = 0;
+    expect(state.seeds.at(-1)?.finale).toBe(false);
     run(state, 0.2, FIRE);
-    expect(state.seeds.at(-1)).toMatchObject({ charged: false, damage: SEED_SHOOTER.damage });
+    const blast = state.seeds.find((seed) => seed.finale);
+    expect(blast?.radius).toBeCloseTo(SEED_SHOOTER.radius * SEED_SHOOTER.drums.finale.size);
+    const events = run(state, 1, NO_INPUT);
+    expect(count(events, "finale-blast")).toBe(1);
+    // Both ants are near the blast: each one loses the damage of the blast; the first one also the hits.
+    const losses = state.enemies.map((ant) => 1000 - ant.hitPoints).sort((a, b) => a - b);
+    expect(losses[0]).toBeGreaterThanOrEqual(
+      SEED_SHOOTER.damage * SEED_SHOOTER.drums.finale.damage,
+    );
   });
 
-  test("a plain drum does not charge", () => {
+  test("a plain drum shoots no blast stone", () => {
     const state = withSeeds();
-    run(state, 1, NO_INPUT);
-    expect(state.player.charged).toBe(0);
+    state.player.gauges.seeds.rounds = 1;
+    step(state, FIRE);
+    expect(state.seeds.some((seed) => seed.finale)).toBe(false);
   });
 
   test("a kill by a stone gives the refill drum stones back, up to its full size", () => {
@@ -361,7 +361,9 @@ describe("the refill and the rest pulse drums (a prototype of the upgrades)", ()
     state.player.gauges.seeds.rounds = 10;
     step(state, FIRE);
     const events = run(state, 0.5, NO_INPUT);
-    expect(count(events, "stones-back")).toBe(1);
+    expect(events.filter((event) => event.type === "stones-back")).toEqual([
+      expect.objectContaining({ stones: SEED_SHOOTER.drums.refill.rounds }),
+    ]);
     expect(state.player.gauges.seeds.rounds).toBeGreaterThanOrEqual(
       9 + SEED_SHOOTER.drums.refill.rounds,
     );

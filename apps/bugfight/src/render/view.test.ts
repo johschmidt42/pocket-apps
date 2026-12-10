@@ -1412,7 +1412,7 @@ describe("the picture of the game", () => {
       radius: 7,
       damage: 8,
       pierce: 0,
-      charged: false,
+      finale: false,
       hit: [],
     };
     state.seeds = [
@@ -1433,12 +1433,21 @@ describe("the picture of the game", () => {
       ((stone.children[2]!.children[0] as Mesh).material as MeshBasicMaterial).color;
     expect(body(chili!).r).toBeGreaterThan(1);
     expect(body(resin!).getHexString()).toBe("f0a830");
-    // A charged stone of the rest pulse glows white-gold; the drum shows its charge and its refill with sparks.
-    state.seeds = [{ ...stone, kind: "stone", charged: true }];
-    show(view, state, 0.05, [{ type: "pulse-ready" }, { type: "stones-back" }]);
-    const [charged] = scene.getObjectByName("seeds")!.children;
-    expect(body(charged!).r).toBeGreaterThan(1);
-    expect(charged!.children[0]!.visible).toBe(true);
+    // The blast stone of the finale drum glows; it bursts. The stones of the refill drum fly back to Seven.
+    state.seeds = [{ ...stone, kind: "stone", finale: true }];
+    show(view, state, 0.05, [
+      { type: "finale-blast", x: 0, y: 0 },
+      { type: "stones-back", x: 0, y: 200, stones: 3 },
+    ]);
+    const [blast] = scene.getObjectByName("seeds")!.children;
+    expect(body(blast!).r).toBeGreaterThan(1);
+    expect(blast!.children[0]!.visible).toBe(true);
+    const refills = scene.getObjectByName("refills")!;
+    expect(refills.children).toHaveLength(3);
+    show(view, state, 0.2);
+    expect(refills.children.filter((flight) => flight.visible).length).toBeGreaterThan(0);
+    show(view, state, 1);
+    expect(refills.children).toHaveLength(0);
     // A burning ant has a fire of flames.
     state.burns = [{ id: ant!.id, damage: 10, ticks: 200, pulseTicks: 30 }];
     show(view, state, 0.05);

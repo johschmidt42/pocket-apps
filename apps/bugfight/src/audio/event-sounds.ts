@@ -91,8 +91,8 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   // A hiss when a chili stone sets an enemy on fire, a sticky splat when a resin stone hits.
   "seed-burn": "lensHot",
   "seed-stick": "hitHoney",
-  // The drum of the rest pulse is charged; a kill gives the refill drum stones back.
-  "pulse-ready": "weaponReady",
+  // The blast stone of the finale drum bursts; a kill gives the refill drum stones back.
+  "finale-blast": "blast",
   "stones-back": "reloadTick",
 };
 

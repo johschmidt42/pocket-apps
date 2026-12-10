@@ -22,7 +22,7 @@ import { isRushing, isShielded } from "./drops.ts";
 import { DROPS } from "../content/drops.ts";
 import { PLAYER_HIT_RADIUS, type Enemy, type GameState, type Seed } from "./state.ts";
 import { refundStones, splintersOf } from "./seeds.ts";
-import { ignite, stick } from "./core-effects.ts";
+import { finaleBlast, ignite, stick } from "./core-effects.ts";
 import { isBossKind } from "./boss.ts";
 import { stinkHurts } from "./stink.ts";
 import { burnLeaf, catchInLeaf, leafInBeam } from "./leafcutters.ts";
@@ -115,7 +115,7 @@ type ShotRules<T extends Shot> = {
   /** The shots that fly on after a hit: none (the default), the shot itself, or new shots (splinters). */
   flyOn?: (shot: T, enemy: Enemy) => T[];
   /** The shot killed the enemy. */
-  killed?: () => void;
+  killed?: (shot: T) => void;
 };
 
 /**
@@ -146,7 +146,7 @@ function shotHits<T extends Shot>(
     }
     if (hurt(state, enemy, rules.strike(shot, enemy), events)) {
       state.enemies.splice(index, 1);
-      rules.killed?.();
+      rules.killed?.(shot);
     }
     added.push(...(rules.flyOn?.(shot, enemy) ?? []));
   }
@@ -174,8 +174,8 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
       caught: (seed) => catchSeed(state, seed, events) || catchInLeaf(state, seed, events),
       passes: (seed, enemy) => seed.hit.includes(enemy.id),
       flyOn: (seed, enemy) => flyOn(state, seed, enemy, events),
-      killed: () => {
-        refundStones(state, events);
+      killed: (seed) => {
+        refundStones(state, seed.x, seed.y, events);
       },
     },
     events,
@@ -196,6 +196,11 @@ function strikeOf(seed: Seed, enemy: Enemy): number {
  * splinters, a chili stone sets it on fire, a resin stone sticks it. Only the piercing stone and the splinters fly on.
  */
 function flyOn(state: GameState, seed: Seed, enemy: Enemy, events: SimEvent[]): Seed[] {
+  // The blast stone of the finale drum bursts at its first hit.
+  if (seed.finale) {
+    seed.finale = false;
+    finaleBlast(state, seed, events);
+  }
   switch (seed.kind) {
     case "piercer":
       if (seed.pierce <= 0) return [];

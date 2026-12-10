@@ -35,6 +35,7 @@ import { antQueenAlarm } from "../sim/antqueen.ts";
 import { weatherOf } from "../sim/weather.ts";
 import { createPlayerView } from "./player-view.ts";
 import { createLootView } from "./loot-view.ts";
+import { createRefillsView } from "./refills-view.ts";
 import { createSeedsView } from "./seeds-view.ts";
 import { createShowcaseView } from "./showcase-view.ts";
 import { createSpecialBurstsView } from "./special-bursts-view.ts";
@@ -198,6 +199,7 @@ const SCENE_ORDER = [
   "shells",
   "drops",
   "seeds",
+  "refills",
   "specials",
   "loot",
   "beam",
@@ -252,6 +254,7 @@ const UPDATE_ORDER = allLayers([
   "shells",
   "drops",
   "seeds",
+  "refills",
   "beam",
   "fluffs",
   "loot",
@@ -304,6 +307,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const seedPile = createSeedPileView();
   const drops = createDropsView();
   const seeds = createSeedsView();
+  const refills = createRefillsView();
   const loot = createLootView();
   const player = createPlayerView();
   const debug = createDebugOverlay();
@@ -534,6 +538,14 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: null,
       dispose: seeds.dispose,
+    },
+    refills: {
+      object: refills.object,
+      update: (state, moment) => {
+        refills.update(state, moment.events, moment.seconds);
+      },
+      reset: refills.reset,
+      dispose: refills.dispose,
     },
     beam: {
       object: beam.object,
