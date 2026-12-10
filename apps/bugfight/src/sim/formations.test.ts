@@ -84,15 +84,18 @@ describe("the formations of a block", () => {
 
   test("the rings turn: the inner and the outer rings turn in opposite ways", () => {
     const block = { ...blockOf("ring"), swayDistance: 0 };
-    const angle = (column: number, tick: number) => {
-      const place = placeOf(block, member(column, 0), tick);
-      return Math.atan2(place.y - 202.5, place.x);
+    const places = placesOf(block);
+    const middleY = places.reduce((sum, place) => sum + place.y, 0) / places.length;
+    const angle = (slot: number, tick: number) => {
+      const place = placeOf(block, member(slot % 10, Math.floor(slot / 10)), tick);
+      return Math.atan2(place.y - middleY, place.x);
     };
     const later = 2 * TICKS_PER_SECOND;
-    // Member 0 is in the inner ring, member 9 in the second ring.
-    const inner = angle(0, later) - angle(0, 0);
-    const second = angle(9, later) - angle(9, 0);
-    expect(Math.sign(inner)).toBe(-Math.sign(second));
+    // The first members are in the inner ring, the members after them in the second ring.
+    const [inner = 0] = ringCounts(40);
+    const first = angle(0, later) - angle(0, 0);
+    const second = angle(inner, later) - angle(inner, 0);
+    expect(Math.sign(first)).toBe(-Math.sign(second));
   });
 
   test("there are as few rings as possible, and an outer ring has more places", () => {

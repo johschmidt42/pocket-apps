@@ -184,8 +184,12 @@ export function moved(block: AntGroup, extent: Extent, shape: Point, tick: numbe
       const apart = Math.min(SPLIT.apart, sideRoom(extent)) * open;
       const turns = TURNING.includes(block.formation);
       const bob = turns ? 0 : SPLIT.bob * open * Math.sin(wave(SPLIT.bobSeconds));
-      const half = clamp((shape.x - extent.middle.x) / SPLIT.soft, -1, 1);
-      return { x: shape.x + apart * half, y: shape.y - bob * half };
+      const fromMiddle = shape.x - extent.middle.x;
+      const half = clamp(fromMiddle / SPLIT.soft, -1, 1);
+      // A member of a formation that does not turn keeps its side: its whole half bobs by the same height. A member in
+      // the middle of an odd block does not bob.
+      const side = Math.abs(fromMiddle) < 1 ? 0 : Math.sign(fromMiddle);
+      return { x: shape.x + apart * half, y: shape.y - bob * side };
     }
     case "flyby": {
       const offset = flybyOffset(seconds);

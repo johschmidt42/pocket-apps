@@ -80,7 +80,7 @@ export type BlockKind = (typeof BLOCK_KINDS)[number];
  * sometimes much too close). Each formation keeps it at each time, for each kind: the shapes grow with the bodies
  * (`roomOf()`). The bands of a mixed wave keep it too (`content/rounds.ts`).
  */
-export const BODY_GAP = 30;
+export const BODY_GAP = 40;
 
 /** The least distance between the middles of two members of a kind in a formation: their bodies and the gap. */
 export function roomOf(kind: BlockKind): number {

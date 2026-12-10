@@ -160,8 +160,9 @@ describe("the waves of a round", () => {
 
   test("the rows of the blocks in three bands keep the gap between their bodies", () => {
     const wave = waveOfChoices(["woodants", "leafcutters", "carpenters"], 1);
-    const bands = [wave.carpenters!, wave.leafcutters!, wave.woodants!];
-    const radii = [CARPENTER.radius, LEAFCUTTER.radius, WOODANT.radius];
+    // The wood ants have the highest band of the blocks: from high up, the gaps of their fans are wide.
+    const bands = [wave.woodants!, wave.carpenters!, wave.leafcutters!];
+    const radii = [WOODANT.radius, CARPENTER.radius, LEAFCUTTER.radius];
     for (let band = 1; band < bands.length; band++) {
       const above = bands[band - 1]!;
       const lowest = above.top - (above.rows - 1) * above.spacingY;
