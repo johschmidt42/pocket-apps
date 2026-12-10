@@ -150,7 +150,7 @@ The user started chapter 1 on 2026-12-07. After the first try, the user found it
 
 Rules and numbers:
 
-- **A mini boss in each chapter** (the user's idea, 2026-12-10): each chapter gets a mini boss at about its middle, as the tutorial has the big caterpillar. In chapter 1 it is the seed cracker, after the storerooms (built in 59.0). The user let Claude choose the ant. Two other ideas stay for later chapters or a second mini boss: a giant leafcutter soldier (scissor cuts across the field, walls of leaves with a gap) and a bullet ant (it hunts Seven in short sprints).
+- **A mini boss in each chapter** (the user's idea, 2026-12-10): each chapter gets a mini boss at about its middle, as the tutorial has the big caterpillar. In chapter 1 it is the seed cracker, after the storerooms (built in 59.0). The user let Claude choose the ant. Two other ideas stay for later chapters or a second mini boss: a giant leafcutter soldier (scissor cuts across the field, walls of leaves with a gap) and a bullet ant (it hunts Seven in short sprints). The user liked them ("Mini Bosse sind toll", 2026-12-10). Both are playable prototypes on the branch `proto/bugfight-minibosses`: in the free play (tab "Bosses"), not in the campaign. See "The giant leafcutter" and "The bullet ant" in DESIGN.md.
 
 - **Long ways in** (the user's wish, 2026-12-07: waves get more varied when the ants first fly complex paths and take their places very late): most waves of chapter 1 fly in on a long way, "swoop", "spiral" or "zigzag" (see "The ways in" in DESIGN.md), named for each wave in `entries`. Some waves keep the usual way in from the corners.
 - **The leafcutter ants come only with other ants** (the user): alone, they only drop leaves that do no harm. A unit test checks it.

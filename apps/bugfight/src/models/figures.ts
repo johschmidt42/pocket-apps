@@ -12,6 +12,8 @@ import { drone } from "./drone.ts";
 import { honeypot } from "./honeypot.ts";
 import { seedCracker } from "./seedcracker.ts";
 import { bigSeed } from "./bigseed.ts";
+import { giantCutter } from "./giantcutter.ts";
+import { bulletAnt } from "./bulletant.ts";
 import { princess } from "./princess.ts";
 import { anopheles } from "./anopheles.ts";
 import { argiope } from "./argiope.ts";
@@ -95,6 +97,8 @@ export const FIGURES: Figure[] = [
   bigCaterpillar,
   seedCracker,
   bigSeed,
+  giantCutter,
+  bulletAnt,
   antQueen,
   bearer,
   soldier,

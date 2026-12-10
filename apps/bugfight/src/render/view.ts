@@ -46,6 +46,7 @@ import { createLeavesView } from "./leaves-view.ts";
 import { createFallsView } from "./falls-view.ts";
 import { createShellsView } from "./shells-view.ts";
 import { createLeapMarkView } from "./leap-mark-view.ts";
+import { createBossMarksView } from "./boss-marks-view.ts";
 import { createSeedPileView } from "./seed-pile-view.ts";
 import { createLanternsView } from "./lanterns-view.ts";
 import { createLessonView } from "./lesson-view.ts";
@@ -184,6 +185,7 @@ const SCENE_ORDER = [
   "shop",
   "seedPile",
   "leapMark",
+  "bossMarks",
   "enemies",
   "leaves",
   "falls",
@@ -237,6 +239,7 @@ const UPDATE_ORDER = allLayers([
   "shop",
   "seedPile",
   "leapMark",
+  "bossMarks",
   "enemies",
   "leaves",
   "falls",
@@ -298,6 +301,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const falls = createFallsView();
   const shells = createShellsView();
   const leapMark = createLeapMarkView();
+  const bossMarks = createBossMarksView();
   const seedPile = createSeedPileView();
   const drops = createDropsView();
   const seeds = createSeedsView();
@@ -498,6 +502,16 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: null,
       dispose: leapMark.dispose,
+    },
+    // The marks of the attacks of the prototypes of mini bosses: the cut and the whirl of the giant leafcutter, the
+    // lane of the sprint of the bullet ant.
+    bossMarks: {
+      object: bossMarks.object,
+      update: (state) => {
+        bossMarks.update(state);
+      },
+      reset: null,
+      dispose: bossMarks.dispose,
     },
     shells: {
       object: shells.object,

@@ -56,6 +56,21 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
     spitting: "bossSpit",
   },
   seedcracker: { entering: "bossIntro", rising: "bossLeap" },
+  // The prototypes of two mini bosses reuse the sounds of other enemies.
+  giantcutter: {
+    entering: "bossIntro",
+    rising: "bossLeap",
+    aiming: "bombardierAim",
+    shredding: "leafCut",
+    dizzy: "guardDazed",
+  },
+  bulletant: {
+    entering: "bossIntro",
+    rising: "bossLeap",
+    aiming: "beetleWarn",
+    panting: "guardDazed",
+    rearing: "bombardierAim",
+  },
   antqueen: {
     entering: "bossIntro",
     flying: "queenFly",

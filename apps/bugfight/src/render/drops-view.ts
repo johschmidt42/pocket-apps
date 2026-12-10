@@ -42,6 +42,14 @@ const HONEY_SHINE = "#fff4c2";
 const GRAIN = "#d9a955";
 const GRAIN_CREASE = "#7a4c1c";
 
+/**
+ * The colors of a piece of leaf of the giant leafcutter: fresh green with a dark rim and a pale midrib. It glows pink: it
+ * hurts.
+ */
+const LEAF = "#6aa83d";
+const LEAF_RIM = "#2c4a1c";
+const LEAF_VEIN = "#c4e89a";
+
 /** A drop of honey looks a little larger than its hit area, as a raindrop. */
 const HONEY_LOOK_SIZE = 1.2;
 
@@ -55,7 +63,14 @@ const RAIN_LOOK_SIZE = 1.25;
  * One picture of a drop: the glowing ball of a shot, the teardrop of a raindrop, the teardrop of honey and the grain of
  * the seed cracker. A drop shows one of them.
  */
-type DropPicture = { group: Group; shot: Group; rain: Group; honey: Group; grain: Group };
+type DropPicture = {
+  group: Group;
+  shot: Group;
+  rain: Group;
+  honey: Group;
+  grain: Group;
+  leaf: Group;
+};
 
 export function createDropsView(): DropsView {
   const object = new Group();
@@ -92,6 +107,9 @@ export function createDropsView(): DropsView {
   const honeyShine = new MeshBasicMaterial({ color: new Color(HONEY_SHINE).multiplyScalar(GLOW) });
   const grainBody = new MeshBasicMaterial({ color: GRAIN });
   const grainCrease = new MeshBasicMaterial({ color: GRAIN_CREASE });
+  const leafBody = new MeshBasicMaterial({ color: LEAF });
+  const leafRim = new MeshBasicMaterial({ color: LEAF_RIM });
+  const leafVein = new MeshBasicMaterial({ color: LEAF_VEIN });
   /** One picture per drop. The list grows when the sim has more drops. */
   const pictures: DropPicture[] = [];
 
@@ -186,15 +204,35 @@ export function createDropsView(): DropsView {
     return grain;
   };
 
+  /** A piece of leaf: a pointed green oval with a dark rim and a pale midrib, in the pink glow of the enemy shots. */
+  const createLeaf = (): Group => {
+    const leaf = new Group();
+    const halo = new Mesh(square, glow);
+    halo.scale.setScalar(2.3);
+    halo.position.z = -2;
+    const outline = new Mesh(ball, leafRim);
+    outline.scale.set(0.78, 1.38, 1);
+    outline.position.z = -1;
+    const body = new Mesh(ball, leafBody);
+    body.scale.set(0.66, 1.25, 0.5);
+    const vein = new Mesh(ball, leafVein);
+    vein.scale.set(0.08, 1.05, 0.1);
+    vein.position.z = 1;
+    leaf.add(halo, outline, body, vein);
+    leaf.rotation.z = 0.5;
+    return leaf;
+  };
+
   const create = (): DropPicture => {
     const group = new Group();
     const shot = createShot();
     const rain = createRain();
     const honey = createHoney();
     const grain = createGrain();
-    group.add(shot, rain, honey, grain);
+    const leaf = createLeaf();
+    group.add(shot, rain, honey, grain, leaf);
     object.add(group);
-    return { group, shot, rain, honey, grain };
+    return { group, shot, rain, honey, grain, leaf };
   };
 
   return {
@@ -214,6 +252,7 @@ export function createDropsView(): DropsView {
         picture.rain.visible = drop.look === "water";
         picture.honey.visible = drop.look === "honey";
         picture.grain.visible = drop.look === "grain";
+        picture.leaf.visible = drop.look === "leaf";
       });
     },
     dispose() {
@@ -234,6 +273,9 @@ export function createDropsView(): DropsView {
         honeyShine,
         grainBody,
         grainCrease,
+        leafBody,
+        leafRim,
+        leafVein,
       ])
         material.dispose();
     },

@@ -183,6 +183,30 @@ import {
   seedCrackerDied,
 } from "./seedcracker.ts";
 import { addBigSeeds, bigSeedDied, moveBigSeed, seedsLeave } from "./bigseeds.ts";
+import {
+  addGiantCutter,
+  cutLine,
+  cutterDamage,
+  cutterKeep,
+  cutterParts,
+  giantCutterDied,
+  hurtGiantCutter,
+  isCutterUntouchable,
+  moveGiantCutter,
+} from "./giantcutter.ts";
+import {
+  addBulletAnt,
+  bulletAntDamage,
+  bulletAntDied,
+  bulletAntKeep,
+  bulletAntParts,
+  hurtBulletAnt,
+  isBulletAntHarmless,
+  isBulletAntUntouchable,
+  moveBulletAnt,
+  sprintLine,
+} from "./bulletant.ts";
+import { BULLET_ANT } from "../content/minibosses.ts";
 
 /**
  * The sim logic of each kind of enemy, in one record. Each kind has its own file with its start, its moves and its
@@ -747,6 +771,55 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
   },
   // The boss of chapter 1 (see `antqueen.ts`). Nothing hurts her in her entrance. The open skin of her back part is
   // her weak spot.
+  // A prototype of a mini boss (see `giantcutter.ts`). Nothing hurts her in her entrance and her cries. Her stuck jaws
+  // after her cuts and her daze after her whirl are her weak spot. Her cut and the pieces of her whirl hurt Seven.
+  giantcutter: {
+    ...PLAIN,
+    add: addGiantCutter,
+    move: moveGiantCutter,
+    damage: (boss, _by, damage) => cutterDamage(boss, damage),
+    gasProof: isCutterUntouchable,
+    silkProof: isCutterUntouchable,
+    harmless: isCutterUntouchable,
+    moreBodies: cutterParts,
+    // Her cut goes along a straight line from her jaws: the bot gets out of it.
+    inLine: cutLine,
+    onHurt: (_state, boss, before, events) => {
+      hurtGiantCutter(boss, before, events);
+    },
+    onDeath: giantCutterDied,
+    lootless: true,
+    botIgnores: isCutterUntouchable,
+    // The bot keeps out of the ring of her whirl.
+    botKeep: cutterKeep,
+    botWeapon: () => "own",
+  },
+  // A prototype of a mini boss (see `bulletant.ts`). Nothing hurts her in her entrance and her cries. She pants after
+  // her sprints: her weak spot. Her sting hurts more than other bodies.
+  bulletant: {
+    ...PLAIN,
+    add: addBulletAnt,
+    move: moveBulletAnt,
+    damage: (boss, _by, damage) => bulletAntDamage(boss, damage),
+    gasProof: isBulletAntUntouchable,
+    silkProof: isBulletAntUntouchable,
+    // While she pants, her sting hangs limp: Seven can fly under her to hit her weak spot.
+    harmless: isBulletAntHarmless,
+    stingSpots: BULLET_ANT.stingSpots,
+    // Her head and her sting reach out of the circle of her body.
+    moreBodies: bulletAntParts,
+    // Her sprint goes in a straight line: the bot gets out of it.
+    inLine: sprintLine,
+    onHurt: (_state, boss, before, events) => {
+      hurtBulletAnt(boss, before, events);
+    },
+    onDeath: bulletAntDied,
+    lootless: true,
+    botIgnores: isBulletAntUntouchable,
+    // The bot keeps away from her body: she flies fast, and her sting costs two spots.
+    botKeep: bulletAntKeep,
+    botWeapon: () => "own",
+  },
   antqueen: {
     ...PLAIN,
     add: addAntQueen,

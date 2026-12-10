@@ -84,6 +84,15 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "boss-leap": "bossLeap",
   "leap-land": "leapLand",
   "seed-bounce": "seedBounce",
+  // The prototypes of the giant leafcutter and the bullet ant (2026-12-10) reuse sounds of the game: the snap of the
+  // jaws of a trap-jaw ant, torn leaves, a whoosh for a spin, the hunt of a hornet, a skid, and the spit of an ant.
+  "scissor-cut": "jawSnap",
+  "leaf-wall": "leafTorn",
+  "whirl-spin": "trickTwist",
+  "whirl-burst": "leafCut",
+  "bullet-sprint": "hornetHunt",
+  "bullet-brake": "chaferDrop",
+  "venom-shot": "enemySpit",
   // The prototype of the stones of the "Kernspucker": a soft tick when a stone flies on through an enemy, a flick when
   // it splits. Own sounds come if the user keeps them.
   "seed-pierce": "fluffHit",

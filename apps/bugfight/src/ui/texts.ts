@@ -75,11 +75,15 @@ const ENGLISH = {
   bossNames: {
     bigcaterpillar: "The Big Caterpillar",
     seedcracker: "The Seed Cracker",
+    giantcutter: "The Giant Leafcutter",
+    bulletant: "The Bullet Ant",
     antqueen: "The Ant Queen",
   } satisfies Record<BossChoice, string>,
   bossTitles: {
     bigcaterpillar: "Tutorial · Mini Boss",
     seedcracker: "Chapter 1 · Mini Boss",
+    giantcutter: "Prototype · Mini Boss",
+    bulletant: "Prototype · Mini Boss",
     antqueen: "Chapter 1 · The Ant Nest",
   } satisfies Record<BossChoice, string>,
   /** The cry of a boss, for a screen reader. */
@@ -664,6 +668,8 @@ const ENGLISH = {
     antqueen: "Ant Queen",
     seedcracker: "Seed Cracker",
     bigseed: "Big Seed",
+    giantcutter: "Giant Leafcutter",
+    bulletant: "Bullet Ant",
     soldier: "Soldier Ant",
     bearer: "Carrier Ant",
   }),
@@ -747,6 +753,10 @@ const ENGLISH = {
       "A major worker of the harvester ants: a huge head with jaws that crack seeds. It guards the storerooms. It follows you, cracks grains into shards, tosses big seeds that bounce, slams the roof for a rain of grains, and leaps at you. Hit its head while it squeezes a grain, or while it is dazed after a leap.",
     bigseed:
       "A big seed of the seed cracker. It bounces off the sides of the field. Three stones crack it, and it drops pollen.",
+    giantcutter:
+      "A soldier of the leafcutter ants, with jaws as sharp as scissors. She glides along the top. A line through you lights up, then she cuts along it. She drops walls of leaves with one gap, and from her second phase on she spins and cuts her way down to you. Hit her when her jaws stick after a cut, or when she is dizzy after her whirl.",
+    bulletant:
+      "The ant with the most painful sting in the world: big, black and fast. She hunts you. A line shows her sprint, then she shoots along it. Her sting costs two spots. She also shoots venom from her sting. The less life she has, the faster she gets. Hit her while she pants after her sprints.",
     antqueen:
       "The boss of the ant nest. Four carrier ants carry her in the cap of an acorn from place to place. She sprays a fan of acid, bursts out rings of acid, rams through the field and commands her soldiers. When her huge back part bends or swells, its pale skin is open: shoot it there. Her carriers wear armor, and a new one comes for a dead one. Shoot all four fast, and she falls.",
     soldier:
@@ -1051,11 +1061,15 @@ const GERMAN: Texts = {
   bossNames: {
     bigcaterpillar: "Die große Raupe",
     seedcracker: "Der Körnerknacker",
+    giantcutter: "Die Riesen-Blattschneiderin",
+    bulletant: "Die Patronenameise",
     antqueen: "Die Ameisenkönigin",
   },
   bossTitles: {
     bigcaterpillar: "Tutorial · Mini-Boss",
     seedcracker: "Kapitel 1 · Mini-Boss",
+    giantcutter: "Prototyp · Mini-Boss",
+    bulletant: "Prototyp · Mini-Boss",
     antqueen: "Kapitel 1 · Das Ameisennest",
   },
   bossCries: (name: string) => `${name} schreit`,
@@ -1613,6 +1627,8 @@ const GERMAN: Texts = {
     antqueen: "Ameisenkönigin",
     seedcracker: "Körnerknacker",
     bigseed: "Großer Samen",
+    giantcutter: "Riesen-Blattschneiderin",
+    bulletant: "Patronenameise",
     soldier: "Soldatin",
     bearer: "Trägerameise",
   },
@@ -1697,6 +1713,10 @@ const GERMAN: Texts = {
       "Ein Major-Arbeiter der Ernteameisen: ein riesiger Kopf mit Kiefern, die Samen knacken. Er bewacht die Vorratskammern. Er folgt dir, knackt Körner zu Splittern, wirft große Samen, die abprallen, schlägt gegen die Decke für einen Körnerregen und springt auf dich. Triff seinen Kopf, während er ein Korn presst oder nach einem Sprung benommen ist.",
     bigseed:
       "Ein großer Samen des Körnerknackers. Er prallt an den Seiten des Feldes ab. Drei Kerne knacken ihn, und er lässt Pollen fallen.",
+    giantcutter:
+      "Eine Soldatin der Blattschneiderameisen mit Kiefern so scharf wie eine Schere. Sie gleitet oben hin und her. Eine Linie durch dich leuchtet auf, dann schneidet sie entlang der Linie. Sie wirft Wände aus Blättern mit einer Lücke. Ab ihrer zweiten Phase dreht sie sich und schneidet sich zu dir hinunter. Triff sie, wenn ihre Kiefer nach einem Schnitt klemmen oder wenn ihr nach dem Wirbel schwindlig ist.",
+    bulletant:
+      "Die Ameise mit dem schmerzhaftesten Stich der Welt: groß, schwarz und schnell. Sie jagt dich. Eine Linie zeigt ihren Sprint, dann schießt sie entlang der Linie. Ihr Stich kostet zwei Tupfen. Sie schießt auch Gift aus ihrem Stachel. Je weniger Leben sie hat, desto schneller wird sie. Triff sie, während sie nach ihren Sprints keucht.",
     antqueen:
       "Der Boss des Ameisennests. Vier Trägerameisen tragen sie in einem Eichelhütchen von Platz zu Platz. Sie sprüht Säurefächer, schleudert Säureringe, rammt quer durch das Feld und befiehlt ihren Soldatinnen. Biegt sich ihr riesiger Hinterleib oder schwillt er an, liegt seine helle Haut offen: Dort schieß hin. Ihre Träger tragen Panzer, und für einen toten kommt ein neuer. Schieß alle vier schnell ab, dann stürzt sie.",
     soldier:

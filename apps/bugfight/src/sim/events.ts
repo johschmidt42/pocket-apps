@@ -65,6 +65,20 @@ export type SimEvent =
   | { type: "boss-leap"; x: number; y: number }
   /** The seed cracker lands from its leap: a ring of shards and dust. */
   | { type: "leap-land"; x: number; y: number }
+  /** The giant leafcutter snaps her jaws: her cut hurts along its line from here. */
+  | { type: "scissor-cut"; x: number; y: number }
+  /** The giant leafcutter shreds her leaf: a wall of leaf pieces comes. */
+  | { type: "leaf-wall"; x: number; y: number }
+  /** The giant leafcutter starts to spin: the ring of her whirl grows. */
+  | { type: "whirl-spin"; x: number; y: number }
+  /** The ring of the whirl of the giant leafcutter flies off here. */
+  | { type: "whirl-burst"; x: number; y: number }
+  /** The bullet ant starts her sprint from here. */
+  | { type: "bullet-sprint"; x: number; y: number }
+  /** The bullet ant brakes at the end of her sprint, here. */
+  | { type: "bullet-brake"; x: number; y: number }
+  /** The bullet ant shoots a drop of venom from the tip of her sting, here. */
+  | { type: "venom-shot"; x: number; y: number }
   /** A piercing stone of the "Kernspucker" flies on through an enemy. */
   | { type: "seed-pierce"; x: number; y: number }
   /** A splitting stone of the "Kernspucker" bursts into splinters. */

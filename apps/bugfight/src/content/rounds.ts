@@ -298,6 +298,8 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     bigCaterpillar: wave.bigCaterpillar,
     seedCracker: wave.seedCracker,
     bigSeeds: wave.bigSeeds,
+    giantCutter: wave.giantCutter,
+    bulletAnt: wave.bulletAnt,
     antQueen: wave.antQueen,
     soldiers: wave.soldiers,
     bearers: wave.bearers,
