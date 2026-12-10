@@ -479,7 +479,7 @@ const rainStart = (place: Point): Point => ({ x: place.x, y: FIELD.height / 2 + 
  * edge (`peek`, the warning: in the first `peekPart` of its time), then it rises straight up past Seven to its place.
  * It is slow near the edge and fast in the middle of the field.
  */
-const RISE = { below: -FIELD.height / 2 - 60, peek: -FIELD.height / 2 + 18, peekPart: 0.3 };
+const RISE = { below: -FIELD.height / 2 - 60, peek: -FIELD.height / 2 + 18, peekPart: 0.5 };
 
 /** The start of the way "sides": out of the field at its side edge, a little over the height of its place. */
 const sidesStart = (side: Side, place: Point): Point => ({

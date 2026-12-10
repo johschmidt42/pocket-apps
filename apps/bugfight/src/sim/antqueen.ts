@@ -564,7 +564,7 @@ function blast(state: GameState, queen: AntQueen): void {
 
 /** Her jets turn to the left (1) in her first whirl, to the right (-1) in her next one, and so on. */
 function whirlSide(queen: AntQueen): 1 | -1 {
-  return queen.whirls % 2 === 0 ? 1 : -1;
+  return queen.whirls % 2 === 1 ? 1 : -1;
 }
 
 /**
@@ -654,6 +654,8 @@ function attack(state: GameState, queen: AntQueen, events: SimEvent[]): void {
     case "whirl":
       // Seven is in the middle of the gap between two jets: he has time to see them.
       queen.sprayAngle = angleToSeven(state, ringOrigin(queen)) + Math.PI / QUEEN.whirlJets;
+      // Each whirl counts at its start: also a whirl that a cry of rage cuts short changes the side of the next one.
+      queen.whirls += 1;
       setState(queen, "winding");
       return;
     case "command":
@@ -928,10 +930,7 @@ function moveQueen(state: GameState, queen: AntQueen, events: SimEvent[]): void 
     case "whirling":
       hold(queen, tick);
       whirl(state, queen);
-      if (queen.stateTicks >= ticksOf(QUEEN.whirlSeconds)) {
-        queen.whirls += 1;
-        flyOn(state, queen);
-      }
+      if (queen.stateTicks >= ticksOf(QUEEN.whirlSeconds)) flyOn(state, queen);
       return;
     case "falling":
       fall(queen);

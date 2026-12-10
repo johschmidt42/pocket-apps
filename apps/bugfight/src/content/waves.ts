@@ -1,5 +1,6 @@
 import {
   ANT_QUEEN,
+  BAND_MOTIONS,
   BIG_CATERPILLAR,
   SEED_CRACKER,
   type BlockEntry,
@@ -248,13 +249,26 @@ export function blocksIn(wave: Wave): number {
  * have their places next to the block (the webs of the weavers are in front of their small block).
  */
 export function withPattern(wave: Wave, pattern: Partial<BlockPattern>): Wave {
-  if (Object.keys(wave).length !== 1) return wave;
+  if (Object.keys(wave).length !== 1) return withBandMoves(wave, pattern);
   const patterned: Wave = { ...wave };
   for (const key of BLOCKS) {
     const block = wave[key];
     if (block !== undefined) patterned[key] = { ...block, ...pattern };
   }
   return patterned;
+}
+
+/**
+ * A mixed wave of the free play with the way in and the motion of a pattern (the review, 2026-12-10: before, only a
+ * block alone got the variety). Only a wave of blocks alone gets them, and only a motion that moves the bands in step
+ * (`BAND_MOTIONS`); its blocks keep their formations. A wave with other enemies (the webs of the weavers) stays.
+ */
+function withBandMoves(wave: Wave, pattern: Partial<BlockPattern>): Wave {
+  const { entry, motion } = pattern;
+  const onlyBlocks = Object.keys(wave).length === blocksIn(wave);
+  const inStep = BAND_MOTIONS.some((candidate) => candidate === motion);
+  if (!onlyBlocks || entry === undefined || motion === undefined || !inStep) return wave;
+  return withMoves(wave, { entry, motion });
 }
 
 /**

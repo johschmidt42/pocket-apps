@@ -13,6 +13,20 @@ describe("the patterns of a block", () => {
     expect(WAVES.ants.ants).toMatchObject({ formation: "block", entry: "corners" });
   });
 
+  test("a mixed wave of blocks gets the way in and a motion that moves its bands in step; other waves stay", () => {
+    const blocks = { ...WAVES.ants, ...WAVES.fireants };
+    const orbit = withPattern(blocks, { formation: "ring", entry: "sides", motion: "orbit" });
+    expect(orbit.ants).toMatchObject({ entry: "sides", motion: "orbit" });
+    expect(orbit.fireants).toMatchObject({ entry: "sides", motion: "orbit" });
+    // Each block keeps its formation in its band.
+    expect(orbit.ants?.formation).toBe(blocks.ants?.formation);
+    // The pendulum tilts each block alone: a mixed wave keeps its moves.
+    expect(withPattern(blocks, { entry: "sides", motion: "pendulum" })).toBe(blocks);
+    // A wave with other enemies than blocks keeps its moves.
+    const mixed = { ...WAVES.ants, ...WAVES.mosquitoes };
+    expect(withPattern(mixed, { entry: "sides", motion: "orbit" })).toBe(mixed);
+  });
+
   test("the moves go to each block, also in a mixed wave; the other enemies stay as they are", () => {
     const mixed = { ...WAVES.ants, ...WAVES.leafcutters, ...WAVES.mosquitoes };
     const moved = withMoves(mixed, { entry: "swoop", motion: "orbit", formation: "ring" });
