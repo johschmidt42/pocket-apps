@@ -50,7 +50,7 @@ describe("the sounds of the sound lab", () => {
   it("gives a sound without a candidate its candidate A", () => {
     expect(candidatesOf("blast")).toEqual(["a"]);
     expect(candidatesOf("spit")).toEqual(["a", "b", "c", "d"]);
-    expect(candidatesOf("bossRoar")).toEqual(["a", "b", "c"]);
+    expect(candidatesOf("queenRoar")).toEqual(["a", "b", "c"]);
     expect(soundOf("blast", "d")).toBe(soundOf("blast", "a"));
     // The shot from code is A, its recordings are B to D.
     expect(isRecording("spit", "a")).toBe(false);
@@ -59,15 +59,19 @@ describe("the sounds of the sound lab", () => {
 });
 
 describe("the cries of a boss", () => {
-  it.each([["bossRage", 1.12]] as const)(
-    "%s is a variation of the roar: the same recordings, faster",
-    (name, rate) => {
-      // The roar plays its take 2 (candidate B): the variations start with the same take.
-      const roar = soundOf("bossRoar", "b").layers[0];
-      const cry = soundOf(name, "a").layers[0];
+  it.each([
+    ["caterpillarRage", "caterpillarRoar"],
+    ["crackerRage", "crackerRoar"],
+    ["queenRage", "queenRoar"],
+    ["cutterRage", "cutterRoar"],
+    ["bulletRage", "bulletCry"],
+  ] as const)("%s is a variation of its own roar %s: the same recordings, faster", (rage, roar) => {
+    for (const candidate of ["a", "b", "c"] as const) {
+      const own = soundOf(roar, candidate).layers[0];
+      const cry = soundOf(rage, candidate).layers[0];
       expect(cry?.kind).toBe("clip");
-      expect(cry?.kind === "clip" && cry.rate).toBe(rate);
-      expect(cry?.kind === "clip" && roar?.kind === "clip" && cry.data === roar.data).toBe(true);
-    },
-  );
+      expect(cry?.kind === "clip" && cry.rate).toBe(1.12);
+      expect(cry?.kind === "clip" && own?.kind === "clip" && cry.data === own.data).toBe(true);
+    }
+  });
 });

@@ -36,11 +36,11 @@ export type SimEvent =
   | { type: "enemy-died"; id: number; kind: EnemyKindName; x: number; y: number }
   /**
    * A boss rears up and cries out at the end of its entrance: the screen shakes, rays of light burst out of it. `boss`:
-   * its kind, for a boss with a cry of its own.
+   * its kind: each boss has its own cry.
    */
-  | { type: "boss-roar"; x: number; y: number; boss?: EnemyKindName }
-  /** A boss starts its second phase: it gets angry. */
-  | { type: "boss-rage"; x: number; y: number; boss?: EnemyKindName }
+  | { type: "boss-roar"; x: number; y: number; boss: EnemyKindName }
+  /** A boss starts its second phase: it gets angry. `boss`: its kind, for its own cry. */
+  | { type: "boss-rage"; x: number; y: number; boss: EnemyKindName }
   /**
    * The big caterpillar calls the small caterpillars: it drums its jaws on its twig. A call is no cry (the user's rule:
    * a boss cries out only at its entrance and at a new phase).

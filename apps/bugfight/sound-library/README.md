@@ -602,6 +602,28 @@ bosses).
 | `bulletCry-*`    | 1.6     | boss  | all, A to C | A furious giant black ant screams: a harsh raspy insect shriek with angry clicking jaws                                                  |
 | `bulletDeath-*`  | 1.8     | boss  | all, A to C | A giant black ant gives a last angry shriek that breaks and fades, with a dry crackle of its armor                                       |
 
+## Prompts of the own cries of the bosses (2026-12-10)
+
+The user's wish: no shared roar, each boss has its own cry. The big caterpillar, the seed cracker, the ant queen and
+the giant leafcutter shared the roar (`bossRoarGrowl-*`) and its faster variation for the cry of rage. Now each boss has
+its own roar, and its cry of rage is its own roar, 1.12 times as fast (the bullet ant: `bulletCry-*`). The takes
+`bossRoar-*`, `bossRage-*` and `bossRoarGrowl-*` stay here; the game no longer uses them. Also in this table: the loop of
+the whirl of the giant leafcutter (made with `make-loop.py --length 2.4`) and its short start, and two sounds of the bullet
+ant that were borrowed before (her rear before a salvo, her way back in at an edge). All takes are candidates;
+candidate A (take 1) plays. The targets: the cries −24, the loop −32, the start of the whirl −30, the rear −33, the way
+back in −32.
+
+| Files               | Seconds | Style | Game                                       | Prompt                                                                                                                     |
+| ------------------- | ------- | ----- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `caterpillarRoar-*` | 2       | boss  | all, A to C                                | A huge caterpillar rears up and bellows: a deep wet gurgling bellow with a slimy rumble, threatening, not a cat, not a dog |
+| `crackerRoar-*`     | 1.8     | boss  | all, A to C                                | A big ant with a giant armored head roars: a heavy crunchy grinding growl with loud clacking jaws                          |
+| `queenRoar-*`       | 2       | boss  | all, A to C                                | A giant ant queen gives a furious command: a regal piercing shriek with a ringing insect trill, proud and angry            |
+| `cutterRoar-*`      | 1.8     | boss  | all, A to C                                | A giant leafcutter ant shrieks: a sharp screech with fast scissor snaps and a rush of rustling leaves                      |
+| `whirlStart-*`      | 0.8     | play  | all, A to C                                | A big ant starts to spin and leaves swirl up around it: a short rising leafy whoosh that speeds up                         |
+| `whirlLoop-*`       | 3       | loop  | `loop-whirlLoop-1` to `-3` (2.4 s), A to C | A steady fast whirlwind of rustling leaves that spins round and round, a continuous leafy swirl and whoosh                 |
+| `bulletRear-*`      | 0.6     | play  | all, A to C                                | A big ant lifts its heavy back end and aims its stinger: a creaking stretch of hard shell and a rising wet hiss            |
+| `bulletReturn-*`    | 0.6     | play  | all, A to C                                | A fast big ant skids around and darts back in: a short scrape of claws on earth and a quick whoosh                         |
+
 ## Prompts of the cave-in (2026-12-07)
 
 The hazard level "Cave-in" of chapter 1 (see "The cave-in" in `CAMPAIGN.md`), and the snap of the trap-jaw ant. All

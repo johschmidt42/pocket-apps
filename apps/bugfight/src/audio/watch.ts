@@ -69,7 +69,7 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
     aiming: "laneWarn",
     returning: "bulletDash",
     panting: "bulletPant",
-    rearing: "bombardierAim",
+    rearing: "bulletRear",
   },
   antqueen: {
     entering: "bossIntro",

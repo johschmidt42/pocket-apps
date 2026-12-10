@@ -37,7 +37,6 @@ const INTERVALS: Partial<Record<SoundName, number>> = {
   blast: 0.1,
   glowwormCall: 0.15,
   waspHatched: 0.15,
-  bossRoar: 0.5,
   bossHit: 0.12,
   guardHit: 0.09,
   enemySpit: 0.12,
@@ -210,9 +209,16 @@ const GROUPED: ReadonlySet<EnemyKindName> = new Set(
 const DUCKS: Partial<Record<SoundName, number>> = {
   blast: 1.2,
   bossIntro: 1.5,
-  bossRoar: 1.8,
-  bossRage: 1.5,
+  caterpillarRoar: 1.8,
+  crackerRoar: 1.8,
+  queenRoar: 1.8,
+  cutterRoar: 1.8,
   bulletCry: 1.5,
+  caterpillarRage: 1.5,
+  crackerRage: 1.5,
+  queenRage: 1.5,
+  cutterRage: 1.5,
+  bulletRage: 1.3,
   cutterDeath: 2,
   bulletDeath: 2,
   bossDied: 2.5,
@@ -272,6 +278,7 @@ const LASTING = [
   "bumblebeeBuzz",
   "gnatWhine",
   "stormWind",
+  "whirlLoop",
 ] as const;
 
 /** The sound of each place: it lasts while the game runs there, under the music. */
@@ -372,6 +379,11 @@ const MUSIC = [
   "musicRain",
 ] as const;
 
+/** True for a giant leafcutter in her whirl: her ring of leaves turns. */
+function isWhirling(enemy: GameState["enemies"][number]): boolean {
+  return enemy.kind === "giantcutter" && (enemy.state === "spinning" || enemy.state === "whirling");
+}
+
 /** The level of a group of `count` enemies: one enemy is already a third, else the player hears only many. */
 function groupLevel(count: number, full: number): number {
   return count > 0 ? Math.min(0.3 + (0.7 * count) / full, 1) : 0;
@@ -415,6 +427,8 @@ function levelsOf(state: GameState, screen: Screen, scene: SceneName): Map<Sound
   if (state.player.gauges.spray.active) levels.set("gasLoop", 1);
   if (state.beam !== null) levels.set("beamLoop", 1);
   if (state.specials.some((shot) => shot.kind === "rocket")) levels.set("rocketWhistle", 1);
+  // The whirl of the giant leafcutter lasts as long as her spin and her sweep.
+  if (state.enemies.some(isWhirling)) levels.set("whirlLoop", 1);
   levels.set("rainLoop", weather.patter);
   return levels;
 }

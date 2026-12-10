@@ -59,10 +59,24 @@ describe("the sound of an event", () => {
     expect(death("bulletant")).toBe("bulletDeath");
     expect(death("seedcracker")).toBe("bossDying");
     expect(death("leafblade")).toBe("bladeTorn");
-    expect(soundFor({ type: "boss-roar", x: 0, y: 0, boss: "bulletant" })).toBe("bulletCry");
-    expect(soundFor({ type: "boss-rage", x: 0, y: 0, boss: "bulletant" })).toBe("bulletCry");
-    expect(soundFor({ type: "boss-roar", x: 0, y: 0, boss: "giantcutter" })).toBe("bossRoar");
-    expect(soundFor({ type: "boss-rage", x: 0, y: 0 })).toBe("bossRage");
+  });
+
+  it("gives each boss its own cry: its roar, and its cry of rage", () => {
+    const roar = (boss: EnemyKindName) => soundFor({ type: "boss-roar", x: 0, y: 0, boss });
+    const rage = (boss: EnemyKindName) => soundFor({ type: "boss-rage", x: 0, y: 0, boss });
+    expect(roar("bigcaterpillar")).toBe("caterpillarRoar");
+    expect(rage("bigcaterpillar")).toBe("caterpillarRage");
+    expect(roar("seedcracker")).toBe("crackerRoar");
+    expect(rage("seedcracker")).toBe("crackerRage");
+    expect(roar("antqueen")).toBe("queenRoar");
+    expect(rage("antqueen")).toBe("queenRage");
+    expect(roar("giantcutter")).toBe("cutterRoar");
+    expect(rage("giantcutter")).toBe("cutterRage");
+    expect(roar("bulletant")).toBe("bulletCry");
+    expect(rage("bulletant")).toBe("bulletRage");
+    // An event of a kind that is no boss keeps the entry of the list.
+    expect(roar("ant")).toBe("caterpillarRoar");
+    expect(rage("ant")).toBe("caterpillarRage");
   });
 
   it("gives each trick of Seven its own whoosh", () => {

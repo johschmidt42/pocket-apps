@@ -101,7 +101,8 @@ export const SOUND_NAMES = [
   "cutterFan",
   "bladeThrow",
   "bladeTorn",
-  "whirlSpin",
+  "whirlStart",
+  "whirlLoop",
   "whirlBurst",
   "ringCatch",
   "cutterDizzy",
@@ -114,6 +115,8 @@ export const SOUND_NAMES = [
   "bulletPant",
   "burrowBurst",
   "bulletCry",
+  "bulletRear",
+  "bulletReturn",
   "bulletDeath",
   "caterpillarBurst",
   "eggsacBurst",
@@ -167,8 +170,15 @@ export const SOUND_NAMES = [
   "spiderSwing",
   // The bosses
   "bossIntro",
-  "bossRoar",
-  "bossRage",
+  "caterpillarRoar",
+  "caterpillarRage",
+  "crackerRoar",
+  "crackerRage",
+  "queenRoar",
+  "queenRage",
+  "cutterRoar",
+  "cutterRage",
+  "bulletRage",
   "caterpillarDrum",
   "queenCommand",
   "courtDrum",
@@ -438,15 +448,21 @@ function oneThenOther(
 }
 
 /**
- * The three takes of the roar of a boss (`bossRoarGrowl`), played `rate` times as fast: higher and shorter. Its cry of
- * rage is a variation of its roar (the user's wish: the first recordings of the rage did not fit the boss).
+ * The three takes of the roar of a boss (`<name>-1` to `-3`), played `rate` times as fast: higher and shorter. Its cry
+ * of rage is a variation of its own roar (the user's wish: the first recordings of the rage did not fit the boss; and
+ * each boss has its own cry, 2026-12-10). Candidate A to C are the takes 1 to 3, as for the roar.
  */
-function roarAt(rate: number, gap: number): Candidates {
+function roarAt(
+  name: string,
+  volumes: readonly [number, number, number],
+  rate: number,
+  gap: number,
+): Candidates {
   const at = (take: number, volume: number): Sound => {
-    const sound = recording(`bossRoarGrowl-${String(take)}`, volume, gap);
+    const sound = recording(`${name}-${String(take)}`, volume, gap);
     return { ...sound, layers: sound.layers.map((layer) => ({ ...layer, rate })) };
   };
-  return { a: at(2, 0.94), b: at(1, 0.92), c: at(3, 0.93) };
+  return { a: at(1, volumes[0]), b: at(2, volumes[1]), c: at(3, volumes[2]) };
 }
 
 /** A sound with all its clips at `rate` times their speed: lower and slower. */
@@ -700,9 +716,17 @@ export const SOUNDS = {
   waspHatched: takes("waspHatched", [0.28, 0.27, 0.28], 0.8), // -35
   glowwormCall: takes("glowwormCall", [0.23, 0.28, 0.26], 0.6), // -37
   fireflyVolley: takes("fireflyVolley", [0.44, 0.4, 0.38], 0.7), // -33
-  bossRoar: takes("bossRoarGrowl", [0.92, 0.94, 0.93], 2.1), // -24
-  // The cry of rage at a new phase is a variation of the roar: faster, so higher and angrier.
-  bossRage: roarAt(1.12, 1.6), // -24
+  // Each boss has its own cry (the user's wish, 2026-12-10: no shared roar): its roar at the end of its entrance, and
+  // its cry of rage at a new phase, a variation of its roar: faster, so higher and angrier.
+  caterpillarRoar: takes("caterpillarRoar", [1, 0.93, 0.95], 2.1), // -24
+  caterpillarRage: roarAt("caterpillarRoar", [1, 0.93, 0.95], 1.12, 1.6), // -24
+  crackerRoar: takes("crackerRoar", [0.92, 0.92, 0.93], 2.1), // -24
+  crackerRage: roarAt("crackerRoar", [0.92, 0.92, 0.93], 1.12, 1.6), // -24
+  queenRoar: takes("queenRoar", [0.97, 0.93, 0.92], 2.1), // -24
+  queenRage: roarAt("queenRoar", [0.97, 0.93, 0.92], 1.12, 1.6), // -24
+  cutterRoar: takes("cutterRoar", [1.06, 1.05, 1.2], 2.1), // -24
+  cutterRage: roarAt("cutterRoar", [1.06, 1.21, 1.35], 1.12, 1.6), // -24
+  bulletRage: roarAt("bulletCry", [0.95, 0.95, 1.01], 1.12, 1.6), // -24
   // A call in a phase is no cry (the user's rule): the big caterpillar drums on its twig, the queen chirps.
   // Chosen by measure (the user left it to the agent): take 3 is a steady roll of 9 knocks, 0.1 s apart; take 1 of the
   // command has its clicks and its chirp, with few deep tones (no growl).
@@ -844,7 +868,13 @@ export const SOUNDS = {
   cutterFan: takes("cutterFan", [0.43, 0.47, 0.41], 0.4), // -32
   bladeThrow: takes("bladeThrow", [0.43, 0.42, 0.43], 0.3), // -31
   bladeTorn: takes("bladeTorn", [0.22, 0.22, 0.21], 0.08), // -37
-  whirlSpin: takes("whirlSpin", [0.46, 0.46, 0.48], 2.5), // -30
+  // Her whirl: a short start, then a loop as long as her spin and her sweep last (`game-sounds.ts`), and the burst.
+  whirlStart: takes("whirlStart", [0.6, 0.65, 0.71], 0.5), // -30
+  whirlLoop: {
+    a: loopFile("loop-whirlLoop-1", 2.4, 0.92),
+    b: loopFile("loop-whirlLoop-2", 2.4, 1),
+    c: loopFile("loop-whirlLoop-3", 2.4, 1.05),
+  }, // -32, a loop
   whirlBurst: takes("whirlBurst", [0.77, 0.73, 0.78], 0.5), // -29
   ringCatch: takes("ringCatch", [0.38, 0.29, 0.52], 0.08), // -37
   cutterDizzy: takes("cutterDizzy", [0.33, 0.33, 0.34], 1), // -33
@@ -856,6 +886,8 @@ export const SOUNDS = {
   venomSpit: takes("venomSpit", [0.36, 0.36, 0.35], 0.1), // -35
   bulletPant: takes("bulletPant", [0.32, 0.33, 0.32], 1.2), // -33
   burrowBurst: takes("burrowBurst", [0.78, 0.83, 0.71], 1), // -27
+  bulletRear: takes("bulletRear", [0.38, 0.38, 0.35], 0.5), // -33
+  bulletReturn: takes("bulletReturn", [0.39, 0.42, 0.54], 0.3), // -32
   bulletCry: takes("bulletCry", [0.95, 0.95, 1.01], 1.5), // -24
   bulletDeath: takes("bulletDeath", [0.83, 0.79, 0.81], 2.2), // -26
   eggsacBurst: oneTake("eggsacBurst-1", 0.59, 0.9), // -34
@@ -1000,7 +1032,6 @@ export const SOUNDS = {
 export const DEFAULT_CANDIDATES: Partial<Record<SoundName, Candidate>> = {
   // The drone of the beetles: B hums at 83 Hz, as a big beetle (43 to 90 Hz); A at 133 Hz is too high.
   beetleDrone: "b",
-  bossRoar: "b",
   bossDying: "b",
   enemySpit: "b",
   sevenWings: "b",
