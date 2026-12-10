@@ -803,6 +803,9 @@ export function createEffects(seed: number): Effects {
             });
             trauma = Math.max(trauma, TRAUMA.blast * 0.12 * event.size);
             break;
+          // A honeypot ant lays a drop of honey: the drop itself is the picture. Only its plop sounds.
+          case "honey-laid":
+            break;
           // A perfect swarm of the nuptial flight: a small ring of gold pops where its last member fell.
           case "swarm-perfect":
             particles.burst(event.x, event.y, PERFECT_RING);

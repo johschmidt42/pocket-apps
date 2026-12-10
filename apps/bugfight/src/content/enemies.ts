@@ -679,31 +679,44 @@ function pass(
  * All lengths are in field units, all times in seconds.
  */
 export const HONEY = {
-  /** The passes of the level: first one ant alone, then chains of two and three, and at the end two passes at once. */
+  /**
+   * The passes of the level: first one ant alone, soon chains of two and three, and often two passes at once, some on
+   * mirrored paths that cross. (The first list, 11 passes of 23 ants, was much too easy for the user, 2026-12-10.)
+   */
   passes: [
     pass(2, "snake", 1),
-    pass(9, "snake", 2, { side: -1 }),
-    pass(17, "arc", 2),
-    pass(23, "wave", 2, { side: -1 }),
-    pass(30, "snake", 3),
-    pass(38, "loop", 2, { side: -1 }),
-    pass(44, "snake", 3, { side: -1, speed: 200 }),
-    pass(52, "arc", 2, { speed: 200 }),
-    pass(52, "arc", 2, { side: -1, speed: 200 }),
-    pass(60, "snake", 2, { speed: 210 }),
-    pass(62, "snake", 2, { side: -1, speed: 210 }),
+    pass(6, "snake", 1, { side: -1 }),
+    pass(11, "wave", 2),
+    pass(16, "snake", 2, { side: -1 }),
+    pass(16, "arc", 1),
+    pass(22, "loop", 2),
+    pass(26, "snake", 3, { side: -1 }),
+    pass(30, "wave", 2, { speed: 200 }),
+    pass(35, "snake", 2, { speed: 200 }),
+    pass(35, "snake", 2, { side: -1, speed: 200 }),
+    pass(42, "arc", 2, { side: -1, speed: 200 }),
+    pass(44, "loop", 2, { speed: 200 }),
+    pass(49, "snake", 3, { speed: 210 }),
+    pass(52, "wave", 2, { side: -1, speed: 210 }),
+    pass(57, "snake", 2, { speed: 220 }),
+    pass(57, "snake", 2, { side: -1, speed: 220 }),
+    pass(63, "arc", 2, { speed: 220 }),
+    pass(63, "arc", 2, { side: -1, speed: 220 }),
   ],
   /** The time between the starts of two ants of a pass: they fly in a chain. */
   gapSeconds: 1.4,
   /** An ant lays its first clutch this long after it came into the field, and then one each `laySeconds`. */
   firstLaySeconds: 1,
   laySeconds: 3,
-  /** A clutch is this many drops, one each `dropSeconds`: a short line of drops along the path. */
+  /**
+   * A clutch is this many drops, one each `dropSeconds`: a line of drops along the path, with room between them.
+   * (0.22 seconds put them close together: the user wanted them farther apart.)
+   */
   clutch: 3,
-  dropSeconds: 0.22,
-  /** A drop falls straight down at this speed. Its radius is its hit area. */
+  dropSeconds: 0.45,
+  /** A drop falls straight down at this speed. Its radius is its hit area (12 was too small for the user). */
   dropSpeed: 170,
-  dropRadius: 12,
+  dropRadius: 16,
   /** An ant lays no drops this near to the bottom edge: there the drops are at once on Seven. */
   noLayBottom: 220,
   /** A dead honeypot ant drops this many grains of pollen. */
@@ -712,8 +725,12 @@ export const HONEY = {
   hintSeconds: 5,
 };
 
-/** A honeypot ant: large and slow, with a back body full of honey. Ten cherry stones at level 1. */
-export const HONEYPOT = { radius: 34, hitPoints: 80 };
+/**
+ * A honeypot ant: large and slow, with a back body full of honey. About twelve cherry stones at level 1. (80 hit
+ * points were too few for the user, 2026-12-10. With 120 and more, the bot lost: it killed too few, and their drops
+ * filled the field.)
+ */
+export const HONEYPOT = { radius: 34, hitPoints: 100 };
 
 /** The guard ants of a wave. They float in a loose row near the top of the field, as the rose chafers do. */
 export type GuardGroup = {

@@ -1274,7 +1274,7 @@ The big raindrop (`raindrop`, "Regentropfen") falls in the shower of rain, the h
 
 The members of the swarms of the nuptial flight, the hazard level of the ant nest (see "The nuptial flight" in CAMPAIGN.md). They are no choice of the setup. The numbers are in `NUPTIAL`, `DRONE` and `PRINCESS` in `src/content/enemies.ts`, the logic in `src/sim/nuptial.ts`, the figures in `src/models/drone.ts` and `src/models/princess.ts`.
 
-- **The look:** the figure and the motions of the flying ant with other colors (`recolorParts()`). The male (`drone`) is almost black, with smoky wings, and a little smaller (0.85). The young queen (`princess`) is warm gold, with wings that shine golden, and 1.45 times as large. Both always show the fast flight ("enter").
+- **The look:** the figure and the motions of the flying ant with other colors (`recolorParts()`). The male (`drone`) is almost black, with smoky wings, and a little smaller (0.85). The young queen (`princess`) is warm gold, with wings that shine golden, and 1.45 times as large. Both always show the fast flight ("enter"). Each dies with its own sound (`deathDrone`, `deathPrincess`): each kind of ant has its own death (the user, 2026-12-09).
 - **The play:** they fly the path of their swarm and leave the field at its end. They do not attack. Their bodies cost Seven a spot. A male has 8 hit points (one stone), a young queen 24 (three stones). They drop their own pollen and no drop (`lootless`). The swarms come in the `startAttacks` of the kind "drone".
 
 ### The honeypot ant (built in version 58.0)
@@ -1283,7 +1283,7 @@ The enemy of the honey chamber, the second hazard level of the ant nest (see "Th
 
 - **The real animal:** the honeypot ants (Myrmecocystus) keep honey in living pots: workers that fill their back body until it is a clear ball of honey. The skin between their dark plates stretches so far that the plates are only small islands on the ball.
 - **The look:** the figure and the motions of the flying ant, in a sandy brown, with a big golden ball of honey in the place of its back body (`HONEY_BALL`). It shines as a lacquered shell (`shine: 1`), with a bright spot of light. The dark plates are small islands in two rows. (First they were bands across the ball: the ant looked like a bee.) It is 1.7 times as large as a flying ant and always shows the fast flight ("enter"). When it dies, golden splinters of honey fly.
-- **The play:** it flies the path of its pass at its speed and leaves the field at its end. In the field, it lays clutches of drops of honey (see CAMPAIGN.md). Its body costs Seven a spot. It has 80 hit points and drops 3 grains of pollen, and no drop (`lootless`). The passes come in the `startAttacks` of the kind "honeypot".
+- **The play:** it flies the path of its pass at its speed and leaves the field at its end. In the field, it lays clutches of drops of honey (see CAMPAIGN.md). Its body costs Seven a spot. It has 100 hit points and drops 3 grains of pollen, and no drop (`lootless`). A hit sounds sticky (`hitHoney`), and it dies with its own burst (`deathHoneypot`). The passes come in the `startAttacks` of the kind "honeypot".
 
 ### The peacock caterpillar (built in version 19.0)
 

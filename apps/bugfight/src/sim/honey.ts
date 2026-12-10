@@ -1,5 +1,6 @@
 import { HONEY, HONEYPOT, type HoneyGroup, type HoneyPass } from "../content/enemies.ts";
 import { ticksOf } from "./enemy-helpers.ts";
+import type { SimEvent } from "./events.ts";
 import { FIELD } from "./field.ts";
 import { chainSeconds, flewOut, flightPoint, flightTime, flyAlong } from "./flight-paths.ts";
 import { dropPollen } from "./loot.ts";
@@ -108,7 +109,7 @@ function inField(ant: Honeypot): boolean {
  * a short line of drops, one each `HONEY.dropSeconds`. Each drop falls straight down. A clutch stops when the ant
  * comes near the bottom edge.
  */
-function layHoney(state: GameState, ant: Honeypot): void {
+function layHoney(state: GameState, ant: Honeypot, events: SimEvent[]): void {
   if (!inField(ant)) return;
   if (ant.layTicks > 0) ant.layTicks -= 1;
   const low = ant.y < HONEY.noLayBottom - FIELD.height / 2;
@@ -133,14 +134,20 @@ function layHoney(state: GameState, ant: Honeypot): void {
     radius: HONEY.dropRadius,
     look: "honey",
   });
+  events.push({ type: "honey-laid", x: ant.x, y: ant.y });
   ant.laying -= 1;
   ant.dropTicks = ticksOf(HONEY.dropSeconds) - 1;
 }
 
 /** Moves a honeypot ant for one tick: after its start, it flies along its path and lays honey in the field. */
-export function moveHoneypot(state: GameState, ant: Honeypot): void {
+export function moveHoneypot(
+  state: GameState,
+  ant: Honeypot,
+  _group: HoneyGroup,
+  events: SimEvent[],
+): void {
   flyAlong(ant);
-  layHoney(state, ant);
+  layHoney(state, ant, events);
 }
 
 /** A honeypot ant is dead: it bursts, and its pollen falls. */

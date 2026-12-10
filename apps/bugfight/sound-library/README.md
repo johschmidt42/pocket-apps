@@ -546,6 +546,21 @@ files at its end. Now the script stops before the first request when ffmpeg, ffp
 | `deathSoldier-*`    | 0.7     | boss  | all, A to C | A big soldier ant falls: a heavy crunchy thud of armor with a short deep grunt                                                                            |
 | `deathBearer-*`     | 0.8     | boss  | all, A to C | A big armored carrier ant collapses: a heavy hollow crunch of its armor and a low thud on the earth                                                       |
 
+## Prompts of the ants of the hazard levels (2026-12-10)
+
+The user's wish: each kind of ant dies with its own sound, also the winged male and the young queen of the nuptial flight
+and the honeypot ant of the honey chamber. A hit on the ball of honey sounds sticky, and an ant that lays honey plops.
+All takes are candidates in the sound lab; candidate A plays until the user chooses. The first run of `hitHoney` asked
+for 0.4 seconds: the API needs at least 0.5.
+
+| Files             | Seconds | Style | Game        | Prompt                                                                                                                       |
+| ----------------- | ------- | ----- | ----------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `deathDrone-*`    | 0.5     | play  | all, A to C | A small dark winged ant is hit in flight: a short dry crispy pop with a quick flutter of thin wings that stops at once       |
+| `deathPrincess-*` | 0.8     | play  | all, A to C | A large golden winged young ant queen is defeated: a soft round pop with a sparkly golden chime and a short flutter of wings |
+| `deathHoneypot-*` | 0.9     | play  | all, A to C | A big ant with a belly full of honey bursts: a thick wet sticky splat, a gooey glorp of honey that splashes out              |
+| `hitHoney-*`      | 0.5     | play  | all, A to C | A small seed hits a tight round ball full of honey: a short soft sticky thwack, a muffled wet thump                          |
+| `honeyDrop-*`     | 0.5     | play  | all, A to C | A thick drop of honey drips down: a soft slow gooey plop, sticky and cute                                                    |
+
 ## Prompts of the cave-in (2026-12-07)
 
 The hazard level "Cave-in" of chapter 1 (see "The cave-in" in `CAMPAIGN.md`), and the snap of the trap-jaw ant. All

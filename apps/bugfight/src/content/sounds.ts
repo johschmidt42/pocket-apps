@@ -87,6 +87,11 @@ export const SOUND_NAMES = [
   "deathGuard",
   "deathSoldier",
   "deathBearer",
+  "deathDrone",
+  "deathPrincess",
+  "deathHoneypot",
+  "hitHoney",
+  "honeyDrop",
   "caterpillarBurst",
   "eggsacBurst",
   "nestDeath",
@@ -797,6 +802,13 @@ export const SOUNDS = {
   deathGuard: takes("deathGuard", [0.85, 1.1, 0.72], 0.5), // -33
   deathSoldier: takes("deathSoldier", [0.53, 0.47, 0.42], 0.5), // -32
   deathBearer: takes("deathBearer", [0.45, 0.48, 0.47], 0.6), // -32
+  // The ants of the hazard levels (2026-12-10): the winged male, the young queen and the honeypot ant die with their own
+  // sounds; a hit on the ball of honey is sticky, and an ant that lays honey plops. All takes are candidates.
+  deathDrone: takes("deathDrone", [0.47, 0.46, 0.58], 0.08), // -36
+  deathPrincess: takes("deathPrincess", [0.4, 0.46, 0.42], 0.4), // -33
+  deathHoneypot: takes("deathHoneypot", [0.68, 0.63, 0.75], 0.4), // -31
+  hitHoney: takes("hitHoney", [0.65, 1.02, 0.61], 0.08), // -38
+  honeyDrop: takes("honeyDrop", [0.54, 0.55, 0.23], 0.2), // -38
   eggsacBurst: oneTake("eggsacBurst-1", 0.59, 0.9), // -34
   nestDeath: oneTake("nestDeath-2", 0.48, 1.3), // -30
   // The first click did not please the player: four new candidates of two prompts.

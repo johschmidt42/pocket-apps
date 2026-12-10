@@ -56,7 +56,7 @@ describe("the honey chamber", () => {
     const state = honeyGame([pass()]);
     const laid: Drop[] = [];
     const places: { x: number; y: number }[] = [];
-    runUntil(
+    const events = runUntil(
       state,
       () => {
         for (const drop of honey(state)) {
@@ -69,6 +69,8 @@ describe("the honey chamber", () => {
       },
       40,
     );
+    // Each drop plops.
+    expect(events.filter((event) => event.type === "honey-laid")).toHaveLength(laid.length);
     expect(laid.length % HONEY.clutch).toBe(0);
     expect(laid.length).toBeGreaterThanOrEqual(3 * HONEY.clutch);
     for (const drop of laid) {

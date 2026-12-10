@@ -77,6 +77,7 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "seven-trick": "trickFlip",
   // A perfect swarm of the nuptial flight: a golden pop, as the confetti of the jar of pollen.
   "swarm-perfect": "confettiPop",
+  "honey-laid": "honeyDrop",
 };
 
 /** The sound of each drop when Seven catches it. */
@@ -154,6 +155,7 @@ const DEATHS: Record<Body, SoundName> = {
 function hitOf(kind: EnemyKindName): SoundName {
   if (isBossKind(kind)) return "bossHit";
   if (kind === "bearer") return "guardHit";
+  if (kind === "honeypot") return "hitHoney";
   const body = BODIES[kind];
   return body === undefined ? "hit" : HITS[body];
 }
@@ -173,6 +175,9 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   guard: "deathGuard",
   soldier: "deathSoldier",
   bearer: "deathBearer",
+  drone: "deathDrone",
+  princess: "deathPrincess",
+  honeypot: "deathHoneypot",
 };
 
 /** The whoosh of each trick of Seven before he lands at a workshop. */
