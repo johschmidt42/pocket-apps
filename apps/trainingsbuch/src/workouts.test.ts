@@ -70,6 +70,7 @@ function result(id: string, workoutId: string, date: string): Result {
     score: { kind: "reps", reps: 1 },
     loads: [],
     notes: "",
+    aiChat: null,
   };
 }
 

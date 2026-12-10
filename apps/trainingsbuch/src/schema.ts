@@ -4,6 +4,7 @@ import { EXERCISE_IDS, UNITS } from "./exercises.ts";
 import { toV2 } from "./migrations/to-v2.ts";
 import { toV3 } from "./migrations/to-v3.ts";
 import { toV4 } from "./migrations/to-v4.ts";
+import { toV5 } from "./migrations/to-v5.ts";
 
 /**
  * How a workout is scored:
@@ -39,6 +40,15 @@ const loadSchema = z.object({
   kg: z.number().positive(),
 });
 
+/** One message of the chat "Mit KI eintragen", as the user saw it. */
+const chatTurnSchema = z.object({
+  id: z.string().min(1),
+  role: z.enum(["user", "assistant"]),
+  text: z.string(),
+  /** The file name of the photo that the user sent with the message. The app keeps no photo. */
+  photo: z.string().nullable(),
+});
+
 const resultSchema = z.object({
   id: z.string().min(1),
   /** The ID of a built-in workout (for example "fran") or of an own workout. */
@@ -53,6 +63,11 @@ const resultSchema = z.object({
   /** The weights that the user moved, if the score is not a weight. Can be empty. */
   loads: z.array(loadSchema),
   notes: z.string(),
+  /**
+   * The chat with the AI that led to this result. `null`: the user typed the result, or it is
+   * from before schema version 5.
+   */
+  aiChat: z.array(chatTurnSchema).min(1).nullable(),
 });
 
 /** One exercise of an own workout, for example "21 × Thruster, 43 kg". */
@@ -106,6 +121,7 @@ export type LoadsFor = (typeof LOADS_FOR)[number];
 export type Score = z.infer<typeof scoreSchema>;
 export type Load = z.infer<typeof loadSchema>;
 export type Result = z.infer<typeof resultSchema>;
+export type ChatTurn = z.infer<typeof chatTurnSchema>;
 export type Part = z.infer<typeof partSchema>;
 export type OwnWorkout = z.infer<typeof ownWorkoutSchema>;
 export type Logbook = z.infer<typeof logbookSchema>;
@@ -115,7 +131,7 @@ export const schema = defineDataSchema<Logbook>({
   validate: logbookSchema,
   initial: () => ({ workouts: [], results: [], units: "metric", loadsFor: "men" }),
   // Append new migrations at the end. Never change old ones.
-  migrations: [toV2, toV3, toV4],
+  migrations: [toV2, toV3, toV4, toV5],
 });
 
 export const { DataFileProvider, useDataFile } = createDataFileStore(schema, {

@@ -23,6 +23,7 @@ function result(id: string, score: Score, extra: Partial<Result> = {}): Result {
     score,
     loads: [],
     notes: "",
+    aiChat: null,
     ...extra,
   };
 }

@@ -10,6 +10,7 @@ const RESULT = {
   score: { kind: "time", seconds: 245 },
   loads: [],
   notes: "",
+  aiChat: null,
 };
 
 const OWN = {
@@ -34,8 +35,8 @@ const OWN = {
 };
 
 describe("trainingsbuch schema", () => {
-  it("starts at version 4 with an empty logbook", () => {
-    expect(currentVersion(schema)).toBe(4);
+  it("starts at version 5 with an empty logbook", () => {
+    expect(currentVersion(schema)).toBe(5);
     expect(schema.initial()).toEqual({
       workouts: [],
       results: [],
@@ -63,6 +64,14 @@ describe("trainingsbuch schema", () => {
         { ...RESULT, id: "r3", score: { kind: "rounds-reps", rounds: 20, reps: 3 } },
         { ...RESULT, id: "r4", score: { kind: "load", kg: 102.5 } },
         { ...RESULT, id: "r5", score: { kind: "reps", reps: 0 } },
+        {
+          ...RESULT,
+          id: "r7",
+          aiChat: [
+            { id: "t1", role: "user", text: "Fran 4:05 Rx", photo: "whiteboard.jpg" },
+            { id: "t2", role: "assistant", text: "Hier ist dein Eintrag.", photo: null },
+          ],
+        },
       ],
       loadsFor: "women",
     };
@@ -80,6 +89,8 @@ describe("trainingsbuch schema", () => {
       { ...RESULT, date: "17.11.2026" },
       { ...RESULT, loads: [{ exercise: "thruster", kg: 0 }] },
       { ...RESULT, loads: [{ exercise: "juggling", kg: 20 }] },
+      { ...RESULT, aiChat: [{ id: "t1", role: "coach", text: "Hallo", photo: null }] },
+      { ...RESULT, aiChat: [] },
     ];
     for (const result of bad) {
       expect(schema.validate.safeParse({ workouts: [], results: [result] }).success).toBe(false);

@@ -3,6 +3,13 @@
 Short records of why we chose a tool or a pattern. Newest first.
 Read the related entry before you change a decision. Add an entry for each new decision.
 
+## 2026-12-10: The chat with the AI stays with the result (trainingsbuch)
+
+- **Context:** In `trainingsbuch`, "Mit KI eintragen" is a chat. The app kept the chat only while the dialog was open. The user wants to see the chat that led to a result later.
+- **Decision:** A result has the field `aiChat` (schema version 5): the messages as the user saw them, each with its role, its text and the file name of a photo. A chat has at least one message. The messages that the app sends to fix a draft are not in it. A result from before version 5, or typed by hand, has `null`. A change of the result by hand keeps the chat.
+- **Decision:** The app keeps no photo. A photo of a whiteboard has 1 to 3 MB, and the app writes the data file to the cloud storage at each change. If the user needs the photos, they can go into extra files next to the data file later.
+- **Decision:** In the list of the results of a workout, a result with a chat has the button "KI-Chat vom <day> ansehen". It opens the chat in a dialog, only to read.
+
 ## 2026-12-10: AI settings read once per page, AiGate with the dialog header (core)
 
 - **Context:** Each time an AI dialog opened, `useAiSettings()` read `ai/ai.json` again. With a cloud storage, each read is a request, so the user saw "Lädt die KI-Einstellungen …" each time. Above it, the dialog showed its description, for example "Schreib dein Ergebnis …", but the field for it was not there yet. The text had no spinner.

@@ -1,5 +1,6 @@
 // Shared helpers for the tests of the whole trainingsbuch app (app-*.test.tsx).
 import type { AskAi } from "@pocket-apps/core/ai";
+import { currentVersion } from "@pocket-apps/core/data-file";
 import { createMemoryFolder, createMemoryFolderHost } from "@pocket-apps/core/data-file/testing";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -51,6 +52,7 @@ export function fran(id: string, seconds: number, extra: Partial<Result> = {}): 
     score: { kind: "time", seconds },
     loads: [],
     notes: "",
+    aiChat: null,
     ...extra,
   };
 }
@@ -68,7 +70,7 @@ export async function openApp(data?: TestData, ask?: AskAi) {
     folder.files.set(FILE, {
       text: JSON.stringify({
         app: "trainingsbuch",
-        schemaVersion: 4,
+        schemaVersion: currentVersion(schema),
         savedWith: "1.0",
         savedAt: "2026-11-17T12:00:00.000Z",
         data: { loadsFor: "men", ...data },

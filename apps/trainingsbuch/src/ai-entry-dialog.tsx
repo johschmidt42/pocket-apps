@@ -23,6 +23,7 @@ import { Camera, ImageIcon, LoaderCircle, Send, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { newId } from "@pocket-apps/core/new-id";
 import { AiDraftCard } from "./ai-draft-card.tsx";
+import { ChatTurns } from "./chat-turns.tsx";
 import {
   aiAnswerSchema,
   buildInstructions,
@@ -31,7 +32,7 @@ import {
   type AiEntry,
 } from "./ai-entry.ts";
 import { isoDay } from "./dates.ts";
-import { useDataFile } from "./schema.ts";
+import { useDataFile, type ChatTurn } from "./schema.ts";
 import { allWorkouts, type Workout } from "./workouts.ts";
 
 /** `null`: closed. `focus`: the workout that the user opened, or `null` (from the list). */
@@ -99,9 +100,6 @@ export function AiEntryDialog({ state, ask, onSave, onClose }: AiEntryDialogProp
   );
 }
 
-/** One line of the chat. The messages that fix a draft are not in it. */
-type Turn = { id: string; role: "user" | "assistant"; text: string; photo: string | null };
-
 type Photo = { name: string; image: AiImage };
 
 type Phase = { kind: "idle" } | { kind: "asking" } | { kind: "error"; message: string };
@@ -130,7 +128,7 @@ function Conversation({
     return { today, instructions };
   });
   const [messages, setMessages] = useState<AiMessage[]>([]);
-  const [turns, setTurns] = useState<Turn[]>([]);
+  const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [entry, setEntry] = useState<AiEntry | null>(null);
   const [usage, setUsage] = useState<AiUsage | null>(null);
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
@@ -147,7 +145,7 @@ function Conversation({
   }, []);
 
   async function send(userText: string, sentPhoto: Photo | null) {
-    const turn: Turn = {
+    const turn: ChatTurn = {
       id: newId(),
       role: "user",
       text: userText,
@@ -244,29 +242,7 @@ function Conversation({
 
   return (
     <div className="flex flex-col gap-4">
-      {turns.length > 0 && (
-        <ol aria-label="Gespräch" aria-live="polite" className="flex flex-col gap-2">
-          {turns.map((turn) => (
-            <li
-              key={turn.id}
-              className={
-                turn.role === "user"
-                  ? "max-w-[85%] self-end rounded-lg bg-primary px-3 py-2 text-sm whitespace-pre-line text-primary-foreground"
-                  : "max-w-[85%] self-start rounded-lg bg-muted px-3 py-2 text-sm whitespace-pre-line"
-              }
-            >
-              <span className="sr-only">{turn.role === "user" ? "Du: " : "KI: "}</span>
-              {turn.text}
-              {turn.photo !== null && (
-                <span className="mt-1 flex items-center gap-1 text-xs opacity-80">
-                  <ImageIcon aria-hidden="true" className="size-3" />
-                  {turn.photo}
-                </span>
-              )}
-            </li>
-          ))}
-        </ol>
-      )}
+      {turns.length > 0 && <ChatTurns turns={turns} live />}
 
       {asking && (
         <div className="flex items-center justify-between gap-2">
@@ -296,7 +272,8 @@ function Conversation({
         <AiDraftCard
           entry={entry}
           onSave={() => {
-            onSave(entry);
+            // The chat as the user saw it. The messages that fix a draft are not in it.
+            onSave({ ...entry, result: { ...entry.result, aiChat: turns } });
           }}
         />
       )}
