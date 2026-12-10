@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ANT_QUEEN } from "./enemies.ts";
-import { NO_UPGRADES } from "./upgrades.ts";
+import { NO_UPGRADES, SPOT_PRICE } from "./upgrades.ts";
 import {
   dropsIn,
   entryOfWave,
@@ -16,7 +16,11 @@ import {
   openLevels,
   openParts,
   partOf,
+  canBuySpot,
+  progressAfterDeath,
+  progressAfterSpot,
   progressAfterWin,
+  SPOTS_AFTER_DEATH,
   progressBefore,
   wavesOfLevel,
   type CampaignLevel,
@@ -120,7 +124,7 @@ describe("the campaign", () => {
   it("names the parts in which the player can play, and the level that the map shows in each", () => {
     const tutorial = CAMPAIGN[0]!;
     const chapter = CAMPAIGN[1]!;
-    const start = { cleared: [], pollen: 0, upgrades: NO_UPGRADES };
+    const start = { cleared: [], pollen: 0, upgrades: NO_UPGRADES, spots: 7 };
     expect(openParts(start)).toEqual([tutorial]);
     expect(levelToShowIn(tutorial, start)?.id).toBe("first-wings");
     expect(levelToShowIn(chapter, start)).toBeUndefined();
@@ -172,6 +176,7 @@ describe("the campaign", () => {
       cleared: ["first-wings", "toolbox", "rain", "workshop"],
       pollen: 0,
       upgrades: NO_UPGRADES,
+      spots: 7,
     });
     expect(progressBefore("first-wings")).toEqual(NEW_PROGRESS);
   });
@@ -182,20 +187,27 @@ describe("the campaign", () => {
 
   it("plays the levels in their order: the next level is the first level that the player has not won", () => {
     expect(nextLevel(NEW_PROGRESS)?.id).toBe("first-wings");
-    expect(nextLevel({ cleared: ["first-wings"], pollen: 0, upgrades: NO_UPGRADES })?.id).toBe(
-      "toolbox",
-    );
+    expect(
+      nextLevel({ cleared: ["first-wings"], pollen: 0, upgrades: NO_UPGRADES, spots: 7 })?.id,
+    ).toBe("toolbox");
     // An unknown id (for example of a level that is gone) does no harm.
     expect(
-      nextLevel({ cleared: ["old-level", "first-wings"], pollen: 0, upgrades: NO_UPGRADES })?.id,
+      nextLevel({
+        cleared: ["old-level", "first-wings"],
+        pollen: 0,
+        upgrades: NO_UPGRADES,
+        spots: 7,
+      })?.id,
     ).toBe("toolbox");
-    expect(nextLevel({ cleared: [...LEVEL_IDS], pollen: 0, upgrades: NO_UPGRADES })).toBeNull();
+    expect(
+      nextLevel({ cleared: [...LEVEL_IDS], pollen: 0, upgrades: NO_UPGRADES, spots: 7 }),
+    ).toBeNull();
   });
 
   it("opens the levels that the player won, and the next level", () => {
     expect(openLevels(NEW_PROGRESS).map((level) => level.id)).toEqual(["first-wings"]);
     expect(
-      openLevels({ cleared: ["first-wings"], pollen: 0, upgrades: NO_UPGRADES }).map(
+      openLevels({ cleared: ["first-wings"], pollen: 0, upgrades: NO_UPGRADES, spots: 7 }).map(
         (level) => level.id,
       ),
     ).toEqual(["first-wings", "toolbox"]);
@@ -214,14 +226,37 @@ describe("the campaign", () => {
   });
 
   it("counts a won level one time, and adds its pollen and its bonus", () => {
-    const first = progressAfterWin(NEW_PROGRESS, levelOf("first-wings"), 20, false);
-    expect(first).toEqual({ cleared: ["first-wings"], pollen: 30, upgrades: NO_UPGRADES });
+    const first = progressAfterWin(NEW_PROGRESS, levelOf("first-wings"), 20, false, 7);
+    expect(first).toEqual({
+      cleared: ["first-wings"],
+      pollen: 30,
+      upgrades: NO_UPGRADES,
+      spots: 7,
+    });
     // The player plays a won level again: it counts one time, and its pollen comes again.
-    expect(progressAfterWin(first, levelOf("first-wings"), 10, true)).toEqual({
+    // Seven keeps the spots that he has left at the end of the level.
+    expect(progressAfterWin(first, levelOf("first-wings"), 10, true, 4)).toEqual({
       cleared: ["first-wings"],
       pollen: 40,
       upgrades: NO_UPGRADES,
+      spots: 4,
     });
+  });
+
+  it("keeps the spots after a death, but at least some; and sells spots in the workshop, up to all", () => {
+    const few = { ...NEW_PROGRESS, spots: 1, pollen: 40 };
+    expect(progressAfterDeath(few).spots).toBe(SPOTS_AFTER_DEATH);
+    const many = { ...NEW_PROGRESS, spots: 5 };
+    expect(progressAfterDeath(many)).toBe(many);
+    expect(canBuySpot(few)).toBe(true);
+    expect(progressAfterSpot(few)).toEqual({ ...few, spots: 2, pollen: 40 - SPOT_PRICE });
+    // All spots, or too few pollen: nothing to buy.
+    const full = { ...NEW_PROGRESS, pollen: 100 };
+    expect(canBuySpot(full)).toBe(false);
+    expect(progressAfterSpot(full)).toBe(full);
+    const poor = { ...few, pollen: SPOT_PRICE - 1 };
+    expect(canBuySpot(poor)).toBe(false);
+    expect(progressAfterSpot(poor)).toBe(poor);
   });
 
   it("gives a wave of a level its way in, or the usual one", () => {

@@ -238,6 +238,7 @@ export function Overlay({
           upTo={info.level.upTo}
           progress={info.progress}
           onBuy={game.buyUpgrade}
+          onBuySpot={game.buySpot}
           onDone={game.leaveWorkshop}
         />
       )}

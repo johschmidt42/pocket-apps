@@ -375,13 +375,13 @@ The special weapons (the user's decision of 2026-12-07): the chestnut rocket sta
   - buys upgrades: **strength** (the fire power, which the capsules gave until 49.0), **magazine size**, **reload speed**, **capacity of the special weapon**
   - unlocks weapons
   - changes the primary weapon and the special weapon
-- **Lives for sale** (the user's decision of 2026-12-10, it replaces "no extra lives for sale"): the spots of Seven do not come back from level to level. The player buys spots in the workshop, up to 7: "this makes the game pleasantly hard". Seven has at most 7 spots: the name of the hero depends on it. Not built yet: see "When Seven dies".
+- **Lives for sale** (the user's decision of 2026-12-10, it replaces "no extra lives for sale"): the spots of Seven do not come back from level to level. The player buys spots in the workshop, up to 7: "this makes the game pleasantly hard". Seven has at most 7 spots: the name of the hero depends on it. Built in 60.0: the save game keeps the spots (`spots` in the progress, schema version 9: an old save game starts with 7). A level starts with them, and a won level keeps the spots that are left. Each workshop sells spots: one for 15 pollen (`SPOT_PRICE` in `src/content/upgrades.ts`), up to 7; its row shows the spots as black dots on a red strip, as on the wing covers of Seven. The map shows "Your spots: 5 of 7" next to the pollen. See "When Seven dies".
 - **Places for special weapons** (the user's wish of 2026-12-10): the player can buy one more place for a special weapon, one such upgrade each 2 chapters. Then Seven carries two special weapons, later three. Not built yet: the campaign has one special weapon today.
 - **Upgrades with a choice** (the user agreed on 2026-12-10): each upgrade changes the feel, not only a number, and at some places the player takes one of two ways (a choice with consequences: each player has their own "Kernspucker"). The parts and their ways (proposals):
   - The barrel: two stones side by side (strong against swarms), or one faster, stronger stone (strong against bosses). Later a fan of three, or a precise barrel.
   - The stones: piercing (through one enemy: columns, chains) or splitting (into two splinters: blocks, swarms); later burning (damage over time: bosses) or sticky (slows: divers, rams).
   - The drum: a larger drum, or a fast reload; later 2 stones back for each kill, or 5 strong stones after a pause.
-  - Each workshop offers one choice. The strength stays as a simple step. A later workshop can change a choice for pollen.
+  - Each workshop offers one choice. A choice as strong as the piercing or the splitting stones comes at most once in each chapter (the user, 2026-12-10: they look very strong). The strength stays as a simple step. A later workshop can change a choice for pollen.
   - **The prototype** (built 2026-12-10): the piercing and the splitting stones (`SEED_CORES` in `src/content/weapons.ts`, `flyOn()` in `src/sim/hits.ts`). To test them in the free play: the address option `?core=pierce` or `?core=split`. A piercing stone is longer and red-brown; a splinter is small and flies at a slant.
 - Each workshop sells the steps of the upgrades up to its own step (`upTo`): the first workshop the first step, the workshops of chapter 1 the second and the third. A step that the player did not buy stays for sale in the next workshop. The prices are in `src/content/upgrades.ts`.
 
@@ -419,7 +419,8 @@ The levels "nest-workshop" (after the nuptial flight) and "queen-workshop" (just
 
 When Seven loses all 7 spots:
 
-- The level starts again. This also holds for the boss fight. (With the lives for sale, 2026-12-10, a new try needs a rule for its spots, for example the spots at the start of the level, but at least some: else a player with few spots can get stuck before a workshop.)
+- The level starts again. This also holds for the boss fight.
+- The new try starts with the spots that Seven had at the start of the level, but with at least 3 (`SPOTS_AFTER_DEATH` in `src/content/campaign.ts`, 60.0): a player with few spots does not get stuck before a workshop. The save game keeps them.
 - The upgrades that the player bought stay.
 - The pollen from this level is gone. The pollen from the levels before stays: the game saved it.
 

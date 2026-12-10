@@ -1,7 +1,7 @@
 import { createDataFileStore, defineDataSchema } from "@pocket-apps/core/data-file";
 import { z } from "zod";
 import { DEFAULT_ROUND, roundSchema } from "./content/rounds.ts";
-import { MOST_FIRE_POWER } from "./content/tuning.ts";
+import { MOST_FIRE_POWER, PLAYER } from "./content/tuning.ts";
 import { DEFAULT_SCENE, SCENES } from "./content/scenes.ts";
 import { DEFAULT_SEVEN_COLOR, SEVEN_COLORS } from "./content/seven-colors.ts";
 import {
@@ -18,6 +18,7 @@ import { toV5 } from "./migrations/to-v5.ts";
 import { toV6 } from "./migrations/to-v6.ts";
 import { toV7 } from "./migrations/to-v7.ts";
 import { toV8 } from "./migrations/to-v8.ts";
+import { toV9 } from "./migrations/to-v9.ts";
 import { CAMPAIGN_FLOWS } from "./content/campaign.ts";
 import { FRAME_LIMITS } from "./content/frame-limits.ts";
 
@@ -28,7 +29,8 @@ import { FRAME_LIMITS } from "./content/frame-limits.ts";
  * - `records`: the games, the games that Seven won, and the most pollen in one game.
  * - `campaign`: the progress in the campaign: the ids of the levels that the player won (`LEVEL_IDS` in
  *   `content/campaign.ts`), and the pollen that Seven has. An unknown id does no harm: the game asks only for the ids
- *   of its levels, and the steps of the upgrades of the workshop that the player bought (`content/upgrades.ts`).
+ *   of its levels, and the steps of the upgrades of the workshop that the player bought (`content/upgrades.ts`), and the
+ *   spots of Seven: they stay from level to level, and the player buys more in the workshop.
  * - `sound`: the volume of the music and of the sounds, from 0 to 1, and if the game is muted (the key M).
  * - `flow`: the flow of the campaign, a setting (`CAMPAIGN_FLOWS` in `content/campaign.ts`).
  * - `frameLimit`: the limit of the frame rate, a setting (`content/frame-limits.ts`).
@@ -49,6 +51,7 @@ const campaignSchema = z.object({
   cleared: z.array(z.string()),
   pollen: count,
   upgrades: upgradesSchema,
+  spots: z.number().int().min(1).max(PLAYER.spots),
 });
 
 const volume = z.number().min(0).max(1);
@@ -83,13 +86,13 @@ export const schema = defineDataSchema<BugfightData>({
       firePower: 1,
     },
     records: { games: 0, wins: 0, bestPollen: 0 },
-    campaign: { cleared: [], pollen: 0, upgrades: NO_UPGRADES },
+    campaign: { cleared: [], pollen: 0, upgrades: NO_UPGRADES, spots: PLAYER.spots },
     sound: { music: 1, effects: 1, muted: false },
     flow: "levels",
     frameLimit: "60",
   }),
   // Append new migrations at the end. Never change old ones.
-  migrations: [toV2, toV3, toV4, toV5, toV6, toV7, toV8],
+  migrations: [toV2, toV3, toV4, toV5, toV6, toV7, toV8, toV9],
 });
 
 /**

@@ -1,8 +1,8 @@
 import type { BoostKind } from "./drops.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { waveOfChoices } from "./rounds.ts";
-import { NO_DAMAGE_BONUS } from "./tuning.ts";
-import { NO_UPGRADES, type UpgradeName } from "./upgrades.ts";
+import { NO_DAMAGE_BONUS, PLAYER } from "./tuning.ts";
+import { NO_UPGRADES, SPOT_PRICE, type UpgradeName } from "./upgrades.ts";
 import type { NestForm, SceneName } from "./scenes.ts";
 import { ANT_QUEEN, HONEY, NUPTIAL, ROOF, type BlockEntry, type EnemyKindName } from "./enemies.ts";
 import { BOSS_WAVES, withEntry, type BossChoice, type EnemyChoice, type Wave } from "./waves.ts";
@@ -424,7 +424,18 @@ export const CAMPAIGN_WEAPONS: { primary: PrimaryWeapon; special: SpecialWeapon 
 };
 
 /** The progress at the start: no level won, and no pollen. The data file keeps the progress (`schema.ts`). */
-export const NEW_PROGRESS: CampaignProgress = { cleared: [], pollen: 0, upgrades: NO_UPGRADES };
+export const NEW_PROGRESS: CampaignProgress = {
+  cleared: [],
+  pollen: 0,
+  upgrades: NO_UPGRADES,
+  spots: PLAYER.spots,
+};
+
+/**
+ * After a death in a level of the campaign, Seven starts it again with at least this many spots: a player with few
+ * spots does not get stuck before a workshop (the user's decision of 2026-12-10: the spots stay from level to level).
+ */
+export const SPOTS_AFTER_DEATH = 3;
 
 /** The progress of a player who won all levels before this level, with no pollen: for tests of a later level. */
 export function progressBefore(id: LevelId): CampaignProgress {
@@ -433,6 +444,7 @@ export function progressBefore(id: LevelId): CampaignProgress {
     cleared: CAMPAIGN_LEVELS.slice(0, Math.max(index, 0)).map(({ level }) => level.id),
     pollen: 0,
     upgrades: NO_UPGRADES,
+    spots: PLAYER.spots,
   };
 }
 
@@ -496,17 +508,46 @@ export function bonusOf(pollen: number, hurt: boolean): number {
   return hurt ? 0 : Math.round(pollen * NO_DAMAGE_BONUS);
 }
 
-/** The progress after a won level: the level counts as won, and Seven keeps its pollen and the bonus. */
+/**
+ * The progress after a won level: the level counts as won, Seven keeps its pollen and the bonus, and the spots that he
+ * has left.
+ */
 export function progressAfterWin(
   progress: CampaignProgress,
   level: CampaignLevel,
   pollen: number,
   hurt: boolean,
+  spots: number,
 ): CampaignProgress {
   const cleared = progress.cleared.includes(level.id)
     ? progress.cleared
     : [...progress.cleared, level.id];
-  return { ...progress, cleared, pollen: progress.pollen + pollen + bonusOf(pollen, hurt) };
+  return {
+    ...progress,
+    cleared,
+    pollen: progress.pollen + pollen + bonusOf(pollen, hurt),
+    spots: Math.min(Math.max(spots, 1), PLAYER.spots),
+  };
+}
+
+/**
+ * The progress after a death in a level: the next try starts with the spots that Seven had at its start, but with at
+ * least `SPOTS_AFTER_DEATH`.
+ */
+export function progressAfterDeath(progress: CampaignProgress): CampaignProgress {
+  if (progress.spots >= SPOTS_AFTER_DEATH) return progress;
+  return { ...progress, spots: SPOTS_AFTER_DEATH };
+}
+
+/** True if Seven can buy a spot in a workshop: he has fewer than all, and enough pollen. */
+export function canBuySpot(progress: CampaignProgress): boolean {
+  return progress.spots < PLAYER.spots && progress.pollen >= SPOT_PRICE;
+}
+
+/** The progress after Seven bought a spot in a workshop. Without a spot to buy, the same progress. */
+export function progressAfterSpot(progress: CampaignProgress): CampaignProgress {
+  if (!canBuySpot(progress)) return progress;
+  return { ...progress, pollen: progress.pollen - SPOT_PRICE, spots: progress.spots + 1 };
 }
 
 /** True if Seven has only his primary weapon in the level: no gas and no special weapon. */

@@ -12,7 +12,8 @@ it("shows the upgrades with their prices, buys one, and goes on", async () => {
       greeting="promise"
       offers={["strength", "magazine"]}
       upTo={1}
-      progress={{ cleared: [], pollen: 25, upgrades: NO_UPGRADES }}
+      progress={{ cleared: [], pollen: 25, upgrades: NO_UPGRADES, spots: 7 }}
+      onBuySpot={vi.fn()}
       onBuy={onBuy}
       onDone={onDone}
     />,
@@ -37,7 +38,8 @@ it("marks a bought upgrade, and hides the hint after a purchase", () => {
       greeting="promise"
       offers={["strength", "magazine"]}
       upTo={1}
-      progress={{ cleared: [], pollen, upgrades }}
+      progress={{ cleared: [], pollen, upgrades, spots: 7 }}
+      onBuySpot={vi.fn()}
       onBuy={vi.fn()}
       onDone={vi.fn()}
     />
@@ -56,7 +58,8 @@ it("sells the next steps in a later workshop: the steps of a workshop before do 
       greeting="promise"
       offers={["strength", "magazine"]}
       upTo={2}
-      progress={{ cleared: [], pollen: 70, upgrades: { strength: 1, magazine: 2 } }}
+      progress={{ cleared: [], pollen: 70, upgrades: { strength: 1, magazine: 2 }, spots: 7 }}
+      onBuySpot={vi.fn()}
       onBuy={vi.fn()}
       onDone={vi.fn()}
     />,
@@ -74,7 +77,8 @@ it("says so when the pollen are too few for each upgrade", () => {
       greeting="promise"
       offers={["strength", "magazine"]}
       upTo={1}
-      progress={{ cleared: [], pollen: 3, upgrades: NO_UPGRADES }}
+      progress={{ cleared: [], pollen: 3, upgrades: NO_UPGRADES, spots: 7 }}
+      onBuySpot={vi.fn()}
       onBuy={vi.fn()}
       onDone={vi.fn()}
     />,
@@ -91,7 +95,8 @@ it("shows a full jar and no button to buy when Seven owns all upgrades", () => {
       greeting="promise"
       offers={["strength", "magazine"]}
       upTo={1}
-      progress={{ cleared: [], pollen: 0, upgrades: { strength: 1, magazine: 1 } }}
+      progress={{ cleared: [], pollen: 0, upgrades: { strength: 1, magazine: 1 }, spots: 7 }}
+      onBuySpot={vi.fn()}
       onBuy={vi.fn()}
       onDone={vi.fn()}
     />,
@@ -113,10 +118,42 @@ it.each([
       offers={["strength", "magazine"]}
       upTo={2}
       greeting={greeting}
-      progress={{ cleared: [], pollen: 0, upgrades: NO_UPGRADES }}
+      progress={{ cleared: [], pollen: 0, upgrades: NO_UPGRADES, spots: 7 }}
+      onBuySpot={vi.fn()}
       onBuy={vi.fn()}
       onDone={vi.fn()}
     />,
   );
   expect(screen.getByText(words)).toBeVisible();
+});
+
+it("sells a spot of Seven: his dots show his spots, a click buys one; with all spots, none is for sale", async () => {
+  const onBuySpot = vi.fn();
+  const { rerender } = render(
+    <WorkshopScreen
+      greeting="promise"
+      offers={["strength", "magazine"]}
+      upTo={1}
+      progress={{ cleared: [], pollen: 20, upgrades: NO_UPGRADES, spots: 4 }}
+      onBuy={vi.fn()}
+      onBuySpot={onBuySpot}
+      onDone={vi.fn()}
+    />,
+  );
+  expect(screen.getByLabelText("Your spots: 4 of 7")).toBeVisible();
+  const buttons = screen.getAllByRole("button", { name: "Buy · 15 pollen" });
+  await userEvent.click(buttons.at(-1)!);
+  expect(onBuySpot).toHaveBeenCalledOnce();
+  rerender(
+    <WorkshopScreen
+      greeting="promise"
+      offers={["strength", "magazine"]}
+      upTo={1}
+      progress={{ cleared: [], pollen: 20, upgrades: NO_UPGRADES, spots: 7 }}
+      onBuy={vi.fn()}
+      onBuySpot={onBuySpot}
+      onDone={vi.fn()}
+    />,
+  );
+  expect(screen.getByText("All spots")).toBeVisible();
 });

@@ -15,6 +15,8 @@ import {
   onlyPrimaryIn,
   openLevels,
   partOf,
+  progressAfterDeath,
+  progressAfterSpot,
   progressAfterWin,
   lessonOf,
   progressBefore,
@@ -253,6 +255,8 @@ export type Game = {
   toMap: () => void;
   /** The workshop: buys the next step of an upgrade, if the player has the pollen for it. */
   buyUpgrade: (name: UpgradeName) => void;
+  /** Buys one spot of Seven in the workshop: for pollen, up to all his spots. */
+  buySpot: () => void;
   /** The workshop: back to the map. The workshop counts as won. */
   leaveWorkshop: () => void;
   openSettings: () => void;
@@ -697,6 +701,8 @@ export function createGame(
     const { immortal } = state.player;
     games += 1;
     Object.assign(state, stateOfGame(again));
+    // In the campaign, Seven keeps his spots from level to level: a level starts with the spots of the save game.
+    if (mode === "campaign") state.player.spots = progress.spots;
     if (options.spots !== undefined) state.player.spots = options.spots;
     state.player.level = startLevel();
     // A game of the campaign has the upgrades that the player bought in the workshop.
@@ -775,12 +781,17 @@ export function createGame(
       bonus: bonusOf(state.score, hurt),
       part: journeyOn() && journeyNext() === null ? partOf(level).id : null,
     };
-    winLevel(level, state.score, hurt);
+    winLevel(level, state.score, hurt, state.player.spots);
+  };
+  /** A lost level of the campaign: the next try starts with at least some spots (`progressAfterDeath()`). */
+  const recordDeath = () => {
+    if (mode !== "campaign" || level === null) return;
+    progress = progressAfterDeath(progress);
   };
   /** The level counts as won, with its pollen. A new level opens on the map: the sound plays when the map shows it. */
-  const winLevel = (won: CampaignLevel, pollen: number, damaged: boolean) => {
+  const winLevel = (won: CampaignLevel, pollen: number, damaged: boolean, spots: number) => {
     const opened = openLevels(progress).length;
-    progress = progressAfterWin(progress, won, pollen, damaged);
+    progress = progressAfterWin(progress, won, pollen, damaged, spots);
     if (openLevels(progress).length > opened) unlockPending = true;
   };
   /** The enemies that the setup shows at its sides: the enemies of the shown wave, or the boss. */
@@ -922,6 +933,7 @@ export function createGame(
             continueJourney();
           } else {
             if (state.over === "won") recordWin();
+            else recordDeath();
             change(state.over === "won" ? "win" : "lose");
             controls.release();
           }
@@ -1000,10 +1012,19 @@ export function createGame(
       };
       publish();
     },
+    buySpot() {
+      if (screen !== "workshop" || level?.kind !== "workshop") return;
+      const next = progressAfterSpot(progress);
+      if (next === progress) return;
+      progress = next;
+      // Seven flies on with his new spot (in the journey, the next level comes after the workshop).
+      state.player.spots = progress.spots;
+      publish();
+    },
     leaveWorkshop() {
       if (screen !== "workshop" || level === null) return;
       // The workshop counts as won: the next level opens on the map.
-      winLevel(level, 0, false);
+      winLevel(level, 0, false, progress.spots);
       // In the journey, the flight goes on: Seven leaves the shop, and the next level comes after it.
       if (journeyNext() !== null) {
         leaveShop(state);

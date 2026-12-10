@@ -18,7 +18,7 @@ it("shows the won levels and the next level, the chosen level, and the pollen of
   const onBack = vi.fn();
   render(
     <CampaignScreen
-      progress={{ cleared: ["first-wings"], pollen: 42, upgrades: NO_UPGRADES }}
+      progress={{ cleared: ["first-wings"], pollen: 42, upgrades: NO_UPGRADES, spots: 7 }}
       level={levelOf("toolbox")}
       sevenColor="red"
       onLevel={onLevel}
@@ -38,7 +38,7 @@ it("shows the won levels and the next level, the chosen level, and the pollen of
   // The waves are inside the level: the map does not name them.
   expect(screen.queryByText("Waves")).not.toBeInTheDocument();
   expect(screen.queryByText("Boss fight")).not.toBeInTheDocument();
-  expect(screen.getByText("Your pollen: 42")).toBeVisible();
+  expect(screen.getByText("Your pollen: 42 · Your spots: 7 of 7")).toBeVisible();
 
   const user = userEvent.setup();
   await user.click(screen.getByRole("radio", { name: "Level 1: First Wings (cleared)" }));
@@ -55,7 +55,7 @@ it("shows the won levels and the next level, the chosen level, and the pollen of
 it("says that the part is complete after its last level, and has no button that starts a level", () => {
   render(
     <CampaignScreen
-      progress={{ cleared: [...LEVEL_IDS], pollen: 0, upgrades: NO_UPGRADES }}
+      progress={{ cleared: [...LEVEL_IDS], pollen: 0, upgrades: NO_UPGRADES, spots: 7 }}
       level={null}
       sevenColor="yellow"
       onLevel={vi.fn()}
@@ -76,6 +76,7 @@ it("shows one part at a time; the arrows at its sides go to the part before or a
     cleared: ["first-wings", "toolbox", "rain", "workshop", "mini-boss"],
     pollen: 0,
     upgrades: NO_UPGRADES,
+    spots: 7,
   };
   const { rerender } = render(
     <CampaignScreen
@@ -119,6 +120,7 @@ it("says that a level is a boss fight", () => {
         cleared: ["first-wings", "toolbox", "rain", "workshop"],
         pollen: 0,
         upgrades: NO_UPGRADES,
+        spots: 7,
       }}
       level={levelOf("mini-boss")}
       sevenColor="red"

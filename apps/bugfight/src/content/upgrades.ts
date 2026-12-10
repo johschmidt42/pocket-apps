@@ -39,6 +39,12 @@ export const UPGRADES: Record<UpgradeName, { prices: number[] }> = {
   magazine: { prices: [20, 45, 80] },
 };
 
+/**
+ * The price of one spot of Seven in a workshop (the user's decision of 2026-12-10: the spots stay from level to level,
+ * and the player buys them). Seven has at most `PLAYER.spots`.
+ */
+export const SPOT_PRICE = 15;
+
 /** The magazine holds this part more rounds for each step of the upgrade "magazine". */
 export const MAGAZINE_EXTRA = 0.25;
 

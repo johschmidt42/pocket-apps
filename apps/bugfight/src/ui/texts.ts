@@ -903,6 +903,12 @@ const ENGLISH = {
   upgradePrice: (pollen: number) => `${String(pollen)} pollen`,
   buyUpgrade: "Buy",
   upgradeBought: "Bought",
+  /** The spots of Seven in the workshop: his lives. They stay from level to level. */
+  spotOffer: "A spot",
+  spotOfferText:
+    "One more spot on your wing covers: one more life. Your spots stay from level to level.",
+  spotsFull: "All spots",
+  spotsOwned: (spots: number, most: number) => `Your spots: ${String(spots)} of ${String(most)}`,
   /** The bar at the top of a level of the campaign: the way to the goal, for a screen reader. */
   levelProgress: "Way to the goal",
   /** The hints of the steps of a lesson of the tutorial, and the key under each hint. */
@@ -1824,6 +1830,11 @@ const GERMAN: Texts = {
   upgradePrice: (pollen) => `${String(pollen)} Pollen`,
   buyUpgrade: "Kaufen",
   upgradeBought: "Gekauft",
+  spotOffer: "Ein Punkt",
+  spotOfferText:
+    "Ein Punkt mehr auf deinen Flügeldecken: ein Leben mehr. Deine Punkte bleiben von Level zu Level.",
+  spotsFull: "Alle Punkte",
+  spotsOwned: (spots, most) => `Deine Punkte: ${String(spots)} von ${String(most)}`,
   levelProgress: "Weg zum Ziel",
   pollenSummary: "Deine Pollen",
   lessonHints: {

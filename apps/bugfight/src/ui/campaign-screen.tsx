@@ -1,3 +1,4 @@
+import { PLAYER } from "../content/tuning.ts";
 import { ToggleGroup, ToggleGroupItem } from "@pocket-apps/ui/components/toggle-group";
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
@@ -213,7 +214,7 @@ export function CampaignScreen({
           </div>
         )}
         <p className="text-[1.6cqw] font-bold [text-shadow:0_2px_8px_rgb(0_0_0/0.8)]">
-          {texts.pollenOwned(progress.pollen)}
+          {texts.pollenOwned(progress.pollen)} · {texts.spotsOwned(progress.spots, PLAYER.spots)}
         </p>
         {level !== null && (
           <ActionButton main sound="uiStart" onClick={onStart}>
