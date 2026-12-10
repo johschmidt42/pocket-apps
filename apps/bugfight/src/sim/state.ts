@@ -921,6 +921,71 @@ export type BossParts = {
 };
 
 /**
+ * The seed cracker: the mini boss of chapter 1. See `SEED_CRACKER` in `content/enemies.ts` and `sim/seedcracker.ts`.
+ */
+export type SeedCracker = EnemyBase &
+  BossParts & {
+    kind: "seedcracker";
+    /**
+     * - "waiting": over the field, before its start.
+     * - "entering": it flies in from the top edge. Nothing hurts it.
+     * - "roaring": it cries out. Nothing hurts it.
+     * - "raging": its cry of rage at the start of phase 2 and 3. Nothing hurts it.
+     * - "hovering": on its line, it follows Seven and waits for its next attack.
+     * - "squeezing": it squeezes the seed in its jaws: a crack comes. Its head is down: the weak spot.
+     * - "cracked": the seed cracked: its shards fly (a second fan in phase 3).
+     * - "winding": it swings its head back: a toss comes.
+     * - "tossed": its big seeds fly.
+     * - "slamming": it rears up and slams its head against the roof: grains come.
+     * - "shaking": the grains fall (a second row in phase 3).
+     * - "crouching": it crouches and aims its leap: the mark shows where it lands.
+     * - "leaping": it jumps to the mark. Its body does not hurt Seven in the air.
+     * - "dazed": it landed with a ring of shards and is dazed: the weak spot.
+     * - "returning": it flies back up to its line.
+     */
+    state:
+      | "waiting"
+      | "entering"
+      | "roaring"
+      | "raging"
+      | "hovering"
+      | "squeezing"
+      | "cracked"
+      | "winding"
+      | "tossed"
+      | "slamming"
+      | "shaking"
+      | "crouching"
+      | "leaping"
+      | "dazed"
+      | "returning";
+    /** The ticks to its next attack, and the number of its attacks in this phase: its next attack follows it. */
+    attackTicks: number;
+    attacks: number;
+    /** The fans or the rows of this attack that came so far. */
+    fired: number;
+    /** Its leap: where it started, and where it lands (the mark). Its way back goes from the mark to its line. */
+    fromX: number;
+    fromY: number;
+    toX: number;
+    toY: number;
+    /** How high it is in its leap: 0 on its line and on the floor, 1 at the top of its leap. */
+    lift: number;
+  };
+
+/** A big seed that the seed cracker tossed. See `BIG_SEED` in `content/enemies.ts` and `sim/bigseeds.ts`. */
+export type BigSeed = EnemyBase & {
+  kind: "bigseed";
+  /** It flies from its toss until it leaves the field at the bottom. */
+  state: "flying";
+  /** Its speed in field units per second. */
+  speedX: number;
+  speedY: number;
+  /** Its turn in radians: it spins. */
+  spin: number;
+};
+
+/**
  * The queen of the ants: a boss. See `ANT_QUEEN` in `content/enemies.ts` and `sim/antqueen.ts`.
  */
 export type AntQueen = EnemyBase &
@@ -1303,7 +1368,9 @@ export type Enemy =
   | Clod
   | Drone
   | Princess
-  | Honeypot;
+  | Honeypot
+  | SeedCracker
+  | BigSeed;
 
 /**
  * The next attack of each kind of enemy that attacks in turns. Each one counts down `ticks` to the next attack. The file
@@ -1359,7 +1426,7 @@ export type Attacks = {
 export type Blast = { x: number; y: number };
 
 /** The looks of a drop that is not a shot of an enemy. */
-export type DropLook = "water" | "honey";
+export type DropLook = "water" | "honey" | "grain";
 
 /**
  * One drop that an enemy spat. It flies in a straight line: a drop of an ant falls straight down, a drop of a
@@ -1376,7 +1443,8 @@ export type Drop = {
   radius: number;
   /**
    * Optional. The look of a drop that is not a shot: "water" for a small raindrop of a shower (`sim/rain.ts`), "honey"
-   * for a drop of honey of a honeypot ant (`sim/honey.ts`). Without it, the view draws the pink shot of an enemy.
+   * for a drop of honey of a honeypot ant (`sim/honey.ts`), "grain" for a grain of the rain of the seed cracker
+   * (`sim/seedcracker.ts`). Without it, the view draws the pink shot of an enemy.
    */
   look?: DropLook;
 };

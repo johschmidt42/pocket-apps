@@ -561,6 +561,20 @@ for 0.4 seconds: the API needs at least 0.5.
 | `hitHoney-*`      | 0.5     | play  | all, A to C | A small seed hits a tight round ball full of honey: a short soft sticky thwack, a muffled wet thump                          |
 | `honeyDrop-*`     | 0.5     | play  | all, A to C | A thick drop of honey drips down: a soft slow gooey plop, sticky and cute                                                    |
 
+## Prompts of the seed cracker (2026-12-10)
+
+The mini boss of chapter 1 (see DESIGN.md): its attacks and the bounce of its big seeds. All takes are candidates in the
+sound lab; candidate A plays.
+
+| Files          | Seconds | Style | Game        | Prompt                                                                                                                  |
+| -------------- | ------- | ----- | ----------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `seedCrack-*`  | 0.7     | play  | all, A to C | Huge ant jaws crack a hard seed: a loud dry woody crunch and snap, with small shards that scatter                       |
+| `seedToss-*`   | 0.6     | play  | all, A to C | A big ant flings a heavy seed with its head: a quick strong swoosh throw with a short grunt                             |
+| `seedSlam-*`   | 1.2     | play  | all, A to C | A big ant slams its hard head against an earthen ceiling: a heavy dull thud, then grains of seed rattle and patter down |
+| `bossLeap-*`   | 0.8     | play  | all, A to C | A heavy armored ant jumps high into the air: a strong springy push off the ground and a rising whoosh                   |
+| `leapLand-*`   | 1.0     | boss  | all, A to C | A heavy armored ant lands hard on an earthen floor: a deep heavy thump with a short crunch and dust                     |
+| `seedBounce-*` | 0.5     | play  | all, A to C | A big hard seed bounces off an earthen wall: a short hollow woody tock                                                  |
+
 ## Prompts of the cave-in (2026-12-07)
 
 The hazard level "Cave-in" of chapter 1 (see "The cave-in" in `CAMPAIGN.md`), and the snap of the trap-jaw ant. All

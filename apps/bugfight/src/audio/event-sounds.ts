@@ -78,6 +78,12 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   // A perfect swarm of the nuptial flight: a golden pop, as the confetti of the jar of pollen.
   "swarm-perfect": "confettiPop",
   "honey-laid": "honeyDrop",
+  "seed-crack": "seedCrack",
+  "seed-toss": "seedToss",
+  "seed-slam": "seedSlam",
+  "boss-leap": "bossLeap",
+  "leap-land": "leapLand",
+  "seed-bounce": "seedBounce",
 };
 
 /** The sound of each drop when Seven catches it. */
@@ -178,6 +184,8 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   drone: "deathDrone",
   princess: "deathPrincess",
   honeypot: "deathHoneypot",
+  // A big seed cracks as the grain in the jaws of the seed cracker.
+  bigseed: "seedCrack",
 };
 
 /** The whoosh of each trick of Seven before he lands at a workshop. */

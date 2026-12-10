@@ -10,6 +10,8 @@ import { trapjaw } from "./trapjaw.ts";
 import { clod } from "./clod.ts";
 import { drone } from "./drone.ts";
 import { honeypot } from "./honeypot.ts";
+import { seedCracker } from "./seedcracker.ts";
+import { bigSeed } from "./bigseed.ts";
 import { princess } from "./princess.ts";
 import { anopheles } from "./anopheles.ts";
 import { argiope } from "./argiope.ts";
@@ -91,6 +93,8 @@ export const FIGURES: Figure[] = [
   eggsac,
   spiderling,
   bigCaterpillar,
+  seedCracker,
+  bigSeed,
   antQueen,
   bearer,
   soldier,

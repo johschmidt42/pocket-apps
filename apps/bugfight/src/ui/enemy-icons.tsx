@@ -1112,8 +1112,54 @@ const antQueen = (
   </>
 );
 
+/**
+ * The seed cracker: a huge red-brown head with angry eyes and fine ridges, long feelers, two huge dark jaws that hold a
+ * golden grain, and a small black body under it.
+ */
+const seedCracker = (
+  <>
+    <ellipse cx="20" cy="33" rx="7" ry="5" fill="#241615" stroke={OUTLINE} strokeWidth="1.4" />
+    {both(limb("M12 9 L7 3 L3.5 5", "#3a1c12", 1.3))}
+    <ellipse
+      cx="20"
+      cy="16"
+      rx="13.5"
+      ry="11.5"
+      fill="#a3401f"
+      stroke={OUTLINE}
+      strokeWidth="1.8"
+    />
+    <path d="M20 6 L20 11" stroke="#7a2a12" strokeWidth="1" strokeLinecap="round" />
+    {both(
+      <>
+        <path d="M17 6.5 L16 11" stroke="#7a2a12" strokeWidth="0.9" strokeLinecap="round" />
+        {eye(14.6, 15.5, 2.6)}
+        {brow("M11 11.5 L17.2 13.6")}
+        <path
+          d="M14 24 Q13.5 30 18.2 32.2"
+          fill="none"
+          stroke="#4a1a0e"
+          strokeWidth="3.2"
+          strokeLinecap="round"
+        />
+      </>,
+    )}
+    <ellipse
+      cx="20"
+      cy="29.5"
+      rx="3.2"
+      ry="4.4"
+      fill="#d9a955"
+      stroke={OUTLINE}
+      strokeWidth="1.1"
+    />
+    <path d="M20 26 L20 33" stroke="#8a5a24" strokeWidth="0.8" strokeLinecap="round" />
+  </>
+);
+
 /** The icon of each boss, in the grid of the bosses on the setup screen. */
 export const BOSS_ICONS: Record<BossChoice, ReactNode> = {
   bigcaterpillar: bigCaterpillar,
+  seedcracker: seedCracker,
   antqueen: antQueen,
 };

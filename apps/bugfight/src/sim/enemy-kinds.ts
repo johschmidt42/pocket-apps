@@ -172,6 +172,18 @@ import {
   swarmerDied,
 } from "./nuptial.ts";
 import { addHoneypots, firstHoneyAttack, honeyFlies, honeypotDied, moveHoneypot } from "./honey.ts";
+import {
+  addSeedCracker,
+  botIgnoresSeedCracker,
+  hurtSeedCracker,
+  isSeedCrackerHarmless,
+  isSeedCrackerUntouchable,
+  leapLine,
+  moveSeedCracker,
+  seedCrackerDamage,
+  seedCrackerDied,
+} from "./seedcracker.ts";
+import { addBigSeeds, bigSeedDied, moveBigSeed, seedsLeave } from "./bigseeds.ts";
 
 /**
  * The sim logic of each kind of enemy, in one record. Each kind has its own file with its start, its moves and its
@@ -698,6 +710,39 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     onDeath: bigCaterpillarDied,
     lootless: true,
     botIgnores: isCaterpillarUntouchable,
+    botWeapon: () => "own",
+  },
+  // The mini boss of chapter 1 (see `seedcracker.ts`). Nothing hurts it in its entrance and its cries. Its head down
+  // (when it squeezes a seed) and its daze after its leap are its weak spot. In the air of its leap, it is over Seven.
+  seedcracker: {
+    ...PLAIN,
+    add: addSeedCracker,
+    move: moveSeedCracker,
+    damage: (boss, _by, damage) => seedCrackerDamage(boss, damage),
+    gasProof: isSeedCrackerUntouchable,
+    silkProof: isSeedCrackerUntouchable,
+    harmless: isSeedCrackerHarmless,
+    // Its leap goes in a straight line to the mark: the bot gets out of it.
+    inLine: leapLine,
+    onHurt: (_state, boss, before, events) => {
+      hurtSeedCracker(boss, before, events);
+    },
+    onDeath: seedCrackerDied,
+    lootless: true,
+    botIgnores: botIgnoresSeedCracker,
+    botWeapon: () => "own",
+  },
+  // A big seed of the seed cracker (see `bigseeds.ts`): it bounces through the field. Its kind removes the seeds that
+  // left the field. It drops its own pollen.
+  bigseed: {
+    ...PLAIN,
+    add: addBigSeeds,
+    move: moveBigSeed,
+    startAttacks: (state) => {
+      seedsLeave(state);
+    },
+    onDeath: bigSeedDied,
+    lootless: true,
     botWeapon: () => "own",
   },
   // The boss of chapter 1 (see `antqueen.ts`). Nothing hurts her in her entrance. The open skin of her back part is

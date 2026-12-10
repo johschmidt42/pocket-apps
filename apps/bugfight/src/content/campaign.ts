@@ -32,6 +32,7 @@ export const LEVEL_IDS = [
   "nuptial-flight",
   "nest-workshop",
   "storerooms",
+  "seed-cracker",
   "fungus-garden",
   "crumbling-roof",
   "honey-chamber",
@@ -263,9 +264,9 @@ export const CAMPAIGN: CampaignPart[] = [
     // Chapter 1: the ant nest, with the queen of the ants at its end. Nearly all enemies are ants: each level brings
     // kinds of ants that the player has not met yet, and the levels get longer and harder. The plan of the user
     // (2026-12-07): five levels with waves, two hazard levels and two workshops, the second one just before the queen.
-    // Today: six levels with waves (in one of them, the roof crumbles), two hazard levels and two workshops. The user
-    // found the cave-in no fun: the nuptial flight took its place, and the honey chamber came (2026-12-10). See
-    // "Chapter 1" in CAMPAIGN.md.
+    // Today: six levels with waves (in one of them, the roof crumbles), two hazard levels, two workshops and a mini boss
+    // in the middle. The user found the cave-in no fun: the nuptial flight took its place, and the honey chamber came
+    // (2026-12-10). See "Chapter 1" in CAMPAIGN.md.
     id: "chapter1",
     scene: "antnest",
     levels: [
@@ -326,6 +327,9 @@ export const CAMPAIGN: CampaignPart[] = [
         amount: 0.9,
         onlyPrimary: false,
       },
+      // The mini boss of the chapter, in its middle (the user's wish, 2026-12-10: each chapter has a mini boss at about
+      // its middle): the seed cracker guards the storerooms.
+      { id: "seed-cracker", kind: "boss", boss: "seedcracker", form: "storerooms" },
       // The fungus garden of the leafcutter ants: the kamikaze ants alone, mixed waves, and the trap-jaw ants alone.
       {
         id: "fungus-garden",

@@ -429,6 +429,25 @@ test("the bot wins the honey chamber with the Kernspucker, and a player that doe
   expect(play(1, () => NO_INPUT, 100, "seeds", wave).state.over).toBe("lost");
 }, 60000);
 
+// The seed cracker, the mini boss of chapter 1: with the "Kernspucker" and the fire power 2 to 3 (a player at its place
+// in the chapter), the bot won 4 of 4 games in 54 to 62 seconds and kept 2 or 3 spots. With the fire power 1, it lost.
+// A player who does nothing died after about 26 seconds.
+test.each([1, 2])(
+  "the bot beats the seed cracker with the Kernspucker and the fire power 2 (game %i)",
+  (seed) => {
+    const { state, seconds } = play(seed, createBot(), 120, "seeds", BOSS_WAVES.seedcracker, 2);
+    expect(state.over).toBe("won");
+    expect(seconds).toBeGreaterThan(40);
+    expect(seconds).toBeLessThan(100);
+  },
+  60000,
+);
+
+test("a player that does nothing loses against the seed cracker", () => {
+  const { state } = play(1, () => NO_INPUT, 90, "seeds", BOSS_WAVES.seedcracker);
+  expect(state.over).toBe("lost");
+}, 30000);
+
 test("a player that does nothing loses against the trap-jaw ants: their rings find him", () => {
   const { state } = play(1, () => NO_INPUT, 300, "seeds", WAVES.trapjaws);
   expect(state.over).toBe("lost");

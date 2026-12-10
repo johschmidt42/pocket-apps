@@ -2148,6 +2148,8 @@ describe("the picture of the game", () => {
       scene.traverse((object) => {
         const geometry = (object as Mesh).geometry as BufferGeometry | undefined;
         if (object.parent?.name === "perch-shade") return;
+        // The mark of the leap of the seed cracker is hidden without its boss.
+        if (object.parent?.name === "leap-mark") return;
         if (geometry?.type === "RingGeometry" || geometry?.type === "CircleGeometry") {
           found.push(object);
         }

@@ -44,6 +44,7 @@ import { createBladesView } from "./blades-view.ts";
 import { createLeavesView } from "./leaves-view.ts";
 import { createFallsView } from "./falls-view.ts";
 import { createShellsView } from "./shells-view.ts";
+import { createLeapMarkView } from "./leap-mark-view.ts";
 import { createLanternsView } from "./lanterns-view.ts";
 import { createLessonView } from "./lesson-view.ts";
 import { createWebView } from "./web-view.ts";
@@ -176,6 +177,7 @@ const SCENE_ORDER = [
   "blades",
   "lesson",
   "shop",
+  "leapMark",
   "enemies",
   "leaves",
   "falls",
@@ -227,6 +229,7 @@ const UPDATE_ORDER = allLayers([
   "blades",
   "lesson",
   "shop",
+  "leapMark",
   "enemies",
   "leaves",
   "falls",
@@ -286,6 +289,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const leaves = createLeavesView();
   const falls = createFallsView();
   const shells = createShellsView();
+  const leapMark = createLeapMarkView();
   const drops = createDropsView();
   const seeds = createSeedsView();
   const loot = createLootView();
@@ -462,6 +466,15 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: lanterns.reset,
       dispose: lanterns.dispose,
+    },
+    // The mark of the leap of the seed cracker, on the floor under the enemies.
+    leapMark: {
+      object: leapMark.object,
+      update: (state) => {
+        leapMark.update(state);
+      },
+      reset: null,
+      dispose: leapMark.dispose,
     },
     shells: {
       object: shells.object,

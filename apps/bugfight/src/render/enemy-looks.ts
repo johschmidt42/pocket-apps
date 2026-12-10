@@ -30,11 +30,13 @@ import { antQueen } from "../models/antqueen.ts";
 import { soldier } from "../models/soldier.ts";
 import { drone } from "../models/drone.ts";
 import { honeypot } from "../models/honeypot.ts";
+import { seedCracker } from "../models/seedcracker.ts";
+import { bigSeed } from "../models/bigseed.ts";
 import { princess } from "../models/princess.ts";
 import { bearer } from "../models/bearer.ts";
 import { guard } from "../models/guard.ts";
 import { slotOf } from "../sim/bearers.ts";
-import { ANT_QUEEN, BOSS_RULES, EGGSAC } from "../content/enemies.ts";
+import { ANT_QUEEN, BOSS_RULES, EGGSAC, SEED_CRACKER } from "../content/enemies.ts";
 import type { BossParts } from "../sim/state.ts";
 import { ticksOf } from "../sim/enemy-helpers.ts";
 import type { Figure, FigureInput } from "../models/model.ts";
@@ -838,6 +840,82 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       fastest: 560,
       seconds: 0.9,
       colors: [new Color("#8fcf5a"), new Color("#6aa83d"), new Color("#4e8f3a")],
+    },
+  },
+  // The mini boss of chapter 1: it hovers, squeezes, tosses, slams and leaps. In its leap it gets larger: it is near
+  // the camera at the top of its jump.
+  seedcracker: {
+    figure: seedCracker,
+    motion: byState({
+      waiting: "idle",
+      entering: "idle",
+      roaring: "roar",
+      raging: "roar",
+      hovering: "idle",
+      squeezing: "squeeze",
+      cracked: "crack",
+      winding: "wind",
+      tossed: "toss",
+      slamming: "slam",
+      shaking: "shake",
+      crouching: "crouch",
+      leaping: "leap",
+      dazed: "dazed",
+      returning: "idle",
+    }),
+    // No hit hides a motion of the boss: it has no motion "hit". It flinches through its input (`hurt`).
+    attackMotions: [
+      "idle",
+      "roar",
+      "squeeze",
+      "crack",
+      "wind",
+      "toss",
+      "slam",
+      "shake",
+      "crouch",
+      "leap",
+      "dazed",
+    ],
+    input: (boss) => ({ angry: boss.phase > 1, ...bossInput(boss) }),
+    size: (boss) => 1 + SEED_CRACKER.leap.high * boss.lift,
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    // Golden grains, the red-brown of its head and dark bits of its body.
+    splinters: {
+      ...SPLINTERS,
+      count: 44,
+      size: 10,
+      fastest: 600,
+      seconds: 1,
+      colors: [
+        new Color("#d9a955"),
+        new Color("#ffd27a"),
+        new Color("#c4532a"),
+        new Color("#fff1c8"),
+        new Color("#a3401f"),
+      ],
+    },
+  },
+  // A big seed spins in its flight: the player sees it from above, turned by its spin.
+  bigseed: {
+    figure: bigSeed,
+    motion: byState({ flying: "fly" }),
+    attackMotions: [],
+    input: null,
+    seenFromAbove: (seed) => ({
+      front: { x: seed.x, y: seed.y, aimX: Math.cos(seed.spin), aimY: Math.sin(seed.spin) },
+      atOnce: true,
+    }),
+    carrier: null,
+    lantern: null,
+    // It cracks into golden pieces.
+    splinters: {
+      ...SPLINTERS,
+      count: 14,
+      size: 7,
+      colors: [new Color("#d9a955"), new Color("#b07c34"), new Color("#fff1c8")],
     },
   },
   antqueen: {

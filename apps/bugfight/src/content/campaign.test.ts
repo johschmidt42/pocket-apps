@@ -43,7 +43,7 @@ describe("the campaign", () => {
     });
   });
 
-  it("goes on with chapter 1 in the ant nest: six levels with waves of ants, two hazard levels, two workshops, then the queen of the ants", () => {
+  it("goes on with chapter 1 in the ant nest: six levels with waves of ants, two hazard levels, two workshops, a mini boss in the middle, then the queen of the ants", () => {
     const chapter = CAMPAIGN[1];
     expect(chapter?.scene).toBe("antnest");
     expect(chapter?.levels.map((level) => level.kind)).toEqual([
@@ -52,6 +52,7 @@ describe("the campaign", () => {
       "hazard",
       "workshop",
       "waves",
+      "boss",
       "waves",
       "waves",
       "hazard",

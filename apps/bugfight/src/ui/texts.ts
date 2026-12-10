@@ -74,10 +74,12 @@ const ENGLISH = {
   /** The name of each boss, and the line over it when it comes (its place in the campaign). */
   bossNames: {
     bigcaterpillar: "The Big Caterpillar",
+    seedcracker: "The Seed Cracker",
     antqueen: "The Ant Queen",
   } satisfies Record<BossChoice, string>,
   bossTitles: {
     bigcaterpillar: "Tutorial · Mini Boss",
+    seedcracker: "Chapter 1 · Mini Boss",
     antqueen: "Chapter 1 · The Ant Nest",
   } satisfies Record<BossChoice, string>,
   /** The cry of a boss, for a screen reader. */
@@ -251,6 +253,12 @@ const ENGLISH = {
     deathHoneypot: "Honeypot ant bursts",
     hitHoney: "Hit on a honeypot ant",
     honeyDrop: "Honeypot ant lays honey",
+    seedCrack: "Seed cracks",
+    seedToss: "Seed tossed",
+    seedSlam: "Head against the roof",
+    bossLeap: "Boss leaps",
+    leapLand: "Boss lands",
+    seedBounce: "Seed bounces",
     eggsacBurst: "Egg sac bursts",
     nestDeath: "Nest breaks",
     enemyRage: "Jaws",
@@ -457,6 +465,12 @@ const ENGLISH = {
     deathHoneypot: "A honeypot ant dies: it bursts.",
     hitHoney: "A stone hits the ball of honey of a honeypot ant.",
     honeyDrop: "A honeypot ant lays a drop of honey.",
+    seedCrack: "The seed cracker cracks a grain: its shards fly.",
+    seedToss: "The seed cracker tosses a big seed.",
+    seedSlam: "The seed cracker slams its head against the roof: grains rain down.",
+    bossLeap: "The seed cracker jumps at Seven.",
+    leapLand: "The seed cracker lands from its leap.",
+    seedBounce: "A big seed bounces off a side of the field.",
     eggsacBurst: "An egg sac bursts, and the spiderlings come out.",
     nestDeath: "The nest of the wasps breaks.",
     enemyRage: "A carpenter ant opens its jaws in rage.",
@@ -648,6 +662,8 @@ const ENGLISH = {
     spiderling: "Spiderling",
     bigcaterpillar: "Big Caterpillar",
     antqueen: "Ant Queen",
+    seedcracker: "Seed Cracker",
+    bigseed: "Big Seed",
     soldier: "Soldier Ant",
     bearer: "Carrier Ant",
   }),
@@ -727,6 +743,10 @@ const ENGLISH = {
       "Yellow and black as a wasp. A white zigzag band runs through the middle of its web: your stones bounce back off it. Burn the band, or tear a hole beside it to lure the spider out.",
     bigcaterpillar:
       "The mini boss of the tutorial. It eats its leaf on a twig. When it lifts its head to spit or to cry out, shoot its head: there it is weak. Its cries call small caterpillars.",
+    seedcracker:
+      "A major worker of the harvester ants: a huge head with jaws that crack seeds. It guards the storerooms. It follows you, cracks grains into shards, tosses big seeds that bounce, slams the roof for a rain of grains, and leaps at you. Hit its head while it squeezes a grain, or while it is dazed after a leap.",
+    bigseed:
+      "A big seed of the seed cracker. It bounces off the sides of the field. Three stones crack it, and it drops pollen.",
     antqueen:
       "The boss of the ant nest. Four carrier ants carry her in the cap of an acorn from place to place. She sprays a fan of acid, bursts out rings of acid, rams through the field and commands her soldiers. When her huge back part bends or swells, its pale skin is open: shoot it there. Her carriers wear armor, and a new one comes for a dead one. Shoot all four fast, and she falls.",
     soldier:
@@ -845,6 +865,7 @@ const ENGLISH = {
     "nuptial-flight": "The Nuptial Flight",
     "nest-workshop": "Workshop",
     storerooms: "The Storerooms",
+    "seed-cracker": "The Seed Cracker",
     "fungus-garden": "The Fungus Garden",
     "crumbling-roof": "The Crumbling Roof",
     "honey-chamber": "The Honey Chamber",
@@ -1016,8 +1037,16 @@ const GERMAN: Texts = {
   fightKind: "Kampf",
   fightNames: { waves: "Wellen", boss: "Bosse" },
   bossOfFight: "Boss des Kampfes",
-  bossNames: { bigcaterpillar: "Die große Raupe", antqueen: "Die Ameisenkönigin" },
-  bossTitles: { bigcaterpillar: "Tutorial · Mini-Boss", antqueen: "Kapitel 1 · Das Ameisennest" },
+  bossNames: {
+    bigcaterpillar: "Die große Raupe",
+    seedcracker: "Der Körnerknacker",
+    antqueen: "Die Ameisenkönigin",
+  },
+  bossTitles: {
+    bigcaterpillar: "Tutorial · Mini-Boss",
+    seedcracker: "Kapitel 1 · Mini-Boss",
+    antqueen: "Kapitel 1 · Das Ameisennest",
+  },
   bossCries: (name: string) => `${name} schreit`,
   settingNames: { amount: "Menge", toughness: "Zähigkeit", pollen: "Pollen", drops: "Drops" },
   stepNames: {
@@ -1167,6 +1196,12 @@ const GERMAN: Texts = {
     deathHoneypot: "Honigtopfameise platzt",
     hitHoney: "Treffer auf eine Honigtopfameise",
     honeyDrop: "Honigtopfameise legt Honig",
+    seedCrack: "Korn knackt",
+    seedToss: "Samen geworfen",
+    seedSlam: "Kopf an die Decke",
+    bossLeap: "Boss springt",
+    leapLand: "Boss landet",
+    seedBounce: "Samen prallt ab",
     eggsacBurst: "Eikokon platzt",
     nestDeath: "Nest zerbricht",
     enemyRage: "Kiefer",
@@ -1373,6 +1408,12 @@ const GERMAN: Texts = {
     deathHoneypot: "Eine Honigtopfameise stirbt: Sie platzt.",
     hitHoney: "Ein Kern trifft die Honigkugel einer Honigtopfameise.",
     honeyDrop: "Eine Honigtopfameise legt einen Honigtropfen.",
+    seedCrack: "Der Körnerknacker knackt ein Korn: Seine Splitter fliegen.",
+    seedToss: "Der Körnerknacker wirft einen großen Samen.",
+    seedSlam: "Der Körnerknacker schlägt den Kopf an die Decke: Körner regnen herab.",
+    bossLeap: "Der Körnerknacker springt auf Seven.",
+    leapLand: "Der Körnerknacker landet nach seinem Sprung.",
+    seedBounce: "Ein großer Samen prallt an einer Seite des Feldes ab.",
     eggsacBurst: "Ein Eikokon platzt, und die kleinen Spinnen kommen heraus.",
     nestDeath: "Das Nest der Wespen zerbricht.",
     enemyRage: "Eine Rossameise öffnet wütend ihre Kiefer.",
@@ -1559,6 +1600,8 @@ const GERMAN: Texts = {
     spiderling: "Jungspinne",
     bigcaterpillar: "Große Raupe",
     antqueen: "Ameisenkönigin",
+    seedcracker: "Körnerknacker",
+    bigseed: "Großes Korn",
     soldier: "Soldatin",
     bearer: "Trägerameise",
   },
@@ -1639,6 +1682,10 @@ const GERMAN: Texts = {
       "Gelb und schwarz wie eine Wespe. Durch die Mitte ihres Netzes läuft ein weißes Zickzack-Band: Deine Kerne prallen davon zurück. Brenn das Band durch, oder reiß daneben ein Loch, um die Spinne herauszulocken.",
     bigcaterpillar:
       "Der Mini-Boss des Tutorials. Sie frisst ihr Blatt an einem Zweig. Hebt sie den Kopf zum Spucken oder Schreien, schieß auf den Kopf: Dort ist sie schwach. Ihre Schreie rufen kleine Raupen.",
+    seedcracker:
+      "Ein Major-Arbeiter der Ernteameisen: ein riesiger Kopf mit Kiefern, die Samen knacken. Er bewacht die Vorratskammern. Er folgt dir, knackt Körner zu Splittern, wirft große Samen, die abprallen, schlägt gegen die Decke für einen Körnerregen und springt auf dich. Triff seinen Kopf, während er ein Korn presst oder nach einem Sprung benommen ist.",
+    bigseed:
+      "Ein großer Samen des Körnerknackers. Er prallt an den Seiten des Feldes ab. Drei Kerne knacken ihn, und er lässt Pollen fallen.",
     antqueen:
       "Der Boss des Ameisennests. Vier Trägerameisen tragen sie in einem Eichelhütchen von Platz zu Platz. Sie sprüht Säurefächer, schleudert Säureringe, rammt quer durch das Feld und befiehlt ihren Soldatinnen. Biegt sich ihr riesiger Hinterleib oder schwillt er an, liegt seine helle Haut offen: Dort schieß hin. Ihre Träger tragen Panzer, und für einen toten kommt ein neuer. Schieß alle vier schnell ab, dann stürzt sie.",
     soldier:
@@ -1748,6 +1795,7 @@ const GERMAN: Texts = {
     "nuptial-flight": "Der Hochzeitsflug",
     "nest-workshop": "Werkstatt",
     storerooms: "Die Vorratskammern",
+    "seed-cracker": "Der Körnerknacker",
     "fungus-garden": "Der Pilzgarten",
     "crumbling-roof": "Die bröckelnde Decke",
     "honey-chamber": "Die Honigkammer",

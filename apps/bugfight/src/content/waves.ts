@@ -1,4 +1,10 @@
-import { ANT_QUEEN, BIG_CATERPILLAR, type BlockEntry, type BossInfo } from "./enemies.ts";
+import {
+  ANT_QUEEN,
+  BIG_CATERPILLAR,
+  SEED_CRACKER,
+  type BlockEntry,
+  type BossInfo,
+} from "./enemies.ts";
 import type {
   ArmyGroup,
   TrapjawGroup,
@@ -17,6 +23,8 @@ import type {
   CaveinGroup,
   NuptialGroup,
   HoneyGroup,
+  SeedCrackerGroup,
+  BigSeedGroup,
   EarwigGroup,
   EnemyKindName,
   FireflyGroup,
@@ -82,6 +90,9 @@ export type Wave = {
   antQueen?: AntQueenGroup;
   soldiers?: SoldierGroup;
   bearers?: BearerGroup;
+  /** The seed cracker: a boss (see `BOSS_CHOICES`), and the big seeds that it tosses. */
+  seedCracker?: SeedCrackerGroup;
+  bigSeeds?: BigSeedGroup;
   /** The aphids: only in a lesson of the tutorial (see `content/campaign.ts`). */
   aphids?: AphidGroup;
   /** A shower of rain: only in the hazard level of the tutorial (see `content/campaign.ts`). */
@@ -136,6 +147,8 @@ export const GROUP_OF = {
   drone: "nuptial",
   princess: "nuptial",
   honeypot: "honey",
+  seedcracker: "seedCracker",
+  bigseed: "bigSeeds",
 } as const satisfies Record<EnemyKindName, keyof Wave>;
 
 /** The type of the group of a kind of enemy. */
@@ -400,13 +413,14 @@ export const WAVES: Record<EnemyChoice, Wave> = {
  * The bosses that the player can fight on the setup screen, in the tab "Bosses". A boss fight is one wave with the boss
  * alone. The campaign has the same bosses at the end of its chapters (CAMPAIGN.md).
  */
-export const BOSS_CHOICES = ["bigcaterpillar", "antqueen"] as const;
+export const BOSS_CHOICES = ["bigcaterpillar", "seedcracker", "antqueen"] as const;
 
 export type BossChoice = (typeof BOSS_CHOICES)[number];
 
 /** The kinds of enemies of each boss: the setup shows them at its sides. */
 export const BOSS_KINDS: Record<BossChoice, EnemyKindName[]> = {
   bigcaterpillar: ["bigcaterpillar"],
+  seedcracker: ["seedcracker"],
   antqueen: ["antqueen"],
 };
 
@@ -418,6 +432,8 @@ export const BOSS_WAVES: Record<BossChoice, Wave> = {
     caterpillars: { count: 0 },
     peacocks: { count: 0 },
   },
+  // The big seeds come only when it tosses them.
+  seedcracker: { seedCracker: { top: 210 }, bigSeeds: { count: 0 } },
   // Her soldiers come only when she commands them.
   antqueen: { antQueen: { top: 180 }, soldiers: { count: 0 }, bearers: { count: 4 } },
 };
@@ -425,5 +441,6 @@ export const BOSS_WAVES: Record<BossChoice, Wave> = {
 /** What the shared parts of a boss know of each boss (see `BossInfo`). */
 export const BOSS_INFO: Record<BossChoice, BossInfo> = {
   bigcaterpillar: BIG_CATERPILLAR,
+  seedcracker: SEED_CRACKER,
   antqueen: ANT_QUEEN,
 };

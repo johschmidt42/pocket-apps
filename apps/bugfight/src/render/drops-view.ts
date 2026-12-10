@@ -38,6 +38,10 @@ const HONEY_BODY = "#f0a524";
 const HONEY_RIM = "#8a4a0c";
 const HONEY_SHINE = "#fff4c2";
 
+/** The colors of a grain of the rain of the seed cracker: golden, with a dark crease. It glows pink: it hurts. */
+const GRAIN = "#d9a955";
+const GRAIN_CREASE = "#7a4c1c";
+
 /** A drop of honey looks a little larger than its hit area, as a raindrop. */
 const HONEY_LOOK_SIZE = 1.2;
 
@@ -51,7 +55,7 @@ const RAIN_LOOK_SIZE = 1.25;
  * One picture of a drop: the glowing ball of a shot, the teardrop of a raindrop and the teardrop of honey. A drop shows
  * one of them.
  */
-type DropPicture = { group: Group; shot: Group; rain: Group; honey: Group };
+type DropPicture = { group: Group; shot: Group; rain: Group; honey: Group; grain: Group };
 
 export function createDropsView(): DropsView {
   const object = new Group();
@@ -86,6 +90,8 @@ export function createDropsView(): DropsView {
   const honeyBody = new MeshBasicMaterial({ color: HONEY_BODY });
   const honeyRim = new MeshBasicMaterial({ color: HONEY_RIM });
   const honeyShine = new MeshBasicMaterial({ color: new Color(HONEY_SHINE).multiplyScalar(GLOW) });
+  const grainBody = new MeshBasicMaterial({ color: GRAIN });
+  const grainCrease = new MeshBasicMaterial({ color: GRAIN_CREASE });
   /** One picture per drop. The list grows when the sim has more drops. */
   const pictures: DropPicture[] = [];
 
@@ -159,14 +165,36 @@ export function createDropsView(): DropsView {
     return honey;
   };
 
+  /** A grain: a golden oval with a dark crease along it, in the pink glow of the shots of the enemies. */
+  const createGrain = (): Group => {
+    const grain = new Group();
+    const halo = new Mesh(square, glow);
+    halo.scale.setScalar(2.4);
+    halo.position.z = -2;
+    const outline = new Mesh(ball, honeyRim);
+    outline.scale.set(0.82, 1.3, 1);
+    outline.position.z = -1;
+    const body = new Mesh(ball, grainBody);
+    body.scale.set(0.72, 1.18, 0.7);
+    const crease = new Mesh(ball, grainCrease);
+    crease.scale.set(0.12, 0.95, 0.1);
+    crease.position.z = 1;
+    const gleam = new Mesh(ball, honeyShine);
+    gleam.scale.set(0.16, 0.32, 0.1);
+    gleam.position.set(-0.32, 0.3, 1.2);
+    grain.add(halo, outline, body, crease, gleam);
+    return grain;
+  };
+
   const create = (): DropPicture => {
     const group = new Group();
     const shot = createShot();
     const rain = createRain();
     const honey = createHoney();
-    group.add(shot, rain, honey);
+    const grain = createGrain();
+    group.add(shot, rain, honey, grain);
     object.add(group);
-    return { group, shot, rain, honey };
+    return { group, shot, rain, honey, grain };
   };
 
   return {
@@ -185,6 +213,7 @@ export function createDropsView(): DropsView {
         picture.shot.visible = drop.look === undefined;
         picture.rain.visible = drop.look === "water";
         picture.honey.visible = drop.look === "honey";
+        picture.grain.visible = drop.look === "grain";
       });
     },
     dispose() {
@@ -203,6 +232,8 @@ export function createDropsView(): DropsView {
         honeyBody,
         honeyRim,
         honeyShine,
+        grainBody,
+        grainCrease,
       ])
         material.dispose();
     },

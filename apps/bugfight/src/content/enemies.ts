@@ -46,6 +46,8 @@ export const ENEMY_KINDS = [
   "drone",
   "princess",
   "honeypot",
+  "seedcracker",
+  "bigseed",
 ] as const;
 
 /** The name of a kind of enemy. */
@@ -2172,6 +2174,166 @@ export const SOLDIER = {
   placeY: 120,
 };
 
+/** The boss fight with the seed cracker: the height of the line on which it hovers. */
+export type SeedCrackerGroup = {
+  /** The height of its line, in field units from the middle of the field (y up). */
+  top: number;
+};
+
+/** The attacks of the seed cracker (`SEED_CRACKER`). */
+export type SeedCrackerAttack = "crack" | "toss" | "rain" | "leap";
+
+/** One phase of the seed cracker. */
+export type SeedCrackerPhase = {
+  /** The phase starts when its hit points fall to this part of the full hit points (1 for the first phase). */
+  from: number;
+  /** Its attacks, in this order, again and again. */
+  attacks: readonly SeedCrackerAttack[];
+  /** Between two attacks it hovers this long, and it follows Seven at `follow` units per second. */
+  waitSeconds: number;
+  follow: number;
+  /** Its crack: a fan of this many shards, or two fans one after the other (`fans`). */
+  shards: number;
+  fans: 1 | 2;
+  /** Its toss: this many big seeds at once. */
+  seeds: number;
+  /** Its rain of grains: this many rows, one after the other, and the speed of their fall. */
+  rows: number;
+  rainSpeed: number;
+};
+
+/**
+ * The seed cracker ("Körnerknacker"): the mini boss of chapter 1, in the middle of the ant nest (the user's wish,
+ * 2026-12-10: each chapter has a mini boss at about its middle; the user let Claude choose the ant). A major worker of
+ * the harvester ants: a huge head with huge jaws, made to crack seeds. It guards the storerooms of the nest. It hovers
+ * on a line over the field and follows Seven slowly. It holds a seed in its jaws. Its attacks:
+ * - "crack": it squeezes the seed in its jaws (its head is down: the weak spot), then the seed cracks into a fan of
+ *   shards at Seven.
+ * - "toss": it swings its head back and tosses a big seed at Seven. The seed bounces off the sides of the field. Seven
+ *   can shoot it apart: it drops pollen.
+ * - "rain": it slams its head against the roof of the storeroom. A row of grains falls from the top edge, with one gap.
+ * - "leap" (from phase 2 on): it crouches, and a mark shows where it lands: under Seven. It jumps, lands with a ring
+ *   of shards, and is dazed for a moment (the weak spot again). Then it flies back up to its line.
+ * In the air of its leap, nothing hurts Seven: it is over him. All lengths are in field units, all times in seconds.
+ */
+export const SEED_CRACKER = {
+  /** Its body is about 190 units wide: the circle covers its head and its middle. */
+  radius: 85,
+  hitPoints: 1600,
+  /** It flies in from the top in this time. Then it cries out for `roarSeconds`. */
+  entrySeconds: 2.4,
+  roarSeconds: 1.8,
+  rageSeconds: 1.8,
+  /** Its jaws, with the grain, are this far over its middle. The cry and the shards come out of them. */
+  mouthY: 0,
+  /** It stays this far from the side edges. */
+  edge: 240,
+  /** The part of the damage that it takes on its weak spot, and else (its head is armor). */
+  openDamage: 1.5,
+  closedDamage: 0.6,
+  phases: {
+    1: {
+      from: 1,
+      attacks: ["crack", "toss", "crack", "rain"],
+      waitSeconds: 1.1,
+      follow: 150,
+      shards: 7,
+      fans: 1,
+      seeds: 1,
+      rows: 1,
+      rainSpeed: 210,
+    },
+    2: {
+      from: 2 / 3,
+      attacks: ["leap", "crack", "toss", "rain", "crack"],
+      waitSeconds: 0.8,
+      follow: 200,
+      shards: 9,
+      fans: 1,
+      seeds: 2,
+      rows: 1,
+      rainSpeed: 240,
+    },
+    3: {
+      from: 1 / 3,
+      attacks: ["leap", "crack", "leap", "toss", "rain"],
+      waitSeconds: 0.55,
+      follow: 250,
+      shards: 9,
+      fans: 2,
+      seeds: 2,
+      rows: 2,
+      rainSpeed: 270,
+    },
+  } satisfies Record<1 | 2 | 3, SeedCrackerPhase>,
+  /** Its crack: it squeezes for `squeezeSeconds`, then the shards fly across `arc` (radians). Two fans are `gap` apart. */
+  crack: {
+    squeezeSeconds: 0.9,
+    shardSpeed: 300,
+    shardRadius: 10,
+    arc: 1.4,
+    fanGapSeconds: 0.35,
+    afterSeconds: 0.45,
+  },
+  /** Its toss: it swings its head back for `windSeconds`, then the seeds fly. Two seeds fly `spread` apart. */
+  toss: { windSeconds: 0.6, spread: 0.45, afterSeconds: 0.5 },
+  /**
+   * Its rain: it slams its head against the roof for `slamSeconds`. Then a row of grains falls from the top edge: one
+   * grain each `spacing` across the field, but none in a gap of `gap` units near Seven. A second row comes `rowGap`
+   * later, with its own gap.
+   */
+  rain: {
+    slamSeconds: 0.8,
+    spacing: 92,
+    gap: 200,
+    gapReach: 330,
+    grainRadius: 14,
+    rowGapSeconds: 1.3,
+    afterSeconds: 0.6,
+  },
+  /**
+   * Its leap: it crouches for `aimSeconds` while the mark of its landing shows under Seven, then it jumps there in
+   * `flightSeconds` (at the top of the jump it looks `high` larger: it is near the camera). It lands with a ring of
+   * `ringShards` shards, is dazed for `dazedSeconds`, and flies back to its line in `backSeconds`. It lands no lower
+   * than `lowest`.
+   */
+  leap: {
+    aimSeconds: 0.9,
+    flightSeconds: 0.85,
+    high: 0.55,
+    markRadius: 95,
+    ringShards: 12,
+    ringSpeed: 230,
+    dazedSeconds: 1.2,
+    backSeconds: 1,
+    lowest: -300,
+  },
+  /** At its death, this many clumps of pollen. */
+  lootClumps: 14,
+};
+
+/** The big seeds of the seed cracker. They come only when it tosses them: their group has none at the start. */
+export type BigSeedGroup = {
+  count: number;
+};
+
+/**
+ * A big seed that the seed cracker tosses: it flies in a straight line at `speed`, always down, bounces off the sides
+ * of the field, and leaves the field at the bottom. It spins. Its body hurts Seven. Three stones crack it: it drops
+ * pollen. All lengths are in field units, all times in seconds.
+ */
+export const BIG_SEED = {
+  radius: 24,
+  /** Three cherry stones at level 1. */
+  hitPoints: 24,
+  speed: 330,
+  /** It flies at least this far down (radians under the line across the field). */
+  down: 0.45,
+  /** It spins this many turns in a second. */
+  spin: 1.3,
+  pollen: 2,
+};
+
 const BODIES: Record<EnemyKindName, EnemyBody> = {
   ant: ANT,
   carpenter: CARPENTER,
@@ -2207,6 +2369,8 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   antqueen: ANT_QUEEN,
   soldier: SOLDIER,
   bearer: BEARER,
+  seedcracker: SEED_CRACKER,
+  bigseed: BIG_SEED,
   aphid: APHID,
   raindrop: RAINDROP,
   clod: CLOD,

@@ -55,6 +55,18 @@ export type SimEvent =
   | { type: "frass-drop"; x: number; y: number }
   /** The leaf of the big caterpillar comes to its place: its weight bends the twig, the bough creaks. */
   | { type: "boss-land"; x: number; y: number }
+  /** The seed cracker cracks the seed in its jaws: its shards fly. */
+  | { type: "seed-crack"; x: number; y: number }
+  /** The seed cracker tosses big seeds. */
+  | { type: "seed-toss"; x: number; y: number }
+  /** The seed cracker slams its head against the roof: a row of grains comes. */
+  | { type: "seed-slam"; x: number; y: number }
+  /** The seed cracker jumps from its line to the mark under Seven. */
+  | { type: "boss-leap"; x: number; y: number }
+  /** The seed cracker lands from its leap: a ring of shards and dust. */
+  | { type: "leap-land"; x: number; y: number }
+  /** A big seed bounces off a side of the field. */
+  | { type: "seed-bounce"; x: number; y: number }
   /** A leafcutter ant cuts a piece of a leaf here. The piece falls. */
   | { type: "leaf-cut"; x: number; y: number }
   /** The queen of the ants starts to come up out of the tunnel of her hill: crumbs of earth fly. */

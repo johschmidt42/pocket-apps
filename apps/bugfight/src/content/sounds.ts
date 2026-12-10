@@ -92,6 +92,12 @@ export const SOUND_NAMES = [
   "deathHoneypot",
   "hitHoney",
   "honeyDrop",
+  "seedCrack",
+  "seedToss",
+  "seedSlam",
+  "bossLeap",
+  "leapLand",
+  "seedBounce",
   "caterpillarBurst",
   "eggsacBurst",
   "nestDeath",
@@ -809,6 +815,14 @@ export const SOUNDS = {
   deathHoneypot: takes("deathHoneypot", [0.68, 0.63, 0.75], 0.4), // -31
   hitHoney: takes("hitHoney", [0.65, 1.02, 0.61], 0.08), // -38
   honeyDrop: takes("honeyDrop", [0.54, 0.55, 0.23], 0.2), // -38
+  // The seed cracker, the mini boss of chapter 1 (2026-12-10): its crack, its toss, its slam, its leap and its landing,
+  // and the bounce of its big seeds. All takes are candidates.
+  seedCrack: takes("seedCrack", [0.47, 1.27, 0.72], 0.2), // -30
+  seedToss: takes("seedToss", [0.35, 0.56, 0.4], 0.3), // -33
+  seedSlam: takes("seedSlam", [0.73, 0.79, 0.68], 0.5), // -29
+  bossLeap: takes("bossLeap", [0.38, 0.48, 0.41], 0.4), // -32
+  leapLand: takes("leapLand", [0.9, 0.88, 1.1], 0.4), // -27
+  seedBounce: takes("seedBounce", [0.44, 0.39, 0.53], 0.1), // -37
   eggsacBurst: oneTake("eggsacBurst-1", 0.59, 0.9), // -34
   nestDeath: oneTake("nestDeath-2", 0.48, 1.3), // -30
   // The first click did not please the player: four new candidates of two prompts.

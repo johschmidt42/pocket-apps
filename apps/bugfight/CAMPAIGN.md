@@ -133,23 +133,24 @@ The parts that each kind of level needs. The lesson, the hazard level and the en
 
 ## Chapter 1 (built from version 50.0)
 
-The user started chapter 1 on 2026-12-07. After the first try, the user found it too short, with too few levels, and decided the structure: **9 levels and the boss fight**. 2 of the 9 are workshops, one of them just before the boss. The other 7 are 5 levels with waves and 2 hazard levels (levels to dodge things). This replaces the plan of 5 levels and 2 encounters above. Today the chapter has 10 levels and the boss fight: the cave-in was no fun for the user, and the nuptial flight took its place (2026-12-10). The second hazard level is the honey chamber (58.0, the user's wish after a level of Chicken Invaders 3). The order:
+The user started chapter 1 on 2026-12-07. After the first try, the user found it too short, with too few levels, and decided the structure: **9 levels and the boss fight**. 2 of the 9 are workshops, one of them just before the boss. The other 7 are 5 levels with waves and 2 hazard levels (levels to dodge things). This replaces the plan of 5 levels and 2 encounters above. Today the chapter has 11 levels and the boss fight: the cave-in was no fun for the user, and the nuptial flight took its place (2026-12-10). The second hazard level is the honey chamber (58.0, the user's wish after a level of Chicken Invaders 3). In its middle is a mini boss, the seed cracker (59.0). The order:
 
 1. "The Entrance" ("Der Eingang"), waves: flying ants; fire ants; flying ants with leafcutter ants; flying ants with fire ants. 0.8 times the normal number. (The first draft had guard ants here: the user found them wrong at the entrance.)
 2. "The Tunnels" ("Die Gänge"), waves: carpenter ants; leafcutter ants with wood ants; fire ants with wood ants; flying ants with carpenter ants. 0.85 times. (The guard ants were in this level and in the later ones: the user found them no fun, 2026-12-08. They stay in the free play.)
 3. The hazard level: "The Nuptial Flight" ("Der Hochzeitsflug"), swarms of winged ants in the form "tunnels" (built in 57.0, see "The nuptial flight" below). It took the place of the cave-in (built in 51.0, see "The cave-in" below).
 4. Workshop 1 ("Werkstatt"), in the form "tunnels" (built in 54.0, see "The workshops of the ant nest" below).
 5. "The Storerooms" ("Die Vorratskammern"), waves: four mixed waves of the kinds of ants. 0.9 times.
-6. "The Fungus Garden" ("Der Pilzgarten"), waves: four mixed waves. The normal number.
-7. "The Crumbling Roof" ("Die bröckelnde Decke"), waves and clods at the same time (built in 51.0, see "The crumbling roof" below): fire ants; flying ants with leafcutter ants; carpenter ants with wood ants; army ants with fire ants. 0.85 times, in the form "fungus".
-8. The second hazard level: "The Honey Chamber" ("Die Honigkammer"), honeypot ants that lay drops of honey, in the form "storerooms" (built in 58.0, see "The honey chamber" below).
-9. "The Brood Chambers" ("Die Brutkammern"), waves: five mixed waves, the longest level. The normal number.
-10. Workshop 2 ("Werkstatt"), just before the queen, in the form "brood" (built in 54.0).
-11. "The Queen" ("Die Königin"): the boss fight, in her own hall (the form "throne"), without side walls, with a hill and its tunnel at the top, a road to the bottom edge, and her court in a loose crowd on the floor, which drums from phase 2 on (see "Her hall, her court and the alarm" in DESIGN.md). She calls each kind of ant of the waves but the guard ant: the easy kinds in phase 1, the hard kinds in phase 3 (see "Her command" in DESIGN.md).
+6. The mini boss: "The Seed Cracker" ("Der Körnerknacker"), a major worker of the harvester ants, in the form "storerooms" (built in 59.0, see "The seed cracker, the mini boss of chapter 1" in DESIGN.md).
+7. "The Fungus Garden" ("Der Pilzgarten"), waves: four mixed waves. The normal number.
+8. "The Crumbling Roof" ("Die bröckelnde Decke"), waves and clods at the same time (built in 51.0, see "The crumbling roof" below): fire ants; flying ants with leafcutter ants; carpenter ants with wood ants; army ants with fire ants. 0.85 times, in the form "fungus".
+9. The second hazard level: "The Honey Chamber" ("Die Honigkammer"), honeypot ants that lay drops of honey, in the form "storerooms" (built in 58.0, see "The honey chamber" below).
+10. "The Brood Chambers" ("Die Brutkammern"), waves: five mixed waves, the longest level. The normal number.
+11. Workshop 2 ("Werkstatt"), just before the queen, in the form "brood" (built in 54.0).
+12. "The Queen" ("Die Königin"): the boss fight, in her own hall (the form "throne"), without side walls, with a hill and its tunnel at the top, a road to the bottom edge, and her court in a loose crowd on the floor, which drums from phase 2 on (see "Her hall, her court and the alarm" in DESIGN.md). She calls each kind of ant of the waves but the guard ant: the easy kinds in phase 1, the hard kinds in phase 3 (see "Her command" in DESIGN.md).
 
 Rules and numbers:
 
-- **A mini boss in each chapter** (the user's idea, 2026-12-10, not built yet): each chapter gets a mini boss at about its middle, as the tutorial has the big caterpillar. In chapter 1, its place is near the first workshop of the nest.
+- **A mini boss in each chapter** (the user's idea, 2026-12-10): each chapter gets a mini boss at about its middle, as the tutorial has the big caterpillar. In chapter 1 it is the seed cracker, after the storerooms (built in 59.0). The user let Claude choose the ant. Two other ideas stay for later chapters or a second mini boss: a giant leafcutter soldier (scissor cuts across the field, walls of leaves with a gap) and a bullet ant (it hunts Seven in short sprints).
 
 - **Long ways in** (the user's wish, 2026-12-07: waves get more varied when the ants first fly complex paths and take their places very late): most waves of chapter 1 fly in on a long way, "swoop", "spiral" or "zigzag" (see "The ways in" in DESIGN.md), named for each wave in `entries`. Some waves keep the usual way in from the corners.
 - **The leafcutter ants come only with other ants** (the user): alone, they only drop leaves that do no harm. A unit test checks it.

@@ -381,6 +381,21 @@ const CLOD_CHUNKS: Burst = {
 };
 const CLOD_DUST: Burst = { ...IMPACT_DUST, count: 26, fastest: 300, size: 14, seconds: 1 };
 
+/** The seed cracker cracks a grain (or Seven cracks a big seed): golden shells of the grain fly. */
+const GRAIN_SHELLS: Burst = {
+  look: "chip",
+  count: 16,
+  colors: [new Color("#d9a955"), new Color("#b07c34"), new Color("#fff1c8")],
+  slowest: 140,
+  fastest: 420,
+  size: 7,
+  seconds: 0.6,
+  fall: 0,
+};
+
+/** The seed cracker lands from its leap: a big cloud of the pale sand of the storerooms, and chips. */
+const LANDING_DUST: Burst = { ...IMPACT_DUST, count: 34, fastest: 340, size: 16, seconds: 1.1 };
+
 /** The roof cracks over the place where a big clod will land: sand trickles down there, pale and soft. */
 const ROOF_SAND: Burst = {
   look: "puff",
@@ -978,6 +993,27 @@ export function createEffects(seed: number): Effects {
           case "boss-land":
             trauma = Math.max(trauma, TRAUMA.bossLand);
             particles.burst(event.x, FIELD.height / 2 - 20, BOUGH_LEAVES);
+            break;
+          // The seed cracker: the shells of its grain fly, the roof shakes, its landing raises dust.
+          case "seed-crack":
+            particles.burst(event.x, event.y, GRAIN_SHELLS);
+            trauma = Math.max(trauma, TRAUMA.bang);
+            break;
+          case "seed-slam":
+            particles.burst(event.x, FIELD.height / 2 - 20, ROOF_SAND);
+            trauma = Math.max(trauma, TRAUMA.bossLand);
+            break;
+          case "leap-land":
+            particles.burst(event.x, event.y, LANDING_DUST);
+            particles.burst(event.x, event.y, IMPACT_CHIPS);
+            trauma = Math.max(trauma, TRAUMA.blast);
+            break;
+          case "seed-bounce":
+            particles.burst(event.x, event.y, IMPACT_DUST);
+            break;
+          // Its figure shows its toss and its jump.
+          case "seed-toss":
+          case "boss-leap":
             break;
           // Both cries of a boss look the same (the user's wish): its roar and its cry of rage.
           case "boss-roar":
