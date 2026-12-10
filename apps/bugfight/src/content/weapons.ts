@@ -164,6 +164,20 @@ export const SEED_SHOOTER = {
    * of its radius.
    */
   split: { count: 2, angle: 0.55, speed: 0.85, damage: 0.5, radius: 0.7 },
+  /**
+   * The barrels (`SeedBarrel`): a double barrel shoots twice the stones side by side, `gap` times as far apart, each
+   * with `damage` of the damage; a long barrel shoots its stones `speed` times as fast, with `damage` of the damage.
+   * Measured with the bot (2026-12-10): the double barrel clears blocks of ants, wasps and the soldiers of the queen
+   * faster, the long barrel tough single enemies, fire ants and the seed cracker. With 60 % for each stone of the
+   * double barrel, one stone no longer killed a plain ant; with 1.4 times the speed, the long barrel won everywhere.
+   */
+  barrels: { double: { damage: 0.7, gap: 2 }, long: { speed: 1.25, damage: 1.4 } },
+  /**
+   * The drums (`SeedDrum`): a big drum holds `rounds` times the stones; a fast drum fills again in `refill` of the
+   * time, and starts sooner. Measured with the bot (2026-12-10): both are about equal, 5 to 15 % faster than the plain
+   * drum; with 1.5 times the stones, the big drum was weaker than the fast one.
+   */
+  drums: { big: { rounds: 2 }, fast: { refill: 0.5 } },
 };
 
 /**
@@ -176,17 +190,77 @@ export const SEED_CORES = ["plain", "pierce", "split"] as const;
 export type SeedCore = (typeof SEED_CORES)[number];
 
 /**
+ * The barrel of the "Kernspucker" (a prototype of the upgrades, 2026-12-10): the plain "single" barrel, a "double"
+ * barrel (twice the stones side by side, each weaker: strong against swarms and wide blocks) or a "long" barrel (one
+ * faster, stronger stone: strong against bosses and fast divers). The player takes one of the two ways.
+ */
+export const SEED_BARRELS = ["single", "double", "long"] as const;
+export type SeedBarrel = (typeof SEED_BARRELS)[number];
+
+/**
+ * The drum of the "Kernspucker" (a prototype of the upgrades, 2026-12-10): the "plain" drum, a "big" drum (more stones:
+ * long bursts) or a "fast" drum (it fills again much faster: short bursts). The player takes one of the two ways.
+ */
+export const SEED_DRUMS = ["plain", "big", "fast"] as const;
+export type SeedDrum = (typeof SEED_DRUMS)[number];
+
+/** The magazine of the "Kernspucker" with its drum: more stones, or a faster fill. */
+export function withDrum(spec: MagazineSpec, drum: SeedDrum): MagazineSpec {
+  switch (drum) {
+    case "plain":
+      return spec;
+    case "big":
+      return { ...spec, rounds: Math.round(spec.rounds * SEED_SHOOTER.drums.big.rounds) };
+    case "fast":
+      return {
+        ...spec,
+        refillSeconds: spec.refillSeconds * SEED_SHOOTER.drums.fast.refill,
+        refillDelaySeconds: spec.refillDelaySeconds * SEED_SHOOTER.drums.fast.refill,
+      };
+  }
+}
+
+/**
  * The stones of one shot at a level of the fire power. Each level makes a stone stronger.
  * The levels 4, 7 and 10 add one stone that flies beside the others.
  * A stone also gets a little larger with each level: the player sees that it is stronger.
  */
-export function seedsOf(level: number): { count: number; damage: number; radius: number } {
+export function seedsOf(level: number): Seeds {
   const steps = levelOf(level) - 1;
   return {
     count: 1 + Math.floor(steps / 3),
     damage: SEED_SHOOTER.damage * (1 + 0.25 * steps),
     radius: SEED_SHOOTER.radius * (1 + 0.04 * steps),
   };
+}
+
+/** The stones of one shot: how many side by side, and the damage and the radius of each. */
+type Seeds = { count: number; damage: number; radius: number };
+
+/**
+ * The stones of one shot through a barrel: a double barrel shoots twice the stones side by side and farther apart, each
+ * weaker; a long barrel shoots faster and stronger stones.
+ */
+export function barrelOf(barrel: SeedBarrel, seeds: Seeds): Seeds & { speed: number; gap: number } {
+  const { speed, gap } = SEED_SHOOTER;
+  switch (barrel) {
+    case "single":
+      return { ...seeds, speed, gap };
+    case "double": {
+      const double = SEED_SHOOTER.barrels.double;
+      return {
+        ...seeds,
+        count: seeds.count * 2,
+        damage: seeds.damage * double.damage,
+        speed,
+        gap: gap * double.gap,
+      };
+    }
+    case "long": {
+      const long = SEED_SHOOTER.barrels.long;
+      return { ...seeds, damage: seeds.damage * long.damage, speed: speed * long.speed, gap };
+    }
+  }
 }
 
 /**

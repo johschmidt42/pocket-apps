@@ -54,14 +54,17 @@ import {
   DEFAULT_PRIMARY,
   DEFAULT_SPECIAL,
   isMagazineWeapon,
-  MAGAZINE_SPECS,
   PRIMARY_WEAPONS,
+  SEED_BARRELS,
   SEED_CORES,
+  SEED_DRUMS,
   SPECIAL_HIT_STOP_SECONDS,
   SPECIAL_WEAPONS,
   WEAPONS,
   type MagazineWeapon,
+  type SeedBarrel,
   type SeedCore,
+  type SeedDrum,
   type PrimaryWeapon,
   type SpecialWeapon,
   type WeaponName,
@@ -87,9 +90,9 @@ import {
 } from "../sim/lesson.ts";
 import { roundProgress, waveBanner, type WaveBanner } from "../sim/round.ts";
 import { refillCharges } from "../sim/specials.ts";
-import { applyUpgrades } from "../sim/upgrades.ts";
-import { canBuy, LEAST_SPOTS, magazineOf, priceOf, type UpgradeName } from "../content/upgrades.ts";
-import { createState, type Player } from "../sim/state.ts";
+import { applyUpgrades, magazineOfPlayer } from "../sim/upgrades.ts";
+import { canBuy, LEAST_SPOTS, priceOf, type UpgradeName } from "../content/upgrades.ts";
+import { createState, fullMagazine, type Player } from "../sim/state.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { step } from "../sim/step.ts";
 import { createControls, type PointerMode } from "./controls.ts";
@@ -133,10 +136,11 @@ export type HudGauge =
   | { kind: "magazine"; weapon: MagazineWeapon; rounds: number; full: number; locked: boolean };
 
 /** The gauge of the weapon that Seven carries. */
-function hudGaugeOf({ weapon, gauges, upgrades }: Player): HudGauge {
+function hudGaugeOf(player: Player): HudGauge {
+  const { weapon, gauges } = player;
   if (isMagazineWeapon(weapon)) {
     const { rounds, locked } = gauges[weapon];
-    const full = magazineOf(MAGAZINE_SPECS[weapon], upgrades).rounds;
+    const full = magazineOfPlayer(weapon, player).rounds;
     return { kind: "magazine", weapon, rounds, full, locked };
   }
   const gauge = gauges[weapon];
@@ -360,6 +364,10 @@ export type GameOptions = {
   special?: SpecialWeapon;
   /** The kind of the stones of the "Kernspucker" (a prototype of the upgrades): plain, piercing or splitting. */
   core?: SeedCore;
+  /** The barrel of the "Kernspucker" (a prototype of the upgrades): single, double or long. */
+  barrel?: SeedBarrel;
+  /** The drum of the "Kernspucker" (a prototype of the upgrades): plain, big or fast. */
+  drum?: SeedDrum;
   /** The pattern of the block in each game, in place of the pattern of the order (`BLOCK_PATTERNS`). */
   pattern?: Partial<BlockPattern>;
   /**
@@ -416,7 +424,7 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
  * `?enemies=mosquitoes`, `?boss=bigcaterpillar` (or another name in `BOSS_CHOICES`), `?scene=pond` (or another name in `SCENES`), `?special=silk` (or `rocket`),
  * `?formation=ring` (or another name in `BLOCK_FORMATIONS`), `?entry=loop` (or another name in `BLOCK_ENTRIES`),
  * `?flights=2`, `?campaign=mini-boss` (or another id in `LEVEL_IDS`), `?pollen=60`, `?flow=journey`, `?core=pierce` (or
- * `split`, another name in `SEED_CORES`).
+ * `split`, another name in `SEED_CORES`), `?barrel=double` (or `long`), `?drum=big` (or `fast`).
  */
 export function readOptions(search: string): GameOptions {
   const query = new URLSearchParams(search);
@@ -447,6 +455,10 @@ export function readOptions(search: string): GameOptions {
   if (special !== null && isOneOf(SPECIAL_WEAPONS, special)) options.special = special;
   const core = query.get("core");
   if (core !== null && isOneOf(SEED_CORES, core)) options.core = core;
+  const barrel = query.get("barrel");
+  if (barrel !== null && isOneOf(SEED_BARRELS, barrel)) options.barrel = barrel;
+  const drum = query.get("drum");
+  if (drum !== null && isOneOf(SEED_DRUMS, drum)) options.drum = drum;
   const pattern: Partial<BlockPattern> = {};
   const formation = query.get("formation");
   if (formation !== null && isOneOf(BLOCK_FORMATIONS, formation)) pattern.formation = formation;
@@ -567,6 +579,9 @@ export function createGame(
     created.player.weapon = startWeapon();
     created.player.special = weapons.special;
     created.player.core = options.core ?? "plain";
+    created.player.barrel = options.barrel ?? "single";
+    created.player.drum = options.drum ?? "plain";
+    created.player.gauges.seeds = fullMagazine(magazineOfPlayer("seeds", created.player));
     created.player.onlyPrimary = mode === "campaign" && level !== null && onlyPrimaryIn(level);
     if (lesson !== null) startLesson(created, lesson);
     // With only the primary weapon, the gas of the address option does not count either.

@@ -9,7 +9,9 @@ import {
   SPECIAL,
   type MagazineSpec,
   type PrimaryWeapon,
+  type SeedBarrel,
   type SeedCore,
+  type SeedDrum,
   type SpecialWeapon,
   type WeaponName,
 } from "../content/weapons.ts";
@@ -105,6 +107,10 @@ export type Player = {
   special: SpecialWeapon;
   /** The kind of the stones of the "Kernspucker" (`SEED_CORES`): plain, piercing or splitting. */
   core: SeedCore;
+  /** The barrel of the "Kernspucker" (`SEED_BARRELS`): single, double or long. */
+  barrel: SeedBarrel;
+  /** The drum of the "Kernspucker" (`SEED_DRUMS`): plain, big or fast. Its magazine: `magazineOfPlayer()`. */
+  drum: SeedDrum;
   /**
    * True if Seven has only his primary weapon: no gas and no special weapon. The first lesson of the tutorial teaches
    * the primary weapon alone.
@@ -1645,6 +1651,8 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       stink: 0,
       special: DEFAULT_SPECIAL,
       core: "plain",
+      barrel: "single",
+      drum: "plain",
       onlyPrimary: false,
       upgrades: { ...NO_UPGRADES },
       perched: false,

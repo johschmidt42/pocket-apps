@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { ANT } from "../content/enemies.ts";
-import { SEED_SHOOTER, seedsOf, type SeedCore } from "../content/weapons.ts";
+import { barrelOf, SEED_SHOOTER, seedsOf, type SeedCore } from "../content/weapons.ts";
 import { FIRST_ANTS } from "../content/waves.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
@@ -235,5 +235,43 @@ describe("the kinds of stones (a prototype of the upgrades)", () => {
     expect(state.seeds).toHaveLength(0);
     const first = state.enemies.find((enemy) => enemy.hitPoints < 1000);
     expect(1000 - (first?.hitPoints ?? 0)).toBe(SEED_SHOOTER.damage);
+  });
+});
+
+describe("the barrels (a prototype of the upgrades)", () => {
+  test("a double barrel shoots twice the stones side by side, each weaker", () => {
+    const state = withSeeds();
+    state.player.barrel = "double";
+    step(state, FIRE);
+    expect(state.seeds).toHaveLength(2);
+    expect(new Set(state.seeds.map((seed) => seed.x)).size).toBe(2);
+    for (const seed of state.seeds) {
+      expect(seed.damage).toBeCloseTo(SEED_SHOOTER.damage * SEED_SHOOTER.barrels.double.damage);
+      expect(seed.speedY).toBe(SEED_SHOOTER.speed);
+    }
+  });
+
+  test("a long barrel shoots one faster and stronger stone", () => {
+    const state = withSeeds();
+    state.player.barrel = "long";
+    step(state, FIRE);
+    const { long } = SEED_SHOOTER.barrels;
+    expect(state.seeds).toEqual([
+      expect.objectContaining({
+        speedY: SEED_SHOOTER.speed * long.speed,
+        damage: SEED_SHOOTER.damage * long.damage,
+        radius: SEED_SHOOTER.radius,
+      }),
+    ]);
+  });
+
+  test("a single barrel gives the stones of the level as they are", () => {
+    const seeds = seedsOf(4);
+    expect(barrelOf("single", seeds)).toEqual({
+      ...seeds,
+      speed: SEED_SHOOTER.speed,
+      gap: SEED_SHOOTER.gap,
+    });
+    expect(barrelOf("double", seeds).count).toBe(seeds.count * 2);
   });
 });

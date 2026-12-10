@@ -58,6 +58,7 @@ import { cellAt } from "../sim/webs.ts";
 import { LAYER } from "./stage.ts";
 import { PART_PLACES } from "./tree-painter.ts";
 import { webglViewFactory, type View } from "./view.ts";
+import { SEED_SHOOTER } from "../content/weapons.ts";
 
 // jsdom has no WebGL. These fakes replace only the parts that talk to the GPU:
 // the renderer and the chain of effects after the render. All other objects are real three.js.
@@ -2420,6 +2421,27 @@ describe("the picture of the game", () => {
     expect(barrels()).toEqual([1, 2]);
     expect(figure.getObjectByName("barrel-1")!.position.x).toBeLessThan(0);
     expect(figure.getObjectByName("barrel-2")!.position.x).toBeGreaterThan(0);
+    // A double barrel has twice the barrels, a long barrel longer ones.
+    state.player.barrel = "double";
+    show(view, state, 0.05);
+    expect(barrels()).toEqual([1, 2, 3, 4]);
+    state.player.barrel = "long";
+    show(view, state, 0.05);
+    expect(figure.getObjectByName("barrel-1")!.scale.y).toBeGreaterThan(1.5);
+    state.player.barrel = "single";
+    // A drum of twice the size is full with twice the stones: with half of them, it shows half of its stones.
+    state.player.drum = "big";
+    state.player.gauges.seeds.rounds = SEED_SHOOTER.magazine.rounds;
+    show(view, state, 0.05);
+    const stones = () =>
+      figure
+        .getObjectsByProperty("visible", true)
+        .filter((part) => part.name.startsWith("seed-") && part.scale.x > 0).length;
+    const half = stones();
+    state.player.gauges.seeds.rounds = SEED_SHOOTER.magazine.rounds * 2;
+    show(view, state, 0.05);
+    expect(stones()).toBeGreaterThan(half);
+    state.player.drum = "plain";
 
     // The spray head gets wider with the level.
     state.player.weapon = "spray";

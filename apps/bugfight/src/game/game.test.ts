@@ -99,6 +99,13 @@ describe("the options in the address", () => {
     expect(readOptions("?core=split")).toMatchObject({ core: "split" });
     expect(readOptions("?core=pierce")).toMatchObject({ core: "pierce" });
     expect(readOptions("?core=laser")).not.toHaveProperty("core");
+    expect(readOptions("?barrel=double&drum=fast")).toMatchObject({
+      barrel: "double",
+      drum: "fast",
+    });
+    expect(readOptions("?barrel=long&drum=big")).toMatchObject({ barrel: "long", drum: "big" });
+    expect(readOptions("?barrel=triple&drum=huge")).not.toHaveProperty("barrel");
+    expect(readOptions("?barrel=triple&drum=huge")).not.toHaveProperty("drum");
     expect(readOptions("?hide_ui=false")).not.toHaveProperty("hideUi");
     expect(readOptions("?formation=ring&entry=loop&flights=2")).toMatchObject({
       pattern: { formation: "ring", entry: "loop", flights: 2 },
@@ -136,6 +143,15 @@ describe("the game", () => {
     expect(state().tick).toBe(0);
     // The garden moves on behind the title.
     expect(view.update.mock.lastCall![1].seconds).toBeGreaterThan(0);
+  });
+
+  it("gives Seven the barrel and the drum of the address options: a big drum shows its full size", async () => {
+    const { game, state } = setup({ barrel: "long", drum: "big" });
+    game.openSetup();
+    game.start();
+    await untilTick(state, 1);
+    expect(state().player).toMatchObject({ barrel: "long", drum: "big" });
+    expect(game.info().hud.gauge).toMatchObject({ kind: "magazine", rounds: 48, full: 48 });
   });
 
   it("starts the sim with the start, and tells each new value of a display", async () => {

@@ -1,10 +1,10 @@
 import { DROP_KINDS, DROPS, type BoostKind, type DropKind } from "../content/drops.ts";
 import { PLAYER } from "../content/tuning.ts";
-import { MAGAZINE_SPECS, SPECIAL, type MagazineSpec } from "../content/weapons.ts";
-import { magazineOf } from "../content/upgrades.ts";
+import { SPECIAL, type MagazineSpec } from "../content/weapons.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import type { GameState, Player } from "./state.ts";
+import { magazineOfPlayer } from "./upgrades.ts";
 
 /**
  * The drops in the sim (`content/drops.ts`): which one comes, what it gives, and the shield and the rush while they
@@ -105,7 +105,7 @@ function refillPrimary(player: Player): void {
     return;
   }
   const magazine = gauges[primary];
-  magazine.rounds = magazineOf(MAGAZINE_SPECS[primary], player.upgrades).rounds;
+  magazine.rounds = magazineOfPlayer(primary, player).rounds;
   magazine.locked = false;
 }
 

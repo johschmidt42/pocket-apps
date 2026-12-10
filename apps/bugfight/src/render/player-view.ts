@@ -3,9 +3,10 @@ import { createSoftShade } from "./soft-shade.ts";
 import { DEFAULT_SEVEN_COLOR, type SevenColor } from "../content/seven-colors.ts";
 import { clamp } from "../models/pose.ts";
 import { SEVEN_FIGURES } from "../models/seven.ts";
-import type { WeaponName } from "../content/weapons.ts";
+import { isMagazineWeapon, type WeaponName } from "../content/weapons.ts";
 import type { SimEvent } from "../sim/events.ts";
 import type { Player } from "../sim/state.ts";
+import { magazineOfPlayer } from "../sim/upgrades.ts";
 import { createBoostView } from "./boost-view.ts";
 import { createFigureView } from "./figure-view.ts";
 import { LAYER } from "./stage.ts";
@@ -137,7 +138,10 @@ export function createPlayerView(): PlayerView {
         spots: player.spots,
         weapon: player.weapon,
         // A magazine shows its rounds: the drum its stones, the dandelion clock its seeds.
-        ...(carried.kind === "magazine" ? { ammo: carried.rounds } : {}),
+        ...(carried.kind === "magazine" && isMagazineWeapon(player.weapon)
+          ? { ammo: carried.rounds, ammoFull: magazineOfPlayer(player.weapon, player).rounds }
+          : {}),
+        barrel: player.barrel,
         level: player.level,
         // The gas in the tank on his back shows the pressure, and a red light blinks while the tank is locked.
         pressure: spray.pressure,

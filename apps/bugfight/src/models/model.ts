@@ -1,4 +1,4 @@
-import type { WeaponName } from "../content/weapons.ts";
+import type { SeedBarrel, WeaponName } from "../content/weapons.ts";
 import type { Pose, Vec3 } from "./pose.ts";
 
 /**
@@ -126,6 +126,10 @@ export type FigureInput = {
   weapon?: WeaponName;
   /** Only Seven: the stones in the drum of the "Kernspucker". Without it, the drum is full. */
   ammo?: number;
+  /** Only Seven: the rounds of a full magazine (upgrades and the drum add to it). Without it, the plain magazine. */
+  ammoFull?: number;
+  /** Only Seven: the barrel of the "Kernspucker". Without it, the single barrel. */
+  barrel?: SeedBarrel;
   /** Only Seven: the level of the fire power. It shows on his weapon. Without it, the level is 1. */
   level?: number;
   /** Only Seven: the pressure of his gas tank, from 0 (empty) to 1 (full). Without it, the tank is full. */

@@ -1,11 +1,11 @@
 import { roundsUsed, rushed } from "./drops.ts";
 import { MUZZLE_Y } from "../content/tuning.ts";
-import { seedsOf, SEED_SHOOTER, type SeedCore } from "../content/weapons.ts";
+import { barrelOf, seedsOf, SEED_SHOOTER, type SeedCore } from "../content/weapons.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
-import { magazineOf } from "../content/upgrades.ts";
 import { cycleMagazine } from "./magazine.ts";
 import type { GameState, Seed } from "./state.ts";
+import { magazineOfPlayer } from "./upgrades.ts";
 
 /**
  * The "Kernspucker" for one tick. A shot takes one stone from the drum. Without shots, the drum
@@ -15,11 +15,11 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
   const { player } = state;
   const weapon = SEED_SHOOTER;
   // In the rush of sugar, it fires faster and does not empty.
-  const spec = rushed(magazineOf(weapon.magazine, player.upgrades), player);
+  const spec = rushed(magazineOfPlayer("seeds", player), player);
   const result = cycleMagazine(player.gauges.seeds, spec, wanted, () => {
-    const { count, damage, radius } = seedsOf(player.level);
+    const { count, damage, radius, speed, gap } = barrelOf(player.barrel, seedsOf(player.level));
     for (let index = 0; index < count; index++) {
-      const x = player.x + (index - (count - 1) / 2) * weapon.gap;
+      const x = player.x + (index - (count - 1) / 2) * gap;
       const y = player.y + MUZZLE_Y;
       state.seeds.push({
         x,
@@ -27,7 +27,7 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
         prevX: x,
         prevY: y,
         speedX: 0,
-        speedY: weapon.speed,
+        speedY: speed,
         radius,
         damage,
         kind: KIND_OF_CORE[player.core],

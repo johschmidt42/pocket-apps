@@ -1,7 +1,7 @@
 import { TRICK_SECONDS } from "../content/campaign.ts";
 import { SHELL_COLORS, type SevenColor, type ShellColors } from "../content/seven-colors.ts";
 import { FEW_SPOTS } from "../content/tuning.ts";
-import { DANDELION, SEED_SHOOTER, seedsOf, type WeaponName } from "../content/weapons.ts";
+import { barrelOf, DANDELION, SEED_SHOOTER, seedsOf, type WeaponName } from "../content/weapons.ts";
 import { pair, type Figure, type FigureInput, type FigurePose, type Part } from "./model.ts";
 import {
   addPoses,
@@ -32,8 +32,13 @@ const ALARM = "#ff2a1a";
 export const GUNMETAL = "#4a4f5c";
 const STONE = "#c99a62";
 
-/** Seven has at most this number of barrels: one for each stone of a shot at the highest level. */
-const MOST_BARRELS = 4;
+/**
+ * Seven has at most this number of barrels: one for each stone of a shot at the highest level, twice as many with the
+ * double barrel.
+ */
+const MOST_BARRELS = 8;
+/** A long barrel is this much longer. */
+const LONG_BARREL = 1.6;
 
 /** The length of the gas in a full tank, from end to end. */
 const TANK_GAS_LENGTH = 19;
@@ -655,8 +660,8 @@ function gear(input: FigureInput): Pose {
   if (input.weapon === "dandelion") {
     // The ball shows the seeds that are left: full, it is round and white; with fewer seeds it is smaller, and its
     // tufts go away one by one. A bald clock shows only its green head.
-    const full = DANDELION.magazine.rounds;
-    const share = (input.ammo ?? full) / full;
+    const full = input.ammoFull ?? DANDELION.magazine.rounds;
+    const share = Math.min((input.ammo ?? full) / full, 1);
     const pose: Pose = {
       tank: { grow: 0 },
       nozzle: { grow: 0 },
@@ -694,8 +699,8 @@ function gear(input: FigureInput): Pose {
       "nozzle-tip": { grow: [1 + 0.12 * (level - 1), 1, 1] },
     };
   }
-  const full = SEED_SHOOTER.magazine.rounds;
-  const ammo = input.ammo ?? full;
+  const full = input.ammoFull ?? SEED_SHOOTER.magazine.rounds;
+  const ammo = Math.min(input.ammo ?? full, full);
   /** The number of stones that the figure shows. */
   const shown = Math.ceil((ammo / full) * STONES);
   // The drum turns a little with each shot.
@@ -706,13 +711,17 @@ function gear(input: FigureInput): Pose {
     nozzle: { grow: 0 },
     drum: { turn: [0, 0, (-(ammo / full) * STONES * 2 * Math.PI) / OUTER_STONES] },
   };
-  // One barrel for each stone of a shot, side by side as the stones fly.
-  const { count } = seedsOf(level);
+  // One barrel for each stone of a shot, side by side as the stones fly. A long barrel is longer.
+  const kind = input.barrel ?? "single";
+  const { count, gap } = barrelOf(kind, seedsOf(level));
   for (let barrel = 1; barrel <= MOST_BARRELS; barrel++) {
+    const move: Vec3 = [(barrel - 1 - (count - 1) / 2) * gap, 0, 0];
     pose[`barrel-${String(barrel)}`] =
-      barrel <= count
-        ? { move: [(barrel - 1 - (count - 1) / 2) * SEED_SHOOTER.gap, 0, 0] }
-        : { grow: 0 };
+      barrel > count
+        ? { grow: 0 }
+        : kind === "long"
+          ? { move, grow: [1, LONG_BARREL, 1] }
+          : { move };
   }
   for (let stone = 1; stone <= STONES; stone++) {
     // The stones with the low numbers are in the outer ring. They go first.

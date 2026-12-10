@@ -3,9 +3,9 @@ import { CLOCK } from "../content/tuning.ts";
 import { DANDELION, dandelionOf } from "../content/weapons.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
-import { magazineOf } from "../content/upgrades.ts";
 import { cycleMagazine } from "./magazine.ts";
 import { random } from "./random.ts";
+import { magazineOfPlayer } from "./upgrades.ts";
 import type { Enemy, Fluff, GameState } from "./state.ts";
 
 /** A seed that flies this far out of the field is gone. */
@@ -18,7 +18,7 @@ const OUT = 60;
 export function blow(state: GameState, wanted: boolean, events: SimEvent[]): void {
   const { player } = state;
   // In the rush of sugar, it blows faster and does not empty.
-  const spec = rushed(magazineOf(DANDELION.magazine, player.upgrades), player);
+  const spec = rushed(magazineOfPlayer("dandelion", player), player);
   const result = cycleMagazine(player.gauges.dandelion, spec, wanted, (rounds) => {
     const { count, damage, turnRate } = dandelionOf(player.level);
     const blown = Math.min(count, rounds);
