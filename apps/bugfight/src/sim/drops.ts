@@ -1,5 +1,6 @@
 import { DROP_KINDS, DROPS, type BoostKind, type DropKind } from "../content/drops.ts";
 import { PLAYER } from "../content/tuning.ts";
+import { LEAST_SPOTS } from "../content/upgrades.ts";
 import { SPECIAL, type MagazineSpec } from "../content/weapons.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
@@ -28,12 +29,16 @@ export function pushDrop(state: GameState, kind: DropKind, x: number, y: number)
   });
 }
 
-/** The weight of each kind that Seven needs now. A kind that he does not need has the weight 0. */
-export function dropWeights(player: Player): Record<DropKind, number> {
+/**
+ * The weight of each kind that Seven needs now. A kind that he does not need has the weight 0. With `rareSpots` (the
+ * campaign: the workshop sells spots), a spot is very rare while Seven has `LEAST_SPOTS` or more.
+ */
+export function dropWeights(player: Player, rareSpots = false): Record<DropKind, number> {
   const lost = PLAYER.spots - player.spots;
+  const rare = rareSpots && player.spots >= LEAST_SPOTS ? DROPS.rareSpot : 1;
   return {
     // A spot only after a lost one, more likely with each lost spot.
-    spot: lost > 0 ? DROPS.weights.spot * lost : 0,
+    spot: lost > 0 ? DROPS.weights.spot * lost * rare : 0,
     charge: !player.onlyPrimary && player.charges < SPECIAL.charges ? DROPS.weights.charge : 0,
     shield: DROPS.weights.shield,
     rush: DROPS.weights.rush,
@@ -41,8 +46,8 @@ export function dropWeights(player: Player): Record<DropKind, number> {
 }
 
 /** The kind of a new drop, by `pick` (0 to 1) and the weights of what Seven needs. */
-export function pickDrop(player: Player, pick: number): DropKind {
-  const weights = dropWeights(player);
+export function pickDrop(player: Player, pick: number, rareSpots = false): DropKind {
+  const weights = dropWeights(player, rareSpots);
   const total = DROP_KINDS.reduce((sum, kind) => sum + weights[kind], 0);
   let rest = pick * total;
   for (const kind of DROP_KINDS) {

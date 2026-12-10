@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { DROPS } from "../content/drops.ts";
 import { PLAYER } from "../content/tuning.ts";
+import { LEAST_SPOTS } from "../content/upgrades.ts";
 import { SEED_SHOOTER, SPECIAL } from "../content/weapons.ts";
 import {
   catchDrop,
@@ -27,6 +28,16 @@ describe("the drops", () => {
     // No charge in a game with only the primary weapon.
     player.onlyPrimary = true;
     expect(dropWeights(player).charge).toBe(0);
+  });
+
+  test("in the campaign, a spot is very rare until Seven has fewer than 3 spots", () => {
+    const { player } = createState();
+    player.spots = LEAST_SPOTS;
+    const lost = PLAYER.spots - LEAST_SPOTS;
+    expect(dropWeights(player, true).spot).toBeCloseTo(DROPS.weights.spot * lost * DROPS.rareSpot);
+    expect(dropWeights(player).spot).toBeCloseTo(DROPS.weights.spot * lost);
+    player.spots = LEAST_SPOTS - 1;
+    expect(dropWeights(player, true).spot).toBeCloseTo(DROPS.weights.spot * (lost + 1));
   });
 
   test("are picked by their weights", () => {

@@ -567,6 +567,7 @@ export function createGame(
             pollen: 1,
             drops: level !== null && dropsIn(level) ? 1 : 0,
             staying: level === null ? [] : stayingIn(level),
+            rareSpots: true,
           }
         : {
             toughness: FACTORS.toughness[round.settings.toughness],

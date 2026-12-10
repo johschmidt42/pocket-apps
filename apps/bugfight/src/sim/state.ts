@@ -1638,6 +1638,8 @@ export type RoundState = {
   breakTicks: number;
   /** True in a new try of the same game after a death ("Play again"): a boss enters fast. */
   again: boolean;
+  /** True in the campaign: the workshop sells spots, so a spot drop is very rare (`DROPS.rareSpot`). */
+  rareSpots: boolean;
   /** The tick at which this wave started. */
   startTick: number;
 };
@@ -1656,6 +1658,7 @@ export type RoundRules = {
   drops?: number;
   staying?: EnemyKindName[];
   again?: boolean;
+  rareSpots?: boolean;
 };
 
 /**
@@ -1737,6 +1740,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       drops: rules.drops ?? 1,
       staying: rules.staying ?? [],
       again: rules.again ?? false,
+      rareSpots: rules.rareSpots ?? false,
       breakTicks: 0,
       startTick: 0,
     },

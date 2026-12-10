@@ -815,6 +815,8 @@ describe("the campaign", () => {
     await untilTick(state, 1);
     // No drops yet: the Toolbox teaches them.
     expect(state().round.drops).toBe(0);
+    // The workshop sells spots: a spot drop is rare in the campaign.
+    expect(state().round.rareSpots).toBe(true);
     expect(state().player.primary).toBe("seeds");
     expect(state().player.special).toBe("rocket");
     // The first level teaches the primary weapon alone: no gas, no special weapon.

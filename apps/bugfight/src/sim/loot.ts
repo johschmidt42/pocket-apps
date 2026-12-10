@@ -66,7 +66,7 @@ export function dropLoot(state: GameState, x: number, y: number): void {
       state.sinceDrop >= Math.round(DROPS.atLeastEvery / drops)
     ) {
       state.sinceDrop = 0;
-      pushDrop(state, pickDrop(state.player, random(state)), x, y);
+      pushDrop(state, pickDrop(state.player, random(state), state.round.rareSpots), x, y);
       return;
     }
   }

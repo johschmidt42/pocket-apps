@@ -28,6 +28,12 @@ export const DROPS = {
    * fewer spots: its weight grows with each lost spot.
    */
   weights: { spot: 0.6, charge: 1, shield: 1, rush: 1.2 } satisfies Record<DropKind, number>,
+  /**
+   * In the campaign, the player buys spots in the workshop: a spot drop is very rare there (`rareSpot` times its
+   * weight), until Seven has fewer than `LEAST_SPOTS` spots; then it comes as in the free play (the user's wish,
+   * 2026-12-10).
+   */
+  rareSpot: 0.1,
   /** The bubble sinks with this speed and sways to the sides; it leaves the field at the bottom. */
   speed: 95,
   sway: { width: 18, perSecond: 0.7 },

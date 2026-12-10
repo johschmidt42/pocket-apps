@@ -341,7 +341,7 @@ All numbers go into `src/content/tuning.ts`, as today: pollen, the bonus, the dr
 The weapon capsules are gone, in the campaign and in the free play (the user's choice of 2026-12-07). With the workshop, they would be a second way to get stronger, and the balance would break. In their place come four drops. The numbers are in `src/content/drops.ts`, the logic in `src/sim/drops.ts` and `src/sim/loot.ts`.
 
 - **The four drops:**
-  - **A spot comes back:** one life (at most the 7 spots of the start).
+  - **A spot comes back:** one life (at most the 7 spots of the start). In the campaign, the player buys spots in the workshop: there a spot drop is very rare (a tenth of its weight) while Seven has 3 spots or more, and comes as before below 3 (the user's wish, 2026-12-10; `DROPS.rareSpot`).
   - **A charge for the special weapon** (at most its 3 charges).
   - **A shield of dew** ("Tauschild"): for 5 seconds, nothing hurts Seven; a shot of an enemy that touches it bursts on it, and the stink clouds do not hurt.
   - **A rush of sugar** ("Zuckerrausch"): for 6 seconds, the primary weapon fires 1.5 times as fast and does not empty (the burning glass burns 1.5 times as hot and does not get hot). The user found twice as fast too much. It starts with a full drum or clock, or a cool glass, and Seven takes his primary weapon, also when he carried the gas (the user's wish). It keeps the good feeling of the capsule, but only for a short time.
