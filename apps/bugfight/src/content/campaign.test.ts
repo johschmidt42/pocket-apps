@@ -43,7 +43,7 @@ describe("the campaign", () => {
     });
   });
 
-  it("goes on with chapter 1 in the ant nest: six levels with waves of ants, two hazard levels, two workshops, then the queen of the ants", () => {
+  it("goes on with chapter 1 in the ant nest: six levels with waves of ants, one hazard level, two workshops, then the queen of the ants", () => {
     const chapter = CAMPAIGN[1];
     expect(chapter?.scene).toBe("antnest");
     expect(chapter?.levels.map((level) => level.kind)).toEqual([
@@ -54,7 +54,6 @@ describe("the campaign", () => {
       "waves",
       "waves",
       "waves",
-      "hazard",
       "waves",
       "workshop",
       "boss",
@@ -75,11 +74,8 @@ describe("the campaign", () => {
     });
     expect(formOf(levelOf("queen-workshop"))).toBe("brood");
     expect(chapter?.levels.at(-2)?.id).toBe("queen-workshop");
-    // The cave-in plays in the tunnels of the nest.
-    expect(levelOf("cave-in")).toMatchObject({ hazard: "cavein", form: "tunnels" });
-    expect(wavesOfLevel(levelOf("cave-in"))).toEqual([{ cavein: { kind: "hazard", seconds: 90 } }]);
-    // The nuptial flight plays in the wide hall of the storerooms, with its swarms.
-    expect(levelOf("nuptial-flight")).toMatchObject({ hazard: "nuptial", form: "storerooms" });
+    // The nuptial flight plays in the tunnels of the nest, with its swarms. It took the place of the cave-in.
+    expect(levelOf("nuptial-flight")).toMatchObject({ hazard: "nuptial", form: "tunnels" });
     expect(wavesOfLevel(levelOf("nuptial-flight"))).toEqual([
       { nuptial: { swarms: NUPTIAL.swarms } },
     ]);

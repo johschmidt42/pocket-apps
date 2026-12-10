@@ -29,12 +29,11 @@ export const LEVEL_IDS = [
   "mini-boss",
   "nest-entrance",
   "tunnels",
-  "cave-in",
+  "nuptial-flight",
   "nest-workshop",
   "storerooms",
   "fungus-garden",
   "crumbling-roof",
-  "nuptial-flight",
   "brood-chambers",
   "queen-workshop",
   "queen",
@@ -264,7 +263,8 @@ export const CAMPAIGN: CampaignPart[] = [
     // Chapter 1: the ant nest, with the queen of the ants at its end. Nearly all enemies are ants: each level brings
     // kinds of ants that the player has not met yet, and the levels get longer and harder. The plan of the user
     // (2026-12-07): five levels with waves, two hazard levels and two workshops, the second one just before the queen.
-    // The second hazard level comes later (see "Chapter 1" in CAMPAIGN.md).
+    // Today: six levels with waves (in one of them, the roof crumbles), one hazard level and two workshops. The user
+    // found the cave-in no fun: the nuptial flight took its place (2026-12-10). See "Chapter 1" in CAMPAIGN.md.
     id: "chapter1",
     scene: "antnest",
     levels: [
@@ -296,11 +296,11 @@ export const CAMPAIGN: CampaignPart[] = [
         amount: 0.85,
         onlyPrimary: false,
       },
-      // The hazard level: the roof of the tunnels caves in (the user agreed to the idea, 2026-12-07).
-      // (38 seconds were very short for the user; then 62 and 71 seconds; the user wanted 90, 2026-12-08.)
-      { id: "cave-in", kind: "hazard", hazard: "cavein", seconds: 90, form: "tunnels" },
-      // The first workshop of the chapter, after the cave-in: on a high mound of earth in the tunnels, which stood. A
-      // sister of the mechanic runs it, an ant-mimic jumping spider. Seven flies two loops on his way.
+      // The hazard level: the nuptial flight. Swarms of winged ants fly through the tunnels, and Seven shoots them. (The
+      // cave-in was here first: the user found it no fun. The nuptial flight replaced it, 2026-12-10.)
+      { id: "nuptial-flight", kind: "hazard", hazard: "nuptial", form: "tunnels" },
+      // The first workshop of the chapter: on a high mound of earth in the tunnels. A sister of the mechanic runs it,
+      // an ant-mimic jumping spider. Seven flies two loops on his way.
       {
         id: "nest-workshop",
         kind: "workshop",
@@ -357,9 +357,6 @@ export const CAMPAIGN: CampaignPart[] = [
         onlyPrimary: false,
         roof: true,
       },
-      // The second hazard level: the nuptial flight (the user, 2026-12-09: the cave-in was no fun, this one must be
-      // something else). Swarms of winged ants fly through the wide hall of the storerooms: Seven shoots them.
-      { id: "nuptial-flight", kind: "hazard", hazard: "nuptial", form: "storerooms" },
       // Near the queen: her brood chambers, the longest level.
       {
         id: "brood-chambers",

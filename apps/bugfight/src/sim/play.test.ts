@@ -401,10 +401,7 @@ test.each(["lens", "seeds", "dandelion", "spray"] satisfies WeaponName[])(
 test.each(["lens", "seeds", "dandelion", "spray"] satisfies WeaponName[])(
   "the bot lives through the cave-in with %s: it gets out of the shadows",
   (weapon) => {
-    const level = CAMPAIGN_LEVELS.find((entry) => entry.level.id === "cave-in")?.level;
-    if (level === undefined) throw new Error("No cave-in.");
-    const [wave = {}] = wavesOfLevel(level);
-    const state = createState(1, wave, { drops: 1 });
+    const state = createState(1, { cavein: { kind: "hazard", seconds: 90 } }, { drops: 1 });
     state.player.primary = weapon === "spray" ? "lens" : weapon;
     state.player.weapon = weapon;
     const bot = createBot();
@@ -416,23 +413,25 @@ test.each(["lens", "seeds", "dandelion", "spray"] satisfies WeaponName[])(
 );
 
 test("a player that does nothing dies in the cave-in", () => {
-  const level = CAMPAIGN_LEVELS.find((entry) => entry.level.id === "cave-in")?.level;
-  if (level === undefined) throw new Error("No cave-in.");
-  const [wave = {}] = wavesOfLevel(level);
-  const { state } = play(1, () => NO_INPUT, 90, "seeds", wave);
+  const { state } = play(1, () => NO_INPUT, 90, "seeds", {
+    cavein: { kind: "hazard", seconds: 90 },
+  });
   expect(state.over).toBe("lost");
 }, 30000);
 
-// The nuptial flight of chapter 1: the bot shoots the swarms and gets out of their way. With the "Kernspucker", it hit
-// 172 of 232 members and 7 of 23 swarms whole, collected about 50 grains of pollen and lost 5 spots. A player who does
-// nothing died after about 60 seconds: the columns fall at him. One seed is enough: the swarms come by a fixed list,
-// and the bot played the same game with each of 6 seeds (only the pollen of the males differed).
+// The nuptial flight of chapter 1: the bot shoots the swarms and gets out of their way. With the "Kernspucker" and no
+// upgrade, it hit 138 of 177 members and 10 of 19 swarms whole, collected about 50 grains of pollen and lost 1 spot.
+// A player who does nothing died after about 66 seconds: the columns fall at him. (At the place 8 of the chapter, with
+// denser and faster swarms, the bot lost 5 spots: too hard for the place 3, 2026-12-10.) One seed is enough: the
+// swarms come by a fixed list, and the bot played the same game with each of 6 seeds (only the pollen of the males
+// differed).
 test("the bot wins the nuptial flight with the Kernspucker, and a player that does nothing loses", () => {
   const level = CAMPAIGN_LEVELS.find((entry) => entry.level.id === "nuptial-flight")?.level;
   if (level === undefined) throw new Error("No nuptial flight.");
   const [wave = {}] = wavesOfLevel(level);
   const won = play(1, createBot(), 90, "seeds", wave);
   expect(won.state.over).toBe("won");
+  expect(won.state.player.spots).toBeGreaterThanOrEqual(5);
   expect(won.state.score).toBeGreaterThan(30);
   expect(play(1, () => NO_INPUT, 90, "seeds", wave).state.over).toBe("lost");
 }, 60000);

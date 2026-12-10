@@ -715,12 +715,12 @@ function swarm(
   count: number,
   more: Partial<NuptialSwarm> = {},
 ): NuptialSwarm {
-  return { at, path, side: 1, count, princess: false, speed: 460, aim: null, ...more };
+  return { at, path, side: 1, count, princess: false, speed: 430, aim: null, ...more };
 }
 
 /**
- * The nuptial flight ("Hochzeitsflug"): a hazard level of the ant nest (the user, 2026-12-09: the cave-in was no fun,
- * and the second hazard level must be something else). On a warm summer day, the winged males and the young queens
+ * The nuptial flight ("Hochzeitsflug"): the hazard level of the ant nest (the user, 2026-12-09: the cave-in was no fun,
+ * and the second hazard level must be something else; it took the place of the cave-in, 2026-12-10). On a warm summer day, the winged males and the young queens
  * leave the nest. They fly in swarms, in long chains on wide paths through the field, and out again. They do not
  * attack, but a touch of their bodies costs Seven a spot. Seven shoots as many as he can: a male falls to one stone,
  * a young queen to three. A swarm in which Seven hits each member is "perfect": a bonus of pollen. The level is won
@@ -729,33 +729,30 @@ function swarm(
  */
 export const NUPTIAL = {
   /**
-   * The swarms of the level, one each 3 to 4 seconds, often two at once, and slowly harder: more members, faster,
-   * and columns that fall at Seven or at his sides.
+   * The swarms of the level, one each 3 to 4 seconds, and slowly harder: more members, faster, and columns that fall
+   * at Seven or at his sides. The level is the third of the chapter: the player has no upgrade yet. (At the place 8,
+   * it had 23 denser swarms at up to 560 units per second: the bot lost 5 of 7 spots, 2026-12-10.)
    */
   swarms: [
-    swarm(2.5, "arc", 10),
-    swarm(5.5, "arc", 10, { side: -1 }),
-    swarm(8.5, "wave", 12),
-    swarm(12, "drop", 7, { aim: -150 }),
-    swarm(12.6, "drop", 7, { side: -1, aim: 150 }),
-    swarm(15.5, "loop", 12, { princess: true }),
-    swarm(19.5, "dive", 10),
-    swarm(21, "wave", 10, { side: -1, speed: 480 }),
-    swarm(25, "eight", 14, { side: -1, princess: true }),
-    swarm(29, "zigzag", 12, { speed: 500 }),
-    swarm(31, "drop", 8, { speed: 520, aim: 0 }),
-    swarm(34.5, "arc", 10, { speed: 500 }),
-    swarm(34.5, "arc", 10, { side: -1, speed: 500 }),
-    swarm(38.5, "spiral", 14, { princess: true }),
-    swarm(42, "drop", 8, { speed: 540, aim: -140 }),
-    swarm(42.6, "drop", 8, { side: -1, speed: 540, aim: 140 }),
-    swarm(45.5, "dive", 10, { speed: 520 }),
-    swarm(46.5, "dive", 10, { side: -1, speed: 520 }),
-    swarm(50.5, "zigzag", 12, { side: -1, speed: 520 }),
-    swarm(52, "wave", 12, { speed: 540 }),
-    swarm(55.5, "drop", 8, { speed: 560, aim: 0 }),
-    swarm(57, "loop", 14, { princess: true, speed: 540 }),
-    swarm(58, "loop", 12, { side: -1, speed: 540 }),
+    swarm(2.5, "arc", 8),
+    swarm(5.5, "arc", 8, { side: -1 }),
+    swarm(9, "wave", 10),
+    swarm(12.5, "drop", 6, { aim: -160 }),
+    swarm(13.3, "drop", 6, { side: -1, aim: 160 }),
+    swarm(16.5, "loop", 10, { princess: true }),
+    swarm(20.5, "dive", 8),
+    swarm(23, "wave", 10, { side: -1 }),
+    swarm(27, "eight", 12, { side: -1, princess: true }),
+    swarm(31, "zigzag", 10, { speed: 460 }),
+    swarm(34, "drop", 7, { speed: 460, aim: 0 }),
+    swarm(37.5, "arc", 10, { speed: 460 }),
+    swarm(39.5, "arc", 10, { side: -1, speed: 460 }),
+    swarm(43, "spiral", 12, { princess: true }),
+    swarm(47, "drop", 7, { speed: 480, aim: -150 }),
+    swarm(47.8, "drop", 7, { side: -1, speed: 480, aim: 150 }),
+    swarm(50.5, "dive", 10, { speed: 460 }),
+    swarm(53.5, "zigzag", 10, { side: -1, speed: 480 }),
+    swarm(57, "loop", 12, { princess: true, speed: 480 }),
   ],
   /** The time between the starts of two members of a swarm: they fly in a chain. */
   gapSeconds: 0.17,
