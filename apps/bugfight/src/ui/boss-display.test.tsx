@@ -10,6 +10,7 @@ const BAR: BossBar = {
   trail: 100,
   hit: false,
   phase: 1,
+  desperate: false,
   notches: [200 / 3, 100 / 3],
   card: false,
   cry: null,

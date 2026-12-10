@@ -1673,9 +1673,18 @@ export const BOSS_RULES = {
 };
 
 /**
+ * The number of a phase of a boss. A mini boss has 3 phases, the boss of a chapter has 5 (the user, 2026-12-10: "Ant
+ * Queen bzw. Kapitel-Bosse brauchen 5 Phasen, Mini-Bosse nur 3").
+ */
+export type PhaseNumber = 1 | 2 | 3 | 4 | 5;
+
+/** The phases of a mini boss. */
+export type MiniBossPhase = 1 | 2 | 3;
+
+/**
  * What the shared parts of a boss (`sim/boss.ts`, the displays and the effects) know of each boss: its hit points, the
- * times of its entrance and its cries, the height of its mouth over its middle, and where its phases 2 and 3 start (a
- * part of its full hit points).
+ * times of its entrance and its cries, the height of its mouth over its middle, and where each of its phases starts (a
+ * part of its full hit points): phases 1 to 3 for a mini boss, 1 to 5 for the boss of a chapter.
  */
 export type BossInfo = {
   radius: number;
@@ -1689,7 +1698,7 @@ export type BossInfo = {
   roarSeconds: number;
   rageSeconds: number;
   mouthY: number;
-  phases: Record<1 | 2 | 3, { from: number }>;
+  phases: Record<MiniBossPhase, { from: number }> & Partial<Record<4 | 5, { from: number }>>;
 };
 
 /** One phase of the big caterpillar. */
@@ -1845,8 +1854,12 @@ export type AntQueenGroup = {
  * - "ring": her back part swells, then it bursts out a ring of acid drops in all directions.
  * - "ram": she aims at Seven, and her carriers ram her through the field in a straight line.
  * - "command": she cries out: a block of ants comes (`squads`), and her soldiers.
+ * - "smash" (from phase 4): her ram and her ring in one. She aims as for a ram, and a mark on the floor shows where she
+ *   stops. She rams to the mark, stops, swells and bursts out a ring of acid there, and then she rams on.
+ * - "whirl" (phase 5): her back part swells, and three faint lines show where her jets start. Then she sprays three
+ *   jets of acid that turn around her, as the arms of a whirl.
  */
-export type QueenAttack = "fan" | "ring" | "ram" | "command";
+export type QueenAttack = "fan" | "ring" | "ram" | "command" | "smash" | "whirl";
 
 /**
  * The kinds of ants that the queen calls: all ants of the waves but the guard ant (the user's wish, 2026-12-08: each
@@ -1889,6 +1902,8 @@ export type QueenPhase = {
   dripEverySeconds: number;
   /** She commands this many soldiers at a time, and only while fewer of them live. */
   soldiers: number;
+  /** The jets of her whirl turn at this speed (radians per second), to the left or the right by turns. */
+  whirlTurn: number;
   /**
    * The kinds of ants that she calls in this phase, by turns: the easy ones first, the hardest ones last (the user's
    * wish, 2026-12-08).
@@ -1916,14 +1931,19 @@ export type QueenPhase = {
  * - Her carriers (`BEARER`) are armored enemies, hard to kill. With fewer carriers, she flies slower. Without
  *   carriers, she falls out of the field at the bottom. After a moment, she flies up from the bottom with four new
  *   carriers (the user's idea).
- * - Phase 2 (at 2/3 of her life): a cry of rage. She rams now, she flies faster, and she waits less.
- * - Phase 3 (at 1/3 of her life): a cry of rage again. Her fans cross, and two rings come one after the other.
+ * - She is the boss of a chapter: she has 5 phases (a mini boss has 3). Each new phase starts with a cry of rage.
+ * - Phase 2 (at 4/5 of her life): she rams more, she flies faster, and she waits less.
+ * - Phase 3 (at 3/5): her fans cross, and two rings come one after the other.
+ * - Phase 4 (at 2/5): her smash, her ram and her ring in one.
+ * - Phase 5 (at 1/5): her last, desperate phase. Her whirl of acid, the fastest flights and rams, and her hall trembles
+ *   with the drums of her court.
  * All lengths are in field units, all times in seconds.
  */
 export const ANT_QUEEN = {
   /** Her body is about 170 units wide and 280 high: the circle covers its middle. */
   radius: 95,
-  hitPoints: 1600,
+  /** 5/3 of her 1600 hit points with 3 phases: her phases 1 to 3 are as long as before, phases 4 and 5 come on top. */
+  hitPoints: 2650,
   /** Her carriers bring her in from the top in this time. Then she rears up and cries out for `roarSeconds`. */
   entrySeconds: 2.6,
   roarSeconds: 1.8,
@@ -1975,6 +1995,26 @@ export const ANT_QUEEN = {
   /** She rams always down: at least this angle (radians) under the line across the field. */
   ramDown: 0.6,
   /**
+   * Her smash: she aims for `smashAimSeconds` (a little longer than for a ram), and a mark on the floor shows where she
+   * stops: `smashReach` field units along her line. At the mark, she swells for `haltSeconds` (her skin open), bursts
+   * out one ring of `smashShots` drops at `smashSpeed`, stays for `burstEndSeconds`, and rams on.
+   */
+  smashAimSeconds: 1,
+  smashReach: 300,
+  haltSeconds: 0.6,
+  smashShots: 12,
+  smashSpeed: 210,
+  /**
+   * Her whirl: her back part swells for `windSeconds`, and three faint lines show where her jets start: the middle of
+   * the gap between two jets points at Seven. Then `whirlJets` jets of acid turn around her for `whirlSeconds` (at
+   * `whirlTurn` of her phase), one drop in each jet in each `whirlEverySeconds`, at `whirlSpeed`. Her skin is open.
+   */
+  windSeconds: 1.1,
+  whirlSeconds: 2.6,
+  whirlJets: 3,
+  whirlEverySeconds: 0.13,
+  whirlSpeed: 200,
+  /**
    * She tilts with her cap into her flight: `tiltPerSpeed` radians per field unit per second of her speed across, at
    * most `tiltMost`. When she aims and rams, she tilts to the side of her ram: `ramTilt` radians at most. Her tilt
    * follows in about `tiltSeconds`.
@@ -2004,6 +2044,10 @@ export const ANT_QUEEN = {
   arriveSeconds: 1.2,
   awaySeconds: 2,
   riseSeconds: 1.4,
+  /**
+   * Her 5 phases. Phases 1 to 3 are her 3 phases from before (2026-12-08), each on a fifth of her life now. Each phase
+   * calls its own kinds of ants: the easy kinds first, the hardest kinds in phase 4 and 5.
+   */
   phases: {
     1: {
       from: 1,
@@ -2017,11 +2061,12 @@ export const ANT_QUEEN = {
       ramSpeed: 760,
       dripEverySeconds: 0.7,
       soldiers: 2,
-      squadKinds: ["ant", "leafcutter", "fireant"],
+      whirlTurn: 0,
+      squadKinds: ["ant", "leafcutter"],
       squadColumns: 8,
     },
     2: {
-      from: 2 / 3,
+      from: 4 / 5,
       attacks: ["ram", "ram", "fan", "command", "ring", "ram", "fan"],
       waitSeconds: 0.7,
       sweeps: 1,
@@ -2032,25 +2077,59 @@ export const ANT_QUEEN = {
       ramSpeed: 900,
       dripEverySeconds: 0.4,
       soldiers: 2,
-      squadKinds: ["carpenter", "woodant", "armyant"],
-      squadColumns: 9,
+      whirlTurn: 0,
+      squadKinds: ["fireant", "carpenter"],
+      squadColumns: 8,
     },
     3: {
-      from: 1 / 3,
+      from: 3 / 5,
       attacks: ["ram", "ram", "ring", "ram", "fan", "command", "ram", "ram", "ring", "fan"],
-      waitSeconds: 0.45,
+      waitSeconds: 0.6,
+      sweeps: 1,
+      shots: 9,
+      rings: 2,
+      ringShots: 14,
+      flySpeed: 460,
+      ramSpeed: 960,
+      dripEverySeconds: 0.38,
+      soldiers: 2,
+      whirlTurn: 0,
+      squadKinds: ["woodant", "armyant"],
+      squadColumns: 9,
+    },
+    4: {
+      from: 2 / 5,
+      attacks: ["smash", "fan", "ram", "command", "smash", "ring", "ram", "smash", "fan"],
+      waitSeconds: 0.6,
       sweeps: 2,
       shots: 7,
       rings: 2,
       ringShots: 16,
       flySpeed: 500,
       ramSpeed: 1050,
-      dripEverySeconds: 0.28,
-      soldiers: 3,
-      squadKinds: ["kamikaze", "trapjaw"],
+      dripEverySeconds: 0.36,
+      soldiers: 2,
+      whirlTurn: 0,
+      squadKinds: ["armyant", "trapjaw"],
       squadColumns: 9,
     },
-  } satisfies Record<1 | 2 | 3, QueenPhase>,
+    5: {
+      from: 1 / 5,
+      attacks: ["whirl", "ram", "smash", "fan", "command", "whirl", "ram", "ring", "smash"],
+      waitSeconds: 0.55,
+      sweeps: 2,
+      shots: 8,
+      rings: 2,
+      ringShots: 16,
+      flySpeed: 540,
+      ramSpeed: 1100,
+      dripEverySeconds: 0.34,
+      soldiers: 3,
+      whirlTurn: 0.8,
+      squadKinds: ["trapjaw", "kamikaze"],
+      squadColumns: 9,
+    },
+  } satisfies Record<PhaseNumber, QueenPhase>,
   /**
    * The ants that she calls (`squadKinds` of her phase). A block is one row over her places, with `squadColumns` of her
    * phase. She calls new ants when the last ones are dead (`squadPauseSeconds`). (First, she called only the flying ants, the fire ants,
@@ -2112,12 +2191,19 @@ export const ANT_QUEEN = {
    * red light: the user said that a red pulse looks as if Seven is near his death.
    */
   alarm: {
-    gloom: { 1: 0.35, 2: 0.5, 3: 0.65 },
-    drum: { 1: 0, 2: 0.5, 3: 0.9 },
-    beats: { 1: 0.6, 2: 1, 3: 1.6 },
+    gloom: { 1: 0.35, 2: 0.45, 3: 0.55, 4: 0.65, 5: 0.78 },
+    drum: { 1: 0, 2: 0.5, 3: 0.7, 4: 0.9, 5: 1 },
+    beats: { 1: 0.6, 2: 1, 3: 1.3, 4: 1.6, 5: 2.1 },
     /** Her court (`render/court.ts`) is calm (0), restless, or frantic (1). */
-    frenzy: { 1: 0, 2: 0.45, 3: 1 },
-  } satisfies Record<"gloom" | "drum" | "beats" | "frenzy", Record<1 | 2 | 3, number>>,
+    frenzy: { 1: 0, 2: 0.35, 3: 0.65, 4: 0.85, 5: 1 },
+    /**
+     * In these phases, her hall trembles with each beat of the drums (the event `court-drum` with `tremble`): the
+     * picture shakes a little, and crumbs of earth trickle down from her hill.
+     */
+    trembles: { 1: false, 2: false, 3: false, 4: false, 5: true },
+  } satisfies Record<"gloom" | "drum" | "beats" | "frenzy", Record<PhaseNumber, number>> & {
+    trembles: Record<PhaseNumber, boolean>;
+  },
 };
 
 /** The carriers of the queen: their group has four, at the rim of her cap. */

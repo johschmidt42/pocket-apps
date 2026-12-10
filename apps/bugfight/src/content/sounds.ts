@@ -201,6 +201,8 @@ export const SOUND_NAMES = [
   "ringBurst",
   "queenAim",
   "queenRam",
+  "queenHalt",
+  "acidWhirl",
   "guardHit",
   "bearerArrive",
   "bearerRush",
@@ -850,6 +852,9 @@ export const SOUNDS = {
   ringBurst: oneTake("ringBurst-3", 0.6, 1.1), // -28
   queenAim: oneTake("queenAim-1", 0.56, 0.8), // -31
   queenRam: oneTake("queenRam-1", 0.59, 1.2), // -28
+  // The smash and the whirl of the queen in her phases 4 and 5 (2026-12-10). The user chooses the take.
+  queenHalt: takes("queenHalt", [0.56, 0.68, 0.55], 0.8), // -29
+  acidWhirl: takes("acidWhirl", [0.53, 0.54, 0.53], 2.6), // -29
   queenRise: oneTake("queenRise-2", 0.52, 1.7), // -29
   acidDrip: oneTake("acidDrip-2", 0.23, 0.7), // -38
   hitShell: oneTake("hitShell-2", 0.8, 0.4), // -37

@@ -589,13 +589,14 @@ test.each(QUEEN_GAMES)(
 
 /**
  * Games against the queen with the fire power 4, a choice of the free play (the weapon capsules that made Seven
- * stronger in a game are gone). With 1 or 2, the bot never beat her in 30 games, with 3 once, with 4 in each game. A
- * long game can end in another way on another computer (the CI runs on Linux): small differences in the numbers grow.
- * Thus the test asks for two wins of the five.
+ * stronger in a game are gone). With 3 phases (until 2026-12-10), the bot won 19 of 21 games with 4, in about 64
+ * seconds. With her 5 phases, her fight is longer and harder: the bot wins about 3 of 4 games, in about 90 seconds; with
+ * 3, none. A long game can end in another way on another computer (the CI runs on Linux): small differences in the
+ * numbers grow. Thus the test asks for two wins of the five.
  */
 const QUEEN_WINS = [1, 2, 3, 4, 5];
 
-test("the bot can beat the ant queen with seeds and the fire power 4: it wins at least two of five games, through her three phases", () => {
+test("the bot can beat the ant queen with seeds and the fire power 4: it wins at least two of five games, through her five phases", () => {
   const wins = QUEEN_WINS.filter((seed) => {
     const { state, seconds } = play(seed, createBot(), 300, "seeds", BOSS_WAVES.antqueen, 4);
     return state.over === "won" && seconds > 40;

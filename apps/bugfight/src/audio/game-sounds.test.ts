@@ -4,6 +4,7 @@ import { SOUNDS } from "../content/sounds.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { BOSS_WAVES, WAVES } from "../content/waves.ts";
 import { createState, type Beam } from "../sim/state.ts";
+import { isBoss } from "../sim/boss.ts";
 import type { Sound } from "./sound.ts";
 import {
   candidateIn,
@@ -580,11 +581,33 @@ describe("the sounds of the game", () => {
     expect(levelOfWhirl("gliding")).toBe(0);
   });
 
-  it("plays the faster boss music in the last phase of a boss", () => {
+  it.each([
+    { boss: "the queen, the boss of a chapter, in phase 4", wave: BOSS_WAVES.antqueen, phase: 4 },
+    { boss: "a mini boss in its phase 3", wave: BOSS_WAVES.seedcracker, phase: 3 },
+  ] as const)(
+    "plays the faster boss music in the last third of the phases: $boss",
+    ({ wave, phase }) => {
+      const { sustain, frame, state } = setup({ candidates: {}, varied: true });
+      const boss = createState(1, wave).enemies.find(isBoss)!;
+      state.enemies.push(boss);
+      Object.assign(boss, { phase });
+      frame({
+        events: [],
+        state,
+        screen: "playing",
+        scene: "garden",
+        bossBlast: false,
+        levelUnlocked: false,
+        ended: false,
+      });
+      expect(sustain).toHaveBeenCalledWith(SOUNDS.musicBossRage.a, 1, 0.8);
+      expect(sustain).toHaveBeenCalledWith(SOUNDS.musicBoss.a, 0, 0.8);
+    },
+  );
+
+  it("plays the usual boss music in phase 3 of the queen: she has 5 phases", () => {
     const { sustain, frame, state } = setup({ candidates: {}, varied: true });
-    const queen = createState(1, BOSS_WAVES.antqueen).enemies.find(
-      (enemy) => enemy.kind === "antqueen",
-    )!;
+    const queen = createState(1, BOSS_WAVES.antqueen).enemies.find(isBoss)!;
     state.enemies.push(queen);
     queen.phase = 3;
     frame({
@@ -596,7 +619,6 @@ describe("the sounds of the game", () => {
       levelUnlocked: false,
       ended: false,
     });
-    expect(sustain).toHaveBeenCalledWith(SOUNDS.musicBossRage.a, 1, 0.8);
-    expect(sustain).toHaveBeenCalledWith(SOUNDS.musicBoss.a, 0, 0.8);
+    expect(sustain).toHaveBeenCalledWith(SOUNDS.musicBoss.a, 1, 0.8);
   });
 });

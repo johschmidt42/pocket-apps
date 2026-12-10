@@ -12,8 +12,8 @@ const notchX = (percent: number) => (4 + (BAR * percent) / 100).toFixed(1);
 
 /**
  * The displays of a boss over the field:
- * - The bar of its life at the top, with its name. Notches mark the starts of its phases 2 and 3. From phase 2 on,
- *   the bar is red.
+ * - The bar of its life at the top, with its name. Notches mark the starts of its phases after the first (2 for a mini
+ *   boss, 4 for the boss of a chapter). From phase 2 on, the bar is red. In the last third of its phases, it throbs.
  * - Its name card at the bottom right during its entrance (the cockpit is at the bottom left): its place in the
  *   campaign over its name, in big letters.
  * - Its cries (see `CryEffect`).
@@ -42,7 +42,7 @@ export function BossDisplay({ boss }: { boss: BossBar }) {
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={boss.life}
-          className={cn("h-[1.4cqw] w-full", boss.phase === 3 && "animate-pulse")}
+          className={cn("h-[1.4cqw] w-full", boss.desperate && "animate-pulse")}
         >
           <rect
             x="1"
@@ -64,7 +64,7 @@ export function BossDisplay({ boss }: { boss: BossBar }) {
             rx="2"
             fill={angry ? "#ff4a3a" : "#ffb21f"}
           />
-          {/* The notches at the starts of its phases 2 and 3. */}
+          {/* The notches at the starts of its phases after the first. */}
           {boss.notches.map((notch) => (
             <path
               key={notch}

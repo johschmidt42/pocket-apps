@@ -762,6 +762,28 @@ function burst(input: FigureInput): Pose {
   );
 }
 
+/**
+ * She sprays her whirl: her back part bent down under her body, it pumps fast, and her body rocks from side to side
+ * with the turn of her jets. Her face is furious, her jaws wide apart.
+ */
+function whirl(input: FigureInput): Pose {
+  const bend = ease(Math.min(input.motionTime / 0.25, 1));
+  const pump = wave(input.time, 9) * bend;
+  const rock = wave(input.time, 1.6) * bend;
+  return addPoses(
+    face(input, FURIOUS, 0.85),
+    {
+      body: { turn: [0, 0, 0.12 * rock] },
+      gaster: { turn: [1.2 * bend, 0, 0.25 * rock], grow: 1 + 0.08 * bend + 0.04 * pump },
+      thorax: { turn: [0.15 * bend, 0, 0] },
+      head: { turn: [-0.2 * bend, 0, -0.08 * rock] },
+      mouth: { grow: [1 + 0.3 * bend, 1 + 1.4 * bend, 1] },
+    },
+    bothSides("jaw-right", { turn: [0, 0, 0.7 * bend] }),
+    bothSides("feeler-right", { turn: [-0.4 * bend, 0, -0.3 * bend] }),
+  );
+}
+
 /** She aims at Seven before her ram: she leans back and shakes with anger, her jaws open, her feelers forward. */
 function aim(input: FigureInput): Pose {
   const up = ease(Math.min(input.motionTime / 0.3, 1));
@@ -827,6 +849,8 @@ function motionPose(input: FigureInput): FigurePose {
       return { parts: swell(input), flash: 0 };
     case "burst":
       return { parts: burst(input), flash: 0 };
+    case "whirl":
+      return { parts: whirl(input), flash: 0 };
     case "aim":
       return { parts: aim(input), flash: 0 };
     case "ram":
@@ -872,6 +896,7 @@ export const antQueen: Figure = {
     { name: "spray", label: "Säure", seconds: null },
     { name: "swell", label: "Anschwellen", seconds: ANT_QUEEN.swellSeconds },
     { name: "burst", label: "Säurering", seconds: 0.6 },
+    { name: "whirl", label: "Säurewirbel", seconds: null },
     { name: "aim", label: "Zielen", seconds: null },
     { name: "ram", label: "Rammen", seconds: null },
     { name: "stuck", label: "Benommen", seconds: null },

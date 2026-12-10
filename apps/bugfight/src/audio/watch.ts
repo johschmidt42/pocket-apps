@@ -80,6 +80,12 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
     bursting: "ringBurst",
     aiming: "queenAim",
     ramming: "queenRam",
+    // Her smash: she stops at the mark and swells, then the ring bursts out.
+    halting: "queenHalt",
+    blasting: "ringBurst",
+    // Her whirl: her back part swells as before her ring, then the jets turn.
+    winding: "queenSwell",
+    whirling: "acidWhirl",
     returning: "queenFly",
     rising: "queenRise",
   },

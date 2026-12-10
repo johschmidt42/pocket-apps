@@ -1,6 +1,12 @@
 import { describe, expect, test } from "vitest";
 import { isOneOf } from "@pocket-apps/core/one-of";
-import { ANT_QUEEN as QUEEN, SOLDIER, SQUAD_KINDS, type QueenAttack } from "../content/enemies.ts";
+import {
+  ANT_QUEEN as QUEEN,
+  SOLDIER,
+  SQUAD_KINDS,
+  type PhaseNumber,
+  type QueenAttack,
+} from "../content/enemies.ts";
 import { BOSS_WAVES } from "../content/waves.ts";
 import {
   antQueenAlarm,
@@ -9,9 +15,12 @@ import {
   isQueenPeeking,
   isQueenOpen,
   queenDamage,
+  queenKeep,
   queenLine,
   queenPlace,
   queenSeat,
+  smashMark,
+  whirlWarning,
 } from "./antqueen.ts";
 import { bossBar } from "./boss-bar.ts";
 import { lineOf } from "./enemy-kinds.ts";
@@ -52,16 +61,30 @@ function hurtTo(state: GameState, queen: AntQueen, part: number): SimEvent[] {
   return events;
 }
 
+/**
+ * Takes hit points from her, phase by phase, until her phase `phase` starts: one hit starts one phase at most. After
+ * each cry of rage, she goes on.
+ */
+function hurtToPhase(state: GameState, queen: AntQueen, phase: PhaseNumber): void {
+  for (let next = queen.phase + 1; next <= phase; next++) {
+    hurtTo(state, queen, QUEEN.phases[next as PhaseNumber].from - 0.02);
+    expect(queen.phase).toBe(next);
+    runUntil(state, () => queen.state !== "raging");
+  }
+}
+
 /** The state at the start of each attack. */
 const STARTS: Record<QueenAttack, string> = {
   fan: "bending",
   ring: "swelling",
   ram: "aiming",
   command: "commanding",
+  smash: "aiming",
+  whirl: "winding",
 };
 
 /** The states at the start of her attacks `from` to `from + count` in the order of a phase. */
-function orderOf(phase: 1 | 2 | 3, from: number, count: number): string[] {
+function orderOf(phase: PhaseNumber, from: number, count: number): string[] {
   const { attacks } = QUEEN.phases[phase];
   return Array.from(
     { length: count },
@@ -71,7 +94,7 @@ function orderOf(phase: 1 | 2 | 3, from: number, count: number): string[] {
 
 /** The states of her attacks, in their order, until `count` attacks came. Seven keeps her soldiers away. */
 function attackOrder(state: GameState, queen: AntQueen, count: number): string[] {
-  const starts = ["bending", "swelling", "aiming", "commanding"];
+  const starts = ["bending", "swelling", "aiming", "commanding", "winding"];
   const order: string[] = [];
   let last = queen.state;
   runUntil(
@@ -196,7 +219,7 @@ describe("the ant queen", () => {
     const { state, queen } = fight();
     const squadOf = () => state.enemies.filter((enemy) => isOneOf(SQUAD_KINDS, enemy.kind));
     const called = new Set<string>();
-    for (const phase of [1, 2, 3] as const) {
+    for (const phase of [1, 2, 3, 4, 5] as const) {
       if (phase > 1) hurtTo(state, queen, QUEEN.phases[phase].from - 0.01);
       expect(queen.phase).toBe(phase);
       for (const kind of QUEEN.phases[phase].squadKinds) {
@@ -234,7 +257,7 @@ describe("the ant queen", () => {
 
   test("starts phase 2 with a cry of rage and a ram: she aims at Seven, rams through the field, and comes back from the bottom", () => {
     const { state, queen } = atFirstPlace();
-    const events = hurtTo(state, queen, 0.6);
+    const events = hurtTo(state, queen, 0.75);
     expect(queen.phase).toBe(2);
     expect(queen.state).toBe("raging");
     expect(events.some((event) => event.type === "boss-rage")).toBe(true);
@@ -280,7 +303,7 @@ describe("the ant queen", () => {
     { where: "over her, to the left", x: -100, y: 400, side: -1 },
   ])("rams always down: with Seven $where, she rams down at his side", ({ x, y, side }) => {
     const { state, queen } = atFirstPlace();
-    hurtTo(state, queen, 0.6);
+    hurtTo(state, queen, 0.75);
     runUntil(state, () => queen.state === "aiming");
     state.player.x = queen.x + x;
     state.player.y = queen.y + y;
@@ -291,12 +314,12 @@ describe("the ant queen", () => {
 
   test("rams on after her cry of rage when her rage found her in the middle of a ram", () => {
     const { state, queen } = atFirstPlace();
-    hurtTo(state, queen, 0.6);
+    hurtTo(state, queen, 0.75);
     // Her rage comes at the start of her ram, still high in the field.
     runUntil(state, () => queen.state === "ramming");
     expect(queen.y).toBeGreaterThan(QUEEN.placeLow);
     const aim = { x: queen.aimX, y: queen.aimY };
-    hurtTo(state, queen, 0.3);
+    hurtTo(state, queen, 0.55);
     expect(queen.state).toBe("raging");
     runUntil(state, () => queen.state !== "raging");
     expect(queen.state).toBe("ramming");
@@ -304,12 +327,146 @@ describe("the ant queen", () => {
     runUntil(state, () => queen.state === "returning");
   });
 
-  test("has her own order in phase 2 and 3, and in phase 3 her fans cross and two rings come", () => {
+  test("has 5 phases, as the boss of a chapter: her bar has 4 notches, and in phase 4 and 5 it throbs", () => {
     const { state, queen } = atFirstPlace();
-    hurtTo(state, queen, 0.6);
+    expect(bossBar(state)!.notches.map(Math.round)).toEqual([80, 60, 40, 20]);
+    expect(bossBar(state)!.desperate).toBe(false);
+    for (const [part, phase] of [
+      [0.75, 2],
+      [0.55, 3],
+      [0.35, 4],
+      [0.15, 5],
+    ] as const) {
+      const events = hurtTo(state, queen, part);
+      // Each new phase starts with her cry of rage.
+      expect(queen.phase).toBe(phase);
+      expect(events).toContainEqual(
+        expect.objectContaining({ type: "boss-rage", boss: "antqueen" }),
+      );
+      expect(antQueenCry(queen)).toBe(QUEEN.rageSeconds);
+      expect(bossBar(state)!.desperate).toBe(phase >= 4);
+      runUntil(state, () => queen.state !== "raging");
+    }
+    // Her last phase has no next phase.
+    hurtTo(state, queen, 0.01);
+    expect(queen.phase).toBe(5);
+    expect(queen.state).not.toBe("raging");
+  });
+
+  test("smashes in phase 4: a mark shows where she stops, she rams to it, swells there, bursts a ring and rams on", () => {
+    const { state, queen } = atFirstPlace();
+    hurtToPhase(state, queen, 4);
+    runUntil(state, () => queen.state === "aiming");
+    // The mark lies along her line, as far as she rams before she stops. It shows only for her smash.
+    const mark = smashMark(queen)!;
+    expect(Math.hypot(mark.x - queen.x, mark.y - queen.y)).toBeCloseTo(QUEEN.smashReach);
+    expect(mark.locked).toBe(false);
+    // She aims longer than for a ram: her aim is fixed for the last moment, and the mark too.
+    runUntil(state, () => smashMark(queen)!.locked);
+    expect(queen.stateTicks).toBe((QUEEN.smashAimSeconds - QUEEN.lockSeconds) * TICKS_PER_SECOND);
+    const fixed = smashMark(queen)!;
+    const aim = { x: queen.aimX, y: queen.aimY };
+    state.player.x -= 300;
+    runUntil(state, () => queen.state === "halting");
+    // Her carriers sway her a little while her aim is fixed.
+    expect(Math.hypot(queen.x - fixed.x, queen.y - fixed.y)).toBeLessThan(10);
+    expect(smashMark(queen)).toBeNull();
+    // There her skin is open: her weak spot. The bot keeps away from her body.
+    expect(isQueenOpen(queen)).toBe(true);
+    expect(queenKeep(queen)).toBeGreaterThan(QUEEN.radius);
+    state.enemies = state.enemies.filter((enemy) => !isOneOf(SQUAD_KINDS, enemy.kind));
+    state.drops = [];
+    runUntil(state, () => queen.state === "blasting");
+    runUntil(state, () => queen.state === "ramming");
+    expect(state.drops).toHaveLength(QUEEN.smashShots);
+    expect(Math.hypot(state.drops[0]!.speedX, state.drops[0]!.speedY)).toBeCloseTo(
+      QUEEN.smashSpeed,
+    );
+    expect({ x: queen.aimX, y: queen.aimY }).toEqual(aim);
+    // She rams on in her direction, out of the field, and comes back from the bottom.
+    runUntil(state, () => queen.state === "returning");
+    expect(smashMark(queen)).toBeNull();
+  });
+
+  test("rams on after her cry of rage when her rage found her at the mark of her smash", () => {
+    const { state, queen } = atFirstPlace();
+    hurtToPhase(state, queen, 4);
+    runUntil(state, () => queen.state === "halting", 60);
+    hurtTo(state, queen, 0.15);
+    expect(queen.phase).toBe(5);
+    runUntil(state, () => queen.state !== "raging");
+    expect(queen.state).toBe("ramming");
+    expect(smashMark(queen)).toBeNull();
+    runUntil(state, () => queen.state === "returning");
+  });
+
+  test("whirls in phase 5: faint lines warn where her jets start, then three jets of acid turn around her", () => {
+    const { state, queen } = atFirstPlace();
+    hurtToPhase(state, queen, 5);
+    runUntil(state, () => queen.state === "winding");
+    // The warning: three lines, and Seven in the middle of the gap between two of them.
+    const warning = whirlWarning(queen)!;
+    expect(warning.angles).toHaveLength(QUEEN.whirlJets);
+    const toSeven = Math.atan2(state.player.y - warning.y, state.player.x - warning.x);
+    const gaps = warning.angles.map((angle) =>
+      Math.abs(Math.atan2(Math.sin(toSeven - angle), Math.cos(toSeven - angle))),
+    );
+    expect(Math.min(...gaps)).toBeCloseTo(Math.PI / QUEEN.whirlJets, 1);
+    expect(warning.part).toBeLessThan(0.1);
+    expect(isQueenOpen(queen)).toBe(true);
+    state.enemies = state.enemies.filter((enemy) => !isOneOf(SQUAD_KINDS, enemy.kind));
+    state.drops = [];
+    runUntil(state, () => queen.state === "whirling");
+    expect(whirlWarning(queen)).toBeNull();
+    expect(isQueenOpen(queen)).toBe(true);
+    // The first drops leave along the lines of the warning.
+    runUntil(state, () => state.drops.length > 0);
+    const firstAngles = state.drops.map((drop) => Math.atan2(drop.speedY, drop.speedX));
+    firstAngles.forEach((angle, index) => {
+      expect(Math.cos(angle - warning.angles[index]!)).toBeCloseTo(1, 3);
+    });
+    runUntil(state, () => queen.state === "flying");
+    // A drop in each jet in each `whirlEverySeconds` (the first drops left the field already).
+    const shots = QUEEN.whirlSeconds / QUEEN.whirlEverySeconds;
+    expect(queen.sprayed).toBeGreaterThanOrEqual(Math.floor(shots));
+    expect(queen.sprayed).toBeLessThanOrEqual(Math.ceil(shots) + 1);
+    // The jets turned: to the left in her first whirl.
+    const last = state.drops.at(-1)!;
+    const turned = Math.atan2(last.speedY, last.speedX) - warning.angles[QUEEN.whirlJets - 1]!;
+    expect(Math.sin(turned)).toBeGreaterThan(0.5);
+    expect(queen.whirls).toBe(1);
+  });
+
+  test("turns the jets of her next whirl the other way", () => {
+    const { state, queen } = atFirstPlace();
+    hurtToPhase(state, queen, 5);
+    queen.whirls = 1;
+    runUntil(state, () => queen.state === "winding");
+    const start = whirlWarning(queen)!.angles[0]!;
+    state.enemies = state.enemies.filter((enemy) => !isOneOf(SQUAD_KINDS, enemy.kind));
+    runUntil(state, () => queen.state === "whirling");
+    state.drops = [];
+    runUntil(state, () => queen.stateTicks === TICKS_PER_SECOND);
+    const first = state.drops.at(-QUEEN.whirlJets)!;
+    expect(Math.sin(Math.atan2(first.speedY, first.speedX) - start)).toBeLessThan(-0.3);
+  });
+
+  test("has her own order in phase 4 and 5, with her smash and her whirl", () => {
+    const { state, queen } = atFirstPlace();
+    hurtToPhase(state, queen, 4);
+    runUntil(state, () => queen.state === "flying");
+    expect(attackOrder(state, queen, 3)).toEqual(orderOf(4, 0, 3));
+    hurtToPhase(state, queen, 5);
+    runUntil(state, () => queen.state === "flying");
+    expect(attackOrder(state, queen, 3)).toEqual(orderOf(5, 0, 3));
+  });
+
+  test("has her own order in phase 2 and 3: in phase 3 two rings come, and from phase 4 on her fans cross", () => {
+    const { state, queen } = atFirstPlace();
+    hurtTo(state, queen, 0.75);
     runUntil(state, () => queen.state === "flying");
     expect(attackOrder(state, queen, 5)).toEqual(orderOf(2, 0, 5));
-    hurtTo(state, queen, 0.3);
+    hurtTo(state, queen, 0.55);
     expect(queen.phase).toBe(3);
     runUntil(state, () => queen.state === "flying");
     expect(attackOrder(state, queen, 3)).toEqual(orderOf(3, 0, 3));
@@ -319,14 +476,15 @@ describe("the ant queen", () => {
     state.drops = [];
     runUntil(state, () => queen.state === "flying");
     expect(state.drops).toHaveLength(2 * QUEEN.phases[3].ringShots);
+    hurtToPhase(state, queen, 4);
     runUntil(state, () => queen.state === "spraying");
     state.enemies = state.enemies.filter((enemy) => !isOneOf(SQUAD_KINDS, enemy.kind));
     state.drops = [];
     runUntil(state, () => queen.state === "flying");
-    expect(state.drops).toHaveLength(2 * QUEEN.phases[3].shots);
+    expect(state.drops).toHaveLength(2 * QUEEN.phases[4].shots);
   });
 
-  test("her court drums in the beat of the alarm: not in phase 1, then faster in each phase", () => {
+  test("her court drums in the beat of the alarm: not in phase 1, then faster in each phase, and her hall trembles in phase 5", () => {
     const { state, queen } = atFirstPlace();
     const drumsIn = (seconds: number) => {
       let drums = 0;
@@ -336,17 +494,26 @@ describe("the ant queen", () => {
       return drums;
     };
     expect(drumsIn(5)).toBe(0);
-    hurtTo(state, queen, 0.6);
+    hurtTo(state, queen, 0.75);
     runUntil(state, () => queen.state !== "raging");
     // A beat each second; not while she commands (nothing hurts her then, as in her cries).
     const second = drumsIn(10);
     expect(second).toBeGreaterThanOrEqual(10 * QUEEN.alarm.beats[2] - 3);
     expect(second).toBeLessThanOrEqual(10 * QUEEN.alarm.beats[2]);
-    hurtTo(state, queen, 0.3);
+    hurtTo(state, queen, 0.55);
     runUntil(state, () => queen.state !== "raging");
     const third = drumsIn(10);
     expect(third).toBeGreaterThan(second);
     expect(third).toBeLessThanOrEqual(10 * QUEEN.alarm.beats[3]);
+    // In phase 5, her hall trembles with each beat; before, it does not.
+    const trembles = (events: SimEvent[]) =>
+      events.filter((event) => event.type === "court-drum").map((event) => event.tremble);
+    expect(trembles(runUntil(state, () => queen.state === "flying"))).not.toContain(true);
+    hurtToPhase(state, queen, 5);
+    const fifth: SimEvent[] = [];
+    for (let tick = 0; tick < 5 * TICKS_PER_SECOND; tick++) fifth.push(...step(state, NO_INPUT));
+    expect(trembles(fifth).length).toBeGreaterThan(5 * QUEEN.alarm.beats[4]);
+    expect(trembles(fifth).every((tremble) => tremble)).toBe(true);
   });
 
   test("waits over the field in her hall until her court stands, then she enters", () => {

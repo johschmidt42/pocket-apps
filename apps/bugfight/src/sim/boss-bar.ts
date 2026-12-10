@@ -1,10 +1,11 @@
+import type { PhaseNumber } from "../content/enemies.ts";
 import { BOSS_INFO, type BossChoice } from "../content/waves.ts";
 import { antQueenCry } from "./antqueen.ts";
 import { bigCaterpillarCry } from "./bigcaterpillar.ts";
 import { seedCrackerCry } from "./seedcracker.ts";
 import { cutterCry } from "./giantcutter.ts";
 import { bulletAntCry } from "./bulletant.ts";
-import { isBoss, isEntering, type Boss } from "./boss.ts";
+import { isBoss, isDesperate, isEntering, phaseStarts, type Boss } from "./boss.ts";
 import { TICK_SECONDS } from "./field.ts";
 import type { GameState } from "./state.ts";
 
@@ -30,8 +31,13 @@ export type BossBar = {
   trail: number;
   /** True for a moment after a hit: the bar flashes. */
   hit: boolean;
-  phase: 1 | 2 | 3;
-  /** The parts of its life (in percent) where its phases 2 and 3 start: the bar has a notch there. */
+  phase: PhaseNumber;
+  /** True in the last third of its phases (`isDesperate`): the bar throbs. */
+  desperate: boolean;
+  /**
+   * The parts of its life (in percent) where its phases after the first start: the bar has a notch there. A mini boss
+   * has 2 notches, the boss of a chapter 4.
+   */
   notches: number[];
   /** True during its roar and `cardSeconds` (`BOSS_RULES`) after it: then the field shows its name card. */
   card: boolean;
@@ -93,7 +99,8 @@ export function bossBar(state: GameState): BossBar | null {
     trail: percentOf(boss.trail),
     hit: boss.hitTicks > 0,
     phase: boss.phase,
-    notches: [info.phases[2].from * 100, info.phases[3].from * 100],
+    desperate: isDesperate(boss),
+    notches: phaseStarts(boss).map((start) => start * 100),
     card: boss.cardTicks > 0,
     cry:
       length === null

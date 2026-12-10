@@ -17,7 +17,7 @@ import {
 } from "../content/weapons.ts";
 import type { DropKind } from "../content/drops.ts";
 import type { ArmyPath, FlightPath } from "../content/enemies.ts";
-import type { EnemyKindName } from "../content/enemies.ts";
+import type { EnemyKindName, MiniBossPhase, PhaseNumber } from "../content/enemies.ts";
 import { NO_UPGRADES, type Upgrades } from "../content/upgrades.ts";
 import { FIRST_WAVE, type Wave } from "../content/waves.ts";
 import { createEnemies } from "./enemies.ts";
@@ -959,9 +959,12 @@ export type Spiderling = EnemyBase & {
  * The parts of the state that all bosses share (`sim/boss.ts`). Each boss also has the states "waiting", "entering",
  * "roaring" (its entrance) and "raging" (its cry at a new phase): the shared parts read them.
  */
-export type BossParts = {
-  /** Its phase: 2 and 3 start at a part of its hit points (`phases` in `BossInfo`). */
-  phase: 1 | 2 | 3;
+export type BossParts<Phase extends PhaseNumber = MiniBossPhase> = {
+  /**
+   * Its phase: each phase after the first starts at a part of its hit points (`phases` in `BossInfo`). A mini boss
+   * has 3 phases, the boss of a chapter 5.
+   */
+  phase: Phase;
   /** The ticks of its flinch after a hit, and true if the hit was on its weak spot (a stronger flinch). */
   hitTicks: number;
   hitWeak: boolean;
@@ -1185,7 +1188,7 @@ export type BulletAnt = EnemyBase &
  * The queen of the ants: a boss. See `ANT_QUEEN` in `content/enemies.ts` and `sim/antqueen.ts`.
  */
 export type AntQueen = EnemyBase &
-  BossParts & {
+  BossParts<PhaseNumber> & {
     kind: "antqueen";
     /**
      * - "waiting": over the field, before her start.
@@ -1197,12 +1200,17 @@ export type AntQueen = EnemyBase &
      * - "spraying": she sprays a sweep of acid drops. Its skin is still open.
      * - "swelling": her back part swells: a ring of acid comes. Its skin is open.
      * - "bursting": her back part bursts out one or two rings of acid drops.
-     * - "aiming": she shakes and aims at Seven: a ram comes.
+     * - "aiming": she shakes and aims at Seven: a ram comes. Before a smash (`smashLeft`), a mark on the floor shows
+     *   where she stops.
      * - "ramming": her carriers ram her through the field in a straight line.
+     * - "halting": in her smash, she stopped at the mark: her back part swells. Its skin is open.
+     * - "blasting": in her smash, her back part bursts out a ring of acid. Then she rams on.
+     * - "winding": her back part swells for her whirl: three faint lines show where her jets start. Its skin is open.
+     * - "whirling": she sprays three jets of acid that turn around her. Its skin is open.
      * - "returning": after her ram, her carriers bring her back from the bottom to her next place. First she peeks
      *   in at the bottom edge: then her body does not hurt Seven. In her flight up, it hurts him.
      * - "commanding": she cries out and commands her soldiers. Nothing hurts her.
-     * - "raging": her cry of rage at the start of phase 2 and 3. Nothing hurts her.
+     * - "raging": her cry of rage at the start of each new phase. Nothing hurts her.
      * - "falling": all her carriers are dead: she falls out of the field at the bottom. Her body does not hurt Seven.
      * - "away": she is out of the field for a moment. Nothing hurts her.
      * - "rising": four new carriers bring her back from the bottom to her next place, as in "returning": first she
@@ -1220,6 +1228,10 @@ export type AntQueen = EnemyBase &
       | "bursting"
       | "aiming"
       | "ramming"
+      | "halting"
+      | "blasting"
+      | "winding"
+      | "whirling"
       | "returning"
       | "commanding"
       | "raging"
@@ -1263,6 +1275,10 @@ export type AntQueen = EnemyBase &
     /** The direction of her ram (a unit vector). */
     aimX: number;
     aimY: number;
+    /** In the aim and the ram of her smash: the field units of her ram until she stops at the mark. Else null. */
+    smashLeft: number | null;
+    /** The number of her whirls so far: her jets turn to the left and to the right by turns. */
+    whirls: number;
     /**
      * What she did when her cry of rage came: after the cry, she goes on with it. `null`: she flies on to her next
      * place.

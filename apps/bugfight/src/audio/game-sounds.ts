@@ -9,7 +9,7 @@ import {
 } from "../content/sounds.ts";
 import type { SceneName } from "../content/scenes.ts";
 import type { Screen } from "../game/flow.ts";
-import { isBossKind } from "../sim/boss.ts";
+import { isBoss, isDesperate } from "../sim/boss.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { FIELD } from "../sim/field.ts";
 import { FEW_SPOTS } from "../content/tuning.ts";
@@ -364,10 +364,10 @@ function musicOf(state: GameState, screen: Screen, scene: SceneName): [SoundName
   // A shower of rain has its own calm music.
   if (state.wave.rain !== undefined) return ["musicRain", level];
   // (A crumbling roof keeps the music of the fight.)
-  const boss = state.enemies.find((enemy) => isBossKind(enemy.kind));
+  const boss = state.enemies.find(isBoss);
   if (boss === undefined) return [FIGHT_MUSIC[scene], level];
-  // In its last phase, the boss gets the faster music.
-  return ["phase" in boss && boss.phase === 3 ? "musicBossRage" : "musicBoss", level];
+  // In the last third of its phases, the boss gets the faster music.
+  return [isDesperate(boss) ? "musicBossRage" : "musicBoss", level];
 }
 
 const MUSIC = [

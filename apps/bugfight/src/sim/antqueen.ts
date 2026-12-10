@@ -33,9 +33,10 @@ import { callSquad, squadAlive } from "./squads.ts";
 import type { AntQueen, Enemy, GameState } from "./state.ts";
 
 /**
- * The queen of the ants, the boss of chapter 1: her entrance, her flights from place to place, her three phases, her
- * attacks (fan, ring, ram, soldiers), and her fall without carriers. See `ANT_QUEEN` in `content/enemies.ts`. Her
- * carriers are in `bearers.ts`. The parts that all bosses share are in `boss.ts`.
+ * The queen of the ants, the boss of chapter 1: her entrance, her flights from place to place, her five phases (she is
+ * the boss of a chapter), her attacks (fan, ring, ram, soldiers, and from phase 4 on her smash and her whirl), and her
+ * fall without carriers. See `ANT_QUEEN` in `content/enemies.ts`. Her carriers are in `bearers.ts`. The parts that all
+ * bosses share are in `boss.ts`.
  */
 
 /** Adds the queen of a boss fight to the list. She waits over the field. Her height comes in her moves. */
@@ -74,6 +75,8 @@ export function addAntQueen(group: AntQueenGroup, enemies: Enemy[]): void {
     flightTicks: 1,
     aimX: 0,
     aimY: -1,
+    smashLeft: null,
+    whirls: 0,
     rageFrom: null,
     dripTicks: 0,
     replaceTicks: BEARER.slots.map(() => ticksOf(QUEEN.replaceSeconds)),
@@ -99,13 +102,20 @@ export function isQueenFallen(queen: AntQueen): boolean {
   return queen.state === "falling" || queen.state === "away" || queen.state === "rising";
 }
 
-/** True while the skin of her back part is open: she bends it forward to spray acid, or it swells. Her weak spot. */
+/**
+ * True while the skin of her back part is open: she bends it forward to spray acid, it swells, or she sprays her whirl.
+ * Her weak spot.
+ */
 export function isQueenOpen(queen: AntQueen): boolean {
   return (
     queen.state === "bending" ||
     queen.state === "spraying" ||
     queen.state === "swelling" ||
-    queen.state === "bursting"
+    queen.state === "bursting" ||
+    queen.state === "halting" ||
+    queen.state === "blasting" ||
+    queen.state === "winding" ||
+    queen.state === "whirling"
   );
 }
 
@@ -164,6 +174,10 @@ export function antQueenCry(queen: AntQueen): number | null {
     case "bursting":
     case "aiming":
     case "ramming":
+    case "halting":
+    case "blasting":
+    case "winding":
+    case "whirling":
     case "returning":
     case "falling":
     case "away":
@@ -207,9 +221,21 @@ export function botIgnoresQueen(queen: AntQueen): boolean {
   return isQueenUntouchable(queen) || queen.state === "ramming";
 }
 
-/** While she rams, the bot keeps this far from her: her body is big. Else null. */
+/** The bot keeps this much more than her radius from her while she whirls: the jets are far apart there. */
+const BOT_WHIRL_MARGIN = 260;
+
+/**
+ * The distance that the bot keeps from her: her body is big. While she rams, and while she stops in the middle of the
+ * field in her smash (her ring comes out there). While she whirls, it keeps farther: the gaps between her jets are
+ * wider far from her. Else null.
+ */
 export function queenKeep(queen: AntQueen): number | null {
-  return queen.state === "ramming" ? QUEEN.radius + BOT_KEEP_MARGIN : null;
+  if (queen.state === "ramming" || queen.state === "halting" || queen.state === "blasting") {
+    return QUEEN.radius + BOT_KEEP_MARGIN;
+  }
+  if (queen.state === "winding" || queen.state === "whirling")
+    return QUEEN.radius + BOT_WHIRL_MARGIN;
+  return null;
 }
 
 /** Her carriers sway her to the sides: her place in x at a tick, from the middle of her place. */
@@ -259,6 +285,7 @@ function flySpeedOf(state: GameState, queen: AntQueen): number {
 
 /** Her carriers start to fly her from where she is to her next place. */
 function flyOn(state: GameState, queen: AntQueen): void {
+  queen.smashLeft = null;
   queen.places += 1;
   const from = { x: queen.x - swayAt(state.tick), y: queen.y };
   const to = queenPlace(queen.places);
@@ -310,6 +337,7 @@ function peek(queen: AntQueen, tick: number): void {
 
 /** All her carriers are dead: she falls from where she is. Her sway stops. */
 function startFall(queen: AntQueen): void {
+  queen.smashLeft = null;
   queen.fromX = queen.x;
   queen.fromY = queen.y;
   setState(queen, "falling");
@@ -464,6 +492,11 @@ function aimRam(queen: AntQueen, at: Point): void {
   queen.aimY = Math.sin(aim);
 }
 
+/** She aims longer before her smash than before a ram: the mark of her smash shows. */
+function aimSecondsOf(queen: AntQueen): number {
+  return queen.smashLeft === null ? QUEEN.aimSeconds : QUEEN.smashAimSeconds;
+}
+
 /** True when she is out of the field after her ram. */
 function isOut(queen: AntQueen): boolean {
   const margin = QUEEN.radius + OUT_OF_FIELD;
@@ -475,16 +508,92 @@ function isOut(queen: AntQueen): boolean {
 }
 
 /**
- * Her ram in one tick: straight on in her direction. Out of the field, her carriers bring her back from the bottom,
- * where she went out.
+ * Her ram in one tick: straight on in her direction. In her smash, she stops at the mark: there she swells. Out of the
+ * field, her carriers bring her back from the bottom, where she went out.
  */
-function ram(queen: AntQueen): void {
-  const step = phaseOf(queen).ramSpeed * TICK_SECONDS;
+function ram(queen: AntQueen, tick: number): void {
+  const step = Math.min(phaseOf(queen).ramSpeed * TICK_SECONDS, queen.smashLeft ?? Infinity);
   queen.x += queen.aimX * step;
   queen.y += queen.aimY * step;
+  if (queen.smashLeft !== null) {
+    queen.smashLeft -= step;
+    if (queen.smashLeft <= 0) {
+      halt(queen, tick);
+      return;
+    }
+  }
   if (!isOut(queen)) return;
   queen.places += 1;
   startComeBack(queen, queenPlace(queen.places), QUEEN.returnSeconds, "returning");
+}
+
+/** In her smash, she stops at the mark: she stays there (her carriers sway her) and swells. */
+function halt(queen: AntQueen, tick: number): void {
+  queen.smashLeft = null;
+  queen.toX = queen.x - swayAt(tick);
+  queen.toY = queen.y;
+  setState(queen, "halting");
+}
+
+/**
+ * The mark of her smash on the floor, while she aims and rams to it: the point where she stops (the player sees where
+ * her ring comes), the part of her aim that is over (0 to 1), and true when her aim is fixed. Else null.
+ */
+export function smashMark(queen: AntQueen): (Point & { part: number; locked: boolean }) | null {
+  if (queen.smashLeft === null) return null;
+  if (queen.state !== "aiming" && queen.state !== "ramming") return null;
+  const aiming = queen.state === "aiming";
+  return {
+    x: queen.x + queen.aimX * queen.smashLeft,
+    y: queen.y + queen.aimY * queen.smashLeft,
+    part: aiming ? Math.min(queen.stateTicks / ticksOf(QUEEN.smashAimSeconds), 1) : 1,
+    locked: !aiming || queen.stateTicks >= ticksOf(QUEEN.smashAimSeconds - QUEEN.lockSeconds),
+  };
+}
+
+/** The ring of her smash in one tick: one ring of drops in all directions, at its start. One drop flies at Seven. */
+function blast(state: GameState, queen: AntQueen): void {
+  if (queen.sprayed > 0) return;
+  const at = ringOrigin(queen);
+  const step = (2 * Math.PI) / QUEEN.smashShots;
+  for (let shot = 0; shot < QUEEN.smashShots; shot++) {
+    addDrop(state, at, queen.sprayAngle + shot * step, QUEEN.smashSpeed);
+  }
+  queen.sprayed = 1;
+}
+
+/** Her jets turn to the left (1) in her first whirl, to the right (-1) in her next one, and so on. */
+function whirlSide(queen: AntQueen): 1 | -1 {
+  return queen.whirls % 2 === 0 ? 1 : -1;
+}
+
+/**
+ * The warning of her whirl, while her back part swells for it: the point where her jets start, their directions
+ * (radians) and the part of the warning that is over (0 to 1). The picture draws faint lines there. Else null.
+ */
+export function whirlWarning(queen: AntQueen): (Point & { angles: number[]; part: number }) | null {
+  if (queen.state !== "winding") return null;
+  const step = (2 * Math.PI) / QUEEN.whirlJets;
+  return {
+    ...ringOrigin(queen),
+    angles: Array.from({ length: QUEEN.whirlJets }, (_, jet) => queen.sprayAngle + jet * step),
+    part: Math.min(queen.stateTicks / ticksOf(QUEEN.windSeconds), 1),
+  };
+}
+
+/** Her whirl in one tick: in each jet, the drops that are due now. The jets turn around her. */
+function whirl(state: GameState, queen: AntQueen): void {
+  const every = ticksOf(QUEEN.whirlEverySeconds);
+  const due = Math.floor(queen.stateTicks / every) + 1;
+  const at = ringOrigin(queen);
+  const step = (2 * Math.PI) / QUEEN.whirlJets;
+  const turn = whirlSide(queen) * phaseOf(queen).whirlTurn;
+  for (; queen.sprayed < due; queen.sprayed++) {
+    const turned = turn * queen.sprayed * every * TICK_SECONDS;
+    for (let jet = 0; jet < QUEEN.whirlJets; jet++) {
+      addDrop(state, at, queen.sprayAngle + turned + jet * step, QUEEN.whirlSpeed);
+    }
+  }
 }
 
 /**
@@ -534,7 +643,18 @@ function attack(state: GameState, queen: AntQueen, events: SimEvent[]): void {
       return;
     case "ram":
       aimRam(queen, state.player);
+      queen.smashLeft = null;
       setState(queen, "aiming");
+      return;
+    case "smash":
+      aimRam(queen, state.player);
+      queen.smashLeft = QUEEN.smashReach;
+      setState(queen, "aiming");
+      return;
+    case "whirl":
+      // Seven is in the middle of the gap between two jets: he has time to see them.
+      queen.sprayAngle = angleToSeven(state, ringOrigin(queen)) + Math.PI / QUEEN.whirlJets;
+      setState(queen, "winding");
       return;
     case "command":
       setState(queen, "commanding");
@@ -644,11 +764,16 @@ function curve(points: readonly [Point, Point, Point, Point], part: number): Poi
   };
 }
 
-/** At each beat of the alarm, her court drums: from phase 2 on (`antQueenAlarm`). */
+/**
+ * At each beat of the alarm, her court drums: from phase 2 on (`antQueenAlarm`). In her last phase, her hall trembles
+ * with each beat.
+ */
 function drum(state: GameState, queen: AntQueen, events: SimEvent[]): void {
   if (QUEEN.alarm.drum[queen.phase] === 0 || isShielded(queen) || state.over !== null) return;
   const beat = Math.floor(beatsAt(state.tick, queen));
-  if (beat !== Math.floor(beatsAt(state.tick - 1, queen))) events.push({ type: "court-drum" });
+  if (beat !== Math.floor(beatsAt(state.tick - 1, queen))) {
+    events.push({ type: "court-drum", tremble: QUEEN.alarm.trembles[queen.phase] });
+  }
 }
 
 /**
@@ -772,12 +897,41 @@ function moveQueen(state: GameState, queen: AntQueen, events: SimEvent[]): void 
     case "aiming":
       // She follows Seven with her aim. For the last moment her aim is fixed: the line of her ram. Seven can get out.
       hold(queen, tick);
-      if (queen.stateTicks < ticksOf(QUEEN.aimSeconds - QUEEN.lockSeconds))
+      if (queen.stateTicks < ticksOf(aimSecondsOf(queen) - QUEEN.lockSeconds))
         aimRam(queen, state.player);
-      if (queen.stateTicks >= ticksOf(QUEEN.aimSeconds)) setState(queen, "ramming");
+      if (queen.stateTicks >= ticksOf(aimSecondsOf(queen))) setState(queen, "ramming");
       return;
     case "ramming":
-      ram(queen);
+      ram(queen, tick);
+      return;
+    case "halting":
+      hold(queen, tick);
+      if (queen.stateTicks >= ticksOf(QUEEN.haltSeconds)) {
+        queen.sprayAngle = angleToSeven(state, ringOrigin(queen));
+        queen.sprayed = 0;
+        setState(queen, "blasting");
+      }
+      return;
+    case "blasting":
+      // After her ring, she rams on in her direction, out of the field.
+      hold(queen, tick);
+      blast(state, queen);
+      if (queen.stateTicks >= ticksOf(QUEEN.burstEndSeconds)) setState(queen, "ramming");
+      return;
+    case "winding":
+      hold(queen, tick);
+      if (queen.stateTicks >= ticksOf(QUEEN.windSeconds)) {
+        queen.sprayed = 0;
+        setState(queen, "whirling");
+      }
+      return;
+    case "whirling":
+      hold(queen, tick);
+      whirl(state, queen);
+      if (queen.stateTicks >= ticksOf(QUEEN.whirlSeconds)) {
+        queen.whirls += 1;
+        flyOn(state, queen);
+      }
       return;
     case "falling":
       fall(queen);
@@ -798,7 +952,16 @@ export function hurtAntQueen(queen: AntQueen, before: number, events: SimEvent[]
   queen.attacks = 0;
   // The first ants of a new phase are of its first kind.
   queen.squads = 0;
-  queen.rageFrom = was === "ramming" || was === "falling" ? was : null;
+  queen.rageFrom = rageFromOf(was);
+}
+
+/**
+ * What she goes on with after her cry of rage: she rams on after a ram, and also after the stop of her smash in the
+ * middle of the field (a flight up from there would cross Seven). She falls on after a fall. Else she flies on.
+ */
+function rageFromOf(was: AntQueen["state"]): AntQueen["rageFrom"] {
+  if (was === "ramming" || was === "halting" || was === "blasting") return "ramming";
+  return was === "falling" ? "falling" : null;
 }
 
 /** A beat of a heart at the part `part` (0 to 1) of one beat: two thumps, then a rest. From 0 to 1. */

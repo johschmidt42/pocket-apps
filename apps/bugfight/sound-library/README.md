@@ -635,6 +635,18 @@ back in −32.
 | `bulletRear-*`      | 0.6     | play  | all, A to C                                | A big ant lifts its heavy back end and aims its stinger: a creaking stretch of hard shell and a rising wet hiss            |
 | `bulletReturn-*`    | 0.6     | play  | all, A to C                                | A fast big ant skids around and darts back in: a short scrape of claws on earth and a quick whoosh                         |
 
+## Prompts of the phases 4 and 5 of the queen (2026-12-10)
+
+The queen of the ants got 5 phases (see DESIGN.md). Her smash (phase 4) and her whirl (phase 5) got their own sounds.
+The other parts of the two attacks use her sounds from before: her aim (`queenAim`), her ram (`queenRam`), her swell
+(`queenSwell`) and the ring (`ringBurst`). All takes are candidates in the sound lab; candidate A (take 1) plays. The
+targets: −29 for both, as her ram and her spray.
+
+| Files         | Seconds | Style | Game        | Prompt                                                                                                                                       |
+| ------------- | ------- | ----- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `queenHalt-*` | 0.8     | play  | all, A to C | A big flying insect brakes hard in mid air: a short rushing whoosh that stops with a heavy wet thump and a creak of a swelling belly         |
+| `acidWhirl-*` | 2.8     | play  | all, A to C | A giant ant queen spins three hissing jets of acid around her: a long wet sizzling spray that whirls round and round, swooshing and bubbling |
+
 ## Prompts of the cave-in (2026-12-07)
 
 The hazard level "Cave-in" of chapter 1 (see "The cave-in" in `CAMPAIGN.md`), and the snap of the trap-jaw ant. All

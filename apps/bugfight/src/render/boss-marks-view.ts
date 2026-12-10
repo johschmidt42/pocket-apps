@@ -7,7 +7,9 @@ import {
   PlaneGeometry,
   SphereGeometry,
 } from "three";
+import { ANT_QUEEN } from "../content/enemies.ts";
 import { GIANT_CUTTER } from "../content/minibosses.ts";
+import { smashMark, whirlWarning } from "../sim/antqueen.ts";
 import { sprintMark } from "../sim/bulletant.ts";
 import { throwMark, whirlPieces } from "../sim/giantcutter.ts";
 import { TICK_SECONDS } from "../sim/field.ts";
@@ -16,12 +18,17 @@ import { createGlowTexture } from "./glow-texture.ts";
 import { GLOW, LAYER } from "./stage.ts";
 
 /**
- * The marks of the attacks of the two prototypes of mini bosses:
+ * The marks of the attacks of the mini bosses and of the queen of the ants:
  * - the mark of the throw of the giant leafcutter: a shadow on the floor at the place of Seven, and a ring of small leaf
  *   blades that closes on it while she fans out her blades (the place where her blades meet);
  * - the pieces of leaf that circle around her in her whirl;
  * - the lane of the sprint of the bullet ant: the shadow of her way darkens on the floor from edge to edge, and a row of
- *   glowing chevrons in the color of her sting runs ahead of her along it. When the lane locks, all chevrons flash.
+ *   glowing chevrons in the color of her sting runs ahead of her along it. When the lane locks, all chevrons flash;
+ * - the mark of the smash of the queen of the ants: a shadow on the floor where she stops, and a ring of glowing dots
+ *   around it, in the color of the acid drops, as wide as her ring is a moment after it bursts. When her aim is fixed,
+ *   the dots stop their pulse and burn bright;
+ * - the warning of her whirl: three faint glowing lines from her back part, where her jets start. They get brighter
+ *   while her back part swells.
  */
 export type BossMarksView = {
   object: Group;
@@ -49,6 +56,18 @@ const CHEVRON_GAP = 80;
 const MOST_CHEVRONS = 26;
 /** The width of the shadow of the lane. */
 const LANE_WIDTH = 110;
+/**
+ * The dots of the ring around the mark of her smash: two for each drop of her ring. They are small and close: a dotted
+ * ring on the floor, not drops.
+ */
+const SMASH_DOTS = 2 * ANT_QUEEN.smashShots;
+/** The ring of dots is as wide as her ring of acid this long after it bursts. */
+const SMASH_RING_SECONDS = 0.45;
+/** The shadow of the mark of her smash: as wide as her body. */
+const SMASH_SHADOW = ANT_QUEEN.radius;
+/** The lines of the warning of her whirl: this long and this wide. */
+const JET_LENGTH = 900;
+const JET_WIDTH = 10;
 
 /** Puts a plane of size 1 along a line: from a point, in a direction, this long and this wide. */
 function alongLine(
@@ -168,7 +187,52 @@ export function createBossMarksView(): BossMarksView {
     chevron.position.z = LAYER.mark + 3;
     return chevron;
   });
-  object.add(markShadow, ...markBlades, ...pieces, laneShadow, ...chevrons);
+  // The mark of the smash of the queen: a shadow, and a ring of glowing dots around it.
+  const smashShade = new MeshBasicMaterial({
+    map: glowTexture,
+    color: "#000000",
+    transparent: true,
+    depthWrite: false,
+  });
+  const smashShadow = new Mesh(square, smashShade);
+  smashShadow.position.z = LAYER.mark;
+  const acidGlow = new MeshBasicMaterial({
+    map: glowTexture,
+    color: new Color(HOT_PINK).multiplyScalar(GLOW * 0.8),
+    transparent: true,
+    blending: AdditiveBlending,
+    depthWrite: false,
+  });
+  const smashDots = Array.from({ length: SMASH_DOTS }, () => {
+    const dot = new Mesh(square, acidGlow);
+    dot.position.z = LAYER.mark + 2;
+    return dot;
+  });
+  // The warning of her whirl: faint glowing lines along her jets, on a dark outline.
+  const jetShade = new MeshBasicMaterial({ color: SOOT, transparent: true, depthWrite: false });
+  const jetGlow = new MeshBasicMaterial({
+    color: new Color(HOT_PINK).multiplyScalar(GLOW * 0.7),
+    transparent: true,
+    blending: AdditiveBlending,
+    depthWrite: false,
+  });
+  const jets = Array.from({ length: ANT_QUEEN.whirlJets }, () => {
+    const outline = new Mesh(plane, jetShade);
+    outline.position.z = LAYER.mark + 1;
+    const line = new Mesh(plane, jetGlow);
+    line.position.z = LAYER.mark + 2;
+    return { outline, line };
+  });
+  object.add(
+    markShadow,
+    ...markBlades,
+    ...pieces,
+    laneShadow,
+    ...chevrons,
+    smashShadow,
+    ...smashDots,
+    ...jets.flatMap((jet) => [jet.outline, jet.line]),
+  );
   for (const child of object.children) child.visible = false;
 
   /** The mark of the throw of the giant leafcutter. */
@@ -256,12 +320,57 @@ export function createBossMarksView(): BossMarksView {
     soot.opacity = 0.5 + 0.3 * mark.part;
   };
 
+  /** The mark of the smash of the queen of the ants. */
+  const showSmash = (state: GameState) => {
+    const queen = state.enemies.find((enemy) => enemy.kind === "antqueen");
+    const mark = queen === undefined ? null : smashMark(queen);
+    smashShadow.visible = mark !== null;
+    for (const dot of smashDots) dot.visible = mark !== null;
+    if (mark === null) return;
+    smashShadow.position.x = mark.x;
+    smashShadow.position.y = mark.y;
+    smashShadow.scale.setScalar(SMASH_SHADOW * (0.7 + 0.5 * mark.part));
+    smashShade.opacity = 0.45 + 0.45 * mark.part;
+    // The dots pulse while she aims; when her aim is fixed, they burn bright and still.
+    const time = state.tick * TICK_SECONDS;
+    const pulse = mark.locked ? 1 : 0.6 + 0.4 * Math.sin(time * 16);
+    acidGlow.opacity = (0.3 + 0.5 * mark.part) * pulse;
+    const reach = ANT_QUEEN.smashSpeed * SMASH_RING_SECONDS * (0.6 + 0.4 * mark.part);
+    smashDots.forEach((dot, index) => {
+      const angle = (index / SMASH_DOTS) * 2 * Math.PI + time * 0.6;
+      dot.position.x = mark.x + Math.cos(angle) * reach;
+      dot.position.y = mark.y + Math.sin(angle) * reach;
+      dot.scale.setScalar(mark.locked ? 9 : 7);
+    });
+  };
+
+  /** The warning of the whirl of the queen of the ants. */
+  const showJets = (state: GameState) => {
+    const queen = state.enemies.find((enemy) => enemy.kind === "antqueen");
+    const warning = queen === undefined ? null : whirlWarning(queen);
+    jets.forEach(({ outline, line }, index) => {
+      const angle = warning?.angles[index];
+      outline.visible = warning !== null && angle !== undefined;
+      line.visible = outline.visible;
+      if (warning === null || angle === undefined) return;
+      const aimX = Math.cos(angle);
+      const aimY = Math.sin(angle);
+      alongLine(outline, warning, aimX, aimY, JET_LENGTH, JET_WIDTH * 1.6);
+      alongLine(line, warning, aimX, aimY, JET_LENGTH, JET_WIDTH * (0.3 + 0.5 * warning.part));
+    });
+    if (warning === null) return;
+    jetShade.opacity = 0.2 + 0.25 * warning.part;
+    jetGlow.opacity = 0.15 + 0.5 * warning.part;
+  };
+
   return {
     object,
     update(state) {
       showThrow(state);
       showWhirl(state);
       showLane(state);
+      showSmash(state);
+      showJets(state);
     },
     dispose() {
       plane.dispose();
@@ -270,6 +379,10 @@ export function createBossMarksView(): BossMarksView {
       glowTexture.dispose();
       for (const material of [
         shade,
+        smashShade,
+        acidGlow,
+        jetShade,
+        jetGlow,
         laneShade,
         glow,
         leafBody,

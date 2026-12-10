@@ -688,6 +688,8 @@ const TRAUMA = {
   bossLand: 0.4,
   /** A boss cries out: the screen shakes for the whole cry. */
   bossCry: 0.75,
+  /** In the last phase of the queen of the ants, her hall trembles with each beat of the drums of her court. */
+  hallTremble: 0.22,
   weakSpot: 0.08,
   /** The hit that kills a boss. Then the screen shakes more and more until its blast. */
   bossDied: 0.6,
@@ -1252,10 +1254,12 @@ export function createEffects(seed: number): Effects {
           case "caterpillar-drum":
             particles.burst(event.x, event.y + 40, DRUM_CRUMBS);
             break;
-          // The queen points with a leg: her figure shows the command. Her court drums in the picture
-          // (`court-view.ts`).
+          // The queen points with a leg: her figure shows the command.
           case "queen-command":
+            break;
+          // Her court drums in the picture (`court-view.ts`). In her last phase, her hall trembles with each beat.
           case "court-drum":
+            if (event.tremble) trauma = Math.max(trauma, TRAUMA.hallTremble);
             break;
         }
       }

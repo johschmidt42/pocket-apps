@@ -41,8 +41,8 @@ import { bearer } from "../models/bearer.ts";
 import { guard } from "../models/guard.ts";
 import { slotOf } from "../sim/bearers.ts";
 import { ANT_QUEEN, BOSS_RULES, EGGSAC, SEED_CRACKER } from "../content/enemies.ts";
-import type { BossParts } from "../sim/state.ts";
 import { ticksOf } from "../sim/enemy-helpers.ts";
+import { isDesperate, type Boss } from "../sim/boss.ts";
 import type { Figure, FigureInput } from "../models/model.ts";
 import { hornet } from "../models/hornet.ts";
 import { mosquito } from "../models/mosquito.ts";
@@ -171,13 +171,13 @@ const GLOWWORM_LANTERN = -24;
  * The input of the animator that all bosses share: a hit flashes it and makes it flinch (`hurt`, fully on its weak
  * spot, a little else), and a shot that bounced off makes it shine (`blocked`).
  */
-function bossInput(boss: BossParts): { hurt: number; blocked: number; mad: number } {
+function bossInput(boss: Boss): { hurt: number; blocked: number; mad: number } {
   const flinch = ticksOf(BOSS_RULES.flinchSeconds);
   return {
     hurt: (boss.hitTicks / flinch) * (boss.hitWeak ? 1 : 0.35),
     blocked: boss.blockTicks / flinch,
-    // In its last phase, a boss loses its mind (`face()` in `models/boss-face.ts`).
-    mad: boss.phase === 3 ? 1 : 0,
+    // In the last third of its phases, a boss loses its mind (`face()` in `models/boss-face.ts`).
+    mad: isDesperate(boss) ? 1 : 0,
   };
 }
 
@@ -1078,12 +1078,28 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       bursting: "burst",
       aiming: "aim",
       ramming: "ram",
+      // Her smash: she stops, swells and bursts, as in her ring.
+      halting: "swell",
+      blasting: "burst",
+      winding: "swell",
+      whirling: "whirl",
       falling: "stuck",
       away: "stuck",
       rising: "idle",
     }),
     // No hit hides a motion of the boss: it has no motion "hit". It flinches through its input (`hurt`).
-    attackMotions: ["idle", "roar", "command", "spray", "swell", "burst", "aim", "ram", "stuck"],
+    attackMotions: [
+      "idle",
+      "roar",
+      "command",
+      "spray",
+      "swell",
+      "burst",
+      "whirl",
+      "aim",
+      "ram",
+      "stuck",
+    ],
     input: (queen) => ({ angry: queen.phase > 1, tilt: queen.tilt, ...bossInput(queen) }),
     size: (queen) => queen.rise,
     opacity: (queen) => outOfTheDark(queen.rise),

@@ -1,7 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ANT_QUEEN } from "../content/enemies.ts";
 import { GIANT_CUTTER } from "../content/minibosses.ts";
 import { BOSS_WAVES } from "../content/waves.ts";
-import { createState, type BulletAnt, type GameState, type GiantCutter } from "../sim/state.ts";
+import {
+  createState,
+  type AntQueen,
+  type BulletAnt,
+  type GameState,
+  type GiantCutter,
+} from "../sim/state.ts";
 import { runUntil } from "../sim/testing.ts";
 import { createBossMarksView } from "./boss-marks-view.ts";
 
@@ -10,7 +17,7 @@ function shown(view: ReturnType<typeof createBossMarksView>) {
   return view.object.children.filter((child) => child.visible);
 }
 
-describe("the marks of the attacks of the mini boss prototypes", () => {
+describe("the marks of the attacks of the mini bosses and of the queen", () => {
   beforeEach(() => {
     // jsdom has no 2D canvas: the glow paints into this fake.
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
@@ -65,6 +72,40 @@ describe("the marks of the attacks of the mini boss prototypes", () => {
     boss.fromY = 0;
     boss.aimX = 1;
     boss.aimY = 0;
+    view.update(state);
+    expect(shown(view)).toHaveLength(0);
+    view.dispose();
+  });
+
+  it("shows the mark of the smash of the queen while she aims and rams to it, and the lines of her whirl", () => {
+    const view = createBossMarksView();
+    const state: GameState = createState(1, BOSS_WAVES.antqueen);
+    const queen = state.enemies.find((enemy): enemy is AntQueen => enemy.kind === "antqueen")!;
+    runUntil(state, () => queen.state === "idle");
+    queen.state = "aiming";
+    queen.stateTicks = 0;
+    view.update(state);
+    // A plain ram has no mark.
+    expect(shown(view)).toHaveLength(0);
+    // Her smash: the shadow and a dotted ring, while she aims and when her aim is fixed.
+    queen.smashLeft = ANT_QUEEN.smashReach;
+    view.update(state);
+    expect(shown(view)).toHaveLength(1 + 2 * ANT_QUEEN.smashShots);
+    queen.stateTicks = 1000;
+    view.update(state);
+    expect(shown(view)).toHaveLength(1 + 2 * ANT_QUEEN.smashShots);
+    queen.state = "ramming";
+    view.update(state);
+    expect(shown(view)).toHaveLength(1 + 2 * ANT_QUEEN.smashShots);
+    queen.state = "halting";
+    queen.smashLeft = null;
+    view.update(state);
+    expect(shown(view)).toHaveLength(0);
+    // The warning of her whirl: a line and its outline for each jet.
+    queen.state = "winding";
+    view.update(state);
+    expect(shown(view)).toHaveLength(2 * ANT_QUEEN.whirlJets);
+    queen.state = "whirling";
     view.update(state);
     expect(shown(view)).toHaveLength(0);
     view.dispose();

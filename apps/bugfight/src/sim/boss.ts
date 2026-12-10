@@ -1,4 +1,9 @@
-import { BOSS_RULES, type BossInfo } from "../content/enemies.ts";
+import {
+  BOSS_RULES,
+  type BossInfo,
+  type MiniBossPhase,
+  type PhaseNumber,
+} from "../content/enemies.ts";
 import { BOSS_CHOICES, BOSS_INFO } from "../content/waves.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { ABOVE_FIELD, setState, ticksOf } from "./enemy-helpers.ts";
@@ -13,6 +18,11 @@ import type { BossParts, Enemy, GameState } from "./state.ts";
  * its state with the states "waiting", "entering", "roaring" and "raging", and its case in `cryLengthOf()` in
  * `boss-bar.ts`. The compiler shows each missing part.
  */
+
+/** The numbers of all phases, in their order. */
+const PHASE_NUMBERS = [1, 2, 3, 4, 5] as const satisfies readonly PhaseNumber[];
+/** The numbers of the phases of a mini boss. */
+const MINI_BOSS_PHASES = [1, 2, 3] as const satisfies readonly MiniBossPhase[];
 
 /** A boss in the field. */
 export type Boss = Extract<Enemy, { kind: (typeof BOSS_CHOICES)[number] }>;
@@ -115,20 +125,55 @@ export function flinch(boss: Boss, before: number, open: boolean): void {
   boss.trailTicks = ticksOf(BOSS_RULES.trailSeconds);
 }
 
-/** The phase after each phase. The last phase has none. */
-const NEXT_PHASE = { 1: 2, 2: 3, 3: null } as const;
+/** Where its phase `phase` starts (a part of its full hit points), or null if the boss has no such phase. */
+function phaseStart(boss: Boss, phase: number): number | null {
+  const number = PHASE_NUMBERS.find((each) => each === phase);
+  if (number === undefined) return null;
+  return BOSS_INFO[boss.kind].phases[number]?.from ?? null;
+}
+
+/**
+ * The boss gets its phase `phase`. The queen of the ants, the boss of a chapter, has the phases 1 to 5, a mini boss the
+ * phases 1 to 3.
+ */
+function setPhase(boss: Boss, phase: PhaseNumber): void {
+  if (boss.kind === "antqueen") {
+    boss.phase = phase;
+    return;
+  }
+  const mini = MINI_BOSS_PHASES.find((each) => each === phase);
+  if (mini !== undefined) boss.phase = mini;
+}
+
+/** The number of its phases: 3 for a mini boss, 5 for the boss of a chapter. */
+export function phaseCount(boss: Boss): number {
+  return PHASE_NUMBERS.filter((phase) => phaseStart(boss, phase) !== null).length;
+}
+
+/**
+ * True in the last third of its phases: the last phase of a mini boss, the phases 4 and 5 of the boss of a chapter.
+ * Then it loses its mind (its face), and its music and its bar get faster.
+ */
+export function isDesperate(boss: Boss): boolean {
+  return boss.phase > (phaseCount(boss) * 2) / 3;
+}
+
+/** The parts of its full hit points where its phases after the first start, in their order: its bar has a notch there. */
+export function phaseStarts(boss: Boss): number[] {
+  return PHASE_NUMBERS.slice(1).flatMap((phase) => phaseStart(boss, phase) ?? []);
+}
 
 /**
  * After a hit: when its hit points fall to the start of its next phase, the next phase starts with a cry of rage
  * (the state "raging"). One hit starts one phase at most: nothing hurts it in its cry. Returns true if a phase started:
- * then the boss sets up its new phase.
+ * then the boss sets up its new phase. Its last phase has no next phase.
  */
 export function nextPhase(boss: Boss, events: SimEvent[]): boolean {
-  const next = NEXT_PHASE[boss.phase];
-  if (next === null || boss.hitPoints <= 0) return false;
-  const info = BOSS_INFO[boss.kind];
-  if (boss.hitPoints > info.hitPoints * info.phases[next].from) return false;
-  boss.phase = next;
+  const next = PHASE_NUMBERS.find((phase) => phase === boss.phase + 1);
+  const start = next === undefined ? null : phaseStart(boss, next);
+  if (next === undefined || start === null || boss.hitPoints <= 0) return false;
+  if (boss.hitPoints > BOSS_INFO[boss.kind].hitPoints * start) return false;
+  setPhase(boss, next);
   setState(boss, "raging");
   events.push({ type: "boss-rage", x: boss.x, y: boss.y, boss: boss.kind });
   return true;
