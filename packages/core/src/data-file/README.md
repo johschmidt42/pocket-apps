@@ -24,6 +24,7 @@ All names come from `@pocket-apps/core/data-file`. The test helpers come from `@
 - The store does not save these files with the data file and does not check them for conflicts. The app writes a file when the user acts, for example after the user picks a photo.
 - The promise of `files.write()` fails if the write fails. The status line does not show it, so the app shows its own message.
 - `files` is `null` only with `folderOptional` while there is no folder.
+- `files` is the same object at each render of one folder. An effect that reads a file can have `files` in its dependencies: it runs again only for another folder.
 
 ## What the user sees
 

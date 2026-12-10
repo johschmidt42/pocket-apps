@@ -103,6 +103,16 @@ export function createDataFileStore<T>(schema: DataSchema<T>, options: DataFileS
   const retryDelayMs = options.retryDelayMs ?? 5000;
   const folderOptional = options.folderOptional ?? false;
   const folderPrompt = options.folderPrompt ?? "card";
+  // One `files` object per folder. Then an effect that reads an extra file (for example a photo)
+  // does not run again at each render, for example at each save.
+  const filesByFolder = new WeakMap<DataFolder, ExtraFiles>();
+  function filesOf(folder: DataFolder): ExtraFiles {
+    const known = filesByFolder.get(folder);
+    if (known) return known;
+    const files = extraFiles(folder, schema.app);
+    filesByFolder.set(folder, files);
+    return files;
+  }
   // Without a folder, the data stays `initial()`. Nothing can change it.
   const noFolderApi = (changeFolder: () => void): DataFileApi<T> => ({
     data: schema.initial(),
@@ -347,7 +357,7 @@ export function createDataFileStore<T>(schema: DataSchema<T>, options: DataFileS
       update: (updater) => {
         dispatch({ type: "updated", updater });
       },
-      files: extraFiles(folder, schema.app),
+      files: filesOf(folder),
       chooseFolder: changeFolder,
       save: state.save,
     };
