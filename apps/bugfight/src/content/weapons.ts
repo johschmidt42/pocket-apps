@@ -149,8 +149,15 @@ export const SEED_SHOOTER = {
   damage: 8,
   /** Two stones of one shot fly side by side, with this distance. */
   gap: 12,
-  /** A piercing stone (`SeedCore` "pierce") flies on through this many enemies. */
+  /**
+   * A piercing stone (`SeedCore` "pierce") flies on through this many enemies. After each enemy that it flies through,
+   * it keeps `pierceDamage` of its damage. (With its full damage, it was much stronger than the splitting stone: it
+   * hit two ants of a block nearly always. With 75 %, the second hit kills no flying ant at the fire power 1 and 2:
+   * the splitting stone is better against blocks of weak ants, the piercing stone against columns and tough enemies.
+   * The user's question, measured with the bot on 2026-12-10.)
+   */
   pierceThrough: 1,
+  pierceDamage: 0.75,
   /**
    * A splitting stone (`SeedCore` "split") bursts at its hit into `count` splinters. They fly on up, `angle` (radians)
    * to the left and to the right, at `speed` of the speed of the stone, each with `damage` of its damage and `radius`

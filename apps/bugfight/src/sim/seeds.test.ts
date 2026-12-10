@@ -199,14 +199,15 @@ describe("the kinds of stones (a prototype of the upgrades)", () => {
     expect(hurtAnts(state)).toHaveLength(1);
   });
 
-  test("a piercing stone flies on through the first ant and hurts the second one too, each one time", () => {
+  test("a piercing stone flies on through the first ant and hurts the second one too, each one time, the second one less", () => {
     const state = twoInLine("pierce");
     step(state, FIRE);
     expect(state.seeds[0]?.kind).toBe("piercer");
     const events = run(state, 0.5, NO_INPUT);
     expect(hurtAnts(state)).toHaveLength(2);
     expect(count(events, "seed-pierce")).toBe(1);
-    for (const ant of state.enemies) expect(1000 - ant.hitPoints).toBe(SEED_SHOOTER.damage);
+    const losses = state.enemies.map((ant) => 1000 - ant.hitPoints).sort((a, b) => b - a);
+    expect(losses).toEqual([SEED_SHOOTER.damage, SEED_SHOOTER.damage * SEED_SHOOTER.pierceDamage]);
   });
 
   test("a splitting stone bursts at its first hit into two weaker splinters that fly on to the sides", () => {

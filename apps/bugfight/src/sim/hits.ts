@@ -11,7 +11,7 @@ import {
   STAYING_BREAK_SECONDS,
   WAVE_BREAK_SECONDS,
 } from "../content/tuning.ts";
-import { BURNING_GLASS, DANDELION, lensOf } from "../content/weapons.ts";
+import { BURNING_GLASS, DANDELION, lensOf, SEED_SHOOTER } from "../content/weapons.ts";
 import { isWrapped } from "./cocoons.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import { simOf, type HitBy } from "./enemy-kinds.ts";
@@ -181,6 +181,7 @@ function flyOn(seed: Seed, enemy: Enemy, events: SimEvent[]): Seed[] {
     case "piercer":
       if (seed.pierce <= 0) return [];
       seed.pierce -= 1;
+      seed.damage *= SEED_SHOOTER.pierceDamage;
       seed.hit.push(enemy.id);
       events.push({ type: "seed-pierce", x: seed.x, y: seed.y });
       return [seed];
