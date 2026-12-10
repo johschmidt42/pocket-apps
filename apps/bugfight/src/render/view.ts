@@ -14,6 +14,7 @@ import { createArmoryView, type Armory } from "./armory-view.ts";
 import { createWorkbenchView, type Workbench } from "./workbench-view.ts";
 import { createBeamView } from "./beam-view.ts";
 import { createFluffView } from "./fluff-view.ts";
+import { createBurnsView } from "./burns-view.ts";
 import { createCocoonsView } from "./cocoons-view.ts";
 import { createEffects } from "./effects.ts";
 import { createEnemiesView } from "./enemies-view.ts";
@@ -189,6 +190,7 @@ const SCENE_ORDER = [
   "falls",
   "lanterns",
   "cocoons",
+  "burns",
   "showcase",
   "bough",
   "blasts",
@@ -243,6 +245,7 @@ const UPDATE_ORDER = allLayers([
   "lanterns",
   "showcase",
   "cocoons",
+  "burns",
   "blasts",
   "specialBursts",
   "specials",
@@ -309,6 +312,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const specials = createSpecialsView();
   const specialBursts = createSpecialBurstsView();
   const cocoons = createCocoonsView();
+  const burns = createBurnsView();
   const gallery = createGalleryView();
   const armory = createArmoryView();
   const workbench = createWorkbenchView();
@@ -404,6 +408,14 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: null,
       dispose: cocoons.dispose,
+    },
+    burns: {
+      object: burns.object,
+      update: (state, moment) => {
+        burns.update(state, moment.alpha, moment.seconds);
+      },
+      reset: null,
+      dispose: burns.dispose,
     },
     blasts: {
       object: blasts.object,

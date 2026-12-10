@@ -189,11 +189,11 @@ export const SEED_SHOOTER = {
   chili: { damage: 0.75, burn: 0.8, seconds: 2, pulsesPerSecond: 4 },
   /**
    * The resin stone (`SeedCore` "resin"): its hit has `damage` of the damage, and sticks the enemy for `seconds`. A
-   * sticky enemy moves and attacks with `slow` of its speed, a boss with `bossSlow`. Measured with the bot (2026-12-10,
-   * fire power 3): as fast as plain, but safer: against the seed cracker 3.5 spots lost (plain: 6). Thus the chili
-   * stone kills bosses faster, the resin stone keeps Seven alive.
+   * sticky enemy moves and attacks with `slow` of its speed. A boss does not stick (the user's wish, 2026-12-10).
+   * Measured with the bot (2026-12-10, fire power 3): as fast as plain, but safer against waves with divers. Thus the
+   * chili stone kills bosses faster, the resin stone keeps Seven alive in the waves.
    */
-  resin: { damage: 1, seconds: 1.5, slow: 0.35, bossSlow: 0.75 },
+  resin: { damage: 1, seconds: 1.5, slow: 0.35 },
 };
 
 /**

@@ -176,14 +176,14 @@ const HIT_SPARKS: Burst = {
   size: 3.5,
   seconds: 0.2,
 };
-/** A chili stone sets an enemy on fire: a puff of hot orange sparks. */
+/** A chili stone sets an enemy on fire: a burst of hot orange sparks. */
 const CHILI_FLARE: Burst = {
-  count: 7,
+  count: 14,
   colors: [glow("#ffb347"), glow("#ff5a1f"), glow("#ffe28a")],
-  slowest: 60,
-  fastest: 220,
-  size: 4.5,
-  seconds: 0.35,
+  slowest: 80,
+  fastest: 320,
+  size: 5.5,
+  seconds: 0.4,
 };
 /** A burning enemy: embers rise from it while its fire lasts. */
 const CHILI_EMBERS: Burst = {
@@ -210,7 +210,7 @@ const RESIN_SPLASH: Burst = {
 /** A sticky enemy drips resin while it sticks. */
 const RESIN_DRIP: Burst = { ...RESIN_SPLASH, count: 1, slowest: 0, fastest: 30, size: 3.5 };
 /** Embers and drips per second on a burning or sticky enemy. */
-const EMBERS_PER_SECOND = 14;
+const EMBERS_PER_SECOND = 24;
 const DRIPS_PER_SECOND = 6;
 /** Seven loses a spot: red and black bits, and bright sparks. */
 const PLAYER_BITS: Burst = {

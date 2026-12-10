@@ -58,7 +58,7 @@ describe("the fire of the chili stones", () => {
 });
 
 describe("the resin of the resin stones", () => {
-  it("lets a sticky enemy move in a part of the ticks, a boss in more of them, until the resin dries", () => {
+  it("lets a sticky enemy move in a part of the ticks until the resin dries; a boss does not stick, until the resin dries", () => {
     const state = oneAnt(1000);
     const ant = state.enemies[0]!;
     expect(speedShare(state, ant)).toBe(1);
@@ -80,10 +80,12 @@ describe("the resin of the resin stones", () => {
     const boss = createState(1, BOSS_WAVES.seedcracker);
     const cracker = boss.enemies.find((enemy) => enemy.kind === "seedcracker")!;
     stick(boss, cracker);
-    expect(speedShare(boss, cracker)).toBe(SEED_SHOOTER.resin.bossSlow);
-    // The resin of a dead enemy is gone.
-    boss.enemies.length = 0;
-    drySticky(boss);
     expect(boss.sticky).toHaveLength(0);
+    expect(speedShare(boss, cracker)).toBe(1);
+    // The resin of a dead enemy is gone.
+    stick(state, ant);
+    state.enemies.length = 0;
+    drySticky(state);
+    expect(state.sticky).toHaveLength(0);
   });
 });

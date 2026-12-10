@@ -28,8 +28,9 @@ export function ignite(state: GameState, enemy: Enemy, damage: number): void {
   burn.ticks = BURN_TICKS;
 }
 
-/** A resin stone hit the enemy: it sticks for the full time again. */
+/** A resin stone hit the enemy: it sticks for the full time again. A boss does not stick. */
 export function stick(state: GameState, enemy: Enemy): void {
+  if (isBossKind(enemy.kind)) return;
   const sticky = state.sticky.find((candidate) => candidate.id === enemy.id);
   if (sticky === undefined) state.sticky.push({ id: enemy.id, ticks: STICKY_TICKS, carry: 0 });
   else sticky.ticks = STICKY_TICKS;
@@ -77,10 +78,9 @@ export function drySticky(state: GameState): void {
   state.sticky.length = kept;
 }
 
-/** The share of its speed that an enemy has: less while it sticks, a little less for a boss. */
+/** The share of its speed that an enemy has: less while it sticks. */
 export function speedShare(state: GameState, enemy: Enemy): number {
-  if (!state.sticky.some((sticky) => sticky.id === enemy.id)) return 1;
-  return isBossKind(enemy.kind) ? SEED_SHOOTER.resin.bossSlow : SEED_SHOOTER.resin.slow;
+  return state.sticky.some((sticky) => sticky.id === enemy.id) ? SEED_SHOOTER.resin.slow : 1;
 }
 
 /**

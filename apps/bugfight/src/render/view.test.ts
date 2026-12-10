@@ -1422,12 +1422,23 @@ describe("the picture of the game", () => {
       { type: "seed-burn", x: 0, y: 0 },
       { type: "seed-stick", x: 0, y: 0 },
     ]);
-    const bodies = scene
-      .getObjectByName("seeds")!
-      .children.map((group) =>
-        ((group.children[0] as Mesh).material as MeshBasicMaterial).color.getHexString(),
-      );
-    expect(bodies.slice(0, 2)).toEqual(["ff4a26", "f0b040"]);
+    // A chili stone glows and pulls a trail of flame; a resin stone is a golden drop with a shine.
+    const [chili, resin] = scene.getObjectByName("seeds")!.children;
+    const glows = (stone: Three.Object3D) =>
+      stone.children.slice(0, 2).every((part) => part.visible);
+    expect(glows(chili!)).toBe(true);
+    expect(glows(resin!)).toBe(true);
+    const body = (stone: Three.Object3D) =>
+      ((stone.children[2]!.children[0] as Mesh).material as MeshBasicMaterial).color;
+    expect(body(chili!).r).toBeGreaterThan(1);
+    expect(body(resin!).getHexString()).toBe("f0a830");
+    // A burning ant has a fire of flames.
+    state.burns = [{ id: ant!.id, damage: 10, ticks: 200, pulseTicks: 30 }];
+    show(view, state, 0.05);
+    expect(scene.getObjectByName("burns")!.children).toHaveLength(1);
+    state.burns = [];
+    show(view, state, 0.05);
+    expect(scene.getObjectByName("burns")!.children).toHaveLength(0);
     view.dispose();
   });
 
