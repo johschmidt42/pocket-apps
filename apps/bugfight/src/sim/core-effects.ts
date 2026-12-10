@@ -16,24 +16,33 @@ const BURN_TICKS = ticksOf(SEED_SHOOTER.chili.seconds);
 const PULSE_TICKS = Math.round(TICKS_PER_SECOND / SEED_SHOOTER.chili.pulsesPerSecond);
 const STICKY_TICKS = ticksOf(SEED_SHOOTER.resin.seconds);
 
-/** A chili stone with this damage hit the enemy: its fire gets more, and burns again for its full time. */
-export function ignite(state: GameState, enemy: Enemy, damage: number): void {
+/**
+ * A chili stone with this damage hit the enemy: its fire gets more, and burns again for its full time. A boss does not
+ * burn (the user's wish, 2026-12-10). Returns true if the enemy burns.
+ */
+export function ignite(state: GameState, enemy: Enemy, damage: number): boolean {
+  if (isBossKind(enemy.kind)) return false;
   const added = damage * SEED_SHOOTER.chili.burn;
   const burn = state.burns.find((candidate) => candidate.id === enemy.id);
   if (burn === undefined) {
     state.burns.push({ id: enemy.id, damage: added, ticks: BURN_TICKS, pulseTicks: PULSE_TICKS });
-    return;
+    return true;
   }
   burn.damage += added;
   burn.ticks = BURN_TICKS;
+  return true;
 }
 
-/** A resin stone hit the enemy: it sticks for the full time again. A boss does not stick. */
-export function stick(state: GameState, enemy: Enemy): void {
-  if (isBossKind(enemy.kind)) return;
+/**
+ * A resin stone hit the enemy: it sticks for the full time again. A boss does not stick (the user's wish,
+ * 2026-12-10). Returns true if the enemy sticks.
+ */
+export function stick(state: GameState, enemy: Enemy): boolean {
+  if (isBossKind(enemy.kind)) return false;
   const sticky = state.sticky.find((candidate) => candidate.id === enemy.id);
   if (sticky === undefined) state.sticky.push({ id: enemy.id, ticks: STICKY_TICKS, carry: 0 });
   else sticky.ticks = STICKY_TICKS;
+  return true;
 }
 
 /**

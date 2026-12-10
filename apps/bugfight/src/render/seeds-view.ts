@@ -21,46 +21,57 @@ export type SeedsView = {
   dispose: () => void;
 };
 
-/** One picture of a stone: its body with its outline, and the glow, the trail and the shine that some kinds have. */
+/** One picture of a stone: its body with its outline, and the glow, the trails and the shine that some kinds have. */
 type Picture = {
   group: Group;
   shape: Group;
   body: Mesh;
   halo: Mesh;
   trail: Mesh;
+  /** The hot yellow middle of a trail of flame. */
+  core: Mesh;
   shine: Mesh;
 };
 
+/** A trail behind a stone, in radii of the stone. */
+type Trail = { color: Color; length: number; width: number; opacity: number };
+
+/** The look of a kind of stone: its body color, its length (to its width), its halo and trails (or none). */
+type Look = {
+  body: Color;
+  length: number;
+  halo: { color: Color; size: number; opacity: number } | null;
+  trail: Trail | null;
+  core: Trail | null;
+  shine: boolean;
+};
+
+/** A plain cherry stone: pale, with no glow and no trail. */
+const PLAIN: Look = {
+  body: new Color("#f3d39a"),
+  length: 1.5,
+  halo: null,
+  trail: null,
+  core: null,
+  shine: false,
+};
+
 /**
- * The look of each kind of stone: its body color, its length (to its width), and its halo and trail (or none). A
- * chili stone glows red-hot and pulls a trail of flame; a resin stone is a golden drop with a bright shine and a short
- * golden tail.
+ * The look of each kind of stone. A chili stone is a small fireball: a hot body, a wide glow, and a long trail of flame
+ * with a yellow middle. A resin stone is a golden drop with a bright shine and a short golden tail.
  */
-const LOOKS: Record<
-  Seed["kind"],
-  {
-    body: Color;
-    length: number;
-    halo: { color: Color; size: number; opacity: number } | null;
-    trail: { color: Color; length: number; width: number; opacity: number } | null;
-    shine: boolean;
-  }
-> = {
-  stone: { body: new Color("#f3d39a"), length: 1.5, halo: null, trail: null, shine: false },
-  splitter: { body: new Color("#f3d39a"), length: 1.5, halo: null, trail: null, shine: false },
-  splinter: { body: new Color("#f3d39a"), length: 1.5, halo: null, trail: null, shine: false },
+const LOOKS: Record<Seed["kind"], Look> = {
+  stone: PLAIN,
+  splitter: PLAIN,
+  splinter: PLAIN,
   // A piercing stone is a red-brown cherry stone with a point: the player sees that it goes through.
-  piercer: { body: new Color("#d9784a"), length: 2, halo: null, trail: null, shine: false },
+  piercer: { ...PLAIN, body: new Color("#d9784a"), length: 2 },
   chili: {
-    body: new Color("#ff5a1f").multiplyScalar(1.7),
+    body: new Color("#ffb070").multiplyScalar(2.2),
     length: 1.6,
-    halo: { color: new Color("#ff6a1a"), size: 4.2, opacity: 0.7 },
-    trail: {
-      color: new Color("#ff4a12").multiplyScalar(1.5),
-      length: 7,
-      width: 2.2,
-      opacity: 0.85,
-    },
+    halo: { color: new Color("#ff5a14"), size: 7, opacity: 0.9 },
+    trail: { color: new Color("#ff3d0c").multiplyScalar(1.8), length: 13, width: 3.4, opacity: 1 },
+    core: { color: new Color("#ffd25a").multiplyScalar(2), length: 7, width: 1.6, opacity: 1 },
     shine: false,
   },
   resin: {
@@ -68,6 +79,7 @@ const LOOKS: Record<
     length: 1.7,
     halo: { color: new Color("#ffc24a"), size: 3, opacity: 0.35 },
     trail: { color: new Color("#f5b840"), length: 3.2, width: 1.3, opacity: 0.45 },
+    core: null,
     shine: true,
   },
 };
@@ -113,9 +125,12 @@ export function createSeedsView(): SeedsView {
     const trail = new Mesh(plane, additive(flameTexture));
     trail.rotation.z = Math.PI;
     trail.position.z = -0.5;
-    group.add(halo, trail, shape);
+    const core = new Mesh(plane, additive(flameTexture));
+    core.rotation.z = Math.PI;
+    core.position.z = -0.4;
+    group.add(halo, trail, shape, core);
     object.add(group);
-    return { group, shape, body, halo, trail, shine: spark };
+    return { group, shape, body, halo, trail, core, shine: spark };
   };
 
   return {
@@ -142,13 +157,8 @@ export function createSeedsView(): SeedsView {
           picture.halo.scale.setScalar(look.halo.size * flicker);
           setColor(picture.halo, look.halo.color, look.halo.opacity);
         }
-        picture.trail.visible = look.trail !== null;
-        if (look.trail !== null) {
-          const length = look.trail.length * flicker;
-          picture.trail.scale.set(look.trail.width, length, 1);
-          picture.trail.position.y = -length * 0.42;
-          setColor(picture.trail, look.trail.color, look.trail.opacity);
-        }
+        showTrail(picture.trail, look.trail, flicker);
+        showTrail(picture.core, look.core, 2 - flicker);
       });
     },
     dispose() {
@@ -158,13 +168,23 @@ export function createSeedsView(): SeedsView {
       flameTexture.dispose();
       shine.dispose();
       for (const material of bodies.values()) material.dispose();
-      for (const { halo, trail } of pictures) {
-        for (const mesh of [halo, trail]) {
+      for (const { halo, trail, core } of pictures) {
+        for (const mesh of [halo, trail, core]) {
           if (mesh.material instanceof MeshBasicMaterial) mesh.material.dispose();
         }
       }
     },
   };
+}
+
+/** Shows a trail behind a stone (its foot at the stone), or hides it. `flicker` makes it longer or shorter. */
+function showTrail(mesh: Mesh, trail: Trail | null, flicker: number): void {
+  mesh.visible = trail !== null;
+  if (trail === null) return;
+  const length = trail.length * flicker;
+  mesh.scale.set(trail.width, length, 1);
+  mesh.position.y = -length * 0.42;
+  setColor(mesh, trail.color, trail.opacity);
 }
 
 /** Gives the glow or the trail of a stone its color and its opacity. */

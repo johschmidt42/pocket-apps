@@ -209,6 +209,38 @@ const RESIN_SPLASH: Burst = {
 };
 /** A sticky enemy drips resin while it sticks. */
 const RESIN_DRIP: Burst = { ...RESIN_SPLASH, count: 1, slowest: 0, fastest: 30, size: 3.5 };
+/** Each pulse of a fire hurts: a burst of flame sparks, and a puff of fire that rises. */
+const FIRE_PULSE: Burst = {
+  count: 10,
+  colors: [glow("#ff7a1a"), glow("#ffc24a"), glow("#ff3d12")],
+  slowest: 70,
+  fastest: 260,
+  size: 5.5,
+  seconds: 0.45,
+  fall: -220,
+  look: "spark",
+};
+const FIRE_PUFF: Burst = {
+  count: 3,
+  colors: [glow("#ff6a14"), glow("#ffb347")],
+  slowest: 20,
+  fastest: 70,
+  size: 18,
+  seconds: 0.4,
+  fall: -320,
+  look: "puff",
+};
+/** A chili stone sprays small sparks behind it on its way. */
+const CHILI_SPARKS: Burst = {
+  count: 1,
+  colors: [glow("#ffd25a"), glow("#ff7a1a"), glow("#ff3d12")],
+  slowest: 20,
+  fastest: 110,
+  size: 3,
+  seconds: 0.3,
+  look: "spark",
+};
+const CHILI_SPARKS_PER_SECOND = 40;
 /** Embers and drips per second on a burning or sticky enemy. */
 const EMBERS_PER_SECOND = 24;
 const DRIPS_PER_SECOND = 6;
@@ -710,19 +742,41 @@ type DyingBoss = {
   nextPop: number;
 };
 
-/** Embers rise from each burning enemy, and resin drips from each sticky one (the chili and the resin stones). */
+/**
+ * The marks of the chili and the resin stones: sparks fly from each chili stone on its way, embers rise from each
+ * burning enemy, and each pulse of a fire (its damage got less: `burned` keeps the damage of the last picture) throws
+ * a burst of flame, so that the player sees the fire hurt. Resin drips from each sticky enemy.
+ */
 function emitCoreMarks(
   state: GameState,
   time: number,
   seconds: number,
   particles: Particles,
+  burned: Map<number, number>,
 ): void {
+  const sparks = puffsIn(time, seconds, CHILI_SPARKS_PER_SECOND);
+  if (sparks > 0) {
+    for (const seed of state.seeds) {
+      if (seed.kind === "chili") particles.burst(seed.x, seed.y - seed.radius * 2, CHILI_SPARKS);
+    }
+  }
+  const burning = new Set<number>();
+  for (const burn of state.burns) {
+    burning.add(burn.id);
+    const before = burned.get(burn.id);
+    burned.set(burn.id, burn.damage);
+    const enemy = state.enemies.find((candidate) => candidate.id === burn.id);
+    if (enemy === undefined || before === undefined || burn.damage >= before) continue;
+    particles.burst(enemy.x, enemy.y, FIRE_PULSE);
+    particles.burst(enemy.x, enemy.y, FIRE_PUFF);
+  }
+  for (const id of burned.keys()) if (!burning.has(id)) burned.delete(id);
   const embers = puffsIn(time, seconds, EMBERS_PER_SECOND);
   const drips = puffsIn(time, seconds, DRIPS_PER_SECOND);
   if (embers === 0 && drips === 0) return;
   for (const enemy of state.enemies) {
     const radius = bodyOf(enemy.kind).radius * 0.6;
-    if (embers > 0 && state.burns.some((burn) => burn.id === enemy.id)) {
+    if (embers > 0 && burning.has(enemy.id)) {
       for (let ember = 0; ember < embers; ember++) {
         const turn = (time * 7 + ember * 2.4 + enemy.id) % (Math.PI * 2);
         particles.burst(
@@ -745,6 +799,8 @@ export function createEffects(seed: number): Effects {
   let time = 0;
   /** The bosses that die now. */
   let dyingBosses: DyingBoss[] = [];
+  /** The damage of each fire in the last picture: a pulse makes it less. */
+  const burned = new Map<number, number>();
 
   /**
    * A dying boss in this time: small blasts pop on its body, faster and faster, and the screen shakes more and more.
@@ -1144,7 +1200,7 @@ export function createEffects(seed: number): Effects {
       dyingBosses = dyingBosses.filter((boss) => advanceDeath(boss, seconds));
       emitStink(state, seconds);
       emitTrails(state, seconds);
-      emitCoreMarks(state, time, seconds, particles);
+      emitCoreMarks(state, time, seconds, particles, burned);
       // An angry wasp (its nest is gone) leaves a trail of hot red sparks: the player sees its rage.
       const sparks = puffsIn(time, seconds, RAGE_TRAIL_PER_SECOND);
       if (sparks > 0) {
@@ -1163,6 +1219,7 @@ export function createEffects(seed: number): Effects {
     reset() {
       trauma = 0;
       dyingBosses = [];
+      burned.clear();
       particles.reset();
     },
     dispose: particles.dispose,

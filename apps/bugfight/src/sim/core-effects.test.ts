@@ -79,8 +79,11 @@ describe("the resin of the resin stones", () => {
 
     const boss = createState(1, BOSS_WAVES.seedcracker);
     const cracker = boss.enemies.find((enemy) => enemy.kind === "seedcracker")!;
-    stick(boss, cracker);
+    expect(stick(boss, cracker)).toBe(false);
     expect(boss.sticky).toHaveLength(0);
+    // A boss does not burn either.
+    expect(ignite(boss, cracker, 10)).toBe(false);
+    expect(boss.burns).toHaveLength(0);
     expect(speedShare(boss, cracker)).toBe(1);
     // The resin of a dead enemy is gone.
     stick(state, ant);

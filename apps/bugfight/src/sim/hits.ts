@@ -23,6 +23,7 @@ import { DROPS } from "../content/drops.ts";
 import { PLAYER_HIT_RADIUS, type Enemy, type GameState, type Seed } from "./state.ts";
 import { splintersOf } from "./seeds.ts";
 import { ignite, stick } from "./core-effects.ts";
+import { isBossKind } from "./boss.ts";
 import { stinkHurts } from "./stink.ts";
 import { burnLeaf, catchInLeaf, leafInBeam } from "./leafcutters.ts";
 import { catchSeed, tearCell, webInBeam } from "./webs.ts";
@@ -163,7 +164,7 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
         if (simOf(enemy.kind).sparks?.(enemy) === true) {
           events.push({ type: "armor-hit", kind: enemy.kind, x: seed.x, y: seed.y });
         }
-        return damageOf(enemy, "stone", seed.damage);
+        return damageOf(enemy, "stone", strikeOf(seed, enemy));
       },
       caught: (seed) => catchSeed(state, seed, events) || catchInLeaf(state, seed, events),
       passes: (seed, enemy) => seed.hit.includes(enemy.id),
@@ -171,6 +172,15 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
     },
     events,
   );
+}
+
+/**
+ * The damage of a stone on an enemy. A boss does not burn: a chili stone hits it with the full damage of a plain stone.
+ */
+function strikeOf(seed: Seed, enemy: Enemy): number {
+  return seed.kind === "chili" && isBossKind(enemy.kind)
+    ? seed.damage / SEED_SHOOTER.chili.damage
+    : seed.damage;
 }
 
 /**
@@ -191,14 +201,12 @@ function flyOn(state: GameState, seed: Seed, enemy: Enemy, events: SimEvent[]): 
       return splintersOf(seed, enemy.id);
     // A chili stone sets a living enemy on fire, a resin stone sticks it.
     case "chili":
-      if (enemy.hitPoints > 0) {
-        ignite(state, enemy, seed.damage);
+      if (enemy.hitPoints > 0 && ignite(state, enemy, seed.damage)) {
         events.push({ type: "seed-burn", x: seed.x, y: seed.y });
       }
       return [];
     case "resin":
-      if (enemy.hitPoints > 0) {
-        stick(state, enemy);
+      if (enemy.hitPoints > 0 && stick(state, enemy)) {
         events.push({ type: "seed-stick", x: seed.x, y: seed.y });
       }
       return [];

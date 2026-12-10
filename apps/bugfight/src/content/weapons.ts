@@ -181,12 +181,12 @@ export const SEED_SHOOTER = {
   /**
    * The chili stone (`SeedCore` "chili"): its hit has `damage` of the damage, and sets the enemy on fire. Each hit adds
    * `burn` times its own damage to the fire. The fire burns all of it in the `seconds` after the last hit, in
-   * `pulsesPerSecond` pulses. Thus a chili stone is weak at once, and strong against an enemy that the player hits
-   * again and again. Measured with the bot (2026-12-10, fire power 3): it beats the seed cracker in 43.7 s with 3.3
-   * spots lost (plain: 60.8 s, 6 spots), and beetles faster; against some swarms it is slower than plain. With 60 % at
-   * once, it was slower than plain against nearly all waves.
+   * `pulsesPerSecond` pulses. The fire burns through armor and plates. A boss does not burn (the user's wish,
+   * 2026-12-10): a chili stone hits it with the full damage. Measured with the bot (2026-12-10): strong against tough
+   * and armored enemies (rhino beetles 10.4 s against 21.1 s plain, guard ants 12.2 s against 33.0 s at fire power 3),
+   * a little slower against swarms of weak ants and mosquitoes.
    */
-  chili: { damage: 0.75, burn: 0.8, seconds: 2, pulsesPerSecond: 4 },
+  chili: { damage: 0.8, burn: 1, seconds: 2, pulsesPerSecond: 4 },
   /**
    * The resin stone (`SeedCore` "resin"): its hit has `damage` of the damage, and sticks the enemy for `seconds`. A
    * sticky enemy moves and attacks with `slow` of its speed. A boss does not stick (the user's wish, 2026-12-10).

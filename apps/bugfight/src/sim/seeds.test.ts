@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { ANT } from "../content/enemies.ts";
 import { barrelOf, SEED_SHOOTER, seedsOf, type SeedCore } from "../content/weapons.ts";
-import { FIRST_ANTS } from "../content/waves.ts";
+import { BOSS_WAVES, FIRST_ANTS } from "../content/waves.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT, type Input } from "./input.ts";
@@ -305,5 +305,25 @@ describe("the chili and the resin stones (a prototype of the upgrades)", () => {
     // The resin dries.
     run(state, SEED_SHOOTER.resin.seconds, NO_INPUT);
     expect(state.sticky).toHaveLength(0);
+  });
+
+  test("a chili stone hits a boss like a plain stone: a boss does not burn", () => {
+    const hitBoss = (core: SeedCore) => {
+      const state = createState(1, BOSS_WAVES.seedcracker);
+      const boss = state.enemies.find((enemy) => enemy.kind === "seedcracker")!;
+      Object.assign(boss, { state: "hovering", x: 0, y: 0, prevX: 0, prevY: 0 });
+      state.enemies = [boss];
+      state.player.core = core;
+      state.player.x = 0;
+      state.player.primary = "seeds";
+      step(state, { ...NO_INPUT, weapon: "primary" });
+      step(state, FIRE);
+      const before = boss.hitPoints;
+      run(state, 0.3, NO_INPUT);
+      return { lost: before - boss.hitPoints, burns: state.burns.length };
+    };
+    const plain = hitBoss("plain");
+    expect(plain.lost).toBeGreaterThan(0);
+    expect(hitBoss("chili")).toEqual({ lost: plain.lost, burns: 0 });
   });
 });

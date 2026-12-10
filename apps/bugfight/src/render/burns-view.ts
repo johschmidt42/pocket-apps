@@ -29,9 +29,9 @@ const TONGUES = [
 
 /** The colors of the flames: over white, they glow (the bloom of `stage.ts`). */
 const FLAME_COLORS = {
-  outer: new Color("#ff3d12").multiplyScalar(1.6),
-  middle: new Color("#ff8a1c").multiplyScalar(1.9),
-  core: new Color("#ffe28a").multiplyScalar(2.2),
+  outer: new Color("#ff3d12").multiplyScalar(1.4),
+  middle: new Color("#ff7a14").multiplyScalar(1.4),
+  core: new Color("#ffc24a").multiplyScalar(1.5),
 };
 
 /** At this damage left in it, a fire has its full size. */
@@ -95,7 +95,7 @@ export function createBurnsView(): BurnsView {
         }
         const at = between(enemy, alpha);
         const radius = bodyOf(enemy.kind).radius;
-        const strength = 0.6 + 0.6 * Math.min(burn.damage / FULL_FIRE, 1);
+        const strength = 0.9 + 0.9 * Math.min(burn.damage / FULL_FIRE, 1);
         fire.group.position.set(at.x, at.y, 0);
         fire.glow.scale.setScalar(radius * 3.2 * strength * (1 + 0.08 * Math.sin(time * 17)));
         TONGUES.forEach((spec, index) => {
