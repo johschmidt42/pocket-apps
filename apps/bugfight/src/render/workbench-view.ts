@@ -61,6 +61,15 @@ const WEAPON_STAND: Stand = { x: -80, y: 40, fill: 470 };
 const HELPER_STAND: Stand = { x: 560, y: 190, fill: 300 };
 const SEVEN_STAND: Stand = { x: 480, y: -190, fill: 250 };
 
+/**
+ * The depths of the parts, from the place of the workbench (`LAYER.workbench`): the bench far behind, the figures far
+ * in front. The weapon is big and turns and tilts: its parts reach up to about 240 units to the front and to the back
+ * of its middle. With the figures near the bench, its back reached through the bench (the user saw it, 2026-12-10).
+ * The bench stays in front of the other layers of the picture (they end at `LAYER.player`), the sparks stay in front
+ * of the figures, and all stays nearer than the far edge of the camera.
+ */
+const DEPTH = { bench: -70, glow: -60, figures: 300, particles: 520 };
+
 /** The bench comes in this time when the workshop opens. */
 const FADE_SECONDS = 0.35;
 /** A bought thing flies to its target in this time; then it comes back to its place in `BACK_SECONDS`. */
@@ -110,6 +119,7 @@ export function createWorkbenchView(): WorkbenchView {
   const benchPlane = new PlaneGeometry(FIELD.width + 40, FIELD.height + 40);
   const bench = new MeshBasicMaterial({ transparent: true, depthWrite: false });
   const benchMesh = new Mesh(benchPlane, bench);
+  benchMesh.position.z = DEPTH.bench;
   object.add(benchMesh);
   /** The painted bench: painted when the workshop opens the first time. */
   let benchTexture: CanvasTexture | null = null;
@@ -124,15 +134,15 @@ export function createWorkbenchView(): WorkbenchView {
   });
   const disc = new CircleGeometry(1, 32);
   const glowMesh = new Mesh(disc, glow);
-  glowMesh.position.z = 5;
+  glowMesh.position.z = DEPTH.glow;
   glowMesh.visible = false;
   object.add(glowMesh);
 
   const figures = new Group();
-  figures.position.z = 60;
+  figures.position.z = DEPTH.figures;
   object.add(figures);
   const particles = createParticles(23);
-  particles.object.position.z = 200;
+  particles.object.position.z = DEPTH.particles;
   object.add(particles.object);
 
   // The weapon sways a little around a view from the side and the front: turned all around, it showed only its edge
@@ -285,7 +295,7 @@ export function createWorkbenchView(): WorkbenchView {
       const hovered = workbench.hover === null ? null : WORKBENCH_PLACES[workbench.hover];
       glowMesh.visible = hovered !== null;
       if (hovered !== null) {
-        glowMesh.position.set(hovered.x, hovered.y, 5);
+        glowMesh.position.set(hovered.x, hovered.y, DEPTH.glow);
         glowMesh.scale.setScalar(hovered.fill * (0.95 + 0.08 * Math.sin(time * 5)));
       }
       particles.update(seconds);
