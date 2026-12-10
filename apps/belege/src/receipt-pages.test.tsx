@@ -182,6 +182,25 @@ describe("a new receipt", () => {
     expect(screen.getByLabelText("Titel")).toHaveValue("Kabel");
   });
 
+  it("reads the file again only after a question", async () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValue(true);
+    const ask = fakeAi(ok(ANSWER), ok({ ...ANSWER, title: "Neu gelesen" }));
+    const { user } = await openApp({ ask: ask as unknown as AskAi });
+    await user.click(screen.getByRole("button", { name: "Beleg hinzufügen" }));
+    await user.upload(screen.getByLabelText("Beleg-Datei"), pdf());
+    expect(await screen.findByText("Die KI hat den Beleg gelesen.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Mit KI lesen" })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Noch einmal lesen" }));
+    expect(confirm).toHaveBeenCalledWith(
+      "Die KI liest den Beleg noch einmal. Deine Änderungen an den Positionen gehen verloren.",
+    );
+    expect(ask).toHaveBeenCalledTimes(1);
+    await user.click(screen.getByRole("button", { name: "Noch einmal lesen" }));
+    expect(await screen.findByDisplayValue("Neu gelesen")).toBeInTheDocument();
+    expect(ask).toHaveBeenCalledTimes(2);
+  });
+
   it("moves the lines to another group, and can drop the picked file", async () => {
     const ask = fakeAi(ok(ANSWER));
     const { user } = await openApp({ ask: ask as unknown as AskAi });
