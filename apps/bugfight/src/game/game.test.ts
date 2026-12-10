@@ -96,6 +96,9 @@ describe("the options in the address", () => {
     expect(readOptions("?hide_ui=true")).toMatchObject({ hideUi: true });
     expect(readOptions("?boss=bigcaterpillar")).toMatchObject({ boss: "bigcaterpillar" });
     expect(readOptions("?boss=dragon")).not.toHaveProperty("boss");
+    expect(readOptions("?core=split")).toMatchObject({ core: "split" });
+    expect(readOptions("?core=pierce")).toMatchObject({ core: "pierce" });
+    expect(readOptions("?core=laser")).not.toHaveProperty("core");
     expect(readOptions("?hide_ui=false")).not.toHaveProperty("hideUi");
     expect(readOptions("?formation=ring&entry=loop&flights=2")).toMatchObject({
       pattern: { formation: "ring", entry: "loop", flights: 2 },

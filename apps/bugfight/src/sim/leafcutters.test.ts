@@ -4,7 +4,13 @@ import { WAVES } from "../content/waves.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { burnLeaf, catchInLeaf, leafInBeam, moveLeaves, tearLeaves } from "./leafcutters.ts";
 import { NO_INPUT } from "./input.ts";
-import { createState, type FallingLeaf, type GameState, type Leafcutter } from "./state.ts";
+import {
+  createState,
+  type FallingLeaf,
+  type GameState,
+  type Leafcutter,
+  type Seed,
+} from "./state.ts";
 import { step } from "./step.ts";
 import { runUntil } from "./testing.ts";
 
@@ -28,11 +34,15 @@ function leafAt(state: GameState, x: number, y: number): FallingLeaf {
 }
 
 /** A stone of Seven at a place. */
-const stone = (x: number, y: number) => ({
+const stone = (x: number, y: number): Seed => ({
   x,
   y,
   prevX: x,
   prevY: y,
+  speedX: 0,
+  kind: "stone",
+  pierce: 0,
+  hit: [],
   speedY: 900,
   radius: 7,
   damage: 8,

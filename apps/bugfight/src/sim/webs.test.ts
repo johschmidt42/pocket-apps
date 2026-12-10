@@ -40,7 +40,19 @@ function webGame(web = finishedWeb()): GameState {
 }
 
 function stone(x: number, y: number): Seed {
-  return { x, y, prevX: x, prevY: y, speedY: SEED_SHOOTER.speed, radius: 7, damage: 8 };
+  return {
+    x,
+    y,
+    prevX: x,
+    prevY: y,
+    speedX: 0,
+    kind: "stone",
+    pierce: 0,
+    hit: [],
+    speedY: SEED_SHOOTER.speed,
+    radius: 7,
+    damage: 8,
+  };
 }
 
 describe("the shape of a web", () => {

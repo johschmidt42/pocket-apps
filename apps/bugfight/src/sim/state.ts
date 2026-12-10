@@ -9,6 +9,7 @@ import {
   SPECIAL,
   type MagazineSpec,
   type PrimaryWeapon,
+  type SeedCore,
   type SpecialWeapon,
   type WeaponName,
 } from "../content/weapons.ts";
@@ -102,6 +103,8 @@ export type Player = {
   stink: number;
   /** The special weapon that the player chose on the setup screen. The right mouse button fires it. */
   special: SpecialWeapon;
+  /** The kind of the stones of the "Kernspucker" (`SEED_CORES`): plain, piercing or splitting. */
+  core: SeedCore;
   /**
    * True if Seven has only his primary weapon: no gas and no special weapon. The first lesson of the tutorial teaches
    * the primary weapon alone.
@@ -219,10 +222,22 @@ export type Seed = {
   y: number;
   prevX: number;
   prevY: number;
-  /** The speed in field units per second. */
+  /** The speed in field units per second. A stone flies straight up: `speedX` is 0. A splinter flies to the side too. */
+  speedX: number;
   speedY: number;
   radius: number;
   damage: number;
+  /**
+   * - "stone": a plain stone. It is gone at its first hit.
+   * - "piercer": it flies on through `pierce` more enemies.
+   * - "splitter": it bursts at its first hit into splinters.
+   * - "splinter": a piece of a splitter. It is gone at its first hit.
+   */
+  kind: "stone" | "piercer" | "splitter" | "splinter";
+  /** The enemies that it can still fly through (a piercer). */
+  pierce: number;
+  /** The ids of the enemies that it hit already: it flies through them and does not hit them again. */
+  hit: number[];
 };
 
 /** What all enemies have. */
@@ -1623,6 +1638,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       },
       stink: 0,
       special: DEFAULT_SPECIAL,
+      core: "plain",
       onlyPrimary: false,
       upgrades: { ...NO_UPGRADES },
       perched: false,

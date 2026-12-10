@@ -20,7 +20,8 @@ import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
 import { dropLoot } from "./loot.ts";
 import { isRushing, isShielded } from "./drops.ts";
 import { DROPS } from "../content/drops.ts";
-import { PLAYER_HIT_RADIUS, type Enemy, type GameState } from "./state.ts";
+import { PLAYER_HIT_RADIUS, type Enemy, type GameState, type Seed } from "./state.ts";
+import { splintersOf } from "./seeds.ts";
 import { stinkHurts } from "./stink.ts";
 import { burnLeaf, catchInLeaf, leafInBeam } from "./leafcutters.ts";
 import { catchSeed, tearCell, webInBeam } from "./webs.ts";
@@ -107,11 +108,15 @@ type ShotRules<T extends Shot> = {
   strike: (shot: T, enemy: Enemy) => number;
   /** True if something else catches a shot that touches no enemy: then the shot is gone too. */
   caught?: (shot: T) => boolean;
+  /** True if the shot does not hit this enemy: it flies through it (a piercing stone that hit it already). */
+  passes?: (shot: T, enemy: Enemy) => boolean;
+  /** The shots that fly on after a hit: none (the default), the shot itself, or new shots (splinters). */
+  flyOn?: (shot: T, enemy: Enemy) => T[];
 };
 
 /**
- * Each shot hurts the first enemy that it touches. Then the shot is gone. A shot that touches no enemy stays in the
- * list, unless `caught` stops it.
+ * Each shot hurts the first enemy that it touches. Then the shot is gone, unless `flyOn` lets it or new shots fly on.
+ * A shot that touches no enemy stays in the list, unless `caught` stops it.
  */
 function shotHits<T extends Shot>(
   state: GameState,
@@ -120,10 +125,12 @@ function shotHits<T extends Shot>(
   events: SimEvent[],
 ): void {
   let kept = 0;
+  const added: T[] = [];
   for (const shot of shots) {
     const index = state.enemies.findIndex(
       (enemy) =>
         enemy.state !== "waiting" &&
+        rules.passes?.(shot, enemy) !== true &&
         touch(shot.x, shot.y, enemy.x, enemy.y, rules.radius(shot) + targetRadiusOf(enemy)),
     );
     const enemy = state.enemies[index];
@@ -134,8 +141,10 @@ function shotHits<T extends Shot>(
       continue;
     }
     if (hurt(state, enemy, rules.strike(shot, enemy), events)) state.enemies.splice(index, 1);
+    added.push(...(rules.flyOn?.(shot, enemy) ?? []));
   }
   shots.length = kept;
+  shots.push(...added);
 }
 
 /**
@@ -156,9 +165,32 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
         return damageOf(enemy, "stone", seed.damage);
       },
       caught: (seed) => catchSeed(state, seed, events) || catchInLeaf(state, seed, events),
+      passes: (seed, enemy) => seed.hit.includes(enemy.id),
+      flyOn: (seed, enemy) => flyOn(seed, enemy, events),
     },
     events,
   );
+}
+
+/**
+ * A stone after its hit on an enemy: a piercing stone flies on through it (once), a splitting stone bursts into
+ * splinters, another stone is gone.
+ */
+function flyOn(seed: Seed, enemy: Enemy, events: SimEvent[]): Seed[] {
+  switch (seed.kind) {
+    case "piercer":
+      if (seed.pierce <= 0) return [];
+      seed.pierce -= 1;
+      seed.hit.push(enemy.id);
+      events.push({ type: "seed-pierce", x: seed.x, y: seed.y });
+      return [seed];
+    case "splitter":
+      events.push({ type: "seed-split", x: seed.x, y: seed.y });
+      return splintersOf(seed, enemy.id);
+    case "stone":
+    case "splinter":
+      return [];
+  }
 }
 
 /**

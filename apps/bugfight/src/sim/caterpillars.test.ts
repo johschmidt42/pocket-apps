@@ -124,7 +124,19 @@ describe("the caterpillars", () => {
     // A long fuse: the caterpillar holds still.
     caterpillar.state = "fusing";
     caterpillar.fuseTicks = 1000;
-    state.seeds.push({ x: 0, y: 190, prevX: 0, prevY: 190, speedY: 0, radius: 7, damage: 8 });
+    state.seeds.push({
+      x: 0,
+      y: 190,
+      prevX: 0,
+      prevY: 190,
+      speedX: 0,
+      kind: "stone",
+      pierce: 0,
+      hit: [],
+      speedY: 0,
+      radius: 7,
+      damage: 8,
+    });
     const events = run(state, TICK_SECONDS);
     expect(state.enemies).not.toContain(caterpillar);
     expect(events.filter((event) => event.type === "blast")).toHaveLength(1);

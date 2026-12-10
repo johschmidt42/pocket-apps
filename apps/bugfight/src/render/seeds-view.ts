@@ -18,33 +18,40 @@ export function createSeedsView(): SeedsView {
 
   const ball = new SphereGeometry(1, 14, 10);
   const stone = new MeshBasicMaterial({ color: "#f3d39a" });
-  /** One picture per stone. The list grows when the sim has more stones. */
-  const pictures: Group[] = [];
+  // A piercing stone is a red-brown cherry stone with a point: the player sees that it goes through.
+  const piercer = new MeshBasicMaterial({ color: "#d9784a" });
+  /** One picture per stone: its body changes its color with the kind of the stone. */
+  const pictures: { group: Group; body: Mesh }[] = [];
 
-  const create = (): Group => {
-    const picture = new Group();
-    picture.add(new Mesh(ball, stone), new Mesh(ball, outlineMaterial()));
-    object.add(picture);
-    return picture;
+  const create = (): { group: Group; body: Mesh } => {
+    const group = new Group();
+    const body = new Mesh(ball, stone);
+    group.add(body, new Mesh(ball, outlineMaterial()));
+    object.add(group);
+    return { group, body };
   };
 
   return {
     object,
     update(seeds, alpha) {
       while (pictures.length < seeds.length) pictures.push(create());
-      pictures.forEach((picture, index) => {
+      pictures.forEach(({ group, body }, index) => {
         const seed = seeds[index];
-        picture.visible = seed !== undefined;
+        group.visible = seed !== undefined;
         if (seed === undefined) return;
         const at = between(seed, alpha);
-        picture.position.set(at.x, at.y, 0);
-        // A stone is longer than it is wide, in the direction of its flight.
-        picture.scale.set(seed.radius * 0.8, seed.radius * 1.5, seed.radius * 0.8);
+        group.position.set(at.x, at.y, 0);
+        // A stone is longer than it is wide, in the direction of its flight. A piercing stone is longer still.
+        const length = seed.kind === "piercer" ? 2 : 1.5;
+        group.scale.set(seed.radius * 0.8, seed.radius * length, seed.radius * 0.8);
+        group.rotation.z = -Math.atan2(seed.speedX, seed.speedY);
+        body.material = seed.kind === "piercer" ? piercer : stone;
       });
     },
     dispose() {
       ball.dispose();
       stone.dispose();
+      piercer.dispose();
     },
   };
 }

@@ -84,6 +84,10 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "boss-leap": "bossLeap",
   "leap-land": "leapLand",
   "seed-bounce": "seedBounce",
+  // The prototype of the stones of the "Kernspucker": a soft tick when a stone flies on through an enemy, a flick when
+  // it splits. Own sounds come if the user keeps them.
+  "seed-pierce": "fluffHit",
+  "seed-split": "leafHit",
 };
 
 /** The sound of each drop when Seven catches it. */

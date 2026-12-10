@@ -149,7 +149,24 @@ export const SEED_SHOOTER = {
   damage: 8,
   /** Two stones of one shot fly side by side, with this distance. */
   gap: 12,
+  /** A piercing stone (`SeedCore` "pierce") flies on through this many enemies. */
+  pierceThrough: 1,
+  /**
+   * A splitting stone (`SeedCore` "split") bursts at its hit into `count` splinters. They fly on up, `angle` (radians)
+   * to the left and to the right, at `speed` of the speed of the stone, each with `damage` of its damage and `radius`
+   * of its radius.
+   */
+  split: { count: 2, angle: 0.55, speed: 0.85, damage: 0.5, radius: 0.7 },
 };
+
+/**
+ * The kind of the stones of the "Kernspucker" (a prototype of the upgrades, the user's wish of 2026-12-10: a choice
+ * with consequences): "plain" stones, "pierce" (a stone flies on through one enemy: strong against columns and chains)
+ * or "split" (a stone bursts at its hit into two splinters that fly on to the sides: strong against blocks and swarms).
+ * The player takes one of the two ways.
+ */
+export const SEED_CORES = ["plain", "pierce", "split"] as const;
+export type SeedCore = (typeof SEED_CORES)[number];
 
 /**
  * The stones of one shot at a level of the fire power. Each level makes a stone stronger.

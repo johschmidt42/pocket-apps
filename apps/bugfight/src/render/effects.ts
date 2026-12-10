@@ -393,6 +393,9 @@ const GRAIN_SHELLS: Burst = {
   fall: 0,
 };
 
+/** A splitting stone of the "Kernspucker" bursts: a few small pale chips. */
+const STONE_CHIPS: Burst = { ...GRAIN_SHELLS, count: 6, fastest: 260, size: 4, seconds: 0.35 };
+
 /** The seed cracker lands from its leap: a big cloud of the pale sand of the storerooms, and chips. */
 const LANDING_DUST: Burst = { ...IMPACT_DUST, count: 34, fastest: 340, size: 16, seconds: 1.1 };
 
@@ -1010,6 +1013,13 @@ export function createEffects(seed: number): Effects {
             break;
           case "seed-bounce":
             particles.burst(event.x, event.y, IMPACT_DUST);
+            break;
+          // A stone of the "Kernspucker" flies on through an enemy, or splits into splinters.
+          case "seed-pierce":
+            particles.burst(event.x, event.y, HIT_SPARKS);
+            break;
+          case "seed-split":
+            particles.burst(event.x, event.y, STONE_CHIPS);
             break;
           // Its figure shows its toss and its jump.
           case "seed-toss":

@@ -30,7 +30,19 @@ function earwigGame(): GameState {
 
 /** A stone that touches this place now. */
 function stoneAt(state: GameState, x: number, y: number): void {
-  state.seeds.push({ x, y, prevX: x, prevY: y, speedY: 0, radius: 7, damage: 8 });
+  state.seeds.push({
+    x,
+    y,
+    prevX: x,
+    prevY: y,
+    speedX: 0,
+    kind: "stone",
+    pierce: 0,
+    hit: [],
+    speedY: 0,
+    radius: 7,
+    damage: 8,
+  });
 }
 
 describe("the earwigs", () => {

@@ -1,6 +1,6 @@
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { ANT } from "../content/enemies.ts";
-import { SEED_SHOOTER, seedsOf } from "../content/weapons.ts";
+import { SEED_SHOOTER, seedsOf, type SeedCore } from "../content/weapons.ts";
 import { FIRST_ANTS } from "../content/waves.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
@@ -172,4 +172,67 @@ test("the weapon that Seven does not carry fills again", () => {
   run(state, 2, FIRE);
   expect(state.player.gauges.seeds.rounds).toBe(SEED_SHOOTER.magazine.rounds);
   expect(state.player.gauges.spray.pressure).toBeLessThan(1);
+});
+
+/** A game with two ants straight over Seven, one over the other, that never spit. The stones are of the kind `core`. */
+function twoInLine(core: SeedCore): GameState {
+  const state = createState(1, { ants: { ...FIRST_ANTS, columns: 1, rows: 2, swayDistance: 0 } });
+  for (const ant of state.enemies) {
+    ant.state = "formation";
+    ant.hitPoints = 1000;
+  }
+  state.seed = 0;
+  state.player.primary = "seeds";
+  state.player.core = core;
+  step(state, { ...NO_INPUT, weapon: "primary" });
+  return state;
+}
+
+/** The ants that a stone hurt, by the hit points that they lost. */
+const hurtAnts = (state: GameState) => state.enemies.filter((enemy) => enemy.hitPoints < 1000);
+
+describe("the kinds of stones (a prototype of the upgrades)", () => {
+  test("a plain stone hurts only the first ant in its way", () => {
+    const state = twoInLine("plain");
+    step(state, FIRE);
+    run(state, 0.5, NO_INPUT);
+    expect(hurtAnts(state)).toHaveLength(1);
+  });
+
+  test("a piercing stone flies on through the first ant and hurts the second one too, each one time", () => {
+    const state = twoInLine("pierce");
+    step(state, FIRE);
+    expect(state.seeds[0]?.kind).toBe("piercer");
+    const events = run(state, 0.5, NO_INPUT);
+    expect(hurtAnts(state)).toHaveLength(2);
+    expect(count(events, "seed-pierce")).toBe(1);
+    for (const ant of state.enemies) expect(1000 - ant.hitPoints).toBe(SEED_SHOOTER.damage);
+  });
+
+  test("a splitting stone bursts at its first hit into two weaker splinters that fly on to the sides", () => {
+    const state = twoInLine("split");
+    step(state, FIRE);
+    let events: SimEvent[] = [];
+    for (
+      let tick = 0;
+      tick < TICKS_PER_SECOND && state.seeds.every((seed) => seed.kind !== "splinter");
+      tick++
+    ) {
+      events = step(state, NO_INPUT);
+    }
+    expect(count(events, "seed-split")).toBe(1);
+    const splinters = state.seeds.filter((seed) => seed.kind === "splinter");
+    expect(splinters).toHaveLength(SEED_SHOOTER.split.count);
+    expect(splinters.map((seed) => Math.sign(seed.speedX)).sort()).toEqual([-1, 1]);
+    for (const splinter of splinters) {
+      expect(splinter.speedY).toBeGreaterThan(0);
+      expect(splinter.damage).toBe(SEED_SHOOTER.damage * SEED_SHOOTER.split.damage);
+      expect(splinter.radius).toBeLessThan(SEED_SHOOTER.radius);
+    }
+    // The splinters fly to the sides, out of the field: none hits the first ant again.
+    run(state, 1.5, NO_INPUT);
+    expect(state.seeds).toHaveLength(0);
+    const first = state.enemies.find((enemy) => enemy.hitPoints < 1000);
+    expect(1000 - (first?.hitPoints ?? 0)).toBe(SEED_SHOOTER.damage);
+  });
 });

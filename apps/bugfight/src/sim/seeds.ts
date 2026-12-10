@@ -1,11 +1,11 @@
 import { roundsUsed, rushed } from "./drops.ts";
 import { MUZZLE_Y } from "../content/tuning.ts";
-import { seedsOf, SEED_SHOOTER } from "../content/weapons.ts";
+import { seedsOf, SEED_SHOOTER, type SeedCore } from "../content/weapons.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { magazineOf } from "../content/upgrades.ts";
 import { cycleMagazine } from "./magazine.ts";
-import type { GameState } from "./state.ts";
+import type { GameState, Seed } from "./state.ts";
 
 /**
  * The "Kernspucker" for one tick. A shot takes one stone from the drum. Without shots, the drum
@@ -26,9 +26,13 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
         y,
         prevX: x,
         prevY: y,
+        speedX: 0,
         speedY: weapon.speed,
         radius,
         damage,
+        kind: KIND_OF_CORE[player.core],
+        pierce: player.core === "pierce" ? weapon.pierceThrough : 0,
+        hit: [],
       });
     }
     return roundsUsed(player, 1);
@@ -37,15 +41,49 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
   if (result === "emptied") events.push({ type: "drum-empty" });
 }
 
-/** Moves each stone for one tick. A stone over the field goes away. */
+/** The kind of a new stone for each kind of the stones of the player. */
+const KIND_OF_CORE: Record<SeedCore, Seed["kind"]> = {
+  plain: "stone",
+  pierce: "piercer",
+  split: "splitter",
+};
+
+/**
+ * The splinters of a splitting stone at its hit on an enemy: they fly on up, to the left and to the right, smaller and
+ * weaker. They do not hit this enemy again.
+ */
+export function splintersOf(seed: Seed, enemyId: number): Seed[] {
+  const { count, angle, speed, damage, radius } = SEED_SHOOTER.split;
+  const along = Math.hypot(seed.speedX, seed.speedY) * speed;
+  return Array.from({ length: count }, (_, index) => {
+    const turn = count > 1 ? angle * (2 * (index / (count - 1)) - 1) : 0;
+    return {
+      x: seed.x,
+      y: seed.y,
+      prevX: seed.x,
+      prevY: seed.y,
+      speedX: Math.sin(turn) * along,
+      speedY: Math.cos(turn) * along,
+      radius: seed.radius * radius,
+      damage: seed.damage * damage,
+      kind: "splinter",
+      pierce: 0,
+      hit: [enemyId],
+    };
+  });
+}
+
+/** Moves each stone for one tick. A stone out of the field goes away. */
 export function moveSeeds(state: GameState): void {
   const top = FIELD.height / 2 + 40;
+  const side = FIELD.width / 2 + 40;
   let kept = 0;
   for (const seed of state.seeds) {
     seed.prevX = seed.x;
     seed.prevY = seed.y;
+    seed.x += seed.speedX * TICK_SECONDS;
     seed.y += seed.speedY * TICK_SECONDS;
-    if (seed.y > top) continue;
+    if (seed.y > top || Math.abs(seed.x) > side) continue;
     state.seeds[kept] = seed;
     kept += 1;
   }

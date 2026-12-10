@@ -65,6 +65,10 @@ export type SimEvent =
   | { type: "boss-leap"; x: number; y: number }
   /** The seed cracker lands from its leap: a ring of shards and dust. */
   | { type: "leap-land"; x: number; y: number }
+  /** A piercing stone of the "Kernspucker" flies on through an enemy. */
+  | { type: "seed-pierce"; x: number; y: number }
+  /** A splitting stone of the "Kernspucker" bursts into splinters. */
+  | { type: "seed-split"; x: number; y: number }
   /** A big seed bounces off a side of the field. */
   | { type: "seed-bounce"; x: number; y: number }
   /** A leafcutter ant cuts a piece of a leaf here. The piece falls. */

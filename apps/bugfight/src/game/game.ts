@@ -55,10 +55,12 @@ import {
   isMagazineWeapon,
   MAGAZINE_SPECS,
   PRIMARY_WEAPONS,
+  SEED_CORES,
   SPECIAL_HIT_STOP_SECONDS,
   SPECIAL_WEAPONS,
   WEAPONS,
   type MagazineWeapon,
+  type SeedCore,
   type PrimaryWeapon,
   type SpecialWeapon,
   type WeaponName,
@@ -350,6 +352,8 @@ export type GameOptions = {
   scene?: SceneName;
   /** The special weapon at the start: the chestnut rocket or the silk bomb. */
   special?: SpecialWeapon;
+  /** The kind of the stones of the "Kernspucker" (a prototype of the upgrades): plain, piercing or splitting. */
+  core?: SeedCore;
   /** The pattern of the block in each game, in place of the pattern of the order (`BLOCK_PATTERNS`). */
   pattern?: Partial<BlockPattern>;
   /**
@@ -405,7 +409,8 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
  * Reads the options from the address: `?debug`, `?hit`, `?level=5`, `?weapon=spray`, `?spots=1`, `?rows=1`, `?bot`,
  * `?enemies=mosquitoes`, `?boss=bigcaterpillar` (or another name in `BOSS_CHOICES`), `?scene=pond` (or another name in `SCENES`), `?special=silk` (or `rocket`),
  * `?formation=ring` (or another name in `BLOCK_FORMATIONS`), `?entry=loop` (or another name in `BLOCK_ENTRIES`),
- * `?flights=2`, `?campaign=mini-boss` (or another id in `LEVEL_IDS`), `?pollen=60`, `?flow=journey`.
+ * `?flights=2`, `?campaign=mini-boss` (or another id in `LEVEL_IDS`), `?pollen=60`, `?flow=journey`, `?core=pierce` (or
+ * `split`, another name in `SEED_CORES`).
  */
 export function readOptions(search: string): GameOptions {
   const query = new URLSearchParams(search);
@@ -434,6 +439,8 @@ export function readOptions(search: string): GameOptions {
   if (scene !== null && isOneOf(SCENES, scene)) options.scene = scene;
   const special = query.get("special");
   if (special !== null && isOneOf(SPECIAL_WEAPONS, special)) options.special = special;
+  const core = query.get("core");
+  if (core !== null && isOneOf(SEED_CORES, core)) options.core = core;
   const pattern: Partial<BlockPattern> = {};
   const formation = query.get("formation");
   if (formation !== null && isOneOf(BLOCK_FORMATIONS, formation)) pattern.formation = formation;
@@ -551,6 +558,7 @@ export function createGame(
     created.player.primary = weapons.primary;
     created.player.weapon = startWeapon();
     created.player.special = weapons.special;
+    created.player.core = options.core ?? "plain";
     created.player.onlyPrimary = mode === "campaign" && level !== null && onlyPrimaryIn(level);
     if (lesson !== null) startLesson(created, lesson);
     // With only the primary weapon, the gas of the address option does not count either.
