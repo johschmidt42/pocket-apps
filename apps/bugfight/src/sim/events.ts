@@ -73,6 +73,8 @@ export type SimEvent =
   | { type: "seed-burn"; x: number; y: number }
   /** A resin stone sticks an enemy. */
   | { type: "seed-stick"; x: number; y: number }
+  /** Only the blast stone of the finale drum is left: the next shot is the blast. */
+  | { type: "finale-ready" }
   /** The blast stone of the finale drum bursts. */
   | { type: "finale-blast"; x: number; y: number }
   /** A stone killed an enemy there, and the refill drum got stones back: they fly from there to Seven. */

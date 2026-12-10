@@ -230,6 +230,16 @@ const FIRE_PUFF: Burst = {
   fall: -320,
   look: "puff",
 };
+/** Only the blast stone of the finale drum is left: a ring of hot sparks. */
+const FINALE_READY: Burst = {
+  count: 18,
+  colors: [glow("#ff7a1a"), glow("#ffd25a")],
+  slowest: 180,
+  fastest: 240,
+  size: 4,
+  seconds: 0.3,
+  look: "spark",
+};
 /** The blast stone of the finale drum bursts: a ball of fire and a ring of fast sparks. */
 const FINALE_FIRE: Burst = {
   count: 18,
@@ -250,15 +260,16 @@ const FINALE_SPARKS: Burst = {
   seconds: 0.4,
   look: "spark",
 };
-/** A kill gives the refill drum stones back. */
+/** A kill gives the refill drum stones back: a few pale chips of shell, as of cherry stones (not gold: pollen glow gold). */
 const STONES_BACK: Burst = {
-  count: 5,
-  colors: [glow("#ffe28a"), glow("#f3d39a")],
-  slowest: 40,
-  fastest: 140,
+  count: 6,
+  colors: [new Color("#f3d39a"), new Color("#c99a62")],
+  slowest: 60,
+  fastest: 180,
   size: 3.5,
-  seconds: 0.3,
-  look: "spark",
+  seconds: 0.35,
+  fall: 300,
+  look: "chip",
 };
 /** A chili stone sprays small sparks behind it on its way. */
 const CHILI_SPARKS: Burst = {
@@ -1176,6 +1187,10 @@ export function createEffects(seed: number): Effects {
             break;
           case "seed-stick":
             particles.burst(event.x, event.y, RESIN_SPLASH);
+            break;
+          // Only the blast stone is left: a ring of hot sparks around the muzzle.
+          case "finale-ready":
+            particles.burst(player.x, player.y + MUZZLE_Y, FINALE_READY);
             break;
           // The blast stone of the finale drum bursts: a ball of fire, sparks and a shake.
           case "finale-blast":

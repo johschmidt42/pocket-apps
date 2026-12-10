@@ -1442,6 +1442,23 @@ describe("the picture of the game", () => {
     const [blast] = scene.getObjectByName("seeds")!.children;
     expect(body(blast!).r).toBeGreaterThan(1);
     expect(blast!.children[0]!.visible).toBe(true);
+    // The muzzle glows in the last stones of the finale drum: more with fewer stones.
+    const finale = scene.getObjectByName("finale")!;
+    state.player.weapon = "seeds";
+    state.player.drum = "finale";
+    state.player.gauges.seeds.rounds = 10;
+    show(view, state, 0.05);
+    expect(finale.visible).toBe(false);
+    state.player.gauges.seeds.rounds = 4;
+    show(view, state, 0.05);
+    expect(finale.visible).toBe(true);
+    const early = finale.children[0]!.scale.x;
+    state.player.gauges.seeds.rounds = 1;
+    show(view, state, 0.05);
+    expect(finale.children[0]!.scale.x).toBeGreaterThan(early);
+    state.player.drum = "plain";
+    show(view, state, 0.05);
+    expect(finale.visible).toBe(false);
     const refills = scene.getObjectByName("refills")!;
     expect(refills.children).toHaveLength(3);
     show(view, state, 0.2);

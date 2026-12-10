@@ -42,6 +42,10 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
     return used;
   });
   if (result !== null) events.push({ type: "seed-shot" });
+  // Only the blast stone of the finale drum is left: the player hears and sees it.
+  if (result === "used" && player.drum === "finale" && player.gauges.seeds.rounds === 1) {
+    events.push({ type: "finale-ready" });
+  }
   if (result === "emptied") events.push({ type: "drum-empty" });
 }
 

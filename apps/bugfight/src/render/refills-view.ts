@@ -1,6 +1,6 @@
 import {
   AdditiveBlending,
-  Color,
+  CapsuleGeometry,
   Group,
   Mesh,
   MeshBasicMaterial,
@@ -10,12 +10,14 @@ import {
 import type { SimEvent } from "../sim/events.ts";
 import type { GameState } from "../sim/state.ts";
 import { createGlowTexture } from "./glow-texture.ts";
+import { outlineMaterial } from "./outline.ts";
 import { LAYER } from "./stage.ts";
 
 /**
  * The stones that come back to the refill drum (`SeedDrum` "refill"): at each kill, its stones fly from the enemy in
- * a bow to Seven, one after the other, and glow. At Seven, each one pops into his drum. The player sees where his
- * stones come from. The sim gave them back already; this is only the picture.
+ * a bow to Seven, one after the other, and spin. At Seven, each one pops into his drum. The player sees where his
+ * stones come from. They look as the stones that Seven shoots (pale cherry stones with a dark outline and a seam), not
+ * as pollen, which glow gold (the user's wish, 2026-12-10). The sim gave them back already; this is only the picture.
  */
 export type RefillsView = {
   object: Group;
@@ -30,9 +32,9 @@ const FLIGHT_SECONDS = 0.45;
 const STAGGER_SECONDS = 0.08;
 /** The height of the bow of a flight, to the side of its line. */
 const BOW = 70;
-/** The size of a stone and of its glow. */
-const STONE = 6;
-const GLOW = 26;
+/** The size of a stone, and of the faint white light behind it. */
+const STONE = 7;
+const STREAK = 16;
 
 type Flight = { fromX: number; fromY: number; age: number; side: number; group: Group };
 
@@ -43,12 +45,15 @@ export function createRefillsView(): RefillsView {
   const ball = new SphereGeometry(1, 12, 8);
   const plane = new PlaneGeometry(1, 1);
   const glowTexture = createGlowTexture();
-  const stone = new MeshBasicMaterial({ color: new Color("#ffe6a8").multiplyScalar(1.8) });
+  const seam = new CapsuleGeometry(0.12, 1.6, 4, 8);
+  const stone = new MeshBasicMaterial({ color: "#f3d39a" });
+  const seamColor = new MeshBasicMaterial({ color: "#a8742e" });
+  const outline = outlineMaterial();
   const glow = new MeshBasicMaterial({
     map: glowTexture,
-    color: "#ffc24a",
+    color: "#ffffff",
     transparent: true,
-    opacity: 0.85,
+    opacity: 0.25,
     blending: AdditiveBlending,
     depthWrite: false,
   });
@@ -58,9 +63,12 @@ export function createRefillsView(): RefillsView {
     for (let index = 0; index < stones; index++) {
       const group = new Group();
       const halo = new Mesh(plane, glow);
-      halo.scale.setScalar(GLOW);
-      const body = new Mesh(ball, stone);
+      halo.scale.setScalar(STREAK);
+      const body = new Group();
       body.scale.set(STONE * 0.8, STONE * 1.1, STONE * 0.8);
+      const line = new Mesh(seam, seamColor);
+      line.position.z = 0.95;
+      body.add(new Mesh(ball, stone), new Mesh(ball, outline), line);
       group.add(halo, body);
       group.visible = false;
       object.add(group);
@@ -105,7 +113,8 @@ export function createRefillsView(): RefillsView {
           flight.fromY + dy * along + (dx / length) * bow,
           0,
         );
-        // At the end it gets smaller: it goes into the drum.
+        // It spins on its way. At the end it gets smaller: it goes into the drum.
+        flight.group.rotation.z = flight.age * 14 * flight.side;
         flight.group.scale.setScalar(part > 0.85 ? (1 - part) / 0.15 : 1);
       }
     },
@@ -119,7 +128,10 @@ export function createRefillsView(): RefillsView {
       ball.dispose();
       plane.dispose();
       glowTexture.dispose();
+      seam.dispose();
       stone.dispose();
+      seamColor.dispose();
+      outline.dispose();
       glow.dispose();
     },
   };

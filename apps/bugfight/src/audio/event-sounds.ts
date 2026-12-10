@@ -92,6 +92,7 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "seed-burn": "lensHot",
   "seed-stick": "hitHoney",
   // The blast stone of the finale drum bursts; a kill gives the refill drum stones back.
+  "finale-ready": "weaponReady",
   "finale-blast": "blast",
   "stones-back": "reloadTick",
 };
