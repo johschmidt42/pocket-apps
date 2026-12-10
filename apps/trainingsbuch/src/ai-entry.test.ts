@@ -122,6 +122,8 @@ describe("instructions for the AI", () => {
     expect(text).toContain("The user thinks in kg.");
     expect(text).toContain("fran · Fran · for time · thruster, pull-up");
     expect(text).toContain("create it as a new own workout");
+    // Loads from the user are enough for Rx or Scaled: no question.
+    expect(text).toContain("When the user gives the loads, decide Rx or Scaled yourself");
   });
 
   it("gives only the open workout, with its full text", () => {
@@ -391,9 +393,10 @@ describe("check of a draft", () => {
     expect(check({ loads })).toMatchObject({ entry: { result: { loads } } });
   });
 
-  it("needs Rx or Scaled for a built-in workout with a weight", () => {
+  it("needs Rx or Scaled for a built-in workout with a weight, and gives its prescription", () => {
+    // The list of workouts has no loads: the AI gets them here and can compare the user's loads.
     expect(problem({ division: null })).toBe(
-      "Fran has a prescribed load. Ask the user if the result was Rx or Scaled.",
+      "Fran has a prescribed load: 21-15-9 reps for time of: / Thruster, 43/29 kg (95/65 lb) / Pull-up. If the user gave the loads, compare them with the loads for men and set division. If not, ask the user if the result was Rx or Scaled.",
     );
     // A workout without a weight and an own workout need no mark.
     expect(
