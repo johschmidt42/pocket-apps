@@ -167,9 +167,14 @@ export function buildInstructions({ today, units, workouts, focus }: Instruction
     "Rules:",
     "- Record exactly one result. If the input shows more than one workout, take the main",
     "  workout and say in the message which one you took.",
-    "- Rx means: as written, with the loads for men. Scaled means: with changes.",
+    "- Rx means: as written, with the loads for men (the first value of a pair such as",
+    '  "43/29 kg"). Scaled means: with changes, for example a lighter load.',
+    "- When the user gives the loads, decide Rx or Scaled yourself: compare them with the",
+    "  prescribed loads for men. Do not ask the user then. If you do not see the prescribed",
+    "  loads of the workout, set division to null: then the app sends them to you.",
     "- Ask when a value is missing that the result needs: the score, or Rx or Scaled for a",
-    "  workout with a prescribed load. Ask only one short question at a time.",
+    "  workout with a prescribed load when the user gives no loads. Ask only one short",
+    "  question at a time.",
     "- Never invent a value. If the user does not say the day, use today.",
     "- Use only exercises from the schema. If an exercise does not fit, ask the user which",
     "  exercise is right.",
@@ -392,7 +397,7 @@ export function checkDraft(draft: AiDraft, { data, focus, today }: DraftContext)
   ) {
     return {
       kind: "problem",
-      problem: `${workout.name} has a prescribed load. Ask the user if the result was Rx or Scaled.`,
+      problem: `${workout.name} has a prescribed load: ${workout.lines.join(" / ")}. If the user gave the loads, compare them with the loads for men and set division. If not, ask the user if the result was Rx or Scaled.`,
     };
   }
   for (const load of draft.loads) {
@@ -420,6 +425,8 @@ export function checkDraft(draft: AiDraft, { data, focus, today }: DraftContext)
         score,
         loads: workout.scoreType === "load" ? [] : draft.loads,
         notes: draft.notes.trim(),
+        // The dialog adds the chat when the user saves the entry.
+        aiChat: null,
       },
     },
   };

@@ -2,7 +2,7 @@
 
 `@pocket-apps/core/ai` lets an app send a request to Claude or OpenAI and get a checked answer. Read this file before you write or change an AI feature. The rules are in "AI features" in `AGENTS.md`: the `package.json` fields, the notices and the rules for the answer schema. The reasons are in "AI settings for all apps" and "Own AI interface on the official SDKs" in `docs/decisions.md`.
 
-All names in this file come from `@pocket-apps/core/ai`. A full example with a chat and a photo is `apps/trainingsbuch/src/ai-entry-dialog.tsx`.
+All names in this file come from `@pocket-apps/core/ai`. A full example with a chat and a photo is `apps/trainingsbuch/src/ai-entry-dialog.tsx`. The AI can also read PDF files (see "PDF files").
 
 ## Setup by the user
 
@@ -47,7 +47,7 @@ if (state.status !== "ready") return; // the component shows the notice for the 
 const controller = new AbortController(); // keep it, so that "Abbrechen" can call abort()
 const result = await state.ask({
   instructions: "…", // the task and the rules for the AI
-  messages: [{ role: "user", text: notes, images: [image] }], // images: optional, see imageForAi()
+  messages: [{ role: "user", text: notes, images: [image] }], // images, pdfs: optional, see below
   schema: resultSchema, // a zod schema: the shape of the answer
   signal: controller.signal, // optional: cancels the request
 });
@@ -96,7 +96,7 @@ Use `AiReadForm` when the AI reads something once, without a chat. For example, 
 
 ## Conversations
 
-For a conversation (for example a question of the AI back to the user), keep the messages in React state, with the type `AiMessage[]`. Do not keep them in the data file. A message of the user has `text` and optional `images`. A message of the AI has only `text`. The first message is a message of the user.
+For a conversation (for example a question of the AI back to the user), keep the messages in React state, with the type `AiMessage[]`. Do not keep them in the data file. A message of the user has `text`, optional `images` and optional `pdfs`. A message of the AI has only `text`. The first message is a message of the user.
 
 1. Send the first message.
 2. After an answer, add `result.reply` and then the next message of the user.
@@ -108,9 +108,9 @@ If a round fails (for example `bad-answer` or `offline`), the messages stay as t
 
 ### Cost of each round
 
-The model reads the full conversation in each round. Thus each round costs more than the round before. An image stays in its message, so it goes to the provider again in each round.
+The model reads the full conversation in each round. Thus each round costs more than the round before. An image or a PDF file stays in its message, so it goes to the provider again in each round.
 
-The provider keeps the start of the conversation in its cache for 5 minutes, if it has enough tokens (Claude Opus 5.5: 512, OpenAI: 1,024). An image has about 300 to 2,500 tokens. In the next round, the cached part costs only a part of the price. Put an image only into the message where the user added it, so that the start stays the same.
+The provider keeps the start of the conversation in its cache for 5 minutes, if it has enough tokens (Claude Opus 5.5: 512, OpenAI: 1,024). An image has about 300 to 2,500 tokens. In the next round, the cached part costs only a part of the price. Put an image or a PDF file only into the message where the user added it, so that the start stays the same.
 
 ## Images
 
@@ -123,6 +123,22 @@ It returns:
 
 - `{ kind: "ok", image }`: put `image` into `images` of the message of the user.
 - `{ kind: "wrong-type" }` or `{ kind: "too-large" }`: `imageMessage(check)` gives the German message. This happens only for a file that is not an image, or for an image that the browser cannot read.
+
+## PDF files
+
+Call `await pdfForAi(file)`. Use `accept="application/pdf"` on the `FileButton`, or `accept="image/*,application/pdf"` for a photo or a PDF file. Then check `file.type`: call `imageForAi()` for an image and `pdfForAi()` for a PDF file.
+
+- The file must have the type `application/pdf` and at most 10 MiB (`MAX_PDF_BYTES`). An invoice has a few hundred KB.
+- Claude accepts up to 32 MB in one request, and base64 makes each file 4/3 as large. The check is for one file only. Thus send one PDF file per request, or a few small ones. A PDF file in a chat goes to the provider again in each round.
+- The provider reads the text and an image of each page. On Claude, one page has about 1,500 to 3,000 tokens. Thus a PDF file with many pages costs much more than a photo. Claude reads up to 600 pages. Models with a context of 200,000 tokens read up to 100 pages.
+- The name of the file stays on the device. OpenAI needs a file name, so the request gives the names `document-1.pdf`, `document-2.pdf` and so on.
+
+It returns:
+
+- `{ kind: "ok", pdf }`: put `pdf` into `pdfs` of the message of the user. The provider gets the PDF files before the images and the text.
+- `{ kind: "wrong-type" }` or `{ kind: "too-large" }`: `pdfMessage(check)` gives the German message.
+
+`AiReadForm` takes only photos. For a PDF file, the app shows its own `FileButton`.
 
 ## Notices and cost
 

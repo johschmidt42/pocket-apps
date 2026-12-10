@@ -258,6 +258,40 @@ describe("save", () => {
     });
   });
 
+  it("gives the same files object at each render, also during a save", async () => {
+    const { DataFileProvider, useDataFile } = createDataFileStore(schema, {
+      app,
+      autosaveDelayMs: 0,
+    });
+    const seen = new Set<unknown>();
+    function FilesUser() {
+      const { files, data, update } = useDataFile();
+      seen.add(files);
+      return (
+        <button
+          type="button"
+          onClick={() => {
+            update((current) => ({ count: current.count + 1 }));
+          }}
+        >
+          Zähler {data.count}
+        </button>
+      );
+    }
+    const { host } = readyHost();
+    const user = userEvent.setup();
+    render(
+      <DataFileProvider folderHost={host}>
+        <FilesUser />
+      </DataFileProvider>,
+    );
+
+    await user.click(await screen.findByRole("button", { name: "Zähler 0" }));
+    expect(await screen.findByText("Gespeichert")).toBeInTheDocument();
+
+    expect(seen.size).toBe(1);
+  });
+
   it("saves again when the data changes during a save", async () => {
     const { folder, host } = readyHost();
     const write = folder.write;

@@ -95,6 +95,8 @@ function ResultForm({ draft, onSave }: { draft: ResultDraft; onSave: (result: Re
           score: check.score,
           loads: workout.scoreType === "load" ? [] : loadCheck.loads,
           notes: notes.trim(),
+          // A change by hand keeps the chat with the AI that led to the result.
+          aiChat: result?.aiChat ?? null,
         });
       }}
     >

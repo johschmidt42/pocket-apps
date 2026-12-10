@@ -5,6 +5,7 @@ import {
   documentAddress,
   documentsOf,
   documentTitleOf,
+  photoFileName,
   pickedPlace,
   placeFor,
   removeDocument,
@@ -251,6 +252,15 @@ describe("the place of a file in OneDrive", () => {
 
     const picked = changeDocument(DATA, "d1", { ...CONTRACT, link: PICKED.link }, PICKED);
     expect(picked.clients[0]?.documents[0]?.oneDrive).toBe(PLACE);
+  });
+});
+
+describe("photoFileName", () => {
+  it("names a photo by the day and the time, and keeps the ending of the camera", () => {
+    const now = new Date(2026, 11, 10, 9, 5);
+    expect(photoFileName("1765372800000.jpg", now)).toBe("Foto 2026-12-10 09-05.jpg");
+    expect(photoFileName("IMG_1.HEIC", now)).toBe("Foto 2026-12-10 09-05.HEIC");
+    expect(photoFileName("image", now)).toBe("Foto 2026-12-10 09-05.jpg");
   });
 });
 

@@ -22,7 +22,10 @@ import { Textarea } from "@pocket-apps/ui/components/textarea";
 import { Camera, ImageIcon, LoaderCircle, Send, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { newId } from "@pocket-apps/core/new-id";
+import { errorText } from "@pocket-apps/core/error-text";
 import { AiDraftCard } from "./ai-draft-card.tsx";
+import { photoBlob, photoFileName } from "./photo-files.ts";
+import { ChatTurns } from "./chat-turns.tsx";
 import {
   aiAnswerSchema,
   buildInstructions,
@@ -31,7 +34,7 @@ import {
   type AiEntry,
 } from "./ai-entry.ts";
 import { isoDay } from "./dates.ts";
-import { useDataFile } from "./schema.ts";
+import { useDataFile, type ChatTurn } from "./schema.ts";
 import { allWorkouts, type Workout } from "./workouts.ts";
 
 /** `null`: closed. `focus`: the workout that the user opened, or `null` (from the list). */
@@ -99,9 +102,6 @@ export function AiEntryDialog({ state, ask, onSave, onClose }: AiEntryDialogProp
   );
 }
 
-/** One line of the chat. The messages that fix a draft are not in it. */
-type Turn = { id: string; role: "user" | "assistant"; text: string; photo: string | null };
-
 type Photo = { name: string; image: AiImage };
 
 type Phase = { kind: "idle" } | { kind: "asking" } | { kind: "error"; message: string };
@@ -117,7 +117,7 @@ function Conversation({
   provider: AiProvider;
   onSave: (entry: AiEntry) => void;
 }) {
-  const { data } = useDataFile();
+  const { data, files } = useDataFile();
   // The instructions stay the same in the whole conversation (cache of the provider).
   const [start] = useState(() => {
     const today = isoDay(new Date());
@@ -130,7 +130,10 @@ function Conversation({
     return { today, instructions };
   });
   const [messages, setMessages] = useState<AiMessage[]>([]);
-  const [turns, setTurns] = useState<Turn[]>([]);
+  const [turns, setTurns] = useState<ChatTurn[]>([]);
+  // The photos of the messages. The app writes them into the app folder when the user saves.
+  const [photosByTurn, setPhotosByTurn] = useState<{ turnId: string; image: AiImage }[]>([]);
+  const [saving, setSaving] = useState(false);
   const [entry, setEntry] = useState<AiEntry | null>(null);
   const [usage, setUsage] = useState<AiUsage | null>(null);
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
@@ -139,22 +142,29 @@ function Conversation({
   const [inputError, setInputError] = useState<string | null>(null);
   const request = useRef<AbortController | null>(null);
 
+  const closed = useRef(false);
+
   // Cancel a running request when the dialog closes.
   useEffect(() => {
+    closed.current = false;
     return () => {
+      closed.current = true;
       request.current?.abort();
     };
   }, []);
 
   async function send(userText: string, sentPhoto: Photo | null) {
-    const turn: Turn = {
+    const turn: ChatTurn = {
       id: newId(),
       role: "user",
       text: userText,
-      photo: sentPhoto?.name ?? null,
+      photo: sentPhoto ? { name: sentPhoto.name, file: null } : null,
     };
     const entryBefore = entry;
     setTurns((current) => [...current, turn]);
+    if (sentPhoto) {
+      setPhotosByTurn((current) => [...current, { turnId: turn.id, image: sentPhoto.image }]);
+    }
     setText("");
     setPhoto(null);
     setEntry(null);
@@ -222,6 +232,32 @@ function Conversation({
     }
   }
 
+  /** Writes the photos of the chat into the app folder, then saves the entry with the chat. */
+  async function saveEntry(draft: AiEntry) {
+    setSaving(true);
+    try {
+      // The chat as the user saw it. The messages that fix a draft are not in it.
+      const chat = await Promise.all(
+        turns.map(async (turn) => {
+          const image = photosByTurn.find((photo) => photo.turnId === turn.id)?.image;
+          if (!image || !files || turn.photo === null) return turn;
+          const file = photoFileName(turn.id, image);
+          await files.write(file, photoBlob(image));
+          return { ...turn, photo: { ...turn.photo, file } };
+        }),
+      );
+      // The user closed the dialog during the upload: then the user does not want the entry.
+      if (closed.current) return;
+      onSave({ ...draft, result: { ...draft.result, aiChat: chat } });
+    } catch (error) {
+      setSaving(false);
+      setPhase({
+        kind: "error",
+        message: `Die App konnte das Foto nicht speichern: ${errorText(error)} Versuch es noch einmal.`,
+      });
+    }
+  }
+
   async function pickPhoto(file: File) {
     const check = await imageForAi(file);
     if (check.kind === "ok") {
@@ -244,29 +280,7 @@ function Conversation({
 
   return (
     <div className="flex flex-col gap-4">
-      {turns.length > 0 && (
-        <ol aria-label="Gespräch" aria-live="polite" className="flex flex-col gap-2">
-          {turns.map((turn) => (
-            <li
-              key={turn.id}
-              className={
-                turn.role === "user"
-                  ? "max-w-[85%] self-end rounded-lg bg-primary px-3 py-2 text-sm whitespace-pre-line text-primary-foreground"
-                  : "max-w-[85%] self-start rounded-lg bg-muted px-3 py-2 text-sm whitespace-pre-line"
-              }
-            >
-              <span className="sr-only">{turn.role === "user" ? "Du: " : "KI: "}</span>
-              {turn.text}
-              {turn.photo !== null && (
-                <span className="mt-1 flex items-center gap-1 text-xs opacity-80">
-                  <ImageIcon aria-hidden="true" className="size-3" />
-                  {turn.photo}
-                </span>
-              )}
-            </li>
-          ))}
-        </ol>
-      )}
+      {turns.length > 0 && <ChatTurns turns={turns} live />}
 
       {asking && (
         <div className="flex items-center justify-between gap-2">
@@ -295,8 +309,9 @@ function Conversation({
       {entry && (
         <AiDraftCard
           entry={entry}
+          saving={saving}
           onSave={() => {
-            onSave(entry);
+            void saveEntry(entry);
           }}
         />
       )}
@@ -370,7 +385,7 @@ function Conversation({
               </Button>
             </span>
           )}
-          <Button type="submit" size="sm" className="ml-auto" disabled={asking}>
+          <Button type="submit" size="sm" className="ml-auto" disabled={asking || saving}>
             Senden
             <Send data-icon="inline-end" />
           </Button>

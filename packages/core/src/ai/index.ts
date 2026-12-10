@@ -23,6 +23,7 @@ export {
   type AiImage,
   type ImageCheck,
 } from "./images.ts";
+export { MAX_PDF_BYTES, pdfForAi, pdfMessage, type AiPdf, type PdfCheck } from "./pdfs.ts";
 export { addUsage, aiUsageSchema, formatUsage, type AiUsage } from "./pricing.ts";
 export {
   activeAccess,

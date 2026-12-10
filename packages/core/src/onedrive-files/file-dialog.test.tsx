@@ -287,6 +287,8 @@ describe("OneDriveFileDialog", () => {
       search: () => later(),
       canFind: () => false,
       find: () => Promise.resolve(null),
+      upload: () => Promise.reject(new Error("not used")),
+      uploadLogin: { hasAccess: () => Promise.resolve(true), openLogin: () => true },
     };
     const { user } = open(files);
 

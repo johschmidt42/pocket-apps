@@ -6,15 +6,18 @@ import { zodTextFormat } from "openai/helpers/zod";
 import type { z } from "zod";
 import { errorText } from "../error-text.ts";
 import type { AiImage } from "./images.ts";
+import type { AiPdf } from "./pdfs.ts";
 import { requestCost, type AiUsage } from "./pricing.ts";
 import type { AiAccess, AiProvider } from "./settings.ts";
 
 /**
  * One message of a conversation with the AI. A message of the user can have images, for
- * example a photo of a whiteboard. A message of the AI is an earlier answer (`reply`).
+ * example a photo of a whiteboard, and PDF files, for example an invoice. A message of the AI is
+ * an earlier answer (`reply`).
  */
 export type AiMessage =
-  { role: "user"; text: string; images?: readonly AiImage[] } | { role: "assistant"; text: string };
+  | { role: "user"; text: string; images?: readonly AiImage[]; pdfs?: readonly AiPdf[] }
+  | { role: "assistant"; text: string };
 
 /** One request to the AI: an instruction, the conversation and the shape of the answer. */
 export type AiRequest<T> = {
@@ -118,9 +121,18 @@ function parseAnswer<T>(
 /** Sends the request to Claude. Models with fallbacks use the beta API. */
 function sendToClaude<T>(access: AiAccess, request: AiRequest<T>, fetch: typeof globalThis.fetch) {
   const client = new Anthropic({ apiKey: access.apiKey, fetch, ...BROWSER_OPTIONS });
+  // The files come before the text, as the Claude docs recommend.
   const messages = request.messages.map((message) => ({
     role: message.role,
     content: [
+      ...(message.role === "user" ? (message.pdfs ?? []) : []).map((pdf) => ({
+        type: "document" as const,
+        source: {
+          type: "base64" as const,
+          media_type: "application/pdf" as const,
+          data: pdf.base64,
+        },
+      })),
       ...(message.role === "user" ? (message.images ?? []) : []).map((image) => ({
         type: "image" as const,
         source: { type: "base64" as const, media_type: image.mediaType, data: image.base64 },
@@ -191,6 +203,12 @@ async function askOpenAi<T>(
           ? {
               role: "user" as const,
               content: [
+                // OpenAI needs a file name. The name on the device stays on the device.
+                ...(message.pdfs ?? []).map((pdf, index) => ({
+                  type: "input_file" as const,
+                  filename: `document-${String(index + 1)}.pdf`,
+                  file_data: `data:application/pdf;base64,${pdf.base64}`,
+                })),
                 ...(message.images ?? []).map((image) => ({
                   type: "input_image" as const,
                   image_url: `data:${image.mediaType};base64,${image.base64}`,

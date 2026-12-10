@@ -1,0 +1,118 @@
+import { describe, expect, it } from "vitest";
+import {
+  checkDraft,
+  checkedSum,
+  draftOfReceipt,
+  draftSchema,
+  emptyDraft,
+  moveDraft,
+  receiptFile,
+  type Draft,
+} from "./draft.ts";
+import { BOOK, CAR, MONITOR, WORK } from "./test-data.ts";
+
+const GROUPS = [WORK, CAR];
+
+function line(changes: Partial<Draft["lines"][number]> = {}) {
+  return { id: "l1", checked: true, text: "Buch", amount: "12,50", categoryId: "c2", ...changes };
+}
+
+function draft(changes: Partial<Draft> = {}): Draft {
+  return {
+    ...emptyDraft(WORK, "2026-12-10"),
+    title: "Buch",
+    lines: [line()],
+    ...changes,
+  };
+}
+
+describe("draft", () => {
+  it("starts empty, in a group, on a day", () => {
+    const empty = emptyDraft(WORK, "2026-12-10");
+    expect(empty).toMatchObject({ groupId: "g1", date: "2026-12-10", lines: [], fileName: null });
+    expect(draftSchema.safeParse(empty).success).toBe(true);
+  });
+
+  it("makes the form of a saved receipt with all lines checked", () => {
+    expect(draftOfReceipt(BOOK)).toEqual({
+      groupId: "g1",
+      date: "2026-03-15",
+      vendor: "Thalia",
+      title: "Fachbuch TypeScript",
+      total: "52,98",
+      note: "",
+      lines: [
+        { id: "i1", checked: true, text: "Fachbuch TypeScript", amount: "49,99", categoryId: "c2" },
+      ],
+      fileName: "Rechnung.pdf",
+    });
+    expect(draftOfReceipt(MONITOR)).toMatchObject({ total: "", fileName: null });
+  });
+
+  it("keeps the categories that the new group has, else takes its first one", () => {
+    const moved = moveDraft(draft({ lines: [line(), line({ id: "l2", categoryId: "a1" })] }), CAR);
+    expect(moved.groupId).toBe("g2");
+    expect(moved.lines.map((item) => item.categoryId)).toEqual(["a1", "a1"]);
+    expect(moveDraft(draft(), { ...CAR, categories: [] }).lines[0]?.categoryId).toBe("");
+  });
+
+  it("sums the checked lines, a wrong amount as 0", () => {
+    const lines = [line(), line({ id: "l2", amount: "x" }), line({ id: "l3", checked: false })];
+    expect(checkedSum(draft({ lines }))).toBe(1250);
+  });
+
+  it("gives the fields of a good form", () => {
+    const check = checkDraft(
+      draft({
+        vendor: " Thalia ",
+        title: " Buch ",
+        total: "20",
+        note: " für die Arbeit ",
+        lines: [line({ text: " Buch " }), line({ id: "l2", checked: false, text: "" })],
+      }),
+      GROUPS,
+    );
+    expect(check).toEqual({
+      kind: "ok",
+      fields: {
+        groupId: "g1",
+        date: "2026-12-10",
+        vendor: "Thalia",
+        title: "Buch",
+        invoiceTotalCents: 2000,
+        items: [{ id: "l1", text: "Buch", amountCents: 1250, categoryId: "c2" }],
+        note: "für die Arbeit",
+      },
+    });
+    expect(checkDraft(draft({ total: " " }), GROUPS)).toMatchObject({
+      fields: { invoiceTotalCents: null },
+    });
+  });
+
+  it("names the first problem of a form", () => {
+    const message = (changes: Partial<Draft>) => {
+      const check = checkDraft(draft(changes), GROUPS);
+      return check.kind === "error" ? check.message : null;
+    };
+    expect(message({ groupId: "nope" })).toBe("Wähle eine Gruppe.");
+    expect(message({ date: "" })).toBe("Gib das Datum der Zahlung ein.");
+    expect(message({ title: " " })).toBe("Gib dem Beleg einen Titel.");
+    expect(message({ total: "viel" })).toBe("Die Gesamtsumme ist kein Betrag.");
+    expect(message({ lines: [line({ checked: false })] })).toBe(
+      "Hake mindestens eine Position an.",
+    );
+    expect(message({ lines: [line({ text: " " })] })).toBe("Position 1 hat keinen Text.");
+    expect(message({ lines: [line({ amount: "" })] })).toBe("„Buch“ hat keinen gültigen Betrag.");
+    expect(message({ lines: [line({ categoryId: "a1" })] })).toBe(
+      "Wähle eine Kategorie für „Buch“.",
+    );
+  });
+
+  it("names the extra file of a receipt by its type", () => {
+    expect(receiptFile("r9", { name: "Foto.jpg", type: "image/jpeg" })).toEqual({
+      name: "beleg-r9.jpg",
+      originalName: "Foto.jpg",
+      type: "image/jpeg",
+    });
+  });
+});

@@ -184,6 +184,21 @@ test.describe("trainingsbuch in Chrome and Edge", () => {
     const entry = await setUpAi(page, "Mit KI eintragen");
 
     await entry.getByLabel("Was hast du trainiert?").fill("Fran 6:42 Rx, Pull-ups in 3 Sätzen");
+    // A small photo of the whiteboard: the app keeps it with the chat.
+    const board = await page.evaluate(async () => {
+      const canvas = new OffscreenCanvas(40, 30);
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("no 2D context");
+      context.fillStyle = "#3366cc";
+      context.fillRect(0, 0, 40, 30);
+      const bytes = new Uint8Array(await (await canvas.convertToBlob()).arrayBuffer());
+      return btoa(String.fromCharCode(...bytes));
+    });
+    await entry.getByLabel("Foto-Datei").setInputFiles({
+      name: "board.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(board, "base64"),
+    });
     await entry.getByRole("button", { name: "Senden" }).click();
     const card = entry.getByRole("region", { name: "Dein Eintrag" });
     await expect(card.getByText("6:42 · Rx")).toBeVisible();
@@ -201,9 +216,19 @@ test.describe("trainingsbuch in Chrome and Edge", () => {
     });
     expect(file).not.toContain("sk-ant-e2e");
 
-    // A reload shows the open workout again.
+    // A reload shows the open workout again, with the chat that led to the result.
     await page.reload();
     await expect(page.getByRole("heading", { level: 2, name: "Fran" })).toBeVisible();
+    await page.getByRole("button", { name: /^KI-Chat vom .* ansehen$/ }).click();
+    const chat = page.getByRole("dialog", { name: "Chat zum Eintrag" });
+    await expect(chat.getByText("Fran 6:42 Rx, Pull-ups in 3 Sätzen")).toBeVisible();
+    await expect(chat.getByText("Fran in 6:42, Rx.")).toBeVisible();
+    // The photo comes from the app folder after the reload.
+    const photo = chat.getByRole("img", { name: "Foto: board.png" });
+    await expect(photo).toBeVisible();
+    expect(await photo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(40);
+    await page.keyboard.press("Escape");
+    await expect(chat).toBeHidden();
     await page.getByRole("button", { name: "Alle Workouts" }).click();
     await page.getByRole("tab", { name: "Verlauf" }).click();
     await expect(page.getByRole("button", { name: /^Fran.*6:42/ })).toBeVisible();

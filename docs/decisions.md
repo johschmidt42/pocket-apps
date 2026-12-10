@@ -3,6 +3,44 @@
 Short records of why we chose a tool or a pattern. Newest first.
 Read the related entry before you change a decision. Add an entry for each new decision.
 
+## 2026-12-10: The AI reads PDF files (core)
+
+- **Context:** A new app will read invoices with the AI. Many invoices are PDF files, for example from an online shop. Before, `core/ai` sent only images.
+- **Decision:** A message of the user can have `pdfs` next to `images`. `pdfForAi(file)` reads a PDF file as base64. Claude gets a `document` block (`source.type: "base64"`, `media_type: "application/pdf"`), OpenAI an `input_file` with `file_data` as a data URL. Both providers read the text and an image of each page. Thus a scan without text also works, and we need no PDF library in the browser (pdf.js) and no OCR.
+- **Decision:** The limit is 10 MiB for each file. Claude accepts up to 32 MB in one request, and base64 makes the file 4/3 as large. The limit leaves space for photos in the same request. The app does not count the pages: the provider refuses a file with too many pages, and the app shows the message of the error.
+- **Decision:** The name of the file stays on the device: it can hold private data, and the AI does not need it. OpenAI needs a file name, so the request gives `document-1.pdf`, `document-2.pdf` and so on. Claude gets no title.
+- **Decision:** The PDF files come first in the message, then the images, then the text. The Claude docs recommend this order.
+- **Rejected:** pdf.js in the browser, to make an image of each page and send the images. The app file gets much larger, and the AI loses the text layer of the PDF.
+- **Rejected:** The Files API of the providers (upload once, then send the ID). It needs one more request and keeps the file at the provider. An invoice goes to the AI only once.
+
+## 2026-12-10: Upload a document to OneDrive (core, selbstaendig)
+
+- **Context:** In `selbstaendig`, the user can pick a file that is in OneDrive. The user also wants to put a file of the device into OneDrive from the app, for example a scan or a photo of a letter, and get its link at once.
+- **Decision:** An upload goes into the app folder: `Apps/Pocket Apps/selbstaendig/Dokumente`. The upload has a login of its own (`ONEDRIVE_UPLOAD`, scope `Files.ReadWrite.AppFolder`, the scope of the OneDrive storage): the app can write only in its own folder. The login to pick and check stays at `Files.Read`. The user can move the file in OneDrive later: the link has the ID of the file, so it stays valid, and "Dokumente prüfen" shows the new folder. (The user chose this over a free folder, which needs `Files.ReadWrite`, the write access to all files.)
+- **Decision:** `OneDriveFiles.upload(file, folder)` sends one `PUT …/special/approot:/<folder>/<name>:/content` with `@microsoft.graph.conflictBehavior=rename`: a file with the same name stays, and OneDrive gives the new one another name. One request takes up to 250 MB; the app refuses a larger file with a German message.
+- **Decision:** `OneDriveUploadDialog` shows the file, its size and the target folder, and uploads only after a click on "Hochladen". An upload from an effect would run twice in the development mode of React (two files in OneDrive). The dialog uses `OneDriveAccess` with the login of the upload. While the file goes up, a bar and the percent show the progress, and "Abbrechen" stops the upload; a dialog that closes stops it too. A simple upload that stops before its end leaves no file in OneDrive.
+- **Decision:** `fetch` does not tell how much of a body is sent. Thus the upload sends with `XMLHttpRequest` (`xhrSend` in `data-file/xhr-send.ts`, `CloudDeps.sendWithProgress`), to the same address of Graph: the Content Security Policy does not change. The chunked upload session of Graph would also give a progress, but it sends to an address that Graph gives at run time, maybe on another host than the policy allows.
+- **Test with the account of the user (2026-12-10):** One login with `Files.Read` and `Files.ReadWrite.AppFolder` together failed on the consent page of Microsoft (`account.live.com/App/Confirm`: "Bad Request"). Each scope alone works. Thus there are two logins. If the upload gets 403 (for example after the person removed the permission), the app forgets the tokens of the upload and shows its login.
+- **Decision:** One click on "Bei OneDrive anmelden" gives both logins: the window gets `?login=<kind>,<kind>`, and the start page runs the logins one after the other (`next` in the login record). After the first one, Microsoft knows the person and the permissions, so the second one comes back at once. The login that the person asked for comes first; if the second one fails, the first one stays. Thus one login a day is enough to pick, check and upload.
+- **Decision:** In `selbstaendig`, the form of a document has "Aus OneDrive wählen" and "In OneDrive hochladen" (both with the logo of OneDrive), and on a phone "Foto aufnehmen". A photo gets the name "Foto <day> <time>.jpg": a camera names it by a number. A document with a file in OneDrive shows the file as a card in place of the fields "Name" and "Link" (the user asked for it): the name and the link come from OneDrive, the user changes only the note. "Datei abwählen" brings the fields back, for a link of another kind.
+
+## 2026-12-10: The photos of a chat stay with the result (trainingsbuch, core)
+
+- **Context:** Since version 9.0, a result keeps the chat with the AI, but without the photos. The user asked to keep the photos too, for example the photo of the whiteboard.
+- **Decision:** When the user saves the entry, the app writes each photo of the chat as an extra file into the app folder: `chat-<id of the message>.<jpg|png|…>`. It is the same image that the AI got: at most 1568 pixels on the long edge, mostly a JPEG of a few hundred KB. The photo of a message is `{ name, file }` (schema version 6): the name on the device and the name of the extra file. A photo from version 9.x has `file: null`. Photos of a chat that the user does not save are not written.
+- **Decision:** If a photo cannot be written, the dialog stays open with a message, and the app does not save the entry. The user can try again. While the photos upload, "Senden" and "Ergebnis speichern" are off. If the user closes the dialog during the upload, the app does not save the entry.
+- **Decision:** "Chat zum Eintrag" reads the photo from the app folder and shows it in the message. A click opens it in full size. A chat from version 9.x shows "Foto nicht gespeichert".
+- **Decision:** `useDataFile().files` is the same object at each render (one per folder). Before, the store made a new one at each render. Then an effect that reads an extra file ran again at each save, and the photo in the chat loaded again and flickered.
+- **Decision:** When the user deletes a result, or an own workout with its results, the app also deletes the photos of their chats. A failed delete only leaves a file behind.
+- **Replaces:** the decision "The app keeps no photo" in the entry below.
+
+## 2026-12-10: The chat with the AI stays with the result (trainingsbuch)
+
+- **Context:** In `trainingsbuch`, "Mit KI eintragen" is a chat. The app kept the chat only while the dialog was open. The user wants to see the chat that led to a result later.
+- **Decision:** A result has the field `aiChat` (schema version 5): the messages as the user saw them, each with its role, its text and the file name of a photo. A chat has at least one message. The messages that the app sends to fix a draft are not in it. A result from before version 5, or typed by hand, has `null`. A change of the result by hand keeps the chat.
+- **Decision:** The app keeps no photo. A photo of a whiteboard has 1 to 3 MB, and the app writes the data file to the cloud storage at each change. If the user needs the photos, they can go into extra files next to the data file later.
+- **Decision:** In the list of the results of a workout, a result with a chat has the button "KI-Chat vom <day> ansehen". It opens the chat in a dialog, only to read.
+
 ## 2026-12-10: AI settings read once per page, AiGate with the dialog header (core)
 
 - **Context:** Each time an AI dialog opened, `useAiSettings()` read `ai/ai.json` again. With a cloud storage, each read is a request, so the user saw "Lädt die KI-Einstellungen …" each time. Above it, the dialog showed its description, for example "Schreib dein Ergebnis …", but the field for it was not there yet. The text had no spinner.
