@@ -2149,7 +2149,7 @@ describe("the picture of the game", () => {
         const geometry = (object as Mesh).geometry as BufferGeometry | undefined;
         if (object.parent?.name === "perch-shade") return;
         // The mark of the leap and the pile of the seed cracker are hidden without their boss.
-        if (object.parent?.name === "leap-mark" || object.parent?.name === "seed-pile") return;
+        if (["leap-mark", "seed-pile", "workbench"].includes(object.parent?.name ?? "")) return;
         if (geometry?.type === "RingGeometry" || geometry?.type === "CircleGeometry") {
           found.push(object);
         }

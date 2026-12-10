@@ -901,6 +901,9 @@ const ENGLISH = {
   } satisfies Record<UpgradeName, string>,
   /** The price of an upgrade, the button that buys it, and the mark of an upgrade that the player has. */
   upgradePrice: (pollen: number) => `${String(pollen)} pollen`,
+  /** A thing on the workbench of the workshop, for a screen reader: its name, its text and its price. */
+  buyOffer: (name: string, text: string, pollen: number) =>
+    `${name}: ${text} Buy for ${String(pollen)} pollen`,
   buyUpgrade: "Buy",
   upgradeBought: "Bought",
   /** The spots of Seven in the workshop: his lives. They stay from level to level. */
@@ -1830,6 +1833,7 @@ const GERMAN: Texts = {
     magazine: "Deine Hauptwaffe fasst 25 % mehr Schuss.",
   },
   upgradePrice: (pollen) => `${String(pollen)} Pollen`,
+  buyOffer: (name, text, pollen) => `${name}: ${text} Kaufen für ${String(pollen)} Pollen`,
   buyUpgrade: "Kaufen",
   upgradeBought: "Gekauft",
   spotOffer: "Ein Tupfen",

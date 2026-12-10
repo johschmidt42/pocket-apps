@@ -67,6 +67,7 @@ import {
   type WeaponName,
 } from "../content/weapons.ts";
 import type { View } from "../render/view.ts";
+import type { WorkbenchItem } from "../render/workbench-view.ts";
 import { BOSS_DEATH } from "../content/boss-death.ts";
 import { bossBar, type BossBar } from "../sim/boss-bar.ts";
 import { isBossKind } from "../sim/boss.ts";
@@ -258,6 +259,8 @@ export type Game = {
   buySpot: () => void;
   /** The workshop: back to the map. The workshop counts as won. */
   leaveWorkshop: () => void;
+  /** The workshop: the thing on the workbench under the pointer (or with the focus), or null. It grows and glows. */
+  hoverWorkbench: (item: WorkbenchItem | null) => void;
   openSettings: () => void;
   /** One step back in the menus: to the title, or from the figures or the sound lab to the settings. */
   back: () => void;
@@ -508,6 +511,8 @@ export function createGame(
   /** The level of the campaign that the map shows: at first the next level. */
   let level: CampaignLevel | null = nextLevel(progress);
   let result: LevelResult | null = null;
+  /** The thing on the workbench of the workshop under the pointer, or null. */
+  let workbenchHover: WorkbenchItem | null = null;
   /** True after Seven lost a spot in this game: a level of the campaign gives no bonus then. */
   let hurt = false;
   /** The highest progress of this game (`roundProgress()`): new enemies in a wave do not move the bar back. */
@@ -832,6 +837,22 @@ export function createGame(
       showcase,
       ...(screen === "setup" ? { armory: { primary, special } } : {}),
       ...(shot === undefined ? {} : { gallery: shot }),
+      ...(screen === "workshop" && level?.kind === "workshop"
+        ? {
+            workbench: {
+              items: [...level.offers, "spot"],
+              upgrades: progress.upgrades,
+              spots: progress.spots,
+              hover: workbenchHover,
+              // The mechanic is in the garden; in the ant nest her sister, an ant-mimic spider.
+              helper:
+                level.shop.stand === "mound" || level.shop.stand === "brood"
+                  ? "antspider"
+                  : "spider",
+              seven: SEVEN_FIGURES[sevenColor],
+            },
+          }
+        : {}),
     });
   };
 
@@ -1029,8 +1050,12 @@ export function createGame(
       state.player.spots = progress.spots;
       publish();
     },
+    hoverWorkbench(item) {
+      workbenchHover = screen === "workshop" ? item : null;
+    },
     leaveWorkshop() {
       if (screen !== "workshop" || level === null) return;
+      workbenchHover = null;
       // The workshop counts as won: the next level opens on the map.
       winLevel(level, 0, false);
       // In the journey, the flight goes on: Seven leaves the shop, and the next level comes after it.

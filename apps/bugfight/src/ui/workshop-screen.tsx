@@ -1,29 +1,41 @@
+import { Button } from "@pocket-apps/ui/components/button";
 import { cn } from "@pocket-apps/ui/lib/utils";
+import { Check } from "lucide-react";
 import { useState } from "react";
 import { canBuySpot, priceOfAllSpots, type WorkshopGreeting } from "../content/campaign.ts";
 import { PLAYER } from "../content/tuning.ts";
 import { canBuy, priceOf, spotPrice, type UpgradeName } from "../content/upgrades.ts";
+import type { WorkbenchItem } from "../render/workbench-view.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { ActionButton } from "./action-button.tsx";
-import { WorkshopRow } from "./workshop-row.tsx";
-import { JarPicture } from "./jar-picture.tsx";
+import { OFFER_PLACES } from "./offer-places.ts";
 import { ACTION_FONT } from "./action-font.ts";
+import { JarPicture } from "./jar-picture.tsx";
 import { useTexts } from "./texts.ts";
-import { DARK_WOOD, NAILS } from "./wood-style.ts";
+import { useUiSound } from "./ui-sound.ts";
 
-/** The places of the spots of Seven, from 1 to all of them: the dots of the strip of his spots. */
-const SPOT_PLACES = Array.from({ length: PLAYER.spots }, (_, index) => index + 1);
-
-/** The look of a line of text on the board. */
+/** The look of a line of text on the bench. */
 const LINE = "font-bold [text-shadow:0_2px_6px_rgb(0_0_0/0.8)]";
 
+/** One offer on the workbench: its name, its text, its price, and if the player can buy it now. */
+type Offer = {
+  item: WorkbenchItem;
+  name: string;
+  text: string;
+  /** The price in pollen, or the text in its place when there is nothing more to buy. */
+  price: number | null;
+  done: string;
+  affordable: boolean;
+  buy: () => void;
+};
+
 /**
- * The workshop of the mechanic (see CAMPAIGN.md): a board of dark wood at the left side of the field, as the other
- * menus (`wood-style.ts`). The scene at her shop stays free at the right: the mechanic and Seven on her deck. Only the
- * left side gets darker. The mechanic greets Seven, the board shows his pollen (the jar of pollen with the number,
- * full when they buy all upgrades that are left) and her upgrades, each with the price of its next step, up to the
- * step `upTo`. Until the player bought one here, a hint asks for it; with too few pollen for each of them, the hint
- * says so. "Continue" goes back to the map.
+ * The workshop of the mechanic (see CAMPAIGN.md): the workbench (`render/workbench-view.ts`) fills the picture, and
+ * the offers lie on it as things. Over each thing lies a button, with a tag of paper on a thread under it: its name,
+ * its price, and its text while the pointer is on it. The thing under the pointer grows and glows in the picture. The
+ * mechanic greets Seven in a bubble, the jar at the top left shows his pollen (full when they buy all that is left).
+ * Until the player bought one here, a hint asks for it; with too few pollen for each, the hint says so. "Continue"
+ * goes back to the map.
  */
 export function WorkshopScreen({
   greeting,
@@ -32,6 +44,7 @@ export function WorkshopScreen({
   progress,
   onBuy,
   onBuySpot,
+  onHover,
   onDone,
 }: {
   /** What the mechanic says. */
@@ -42,9 +55,13 @@ export function WorkshopScreen({
   onBuy: (name: UpgradeName) => void;
   /** Buys one spot of Seven (the spots stay from level to level in the campaign). */
   onBuySpot: () => void;
+  /** The thing under the pointer or with the focus, or null: it grows and glows in the picture. */
+  onHover: (item: WorkbenchItem | null) => void;
   onDone: () => void;
 }) {
   const texts = useTexts();
+  const play = useUiSound();
+  const [shown, setShown] = useState<WorkbenchItem | null>(null);
   // The steps that Seven had when he came: a step of a workshop before does not count as bought here.
   const [before] = useState(progress);
   const bought =
@@ -53,99 +70,146 @@ export function WorkshopScreen({
   const affordable =
     offers.some((name) => canBuy(name, progress.upgrades, progress.pollen, upTo)) ||
     canBuySpot(progress);
-  const fullSpots = progress.spots >= PLAYER.spots;
   // The jar is full when the pollen of Seven buy all upgrades that are left, and all spots that he lacks.
   const cost =
     offers.reduce((sum, name) => sum + (priceOf(name, progress.upgrades, upTo) ?? 0), 0) +
     priceOfAllSpots(progress.spots);
+  const spotFull = progress.spots >= PLAYER.spots;
+  const all: Offer[] = [
+    ...offers.map((name): Offer => {
+      const price = priceOf(name, progress.upgrades, upTo);
+      return {
+        item: name,
+        name: texts.upgradeNames[name],
+        text: texts.upgradeTexts[name],
+        price,
+        done: texts.upgradeBought,
+        affordable: price !== null && price <= progress.pollen,
+        buy: () => {
+          onBuy(name);
+        },
+      };
+    }),
+    {
+      item: "spot",
+      name: texts.spotOffer,
+      text: `${texts.spotOfferText} ${texts.spotsOwned(progress.spots, PLAYER.spots)}.`,
+      price: spotFull ? null : spotPrice(progress.spots),
+      done: texts.spotsFull,
+      affordable: canBuySpot(progress),
+      buy: onBuySpot,
+    },
+  ];
+  const point = (item: WorkbenchItem | null) => {
+    setShown(item);
+    onHover(item);
+  };
   return (
-    <section className="absolute inset-0 bg-[linear-gradient(90deg,rgb(4_12_6/0.6)_0%,rgb(4_12_6/0.4)_45%,transparent_62%)]">
-      <div
-        className={cn(
-          DARK_WOOD,
-          NAILS,
-          "absolute top-1/2 left-[3cqw] flex w-[42cqw] -translate-y-1/2 flex-col items-center gap-[1.1cqw] rounded-[1.2cqw] border-[0.22cqw] px-[2cqw] py-[1.8cqw] text-center text-[#f4f7ee]",
-        )}
-      >
+    <section className="absolute inset-0">
+      {/* The title and the jar of pollen, at the top left, and the hint under them. */}
+      {!bought && (
+        <p
+          role="status"
+          className={cn(LINE, "absolute top-[8cqw] left-[2.5cqw] text-[1.4cqw] text-[#ffd83a]")}
+        >
+          {affordable ? texts.workshopHint : texts.workshopPoor}
+        </p>
+      )}
+      <div className="absolute top-[2cqw] left-[2.5cqw] flex items-center gap-[1.2cqw]">
         <h2
           className={cn(
             ACTION_FONT,
             // The color of the text is a background. Without room at the sides, it cuts the slanted last letter.
-            "-skew-x-6 bg-[linear-gradient(180deg,#fff9c9_0%,#ffd83a_32%,#ff7a1a_58%,#d0122a_78%,#5a0717_100%)] bg-clip-text px-[0.2em] text-[5cqw] leading-none tracking-wide text-transparent italic drop-shadow-[0_0.05em_0_#1a0508]",
+            "-skew-x-6 bg-[linear-gradient(180deg,#fff9c9_0%,#ffd83a_32%,#ff7a1a_58%,#d0122a_78%,#5a0717_100%)] bg-clip-text px-[0.2em] text-[4cqw] leading-none tracking-wide text-transparent italic drop-shadow-[0_0.05em_0_#1a0508]",
           )}
         >
           {texts.workshopTitle}
         </h2>
-        <p className={cn(LINE, "text-[1.4cqw]")}>{texts.workshopGreetings[greeting]}</p>
-        <div className="flex items-center gap-[1cqw]">
-          <JarPicture
-            share={cost === 0 ? 1 : progress.pollen / cost}
-            label={texts.pollenOwned(progress.pollen)}
-            className="h-[5.5cqw]"
-          />
-          <p
-            aria-hidden="true"
-            className={cn(
-              ACTION_FONT,
-              "-skew-x-6 text-[3.4cqw] leading-none text-[#ffd83a] italic [text-shadow:0_2px_8px_rgb(0_0_0/0.8)]",
-            )}
-          >
-            {progress.pollen}
-          </p>
-        </div>
-        <ul className="flex w-full flex-col gap-[0.8cqw]">
-          {offers.map((name) => {
-            const price = priceOf(name, progress.upgrades, upTo);
-            return (
-              <WorkshopRow
-                key={name}
-                title={texts.upgradeNames[name]}
-                text={texts.upgradeTexts[name]}
-                price={price ?? 0}
-                done={price === null ? texts.upgradeBought : null}
-                disabled={price === null || price > progress.pollen}
-                onBuy={() => {
-                  onBuy(name);
+        <JarPicture
+          share={cost === 0 ? 1 : progress.pollen / cost}
+          label={texts.pollenOwned(progress.pollen)}
+          className="h-[5cqw]"
+        />
+        <p
+          aria-hidden="true"
+          className={cn(
+            ACTION_FONT,
+            "-skew-x-6 text-[3.4cqw] leading-none text-[#ffd83a] italic [text-shadow:0_2px_8px_rgb(0_0_0/0.8)]",
+          )}
+        >
+          {progress.pollen}
+        </p>
+      </div>
+      {/* The mechanic greets Seven: a bubble at her left, its tail points to her. */}
+      <p className="absolute top-[3cqw] right-[22cqw] w-[26cqw] rounded-[1.2cqw] bg-[#fdf6e3] px-[1.4cqw] py-[0.9cqw] text-[1.3cqw] font-bold text-[#2a1405] shadow-[0_0.3cqw_0.8cqw_rgb(0_0_0/0.5)] after:absolute after:top-[2cqw] after:-right-[1.2cqw] after:border-y-[0.8cqw] after:border-l-[1.4cqw] after:border-y-transparent after:border-l-[#fdf6e3] after:content-['']">
+        {texts.workshopGreetings[greeting]}
+      </p>
+      <ul>
+        {all.map((offer) => {
+          const { place, size, tagAbove } = OFFER_PLACES[offer.item];
+          const open = offer.price !== null;
+          return (
+            <li key={offer.item} className={cn("absolute -translate-1/2", place)}>
+              <Button
+                variant="ghost"
+                aria-label={
+                  open
+                    ? texts.buyOffer(offer.name, offer.text, offer.price ?? 0)
+                    : `${offer.name}: ${offer.done}`
+                }
+                aria-disabled={!open || !offer.affordable}
+                onClick={() => {
+                  if (!open || !offer.affordable) return;
+                  play("upgradeBought");
+                  offer.buy();
                 }}
+                onPointerEnter={() => {
+                  point(offer.item);
+                }}
+                onPointerLeave={() => {
+                  point(null);
+                }}
+                onFocus={() => {
+                  point(offer.item);
+                }}
+                onBlur={() => {
+                  point(null);
+                }}
+                className={cn(
+                  "block rounded-full bg-transparent p-0 hover:bg-transparent aria-disabled:cursor-default",
+                  size,
+                )}
               />
-            );
-          })}
-          <WorkshopRow
-            title={texts.spotOffer}
-            text={texts.spotOfferText}
-            extra={
-              // The spots of Seven on a strip of red, as on his wing covers: a black dot for each spot that he has, a
-              // pale ring for each spot that he can buy.
-              <p
-                role="img"
-                aria-label={texts.spotsOwned(progress.spots, PLAYER.spots)}
-                className="flex w-fit items-center gap-[0.45cqw] rounded-full bg-[#d4222c] px-[0.6cqw] py-[0.35cqw] shadow-[inset_0_-0.15cqw_0_rgb(0_0_0/0.3)]"
+              {/* The tag of paper on its thread, under the thing. */}
+              <div
+                aria-hidden="true"
+                className={cn(
+                  "absolute left-1/2 w-max max-w-[18cqw] -translate-x-1/2 rotate-[-2deg] rounded-[0.4cqw] bg-[#f3e7c9] px-[0.9cqw] py-[0.5cqw] text-center text-[#2a1405] shadow-[0_0.25cqw_0.6cqw_rgb(0_0_0/0.55)] before:absolute before:left-1/2 before:h-[0.8cqw] before:w-[0.12cqw] before:bg-[#e8e2d0] before:content-['']",
+                  // The thread of the tag goes to the thing: up from a tag under it, down from a tag over it.
+                  tagAbove
+                    ? "bottom-full mb-[0.6cqw] before:top-full"
+                    : "top-full mt-[0.6cqw] before:bottom-full",
+                  open && !offer.affordable && "opacity-70",
+                )}
               >
-                {SPOT_PLACES.map((place) => (
-                  <span
-                    key={place}
-                    aria-hidden="true"
-                    className={cn(
-                      "size-[1.1cqw] rounded-full",
-                      place <= progress.spots
-                        ? "bg-[#140608]"
-                        : "border-[0.15cqw] border-dashed border-[rgb(255_255_255/0.6)]",
-                    )}
-                  />
-                ))}
-              </p>
-            }
-            price={spotPrice(progress.spots)}
-            done={fullSpots ? texts.spotsFull : null}
-            disabled={!canBuySpot(progress)}
-            onBuy={onBuySpot}
-          />
-        </ul>
-        {!bought && (
-          <p role="status" className={cn(LINE, "text-[1.3cqw] text-[#ffd83a]")}>
-            {affordable ? texts.workshopHint : texts.workshopPoor}
-          </p>
-        )}
+                <p className={cn(ACTION_FONT, "-skew-x-6 text-[1.5cqw] leading-tight italic")}>
+                  {offer.name}
+                </p>
+                {open ? (
+                  <p className="text-[1.15cqw] font-bold">{texts.upgradePrice(offer.price ?? 0)}</p>
+                ) : (
+                  <p className="flex items-center justify-center gap-[0.3cqw] text-[1.15cqw] font-bold text-[#2f7d23]">
+                    <Check className="size-[1.2cqw]" />
+                    {offer.done}
+                  </p>
+                )}
+                {shown === offer.item && <p className="mt-[0.3cqw] text-[1.05cqw]">{offer.text}</p>}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="absolute bottom-[2cqw] left-[45%] -translate-x-1/2">
         <ActionButton main onClick={onDone}>
           {texts.workshopDone}
         </ActionButton>

@@ -11,6 +11,7 @@ import { createBlastView } from "./blast-view.ts";
 import { createDebugOverlay } from "./debug-overlay.ts";
 import { createDropsView } from "./drops-view.ts";
 import { createArmoryView, type Armory } from "./armory-view.ts";
+import { createWorkbenchView, type Workbench } from "./workbench-view.ts";
 import { createBeamView } from "./beam-view.ts";
 import { createFluffView } from "./fluff-view.ts";
 import { createCocoonsView } from "./cocoons-view.ts";
@@ -66,6 +67,8 @@ export type Moment = {
   armory?: Armory;
   /** The gallery of the figures shows this figure, big, in place of Seven. Without it, the picture shows the game. */
   gallery?: GalleryShot;
+  /** The workshop shows its workbench over the whole picture (`workbench-view.ts`). Without it, none. */
+  workbench?: Workbench;
 };
 
 /** The picture of the game. It reads the state of the sim and never changes it. */
@@ -167,6 +170,7 @@ type Layer = {
 const SCENE_ORDER = [
   "gallery",
   "armory",
+  "workbench",
   "background",
   "court",
   "tree",
@@ -251,6 +255,7 @@ const UPDATE_ORDER = allLayers([
   "player",
   "gallery",
   "armory",
+  "workbench",
   "effects",
   "weather",
   "tree",
@@ -306,6 +311,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const cocoons = createCocoonsView();
   const gallery = createGalleryView();
   const armory = createArmoryView();
+  const workbench = createWorkbenchView();
   // In the gallery and on the setup screen, a big figure takes the place of Seven. The holder hides Seven: the
   // picture of Seven keeps its own visibility for his blink and his death.
   const playerHolder = new Group();
@@ -545,7 +551,10 @@ function createView(container: HTMLElement, scene: SceneName): View {
       object: playerHolder,
       update: (state, moment) => {
         player.update(state.player, moment.seconds, moment.events);
-        playerHolder.visible = moment.gallery === undefined && moment.armory === undefined;
+        playerHolder.visible =
+          moment.gallery === undefined &&
+          moment.armory === undefined &&
+          moment.workbench === undefined;
       },
       reset: player.reset,
       dispose: player.dispose,
@@ -557,6 +566,14 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: null,
       dispose: gallery.dispose,
+    },
+    workbench: {
+      object: workbench.object,
+      update: (_state, moment) => {
+        workbench.update(moment.workbench ?? null, moment.seconds);
+      },
+      reset: null,
+      dispose: workbench.dispose,
     },
     armory: {
       object: armory.object,

@@ -385,6 +385,16 @@ The special weapons (the user's decision of 2026-12-07): the chestnut rocket sta
   - **The prototype** (built 2026-12-10): the piercing and the splitting stones (`SEED_CORES` in `src/content/weapons.ts`, `flyOn()` in `src/sim/hits.ts`). A piercing stone flies through one enemy and hits the next one with 75 % of its damage; a splitting stone bursts into two splinters with 50 % each. Measured with the bot (2026-12-10): the splitting stone is faster against blocks of weak ants (18.8 s against 24.2 s for the block of flying ants), the piercing stone against columns and tough enemies (army ants 9.5 s against 11.1 s, carpenter ants 18.7 s against 22.3 s). With the full damage, the piercing stone was the best against nearly all: no fair choice. To test them in the free play: the address option `?core=pierce` or `?core=split`. A piercing stone is longer and red-brown; a splinter is small and flies at a slant.
 - Each workshop sells the steps of the upgrades up to its own step (`upTo`): the first workshop the first step, the workshops of chapter 1 the second and the third. A step that the player did not buy stays for sale in the next workshop. The prices are in `src/content/upgrades.ts`.
 
+### The workbench (built in version 60.0)
+
+The user's wish (2026-12-10): the menu of the workshop was cut off in small windows, and the workshop shall be a picture with effects, "something completely creative". Now the workbench of the mechanic, seen from above, fills the field when the workshop opens (`src/render/workbench-view.ts`, its painted bench in `src/render/workbench-painter.ts`):
+
+- **The scene:** warm planks with grain, knots and nails, a spool of red thread, pins, shavings and spilled pollen; dark at the edges. The "Kernspucker" lies big in the middle and sways a little. The mechanic (in the nest her sister, the ant-mimic spider) stands at the top right and waves; she greets Seven in a bubble. Seven stands at the bottom right and shows his spots.
+- **The offers are things on the bench** (`src/models/workshop-items.ts`): a cherry stone with a glowing heart (the strength), a drum full of stones (the magazine), a pot of black paint with a brush (a spot). Over each thing lies a button (`src/ui/workshop-screen.tsx`, the places in `src/ui/offer-places.ts`) with a tag of paper on a thread: its name and its price, and its text while the pointer or the focus is on it. The thing under the pointer grows and glows.
+- **A purchase is a small show:** the thing flies in an arc to the weapon (a spot: to Seven) and shrinks; golden sparks burst there (a spot: black paint), the weapon or Seven bounces, the mechanic works, and the thing comes back to its place.
+- **It fits each window:** no list and no scrolling. The jar of pollen and the hint are at the top left, "Continue" at the bottom.
+- **Still open:** the legs of the spider that screw the part on, a weapon that looks different after each upgrade, the pollen that runs from the jar into a funnel, and a fork of two things where the other one rolls off the bench.
+
 ### The first workshop (built in version 48.0)
 
 The level "Workshop" ("Werkstatt") of the tutorial, before the mini boss (`{ kind: "workshop" }` in `src/content/campaign.ts`). The user's idea:

@@ -70,6 +70,11 @@ export const LAYER = {
   particles: 250,
   /** Seven is always in front of all other objects. */
   player: 300,
+  /**
+   * The workbench of the workshop (`workbench-view.ts`) covers the whole picture, Seven too: the workshop is a scene of
+   * its own.
+   */
+  workbench: 420,
   /** The flash of a lightning lights up the whole picture. */
   flash: 450,
   /** Under the tree, the light of a lightning falls through the gaps of the crown, over the whole picture. */

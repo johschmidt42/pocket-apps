@@ -1,109 +1,92 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
-import { NO_UPGRADES, UPGRADES, type Upgrades } from "../content/upgrades.ts";
+import { NO_UPGRADES, type Upgrades } from "../content/upgrades.ts";
+import type { CampaignProgress } from "../schema.ts";
 import { WorkshopScreen } from "./workshop-screen.tsx";
 
-it("shows the upgrades with their prices, buys one, and goes on", async () => {
-  const onBuy = vi.fn();
-  const onDone = vi.fn();
-  render(
+/** The workshop of the garden with this progress. Its callbacks are mocks. */
+function workshop(progress: Partial<CampaignProgress> & { upgrades?: Upgrades } = {}, upTo = 1) {
+  const calls = { onBuy: vi.fn(), onBuySpot: vi.fn(), onHover: vi.fn(), onDone: vi.fn() };
+  const full: CampaignProgress = {
+    cleared: [],
+    pollen: 25,
+    upgrades: NO_UPGRADES,
+    spots: 7,
+    ...progress,
+  };
+  const view = (next: CampaignProgress) => (
     <WorkshopScreen
       greeting="promise"
       offers={["strength", "magazine"]}
-      upTo={1}
-      progress={{ cleared: [], pollen: 25, upgrades: NO_UPGRADES, spots: 7 }}
-      onBuySpot={vi.fn()}
-      onBuy={onBuy}
-      onDone={onDone}
-    />,
+      upTo={upTo}
+      progress={next}
+      {...calls}
+    />
   );
+  const { rerender } = render(view(full));
+  return {
+    calls,
+    rerender: (next: Partial<CampaignProgress>) => {
+      rerender(view({ ...full, ...next }));
+    },
+  };
+}
+
+it("shows the things on the workbench with their prices; a click on one buys it, and Continue goes on", async () => {
+  const { calls } = workshop();
   expect(screen.getByRole("heading", { name: "Workshop" })).toBeVisible();
-  expect(
-    screen.getByText("For a few pollen, I make your weapons better. I promise!"),
-  ).toBeVisible();
-  // The jar of pollen with the number.
   expect(screen.getByRole("img", { name: "Your pollen: 25" })).toBeVisible();
-  expect(screen.getByText("25")).toBeVisible();
   expect(screen.getByRole("status")).toHaveTextContent("Buy an upgrade");
-  await userEvent.click(screen.getAllByRole("button", { name: "Buy · 20 pollen" })[1]!);
-  expect(onBuy).toHaveBeenCalledWith("magazine");
-  await userEvent.click(screen.getByRole("button", { name: "Continue" }));
-  expect(onDone).toHaveBeenCalledOnce();
+  const magazine = screen.getByRole("button", {
+    name: "Bigger magazine: Your primary weapon holds 25 % more shots. Buy for 20 pollen",
+  });
+  const user = userEvent.setup();
+  await user.click(magazine);
+  expect(calls.onBuy).toHaveBeenCalledWith("magazine");
+  await user.click(screen.getByRole("button", { name: "Continue" }));
+  expect(calls.onDone).toHaveBeenCalledOnce();
+});
+
+it("tells the picture which thing is under the pointer or has the focus, and shows its text on its tag", async () => {
+  const { calls } = workshop();
+  const user = userEvent.setup();
+  const strength = screen.getByRole("button", { name: /^Strength:/ });
+  expect(screen.queryByText("Your fire power starts one level higher.")).not.toBeInTheDocument();
+  await user.hover(strength);
+  expect(calls.onHover).toHaveBeenLastCalledWith("strength");
+  expect(screen.getByText("Your fire power starts one level higher.")).toBeInTheDocument();
+  await user.unhover(strength);
+  expect(calls.onHover).toHaveBeenLastCalledWith(null);
+  await user.tab();
+  expect(calls.onHover).toHaveBeenLastCalledWith("strength");
 });
 
 it("marks a bought upgrade, and hides the hint after a purchase", () => {
-  const screenWith = (pollen: number, upgrades: Upgrades) => (
-    <WorkshopScreen
-      greeting="promise"
-      offers={["strength", "magazine"]}
-      upTo={1}
-      progress={{ cleared: [], pollen, upgrades, spots: 7 }}
-      onBuySpot={vi.fn()}
-      onBuy={vi.fn()}
-      onDone={vi.fn()}
-    />
-  );
-  const { rerender } = render(screenWith(25, NO_UPGRADES));
+  const { rerender } = workshop();
   expect(screen.getByRole("status")).toHaveTextContent("Buy an upgrade");
-  rerender(screenWith(5, { strength: 1, magazine: 0 }));
-  expect(screen.getByText("Bought")).toBeVisible();
-  expect(screen.getByRole("button", { name: "Buy · 20 pollen" })).toBeDisabled();
+  rerender({ pollen: 5, upgrades: { strength: 1, magazine: 0 } });
+  expect(screen.getByRole("button", { name: "Strength: Bought" })).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
   expect(screen.queryByRole("status")).not.toBeInTheDocument();
 });
 
-it("sells the next steps in a later workshop: the steps of a workshop before do not count as bought here", () => {
-  render(
-    <WorkshopScreen
-      greeting="promise"
-      offers={["strength", "magazine"]}
-      upTo={2}
-      progress={{ cleared: [], pollen: 70, upgrades: { strength: 1, magazine: 2 }, spots: 7 }}
-      onBuySpot={vi.fn()}
-      onBuy={vi.fn()}
-      onDone={vi.fn()}
-    />,
-  );
-  expect(
-    screen.getByRole("button", { name: `Buy · ${String(UPGRADES.strength.prices[1])} pollen` }),
-  ).toBeVisible();
-  expect(screen.getByText("Bought")).toBeVisible();
-  expect(screen.getByRole("status")).toHaveTextContent("Buy an upgrade");
-});
-
-it("says so when the pollen are too few for each upgrade", () => {
-  render(
-    <WorkshopScreen
-      greeting="promise"
-      offers={["strength", "magazine"]}
-      upTo={1}
-      progress={{ cleared: [], pollen: 3, upgrades: NO_UPGRADES, spots: 7 }}
-      onBuySpot={vi.fn()}
-      onBuy={vi.fn()}
-      onDone={vi.fn()}
-    />,
-  );
+it("says so when the pollen are too few for each thing, and a click buys nothing", async () => {
+  const { calls } = workshop({ pollen: 3, spots: 5 });
   expect(screen.getByRole("status")).toHaveTextContent("too few pollen");
-  for (const button of screen.getAllByRole("button", { name: "Buy · 20 pollen" })) {
-    expect(button).toBeDisabled();
-  }
+  const strength = screen.getByRole("button", { name: /^Strength:/ });
+  expect(strength).toHaveAttribute("aria-disabled", "true");
+  await userEvent.setup().click(strength);
+  expect(calls.onBuy).not.toHaveBeenCalled();
 });
 
-it("shows a full jar and no button to buy when Seven owns all upgrades", () => {
-  render(
-    <WorkshopScreen
-      greeting="promise"
-      offers={["strength", "magazine"]}
-      upTo={1}
-      progress={{ cleared: [], pollen: 0, upgrades: { strength: 1, magazine: 1 }, spots: 7 }}
-      onBuySpot={vi.fn()}
-      onBuy={vi.fn()}
-      onDone={vi.fn()}
-    />,
-  );
-  expect(screen.getAllByText("Bought")).toHaveLength(2);
-  expect(screen.queryByRole("button", { name: /Buy/ })).not.toBeInTheDocument();
-  expect(screen.getByRole("img", { name: "Your pollen: 0" })).toBeVisible();
+it("sells the next steps in a later workshop: the steps of a workshop before do not count as bought here", () => {
+  workshop({ pollen: 70, upgrades: { strength: 1, magazine: 2 } }, 2);
+  expect(screen.getByRole("button", { name: /^Strength: .* Buy for 60 pollen$/ })).toBeVisible();
+  expect(screen.getByRole("button", { name: "Bigger magazine: Bought" })).toBeVisible();
+  expect(screen.getByRole("status")).toHaveTextContent("Buy an upgrade");
 });
 
 it.each([
@@ -121,40 +104,21 @@ it.each([
       progress={{ cleared: [], pollen: 0, upgrades: NO_UPGRADES, spots: 7 }}
       onBuySpot={vi.fn()}
       onBuy={vi.fn()}
+      onHover={vi.fn()}
       onDone={vi.fn()}
     />,
   );
   expect(screen.getByText(words)).toBeVisible();
 });
 
-it("sells a spot of Seven: his dots show his spots, a click buys one; with all spots, none is for sale", async () => {
-  const onBuySpot = vi.fn();
-  const { rerender } = render(
-    <WorkshopScreen
-      greeting="promise"
-      offers={["strength", "magazine"]}
-      upTo={1}
-      progress={{ cleared: [], pollen: 20, upgrades: NO_UPGRADES, spots: 4 }}
-      onBuy={vi.fn()}
-      onBuySpot={onBuySpot}
-      onDone={vi.fn()}
-    />,
-  );
-  expect(screen.getByLabelText("Your spots: 4 of 7")).toBeVisible();
+it("sells a spot of Seven at its rising price; with all spots, none is for sale", async () => {
+  const { calls, rerender } = workshop({ pollen: 30, spots: 4 });
   // The spot from 4 to 5 costs 20 pollen.
-  const buttons = screen.getAllByRole("button", { name: "Buy · 20 pollen" });
-  await userEvent.click(buttons.at(-1)!);
-  expect(onBuySpot).toHaveBeenCalledOnce();
-  rerender(
-    <WorkshopScreen
-      greeting="promise"
-      offers={["strength", "magazine"]}
-      upTo={1}
-      progress={{ cleared: [], pollen: 20, upgrades: NO_UPGRADES, spots: 7 }}
-      onBuy={vi.fn()}
-      onBuySpot={onBuySpot}
-      onDone={vi.fn()}
-    />,
-  );
-  expect(screen.getByText("All spots")).toBeVisible();
+  const spot = screen.getByRole("button", {
+    name: /^A spot: .*Your spots: 4 of 7\. Buy for 20 pollen$/,
+  });
+  await userEvent.setup().click(spot);
+  expect(calls.onBuySpot).toHaveBeenCalledOnce();
+  rerender({ spots: 7 });
+  expect(screen.getByRole("button", { name: "A spot: All spots" })).toBeVisible();
 });
