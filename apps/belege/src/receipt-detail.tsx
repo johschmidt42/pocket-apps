@@ -1,10 +1,12 @@
+import { Badge } from "@pocket-apps/ui/components/badge";
 import { Button } from "@pocket-apps/ui/components/button";
 import { Card, CardContent } from "@pocket-apps/ui/components/card";
-import { ArrowLeft, Pencil, Trash2 } from "lucide-react";
+import { Progress } from "@pocket-apps/ui/components/progress";
+import { ArrowLeft, CalendarDays, Folder, Pencil, StickyNote, Store, Trash2 } from "lucide-react";
 import { formatDay } from "./format.ts";
 import { formatEuro } from "./money.ts";
 import { ReceiptFileView } from "./receipt-file-view.tsx";
-import { categoryColor, receiptSum, removeReceipt } from "./receipts.ts";
+import { lineCategory, receiptSum, removeReceipt } from "./receipts.ts";
 import { useDataFile, type Receipt } from "./schema.ts";
 
 export type ReceiptDetailProps = {
@@ -14,11 +16,15 @@ export type ReceiptDetailProps = {
   onDeleted: () => void;
 };
 
-/** One receipt: its file, its lines and its note. */
+/**
+ * One receipt: the amount that counts, its lines, its note and its file. On a wide screen the
+ * file is at the right of the data.
+ */
 export function ReceiptDetail({ receipt, onBack, onEdit, onDeleted }: ReceiptDetailProps) {
   const { data, update, files } = useDataFile();
   const group = data.groups.find((item) => item.id === receipt.groupId);
   const sum = receiptSum(receipt);
+  const total = receipt.invoiceTotalCents;
 
   function remove() {
     if (!window.confirm(`Beleg „${receipt.title}“ löschen? Die Datei wird auch gelöscht.`)) return;
@@ -31,72 +37,129 @@ export function ReceiptDetail({ receipt, onBack, onEdit, onDeleted }: ReceiptDet
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4">
-      <div className="flex items-start gap-2">
+    <main
+      className={`mx-auto flex w-full flex-col gap-4 p-4 ${receipt.file ? "max-w-6xl" : "max-w-3xl"}`}
+    >
+      <div className="flex flex-wrap items-start gap-x-2 gap-y-3">
         <Button variant="ghost" size="icon" aria-label="Zurück" onClick={onBack}>
           <ArrowLeft />
         </Button>
-        <div className="flex min-w-0 flex-1 flex-col">
-          <h2 className="text-xl font-semibold wrap-anywhere">{receipt.title}</h2>
-          <p className="text-sm text-muted-foreground">
-            {[formatDay(receipt.date), receipt.vendor, group?.name]
-              .filter((part) => part !== undefined && part !== "")
-              .join(" · ")}
-          </p>
+        <div className="flex min-w-0 flex-1 basis-56 flex-col gap-2 pt-0.5">
+          <h2 className="text-2xl leading-tight font-semibold tracking-tight wrap-anywhere">
+            {receipt.title}
+          </h2>
+          <ul aria-label="Angaben" className="flex flex-wrap gap-1.5">
+            <li>
+              <Badge variant="secondary">
+                <CalendarDays aria-hidden="true" />
+                {formatDay(receipt.date)}
+              </Badge>
+            </li>
+            {receipt.vendor !== "" && (
+              <li className="max-w-full">
+                <Badge variant="secondary" className="max-w-full">
+                  <Store aria-hidden="true" />
+                  <span className="truncate">{receipt.vendor}</span>
+                </Badge>
+              </li>
+            )}
+            {group && (
+              <li>
+                <Badge variant="outline">
+                  <Folder aria-hidden="true" />
+                  {group.name}
+                </Badge>
+              </li>
+            )}
+          </ul>
+        </div>
+        {/* On a phone, the buttons go to their own row under the title. */}
+        <div className="flex shrink-0 gap-1 max-sm:w-full max-sm:pl-11">
+          <Button variant="outline" onClick={onEdit}>
+            <Pencil data-icon="inline-start" />
+            Bearbeiten
+          </Button>
+          <Button variant="ghost" onClick={remove}>
+            <Trash2 data-icon="inline-start" />
+            Löschen
+          </Button>
         </div>
       </div>
 
-      <Card>
-        <CardContent className="flex flex-col gap-3">
-          <ul aria-label="Positionen" className="flex flex-col gap-2">
-            {receipt.items.map((item) => {
-              const index =
-                group?.categories.findIndex((category) => category.id === item.categoryId) ?? -1;
-              const category = group?.categories[index];
-              return (
-                <li key={item.id} className="flex items-start gap-2 text-sm">
-                  <span
-                    aria-hidden="true"
-                    className={`mt-1.5 size-2.5 shrink-0 rounded-full ${
-                      category ? categoryColor(category, index) : "bg-chart-other"
-                    }`}
-                  />
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="wrap-anywhere">{item.text}</span>
-                    <span className="text-xs text-muted-foreground">{category?.name}</span>
-                  </span>
-                  <span className="shrink-0 tabular-nums">{formatEuro(item.amountCents)}</span>
-                </li>
-              );
-            })}
-          </ul>
-          <div className="flex flex-wrap items-baseline justify-between gap-2 border-t pt-3">
-            <span className="text-sm text-muted-foreground">
-              {receipt.invoiceTotalCents === null
-                ? "Summe"
-                : `Summe (Rechnung gesamt: ${formatEuro(receipt.invoiceTotalCents)})`}
-            </span>
-            <span className="text-lg font-semibold tabular-nums">{formatEuro(sum)}</span>
-          </div>
+      <div
+        className={`grid grid-cols-1 gap-4 ${
+          receipt.file ? "lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start" : ""
+        }`}
+      >
+        <div className="flex flex-col gap-4 lg:sticky lg:top-4">
+          <Card>
+            <CardContent className="flex flex-col gap-4">
+              <div className="flex flex-col gap-2">
+                <span className="text-sm text-muted-foreground">Zählt</span>
+                <span className="text-4xl font-semibold tracking-tight tabular-nums">
+                  {formatEuro(sum)}
+                </span>
+                {total !== null && total > 0 && (
+                  <>
+                    <Progress
+                      value={Math.min(100, Math.max(0, (sum / total) * 100))}
+                      aria-label="Anteil an der Rechnung"
+                      className="h-2"
+                    />
+                    {sum > total ? (
+                      <span className="text-sm text-destructive">
+                        Mehr als die ganze Rechnung von {formatEuro(total)}. Prüfe die Beträge.
+                      </span>
+                    ) : (
+                      <span className="text-sm text-muted-foreground">
+                        von {formatEuro(total)} der ganzen Rechnung
+                      </span>
+                    )}
+                  </>
+                )}
+              </div>
+              <ul aria-label="Positionen" className="flex flex-col divide-y border-t">
+                {receipt.items.map((item) => {
+                  const found = lineCategory(group, item.categoryId);
+                  return (
+                    <li key={item.id} className="flex items-center gap-3 py-3 first:pt-3 last:pb-0">
+                      <span
+                        aria-hidden="true"
+                        className={`size-2.5 shrink-0 rounded-full ${found?.color ?? "bg-chart-other"}`}
+                      />
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="font-medium wrap-anywhere">{item.text}</span>
+                        {found && (
+                          <span className="text-xs text-muted-foreground">
+                            {found.category.name}
+                          </span>
+                        )}
+                      </span>
+                      <span className="shrink-0 font-medium tabular-nums">
+                        {formatEuro(item.amountCents)}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </CardContent>
+          </Card>
+
           {receipt.note !== "" && (
-            <p className="border-t pt-3 text-sm wrap-anywhere whitespace-pre-line">
-              {receipt.note}
-            </p>
+            <div className="flex gap-3 rounded-2xl bg-muted/60 p-4 text-sm">
+              <StickyNote
+                aria-hidden="true"
+                className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+              />
+              <p className="min-w-0 wrap-anywhere whitespace-pre-line">
+                <span className="sr-only">Notiz: </span>
+                {receipt.note}
+              </p>
+            </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
 
-      {receipt.file && <ReceiptFileView file={receipt.file} title={receipt.title} />}
-
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button variant="outline" onClick={remove}>
-          <Trash2 data-icon="inline-start" />
-          Löschen
-        </Button>
-        <Button onClick={onEdit}>
-          <Pencil data-icon="inline-start" />
-          Bearbeiten
-        </Button>
+        {receipt.file && <ReceiptFileView file={receipt.file} title={receipt.title} />}
       </div>
     </main>
   );

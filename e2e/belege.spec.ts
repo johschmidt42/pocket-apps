@@ -78,7 +78,7 @@ test.describe("belege in Chrome and Edge", () => {
       page.getByRole("checkbox", { name: "Fachbuch TypeScript übernehmen" }),
     ).toBeChecked();
     await expect(page.getByRole("checkbox", { name: "Zahnbürste übernehmen" })).not.toBeChecked();
-    await expect(page.getByLabel("Titel")).toHaveValue("Fachbuch TypeScript");
+    await expect(page.getByRole("textbox", { name: "Titel" })).toHaveValue("Fachbuch TypeScript");
     expect(requests[0]).toContain('"type":"document"');
     await page.getByRole("button", { name: "Speichern" }).click();
 
