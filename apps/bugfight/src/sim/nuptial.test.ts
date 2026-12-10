@@ -1,9 +1,10 @@
 import { describe, expect, test } from "vitest";
-import { NUPTIAL, NUPTIAL_PATHS, type NuptialSwarm } from "../content/enemies.ts";
+import { NUPTIAL, FLIGHT_PATHS, type NuptialSwarm } from "../content/enemies.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT, type Input } from "./input.ts";
 import { lessonHint } from "./lesson.ts";
-import { AIM_EDGE, isNuptialRunning, nuptialSeconds, swarmPoint, swarmSeconds } from "./nuptial.ts";
+import { flightPoint } from "./flight-paths.ts";
+import { AIM_EDGE, isNuptialRunning, nuptialSeconds, swarmSeconds } from "./nuptial.ts";
 import { roundProgress } from "./round.ts";
 import { createState, type GameState } from "./state.ts";
 import { step } from "./step.ts";
@@ -46,15 +47,15 @@ const outside = ({ x, y }: { x: number; y: number }) =>
 const FIRE: Input = { ...NO_INPUT, fire: true };
 
 describe("the nuptial flight", () => {
-  test.each(NUPTIAL_PATHS)(
+  test.each(FLIGHT_PATHS)(
     "the path %s comes from out of the field, crosses it and leaves it again, from both sides",
     (path) => {
       for (const side of [1, -1] as const) {
         const length = swarmSeconds({ ...swarm(), path, side, count: 1 }) * swarm().speed;
-        expect(outside(swarmPoint(path, side, 0))).toBe(true);
-        expect(outside(swarmPoint(path, side, length))).toBe(true);
+        expect(outside(flightPoint(path, side, 0))).toBe(true);
+        expect(outside(flightPoint(path, side, length))).toBe(true);
         const inside = Array.from({ length: 50 }, (_, step) =>
-          swarmPoint(path, side, (length * step) / 49),
+          flightPoint(path, side, (length * step) / 49),
         ).filter((point) => !outside(point));
         expect(inside.length).toBeGreaterThan(10);
       }

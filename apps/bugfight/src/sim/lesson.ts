@@ -1,6 +1,7 @@
 import { showsRainHint } from "./rain.ts";
 import { showsNuptialHint, showsPerfectHint } from "./nuptial.ts";
 import { showsRoofHint } from "./cavein.ts";
+import { showsHoneyHint } from "./honey.ts";
 import { TRICK_SECONDS, type LessonStep, type ShopStand, type Trick } from "../content/campaign.ts";
 import type { Wave } from "../content/waves.ts";
 import { refillCharges } from "./specials.ts";
@@ -83,7 +84,14 @@ const SHORTEST_STEP_SECONDS = 1.2;
  * step "visit" has no hint: the player does nothing in it.
  */
 export type LessonHint =
-  Exclude<LessonStep["kind"], "visit"> | "refill" | "gas" | "rain" | "nuptial" | "perfect" | "roof";
+  | Exclude<LessonStep["kind"], "visit">
+  | "refill"
+  | "gas"
+  | "rain"
+  | "nuptial"
+  | "perfect"
+  | "roof"
+  | "honey";
 
 /** Starts a lesson with its first step. The game calls it for a new game of a lesson. */
 export function startLesson(state: GameState, steps: LessonStep[]): void {
@@ -112,8 +120,8 @@ export function isLessonOver(lesson: LessonState): boolean {
 }
 
 /**
- * The hint of the step now, or null without a lesson or after its last step. A shower of rain and a nuptial flight
- * show their hints in their first seconds, a crumbling roof when its first things fall.
+ * The hint of the step now, or null without a lesson or after its last step. A shower of rain, a nuptial flight and a
+ * honey chamber show their hints in their first seconds, a crumbling roof when its first things fall.
  */
 export function lessonHint(state: GameState): LessonHint | null {
   const { lesson } = state;
@@ -121,6 +129,7 @@ export function lessonHint(state: GameState): LessonHint | null {
   if (showsPerfectHint(state)) return "perfect";
   if (showsNuptialHint(state)) return "nuptial";
   if (showsRoofHint(state)) return "roof";
+  if (showsHoneyHint(state)) return "honey";
   if (lesson === null) return null;
   const step = lesson.steps[lesson.step];
   if (step === undefined) return null;

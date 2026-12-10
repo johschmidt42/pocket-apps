@@ -606,6 +606,7 @@ const ENGLISH = {
     raindrop: "Raindrop",
     drone: "Winged Male",
     princess: "Young Queen",
+    honeypot: "Honeypot Ant",
     carpenter: "Carpenter Ant",
     fireant: "Fire Ant",
     leafcutter: "Leafcutter Ant",
@@ -691,6 +692,8 @@ const ENGLISH = {
       "A winged male of the ant nest on its nuptial flight. It flies in a long chain with its swarm and does not attack, but do not touch it. One stone, and it falls. Hit the whole swarm for a bonus.",
     princess:
       "A young queen on her nuptial flight: large and golden, at the end of a swarm. She does not attack. Three stones, and she drops lots of pollen.",
+    honeypot:
+      "A honeypot ant: its back body is a big ball full of honey. It flies slowly on long paths and lays slow drops of honey: dodge them, and do not touch the ant. It takes many stones. Then it bursts, and its pollen falls.",
     guard:
       "A flying ant in armor: most of each hit glances off. It curls up into a ball, glints, and bounces through the field. As a ball nothing hurts it. Then it is dazed: shoot it now.",
     bombardier: "Turns its back to Seven and shoots a fan of three hot drops, with a bang.",
@@ -834,6 +837,7 @@ const ENGLISH = {
     storerooms: "The Storerooms",
     "fungus-garden": "The Fungus Garden",
     "crumbling-roof": "The Crumbling Roof",
+    "honey-chamber": "The Honey Chamber",
     "brood-chambers": "The Brood Chambers",
     "queen-workshop": "Workshop",
     queen: "The Queen",
@@ -884,6 +888,7 @@ const ENGLISH = {
     nuptial: "The nuptial flight: shoot the swarms!",
     perfect: "Perfect! The whole swarm!",
     roof: "The roof crumbles: get out of the shadows!",
+    honey: "Honeypot ants: shoot them, dodge the honey!",
     catch: "Catch the bubble: a sugar rush!",
   } satisfies Record<LessonHint, string>,
   lessonKeys: {
@@ -900,6 +905,7 @@ const ENGLISH = {
     nuptial: "They do not attack, but do not touch them",
     perfect: "Bonus pollen",
     roof: "Golden clods give pollen",
+    honey: "Each one bursts into pollen",
   } satisfies Record<LessonHint, string>,
   /** The lines under the jar of pollen after a won level (the bonus and the pollen of Seven), for a screen reader. */
   pollenSummary: "Your pollen",
@@ -1501,6 +1507,7 @@ const GERMAN: Texts = {
     raindrop: "Regentropfen",
     drone: "Geflügeltes Männchen",
     princess: "Jungkönigin",
+    honeypot: "Honigtopfameise",
     carpenter: "Rossameise",
     fireant: "Feuerameise",
     leafcutter: "Blattschneiderameise",
@@ -1586,6 +1593,8 @@ const GERMAN: Texts = {
       "Ein geflügeltes Männchen des Ameisennests auf seinem Hochzeitsflug. Es fliegt mit seinem Schwarm in einer langen Kette und greift nicht an. Aber berühr es nicht. Ein Kern, und es fällt. Triff den ganzen Schwarm für einen Bonus.",
     princess:
       "Eine Jungkönigin auf ihrem Hochzeitsflug: groß und golden, am Ende eines Schwarms. Sie greift nicht an. Drei Kerne, und sie lässt viel Pollen fallen.",
+    honeypot:
+      "Eine Honigtopfameise: Ihr Hinterleib ist eine große Kugel voll Honig. Sie fliegt langsam auf langen Bahnen und legt langsame Honigtropfen: Weich ihnen aus, und berühr die Ameise nicht. Sie braucht viele Kerne. Dann platzt sie, und ihr Pollen fällt herab.",
     guard:
       "Eine Flugameise mit Panzer: Die meisten Treffer prallen ab. Sie rollt sich zur Kugel ein, blitzt auf und prallt durch das Feld. Als Kugel ist sie unverwundbar. Danach ist sie benommen: Jetzt schieß.",
     bombardier:
@@ -1721,6 +1730,7 @@ const GERMAN: Texts = {
     storerooms: "Die Vorratskammern",
     "fungus-garden": "Der Pilzgarten",
     "crumbling-roof": "Die bröckelnde Decke",
+    "honey-chamber": "Die Honigkammer",
     "brood-chambers": "Die Brutkammern",
     "queen-workshop": "Werkstatt",
     queen: "Die Königin",
@@ -1762,6 +1772,7 @@ const GERMAN: Texts = {
     nuptial: "Hochzeitsflug: Schieß die Schwärme ab!",
     perfect: "Perfekt! Der ganze Schwarm!",
     roof: "Die Decke bröckelt: Raus aus den Schatten!",
+    honey: "Honigtopfameisen: Abschießen, dem Honig ausweichen!",
   },
   lessonKeys: {
     fly: "Maus oder WASD",
@@ -1777,6 +1788,7 @@ const GERMAN: Texts = {
     nuptial: "Sie greifen nicht an. Aber berühr sie nicht",
     perfect: "Bonus-Pollen",
     roof: "Goldene Brocken geben Pollen",
+    honey: "Jede platzt voller Pollen",
   },
   pollenJar: (pollen, dropped) => `Pollen gesammelt: ${String(pollen)} von ${String(dropped)}`,
   levels: "Level",

@@ -21,7 +21,7 @@ import {
   wavesOfLevel,
   type CampaignLevel,
 } from "./campaign.ts";
-import { NUPTIAL, ROOF } from "./enemies.ts";
+import { HONEY, NUPTIAL, ROOF } from "./enemies.ts";
 import { BOSS_WAVES } from "./waves.ts";
 
 /** The level with this id. */
@@ -43,7 +43,7 @@ describe("the campaign", () => {
     });
   });
 
-  it("goes on with chapter 1 in the ant nest: six levels with waves of ants, one hazard level, two workshops, then the queen of the ants", () => {
+  it("goes on with chapter 1 in the ant nest: six levels with waves of ants, two hazard levels, two workshops, then the queen of the ants", () => {
     const chapter = CAMPAIGN[1];
     expect(chapter?.scene).toBe("antnest");
     expect(chapter?.levels.map((level) => level.kind)).toEqual([
@@ -54,6 +54,7 @@ describe("the campaign", () => {
       "waves",
       "waves",
       "waves",
+      "hazard",
       "waves",
       "workshop",
       "boss",
@@ -74,6 +75,9 @@ describe("the campaign", () => {
     });
     expect(formOf(levelOf("queen-workshop"))).toBe("brood");
     expect(chapter?.levels.at(-2)?.id).toBe("queen-workshop");
+    // The honey chamber plays in the storerooms, with its passes of honeypot ants.
+    expect(levelOf("honey-chamber")).toMatchObject({ hazard: "honey", form: "storerooms" });
+    expect(wavesOfLevel(levelOf("honey-chamber"))).toEqual([{ honey: { passes: HONEY.passes } }]);
     // The nuptial flight plays in the tunnels of the nest, with its swarms. It took the place of the cave-in.
     expect(levelOf("nuptial-flight")).toMatchObject({ hazard: "nuptial", form: "tunnels" });
     expect(wavesOfLevel(levelOf("nuptial-flight"))).toEqual([

@@ -29,6 +29,7 @@ import { bigCaterpillar } from "../models/bigcaterpillar.ts";
 import { antQueen } from "../models/antqueen.ts";
 import { soldier } from "../models/soldier.ts";
 import { drone } from "../models/drone.ts";
+import { honeypot } from "../models/honeypot.ts";
 import { princess } from "../models/princess.ts";
 import { bearer } from "../models/bearer.ts";
 import { guard } from "../models/guard.ts";
@@ -1023,6 +1024,29 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     },
     // A young queen is much larger than a male: the player sees her at the end of the chain.
     size: () => 1.45,
+  },
+  // A honeypot ant flies slowly on its path: it shows the motion of the flight. When it bursts, honey splashes.
+  honeypot: {
+    figure: honeypot,
+    motion: byState({ waiting: "enter", flying: "enter" }),
+    attackMotions: [],
+    input: null,
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 26,
+      colors: [
+        new Color("#eca83a"),
+        new Color("#ffd27a"),
+        new Color("#a8743e"),
+        new Color("#fff3cc"),
+      ],
+      size: 7,
+    },
+    // Much larger than a flying ant: a big, slow target.
+    size: () => 1.7,
   },
 };
 

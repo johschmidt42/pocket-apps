@@ -30,14 +30,28 @@ const WATER_RIM = "#2f7fc0";
 const WATER_STREAK = "#cfeeff";
 const WATER_SHINE = "#ffffff";
 
+/**
+ * The colors of a drop of honey of a honeypot ant: golden amber with a dark rim. It glows in the pink of the shots of
+ * the enemies: it hurts.
+ */
+const HONEY = "#f0a524";
+const HONEY_RIM = "#8a4a0c";
+const HONEY_SHINE = "#fff4c2";
+
+/** A drop of honey looks a little larger than its hit area, as a raindrop. */
+const HONEY_LOOK_SIZE = 1.2;
+
 /** The pointed top of a raindrop (in radii of its ball): its point is 2.2 radii over the middle of the ball. */
 const TIP = teardropTip(1, 2.2);
 
 /** A raindrop looks larger than its hit area: the player sees it well, and a near miss does not hurt. */
 const RAIN_LOOK_SIZE = 1.25;
 
-/** One picture of a drop: the glowing ball of a shot, and the teardrop of a raindrop. A drop shows one of them. */
-type DropPicture = { group: Group; shot: Group; rain: Group };
+/**
+ * One picture of a drop: the glowing ball of a shot, the teardrop of a raindrop and the teardrop of honey. A drop shows
+ * one of them.
+ */
+type DropPicture = { group: Group; shot: Group; rain: Group; honey: Group };
 
 export function createDropsView(): DropsView {
   const object = new Group();
@@ -69,6 +83,9 @@ export function createDropsView(): DropsView {
     opacity: 0.45,
     depthWrite: false,
   });
+  const honeyBody = new MeshBasicMaterial({ color: HONEY });
+  const honeyRim = new MeshBasicMaterial({ color: HONEY_RIM });
+  const honeyShine = new MeshBasicMaterial({ color: new Color(HONEY_SHINE).multiplyScalar(GLOW) });
   /** One picture per drop. The list grows when the sim has more drops. */
   const pictures: DropPicture[] = [];
 
@@ -115,13 +132,41 @@ export function createDropsView(): DropsView {
     return rain;
   };
 
+  /**
+   * A drop of honey: the teardrop of a raindrop in golden amber, with a dark rim, a bright shine and the pink glow of
+   * the shots of the enemies around it. It falls slowly: no streak.
+   */
+  const createHoney = (): Group => {
+    const honey = new Group();
+    const halo = new Mesh(square, glow);
+    halo.scale.setScalar(2.6);
+    halo.position.z = -2;
+    const outline = new Group();
+    const rimTip = new Mesh(tip, honeyRim);
+    rimTip.position.set(0, TIP.middle, 0);
+    outline.add(new Mesh(ball, honeyRim), rimTip);
+    outline.scale.setScalar(1.16);
+    outline.position.set(0, -0.06, -1);
+    const body = new Mesh(ball, honeyBody);
+    const point = new Mesh(tip, honeyBody);
+    point.position.set(0, TIP.middle, 0);
+    const gleam = new Mesh(ball, honeyShine);
+    gleam.scale.set(0.22, 0.4, 0.1);
+    gleam.position.set(-0.4, 0.15, 1.2);
+    gleam.rotation.z = 0.35;
+    honey.add(halo, outline, body, point, gleam);
+    honey.scale.setScalar(HONEY_LOOK_SIZE);
+    return honey;
+  };
+
   const create = (): DropPicture => {
     const group = new Group();
     const shot = createShot();
     const rain = createRain();
-    group.add(shot, rain);
+    const honey = createHoney();
+    group.add(shot, rain, honey);
     object.add(group);
-    return { group, shot, rain };
+    return { group, shot, rain, honey };
   };
 
   return {
@@ -137,9 +182,9 @@ export function createDropsView(): DropsView {
         picture.group.scale.setScalar(drop.radius);
         // The long side of the drop points in its direction of flight. A drop that falls straight down has no turn.
         picture.group.rotation.z = Math.atan2(drop.speedY, drop.speedX) + Math.PI / 2;
-        const isRain = drop.water === true;
-        picture.shot.visible = !isRain;
-        picture.rain.visible = isRain;
+        picture.shot.visible = drop.look === undefined;
+        picture.rain.visible = drop.look === "water";
+        picture.honey.visible = drop.look === "honey";
       });
     },
     dispose() {
@@ -147,7 +192,19 @@ export function createDropsView(): DropsView {
       tip.dispose();
       square.dispose();
       glowTexture.dispose();
-      for (const material of [pink, white, glow, water, rim, shine, streak]) material.dispose();
+      for (const material of [
+        pink,
+        white,
+        glow,
+        water,
+        rim,
+        shine,
+        streak,
+        honeyBody,
+        honeyRim,
+        honeyShine,
+      ])
+        material.dispose();
     },
   };
 }

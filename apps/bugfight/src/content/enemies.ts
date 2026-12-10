@@ -45,6 +45,7 @@ export const ENEMY_KINDS = [
   "clod",
   "drone",
   "princess",
+  "honeypot",
 ] as const;
 
 /** The name of a kind of enemy. */
@@ -543,10 +544,11 @@ export const RAINDROP = {
 };
 
 /**
- * The paths of the swarms of the nuptial flight (see `NUPTIAL`). Each path goes from outside the field through it and
- * out again. A swarm from the right flies the mirror picture.
+ * The paths of the flights through the field: the swarms of the nuptial flight (`NUPTIAL`) and the honeypot ants
+ * (`HONEY`). Each path goes from outside the field through it and out again. A flight from the right flies the mirror
+ * picture. See `sim/flight-paths.ts`.
  */
-export const NUPTIAL_PATHS = [
+export const FLIGHT_PATHS = [
   "arc",
   "wave",
   "drop",
@@ -555,8 +557,9 @@ export const NUPTIAL_PATHS = [
   "eight",
   "zigzag",
   "spiral",
+  "snake",
 ] as const;
-export type NuptialPath = (typeof NUPTIAL_PATHS)[number];
+export type FlightPath = (typeof FLIGHT_PATHS)[number];
 
 /**
  * One swarm of the nuptial flight: at `at` seconds, `count` winged males fly the path one after the other, from the
@@ -566,7 +569,7 @@ export type NuptialPath = (typeof NUPTIAL_PATHS)[number];
  */
 export type NuptialSwarm = {
   at: number;
-  path: NuptialPath;
+  path: FlightPath;
   side: 1 | -1;
   count: number;
   princess: boolean;
@@ -580,7 +583,7 @@ export type NuptialGroup = { swarms: readonly NuptialSwarm[] };
 /** A swarm of the nuptial flight with the usual numbers: from the left, no princess, the usual speed, not aimed. */
 function swarm(
   at: number,
-  path: NuptialPath,
+  path: FlightPath,
   count: number,
   more: Partial<NuptialSwarm> = {},
 ): NuptialSwarm {
@@ -640,6 +643,77 @@ export const DRONE = { radius: 16, hitPoints: 8 };
 
 /** A young queen of the nuptial flight: large and golden, with long wings. Three cherry stones at level 1. */
 export const PRINCESS = { radius: 26, hitPoints: 24 };
+
+/**
+ * One pass of the honeypot ants: at `at` seconds, `count` honeypot ants fly the path one after the other, from the left
+ * (`side` 1) or from the right (-1), at `speed` field units per second.
+ */
+export type HoneyPass = {
+  at: number;
+  path: FlightPath;
+  side: 1 | -1;
+  count: number;
+  speed: number;
+};
+
+/** The honeypot ants in a wave: their passes, in the order of their times. See `HONEY` and `sim/honey.ts`. */
+export type HoneyGroup = { passes: readonly HoneyPass[] };
+
+/** A pass of honeypot ants with the usual numbers: from the left, at the usual speed. */
+function pass(
+  at: number,
+  path: FlightPath,
+  count: number,
+  more: Partial<HoneyPass> = {},
+): HoneyPass {
+  return { at, path, side: 1, count, speed: 190, ...more };
+}
+
+/**
+ * The honey chamber ("Honigkammer"): a hazard level of the ant nest (the user's wish, 2026-12-10, after the big ships
+ * of Chicken Invaders 3 that fly an S through the field and drop slow eggs). In the storerooms of the nest, honeypot
+ * ants fly slowly through the field on long paths, one after the other. Their back body is a ball full of honey. From
+ * time to time each one lays a clutch of slow drops of honey that fall straight down. A drop and the body of a
+ * honeypot ant cost Seven a spot. Seven can not shoot the drops. A honeypot ant takes many stones: then it bursts, and
+ * pollen falls. One that flies out of the field takes its pollen with it. The level is won when the last pass is gone.
+ * All lengths are in field units, all times in seconds.
+ */
+export const HONEY = {
+  /** The passes of the level: first one ant alone, then chains of two and three, and at the end two passes at once. */
+  passes: [
+    pass(2, "snake", 1),
+    pass(9, "snake", 2, { side: -1 }),
+    pass(17, "arc", 2),
+    pass(23, "wave", 2, { side: -1 }),
+    pass(30, "snake", 3),
+    pass(38, "loop", 2, { side: -1 }),
+    pass(44, "snake", 3, { side: -1, speed: 200 }),
+    pass(52, "arc", 2, { speed: 200 }),
+    pass(52, "arc", 2, { side: -1, speed: 200 }),
+    pass(60, "snake", 2, { speed: 210 }),
+    pass(62, "snake", 2, { side: -1, speed: 210 }),
+  ],
+  /** The time between the starts of two ants of a pass: they fly in a chain. */
+  gapSeconds: 1.4,
+  /** An ant lays its first clutch this long after it came into the field, and then one each `laySeconds`. */
+  firstLaySeconds: 1,
+  laySeconds: 3,
+  /** A clutch is this many drops, one each `dropSeconds`: a short line of drops along the path. */
+  clutch: 3,
+  dropSeconds: 0.22,
+  /** A drop falls straight down at this speed. Its radius is its hit area. */
+  dropSpeed: 170,
+  dropRadius: 12,
+  /** An ant lays no drops this near to the bottom edge: there the drops are at once on Seven. */
+  noLayBottom: 220,
+  /** A dead honeypot ant drops this many grains of pollen. */
+  pollen: 3,
+  /** The hint at the start shows for this time. */
+  hintSeconds: 5,
+};
+
+/** A honeypot ant: large and slow, with a back body full of honey. Fifteen cherry stones at level 1. */
+export const HONEYPOT = { radius: 34, hitPoints: 80 };
 
 /** The guard ants of a wave. They float in a loose row near the top of the field, as the rose chafers do. */
 export type GuardGroup = {
@@ -2121,6 +2195,7 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   clod: CLOD,
   drone: DRONE,
   princess: PRINCESS,
+  honeypot: HONEYPOT,
 };
 
 /** The size and the hit points of a kind of enemy. */

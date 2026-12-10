@@ -16,6 +16,7 @@ import type {
   RainGroup,
   CaveinGroup,
   NuptialGroup,
+  HoneyGroup,
   EarwigGroup,
   EnemyKindName,
   FireflyGroup,
@@ -89,6 +90,8 @@ export type Wave = {
   cavein?: CaveinGroup;
   /** The nuptial flight: only in its hazard level of chapter 1 (see `content/campaign.ts`). */
   nuptial?: NuptialGroup;
+  /** The honeypot ants: only in the honey chamber, a hazard level of chapter 1 (see `content/campaign.ts`). */
+  honey?: HoneyGroup;
 };
 
 /** The group of a wave that each kind of enemy reads. The nests and the wasps share one group. */
@@ -132,6 +135,7 @@ export const GROUP_OF = {
   clod: "cavein",
   drone: "nuptial",
   princess: "nuptial",
+  honeypot: "honey",
 } as const satisfies Record<EnemyKindName, keyof Wave>;
 
 /** The type of the group of a kind of enemy. */

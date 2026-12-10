@@ -306,6 +306,7 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     // The crumbling roof comes only in its level: the amount does not change it.
     cavein: wave.cavein,
     nuptial: wave.nuptial,
+    honey: wave.honey,
   };
   return withoutEmpty(scaledWave);
 }

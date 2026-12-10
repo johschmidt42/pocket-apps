@@ -4,7 +4,7 @@ import { waveOfChoices } from "./rounds.ts";
 import { NO_DAMAGE_BONUS } from "./tuning.ts";
 import { NO_UPGRADES, type UpgradeName } from "./upgrades.ts";
 import type { NestForm, SceneName } from "./scenes.ts";
-import { ANT_QUEEN, NUPTIAL, ROOF, type BlockEntry, type EnemyKindName } from "./enemies.ts";
+import { ANT_QUEEN, HONEY, NUPTIAL, ROOF, type BlockEntry, type EnemyKindName } from "./enemies.ts";
 import { BOSS_WAVES, withEntry, type BossChoice, type EnemyChoice, type Wave } from "./waves.ts";
 import type { PrimaryWeapon, SpecialWeapon } from "./weapons.ts";
 
@@ -34,6 +34,7 @@ export const LEVEL_IDS = [
   "storerooms",
   "fungus-garden",
   "crumbling-roof",
+  "honey-chamber",
   "brood-chambers",
   "queen-workshop",
   "queen",
@@ -41,10 +42,11 @@ export const LEVEL_IDS = [
 export type LevelId = (typeof LEVEL_IDS)[number];
 
 /**
- * The hazards of the hazard levels: the shower of rain, which lasts `seconds`, and the nuptial flight, which lasts
- * until its last swarm is gone (`NUPTIAL` in `content/enemies.ts`).
+ * The hazards of the hazard levels: the shower of rain, which lasts `seconds`, the nuptial flight, which lasts until
+ * its last swarm is gone (`NUPTIAL` in `content/enemies.ts`), and the honey chamber, which lasts until its last pass of
+ * honeypot ants is gone (`HONEY`).
  */
-export const HAZARDS = ["rain", "nuptial"] as const;
+export const HAZARDS = ["rain", "nuptial", "honey"] as const;
 export type Hazard = (typeof HAZARDS)[number];
 
 /**
@@ -129,7 +131,8 @@ export type LessonStep =
  * - "hazard": no enemies that attack. The hazard is the shower of rain of the garden (`sim/rain.ts`): for `seconds`,
  *   raindrops fall, Seven dodges them, and he shoots the big ones for pollen. Or it is the nuptial flight of the ant
  *   nest (`sim/nuptial.ts`): swarms of winged ants fly through the field, and Seven shoots them; it has no `seconds`,
- *   it ends after its last swarm. It can name a form of the scene of its part (`form`).
+ *   it ends after its last swarm. Or it is the honey chamber (`sim/honey.ts`): honeypot ants fly slowly through the
+ *   field and lay drops of honey; Seven dodges the drops and shoots the ants. It ends after its last pass. It can name a form of the scene of its part (`form`).
  * - "boss": a boss fight.
  * - "workshop": no enemies, and the player controls nothing: a tree comes in at the right, the mechanic waves out of
  *   her shop, a hollow in it (`shop`, a place in the field), and Seven flies to her by himself. Or only a mark comes
@@ -166,7 +169,7 @@ export type CampaignLevel =
       staying?: EnemyKindName[];
     }
   | { id: LevelId; kind: "hazard"; hazard: "rain"; seconds: number; form?: NestForm }
-  | { id: LevelId; kind: "hazard"; hazard: "nuptial"; form?: NestForm }
+  | { id: LevelId; kind: "hazard"; hazard: "nuptial" | "honey"; form?: NestForm }
   | {
       id: LevelId;
       kind: "boss";
@@ -259,8 +262,9 @@ export const CAMPAIGN: CampaignPart[] = [
     // Chapter 1: the ant nest, with the queen of the ants at its end. Nearly all enemies are ants: each level brings
     // kinds of ants that the player has not met yet, and the levels get longer and harder. The plan of the user
     // (2026-12-07): five levels with waves, two hazard levels and two workshops, the second one just before the queen.
-    // Today: six levels with waves (in one of them, the roof crumbles), one hazard level and two workshops. The user
-    // found the cave-in no fun: the nuptial flight took its place (2026-12-10). See "Chapter 1" in CAMPAIGN.md.
+    // Today: six levels with waves (in one of them, the roof crumbles), two hazard levels and two workshops. The user
+    // found the cave-in no fun: the nuptial flight took its place, and the honey chamber came (2026-12-10). See
+    // "Chapter 1" in CAMPAIGN.md.
     id: "chapter1",
     scene: "antnest",
     levels: [
@@ -353,6 +357,10 @@ export const CAMPAIGN: CampaignPart[] = [
         onlyPrimary: false,
         roof: true,
       },
+      // The second hazard level (the user's wish, 2026-12-10, after the big ships of Chicken Invaders 3): in the
+      // storerooms, where the nest keeps its honey, honeypot ants fly slowly through the field on long paths and lay
+      // drops of honey. Seven dodges the drops and shoots the ants for pollen.
+      { id: "honey-chamber", kind: "hazard", hazard: "honey", form: "storerooms" },
       // Near the queen: her brood chambers, the longest level.
       {
         id: "brood-chambers",
@@ -541,13 +549,15 @@ export function wavesOfLevel(level: CampaignLevel): Wave[] {
   }
 }
 
-/** The wave of a hazard level: its rain or its nuptial flight. */
+/** The wave of a hazard level: its rain, its nuptial flight or its honeypot ants. */
 function hazardWave(level: Extract<CampaignLevel, { kind: "hazard" }>): Wave {
   switch (level.hazard) {
     case "rain":
       return { rain: { seconds: level.seconds } };
     case "nuptial":
       return { nuptial: { swarms: NUPTIAL.swarms } };
+    case "honey":
+      return { honey: { passes: HONEY.passes } };
   }
 }
 

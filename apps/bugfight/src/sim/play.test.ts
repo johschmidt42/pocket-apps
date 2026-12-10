@@ -413,6 +413,21 @@ test("the bot wins the nuptial flight with the Kernspucker, and a player that do
   expect(play(1, () => NO_INPUT, 90, "seeds", wave).state.over).toBe("lost");
 }, 60000);
 
+// The honey chamber of chapter 1: the bot dodges the drops of honey and shoots the honeypot ants. With the "Kernspucker"
+// and the fire power 1 to 3 (the strength of a player at this place), it killed 15 to 22 of 23 ants, collected 33 to
+// 48 grains of pollen and lost at most 1 spot (it dodges much better than a person). A player who does nothing died
+// after about 46 seconds: the drops fall on him.
+test("the bot wins the honey chamber with the Kernspucker, and a player that does nothing loses", () => {
+  const level = CAMPAIGN_LEVELS.find((entry) => entry.level.id === "honey-chamber")?.level;
+  if (level === undefined) throw new Error("No honey chamber.");
+  const [wave = {}] = wavesOfLevel(level);
+  const won = play(2, createBot(), 100, "seeds", wave, 2);
+  expect(won.state.over).toBe("won");
+  expect(won.state.player.spots).toBeGreaterThanOrEqual(5);
+  expect(won.state.score).toBeGreaterThan(25);
+  expect(play(1, () => NO_INPUT, 100, "seeds", wave).state.over).toBe("lost");
+}, 60000);
+
 test("a player that does nothing loses against the trap-jaw ants: their rings find him", () => {
   const { state } = play(1, () => NO_INPUT, 300, "seeds", WAVES.trapjaws);
   expect(state.over).toBe("lost");

@@ -51,6 +51,7 @@ const KEYS: Record<Hint, ReactNode> = {
   nuptial: <ShieldAlert aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
   perfect: POLLEN,
   roof: POLLEN,
+  honey: POLLEN,
   catch: BUBBLE,
 };
 

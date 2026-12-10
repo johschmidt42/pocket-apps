@@ -48,7 +48,7 @@ describe("the shower of rain", () => {
     const early = countNewDrops(state, 8);
     expect(early.big).toBeGreaterThan(0);
     for (const drop of state.drops) {
-      expect(drop.water).toBe(true);
+      expect(drop.look).toBe("water");
       expect(drop.speedY).toBeLessThan(0);
     }
     for (const drop of state.enemies) expect(drop.kind).toBe("raindrop");

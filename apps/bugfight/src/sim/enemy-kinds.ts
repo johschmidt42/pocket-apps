@@ -171,6 +171,7 @@ import {
   nuptialFlies,
   swarmerDied,
 } from "./nuptial.ts";
+import { addHoneypots, firstHoneyAttack, honeyFlies, honeypotDied, moveHoneypot } from "./honey.ts";
 
 /**
  * The sim logic of each kind of enemy, in one record. Each kind has its own file with its start, its moves and its
@@ -821,6 +822,17 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     lootless: true,
     botWeapon: () => "own",
   },
+  // A honeypot ant of the honey chamber (see `honey.ts`). Its kind brings the passes: they start in its `startAttacks`.
+  // In the field, it lays drops of honey; its body hurts Seven. It takes many stones, and it drops its own pollen.
+  honeypot: {
+    ...PLAIN,
+    add: addHoneypots,
+    move: moveHoneypot,
+    startAttacks: honeyFlies,
+    onDeath: honeypotDied,
+    lootless: true,
+    botWeapon: () => "own",
+  },
 };
 
 /** The line of the attack of an enemy that attacks in a straight line now (see `inLine`), else `null`. */
@@ -865,5 +877,6 @@ export function firstAttacks(): Attacks {
     argiope: firstArgiopeAttack(),
     raindrop: firstLightning(),
     drone: firstNuptialAttack(),
+    honeypot: firstHoneyAttack(),
   };
 }

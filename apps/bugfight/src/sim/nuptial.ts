@@ -4,13 +4,12 @@ import {
   DRONE,
   type NuptialSwarm,
   type NuptialGroup,
-  type NuptialPath,
 } from "../content/enemies.ts";
-import { setState, ticksOf, type Point } from "./enemy-helpers.ts";
+import { setState, ticksOf } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
 import { dropPollen } from "./loot.ts";
-import { alongPath, pathLength, samplePath, type SampledPath } from "./paths.ts";
+import { flightLength, flightPoint } from "./flight-paths.ts";
 import { random } from "./random.ts";
 import type { Drone, Enemy, GameState, Swarmer } from "./state.ts";
 
@@ -19,118 +18,11 @@ import type { Drone, Enemy, GameState, Swarmer } from "./state.ts";
 // shoots as many as he can. A swarm in which he hits each member is perfect: a bonus of pollen. The level is won when
 // the last swarm is gone. See `NUPTIAL` in `content/enemies.ts`.
 
-/** A lemniscate (a figure eight on its side) around (0, 60), from its left end once around. */
-function figureEight(): Point[] {
-  return Array.from({ length: 17 }, (_, step) => {
-    const angle = -Math.PI / 2 + (step / 16) * 2 * Math.PI;
-    return { x: 560 * Math.sin(angle), y: 60 + 440 * Math.sin(angle) * Math.cos(angle) };
-  });
-}
-
-/** A spiral around (0, 20) from far out in one and a half turns to near the middle. */
-function spiralIn(): Point[] {
-  return Array.from({ length: 25 }, (_, step) => {
-    const angle = Math.PI / 2 + (step / 24) * 3 * Math.PI;
-    const radius = 380 - (step / 24) * 260;
-    return { x: Math.cos(angle) * radius * 1.4, y: 20 + Math.sin(angle) * radius };
-  });
-}
-
-/**
- * The points of each path, for a swarm from the left (a swarm from the right flies the mirror picture). Each path
- * starts and ends out of the field (x ±800, y ±450):
- * - "arc": a wide arc down through the middle and up again.
- * - "wave": a wave across the field.
- * - "drop": a straight column from the top edge down, past Seven, out at the bottom. The `aim` of the swarm gives
- *   its place: on Seven or at one of his sides.
- * - "loop": across the top, a loop down to the lower half, and out.
- * - "dive": down at the side, a curve near the bottom edge, up at the other side.
- * - "eight": a figure eight across the field.
- * - "zigzag": across the field and back, lower each time, the last time near Seven.
- * - "spiral": from the top in a spiral to the middle, and out at the side.
- */
-const PATH_POINTS: Record<NuptialPath, Point[]> = {
-  arc: [
-    { x: -900, y: 330 },
-    { x: -480, y: 60 },
-    { x: 0, y: -60 },
-    { x: 480, y: 60 },
-    { x: 900, y: 330 },
-  ],
-  wave: [
-    { x: -900, y: 60 },
-    { x: -600, y: 210 },
-    { x: -300, y: -90 },
-    { x: 0, y: 210 },
-    { x: 300, y: -90 },
-    { x: 600, y: 210 },
-    { x: 900, y: 60 },
-  ],
-  drop: [
-    { x: 0, y: 540 },
-    { x: 0, y: 0 },
-    { x: 0, y: -560 },
-  ],
-  loop: [
-    { x: -900, y: 240 },
-    { x: -400, y: 250 },
-    { x: 100, y: 250 },
-    { x: 330, y: 30 },
-    { x: 100, y: -190 },
-    { x: -130, y: 30 },
-    { x: 100, y: 250 },
-    { x: 480, y: 270 },
-    { x: 900, y: 300 },
-  ],
-  dive: [
-    { x: -420, y: 540 },
-    { x: -400, y: 150 },
-    { x: -260, y: -250 },
-    { x: 0, y: -360 },
-    { x: 260, y: -250 },
-    { x: 400, y: 150 },
-    { x: 420, y: 540 },
-  ],
-  eight: [{ x: -900, y: 140 }, ...figureEight(), { x: -760, y: 300 }, { x: -620, y: 560 }],
-  zigzag: [
-    { x: -900, y: 330 },
-    { x: 500, y: 260 },
-    { x: 600, y: 170 },
-    { x: -500, y: 60 },
-    { x: -600, y: -40 },
-    { x: 500, y: -170 },
-    { x: 600, y: -260 },
-    { x: -900, y: -330 },
-  ],
-  spiral: [{ x: -60, y: 560 }, ...spiralIn(), { x: 420, y: -40 }, { x: 950, y: -90 }],
-};
-
-const SAMPLED: Record<NuptialPath, SampledPath> = {
-  arc: samplePath(PATH_POINTS.arc),
-  wave: samplePath(PATH_POINTS.wave),
-  drop: samplePath(PATH_POINTS.drop),
-  loop: samplePath(PATH_POINTS.loop),
-  dive: samplePath(PATH_POINTS.dive),
-  eight: samplePath(PATH_POINTS.eight),
-  zigzag: samplePath(PATH_POINTS.zigzag),
-  spiral: samplePath(PATH_POINTS.spiral),
-};
-
 /**
  * A column that falls by Seven stays this far from the left and the right edge. Seven can fly nearer to the edge, but
  * then his hit area touches a column there.
  */
 export const AIM_EDGE = 40;
-
-/**
- * The point of a member on its path after the way `flown`, mirrored for a swarm from the right, and moved to the
- * right by `shift` (the place of a column that falls by Seven).
- */
-export function swarmPoint(path: NuptialPath, side: 1 | -1, flown: number, shift = 0): Point {
-  const sampled = SAMPLED[path];
-  const point = alongPath(sampled, flown / pathLength(sampled));
-  return { x: side * point.x + shift, y: point.y };
-}
 
 /**
  * The shift of the path of a swarm: for a swarm with `aim`, its place by Seven. A column at his side that does not fit
@@ -148,7 +40,7 @@ function shiftOf(state: GameState, swarm: NuptialSwarm): number {
 /** The time from the start of a swarm until its last member left the field at the end of the path. */
 export function swarmSeconds(swarm: NuptialSwarm): number {
   const members = swarm.count + (swarm.princess ? 1 : 0);
-  return (members - 1) * NUPTIAL.gapSeconds + pathLength(SAMPLED[swarm.path]) / swarm.speed;
+  return (members - 1) * NUPTIAL.gapSeconds + flightLength(swarm.path) / swarm.speed;
 }
 
 /** The time of the whole nuptial flight: until the last member of the last swarm is gone. */
@@ -204,7 +96,7 @@ function swarmOf(state: GameState, swarm: NuptialSwarm, index: number): Swarmer[
   const firstId = state.nextId;
   const gap = ticksOf(NUPTIAL.gapSeconds);
   const shift = shiftOf(state, swarm);
-  const start = swarmPoint(swarm.path, swarm.side, 0, shift);
+  const start = flightPoint(swarm.path, swarm.side, 0, shift);
   const member = (place: number): Omit<Swarmer, "kind" | "hitPoints"> => ({
     id: firstId + place,
     x: start.x,
@@ -242,7 +134,7 @@ function isSwarmer(enemy: Enemy): enemy is Swarmer {
  */
 function removeEscaped(state: GameState): void {
   const escaped = state.enemies.filter(
-    (enemy) => isSwarmer(enemy) && enemy.flown >= pathLength(SAMPLED[enemy.path]),
+    (enemy) => isSwarmer(enemy) && enemy.flown >= flightLength(enemy.path),
   );
   if (escaped.length === 0) return;
   for (const enemy of state.enemies) {
@@ -292,7 +184,7 @@ export function moveSwarmer(_state: GameState, member: Swarmer): void {
     setState(member, "flying");
   }
   member.flown += member.speed * TICK_SECONDS;
-  const point = swarmPoint(member.path, member.side, member.flown, member.shift);
+  const point = flightPoint(member.path, member.side, member.flown, member.shift);
   member.x = point.x;
   member.y = point.y;
 }

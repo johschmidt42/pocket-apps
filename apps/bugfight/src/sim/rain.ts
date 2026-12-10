@@ -145,7 +145,7 @@ function dropSmall(state: GameState): void {
     speedX: 0,
     speedY: -(min + (max - min) * random(state)),
     radius: RAIN.smallRadius,
-    water: true,
+    look: "water",
   });
 }
 

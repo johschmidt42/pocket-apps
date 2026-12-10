@@ -13,7 +13,7 @@ import {
   type WeaponName,
 } from "../content/weapons.ts";
 import type { DropKind } from "../content/drops.ts";
-import type { ArmyPath, NuptialPath } from "../content/enemies.ts";
+import type { ArmyPath, FlightPath } from "../content/enemies.ts";
 import type { EnemyKindName } from "../content/enemies.ts";
 import { NO_UPGRADES, type Upgrades } from "../content/upgrades.ts";
 import { FIRST_WAVE, type Wave } from "../content/waves.ts";
@@ -1224,7 +1224,7 @@ type SwarmMember = EnemyBase & {
   state: "waiting" | "flying";
   /** The number of its swarm in the list of the swarms. The members of a swarm have the same number. */
   swarm: number;
-  path: NuptialPath;
+  path: FlightPath;
   /** 1: it flies the path from the left. -1: the mirror picture, from the right. */
   side: Side;
   /** Its speed on the path, in field units per second. */
@@ -1245,6 +1245,28 @@ export type Princess = SwarmMember & { kind: "princess" };
 
 /** A member of a swarm of the nuptial flight: a winged male or a young queen. */
 export type Swarmer = Drone | Princess;
+
+/**
+ * A honeypot ant of the honey chamber. See `HONEY` in `content/enemies.ts` and `honey.ts`. It waits out of the field
+ * until its start (`delayTicks`), then it flies the path of its pass, and in the field it lays clutches of honey.
+ */
+export type Honeypot = EnemyBase & {
+  kind: "honeypot";
+  /** "waiting": before its start, with no picture. "flying": on the path. */
+  state: "waiting" | "flying";
+  path: FlightPath;
+  /** 1: it flies the path from the left. -1: the mirror picture, from the right. */
+  side: Side;
+  /** Its speed on the path, in field units per second. */
+  speed: number;
+  /** The way that it flew on the path. At the end of the path, it is gone. */
+  flown: number;
+  /** The ticks until it starts its next clutch. They count down only while it is in the field. */
+  layTicks: number;
+  /** The drops of its clutch that are still to come, and the ticks until the next one. */
+  laying: number;
+  dropTicks: number;
+};
 
 export type Enemy =
   | Ant
@@ -1285,7 +1307,8 @@ export type Enemy =
   | Raindrop
   | Clod
   | Drone
-  | Princess;
+  | Princess
+  | Honeypot;
 
 /**
  * The next attack of each kind of enemy that attacks in turns. Each one counts down `ticks` to the next attack. The file
@@ -1333,6 +1356,8 @@ export type Attacks = {
    * shows, and the place of a perfect swarm whose bonus comes in the next tick (or `null`).
    */
   drone: { next: number; perfectTicks: number; perfect: Point | null };
+  /** The honey chamber: the number of the next pass of honeypot ants in its list. */
+  honeypot: { next: number };
 };
 
 /** A burst of a caterpillar in this tick. */
@@ -1342,6 +1367,9 @@ export type Blast = { x: number; y: number };
  * One drop that an enemy spat. It flies in a straight line: a drop of an ant falls straight down, a drop of a
  * bombardier beetle flies at Seven.
  */
+/** The looks of a drop that is not a shot of an enemy. */
+export type DropLook = "water" | "honey";
+
 export type Drop = {
   x: number;
   y: number;
@@ -1351,8 +1379,11 @@ export type Drop = {
   speedX: number;
   speedY: number;
   radius: number;
-  /** True for a small raindrop of a shower (`sim/rain.ts`): the view draws it as water, not as a shot of an enemy. */
-  water?: boolean;
+  /**
+   * Optional. The look of a drop that is not a shot: "water" for a small raindrop of a shower (`sim/rain.ts`), "honey"
+   * for a drop of honey of a honeypot ant (`sim/honey.ts`). Without it, the view draws the pink shot of an enemy.
+   */
+  look?: DropLook;
 };
 
 /** The place and the motion of a piece of loot. */

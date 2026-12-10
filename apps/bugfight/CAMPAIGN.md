@@ -133,7 +133,7 @@ The parts that each kind of level needs. The lesson, the hazard level and the en
 
 ## Chapter 1 (built from version 50.0)
 
-The user started chapter 1 on 2026-12-07. After the first try, the user found it too short, with too few levels, and decided the structure: **9 levels and the boss fight**. 2 of the 9 are workshops, one of them just before the boss. The other 7 are 5 levels with waves and 2 hazard levels (levels to dodge things). This replaces the plan of 5 levels and 2 encounters above. Today the chapter has 8 levels and the boss fight: the cave-in was no fun for the user, and the nuptial flight took its place (2026-12-10). The crumbling roof, a level with waves and clods, is the second level with a hazard. The order:
+The user started chapter 1 on 2026-12-07. After the first try, the user found it too short, with too few levels, and decided the structure: **9 levels and the boss fight**. 2 of the 9 are workshops, one of them just before the boss. The other 7 are 5 levels with waves and 2 hazard levels (levels to dodge things). This replaces the plan of 5 levels and 2 encounters above. Today the chapter has 9 levels and the boss fight again: the cave-in was no fun for the user, and the nuptial flight took its place (2026-12-10). The second hazard level is the honey chamber (58.0, the user's wish after a level of Chicken Invaders 3). The order:
 
 1. "The Entrance" ("Der Eingang"), waves: flying ants; fire ants; flying ants with leafcutter ants; flying ants with fire ants. 0.8 times the normal number. (The first draft had guard ants here: the user found them wrong at the entrance.)
 2. "The Tunnels" ("Die Gänge"), waves: carpenter ants; leafcutter ants with wood ants; fire ants with wood ants; flying ants with carpenter ants. 0.85 times. (The guard ants were in this level and in the later ones: the user found them no fun, 2026-12-08. They stay in the free play.)
@@ -142,9 +142,10 @@ The user started chapter 1 on 2026-12-07. After the first try, the user found it
 5. "The Storerooms" ("Die Vorratskammern"), waves: four mixed waves of the kinds of ants. 0.9 times.
 6. "The Fungus Garden" ("Der Pilzgarten"), waves: four mixed waves. The normal number.
 7. "The Crumbling Roof" ("Die bröckelnde Decke"), waves and clods at the same time (built in 51.0, see "The crumbling roof" below): fire ants; flying ants with leafcutter ants; carpenter ants with wood ants; army ants with fire ants. 0.85 times, in the form "fungus".
-8. "The Brood Chambers" ("Die Brutkammern"), waves: five mixed waves, the longest level. The normal number.
-9. Workshop 2 ("Werkstatt"), just before the queen, in the form "brood" (built in 54.0).
-10. "The Queen" ("Die Königin"): the boss fight, in her own hall (the form "throne"), without side walls, with a hill and its tunnel at the top, a road to the bottom edge, and her court in a loose crowd on the floor, which drums from phase 2 on (see "Her hall, her court and the alarm" in DESIGN.md). She calls each kind of ant of the waves but the guard ant: the easy kinds in phase 1, the hard kinds in phase 3 (see "Her command" in DESIGN.md).
+8. The second hazard level: "The Honey Chamber" ("Die Honigkammer"), honeypot ants that lay drops of honey, in the form "storerooms" (built in 58.0, see "The honey chamber" below).
+9. "The Brood Chambers" ("Die Brutkammern"), waves: five mixed waves, the longest level. The normal number.
+10. Workshop 2 ("Werkstatt"), just before the queen, in the form "brood" (built in 54.0).
+11. "The Queen" ("Die Königin"): the boss fight, in her own hall (the form "throne"), without side walls, with a hill and its tunnel at the top, a road to the bottom edge, and her court in a loose crowd on the floor, which drums from phase 2 on (see "Her hall, her court and the alarm" in DESIGN.md). She calls each kind of ant of the waves but the guard ant: the easy kinds in phase 1, the hard kinds in phase 3 (see "Her command" in DESIGN.md).
 
 Rules and numbers:
 
@@ -220,9 +221,9 @@ A hazard level makes the game less uniform. Seven dodges things, and sometimes h
 | Autumn garden   | Falling chestnuts and acorns                |
 | Vaulted cellar  | Dripping water, a mousetrap                 |
 | Greenhouse      | The gardener sprays poison: clouds to dodge |
-| Ant nest        | The nuptial flight: swarms of winged ants   |
+| Ant nest        | The nuptial flight, the honey chamber       |
 
-Start with **one kind** of hazard level: dodge things that fall. Only the look changes for each location. Other kinds come later, for example "protect a larva" or "survive for a time". The second kind is the nuptial flight (57.0): a challenge stage, as in the classic shooters.
+Start with **one kind** of hazard level: dodge things that fall. Only the look changes for each location. Other kinds come later, for example "protect a larva" or "survive for a time". The second kind is the nuptial flight (57.0): a challenge stage, as in the classic shooters. The third kind is the honey chamber (58.0): few big, slow enemies that lay slow drops.
 
 Rules of a hazard level:
 
@@ -262,6 +263,18 @@ The user found the cave-in no fun (2026-12-09) and wanted the second hazard leve
 - **The bot** (with the "Kernspucker" and no upgrade): it hits 138 of 177 members and 10 of 19 swarms whole, collects about 50 grains of pollen and loses 1 of 7 spots. (With the denser swarms of the place 8, it lost 5.)
 - **A saved game** stays valid: the data file keeps the ids of the won levels as text, and the id "cave-in" is not a level now. A player who already won the cave-in plays the nuptial flight next, then the levels after the last won one.
 - **Still open:** own sounds (a buzz of the swarm) and the light of a summer day from above.
+
+### The honey chamber (built in version 58.0)
+
+The user liked the nuptial flight and showed a level of Chicken Invaders 3 (2026-12-10): big ships fly an S through the field and drop three slow eggs. The honey chamber ("Honigkammer") is the second hazard level of chapter 1, with this idea in the ant nest. It is the opposite of the nuptial flight: few big enemies that take many stones, in place of many small ones that take one. The numbers and the passes are in `HONEY` and `HONEYPOT` in `src/content/enemies.ts`, the logic in `src/sim/honey.ts`, the paths in `src/sim/flight-paths.ts`.
+
+- **The idea:** in the storerooms (the form "storerooms"), the nest keeps its honey in living pots: honeypot ants. Their back body is a big ball full of honey (see "The honeypot ant" in DESIGN.md). They fly slowly through the field on long paths.
+- **The passes:** 11 passes in about 75 seconds. A pass is 1 to 3 ants in a chain on one path, 1.4 seconds apart, at 190 to 210 units per second. The paths are the paths of the nuptial flight, and a new one: "snake", a big S from the top edge to the bottom edge (the line that the user drew on the picture). At the end, two passes come at once.
+- **The honey:** in the field, an ant lays a clutch of 3 drops of honey, 0.22 seconds apart, first 1 second after it came in, then each 3 seconds. The drops fall straight down, slowly (170 units per second). Seven can not shoot them. An ant lays no drops in the lowest 220 units of the field: there the drops were at once on Seven. A drop and the body of an ant cost a spot. The drops are golden teardrops with a dark rim and the pink glow of the shots of the enemies: the player sees honey, and he sees that it hurts.
+- **The pollen:** an ant takes 80 hit points (ten stones at the fire power 1). It bursts in a splash of honey, and 3 grains of pollen fall. An ant that flies out of the field takes its pollen with it.
+- **The end:** the level is won when the last pass is gone. The way to the goal counts the time. The hint at the start says "Honigtopfameisen: Abschießen, dem Honig ausweichen!" and "Jede platzt voller Pollen".
+- **The bot** (with the "Kernspucker" and the fire power 1 to 3): it kills 15 to 22 of 23 ants, collects 33 to 48 grains of pollen and loses at most 1 spot. It dodges much better than a person. A player who does nothing dies after about 46 seconds. (With 120 hit points, the bot killed only 1 ant: it chased the first and never finished it.)
+- **Still open:** the user's verdict. Own sounds: a plop when an ant lays a drop, and a wet burst. Maybe a splash of honey on the floor where a drop lands.
 
 ### The crumbling roof (built in version 51.0)
 
@@ -382,7 +395,7 @@ The levels "nest-workshop" (after the nuptial flight) and "queen-workshop" (just
 - **One stunt for each workshop** (the user, 2026-12-09: a trick before the landing or loops, not both; `trick` of the `ShopPlace`, `STUNTS`): at the first workshop of the nest two loops on the first part of the S line, as a stunt pilot (`LOOPS`, `flightPlace()`: a circle on the line, slow at its start and end; his heading follows the line). At the second one the trick "twist" before he lands. A first version had both at each mound. A `stand: "mark"` (no model) is still possible: Seven sees nobody, turns to the mark, flies to it and looks up after he lands.
 - **A trick before he lands** (the user's wish: a variation, and a cool trick at each workshop): a somersault forward ("flip", at the first workshop of the nest until the loops came; for a later workshop) or a somersault with a full twist ("twist", the second workshop of the nest). It ends just before he lands (`trickStart()` in `src/sim/lesson.ts`): his landing does not cut it off. He gets larger in it: he is higher. The sound is a whoosh. The trick is a motion of Seven (`src/models/seven.ts`); the gallery shows it too.
 - **The forms:** the first workshop is in the form "tunnels" (as the nuptial flight before it: in the journey, no passage), the second one in the form "brood" (as the brood chambers). The passage to the hall of the queen comes after the second workshop.
-- **The upgrades and their prices** (the pollen of the bot in the levels before, measured on 2026-12-09): before the first workshop of the nest, the bot has about 105 grains (the entrance 28, the tunnels 26, the cave-in 52), before the second one about 185 (the storerooms 37, the fungus garden 32, the crumbling roof 72, the brood chambers 45). The nuptial flight took the place of the cave-in and gives about 50 (measured on 2026-12-10): the sums stay about the same. The second step of the strength costs 60, of the magazine 45; the third steps cost 110 and 80. Thus each player can buy one step in each workshop, and a player who collects well can buy both. The queen needs the strength 2 to 3.
+- **The upgrades and their prices** (the pollen of the bot in the levels before, measured on 2026-12-09): before the first workshop of the nest, the bot has about 105 grains (the entrance 28, the tunnels 26, the cave-in 52), before the second one about 185 (the storerooms 37, the fungus garden 32, the crumbling roof 72, the brood chambers 45). The nuptial flight took the place of the cave-in and gives about 50 (measured on 2026-12-10): the sums stay about the same. The honey chamber (58.0) gives 33 to 48 more before the second workshop: about 225, enough for both third steps (190) for a player who collects well. The second step of the strength costs 60, of the magazine 45; the third steps cost 110 and 80. Thus each player can buy one step in each workshop, and a player who collects well can buy both. The queen needs the strength 2 to 3.
 - **The hint** "Buy an upgrade" shows until the player buys a step in this workshop: the steps of a workshop before do not count.
 - **A saved game** from before 54.0 stays valid: the data file keeps the ids of the won levels as text. In 54.0, the next level of a player who had already won the cave-in was the new workshop.
 
