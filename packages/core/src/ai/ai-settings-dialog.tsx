@@ -65,7 +65,8 @@ export function AiSettingsDialog({ open, onClose }: AiSettingsDialogProps) {
 }
 
 function AiSettingsContent({ onClose }: { onClose: () => void }) {
-  const { state, save } = useAiSettings();
+  // Always the newest settings: else "Speichern" can write old values over a newer change.
+  const { state, save } = useAiSettings("fresh");
   switch (state.status) {
     case "no-folder":
       return (
@@ -75,7 +76,8 @@ function AiSettingsContent({ onClose }: { onClose: () => void }) {
       );
     case "loading":
       return (
-        <p role="status" className="text-sm text-muted-foreground">
+        <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
+          <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
           Lädt die KI-Einstellungen …
         </p>
       );

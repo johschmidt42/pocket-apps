@@ -6,13 +6,7 @@ import {
   type AiUserMessage,
   type AskAi,
 } from "@pocket-apps/core/ai";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@pocket-apps/ui/components/dialog";
+import { Dialog, DialogContent } from "@pocket-apps/ui/components/dialog";
 import { aiAnswerSchema, buildInstructions, draftFromAnswer } from "./recipe-ai.ts";
 import type { OpenForm } from "./open-form.ts";
 
@@ -49,16 +43,14 @@ export function AiRecipeDialog({ open, knownLabels, ask, onRead, onClose }: AiRe
           event.preventDefault();
         }}
       >
-        <DialogHeader>
-          <DialogTitle>Rezept mit KI lesen</DialogTitle>
-          <DialogDescription>
-            Füg den Text eines Rezepts ein, oder wähle Fotos davon. Du prüfst das Rezept, bevor die
-            App es speichert.
-          </DialogDescription>
-        </DialogHeader>
         {/* A new form each time the dialog opens. */}
         {open && (
-          <AiGate ask={ask} feature="liest Rezepte aus Text oder Fotos">
+          <AiGate
+            ask={ask}
+            title="Rezept mit KI lesen"
+            description="Füg den Text eines Rezepts ein, oder wähle Fotos davon. Du prüfst das Rezept, bevor die App es speichert."
+            feature="liest Rezepte aus Text oder Fotos"
+          >
             {(ai) => (
               <ReadForm
                 knownLabels={knownLabels}

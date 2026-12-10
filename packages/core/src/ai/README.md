@@ -20,7 +20,22 @@ Call `useAi()` only inside `DataFileProvider`. Its `state` has one of these stat
 - `error`: the app cannot read the AI settings, for example because `ai/ai.json` is broken. Show `state.message`.
 - `ready`: `state.ask(request)` sends a request. `state.provider` and `state.model` are the choice of the user. To let the user change the provider or the model, the app can show its own button that opens `<AiSettingsDialog open={open} onClose={...} />`. In `onClose`, close the dialog and call `reload()`. The launcher has the same dialog.
 
-`<AiGate ask={ask} feature="liest Rezepte aus Text oder Fotos">{(ai) => …}</AiGate>` shows the first three statuses for you: "Lädt die KI-Einstellungen …", the setup notice and the error. It renders its child function only when the AI is ready, with `ai.ask`, `ai.provider` and `ai.model`. Use it in the dialog of an AI feature. See `apps/rezepte/src/ai-recipe-dialog.tsx`.
+`AiGate` is the header and the content of the dialog of an AI feature. Put it inside `DialogContent`, in place of `DialogHeader`:
+
+```tsx
+<AiGate
+  ask={ask}
+  title="Rezept mit KI lesen"
+  description="Füg den Text eines Rezepts ein, oder wähle Fotos davon."
+  feature="liest Rezepte aus Text oder Fotos"
+>
+  {(ai) => …}
+</AiGate>
+```
+
+The title is always there. For the first three statuses, the gate shows a spinner with "Lädt die KI-Einstellungen …", the setup notice or the error. It shows the description and renders its child function only when the AI is ready, with `ai.ask`, `ai.provider` and `ai.model`. The description tells the user what to do in the content, so the gate shows it only together with the content. See `apps/rezepte/src/ai-recipe-dialog.tsx`.
+
+The app reads the AI settings once per page and data folder. Then a dialog that opens again is ready at once. `reload()` and a reload of the page read them again. `AiSettingsDialog` always reads them again (`useAiSettings("fresh")`): else "Speichern" can write old values over a change from another device.
 
 Call `useAi()` in the component. Call `state.ask()` in an event handler, for example when the user sends a message. For "Abbrechen", keep an `AbortController` per request, pass its `signal` and call `controller.abort()`.
 

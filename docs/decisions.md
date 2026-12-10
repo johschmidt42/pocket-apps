@@ -3,6 +3,15 @@
 Short records of why we chose a tool or a pattern. Newest first.
 Read the related entry before you change a decision. Add an entry for each new decision.
 
+## 2026-12-10: AI settings read once per page, AiGate with the dialog header (core)
+
+- **Context:** Each time an AI dialog opened, `useAiSettings()` read `ai/ai.json` again. With a cloud storage, each read is a request, so the user saw "Lädt die KI-Einstellungen …" each time. Above it, the dialog showed its description, for example "Schreib dein Ergebnis …", but the field for it was not there yet. The text had no spinner.
+- **Decision:** `useAiSettings()` keeps the last setup that it read or saved, per data folder, for the life of the page (a `WeakMap` with the folder as key). A dialog that opens again is ready at once. `reload()` reads again, for example after the setup dialog. A failed read removes the kept setup.
+- **Decision:** `AiSettingsDialog` always reads the settings again when it opens (`useAiSettings("fresh")`). Else "Speichern" can write the old values over a change from another device. It also shows the spinner while it loads.
+- **Limit:** In an AI feature, a change of the AI settings in another tab or on another device shows only after `reload()` or a reload of the page. The settings do not change frequently.
+- **Decision:** `AiGate` renders the header of the dialog: the title always, the description only when the AI is ready. While the settings load, it shows a spinner with the text. Thus `AiGate` is now only for dialogs. All three apps that use it already put it in a dialog.
+- **Rejected:** Read the settings when the app starts (a request for each start, also when the user opens no AI dialog).
+
 ## 2026-12-09: Check the documents in OneDrive (core, selbstaendig)
 
 - **Context:** A document of `selbstaendig` is a link to a file in OneDrive. When the user deletes the file in OneDrive, the link stays in the app and opens "Element nicht gefunden". The user asked for a way to check one document, a button to check all documents of a group, and the folder of each file.
