@@ -327,3 +327,53 @@ describe("the chili and the resin stones (a prototype of the upgrades)", () => {
     expect(hitBoss("chili")).toEqual({ lost: plain.lost, burns: 0 });
   });
 });
+
+describe("the refill and the rest pulse drums (a prototype of the upgrades)", () => {
+  test("after a rest, the drum of the rest pulse charges: its next shots are stronger and larger", () => {
+    const state = withSeeds();
+    state.player.drum = "pulse";
+    const events = run(state, SEED_SHOOTER.drums.pulse.restSeconds + 0.05, NO_INPUT);
+    expect(count(events, "pulse-ready")).toBe(1);
+    expect(state.player.charged).toBe(SEED_SHOOTER.drums.pulse.stones);
+    step(state, FIRE);
+    expect(state.seeds[0]).toMatchObject({
+      charged: true,
+      damage: SEED_SHOOTER.damage * SEED_SHOOTER.drums.pulse.damage,
+    });
+    // Each shot uses one charge; then the stones are plain again.
+    run(state, 1.5, FIRE);
+    expect(state.player.charged).toBe(0);
+    state.seeds.length = 0;
+    run(state, 0.2, FIRE);
+    expect(state.seeds.at(-1)).toMatchObject({ charged: false, damage: SEED_SHOOTER.damage });
+  });
+
+  test("a plain drum does not charge", () => {
+    const state = withSeeds();
+    run(state, 1, NO_INPUT);
+    expect(state.player.charged).toBe(0);
+  });
+
+  test("a kill by a stone gives the refill drum stones back, up to its full size", () => {
+    const state = twoInLine("plain");
+    for (const ant of state.enemies) ant.hitPoints = 1;
+    state.player.drum = "refill";
+    state.player.gauges.seeds.rounds = 10;
+    step(state, FIRE);
+    const events = run(state, 0.5, NO_INPUT);
+    expect(count(events, "stones-back")).toBe(1);
+    expect(state.player.gauges.seeds.rounds).toBeGreaterThanOrEqual(
+      9 + SEED_SHOOTER.drums.refill.rounds,
+    );
+    // A full drum gets no more.
+    state.player.gauges.seeds.rounds = SEED_SHOOTER.magazine.rounds;
+    step(state, FIRE);
+    state.player.gauges.seeds.rounds = SEED_SHOOTER.magazine.rounds;
+    expect(count(run(state, 0.5, NO_INPUT), "stones-back")).toBe(0);
+    // A plain drum gets nothing back.
+    const plain = twoInLine("plain");
+    plain.enemies[0]!.hitPoints = 1;
+    step(plain, FIRE);
+    expect(count(run(plain, 0.5, NO_INPUT), "stones-back")).toBe(0);
+  });
+});

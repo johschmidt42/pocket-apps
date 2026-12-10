@@ -21,7 +21,7 @@ import { dropLoot } from "./loot.ts";
 import { isRushing, isShielded } from "./drops.ts";
 import { DROPS } from "../content/drops.ts";
 import { PLAYER_HIT_RADIUS, type Enemy, type GameState, type Seed } from "./state.ts";
-import { splintersOf } from "./seeds.ts";
+import { refundStones, splintersOf } from "./seeds.ts";
 import { ignite, stick } from "./core-effects.ts";
 import { isBossKind } from "./boss.ts";
 import { stinkHurts } from "./stink.ts";
@@ -114,6 +114,8 @@ type ShotRules<T extends Shot> = {
   passes?: (shot: T, enemy: Enemy) => boolean;
   /** The shots that fly on after a hit: none (the default), the shot itself, or new shots (splinters). */
   flyOn?: (shot: T, enemy: Enemy) => T[];
+  /** The shot killed the enemy. */
+  killed?: () => void;
 };
 
 /**
@@ -142,7 +144,10 @@ function shotHits<T extends Shot>(
       kept += 1;
       continue;
     }
-    if (hurt(state, enemy, rules.strike(shot, enemy), events)) state.enemies.splice(index, 1);
+    if (hurt(state, enemy, rules.strike(shot, enemy), events)) {
+      state.enemies.splice(index, 1);
+      rules.killed?.();
+    }
     added.push(...(rules.flyOn?.(shot, enemy) ?? []));
   }
   shots.length = kept;
@@ -169,6 +174,9 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
       caught: (seed) => catchSeed(state, seed, events) || catchInLeaf(state, seed, events),
       passes: (seed, enemy) => seed.hit.includes(enemy.id),
       flyOn: (seed, enemy) => flyOn(state, seed, enemy, events),
+      killed: () => {
+        refundStones(state, events);
+      },
     },
     events,
   );

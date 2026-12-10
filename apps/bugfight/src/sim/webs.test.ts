@@ -48,6 +48,7 @@ function stone(x: number, y: number): Seed {
     speedX: 0,
     kind: "stone",
     pierce: 0,
+    charged: false,
     hit: [],
     speedY: SEED_SHOOTER.speed,
     radius: 7,

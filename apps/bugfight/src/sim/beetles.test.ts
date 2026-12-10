@@ -34,6 +34,7 @@ function stoneOn(state: GameState, beetle: Beetle, damage: number): SimEvent[] {
     speedX: 0,
     kind: "stone",
     pierce: 0,
+    charged: false,
     hit: [],
     speedY: 0,
     radius: 7,

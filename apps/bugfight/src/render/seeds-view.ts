@@ -84,6 +84,13 @@ const LOOKS: Record<Seed["kind"], Look> = {
   },
 };
 
+/** A charged stone of the rest pulse glows white-gold, with a short bright trail. */
+const CHARGED: Pick<Look, "body" | "halo" | "trail"> = {
+  body: new Color("#fff4c2").multiplyScalar(2),
+  halo: { color: new Color("#ffe08a"), size: 5, opacity: 0.8 },
+  trail: { color: new Color("#fff1b0").multiplyScalar(1.6), length: 6, width: 1.8, opacity: 0.9 },
+};
+
 export function createSeedsView(): SeedsView {
   const object = new Group();
   object.name = "seeds";
@@ -106,6 +113,7 @@ export function createSeedsView(): SeedsView {
       blending: AdditiveBlending,
       depthWrite: false,
     });
+  const chargedBody = new MeshBasicMaterial({ color: CHARGED.body });
   const shine = new MeshBasicMaterial({ color: new Color("#fffbe8").multiplyScalar(1.4) });
   const pictures: Picture[] = [];
 
@@ -141,14 +149,18 @@ export function createSeedsView(): SeedsView {
         const seed = seeds[index];
         picture.group.visible = seed !== undefined;
         if (seed === undefined) return;
-        const look = LOOKS[seed.kind];
+        const kind = LOOKS[seed.kind];
+        const look = seed.charged
+          ? { ...kind, ...CHARGED, trail: kind.trail ?? CHARGED.trail }
+          : kind;
         const at = between(seed, alpha);
         picture.group.position.set(at.x, at.y, 0);
         picture.group.scale.setScalar(seed.radius);
         picture.group.rotation.z = -Math.atan2(seed.speedX, seed.speedY);
         // A stone is longer than it is wide, in the direction of its flight.
         picture.shape.scale.set(0.8, look.length, 0.8);
-        picture.body.material = bodies.get(seed.kind) ?? picture.body.material;
+        picture.body.material =
+          (seed.charged ? chargedBody : bodies.get(seed.kind)) ?? picture.body.material;
         picture.shine.visible = look.shine;
         // The flame flickers on its way: its beat comes from the place of the stone.
         const flicker = 1 + 0.18 * Math.sin(at.y * 0.09 + at.x * 0.05);
@@ -167,6 +179,7 @@ export function createSeedsView(): SeedsView {
       glowTexture.dispose();
       flameTexture.dispose();
       shine.dispose();
+      chargedBody.dispose();
       for (const material of bodies.values()) material.dispose();
       for (const { halo, trail, core } of pictures) {
         for (const mesh of [halo, trail, core]) {

@@ -1412,6 +1412,7 @@ describe("the picture of the game", () => {
       radius: 7,
       damage: 8,
       pierce: 0,
+      charged: false,
       hit: [],
     };
     state.seeds = [
@@ -1432,6 +1433,12 @@ describe("the picture of the game", () => {
       ((stone.children[2]!.children[0] as Mesh).material as MeshBasicMaterial).color;
     expect(body(chili!).r).toBeGreaterThan(1);
     expect(body(resin!).getHexString()).toBe("f0a830");
+    // A charged stone of the rest pulse glows white-gold; the drum shows its charge and its refill with sparks.
+    state.seeds = [{ ...stone, kind: "stone", charged: true }];
+    show(view, state, 0.05, [{ type: "pulse-ready" }, { type: "stones-back" }]);
+    const [charged] = scene.getObjectByName("seeds")!.children;
+    expect(body(charged!).r).toBeGreaterThan(1);
+    expect(charged!.children[0]!.visible).toBe(true);
     // A burning ant has a fire of flames.
     state.burns = [{ id: ant!.id, damage: 10, ticks: 200, pulseTicks: 30 }];
     show(view, state, 0.05);

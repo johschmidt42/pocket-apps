@@ -109,8 +109,10 @@ export type Player = {
   core: SeedCore;
   /** The barrel of the "Kernspucker" (`SEED_BARRELS`): single, double or long. */
   barrel: SeedBarrel;
-  /** The drum of the "Kernspucker" (`SEED_DRUMS`): plain, big or fast. Its magazine: `magazineOfPlayer()`. */
+  /** The drum of the "Kernspucker" (`SEED_DRUMS`). Its magazine: `magazineOfPlayer()`. */
   drum: SeedDrum;
+  /** The charged shots of the rest pulse that are left (`SeedDrum` "pulse"). */
+  charged: number;
   /**
    * True if Seven has only his primary weapon: no gas and no special weapon. The first lesson of the tutorial teaches
    * the primary weapon alone.
@@ -266,6 +268,8 @@ export type Seed = {
   pierce: number;
   /** The ids of the enemies that it hit already: it flies through them and does not hit them again. */
   hit: number[];
+  /** True for a stone of the rest pulse: it has more damage and glows (`SeedDrum` "pulse"). */
+  charged: boolean;
 };
 
 /** What all enemies have. */
@@ -1679,6 +1683,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       core: "plain",
       barrel: "single",
       drum: "plain",
+      charged: 0,
       onlyPrimary: false,
       upgrades: { ...NO_UPGRADES },
       perched: false,

@@ -230,6 +230,26 @@ const FIRE_PUFF: Burst = {
   fall: -320,
   look: "puff",
 };
+/** The drum of the rest pulse is charged. */
+const PULSE_READY: Burst = {
+  count: 16,
+  colors: [glow("#fff4c2"), glow("#ffd25a")],
+  slowest: 160,
+  fastest: 220,
+  size: 4,
+  seconds: 0.35,
+  look: "spark",
+};
+/** A kill gives the refill drum stones back. */
+const STONES_BACK: Burst = {
+  count: 5,
+  colors: [glow("#ffe28a"), glow("#f3d39a")],
+  slowest: 40,
+  fastest: 140,
+  size: 3.5,
+  seconds: 0.3,
+  look: "spark",
+};
 /** A chili stone sprays small sparks behind it on its way. */
 const CHILI_SPARKS: Burst = {
   count: 1,
@@ -1146,6 +1166,14 @@ export function createEffects(seed: number): Effects {
             break;
           case "seed-stick":
             particles.burst(event.x, event.y, RESIN_SPLASH);
+            break;
+          // The drum of the rest pulse is charged: a ring of white-gold sparks around Seven.
+          case "pulse-ready":
+            particles.burst(player.x, player.y, PULSE_READY);
+            break;
+          // A kill gives the refill drum stones back: golden sparks fly into the drum of Seven.
+          case "stones-back":
+            particles.burst(player.x, player.y - 10, STONES_BACK);
             break;
           // Its figure shows its toss and its jump.
           case "seed-toss":
