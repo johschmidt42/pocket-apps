@@ -417,7 +417,7 @@ The levels "nest-workshop" (after the nuptial flight) and "queen-workshop" (just
 
 ## When Seven dies
 
-When Seven loses all 7 spots:
+When Seven loses all his spots:
 
 - The level starts again. This also holds for the boss fight.
 - The new try starts with the spots that Seven had at the start of the level, but with at least 3 (`SPOTS_AFTER_DEATH` in `src/content/campaign.ts`, 60.0): a player with few spots does not get stuck before a workshop. The save game keeps them.

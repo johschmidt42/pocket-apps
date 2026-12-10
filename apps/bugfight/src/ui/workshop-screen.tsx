@@ -1,17 +1,18 @@
-import { Button } from "@pocket-apps/ui/components/button";
 import { cn } from "@pocket-apps/ui/lib/utils";
-import { Check } from "lucide-react";
 import { useState } from "react";
 import { canBuySpot, type WorkshopGreeting } from "../content/campaign.ts";
 import { PLAYER } from "../content/tuning.ts";
 import { canBuy, priceOf, SPOT_PRICE, type UpgradeName } from "../content/upgrades.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { ActionButton } from "./action-button.tsx";
+import { WorkshopRow } from "./workshop-row.tsx";
 import { JarPicture } from "./jar-picture.tsx";
 import { ACTION_FONT } from "./action-font.ts";
 import { useTexts } from "./texts.ts";
-import { useUiSound } from "./ui-sound.ts";
-import { DARK_WOOD, LIGHT_WOOD, NAILS } from "./wood-style.ts";
+import { DARK_WOOD, NAILS } from "./wood-style.ts";
+
+/** The places of the spots of Seven, from 1 to all of them: the dots of the strip of his spots. */
+const SPOT_PLACES = Array.from({ length: PLAYER.spots }, (_, index) => index + 1);
 
 /** The look of a line of text on the board. */
 const LINE = "font-bold [text-shadow:0_2px_6px_rgb(0_0_0/0.8)]";
@@ -44,7 +45,6 @@ export function WorkshopScreen({
   onDone: () => void;
 }) {
   const texts = useTexts();
-  const play = useUiSound();
   // The steps that Seven had when he came: a step of a workshop before does not count as bought here.
   const [before] = useState(progress);
   const bought =
@@ -54,8 +54,10 @@ export function WorkshopScreen({
     offers.some((name) => canBuy(name, progress.upgrades, progress.pollen, upTo)) ||
     canBuySpot(progress);
   const fullSpots = progress.spots >= PLAYER.spots;
-  // The jar is full when the pollen of Seven buy all upgrades that are left.
-  const cost = offers.reduce((sum, name) => sum + (priceOf(name, progress.upgrades, upTo) ?? 0), 0);
+  // The jar is full when the pollen of Seven buy all upgrades that are left, and all spots that he lacks.
+  const cost =
+    offers.reduce((sum, name) => sum + (priceOf(name, progress.upgrades, upTo) ?? 0), 0) +
+    (PLAYER.spots - progress.spots) * SPOT_PRICE;
   return (
     <section className="absolute inset-0 bg-[linear-gradient(90deg,rgb(4_12_6/0.6)_0%,rgb(4_12_6/0.4)_45%,transparent_62%)]">
       <div
@@ -94,103 +96,50 @@ export function WorkshopScreen({
         <ul className="flex w-full flex-col gap-[0.8cqw]">
           {offers.map((name) => {
             const price = priceOf(name, progress.upgrades, upTo);
-            const owned = price === null;
             return (
-              <li
+              <WorkshopRow
                 key={name}
-                className="flex items-center gap-[1.2cqw] rounded-[0.8cqw] bg-[rgb(10_4_1/0.45)] px-[1.2cqw] py-[0.8cqw] text-left"
-              >
-                <div className="flex flex-1 flex-col gap-[0.3cqw]">
-                  <h3
-                    className={cn(
-                      ACTION_FONT,
-                      "-skew-x-6 text-[1.8cqw] leading-none text-[#ffd83a] italic",
-                    )}
-                  >
-                    {texts.upgradeNames[name]}
-                  </h3>
-                  <p className="text-[1.2cqw]">{texts.upgradeTexts[name]}</p>
-                </div>
-                {owned ? (
-                  <p className="flex items-center gap-[0.4cqw] text-[1.3cqw] font-bold text-[#8be07a]">
-                    <Check aria-hidden="true" className="size-[1.5cqw]" />
-                    {texts.upgradeBought}
-                  </p>
-                ) : (
-                  <Button
-                    disabled={price > progress.pollen}
-                    onClick={() => {
-                      play("upgradeBought");
-                      onBuy(name);
-                    }}
-                    variant="secondary"
-                    className={cn(
-                      LIGHT_WOOD,
-                      // A board has only slightly round corners.
-                      "h-auto shrink-0 rounded-[0.5cqw] border-[0.22cqw] px-[1.2cqw] py-[0.5cqw] text-[1.3cqw] font-bold text-[#1a0508] hover:brightness-110",
-                    )}
-                  >
-                    {texts.buyUpgrade} · {texts.upgradePrice(price)}
-                  </Button>
-                )}
-              </li>
+                title={texts.upgradeNames[name]}
+                text={texts.upgradeTexts[name]}
+                price={price ?? 0}
+                done={price === null ? texts.upgradeBought : null}
+                disabled={price === null || price > progress.pollen}
+                onBuy={() => {
+                  onBuy(name);
+                }}
+              />
             );
           })}
-          <li className="flex items-center gap-[1.2cqw] rounded-[0.8cqw] bg-[rgb(10_4_1/0.45)] px-[1.2cqw] py-[0.8cqw] text-left">
-            <div className="flex flex-1 flex-col gap-[0.3cqw]">
-              <h3
-                className={cn(
-                  ACTION_FONT,
-                  "-skew-x-6 text-[1.8cqw] leading-none text-[#ffd83a] italic",
-                )}
-              >
-                {texts.spotOffer}
-              </h3>
-              <p className="text-[1.2cqw]">{texts.spotOfferText}</p>
-              {/*
-                The spots of Seven on a strip of red, as on his wing covers: a black dot for each spot that he has, a
-                pale ring for each spot that he can buy.
-              */}
+          <WorkshopRow
+            title={texts.spotOffer}
+            text={texts.spotOfferText}
+            extra={
+              // The spots of Seven on a strip of red, as on his wing covers: a black dot for each spot that he has, a
+              // pale ring for each spot that he can buy.
               <p
-                className="flex w-fit items-center gap-[0.45cqw] rounded-full bg-[#d4222c] px-[0.6cqw] py-[0.35cqw] shadow-[inset_0_-0.15cqw_0_rgb(0_0_0/0.3)]"
+                role="img"
                 aria-label={texts.spotsOwned(progress.spots, PLAYER.spots)}
+                className="flex w-fit items-center gap-[0.45cqw] rounded-full bg-[#d4222c] px-[0.6cqw] py-[0.35cqw] shadow-[inset_0_-0.15cqw_0_rgb(0_0_0/0.3)]"
               >
-                {Array.from({ length: PLAYER.spots }, (_, index) => (
+                {SPOT_PLACES.map((place) => (
                   <span
-                    key={`spot-${String(index + 1)}`}
+                    key={place}
                     aria-hidden="true"
                     className={cn(
                       "size-[1.1cqw] rounded-full",
-                      index < progress.spots
+                      place <= progress.spots
                         ? "bg-[#140608]"
                         : "border-[0.15cqw] border-dashed border-[rgb(255_255_255/0.6)]",
                     )}
                   />
                 ))}
               </p>
-            </div>
-            {fullSpots ? (
-              <p className="flex items-center gap-[0.4cqw] text-[1.3cqw] font-bold text-[#8be07a]">
-                <Check aria-hidden="true" className="size-[1.5cqw]" />
-                {texts.spotsFull}
-              </p>
-            ) : (
-              <Button
-                disabled={!canBuySpot(progress)}
-                onClick={() => {
-                  play("upgradeBought");
-                  onBuySpot();
-                }}
-                variant="secondary"
-                className={cn(
-                  LIGHT_WOOD,
-                  "h-auto shrink-0 rounded-[0.5cqw] border-[0.22cqw] px-[1.2cqw] py-[0.5cqw] text-[1.3cqw] font-bold text-[#1a0508] hover:brightness-110",
-                )}
-              >
-                {texts.buyUpgrade} · {texts.upgradePrice(SPOT_PRICE)}
-              </Button>
-            )}
-          </li>
+            }
+            price={SPOT_PRICE}
+            done={fullSpots ? texts.spotsFull : null}
+            disabled={!canBuySpot(progress)}
+            onBuy={onBuySpot}
+          />
         </ul>
         {!bought && (
           <p role="status" className={cn(LINE, "text-[1.3cqw] text-[#ffd83a]")}>

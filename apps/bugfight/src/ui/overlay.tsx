@@ -248,7 +248,12 @@ export function Overlay({
           score={info.hud.score}
           campaign={
             info.mode === "campaign"
-              ? { result: info.result, owned: info.progress.pollen, onMap: game.toMap }
+              ? {
+                  result: info.result,
+                  owned: info.progress.pollen,
+                  spots: info.progress.spots,
+                  onMap: game.toMap,
+                }
               : null
           }
           onAgain={game.again}

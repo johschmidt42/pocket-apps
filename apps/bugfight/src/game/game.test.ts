@@ -1023,6 +1023,41 @@ describe("the campaign", () => {
     expect(game.info().progress.spots).toBe(7);
   });
 
+  it("keeps the spots in the journey: a checkpoint saves them, and a death starts again from it", async () => {
+    const { game, state } = setup(readOptions("?flow=journey"), {
+      cleared: ["first-wings", "toolbox"],
+      pollen: 0,
+      upgrades: NO_UPGRADES,
+      spots: 5,
+    });
+    game.openCampaign();
+    game.start();
+    await untilTick(state, 1);
+    expect(state().player.spots).toBe(5);
+    // Seven loses three spots in the rain and flies on: the checkpoint saves the two that are left.
+    state().player.spots = 2;
+    game.setImmortal(true);
+    game.setTimeFactor(40);
+    await vi.waitFor(
+      () => {
+        expect(game.info().level?.id).toBe("workshop");
+      },
+      { timeout: 15000 },
+    );
+    expect(game.info().progress.spots).toBe(2);
+    expect(state().player.spots).toBe(2);
+    // He dies in the next level: the new try starts from the checkpoint, with at least some spots.
+    game.setImmortal(false);
+    state().over = "lost";
+    await vi.waitFor(
+      () => {
+        expect(game.info().screen).toBe("lost");
+      },
+      { timeout: 10000 },
+    );
+    expect(game.info().progress.spots).toBe(SPOTS_AFTER_DEATH);
+  });
+
   it("flies on in the journey: a won level is a checkpoint, and Seven leaves the workshop to the next level", async () => {
     const { game, state, view } = setup(readOptions("?flow=journey"), {
       cleared: ["first-wings", "toolbox"],

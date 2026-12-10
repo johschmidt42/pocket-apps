@@ -789,7 +789,12 @@ export function createGame(
     progress = progressAfterDeath(progress);
   };
   /** The level counts as won, with its pollen. A new level opens on the map: the sound plays when the map shows it. */
-  const winLevel = (won: CampaignLevel, pollen: number, damaged: boolean, spots: number) => {
+  const winLevel = (
+    won: CampaignLevel,
+    pollen: number,
+    damaged: boolean,
+    spots = progress.spots,
+  ) => {
     const opened = openLevels(progress).length;
     progress = progressAfterWin(progress, won, pollen, damaged, spots);
     if (openLevels(progress).length > opened) unlockPending = true;
@@ -1024,7 +1029,7 @@ export function createGame(
     leaveWorkshop() {
       if (screen !== "workshop" || level === null) return;
       // The workshop counts as won: the next level opens on the map.
-      winLevel(level, 0, false, progress.spots);
+      winLevel(level, 0, false);
       // In the journey, the flight goes on: Seven leaves the shop, and the next level comes after it.
       if (journeyNext() !== null) {
         leaveShop(state);

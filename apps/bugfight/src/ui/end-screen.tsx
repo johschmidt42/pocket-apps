@@ -1,5 +1,6 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
 import type { LevelResult } from "../game/game.ts";
+import { PLAYER } from "../content/tuning.ts";
 import { ActionButton } from "./action-button.tsx";
 import { PollenJar } from "./pollen-jar.tsx";
 import { ScreenFrame } from "./screen-frame.tsx";
@@ -14,6 +15,11 @@ export type CampaignEnd = {
   result: LevelResult | null;
   /** The pollen that Seven has now. */
   owned: number;
+  /**
+   * The spots of Seven in the save game: after a won level the spots that he kept, after a lost level the spots of his
+   * next try.
+   */
+  spots: number;
   onMap: () => void;
 };
 
@@ -56,7 +62,10 @@ export function EndScreen({
                   {texts.noDamageBonus(campaign.result.bonus)}
                 </p>
               )}
-              <p className={cn(LINE, "text-[1.7cqw]")}>{texts.pollenOwned(campaign.owned)}</p>
+              <p className={cn(LINE, "text-[1.7cqw]")}>
+                {texts.pollenOwned(campaign.owned)} ·{" "}
+                {texts.spotsOwned(campaign.spots, PLAYER.spots)}
+              </p>
             </>
           }
         />
@@ -81,6 +90,9 @@ export function EndScreen({
       dim
     >
       <p className={cn(LINE, "text-[2cqw]")}>{texts.pollenCollected(score)}</p>
+      {campaign !== null && (
+        <p className={cn(LINE, "text-[1.7cqw]")}>{texts.nextTrySpots(campaign.spots)}</p>
+      )}
       <ActionButton main sound="uiStart" onClick={onAgain}>
         {texts.again}
       </ActionButton>

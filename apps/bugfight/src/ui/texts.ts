@@ -840,7 +840,7 @@ const ENGLISH = {
   mainMenu: "Main menu",
   won: "Victory",
   lost: "Game Over",
-  lostLine: "Seven spots. All gone.",
+  lostLine: "Not one spot left.",
   again: "Play again",
   pollenCollected: (score: number) => `Pollen collected: ${String(score)}`,
   // The campaign.
@@ -909,6 +909,8 @@ const ENGLISH = {
     "One more spot on your wing covers: one more life. Your spots stay from level to level.",
   spotsFull: "All spots",
   spotsOwned: (spots: number, most: number) => `Your spots: ${String(spots)} of ${String(most)}`,
+  /** After a lost level of the campaign: the spots of the next try. */
+  nextTrySpots: (spots: number) => `Your next try starts with ${String(spots)} spots.`,
   /** The bar at the top of a level of the campaign: the way to the goal, for a screen reader. */
   levelProgress: "Way to the goal",
   /** The hints of the steps of a lesson of the tutorial, and the key under each hint. */
@@ -1783,7 +1785,7 @@ const GERMAN: Texts = {
   mainMenu: "Hauptmenü",
   won: "Gewonnen",
   lost: "Verloren",
-  lostLine: "Sieben Punkte. Alle weg.",
+  lostLine: "Kein Punkt mehr übrig.",
   again: "Nochmal",
   pollenCollected: (score) => `Pollen gesammelt: ${String(score)}`,
   campaign: "Kampagne",
@@ -1835,6 +1837,7 @@ const GERMAN: Texts = {
     "Ein Punkt mehr auf deinen Flügeldecken: ein Leben mehr. Deine Punkte bleiben von Level zu Level.",
   spotsFull: "Alle Punkte",
   spotsOwned: (spots, most) => `Deine Punkte: ${String(spots)} von ${String(most)}`,
+  nextTrySpots: (spots) => `Dein nächster Versuch beginnt mit ${String(spots)} Punkten.`,
   levelProgress: "Weg zum Ziel",
   pollenSummary: "Deine Pollen",
   lessonHints: {

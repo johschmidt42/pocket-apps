@@ -20,7 +20,7 @@ it("says that the game is won, and offers a new game and the title", async () =>
 it("says that the game is lost", () => {
   render(<EndScreen won={false} score={0} campaign={null} onAgain={vi.fn()} onQuit={vi.fn()} />);
   expect(screen.getByRole("heading", { level: 2, name: "Game Over" })).toBeVisible();
-  expect(screen.getByText("Seven spots. All gone.")).toBeVisible();
+  expect(screen.getByText("Not one spot left.")).toBeVisible();
 });
 
 it("after a won level of the campaign, shows its pollen, its bonus and the pollen of Seven, and leads to the map or the main menu", async () => {
@@ -31,7 +31,12 @@ it("after a won level of the campaign, shows its pollen, its bonus and the polle
     <EndScreen
       won
       score={40}
-      campaign={{ result: { pollen: 40, dropped: 52, bonus: 20, part: null }, owned: 75, onMap }}
+      campaign={{
+        result: { pollen: 40, dropped: 52, bonus: 20, part: null },
+        owned: 75,
+        spots: 5,
+        onMap,
+      }}
       onAgain={onAgain}
       onQuit={onQuit}
     />,
@@ -44,7 +49,7 @@ it("after a won level of the campaign, shows its pollen, its bonus and the polle
   expect(screen.queryByRole("group", { name: "Your pollen" })).not.toBeInTheDocument();
   const lines = await screen.findByRole("group", { name: "Your pollen" }, { timeout: 3000 });
   expect(lines).toHaveTextContent("No damage bonus: +20");
-  expect(lines).toHaveTextContent("Your pollen: 75");
+  expect(lines).toHaveTextContent("Your pollen: 75 · Your spots: 5 of 7");
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: "Continue" }));
   expect(onMap).toHaveBeenCalledOnce();
@@ -62,13 +67,14 @@ it("shows no bonus after a level with damage", () => {
       campaign={{
         result: { pollen: 40, dropped: 40, bonus: 0, part: null },
         owned: 40,
+        spots: 7,
         onMap: vi.fn(),
       }}
       onAgain={vi.fn()}
       onQuit={vi.fn()}
     />,
   );
-  expect(screen.getByText("Your pollen: 40")).toBeInTheDocument();
+  expect(screen.getByText("Your pollen: 40 · Your spots: 7 of 7")).toBeInTheDocument();
   expect(screen.queryByText(/No damage bonus/)).not.toBeInTheDocument();
 });
 
@@ -80,6 +86,7 @@ it("names the part after the last level of a journey", () => {
       campaign={{
         result: { pollen: 90, dropped: 120, bonus: 0, part: "tutorial" },
         owned: 90,
+        spots: 7,
         onMap: vi.fn(),
       }}
       onAgain={vi.fn()}
@@ -96,12 +103,14 @@ it("after a lost level of the campaign, starts it again or goes to the map or th
     <EndScreen
       won={false}
       score={3}
-      campaign={{ result: null, owned: 10, onMap }}
+      campaign={{ result: null, owned: 10, spots: 3, onMap }}
       onAgain={vi.fn()}
       onQuit={onQuit}
     />,
   );
   expect(screen.getByRole("heading", { level: 2, name: "Game Over" })).toBeVisible();
+  // The spots stay from level to level: the screen says how many the next try has.
+  expect(screen.getByText("Your next try starts with 3 spots.")).toBeVisible();
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: "Map" }));
   expect(onMap).toHaveBeenCalledOnce();
