@@ -178,15 +178,33 @@ export const SEED_SHOOTER = {
    * drum; with 1.5 times the stones, the big drum was weaker than the fast one.
    */
   drums: { big: { rounds: 2 }, fast: { refill: 0.5 } },
+  /**
+   * The chili stone (`SeedCore` "chili"): its hit has `damage` of the damage, and sets the enemy on fire. Each hit adds
+   * `burn` times its own damage to the fire. The fire burns all of it in the `seconds` after the last hit, in
+   * `pulsesPerSecond` pulses. Thus a chili stone is weak at once, and strong against an enemy that the player hits
+   * again and again. Measured with the bot (2026-12-10, fire power 3): it beats the seed cracker in 43.7 s with 3.3
+   * spots lost (plain: 60.8 s, 6 spots), and beetles faster; against some swarms it is slower than plain. With 60 % at
+   * once, it was slower than plain against nearly all waves.
+   */
+  chili: { damage: 0.75, burn: 0.8, seconds: 2, pulsesPerSecond: 4 },
+  /**
+   * The resin stone (`SeedCore` "resin"): its hit has `damage` of the damage, and sticks the enemy for `seconds`. A
+   * sticky enemy moves and attacks with `slow` of its speed, a boss with `bossSlow`. Measured with the bot (2026-12-10,
+   * fire power 3): as fast as plain, but safer: against the seed cracker 3.5 spots lost (plain: 6). Thus the chili
+   * stone kills bosses faster, the resin stone keeps Seven alive.
+   */
+  resin: { damage: 1, seconds: 1.5, slow: 0.35, bossSlow: 0.75 },
 };
 
 /**
  * The kind of the stones of the "Kernspucker" (a prototype of the upgrades, the user's wish of 2026-12-10: a choice
- * with consequences): "plain" stones, "pierce" (a stone flies on through one enemy: strong against columns and chains)
- * or "split" (a stone bursts at its hit into two splinters that fly on to the sides: strong against blocks and swarms).
- * The player takes one of the two ways.
+ * with consequences): "plain" stones, and two forks. The first fork: "pierce" (a stone flies on through one enemy:
+ * strong against columns and chains) or "split" (a stone bursts at its hit into two splinters that fly on to the
+ * sides: strong against blocks and swarms). The second fork: "chili" (the enemy burns on: strong against tough enemies
+ * and bosses) or "resin" (the enemy sticks and is slower for a short time: strong against divers and rammers). The
+ * player takes one of the two ways of a fork.
  */
-export const SEED_CORES = ["plain", "pierce", "split"] as const;
+export const SEED_CORES = ["plain", "pierce", "split", "chili", "resin"] as const;
 export type SeedCore = (typeof SEED_CORES)[number];
 
 /**

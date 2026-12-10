@@ -98,6 +98,8 @@ describe("the options in the address", () => {
     expect(readOptions("?boss=dragon")).not.toHaveProperty("boss");
     expect(readOptions("?core=split")).toMatchObject({ core: "split" });
     expect(readOptions("?core=pierce")).toMatchObject({ core: "pierce" });
+    expect(readOptions("?core=chili")).toMatchObject({ core: "chili" });
+    expect(readOptions("?core=resin")).toMatchObject({ core: "resin" });
     expect(readOptions("?core=laser")).not.toHaveProperty("core");
     expect(readOptions("?barrel=double&drum=fast")).toMatchObject({
       barrel: "double",

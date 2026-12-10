@@ -1,6 +1,7 @@
 import { ENEMY_KINDS, type EnemyKindName } from "../content/enemies.ts";
 import { groupOf, type Wave } from "../content/waves.ts";
 import { isWrapped, settleShare } from "./cocoons.ts";
+import { movesNow } from "./core-effects.ts";
 import { simOf } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
@@ -44,6 +45,8 @@ export function moveEnemies(state: GameState, events: SimEvent[]): void {
     enemy.prevY = enemy.y;
     // A wrapped enemy does not move, and its time waits.
     if (isWrapped(state, enemy)) continue;
+    // A sticky enemy moves only in some ticks: its way and its times are slower.
+    if (!movesNow(state, enemy)) continue;
     enemy.stateTicks += 1;
     // An enemy comes only from a group of the wave: its group is always there.
     const group = groupOf(state.wave, enemy.kind);

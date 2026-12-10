@@ -22,6 +22,7 @@ import { isRushing, isShielded } from "./drops.ts";
 import { DROPS } from "../content/drops.ts";
 import { PLAYER_HIT_RADIUS, type Enemy, type GameState, type Seed } from "./state.ts";
 import { splintersOf } from "./seeds.ts";
+import { ignite, stick } from "./core-effects.ts";
 import { stinkHurts } from "./stink.ts";
 import { burnLeaf, catchInLeaf, leafInBeam } from "./leafcutters.ts";
 import { catchSeed, tearCell, webInBeam } from "./webs.ts";
@@ -166,7 +167,7 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
       },
       caught: (seed) => catchSeed(state, seed, events) || catchInLeaf(state, seed, events),
       passes: (seed, enemy) => seed.hit.includes(enemy.id),
-      flyOn: (seed, enemy) => flyOn(seed, enemy, events),
+      flyOn: (seed, enemy) => flyOn(state, seed, enemy, events),
     },
     events,
   );
@@ -174,9 +175,9 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
 
 /**
  * A stone after its hit on an enemy: a piercing stone flies on through it (once), a splitting stone bursts into
- * splinters, another stone is gone.
+ * splinters, a chili stone sets it on fire, a resin stone sticks it. Only the piercing stone and the splinters fly on.
  */
-function flyOn(seed: Seed, enemy: Enemy, events: SimEvent[]): Seed[] {
+function flyOn(state: GameState, seed: Seed, enemy: Enemy, events: SimEvent[]): Seed[] {
   switch (seed.kind) {
     case "piercer":
       if (seed.pierce <= 0) return [];
@@ -188,6 +189,19 @@ function flyOn(seed: Seed, enemy: Enemy, events: SimEvent[]): Seed[] {
     case "splitter":
       events.push({ type: "seed-split", x: seed.x, y: seed.y });
       return splintersOf(seed, enemy.id);
+    // A chili stone sets a living enemy on fire, a resin stone sticks it.
+    case "chili":
+      if (enemy.hitPoints > 0) {
+        ignite(state, enemy, seed.damage);
+        events.push({ type: "seed-burn", x: seed.x, y: seed.y });
+      }
+      return [];
+    case "resin":
+      if (enemy.hitPoints > 0) {
+        stick(state, enemy);
+        events.push({ type: "seed-stick", x: seed.x, y: seed.y });
+      }
+      return [];
     case "stone":
     case "splinter":
       return [];

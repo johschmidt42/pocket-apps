@@ -275,3 +275,35 @@ describe("the barrels (a prototype of the upgrades)", () => {
     expect(barrelOf("double", seeds).count).toBe(seeds.count * 2);
   });
 });
+
+describe("the chili and the resin stones (a prototype of the upgrades)", () => {
+  test("a chili stone hits weaker, sets the ant on fire, and the fire burns the rest of its damage", () => {
+    const state = twoInLine("chili");
+    step(state, FIRE);
+    expect(state.seeds[0]?.kind).toBe("chili");
+    const events = run(state, 0.5, NO_INPUT);
+    expect(count(events, "seed-burn")).toBe(1);
+    const [ant] = hurtAnts(state);
+    const { chili } = SEED_SHOOTER;
+    const direct = SEED_SHOOTER.damage * chili.damage;
+    expect(state.burns).toEqual([expect.objectContaining({ id: ant!.id })]);
+    // The fire burns all of its damage in its time, in pulses.
+    run(state, chili.seconds + 0.5, NO_INPUT);
+    expect(state.burns).toHaveLength(0);
+    expect(1000 - ant!.hitPoints).toBeCloseTo(direct * (1 + chili.burn));
+  });
+
+  test("a resin stone sticks the ant until the resin dries", () => {
+    const state = twoInLine("resin");
+    step(state, FIRE);
+    expect(state.seeds[0]?.kind).toBe("resin");
+    const events = run(state, 0.5, NO_INPUT);
+    expect(count(events, "seed-stick")).toBe(1);
+    const [ant] = hurtAnts(state);
+    expect(1000 - ant!.hitPoints).toBeCloseTo(SEED_SHOOTER.damage * SEED_SHOOTER.resin.damage);
+    expect(state.sticky).toEqual([expect.objectContaining({ id: ant!.id })]);
+    // The resin dries.
+    run(state, SEED_SHOOTER.resin.seconds, NO_INPUT);
+    expect(state.sticky).toHaveLength(0);
+  });
+});

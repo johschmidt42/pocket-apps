@@ -88,6 +88,9 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   // it splits. Own sounds come if the user keeps them.
   "seed-pierce": "fluffHit",
   "seed-split": "leafHit",
+  // A hiss when a chili stone sets an enemy on fire, a sticky splat when a resin stone hits.
+  "seed-burn": "lensHot",
+  "seed-stick": "hitHoney",
 };
 
 /** The sound of each drop when Seven catches it. */

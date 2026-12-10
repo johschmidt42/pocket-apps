@@ -3,6 +3,7 @@ import { BOSS_DEATH_MOTION_SECONDS } from "../models/boss-death.ts";
 import { clamp } from "../models/pose.ts";
 import { isBossKind } from "../sim/boss.ts";
 import { isWrapped } from "../sim/cocoons.ts";
+import { speedShare } from "../sim/core-effects.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { TICKS_PER_SECOND } from "../sim/field.ts";
 import type { Enemy, GameState } from "../sim/state.ts";
@@ -116,7 +117,9 @@ export function createEnemiesView(): EnemiesView {
         }
         const speedX = (enemy.x - enemy.prevX) * TICKS_PER_SECOND;
         const slow = isWrapped(state, enemy) && figure.motion() !== "hit";
-        figure.update(slow ? seconds * WRAPPED_SPEED : seconds, {
+        // A sticky enemy moves slower: its legs and wings too.
+        const share = speedShare(state, enemy);
+        figure.update((slow ? seconds * WRAPPED_SPEED : seconds) * share, {
           lean: [clamp(speedX / FULL_LEAN_SPEED, -1, 1), 0],
           look: [
             clamp((state.player.x - enemy.x) / LOOK_DISTANCE, -1, 1),

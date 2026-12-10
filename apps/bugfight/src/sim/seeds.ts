@@ -29,7 +29,7 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
         speedX: 0,
         speedY: speed,
         radius,
-        damage,
+        damage: damage * DAMAGE_OF_CORE[player.core],
         kind: KIND_OF_CORE[player.core],
         pierce: player.core === "pierce" ? weapon.pierceThrough : 0,
         hit: [],
@@ -46,6 +46,17 @@ const KIND_OF_CORE: Record<SeedCore, Seed["kind"]> = {
   plain: "stone",
   pierce: "piercer",
   split: "splitter",
+  chili: "chili",
+  resin: "resin",
+};
+
+/** The damage of a stone of each kind, as a part of the damage of a plain stone. */
+const DAMAGE_OF_CORE: Record<SeedCore, number> = {
+  plain: 1,
+  pierce: 1,
+  split: 1,
+  chili: SEED_SHOOTER.chili.damage,
+  resin: SEED_SHOOTER.resin.damage,
 };
 
 /**

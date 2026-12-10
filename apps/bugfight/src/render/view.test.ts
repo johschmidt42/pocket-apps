@@ -1385,6 +1385,52 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
+  it("shows the chili and the resin stones in their colors, embers on a burning ant and resin on a sticky one", () => {
+    const { view, scene } = createView();
+    const state = createState(1, WAVES.ants);
+    const [ant] = state.enemies;
+    state.enemies = [ant!];
+    ant!.state = "formation";
+    show(view, state, 0.6);
+    expect(instanced(scene, "fade").count).toBe(0);
+    state.burns = [{ id: ant!.id, damage: 10, ticks: 200, pulseTicks: 30 }];
+    show(view, state, 0.3);
+    const embers = instanced(scene, "fade").count;
+    expect(embers).toBeGreaterThan(0);
+    state.burns = [];
+    state.sticky = [{ id: ant!.id, ticks: 100, carry: 0 }];
+    show(view, state, 0.6);
+    expect(instanced(scene, "fade").count).toBeGreaterThan(0);
+    // The stones: a chili stone is red, a resin stone golden.
+    const stone = {
+      x: 0,
+      y: 0,
+      prevX: 0,
+      prevY: 0,
+      speedX: 0,
+      speedY: 1700,
+      radius: 7,
+      damage: 8,
+      pierce: 0,
+      hit: [],
+    };
+    state.seeds = [
+      { ...stone, kind: "chili" },
+      { ...stone, kind: "resin" },
+    ];
+    show(view, state, 0.05, [
+      { type: "seed-burn", x: 0, y: 0 },
+      { type: "seed-stick", x: 0, y: 0 },
+    ]);
+    const bodies = scene
+      .getObjectByName("seeds")!
+      .children.map((group) =>
+        ((group.children[0] as Mesh).material as MeshBasicMaterial).color.getHexString(),
+      );
+    expect(bodies.slice(0, 2)).toEqual(["ff4a26", "f0b040"]);
+    view.dispose();
+  });
+
   it("lets a beetle without armor puff steam, and a beetle with armor not", () => {
     const { view, scene } = createView();
     const state = createState(1, WAVES.beetles);

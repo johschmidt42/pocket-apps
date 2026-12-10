@@ -176,6 +176,42 @@ const HIT_SPARKS: Burst = {
   size: 3.5,
   seconds: 0.2,
 };
+/** A chili stone sets an enemy on fire: a puff of hot orange sparks. */
+const CHILI_FLARE: Burst = {
+  count: 7,
+  colors: [glow("#ffb347"), glow("#ff5a1f"), glow("#ffe28a")],
+  slowest: 60,
+  fastest: 220,
+  size: 4.5,
+  seconds: 0.35,
+};
+/** A burning enemy: embers rise from it while its fire lasts. */
+const CHILI_EMBERS: Burst = {
+  count: 1,
+  colors: [glow("#ff7a1a"), glow("#ffc24a"), glow("#ff3d12")],
+  slowest: 20,
+  fastest: 70,
+  size: 3.5,
+  seconds: 0.5,
+  fall: -160,
+  look: "spark",
+};
+/** A resin stone splashes: thick drops of golden resin. */
+const RESIN_SPLASH: Burst = {
+  count: 6,
+  colors: [new Color("#e8a838"), new Color("#c9821f"), new Color("#f5c86a")],
+  slowest: 40,
+  fastest: 160,
+  size: 5,
+  seconds: 0.45,
+  fall: 500,
+  look: "chip",
+};
+/** A sticky enemy drips resin while it sticks. */
+const RESIN_DRIP: Burst = { ...RESIN_SPLASH, count: 1, slowest: 0, fastest: 30, size: 3.5 };
+/** Embers and drips per second on a burning or sticky enemy. */
+const EMBERS_PER_SECOND = 14;
+const DRIPS_PER_SECOND = 6;
 /** Seven loses a spot: red and black bits, and bright sparks. */
 const PLAYER_BITS: Burst = {
   count: 16,
@@ -674,6 +710,34 @@ type DyingBoss = {
   nextPop: number;
 };
 
+/** Embers rise from each burning enemy, and resin drips from each sticky one (the chili and the resin stones). */
+function emitCoreMarks(
+  state: GameState,
+  time: number,
+  seconds: number,
+  particles: Particles,
+): void {
+  const embers = puffsIn(time, seconds, EMBERS_PER_SECOND);
+  const drips = puffsIn(time, seconds, DRIPS_PER_SECOND);
+  if (embers === 0 && drips === 0) return;
+  for (const enemy of state.enemies) {
+    const radius = bodyOf(enemy.kind).radius * 0.6;
+    if (embers > 0 && state.burns.some((burn) => burn.id === enemy.id)) {
+      for (let ember = 0; ember < embers; ember++) {
+        const turn = (time * 7 + ember * 2.4 + enemy.id) % (Math.PI * 2);
+        particles.burst(
+          enemy.x + Math.cos(turn) * radius,
+          enemy.y + Math.sin(turn) * radius,
+          CHILI_EMBERS,
+        );
+      }
+    }
+    if (drips > 0 && state.sticky.some((sticky) => sticky.id === enemy.id)) {
+      particles.burst(enemy.x, enemy.y - radius * 0.5, RESIN_DRIP);
+    }
+  }
+}
+
 export function createEffects(seed: number): Effects {
   const particles = createParticles(seed);
   const random = cosmeticRandom(seed + 1);
@@ -1021,6 +1085,12 @@ export function createEffects(seed: number): Effects {
           case "seed-split":
             particles.burst(event.x, event.y, STONE_CHIPS);
             break;
+          case "seed-burn":
+            particles.burst(event.x, event.y, CHILI_FLARE);
+            break;
+          case "seed-stick":
+            particles.burst(event.x, event.y, RESIN_SPLASH);
+            break;
           // Its figure shows its toss and its jump.
           case "seed-toss":
           case "boss-leap":
@@ -1074,6 +1144,7 @@ export function createEffects(seed: number): Effects {
       dyingBosses = dyingBosses.filter((boss) => advanceDeath(boss, seconds));
       emitStink(state, seconds);
       emitTrails(state, seconds);
+      emitCoreMarks(state, time, seconds, particles);
       // An angry wasp (its nest is gone) leaves a trail of hot red sparks: the player sees its rage.
       const sparks = puffsIn(time, seconds, RAGE_TRAIL_PER_SECOND);
       if (sparks > 0) {

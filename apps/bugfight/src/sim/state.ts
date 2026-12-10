@@ -158,6 +158,28 @@ export type Cocoon = {
   settleTicks: number;
 };
 
+/** The fire of a chili stone on an enemy (`sim/core-effects.ts`). */
+export type Burn = {
+  /** The id of the enemy. */
+  id: number;
+  /** The damage that the fire still does. */
+  damage: number;
+  /** The ticks until the fire is out: it burns all of its damage in this time. */
+  ticks: number;
+  /** The ticks until its next pulse. */
+  pulseTicks: number;
+};
+
+/** The resin of a resin stone on an enemy (`sim/core-effects.ts`). */
+export type Sticky = {
+  /** The id of the enemy. */
+  id: number;
+  /** The ticks until the resin is gone. */
+  ticks: number;
+  /** The part of a move that the enemy saved: at 1 or more, it moves in this tick. */
+  carry: number;
+};
+
 /**
  * The beam of the "Brennglas" in this tick: from the lens of Seven straight up, to the enemy that it burns or to the
  * top of the field.
@@ -239,7 +261,7 @@ export type Seed = {
    * - "splitter": it bursts at its first hit into splinters.
    * - "splinter": a piece of a splitter. It is gone at its first hit.
    */
-  kind: "stone" | "piercer" | "splitter" | "splinter";
+  kind: "stone" | "piercer" | "splitter" | "splinter" | "chili" | "resin";
   /** The enemies that it can still fly through (a piercer). */
   pierce: number;
   /** The ids of the enemies that it hit already: it flies through them and does not hit them again. */
@@ -1571,6 +1593,10 @@ export type GameState = {
   specialBursts: SpecialBurst[];
   /** The wrapped enemies. */
   cocoons: Cocoon[];
+  /** The burning enemies (chili stones). */
+  burns: Burn[];
+  /** The sticky enemies (resin stones). */
+  sticky: Sticky[];
   /** `null` while the game runs. */
   /** The round: the waves after this one, and the settings. */
   round: RoundState;
@@ -1687,6 +1713,8 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
     specials: [],
     specialBursts: [],
     cocoons: [],
+    burns: [],
+    sticky: [],
     round: {
       next,
       number: 1,

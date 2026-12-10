@@ -12,6 +12,7 @@ import { moveLoot } from "./loot.ts";
 import { moveBoosts } from "./drops.ts";
 import { nextWave } from "./round.ts";
 import { moveCocoons } from "./cocoons.ts";
+import { burnEnemies, drySticky } from "./core-effects.ts";
 import { fireSpecial, moveSpecials, specialHits } from "./specials.ts";
 import { PLAYER_MARGIN, type GameState } from "./state.ts";
 import { moveStink } from "./stink.ts";
@@ -50,12 +51,14 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
   moveSpecials(state);
   fireSpecial(state, alive && input.special && !player.onlyPrimary, events);
   moveCocoons(state, events);
+  drySticky(state);
   moveEnemies(state, events);
   moveDrops(state);
   moveLeaves(state);
   moveShells(state, events);
   moveStink(state, events);
   weaponHits(state, events);
+  burnEnemies(state, events);
   // A rocket can kill a caterpillar: its burst comes in the same tick.
   specialHits(state, events);
   blastHits(state, events);

@@ -69,6 +69,10 @@ export type SimEvent =
   | { type: "seed-pierce"; x: number; y: number }
   /** A splitting stone of the "Kernspucker" bursts into splinters. */
   | { type: "seed-split"; x: number; y: number }
+  /** A chili stone sets an enemy on fire. */
+  | { type: "seed-burn"; x: number; y: number }
+  /** A resin stone sticks an enemy. */
+  | { type: "seed-stick"; x: number; y: number }
   /** A big seed bounces off a side of the field. */
   | { type: "seed-bounce"; x: number; y: number }
   /** A leafcutter ant cuts a piece of a leaf here. The piece falls. */
