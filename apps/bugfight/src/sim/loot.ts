@@ -76,10 +76,14 @@ export function dropLoot(state: GameState, x: number, y: number): void {
 }
 
 /**
- * A dead enemy drops a clump of pollen for sure: an aphid of a lesson, a big raindrop. The clump pops straight up.
+ * A dead enemy drops a clump of pollen for sure: an aphid of a lesson, a big raindrop. The clump pops up and flies to
+ * a side, as the pollen of other enemies.
  */
 export function dropPollen(state: GameState, x: number, y: number, grains: number): void {
-  pushPollen(state, x, y, grains, { x: 0, y: LOOT.popSpeed });
+  pushPollen(state, x, y, grains, {
+    x: (random(state) * 2 - 1) * LOOT.sideSpeed,
+    y: LOOT.popSpeed,
+  });
 }
 
 /**

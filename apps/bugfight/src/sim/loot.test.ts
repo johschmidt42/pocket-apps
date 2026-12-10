@@ -213,10 +213,10 @@ test("a clump falls, hops at the bottom edge each time less high, lies still and
   }
   expect(clump.bounces).toBe(LOOT.bounces);
   // The first top is the start. Each hop after it is lower.
-  expect(tops).toHaveLength(3);
-  expect(tops[1]).toBeLessThan(tops[0]!);
-  expect(tops[2]).toBeLessThan(tops[1]!);
-  expect(tops[2]).toBeGreaterThan(FLOOR + 20);
+  expect(tops).toHaveLength(LOOT.bounces);
+  for (let index = 1; index < tops.length; index++)
+    expect(tops[index]).toBeLessThan(tops[index - 1]!);
+  expect(tops.at(-1)).toBeGreaterThan(FLOOR + 20);
 
   // It lies at the bottom edge now.
   expect(clump.y).toBeCloseTo(FLOOR + clump.radius);

@@ -79,14 +79,17 @@ export const LOOT = {
   /** The radius of one grain, and how much each more grain adds to the radius of the clump. */
   radius: 9,
   radiusPerGrain: 2.5,
-  /** A new clump pops up with this speed, and flies to a side with at most this speed. */
-  popSpeed: 220,
-  sideSpeed: 80,
+  /**
+   * A new clump pops up with this speed, and flies to a side with at most this speed. (220 and 80 first: the user wanted
+   * the pollen to jump much more and fly farther, 2026-12-10. It is harder to collect.)
+   */
+  popSpeed: 380,
+  sideSpeed: 260,
   /** The fall, in field units per second, per second. */
   gravity: 900,
   /** At the bottom edge, the clump keeps this part of its speed. At this number of contacts, it lies still. */
-  bounce: 0.55,
-  bounces: 3,
+  bounce: 0.68,
+  bounces: 4,
   /** A clump that lies still goes away after this time. It blinks in this time. */
   restSeconds: 1.2,
   /** Nearer than this to Seven, the clump flies to him with this speed. */

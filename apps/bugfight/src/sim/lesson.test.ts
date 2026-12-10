@@ -30,7 +30,7 @@ import {
   VISIT,
 } from "./lesson.ts";
 import { roundProgress } from "./round.ts";
-import { createState, type GameState } from "./state.ts";
+import { createState, type GameState, type Pollen } from "./state.ts";
 import { step } from "./step.ts";
 import { runUntil } from "./testing.ts";
 
@@ -93,9 +93,12 @@ describe("a lesson", () => {
     state.enemies = [];
     runUntil(state, () => lessonHint(state) === "collect", 2);
     expect(state.over).toBeNull();
-    // In a lesson, the pollen lies until Seven collects it.
+    // In a lesson, the pollen lies until Seven collects it: no grain goes away. (Seven can collect some in their flight.)
     runUntil(state, () => state.tick > 20 * 120, 21);
-    expect(state.loot.filter((piece) => piece.kind === "pollen").length).toBeGreaterThanOrEqual(3);
+    const lying = state.loot.filter((piece): piece is Pollen => piece.kind === "pollen");
+    expect(lying.length).toBeGreaterThan(0);
+    const grains = lying.reduce((sum, piece) => sum + piece.grains, 0);
+    expect(grains + state.score).toBe(state.dropped);
     expect(lessonHint(state)).toBe("collect");
     state.loot = [];
     runUntil(state, () => lessonHint(state) === "empty", 2);
