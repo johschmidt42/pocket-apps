@@ -3,14 +3,8 @@ import { BULLET_ANT as BOSS } from "../content/minibosses.ts";
 import { BOSS_WAVES } from "../content/waves.ts";
 import { entryStart } from "./boss.ts";
 import { cryLengthOf } from "./boss-bar.ts";
-import {
-  bulletAntDamage,
-  bulletAntParts,
-  isBulletAntHarmless,
-  rageOf,
-  sprintMark,
-} from "./bulletant.ts";
-import { botKeepOf, lineOf } from "./enemy-kinds.ts";
+import { bulletAntDamage, bulletAntParts, exitOf, rageOf, sprintMark } from "./bulletant.ts";
+import { botKeepOf, lineOf, simOf } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { hurt } from "./hits.ts";
@@ -54,14 +48,14 @@ describe("the bullet ant", () => {
     runUntil(state, () => boss.state === "noticing");
     expect(boss.y).toBe(BOSS.entrance.floorY);
     expect(bulletAntDamage(boss, 10)).toBe(0);
-    expect(isBulletAntHarmless(boss)).toBe(true);
+    expect(simOf("bulletant").harmless?.(boss)).toBe(true);
     const events = runUntil(state, () => boss.state === "roaring");
     expect(boss.y).toBeCloseTo(TOP, 0);
     expect(events.filter((event) => event.type === "boss-roar")).toHaveLength(1);
     expect(cryLengthOf(boss)).toBe(BOSS.roarSeconds);
     runUntil(state, () => boss.state === "stalking");
     expect(cryLengthOf(boss)).toBeNull();
-    expect(isBulletAntHarmless(boss)).toBe(false);
+    expect(simOf("bulletant").harmless?.(boss)).toBe(false);
     expect(bulletAntDamage(boss, 10)).toBe(10 * BOSS.closedDamage);
   });
 
@@ -77,31 +71,62 @@ describe("the bullet ant", () => {
     expect(botKeepOf(boss)).toBe(BOSS.stalk.keep);
   });
 
-  test("her sprint: its line shows, then she shoots along it through the place of Seven, and pants: her weak spot", () => {
+  test("her sprint: a lane from edge to edge through Seven; it follows him until it locks; she runs out of the field", () => {
     const { state, boss } = afterEntrance();
     state.player.x = 100;
     state.player.y = -150;
     runUntil(state, () => boss.state === "aiming");
-    const mark = sprintMark(boss);
-    expect(mark?.sprinting).toBe(false);
-    const line = lineOf(boss);
-    expect(line).not.toBeNull();
-    if (line === null || mark === null) return;
-    // The line goes through the place of Seven, and she stops at his height.
-    const across = (100 - line.x) * line.aimY - (-150 - line.y) * line.aimX;
+    const before = sprintMark(boss);
+    expect(before?.locked).toBe(false);
+    expect(before?.sprinting).toBe(false);
+    // The lane follows Seven while it is not locked.
+    state.player.x = 0;
+    step(state, NO_INPUT);
+    const line = lineOf(boss)!;
+    const across = (0 - line.x) * line.aimY - (-150 - line.y) * line.aimX;
     expect(Math.abs(across)).toBeLessThan(1);
-    expect(mark.to.y).toBeCloseTo(-150);
+    // The lane reaches the edge of the field.
+    const mark = sprintMark(boss)!;
+    const edge =
+      Math.abs(mark.to.x) >= FIELD.width / 2 - 1 || Math.abs(mark.to.y) >= FIELD.height / 2 - 1;
+    expect(edge).toBe(true);
+    runUntil(state, () => sprintMark(boss)?.locked === true);
+    // A locked lane does not follow him.
+    const locked = { aimX: boss.aimX, aimY: boss.aimY };
+    state.player.x = 400;
+    step(state, NO_INPUT);
+    expect(boss.aimX).toBe(locked.aimX);
     const events = runUntil(state, () => boss.state === "sprinting");
     expect(events.some((event) => event.type === "bullet-sprint")).toBe(true);
-    expect(sprintMark(boss)?.sprinting).toBe(true);
-    const brake = runUntil(state, () => boss.state !== "sprinting");
+    runUntil(state, () => boss.state !== "sprinting");
+    // She is out of the field, and she comes back in at the same edge for her next sprint.
+    expect(Math.abs(boss.x) > FIELD.width / 2 || Math.abs(boss.y) > FIELD.height / 2).toBe(true);
+    expect(boss.state).toBe("turning");
+    expect(botKeepOf(boss)).toBe(BOSS.stalk.keep);
+    const brake = runUntil(state, () => boss.state === "aiming");
     expect(brake.some((event) => event.type === "bullet-brake")).toBe(true);
-    expect(boss.state).toBe("panting");
-    expect(boss.x).toBeCloseTo(mark.to.x);
-    expect(boss.y).toBeCloseTo(mark.to.y);
-    // She pants: her weak spot, and her sting hangs limp.
+    expect(Math.abs(boss.x)).toBeLessThanOrEqual(FIELD.width / 2 - BOSS.sprint.inset + 0.5);
+    expect(Math.abs(boss.y)).toBeLessThanOrEqual(FIELD.height / 2 - BOSS.sprint.inset + 0.5);
+  });
+
+  test("after her run of sprints she comes in over the top, shoots a salvo, and pants near the top, away from Seven", () => {
+    const { state, boss } = afterEntrance();
+    state.player.x = 300;
+    state.player.y = -250;
+    runUntil(state, () => boss.state === "returning", 30);
+    expect(boss.y).toBeGreaterThan(FIELD.height / 2);
+    expect(boss.x).toBe(-BOSS.sprint.pantSide);
+    runUntil(state, () => boss.state === "rearing");
+    expect(boss.y).toBeCloseTo(BOSS.sprint.pantY);
+    let shots = 0;
+    while (boss.state !== "panting") {
+      shots += step(state, NO_INPUT).filter((event) => event.type === "venom-shot").length;
+    }
+    expect(shots).toBe(BOSS.phases[1].shots);
+    // She pants: her weak spot. Her body still hurts, but she is far from Seven, and the bot keeps away.
     expect(bulletAntDamage(boss, 10)).toBe(10 * BOSS.openDamage);
-    expect(isBulletAntHarmless(boss)).toBe(true);
+    expect(simOf("bulletant").harmless?.(boss)).toBe(false);
+    expect(botKeepOf(boss)).toBe(BOSS.stalk.keep);
     expect(lineOf(boss)).toBeNull();
     runUntil(state, () => boss.state === "stalking");
   });
@@ -126,26 +151,9 @@ describe("the bullet ant", () => {
     expect(tail?.y).toBeCloseTo(boss.y + BOSS.parts.tail);
   });
 
-  test("on her way down, her sprint ends at the height of Seven, also when he is low", () => {
-    const { state, boss } = afterEntrance();
-    state.player.x = 0;
-    state.player.y = -400;
-    runUntil(state, () => boss.state === "aiming");
-    expect(sprintMark(boss)?.to.y).toBeCloseTo(Math.max(-400, BOSS.sprint.lowest));
-  });
-
-  test("on her way up, she sprints past Seven, in the field", () => {
-    const { state, boss } = afterEntrance();
-    boss.x = 0;
-    boss.y = -300;
-    state.player.x = 0;
-    state.player.y = 100;
-    // Seven over her: her next sprint goes up, past him.
-    boss.attackTicks = 1;
-    runUntil(state, () => boss.state === "aiming");
-    const mark = sprintMark(boss);
-    expect(mark?.to.y).toBeGreaterThan(100);
-    expect(mark?.to.y).toBeLessThanOrEqual(FIELD.height / 2 - BOSS.sprint.edge);
+  test("a way leaves the field at its edge, a little past it", () => {
+    expect(exitOf({ x: 0, y: 0 }, 1, 0, 50)).toEqual({ x: FIELD.width / 2 + 50, y: 0 });
+    expect(exitOf({ x: 0, y: 0 }, 0, -1, 0)).toEqual({ x: 0, y: -FIELD.height / 2 });
   });
 
   test("her salvo: she turns her back on Seven, and drops of venom fly from her sting at him", () => {
@@ -171,18 +179,24 @@ describe("the bullet ant", () => {
     expect(rageOf(boss)).toBeCloseTo(1 + BOSS.rage * 0.5);
   });
 
-  test("at 2/3 of her life she rages, and then sprints twice in a row; in phase 3 three times, and her salvo has five shots", () => {
+  test("at 2/3 of her life she rages; then her runs have more sprints, and in phase 3 her salvo more shots", () => {
     const { state, boss } = afterEntrance();
     const events = hurtTo(state, boss, 0.6);
     expect(events.some((event) => event.type === "boss-rage")).toBe(true);
     expect(boss.state).toBe("raging");
     expect(cryLengthOf(boss)).toBe(BOSS.rageSeconds);
-    runUntil(state, () => boss.state === "panting", 30);
-    expect(boss.fired).toBe(2);
+    const sprintsOfRun = () => {
+      let sprints = 0;
+      while (boss.state !== "returning") {
+        sprints += step(state, NO_INPUT).filter((event) => event.type === "bullet-sprint").length;
+      }
+      return sprints;
+    };
+    expect(sprintsOfRun()).toBe(BOSS.phases[2].sprints);
     hurtTo(state, boss, 0.3);
     expect(boss.phase).toBe(3);
-    runUntil(state, () => boss.state === "panting", 30);
-    expect(boss.fired).toBe(3);
+    runUntil(state, () => boss.state === "aiming", 30);
+    expect(sprintsOfRun()).toBe(BOSS.phases[3].sprints);
     let shots = 0;
     runUntil(state, () => boss.state === "spraying", 30);
     while (boss.state === "spraying") {

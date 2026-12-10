@@ -1014,13 +1014,11 @@ export function createEffects(seed: number): Effects {
           case "seed-bounce":
             particles.burst(event.x, event.y, IMPACT_DUST);
             break;
-          // The giant leafcutter: her cut flashes along its line (the view draws it), bits of leaf fly.
-          case "scissor-cut":
+          // The giant leafcutter: her blades flash as they leave her jaws, bits of leaf fly.
+          case "blade-throw":
             particles.burst(event.x, event.y, BOUNCE_SPARKS);
-            trauma = Math.max(trauma, TRAUMA.bang);
-            break;
-          case "leaf-wall":
             particles.burst(event.x, event.y, LEAF_BITS);
+            trauma = Math.max(trauma, TRAUMA.bang);
             break;
           case "whirl-burst":
             particles.burst(event.x, event.y, LEAF_BITS);

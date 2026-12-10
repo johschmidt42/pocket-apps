@@ -16,7 +16,7 @@ import {
 import { setState, ticksOf, type Circle, type Heading, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
-import { floorEntrance } from "./floor-entrance.ts";
+import { floorEntrance, moveOnWay } from "./floor-entrance.ts";
 import { dropShower } from "./loot.ts";
 import { random } from "./random.ts";
 import type { BulletAnt, Enemy, GameState } from "./state.ts";
@@ -51,6 +51,7 @@ export function addBulletAnt(_group: BulletAntGroup, enemies: Enemy[]): void {
     up: 0,
     aimX: 0,
     aimY: -1,
+    ending: false,
     ...newBossParts(BOSS.hitPoints),
   });
 }
@@ -65,12 +66,7 @@ export function isBulletAntUntouchable(boss: BulletAnt): boolean {
   return isShielded(boss) || boss.state === "rising";
 }
 
-/** True while her body does not hurt Seven: in her entrance and her cries, and while she pants (her sting hangs limp). */
-export function isBulletAntHarmless(boss: BulletAnt): boolean {
-  return isBulletAntUntouchable(boss) || boss.state === "panting";
-}
-
-/** True while her weak spot is open: she pants after her sprints. */
+/** True while her weak spot is open: she pants after her run of sprints, near the top and away from Seven. */
 export function isBulletAntOpen(boss: BulletAnt): boolean {
   return boss.state === "panting";
 }
@@ -96,6 +92,7 @@ export function bulletAntCry(boss: BulletAnt): number | null {
     case "aiming":
     case "sprinting":
     case "turning":
+    case "returning":
     case "panting":
     case "rearing":
     case "spraying":
@@ -109,15 +106,17 @@ export function rageOf(boss: BulletAnt): number {
   return 1 + BOSS.rage * lost;
 }
 
-/** The states in which the bot keeps away from her body: she moves, or she turns her sting to Seven. */
+/** The states in which the bot keeps away from her body. While she aims and sprints, it gets out of her lane. */
 const KEEP_STATES: ReadonlySet<BulletAnt["state"]> = new Set([
   "stalking",
   "turning",
+  "returning",
   "rearing",
   "spraying",
+  "panting",
 ]);
 
-/** The distance that the bot keeps from her while she stalks, turns and aims her sting: it does not fly into her. */
+/** The distance that the bot keeps from her body: it does not fly into her, also not while she pants. */
 export function bulletAntKeep(boss: BulletAnt): number | null {
   return KEEP_STATES.has(boss.state) ? BOSS.stalk.keep : null;
 }
@@ -146,21 +145,37 @@ export function sprintLine(boss: BulletAnt): Heading | null {
 }
 
 /**
- * The mark of her sprint for the view: its start, its end, the part of her aim that is over (0 to 1), and true while
- * she sprints. Null at other times.
+ * The mark of her sprint for the view: its start, the place where it leaves the field, the part of her aim that is over
+ * (0 to 1), true when the lane is locked, and true while she sprints. Null at other times.
  */
 export function sprintMark(
   boss: BulletAnt,
-): { from: Point; to: Point; part: number; sprinting: boolean } | null {
+): { from: Point; to: Point; part: number; locked: boolean; sprinting: boolean } | null {
   if (boss.state !== "aiming" && boss.state !== "sprinting") return null;
   const sprinting = boss.state === "sprinting";
   const part = sprinting ? 1 : Math.min(boss.stateTicks / Math.max(aimTicks(boss), 1), 1);
+  const from = { x: boss.fromX, y: boss.fromY };
   return {
-    from: { x: boss.fromX, y: boss.fromY },
-    to: { x: boss.toX, y: boss.toY },
+    from,
+    to: exitOf(from, boss.aimX, boss.aimY, 0),
     part,
+    locked: isLocked(boss),
     sprinting,
   };
+}
+
+/**
+ * The place where a straight way from `from` in the direction `aimX`, `aimY` leaves the field: `beyond` past its edge.
+ * `from` is in the field.
+ */
+export function exitOf(from: Point, aimX: number, aimY: number, beyond: number): Point {
+  const reach = (place: number, aim: number, half: number) =>
+    aim === 0 ? Infinity : ((aim > 0 ? half : -half) - place) / aim;
+  const way = Math.min(
+    reach(from.x, aimX, FIELD.width / 2 + beyond),
+    reach(from.y, aimY, FIELD.height / 2 + beyond),
+  );
+  return { x: from.x + aimX * way, y: from.y + aimY * way };
 }
 
 /** The ticks of her aim now: shorter in her rage, and for the next sprint in a row. */
@@ -222,38 +237,70 @@ function startStalk(state: GameState, boss: BulletAnt): void {
   boss.attackTicks = ticksOf((phaseOf(boss).stalkSeconds * chance) / rageOf(boss));
 }
 
-/**
- * She aims a sprint: through the place of Seven now and `overshoot` past it on the same line, but at most `drop` under
- * his height (no lower than `lowest`) and in the field.
- */
+/** True when her lane is locked: in the last `lockSeconds` of her aim, and while she sprints. */
+export function isLocked(boss: BulletAnt): boolean {
+  if (boss.state === "sprinting") return true;
+  return boss.stateTicks >= aimTicks(boss) - ticksOf(BOSS.sprint.lockSeconds);
+}
+
+/** She aims a sprint: her lane follows Seven until it locks. */
 function aimSprint(state: GameState, boss: BulletAnt): void {
-  const { overshoot, drop, lowest, edge } = BOSS.sprint;
+  pointLane(state, boss);
+  setState(boss, "aiming");
+}
+
+/** Her lane from her place through the place of Seven now, across the whole field and out of it. */
+function pointLane(state: GameState, boss: BulletAnt): void {
   const { player } = state;
   const dx = player.x - boss.x;
   const dy = player.y - boss.y;
   const length = Math.hypot(dx, dy);
-  const aimX = length < 1 ? 0 : dx / length;
-  const aimY = length < 1 ? -1 : dy / length;
-  const floor = Math.max(player.y - drop, lowest);
-  // On the way down, the line ends at the floor: she does not go much lower than Seven.
-  const past = aimY < 0 ? Math.min(overshoot, (player.y - floor) / -aimY) : overshoot;
+  boss.aimX = length < 1 ? 0 : dx / length;
+  boss.aimY = length < 1 ? -1 : dy / length;
   boss.fromX = boss.x;
   boss.fromY = boss.y;
-  boss.toX = within(player.x + aimX * past, -FIELD.width / 2 + edge, FIELD.width / 2 - edge);
-  boss.toY = within(player.y + aimY * past, lowest, FIELD.height / 2 - edge);
-  face(boss, { x: boss.toX, y: boss.toY });
-  setState(boss, "aiming");
+  const exit = exitOf(boss, boss.aimX, boss.aimY, BOSS.sprint.out);
+  boss.toX = exit.x;
+  boss.toY = exit.y;
 }
 
-/** Her sprint in one tick: fast at the start, she brakes at its end. Returns true at its end. */
+/** Her sprint in one tick: straight and fast, out of the field. Returns true at its end. */
 function sprint(boss: BulletAnt): boolean {
   const length = Math.hypot(boss.toX - boss.fromX, boss.toY - boss.fromY);
   const seconds = length / (BOSS.sprint.speed * rageOf(boss));
   const part = Math.min(boss.stateTicks / Math.max(ticksOf(seconds), 1), 1);
-  const way = 1 - (1 - part) ** 2;
-  boss.x = boss.fromX + (boss.toX - boss.fromX) * way;
-  boss.y = boss.fromY + (boss.toY - boss.fromY) * way;
+  boss.x = boss.fromX + (boss.toX - boss.fromX) * part;
+  boss.y = boss.fromY + (boss.toY - boss.fromY) * part;
   return part >= 1;
+}
+
+/** Out of sight, she turns and comes back in at the same edge, a little inside it, for her next sprint. */
+function startTurn(state: GameState, boss: BulletAnt): void {
+  const { inset } = BOSS.sprint;
+  boss.fromX = boss.x;
+  boss.fromY = boss.y;
+  boss.toX = within(boss.x, -FIELD.width / 2 + inset, FIELD.width / 2 - inset);
+  boss.toY = within(boss.y, -FIELD.height / 2 + inset, FIELD.height / 2 - inset);
+  face(boss, state.player);
+  setState(boss, "turning");
+}
+
+/**
+ * After her last sprint, she comes in over the top edge to her place to pant: near the top, on the side away from
+ * Seven. There she shoots a salvo, then she pants.
+ */
+function startReturn(state: GameState, boss: BulletAnt): void {
+  const { pantY, pantSide, out } = BOSS.sprint;
+  const x = state.player.x > 0 ? -pantSide : pantSide;
+  boss.x = x;
+  boss.y = FIELD.height / 2 + out;
+  boss.fromX = boss.x;
+  boss.fromY = boss.y;
+  boss.toX = x;
+  boss.toY = pantY;
+  boss.ending = true;
+  face(boss, { x, y: pantY });
+  setState(boss, "returning");
 }
 
 /** One shot of venom from the tip of her sting at Seven: the shots of a salvo sweep across him. */
@@ -342,6 +389,8 @@ export function moveBulletAnt(
       if (boss.attackTicks <= 0) attack(state, boss);
       return;
     case "aiming":
+      // Her lane follows Seven until it locks, a moment before she runs.
+      if (!isLocked(boss)) pointLane(state, boss);
       if (boss.stateTicks < aimTicks(boss)) return;
       setState(boss, "sprinting");
       events.push({ type: "bullet-sprint", x: boss.x, y: boss.y });
@@ -349,11 +398,19 @@ export function moveBulletAnt(
     case "sprinting":
       if (!sprint(boss)) return;
       boss.fired += 1;
-      events.push({ type: "bullet-brake", x: boss.x, y: boss.y });
-      setState(boss, boss.fired < sprints ? "turning" : "panting");
+      if (boss.fired < sprints) startTurn(state, boss);
+      else startReturn(state, boss);
       return;
     case "turning":
-      if (after(boss, BOSS.sprint.turnSeconds)) aimSprint(state, boss);
+      face(boss, state.player);
+      if (moveOnWay(boss, BOSS.sprint.turnSeconds / rageOf(boss)) < 1) return;
+      events.push({ type: "bullet-brake", x: boss.x, y: boss.y });
+      aimSprint(state, boss);
+      return;
+    case "returning":
+      if (moveOnWay(boss, BOSS.sprint.returnSeconds) < 1) return;
+      boss.fired = 0;
+      setState(boss, "rearing");
       return;
     case "panting":
       if (boss.stateTicks >= ticksOf(BOSS.sprint.pantSeconds)) startStalk(state, boss);
@@ -367,7 +424,12 @@ export function moveBulletAnt(
       const { shotGapSeconds, afterSeconds } = BOSS.salvo;
       if (boss.fired < shots && after(boss, boss.fired * shotGapSeconds))
         shoot(state, boss, events);
-      if (after(boss, afterSeconds + (shots - 1) * shotGapSeconds)) startStalk(state, boss);
+      if (!after(boss, afterSeconds + (shots - 1) * shotGapSeconds)) return;
+      // The salvo at the end of a run of sprints: then she pants.
+      if (boss.ending) {
+        boss.ending = false;
+        setState(boss, "panting");
+      } else startStalk(state, boss);
       return;
     }
   }

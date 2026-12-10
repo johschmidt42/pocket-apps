@@ -33,6 +33,7 @@ import { honeypot } from "../models/honeypot.ts";
 import { seedCracker } from "../models/seedcracker.ts";
 import { bigSeed } from "../models/bigseed.ts";
 import { giantCutter } from "../models/giantcutter.ts";
+import { leafBlade } from "../models/leafblade.ts";
 import { bulletAnt } from "../models/bulletant.ts";
 import { BULLET_ANT, GIANT_CUTTER } from "../content/minibosses.ts";
 import { princess } from "../models/princess.ts";
@@ -929,8 +930,8 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       colors: [new Color("#d9a955"), new Color("#b07c34"), new Color("#fff1c8")],
     },
   },
-  // A prototype of a mini boss: she glides, aims, cuts, shreds her leaf and spins. On the floor in her entrance she is
-  // smaller (far from the camera).
+  // A prototype of a mini boss: she glides, fans out and throws her leaf blades, cuts new ones, and spins. On her pile
+  // in her entrance she is smaller (far from the camera).
   giantcutter: {
     figure: giantCutter,
     motion: byState({
@@ -941,11 +942,9 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       roaring: "roar",
       raging: "roar",
       gliding: "idle",
-      aiming: "aim",
-      cutting: "cut",
-      stuck: "stuck",
-      shredding: "shred",
-      walling: "idle",
+      winding: "wind",
+      throwing: "throw",
+      recutting: "recut",
       spinning: "spin",
       whirling: "spin",
       dizzy: "dizzy",
@@ -958,10 +957,9 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       "notice",
       "rise",
       "roar",
-      "aim",
-      "cut",
-      "stuck",
-      "shred",
+      "wind",
+      "throw",
+      "recut",
       "spin",
       "dizzy",
     ],
@@ -986,6 +984,26 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       ],
     },
   },
+  // A leaf blade of the giant leafcutter whirls in its flight: the player sees it from above, turned by its spin.
+  leafblade: {
+    figure: leafBlade,
+    motion: byState({ flying: "fly" }),
+    attackMotions: [],
+    input: null,
+    seenFromAbove: (blade) => ({
+      front: { x: blade.x, y: blade.y, aimX: Math.cos(blade.spin), aimY: Math.sin(blade.spin) },
+      atOnce: true,
+    }),
+    carrier: null,
+    lantern: null,
+    // It tears into green bits.
+    splinters: {
+      ...SPLINTERS,
+      count: 12,
+      size: 6,
+      colors: [new Color("#8fcf52"), new Color("#6aa83d"), new Color("#e2f5c4")],
+    },
+  },
   // A prototype of a mini boss: the player sees her from above, her head along her way (at once while she aims and
   // sprints). On the floor in her entrance she is smaller.
   bulletant: {
@@ -1001,6 +1019,7 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       aiming: "aim",
       sprinting: "sprint",
       turning: "turn",
+      returning: "idle",
       panting: "pant",
       rearing: "rear",
       spraying: "spray",

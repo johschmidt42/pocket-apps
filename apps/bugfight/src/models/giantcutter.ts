@@ -12,7 +12,14 @@ import {
   restMood,
   SURPRISED,
 } from "./boss-face.ts";
-import { pair, type Figure, type FigureInput, type FigurePose, type Part } from "./model.ts";
+import {
+  pair,
+  type Figure,
+  type FigureInput,
+  type FigurePose,
+  type LeafShape,
+  type Part,
+} from "./model.ts";
 import {
   addPoses,
   bothSides,
@@ -26,8 +33,10 @@ import {
 
 // The giant leafcutter ("Riesen-Blattschneiderin"), a prototype of a mini boss: a soldier of the leafcutter ants (Atta).
 // As the real soldiers, she has a huge head with two lobes and spines at its back, and spines on her thorax. Her jaws
-// are long and thin and cross as the blades of scissors. She holds a piece of a green leaf in them. She has the face of
-// the bosses (`boss-face.ts`). See `GIANT_CUTTER`.
+// are long and thin and cross as the blades of scissors. She is full of leaves (the user's wish): a big cut leaf lies
+// over her back as a sail, small pieces of leaves stick on the lobes of her head, and she holds a piece of a green leaf
+// in her jaws. Before a throw, a fan of sharp leaf blades shows in her jaws. She has the face of the bosses
+// (`boss-face.ts`). See `GIANT_CUTTER`.
 
 const HEAD = "#b4562a";
 const RIDGE = "#7a3414";
@@ -40,6 +49,9 @@ const WING = "#eaf2ea";
 const BROW = "#3b120a";
 const MOUTH = "#3a0e08";
 const LEAF = "#6aa83d";
+const SAIL = "#7fbf4a";
+const BLADE = "#b4e67a";
+const BIT = "#5e9a34";
 
 /** The figure is this much larger than the flying ant: its radius in the sim is much larger. */
 const SIZE = 3;
@@ -139,8 +151,38 @@ const LEAF_PART: Part = {
   flash: false,
 };
 
+/** A leaf shape: a blade along +x from its base, cupped, with bites out of its edge where she cut it. */
+function leafShape(length: number, width: number, bites: number): LeafShape {
+  return {
+    kind: "leaf",
+    length,
+    width,
+    fold: 0.35,
+    curl: 0.25,
+    bites: Array.from({ length: bites }, (_, index) => ({
+      at: (index + 1) / (bites + 1),
+      side: index % 2 === 0 ? 1 : -1,
+      radius: width * 0.45,
+      depth: 0.45,
+    })),
+  };
+}
+
+/** The sharp leaf blades that she fans out in her jaws before a throw. They show only then (see `pose()`). */
+const BLADES: Part[] = [-0.55, 0, 0.55].map((turn, index): Part => ({
+  name: `blade-${String(index)}`,
+  at: [0, -15, 16.5],
+  turn: [0, 0, -Math.PI / 2 + turn],
+  shape: leafShape(24, 4.5, 0),
+  color: BLADE,
+  flash: false,
+}));
+
+/** The names of the blades, to hide them. */
+const BLADE_NAMES = BLADES.map((blade) => blade.name);
+
 /**
- * Her huge head: two lobes at its back with a spine on each, the eyes of the bosses, steep brows, long feelers, the
+ * Her huge head: two lobes at its back with a spine and a small piece of leaf on each, the eyes of the bosses, steep brows, long feelers, the
  * scissor jaws and the leaf.
  */
 const HEAD_PART: Part = {
@@ -157,7 +199,18 @@ const HEAD_PART: Part = {
       shape: { kind: "sphere", size: [9.5, 8.5, 9] },
       color: HEAD,
       shine: 0.5,
-      parts: [spine("lobe-spine-right", [4, 4, 3], -0.6, 9)],
+      parts: [
+        spine("lobe-spine-right", [4, 4, 3], -0.6, 9),
+        // A small piece of leaf sticks on the lobe, as on a leafcutter that works in the leaves all day.
+        {
+          name: "lobe-leaf-right",
+          at: [-1, 3, 8.5],
+          turn: [0, 0, 0.9],
+          shape: leafShape(12, 4.5, 1),
+          color: BIT,
+          flash: false,
+        },
+      ],
     }),
     ...pair(bossEye([7.4, 15, 14.6], HEAD, 0.7)),
     ...pair({
@@ -185,6 +238,7 @@ const HEAD_PART: Part = {
     },
     ...pair(JAW_RIGHT),
     LEAF_PART,
+    ...BLADES,
     ...pair({
       name: "feeler-right",
       at: [9, 19, 9],
@@ -238,6 +292,17 @@ const root: Part = {
           parts: [
             ...pair(spine("spine-front-right", [5, 4, 5], -0.7, 7)),
             ...pair(spine("spine-back-right", [4, -5, 5], -1.3, 6)),
+            // The big leaf over her back, as a sail: from her thorax down over her back part, with bites where she cut
+            // it. She cuts her blades from it.
+            {
+              name: "sail",
+              at: [0, 2, 10],
+              turn: [0, 0, -Math.PI / 2 + 0.08],
+              shape: leafShape(44, 17, 2),
+              color: SAIL,
+              shine: 0,
+              flash: false,
+            },
           ],
         },
         {
@@ -411,62 +476,55 @@ function roar(input: FigureInput, seconds: number): Pose {
   );
 }
 
-/** She aims a cut: her jaws open wide and tremble, her head bends forward, her face gets furious. */
-function aim(input: FigureInput): Pose {
-  const open = ease(Math.min(input.motionTime / (GIANT_CUTTER.cut.aimSeconds * 0.6), 1));
+/** She fans out her leaf blades: her jaws open wide, the blades spread and tremble, her head swings back. */
+function wind(input: FigureInput): Pose {
+  const open = ease(Math.min(input.motionTime / 0.3, 1));
   const tremble = wave(input.time, 24) * open;
+  const fan = (turn: number): PartPose => ({
+    grow: open,
+    turn: [0, 0, turn * open + tremble * 0.04],
+  });
   return addPoses(
     hover(input, 15),
     face(input, mixMood(ANGRY, FURIOUS, open), 0.7),
     NO_LEAF,
-    { head: { turn: [0.3 * open, 0, tremble * 0.03] }, body: { move: [tremble * 0.6, 0, 0] } },
-    jaws(1.15 * open),
+    { head: { turn: [-0.3 * open, 0, tremble * 0.03] }, body: { move: [tremble * 0.6, 0, 0] } },
+    { "blade-0": fan(-0.25), "blade-1": fan(0), "blade-2": fan(0.25) },
+    jaws(0.9 * open),
     bothSides("feeler-right", { turn: [0, 0, 0.35 * open] }),
   );
 }
 
-/** Her jaws snap shut: they cross hard, her head jerks forward. */
-function cut(input: FigureInput): Pose {
-  const snap = 1 - ease(Math.min(input.motionTime / 0.25, 1));
+/** She throws: her head snaps forward, her jaws snap shut, the blades are gone. */
+function throwBlades(input: FigureInput): Pose {
+  const snap = 1 - ease(Math.min(input.motionTime / 0.3, 1));
   return addPoses(
     hover(input, 15),
     face(input, FURIOUS, 0.7),
     NO_LEAF,
-    { head: { turn: [0.35 * snap, 0, 0], grow: 1 + 0.05 * snap } },
-    jaws(-0.2),
+    { head: { turn: [0.4 * snap, 0, 0], grow: 1 + 0.05 * snap } },
+    jaws(-0.2 * snap),
   );
 }
 
-/** Her jaws stick after her cut: she tugs and shakes her head, cross and a little dazed. */
-function stuck(input: FigureInput): Pose {
-  const tug = wave(input.time, 2.6);
+/**
+ * She cuts new blades from the sail on her back: her head bends back to it, her jaws snip fast, the sail shakes. Her
+ * face is busy, not on guard: her weak spot.
+ */
+function recut(input: FigureInput): Pose {
+  const bend = ease(Math.min(input.motionTime / 0.25, 1));
+  const snipping = Math.max(wave(input.time, 7), 0);
+  const shake = wave(input.time, 9) * bend;
   return addPoses(
-    hover(input, 9),
-    face(input, mixMood(ANGRY, DAZED, 0.45), 0.7),
+    hover(input, 10),
+    face(input, mixMood(ANGRY, DAZED, 0.35), 0.7),
     NO_LEAF,
-    { head: { turn: [0.15, 0, tug * 0.16] }, body: { turn: [0, 0, tug * 0.05] } },
-    jaws(-0.2 + 0.06 * Math.abs(tug)),
-    bothSides("feeler-right", { turn: [-0.3, 0, -0.3] }),
-    bothSides(
-      "leg-front-right",
-      { turn: [0, 0, 0.4 + 0.25 * tug] },
-      { turn: [0, 0, 0.4 - 0.25 * tug] },
-    ),
-  );
-}
-
-/** She shreds her leaf: her jaws snip very fast, the leaf gets smaller and shakes. */
-function shred(input: FigureInput): Pose {
-  const part = Math.min(input.motionTime / GIANT_CUTTER.wall.shredSeconds, 1);
-  const snipping = Math.max(wave(input.time, 9), 0);
-  return addPoses(
-    hover(input, 14),
-    face(input, ANGRY, 0.7),
     {
-      head: { turn: [0.15, 0, wave(input.time, 4.5) * 0.06] },
-      leaf: { grow: 1 - 0.85 * ease(part), move: [wave(input.time, 11) * 1.2, 0, 0] },
+      head: { turn: [-0.5 * bend, 0, wave(input.time, 1.5) * 0.08] },
+      sail: { turn: [shake * 0.06, 0, shake * 0.05] },
     },
-    jaws(0.1 + 0.6 * snipping),
+    jaws(0.1 + 0.55 * snipping),
+    bothSides("leg-front-right", { turn: [0, 0, 0.5 * bend] }),
   );
 }
 
@@ -512,14 +570,12 @@ function motionPose(input: FigureInput): FigurePose {
       return { parts: rise(input), flash: 0 };
     case "roar":
       return { parts: roar(input, GIANT_CUTTER.roarSeconds), flash: 0 };
-    case "aim":
-      return { parts: aim(input), flash: 0 };
-    case "cut":
-      return { parts: cut(input), flash: 0 };
-    case "stuck":
-      return { parts: stuck(input), flash: 0 };
-    case "shred":
-      return { parts: shred(input), flash: 0 };
+    case "wind":
+      return { parts: wind(input), flash: 0 };
+    case "throw":
+      return { parts: throwBlades(input), flash: 0 };
+    case "recut":
+      return { parts: recut(input), flash: 0 };
     case "spin":
       return { parts: spin(input), flash: 0 };
     case "dizzy":
@@ -540,11 +596,15 @@ function flinch(hurt: number): Pose {
   );
 }
 
+/** The blades show only while she fans them out: else they are gone. */
+const NO_BLADES: Pose = Object.fromEntries(BLADE_NAMES.map((name) => [name, { grow: 0 }]));
+
 /** The pose with her size. A hit flashes her white and makes her flinch (`hurt`). */
 function pose(input: FigureInput): FigurePose {
   const { parts, flash } = motionPose(input);
+  const blades = input.motion === "wind" ? {} : NO_BLADES;
   return {
-    parts: addPoses(parts, flinch(input.hurt ?? 0), { figure: { grow: SIZE } }),
+    parts: addPoses(parts, blades, flinch(input.hurt ?? 0), { figure: { grow: SIZE } }),
     flash: bossFlash(flash, input),
   };
 }
@@ -559,10 +619,9 @@ export const giantCutter: Figure = {
     { name: "notice", label: "Bemerken", seconds: GIANT_CUTTER.entrance.noticeSeconds },
     { name: "rise", label: "Abheben", seconds: null },
     { name: "roar", label: "Schrei", seconds: GIANT_CUTTER.roarSeconds },
-    { name: "aim", label: "Zielen", seconds: GIANT_CUTTER.cut.aimSeconds },
-    { name: "cut", label: "Schnitt", seconds: 0.5 },
-    { name: "stuck", label: "Kiefer klemmen", seconds: GIANT_CUTTER.cut.stuckSeconds },
-    { name: "shred", label: "Zerschneiden", seconds: GIANT_CUTTER.wall.shredSeconds },
+    { name: "wind", label: "Klingen fächern", seconds: GIANT_CUTTER.throw.windSeconds },
+    { name: "throw", label: "Werfen", seconds: 0.5 },
+    { name: "recut", label: "Klingen schneiden", seconds: GIANT_CUTTER.throw.recutSeconds },
     { name: "spin", label: "Wirbel", seconds: null },
     { name: "dizzy", label: "Schwindlig", seconds: null },
     { name: "death", label: "Tod", seconds: BOSS_DEATH_MOTION_SECONDS },

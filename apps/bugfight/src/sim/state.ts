@@ -1030,17 +1030,15 @@ export type GiantCutter = EnemyBase &
     kind: "giantcutter";
     /**
      * - "waiting": over the field, before her start.
-     * - "entering": she sits on the floor, which comes with the ground, and cuts a leaf. Nothing hurts her.
+     * - "entering": she sits on her pile of leaves, which comes with the ground, and cuts a leaf. Nothing hurts her.
      * - "noticing": she sees Seven. Nothing hurts her.
      * - "rising": she lifts off the floor and flies to her line. Nothing hurts her.
      * - "roaring": she cries out. Nothing hurts her.
      * - "raging": her cry of rage at the start of phase 2 and 3. Nothing hurts her.
      * - "gliding": she glides to a new place on her line: an attack comes.
-     * - "aiming": she opens her jaws and aims: the line of her cut shows.
-     * - "cutting": her jaws snap: the cut hurts along its line.
-     * - "stuck": her jaws stick after her last cut: her weak spot.
-     * - "shredding": she shreds her leaf: a wall of leaves comes.
-     * - "walling": the walls of leaves fall (a second wall in phase 3).
+     * - "winding": she fans out her leaf blades: the mark of her throw shows at the place of Seven.
+     * - "throwing": her blades fly (a second volley in phase 3).
+     * - "recutting": she bends her head back to her sail and cuts new blades: her weak spot.
      * - "spinning": she spins on her line: the ring of pieces of leaf grows around her.
      * - "whirling": she cuts her way down to Seven in her ring.
      * - "dizzy": the pieces flew off, she is dizzy: her weak spot.
@@ -1054,30 +1052,39 @@ export type GiantCutter = EnemyBase &
       | "roaring"
       | "raging"
       | "gliding"
-      | "aiming"
-      | "cutting"
-      | "stuck"
-      | "shredding"
-      | "walling"
+      | "winding"
+      | "throwing"
+      | "recutting"
       | "spinning"
       | "whirling"
       | "dizzy"
       | "returning";
     /** The number of her attacks in this phase: her next attack follows it. */
     attacks: number;
-    /** The cuts or the walls of this attack that came so far. */
+    /** The volleys of this throw that flew so far. */
     fired: number;
-    /** The line of her cut: from her jaws (`cutX`, `cutY`) in the direction `aimX`, `aimY` (a unit vector). */
-    cutX: number;
-    cutY: number;
-    aimX: number;
-    aimY: number;
-    /** The middle of the gap of her last wall of leaves. */
-    gapX: number;
+    /** The mark of her throw: the place of Seven at the start of the volley, where her blades meet. */
+    markX: number;
+    markY: number;
     /** The turn of her ring of leaf pieces in radians, and its size now (0 to 1 of its reach). */
     spin: number;
     ring: number;
   };
+
+/** A leaf blade that the giant leafcutter threw. See `LEAF_BLADE` in `content/minibosses.ts`. */
+export type LeafBlade = EnemyBase & {
+  kind: "leafblade";
+  /** It flies from its throw until it leaves the field. */
+  state: "flying";
+  /** Its speed in field units per second. */
+  speedX: number;
+  speedY: number;
+  /** Its turn in radians per second, and the turn that is still to come: then it flies straight. */
+  turn: number;
+  turnLeft: number;
+  /** Its spin in radians: the view turns it. */
+  spin: number;
+};
 
 /** The bullet ant: a prototype of a mini boss. See `BULLET_ANT` in `content/minibosses.ts` and `sim/bulletant.ts`. */
 export type BulletAnt = EnemyBase &
@@ -1093,9 +1100,10 @@ export type BulletAnt = EnemyBase &
      * - "raging": her cry of rage at the start of phase 2 and 3. Nothing hurts her.
      * - "stalking": she flies to a place over Seven and waits for her next attack.
      * - "aiming": she crouches and aims her sprint: its line shows.
-     * - "sprinting": she shoots along the line, her sting first.
-     * - "turning": she brakes and turns between two sprints.
-     * - "panting": she pants after her last sprint: her weak spot.
+     * - "sprinting": she shoots along the lane, her sting first, out of the field.
+     * - "turning": out of sight, she turns and comes back in at the same edge for her next sprint.
+     * - "returning": after her last sprint, she comes in over the top edge to her place to pant.
+     * - "panting": she pants after her run of sprints and its salvo, near the top: her weak spot.
      * - "rearing": she turns her back on Seven and aims her sting: a salvo comes.
      * - "spraying": her shots of venom fly.
      */
@@ -1110,6 +1118,7 @@ export type BulletAnt = EnemyBase &
       | "aiming"
       | "sprinting"
       | "turning"
+      | "returning"
       | "panting"
       | "rearing"
       | "spraying";
@@ -1121,6 +1130,8 @@ export type BulletAnt = EnemyBase &
     /** The direction of her head (a unit vector): to Seven, or along her sprint. */
     aimX: number;
     aimY: number;
+    /** True while her salvo ends a run of sprints: after it, she pants. */
+    ending: boolean;
   };
 
 /**
@@ -1510,6 +1521,7 @@ export type Enemy =
   | SeedCracker
   | BigSeed
   | GiantCutter
+  | LeafBlade
   | BulletAnt;
 
 /**

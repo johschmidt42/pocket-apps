@@ -185,15 +185,15 @@ import {
 import { addBigSeeds, bigSeedDied, moveBigSeed, seedsLeave } from "./bigseeds.ts";
 import {
   addGiantCutter,
-  cutLine,
   cutterDamage,
   cutterKeep,
-  cutterParts,
   giantCutterDied,
   hurtGiantCutter,
   isCutterUntouchable,
   moveGiantCutter,
+  whirlPieces,
 } from "./giantcutter.ts";
+import { addLeafBlades, bladeLine, bladesLeave, moveLeafBlade } from "./leafblades.ts";
 import {
   addBulletAnt,
   bulletAntDamage,
@@ -201,7 +201,6 @@ import {
   bulletAntKeep,
   bulletAntParts,
   hurtBulletAnt,
-  isBulletAntHarmless,
   isBulletAntUntouchable,
   moveBulletAnt,
   sprintLine,
@@ -771,8 +770,8 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
   },
   // The boss of chapter 1 (see `antqueen.ts`). Nothing hurts her in her entrance. The open skin of her back part is
   // her weak spot.
-  // A prototype of a mini boss (see `giantcutter.ts`). Nothing hurts her in her entrance and her cries. Her stuck jaws
-  // after her cuts and her daze after her whirl are her weak spot. Her cut and the pieces of her whirl hurt Seven.
+  // A prototype of a mini boss (see `giantcutter.ts`). Nothing hurts her in her entrance and her cries. While she cuts
+  // new blades after a throw, and while she is dizzy after her whirl, she is open. The pieces of her whirl hurt Seven.
   giantcutter: {
     ...PLAIN,
     add: addGiantCutter,
@@ -781,9 +780,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     gasProof: isCutterUntouchable,
     silkProof: isCutterUntouchable,
     harmless: isCutterUntouchable,
-    moreBodies: cutterParts,
-    // Her cut goes along a straight line from her jaws: the bot gets out of it.
-    inLine: cutLine,
+    moreBodies: whirlPieces,
     onHurt: (_state, boss, before, events) => {
       hurtGiantCutter(boss, before, events);
     },
@@ -792,6 +789,22 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     botIgnores: isCutterUntouchable,
     // The bot keeps out of the ring of her whirl.
     botKeep: cutterKeep,
+    botWeapon: () => "own",
+  },
+  // A leaf blade of the giant leafcutter (see `leafblades.ts`): it flies on an arc. Its kind removes the blades that left
+  // the field. The bot gets out of its way and does not aim at it; two stones tear it.
+  leafblade: {
+    ...PLAIN,
+    add: addLeafBlades,
+    move: (_state, blade) => {
+      moveLeafBlade(blade);
+    },
+    startAttacks: (state) => {
+      bladesLeave(state);
+    },
+    inLine: bladeLine,
+    lootless: true,
+    botIgnores: () => true,
     botWeapon: () => "own",
   },
   // A prototype of a mini boss (see `bulletant.ts`). Nothing hurts her in her entrance and her cries. She pants after
@@ -803,8 +816,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     damage: (boss, _by, damage) => bulletAntDamage(boss, damage),
     gasProof: isBulletAntUntouchable,
     silkProof: isBulletAntUntouchable,
-    // While she pants, her sting hangs limp: Seven can fly under her to hit her weak spot.
-    harmless: isBulletAntHarmless,
+    harmless: isBulletAntUntouchable,
     stingSpots: BULLET_ANT.stingSpots,
     // Her head and her sting reach out of the circle of her body.
     moreBodies: bulletAntParts,
@@ -816,7 +828,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     onDeath: bulletAntDied,
     lootless: true,
     botIgnores: isBulletAntUntouchable,
-    // The bot keeps away from her body: she flies fast, and her sting costs two spots.
+    // The bot keeps away from her body: she flies fast, and her sting costs two spots. Also while she pants.
     botKeep: bulletAntKeep,
     botWeapon: () => "own",
   },

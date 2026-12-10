@@ -10,6 +10,7 @@ import {
   GIANT_CUTTER,
   type BulletAntGroup,
   type GiantCutterGroup,
+  type LeafBladeGroup,
 } from "./minibosses.ts";
 import type {
   ArmyGroup,
@@ -101,6 +102,7 @@ export type Wave = {
   bigSeeds?: BigSeedGroup;
   /** The prototypes of two mini bosses: the giant leafcutter and the bullet ant (see `content/minibosses.ts`). */
   giantCutter?: GiantCutterGroup;
+  leafBlades?: LeafBladeGroup;
   bulletAnt?: BulletAntGroup;
   /** The aphids: only in a lesson of the tutorial (see `content/campaign.ts`). */
   aphids?: AphidGroup;
@@ -159,6 +161,7 @@ export const GROUP_OF = {
   seedcracker: "seedCracker",
   bigseed: "bigSeeds",
   giantcutter: "giantCutter",
+  leafblade: "leafBlades",
   bulletant: "bulletAnt",
 } as const satisfies Record<EnemyKindName, keyof Wave>;
 
@@ -454,7 +457,8 @@ export const BOSS_WAVES: Record<BossChoice, Wave> = {
   // The big seeds come only when it tosses them.
   seedcracker: { seedCracker: { top: 210 }, bigSeeds: { count: 0 } },
   // The prototypes of two mini bosses (the user decides later where they go in the campaign).
-  giantcutter: { giantCutter: { top: 230 } },
+  // Her leaf blades come only when she throws them.
+  giantcutter: { giantCutter: { top: 230 }, leafBlades: { count: 0 } },
   bulletant: { bulletAnt: { top: 200 } },
   // Her soldiers come only when she commands them.
   antqueen: { antQueen: { top: 180 }, soldiers: { count: 0 }, bearers: { count: 4 } },

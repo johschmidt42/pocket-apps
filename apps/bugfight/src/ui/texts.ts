@@ -669,6 +669,7 @@ const ENGLISH = {
     seedcracker: "Seed Cracker",
     bigseed: "Big Seed",
     giantcutter: "Giant Leafcutter",
+    leafblade: "Leaf Blade",
     bulletant: "Bullet Ant",
     soldier: "Soldier Ant",
     bearer: "Carrier Ant",
@@ -754,7 +755,9 @@ const ENGLISH = {
     bigseed:
       "A big seed of the seed cracker. It bounces off the sides of the field. Three stones crack it, and it drops pollen.",
     giantcutter:
-      "A soldier of the leafcutter ants, with jaws as sharp as scissors. She glides along the top. A line through you lights up, then she cuts along it. She drops walls of leaves with one gap, and from her second phase on she spins and cuts her way down to you. Hit her when her jaws stick after a cut, or when she is dizzy after her whirl.",
+      "A soldier of the leafcutter ants, with jaws as sharp as scissors and leaves all over her. She glides along the top. A mark shows where you are, then she throws sharp leaf blades in arcs: they meet at the mark. From her second phase on she spins and cuts her way down to you. Hit her while she cuts new blades from the leaf on her back, or when she is dizzy after her whirl.",
+    leafblade:
+      "A sharp leaf blade of the giant leafcutter. It flies in an arc and whirls. Two stones tear it.",
     bulletant:
       "The ant with the most painful sting in the world: big, black and fast. She hunts you. A line shows her sprint, then she shoots along it. Her sting costs two spots. She also shoots venom from her sting. The less life she has, the faster she gets. Hit her while she pants after her sprints.",
     antqueen:
@@ -1628,6 +1631,7 @@ const GERMAN: Texts = {
     seedcracker: "Körnerknacker",
     bigseed: "Großer Samen",
     giantcutter: "Riesen-Blattschneiderin",
+    leafblade: "Blattklinge",
     bulletant: "Patronenameise",
     soldier: "Soldatin",
     bearer: "Trägerameise",
@@ -1714,7 +1718,9 @@ const GERMAN: Texts = {
     bigseed:
       "Ein großer Samen des Körnerknackers. Er prallt an den Seiten des Feldes ab. Drei Kerne knacken ihn, und er lässt Pollen fallen.",
     giantcutter:
-      "Eine Soldatin der Blattschneiderameisen mit Kiefern so scharf wie eine Schere. Sie gleitet oben hin und her. Eine Linie durch dich leuchtet auf, dann schneidet sie entlang der Linie. Sie wirft Wände aus Blättern mit einer Lücke. Ab ihrer zweiten Phase dreht sie sich und schneidet sich zu dir hinunter. Triff sie, wenn ihre Kiefer nach einem Schnitt klemmen oder wenn ihr nach dem Wirbel schwindlig ist.",
+      "Eine Soldatin der Blattschneiderameisen mit Kiefern so scharf wie eine Schere und Blättern überall. Sie gleitet oben hin und her. Eine Marke zeigt, wo du bist. Dann wirft sie scharfe Blattklingen im Bogen: Sie treffen sich an der Marke. Ab ihrer zweiten Phase dreht sie sich und schneidet sich zu dir hinunter. Triff sie, während sie neue Klingen aus dem Blatt auf ihrem Rücken schneidet oder wenn ihr nach dem Wirbel schwindlig ist.",
+    leafblade:
+      "Eine scharfe Blattklinge der Riesen-Blattschneiderin. Sie fliegt im Bogen und wirbelt. Zwei Kerne zerreißen sie.",
     bulletant:
       "Die Ameise mit dem schmerzhaftesten Stich der Welt: groß, schwarz und schnell. Sie jagt dich. Eine Linie zeigt ihren Sprint, dann schießt sie entlang der Linie. Ihr Stich kostet zwei Tupfen. Sie schießt auch Gift aus ihrem Stachel. Je weniger Leben sie hat, desto schneller wird sie. Triff sie, während sie nach ihren Sprints keucht.",
     antqueen:

@@ -85,9 +85,8 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "leap-land": "leapLand",
   "seed-bounce": "seedBounce",
   // The prototypes of the giant leafcutter and the bullet ant (2026-12-10) reuse sounds of the game: the snap of the
-  // jaws of a trap-jaw ant, torn leaves, a whoosh for a spin, the hunt of a hornet, a skid, and the spit of an ant.
-  "scissor-cut": "jawSnap",
-  "leaf-wall": "leafTorn",
+  // jaws of a trap-jaw ant, a whoosh for a spin, a cut leaf, the hunt of a hornet, a skid, and the spit of an ant.
+  "blade-throw": "jawSnap",
   "whirl-spin": "trickTwist",
   "whirl-burst": "leafCut",
   "bullet-sprint": "hornetHunt",

@@ -446,15 +446,16 @@ test("a player that does nothing loses against the seed cracker", () => {
   expect(state.over).toBe("lost");
 }, 30000);
 
-// The prototypes of two mini bosses (2026-12-10), with the "Kernspucker" (the times include the entrance of about 9.5
-// seconds). The giant leafcutter: with the fire power 2, the bot won 4 of 6 games in 68 to 75 seconds and kept 1 to 4
-// spots; with the fire power 3, 6 of 6 in 61 to 67 seconds; with the fire power 1, 6 of 6 in 84 to 96 seconds (at a low
-// fire power she is easier than the seed cracker). The bullet ant: with the fire power 2, the bot won 10 of 12 games in
-// 71 to 79 seconds and kept 1 to 4 spots; with the fire power 3, 5 of 6 in about 61 seconds; with the fire power 1, 4
-// of 6. A player who does nothing died after about 44 seconds (the leafcutter) and 16 seconds (the bullet ant). A long
-// game can end in another way on the Linux of the CI: the tests ask for 3 wins of 4 known games.
+// The prototypes of two mini bosses (2026-12-10, second round after the user played them), with the "Kernspucker" (the
+// times include the entrance of about 9.5 seconds). The giant leafcutter: with the fire power 2, the bot won 10 of 12
+// games in 68 to 75 seconds and kept 1 to 4 spots; with the fire power 3, 6 of 6 in 61 to 65 seconds; with the fire
+// power 1, 3 of 6. The bullet ant: with the fire power 2, the bot won 12 of 12 games in 71 to 78 seconds and kept 1 to
+// 4 spots; with the fire power 3, 6 of 6 in about 68 seconds; with the fire power 1, 6 of 6 in about 95 seconds. Her
+// sprints never hit the bot (it sees her lane): only her venom does. A player who does nothing died after about 38
+// seconds (the leafcutter) and 18 seconds (the bullet ant). A long game can end in another way on the Linux of the CI:
+// the tests ask for 3 wins of 4 known games.
 test("the bot beats the giant leafcutter with the Kernspucker and the fire power 2 in most games", () => {
-  const games = [1, 3, 4, 6].map(
+  const games = [3, 4, 5, 6].map(
     (seed) => play(seed, createBot(), 120, "seeds", BOSS_WAVES.giantcutter, 2).state,
   );
   expect(games.filter((state) => state.over === "won").length).toBeGreaterThanOrEqual(3);

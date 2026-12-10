@@ -13,6 +13,7 @@ import { honeypot } from "./honeypot.ts";
 import { seedCracker } from "./seedcracker.ts";
 import { bigSeed } from "./bigseed.ts";
 import { giantCutter } from "./giantcutter.ts";
+import { leafBlade } from "./leafblade.ts";
 import { bulletAnt } from "./bulletant.ts";
 import { princess } from "./princess.ts";
 import { anopheles } from "./anopheles.ts";
@@ -98,6 +99,7 @@ export const FIGURES: Figure[] = [
   seedCracker,
   bigSeed,
   giantCutter,
+  leafBlade,
   bulletAnt,
   antQueen,
   bearer,

@@ -47,6 +47,7 @@ import { createFallsView } from "./falls-view.ts";
 import { createShellsView } from "./shells-view.ts";
 import { createLeapMarkView } from "./leap-mark-view.ts";
 import { createBossMarksView } from "./boss-marks-view.ts";
+import { createLeafPileView } from "./leaf-pile-view.ts";
 import { createSeedPileView } from "./seed-pile-view.ts";
 import { createLanternsView } from "./lanterns-view.ts";
 import { createLessonView } from "./lesson-view.ts";
@@ -184,6 +185,7 @@ const SCENE_ORDER = [
   "lesson",
   "shop",
   "seedPile",
+  "leafPile",
   "leapMark",
   "bossMarks",
   "enemies",
@@ -238,6 +240,7 @@ const UPDATE_ORDER = allLayers([
   "lesson",
   "shop",
   "seedPile",
+  "leafPile",
   "leapMark",
   "bossMarks",
   "enemies",
@@ -302,6 +305,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const shells = createShellsView();
   const leapMark = createLeapMarkView();
   const bossMarks = createBossMarksView();
+  const leafPile = createLeafPileView();
   const seedPile = createSeedPileView();
   const drops = createDropsView();
   const seeds = createSeedsView();
@@ -494,6 +498,18 @@ function createView(container: HTMLElement, scene: SceneName): View {
       reset: null,
       dispose: seedPile.dispose,
     },
+    // The pile of cut leaves of the giant leafcutter: as the pile of the seed cracker.
+    leafPile: {
+      object: leafPile.object,
+      update: (state) => {
+        const show = state.enemies.some(
+          (enemy) => enemy.kind === "giantcutter" && enemy.state !== "waiting",
+        );
+        leafPile.update(show, show ? arrivalOf(state) : 0);
+      },
+      reset: null,
+      dispose: leafPile.dispose,
+    },
     // The mark of the leap of the seed cracker, on the floor under the enemies.
     leapMark: {
       object: leapMark.object,
@@ -503,8 +519,8 @@ function createView(container: HTMLElement, scene: SceneName): View {
       reset: null,
       dispose: leapMark.dispose,
     },
-    // The marks of the attacks of the prototypes of mini bosses: the cut and the whirl of the giant leafcutter, the
-    // lane of the sprint of the bullet ant.
+    // The marks of the attacks of the prototypes of mini bosses: the mark of the throw and the whirl of the giant
+    // leafcutter, the lane of the sprint of the bullet ant.
     bossMarks: {
       object: bossMarks.object,
       update: (state) => {

@@ -7,21 +7,21 @@ import {
   PlaneGeometry,
   SphereGeometry,
 } from "three";
-import { BULLET_ANT, GIANT_CUTTER } from "../content/minibosses.ts";
+import { GIANT_CUTTER } from "../content/minibosses.ts";
 import { sprintMark } from "../sim/bulletant.ts";
-import { cutMark, whirlPieces } from "../sim/giantcutter.ts";
+import { throwMark, whirlPieces } from "../sim/giantcutter.ts";
+import { TICK_SECONDS } from "../sim/field.ts";
 import type { GameState } from "../sim/state.ts";
 import { createGlowTexture } from "./glow-texture.ts";
 import { GLOW, LAYER } from "./stage.ts";
 
 /**
  * The marks of the attacks of the two prototypes of mini bosses:
- * - the line of the cut of the giant leafcutter: a pink band on the floor that gets brighter while she aims, then a
- *   bright slash along it while the cut hurts;
+ * - the mark of the throw of the giant leafcutter: a shadow on the floor at the place of Seven, and a ring of small leaf
+ *   blades that closes on it while she fans out her blades (the place where her blades meet);
  * - the pieces of leaf that circle around her in her whirl;
- * - the lane of the sprint of the bullet ant: a pink band on the floor from her place to the end of her sprint, and a
- *   line in it that grows to the end while she aims.
- * The pink is the color of all enemy shots: the player knows that it hurts.
+ * - the lane of the sprint of the bullet ant: the shadow of her way darkens on the floor from edge to edge, and a row of
+ *   glowing chevrons in the color of her sting runs ahead of her along it. When the lane locks, all chevrons flash.
  */
 export type BossMarksView = {
   object: Group;
@@ -29,15 +29,26 @@ export type BossMarksView = {
   dispose: () => void;
 };
 
-/** The color of all enemy shots (see `drops-view.ts`). */
+/** The color of all enemy shots (see `drops-view.ts`): the glow of the leaves that hurt. */
 const HOT_PINK = "#ff2e88";
-/** The colors of a piece of leaf of her whirl (see the leaf of `drops-view.ts`). */
+/** The colors of a piece of leaf (see the leaf of `drops-view.ts`). */
 const LEAF = "#6aa83d";
 const LEAF_RIM = "#2c4a1c";
 const LEAF_VEIN = "#c4e89a";
+/** The glow of the chevrons of the bullet ant: the hot red of her sting, and their dark outline. */
+const EMBER = "#ff5a1f";
+const EMBER_HOT = "#ffd08a";
+const SOOT = "#1a0806";
 
 /** The most pieces of leaf in her whirl, in any phase. */
 const MOST_PIECES = Math.max(...Object.values(GIANT_CUTTER.phases).map((phase) => phase.pieces));
+/** The leaf blades in the ring of the mark of her throw. */
+const MARK_BLADES = 8;
+/** One chevron in each `CHEVRON_GAP` units of the lane, at most `MOST_CHEVRONS`. */
+const CHEVRON_GAP = 80;
+const MOST_CHEVRONS = 26;
+/** The width of the shadow of the lane. */
+const LANE_WIDTH = 110;
 
 /** Puts a plane of size 1 along a line: from a point, in a direction, this long and this wide. */
 function alongLine(
@@ -61,10 +72,10 @@ export function createBossMarksView(): BossMarksView {
   const ball = new SphereGeometry(1, 14, 10);
   const square = new PlaneGeometry(2, 2);
   const glowTexture = createGlowTexture();
-  const band = new MeshBasicMaterial({ color: HOT_PINK, transparent: true, depthWrite: false });
-  const core = new MeshBasicMaterial({ color: HOT_PINK, transparent: true, depthWrite: false });
-  const slash = new MeshBasicMaterial({
-    color: new Color("#ffe3f0").multiplyScalar(GLOW),
+  // A soft round shadow: the glow texture in black.
+  const shade = new MeshBasicMaterial({
+    map: glowTexture,
+    color: "#000000",
     transparent: true,
     depthWrite: false,
   });
@@ -75,28 +86,34 @@ export function createBossMarksView(): BossMarksView {
     blending: AdditiveBlending,
     depthWrite: false,
   });
-  const leafBody = new MeshBasicMaterial({ color: LEAF });
-  const leafRim = new MeshBasicMaterial({ color: LEAF_RIM });
-  const leafVein = new MeshBasicMaterial({ color: LEAF_VEIN });
+  const leafBody = new MeshBasicMaterial({ color: LEAF, transparent: true, depthWrite: false });
+  const leafRim = new MeshBasicMaterial({ color: LEAF_RIM, transparent: true, depthWrite: false });
+  const leafVein = new MeshBasicMaterial({
+    color: LEAF_VEIN,
+    transparent: true,
+    depthWrite: false,
+  });
+  const soot = new MeshBasicMaterial({ color: SOOT, transparent: true, depthWrite: false });
+  const ember = new MeshBasicMaterial({
+    color: new Color(EMBER).multiplyScalar(GLOW * 0.6),
+    transparent: true,
+    depthWrite: false,
+  });
+  const hot = new MeshBasicMaterial({
+    color: new Color(EMBER_HOT).multiplyScalar(GLOW),
+    transparent: true,
+    depthWrite: false,
+  });
 
-  // The cut: a band on the floor, a line in its middle, and the slash over the field.
-  const cutBand = new Mesh(plane, band);
-  const cutCore = new Mesh(plane, core);
-  const cutSlash = new Mesh(plane, slash);
-  cutBand.position.z = LAYER.mark;
-  cutCore.position.z = LAYER.mark + 1;
-  cutSlash.position.z = LAYER.shots;
-  // The lane of the sprint: a band on the floor, and the line that grows in it.
-  const laneBand = new Mesh(plane, band);
-  const laneCore = new Mesh(plane, core);
-  laneBand.position.z = LAYER.mark;
-  laneCore.position.z = LAYER.mark + 1;
-  // The pieces of the whirl.
-  const pieces = Array.from({ length: MOST_PIECES }, () => {
+  /** A piece of leaf: a pointed green oval with a dark rim and a pale midrib, on a pink glow (`halo`). */
+  const leafPiece = (halo: boolean): Group => {
     const piece = new Group();
-    const halo = new Mesh(square, glow);
-    halo.scale.setScalar(2.2);
-    halo.position.z = -2;
+    if (halo) {
+      const light = new Mesh(square, glow);
+      light.scale.setScalar(2.2);
+      light.position.z = -2;
+      piece.add(light);
+    }
     const outline = new Mesh(ball, leafRim);
     outline.scale.set(0.78, 1.38, 1);
     outline.position.z = -1;
@@ -105,30 +122,79 @@ export function createBossMarksView(): BossMarksView {
     const vein = new Mesh(ball, leafVein);
     vein.scale.set(0.08, 1.05, 0.1);
     vein.position.z = 1;
-    piece.add(halo, outline, body, vein);
+    piece.add(outline, body, vein);
+    return piece;
+  };
+
+  // The mark of the throw: a shadow on the floor and a ring of blades that closes on it.
+  const markShadow = new Mesh(square, shade);
+  markShadow.position.z = LAYER.mark;
+  const markBlades = Array.from({ length: MARK_BLADES }, () => {
+    const blade = leafPiece(false);
+    blade.position.z = LAYER.mark + 2;
+    return blade;
+  });
+  // The pieces of the whirl.
+  const pieces = Array.from({ length: MOST_PIECES }, () => {
+    const piece = leafPiece(true);
     piece.position.z = LAYER.shots;
     return piece;
   });
-  object.add(cutBand, cutCore, cutSlash, laneBand, laneCore, ...pieces);
+  // The lane of the sprint: its shadow, and the chevrons (each two strokes on a dark outline).
+  const laneShade = new MeshBasicMaterial({
+    color: "#000000",
+    transparent: true,
+    depthWrite: false,
+  });
+  const laneShadow = new Mesh(plane, laneShade);
+  laneShadow.position.z = LAYER.mark;
+  /** The glowing strokes of all chevrons: they burn hot when the lane locks. */
+  const strokes: Mesh[] = [];
+  const chevrons = Array.from({ length: MOST_CHEVRONS }, () => {
+    const chevron = new Group();
+    for (const side of [1, -1]) {
+      const outline = new Mesh(plane, soot);
+      outline.scale.set(46, 15, 1);
+      outline.position.set(-14, side * 14, 0);
+      // The two strokes meet at the front: the chevron points along the lane.
+      outline.rotation.z = -side * 0.75;
+      const stroke = new Mesh(plane, ember);
+      stroke.scale.set(40, 8, 1);
+      stroke.position.set(-14, side * 14, 1);
+      stroke.rotation.z = -side * 0.75;
+      strokes.push(stroke);
+      chevron.add(outline, stroke);
+    }
+    chevron.position.z = LAYER.mark + 3;
+    return chevron;
+  });
+  object.add(markShadow, ...markBlades, ...pieces, laneShadow, ...chevrons);
   for (const child of object.children) child.visible = false;
 
-  /** The cut of the giant leafcutter. */
-  const showCut = (state: GameState) => {
+  /** The mark of the throw of the giant leafcutter. */
+  const showThrow = (state: GameState) => {
     const boss = state.enemies.find((enemy) => enemy.kind === "giantcutter");
-    const mark = boss === undefined ? null : cutMark(boss);
-    cutBand.visible = mark !== null && !mark.cutting;
-    cutCore.visible = cutBand.visible;
-    cutSlash.visible = mark?.cutting === true;
+    const mark = boss === undefined ? null : throwMark(boss);
+    markShadow.visible = mark !== null;
+    for (const blade of markBlades) blade.visible = mark !== null;
     if (mark === null) return;
-    const width = GIANT_CUTTER.cut.width * 2;
-    alongLine(cutBand, mark, mark.aimX, mark.aimY, mark.length, width);
-    alongLine(cutCore, mark, mark.aimX, mark.aimY, mark.length, 3 + 5 * mark.part);
-    alongLine(cutSlash, mark, mark.aimX, mark.aimY, mark.length, width * 0.7);
-    // The warning pulses faster near its end.
-    const pulse = 0.5 + 0.5 * Math.sin(state.tick * (0.15 + 0.35 * mark.part));
-    band.opacity = 0.1 + 0.2 * mark.part;
-    core.opacity = 0.35 + 0.5 * mark.part * (0.6 + 0.4 * pulse);
-    slash.opacity = 1;
+    const { markRadius } = GIANT_CUTTER.throw;
+    markShadow.position.x = mark.x;
+    markShadow.position.y = mark.y;
+    markShadow.scale.setScalar(markRadius * (0.6 + 0.8 * mark.part));
+    shade.opacity = 0.35 + 0.45 * mark.part;
+    const reach = markRadius * (2.2 - 1.2 * mark.part);
+    markBlades.forEach((blade, index) => {
+      const angle = (index / MARK_BLADES) * 2 * Math.PI + mark.part * 0.8;
+      blade.position.x = mark.x + Math.cos(angle) * reach;
+      blade.position.y = mark.y + Math.sin(angle) * reach;
+      // Each blade points to the middle: the blades meet there.
+      blade.rotation.z = angle + Math.PI / 2;
+      blade.scale.set(9, 16, 1);
+    });
+    leafBody.opacity = 0.5 + 0.5 * mark.part;
+    leafRim.opacity = leafBody.opacity;
+    leafVein.opacity = leafBody.opacity;
   };
 
   /** The pieces of the whirl of the giant leafcutter. */
@@ -145,6 +211,11 @@ export function createBossMarksView(): BossMarksView {
       // Each piece lies across its circle: it cuts as it flies around her.
       piece.rotation.z = Math.atan2(circle.y - boss.y, circle.x - boss.x);
     });
+    if (circles.length > 0) {
+      leafBody.opacity = 1;
+      leafRim.opacity = 1;
+      leafVein.opacity = 1;
+    }
   };
 
   /** The lane of the sprint of the bullet ant. */
@@ -155,23 +226,40 @@ export function createBossMarksView(): BossMarksView {
     const dy = mark === null ? 0 : mark.to.y - mark.from.y;
     const length = Math.hypot(dx, dy);
     // A lane of no length (she is at its end already) shows nothing.
-    laneBand.visible = mark !== null && !mark.sprinting && length >= 1;
-    laneCore.visible = laneBand.visible;
-    if (mark === null || !laneBand.visible) return;
+    const shown = mark !== null && !mark.sprinting && length >= 1;
+    laneShadow.visible = shown;
+    chevrons.forEach((chevron) => {
+      chevron.visible = false;
+    });
+    if (mark === null || !shown) return;
     const aimX = dx / length;
     const aimY = dy / length;
-    alongLine(laneBand, mark.from, aimX, aimY, length, BULLET_ANT.radius * 1.6);
-    alongLine(laneCore, mark.from, aimX, aimY, length * mark.part, 6);
-    band.opacity = Math.max(band.opacity, 0.12 + 0.18 * mark.part);
-    core.opacity = Math.max(core.opacity, 0.5 + 0.4 * mark.part);
+    alongLine(laneShadow, mark.from, aimX, aimY, length, LANE_WIDTH);
+    laneShade.opacity = 0.18 + 0.32 * mark.part;
+    // The chevrons run ahead of her: they reach farther along the lane as her aim goes on. A wave of light runs along
+    // them. When the lane locks, they all burn hot.
+    const count = Math.min(Math.floor(length / CHEVRON_GAP), MOST_CHEVRONS);
+    const reach = Math.min(mark.part * 1.6, 1) * count;
+    const time = state.tick * TICK_SECONDS;
+    for (const stroke of strokes) stroke.material = mark.locked ? hot : ember;
+    chevrons.forEach((chevron, index) => {
+      if (index >= count || index > reach) return;
+      chevron.visible = true;
+      const along = (index + 1) * CHEVRON_GAP;
+      chevron.position.x = mark.from.x + aimX * along;
+      chevron.position.y = mark.from.y + aimY * along;
+      chevron.rotation.z = Math.atan2(aimY, aimX);
+      const wave = 0.5 + 0.5 * Math.sin(time * 14 - index * 0.7);
+      chevron.scale.setScalar(mark.locked ? 1.15 : 0.8 + 0.2 * wave);
+    });
+    ember.opacity = 0.55 + 0.45 * mark.part;
+    soot.opacity = 0.5 + 0.3 * mark.part;
   };
 
   return {
     object,
     update(state) {
-      band.opacity = 0;
-      core.opacity = 0;
-      showCut(state);
+      showThrow(state);
       showWhirl(state);
       showLane(state);
     },
@@ -180,8 +268,19 @@ export function createBossMarksView(): BossMarksView {
       ball.dispose();
       square.dispose();
       glowTexture.dispose();
-      for (const material of [band, core, slash, glow, leafBody, leafRim, leafVein])
+      for (const material of [
+        shade,
+        laneShade,
+        glow,
+        leafBody,
+        leafRim,
+        leafVein,
+        soot,
+        ember,
+        hot,
+      ]) {
         material.dispose();
+      }
     },
   };
 }

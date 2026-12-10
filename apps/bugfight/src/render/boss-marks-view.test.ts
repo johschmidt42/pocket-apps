@@ -19,7 +19,7 @@ describe("the marks of the attacks of the mini boss prototypes", () => {
     } as never);
   });
 
-  it("show the line of a cut while the giant leafcutter aims, then its slash, then the pieces of her whirl", () => {
+  it("shows the mark of a throw of the giant leafcutter while she winds up, then the pieces of her whirl", () => {
     const view = createBossMarksView();
     const state: GameState = createState(1, BOSS_WAVES.giantcutter);
     state.player.immortal = true;
@@ -27,14 +27,13 @@ describe("the marks of the attacks of the mini boss prototypes", () => {
     view.update(state);
     expect(shown(view)).toHaveLength(0);
 
-    runUntil(state, () => boss.state === "aiming");
+    runUntil(state, () => boss.state === "winding");
     view.update(state);
-    // The band and the line on the floor.
-    expect(shown(view)).toHaveLength(2);
-    runUntil(state, () => boss.state === "cutting");
+    // The shadow and the ring of blades.
+    expect(shown(view)).toHaveLength(9);
+    runUntil(state, () => boss.state === "recutting", 10);
     view.update(state);
-    // The slash.
-    expect(shown(view)).toHaveLength(1);
+    expect(shown(view)).toHaveLength(0);
 
     boss.state = "whirling";
     boss.ring = 1;
@@ -43,21 +42,29 @@ describe("the marks of the attacks of the mini boss prototypes", () => {
     view.dispose();
   });
 
-  it("shows the lane of the sprint of the bullet ant while she aims, and hides it in her sprint", () => {
+  it("shows the lane of the sprint of the bullet ant while she aims: its shadow and its chevrons", () => {
     const view = createBossMarksView();
     const state: GameState = createState(1, BOSS_WAVES.bulletant);
     state.player.immortal = true;
     const boss = state.enemies.find((enemy): enemy is BulletAnt => enemy.kind === "bulletant")!;
     runUntil(state, () => boss.state === "aiming", 30);
     view.update(state);
-    expect(shown(view)).toHaveLength(2);
+    // The shadow and the first chevron.
+    expect(shown(view).length).toBeGreaterThanOrEqual(2);
+    const early = shown(view).length;
     runUntil(state, () => boss.state === "sprinting");
     view.update(state);
     expect(shown(view)).toHaveLength(0);
-    // A lane of no length shows nothing.
+    // A lane that is locked shows all its chevrons.
     boss.state = "aiming";
-    boss.toX = boss.fromX;
-    boss.toY = boss.fromY;
+    boss.stateTicks = 1000;
+    view.update(state);
+    expect(shown(view).length).toBeGreaterThan(early);
+    // A lane of no length (from the edge of the field, out of it) shows nothing.
+    boss.fromX = 800;
+    boss.fromY = 0;
+    boss.aimX = 1;
+    boss.aimY = 0;
     view.update(state);
     expect(shown(view)).toHaveLength(0);
     view.dispose();
