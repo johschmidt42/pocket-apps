@@ -1,4 +1,5 @@
 import {
+  addUsage,
   AiDataNotice,
   aiMessage,
   AiSetupNotice,
@@ -44,7 +45,17 @@ import {
 } from "./draft.ts";
 import { LineRow } from "./line-row.tsx";
 import { formatEuro } from "./money.ts";
-import { aiAnswerSchema, buildInstructions, draftFromAnswer, FILE_TEXT } from "./receipt-ai.ts";
+import { EuroInput } from "./euro-input.tsx";
+import {
+  aiAnswerSchema,
+  buildInstructions,
+  buildTitleInstructions,
+  canSuggestTitle,
+  draftFromAnswer,
+  FILE_TEXT,
+  titleAnswerSchema,
+  titleRequest,
+} from "./receipt-ai.ts";
 import { saveReceipt } from "./receipts.ts";
 import { useDataFile, type Receipt } from "./schema.ts";
 
@@ -60,7 +71,8 @@ export type ReceiptFormPageProps = {
   onCancel: () => void;
 };
 
-type Phase = { kind: "idle" } | { kind: "reading" } | { kind: "saving" };
+/** What runs: the AI reads the file, the AI gives a title, or the file goes to the folder. */
+type Phase = { kind: "idle" } | { kind: "reading" } | { kind: "naming" } | { kind: "saving" };
 
 /** The size of a file for the screen: "240 KB" or "3,4 MB". */
 function fileSize(bytes: number): string {
@@ -156,12 +168,36 @@ export function ReceiptFormPage({
       setError(aiMessage(result));
       return;
     }
-    setUsage(result.usage);
+    setUsage((current) => addUsage(current, result.usage));
     if (result.data.status === "no_receipt") {
       setError(result.data.message ?? "Die KI hat in der Datei keinen Beleg gefunden.");
       return;
     }
     onDraft(draftFromAnswer(base, result.data, group));
+  }
+
+  /** The AI gives a title for the checked lines. Only their texts and the vendor go to it. */
+  async function suggestTitle(askAi: AskAi) {
+    if (!group) return;
+    setError(null);
+    const controller = new AbortController();
+    request.current = controller;
+    setPhase({ kind: "naming" });
+    const result = await askAi({
+      instructions: buildTitleInstructions(group),
+      messages: [{ role: "user", text: titleRequest(draft) }],
+      schema: titleAnswerSchema,
+      signal: controller.signal,
+    });
+    setPhase({ kind: "idle" });
+    if (result.kind === "canceled") return;
+    if (result.kind !== "ok") {
+      setError(aiMessage(result));
+      return;
+    }
+    setUsage((current) => addUsage(current, result.usage));
+    const title = result.data.title.trim();
+    if (title !== "") onDraft({ ...draft, title });
   }
 
   async function save() {
@@ -244,7 +280,6 @@ export function ReceiptFormPage({
                   disabled={busy}
                   onClick={() => {
                     setFile(null);
-                    setUsage(null);
                     onDraft({ ...draft, fileName: receipt?.file?.originalName ?? null });
                   }}
                 >
@@ -297,7 +332,6 @@ export function ReceiptFormPage({
             </div>
 
             {file && aiPart(file)}
-            {usage && <AiUsageSummary usage={usage} label="KI-Anfrage" />}
           </CardContent>
         </Card>
 
@@ -337,17 +371,64 @@ export function ReceiptFormPage({
                 }}
               />
             </Field>
-            <Field label="Titel" id="receipt-title">
-              <Input
-                id="receipt-title"
-                value={draft.title}
-                placeholder="z. B. Fachbuch TypeScript"
-                disabled={busy}
-                onChange={(event) => {
-                  onDraft({ ...draft, title: event.target.value });
-                }}
-              />
-            </Field>
+            <div className="sm:col-span-2">
+              <Field label="Titel" id="receipt-title">
+                <div className="relative">
+                  <Input
+                    id="receipt-title"
+                    className={ai.status === "ready" ? "pr-11" : ""}
+                    value={draft.title}
+                    placeholder="z. B. Fachbuch TypeScript"
+                    disabled={busy}
+                    onChange={(event) => {
+                      onDraft({ ...draft, title: event.target.value });
+                    }}
+                  />
+                  {ai.status === "ready" && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      className="absolute top-1/2 right-1 -translate-y-1/2 rounded-full pointer-coarse:size-8"
+                      aria-label="Titel mit KI vorschlagen"
+                      title="Titel mit KI vorschlagen"
+                      disabled={busy || !canSuggestTitle(draft)}
+                      onClick={() => void suggestTitle(ai.ask)}
+                    >
+                      {phase.kind === "naming" ? (
+                        <LoaderCircle className="animate-spin" />
+                      ) : (
+                        <Sparkles />
+                      )}
+                    </Button>
+                  )}
+                </div>
+                {ai.status === "ready" &&
+                  (phase.kind === "naming" ? (
+                    <div className="flex items-center justify-between gap-2">
+                      <p role="status" className="text-xs text-muted-foreground">
+                        Die KI schlägt einen Titel vor …
+                      </p>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="xs"
+                        className="pointer-coarse:h-8"
+                        onClick={() => {
+                          request.current?.abort();
+                        }}
+                      >
+                        Abbrechen
+                      </Button>
+                    </div>
+                  ) : (
+                    <AiDataNotice
+                      provider={ai.provider}
+                      data="die angehakten Positionen, der Händler und der Name der Gruppe"
+                    />
+                  ))}
+              </Field>
+            </div>
             <Field label="Händler" id="receipt-vendor">
               <Input
                 id="receipt-vendor"
@@ -360,10 +441,8 @@ export function ReceiptFormPage({
               />
             </Field>
             <Field label="Summe der ganzen Rechnung (optional)" id="receipt-total">
-              <Input
+              <EuroInput
                 id="receipt-total"
-                inputMode="decimal"
-                className="tabular-nums"
                 value={draft.total}
                 placeholder="0,00"
                 disabled={busy}
@@ -443,6 +522,8 @@ export function ReceiptFormPage({
             }}
           />
         </Field>
+
+        {usage && <AiUsageSummary usage={usage} label="KI bisher" />}
 
         {error && (
           <Alert variant="destructive">

@@ -70,7 +70,7 @@ describe("a new receipt", () => {
 
     expect(screen.getByRole("heading", { level: 2, name: "USB-Kabel" })).toBeInTheDocument();
     expect(screen.getByText("Für den Laptop")).toBeInTheDocument();
-    expect(screen.getByText("Summe (Rechnung gesamt: 9,99 €)")).toBeInTheDocument();
+    expect(screen.getByText("von 9,99 € der ganzen Rechnung")).toBeInTheDocument();
     await waitForSaved(folder, (data) => {
       expect(data.receipts[3]).toMatchObject({
         title: "USB-Kabel",
@@ -99,7 +99,7 @@ describe("a new receipt", () => {
     expect(screen.getByRole("checkbox", { name: "Zahnbürste übernehmen" })).not.toBeChecked();
     expect(screen.getByLabelText("Titel")).toHaveValue("Fachbuch Go");
     expect(screen.getByLabelText("Datum der Zahlung")).toHaveValue(`${String(THIS_YEAR)}-03-15`);
-    expect(screen.getByText("KI-Anfrage:")).toBeInTheDocument();
+    expect(screen.getByText("KI bisher:")).toBeInTheDocument();
     const request = ask.mock.calls[0]?.[0] as Parameters<AskAi>[0];
     expect(request.messages[0]).toMatchObject({ role: "user", pdfs: [{ base64: "JVBERi0xLjQ=" }] });
     expect(request.instructions).toContain('"Werbungskosten"');
@@ -118,7 +118,7 @@ describe("a new receipt", () => {
       await screen.findByRole("heading", { level: 2, name: "Fachbuch Go" }),
     ).toBeInTheDocument();
     expect(await screen.findByTitle("Beleg: Fachbuch Go")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "PDF öffnen" })).toHaveAttribute("href", "blob:beleg");
+    expect(screen.getByRole("link", { name: "Öffnen" })).toHaveAttribute("href", "blob:beleg");
     await waitForSaved(folder, (data) => {
       const saved = data.receipts[3];
       expect(saved?.items.map((item) => item.text)).toEqual(["Fachbuch Go"]);
@@ -129,6 +129,57 @@ describe("a new receipt", () => {
       });
       expect(folder.blobs.has(`belege/${saved?.file?.name ?? ""}`)).toBe(true);
     });
+  });
+
+  it("asks the AI for a title of the checked lines, and adds up the cost", async () => {
+    const ask = fakeAi(ok(ANSWER), ok({ title: "Fachbuch und Zahnbürste" }));
+    const { user } = await openApp({ ask: ask as unknown as AskAi });
+    await user.click(screen.getByRole("button", { name: "Beleg hinzufügen" }));
+    expect(screen.getByRole("button", { name: "Titel mit KI vorschlagen" })).toBeDisabled();
+    await user.upload(screen.getByLabelText("Beleg-Datei"), pdf());
+    await user.click(await screen.findByRole("checkbox", { name: "Zahnbürste übernehmen" }));
+
+    await user.click(screen.getByRole("button", { name: "Titel mit KI vorschlagen" }));
+    expect(await screen.findByDisplayValue("Fachbuch und Zahnbürste")).toBeInTheDocument();
+    const request = ask.mock.calls[1]?.[0] as Parameters<AskAi>[0];
+    expect(request.messages).toEqual([
+      { role: "user", text: "Händler: Thalia\nPositionen:\n- Fachbuch Go\n- Zahnbürste" },
+    ]);
+    expect(request.instructions).toContain('in the group "Werbungskosten"');
+    // Two requests of 3,100 tokens each.
+    expect(screen.getByText("6.200 Token")).toBeInTheDocument();
+  });
+
+  it("keeps the title when the AI gives none, fails or is canceled", async () => {
+    const ask = vi
+      .fn()
+      .mockResolvedValueOnce(ok({ title: " " }))
+      .mockResolvedValueOnce({ kind: "offline" })
+      .mockImplementationOnce(
+        ({ signal }: { signal?: AbortSignal }) =>
+          new Promise<AiResult<unknown>>((resolve) => {
+            signal?.addEventListener("abort", () => {
+              resolve({ kind: "canceled" });
+            });
+          }),
+      );
+    const { user } = await openApp({ ask: ask as unknown as AskAi });
+    await user.click(screen.getByRole("button", { name: "Beleg hinzufügen" }));
+    await user.type(screen.getByLabelText("Titel"), "Kabel");
+    await user.click(screen.getByRole("button", { name: "Position hinzufügen" }));
+    await user.type(screen.getByLabelText("Text von Position 1"), "USB-Kabel");
+    const suggest = screen.getByRole("button", { name: "Titel mit KI vorschlagen" });
+
+    await user.click(suggest);
+    expect(await screen.findByText(/KI bisher/)).toBeInTheDocument();
+    expect(screen.getByLabelText("Titel")).toHaveValue("Kabel");
+    await user.click(suggest);
+    expect(await screen.findByText(/Keine Verbindung zur KI/)).toBeInTheDocument();
+    await user.click(suggest);
+    expect(await screen.findByText("Die KI schlägt einen Titel vor …")).toBeInTheDocument();
+    await user.click(screen.getAllByRole("button", { name: "Abbrechen" })[0]!);
+    expect(await screen.findByRole("button", { name: "Titel mit KI vorschlagen" })).toBeEnabled();
+    expect(screen.getByLabelText("Titel")).toHaveValue("Kabel");
   });
 
   it("moves the lines to another group, and can drop the picked file", async () => {
@@ -144,7 +195,8 @@ describe("a new receipt", () => {
     await user.click(screen.getByRole("button", { name: "Rechnung.pdf abwählen" }));
     expect(screen.queryByText("Rechnung.pdf")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Mit KI lesen" })).not.toBeInTheDocument();
-    expect(screen.queryByText("KI-Anfrage:")).not.toBeInTheDocument();
+    // The cost stays: the provider charges the request.
+    expect(screen.getByText("KI bisher:")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Abbrechen" }));
     expect(screen.getByRole("button", { name: "Gruppen" })).toBeInTheDocument();
@@ -297,7 +349,9 @@ describe("a saved receipt", () => {
     expect(
       screen.getByRole("heading", { level: 2, name: "Fachbuch TypeScript" }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Thalia · Werbungskosten/)).toBeInTheDocument();
+    const facts = screen.getByRole("list", { name: "Angaben" });
+    expect(facts).toHaveTextContent("Thalia");
+    expect(facts).toHaveTextContent("Werbungskosten");
     expect(await screen.findByTitle("Beleg: Fachbuch TypeScript")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Bearbeiten" }));
@@ -322,7 +376,7 @@ describe("a saved receipt", () => {
       await screen.findByRole("heading", { level: 2, name: "Fachbuch TS" }),
     ).toBeInTheDocument();
     expect(await screen.findByRole("img", { name: "Beleg: Fachbuch TS" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Datei öffnen" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Öffnen" })).toBeInTheDocument();
     await waitForSaved(folder, (data) => {
       expect(data.receipts[0]).toMatchObject({
         id: "r1",
@@ -373,13 +427,21 @@ describe("a saved receipt", () => {
     ).toBeInTheDocument();
   });
 
+  it("warns when the lines are more than the whole invoice", async () => {
+    const { user } = await openWith({ ...BOOK, invoiceTotalCents: 1000, file: null }, {});
+    await user.click(screen.getByRole("button", { name: /Fachbuch TypeScript/ }));
+    expect(
+      screen.getByText("Mehr als die ganze Rechnung von 10,00 €. Prüfe die Beträge."),
+    ).toBeInTheDocument();
+  });
+
   it("finds the type of a file without its type", async () => {
     fakeObjectUrls();
     const withoutType = (name: string) => ({ ...BOOK, file: { name, originalName: "", type: "" } });
     const shown = {
       img: () => screen.getByRole("img", { name: "Beleg: Fachbuch TypeScript" }),
       iframe: () => screen.getByTitle("Beleg: Fachbuch TypeScript"),
-      link: () => screen.getByRole("link", { name: "Datei öffnen" }),
+      link: () => screen.getByText("beleg-r1.bin"),
     };
     for (const [name, kind] of [
       ["beleg-r1.jpg", "img"],
@@ -389,7 +451,7 @@ describe("a saved receipt", () => {
     ] as const) {
       const { user, unmount } = await openWith(withoutType(name), { [name]: new Blob(["x"]) });
       await user.click(screen.getByRole("button", { name: /Fachbuch TypeScript/ }));
-      await screen.findByRole("link", { name: /öffnen/ });
+      await screen.findByRole("link", { name: "Öffnen" });
       expect(shown[kind]()).toBeInTheDocument();
       unmount();
       window.history.replaceState(null, "", window.location.pathname);
@@ -414,7 +476,7 @@ describe("a saved receipt", () => {
     expect(screen.getAllByRole("checkbox")).toHaveLength(2);
     await user.selectOptions(screen.getByLabelText("Gruppe"), "Auto");
     await user.click(screen.getByRole("button", { name: "Speichern" }));
-    expect(await screen.findByText(/Amazon · Auto/)).toBeInTheDocument();
+    expect(await screen.findByRole("list", { name: "Angaben" })).toHaveTextContent("Auto");
     await waitForSaved(folder, (data) => {
       expect(data.receipts[1]?.groupId).toBe(CAR.id);
     });

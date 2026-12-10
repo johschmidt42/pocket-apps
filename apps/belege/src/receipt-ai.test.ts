@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { emptyDraft } from "./draft.ts";
-import { buildInstructions, draftFromAnswer, type AiAnswer } from "./receipt-ai.ts";
+import {
+  buildInstructions,
+  buildTitleInstructions,
+  canSuggestTitle,
+  draftFromAnswer,
+  titleRequest,
+  type AiAnswer,
+} from "./receipt-ai.ts";
 import { CAR, WORK } from "./test-data.ts";
 
 const ANSWER: AiAnswer = {
@@ -75,5 +82,22 @@ describe("receipt AI", () => {
       draftFromAnswer(draft, { ...empty, date: null }, { ...CAR, categories: [] }).lines[0]
         ?.categoryId,
     ).toBe("");
+  });
+
+  it("asks for a title in one format, with only the checked lines with a text", () => {
+    expect(buildTitleInstructions(WORK)).toContain("It has no vendor, no date and no amount.");
+    expect(buildInstructions(WORK)).toContain("It has no vendor, no date and no amount.");
+    const lines = [
+      { id: "a", checked: true, text: " Kabel ", amount: "5", categoryId: "c1" },
+      { id: "b", checked: false, text: "Kaffee", amount: "3", categoryId: "c3" },
+      { id: "c", checked: true, text: " ", amount: "1", categoryId: "c1" },
+    ];
+    const draft = { ...emptyDraft(WORK, "2026-12-10"), lines };
+    expect(titleRequest(draft)).toBe("Positionen:\n- Kabel");
+    expect(titleRequest({ ...draft, vendor: " Saturn " })).toBe(
+      "Händler: Saturn\nPositionen:\n- Kabel",
+    );
+    expect(canSuggestTitle(draft)).toBe(true);
+    expect(canSuggestTitle({ ...draft, lines: [lines[1]!, lines[2]!] })).toBe(false);
   });
 });

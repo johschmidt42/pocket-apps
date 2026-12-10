@@ -25,6 +25,16 @@ export function categoryColor(category: Category, index: number): ColorClass {
   return CHART_COLORS[index] ?? OTHER_COLOR;
 }
 
+/** The category of a line, with its color. `null`: the group has no such category. */
+export function lineCategory(
+  group: Group | undefined,
+  categoryId: string,
+): { category: Category; color: ColorClass } | null {
+  const index = group?.categories.findIndex((category) => category.id === categoryId) ?? -1;
+  const category = group?.categories[index];
+  return category ? { category, color: categoryColor(category, index) } : null;
+}
+
 /** The year of a receipt, from its day. */
 export function yearOf(receipt: Receipt): number {
   return Number(receipt.date.slice(0, 4));
