@@ -425,7 +425,8 @@ test("the bot wins the honey chamber with the Kernspucker, and a player that doe
   const won = play(2, createBot(), 100, "seeds", wave, 2);
   expect(won.state.over).toBe("won");
   expect(won.state.player.spots).toBeGreaterThanOrEqual(2);
-  expect(won.state.score).toBeGreaterThan(25);
+  // The bot does not chase the pollen: since the pollen jumps far (2026-12-10), it collects only about 15 grains.
+  expect(won.state.score).toBeGreaterThan(10);
   expect(play(1, () => NO_INPUT, 100, "seeds", wave).state.over).toBe("lost");
 }, 60000);
 

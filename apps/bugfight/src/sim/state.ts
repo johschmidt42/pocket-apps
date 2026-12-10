@@ -1512,6 +1512,11 @@ export type GameState = {
   tick: number;
   /** The place of the generator of random numbers. See `random.ts`. */
   seed: number;
+  /**
+   * A second generator of random numbers, only for the loot: what a dead enemy drops and how its pollen jumps. Thus a
+   * change of the loot does not change the fights (the enemies and the bot use `seed`).
+   */
+  lootDice: { seed: number };
   wave: Wave;
   player: Player;
   puffs: Puff[];
@@ -1620,6 +1625,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
   return {
     tick: 0,
     seed,
+    lootDice: { seed: (seed ^ 0x9e3779b9) >>> 0 },
     wave,
     player: {
       x: 0,

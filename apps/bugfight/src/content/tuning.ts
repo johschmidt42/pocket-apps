@@ -80,11 +80,14 @@ export const LOOT = {
   radius: 9,
   radiusPerGrain: 2.5,
   /**
-   * A new clump pops up with this speed, and flies to a side with at most this speed. (220 and 80 first: the user wanted
-   * the pollen to jump much more and fly farther, 2026-12-10. It is harder to collect.)
+   * A new clump pops up with this speed, times a random factor from `popRange[0]` to `popRange[1]`, and flies to a side
+   * with at most `sideSpeed`. (220 and 80 first, with no random factor. The user wanted the pollen to jump much more,
+   * higher and farther, and with more chance, 2026-12-10: it is harder to collect.) The top edge sends a clump back
+   * down, as the side edges do.
    */
-  popSpeed: 380,
-  sideSpeed: 260,
+  popSpeed: 480,
+  popRange: [0.75, 1.5] satisfies [number, number],
+  sideSpeed: 340,
   /** The fall, in field units per second, per second. */
   gravity: 900,
   /** At the bottom edge, the clump keeps this part of its speed. At this number of contacts, it lies still. */

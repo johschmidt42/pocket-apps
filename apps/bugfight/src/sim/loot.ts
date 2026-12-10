@@ -51,6 +51,10 @@ function pushPollen(
  * A dead enemy drops something at its place, but not each enemy: a drop (rare, `content/drops.ts`), or pollen (about
  * each fourth enemy). The settings "drops" and "pollen" of the round make them more or less often. While the steps of
  * a lesson run, no drop comes by chance: a lesson brings its own drop (the step "catch").
+ *
+ * The random numbers: the fights use `random(state)` for the loot just as often as before the livelier pollen
+ * (2026-12-10): the chance, the grains and the side of a clump. All other chance of the pollen comes from its own
+ * generator (`lootDice`). Thus a change of the jumps of the pollen does not change the fights.
  */
 export function dropLoot(state: GameState, x: number, y: number): void {
   const { pollen, drops } = state.round;
@@ -68,11 +72,19 @@ export function dropLoot(state: GameState, x: number, y: number): void {
   }
   if (random(state) >= LOOT.chance * pollen) return;
   const grains = grainsOf(random(state));
-  // The clump pops up a little and flies to a side.
-  pushPollen(state, x, y, grains, {
-    x: (random(state) * 2 - 1) * LOOT.sideSpeed,
-    y: LOOT.popSpeed,
-  });
+  pushPollen(state, x, y, grains, popOf(random(state), random(state.lootDice)));
+}
+
+/**
+ * The speed of a new clump from two random numbers from 0 to 1: `side` for its way to a side, `up` for its jump up. Each
+ * clump jumps at its own speed.
+ */
+function popOf(side: number, up: number): { x: number; y: number } {
+  const [low, high] = LOOT.popRange;
+  return {
+    x: (side * 2 - 1) * LOOT.sideSpeed,
+    y: LOOT.popSpeed * (low + (high - low) * up),
+  };
 }
 
 /**
@@ -80,10 +92,7 @@ export function dropLoot(state: GameState, x: number, y: number): void {
  * a side, as the pollen of other enemies.
  */
 export function dropPollen(state: GameState, x: number, y: number, grains: number): void {
-  pushPollen(state, x, y, grains, {
-    x: (random(state) * 2 - 1) * LOOT.sideSpeed,
-    y: LOOT.popSpeed,
-  });
+  pushPollen(state, x, y, grains, popOf(random(state.lootDice), random(state.lootDice)));
 }
 
 /**
@@ -94,10 +103,8 @@ export function dropShower(state: GameState, x: number, y: number, clumps: numbe
   const count = Math.max(Math.round(clumps * state.round.pollen), 1);
   for (let clump = 0; clump < count; clump++) {
     const grains = grainsOf(random(state));
-    pushPollen(state, x, y, grains, {
-      x: (random(state) * 2 - 1) * LOOT.sideSpeed * 2.5,
-      y: LOOT.popSpeed * (1 + random(state)),
-    });
+    const pop = popOf(random(state), random(state));
+    pushPollen(state, x, y, grains, { x: pop.x * 1.6, y: pop.y });
   }
 }
 
@@ -118,10 +125,15 @@ function fall(clump: Pollen): void {
   clump.speedY -= LOOT.gravity * TICK_SECONDS;
   clump.x += clump.speedX * TICK_SECONDS;
   clump.y += clump.speedY * TICK_SECONDS;
-  // The side edges of the field send the clump back.
+  // The side edges and the top edge of the field send the clump back.
   if (Math.abs(clump.x) > wall - clump.radius) {
     clump.x = Math.sign(clump.x) * (wall - clump.radius);
     clump.speedX = -clump.speedX;
+  }
+  const ceiling = FIELD.height / 2 - clump.radius;
+  if (clump.y > ceiling && clump.speedY > 0) {
+    clump.y = ceiling;
+    clump.speedY = -clump.speedY * LOOT.bounce;
   }
   if (clump.y > floor + clump.radius || clump.speedY >= 0) return;
   clump.y = floor + clump.radius;

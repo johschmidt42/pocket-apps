@@ -26,7 +26,9 @@ export const NO_UPGRADES: Upgrades = { strength: 0, magazine: 0 };
  * workshop (in the tutorial, before the mini boss) the first step of each, the workshop of the tunnels the second, the
  * workshop before the queen the third. A step that the player did not buy in a workshop stays for sale in the next.
  * In each workshop, each player can buy one step, and a player who collects more, or gets the bonus for no damage,
- * can buy both. The pollen of the bot in the levels before (with drops, measured on 2026-12-04 and 2026-12-09):
+ * can buy both. The pollen of the bot in the levels before (with drops, measured on 2026-12-04 and 2026-12-09, before
+ * the pollen jumped far: since 2026-12-10, the bot collects less, about half; a player who chases the pollen collects
+ * more):
  * - before the first workshop: 24 to 35 grains in the three levels of the tutorial.
  * - before the workshop of the tunnels: about 105 grains (the entrance 28, the tunnels 26, the nuptial flight 50).
  * - before the workshop of the queen: about 225 grains (the storerooms 37, the fungus garden 32, the crumbling roof
