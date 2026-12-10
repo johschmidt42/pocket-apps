@@ -181,15 +181,16 @@ export const SEED_SHOOTER = {
    * rewards hits, and the drum seldom gets empty); with a "finale" drum, the last shot of a full drum is a blast stone,
    * `size` times as large: at its hit, it bursts and hurts each enemy in `radius` with `damage` times the damage of a
    * stone (it rewards an empty drum). The user found a rest pulse dull (2026-12-10): the finale took its place.
-   * Measured with the bot (2026-12-10): the refill drum clears swarms faster (block of flying ants 18.1 s against 21.2 s
-   * plain, army ants 7.0 s against 8.5 s at fire power 3), the finale drum divers, wasps, beetles and bosses (the seed
-   * cracker 49.2 s and 4.3 spots lost against 60.8 s and 6). With 6 times the damage in a radius of 120, the finale won
-   * nearly everywhere; with 2 stones for a kill, the refill drum was weak.
+   * The refill drum gets back only the stone that killed (the user's wish, 2026-12-10: more stones would come out of
+   * nothing). Measured with the bot (2026-12-10): the refill drum clears swarms of weak enemies faster (army ants 7.0 s
+   * against 8.5 s plain, mosquitoes 6.4 s against 7.4 s at fire power 3; flying ants 19.1 s against 24.6 s at fire
+   * power 1), the finale drum divers, wasps, beetles and bosses (the seed cracker 49.2 s and 4.3 spots lost against
+   * 60.8 s and 6). With 6 times the damage in a radius of 120, the finale won nearly everywhere.
    */
   drums: {
     big: { rounds: 2 },
     fast: { refill: 0.5 },
-    refill: { rounds: 3 },
+    refill: { rounds: 1 },
     finale: { radius: 100, damage: 4, size: 1.8 },
   },
   /**

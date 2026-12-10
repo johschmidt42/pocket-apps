@@ -14,8 +14,8 @@ import { outlineMaterial } from "./outline.ts";
 import { LAYER } from "./stage.ts";
 
 /**
- * The stones that come back to the refill drum (`SeedDrum` "refill"): at each kill, its stones fly from the enemy in
- * a bow to Seven, one after the other, and spin. At Seven, each one pops into his drum. The player sees where his
+ * The stones that come back to the refill drum (`SeedDrum` "refill"): at each kill, the stone that killed flies from
+ * the enemy in a bow to Seven, and spins (with more stones, one after the other). At Seven, it pops into his drum. The player sees where his
  * stones come from. They look as the stones that Seven shoots (pale cherry stones with a dark outline and a seam), not
  * as pollen, which glow gold (the user's wish, 2026-12-10). The sim gave them back already; this is only the picture.
  */
