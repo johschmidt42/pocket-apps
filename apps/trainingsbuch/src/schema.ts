@@ -5,6 +5,7 @@ import { toV2 } from "./migrations/to-v2.ts";
 import { toV3 } from "./migrations/to-v3.ts";
 import { toV4 } from "./migrations/to-v4.ts";
 import { toV5 } from "./migrations/to-v5.ts";
+import { toV6 } from "./migrations/to-v6.ts";
 
 /**
  * How a workout is scored:
@@ -40,13 +41,23 @@ const loadSchema = z.object({
   kg: z.number().positive(),
 });
 
+/** A photo that the user sent with a message of the chat. */
+const chatPhotoSchema = z.object({
+  /** The name of the photo on the device of the user. */
+  name: z.string(),
+  /**
+   * The extra file in the app folder with the photo, for example "chat-1a2b.jpg". `null`: a photo
+   * from before schema version 6, which the app did not keep.
+   */
+  file: z.string().nullable(),
+});
+
 /** One message of the chat "Mit KI eintragen", as the user saw it. */
 const chatTurnSchema = z.object({
   id: z.string().min(1),
   role: z.enum(["user", "assistant"]),
   text: z.string(),
-  /** The file name of the photo that the user sent with the message. The app keeps no photo. */
-  photo: z.string().nullable(),
+  photo: chatPhotoSchema.nullable(),
 });
 
 const resultSchema = z.object({
@@ -122,6 +133,7 @@ export type Score = z.infer<typeof scoreSchema>;
 export type Load = z.infer<typeof loadSchema>;
 export type Result = z.infer<typeof resultSchema>;
 export type ChatTurn = z.infer<typeof chatTurnSchema>;
+export type SentPhoto = z.infer<typeof chatPhotoSchema>;
 export type Part = z.infer<typeof partSchema>;
 export type OwnWorkout = z.infer<typeof ownWorkoutSchema>;
 export type Logbook = z.infer<typeof logbookSchema>;
@@ -131,7 +143,7 @@ export const schema = defineDataSchema<Logbook>({
   validate: logbookSchema,
   initial: () => ({ workouts: [], results: [], units: "metric", loadsFor: "men" }),
   // Append new migrations at the end. Never change old ones.
-  migrations: [toV2, toV3, toV4, toV5],
+  migrations: [toV2, toV3, toV4, toV5, toV6],
 });
 
 export const { DataFileProvider, useDataFile } = createDataFileStore(schema, {

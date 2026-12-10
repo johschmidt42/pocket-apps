@@ -10,7 +10,8 @@ import { NO_EXERCISE_FILTER, type ExerciseFilter } from "./exercise-filter.ts";
 import { ExerciseLibrary } from "./exercise-library.tsx";
 import { HistoryList } from "./history-list.tsx";
 import { ResultDialog, type ResultDraft } from "./result-dialog.tsx";
-import { useDataFile } from "./schema.ts";
+import { photoFilesOf } from "./photo-files.ts";
+import { useDataFile, type Result } from "./schema.ts";
 import { WorkoutDetail } from "./workout-detail.tsx";
 import { WorkoutDialog, type WorkoutDialogState } from "./workout-dialog.tsx";
 import { WorkoutList } from "./workout-list.tsx";
@@ -37,7 +38,7 @@ export type LogbookViewProps = {
 
 /** The whole app: the workout list, the history, all exercises and one open workout. */
 export function LogbookView({ ask }: LogbookViewProps) {
-  const { data, update } = useDataFile();
+  const { data, update, files } = useDataFile();
   // The open workout is a sub-page: the back button of the browser shows the list again.
   const { page: openId, open: openWorkout, back: closeWorkout } = useSubPage();
   const [tab, setTab] = useState<Tab>("workouts");
@@ -49,6 +50,11 @@ export function LogbookView({ ask }: LogbookViewProps) {
   const [resultDraft, setResultDraft] = useState<ResultDraft | null>(null);
   const [workoutDialog, setWorkoutDialog] = useState<WorkoutDialogState>({ kind: "closed" });
   const [aiEntry, setAiEntry] = useState<AiEntryState>(null);
+
+  /** Removes the photos of the chats of removed results. A photo that stays does no harm. */
+  function removePhotos(results: readonly Result[]) {
+    for (const name of photoFilesOf(results)) void files?.remove(name).catch(() => undefined);
+  }
 
   const workouts = allWorkouts(data);
   const open = workouts.find((workout) => workout.id === openId) ?? null;
@@ -78,6 +84,7 @@ export function LogbookView({ ask }: LogbookViewProps) {
           onRemoveResult={(result) => {
             if (!window.confirm("Dieses Ergebnis löschen?")) return;
             update((current) => removeResult(current, result.id));
+            removePhotos([result]);
           }}
           ownActions={
             ownOpen && {
@@ -89,6 +96,7 @@ export function LogbookView({ ask }: LogbookViewProps) {
                 const question = removeQuestion(ownOpen.name, resultsOf(data, ownOpen.id).length);
                 if (!window.confirm(question)) return;
                 update((current) => removeWorkout(current, ownOpen.id));
+                removePhotos(resultsOf(data, ownOpen.id));
                 closeWorkout();
               },
             }

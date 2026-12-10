@@ -3,6 +3,16 @@
 Short records of why we chose a tool or a pattern. Newest first.
 Read the related entry before you change a decision. Add an entry for each new decision.
 
+## 2026-12-10: The photos of a chat stay with the result (trainingsbuch, core)
+
+- **Context:** Since version 9.0, a result keeps the chat with the AI, but without the photos. The user asked to keep the photos too, for example the photo of the whiteboard.
+- **Decision:** When the user saves the entry, the app writes each photo of the chat as an extra file into the app folder: `chat-<id of the message>.<jpg|png|…>`. It is the same image that the AI got: at most 1568 pixels on the long edge, mostly a JPEG of a few hundred KB. The photo of a message is `{ name, file }` (schema version 6): the name on the device and the name of the extra file. A photo from version 9.x has `file: null`. Photos of a chat that the user does not save are not written.
+- **Decision:** If a photo cannot be written, the dialog stays open with a message, and the app does not save the entry. The user can try again. While the photos upload, "Senden" and "Ergebnis speichern" are off. If the user closes the dialog during the upload, the app does not save the entry.
+- **Decision:** "Chat zum Eintrag" reads the photo from the app folder and shows it in the message. A click opens it in full size. A chat from version 9.x shows "Foto nicht gespeichert".
+- **Decision:** `useDataFile().files` is the same object at each render (one per folder). Before, the store made a new one at each render. Then an effect that reads an extra file ran again at each save, and the photo in the chat loaded again and flickered.
+- **Decision:** When the user deletes a result, or an own workout with its results, the app also deletes the photos of their chats. A failed delete only leaves a file behind.
+- **Replaces:** the decision "The app keeps no photo" in the entry below.
+
 ## 2026-12-10: The chat with the AI stays with the result (trainingsbuch)
 
 - **Context:** In `trainingsbuch`, "Mit KI eintragen" is a chat. The app kept the chat only while the dialog was open. The user wants to see the chat that led to a result later.
