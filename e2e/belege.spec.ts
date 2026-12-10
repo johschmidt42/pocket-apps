@@ -61,7 +61,9 @@ test.describe("belege in Chrome and Edge", () => {
     await page.goto(releaseUrl("belege.html"));
     await page.getByRole("button", { name: "Ordner wählen …" }).click();
     await expect(page.getByRole("button", { name: `${FOLDER_NAME} / ${FILE}` })).toBeVisible();
-    await expect(page.getByText("Noch 1.230,00 € bis zum Pauschbetrag")).toBeVisible();
+    await expect(
+      page.getByText(`Noch keine Belege in Werbungskosten ${String(YEAR)}.`),
+    ).toBeVisible();
 
     await page.getByRole("button", { name: "Beleg hinzufügen" }).click();
     await page.getByLabel("Beleg-Datei").setInputFiles({
@@ -76,7 +78,7 @@ test.describe("belege in Chrome and Edge", () => {
       page.getByRole("checkbox", { name: "Fachbuch TypeScript übernehmen" }),
     ).toBeChecked();
     await expect(page.getByRole("checkbox", { name: "Zahnbürste übernehmen" })).not.toBeChecked();
-    await expect(page.getByLabel("Titel")).toHaveValue("Fachbuch TypeScript");
+    await expect(page.getByRole("textbox", { name: "Titel" })).toHaveValue("Fachbuch TypeScript");
     expect(requests[0]).toContain('"type":"document"');
     await page.getByRole("button", { name: "Speichern" }).click();
 

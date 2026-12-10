@@ -1,18 +1,15 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { BOOK, CAR, MONITOR, testData, WORK } from "./test-data.ts";
+import { MONITOR, testData, WORK } from "./test-data.ts";
 import { dataOfThisYear, openApp, savedData, THIS_YEAR, waitForSaved } from "./test-app.tsx";
 
 describe("the main page", () => {
-  it("shows the sum, the lump sum, the categories and the receipts of this year", async () => {
+  it("shows the sum, the categories and the receipts of this year", async () => {
     await openApp();
 
     expect(screen.getByRole("heading", { level: 2, name: String(THIS_YEAR) })).toBeInTheDocument();
     expect(screen.getByText("469,79 €")).toBeInTheDocument();
     expect(screen.getByText("2 Belege")).toBeInTheDocument();
-    expect(
-      screen.getByText("Noch 760,21 € bis zum Pauschbetrag von 1.230,00 €"),
-    ).toBeInTheDocument();
     const sums = screen.getByRole("list", { name: "Summen nach Kategorie" });
     expect(
       within(sums)
@@ -43,29 +40,18 @@ describe("the main page", () => {
     expect(screen.getByRole("heading", { level: 2, name: String(THIS_YEAR) })).toBeInTheDocument();
   });
 
-  it("shows another group without a lump sum, and an empty year", async () => {
+  it("shows another group, and an empty year", async () => {
     const { user } = await openApp();
 
     await user.click(screen.getByRole("radio", { name: "Auto" }));
     expect(screen.getByText(`Noch keine Belege in Auto ${String(THIS_YEAR)}.`)).toBeInTheDocument();
-    expect(screen.queryByText(/Pauschbetrag/)).not.toBeInTheDocument();
     expect(screen.queryByRole("list", { name: "Summen nach Kategorie" })).not.toBeInTheDocument();
   });
 
-  it("says when the receipts pay off, and hides the groups with only one group", async () => {
-    const big = { ...MONITOR, items: [{ ...MONITOR.items[0], amountCents: 150_000 }] };
-    await openApp({ data: dataOfThisYear({ groups: [WORK], receipts: [big as typeof MONITOR] }) });
-
-    expect(screen.getByText("Lohnt sich")).toBeInTheDocument();
-    expect(screen.getByText("270,00 € über dem Pauschbetrag von 1.230,00 €")).toBeInTheDocument();
+  it("hides the choice of the group with only one group", async () => {
+    await openApp({ data: dataOfThisYear({ groups: [WORK], receipts: [MONITOR] }) });
+    expect(screen.getByText("1 Beleg")).toBeInTheDocument();
     expect(screen.queryByRole("radio")).not.toBeInTheDocument();
-  });
-
-  it("shows a full bar for a lump sum of 0 €", async () => {
-    const group = { ...WORK, allowances: [{ year: 2000, amountCents: 0 }] };
-    await openApp({ data: { groups: [group], receipts: [] } });
-    expect(screen.getByRole("progressbar", { name: "Anteil am Pauschbetrag" })).toBeInTheDocument();
-    expect(screen.getByText("Noch 0,00 € bis zum Pauschbetrag von 0,00 €")).toBeInTheDocument();
   });
 });
 
@@ -168,48 +154,6 @@ describe("the page Gruppen", () => {
     await waitForSaved(folder, (data) => {
       expect(data.groups.map((group) => group.name)).toEqual(["Werbungskosten"]);
       expect(data.groups[0]?.categories).toHaveLength(2);
-    });
-  });
-
-  it("sets and removes a lump sum, and checks the year and the amount", async () => {
-    const { user, folder } = await openApp({
-      data: { groups: [WORK, CAR], receipts: [BOOK] },
-    });
-    await user.click(screen.getByRole("button", { name: "Gruppen" }));
-    const car = screen.getByRole("region", { name: "Auto" });
-    const year = within(car).getByLabelText("Ab Jahr");
-    const amount = within(car).getByLabelText("Betrag in €");
-
-    await user.clear(year);
-    await user.type(year, "1999");
-    await user.click(within(car).getByRole("button", { name: "Setzen" }));
-    expect(within(car).getByRole("alert")).toHaveTextContent(
-      "Gib ein Jahr zwischen 2000 und 2100 ein.",
-    );
-
-    await user.clear(year);
-    await user.type(year, "2024");
-    await user.type(amount, "viel");
-    await user.click(within(car).getByRole("button", { name: "Setzen" }));
-    expect(within(car).getByRole("alert")).toHaveTextContent("Gib einen Betrag ein");
-
-    await user.clear(amount);
-    await user.type(amount, "-5");
-    await user.click(within(car).getByRole("button", { name: "Setzen" }));
-    expect(within(car).getByRole("alert")).toBeInTheDocument();
-
-    await user.clear(amount);
-    await user.type(amount, "500");
-    await user.click(within(car).getByRole("button", { name: "Setzen" }));
-    expect(within(car).queryByRole("alert")).not.toBeInTheDocument();
-    expect(within(car).getByText("500,00 €")).toBeInTheDocument();
-    await waitForSaved(folder, (data) => {
-      expect(data.groups[1]?.allowances).toEqual([{ year: 2024, amountCents: 50_000 }]);
-    });
-
-    await user.click(within(car).getByRole("button", { name: "Pauschbetrag ab 2024 löschen" }));
-    await waitForSaved(folder, (data) => {
-      expect(data.groups[1]?.allowances).toEqual([]);
     });
   });
 });

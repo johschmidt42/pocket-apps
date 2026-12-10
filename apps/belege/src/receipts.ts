@@ -1,4 +1,4 @@
-// The receipts of a year: sums, the lump sum and the changes of the list.
+// The receipts of a year: sums and the changes of the list.
 
 import type { Category, Group, Receipt, ReceiptData } from "./schema.ts";
 
@@ -25,6 +25,16 @@ export function categoryColor(category: Category, index: number): ColorClass {
   return CHART_COLORS[index] ?? OTHER_COLOR;
 }
 
+/** The category of a line, with its color. `null`: the group has no such category. */
+export function lineCategory(
+  group: Group | undefined,
+  categoryId: string,
+): { category: Category; color: ColorClass } | null {
+  const index = group?.categories.findIndex((category) => category.id === categoryId) ?? -1;
+  const category = group?.categories[index];
+  return category ? { category, color: categoryColor(category, index) } : null;
+}
+
 /** The year of a receipt, from its day. */
 export function yearOf(receipt: Receipt): number {
   return Number(receipt.date.slice(0, 4));
@@ -33,17 +43,6 @@ export function yearOf(receipt: Receipt): number {
 /** The sum of the lines of a receipt, in cents. */
 export function receiptSum(receipt: Receipt): number {
   return receipt.items.reduce((sum, item) => sum + item.amountCents, 0);
-}
-
-/**
- * The lump sum of a group in a year, in cents: the entry of the year, or else the newest entry
- * before it. `null`: the group has no lump sum in this year.
- */
-export function allowanceFor(group: Group, year: number): number | null {
-  const valid = group.allowances.filter((allowance) => allowance.year <= year);
-  if (valid.length === 0) return null;
-  return valid.reduce((newest, allowance) => (allowance.year > newest.year ? allowance : newest))
-    .amountCents;
 }
 
 export type CategorySum = { category: Category; color: ColorClass; cents: number };

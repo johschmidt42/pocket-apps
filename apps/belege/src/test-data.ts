@@ -10,14 +10,12 @@ export const WORK: Group = {
     { id: "c2", name: "Fachliteratur" },
     { id: "c3", name: "Sonstiges" },
   ],
-  allowances: [{ year: 2023, amountCents: 123_000 }],
 };
 
 export const CAR: Group = {
   id: "g2",
   name: "Auto",
   categories: [{ id: "a1", name: "Tanken" }],
-  allowances: [],
 };
 
 export const BOOK: Receipt = {
@@ -64,7 +62,7 @@ export function testData(): ReceiptData {
 export function fileText(data: ReceiptData): string {
   return JSON.stringify({
     app: "belege",
-    schemaVersion: 1,
+    schemaVersion: 2,
     savedWith: "1.0",
     savedAt: "2026-12-10T12:00:00.000Z",
     data,

@@ -6,6 +6,7 @@ import { NativeSelect, NativeSelectOption } from "@pocket-apps/ui/components/nat
 import { X } from "lucide-react";
 import { useId } from "react";
 import type { DraftLine } from "./draft.ts";
+import { EuroInput } from "./euro-input.tsx";
 import type { Category } from "./schema.ts";
 
 export type LineRowProps = {
@@ -62,14 +63,13 @@ export function LineRow({ line, number, categories, disabled, onChange, onRemove
       >
         <X />
       </Button>
-      <div className="col-span-2 col-start-2 flex min-w-0 items-center gap-2 pr-1">
+      <div className="col-span-2 col-start-2 flex min-w-0 flex-wrap items-center gap-2 pr-1">
         <Label htmlFor={`${id}-amount`} className="sr-only">
           Betrag von {name}
         </Label>
-        <Input
+        <EuroInput
           id={`${id}-amount`}
-          className="w-24 shrink-0 text-right tabular-nums"
-          inputMode="decimal"
+          boxClassName="w-28 shrink-0"
           value={line.amount}
           placeholder="0,00"
           disabled={disabled}
@@ -82,7 +82,7 @@ export function LineRow({ line, number, categories, disabled, onChange, onRemove
         </Label>
         <NativeSelect
           id={`${id}-category`}
-          className="w-full min-w-0 flex-1"
+          className="min-w-0 flex-1 basis-32"
           value={line.categoryId}
           disabled={disabled}
           onChange={(event) => {
