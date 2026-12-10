@@ -5,14 +5,15 @@ import {
   type SeedCrackerPhase,
 } from "../content/enemies.ts";
 import { newBigSeed, tossAngles } from "./bigseeds.ts";
+import { arrivalLeft } from "./arrival.ts";
 import {
-  enter,
   entryStart,
   flinch,
   followHit,
   isShielded,
   newBossParts,
   nextPhase,
+  roar,
 } from "./boss.ts";
 import { setState, ticksOf, type Heading, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
@@ -49,6 +50,7 @@ export function addSeedCracker(_group: SeedCrackerGroup, enemies: Enemy[]): void
     toX: 0,
     toY: 0,
     lift: 0,
+    up: 0,
     ...newBossParts(BOSS.hitPoints),
   });
 }
@@ -58,9 +60,9 @@ function phaseOf(boss: SeedCracker): SeedCrackerPhase {
   return BOSS.phases[boss.phase];
 }
 
-/** True while nothing can hurt it: in its entrance and its cries. */
+/** True while nothing can hurt it: in its entrance (also while it rises off its pile) and its cries. */
 export function isSeedCrackerUntouchable(boss: SeedCracker): boolean {
-  return isShielded(boss);
+  return isShielded(boss) || boss.state === "rising";
 }
 
 /** True while its weak spot is open: it squeezes a seed (its head is down), or it is dazed after its leap. */
@@ -88,6 +90,8 @@ export function seedCrackerCry(boss: SeedCracker): number | null {
       return BOSS.rageSeconds;
     case "waiting":
     case "entering":
+    case "noticing":
+    case "rising":
     case "hovering":
     case "squeezing":
     case "cracked":
@@ -317,6 +321,67 @@ function goBack(boss: SeedCracker): boolean {
   return moveOnWay(boss, BOSS.leap.backSeconds) >= 1;
 }
 
+/** The times of its entrance in seconds: the first time, or short in a new try after a death (`again`). */
+export function seedCrackerEntrance(state: GameState): {
+  arrival: number;
+  unaware: number;
+  notice: number;
+  rise: number;
+} {
+  const { unawareSeconds, noticeSeconds, riseSeconds, again } = BOSS.entrance;
+  if (state.round.again) {
+    return {
+      arrival: 0,
+      unaware: again.unawareSeconds,
+      notice: again.noticeSeconds,
+      rise: again.riseSeconds,
+    };
+  }
+  return {
+    arrival: BOSS.entrySeconds,
+    unaware: unawareSeconds,
+    notice: noticeSeconds,
+    rise: riseSeconds,
+  };
+}
+
+/**
+ * Its entrance in one tick: it sits on its pile, which comes with the ground in the arrival, and cracks grains. Then
+ * it sees Seven, lifts off and flies up to its line, and cries out.
+ */
+function enterArena(
+  state: GameState,
+  boss: SeedCracker,
+  group: SeedCrackerGroup,
+  events: SimEvent[],
+): void {
+  const times = seedCrackerEntrance(state);
+  const { pileY } = BOSS.entrance;
+  const seconds = boss.stateTicks * TICK_SECONDS;
+  if (boss.state === "waiting") {
+    setState(boss, "entering");
+    return;
+  }
+  if (boss.state === "entering") {
+    boss.x = 0;
+    boss.y = pileY + (times.arrival > 0 ? arrivalLeft(seconds) : 0);
+    if (seconds >= times.arrival + times.unaware) setState(boss, "noticing");
+    return;
+  }
+  if (boss.state === "noticing") {
+    boss.y = pileY;
+    if (seconds < times.notice) return;
+    boss.fromX = boss.x;
+    boss.fromY = pileY;
+    boss.toX = boss.x;
+    boss.toY = group.top;
+    setState(boss, "rising");
+    return;
+  }
+  boss.up = moveOnWay(boss, times.rise);
+  if (boss.up >= 1) roar(boss, events);
+}
+
 /** True when the time of the state is over: `seconds` after its start. */
 function after(boss: SeedCracker, seconds: number): boolean {
   return boss.stateTicks >= ticksOf(seconds);
@@ -337,7 +402,9 @@ export function moveSeedCracker(
   switch (boss.state) {
     case "waiting":
     case "entering":
-      enter(boss, group.top, events);
+    case "noticing":
+    case "rising":
+      enterArena(state, boss, group, events);
       return;
     case "roaring":
       if (after(boss, BOSS.roarSeconds)) startHover(boss);

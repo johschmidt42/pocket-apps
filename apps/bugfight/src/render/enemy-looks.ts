@@ -847,8 +847,10 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
   seedcracker: {
     figure: seedCracker,
     motion: byState({
-      waiting: "idle",
-      entering: "idle",
+      waiting: "munch",
+      entering: "munch",
+      noticing: "notice",
+      rising: "rise",
       roaring: "roar",
       raging: "roar",
       hovering: "idle",
@@ -866,6 +868,9 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     // No hit hides a motion of the boss: it has no motion "hit". It flinches through its input (`hurt`).
     attackMotions: [
       "idle",
+      "munch",
+      "notice",
+      "rise",
       "roar",
       "squeeze",
       "crack",
@@ -878,7 +883,10 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       "dazed",
     ],
     input: (boss) => ({ angry: boss.phase > 1, ...bossInput(boss) }),
-    size: (boss) => 1 + SEED_CRACKER.leap.high * boss.lift,
+    // On its pile it is smaller (far from the camera, on the floor); in its leap it is larger (near the camera).
+    size: (boss) =>
+      (1 + SEED_CRACKER.leap.high * boss.lift) *
+      (1 - SEED_CRACKER.entrance.sitting * (1 - boss.up)),
     seenFromAbove: null,
     carrier: null,
     lantern: null,

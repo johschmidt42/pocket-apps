@@ -20,7 +20,7 @@ import { createGalleryView, type GalleryShot } from "./gallery-view.ts";
 import { createGasView } from "./gas-view.ts";
 import { createLights } from "./lights.ts";
 import { createShopView } from "./shop-view.ts";
-import { arrivalLeft } from "./arrival.ts";
+import { arrivalLeft } from "../sim/arrival.ts";
 import { departPace } from "./shop-tree.ts";
 import { secondsSinceLeft } from "../sim/lesson.ts";
 import { TICK_SECONDS } from "../sim/field.ts";
@@ -45,6 +45,7 @@ import { createLeavesView } from "./leaves-view.ts";
 import { createFallsView } from "./falls-view.ts";
 import { createShellsView } from "./shells-view.ts";
 import { createLeapMarkView } from "./leap-mark-view.ts";
+import { createSeedPileView } from "./seed-pile-view.ts";
 import { createLanternsView } from "./lanterns-view.ts";
 import { createLessonView } from "./lesson-view.ts";
 import { createWebView } from "./web-view.ts";
@@ -177,6 +178,7 @@ const SCENE_ORDER = [
   "blades",
   "lesson",
   "shop",
+  "seedPile",
   "leapMark",
   "enemies",
   "leaves",
@@ -229,6 +231,7 @@ const UPDATE_ORDER = allLayers([
   "blades",
   "lesson",
   "shop",
+  "seedPile",
   "leapMark",
   "enemies",
   "leaves",
@@ -290,6 +293,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const falls = createFallsView();
   const shells = createShellsView();
   const leapMark = createLeapMarkView();
+  const seedPile = createSeedPileView();
   const drops = createDropsView();
   const seeds = createSeedsView();
   const loot = createLootView();
@@ -466,6 +470,19 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: lanterns.reset,
       dispose: lanterns.dispose,
+    },
+    // The pile of grains of the seed cracker: it comes with the ground, and it sits on it in its entrance. The waiting
+    // boss of a new game behind the map of the campaign brings no pile.
+    seedPile: {
+      object: seedPile.object,
+      update: (state) => {
+        const show = state.enemies.some(
+          (enemy) => enemy.kind === "seedcracker" && enemy.state !== "waiting",
+        );
+        seedPile.update(show, show ? arrivalOf(state) : 0);
+      },
+      reset: null,
+      dispose: seedPile.dispose,
     },
     // The mark of the leap of the seed cracker, on the floor under the enemies.
     leapMark: {

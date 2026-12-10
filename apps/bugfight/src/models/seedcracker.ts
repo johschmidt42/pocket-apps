@@ -1,6 +1,17 @@
 import { SEED_CRACKER } from "../content/enemies.ts";
 import { bossDeath, BOSS_DEATH_MOTION_SECONDS } from "./boss-death.ts";
-import { ANGRY, bossEye, bossFlash, DAZED, face, FURIOUS, mixMood, restMood } from "./boss-face.ts";
+import {
+  ANGRY,
+  bossEye,
+  bossFlash,
+  DAZED,
+  face,
+  FURIOUS,
+  mixMood,
+  PROUD,
+  restMood,
+  SURPRISED,
+} from "./boss-face.ts";
 import { pair, type Figure, type FigureInput, type FigurePose, type Part } from "./model.ts";
 import {
   addPoses,
@@ -262,6 +273,82 @@ function chew(input: FigureInput): Pose {
 /** The grain is gone from its jaws (it cracked, or it flew). */
 const NO_GRAIN: Pose = { grain: { grow: 0 } };
 
+/** It sits on its pile: its wings lie still on its back, its legs rest, it does not beat its wings. */
+function sit(input: FigureInput): Pose {
+  const { time } = input;
+  return addPoses(
+    {
+      body: { move: [0, wave(time, 0.5) * 0.8, 0] },
+      gaster: { turn: [wave(time, 0.5, 0.3) * 0.04, 0, 0] },
+      mouth: { grow: 0 },
+    },
+    bothSides("wing-right", { turn: [0, 0, 0.45] }),
+    bothSides("wing-small-right", { turn: [0, 0, 0.6] }),
+    bothSides(
+      "feeler-right",
+      { turn: [0, 0, wave(time, 0.9) * 0.12] },
+      { turn: [0, 0, wave(time, 0.9, 0.4) * 0.12] },
+    ),
+    bothSides("leg-front-right", { turn: [0, 0, 0.35] }),
+    bothSides("leg-mid-right", { turn: [0, 0, 0.2] }),
+  );
+}
+
+/**
+ * It sits on its pile and cracks grains, content: its head bobs down to the grain, its jaws work fast, and now and then
+ * it cracks one (the grain gets flat and grows back). It has not seen Seven: its eyes are half shut with pleasure.
+ */
+function munch(input: FigureInput): Pose {
+  const { time } = input;
+  const bite = Math.max(wave(time, 1.6), 0);
+  const crack = (time % 1.4) / 1.4;
+  const flat = crack < 0.15 ? Math.sin((crack / 0.15) * Math.PI) : 0;
+  return addPoses(
+    sit(input),
+    face(input, mixMood(PROUD, DAZED, 0.55), 0.7),
+    {
+      head: { turn: [0.2 + 0.12 * bite, 0, wave(time, 0.6) * 0.05] },
+      grain: { grow: [1 + 0.12 * flat, 1 - 0.3 * flat, 1] },
+    },
+    bothSides("jaw-right", { turn: [0, 0, -0.12 * bite + 0.1 * wave(time, 3.2)] }),
+  );
+}
+
+/**
+ * It sees Seven: its head snaps up, its eyes go wide, its grain falls from its jaws, and its face turns furious. Its
+ * wings start to beat.
+ */
+function notice(input: FigureInput): Pose {
+  const t = input.motionTime;
+  const { noticeSeconds } = SEED_CRACKER.entrance;
+  const up = ease(Math.min(t / 0.18, 1));
+  const anger = ease(Math.min(Math.max((t - noticeSeconds * 0.45) / (noticeSeconds * 0.4), 0), 1));
+  const drop = ease(Math.min(Math.max((t - 0.15) / 0.25, 0), 1));
+  return addPoses(
+    sit(input),
+    face(input, mixMood(SURPRISED, FURIOUS, anger), 0.7),
+    {
+      head: { turn: [-0.25 * up, 0, 0], grow: 1 + 0.05 * up * (1 - anger) },
+      grain: { grow: 1 - drop, move: [0, -8 * drop, 0] },
+    },
+    bothSides("jaw-right", { turn: [0, 0, 0.35 * up * (1 - anger)] }),
+    bothSides("feeler-right", { turn: [0.4 * up, 0, -0.3 * up] }),
+  );
+}
+
+/** It lifts off its pile: its wings beat fast, its legs hang down, it glares at Seven. */
+function rise(input: FigureInput): Pose {
+  return addPoses(
+    hover(input, 20),
+    face(input, FURIOUS, 0.7),
+    NO_GRAIN,
+    { body: { turn: [-0.15, 0, 0] } },
+    bothSides("leg-front-right", { turn: [0, 0, 0.4] }),
+    bothSides("leg-mid-right", { turn: [0, 0, 0.4] }),
+    bothSides("leg-rear-right", { turn: [0, 0, 0.5] }),
+  );
+}
+
 /** At rest on its line: it hovers, proud (angry in phase 2 and 3), and chews on its grain. */
 function idle(input: FigureInput): Pose {
   return addPoses(hover(input), face(input, restMood(input), 0.7), chew(input));
@@ -417,6 +504,12 @@ function dazed(input: FigureInput): Pose {
 
 function motionPose(input: FigureInput): FigurePose {
   switch (input.motion) {
+    case "munch":
+      return { parts: munch(input), flash: 0 };
+    case "notice":
+      return { parts: notice(input), flash: 0 };
+    case "rise":
+      return { parts: rise(input), flash: 0 };
     case "roar":
       return { parts: roar(input, SEED_CRACKER.roarSeconds), flash: 0 };
     case "squeeze":
@@ -468,6 +561,9 @@ export const seedCracker: Figure = {
   spec: { root },
   motions: [
     { name: "idle", label: "Ruhe", seconds: null },
+    { name: "munch", label: "Körner knacken", seconds: null },
+    { name: "notice", label: "Bemerken", seconds: SEED_CRACKER.entrance.noticeSeconds },
+    { name: "rise", label: "Abheben", seconds: null },
     { name: "roar", label: "Schrei", seconds: SEED_CRACKER.roarSeconds },
     { name: "squeeze", label: "Pressen", seconds: SEED_CRACKER.crack.squeezeSeconds },
     { name: "crack", label: "Knacken", seconds: 0.5 },

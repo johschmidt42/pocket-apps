@@ -20,7 +20,7 @@ import type { GameState } from "../sim/state.ts";
 import { createFigureView, type FigureView } from "./figure-view.ts";
 import { context2d } from "./paint-canvas.ts";
 import { markTexture } from "./shop-front.ts";
-import { arrivalLeft } from "./arrival.ts";
+import { arrivalLeft } from "../sim/arrival.ts";
 import { WARMTHS } from "./mound-painter.ts";
 import { createMoundView } from "./mound-view.ts";
 import { createShopTree, departGone } from "./shop-tree.ts";

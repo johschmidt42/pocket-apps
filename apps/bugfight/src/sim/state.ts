@@ -928,7 +928,10 @@ export type SeedCracker = EnemyBase &
     kind: "seedcracker";
     /**
      * - "waiting": over the field, before its start.
-     * - "entering": it flies in from the top edge. Nothing hurts it.
+     * - "entering": it sits on its pile of grains, which comes with the ground, and cracks grains: it has not seen
+     *   Seven. Nothing hurts it.
+     * - "noticing": it sees Seven: it stares, drops its grain and gets furious. Nothing hurts it.
+     * - "rising": it lifts off its pile and flies up to its line. Nothing hurts it.
      * - "roaring": it cries out. Nothing hurts it.
      * - "raging": its cry of rage at the start of phase 2 and 3. Nothing hurts it.
      * - "hovering": on its line, it follows Seven and waits for its next attack.
@@ -946,6 +949,8 @@ export type SeedCracker = EnemyBase &
     state:
       | "waiting"
       | "entering"
+      | "noticing"
+      | "rising"
       | "roaring"
       | "raging"
       | "hovering"
@@ -971,6 +976,8 @@ export type SeedCracker = EnemyBase &
     toY: number;
     /** How high it is in its leap: 0 on its line and on the floor, 1 at the top of its leap. */
     lift: number;
+    /** How far it flew up from its pile in its entrance: 0 on the pile (it looks smaller), 1 on its line. */
+    up: number;
   };
 
 /** A big seed that the seed cracker tossed. See `BIG_SEED` in `content/enemies.ts` and `sim/bigseeds.ts`. */

@@ -47,18 +47,48 @@ function hurtTo(state: GameState, boss: SeedCracker, part: number): SimEvent[] {
 const ATTACK_EVENTS = new Set(["seed-crack", "seed-toss", "seed-slam", "boss-leap", "leap-land"]);
 
 describe("the seed cracker", () => {
-  test("flies in from the top, cries out, and then hovers on its line: nothing hurts it before", () => {
+  test("sits on its pile, which comes with the ground; it sees Seven, lifts off, cries out, and hovers: nothing hurts it before", () => {
     const { state, boss } = fight();
     expect(boss.y).toBe(entryStart(BOSS));
-    const events = runUntil(state, () => boss.state === "roaring");
-    expect(boss.y).toBeCloseTo(TOP, 0);
-    expect(events.filter((event) => event.type === "boss-roar")).toHaveLength(1);
+    step(state, NO_INPUT);
+    // The pile comes with the ground from over the field: the boss sits on it, it cracks grains.
+    expect(boss.state).toBe("entering");
+    runUntil(state, () => state.tick >= TICKS_PER_SECOND);
+    expect(boss.y).toBeGreaterThan(BOSS.entrance.pileY);
+    expect(boss.up).toBe(0);
     expect(seedCrackerDamage(boss, 10)).toBe(0);
     expect(isSeedCrackerHarmless(boss)).toBe(true);
+    runUntil(state, () => boss.state === "noticing");
+    // The arrival is over: the pile lies at its place.
+    expect(boss.y).toBe(BOSS.entrance.pileY);
+    expect(state.tick / TICKS_PER_SECOND).toBeCloseTo(
+      BOSS.entrySeconds + BOSS.entrance.unawareSeconds,
+      1,
+    );
+    runUntil(state, () => boss.state === "rising");
+    expect(seedCrackerDamage(boss, 10)).toBe(0);
+    const events = runUntil(state, () => boss.state === "roaring");
+    expect(boss.up).toBe(1);
+    expect(boss.y).toBeCloseTo(TOP, 0);
+    expect(events.filter((event) => event.type === "boss-roar")).toHaveLength(1);
     expect(cryLengthOf(boss)).toBe(BOSS.roarSeconds);
     runUntil(state, () => boss.state === "hovering");
     expect(cryLengthOf(boss)).toBeNull();
     expect(isSeedCrackerHarmless(boss)).toBe(false);
+  });
+
+  test("in a new try after a death, its pile is there at once, and its entrance is short", () => {
+    const state = createState(1, BOSS_WAVES.seedcracker);
+    state.round.again = true;
+    const boss = bossOf(state);
+    step(state, NO_INPUT);
+    step(state, NO_INPUT);
+    expect(boss.y).toBe(BOSS.entrance.pileY);
+    runUntil(state, () => boss.state === "roaring");
+    const { again } = BOSS.entrance;
+    expect(state.tick / TICKS_PER_SECOND).toBeLessThan(
+      again.unawareSeconds + again.noticeSeconds + again.riseSeconds + 0.2,
+    );
   });
 
   test("follows Seven to the side on its line, slowly, and not too near the edges", () => {

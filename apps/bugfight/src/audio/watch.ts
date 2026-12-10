@@ -55,6 +55,7 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
     rearing: "bossRear",
     spitting: "bossSpit",
   },
+  seedcracker: { entering: "bossIntro", rising: "bossLeap" },
   antqueen: {
     entering: "bossIntro",
     flying: "queenFly",

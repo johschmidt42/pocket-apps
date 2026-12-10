@@ -125,6 +125,19 @@ export const ANGRY: Mood = {
   pupil: 0.85,
   rage: 0.6,
 };
+/**
+ * Surprised: wide open eyes, raised brows, small pupils. For the moment in which a boss sees Seven in its entrance (the
+ * big caterpillar, the seed cracker).
+ */
+export const SURPRISED: Mood = {
+  lid: 3,
+  slant: -0.12,
+  brow: -0.25,
+  browDown: -2.5,
+  eye: 1.12,
+  pupil: 0.5,
+  rage: 0,
+};
 /** Furious, in a cry: steep lids and brows, small pupils in red eyes. */
 export const FURIOUS: Mood = {
   lid: 0.5,

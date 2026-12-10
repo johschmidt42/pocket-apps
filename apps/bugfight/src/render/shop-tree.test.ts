@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { VISIT } from "../sim/lesson.ts";
-import { arrivalLeft } from "./arrival.ts";
+import { arrivalLeft } from "../sim/arrival.ts";
 import { departGone, departPace } from "./shop-tree.ts";
 
 describe("the flight at the shop", () => {

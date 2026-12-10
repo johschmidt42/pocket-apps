@@ -9,7 +9,7 @@ import {
   FURIOUS,
   mixMood,
   restMood,
-  type Mood,
+  SURPRISED,
 } from "./boss-face.ts";
 import { addPoses, bothSides, ease, keys, wave, type Pose } from "./pose.ts";
 
@@ -464,17 +464,6 @@ function drum(input: FigureInput, seconds: number): Pose {
     bothSides("jaw-right", { turn: [0, 0, 0.4 * tap] }),
   );
 }
-
-/** Surprised: wide open eyes, raised brows, small pupils. For the moment in which it sees Seven. */
-const SURPRISED: Mood = {
-  lid: 3,
-  slant: -0.12,
-  brow: -0.25,
-  browDown: -2.5,
-  eye: 1.12,
-  pupil: 0.5,
-  rage: 0,
-};
 
 /**
  * It sees Seven in its entrance (`seconds` long): it stops chewing, lifts its head from the leaf and stares at him

@@ -2220,8 +2220,27 @@ export const SEED_CRACKER = {
   /** Its body is about 190 units wide: the circle covers its head and its middle. */
   radius: 85,
   hitPoints: 1600,
-  /** It flies in from the top in this time. Then it cries out for `roarSeconds`. */
-  entrySeconds: 2.4,
+  /**
+   * Its entrance (the user's wish, 2026-12-10: as the entrance of the big caterpillar): it sits on its pile of grains,
+   * and the pile comes with the ground in the arrival (`ARRIVAL`, `entrySeconds`). It cracks grains on for
+   * `unawareSeconds`: it has not seen Seven. Then it sees him (`noticeSeconds`): it stares, drops its grain and gets
+   * furious. It lifts off its pile and flies up to its line in `riseSeconds`. Then it cries out for `roarSeconds`. In a
+   * new try after a death, the pile is there at once, and the entrance is short (`again`).
+   */
+  entrySeconds: ARRIVAL.seconds,
+  entrance: {
+    /**
+     * The height of its pile of grains over the middle of the field: near the top edge, over its line. It sits on it,
+     * then it flies down to its line in front of its store.
+     */
+    pileY: 330,
+    unawareSeconds: 1.2,
+    noticeSeconds: 0.9,
+    riseSeconds: 1.1,
+    /** On its pile it looks this much smaller: it sits on the floor, far from the camera. */
+    sitting: 0.22,
+    again: { unawareSeconds: 0, noticeSeconds: 0.5, riseSeconds: 0.7 },
+  },
   roarSeconds: 1.8,
   rageSeconds: 1.8,
   /**
