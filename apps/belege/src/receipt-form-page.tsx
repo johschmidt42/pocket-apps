@@ -27,10 +27,12 @@ import { Textarea } from "@pocket-apps/ui/components/textarea";
 import {
   ArrowLeft,
   Camera,
+  CircleCheck,
   FileText,
   LoaderCircle,
   Paperclip,
   Plus,
+  RotateCcw,
   Sparkles,
   X,
 } from "lucide-react";
@@ -108,6 +110,8 @@ export function ReceiptFormPage({
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const [error, setError] = useState<string | null>(null);
   const [usage, setUsage] = useState<AiUsage | null>(null);
+  // True after the AI read the picked file. Then a new read is a quiet button with a question.
+  const [readDone, setReadDone] = useState(false);
   const request = useRef<AbortController | null>(null);
   const group = data.groups.find((item) => item.id === draft.groupId) ?? data.groups[0];
 
@@ -131,6 +135,7 @@ export function ReceiptFormPage({
 
   function pickFile(picked: File) {
     setFile(picked);
+    setReadDone(false);
     setError(null);
     const next = { ...draft, fileName: picked.name };
     onDraft(next);
@@ -168,6 +173,7 @@ export function ReceiptFormPage({
       return;
     }
     onDraft(draftFromAnswer(base, result.data, group));
+    setReadDone(true);
   }
 
   /** The AI gives a title for the checked lines. Only their texts and the vendor go to it. */
@@ -302,6 +308,7 @@ export function ReceiptFormPage({
                   disabled={busy}
                   onClick={() => {
                     setFile(null);
+                    setReadDone(false);
                     onDraft({ ...draft, fileName: receipt?.file?.originalName ?? null });
                   }}
                 >
@@ -604,6 +611,27 @@ export function ReceiptFormPage({
                   }}
                 >
                   Abbrechen
+                </Button>
+              </div>
+            ) : readDone ? (
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <CircleCheck aria-hidden="true" className="size-4" />
+                  Die KI hat den Beleg gelesen.
+                </p>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={busy}
+                  onClick={() => {
+                    const question =
+                      "Die KI liest den Beleg noch einmal. Deine Änderungen an den Positionen gehen verloren.";
+                    if (window.confirm(question)) void read(askAi, picked, draft);
+                  }}
+                >
+                  <RotateCcw data-icon="inline-start" />
+                  Noch einmal lesen
                 </Button>
               </div>
             ) : (
