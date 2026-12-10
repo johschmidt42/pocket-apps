@@ -57,6 +57,17 @@ describe("the sound of an event", () => {
   it("gives each trick of Seven its own whoosh", () => {
     expect(soundFor({ type: "seven-trick", trick: "flip" })).toBe("trickFlip");
     expect(soundFor({ type: "seven-trick", trick: "twist" })).toBe("trickTwist");
+    // The ticks of the finale drum climb: 6 stones left is the lowest, 2 the highest.
+    const tick = (left: number) => soundFor({ type: "finale-tick", left });
+    expect([6, 5, 4, 3, 2].map(tick)).toEqual([
+      "finaleTick1",
+      "finaleTick2",
+      "finaleTick3",
+      "finaleTick4",
+      "finaleTick5",
+    ]);
+    expect(tick(9)).toBe("finaleTick1");
+    expect(tick(1)).toBe("finaleTick5");
   });
 
   it("gives the sparks on the carriers of the queen their hit, and the other events their sound", () => {

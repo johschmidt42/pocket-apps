@@ -1,5 +1,6 @@
 import { AdditiveBlending, Color, Group, Mesh, MeshBasicMaterial, PlaneGeometry } from "three";
 import { MUZZLE_Y } from "../content/tuning.ts";
+import { FINALE_TICK_STONES } from "../sim/seeds.ts";
 import type { GameState } from "../sim/state.ts";
 import { createGlowTexture } from "./glow-texture.ts";
 import { LAYER } from "./stage.ts";
@@ -14,9 +15,6 @@ export type FinaleView = {
   update: (state: GameState, seconds: number) => void;
   dispose: () => void;
 };
-
-/** The glow starts at this number of stones left. */
-export const FINALE_WARN_STONES = 4;
 
 export function createFinaleView(): FinaleView {
   const object = new Group();
@@ -51,12 +49,12 @@ export function createFinaleView(): FinaleView {
         player.weapon === "seeds" &&
         !magazine.locked &&
         magazine.rounds > 0 &&
-        magazine.rounds <= FINALE_WARN_STONES &&
+        magazine.rounds <= FINALE_TICK_STONES &&
         state.over === null;
       object.visible = warn;
       if (!warn) return;
-      // From 0.25 (4 stones left) to 1 (only the blast stone).
-      const strength = (FINALE_WARN_STONES + 1 - magazine.rounds) / FINALE_WARN_STONES;
+      // From 1/6 (6 stones left) to 1 (only the blast stone).
+      const strength = (FINALE_TICK_STONES + 1 - magazine.rounds) / FINALE_TICK_STONES;
       const beat = 0.5 + 0.5 * Math.sin(time * Math.PI * 2 * (2 + 5 * strength));
       object.position.set(player.x, player.y + MUZZLE_Y, LAYER.shots + 5);
       glow.scale.setScalar((40 + 90 * strength) * (0.8 + 0.4 * beat));

@@ -42,12 +42,17 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
     return used;
   });
   if (result !== null) events.push({ type: "seed-shot" });
-  // Only the blast stone of the finale drum is left: the player hears and sees it.
-  if (result === "used" && player.drum === "finale" && player.gauges.seeds.rounds === 1) {
-    events.push({ type: "finale-ready" });
+  // The last stones of the finale drum tick higher and higher; when only the blast stone is left, the player hears
+  // and sees it.
+  const left = player.gauges.seeds.rounds;
+  if (result === "used" && player.drum === "finale" && left <= FINALE_TICK_STONES) {
+    events.push(left === 1 ? { type: "finale-ready" } : { type: "finale-tick", left });
   }
   if (result === "emptied") events.push({ type: "drum-empty" });
 }
+
+/** The finale drum ticks from this number of stones left (the glow of `render/finale-view.ts` starts there too). */
+export const FINALE_TICK_STONES = 6;
 
 /**
  * A stone killed an enemy. The refill drum (`SeedDrum` "refill") gets stones back, up to its full size.

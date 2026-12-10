@@ -37,6 +37,11 @@ export const SOUND_NAMES = [
   "fluffHit",
   "empty",
   "weaponReady",
+  "finaleTick1",
+  "finaleTick2",
+  "finaleTick3",
+  "finaleTick4",
+  "finaleTick5",
   "weaponSwitch",
   "gasLoop",
   "beamLoop",
@@ -440,6 +445,21 @@ function slower(sound: Sound, rate: number): Sound {
   };
 }
 
+/**
+ * The tick of the finale drum at a step (`finaleTick1` to `finaleTick5`, the stones 6 to 2 before the blast stone):
+ * the three takes of `finaleTick` as candidates, played two half tones higher at each step. Its pitch does not vary:
+ * the player hears the ticks climb to the blast stone. A higher tick is shorter and sounds quieter: the volumes make
+ * the ticks a little louder at each step instead (from −39 to −37 LUFS).
+ */
+function tickAt(step: number, volume: number): Candidates {
+  const rate = 2 ** ((2 * step) / 12);
+  const at = (take: number): Sound => ({
+    ...slower(recording(`finaleTick-${String(take)}`, volume, 0.05), rate),
+    variation: { ...RECORDED, pitch: 0 },
+  });
+  return { a: at(1), b: at(2), c: at(3) };
+}
+
 /** One take of a prompt as the only candidate. The other takes stay in the library. */
 function oneTake(file: string, volume: number, gap: number): Candidates {
   return { a: recording(file, volume, gap) };
@@ -740,6 +760,12 @@ export const SOUNDS = {
   // library.
   reloadTick: oneTake("reloadTick-3", 0.16, 0.6), // -44
   weaponReady: oneTake("weaponReady-3", 0.22, 0.8), // -38
+  finaleTick1: tickAt(0, 0.2), // -39
+  finaleTick2: tickAt(1, 0.25), // -38.5
+  finaleTick3: tickAt(2, 0.29), // -38
+  finaleTick4: tickAt(3, 0.32), // -37.5
+  finaleTick5: tickAt(4, 0.37), // -37
+
   weaponSwitch: oneTake("weaponSwitch-3", 0.38, 0.7), // -40
   gasLoop: oneTake("loop-gasLoop-1", 0.75, 3.2), // -36
   beamLoop: oneTake("loop-beamLoop-1", 0.48, 3.2), // -36

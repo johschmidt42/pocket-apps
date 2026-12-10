@@ -73,6 +73,8 @@ export type SimEvent =
   | { type: "seed-burn"; x: number; y: number }
   /** A resin stone sticks an enemy. */
   | { type: "seed-stick"; x: number; y: number }
+  /** The finale drum has `left` stones (6 to 2): a tick that climbs to the blast stone. */
+  | { type: "finale-tick"; left: number }
   /** Only the blast stone of the finale drum is left: the next shot is the blast. */
   | { type: "finale-ready" }
   /** The blast stone of the finale drum bursts. */

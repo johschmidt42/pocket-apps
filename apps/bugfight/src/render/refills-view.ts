@@ -32,9 +32,9 @@ const FLIGHT_SECONDS = 0.45;
 const STAGGER_SECONDS = 0.08;
 /** The height of the bow of a flight, to the side of its line. */
 const BOW = 70;
-/** The size of a stone, and of the faint white light behind it. */
-const STONE = 7;
-const STREAK = 16;
+/** The size of a stone, and of the faint white light behind it (30 % smaller than first: the user's wish). */
+const STONE = 4.9;
+const STREAK = 11;
 
 type Flight = { fromX: number; fromY: number; age: number; side: number; group: Group };
 

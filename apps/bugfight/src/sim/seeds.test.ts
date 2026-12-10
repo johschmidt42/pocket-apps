@@ -335,6 +335,14 @@ describe("the refill and the finale drums (a prototype of the upgrades)", () => 
     state.player.gauges.seeds.rounds = 2;
     // The shot before the blast stone tells that the blast stone is next.
     expect(count(step(state, FIRE), "finale-ready")).toBe(1);
+    // Before, the last stones tick: from 6 stones left.
+    const ticking = twoInLine("plain");
+    ticking.player.drum = "finale";
+    ticking.player.gauges.seeds.rounds = 8;
+    const ticks = run(ticking, 1, FIRE).flatMap((event) =>
+      event.type === "finale-tick" ? [event.left] : [],
+    );
+    expect(ticks).toEqual([6, 5, 4, 3, 2]);
     expect(state.seeds.at(-1)?.finale).toBe(false);
     run(state, 0.2, FIRE);
     const blast = state.seeds.find((seed) => seed.finale);

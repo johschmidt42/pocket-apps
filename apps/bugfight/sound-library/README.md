@@ -561,6 +561,17 @@ for 0.4 seconds: the API needs at least 0.5.
 | `hitHoney-*`      | 0.5     | play  | all, A to C | A small seed hits a tight round ball full of honey: a short soft sticky thwack, a muffled wet thump                          |
 | `honeyDrop-*`     | 0.5     | play  | all, A to C | A thick drop of honey drips down: a soft slow gooey plop, sticky and cute                                                    |
 
+## Prompts of the finale drum (2026-12-10)
+
+The ticks of the finale drum of the "Kernspucker" (a prototype of the upgrades, the user's wish): in the last 6 stones
+before the blast stone, each shot ticks. The game plays the takes two half tones higher at each step and a little
+louder (`finaleTick1` to `finaleTick5`, `tickAt()` in `src/content/sounds.ts`). All takes are candidates in the sound
+lab; candidate A plays.
+
+| Files          | Seconds | Style | Game        | Prompt                                                                                                               |
+| -------------- | ------- | ----- | ----------- | -------------------------------------------------------------------------------------------------------------------- |
+| `finaleTick-*` | 0.5     | play  | all, A to C | One short crisp tick of a small wooden and brass toy ratchet, a single dry bright click like a fuse counter, no echo |
+
 ## Prompts of the seed cracker (2026-12-10)
 
 The mini boss of chapter 1 (see DESIGN.md): its attacks and the bounce of its big seeds. All takes are candidates in the

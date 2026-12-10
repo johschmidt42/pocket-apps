@@ -92,6 +92,8 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "seed-burn": "lensHot",
   "seed-stick": "hitHoney",
   // The blast stone of the finale drum bursts; a kill gives the refill drum stones back.
+  // Each tick of the finale drum is higher (`FINALE_TICKS` in `soundFor()`): this entry is only for the list.
+  "finale-tick": "finaleTick1",
   "finale-ready": "weaponReady",
   "finale-blast": "blast",
   "stones-back": "reloadTick",
@@ -217,6 +219,21 @@ const IMPACTS: Record<1 | 3, SoundName> = {
   3: "caveinClod",
 };
 
+/** The ticks of the finale drum, from 6 stones left (the lowest) to 2 (the highest). */
+const FINALE_TICKS = [
+  "finaleTick1",
+  "finaleTick2",
+  "finaleTick3",
+  "finaleTick4",
+  "finaleTick5",
+] as const satisfies readonly SoundName[];
+
+/** The tick of the finale drum with `left` stones: higher with fewer stones. */
+function finaleTickOf(left: number): SoundName {
+  const step = Math.min(Math.max(FINALE_TICKS.length + 1 - left, 0), FINALE_TICKS.length - 1);
+  return FINALE_TICKS[step] ?? "finaleTick1";
+}
+
 /** The sound of an event. */
 export function soundFor(event: SimEvent): SoundName {
   if (event.type === "enemy-hit") return hitOf(event.kind);
@@ -224,6 +241,7 @@ export function soundFor(event: SimEvent): SoundName {
   if (event.type === "enemy-died") return deathOf(event.kind);
   if (event.type === "seven-trick") return TRICK_SOUNDS[event.trick];
   if (event.type === "drop-caught") return DROP_SOUNDS[event.kind];
+  if (event.type === "finale-tick") return finaleTickOf(event.left);
   if (event.type === "clod-impact") return IMPACTS[event.size];
   return EVENT_SOUNDS[event.type];
 }

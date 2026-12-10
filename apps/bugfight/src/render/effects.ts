@@ -1188,6 +1188,9 @@ export function createEffects(seed: number): Effects {
           case "seed-stick":
             particles.burst(event.x, event.y, RESIN_SPLASH);
             break;
+          // The ticks of the finale drum: the glow at the muzzle shows them (`finale-view.ts`).
+          case "finale-tick":
+            break;
           // Only the blast stone is left: a ring of hot sparks around the muzzle.
           case "finale-ready":
             particles.burst(player.x, player.y + MUZZLE_Y, FINALE_READY);
