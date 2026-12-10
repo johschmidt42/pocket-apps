@@ -1,9 +1,12 @@
 import { z } from "zod";
-import type { AntGroup } from "./enemies.ts";
+import { isOneOf } from "@pocket-apps/core/one-of";
+import { BODY_GAP, bodyOf, ENEMY_KINDS, roomOf, type AntGroup, type BlockKind } from "./enemies.ts";
 import {
+  BLOCKS,
   BOSS_CHOICES,
   BOSS_WAVES,
   ENEMY_CHOICES,
+  GROUP_OF,
   WAVES,
   type EnemyChoice,
   type Wave,
@@ -196,7 +199,9 @@ const GROUPS_OF: Record<EnemyChoice, GroupKey[]> = {
  * The groups that have a place in a band across the field (a `top`), from the highest band down. In a mixed wave,
  * each of these groups gets its own band. The other groups have their places at the edges (the earwigs), on their
  * threads (the weavers, the mothers), low on blades of grass (the glowworms), or they come one after the other (the
- * caterpillars).
+ * caterpillars). The row of the trap-jaw ants is over the blocks: a block can dive or circle down (`BAND_MOTIONS`),
+ * and all blocks under it move with it. The wood ants have the highest band of the blocks: their fans aim at Seven,
+ * and from high up, the gaps of a fan are wide.
  */
 const BANDED: GroupKey[] = [
   "wasps",
@@ -207,13 +212,13 @@ const BANDED: GroupKey[] = [
   "guards",
   "stinkbugs",
   "hornets",
+  "trapjaws",
+  "woodants",
   "ants",
   "carpenters",
   "fireants",
   "leafcutters",
-  "woodants",
   "kamikazes",
-  "trapjaws",
   "fireflies",
   "mosquitoes",
   "anopheles",
@@ -328,16 +333,51 @@ function withoutEmpty(wave: LooseWave): Wave {
   return clean;
 }
 
-/** Each group of the wave in its band: the first one highest. */
+/** The largest radius of the kinds of enemies of a group. */
+function radiusOf(key: GroupKey): number {
+  return Math.max(
+    ...ENEMY_KINDS.filter((kind) => GROUP_OF[kind] === key).map((kind) => bodyOf(kind).radius),
+  );
+}
+
+/** The kind of each block. */
+const KIND_OF_BLOCK = {
+  ants: "ant",
+  carpenters: "carpenter",
+  fireants: "fireant",
+  leafcutters: "leafcutter",
+  woodants: "woodant",
+  kamikazes: "kamikaze",
+} as const satisfies Record<(typeof BLOCKS)[number], BlockKind>;
+
+/** How far the lowest row of a group is under its top: the rows of a block, with the room of its kind. */
+function depthOf(wave: Wave, key: GroupKey): number {
+  if (!isOneOf(BLOCKS, key)) return 0;
+  const block = wave[key];
+  if (block === undefined) return 0;
+  return (block.rows - 1) * Math.max(block.spacingY, roomOf(KIND_OF_BLOCK[key]));
+}
+
+/**
+ * Each group of the wave in its band: the first one highest. A band is at its height in `BAND_TOPS`, or lower if the
+ * group over it needs the room: the bodies of two bands keep the gap of a formation (`BODY_GAP`; the user, 2026-12-10:
+ * the ants were sometimes much too close, and the rows of two blocks touched).
+ */
 function inBands(wave: Wave, banded: GroupKey[]): Wave {
   const tops = BAND_TOPS[banded.length];
   if (tops === undefined) return wave;
   const placed: Wave = { ...wave };
+  let lowest = Infinity;
+  let radiusAbove = 0;
   banded.forEach((key, index) => {
     const group = wave[key];
-    const top = tops[index];
-    if (group !== undefined && top !== undefined)
-      Object.assign(placed, { [key]: { ...group, top } });
+    const wanted = tops[index];
+    if (group === undefined || wanted === undefined) return;
+    const radius = radiusOf(key);
+    const top = Math.min(wanted, lowest - radiusAbove - radius - BODY_GAP);
+    Object.assign(placed, { [key]: { ...group, top } });
+    lowest = top - depthOf(wave, key);
+    radiusAbove = radius;
   });
   return placed;
 }

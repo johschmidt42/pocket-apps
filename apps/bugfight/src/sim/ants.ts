@@ -1,14 +1,15 @@
 import { ANT, type AntGroup } from "../content/enemies.ts";
 import { setState, ticksOf, type Point } from "./enemy-helpers.ts";
 import { TICK_SECONDS } from "./field.ts";
-import { blockStarts, entryOf, placeOf } from "./formations.ts";
+import { blockStarts, entryOf, placeOf, waveTick } from "./formations.ts";
+import { inView, volleyOf } from "./motions.ts";
 import type { SimEvent } from "./events.ts";
 import { random } from "./random.ts";
 import type { Ant, Enemy, FireAnt, GameState, Leafcutter } from "./state.ts";
 
 /** Adds the block of ants of a wave to the list. All wait out of the field. */
 export function addAnts(block: AntGroup, enemies: Enemy[]): void {
-  for (const { column, row, side, start, delayTicks } of blockStarts(block)) {
+  for (const { column, row, side, start, delayTicks } of blockStarts(block, "ant")) {
     enemies.push({
       kind: "ant",
       id: enemies.length + 1,
@@ -45,7 +46,9 @@ export function moveInBlock(
   spitEverySeconds: number,
   events: SimEvent[],
 ): void {
-  const place = placeOf(block, ant, state.tick);
+  const place = placeOf(block, ant, waveTick(state));
+  // A block that flies by spits a short volley while it is over the field, and nothing out of it.
+  const every = spitEverySeconds / volleyOf(block);
 
   if (ant.state === "waiting") {
     if (ant.stateTicks < ant.delayTicks) return;
@@ -62,7 +65,7 @@ export function moveInBlock(
   ant.x = place.x;
   ant.y = place.y;
   if (ant.state === "formation") {
-    if (state.over === null && random(state) < TICK_SECONDS / spitEverySeconds) {
+    if (state.over === null && inView(ant) && random(state) < TICK_SECONDS / every) {
       setState(ant, "spitting");
     }
     return;

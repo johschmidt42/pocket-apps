@@ -125,10 +125,13 @@ describe("the options in the address", () => {
       pattern: { formation: "ring", entry: "loop", flights: 2 },
     });
     expect(readOptions("?entry=rain")).toMatchObject({ pattern: { entry: "rain" } });
+    expect(readOptions("?formation=wheels&entry=rise&motion=flyby")).toMatchObject({
+      pattern: { formation: "wheels", entry: "rise", motion: "flyby" },
+    });
     // An unknown weapon or enemy and a value that is no number are no options.
     expect(
       readOptions(
-        "?weapon=laser&level=abc&spots=&rows=x&enemies=dragonflies&scene=moon&special=swatter&formation=star&entry=tunnel&flights=many",
+        "?weapon=laser&level=abc&spots=&rows=x&enemies=dragonflies&scene=moon&special=swatter&formation=star&entry=tunnel&motion=loops&flights=many",
       ),
     ).toEqual({
       debug: false,
@@ -277,7 +280,7 @@ describe("the game", () => {
     await vi.waitFor(() => {
       expect(state().enemies).toHaveLength(40);
     });
-    expect(state().wave.ants).toMatchObject({ formation: "wedge", entry: "snake", flights: 2 });
+    expect(state().wave.ants).toMatchObject({ formation: "wedge", entry: "rise", motion: "dive" });
     expect(game.info().hud.level).toBe(10);
   }, 20000);
 

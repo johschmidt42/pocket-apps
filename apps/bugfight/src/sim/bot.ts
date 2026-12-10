@@ -238,6 +238,7 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     }
     const emptying = hint === "empty";
 
+    wantX = outOfRisingLanes(state, wantX);
     const away = awayFromStink(state, wantX, wantY);
     wantX = away.x;
     wantY = away.y;
@@ -365,10 +366,35 @@ const ENTRY_LOOK_AHEAD = [0, 0.08, 0.16];
 /** The bot keeps this far from the body of an enemy on its way in. */
 const ENTRY_MARGIN = 25;
 
-/** True if an enemy is in a block whose way in goes low into the field (`LOW_WAYS`). */
-function goesLow(state: GameState, enemy: Enemy): boolean {
+/** The way in of the block of an enemy, if it goes low into the field (`LOW_WAYS`); else null. */
+function lowWayOf(state: GameState, enemy: Enemy): (typeof LOW_WAYS)[number] | null {
   const group = groupOf(state.wave, enemy.kind);
-  return group !== undefined && "entry" in group && isOneOf(LOW_WAYS, group.entry);
+  return group !== undefined && "entry" in group && isOneOf(LOW_WAYS, group.entry)
+    ? group.entry
+    : null;
+}
+
+/** The bot keeps this far to the side of the lane of an ant that rises from the bottom edge (the way "rise"). */
+const RISE_KEEP = 45;
+
+/**
+ * The x that the bot wants, out of the lanes of the ants that rise under it or near it (the way "rise"): it goes to
+ * the side, not up. (In a zone around the ant, the bot fled up in front of it, into the block.)
+ */
+function outOfRisingLanes(state: GameState, wantX: number): number {
+  const { player } = state;
+  let x = wantX;
+  for (const enemy of state.enemies) {
+    if (enemy.state !== "entering" || lowWayOf(state, enemy) !== "rise") continue;
+    // An ant that rose past the bot is no danger.
+    if (enemy.y > player.y + 60) continue;
+    const keep = bodyOf(enemy.kind).radius + RISE_KEEP;
+    if (Math.abs(x - enemy.x) >= keep) continue;
+    const side = player.x >= enemy.x ? 1 : -1;
+    const wanted = enemy.x + side * (keep + 10);
+    x = Math.abs(wanted) < FIELD.width / 2 - EDGE_KEEP ? wanted : enemy.x - side * (keep + 10);
+  }
+  return x;
 }
 
 /**
@@ -377,7 +403,11 @@ function goesLow(state: GameState, enemy: Enemy): boolean {
  */
 function entryZones(state: GameState): Zone[] {
   return state.enemies
-    .filter((enemy) => enemy.state === "entering" && goesLow(state, enemy))
+    .filter((enemy) => {
+      const way = enemy.state === "entering" ? lowWayOf(state, enemy) : null;
+      // The ants that rise have their lanes (`outOfRisingLanes()`).
+      return way !== null && way !== "rise";
+    })
     .flatMap((enemy) => {
       const keep = bodyOf(enemy.kind).radius + ENTRY_MARGIN;
       const speedX = (enemy.x - enemy.prevX) / TICK_SECONDS;

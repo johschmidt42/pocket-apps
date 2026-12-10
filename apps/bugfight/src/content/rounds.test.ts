@@ -16,6 +16,7 @@ import {
   type Round,
 } from "./rounds.ts";
 import { BOSS_WAVES, WAVES } from "./waves.ts";
+import { ANT, BODY_GAP, CARPENTER, LEAFCUTTER, MOSQUITO, WOODANT } from "./enemies.ts";
 
 describe("a round", () => {
   test("starts with one wave of ants, and offers each choice but 'all' for a wave", () => {
@@ -140,15 +141,33 @@ describe("the waves of a round", () => {
     expect(Object.keys(wave).sort()).toEqual(["ants", "bombardiers", "mosquitoes"]);
     expect(wave.bombardiers!.top).toBe(420);
     expect(wave.ants!.top).toBe(300);
-    expect(wave.mosquitoes!.top).toBe(170);
     // A block in a band has at most 2 rows.
     expect(wave.ants!.rows).toBe(2);
+    // The band under the block is lower than 170: the bodies keep the gap to its lowest row.
+    const lowestAnts = wave.ants!.top - wave.ants!.spacingY;
+    expect(wave.mosquitoes!.top).toBe(lowestAnts - ANT.radius - MOSQUITO.radius - BODY_GAP);
     // 3 choices: each one 0.6 times its enemies.
     expect(wave.bombardiers!.count).toBe(2);
     // Two choices: two bands.
     const two = waveOfChoices(["fireants", "chafers"], 1);
     expect(two.chafers!.top).toBe(400);
     expect(two.fireants!.top).toBe(230);
+    // The row of the trap-jaw ants is over the blocks: the blocks can dive under it.
+    const jaws = waveOfChoices(["fireants", "trapjaws"], 1);
+    expect(jaws.trapjaws!.top).toBe(400);
+    expect(jaws.fireants!.top).toBe(230);
+  });
+
+  test("the rows of the blocks in three bands keep the gap between their bodies", () => {
+    const wave = waveOfChoices(["woodants", "leafcutters", "carpenters"], 1);
+    const bands = [wave.carpenters!, wave.leafcutters!, wave.woodants!];
+    const radii = [CARPENTER.radius, LEAFCUTTER.radius, WOODANT.radius];
+    for (let band = 1; band < bands.length; band++) {
+      const above = bands[band - 1]!;
+      const lowest = above.top - (above.rows - 1) * above.spacingY;
+      const gap = lowest - bands[band]!.top - radii[band - 1]! - radii[band]!;
+      expect(gap).toBeGreaterThanOrEqual(BODY_GAP);
+    }
   });
 
   test("a group that two choices bring comes one time, and groups with no band keep their places", () => {

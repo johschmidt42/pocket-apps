@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import {
   ANT,
   BLOCK_ENTRIES,
+  roomOf,
   type AntGroup,
   type BlockEntry,
   type BlockFormation,
@@ -30,6 +31,7 @@ const blockOf = (
 });
 
 const member = (column: number, row: number, side: -1 | 1 = -1, stateTicks = 0): InBlock => ({
+  kind: "ant",
   column,
   row,
   side,
@@ -38,7 +40,9 @@ const member = (column: number, row: number, side: -1 | 1 = -1, stateTicks = 0):
 
 /** All places of a block at a tick. */
 const placesOf = (block: AntGroup, tick = 0) =>
-  blockStarts(block).map((start) => placeOf(block, { ...start, stateTicks: 0 }, tick));
+  blockStarts(block, "ant").map((start) =>
+    placeOf(block, { ...start, kind: "ant", stateTicks: 0 }, tick),
+  );
 
 const outOfField = (point: { x: number; y: number }) =>
   Math.abs(point.x) > FIELD.width / 2 || Math.abs(point.y) > FIELD.height / 2;
@@ -108,15 +112,17 @@ describe("the ways in of a block", () => {
   test("each way starts out of the field and ends at the place", () => {
     for (const entry of BLOCK_ENTRIES) {
       const block = blockOf("block", entry);
-      for (const start of blockStarts(block)) {
+      for (const start of blockStarts(block, "ant")) {
         expect(outOfField(start.start)).toBe(true);
-        const place = placeOf(block, { ...start, stateTicks: 0 }, 0);
-        expect(entryStart(block, { ...start, stateTicks: 0 }, place)).toEqual(start.start);
-        const end = entryOf(block, { ...start, stateTicks: 100_000 }, place);
+        const place = placeOf(block, { ...start, kind: "ant", stateTicks: 0 }, 0);
+        expect(entryStart(block, { ...start, kind: "ant", stateTicks: 0 }, place)).toEqual(
+          start.start,
+        );
+        const end = entryOf(block, { ...start, kind: "ant", stateTicks: 100_000 }, place);
         expect(end.arrived).toBe(true);
         expect(end.point.x).toBeCloseTo(place.x, 6);
         expect(end.point.y).toBeCloseTo(place.y, 6);
-        expect(entryOf(block, { ...start, stateTicks: 1 }, place).arrived).toBe(false);
+        expect(entryOf(block, { ...start, kind: "ant", stateTicks: 1 }, place).arrived).toBe(false);
       }
     }
   });
@@ -177,7 +183,7 @@ describe("the ways in of a block", () => {
 
   test("the snake: a flight comes from one side on one line, the farthest places first", () => {
     const block = blockOf("block", "snake");
-    const starts = blockStarts(block);
+    const starts = blockStarts(block, "ant");
     expect(new Set(starts.map((start) => start.side))).toEqual(new Set([-1]));
     const first = starts.reduce((a, b) => (a.delayTicks <= b.delayTicks ? a : b));
     expect(first.column).toBe(block.columns - 1);
@@ -192,9 +198,9 @@ describe("the ways in of a block", () => {
 
   test("the rain: each member falls from over its place, column by column", () => {
     const block = blockOf("block", "rain");
-    const starts = blockStarts(block);
+    const starts = blockStarts(block, "ant");
     for (const start of starts) {
-      const place = placeOf(block, { ...start, stateTicks: 0 }, 0);
+      const place = placeOf(block, { ...start, kind: "ant", stateTicks: 0 }, 0);
       expect(start.start.x).toBeCloseTo(place.x, 6);
       expect(start.start.y).toBeGreaterThan(FIELD.height / 2);
     }
@@ -206,7 +212,7 @@ describe("the ways in of a block", () => {
 
   test("the loop: each half of the block comes from its own corner, with a loop low in the field", () => {
     const block = blockOf("block", "loop");
-    const starts = blockStarts(block);
+    const starts = blockStarts(block, "ant");
     expect(starts.filter((start) => start.side === -1)).toHaveLength(20);
     const left = member(0, 0, -1);
     const place = placeOf(block, left, 0);
@@ -219,7 +225,7 @@ describe("the ways in of a block", () => {
 
   test("the flights come one after the other, in turns from the left and from the right", () => {
     const block = blockOf("block", "snake", 2);
-    const starts = blockStarts(block);
+    const starts = blockStarts(block, "ant");
     const top = starts.filter((start) => start.row < 2);
     const bottom = starts.filter((start) => start.row >= 2);
     expect(new Set(top.map((start) => start.side))).toEqual(new Set([-1]));
@@ -227,20 +233,22 @@ describe("the ways in of a block", () => {
     const lastOfTop = Math.max(...top.map((start) => start.delayTicks));
     expect(Math.min(...bottom.map((start) => start.delayTicks))).toBeGreaterThan(lastOfTop);
     // A block has at most one flight per row.
-    const oneRow = blockStarts({ ...block, rows: 1, flights: 3 });
+    const oneRow = blockStarts({ ...block, rows: 1, flights: 3 }, "ant");
     expect(new Set(oneRow.map((start) => start.side))).toEqual(new Set([-1]));
   });
 
   test("in a ring, the side and the order come from the place, not from the column", () => {
     const loop = blockOf("ring", "loop");
-    for (const start of blockStarts(loop)) {
-      const place = placeOf(loop, { ...start, stateTicks: 0 }, 0);
+    for (const start of blockStarts(loop, "ant")) {
+      const place = placeOf(loop, { ...start, kind: "ant", stateTicks: 0 }, 0);
       expect(start.side).toBe(place.x <= 0 ? -1 : 1);
     }
     // The snake: a member that starts later has a place nearer to the side of the start.
     const snake = blockOf("ring", "snake");
-    const byStart = blockStarts(snake).sort((a, b) => a.delayTicks - b.delayTicks);
-    const xs = byStart.map((start) => placeOf(snake, { ...start, stateTicks: 0 }, 0).x);
+    const byStart = blockStarts(snake, "ant").sort((a, b) => a.delayTicks - b.delayTicks);
+    const xs = byStart.map(
+      (start) => placeOf(snake, { ...start, kind: "ant", stateTicks: 0 }, 0).x,
+    );
     for (let index = 1; index < xs.length; index++)
       expect(xs[index]!).toBeLessThanOrEqual(xs[index - 1]!);
   });
@@ -257,9 +265,66 @@ describe("the ways in of a block", () => {
   });
 
   test("the corners: the classic block keeps its order, 20 per corner", () => {
-    const starts = blockStarts(FIRST_ANTS);
+    const starts = blockStarts(FIRST_ANTS, "ant");
     expect(starts.filter((start) => start.side === 1)).toHaveLength(20);
     expect(starts.find((start) => start.column === 0 && start.row === 0)!.delayTicks).toBe(0);
     expect(starts.find((start) => start.column === 9 && start.row === 0)!.delayTicks).toBe(0);
   });
+
+  test("the rise: each member waits under the bottom edge, its head shows first, then it rises to its place", () => {
+    const block = blockOf("block", "rise");
+    const starts = blockStarts(block, "ant");
+    for (const start of starts) expect(start.start.y).toBeLessThan(-FIELD.height / 2);
+    const left = { ...member(0, 3, -1), stateTicks: 0 };
+    const place = placeOf(block, left, 0);
+    const pointAt = (part: number) => {
+      const ticks = Math.round(part * block.entrySeconds * 1.5 * TICKS_PER_SECOND);
+      return entryOf(block, { ...left, stateTicks: ticks }, place).point;
+    };
+    // The warning: for a while, only the head shows over the bottom edge.
+    const peek = pointAt(0.3);
+    expect(peek.y).toBeGreaterThan(-FIELD.height / 2 - ANT.radius);
+    expect(peek.y).toBeLessThan(-FIELD.height / 2 + ANT.radius);
+    expect(pointAt(0.15).y).toBeLessThan(peek.y);
+    // Then it rises past the place of Seven, straight under its place.
+    expect(pointAt(0.8).y).toBeGreaterThan(-100);
+    expect(pointAt(0.8).x).toBeCloseTo(place.x, -1);
+    // Column by column from the side of its flight.
+    const delayOf = (column: number) =>
+      starts.find((start) => start.column === column && start.row === 0)!.delayTicks;
+    expect(delayOf(0)).toBeLessThan(delayOf(5));
+  });
+
+  test("the sides: each half from its side edge, each row at its height, the inner member first", () => {
+    const block = blockOf("block", "sides");
+    const starts = blockStarts(block, "ant");
+    for (const start of starts) {
+      const place = placeOf(block, { ...start, kind: "ant", stateTicks: 0 }, 0);
+      expect(start.side).toBe(place.x <= 0 ? -1 : 1);
+      expect(Math.abs(start.start.x)).toBeGreaterThan(FIELD.width / 2);
+      expect(start.start.y).toBeCloseTo(place.y + 60, 6);
+    }
+    const delayOf = (column: number, row: number) =>
+      starts.find((start) => start.column === column && start.row === row)!.delayTicks;
+    expect(delayOf(4, 0)).toBeLessThan(delayOf(0, 0));
+    expect(delayOf(5, 0)).toBeLessThan(delayOf(9, 0));
+  });
+
+  test.each(["snake", "swoop", "spiral", "zigzag"] as const)(
+    "on the way %s, two members of a big kind one after the other on the line keep the room",
+    (entry) => {
+      const block = blockOf("block", entry);
+      const starts = blockStarts(block, "carpenter").filter((start) => start.side === -1);
+      const [first, second] = [...starts].sort((a, b) => a.delayTicks - b.delayTicks);
+      const gapTicks = second!.delayTicks - first!.delayTicks;
+      // Early on the way, both are on the line, `gapTicks` apart.
+      const along = (ticks: number) =>
+        entryOf(block, { ...first!, kind: "carpenter", stateTicks: ticks }, { x: 0, y: 0 }).point;
+      const one = along(gapTicks + 30);
+      const two = along(30);
+      expect(Math.hypot(one.x - two.x, one.y - two.y)).toBeGreaterThanOrEqual(
+        roomOf("carpenter") - 2,
+      );
+    },
+  );
 });

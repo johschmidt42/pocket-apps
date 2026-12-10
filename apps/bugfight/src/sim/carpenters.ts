@@ -1,6 +1,7 @@
 import { CARPENTER, type AntGroup } from "../content/enemies.ts";
 import { spitStep } from "./ants.ts";
-import { blockStarts, entryOf, placeOf } from "./formations.ts";
+import { blockStarts, entryOf, placeOf, waveTick } from "./formations.ts";
+import { inView } from "./motions.ts";
 import {
   restartOverPlace,
   aimAt,
@@ -20,7 +21,7 @@ import type { SimEvent } from "./events.ts";
 
 /** Adds the block of carpenter ants of a wave to the list. All wait out of the field. */
 export function addCarpenters(block: AntGroup, enemies: Enemy[]): void {
-  for (const { column, row, side, start, delayTicks } of blockStarts(block)) {
+  for (const { column, row, side, start, delayTicks } of blockStarts(block, "carpenter")) {
     enemies.push({
       kind: "carpenter",
       id: enemies.length + 1,
@@ -76,7 +77,7 @@ export function moveCarpenter(
   block: AntGroup,
   events: SimEvent[],
 ): void {
-  const place = placeOf(block, carpenter, state.tick);
+  const place = placeOf(block, carpenter, waveTick(state));
   switch (carpenter.state) {
     case "waiting":
       if (carpenter.stateTicks < carpenter.delayTicks) return;
@@ -89,7 +90,8 @@ export function moveCarpenter(
     case "formation":
       carpenter.x = place.x;
       carpenter.y = place.y;
-      if (state.over !== null) return;
+      // Out of the field (a block that flies by), it does not attack.
+      if (state.over !== null || !inView(carpenter)) return;
       if (random(state) < TICK_SECONDS / CARPENTER.diveEverySeconds && mayDive(state)) {
         rage(state, carpenter);
       } else if (random(state) < TICK_SECONDS / CARPENTER.spitEverySeconds) {

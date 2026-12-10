@@ -1,7 +1,8 @@
 import { WOODANT, type AntGroup } from "../content/enemies.ts";
 import { RETRY_SECONDS, setState, ticksOf, type Countdown } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
-import { blockStarts, entryOf, placeOf } from "./formations.ts";
+import { blockStarts, entryOf, placeOf, waveTick } from "./formations.ts";
+import { inView } from "./motions.ts";
 import type { Enemy, GameState, WoodAnt } from "./state.ts";
 
 // The wood ant ("Rote Waldameise"): a big ant of the block that does not spit straight down. Its own attack is the fan
@@ -11,7 +12,7 @@ import type { Enemy, GameState, WoodAnt } from "./state.ts";
 
 /** Adds the block of wood ants of a wave to the list. All wait out of the field. */
 export function addWoodAnts(block: AntGroup, enemies: Enemy[]): void {
-  for (const { column, row, side, start, delayTicks } of blockStarts(block)) {
+  for (const { column, row, side, start, delayTicks } of blockStarts(block, "woodant")) {
     enemies.push({
       kind: "woodant",
       id: enemies.length + 1,
@@ -68,7 +69,7 @@ export function moveWoodAnt(
   block: AntGroup,
   events: SimEvent[],
 ): void {
-  const place = placeOf(block, ant, state.tick);
+  const place = placeOf(block, ant, waveTick(state));
   if (ant.state === "waiting") {
     if (ant.stateTicks < ant.delayTicks) return;
     setState(ant, "entering");
@@ -117,7 +118,8 @@ export function startWoodAntAttacks(state: GameState, free: WoodAnt[]): void {
   let nearestSide = Infinity;
   for (const ant of free) {
     const side = Math.abs(ant.x - state.player.x);
-    if (ant.state === "formation" && side < nearestSide) {
+    // Only a member in the field attacks: a block that flies by waits out of the field.
+    if (ant.state === "formation" && inView(ant) && side < nearestSide) {
       nearest = ant;
       nearestSide = side;
     }

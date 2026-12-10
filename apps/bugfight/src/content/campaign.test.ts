@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { ANT_QUEEN } from "./enemies.ts";
+import { ANT_QUEEN, BAND_MOTIONS, BLOCK_MOTIONS } from "./enemies.ts";
 import { LEAST_SPOTS, NO_UPGRADES, spotPrice } from "./upgrades.ts";
 import {
   dropsIn,
-  entryOfWave,
+  movesOfWave,
   formOf,
   bonusOf,
   CAMPAIGN,
@@ -27,7 +27,7 @@ import {
   type CampaignLevel,
 } from "./campaign.ts";
 import { HONEY, NUPTIAL, ROOF } from "./enemies.ts";
-import { BOSS_WAVES } from "./waves.ts";
+import { blocksIn, BOSS_WAVES } from "./waves.ts";
 
 /** The level with this id. */
 function levelOf(id: string): CampaignLevel {
@@ -286,15 +286,59 @@ describe("the campaign", () => {
     expect(progressAfterSpot(full)).toBe(full);
   });
 
-  it("gives a wave of a level its way in, or the usual one", () => {
+  it("gives a wave of a level its moves, or the classic block", () => {
     const entrance = levelOf("nest-entrance");
-    expect(entryOfWave(entrance, 0)).toBeNull();
-    expect(entryOfWave(entrance, 1)).toBe("swoop");
-    expect(entryOfWave(entrance, 9)).toBeNull();
-    expect(entryOfWave(levelOf("toolbox"), 0)).toBeNull();
+    expect(movesOfWave(entrance, 0)).toEqual({
+      formation: "wings",
+      entry: "sides",
+      motion: "orbit",
+    });
+    expect(movesOfWave(entrance, 9)).toBeNull();
+    expect(movesOfWave(levelOf("toolbox"), 0)).toBeNull();
+    expect(movesOfWave(levelOf("storerooms"), 0)).toBeNull();
     const [first, second] = wavesOfLevel(entrance);
-    expect(first?.ants?.entry).toBe("corners");
-    expect(second?.fireants?.entry).toBe("swoop");
+    expect(first?.ants).toMatchObject({ formation: "wings", entry: "sides", motion: "orbit" });
+    expect(second?.fireants).toMatchObject({ formation: "wheels", entry: "swoop", motion: "sway" });
+    // A lesson keeps the classic block.
+    expect(wavesOfLevel(levelOf("toolbox"))[0]?.ants).toMatchObject({
+      formation: "block",
+      entry: "corners",
+      motion: "sway",
+    });
+  });
+
+  it("gives each wave of a level of chapter 1 its own motion and its own way in", () => {
+    for (const { part, level } of CAMPAIGN_LEVELS) {
+      if (part.id !== "chapter1" || level.kind !== "waves") continue;
+      const waves = wavesOfLevel(level);
+      const moves = level.waves.map((_, index) => movesOfWave(level, index));
+      // Each wave with a block has its moves.
+      waves.forEach((wave, index) => {
+        expect(blocksIn(wave) > 0).toBe(moves[index] !== null);
+      });
+      const named = moves.filter((one) => one !== null);
+      expect(new Set(named.map((one) => one.motion)).size).toBe(named.length);
+      // A flyby has no way in: its entry does not count.
+      const entries = named.filter((one) => one.motion !== "flyby").map((one) => one.entry);
+      expect(new Set(entries).size).toBe(entries.length);
+      // A mixed wave keeps the formations of its bands, and its bands move in step.
+      waves.forEach((wave, index) => {
+        const one = moves[index];
+        if (one === null || one === undefined || blocksIn(wave) < 2) return;
+        expect(one.formation).toBeUndefined();
+        expect(BAND_MOTIONS).toContain(one.motion);
+      });
+    }
+    // The levels get a mix: chapter 1 uses each motion, each new way in and each new formation.
+    const all = CAMPAIGN_LEVELS.flatMap(({ level }) =>
+      level.kind === "waves" ? (level.moves ?? []) : [],
+    ).filter((one) => one !== null);
+    for (const motion of BLOCK_MOTIONS) expect(all.map((one) => one.motion)).toContain(motion);
+    for (const entry of ["rise", "sides"] as const)
+      expect(all.map((one) => one.entry)).toContain(entry);
+    for (const formation of ["wheels", "squads"] as const) {
+      expect(all.map((one) => one.formation)).toContain(formation);
+    }
   });
 
   it("builds the waves of a level: its choices of the enemies with its amount, its rain, or its boss", () => {
