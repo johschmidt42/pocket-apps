@@ -72,7 +72,8 @@ packages/core/             Shared code:
                            only, not remembered, not related to the data folder).
   src/onedrive-files/      OneDriveFileDialog: the user picks a file in OneDrive. It gives the name, the
                            web address and the folder of the file. find(link): the file of a link as it
-                           is now, or null. OneDriveAccess: the login, in a window of its own.
+                           is now, or null. OneDriveUploadDialog: puts a file of the device into the
+                           app folder. OneDriveAccess: a login (read, or upload), in a window.
   src/new-id.ts            newId(): a random ID of 16 hex digits for an item of a data file.
   src/one-of.ts            isOneOf(list, value): narrows a string to one of the list items.
   src/language.ts          readSavedLanguage(), saveLanguage(): the language ("en", "de") of an app that
@@ -207,7 +208,7 @@ Read `packages/core/src/ai/README.md` before you write or change an AI feature. 
 - Only a sub-page adds an entry to the browser history. Tabs, filters, a selected item in a list and dialogs do not.
 - Exception: while a process runs that the back gesture must not end by mistake (the timer in `workout-timer`), an app can keep one extra entry and ask before it ends. See `apps/workout-timer/src/back-guard.ts`.
 - For a file dialog, use `FileButton` or `FolderButton` from `packages/core`. Apps use no own `<input type="file">`.
-- To let the user pick a file in OneDrive (for a link to a document, not for a copy), use `OneDriveFileDialog` from `@pocket-apps/core/onedrive-files`. Only a stateful app can use it: its Content Security Policy allows the addresses of Microsoft. In unit tests, give a fake OneDrive with `OneDriveFilesContext` and `fakeOneDriveFiles()` from `@pocket-apps/core/onedrive-files/testing`. See `apps/selbstaendig/src/onedrive-pick-button.tsx` and the decision "Pick a document in OneDrive". To check whether the file of a link is still there, use `useOneDriveFiles()` with `canFind()` and `find()`, inside `OneDriveAccess`. See `apps/selbstaendig/src/check-documents-dialog.tsx`.
+- To let the user pick a file in OneDrive (for a link to a document, not for a copy), use `OneDriveFileDialog` from `@pocket-apps/core/onedrive-files`. Only a stateful app can use it: its Content Security Policy allows the addresses of Microsoft. In unit tests, give a fake OneDrive with `OneDriveFilesContext` and `fakeOneDriveFiles()` from `@pocket-apps/core/onedrive-files/testing`. To upload a file of the device into the app folder in OneDrive, use `OneDriveUploadDialog`. See `apps/selbstaendig/src/onedrive-buttons.tsx` and the decisions "Pick a document in OneDrive" and "Upload a document to OneDrive". To check whether the file of a link is still there, use `useOneDriveFiles()` with `canFind()` and `find()`, inside `OneDriveAccess`. See `apps/selbstaendig/src/check-documents-dialog.tsx`.
 - To take a photo, show `CameraButton` ("Foto aufnehmen") next to a `FileButton` ("Foto wählen"). `CameraButton` shows only on phones and tablets. See `apps/trainingsbuch/src/ai-entry-dialog.tsx`.
 - Make layouts work in narrow windows (320 px). Write classes for small screens first. Add `sm:` and `md:` classes only for larger screens.
 - Give a grid with one column on a phone the class `grid-cols-1`. Without it, the column is as wide as its widest content, and a long text without a break makes the page wider than the screen.

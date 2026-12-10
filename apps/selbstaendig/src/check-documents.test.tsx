@@ -185,8 +185,10 @@ describe("the check of the documents of a card", () => {
     await user.click(dialog.getByRole("button", { name: "Schließen" }));
     await user.click(screen.getByRole("button", { name: "Steuernummer: 2 Links" }));
     const documents = within(screen.getByRole("list", { name: "Dokumente: Steuernummer" }));
-    // The fake links go to "onedrive.example", not to OneDrive.
-    expect(documents.getByText("onedrive.example · /Steuer")).toBeInTheDocument();
+    // The folder shows at once on hover. (The fake links go to "onedrive.example", a host of its
+    // own.)
+    await user.hover(documents.getByRole("link", { name: "Bescheid" }));
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("/Steuer");
     expect(
       documents.getByText(
         /^In OneDrive nicht gefunden \(geprüft am .+\) · zuletzt in \/Steuer\/Alt$/,
@@ -322,13 +324,14 @@ describe("the check of the documents of a card", () => {
     expect(
       await documentDialog.findByText(/^Vertrag 2026\.pdf in \/Archiv \(geprüft am .+\)$/),
     ).toBeInTheDocument();
-    // A new name of the document keeps the place: the link stays the same.
-    await user.clear(documentDialog.getByLabelText("Name"));
-    await user.type(documentDialog.getByLabelText("Name"), "Vertrag 2026");
+    // The name and the link come from OneDrive: only the note changes, and the place stays.
+    expect(documentDialog.queryByLabelText("Name")).toBeNull();
+    await user.type(documentDialog.getByLabelText("Notiz (optional)"), "verschoben");
     await user.click(documentDialog.getByRole("button", { name: "Speichern" }));
     await waitFor(() => {
       expect(savedDocuments(folder).get("d3")).toMatchObject({
-        title: "Vertrag 2026",
+        title: "Vertrag",
+        note: "verschoben",
         oneDrive: { folder: "/Archiv", fileName: "Vertrag 2026.pdf" },
       });
     });

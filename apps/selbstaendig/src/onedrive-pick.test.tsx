@@ -3,7 +3,7 @@ import { OneDriveFilesContext } from "@pocket-apps/core/onedrive-files";
 import { fakeOneDriveFiles } from "@pocket-apps/core/onedrive-files/testing";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { Pages } from "./pages.tsx";
 import { DataFileProvider, type Business } from "./schema.ts";
 
@@ -103,10 +103,13 @@ describe("a document from OneDrive", () => {
     await user.click(picker.getByRole("button", { name: "Zurück zu den Ordnern" }));
     await pickInOneDrive(user, "Rahmenvertrag 2026.pdf");
 
-    expect(dialog.getByLabelText("Name")).toHaveValue("Rahmenvertrag 2026");
-    expect(dialog.getByLabelText("Link")).toHaveValue(
-      "https://onedrive.example/Dokumente/Rahmenvertrag%202026.pdf",
-    );
+    // The name and the link come from OneDrive: the form shows the file, not the fields.
+    expect(
+      dialog.getByRole("group", { name: "Datei in OneDrive: Rahmenvertrag 2026" }),
+    ).toHaveTextContent("Rahmenvertrag 2026.pdf in /Dokumente");
+    expect(dialog.queryByLabelText("Name")).toBeNull();
+    expect(dialog.queryByLabelText("Link")).toBeNull();
+    await user.type(dialog.getByLabelText("Notiz (optional)"), "unterschrieben");
     await user.click(dialog.getByRole("button", { name: "Speichern" }));
 
     expect(await screen.findByRole("link", { name: "Rahmenvertrag 2026" })).toHaveAttribute(
@@ -118,6 +121,7 @@ describe("a document from OneDrive", () => {
         {
           title: "Rahmenvertrag 2026",
           link: "https://onedrive.example/Dokumente/Rahmenvertrag%202026.pdf",
+          note: "unterschrieben",
           // The place of the file in OneDrive helps to find it again later.
           oneDrive: { folder: "/Dokumente", fileName: "Rahmenvertrag 2026.pdf", found: true },
         },
@@ -144,13 +148,12 @@ describe("a document from OneDrive", () => {
     await user.click(dialog.getByRole("button", { name: "Aus OneDrive wählen" }));
     await pickInOneDrive(user, "Rahmenvertrag 2026.pdf");
 
-    expect(dialog.getByLabelText("Name")).toHaveValue("Vertrag mit Muster");
-    expect(dialog.getByLabelText("Link")).toHaveValue(
-      "https://onedrive.example/Dokumente/Rahmenvertrag%202026.pdf",
-    );
+    expect(
+      dialog.getByRole("group", { name: "Datei in OneDrive: Vertrag mit Muster" }),
+    ).toBeInTheDocument();
   });
 
-  it("saves no place in OneDrive when the user types another link after the pick", async () => {
+  it("shows the fields again when the user takes the file out, and saves no place then", async () => {
     const { user, folder } = await open("Kunden");
     await user.click(screen.getByRole("button", { name: /^Muster GmbH/ }));
     await user.click(screen.getByRole("button", { name: "Kunden Muster GmbH bearbeiten" }));
@@ -161,7 +164,10 @@ describe("a document from OneDrive", () => {
     await user.click(dialog.getByRole("button", { name: "Aus OneDrive wählen" }));
     await pickInOneDrive(user, "Lebenslauf.pdf");
 
-    await user.clear(dialog.getByLabelText("Link"));
+    await user.click(dialog.getByRole("button", { name: "Datei abwählen" }));
+    expect(dialog.getByLabelText("Name")).toHaveValue("");
+    expect(dialog.getByLabelText("Link")).toHaveValue("");
+    await user.type(dialog.getByLabelText("Name"), "Lebenslauf");
     await user.type(dialog.getByLabelText("Link"), "https://1drv.ms/b/lebenslauf");
     await user.click(dialog.getByRole("button", { name: "Speichern" }));
 
@@ -180,21 +186,101 @@ describe("a document from OneDrive", () => {
 
     await user.click(dialog.getByRole("button", { name: "Aus OneDrive wählen" }));
     await pickInOneDrive(user, "Lebenslauf.pdf");
-    expect(dialog.getByLabelText("Name des Dokuments")).toHaveValue("Lebenslauf");
+    expect(dialog.getByRole("group", { name: "Datei in OneDrive: Lebenslauf" })).toHaveTextContent(
+      "Lebenslauf.pdf in /Dokumente",
+    );
     // A second pick changes the link, and the name stays.
     await user.click(dialog.getByRole("button", { name: "Aus OneDrive wählen" }));
     await pickInOneDrive(user, "Rahmenvertrag 2026.pdf");
-    expect(dialog.getByLabelText("Name des Dokuments")).toHaveValue("Lebenslauf");
+    expect(dialog.getByRole("group", { name: "Datei in OneDrive: Lebenslauf" })).toHaveTextContent(
+      "Rahmenvertrag 2026.pdf in /Dokumente",
+    );
+    // The user can take the file out: then the fields show again, empty.
+    await user.click(dialog.getByRole("button", { name: "Datei abwählen" }));
+    expect(dialog.getByLabelText("Link zum Dokument")).toHaveValue("");
+    expect(dialog.getByLabelText("Name des Dokuments")).toHaveValue("");
+    await user.click(dialog.getByRole("button", { name: "Aus OneDrive wählen" }));
+    await pickInOneDrive(user, "Rahmenvertrag 2026.pdf");
     await user.click(dialog.getByRole("button", { name: "Speichern" }));
 
     await waitFor(() => {
       expect(saved(folder).applications[0]?.steps[1]?.documents).toMatchObject([
         {
-          title: "Lebenslauf",
+          title: "Rahmenvertrag 2026",
           link: "https://onedrive.example/Dokumente/Rahmenvertrag%202026.pdf",
           oneDrive: { folder: "/Dokumente", fileName: "Rahmenvertrag 2026.pdf" },
         },
       ]);
+    });
+  });
+
+  it("uploads a file of the device into the app folder, and fills the name and the link", async () => {
+    const { user, folder } = await open("Kunden");
+    await user.click(screen.getByRole("button", { name: /^Muster GmbH/ }));
+    await user.click(screen.getByRole("button", { name: "Kunden Muster GmbH bearbeiten" }));
+    await user.click(
+      screen.getByRole("button", { name: "Dokument oder Link zu Muster GmbH hinzufügen" }),
+    );
+    const dialog = within(screen.getByRole("dialog", { name: "Dokument oder Link hinzufügen" }));
+    // On a computer, there is no button for the camera.
+    expect(dialog.queryByRole("button", { name: "Foto aufnehmen" })).toBeNull();
+
+    await user.upload(
+      dialog.getByLabelText("Datei zum Hochladen"),
+      new File(["%PDF"], "Angebot 2027.pdf", { type: "application/pdf" }),
+    );
+    const upload = within(await screen.findByRole("dialog", { name: "In OneDrive hochladen" }));
+    await user.click(await upload.findByRole("button", { name: "Hochladen" }));
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog", { name: "In OneDrive hochladen" })).toBeNull();
+    });
+
+    expect(
+      dialog.getByRole("group", { name: "Datei in OneDrive: Angebot 2027" }),
+    ).toHaveTextContent("Angebot 2027.pdf in /Apps/Pocket Apps/selbstaendig/Dokumente");
+    await user.click(dialog.getByRole("button", { name: "Speichern" }));
+    await waitFor(() => {
+      expect(saved(folder).clients[0]?.documents).toMatchObject([
+        {
+          title: "Angebot 2027",
+          oneDrive: {
+            folder: "/Apps/Pocket Apps/selbstaendig/Dokumente",
+            fileName: "Angebot 2027.pdf",
+            found: true,
+          },
+        },
+      ]);
+    });
+  });
+
+  it("uploads a photo of the camera on a phone, with the day in its name", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(pointer: coarse)" }));
+    const { user } = await open("Bewerbungen");
+    await user.click(screen.getByRole("button", { name: /^Data Engineer/ }));
+    await user.click(screen.getByRole("button", { name: "Schritt zu Data Engineer hinzufügen" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Neuer Schritt" }));
+
+    await user.upload(
+      dialog.getByLabelText("Foto zum Hochladen"),
+      new File(["jpg"], "1765372800000.jpg", { type: "image/jpeg" }),
+    );
+    const upload = within(await screen.findByRole("dialog", { name: "In OneDrive hochladen" }));
+    expect(upload.getByText(/^Foto \d{4}-\d\d-\d\d \d\d-\d\d\.jpg$/)).toBeInTheDocument();
+    // The user closes the dialog first, and the form stays empty.
+    await user.click(upload.getByRole("button", { name: "Close" }));
+    expect(dialog.getByLabelText("Link zum Dokument")).toHaveValue("");
+
+    await user.upload(
+      dialog.getByLabelText("Foto zum Hochladen"),
+      new File(["jpg"], "1765372800000.jpg", { type: "image/jpeg" }),
+    );
+    const again = within(await screen.findByRole("dialog", { name: "In OneDrive hochladen" }));
+    await user.click(await again.findByRole("button", { name: "Hochladen" }));
+
+    await waitFor(() => {
+      expect(
+        dialog.getByRole("group", { name: /^Datei in OneDrive: Foto \d{4}-\d\d-\d\d \d\d-\d\d$/ }),
+      ).toBeInTheDocument();
     });
   });
 });

@@ -13,9 +13,9 @@ import { Field } from "@pocket-apps/ui/field";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { documentAddress, type DocumentFields, type KnownPlace } from "./documents.ts";
-import { DocumentPlace } from "./document-place.tsx";
+import { OneDriveFileCard } from "./onedrive-file-card.tsx";
 import { linkKind } from "./sources.ts";
-import { OneDrivePickButton } from "./onedrive-pick-button.tsx";
+import { OneDriveButtons } from "./onedrive-buttons.tsx";
 import type { DocumentLink } from "./schema.ts";
 
 /** What the dialog does. */
@@ -69,6 +69,8 @@ function DocumentForm({ item, onSave, onRemove }: DocumentFormProps) {
   const [triedSave, setTriedSave] = useState(false);
 
   const address = documentAddress(link);
+  // A file in OneDrive: its name and its link come from OneDrive, the user changes only the note.
+  const fromOneDrive = files.canFind(link);
   const errors = {
     title: title.trim() === "" ? "Gib einen Namen ein." : null,
     link:
@@ -88,51 +90,65 @@ function DocumentForm({ item, onSave, onRemove }: DocumentFormProps) {
       }}
     >
       <DialogHeader>
-        <DialogTitle>
+        {/* Room for the button that closes the dialog: the long title breaks before it. */}
+        <DialogTitle className="pr-8">
           {item ? `${kindName} bearbeiten` : "Dokument oder Link hinzufügen"}
         </DialogTitle>
         <DialogDescription>
           Die App speichert nur den Link. Das Dokument bleibt an seinem Ort, zum Beispiel in
-          OneDrive oder Google Drive.
+          OneDrive.
         </DialogDescription>
       </DialogHeader>
-      <OneDrivePickButton
-        title={title}
+      <OneDriveButtons
         onPick={(picked) => {
           setLink(picked.link);
           setKnown(picked);
         }}
         onTitleChange={setTitle}
       />
-      <Field id="document-title" label="Name" error={visibleError(errors.title)}>
-        <Input
-          id="document-title"
-          value={title}
-          placeholder="z. B. Rahmenvertrag"
-          aria-invalid={visibleError(errors.title) !== null}
-          onChange={(event) => {
-            setTitle(event.target.value);
+      {fromOneDrive ? (
+        <OneDriveFileCard
+          title={title}
+          saved={item !== null && item.link === link ? item : null}
+          picked={known !== null && known.link === link ? known.place : null}
+          onRemove={() => {
+            setLink("");
+            setTitle("");
+            setKnown(null);
           }}
         />
-      </Field>
-      <Field id="document-link" label="Link" error={visibleError(errors.link)}>
-        <Input
-          id="document-link"
-          inputMode="url"
-          value={link}
-          placeholder="https://…"
-          aria-invalid={visibleError(errors.link) !== null}
-          aria-describedby="document-link-hint"
-          onChange={(event) => {
-            setLink(event.target.value);
-          }}
-        />
-      </Field>
-      <p id="document-link-hint" className="-mt-2 text-xs text-muted-foreground">
-        Ein Link aus „Aus OneDrive wählen“ öffnet die Datei nur mit deiner Anmeldung. Oder kopiere
-        den Link im Speicherdienst mit „Teilen“ und „Link kopieren“. Prüfe dann dort, wer den Link
-        öffnen darf.
-      </p>
+      ) : (
+        <>
+          <Field id="document-title" label="Name" error={visibleError(errors.title)}>
+            <Input
+              id="document-title"
+              value={title}
+              placeholder="z. B. Rahmenvertrag"
+              aria-invalid={visibleError(errors.title) !== null}
+              onChange={(event) => {
+                setTitle(event.target.value);
+              }}
+            />
+          </Field>
+          <Field id="document-link" label="Link" error={visibleError(errors.link)}>
+            <Input
+              id="document-link"
+              inputMode="url"
+              value={link}
+              placeholder="https://…"
+              aria-invalid={visibleError(errors.link) !== null}
+              aria-describedby="document-link-hint"
+              onChange={(event) => {
+                setLink(event.target.value);
+              }}
+            />
+          </Field>
+          <p id="document-link-hint" className="-mt-2 text-xs text-muted-foreground">
+            Für eine Webseite, oder für einen Link aus „Teilen“ und „Link kopieren“ in einem
+            Speicherdienst. Prüfe dann dort, wer den Link öffnen darf.
+          </p>
+        </>
+      )}
       <Field id="document-note" label="Notiz (optional)">
         <Input
           id="document-note"
@@ -142,8 +158,6 @@ function DocumentForm({ item, onSave, onRemove }: DocumentFormProps) {
           }}
         />
       </Field>
-      {/* The place of the saved link: a link that the user changes here is not saved yet. */}
-      {item !== null && files.canFind(item.link) && <DocumentPlace item={item} />}
       <DialogFooter className="sm:justify-between">
         {item ? (
           <Button type="button" variant="destructive" onClick={onRemove}>

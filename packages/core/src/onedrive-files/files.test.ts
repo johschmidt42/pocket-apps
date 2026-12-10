@@ -8,13 +8,20 @@ import {
 import { DataFileError } from "../data-file/errors.ts";
 import { ONEDRIVE } from "../data-file/onedrive-folder.ts";
 import type { KeyValueStore } from "../data-file/settings-store.ts";
-import { browserOneDriveFiles, createOneDriveFiles, oneDriveFileId } from "./files.ts";
-import { ONEDRIVE_FILES } from "../data-file/onedrive-files-login.ts";
+import {
+  browserOneDriveFiles,
+  createOneDriveFiles,
+  oneDriveFileId,
+  oneDriveFileName,
+} from "./files.ts";
+import { ONEDRIVE_FILES, ONEDRIVE_UPLOAD } from "../data-file/onedrive-files-login.ts";
 
 const DRIVE = "https://graph.microsoft.com/v1.0/me/drive";
 const START_PAGE = "https://example.org/pocket-apps/";
 const APP_PAGE = "https://example.org/pocket-apps/selbstaendig.html#c1";
 const LOGIN_PAGE = `${START_PAGE}?login=onedrive-files`;
+/** The window of one click: the login to read, then the login to upload. */
+const BOTH_LOGINS = `${START_PAGE}?login=onedrive-files%2Conedrive-upload`;
 const VALID_TOKENS = { accessToken: "access", refreshToken: "refresh", expiresAt: 9_999_999 };
 
 function memoryStore(): KeyValueStore & { values: Map<string, unknown> } {
@@ -35,27 +42,38 @@ type Answers = Record<string, { status?: number; body: unknown }>;
 function setup(options: { address?: string; tokens?: unknown; answers?: Answers } = {}) {
   const store = memoryStore();
   store.values.set("onedrive-files-tokens", "tokens" in options ? options.tokens : VALID_TOKENS);
+  store.values.set("onedrive-upload-tokens", "tokens" in options ? options.tokens : VALID_TOKENS);
   const page = { address: options.address ?? APP_PAGE };
   const requests: string[] = [];
   const answers = options.answers ?? {};
+  const fetch = vi.fn((...args: [input: string | URL | Request, init?: RequestInit]) => {
+    const [input] = args;
+    const url = decodeURIComponent(input instanceof Request ? input.url : input.toString());
+    requests.push(url);
+    if (url.startsWith("https://login.microsoftonline.com/")) {
+      return Promise.resolve(
+        Response.json({ access_token: "new", refresh_token: "refresh", expires_in: 3600 }),
+      );
+    }
+    const answer = Object.entries(answers).find(([start]) => url.startsWith(start))?.[1];
+    return Promise.resolve(
+      answer
+        ? new Response(JSON.stringify(answer.body), { status: answer.status ?? 200 })
+        : new Response("missing", { status: 404 }),
+    );
+  });
   const deps = {
     store,
     session: window.sessionStorage,
-    fetch: vi.fn((input: string | URL | Request) => {
-      const url = decodeURIComponent(input instanceof Request ? input.url : input.toString());
-      requests.push(url);
-      if (url.startsWith("https://login.microsoftonline.com/")) {
-        return Promise.resolve(
-          Response.json({ access_token: "new", refresh_token: "refresh", expires_in: 3600 }),
-        );
-      }
-      const answer = Object.entries(answers).find(([start]) => url.startsWith(start))?.[1];
-      return Promise.resolve(
-        answer
-          ? new Response(JSON.stringify(answer.body), { status: answer.status ?? 200 })
-          : new Response("missing", { status: 404 }),
-      );
-    }),
+    fetch,
+    // An upload tells its progress: half, then all. It sends like `fetch`.
+    sendWithProgress: vi.fn(
+      (url: string, init: RequestInit, onProgress: (part: number) => void) => {
+        onProgress(0.5);
+        onProgress(1);
+        return fetch(url, init);
+      },
+    ),
     address: () => page.address,
     navigate: vi.fn(),
     replaceAddress: vi.fn((url: string) => {
@@ -326,12 +344,254 @@ describe("a file by the ID in its link", () => {
   });
 });
 
+describe("an upload into the app folder", () => {
+  const UPLOAD = `${DRIVE}/special/approot:/selbstaendig/Dokumente/`;
+
+  it("puts the file into the folder, lets OneDrive rename it, and gives the new file", async () => {
+    const { files, deps, requests } = setup({
+      answers: {
+        [UPLOAD]: {
+          status: 201,
+          body: graphItem("Brief 1.pdf", {
+            parentReference: { path: "/drive/root:/Apps/Pocket Apps/selbstaendig/Dokumente" },
+          }),
+        },
+      },
+    });
+    const file = new File(["%PDF"], "Brief.pdf", { type: "application/pdf" });
+
+    const item = await files.upload(file, "selbstaendig/Dokumente/");
+
+    expect(item).toMatchObject({
+      name: "Brief 1.pdf",
+      kind: "file",
+      folder: "/Apps/Pocket Apps/selbstaendig/Dokumente",
+    });
+    expect(requests).toEqual([
+      `${UPLOAD}Brief.pdf:/content?@microsoft.graph.conflictBehavior=rename`,
+    ]);
+    const [, init] = deps.fetch.mock.calls[0] as unknown as [string, RequestInit];
+    expect(init.method).toBe("PUT");
+    expect(new Headers(init.headers).get("Content-Type")).toBe("application/pdf");
+    expect(init.body).toBe(file);
+  });
+
+  it("sends a file without a type as bytes, with its name encoded", async () => {
+    const { files, deps } = setup({
+      answers: { [`${DRIVE}/special/approot:/a/`]: { body: graphItem("Notiz #1") } },
+    });
+
+    await files.upload(new File(["x"], "Notiz #1"), "a");
+
+    const [url, init] = deps.fetch.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toContain("/approot:/a/Notiz%20%231:/content");
+    expect(new Headers(init.headers).get("Content-Type")).toBe("application/octet-stream");
+  });
+
+  it("replaces the signs that OneDrive forbids in a name", async () => {
+    expect(oneDriveFileName('Rechnung 3/2026: "Mai" <neu>?*|\\x.pdf')).toBe(
+      "Rechnung 3_2026_ _Mai_ _neu_____x.pdf",
+    );
+    expect(oneDriveFileName("Notiz. . ")).toBe("Notiz");
+    expect(oneDriveFileName("...")).toBe("Datei");
+    expect(oneDriveFileName("Brief.pdf")).toBe("Brief.pdf");
+
+    const { files, requests } = setup({
+      answers: { [`${DRIVE}/special/approot:/a/`]: { body: graphItem("Rechnung 3_2026.pdf") } },
+    });
+    await files.upload(new File(["x"], "Rechnung 3/2026.pdf"), "a");
+    expect(requests[0]).toContain("/approot:/a/Rechnung 3_2026.pdf:/content");
+  });
+
+  it("tells the progress of the upload, and stops on a signal without a German error", async () => {
+    const { files, deps } = setup({
+      answers: { [`${DRIVE}/special/approot:/a/`]: { body: graphItem("a.pdf") } },
+    });
+    const onProgress = vi.fn();
+    await files.upload(new File(["x"], "a.pdf"), "a", { onProgress });
+    expect(onProgress.mock.calls).toEqual([[0.5], [1]]);
+    // Without a listener, the upload goes on as well.
+    await files.upload(new File(["x"], "a.pdf"), "a");
+
+    const controller = new AbortController();
+    deps.sendWithProgress.mockImplementation((_url, init) => {
+      expect(init.signal).toBe(controller.signal);
+      return Promise.reject(new DOMException("aborted", "AbortError"));
+    });
+    const stopped = files.upload(new File(["x"], "a.pdf"), "a", { signal: controller.signal });
+    await expect(stopped).rejects.toMatchObject({ name: "AbortError" });
+    await expect(stopped).rejects.not.toBeInstanceOf(DataFileError);
+
+    deps.sendWithProgress.mockRejectedValue(new TypeError("offline"));
+    await expect(files.upload(new File(["x"], "a.pdf"), "a")).rejects.toThrow(
+      "OneDrive ist nicht erreichbar. Prüfe deine Internetverbindung.",
+    );
+  });
+
+  it("asks for a new login when the login has no write access", async () => {
+    const { files, store } = setup({ answers: { [UPLOAD]: { status: 403, body: {} } } });
+
+    await expect(files.upload(new File(["x"], "a.pdf"), "selbstaendig/Dokumente")).rejects.toThrow(
+      "Zum Hochladen braucht die App eine neue Erlaubnis. Melde dich noch einmal an.",
+    );
+    expect(store.values.get("onedrive-upload-tokens")).toBeNull();
+    expect(await files.uploadLogin.hasAccess()).toBe(false);
+    // The login to read the files stays.
+    expect(await files.hasAccess()).toBe(true);
+  });
+
+  it("gives German errors for a large file, a failure and an answer of an unexpected shape", async () => {
+    const large = new File(["x"], "gross.mp4");
+    Object.defineProperty(large, "size", { value: 251 * 1024 * 1024 });
+    const { files, requests } = setup();
+    await expect(files.upload(large, "a")).rejects.toThrow("Die Datei ist größer als 250 MB.");
+    expect(requests).toEqual([]);
+
+    const failed = setup({ answers: { [UPLOAD]: { status: 507, body: {} } } });
+    await expect(
+      failed.files.upload(new File(["x"], "a.pdf"), "selbstaendig/Dokumente"),
+    ).rejects.toThrow("OneDrive hat mit dem Fehler 507 geantwortet.");
+
+    for (const body of [{ id: "x" }, graphItem("Notizbuch", { file: undefined })]) {
+      const odd = setup({ answers: { [UPLOAD]: { body } } });
+      await expect(
+        odd.files.upload(new File(["x"], "a.pdf"), "selbstaendig/Dokumente"),
+      ).rejects.toThrow("OneDrive hat eine unerwartete Antwort geschickt.");
+    }
+
+    const noJson = setup();
+    noJson.deps.fetch.mockResolvedValue(new Response("<html>"));
+    await expect(noJson.files.upload(new File(["x"], "a.pdf"), "a")).rejects.toThrow(
+      "OneDrive hat eine unerwartete Antwort geschickt.",
+    );
+  });
+});
+
+describe("the login for the upload", () => {
+  it("is a login of its own, with write access to the app folder only", async () => {
+    const { deps } = setup({ address: `${START_PAGE}?login=onedrive-upload` });
+    expect(await setup().files.uploadLogin.hasAccess()).toBe(true);
+    expect(await setup({ tokens: null }).files.uploadLogin.hasAccess()).toBe(false);
+
+    const app = setup();
+    expect(app.files.uploadLogin.openLogin()).toBe(true);
+    // The window gets the login to read too: one click gives both.
+    expect(app.deps.openWindow).toHaveBeenCalledWith(
+      `${START_PAGE}?login=onedrive-upload%2Conedrive-files`,
+    );
+
+    void startRequestedLogin([ONEDRIVE, ONEDRIVE_FILES, ONEDRIVE_UPLOAD], deps);
+    await vi.waitFor(() => {
+      expect(deps.navigate).toHaveBeenCalled();
+    });
+    const url = new URL(String(deps.navigate.mock.calls[0]?.[0]));
+    expect(url.searchParams.get("scope")).toBe("Files.ReadWrite.AppFolder offline_access");
+  });
+});
+
+describe("both logins with one click", () => {
+  const LOGIN_RECORD = "pocket-apps-cloud-login";
+
+  it("starts the first login and keeps the next one for later", async () => {
+    const { deps } = setup({ address: BOTH_LOGINS });
+
+    void startRequestedLogin([ONEDRIVE, ONEDRIVE_FILES, ONEDRIVE_UPLOAD], deps);
+    await vi.waitFor(() => {
+      expect(deps.navigate).toHaveBeenCalled();
+    });
+
+    const url = new URL(String(deps.navigate.mock.calls[0]?.[0]));
+    expect(url.searchParams.get("scope")).toBe("Files.Read offline_access");
+    expect(JSON.parse(window.sessionStorage.getItem(LOGIN_RECORD) ?? "")).toMatchObject({
+      provider: "onedrive-files",
+      next: ["onedrive-upload"],
+    });
+  });
+
+  it("starts the next login in the same window after the first one, and closes after the last", async () => {
+    const first = setup({ address: `${START_PAGE}?code=abc&state=s1`, tokens: null });
+    window.sessionStorage.setItem(
+      LOGIN_RECORD,
+      JSON.stringify({
+        provider: "onedrive-files",
+        verifier: "v1",
+        state: "s1",
+        returnTo: BOTH_LOGINS,
+        next: ["onedrive-upload"],
+      }),
+    );
+
+    void finishCloudLogin([ONEDRIVE, ONEDRIVE_FILES, ONEDRIVE_UPLOAD], first.deps);
+    await vi.waitFor(() => {
+      expect(first.deps.navigate).toHaveBeenCalled();
+    });
+
+    expect(first.store.values.get("onedrive-files-tokens")).toMatchObject({ accessToken: "new" });
+    expect(first.deps.closeWindow).not.toHaveBeenCalled();
+    const url = new URL(String(first.deps.navigate.mock.calls[0]?.[0]));
+    expect(url.searchParams.get("scope")).toBe("Files.ReadWrite.AppFolder offline_access");
+    const record = JSON.parse(window.sessionStorage.getItem(LOGIN_RECORD) ?? "") as {
+      state: string;
+    };
+    expect(record).toMatchObject({ provider: "onedrive-upload", next: [] });
+
+    // Microsoft sends the person back with the code of the second login.
+    const second = setup({ address: `${START_PAGE}?code=def&state=${record.state}`, tokens: null });
+    await finishCloudLogin([ONEDRIVE, ONEDRIVE_FILES, ONEDRIVE_UPLOAD], second.deps);
+    expect(second.store.values.get("onedrive-upload-tokens")).toMatchObject({ accessToken: "new" });
+    expect(second.deps.closeWindow).toHaveBeenCalledOnce();
+    expect(second.deps.navigate).not.toHaveBeenCalled();
+  });
+
+  it("closes the window after a cancelled login, and does not start the next one", async () => {
+    const { deps } = setup({ address: `${START_PAGE}?error=access_denied&state=s1`, tokens: null });
+    window.sessionStorage.setItem(
+      LOGIN_RECORD,
+      JSON.stringify({
+        provider: "onedrive-files",
+        verifier: "v1",
+        state: "s1",
+        returnTo: BOTH_LOGINS,
+        next: ["onedrive-upload"],
+      }),
+    );
+
+    await expect(
+      finishCloudLogin([ONEDRIVE, ONEDRIVE_FILES, ONEDRIVE_UPLOAD], deps),
+    ).rejects.toThrow(/abgebrochen/);
+
+    expect(deps.closeWindow).toHaveBeenCalledOnce();
+    expect(deps.navigate).not.toHaveBeenCalled();
+  });
+
+  it("closes the window when the next login is a storage or unknown", async () => {
+    for (const next of ["onedrive", "x"]) {
+      const { deps } = setup({ address: `${START_PAGE}?code=abc&state=s1`, tokens: null });
+      window.sessionStorage.setItem(
+        LOGIN_RECORD,
+        JSON.stringify({
+          provider: "onedrive-files",
+          verifier: "v1",
+          state: "s1",
+          returnTo: BOTH_LOGINS,
+          next: [next],
+        }),
+      );
+
+      await finishCloudLogin([ONEDRIVE, ONEDRIVE_FILES, ONEDRIVE_UPLOAD], deps);
+
+      expect(deps.closeWindow).toHaveBeenCalledOnce();
+      expect(deps.navigate).not.toHaveBeenCalled();
+    }
+  });
+});
+
 describe("the login for the files in OneDrive", () => {
   it("opens the start page in a new window, and tells when the browser blocks it", () => {
     const { files, deps } = setup();
 
     expect(files.openLogin()).toBe(true);
-    expect(deps.openWindow).toHaveBeenCalledWith(LOGIN_PAGE);
+    expect(deps.openWindow).toHaveBeenCalledWith(BOTH_LOGINS);
 
     deps.openWindow.mockReturnValue(false);
     expect(files.openLogin()).toBe(false);

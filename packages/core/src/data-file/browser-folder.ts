@@ -19,7 +19,7 @@ import {
   type FileSnapshot,
   type FolderHost,
 } from "./folder.ts";
-import { ONEDRIVE_FILES } from "./onedrive-files-login.ts";
+import { ONEDRIVE_FILES, ONEDRIVE_UPLOAD } from "./onedrive-files-login.ts";
 import { createOneDriveFolder, ONEDRIVE } from "./onedrive-folder.ts";
 import { FOLDER_KEY, indexedDbStore, type KeyValueStore } from "./settings-store.ts";
 
@@ -158,7 +158,11 @@ export function createCloudStorages(overrides: Partial<CloudDeps> = {}): CloudSt
     storages: { onedrive: storage(PROVIDERS.onedrive), dropbox: storage(PROVIDERS.dropbox) },
     finishLogin: async () => {
       // The logins that are not a storage end on the start page too.
-      const providers = [...entries.map((entry) => entry.provider), ONEDRIVE_FILES];
+      const providers = [
+        ...entries.map((entry) => entry.provider),
+        ONEDRIVE_FILES,
+        ONEDRIVE_UPLOAD,
+      ];
       await finishCloudLogin(providers, overrides);
       await startRequestedLogin(providers, overrides);
     },

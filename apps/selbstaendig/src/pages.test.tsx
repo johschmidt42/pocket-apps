@@ -450,7 +450,8 @@ describe("Pages", () => {
     const link = documents().getByRole("link", { name: "Rahmenvertrag" });
     expect(link).toHaveAttribute("href", "https://1drv.ms/b/c/abc");
     expect(link).toHaveAttribute("target", "_blank");
-    expect(documents().getByText("OneDrive · vom 29.01.2024")).toBeInTheDocument();
+    // The logo tells OneDrive: the line has only the note.
+    expect(documents().getByText("vom 29.01.2024", { exact: true })).toBeInTheDocument();
     await waitFor(() => {
       expect(saved(folder).clients[0]?.documents).toMatchObject([
         {
@@ -515,7 +516,8 @@ describe("Pages", () => {
       "href",
       "https://drive.google.com/file/d/1/view",
     );
-    expect(documents.getByText("Google Drive")).toBeInTheDocument();
+    // The logo tells Google Drive: no line names it.
+    expect(documents.queryByText("Google Drive")).toBeNull();
 
     await user.click(screen.getByRole("button", { name: "Projekt ID-Graph bearbeiten" }));
     await user.type(screen.getByLabelText("Rolle"), "Data Engineer");
