@@ -1,16 +1,5 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
-import {
-  ArrowDown,
-  ArrowLeftRight,
-  Asterisk,
-  CircleDot,
-  Columns2,
-  Crosshair,
-  Grid2x2,
-  Hourglass,
-  Move,
-  ShieldAlert,
-} from "lucide-react";
+import { Hourglass, Move, ShieldAlert } from "lucide-react";
 import type { ReactNode } from "react";
 import type { LessonHint as Hint } from "../sim/lesson.ts";
 import { ACTION_FONT } from "./action-font.ts";
@@ -59,16 +48,9 @@ const KEYS: Record<Hint, ReactNode> = {
   spray: <MouseButton side="left" />,
   rocket: <MouseButton side="right" />,
   rain: POLLEN,
-  cavein: POLLEN,
   nuptial: <ShieldAlert aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
   perfect: POLLEN,
-  collapse: <ArrowDown aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
-  ring: <CircleDot aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
-  checker: <Grid2x2 aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
-  corridor: <Columns2 aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
-  giant: <ArrowLeftRight aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
-  gap: <Crosshair aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
-  star: <Asterisk aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
+  roof: POLLEN,
   catch: BUBBLE,
 };
 

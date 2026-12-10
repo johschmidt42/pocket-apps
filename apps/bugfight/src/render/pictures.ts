@@ -6,7 +6,7 @@ import { paintPerch } from "./perch-painter.ts";
 /** The painter of each picture that a figure can show (`PictureShape` in `models/model.ts`). */
 const PAINTERS: Record<PictureName, () => HTMLCanvasElement> = {
   "caterpillar-perch": paintPerch,
-  // The big clods of a cave-in: big painted chunks of loam, red clay, dark humus and gray stone, and a rich one with
+  // The big clods of the roof: big painted chunks of loam, red clay, dark humus and gray stone, and a rich one with
   // veins of pollen.
   "earth-clod": () => paintClodCanvas(4711, 256, EARTHS.loam),
   "clay-clod": () => paintClodCanvas(5821, 256, EARTHS.clay),

@@ -14,7 +14,15 @@ import type {
 } from "three";
 import { Vector3 } from "three";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { BEETLE, LEAF, MORTAR, NEST, WEAVER, type EnemyKindName } from "../content/enemies.ts";
+import {
+  BEETLE,
+  LEAF,
+  MORTAR,
+  NEST,
+  ROOF,
+  WEAVER,
+  type EnemyKindName,
+} from "../content/enemies.ts";
 import type { SceneName } from "../content/scenes.ts";
 import { BOSS_WAVES, WAVES } from "../content/waves.ts";
 import { createBot } from "../sim/bot.ts";
@@ -1623,9 +1631,9 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
-  it("draws the cave-in: shadows with fills of time, the painted crumbs that fall onto them with sand behind them, and rubble", () => {
+  it("draws the crumbling roof: shadows with fills of time, the painted crumbs that fall onto them with sand behind them, and rubble", () => {
     const { view, scene } = createView();
-    const state = createState(1, { cavein: { kind: "hazard", seconds: 38 } });
+    const state = createState(1, { cavein: ROOF.waves });
     state.player.immortal = true;
     const fall = (ticks: number) => ({
       x: 100,
@@ -1635,8 +1643,7 @@ describe("the picture of the game", () => {
       fallTicks: 60,
       look: 0.4,
     });
-    // The last crumb waits: it does not show yet.
-    state.falls = [fall(10), fall(50), fall(60), fall(-20)];
+    state.falls = [fall(10), fall(50), fall(60)];
     state.enemies = [
       {
         kind: "clod",
@@ -1658,13 +1665,12 @@ describe("the picture of the game", () => {
       },
     ];
     show(view, state, 1 / 60);
-    const [shadows, rubble, sand, timeFills, giants, ...crumbKinds] = scene
+    const [shadows, rubble, sand, timeFills, ...crumbKinds] = scene
       .getObjectByName("falls")!
       .children.filter((child): child is InstancedMesh => "isInstancedMesh" in child);
     // Two crumbs and the big clod in the air have shadows, fills of time and trails of sand; the landed crumb is rubble.
     expect(shadows!.count).toBe(3);
     expect(timeFills!.count).toBe(3);
-    expect(giants!.count).toBe(0);
     expect(sand!.count).toBe(3 * 5);
     expect(rubble!.count).toBe(1);
     // The fill of time grows in the shadow: early in the fall it is smaller than late in the fall.
@@ -1687,13 +1693,6 @@ describe("the picture of the game", () => {
     show(view, state, 1 / 60);
     expect(shadows!.count).toBe(0);
     expect(rubble!.count).toBe(0);
-    // While a whole field falls, a light shows the gap.
-    const light = scene.getObjectByName("gap-light")!;
-    expect(light.visible).toBe(false);
-    state.fallGap = { x: 120, y: -80 };
-    show(view, state, 1 / 60);
-    expect(light.visible).toBe(true);
-    expect(light.position.x).toBe(120);
     view.dispose();
   });
 

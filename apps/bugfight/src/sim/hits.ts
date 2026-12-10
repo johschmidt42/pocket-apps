@@ -1,5 +1,5 @@
 import { isShowerRunning } from "./rain.ts";
-import { fallHurts, isCaveinRunning } from "./cavein.ts";
+import { fallHurts } from "./cavein.ts";
 import { isNuptialRunning } from "./nuptial.ts";
 import { isLessonRunning } from "./lesson.ts";
 import { bodyOf, CATERPILLAR, WEAVER } from "../content/enemies.ts";
@@ -320,8 +320,6 @@ export function checkWon(state: GameState, events: SimEvent[]): void {
   if (isLessonRunning(state)) return;
   // A shower of rain is won when the sun is out again after the rain.
   if (isShowerRunning(state)) return;
-  // A cave-in is won when the dust has settled after it.
-  if (isCaveinRunning(state)) return;
   // The nuptial flight is won when the last swarm is gone.
   if (isNuptialRunning(state)) return;
   if (round.next.length > 0) {

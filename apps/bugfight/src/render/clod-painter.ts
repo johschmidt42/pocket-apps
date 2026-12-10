@@ -2,7 +2,7 @@ import { cosmeticRandom } from "./cosmetic-random.ts";
 import { context2d } from "./paint-canvas.ts";
 
 /**
- * The painted clods of earth of the cave-in (`sim/cavein.ts`), seen from above: an irregular chunk of packed loam with
+ * The painted clods of earth of the roof (`sim/cavein.ts`), seen from above: an irregular chunk of packed loam with
  * flat faces that break off at edges, light at its top left (the light of the scene) and dark at its bottom right,
  * cracks with a light rim, pebbles, fibres of roots, grains, and loose crumbs at its edge. The crumbs that fall use
  * small ones (`paintClodCanvas` with several seeds), the big clod a bigger one (`render/pictures.ts`). (The first clods

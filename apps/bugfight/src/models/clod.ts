@@ -2,7 +2,7 @@ import { CLOD } from "../content/enemies.ts";
 import type { Figure, FigureInput, FigurePose, Part, PictureName } from "./model.ts";
 import { addPoses, ease, keys, type Pose } from "./pose.ts";
 
-// A big clod of a cave-in, the hazard level of the tunnels of chapter 1: a painted chunk of packed loam with pebbles,
+// A big clod of the crumbling roof of the tunnels of chapter 1: a painted chunk of packed loam with pebbles,
 // cracks and fibres of roots. It has no face: it is earth, not an enemy. It falls from the roof to the floor, away from
 // the camera: at the roof it is near the camera and big, and it gets smaller until it lands (input `fall`). It turns
 // slowly in its fall. +y is up, +z is to the camera.

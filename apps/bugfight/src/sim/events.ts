@@ -61,12 +61,10 @@ export type SimEvent =
   | { type: "queen-emerge"; x: number; y: number }
   /** Her carriers take off with her at the foot of the ramp: the wind of their wings blows dust over the floor. */
   | { type: "queen-takeoff"; x: number; y: number }
-  /** A clod of a cave-in lands: 1 a crumb, 3 a big clod. */
+  /** A clod of the crumbling roof lands: 1 a crumb, 3 a big clod. */
   | { type: "clod-impact"; x: number; y: number; size: 1 | 3 }
-  /** The roof cracks over the place where a big clod of a cave-in will land. */
+  /** The roof cracks over the place where a big clod of the crumbling roof will land. */
   | { type: "roof-crack"; x: number; y: number }
-  /** The tunnel collapses at the end of a cave-in: the rows of crumbs start to come. */
-  | { type: "cavein-collapse" }
   /** A trap-jaw ant snaps its jaws: its ring of shock grows. */
   | { type: "jaw-snap"; x: number; y: number }
   /** The queen of the ants drips a drop of acid from here, as she flies. */

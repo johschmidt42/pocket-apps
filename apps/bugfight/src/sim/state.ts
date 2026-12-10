@@ -1146,7 +1146,7 @@ export type Raindrop = EnemyBase & {
 };
 
 /**
- * A big clod of a cave-in. It falls from the roof to its place on the floor (`x`, `y`: the middle of its shadow) for
+ * A big clod of the roof. It falls from the roof to its place on the floor (`x`, `y`: the middle of its shadow) for
  * `fallTicks`. Then it lands. See `cavein.ts`.
  */
 export type Clod = EnemyBase & {
@@ -1168,7 +1168,7 @@ export type Clod = EnemyBase & {
 };
 
 /**
- * A crumb of a cave-in: no enemy. It falls from the roof to its place on the floor for `fallTicks`, and its shadow
+ * A crumb of the roof: no enemy. It falls from the roof to its place on the floor for `fallTicks`, and its shadow
  * grows there. When it lands (`ticks` reaches `fallTicks`), it hurts Seven in its shadow, a circle of `radius`. Then it
  * lies as rubble for a time. See `cavein.ts`.
  */
@@ -1176,7 +1176,7 @@ export type Fall = {
   x: number;
   y: number;
   radius: number;
-  /** The ticks since its fall started. Negative while it waits: its shadow does not show yet. */
+  /** The ticks since its fall started. */
   ticks: number;
   fallTicks: number;
   /** A number from 0 to 1 that differs for each fall: its shape. */
@@ -1406,13 +1406,8 @@ export type GameState = {
   beam: Beam | null;
   enemies: Enemy[];
   drops: Drop[];
-  /** The crumbs of a cave-in that fall now. */
+  /** The crumbs of the crumbling roof that fall now, and the rubble on the floor. */
   falls: Fall[];
-  /**
-   * The middle of the only gap while the whole field of a cave-in falls (the pattern "gap"), else `null`. The player
-   * sees the gap; the bot flies there.
-   */
-  fallGap: { x: number; y: number } | null;
   loot: Loot[];
   /** The grains of pollen that Seven collected. */
   score: number;
@@ -1543,7 +1538,6 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
     enemies,
     drops: [],
     falls: [],
-    fallGap: null,
     loot: [],
     score: 0,
     dropped: 0,

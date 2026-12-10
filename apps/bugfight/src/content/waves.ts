@@ -85,7 +85,7 @@ export type Wave = {
   aphids?: AphidGroup;
   /** A shower of rain: only in the hazard level of the tutorial (see `content/campaign.ts`). */
   rain?: RainGroup;
-  /** A cave-in: only in the hazard level of the tunnels of chapter 1 (see `content/campaign.ts`). */
+  /** The crumbling roof: only in its level with waves of chapter 1 (`roof` in `content/campaign.ts`). */
   cavein?: CaveinGroup;
   /** The nuptial flight: only in its hazard level of chapter 1 (see `content/campaign.ts`). */
   nuptial?: NuptialGroup;

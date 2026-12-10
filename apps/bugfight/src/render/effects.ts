@@ -339,8 +339,8 @@ const SNAP_RING: Burst = {
 };
 
 /**
- * A clod of a cave-in lands: a cloud of dust of loam puffs out of its shadow. A crumb makes a small cloud, a root a
- * wider one, a big clod the biggest (`size` of the event, from 1 to 3).
+ * A clod of the crumbling roof lands: a cloud of dust of loam puffs out of its shadow. A crumb makes a small cloud, a
+ * big clod a big one (`size` of the event, 1 or 3).
  */
 const IMPACT_DUST: Burst = {
   look: "puff",
@@ -353,7 +353,7 @@ const IMPACT_DUST: Burst = {
   fall: 0,
 };
 
-/** Chips of loam fly out of a landing of a cave-in, in all directions: more and faster with its `size`. */
+/** Chips of loam fly out of a landing of the crumbling roof, in all directions: more and faster with its `size`. */
 const IMPACT_CHIPS: Burst = {
   look: "chip",
   count: 8,
@@ -753,7 +753,7 @@ export function createEffects(seed: number): Effects {
             break;
           case "enemy-died":
             particles.burst(event.x, event.y, lookOf(event.kind).splinters);
-            // A big clod of a cave-in breaks apart in chunks and dust.
+            // A big clod of the crumbling roof breaks apart in chunks and dust.
             if (event.kind === "clod") {
               particles.burst(event.x, event.y, CLOD_CHUNKS);
               particles.burst(event.x, event.y, CLOD_DUST);
@@ -802,10 +802,6 @@ export function createEffects(seed: number): Effects {
               size: IMPACT_CHIPS.size + 2 * event.size,
             });
             trauma = Math.max(trauma, TRAUMA.blast * 0.12 * event.size);
-            break;
-          // The tunnel collapses: the picture shakes hard.
-          case "cavein-collapse":
-            trauma = Math.max(trauma, TRAUMA.blast);
             break;
           // A perfect swarm of the nuptial flight: a small ring of gold pops where its last member fell.
           case "swarm-perfect":

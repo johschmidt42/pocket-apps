@@ -146,11 +146,11 @@ export type FigureInput = {
   light?: number;
   /** Only the egg sac: how ripe it is, from 0 to 1. Without it, the motion decides. */
   ripe?: number;
-  /** Only the big clod of a cave-in: its size, a factor (`CLOD.size`). Without it, 1. */
+  /** Only the big clod of the crumbling roof: its size, a factor (`CLOD.size`). Without it, 1. */
   size?: number;
-  /** Only the big clod of a cave-in: its turn in radians. Without it, it turns slowly with the time. */
+  /** Only the big clod of the crumbling roof: its turn in radians. Without it, it turns slowly with the time. */
   turn?: number;
-  /** Only the big clod of a cave-in: the number of its picture in `CLOD_PICTURES`. Without it, 0. */
+  /** Only the big clod of the crumbling roof: the number of its picture in `CLOD_PICTURES`. Without it, 0. */
   earth?: number;
   /** Only the big caterpillar: the angle of its twig, in radians (more than 0: its leaf swings to the right). */
   swing?: number;
@@ -165,7 +165,7 @@ export type FigureInput = {
   tilt?: number;
   /** Only the big caterpillar: a hit that bounced off makes it shine a little, from 1 to 0. Without it, 0. */
   blocked?: number;
-  /** Only a big clod of a cave-in: the part of its fall that is over, from 0 (at the roof) to 1 (on the floor). */
+  /** Only a big clod of the roof: the part of its fall that is over, from 0 (at the roof) to 1 (on the floor). */
   fall?: number;
 };
 

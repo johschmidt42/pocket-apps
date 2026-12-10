@@ -229,12 +229,6 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
       wantY = player.y;
     }
 
-    // The whole field of a cave-in falls but one gap: the bot flies there.
-    if (state.fallGap !== null) {
-      wantX = state.fallGap.x;
-      wantY = state.fallGap.y;
-    }
-
     // A lesson of the tutorial: the bot flies to its flowers and to its pollen, and fires until the magazine is empty.
     const goal = lessonGoal(state);
     if (goal !== null) {
@@ -336,7 +330,7 @@ function groupAhead(state: GameState): number {
   ).length;
 }
 
-/** An area that the bot keeps out of: a stink cloud, the place where a stink bomb bursts, or a shadow of a cave-in. */
+/** An area that the bot keeps out of: a stink cloud, the place where a stink bomb bursts, or the shadow of a crumb. */
 type Zone = { x: number; y: number; keep: number };
 
 /** The stink clouds and the places of the bursts of the stink bombs, each with the distance that the bot keeps. */
@@ -396,12 +390,12 @@ function entryZones(state: GameState): Zone[] {
 }
 
 /**
- * The bot gets out of the shadow of a fall of a cave-in that lands within this time, and the time to fly out of it: a
- * giant clod has a wide shadow.
+ * The bot gets out of the shadow of a crumb that lands within this time, and the time to fly out of it: a large crumb
+ * has a wide shadow.
  */
 const FALL_WARNING_SECONDS = 0.8;
 
-/** The shadows of the crumbs of a cave-in that land soon. */
+/** The shadows of the crumbs of the crumbling roof that land soon. */
 function fallZones(state: GameState): Zone[] {
   return state.falls
     .filter(

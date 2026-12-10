@@ -37,13 +37,12 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "frass-drop": "frassDrop",
   // The weight of the big caterpillar bends its twig in its entrance: the twig creaks.
   "boss-land": "bossSwing",
-  // A clod of a cave-in lands: a crumb. A big clod has its own sound (see `soundFor`).
+  // A clod of the crumbling roof lands: a crumb. A big clod has its own sound (see `soundFor`).
   "clod-impact": "caveinCrumb",
   // Earth falls off as the queen comes up out of her tunnel.
   "queen-emerge": "caveinCrumb",
   // Her carriers take off with a swoosh of wings.
   "queen-takeoff": "enemyDive",
-  "cavein-collapse": "caveinCollapse",
   "roof-crack": "roofCrack",
   "leaf-cut": "leafCut",
   "jaw-snap": "jawSnap",
@@ -188,7 +187,7 @@ function deathOf(kind: EnemyKindName): SoundName {
   return body === undefined ? "enemyDied" : DEATHS[body];
 }
 
-/** The landing in a cave-in: a crumb, a big clod. */
+/** The landing of a fall of the crumbling roof: a crumb, a big clod. */
 const IMPACTS: Record<1 | 3, SoundName> = {
   1: "caveinCrumb",
   3: "caveinClod",

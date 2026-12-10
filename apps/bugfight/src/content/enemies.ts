@@ -407,51 +407,25 @@ export const APHID = {
 export type RainGroup = { seconds: number };
 
 /**
- * Things fall from the roof of the ant nest:
- * - "hazard": the cave-in, the hazard level of the tunnels (`CAVEIN`). No enemy comes: things fall for `seconds`.
- * - "roof": the roof crumbles while Seven fights other enemies (`ROOF`): big clods and some crumbs fall, one each
- *   `clodEvery` and `crumbEvery` on average, as long as other enemies live. No patterns and no collapse come.
+ * The crumbling roof of the ant nest (`ROOF`): while Seven fights other enemies, big clods and some crumbs fall, one
+ * each `clodEvery` and `crumbEvery` seconds on average, as long as other enemies live.
  */
-export type CaveinGroup =
-  { kind: "hazard"; seconds: number } | { kind: "roof"; clodEvery: number; crumbEvery: number };
-
-/** The time between two falls of a cave-in: at its start and at its end. */
-export type FallGap = { start: number; end: number };
+export type CaveinGroup = { clodEvery: number; crumbEvery: number };
 
 /** A range: each fall gets its own number in it, so that no two are the same. */
 export type Range = { min: number; max: number };
 
 /**
- * A pattern of falls of a cave-in: a star of three cracks, a ring around Seven, a checkerboard, a corridor of two
- * cracks, a cross of two cracks, a giant clod, or a whole field with one gap.
- */
-export type CaveinPattern = "star" | "ring" | "checker" | "corridor" | "cross" | "giant" | "gap";
-
-/**
- * The cave-in ("Einsturz"): the hazard level of the tunnels of chapter 1. No enemy comes. The roof of the tunnel caves
- * in: clods of earth fall from the roof to the floor, toward the floor and away from the camera. First a shadow grows
- * on the floor where a clod will land (the warning), then it lands there with a cloud of dust, and it hurts Seven in
- * its shadow. Two kinds fall: crumbs (small, many) and big clods (an enemy kind: Seven can shoot them in their fall,
- * and they give pollen). (Roots fell too: the user found them silly, 2026-12-08.) The falls get denser. In the last seconds, the
- * tunnel collapses behind Seven: rows of crumbs come down from the top edge, nearer and nearer. All lengths are in
+ * The falls from the roof of the ant nest (the crumbling roof, `ROOF`): clods of earth fall from the roof to the floor,
+ * toward the floor and away from the camera. First a shadow grows on the floor where a clod will land (the warning),
+ * then it lands there with a cloud of dust, and it hurts Seven in its shadow. Two kinds fall: crumbs (small, they are
+ * no enemies) and big clods (an enemy kind, `CLOD`: Seven can shoot them in their fall, and they give pollen). (These
+ * falls came first in the cave-in, the hazard level of the tunnels, 2026-12-07 to 2026-12-10.) All lengths are in
  * field units, all times in seconds.
  */
 export const CAVEIN = {
-  /** In the first seconds, only sand trickles and the floor cracks: nothing falls yet. */
-  calmSeconds: 3,
-  /** After the last fall, the dust settles for this time. Then the level is won. */
-  settleSeconds: 3,
-  /** The hint shows this long at the start. */
-  hintSeconds: 6,
-  /** In the second half, this many times as many falls come. */
-  secondHalf: 1.2,
-  /**
-   * A crumb: the time between two at the start and at the end, its radius, and its fall. (The first numbers, a crumb
-   * each 0.55 to 0.18 seconds of 34 to 50 units, and a fall of 1.1 seconds, were too easy for the user. Then all
-   * crumbs fell in 0.95 seconds, with a radius of 38 to 58: the user found them too much the same.)
-   */
+  /** A crumb: its radius and its fall. Each crumb gets its own numbers. */
   crumb: {
-    every: { start: 0.42, end: 0.12 } satisfies FallGap,
     radius: { min: 28, max: 68 } satisfies Range,
     fallSeconds: { min: 0.7, max: 1.3 } satisfies Range,
   },
@@ -460,136 +434,34 @@ export const CAVEIN = {
   aimSpread: 180,
   /** The places stay this far from the side edges. */
   edge: 60,
-  /**
-   * The collapse at the end ("the roller"): for this time, rows of crumbs come down from the top edge, one row each
-   * `rowSeconds`, to `to`. The crumbs of a row touch each other, but `gap` of them are missing at a random place: a
-   * wall with a gap that pushes Seven down. Under `to`, a strip of the field stays free: there Seven is safe. Nothing
-   * else falls while it comes, and a hint says to fly down. (Without gaps, down to 170 units under the middle, and with
-   * the other falls, the user did not see how to escape it.)
-   */
-  collapse: {
-    seconds: 7,
-    /** The fall of a crumb of a row: a little different for each, but the row stays a wall. */
-    fallSeconds: { min: 0.85, max: 1.05 } satisfies Range,
-    rowSeconds: 0.4,
-    from: 380,
-    to: -90,
-    spacing: 118,
-    radius: 60,
-    gap: 2,
-    hintSeconds: 3,
-  },
   /** A landed crumb lies on the floor as rubble for this time. It does not hurt. */
   rubbleSeconds: 1.8,
-  /**
-   * The patterns (the user found the level boring with only random falls, 2026-12-08): from `first` on, one each
-   * `every`, in the order of `order`, until the collapse. For `quietSeconds` from its start, nothing else falls and no
-   * big clod comes: the player sees the pattern clearly. Chaos and patterns take turns.
-   */
-  patterns: {
-    first: 7,
-    every: 4.2,
-    quietSeconds: 2.8,
-    /**
-     * A rich clod comes as a reward toward the end of each of these patterns, `rewardLead` before its end: it lands
-     * soon after. (In the quiet time of the patterns no big clods came, and the user saw only one rich clod in a game.)
-     */
-    rewardAfter: ["star", "ring", "checker", "corridor", "cross"] satisfies CaveinPattern[],
-    rewardLead: 1.5,
-    // (The first level had 5 patterns in 38 seconds: the user found it very short, 2026-12-08. Then 11 and 13.)
-    order: [
-      "star",
-      "ring",
-      "checker",
-      "corridor",
-      "giant",
-      "star",
-      "cross",
-      "ring",
-      "checker",
-      "gap",
-      "corridor",
-      "cross",
-      "giant",
-      "checker",
-      "star",
-      "gap",
-      "cross",
-      "gap",
-    ] satisfies CaveinPattern[],
-    /** The hint of a ring, a checkerboard, a corridor, a giant clod and a gap shows this long, the first time. */
-    hintSeconds: 2.4,
-    /**
-     * A crack runs across the roof: crumbs fall on a straight line through a place near Seven, one after the other,
-     * from one end to the other. Its angle is random. The corridor, the cross and the star are made of cracks. (A crack
-     * alone was a pattern: the user found it too easy to fly over it, 2026-12-08.)
-     */
-    crack: { spacing: 70, radius: 46, stepSeconds: 0.05, fallSeconds: 1, aimSpread: 80 },
-    /**
-     * A star: three cracks through a place near Seven, six rays. Its middle lands first, then the landings run out
-     * along the rays, one each `stepSeconds`. Between two rays, far enough from the middle, Seven is safe.
-     */
-    /** Its middle stays `edgeX` and `edgeY` from the edges: near Seven at an edge, half of its rays left the field. */
-    star: { rays: 6, stepSeconds: 0.08, edgeX: 340, edgeY: 200 },
-    /**
-     * A corridor: two cracks run side by side, `gap` to the left and to the right of a line through Seven. Between them,
-     * he is safe.
-     */
-    corridor: { gap: 130 },
-    /**
-     * A giant clod (the user's wish, 2026-12-08): its shadow covers almost the whole height of the field, over Seven.
-     * It falls slowly: Seven has time to fly to the side.
-     */
-    giant: { radius: 360, fallSeconds: 2.2, aimSpread: 100 },
-    /**
-     * The whole field falls, but one gap (the user's wish, 2026-12-08): crumbs of `radius` close together cover the
-     * field, but none falls within `gapRadius` of a place `gapFrom` to `gapTo` from Seven. He must fly there.
-     */
-    gap: {
-      spacing: 120,
-      radius: 72,
-      gapRadius: 150,
-      gapFrom: 260,
-      gapTo: 460,
-      fallSeconds: 1.8,
-    },
-    /** A ring of crumbs falls around Seven, all at once: in its middle he is safe. */
-    ring: { reach: 190, radius: 55, fallSeconds: 1.2 },
-    /**
-     * A checkerboard of crumbs around Seven: first the one half of its fields falls, then, when it lies as rubble, the
-     * other half. The field of Seven falls second: he must fly onto the fresh rubble.
-     */
-    checker: {
-      columns: 5,
-      rows: 3,
-      spacing: 120,
-      radius: 64,
-      fallSeconds: 1.1,
-      secondFallSeconds: 1,
-    },
-  },
 };
 
 /**
  * The roof crumbles while Seven fights (the user's wish, 2026-12-08): a level that mixes waves and clods. Big clods
- * and crumbs fall as in the cave-in. Half of the big clods are rich with veins of gold. No patterns and no collapse
- * come. Things fall only while other enemies live. When the last one is dead, nothing more falls, and a rich clod on
- * the floor crumbles. (Some clods fell in the last phase of the queen too: the user wanted more ants there instead.)
- * All times are in seconds.
+ * and crumbs fall (`CAVEIN`). Half of the big clods are rich with veins of gold. Things fall only while other enemies
+ * live. When the last one is dead, nothing more falls, and a rich clod on the floor crumbles. (Some clods fell in the
+ * last phase of the queen too: the user wanted more ants there instead.) All times are in seconds.
  */
 export const ROOF = {
   /** In a level with waves (`roof` in `content/campaign.ts`). */
-  waves: { kind: "roof", clodEvery: 3.5, crumbEvery: 1.8 } satisfies CaveinGroup,
+  waves: { clodEvery: 3.5, crumbEvery: 1.8 } satisfies CaveinGroup,
   /** At the start of a wave, nothing falls for this time: the enemies fly in first. */
   calmSeconds: 4,
+  /**
+   * In the first wave of a level, the hint shows for this time when the first things fall. The crumbling roof is the
+   * first level with falls: the cave-in taught them before (until version 57.0).
+   */
+  hintSeconds: 5,
   /** The roof rumbles this loud (0 to 1) while it crumbles. */
   rumble: 0.35,
 };
 
 /**
- * A big clod of a cave-in: an enemy kind. It falls slowly from the roof: Seven can shoot it in its fall (it bursts
- * into crumbs and gives pollen). If it lands, it hurts Seven in its shadow. All lengths are in field units, all times
- * in seconds.
+ * A big clod of the crumbling roof: an enemy kind. It falls slowly from the roof: Seven can shoot it in its fall (it
+ * bursts into crumbs and gives pollen). If it lands, it hurts Seven in its shadow. All lengths are in field units, all
+ * times in seconds.
  */
 export const CLOD = {
   /** The hit area of the shots, for a clod of the size 1. */
@@ -601,8 +473,6 @@ export const CLOD = {
    * clods were of the size 1 and fell in 2.4 seconds: the user found them too much the same.)
    */
   size: { min: 0.75, max: 1.35 } satisfies Range,
-  /** The time between two big clods at the start and at the end. */
-  every: { start: 2.8, end: 1.5 } satisfies FallGap,
   /** Its fall takes this long: time to shoot it. Each clod gets its own time. */
   fallSeconds: { min: 1.9, max: 2.9 } satisfies Range,
   /** When it lands, it hurts Seven this far from its middle, for a clod of the size 1. */
@@ -612,13 +482,12 @@ export const CLOD = {
   /**
    * This part of the big clods is rich: it has veins of pollen, which shine golden (the user wanted the level more
    * enjoyable, 2026-12-08). Only a rich clod does not burst when it lands: it lies on the floor as a boulder for
-   * `lieSeconds`, until the collapse at the end at the latest (the user's idea). Its body hurts. It drops `richPollen`,
+   * `lieSeconds` (the user's idea), or until the last other enemy is dead. Its body hurts. It drops `richPollen`,
    * in its fall or on the floor: a reason to fly into the danger. Then it crumbles. (First all big clods of the size 1.05
    * or more lay on the floor: the user wanted to see which ones stay.)
    */
   richPart: 0.5,
-  // (5 grains were planned for a few rich clods. With one after each pattern, there are many more: the user had only
-  // one in a game, 2026-12-08.)
+  // (5 grains were planned for a few rich clods. Then the user had only one in a game of the cave-in, 2026-12-08.)
   richPollen: 4,
   lieSeconds: 10,
 };

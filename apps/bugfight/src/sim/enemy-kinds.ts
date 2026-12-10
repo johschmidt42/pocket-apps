@@ -777,7 +777,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     inLine: (drop) => (drop.y < 0 ? { x: drop.x, y: drop.y, aimX: 0, aimY: -1 } : null),
     botWeapon: () => "own",
   },
-  // A big clod of a cave-in (see `cavein.ts`). Its kind brings the cave-in: the crumbs fall in its
+  // A big clod of the crumbling roof (see `cavein.ts`). Its kind brings the crumbling roof: the crumbs fall in its
   // `startAttacks`. In its fall it is over Seven: its body does not hurt, but Seven can shoot it. When it lands, it hurts
   // in its shadow, and it is gone.
   clod: {

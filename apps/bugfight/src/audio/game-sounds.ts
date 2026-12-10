@@ -15,7 +15,7 @@ import { FIELD } from "../sim/field.ts";
 import { FEW_SPOTS } from "../content/tuning.ts";
 import type { GameState } from "../sim/state.ts";
 import { weatherOf } from "../sim/weather.ts";
-import { caveinHazard, rumbleOf } from "../sim/cavein.ts";
+import { rumbleOf } from "../sim/cavein.ts";
 import { HIDES, soundFor } from "./event-sounds.ts";
 import { powered, powerOf, thumpOf } from "./power.ts";
 import type { SoundPlayer } from "./player.ts";
@@ -248,7 +248,6 @@ const LASTING = [
   "musicBoss",
   "musicBossRage",
   "musicRain",
-  "musicCavein",
   "ambGarden",
   "ambPond",
   "ambSunflowers",
@@ -352,9 +351,7 @@ function musicOf(state: GameState, screen: Screen, scene: SceneName): [SoundName
   if (piece !== "fight") return [piece, level];
   // A shower of rain has its own calm music.
   if (state.wave.rain !== undefined) return ["musicRain", level];
-  // A cave-in has its own tense music.
-  // (A crumbling roof in a level with waves or in a boss fight keeps the music of the fight.)
-  if (caveinHazard(state.wave) !== null) return ["musicCavein", level];
+  // (A crumbling roof keeps the music of the fight.)
   const boss = state.enemies.find((enemy) => isBossKind(enemy.kind));
   if (boss === undefined) return [FIGHT_MUSIC[scene], level];
   // In its last phase, the boss gets the faster music.
@@ -368,7 +365,6 @@ const MUSIC = [
   "musicBoss",
   "musicBossRage",
   "musicRain",
-  "musicCavein",
 ] as const;
 
 /** The level of a group of `count` enemies: one enemy is already a third, else the player hears only many. */
@@ -395,7 +391,7 @@ function levelsOf(state: GameState, screen: Screen, scene: SceneName): Map<Sound
     // The wind of the storm of a boss blows with its drizzle. A shower of rain has no drizzle: no wind.
     levels.set("stormWind", level * weather.drizzle);
     levels.set("ambRain", level * weather.rain);
-    // A cave-in rumbles more and more over the sound of the place.
+    // A crumbling roof rumbles softly over the sound of the place.
     levels.set("ambCavein", level * rumbleOf(state));
   };
   if (screen === "paused") setAmbience(PAUSED_AMBIENCE);

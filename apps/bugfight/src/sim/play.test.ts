@@ -396,29 +396,6 @@ test.each(["lens", "seeds", "dandelion", "spray"] satisfies WeaponName[])(
   60000,
 );
 
-// The cave-in of chapter 1: the bot gets out of each shadow that lands soon. In 8 games, it won all and lost at most one
-// spot; a player who does nothing died in each game (the user found the first numbers too easy, 2026-12-08).
-test.each(["lens", "seeds", "dandelion", "spray"] satisfies WeaponName[])(
-  "the bot lives through the cave-in with %s: it gets out of the shadows",
-  (weapon) => {
-    const state = createState(1, { cavein: { kind: "hazard", seconds: 90 } }, { drops: 1 });
-    state.player.primary = weapon === "spray" ? "lens" : weapon;
-    state.player.weapon = weapon;
-    const bot = createBot();
-    while (state.over === null && state.tick < 120 * TICKS_PER_SECOND) step(state, bot(state));
-    expect(state.over).toBe("won");
-    expect(state.player.spots).toBeGreaterThanOrEqual(5);
-  },
-  60000,
-);
-
-test("a player that does nothing dies in the cave-in", () => {
-  const { state } = play(1, () => NO_INPUT, 90, "seeds", {
-    cavein: { kind: "hazard", seconds: 90 },
-  });
-  expect(state.over).toBe("lost");
-}, 30000);
-
 // The nuptial flight of chapter 1: the bot shoots the swarms and gets out of their way. With the "Kernspucker" and no
 // upgrade, it hit 138 of 177 members and 10 of 19 swarms whole, collected about 50 grains of pollen and lost 1 spot.
 // A player who does nothing died after about 66 seconds: the columns fall at him. (At the place 8 of the chapter, with

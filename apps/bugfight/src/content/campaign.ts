@@ -41,14 +41,11 @@ export const LEVEL_IDS = [
 export type LevelId = (typeof LEVEL_IDS)[number];
 
 /**
- * The hazards of the hazard levels: the shower of rain and the cave-in, which last `seconds`, and the nuptial flight,
- * which lasts until its last swarm is gone (`NUPTIAL` in `content/enemies.ts`).
+ * The hazards of the hazard levels: the shower of rain, which lasts `seconds`, and the nuptial flight, which lasts
+ * until its last swarm is gone (`NUPTIAL` in `content/enemies.ts`).
  */
-export const HAZARDS = ["rain", "cavein", "nuptial"] as const;
+export const HAZARDS = ["rain", "nuptial"] as const;
 export type Hazard = (typeof HAZARDS)[number];
-
-/** The hazards that last a fixed time. */
-type TimedHazard = Exclude<Hazard, "nuptial">;
 
 /**
  * What stands at the place of a workshop (`ShopPlace`):
@@ -129,11 +126,10 @@ export type LessonStep =
  *   has only his primary weapon: no gas and no special weapon (the first level of the tutorial).
  * - "lesson": a level with waves that teaches the controls: first its `steps`, then its waves. With `calm`, its ants
  *   do not spit.
- * - "hazard": no enemies that attack. For `seconds`, things fall: Seven dodges them, and he shoots the big ones for
- *   pollen. The hazard is the shower of rain of the garden (`sim/rain.ts`) or the cave-in of the tunnels of the ant
- *   nest (`sim/cavein.ts`). Or the nuptial flight (`sim/nuptial.ts`): swarms of winged ants fly through the field,
- *   and Seven shoots them; it has no `seconds`, it ends after its last swarm. It can name a form of the scene of its
- *   part (`form`).
+ * - "hazard": no enemies that attack. The hazard is the shower of rain of the garden (`sim/rain.ts`): for `seconds`,
+ *   raindrops fall, Seven dodges them, and he shoots the big ones for pollen. Or it is the nuptial flight of the ant
+ *   nest (`sim/nuptial.ts`): swarms of winged ants fly through the field, and Seven shoots them; it has no `seconds`,
+ *   it ends after its last swarm. It can name a form of the scene of its part (`form`).
  * - "boss": a boss fight.
  * - "workshop": no enemies, and the player controls nothing: a tree comes in at the right, the mechanic waves out of
  *   her shop, a hollow in it (`shop`, a place in the field), and Seven flies to her by himself. Or only a mark comes
@@ -169,7 +165,7 @@ export type CampaignLevel =
       /** Optional. Enemies of these kinds do not hold the next wave: they stay and fight on with it. */
       staying?: EnemyKindName[];
     }
-  | { id: LevelId; kind: "hazard"; hazard: TimedHazard; seconds: number; form?: NestForm }
+  | { id: LevelId; kind: "hazard"; hazard: "rain"; seconds: number; form?: NestForm }
   | { id: LevelId; kind: "hazard"; hazard: "nuptial"; form?: NestForm }
   | {
       id: LevelId;
@@ -545,13 +541,11 @@ export function wavesOfLevel(level: CampaignLevel): Wave[] {
   }
 }
 
-/** The wave of a hazard level: its rain, its cave-in or its nuptial flight. */
+/** The wave of a hazard level: its rain or its nuptial flight. */
 function hazardWave(level: Extract<CampaignLevel, { kind: "hazard" }>): Wave {
   switch (level.hazard) {
     case "rain":
       return { rain: { seconds: level.seconds } };
-    case "cavein":
-      return { cavein: { kind: "hazard", seconds: level.seconds } };
     case "nuptial":
       return { nuptial: { swarms: NUPTIAL.swarms } };
   }
