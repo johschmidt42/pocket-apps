@@ -1,7 +1,7 @@
 import { HONEY, HONEYPOT, type HoneyGroup, type HoneyPass } from "../content/enemies.ts";
-import { setState, ticksOf } from "./enemy-helpers.ts";
-import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
-import { flightLength, flightPoint } from "./flight-paths.ts";
+import { ticksOf } from "./enemy-helpers.ts";
+import { FIELD } from "./field.ts";
+import { chainSeconds, flewOut, flightPoint, flightTime, flyAlong } from "./flight-paths.ts";
 import { dropPollen } from "./loot.ts";
 import type { Enemy, GameState, Honeypot } from "./state.ts";
 
@@ -12,17 +12,12 @@ import type { Enemy, GameState, Honeypot } from "./state.ts";
 
 /** The time from the start of a pass until its last ant left the field at the end of the path. */
 export function passSeconds(pass: HoneyPass): number {
-  return (pass.count - 1) * HONEY.gapSeconds + flightLength(pass.path) / pass.speed;
+  return chainSeconds(pass.path, pass.speed, pass.count, HONEY.gapSeconds);
 }
 
 /** The time of the whole honey chamber: until the last ant of the last pass is gone. */
 export function honeySeconds(group: HoneyGroup): number {
   return Math.max(0, ...group.passes.map((pass) => pass.at + passSeconds(pass)));
-}
-
-/** The seconds since the honey chamber started. */
-function honeyTime(state: GameState): number {
-  return (state.tick - state.round.startTick) / TICKS_PER_SECOND;
 }
 
 /** A wave of the honey chamber has no enemies at its start: the passes come on time. */
@@ -45,12 +40,12 @@ export function isHoneyRunning(state: GameState): boolean {
 export function honeyPart(state: GameState): number {
   const group = state.wave.honey;
   if (group === undefined) return 0;
-  return Math.min(honeyTime(state) / honeySeconds(group), 1);
+  return Math.min(flightTime(state) / honeySeconds(group), 1);
 }
 
 /** True in the first seconds of the honey chamber: its hint shows. */
 export function showsHoneyHint(state: GameState): boolean {
-  return state.wave.honey !== undefined && honeyTime(state) < HONEY.hintSeconds;
+  return state.wave.honey !== undefined && flightTime(state) < HONEY.hintSeconds;
 }
 
 /** The ants of a pass, in a chain. They wait for their start. */
@@ -71,6 +66,7 @@ function passOf(state: GameState, pass: HoneyPass): Honeypot[] {
     path: pass.path,
     side: pass.side,
     speed: pass.speed,
+    shift: 0,
     flown: 0,
     layTicks: ticksOf(HONEY.firstLaySeconds),
     laying: 0,
@@ -80,7 +76,7 @@ function passOf(state: GameState, pass: HoneyPass): Honeypot[] {
 
 /** True for a honeypot ant at the end of its path: it left the field. */
 function escaped(enemy: Enemy): boolean {
-  return enemy.kind === "honeypot" && enemy.flown >= flightLength(enemy.path);
+  return enemy.kind === "honeypot" && flewOut(enemy);
 }
 
 /**
@@ -91,7 +87,7 @@ export function honeyFlies(state: GameState, _free: Honeypot[], group: HoneyGrou
   state.enemies = state.enemies.filter((enemy) => !escaped(enemy));
   if (state.over !== null) return;
   const director = state.attacks.honeypot;
-  const seconds = honeyTime(state);
+  const seconds = flightTime(state);
   for (;;) {
     const pass = group.passes[director.next];
     if (pass === undefined || pass.at > seconds) return;
@@ -109,13 +105,16 @@ function inField(ant: Honeypot): boolean {
 
 /**
  * A honeypot ant in the field lays honey: a clutch each `HONEY.laySeconds`, but not near the bottom edge. A clutch is
- * a short line of drops, one each `HONEY.dropSeconds`. Each drop falls straight down.
+ * a short line of drops, one each `HONEY.dropSeconds`. Each drop falls straight down. A clutch stops when the ant
+ * comes near the bottom edge.
  */
 function layHoney(state: GameState, ant: Honeypot): void {
   if (!inField(ant)) return;
   if (ant.layTicks > 0) ant.layTicks -= 1;
+  const low = ant.y < HONEY.noLayBottom - FIELD.height / 2;
+  if (low) ant.laying = 0;
   if (ant.laying === 0) {
-    if (ant.layTicks > 0 || ant.y < HONEY.noLayBottom - FIELD.height / 2) return;
+    if (ant.layTicks > 0 || low) return;
     ant.laying = HONEY.clutch;
     ant.dropTicks = 0;
     ant.layTicks = ticksOf(HONEY.laySeconds);
@@ -140,14 +139,7 @@ function layHoney(state: GameState, ant: Honeypot): void {
 
 /** Moves a honeypot ant for one tick: after its start, it flies along its path and lays honey in the field. */
 export function moveHoneypot(state: GameState, ant: Honeypot): void {
-  if (ant.state === "waiting") {
-    if (ant.stateTicks < ant.delayTicks) return;
-    setState(ant, "flying");
-  }
-  ant.flown += ant.speed * TICK_SECONDS;
-  const point = flightPoint(ant.path, ant.side, ant.flown);
-  ant.x = point.x;
-  ant.y = point.y;
+  flyAlong(ant);
   layHoney(state, ant);
 }
 

@@ -36,7 +36,7 @@ We build it in this order (the user agreed on 2026-12-03):
 2. The kind of level "lesson", and the two lessons of the tutorial ("First Wings" and "The Toolbox").
 3. The encounter. Until the painted pictures come, it shows the figure of the mentor in 3D.
 4. The hazard level, with the rain (built in 42.0, see "The shower of rain" below). The user skipped the encounter for now.
-5. Chapter 1: its waves, its hazard level (the nuptial flight; first a tunnel caved in), the workshop.
+5. Chapter 1: its waves, its hazard levels (the nuptial flight, which took the place of a cave-in, and the honey chamber), the workshops.
 
 **Chapter 1** is the ant nest. Its boss is the queen of the ants (the user decided both). The scene of the ant nest is in the game since version 24.0. Chapter 1 has 5 levels and 2 encounters (see "Chapter 1" below for what is built):
 
@@ -133,7 +133,7 @@ The parts that each kind of level needs. The lesson, the hazard level and the en
 
 ## Chapter 1 (built from version 50.0)
 
-The user started chapter 1 on 2026-12-07. After the first try, the user found it too short, with too few levels, and decided the structure: **9 levels and the boss fight**. 2 of the 9 are workshops, one of them just before the boss. The other 7 are 5 levels with waves and 2 hazard levels (levels to dodge things). This replaces the plan of 5 levels and 2 encounters above. Today the chapter has 9 levels and the boss fight again: the cave-in was no fun for the user, and the nuptial flight took its place (2026-12-10). The second hazard level is the honey chamber (58.0, the user's wish after a level of Chicken Invaders 3). The order:
+The user started chapter 1 on 2026-12-07. After the first try, the user found it too short, with too few levels, and decided the structure: **9 levels and the boss fight**. 2 of the 9 are workshops, one of them just before the boss. The other 7 are 5 levels with waves and 2 hazard levels (levels to dodge things). This replaces the plan of 5 levels and 2 encounters above. Today the chapter has 10 levels and the boss fight: the cave-in was no fun for the user, and the nuptial flight took its place (2026-12-10). The second hazard level is the honey chamber (58.0, the user's wish after a level of Chicken Invaders 3). The order:
 
 1. "The Entrance" ("Der Eingang"), waves: flying ants; fire ants; flying ants with leafcutter ants; flying ants with fire ants. 0.8 times the normal number. (The first draft had guard ants here: the user found them wrong at the entrance.)
 2. "The Tunnels" ("Die Gänge"), waves: carpenter ants; leafcutter ants with wood ants; fire ants with wood ants; flying ants with carpenter ants. 0.85 times. (The guard ants were in this level and in the later ones: the user found them no fun, 2026-12-08. They stay in the free play.)
@@ -270,7 +270,7 @@ The user liked the nuptial flight and showed a level of Chicken Invaders 3 (2026
 
 - **The idea:** in the storerooms (the form "storerooms"), the nest keeps its honey in living pots: honeypot ants. Their back body is a big ball full of honey (see "The honeypot ant" in DESIGN.md). They fly slowly through the field on long paths.
 - **The passes:** 11 passes in about 75 seconds. A pass is 1 to 3 ants in a chain on one path, 1.4 seconds apart, at 190 to 210 units per second. The paths are the paths of the nuptial flight, and a new one: "snake", a big S from the top edge to the bottom edge (the line that the user drew on the picture). At the end, two passes come at once.
-- **The honey:** in the field, an ant lays a clutch of 3 drops of honey, 0.22 seconds apart, first 1 second after it came in, then each 3 seconds. The drops fall straight down, slowly (170 units per second). Seven can not shoot them. An ant lays no drops in the lowest 220 units of the field: there the drops were at once on Seven. A drop and the body of an ant cost a spot. The drops are golden teardrops with a dark rim and the pink glow of the shots of the enemies: the player sees honey, and he sees that it hurts.
+- **The honey:** in the field, an ant lays a clutch of 3 drops of honey, 0.22 seconds apart, first 1 second after it came in, then each 3 seconds. The drops fall straight down, slowly (170 units per second). Seven cannot shoot them. An ant lays no drops in the lowest 220 units of the field: there the drops were at once on Seven. A drop and the body of an ant cost a spot. The drops are golden teardrops with a dark rim and the pink glow of the shots of the enemies: the player sees honey, and he sees that it hurts.
 - **The pollen:** an ant takes 80 hit points (ten stones at the fire power 1). It bursts in a splash of honey, and 3 grains of pollen fall. An ant that flies out of the field takes its pollen with it.
 - **The end:** the level is won when the last pass is gone. The way to the goal counts the time. The hint at the start says "Honigtopfameisen: Abschießen, dem Honig ausweichen!" and "Jede platzt voller Pollen".
 - **The bot** (with the "Kernspucker" and the fire power 1 to 3): it kills 15 to 22 of 23 ants, collects 33 to 48 grains of pollen and loses at most 1 spot. It dodges much better than a person. A player who does nothing dies after about 46 seconds. (With 120 hit points, the bot killed only 1 ant: it chased the first and never finished it.)

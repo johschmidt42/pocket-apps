@@ -1,6 +1,8 @@
 import type { FlightPath } from "../content/enemies.ts";
-import type { Point } from "./enemy-helpers.ts";
+import { setState, type Point } from "./enemy-helpers.ts";
+import { TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
 import { alongPath, pathLength, samplePath, type SampledPath } from "./paths.ts";
+import type { Enemy, GameState, PathFlier } from "./state.ts";
 
 // The paths of the flights through the field (`FLIGHT_PATHS`): the swarms of the nuptial flight (`nuptial.ts`) and the
 // honeypot ants (`honey.ts`) fly them at one speed each, from out of the field through it and out again.
@@ -130,4 +132,39 @@ export function flightPoint(path: FlightPath, side: 1 | -1, flown: number, shift
 /** The length of a path: a flier at its end is out of the field. */
 export function flightLength(path: FlightPath): number {
   return pathLength(SAMPLED[path]);
+}
+
+/**
+ * The time from the start of a chain of `count` fliers on a path, `gapSeconds` apart, until the last one left the
+ * field at the end of the path.
+ */
+export function chainSeconds(
+  path: FlightPath,
+  speed: number,
+  count: number,
+  gapSeconds: number,
+): number {
+  return (count - 1) * gapSeconds + flightLength(path) / speed;
+}
+
+/** The seconds since the wave of the flights started: the swarms and the passes start on time. */
+export function flightTime(state: GameState): number {
+  return (state.tick - state.round.startTick) / TICKS_PER_SECOND;
+}
+
+/** Moves a flier for one tick: after its start, it flies along its path. */
+export function flyAlong(flier: PathFlier & Enemy): void {
+  if (flier.state === "waiting") {
+    if (flier.stateTicks < flier.delayTicks) return;
+    setState(flier, "flying");
+  }
+  flier.flown += flier.speed * TICK_SECONDS;
+  const point = flightPoint(flier.path, flier.side, flier.flown, flier.shift);
+  flier.x = point.x;
+  flier.y = point.y;
+}
+
+/** True for a flier at the end of its path: it left the field. */
+export function flewOut(flier: PathFlier): boolean {
+  return flier.flown >= flightLength(flier.path);
 }

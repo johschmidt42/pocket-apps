@@ -15,7 +15,7 @@ const COLORS: Record<string, string> = {
 };
 
 /** The golden honey, the dark plates on it, and the shine of the light on the ball. */
-const HONEY = "#f4b947";
+const HONEY_COLOR = "#f4b947";
 const PLATE = "#6b3e1a";
 const SHINE = "#fff3cc";
 
@@ -46,7 +46,7 @@ const HONEY_BALL: Part = {
   at: [0, -9.5, 0],
   shape: { kind: "sphere", size: RADII },
   shapeAt: MIDDLE,
-  color: HONEY,
+  color: HONEY_COLOR,
   // Honey shines as a lacquered shell.
   shine: 1,
   parts: [

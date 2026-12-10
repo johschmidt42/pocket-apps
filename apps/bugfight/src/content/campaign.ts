@@ -128,11 +128,12 @@ export type LessonStep =
  *   has only his primary weapon: no gas and no special weapon (the first level of the tutorial).
  * - "lesson": a level with waves that teaches the controls: first its `steps`, then its waves. With `calm`, its ants
  *   do not spit.
- * - "hazard": no enemies that attack. The hazard is the shower of rain of the garden (`sim/rain.ts`): for `seconds`,
- *   raindrops fall, Seven dodges them, and he shoots the big ones for pollen. Or it is the nuptial flight of the ant
- *   nest (`sim/nuptial.ts`): swarms of winged ants fly through the field, and Seven shoots them; it has no `seconds`,
- *   it ends after its last swarm. Or it is the honey chamber (`sim/honey.ts`): honeypot ants fly slowly through the
- *   field and lay drops of honey; Seven dodges the drops and shoots the ants. It ends after its last pass. It can name a form of the scene of its part (`form`).
+ * - "hazard": no waves of enemies: one hazard for the whole level. Each hazard level can name a form of the scene of its part (`form`). The hazard
+ *   is the shower of rain of the garden (`sim/rain.ts`): for `seconds`, raindrops fall, Seven dodges them, and he
+ *   shoots the big ones for pollen. Or it is the nuptial flight of the ant nest (`sim/nuptial.ts`): swarms of winged
+ *   ants fly through the field, and Seven shoots them; it has no `seconds`, it ends after its last swarm. Or it is the
+ *   honey chamber (`sim/honey.ts`): honeypot ants fly slowly through the field and lay drops of honey; Seven dodges
+ *   the drops and shoots the ants. It ends after its last pass.
  * - "boss": a boss fight.
  * - "workshop": no enemies, and the player controls nothing: a tree comes in at the right, the mechanic waves out of
  *   her shop, a hollow in it (`shop`, a place in the field), and Seven flies to her by himself. Or only a mark comes

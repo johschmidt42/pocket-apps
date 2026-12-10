@@ -1216,14 +1216,12 @@ export type LessonState = {
 
 /** One enemy of the wave. */
 /**
- * A member of a swarm of the nuptial flight: a winged male or a young queen. See `NUPTIAL` in `content/enemies.ts`
- * and `nuptial.ts`. It waits out of the field until its start (`delayTicks`), then it flies the path of its swarm.
+ * An enemy that flies a path through the field (`flight-paths.ts`): it waits out of the field until its start
+ * (`delayTicks`), then it flies the path at its speed, and at the end of the path it is gone.
  */
-type SwarmMember = EnemyBase & {
+export type PathFlier = EnemyBase & {
   /** "waiting": before its start, with no picture. "flying": on the path. */
   state: "waiting" | "flying";
-  /** The number of its swarm in the list of the swarms. The members of a swarm have the same number. */
-  swarm: number;
   path: FlightPath;
   /** 1: it flies the path from the left. -1: the mirror picture, from the right. */
   side: Side;
@@ -1231,8 +1229,14 @@ type SwarmMember = EnemyBase & {
   speed: number;
   /** Its path is this far to the right: a column that falls by Seven (`aim` of its swarm). Else 0. */
   shift: number;
-  /** The way that it flew on the path. At the end of the path, it is gone. */
+  /** The way that it flew on the path. */
   flown: number;
+};
+
+/** A member of a swarm of the nuptial flight: a winged male or a young queen. See `NUPTIAL` and `nuptial.ts`. */
+type SwarmMember = PathFlier & {
+  /** The number of its swarm in the list of the swarms. The members of a swarm have the same number. */
+  swarm: number;
   /** True when a member of its swarm got away: the swarm can no longer be perfect. */
   spoiled: boolean;
 };
@@ -1247,20 +1251,11 @@ export type Princess = SwarmMember & { kind: "princess" };
 export type Swarmer = Drone | Princess;
 
 /**
- * A honeypot ant of the honey chamber. See `HONEY` in `content/enemies.ts` and `honey.ts`. It waits out of the field
- * until its start (`delayTicks`), then it flies the path of its pass, and in the field it lays clutches of honey.
+ * A honeypot ant of the honey chamber. See `HONEY` in `content/enemies.ts` and `honey.ts`. It flies the path of its
+ * pass, and in the field it lays clutches of honey.
  */
-export type Honeypot = EnemyBase & {
+export type Honeypot = PathFlier & {
   kind: "honeypot";
-  /** "waiting": before its start, with no picture. "flying": on the path. */
-  state: "waiting" | "flying";
-  path: FlightPath;
-  /** 1: it flies the path from the left. -1: the mirror picture, from the right. */
-  side: Side;
-  /** Its speed on the path, in field units per second. */
-  speed: number;
-  /** The way that it flew on the path. At the end of the path, it is gone. */
-  flown: number;
   /** The ticks until it starts its next clutch. They count down only while it is in the field. */
   layTicks: number;
   /** The drops of its clutch that are still to come, and the ticks until the next one. */
@@ -1363,13 +1358,13 @@ export type Attacks = {
 /** A burst of a caterpillar in this tick. */
 export type Blast = { x: number; y: number };
 
+/** The looks of a drop that is not a shot of an enemy. */
+export type DropLook = "water" | "honey";
+
 /**
  * One drop that an enemy spat. It flies in a straight line: a drop of an ant falls straight down, a drop of a
  * bombardier beetle flies at Seven.
  */
-/** The looks of a drop that is not a shot of an enemy. */
-export type DropLook = "water" | "honey";
-
 export type Drop = {
   x: number;
   y: number;

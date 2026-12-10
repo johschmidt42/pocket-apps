@@ -34,7 +34,7 @@ const WATER_SHINE = "#ffffff";
  * The colors of a drop of honey of a honeypot ant: golden amber with a dark rim. It glows in the pink of the shots of
  * the enemies: it hurts.
  */
-const HONEY = "#f0a524";
+const HONEY_BODY = "#f0a524";
 const HONEY_RIM = "#8a4a0c";
 const HONEY_SHINE = "#fff4c2";
 
@@ -83,7 +83,7 @@ export function createDropsView(): DropsView {
     opacity: 0.45,
     depthWrite: false,
   });
-  const honeyBody = new MeshBasicMaterial({ color: HONEY });
+  const honeyBody = new MeshBasicMaterial({ color: HONEY_BODY });
   const honeyRim = new MeshBasicMaterial({ color: HONEY_RIM });
   const honeyShine = new MeshBasicMaterial({ color: new Color(HONEY_SHINE).multiplyScalar(GLOW) });
   /** One picture per drop. The list grows when the sim has more drops. */

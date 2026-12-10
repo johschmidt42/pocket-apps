@@ -46,7 +46,7 @@ describe("the honey chamber", () => {
     runUntil(state, () => ants(state).length > 0);
     const chain = ants(state);
     expect(chain).toHaveLength(3);
-    expect(chain.map((ant) => ant.hitPoints)).toEqual([3, 3, 3].map(() => HONEYPOT.hitPoints));
+    for (const ant of chain) expect(ant.hitPoints).toBe(HONEYPOT.hitPoints);
     const delays = chain.map((ant) => ant.delayTicks);
     expect(new Set(delays).size).toBe(3);
     expect(delays).toEqual([...delays].sort((a, b) => a - b));

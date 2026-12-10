@@ -674,7 +674,7 @@ function pass(
  * of Chicken Invaders 3 that fly an S through the field and drop slow eggs). In the storerooms of the nest, honeypot
  * ants fly slowly through the field on long paths, one after the other. Their back body is a ball full of honey. From
  * time to time each one lays a clutch of slow drops of honey that fall straight down. A drop and the body of a
- * honeypot ant cost Seven a spot. Seven can not shoot the drops. A honeypot ant takes many stones: then it bursts, and
+ * honeypot ant cost Seven a spot. Seven cannot shoot the drops. A honeypot ant takes many stones: then it bursts, and
  * pollen falls. One that flies out of the field takes its pollen with it. The level is won when the last pass is gone.
  * All lengths are in field units, all times in seconds.
  */
@@ -712,7 +712,7 @@ export const HONEY = {
   hintSeconds: 5,
 };
 
-/** A honeypot ant: large and slow, with a back body full of honey. Fifteen cherry stones at level 1. */
+/** A honeypot ant: large and slow, with a back body full of honey. Ten cherry stones at level 1. */
 export const HONEYPOT = { radius: 34, hitPoints: 80 };
 
 /** The guard ants of a wave. They float in a loose row near the top of the field, as the rose chafers do. */

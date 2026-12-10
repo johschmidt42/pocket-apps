@@ -5,11 +5,11 @@ import {
   type NuptialSwarm,
   type NuptialGroup,
 } from "../content/enemies.ts";
-import { setState, ticksOf } from "./enemy-helpers.ts";
+import { ticksOf } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
-import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
+import { FIELD } from "./field.ts";
 import { dropPollen } from "./loot.ts";
-import { flightLength, flightPoint } from "./flight-paths.ts";
+import { chainSeconds, flewOut, flightPoint, flightTime, flyAlong } from "./flight-paths.ts";
 import { random } from "./random.ts";
 import type { Drone, Enemy, GameState, Swarmer } from "./state.ts";
 
@@ -40,17 +40,12 @@ function shiftOf(state: GameState, swarm: NuptialSwarm): number {
 /** The time from the start of a swarm until its last member left the field at the end of the path. */
 export function swarmSeconds(swarm: NuptialSwarm): number {
   const members = swarm.count + (swarm.princess ? 1 : 0);
-  return (members - 1) * NUPTIAL.gapSeconds + flightLength(swarm.path) / swarm.speed;
+  return chainSeconds(swarm.path, swarm.speed, members, NUPTIAL.gapSeconds);
 }
 
 /** The time of the whole nuptial flight: until the last member of the last swarm is gone. */
 export function nuptialSeconds(group: NuptialGroup): number {
   return Math.max(0, ...group.swarms.map((swarm) => swarm.at + swarmSeconds(swarm)));
-}
-
-/** The seconds since the nuptial flight started. */
-function nuptialTime(state: GameState): number {
-  return (state.tick - state.round.startTick) / TICKS_PER_SECOND;
 }
 
 /** A wave of the nuptial flight has no enemies at its start: the swarms come on time. */
@@ -78,12 +73,12 @@ export function isNuptialRunning(state: GameState): boolean {
 export function nuptialPart(state: GameState): number {
   const group = state.wave.nuptial;
   if (group === undefined) return 0;
-  return Math.min(nuptialTime(state) / nuptialSeconds(group), 1);
+  return Math.min(flightTime(state) / nuptialSeconds(group), 1);
 }
 
 /** True in the first seconds of the nuptial flight: its hint shows. */
 export function showsNuptialHint(state: GameState): boolean {
-  return state.wave.nuptial !== undefined && nuptialTime(state) < NUPTIAL.hintSeconds;
+  return state.wave.nuptial !== undefined && flightTime(state) < NUPTIAL.hintSeconds;
 }
 
 /** True for a short time after a perfect swarm: its hint shows. */
@@ -133,9 +128,7 @@ function isSwarmer(enemy: Enemy): enemy is Swarmer {
  * A member at the end of its path left the field: it is gone, with no loot, and its swarm can no longer be perfect.
  */
 function removeEscaped(state: GameState): void {
-  const escaped = state.enemies.filter(
-    (enemy) => isSwarmer(enemy) && enemy.flown >= flightLength(enemy.path),
-  );
+  const escaped = state.enemies.filter((enemy) => isSwarmer(enemy) && flewOut(enemy));
   if (escaped.length === 0) return;
   for (const enemy of state.enemies) {
     if (isSwarmer(enemy) && escaped.some((one) => isSwarmer(one) && one.swarm === enemy.swarm)) {
@@ -166,7 +159,7 @@ export function nuptialFlies(
     director.perfect = null;
   }
   if (state.over !== null) return;
-  const seconds = nuptialTime(state);
+  const seconds = flightTime(state);
   for (;;) {
     const swarm = group.swarms[director.next];
     if (swarm === undefined || swarm.at > seconds) return;
@@ -179,14 +172,7 @@ export function nuptialFlies(
 
 /** Moves a member of a swarm for one tick: after its start, it flies along its path. */
 export function moveSwarmer(_state: GameState, member: Swarmer): void {
-  if (member.state === "waiting") {
-    if (member.stateTicks < member.delayTicks) return;
-    setState(member, "flying");
-  }
-  member.flown += member.speed * TICK_SECONDS;
-  const point = flightPoint(member.path, member.side, member.flown, member.shift);
-  member.x = point.x;
-  member.y = point.y;
+  flyAlong(member);
 }
 
 /**
