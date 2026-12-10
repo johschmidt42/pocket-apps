@@ -146,7 +146,8 @@ function flybyOffset(seconds: number): Point {
 export function moved(block: AntGroup, extent: Extent, shape: Point, tick: number): Point {
   const seconds = tick * TICK_SECONDS;
   const reach = Math.min(block.swayDistance, sideRoom(extent));
-  const wave = (period: number) => (2 * Math.PI * seconds) / period;
+  // The same sum as the sway of the blocks before the motions: the games of the tests stay as they were.
+  const wave = (period: number) => (2 * Math.PI * tick * TICK_SECONDS) / period;
   switch (block.motion) {
     case "sway":
       return { x: shape.x + Math.sin(wave(block.swaySeconds)) * reach, y: shape.y };
