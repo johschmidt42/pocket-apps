@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DataFolderContext } from "../data-file/data-folder-context.ts";
 import type { DataFolder } from "../data-file/folder.ts";
 import { createMemoryFolder } from "../data-file/testing.ts";
-import { AI_FILE } from "./ai-file.ts";
+import { AI_FILE, writeAiSettings } from "./ai-file.ts";
 import { readAiKeys } from "./ai-keys.ts";
 import { initialAiSettings, noAiKeys, type AiSetup } from "./settings.ts";
 import { useAiSettings } from "./use-ai-settings.ts";
@@ -79,6 +79,111 @@ describe("useAiSettings", () => {
 
     expect(folder.files.get(AI_FILE)?.text).toContain('"active": "openai"');
     expect(result.current.state).toEqual({ status: "ready", setup: SETUP });
+  });
+
+  it("reads the folder once: the next hook is ready at once, also with a saved setup", async () => {
+    const folder = createMemoryFolder();
+    const read = vi.spyOn(folder, "read");
+    const { result: first, unmount: unmountFirst } = renderHook(() => useAiSettings(), {
+      wrapper: inFolder(folder),
+    });
+    await waitFor(() => {
+      expect(first.current.state.status).toBe("ready");
+    });
+    unmountFirst();
+
+    const { result: second, unmount: unmountSecond } = renderHook(() => useAiSettings(), {
+      wrapper: inFolder(folder),
+    });
+    expect(second.current.state).toEqual({
+      status: "ready",
+      setup: { settings: initialAiSettings(), keys: noAiKeys() },
+    });
+    await act(() => second.current.save(SETUP));
+    unmountSecond();
+
+    const { result: third } = renderHook(() => useAiSettings(), {
+      wrapper: inFolder(folder),
+    });
+    expect(third.current.state).toEqual({ status: "ready", setup: SETUP });
+    expect(read).toHaveBeenCalledTimes(1);
+  });
+
+  it("reads the folder again with fresh, also when the page kept a setup", async () => {
+    const folder = createMemoryFolder();
+    const { result: kept, unmount } = renderHook(() => useAiSettings(), {
+      wrapper: inFolder(folder),
+    });
+    await act(() => kept.current.save(SETUP));
+    unmount();
+    // A change from another device.
+    const other = { ...SETUP.settings, models: { anthropic: null, openai: "gpt-y" } };
+    await writeAiSettings(folder, other, "2.0");
+
+    const { result: fresh } = renderHook(() => useAiSettings("fresh"), {
+      wrapper: inFolder(folder),
+    });
+
+    expect(fresh.current.state).toEqual({ status: "loading" });
+    await waitFor(() => {
+      expect(fresh.current.state).toEqual({
+        status: "ready",
+        setup: { settings: other, keys: SETUP.keys },
+      });
+    });
+  });
+
+  it("reads the folder again after a reload that failed", async () => {
+    const folder = createMemoryFolder();
+    const { result: first } = renderHook(() => useAiSettings(), {
+      wrapper: inFolder(folder),
+    });
+    await waitFor(() => {
+      expect(first.current.state.status).toBe("ready");
+    });
+    folder.files.set(AI_FILE, { text: "{nope", lastModified: 2 });
+    act(() => {
+      first.current.reload();
+    });
+    await waitFor(() => {
+      expect(first.current.state.status).toBe("error");
+    });
+    folder.files.delete(AI_FILE);
+
+    const { result: second } = renderHook(() => useAiSettings(), {
+      wrapper: inFolder(folder),
+    });
+
+    expect(second.current.state).toEqual({ status: "loading" });
+    await waitFor(() => {
+      expect(second.current.state.status).toBe("ready");
+    });
+  });
+
+  it("starts again for another folder", async () => {
+    const folders = [createMemoryFolder(), createMemoryFolder()];
+    let index = 0;
+    function Wrapper({ children }: { children: ReactNode }) {
+      return (
+        <DataFolderContext value={{ folder: folders[index]!, appVersion: "2.0" }}>
+          {children}
+        </DataFolderContext>
+      );
+    }
+    const { result, rerender } = renderHook(() => useAiSettings(), { wrapper: Wrapper });
+    await act(() => result.current.save(SETUP));
+
+    index = 1;
+    rerender();
+
+    expect(result.current.state).toEqual({ status: "loading" });
+    // The keys are in the browser: they are the same for both folders.
+    await waitFor(() => {
+      expect(result.current.state).toEqual({
+        status: "ready",
+        setup: { settings: initialAiSettings(), keys: SETUP.keys },
+      });
+    });
   });
 
   it("shows why it cannot read the file", async () => {

@@ -1,6 +1,5 @@
 import { AiGate, aiMessage, AiReadForm, type AskAi } from "@pocket-apps/core/ai";
 import { Button } from "@pocket-apps/ui/components/button";
-import { DialogDescription, DialogHeader, DialogTitle } from "@pocket-apps/ui/components/dialog";
 import { ArrowLeft } from "lucide-react";
 import {
   aiWorkoutAnswerSchema,
@@ -32,14 +31,12 @@ export function AiWorkoutReader({ takenNames, ask, onRead, onBack }: AiWorkoutRe
 
   return (
     <div className="flex flex-col gap-4">
-      <DialogHeader>
-        <DialogTitle>Workout mit KI ausfüllen</DialogTitle>
-        <DialogDescription>
-          Schreib das Workout auf, oder schick ein Foto vom Whiteboard. Du prüfst es im Formular,
-          bevor die App es speichert.
-        </DialogDescription>
-      </DialogHeader>
-      <AiGate ask={ask} feature="liest Workouts aus Text oder Foto">
+      <AiGate
+        ask={ask}
+        title="Workout mit KI ausfüllen"
+        description="Schreib das Workout auf, oder schick ein Foto vom Whiteboard. Du prüfst es im Formular, bevor die App es speichert."
+        feature="liest Workouts aus Text oder Foto"
+      >
         {(ai) => (
           <AiReadForm
             provider={ai.provider}

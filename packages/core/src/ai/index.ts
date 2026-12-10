@@ -35,4 +35,4 @@ export {
   type AiSetup,
 } from "./settings.ts";
 export { TEST_AI, useAi, type AiState } from "./use-ai.ts";
-export { useAiSettings, type AiSettingsState } from "./use-ai-settings.ts";
+export { useAiSettings, type AiSettingsSource, type AiSettingsState } from "./use-ai-settings.ts";

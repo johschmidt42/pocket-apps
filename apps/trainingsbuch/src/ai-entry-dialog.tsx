@@ -16,13 +16,7 @@ import { CameraButton } from "@pocket-apps/core/camera-button";
 import { FileButton } from "@pocket-apps/core/file-button";
 import { Alert, AlertDescription } from "@pocket-apps/ui/components/alert";
 import { Button } from "@pocket-apps/ui/components/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@pocket-apps/ui/components/dialog";
+import { Dialog, DialogContent } from "@pocket-apps/ui/components/dialog";
 import { Label } from "@pocket-apps/ui/components/label";
 import { Textarea } from "@pocket-apps/ui/components/textarea";
 import { Camera, ImageIcon, LoaderCircle, Send, X } from "lucide-react";
@@ -78,20 +72,23 @@ export function AiEntryDialog({ state, ask, onSave, onClose }: AiEntryDialogProp
           event.preventDefault();
         }}
       >
-        <DialogHeader>
-          <DialogTitle>Mit KI eintragen</DialogTitle>
-          <DialogDescription>
-            {focus
-              ? `${focus.name}: Schreib dein Ergebnis, oder schick ein Foto vom Whiteboard.`
-              : "Beschreib dein Workout und dein Ergebnis, oder schick ein Foto vom Whiteboard."}{" "}
-            Du prüfst den Eintrag, bevor die App ihn speichert.
-            {!focus &&
-              " Nur ein Workout ohne Ergebnis? Dann wähle „Eigenes Workout“ und „Mit KI ausfüllen“."}
-          </DialogDescription>
-        </DialogHeader>
         {/* A new conversation starts each time the dialog opens. */}
         {state && (
-          <AiGate ask={ask} feature="trägt dein Ergebnis aus Text oder Foto ein">
+          <AiGate
+            ask={ask}
+            title="Mit KI eintragen"
+            description={
+              <>
+                {focus
+                  ? `${focus.name}: Schreib dein Ergebnis, oder schick ein Foto vom Whiteboard.`
+                  : "Beschreib dein Workout und dein Ergebnis, oder schick ein Foto vom Whiteboard."}{" "}
+                Du prüfst den Eintrag, bevor die App ihn speichert.
+                {!focus &&
+                  " Nur ein Workout ohne Ergebnis? Dann wähle „Eigenes Workout“ und „Mit KI ausfüllen“."}
+              </>
+            }
+            feature="trägt dein Ergebnis aus Text oder Foto ein"
+          >
             {(ai) => (
               <Conversation focus={focus} ask={ai.ask} provider={ai.provider} onSave={onSave} />
             )}
