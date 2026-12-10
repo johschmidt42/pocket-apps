@@ -1,4 +1,4 @@
-import { ImageIcon } from "lucide-react";
+import { ChatPhoto } from "./chat-photo.tsx";
 import type { ChatTurn } from "./schema.ts";
 
 export type ChatTurnsProps = {
@@ -26,12 +26,7 @@ export function ChatTurns({ turns, live }: ChatTurnsProps) {
         >
           <span className="sr-only">{turn.role === "user" ? "Du: " : "KI: "}</span>
           {turn.text}
-          {turn.photo !== null && (
-            <span className="mt-1 flex items-center gap-1 text-xs opacity-80">
-              <ImageIcon aria-hidden="true" className="size-3" />
-              {turn.photo}
-            </span>
-          )}
+          {turn.photo !== null && <ChatPhoto photo={turn.photo} saved={!live} />}
         </li>
       ))}
     </ol>

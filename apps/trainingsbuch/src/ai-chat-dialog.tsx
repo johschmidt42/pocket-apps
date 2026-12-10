@@ -31,8 +31,7 @@ export function AiChatDialog({ open, workoutName, date, turns, onClose }: AiChat
         <DialogHeader>
           <DialogTitle>Chat zum Eintrag</DialogTitle>
           <DialogDescription>
-            {workoutName}, {formatDay(date)}. So hast du das Ergebnis mit der KI eingetragen. Fotos
-            speichert die App nicht, nur ihren Namen.
+            {workoutName}, {formatDay(date)}. So hast du das Ergebnis mit der KI eingetragen.
           </DialogDescription>
         </DialogHeader>
         <ChatTurns turns={turns} live={false} />

@@ -35,8 +35,8 @@ const OWN = {
 };
 
 describe("trainingsbuch schema", () => {
-  it("starts at version 5 with an empty logbook", () => {
-    expect(currentVersion(schema)).toBe(5);
+  it("starts at version 6 with an empty logbook", () => {
+    expect(currentVersion(schema)).toBe(6);
     expect(schema.initial()).toEqual({
       workouts: [],
       results: [],
@@ -68,7 +68,13 @@ describe("trainingsbuch schema", () => {
           ...RESULT,
           id: "r7",
           aiChat: [
-            { id: "t1", role: "user", text: "Fran 4:05 Rx", photo: "whiteboard.jpg" },
+            {
+              id: "t1",
+              role: "user",
+              text: "Fran 4:05 Rx",
+              photo: { name: "whiteboard.jpg", file: "chat-t1.jpg" },
+            },
+            { id: "t3", role: "user", text: "Rx", photo: { name: "alt.jpg", file: null } },
             { id: "t2", role: "assistant", text: "Hier ist dein Eintrag.", photo: null },
           ],
         },
@@ -89,7 +95,10 @@ describe("trainingsbuch schema", () => {
       { ...RESULT, date: "17.11.2026" },
       { ...RESULT, loads: [{ exercise: "thruster", kg: 0 }] },
       { ...RESULT, loads: [{ exercise: "juggling", kg: 20 }] },
-      { ...RESULT, aiChat: [{ id: "t1", role: "coach", text: "Hallo", photo: null }] },
+      {
+        ...RESULT,
+        aiChat: [{ id: "t1", role: "coach", text: "Hallo", photo: null }],
+      },
       { ...RESULT, aiChat: [] },
     ];
     for (const result of bad) {

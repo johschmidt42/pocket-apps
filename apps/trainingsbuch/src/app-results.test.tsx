@@ -1,5 +1,6 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import type { ChatTurn } from "./schema.ts";
 import { card, chip, fran, openApp, OWN, savedData, waitForSave } from "./test-app.tsx";
 
 // These tests render the whole app with the list of all 360 workouts. See "Longer time limit for
@@ -180,15 +181,36 @@ describe("Trainingsbuch: results", () => {
     expect(savedData(folder).results.map((result) => result.id)).toEqual(["b"]);
   });
 
-  it("shows the chat with the AI of a result, and keeps it after a change by hand", async () => {
-    const chat = [
-      { id: "t1", role: "user" as const, text: "Fran 5:00 Rx", photo: "board.jpg" },
-      { id: "t2", role: "assistant" as const, text: "Fran in 5:00, Rx.", photo: null },
+  it("shows the chat with the AI of a result, keeps it after a change, removes its photo", async () => {
+    // jsdom has no object URLs.
+    Object.defineProperty(URL, "createObjectURL", {
+      configurable: true,
+      value: () => "blob:board",
+    });
+    Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: () => undefined });
+    const chat: ChatTurn[] = [
+      {
+        id: "t1",
+        role: "user",
+        text: "Fran 5:00",
+        photo: { name: "board.jpg", file: "chat-t1.jpg" },
+      },
+      { id: "t2", role: "assistant", text: "Rx oder Scaled?", photo: null },
+      // A photo of a chat from before version 10.0, a photo that is gone, a photo that does not load.
+      { id: "t3", role: "user", text: "Rx", photo: { name: "alt.jpg", file: null } },
+      { id: "t4", role: "user", text: "Hier", photo: { name: "weg.jpg", file: "chat-t4.jpg" } },
+      { id: "t5", role: "user", text: "Und", photo: { name: "kaputt.jpg", file: "chat-t5.jpg" } },
+      { id: "t6", role: "assistant", text: "Fran in 5:00, Rx.", photo: null },
     ];
     const { folder, user } = await openApp({
       workouts: [],
       results: [fran("a", 300, { aiChat: chat }), fran("b", 280, { date: "2026-11-10" })],
     });
+    folder.blobs.set("trainingsbuch/chat-t1.jpg", new Blob(["jpeg"], { type: "image/jpeg" }));
+    // A read that fails, for example without a connection to Dropbox.
+    const readBlob = folder.readBlob;
+    folder.readBlob = (path) =>
+      path.endsWith("chat-t5.jpg") ? Promise.reject(new Error("offline")) : readBlob(path);
 
     await user.click(card("Fran", true));
     // Only the result from the chat has the button.
@@ -197,8 +219,16 @@ describe("Trainingsbuch: results", () => {
     );
     await user.click(screen.getByRole("button", { name: "KI-Chat vom So., 01.11.2026 ansehen" }));
     const chatDialog = screen.getByRole("dialog", { name: "Chat zum Eintrag" });
-    expect(within(chatDialog).getByText("Fran 5:00 Rx")).toBeInTheDocument();
-    expect(within(chatDialog).getByText("board.jpg")).toBeInTheDocument();
+    expect(within(chatDialog).getByText("Fran 5:00")).toBeInTheDocument();
+    expect(await within(chatDialog).findByRole("img", { name: "Foto: board.jpg" })).toHaveAttribute(
+      "src",
+      "blob:board",
+    );
+    expect(within(chatDialog).getByText("alt.jpg – Foto nicht gespeichert")).toBeInTheDocument();
+    expect(await within(chatDialog).findByText("weg.jpg – nicht gefunden")).toBeInTheDocument();
+    expect(
+      await within(chatDialog).findByText("kaputt.jpg – lädt nicht. Prüfe die Verbindung."),
+    ).toBeInTheDocument();
     expect(within(chatDialog).getByText("Fran in 5:00, Rx.")).toBeInTheDocument();
     await user.click(within(chatDialog).getByRole("button", { name: "Close" }));
 
@@ -213,6 +243,12 @@ describe("Trainingsbuch: results", () => {
       notes: "Kipping",
       aiChat: chat,
     });
+
+    // The photo goes with its result.
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    await user.click(screen.getByRole("button", { name: "Ergebnis vom So., 01.11.2026 löschen" }));
+    await waitForSave();
+    expect(folder.blobs.has("trainingsbuch/chat-t1.jpg")).toBe(false);
   });
 
   it("draws the progress with the score of each point", async () => {

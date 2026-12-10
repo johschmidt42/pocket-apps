@@ -1,16 +1,21 @@
 import { Badge } from "@pocket-apps/ui/components/badge";
 import { Button } from "@pocket-apps/ui/components/button";
-import { Check } from "lucide-react";
+import { Check, LoaderCircle } from "lucide-react";
 import type { AiEntry } from "./ai-entry.ts";
 import { formatDay } from "./dates.ts";
 import { formatLoads } from "./loads.ts";
 import { DIVISION_LABELS, formatScore } from "./score.ts";
 import { formatLabel, partLine } from "./workouts.ts";
 
-export type AiDraftCardProps = { entry: AiEntry; onSave: () => void };
+export type AiDraftCardProps = {
+  entry: AiEntry;
+  /** True while the app writes the photos of the chat. */
+  saving: boolean;
+  onSave: () => void;
+};
 
 /** The checked draft of the AI. The user reads it and saves it, or corrects it in the chat. */
-export function AiDraftCard({ entry, onSave }: AiDraftCardProps) {
+export function AiDraftCard({ entry, saving, onSave }: AiDraftCardProps) {
   const { workout, newWorkout, result } = entry;
   return (
     <section
@@ -61,8 +66,12 @@ export function AiDraftCard({ entry, onSave }: AiDraftCardProps) {
           </>
         )}
       </dl>
-      <Button onClick={onSave}>
-        <Check data-icon="inline-start" />
+      <Button onClick={onSave} disabled={saving}>
+        {saving ? (
+          <LoaderCircle data-icon="inline-start" className="animate-spin" />
+        ) : (
+          <Check data-icon="inline-start" />
+        )}
         {newWorkout ? "Workout und Ergebnis speichern" : "Ergebnis speichern"}
       </Button>
       <p className="text-xs text-muted-foreground">

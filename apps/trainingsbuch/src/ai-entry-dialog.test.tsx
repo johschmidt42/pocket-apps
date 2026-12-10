@@ -201,9 +201,12 @@ describe("Mit KI eintragen", () => {
     });
   });
 
-  it("sends a photo and starts from an open workout", async () => {
+  it("sends a photo, starts from an open workout and keeps the photo", async () => {
+    // jsdom has no object URLs.
+    Object.defineProperty(URL, "createObjectURL", { configurable: true, value: () => "blob:x" });
+    Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: () => undefined });
     const ask = fakeAsk(ok(DRAFT));
-    const { user } = await openApp(ask);
+    const { folder, user } = await openApp(ask);
     await user.click(screen.getByRole("button", { name: /^Fran/ }));
     await user.click(screen.getByRole("button", { name: "Mit KI" }));
     const dialog = screen.getByRole("dialog", { name: "Mit KI eintragen" });
@@ -232,12 +235,78 @@ describe("Mit KI eintragen", () => {
     const chat = within(dialog).getByRole("list", { name: "Gespräch" });
     expect(within(chat).getByText("whiteboard.png")).toBeInTheDocument();
 
-    // The saved chat keeps the name of the photo, not the photo.
+    // The app writes the photo into the app folder when the user saves.
     await user.click(within(dialog).getByRole("button", { name: "Ergebnis speichern" }));
+    await vi.waitFor(() => {
+      expect(savedData(folder).results).toHaveLength(1);
+    });
+    expect(savedData(folder).results[0]?.aiChat?.[0]?.photo?.name).toBe("whiteboard.png");
+    const photoFile = savedData(folder).results[0]?.aiChat?.[0]?.photo?.file ?? "";
+    expect(photoFile).toMatch(/^chat-[0-9a-f]{16}\.png$/);
+    const blob = folder.blobs.get(`trainingsbuch/${photoFile}`);
+    expect(new Uint8Array(await (blob ?? new Blob()).arrayBuffer())).toEqual(
+      new Uint8Array([1, 2, 3]),
+    );
     await user.click(screen.getByRole("button", { name: /^KI-Chat vom .* ansehen$/ }));
     const chatDialog = screen.getByRole("dialog", { name: "Chat zum Eintrag" });
-    expect(within(chatDialog).getByText("whiteboard.png")).toBeInTheDocument();
-    expect(within(chatDialog).getByText(/^Fran, .*Fotos speichert die App nicht/)).toBeVisible();
+    expect(
+      await within(chatDialog).findByRole("img", { name: "Foto: whiteboard.png" }),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps the dialog open when the photo cannot be saved", async () => {
+    const ask = fakeAsk(ok(DRAFT));
+    const { folder, user } = await openApp(ask);
+    await user.click(screen.getByRole("button", { name: "Mit KI eintragen" }));
+    const dialog = screen.getByRole("dialog", { name: "Mit KI eintragen" });
+    const photo = new File([new Uint8Array([1, 2, 3])], "whiteboard.png", { type: "image/png" });
+    await user.upload(within(dialog).getByLabelText("Foto-Datei"), photo);
+    await user.click(within(dialog).getByRole("button", { name: "Senden" }));
+    const card = await within(dialog).findByRole("region", { name: "Dein Eintrag" });
+
+    folder.writeError = new Error("Dropbox antwortet nicht.");
+    await user.click(within(card).getByRole("button", { name: "Ergebnis speichern" }));
+
+    expect(
+      await within(dialog).findByText(/Die App konnte das Foto nicht speichern/),
+    ).toHaveTextContent(
+      "Die App konnte das Foto nicht speichern: Dropbox antwortet nicht. Versuch es noch einmal.",
+    );
+    expect(within(card).getByRole("button", { name: "Ergebnis speichern" })).toBeEnabled();
+    expect(screen.getByRole("dialog", { name: "Mit KI eintragen" })).toBeInTheDocument();
+  });
+
+  it("saves nothing when the user closes the dialog while the photo uploads", async () => {
+    const ask = fakeAsk(ok(DRAFT));
+    const { folder, user } = await openApp(ask);
+    await user.click(screen.getByRole("button", { name: "Mit KI eintragen" }));
+    const dialog = screen.getByRole("dialog", { name: "Mit KI eintragen" });
+    const photo = new File([new Uint8Array([1, 2, 3])], "whiteboard.png", { type: "image/png" });
+    await user.upload(within(dialog).getByLabelText("Foto-Datei"), photo);
+    await user.click(within(dialog).getByRole("button", { name: "Senden" }));
+    const card = await within(dialog).findByRole("region", { name: "Dein Eintrag" });
+
+    const write = folder.write;
+    let finish = () => undefined as unknown;
+    folder.write = (path, content) =>
+      new Promise((resolve) => {
+        finish = () => {
+          resolve(write(path, content));
+        };
+      });
+    await user.click(within(card).getByRole("button", { name: "Ergebnis speichern" }));
+    expect(within(card).getByRole("button", { name: "Ergebnis speichern" })).toBeDisabled();
+    expect(within(dialog).getByRole("button", { name: "Senden" })).toBeDisabled();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    finish();
+    folder.write = write;
+
+    await vi.waitFor(() => {
+      expect([...folder.blobs.keys()].some((path) => path.includes("chat-"))).toBe(true);
+    });
+    expect(screen.queryByRole("button", { name: /^KI-Chat vom/ })).not.toBeInTheDocument();
+    expect(folder.files.has(FILE)).toBe(false);
   });
 
   it("checks the input and the photo", async () => {
