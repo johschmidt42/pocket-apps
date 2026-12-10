@@ -82,10 +82,11 @@ describe("askAi with Claude", () => {
       ),
     );
     const image = { mediaType: "image/png" as const, base64: "aGk=" };
+    const pdf = { base64: "JVBERg==" };
 
     const result = await askAi(
       CLAUDE,
-      { ...REQUEST, messages: [{ role: "user", text: "1+1", images: [image] }] },
+      { ...REQUEST, messages: [{ role: "user", text: "1+1", images: [image], pdfs: [pdf] }] },
       fetch,
     );
 
@@ -105,6 +106,10 @@ describe("askAi with Claude", () => {
         {
           role: "user",
           content: [
+            {
+              type: "document",
+              source: { type: "base64", media_type: "application/pdf", data: "JVBERg==" },
+            },
             { type: "image", source: { type: "base64", media_type: "image/png", data: "aGk=" } },
             { type: "text", text: "1+1" },
           ],
@@ -163,10 +168,11 @@ describe("askAi with OpenAI", () => {
       json(openAiResponse([{ type: "output_text", text: '{"answer":2}', annotations: [] }])),
     );
     const image = { mediaType: "image/jpeg" as const, base64: "aGk=" };
+    const pdfs = [{ base64: "JVBERg==" }, { base64: "JVBERi0=" }];
 
     const result = await askAi(
       OPENAI,
-      { ...REQUEST, messages: [{ role: "user", text: "1+1", images: [image] }] },
+      { ...REQUEST, messages: [{ role: "user", text: "1+1", images: [image], pdfs }] },
       fetch,
     );
 
@@ -183,6 +189,16 @@ describe("askAi with OpenAI", () => {
         {
           role: "user",
           content: [
+            {
+              type: "input_file",
+              filename: "document-1.pdf",
+              file_data: "data:application/pdf;base64,JVBERg==",
+            },
+            {
+              type: "input_file",
+              filename: "document-2.pdf",
+              file_data: "data:application/pdf;base64,JVBERi0=",
+            },
             { type: "input_image", image_url: "data:image/jpeg;base64,aGk=", detail: "auto" },
             { type: "input_text", text: "1+1" },
           ],
