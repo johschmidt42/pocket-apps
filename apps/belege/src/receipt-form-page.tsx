@@ -616,7 +616,7 @@ export function ReceiptFormPage({
             ) : readDone ? (
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <CircleCheck aria-hidden="true" className="size-4" />
+                  <CircleCheck aria-hidden="true" className="size-4 text-chart-3" />
                   Die KI hat den Beleg gelesen.
                 </p>
                 <Button
