@@ -1,6 +1,7 @@
 import { createDataFileStore, defineDataSchema } from "@pocket-apps/core/data-file";
 import { newId } from "@pocket-apps/core/new-id";
 import { z } from "zod";
+import { toV2 } from "./migrations/to-v2.ts";
 
 /** The largest amount, in cents: 10 million euros. */
 export const MAX_CENTS = 1_000_000_000;
@@ -13,23 +14,12 @@ const categorySchema = z.object({
   name: z.string().trim().min(1),
 });
 
-/**
- * A lump sum of a group, for example the "Arbeitnehmer-Pauschbetrag". It is valid from `year`
- * until the next entry: 1,230 € from 2023 is also the sum for 2026.
- */
-const allowanceSchema = z.object({
-  year: z.number().int().min(2000).max(2100),
-  amountCents: z.number().int().min(0).max(MAX_CENTS),
-});
-
 /** A group of receipts, for example "Werbungskosten" or "Auto". */
 const groupSchema = z.object({
   id: z.string().min(1),
   name: z.string().trim().min(1),
   /** The order of the array is the order on the screen and of the chart colors. */
   categories: z.array(categorySchema).min(1),
-  /** The lump sums, by year. Empty: the group has no lump sum. */
-  allowances: z.array(allowanceSchema),
 });
 
 /** One line of a receipt that the user took, for example a book of an Amazon order. */
@@ -92,7 +82,6 @@ const receiptDataSchema = z
   );
 
 export type Category = z.infer<typeof categorySchema>;
-export type Allowance = z.infer<typeof allowanceSchema>;
 export type Group = z.infer<typeof groupSchema>;
 export type Item = z.infer<typeof itemSchema>;
 export type ReceiptFile = z.infer<typeof receiptFileSchema>;
@@ -110,10 +99,7 @@ export const WORK_CATEGORIES = [
   "Sonstiges",
 ] as const;
 
-/** The "Arbeitnehmer-Pauschbetrag": 1,230 € since 2023. */
-export const WORK_ALLOWANCE: Allowance = { year: 2023, amountCents: 123_000 };
-
-/** A new file: the group "Werbungskosten" with its categories and its lump sum. */
+/** A new file: the group "Werbungskosten" with its categories. */
 export function initialData(): ReceiptData {
   return {
     groups: [
@@ -121,7 +107,6 @@ export function initialData(): ReceiptData {
         id: newId(),
         name: "Werbungskosten",
         categories: WORK_CATEGORIES.map((name) => ({ id: newId(), name })),
-        allowances: [WORK_ALLOWANCE],
       },
     ],
     receipts: [],
@@ -132,8 +117,8 @@ export const schema = defineDataSchema<ReceiptData>({
   app: "belege",
   validate: receiptDataSchema,
   initial: initialData,
-  // Version 1 has no migrations. Append new ones at the end. Never change old ones.
-  migrations: [],
+  // Append new migrations at the end. Never change old ones.
+  migrations: [toV2],
 });
 
 export const { DataFileProvider, useDataFile } = createDataFileStore(schema, {
