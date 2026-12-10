@@ -1,0 +1,79 @@
+import { describe, expect, it } from "vitest";
+import { emptyDraft } from "./draft.ts";
+import { buildInstructions, draftFromAnswer, type AiAnswer } from "./receipt-ai.ts";
+import { CAR, WORK } from "./test-data.ts";
+
+const ANSWER: AiAnswer = {
+  status: "receipt",
+  message: null,
+  vendor: " Thalia ",
+  date: "2026-03-15",
+  total: 52.98,
+  title: " Fachbuch ",
+  items: [
+    { text: " Fachbuch ", amount: 49.99, category: "fachliteratur", fits: true },
+    { text: "Zahnbürste", amount: 2.99, category: "Hygiene", fits: false },
+    { text: "Rabatt", amount: -5, category: null, fits: true },
+  ],
+};
+
+describe("receipt AI", () => {
+  it("names the group and its categories in the instructions", () => {
+    const instructions = buildInstructions(WORK);
+    expect(instructions).toContain('costs of the group "Werbungskosten"');
+    expect(instructions).toContain("- Arbeitsmittel\n- Fachliteratur\n- Sonstiges");
+  });
+
+  it("fills the form with the answer, with Sonstiges for an unknown category", () => {
+    const draft = { ...emptyDraft(WORK, "2026-12-10"), note: "Notiz" };
+    const filled = draftFromAnswer(draft, ANSWER, WORK);
+    expect(filled).toMatchObject({
+      groupId: "g1",
+      vendor: "Thalia",
+      date: "2026-03-15",
+      title: "Fachbuch",
+      total: "52,98",
+      note: "Notiz",
+    });
+    expect(
+      filled.lines.map(({ checked, text, amount, categoryId }) => [
+        checked,
+        text,
+        amount,
+        categoryId,
+      ]),
+    ).toEqual([
+      [true, "Fachbuch", "49,99", "c2"],
+      [false, "Zahnbürste", "2,99", "c3"],
+      [true, "Rabatt", "-5", "c3"],
+    ]);
+  });
+
+  it("keeps the fields that the AI left empty, and takes the last category without Sonstiges", () => {
+    const draft = {
+      ...emptyDraft(CAR, "2026-12-10"),
+      vendor: "Aral",
+      title: "Tanken",
+      total: "70",
+    };
+    const empty: AiAnswer = {
+      ...ANSWER,
+      vendor: " ",
+      date: "15.03.2026",
+      total: null,
+      title: null,
+      items: [{ text: "Super", amount: 70, category: null, fits: true }],
+    };
+    expect(draftFromAnswer(draft, empty, CAR)).toMatchObject({
+      vendor: "Aral",
+      date: "2026-12-10",
+      title: "Tanken",
+      total: "70",
+      lines: [{ categoryId: "a1" }],
+    });
+    expect(
+      draftFromAnswer(draft, { ...empty, date: null }, { ...CAR, categories: [] }).lines[0]
+        ?.categoryId,
+    ).toBe("");
+  });
+});
