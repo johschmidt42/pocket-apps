@@ -21,7 +21,7 @@ import { dropLoot } from "./loot.ts";
 import { isRushing, isShielded } from "./drops.ts";
 import { DROPS } from "../content/drops.ts";
 import { PLAYER_HIT_RADIUS, type Enemy, type GameState, type Seed } from "./state.ts";
-import { refundStones, splintersOf } from "./seeds.ts";
+import { countStone, refundStones, splintersOf } from "./seeds.ts";
 import { finaleBlast, ignite, stick } from "./core-effects.ts";
 import { isBossKind } from "./boss.ts";
 import { stinkHurts } from "./stink.ts";
@@ -115,7 +115,7 @@ type ShotRules<T extends Shot> = {
   /** The shots that fly on after a hit: none (the default), the shot itself, or new shots (splinters). */
   flyOn?: (shot: T, enemy: Enemy) => T[];
   /** The shot killed the enemy. */
-  killed?: (shot: T) => void;
+  killed?: (shot: T, enemy: Enemy) => void;
 };
 
 /**
@@ -146,7 +146,7 @@ function shotHits<T extends Shot>(
     }
     if (hurt(state, enemy, rules.strike(shot, enemy), events)) {
       state.enemies.splice(index, 1);
-      rules.killed?.(shot);
+      rules.killed?.(shot, enemy);
     }
     added.push(...(rules.flyOn?.(shot, enemy) ?? []));
   }
@@ -169,13 +169,14 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
         if (simOf(enemy.kind).sparks?.(enemy) === true) {
           events.push({ type: "armor-hit", kind: enemy.kind, x: seed.x, y: seed.y });
         }
+        countStone(state, enemy);
         return damageOf(enemy, "stone", strikeOf(seed, enemy));
       },
       caught: (seed) => catchSeed(state, seed, events) || catchInLeaf(state, seed, events),
       passes: (seed, enemy) => seed.hit.includes(enemy.id),
       flyOn: (seed, enemy) => flyOn(state, seed, enemy, events),
-      killed: (seed) => {
-        refundStones(state, seed.x, seed.y, events);
+      killed: (_, enemy) => {
+        refundStones(state, enemy, events);
       },
     },
     events,

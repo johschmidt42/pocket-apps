@@ -4,7 +4,7 @@ import { barrelOf, seedsOf, SEED_SHOOTER, type SeedCore } from "../content/weapo
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { cycleMagazine } from "./magazine.ts";
-import type { GameState, Seed } from "./state.ts";
+import type { Enemy, GameState, Seed } from "./state.ts";
 import { magazineOfPlayer } from "./upgrades.ts";
 
 /**
@@ -55,17 +55,39 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
 export const FINALE_TICK_STONES = 6;
 
 /**
- * A stone killed an enemy. The refill drum (`SeedDrum` "refill") gets stones back, up to its full size.
+ * A stone hit an enemy: with the refill drum (`SeedDrum` "refill"), the enemy keeps the stone until its death. The
+ * count of a dead enemy goes away.
  */
-export function refundStones(state: GameState, x: number, y: number, events: SimEvent[]): void {
+export function countStone(state: GameState, enemy: Enemy): void {
+  if (state.player.drum !== "refill") return;
+  const counted = state.stoneHits.find((candidate) => candidate.id === enemy.id);
+  if (counted !== undefined) {
+    counted.hits += 1;
+    return;
+  }
+  // Before the list grows, it forgets the enemies that died in another way (the gas, a burst).
+  state.stoneHits = state.stoneHits.filter((hits) =>
+    state.enemies.some((candidate) => candidate.id === hits.id),
+  );
+  state.stoneHits.push({ id: enemy.id, hits: 1 });
+}
+
+/**
+ * A stone killed this enemy. The refill drum (`SeedDrum` "refill") gets back the stones in it: 1 for a kill with one
+ * stone, at most `most` for a tough enemy, and not more than its full size.
+ */
+export function refundStones(state: GameState, enemy: Enemy, events: SimEvent[]): void {
   const { player } = state;
   if (player.drum !== "refill") return;
+  const index = state.stoneHits.findIndex((candidate) => candidate.id === enemy.id);
+  const hits = state.stoneHits[index]?.hits ?? 1;
+  if (index >= 0) state.stoneHits.splice(index, 1);
   const magazine = player.gauges.seeds;
   const full = magazineOfPlayer("seeds", player).rounds;
-  if (magazine.rounds >= full) return;
-  const stones = Math.min(SEED_SHOOTER.drums.refill.rounds, full - magazine.rounds);
+  const stones = Math.min(hits, SEED_SHOOTER.drums.refill.most, full - magazine.rounds);
+  if (stones <= 0) return;
   magazine.rounds += stones;
-  events.push({ type: "stones-back", x, y, stones });
+  events.push({ type: "stones-back", x: enemy.x, y: enemy.y, stones });
 }
 
 /** The kind of a new stone for each kind of the stones of the player. */

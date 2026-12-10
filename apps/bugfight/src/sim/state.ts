@@ -170,6 +170,13 @@ export type Burn = {
   pulseTicks: number;
 };
 
+/** The stones that hit an enemy: the refill drum gets them back at its death (`SeedDrum` "refill"). */
+export type StoneHits = {
+  /** The id of the enemy. */
+  id: number;
+  hits: number;
+};
+
 /** The resin of a resin stone on an enemy (`sim/core-effects.ts`). */
 export type Sticky = {
   /** The id of the enemy. */
@@ -1599,6 +1606,8 @@ export type GameState = {
   burns: Burn[];
   /** The sticky enemies (resin stones). */
   sticky: Sticky[];
+  /** The stones in each enemy, only with the refill drum. */
+  stoneHits: StoneHits[];
   /** `null` while the game runs. */
   /** The round: the waves after this one, and the settings. */
   round: RoundState;
@@ -1717,6 +1726,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
     cocoons: [],
     burns: [],
     sticky: [],
+    stoneHits: [],
     round: {
       next,
       number: 1,

@@ -177,12 +177,12 @@ export const SEED_SHOOTER = {
    * time, and starts sooner. Measured with the bot (2026-12-10): both are about equal, 5 to 15 % faster than the plain
    * drum; with 1.5 times the stones, the big drum was weaker than the fast one.
    *
-   * The second fork of the drum: a "refill" drum gets `rounds` stones back for each enemy that a stone kills (it
-   * rewards hits, and the drum seldom gets empty); with a "finale" drum, the last shot of a full drum is a blast stone,
+   * The second fork of the drum: a "refill" drum gets back the stones in an enemy that a stone kills, at most `most`
+   * (it rewards hits, and the drum seldom gets empty); with a "finale" drum, the last shot of a full drum is a blast stone,
    * `size` times as large: at its hit, it bursts and hurts each enemy in `radius` with `damage` times the damage of a
    * stone (it rewards an empty drum). The user found a rest pulse dull (2026-12-10): the finale took its place.
-   * The refill drum gets back only the stone that killed (the user's wish, 2026-12-10: more stones would come out of
-   * nothing). Measured with the bot (2026-12-10): the refill drum clears swarms of weak enemies faster (army ants 7.0 s
+   * The refill drum gets back the stones that hit the enemy: 1 for a kill with one stone, up to 3 for a tough enemy
+   * (the user's wish, 2026-12-10: no stones out of nothing). Measured with the bot (2026-12-10): the refill drum clears swarms of weak enemies faster (army ants 7.0 s
    * against 8.5 s plain, mosquitoes 6.4 s against 7.4 s at fire power 3; flying ants 19.1 s against 24.6 s at fire
    * power 1), the finale drum divers, wasps, beetles and bosses (the seed cracker 49.2 s and 4.3 spots lost against
    * 60.8 s and 6). With 6 times the damage in a radius of 120, the finale won nearly everywhere.
@@ -190,7 +190,7 @@ export const SEED_SHOOTER = {
   drums: {
     big: { rounds: 2 },
     fast: { refill: 0.5 },
-    refill: { rounds: 1 },
+    refill: { most: 3 },
     finale: { radius: 100, damage: 4, size: 1.8 },
   },
   /**

@@ -363,28 +363,34 @@ describe("the refill and the finale drums (a prototype of the upgrades)", () => 
     expect(state.seeds.some((seed) => seed.finale)).toBe(false);
   });
 
-  test("a kill by a stone gives the refill drum stones back, up to its full size", () => {
+  test("a kill gives the refill drum back the stones in the enemy: 1 for one stone, at most 3", () => {
+    /** The stones back when the first ant dies after `hits` stones (each stone takes 1 hit point). */
+    const back = (hits: number, drum: "refill" | "plain" = "refill") => {
+      const state = twoInLine("plain");
+      state.player.drum = drum;
+      state.player.gauges.seeds.rounds = 10;
+      for (const ant of state.enemies) ant.hitPoints = hits * SEED_SHOOTER.damage - 1;
+      const events = run(state, 3, FIRE);
+      return events.flatMap((event) => (event.type === "stones-back" ? [event.stones] : []))[0];
+    };
+    expect(back(1)).toBe(1);
+    expect(back(2)).toBe(2);
+    expect(back(5)).toBe(SEED_SHOOTER.drums.refill.most);
+    expect(back(2, "plain")).toBeUndefined();
+  });
+
+  test("a full refill drum gets no stones back, and the counts of the dead enemies go away", () => {
     const state = twoInLine("plain");
-    for (const ant of state.enemies) ant.hitPoints = 1;
     state.player.drum = "refill";
-    state.player.gauges.seeds.rounds = 10;
-    step(state, FIRE);
-    const events = run(state, 0.5, NO_INPUT);
-    expect(events.filter((event) => event.type === "stones-back")).toEqual([
-      expect.objectContaining({ stones: SEED_SHOOTER.drums.refill.rounds }),
-    ]);
-    expect(state.player.gauges.seeds.rounds).toBeGreaterThanOrEqual(
-      9 + SEED_SHOOTER.drums.refill.rounds,
-    );
-    // A full drum gets no more.
-    state.player.gauges.seeds.rounds = SEED_SHOOTER.magazine.rounds;
+    for (const ant of state.enemies) ant.hitPoints = 1;
     step(state, FIRE);
     state.player.gauges.seeds.rounds = SEED_SHOOTER.magazine.rounds;
     expect(count(run(state, 0.5, NO_INPUT), "stones-back")).toBe(0);
-    // A plain drum gets nothing back.
-    const plain = twoInLine("plain");
-    plain.enemies[0]!.hitPoints = 1;
-    step(plain, FIRE);
-    expect(count(run(plain, 0.5, NO_INPUT), "stones-back")).toBe(0);
+    expect(state.stoneHits).toEqual([]);
+    // An enemy that dies in another way keeps its count until the next stone hits.
+    state.stoneHits = [{ id: 999, hits: 2 }];
+    step(state, FIRE);
+    run(state, 0.5, NO_INPUT);
+    expect(state.stoneHits.some((hits) => hits.id === 999)).toBe(false);
   });
 });
