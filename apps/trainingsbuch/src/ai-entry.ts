@@ -420,6 +420,8 @@ export function checkDraft(draft: AiDraft, { data, focus, today }: DraftContext)
         score,
         loads: workout.scoreType === "load" ? [] : draft.loads,
         notes: draft.notes.trim(),
+        // The dialog adds the chat when the user saves the entry.
+        aiChat: null,
       },
     },
   };

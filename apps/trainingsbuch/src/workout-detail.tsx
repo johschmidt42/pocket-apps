@@ -2,13 +2,15 @@ import { Badge } from "@pocket-apps/ui/components/badge";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { Button } from "@pocket-apps/ui/components/button";
 import { ToggleGroup, ToggleGroupItem } from "@pocket-apps/ui/components/toggle-group";
-import { ArrowLeft, Pencil, Plus, Sparkles, Trash2, Trophy } from "lucide-react";
+import { ArrowLeft, MessageSquareText, Pencil, Plus, Sparkles, Trash2, Trophy } from "lucide-react";
+import { useState } from "react";
+import { AiChatDialog } from "./ai-chat-dialog.tsx";
 import { formatDay, formatShortDay } from "./dates.ts";
 import { DivisionBadge } from "./division-badge.tsx";
 import { ExerciseSection } from "./exercise-section.tsx";
 import { PlanView } from "./plan-view.tsx";
 import { ProgressChart } from "./progress-chart.tsx";
-import { LOADS_FOR, UNIT_SYSTEMS, type Result } from "./schema.ts";
+import { LOADS_FOR, UNIT_SYSTEMS, type ChatTurn, type Result } from "./schema.ts";
 import { formatLoads } from "./loads.ts";
 import { bestResult, DIVISION_LABELS, formatScore } from "./score.ts";
 import { hasLoadInBothUnits, hasMenWomen, showLine, type TextDisplay } from "./units.ts";
@@ -45,6 +47,8 @@ export function WorkoutDetail({
   ownActions,
 }: WorkoutDetailProps) {
   const best = bestResult(results);
+  // The chat stays after "close": then the dialog keeps its content while it fades out.
+  const [chat, setChat] = useState<{ open: boolean; date: string; turns: ChatTurn[] } | null>(null);
   const colors = CATEGORY_COLORS[workout.category];
   const builtIn = workout.category !== "own";
   const withWomen = workout.lines.some(hasMenWomen);
@@ -221,56 +225,83 @@ export function WorkoutDetail({
           </p>
         ) : (
           <ol className="flex flex-col divide-y">
-            {results.map((result) => (
-              <li key={result.id} className="flex items-start gap-3 py-4">
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xl font-bold tabular-nums">
-                      {formatScore(result.score)}
-                    </span>
-                    <DivisionBadge division={result.division} />
-                    {result.id === best?.id && results.length > 1 && (
-                      <Badge variant="outline">
-                        <Trophy data-icon="inline-start" />
-                        Bestwert
-                      </Badge>
+            {results.map((result) => {
+              const aiChat = result.aiChat;
+              return (
+                <li key={result.id} className="flex items-start gap-3 py-4">
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xl font-bold tabular-nums">
+                        {formatScore(result.score)}
+                      </span>
+                      <DivisionBadge division={result.division} />
+                      {result.id === best?.id && results.length > 1 && (
+                        <Badge variant="outline">
+                          <Trophy data-icon="inline-start" />
+                          Bestwert
+                        </Badge>
+                      )}
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      {formatDay(result.date)}
+                      {result.loads.length > 0 && ` · ${formatLoads(result.loads)}`}
+                    </p>
+                    {result.notes !== "" && (
+                      <p className="text-sm whitespace-pre-line">{result.notes}</p>
                     )}
                   </div>
-                  <p className="text-sm text-muted-foreground">
-                    {formatDay(result.date)}
-                    {result.loads.length > 0 && ` · ${formatLoads(result.loads)}`}
-                  </p>
-                  {result.notes !== "" && (
-                    <p className="text-sm whitespace-pre-line">{result.notes}</p>
-                  )}
-                </div>
-                <div className="flex shrink-0 gap-1">
-                  <Button
-                    size="icon-sm"
-                    variant="ghost"
-                    aria-label={`Ergebnis vom ${formatDay(result.date)} bearbeiten`}
-                    onClick={() => {
-                      onEditResult(result);
-                    }}
-                  >
-                    <Pencil />
-                  </Button>
-                  <Button
-                    size="icon-sm"
-                    variant="ghost"
-                    aria-label={`Ergebnis vom ${formatDay(result.date)} löschen`}
-                    onClick={() => {
-                      onRemoveResult(result);
-                    }}
-                  >
-                    <Trash2 />
-                  </Button>
-                </div>
-              </li>
-            ))}
+                  <div className="flex shrink-0 gap-1">
+                    {aiChat !== null && (
+                      <Button
+                        size="icon-sm"
+                        variant="ghost"
+                        aria-label={`KI-Chat vom ${formatDay(result.date)} ansehen`}
+                        onClick={() => {
+                          setChat({ open: true, date: result.date, turns: aiChat });
+                        }}
+                      >
+                        <MessageSquareText />
+                      </Button>
+                    )}
+                    <Button
+                      size="icon-sm"
+                      variant="ghost"
+                      aria-label={`Ergebnis vom ${formatDay(result.date)} bearbeiten`}
+                      onClick={() => {
+                        onEditResult(result);
+                      }}
+                    >
+                      <Pencil />
+                    </Button>
+                    <Button
+                      size="icon-sm"
+                      variant="ghost"
+                      aria-label={`Ergebnis vom ${formatDay(result.date)} löschen`}
+                      onClick={() => {
+                        onRemoveResult(result);
+                      }}
+                    >
+                      <Trash2 />
+                    </Button>
+                  </div>
+                </li>
+              );
+            })}
           </ol>
         )}
       </section>
+
+      {chat && (
+        <AiChatDialog
+          open={chat.open}
+          workoutName={workout.name}
+          date={chat.date}
+          turns={chat.turns}
+          onClose={() => {
+            setChat({ ...chat, open: false });
+          }}
+        />
+      )}
     </div>
   );
 }

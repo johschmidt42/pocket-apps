@@ -201,9 +201,15 @@ test.describe("trainingsbuch in Chrome and Edge", () => {
     });
     expect(file).not.toContain("sk-ant-e2e");
 
-    // A reload shows the open workout again.
+    // A reload shows the open workout again, with the chat that led to the result.
     await page.reload();
     await expect(page.getByRole("heading", { level: 2, name: "Fran" })).toBeVisible();
+    await page.getByRole("button", { name: /^KI-Chat vom .* ansehen$/ }).click();
+    const chat = page.getByRole("dialog", { name: "Chat zum Eintrag" });
+    await expect(chat.getByText("Fran 6:42 Rx, Pull-ups in 3 Sätzen")).toBeVisible();
+    await expect(chat.getByText("Fran in 6:42, Rx.")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(chat).toBeHidden();
     await page.getByRole("button", { name: "Alle Workouts" }).click();
     await page.getByRole("tab", { name: "Verlauf" }).click();
     await expect(page.getByRole("button", { name: /^Fran.*6:42/ })).toBeVisible();

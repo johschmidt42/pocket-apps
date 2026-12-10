@@ -131,6 +131,24 @@ describe("Mit KI eintragen", () => {
         { workoutId: "fran", score: { kind: "time", seconds: 402 }, notes: "Pull-ups in 3 Sätzen" },
       ]);
     });
+    // The result keeps the chat as the user saw it.
+    expect(savedData(folder).results[0]?.aiChat).toMatchObject([
+      { role: "user", text: "Fran 6:42", photo: null },
+      { role: "assistant", text: "Rx oder Scaled?", photo: null },
+      { role: "user", text: "Rx", photo: null },
+      { role: "assistant", text: "Fran in 6:42, Rx.", photo: null },
+    ]);
+
+    await user.click(screen.getByRole("button", { name: /^KI-Chat vom .* ansehen$/ }));
+    const chatDialog = screen.getByRole("dialog", { name: "Chat zum Eintrag" });
+    const savedChat = within(chatDialog).getByRole("list", { name: "Gespräch" });
+    expect(
+      within(savedChat)
+        .getAllByRole("listitem")
+        .map((item) => item.textContent),
+    ).toEqual(["Du: Fran 6:42", "KI: Rx oder Scaled?", "Du: Rx", "KI: Fran in 6:42, Rx."]);
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("creates a new workout with its result", async () => {
@@ -213,6 +231,13 @@ describe("Mit KI eintragen", () => {
     // The chat shows the name of the photo.
     const chat = within(dialog).getByRole("list", { name: "Gespräch" });
     expect(within(chat).getByText("whiteboard.png")).toBeInTheDocument();
+
+    // The saved chat keeps the name of the photo, not the photo.
+    await user.click(within(dialog).getByRole("button", { name: "Ergebnis speichern" }));
+    await user.click(screen.getByRole("button", { name: /^KI-Chat vom .* ansehen$/ }));
+    const chatDialog = screen.getByRole("dialog", { name: "Chat zum Eintrag" });
+    expect(within(chatDialog).getByText("whiteboard.png")).toBeInTheDocument();
+    expect(within(chatDialog).getByText(/^Fran, .*Fotos speichert die App nicht/)).toBeVisible();
   });
 
   it("checks the input and the photo", async () => {

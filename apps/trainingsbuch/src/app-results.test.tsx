@@ -80,6 +80,7 @@ describe("Trainingsbuch: results", () => {
           { exercise: "pull-up", kg: 10 },
         ],
         notes: "Pull-ups mit Band",
+        aiChat: null,
       },
     ]);
 
@@ -177,6 +178,41 @@ describe("Trainingsbuch: results", () => {
     expect(screen.queryByRole("region", { name: "Fortschritt" })).not.toBeInTheDocument();
     await waitForSave();
     expect(savedData(folder).results.map((result) => result.id)).toEqual(["b"]);
+  });
+
+  it("shows the chat with the AI of a result, and keeps it after a change by hand", async () => {
+    const chat = [
+      { id: "t1", role: "user" as const, text: "Fran 5:00 Rx", photo: "board.jpg" },
+      { id: "t2", role: "assistant" as const, text: "Fran in 5:00, Rx.", photo: null },
+    ];
+    const { folder, user } = await openApp({
+      workouts: [],
+      results: [fran("a", 300, { aiChat: chat }), fran("b", 280, { date: "2026-11-10" })],
+    });
+
+    await user.click(card("Fran", true));
+    // Only the result from the chat has the button.
+    expect(screen.getAllByRole("button", { name: /^KI-Chat vom/ }).map((b) => b.ariaLabel)).toEqual(
+      ["KI-Chat vom So., 01.11.2026 ansehen"],
+    );
+    await user.click(screen.getByRole("button", { name: "KI-Chat vom So., 01.11.2026 ansehen" }));
+    const chatDialog = screen.getByRole("dialog", { name: "Chat zum Eintrag" });
+    expect(within(chatDialog).getByText("Fran 5:00 Rx")).toBeInTheDocument();
+    expect(within(chatDialog).getByText("board.jpg")).toBeInTheDocument();
+    expect(within(chatDialog).getByText("Fran in 5:00, Rx.")).toBeInTheDocument();
+    await user.click(within(chatDialog).getByRole("button", { name: "Close" }));
+
+    await user.click(
+      screen.getByRole("button", { name: "Ergebnis vom So., 01.11.2026 bearbeiten" }),
+    );
+    const dialog = screen.getByRole("dialog", { name: "Ergebnis bearbeiten" });
+    await user.type(within(dialog).getByLabelText("Notizen (optional)"), "Kipping");
+    await user.click(within(dialog).getByRole("button", { name: "Speichern" }));
+    await waitForSave();
+    expect(savedData(folder).results.find((result) => result.id === "a")).toMatchObject({
+      notes: "Kipping",
+      aiChat: chat,
+    });
   });
 
   it("draws the progress with the score of each point", async () => {
