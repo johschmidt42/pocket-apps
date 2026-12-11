@@ -36,11 +36,13 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import { checkDraft, checkedSum, moveDraft, type Draft, type DraftLine } from "./draft.ts";
 import { LineRow } from "./line-row.tsx";
 import { formatEuro } from "./money.ts";
+import { DropHint } from "./drop-hint.tsx";
 import { EuroInput } from "./euro-input.tsx";
+import { useFileDrop } from "./file-drop.ts";
 import { fileNameFor, newReceiptFile, takenNames } from "./file-names.ts";
 import {
   aiAnswerSchema,
@@ -58,6 +60,10 @@ import { useDataFile, type Receipt, type ReceiptFile } from "./schema.ts";
 export type ReceiptFormPageProps = {
   /** The saved receipt, or `null` for a new one. */
   receipt: Receipt | null;
+  /** A file that the user dropped or pasted on another page. The AI reads it at once. */
+  initialFile: File | null;
+  /** The AI starts to read `initialFile`: the app forgets it, so that it is read only once. */
+  onInitialFileRead: () => void;
   /** The form. It comes from the browser history, so it stays over a reload. */
   draft: Draft;
   /** Only for tests: a fake for the requests to the AI. */
@@ -97,6 +103,8 @@ async function fileMessage(file: File): Promise<AiMessage | string> {
  */
 export function ReceiptFormPage({
   receipt,
+  initialFile,
+  onInitialFileRead,
   draft,
   ask,
   onDraft,
@@ -106,7 +114,7 @@ export function ReceiptFormPage({
   const { data, update, files } = useDataFile();
   const { state: ai, reload } = useAi(ask);
   // The picked file. It is not in the browser history: it is gone after a reload.
-  const [file, setFile] = useState<File | null>(null);
+  const [file, setFile] = useState<File | null>(initialFile);
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const [error, setError] = useState<string | null>(null);
   const [usage, setUsage] = useState<AiUsage | null>(null);
@@ -114,6 +122,27 @@ export function ReceiptFormPage({
   const [readDone, setReadDone] = useState(false);
   const request = useRef<AbortController | null>(null);
   const group = data.groups.find((item) => item.id === draft.groupId) ?? data.groups[0];
+
+  // A file from the main page: the AI reads it once, as soon as its settings are loaded.
+  const autoRead = useRef(initialFile !== null);
+  const readInitialFile = useEffectEvent((askAi: AskAi, source: File) => {
+    onInitialFileRead();
+    void read(askAi, source, draft);
+  });
+  useEffect(() => {
+    if (!autoRead.current || ai.status !== "ready" || !initialFile) return;
+    autoRead.current = false;
+    readInitialFile(ai.ask, initialFile);
+  }, [ai, initialFile]);
+
+  // A file that the user drops onto the form or pastes replaces the picked file.
+  const dragging = useFileDrop(
+    phase.kind === "idle"
+      ? (dropped) => {
+          pickFile(dropped);
+        }
+      : null,
+  );
 
   // Cancel a running request when the page closes.
   useEffect(() => {
@@ -272,6 +301,7 @@ export function ReceiptFormPage({
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4">
+      <DropHint show={dragging} />
       <div className="flex items-center gap-2">
         <Button variant="ghost" size="icon" aria-label="Zurück" onClick={onCancel}>
           <ArrowLeft />
