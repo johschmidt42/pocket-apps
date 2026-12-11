@@ -10,6 +10,7 @@ import {
   type BlockKind,
   type BlockMotion,
   type BossInfo,
+  type ChapterBossInfo,
 } from "./enemies.ts";
 import {
   BULLET_ANT,
@@ -523,6 +524,13 @@ export const BOSS_CHOICES = [
 
 export type BossChoice = (typeof BOSS_CHOICES)[number];
 
+/**
+ * The bosses at the end of a chapter: each one has 5 phases (`ChapterBossInfo`). The other bosses are mini bosses
+ * with 3 phases. A new boss of a chapter goes into this list, and its state has `BossParts<PhaseNumber>`.
+ */
+export const CHAPTER_BOSSES = ["antqueen"] as const satisfies BossChoice[];
+export type ChapterBoss = (typeof CHAPTER_BOSSES)[number];
+
 /** The kinds of enemies of each boss: the setup shows them at its sides. */
 export const BOSS_KINDS: Record<BossChoice, EnemyKindName[]> = {
   bigcaterpillar: ["bigcaterpillar"],
@@ -550,8 +558,10 @@ export const BOSS_WAVES: Record<BossChoice, Wave> = {
   antqueen: { antQueen: { top: 180 }, soldiers: { count: 0 }, bearers: { count: 4 } },
 };
 
-/** What the shared parts of a boss know of each boss (see `BossInfo`). */
-export const BOSS_INFO: Record<BossChoice, BossInfo> = {
+/** What the shared parts of a boss know of each boss (see `BossInfo`). A boss of a chapter has all 5 phases. */
+export const BOSS_INFO: {
+  [K in BossChoice]: K extends ChapterBoss ? ChapterBossInfo : BossInfo;
+} = {
   bigcaterpillar: BIG_CATERPILLAR,
   seedcracker: SEED_CRACKER,
   giantcutter: GIANT_CUTTER,

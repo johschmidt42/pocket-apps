@@ -4,7 +4,7 @@ import {
   type MiniBossPhase,
   type PhaseNumber,
 } from "../content/enemies.ts";
-import { BOSS_CHOICES, BOSS_INFO } from "../content/waves.ts";
+import { BOSS_CHOICES, BOSS_INFO, CHAPTER_BOSSES } from "../content/waves.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { ABOVE_FIELD, setState, ticksOf } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
@@ -16,7 +16,7 @@ import type { BossParts, Enemy, GameState } from "./state.ts";
  * their life. Each boss has its own file for its moves and its attacks (`bigcaterpillar.ts`). A new boss needs: its
  * name in `BOSS_CHOICES`, its entry in `BOSS_INFO`, `BOSS_KINDS` and `BOSS_WAVES` (`content/waves.ts`), `BossParts` in
  * its state with the states "waiting", "entering", "roaring" and "raging", and its case in `cryLengthOf()` in
- * `boss-bar.ts`. The compiler shows each missing part.
+ * `boss-bar.ts`. The compiler shows each missing part. A boss of a chapter also goes into `CHAPTER_BOSSES`.
  */
 
 /** The numbers of all phases, in their order. */
@@ -26,6 +26,11 @@ const MINI_BOSS_PHASES = [1, 2, 3] as const satisfies readonly MiniBossPhase[];
 
 /** A boss in the field. */
 export type Boss = Extract<Enemy, { kind: (typeof BOSS_CHOICES)[number] }>;
+
+/** A boss at the end of a chapter: it has 5 phases. */
+type ChapterBoss = Extract<Boss, { kind: (typeof CHAPTER_BOSSES)[number] }>;
+
+const isChapterBoss = (boss: Boss): boss is ChapterBoss => isOneOf(CHAPTER_BOSSES, boss.kind);
 
 /** True if the enemy is a boss. */
 export function isBoss(enemy: Enemy): enemy is Boss {
@@ -133,11 +138,12 @@ function phaseStart(boss: Boss, phase: number): number | null {
 }
 
 /**
- * The boss gets its phase `phase`. The queen of the ants, the boss of a chapter, has the phases 1 to 5, a mini boss the
- * phases 1 to 3.
+ * The boss gets its phase `phase`. A boss of a chapter has the phases 1 to 5, a mini boss the phases 1 to 3.
+ * `nextPhase()` gives a mini boss no phase 4 or 5: its info has no start for them. Only the type of its phase needs
+ * the check.
  */
 function setPhase(boss: Boss, phase: PhaseNumber): void {
-  if (boss.kind === "antqueen") {
+  if (isChapterBoss(boss)) {
     boss.phase = phase;
     return;
   }

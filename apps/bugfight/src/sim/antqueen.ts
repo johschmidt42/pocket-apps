@@ -603,7 +603,7 @@ function whirl(state: GameState, queen: AntQueen): void {
   const every = ticksOf(QUEEN.whirlEverySeconds);
   const due = Math.floor(queen.stateTicks / every) + 1;
   const at = ringOrigin(queen);
-  const turn = whirlSide(queen) * phaseOf(queen).whirlTurn;
+  const turn = whirlSide(queen) * QUEEN.whirlTurn;
   for (; queen.sprayed < due; queen.sprayed++) {
     const turned = turn * queen.sprayed * every * TICK_SECONDS;
     for (const angle of jetAngles(queen.sprayAngle + turned)) {
