@@ -91,6 +91,9 @@ export function roomOf(kind: BlockKind): number {
 export const BLOCK_FORMATIONS = ["block", "wedge", "ring", "wings", "wheels", "squads"] as const;
 export type BlockFormation = (typeof BLOCK_FORMATIONS)[number];
 
+/** The formations that turn: the places of their members go round. */
+export const TURNING_FORMATIONS = ["ring", "wheels", "squads"] as const satisfies BlockFormation[];
+
 /** The ways in of a block: see `sim/formations.ts`. */
 export const BLOCK_ENTRIES = [
   "corners",
@@ -1754,6 +1757,9 @@ export type BossInfo = {
   phases: Record<MiniBossPhase, { from: number }> & Partial<Record<4 | 5, { from: number }>>;
 };
 
+/** What the shared parts know of the boss of a chapter: it has all 5 phases. */
+export type ChapterBossInfo = BossInfo & { phases: Record<PhaseNumber, { from: number }> };
+
 /** One phase of the big caterpillar. */
 export type BossPhase = {
   /** The phase starts when its hit points fall to this part of the full hit points (1 for the first phase). */
@@ -1955,8 +1961,6 @@ export type QueenPhase = {
   dripEverySeconds: number;
   /** She commands this many soldiers at a time, and only while fewer of them live. */
   soldiers: number;
-  /** The jets of her whirl turn at this speed (radians per second), to the left or the right by turns. */
-  whirlTurn: number;
   /**
    * The kinds of ants that she calls in this phase, by turns: the easy ones first, the hardest ones last (the user's
    * wish, 2026-12-08).
@@ -2059,12 +2063,14 @@ export const ANT_QUEEN = {
   smashSpeed: 210,
   /**
    * Her whirl: her back part swells for `windSeconds`, and three faint lines show where her jets start: the middle of
-   * the gap between two jets points at Seven. Then `whirlJets` jets of acid turn around her for `whirlSeconds` (at
-   * `whirlTurn` of her phase), one drop in each jet in each `whirlEverySeconds`, at `whirlSpeed`. Her skin is open.
+   * the gap between two jets points at Seven. Then `whirlJets` jets of acid turn around her for `whirlSeconds`. They
+   * turn at `whirlTurn` radians per second, to the left or the right by turns. Each jet sends one drop in each
+   * `whirlEverySeconds`, at `whirlSpeed`. Her skin is open. Only phase 5 has the whirl.
    */
   windSeconds: 1.1,
   whirlSeconds: 2.6,
   whirlJets: 3,
+  whirlTurn: 0.8,
   whirlEverySeconds: 0.13,
   whirlSpeed: 200,
   /**
@@ -2114,7 +2120,6 @@ export const ANT_QUEEN = {
       ramSpeed: 760,
       dripEverySeconds: 0.7,
       soldiers: 2,
-      whirlTurn: 0,
       squadKinds: ["ant", "leafcutter"],
       squadColumns: 8,
     },
@@ -2130,7 +2135,6 @@ export const ANT_QUEEN = {
       ramSpeed: 900,
       dripEverySeconds: 0.4,
       soldiers: 2,
-      whirlTurn: 0,
       squadKinds: ["fireant", "carpenter"],
       squadColumns: 8,
     },
@@ -2146,7 +2150,6 @@ export const ANT_QUEEN = {
       ramSpeed: 960,
       dripEverySeconds: 0.38,
       soldiers: 2,
-      whirlTurn: 0,
       squadKinds: ["woodant", "armyant"],
       squadColumns: 9,
     },
@@ -2162,7 +2165,6 @@ export const ANT_QUEEN = {
       ramSpeed: 1050,
       dripEverySeconds: 0.36,
       soldiers: 2,
-      whirlTurn: 0,
       squadKinds: ["armyant", "trapjaw"],
       squadColumns: 9,
     },
@@ -2178,7 +2180,6 @@ export const ANT_QUEEN = {
       ramSpeed: 1100,
       dripEverySeconds: 0.34,
       soldiers: 3,
-      whirlTurn: 0.8,
       squadKinds: ["trapjaw", "kamikaze"],
       squadColumns: 9,
     },

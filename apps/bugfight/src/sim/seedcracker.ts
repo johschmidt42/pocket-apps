@@ -18,6 +18,7 @@ import {
 import { setState, ticksOf, type Heading, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
+import { moveOnWay } from "./floor-entrance.ts";
 import { dropShower } from "./loot.ts";
 import { random } from "./random.ts";
 import type { Enemy, GameState, SeedCracker } from "./state.ts";
@@ -278,23 +279,6 @@ function attack(state: GameState, boss: SeedCracker): void {
       setState(boss, "crouching");
       return;
   }
-}
-
-/** A smooth way from 0 to 1: slow at the start and at the end. */
-function smooth(part: number): number {
-  return part * part * (3 - 2 * part);
-}
-
-/**
- * It moves on its way from its start (`fromX`, `fromY`) to its end (`toX`, `toY`): the part of the time `seconds` that
- * is over, slow at the start and at the end. Returns the part, from 0 to 1.
- */
-function moveOnWay(boss: SeedCracker, seconds: number): number {
-  const part = Math.min(boss.stateTicks / ticksOf(seconds), 1);
-  const way = smooth(part);
-  boss.x = boss.fromX + (boss.toX - boss.fromX) * way;
-  boss.y = boss.fromY + (boss.toY - boss.fromY) * way;
-  return part;
 }
 
 /** Its jump to the mark: an arc toward the camera, slow at its top. At the end it lands. */

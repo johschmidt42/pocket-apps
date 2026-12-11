@@ -1,7 +1,7 @@
 import { ANT, LEAF, LEAFCUTTER, type AntGroup } from "../content/enemies.ts";
 import { moveInBlock } from "./ants.ts";
 import { blockStarts } from "./formations.ts";
-import { inView } from "./motions.ts";
+import { mayAttack } from "./motions.ts";
 import type { Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
@@ -44,7 +44,7 @@ export function moveLeafcutter(
   events: SimEvent[],
 ): void {
   moveInBlock(state, ant, block, ANT.spit.everySeconds, events);
-  if (ant.state !== "formation" || state.over !== null || !inView(ant)) return;
+  if (!mayAttack(state, ant)) return;
   if (random(state) < TICK_SECONDS / LEAFCUTTER.cutEverySeconds) cutLeaf(state, ant, events);
 }
 

@@ -1,8 +1,6 @@
 import { z } from "zod";
-import { isOneOf } from "@pocket-apps/core/one-of";
-import { BODY_GAP, bodyOf, ENEMY_KINDS, roomOf, type AntGroup, type BlockKind } from "./enemies.ts";
+import { BLOCK_KINDS, BODY_GAP, bodyOf, ENEMY_KINDS, roomOf, type AntGroup } from "./enemies.ts";
 import {
-  BLOCKS,
   BOSS_CHOICES,
   BOSS_WAVES,
   ENEMY_CHOICES,
@@ -340,22 +338,12 @@ function radiusOf(key: GroupKey): number {
   );
 }
 
-/** The kind of each block. */
-const KIND_OF_BLOCK = {
-  ants: "ant",
-  carpenters: "carpenter",
-  fireants: "fireant",
-  leafcutters: "leafcutter",
-  woodants: "woodant",
-  kamikazes: "kamikaze",
-} as const satisfies Record<(typeof BLOCKS)[number], BlockKind>;
-
 /** How far the lowest row of a group is under its top: the rows of a block, with the room of its kind. */
 function depthOf(wave: Wave, key: GroupKey): number {
-  if (!isOneOf(BLOCKS, key)) return 0;
-  const block = wave[key];
-  if (block === undefined) return 0;
-  return (block.rows - 1) * Math.max(block.spacingY, roomOf(KIND_OF_BLOCK[key]));
+  const kind = BLOCK_KINDS.find((each) => GROUP_OF[each] === key);
+  const block = kind === undefined ? undefined : wave[GROUP_OF[kind]];
+  if (kind === undefined || block === undefined) return 0;
+  return (block.rows - 1) * Math.max(block.spacingY, roomOf(kind));
 }
 
 /**

@@ -7,6 +7,7 @@ import type { Wave } from "../content/waves.ts";
 import { refillCharges } from "./specials.ts";
 import { boostLasts, pushDrop } from "./drops.ts";
 import { createEnemies } from "./enemies.ts";
+import { smoother } from "./curves.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import { firstAttacks } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
@@ -245,12 +246,6 @@ export function spotOf(shop: { x: number; y: number; stand?: ShopStand }): {
 } {
   const spot = SPOTS[shop.stand ?? "tree"];
   return { x: shop.x + spot.x, y: shop.y + spot.y };
-}
-
-/** A part from 0 to 1 that starts and ends softly. */
-function smoother(part: number): number {
-  const t = Math.min(Math.max(part, 0), 1);
-  return t * t * t * (t * (t * 6 - 15) + 10);
 }
 
 /** The heading of a direction: 0 is up, more is to the left (radians). */

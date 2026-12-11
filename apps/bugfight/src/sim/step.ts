@@ -12,15 +12,12 @@ import { moveLoot } from "./loot.ts";
 import { moveBoosts } from "./drops.ts";
 import { nextWave } from "./round.ts";
 import { moveCocoons } from "./cocoons.ts";
+import { clamp } from "./curves.ts";
 import { burnEnemies, drySticky } from "./core-effects.ts";
 import { fireSpecial, moveSpecials, specialHits } from "./specials.ts";
 import { PLAYER_MARGIN, type GameState } from "./state.ts";
 import { moveStink } from "./stink.ts";
 import { fireWeapons, moveShots, weaponHits } from "./weapon-kinds.ts";
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(Math.max(value, min), max);
-}
 
 /** Calculates one tick. Changes `state` in place. Returns what happened in this tick. */
 export function step(state: GameState, wanted: Input): SimEvent[] {

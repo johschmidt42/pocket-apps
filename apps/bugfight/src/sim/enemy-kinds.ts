@@ -1,3 +1,4 @@
+import { isOneOf } from "@pocket-apps/core/one-of";
 import type { Circle } from "./enemy-helpers.ts";
 import {
   BEARER,
@@ -6,6 +7,7 @@ import {
   GUARD,
   HORNET,
   TRAPJAW,
+  BLOCK_KINDS,
   type EnemyKindName,
 } from "../content/enemies.ts";
 import {
@@ -45,7 +47,6 @@ import {
 import {
   addKamikazes,
   burstRing,
-  diveLine,
   firstKamikazeAttack,
   kamikazeBursts,
   moveKamikaze,
@@ -103,7 +104,7 @@ import {
   startEarwigAttacks,
 } from "./earwigs.ts";
 import { ticksOf, type Heading, type Point } from "./enemy-helpers.ts";
-import { inView } from "./motions.ts";
+import { awayInBlock } from "./motions.ts";
 import type { SimEvent } from "./events.ts";
 import { addHornets, firstHornetAttack, moveHornet, startHornetAttacks } from "./hornets.ts";
 import {
@@ -349,13 +350,6 @@ const PLAIN = {
   botKeep: null,
 };
 
-/**
- * True if a member of a block waits at its place out of the field: a block that flies by (`FLYBY` in `motions.ts`).
- * The bot does not aim at it.
- */
-const awayInBlock = (enemy: Point & { state: string }): boolean =>
-  enemy.state !== "entering" && !inView(enemy);
-
 /** The bot keeps this much more than the radius of a ball of a guard ant from it. */
 const GUARD_KEEP = 140;
 
@@ -373,7 +367,6 @@ const PEACOCK_DISTANCE = 280;
 const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
   ant: {
     ...PLAIN,
-    botIgnores: awayInBlock,
     add: addAnts,
     move: moveAnt,
     botWeapon: () => "own",
@@ -385,8 +378,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     inLine: (carpenter) => (carpenter.state === "diving" ? carpenter : null),
     // The bot does not follow a carpenter ant out of its place. One that comes back from the top edge is high up: the
     // gas would lead the bot into the block.
-    botIgnores: (carpenter) =>
-      isDiving(carpenter) || carpenter.state === "returning" || awayInBlock(carpenter),
+    botIgnores: (carpenter) => isDiving(carpenter) || carpenter.state === "returning",
     add: addCarpenters,
     move: moveCarpenter,
     // A hit wakes it: it dives at Seven.
@@ -398,7 +390,6 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
   // The fire ant reuses the block of the flying ants (see `fireants.ts`).
   fireant: {
     ...PLAIN,
-    botIgnores: awayInBlock,
     add: addFireAnts,
     move: moveFireAnt,
     // Its death makes its neighbors angry.
@@ -408,7 +399,6 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
   // The wood ant flies in a block, and sprays a fan in turns (see `woodants.ts`).
   woodant: {
     ...PLAIN,
-    botIgnores: awayInBlock,
     add: addWoodAnts,
     move: moveWoodAnt,
     startAttacks: startWoodAntAttacks,
@@ -429,7 +419,6 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
   // `kamikazes.ts`).
   kamikaze: {
     ...PLAIN,
-    botIgnores: awayInBlock,
     add: addKamikazes,
     move: (state, ant, block) => {
       moveKamikaze(state, ant, block);
@@ -437,7 +426,9 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     startAttacks: startKamikazeAttacks,
     onDeath: burstRing,
     fuseOver: kamikazeBursts,
-    inLine: diveLine,
+    // No line for its dive: its way bends after Seven, and it bursts near him. A step to the side does not help. The
+    // bot shoots it instead, so that it bursts far from him. (With the line, the bot lost 3.2 to 4.4 spots in a game,
+    // not 0.6 to 1.3.)
     botWeapon: () => "own",
   },
   // The trap-jaw ant floats in a row, and in turns jumps near Seven and snaps: its ring of shock hurts him (see
@@ -459,7 +450,6 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
   // The leafcutter ant reuses the block of the flying ants (see `leafcutters.ts`).
   leafcutter: {
     ...PLAIN,
-    botIgnores: awayInBlock,
     add: addLeafcutters,
     // It cuts leaves that fall as a curtain (`state.leaves`).
     move: moveLeafcutter,
@@ -1003,8 +993,12 @@ export function botKeepOf(enemy: Enemy): number | null {
   return simOf(enemy.kind).botKeep?.(enemy) ?? null;
 }
 
-/** True while the bot does not take the enemy as its target (see `botIgnores`). */
+/**
+ * True while the bot does not take the enemy as its target (see `botIgnores`). It also ignores each member of a block
+ * that waits out of the field (a block that flies by).
+ */
 export function botIgnores(enemy: Enemy): boolean {
+  if (isOneOf(BLOCK_KINDS, enemy.kind) && awayInBlock(enemy)) return true;
   return simOf(enemy.kind).botIgnores?.(enemy) === true;
 }
 

@@ -1,51 +1,58 @@
-import type { AntGroup, BlockFormation, BlockMotion } from "../content/enemies.ts";
+import { isOneOf } from "@pocket-apps/core/one-of";
+import { TURNING_FORMATIONS, type AntGroup, type BlockMotion } from "../content/enemies.ts";
+import { clamp, smooth } from "./curves.ts";
 import type { Point } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
+import type { GameState } from "./state.ts";
 
 /**
- * The motions of a block at its places (the user's wish, 2026-12-10: the waves moved nearly always in the same way; in
- * Chicken Invaders, they circle, come from the side, shoot and go away again). A motion moves the shape of the
- * formation as a whole: it is a pure function of the shape, the extent of the shape and the time since the start of
- * the wave. All lengths are in field units, all times in seconds.
+ * The motions of a block at its places. A motion moves the shape of the formation as a whole. It is a pure function of
+ * the shape, the extent of the shape and the time since the start of the wave. All lengths are in field units, all
+ * times in seconds. (The user's wish, 2026-12-10: the waves moved nearly always in the same way. In Chicken Invaders,
+ * they circle, come from the side, shoot and go away again.)
  */
 
 /**
- * The extent of the shape of a block: the middle of its places, how far its places go from the middle to the sides,
- * how high its highest place is, and `margin`: the distance from the middle of a member to the edge of its body, with a
- * little room. A motion keeps each body in the field.
+ * The extent of the shape of a block. A motion uses it to keep each body in the field.
+ * - `middle`: the middle of its places.
+ * - `halfWidth`: how far its places go from the middle to the sides.
+ * - `highest`: the height of its highest place.
+ * - `margin`: the distance from the middle of a member to the edge of its body, with a little room.
  */
 export type Extent = { middle: Point; halfWidth: number; highest: number; margin: number };
 
 /** A body keeps at least this much room to the side edges and to the top edge of the field. */
 const EDGE = 12;
 
-/** "orbit": the whole block flies in a circle, again and again: each member circles in step with the others. */
+/** "orbit": the whole block flies in a circle, again and again. Each member circles in step with the others. */
 const ORBIT = { seconds: 7, high: 60 };
 /** "figure8": the whole block flies a figure eight. */
 const FIGURE8 = { seconds: 10, high: 55 };
 /**
- * "pendulum": the block swings as on a long rope from a point high over the field, and it tilts with the swing. It is
+ * "pendulum": the block swings as on a long rope from a point high over the field. It tilts with the swing. It is
  * lowest in the middle of the swing.
  */
 const PENDULUM = { seconds: 5.5, length: 1100, mostSwing: 330, tilt: 0.5 };
-/** "dive": the block sways, and each `everySeconds` the whole block dives down toward Seven and climbs back. */
+/** "dive": the block sways. Each `everySeconds`, the whole block dives down toward Seven and climbs back. */
 const DIVE = { everySeconds: 7, seconds: 2.6, depth: 150 };
 /**
  * "split": the two halves of the block move apart to the side edges and come back. While they are apart, the left
- * half bobs up when the right half bobs down. `soft` is the width of the middle in which a member is part of both
- * halves: a member that turns through the middle (a ring) does not jump. A formation that turns does not bob: a member
- * that turns through the middle would come too close to its neighbors.
+ * half bobs up when the right half bobs down.
+ * - `soft`: the width of the middle. In it, a member is part of both halves. Thus a member that turns through the
+ *   middle (in a ring) does not jump.
+ * - A formation that turns does not bob. Else a member that turns through the middle comes too close to its neighbors.
  */
 const SPLIT = { seconds: 9, apart: 230, bob: 70, bobSeconds: 3, soft: 60 };
-/** The formations that turn: the places of their members go round. */
-const TURNING: readonly BlockFormation[] = ["ring", "wheels", "squads"];
 
 /**
- * "flyby": the block comes in from a side edge in `inSeconds`, holds over the field and drifts on for `holdSeconds`,
- * flies out at the other side in `outSeconds`, and stays away for `awaySeconds`. Then it comes back from that side, at
- * the next height of `heights`. While it holds, its members spit `volley` times as often as usual: a short volley.
- * Out of the field, it waits at `out` from the middle: farther than the half of the widest block (`BLOCK_WIDTH` in
- * `content/rounds.ts`), so that all blocks of a mixed wave fly in step.
+ * "flyby": the block flies through the field from one side edge to the other.
+ * - It comes in from a side edge in `inSeconds`.
+ * - It holds over the field for `holdSeconds` and drifts on by `drift`. Its members spit `volley` times as often as
+ *   usual: a short volley.
+ * - It flies out at the other side in `outSeconds` and stays away for `awaySeconds`.
+ * - Then it comes back from that side, at the next height of `heights`.
+ * - Out of the field, it waits at `out` from the middle. This is farther than the half of the widest block
+ *   (`BLOCK_WIDTH` in `content/rounds.ts`). Thus all blocks of a mixed wave fly in step.
  */
 export const FLYBY = {
   inSeconds: 1.8,
@@ -68,19 +75,25 @@ export function inView(point: Point): boolean {
   return Math.abs(point.x) < FIELD.width / 2 - 10 && Math.abs(point.y) < FIELD.height / 2 - 10;
 }
 
+/** A member of a block: its place and its state. */
+type Member = Point & { state: string };
+
+/**
+ * True if a member of a block can start an attack now: the game goes on, and the member is at its place in the field.
+ * A block that flies by does not attack out of the field. All kinds of blocks use this check.
+ */
+export function mayAttack(state: GameState, member: Member): boolean {
+  return state.over === null && member.state === "formation" && inView(member);
+}
+
+/** True if a member of a block waits at its place out of the field (a block that flies by). The bot ignores it. */
+export function awayInBlock(member: Member): boolean {
+  return member.state !== "entering" && !inView(member);
+}
+
 /** The members of a block spit this many times as often as usual: a block that flies by spits a short volley. */
 export function volleyOf(block: AntGroup): number {
   return block.motion === "flyby" ? FLYBY.volley : 1;
-}
-
-/** `value`, but not less than `least` and not more than `most`. */
-const clamp = (value: number, least: number, most: number): number =>
-  Math.min(Math.max(value, least), most);
-
-/** A soft step from 0 to 1 while `value` goes from 0 to 1. */
-function smooth(value: number): number {
-  const clamped = clamp(value, 0, 1);
-  return clamped * clamped * (3 - 2 * clamped);
 }
 
 /** How far the block can move to each side: each body stays in the field. */
@@ -88,8 +101,8 @@ function sideRoom(extent: Extent): number {
   return Math.max(FIELD.width / 2 - EDGE - extent.margin - extent.halfWidth, 0);
 }
 
-/** A turn of a point around a middle by `angle` (counterclockwise). */
-function turned(point: Point, middle: Point, angle: number): Point {
+/** The point, turned around a middle by `angle` (counterclockwise). */
+function turnedPoint(point: Point, middle: Point, angle: number): Point {
   const cos = Math.cos(angle);
   const sin = Math.sin(angle);
   const dx = point.x - middle.x;
@@ -143,32 +156,32 @@ function flybyOffset(seconds: number): Point {
  *   (`FLYBY`).
  * No motion moves a block higher than its shape: the top row stays under the top edge.
  */
-export function moved(block: AntGroup, extent: Extent, shape: Point, tick: number): Point {
+export function placeInMotion(block: AntGroup, extent: Extent, shape: Point, tick: number): Point {
   const seconds = tick * TICK_SECONDS;
   const reach = Math.min(block.swayDistance, sideRoom(extent));
-  // The same sum as the sway of the blocks before the motions: the games of the tests stay as they were.
-  const wave = (period: number) => (2 * Math.PI * tick * TICK_SECONDS) / period;
+  // The angle of a cycle of `period` seconds. Keep this sum: another order of the steps changes the replays a little.
+  const cycleAngle = (period: number) => (2 * Math.PI * tick * TICK_SECONDS) / period;
   switch (block.motion) {
     case "sway":
-      return { x: shape.x + Math.sin(wave(block.swaySeconds)) * reach, y: shape.y };
+      return { x: shape.x + Math.sin(cycleAngle(block.swaySeconds)) * reach, y: shape.y };
     case "orbit":
       return {
-        x: shape.x + Math.sin(wave(ORBIT.seconds)) * reach,
-        y: shape.y + (Math.cos(wave(ORBIT.seconds)) - 1) * ORBIT.high,
+        x: shape.x + Math.sin(cycleAngle(ORBIT.seconds)) * reach,
+        y: shape.y + (Math.cos(cycleAngle(ORBIT.seconds)) - 1) * ORBIT.high,
       };
     case "figure8":
       return {
-        x: shape.x + Math.sin(wave(FIGURE8.seconds)) * reach,
-        y: shape.y + (Math.sin(2 * wave(FIGURE8.seconds)) - 1) * FIGURE8.high,
+        x: shape.x + Math.sin(cycleAngle(FIGURE8.seconds)) * reach,
+        y: shape.y + (Math.sin(2 * cycleAngle(FIGURE8.seconds)) - 1) * FIGURE8.high,
       };
     case "pendulum": {
       const swing = Math.min(PENDULUM.mostSwing, sideRoom(extent));
       const most = Math.asin(swing / PENDULUM.length);
-      const angle = most * Math.sin(wave(PENDULUM.seconds));
+      const angle = most * Math.sin(cycleAngle(PENDULUM.seconds));
       // The tilt lifts one end of the block: that end stays under the top edge.
       const topRoom = Math.max(FIELD.height / 2 - EDGE - extent.margin - extent.highest, 0);
       const mostTilt = Math.min(most * PENDULUM.tilt, topRoom / Math.max(extent.halfWidth, 1));
-      const tilted = turned(shape, extent.middle, most > 0 ? (angle / most) * mostTilt : 0);
+      const tilted = turnedPoint(shape, extent.middle, most > 0 ? (angle / most) * mostTilt : 0);
       // Lowest in the middle of the swing, at the height of its shape at the ends.
       return {
         x: tilted.x + PENDULUM.length * Math.sin(angle),
@@ -178,13 +191,13 @@ export function moved(block: AntGroup, extent: Extent, shape: Point, tick: numbe
     case "dive": {
       const into = (seconds % DIVE.everySeconds) - (DIVE.everySeconds - DIVE.seconds);
       const dip = into > 0 ? Math.sin((Math.PI * into) / DIVE.seconds) ** 2 * DIVE.depth : 0;
-      return { x: shape.x + Math.sin(wave(block.swaySeconds)) * reach, y: shape.y - dip };
+      return { x: shape.x + Math.sin(cycleAngle(block.swaySeconds)) * reach, y: shape.y - dip };
     }
     case "split": {
       const open = splitOpen(seconds);
       const apart = Math.min(SPLIT.apart, sideRoom(extent)) * open;
-      const turns = TURNING.includes(block.formation);
-      const bob = turns ? 0 : SPLIT.bob * open * Math.sin(wave(SPLIT.bobSeconds));
+      const turns = isOneOf(TURNING_FORMATIONS, block.formation);
+      const bob = turns ? 0 : SPLIT.bob * open * Math.sin(cycleAngle(SPLIT.bobSeconds));
       const fromMiddle = shape.x - extent.middle.x;
       const half = clamp(fromMiddle / SPLIT.soft, -1, 1);
       // A member of a formation that does not turn keeps its side: its whole half bobs by the same height. A member in
