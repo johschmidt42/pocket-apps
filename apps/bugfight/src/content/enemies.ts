@@ -88,11 +88,32 @@ export function roomOf(kind: BlockKind): number {
 }
 
 /** The shapes of a block: see `sim/formations.ts`. */
-export const BLOCK_FORMATIONS = ["block", "wedge", "ring", "wings", "wheels", "squads"] as const;
+export const BLOCK_FORMATIONS = [
+  "block",
+  "wedge",
+  "ring",
+  "wings",
+  "wheels",
+  "squads",
+  "checker",
+  "pillars",
+  "spiral",
+] as const;
 export type BlockFormation = (typeof BLOCK_FORMATIONS)[number];
 
 /** The formations that turn: the places of their members go round. */
-export const TURNING_FORMATIONS = ["ring", "wheels", "squads"] as const satisfies BlockFormation[];
+export const TURNING_FORMATIONS = [
+  "ring",
+  "wheels",
+  "squads",
+  "spiral",
+] as const satisfies BlockFormation[];
+
+/**
+ * The formations in straight rows: each row of the block is one line from left to right, and two rows are a full room
+ * apart. Only in these, the rows of the motion "lanes" go in turns to the left and to the right.
+ */
+export const ROW_FORMATIONS = ["block", "checker", "pillars"] as const satisfies BlockFormation[];
 
 /** The ways in of a block: see `sim/formations.ts`. */
 export const BLOCK_ENTRIES = [
@@ -105,6 +126,7 @@ export const BLOCK_ENTRIES = [
   "zigzag",
   "rise",
   "sides",
+  "fountain",
 ] as const;
 export type BlockEntry = (typeof BLOCK_ENTRIES)[number];
 
@@ -117,13 +139,26 @@ export const BLOCK_MOTIONS = [
   "dive",
   "split",
   "flyby",
+  "ripple",
+  "lanes",
+  "bounce",
+  "sweep",
+  "breathe",
 ] as const;
 export type BlockMotion = (typeof BLOCK_MOTIONS)[number];
 
 /**
+ * The motions that bring the block into the field themselves: a block with one of them has no way in (`entry`). "flyby"
+ * flies in from a side edge; in "lanes", the rows slide in from the side edges.
+ */
+export const ENTERING_MOTIONS = ["flyby", "lanes"] as const satisfies BlockMotion[];
+export type EnteringMotion = (typeof ENTERING_MOTIONS)[number];
+
+/**
  * The motions that move all blocks of a mixed wave in step: each block has its own band (`content/rounds.ts`), and
  * these motions move the bands up and down by the same distance at the same time. Thus the bands do not meet. The
- * pendulum tilts each block around its own middle: it is only for a block alone.
+ * pendulum tilts each block around its own middle, "ripple" lifts each column on its own and "breathe" makes the block
+ * larger: these are only for a block alone.
  */
 export const BAND_MOTIONS = [
   "sway",
@@ -132,6 +167,9 @@ export const BAND_MOTIONS = [
   "dive",
   "split",
   "flyby",
+  "lanes",
+  "bounce",
+  "sweep",
 ] as const satisfies BlockMotion[];
 
 /**

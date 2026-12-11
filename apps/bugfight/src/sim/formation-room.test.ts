@@ -23,7 +23,7 @@ import {
 } from "../content/waves.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { blockStarts, placeOf } from "./formations.ts";
-import { FLYBY } from "./motions.ts";
+import { FLYBY, LOWEST_BODY } from "./motions.ts";
 
 // The rule of the room (the user, 2026-12-10: the ants were sometimes much too close): no two members of a formation
 // come closer than their bodies and the gap (`BODY_GAP`), at each time, for each pattern and each kind. Also the
@@ -97,17 +97,18 @@ describe("the room between the members of a formation", () => {
     },
   );
 
-  test("the patterns of the free play keep the room with few and with many members", () => {
-    const waves = [0.5, 1.5].flatMap((amount) =>
-      BLOCK_KINDS.flatMap((kind) =>
+  test.each(BLOCK_KINDS)(
+    "the patterns of the free play keep the room between %s ants, with few and with many members",
+    (kind) => {
+      const waves = [0.5, 1.5].flatMap((amount) =>
         BLOCK_PATTERNS.map((pattern) => ({
           name: `${kind} ${String(amount)} ${JSON.stringify(pattern)}`,
           wave: withPattern(waveOfChoices([CHOICE_OF[kind]], amount), pattern),
         })),
-      ),
-    );
-    expect(tooClose(waves, 12)).toEqual([]);
-  });
+      );
+      expect(tooClose(waves, 12)).toEqual([]);
+    },
+  );
 
   test("the blocks of each mixed wave of the campaign keep the room to each other, at each time", () => {
     const waves = CAMPAIGN_LEVELS.flatMap(({ level }) =>
@@ -133,9 +134,10 @@ describe("the room between the members of a formation", () => {
     expect(tooClose(waves, 20)).toEqual([]);
   });
 
-  test("a block keeps each body in the field: in a flyby only while it holds over the field", () => {
-    const out: string[] = [];
-    for (const kind of BLOCK_KINDS) {
+  test.each(BLOCK_KINDS)(
+    "a block of %s ants keeps each body in the field: in a flyby only while it holds over the field, in the lanes only from top to bottom",
+    (kind) => {
+      const out: string[] = [];
       for (const formation of BLOCK_FORMATIONS) {
         for (const motion of BLOCK_MOTIONS) {
           const wave = blockWith(kind, { formation, motion });
@@ -143,19 +145,20 @@ describe("the room between the members of a formation", () => {
           for (let tick = 0; tick <= 20 * TICKS_PER_SECOND; tick += TICKS_PER_SECOND / 4) {
             if (motion === "flyby" && !holding(tick)) continue;
             // It stays over the bottom part of the field, where Seven flies: a dive comes near, not down to him.
+            // The rows of the lanes leave the field at the sides and come back at the other side.
             const outside = placesOf(wave, tick).some(
               (place) =>
-                Math.abs(place.x) + radius > FIELD.width / 2 ||
+                (motion !== "lanes" && Math.abs(place.x) + radius > FIELD.width / 2) ||
                 place.y + radius > FIELD.height / 2 ||
-                place.y - radius < -FIELD.height / 2 + 160,
+                place.y - radius < LOWEST_BODY,
             );
             if (outside) out.push(`${kind} ${formation} ${motion}`);
           }
         }
       }
-    }
-    expect(out).toEqual([]);
-  });
+      expect(out).toEqual([]);
+    },
+  );
 
   test("the room of a kind is its two radii and the gap", () => {
     expect(roomOf("ant")).toBe(2 * bodyOf("ant").radius + BODY_GAP);

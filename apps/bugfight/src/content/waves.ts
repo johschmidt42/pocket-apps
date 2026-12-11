@@ -2,6 +2,7 @@ import { isOneOf } from "@pocket-apps/core/one-of";
 import {
   ANT_QUEEN,
   BAND_MOTIONS,
+  ENTERING_MOTIONS,
   BIG_CATERPILLAR,
   BLOCK_KINDS,
   SEED_CRACKER,
@@ -9,6 +10,7 @@ import {
   type BlockFormation,
   type BlockKind,
   type BlockMotion,
+  type EnteringMotion,
   type BossInfo,
   type ChapterBossInfo,
 } from "./enemies.ts";
@@ -201,16 +203,16 @@ export const FIRST_ANTS: AntGroup = {
 export const FIRST_WAVE: Wave = { ants: FIRST_ANTS };
 
 /**
- * The way in and the motion of a block. A flyby has no way in: its motion brings the block into the field
- * (`ownsEntry()` in `sim/motions.ts`).
+ * The way in and the motion of a block. A flyby and the lanes have no way in: their motion brings the block into the
+ * field (`ENTERING_MOTIONS`, `ownsEntry()` in `sim/motions.ts`).
  */
 export type BlockMoves =
-  { entry: BlockEntry; motion: Exclude<BlockMotion, "flyby"> } | { motion: "flyby" };
+  { entry: BlockEntry; motion: Exclude<BlockMotion, EnteringMotion> } | { motion: EnteringMotion };
 
 /** The shape, the flights, the way in and the motion of a block. */
 export type BlockPattern = Pick<AntGroup, "formation" | "flights"> & BlockMoves;
 
-/** Some parts of a pattern, for example from the address options. A flyby ignores a way in. */
+/** Some parts of a pattern, for example from the address options. A flyby and the lanes ignore a way in. */
 export type PatternParts = Partial<Pick<AntGroup, "formation" | "entry" | "flights" | "motion">>;
 
 /**
@@ -240,6 +242,23 @@ export const BLOCK_PATTERNS: readonly BlockPattern[] = [
   { formation: "squads", entry: "zigzag", flights: 1, motion: "orbit" },
   { formation: "wheels", entry: "sides", flights: 1, motion: "figure8" },
   { formation: "wings", entry: "rain", flights: 1, motion: "pendulum" },
+  // The new ones of 2026-12-11 (the user's wish: a much larger palette, as in Chicken Invaders).
+  { formation: "checker", entry: "fountain", flights: 1, motion: "ripple" },
+  { formation: "pillars", entry: "sides", flights: 1, motion: "sweep" },
+  { formation: "spiral", entry: "loop", flights: 1, motion: "breathe" },
+  { formation: "block", flights: 1, motion: "lanes" },
+  { formation: "wedge", entry: "fountain", flights: 1, motion: "bounce" },
+  { formation: "checker", entry: "corners", flights: 2, motion: "sweep" },
+  { formation: "spiral", entry: "rise", flights: 1, motion: "sway" },
+  { formation: "pillars", entry: "rain", flights: 1, motion: "ripple" },
+  { formation: "ring", entry: "zigzag", flights: 1, motion: "breathe" },
+  { formation: "checker", flights: 2, motion: "lanes" },
+  { formation: "squads", entry: "fountain", flights: 1, motion: "bounce" },
+  { formation: "block", entry: "swoop", flights: 2, motion: "ripple" },
+  { formation: "spiral", entry: "snake", flights: 1, motion: "figure8" },
+  { formation: "pillars", entry: "spiral", flights: 1, motion: "bounce" },
+  { formation: "wings", entry: "fountain", flights: 2, motion: "breathe" },
+  { formation: "block", entry: "rise", flights: 1, motion: "sweep" },
 ];
 
 /** The group of a wave of each kind of block. */
@@ -299,7 +318,7 @@ export function withPattern(wave: Wave, pattern: PatternParts): Wave {
 function withBandMoves(wave: Wave, pattern: PatternParts): Wave {
   const { entry, motion } = pattern;
   if (motion === undefined || !isOneOf(BAND_MOTIONS, motion)) return wave;
-  if (motion === "flyby") return withMoves(wave, { motion });
+  if (isOneOf(ENTERING_MOTIONS, motion)) return withMoves(wave, { motion });
   return entry === undefined ? wave : withMoves(wave, { entry, motion });
 }
 

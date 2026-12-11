@@ -318,7 +318,7 @@ describe("the campaign", () => {
       });
       const named = moves.filter((one) => one !== null);
       expect(new Set(named.map((one) => one.motion)).size).toBe(named.length);
-      // A flyby has no way in: its entry does not count.
+      // A flyby and the lanes have no way in: their entry does not count.
       const entries = named.flatMap((one) => ("entry" in one ? [one.entry] : []));
       expect(new Set(entries).size).toBe(entries.length);
       // A mixed wave keeps the formations of its bands, and its bands move in step.
@@ -334,9 +334,9 @@ describe("the campaign", () => {
       level.kind === "waves" ? (level.moves ?? []) : [],
     ).filter((one) => one !== null);
     for (const motion of BLOCK_MOTIONS) expect(all.map((one) => one.motion)).toContain(motion);
-    for (const entry of ["rise", "sides"] as const)
+    for (const entry of ["rise", "sides", "fountain"] as const)
       expect(all.map((one) => ("entry" in one ? one.entry : null))).toContain(entry);
-    for (const formation of ["wheels", "squads"] as const) {
+    for (const formation of ["wheels", "squads", "checker", "pillars", "spiral"] as const) {
       expect(all.map((one) => one.formation)).toContain(formation);
     }
   });

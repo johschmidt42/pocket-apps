@@ -63,7 +63,7 @@ describe("the patterns of a block", () => {
       BLOCK_PATTERNS.filter((pattern) => pattern[key] === value).length;
     for (const formation of BLOCK_FORMATIONS)
       expect(count("formation", formation)).toBeGreaterThanOrEqual(2);
-    // A flyby has no way in: its entry does not count.
+    // A flyby and the lanes have no way in: their entry does not count.
     for (const entry of BLOCK_ENTRIES) {
       const real = BLOCK_PATTERNS.filter((one) => "entry" in one && one.entry === entry);
       expect(real.length).toBeGreaterThanOrEqual(2);

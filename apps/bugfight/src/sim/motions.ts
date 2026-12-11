@@ -1,5 +1,11 @@
 import { isOneOf } from "@pocket-apps/core/one-of";
-import { TURNING_FORMATIONS, type AntGroup, type BlockMotion } from "../content/enemies.ts";
+import {
+  ENTERING_MOTIONS,
+  ROW_FORMATIONS,
+  TURNING_FORMATIONS,
+  type AntGroup,
+  type BlockMotion,
+} from "../content/enemies.ts";
 import { clamp, smooth } from "./curves.ts";
 import type { Point } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
@@ -16,13 +22,22 @@ import type { GameState } from "./state.ts";
  * The extent of the shape of a block. A motion uses it to keep each body in the field.
  * - `middle`: the middle of its places.
  * - `halfWidth`: how far its places go from the middle to the sides.
- * - `highest`: the height of its highest place.
+ * - `highest`, `lowest`: the heights of its highest and of its lowest place.
  * - `margin`: the distance from the middle of a member to the edge of its body, with a little room.
  */
-export type Extent = { middle: Point; halfWidth: number; highest: number; margin: number };
+export type Extent = {
+  middle: Point;
+  halfWidth: number;
+  highest: number;
+  lowest: number;
+  margin: number;
+};
 
 /** A body keeps at least this much room to the side edges and to the top edge of the field. */
 const EDGE = 12;
+
+/** A block stays over this height: under it is the part of the field where Seven flies. */
+export const LOWEST_BODY = -FIELD.height / 2 + 160;
 
 /** "orbit": the whole block flies in a circle, again and again. Each member circles in step with the others. */
 const ORBIT = { seconds: 7, high: 60 };
@@ -65,9 +80,41 @@ export const FLYBY = {
   out: FIELD.width / 2 + 660,
 };
 
+/**
+ * "ripple": the block sways, and a wave runs through it from column to column: each column rises and sinks a little
+ * after its neighbor (`high`, in `seconds`). `step` is the angle between two columns: two neighbors are never more
+ * than `high * sin(step / 2)` apart in height. A formation that turns bobs as a whole: its columns say nothing about
+ * its places.
+ */
+const RIPPLE = { seconds: 2.4, high: 44, step: 0.6 };
+/**
+ * "lanes": the rows slide through the field, as cars in their lanes. Each row is a loop: a member that leaves the field
+ * at one side comes back in at the other side. In the formations of `ROW_FORMATIONS`, the rows go in turns to the left
+ * and to the right; the rows of the other formations go together. The loop is the width of the field, the width of the
+ * block and `pad` at each side: at the start, all members wait out of the field.
+ */
+export const LANES = { speed: 210, pad: 60 };
+/**
+ * "bounce": the block flies at a slant and bounces back from the side edges, and up and down by `depth`, as a ball in
+ * a box. The time of a way down and up is the same for all blocks: the bands of a mixed wave bounce in step.
+ */
+const BOUNCE = { speedX: 170, downSeconds: 2.6, depth: 140 };
+/**
+ * "sweep": the block flies from one side edge to the other in `crossSeconds` and turns there. At each turn it comes
+ * `step` lower, `steps` times, then it climbs back by the same steps. It takes `stepSeconds` for a step.
+ */
+const SWEEP = { crossSeconds: 3.6, step: 45, steps: 3, stepSeconds: 0.5 };
+/**
+ * "breathe": the block sways and gets larger by `grow` and smaller again, in `seconds`. It grows from its top row down:
+ * the top row stays under the top edge, and its lowest row comes at most `deepest` lower, and not under `LOWEST_BODY`.
+ * A block that is nearly as wide as the field grows less.
+ * A larger block only has more room between its members.
+ */
+const BREATHE = { seconds: 5, grow: 0.35, deepest: 140 };
+
 /** The motions in which the block comes into the field by its motion, not on a way in (`entry`). */
 export function ownsEntry(motion: BlockMotion): boolean {
-  return motion === "flyby";
+  return isOneOf(ENTERING_MOTIONS, motion);
 }
 
 /** True if a member is in the field: only a member in the field attacks, and the bot looks only at these. */
@@ -99,6 +146,43 @@ export function volleyOf(block: AntGroup): number {
 /** How far the block can move to each side: each body stays in the field. */
 function sideRoom(extent: Extent): number {
   return Math.max(FIELD.width / 2 - EDGE - extent.margin - extent.halfWidth, 0);
+}
+
+/** A number from -1 to 1 that goes up and down along straight lines: 1 at 0, -1 at 0.5, 1 again at 1. */
+function zigzag(part: number): number {
+  return 4 * Math.abs(part - Math.floor(part) - 0.5) - 1;
+}
+
+/** The scale of the block in the motion "breathe" at its largest: the lowest row comes at most `deepest` lower. */
+function largestScale(extent: Extent): number {
+  const high = extent.highest - extent.lowest;
+  const deepest = clamp(extent.lowest - extent.margin - LOWEST_BODY, 0, BREATHE.deepest);
+  // It also stays in the field at the sides.
+  const widest = (FIELD.width / 2 - EDGE - extent.margin) / Math.max(extent.halfWidth, 1);
+  return clamp(
+    Math.min(1 + BREATHE.grow, high > 0 ? 1 + deepest / high : 1 + BREATHE.grow, widest),
+    1,
+    1 + BREATHE.grow,
+  );
+}
+
+/** The offset of the motion "sweep" at a time: from side to side, lower at each turn. */
+function sweepOffset(seconds: number, reach: number): Point {
+  const { crossSeconds, step, steps, stepSeconds } = SWEEP;
+  // It starts in the middle and flies to the right first.
+  const at = seconds + crossSeconds / 2;
+  const turns = Math.floor(at / crossSeconds);
+  const way = turns % 2 === 0 ? 1 : -1;
+  const across = (at - turns * crossSeconds) / crossSeconds;
+  // Down by `steps` steps, up by `steps` steps, and again.
+  const depthAt = (turn: number) => {
+    const level = turn % (2 * steps);
+    return level <= steps ? level : 2 * steps - level;
+  };
+  const before = depthAt(Math.max(turns - 1, 0));
+  const now = depthAt(turns);
+  const depth = before + (now - before) * smooth((at - turns * crossSeconds) / stepSeconds);
+  return { x: way * reach * (2 * across - 1), y: -step * depth };
 }
 
 /** The point, turned around a middle by `angle` (counterclockwise). */
@@ -145,7 +229,7 @@ function flybyOffset(seconds: number): Point {
 
 /**
  * The place of a member of a block, moved by the motion of the block. `shape` is its place in the shape of the
- * formation, `tick` the ticks since the start of the wave.
+ * formation, `slot` its column and its row in the block, `tick` the ticks since the start of the wave.
  * - "sway": to the left and to the right (`swayDistance`, `swaySeconds`).
  * - "orbit": the whole block flies in a circle: each member circles in step with the others.
  * - "figure8": the whole block flies a figure eight.
@@ -154,9 +238,20 @@ function flybyOffset(seconds: number): Point {
  * - "split": the two halves move apart and come back; apart, one half bobs up while the other one bobs down.
  * - "flyby": it flies through the field from one side edge to the other, holds for a short volley, and goes away
  *   (`FLYBY`).
+ * - "ripple": it sways, and a wave runs through its columns (`RIPPLE`).
+ * - "lanes": its rows slide through the field and come back in at the other side (`LANES`).
+ * - "bounce": it flies at a slant and bounces back from the edges (`BOUNCE`).
+ * - "sweep": from side edge to side edge, a step lower at each turn, then back up (`SWEEP`).
+ * - "breathe": it sways and gets larger and smaller again (`BREATHE`).
  * No motion moves a block higher than its shape: the top row stays under the top edge.
  */
-export function placeInMotion(block: AntGroup, extent: Extent, shape: Point, tick: number): Point {
+export function placeInMotion(
+  block: AntGroup,
+  extent: Extent,
+  shape: Point,
+  slot: { column: number; row: number },
+  tick: number,
+): Point {
   const seconds = tick * TICK_SECONDS;
   const reach = Math.min(block.swayDistance, sideRoom(extent));
   // The angle of a cycle of `period` seconds. Keep this sum: another order of the steps changes the replays a little.
@@ -208,6 +303,43 @@ export function placeInMotion(block: AntGroup, extent: Extent, shape: Point, tic
     case "flyby": {
       const offset = flybyOffset(seconds);
       return { x: shape.x + offset.x, y: shape.y + offset.y };
+    }
+    case "ripple": {
+      const turns = isOneOf(TURNING_FORMATIONS, block.formation);
+      const phase = cycleAngle(RIPPLE.seconds) - (turns ? 0 : slot.column * RIPPLE.step);
+      return {
+        x: shape.x + Math.sin(cycleAngle(block.swaySeconds)) * reach,
+        y: shape.y - RIPPLE.high * (0.5 - 0.5 * Math.cos(phase)),
+      };
+    }
+    case "lanes": {
+      const loop = FIELD.width + 2 * (extent.halfWidth + extent.margin + LANES.pad);
+      const way = isOneOf(ROW_FORMATIONS, block.formation) && slot.row % 2 === 1 ? -1 : 1;
+      const moved = shape.x - extent.middle.x + way * (loop / 2 + LANES.speed * seconds);
+      return { x: moved - loop * Math.floor(moved / loop + 0.5), y: shape.y };
+    }
+    case "bounce": {
+      const room = sideRoom(extent);
+      const across = room > 0 ? zigzag(0.25 + (BOUNCE.speedX * seconds) / (4 * room)) : 0;
+      const down = 0.5 - 0.5 * zigzag(seconds / (2 * BOUNCE.downSeconds));
+      return { x: shape.x + room * across, y: shape.y - BOUNCE.depth * down };
+    }
+    case "sweep": {
+      const offset = sweepOffset(seconds, sideRoom(extent));
+      return { x: shape.x + offset.x, y: shape.y + offset.y };
+    }
+    case "breathe": {
+      const largest = largestScale(extent);
+      const scale = 1 + (largest - 1) * (0.5 - 0.5 * Math.cos(cycleAngle(BREATHE.seconds)));
+      const wide = extent.halfWidth * largest;
+      const room = Math.max(FIELD.width / 2 - EDGE - extent.margin - wide, 0);
+      return {
+        x:
+          extent.middle.x +
+          (shape.x - extent.middle.x) * scale +
+          Math.sin(cycleAngle(block.swaySeconds)) * Math.min(block.swayDistance, room),
+        y: extent.highest + (shape.y - extent.highest) * scale,
+      };
     }
   }
 }

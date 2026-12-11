@@ -312,11 +312,11 @@ export const CAMPAIGN: CampaignPart[] = [
           ["fireants", "woodants"],
           ["ants", "carpenters"],
         ],
-        // The carpenter ants rise from under the bottom edge and swing; the halves split; the fire ants and the wood
-        // ants fly by from the sides; the last bands circle.
+        // The pillars of the carpenter ants rise from under the bottom edge and swing; the bands drop in as a fountain
+        // and bounce from the edges; the fire ants and the wood ants fly by from the sides; the last bands circle.
         moves: [
-          { formation: "wedge", entry: "rise", motion: "pendulum" },
-          { entry: "swoop", motion: "split" },
+          { formation: "pillars", entry: "rise", motion: "pendulum" },
+          { entry: "fountain", motion: "bounce" },
           { motion: "flyby" },
           { entry: "zigzag", motion: "orbit" },
         ],
@@ -352,9 +352,11 @@ export const CAMPAIGN: CampaignPart[] = [
           ["fireants", "carpenters"],
           ["ants", "fireants", "leafcutters"],
         ],
+        // The bands sweep from side to side and come lower at each turn. (The lanes were in the third wave: with the
+        // carpenter ants that dive, they took twice as long for the bot and were too hard after the first workshop.)
         moves: [
           null,
-          { entry: "zigzag", motion: "figure8" },
+          { entry: "zigzag", motion: "sweep" },
           { entry: "rise", motion: "sway" },
           { entry: "corners", motion: "orbit" },
         ],
@@ -376,8 +378,9 @@ export const CAMPAIGN: CampaignPart[] = [
           ["trapjaws"],
           ["armyants", "carpenters", "ants"],
         ],
+        // The kamikaze ants drop in as a fountain to their staggered rows, and a wave runs through them.
         moves: [
-          { formation: "squads", entry: "sides", motion: "orbit" },
+          { formation: "checker", entry: "fountain", motion: "ripple" },
           { entry: "spiral", motion: "split" },
           null,
           { motion: "flyby" },
@@ -410,9 +413,11 @@ export const CAMPAIGN: CampaignPart[] = [
           ["carpenters", "woodants"],
           ["armyants", "fireants"],
         ],
+        // The fire ants turn in spirals that get larger and smaller; the rows of the ants and the leafcutter ants slide
+        // through the field as in lanes. (The lanes with the carpenter ants that dive were too hard for the bot.)
         moves: [
-          { formation: "ring", entry: "loop", motion: "figure8" },
-          { entry: "rise", motion: "orbit" },
+          { formation: "spiral", entry: "loop", motion: "breathe" },
+          { motion: "lanes" },
           { entry: "zigzag", motion: "dive" },
           { entry: "swoop", motion: "sway" },
         ],
@@ -435,7 +440,7 @@ export const CAMPAIGN: CampaignPart[] = [
         moves: [
           { entry: "spiral", motion: "figure8" },
           { motion: "flyby" },
-          { entry: "rain", motion: "orbit" },
+          { entry: "fountain", motion: "sweep" },
           { entry: "rise", motion: "split" },
           { entry: "sides", motion: "sway" },
         ],

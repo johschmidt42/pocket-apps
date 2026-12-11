@@ -55,6 +55,7 @@ const ENTRY: Record<BlockEntry, { time: number; evenSpeed: boolean; gap: number 
   zigzag: { time: 3.8, evenSpeed: true, gap: 1.2 },
   rise: { time: 1.5, evenSpeed: true, gap: 1 },
   sides: { time: 1.3, evenSpeed: false, gap: 1 },
+  fountain: { time: 1.4, evenSpeed: true, gap: 1 },
 };
 
 /** The long ways in: each member follows one long path through the field, and takes its place only at its end. */
@@ -357,6 +358,63 @@ function clusterPlace(
   };
 }
 
+/**
+ * The formation "spiral": one line of members winds out from a middle, as a snail shell, and turns (`turnSeconds`). A
+ * spiral needs much height: a large block makes up to `spirals` spirals side by side, with about `size` members each.
+ * Neighbors turn in opposite ways. Two members on the line keep the room of the kind, and so do two windings. The
+ * spirals are high in the field: the motions that go down have room under them.
+ */
+const SPIRAL = { size: 12, spirals: 3, turnSeconds: 11 };
+
+/** The places on a spiral of `count` members for a room, from the middle out, around the point (0, 0). */
+const SPIRALS = new Map<string, Point[]>();
+function spiralPoints(count: number, room: number): Point[] {
+  const key = `${String(count)}:${String(room)}`;
+  const known = SPIRALS.get(key);
+  if (known !== undefined) return known;
+  // The radius grows by `wind` in each full turn: two windings are a little more than a room apart.
+  const wind = room + 6;
+  const start = room * 0.6;
+  const points: Point[] = [];
+  let last: Point | undefined;
+  for (let angle = 0; points.length < count; angle += 0.01) {
+    const radius = start + (wind * angle) / (2 * Math.PI);
+    const point = { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius };
+    if (last === undefined || Math.hypot(point.x - last.x, point.y - last.y) >= room + 2) {
+      points.push(point);
+      last = point;
+    }
+  }
+  SPIRALS.set(key, points);
+  return points;
+}
+
+/** The place of a member in the formation "spiral", with the middle of the block at x = 0. */
+function spiralPlace(block: AntGroup, slot: number, room: number, tick: number): Point {
+  const count = block.columns * block.rows;
+  const spirals = clamp(Math.ceil(count / SPIRAL.size), 1, SPIRAL.spirals);
+  const spiral = Math.floor((slot * spirals) / count);
+  const first = Math.ceil((spiral * count) / spirals);
+  const members = Math.ceil(((spiral + 1) * count) / spirals) - first;
+  const points = spiralPoints(members, room);
+  const point = points[slot - first] ?? { x: 0, y: 0 };
+  // The radius of the largest spiral: its outer winding stays under the top edge.
+  const largest = spiralPoints(Math.ceil(count / spirals), room);
+  const radius = Math.max(...largest.map((one) => Math.hypot(one.x, one.y))) + room / 2;
+  const middle = {
+    x: (spiral - (spirals - 1) / 2) * (2 * radius + 60),
+    y: FIELD.height / 2 - 40 - radius,
+  };
+  const way = spiral % 2 === 0 ? 1 : -1;
+  const angle = (way * 2 * Math.PI * tick * TICK_SECONDS) / SPIRAL.turnSeconds;
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  return {
+    x: middle.x + point.x * cos - point.y * sin,
+    y: middle.y + point.x * sin + point.y * cos,
+  };
+}
+
 /** The place of a member in the shape of its formation, with no motion. The middle of the block is at x = 0. */
 function shapePlace(block: AntGroup, member: InBlock, tick: number): Point {
   const room = roomOf(member.kind);
@@ -398,6 +456,19 @@ function shapePlace(block: AntGroup, member: InBlock, tick: number): Point {
     case "wheels":
     case "squads":
       return clusterPlace(block.formation, block, slot, room, tick);
+    case "checker":
+      // Each second row is half a place to the right: a member has its neighbors of the next row at a slant.
+      return { x: (fromMiddle + (member.row % 2 === 0 ? -0.25 : 0.25)) * spacingX, y: top };
+    case "pillars": {
+      // The columns in pairs, as pillars, with a wide gap between two pillars. A last column alone stays where it is.
+      const pull = (spacingX - Math.max(room, spacingX * 0.6)) / 2;
+      const alone = member.column === block.columns - 1 && member.column % 2 === 0;
+      const toPartner = alone ? 0 : member.column % 2 === 0 ? 1 : -1;
+      const shift = block.columns % 2 === 1 ? -pull / 2 : 0;
+      return { x: fromMiddle * spacingX + toPartner * pull + shift, y: top };
+    }
+    case "spiral":
+      return spiralPlace(block, slot, room, tick);
   }
 }
 
@@ -412,9 +483,16 @@ function extentOf(block: AntGroup, kind: BlockKind): Extent {
   const known = EXTENTS.get(block)?.get(kind);
   if (known !== undefined) return known;
   const places: Point[] = [];
-  for (let row = 0; row < block.rows; row++) {
-    for (let column = 0; column < block.columns; column++) {
-      places.push(shapePlace(block, { kind, column, row, side: -1, stateTicks: 0 }, 0));
+  // A spiral shows its whole width only in a turn: its places at some times of the turn.
+  const ticks =
+    block.formation === "spiral"
+      ? Array.from({ length: 12 }, (_, part) => ticksOf((part * SPIRAL.turnSeconds) / 12))
+      : [0];
+  for (const tick of ticks) {
+    for (let row = 0; row < block.rows; row++) {
+      for (let column = 0; column < block.columns; column++) {
+        places.push(shapePlace(block, { kind, column, row, side: -1, stateTicks: 0 }, tick));
+      }
     }
   }
   const xs = places.map((place) => place.x);
@@ -429,6 +507,7 @@ function extentOf(block: AntGroup, kind: BlockKind): Extent {
     middle,
     halfWidth: Math.max(...xs.map((x) => Math.abs(x - middle.x))) + (turns ? roomOf(kind) / 2 : 0),
     highest: Math.max(...ys) + (turns ? roomOf(kind) / 2 : 0),
+    lowest: Math.min(...ys) - (turns ? roomOf(kind) / 2 : 0),
     margin: roomOf(kind) / 2,
   };
   const byKind = EXTENTS.get(block) ?? new Map<BlockKind, Extent>();
@@ -442,7 +521,13 @@ function extentOf(block: AntGroup, kind: BlockKind): Extent {
  * motion of the block (`placeInMotion()` in `motions.ts`).
  */
 export function placeOf(block: AntGroup, member: InBlock, tick: number): Point {
-  return placeInMotion(block, extentOf(block, member.kind), shapePlace(block, member, tick), tick);
+  return placeInMotion(
+    block,
+    extentOf(block, member.kind),
+    shapePlace(block, member, tick),
+    member,
+    tick,
+  );
 }
 
 /** The top corner out of the field at a side. */
@@ -485,6 +570,14 @@ const rainStart = (place: Point): Point => ({ x: place.x, y: FIELD.height / 2 + 
  */
 const RISE = { below: -FIELD.height / 2 - 60, peek: -FIELD.height / 2 + 18, peekPart: 0.5 };
 
+/**
+ * The way "fountain": the members of each half drop in one after the other over the middle of the top edge, `apart`
+ * from the middle at their side, straight down to the height `split`, on down a little, and then each one bends out and
+ * up to its place, as the water of a fountain. The straight line is the first `line` part of the way. The curve starts
+ * at the same speed as the line (`dip`): else the members bunch up where the line ends.
+ */
+const FOUNTAIN = { top: FIELD.height / 2 + 80, split: 160, apart: 60, line: 0.35, dip: 230 };
+
 /** The start of the way "sides": out of the field at its side edge, a little over the height of its place. */
 const sidesStart = (side: Side, place: Point): Point => ({
   x: side * (FIELD.width / 2 + 100),
@@ -502,6 +595,7 @@ const sidesStart = (side: Side, place: Point): Point => ({
  * - "rise": from under the bottom edge: the head of each column shows first, then the column rises past Seven as one
  *   train to its places (`RISE`).
  * - "sides": from its side edge, nearly level, on a soft curve to its place.
+ * - "fountain": near the middle of the top edge straight down, then out and up to its place (`FOUNTAIN`).
  */
 function entryPoint(block: AntGroup, member: InBlock, place: Point, part: number): Point {
   const side = member.side;
@@ -595,6 +689,18 @@ function entryPoint(block: AntGroup, member: InBlock, place: Point, part: number
         part,
       );
     }
+    case "fountain": {
+      const { top, split, apart, line, dip } = FOUNTAIN;
+      const x = side * apart;
+      if (part < line) return { x, y: top + (split - top) * (part / line) };
+      return bezier(
+        { x, y: split },
+        { x, y: split - dip },
+        { x: place.x * 1.15, y: place.y - 120 },
+        place,
+        (part - line) / (1 - line),
+      );
+    }
   }
 }
 
@@ -642,6 +748,8 @@ function sharedPart(entry: BlockEntry): number {
     case "spiral":
     case "zigzag":
       return PATH_POINTS[entry].leave;
+    case "fountain":
+      return FOUNTAIN.line;
     case "corners":
     case "rain":
     case "rise":
@@ -694,6 +802,7 @@ export type BlockStart = {
  * - "rise": as "rain", from under the bottom edge; the members of a column come together, one train.
  * - "sides": each half of the block from its own side edge, all rows at the same time, and in each row the inner
  *   member first.
+ * - "fountain": each half of each flight on its own line near the middle of the top edge, the farthest place first.
  * - The ways on which the members fly one after the other on one line ("snake", "loop" and the long ways) keep the
  *   room of the kind between two members (`chainGap()`).
  * - A block whose motion brings it into the field (`ownsEntry()`, the flyby) has no way in: all members start at once
@@ -724,6 +833,7 @@ export function blockStarts(block: AntGroup, kind: BlockKind): BlockStart[] {
       case "swoop":
       case "spiral":
       case "sides":
+      case "fountain":
         return cornerSide(member);
       case "snake":
       case "rain":
@@ -769,6 +879,16 @@ export function blockStarts(block: AntGroup, kind: BlockKind): BlockStart[] {
         const rows = block.entry === "rain" ? member.inFlight * 0.6 : 0;
         return (2 * Math.abs(member.place.x - near)) / block.spacingX + rows;
       }
+      case "fountain":
+        // The members of a half on one line from the top: the farthest place first, thus a member does not fly
+        // through the members that are at their places already.
+        return rankOf(
+          member,
+          (other) => other.flight === member.flight && sideOf(other) === side,
+          (a, b) =>
+            Math.hypot(b.place.x, b.place.y - FOUNTAIN.split) -
+            Math.hypot(a.place.x, a.place.y - FOUNTAIN.split),
+        );
       case "sides":
         // Each row at its own height, the inner member first.
         return (
