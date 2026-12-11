@@ -1,5 +1,5 @@
 import { KAMIKAZE, type AntGroup } from "../content/enemies.ts";
-import { RETRY_SECONDS, setState, ticksOf, type Countdown, type Heading } from "./enemy-helpers.ts";
+import { RETRY_SECONDS, setState, ticksOf, type Countdown } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { blockStarts, entryOf, placeOf, waveTick } from "./formations.ts";
 import { mayAttack } from "./motions.ts";
@@ -39,12 +39,6 @@ export function addKamikazes(block: AntGroup, enemies: Enemy[]): void {
 /** True while it swells or dives: it attacks. */
 export function isAttacking(ant: Kamikaze): boolean {
   return ant.state === "swelling" || ant.state === "diving";
-}
-
-/** The line of its dive: where it is, and where it flies. The bot gets out of it. */
-export function diveLine(ant: Kamikaze): Heading | null {
-  if (ant.state !== "diving") return null;
-  return { x: ant.x, y: ant.y, aimX: ant.x + ant.speedX, aimY: ant.y + ant.speedY };
 }
 
 /** It starts its dive: at Seven. */

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { KAMIKAZE } from "../content/enemies.ts";
 import { WAVES } from "../content/waves.ts";
-import { simOf } from "./enemy-kinds.ts";
+import { lineOf, simOf } from "./enemy-kinds.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { hurt } from "./hits.ts";
 import { NO_INPUT } from "./input.ts";
@@ -111,5 +111,12 @@ describe("the kamikaze ants", () => {
       step(state, NO_INPUT);
     }
     expect(state.enemies.includes(ant)).toBe(false);
+  });
+
+  test("give the bot no line to step out of in a dive: the dive bends after Seven, and the bot shoots it", () => {
+    const state = inPlace();
+    const ant = swellNow(state);
+    runUntil(state, () => ant.state === "diving", KAMIKAZE.swellSeconds + 0.1);
+    expect(lineOf(ant)).toBeNull();
   });
 });

@@ -47,7 +47,6 @@ import {
 import {
   addKamikazes,
   burstRing,
-  diveLine,
   firstKamikazeAttack,
   kamikazeBursts,
   moveKamikaze,
@@ -427,7 +426,9 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     startAttacks: startKamikazeAttacks,
     onDeath: burstRing,
     fuseOver: kamikazeBursts,
-    inLine: diveLine,
+    // No line for its dive: its way bends after Seven, and it bursts near him. A step to the side does not help. The
+    // bot shoots it instead, so that it bursts far from him. (With the line, the bot lost 3.2 to 4.4 spots in a game,
+    // not 0.6 to 1.3.)
     botWeapon: () => "own",
   },
   // The trap-jaw ant floats in a row, and in turns jumps near Seven and snaps: its ring of shock hurts him (see
