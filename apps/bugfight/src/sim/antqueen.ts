@@ -25,6 +25,7 @@ import {
   type Heading,
   type Point,
 } from "./enemy-helpers.ts";
+import { smooth } from "./curves.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { dropShower } from "./loot.ts";
@@ -742,11 +743,6 @@ function riseOutOfHill(queen: AntQueen, events: SimEvent[]): void {
     queen.rise = 1;
     roar(queen, events);
   }
-}
-
-/** Slow at the start and at the end: from 0 to 1. */
-function smooth(part: number): number {
-  return part * part * (3 - 2 * part);
 }
 
 /** From 0 to 1, a little over 1 near the end and back (`strength`: how far over). */

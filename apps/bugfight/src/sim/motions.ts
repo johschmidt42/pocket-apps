@@ -1,4 +1,5 @@
 import type { AntGroup, BlockFormation, BlockMotion } from "../content/enemies.ts";
+import { clamp, smooth } from "./curves.ts";
 import type { Point } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 
@@ -71,16 +72,6 @@ export function inView(point: Point): boolean {
 /** The members of a block spit this many times as often as usual: a block that flies by spits a short volley. */
 export function volleyOf(block: AntGroup): number {
   return block.motion === "flyby" ? FLYBY.volley : 1;
-}
-
-/** `value`, but not less than `least` and not more than `most`. */
-const clamp = (value: number, least: number, most: number): number =>
-  Math.min(Math.max(value, least), most);
-
-/** A soft step from 0 to 1 while `value` goes from 0 to 1. */
-function smooth(value: number): number {
-  const clamped = clamp(value, 0, 1);
-  return clamped * clamped * (3 - 2 * clamped);
 }
 
 /** How far the block can move to each side: each body stays in the field. */

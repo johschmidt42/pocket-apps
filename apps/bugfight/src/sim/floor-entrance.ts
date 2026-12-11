@@ -1,5 +1,6 @@
 import type { FloorEntrance } from "../content/minibosses.ts";
 import { arrivalLeft } from "./arrival.ts";
+import { smooth } from "./curves.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import { TICK_SECONDS } from "./field.ts";
 import type { FloorWay, GameState } from "./state.ts";
@@ -14,19 +15,17 @@ import type { FloorWay, GameState } from "./state.ts";
 /** A boss on its way: its place, the time of its state, and its way. */
 type Walker = FloorWay & { x: number; y: number; stateTicks: number };
 
+/** A boss on a way from a start to an end: also the seed cracker, which has its own entrance. */
+type OnWay = Pick<Walker, "fromX" | "fromY" | "toX" | "toY" | "x" | "y" | "stateTicks">;
+
 /** The steps of the entrance, and "roar" at its end. */
 export type EntranceStep = "entering" | "noticing" | "rising" | "roar";
-
-/** A smooth way from 0 to 1: slow at the start and at the end. */
-export function smooth(part: number): number {
-  return part * part * (3 - 2 * part);
-}
 
 /**
  * It moves on its way from its start (`fromX`, `fromY`) to its end (`toX`, `toY`): the part of the time `seconds` that
  * is over, slow at the start and at the end. Returns the part, from 0 to 1.
  */
-export function moveOnWay(boss: Walker, seconds: number): number {
+export function moveOnWay(boss: OnWay, seconds: number): number {
   const part = Math.min(boss.stateTicks / ticksOf(seconds), 1);
   const way = smooth(part);
   boss.x = boss.fromX + (boss.toX - boss.fromX) * way;

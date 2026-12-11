@@ -1,4 +1,5 @@
 import { roomOf, type AntGroup, type BlockEntry, type BlockKind } from "../content/enemies.ts";
+import { clamp, smooth } from "./curves.ts";
 import { ticksOf, type Point } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { moved, ownsEntry, type Extent } from "./motions.ts";
@@ -152,10 +153,6 @@ function pathEntryPoint(entry: PathEntry, side: Side, place: Point, part: number
     y: rest * rest * end.y + 2 * rest * t * ahead.y + t * t * place.y,
   };
 }
-
-/** `value`, but not less than `least` and not more than `most`. */
-const clamp = (value: number, least: number, most: number): number =>
-  Math.min(Math.max(value, least), most);
 
 /**
  * The rings of the formation "ring" are ellipses, wider than high: thus 40 ants fit in the field. `RING_GAP` is the
@@ -451,12 +448,6 @@ function bezier(from: Point, first: Point, second: Point, to: Point, part: numbe
     x: a * from.x + b * first.x + c * second.x + d * to.x,
     y: a * from.y + b * first.y + c * second.y + d * to.y,
   };
-}
-
-/** A soft step from 0 to 1 while `value` goes from 0 to 1. */
-function smooth(value: number): number {
-  const clamped = clamp(value, 0, 1);
-  return clamped * clamped * (3 - 2 * clamped);
 }
 
 /** The middle of the loop of the way "loop", and its radius. */
