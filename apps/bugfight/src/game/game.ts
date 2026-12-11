@@ -436,12 +436,15 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
 }
 
 /**
- * Reads the options from the address: `?debug`, `?hit`, `?level=5`, `?weapon=spray`, `?spots=1`, `?rows=1`, `?bot`,
- * `?enemies=mosquitoes`, `?boss=bigcaterpillar` (or another name in `BOSS_CHOICES`), `?scene=pond` (or another name in `SCENES`), `?special=silk` (or `rocket`),
- * `?formation=ring` (or another name in `BLOCK_FORMATIONS`), `?entry=loop` (or another name in `BLOCK_ENTRIES`),
- * `?motion=orbit` (or another name in `BLOCK_MOTIONS`), `?flights=2`, `?campaign=mini-boss` (or another id in `LEVEL_IDS`), `?pollen=60`, `?flow=journey`, `?core=pierce` (or
- * `split`, `chili`, `resin`: `SEED_CORES`), `?barrel=double` (or `long`), `?drum=big` (or `fast`, `refill`, `finale`),
- * `?form=fungus` (or another name in `NEST_FORMS`).
+ * Reads the options from the address:
+ * - `?debug`, `?hit`, `?bot`, `?level=5`, `?weapon=spray`, `?spots=1`, `?rows=1`, `?pollen=60`, `?flow=journey`.
+ * - `?enemies=mosquitoes`, `?boss=bigcaterpillar` (or another name in `BOSS_CHOICES`).
+ * - `?scene=pond` (or another name in `SCENES`), `?form=fungus` (or another name in `NEST_FORMS`).
+ * - `?campaign=mini-boss` (or another id in `LEVEL_IDS`).
+ * - `?formation=ring` (`BLOCK_FORMATIONS`), `?entry=loop` (`BLOCK_ENTRIES`), `?motion=orbit` (`BLOCK_MOTIONS`),
+ *   `?flights=2`. A flyby ignores `?entry`.
+ * - `?special=silk` (or `rocket`), `?core=pierce` (or `split`, `chili`, `resin`: `SEED_CORES`), `?barrel=double` (or
+ *   `long`), `?drum=big` (or `fast`, `refill`, `finale`).
  */
 export function readOptions(search: string): GameOptions {
   const query = new URLSearchParams(search);
@@ -567,9 +570,11 @@ export function createGame(
     return wavesOfFight(round, rolled);
   };
   /**
-   * The state of a new game. In the free play, a block alone gets the next pattern in each game and in each wave, so
-   * that each wave looks new. A level of the campaign has the normal toughness, pollen and drops (no drops by chance up to the level
-   * that teaches them). `again`: a new try after a death ("Play again"): a boss enters fast.
+   * The state of a new game.
+   * - In the free play, the blocks get the next pattern in each game and in each wave. Thus each wave looks new.
+   * - A level of the campaign has the normal toughness, pollen and drops. Up to the level that teaches the drops, no
+   *   drops come by chance.
+   * - `again`: a new try after a death ("Play again"). Then a boss enters fast.
    */
   const stateOfGame = (again = false) => {
     // A level of the campaign names the moves of its waves itself (`moves` in `content/campaign.ts`). The pattern of

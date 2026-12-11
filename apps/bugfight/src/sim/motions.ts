@@ -6,47 +6,53 @@ import { FIELD, TICK_SECONDS } from "./field.ts";
 import type { GameState } from "./state.ts";
 
 /**
- * The motions of a block at its places (the user's wish, 2026-12-10: the waves moved nearly always in the same way; in
- * Chicken Invaders, they circle, come from the side, shoot and go away again). A motion moves the shape of the
- * formation as a whole: it is a pure function of the shape, the extent of the shape and the time since the start of
- * the wave. All lengths are in field units, all times in seconds.
+ * The motions of a block at its places. A motion moves the shape of the formation as a whole. It is a pure function of
+ * the shape, the extent of the shape and the time since the start of the wave. All lengths are in field units, all
+ * times in seconds. (The user's wish, 2026-12-10: the waves moved nearly always in the same way. In Chicken Invaders,
+ * they circle, come from the side, shoot and go away again.)
  */
 
 /**
- * The extent of the shape of a block: the middle of its places, how far its places go from the middle to the sides,
- * how high its highest place is, and `margin`: the distance from the middle of a member to the edge of its body, with a
- * little room. A motion keeps each body in the field.
+ * The extent of the shape of a block. A motion uses it to keep each body in the field.
+ * - `middle`: the middle of its places.
+ * - `halfWidth`: how far its places go from the middle to the sides.
+ * - `highest`: the height of its highest place.
+ * - `margin`: the distance from the middle of a member to the edge of its body, with a little room.
  */
 export type Extent = { middle: Point; halfWidth: number; highest: number; margin: number };
 
 /** A body keeps at least this much room to the side edges and to the top edge of the field. */
 const EDGE = 12;
 
-/** "orbit": the whole block flies in a circle, again and again: each member circles in step with the others. */
+/** "orbit": the whole block flies in a circle, again and again. Each member circles in step with the others. */
 const ORBIT = { seconds: 7, high: 60 };
 /** "figure8": the whole block flies a figure eight. */
 const FIGURE8 = { seconds: 10, high: 55 };
 /**
- * "pendulum": the block swings as on a long rope from a point high over the field, and it tilts with the swing. It is
+ * "pendulum": the block swings as on a long rope from a point high over the field. It tilts with the swing. It is
  * lowest in the middle of the swing.
  */
 const PENDULUM = { seconds: 5.5, length: 1100, mostSwing: 330, tilt: 0.5 };
-/** "dive": the block sways, and each `everySeconds` the whole block dives down toward Seven and climbs back. */
+/** "dive": the block sways. Each `everySeconds`, the whole block dives down toward Seven and climbs back. */
 const DIVE = { everySeconds: 7, seconds: 2.6, depth: 150 };
 /**
  * "split": the two halves of the block move apart to the side edges and come back. While they are apart, the left
- * half bobs up when the right half bobs down. `soft` is the width of the middle in which a member is part of both
- * halves: a member that turns through the middle (a ring) does not jump. A formation that turns does not bob: a member
- * that turns through the middle would come too close to its neighbors.
+ * half bobs up when the right half bobs down.
+ * - `soft`: the width of the middle. In it, a member is part of both halves. Thus a member that turns through the
+ *   middle (in a ring) does not jump.
+ * - A formation that turns does not bob. Else a member that turns through the middle comes too close to its neighbors.
  */
 const SPLIT = { seconds: 9, apart: 230, bob: 70, bobSeconds: 3, soft: 60 };
 
 /**
- * "flyby": the block comes in from a side edge in `inSeconds`, holds over the field and drifts on for `holdSeconds`,
- * flies out at the other side in `outSeconds`, and stays away for `awaySeconds`. Then it comes back from that side, at
- * the next height of `heights`. While it holds, its members spit `volley` times as often as usual: a short volley.
- * Out of the field, it waits at `out` from the middle: farther than the half of the widest block (`BLOCK_WIDTH` in
- * `content/rounds.ts`), so that all blocks of a mixed wave fly in step.
+ * "flyby": the block flies through the field from one side edge to the other.
+ * - It comes in from a side edge in `inSeconds`.
+ * - It holds over the field for `holdSeconds` and drifts on by `drift`. Its members spit `volley` times as often as
+ *   usual: a short volley.
+ * - It flies out at the other side in `outSeconds` and stays away for `awaySeconds`.
+ * - Then it comes back from that side, at the next height of `heights`.
+ * - Out of the field, it waits at `out` from the middle. This is farther than the half of the widest block
+ *   (`BLOCK_WIDTH` in `content/rounds.ts`). Thus all blocks of a mixed wave fly in step.
  */
 export const FLYBY = {
   inSeconds: 1.8,
@@ -80,7 +86,7 @@ export function mayAttack(state: GameState, member: Member): boolean {
   return state.over === null && member.state === "formation" && inView(member);
 }
 
-/** True if a member of a block waits at its place out of the field: a block that flies by. The bot does not aim at it. */
+/** True if a member of a block waits at its place out of the field (a block that flies by). The bot ignores it. */
 export function awayInBlock(member: Member): boolean {
   return member.state !== "entering" && !inView(member);
 }
