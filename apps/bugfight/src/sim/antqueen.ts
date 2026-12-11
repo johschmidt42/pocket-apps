@@ -85,6 +85,63 @@ export function addAntQueen(group: AntQueenGroup, enemies: Enemy[]): void {
   });
 }
 
+/** The bot keeps this much more than her radius from her while she rams: her seat and her carriers are around her. */
+const BOT_KEEP_MARGIN = 200;
+
+/** The bot keeps this much more than her radius from her while she whirls: the jets are far apart there. */
+const BOT_WHIRL_MARGIN = 260;
+
+/** The distances that the bot keeps from her: in her ram and her smash, and in her whirl. */
+const RAM_KEEP = QUEEN.radius + BOT_KEEP_MARGIN;
+const WHIRL_KEEP = QUEEN.radius + BOT_WHIRL_MARGIN;
+
+/**
+ * The facts of each of her states:
+ * - `open`: the skin of her back part is open. This is her weak spot.
+ * - `cry`: the length of her cry in seconds, or null.
+ * - `keep`: the distance that the bot keeps from her, or null.
+ * - `afterRage`: what she goes on with when a cry of rage cuts the state short (`rageFrom`).
+ */
+type QueenStateFacts = {
+  open: boolean;
+  cry: number | null;
+  keep: number | null;
+  afterRage: AntQueen["rageFrom"];
+};
+
+const NOTHING: QueenStateFacts = { open: false, cry: null, keep: null, afterRage: null };
+const OPEN: QueenStateFacts = { ...NOTHING, open: true };
+
+/**
+ * The facts of her states. Her command to her soldiers is no cry (the user's rule: a boss cries out only at its
+ * entrance and at a new phase): she points with a leg and chirps. After a ram, she rams on after her cry of rage. She
+ * also rams on after the stop of her smash in the middle of the field: a flight up from there would cross Seven. After
+ * a fall, she falls on.
+ */
+const QUEEN_STATES: Record<AntQueen["state"], QueenStateFacts> = {
+  waiting: NOTHING,
+  entering: NOTHING,
+  roaring: { ...NOTHING, cry: QUEEN.roarSeconds },
+  flying: NOTHING,
+  idle: NOTHING,
+  bending: OPEN,
+  spraying: OPEN,
+  swelling: OPEN,
+  bursting: OPEN,
+  aiming: NOTHING,
+  ramming: { ...NOTHING, keep: RAM_KEEP, afterRage: "ramming" },
+  halting: { ...OPEN, keep: RAM_KEEP, afterRage: "ramming" },
+  blasting: { ...OPEN, keep: RAM_KEEP, afterRage: "ramming" },
+  winding: { ...OPEN, keep: WHIRL_KEEP },
+  whirling: { ...OPEN, keep: WHIRL_KEEP },
+  returning: NOTHING,
+  commanding: NOTHING,
+  raging: { ...NOTHING, cry: QUEEN.rageSeconds },
+  falling: { ...NOTHING, afterRage: "falling" },
+  away: NOTHING,
+  rising: NOTHING,
+};
+
 /** The rules of her phase now. */
 function phaseOf(queen: AntQueen): QueenPhase {
   return QUEEN.phases[queen.phase];
@@ -108,16 +165,7 @@ export function isQueenFallen(queen: AntQueen): boolean {
  * Her weak spot.
  */
 export function isQueenOpen(queen: AntQueen): boolean {
-  return (
-    queen.state === "bending" ||
-    queen.state === "spraying" ||
-    queen.state === "swelling" ||
-    queen.state === "bursting" ||
-    queen.state === "halting" ||
-    queen.state === "blasting" ||
-    queen.state === "winding" ||
-    queen.state === "whirling"
-  );
+  return QUEEN_STATES[queen.state].open;
 }
 
 /** The part of the damage of a hit that she takes: none in her entrance and her cries, much on her open skin. */
@@ -154,37 +202,9 @@ export function isQueenHarmless(queen: AntQueen): boolean {
   );
 }
 
-/**
- * The length of her cry now, or null: her roar and her cry of rage. Her command to her soldiers is no cry (the user's
- * rule: a boss cries out only at its entrance and at a new phase): she points with a leg and chirps.
- */
+/** The length of her cry now, or null: her roar and her cry of rage. Her command is no cry. */
 export function antQueenCry(queen: AntQueen): number | null {
-  switch (queen.state) {
-    case "roaring":
-      return QUEEN.roarSeconds;
-    case "raging":
-      return QUEEN.rageSeconds;
-    case "waiting":
-    case "commanding":
-    case "entering":
-    case "flying":
-    case "idle":
-    case "bending":
-    case "spraying":
-    case "swelling":
-    case "bursting":
-    case "aiming":
-    case "ramming":
-    case "halting":
-    case "blasting":
-    case "winding":
-    case "whirling":
-    case "returning":
-    case "falling":
-    case "away":
-    case "rising":
-      return null;
-  }
+  return QUEEN_STATES[queen.state].cry;
 }
 
 /**
@@ -214,29 +234,18 @@ export function queenSeat(queen: AntQueen): Circle[] {
   }));
 }
 
-/** The bot keeps this much more than her radius from her while she rams: her seat and her carriers are around her. */
-const BOT_KEEP_MARGIN = 200;
-
 /** The bot does not aim at her while she rams: it only gets out of her way. */
 export function botIgnoresQueen(queen: AntQueen): boolean {
   return isQueenUntouchable(queen) || queen.state === "ramming";
 }
 
-/** The bot keeps this much more than her radius from her while she whirls: the jets are far apart there. */
-const BOT_WHIRL_MARGIN = 260;
-
 /**
- * The distance that the bot keeps from her: her body is big. While she rams, and while she stops in the middle of the
- * field in her smash (her ring comes out there). While she whirls, it keeps farther: the gaps between her jets are
- * wider far from her. Else null.
+ * The distance that the bot keeps from her: her body is big. It keeps away while she rams, and while she stops in the
+ * middle of the field in her smash (her ring comes out there). While she whirls, it keeps farther: the gaps between her
+ * jets are wider far from her. Else null.
  */
 export function queenKeep(queen: AntQueen): number | null {
-  if (queen.state === "ramming" || queen.state === "halting" || queen.state === "blasting") {
-    return QUEEN.radius + BOT_KEEP_MARGIN;
-  }
-  if (queen.state === "winding" || queen.state === "whirling")
-    return QUEEN.radius + BOT_WHIRL_MARGIN;
-  return null;
+  return QUEEN_STATES[queen.state].keep;
 }
 
 /** Her carriers sway her to the sides: her place in x at a tick, from the middle of her place. */
@@ -953,16 +962,7 @@ export function hurtAntQueen(queen: AntQueen, before: number, events: SimEvent[]
   queen.attacks = 0;
   // The first ants of a new phase are of its first kind.
   queen.squads = 0;
-  queen.rageFrom = rageFromOf(was);
-}
-
-/**
- * What she goes on with after her cry of rage: she rams on after a ram, and also after the stop of her smash in the
- * middle of the field (a flight up from there would cross Seven). She falls on after a fall. Else she flies on.
- */
-function rageFromOf(was: AntQueen["state"]): AntQueen["rageFrom"] {
-  if (was === "ramming" || was === "halting" || was === "blasting") return "ramming";
-  return was === "falling" ? "falling" : null;
+  queen.rageFrom = QUEEN_STATES[was].afterRage;
 }
 
 /** A beat of a heart at the part `part` (0 to 1) of one beat: two thumps, then a rest. From 0 to 1. */
