@@ -2,9 +2,11 @@ import {
   ANT_QUEEN,
   BAND_MOTIONS,
   BIG_CATERPILLAR,
+  BLOCK_KINDS,
   SEED_CRACKER,
   type BlockEntry,
   type BlockFormation,
+  type BlockKind,
   type BlockMotion,
   type BossInfo,
 } from "./enemies.ts";
@@ -229,15 +231,11 @@ export const BLOCK_PATTERNS: readonly BlockPattern[] = [
   { formation: "wings", entry: "rain", flights: 1, motion: "pendulum" },
 ];
 
-/** The groups of a wave that are blocks. */
-export const BLOCKS = [
-  "ants",
-  "carpenters",
-  "fireants",
-  "leafcutters",
-  "woodants",
-  "kamikazes",
-] as const satisfies (keyof Wave)[];
+/** The group of a wave of each kind of block. */
+type BlockGroup = (typeof GROUP_OF)[BlockKind];
+
+/** The groups of a wave that are blocks, in the order of `BLOCK_KINDS`. */
+const BLOCKS: readonly BlockGroup[] = BLOCK_KINDS.map((kind) => GROUP_OF[kind]);
 
 /** The number of blocks in a wave. */
 export function blocksIn(wave: Wave): number {
@@ -245,29 +243,52 @@ export function blocksIn(wave: Wave): number {
 }
 
 /**
- * The wave with a pattern for its block. Only a wave of one block alone gets it: in a mixed wave, the other enemies
- * have their places next to the block (the webs of the weavers are in front of their small block).
+ * What a wave has, for its patterns and its moves:
+ * - "alone": one block and no other group.
+ * - "blocks": two or more blocks and no other group.
+ * - "other": a group that is not a block (for example the webs of the weavers), or no block.
  */
-export function withPattern(wave: Wave, pattern: Partial<BlockPattern>): Wave {
-  if (Object.keys(wave).length !== 1) return withBandMoves(wave, pattern);
-  const patterned: Wave = { ...wave };
-  for (const key of BLOCKS) {
-    const block = wave[key];
-    if (block !== undefined) patterned[key] = { ...block, ...pattern };
-  }
-  return patterned;
+type BlockMix = "alone" | "blocks" | "other";
+
+function blockMixOf(wave: Wave): BlockMix {
+  const blocks = blocksIn(wave);
+  if (blocks === 0 || blocks < Object.keys(wave).length) return "other";
+  return blocks === 1 ? "alone" : "blocks";
 }
 
 /**
- * A mixed wave of the free play with the way in and the motion of a pattern (the review, 2026-12-10: before, only a
- * block alone got the variety). Only a wave of blocks alone gets them, and only a motion that moves the bands in step
- * (`BAND_MOTIONS`); its blocks keep their formations. A wave with other enemies (the webs of the weavers) stays.
+ * The wave with a pattern for its blocks:
+ * - A block alone gets the whole pattern.
+ * - A wave of only blocks gets the way in and the motion of the pattern (`withBandMoves()`).
+ * - A wave with other enemies stays: the other enemies have their places next to the blocks. For example, the webs of
+ *   the weavers are in front of their small block.
+ */
+export function withPattern(wave: Wave, pattern: Partial<BlockPattern>): Wave {
+  switch (blockMixOf(wave)) {
+    case "alone": {
+      const patterned: Wave = { ...wave };
+      for (const key of BLOCKS) {
+        const block = wave[key];
+        if (block !== undefined) patterned[key] = { ...block, ...pattern };
+      }
+      return patterned;
+    }
+    case "blocks":
+      return withBandMoves(wave, pattern);
+    case "other":
+      return wave;
+  }
+}
+
+/**
+ * A wave of blocks in the free play, with the way in and the motion of a pattern (the review, 2026-12-10). Before,
+ * only a block alone got the variety. The blocks keep their formations. Only a motion that moves the bands in step
+ * (`BAND_MOTIONS`) applies.
  */
 function withBandMoves(wave: Wave, pattern: Partial<BlockPattern>): Wave {
   const { entry, motion } = pattern;
-  const onlyBlocks = Object.keys(wave).length === blocksIn(wave);
   const inStep = BAND_MOTIONS.some((candidate) => candidate === motion);
-  if (!onlyBlocks || entry === undefined || motion === undefined || !inStep) return wave;
+  if (entry === undefined || motion === undefined || !inStep) return wave;
   return withMoves(wave, { entry, motion });
 }
 
@@ -284,7 +305,7 @@ export type WaveMoves = { entry: BlockEntry; motion: BlockMotion; formation?: Bl
  */
 export function withMoves(wave: Wave, moves: WaveMoves): Wave {
   const { formation, ...rest } = moves;
-  const alone = Object.keys(wave).length === 1;
+  const alone = blockMixOf(wave) === "alone";
   const moved: Wave = { ...wave };
   for (const key of BLOCKS) {
     const block = wave[key];
