@@ -160,6 +160,26 @@ describe("the room between the members of a formation", () => {
     },
   );
 
+  test.each(BLOCK_KINDS)(
+    "with many %s ants (the free play with many enemies), no motion takes a body into the part of Seven",
+    (kind) => {
+      // A large squad or wheel can be lower than the line already at rest: then no motion takes it lower than at rest.
+      const lowestOf = (wave: Wave) => {
+        let lowest = Infinity;
+        for (let tick = 0; tick <= 20 * TICKS_PER_SECOND; tick += TICKS_PER_SECOND / 4) {
+          for (const place of placesOf(wave, tick)) lowest = Math.min(lowest, place.y);
+        }
+        return lowest - bodyOf(kind).radius;
+      };
+      const out = BLOCK_PATTERNS.filter((pattern) => {
+        const many = waveOfChoices([CHOICE_OF[kind]], 1.5);
+        const atRest = lowestOf(withPattern(many, { ...pattern, motion: "sway" }));
+        return lowestOf(withPattern(many, pattern)) < Math.min(LOWEST_BODY, atRest) - 1;
+      });
+      expect(out).toEqual([]);
+    },
+  );
+
   test("the room of a kind is its two radii and the gap", () => {
     expect(roomOf("ant")).toBe(2 * bodyOf("ant").radius + BODY_GAP);
     expect(roomOf("carpenter")).toBeGreaterThan(roomOf("fireant"));

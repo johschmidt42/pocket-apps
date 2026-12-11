@@ -336,7 +336,7 @@ describe("the campaign", () => {
     for (const motion of BLOCK_MOTIONS) expect(all.map((one) => one.motion)).toContain(motion);
     for (const entry of ["rise", "sides", "fountain"] as const)
       expect(all.map((one) => ("entry" in one ? one.entry : null))).toContain(entry);
-    for (const formation of ["wheels", "squads", "checker", "pillars", "spiral"] as const) {
+    for (const formation of ["wheels", "squads", "checker", "pillars", "coil"] as const) {
       expect(all.map((one) => one.formation)).toContain(formation);
     }
   });

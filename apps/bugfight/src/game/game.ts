@@ -442,7 +442,7 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
  * - `?scene=pond` (or another name in `SCENES`), `?form=fungus` (or another name in `NEST_FORMS`).
  * - `?campaign=mini-boss` (or another id in `LEVEL_IDS`).
  * - `?formation=ring` (`BLOCK_FORMATIONS`), `?entry=loop` (`BLOCK_ENTRIES`), `?motion=orbit` (`BLOCK_MOTIONS`),
- *   `?flights=2`. A flyby ignores `?entry`.
+ *   `?flights=2`. A flyby and the lanes ignore `?entry`.
  * - `?special=silk` (or `rocket`), `?core=pierce` (or `split`, `chili`, `resin`: `SEED_CORES`), `?barrel=double` (or
  *   `long`), `?drum=big` (or `fast`, `refill`, `finale`).
  */

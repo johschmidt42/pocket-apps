@@ -97,7 +97,7 @@ export const BLOCK_FORMATIONS = [
   "squads",
   "checker",
   "pillars",
-  "spiral",
+  "coil",
 ] as const;
 export type BlockFormation = (typeof BLOCK_FORMATIONS)[number];
 
@@ -106,7 +106,7 @@ export const TURNING_FORMATIONS = [
   "ring",
   "wheels",
   "squads",
-  "spiral",
+  "coil",
 ] as const satisfies BlockFormation[];
 
 /**

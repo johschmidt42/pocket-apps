@@ -9,7 +9,7 @@ import {
 import { clamp, smooth } from "./curves.ts";
 import { ticksOf, type Point } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
-import { ownsEntry, placeInMotion, type Extent } from "./motions.ts";
+import { ownsEntry, placeInMotion, turnedPoint, type Extent } from "./motions.ts";
 import { alongPath, pathLength, samplePath, type SampledPath } from "./paths.ts";
 import type { GameState, Side } from "./state.ts";
 
@@ -359,25 +359,39 @@ function clusterPlace(
 }
 
 /**
- * The formation "spiral": one line of members winds out from a middle, as a snail shell, and turns (`turnSeconds`). A
- * spiral needs much height: a large block makes up to `spirals` spirals side by side, with about `size` members each.
- * Neighbors turn in opposite ways. Two members on the line keep the room of the kind, and so do two windings. The
- * spirals are high in the field: the motions that go down have room under them.
+ * The formation "coil": one line of members winds out from a middle, as a snail shell, and turns (`turnSeconds`). The
+ * idea is the spiral of Chicken Invaders 4. ("spiral" is the name of a way in.)
+ * - A coil needs much height: a large block makes up to `coils` coils side by side, with about `size` members each,
+ *   `gap` apart. Neighbors turn in opposite ways.
+ * - Two members on the line keep the room of the kind (and `extra`), and so do two windings. The inner winding starts
+ *   at `start` rooms from the middle. The line is searched in steps of `step` (an angle).
+ * - The coils are high in the field (`top` under the top edge): the motions that go down have room under them.
+ * - A coil shows its whole width only in a turn: its extent comes from its places at `samples` times of a turn.
  */
-const SPIRAL = { size: 12, spirals: 3, turnSeconds: 11 };
+const COIL = {
+  size: 12,
+  coils: 3,
+  turnSeconds: 11,
+  gap: 40,
+  extra: 6,
+  start: 0.6,
+  step: 0.01,
+  top: 40,
+  samples: 12,
+};
 
-/** The places on a spiral of `count` members for a room, from the middle out, around the point (0, 0). */
-const SPIRALS = new Map<string, Point[]>();
-function spiralPoints(count: number, room: number): Point[] {
+/** The places on a coil of `count` members for a room, from the middle out, around the point (0, 0). */
+const COILS = new Map<string, Point[]>();
+function coilPoints(count: number, room: number): Point[] {
   const key = `${String(count)}:${String(room)}`;
-  const known = SPIRALS.get(key);
+  const known = COILS.get(key);
   if (known !== undefined) return known;
   // The radius grows by `wind` in each full turn: two windings are a little more than a room apart.
-  const wind = room + 6;
-  const start = room * 0.6;
+  const wind = room + COIL.extra;
+  const start = room * COIL.start;
   const points: Point[] = [];
   let last: Point | undefined;
-  for (let angle = 0; points.length < count; angle += 0.01) {
+  for (let angle = 0; points.length < count; angle += COIL.step) {
     const radius = start + (wind * angle) / (2 * Math.PI);
     const point = { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius };
     if (last === undefined || Math.hypot(point.x - last.x, point.y - last.y) >= room + 2) {
@@ -385,35 +399,32 @@ function spiralPoints(count: number, room: number): Point[] {
       last = point;
     }
   }
-  SPIRALS.set(key, points);
+  COILS.set(key, points);
   return points;
 }
 
-/** The place of a member in the formation "spiral", with the middle of the block at x = 0. */
-function spiralPlace(block: AntGroup, slot: number, room: number, tick: number): Point {
+/** The place of a member in the formation "coil", with the middle of the block at x = 0. */
+function coilPlace(block: AntGroup, slot: number, room: number, tick: number): Point {
   const count = block.columns * block.rows;
-  const spirals = clamp(Math.ceil(count / SPIRAL.size), 1, SPIRAL.spirals);
-  const spiral = Math.floor((slot * spirals) / count);
-  const first = Math.ceil((spiral * count) / spirals);
-  const members = Math.ceil(((spiral + 1) * count) / spirals) - first;
-  const points = spiralPoints(members, room);
-  const point = points[slot - first] ?? { x: 0, y: 0 };
-  // The radius of the largest spiral: its outer winding stays under the top edge.
-  const largest = spiralPoints(Math.ceil(count / spirals), room);
+  const coils = clamp(Math.ceil(count / COIL.size), 1, COIL.coils);
+  const coil = Math.floor((slot * coils) / count);
+  const first = Math.ceil((coil * count) / coils);
+  const members = Math.ceil(((coil + 1) * count) / coils) - first;
+  const point = coilPoints(members, room)[slot - first] ?? { x: 0, y: 0 };
+  // The radius of the largest coil: its outer winding stays under the top edge.
+  const largest = coilPoints(Math.ceil(count / coils), room);
   const radius = Math.max(...largest.map((one) => Math.hypot(one.x, one.y))) + room / 2;
   const middle = {
-    x: (spiral - (spirals - 1) / 2) * (2 * radius + 60),
-    y: FIELD.height / 2 - 40 - radius,
+    x: (coil - (coils - 1) / 2) * (2 * radius + COIL.gap),
+    y: FIELD.height / 2 - COIL.top - radius,
   };
-  const way = spiral % 2 === 0 ? 1 : -1;
-  const angle = (way * 2 * Math.PI * tick * TICK_SECONDS) / SPIRAL.turnSeconds;
-  const cos = Math.cos(angle);
-  const sin = Math.sin(angle);
-  return {
-    x: middle.x + point.x * cos - point.y * sin,
-    y: middle.y + point.x * sin + point.y * cos,
-  };
+  const way = coil % 2 === 0 ? 1 : -1;
+  const angle = (way * 2 * Math.PI * tick * TICK_SECONDS) / COIL.turnSeconds;
+  return turnedPoint({ x: middle.x + point.x, y: middle.y + point.y }, middle, angle);
 }
+
+/** The columns of the formation "pillars": two in a pair are this part of a place apart, or a room if that is more. */
+const PILLAR_PAIR = 0.6;
 
 /** The place of a member in the shape of its formation, with no motion. The middle of the block is at x = 0. */
 function shapePlace(block: AntGroup, member: InBlock, tick: number): Point {
@@ -460,15 +471,17 @@ function shapePlace(block: AntGroup, member: InBlock, tick: number): Point {
       // Each second row is half a place to the right: a member has its neighbors of the next row at a slant.
       return { x: (fromMiddle + (member.row % 2 === 0 ? -0.25 : 0.25)) * spacingX, y: top };
     case "pillars": {
-      // The columns in pairs, as pillars, with a wide gap between two pillars. A last column alone stays where it is.
-      const pull = (spacingX - Math.max(room, spacingX * 0.6)) / 2;
+      // The columns in pairs, as pillars, with a wide gap between two pillars (the idea is the columns of Chicken
+      // Invaders 4). A last column alone does not move to a partner; an odd block moves a little to the left, to its
+      // middle.
+      const pull = (spacingX - Math.max(room, spacingX * PILLAR_PAIR)) / 2;
       const alone = member.column === block.columns - 1 && member.column % 2 === 0;
       const toPartner = alone ? 0 : member.column % 2 === 0 ? 1 : -1;
       const shift = block.columns % 2 === 1 ? -pull / 2 : 0;
       return { x: fromMiddle * spacingX + toPartner * pull + shift, y: top };
     }
-    case "spiral":
-      return spiralPlace(block, slot, room, tick);
+    case "coil":
+      return coilPlace(block, slot, room, tick);
   }
 }
 
@@ -483,10 +496,12 @@ function extentOf(block: AntGroup, kind: BlockKind): Extent {
   const known = EXTENTS.get(block)?.get(kind);
   if (known !== undefined) return known;
   const places: Point[] = [];
-  // A spiral shows its whole width only in a turn: its places at some times of the turn.
+  // A coil shows its whole width only in a turn: its places at some times of the turn.
   const ticks =
-    block.formation === "spiral"
-      ? Array.from({ length: 12 }, (_, part) => ticksOf((part * SPIRAL.turnSeconds) / 12))
+    block.formation === "coil"
+      ? Array.from({ length: COIL.samples }, (_, part) =>
+          ticksOf((part * COIL.turnSeconds) / COIL.samples),
+        )
       : [0];
   for (const tick of ticks) {
     for (let row = 0; row < block.rows; row++) {
@@ -574,9 +589,18 @@ const RISE = { below: -FIELD.height / 2 - 60, peek: -FIELD.height / 2 + 18, peek
  * The way "fountain": the members of each half drop in one after the other over the middle of the top edge, `apart`
  * from the middle at their side, straight down to the height `split`, on down a little, and then each one bends out and
  * up to its place, as the water of a fountain. The straight line is the first `line` part of the way. The curve starts
- * at the same speed as the line (`dip`): else the members bunch up where the line ends.
+ * at the same speed as the line (`dip`): else the members bunch up where the line ends. It bends out a little wider
+ * than the place (`wide`) and comes up to the place from `under` it.
  */
-const FOUNTAIN = { top: FIELD.height / 2 + 80, split: 160, apart: 60, line: 0.35, dip: 230 };
+const FOUNTAIN = {
+  top: FIELD.height / 2 + 80,
+  split: 160,
+  apart: 60,
+  line: 0.35,
+  dip: 230,
+  wide: 1.15,
+  under: 120,
+};
 
 /** The start of the way "sides": out of the field at its side edge, a little over the height of its place. */
 const sidesStart = (side: Side, place: Point): Point => ({
@@ -696,7 +720,7 @@ function entryPoint(block: AntGroup, member: InBlock, place: Point, part: number
       return bezier(
         { x, y: split },
         { x, y: split - dip },
-        { x: place.x * 1.15, y: place.y - 120 },
+        { x: place.x * FOUNTAIN.wide, y: place.y - FOUNTAIN.under },
         place,
         (part - line) / (1 - line),
       );
@@ -722,7 +746,7 @@ export function entryOf(
   member: InBlock,
   place: Point,
 ): { point: Point; arrived: boolean } {
-  // A block whose motion brings it into the field (a flyby) is at its place at once.
+  // A block whose motion brings it into the field (a flyby, the lanes) is at its place at once.
   if (ownsEntry(block.motion)) return { point: place, arrived: true };
   const entryTicks = entryTicksOf(block);
   const done = Math.min(member.stateTicks / entryTicks, 1);
@@ -805,7 +829,7 @@ export type BlockStart = {
  * - "fountain": each half of each flight on its own line near the middle of the top edge, the farthest place first.
  * - The ways on which the members fly one after the other on one line ("snake", "loop" and the long ways) keep the
  *   room of the kind between two members (`chainGap()`).
- * - A block whose motion brings it into the field (`ownsEntry()`, the flyby) has no way in: all members start at once
+ * - A block whose motion brings it into the field (`ownsEntry()`, the flyby and the lanes) has no way in: all members start at once
  *   at their places, out of the field.
  */
 export function blockStarts(block: AntGroup, kind: BlockKind): BlockStart[] {
@@ -886,8 +910,8 @@ export function blockStarts(block: AntGroup, kind: BlockKind): BlockStart[] {
           member,
           (other) => other.flight === member.flight && sideOf(other) === side,
           (a, b) =>
-            Math.hypot(b.place.x, b.place.y - FOUNTAIN.split) -
-            Math.hypot(a.place.x, a.place.y - FOUNTAIN.split),
+            Math.hypot(b.place.x - side * FOUNTAIN.apart, b.place.y - FOUNTAIN.split) -
+            Math.hypot(a.place.x - side * FOUNTAIN.apart, a.place.y - FOUNTAIN.split),
         );
       case "sides":
         // Each row at its own height, the inner member first.

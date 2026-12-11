@@ -1,11 +1,14 @@
 import { isOneOf } from "@pocket-apps/core/one-of";
 import {
+  BODY_GAP,
   ENTERING_MOTIONS,
   ROW_FORMATIONS,
   TURNING_FORMATIONS,
   type AntGroup,
+  type BlockKind,
   type BlockMotion,
 } from "../content/enemies.ts";
+import { groupOf } from "../content/waves.ts";
 import { clamp, smooth } from "./curves.ts";
 import type { Point } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
@@ -93,7 +96,7 @@ const RIPPLE = { seconds: 2.4, high: 44, step: 0.6 };
  * and to the right; the rows of the other formations go together. The loop is the width of the field, the width of the
  * block and `pad` at each side: at the start, all members wait out of the field.
  */
-export const LANES = { speed: 210, pad: 60 };
+const LANES = { speed: 210, pad: 60 };
 /**
  * "bounce": the block flies at a slant and bounces back from the side edges, and up and down by `depth`, as a ball in
  * a box. The time of a way down and up is the same for all blocks: the bands of a mixed wave bounce in step.
@@ -126,14 +129,27 @@ export function inView(point: Point): boolean {
 type Member = Point & { state: string };
 
 /**
- * True if a member of a block can start an attack now: the game goes on, and the member is at its place in the field.
- * A block that flies by does not attack out of the field. All kinds of blocks use this check.
+ * A member of the lanes starts an attack only this far inside the side edges. Else it can follow its moving place out
+ * of the field and attack from there: a carpenter ant holds its rage for 0.45 seconds, and the rows of the lanes move
+ * 95 units in that time (the review, 2026-12-11). The flyby keeps its attacks: with the inset, only the members over
+ * Seven attacked, and the bot lost 2 to 6 spots in the flyby of the brood chambers, not 0 to 2.
  */
-export function mayAttack(state: GameState, member: Member): boolean {
-  return state.over === null && member.state === "formation" && inView(member);
+const ATTACK_INSET = 150;
+
+/**
+ * True if a member of a block can start an attack now: the game goes on, and the member is at its place in the field.
+ * A row of the lanes attacks only well inside the field (`ATTACK_INSET`). All kinds of blocks use this check.
+ */
+export function mayAttack(state: GameState, member: Member & { kind: BlockKind }): boolean {
+  if (state.over !== null || member.state !== "formation" || !inView(member)) return false;
+  const block = groupOf(state.wave, member.kind);
+  return block?.motion !== "lanes" || Math.abs(member.x) < FIELD.width / 2 - ATTACK_INSET;
 }
 
-/** True if a member of a block waits at its place out of the field (a block that flies by). The bot ignores it. */
+/**
+ * True if a member of a block waits at its place out of the field (a block that flies by, or a row of the lanes). The
+ * bot ignores it.
+ */
 export function awayInBlock(member: Member): boolean {
   return member.state !== "entering" && !inView(member);
 }
@@ -143,9 +159,18 @@ export function volleyOf(block: AntGroup): number {
   return block.motion === "flyby" ? FLYBY.volley : 1;
 }
 
-/** How far the block can move to each side: each body stays in the field. */
-function sideRoom(extent: Extent): number {
-  return Math.max(FIELD.width / 2 - EDGE - extent.margin - extent.halfWidth, 0);
+/** How far the block can move to each side: each body stays in the field. `halfWidth`: a block that is larger now. */
+function sideRoom(extent: Extent, halfWidth = extent.halfWidth): number {
+  return Math.max(FIELD.width / 2 - EDGE - extent.margin - halfWidth, 0);
+}
+
+/**
+ * How far the block can move down: its lowest body stays over `LOWEST_BODY`. All motions that go down use it: with many
+ * members (the free play with many enemies), a block is lower (the review of 2026-12-11).
+ */
+function downRoom(extent: Extent): number {
+  const radius = extent.margin - BODY_GAP / 2;
+  return Math.max(extent.lowest - radius - LOWEST_BODY, 0);
 }
 
 /** A number from -1 to 1 that goes up and down along straight lines: 1 at 0, -1 at 0.5, 1 again at 1. */
@@ -156,9 +181,9 @@ function zigzag(part: number): number {
 /** The scale of the block in the motion "breathe" at its largest: the lowest row comes at most `deepest` lower. */
 function largestScale(extent: Extent): number {
   const high = extent.highest - extent.lowest;
-  const deepest = clamp(extent.lowest - extent.margin - LOWEST_BODY, 0, BREATHE.deepest);
+  const deepest = Math.min(downRoom(extent), BREATHE.deepest);
   // It also stays in the field at the sides.
-  const widest = (FIELD.width / 2 - EDGE - extent.margin) / Math.max(extent.halfWidth, 1);
+  const widest = sideRoom(extent, 0) / Math.max(extent.halfWidth, 1);
   return clamp(
     Math.min(1 + BREATHE.grow, high > 0 ? 1 + deepest / high : 1 + BREATHE.grow, widest),
     1,
@@ -166,9 +191,10 @@ function largestScale(extent: Extent): number {
   );
 }
 
-/** The offset of the motion "sweep" at a time: from side to side, lower at each turn. */
-function sweepOffset(seconds: number, reach: number): Point {
-  const { crossSeconds, step, steps, stepSeconds } = SWEEP;
+/** The offset of the motion "sweep" at a time: from side to side, lower at each turn, by `step` at most. */
+function sweepOffset(seconds: number, reach: number, most: number): Point {
+  const { crossSeconds, steps, stepSeconds } = SWEEP;
+  const step = Math.min(SWEEP.step, most / steps);
   // It starts in the middle and flies to the right first.
   const at = seconds + crossSeconds / 2;
   const turns = Math.floor(at / crossSeconds);
@@ -186,7 +212,7 @@ function sweepOffset(seconds: number, reach: number): Point {
 }
 
 /** The point, turned around a middle by `angle` (counterclockwise). */
-function turnedPoint(point: Point, middle: Point, angle: number): Point {
+export function turnedPoint(point: Point, middle: Point, angle: number): Point {
   const cos = Math.cos(angle);
   const sin = Math.sin(angle);
   const dx = point.x - middle.x;
@@ -256,18 +282,25 @@ export function placeInMotion(
   const reach = Math.min(block.swayDistance, sideRoom(extent));
   // The angle of a cycle of `period` seconds. Keep this sum: another order of the steps changes the replays a little.
   const cycleAngle = (period: number) => (2 * Math.PI * tick * TICK_SECONDS) / period;
+  const sway = Math.sin(cycleAngle(block.swaySeconds)) * reach;
+  const turning = isOneOf(TURNING_FORMATIONS, block.formation);
   switch (block.motion) {
     case "sway":
-      return { x: shape.x + Math.sin(cycleAngle(block.swaySeconds)) * reach, y: shape.y };
+      return { x: shape.x + sway, y: shape.y };
     case "orbit":
       return {
         x: shape.x + Math.sin(cycleAngle(ORBIT.seconds)) * reach,
-        y: shape.y + (Math.cos(cycleAngle(ORBIT.seconds)) - 1) * ORBIT.high,
+        y:
+          shape.y +
+          (Math.cos(cycleAngle(ORBIT.seconds)) - 1) * Math.min(ORBIT.high, downRoom(extent) / 2),
       };
     case "figure8":
       return {
         x: shape.x + Math.sin(cycleAngle(FIGURE8.seconds)) * reach,
-        y: shape.y + (Math.sin(2 * cycleAngle(FIGURE8.seconds)) - 1) * FIGURE8.high,
+        y:
+          shape.y +
+          (Math.sin(2 * cycleAngle(FIGURE8.seconds)) - 1) *
+            Math.min(FIGURE8.high, downRoom(extent) / 2),
       };
     case "pendulum": {
       const swing = Math.min(PENDULUM.mostSwing, sideRoom(extent));
@@ -285,14 +318,14 @@ export function placeInMotion(
     }
     case "dive": {
       const into = (seconds % DIVE.everySeconds) - (DIVE.everySeconds - DIVE.seconds);
-      const dip = into > 0 ? Math.sin((Math.PI * into) / DIVE.seconds) ** 2 * DIVE.depth : 0;
-      return { x: shape.x + Math.sin(cycleAngle(block.swaySeconds)) * reach, y: shape.y - dip };
+      const depth = Math.min(DIVE.depth, downRoom(extent));
+      const dip = into > 0 ? Math.sin((Math.PI * into) / DIVE.seconds) ** 2 * depth : 0;
+      return { x: shape.x + sway, y: shape.y - dip };
     }
     case "split": {
       const open = splitOpen(seconds);
       const apart = Math.min(SPLIT.apart, sideRoom(extent)) * open;
-      const turns = isOneOf(TURNING_FORMATIONS, block.formation);
-      const bob = turns ? 0 : SPLIT.bob * open * Math.sin(cycleAngle(SPLIT.bobSeconds));
+      const bob = turning ? 0 : SPLIT.bob * open * Math.sin(cycleAngle(SPLIT.bobSeconds));
       const fromMiddle = shape.x - extent.middle.x;
       const half = clamp(fromMiddle / SPLIT.soft, -1, 1);
       // A member of a formation that does not turn keeps its side: its whole half bobs by the same height. A member in
@@ -305,10 +338,9 @@ export function placeInMotion(
       return { x: shape.x + offset.x, y: shape.y + offset.y };
     }
     case "ripple": {
-      const turns = isOneOf(TURNING_FORMATIONS, block.formation);
-      const phase = cycleAngle(RIPPLE.seconds) - (turns ? 0 : slot.column * RIPPLE.step);
+      const phase = cycleAngle(RIPPLE.seconds) - (turning ? 0 : slot.column * RIPPLE.step);
       return {
-        x: shape.x + Math.sin(cycleAngle(block.swaySeconds)) * reach,
+        x: shape.x + sway,
         y: shape.y - RIPPLE.high * (0.5 - 0.5 * Math.cos(phase)),
       };
     }
@@ -319,25 +351,25 @@ export function placeInMotion(
       return { x: moved - loop * Math.floor(moved / loop + 0.5), y: shape.y };
     }
     case "bounce": {
-      const room = sideRoom(extent);
-      const across = room > 0 ? zigzag(0.25 + (BOUNCE.speedX * seconds) / (4 * room)) : 0;
+      const free = sideRoom(extent);
+      const across = free > 0 ? zigzag(0.25 + (BOUNCE.speedX * seconds) / (4 * free)) : 0;
       const down = 0.5 - 0.5 * zigzag(seconds / (2 * BOUNCE.downSeconds));
-      return { x: shape.x + room * across, y: shape.y - BOUNCE.depth * down };
+      const depth = Math.min(BOUNCE.depth, downRoom(extent));
+      return { x: shape.x + free * across, y: shape.y - depth * down };
     }
     case "sweep": {
-      const offset = sweepOffset(seconds, sideRoom(extent));
+      const offset = sweepOffset(seconds, sideRoom(extent), downRoom(extent));
       return { x: shape.x + offset.x, y: shape.y + offset.y };
     }
     case "breathe": {
       const largest = largestScale(extent);
       const scale = 1 + (largest - 1) * (0.5 - 0.5 * Math.cos(cycleAngle(BREATHE.seconds)));
-      const wide = extent.halfWidth * largest;
-      const room = Math.max(FIELD.width / 2 - EDGE - extent.margin - wide, 0);
+      const free = sideRoom(extent, extent.halfWidth * largest);
       return {
         x:
           extent.middle.x +
           (shape.x - extent.middle.x) * scale +
-          Math.sin(cycleAngle(block.swaySeconds)) * Math.min(block.swayDistance, room),
+          Math.sin(cycleAngle(block.swaySeconds)) * Math.min(block.swayDistance, free),
         y: extent.highest + (shape.y - extent.highest) * scale,
       };
     }

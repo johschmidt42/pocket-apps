@@ -413,10 +413,10 @@ export const CAMPAIGN: CampaignPart[] = [
           ["carpenters", "woodants"],
           ["armyants", "fireants"],
         ],
-        // The fire ants turn in spirals that get larger and smaller; the rows of the ants and the leafcutter ants slide
+        // The fire ants turn in coils that get larger and smaller; the rows of the ants and the leafcutter ants slide
         // through the field as in lanes. (The lanes with the carpenter ants that dive were too hard for the bot.)
         moves: [
-          { formation: "spiral", entry: "loop", motion: "breathe" },
+          { formation: "coil", entry: "loop", motion: "breathe" },
           { motion: "lanes" },
           { entry: "zigzag", motion: "dive" },
           { entry: "swoop", motion: "sway" },
