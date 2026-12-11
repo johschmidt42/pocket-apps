@@ -2,7 +2,7 @@ import { WOODANT, type AntGroup } from "../content/enemies.ts";
 import { RETRY_SECONDS, setState, ticksOf, type Countdown } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { blockStarts, entryOf, placeOf, waveTick } from "./formations.ts";
-import { inView } from "./motions.ts";
+import { mayAttack } from "./motions.ts";
 import type { Enemy, GameState, WoodAnt } from "./state.ts";
 
 // The wood ant ("Rote Waldameise"): a big ant of the block that does not spit straight down. Its own attack is the fan
@@ -118,8 +118,7 @@ export function startWoodAntAttacks(state: GameState, free: WoodAnt[]): void {
   let nearestSide = Infinity;
   for (const ant of free) {
     const side = Math.abs(ant.x - state.player.x);
-    // Only a member in the field attacks: a block that flies by waits out of the field.
-    if (ant.state === "formation" && inView(ant) && side < nearestSide) {
+    if (mayAttack(state, ant) && side < nearestSide) {
       nearest = ant;
       nearestSide = side;
     }

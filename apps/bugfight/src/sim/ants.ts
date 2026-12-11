@@ -2,7 +2,7 @@ import { ANT, type AntGroup } from "../content/enemies.ts";
 import { setState, ticksOf, type Point } from "./enemy-helpers.ts";
 import { TICK_SECONDS } from "./field.ts";
 import { blockStarts, entryOf, placeOf, waveTick } from "./formations.ts";
-import { inView, volleyOf } from "./motions.ts";
+import { mayAttack, volleyOf } from "./motions.ts";
 import type { SimEvent } from "./events.ts";
 import { random } from "./random.ts";
 import type { Ant, Enemy, FireAnt, GameState, Leafcutter } from "./state.ts";
@@ -65,7 +65,7 @@ export function moveInBlock(
   ant.x = place.x;
   ant.y = place.y;
   if (ant.state === "formation") {
-    if (state.over === null && inView(ant) && random(state) < TICK_SECONDS / every) {
+    if (mayAttack(state, ant) && random(state) < TICK_SECONDS / every) {
       setState(ant, "spitting");
     }
     return;

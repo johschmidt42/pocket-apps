@@ -3,6 +3,7 @@ import { TURNING_FORMATIONS, type AntGroup, type BlockMotion } from "../content/
 import { clamp, smooth } from "./curves.ts";
 import type { Point } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
+import type { GameState } from "./state.ts";
 
 /**
  * The motions of a block at its places (the user's wish, 2026-12-10: the waves moved nearly always in the same way; in
@@ -66,6 +67,22 @@ export function ownsEntry(motion: BlockMotion): boolean {
 /** True if a member is in the field: only a member in the field attacks, and the bot looks only at these. */
 export function inView(point: Point): boolean {
   return Math.abs(point.x) < FIELD.width / 2 - 10 && Math.abs(point.y) < FIELD.height / 2 - 10;
+}
+
+/** A member of a block: its place and its state. */
+type Member = Point & { state: string };
+
+/**
+ * True if a member of a block can start an attack now: the game goes on, and the member is at its place in the field.
+ * A block that flies by does not attack out of the field. All kinds of blocks use this check.
+ */
+export function mayAttack(state: GameState, member: Member): boolean {
+  return state.over === null && member.state === "formation" && inView(member);
+}
+
+/** True if a member of a block waits at its place out of the field: a block that flies by. The bot does not aim at it. */
+export function awayInBlock(member: Member): boolean {
+  return member.state !== "entering" && !inView(member);
 }
 
 /** The members of a block spit this many times as often as usual: a block that flies by spits a short volley. */

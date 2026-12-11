@@ -1,7 +1,7 @@
 import { CARPENTER, type AntGroup } from "../content/enemies.ts";
 import { spitStep } from "./ants.ts";
 import { blockStarts, entryOf, placeOf, waveTick } from "./formations.ts";
-import { inView } from "./motions.ts";
+import { mayAttack } from "./motions.ts";
 import {
   restartOverPlace,
   aimAt,
@@ -90,8 +90,7 @@ export function moveCarpenter(
     case "formation":
       carpenter.x = place.x;
       carpenter.y = place.y;
-      // Out of the field (a block that flies by), it does not attack.
-      if (state.over !== null || !inView(carpenter)) return;
+      if (!mayAttack(state, carpenter)) return;
       if (random(state) < TICK_SECONDS / CARPENTER.diveEverySeconds && mayDive(state)) {
         rage(state, carpenter);
       } else if (random(state) < TICK_SECONDS / CARPENTER.spitEverySeconds) {
