@@ -27,25 +27,21 @@ import { Textarea } from "@pocket-apps/ui/components/textarea";
 import {
   ArrowLeft,
   Camera,
+  CircleCheck,
   FileText,
   LoaderCircle,
   Paperclip,
   Plus,
+  RotateCcw,
   Sparkles,
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import {
-  checkDraft,
-  checkedSum,
-  moveDraft,
-  receiptFile,
-  type Draft,
-  type DraftLine,
-} from "./draft.ts";
+import { checkDraft, checkedSum, moveDraft, type Draft, type DraftLine } from "./draft.ts";
 import { LineRow } from "./line-row.tsx";
 import { formatEuro } from "./money.ts";
 import { EuroInput } from "./euro-input.tsx";
+import { fileNameFor, newReceiptFile, takenNames } from "./file-names.ts";
 import {
   aiAnswerSchema,
   buildInstructions,
@@ -57,7 +53,7 @@ import {
   titleRequest,
 } from "./receipt-ai.ts";
 import { saveReceipt } from "./receipts.ts";
-import { useDataFile, type Receipt } from "./schema.ts";
+import { useDataFile, type Receipt, type ReceiptFile } from "./schema.ts";
 
 export type ReceiptFormPageProps = {
   /** The saved receipt, or `null` for a new one. */
@@ -114,6 +110,8 @@ export function ReceiptFormPage({
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const [error, setError] = useState<string | null>(null);
   const [usage, setUsage] = useState<AiUsage | null>(null);
+  // True after the AI read the picked file. Then a new read is a quiet button with a question.
+  const [readDone, setReadDone] = useState(false);
   const request = useRef<AbortController | null>(null);
   const group = data.groups.find((item) => item.id === draft.groupId) ?? data.groups[0];
 
@@ -137,6 +135,7 @@ export function ReceiptFormPage({
 
   function pickFile(picked: File) {
     setFile(picked);
+    setReadDone(false);
     setError(null);
     const next = { ...draft, fileName: picked.name };
     onDraft(next);
@@ -174,6 +173,7 @@ export function ReceiptFormPage({
       return;
     }
     onDraft(draftFromAnswer(base, result.data, group));
+    setReadDone(true);
   }
 
   /** The AI gives a title for the checked lines. Only their texts and the vendor go to it. */
@@ -200,6 +200,50 @@ export function ReceiptFormPage({
     if (title !== "") onDraft({ ...draft, title });
   }
 
+  /**
+   * Writes the file of the receipt with its name of day, vendor and title: the picked file, or
+   * the saved file under a new name. Gives the file for the data, or `undefined` if the picked
+   * file could not be written (the page then shows the message). A failed rename keeps the old
+   * name: the name is only for the folder.
+   */
+  async function saveFile(
+    id: string,
+    fields: Pick<Receipt, "date" | "vendor" | "title">,
+    oldFile: ReceiptFile | null,
+  ): Promise<ReceiptFile | null | undefined> {
+    if (!files) {
+      if (file) setError("Die App hat keinen Speicherort für die Datei.");
+      return file ? undefined : oldFile;
+    }
+    const taken = takenNames(data.receipts, id);
+    setPhase({ kind: "saving" });
+    try {
+      if (file) {
+        const picked = newReceiptFile(fields, file, taken);
+        try {
+          await files.write(picked.name, file);
+        } catch (writeError) {
+          setError(`Die Datei wurde nicht gespeichert: ${errorText(writeError)}`);
+          return undefined;
+        }
+        return picked;
+      }
+      if (!oldFile) return null;
+      const name = fileNameFor(fields, oldFile, taken);
+      if (name === oldFile.name) return oldFile;
+      try {
+        const blob = await files.read(oldFile.name);
+        if (!blob) return oldFile;
+        await files.write(name, blob);
+        return { ...oldFile, name };
+      } catch {
+        return oldFile;
+      }
+    } finally {
+      setPhase({ kind: "idle" });
+    }
+  }
+
   async function save() {
     if (lostFile) {
       setError("Die Datei fehlt. Wähle sie noch einmal, oder speichere ohne Datei.");
@@ -213,28 +257,12 @@ export function ReceiptFormPage({
     setError(null);
     const id = receipt?.id ?? newId();
     const oldFile = receipt?.file ?? null;
-    let savedFile = oldFile;
-    if (file) {
-      if (!files) {
-        setError("Die App hat keinen Speicherort für die Datei.");
-        return;
-      }
-      savedFile = receiptFile(id, file);
-      setPhase({ kind: "saving" });
-      try {
-        await files.write(savedFile.name, file);
-      } catch (writeError) {
-        setPhase({ kind: "idle" });
-        setError(`Die Datei wurde nicht gespeichert: ${errorText(writeError)}`);
-        return;
-      }
-      setPhase({ kind: "idle" });
-    }
+    const savedFile = await saveFile(id, check.fields, oldFile);
+    if (savedFile === undefined) return;
     const saved: Receipt = { id, file: savedFile, ...check.fields };
     update((current) => saveReceipt(current, saved));
-    // A new file with another extension replaces the old file.
+    // The old file goes after a new file or a new name. A failed remove only leaves a file behind.
     if (files && oldFile && savedFile && oldFile.name !== savedFile.name) {
-      // A failed remove only leaves a file behind.
       files.remove(oldFile.name).catch(() => undefined);
     }
     onSaved(saved);
@@ -280,6 +308,7 @@ export function ReceiptFormPage({
                   disabled={busy}
                   onClick={() => {
                     setFile(null);
+                    setReadDone(false);
                     onDraft({ ...draft, fileName: receipt?.file?.originalName ?? null });
                   }}
                 >
@@ -582,6 +611,27 @@ export function ReceiptFormPage({
                   }}
                 >
                   Abbrechen
+                </Button>
+              </div>
+            ) : readDone ? (
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <CircleCheck aria-hidden="true" className="size-4 text-chart-3" />
+                  Die KI hat den Beleg gelesen.
+                </p>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={busy}
+                  onClick={() => {
+                    const question =
+                      "Die KI liest den Beleg noch einmal. Deine Änderungen an den Positionen gehen verloren.";
+                    if (window.confirm(question)) void read(askAi, picked, draft);
+                  }}
+                >
+                  <RotateCcw data-icon="inline-start" />
+                  Noch einmal lesen
                 </Button>
               </div>
             ) : (

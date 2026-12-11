@@ -2,9 +2,8 @@
 // lines. The sub-page keeps it in the browser history, so it stays over a reload.
 
 import { z } from "zod";
-import { fileExtension } from "./file-types.ts";
 import { centsToInput, parseEuro } from "./money.ts";
-import type { Group, Item, Receipt, ReceiptFile } from "./schema.ts";
+import type { Group, Item, Receipt } from "./schema.ts";
 
 const draftLineSchema = z.object({
   id: z.string().min(1),
@@ -141,14 +140,5 @@ export function checkDraft(draft: Draft, groups: readonly Group[]): DraftCheck {
       items,
       note: draft.note.trim(),
     },
-  };
-}
-
-/** The extra file of a receipt: `beleg-<id>.<extension>`. */
-export function receiptFile(receiptId: string, file: { name: string; type: string }): ReceiptFile {
-  return {
-    name: `beleg-${receiptId}.${fileExtension(file)}`,
-    originalName: file.name,
-    type: file.type,
   };
 }

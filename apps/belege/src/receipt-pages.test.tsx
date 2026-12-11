@@ -123,7 +123,7 @@ describe("a new receipt", () => {
       const saved = data.receipts[3];
       expect(saved?.items.map((item) => item.text)).toEqual(["Fachbuch Go"]);
       expect(saved?.file).toEqual({
-        name: `beleg-${saved?.id ?? ""}.pdf`,
+        name: `${String(THIS_YEAR)}-03-15-thalia-fachbuch-go.pdf`,
         originalName: "Rechnung.pdf",
         type: "application/pdf",
       });
@@ -180,6 +180,25 @@ describe("a new receipt", () => {
     await user.click(screen.getAllByRole("button", { name: "Abbrechen" })[0]!);
     expect(await screen.findByRole("button", { name: "Titel mit KI vorschlagen" })).toBeEnabled();
     expect(screen.getByLabelText("Titel")).toHaveValue("Kabel");
+  });
+
+  it("reads the file again only after a question", async () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValue(true);
+    const ask = fakeAi(ok(ANSWER), ok({ ...ANSWER, title: "Neu gelesen" }));
+    const { user } = await openApp({ ask: ask as unknown as AskAi });
+    await user.click(screen.getByRole("button", { name: "Beleg hinzufügen" }));
+    await user.upload(screen.getByLabelText("Beleg-Datei"), pdf());
+    expect(await screen.findByText("Die KI hat den Beleg gelesen.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Mit KI lesen" })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Noch einmal lesen" }));
+    expect(confirm).toHaveBeenCalledWith(
+      "Die KI liest den Beleg noch einmal. Deine Änderungen an den Positionen gehen verloren.",
+    );
+    expect(ask).toHaveBeenCalledTimes(1);
+    await user.click(screen.getByRole("button", { name: "Noch einmal lesen" }));
+    expect(await screen.findByDisplayValue("Neu gelesen")).toBeInTheDocument();
+    expect(ask).toHaveBeenCalledTimes(2);
   });
 
   it("moves the lines to another group, and can drop the picked file", async () => {
@@ -381,11 +400,68 @@ describe("a saved receipt", () => {
       expect(data.receipts[0]).toMatchObject({
         id: "r1",
         title: "Fachbuch TS",
-        file: { name: "beleg-r1.png", originalName: "scan.png" },
+        file: {
+          name: `${String(THIS_YEAR)}-03-15-thalia-fachbuch-ts.png`,
+          originalName: "scan.png",
+        },
       });
     });
-    expect(folder.blobs.has("belege/beleg-r1.png")).toBe(true);
+    expect(folder.blobs.has(`belege/${String(THIS_YEAR)}-03-15-thalia-fachbuch-ts.png`)).toBe(true);
     expect(folder.blobs.has("belege/beleg-r1.pdf")).toBe(false);
+  });
+
+  it("renames its file after a change of the title, and keeps the name when that fails", async () => {
+    const { user, folder } = await openApp({
+      files: { "beleg-r1.pdf": new Blob(["%PDF"]) },
+    });
+    const renamed = `${String(THIS_YEAR)}-03-15-thalia-typescript-buch.pdf`;
+    await user.click(screen.getByRole("button", { name: /Fachbuch TypeScript/ }));
+    await user.click(screen.getByRole("button", { name: "Bearbeiten" }));
+    const title = screen.getByRole("textbox", { name: "Titel" });
+    await user.clear(title);
+    await user.type(title, "TypeScript-Buch");
+    await user.click(screen.getByRole("button", { name: "Speichern" }));
+    await waitForSaved(folder, (data) => {
+      expect(data.receipts[0]?.file?.name).toBe(renamed);
+    });
+    expect(folder.blobs.has(`belege/${renamed}`)).toBe(true);
+    expect(folder.blobs.has("belege/beleg-r1.pdf")).toBe(false);
+
+    // A note only: the name stays. Then a new title, but the folder refuses the write.
+    await user.click(screen.getByRole("button", { name: "Bearbeiten" }));
+    await user.type(screen.getByLabelText("Notiz"), "Notiz");
+    await user.click(screen.getByRole("button", { name: "Speichern" }));
+    await waitForSaved(folder, (data) => {
+      expect(data.receipts[0]).toMatchObject({ note: "Notiz", file: { name: renamed } });
+    });
+    await user.click(screen.getByRole("button", { name: "Bearbeiten" }));
+    await user.type(screen.getByRole("textbox", { name: "Titel" }), " 2");
+    folder.writeError = new Error("Kein Zugriff");
+    await user.click(screen.getByRole("button", { name: "Speichern" }));
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "TypeScript-Buch 2" }),
+    ).toBeInTheDocument();
+    folder.writeError = null;
+    await waitForSaved(folder, (data) => {
+      expect(data.receipts[0]).toMatchObject({
+        title: "TypeScript-Buch 2",
+        file: { name: renamed },
+      });
+    });
+  });
+
+  it("keeps the name of a file that is gone", async () => {
+    const { user, folder } = await openApp();
+    await user.click(screen.getByRole("button", { name: /Fachbuch TypeScript/ }));
+    await user.click(screen.getByRole("button", { name: "Bearbeiten" }));
+    await user.type(screen.getByRole("textbox", { name: "Titel" }), " 2");
+    await user.click(screen.getByRole("button", { name: "Speichern" }));
+    await waitForSaved(folder, (data) => {
+      expect(data.receipts[0]).toMatchObject({
+        title: "Fachbuch TypeScript 2",
+        file: { name: "beleg-r1.pdf" },
+      });
+    });
   });
 
   it("is deleted with its file after a question", async () => {
