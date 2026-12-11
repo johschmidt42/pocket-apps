@@ -59,13 +59,13 @@ describe("the patterns of a block", () => {
       flights: 1,
       motion: "sway",
     });
-    const count = (key: "formation" | "entry" | "motion", value: string) =>
+    const count = (key: "formation" | "motion", value: string) =>
       BLOCK_PATTERNS.filter((pattern) => pattern[key] === value).length;
     for (const formation of BLOCK_FORMATIONS)
       expect(count("formation", formation)).toBeGreaterThanOrEqual(2);
     // A flyby has no way in: its entry does not count.
     for (const entry of BLOCK_ENTRIES) {
-      const real = BLOCK_PATTERNS.filter((one) => one.entry === entry && one.motion !== "flyby");
+      const real = BLOCK_PATTERNS.filter((one) => "entry" in one && one.entry === entry);
       expect(real.length).toBeGreaterThanOrEqual(2);
     }
     for (const motion of BLOCK_MOTIONS) expect(count("motion", motion)).toBeGreaterThanOrEqual(2);

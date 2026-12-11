@@ -41,7 +41,7 @@ import {
   ENEMY_CHOICES,
   KINDS_OF,
   withPattern,
-  type BlockPattern,
+  type PatternParts,
   type Wave,
 } from "../content/waves.ts";
 import {
@@ -385,7 +385,7 @@ export type GameOptions = {
   /** The drum of the "Kernspucker" (a prototype of the upgrades): plain, big or fast. */
   drum?: SeedDrum;
   /** The pattern of the block in each game, in place of the pattern of the order (`BLOCK_PATTERNS`). */
-  pattern?: Partial<BlockPattern>;
+  pattern?: PatternParts;
   /**
    * Show only the location (`?hide_ui=true`): no screens, menus and cockpit on top, and no figures, shots or effects in
    * the picture. For screenshots of a location.
@@ -478,7 +478,7 @@ export function readOptions(search: string): GameOptions {
   if (barrel !== null && isOneOf(SEED_BARRELS, barrel)) options.barrel = barrel;
   const drum = query.get("drum");
   if (drum !== null && isOneOf(SEED_DRUMS, drum)) options.drum = drum;
-  const pattern: Partial<BlockPattern> = {};
+  const pattern: PatternParts = {};
   const formation = query.get("formation");
   if (formation !== null && isOneOf(BLOCK_FORMATIONS, formation)) pattern.formation = formation;
   const entry = query.get("entry");

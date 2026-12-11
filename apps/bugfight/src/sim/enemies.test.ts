@@ -138,10 +138,7 @@ test("the blocks of a mixed wave come one after the other: the first fire ant st
       .map((enemy) => ("delayTicks" in enemy ? enemy.delayTicks : 0));
   expect(Math.min(...delays("fireant"))).toBeGreaterThan(Math.max(...delays("ant")));
   // A block that flies by comes at once with its motion.
-  const flyby = withMoves(waveOfChoices(["ants", "fireants"], 1), {
-    entry: "swoop",
-    motion: "flyby",
-  });
+  const flyby = withMoves(waveOfChoices(["ants", "fireants"], 1), { motion: "flyby" });
   const all = createState(1, flyby).enemies;
   expect(all.every((enemy) => "delayTicks" in enemy && enemy.delayTicks === 0)).toBe(true);
 });

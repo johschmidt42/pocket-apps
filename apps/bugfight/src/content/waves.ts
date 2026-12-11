@@ -1,3 +1,4 @@
+import { isOneOf } from "@pocket-apps/core/one-of";
 import {
   ANT_QUEEN,
   BAND_MOTIONS,
@@ -198,21 +199,30 @@ export const FIRST_ANTS: AntGroup = {
 /** The wave of the prototype: only the block of ants. */
 export const FIRST_WAVE: Wave = { ants: FIRST_ANTS };
 
-/** The shape, the way in, the flights and the motion of a block. */
-export type BlockPattern = Pick<AntGroup, "formation" | "entry" | "flights" | "motion">;
+/**
+ * The way in and the motion of a block. A flyby has no way in: its motion brings the block into the field
+ * (`ownsEntry()` in `sim/motions.ts`).
+ */
+export type BlockMoves =
+  { entry: BlockEntry; motion: Exclude<BlockMotion, "flyby"> } | { motion: "flyby" };
+
+/** The shape, the flights, the way in and the motion of a block. */
+export type BlockPattern = Pick<AntGroup, "formation" | "flights"> & BlockMoves;
+
+/** Some parts of a pattern, for example from the address options. A flyby ignores a way in. */
+export type PatternParts = Partial<Pick<AntGroup, "formation" | "entry" | "flights" | "motion">>;
 
 /**
- * The patterns of a wave of one block, in the order of the games: each new game takes the next one, and each wave of a
- * round the next one after it. The first one is the classic block from the corners. Each formation, each way in and
- * each motion comes at least two times, each time with another partner (the user's wish, 2026-12-10: much more
- * variety, as in Chicken Invaders). A flyby has no way in: its block comes in by its motion. Two patterns in a row
- * have other motions.
+ * The patterns of the blocks, in the order of the games. Each new game takes the next one, and each wave of a round
+ * the next one after it. The first one is the classic block from the corners. Each formation, each way in and each
+ * motion comes at least two times, each time with another partner. Two patterns in a row have other motions. (The
+ * user's wish, 2026-12-10: much more variety, as in Chicken Invaders.)
  */
 export const BLOCK_PATTERNS: readonly BlockPattern[] = [
   { formation: "block", entry: "corners", flights: 1, motion: "sway" },
   { formation: "wedge", entry: "rise", flights: 1, motion: "dive" },
   { formation: "wheels", entry: "sides", flights: 1, motion: "sway" },
-  { formation: "wings", entry: "sides", flights: 1, motion: "flyby" },
+  { formation: "wings", flights: 1, motion: "flyby" },
   { formation: "ring", entry: "loop", flights: 1, motion: "orbit" },
   { formation: "squads", entry: "snake", flights: 2, motion: "figure8" },
   { formation: "wings", entry: "zigzag", flights: 2, motion: "split" },
@@ -224,7 +234,7 @@ export const BLOCK_PATTERNS: readonly BlockPattern[] = [
   { formation: "wheels", entry: "spiral", flights: 1, motion: "pendulum" },
   { formation: "block", entry: "loop", flights: 2, motion: "split" },
   { formation: "wedge", entry: "snake", flights: 2, motion: "sway" },
-  { formation: "block", entry: "rain", flights: 2, motion: "flyby" },
+  { formation: "block", flights: 2, motion: "flyby" },
   { formation: "ring", entry: "swoop", flights: 1, motion: "dive" },
   { formation: "squads", entry: "zigzag", flights: 1, motion: "orbit" },
   { formation: "wheels", entry: "sides", flights: 1, motion: "figure8" },
@@ -263,7 +273,7 @@ function blockMixOf(wave: Wave): BlockMix {
  * - A wave with other enemies stays: the other enemies have their places next to the blocks. For example, the webs of
  *   the weavers are in front of their small block.
  */
-export function withPattern(wave: Wave, pattern: Partial<BlockPattern>): Wave {
+export function withPattern(wave: Wave, pattern: PatternParts): Wave {
   switch (blockMixOf(wave)) {
     case "alone": {
       const patterned: Wave = { ...wave };
@@ -285,19 +295,19 @@ export function withPattern(wave: Wave, pattern: Partial<BlockPattern>): Wave {
  * only a block alone got the variety. The blocks keep their formations. Only a motion that moves the bands in step
  * (`BAND_MOTIONS`) applies.
  */
-function withBandMoves(wave: Wave, pattern: Partial<BlockPattern>): Wave {
+function withBandMoves(wave: Wave, pattern: PatternParts): Wave {
   const { entry, motion } = pattern;
-  const inStep = BAND_MOTIONS.some((candidate) => candidate === motion);
-  if (entry === undefined || motion === undefined || !inStep) return wave;
-  return withMoves(wave, { entry, motion });
+  if (motion === undefined || !isOneOf(BAND_MOTIONS, motion)) return wave;
+  if (motion === "flyby") return withMoves(wave, { motion });
+  return entry === undefined ? wave : withMoves(wave, { entry, motion });
 }
 
 /**
  * The moves of the blocks of a wave in the campaign: the way in and the motion of each block, and the formation of a
- * block alone. A mixed wave keeps its formations (each block in its band, `content/rounds.ts`), and its motion is one
- * of `BAND_MOTIONS`: the bands move in step.
+ * block alone. A mixed wave has no formation: each block keeps its band (`content/rounds.ts`). Its motion is one of
+ * `BAND_MOTIONS`: the bands move in step. A test checks these two rules for each level.
  */
-export type WaveMoves = { entry: BlockEntry; motion: BlockMotion; formation?: BlockFormation };
+export type WaveMoves = BlockMoves & { formation?: BlockFormation };
 
 /**
  * The wave with its moves for each of its blocks: a block alone also gets the formation. The way in and the motion do

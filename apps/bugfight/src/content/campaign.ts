@@ -317,7 +317,7 @@ export const CAMPAIGN: CampaignPart[] = [
         moves: [
           { formation: "wedge", entry: "rise", motion: "pendulum" },
           { entry: "swoop", motion: "split" },
-          { entry: "sides", motion: "flyby" },
+          { motion: "flyby" },
           { entry: "zigzag", motion: "orbit" },
         ],
         amount: 0.85,
@@ -380,7 +380,7 @@ export const CAMPAIGN: CampaignPart[] = [
           { formation: "squads", entry: "sides", motion: "orbit" },
           { entry: "spiral", motion: "split" },
           null,
-          { entry: "swoop", motion: "flyby" },
+          { motion: "flyby" },
         ],
         amount: 1,
         onlyPrimary: false,
@@ -434,7 +434,7 @@ export const CAMPAIGN: CampaignPart[] = [
         ],
         moves: [
           { entry: "spiral", motion: "figure8" },
-          { entry: "sides", motion: "flyby" },
+          { motion: "flyby" },
           { entry: "rain", motion: "orbit" },
           { entry: "rise", motion: "split" },
           { entry: "sides", motion: "sway" },
