@@ -563,6 +563,14 @@ function blast(state: GameState, queen: AntQueen): void {
   queen.sprayed = 1;
 }
 
+/** The angle between two jets of her whirl (radians). */
+const JET_STEP = (2 * Math.PI) / QUEEN.whirlJets;
+
+/** The directions of the jets of her whirl (radians), from the direction of the first jet. */
+function jetAngles(first: number): number[] {
+  return Array.from({ length: QUEEN.whirlJets }, (_, jet) => first + jet * JET_STEP);
+}
+
 /** Her jets turn to the left (1) in her first whirl, to the right (-1) in her next one, and so on. */
 function whirlSide(queen: AntQueen): 1 | -1 {
   return queen.whirls % 2 === 1 ? 1 : -1;
@@ -574,10 +582,9 @@ function whirlSide(queen: AntQueen): 1 | -1 {
  */
 export function whirlWarning(queen: AntQueen): (Point & { angles: number[]; part: number }) | null {
   if (queen.state !== "winding") return null;
-  const step = (2 * Math.PI) / QUEEN.whirlJets;
   return {
     ...ringOrigin(queen),
-    angles: Array.from({ length: QUEEN.whirlJets }, (_, jet) => queen.sprayAngle + jet * step),
+    angles: jetAngles(queen.sprayAngle),
     part: Math.min(queen.stateTicks / ticksOf(QUEEN.windSeconds), 1),
   };
 }
@@ -587,12 +594,11 @@ function whirl(state: GameState, queen: AntQueen): void {
   const every = ticksOf(QUEEN.whirlEverySeconds);
   const due = Math.floor(queen.stateTicks / every) + 1;
   const at = ringOrigin(queen);
-  const step = (2 * Math.PI) / QUEEN.whirlJets;
   const turn = whirlSide(queen) * phaseOf(queen).whirlTurn;
   for (; queen.sprayed < due; queen.sprayed++) {
     const turned = turn * queen.sprayed * every * TICK_SECONDS;
-    for (let jet = 0; jet < QUEEN.whirlJets; jet++) {
-      addDrop(state, at, queen.sprayAngle + turned + jet * step, QUEEN.whirlSpeed);
+    for (const angle of jetAngles(queen.sprayAngle + turned)) {
+      addDrop(state, at, angle, QUEEN.whirlSpeed);
     }
   }
 }
@@ -654,7 +660,7 @@ function attack(state: GameState, queen: AntQueen, events: SimEvent[]): void {
       return;
     case "whirl":
       // Seven is in the middle of the gap between two jets: he has time to see them.
-      queen.sprayAngle = angleToSeven(state, ringOrigin(queen)) + Math.PI / QUEEN.whirlJets;
+      queen.sprayAngle = angleToSeven(state, ringOrigin(queen)) + JET_STEP / 2;
       // Each whirl counts at its start: also a whirl that a cry of rage cuts short changes the side of the next one.
       queen.whirls += 1;
       setState(queen, "winding");

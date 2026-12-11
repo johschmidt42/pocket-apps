@@ -91,6 +91,9 @@ export function roomOf(kind: BlockKind): number {
 export const BLOCK_FORMATIONS = ["block", "wedge", "ring", "wings", "wheels", "squads"] as const;
 export type BlockFormation = (typeof BLOCK_FORMATIONS)[number];
 
+/** The formations that turn: the places of their members go round. */
+export const TURNING_FORMATIONS = ["ring", "wheels", "squads"] as const satisfies BlockFormation[];
+
 /** The ways in of a block: see `sim/formations.ts`. */
 export const BLOCK_ENTRIES = [
   "corners",

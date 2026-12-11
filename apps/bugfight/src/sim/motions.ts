@@ -1,4 +1,5 @@
-import type { AntGroup, BlockFormation, BlockMotion } from "../content/enemies.ts";
+import { isOneOf } from "@pocket-apps/core/one-of";
+import { TURNING_FORMATIONS, type AntGroup, type BlockMotion } from "../content/enemies.ts";
 import { clamp, smooth } from "./curves.ts";
 import type { Point } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
@@ -38,8 +39,6 @@ const DIVE = { everySeconds: 7, seconds: 2.6, depth: 150 };
  * that turns through the middle would come too close to its neighbors.
  */
 const SPLIT = { seconds: 9, apart: 230, bob: 70, bobSeconds: 3, soft: 60 };
-/** The formations that turn: the places of their members go round. */
-const TURNING: readonly BlockFormation[] = ["ring", "wheels", "squads"];
 
 /**
  * "flyby": the block comes in from a side edge in `inSeconds`, holds over the field and drifts on for `holdSeconds`,
@@ -79,8 +78,8 @@ function sideRoom(extent: Extent): number {
   return Math.max(FIELD.width / 2 - EDGE - extent.margin - extent.halfWidth, 0);
 }
 
-/** A turn of a point around a middle by `angle` (counterclockwise). */
-function turned(point: Point, middle: Point, angle: number): Point {
+/** The point, turned around a middle by `angle` (counterclockwise). */
+function turnedPoint(point: Point, middle: Point, angle: number): Point {
   const cos = Math.cos(angle);
   const sin = Math.sin(angle);
   const dx = point.x - middle.x;
@@ -134,32 +133,32 @@ function flybyOffset(seconds: number): Point {
  *   (`FLYBY`).
  * No motion moves a block higher than its shape: the top row stays under the top edge.
  */
-export function moved(block: AntGroup, extent: Extent, shape: Point, tick: number): Point {
+export function placeInMotion(block: AntGroup, extent: Extent, shape: Point, tick: number): Point {
   const seconds = tick * TICK_SECONDS;
   const reach = Math.min(block.swayDistance, sideRoom(extent));
-  // The same sum as the sway of the blocks before the motions: the games of the tests stay as they were.
-  const wave = (period: number) => (2 * Math.PI * tick * TICK_SECONDS) / period;
+  // The angle of a cycle of `period` seconds. Keep this sum: another order of the steps changes the replays a little.
+  const cycleAngle = (period: number) => (2 * Math.PI * tick * TICK_SECONDS) / period;
   switch (block.motion) {
     case "sway":
-      return { x: shape.x + Math.sin(wave(block.swaySeconds)) * reach, y: shape.y };
+      return { x: shape.x + Math.sin(cycleAngle(block.swaySeconds)) * reach, y: shape.y };
     case "orbit":
       return {
-        x: shape.x + Math.sin(wave(ORBIT.seconds)) * reach,
-        y: shape.y + (Math.cos(wave(ORBIT.seconds)) - 1) * ORBIT.high,
+        x: shape.x + Math.sin(cycleAngle(ORBIT.seconds)) * reach,
+        y: shape.y + (Math.cos(cycleAngle(ORBIT.seconds)) - 1) * ORBIT.high,
       };
     case "figure8":
       return {
-        x: shape.x + Math.sin(wave(FIGURE8.seconds)) * reach,
-        y: shape.y + (Math.sin(2 * wave(FIGURE8.seconds)) - 1) * FIGURE8.high,
+        x: shape.x + Math.sin(cycleAngle(FIGURE8.seconds)) * reach,
+        y: shape.y + (Math.sin(2 * cycleAngle(FIGURE8.seconds)) - 1) * FIGURE8.high,
       };
     case "pendulum": {
       const swing = Math.min(PENDULUM.mostSwing, sideRoom(extent));
       const most = Math.asin(swing / PENDULUM.length);
-      const angle = most * Math.sin(wave(PENDULUM.seconds));
+      const angle = most * Math.sin(cycleAngle(PENDULUM.seconds));
       // The tilt lifts one end of the block: that end stays under the top edge.
       const topRoom = Math.max(FIELD.height / 2 - EDGE - extent.margin - extent.highest, 0);
       const mostTilt = Math.min(most * PENDULUM.tilt, topRoom / Math.max(extent.halfWidth, 1));
-      const tilted = turned(shape, extent.middle, most > 0 ? (angle / most) * mostTilt : 0);
+      const tilted = turnedPoint(shape, extent.middle, most > 0 ? (angle / most) * mostTilt : 0);
       // Lowest in the middle of the swing, at the height of its shape at the ends.
       return {
         x: tilted.x + PENDULUM.length * Math.sin(angle),
@@ -169,13 +168,13 @@ export function moved(block: AntGroup, extent: Extent, shape: Point, tick: numbe
     case "dive": {
       const into = (seconds % DIVE.everySeconds) - (DIVE.everySeconds - DIVE.seconds);
       const dip = into > 0 ? Math.sin((Math.PI * into) / DIVE.seconds) ** 2 * DIVE.depth : 0;
-      return { x: shape.x + Math.sin(wave(block.swaySeconds)) * reach, y: shape.y - dip };
+      return { x: shape.x + Math.sin(cycleAngle(block.swaySeconds)) * reach, y: shape.y - dip };
     }
     case "split": {
       const open = splitOpen(seconds);
       const apart = Math.min(SPLIT.apart, sideRoom(extent)) * open;
-      const turns = TURNING.includes(block.formation);
-      const bob = turns ? 0 : SPLIT.bob * open * Math.sin(wave(SPLIT.bobSeconds));
+      const turns = isOneOf(TURNING_FORMATIONS, block.formation);
+      const bob = turns ? 0 : SPLIT.bob * open * Math.sin(cycleAngle(SPLIT.bobSeconds));
       const fromMiddle = shape.x - extent.middle.x;
       const half = clamp(fromMiddle / SPLIT.soft, -1, 1);
       // A member of a formation that does not turn keeps its side: its whole half bobs by the same height. A member in
