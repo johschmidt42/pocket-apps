@@ -119,6 +119,10 @@ export function YearView({ year, group, onYear, onGroup, onAdd, onOpen, onGroups
           Beleg hinzufügen
         </Button>
       </div>
+      {/* Only with a mouse: a phone has no drag and drop of files. */}
+      <p className="hidden text-xs text-muted-foreground pointer-fine:block">
+        Tipp: Zieh ein Foto oder PDF auf die Seite, oder füge es mit Strg+V ein (Mac: ⌘V).
+      </p>
       {count === 0 ? (
         <p className="text-sm text-muted-foreground">
           Noch keine Belege in {group.name} {year}.

@@ -110,4 +110,78 @@ test.describe("belege in Chrome and Edge", () => {
     await expect(sums).toContainText("49,99 €");
     expect(pageErrors).toEqual([]);
   });
+
+  test("opens a dropped PDF file in a new receipt, and takes a pasted screenshot in the form", async ({
+    page,
+    pageErrors,
+  }) => {
+    const requests = await fakeClaude(page, ANSWER);
+    await withDataFolder(page);
+    await page.goto(releaseUrl("belege.html"));
+    await page.getByRole("button", { name: "Ordner wählen …" }).click();
+    await page.getByRole("button", { name: "Beleg hinzufügen" }).click();
+    await page.getByLabel("Beleg-Datei").setInputFiles({
+      name: "leer.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("%PDF-1.4"),
+    });
+    await setUpAi(page);
+    await page.getByRole("button", { name: "Zurück" }).click();
+
+    // Drag a PDF file from the computer onto the main page.
+    const pdf = await page.evaluateHandle(() => {
+      const transfer = new DataTransfer();
+      transfer.items.add(new File(["%PDF-1.4"], "Rechnung 4712.pdf", { type: "application/pdf" }));
+      return transfer;
+    });
+    await page.dispatchEvent("main", "dragenter", { dataTransfer: pdf });
+    await expect(page.getByText("Foto oder PDF hier ablegen")).toBeVisible();
+    await page.dispatchEvent("main", "drop", { dataTransfer: pdf });
+    await expect(page.getByText("Foto oder PDF hier ablegen")).toBeHidden();
+
+    await expect(page.getByRole("heading", { level: 2, name: "Neuer Beleg" })).toBeVisible();
+    await expect(page.getByText("Rechnung 4712.pdf")).toBeVisible();
+    await expect(page.getByText("Die KI hat den Beleg gelesen.")).toBeVisible();
+    expect(requests).toHaveLength(1);
+
+    // Paste a screenshot: it replaces the file, and the AI reads it.
+    await page.evaluate(() => {
+      const transfer = new DataTransfer();
+      transfer.items.add(new File(["png"], "image.png", { type: "image/png" }));
+      window.dispatchEvent(new ClipboardEvent("paste", { clipboardData: transfer }));
+    });
+    await expect(page.getByText("image.png")).toBeVisible();
+    await expect.poll(() => requests.length).toBe(2);
+    expect(requests[1]).toContain('"type":"image"');
+
+    // A paste of a text with an image (for example from Word) stays a text in the title.
+    const title = page.getByRole("textbox", { name: "Titel" });
+    await title.fill("");
+    await title.focus();
+    await page.evaluate(() => {
+      const transfer = new DataTransfer();
+      transfer.setData("text/plain", "Kopierter Text");
+      transfer.items.add(new File(["png"], "bild.png", { type: "image/png" }));
+      document.activeElement?.dispatchEvent(
+        new ClipboardEvent("paste", { clipboardData: transfer, bubbles: true }),
+      );
+    });
+    await expect(page.getByText("bild.png")).toHaveCount(0);
+
+    // Back and forward: the dropped file is not read a second time.
+    await page.goBack();
+    await page.goForward();
+    await expect(page.getByRole("heading", { level: 2, name: "Neuer Beleg" })).toBeVisible();
+    await expect(page.getByText(/nach dem Neuladen weg/)).toBeVisible();
+    expect(requests).toHaveLength(2);
+
+    // A drop on the page of the groups opens a new receipt, and the app stays.
+    await page.getByRole("button", { name: "Zurück" }).click();
+    await page.getByRole("button", { name: "Gruppen" }).click();
+    await page.dispatchEvent("main", "dragenter", { dataTransfer: pdf });
+    await page.dispatchEvent("main", "drop", { dataTransfer: pdf });
+    await expect(page.getByRole("heading", { level: 2, name: "Neuer Beleg" })).toBeVisible();
+    await expect.poll(() => requests.length).toBe(3);
+    expect(pageErrors).toEqual([]);
+  });
 });
