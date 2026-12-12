@@ -40,6 +40,9 @@ export type StagPhase = {
   walkSeconds: number;
   /** After the rings and the sap, his next attack comes after this time: the two attacks run together. */
   comboSeconds: number;
+  /** His snap: he opens his antlers for this time, and for this time before the next lunge in a row. */
+  openSeconds: number;
+  nextOpenSeconds: number;
   /** His snap: this many lunges in a row. Only the last one can stick in the wood. */
   snaps: number;
   /** His toss: this many pieces of bark, one after the other. */
@@ -50,12 +53,14 @@ export type StagPhase = {
   drops: number;
   /** His flight: this many lanes. */
   lanes: number;
+  /** On each lane, this many drops of the sap on his antlers fall behind him. */
+  trail: number;
 };
 
 export const STAG_BEETLE = {
   /** The circle covers his head shield and the front of his wing covers. With the antlers he is about 370 units long. */
   radius: 78,
-  hitPoints: 2900,
+  hitPoints: 6900,
   entrySeconds: ARRIVAL.seconds,
   /**
    * He stands at the flow of sap near the top edge, his back to Seven, and licks it. Then he hears Seven, turns round,
@@ -102,70 +107,83 @@ export const STAG_BEETLE = {
       attacks: ["snap", "toss"],
       walkSeconds: 1.1,
       comboSeconds: 1.1,
+      openSeconds: 1.05,
+      nextOpenSeconds: 0.7,
       snaps: 1,
-      branches: 1,
+      branches: 2,
       rings: 1,
       drops: 0,
       lanes: 0,
+      trail: 0,
     },
     2: {
       from: 0.8,
-      attacks: ["snap", "sap", "snap", "toss"],
+      attacks: ["snap", "sap", "toss", "snap", "toss", "sap"],
       walkSeconds: 0.9,
-      comboSeconds: 1.6,
+      comboSeconds: 0.8,
+      openSeconds: 1,
+      nextOpenSeconds: 0.7,
       snaps: 1,
-      branches: 2,
+      branches: 3,
       rings: 1,
-      drops: 9,
+      drops: 16,
       lanes: 0,
+      trail: 0,
     },
     3: {
       from: 0.6,
-      attacks: ["rings", "snap", "sap", "toss", "rings", "toss", "snap"],
-      walkSeconds: 0.85,
-      comboSeconds: 1.2,
+      attacks: ["rings", "snap", "sap", "rings", "toss", "snap"],
+      walkSeconds: 0.8,
+      comboSeconds: 0.9,
+      openSeconds: 0.95,
+      nextOpenSeconds: 0.65,
       snaps: 2,
-      branches: 2,
+      branches: 3,
       rings: 2,
-      drops: 10,
+      drops: 16,
       lanes: 0,
+      trail: 0,
     },
     4: {
       from: 0.4,
-      attacks: ["flight", "snap", "rings", "toss", "flight", "sap"],
-      walkSeconds: 0.75,
-      comboSeconds: 1,
+      attacks: ["flight", "snap", "sap", "rings", "toss"],
+      walkSeconds: 0.7,
+      comboSeconds: 0.6,
+      openSeconds: 0.9,
+      nextOpenSeconds: 0.6,
       snaps: 2,
-      branches: 2,
+      branches: 3,
       rings: 2,
-      drops: 11,
+      drops: 20,
       lanes: 3,
+      trail: 4,
     },
     5: {
       from: 0.2,
-      attacks: ["rings", "snap", "flight", "sap", "snap", "toss", "flight"],
+      attacks: ["rings", "snap", "sap", "flight", "toss"],
       walkSeconds: 0.5,
-      comboSeconds: 0.5,
+      comboSeconds: 0.4,
+      openSeconds: 0.85,
+      nextOpenSeconds: 0.55,
       snaps: 3,
       branches: 3,
-      rings: 2,
-      drops: 12,
+      rings: 3,
+      drops: 24,
       lanes: 4,
+      trail: 6,
     },
   } satisfies Record<PhaseNumber, StagPhase>,
   /**
-   * His snap: he opens his antlers for `openSeconds` (`nextOpenSeconds` for the next lunge in a row). The mark of their
+   * His snap: he opens his antlers (`openSeconds` and `nextOpenSeconds` in `phases`). The mark of their
    * reach (a circle of the radius `reach`) follows Seven until `lockSeconds` before the lunge. It stays between `lowest`
    * and `highest`. Then he lunges in `lungeSeconds`: his middle stops `stop` behind the mark. The antlers snap shut and
    * hurt Seven in the circle for `biteSeconds`. If Seven is out of it after the last lunge, they stick for
    * `stuckSeconds`. Else he pulls them back after `pullSeconds`. Then he walks back to his line in `backSeconds`.
    */
   snap: {
-    openSeconds: 1.05,
-    nextOpenSeconds: 0.7,
     lockSeconds: 0.35,
     lungeSeconds: 0.17,
-    reach: 112,
+    reach: 118,
     stop: 150,
     lowest: -290,
     highest: 20,
@@ -184,7 +202,7 @@ export const STAG_BEETLE = {
    * His stamps: he walks to the middle in `walkSeconds`, rears up for `rearSeconds` (`nextRearSeconds` for the next one)
    * and stamps.
    */
-  stamp: { walkSeconds: 0.7, rearSeconds: 0.85, nextRearSeconds: 0.75, afterSeconds: 0.4 },
+  stamp: { walkSeconds: 0.7, rearSeconds: 0.85, nextRearSeconds: 0.6, afterSeconds: 0.4 },
   /**
    * A wave in the year rings: it starts `start` around his feet and runs outwards at `speed`, until it is `end` wide:
    * then it is out of the field. It hurts `half` to each side of its line. It has `gaps` gaps at the same distance from
@@ -194,28 +212,29 @@ export const STAG_BEETLE = {
    */
   ring: {
     start: 90,
-    speed: 235,
+    speed: 250,
     end: 1080,
     half: 13,
-    gaps: 7,
-    gap: 190,
+    gaps: 6,
+    gap: 150,
     openPart: 0.6,
-    least: 0.22,
-    most: 0.4,
+    least: 0.28,
+    most: 0.5,
   },
   /**
    * The sap: he swings his antlers back for `windSeconds` and flings it up for `flingSeconds`. Then, for `rainSeconds`,
    * drops with the radius `radius` fall at `speed` from over the top edge. Each `aimed`th drop falls at the column of
-   * Seven, the others are spread over `width`.
+   * Seven, the others are spread over `width`. The drops behind him in his flight fall slower, at `trailSpeed`.
    */
   sap: {
     windSeconds: 0.85,
     flingSeconds: 0.45,
     rainSeconds: 3.4,
     radius: 21,
-    speed: 235,
+    speed: 255,
     width: 1400,
-    aimed: 3,
+    aimed: 2,
+    trailSpeed: 150,
   },
   /**
    * His flight: he opens his wing covers for `openSeconds` and flies up out of the field in `leaveSeconds`. Then each
@@ -229,8 +248,8 @@ export const STAG_BEETLE = {
     openSeconds: 0.9,
     leaveSeconds: 0.6,
     aimSeconds: 1.05,
-    nextAimSeconds: 0.8,
-    speed: 1150,
+    nextAimSeconds: 0.7,
+    speed: 1250,
     out: 230,
     slant: 0.15,
     steep: 0.75,
@@ -251,7 +270,7 @@ export const STAG_BEETLE = {
 export const STAG_BRANCH = {
   radius: 36,
   hitPoints: 70,
-  speed: 400,
+  speed: 460,
   end: 44,
   endRadius: 24,
   /** It makes this many turns in a second. */

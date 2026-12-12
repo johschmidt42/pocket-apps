@@ -42,6 +42,7 @@ import { createShowcaseView } from "./showcase-view.ts";
 import { createSpecialBurstsView } from "./special-bursts-view.ts";
 import { createSpecialsView } from "./specials-view.ts";
 import { createStage } from "./stage.ts";
+import { createStagMarksView } from "./stag-marks-view.ts";
 import { createStinkView } from "./stink-view.ts";
 import { createThreadsView } from "./threads-view.ts";
 import { createBladesView } from "./blades-view.ts";
@@ -195,6 +196,7 @@ const SCENE_ORDER = [
   "flood",
   "leapMark",
   "bossMarks",
+  "stagMarks",
   "enemies",
   "leaves",
   "falls",
@@ -256,6 +258,7 @@ const UPDATE_ORDER = allLayers([
   "flood",
   "leapMark",
   "bossMarks",
+  "stagMarks",
   "enemies",
   "leaves",
   "falls",
@@ -322,6 +325,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const shells = createShellsView();
   const leapMark = createLeapMarkView();
   const bossMarks = createBossMarksView();
+  const stagMarks = createStagMarksView();
   const leafPile = createLeafPileView();
   const burrow = createBurrowView();
   const seedPile = createSeedPileView();
@@ -591,6 +595,15 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: null,
       dispose: bossMarks.dispose,
+    },
+    // The marks of the attacks of the stag beetle, the waves of his stamps, and the flow of sap of his entrance.
+    stagMarks: {
+      object: stagMarks.object,
+      update: (state, moment) => {
+        stagMarks.update(state, moment.alpha, arrivalOf(state));
+      },
+      reset: null,
+      dispose: stagMarks.dispose,
     },
     shells: {
       object: shells.object,

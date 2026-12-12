@@ -31,7 +31,13 @@ import { floorEntrance, moveOnWay } from "./floor-entrance.ts";
 import { dropShower } from "./loot.ts";
 import { random } from "./random.ts";
 import { newStagBranch } from "./stagbranches.ts";
-import { PLAYER_HIT_RADIUS, type Enemy, type GameState, type StagBeetle } from "./state.ts";
+import {
+  PLAYER_HIT_RADIUS,
+  type Drop,
+  type Enemy,
+  type GameState,
+  type StagBeetle,
+} from "./state.ts";
 import { moveRings, newRing } from "./year-rings.ts";
 
 /**
@@ -134,15 +140,21 @@ export function stagCry(boss: StagBeetle): number | null {
 }
 
 /**
- * The parts of his body out of the circle of his radius: his antlers and his back part. While the antlers stick in the
- * wood, they do not hurt. When they snap shut, they hurt in their whole reach.
+ * The states in which his antlers do not hurt: they stick in the wood, he cries out, or he walks back up. Seven is often
+ * close under him then, to use his weak moment.
+ */
+const CALM_ANTLERS: ReadonlySet<StagBeetle["state"]> = new Set(["stuck", "raging", "returning"]);
+
+/**
+ * The parts of his body out of the circle of his radius: his antlers (but not in `CALM_ANTLERS`) and his back part. When
+ * the antlers snap shut, they hurt in their whole reach.
  */
 export function stagParts(boss: StagBeetle): Circle[] {
   const { antlers, antlersRadius, tail, tailRadius } = BOSS.parts;
   const parts: Circle[] = [
     { x: boss.x - boss.aimX * tail, y: boss.y - boss.aimY * tail, radius: tailRadius },
   ];
-  if (boss.state !== "stuck") {
+  if (!CALM_ANTLERS.has(boss.state)) {
     const at = { x: boss.x + boss.aimX * antlers, y: boss.y + boss.aimY * antlers };
     parts.push({ ...at, radius: antlersRadius });
   }
@@ -169,7 +181,8 @@ function isInReach(state: GameState, boss: StagBeetle): boolean {
 
 /** The ticks in which he opens his antlers: shorter for the next lunge in a row. */
 function openTicks(boss: StagBeetle): number {
-  return ticksOf(boss.fired === 0 ? BOSS.snap.openSeconds : BOSS.snap.nextOpenSeconds);
+  const { openSeconds, nextOpenSeconds } = phaseOf(boss);
+  return ticksOf(boss.fired === 0 ? openSeconds : nextOpenSeconds);
 }
 
 /** True when the mark of his snap is fixed: a moment before the lunge, and in it. */
@@ -347,27 +360,24 @@ function stamp(state: GameState, boss: StagBeetle, events: SimEvent[]): void {
   events.push({ type: "stag-stamp", x: boss.x, y: boss.y });
 }
 
+/** A heavy drop of sap that falls straight down at `speed`. */
+function newSapDrop({ x, y }: Point, speed: number): Drop {
+  const { radius } = BOSS.sap;
+  return { x, y, prevX: x, prevY: y, speedX: 0, speedY: -speed, radius, look: "sap" };
+}
+
 /** The sap rains for one tick: slow, heavy drops fall from over the top edge. */
 function rainSap(state: GameState, boss: StagBeetle): void {
   if (boss.sapLeft <= 0) return;
   boss.sapTicks -= 1;
   if (boss.sapTicks > 0) return;
-  const { radius, speed, width, aimed, rainSeconds } = BOSS.sap;
+  const { speed, width, aimed, rainSeconds } = BOSS.sap;
   const { drops } = phaseOf(boss);
   const atSeven = boss.sapLeft % aimed === 0;
   // The others fall by turns at the left and the right half of the field.
   const half = (boss.sapLeft % 2 === 0 ? 1 : -1) * random(state) * (width / 2);
   const x = atSeven ? state.player.x : half;
-  state.drops.push({
-    x,
-    y: ABOVE_FIELD,
-    prevX: x,
-    prevY: ABOVE_FIELD,
-    speedX: 0,
-    speedY: -speed,
-    radius,
-    look: "sap",
-  });
+  state.drops.push(newSapDrop({ x, y: ABOVE_FIELD }, speed));
   boss.sapLeft -= 1;
   boss.sapTicks = ticksOf(rainSeconds / Math.max(drops, 1));
 }
@@ -407,10 +417,16 @@ function jumpTo(boss: StagBeetle, place: Point): void {
   boss.prevY = place.y;
 }
 
-/** His charge in one tick: straight and fast. Returns true at its end. */
-function charge(boss: StagBeetle): boolean {
+/** His charge in one tick: straight and fast. He loses drops of sap on his way. Returns true at its end. */
+function charge(state: GameState, boss: StagBeetle): boolean {
   const way = Math.hypot(boss.toX - boss.fromX, boss.toY - boss.fromY);
-  const part = Math.min((boss.stateTicks * TICK_SECONDS * BOSS.flight.speed) / way, 1);
+  const partAt = (ticks: number) => Math.min((ticks * TICK_SECONDS * BOSS.flight.speed) / way, 1);
+  const part = partAt(boss.stateTicks);
+  const { trail } = phaseOf(boss);
+  // The drops fall at the same distance from each other, none at the two ends (out of the field).
+  const fallen = (at: number) => Math.floor(at * (trail + 1));
+  if (part < 1 && fallen(part) > fallen(partAt(boss.stateTicks - 1)))
+    state.drops.push(newSapDrop(boss, BOSS.sap.trailSpeed));
   boss.x = boss.fromX + (boss.toX - boss.fromX) * part;
   boss.y = boss.fromY + (boss.toY - boss.fromY) * part;
   return part >= 1;
@@ -574,7 +590,7 @@ export function moveStagBeetle(
       events.push({ type: "stag-charge", x: boss.x, y: boss.y });
       return;
     case "charging":
-      if (!charge(boss)) return;
+      if (!charge(state, boss)) return;
       boss.fired += 1;
       if (boss.fired < lanes) startLane(state, boss);
       else startArrival(state, boss, group);
@@ -589,6 +605,9 @@ export function moveStagBeetle(
       return;
   }
 }
+
+/** At a new phase, he jumps back to at least this height: Seven has room for the next attack. */
+const RAGE_LOW = 40;
 
 /** A plate of his armor breaks off. */
 function breakPlate(boss: StagBeetle, events: SimEvent[]): void {
@@ -615,7 +634,7 @@ export function hurtStagBeetle(boss: StagBeetle, before: number, events: SimEven
   // His cry ends his waves and his sap. At the end of a lane, he slides back into the field.
   boss.rings = [];
   boss.sapLeft = 0;
-  setWay(boss, clamp(boss.x, -SIDE, SIDE), clamp(boss.y, -120, 230));
+  setWay(boss, clamp(boss.x, -SIDE, SIDE), clamp(boss.y, RAGE_LOW, 230));
   while (boss.plates > 0) breakPlate(boss, events);
   if (boss.phase === 2) boss.plates = BOSS.armor.plates;
 }

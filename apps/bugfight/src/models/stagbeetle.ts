@@ -759,7 +759,7 @@ function roar(input: FigureInput, seconds: number): Pose {
 
 /** He opens his antlers for a snap: he crouches back, wider and wider, and trembles at the end. */
 function open(input: FigureInput): Pose {
-  const part = Math.min(input.motionTime / STAG_BEETLE.snap.openSeconds, 1);
+  const part = Math.min(input.motionTime / STAG_BEETLE.phases[1].openSeconds, 1);
   const wide = ease(part * 1.25);
   const quiver = wave(input.time, 21) * part * part;
   return addPoses(
@@ -1101,7 +1101,7 @@ export const stagBeetle: Figure = {
     { name: "notice", label: "Bemerken", seconds: STAG_BEETLE.entrance.noticeSeconds },
     { name: "rise", label: "Marschieren", seconds: null },
     { name: "roar", label: "Schrei", seconds: STAG_BEETLE.roarSeconds },
-    { name: "open", label: "Geweih öffnen", seconds: STAG_BEETLE.snap.openSeconds },
+    { name: "open", label: "Geweih öffnen", seconds: STAG_BEETLE.phases[1].openSeconds },
     { name: "lunge", label: "Vorstoß", seconds: null },
     { name: "snap", label: "Zuschnappen", seconds: 0.4 },
     { name: "stuck", label: "Stecken", seconds: null },
