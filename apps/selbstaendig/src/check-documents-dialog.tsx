@@ -1,9 +1,11 @@
-import { errorText } from "@pocket-apps/core/error-text";
 import {
-  OneDriveAccess,
-  useOneDriveFiles,
-  type OneDriveFiles,
-} from "@pocket-apps/core/onedrive-files";
+  CLOUD_SERVICES,
+  CloudAccess,
+  useCloudFiles,
+  type CloudFiles,
+  type CloudService,
+} from "@pocket-apps/core/cloud-files";
+import { errorText } from "@pocket-apps/core/error-text";
 import { Button } from "@pocket-apps/ui/components/button";
 import {
   Dialog,
@@ -23,7 +25,7 @@ import {
   type CheckedDocument,
   type CheckResult,
 } from "./document-check.ts";
-import { setPlaces } from "./documents.ts";
+import { fileRef, setPlaces, type FileRef } from "./documents.ts";
 import { documentCountText } from "./facts.ts";
 import { MissingDocumentRow } from "./missing-document-row.tsx";
 import { ResultRow } from "./result-row.tsx";
@@ -33,19 +35,26 @@ type CheckDocumentsDialogProps = {
   open: boolean;
   /** What the dialog checks, for the text below the title, for example "Steuer". */
   title: string;
-  /** The documents to check. The dialog leaves out each link that has no file in OneDrive. */
+  /** The documents to check. The dialog leaves out each link without a file in a cloud. */
   documents: readonly CardDocument[];
   onClose: () => void;
 };
 
-const LOGIN_REASON =
-  "Dafür braucht die App deine Anmeldung bei OneDrive. Bei der ersten Anmeldung fragt Microsoft, ob du das erlaubst. Die App ändert dort nichts.";
+const LOGIN_REASONS: Record<CloudService, string> = {
+  onedrive:
+    "Dafür braucht die App deine Anmeldung bei OneDrive. Bei der ersten Anmeldung fragt Microsoft, ob du das erlaubst. Die App ändert dort nichts.",
+  dropbox:
+    "Dafür braucht die App deine Anmeldung bei Dropbox. Bei der ersten Anmeldung fragt Dropbox, ob du das erlaubst, und auch das Hochladen. Die Prüfung ändert dort nichts.",
+};
+
+/** A document to check, and its file in the cloud. */
+type Checkable = { item: CardDocument; ref: FileRef };
 
 /**
- * Checks documents in OneDrive: for each file, if it is still there, and in which folder and
- * under which name. It saves the result at each document, and shows the files that are gone,
- * moved or renamed. The login runs in a window of its own if there is none. Use it only inside
- * `DataFileProvider`.
+ * Checks documents in OneDrive and Dropbox: for each file, if it is still there, and in which
+ * folder and under which name. It saves the result at each document, and shows the files that are
+ * gone, moved or renamed. The login runs in a window of its own if there is none. Use it only
+ * inside `DataFileProvider`.
  */
 export function CheckDocumentsDialog({
   open,
@@ -60,15 +69,11 @@ export function CheckDocumentsDialog({
         <DialogHeader>
           <DialogTitle>Dokumente prüfen</DialogTitle>
           <DialogDescription>
-            {title}: Die App sieht nach, ob die Dateien in OneDrive noch da sind und wo sie liegen.
+            {title}: Die App sieht nach, ob die Dateien noch da sind und wo sie liegen.
           </DialogDescription>
         </DialogHeader>
         {/* Each time the dialog opens, the check starts anew. */}
-        {open && (
-          <OneDriveAccess reason={LOGIN_REASON}>
-            {(loginLost) => <CheckRun documents={documents} loginLost={loginLost} />}
-          </OneDriveAccess>
-        )}
+        {open && <Check documents={documents} />}
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
             Schließen
@@ -79,16 +84,63 @@ export function CheckDocumentsDialog({
   );
 }
 
+/** The logins that the documents need, and then the check. */
+function Check({ documents }: { documents: readonly CardDocument[] }) {
+  const oneDrive = useCloudFiles("onedrive");
+  // The documents of the start: the check changes the data, but not the list of the dialog.
+  const [checkable] = useState(() =>
+    documents.flatMap((item): Checkable[] => {
+      const ref = fileRef(item.document.link, item.document.cloudFile, oneDrive.idOf);
+      return ref === null ? [] : [{ item, ref }];
+    }),
+  );
+  const [skipped] = useState(() => documents.length - checkable.length);
+  const services = CLOUD_SERVICES.filter((service) =>
+    checkable.some(({ ref }) => ref.service === service),
+  );
+  return (
+    <Logins services={services}>
+      {(loginLost) => <CheckRun checkable={checkable} skipped={skipped} loginLost={loginLost} />}
+    </Logins>
+  );
+}
+
+type LoginsProps = {
+  services: readonly CloudService[];
+  /** The content with all logins. It calls `loginLost` when the login of a cloud ended. */
+  children: (loginLost: (service: CloudService) => void) => ReactNode;
+};
+
+/** Asks for the login of each cloud, one after the other, and then shows its content. */
+function Logins({ services, children }: LoginsProps): ReactNode {
+  const [service, ...rest] = services;
+  if (service === undefined) return children(() => undefined);
+  return (
+    <CloudAccess service={service} reason={LOGIN_REASONS[service]}>
+      {(lost) => (
+        <Logins services={rest}>
+          {(restLost) =>
+            children((ended) => {
+              if (ended === service) lost();
+              else restLost(ended);
+            })
+          }
+        </Logins>
+      )}
+    </CloudAccess>
+  );
+}
+
 /**
- * Asks OneDrive for the file of a link. "login-lost": the login ended in the meantime. Then the
- * login shows again, not an error of a request.
+ * Asks the cloud for a file. "login-lost": the login ended in the meantime. Then the login shows
+ * again, not an error of a request.
  */
-async function checkFile(files: OneDriveFiles, link: string): Promise<CheckResult | "login-lost"> {
+async function checkFile(files: CloudFiles, fileId: string): Promise<CheckResult | "login-lost"> {
   try {
-    const file = await files.find(link);
+    const file = await files.find(fileId);
     return file === null
       ? { kind: "missing" }
-      : { kind: "found", fileName: file.name, folder: file.folder };
+      : { kind: "found", fileName: file.name, folder: file.folder, link: file.link };
   } catch (error) {
     const hasAccess = await files.hasAccess().catch(() => true);
     return hasAccess ? { kind: "failed", message: errorText(error) } : "login-lost";
@@ -96,61 +148,62 @@ async function checkFile(files: OneDriveFiles, link: string): Promise<CheckResul
 }
 
 type CheckRunProps = {
-  documents: readonly CardDocument[];
-  /** A request failed because the login ended in the meantime. */
-  loginLost: () => void;
+  checkable: readonly Checkable[];
+  /** The number of links without a file in a cloud. */
+  skipped: number;
+  /** A request failed because the login of the cloud ended in the meantime. */
+  loginLost: (service: CloudService) => void;
 };
 
-function CheckRun({ documents, loginLost }: CheckRunProps) {
-  const files = useOneDriveFiles();
+function CheckRun({ checkable, skipped, loginLost }: CheckRunProps) {
+  const onedrive = useCloudFiles("onedrive");
+  const dropbox = useCloudFiles("dropbox");
   const { update } = useDataFile();
-  // The documents of the start: the check changes the data, but not the list of the dialog.
-  const [checkable] = useState(() => documents.filter((item) => files.canFind(item.document.link)));
-  const [skipped] = useState(() => documents.length - checkable.length);
   const [checked, setChecked] = useState<CheckedDocument[]>([]);
-  // A list without a file in OneDrive has nothing to check.
+  // A list without a file in a cloud has nothing to check.
   const [finished, setFinished] = useState(checkable.length === 0);
 
   /** The results so far, at once: the next answer can come before the next render. */
   const results = useRef<CheckedDocument[]>([]);
 
   /**
-   * Shows and saves the result of the document `index` at once: a dialog that closes during the
-   * check keeps the results so far. False: the check stops.
+   * Shows and saves the result of a document at once: a dialog that closes during the check keeps
+   * the results so far. False: the check stops.
    */
-  const onResult = useEffectEvent((index: number, result: CheckResult | "login-lost") => {
-    if (result === "login-lost") {
-      loginLost();
-      return false;
-    }
-    const item = checkable[index];
-    if (item === undefined) return false;
-    const before = item.document.oneDrive;
-    const place = placeAfter(before, result, new Date());
-    if (place !== null) {
-      update((business) => setPlaces(business, new Map([[item.document.id, place]])));
-    }
-    results.current = [...results.current, { item, result, before }];
-    setChecked(results.current);
-    if (index === checkable.length - 1) setFinished(true);
-    return true;
-  });
+  const onResult = useEffectEvent(
+    ({ item, ref }: Checkable, result: CheckResult | "login-lost") => {
+      if (result === "login-lost") {
+        loginLost(ref.service);
+        return false;
+      }
+      const { document } = item;
+      const known = placeAfter(document, ref, result, new Date());
+      if (known !== null)
+        update((business) => setPlaces(business, new Map([[document.id, known]])));
+      const entry = { item, service: ref.service, result, before: document.cloudFile };
+      results.current = [...results.current, entry];
+      setChecked(results.current);
+      if (results.current.length === checkable.length) setFinished(true);
+      return true;
+    },
+  );
   // One file after the other. A dialog that closes stops the check.
   useEffect(() => {
     let stopped = false;
     results.current = [];
     const checkFrom = (index: number) => {
-      const item = checkable[index];
-      if (item === undefined) return;
-      void checkFile(files, item.document.link).then((result) => {
-        if (!stopped && onResult(index, result)) checkFrom(index + 1);
+      const next = checkable[index];
+      if (next === undefined) return;
+      const files = next.ref.service === "onedrive" ? onedrive : dropbox;
+      void checkFile(files, next.ref.fileId).then((result) => {
+        if (!stopped && onResult(next, result)) checkFrom(index + 1);
       });
     };
     checkFrom(0);
     return () => {
       stopped = true;
     };
-  }, [files, checkable]);
+  }, [onedrive, dropbox, checkable]);
 
   if (!finished) {
     return (
@@ -188,12 +241,13 @@ function SummaryView({
       {missing.length > 0 && (
         <ResultSection
           heading="Nicht gefunden"
-          hint="Vielleicht liegt die Datei im Papierkorb von OneDrive. Hole sie dort zurück, dann gilt der Link wieder. Oder wähle die Datei neu."
+          hint="Vielleicht liegt die Datei im Papierkorb der Cloud. Hole sie dort zurück und prüfe noch einmal. Oder wähle die Datei neu."
         >
-          {missing.map(({ item, before }) => (
+          {missing.map(({ item, service, before }) => (
             <MissingDocumentRow
               key={item.document.id}
               item={item}
+              service={service}
               lastText={before === null ? "" : placeText(before)}
             />
           ))}
@@ -229,8 +283,8 @@ function SummaryView({
       {skipped > 0 && (
         <p className="text-muted-foreground">
           {skipped === 1
-            ? "1 Link führt nicht zu einer Datei in OneDrive. Die App prüft ihn nicht."
-            : `${String(skipped)} Links führen nicht zu einer Datei in OneDrive. Die App prüft sie nicht.`}
+            ? "1 Link hat keine Datei, die die App prüfen kann."
+            : `${String(skipped)} Links haben keine Datei, die die App prüfen kann.`}
         </p>
       )}
     </div>

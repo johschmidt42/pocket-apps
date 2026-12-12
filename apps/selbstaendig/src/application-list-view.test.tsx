@@ -46,7 +46,7 @@ const CV = {
   title: "Lebenslauf für Hays",
   link: "https://1drv.ms/b/cv",
   note: "",
-  oneDrive: null,
+  cloudFile: null,
 };
 
 const DATA: Business = {
@@ -243,7 +243,7 @@ describe("ApplicationListView", () => {
                   title: "Profil als PDF",
                   link: "https://1drv.ms/b/profil",
                   note: "",
-                  oneDrive: null,
+                  cloudFile: null,
                 },
               ],
             },

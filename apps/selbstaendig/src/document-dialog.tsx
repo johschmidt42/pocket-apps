@@ -7,15 +7,21 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@pocket-apps/ui/components/dialog";
-import { useOneDriveFiles } from "@pocket-apps/core/onedrive-files";
+import { useCloudFiles } from "@pocket-apps/core/cloud-files";
 import { Input } from "@pocket-apps/ui/components/input";
 import { Field } from "@pocket-apps/ui/field";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
-import { documentAddress, type DocumentFields, type KnownPlace } from "./documents.ts";
-import { OneDriveFileCard } from "./onedrive-file-card.tsx";
+import {
+  documentAddress,
+  fileRef,
+  placeFor,
+  type DocumentFields,
+  type KnownPlace,
+} from "./documents.ts";
+import { CloudButtons } from "./cloud-buttons.tsx";
+import { CloudFileCard } from "./cloud-file-card.tsx";
 import { linkKind } from "./sources.ts";
-import { OneDriveButtons } from "./onedrive-buttons.tsx";
 import type { DocumentLink } from "./schema.ts";
 
 /** What the dialog does. */
@@ -25,8 +31,8 @@ export type DocumentDialogState =
 export type DocumentDialogProps = {
   state: DocumentDialogState;
   /**
-   * Saves the fields. `known`: the place in OneDrive of the file that the user picked in this
-   * form, or `null`. It belongs only to its link.
+   * Saves the fields. `known`: the place in the cloud of the file that the user picked in
+   * this form, or `null`. It belongs only to its link.
    */
   onSave: (fields: DocumentFields, known: KnownPlace | null) => void;
   /** Removes the document of the dialog. */
@@ -58,19 +64,26 @@ type DocumentFormProps = Omit<DocumentDialogProps, "state" | "onClose"> & {
 };
 
 function DocumentForm({ item, onSave, onRemove }: DocumentFormProps) {
-  const files = useOneDriveFiles();
+  const oneDrive = useCloudFiles("onedrive");
   // The saved link tells the word: a link that the user types here is not saved yet.
   const kindName = item !== null && linkKind(item.link) === "link" ? "Link" : "Dokument";
   const [title, setTitle] = useState(item?.title ?? "");
-  const [link, setLink] = useState(item?.link ?? "");
+  // `null`: the link of the document, also after a check of the file in this dialog changed it.
+  const [typedLink, setTypedLink] = useState<string | null>(null);
+  const link = typedLink ?? item?.link ?? "";
   const [note, setNote] = useState(item?.note ?? "");
   const [known, setKnown] = useState<KnownPlace | null>(null);
   // The errors show only after the first try to save.
   const [triedSave, setTriedSave] = useState(false);
 
   const address = documentAddress(link);
-  // A file in OneDrive: its name and its link come from OneDrive, the user changes only the note.
-  const fromOneDrive = files.canFind(link);
+  // A file in a cloud: its name and its link come from the cloud, the user changes only the note.
+  const picked = placeFor(link, known);
+  // A new file in Dropbox can have the link of the old one: the link has only the path. Thus the
+  // ID of a picked file decides.
+  const sameFile = picked === null || picked.fileId === item?.cloudFile?.fileId;
+  const saved = item !== null && item.link === link && sameFile ? item : null;
+  const ref = fileRef(link, picked ?? saved?.cloudFile ?? null, oneDrive.idOf);
   const errors = {
     title: title.trim() === "" ? "Gib einen Namen ein." : null,
     link:
@@ -96,23 +109,24 @@ function DocumentForm({ item, onSave, onRemove }: DocumentFormProps) {
         </DialogTitle>
         <DialogDescription>
           Die App speichert nur den Link. Das Dokument bleibt an seinem Ort, zum Beispiel in
-          OneDrive.
+          OneDrive oder Dropbox.
         </DialogDescription>
       </DialogHeader>
-      <OneDriveButtons
-        onPick={(picked) => {
-          setLink(picked.link);
-          setKnown(picked);
+      <CloudButtons
+        onPick={(file) => {
+          setTypedLink(file.link);
+          setKnown(file);
         }}
         onTitleChange={setTitle}
       />
-      {fromOneDrive ? (
-        <OneDriveFileCard
+      {ref !== null ? (
+        <CloudFileCard
+          service={ref.service}
           title={title}
-          saved={item !== null && item.link === link ? item : null}
-          picked={known !== null && known.link === link ? known.place : null}
+          saved={saved}
+          picked={picked}
           onRemove={() => {
-            setLink("");
+            setTypedLink("");
             setTitle("");
             setKnown(null);
           }}
@@ -139,7 +153,7 @@ function DocumentForm({ item, onSave, onRemove }: DocumentFormProps) {
               aria-invalid={visibleError(errors.link) !== null}
               aria-describedby="document-link-hint"
               onChange={(event) => {
-                setLink(event.target.value);
+                setTypedLink(event.target.value);
               }}
             />
           </Field>

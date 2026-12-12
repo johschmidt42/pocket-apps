@@ -21,7 +21,14 @@ type DocumentLink = {
   link: string;
   note: string;
   /** Only in the saved file: the files of the tests are of schema version 4, without it. */
-  oneDrive?: { folder: string; fileName: string; found: boolean; checkedAt: string } | null;
+  cloudFile?: {
+    service: string;
+    fileId: string;
+    folder: string;
+    fileName: string;
+    found: boolean;
+    checkedAt: string;
+  } | null;
 };
 type Earlier = {
   id: string;
@@ -179,7 +186,7 @@ test.describe("selbstaendig in Chrome and Edge", () => {
     await expect(tax.getByRole("link", { name: "Bescheid" })).toBeVisible();
     await expect(page.getByText("1 von 18 Angaben eingetragen")).toBeVisible();
     const saved = await savedFile(page);
-    expect(saved).toMatchObject({ app: "selbstaendig", schemaVersion: 5, savedWith: version });
+    expect(saved).toMatchObject({ app: "selbstaendig", schemaVersion: 6, savedWith: version });
     expect(savedFact(saved, "Umsatzsteuer-ID")).toMatchObject({
       value: "DE123456789",
       validFrom: "2024-01-23",
@@ -370,7 +377,7 @@ test.describe("selbstaendig in Chrome and Edge", () => {
     await openGroup(page, "Steuer");
     await expect(page.getByText("257/123/45678")).toBeVisible();
     const saved = await savedFile(page);
-    expect(saved.schemaVersion).toBe(5);
+    expect(saved.schemaVersion).toBe(6);
     expect(saved.data.applications).toEqual([]);
     expect(saved.data.groups[0]).toEqual({
       id: "g1",
@@ -391,7 +398,7 @@ test.describe("selbstaendig in Chrome and Edge", () => {
               title: "Dokument",
               link: "https://example.com/bescheid",
               note: "",
-              oneDrive: null,
+              cloudFile: null,
             },
           ],
           earlier: [{ ...v1Earlier, note: "", documents: [] }],
@@ -858,7 +865,7 @@ test.describe("selbstaendig: the applications", () => {
     await page.getByRole("tab", { name: "Bewerbungen" }).click();
     await expect(page.getByText("Noch keine Bewerbungen. Füge die erste hinzu.")).toBeVisible();
     const saved = await savedFile(page);
-    expect(saved.schemaVersion).toBe(5);
+    expect(saved.schemaVersion).toBe(6);
     expect(saved.data).toEqual({ ...v3Data, applications: [] });
     expect(await readDataFile(page, "selbstaendig/selbstaendig.backup-v3.json")).toBe(v3Text);
   });
@@ -995,7 +1002,12 @@ test.describe("selbstaendig: a document from OneDrive", () => {
       {
         title: "Rahmenvertrag 2026",
         link: "https://onedrive.live.com?cid=E2E&id=E2E!s2",
-        oneDrive: { folder: "/Dokumente", fileName: "Rahmenvertrag 2026.pdf", found: true },
+        cloudFile: {
+          service: "onedrive",
+          folder: "/Dokumente",
+          fileName: "Rahmenvertrag 2026.pdf",
+          found: true,
+        },
       },
     ]);
 
@@ -1012,14 +1024,19 @@ test.describe("selbstaendig: a document from OneDrive", () => {
     await expect(page.getByRole("tooltip")).toHaveText("/Archiv");
     const checked = await savedFile(page);
     expect(checked.data.clients[0]?.documents[0]).toMatchObject({
-      oneDrive: { folder: "/Archiv", fileName: "Rahmenvertrag 2026 final.pdf", found: true },
+      cloudFile: {
+        service: "onedrive",
+        folder: "/Archiv",
+        fileName: "Rahmenvertrag 2026 final.pdf",
+        found: true,
+      },
     });
     // A file of the device goes into the app folder in OneDrive, and the document gets its link.
     await card.getByRole("button", { name: "Kunden Muster GmbH bearbeiten" }).click();
     await card
       .getByRole("button", { name: "Dokument oder Link zu Muster GmbH hinzufügen" })
       .click();
-    await dialog.getByLabel("Datei zum Hochladen").setInputFiles({
+    await dialog.getByLabel("Datei zum Hochladen in OneDrive").setInputFiles({
       name: "Brief.pdf",
       mimeType: "application/pdf",
       buffer: Buffer.from("%PDF-1.7 Brief"),
@@ -1044,7 +1061,11 @@ test.describe("selbstaendig: a document from OneDrive", () => {
     const uploaded = await savedFile(page);
     expect(uploaded.data.clients[0]?.documents[1]).toMatchObject({
       title: "Brief 1",
-      oneDrive: { folder: "/Apps/Pocket Apps/selbstaendig/Dokumente", fileName: "Brief 1.pdf" },
+      cloudFile: {
+        service: "onedrive",
+        folder: "/Apps/Pocket Apps/selbstaendig/Dokumente",
+        fileName: "Brief 1.pdf",
+      },
     });
 
     // The login for the files is not a storage: the data folder stays on this computer.
@@ -1131,6 +1152,114 @@ test.describe("selbstaendig on a phone", () => {
     await expect
       .poll(async () => savedFact(await savedFile(page), "IBAN")?.note)
       .toBe("Geschäftskonto");
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+    expect(pageErrors).toEqual([]);
+  });
+});
+
+test.describe("selbstaendig: a document from Dropbox", () => {
+  test("uploads a file after one login, and the link and the check follow the file", async ({
+    page,
+    context,
+    pageErrors,
+  }) => {
+    // The tests have no internet. These fakes stand for the Dropbox login and the Dropbox API.
+    const cors = { "access-control-allow-origin": "*" };
+    const folder = "/Apps/Pocket Apps/selbstaendig/Dokumente";
+    const clientIds: (string | null)[] = [];
+    const uploads: unknown[] = [];
+    let path = `${folder}/Prüfung.pdf`;
+    const metadata = () => ({
+      ".tag": "file",
+      id: "id:e2e",
+      name: path.slice(path.lastIndexOf("/") + 1),
+      path_display: path,
+    });
+    await context.route("https://www.dropbox.com/oauth2/authorize?**", (route) => {
+      const url = new URL(route.request().url());
+      clientIds.push(url.searchParams.get("client_id"));
+      const back = new URL(url.searchParams.get("redirect_uri") ?? "");
+      back.searchParams.set("code", "e2e-code");
+      back.searchParams.set("state", url.searchParams.get("state") ?? "");
+      return route.fulfill({ status: 302, headers: { location: back.href } });
+    });
+    await context.route("https://api.dropboxapi.com/oauth2/token", (route) =>
+      route.fulfill({
+        headers: cors,
+        json: { access_token: "e2e-access", refresh_token: "e2e-refresh", expires_in: 14400 },
+      }),
+    );
+    await context.route("https://content.dropboxapi.com/2/files/upload", (route) => {
+      uploads.push(JSON.parse(route.request().headers()["dropbox-api-arg"] ?? ""));
+      return route.fulfill({ headers: cors, json: metadata() });
+    });
+    await context.route("https://api.dropboxapi.com/2/files/get_metadata", (route) =>
+      route.fulfill({ headers: cors, json: metadata() }),
+    );
+    const client: Client = {
+      id: "c1",
+      title: "Muster GmbH",
+      validFrom: null,
+      earlier: [],
+      facts: [],
+      contacts: [],
+      documents: [],
+    };
+    await openWithFolder(page, businessFile([], [client]));
+    await page.getByRole("tab", { name: "Kunden" }).click();
+    await openGroup(page, "Muster GmbH");
+    await page.getByRole("button", { name: "Kunden Muster GmbH bearbeiten" }).click();
+    await page
+      .getByRole("button", { name: "Dokument oder Link zu Muster GmbH hinzufügen" })
+      .click();
+    const dialog = page.getByRole("dialog", { name: "Dokument oder Link hinzufügen" });
+
+    await dialog.getByLabel("Datei zum Hochladen in Dropbox").setInputFiles({
+      name: "Prüfung.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("%PDF-1.7 Prüfung"),
+    });
+    const upload = page.getByRole("dialog", { name: "In Dropbox hochladen" });
+    const loginWindow = page.waitForEvent("popup");
+    await upload.getByRole("button", { name: "Bei Dropbox anmelden" }).click();
+    const popup = await loginWindow;
+    if (!popup.isClosed()) await popup.waitForEvent("close");
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await upload.getByRole("button", { name: "Hochladen" }).click();
+    await expect(upload).toBeHidden();
+    // The Dropbox app with access to all files, not the app of the storage.
+    expect(clientIds).toEqual(["3yplch9dxuemq55"]);
+    expect(uploads).toEqual([{ path, mode: "add", autorename: true }]);
+    await dialog.getByRole("button", { name: "Speichern" }).click();
+
+    const card = page.getByRole("group", { name: "Muster GmbH", exact: true });
+    const link = card.getByRole("link", { name: "Prüfung" });
+    await expect(link).toHaveAttribute(
+      "href",
+      /\/selbstaendig\/Dokumente\?preview=Pr%C3%BCfung\.pdf$/,
+    );
+
+    // The user moves the file: the link has the new address before the click.
+    path = "/Steuer/Prüfung 2026.pdf";
+    await link.hover();
+    const newLink = "https://www.dropbox.com/home/Steuer?preview=Pr%C3%BCfung%202026.pdf";
+    await expect(link).toHaveAttribute("href", newLink);
+    await card.getByRole("button", { name: "Fertig" }).click();
+    await card.getByRole("button", { name: "Dokumente von Muster GmbH prüfen" }).click();
+    const check = page.getByRole("dialog", { name: "Dokumente prüfen" });
+    await expect(check.getByRole("list", { name: "Verschoben oder umbenannt" })).toContainText(
+      "Die Datei heißt jetzt Prüfung 2026.pdf. Sie liegt jetzt in /Steuer.",
+    );
+    await check.getByRole("button", { name: "Schließen" }).click();
+    await expect
+      .poll(async () => (await savedFile(page)).data.clients[0]?.documents)
+      .toMatchObject([
+        {
+          title: "Prüfung",
+          link: newLink,
+          cloudFile: { service: "dropbox", fileId: "id:e2e", folder: "/Steuer", found: true },
+        },
+      ]);
     expect(await overflow(page)).toBeLessThanOrEqual(0);
     expect(pageErrors).toEqual([]);
   });

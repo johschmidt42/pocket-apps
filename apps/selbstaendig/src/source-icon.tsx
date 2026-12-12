@@ -1,15 +1,16 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
-import { Box, Link2 } from "lucide-react";
+import { Link2 } from "lucide-react";
 import type { ComponentType } from "react";
+import { DropboxLogo } from "./dropbox-logo.tsx";
 import { sourceKind, type SourceKind } from "./sources.ts";
 import { GoogleDriveLogo } from "./google-drive-logo.tsx";
 import { OneDriveLogo } from "./onedrive-logo.tsx";
 
-/** The symbol of each place: the logo of OneDrive and of Google Drive, an icon for the others. */
+/** The symbol of each place: the logo of a cloud, an icon for the others. */
 const ICONS: Record<SourceKind, ComponentType<{ className?: string }>> = {
   onedrive: OneDriveLogo,
   "google-drive": GoogleDriveLogo,
-  dropbox: Box,
+  dropbox: DropboxLogo,
   other: Link2,
 };
 
@@ -17,7 +18,7 @@ const ICONS: Record<SourceKind, ComponentType<{ className?: string }>> = {
 const COLORS: Record<SourceKind, string> = {
   onedrive: "",
   "google-drive": "",
-  dropbox: "text-chart-7",
+  dropbox: "",
   other: "text-muted-foreground",
 };
 

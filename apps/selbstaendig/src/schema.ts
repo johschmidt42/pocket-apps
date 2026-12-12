@@ -4,21 +4,25 @@ import { toV2 } from "./migrations/to-v2.ts";
 import { toV3 } from "./migrations/to-v3.ts";
 import { toV4 } from "./migrations/to-v4.ts";
 import { toV5 } from "./migrations/to-v5.ts";
+import { toV6 } from "./migrations/to-v6.ts";
 import { presetGroups } from "./presets.ts";
 import { isLink } from "./values.ts";
 
 /**
- * Where the file of a link lies in OneDrive, at the last check of the app: when the user picked
- * the file, or at the last check. The link has the ID of the file, so it still works after a move;
- * the folder helps the user to find the file again when it is gone.
+ * The file of a link in OneDrive or Dropbox, as it was when the user picked it, or at the last
+ * check. The ID finds the file again after a move; the folder helps the user to find the file
+ * when it is gone.
  */
-const oneDrivePlaceSchema = z.object({
-  /** The folder of the file, for example "/Steuer/2024". "": OneDrive did not tell. */
+const cloudFileSchema = z.object({
+  service: z.enum(["onedrive", "dropbox"]),
+  /** The ID of the file in the cloud. It stays the same after a move and a new name. */
+  fileId: z.string().min(1),
+  /** The folder of the file, for example "/Steuer/2024". "": the cloud did not tell. */
   folder: z.string(),
-  /** The name of the file in OneDrive, for example "Bescheid 2024.pdf". */
+  /** The name of the file in the cloud, for example "Bescheid 2024.pdf". */
   fileName: z.string(),
   /**
-   * False: at the last check OneDrive had no such file, or it was in the recycle bin. Then the
+   * False: at the last check the cloud had no such file, or it was in the recycle bin. Then the
    * folder and the name are from the check before.
    */
   found: z.boolean(),
@@ -31,11 +35,14 @@ const documentLinkSchema = z.object({
   id: z.string().min(1),
   /** The name that the screen shows, for example "Rahmenvertrag". */
   title: z.string().min(1),
-  /** The web address of the file or of the folder. */
+  /**
+   * The web address of the file or of the folder. For a file in Dropbox it has the path at the
+   * last check: `useCurrentLink` gives the address of today.
+   */
   link: z.string().refine(isLink, { message: "A link starts with http:// or https://." }),
   note: z.string(),
-  /** Where the file lies in OneDrive. `null`: no link to a file in OneDrive, or not checked yet. */
-  oneDrive: oneDrivePlaceSchema.nullable(),
+  /** The file in the cloud. `null`: a link to another place, or a pasted link without a check. */
+  cloudFile: cloudFileSchema.nullable(),
 });
 
 /**
@@ -205,7 +212,7 @@ export type EarlierState = z.infer<typeof earlierStateSchema>;
 export type Group = z.infer<typeof groupSchema>;
 export type Contact = z.infer<typeof contactSchema>;
 export type DocumentLink = z.infer<typeof documentLinkSchema>;
-export type OneDrivePlace = z.infer<typeof oneDrivePlaceSchema>;
+export type CloudFile = z.infer<typeof cloudFileSchema>;
 export type Partner = z.infer<typeof partnerSchema>;
 export type Project = z.infer<typeof projectSchema>;
 export type StepKind = (typeof STEP_KINDS)[number];
@@ -224,7 +231,7 @@ export const schema = defineDataSchema<Business>({
     applications: [],
   }),
   // Append new migrations at the end. Never change old ones.
-  migrations: [toV2, toV3, toV4, toV5],
+  migrations: [toV2, toV3, toV4, toV5, toV6],
 });
 
 export const { DataFileProvider, useDataFile } = createDataFileStore(schema, {

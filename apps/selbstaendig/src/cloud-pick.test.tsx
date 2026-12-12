@@ -1,6 +1,6 @@
 import { createMemoryFolder, createMemoryFolderHost } from "@pocket-apps/core/data-file/testing";
-import { OneDriveFilesContext } from "@pocket-apps/core/onedrive-files";
-import { fakeOneDriveFiles } from "@pocket-apps/core/onedrive-files/testing";
+import { CloudFilesContext } from "@pocket-apps/core/cloud-files";
+import { fakeCloudFiles } from "@pocket-apps/core/cloud-files/testing";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -41,14 +41,17 @@ const DATA: Business = {
 const ONEDRIVE = {
   folders: { Dokumente: { files: ["Rahmenvertrag 2026.pdf", "Lebenslauf.pdf"] } },
 };
+const DROPBOX = { folders: { Kunden: { files: ["Angebot & Plan.pdf"] } } };
 
-/** Opens the app with the data on the tab `tab`, with a fake OneDrive. */
+/** Opens the app with the data on the tab `tab`, with a fake OneDrive and a fake Dropbox. */
 async function open(tab: string) {
+  const dropbox = fakeCloudFiles("dropbox", DROPBOX);
+  const clouds = { onedrive: fakeCloudFiles("onedrive", ONEDRIVE), dropbox };
   const folder = createMemoryFolder();
   folder.files.set(FILE, {
     text: JSON.stringify({
       app: "selbstaendig",
-      schemaVersion: 5,
+      schemaVersion: 6,
       savedWith: "5.0",
       savedAt: "2026-12-08T12:00:00.000Z",
       data: DATA,
@@ -57,15 +60,15 @@ async function open(tab: string) {
   });
   const user = userEvent.setup();
   render(
-    <OneDriveFilesContext value={fakeOneDriveFiles(ONEDRIVE)}>
+    <CloudFilesContext value={clouds}>
       <DataFileProvider folderHost={createMemoryFolderHost({ saved: folder })}>
         <Pages />
       </DataFileProvider>
-    </OneDriveFilesContext>,
+    </CloudFilesContext>,
   );
   await user.click(await screen.findByRole("tab", { name: tab }));
   await screen.findByRole("heading", { level: 2, name: tab });
-  return { user, folder };
+  return { user, folder, dropbox };
 }
 
 function saved(folder: ReturnType<typeof createMemoryFolder>): Business {
@@ -123,7 +126,7 @@ describe("a document from OneDrive", () => {
           link: "https://onedrive.example/Dokumente/Rahmenvertrag%202026.pdf",
           note: "unterschrieben",
           // The place of the file in OneDrive helps to find it again later.
-          oneDrive: { folder: "/Dokumente", fileName: "Rahmenvertrag 2026.pdf", found: true },
+          cloudFile: { folder: "/Dokumente", fileName: "Rahmenvertrag 2026.pdf", found: true },
         },
       ]);
     });
@@ -173,7 +176,7 @@ describe("a document from OneDrive", () => {
 
     await waitFor(() => {
       expect(saved(folder).clients[0]?.documents).toMatchObject([
-        { title: "Lebenslauf", link: "https://1drv.ms/b/lebenslauf", oneDrive: null },
+        { title: "Lebenslauf", link: "https://1drv.ms/b/lebenslauf", cloudFile: null },
       ]);
     });
   });
@@ -208,7 +211,7 @@ describe("a document from OneDrive", () => {
         {
           title: "Rahmenvertrag 2026",
           link: "https://onedrive.example/Dokumente/Rahmenvertrag%202026.pdf",
-          oneDrive: { folder: "/Dokumente", fileName: "Rahmenvertrag 2026.pdf" },
+          cloudFile: { folder: "/Dokumente", fileName: "Rahmenvertrag 2026.pdf" },
         },
       ]);
     });
@@ -223,10 +226,10 @@ describe("a document from OneDrive", () => {
     );
     const dialog = within(screen.getByRole("dialog", { name: "Dokument oder Link hinzufügen" }));
     // On a computer, there is no button for the camera.
-    expect(dialog.queryByRole("button", { name: "Foto aufnehmen" })).toBeNull();
+    expect(dialog.queryByRole("button", { name: /^Foto/ })).toBeNull();
 
     await user.upload(
-      dialog.getByLabelText("Datei zum Hochladen"),
+      dialog.getByLabelText("Datei zum Hochladen in OneDrive"),
       new File(["%PDF"], "Angebot 2027.pdf", { type: "application/pdf" }),
     );
     const upload = within(await screen.findByRole("dialog", { name: "In OneDrive hochladen" }));
@@ -243,7 +246,7 @@ describe("a document from OneDrive", () => {
       expect(saved(folder).clients[0]?.documents).toMatchObject([
         {
           title: "Angebot 2027",
-          oneDrive: {
+          cloudFile: {
             folder: "/Apps/Pocket Apps/selbstaendig/Dokumente",
             fileName: "Angebot 2027.pdf",
             found: true,
@@ -261,7 +264,7 @@ describe("a document from OneDrive", () => {
     const dialog = within(screen.getByRole("dialog", { name: "Neuer Schritt" }));
 
     await user.upload(
-      dialog.getByLabelText("Foto zum Hochladen"),
+      dialog.getByLabelText("Foto zum Hochladen in OneDrive"),
       new File(["jpg"], "1765372800000.jpg", { type: "image/jpeg" }),
     );
     const upload = within(await screen.findByRole("dialog", { name: "In OneDrive hochladen" }));
@@ -271,7 +274,7 @@ describe("a document from OneDrive", () => {
     expect(dialog.getByLabelText("Link zum Dokument")).toHaveValue("");
 
     await user.upload(
-      dialog.getByLabelText("Foto zum Hochladen"),
+      dialog.getByLabelText("Foto zum Hochladen in OneDrive"),
       new File(["jpg"], "1765372800000.jpg", { type: "image/jpeg" }),
     );
     const again = within(await screen.findByRole("dialog", { name: "In OneDrive hochladen" }));
@@ -282,5 +285,86 @@ describe("a document from OneDrive", () => {
         dialog.getByRole("group", { name: /^Datei in OneDrive: Foto \d{4}-\d\d-\d\d \d\d-\d\d$/ }),
       ).toBeInTheDocument();
     });
+  });
+});
+
+describe("a document from Dropbox", () => {
+  /** Opens the dialog of a new document of the client. */
+  async function openDialog() {
+    const view = await open("Kunden");
+    const { user } = view;
+    await user.click(screen.getByRole("button", { name: /^Muster GmbH/ }));
+    await user.click(screen.getByRole("button", { name: "Kunden Muster GmbH bearbeiten" }));
+    await user.click(
+      screen.getByRole("button", { name: "Dokument oder Link zu Muster GmbH hinzufügen" }),
+    );
+    const dialog = within(screen.getByRole("dialog", { name: "Dokument oder Link hinzufügen" }));
+    return { ...view, dialog };
+  }
+
+  it("keeps the ID of the file, and the link follows the file after a move", async () => {
+    const { user, folder, dropbox, dialog } = await openDialog();
+    await user.click(dialog.getByRole("button", { name: "Aus Dropbox wählen" }));
+    const picker = within(await screen.findByRole("dialog", { name: "Aus Dropbox wählen" }));
+    await user.click(await picker.findByRole("button", { name: "Ordner: Kunden" }));
+    await user.click(await picker.findByRole("button", { name: "Datei: Angebot & Plan.pdf" }));
+
+    expect(
+      await dialog.findByRole("group", { name: "Datei in Dropbox: Angebot & Plan" }),
+    ).toHaveTextContent("Angebot & Plan.pdf in /Kunden");
+    await user.click(dialog.getByRole("button", { name: "Speichern" }));
+    const link = "https://www.dropbox.com/home/Kunden?preview=Angebot%20%26%20Plan.pdf";
+    expect(await screen.findByRole("link", { name: "Angebot & Plan" })).toHaveAttribute(
+      "href",
+      link,
+    );
+    await waitFor(() => {
+      expect(saved(folder).clients[0]?.documents).toMatchObject([
+        {
+          link,
+          cloudFile: {
+            service: "dropbox",
+            fileId: "/Kunden/Angebot & Plan.pdf",
+            folder: "/Kunden",
+            found: true,
+          },
+        },
+      ]);
+    });
+
+    // The user moves the file in Dropbox, and comes back to the link.
+    dropbox.move("/Kunden/Angebot & Plan.pdf", "/Archiv/Angebot alt.pdf");
+    await user.hover(screen.getByRole("link", { name: "Angebot & Plan" }));
+    await waitFor(() => {
+      expect(screen.getByRole("link", { name: "Angebot & Plan" })).toHaveAttribute(
+        "href",
+        "https://www.dropbox.com/home/Archiv?preview=Angebot%20alt.pdf",
+      );
+    });
+    // Only a check saves the new place.
+    expect(saved(folder).clients[0]?.documents[0]?.link).toBe(link);
+
+    // Without a connection, the last known address stays.
+    dropbox.failure = "Dropbox hat mit dem Fehler 503 geantwortet.";
+    await user.unhover(screen.getByRole("link", { name: "Angebot & Plan" }));
+    await user.hover(screen.getByRole("link", { name: "Angebot & Plan" }));
+    expect(screen.getByRole("link", { name: "Angebot & Plan" })).toHaveAttribute(
+      "href",
+      "https://www.dropbox.com/home/Archiv?preview=Angebot%20alt.pdf",
+    );
+  });
+
+  it("uploads a file of the device into the same folder as in OneDrive", async () => {
+    const { user, dialog } = await openDialog();
+    await user.upload(
+      dialog.getByLabelText("Datei zum Hochladen in Dropbox"),
+      new File(["%PDF"], "Rechnung.pdf", { type: "application/pdf" }),
+    );
+    const upload = within(await screen.findByRole("dialog", { name: "In Dropbox hochladen" }));
+    await user.click(await upload.findByRole("button", { name: "Hochladen" }));
+
+    expect(
+      await dialog.findByRole("group", { name: "Datei in Dropbox: Rechnung" }),
+    ).toHaveTextContent("Rechnung.pdf in /Apps/Pocket Apps/selbstaendig/Dokumente");
   });
 });

@@ -9,7 +9,7 @@ const FACT: Fact = {
   validFrom: "2026-09-01",
   note: "",
   documents: [
-    { id: "d1", title: "Schreiben", link: "https://example.com/neu", note: "", oneDrive: null },
+    { id: "d1", title: "Schreiben", link: "https://example.com/neu", note: "", cloudFile: null },
   ],
   earlier: [
     {
@@ -18,7 +18,13 @@ const FACT: Fact = {
       validFrom: null,
       note: "",
       documents: [
-        { id: "d0", title: "Schreiben", link: "https://example.com/alt", note: "", oneDrive: null },
+        {
+          id: "d0",
+          title: "Schreiben",
+          link: "https://example.com/alt",
+          note: "",
+          cloudFile: null,
+        },
       ],
     },
   ],
@@ -39,9 +45,9 @@ describe("selbstaendig schema", () => {
     expect(schema.app).toBe("selbstaendig");
   });
 
-  it("is at version 4", () => {
+  it("is at version 6", () => {
     // When you add a migration, update this test and add a test for the migration.
-    expect(currentVersion(schema)).toBe(5);
+    expect(currentVersion(schema)).toBe(6);
   });
 
   it("starts with the preset groups, and all their facts are empty", () => {
@@ -75,7 +81,7 @@ describe("selbstaendig schema", () => {
       day: "2026-12-01",
       note: "",
       documents: [
-        { id: "d1", title: "Lebenslauf", link: "https://1drv.ms/b/cv", note: "", oneDrive: null },
+        { id: "d1", title: "Lebenslauf", link: "https://1drv.ms/b/cv", note: "", cloudFile: null },
       ],
     };
     const application = {
@@ -124,7 +130,7 @@ describe("selbstaendig schema", () => {
       title: "Rahmenvertrag",
       link: "https://1drv.ms/b/abc",
       note: "",
-      oneDrive: null,
+      cloudFile: null,
     };
     const client = {
       id: "c1",
@@ -198,7 +204,7 @@ describe("selbstaendig schema", () => {
           title: "Angebot",
           link: "https://drive.google.com/file/d/1",
           note: "",
-          oneDrive: null,
+          cloudFile: null,
         },
       ],
     };
@@ -261,7 +267,7 @@ describe("selbstaendig schema", () => {
       title: "Schreiben",
       link: "https://example.com/neu",
       note: "",
-      oneDrive: null,
+      cloudFile: null,
     };
 
     expect(isValid({ ...FACT, documents: [{ ...document, link: "javascript:alert(1)" }] })).toBe(

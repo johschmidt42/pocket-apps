@@ -1,10 +1,10 @@
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { OneDriveFileDialog } from "./file-dialog.tsx";
-import { OneDriveFilesContext } from "./files-context.ts";
-import type { OneDriveFiles, OneDriveItem } from "./files.ts";
-import { fakeOneDriveFiles } from "./testing.ts";
+import { CloudFileDialog } from "./file-dialog.tsx";
+import { CloudFilesContext } from "./context.ts";
+import type { CloudFiles, CloudItem } from "./types.ts";
+import { fakeCloudFiles } from "./testing.ts";
 
 const TREE = {
   files: ["Lebenslauf.pdf"],
@@ -17,14 +17,14 @@ const TREE = {
   },
 };
 
-function open(files: OneDriveFiles = fakeOneDriveFiles(TREE)) {
+function open(files: CloudFiles = fakeCloudFiles("onedrive", TREE)) {
   const onPick = vi.fn();
   const onClose = vi.fn();
   const user = userEvent.setup();
   const view = render(
-    <OneDriveFilesContext value={files}>
-      <OneDriveFileDialog open onPick={onPick} onClose={onClose} />
-    </OneDriveFilesContext>,
+    <CloudFilesContext value={{ onedrive: files }}>
+      <CloudFileDialog service="onedrive" open onPick={onPick} onClose={onClose} />
+    </CloudFilesContext>,
   );
   return { user, onPick, onClose, view };
 }
@@ -52,7 +52,7 @@ function showPage(state: "visible" | "hidden") {
   });
 }
 
-describe("OneDriveFileDialog", () => {
+describe("CloudFileDialog", () => {
   it("shows the top folder, opens a folder, and gives the file that the person picks", async () => {
     const { user, onPick } = open();
 
@@ -63,6 +63,8 @@ describe("OneDriveFileDialog", () => {
     await user.click(await screen.findByRole("button", { name: "Datei: Bescheid 2024.pdf" }));
 
     expect(onPick).toHaveBeenCalledExactlyOnceWith({
+      service: "onedrive",
+      id: "/Dokumente/Finanzamt/Bescheid 2024.pdf",
       name: "Bescheid 2024.pdf",
       link: "https://onedrive.example/Dokumente/Finanzamt/Bescheid%202024.pdf",
       folder: "/Dokumente/Finanzamt",
@@ -129,7 +131,7 @@ describe("OneDriveFileDialog", () => {
   });
 
   it("asks for the login in a window, and goes on when the person comes back with a login", async () => {
-    const files = fakeOneDriveFiles(TREE, { access: false });
+    const files = fakeCloudFiles("onedrive", TREE, { access: false });
     const { user } = open(files);
 
     expect(await screen.findByText(/liest die App die Namen deiner Dateien/)).toBeInTheDocument();
@@ -145,7 +147,7 @@ describe("OneDriveFileDialog", () => {
   });
 
   it("goes on when a phone shows the page again, but not while the page is in the background", async () => {
-    const files = fakeOneDriveFiles(TREE, { access: false });
+    const files = fakeCloudFiles("onedrive", TREE, { access: false });
     const { user } = open(files);
     await user.click(await screen.findByRole("button", { name: "Bei OneDrive anmelden" }));
 
@@ -158,7 +160,7 @@ describe("OneDriveFileDialog", () => {
 
   it("uses the OneDrive of the browser without a fake", async () => {
     // jsdom has no IndexedDB for the tokens: the dialog shows the login with the error.
-    render(<OneDriveFileDialog open onPick={vi.fn()} onClose={vi.fn()} />);
+    render(<CloudFileDialog service="onedrive" open onPick={vi.fn()} onClose={vi.fn()} />);
 
     expect(
       await screen.findByRole("button", { name: "Bei OneDrive anmelden" }),
@@ -166,7 +168,7 @@ describe("OneDriveFileDialog", () => {
   });
 
   it("does not show the error of an old request that ends after a newer request", async () => {
-    const files = fakeOneDriveFiles(TREE);
+    const files = fakeCloudFiles("onedrive", TREE);
     const { user } = open(files);
     await screen.findByRole("list", { name: "Ordner und Dateien" });
     // The request for "Dokumente" fails, and the look for the login takes long.
@@ -191,7 +193,7 @@ describe("OneDriveFileDialog", () => {
   });
 
   it("waits while the person is not logged in yet, and tells when the login did not work", async () => {
-    const files = fakeOneDriveFiles(TREE, { access: false });
+    const files = fakeCloudFiles("onedrive", TREE, { access: false });
     files.loginWorks = false;
     const { user } = open(files);
     await user.click(await screen.findByRole("button", { name: "Bei OneDrive anmelden" }));
@@ -208,7 +210,7 @@ describe("OneDriveFileDialog", () => {
   });
 
   it("tells when the browser blocks the window of the login", async () => {
-    const files = fakeOneDriveFiles(TREE, { access: false });
+    const files = fakeCloudFiles("onedrive", TREE, { access: false });
     files.windowOpens = false;
     const { user } = open(files);
 
@@ -219,7 +221,7 @@ describe("OneDriveFileDialog", () => {
   });
 
   it("shows the error when it cannot look for the login", async () => {
-    const files = fakeOneDriveFiles(TREE);
+    const files = fakeCloudFiles("onedrive", TREE);
     files.hasAccess = () => Promise.reject(new Error("OneDrive ist nicht erreichbar."));
     open(files);
 
@@ -228,7 +230,7 @@ describe("OneDriveFileDialog", () => {
   });
 
   it("shows the error of a request, and tries again on request", async () => {
-    const files = fakeOneDriveFiles(TREE);
+    const files = fakeCloudFiles("onedrive", TREE);
     files.failure = "OneDrive hat mit dem Fehler 503 geantwortet.";
     const { user } = open(files);
 
@@ -240,7 +242,7 @@ describe("OneDriveFileDialog", () => {
   });
 
   it("shows the error of a request also when it cannot look for the login then", async () => {
-    const files = fakeOneDriveFiles(TREE);
+    const files = fakeCloudFiles("onedrive", TREE);
     const { user } = open(files);
     await screen.findByRole("list", { name: "Ordner und Dateien" });
     files.failure = "OneDrive ist nicht erreichbar.";
@@ -252,7 +254,7 @@ describe("OneDriveFileDialog", () => {
   });
 
   it("shows the login again when the login ended while the dialog was open", async () => {
-    const files = fakeOneDriveFiles(TREE);
+    const files = fakeCloudFiles("onedrive", TREE);
     const { user } = open(files);
     await screen.findByRole("list", { name: "Ordner und Dateien" });
     files.failure = "Deine Anmeldung bei OneDrive gilt nicht mehr.";
@@ -267,25 +269,26 @@ describe("OneDriveFileDialog", () => {
   });
 
   it("does not show an answer that comes after a newer request", async () => {
-    const item = (name: string): OneDriveItem => ({
+    const item = (name: string): CloudItem => ({
       id: name,
       name,
       kind: name.includes(".") ? "file" : "folder",
       link: `https://onedrive.example/${name}`,
       folder: "/",
     });
-    const slow: { resolve: (items: OneDriveItem[]) => void; reject: (error: Error) => void }[] = [];
+    const slow: { resolve: (items: CloudItem[]) => void; reject: (error: Error) => void }[] = [];
     const later = () =>
-      new Promise<OneDriveItem[]>((resolve, reject) => {
+      new Promise<CloudItem[]>((resolve, reject) => {
         slow.push({ resolve, reject });
       });
-    const files: OneDriveFiles = {
+    const files: CloudFiles = {
+      service: "onedrive",
       hasAccess: () => Promise.resolve(true),
       openLogin: () => true,
       list: (folderId) =>
         folderId === null ? Promise.resolve([item("Alt"), item("Neu")]) : later(),
       search: () => later(),
-      canFind: () => false,
+      idOf: () => null,
       find: () => Promise.resolve(null),
       upload: () => Promise.reject(new Error("not used")),
       uploadLogin: { hasAccess: () => Promise.resolve(true), openLogin: () => true },
@@ -313,14 +316,14 @@ describe("OneDriveFileDialog", () => {
   });
 
   it("shows nothing while it is closed, and starts at the top folder when it opens again", async () => {
-    const files = fakeOneDriveFiles(TREE);
+    const files = fakeCloudFiles("onedrive", TREE);
     const { user, view } = open(files);
     await user.click(await screen.findByRole("button", { name: "Ordner: Dokumente" }));
     await screen.findByRole("button", { name: "Datei: Vertrag.pdf" });
     const dialog = (isOpen: boolean) => (
-      <OneDriveFilesContext value={files}>
-        <OneDriveFileDialog open={isOpen} onPick={vi.fn()} onClose={vi.fn()} />
-      </OneDriveFilesContext>
+      <CloudFilesContext value={{ onedrive: files }}>
+        <CloudFileDialog service="onedrive" open={isOpen} onPick={vi.fn()} onClose={vi.fn()} />
+      </CloudFilesContext>
     );
 
     view.rerender(dialog(false));
@@ -337,5 +340,31 @@ describe("OneDriveFileDialog", () => {
     await user.click(screen.getByRole("button", { name: "Close" }));
 
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it("shows Dropbox: its name in the texts, and the address with the path of the file", async () => {
+    const files = fakeCloudFiles("dropbox", TREE, { access: false });
+    const onPick = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <CloudFilesContext value={{ dropbox: files }}>
+        <CloudFileDialog service="dropbox" open onPick={onPick} onClose={vi.fn()} />
+      </CloudFilesContext>,
+    );
+
+    expect(screen.getByRole("dialog", { name: "Aus Dropbox wählen" })).toBeInTheDocument();
+    expect(await screen.findByText(/Anmeldung fragt Dropbox/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Bei Dropbox anmelden" }));
+    comeBack();
+    expect(await screen.findByRole("textbox", { name: "In Dropbox suchen" })).toBeInTheDocument();
+    await user.click(await screen.findByRole("button", { name: "Datei: Lebenslauf.pdf" }));
+
+    expect(onPick).toHaveBeenCalledExactlyOnceWith({
+      service: "dropbox",
+      id: "/Lebenslauf.pdf",
+      name: "Lebenslauf.pdf",
+      link: "https://www.dropbox.com/home?preview=Lebenslauf.pdf",
+      folder: "/",
+    });
   });
 });

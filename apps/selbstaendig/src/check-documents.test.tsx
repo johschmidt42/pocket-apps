@@ -1,21 +1,33 @@
 import { createMemoryFolder, createMemoryFolderHost } from "@pocket-apps/core/data-file/testing";
-import { OneDriveFilesContext } from "@pocket-apps/core/onedrive-files";
-import {
-  fakeOneDriveFiles,
-  type FakeOneDriveFiles,
-} from "@pocket-apps/core/onedrive-files/testing";
+import { CloudFilesContext } from "@pocket-apps/core/cloud-files";
+import { fakeCloudFiles, type FakeCloudFiles } from "@pocket-apps/core/cloud-files/testing";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { Pages } from "./pages.tsx";
-import { DataFileProvider, type Business, type DocumentLink, type Fact } from "./schema.ts";
+import {
+  DataFileProvider,
+  type Business,
+  type CloudFile,
+  type DocumentLink,
+  type Fact,
+} from "./schema.ts";
 
 const FILE = "selbstaendig/selbstaendig.json";
 const LOOKED = "2026-11-01T10:00:00.000Z";
 
-/** A document with a link into the fake OneDrive, at the path `path`. */
-function doc(id: string, title: string, path: string, oneDrive: DocumentLink["oneDrive"]) {
-  return { id, title, link: `https://onedrive.example${encodeURI(path)}`, note: "", oneDrive };
+/**
+ * A document with a link into the fake OneDrive, at the path `path`, which is the ID of the file.
+ * `place`: the result of the last check, or `null`.
+ */
+function doc(
+  id: string,
+  title: string,
+  path: string,
+  place: Pick<CloudFile, "folder" | "fileName" | "found" | "checkedAt"> | null,
+): DocumentLink {
+  const cloudFile = place && { service: "onedrive" as const, fileId: path, ...place };
+  return { id, title, link: `https://onedrive.example${encodeURI(path)}`, note: "", cloudFile };
 }
 
 function fact(id: string, label: string, more: Partial<Fact> = {}): Fact {
@@ -68,7 +80,7 @@ const DATA: Business = {
               checkedAt: LOOKED,
             }),
             // A web page: no file in OneDrive.
-            { id: "d4", title: "Seite", link: "https://example.com/", note: "", oneDrive: null },
+            { id: "d4", title: "Seite", link: "https://example.com/", note: "", cloudFile: null },
           ],
         }),
       ],
@@ -81,7 +93,7 @@ const DATA: Business = {
       facts: [
         fact("f3", "IBAN", {
           documents: [
-            { id: "d6", title: "Seite", link: "https://example.com/", note: "", oneDrive: null },
+            { id: "d6", title: "Seite", link: "https://example.com/", note: "", cloudFile: null },
           ],
         }),
       ],
@@ -101,25 +113,28 @@ const ONEDRIVE = {
 };
 
 /** Opens the app with the data and a fake OneDrive, and opens the group "Steuer". */
-async function open(files: FakeOneDriveFiles = fakeOneDriveFiles(ONEDRIVE)) {
+async function open(
+  files: FakeCloudFiles = fakeCloudFiles("onedrive", ONEDRIVE),
+  { dropbox = fakeCloudFiles("dropbox", {}), data = DATA } = {},
+) {
   const folder = createMemoryFolder();
   folder.files.set(FILE, {
     text: JSON.stringify({
       app: "selbstaendig",
-      schemaVersion: 5,
+      schemaVersion: 6,
       savedWith: "5.0",
       savedAt: "2026-12-09T12:00:00.000Z",
-      data: DATA,
+      data,
     }),
     lastModified: 1,
   });
   const user = userEvent.setup();
   render(
-    <OneDriveFilesContext value={files}>
+    <CloudFilesContext value={{ onedrive: files, dropbox }}>
       <DataFileProvider folderHost={createMemoryFolderHost({ saved: folder })}>
         <Pages />
       </DataFileProvider>
-    </OneDriveFilesContext>,
+    </CloudFilesContext>,
   );
   await user.click(await screen.findByRole("button", { name: /^Steuer/ }));
   return { user, folder, files };
@@ -157,28 +172,28 @@ describe("the check of the documents of a card", () => {
     );
     expect(dialog.getByText("2 Dateien sind unverändert an ihrem Ort.")).toBeInTheDocument();
     expect(
-      dialog.getByText("1 Link führt nicht zu einer Datei in OneDrive. Die App prüft ihn nicht."),
+      dialog.getByText("1 Link hat keine Datei, die die App prüfen kann."),
     ).toBeInTheDocument();
 
     await waitFor(() => {
       const documents = savedDocuments(folder);
-      expect(documents.get("d2")?.oneDrive).toMatchObject({
+      expect(documents.get("d2")?.cloudFile).toMatchObject({
         folder: "/Steuer/Alt",
         fileName: "Brief.pdf",
         found: false,
       });
-      expect(documents.get("d3")?.oneDrive).toMatchObject({
+      expect(documents.get("d3")?.cloudFile).toMatchObject({
         folder: "/Archiv",
         fileName: "Vertrag 2026.pdf",
         found: true,
       });
-      expect(documents.get("d5")?.oneDrive).toMatchObject({
+      expect(documents.get("d5")?.cloudFile).toMatchObject({
         folder: "/Steuer",
         fileName: "Bescheid 2023.pdf",
         found: true,
       });
-      expect(documents.get("d1")?.oneDrive?.checkedAt).not.toBe(LOOKED);
-      expect(documents.get("d4")?.oneDrive).toBeNull();
+      expect(documents.get("d1")?.cloudFile?.checkedAt).not.toBe(LOOKED);
+      expect(documents.get("d4")?.cloudFile).toBeNull();
     });
 
     // The rows show the folder, and the hint at the file that is gone.
@@ -207,7 +222,7 @@ describe("the check of the documents of a card", () => {
 
   it("says that all files are there, and has no button at a card without a file in OneDrive", async () => {
     const { user } = await open(
-      fakeOneDriveFiles({
+      fakeCloudFiles("onedrive", {
         folders: {
           Steuer: {
             files: ["Bescheid.pdf", "Bescheid 2023.pdf"],
@@ -240,7 +255,7 @@ describe("the check of the documents of a card", () => {
   });
 
   it("asks for the login in a window and checks after it", async () => {
-    const { user } = await open(fakeOneDriveFiles(ONEDRIVE, { access: false }));
+    const { user } = await open(fakeCloudFiles("onedrive", ONEDRIVE, { access: false }));
     await user.click(screen.getByRole("button", { name: "Dokumente von Steuer prüfen" }));
 
     expect(
@@ -265,7 +280,7 @@ describe("the check of the documents of a card", () => {
   });
 
   it("shows a failed request and keeps the places as they were", async () => {
-    const files = fakeOneDriveFiles(ONEDRIVE);
+    const files = fakeCloudFiles("onedrive", ONEDRIVE);
     files.failure = "OneDrive hat mit dem Fehler 503 geantwortet.";
     const { user, folder } = await open(files);
 
@@ -276,11 +291,11 @@ describe("the check of the documents of a card", () => {
     const failed = within(dialog.getByRole("list", { name: "Nicht geprüft" }));
     expect(failed.getAllByRole("listitem")).toHaveLength(4);
     expect(failed.getAllByText("OneDrive hat mit dem Fehler 503 geantwortet.")).toHaveLength(4);
-    expect(savedDocuments(folder).get("d2")?.oneDrive).toMatchObject({ found: true });
+    expect(savedDocuments(folder).get("d2")?.cloudFile).toMatchObject({ found: true });
   });
 
   it("shows the login again when the login ended during the check", async () => {
-    const files = fakeOneDriveFiles(ONEDRIVE);
+    const files = fakeCloudFiles("onedrive", ONEDRIVE);
     files.failure = "Deine Anmeldung bei OneDrive gilt nicht mehr.";
     files.hasAccess = () => Promise.resolve(files.failure === null);
     const { user } = await open(files);
@@ -332,7 +347,7 @@ describe("the check of the documents of a card", () => {
       expect(savedDocuments(folder).get("d3")).toMatchObject({
         title: "Vertrag",
         note: "verschoben",
-        oneDrive: { folder: "/Archiv", fileName: "Vertrag 2026.pdf" },
+        cloudFile: { folder: "/Archiv", fileName: "Vertrag 2026.pdf" },
       });
     });
   });
@@ -382,7 +397,7 @@ describe("the check of the documents of a card", () => {
       expect(savedDocuments(folder).get("d2")).toMatchObject({
         title: "Alter Brief",
         link: "https://onedrive.example/Archiv/Vertrag%202026.pdf",
-        oneDrive: { folder: "/Archiv", fileName: "Vertrag 2026.pdf", found: true },
+        cloudFile: { folder: "/Archiv", fileName: "Vertrag 2026.pdf", found: true },
       });
     });
   });
@@ -409,7 +424,7 @@ describe("the check of the documents of a card", () => {
   });
 
   it("keeps the results so far when the user closes the dialog during the check", async () => {
-    const files = fakeOneDriveFiles(ONEDRIVE);
+    const files = fakeCloudFiles("onedrive", ONEDRIVE);
     const find = files.find;
     // The answer for the second file does not come.
     files.find = (link) => (link.includes("Brief") ? new Promise(() => undefined) : find(link));
@@ -421,24 +436,24 @@ describe("the check of the documents of a card", () => {
     await user.click(dialog.getByRole("button", { name: "Schließen" }));
 
     await waitFor(() => {
-      expect(savedDocuments(folder).get("d1")?.oneDrive?.checkedAt).not.toBe(LOOKED);
+      expect(savedDocuments(folder).get("d1")?.cloudFile?.checkedAt).not.toBe(LOOKED);
     });
-    expect(savedDocuments(folder).get("d2")?.oneDrive?.checkedAt).toBe(LOOKED);
+    expect(savedDocuments(folder).get("d2")?.cloudFile?.checkedAt).toBe(LOOKED);
   });
 
   it("keeps a list of the missing documents after the check, until the user decides", async () => {
     vi.spyOn(window, "confirm").mockReturnValue(true);
     const { user, folder } = await open();
-    expect(screen.queryByText(/in OneDrive nicht gefunden$/)).toBeNull();
+    expect(screen.queryByText(/Dokumente? nicht gefunden$/)).toBeNull();
     await user.click(screen.getByRole("button", { name: "Dokumente von Steuer prüfen" }));
     const check = within(screen.getByRole("dialog", { name: "Dokumente prüfen" }));
     await check.findByText("4 Dokumente geprüft.");
     await user.click(check.getByRole("button", { name: "Schließen" }));
 
     // The notice is above the tabs, in each tab.
-    expect(await screen.findByText("1 Dokument in OneDrive nicht gefunden")).toBeInTheDocument();
+    expect(await screen.findByText("1 Dokument nicht gefunden")).toBeInTheDocument();
     await user.click(screen.getByRole("tab", { name: "Projekte" }));
-    expect(screen.getByText("1 Dokument in OneDrive nicht gefunden")).toBeInTheDocument();
+    expect(screen.getByText("1 Dokument nicht gefunden")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Ansehen" }));
     const dialog = within(screen.getByRole("dialog", { name: "Fehlende Dokumente" }));
     const row = within(dialog.getByRole("list", { name: "Fehlende Dokumente" }));
@@ -454,11 +469,11 @@ describe("the check of the documents of a card", () => {
     });
     expect(dialog.getByRole("button", { name: "Erneut prüfen" })).toBeDisabled();
     await user.click(dialog.getByRole("button", { name: "Schließen" }));
-    expect(screen.queryByText(/in OneDrive nicht gefunden$/)).toBeNull();
+    expect(screen.queryByText(/Dokumente? nicht gefunden$/)).toBeNull();
   });
 
   it("checks the missing documents again, for example after a restore from the recycle bin", async () => {
-    const files = fakeOneDriveFiles(ONEDRIVE);
+    const files = fakeCloudFiles("onedrive", ONEDRIVE);
     const { user } = await open(files);
     await user.click(screen.getByRole("button", { name: "Dokumente von Steuer prüfen" }));
     const check = within(screen.getByRole("dialog", { name: "Dokumente prüfen" }));
@@ -486,6 +501,210 @@ describe("the check of the documents of a card", () => {
     const list = within(await screen.findByRole("dialog", { name: "Fehlende Dokumente" }));
     expect(list.getByText("Alle Dateien sind wieder da.")).toBeInTheDocument();
     await user.click(list.getByRole("button", { name: "Close" }));
-    expect(screen.queryByText(/in OneDrive nicht gefunden$/)).toBeNull();
+    expect(screen.queryByText(/Dokumente? nicht gefunden$/)).toBeNull();
+  });
+});
+
+describe("the check of documents in both clouds", () => {
+  const DROPBOX = { folders: { Kunden: { files: ["Angebot.pdf"] } } };
+  const OLD_LINK = "https://www.dropbox.com/home/Kunden?preview=Angebot.pdf";
+  const NEW_LINK = "https://www.dropbox.com/home/Archiv?preview=Angebot%202026.pdf";
+  const IN_DROPBOX: DocumentLink = {
+    id: "d7",
+    title: "Angebot",
+    link: OLD_LINK,
+    note: "",
+    cloudFile: {
+      service: "dropbox",
+      fileId: "/Kunden/Angebot.pdf",
+      folder: "/Kunden",
+      fileName: "Angebot.pdf",
+      found: true,
+      checkedAt: LOOKED,
+    },
+  };
+
+  /** The group "Steuer" with one document in OneDrive and one in Dropbox. */
+  const both: Business = {
+    ...DATA,
+    groups: [
+      {
+        id: "g1",
+        title: "Steuer",
+        validFrom: null,
+        earlier: [],
+        facts: [
+          fact("f1", "Steuernummer", {
+            documents: [doc("d1", "Bescheid", "/Steuer/Bescheid.pdf", null), IN_DROPBOX],
+          }),
+        ],
+      },
+    ],
+  };
+
+  it("asks for each login, and saves the new address of a moved file in Dropbox", async () => {
+    const dropbox = fakeCloudFiles("dropbox", DROPBOX, { access: false });
+    dropbox.move("/Kunden/Angebot.pdf", "/Archiv/Angebot 2026.pdf");
+    const onedrive = fakeCloudFiles("onedrive", ONEDRIVE, { access: false });
+    const { user, folder } = await open(onedrive, { dropbox, data: both });
+    await user.click(screen.getByRole("button", { name: "Dokumente von Steuer prüfen" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Dokumente prüfen" }));
+
+    for (const name of ["Bei OneDrive anmelden", "Bei Dropbox anmelden"]) {
+      await user.click(await dialog.findByRole("button", { name }));
+      act(() => {
+        window.dispatchEvent(new Event("focus"));
+      });
+    }
+
+    expect(
+      await dialog.findByText("2 Dokumente geprüft. Alle Dateien sind da."),
+    ).toBeInTheDocument();
+    expect(dialog.getByRole("list", { name: "Verschoben oder umbenannt" })).toHaveTextContent(
+      "Die Datei heißt jetzt Angebot 2026.pdf. Sie liegt jetzt in /Archiv.",
+    );
+    await waitFor(() => {
+      expect(savedDocuments(folder).get("d7")).toMatchObject({
+        link: NEW_LINK,
+        cloudFile: { service: "dropbox", fileId: "/Kunden/Angebot.pdf", folder: "/Archiv" },
+      });
+    });
+
+    // The row has the saved address, also with an answer from before the move.
+    await user.click(dialog.getByRole("button", { name: "Schließen" }));
+    await user.click(screen.getByRole("button", { name: /^Steuernummer: 1 Dokument/ }));
+    expect(screen.getByRole("link", { name: "Angebot" })).toHaveAttribute("href", NEW_LINK);
+  });
+
+  it("asks for the address again when the page shows again, and takes the address of a check", async () => {
+    const dropbox = fakeCloudFiles("dropbox", DROPBOX);
+    const { user } = await open(undefined, { dropbox, data: both });
+    await user.click(screen.getByRole("button", { name: /^Steuernummer: 1 Dokument/ }));
+    const link = screen.getByRole("link", { name: "Angebot" });
+    const show = (state: "visible" | "hidden") => {
+      vi.spyOn(document, "visibilityState", "get").mockReturnValue(state);
+      act(() => {
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+    };
+
+    show("hidden");
+    dropbox.move("/Kunden/Angebot.pdf", "/Archiv/Angebot 2026.pdf");
+    expect(link).toHaveAttribute("href", OLD_LINK);
+    show("visible");
+    await waitFor(() => {
+      expect(link).toHaveAttribute("href", NEW_LINK);
+    });
+
+    // The file moves again. The check saves the new address, and the row does not keep the old one.
+    dropbox.move("/Archiv/Angebot 2026.pdf", "/Ende/Angebot.pdf");
+    await user.click(screen.getByRole("button", { name: "Dokumente von Steuer prüfen" }));
+    const check = within(screen.getByRole("dialog", { name: "Dokumente prüfen" }));
+    await check.findByText("2 Dokumente geprüft. Alle Dateien sind da.");
+    expect(link).toHaveAttribute("href", "https://www.dropbox.com/home/Ende?preview=Angebot.pdf");
+  });
+
+  it("shows a new file with the same path as the old one as a new file", async () => {
+    const gone = {
+      ...IN_DROPBOX,
+      cloudFile: { ...IN_DROPBOX.cloudFile!, fileId: "id:alt", found: false },
+    };
+    const data: Business = {
+      ...both,
+      groups: both.groups.map((group) => ({
+        ...group,
+        facts: [fact("f1", "Steuernummer", { documents: [gone] })],
+      })),
+    };
+    const { user, folder } = await open(undefined, {
+      dropbox: fakeCloudFiles("dropbox", DROPBOX),
+      data,
+    });
+    await user.click(screen.getByRole("button", { name: "Gruppe Steuer bearbeiten" }));
+    await user.click(screen.getByRole("button", { name: "Steuernummer: 1 Dokument" }));
+    await user.click(screen.getByRole("button", { name: "Dokument Angebot bearbeiten" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Dokument bearbeiten" }));
+    const card = () => dialog.getByRole("group", { name: "Datei in Dropbox: Angebot" });
+    expect(card()).toHaveTextContent("Nicht gefunden");
+
+    await user.click(dialog.getByRole("button", { name: "Aus Dropbox wählen" }));
+    const picker = within(await screen.findByRole("dialog", { name: "Aus Dropbox wählen" }));
+    await user.click(await picker.findByRole("button", { name: "Ordner: Kunden" }));
+    await user.click(await picker.findByRole("button", { name: "Datei: Angebot.pdf" }));
+
+    await waitFor(() => {
+      expect(card()).toHaveTextContent("AngebotAngebot.pdf in /KundenDatei abwählen");
+    });
+    await user.click(dialog.getByRole("button", { name: "Speichern" }));
+    await waitFor(() => {
+      expect(savedDocuments(folder).get("d7")?.cloudFile).toMatchObject({
+        fileId: "/Kunden/Angebot.pdf",
+        found: true,
+      });
+    });
+  });
+
+  it.each(["onedrive", "dropbox"] as const)(
+    "shows the login of %s again when it ended during the check",
+    async (service) => {
+      const clouds = {
+        onedrive: fakeCloudFiles("onedrive", ONEDRIVE),
+        dropbox: fakeCloudFiles("dropbox", DROPBOX),
+      };
+      const ended = clouds[service];
+      ended.find = () => {
+        ended.access = false;
+        return Promise.reject(new Error("Deine Anmeldung gilt nicht mehr."));
+      };
+      const { user } = await open(clouds.onedrive, { dropbox: clouds.dropbox, data: both });
+      // The link of the row can ask Dropbox too: the login is there when the check starts.
+      ended.access = true;
+      await user.click(screen.getByRole("button", { name: "Dokumente von Steuer prüfen" }));
+
+      const name = service === "onedrive" ? "Bei OneDrive anmelden" : "Bei Dropbox anmelden";
+      expect(
+        await within(screen.getByRole("dialog", { name: "Dokumente prüfen" })).findByRole(
+          "button",
+          { name },
+        ),
+      ).toBeInTheDocument();
+    },
+  );
+
+  it("keeps the file in the dialog of the document when the check changes its link", async () => {
+    const dropbox = fakeCloudFiles("dropbox", DROPBOX);
+    dropbox.move("/Kunden/Angebot.pdf", "/Archiv/Angebot 2026.pdf");
+    const { user, folder } = await open(undefined, { dropbox, data: both });
+    await user.click(screen.getByRole("button", { name: "Gruppe Steuer bearbeiten" }));
+    await user.click(screen.getByRole("button", { name: /^Steuernummer: 1 Dokument/ }));
+    await user.click(screen.getByRole("button", { name: "Dokument Angebot bearbeiten" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Dokument bearbeiten" }));
+    await user.click(dialog.getByRole("button", { name: "In Dropbox prüfen" }));
+    const check = within(screen.getByRole("dialog", { name: "Dokumente prüfen" }));
+    await check.findByText("1 Dokument geprüft. Alle Dateien sind da.");
+    await user.click(check.getByRole("button", { name: "Schließen" }));
+
+    expect(dialog.getByRole("group", { name: "Datei in Dropbox: Angebot" })).toHaveTextContent(
+      "Angebot 2026.pdf in /Archiv",
+    );
+    await user.type(dialog.getByLabelText("Notiz (optional)"), "alt");
+    await user.click(dialog.getByRole("button", { name: "Speichern" }));
+    await waitFor(() => {
+      expect(savedDocuments(folder).get("d7")).toMatchObject({
+        note: "alt",
+        link: NEW_LINK,
+        cloudFile: { service: "dropbox", fileId: "/Kunden/Angebot.pdf", found: true },
+      });
+    });
+  });
+
+  it("picks a file that is gone in Dropbox again in Dropbox", async () => {
+    const { user } = await open(undefined, { data: both });
+    await user.click(screen.getByRole("button", { name: "Dokumente von Steuer prüfen" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Dokumente prüfen" }));
+
+    await user.click(await dialog.findByRole("button", { name: "Angebot: neu wählen" }));
+
+    expect(await screen.findByRole("dialog", { name: "Aus Dropbox wählen" })).toBeInTheDocument();
   });
 });

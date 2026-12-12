@@ -9,7 +9,7 @@ const UPLOAD_SCOPE = "Files.ReadWrite.AppFolder offline_access";
 
 /**
  * The login that lets the person pick and check a document in OneDrive (see
- * `../onedrive-files/`). It uses the app registration of the OneDrive storage, with read access to
+ * `../cloud-files/`). It uses the app registration of the OneDrive storage, with read access to
  * all files of the person. It is not a storage: the data folder stays where it is, for example in
  * Dropbox.
  */

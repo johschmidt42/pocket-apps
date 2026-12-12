@@ -426,7 +426,7 @@ describe("Pages", () => {
     await user.click(screen.getByRole("button", { name: "Kunden Muster GmbH bearbeiten" }));
     expect(
       group("Muster GmbH").getByText(
-        "Noch keine Dokumente und Links. Füge zum Beispiel einen Vertrag aus OneDrive hinzu.",
+        "Noch keine Dokumente und Links. Füge zum Beispiel einen Vertrag aus OneDrive oder Dropbox hinzu.",
       ),
     ).toBeInTheDocument();
 
@@ -458,7 +458,7 @@ describe("Pages", () => {
           title: "Rahmenvertrag",
           link: "https://1drv.ms/b/c/abc",
           note: "vom 29.01.2024",
-          oneDrive: null,
+          cloudFile: null,
         },
       ]);
     });

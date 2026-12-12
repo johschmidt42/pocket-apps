@@ -1,13 +1,14 @@
 import { Button } from "@pocket-apps/ui/components/button";
 import { useEffect, useEffectEvent, useState, type ReactNode } from "react";
 import { errorText } from "../error-text.ts";
-import { useOneDriveFiles } from "./files-context.ts";
-import type { OneDriveLogin } from "./files.ts";
+import { useCloudFiles } from "./context.ts";
+import { SERVICE_NAMES, type CloudLogin, type CloudService } from "./types.ts";
 
-type OneDriveAccessProps = {
+type CloudAccessProps = {
+  service: CloudService;
   /** Why the app needs the login, for example "Für die Auswahl liest die App …". */
   reason: string;
-  /** "read", the default: the login to read the files. "upload": the login to write into the app folder. */
+  /** "read", the default: the login to read the files. "upload": the login to upload a file. */
   login?: "read" | "upload";
   /**
    * The content with a login. It calls `loginLost` when a request fails because the login ended
@@ -29,7 +30,7 @@ const WINDOW_BLOCKED =
 /** If the person is logged in. `error` is a German error: the component could not look for it. */
 type Found = { granted: boolean; error: string | null };
 
-function lookForLogin(login: OneDriveLogin): Promise<Found> {
+function lookForLogin(login: CloudLogin): Promise<Found> {
   return login.hasAccess().then(
     (granted) => ({ granted, error: null }),
     (error: unknown) => ({ granted: false, error: errorText(error) }),
@@ -37,13 +38,13 @@ function lookForLogin(login: OneDriveLogin): Promise<Found> {
 }
 
 /**
- * Shows its content only with a login for the files in OneDrive. Without one, it shows the button
- * "Bei OneDrive anmelden": the login runs in a window of its own, and this page stays as it is.
+ * Shows its content only with a login for the files in the cloud. Without one, it shows the button
+ * "Bei … anmelden": the login runs in a window of its own, and this page stays as it is.
  * When the person comes back from that window, the component looks for the login again. Use it in
- * a dialog, for example. Tests give a fake OneDrive with `OneDriveFilesContext`.
+ * a dialog, for example. Tests give a fake cloud with `CloudFilesContext`.
  */
-export function OneDriveAccess({ reason, login: kind = "read", children }: OneDriveAccessProps) {
-  const files = useOneDriveFiles();
+export function CloudAccess({ service, reason, login: kind = "read", children }: CloudAccessProps) {
+  const files = useCloudFiles(service);
   const login = kind === "upload" ? files.uploadLogin : files;
   const [access, setAccess] = useState<Access>({ kind: "checking" });
 
@@ -138,7 +139,7 @@ export function OneDriveAccess({ reason, login: kind = "read", children }: OneDr
             });
           }}
         >
-          Bei OneDrive anmelden
+          Bei {SERVICE_NAMES[service]} anmelden
         </Button>
       </div>
     </div>

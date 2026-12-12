@@ -24,13 +24,11 @@ type View = { kind: "closed" } | { kind: "list"; round: number } | { kind: "chec
 
 /** "1 Dokument" or "3 Dokumente": the number of missing documents for the notice. */
 function missingCountText(count: number): string {
-  return count === 1
-    ? "1 Dokument in OneDrive nicht gefunden"
-    : `${String(count)} Dokumente in OneDrive nicht gefunden`;
+  return count === 1 ? "1 Dokument nicht gefunden" : `${String(count)} Dokumente nicht gefunden`;
 }
 
 /**
- * The notice above the tabs when the last check did not find some files in OneDrive. It stays
+ * The notice above the tabs when the last check did not find some files in their cloud. It stays
  * until the user decides about each document: "Ansehen" opens the list of these documents with
  * "Neu wählen" and "Entfernen", and a new check of all of them. The list comes from the data file,
  * so it stays after a reload and on all devices. Use it only inside `DataFileProvider`.
@@ -71,8 +69,8 @@ export function MissingDocumentsNotice() {
           <DialogHeader>
             <DialogTitle>Fehlende Dokumente</DialogTitle>
             <DialogDescription>
-              Die letzte Prüfung hat diese Dateien in OneDrive nicht gefunden. Wähle die Datei neu,
-              oder entferne das Dokument.
+              Die letzte Prüfung hat diese Dateien in OneDrive oder Dropbox nicht gefunden. Wähle
+              die Datei neu, oder entferne das Dokument.
             </DialogDescription>
           </DialogHeader>
           {/* A new round shows the list of that moment: the rows of the round before go. */}
@@ -121,13 +119,16 @@ function MissingList({ documents }: { documents: readonly CardDocument[] }) {
   return (
     <ul aria-label="Fehlende Dokumente" className="flex flex-col gap-2 text-sm">
       {shown.map((item) => {
-        const place = item.document.oneDrive;
+        const place = item.document.cloudFile;
+        // Only a document with a place can be missing.
+        if (place === null) return null;
         return (
           <MissingDocumentRow
             key={item.document.id}
             item={item}
-            lastText={place === null ? "" : placeText(place)}
-            checkedText={place === null ? "" : `geprüft am ${checkedDayText(place)}`}
+            service={place.service}
+            lastText={placeText(place)}
+            checkedText={`geprüft am ${checkedDayText(place)}`}
           />
         );
       })}

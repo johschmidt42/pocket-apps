@@ -87,7 +87,7 @@ describe("projects", () => {
       title: "Vertrag",
       link: "https://1drv.ms/b/abc",
       note: "",
-      oneDrive: null,
+      cloudFile: null,
     };
     const withDocument = {
       ...DATA,

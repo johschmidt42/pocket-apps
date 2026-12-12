@@ -70,10 +70,10 @@ packages/core/             Shared code:
   src/camera-button.tsx    CameraButton: opens the camera on the back of a phone. Only on touch screens.
   src/folder-button.tsx    FolderButton: opens the folder dialog, gives all files of the folder (read
                            only, not remembered, not related to the data folder).
-  src/onedrive-files/      OneDriveFileDialog: the user picks a file in OneDrive. It gives the name, the
-                           web address and the folder of the file. find(link): the file of a link as it
-                           is now, or null. OneDriveUploadDialog: puts a file of the device into the
-                           app folder. OneDriveAccess: a login (read, or upload), in a window.
+  src/cloud-files/         CloudFileDialog: the user picks a file in OneDrive or Dropbox. It gives the ID,
+                           the name, the web address and the folder of the file. find(id): the file as
+                           it is now, or null. CloudUploadDialog: puts a file of the device into the
+                           folder "Apps/Pocket Apps". CloudAccess: a login (read, or upload), in a window.
   src/new-id.ts            newId(): a random ID of 16 hex digits for an item of a data file.
   src/one-of.ts            isOneOf(list, value): narrows a string to one of the list items.
   src/language.ts          readSavedLanguage(), saveLanguage(): the language ("en", "de") of an app that
@@ -202,14 +202,16 @@ Read `packages/core/src/ai/README.md` before you write or change an AI feature. 
 - Use theme colors (`bg-background`, `text-muted-foreground`). Do not use raw colors like `text-gray-500`. Then dark mode works without extra classes.
 - Write full class names. Never build class names from strings (`` `text-${size}` ``).
 - Use icons only from `lucide-react`.
-- Exception: the logo of an external service that tells the user where a link goes, for example OneDrive. `lucide-react` has no logos. Write the logo as an SVG component in the app, one file for each logo, with the colors of the logo in the `fill` attributes. Show the name of the service next to the logo. See `apps/selbstaendig/src/onedrive-logo.tsx` and the decision "Logos of OneDrive and Google Drive".
+- Exception: the logo of an external service that tells the user where a link goes, for example OneDrive or Dropbox. `lucide-react` has no logos. Write the logo as an SVG component in the app, one file for each logo, with the colors of the logo in the `fill` attributes. Show the name of the service next to the logo. See `apps/selbstaendig/src/onedrive-logo.tsx` and the decision "Logos of OneDrive and Google Drive".
 - Show the hand cursor on everything that the user can click. `globals.css` gives it to each `button`, `select` and `[role="button"]` that is not disabled. Give other clickable elements the class `cursor-pointer`, for example a `<label>` that switches a checkbox. A drag handle gets `cursor-grab active:cursor-grabbing`.
 - To let the user change the order of a list, use drag and drop with a grip at the left of each row: `useDragSort()`, `DragHandle` and `SortHint` from `packages/ui`. Do not use up/down buttons. Make the rows of one list children of the same element: a finger moves a row step by step among its siblings. See `apps/app-ideen/src/idea-list-view.tsx` and `launcher/src/order-editor.tsx`.
 - When a click shows a sub-page of the app with a button back to the main page (for example the detail of one item), use `useSubPage()` from `@pocket-apps/core/sub-page`. Then the back button of the browser closes the sub-page, and a reload shows it again. Read its JSDoc first.
 - Only a sub-page adds an entry to the browser history. Tabs, filters, a selected item in a list and dialogs do not.
 - Exception: while a process runs that the back gesture must not end by mistake (the timer in `workout-timer`), an app can keep one extra entry and ask before it ends. See `apps/workout-timer/src/back-guard.ts`.
 - For a file dialog, use `FileButton` or `FolderButton` from `packages/core`. Apps use no own `<input type="file">`.
-- To let the user pick a file in OneDrive (for a link to a document, not for a copy), use `OneDriveFileDialog` from `@pocket-apps/core/onedrive-files`. Only a stateful app can use it: its Content Security Policy allows the addresses of Microsoft. In unit tests, give a fake OneDrive with `OneDriveFilesContext` and `fakeOneDriveFiles()` from `@pocket-apps/core/onedrive-files/testing`. To upload a file of the device into the app folder in OneDrive, use `OneDriveUploadDialog`. See `apps/selbstaendig/src/onedrive-buttons.tsx` and the decisions "Pick a document in OneDrive" and "Upload a document to OneDrive". To check whether the file of a link is still there, use `useOneDriveFiles()` with `canFind()` and `find()`, inside `OneDriveAccess`. See `apps/selbstaendig/src/check-documents-dialog.tsx`.
+- To let the user pick a file in OneDrive or Dropbox (for a link to a document, not for a copy), use `CloudFileDialog` from `@pocket-apps/core/cloud-files`, with `service` `"onedrive"` or `"dropbox"`. To upload a file of the device into the folder `Apps/Pocket Apps` of the cloud, use `CloudUploadDialog`. See `apps/selbstaendig/src/cloud-buttons.tsx`. Only a stateful app can use them: its Content Security Policy allows the addresses of both clouds.
+- Keep the `service` and the `id` of the picked file in the data file. A link to Dropbox has the path of the file, so a move ends it: `find(id)` gives the link of today. See `apps/selbstaendig/src/use-current-link.ts`. To check whether a file is still there, use `useCloudFiles(service)` with `find(id)`, inside `CloudAccess`. See `apps/selbstaendig/src/check-documents-dialog.tsx`.
+- In unit tests of these dialogs, give a fake cloud with `CloudFilesContext` and `fakeCloudFiles()` from `@pocket-apps/core/cloud-files/testing`. Read the decisions "Documents in Dropbox", "Pick a document in OneDrive" and "Upload a document to OneDrive" before you change them.
 - To take a photo, show `CameraButton` ("Foto aufnehmen") next to a `FileButton` ("Foto wählen"). `CameraButton` shows only on phones and tablets. See `apps/trainingsbuch/src/ai-entry-dialog.tsx`.
 - Make layouts work in narrow windows (320 px). Write classes for small screens first. Add `sm:` and `md:` classes only for larger screens.
 - Give a grid with one column on a phone the class `grid-cols-1`. Without it, the column is as wide as its widest content, and a long text without a break makes the page wider than the screen.

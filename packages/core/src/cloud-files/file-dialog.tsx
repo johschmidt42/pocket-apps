@@ -11,20 +11,20 @@ import { Label } from "@pocket-apps/ui/components/label";
 import { ChevronRight, FileText, Folder, Search } from "lucide-react";
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { errorText } from "../error-text.ts";
-import { OneDriveAccess } from "./access.tsx";
-import { useOneDriveFiles } from "./files-context.ts";
-import type { OneDriveItem } from "./files.ts";
+import { CloudAccess } from "./access.tsx";
+import { useCloudFiles } from "./context.ts";
+import { SERVICE_NAMES, type CloudItem, type CloudService, type PickedFile } from "./types.ts";
 
-/**
- * The file that the person picked: its name, the web address that opens it in OneDrive, and its
- * folder, for example "/Dokumente/Finanzamt" ("": OneDrive did not tell).
- */
-export type PickedFile = { name: string; link: string; folder: string };
+/** Why the dialog needs the login. Dropbox asks at once for the permission to upload too. */
+const LOGIN_REASONS: Record<CloudService, string> = {
+  onedrive:
+    "Für die Auswahl liest die App die Namen deiner Dateien und Ordner in OneDrive. Bei der ersten Anmeldung fragt Microsoft, ob du das erlaubst. Die App ändert dort nichts.",
+  dropbox:
+    "Für die Auswahl liest die App die Namen deiner Dateien und Ordner in Dropbox. Bei der ersten Anmeldung fragt Dropbox, ob du das erlaubst, und auch das Hochladen. Die App ändert deine Dateien dort nicht.",
+};
 
-const LOGIN_REASON =
-  "Für die Auswahl liest die App die Namen deiner Dateien und Ordner in OneDrive. Bei der ersten Anmeldung fragt Microsoft, ob du das erlaubst. Die App ändert dort nichts.";
-
-type OneDriveFileDialogProps = {
+type CloudFileDialogProps = {
+  service: CloudService;
   open: boolean;
   /** The person picked a file. The dialog does not close itself. */
   onPick: (file: PickedFile) => void;
@@ -32,29 +32,28 @@ type OneDriveFileDialogProps = {
 };
 
 /**
- * Lets the person pick a file in OneDrive: the folders, a search, and the login in a window of
- * its own if there is none. It gives the name of the file, its web address and its folder. The
- * address has the ID of the file, so it stays the same when the person renames or moves the file.
- * The app keeps this address as a link, not the file. Tests give a fake OneDrive with
- * `OneDriveFilesContext`.
+ * Lets the person pick a file in OneDrive or Dropbox: the folders, a search, and the login in a
+ * window of its own if there is none. It gives the ID of the file, its name, its web address and
+ * its folder. The app keeps them, not the file. The ID stays the same when the person renames or
+ * moves the file: `find` gives the file again. Tests give a fake cloud with `CloudFilesContext`.
  */
-export function OneDriveFileDialog({ open, onPick, onClose }: OneDriveFileDialogProps) {
+export function CloudFileDialog({ service, open, onPick, onClose }: CloudFileDialogProps) {
   return (
     // The dialog has no trigger. Thus it calls onOpenChange only to close.
     <Dialog open={open} onOpenChange={onClose}>
       {/* Only the list scrolls: the head, the search and the folders stay at the top. */}
       <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden">
         <DialogHeader>
-          <DialogTitle>Aus OneDrive wählen</DialogTitle>
+          <DialogTitle>Aus {SERVICE_NAMES[service]} wählen</DialogTitle>
           <DialogDescription>
             Wähle die Datei. Die App speichert nur ihren Namen und den Link, nicht die Datei.
           </DialogDescription>
         </DialogHeader>
         {/* Each time the dialog opens, the picker starts again at the top folder. */}
         {open && (
-          <OneDriveAccess reason={LOGIN_REASON}>
-            {(loginLost) => <FilePicker onPick={onPick} loginLost={loginLost} />}
-          </OneDriveAccess>
+          <CloudAccess service={service} reason={LOGIN_REASONS[service]}>
+            {(loginLost) => <FilePicker service={service} onPick={onPick} loginLost={loginLost} />}
+          </CloudAccess>
         )}
       </DialogContent>
     </Dialog>
@@ -63,20 +62,20 @@ export function OneDriveFileDialog({ open, onPick, onClose }: OneDriveFileDialog
 
 /** The items on the screen: of the folder at the end of the trail, or of the search. */
 type Listing =
-  | { kind: "loading" }
-  | { kind: "items"; items: OneDriveItem[] }
-  | { kind: "error"; message: string };
+  { kind: "loading" } | { kind: "items"; items: CloudItem[] } | { kind: "error"; message: string };
 
 type FilePickerProps = {
+  service: CloudService;
   onPick: (file: PickedFile) => void;
   /** A request failed because the login ended in the meantime. */
   loginLost: () => void;
 };
 
-function FilePicker({ onPick, loginLost }: FilePickerProps) {
-  const files = useOneDriveFiles();
+function FilePicker({ service, onPick, loginLost }: FilePickerProps) {
+  const files = useCloudFiles(service);
+  const cloud = SERVICE_NAMES[service];
   /** The folders from the top folder to the folder on the screen. */
-  const [trail, setTrail] = useState<OneDriveItem[]>([]);
+  const [trail, setTrail] = useState<CloudItem[]>([]);
   const [typed, setTyped] = useState("");
   /** The text of the search on the screen. An empty text: the screen shows a folder. */
   const [search, setSearch] = useState("");
@@ -86,15 +85,15 @@ function FilePicker({ onPick, loginLost }: FilePickerProps) {
   const searchId = useId();
 
   /** Shows the folder at the end of `folders`, or the search for `text`. */
-  function load(folders: OneDriveItem[], text: string) {
+  function load(folders: CloudItem[], text: string) {
     setTrail(folders);
     setSearch(text);
     setListing({ kind: "loading" });
     return fetchItems(folders, text);
   }
 
-  /** Asks OneDrive for the items, and shows them when they come. */
-  async function fetchItems(folders: OneDriveItem[], text: string) {
+  /** Asks the cloud for the items, and shows them when they come. */
+  async function fetchItems(folders: CloudItem[], text: string) {
     newest.current += 1;
     const request = newest.current;
     try {
@@ -136,13 +135,13 @@ function FilePicker({ onPick, loginLost }: FilePickerProps) {
         }}
       >
         <Label htmlFor={searchId} className="sr-only">
-          In OneDrive suchen
+          In {cloud} suchen
         </Label>
         <Input
           id={searchId}
           className="min-w-0 flex-1"
           value={typed}
-          placeholder="In OneDrive suchen …"
+          placeholder={`In ${cloud} suchen …`}
           onChange={(event) => {
             setTyped(event.target.value);
           }}
@@ -162,7 +161,7 @@ function FilePicker({ onPick, loginLost }: FilePickerProps) {
               void load([], "");
             }}
           >
-            OneDrive
+            {cloud}
           </Button>
           {trail.map((folder, index) => (
             <span key={folder.id} className="flex min-w-0 items-center gap-x-1">
@@ -233,10 +232,11 @@ function FilePicker({ onPick, loginLost }: FilePickerProps) {
                 className="h-auto min-h-11 w-full justify-start gap-3 rounded-none px-3 py-2 text-left font-normal whitespace-normal"
                 onClick={() => {
                   if (item.kind === "file") {
-                    onPick({ name: item.name, link: item.link, folder: item.folder });
+                    const { id, name, link, folder } = item;
+                    onPick({ service, id, name, link, folder });
                   } else {
                     setTyped("");
-                    // A folder of the search has no trail: its place in OneDrive is not known.
+                    // A folder of the search has no trail: its place in the cloud is not known.
                     void load(search === "" ? [...trail, item] : [item], "");
                   }
                 }}

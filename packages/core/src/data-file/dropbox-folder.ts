@@ -47,7 +47,7 @@ function parseJson(text: string | null): unknown {
 }
 
 /** JSON for the header `Dropbox-API-Arg`. A header takes only ASCII, so other characters are escaped. */
-function apiArg(value: unknown): string {
+export function apiArg(value: unknown): string {
   return JSON.stringify(value).replace(
     /[\u007f-\uffff]/g,
     (character) => `\\u${character.charCodeAt(0).toString(16).padStart(4, "0")}`,
