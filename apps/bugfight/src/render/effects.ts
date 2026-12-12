@@ -333,6 +333,14 @@ const DROP_SPARKS: Record<DropKind, Burst> = {
     size: 7,
     seconds: 1.1,
   },
+  "little-heart": {
+    count: 34,
+    colors: [glow("#ff4a4a"), glow("#ff9a8a"), glow("#ffffff")],
+    slowest: 100,
+    fastest: 420,
+    size: 5,
+    seconds: 0.7,
+  },
   spot: {
     count: 20,
     colors: [glow("#ff6a55"), glow("#ffffff")],

@@ -1,4 +1,4 @@
-import type { BoostKind } from "./drops.ts";
+import type { BoostKind, BossHeart } from "./drops.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { waveOfChoices } from "./rounds.ts";
 import { ALL_POLLEN_BONUS, NO_DAMAGE_BONUS, PLAYER } from "./tuning.ts";
@@ -158,7 +158,7 @@ export type LessonStep =
  *   honey chamber (`sim/honey.ts`): honeypot ants fly slowly through the field and lay drops of honey; Seven dodges
  *   the drops and shoots the ants. It ends after its last pass.
  * - "boss": a boss fight. Only the boss has pollen: all of it falls when it bursts (`sim/pollen-budget.ts`).
- *   The player beats each boss only one time (`isClosed()`). The end boss of a part drops a heart (`dropsHeart()`).
+ *   The player beats each boss only one time (`isClosed()`). Each boss drops a heart (`heartOf()`).
  * - "workshop": no enemies, and the player controls nothing: a tree comes in at the right, the mechanic waves out of
  *   her shop, a hollow in it (`shop`, a place in the field), and Seven flies to her by himself. Or only a mark comes
  *   (`shop.stand`). Then the workshop opens: the player buys upgrades (`offers`, see `content/upgrades.ts`) with
@@ -616,6 +616,13 @@ export function progressOfAll(): CampaignProgress {
   return {
     ...NEW_PROGRESS,
     cleared: [...LEVEL_IDS],
+    // All pollen of each second level: the map shows both marks.
+    earned: Object.fromEntries(
+      CAMPAIGN_LEVELS.filter((_, index) => index % 2 === 0).map(({ level }) => [
+        level.id,
+        mostPollenOf(level),
+      ]),
+    ),
     upgrades: {
       strength: UPGRADES.strength.prices.length,
       magazine: UPGRADES.magazine.prices.length,
@@ -729,6 +736,11 @@ export function mostPollenOf(level: CampaignLevel): number {
   return withBonuses(level, level.pollen, false);
 }
 
+/** True if Seven has all pollen that this level gives: there is nothing more to earn. A workshop has none. */
+export function hasAllPollen(progress: CampaignProgress, level: CampaignLevel): boolean {
+  return level.pollen > 0 && (progress.earned[level.id] ?? 0) >= mostPollenOf(level);
+}
+
 /**
  * The new grains of a won level: its pollen and its bonuses, without the grains that Seven earned in the level before. A
  * level gives its pollen only one time: a new try gives only what he missed (the sums of the levels are fixed).
@@ -755,11 +767,12 @@ export function pollenInGame(
 }
 
 /**
- * True for the end boss of a part: it drops the heart that gives Seven all his spots back for the next chapter (the
- * user's wish, 2026-12-12).
+ * The heart that the boss of a level drops (`BOSS_HEARTS`): the end boss of a part gives Seven all his spots back for
+ * the next chapter, a mini boss gives one spot (the user's wishes, 2026-12-12). Null in a level without a boss.
  */
-export function dropsHeart(level: CampaignLevel): boolean {
-  return level.kind === "boss" && partOf(level).levels.at(-1) === level;
+export function heartOf(level: CampaignLevel): BossHeart | null {
+  if (level.kind !== "boss") return null;
+  return partOf(level).levels.at(-1) === level ? "heart" : "little-heart";
 }
 
 /**

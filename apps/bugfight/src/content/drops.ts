@@ -10,11 +10,17 @@ export const CHANCE_DROPS = ["spot", "charge", "shield", "rush"] as const;
 export type ChanceDrop = (typeof CHANCE_DROPS)[number];
 
 /**
- * All drops. The "heart" never comes by chance: the end boss of a part of the campaign drops it when it bursts, and it
- * gives Seven all his spots back for the next chapter. The level ends only after Seven took it (the user's wish,
- * 2026-12-12).
+ * The hearts of the bosses of the campaign: a boss drops its heart when it bursts (the user's wishes, 2026-12-12).
+ * - "heart": the heart of the end boss of a part. It gives Seven all his spots back for the next chapter. It waits in
+ *   the field, and the level ends only after Seven took it.
+ * - "little-heart": the heart of a mini boss. It gives one spot. It sinks and leaves the field as the other drops do,
+ *   and the level waits until Seven took it or it is gone.
  */
-export const DROP_KINDS = [...CHANCE_DROPS, "heart"] as const;
+export const BOSS_HEARTS = ["heart", "little-heart"] as const;
+export type BossHeart = (typeof BOSS_HEARTS)[number];
+
+/** All drops. The hearts of the bosses never come by chance. */
+export const DROP_KINDS = [...CHANCE_DROPS, ...BOSS_HEARTS] as const;
 export type DropKind = (typeof DROP_KINDS)[number];
 
 /** The drops that last some seconds: the shield of dew and the rush of sugar. */

@@ -18,10 +18,11 @@ import { magazineOfPlayer } from "./upgrades.ts";
  * last. `loot.ts` drops them and moves them; `hits.ts` asks for the shield; the primary weapons ask for the rush.
  */
 
-/** A drop in its bubble at this place: it sinks and sways. The heart comes down in the middle part of the field. */
+/** A drop in its bubble at this place: it sinks and sways. The heart of a boss comes down in the middle part of the field. */
 export function pushDrop(state: GameState, kind: DropKind, atX: number, y: number): void {
   const { heart } = DROPS;
-  const x = kind === "heart" ? Math.min(Math.max(atX, -heart.mostX), heart.mostX) : atX;
+  const ofBoss = kind === "heart" || kind === "little-heart";
+  const x = ofBoss ? Math.min(Math.max(atX, -heart.mostX), heart.mostX) : atX;
   state.loot.push({
     kind: "drop",
     drop: kind,
@@ -40,6 +41,11 @@ export function pushDrop(state: GameState, kind: DropKind, atX: number, y: numbe
 /** True while the heart of a dead end boss waits for Seven: the level ends only after he took it. */
 export function heartWaits(state: GameState): boolean {
   return state.loot.some((piece) => piece.kind === "drop" && piece.drop === "heart");
+}
+
+/** True while the little heart of a dead mini boss sinks: the level does not end before it is taken or gone. */
+export function littleHeartSinks(state: GameState): boolean {
+  return state.loot.some((piece) => piece.kind === "drop" && piece.drop === "little-heart");
 }
 
 /** True while Seven has few spots in the campaign (`rareSpots`): more drops come, and more of them are spots. */
@@ -88,6 +94,7 @@ export function catchDrop(
   const { player } = state;
   switch (kind) {
     case "spot":
+    case "little-heart":
       player.spots = Math.min(player.spots + 1, PLAYER.spots);
       break;
     case "heart":

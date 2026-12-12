@@ -157,7 +157,7 @@ export function dropShower(state: GameState, x: number, y: number, clumps: numbe
   state.showers.push({ x, y, clumps, ticks: ticksOf(BOSS_DEATH.blastSeconds) });
 }
 
-/** The showers of the dead bosses for one tick: each one falls when its boss bursts, and then the heart of an end boss. */
+/** The showers of the dead bosses for one tick: each one falls when its boss bursts, and then its heart (`BOSS_HEARTS`). */
 export function moveShowers(state: GameState): void {
   if (state.showers.length === 0) return;
   for (const shower of state.showers) shower.ticks -= 1;
@@ -165,13 +165,14 @@ export function moveShowers(state: GameState): void {
   // First out of the list: the boss keeps its pollen only until its shower falls (`bossKeepsPollen()`).
   state.showers = state.showers.filter(({ ticks }) => ticks > 0);
   for (const { x, y, clumps } of due) {
-    if (clumps === "heart") {
-      pushDrop(state, "heart", x, y);
+    if (typeof clumps === "string") {
+      pushDrop(state, clumps, x, y);
       continue;
     }
     fallShower(state, x, y, clumps);
-    if (state.round.heart)
-      state.showers.push({ x, y, clumps: "heart", ticks: ticksOf(BOSS_DEATH.heartSeconds) });
+    const { heart } = state.round;
+    if (heart !== null)
+      state.showers.push({ x, y, clumps: heart, ticks: ticksOf(BOSS_DEATH.heartSeconds) });
   }
 }
 

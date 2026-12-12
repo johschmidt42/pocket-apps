@@ -15,7 +15,7 @@ import {
   type SpecialWeapon,
   type WeaponName,
 } from "../content/weapons.ts";
-import type { DropKind } from "../content/drops.ts";
+import type { BossHeart, DropKind } from "../content/drops.ts";
 import type { ArmyPath, FlightPath } from "../content/enemies.ts";
 import type { EnemyKindName, MiniBossPhase, PhaseNumber } from "../content/enemies.ts";
 import { NO_UPGRADES, type Upgrades } from "../content/upgrades.ts";
@@ -1705,9 +1705,9 @@ export type Loot = Pollen | DropLoot;
 
 /**
  * What a dead boss still drops at this place, in `ticks` (`dropShower()`): its clumps of pollen when it bursts, and a
- * moment later the heart of an end boss.
+ * moment later its heart (`BOSS_HEARTS`).
  */
-export type Shower = { x: number; y: number; clumps: number | "heart"; ticks: number };
+export type Shower = { x: number; y: number; clumps: number | BossHeart; ticks: number };
 
 /** The full state of the game. `step()` changes it in place. */
 export type GameState = {
@@ -1813,8 +1813,8 @@ export type RoundState = {
   again: boolean;
   /** True in the campaign: the workshop sells spots, so a spot drop is very rare, but not with few spots (`DROPS.rareSpot`, `DROPS.fewSpots`). */
   rareSpots: boolean;
-  /** True in the fight with the end boss of a part of the campaign: it drops the heart when it bursts. */
-  heart: boolean;
+  /** The heart that the boss of a level of the campaign drops when it bursts (`BOSS_HEARTS`). Null without one. */
+  heart: BossHeart | null;
   /** The tick at which this wave started. */
   startTick: number;
 };
@@ -1835,7 +1835,7 @@ export type RoundRules = {
   staying?: EnemyKindName[];
   again?: boolean;
   rareSpots?: boolean;
-  heart?: boolean;
+  heart?: BossHeart | null;
 };
 
 /**
@@ -1921,7 +1921,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       staying: rules.staying ?? [],
       again: rules.again ?? false,
       rareSpots: rules.rareSpots ?? false,
-      heart: rules.heart ?? false,
+      heart: rules.heart ?? null,
       breakTicks: 0,
       startTick: 0,
     },

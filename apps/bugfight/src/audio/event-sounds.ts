@@ -117,6 +117,7 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
 const DROP_SOUNDS: Record<DropKind, SoundName> = {
   spot: "dropSpot",
   heart: "dropSpot",
+  "little-heart": "dropSpot",
   charge: "dropCharge",
   shield: "dropShield",
   rush: "dropRush",

@@ -187,7 +187,8 @@ export function createLootView(): LootView {
           const size = piece.radius * BUBBLE_SIZE;
           const isHeart = piece.drop === "heart";
           glow.material = isHeart ? heartHalo : haloMaterial;
-          const beat = isHeart ? HEART.beat * heartbeat((time / HEART.seconds) % 1) : 0;
+          const beats = isHeart || piece.drop === "little-heart";
+          const beat = beats ? HEART.beat * heartbeat((time / HEART.seconds) % 1) : 0;
           content.scale.setScalar((isHeart ? HEART.content : CONTENT_SIZE) * (1 + beat));
           content.position.z = isHeart ? 0.8 : 0;
           glow.scale.setScalar(isHeart ? HEART.haloSize : HALO_SIZE);

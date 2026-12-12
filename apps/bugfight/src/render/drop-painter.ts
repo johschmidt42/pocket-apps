@@ -140,7 +140,7 @@ function paintSpot(context: Context): void {
   context.fill();
 }
 
-/** The heart of an end boss: a glossy red heart with the line and the black spots of a ladybug. */
+/** The heart of a boss: a glossy red heart with the line and the black spots of a ladybug. */
 function paintHeart(context: Context): void {
   const outline = () => {
     context.beginPath();
@@ -333,6 +333,7 @@ export function paintContent(kind: DropKind, special: SpecialWeapon): CanvasText
         paintSpot(context);
         return;
       case "heart":
+      case "little-heart":
         paintHeart(context);
         return;
       case "charge":

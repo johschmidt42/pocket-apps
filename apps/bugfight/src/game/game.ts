@@ -9,7 +9,7 @@ import {
   CAMPAIGN_WEAPONS,
   NEW_PROGRESS,
   dropFactorIn,
-  dropsHeart,
+  heartOf,
   canPlay,
   isClosed,
   formOf,
@@ -104,7 +104,7 @@ import {
   startLesson,
   type LessonHint,
 } from "../sim/lesson.ts";
-import { heartWaits } from "../sim/drops.ts";
+import { heartWaits, littleHeartSinks } from "../sim/drops.ts";
 import { roundProgress, waveBanner, type WaveBanner } from "../sim/round.ts";
 import { refillCharges } from "../sim/specials.ts";
 import { applyUpgrades, magazineOfPlayer } from "../sim/upgrades.ts";
@@ -461,21 +461,22 @@ const COLLECT_SECONDS = 6;
 /** After a boss, it waits longer: the player beats a boss only one time, so he cannot come back for its pollen. */
 const COLLECT_BOSS_SECONDS = 9;
 
-/** After Seven took the heart of an end boss, the game runs on for this time: the player sees his spots come back. */
+/** After Seven took the heart of a boss, the game runs on for this time: the player sees his spots come back. */
 const HEART_SECONDS = 1.6;
 
-/** True while a dead boss still holds the end of a won game: until it bursts, and until Seven took its heart. */
+/** True while a dead boss still holds the end of a won game: until it bursts, and while its heart is in the field. */
 function bossHoldsEnd(state: GameState): boolean {
-  return state.showers.length > 0 || heartWaits(state);
+  return state.showers.length > 0 || heartWaits(state) || littleHeartSinks(state);
 }
 
 /**
  * True while a won game still waits for its loot: for the pollen in the field (`COLLECT_SECONDS`), and after the heart of
- * an end boss. `freeSeconds` is the time since the win, or (`boss`) since a dead boss does not hold the end any more.
+ * a boss. `freeSeconds` is the time since the win, or (`boss`) since a dead boss does not hold the end any more.
  */
 function waitsForLoot(state: GameState, freeSeconds: number, boss: boolean): boolean {
   if (state.over !== "won") return false;
-  if (bossHoldsEnd(state) || (state.round.heart && freeSeconds < HEART_SECONDS)) return true;
+  if (bossHoldsEnd(state) || (state.round.heart !== null && freeSeconds < HEART_SECONDS))
+    return true;
   const most = boss ? COLLECT_BOSS_SECONDS : COLLECT_SECONDS;
   return freeSeconds < most && state.loot.some((piece) => piece.kind === "pollen");
 }
@@ -714,7 +715,7 @@ export function createGame(
             drops: level === null ? 0 : dropFactorIn(level),
             staying: level === null ? [] : stayingIn(level),
             rareSpots: true,
-            heart: level !== null && dropsHeart(level),
+            heart: level === null ? null : heartOf(level),
           }
         : {
             toughness: FACTORS.toughness[round.settings.toughness],

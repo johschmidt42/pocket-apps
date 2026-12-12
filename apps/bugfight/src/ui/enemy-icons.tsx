@@ -1124,32 +1124,6 @@ const honeypot = antIcon(
   </>,
 );
 
-/** A big clod of the crumbling roof, with cracks and pebbles, and two crumbs that fall with it. */
-const clod = (
-  <>
-    <path
-      d="M9 12 L16 6.5 L25 7.5 L32 14 L33.5 23 L27.5 31 L17 32.5 L8.5 27 L6 19 Z"
-      fill="#8a6440"
-      stroke={OUTLINE}
-      strokeWidth="1.8"
-      strokeLinejoin="round"
-    />
-    <path d="M10.5 13.5 L16.5 9 L23 9.6 L17 15 L10 18.5 Z" fill="#b08a5e" />
-    <path
-      d="M24 10 L21.5 17 L26 22 L23 30 M21.5 17 L14.5 21.5 L14 28"
-      fill="none"
-      stroke="#4a3018"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <circle cx="29" cy="18" r="1.8" fill="#c9b59a" />
-    <circle cx="18" cy="26" r="1.5" fill="#c9b59a" />
-    <circle cx="7" cy="35" r="2.4" fill="#8a6440" stroke={OUTLINE} strokeWidth="1.2" />
-    <circle cx="33" cy="35.5" r="1.9" fill="#8a6440" stroke={OUTLINE} strokeWidth="1.2" />
-  </>
-);
-
 /**
  * The signs of levels on the map, in place of their numbers (the user, 2026-12-12): the enemy or the hazard that the
  * player meets there. Each level has another sign. A level without a sign shows its number.
@@ -1164,7 +1138,7 @@ export const LEVEL_ICONS: Partial<Record<LevelId, ReactNode>> = {
   storerooms: armyant,
   "honey-chamber": honeypot,
   "fungus-garden": trapjaw,
-  "crumbling-roof": clod,
+  "crumbling-roof": woodant,
   "brood-chambers": kamikaze,
 };
 

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { DROPS, type DropKind } from "../content/drops.ts";
+import { type BossHeart, DROPS, type DropKind } from "../content/drops.ts";
 import { BOSS_DEATH } from "../content/boss-death.ts";
 import { LOOT, PLAYER } from "../content/tuning.ts";
 import { FIRST_ANTS } from "../content/waves.ts";
@@ -306,7 +306,7 @@ test("a dead Seven collects nothing", () => {
 });
 
 test("an end boss drops a heart when it bursts: it waits in the field, and it gives Seven all his spots back", () => {
-  const state = createState(1, { ants: FIRST_ANTS }, { heart: true });
+  const state = createState(1, { ants: FIRST_ANTS }, { heart: "heart" });
   state.enemies = [];
   state.over = "won";
   state.player.spots = 2;
@@ -328,18 +328,18 @@ test("an end boss drops a heart when it bursts: it waits in the field, and it gi
   expect(heartWaits(state)).toBe(false);
 });
 
-test("a boss in the middle of a chapter drops no heart, and the bot flies to the heart of an end boss", () => {
-  const fight = (heart: boolean) => {
+test("the bot flies to the heart of an end boss, and a boss of the free play drops none", () => {
+  const fight = (heart: BossHeart | null) => {
     const state = createState(1, { ants: FIRST_ANTS }, { heart });
     state.enemies = [];
     state.over = "won";
     dropShower(state, 300, 200, 3);
     return state;
   };
-  const plain = fight(false);
+  const plain = fight(null);
   for (let tick = 0; tick < 5 * TICKS_PER_SECOND; tick++) step(plain, NO_INPUT);
   expect(plain.loot.every((piece) => piece.kind === "pollen")).toBe(true);
-  const state = fight(true);
+  const state = fight("heart");
   state.player.spots = 1;
   const bot = createBot();
   for (let tick = 0; tick < 15 * TICKS_PER_SECOND; tick++) step(state, bot(state));

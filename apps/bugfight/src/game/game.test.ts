@@ -1429,7 +1429,7 @@ describe("the campaign", () => {
     game.start();
     await untilTick(state, 1);
     const fight = state();
-    expect(fight.round.heart).toBe(true);
+    expect(fight.round.heart).toBe("heart");
     fight.enemies = [];
     fight.over = "won";
     fight.showers = [{ x: 600, y: 250, clumps: 12, ticks: 30 }];
@@ -1455,6 +1455,40 @@ describe("the campaign", () => {
     expect(game.info()).toMatchObject({ screen: "won", replayAsked: false });
     game.toMap();
     expect(game.info()).toMatchObject({ screen: "campaign", level: null });
+  });
+
+  it("lets a mini boss drop a little heart of one spot: the level waits until Seven took it or it is gone", async () => {
+    const win = async (take: boolean) => {
+      const { game, state } = setup({}, { ...progressBefore("bullet-ant"), spots: 3 });
+      game.openCampaign();
+      game.start();
+      await untilTick(state, 1);
+      const fight = state();
+      fight.enemies = [];
+      fight.over = "won";
+      fight.showers = [{ x: 600, y: 350, clumps: 12, ticks: 30 }];
+      fight.player.x = -700;
+      const died = fight.tick;
+      game.setTimeFactor(20);
+      await untilTick(state, died + 5 * TICKS_PER_SECOND);
+      const heart = fight.loot.find((piece) => piece.kind === "drop");
+      expect(heart).toMatchObject({ drop: "little-heart" });
+      expect(game.info()).toMatchObject({ screen: "playing", hud: { lesson: null } });
+      if (take) {
+        fight.player.x = heart!.x;
+        fight.player.y = heart!.y;
+      }
+      await vi.waitFor(
+        () => {
+          expect(game.info().screen).toBe("won");
+        },
+        { timeout: 10000 },
+      );
+      expect(fight.loot.some((piece) => piece.kind === "drop")).toBe(false);
+      return game.info().progress.spots;
+    };
+    expect(await win(true)).toBe(4);
+    expect(await win(false)).toBe(3);
   });
 
   it("forgets the question of a won level when the player skips the tutorial", () => {

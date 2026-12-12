@@ -15,7 +15,7 @@ import {
   bonusesOf,
   canPlay,
   dropFactorIn,
-  dropsHeart,
+  heartOf,
   isClosed,
   mostPollenOf,
   pollenInGame,
@@ -388,9 +388,14 @@ describe("the campaign", () => {
     expect(canPlay(levelOf("toolbox"), progress)).toBe(true);
   });
 
-  it("lets only the end boss of a part drop the heart", () => {
-    const bosses = CAMPAIGN_LEVELS.map(({ level }) => level).filter(dropsHeart);
-    expect(bosses.map((level) => level.id)).toEqual(["mini-boss", "queen"]);
+  it("lets the end boss of a part drop the heart, a mini boss a little one, and no other level one", () => {
+    const hearts = CAMPAIGN_LEVELS.map(({ level }) => [level.id, heartOf(level)] as const);
+    expect(hearts.filter(([, heart]) => heart !== null)).toEqual([
+      ["mini-boss", "heart"],
+      ["bullet-ant", "little-heart"],
+      ["seed-cracker", "little-heart"],
+      ["queen", "heart"],
+    ]);
   });
 
   it("lets drops come more often in the fight with the queen, and none before the player knows them", () => {

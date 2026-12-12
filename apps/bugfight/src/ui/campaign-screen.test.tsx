@@ -6,6 +6,7 @@ import { expect, it, vi } from "vitest";
 import {
   CAMPAIGN_LEVELS,
   LEVEL_IDS,
+  mostPollenOf,
   progressBefore,
   type CampaignLevel,
 } from "../content/campaign.ts";
@@ -308,4 +309,41 @@ it("asks before a won level starts again, with the spots that Seven has", async 
   expect(onCancelReplay).toHaveBeenCalledOnce();
   await userEvent.click(screen.getByRole("button", { name: "Play again" }));
   expect(onStart).toHaveBeenCalledOnce();
+});
+
+it("marks a won level with a check, one with all its pollen with a golden check, and a beaten boss with a cross", () => {
+  const progress = {
+    ...progressBefore("storerooms"),
+    earned: {
+      "nest-entrance": mostPollenOf(levelOf("nest-entrance")),
+      tunnels: mostPollenOf(levelOf("tunnels")) - 1,
+      "bullet-ant": mostPollenOf(levelOf("bullet-ant")),
+    },
+  };
+  render(
+    <CampaignScreen
+      progress={progress}
+      level={levelOf("storerooms")}
+      sevenColor="red"
+      onLevel={vi.fn()}
+      onSkipTutorial={vi.fn()}
+      onStart={vi.fn()}
+      replayAsked={false}
+      onCancelReplay={vi.fn()}
+      onBack={vi.fn()}
+    />,
+  );
+  expect(screen.getAllByRole("radio").map((button) => button.getAttribute("aria-label"))).toEqual([
+    "Level 1: The Fork (cleared)",
+    "Level 2: The Entrance (cleared, all pollen)",
+    "Level 3: The Tunnels (cleared)",
+    "Level 4: The Nuptial Flight (cleared)",
+    "Level 5: The Bullet Ant (cleared, all pollen)",
+    "Level 6: Workshop (cleared)",
+    "Level 7: The Storerooms",
+  ]);
+  // A check for each won level, also for the boss with all its pollen, and one cross.
+  expect(screen.getAllByTestId("check")).toHaveLength(4);
+  expect(screen.getAllByTestId("golden-check")).toHaveLength(2);
+  expect(screen.getAllByTestId("cross")).toHaveLength(1);
 });

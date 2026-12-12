@@ -1,13 +1,19 @@
 import { ToggleGroup, ToggleGroupItem } from "@pocket-apps/ui/components/toggle-group";
 import { cn } from "@pocket-apps/ui/lib/utils";
-import { Check, Split, Wrench } from "lucide-react";
-import type { ReactNode } from "react";
-import { isClosed, type CampaignLevel, type CampaignPart } from "../content/campaign.ts";
+import { Split, Wrench } from "lucide-react";
+import { Fragment, type ReactNode } from "react";
+import {
+  hasAllPollen,
+  isClosed,
+  type CampaignLevel,
+  type CampaignPart,
+} from "../content/campaign.ts";
 import type { SevenColor } from "../content/seven-colors.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { ACTION_FONT } from "./action-font.ts";
 import { CHOICE_ITEM } from "./choice-style.ts";
 import { BOSS_ICONS, LEVEL_ICONS } from "./enemy-icons.tsx";
+import { LevelMarks } from "./level-marks.tsx";
 import { fogOf, MAP_PLACES, MAP_SIZES, pathStep, shownSteps } from "./map-places.ts";
 import { SEVEN_COLOR_ICONS } from "./seven-color-icons.tsx";
 import { useTexts } from "./texts.ts";
@@ -52,10 +58,11 @@ function signOf(level: CampaignLevel, index: number): ReactNode {
 }
 
 /**
- * The path of one part of the campaign, as a snake (`MAP_PLACES`). It shows the levels that the player won (with a
- * check), and the next one, where a small Seven waits. The player can choose them, but not a closed one: a
- * workshop that he visited, or a boss that he beat. The level after the next one is in the fog: a circle with a question mark. The places after that are hidden (the user's idea of the map: the path grows, and
- * the player does not see where it goes), but the shadow of the end boss waits in the middle from the start.
+ * The path of one part of the campaign, as a snake (`MAP_PLACES`). It shows the levels that the player won (with their
+ * marks, `LevelMarks`), and the next one, where a small Seven waits. The player can choose them, but not a closed one: a
+ * workshop that he visited, or a boss that he beat. The level after the next one is in the fog: a circle with a question
+ * mark. The places after that are hidden (the user's idea of the map: the path grows, and the player does not see where
+ * it goes), but the shadow of the end boss waits in the middle from the start.
  */
 export function LevelMap({
   part,
@@ -121,46 +128,47 @@ export function LevelMap({
         {open.map((level) => {
           const index = part.levels.indexOf(level);
           const cleared = progress.cleared.includes(level.id);
+          const full = cleared && hasAllPollen(progress, level);
           const { place, size } = MAP_PLACES[level.id];
           return (
-            <ToggleGroupItem
-              key={level.id}
-              value={level.id}
-              disabled={isClosed(level, progress)}
-              aria-label={texts.levelLabel(index + 1, texts.levelNames[level.id], cleared)}
-              className={cn(
-                CHOICE_ITEM,
-                ACTION_FONT,
-                // A closed level is dark, not clear: else the path shows through the face of a boss.
-                "disabled:opacity-100 disabled:brightness-50",
-                "pointer-events-auto absolute grid -translate-1/2 skew-x-0 place-items-center rounded-full border-[0.25cqw] p-0 not-italic [&_svg:not([class*='size-'])]:size-auto",
-                MAP_SIZES[size].classes,
-                place,
-              )}
-            >
-              {signOf(level, index)}
+            <Fragment key={level.id}>
+              <ToggleGroupItem
+                value={level.id}
+                disabled={isClosed(level, progress)}
+                aria-label={texts.levelLabel(index + 1, texts.levelNames[level.id], cleared, full)}
+                className={cn(
+                  CHOICE_ITEM,
+                  ACTION_FONT,
+                  // A closed level is dark, not clear: else the path shows through the face of a boss.
+                  // A boss is less dark: its face must show under the painted cross.
+                  "disabled:opacity-100",
+                  level.kind === "boss" ? "disabled:brightness-75" : "disabled:brightness-50",
+                  "pointer-events-auto absolute grid -translate-1/2 skew-x-0 place-items-center rounded-full border-[0.25cqw] p-0 not-italic [&_svg:not([class*='size-'])]:size-auto",
+                  MAP_SIZES[size].classes,
+                  place,
+                )}
+              >
+                {signOf(level, index)}
+                {level === next && (
+                  // The small Seven waits on the next level.
+                  <svg
+                    viewBox="0 0 40 40"
+                    aria-hidden="true"
+                    className="absolute -top-[3.6cqw] size-[3.4cqw] animate-bounce"
+                  >
+                    {SEVEN_COLOR_ICONS[sevenColor]}
+                  </svg>
+                )}
+              </ToggleGroupItem>
               {cleared && (
-                <Check
+                <div
                   aria-hidden="true"
-                  className={cn(
-                    "absolute size-[2cqw] rounded-full bg-[#3f9c3a] p-[0.3cqw] text-white",
-                    size === "step"
-                      ? "-top-[0.6cqw] -right-[0.6cqw]"
-                      : "top-[0.2cqw] right-[0.2cqw]",
-                  )}
-                />
-              )}
-              {level === next && (
-                // The small Seven waits on the next level.
-                <svg
-                  viewBox="0 0 40 40"
-                  aria-hidden="true"
-                  className="absolute -top-[3.6cqw] size-[3.4cqw] animate-bounce"
+                  className={cn("absolute -translate-1/2", MAP_SIZES[size].classes, place)}
                 >
-                  {SEVEN_COLOR_ICONS[sevenColor]}
-                </svg>
+                  <LevelMarks size={size} boss={level.kind === "boss"} full={full} />
+                </div>
               )}
-            </ToggleGroupItem>
+            </Fragment>
           );
         })}
       </ToggleGroup>
