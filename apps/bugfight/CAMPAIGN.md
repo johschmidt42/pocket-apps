@@ -491,6 +491,10 @@ These points in DESIGN.md do not agree with the campaign. Change them when we bu
 - "The special weapons": `refillCharges()` runs at the start of each level, not of each wave.
 - "The mechanic" and "The mentor": they get their roles.
 
+## Wishes for later
+
+- **Battle music for each boss** (the user, 2026-12-12: "boss fights brauchen ihre eigene Kampfmusik, also jeder Boss seine eigene"): each boss fight gets its own track, not one shared track. Not built yet.
+
 ## Open questions
 
 - The number of levels in each chapter, and the number of waves in each level.

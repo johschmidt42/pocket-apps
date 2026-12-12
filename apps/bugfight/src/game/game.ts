@@ -101,7 +101,7 @@ import { refillCharges } from "../sim/specials.ts";
 import { applyUpgrades, magazineOfPlayer } from "../sim/upgrades.ts";
 import { canBuy, LEAST_SPOTS, priceOf, type UpgradeName } from "../content/upgrades.ts";
 import { FORK_WAYS, NO_FORKS, withWay, type ForkWay } from "../content/forks.ts";
-import { createState, fullMagazine, type Player } from "../sim/state.ts";
+import { createState, fullMagazine, type GameState, type Player } from "../sim/state.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { step } from "../sim/step.ts";
 import { createControls, type PointerMode } from "./controls.ts";
@@ -420,6 +420,20 @@ const HIT_STOP_SECONDS = { hit: 0.08, died: 0.16 };
 const SLOW_MOTION = { holdSeconds: 0.9, returnSeconds: 0.9, factor: 0.12 };
 /** After the end of a game, the sim runs on for this time. Thus the player sees the last motion of Seven. */
 const END_SECONDS = { won: 1.7, lost: 1.5 };
+/**
+ * After a win, the game also waits for the pollen in the field: Seven collects it, or it goes away by itself. It waits
+ * at most this time (the user, 2026-12-12: more time to collect all pollen after a won level).
+ */
+const COLLECT_SECONDS = 6;
+
+/** True while a won game still waits for its pollen in the field (`COLLECT_SECONDS`). */
+function waitsForPollen(state: GameState, endSeconds: number): boolean {
+  return (
+    state.over === "won" &&
+    endSeconds < COLLECT_SECONDS &&
+    state.loot.some((piece) => piece.kind === "pollen")
+  );
+}
 
 /** Seven is at the shop of the mechanic: the workshop opens after this time. */
 const WORKSHOP_OPEN_SECONDS = 0.5;
@@ -1017,7 +1031,8 @@ export function createGame(
       }
       if (state.over !== null) {
         endSeconds += seconds;
-        if (endSeconds >= (state.over === "won" ? (wonEnd ?? END_SECONDS.won) : END_SECONDS.lost)) {
+        const endAt = state.over === "won" ? (wonEnd ?? END_SECONDS.won) : END_SECONDS.lost;
+        if (endSeconds >= endAt && !waitsForPollen(state, endSeconds)) {
           // The victory comes at the latest with the end: a fast time of the game must not lose it.
           if (victoryIn !== null) events.push({ type: "wave-cleared" });
           victoryIn = null;

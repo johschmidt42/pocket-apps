@@ -74,9 +74,9 @@ function kindOf(roll: number): GrainKind {
   }
   return (
     KINDS[0] ?? {
-      lit: "#fff",
-      middle: "#ccc",
-      shade: "#333",
+      lit: "#ffffff",
+      middle: "#cccccc",
+      shade: "#333333",
       length: 30,
       width: 16,
       stripes: false,
@@ -85,9 +85,23 @@ function kindOf(roll: number): GrainKind {
   );
 }
 
-/** A color between black (0) and white (2): 1 keeps it. As the CSS filter "brightness". */
-function brightness(context: CanvasRenderingContext2D, light: number): void {
-  context.filter = `brightness(${light.toFixed(2)})`;
+/** A color: red, green and blue from 0 to 255, and the alpha from 0 to 1. */
+type Rgba = readonly [number, number, number, number];
+
+/** The color of "#rrggbb". */
+function rgbaOf(hex: string): Rgba {
+  const value = Number.parseInt(hex.slice(1), 16);
+  return [(value >> 16) & 255, (value >> 8) & 255, value & 255, 1];
+}
+
+/**
+ * A color `light` times as bright, as the CSS filter "brightness": 0 is black, 1 keeps it. The painter does not use the
+ * filter: a filter on each of the many grains stopped the game for some seconds at the start of the boss fight (the
+ * user, 2026-12-12).
+ */
+function lit([red, green, blue, alpha]: Rgba, light: number): string {
+  const part = (value: number) => String(Math.min(255, Math.round(value * light)));
+  return `rgba(${part(red)}, ${part(green)}, ${part(blue)}, ${String(alpha)})`;
 }
 
 /** Paints one grain at (x, y), turned by `angle`, `size` times its length, `light` times its brightness. */
@@ -105,18 +119,17 @@ function paintGrain(
   context.save();
   context.translate(x, y);
   context.rotate(angle);
-  brightness(context, light);
   // Its own small shade on the grains under it, toward the bottom right.
-  context.fillStyle = "rgba(20, 10, 4, 0.35)";
+  context.fillStyle = lit([20, 10, 4, 0.35], light);
   context.beginPath();
   context.ellipse(2.5 * size, 3 * size, halfWidth, halfLength, 0, 0, Math.PI * 2);
   context.fill();
   const gradient = context.createLinearGradient(-halfWidth, -halfLength, halfWidth, halfLength);
-  gradient.addColorStop(0, kind.lit);
-  gradient.addColorStop(0.5, kind.middle);
-  gradient.addColorStop(1, kind.shade);
+  gradient.addColorStop(0, lit(rgbaOf(kind.lit), light));
+  gradient.addColorStop(0.5, lit(rgbaOf(kind.middle), light));
+  gradient.addColorStop(1, lit(rgbaOf(kind.shade), light));
   context.fillStyle = gradient;
-  context.strokeStyle = "rgba(40, 22, 8, 0.8)";
+  context.strokeStyle = lit([40, 22, 8, 0.8], light);
   context.lineWidth = 1.4;
   context.beginPath();
   context.ellipse(0, 0, halfWidth, halfLength, 0, 0, Math.PI * 2);
@@ -124,7 +137,7 @@ function paintGrain(
   context.stroke();
   if (kind.stripes) {
     // A sunflower seed: pale stripes along it.
-    context.strokeStyle = "rgba(236, 222, 196, 0.8)";
+    context.strokeStyle = lit([236, 222, 196, 0.8], light);
     context.lineWidth = 1.6 * size;
     for (const across of [-0.45, 0, 0.45]) {
       context.beginPath();
@@ -134,7 +147,7 @@ function paintGrain(
     }
   } else {
     // The crease along the grain.
-    context.strokeStyle = "rgba(70, 40, 14, 0.7)";
+    context.strokeStyle = lit([70, 40, 14, 0.7], light);
     context.lineWidth = 1.5 * size;
     context.beginPath();
     context.moveTo(0, -halfLength * 0.78);
@@ -142,7 +155,7 @@ function paintGrain(
     context.stroke();
   }
   // A small shine at the top left.
-  context.fillStyle = "rgba(255, 248, 220, 0.7)";
+  context.fillStyle = lit([255, 248, 220, 0.7], light);
   context.beginPath();
   context.ellipse(
     -halfWidth * 0.35,
@@ -239,7 +252,6 @@ export function paintSeedPile(context: CanvasRenderingContext2D): void {
 
   // A soft light on the top of the pile, at its side to the light.
   context.save();
-  context.filter = "none";
   context.globalCompositeOperation = "lighter";
   context.translate(middleX - footX * 0.25, middleY - footY * 0.45);
   context.scale(1, footY / footX);

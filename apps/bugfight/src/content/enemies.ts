@@ -726,8 +726,11 @@ export const NUPTIAL = {
     swarm(53.5, "zigzag", 10, { side: -1, speed: 480 }),
     swarm(57, "loop", 12, { princess: true, speed: 480 }),
   ],
-  /** The time between the starts of two members of a swarm: they fly in a chain. */
-  gapSeconds: 0.17,
+  /**
+   * The time between the starts of two members of a swarm: they fly in a chain. (0.17 first: the members of a slow
+   * swarm touched each other, the user, 2026-12-12.)
+   */
+  gapSeconds: 0.22,
   /** A dead male drops one grain of pollen with this chance, a dead young queen always `princessPollen` grains. */
   dronePollenChance: 0.25,
   princessPollen: 3,
@@ -2402,7 +2405,8 @@ export type SeedCrackerPhase = {
 export const SEED_CRACKER = {
   /** Its body is about 190 units wide: the circle covers its head and its middle. */
   radius: 85,
-  hitPoints: 1600,
+  /** 1600 first: 30 % more (the user, 2026-12-12: the fight was too short). */
+  hitPoints: 2080,
   /**
    * Its entrance (the user's wish, 2026-12-10: as the entrance of the big caterpillar): it sits on its pile of grains,
    * and the pile comes with the ground in the arrival (`ARRIVAL`, `entrySeconds`). It cracks grains on for
