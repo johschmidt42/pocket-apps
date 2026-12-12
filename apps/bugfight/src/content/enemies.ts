@@ -641,6 +641,13 @@ export const RAINDROP = {
   swaySeconds: 1.6,
   /** The grains of pollen that a burst drop drops. */
   pollen: 2,
+  /**
+   * In a level with a fixed sum of pollen: a drop holds between `leastPollen` and `mostPollen` grains. The pollen comes
+   * in `pollenAhead` times as fast as the level: the last big drop falls before the sun is out.
+   */
+  leastPollen: 1,
+  mostPollen: 5,
+  pollenAhead: 1.25,
 };
 
 /**
@@ -731,11 +738,14 @@ export const NUPTIAL = {
    * swarm touched each other, the user, 2026-12-12.)
    */
   gapSeconds: 0.22,
-  /** A dead male drops one grain of pollen with this chance, a dead young queen always `princessPollen` grains. */
-  dronePollenChance: 0.25,
-  princessPollen: 3,
-  /** A perfect swarm drops this many grains more, at the place of its last member. */
-  perfectPollen: 3,
+  /**
+   * The pollen of the level is fixed (60 grains, `content/campaign.ts`): the males of all swarms hold `dronePollen`
+   * grains together, spread evenly over them, and each young queen holds `princessPollen`. A perfect swarm drops
+   * `perfectPollen` more, at the place of its last member. A test checks the sum.
+   */
+  dronePollen: 14,
+  princessPollen: 2,
+  perfectPollen: 2,
   /** The hint at the start shows for this time, the hint of a perfect swarm for `perfectSeconds`. */
   hintSeconds: 5,
   perfectSeconds: 1.6,
@@ -822,8 +832,8 @@ export const HONEY = {
   dropRadius: 16,
   /** An ant lays no drops this near to the bottom edge: there the drops are at once on Seven. */
   noLayBottom: 220,
-  /** A dead honeypot ant drops this many grains of pollen. */
-  pollen: 3,
+  /** A dead honeypot ant drops this many grains of pollen: 35 ants, 70 grains (3 each before 66.0). */
+  pollen: 2,
   /** The hint at the start shows for this time. */
   hintSeconds: 5,
 };
@@ -2405,8 +2415,8 @@ export type SeedCrackerPhase = {
 export const SEED_CRACKER = {
   /** Its body is about 190 units wide: the circle covers its head and its middle. */
   radius: 85,
-  /** 1600 first: 30 % more (the user, 2026-12-12: the fight was too short). */
-  hitPoints: 2080,
+  /** 1600 first. The user found the fight too short and chose 2000 (2026-12-12). */
+  hitPoints: 2000,
   /**
    * Its entrance (the user's wish, 2026-12-10: as the entrance of the big caterpillar): it sits on its pile of grains,
    * and the pile comes with the ground in the arrival (`ARRIVAL`, `entrySeconds`). It cracks grains on for

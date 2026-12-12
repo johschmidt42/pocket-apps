@@ -965,12 +965,14 @@ const ENGLISH = {
   bossLevel: "Boss fight",
   /** Under the name of a workshop on the map. */
   workshopLevel: "Buy upgrades",
+  /** Under the name of a workshop that sells only spots. */
+  spotLevel: "Buy spots",
   /** Under the name of a workshop with a fork on the map. */
   forkLevel: "Choose a way",
   /** The workshop of the mechanic: its heading, her words, the hint, and the button that goes on. */
   workshopTitle: "Workshop",
   workshopGreetings: {
-    promise: "For a few pollen, I make your weapons better. I promise!",
+    promise: "For a few pollen, I paint new spots on your wings. I promise!",
     disguise:
       "Psst! With my false antennas, the ants think I am one of them. Pollen for better weapons?",
     grains:
@@ -979,6 +981,14 @@ const ENGLISH = {
     fork: "Two ways for your stones! Choose one. It stays with you: a swap later costs many pollen.",
   } satisfies Record<WorkshopGreeting, string>,
   workshopHint: "Buy an upgrade",
+  /** The hints of a workshop that sells only spots, and of one that has nothing more to sell. */
+  workshopSpotHint: "Buy a spot",
+  workshopFull: "You have everything. Save your pollen for the next workshop.",
+  /** The label at the weapon: the fire power at the start of a level, and the shots of the magazine. */
+  gaugeStrength: "Your strength",
+  gaugeLevel: (level: number, most: number) => `Level ${String(level)} of ${String(most)}`,
+  gaugeMagazine: "Your magazine",
+  gaugeRounds: (rounds: number) => `${String(rounds)} shots`,
   workshopPoor: "You have too few pollen. Collect more in the levels.",
   workshopDone: "Continue",
   /** An upgrade of the workshop: its name and what it does. */
@@ -988,7 +998,7 @@ const ENGLISH = {
   } satisfies Record<UpgradeName, string>,
   upgradeTexts: {
     strength: "Your fire power starts one level higher.",
-    magazine: "Your primary weapon holds 25 % more shots.",
+    magazine: "Your primary weapon holds 15 % more shots.",
   } satisfies Record<UpgradeName, string>,
   /** The price of an upgrade, the button that buys it, and the mark of an upgrade that the player has. */
   upgradePrice: (pollen: number) => `${String(pollen)} pollen`,
@@ -1063,8 +1073,8 @@ const ENGLISH = {
   /** The lines under the jar of pollen after a won level (the bonus and the pollen of Seven), for a screen reader. */
   pollenSummary: "Your pollen",
   /** The jar of pollen after a won level, for a screen reader. */
-  pollenJar: (pollen: number, dropped: number) =>
-    `Pollen collected: ${String(pollen)} of ${String(dropped)}`,
+  pollenJar: (pollen: number, all: number) =>
+    `Pollen collected: ${String(pollen)} of ${String(all)}`,
   /** The label of the list of the levels on the map, for a screen reader. */
   levels: "Levels",
   /** A level on the map for a screen reader: its number, its name, and if the player won it. */
@@ -1082,6 +1092,15 @@ const ENGLISH = {
     chapter1: "Chapter 1 cleared!",
   } satisfies Record<PartId, string>,
   noDamageBonus: (bonus: number) => `No damage bonus: +${String(bonus)}`,
+  /** After a new try of a won level: the level gives each grain only one time. */
+  newPollen: (gained: number) => `New for you: +${String(gained)}`,
+  /** The map: the pollen that the player has from the chosen level, and all pollen of the level. */
+  levelPollen: (earned: number, all: number) =>
+    `Pollen in this level: ${String(earned)} of ${String(all)}`,
+  /** The button of the log of the play (`?log`), and its sign after a click. */
+  copyLog: "Copy log",
+  logCopied: "Log copied",
+  logNotCopied: "The browser did not copy the log",
   /** The button after a won level, and the button back to the map. */
   next: "Continue",
   toMap: "Map",
@@ -2022,10 +2041,11 @@ const GERMAN: Texts = {
   goToPart: (name) => `Zu ${name}`,
   bossLevel: "Bosskampf",
   workshopLevel: "Upgrades kaufen",
+  spotLevel: "Lebenspunkte kaufen",
   forkLevel: "Wähle einen Weg",
   workshopTitle: "Werkstatt",
   workshopGreetings: {
-    promise: "Für ein paar Pollen mache ich deine Waffen besser. Versprochen!",
+    promise: "Für ein paar Pollen male ich dir neue Lebenspunkte auf. Versprochen!",
     disguise:
       "Psst! Mit meinen falschen Fühlern halten mich die Ameisen für eine von ihnen. Pollen gegen bessere Waffen?",
     grains:
@@ -2034,12 +2054,18 @@ const GERMAN: Texts = {
     fork: "Zwei Wege für deine Kerne! Wähle einen. Er bleibt bei dir: Ein Tausch kostet später viele Pollen.",
   },
   workshopHint: "Kauf ein Upgrade",
+  workshopSpotHint: "Kauf einen Lebenspunkt",
+  workshopFull: "Du hast alles. Spare deine Pollen für die nächste Werkstatt.",
+  gaugeStrength: "Deine Stärke",
+  gaugeLevel: (level, most) => `Stufe ${String(level)} von ${String(most)}`,
+  gaugeMagazine: "Dein Magazin",
+  gaugeRounds: (rounds) => `${String(rounds)} Schuss`,
   workshopPoor: "Du hast zu wenig Pollen. Sammle mehr in den Leveln.",
   workshopDone: "Weiter",
   upgradeNames: { strength: "Stärke", magazine: "Größeres Magazin" },
   upgradeTexts: {
     strength: "Deine Feuerkraft startet eine Stufe höher.",
-    magazine: "Deine Hauptwaffe fasst 25 % mehr Schuss.",
+    magazine: "Deine Hauptwaffe fasst 15 % mehr Schuss.",
   },
   upgradePrice: (pollen) => `${String(pollen)} Pollen`,
   buyOffer: (name, text, pollen) => `${name}: ${text} Kaufen für ${String(pollen)} Pollen`,
@@ -2098,7 +2124,7 @@ const GERMAN: Texts = {
     roof: "Goldene Brocken geben Pollen",
     honey: "Jede platzt voller Pollen",
   },
-  pollenJar: (pollen, dropped) => `Pollen gesammelt: ${String(pollen)} von ${String(dropped)}`,
+  pollenJar: (pollen, all) => `Pollen gesammelt: ${String(pollen)} von ${String(all)}`,
   levels: "Level",
   levelLabel: (number, name, cleared) =>
     `Level ${String(number)}: ${name}${cleared ? " (geschafft)" : ""}`,
@@ -2107,6 +2133,11 @@ const GERMAN: Texts = {
   levelWon: "Level geschafft!",
   partCleared: { tutorial: "Tutorial geschafft!", chapter1: "Kapitel 1 geschafft!" },
   noDamageBonus: (bonus) => `Bonus ohne Schaden: +${String(bonus)}`,
+  newPollen: (gained) => `Neu für dich: +${String(gained)}`,
+  levelPollen: (earned, all) => `Pollen in diesem Level: ${String(earned)} von ${String(all)}`,
+  copyLog: "Log kopieren",
+  logCopied: "Log kopiert",
+  logNotCopied: "Der Browser hat das Log nicht kopiert",
   next: "Weiter",
   toMap: "Zur Karte",
   language: "Sprache",

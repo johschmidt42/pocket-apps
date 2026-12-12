@@ -18,6 +18,7 @@ import {
   progressAfterWay,
   progressAfterWin,
   canLeave,
+  newPollen,
   waysIn,
   wayFreeIn,
   lessonOf,
@@ -117,6 +118,7 @@ import {
   type GallerySpeed,
 } from "./gallery.ts";
 import { createLoop } from "./loop.ts";
+import { createPlayLog } from "./play-log.ts";
 
 /** Numbers for the debug panel. */
 export type Stats = {
@@ -209,13 +211,14 @@ export type Hud = {
 export type Mode = "campaign" | "free";
 
 /**
- * The pollen of a won level of the campaign: what Seven collected, the pollen that the enemies dropped, and the bonus
- * for no damage.
+ * The pollen of a won level of the campaign: what Seven collected, all pollen of the level (its fixed sum), the bonus for
+ * no damage, and the new grains that he keeps: a level gives its pollen only one time (`newPollen()`).
  */
 export type LevelResult = {
   pollen: number;
-  dropped: number;
+  all: number;
   bonus: number;
+  gained: number;
   /** The part of the campaign that the player cleared in one journey (`?flow=journey`), or null after one level. */
   part: PartId | null;
 };
@@ -332,6 +335,8 @@ export type Game = {
   setImmortal: (immortal: boolean) => void;
   /** Debug: gives Seven all charges of the special weapon again. */
   refillCharges: () => void;
+  /** The log of the play (`?log`): all its lines. Null without the option. */
+  playLog: () => string | null;
   /** Makes one tick with no input. Only in the pause. */
   singleTick: () => void;
   dispose: () => void;
@@ -343,6 +348,8 @@ export type GameOptions = {
   debug?: boolean;
   /** Show the hit areas at the start. */
   hitAreas?: boolean;
+  /** Write a log of the play to the console (`play-log.ts`). The menus have a button that copies it. */
+  log?: boolean;
   /** The level of the fire power at the start. */
   level?: number;
   /**
@@ -435,6 +442,10 @@ function waitsForPollen(state: GameState, endSeconds: number): boolean {
   );
 }
 
+/** The sums of the pollen at the start of a journey through a part of the campaign. */
+const NO_JOURNEY: Omit<LevelResult, "part"> = { pollen: 0, all: 0, bonus: 0, gained: 0 };
+/** The log of the play notes a picture that came later than this after the one before. */
+const LATE_PICTURE_SECONDS = 0.25;
 /** Seven is at the shop of the mechanic: the workshop opens after this time. */
 const WORKSHOP_OPEN_SECONDS = 0.5;
 /** A level of the journey is won: the next one starts after this time (a checkpoint), with no slow motion. */
@@ -466,6 +477,7 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
  * - `?enemies=mosquitoes`, `?boss=bigcaterpillar` (or another name in `BOSS_CHOICES`).
  * - `?scene=pond` (or another name in `SCENES`), `?form=fungus` (or another name in `NEST_FORMS`).
  * - `?campaign=mini-boss` (or another id in `LEVEL_IDS`).
+ * - `?log`: a log of the play. It is the only option with which the game still saves (`savesWith()`).
  * - `?formation=ring` (`BLOCK_FORMATIONS`), `?entry=loop` (`BLOCK_ENTRIES`), `?motion=orbit` (`BLOCK_MOTIONS`),
  *   `?flights=2`. A flyby and the lanes ignore `?entry`.
  * - `?special=silk` (or `rocket`), `?core=pierce` (or `split`, `chili`, `resin`: `SEED_CORES`), `?barrel=double` (or
@@ -478,6 +490,7 @@ export function readOptions(search: string): GameOptions {
     hitAreas: query.has("hit"),
     bot: query.has("bot"),
   };
+  if (query.has("log")) options.log = true;
   const level = numberOf(query, "level");
   if (level !== undefined) options.level = level;
   const rows = numberOf(query, "rows");
@@ -519,6 +532,14 @@ export function readOptions(search: string): GameOptions {
   if (query.get("hide_ui") === "true") options.hideUi = true;
   if (query.get("flow") === "journey") options.journey = true;
   return options;
+}
+
+/**
+ * True if a game with this address saves: the address has no options, or only `?log`. The other options are for tests
+ * and the developer: `?scene=` or a game of the bot must not change the save game.
+ */
+export function savesWith(search: string): boolean {
+  return [...new URLSearchParams(search).keys()].every((name) => name === "log");
 }
 
 /** The round at the start: the options of the address first, else the saved round. */
@@ -582,6 +603,17 @@ export function createGame(
   /** The level of the campaign that the map shows: at first the next level. */
   let level: CampaignLevel | null = nextLevel(progress);
   let result: LevelResult | null = null;
+  /** The log of the play, only with `?log`. */
+  const log =
+    options.log === true
+      ? createPlayLog((line) => {
+          console.log(`[bugfight] ${line}`);
+        })
+      : null;
+  /** Notes a new game in the log: its level and what Seven has. */
+  const logStart = () => {
+    if (!inWorkshop()) log?.started(mode === "campaign" ? level : null, progress, state);
+  };
   /** The thing on the workbench of the workshop under the pointer, or null. */
   let workbenchHover: WorkbenchItem | null = null;
   /** True after Seven lost a spot in this game: a level of the campaign gives no bonus then. */
@@ -626,6 +658,7 @@ export function createGame(
         ? {
             toughness: 1,
             pollen: 1,
+            budget: level?.pollen ?? null,
             drops: level !== null && dropsIn(level) ? 1 : 0,
             staying: level === null ? [] : stayingIn(level),
             rareSpots: true,
@@ -690,8 +723,8 @@ export function createGame(
   let alpha = 1;
   /** The presses of the special weapon with no charge left, in this game. */
   let emptyPresses = 0;
-  /** The journey: the pollen that Seven collected and that the enemies dropped in its levels before this one. */
-  let journey = { pollen: 0, dropped: 0 };
+  /** The journey: the pollen of its levels before this one (see `LevelResult`). */
+  let journey = NO_JOURNEY;
   /** The flow of the campaign from the settings. */
   let flow: CampaignFlow = "levels";
   /** The limit of the frame rate from the settings. */
@@ -829,7 +862,8 @@ export function createGame(
     const next = journeyNext();
     if (next === null) return;
     const { x, y, spots, immortal, shieldTicks, rushTicks } = state.player;
-    journey = { pollen: journey.pollen + state.score, dropped: journey.dropped + state.dropped };
+    // After a workshop, there is no result: the sums stay.
+    if (result !== null) journey = result;
     level = next;
     games += 1;
     // In chapter 1, each level has its own part of the nest: Seven flies through a dark passage to it.
@@ -849,6 +883,7 @@ export function createGame(
     resetRun();
     checkpoint += 1;
     checkpointSeconds = CHECKPOINT_SIGN_SECONDS;
+    logStart();
     publish();
   };
   /** The scene that the picture shows: in the campaign the scene of the part of the level, else the chosen scene. */
@@ -858,7 +893,7 @@ export function createGame(
   };
   /** The map shows a level of the campaign: the scene of its part behind it, and a new game of it. */
   const showLevel = () => {
-    journey = { pollen: 0, dropped: 0 };
+    journey = NO_JOURNEY;
     const shown = shownLevel(level);
     if (shown !== undefined) view.setScene(partOf(shown).scene, formOf(shown));
     newGame();
@@ -871,11 +906,13 @@ export function createGame(
     // At the end of a journey, the jar shows the pollen of all its levels.
     result = {
       pollen: journey.pollen + state.score,
-      dropped: journey.dropped + state.dropped,
-      bonus: bonusOf(state.score, hurt),
+      all: journey.all + level.pollen,
+      bonus: journey.bonus + bonusOf(state.score, hurt),
+      gained: journey.gained + newPollen(progress, level, state.score, hurt),
       part: journeyOn() && journeyNext() === null ? partOf(level).id : null,
     };
     winLevel(level, state.score, hurt, state.player.spots);
+    log?.ended(state, result, progress);
   };
 
   /** The level counts as won, with its pollen. A new level opens on the map: the sound plays when the map shows it. */
@@ -970,6 +1007,8 @@ export function createGame(
         events.push(...step(state, options.bot === true ? bot(state) : input));
       }
       bestProgress = Math.max(bestProgress, roundProgress(state));
+      log?.happened(events, state);
+      if (real > LATE_PICTURE_SECONDS) log?.stalled(real, state);
       for (const event of events) {
         if (event.type === "player-hit" || event.type === "player-died") hurt = true;
         if (event.type === "player-hit") loop.hitStop(HIT_STOP_SECONDS.hit);
@@ -1047,6 +1086,8 @@ export function createGame(
             continueJourney();
           } else {
             if (state.over === "won") recordWin();
+            // A level that Seven won is in the log already.
+            if (state.over === "lost" || mode === "free") log?.ended(state, null, progress);
             change(state.over === "won" ? "win" : "lose");
             controls.release();
           }
@@ -1118,17 +1159,20 @@ export function createGame(
       if (screen !== "workshop" || level?.kind !== "workshop") return;
       const price = priceOf(name, progress.upgrades, level.upTo);
       if (price === null || !canBuy(name, progress.upgrades, progress.pollen, level.upTo)) return;
+      const before = progress;
       progress = {
         ...progress,
         pollen: progress.pollen - price,
         upgrades: { ...progress.upgrades, [name]: progress.upgrades[name] + 1 },
       };
+      log?.bought(name, before, progress);
       publish();
     },
     buySpot() {
       if (screen !== "workshop" || level?.kind !== "workshop") return;
       const next = progressAfterSpot(progress);
       if (next === progress) return;
+      log?.bought("spot", progress, next);
       progress = next;
       // Seven flies on with his new spot (in the journey, the next level comes after the workshop).
       state.player.spots = progress.spots;
@@ -1139,6 +1183,7 @@ export function createGame(
       if (!waysIn(level, progress).includes(way)) return;
       const next = progressAfterWay(progress, way, wayFreeIn(level, progress));
       if (next === progress) return;
+      log?.bought(way, progress, next);
       progress = next;
       publish();
     },
@@ -1174,20 +1219,23 @@ export function createGame(
     },
     start() {
       if (screen === "campaign" && level === null) return;
-      if (change("start")) controls.lock();
+      if (!change("start")) return;
+      controls.lock();
+      logStart();
     },
     again() {
       if (nextScreen(screen, "again") === screen) return;
       newGame(true);
       change("again");
       controls.lock();
+      logStart();
     },
     resume() {
       if (change("resume")) controls.lock();
     },
     quit() {
       if (nextScreen(screen, "quit") === screen) return;
-      journey = { pollen: 0, dropped: 0 };
+      journey = NO_JOURNEY;
       newGame();
       change("quit");
     },
@@ -1284,6 +1332,7 @@ export function createGame(
       refillCharges(state);
       publish();
     },
+    playLog: () => log?.text() ?? null,
     singleTick() {
       if (screen !== "paused") return;
       alpha = 1;

@@ -37,14 +37,29 @@ const v9 = z.object({
   frameLimit: z.string(),
 });
 
+/** The steps of the upgrades that the campaign has since 65.0. */
+const MOST = { strength: 2, magazine: 1 };
+
 /**
- * Version 10 (65.0): the ways of the forks of the "Kernspucker" (the user's decision of 2026-12-12): the core of the
- * stones, the barrel and the drum. An old save game has no fork yet: the plain stones, one barrel and the plain drum.
+ * Version 10 (65.0, the user's decisions of 2026-12-12):
+ * - The ways of the forks of the "Kernspucker": the core of the stones, the barrel and the drum. An old save game has no
+ *   fork yet: the plain stones, one barrel and the plain drum.
+ * - The grains that Seven earned in each level: not known in an old save game. Thus a won level gives its pollen once more.
+ * - The campaign has fewer steps of the upgrades: more steps count as the last one.
  */
 export const toV10: Migration = (data) => {
   const old = v9.parse(data);
+  const { strength, magazine } = old.campaign.upgrades;
   return {
     ...old,
-    campaign: { ...old.campaign, forks: { core: "plain", barrel: "single", drum: "plain" } },
+    campaign: {
+      ...old.campaign,
+      upgrades: {
+        strength: Math.min(strength, MOST.strength),
+        magazine: Math.min(magazine, MOST.magazine),
+      },
+      forks: { core: "plain", barrel: "single", drum: "plain" },
+      earned: {},
+    },
   };
 };

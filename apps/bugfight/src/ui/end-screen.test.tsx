@@ -32,7 +32,7 @@ it("after a won level of the campaign, shows its pollen, its bonus and the polle
       won
       score={40}
       campaign={{
-        result: { pollen: 40, dropped: 52, bonus: 20, part: null },
+        result: { pollen: 40, all: 52, bonus: 20, gained: 60, part: null },
         owned: 75,
         spots: 5,
         onMap,
@@ -65,7 +65,7 @@ it("shows no bonus after a level with damage", () => {
       won
       score={40}
       campaign={{
-        result: { pollen: 40, dropped: 40, bonus: 0, part: null },
+        result: { pollen: 40, all: 40, bonus: 0, gained: 5, part: null },
         owned: 40,
         spots: 7,
         onMap: vi.fn(),
@@ -84,7 +84,7 @@ it("names the part after the last level of a journey", () => {
       won
       score={90}
       campaign={{
-        result: { pollen: 90, dropped: 120, bonus: 0, part: "tutorial" },
+        result: { pollen: 90, all: 120, bonus: 0, gained: 90, part: "tutorial" },
         owned: 90,
         spots: 7,
         onMap: vi.fn(),

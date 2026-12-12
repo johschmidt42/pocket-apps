@@ -39,9 +39,20 @@ const V9 = {
   frameLimit: "60",
 };
 
-it("gives the campaign the plain ways of the forks, and keeps the rest", () => {
+it("gives the campaign the plain ways of the forks and no earned pollen, and keeps the rest", () => {
   expect(toV10(V9)).toEqual({
     ...V9,
-    campaign: { ...V9.campaign, forks: { core: "plain", barrel: "single", drum: "plain" } },
+    campaign: {
+      ...V9.campaign,
+      forks: { core: "plain", barrel: "single", drum: "plain" },
+      earned: {},
+    },
+  });
+});
+
+it("takes the steps of the upgrades away that no workshop sells any more", () => {
+  const rich = { ...V9.campaign, upgrades: { strength: 4, magazine: 3 } };
+  expect(toV10({ ...V9, campaign: rich })).toMatchObject({
+    campaign: { pollen: 37, upgrades: { strength: 2, magazine: 1 } },
   });
 });

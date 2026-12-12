@@ -1,7 +1,7 @@
 import { NO_FORKS, STONE_FORK, SWAP_PRICE } from "./forks.ts";
 import { describe, expect, it } from "vitest";
 import { ANT_QUEEN, BAND_MOTIONS, BLOCK_MOTIONS } from "./enemies.ts";
-import { LEAST_SPOTS, NO_UPGRADES, spotPrice } from "./upgrades.ts";
+import { LEAST_SPOTS, NO_UPGRADES, spotPrice, UPGRADES } from "./upgrades.ts";
 import {
   dropsIn,
   movesOfWave,
@@ -14,6 +14,7 @@ import {
   LEVEL_IDS,
   levelToShowIn,
   NEW_PROGRESS,
+  newPollen,
   nextLevel,
   onlyPrimaryIn,
   openLevels,
@@ -51,6 +52,7 @@ describe("the campaign", () => {
       id: "mini-boss",
       kind: "boss",
       boss: "bigcaterpillar",
+      pollen: 40,
     });
   });
 
@@ -96,7 +98,7 @@ describe("the campaign", () => {
     expect(ids[ids.indexOf("seed-cracker") + 1]).toBe("cracker-workshop");
     expect(levelOf("cracker-workshop")).toMatchObject({
       greeting: "grains",
-      upTo: 3,
+      upTo: 2,
       form: "storerooms",
     });
     // The workshops of the nest: high mounds, the second one in the brood chambers with a pupa case. Each has its own
@@ -110,7 +112,7 @@ describe("the campaign", () => {
     expect(levelOf("queen-workshop")).toMatchObject({
       shop: { stand: "brood", trick: "twist" },
       greeting: "ahead",
-      upTo: 3,
+      upTo: 2,
       form: "brood",
     });
     expect(formOf(levelOf("queen-workshop"))).toBe("brood");
@@ -142,13 +144,15 @@ describe("the campaign", () => {
       kind: "boss",
       boss: "antqueen",
       form: "throne",
+      pollen: 100,
     });
     // In her hall, the queen comes after her court. In a boss level without her hall, she does not wait.
     expect(wavesOfLevel(levelOf("queen"))[0]?.antQueen?.gatherSeconds).toBe(
       ANT_QUEEN.gatherSeconds,
     );
     expect(
-      wavesOfLevel({ id: "queen", kind: "boss", boss: "antqueen" })[0]?.antQueen?.gatherSeconds,
+      wavesOfLevel({ id: "queen", kind: "boss", boss: "antqueen", pollen: 0 })[0]?.antQueen
+        ?.gatherSeconds,
     ).toBeUndefined();
     expect(wavesOfLevel(levelOf("mini-boss"))[0]?.antQueen).toBeUndefined();
     // Drops come by chance in chapter 1: the tutorial taught them.
@@ -169,7 +173,7 @@ describe("the campaign", () => {
     expect(wayFreeIn(later, start)).toBe(false);
     expect(canLeave(later, start)).toBe(true);
     const split = progressAfterWay(start, "split", true);
-    expect(split).toMatchObject({ pollen: SWAP_PRICE, forks: { core: "split" } });
+    expect(split).toMatchObject({ pollen: SWAP_PRICE, forks: { core: "split" }, earned: {} });
     expect(canLeave(fork, split)).toBe(true);
     // The choice stays free until the player leaves the workshop with "Continue" (a reload keeps it free).
     expect(wayFreeIn(fork, split)).toBe(true);
@@ -181,7 +185,7 @@ describe("the campaign", () => {
     expect(waysIn(later, split)).toEqual(["pierce"]);
     expect(priceOfWay("pierce", split, false)).toBe(SWAP_PRICE);
     const pierce = progressAfterWay(split, "pierce", false);
-    expect(pierce).toMatchObject({ pollen: 0, forks: { core: "pierce" } });
+    expect(pierce).toMatchObject({ pollen: 0, forks: { core: "pierce" }, earned: {} });
     // Without the pollen, nothing changes.
     expect(progressAfterWay(pierce, "split", false)).toBe(pierce);
     // The way that the player has: nothing to take.
@@ -191,7 +195,14 @@ describe("the campaign", () => {
   it("names the parts in which the player can play, and the level that the map shows in each", () => {
     const tutorial = CAMPAIGN[0]!;
     const chapter = CAMPAIGN[1]!;
-    const start = { cleared: [], pollen: 0, upgrades: NO_UPGRADES, spots: 7, forks: NO_FORKS };
+    const start = {
+      cleared: [],
+      pollen: 0,
+      upgrades: NO_UPGRADES,
+      spots: 7,
+      forks: NO_FORKS,
+      earned: {},
+    };
     expect(openParts(start)).toEqual([tutorial]);
     expect(levelToShowIn(tutorial, start)?.id).toBe("first-wings");
     expect(levelToShowIn(chapter, start)).toBeUndefined();
@@ -251,6 +262,7 @@ describe("the campaign", () => {
       upgrades: NO_UPGRADES,
       spots: 7,
       forks: NO_FORKS,
+      earned: {},
     });
     expect(progressBefore("first-wings")).toEqual(NEW_PROGRESS);
   });
@@ -268,6 +280,7 @@ describe("the campaign", () => {
         upgrades: NO_UPGRADES,
         spots: 7,
         forks: NO_FORKS,
+        earned: {},
       })?.id,
     ).toBe("toolbox");
     // An unknown id (for example of a level that is gone) does no harm.
@@ -278,6 +291,7 @@ describe("the campaign", () => {
         upgrades: NO_UPGRADES,
         spots: 7,
         forks: NO_FORKS,
+        earned: {},
       })?.id,
     ).toBe("toolbox");
     expect(
@@ -287,6 +301,7 @@ describe("the campaign", () => {
         upgrades: NO_UPGRADES,
         spots: 7,
         forks: NO_FORKS,
+        earned: {},
       }),
     ).toBeNull();
   });
@@ -300,6 +315,7 @@ describe("the campaign", () => {
         upgrades: NO_UPGRADES,
         spots: 7,
         forks: NO_FORKS,
+        earned: {},
       }).map((level) => level.id),
     ).toEqual(["first-wings", "toolbox"]);
   });
@@ -307,33 +323,63 @@ describe("the campaign", () => {
   it("knows the part of each level", () => {
     expect(partOf(levelOf("toolbox")).id).toBe("tutorial");
     expect(() =>
-      partOf({ id: "first-wings", kind: "waves", waves: [], amount: 1, onlyPrimary: false }),
+      partOf({
+        id: "first-wings",
+        kind: "waves",
+        waves: [],
+        amount: 1,
+        onlyPrimary: false,
+        pollen: 0,
+      }),
     ).toThrow();
   });
 
-  it("gives a bonus of half the pollen for a level without damage", () => {
-    expect(bonusOf(41, false)).toBe(21);
+  it("gives a bonus of a fifth of the pollen for a level without damage", () => {
+    expect(bonusOf(41, false)).toBe(8);
     expect(bonusOf(41, true)).toBe(0);
   });
 
-  it("counts a won level one time, and adds its pollen and its bonus", () => {
-    const first = progressAfterWin(NEW_PROGRESS, levelOf("first-wings"), 20, false, 7);
+  it("counts a won level one time, and adds its pollen and its bonus; a replay gives only what is new", () => {
+    const level = levelOf("first-wings");
+    const first = progressAfterWin(NEW_PROGRESS, level, 10, true, 7);
     expect(first).toEqual({
       cleared: ["first-wings"],
-      pollen: 30,
+      pollen: 10,
       upgrades: NO_UPGRADES,
       spots: 7,
       forks: NO_FORKS,
+      earned: { "first-wings": 10 },
     });
-    // The player plays a won level again: it counts one time, and its pollen comes again.
+    // The player plays a won level again and collects less: nothing new (else, he could collect pollen without end).
     // Seven keeps the spots that he has left at the end of the level.
-    expect(progressAfterWin(first, levelOf("first-wings"), 10, true, 4)).toEqual({
-      cleared: ["first-wings"],
-      pollen: 40,
-      upgrades: NO_UPGRADES,
-      spots: 4,
-      forks: NO_FORKS,
+    const worse = progressAfterWin(first, level, 8, true, 4);
+    expect(worse).toEqual({ ...first, spots: 4 });
+    // All 15 grains and the bonus of 3: the 8 grains above the first 10 are new.
+    expect(newPollen(worse, level, 15, false)).toBe(8);
+    expect(progressAfterWin(worse, level, 15, false, 7)).toEqual({
+      ...first,
+      pollen: 18,
+      earned: { "first-wings": 18 },
     });
+  });
+
+  it("gives each level a fixed sum of pollen, and no upgrade is for sale in the tutorial", () => {
+    const sumOf = (ids: readonly string[]) => ids.reduce((sum, id) => sum + levelOf(id).pollen, 0);
+    const before = (id: string) => sumOf(LEVEL_IDS.slice(0, LEVEL_IDS.indexOf(levelOf(id).id)));
+    expect(sumOf(["first-wings", "toolbox", "rain", "mini-boss"])).toBe(100);
+    expect(before("nest-workshop")).toBe(300);
+    expect(before("cracker-workshop")).toBe(540);
+    expect(before("queen-workshop")).toBe(670);
+    for (const { level } of CAMPAIGN_LEVELS) {
+      expect(level.pollen > 0).toBe(level.kind !== "workshop");
+    }
+    // The tutorial sells only spots (the user, 2026-12-12). In chapter 1: at most the fire power 3.
+    expect(levelOf("workshop")).toMatchObject({ offers: [], upTo: 0 });
+    for (const id of ["nest-workshop", "cracker-workshop", "queen-workshop"]) {
+      expect(levelOf(id)).toMatchObject({ offers: ["strength", "magazine"], upTo: 2 });
+    }
+    expect(UPGRADES.strength.prices).toEqual([150, 200]);
+    expect(UPGRADES.magazine.prices).toEqual([150]);
   });
 
   it("keeps at least 3 spots after a won level, and sells spots in the workshop at rising prices, up to all", () => {

@@ -166,7 +166,14 @@ export type LessonStep =
  *   only with a way. Each other workshop offers the swap of a way that the player took (`SWAP_PRICE`).
  * The encounter comes later (see CAMPAIGN.md).
  */
-export type CampaignLevel =
+export type CampaignLevel = {
+  /**
+   * The grains of pollen that the level has in all, when nothing hurts Seven and he gets each one (the user's wish,
+   * 2026-12-12: fixed sums, so that the prices of the workshops can fit them). 0 in a workshop. The enemies share them
+   * (`sim/pollen-budget.ts`); the bonus for no damage (`bonusOf()`) comes on top.
+   */
+  pollen: number;
+} & (
   | {
       id: LevelId;
       kind: "waves";
@@ -216,7 +223,8 @@ export type CampaignLevel =
       greeting?: WorkshopGreeting;
       /** Optional. The fork of the workshop: the player takes one of its ways (`content/forks.ts`). */
       fork?: Fork;
-    };
+    }
+);
 
 /** A part of the campaign: its location and its levels. */
 export type CampaignPart = { id: PartId; scene: SceneName; levels: CampaignLevel[] };
@@ -229,6 +237,7 @@ export const CAMPAIGN: CampaignPart[] = [
       // The first lesson: the flight, the "Kernspucker", its drum and the pollen. Then a small block of calm ants.
       {
         id: "first-wings",
+        pollen: 15,
         kind: "lesson",
         steps: [
           {
@@ -254,6 +263,7 @@ export const CAMPAIGN: CampaignPart[] = [
       // that only the gas hurts) is gone: the campaign has no gas (`CAMPAIGN_WEAPONS`, the user's choice of 2026-12-10).
       {
         id: "toolbox",
+        pollen: 25,
         kind: "lesson",
         steps: [
           // A tight group: one target for one rocket (the user's wish).
@@ -275,17 +285,19 @@ export const CAMPAIGN: CampaignPart[] = [
       },
       // The hazard level: a shower of rain (the user wanted it in the tutorial: the player meets each kind of level
       // early).
-      { id: "rain", kind: "hazard", hazard: "rain", seconds: 35 },
-      // The first workshop, before the mini boss (the user's wish): the pollen of the tutorial buys one upgrade.
+      { id: "rain", pollen: 20, kind: "hazard", hazard: "rain", seconds: 35 },
+      // The first workshop, before the mini boss (the user's wish). It sells only spots: the strength and the magazine
+      // come in chapter 1 (the user, 2026-12-12).
       {
         id: "workshop",
+        pollen: 0,
         kind: "workshop",
         // The entrance of the shop at the foot of the tree, right of the middle.
         shop: { x: 230, y: 60 },
-        offers: ["strength", "magazine"],
-        upTo: 1,
+        offers: [],
+        upTo: 0,
       },
-      { id: "mini-boss", kind: "boss", boss: "bigcaterpillar" },
+      { id: "mini-boss", pollen: 40, kind: "boss", boss: "bigcaterpillar" },
     ],
   },
   {
@@ -303,6 +315,7 @@ export const CAMPAIGN: CampaignPart[] = [
       // sister of the mechanic offers the piercing and the splitting stones.
       {
         id: "fork-workshop",
+        pollen: 0,
         kind: "workshop",
         shop: { x: 480, y: 110, stand: "mound" },
         offers: [],
@@ -316,6 +329,7 @@ export const CAMPAIGN: CampaignPart[] = [
       // no harm (the user).
       {
         id: "nest-entrance",
+        pollen: 40,
         kind: "waves",
         form: "entrance",
         waves: [["ants"], ["fireants"], ["ants", "leafcutters"], ["woodants"]],
@@ -334,6 +348,7 @@ export const CAMPAIGN: CampaignPart[] = [
       // them no fun, 2026-12-08.)
       {
         id: "tunnels",
+        pollen: 50,
         kind: "waves",
         form: "tunnels",
         waves: [
@@ -355,15 +370,16 @@ export const CAMPAIGN: CampaignPart[] = [
       },
       // The hazard level: the nuptial flight. Swarms of winged ants fly through the tunnels, and Seven shoots them. (The
       // cave-in was here first: the user found it no fun. The nuptial flight replaced it, 2026-12-10.)
-      { id: "nuptial-flight", kind: "hazard", hazard: "nuptial", form: "tunnels" },
+      { id: "nuptial-flight", pollen: 60, kind: "hazard", hazard: "nuptial", form: "tunnels" },
       // The first mini boss of the chapter (the user's wish, 2026-12-10: the bullet ant comes first, and at least 3
       // levels lie between two mini bosses): the bullet ant lurks in her burrow in the floor of the tunnels.
-      { id: "bullet-ant", kind: "boss", boss: "bulletant", form: "tunnels" },
+      { id: "bullet-ant", pollen: 50, kind: "boss", boss: "bulletant", form: "tunnels" },
       // The first workshop of the chapter, just after the bullet ant (the user, 2026-12-10: a workshop comes after each
       // mini boss): on a high mound of earth in the tunnels. A sister of the mechanic runs it, an ant-mimic jumping
       // spider. Seven flies two loops on his way. (Later, a workshop with a fork comes at the start of each chapter.)
       {
         id: "nest-workshop",
+        pollen: 0,
         kind: "workshop",
         shop: { x: 480, y: 110, stand: "mound", trick: "loops" },
         offers: ["strength", "magazine"],
@@ -374,6 +390,7 @@ export const CAMPAIGN: CampaignPart[] = [
       // The storerooms: first the columns of the army ants alone, then the kinds of ants together.
       {
         id: "storerooms",
+        pollen: 50,
         kind: "waves",
         form: "storerooms",
         waves: [
@@ -396,10 +413,11 @@ export const CAMPAIGN: CampaignPart[] = [
       // The second hazard level (the user's wish, 2026-12-10, after the big ships of Chicken Invaders 3): in the
       // storerooms, where the nest keeps its honey, honeypot ants fly slowly through the field on long paths and lay
       // drops of honey. Seven dodges the drops and shoots the ants for pollen.
-      { id: "honey-chamber", kind: "hazard", hazard: "honey", form: "storerooms" },
+      { id: "honey-chamber", pollen: 70, kind: "hazard", hazard: "honey", form: "storerooms" },
       // The fungus garden of the leafcutter ants: the kamikaze ants alone, mixed waves, and the trap-jaw ants alone.
       {
         id: "fungus-garden",
+        pollen: 60,
         kind: "waves",
         form: "fungus",
         waves: [
@@ -420,14 +438,15 @@ export const CAMPAIGN: CampaignPart[] = [
       },
       // The second mini boss of the chapter (the user's wish, 2026-12-10: each chapter has a mini boss; this chapter
       // of the ants has two): the seed cracker guards the storerooms.
-      { id: "seed-cracker", kind: "boss", boss: "seedcracker", form: "storerooms" },
+      { id: "seed-cracker", pollen: 60, kind: "boss", boss: "seedcracker", form: "storerooms" },
       // The second workshop, just after the seed cracker: on a mound in the storerooms. Seven flies a somersault.
       {
         id: "cracker-workshop",
+        pollen: 0,
         kind: "workshop",
         shop: { x: 480, y: 110, stand: "mound", trick: "flip" },
         offers: ["strength", "magazine"],
-        upTo: 3,
+        upTo: 2,
         form: "storerooms",
         greeting: "grains",
       },
@@ -435,6 +454,7 @@ export const CAMPAIGN: CampaignPart[] = [
       // in each wave, big clods and crumbs fall while the ants fight.
       {
         id: "crumbling-roof",
+        pollen: 60,
         kind: "waves",
         form: "fungus",
         waves: [
@@ -458,6 +478,7 @@ export const CAMPAIGN: CampaignPart[] = [
       // Near the queen: her brood chambers, the longest level.
       {
         id: "brood-chambers",
+        pollen: 70,
         kind: "waves",
         form: "brood",
         waves: [
@@ -482,15 +503,16 @@ export const CAMPAIGN: CampaignPart[] = [
       // covers the left side.)
       {
         id: "queen-workshop",
+        pollen: 0,
         kind: "workshop",
         shop: { x: 480, y: 80, stand: "brood", trick: "twist" },
         offers: ["strength", "magazine"],
-        upTo: 3,
+        upTo: 2,
         form: "brood",
         greeting: "ahead",
       },
       // The queen fights in her own hall: no other level has its look (the user's wish, 2026-12-08).
-      { id: "queen", kind: "boss", boss: "antqueen", form: "throne" },
+      { id: "queen", pollen: 100, kind: "boss", boss: "antqueen", form: "throne" },
     ],
   },
 ];
@@ -529,6 +551,7 @@ export const NEW_PROGRESS: CampaignProgress = {
   upgrades: NO_UPGRADES,
   spots: PLAYER.spots,
   forks: NO_FORKS,
+  earned: {},
 };
 
 /** The progress of a player who won all levels before this level, with no pollen: for tests of a later level. */
@@ -540,6 +563,7 @@ export function progressBefore(id: LevelId): CampaignProgress {
     upgrades: NO_UPGRADES,
     spots: PLAYER.spots,
     forks: NO_FORKS,
+    earned: {},
   };
 }
 
@@ -604,8 +628,21 @@ export function bonusOf(pollen: number, hurt: boolean): number {
 }
 
 /**
- * The progress after a won level: the level counts as won, Seven keeps its pollen and the bonus, and the spots that he
- * has left, but at least `LEAST_SPOTS`: each level starts with them.
+ * The new grains of a won level: its pollen and its bonus, without the grains that Seven earned in the level before. A
+ * level gives its pollen only one time: a new try gives only what he missed (the sums of the levels are fixed).
+ */
+export function newPollen(
+  progress: CampaignProgress,
+  level: CampaignLevel,
+  pollen: number,
+  hurt: boolean,
+): number {
+  return Math.max(pollen + bonusOf(pollen, hurt) - (progress.earned[level.id] ?? 0), 0);
+}
+
+/**
+ * The progress after a won level: the level counts as won, Seven keeps its new pollen (`newPollen()`), and the spots
+ * that he has left, but at least `LEAST_SPOTS`: each level starts with them.
  */
 export function progressAfterWin(
   progress: CampaignProgress,
@@ -617,10 +654,15 @@ export function progressAfterWin(
   const cleared = progress.cleared.includes(level.id)
     ? progress.cleared
     : [...progress.cleared, level.id];
+  const gain = newPollen(progress, level, pollen, hurt);
   return {
     ...progress,
     cleared,
-    pollen: progress.pollen + pollen + bonusOf(pollen, hurt),
+    pollen: progress.pollen + gain,
+    earned:
+      gain === 0
+        ? progress.earned
+        : { ...progress.earned, [level.id]: (progress.earned[level.id] ?? 0) + gain },
     spots: Math.min(Math.max(spots, LEAST_SPOTS), PLAYER.spots),
   };
 }

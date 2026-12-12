@@ -20,6 +20,7 @@ import { FiguresScreen } from "./figures-screen.tsx";
 import { LessonHint } from "./lesson-hint.tsx";
 import { LevelProgress } from "./level-progress.tsx";
 import { LevelToast } from "./level-toast.tsx";
+import { LogButton } from "./log-button.tsx";
 import { PauseScreen } from "./pause-screen.tsx";
 import { Score } from "./score.tsx";
 import { SettingsScreen, type SaveGame } from "./settings-screen.tsx";
@@ -271,6 +272,12 @@ export function Overlay({
       {info.screen !== "playing" && (
         <div className="absolute top-[1.5%] right-[1%]">
           <FullscreenButton fullscreen={fullscreen} />
+        </div>
+      )}
+      {/* The log of the play (`?log`): a button copies it, while the player has the mouse pointer. */}
+      {info.screen !== "playing" && game.playLog() !== null && (
+        <div className="absolute top-[1.5%] right-[5%]">
+          <LogButton textOf={() => game.playLog() ?? ""} />
         </div>
       )}
       {info.debug && (

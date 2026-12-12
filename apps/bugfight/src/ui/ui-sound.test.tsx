@@ -69,7 +69,7 @@ describe("the sounds of the menus", () => {
   });
 
   it("fills the jar with its sound, and pops the confetti at the end", async () => {
-    const { play } = withSounds(<PollenJar pollen={8} dropped={10} after={null} />);
+    const { play } = withSounds(<PollenJar pollen={8} all={10} after={null} />);
     expect(play).toHaveBeenCalledWith("jarFill");
     await vi.waitFor(
       () => {

@@ -1,0 +1,49 @@
+import { expect, it, vi } from "vitest";
+import { NEW_PROGRESS, progressBefore } from "../content/campaign.ts";
+import { TICKS_PER_SECOND } from "../sim/field.ts";
+import { createState } from "../sim/state.ts";
+import { createPlayLog } from "./play-log.ts";
+
+it("writes one line for each thing that counts for the balance, and keeps all lines", () => {
+  const write = vi.fn<(line: string) => void>();
+  const log = createPlayLog(write);
+  const state = createState(1);
+  log.started(null, NEW_PROGRESS, state);
+  state.tick = 10 * TICKS_PER_SECOND;
+  state.score = 12;
+  state.dropped = 20;
+  state.round.budget = 40;
+  state.round.number = 1;
+  state.round.count = 4;
+  state.player.spots = 6;
+  log.happened(
+    [
+      { type: "player-hit" },
+      { type: "special-fired", kind: "rocket", x: 0, y: 0 },
+      { type: "wave-done", number: 1 },
+      { type: "drop-caught", kind: "shield", x: 0, y: 0 },
+      { type: "special-empty" },
+    ],
+    state,
+  );
+  log.stalled(0.4129, state);
+  state.over = "won";
+  const after = { ...progressBefore("toolbox"), pollen: 14 };
+  log.ended(state, { pollen: 12, all: 40, bonus: 2, gained: 14, part: null }, after);
+  log.bought("strength", { ...after, pollen: 160 }, { ...after, pollen: 10 });
+  state.over = "lost";
+  log.ended(state, null, after);
+
+  const lines = log.text().split("\n");
+  expect(write.mock.calls.map(([line]) => line)).toEqual(lines);
+  expect(lines[0]).toMatch(/^START free play: fire power 1, starts with 7 spots \| has pollen 0/);
+  expect(lines[1]).toBe("  10.0s hit: 6 spots left (wave 1)");
+  expect(lines[2]).toBe("  10.0s wave 1 of 4 done: pollen 12 of 20 fallen (level: 40), 6 spots");
+  expect(lines[3]).toBe("  10.0s drop caught: shield");
+  expect(lines[4]).toBe("  10.0s PICTURE LATE: 413 ms");
+  expect(lines[5]).toMatch(
+    /^WON after 10\.0s, hits 1, special shots 1, pollen 12 of 20 fallen \(level: 40\), bonus 2, new 14 \| has pollen 14/,
+  );
+  expect(lines[6]).toMatch(/^BOUGHT strength for 150 \| has pollen 10/);
+  expect(lines[7]).toMatch(/^LOST after .*fallen \(level: 40\) \| has pollen 14/);
+});

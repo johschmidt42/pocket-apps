@@ -25,6 +25,7 @@ it("shows the won levels and the next level, the chosen level, and the pollen of
         upgrades: NO_UPGRADES,
         spots: 7,
         forks: NO_FORKS,
+        earned: {},
       }}
       level={levelOf("toolbox")}
       sevenColor="red"
@@ -68,6 +69,7 @@ it("says that the part is complete after its last level, and has no button that 
         upgrades: NO_UPGRADES,
         spots: 7,
         forks: NO_FORKS,
+        earned: {},
       }}
       level={null}
       sevenColor="yellow"
@@ -91,6 +93,7 @@ it("shows one part at a time; the arrows at its sides go to the part before or a
     upgrades: NO_UPGRADES,
     spots: 7,
     forks: NO_FORKS,
+    earned: {},
   };
   const { rerender } = render(
     <CampaignScreen
@@ -137,6 +140,7 @@ it("says that a level is a boss fight", () => {
         upgrades: NO_UPGRADES,
         spots: 7,
         forks: NO_FORKS,
+        earned: {},
       }}
       level={levelOf("mini-boss")}
       sevenColor="red"

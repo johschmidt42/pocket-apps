@@ -10,7 +10,6 @@ import type { SimEvent } from "./events.ts";
 import { FIELD } from "./field.ts";
 import { dropPollen } from "./loot.ts";
 import { chainSeconds, flewOut, flightPoint, flightTime, flyAlong } from "./flight-paths.ts";
-import { random } from "./random.ts";
 import type { Drone, Enemy, GameState, Swarmer } from "./state.ts";
 
 // The nuptial flight ("Hochzeitsflug"): a hazard level of the ant nest. No enemy attacks. The winged males and the
@@ -87,7 +86,12 @@ export function showsPerfectHint(state: GameState): boolean {
 }
 
 /** The members of a swarm: its males in a chain, and its young queen at the end. They wait for their start. */
-function swarmOf(state: GameState, swarm: NuptialSwarm, index: number): Swarmer[] {
+function swarmOf(
+  state: GameState,
+  group: NuptialGroup,
+  swarm: NuptialSwarm,
+  index: number,
+): Swarmer[] {
   const firstId = state.nextId;
   const gap = ticksOf(NUPTIAL.gapSeconds);
   const shift = shiftOf(state, swarm);
@@ -109,14 +113,34 @@ function swarmOf(state: GameState, swarm: NuptialSwarm, index: number): Swarmer[
     shift,
     flown: 0,
     spoiled: false,
+    pollen: 0,
   });
   const drones: Swarmer[] = Array.from({ length: swarm.count }, (_, place) => ({
     ...member(place),
     kind: "drone",
     hitPoints: DRONE.hitPoints,
+    pollen: dronePollenAt(group, index, place),
   }));
   if (!swarm.princess) return drones;
-  return [...drones, { ...member(swarm.count), kind: "princess", hitPoints: PRINCESS.hitPoints }];
+  const princess: Swarmer = {
+    ...member(swarm.count),
+    kind: "princess",
+    hitPoints: PRINCESS.hitPoints,
+    pollen: NUPTIAL.princessPollen,
+  };
+  return [...drones, princess];
+}
+
+/** The number of the males in the swarms before this one, and in all swarms. */
+function dronesUntil(group: NuptialGroup, index: number): number {
+  return group.swarms.slice(0, index).reduce((sum, { count }) => sum + count, 0);
+}
+
+/** The grains of pollen of a male: the males of the level share `NUPTIAL.dronePollen` grains evenly. */
+function dronePollenAt(group: NuptialGroup, index: number, place: number): number {
+  const before = dronesUntil(group, index) + place;
+  const part = NUPTIAL.dronePollen / dronesUntil(group, group.swarms.length);
+  return Math.floor((before + 1) * part + 1e-9) - Math.floor(before * part + 1e-9);
 }
 
 /** True for a member of a swarm. */
@@ -163,7 +187,7 @@ export function nuptialFlies(
   for (;;) {
     const swarm = group.swarms[director.next];
     if (swarm === undefined || swarm.at > seconds) return;
-    const members = swarmOf(state, swarm, director.next);
+    const members = swarmOf(state, group, swarm, director.next);
     state.enemies.push(...members);
     state.nextId += members.length;
     director.next += 1;
@@ -176,17 +200,11 @@ export function moveSwarmer(_state: GameState, member: Swarmer): void {
 }
 
 /**
- * A member of a swarm is dead: a male drops a grain of pollen now and then, a young queen always some. If it was the
+ * A member of a swarm is dead: it drops its pollen (a young queen always has some, a male now and then). If it was the
  * last member of its swarm and no member got away, the swarm is perfect: its bonus drops in the next tick.
  */
 export function swarmerDied(state: GameState, member: Swarmer): void {
-  const grains =
-    member.kind === "princess"
-      ? NUPTIAL.princessPollen
-      : random(state) < NUPTIAL.dronePollenChance
-        ? 1
-        : 0;
-  if (grains > 0) dropPollen(state, member.x, member.y, grains);
+  if (member.pollen > 0) dropPollen(state, member.x, member.y, member.pollen);
   const others = state.enemies.some(
     (enemy) =>
       isSwarmer(enemy) &&

@@ -409,7 +409,8 @@ test("the bot wins the nuptial flight with the Kernspucker, and a player that do
   const won = play(1, createBot(), 90, "seeds", wave);
   expect(won.state.over).toBe("won");
   expect(won.state.player.spots).toBeGreaterThanOrEqual(5);
-  expect(won.state.score).toBeGreaterThan(30);
+  // Since the pollen of the level is fixed (60 grains, 2026-12-12), the bot collects only about 20 of them.
+  expect(won.state.score).toBeGreaterThan(10);
   expect(play(1, () => NO_INPUT, 90, "seeds", wave).state.over).toBe("lost");
 }, 60000);
 
@@ -425,18 +426,18 @@ test("the bot wins the honey chamber with the Kernspucker, and a player that doe
   const won = play(2, createBot(), 100, "seeds", wave, 2);
   expect(won.state.over).toBe("won");
   expect(won.state.player.spots).toBeGreaterThanOrEqual(2);
-  // The bot does not chase the pollen: since the pollen jumps far (2026-12-10), it collects only about 15 grains.
-  expect(won.state.score).toBeGreaterThan(10);
+  // The bot does not chase the pollen: it collects only about 10 of the 70 grains.
+  expect(won.state.score).toBeGreaterThan(5);
   expect(play(1, () => NO_INPUT, 100, "seeds", wave).state.over).toBe("lost");
 }, 60000);
 
 // The seed cracker, the mini boss of chapter 1: with the "Kernspucker" and the fire power 2 (a player at its place in
 // the chapter), the bot won 5 of 6 games in about 68 seconds and kept 1 or 2 spots; with the fire power 3, 5 of 6 in
-// about 63 seconds (2026-12-10). With the fire power 1, it lost. Then it got 30 % more hit points (the user,
-// 2026-12-12: too short): with the fire power 2, the bot lost 6 of 6; with the fire power 3 (the strength 2 of the
-// workshop before it), it won 4 of 6 in about 71 seconds and kept 1 or 2 spots; with the fire power 4, 6 of 6 in about
-// 40 seconds. A long game can end in another way on the Linux of the CI: the test asks for 3 wins of 4 known games. A
-// player who does nothing died after about 26 seconds.
+// about 63 seconds (2026-12-10). With the fire power 1, it lost. Then it got 25 % more hit points (1600 -> 2000; the
+// user, 2026-12-12: too short). With the fire power 2, the fight takes about 83 seconds: the bot lost 6 of 6, twice with
+// less than 110 of the 2000 hit points left (it does not use its rockets here). With the fire power 3, it won 5 of 6 in
+// about 69 seconds and kept 1 or 2 spots. A long game can end in another way on the Linux of the CI: the test asks for
+// 3 wins of 4 known games. A player who does nothing died after about 26 seconds.
 test("the bot beats the seed cracker with the Kernspucker and the fire power 3 in most games", () => {
   const games = [1, 2, 3, 6].map(
     (seed) => play(seed, createBot(), 120, "seeds", BOSS_WAVES.seedcracker, 3).state,

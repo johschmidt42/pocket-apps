@@ -1516,6 +1516,8 @@ type SwarmMember = PathFlier & {
   swarm: number;
   /** True when a member of its swarm got away: the swarm can no longer be perfect. */
   spoiled: boolean;
+  /** The grains of pollen that it drops when it dies. */
+  pollen: number;
 };
 
 /** A winged male of the nuptial flight. */
@@ -1783,6 +1785,11 @@ export type RoundState = {
   toughness: number;
   /** The chance of pollen is `pollen` times as high. */
   pollen: number;
+  /**
+   * The grains of pollen that a level of the campaign has in all: its enemies share them (`pollen-budget.ts`). Null in the
+   * free play: pollen falls by chance.
+   */
+  budget: number | null;
   /** The chance of a drop is `drops` times as high. 0: no drops. */
   drops: number;
   /**
@@ -1811,6 +1818,7 @@ export type RoundRules = {
   next?: Wave[];
   toughness?: number;
   pollen?: number;
+  budget?: number | null;
   drops?: number;
   staying?: EnemyKindName[];
   again?: boolean;
@@ -1894,6 +1902,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       startCount: enemies.length,
       toughness: rules.toughness ?? 1,
       pollen: rules.pollen ?? 1,
+      budget: rules.budget ?? null,
       drops: rules.drops ?? 1,
       staying: rules.staying ?? [],
       again: rules.again ?? false,

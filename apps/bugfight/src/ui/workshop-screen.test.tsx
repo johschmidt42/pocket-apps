@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { NO_FORKS, SWAP_PRICE, type ForkWay } from "../content/forks.ts";
+import { NEW_PROGRESS } from "../content/campaign.ts";
 import { NO_UPGRADES, type Upgrades } from "../content/upgrades.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { WorkshopScreen } from "./workshop-screen.tsx";
@@ -25,10 +26,11 @@ function workshop(
   };
   const full: CampaignProgress = {
     cleared: [],
-    pollen: 25,
+    pollen: 155,
     upgrades: NO_UPGRADES,
     spots: 7,
     forks: NO_FORKS,
+    earned: {},
     ...progress,
   };
   const view = (next: CampaignProgress, nextWays: Ways) => (
@@ -53,10 +55,10 @@ function workshop(
 it("shows the things on the workbench with their prices; a click on one buys it, and Continue goes on", async () => {
   const { calls } = workshop();
   expect(screen.getByRole("heading", { name: "Workshop" })).toBeVisible();
-  expect(screen.getByRole("img", { name: "Your pollen: 25" })).toBeVisible();
+  expect(screen.getByRole("img", { name: "Your pollen: 155" })).toBeVisible();
   expect(screen.getByRole("status")).toHaveTextContent("Buy an upgrade");
   const magazine = screen.getByRole("button", {
-    name: "Bigger magazine: Your primary weapon holds 25 % more shots. Buy for 20 pollen",
+    name: "Bigger magazine: Your primary weapon holds 15 % more shots. Buy for 150 pollen",
   });
   const user = userEvent.setup();
   await user.click(magazine);
@@ -100,8 +102,8 @@ it("says so when the pollen are too few for each thing, and a click buys nothing
 });
 
 it("sells the next steps in a later workshop: the steps of a workshop before do not count as bought here", () => {
-  workshop({ pollen: 70, upgrades: { strength: 1, magazine: 2 } }, 2);
-  expect(screen.getByRole("button", { name: /^Strength: .* Buy for 60 pollen$/ })).toBeVisible();
+  workshop({ pollen: 200, upgrades: { strength: 1, magazine: 1 } }, 2);
+  expect(screen.getByRole("button", { name: /^Strength: .* Buy for 200 pollen$/ })).toBeVisible();
   expect(screen.getByRole("button", { name: "Bigger magazine: Bought" })).toBeVisible();
   expect(screen.getByRole("status")).toHaveTextContent("Buy an upgrade");
 });
@@ -119,7 +121,14 @@ it.each([
       upTo={2}
       greeting={greeting}
       {...NO_WAYS}
-      progress={{ cleared: [], pollen: 0, upgrades: NO_UPGRADES, spots: 7, forks: NO_FORKS }}
+      progress={{
+        cleared: [],
+        pollen: 0,
+        upgrades: NO_UPGRADES,
+        spots: 7,
+        forks: NO_FORKS,
+        earned: {},
+      }}
       onTakeWay={vi.fn()}
       onBuySpot={vi.fn()}
       onBuy={vi.fn()}
@@ -197,4 +206,36 @@ it("names the way that a swap replaces, also in the workshop of the fork after t
       name: new RegExp(`They replace your splitting stones. Buy for ${String(SWAP_PRICE)} pollen$`),
     }),
   ).toBeVisible();
+});
+
+it("shows the strength and the size of the magazine at the weapon, with what the upgrade added", () => {
+  const { rerender } = workshop();
+  expect(screen.getByText("Level 1 of 3")).toBeVisible();
+  expect(screen.getByText("24 shots")).toBeVisible();
+  rerender({ upgrades: { strength: 2, magazine: 1 } });
+  expect(screen.getByText("Level 3 of 3")).toBeVisible();
+  expect(screen.getByText("+4")).toBeVisible();
+});
+
+it("says in a workshop without upgrades that Seven can buy a spot, or that he has everything", () => {
+  const view = (spots: number) => (
+    <WorkshopScreen
+      greeting="promise"
+      offers={[]}
+      upTo={0}
+      {...NO_WAYS}
+      progress={{ ...NEW_PROGRESS, pollen: 60, spots }}
+      onTakeWay={vi.fn()}
+      onBuySpot={vi.fn()}
+      onBuy={vi.fn()}
+      onHover={vi.fn()}
+      onDone={vi.fn()}
+    />
+  );
+  const { unmount } = render(view(5));
+  expect(screen.getByRole("status")).toHaveTextContent("Buy a spot");
+  expect(screen.queryByRole("button", { name: /^Strength/ })).not.toBeInTheDocument();
+  unmount();
+  render(view(7));
+  expect(screen.getByRole("status")).toHaveTextContent("You have everything");
 });

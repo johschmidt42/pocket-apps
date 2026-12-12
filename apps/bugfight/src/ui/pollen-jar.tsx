@@ -34,16 +34,16 @@ const CONFETTI = [
 /**
  * The jar of pollen at the end of a won level of the campaign (an idea of the user, after the jar of Rayman Legends).
  * The jar fills from its bottom while the number of the collected pollen counts up. It is full when Seven collected
- * all pollen that the enemies dropped. At the end, confetti bursts out of it, and `after` shows (the bonus and the
+ * all pollen of the level. At the end, confetti bursts out of it, and `after` shows (the bonus and the
  * pollen of Seven).
  */
 export function PollenJar({
   pollen,
-  dropped,
+  all,
   after,
 }: {
   pollen: number;
-  dropped: number;
+  all: number;
   after: ReactNode;
 }) {
   const texts = useTexts();
@@ -74,14 +74,14 @@ export function PollenJar({
     };
   }, [play]);
   const eased = 1 - (1 - time) ** 3;
-  const share = dropped === 0 ? 1 : Math.min(pollen / dropped, 1);
+  const share = all === 0 ? 1 : Math.min(pollen / all, 1);
   const done = time >= 1;
   return (
     <div className="flex flex-col items-center gap-[0.6cqw]">
       <div className="relative">
         <JarPicture
           share={share * eased}
-          label={texts.pollenJar(pollen, dropped)}
+          label={texts.pollenJar(pollen, all)}
           className={cn("h-[10cqw]", done && "animate-in duration-300 zoom-in-110")}
         />
         {done && (
@@ -111,7 +111,7 @@ export function PollenJar({
         )}
       >
         {Math.round(pollen * eased)}
-        <span className="text-[1.8cqw] text-[#f4f7ee]"> / {dropped}</span>
+        <span className="text-[1.8cqw] text-[#f4f7ee]"> / {all}</span>
       </p>
       {/* The room of the lines is there from the start: the screen does not jump when they come. */}
       <div

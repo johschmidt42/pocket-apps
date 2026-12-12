@@ -41,7 +41,7 @@ export const NOZZLE = { x: 0, y: 41 };
  * A level of the campaign without damage gives this part of its pollen once more, as a bonus (see CAMPAIGN.md). The
  * workshop makes Seven stronger.
  */
-export const NO_DAMAGE_BONUS = 0.5;
+export const NO_DAMAGE_BONUS = 0.2;
 
 /** The lives of Seven. */
 export const PLAYER = {

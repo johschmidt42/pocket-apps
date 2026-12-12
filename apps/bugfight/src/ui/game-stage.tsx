@@ -3,7 +3,7 @@ import { useFullscreen } from "@pocket-apps/core/use-fullscreen";
 import { Alert, AlertDescription, AlertTitle } from "@pocket-apps/ui/components/alert";
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { useEffect, useRef, useState } from "react";
-import { createGame, readOptions, type Game } from "../game/game.ts";
+import { createGame, readOptions, savesWith, type Game } from "../game/game.ts";
 import { recordsAfter, sameSetup, setupOf } from "../game/saved.ts";
 import { useDataFile, type BugfightData } from "../schema.ts";
 import type { ViewFactory } from "../render/view.ts";
@@ -57,7 +57,7 @@ export function GameStage({
   const fullscreen = useFullscreen();
   const [language, setLanguage] = useState(() => readSavedLanguage(DEFAULT_LANGUAGE));
   const { data, update, hasFolder, chooseFolder, save } = useDataFile();
-  const [plainAddress] = useState(() => window.location.search === "");
+  const [plainAddress] = useState(() => savesWith(window.location.search));
   // The game reads the saved setup once, when it starts. Later, the latest data is in the ref: the game changes it.
   // This effect comes before the effect that starts the game: React runs them in this order.
   const latest = useRef(data);
@@ -131,7 +131,7 @@ export function GameStage({
   // is the setup that the store has or will have: the next pictures do not send it again before the data comes back.
   // The game makes a new progress object only when the player wins a level of the campaign. The records come from the
   // data of the store itself, in the updater.
-  // A page with options in its address saves nothing: the options are for tests and the developer, and `?scene=` or
+  // A page with options in its address saves nothing (only `?log` does, see `savesWith()`): the options are for tests and the developer, and `?scene=` or
   // a game of the bot must not change the save game.
   useEffect(() => {
     if (game === null || !hasFolder || !plainAddress) return;

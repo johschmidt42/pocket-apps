@@ -1,7 +1,8 @@
 import { NO_FORKS, SWAP_PRICE } from "../content/forks.ts";
 import userEvent from "@testing-library/user-event";
-import { LEAST_SPOTS, NO_UPGRADES, spotPrice } from "../content/upgrades.ts";
+import { LEAST_SPOTS, NO_UPGRADES, spotPrice, UPGRADES } from "../content/upgrades.ts";
 import { LEVEL_IDS, progressBefore } from "../content/campaign.ts";
+import { NO_DAMAGE_BONUS } from "../content/tuning.ts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SceneName } from "../content/scenes.ts";
 import type { Part } from "../models/model.ts";
@@ -9,7 +10,7 @@ import type { Moment, View } from "../render/view.ts";
 import type { SoundFrame } from "../audio/game-sounds.ts";
 import type { GameState } from "../sim/state.ts";
 import { DEFAULT_ROUND, RANDOM, roundOf, type Round } from "../content/rounds.ts";
-import { createGame, readOptions, type Game, type GameOptions } from "./game.ts";
+import { createGame, readOptions, savesWith, type Game, type GameOptions } from "./game.ts";
 import type { CampaignProgress } from "../schema.ts";
 
 let game: Game | undefined;
@@ -70,6 +71,44 @@ async function untilTick(state: () => GameState, tick: number): Promise<void> {
     expect(state().tick).toBeGreaterThanOrEqual(tick);
   });
 }
+
+describe("the log of the play", () => {
+  it("is off without the option: no log, and the campaign is saved", () => {
+    expect(setup().game.playLog()).toBeNull();
+    expect(savesWith("")).toBe(true);
+  });
+
+  it("writes the start, the wins and the purchases, and the campaign is still saved", async () => {
+    const write = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    expect(readOptions("?log")).toEqual({ debug: false, hitAreas: false, bot: false, log: true });
+    expect(savesWith("?log")).toBe(true);
+    expect(savesWith("?log&level=5")).toBe(false);
+    const { game } = setup(
+      { log: true, journey: true },
+      { ...progressBefore("rain"), pollen: 60, spots: 5 },
+    );
+    game.openCampaign();
+    game.start();
+    game.setImmortal(true);
+    game.setTimeFactor(40);
+    await vi.waitFor(
+      () => {
+        expect(game.info().screen).toBe("workshop");
+      },
+      { timeout: 15000 },
+    );
+    game.buySpot();
+    const text = game.playLog() ?? "";
+    expect(text).toMatch(
+      /^START rain: fire power 1, starts with 5 spots \| has pollen 60, spots 5/,
+    );
+    expect(text).toContain("WON after");
+    // A workshop is not a game: only what the player buys there is in the log.
+    expect(text).not.toContain("START workshop");
+    expect(text).toMatch(/BOUGHT spot for \d+ \| has pollen \d+, spots 6/);
+    expect(write).toHaveBeenCalled();
+  }, 30000);
+});
 
 describe("the options in the address", () => {
   it("are all off without a query", () => {
@@ -849,7 +888,7 @@ describe("the campaign", () => {
   });
 
   it("counts a won level, with its pollen and the bonus for no damage, and the map shows the next level", async () => {
-    const { game, state } = setup({ bot: true, level: 10 });
+    const { game } = setup({ bot: true, level: 10 });
     game.setImmortal(true);
     game.setTimeFactor(30);
     game.openCampaign();
@@ -862,19 +901,23 @@ describe("the campaign", () => {
     );
     const { score } = game.info().hud;
     expect(score).toBeGreaterThan(0);
+    const bonus = Math.round(score * NO_DAMAGE_BONUS);
+    // The level drops exactly its fixed sum of pollen.
     expect(game.info().result).toEqual({
       pollen: score,
-      dropped: state().dropped,
-      bonus: Math.round(score / 2),
+      all: 15,
+      bonus,
+      gained: score + bonus,
       part: null,
     });
     expect(game.info().hud.progress).toBe(1);
     expect(game.info().progress).toEqual({
       cleared: ["first-wings"],
-      pollen: score + Math.round(score / 2),
+      pollen: score + bonus,
       upgrades: NO_UPGRADES,
       spots: 7,
       forks: NO_FORKS,
+      earned: { "first-wings": score + bonus },
     });
     game.toMap();
     expect(game.info().screen).toBe("campaign");
@@ -885,7 +928,14 @@ describe("the campaign", () => {
   it("starts at the next level of the saved progress, and lets the player choose only the open levels", () => {
     const { game } = setup(
       {},
-      { cleared: ["first-wings"], pollen: 30, upgrades: NO_UPGRADES, spots: 7, forks: NO_FORKS },
+      {
+        cleared: ["first-wings"],
+        pollen: 30,
+        upgrades: NO_UPGRADES,
+        spots: 7,
+        forks: NO_FORKS,
+        earned: {},
+      },
     );
     game.openCampaign();
     expect(game.info().level?.id).toBe("toolbox");
@@ -909,6 +959,7 @@ describe("the campaign", () => {
         upgrades: NO_UPGRADES,
         spots: 7,
         forks: NO_FORKS,
+        earned: {},
       },
     );
     game.openCampaign();
@@ -931,7 +982,14 @@ describe("the campaign", () => {
   it("has no gas, also in the levels with the special weapon: the key 2 does not take it, the free play keeps it", async () => {
     const { game, state, user } = setup(
       { weapon: "spray" },
-      { cleared: ["first-wings"], pollen: 0, upgrades: NO_UPGRADES, spots: 7, forks: NO_FORKS },
+      {
+        cleared: ["first-wings"],
+        pollen: 0,
+        upgrades: NO_UPGRADES,
+        spots: 7,
+        forks: NO_FORKS,
+        earned: {},
+      },
     );
     game.openCampaign();
     expect(game.info().level?.id).toBe("toolbox");
@@ -954,18 +1012,11 @@ describe("the campaign", () => {
   });
 
   it("opens the workshop at the shop of the mechanic: an upgrade costs pollen and lasts in the next levels", async () => {
-    const { game, state } = setup(
-      {},
-      {
-        cleared: ["first-wings", "toolbox", "rain"],
-        pollen: 30,
-        upgrades: NO_UPGRADES,
-        spots: 7,
-        forks: NO_FORKS,
-      },
-    );
+    const [price = 0] = UPGRADES.strength.prices;
+    const before = { ...progressBefore("nest-workshop"), pollen: price + 10 };
+    const { game, state } = setup({}, before);
     game.openCampaign();
-    expect(game.info().level?.id).toBe("workshop");
+    expect(game.info().level?.id).toBe("nest-workshop");
     game.start();
     await untilTick(state, 1);
     // A scene: no hint, no bar of the way to the goal.
@@ -973,7 +1024,7 @@ describe("the campaign", () => {
     expect(game.info().hud.progress).toBeNull();
     // Nothing to buy outside of the workshop.
     game.buyUpgrade("strength");
-    expect(game.info().progress.pollen).toBe(30);
+    expect(game.info().progress.pollen).toBe(price + 10);
     // Seven flies to the shop by himself: the workshop opens.
     game.setTimeFactor(10);
     await vi.waitFor(
@@ -984,28 +1035,60 @@ describe("the campaign", () => {
     );
     game.setTimeFactor(1);
     game.buyUpgrade("strength");
-    expect(game.info().progress).toMatchObject({
-      pollen: 10,
-      upgrades: { strength: 1, magazine: 0 },
-      spots: 7,
-    });
+    const after = { pollen: 10, upgrades: { strength: 1, magazine: 0 }, spots: 7 };
+    expect(game.info().progress).toMatchObject(after);
     // Too few pollen for the second one, and no second step of the first one.
     game.buyUpgrade("magazine");
     game.buyUpgrade("strength");
-    expect(game.info().progress).toMatchObject({
-      pollen: 10,
-      upgrades: { strength: 1, magazine: 0 },
-      spots: 7,
-    });
+    expect(game.info().progress).toMatchObject(after);
     game.leaveWorkshop();
     expect(game.info().screen).toBe("campaign");
-    expect(game.info().progress.cleared).toContain("workshop");
-    expect(game.info().level?.id).toBe("mini-boss");
+    expect(game.info().progress.cleared).toContain("nest-workshop");
+    expect(game.info().level?.id).toBe("storerooms");
     // The next level has the upgrade: the fire power starts one level higher.
     game.start();
     await untilTick(state, 1);
     expect(state().player.level).toBe(2);
   });
+
+  it("sells no upgrade in the workshop of the tutorial, also to a rich player", async () => {
+    const { game } = setup({}, { ...progressBefore("workshop"), pollen: 999 });
+    game.openCampaign();
+    game.start();
+    game.setTimeFactor(10);
+    await vi.waitFor(
+      () => {
+        expect(game.info().screen).toBe("workshop");
+      },
+      { timeout: 5000 },
+    );
+    game.buyUpgrade("strength");
+    game.buyUpgrade("magazine");
+    expect(game.info().progress).toMatchObject({ pollen: 999, upgrades: NO_UPGRADES });
+  });
+
+  it("gives the pollen of a level one time: a replay after a reload gives nothing new", async () => {
+    const win = async (progress: CampaignProgress) => {
+      const { game } = setup({ bot: true, level: 10 }, progress);
+      game.setImmortal(true);
+      game.setTimeFactor(30);
+      game.openCampaign();
+      game.chooseLevel("first-wings");
+      game.start();
+      await vi.waitFor(
+        () => {
+          expect(game.info().screen).toBe("won");
+        },
+        { timeout: 15000 },
+      );
+      return game.info();
+    };
+    // The saved progress says that the player has all the pollen of the level, with the bonus.
+    const saved = { ...progressBefore("toolbox"), pollen: 18, earned: { "first-wings": 18 } };
+    const again = await win(saved);
+    expect(again.result).toMatchObject({ all: 15, gained: 0 });
+    expect(again.progress).toEqual(saved);
+  }, 30000);
 
   it("keeps the spots of Seven from level to level: a level starts with them, and a won level keeps what is left", async () => {
     const { game, state } = setup(
@@ -1016,6 +1099,7 @@ describe("the campaign", () => {
         upgrades: NO_UPGRADES,
         spots: 6,
         forks: NO_FORKS,
+        earned: {},
       },
     );
     game.openCampaign();
@@ -1045,6 +1129,7 @@ describe("the campaign", () => {
         upgrades: NO_UPGRADES,
         spots: 1,
         forks: NO_FORKS,
+        earned: {},
       },
     );
     game.openCampaign();
@@ -1073,6 +1158,7 @@ describe("the campaign", () => {
         upgrades: NO_UPGRADES,
         spots: 5,
         forks: NO_FORKS,
+        earned: {},
       },
     );
     game.openCampaign();
@@ -1105,7 +1191,14 @@ describe("the campaign", () => {
     const tutorial = ["first-wings", "toolbox", "rain", "workshop", "mini-boss"];
     const { game, state } = setup(
       {},
-      { cleared: tutorial, pollen: 10, upgrades: NO_UPGRADES, spots: 7, forks: NO_FORKS },
+      {
+        cleared: tutorial,
+        pollen: 10,
+        upgrades: NO_UPGRADES,
+        spots: 7,
+        forks: NO_FORKS,
+        earned: {},
+      },
     );
     game.openCampaign();
     expect(game.info().level?.id).toBe("fork-workshop");
@@ -1127,7 +1220,10 @@ describe("the campaign", () => {
     expect(game.info().screen).toBe("workshop");
     game.takeWay("pierce");
     game.takeWay("split");
-    expect(game.info().progress).toMatchObject({ pollen: 10, forks: { core: "split" } });
+    expect(game.info().progress).toMatchObject({
+      pollen: 10,
+      forks: { core: "split" },
+    });
     game.leaveWorkshop();
     expect(game.info()).toMatchObject({ screen: "campaign", wayFree: false });
     expect(game.info().level?.id).toBe("nest-entrance");
@@ -1139,7 +1235,7 @@ describe("the campaign", () => {
     const before = progressBefore("nest-workshop");
     const { game, state } = setup(
       {},
-      { ...before, pollen: SWAP_PRICE + 5, forks: { ...NO_FORKS, core: "pierce" } },
+      { ...before, pollen: SWAP_PRICE + 5, forks: { ...NO_FORKS, core: "pierce" }, earned: {} },
     );
     game.openCampaign();
     expect(game.info().level?.id).toBe("nest-workshop");
@@ -1174,6 +1270,7 @@ describe("the campaign", () => {
       upgrades: NO_UPGRADES,
       spots: 5,
       forks: NO_FORKS,
+      earned: {},
     });
     game.openCampaign();
     game.start();
@@ -1211,6 +1308,7 @@ describe("the campaign", () => {
       upgrades: NO_UPGRADES,
       spots: 7,
       forks: NO_FORKS,
+      earned: {},
     });
     game.openCampaign();
     expect(game.info().level?.id).toBe("rain");
@@ -1236,7 +1334,6 @@ describe("the campaign", () => {
       },
       { timeout: 15000 },
     );
-    game.buyUpgrade("strength");
     game.leaveWorkshop();
     // He leaves the shop: the game runs again, and the mini boss comes when the tree is gone.
     expect(game.info().screen).toBe("playing");
@@ -1249,8 +1346,6 @@ describe("the campaign", () => {
     );
     expect(game.info().screen).toBe("playing");
     expect(game.info().progress.cleared).toContain("workshop");
-    // The upgrade counts at once.
-    expect(state().player.level).toBe(2);
     expect(state().player.immortal).toBe(true);
   }, 60000);
 
@@ -1285,6 +1380,7 @@ describe("the campaign", () => {
       upgrades: NO_UPGRADES,
       spots: 7,
       forks: NO_FORKS,
+      earned: {},
     };
     const flight = setup({}, progress);
     flight.game.setFlow("journey");
@@ -1326,6 +1422,7 @@ describe("the campaign", () => {
         upgrades: NO_UPGRADES,
         spots: 7,
         forks: NO_FORKS,
+        earned: {},
       },
     );
     game.openCampaign();
@@ -1343,6 +1440,7 @@ describe("the campaign", () => {
       upgrades: NO_UPGRADES,
       spots: 7,
       forks: NO_FORKS,
+      earned: {},
     });
     game.openCampaign();
     expect(game.info().level?.id).toBe("mini-boss");
@@ -1374,6 +1472,7 @@ describe("the campaign", () => {
         upgrades: NO_UPGRADES,
         spots: 7,
         forks: { ...NO_FORKS, core: "pierce" },
+        earned: {},
       },
     );
     game.openCampaign();
@@ -1389,7 +1488,10 @@ describe("the campaign", () => {
     game.setTimeFactor(1);
     expect(game.info().wayFree).toBe(true);
     game.takeWay("split");
-    expect(game.info().progress).toMatchObject({ pollen: 10, forks: { core: "split" } });
+    expect(game.info().progress).toMatchObject({
+      pollen: 10,
+      forks: { core: "split" },
+    });
     game.leaveWorkshop();
     expect(state().player.core).toBe("split");
     expect(game.info().progress.cleared).toContain("fork-workshop");
@@ -1404,6 +1506,7 @@ describe("the campaign", () => {
         upgrades: NO_UPGRADES,
         spots: 7,
         forks: NO_FORKS,
+        earned: {},
       },
     );
     game.openCampaign();
@@ -1421,6 +1524,7 @@ describe("the campaign", () => {
         upgrades: NO_UPGRADES,
         spots: 7,
         forks: NO_FORKS,
+        earned: {},
       },
     );
     // Seven waits at the bottom and does not shoot: the mini boss hits him soon.
@@ -1440,6 +1544,7 @@ describe("the campaign", () => {
       upgrades: NO_UPGRADES,
       spots: 7,
       forks: NO_FORKS,
+      earned: {},
     });
     game.again();
     expect(game.info().screen).toBe("playing");

@@ -4,7 +4,7 @@ import { DEFAULT_ROUND } from "./content/rounds.ts";
 import { schema } from "./schema.ts";
 
 describe("the data file of Bugfight", () => {
-  it("is at schema version 10: the campaign keeps the ways of the forks of the Kernspucker", () => {
+  it("is at schema version 10: the campaign keeps the ways of the forks of the Kernspucker, and the pollen of each level", () => {
     expect(currentVersion(schema)).toBe(10);
   });
 
@@ -21,6 +21,7 @@ describe("the data file of Bugfight", () => {
       upgrades: { strength: 0, magazine: 0 },
       spots: 7,
       forks: { core: "plain", barrel: "single", drum: "plain" },
+      earned: {},
     });
   });
 

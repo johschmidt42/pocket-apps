@@ -54,7 +54,7 @@ export function EndScreen({
       >
         <PollenJar
           pollen={score}
-          dropped={campaign.result?.dropped ?? score}
+          all={campaign.result?.all ?? score}
           after={
             <>
               {campaign.result !== null && campaign.result.bonus > 0 && (
@@ -62,6 +62,13 @@ export function EndScreen({
                   {texts.noDamageBonus(campaign.result.bonus)}
                 </p>
               )}
+              {campaign.result !== null &&
+                campaign.result.gained < campaign.result.pollen + campaign.result.bonus && (
+                  // Seven played the level before: it gives each grain only one time.
+                  <p className={cn(LINE, "text-[1.7cqw] text-[#ffd83a]")}>
+                    {texts.newPollen(campaign.result.gained)}
+                  </p>
+                )}
               <p className={cn(LINE, "text-[1.7cqw]")}>
                 {texts.pollenOwned(campaign.owned)} ·{" "}
                 {texts.spotsOwned(campaign.spots, PLAYER.spots)}

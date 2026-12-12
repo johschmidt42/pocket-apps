@@ -33,7 +33,8 @@ import { FRAME_LIMITS } from "./content/frame-limits.ts";
  *   `content/campaign.ts`), and the pollen that Seven has. An unknown id does no harm: the game asks only for the ids
  *   of its levels, and the steps of the upgrades of the workshop that the player bought (`content/upgrades.ts`), and the
  *   spots of Seven: they stay from level to level, and the player buys more in the workshop, and the ways of the forks
- *   of the "Kernspucker" (`content/forks.ts`).
+ *   of the "Kernspucker" (`content/forks.ts`), and `earned`: the grains that he earned in each level, by its id. A level
+ *   gives its pollen only one time.
  * - `sound`: the volume of the music and of the sounds, from 0 to 1, and if the game is muted (the key M).
  * - `flow`: the flow of the campaign, a setting (`CAMPAIGN_FLOWS` in `content/campaign.ts`).
  * - `frameLimit`: the limit of the frame rate, a setting (`content/frame-limits.ts`).
@@ -56,6 +57,7 @@ const campaignSchema = z.object({
   upgrades: upgradesSchema,
   spots: z.number().int().min(1).max(PLAYER.spots),
   forks: forksSchema,
+  earned: z.record(z.string(), count),
 });
 
 const volume = z.number().min(0).max(1);
@@ -96,6 +98,7 @@ export const schema = defineDataSchema<BugfightData>({
       upgrades: NO_UPGRADES,
       spots: PLAYER.spots,
       forks: NO_FORKS,
+      earned: {},
     },
     sound: { music: 1, effects: 1, muted: false },
     flow: "levels",

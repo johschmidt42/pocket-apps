@@ -25,6 +25,15 @@ import { SEVEN_COLOR_ICONS } from "./seven-color-icons.tsx";
 import { useTexts } from "./texts.ts";
 import { useUiSound } from "./ui-sound.ts";
 
+/** The line under the name of a workshop: what the player does there. */
+function workshopLine(
+  { fork, offers }: Extract<CampaignLevel, { kind: "workshop" }>,
+  texts: ReturnType<typeof useTexts>,
+): string {
+  if (fork !== undefined) return texts.forkLevel;
+  return offers.length === 0 ? texts.spotLevel : texts.workshopLevel;
+}
+
 /** A step of the path between two levels: a short dashed line. */
 function PathStep() {
   return (
@@ -208,11 +217,15 @@ export function CampaignScreen({
             </p>
             {(level.kind === "boss" || level.kind === "workshop") && (
               <p className="text-[1.4cqw] font-bold tracking-[0.3em] uppercase [text-shadow:0_2px_8px_rgb(0_0_0/0.8)]">
-                {level.kind === "boss"
-                  ? texts.bossLevel
-                  : level.fork !== undefined
-                    ? texts.forkLevel
-                    : texts.workshopLevel}
+                {level.kind === "boss" ? texts.bossLevel : workshopLine(level, texts)}
+              </p>
+            )}
+            {level.pollen > 0 && (
+              <p className="text-[1.4cqw] font-bold text-[#ffd83a] [text-shadow:0_2px_8px_rgb(0_0_0/0.8)]">
+                {texts.levelPollen(
+                  Math.min(progress.earned[level.id] ?? 0, level.pollen),
+                  level.pollen,
+                )}
               </p>
             )}
           </div>

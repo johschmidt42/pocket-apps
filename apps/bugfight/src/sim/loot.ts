@@ -4,6 +4,7 @@ import { LOOT } from "../content/tuning.ts";
 import { catchDrop, pickDrop, pushDrop } from "./drops.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
+import { hasBoss, lootersLeft, openGrains } from "./pollen-budget.ts";
 import { random } from "./random.ts";
 import {
   PLAYER_HIT_RADIUS,
@@ -23,14 +24,19 @@ function grainsOf(pick: number): number {
   return 1;
 }
 
-/** A clump of `grains` grains of pollen at this place, with this speed. */
+/**
+ * A clump of `grains` grains of pollen at this place, with this speed. In a level with a fixed sum of pollen, a clump
+ * never has more grains than the level has left (`openGrains()`).
+ */
 function pushPollen(
   state: GameState,
   x: number,
   y: number,
-  grains: number,
+  wanted: number,
   speed: { x: number; y: number },
 ): void {
+  const grains = Math.min(wanted, openGrains(state));
+  if (grains <= 0) return;
   state.dropped += grains;
   state.loot.push({
     kind: "pollen",
@@ -52,6 +58,9 @@ function pushPollen(
  * each fourth enemy). The settings "drops" and "pollen" of the round make them more or less often. While the steps of
  * a lesson run, no drop comes by chance: a lesson brings its own drop (the step "catch").
  *
+ * In a level of the campaign, the sum of the pollen is fixed (`round.budget`): the enemies of a wave share its pollen,
+ * and the last one drops the rest (`dropShare()`).
+ *
  * The random numbers: the fights use `random(state)` for the loot just as often as before the livelier pollen
  * (2026-12-10): the chance, the grains and the side of a clump. All other chance of the pollen comes from its own
  * generator (`lootDice`). Thus a change of the jumps of the pollen does not change the fights.
@@ -67,12 +76,50 @@ export function dropLoot(state: GameState, x: number, y: number): void {
     ) {
       state.sinceDrop = 0;
       pushDrop(state, pickDrop(state.player, random(state), state.round.rareSpots), x, y);
-      return;
+      // The last enemy of a wave still drops the rest of the pollen.
+      if (state.round.budget === null || lootersLeft(state) > 0) return;
     }
+  }
+  if (state.round.budget !== null && !hasBoss(state)) {
+    dropShare(state, x, y);
+    return;
   }
   if (random(state) >= LOOT.chance * pollen) return;
   const grains = grainsOf(random(state));
   pushPollen(state, x, y, grains, popOf(random(state), random(state.lootDice)));
+}
+
+/** The grains of an average clump. */
+const MEAN_GRAINS = LOOT.clumps.reduce((sum, [grains, share]) => sum + grains * share, 0);
+
+/**
+ * The share of a dead enemy of the pollen of its wave, in a level with a fixed sum: the open grains, divided by the
+ * enemies that still can drop some. Most enemies drop nothing and some drop a clump, as in the free play, but on the
+ * average just the share. Thus the pollen comes evenly, and the last enemy drops what is left: after the wave, all its
+ * grains fell.
+ */
+function dropShare(state: GameState, x: number, y: number): void {
+  const open = openGrains(state);
+  const others = lootersLeft(state);
+  if (others === 0) {
+    dropClumps(state, x, y, open);
+    return;
+  }
+  const share = open / (others + 1);
+  const dice = random(state.lootDice);
+  if (share >= MEAN_GRAINS) dropClumps(state, x, y, Math.floor(share + dice));
+  else if (dice < share / MEAN_GRAINS) {
+    dropPollen(state, x, y, grainsOf(random(state.lootDice)));
+  }
+}
+
+/** Drops this many grains in clumps. */
+export function dropClumps(state: GameState, x: number, y: number, grains: number): void {
+  for (let rest = grains; rest > 0;) {
+    const clump = Math.min(grainsOf(random(state.lootDice)), rest);
+    dropPollen(state, x, y, clump);
+    rest -= clump;
+  }
 }
 
 /**
@@ -97,9 +144,17 @@ export function dropPollen(state: GameState, x: number, y: number, grains: numbe
 
 /**
  * A dead boss drops a shower: `clumps` clumps of pollen that pop up and fly to the sides. The setting "pollen" of the
- * round makes the shower bigger or smaller. No drop: the fight is over.
+ * round makes the shower bigger or smaller. No drop: the fight is over. In a level with a fixed sum of pollen, the shower
+ * is all pollen that the level has left.
  */
 export function dropShower(state: GameState, x: number, y: number, clumps: number): void {
+  if (state.round.budget !== null) {
+    for (let rest = openGrains(state); rest > 0; rest = openGrains(state)) {
+      const pop = popOf(random(state.lootDice), random(state.lootDice));
+      pushPollen(state, x, y, grainsOf(random(state.lootDice)), { x: pop.x * 1.6, y: pop.y });
+    }
+    return;
+  }
   const count = Math.max(Math.round(clumps * state.round.pollen), 1);
   for (let clump = 0; clump < count; clump++) {
     const grains = grainsOf(random(state));

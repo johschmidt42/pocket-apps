@@ -19,6 +19,7 @@ import { ACTION_FONT } from "./action-font.ts";
 import { JarPicture } from "./jar-picture.tsx";
 import { useTexts } from "./texts.ts";
 import { useUiSound } from "./ui-sound.ts";
+import { WeaponGauges } from "./weapon-gauges.tsx";
 
 /** The look of a line of text on the bench. */
 const LINE = "font-bold [text-shadow:0_2px_6px_rgb(0_0_0/0.8)]";
@@ -97,6 +98,13 @@ export function WorkshopScreen({
     offers.reduce((sum, name) => sum + (priceOf(name, progress.upgrades, upTo) ?? 0), 0) +
     priceOfAllSpots(progress.spots);
   const spotFull = progress.spots >= PLAYER.spots;
+  /** The hint: what the player can do here. */
+  const hint = (): string => {
+    if (!canGo) return texts.forkHint;
+    if (cost === 0) return texts.workshopFull;
+    if (!affordable) return texts.workshopPoor;
+    return offers.length === 0 ? texts.workshopSpotHint : texts.workshopHint;
+  };
   const all: Offer[] = [
     ...offers.map((name): Offer => {
       const price = priceOf(name, progress.upgrades, upTo);
@@ -151,7 +159,7 @@ export function WorkshopScreen({
           role="status"
           className={cn(LINE, "absolute top-[8cqw] left-[2.5cqw] text-[1.4cqw] text-[#ffd83a]")}
         >
-          {!canGo ? texts.forkHint : affordable ? texts.workshopHint : texts.workshopPoor}
+          {hint()}
         </p>
       )}
       <div className="absolute top-[2cqw] left-[2.5cqw] flex items-center gap-[1.2cqw]">
@@ -179,6 +187,7 @@ export function WorkshopScreen({
           {progress.pollen}
         </p>
       </div>
+      <WeaponGauges progress={progress} />
       {/* The mechanic greets Seven: a bubble at her left, its tail points to her. */}
       <p className="absolute top-[3cqw] right-[22cqw] w-[26cqw] rounded-[1.2cqw] bg-[#fdf6e3] px-[1.4cqw] py-[0.9cqw] text-[1.3cqw] font-bold text-[#2a1405] shadow-[0_0.3cqw_0.8cqw_rgb(0_0_0/0.5)] after:absolute after:top-[2cqw] after:-right-[1.2cqw] after:border-y-[0.8cqw] after:border-l-[1.4cqw] after:border-y-transparent after:border-l-[#fdf6e3] after:content-['']">
         {texts.workshopGreetings[greeting]}

@@ -22,21 +22,21 @@ export type Upgrades = z.infer<typeof upgradesSchema>;
 export const NO_UPGRADES: Upgrades = { strength: 0, magazine: 0 };
 
 /**
- * The price of each step in pollen, and the number of steps. A workshop sells the steps up to its `upTo`: the first
- * workshop (in the tutorial, before the mini boss) the first step of each, the workshop of the tunnels the second, the
- * workshop before the queen the third. A step that the player did not buy in a workshop stays for sale in the next.
- * In each workshop, each player can buy one step, and a player who collects more, or gets the bonus for no damage,
- * can buy both. The pollen of the bot in the levels before (with drops, measured on 2026-12-04 and 2026-12-09, before
- * the pollen jumped far: since 2026-12-10, the bot collects less, about half; a player who chases the pollen collects
- * more):
- * - before the first workshop: 24 to 35 grains in the three levels of the tutorial.
- * - before the workshop of the tunnels: about 105 grains (the entrance 28, the tunnels 26, the nuptial flight 50).
- * - before the workshop of the queen: about 225 grains (the storerooms 37, the fungus garden 32, the crumbling roof
- *   72, the honey chamber 33 to 48, the brood chambers 45).
+ * The price of each step in pollen, and the number of steps. A workshop sells the steps up to its `upTo`. A step that the
+ * player did not buy in a workshop stays for sale in the next.
+ *
+ * The rules of the user (2026-12-12): the tutorial sells no upgrade, only spots. In chapter 1, Seven starts with the fire
+ * power 1 and can buy two steps: at most the fire power 3. The magazine grows only one time, by 15 %. The prices start at
+ * 150 (first 20 to 110: he could buy all of them in the first workshop).
+ *
+ * The pollen of each level is fixed (`pollen` in `content/campaign.ts`). In all, the levels have 100 grains in the
+ * tutorial, 200 more before the first workshop of the nest, 240 more before the second one and 130 more before the queen:
+ * 670. The three upgrades cost 500. With about 80 % of the pollen, the player can buy one upgrade in each workshop, and
+ * only if he loses few spots.
  */
 export const UPGRADES: Record<UpgradeName, { prices: number[] }> = {
-  strength: { prices: [20, 60, 110] },
-  magazine: { prices: [20, 45, 80] },
+  strength: { prices: [150, 200] },
+  magazine: { prices: [150] },
 };
 
 /**
@@ -55,7 +55,7 @@ export function spotPrice(spots: number): number {
 }
 
 /** The magazine holds this part more rounds for each step of the upgrade "magazine". */
-export const MAGAZINE_EXTRA = 0.25;
+export const MAGAZINE_EXTRA = 0.15;
 
 /**
  * True if the player can buy the next step of an upgrade in a workshop that sells its steps up to `upTo`: it has one,

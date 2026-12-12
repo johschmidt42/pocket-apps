@@ -17,7 +17,8 @@ import { ticksOf } from "./enemy-helpers.ts";
 import { simOf, type HitBy } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
-import { dropLoot } from "./loot.ts";
+import { dropClumps, dropLoot } from "./loot.ts";
+import { openGrains } from "./pollen-budget.ts";
 import { isRushing, isShielded } from "./drops.ts";
 import { DROPS } from "../content/drops.ts";
 import { PLAYER_HIT_RADIUS, type Enemy, type GameState, type Seed } from "./state.ts";
@@ -383,6 +384,17 @@ export function blastHits(state: GameState, events: SimEvent[]): void {
 }
 
 /**
+ * A level with waves gives all its pollen: the grains that no enemy could drop fall at its end from the middle (for
+ * example when the last enemy burst by itself). In a hazard level, pollen that Seven did not shoot is lost.
+ */
+function dropRest(state: GameState): void {
+  const { rain, nuptial, honey } = state.wave;
+  if (state.round.budget === null || rain !== undefined) return;
+  if (nuptial !== undefined || honey !== undefined) return;
+  dropClumps(state, 0, FIELD.height * 0.15, openGrains(state));
+}
+
+/**
  * The last enemy of a wave is dead: the next wave of the round comes after a pause (see `nextWave()` in `round.ts`).
  * Enemies of the kinds that stay (`round.staying`) do not hold the next wave. After the last wave, the game is won.
  */
@@ -408,6 +420,7 @@ export function checkWon(state: GameState, events: SimEvent[]): void {
     events.push({ type: "wave-done", number: round.number });
     return;
   }
+  dropRest(state);
   state.over = "won";
   events.push({ type: "wave-cleared" });
 }
