@@ -4,8 +4,8 @@ import { EDGE_ART } from "./forest-edge-painter.ts";
 import { GLADE_ART } from "./forest-glade-painter.ts";
 import { LEAFROAD_ART } from "./forest-leafroad-painter.ts";
 import { OAK_ART } from "./forest-oak-painter.ts";
+import { SAPSTUMP_ART } from "./forest-sapstump-painter.ts";
 import { THICKET_ART } from "./forest-thicket-painter.ts";
-import { FOREST_ART } from "./forest-painter.ts";
 import type { SceneArt } from "./scene-art.ts";
 
 /**
@@ -20,5 +20,5 @@ export const FOREST_ARTS: Record<ForestForm, SceneArt> = {
   glade: GLADE_ART,
   thicket: THICKET_ART,
   oak: OAK_ART,
-  sapstump: FOREST_ART,
+  sapstump: SAPSTUMP_ART,
 };

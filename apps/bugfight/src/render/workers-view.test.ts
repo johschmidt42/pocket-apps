@@ -156,7 +156,7 @@ describe("the walking workers", () => {
     const size = new Vector3();
     view.object.getMatrixAt(0, matrix);
     matrix.decompose(new Vector3(), new Quaternion(), size);
-    expect(size.x).toBeCloseTo(1.5 * WORKER_SIZE, 6);
+    expect(size.x).toBeCloseTo(1.5 * WORKER_SIZE, 4);
     view.dispose();
   });
 

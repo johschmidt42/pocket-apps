@@ -240,18 +240,17 @@ export function crack(
   length: number,
   wide: number,
 ): Point[] {
-  const steps = 9;
-  let place = from;
-  let heading = angle;
+  // A soft bent way with many small corners: wood splits along its fibers.
+  const way = smoothPath(winding(random, from, angle, length, 5, 0.2), 8);
+  const last = Math.max(way.length - 1, 1);
   const left: Point[] = [];
   const right: Point[] = [];
-  for (let step = 0; step <= steps; step++) {
-    const half = (wide / 2) * (step / steps) ** 0.8 * between(random, 0.8, 1.2);
-    left.push(away(place, heading + Math.PI / 2, half));
-    right.push(away(place, heading - Math.PI / 2, half));
-    heading = angle + between(random, -0.22, 0.22);
-    place = away(place, heading, length / steps);
-  }
+  way.forEach((place, step) => {
+    const half = (wide / 2) * (step / last) ** 0.8;
+    const jag = () => between(random, 0.6, 1.25);
+    left.push(away(place, angle + Math.PI / 2, half * jag()));
+    right.push(away(place, angle - Math.PI / 2, half * jag()));
+  });
   return [...left, ...right.reverse()];
 }
 
@@ -271,7 +270,7 @@ export function sapEdge(left: number, right: number, top: number, tongues: SapTo
     const body = Math.sin(Math.PI * part) ** 0.5;
     const down = tongues.reduce((most, tongue) => {
       const off = (x - tongue.x) / tongue.half;
-      return Math.max(most, tongue.down * Math.sqrt(Math.max(1 - off * off, 0)));
+      return Math.max(most, tongue.down * Math.sqrt(Math.max(1 - Math.abs(off) ** 2.6, 0)));
     }, 0);
     return { x, y: top + body * 40 + down };
   });

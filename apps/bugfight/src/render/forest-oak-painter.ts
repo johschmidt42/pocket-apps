@@ -202,7 +202,7 @@ function paintThings(random: () => number): Painting {
 }
 
 /** A twig of the oak near the camera: dark, with some large leaves at its end. */
-function growOakTwig(
+export function growOakTwig(
   sheet: Sheet,
   random: () => number,
   start: Point,
