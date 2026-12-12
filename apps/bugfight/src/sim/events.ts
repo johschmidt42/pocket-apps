@@ -1,6 +1,7 @@
 import type { Trick } from "../content/campaign.ts";
 import type { BoostKind, DropKind } from "../content/drops.ts";
 import type { EnemyKindName } from "../content/enemies.ts";
+import type { PuffSize } from "../content/puffballs.ts";
 import { SPECIAL_WEAPONS, type SpecialWeapon } from "../content/weapons.ts";
 
 /**
@@ -192,7 +193,11 @@ export type SimEvent =
   /** The wall cracks at this place, and water dribbles out: a jet of the flood comes. */
   | { type: "jet-crack"; x: number; y: number }
   /** A jet of the flood shoots out of the wall at this place. */
-  | { type: "jet-burst"; x: number; y: number };
+  | { type: "jet-burst"; x: number; y: number }
+  /** A shot puffball bursts into a cloud of spores and its pieces. */
+  | { type: "puff-burst"; x: number; y: number; size: PuffSize }
+  /** A gust of wind comes: to the right (1) or to the left (-1). */
+  | { type: "gust"; side: 1 | -1 };
 
 /**
  * The event of the burst of a special shot. Its type is the name of the special weapon and "-burst". Each special

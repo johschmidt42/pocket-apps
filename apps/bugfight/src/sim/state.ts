@@ -19,6 +19,7 @@ import type { BossHeart, DropKind } from "../content/drops.ts";
 import type { ArmyPath, FlightPath } from "../content/enemies.ts";
 import type { EnemyKindName, MiniBossPhase, PhaseNumber } from "../content/enemies.ts";
 import { NO_UPGRADES, type Upgrades } from "../content/upgrades.ts";
+import type { PuffSize } from "../content/puffballs.ts";
 import { FIRST_WAVE, type Wave } from "../content/waves.ts";
 import { createEnemies } from "./enemies.ts";
 import type { Countdown, Point, RowAttack } from "./enemy-helpers.ts";
@@ -1556,6 +1557,21 @@ export type Raft = EnemyBase & {
   spitTicks: number;
 };
 
+/**
+ * A puffball that the wind blows through the field. See `PUFFBALLS` in `content/puffballs.ts` and `puffballs.ts`. A shot
+ * one bursts into two of the next smaller size.
+ */
+export type Puffball = EnemyBase & {
+  kind: "puffball";
+  state: "flying";
+  size: PuffSize;
+  speedX: number;
+  speedY: number;
+  /** How far it rolled, in radians, around the axis to the side and around the axis up. Only the picture uses them. */
+  rollX: number;
+  rollY: number;
+};
+
 export type Enemy =
   | Ant
   | Carpenter
@@ -1598,6 +1614,7 @@ export type Enemy =
   | Princess
   | Honeypot
   | Raft
+  | Puffball
   | SeedCracker
   | BigSeed
   | GiantCutter
@@ -1654,6 +1671,8 @@ export type Attacks = {
   honeypot: { next: number };
   /** The flood: the number of the next raft in its list. */
   raft: { next: number };
+  /** The puffballs: the number of the next big one in its list, and those that burst: their pieces fly out next. */
+  puffball: { next: number; bursts: Puffball[] };
 };
 
 /** A burst of a caterpillar in this tick. */

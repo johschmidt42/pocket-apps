@@ -24,6 +24,7 @@ import {
   type ForkWay,
 } from "./forks.ts";
 import { FLOOD } from "./flood.ts";
+import { PUFFBALLS } from "./puffballs.ts";
 import type { SceneForm, SceneName } from "./scenes.ts";
 import { ANT_QUEEN, HONEY, NUPTIAL, ROOF, type EnemyKindName } from "./enemies.ts";
 import {
@@ -75,6 +76,7 @@ export const LEVEL_IDS = [
   "barrel-workshop",
   "forest-edge",
   "dead-wood",
+  "puffballs",
   "leaf-road",
   "giant-leafcutter",
   "leafcutter-workshop",
@@ -88,10 +90,10 @@ export type LevelId = (typeof LEVEL_IDS)[number];
 /**
  * The hazards of the hazard levels: the shower of rain, which lasts `seconds`, the nuptial flight, which lasts until
  * its last swarm is gone (`NUPTIAL` in `content/enemies.ts`), the honey chamber, which lasts until its last pass of
- * honeypot ants is gone (`HONEY`), and the flood, which lasts until its last raft is gone (`FLOOD` in
- * `content/flood.ts`).
+ * honeypot ants is gone (`HONEY`), the flood, which lasts until its last raft is gone (`FLOOD` in `content/flood.ts`),
+ * and the puffballs, which last until none is left (`PUFFBALLS` in `content/puffballs.ts`).
  */
-export const HAZARDS = ["rain", "nuptial", "honey", "flood"] as const;
+export const HAZARDS = ["rain", "nuptial", "honey", "flood", "puffballs"] as const;
 export type Hazard = (typeof HAZARDS)[number];
 
 /**
@@ -191,7 +193,9 @@ export type LessonStep =
  *   ants fly through the field, and Seven shoots them; it has no `seconds`, it ends after its last swarm. Or it is the
  *   honey chamber (`sim/honey.ts`): honeypot ants fly slowly through the field and lay drops of honey; Seven dodges
  *   the drops and shoots the ants. It ends after its last pass. Or it is the flood (`sim/flood.ts`): rafts of fire ants
- *   drift down, and jets of water shoot out of the walls. It ends after its last raft.
+ *   drift down, and jets of water shoot out of the walls. It ends after its last raft. Or it is the puffballs
+ *   (`sim/puffballs.ts`): the wind blows them through the field, and a shot one bursts into smaller ones. It ends when
+ *   none is left.
  * - "boss": a boss fight. Only the boss has pollen: all of it falls when it bursts (`sim/pollen-budget.ts`).
  *   The player beats each boss only one time (`isClosed()`). Each boss drops a heart (`heartOf()`).
  * - "workshop": no enemies, and the player controls nothing: a tree comes in at the right, the mechanic waves out of
@@ -241,7 +245,12 @@ export type CampaignLevel = {
       staying?: EnemyKindName[];
     }
   | { id: LevelId; kind: "hazard"; hazard: "rain"; seconds: number; form?: SceneForm }
-  | { id: LevelId; kind: "hazard"; hazard: "nuptial" | "honey" | "flood"; form?: SceneForm }
+  | {
+      id: LevelId;
+      kind: "hazard";
+      hazard: "nuptial" | "honey" | "flood" | "puffballs";
+      form?: SceneForm;
+    }
   | {
       id: LevelId;
       kind: "boss";
@@ -648,6 +657,9 @@ export const CAMPAIGN: CampaignPart[] = [
         amount: 0.9,
         onlyPrimary: false,
       },
+      // The first hazard level of the chapter, on the glade: the wind blows ripe puffballs through the field. A shot one
+      // bursts into two smaller ones, and gusts blow all of them to the side.
+      { id: "puffballs", pollen: 72, kind: "hazard", hazard: "puffballs", form: "glade" },
       // The road of the leafcutter ants to their mother: they carry leaves, and other insects walk with them.
       {
         id: "leaf-road",
@@ -1169,7 +1181,7 @@ export function wavesOfLevel(level: CampaignLevel): Wave[] {
   }
 }
 
-/** The wave of a hazard level: its rain, its nuptial flight, its honeypot ants or its flood. */
+/** The wave of a hazard level: its rain, its nuptial flight, its honeypot ants, its flood or its puffballs. */
 function hazardWave(level: Extract<CampaignLevel, { kind: "hazard" }>): Wave {
   switch (level.hazard) {
     case "rain":
@@ -1180,6 +1192,8 @@ function hazardWave(level: Extract<CampaignLevel, { kind: "hazard" }>): Wave {
       return { honey: { passes: HONEY.passes } };
     case "flood":
       return { flood: { rafts: FLOOD.rafts, jets: FLOOD.jets } };
+    case "puffballs":
+      return { puffballs: { balls: PUFFBALLS.balls, gusts: PUFFBALLS.gusts } };
   }
 }
 

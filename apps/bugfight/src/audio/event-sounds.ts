@@ -86,6 +86,9 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   // The flood: the wall cracks, and a jet of water shoots out of it.
   "jet-crack": "jetCrack",
   "jet-burst": "jetBurst",
+  // The puffballs: a gust comes, and a shot one bursts into a cloud of spores.
+  gust: "windGust",
+  "puff-burst": "deathPuffball",
   "seed-crack": "seedCrack",
   "seed-toss": "seedToss",
   "seed-slam": "seedSlam",
@@ -150,6 +153,7 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   spiderling: "spider",
   eggsac: "sac",
   nest: "paper",
+  puffball: "paper",
   wasp: "wasp",
   hornet: "wasp",
   mosquito: "mosquito",
@@ -218,6 +222,8 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   honeypot: "deathHoneypot",
   // A raft of fire ants falls apart.
   raft: "deathRaft",
+  // The thin skin of a puffball tears. Its burst has its own event ("puff-burst").
+  puffball: "hitPaper",
   // A big seed cracks as the grain in the jaws of the seed cracker.
   bigseed: "seedCrack",
   // A leaf blade of the giant leafcutter tears.

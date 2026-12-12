@@ -31,6 +31,9 @@ import { soldier } from "../models/soldier.ts";
 import { drone } from "../models/drone.ts";
 import { honeypot } from "../models/honeypot.ts";
 import { raft } from "../models/raft.ts";
+import { puffball } from "../models/puffball.ts";
+import { PUFFBALL } from "../content/puffballs.ts";
+import { puffBodyOf } from "../sim/puffballs.ts";
 import { RAFT } from "../content/flood.ts";
 import { seedCracker } from "../models/seedcracker.ts";
 import { bigSeed } from "../models/bigseed.ts";
@@ -90,7 +93,7 @@ export type Facing = {
 /** The part of the input of the animator that only some kinds have. */
 export type KindInput = Pick<
   FigureInput,
-  "plates" | "wear" | "angry" | "follower" | "light" | "ripe" | "fall"
+  "plates" | "wear" | "angry" | "follower" | "light" | "ripe" | "fall" | "rollX" | "rollY"
 >;
 
 /**
@@ -1316,6 +1319,25 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       fastest: 520,
     },
     size: () => 1.12,
+  },
+  // A puffball rolls through the air in the wind. The smaller ones are the same figure, smaller. When it bursts, scraps
+  // of its white skin fly; its cloud of spores comes with its pieces (`puff-burst` in `effects.ts`).
+  puffball: {
+    figure: puffball,
+    motion: () => "fly",
+    attackMotions: [],
+    input: (enemy) => ({ rollX: enemy.rollX, rollY: enemy.rollY }),
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 14,
+      colors: [new Color("#f4ecdb"), new Color("#e2d2b4"), new Color("#b98d5c")],
+      size: 7,
+      fastest: 380,
+    },
+    size: (enemy) => puffBodyOf(enemy.size).radius / PUFFBALL.radius,
   },
 };
 

@@ -53,6 +53,7 @@ import { createBossMarksView } from "./boss-marks-view.ts";
 import { createLeafPileView } from "./leaf-pile-view.ts";
 import { createBurrowView } from "./burrow-view.ts";
 import { createFloodView } from "./flood-view.ts";
+import { createWindView } from "./wind-view.ts";
 import { createSeedPileView } from "./seed-pile-view.ts";
 import { createLanternsView } from "./lanterns-view.ts";
 import { createLessonView } from "./lesson-view.ts";
@@ -193,6 +194,7 @@ const SCENE_ORDER = [
   "leafPile",
   "burrow",
   "flood",
+  "wind",
   "leapMark",
   "bossMarks",
   "enemies",
@@ -254,6 +256,7 @@ const UPDATE_ORDER = allLayers([
   "leafPile",
   "burrow",
   "flood",
+  "wind",
   "leapMark",
   "bossMarks",
   "enemies",
@@ -326,6 +329,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const burrow = createBurrowView();
   const seedPile = createSeedPileView();
   const flood = createFloodView();
+  const wind = createWindView();
   const drops = createDropsView();
   const seeds = createSeedsView();
   const refills = createRefillsView();
@@ -553,6 +557,14 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: null,
       dispose: burrow.dispose,
+    },
+    wind: {
+      object: wind.object,
+      update: (state, moment) => {
+        wind.update(state, moment.seconds);
+      },
+      reset: null,
+      dispose: wind.dispose,
     },
     // The water of the flood on the floor. It moves the jets too.
     flood: {

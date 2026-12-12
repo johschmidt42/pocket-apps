@@ -705,6 +705,15 @@ The hazard level "The Flood" of chapter 1 (see "The flood" in `CAMPAIGN.md`). Al
 | `jetBurst-*`  | 1.3     | play     | all, A to C                           | A powerful thick jet of water bursts out of an earth wall and roars across a cave, a heavy wet whoosh with deep body, then spray falls                 |
 | `raftBurst-*` | 0.8     | play     | all, A to C (`deathRaft`)             | A floating clump of many tiny ants breaks apart on the water, a wet crunchy splash with small plops and tiny squeaks                                   |
 
+## The puffballs (2026-12-13)
+
+The sounds of the first hazard level of chapter 2. A shot puffball has two sounds: its skin tears (`hitPaper`), and it bursts.
+
+| File          | Seconds | Style | Used                          | Prompt                                                                                                                                           |
+| ------------- | ------- | ----- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `puffBurst-*` | 0.7     | play  | all, A to C (`deathPuffball`) | A dry ripe puffball mushroom bursts with a soft papery pop and a short airy puff of dust, light and dry, no voice                                |
+| `windGust-*`  | 2.6     | play  | all, A and B                  | A single strong gust of wind sweeps across a forest clearing from one side to the other, dry leaves rustle and tumble along, then calm, no voice |
+
 ## The wingbeat of the insects (2026-12-03)
 
 The frequency of the wingbeat is the tone of the buzz of an insect. Values from the research:

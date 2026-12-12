@@ -1159,6 +1159,36 @@ const jetOfWater = (
   </>
 );
 
+/** The puffballs: a ball with white flakes and a torn hole, two streaks of wind behind it, and spores before it. */
+const blownPuffball = (
+  <>
+    <g fill="none" stroke="#e8f4ff" strokeWidth="2.2" strokeLinecap="round">
+      <path d="M2 13 H11" />
+      <path d="M1 21 H8" />
+      <path d="M3 29 H11" />
+    </g>
+    <circle cx="21" cy="21" r="12.5" fill="#b98d5c" stroke={OUTLINE} strokeWidth="1.8" />
+    {[
+      [15, 15, 4.4, 3],
+      [23.5, 13, 3.6, 2.6],
+      [13.5, 23.5, 3.4, 4],
+      [20.5, 21.5, 4.2, 3.2],
+      [19, 29.5, 4.6, 2.5],
+      [27.5, 27, 3, 3.4],
+    ].map(([x, y, rx, ry]) => (
+      <ellipse key={x} cx={x} cy={y} rx={rx} ry={ry} fill="#f4ecdb" />
+    ))}
+    <circle cx="29.5" cy="17.5" r="3.6" fill="#3a2414" stroke="#8a5f36" strokeWidth="1.4" />
+    {[
+      [35, 13.5, 1.9],
+      [37.5, 18, 1.5],
+      [35.5, 21.5, 1.2],
+    ].map(([x, y, r]) => (
+      <circle key={x} cx={x} cy={y} r={r} fill="#8a6238" />
+    ))}
+  </>
+);
+
 /**
  * The signs of levels on the map, in place of their numbers (the user, 2026-12-12): the enemy or the hazard that the
  * player meets there. Each level has another sign. A level without a sign shows its number.
@@ -1178,6 +1208,7 @@ export const LEVEL_ICONS: Partial<Record<LevelId, ReactNode>> = {
   "brood-chambers": kamikaze,
   "forest-edge": chafer,
   "dead-wood": beetle,
+  puffballs: blownPuffball,
   "leaf-road": leafcutter,
   "mushroom-glade": stinkbug,
   "spider-thicket": weaver,

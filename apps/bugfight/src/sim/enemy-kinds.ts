@@ -174,6 +174,14 @@ import {
   swarmerDied,
 } from "./nuptial.ts";
 import { RAFT } from "../content/flood.ts";
+import {
+  addPuffballs,
+  firstPuffAttack,
+  movePuffball,
+  puffballDied,
+  puffballsFly,
+  puffBodyOf,
+} from "./puffballs.ts";
 import { addRafts, firstFloodAttack, floodFlows, moveRaft, raftDied } from "./flood.ts";
 import { addHoneypots, firstHoneyAttack, honeyFlies, honeypotDied, moveHoneypot } from "./honey.ts";
 import {
@@ -301,6 +309,8 @@ export type EnemyKindSim<K extends EnemyKindName> = {
    * ants. `null`: none.
    */
   moreBodies: ((enemy: EnemyOf<K>) => Circle[]) | null;
+  /** The radius of the body that hurts Seven, for a kind with bodies of different sizes. `null`: the one of the kind. */
+  bodyRadius: ((enemy: EnemyOf<K>) => number) | null;
   /** The radius in which a weapon or a burst hits the enemy. `null`: the radius of its body. */
   targetRadius: ((enemy: EnemyOf<K>) => number) | null;
   /** The damage of a hit of a weapon on the enemy. `null`: the full damage. */
@@ -342,6 +352,7 @@ const PLAIN = {
   harmless: null,
   lootless: false,
   moreBodies: null,
+  bodyRadius: null,
   targetRadius: null,
   damage: null,
   sparks: null,
@@ -995,6 +1006,20 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     botKeep: () => RAFT.radius + 60,
     botWeapon: () => "own",
   },
+  // A puffball in the wind (see `puffballs.ts`). Its kind brings the whole level: the big ones, the gusts and the pieces.
+  puffball: {
+    ...PLAIN,
+    add: addPuffballs,
+    move: movePuffball,
+    startAttacks: puffballsFly,
+    onDeath: puffballDied,
+    lootless: true,
+    // Each size has its own body: the body of the kind is the one of the big size.
+    bodyRadius: (ball) => puffBodyOf(ball.size).radius,
+    targetRadius: (ball) => puffBodyOf(ball.size).radius,
+    botKeep: (ball) => puffBodyOf(ball.size).radius + 55,
+    botWeapon: () => "own",
+  },
 };
 
 /** The line of the attack of an enemy that attacks in a straight line now (see `inLine`), else `null`. */
@@ -1045,5 +1070,6 @@ export function firstAttacks(): Attacks {
     drone: firstNuptialAttack(),
     honeypot: firstHoneyAttack(),
     raft: firstFloodAttack(),
+    puffball: firstPuffAttack(),
   };
 }

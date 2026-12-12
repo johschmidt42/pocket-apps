@@ -3,6 +3,7 @@ import { fallHurts } from "./cavein.ts";
 import { isNuptialRunning } from "./nuptial.ts";
 import { floodHurts, isFloodRunning } from "./flood.ts";
 import { isHoneyRunning } from "./honey.ts";
+import { arePuffballsComing } from "./puffballs.ts";
 import { isLessonRunning } from "./lesson.ts";
 import { bodyOf, CATERPILLAR, WEAVER } from "../content/enemies.ts";
 import {
@@ -106,6 +107,11 @@ export function gasHits(state: GameState, events: SimEvent[]): void {
 /** The radius in which a weapon or a burst hits an enemy. An earwig with open fans is a larger target. */
 export function targetRadiusOf(enemy: Enemy): number {
   return simOf(enemy.kind).targetRadius?.(enemy) ?? bodyOf(enemy.kind).radius;
+}
+
+/** The radius of the body of an enemy that hurts Seven. */
+function bodyRadiusOf(enemy: Enemy): number {
+  return simOf(enemy.kind).bodyRadius?.(enemy) ?? bodyOf(enemy.kind).radius;
 }
 
 /** A shot that flies until it touches an enemy: a stone or a seed of the "Pusteblume". */
@@ -389,9 +395,9 @@ export function blastHits(state: GameState, events: SimEvent[]): void {
  * example when the last enemy burst by itself). In a hazard level, pollen that Seven did not shoot is lost.
  */
 function dropRest(state: GameState): void {
-  const { rain, nuptial, honey, flood } = state.wave;
+  const { rain, nuptial, honey, flood, puffballs } = state.wave;
   if (state.round.budget === null || rain !== undefined) return;
-  if (nuptial !== undefined || honey !== undefined || flood !== undefined) return;
+  if ([nuptial, honey, flood, puffballs].some((hazard) => hazard !== undefined)) return;
   dropClumps(state, 0, FIELD.height * 0.15, openGrains(state));
 }
 
@@ -416,6 +422,8 @@ export function checkWon(state: GameState, events: SimEvent[]): void {
   if (isHoneyRunning(state)) return;
   // The flood is won when the last raft and the last jet are gone.
   if (isFloodRunning(state)) return;
+  // The level of the puffballs is won when none is left.
+  if (arePuffballsComing(state)) return;
   if (round.next.length > 0) {
     round.breakTicks = ticksOf(
       state.enemies.length > 0 ? STAYING_BREAK_SECONDS : WAVE_BREAK_SECONDS,
@@ -464,7 +472,7 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
         enemy.y,
         player.x,
         player.y,
-        bodyOf(enemy.kind).radius * BODY_PART + PLAYER_HIT_RADIUS,
+        bodyRadiusOf(enemy) * BODY_PART + PLAYER_HIT_RADIUS,
       ) ||
         (simOf(enemy.kind).moreBodies?.(enemy) ?? []).some((part) =>
           touch(part.x, part.y, player.x, player.y, part.radius * BODY_PART + PLAYER_HIT_RADIUS),

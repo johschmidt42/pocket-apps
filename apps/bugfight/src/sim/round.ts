@@ -2,6 +2,7 @@ import { rainPart } from "./rain.ts";
 import { nuptialPart } from "./nuptial.ts";
 import { floodPart } from "./flood.ts";
 import { honeyPart } from "./honey.ts";
+import { puffPart } from "./puffballs.ts";
 import { isLessonOver, lessonPart } from "./lesson.ts";
 import { createEnemies } from "./enemies.ts";
 import { firstAttacks } from "./enemy-kinds.ts";
@@ -48,6 +49,7 @@ export function roundProgress(state: GameState): number {
   // The honey chamber counts its time: the passes come on time, and some get away.
   if (state.wave.honey !== undefined) return (number - 1 + honeyPart(state)) / count;
   if (state.wave.flood !== undefined) return (number - 1 + floodPart(state)) / count;
+  if (state.wave.puffballs !== undefined) return (number - 1 + puffPart(state)) / count;
   if (breakTicks > 0) return number / count;
   // The big clods of a crumbling roof come and go: they do not count.
   const living = state.enemies.filter((enemy) => enemy.kind !== "clod").length;

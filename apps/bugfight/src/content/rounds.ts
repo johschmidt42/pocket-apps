@@ -316,6 +316,7 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     nuptial: wave.nuptial,
     honey: wave.honey,
     flood: wave.flood,
+    puffballs: wave.puffballs,
   };
   return withoutEmpty(scaledWave);
 }

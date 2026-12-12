@@ -431,6 +431,22 @@ test("the bot wins the honey chamber with the Kernspucker, and a player that doe
   expect(play(1, () => NO_INPUT, 100, "seeds", wave).state.over).toBe("lost");
 }, 60000);
 
+// The puffballs of chapter 2: the bot keeps out of their way and shoots some of them. At the place of the level, a player
+// has the fire power 3, a piercing stone and a double barrel: the bot shot about half of them and lost no spot (2026-12-13).
+// A player who does nothing lost 3 of 7 spots, and gets no pollen.
+test("the bot wins the puffballs, and a player that does nothing loses spots and gets no pollen", () => {
+  const level = CAMPAIGN_LEVELS.find((entry) => entry.level.id === "puffballs")?.level;
+  if (level === undefined) throw new Error("No puffballs.");
+  const [wave = {}] = wavesOfLevel(level);
+  const won = play(2, createBot(), 80, "seeds", wave, 3);
+  expect(won.state.over).toBe("won");
+  expect(won.state.player.spots).toBeGreaterThanOrEqual(3);
+  expect(won.state.score).toBeGreaterThan(3);
+  const idle = play(1, () => NO_INPUT, 80, "seeds", wave).state;
+  expect(idle.player.spots).toBeLessThan(6);
+  expect(idle.score).toBe(0);
+}, 60000);
+
 // The flood of chapter 1: the bot flies out of the jets and shoots the rafts. With the "Kernspucker", it won with each
 // fire power: with 1, it lost 4 of 7 spots, with 2 (a player at this place), 3 spots, with 3, 1 spot. It shot 10 to 14
 // of the 20 rafts. (The first numbers, with 24 jets and calm ants, cost it at most 1 spot: too easy.) A player who does

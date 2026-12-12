@@ -155,6 +155,9 @@ export type FigureInput = {
   ripe?: number;
   /** Only the big clod of the crumbling roof: its size, a factor (`CLOD.size`). Without it, 1. */
   size?: number;
+  /** Only the puffball: how far it rolled, in radians, around the axis to the side and around the axis up. */
+  rollX?: number;
+  rollY?: number;
   /** Only the big clod of the crumbling roof: its turn in radians. Without it, it turns slowly with the time. */
   turn?: number;
   /** Only the big clod of the crumbling roof: the number of its picture in `CLOD_PICTURES`. Without it, 0. */

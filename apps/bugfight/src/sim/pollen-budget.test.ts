@@ -1,4 +1,5 @@
 import { FLOOD } from "../content/flood.ts";
+import { PUFFBALL_POLLEN, PUFFBALLS } from "../content/puffballs.ts";
 import { describe, expect, it, test, vi } from "vitest";
 import {
   CAMPAIGN_LEVELS,
@@ -129,6 +130,7 @@ describe("the fixed sum of pollen of a level", () => {
     const ants = HONEY.passes.reduce((sum, { count }) => sum + count, 0);
     expect(levelOf("honey-chamber").pollen).toBe(ants * HONEY.pollen);
     expect(levelOf("flood").pollen).toBe(FLOOD.rafts.length * FLOOD.raft.pollen);
+    expect(levelOf("puffballs").pollen).toBe(PUFFBALLS.balls.length * PUFFBALL_POLLEN);
     expect(levelOf("rain").pollen).toBe(RAIN.bigDrops * RAINDROP.pollen);
   });
 

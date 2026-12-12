@@ -6,6 +6,7 @@ import { bodyOf, STINK, TRAPJAW } from "../content/enemies.ts";
 import { cryLengthOf, mouthOf } from "../sim/boss-bar.ts";
 import { isBoss, isBossKind } from "../sim/boss.ts";
 import type { EnemyKindName } from "../content/enemies.ts";
+import type { PuffSize } from "../content/puffballs.ts";
 import { SPECIAL_WEAPONS } from "../content/weapons.ts";
 import { hasPlates } from "../sim/beetles.ts";
 import {
@@ -535,6 +536,22 @@ const JET_SPLASH: Burst = {
   fall: 500,
 };
 
+/** A puffball bursts: its spores fly out as fine brown dust that hangs in the air. */
+const SPORES: Burst = {
+  look: "puff",
+  count: 26,
+  colors: [new Color("#8a6238"), new Color("#a9804e"), new Color("#6b4a2a")],
+  slowest: 20,
+  fastest: 260,
+  size: 20,
+  seconds: 1.1,
+};
+const SPORE_CLOUDS: Record<PuffSize, Burst> = {
+  big: SPORES,
+  middle: { ...SPORES, count: 16, fastest: 190, size: 14, seconds: 0.9 },
+  small: { ...SPORES, count: 9, fastest: 130, size: 9, seconds: 0.7 },
+};
+
 /** The roof cracks over the place where a big clod will land: sand trickles down there, pale and soft. */
 const ROOF_SAND: Burst = {
   look: "puff",
@@ -1021,6 +1038,13 @@ export function createEffects(seed: number): Effects {
           case "jet-burst":
             particles.burst(event.x, event.y, JET_SPLASH);
             trauma = Math.max(trauma, TRAUMA.blast * 0.3);
+            break;
+          // A puffball bursts: a cloud of brown spores, the larger the puffball, the larger the cloud.
+          case "puff-burst":
+            particles.burst(event.x, event.y, SPORE_CLOUDS[event.size]);
+            break;
+          // A gust of wind: `wind-view.ts` draws it.
+          case "gust":
             break;
           // A perfect swarm of the nuptial flight: a small ring of gold pops where its last member fell.
           case "swarm-perfect":

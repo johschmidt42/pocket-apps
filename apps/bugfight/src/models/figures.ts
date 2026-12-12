@@ -11,6 +11,7 @@ import { clod } from "./clod.ts";
 import { drone } from "./drone.ts";
 import { honeypot } from "./honeypot.ts";
 import { raft } from "./raft.ts";
+import { puffball } from "./puffball.ts";
 import { seedCracker } from "./seedcracker.ts";
 import { bigSeed } from "./bigseed.ts";
 import { giantCutter } from "./giantcutter.ts";
@@ -68,6 +69,7 @@ export const FIGURES: Figure[] = [
   princess,
   honeypot,
   raft,
+  puffball,
   carpenter,
   fireant,
   leafcutter,
