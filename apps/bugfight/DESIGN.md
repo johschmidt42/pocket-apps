@@ -1354,6 +1354,21 @@ The enemy of the flood, a hazard level of the ant nest (see "The flood" in CAMPA
 - **The look:** a round, flat carpet of red fire ants that hold on to each other, with pale brood in the middle and bubbles of foam at its edge. A few ants look up with bright eyes. From above, it turns slowly on the water.
 - **The warning:** before it spits, the ants rear up and the raft swells a little.
 
+### The puffball (built on 2026-12-13)
+
+The balls of the puffballs, a hazard level of the forest floor (see "The puffballs" in CAMPAIGN.md). They are no choice of the setup. The numbers are in `PUFFBALLS` in `src/content/puffballs.ts`, the figure is in `src/models/puffball.ts`.
+
+- **The look:** a ball with a thin brown skin. The white outer skin flakes off it. At its top, it has a torn, dark hole for the spores. It has no face: it is a mushroom, not an enemy. It rolls in the direction of its flight (the inputs `rollX` and `rollY`). The three sizes are the same figure.
+- **The burst:** white scraps and a cloud of brown spores, larger for a larger ball.
+
+### The golden ground beetle (built on 2026-12-13)
+
+The thief of the egg thieves, a hazard level of the forest floor (see "The egg thieves" in CAMPAIGN.md). It is no choice of the setup. The numbers are in `EGG_THIEVES` and `THIEF` in `src/content/egg-thieves.ts`, the figure is in `src/models/thief.ts`.
+
+- **The real animal:** the golden ground beetle (Carabus auratus) hunts on the ground by day. It is fast and cannot fly. It squirts a burning acid.
+- **The look:** seen from above: long, green and gold covers with three ribs each, a copper neck shield, long red brown legs, long feelers and big curved jaws. It is the only enemy that runs over the ground with no wings. The legs move in two groups of three, as those of a real beetle.
+- **The warning:** before it squirts, it trembles, opens its jaws and blinks. Before it takes an egg, it stands still.
+
 ### The honeypot ant (built in version 58.0)
 
 The enemy of the honey chamber, the second hazard level of the ant nest (see "The honey chamber" in CAMPAIGN.md). It is no choice of the setup. The numbers are in `HONEY` and `HONEYPOT` in `src/content/enemies.ts`, the logic in `src/sim/honey.ts`, the figure in `src/models/honeypot.ts`.

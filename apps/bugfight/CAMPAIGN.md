@@ -81,7 +81,7 @@ The campaign goes from the earth up, and it ends at night in the garden, where i
 | --------- | ------------------------------ | --------------------------------------- | --------------------------------------- |
 | Tutorial  | Garden (`garden`)              | Mini boss: a large caterpillar          | Built in 29.0 (free game, tab "Bosses") |
 | Chapter 1 | Ant nest (`antnest`)           | The queen of the ants                   | Built in 30.0 (free game, tab "Bosses") |
-| Chapter 2 | Forest floor (`forest`)        | A stag beetle                           | Proposal                                |
+| Chapter 2 | Forest floor (`forest`)        | A stag beetle                           | Claude's choice, 2026-12-13             |
 | Chapter 3 | Picnic (`picnic`)              | The queen of the wasps, a giant wasp    | Decided                                 |
 | Chapter 4 | Pond (`pond`)                  | A giant mosquito                        | Decided                                 |
 | Chapter 5 | Vaulted cellar (`cellar`)      | A giant woodlouse                       | Proposal                                |
@@ -194,6 +194,34 @@ Rules and numbers:
   - In the journey, Seven flies through a dark passage to the form of the next level: the floor gets dark, the new form comes, and the floor gets light again (`render/passage-view.ts`; the user wanted a soft change, not a cut).
 - **Still open:** new kinds of upgrades (for example the reload speed), the mentor, and more new things in the forms.
 
+## Chapter 2 (built from 2026-12-13)
+
+The forest floor (`forest`). The user let Claude decide on 2026-12-13: "Work on chapter 2. Set the priorities yourself. I trust your judgement." Thus everything here is Claude's choice, and the user still checks it in a real play.
+
+**The idea:** after the ants of chapter 1, the other insects of the game come, in the order of the danger. Each level brings kinds that the player did not meet in the campaign yet. The way goes from the sunny edge of the forest into the dark, to the old oak where the stag beetle lives. The two hazard levels are tributes to classic arcade games.
+
+0. "The Fork" ("Die Gabelung"), a workshop with the fork of the barrel: a double barrel or a long barrel. Free, and the player goes on only with a way. A swap of the stones costs 250 pollen there too.
+1. "The Forest Edge" ("Der Waldrand"), waves: wood ants; rose chafers with flying ants; processionary caterpillars; peacock caterpillars with wood ants; carpenter ants with rose chafers.
+2. "The Dead Wood" ("Das Totholz"), waves: rhinoceros beetles; carpenter ants with earwigs; bombardier beetles with fire ants; rhinoceros beetles with carpenter ants; bombardier beetles with earwigs and flying ants.
+3. The first hazard level: "The Puffballs" ("Die Boviste"), see "The puffballs" below.
+4. "The Leaf Road" ("Die Blattstraße"), waves: leafcutter ants with wood ants; kamikaze ants with rose chafers; processionary caterpillars with trap-jaw ants; army ants with peacock caterpillars; leafcutter ants with bombardier beetles and carpenter ants.
+5. The mini boss: "The Giant Leafcutter" ("Die Riesen-Blattschneiderin"), on her road of leaves (a prototype of 2026-12-10, see DESIGN.md). She is the mother of the road: her ants cut the leaves of the forest.
+6. Workshop 1, just after her, on a stump at the road.
+7. "The Mushroom Glade" ("Die Pilzlichtung"), waves: stink bugs; mortar beetles with flying ants; caterpillars with stink bugs; mortar beetles with wood ants; stink bugs with bombardier beetles.
+8. The second hazard level: "The Egg Thieves" ("Die Eierdiebe"), see "The egg thieves" below.
+9. "The Spider Thicket" ("Das Spinnendickicht"), waves: orb weavers; glowworms with fireflies; spider mothers with peacock caterpillars; wasp spiders with kamikaze ants; orb weavers with fireflies and caterpillars.
+10. "The Old Oak" ("Die alte Eiche"), six waves with nearly all kinds of the chapter: the longest level.
+11. Workshop 2, just before the stag beetle.
+12. "The Stag Beetle" ("Der Hirschkäfer"): the boss fight.
+
+Rules and numbers:
+
+- **At least 3 levels before each boss:** four before the giant leafcutter, four before the stag beetle.
+- **Balance** (2026-12-13, 6 games of the bot for each level with waves): with the weapons that a player brings (the fire power 3, piercing stones, the double barrel), the bot wins nearly all games, in about 1.4 minutes, and 2.2 at the old oak. It loses 1 to 6 spots. With the fire power 2 and no barrel, it wins 33 of 36 games, in 1.7 to 2.3 minutes, and 3.7 at the old oak. The first draft had one wave less in each level and fewer enemies: with a good weapon, a level was over in 50 seconds.
+- **Upgrades:** the workshops sell the next steps: the strength up to 3 (300 pollen), the magazine up to 2 (250). The player brings the steps that he did not buy in chapter 1 with him.
+- **The forms** (`FOREST_FORMS` in `src/content/scenes.ts`): each level has its own picture of the forest, as in the ant nest: "edge", "deadwood", "leafroad", "glade", "thicket", "oak" and "sapstump".
+- **The map:** the path starts at the bottom left and goes to the giant leafcutter in the right curve, then back along the top. The stag beetle sits in the middle.
+
 ## The journey (a test since 2026-12-07, a setting since 53.0)
 
 The user's idea: the tutorial is one flight, not a list of levels that the player starts on the map. The levels are only
@@ -248,6 +276,7 @@ A hazard level makes the game less uniform. Seven dodges things, and sometimes h
 | Vaulted cellar  | Dripping water, a mousetrap                      |
 | Greenhouse      | The gardener sprays poison: clouds to dodge      |
 | Ant nest        | The nuptial flight, the honey chamber, the flood |
+| Forest floor    | The puffballs, the egg thieves                   |
 
 Start with **one kind** of hazard level: dodge things that fall. Only the look changes for each location. Other kinds come later, for example "protect a larva" or "survive for a time". The second kind is the nuptial flight (57.0): a challenge stage, as in the classic shooters. The third kind is the honey chamber (58.0): few big, slow enemies that lay slow drops.
 
@@ -313,6 +342,32 @@ The user's rule of 2026-12-12 (at least 3 levels before each boss) left a place 
 - **The end:** the level is won when the last raft and the last jet are gone, after about a minute.
 - **The bot** (with the "Kernspucker"): with the fire power 2, it loses 3 of 7 spots and shoots 12 of 20 rafts; with 1, it loses 4 spots, with 3, only 1. A player who does nothing dies after about 15 seconds.
 - **The sounds** (ElevenLabs): the stream (`ambFlood`), the crack of the wall (`jetCrack`), the jet (`jetBurst`) and a raft that breaks apart (`deathRaft`).
+
+### The puffballs (built on 2026-12-13)
+
+The first hazard level of chapter 2. Claude's idea, after the arcade game "Asteroids". The numbers are in `src/content/puffballs.ts`, the logic is in `src/sim/puffballs.ts`.
+
+- **The real mushroom:** a ripe puffball of the genus Bovista comes loose from the ground. The wind rolls it away, and it loses its spores on the way.
+- **The puffballs** (the kind `puffball`): 18 big ones come from the top. A shot big one (100 hit points) bursts into two middle ones (40), and each of these into two small ones (12). The pieces fly apart across the line from Seven, so that none flies straight at him. They bounce off the sides of the field. A touch costs a spot.
+- **The aim:** about each second big one comes right over Seven. A player who stays in one place gets hit.
+- **The gusts:** 7 gusts blow all puffballs to the side, the small ones the most. Streaks of air and dry leaves show the gust 0.7 seconds before it pushes (`src/render/wind-view.ts`).
+- **The pollen:** only the small ones have pollen, one grain each: 72 in all. Thus the player must shoot each puffball down to its last pieces, and the field gets full. Puffballs that leave the field take their pollen with them.
+- **The spores** are only a cloud: they do no harm, and they are gone after a second.
+- **The bot** loses no spot and shoots about half of them. A player who does nothing loses 3 of 7 spots and gets no pollen.
+- **The sounds** (ElevenLabs): the burst (`deathPuffball`) and the gust (`windGust`).
+
+### The egg thieves (built on 2026-12-13)
+
+The second hazard level of chapter 2. Claude's idea, after the arcade game "Defender": for the first time, Seven protects something. The numbers are in `src/content/egg-thieves.ts`, the logic is in `src/sim/egg-thieves.ts`.
+
+- **The story:** three clutches with 4 golden eggs of the ladybugs lie on leaves at the bottom. The ground stands still in this level.
+- **The thieves** (the kind `thief`, 75 hit points): 32 golden ground beetles run down from the top, first one, at the end four at a time. They cannot fly. They dart from side to side, so that a stone misses them easily. On the way, a thief squirts acid at Seven when he is in front of it.
+- **The theft:** a thief stands at an egg for 0.7 seconds, takes it and carries it up. It is slow then. When it leaves the field, the egg is lost.
+- **The rescue:** a shot thief loses its egg. The egg lies on the ground and shines. Seven picks it up (it hangs behind him, also more than one) and brings it to any leaf: it flies to its place. Another thief can take an egg from the ground too.
+- **No egg left:** the thieves hunt Seven.
+- **The pollen:** each thief drops 1 grain. At the end, the saved eggs open one after the other, and each one gives 4 grains that fly to Seven by themselves: 80 in all.
+- **The bot** with the weapons of chapter 1 saves 11 of 12 eggs after 10 thefts. With the fire power 1, it loses all eggs, but not the level. A player who does nothing dies.
+- **The sounds** (ElevenLabs): the alarm (`eggStolen`), an egg that is saved (`eggHome`) or lost (`eggLost`), and a dead thief (`deathThief`).
 
 ### The crumbling roof (built in version 51.0)
 
@@ -380,6 +435,16 @@ All numbers go into `src/content/tuning.ts`, as today: pollen, the bonus, the dr
   | The Bullet Ant     | 50     | The Flood          | 60     |
 
   In all: 300 before the first workshop of the nest, 240 more before the second, 190 more before the third.
+
+  | Level (chapter 2) | Pollen | Level (chapter 2)  | Pollen |
+  | ----------------- | ------ | ------------------ | ------ |
+  | The Forest Edge   | 60     | The Mushroom Glade | 70     |
+  | The Dead Wood     | 70     | The Egg Thieves    | 80     |
+  | The Puffballs     | 72     | The Spider Thicket | 80     |
+  | The Leaf Road     | 70     | The Old Oak        | 90     |
+  | Giant Leafcutter  | 70     | The Stag Beetle    | 120    |
+
+  In all: 342 before the first workshop of the forest, 320 more before the second. Together with the 100 of the queen, that is enough for both upgrades (550) and a part of a swap.
 
 - **How it falls** (`src/sim/pollen-budget.ts`, `dropShare()` in `src/sim/loot.ts`): each wave has the same part of the sum. Its enemies share it by chance, and the last one drops the rest. A boss keeps all pollen of its level: its helpers and its seeds drop none. Else the player shoots the helpers again and again for their pollen (the user, 2026-12-12; until then, they shared 40 %). The shower falls when the boss bursts, not at the last hit 1.8 seconds before it. In the hazard levels, pollen that Seven does not shoot is lost: the nuptial flight, the honey chamber and the rain give all their pollen only to a perfect player.
 - **A level gives its pollen one time:** a replay gives only what the player missed before (`campaign.earned` in the data file). Else the player could play the first level again and again for an upgrade. The map shows "Pollen from this level: 12 of 20": the sum with both bonuses.
@@ -547,7 +612,7 @@ These points in DESIGN.md do not agree with the campaign. Change them when we bu
 - What the mentor says.
 - The attacks and phases of the queen of the ants.
 - The story of the campaign.
-- The bosses that are still proposals: the bosses of chapters 2, 5, 6, 7 and 9 (see "The order of the chapters").
+- The bosses that are still proposals: the bosses of chapters 5, 6, 7 and 9 (see "The order of the chapters").
 - Prices and steps of the upgrades after chapter 1.
 - How the sisters of the mechanic differ from each other.
 - The name of the mentor.
