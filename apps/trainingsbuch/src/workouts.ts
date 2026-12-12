@@ -1,5 +1,6 @@
 import { CATALOG } from "./catalog.ts";
 import { formatDecimal } from "./decimal.ts";
+import { girlsSubgroups, type Subgroup } from "./girls-groups.ts";
 import { EXERCISE_NAMES, hasBox, inchesText, UNIT_LABELS, type ExerciseId } from "./exercises.ts";
 import type { Logbook, OwnWorkout, Part, Result, ScoreType } from "./schema.ts";
 
@@ -198,24 +199,40 @@ export function filterByStatus(
   return workouts.filter((workout) => done.has(workout.id) === (status === "done"));
 }
 
+/** The key of a group of The Girls in the list, for example "girls-body". */
+export function subgroupKey(group: WorkoutGroup, subgroup: Subgroup): string {
+  return `${group.key}-${subgroup.key}`;
+}
+
 /** A section of the workout list. */
 export type WorkoutGroup = {
   key: string;
   title: string;
   category: Category;
+  /** All workouts of the section, in the order of the list. */
   workouts: Workout[];
+  /** Only The Girls: the groups in the section. */
+  subgroups: Subgroup[] | null;
 };
 
 /**
- * The sections of the list: The Girls, Hero, Open (one section per year, newest year
- * first) and the own workouts. Empty sections are left out.
+ * The sections of the list: The Girls (in four groups), Hero, Open (one section per year,
+ * newest year first) and the own workouts. Empty sections are left out.
  */
 export function groupWorkouts(workouts: readonly Workout[]): WorkoutGroup[] {
   const groups: WorkoutGroup[] = [];
   for (const category of CATEGORIES) {
     const items = workouts.filter((workout) => workout.category === category);
     if (category !== "open") {
-      groups.push({ key: category, title: CATEGORY_LABELS[category], category, workouts: items });
+      const subgroups = category === "girls" ? girlsSubgroups(items) : null;
+      groups.push({
+        key: category,
+        title: CATEGORY_LABELS[category],
+        category,
+        // The Girls are in the order of their groups.
+        workouts: subgroups ? subgroups.flatMap((subgroup) => subgroup.workouts) : items,
+        subgroups,
+      });
       continue;
     }
     const years = [...new Set(items.map(openYear))].sort((a, b) => (b ?? 0) - (a ?? 0));
@@ -225,6 +242,7 @@ export function groupWorkouts(workouts: readonly Workout[]): WorkoutGroup[] {
         title: year === null ? CATEGORY_LABELS.open : `${CATEGORY_LABELS.open} ${String(year)}`,
         category,
         workouts: items.filter((workout) => openYear(workout) === year),
+        subgroups: null,
       });
     }
   }

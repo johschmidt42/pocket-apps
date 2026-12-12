@@ -160,7 +160,7 @@ describe("workouts", () => {
     expect(searchWorkouts(list, "kettlebell")).toEqual([]);
   });
 
-  it("groups the list, with one section per Open year", () => {
+  it("groups the list, with groups of The Girls and one section per Open year", () => {
     const groups = groupWorkouts([
       workout("a", "Open 23.1", "open"),
       workout("b", "Fran", "girls"),
@@ -178,6 +178,10 @@ describe("workouts", () => {
       ["Open", ["g"]],
       ["Eigene", ["d"]],
     ]);
+    // Only The Girls have groups. "b" is no Girl of the catalog: it goes into "Weitere".
+    expect(
+      groups.map((group) => group.subgroups?.map((subgroup) => subgroup.title) ?? null),
+    ).toEqual([["Weitere"], null, null, null, null, null]);
     expect(groupWorkouts([])).toEqual([]);
   });
 });
