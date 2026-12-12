@@ -13,6 +13,7 @@ function fakeCanvas() {
     translate: vi.fn(),
     beginPath: vi.fn(),
     moveTo: vi.fn(),
+    closePath: vi.fn(),
     lineTo: vi.fn(),
     ellipse: vi.fn(),
     fill: vi.fn(),
@@ -89,9 +90,9 @@ describe("the walking workers", () => {
     const material = view.object.material as ShaderMaterial;
     const texture = material.uniforms.map!.value as Texture;
     expect(texture.generateMipmaps).toBe(true);
-    // The sheet has the legs of a worker in two steps, each with no load, a grain and brood, the legs of a small
-    // spider in two steps, and a water strider that stands and rows: 10 pictures.
-    expect(context.translate).toHaveBeenCalledTimes(10);
+    // The sheet has the legs of a worker in two steps, each with no load, a grain, brood and a piece of a leaf, the
+    // legs of a small spider in two steps, and a water strider that stands and rows: 12 pictures.
+    expect(context.translate).toHaveBeenCalledTimes(12);
     expect(context.filter).toBe("none");
     view.dispose();
   });
@@ -141,6 +142,21 @@ describe("the walking workers", () => {
     // did not move.
     view.update(2, 1);
     expect(movedBy(20, 26)).toHaveLength(1);
+    view.dispose();
+  });
+
+  it("shows the leafcutter ants with their leaves, larger than the other workers", () => {
+    const workers = testWorkers();
+    const trails = workers.trails.map((trail) => ({ ...trail, load: "leaf" as const, size: 1.5 }));
+    const view = createWorkersView({ ...workers, trails }, 26);
+    view.update(0, 0);
+    const cells = view.object.geometry.getAttribute("cell");
+    expect([10, 11]).toContain(cells.getX(0));
+    const matrix = new Matrix4();
+    const size = new Vector3();
+    view.object.getMatrixAt(0, matrix);
+    matrix.decompose(new Vector3(), new Quaternion(), size);
+    expect(size.x).toBeCloseTo(1.5 * WORKER_SIZE, 6);
     view.dispose();
   });
 

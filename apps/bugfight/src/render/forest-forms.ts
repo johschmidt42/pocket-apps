@@ -1,6 +1,10 @@
 import type { ForestForm } from "../content/scenes.ts";
 import { DEADWOOD_ART } from "./forest-deadwood-painter.ts";
 import { EDGE_ART } from "./forest-edge-painter.ts";
+import { GLADE_ART } from "./forest-glade-painter.ts";
+import { LEAFROAD_ART } from "./forest-leafroad-painter.ts";
+import { OAK_ART } from "./forest-oak-painter.ts";
+import { THICKET_ART } from "./forest-thicket-painter.ts";
 import { FOREST_ART } from "./forest-painter.ts";
 import type { SceneArt } from "./scene-art.ts";
 
@@ -12,9 +16,9 @@ import type { SceneArt } from "./scene-art.ts";
 export const FOREST_ARTS: Record<ForestForm, SceneArt> = {
   edge: EDGE_ART,
   deadwood: DEADWOOD_ART,
-  leafroad: FOREST_ART,
-  glade: FOREST_ART,
-  thicket: FOREST_ART,
-  oak: FOREST_ART,
+  leafroad: LEAFROAD_ART,
+  glade: GLADE_ART,
+  thicket: THICKET_ART,
+  oak: OAK_ART,
   sapstump: FOREST_ART,
 };

@@ -532,7 +532,12 @@ function paintHusk(sheet: Sheet, random: () => number, center: Point, radius: nu
 }
 
 /** Paints an acorn: an oval nut with a scaly cup at its base and a small dark tip. Some acorns lost their cup. */
-export function paintAcorn(sheet: Sheet, random: () => number, center: Point, length: number): void {
+export function paintAcorn(
+  sheet: Sheet,
+  random: () => number,
+  center: Point,
+  length: number,
+): void {
   const { context, tile } = sheet;
   const angle = random() * FULL;
   const cup = random() < 0.75;

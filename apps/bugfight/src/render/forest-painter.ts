@@ -591,7 +591,11 @@ function paintMound(context: CanvasRenderingContext2D, random: () => number, rad
  * Paints a bilberry bush from above: many small oval leaves on thin green stems, lit at their top, and some dark blue
  * berries with the pale bloom of a bilberry and the small crown at their top.
  */
-export function paintBilberry(context: CanvasRenderingContext2D, random: () => number, sun: number): void {
+export function paintBilberry(
+  context: CanvasRenderingContext2D,
+  random: () => number,
+  sun: number,
+): void {
   const stems = 5 + Math.floor(random() * 4);
   for (let stem = 0; stem < stems; stem++) {
     const angle = (stem / stems) * FULL + between(random, -0.3, 0.3);

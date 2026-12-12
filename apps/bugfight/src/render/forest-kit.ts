@@ -237,7 +237,10 @@ export function paintWood(
       one,
       toneColor(tone, lift),
       (width) => width * part,
-      (width) => ({ x: LIGHT.x * width * (1 - part) * 0.32, y: LIGHT.y * width * (1 - part) * 0.32 }),
+      (width) => ({
+        x: LIGHT.x * width * (1 - part) * 0.32,
+        y: LIGHT.y * width * (1 - part) * 0.32,
+      }),
     );
   }
   // The ridges of the bark: dark furrows along the wood, each with a light edge at the side of the light.
@@ -260,13 +263,7 @@ export function paintWood(
 }
 
 /** Strokes the whole line of a branch at one time, in parts of one width: a half clear color shows no joints. */
-function strokeLine(
-  context: Context,
-  one: Root,
-  color: string,
-  grow: number,
-  by: Point,
-): void {
+function strokeLine(context: Context, one: Root, color: string, grow: number, by: Point): void {
   const sides = [1, -1].map((across) =>
     one.points.map((point, index) => {
       const before = one.points[Math.max(index - 1, 0)] ?? point;
@@ -295,7 +292,10 @@ export function paintMossOnWood(
     const line = along(one, between(random, -0.5, 0.2), random, 0);
     const at = line[step];
     if (at === undefined) continue;
-    const wide = (one.widths[step] ?? 10) * between(random, 0.22, 0.42);
+    const wide = Math.min(
+      (one.widths[step] ?? 10) * between(random, 0.22, 0.42),
+      between(random, 16, 36),
+    );
     const tone = pick(random, tones, { hue: 96, saturation: 30, lightness: 22 });
     const before = one.points[Math.max(step - 1, 0)] ?? at;
     const after = one.points[Math.min(step + 1, one.points.length - 1)] ?? at;
@@ -351,7 +351,13 @@ function paintMossDots(
 }
 
 /** How the layer of light near the camera looks: its shafts, from the top left down into the picture. */
-export type Shafts = { count: number; hue: number; saturation: number; strength: number };
+export type Shafts = {
+  count: number;
+  hue: number;
+  saturation: number;
+  lightness?: number;
+  strength: number;
+};
 
 /**
  * The nearest layer of a form with light: soft shafts of light between the trees, far out of focus. A shaft has no
@@ -372,10 +378,10 @@ export function paintShafts(
     };
     const angle = between(random, 0.75, 0.95);
     const end = away(start, angle, between(random, 900, 1300));
-    const width = between(random, 70, 150);
+    const width = between(random, 40, 110);
     const side = { x: -Math.sin(angle) * width, y: Math.cos(angle) * width };
     const gradient = context.createLinearGradient(start.x, start.y, end.x, end.y);
-    const color = (alpha: number) => hsl(look.hue, look.saturation, 74, alpha);
+    const color = (alpha: number) => hsl(look.hue, look.saturation, look.lightness ?? 56, alpha);
     gradient.addColorStop(0, color(0));
     gradient.addColorStop(0.25, color(look.strength));
     gradient.addColorStop(1, color(0));
@@ -400,7 +406,15 @@ export function paintMist(sheet: Sheet, random: () => number, count: number, col
   for (let index = 0; index < count; index++) {
     const at = { x: random() * WIDTH, y: random() * sheet.tile };
     const wide = between(random, 260, 520);
-    const shape = blob(random, at, wide, 0.3, 9, between(random, 0.25, 0.45), between(random, -0.3, 0.3));
+    const shape = blob(
+      random,
+      at,
+      wide,
+      0.3,
+      9,
+      between(random, 0.25, 0.45),
+      between(random, -0.3, 0.3),
+    );
     fill(sheet.context, color, () => {
       for (const shift of wrapShifts(at.y, wide, sheet.tile))
         traceBlob(sheet.context, shape, shift);

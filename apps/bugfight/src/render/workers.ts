@@ -10,8 +10,11 @@ import { away, between, clearOf, FULL, type Point, type Spot, type Tone } from "
  * floor, as on its canvas. Thus the workers move with the floor and stay on their trails.
  */
 
-/** What a worker carries in its mandibles: a grain to a store, or brood (an egg or a larva) to a brood chamber. */
-export type Load = "grain" | "brood";
+/**
+ * What a worker carries in its mandibles: a grain to a store, brood (an egg or a larva) to a brood chamber, or a cut
+ * piece of a leaf, which a leafcutter ant holds over its head as a sail.
+ */
+export type Load = "grain" | "brood" | "leaf";
 
 /**
  * Who walks on a trail: a worker ant (the ant nest, the picnic and more), a small spider (the cave, the night, the
@@ -52,6 +55,8 @@ export type Trail = {
   gait: Gait;
   /** How strongly the workers show, from 0 to 1: the workers on the trail across the middle are faint. */
   opacity: number;
+  /** Optional. The workers are this many times their size (1): the leafcutter ants on their road are larger. */
+  size?: number;
   /** The distance from one worker to the next along the loop, in field units: a random value in this range. */
   spacing: { least: number; most: number };
 };
@@ -79,7 +84,7 @@ export type WorkerPose = {
   at: Point;
   /** The direction in which it walks, in the coordinates of the floor (y goes down). */
   angle: number;
-  /** 1 on the floor. It gets smaller to 0 where the worker goes into a hole. */
+  /** 1 on the floor (or the `size` of its trail). It gets smaller to 0 where the worker goes into a hole. */
   size: number;
   load: Load | null;
   /** Which of the two steps its legs show: 0 or 1. */
@@ -101,6 +106,7 @@ export const WORKER_SHINE: Tone = { hue: 24, saturation: 18, lightness: 24 };
 export const LOAD_TONES: Record<Load, Tone> = {
   grain: { hue: 32, saturation: 16, lightness: 40 },
   brood: { hue: 44, saturation: 14, lightness: 48 },
+  leaf: { hue: 94, saturation: 25, lightness: 40 },
 };
 
 /** Over this way, in field units, a worker gets smaller to nothing where it goes into a hole. */
@@ -425,7 +431,7 @@ export function workerAt(trail: Trail, worker: Worker, time: number): WorkerPose
   return {
     at,
     angle: way + Math.sin(walked * 1.7 + worker.phase * FULL) * 0.12,
-    size: smooth(fromHole / FADE),
+    size: smooth(fromHole / FADE) * (trail.size ?? 1),
     load: worker.carries && share < trail.drop === (trail.carried === "out") ? trail.load : null,
     // A water strider rows with its legs in a dash and stands with its legs spread in a pause.
     step:

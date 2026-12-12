@@ -59,13 +59,13 @@ import { loneSpiders, workersOn } from "./workers.ts";
 
 /** The rotten wood on the floor, from the dark earth to the dry splinters. */
 const MULCH: Tone[] = [
-  { hue: 14, saturation: 30, lightness: 9 },
-  { hue: 15, saturation: 34, lightness: 14 },
-  { hue: 18, saturation: 34, lightness: 19 },
-  { hue: 22, saturation: 32, lightness: 26 },
-  { hue: 28, saturation: 28, lightness: 36 },
+  { hue: 36, saturation: 20, lightness: 12 },
+  { hue: 38, saturation: 20, lightness: 17 },
+  { hue: 36, saturation: 22, lightness: 22 },
+  { hue: 33, saturation: 24, lightness: 29 },
+  { hue: 34, saturation: 24, lightness: 39 },
 ];
-const FLOOR: Tone = { hue: 16, saturation: 32, lightness: 14 };
+const FLOOR: Tone = { hue: 38, saturation: 20, lightness: 17 };
 /** The rotten wood of a trunk: red brown cubes. */
 const ROT: Tone = { hue: 15, saturation: 36, lightness: 22 };
 /** The dust that the beetles push out of their holes: pale and dull. */
@@ -126,7 +126,7 @@ function paintFloor(random: () => number): Painting {
   const sheet = floorSheet(random, FLOOR, [
     { tones: MULCH.slice(0, 2), count: 46, sizes: [90, 240], alpha: 0.45 },
     { tones: MULCH.slice(2, 4), count: 34, sizes: [60, 170], alpha: 0.35 },
-    { tones: FOREST_MOSS, count: 12, sizes: [50, 130], alpha: 0.3 },
+    { tones: FOREST_MOSS, count: 24, sizes: [60, 150], alpha: 0.42 },
   ]);
   // Crumbs of rotten wood: short and broad.
   paintStrokes(sheet, MULCH.slice(0, 4), 0.8, 5200, () => ({
@@ -205,7 +205,10 @@ function paintRottenTrunk(context: Context, random: () => number, trunk: Trunk):
   while (x < half) {
     const long = between(random, 150, 420);
     const center = { x: x + long / 2, y: between(random, -0.42, 0.3) * radius };
-    paintRot(context, random, trunk, center, { x: long / 2, y: radius * between(random, 0.34, 0.8) });
+    paintRot(context, random, trunk, center, {
+      x: long / 2,
+      y: radius * between(random, 0.34, 0.8),
+    });
     x += long + between(random, 30, 260);
   }
   // Moss on the upper side.
@@ -290,20 +293,21 @@ function paintRot(
   context.beginPath();
   traceLine(context, hole, 0, true);
   context.clip();
-  const rows = Math.max(Math.round(radius / 11), 5);
+  const rows = Math.max(Math.round(radius / 6.5), 7);
   const phase = random() * FULL;
   /** The height of the crack between two rows at `x`: the cracks wave a little, as the grain of the wood. */
   const crackAt = (row: number, x: number) =>
     Math.sin(-Math.PI / 2 + (row / rows) * Math.PI) * radius +
     5 * Math.sin(x / 74 + phase + row * 0.6) +
-    2.5 * Math.sin(x / 23 + row * 2.1);
+    2.6 * Math.sin(x / 13 + row * 2.1) +
+    1.8 * Math.sin(x / 5.3 + row * 3.7);
   for (let row = 0; row < rows; row++) {
     let x = center.x - size.x * 1.2 - between(random, 0, 50);
     while (x < center.x + size.x * 1.2) {
-      const wide = between(random, 22, 46) * (random() < 0.3 ? 2 : 1);
-      const gap = between(random, 0.8, 2.6);
-      const lift = between(random, -5, 5);
-      const lean = between(random, -5, 5);
+      const wide = between(random, 8, 20) * (random() < 0.25 ? 2.4 : 1);
+      const gap = between(random, 0.5, 1.7);
+      const lift = between(random, -8, 6);
+      const lean = between(random, -4, 4);
       const cube = [
         { x: x + gap, y: crackAt(row, x) + gap },
         { x: x + wide / 2, y: crackAt(row, x + wide / 2) + gap * 0.6 },
@@ -424,7 +428,11 @@ function paintDust(context: Context, random: () => number): void {
     const own = reach * between(random, 0.45, 0.85);
     fill(
       context,
-      glow(context, at, 0, own, [toneColor(DUST, -14, 0.42), toneColor(DUST, -18, 0.2), toneColor(DUST, -18, 0)]),
+      glow(context, at, 0, own, [
+        toneColor(DUST, -14, 0.42),
+        toneColor(DUST, -18, 0.2),
+        toneColor(DUST, -18, 0),
+      ]),
       () => {
         traceOval(context, at, own, own, 0, 0);
       },
@@ -489,7 +497,12 @@ function paintLoosePlate(context: Context, random: () => number): void {
         const reach = high * between(random, 0.25, 0.75);
         const bend = between(random, -5, 9);
         context.moveTo(x, x * lean);
-        context.quadraticCurveTo(x + bend * 0.3, x * lean + side * reach * 0.5, x + bend, x * lean + side * reach);
+        context.quadraticCurveTo(
+          x + bend * 0.3,
+          x * lean + side * reach * 0.5,
+          x + bend,
+          x * lean + side * reach,
+        );
       }
     });
   } else {
@@ -588,7 +601,13 @@ function paintThings(random: () => number): Painting {
     reach: 170,
     turned: true,
     paint: (inner, own) => {
-      paintFern(inner, own, { ...FOREST_FERN, hue: 94, saturation: 24, lightness: 25 }, 0.3, between(own, 1.7, 2.5));
+      paintFern(
+        inner,
+        own,
+        { ...FOREST_FERN, hue: 94, saturation: 24, lightness: 25 },
+        0.3,
+        between(own, 1.7, 2.5),
+      );
     },
   });
   scatter(sheet, random, {
@@ -709,8 +728,8 @@ export const DEADWOOD_ART: SceneArt = {
       grow: growTwig,
       shade: SHADE,
     }),
-  blur: (random) => paintShafts(random, { count: 3, hue: 34, saturation: 34, strength: 0.07 }),
-  haze: new Color(0.035, 0.018, 0.01),
+  blur: (random) => paintShafts(random, { count: 3, hue: 34, saturation: 50, strength: 0.075 }),
+  haze: new Color(0.03, 0.026, 0.015),
   lights: LIGHTS,
   dust: 0.3,
 };

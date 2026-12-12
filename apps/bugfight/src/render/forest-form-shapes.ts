@@ -106,6 +106,9 @@ export function along(one: Root, across: number, random: () => number, wobble: n
   });
 }
 
+/** The outline of a gnawed leaf has this many parts at each side: its point of this index is its tip. */
+export const BITTEN_STEPS = 34;
+
 /**
  * The outline of a leaf that ants gnawed: a long leaf from `base` in the direction `angle`, with `bites` half-round cuts
  * in its edge. A bite is a half circle into the leaf: the cut of a leafcutter ant, which turns around its hind legs.
@@ -118,7 +121,7 @@ export function bittenLeaf(
   width: number,
   bites: number,
 ): Point[] {
-  const steps = 22;
+  const steps = BITTEN_STEPS;
   const ahead = { x: Math.cos(angle), y: Math.sin(angle) };
   const side = { x: -ahead.y, y: ahead.x };
   /** The half width of the leaf at a part of its length: narrow at its stalk, pointed at its tip. */
@@ -130,15 +133,13 @@ export function bittenLeaf(
   });
   const cuts = Array.from({ length: bites }, (_, index) => ({
     side: index % 2 === 0 ? 1 : -1,
-    middle: (index + between(random, 0.75, 1.25)) / (bites + 1.2),
-    half: between(random, 0.07, 0.12),
+    middle: (index + between(random, 0.8, 1.3)) / (bites + 1.1),
+    half: between(random, 0.08, 0.13),
   }));
   const edge = (sign: number) =>
     Array.from({ length: steps + 1 }, (_, step) => {
       const part = step / steps;
-      const cut = cuts.find(
-        (one) => one.side === sign && Math.abs(part - one.middle) < one.half,
-      );
+      const cut = cuts.find((one) => one.side === sign && Math.abs(part - one.middle) < one.half);
       const full = half(part);
       if (cut === undefined) return at(part, sign * full);
       const across = (part - cut.middle) / cut.half;
@@ -161,8 +162,8 @@ export function cutPiece(random: () => number, size: number): Point[] {
   });
   return [
     ...round,
-    { x: wide * 0.4, y: size * between(random, 0.08, 0.2) },
-    { x: -wide * 0.35, y: size * between(random, 0.05, 0.22) },
+    { x: wide * 0.45, y: size * between(random, 0.3, 0.44) },
+    { x: -wide * 0.4, y: size * between(random, 0.24, 0.4) },
   ];
 }
 
@@ -180,18 +181,18 @@ export function fairyRing(
   count: number,
 ): RingCap[] {
   const gap = random() * FULL;
-  const open = 0.45;
+  const open = 0.5;
   const phase = random() * FULL;
   const caps: RingCap[] = [];
   for (let index = 0; index < count; index++) {
-    const turn = gap + open + ((FULL - 2 * open) * (index + between(random, -0.25, 0.25))) / count;
-    const far = radius * (1 + 0.09 * Math.sin(2 * turn + phase) + between(random, -0.05, 0.05));
+    const turn = gap + open + ((FULL - 2 * open) * (index + between(random, -0.5, 0.5))) / count;
+    const far = radius * (1 + 0.09 * Math.sin(2 * turn + phase) + between(random, -0.09, 0.09));
     const at = away(center, turn, far);
-    caps.push({ center: at, size: between(random, 0.6, 1) });
-    if (random() < 0.4) {
+    caps.push({ center: at, size: between(random, 0.5, 1) });
+    for (let small = Math.floor(random() * 3); small > 0; small--) {
       caps.push({
-        center: away(at, random() * FULL, radius * between(random, 0.09, 0.15)),
-        size: between(random, 0.3, 0.5),
+        center: away(at, random() * FULL, radius * between(random, 0.1, 0.2)),
+        size: between(random, 0.25, 0.5),
       });
     }
   }
@@ -274,4 +275,71 @@ export function sapEdge(left: number, right: number, top: number, tongues: SapTo
     }, 0);
     return { x, y: top + body * 40 + down };
   });
+}
+
+/** A soft lump of the ground, for example a cushion of moss: its middle and its radius. */
+export type Lump = { center: Point; radius: number };
+
+/**
+ * The light on a lumpy ground at a place, from 0 (the shade between the lumps) to 1 (the side of a lump that faces the
+ * light at the top left). Each place belongs to the lump that is highest there. It fits at the seam of the tile.
+ */
+export function lumpLight(place: Point, lumps: Lump[], tile: number): number {
+  let highest = 0;
+  let light = 0.12;
+  for (const { center, radius } of lumps) {
+    const x = (place.x - center.x) / radius;
+    if (Math.abs(x) >= 1) continue;
+    const far = (((place.y - center.y) % tile) + tile) % tile;
+    const y = (far > tile / 2 ? far - tile : far) / radius;
+    const height = 1 - x * x - y * y;
+    if (height <= highest) continue;
+    highest = height;
+    light = 0.2 + 0.5 * Math.sqrt(height) - 0.3 * (x + y);
+  }
+  return Math.min(Math.max(light, 0), 1);
+}
+
+/** The outline of a leaflet with teeth at its edge, as a bramble has: `teeth` teeth at each side, each points to the tip. */
+export function toothedLeaf(
+  base: Point,
+  angle: number,
+  length: number,
+  width: number,
+  teeth: number,
+): Point[] {
+  const at = (part: number, out: number): Point =>
+    away(away(base, angle, part * length), angle + Math.PI / 2, out);
+  const half = (part: number) => (width / 2) * Math.sin(Math.PI * part ** 0.72);
+  const edge = (side: number) =>
+    Array.from({ length: teeth * 2 }, (_, index) => {
+      const part = (index + 1) / (teeth * 2 + 1);
+      // Each second point is the notch behind a tooth.
+      return at(part, side * half(part) * (index % 2 === 0 ? 1.06 : 0.84));
+    });
+  return [base, ...edge(1), at(1, 0), ...edge(-1).reverse()];
+}
+
+/** A thorn on a stem: the middle of its foot, its tip, and the half width of its foot along the stem. */
+export type Thorn = { foot: Point; tip: Point; along: number; half: number };
+
+/** The thorns along a stem, by turns at its two sides. Each one leans back, to the start of the stem. */
+export function thornsOf(random: () => number, stem: Root, step: number, size: number): Thorn[] {
+  const thorns: Thorn[] = [];
+  for (let index = step; index < stem.points.length - 1; index += step) {
+    const point = stem.points[index];
+    const before = stem.points[index - 1];
+    if (point === undefined || before === undefined) continue;
+    const heading = Math.atan2(point.y - before.y, point.x - before.x);
+    const side = thorns.length % 2 === 0 ? 1 : -1;
+    const foot = away(point, heading + (side * Math.PI) / 2, (stem.widths[index] ?? 2) * 0.4);
+    const long = size * between(random, 0.7, 1.2);
+    thorns.push({
+      foot,
+      tip: away(foot, heading + side * between(random, 1.75, 2.15), long),
+      along: heading,
+      half: long * 0.28,
+    });
+  }
+  return thorns;
 }

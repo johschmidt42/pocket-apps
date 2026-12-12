@@ -7,7 +7,6 @@ import {
   castShade,
   floorSheet,
   FORM_TILE,
-  onTile,
   paintEdgeTwigs,
   paintPools,
   paintShafts,
@@ -133,7 +132,13 @@ function paintFloor(random: () => number): Painting {
       for (let index = 0; index < 150; index++) {
         const y = random() * FORM_TILE;
         const at = { x: needlesTo(y) - 60 - random() ** 1.5 * 360, y };
-        spot(under, random, at, between(random, 40, 100), hsl(26, 30, between(random, 15, 22), 0.5));
+        spot(
+          under,
+          random,
+          at,
+          between(random, 40, 100),
+          hsl(26, 30, between(random, 15, 22), 0.5),
+        );
       }
     },
   );
@@ -572,7 +577,11 @@ function paintThings(random: () => number): Painting {
   for (let index = 0; index < 14; index++) {
     const at = anywhere(random, 40);
     if (!offTrunks(at, 30)) continue;
-    const tone = { hue: between(random, 18, 28), saturation: 34, lightness: between(random, 25, 32) };
+    const tone = {
+      hue: between(random, 18, 28),
+      saturation: 34,
+      lightness: between(random, 25, 32),
+    };
     paintFallenLeaf(sheet, longOnGround(random, at, between(random, 34, 50)), tone, 0.8);
   }
   paintPools(sheet, random, { color: sun, strength: 0.16, pools: sunPools(), mode: "source-atop" });
@@ -685,11 +694,8 @@ export const EDGE_ART: SceneArt = {
   workers: workersOf,
   fliers: fliersOf,
   near: paintNear,
-  blur: (random) =>
-    paintShafts(random, { count: 5, hue: 50, saturation: 40, strength: 0.09 }),
+  blur: (random) => paintShafts(random, { count: 5, hue: 52, saturation: 56, strength: 0.085 }),
   haze: new Color(0.05, 0.06, 0.02),
   lights: LIGHTS,
   dust: 0.25,
 };
-// `onTile` is for the forms with long things.
-void onTile;
