@@ -78,7 +78,7 @@ export function seedsLeave(state: GameState): void {
   state.enemies = state.enemies.filter((enemy) => enemy.kind !== "bigseed" || !isOut(enemy));
 }
 
-/** A big seed cracks: its pollen falls. */
+/** A big seed cracks: its pollen falls. In the campaign, the boss keeps all pollen (`bossKeepsPollen()`). */
 export function bigSeedDied(state: GameState, seed: BigSeed): void {
   dropPollen(state, seed.x, seed.y, BIG_SEED.pollen);
 }

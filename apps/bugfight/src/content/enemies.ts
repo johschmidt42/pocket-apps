@@ -2259,20 +2259,21 @@ export const ANT_QUEEN = {
   } satisfies Record<PhaseNumber, QueenPhase>,
   /**
    * The ants that she calls (`squadKinds` of her phase). A block is one row over her places, with `squadColumns` of her
-   * phase. She calls new ants when the last ones are dead (`squadPauseSeconds`), and at the latest after
-   * `squadLatestSeconds`. (First, she called only the flying ants, the fire ants,
+   * phase. She calls new ants when the last ones are dead (`squadPauseSeconds`), or else after `squadLatestSeconds`. (First, she called only the flying ants, the fire ants,
    * the leafcutter ants and the carpenter ants, 5 to 7 in a row, and some big clods fell in her last phase. The user
    * wanted all kinds of ants and more of them, and no clods, 2026-12-08.)
    */
   /** When none of her ants lives, she calls the next ones after this time. */
   squadPauseSeconds: 2.5,
   /**
-   * This long after her last call, she calls the next ants also while some of the last ones live, and a new phase brings
-   * its first ants at once: a player who lets one ant live does not hold up the rest (the user's question, 2026-12-12).
-   * But she never has more than `squadMost` ants. (With 15 seconds, the bot won only half as many fights.)
+   * This long after her last call, she calls the next ants also while some of the last ones live, and in a new phase
+   * already after `squadPhaseSeconds`: a player who lets one ant live does not hold up the rest (the user's question,
+   * 2026-12-12). But while more than `squadLeftMost` of them live, she waits. (With the ants of a new phase at once, the
+   * bot won 4 of 24 fights in place of 18.)
    */
   squadLatestSeconds: 20,
-  squadMost: 18,
+  squadPhaseSeconds: 10,
+  squadLeftMost: 9,
   /**
    * In her hall, she comes after her court: all of her workers stand at their places first (the user's wish,
    * 2026-12-08). The court needs this time (`render/court.ts`).

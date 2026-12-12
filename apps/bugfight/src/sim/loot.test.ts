@@ -190,11 +190,12 @@ test("a dead boss drops a shower of pollen when it bursts, and no drop: the figh
 });
 
 test("in the campaign, drops come about two times as often while Seven has 3 spots or fewer", () => {
-  /** The dead ants until a drop comes for sure. */
-  const waitOf = (spots: number, rareSpots: boolean) => {
-    const state = createState(1, { ants: FIRST_ANTS }, { rareSpots });
+  /** The most dead ants until a drop comes: then it comes for sure. */
+  const waitOf = (spots: number) => {
+    const state = createState(1, { ants: FIRST_ANTS }, { rareSpots: true });
     state.player.spots = spots;
-    // Only the luck of the last dead enemy decides: this dice never gives a drop by chance.
+    // With enough seeds, one of them never gives a drop by chance before.
+    let longest = 0;
     for (let seed = 1; seed < 50; seed++) {
       state.seed = seed;
       state.sinceDrop = 0;
@@ -203,13 +204,13 @@ test("in the campaign, drops come about two times as often while Seven has 3 spo
         dropLoot(state, 0, 0);
         deaths += 1;
       }
-      if (deaths >= DROPS.atLeastEvery / DROPS.fewSpots.chance) return deaths;
+      longest = Math.max(longest, deaths);
       state.loot = [];
     }
-    return 0;
+    return longest;
   };
-  const few = waitOf(3, true);
-  expect(few).toBe(DROPS.atLeastEvery / DROPS.fewSpots.chance);
+  expect(waitOf(4)).toBe(DROPS.atLeastEvery);
+  expect(waitOf(3)).toBe(DROPS.atLeastEvery / DROPS.fewSpots.chance);
 });
 
 test("a dead ant can drop pollen at its place", () => {

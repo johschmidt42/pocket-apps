@@ -52,10 +52,9 @@ function signOf(level: CampaignLevel, index: number): ReactNode {
 }
 
 /**
- * The path of one part of the campaign, as a snake (`MAP_PLACES`). It shows the levels that the player can play: the
- * levels that the player won (with a check), and the next one, where a small Seven waits. A workshop that the player
- * visited shows too, but it is closed. The level after it is in the
- * fog: a circle with a question mark. The places after that are hidden (the user's idea of the map: the path grows, and
+ * The path of one part of the campaign, as a snake (`MAP_PLACES`). It shows the levels that the player won (with a
+ * check), and the next one, where a small Seven waits. The player can choose them, but not a workshop that he visited:
+ * it is closed. The level after the next one is in the fog: a circle with a question mark. The places after that are hidden (the user's idea of the map: the path grows, and
  * the player does not see where it goes), but the shadow of the end boss waits in the middle from the start.
  */
 export function LevelMap({

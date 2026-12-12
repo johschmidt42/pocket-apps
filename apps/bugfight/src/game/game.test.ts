@@ -1,6 +1,7 @@
 import { NO_FORKS, SWAP_PRICE } from "../content/forks.ts";
 import userEvent from "@testing-library/user-event";
 import { LEAST_SPOTS, NO_UPGRADES, spotPrice, UPGRADES } from "../content/upgrades.ts";
+import { TICKS_PER_SECOND } from "../sim/field.ts";
 import { LEVEL_IDS, progressBefore } from "../content/campaign.ts";
 import { NO_DAMAGE_BONUS } from "../content/tuning.ts";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -1377,6 +1378,58 @@ describe("the campaign", () => {
       { timeout: 10000 },
     );
     expect(game.info().progress.spots).toBe(LEAST_SPOTS);
+  });
+
+  it("waits in the journey for the pollen of a mini boss, which falls only when the boss bursts", async () => {
+    const { game, state } = setup(readOptions("?campaign=bullet-ant&flow=journey"));
+    game.openCampaign();
+    game.start();
+    await untilTick(state, 1);
+    // The boss is dead: its shower still waits for the blast.
+    const fight = state();
+    fight.enemies = [];
+    fight.over = "won";
+    fight.showers = [{ x: 0, y: 250, clumps: 12, ticks: 1.8 * TICKS_PER_SECOND }];
+    fight.player.x = -700;
+    const died = fight.tick;
+    // The next level uses the same state: look at the last moment of this one.
+    let last = { tick: died, dropped: 0 };
+    game.setTimeFactor(10);
+    await vi.waitFor(
+      () => {
+        if (game.info().level?.id === "bullet-ant")
+          last = { tick: fight.tick, dropped: fight.dropped };
+        expect(game.info().level?.id).toBe("nest-workshop");
+      },
+      { timeout: 10000, interval: 5 },
+    );
+    expect(last.dropped).toBe(50);
+    // After the blast, Seven has the same 6 seconds to collect them as after each other level.
+    expect((last.tick - died) / TICKS_PER_SECOND).toBeGreaterThan(1.8 + 5.5);
+  });
+
+  it("starts the campaign with all levels won: the workshops are closed, and Seven has their upgrades", () => {
+    const { game } = setup(readOptions("?campaign=all"));
+    expect(game.info().progress).toMatchObject({
+      cleared: [...LEVEL_IDS],
+      upgrades: { strength: 2, magazine: 1 },
+      forks: { core: "pierce" },
+    });
+    game.openCampaign();
+    game.chooseLevel("queen-workshop");
+    expect(game.info().level?.id).not.toBe("queen-workshop");
+    game.chooseLevel("queen");
+    expect(game.info().level?.id).toBe("queen");
+  });
+
+  it("forgets the question of a won level when the player skips the tutorial", () => {
+    const { game } = setup(readOptions("?campaign=rain"));
+    game.openCampaign();
+    game.chooseLevel("toolbox");
+    game.start();
+    expect(game.info().replayAsked).toBe(true);
+    game.skipTutorial();
+    expect(game.info()).toMatchObject({ level: { id: "fork-workshop" }, replayAsked: false });
   });
 
   it("flies on in the journey: a won level is a checkpoint, and Seven leaves the workshop to the next level", async () => {

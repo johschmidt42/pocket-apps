@@ -2,8 +2,7 @@ import { DROPS } from "../content/drops.ts";
 import { isLessonRunning } from "./lesson.ts";
 import { BOSS_DEATH } from "../content/boss-death.ts";
 import { LOOT } from "../content/tuning.ts";
-import { LEAST_SPOTS } from "../content/upgrades.ts";
-import { catchDrop, pickDrop, pushDrop } from "./drops.ts";
+import { catchDrop, hasFewSpots, pickDrop, pushDrop } from "./drops.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
@@ -63,7 +62,7 @@ function pushPollen(
  * a lesson run, no drop comes by chance: a lesson brings its own drop (the step "catch").
  *
  * In a level of the campaign, the sum of the pollen is fixed (`round.budget`): the enemies of a wave share its pollen,
- * and the last one drops the rest (`dropShare()`).
+ * and the last one drops the rest (`dropShare()`). In a boss fight, only the boss has pollen (`bossKeepsPollen()`).
  *
  * The random numbers: the fights use `random(state)` for the loot just as often as before the livelier pollen
  * (2026-12-10): the chance, the grains and the side of a clump. All other chance of the pollen comes from its own
@@ -72,8 +71,8 @@ function pushPollen(
 export function dropLoot(state: GameState, x: number, y: number): void {
   const { pollen, rareSpots } = state.round;
   // In the campaign, more drops come while Seven has few spots.
-  const few = rareSpots && state.player.spots <= LEAST_SPOTS;
-  const drops = state.round.drops * (few ? DROPS.fewSpots.chance : 1);
+  const drops =
+    state.round.drops * (hasFewSpots(state.player, rareSpots) ? DROPS.fewSpots.chance : 1);
   // A drop comes by chance, and for sure after some enemies without one (bad luck protection).
   if (drops > 0 && !isLessonRunning(state)) {
     state.sinceDrop += 1;

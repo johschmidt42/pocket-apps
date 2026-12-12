@@ -2,7 +2,7 @@ import type { BoostKind } from "./drops.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { waveOfChoices } from "./rounds.ts";
 import { ALL_POLLEN_BONUS, NO_DAMAGE_BONUS, PLAYER } from "./tuning.ts";
-import { LEAST_SPOTS, NO_UPGRADES, spotPrice, type UpgradeName } from "./upgrades.ts";
+import { LEAST_SPOTS, NO_UPGRADES, spotPrice, UPGRADES, type UpgradeName } from "./upgrades.ts";
 import {
   forkOf,
   NO_FORKS,
@@ -604,6 +604,22 @@ export function progressBefore(id: LevelId): CampaignProgress {
     spots: PLAYER.spots,
     forks: NO_FORKS,
     earned: {},
+  };
+}
+
+/**
+ * The progress of a player who won all levels (`?campaign=all`): for tests of the whole map. The workshops are closed
+ * then, so he has all their upgrades, and a way of the first fork.
+ */
+export function progressOfAll(): CampaignProgress {
+  return {
+    ...NEW_PROGRESS,
+    cleared: [...LEVEL_IDS],
+    upgrades: {
+      strength: UPGRADES.strength.prices.length,
+      magazine: UPGRADES.magazine.prices.length,
+    },
+    forks: withWay(NO_FORKS, "pierce"),
   };
 }
 

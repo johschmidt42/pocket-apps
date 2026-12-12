@@ -627,10 +627,16 @@ function command(state: GameState, queen: AntQueen, count: number): void {
   queen.sent += count;
 }
 
-/** The kind of her next ants: the kinds of her phase by turns. */
-function nextSquadKind(queen: AntQueen): SquadKind {
+/**
+ * The kind of her next ants: the kinds of her phase by turns. A kind with living ants loses its turn: its ants move with
+ * the group of the wave. Undefined while ants of all kinds of her phase live.
+ */
+function nextSquadKind(state: GameState, queen: AntQueen): SquadKind | undefined {
   const { squadKinds } = phaseOf(queen);
-  return squadKinds[queen.squads % squadKinds.length] ?? "ant";
+  const turn = queen.squads % squadKinds.length;
+  return [...squadKinds.slice(turn), ...squadKinds.slice(0, turn)].find(
+    (kind) => squadSize(state, kind) === 0,
+  );
 }
 
 /** The attack number `index` in the order of her phase. */
@@ -699,26 +705,26 @@ export function moveAntQueen(
  * When none of her ants lives, she calls the next ones after `squadPauseSeconds`, with a chirp: thus each kind of her
  * phase comes. (First she called ants only with her soldiers, once in each round of her attacks: in a real fight,
  * only one kind came in each phase.) When the player lets some ants live, the next ones come after `squadLatestSeconds`,
- * or at once in a new phase. But not while ants of the same kind live (they move with the group of the wave), and not
- * when they would be more than `squadMost`.
+ * or `squadPhaseSeconds` after the start of a new phase. But she waits while more than `squadLeftMost` of them live.
  */
 function callAnts(state: GameState, queen: AntQueen, events: SimEvent[]): void {
   if (isEntering(queen) || queen.state === "roaring" || state.over !== null) return;
   const { squadColumns } = phaseOf(queen);
-  const kind = nextSquadKind(queen);
   const living = squadSize(state);
   queen.squadAge += 1;
   if (living > 0) {
     queen.squadTicks = ticksOf(QUEEN.squadPauseSeconds);
     const late = queen.squadAge >= ticksOf(QUEEN.squadLatestSeconds);
-    if (!late || living + squadColumns > QUEEN.squadMost || squadSize(state, kind) > 0) return;
+    if (!late || living > QUEEN.squadLeftMost) return;
   } else {
     queen.squadTicks -= 1;
     if (queen.squadTicks > 0) return;
     queen.squadTicks = ticksOf(QUEEN.squadPauseSeconds);
   }
+  const kind = nextSquadKind(state, queen);
+  if (kind === undefined) return;
   queen.squadAge = 0;
-  queen.squads += 1;
+  queen.squads = phaseOf(queen).squadKinds.indexOf(kind) + 1;
   callSquad(state, kind, squadColumns, living > 0);
   events.push({ type: "queen-command", x: queen.x, y: queen.y });
 }
@@ -972,8 +978,8 @@ export function hurtAntQueen(queen: AntQueen, before: number, events: SimEvent[]
   queen.attacks = 0;
   // The first ants of a new phase are of its first kind.
   queen.squads = 0;
-  // They come also while some ants of the last phase live.
-  queen.squadAge = ticksOf(QUEEN.squadLatestSeconds);
+  // They come soon also while some ants of the last phase live.
+  queen.squadAge = ticksOf(QUEEN.squadLatestSeconds - QUEEN.squadPhaseSeconds);
   queen.rageFrom = QUEEN_STATES[was].afterRage;
 }
 

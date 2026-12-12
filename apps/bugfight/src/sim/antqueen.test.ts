@@ -239,7 +239,7 @@ describe("the ant queen", () => {
     expect([...called].sort()).toEqual([...SQUAD_KINDS].sort());
   });
 
-  test("calls the next kind also while one of her ants lives: after some time, and at once in a new phase", () => {
+  test("calls the next kind also while one of her ants lives: after some time, and sooner in a new phase", () => {
     const { state, queen } = fight();
     const kinds = () =>
       [...new Set(state.enemies.map((enemy) => enemy.kind))].filter((kind) =>
@@ -259,10 +259,51 @@ describe("the ant queen", () => {
     runUntil(state, () => kinds().length === 2, 2);
     expect(kinds()).toContain(second);
     leaveOne(second);
-    // The new phase: its first kind comes just after her cry.
+    // The new phase: its first kind comes some seconds after her cry.
     hurtTo(state, queen, QUEEN.phases[2].from - 0.01);
-    runUntil(state, () => kinds().includes("fireant"), 5);
+    runUntil(state, () => kinds().includes("fireant"), QUEEN.squadPhaseSeconds + 1);
     expect(kinds()).toHaveLength(3);
+  });
+
+  test("calls the other kind of a new phase while an ant of its first kind lives", () => {
+    const { state, queen } = fight();
+    hurtToPhase(state, queen, 3);
+    state.enemies = state.enemies.filter((enemy) => !isOneOf(SQUAD_KINDS, enemy.kind));
+    queen.squads = 0;
+    const [first, second] = QUEEN.phases[4].squadKinds;
+    const alive = (kind: string | undefined) =>
+      state.enemies.filter((enemy) => enemy.kind === kind);
+    // The army ants come in phase 3 and again as the first kind of phase 4.
+    expect(QUEEN.phases[3].squadKinds).toContain(first);
+    for (const kind of QUEEN.phases[3].squadKinds) {
+      runUntil(state, () => alive(kind).length > 0, 15);
+      if (kind !== first) state.enemies = state.enemies.filter((enemy) => enemy.kind !== kind);
+    }
+    const [one, ...rest] = alive(first);
+    state.enemies = state.enemies.filter((enemy) => !rest.includes(enemy));
+    hurtToPhase(state, queen, 4);
+    runUntil(state, () => alive(second).length > 0, QUEEN.squadPhaseSeconds + 1);
+    expect(alive(first)).toEqual([one]);
+  });
+
+  test("waits with her next ants while many of the last ones live", () => {
+    const { state, queen } = fight();
+    hurtToPhase(state, queen, 3);
+    state.enemies = state.enemies.filter((enemy) => !isOneOf(SQUAD_KINDS, enemy.kind));
+    queen.squads = 0;
+    const [first, second] = QUEEN.phases[3].squadKinds;
+    const alive = (kind: string | undefined) =>
+      state.enemies.filter((enemy) => enemy.kind === kind);
+    runUntil(state, () => alive(first).length > 0, 15);
+    state.enemies = state.enemies.filter((enemy) => enemy.kind !== first);
+    runUntil(state, () => alive(second).length > 0, 15);
+    expect(alive(second).length).toBeGreaterThan(QUEEN.squadLeftMost);
+    for (let tick = 0; tick < (QUEEN.squadLatestSeconds + 1) * TICKS_PER_SECOND; tick++)
+      step(state, NO_INPUT);
+    expect(alive(first)).toHaveLength(0);
+    const left = alive(second).slice(0, QUEEN.squadLeftMost);
+    state.enemies = state.enemies.filter((enemy) => enemy.kind !== second || left.includes(enemy));
+    runUntil(state, () => alive(first).length > 0, 2);
   });
 
   test("lets her soldiers fly out, aim, dive at Seven, and come back from the top", () => {

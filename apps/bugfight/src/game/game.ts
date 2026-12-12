@@ -29,6 +29,7 @@ import {
   wayFreeIn,
   lessonOf,
   progressBefore,
+  progressOfAll,
   LEVEL_IDS,
   type LevelId,
   type PartId,
@@ -394,8 +395,11 @@ export type GameOptions = {
   enemies?: EnemyChoice;
   /** A boss fight at the start, in place of the enemies. */
   boss?: BossChoice;
-  /** The campaign starts at this level: all levels before it count as won. For tests of a later level. */
-  campaign?: LevelId;
+  /**
+   * The campaign starts at this level: all levels before it count as won. "all": all levels are won. For tests of a
+   * later level.
+   */
+  campaign?: LevelId | "all";
   /** The pollen of Seven in the campaign at the start, for tests of the workshop. */
   pollen?: number;
   /**
@@ -456,14 +460,14 @@ const END_SECONDS = { won: 1.7, lost: 1.5 };
  */
 const COLLECT_SECONDS = 6;
 
-/** True while a won game still waits for its pollen in the field (`COLLECT_SECONDS`). */
-function waitsForPollen(state: GameState, endSeconds: number, endAt: number): boolean {
-  return (
-    state.over === "won" &&
-    // After a boss, the end is later: its pollen falls only when it bursts.
-    endSeconds < COLLECT_SECONDS + Math.max(endAt - END_SECONDS.won, 0) &&
-    (state.showers.length > 0 || state.loot.some((piece) => piece.kind === "pollen"))
-  );
+/**
+ * True while a won game still waits for its pollen in the field (`COLLECT_SECONDS`). `fallenSeconds` is the time since
+ * the win, or since the shower of a boss: its pollen falls only when it bursts.
+ */
+function waitsForPollen(state: GameState, fallenSeconds: number): boolean {
+  if (state.over !== "won") return false;
+  if (state.showers.length > 0) return true;
+  return fallenSeconds < COLLECT_SECONDS && state.loot.some((piece) => piece.kind === "pollen");
 }
 
 /** The sums of the pollen at the start of a journey through a part of the campaign. */
@@ -506,7 +510,7 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
  * - `?debug`, `?hit`, `?bot`, `?level=5`, `?weapon=spray`, `?spots=1`, `?rows=1`, `?pollen=60`, `?flow=journey`.
  * - `?enemies=mosquitoes`, `?boss=bigcaterpillar` (or another name in `BOSS_CHOICES`).
  * - `?scene=pond` (or another name in `SCENES`), `?form=fungus` (or another name in `NEST_FORMS`).
- * - `?campaign=mini-boss` (or another id in `LEVEL_IDS`).
+ * - `?campaign=mini-boss` (or another id in `LEVEL_IDS`), `?campaign=all`: all levels are won.
  * - `?log`: a log of the play. It is the only option with which the game still saves (`savesWith()`).
  * - `?formation=ring` (`BLOCK_FORMATIONS`), `?entry=loop` (`BLOCK_ENTRIES`), `?motion=orbit` (`BLOCK_MOTIONS`),
  *   `?flights=2`. A flyby and the lanes ignore `?entry`.
@@ -534,7 +538,8 @@ export function readOptions(search: string): GameOptions {
   const boss = query.get("boss");
   if (boss !== null && isOneOf(BOSS_CHOICES, boss)) options.boss = boss;
   const campaign = query.get("campaign");
-  if (campaign !== null && isOneOf(LEVEL_IDS, campaign)) options.campaign = campaign;
+  if (campaign === "all" || (campaign !== null && isOneOf(LEVEL_IDS, campaign)))
+    options.campaign = campaign;
   const pollen = numberOf(query, "pollen");
   if (pollen !== undefined) options.pollen = Math.max(Math.round(pollen), 0);
   const scene = query.get("scene");
@@ -620,7 +625,9 @@ export function createGame(
   // The weapon capsules are gone: in the free play, the player chooses the fire power (the user's choice, 2026-12-07).
   let firePower = saved?.firePower ?? 1;
   let mode: Mode = "free";
-  let progress = options.campaign === undefined ? savedProgress : progressBefore(options.campaign);
+  let progress = savedProgress;
+  if (options.campaign === "all") progress = progressOfAll();
+  else if (options.campaign !== undefined) progress = progressBefore(options.campaign);
   // A test start of a level of the campaign with "?core=": the player took this way at its fork (e.g. for a swap).
   if (
     options.campaign !== undefined &&
@@ -737,6 +744,8 @@ export function createGame(
   let picturesPerSecond = 0;
   /** The game time since the game is over. */
   let endSeconds = 0;
+  /** The part of `endSeconds` until the last shower of a boss fell. 0 without a boss. */
+  let showerSeconds = 0;
   /** The time factor of the debug panel. */
   let debugFactor = 1;
   /** The real seconds of slow motion that are left. */
@@ -865,7 +874,7 @@ export function createGame(
    * Asks before the player plays a won level again. Returns true if the game waits for the answer: the same call again
    * is the yes.
    */
-  const asksForReplay = (): boolean => {
+  const askForReplay = (): boolean => {
     if (mode !== "campaign" || level === null || replayAsked) return false;
     if (!progress.cleared.includes(level.id)) return false;
     replayAsked = true;
@@ -901,6 +910,7 @@ export function createGame(
     result = null;
     emptyPresses = 0;
     endSeconds = 0;
+    showerSeconds = 0;
     slowSeconds = 0;
     blastIn = null;
     heldCleared = false;
@@ -1142,8 +1152,9 @@ export function createGame(
       }
       if (state.over !== null) {
         endSeconds += seconds;
+        if (state.showers.length > 0) showerSeconds = endSeconds;
         const endAt = state.over === "won" ? (wonEnd ?? END_SECONDS.won) : END_SECONDS.lost;
-        if (endSeconds >= endAt && !waitsForPollen(state, endSeconds, endAt)) {
+        if (endSeconds >= endAt && !waitsForPollen(state, endSeconds - showerSeconds)) {
           // The victory comes at the latest with the end: a fast time of the game must not lose it.
           if (victoryIn !== null) events.push({ type: "wave-cleared" });
           victoryIn = null;
@@ -1233,6 +1244,7 @@ export function createGame(
       progress = progressAfterSkip(progress);
       unlockPending = true;
       level = nextLevel(progress) ?? level;
+      replayAsked = false;
       showLevel();
       publish();
     },
@@ -1311,7 +1323,7 @@ export function createGame(
     },
     cancelReplay,
     start() {
-      if (screen === "campaign" && (level === null || asksForReplay())) return;
+      if (screen === "campaign" && (level === null || askForReplay())) return;
       if (!change("start")) return;
       controls.lock();
       logStart();
@@ -1319,7 +1331,7 @@ export function createGame(
     again() {
       if (nextScreen(screen, "again") === screen) return;
       // After a lost level, he tries it again at once: the screen says with how many spots.
-      if (screen === "won" && asksForReplay()) return;
+      if (screen === "won" && askForReplay()) return;
       logLeft();
       // After a win, the journey is over and its pollen is saved: the replay counts only its own level.
       if (state.over === "won") journey = NO_JOURNEY;

@@ -1,7 +1,7 @@
 import { describe, expect, it, test, vi } from "vitest";
 import {
   CAMPAIGN_LEVELS,
-  dropsIn,
+  dropFactorIn,
   wavesOfLevel,
   type CampaignLevel,
   type LevelId,
@@ -35,7 +35,7 @@ function gameOf(id: LevelId, seed = 1): GameState {
   return createState(seed, first, {
     next,
     budget: level.pollen,
-    drops: dropsIn(level) ? 1 : 0,
+    drops: dropFactorIn(level),
     rareSpots: true,
   });
 }

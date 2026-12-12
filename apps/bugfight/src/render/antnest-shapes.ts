@@ -237,7 +237,7 @@ export function root(
 
 /**
  * How far a tunnel opens the wall at the height `y`: 1 in the middle of the tunnel (the wall is open, the floor goes on
- * out of the picture), 0 away from it. The corners of the wall at the two sides are round, and no two are the same: the
+ * out of the picture), 0 away from it. One corner of the wall is steep, the other one is long: the
  * ants dug the tunnel, it is not a half circle (the user found the round mouths did not fit the wall, 2026-12-12).
  */
 export function tunnelOpening(y: number, tunnel: Tunnel, tile: number): number {
