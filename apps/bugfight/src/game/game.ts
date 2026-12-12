@@ -100,7 +100,7 @@ import { roundProgress, waveBanner, type WaveBanner } from "../sim/round.ts";
 import { refillCharges } from "../sim/specials.ts";
 import { applyUpgrades, magazineOfPlayer } from "../sim/upgrades.ts";
 import { canBuy, LEAST_SPOTS, priceOf, type UpgradeName } from "../content/upgrades.ts";
-import { NO_FORKS, type ForkWay } from "../content/forks.ts";
+import { FORK_WAYS, NO_FORKS, withWay, type ForkWay } from "../content/forks.ts";
 import { createState, fullMagazine, type Player } from "../sim/state.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { step } from "../sim/step.ts";
@@ -556,6 +556,14 @@ export function createGame(
   let firePower = saved?.firePower ?? 1;
   let mode: Mode = "free";
   let progress = options.campaign === undefined ? savedProgress : progressBefore(options.campaign);
+  // A test start of a level of the campaign with "?core=": the player took this way at its fork (e.g. for a swap).
+  if (
+    options.campaign !== undefined &&
+    options.core !== undefined &&
+    isOneOf(FORK_WAYS, options.core)
+  ) {
+    progress = { ...progress, forks: withWay(progress.forks, options.core) };
+  }
   if (options.pollen !== undefined) progress = { ...progress, pollen: options.pollen };
   /** The level of the campaign that the map shows: at first the next level. */
   let level: CampaignLevel | null = nextLevel(progress);

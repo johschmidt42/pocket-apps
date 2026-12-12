@@ -1357,6 +1357,44 @@ describe("the campaign", () => {
     expect(readOptions("?pollen=many")).not.toHaveProperty("pollen");
   });
 
+  it("gives the way of the address option to a test start of the campaign: the swap can be tested at once", () => {
+    const { game } = setup(readOptions("?campaign=nest-workshop&core=pierce"));
+    expect(game.info().progress.forks.core).toBe("pierce");
+    expect(setup(readOptions("?core=pierce")).game.info().progress.forks.core).toBe("plain");
+  });
+
+  it("keeps the choice at the fork free after a reload before Continue", async () => {
+    // The player took a way and then reloaded the page: the way is saved, but the fork is not cleared.
+    const tutorial = ["first-wings", "toolbox", "rain", "workshop", "mini-boss"];
+    const { game, state } = setup(
+      {},
+      {
+        cleared: tutorial,
+        pollen: 10,
+        upgrades: NO_UPGRADES,
+        spots: 7,
+        forks: { ...NO_FORKS, core: "pierce" },
+      },
+    );
+    game.openCampaign();
+    expect(game.info().level?.id).toBe("fork-workshop");
+    game.start();
+    game.setTimeFactor(10);
+    await vi.waitFor(
+      () => {
+        expect(game.info().screen).toBe("workshop");
+      },
+      { timeout: 5000 },
+    );
+    game.setTimeFactor(1);
+    expect(game.info().wayFree).toBe(true);
+    game.takeWay("split");
+    expect(game.info().progress).toMatchObject({ pollen: 10, forks: { core: "split" } });
+    game.leaveWorkshop();
+    expect(state().player.core).toBe("split");
+    expect(game.info().progress.cleared).toContain("fork-workshop");
+  });
+
   it("shows no level after the last level: start does nothing", () => {
     const { game } = setup(
       {},

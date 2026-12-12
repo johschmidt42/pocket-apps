@@ -32,8 +32,11 @@ export type ForkWay = Fork["ways"][number];
 /** The forks of the campaign, in their order. */
 export const FORKS: readonly Fork[] = [STONE_FORK];
 
-/** The pollen for a swap of a way: much, as the third step of the magazine (the user, 2026-12-12: "muss aber teuer sein"). */
-export const SWAP_PRICE = 80;
+/**
+ * The pollen for a swap of a way: very much, more than the pollen of all levels of chapter 1 before the second workshop
+ * (the user, 2026-12-12: "muss aber teuer sein", then "viel teurer … z.B. 250 Pollen").
+ */
+export const SWAP_PRICE = 250;
 
 /** The way that the player took at a fork, or null before the fork. */
 export function wayAt(forks: Forks, fork: Fork): ForkWay | null {
@@ -50,6 +53,9 @@ export function swapsOf(forks: Forks): ForkWay[] {
     return taken === null ? [] : fork.ways.filter((way) => way !== taken);
   });
 }
+
+/** All ways of the forks. */
+export const FORK_WAYS: readonly ForkWay[] = FORKS.flatMap((fork) => fork.ways);
 
 /** The fork of each way. */
 const FORK_OF: Record<ForkWay, Fork> = { pierce: STONE_FORK, split: STONE_FORK };
