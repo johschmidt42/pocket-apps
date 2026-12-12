@@ -190,6 +190,7 @@ Read `packages/core/src/ai/README.md` before you write or change an AI feature. 
 - Give the color to an SVG attribute, for example `fill="var(--chart-1)"`, or to the `color` field of a `ChartConfig`. This is not inline `style`. For HTML elements, use the classes `bg-chart-1` and so on.
 - Show the values of a chart as text too: labels, a legend or a list. A tooltip alone is not enough, because it shows only on hover. Some colors have less than 3:1 contrast in light mode.
 - For a calendar, use `DayPicker` from `@pocket-apps/ui/day-picker` (react-day-picker). Give it Tailwind classes through `classNames`. ESLint forbids a direct import of `react-day-picker`. Do not add the shadcn component `calendar`: it does not pass the typecheck. See `apps/schuljahr/src/year-calendar.tsx`.
+- Put actions that the user needs rarely (for example rename or remove a group) into a menu behind a button "…": `DropdownMenu` from `@pocket-apps/ui/components/dropdown-menu`. See `apps/selbstaendig/src/group-menu.tsx`.
 - For a select box, use `NativeSelect` from `@pocket-apps/ui/components/native-select`. It works with the keyboard, on phones and in jsdom tests. For a choice among icons, use `ToggleGroup`, because a native select cannot show icons.
 - You can add components from another library to `packages/ui`. Add a decision entry first. Use one library per kind of component.
 - Do not change vendor components. Change the look only through the theme variables in `globals.css`.

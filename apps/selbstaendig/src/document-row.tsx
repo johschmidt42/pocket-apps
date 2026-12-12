@@ -1,4 +1,3 @@
-import { Button } from "@pocket-apps/ui/components/button";
 import {
   Tooltip,
   TooltipContent,
@@ -6,11 +5,11 @@ import {
   TooltipTrigger,
 } from "@pocket-apps/ui/components/tooltip";
 import { cn } from "@pocket-apps/ui/lib/utils";
-import { ArrowUpRight, Folder, Pencil } from "lucide-react";
+import { ArrowUpRight, Folder } from "lucide-react";
 import { folderText, missingText } from "./document-check.ts";
 import { linkKind, sourceName } from "./sources.ts";
 import { LINK_CLASS } from "./link-class.ts";
-import { ABOVE_ROW_CLASS, ROW_BUTTON_CLASS } from "./row-button.ts";
+import { EditRowButton } from "./edit-row-button.tsx";
 import type { DocumentLink } from "./schema.ts";
 import { SourceIcon } from "./source-icon.tsx";
 import { useCurrentLink } from "./use-current-link.ts";
@@ -20,8 +19,7 @@ const KIND_NAMES = { document: "Dokument", link: "Link" };
 
 type DocumentRowProps = {
   item: DocumentLink;
-  /** True while the user can change the document. Then the row has the button for the dialog. */
-  editing: boolean;
+  /** Opens the dialog of the document. */
   onEdit: () => void;
 };
 
@@ -29,9 +27,10 @@ type DocumentRowProps = {
  * One link to a document in a `<ul>`: the name as a link and the note. The symbol tells the place
  * of a file (OneDrive, Google Drive, Dropbox); a web page also shows its host name. The folder of a
  * file in OneDrive or Dropbox shows at once in a tooltip on hover: the line keeps its room for
- * the note. A file that the last check did not find has a hint in red.
+ * the note. A file that the last check did not find has a hint in red. Only the pencil opens the
+ * dialog, not the whole row: a finger that misses the link must not open the dialog.
  */
-export function DocumentRow({ item, editing, onEdit }: DocumentRowProps) {
+export function DocumentRow({ item, onEdit }: DocumentRowProps) {
   const place = item.cloudFile;
   const folder = place?.found === true ? folderText(place) : null;
   const { link: href, refresh } = useCurrentLink(item);
@@ -48,7 +47,6 @@ export function DocumentRow({ item, editing, onEdit }: DocumentRowProps) {
       className={cn(
         "inline-flex min-h-6 items-center gap-1 self-start font-medium pointer-coarse:min-h-8",
         LINK_CLASS,
-        ABOVE_ROW_CLASS,
       )}
     >
       {item.title}
@@ -89,18 +87,11 @@ export function DocumentRow({ item, editing, onEdit }: DocumentRowProps) {
           </span>
         )}
       </div>
-      {editing && (
-        <Button
-          size="icon-sm"
-          variant="outline"
-          className={ROW_BUTTON_CLASS}
-          aria-label={`${KIND_NAMES[linkKind(item.link)]} ${item.title} bearbeiten`}
-          title={`${KIND_NAMES[linkKind(item.link)]} ${item.title} bearbeiten`}
-          onClick={onEdit}
-        >
-          <Pencil />
-        </Button>
-      )}
+      <EditRowButton
+        label={`${KIND_NAMES[linkKind(item.link)]} ${item.title} bearbeiten`}
+        coversRow={false}
+        onClick={onEdit}
+      />
     </li>
   );
 }

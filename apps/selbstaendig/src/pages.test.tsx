@@ -336,7 +336,7 @@ describe("Pages", () => {
     await user.click(group("Steuer").getByRole("button", { name: /^Steuer/ }));
 
     expect(screen.queryByRole("button", { name: "Seite von Steuer öffnen" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Gruppe Steuer bearbeiten" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Mehr zu Steuer" })).toBeInTheDocument();
   });
 
   it("shows the own page of an item for a bookmark, and the main page for an unknown ID", async () => {
@@ -361,8 +361,6 @@ describe("Pages", () => {
     const { user, folder } = await open(DATA, "#c2");
 
     expect(titles()).toEqual(["Beispiel AG"]);
-    expect(screen.queryByRole("button", { name: "Angabe zu Beispiel AG hinzufügen" })).toBeNull();
-    await user.click(screen.getByRole("button", { name: "Kunden Beispiel AG bearbeiten" }));
     await user.click(screen.getByRole("button", { name: "Angabe zu Beispiel AG hinzufügen" }));
     await user.type(screen.getByLabelText("Bezeichnung"), "Ort");
     await user.type(screen.getByLabelText("Wert"), "Bonn");
@@ -370,7 +368,8 @@ describe("Pages", () => {
     await user.click(screen.getByRole("button", { name: "Kontakt zu Beispiel AG hinzufügen" }));
     await user.type(screen.getByLabelText("Name"), "Ben Muster");
     await user.click(screen.getByRole("button", { name: "Speichern" }));
-    await user.click(screen.getByRole("button", { name: "Kunden Beispiel AG umbenennen" }));
+    await user.click(screen.getByRole("button", { name: "Mehr zu Beispiel AG" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Umbenennen" }));
     await user.clear(screen.getByLabelText("Name des Kunden"));
     await user.type(screen.getByLabelText("Name des Kunden"), "Beispiel SE");
     await user.click(screen.getByRole("button", { name: "Speichern" }));
@@ -394,8 +393,8 @@ describe("Pages", () => {
     const { user, folder } = await open(DATA, "#c1");
     vi.spyOn(window, "confirm").mockReturnValue(true);
 
-    await user.click(screen.getByRole("button", { name: "Kunden Muster GmbH bearbeiten" }));
-    await user.click(screen.getByRole("button", { name: "Kunden Muster GmbH löschen" }));
+    await user.click(screen.getByRole("button", { name: "Mehr zu Muster GmbH" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Löschen" }));
 
     expect(await screen.findByRole("tab", { name: "Stammdaten" })).toBeInTheDocument();
     await waitFor(() => {
@@ -422,8 +421,6 @@ describe("Pages", () => {
     const documents = () =>
       within(group("Muster GmbH").getByRole("list", { name: "Dokumente und Links" }));
 
-    expect(screen.queryByRole("heading", { name: "Dokumente und Links" })).toBeNull();
-    await user.click(screen.getByRole("button", { name: "Kunden Muster GmbH bearbeiten" }));
     expect(
       group("Muster GmbH").getByText(
         "Noch keine Dokumente und Links. Füge zum Beispiel einen Vertrag aus OneDrive oder Dropbox hinzu.",
@@ -477,14 +474,6 @@ describe("Pages", () => {
     );
     expect(documents().getByText("example.com")).toBeInTheDocument();
 
-    await user.click(group("Muster GmbH").getByRole("button", { name: "Fertig" }));
-    expect(documents().getByRole("link", { name: "Vertrag" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Link Vertrag bearbeiten" })).toBeNull();
-    expect(
-      screen.queryByRole("button", { name: "Dokument oder Link zu Muster GmbH hinzufügen" }),
-    ).toBeNull();
-
-    await user.click(screen.getByRole("button", { name: "Kunden Muster GmbH bearbeiten" }));
     await user.click(screen.getByRole("button", { name: "Link Vertrag bearbeiten" }));
     confirm.mockReturnValueOnce(false);
     await user.click(screen.getByRole("button", { name: "Link löschen" }));

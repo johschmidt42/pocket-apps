@@ -59,8 +59,8 @@ const DATA: Business = {
 
 const HEADINGS = { groups: "Stammdaten", clients: "Kunden", platforms: "Plattformen" };
 
-/** Opens the list and each of its groups. `edit`: also starts to change each group. */
-async function open(data: Business, edit?: "edit", list: ListName = "groups") {
+/** Opens the list and each of its groups. */
+async function open(data: Business, list: ListName = "groups") {
   const folder = createMemoryFolder();
   const text = JSON.stringify({
     app: "selbstaendig",
@@ -79,13 +79,6 @@ async function open(data: Business, edit?: "edit", list: ListName = "groups") {
   await screen.findByRole("heading", { level: 2, name: HEADINGS[list] });
   for (const heading of screen.queryAllByRole("heading", { level: 3 })) {
     await user.click(within(heading).getByRole("button"));
-  }
-  if (edit) {
-    for (const button of screen.queryAllByRole("button", {
-      name: /^(Gruppe|Kunden) .+ bearbeiten$/,
-    })) {
-      await user.click(button);
-    }
   }
   return { user, folder };
 }
@@ -110,19 +103,24 @@ function savedGroup(
   return (JSON.parse(text) as { data: Business }).data.groups.find((item) => item.title === title);
 }
 
+/** Opens the menu of a group and clicks on one of its items. */
+async function pickInMenu(user: ReturnType<typeof userEvent.setup>, title: string, item: string) {
+  await user.click(screen.getByRole("button", { name: `Mehr zu ${title}` }));
+  await user.click(await screen.findByRole("menuitem", { name: item }));
+}
+
 describe("GroupHistory", () => {
   it("shows the state of today and the earlier state of a group, closed first", async () => {
     await open(DATA);
 
     expect(group("Finanzamt").getByRole("heading", { level: 4, name: "Verlauf" })).toBeVisible();
     expect(historyItems("Finanzamt")).toEqual([
-      "Aktuellseit 27.10.2026",
+      "Aktuellseit 27.10.2026Beginn",
       "05.12.2023 bis 27.10.2026Finanzamt Altstadt · DE89 3704 0044 0532 0130 00",
     ]);
     expect(
       group("Finanzamt").getByRole("button", { name: /^05.12.2023 bis 27.10.2026/ }),
     ).toHaveAttribute("aria-expanded", "false");
-    expect(group("Finanzamt").queryByRole("button", { name: "Beginn" })).toBeNull();
   });
 
   it("shows no history for a group without earlier states, and none for a client", async () => {
@@ -134,18 +132,21 @@ describe("GroupHistory", () => {
     expect(group("Geschäftskonto").queryByRole("heading", { name: "Verlauf" })).toBeNull();
   });
 
-  it("shows no history for a client, also while the user changes it", async () => {
-    await open(
+  it("shows no history for a client, and no actions for it in the menu", async () => {
+    const { user } = await open(
       {
         ...DATA,
         clients: [{ ...OFFICE, id: "c1", title: "Muster GmbH", contacts: [], documents: [] }],
       },
-      "edit",
       "clients",
     );
 
-    expect(group("Muster GmbH").getByRole("button", { name: "Fertig" })).toBeVisible();
     expect(group("Muster GmbH").queryByRole("heading", { name: "Verlauf" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Mehr zu Muster GmbH" }));
+    expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual([
+      "Umbenennen",
+      "Löschen",
+    ]);
   });
 
   it("shows all facts of an earlier state after a click, with the buttons to copy them", async () => {
@@ -158,35 +159,27 @@ describe("GroupHistory", () => {
     expect(group("Finanzamt").getByText("Finanzamt Altstadt")).toBeVisible();
     expect(group("Finanzamt").getByText("DE89 3704 0044 0532 0130 00")).toBeVisible();
     expect(group("Finanzamt").getAllByRole("button", { name: "IBAN kopieren" })).toHaveLength(2);
-    expect(group("Finanzamt").queryByRole("button", { name: /^Stand .+ löschen$/ })).toBeNull();
 
     await user.click(toggle);
     expect(group("Finanzamt").queryByText("Finanzamt Altstadt")).toBeNull();
   });
 
-  it("offers the history of a group without earlier states while the user changes it", async () => {
-    await open(DATA, "edit");
+  it("offers no change of the whole entry for a group without a value", async () => {
+    const { user } = await open(DATA);
 
-    expect(group("Geschäftskonto").getByRole("heading", { name: "Verlauf" })).toBeVisible();
-    expect(group("Geschäftskonto").getByText(/^Noch keine früheren Stände\./)).toBeVisible();
-    expect(
-      group("Geschäftskonto").getByRole("button", { name: "Wechsel bei Geschäftskonto eintragen" }),
-    ).toBeVisible();
-    // A group without a value has nothing to keep.
-    expect(group("Kreditkarte").queryByRole("button", { name: /^Wechsel bei/ })).toBeNull();
-    expect(
-      group("Kreditkarte").getByRole("button", {
-        name: "Früheren Stand von Kreditkarte nachtragen",
-      }),
-    ).toBeVisible();
+    // There is nothing to keep as an earlier state.
+    await user.click(screen.getByRole("button", { name: "Mehr zu Kreditkarte" }));
+    expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual([
+      "Umbenennen",
+      "Früheren Stand nachtragen",
+      "Löschen",
+    ]);
   });
 
   it("keeps the facts of today as an earlier state after a change of the whole entry", async () => {
-    const { user, folder } = await open(DATA, "edit");
+    const { user, folder } = await open(DATA);
 
-    await user.click(
-      group("Geschäftskonto").getByRole("button", { name: "Wechsel bei Geschäftskonto eintragen" }),
-    );
+    await pickInMenu(user, "Geschäftskonto", "Wechsel eintragen");
     const dialog = within(screen.getByRole("dialog", { name: "Wechsel eintragen" }));
     expect(dialog.getByText(/^Die Angaben von „Geschäftskonto“ bleiben/)).toBeVisible();
     expect(dialog.getByLabelText("Neu seit (optional)")).toHaveValue(todayIso());
@@ -215,11 +208,9 @@ describe("GroupHistory", () => {
   });
 
   it("starts a change today, and without a day when the user empties the field", async () => {
-    const { user, folder } = await open(DATA, "edit");
+    const { user, folder } = await open(DATA);
 
-    await user.click(
-      group("Geschäftskonto").getByRole("button", { name: "Wechsel bei Geschäftskonto eintragen" }),
-    );
+    await pickInMenu(user, "Geschäftskonto", "Wechsel eintragen");
     await user.clear(screen.getByLabelText("Neu seit (optional)"));
     await user.click(screen.getByRole("button", { name: "Wechsel eintragen" }));
 
@@ -228,9 +219,7 @@ describe("GroupHistory", () => {
       expect(savedGroup(folder, "Geschäftskonto")).toMatchObject({ validFrom: null });
     });
 
-    await user.click(
-      group("Finanzamt").getByRole("button", { name: "Wechsel bei Finanzamt eintragen" }),
-    );
+    await pickInMenu(user, "Finanzamt", "Wechsel eintragen");
     await user.click(screen.getByRole("button", { name: "Wechsel eintragen" }));
 
     await waitFor(() => {
@@ -245,12 +234,9 @@ describe("GroupHistory", () => {
   });
 
   it("refuses a change that starts before the state of today, and closes with Escape", async () => {
-    const { user, folder } = await open(DATA, "edit");
-    const before = folder.files.get(FILE)?.text;
+    const { user, folder } = await open(DATA);
 
-    await user.click(
-      group("Finanzamt").getByRole("button", { name: "Wechsel bei Finanzamt eintragen" }),
-    );
+    await pickInMenu(user, "Finanzamt", "Wechsel eintragen");
     await user.clear(screen.getByLabelText("Neu seit (optional)"));
     await user.type(screen.getByLabelText("Neu seit (optional)"), "2026-10-26");
     expect(screen.queryByText(/^Der Stand davor gilt seit/)).toBeNull();
@@ -265,16 +251,18 @@ describe("GroupHistory", () => {
 
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(folder.files.get(FILE)?.text).toBe(before);
+    expect(savedGroup(folder, "Finanzamt")).toMatchObject({
+      validFrom: OFFICE.validFrom,
+      earlier: [{ id: "s1" }],
+    });
+    expect(savedGroup(folder, "Finanzamt")?.earlier).toHaveLength(1);
   });
 
   it("starts a change on the first day of the state of today, if that day is in the future", async () => {
     const later: Group = { ...BANK, validFrom: "2999-01-01" };
-    const { user, folder } = await open({ ...DATA, groups: [later] }, "edit");
+    const { user, folder } = await open({ ...DATA, groups: [later] });
 
-    await user.click(
-      group("Geschäftskonto").getByRole("button", { name: "Wechsel bei Geschäftskonto eintragen" }),
-    );
+    await pickInMenu(user, "Geschäftskonto", "Wechsel eintragen");
     expect(screen.getByLabelText("Neu seit (optional)")).toHaveValue("2999-01-01");
     await user.click(screen.getByRole("button", { name: "Wechsel eintragen" }));
 
@@ -287,13 +275,15 @@ describe("GroupHistory", () => {
   });
 
   it("adds an earlier state that the user fills in later, and opens it", async () => {
-    const { user, folder } = await open(DATA, "edit");
+    const { user, folder } = await open(DATA);
+    // jsdom has no layout and no scrollIntoView().
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
 
-    await user.click(
-      group("Geschäftskonto").getByRole("button", {
-        name: "Früheren Stand von Geschäftskonto nachtragen",
-      }),
-    );
+    await pickInMenu(user, "Geschäftskonto", "Früheren Stand nachtragen");
+
+    // The new state is at the end of the card: the page scrolls to it.
+    expect(scrollIntoView).toHaveBeenCalledOnce();
 
     const toggle = group("Geschäftskonto").getByRole("button", { name: "Früher" });
     expect(toggle).toHaveAttribute("aria-expanded", "true");
@@ -332,7 +322,7 @@ describe("GroupHistory", () => {
   });
 
   it("adds a fact to an earlier state", async () => {
-    const { user, folder } = await open(DATA, "edit");
+    const { user, folder } = await open(DATA);
     await user.click(
       group("Finanzamt").getByRole("button", { name: /^05.12.2023 bis 27.10.2026/ }),
     );
@@ -362,7 +352,7 @@ describe("GroupHistory", () => {
   });
 
   it("changes the first day of the state of today and of an earlier state", async () => {
-    const { user, folder } = await open(DATA, "edit");
+    const { user, folder } = await open(DATA);
 
     await user.click(
       group("Finanzamt").getByRole("button", { name: "Beginn des aktuellen Stands ändern" }),
@@ -413,7 +403,7 @@ describe("GroupHistory", () => {
   });
 
   it("removes an earlier state only after the user confirms", async () => {
-    const { user, folder } = await open(DATA, "edit");
+    const { user, folder } = await open(DATA);
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
     await user.click(
       group("Finanzamt").getByRole("button", { name: /^05.12.2023 bis 27.10.2026/ }),
@@ -435,7 +425,7 @@ describe("GroupHistory", () => {
     await waitFor(() => {
       expect(savedGroup(folder, "Finanzamt")).toMatchObject({ earlier: [], facts: OFFICE.facts });
     });
-    expect(group("Finanzamt").getByText(/^Noch keine früheren Stände\./)).toBeVisible();
+    expect(group("Finanzamt").queryByRole("heading", { name: "Verlauf" })).toBeNull();
   });
 
   it("asks with the right word before it removes a state with one fact, and shows an empty state", async () => {
@@ -446,7 +436,7 @@ describe("GroupHistory", () => {
         { id: "s0", validFrom: null, facts: [] },
       ],
     };
-    const { user } = await open({ ...DATA, groups: [one] }, "edit");
+    const { user } = await open({ ...DATA, groups: [one] });
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
     const toggles = group("Finanzamt").getAllByRole("button", { name: /Noch nichts eingetragen$/ });
     expect(toggles.map((toggle) => toggle.textContent)).toEqual([

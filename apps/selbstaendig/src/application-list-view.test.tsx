@@ -178,9 +178,12 @@ describe("ApplicationListView", () => {
       "href",
       "https://1drv.ms/b/cv",
     );
-    // The buttons that change a step show only after "Bearbeiten".
-    expect(card.queryByRole("button", { name: /^Schritt .* bearbeiten$/ })).toBeNull();
-    expect(card.queryByRole("heading", { name: "Kontakte" })).toBeNull();
+    expect(
+      card.getByRole("button", { name: "Schritt Beworben am 10.01.2026 bearbeiten" }),
+    ).toBeVisible();
+    expect(
+      card.getByText("Noch keine Kontakte, zum Beispiel die Person beim Vermittler."),
+    ).toBeVisible();
 
     await unfold(user, "Cloud Architekt");
     const talk = within(screen.getByRole("list", { name: "Verlauf: Cloud Architekt" }));
@@ -339,11 +342,10 @@ describe("ApplicationListView", () => {
     expect(screen.getByText("Abgeschlossen · 3")).toBeInTheDocument();
   });
 
-  it("changes and removes a step after „Bearbeiten“, but keeps the only step", async () => {
+  it("changes and removes a step, but keeps the only step", async () => {
     const { user, folder } = await open();
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
     await unfold(user, "Cloud Architekt");
-    await user.click(screen.getByRole("button", { name: "Bewerbung Cloud Architekt bearbeiten" }));
 
     await user.click(
       screen.getByRole("button", { name: "Schritt Geantwortet am 02.02.2026 bearbeiten" }),
@@ -372,12 +374,8 @@ describe("ApplicationListView", () => {
       expect(saved(folder).applications[1]?.steps.map((item) => item.id)).toEqual(["t1", "t2"]);
     });
 
-    await user.click(screen.getByRole("button", { name: "Fertig" }));
-    expect(screen.queryByRole("button", { name: /^Schritt .* bearbeiten$/ })).toBeNull();
-
     // The only step of an application has no button to remove it.
     await unfold(user, "Data Engineer");
-    await user.click(screen.getByRole("button", { name: "Bewerbung Data Engineer bearbeiten" }));
     await user.click(
       screen.getByRole("button", { name: "Schritt Beworben am 10.01.2026 bearbeiten" }),
     );
@@ -385,10 +383,9 @@ describe("ApplicationListView", () => {
     expect(screen.queryByRole("button", { name: "Schritt löschen" })).toBeNull();
   });
 
-  it("adds a document to a step and a contact to an application after „Bearbeiten“", async () => {
+  it("adds a document to a step and a contact to an application", async () => {
     const { user, folder } = await open();
     await unfold(user, "Cloud Architekt");
-    await user.click(screen.getByRole("button", { name: "Bewerbung Cloud Architekt bearbeiten" }));
 
     // A step that is there gets one more document in its dialog, not with a button of its own.
     expect(screen.queryByRole("button", { name: /^Dokument zu .* hinzufügen$/ })).toBeNull();
@@ -432,10 +429,6 @@ describe("ApplicationListView", () => {
         { name: "Anna Beispiel", role: "Recruiterin", reference: false },
       ]);
     });
-
-    // The contacts stay on the screen after "Fertig".
-    await user.click(screen.getByRole("button", { name: "Fertig" }));
-    expect(group("Cloud Architekt").getByRole("heading", { name: "Kontakte" })).toBeInTheDocument();
   });
 
   it("changes the fields of an application, and removes it only after the user confirms", async () => {
@@ -443,8 +436,6 @@ describe("ApplicationListView", () => {
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
     await unfold(user, "Data Engineer");
     await user.click(screen.getByRole("button", { name: "Bewerbung Data Engineer bearbeiten" }));
-
-    await user.click(screen.getByRole("button", { name: "Angaben von Data Engineer ändern" }));
     const dialog = within(screen.getByRole("dialog", { name: "Bewerbung bearbeiten" }));
     expect(dialog.getByLabelText("Vermittler")).toHaveValue("a1");
     expect(dialog.queryByLabelText("Wie fing es an?")).toBeNull();
@@ -465,16 +456,16 @@ describe("ApplicationListView", () => {
     });
 
     await user.click(
-      screen.getByRole("button", { name: "Bewerbung Senior Data Engineer löschen" }),
+      screen.getByRole("button", { name: "Bewerbung Senior Data Engineer bearbeiten" }),
     );
+    await user.click(screen.getByRole("button", { name: "Bewerbung löschen" }));
     expect(confirm).toHaveBeenCalledWith(
       "Bewerbung „Senior Data Engineer“ löschen? Das löscht auch: 1 Schritt, 1 Dokument.",
     );
-    expect(titles()).toContain("Senior Data Engineer");
+    expect(screen.getByRole("dialog", { name: "Bewerbung bearbeiten" })).toBeInTheDocument();
     confirm.mockReturnValue(true);
-    await user.click(
-      screen.getByRole("button", { name: "Bewerbung Senior Data Engineer löschen" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Bewerbung löschen" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
     expect(titles()).not.toContain("Senior Data Engineer");
     await waitFor(() => {
       expect(saved(folder).applications.map((item) => item.id)).toEqual(["talk", "lost", "won"]);
@@ -496,7 +487,7 @@ describe("ApplicationListView", () => {
     expect(screen.getByRole("list", { name: "Verlauf: Data Engineer" })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Bewerbung Data Engineer bearbeiten" }));
-    await user.click(screen.getByRole("button", { name: "Bewerbung Data Engineer löschen" }));
+    await user.click(screen.getByRole("button", { name: "Bewerbung löschen" }));
     expect(await screen.findByRole("tab", { name: "Bewerbungen" })).toBeInTheDocument();
   });
 });

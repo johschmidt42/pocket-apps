@@ -211,7 +211,6 @@ describe("the check of the documents of a card", () => {
     ).toBeInTheDocument();
 
     // The dialog of the document tells the same.
-    await user.click(screen.getByRole("button", { name: "Gruppe Steuer bearbeiten" }));
     await user.click(screen.getByRole("button", { name: "Link Alter Brief bearbeiten" }));
     expect(
       within(screen.getByRole("dialog", { name: "Link bearbeiten" })).getByText(
@@ -311,7 +310,6 @@ describe("the check of the documents of a card", () => {
 
   it("checks one document from its dialog and shows its new place there", async () => {
     const { user, folder } = await open();
-    await user.click(screen.getByRole("button", { name: "Gruppe Steuer bearbeiten" }));
     await user.click(screen.getByRole("button", { name: "Umsatzsteuer-ID: 2 Links" }));
     await user.click(screen.getByRole("button", { name: "Link Vertrag bearbeiten" }));
     const documentDialog = within(screen.getByRole("dialog", { name: "Link bearbeiten" }));
@@ -354,7 +352,6 @@ describe("the check of the documents of a card", () => {
 
   it("shows the hint of a missing file and no button for a link without a file in OneDrive", async () => {
     const { user } = await open();
-    await user.click(screen.getByRole("button", { name: "Gruppe Steuer bearbeiten" }));
     await user.click(screen.getByRole("button", { name: "Steuernummer: 1 früherer Wert" }));
     await user.click(screen.getByRole("button", { name: "Link Bescheid 2023 bearbeiten" }));
     const dialog = within(screen.getByRole("dialog", { name: "Link bearbeiten" }));
@@ -620,7 +617,6 @@ describe("the check of documents in both clouds", () => {
       dropbox: fakeCloudFiles("dropbox", DROPBOX),
       data,
     });
-    await user.click(screen.getByRole("button", { name: "Gruppe Steuer bearbeiten" }));
     await user.click(screen.getByRole("button", { name: "Steuernummer: 1 Dokument" }));
     await user.click(screen.getByRole("button", { name: "Dokument Angebot bearbeiten" }));
     const dialog = within(screen.getByRole("dialog", { name: "Dokument bearbeiten" }));
@@ -675,7 +671,6 @@ describe("the check of documents in both clouds", () => {
     const dropbox = fakeCloudFiles("dropbox", DROPBOX);
     dropbox.move("/Kunden/Angebot.pdf", "/Archiv/Angebot 2026.pdf");
     const { user, folder } = await open(undefined, { dropbox, data: both });
-    await user.click(screen.getByRole("button", { name: "Gruppe Steuer bearbeiten" }));
     await user.click(screen.getByRole("button", { name: /^Steuernummer: 1 Dokument/ }));
     await user.click(screen.getByRole("button", { name: "Dokument Angebot bearbeiten" }));
     const dialog = within(screen.getByRole("dialog", { name: "Dokument bearbeiten" }));
