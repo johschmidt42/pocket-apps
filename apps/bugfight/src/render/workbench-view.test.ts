@@ -1,11 +1,14 @@
 import { CircleGeometry, Mesh, type Object3D } from "three";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { NO_FORKS } from "../content/forks.ts";
 import { NO_UPGRADES } from "../content/upgrades.ts";
 import { SEVEN_FIGURES } from "../models/seven.ts";
 import { createWorkbenchView, type Workbench } from "./workbench-view.ts";
 
 const WORKBENCH: Workbench = {
-  items: ["strength", "magazine", "spot"],
+  items: ["strength", "magazine", "split", "spot"],
+  fork: false,
+  forks: { ...NO_FORKS, core: "pierce" },
   upgrades: NO_UPGRADES,
   spots: 4,
   hover: null,
@@ -44,6 +47,12 @@ describe("the workbench of the workshop", () => {
     expect(glowOf(view.object)?.visible).toBe(false);
     view.update({ ...WORKBENCH, hover: "magazine" }, 0.1);
     expect(glowOf(view.object)?.visible).toBe(true);
+    // At a fork, the two ways lie at the places of the upgrades.
+    view.update(
+      { ...WORKBENCH, items: ["pierce", "split", "spot"], fork: true, hover: "pierce" },
+      0.1,
+    );
+    expect(glowOf(view.object)?.position.x).toBe(-560);
     view.update(null, 0.1);
     expect(view.object.visible).toBe(false);
     view.dispose();
@@ -56,6 +65,11 @@ describe("the workbench of the workshop", () => {
     // The flights and their bursts run without errors to their end.
     for (let frame = 0; frame < 20; frame++) {
       view.update({ ...WORKBENCH, upgrades: { strength: 1, magazine: 0 }, spots: 5 }, 0.05);
+    }
+    // A swap of a way flies to the weapon too.
+    view.update({ ...WORKBENCH, forks: { ...NO_FORKS, core: "split" } }, 0.1);
+    for (let frame = 0; frame < 20; frame++) {
+      view.update({ ...WORKBENCH, forks: { ...NO_FORKS, core: "split" } }, 0.05);
     }
     // A workshop with fewer offers shows fewer things.
     view.update({ ...WORKBENCH, items: ["spot"] }, 0.1);

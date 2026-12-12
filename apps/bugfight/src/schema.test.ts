@@ -4,8 +4,8 @@ import { DEFAULT_ROUND } from "./content/rounds.ts";
 import { schema } from "./schema.ts";
 
 describe("the data file of Bugfight", () => {
-  it("is at schema version 9: the spots of Seven stay from level to level in the campaign", () => {
-    expect(currentVersion(schema)).toBe(9);
+  it("is at schema version 10: the campaign keeps the ways of the forks of the Kernspucker", () => {
+    expect(currentVersion(schema)).toBe(10);
   });
 
   it("starts with the default setup and no records", () => {
@@ -20,6 +20,7 @@ describe("the data file of Bugfight", () => {
       pollen: 0,
       upgrades: { strength: 0, magazine: 0 },
       spots: 7,
+      forks: { core: "plain", barrel: "single", drum: "plain" },
     });
   });
 

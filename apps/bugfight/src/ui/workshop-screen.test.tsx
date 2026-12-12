@@ -1,34 +1,51 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
+import { NO_FORKS, SWAP_PRICE, type ForkWay } from "../content/forks.ts";
 import { NO_UPGRADES, type Upgrades } from "../content/upgrades.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { WorkshopScreen } from "./workshop-screen.tsx";
 
+/** The ways of a workshop: at a fork (`fork`), or the swaps of another workshop; and if the choice is free. */
+type Ways = { ways: ForkWay[]; fork: boolean; wayFree: boolean; canGo: boolean };
+const NO_WAYS: Ways = { ways: [], fork: false, wayFree: false, canGo: true };
+
 /** The workshop of the garden with this progress. Its callbacks are mocks. */
-function workshop(progress: Partial<CampaignProgress> & { upgrades?: Upgrades } = {}, upTo = 1) {
-  const calls = { onBuy: vi.fn(), onBuySpot: vi.fn(), onHover: vi.fn(), onDone: vi.fn() };
+function workshop(
+  progress: Partial<CampaignProgress> & { upgrades?: Upgrades } = {},
+  upTo = 1,
+  ways: Ways = NO_WAYS,
+) {
+  const calls = {
+    onBuy: vi.fn(),
+    onBuySpot: vi.fn(),
+    onTakeWay: vi.fn(),
+    onHover: vi.fn(),
+    onDone: vi.fn(),
+  };
   const full: CampaignProgress = {
     cleared: [],
     pollen: 25,
     upgrades: NO_UPGRADES,
     spots: 7,
+    forks: NO_FORKS,
     ...progress,
   };
-  const view = (next: CampaignProgress) => (
+  const view = (next: CampaignProgress, nextWays: Ways) => (
     <WorkshopScreen
       greeting="promise"
-      offers={["strength", "magazine"]}
+      offers={ways.fork ? [] : ["strength", "magazine"]}
       upTo={upTo}
+      {...nextWays}
       progress={next}
       {...calls}
     />
   );
-  const { rerender } = render(view(full));
+  const { rerender } = render(view(full, ways));
   return {
     calls,
-    rerender: (next: Partial<CampaignProgress>) => {
-      rerender(view({ ...full, ...next }));
+    rerender: (next: Partial<CampaignProgress>, nextWays: Partial<Ways> = {}) => {
+      rerender(view({ ...full, ...next }, { ...ways, ...nextWays }));
     },
   };
 }
@@ -101,7 +118,9 @@ it.each([
       offers={["strength", "magazine"]}
       upTo={2}
       greeting={greeting}
-      progress={{ cleared: [], pollen: 0, upgrades: NO_UPGRADES, spots: 7 }}
+      {...NO_WAYS}
+      progress={{ cleared: [], pollen: 0, upgrades: NO_UPGRADES, spots: 7, forks: NO_FORKS }}
+      onTakeWay={vi.fn()}
       onBuySpot={vi.fn()}
       onBuy={vi.fn()}
       onHover={vi.fn()}
@@ -121,4 +140,46 @@ it("sells a spot of Seven at its rising price; with all spots, none is for sale"
   expect(calls.onBuySpot).toHaveBeenCalledOnce();
   rerender({ spots: 7 });
   expect(screen.getByRole("button", { name: "A spot: All spots" })).toBeVisible();
+});
+
+it("offers the two ways of a fork for free, and shows Continue only after the choice", async () => {
+  const fork = {
+    ways: ["pierce", "split"] satisfies ForkWay[],
+    fork: true,
+    wayFree: true,
+    canGo: false,
+  };
+  const { calls, rerender } = workshop({ pollen: 0 }, 0, fork);
+  expect(screen.getByRole("status")).toHaveTextContent("Choose a way for your stones");
+  expect(screen.queryByRole("button", { name: "Continue" })).not.toBeInTheDocument();
+  const split = screen.getByRole("button", { name: /^Splitting stones: .* Take it for free$/ });
+  await userEvent.setup().click(split);
+  expect(calls.onTakeWay).toHaveBeenCalledWith("split");
+  // The player took the splitting stones: the other way stays free while the choice is free.
+  rerender({ forks: { ...NO_FORKS, core: "split" } }, { canGo: true });
+  expect(screen.getByRole("button", { name: "Splitting stones: Your way" })).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+  expect(
+    screen.getByRole("button", { name: /^Piercing stones: .* Take it for free$/ }),
+  ).toBeVisible();
+  expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Continue" })).toBeVisible();
+});
+
+it("offers the swap of a way in a later workshop, for many pollen", async () => {
+  const swap = { ways: ["split"] satisfies ForkWay[], fork: false, wayFree: false, canGo: true };
+  const { calls, rerender } = workshop(
+    { pollen: SWAP_PRICE - 1, forks: { ...NO_FORKS, core: "pierce" } },
+    2,
+    swap,
+  );
+  const split = screen.getByRole("button", {
+    name: `Splitting stones: Each stone bursts at its hit into two splinters with 50 % of its damage each. Strong against blocks and swarms. They replace your Piercing stones. Buy for ${String(SWAP_PRICE)} pollen`,
+  });
+  expect(split).toHaveAttribute("aria-disabled", "true");
+  rerender({ pollen: SWAP_PRICE });
+  await userEvent.setup().click(split);
+  expect(calls.onTakeWay).toHaveBeenCalledWith("split");
 });

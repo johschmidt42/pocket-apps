@@ -1,3 +1,4 @@
+import { NO_FORKS, STONE_FORK, SWAP_PRICE } from "./forks.ts";
 import { describe, expect, it } from "vitest";
 import { ANT_QUEEN, BAND_MOTIONS, BLOCK_MOTIONS } from "./enemies.ts";
 import { LEAST_SPOTS, NO_UPGRADES, spotPrice } from "./upgrades.ts";
@@ -21,8 +22,12 @@ import {
   canBuySpot,
   priceOfAllSpots,
   progressAfterSpot,
+  progressAfterWay,
   progressAfterWin,
   progressBefore,
+  canLeave,
+  priceOfWay,
+  waysIn,
   wavesOfLevel,
   type CampaignLevel,
 } from "./campaign.ts";
@@ -48,10 +53,11 @@ describe("the campaign", () => {
     });
   });
 
-  it("goes on with chapter 1 in the ant nest: waves, two hazard levels, two mini bosses with a workshop after each, then the queen", () => {
+  it("goes on with chapter 1 in the ant nest: the fork, waves, two hazard levels, two mini bosses with a workshop after each, then the queen", () => {
     const chapter = CAMPAIGN[1];
     expect(chapter?.scene).toBe("antnest");
     expect(chapter?.levels.map((level) => level.kind)).toEqual([
+      "workshop",
       "waves",
       "waves",
       "hazard",
@@ -67,6 +73,19 @@ describe("the campaign", () => {
       "workshop",
       "boss",
     ]);
+    // The fork of the stones is the first level of the chapter (the user, 2026-12-10), at the entrance of the nest.
+    expect(chapter?.levels[0]).toMatchObject({
+      id: "fork-workshop",
+      fork: STONE_FORK,
+      offers: [],
+      greeting: "fork",
+      form: "entrance",
+    });
+    // No other workshop has a fork.
+    const forks = CAMPAIGN_LEVELS.filter(
+      ({ level }) => level.kind === "workshop" && level.fork !== undefined,
+    );
+    expect(forks.map(({ level }) => level.id)).toEqual(["fork-workshop"]);
     // The two mini bosses: the bullet ant first, at least 3 levels before the seed cracker (the user, 2026-12-10).
     const ids = chapter?.levels.map((level) => level.id) ?? [];
     expect(levelOf("bullet-ant")).toMatchObject({ boss: "bulletant", form: "tunnels" });
@@ -136,10 +155,35 @@ describe("the campaign", () => {
     expect(onlyPrimaryIn(levelOf("nest-entrance"))).toBe(false);
   });
 
+  it("offers the ways of a fork for free until the player leaves, and a swap of a taken way for many pollen", () => {
+    const fork = levelOf("fork-workshop");
+    const later = levelOf("nest-workshop");
+    if (fork.kind !== "workshop" || later.kind !== "workshop") throw new Error("no workshop");
+    const start = { ...NEW_PROGRESS, pollen: SWAP_PRICE };
+    // At the fork: its two ways, and no way to go on before a choice.
+    expect(waysIn(fork, start)).toEqual(["pierce", "split"]);
+    expect(canLeave(fork, start)).toBe(false);
+    expect(waysIn(later, start)).toEqual([]);
+    expect(canLeave(later, start)).toBe(true);
+    const split = progressAfterWay(start, "split", true);
+    expect(split).toMatchObject({ pollen: SWAP_PRICE, forks: { core: "split" } });
+    expect(canLeave(fork, split)).toBe(true);
+    expect(priceOfWay("split", split, true)).toBeNull();
+    // A later workshop offers the other way, for `SWAP_PRICE`.
+    expect(waysIn(later, split)).toEqual(["pierce"]);
+    expect(priceOfWay("pierce", split, false)).toBe(SWAP_PRICE);
+    const pierce = progressAfterWay(split, "pierce", false);
+    expect(pierce).toMatchObject({ pollen: 0, forks: { core: "pierce" } });
+    // Without the pollen, nothing changes.
+    expect(progressAfterWay(pierce, "split", false)).toBe(pierce);
+    // The way that the player has: nothing to take.
+    expect(progressAfterWay(pierce, "pierce", true)).toBe(pierce);
+  });
+
   it("names the parts in which the player can play, and the level that the map shows in each", () => {
     const tutorial = CAMPAIGN[0]!;
     const chapter = CAMPAIGN[1]!;
-    const start = { cleared: [], pollen: 0, upgrades: NO_UPGRADES, spots: 7 };
+    const start = { cleared: [], pollen: 0, upgrades: NO_UPGRADES, spots: 7, forks: NO_FORKS };
     expect(openParts(start)).toEqual([tutorial]);
     expect(levelToShowIn(tutorial, start)?.id).toBe("first-wings");
     expect(levelToShowIn(chapter, start)).toBeUndefined();
@@ -149,7 +193,7 @@ describe("the campaign", () => {
       cleared: ["first-wings", "toolbox", "rain", "workshop", "mini-boss"],
     };
     expect(openParts(later)).toEqual([tutorial, chapter]);
-    expect(levelToShowIn(chapter, later)?.id).toBe("nest-entrance");
+    expect(levelToShowIn(chapter, later)?.id).toBe("fork-workshop");
     expect(levelToShowIn(tutorial, later)?.id).toBe("mini-boss");
   });
 
@@ -198,6 +242,7 @@ describe("the campaign", () => {
       pollen: 0,
       upgrades: NO_UPGRADES,
       spots: 7,
+      forks: NO_FORKS,
     });
     expect(progressBefore("first-wings")).toEqual(NEW_PROGRESS);
   });
@@ -209,7 +254,13 @@ describe("the campaign", () => {
   it("plays the levels in their order: the next level is the first level that the player has not won", () => {
     expect(nextLevel(NEW_PROGRESS)?.id).toBe("first-wings");
     expect(
-      nextLevel({ cleared: ["first-wings"], pollen: 0, upgrades: NO_UPGRADES, spots: 7 })?.id,
+      nextLevel({
+        cleared: ["first-wings"],
+        pollen: 0,
+        upgrades: NO_UPGRADES,
+        spots: 7,
+        forks: NO_FORKS,
+      })?.id,
     ).toBe("toolbox");
     // An unknown id (for example of a level that is gone) does no harm.
     expect(
@@ -218,19 +269,30 @@ describe("the campaign", () => {
         pollen: 0,
         upgrades: NO_UPGRADES,
         spots: 7,
+        forks: NO_FORKS,
       })?.id,
     ).toBe("toolbox");
     expect(
-      nextLevel({ cleared: [...LEVEL_IDS], pollen: 0, upgrades: NO_UPGRADES, spots: 7 }),
+      nextLevel({
+        cleared: [...LEVEL_IDS],
+        pollen: 0,
+        upgrades: NO_UPGRADES,
+        spots: 7,
+        forks: NO_FORKS,
+      }),
     ).toBeNull();
   });
 
   it("opens the levels that the player won, and the next level", () => {
     expect(openLevels(NEW_PROGRESS).map((level) => level.id)).toEqual(["first-wings"]);
     expect(
-      openLevels({ cleared: ["first-wings"], pollen: 0, upgrades: NO_UPGRADES, spots: 7 }).map(
-        (level) => level.id,
-      ),
+      openLevels({
+        cleared: ["first-wings"],
+        pollen: 0,
+        upgrades: NO_UPGRADES,
+        spots: 7,
+        forks: NO_FORKS,
+      }).map((level) => level.id),
     ).toEqual(["first-wings", "toolbox"]);
   });
 
@@ -253,6 +315,7 @@ describe("the campaign", () => {
       pollen: 30,
       upgrades: NO_UPGRADES,
       spots: 7,
+      forks: NO_FORKS,
     });
     // The player plays a won level again: it counts one time, and its pollen comes again.
     // Seven keeps the spots that he has left at the end of the level.
@@ -261,6 +324,7 @@ describe("the campaign", () => {
       pollen: 40,
       upgrades: NO_UPGRADES,
       spots: 4,
+      forks: NO_FORKS,
     });
   });
 

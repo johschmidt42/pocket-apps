@@ -208,7 +208,11 @@ export function CampaignScreen({
             </p>
             {(level.kind === "boss" || level.kind === "workshop") && (
               <p className="text-[1.4cqw] font-bold tracking-[0.3em] uppercase [text-shadow:0_2px_8px_rgb(0_0_0/0.8)]">
-                {level.kind === "boss" ? texts.bossLevel : texts.workshopLevel}
+                {level.kind === "boss"
+                  ? texts.bossLevel
+                  : level.fork !== undefined
+                    ? texts.forkLevel
+                    : texts.workshopLevel}
               </p>
             )}
           </div>

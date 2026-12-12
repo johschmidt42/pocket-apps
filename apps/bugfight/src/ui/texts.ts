@@ -1,6 +1,7 @@
 import type { FrameLimit } from "../content/frame-limits.ts";
 import type { Language } from "@pocket-apps/core/language";
 import type { UpgradeName } from "../content/upgrades.ts";
+import type { ForkWay } from "../content/forks.ts";
 import { createContext, useContext } from "react";
 import type { SceneName } from "../content/scenes.ts";
 import type { Fight } from "../content/rounds.ts";
@@ -945,6 +946,7 @@ const ENGLISH = {
     "nest-entrance": "The Entrance",
     tunnels: "The Tunnels",
     "nuptial-flight": "The Nuptial Flight",
+    "fork-workshop": "The Fork",
     "nest-workshop": "Workshop",
     storerooms: "The Storerooms",
     "bullet-ant": "The Bullet Ant",
@@ -963,6 +965,8 @@ const ENGLISH = {
   bossLevel: "Boss fight",
   /** Under the name of a workshop on the map. */
   workshopLevel: "Buy upgrades",
+  /** Under the name of a workshop with a fork on the map. */
+  forkLevel: "Choose a way",
   /** The workshop of the mechanic: its heading, her words, the hint, and the button that goes on. */
   workshopTitle: "Workshop",
   workshopGreetings: {
@@ -972,6 +976,7 @@ const ENGLISH = {
     grains:
       "The seed cracker is down! While the ants sweep up its grains, I make your weapons better. Pollen?",
     ahead: "I ran ahead. The queen is very near: get strong!",
+    fork: "Two ways for your stones! Choose one. It stays with you: a swap later costs many pollen.",
   } satisfies Record<WorkshopGreeting, string>,
   workshopHint: "Buy an upgrade",
   workshopPoor: "You have too few pollen. Collect more in the levels.",
@@ -993,6 +998,25 @@ const ENGLISH = {
   buyUpgrade: "Buy",
   upgradeBought: "Bought",
   /** The spots of Seven in the workshop: his lives. They stay from level to level. */
+  /** A way of a fork in the workshop: its name, what it does, and its marks. */
+  wayNames: { pierce: "Piercing stones", split: "Splitting stones" } satisfies Record<
+    ForkWay,
+    string
+  >,
+  wayTexts: {
+    pierce:
+      "Each stone flies through the first enemy and hits the next one with 75 % of its damage. Strong against columns and tough enemies.",
+    split:
+      "Each stone bursts at its hit into two splinters with 50 % of its damage each. Strong against blocks and swarms.",
+  } satisfies Record<ForkWay, string>,
+  /** The hint at a fork, the price of a free way, and the mark of the way that the player took. */
+  forkHint: "Choose a way for your stones",
+  wayFree: "Free",
+  wayTaken: "Your way",
+  /** The text of a swap in a workshop after the fork. */
+  swapText: (taken: string) => `They replace your ${taken}.`,
+  /** A thing on the workbench of the workshop, for a screen reader: a way that the player takes for free. */
+  takeWay: (name: string, text: string) => `${name}: ${text} Take it for free`,
   spotOffer: "A spot",
   spotOfferText:
     "One more spot on your wing covers: one more life. Your spots stay from level to level.",
@@ -1981,6 +2005,7 @@ const GERMAN: Texts = {
     "nest-entrance": "Der Eingang",
     tunnels: "Die Gänge",
     "nuptial-flight": "Der Hochzeitsflug",
+    "fork-workshop": "Die Gabelung",
     "nest-workshop": "Werkstatt",
     storerooms: "Die Vorratskammern",
     "bullet-ant": "Die Patronenameise",
@@ -1996,6 +2021,7 @@ const GERMAN: Texts = {
   goToPart: (name) => `Zu ${name}`,
   bossLevel: "Bosskampf",
   workshopLevel: "Upgrades kaufen",
+  forkLevel: "Wähle einen Weg",
   workshopTitle: "Werkstatt",
   workshopGreetings: {
     promise: "Für ein paar Pollen mache ich deine Waffen besser. Versprochen!",
@@ -2004,6 +2030,7 @@ const GERMAN: Texts = {
     grains:
       "Der Körnerknacker ist erledigt! Während die Ameisen seine Körner auffegen, mache ich deine Waffen besser. Pollen?",
     ahead: "Ich bin vorausgelaufen. Die Königin ist ganz nah: Mach dich stark!",
+    fork: "Zwei Wege für deine Kerne! Wähl einen. Er bleibt bei dir: Ein Tausch kostet später viele Pollen.",
   },
   workshopHint: "Kauf ein Upgrade",
   workshopPoor: "Du hast zu wenig Pollen. Sammle mehr in den Leveln.",
@@ -2017,6 +2044,18 @@ const GERMAN: Texts = {
   buyOffer: (name, text, pollen) => `${name}: ${text} Kaufen für ${String(pollen)} Pollen`,
   buyUpgrade: "Kaufen",
   upgradeBought: "Gekauft",
+  wayNames: { pierce: "Durchschlag-Kerne", split: "Splitter-Kerne" },
+  wayTexts: {
+    pierce:
+      "Jeder Kern fliegt durch den ersten Gegner und trifft den nächsten mit 75 % seines Schadens. Stark gegen Kolonnen und zähe Gegner.",
+    split:
+      "Jeder Kern zerplatzt beim Treffer in zwei Splitter mit je 50 % seines Schadens. Stark gegen Blöcke und Schwärme.",
+  },
+  forkHint: "Wähle einen Weg für deine Kerne",
+  wayFree: "Gratis",
+  wayTaken: "Dein Weg",
+  swapText: (taken) => `Sie ersetzen deine ${taken}.`,
+  takeWay: (name, text) => `${name}: ${text} Gratis nehmen`,
   spotOffer: "Ein Lebenspunkt",
   spotOfferText:
     "Ein Punkt mehr auf deinen Flügeldecken: ein Leben mehr. Deine Lebenspunkte bleiben von Level zu Level.",

@@ -2,10 +2,16 @@ import { Button } from "@pocket-apps/ui/components/button";
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { Check } from "lucide-react";
 import { useState } from "react";
-import { canBuySpot, priceOfAllSpots, type WorkshopGreeting } from "../content/campaign.ts";
+import {
+  canBuySpot,
+  priceOfAllSpots,
+  priceOfWay,
+  type WorkshopGreeting,
+} from "../content/campaign.ts";
+import { forkOf, wayAt, type ForkWay } from "../content/forks.ts";
 import { PLAYER } from "../content/tuning.ts";
 import { canBuy, priceOf, spotPrice, type UpgradeName } from "../content/upgrades.ts";
-import type { WorkbenchItem } from "../render/workbench-view.ts";
+import { placeOnBench, type WorkbenchItem } from "../render/workbench-view.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { ActionButton } from "./action-button.tsx";
 import { OFFER_PLACES } from "./offer-places.ts";
@@ -22,7 +28,7 @@ type Offer = {
   item: WorkbenchItem;
   name: string;
   text: string;
-  /** The price in pollen, or the text in its place when there is nothing more to buy. */
+  /** The price in pollen (0: free), or null when there is nothing more to buy: then `done` is in its place. */
   price: number | null;
   done: string;
   affordable: boolean;
@@ -35,14 +41,20 @@ type Offer = {
  * its price, and its text while the pointer is on it. The thing under the pointer grows and glows in the picture. The
  * mechanic greets Seven in a bubble, the jar at the top left shows his pollen (full when they buy all that is left).
  * Until the player bought one here, a hint asks for it; with too few pollen for each, the hint says so. "Continue"
- * goes back to the map.
+ * goes back to the map. At a fork, the two ways lie at the left: the player takes one for free and can change it until
+ * "Continue", which shows only after the choice. Another workshop offers the swap of a way for pollen.
  */
 export function WorkshopScreen({
   greeting,
   offers,
   upTo,
+  ways,
+  fork,
+  wayFree,
+  canGo,
   progress,
   onBuy,
+  onTakeWay,
   onBuySpot,
   onHover,
   onDone,
@@ -51,8 +63,17 @@ export function WorkshopScreen({
   greeting: WorkshopGreeting;
   offers: UpgradeName[];
   upTo: number;
+  /** The ways that the workshop offers: the two ways of its fork, or the swaps of the ways that the player took. */
+  ways: ForkWay[];
+  /** True at a fork. */
+  fork: boolean;
+  /** True while the choice at the fork is free. */
+  wayFree: boolean;
+  /** True if the player can go on: at a fork only after the choice. */
+  canGo: boolean;
   progress: CampaignProgress;
   onBuy: (name: UpgradeName) => void;
+  onTakeWay: (way: ForkWay) => void;
   /** Buys one spot of Seven (the spots stay from level to level in the campaign). */
   onBuySpot: () => void;
   /** The thing under the pointer or with the focus, or null: it grows and glows in the picture. */
@@ -66,7 +87,8 @@ export function WorkshopScreen({
   const [before] = useState(progress);
   const bought =
     offers.some((name) => progress.upgrades[name] > before.upgrades[name]) ||
-    progress.spots > before.spots;
+    progress.spots > before.spots ||
+    progress.forks !== before.forks;
   const affordable =
     offers.some((name) => canBuy(name, progress.upgrades, progress.pollen, upTo)) ||
     canBuySpot(progress);
@@ -90,6 +112,24 @@ export function WorkshopScreen({
         },
       };
     }),
+    ...ways.map((way): Offer => {
+      const price = priceOfWay(way, progress, wayFree);
+      // A swap names the way that it replaces.
+      const taken = wayAt(progress.forks, forkOf(way));
+      const swap =
+        fork || taken === null || taken === way ? "" : ` ${texts.swapText(texts.wayNames[taken])}`;
+      return {
+        item: way,
+        name: texts.wayNames[way],
+        text: `${texts.wayTexts[way]}${swap}`,
+        price,
+        done: texts.wayTaken,
+        affordable: price !== null && price <= progress.pollen,
+        buy: () => {
+          onTakeWay(way);
+        },
+      };
+    }),
     {
       item: "spot",
       name: texts.spotOffer,
@@ -107,12 +147,12 @@ export function WorkshopScreen({
   return (
     <section className="absolute inset-0">
       {/* The title and the jar of pollen, at the top left, and the hint under them. */}
-      {!bought && (
+      {(!bought || !canGo) && (
         <p
           role="status"
           className={cn(LINE, "absolute top-[8cqw] left-[2.5cqw] text-[1.4cqw] text-[#ffd83a]")}
         >
-          {affordable ? texts.workshopHint : texts.workshopPoor}
+          {!canGo ? texts.forkHint : affordable ? texts.workshopHint : texts.workshopPoor}
         </p>
       )}
       <div className="absolute top-[2cqw] left-[2.5cqw] flex items-center gap-[1.2cqw]">
@@ -146,16 +186,19 @@ export function WorkshopScreen({
       </p>
       <ul>
         {all.map((offer) => {
-          const { place, size, tagAbove } = OFFER_PLACES[offer.item];
+          const { place, size, tagAbove } = OFFER_PLACES[placeOnBench(offer.item, fork)];
           const open = offer.price !== null;
+          const free = offer.price === 0;
           return (
             <li key={offer.item} className={cn("absolute -translate-1/2", place)}>
               <Button
                 variant="ghost"
                 aria-label={
-                  open
-                    ? texts.buyOffer(offer.name, offer.text, offer.price ?? 0)
-                    : `${offer.name}: ${offer.done}`
+                  free
+                    ? texts.takeWay(offer.name, offer.text)
+                    : open
+                      ? texts.buyOffer(offer.name, offer.text, offer.price ?? 0)
+                      : `${offer.name}: ${offer.done}`
                 }
                 aria-disabled={!open || !offer.affordable}
                 onClick={() => {
@@ -196,7 +239,9 @@ export function WorkshopScreen({
                   {offer.name}
                 </p>
                 {open ? (
-                  <p className="text-[1.15cqw] font-bold">{texts.upgradePrice(offer.price ?? 0)}</p>
+                  <p className="text-[1.15cqw] font-bold">
+                    {free ? texts.wayFree : texts.upgradePrice(offer.price ?? 0)}
+                  </p>
                 ) : (
                   <p className="flex items-center justify-center gap-[0.3cqw] text-[1.15cqw] font-bold text-[#2f7d23]">
                     <Check className="size-[1.2cqw]" />
@@ -209,11 +254,13 @@ export function WorkshopScreen({
           );
         })}
       </ul>
-      <div className="absolute bottom-[2cqw] left-[45%] -translate-x-1/2">
-        <ActionButton main onClick={onDone}>
-          {texts.workshopDone}
-        </ActionButton>
-      </div>
+      {canGo && (
+        <div className="absolute bottom-[2cqw] left-[45%] -translate-x-1/2">
+          <ActionButton main onClick={onDone}>
+            {texts.workshopDone}
+          </ActionButton>
+        </div>
+      )}
     </section>
   );
 }

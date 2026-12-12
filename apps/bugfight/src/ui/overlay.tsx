@@ -2,6 +2,7 @@ import type { FrameLimit } from "../content/frame-limits.ts";
 import type { SaveStatus } from "@pocket-apps/core/data-file";
 import { BossDisplay } from "./boss-display.tsx";
 import { WorkshopScreen } from "./workshop-screen.tsx";
+import { canLeave, waysIn } from "../content/campaign.ts";
 import { WaveBanner } from "./wave-banner.tsx";
 import { SaveIndicator } from "./save-indicator.tsx";
 import { BoostTimers } from "./boost-timers.tsx";
@@ -236,8 +237,13 @@ export function Overlay({
           greeting={info.level.greeting ?? "promise"}
           offers={info.level.offers}
           upTo={info.level.upTo}
+          ways={waysIn(info.level, info.progress)}
+          fork={info.level.fork !== undefined}
+          wayFree={info.wayFree}
+          canGo={canLeave(info.level, info.progress)}
           progress={info.progress}
           onBuy={game.buyUpgrade}
+          onTakeWay={game.takeWay}
           onBuySpot={game.buySpot}
           onHover={game.hoverWorkbench}
           onDone={game.leaveWorkshop}

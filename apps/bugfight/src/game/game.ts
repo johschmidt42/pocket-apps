@@ -15,7 +15,10 @@ import {
   openLevels,
   partOf,
   progressAfterSpot,
+  progressAfterWay,
   progressAfterWin,
+  canLeave,
+  waysIn,
   lessonOf,
   progressBefore,
   LEVEL_IDS,
@@ -96,6 +99,7 @@ import { roundProgress, waveBanner, type WaveBanner } from "../sim/round.ts";
 import { refillCharges } from "../sim/specials.ts";
 import { applyUpgrades, magazineOfPlayer } from "../sim/upgrades.ts";
 import { canBuy, LEAST_SPOTS, priceOf, type UpgradeName } from "../content/upgrades.ts";
+import { NO_FORKS, type ForkWay } from "../content/forks.ts";
 import { createState, fullMagazine, type Player } from "../sim/state.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { step } from "../sim/step.ts";
@@ -223,6 +227,11 @@ export type GameInfo = {
   progress: CampaignProgress;
   /** The level of the campaign that the map shows and that "Start" plays. Null after the last level. */
   level: CampaignLevel | null;
+  /**
+   * True while the choice at the fork of the workshop is free: from the arrival at a workshop with a fork whose way the
+   * player did not take yet, until the player leaves it. Then the player can change the way for free.
+   */
+  wayFree: boolean;
   /** The pollen of the last won level of the campaign. Null before the end of a level. */
   result: LevelResult | null;
   debug: boolean;
@@ -265,7 +274,11 @@ export type Game = {
   buyUpgrade: (name: UpgradeName) => void;
   /** Buys one spot of Seven in the workshop: for pollen, up to all his spots. */
   buySpot: () => void;
-  /** The workshop: back to the map. The workshop counts as won. */
+  /**
+   * The workshop: takes a way of a fork, for free at the fork (`wayFree`), else as a swap for pollen (`SWAP_PRICE`).
+   */
+  takeWay: (way: ForkWay) => void;
+  /** The workshop: back to the map. The workshop counts as won. At a fork, only after the player took a way. */
   leaveWorkshop: () => void;
   /** The workshop: the thing on the workbench under the pointer (or with the focus), or null. It grows and glows. */
   hoverWorkbench: (item: WorkbenchItem | null) => void;
@@ -549,6 +562,8 @@ export function createGame(
   /** The level of the campaign that the map shows: at first the next level. */
   let level: CampaignLevel | null = nextLevel(progress);
   let result: LevelResult | null = null;
+  /** True while the choice at the fork of the workshop is free (see `GameInfo.wayFree`). */
+  let wayFree = false;
   /** The thing on the workbench of the workshop under the pointer, or null. */
   let workbenchHover: WorkbenchItem | null = null;
   /** True after Seven lost a spot in this game: a level of the campaign gives no bonus then. */
@@ -607,9 +622,11 @@ export function createGame(
     created.player.primary = weapons.primary;
     created.player.weapon = startWeapon();
     created.player.special = weapons.special;
-    created.player.core = options.core ?? "plain";
-    created.player.barrel = options.barrel ?? "single";
-    created.player.drum = options.drum ?? "plain";
+    // In the campaign, the ways of the forks that the player took (`content/forks.ts`). The address options go on top.
+    const forks = mode === "campaign" ? progress.forks : NO_FORKS;
+    created.player.core = options.core ?? forks.core;
+    created.player.barrel = options.barrel ?? forks.barrel;
+    created.player.drum = options.drum ?? forks.drum;
     created.player.gauges.seeds = fullMagazine(magazineOfPlayer("seeds", created.player));
     created.player.onlyPrimary = mode === "campaign" && level !== null && onlyPrimaryIn(level);
     created.player.hasGas = weapons.gas && !created.player.onlyPrimary;
@@ -695,6 +712,7 @@ export function createGame(
     mode,
     progress,
     level,
+    wayFree,
     result,
     debug,
     hitAreas,
@@ -885,7 +903,9 @@ export function createGame(
       ...(screen === "workshop" && level?.kind === "workshop"
         ? {
             workbench: {
-              items: [...level.offers, "spot"],
+              items: [...level.offers, ...waysIn(level, progress), "spot"],
+              fork: level.fork !== undefined,
+              forks: progress.forks,
               upgrades: progress.upgrades,
               spots: progress.spots,
               hover: workbenchHover,
@@ -1000,6 +1020,7 @@ export function createGame(
           if (state.over === "won" && inWorkshop()) {
             // In the journey, Seven leaves the shop after the workshop: the next level comes when the tree is gone.
             if (secondsSinceLeft(state) === null) {
+              wayFree = level?.kind === "workshop" && !canLeave(level, progress);
               change("shop");
               controls.release();
             } else if (departed(state)) continueJourney();
@@ -1095,12 +1116,21 @@ export function createGame(
       state.player.spots = progress.spots;
       publish();
     },
+    takeWay(way) {
+      if (screen !== "workshop" || level?.kind !== "workshop") return;
+      if (!waysIn(level, progress).includes(way)) return;
+      const next = progressAfterWay(progress, way, wayFree);
+      if (next === progress) return;
+      progress = next;
+      publish();
+    },
     hoverWorkbench(item) {
       workbenchHover = screen === "workshop" ? item : null;
     },
     leaveWorkshop() {
-      if (screen !== "workshop" || level === null) return;
+      if (screen !== "workshop" || level?.kind !== "workshop" || !canLeave(level, progress)) return;
       workbenchHover = null;
+      wayFree = false;
       // The workshop counts as won: the next level opens on the map.
       winLevel(level, 0, false);
       // In the journey, the flight goes on: Seven leaves the shop, and the next level comes after it.

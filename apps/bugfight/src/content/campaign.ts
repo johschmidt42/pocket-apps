@@ -3,6 +3,17 @@ import type { CampaignProgress } from "../schema.ts";
 import { waveOfChoices } from "./rounds.ts";
 import { NO_DAMAGE_BONUS, PLAYER } from "./tuning.ts";
 import { LEAST_SPOTS, NO_UPGRADES, spotPrice, type UpgradeName } from "./upgrades.ts";
+import {
+  forkOf,
+  NO_FORKS,
+  STONE_FORK,
+  SWAP_PRICE,
+  swapsOf,
+  wayAt,
+  withWay,
+  type Fork,
+  type ForkWay,
+} from "./forks.ts";
 import type { NestForm, SceneName } from "./scenes.ts";
 import { ANT_QUEEN, HONEY, NUPTIAL, ROOF, type EnemyKindName } from "./enemies.ts";
 import {
@@ -34,6 +45,7 @@ export const LEVEL_IDS = [
   "rain",
   "workshop",
   "mini-boss",
+  "fork-workshop",
   "nest-entrance",
   "tunnels",
   "nuptial-flight",
@@ -98,10 +110,11 @@ export type ShopPlace = { x: number; y: number; stand?: ShopStand; trick?: Stunt
 
 /**
  * What the mechanic says in a workshop (the user's wish, 2026-12-09: the sister in the nest has her own words):
- * "promise" (the mechanic in the garden), "disguise" (her sister in the tunnels, about her false antennas), "grains"
- * (her sister after the seed cracker), "ahead" (her sister just before the queen: she ran ahead).
+ * "promise" (the mechanic in the garden), "fork" (her sister at the fork of the stones), "disguise" (her sister in the
+ * tunnels, about her false antennas), "grains" (her sister after the seed cracker), "ahead" (her sister just before the
+ * queen: she ran ahead).
  */
-export const WORKSHOP_GREETINGS = ["promise", "disguise", "grains", "ahead"] as const;
+export const WORKSHOP_GREETINGS = ["promise", "fork", "disguise", "grains", "ahead"] as const;
 export type WorkshopGreeting = (typeof WORKSHOP_GREETINGS)[number];
 
 /** The ids of the parts of the campaign. */
@@ -148,7 +161,9 @@ export type LessonStep =
  * - "workshop": no enemies, and the player controls nothing: a tree comes in at the right, the mechanic waves out of
  *   her shop, a hollow in it (`shop`, a place in the field), and Seven flies to her by himself. Or only a mark comes
  *   (`shop.stand`). Then the workshop opens: the player buys upgrades (`offers`, see `content/upgrades.ts`) with
- *   pollen, up to the step `upTo` of each. It can name a form of the scene of its part (`form`).
+ *   pollen, up to the step `upTo` of each. It can name a form of the scene of its part (`form`). A workshop with a
+ *   `fork` is the first level of a chapter: the player takes one of the two ways of the fork, for free, and goes on
+ *   only with a way. Each other workshop offers the swap of a way that the player took (`SWAP_PRICE`).
  * The encounter comes later (see CAMPAIGN.md).
  */
 export type CampaignLevel =
@@ -199,6 +214,8 @@ export type CampaignLevel =
       form?: NestForm;
       /** Optional. What the mechanic says (`WORKSHOP_GREETINGS`); "promise" without it. */
       greeting?: WorkshopGreeting;
+      /** Optional. The fork of the workshop: the player takes one of its ways (`content/forks.ts`). */
+      fork?: Fork;
     };
 
 /** A part of the campaign: its location and its levels. */
@@ -281,6 +298,19 @@ export const CAMPAIGN: CampaignPart[] = [
     id: "chapter1",
     scene: "antnest",
     levels: [
+      // The fork of the stones, the first level of the chapter (the user's decision, 2026-12-10: the player chooses
+      // his way before the chapter and plays the whole chapter with it): on a mound at the entrance of the nest, a
+      // sister of the mechanic offers the piercing and the splitting stones.
+      {
+        id: "fork-workshop",
+        kind: "workshop",
+        shop: { x: 480, y: 110, stand: "mound" },
+        offers: [],
+        upTo: 0,
+        form: "entrance",
+        greeting: "fork",
+        fork: STONE_FORK,
+      },
       // At the entrance of the nest, above ground: the flying ants that the player knows, then the fire ants, then the
       // wood ants that build their mounds there. The leafcutter ants come only with other ants: alone, their leaves do
       // no harm (the user).
@@ -498,6 +528,7 @@ export const NEW_PROGRESS: CampaignProgress = {
   pollen: 0,
   upgrades: NO_UPGRADES,
   spots: PLAYER.spots,
+  forks: NO_FORKS,
 };
 
 /** The progress of a player who won all levels before this level, with no pollen: for tests of a later level. */
@@ -508,6 +539,7 @@ export function progressBefore(id: LevelId): CampaignProgress {
     pollen: 0,
     upgrades: NO_UPGRADES,
     spots: PLAYER.spots,
+    forks: NO_FORKS,
   };
 }
 
@@ -613,6 +645,45 @@ export function progressAfterSpot(progress: CampaignProgress): CampaignProgress 
     pollen: progress.pollen - spotPrice(progress.spots),
     spots: progress.spots + 1,
   };
+}
+
+/**
+ * The ways that a workshop offers: at its fork the two ways, else the swaps of the ways that the player took
+ * (`swapsOf()`).
+ */
+export function waysIn(
+  level: Extract<CampaignLevel, { kind: "workshop" }>,
+  progress: CampaignProgress,
+): ForkWay[] {
+  return level.fork === undefined ? swapsOf(progress.forks) : [...level.fork.ways];
+}
+
+/** True if the player can leave a workshop: it has no fork, or the player took a way of it. */
+export function canLeave(
+  level: Extract<CampaignLevel, { kind: "workshop" }>,
+  progress: CampaignProgress,
+): boolean {
+  return level.fork === undefined || wayAt(progress.forks, level.fork) !== null;
+}
+
+/**
+ * The price of a way in a workshop, or null if the player has it: 0 while the choice at the fork is free (`free`, from
+ * the arrival at the workshop of the fork until the player leaves it), else `SWAP_PRICE`.
+ */
+export function priceOfWay(way: ForkWay, progress: CampaignProgress, free: boolean): number | null {
+  if (progress.forks[forkOf(way).part] === way) return null;
+  return free ? 0 : SWAP_PRICE;
+}
+
+/** The progress after the player took a way in a workshop (see `priceOfWay()`). Without the pollen, the same. */
+export function progressAfterWay(
+  progress: CampaignProgress,
+  way: ForkWay,
+  free: boolean,
+): CampaignProgress {
+  const price = priceOfWay(way, progress, free);
+  if (price === null || price > progress.pollen) return progress;
+  return { ...progress, pollen: progress.pollen - price, forks: withWay(progress.forks, way) };
 }
 
 /** True if Seven has only his primary weapon in the level: no gas and no special weapon. */

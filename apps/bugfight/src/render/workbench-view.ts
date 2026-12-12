@@ -10,6 +10,7 @@ import {
 } from "three";
 import { FIELD } from "../sim/field.ts";
 import type { UpgradeName, Upgrades } from "../content/upgrades.ts";
+import type { ForkWay, Forks } from "../content/forks.ts";
 import { ARMORY } from "../models/armory.ts";
 import { antSpider } from "../models/antspider.ts";
 import type { Figure } from "../models/model.ts";
@@ -29,16 +30,21 @@ import { paintWorkbench, WORKBENCH_PICTURE } from "./workbench-painter.ts";
  * of the mechanic stands at the top right, Seven with his spots at the bottom right. The offers lie on the bench as
  * things (`WORKSHOP_ITEMS`): the HTML of the workshop puts a button with a tag over each one
  * (`ui/workshop-screen.tsx`). The thing under the pointer grows and glows. A thing that the player buys flies to the
- * weapon (a spot: to Seven), and sparks (or black paint) burst there.
+ * weapon (a spot: to Seven), and sparks (or black paint) burst there. At a fork, the two ways lie at the left, where
+ * the upgrades lie in the other workshops.
  */
 
-/** A thing on the workbench: an upgrade or a spot of Seven. */
-export type WorkbenchItem = UpgradeName | "spot";
+/** A thing on the workbench: an upgrade, a spot of Seven, or a way of a fork (`content/forks.ts`). */
+export type WorkbenchItem = UpgradeName | "spot" | ForkWay;
 
 /** What the workbench shows now. */
 export type Workbench = {
   /** The things that the workshop sells, in their order. */
   items: readonly WorkbenchItem[];
+  /** True at a fork: its two ways lie at the places of the upgrades. */
+  fork: boolean;
+  /** The ways that the player took: a way flies to the weapon when the player takes it. */
+  forks: Forks;
   upgrades: Upgrades;
   spots: number;
   /** The thing under the pointer (or with the focus), or null. */
@@ -49,12 +55,37 @@ export type Workbench = {
   seven: Figure;
 };
 
-/** The place of each thing on the bench, in field units. The HTML puts its button there. */
-export const WORKBENCH_PLACES: Record<WorkbenchItem, Stand> = {
-  strength: { x: -560, y: 190, fill: 120 },
-  magazine: { x: -580, y: -150, fill: 130 },
+/**
+ * The places of the things on the bench, in field units: two at the left, one near Seven for a spot, and one between
+ * the weapon and the helper for the swap of a way. The HTML puts the button of a thing there.
+ */
+export const WORKBENCH_PLACES = {
+  top: { x: -560, y: 190, fill: 120 },
+  bottom: { x: -580, y: -150, fill: 130 },
   spot: { x: 270, y: -260, fill: 105 },
-};
+  swap: { x: 250, y: 200, fill: 110 },
+} satisfies Record<string, Stand>;
+export type WorkbenchPlace = keyof typeof WORKBENCH_PLACES;
+
+/**
+ * The place of a thing on the bench: the strength at the top left, the magazine under it, the spot near Seven. At a
+ * fork (`fork`), its first way lies at the top left and its second under it; in another workshop, the way of a swap
+ * lies between the weapon and the helper.
+ */
+export function placeOnBench(item: WorkbenchItem, fork: boolean): WorkbenchPlace {
+  switch (item) {
+    case "strength":
+      return "top";
+    case "magazine":
+      return "bottom";
+    case "spot":
+      return "spot";
+    case "pierce":
+      return fork ? "top" : "swap";
+    case "split":
+      return fork ? "bottom" : "swap";
+  }
+}
 
 /** The weapon in the middle, the helper at the top right, Seven at the bottom right. */
 const WEAPON_STAND: Stand = { x: -80, y: 40, fill: 470 };
@@ -101,8 +132,26 @@ const PAINT: Burst = {
   look: "chip",
 };
 
-/** A thing that flies to its target after the player bought it. */
-type Flight = { item: WorkbenchItem; age: number; burst: boolean };
+/** A thing that flies from its place to its target after the player bought it. */
+type Flight = { item: WorkbenchItem; place: WorkbenchPlace; age: number; burst: boolean };
+
+/** True if the player got a thing since the last picture: a step of an upgrade, a spot, or a way. */
+function boughtSince(
+  item: WorkbenchItem,
+  before: { upgrades: Upgrades; spots: number; forks: Forks },
+  now: Workbench,
+): boolean {
+  switch (item) {
+    case "spot":
+      return now.spots > before.spots;
+    case "strength":
+    case "magazine":
+      return now.upgrades[item] > before.upgrades[item];
+    case "pierce":
+    case "split":
+      return now.forks.core === item && before.forks.core !== item;
+  }
+}
 
 export type WorkbenchView = {
   object: Group;
@@ -155,23 +204,17 @@ export function createWorkbenchView(): WorkbenchView {
   });
   const helper = createStand(figures, HELPER_STAND, { turnShift: 0, speed: 0, tilt: -0.15 });
   const seven = createStand(figures, SEVEN_STAND, { turnShift: 0, speed: 0, tilt: -0.1 });
-  const items = {
-    strength: createStand(figures, WORKBENCH_PLACES.strength, {
-      turnShift: 0,
-      speed: 0.8,
-      tilt: -0.4,
-    }),
-    magazine: createStand(figures, WORKBENCH_PLACES.magazine, {
-      turnShift: 1,
-      speed: 0.8,
-      tilt: -0.4,
-    }),
-    spot: createStand(figures, WORKBENCH_PLACES.spot, { turnShift: 2, speed: 0.8, tilt: -0.4 }),
-  } satisfies Record<WorkbenchItem, ReturnType<typeof createStand>>;
+  const turnOf = (turnShift: number) => ({ turnShift, speed: 0.8, tilt: -0.4 });
+  const stands = {
+    top: createStand(figures, WORKBENCH_PLACES.top, turnOf(0)),
+    bottom: createStand(figures, WORKBENCH_PLACES.bottom, turnOf(1)),
+    spot: createStand(figures, WORKBENCH_PLACES.spot, turnOf(2)),
+    swap: createStand(figures, WORKBENCH_PLACES.swap, turnOf(3)),
+  } satisfies Record<WorkbenchPlace, ReturnType<typeof createStand>>;
 
   let time = 0;
   let age = 0;
-  let before: { upgrades: Upgrades; spots: number } | null = null;
+  let before: { upgrades: Upgrades; spots: number; forks: Forks } | null = null;
   const flights: Flight[] = [];
   /** The weapon and Seven bounce when a thing reaches them: the time since then. */
   let weaponBounce = Infinity;
@@ -181,7 +224,7 @@ export function createWorkbenchView(): WorkbenchView {
     weapon.clear();
     helper.clear();
     seven.clear();
-    for (const stand of Object.values(items)) stand.clear();
+    for (const stand of Object.values(stands)) stand.clear();
     particles.reset();
     flights.length = 0;
     before = null;
@@ -195,23 +238,21 @@ export function createWorkbenchView(): WorkbenchView {
   const watchBuys = (workbench: Workbench) => {
     if (before !== null) {
       for (const item of workbench.items) {
-        const bought =
-          item === "spot"
-            ? workbench.spots > before.spots
-            : workbench.upgrades[item] > before.upgrades[item];
-        if (bought) flights.push({ item, age: 0, burst: false });
+        if (boughtSince(item, before, workbench)) {
+          flights.push({ item, place: placeOnBench(item, workbench.fork), age: 0, burst: false });
+        }
       }
     }
-    before = { upgrades: workbench.upgrades, spots: workbench.spots };
+    before = { upgrades: workbench.upgrades, spots: workbench.spots, forks: workbench.forks };
   };
 
   /** Moves each flight: to its target, a burst there, and back to its place. */
   const fly = (seconds: number) => {
     for (const flight of flights) {
       flight.age += seconds;
-      const holder = items[flight.item].holder();
+      const holder = stands[flight.place].holder();
       if (holder === null) continue;
-      const place = WORKBENCH_PLACES[flight.item];
+      const place = WORKBENCH_PLACES[flight.place];
       const target = targetOf(flight.item);
       if (flight.age < FLY_SECONDS) {
         const part = ease(flight.age / FLY_SECONDS);
@@ -278,12 +319,16 @@ export function createWorkbenchView(): WorkbenchView {
         look: [-0.4, 0.2],
         spots: workbench.spots,
       });
-      for (const [name, stand] of Object.entries(items)) {
-        if (!workbench.items.some((item) => item === name)) stand.clear();
+      const used = new Set<string>(
+        workbench.items.map((item) => placeOnBench(item, workbench.fork)),
+      );
+      for (const [place, stand] of Object.entries(stands)) {
+        if (!used.has(place)) stand.clear();
       }
       for (const item of workbench.items) {
-        items[item].update(WORKSHOP_ITEMS[item], seconds, time);
-        if (workbench.hover === item) items[item].holder()?.scale.multiplyScalar(HOVER_GROW);
+        const stand = stands[placeOnBench(item, workbench.fork)];
+        stand.update(WORKSHOP_ITEMS[item], seconds, time);
+        if (workbench.hover === item) stand.holder()?.scale.multiplyScalar(HOVER_GROW);
       }
       watchBuys(workbench);
       fly(seconds);
@@ -292,7 +337,10 @@ export function createWorkbenchView(): WorkbenchView {
       bounce(weapon.holder(), weaponBounce);
       bounce(seven.holder(), sevenBounce);
       // The glow under the thing under the pointer.
-      const hovered = workbench.hover === null ? null : WORKBENCH_PLACES[workbench.hover];
+      const hovered =
+        workbench.hover === null
+          ? null
+          : WORKBENCH_PLACES[placeOnBench(workbench.hover, workbench.fork)];
       glowMesh.visible = hovered !== null;
       if (hovered !== null) {
         glowMesh.position.set(hovered.x, hovered.y, DEPTH.glow);

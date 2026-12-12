@@ -1,3 +1,4 @@
+import { NO_FORKS } from "../content/forks.ts";
 import { render, screen } from "@testing-library/react";
 import { NO_UPGRADES } from "../content/upgrades.ts";
 import userEvent from "@testing-library/user-event";
@@ -18,7 +19,13 @@ it("shows the won levels and the next level, the chosen level, and the pollen of
   const onBack = vi.fn();
   render(
     <CampaignScreen
-      progress={{ cleared: ["first-wings"], pollen: 42, upgrades: NO_UPGRADES, spots: 7 }}
+      progress={{
+        cleared: ["first-wings"],
+        pollen: 42,
+        upgrades: NO_UPGRADES,
+        spots: 7,
+        forks: NO_FORKS,
+      }}
       level={levelOf("toolbox")}
       sevenColor="red"
       onLevel={onLevel}
@@ -55,7 +62,13 @@ it("shows the won levels and the next level, the chosen level, and the pollen of
 it("says that the part is complete after its last level, and has no button that starts a level", () => {
   render(
     <CampaignScreen
-      progress={{ cleared: [...LEVEL_IDS], pollen: 0, upgrades: NO_UPGRADES, spots: 7 }}
+      progress={{
+        cleared: [...LEVEL_IDS],
+        pollen: 0,
+        upgrades: NO_UPGRADES,
+        spots: 7,
+        forks: NO_FORKS,
+      }}
       level={null}
       sevenColor="yellow"
       onLevel={vi.fn()}
@@ -66,7 +79,7 @@ it("says that the part is complete after its last level, and has no button that 
   expect(screen.getByText("Chapter 1 complete! Chapter 2 comes soon.")).toBeVisible();
   // The map shows the last part: chapter 1, with its levels from 1.
   expect(screen.getByText("Chapter 1 · The Ant Nest")).toBeVisible();
-  expect(screen.getByRole("radio", { name: "Level 14: The Queen (cleared)" })).toBeVisible();
+  expect(screen.getByRole("radio", { name: "Level 15: The Queen (cleared)" })).toBeVisible();
   expect(screen.queryByRole("button", { name: "Start" })).not.toBeInTheDocument();
 });
 
@@ -77,11 +90,12 @@ it("shows one part at a time; the arrows at its sides go to the part before or a
     pollen: 0,
     upgrades: NO_UPGRADES,
     spots: 7,
+    forks: NO_FORKS,
   };
   const { rerender } = render(
     <CampaignScreen
       progress={progress}
-      level={levelOf("nest-entrance")}
+      level={levelOf("fork-workshop")}
       sevenColor="red"
       onLevel={onLevel}
       onStart={vi.fn()}
@@ -91,7 +105,8 @@ it("shows one part at a time; the arrows at its sides go to the part before or a
   // Chapter 1: its first level, and the fog after it. No level of the tutorial.
   expect(screen.getByText("Chapter 1 · The Ant Nest")).toBeVisible();
   expect(screen.getAllByRole("radio")).toHaveLength(1);
-  expect(screen.getByRole("radio", { name: "Level 1: The Entrance" })).toBeChecked();
+  expect(screen.getByRole("radio", { name: "Level 1: The Fork" })).toBeChecked();
+  expect(screen.getByText("Choose a way")).toBeVisible();
   expect(screen.queryByRole("button", { name: /Go to Chapter 1/ })).not.toBeInTheDocument();
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: "Go to Tutorial · The Garden" }));
@@ -110,7 +125,7 @@ it("shows one part at a time; the arrows at its sides go to the part before or a
   expect(screen.getAllByRole("radio")).toHaveLength(5);
   expect(screen.queryByRole("button", { name: /Go to Tutorial/ })).not.toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Go to Chapter 1 · The Ant Nest" }));
-  expect(onLevel).toHaveBeenLastCalledWith("nest-entrance");
+  expect(onLevel).toHaveBeenLastCalledWith("fork-workshop");
 });
 
 it("says that a level is a boss fight", () => {
@@ -121,6 +136,7 @@ it("says that a level is a boss fight", () => {
         pollen: 0,
         upgrades: NO_UPGRADES,
         spots: 7,
+        forks: NO_FORKS,
       }}
       level={levelOf("mini-boss")}
       sevenColor="red"
