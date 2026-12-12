@@ -628,10 +628,13 @@ export const RAIN = {
   lightning: { firstSeconds: 8, min: 5, max: 10, lastSeconds: 2 },
   /** The time between two small drops: at the start of the rain, and at its end. The rain gets denser. */
   smallEverySeconds: { start: 0.3, end: 0.12 },
-  /** In the second half of the rain, this many more drops fall (the user's wish: 15 % more). */
+  /** In the second half of the rain, this many more small drops fall (the user's wish: 15 % more). */
   secondHalf: 1.15,
-  /** The time between two big drops: at the start of the rain, and at its end. */
-  bigEverySeconds: { start: 3.2, end: 1.6 },
+  /**
+   * So many big drops fall in each shower, at fixed times (`bigDropSeconds()` in `sim/rain.ts`): about each 3.3 seconds
+   * at the start and each 1.9 seconds at the end. Their number was chance first, and so was the pollen of the level.
+   */
+  bigDrops: 10,
   smallRadius: 9,
   /** A small drop falls with a speed between these two. */
   smallSpeed: { min: 430, max: 600 },
@@ -654,14 +657,14 @@ export const RAINDROP = {
   /** It sways this far to each side, in this time. */
   swayDistance: 18,
   swaySeconds: 1.6,
-  /** The grains of pollen that a burst drop drops. */
+  /** The grains of pollen that a burst drop drops: all big drops (`RAIN.bigDrops`) hold the sum of the level. */
   pollen: 2,
   /**
-   * In a level with a fixed sum of pollen, the pollen comes in `pollenAhead` times as fast as the level: thus the last
-   * big drops hold all that is left. (With 1.25, a player who burst each drop got 13 to 19 of the 20 grains in half of
-   * the games.)
+   * The pollen jumps only so far as this part of the jump of other pollen: it comes down near Seven, who shot the drop
+   * from below. (With the full jump, the user got 12 and 14 of the 20 grains though he burst all drops: he must dodge
+   * the rain, and the pollen goes away soon. The bot gets 44 % with the full jump and 71 % with this one.)
    */
-  pollenAhead: 2,
+  pollenJump: 0.25,
 };
 
 /**

@@ -165,12 +165,23 @@ export function rainFalls(
   flashLightning(state, group, events);
   if (seconds < RAIN.calmSeconds) return;
   if (dropsNow(state, group, RAIN.smallEverySeconds)) dropSmall(state);
-  // The last big drop leaves the field when the rain stops: the level ends on time.
-  const lastBig = group.seconds - FIELD.height / RAINDROP.fallSpeed;
-  if (dropsNow(state, group, RAIN.bigEverySeconds) && seconds < lastBig) {
+  if (bigDropSeconds(group).some((at) => at > seconds - TICK_SECONDS && at <= seconds)) {
     state.enemies.push(newRaindrop(state.nextId, dropStartX(state, false), random(state)));
     state.nextId += 1;
   }
+}
+
+/**
+ * The times of the big drops (seconds of rain): from the calm start on, at the end twice as often as at the start. The
+ * last one leaves the field when the rain stops: the level ends on time.
+ */
+export function bigDropSeconds(group: RainGroup): number[] {
+  const last = group.seconds - FIELD.height / RAINDROP.fallSpeed;
+  return Array.from({ length: RAIN.bigDrops }, (_, index) => {
+    // The rate grows from 1 to 2 over the time p (0 to 1): the part of the drops until p is (p + p * p / 2) / 1.5.
+    const part = (index + 0.5) / RAIN.bigDrops;
+    return RAIN.calmSeconds + (Math.sqrt(1 + 3 * part) - 1) * (last - RAIN.calmSeconds);
+  });
 }
 
 /** A new big raindrop over the top edge at x. */
@@ -204,15 +215,9 @@ export function moveRaindrop(_state: GameState, drop: Raindrop): void {
 }
 
 /**
- * A burst big raindrop always drops its pollen: shooting it pays. In a level with a fixed sum of pollen, the number of
- * the big drops is still chance. Thus the pollen comes in with the time of the rain, and a drop holds what came in and
- * did not fall yet (at least one grain, while the level has some left). A player who bursts all drops gets the whole sum.
+ * A burst big raindrop always drops its pollen, near its place: shooting it pays. The number of the big drops is fixed.
+ * Thus a player who bursts all of them sees the whole sum of the level fall.
  */
 export function raindropDied(state: GameState, drop: Raindrop): void {
-  const { budget } = state.round;
-  const came =
-    budget === null
-      ? RAINDROP.pollen
-      : Math.round(budget * Math.min(rainPart(state) * RAINDROP.pollenAhead, 1)) - state.dropped;
-  dropPollen(state, drop.x, drop.y, Math.max(came, 1));
+  dropPollen(state, drop.x, drop.y, RAINDROP.pollen, RAINDROP.pollenJump);
 }

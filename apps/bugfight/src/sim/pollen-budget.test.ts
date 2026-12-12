@@ -6,7 +6,7 @@ import {
   type CampaignLevel,
   type LevelId,
 } from "../content/campaign.ts";
-import { HONEY, NUPTIAL } from "../content/enemies.ts";
+import { HONEY, NUPTIAL, RAIN, RAINDROP } from "../content/enemies.ts";
 import { FIRST_ANTS } from "../content/waves.ts";
 import { startLesson } from "./lesson.ts";
 import { createBot } from "./bot.ts";
@@ -121,9 +121,10 @@ describe("the fixed sum of pollen of a level", () => {
     );
     const ants = HONEY.passes.reduce((sum, { count }) => sum + count, 0);
     expect(levelOf("honey-chamber").pollen).toBe(ants * HONEY.pollen);
+    expect(levelOf("rain").pollen).toBe(RAIN.bigDrops * RAINDROP.pollen);
   });
 
-  it("comes in with the time in the shower of rain: who bursts each big drop gets the whole sum", () => {
+  it("falls in full in the shower of rain when the player bursts each big drop, the same for each one", () => {
     for (const seed of [1, 2, 3, 4, 5, 6]) {
       const state = gameOf("rain", seed);
       state.player.immortal = true;
@@ -132,7 +133,9 @@ describe("the fixed sum of pollen of a level", () => {
         for (const enemy of state.enemies) {
           if (enemy.kind !== "raindrop" || enemy.y > FIELD.height / 2 - 60) continue;
           enemy.hitPoints = 0;
+          const before = state.dropped;
           raindropDied(state, enemy);
+          expect(state.dropped - before).toBe(RAINDROP.pollen);
         }
         state.enemies = state.enemies.filter((enemy) => enemy.hitPoints > 0);
       }

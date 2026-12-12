@@ -136,10 +136,11 @@ function popOf(side: number, up: number): { x: number; y: number } {
 
 /**
  * A dead enemy drops a clump of pollen for sure: an aphid of a lesson, a big raindrop. The clump pops up and flies to
- * a side, as the pollen of other enemies.
+ * a side, as the pollen of other enemies. `jump`: the part of this jump, for pollen that is easier to catch.
  */
-export function dropPollen(state: GameState, x: number, y: number, grains: number): void {
-  pushPollen(state, x, y, grains, popOf(random(state.lootDice), random(state.lootDice)));
+export function dropPollen(state: GameState, x: number, y: number, grains: number, jump = 1): void {
+  const pop = popOf(random(state.lootDice), random(state.lootDice));
+  pushPollen(state, x, y, grains, { x: pop.x * jump, y: pop.y * jump });
 }
 
 /**

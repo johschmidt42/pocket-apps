@@ -6,7 +6,7 @@ import { createBot } from "./bot.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT } from "./input.ts";
 import { lessonHint } from "./lesson.ts";
-import { cloudsOf, dropChance, isRaining, rainPart, rainSoundOf } from "./rain.ts";
+import { bigDropSeconds, cloudsOf, dropChance, isRaining, rainPart, rainSoundOf } from "./rain.ts";
 import { roundProgress } from "./round.ts";
 import { createState, type GameState } from "./state.ts";
 import { step } from "./step.ts";
@@ -57,7 +57,20 @@ describe("the shower of rain", () => {
     expect(late.small).toBeGreaterThan(early.small * 1.5);
   });
 
-  test("in the second half of the rain, 15 % more drops fall", () => {
+  test("the same number of big drops falls in each shower, at the end more often than at the start", () => {
+    const group = { seconds: 35 };
+    const times = bigDropSeconds(group);
+    const gaps = times.slice(1).map((at, index) => at - (times[index] ?? 0));
+    expect(gaps[0]).toBeGreaterThan(gaps.at(-1)! * 1.5);
+    expect(times[0]).toBeGreaterThan(RAIN.calmSeconds);
+    for (const seed of [1, 2, 3]) {
+      const state = createState(seed, { rain: group });
+      state.player.immortal = true;
+      expect(countNewDrops(state, 35).big).toBe(RAIN.bigDrops);
+    }
+  });
+
+  test("in the second half of the rain, 15 % more small drops fall", () => {
     const group = { seconds: 20 };
     const state = createState(1, { rain: group });
     const at = (seconds: number) => {
