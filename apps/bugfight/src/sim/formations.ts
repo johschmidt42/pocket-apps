@@ -285,25 +285,43 @@ function ringPlace(slot: number, count: number, room: number, tick: number): Poi
 /**
  * The formations of small turning circles: "wheels" are up to 3 large wheels side by side, "squads" are many small
  * squads of `size` in rows of up to 4 (the user's wish, 2026-12-10: the enemies circle all the time). `turnSeconds` is
- * the time of one turn; neighbors turn the other way.
+ * the time of one turn; neighbors turn the other way. The squads come in at most 2 rows: with more than 8 squads (the
+ * free play with many enemies), a row holds more. In 3 rows, the lowest row was in the part of Seven.
  */
 const CLUSTERS = {
   wheels: { size: 14, perRow: 3, turnSeconds: 7 },
   squads: { size: 5, perRow: 4, turnSeconds: 3.5 },
 } as const;
 
-/** The places on the circles of one cluster, from the inner circle out: each neighbor keeps the room. */
-function circleCounts(count: number): number[] {
-  const counts: number[] = [];
-  let left = count;
-  for (let circle = 1; left > 0; circle++) {
-    // The radius of circle number `circle` is `circle` rooms: a chord of the room fits this many times.
-    const most = Math.max(Math.floor(Math.PI / Math.asin(Math.min(1 / (2 * circle), 1))), 3);
-    const places = Math.min(most, left);
-    counts.push(places);
-    left -= places;
+/** The most members on a circle of `radius` rooms: two neighbors keep the room. */
+const onCircle = (radius: number): number =>
+  Math.max(Math.floor(Math.PI / Math.asin(Math.min(1 / (2 * radius), 1))), 3);
+
+/**
+ * The circles of a wheel of `count` members, from the inner circle out: the radius of each (in rooms) and its members.
+ * Two circles are a room apart, and the inner circle is at least a room from the middle. Up to 18 members, the circles
+ * are at 1 and 2 rooms. A larger wheel (the free play with many enemies) has its outer circle as small as it can be,
+ * in steps of a tenth of a room: with whole rooms only, a wheel of 20 members had 3 circles, with 2 members on the
+ * outer one, and the 3 wheels were wider than the field.
+ */
+const WHEELS = new Map<number, { radius: number; members: number }[]>();
+function wheelCircles(count: number): { radius: number; members: number }[] {
+  const known = WHEELS.get(count);
+  if (known !== undefined) return known;
+  for (let tenths = 10; ; tenths += tenths < 20 ? 10 : 1) {
+    // The circles at the outer radius, one room less, and so on, down to one room.
+    const inner = 1 + ((tenths - 10) % 10) / 10;
+    const radii = Array.from({ length: Math.floor((tenths - 10) / 10) + 1 }, (_, i) => inner + i);
+    if (radii.reduce((sum, radius) => sum + onCircle(radius), 0) < count) continue;
+    let left = count;
+    const circles = radii.map((radius) => {
+      const members = Math.min(onCircle(radius), left);
+      left -= members;
+      return { radius, members };
+    });
+    WHEELS.set(count, circles);
+    return circles;
   }
-  return counts;
 }
 
 /** The radius of the circle of a squad of `count` members: two neighbors keep the room. */
@@ -334,24 +352,25 @@ function clusterPlace(
   let radius: number;
   let local: { radius: number; part: number };
   if (kind === "wheels") {
-    const circles = circleCounts(largest);
-    radius = circles.length * room;
-    const own = circleCounts(members);
+    radius = (wheelCircles(largest).at(-1)?.radius ?? 1) * room;
+    const own = wheelCircles(members);
     let first = 0;
     let circle = 0;
-    while (index >= first + (own[circle] ?? 0)) {
-      first += own[circle] ?? 0;
+    while (index >= first + (own[circle]?.members ?? 0)) {
+      first += own[circle]?.members ?? 0;
       circle += 1;
     }
-    local = { radius: (circle + 1) * room, part: (index - first) / (own[circle] ?? 1) };
+    const { radius: circleRadius = 1, members: onIt = 1 } = own[circle] ?? {};
+    local = { radius: circleRadius * room, part: (index - first) / onIt };
   } else {
     radius = squadRadius(largest, room);
     local = { radius: squadRadius(members, room), part: index / members };
   }
   // The clusters in rows from the top; a row is as wide as it needs.
-  const row = Math.floor(cluster / perRow);
-  const inRow = cluster - row * perRow;
-  const rowCount = Math.min(perRow, clusters - row * perRow);
+  const inOneRow = kind === "squads" ? Math.max(perRow, Math.ceil(clusters / 2)) : perRow;
+  const row = Math.floor(cluster / inOneRow);
+  const inRow = cluster - row * inOneRow;
+  const rowCount = Math.min(inOneRow, clusters - row * inOneRow);
   const across = Math.max(2 * radius + room + 60, block.spacingX * 2.6);
   const down = 2 * radius + room + 40;
   const top = Math.min(block.top, FIELD.height / 2 - 40) - radius;
@@ -456,12 +475,13 @@ function shapePlace(block: AntGroup, member: InBlock, tick: number): Point {
       };
     }
     case "wings": {
-      // Two closer halves with a gap in the middle. The outer columns are a little higher.
+      // Two closer halves with a gap in the middle. The outer columns are a little higher, as in a block of 10
+      // columns at most: the outer columns of a wider block (the free play with many enemies) went over the top edge.
       // The middle column of an odd block stays in the middle of the gap.
       const side = Math.sign(fromMiddle);
       return {
         x: fromMiddle * Math.max(spacingX * 0.85, room) + side * spacingX * 0.9,
-        y: top + Math.abs(fromMiddle) * spacingY * 0.12 - spacingY * 0.25,
+        y: top + Math.min(Math.abs(fromMiddle), 4.5) * spacingY * 0.12 - spacingY * 0.25,
       };
     }
     case "ring": {
@@ -474,9 +494,13 @@ function shapePlace(block: AntGroup, member: InBlock, tick: number): Point {
     case "wheels":
     case "squads":
       return clusterPlace(block.formation, block, slot, room, tick);
-    case "checker":
-      // Each second row is half a place to the right: a member has its neighbors of the next row at a slant.
-      return { x: (fromMiddle + (member.row % 2 === 0 ? -0.25 : 0.25)) * spacingX, y: top };
+    case "checker": {
+      // Each second row is half a place to the right: a member has its neighbors of the next row at a slant. A checker
+      // of one row (the free play with few enemies) is a plain row: else it is not in the middle, and its motion takes
+      // it out of the field at one side.
+      const shift = block.rows === 1 ? 0 : member.row % 2 === 0 ? -0.25 : 0.25;
+      return { x: (fromMiddle + shift) * spacingX, y: top };
+    }
     case "pillars": {
       // The columns in pairs, as pillars, with a wide gap between two pillars (the idea is the columns of Chicken
       // Invaders 4). A last column alone does not move to a partner; an odd block moves a little to the left, to its

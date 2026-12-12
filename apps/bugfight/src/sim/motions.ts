@@ -173,6 +173,11 @@ function downRoom(extent: Extent): number {
   return Math.max(extent.lowest - radius - LOWEST_BODY, 0);
 }
 
+/** How far the block can move up: its highest body stays under the top edge. */
+function upRoom(extent: Extent): number {
+  return Math.max(FIELD.height / 2 - EDGE - extent.margin - extent.highest, 0);
+}
+
 /** A number from -1 to 1 that goes up and down along straight lines: 1 at 0, -1 at 0.5, 1 again at 1. */
 function zigzag(part: number): number {
   return 4 * Math.abs(part - Math.floor(part) - 0.5) - 1;
@@ -230,9 +235,12 @@ function splitOpen(seconds: number): number {
   return 1 - smooth((at - 7) / 1.5);
 }
 
-/** The offset of the flyby at a time: from out of the field at one side, over the field, out at the other side. */
-function flybyOffset(seconds: number): Point {
-  const { inSeconds, holdSeconds, outSeconds, awaySeconds, drift, heights, out } = FLYBY;
+/**
+ * The offset of the flyby at a time: from out of the field at one side, over the field, out at the other side. While it
+ * holds, it drifts by `drift`.
+ */
+function flybyOffset(seconds: number, drift: number): Point {
+  const { inSeconds, holdSeconds, outSeconds, awaySeconds, heights, out } = FLYBY;
   const cycle = inSeconds + holdSeconds + outSeconds + awaySeconds;
   const pass = Math.floor(seconds / cycle);
   const at = seconds - pass * cycle;
@@ -307,8 +315,10 @@ export function placeInMotion(
       const most = Math.asin(swing / PENDULUM.length);
       const angle = most * Math.sin(cycleAngle(PENDULUM.seconds));
       // The tilt lifts one end of the block: that end stays under the top edge.
-      const topRoom = Math.max(FIELD.height / 2 - EDGE - extent.margin - extent.highest, 0);
-      const mostTilt = Math.min(most * PENDULUM.tilt, topRoom / Math.max(extent.halfWidth, 1));
+      const mostTilt = Math.min(
+        most * PENDULUM.tilt,
+        upRoom(extent) / Math.max(extent.halfWidth, 1),
+      );
       const tilted = turnedPoint(shape, extent.middle, most > 0 ? (angle / most) * mostTilt : 0);
       // Lowest in the middle of the swing, at the height of its shape at the ends.
       return {
@@ -325,7 +335,10 @@ export function placeInMotion(
     case "split": {
       const open = splitOpen(seconds);
       const apart = Math.min(SPLIT.apart, sideRoom(extent)) * open;
-      const bob = turning ? 0 : SPLIT.bob * open * Math.sin(cycleAngle(SPLIT.bobSeconds));
+      // One half bobs up, the other one down: the lower half stays over the part of Seven (with many members, a block
+      // is lower). The bands of a mixed wave bob in step: they have room under them.
+      const most = Math.min(SPLIT.bob, downRoom(extent));
+      const bob = turning ? 0 : most * open * Math.sin(cycleAngle(SPLIT.bobSeconds));
       const fromMiddle = shape.x - extent.middle.x;
       const half = clamp(fromMiddle / SPLIT.soft, -1, 1);
       // A member of a formation that does not turn keeps its side: its whole half bobs by the same height. A member in
@@ -334,14 +347,16 @@ export function placeInMotion(
       return { x: shape.x + apart * half, y: shape.y - bob * side };
     }
     case "flyby": {
-      const offset = flybyOffset(seconds);
-      return { x: shape.x + offset.x, y: shape.y + offset.y };
+      // A low pass stays over the part of Seven, and the drift keeps the block in the field (with many members, a
+      // block is lower and wider).
+      const offset = flybyOffset(seconds, Math.min(FLYBY.drift, sideRoom(extent)));
+      return { x: shape.x + offset.x, y: shape.y + Math.max(offset.y, -downRoom(extent)) };
     }
     case "ripple": {
       const phase = cycleAngle(RIPPLE.seconds) - (turning ? 0 : slot.column * RIPPLE.step);
       return {
         x: shape.x + sway,
-        y: shape.y - RIPPLE.high * (0.5 - 0.5 * Math.cos(phase)),
+        y: shape.y - Math.min(RIPPLE.high, downRoom(extent)) * (0.5 - 0.5 * Math.cos(phase)),
       };
     }
     case "lanes": {

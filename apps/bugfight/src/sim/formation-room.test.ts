@@ -150,47 +150,33 @@ describe("the room between the members of a formation", () => {
   });
 
   test.each(BLOCK_KINDS)(
-    "a block of %s ants keeps each body in the field: in a flyby only while it holds over the field, in the lanes only from top to bottom",
+    "a block of %s ants keeps each body in the field, with few, usual and many members: in a flyby only while it holds over the field, in the lanes only from top to bottom",
     (kind) => {
       const out: string[] = [];
-      for (const formation of BLOCK_FORMATIONS) {
-        for (const motion of BLOCK_MOTIONS) {
-          const wave = blockWith(kind, { formation, motion });
-          const radius = bodyOf(kind).radius;
-          for (let tick = 0; tick <= 20 * TICKS_PER_SECOND; tick += TICKS_PER_SECOND / 4) {
-            if (motion === "flyby" && !holding(tick)) continue;
-            // It stays over the bottom part of the field, where Seven flies: a dive comes near, not down to him.
-            // The rows of the lanes leave the field at the sides and come back at the other side.
-            const outside = placesOf(wave, tick).some(
-              (place) =>
-                (motion !== "lanes" && Math.abs(place.x) + radius > FIELD.width / 2) ||
-                place.y + radius > FIELD.height / 2 ||
-                place.y - radius < LOWEST_BODY,
-            );
-            if (outside) out.push(`${kind} ${formation} ${motion}`);
+      const radius = bodyOf(kind).radius;
+      for (const amount of [0.5, 1, 1.5]) {
+        const scaled = waveOfChoices([CHOICE_OF[kind]], amount);
+        for (const formation of BLOCK_FORMATIONS) {
+          for (const motion of BLOCK_MOTIONS) {
+            const wave = withPattern(scaled, { formation, motion });
+            for (let tick = 0; tick <= 20 * TICKS_PER_SECOND; tick += TICKS_PER_SECOND / 4) {
+              if (motion === "flyby" && !holding(tick)) continue;
+              // It stays over the bottom part of the field, where Seven flies: a dive comes near, not down to him.
+              // The rows of the lanes leave the field at the sides and come back at the other side.
+              const outside = placesOf(wave, tick).some(
+                (place) =>
+                  (motion !== "lanes" && Math.abs(place.x) + radius > FIELD.width / 2) ||
+                  place.y + radius > FIELD.height / 2 ||
+                  place.y - radius < LOWEST_BODY,
+              );
+              if (outside) {
+                out.push(`${kind} ${String(amount)} ${formation} ${motion}`);
+                break;
+              }
+            }
           }
         }
       }
-      expect(out).toEqual([]);
-    },
-  );
-
-  test.each(BLOCK_KINDS)(
-    "with many %s ants (the free play with many enemies), no motion takes a body into the part of Seven",
-    (kind) => {
-      // A large squad or wheel can be lower than the line already at rest: then no motion takes it lower than at rest.
-      const lowestOf = (wave: Wave) => {
-        let lowest = Infinity;
-        for (let tick = 0; tick <= 20 * TICKS_PER_SECOND; tick += TICKS_PER_SECOND / 4) {
-          for (const place of placesOf(wave, tick)) lowest = Math.min(lowest, place.y);
-        }
-        return lowest - bodyOf(kind).radius;
-      };
-      const out = BLOCK_PATTERNS.filter((pattern) => {
-        const many = waveOfChoices([CHOICE_OF[kind]], 1.5);
-        const atRest = lowestOf(withPattern(many, { ...pattern, motion: "sway" }));
-        return lowestOf(withPattern(many, pattern)) < Math.min(LOWEST_BODY, atRest) - 1;
-      });
       expect(out).toEqual([]);
     },
   );
