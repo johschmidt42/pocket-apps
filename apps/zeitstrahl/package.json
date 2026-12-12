@@ -1,9 +1,9 @@
 {
   "name": "zeitstrahl",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": true,
   "type": "module",
-  "description": "Zeigt Zeitpunkte und Zeiträume auf Zeitstrahlen, senkrecht oder waagerecht, zum Beispiel einen Lebenslauf.",
+  "description": "Zeitpunkte und Zeiträume auf Zeitstrahlen, zum Beispiel für einen Lebenslauf.",
   "pocketApp": {
     "title": "Zeitstrahl",
     "emoji": "📍",

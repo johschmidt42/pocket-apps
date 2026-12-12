@@ -127,7 +127,7 @@ Each app declares its info in its `package.json`:
 | -------------------- | ------------------------ | ---------------------------------------------------------------------- |
 | `name`               | `"app-ideen"`            | Package name and app file name.                                        |
 | `version`            | `"1.0.0"`                | App version `1.0`. The third part is always `0`.                       |
-| `description`        | `"Eine einfache Liste."` | German short text for the launcher card.                               |
+| `description`        | `"Eine einfache Liste."` | German short text for the launcher card. At most 90 characters.        |
 | `pocketApp.title`    | `"App-Ideen"`            | German display name.                                                   |
 | `pocketApp.emoji`    | `"💡"`                   | One emoji: the icon on the launcher card and of the installed app.     |
 | `pocketApp.stateful` | `true`                   | `true` if the app has a data file.                                     |
@@ -137,6 +137,7 @@ Each app declares its info in its `package.json`:
 | `pocketApp.backLink` | `false`                  | Optional. `false` turns the back link off for this app.                |
 
 - The build validates `package.json` and `pocket-apps.config.json` with zod. A wrong or missing field stops the build with a message.
+- Keep `description` short: one or two sentences, at most 90 characters. Say what the app does, not every detail: the launcher shows the text on the card, and a long text makes the card tall. The build stops if the text is longer.
 - The build makes this info available as `__POCKET_APP__`. Do not write the title or the version by hand anywhere else.
 - The build also writes the title into `<title>`. It writes name and version into the meta tags `pocket-app-name` and `pocket-app-version`.
 - The build writes a Content Security Policy as the first tag in `<head>`: `connect-src 'self'`, the origins in `pocketApp.connect`, with `"ai": true` the AI providers, and with `"stateful": true` the cloud storages (`STORAGE_ORIGINS` in `packages/vite-config`). The page code can call only these addresses.
