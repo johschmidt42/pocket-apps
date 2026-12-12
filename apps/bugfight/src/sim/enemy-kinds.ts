@@ -213,6 +213,26 @@ import {
   sprintLine,
 } from "./bulletant.ts";
 import { BULLET_ANT } from "../content/minibosses.ts";
+import {
+  addStagBeetle,
+  botIgnoresStag,
+  hurtStagBeetle,
+  isStagArmored,
+  isStagUntouchable,
+  moveStagBeetle,
+  stagBeetleDied,
+  stagDamage,
+  stagKeep,
+  stagLine,
+  stagParts,
+} from "./stagbeetle.ts";
+import {
+  addStagBranches,
+  branchEnds,
+  branchesLeave,
+  branchLine,
+  moveStagBranch,
+} from "./stagbranches.ts";
 
 /**
  * The sim logic of each kind of enemy, in one record. Each kind has its own file with its start, its moves and its
@@ -871,6 +891,46 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     lootless: true,
     botIgnores: botIgnoresQueen,
     botKeep: queenKeep,
+    botWeapon: () => "own",
+  },
+  // The boss of chapter 2 (see `stagbeetle.ts`). Nothing hurts him in his entrance and his cries. In phase 2, his closed
+  // armor makes sparks. The waves of his stamps and the snap of his antlers have their own checks in `hits.ts`.
+  stagbeetle: {
+    ...PLAIN,
+    add: addStagBeetle,
+    move: moveStagBeetle,
+    damage: (boss, _by, damage) => stagDamage(boss, damage),
+    sparks: isStagArmored,
+    gasProof: (boss) => isStagUntouchable(boss) || isStagArmored(boss),
+    silkProof: isStagUntouchable,
+    harmless: isStagUntouchable,
+    // His antlers and his back part reach out of the circle of his body.
+    moreBodies: stagParts,
+    // His charge goes along a lane: the bot gets out of it.
+    inLine: stagLine,
+    onHurt: (_state, boss, before, events) => {
+      hurtStagBeetle(boss, before, events);
+    },
+    onDeath: stagBeetleDied,
+    lootless: true,
+    botIgnores: botIgnoresStag,
+    botKeep: stagKeep,
+    botWeapon: () => "own",
+  },
+  // The pieces of bark that the stag beetle throws (see `stagbranches.ts`). They catch the shots. They drop nothing.
+  stagbranch: {
+    ...PLAIN,
+    add: addStagBranches,
+    move: (_state, branch) => {
+      moveStagBranch(branch);
+    },
+    startAttacks: (state) => {
+      branchesLeave(state);
+    },
+    moreBodies: branchEnds,
+    inLine: branchLine,
+    lootless: true,
+    botIgnores: () => true,
     botWeapon: () => "own",
   },
   // The soldiers of the queen (see `soldiers.ts`). They dive at Seven in a straight line.

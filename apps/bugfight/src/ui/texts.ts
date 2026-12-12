@@ -79,6 +79,7 @@ const ENGLISH = {
     giantcutter: "The Giant Leafcutter",
     bulletant: "The Bullet Ant",
     antqueen: "The Ant Queen",
+    stagbeetle: "The Stag Beetle",
   } satisfies Record<BossChoice, string>,
   bossTitles: {
     bigcaterpillar: "Tutorial · Mini Boss",
@@ -86,6 +87,7 @@ const ENGLISH = {
     giantcutter: "Prototype · Mini Boss",
     bulletant: "Chapter 1 · Mini Boss",
     antqueen: "Chapter 1 · The Ant Nest",
+    stagbeetle: "Chapter 2 · The Forest Floor",
   } satisfies Record<BossChoice, string>,
   /** The cry of a boss, for a screen reader. */
   bossCries: (name: string) => `${name} cries out`,
@@ -761,6 +763,8 @@ const ENGLISH = {
     giantcutter: "Giant Leafcutter",
     leafblade: "Leaf Blade",
     bulletant: "Bullet Ant",
+    stagbeetle: "Stag Beetle",
+    stagbranch: "Piece of Bark",
     soldier: "Soldier Ant",
     bearer: "Carrier Ant",
   }),
@@ -851,6 +855,10 @@ const ENGLISH = {
       "A sharp leaf blade of the giant leafcutter. It flies in an arc and whirls. Two stones tear it.",
     bulletant:
       "The ant with the most painful sting in the world: big, black and fast. She lurks in her burrow, then she hunts you. A line shows her sprint, then she shoots along it. Her sting costs two spots. She also shoots venom from her sting. The less life she has, the faster she gets. Hit her while she pants after her sprints.",
+    stagbeetle:
+      "The boss of the forest floor, with the biggest antlers in the wood. He opens them, and their reach shows on the floor: fly out of it, and they stick in the wood. Then hit him. He throws pieces of bark, stamps waves into the year rings (fly through the gaps) and flings heavy drops of sap. In his second phase his armor closes: only his weak moments break the plates. Later he flies along marked lanes. Shoot his soft back while his wing covers are open.",
+    stagbranch:
+      "A piece of oak bark that the stag beetle throws at you. It turns and catches your shots. A few stones break it.",
     antqueen:
       "The boss of the ant nest. Four carrier ants carry her in the cap of an acorn from place to place. She sprays a fan of acid, bursts out rings of acid, rams through the field and commands her soldiers. When her huge back part bends or swells, its pale skin is open: shoot it there. Her carriers wear armor, and a new one comes for a dead one. Shoot all four fast, and she falls.",
     soldier:
@@ -920,6 +928,20 @@ const ENGLISH = {
     bite: "Bite",
     climb: "Climb",
     mend: "Mend",
+    // The stag beetle.
+    lick: "Lick sap",
+    notice: "Notice",
+    rise: "March",
+    open: "Open antlers",
+    lunge: "Lunge",
+    hook: "Hook bark",
+    toss: "Toss",
+    stamp: "Stamp",
+    dip: "Dip into sap",
+    fling: "Fling sap",
+    unfold: "Open wings",
+    fly: "Fly",
+    fold: "Fold wings",
     hit: "Hit",
     death: "Death",
   }),
@@ -996,6 +1018,7 @@ const ENGLISH = {
     "spider-thicket": "The Spider Thicket",
     "old-oak": "The Old Oak",
     "beetle-workshop": "Workshop",
+    "stag-beetle": "The Stag Beetle",
   } satisfies Record<LevelId, string>,
   /** The round arrows at the sides of the map: they go to the part before or after. */
   goToPart: (name: string) => `Go to ${name}`,
@@ -1251,6 +1274,7 @@ const GERMAN: Texts = {
     giantcutter: "Die Riesen-Blattschneiderin",
     bulletant: "Die Patronenameise",
     antqueen: "Die Ameisenkönigin",
+    stagbeetle: "Der Hirschkäfer",
   },
   bossTitles: {
     bigcaterpillar: "Tutorial · Mini-Boss",
@@ -1258,6 +1282,7 @@ const GERMAN: Texts = {
     giantcutter: "Prototyp · Mini-Boss",
     bulletant: "Kapitel 1 · Mini-Boss",
     antqueen: "Kapitel 1 · Das Ameisennest",
+    stagbeetle: "Kapitel 2 · Der Waldboden",
   },
   bossCries: (name: string) => `${name} schreit`,
   settingNames: { amount: "Menge", toughness: "Zähigkeit", pollen: "Pollen", drops: "Drops" },
@@ -1914,6 +1939,8 @@ const GERMAN: Texts = {
     giantcutter: "Riesen-Blattschneiderin",
     leafblade: "Blattklinge",
     bulletant: "Patronenameise",
+    stagbeetle: "Hirschkäfer",
+    stagbranch: "Rindenstück",
     soldier: "Soldatin",
     bearer: "Trägerameise",
   },
@@ -2005,6 +2032,10 @@ const GERMAN: Texts = {
       "Eine scharfe Blattklinge der Riesen-Blattschneiderin. Sie fliegt im Bogen und wirbelt. Zwei Kerne zerreißen sie.",
     bulletant:
       "Die Ameise mit dem schmerzhaftesten Stich der Welt: groß, schwarz und schnell. Sie lauert in ihrem Erdloch, dann jagt sie dich. Eine Linie zeigt ihren Sprint, dann schießt sie entlang der Linie. Ihr Stich kostet zwei Lebenspunkte. Sie schießt auch Gift aus ihrem Stachel. Je weniger Leben sie hat, desto schneller wird sie. Triff sie, während sie nach ihren Sprints keucht.",
+    stagbeetle:
+      "Der Boss des Waldbodens, mit dem größten Geweih im ganzen Wald. Er öffnet es, und seine Reichweite zeigt sich auf dem Boden: Flieg hinaus, dann steckt es im Holz fest. Jetzt triff ihn. Er wirft Rindenstücke, stampft Wellen in die Jahresringe (flieg durch die Lücken) und schleudert schwere Harztropfen. In seiner zweiten Phase schließt sich sein Panzer: Nur in seinen schwachen Momenten brechen die Platten. Später fliegt er auf markierten Bahnen. Schieß auf seinen weichen Rücken, solange seine Flügeldecken offen sind.",
+    stagbranch:
+      "Ein Stück Eichenrinde, das der Hirschkäfer nach dir wirft. Es dreht sich und fängt deine Schüsse ab. Ein paar Kerne zerbrechen es.",
     antqueen:
       "Der Boss des Ameisennests. Vier Trägerameisen tragen sie in einem Eichelhütchen von Platz zu Platz. Sie sprüht Säurefächer, schleudert Säureringe, rammt quer durch das Feld und befiehlt ihren Soldatinnen. Biegt sich ihr riesiger Hinterleib oder schwillt er an, liegt seine helle Haut offen: Dort schieß hin. Ihre Träger tragen Panzer, und für einen toten kommt ein neuer. Schieß alle vier schnell ab, dann stürzt sie.",
     soldier:
@@ -2074,6 +2105,19 @@ const GERMAN: Texts = {
     climb: "Klettern",
     mend: "Flicken",
     hit: "Treffer",
+    lick: "Saft lecken",
+    notice: "Bemerken",
+    rise: "Marschieren",
+    open: "Geweih öffnen",
+    lunge: "Vorstoß",
+    hook: "Rinde hebeln",
+    toss: "Werfen",
+    stamp: "Stampfen",
+    dip: "Ins Harz tauchen",
+    fling: "Harz schleudern",
+    unfold: "Flügel öffnen",
+    fly: "Flug",
+    fold: "Flügel falten",
     death: "Tod",
   },
   sceneNames: {
@@ -2143,6 +2187,7 @@ const GERMAN: Texts = {
     "spider-thicket": "Das Spinnendickicht",
     "old-oak": "Die alte Eiche",
     "beetle-workshop": "Werkstatt",
+    "stag-beetle": "Der Hirschkäfer",
   },
   goToPart: (name) => `Zu ${name}`,
   bossLevel: "Bosskampf",

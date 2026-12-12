@@ -37,6 +37,9 @@ import { bigSeed } from "../models/bigseed.ts";
 import { giantCutter } from "../models/giantcutter.ts";
 import { leafBlade } from "../models/leafblade.ts";
 import { bulletAnt } from "../models/bulletant.ts";
+import { stagBeetle } from "../models/stagbeetle.ts";
+import { stagBranch } from "../models/stagbranch.ts";
+import { STAG_BEETLE } from "../content/stagbeetle.ts";
 import { BULLET_ANT, GIANT_CUTTER } from "../content/minibosses.ts";
 import { princess } from "../models/princess.ts";
 import { bearer } from "../models/bearer.ts";
@@ -1063,6 +1066,92 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
         new Color("#fff1c8"),
         new Color("#5a2a22"),
       ],
+    },
+  },
+  // The boss of chapter 2: the player sees him from above. His figure has its head at -y: its front is his back.
+  stagbeetle: {
+    figure: stagBeetle,
+    motion: byState({
+      waiting: "lick",
+      entering: "lick",
+      noticing: "notice",
+      rising: "rise",
+      roaring: "roar",
+      raging: "roar",
+      walking: "idle",
+      opening: "open",
+      lunging: "lunge",
+      biting: "snap",
+      stuck: "stuck",
+      returning: "idle",
+      hooking: "hook",
+      tossing: "toss",
+      centering: "idle",
+      rearing: "rear",
+      stamping: "stamp",
+      dipping: "dip",
+      flinging: "fling",
+      unfolding: "unfold",
+      leaving: "fly",
+      aiming: "fly",
+      charging: "fly",
+      arriving: "fly",
+      folding: "fold",
+    }),
+    // No hit hides a motion of the boss: he has no motion "hit". He flinches through his input (`hurt`).
+    attackMotions: stagBeetle.motions.map((motion) => motion.name),
+    input: (boss) => ({
+      angry: boss.phase > 1,
+      plates: boss.plates,
+      // In his last phase, the fork of one antler is broken off.
+      wear: boss.phase === 5 ? 1 : 0,
+      ...bossInput(boss),
+    }),
+    size: (boss) => 1 - STAG_BEETLE.entrance.sitting * (1 - boss.up),
+    seenFromAbove: (boss) => ({
+      front: { x: boss.x, y: boss.y, aimX: -boss.aimX, aimY: -boss.aimY },
+      atOnce: lineOf(boss) !== null,
+    }),
+    carrier: null,
+    lantern: null,
+    // Pieces of his antlers and his chestnut covers, splinters of wood, and drops of sap.
+    splinters: {
+      ...SPLINTERS,
+      count: 52,
+      size: 11,
+      fastest: 640,
+      seconds: 1.1,
+      colors: [
+        new Color("#b9502a"),
+        new Color("#8a3b18"),
+        new Color("#f0cfa0"),
+        new Color("#e08a3c"),
+        new Color("#3d2a2c"),
+      ],
+    },
+  },
+  // A piece of bark that the stag beetle throws: it turns along its spin, and it bursts into splinters of wood.
+  stagbranch: {
+    figure: stagBranch,
+    motion: byState({ flying: "fly" }),
+    attackMotions: [],
+    input: null,
+    seenFromAbove: (branch) => ({
+      front: {
+        x: branch.x,
+        y: branch.y,
+        aimX: Math.cos(branch.spin),
+        aimY: Math.sin(branch.spin),
+      },
+      atOnce: true,
+    }),
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 22,
+      size: 8,
+      colors: [new Color("#6b5140"), new Color("#c9a27a"), new Color("#f0d7b0")],
     },
   },
   antqueen: {

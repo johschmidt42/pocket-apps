@@ -17,6 +17,7 @@ import {
   type ChapterBossInfo,
 } from "./enemies.ts";
 import type { FloodGroup } from "./flood.ts";
+import { STAG_BEETLE, type StagBeetleGroup, type StagBranchGroup } from "./stagbeetle.ts";
 import {
   BULLET_ANT,
   GIANT_CUTTER,
@@ -116,6 +117,9 @@ export type Wave = {
   giantCutter?: GiantCutterGroup;
   leafBlades?: LeafBladeGroup;
   bulletAnt?: BulletAntGroup;
+  /** The stag beetle: the boss of chapter 2 (see `content/stagbeetle.ts`), and the pieces of bark that he throws. */
+  stagBeetle?: StagBeetleGroup;
+  stagBranches?: StagBranchGroup;
   /** The aphids: only in a lesson of the tutorial (see `content/campaign.ts`). */
   aphids?: AphidGroup;
   /** A shower of rain: only in the hazard level of the tutorial (see `content/campaign.ts`). */
@@ -178,6 +182,8 @@ export const GROUP_OF = {
   giantcutter: "giantCutter",
   leafblade: "leafBlades",
   bulletant: "bulletAnt",
+  stagbeetle: "stagBeetle",
+  stagbranch: "stagBranches",
 } as const satisfies Record<EnemyKindName, keyof Wave>;
 
 /** The type of the group of a kind of enemy. */
@@ -569,6 +575,7 @@ export const BOSS_CHOICES = [
   "giantcutter",
   "bulletant",
   "antqueen",
+  "stagbeetle",
 ] as const;
 
 export type BossChoice = (typeof BOSS_CHOICES)[number];
@@ -577,7 +584,7 @@ export type BossChoice = (typeof BOSS_CHOICES)[number];
  * The bosses at the end of a chapter: each one has 5 phases (`ChapterBossInfo`). The other bosses are mini bosses
  * with 3 phases. A new boss of a chapter goes into this list, and its state has `BossParts<PhaseNumber>`.
  */
-export const CHAPTER_BOSSES = ["antqueen"] as const satisfies BossChoice[];
+export const CHAPTER_BOSSES = ["antqueen", "stagbeetle"] as const satisfies BossChoice[];
 export type ChapterBoss = (typeof CHAPTER_BOSSES)[number];
 
 /** The kinds of enemies of each boss: the setup shows them at its sides. */
@@ -587,6 +594,7 @@ export const BOSS_KINDS: Record<BossChoice, EnemyKindName[]> = {
   giantcutter: ["giantcutter"],
   bulletant: ["bulletant"],
   antqueen: ["antqueen"],
+  stagbeetle: ["stagbeetle"],
 };
 
 /** The wave of each boss fight. */
@@ -605,6 +613,8 @@ export const BOSS_WAVES: Record<BossChoice, Wave> = {
   bulletant: { bulletAnt: { top: 200 } },
   // Her soldiers come only when she commands them.
   antqueen: { antQueen: { top: 180 }, soldiers: { count: 0 }, bearers: { count: 4 } },
+  // His pieces of bark come only when he throws them.
+  stagbeetle: { stagBeetle: { top: 210 }, stagBranches: { count: 0 } },
 };
 
 /** What the shared parts of a boss know of each boss (see `BossInfo`). A boss of a chapter has all 5 phases. */
@@ -616,4 +626,5 @@ export const BOSS_INFO: {
   giantcutter: GIANT_CUTTER,
   bulletant: BULLET_ANT,
   antqueen: ANT_QUEEN,
+  stagbeetle: STAG_BEETLE,
 };
