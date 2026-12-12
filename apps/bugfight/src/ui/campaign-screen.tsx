@@ -6,7 +6,6 @@ import {
   canSkipTutorial,
   CAMPAIGN,
   levelToShowIn,
-  nextLevel,
   openLevels,
   openParts,
   partOf,
@@ -105,7 +104,6 @@ export function CampaignScreen({
 }) {
   const texts = useTexts();
   const labelId = useId();
-  const next = nextLevel(progress);
   const shown = shownLevel(level);
   const part = shown === undefined ? CAMPAIGN[0] : partOf(shown);
   const all = openLevels(progress);
@@ -134,7 +132,6 @@ export function CampaignScreen({
           <LevelMap
             part={part}
             open={open}
-            next={next}
             chosen={level}
             progress={progress}
             sevenColor={sevenColor}

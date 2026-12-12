@@ -59,7 +59,8 @@ function signOf(level: CampaignLevel, index: number): ReactNode {
 
 /**
  * The path of one part of the campaign, as a snake (`MAP_PLACES`). It shows the levels that the player won (with their
- * marks, `LevelMarks`), and the next one, where a small Seven waits. The player can choose them, but not a closed one: a
+ * marks, `LevelMarks`), and the next one. A small Seven flies in circles around the chosen level (the user's wish,
+ * 2026-12-12). The player can choose them, but not a closed one: a
  * workshop that he visited, or a boss that he beat. The level after the next one is in the fog: a circle with a question
  * mark. The places after that are hidden (the user's idea of the map: the path grows, and the player does not see where
  * it goes), but the shadow of the end boss waits in the middle from the start.
@@ -67,7 +68,6 @@ function signOf(level: CampaignLevel, index: number): ReactNode {
 export function LevelMap({
   part,
   open,
-  next,
   chosen,
   progress,
   sevenColor,
@@ -77,7 +77,6 @@ export function LevelMap({
   part: CampaignPart;
   /** The levels of the part that the map shows: the won levels and the next one. */
   open: CampaignLevel[];
-  next: CampaignLevel | null;
   chosen: CampaignLevel | null;
   progress: CampaignProgress;
   sevenColor: SevenColor;
@@ -149,16 +148,6 @@ export function LevelMap({
                 )}
               >
                 {signOf(level, index)}
-                {level === next && (
-                  // The small Seven waits on the next level.
-                  <svg
-                    viewBox="0 0 40 40"
-                    aria-hidden="true"
-                    className="absolute -top-[3.6cqw] size-[3.4cqw] animate-bounce"
-                  >
-                    {SEVEN_COLOR_ICONS[sevenColor]}
-                  </svg>
-                )}
               </ToggleGroupItem>
               {cleared && (
                 <div
@@ -166,6 +155,23 @@ export function LevelMap({
                   className={cn("absolute -translate-1/2", MAP_SIZES[size].classes, place)}
                 >
                   <LevelMarks size={size} boss={level.kind === "boss"} full={full} />
+                </div>
+              )}
+              {level === chosen && (
+                // The small Seven flies around the chosen level, with his head in the direction of his flight.
+                <div
+                  aria-hidden="true"
+                  data-testid="seven-around"
+                  className={cn("absolute -translate-1/2", MAP_SIZES[size].classes, place)}
+                >
+                  <div className="absolute -inset-[1.9cqw] animate-spin [animation-duration:4s]">
+                    <svg
+                      viewBox="0 0 40 40"
+                      className="absolute -top-[1.7cqw] left-1/2 size-[3.4cqw] -translate-x-1/2 rotate-90 drop-shadow-[0_0.5cqw_0.3cqw_rgb(0_0_0/0.6)]"
+                    >
+                      {SEVEN_COLOR_ICONS[sevenColor]}
+                    </svg>
+                  </div>
                 </div>
               )}
             </Fragment>

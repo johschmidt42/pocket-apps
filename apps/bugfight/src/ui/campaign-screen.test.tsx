@@ -50,6 +50,10 @@ it("shows the won levels and the next level, the chosen level, and the pollen of
   expect(levels).toBeVisible();
   expect(screen.getByRole("radio", { name: "Level 1: First Wings (cleared)" })).not.toBeChecked();
   expect(screen.getByRole("radio", { name: "Level 2: The Toolbox" })).toBeChecked();
+  // The small Seven flies around the chosen level, not around the others.
+  const around = screen.getAllByTestId("seven-around");
+  expect(around).toHaveLength(1);
+  expect(around[0]).toHaveClass(...MAP_PLACES.toolbox.place.split(" "));
   // The level after the next level is in the fog: the player does not see it.
   expect(screen.queryByRole("radio", { name: /Mini Boss/ })).not.toBeInTheDocument();
   expect(screen.getByText("The Toolbox")).toBeVisible();
