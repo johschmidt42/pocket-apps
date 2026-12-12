@@ -674,9 +674,11 @@ test.each(BOSS_GAMES)(
  * games of each level (7 of 8 in the brood chambers), in about 2 to 3.5 minutes. A long game of the bot can end in
  * another way on another computer: the test asks for 2 wins of 3.
  */
-const CHAPTER_LEVELS = CAMPAIGN_LEVELS.filter(
-  ({ part, level }) => part.id === "chapter1" && level.kind === "waves",
-).map(({ level }) => ({ id: level.id, level }));
+const wavesIn = (id: string) =>
+  CAMPAIGN_LEVELS.filter(({ part, level }) => part.id === id && level.kind === "waves").map(
+    ({ level }) => ({ id: level.id, level }),
+  );
+const CHAPTER_LEVELS = wavesIn("chapter1");
 
 test.each(CHAPTER_LEVELS)(
   "the bot wins the level $id of chapter 1 with the fire power 1, in at least two of three games",
@@ -695,6 +697,29 @@ test.each(CHAPTER_LEVELS)(
     expect(results.filter((result) => result.won).length).toBeGreaterThanOrEqual(2);
     // A level takes some time, but not forever (CAMPAIGN.md: 2 to 5 minutes for a player).
     for (const result of results) expect(result.seconds).toBeGreaterThan(60);
+  },
+  120000,
+);
+
+/**
+ * The levels with waves of chapter 2, with what a player brings from chapter 1: the fire power 3, a piercing stone and the
+ * double barrel of the first workshop. In the balance test of 2026-12-13 (6 games of each level), the bot won all games
+ * but one, in 64 to 110 seconds (the old oak: about 130), and lost 1 to 6 of 7 spots. With the fire power 2 and no
+ * barrel, it won 33 of 36 games, in 100 to 220 seconds. The level gets harder from the edge of the forest to the oak.
+ */
+test.each(wavesIn("chapter2"))(
+  "the bot wins the level $id of chapter 2 with the weapons of chapter 1, in at least two of three games",
+  ({ level }) => {
+    const won = [1, 2, 3].filter((seed) => {
+      const [first = {}, ...next] = wavesOfLevel(level);
+      const state = createState(seed, first, { next, drops: 1 });
+      Object.assign(state.player, { primary: "seeds", weapon: "seeds", special: "rocket" });
+      Object.assign(state.player, { hasGas: false, level: 3, core: "pierce", barrel: "double" });
+      const bot = createBot();
+      while (state.over === null && state.tick < 300 * TICKS_PER_SECOND) step(state, bot(state));
+      return state.over === "won";
+    });
+    expect(won.length).toBeGreaterThanOrEqual(2);
   },
   120000,
 );
