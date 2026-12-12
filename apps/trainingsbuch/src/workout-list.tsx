@@ -18,7 +18,8 @@ import {
   type ExerciseFilter,
 } from "./exercise-filter.ts";
 import { EXERCISE_NAMES } from "./exercises.ts";
-import type { Result } from "./schema.ts";
+import { inListsOf, type List } from "./lists.ts";
+import type { Logbook, Result } from "./schema.ts";
 import type { TextDisplay } from "./units.ts";
 import { WorkoutCard } from "./workout-card.tsx";
 import {
@@ -37,6 +38,8 @@ import {
 export type WorkoutListProps = {
   workouts: readonly Workout[];
   results: readonly Result[];
+  /** The workout IDs of the lists of the user. */
+  lists: Pick<Logbook, List>;
   display: TextDisplay;
   search: string;
   onSearch: (search: string) => void;
@@ -56,6 +59,7 @@ export type WorkoutListProps = {
 export function WorkoutList({
   workouts,
   results,
+  lists,
   display,
   search,
   onSearch,
@@ -242,6 +246,7 @@ export function WorkoutList({
                 <WorkoutCard
                   workout={workout}
                   results={results.filter((result) => result.workoutId === workout.id)}
+                  inLists={inListsOf(lists, workout.id)}
                   display={display}
                   onOpen={() => {
                     onOpen(workout.id);

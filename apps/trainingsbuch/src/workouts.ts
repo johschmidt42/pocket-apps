@@ -238,8 +238,17 @@ function upsertById<T extends { id: string }>(list: readonly T[], item: T): T[] 
     : [...list, item];
 }
 
+/**
+ * Adds or replaces a result. A new result also removes its workout from "Als Nächstes": the
+ * user did it. A changed result keeps the list.
+ */
 export function upsertResult(data: Logbook, result: Result): Logbook {
-  return { ...data, results: upsertById(data.results, result) };
+  const isNew = !data.results.some((entry) => entry.id === result.id);
+  return {
+    ...data,
+    results: upsertById(data.results, result),
+    upNext: isNew ? data.upNext.filter((id) => id !== result.workoutId) : data.upNext,
+  };
 }
 
 export function removeResult(data: Logbook, id: string): Logbook {
@@ -250,12 +259,14 @@ export function upsertWorkout(data: Logbook, workout: OwnWorkout): Logbook {
   return { ...data, workouts: upsertById(data.workouts, workout) };
 }
 
-/** Removes an own workout and all its results. */
+/** Removes an own workout, all its results and its place in the lists. */
 export function removeWorkout(data: Logbook, id: string): Logbook {
   return {
     ...data,
     workouts: data.workouts.filter((workout) => workout.id !== id),
     results: data.results.filter((result) => result.workoutId !== id),
+    favorites: data.favorites.filter((entry) => entry !== id),
+    upNext: data.upNext.filter((entry) => entry !== id),
   };
 }
 

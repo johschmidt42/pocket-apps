@@ -1,7 +1,18 @@
-import { CircleCheck, CircleDashed, Hash, Repeat, Timer, Trophy, Weight } from "lucide-react";
+import {
+  CircleCheck,
+  CircleDashed,
+  Hash,
+  ListCheck,
+  Repeat,
+  Star,
+  Timer,
+  Trophy,
+  Weight,
+} from "lucide-react";
 import { useId } from "react";
 import { ExerciseIcon } from "./exercise-icon.tsx";
 import { EXERCISE_NAMES } from "./exercises.ts";
+import type { List } from "./lists.ts";
 import { planBlocks } from "./plan.ts";
 import type { Result, ScoreType } from "./schema.ts";
 import { bestResult, DIVISION_LABELS, formatScore } from "./score.ts";
@@ -21,6 +32,8 @@ export type WorkoutCardProps = {
   workout: Workout;
   /** The results of this workout. */
   results: readonly Result[];
+  /** For each list of the user: is the workout in it? */
+  inLists: Record<List, boolean>;
   /** How the texts show loads and distances. */
   display: TextDisplay;
   onOpen: () => void;
@@ -46,7 +59,7 @@ function formatLine(workout: Workout): string | null {
  * A workout in the list: name, format and all exercises as chips. A symbol shows if the
  * user did the workout. Then the card also shows the best result.
  */
-export function WorkoutCard({ workout, results, display, onOpen }: WorkoutCardProps) {
+export function WorkoutCard({ workout, results, inLists, display, onOpen }: WorkoutCardProps) {
   const best = bestResult(results);
   // The IDs connect the name, the status and the lines with the button. They must be unique.
   const id = useId();
@@ -71,6 +84,12 @@ export function WorkoutCard({ workout, results, display, onOpen }: WorkoutCardPr
         <span className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
           <FormatIcon aria-hidden="true" className="size-3.5" />
           {formatLabel(workout)}
+          {(inLists.favorites || inLists.upNext) && (
+            <span aria-hidden="true" className="ml-auto flex items-center gap-1.5 text-foreground">
+              {inLists.upNext && <ListCheck className="size-4" />}
+              {inLists.favorites && <Star className="size-4 fill-current" />}
+            </span>
+          )}
         </span>
         <span className="flex items-start justify-between gap-2">
           <span
@@ -85,7 +104,13 @@ export function WorkoutCard({ workout, results, display, onOpen }: WorkoutCardPr
             <CircleDashed aria-hidden="true" className="size-6 shrink-0 text-muted-foreground/50" />
           )}
           <span id={`${id}-status`} className="sr-only">
-            {best ? "Gemacht" : "Noch nicht gemacht"}
+            {[
+              best ? "Gemacht" : "Noch nicht gemacht",
+              inLists.upNext ? "Als Nächstes" : null,
+              inLists.favorites ? "Favorit" : null,
+            ]
+              .filter((part) => part !== null)
+              .join(", ")}
           </span>
         </span>
         <span id={`${id}-plan`} className="flex flex-col gap-2">

@@ -8,6 +8,8 @@ import { AiChatDialog } from "./ai-chat-dialog.tsx";
 import { formatDay, formatShortDay } from "./dates.ts";
 import { DivisionBadge } from "./division-badge.tsx";
 import { ExerciseSection } from "./exercise-section.tsx";
+import { ListToggles } from "./list-toggles.tsx";
+import type { List } from "./lists.ts";
 import { PlanView } from "./plan-view.tsx";
 import { ProgressChart } from "./progress-chart.tsx";
 import { LOADS_FOR, UNIT_SYSTEMS, type ChatTurn, type Result } from "./schema.ts";
@@ -22,6 +24,9 @@ export type WorkoutDetailProps = {
   results: readonly Result[];
   /** How the texts of the built-in workouts show loads, heights and distances. */
   display: TextDisplay;
+  /** For each list of the user: is the workout in it? */
+  inLists: Record<List, boolean>;
+  onToggleList: (list: List) => void;
   onDisplay: (display: TextDisplay) => void;
   onBack: () => void;
   onAddResult: () => void;
@@ -38,6 +43,8 @@ export function WorkoutDetail({
   workout,
   results,
   display,
+  inLists,
+  onToggleList,
   onDisplay,
   onBack,
   onAddResult,
@@ -94,6 +101,7 @@ export function WorkoutDetail({
           <h2 className="text-4xl leading-none font-black tracking-tight break-words uppercase sm:text-6xl">
             {workout.name}
           </h2>
+          <ListToggles inLists={inLists} onToggle={onToggleList} />
         </div>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <aside aria-label="Dein Bestwert" className="flex flex-col gap-1">
