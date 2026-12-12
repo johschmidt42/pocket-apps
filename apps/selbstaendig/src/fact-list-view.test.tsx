@@ -34,7 +34,7 @@ const DATA: Business = {
               title: "Bescheid BZSt",
               link: "https://www.bzst.de/",
               note: "Seite 1",
-              oneDrive: null,
+              cloudFile: null,
             },
           ],
         }),
@@ -52,7 +52,7 @@ const DATA: Business = {
                   title: "Alter Bescheid",
                   link: "https://1drv.ms/b/alter-bescheid",
                   note: "",
-                  oneDrive: null,
+                  cloudFile: null,
                 },
               ],
             },
@@ -366,7 +366,7 @@ describe("FactListView", () => {
       title: "Neuer Bescheid",
       link: "https://1drv.ms/b/neu",
       note: "",
-      oneDrive: null,
+      cloudFile: null,
     });
     const { user } = await open(data, "closed");
     await user.click(screen.getByRole("button", { name: /^Steuer \d/ }));
@@ -855,7 +855,7 @@ describe("FactListView", () => {
           title: "Kontovertrag",
           link: "https://bank.example.com/vertrag",
           note: "",
-          oneDrive: null,
+          cloudFile: null,
         },
       ]);
     });

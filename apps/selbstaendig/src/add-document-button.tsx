@@ -48,7 +48,7 @@ export function AddDocumentButton({
       <DocumentDialog
         state={open ? { kind: "new" } : { kind: "closed" }}
         onSave={(fields, known) => {
-          const input = { ...fields, oneDrive: placeFor(fields.link, known) };
+          const input = { ...fields, cloudFile: placeFor(fields.link, known) };
           update((business) => addDocument(business, ownerId, newId(), input));
           setOpen(false);
           onAdded?.();

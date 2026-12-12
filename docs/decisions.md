@@ -3,6 +3,20 @@
 Short records of why we chose a tool or a pattern. Newest first.
 Read the related entry before you change a decision. Add an entry for each new decision.
 
+## 2026-12-12: Documents in Dropbox (core, selbstaendig)
+
+- **Context:** The user has documents in OneDrive and in Dropbox. `selbstaendig` could pick, upload and check documents only in OneDrive. Its login ends after 24 hours; a login to Dropbox has no end.
+- **Test with the account of the user (a prototype, 2026-12-12, branch `proto/dropbox-files`):** The ID of a file in Dropbox stays the same after a move, a new name and a change of its content, also in the Finder. `files/get_metadata` with the ID gives the path of today, and "path/not_found" for a deleted file. `https://www.dropbox.com/home/<folder>?preview=<name>` opens a file for its owner.
+- **Decision:** `@pocket-apps/core/onedrive-files` is now `@pocket-apps/core/cloud-files`. The dialogs, `CloudAccess` and `useCloudFiles()` take a `service` (`"onedrive"` or `"dropbox"`). Each cloud is a `CloudFiles` object (`onedrive.ts`, `dropbox.ts`). `find()` takes the ID of the file, not its link. The names `OneDriveFileDialog`, `OneDriveFiles` and so on in older entries are now `CloudFileDialog`, `CloudFiles` and so on.
+- **Decision:** The login `DROPBOX_FILES` uses a second Dropbox app with the access type "Full Dropbox" and the scopes `files.metadata.read` and `files.content.write`. The app of the storage sees only `/Apps/Pocket Apps`, and Dropbox cannot change the access type of an app. One login gives both the pick and the upload. An upload goes into `/Apps/Pocket Apps/<folder>`, as in OneDrive.
+- **Limit:** `files.content.write` also allows to change and delete files in the whole Dropbox. Dropbox has no smaller scope for an upload. The code only adds files (`mode: "add"`).
+- **Decision:** Dropbox has no private address with the ID of a file. The address has the path, so a move ends it. `selbstaendig` keeps the ID in the data file (`cloudFile`, schema version 6). `useCurrentLink()` asks for the address of today when the row shows, when the page shows again, and when the mouse or the focus comes to the link. Thus the link stays a normal link. Only the check of the documents saves a new address.
+- **Consequence:** `selbstaendig` now sends requests to Dropbox without a click, but only after the login for documents. `packages/core` sends them, so `"network": false` stays.
+- **Limit:** On a device without this login, the link of a moved file does not work. A check of the documents on another device saves the new address for all devices.
+- **Decision:** The form of a document has one row for each cloud, with "Wählen" and "Hochladen", and on a phone a button for the camera. The names for screen readers have the name of the cloud ("Aus Dropbox wählen").
+- **Decision:** A check of documents in both clouds asks for the logins one after the other, and then shows one result.
+- **Rejected:** The Chooser of Dropbox: it makes shared links, and each person with the link can open the file. To look for the path after the click: the browser can block a window that opens after a request. Only documents in the app folder: the documents of the user are in other folders.
+
 ## 2026-12-10: The AI reads PDF files (core)
 
 - **Context:** A new app will read invoices with the AI. Many invoices are PDF files, for example from an online shop. Before, `core/ai` sent only images.
@@ -82,8 +96,8 @@ Read the related entry before you change a decision. Add an entry for each new d
 
 - **Context:** `selbstaendig` shows links to documents. The user wants to see at a look whether a link goes to OneDrive or to Google Drive, with the real logo of the service. `lucide-react` has no logos of companies, and the rule was "Use icons only from `lucide-react`".
 - **Decision:** An app can show the logo of an external service as an own SVG component: one file for each logo (`onedrive-logo.tsx`, `google-drive-logo.tsx`), with the colors of the logo in the `fill` attributes. The paths come from the files on Wikimedia Commons (OneDrive: the logo of 2019, Google Drive: the logo of 2020). The logo is `aria-hidden`, and the name of the service stands next to it as text.
-- **Decision:** `sourceKind(link)` in `documents.ts` reads the service from the host name of the link. A service without a logo in the app (Dropbox) and each other address get an icon of `lucide-react`.
-- **Limit:** The logos are trademarks of Microsoft and Google. The app uses them only to name the service of a link. The OneDrive logo of 2025 has gradients with IDs, which need a unique ID for each copy on the page. The flat logo of 2019 has none.
+- **Decision:** `sourceKind(link)` in `documents.ts` reads the service from the host name of the link. Each other address gets an icon of `lucide-react`. (Changed on 2026-12-12: Dropbox has its logo too, `dropbox-logo.tsx`, with the path from Simple Icons.)
+- **Limit:** The logos are trademarks of Microsoft, Google and Dropbox. The app uses them only to name the service of a link. The OneDrive logo of 2025 has gradients with IDs, which need a unique ID for each copy on the page. The flat logo of 2019 has none.
 - **Rejected:** A cloud and a triangle from `lucide-react` in a color (the user did not know the service from them). A package of brand icons (a new dependency for two logos, and the current sets have no Microsoft logos).
 
 ## 2026-12-08: Links to documents, not copies (selbstaendig)

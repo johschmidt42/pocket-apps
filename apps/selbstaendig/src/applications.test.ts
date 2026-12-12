@@ -92,7 +92,7 @@ describe("steps of an application", () => {
       title: "Lebenslauf",
       link: "https://1drv.ms/b/cv",
       note: "",
-      oneDrive: null,
+      cloudFile: null,
     };
     const data = {
       ...DATA,
@@ -195,7 +195,7 @@ describe("texts of an application", () => {
       title: "Lebenslauf",
       link: "https://1drv.ms/b/cv",
       note: "",
-      oneDrive: null,
+      cloudFile: null,
     };
     const contact = {
       id: "k1",
@@ -228,6 +228,8 @@ describe("texts of an application", () => {
 describe("sentDocument", () => {
   it("gives the document the place of the picked file, for its link only", () => {
     const place = {
+      service: "dropbox" as const,
+      fileId: "id:cv",
       folder: "/",
       fileName: "cv.pdf",
       found: true,
@@ -235,11 +237,11 @@ describe("sentDocument", () => {
     };
     const known = { link: "https://1drv.ms/b/cv", place };
 
-    expect(sentDocument("https://1drv.ms/b/cv", "Lebenslauf", known).document?.oneDrive).toBe(
+    expect(sentDocument("https://1drv.ms/b/cv", "Lebenslauf", known).document?.cloudFile).toBe(
       place,
     );
     expect(
-      sentDocument("https://1drv.ms/b/neu", "Lebenslauf", known).document?.oneDrive,
+      sentDocument("https://1drv.ms/b/neu", "Lebenslauf", known).document?.cloudFile,
     ).toBeNull();
   });
 
@@ -249,7 +251,7 @@ describe("sentDocument", () => {
 
   it("gives the document with a full web address", () => {
     expect(sentDocument(" 1drv.ms/b/cv ", " Lebenslauf ")).toEqual({
-      document: { title: "Lebenslauf", link: "https://1drv.ms/b/cv", note: "", oneDrive: null },
+      document: { title: "Lebenslauf", link: "https://1drv.ms/b/cv", note: "", cloudFile: null },
       error: null,
     });
   });

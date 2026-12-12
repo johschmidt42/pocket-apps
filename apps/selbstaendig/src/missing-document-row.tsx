@@ -1,4 +1,4 @@
-import { OneDriveFileDialog } from "@pocket-apps/core/onedrive-files";
+import { CloudFileDialog, type CloudService } from "@pocket-apps/core/cloud-files";
 import { Button } from "@pocket-apps/ui/components/button";
 import { useState } from "react";
 import { placeText, type CardDocument } from "./document-check.ts";
@@ -12,6 +12,8 @@ type Repair =
 
 type MissingDocumentRowProps = {
   item: CardDocument;
+  /** The cloud of the file. */
+  service: CloudService;
   /** The last place of the file, for example "Brief.pdf in /Steuer". "": not known. */
   lastText: string;
   /** More about the check, for example "geprüft am 09.12.2026". */
@@ -19,11 +21,16 @@ type MissingDocumentRowProps = {
 };
 
 /**
- * A document whose file is gone in OneDrive, in a `<ul>`: its last place and the buttons
- * "Neu wählen" (the dialog of OneDrive; the name and the note stay) and "Entfernen". The row
+ * A document whose file is gone in its cloud, in a `<ul>`: its last place and the buttons
+ * "Neu wählen" (the dialog of the cloud; the name and the note stay) and "Entfernen". The row
  * stays after the action and tells what the user did. Use it only inside `DataFileProvider`.
  */
-export function MissingDocumentRow({ item, lastText, checkedText = "" }: MissingDocumentRowProps) {
+export function MissingDocumentRow({
+  item,
+  service,
+  lastText,
+  checkedText = "",
+}: MissingDocumentRowProps) {
   const { update } = useDataFile();
   const [repair, setRepair] = useState<Repair>({ kind: "open" });
   const { document } = item;
@@ -74,7 +81,8 @@ export function MissingDocumentRow({ item, lastText, checkedText = "" }: Missing
           </span>
         )}
       </span>
-      <OneDriveFileDialog
+      <CloudFileDialog
+        service={service}
         open={repair.kind === "picking"}
         onPick={(file) => {
           const known = pickedPlace(file, new Date());

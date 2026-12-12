@@ -123,7 +123,8 @@ export function DocumentList({
       </div>
       {documents.length === 0 ? (
         <p className="text-muted-foreground">
-          Noch keine Dokumente und Links. Füge zum Beispiel einen Vertrag aus OneDrive hinzu.
+          Noch keine Dokumente und Links. Füge zum Beispiel einen Vertrag aus OneDrive oder Dropbox
+          hinzu.
         </p>
       ) : (
         <ul aria-labelledby={headingId} className="flex flex-col">

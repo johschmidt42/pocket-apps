@@ -8,12 +8,7 @@ import {
 import { DataFileError } from "../data-file/errors.ts";
 import { ONEDRIVE } from "../data-file/onedrive-folder.ts";
 import type { KeyValueStore } from "../data-file/settings-store.ts";
-import {
-  browserOneDriveFiles,
-  createOneDriveFiles,
-  oneDriveFileId,
-  oneDriveFileName,
-} from "./files.ts";
+import { createOneDriveFiles, oneDriveFileId } from "./onedrive.ts";
 import { ONEDRIVE_FILES, ONEDRIVE_UPLOAD } from "../data-file/onedrive-files-login.ts";
 
 const DRIVE = "https://graph.microsoft.com/v1.0/me/drive";
@@ -264,6 +259,7 @@ describe("the files in OneDrive", () => {
 
 describe("a file by the ID in its link", () => {
   const LINK = "https://onedrive.live.com?cid=ABC&id=ABC!s1f2e";
+  const ID = "ABC!s1f2e";
 
   it("takes the ID of the links of the dialog and of the address bar of OneDrive", () => {
     expect(oneDriveFileId(LINK)).toBe("ABC!s1f2e");
@@ -283,8 +279,8 @@ describe("a file by the ID in its link", () => {
     ]) {
       expect(oneDriveFileId(link)).toBeNull();
     }
-    expect(setup().files.canFind("https://1drv.ms/b/c/abc/xyz")).toBe(false);
-    expect(setup().files.canFind(LINK)).toBe(true);
+    expect(setup().files.idOf("https://1drv.ms/b/c/abc/xyz")).toBeNull();
+    expect(setup().files.idOf(LINK)).toBe(ID);
   });
 
   it("finds the file as it is now: its name and its folder", async () => {
@@ -298,7 +294,7 @@ describe("a file by the ID in its link", () => {
       },
     });
 
-    expect(await files.find(LINK)).toMatchObject({
+    expect(await files.find(ID)).toMatchObject({
       name: "Bescheid neu.pdf",
       kind: "file",
       folder: "/Steuer/2024",
@@ -310,37 +306,33 @@ describe("a file by the ID in its link", () => {
 
   it("finds nothing for a file that is gone, in the recycle bin or of another kind", async () => {
     const gone = setup();
-    expect(await gone.files.find(LINK)).toBeNull();
+    expect(await gone.files.find(ID)).toBeNull();
 
     const deleted = setup({
       answers: { [`${DRIVE}/items/`]: { body: graphItem("a.pdf", { deleted: { state: "x" } }) } },
     });
-    expect(await deleted.files.find(LINK)).toBeNull();
+    expect(await deleted.files.find(ID)).toBeNull();
 
     const notebook = setup({
       answers: { [`${DRIVE}/items/`]: { body: graphItem("Notizbuch", { file: undefined }) } },
     });
-    expect(await notebook.files.find(LINK)).toBeNull();
+    expect(await notebook.files.find(ID)).toBeNull();
   });
 
-  it("gives German errors for a link without ID, a failure and an answer of an unexpected shape", async () => {
-    await expect(setup().files.find("https://1drv.ms/b/abc")).rejects.toThrow(
-      "Dieser Link hat keine ID einer Datei in OneDrive.",
-    );
-
+  it("gives German errors for a failure and an answer of an unexpected shape", async () => {
     const failed = setup({ answers: { [`${DRIVE}/items/`]: { status: 503, body: {} } } });
-    await expect(failed.files.find(LINK)).rejects.toThrow(
+    await expect(failed.files.find(ID)).rejects.toThrow(
       "OneDrive hat mit dem Fehler 503 geantwortet.",
     );
 
     const odd = setup({ answers: { [`${DRIVE}/items/`]: { body: { value: [] } } } });
-    await expect(odd.files.find(LINK)).rejects.toThrow(
+    await expect(odd.files.find(ID)).rejects.toThrow(
       "OneDrive hat eine unerwartete Antwort geschickt.",
     );
 
     const noJson = setup();
     noJson.deps.fetch.mockResolvedValue(new Response("<html>"));
-    await expect(noJson.files.find(LINK)).rejects.toBeInstanceOf(DataFileError);
+    await expect(noJson.files.find(ID)).rejects.toBeInstanceOf(DataFileError);
   });
 });
 
@@ -389,13 +381,6 @@ describe("an upload into the app folder", () => {
   });
 
   it("replaces the signs that OneDrive forbids in a name", async () => {
-    expect(oneDriveFileName('Rechnung 3/2026: "Mai" <neu>?*|\\x.pdf')).toBe(
-      "Rechnung 3_2026_ _Mai_ _neu_____x.pdf",
-    );
-    expect(oneDriveFileName("Notiz. . ")).toBe("Notiz");
-    expect(oneDriveFileName("...")).toBe("Datei");
-    expect(oneDriveFileName("Brief.pdf")).toBe("Brief.pdf");
-
     const { files, requests } = setup({
       answers: { [`${DRIVE}/special/approot:/a/`]: { body: graphItem("Rechnung 3_2026.pdf") } },
     });
@@ -714,12 +699,6 @@ describe("the login for the files in OneDrive", () => {
     expect(store.values.get("data-folder")).toBe("onedrive");
     expect(store.values.get("onedrive-files-tokens")).toEqual(VALID_TOKENS);
     expect(deps.closeWindow).not.toHaveBeenCalled();
-  });
-});
-
-describe("the OneDrive of the browser", () => {
-  it("is one object for all dialogs", () => {
-    expect(browserOneDriveFiles()).toBe(browserOneDriveFiles());
   });
 });
 

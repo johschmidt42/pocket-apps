@@ -13,6 +13,7 @@ import { LINK_CLASS } from "./link-class.ts";
 import { ABOVE_ROW_CLASS, ROW_BUTTON_CLASS } from "./row-button.ts";
 import type { DocumentLink } from "./schema.ts";
 import { SourceIcon } from "./source-icon.tsx";
+import { useCurrentLink } from "./use-current-link.ts";
 
 /** The word for a link of each kind, for the names of the buttons. */
 const KIND_NAMES = { document: "Dokument", link: "Link" };
@@ -27,19 +28,23 @@ type DocumentRowProps = {
 /**
  * One link to a document in a `<ul>`: the name as a link and the note. The symbol tells the place
  * of a file (OneDrive, Google Drive, Dropbox); a web page also shows its host name. The folder of a
- * file in OneDrive shows at once in a tooltip on hover: the line keeps its room for the note. A
- * file that the last check did not find has a hint in red.
+ * file in OneDrive or Dropbox shows at once in a tooltip on hover: the line keeps its room for
+ * the note. A file that the last check did not find has a hint in red.
  */
 export function DocumentRow({ item, editing, onEdit }: DocumentRowProps) {
-  const place = item.oneDrive;
-  const folder = place?.found === true ? folderText(place.folder) : null;
+  const place = item.cloudFile;
+  const folder = place?.found === true ? folderText(place) : null;
+  const { link: href, refresh } = useCurrentLink(item);
   const host = linkKind(item.link) === "link" ? sourceName(item.link) : "";
   const details = [host, item.note].filter((part) => part !== "");
   const link = (
     <a
-      href={item.link}
+      href={href}
       target="_blank"
       rel="noreferrer"
+      // The user can have moved the file meanwhile: the link is ready before the click.
+      onPointerEnter={refresh}
+      onFocus={refresh}
       className={cn(
         "inline-flex min-h-6 items-center gap-1 self-start font-medium pointer-coarse:min-h-8",
         LINK_CLASS,
@@ -80,7 +85,7 @@ export function DocumentRow({ item, editing, onEdit }: DocumentRowProps) {
         {place?.found === false && (
           <span className="text-xs text-destructive">
             {missingText(place)}
-            {place.folder !== "" && ` · zuletzt in ${folderText(place.folder)}`}
+            {place.folder !== "" && ` · zuletzt in ${folderText(place)}`}
           </span>
         )}
       </div>

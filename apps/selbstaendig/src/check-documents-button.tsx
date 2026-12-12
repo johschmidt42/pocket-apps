@@ -1,9 +1,10 @@
-import { useOneDriveFiles } from "@pocket-apps/core/onedrive-files";
+import { useCloudFiles } from "@pocket-apps/core/cloud-files";
 import { Button } from "@pocket-apps/ui/components/button";
 import { FileSearch } from "lucide-react";
 import { useState } from "react";
 import { CheckDocumentsDialog } from "./check-documents-dialog.tsx";
-import { cardDocuments } from "./document-check.ts";
+import { cardDocuments, type CardDocument } from "./document-check.ts";
+import { fileRef } from "./documents.ts";
 import { useDataFile } from "./schema.ts";
 
 type CheckDocumentsButtonProps = {
@@ -15,15 +16,17 @@ type CheckDocumentsButtonProps = {
 
 /**
  * The button "Dokumente prüfen" of a card, and its dialog: it checks all documents of the card in
- * OneDrive. It shows nothing for a card without a link to a file in OneDrive. Use it only inside
- * `DataFileProvider`.
+ * OneDrive and Dropbox. It shows nothing for a card without a file in one of them. Use it only
+ * inside `DataFileProvider`.
  */
 export function CheckDocumentsButton({ itemId, title }: CheckDocumentsButtonProps) {
   const { data } = useDataFile();
-  const files = useOneDriveFiles();
+  const oneDrive = useCloudFiles("onedrive");
   const [open, setOpen] = useState(false);
   const documents = cardDocuments(data, itemId);
-  if (!documents.some((item) => files.canFind(item.document.link))) return null;
+  const inCloud = ({ document }: CardDocument) =>
+    fileRef(document.link, document.cloudFile, oneDrive.idOf) !== null;
+  if (!documents.some(inCloud)) return null;
   return (
     <>
       <Button

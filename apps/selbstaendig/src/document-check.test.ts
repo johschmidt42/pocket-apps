@@ -11,14 +11,14 @@ import {
   summarize,
   type CheckedDocument,
 } from "./document-check.ts";
-import type { Business, DocumentLink, Fact, OneDrivePlace } from "./schema.ts";
+import type { Business, DocumentLink, Fact, CloudFile } from "./schema.ts";
 
 const doc = (id: string): DocumentLink => ({
   id,
   title: `Dokument ${id}`,
   link: `https://onedrive.live.com?id=${id}`,
   note: "",
-  oneDrive: null,
+  cloudFile: null,
 });
 
 const fact = (id: string, label: string): Fact => ({
@@ -83,7 +83,9 @@ const DATA: Business = {
   ],
 };
 
-const PLACE: OneDrivePlace = {
+const PLACE: CloudFile = {
+  service: "onedrive",
+  fileId: "A!1",
   folder: "/Steuer",
   fileName: "Bescheid.pdf",
   found: true,
@@ -124,18 +126,18 @@ describe("missingDocuments", () => {
         ...group,
         facts: group.facts.map((item) => ({
           ...item,
-          documents: item.documents.map((document) => ({ ...document, oneDrive: gone })),
+          documents: item.documents.map((document) => ({ ...document, cloudFile: gone })),
         })),
       })),
       projects: DATA.projects.map((project) => ({
         ...project,
-        documents: project.documents.map((document) => ({ ...document, oneDrive: PLACE })),
+        documents: project.documents.map((document) => ({ ...document, cloudFile: PLACE })),
       })),
       applications: DATA.applications.map((application) => ({
         ...application,
         steps: application.steps.map((step) => ({
           ...step,
-          documents: step.documents.map((document) => ({ ...document, oneDrive: gone })),
+          documents: step.documents.map((document) => ({ ...document, cloudFile: gone })),
         })),
       })),
     };
@@ -149,24 +151,35 @@ describe("missingDocuments", () => {
 });
 
 describe("placeAfter", () => {
+  const CHECKED = { ...doc("a"), cloudFile: PLACE };
+  const REF = { service: PLACE.service, fileId: PLACE.fileId };
+  const NEW = "https://www.dropbox.com/home/Archiv?preview=Neu.pdf";
+
   it("takes the folder and the name of a file that the check found", () => {
-    expect(
-      placeAfter(PLACE, { kind: "found", fileName: "Neu.pdf", folder: "/Archiv" }, NOW),
-    ).toEqual({
-      folder: "/Archiv",
-      fileName: "Neu.pdf",
-      found: true,
-      checkedAt: "2026-12-09T12:00:00.000Z",
+    const result = { kind: "found", fileName: "Neu.pdf", folder: "/Archiv", link: NEW } as const;
+    expect(placeAfter(CHECKED, REF, result, NOW)).toEqual({
+      // The link to OneDrive has the ID: it stays as it is.
+      link: CHECKED.link,
+      place: {
+        ...REF,
+        folder: "/Archiv",
+        fileName: "Neu.pdf",
+        found: true,
+        checkedAt: "2026-12-09T12:00:00.000Z",
+      },
     });
+    // The address of Dropbox has the path: it changes with the file.
+    const ref = { service: "dropbox", fileId: "id:1" } as const;
+    expect(placeAfter(CHECKED, ref, result, NOW)).toMatchObject({ link: NEW, place: ref });
   });
 
   it("keeps the last place of a file that is gone, and knows none without a look before", () => {
-    expect(placeAfter(PLACE, { kind: "missing" }, NOW)).toEqual({
-      ...PLACE,
-      found: false,
-      checkedAt: "2026-12-09T12:00:00.000Z",
+    expect(placeAfter(CHECKED, REF, { kind: "missing" }, NOW)).toEqual({
+      link: CHECKED.link,
+      place: { ...PLACE, found: false, checkedAt: "2026-12-09T12:00:00.000Z" },
     });
-    expect(placeAfter(null, { kind: "missing" }, NOW)).toMatchObject({
+    expect(placeAfter(doc("a"), REF, { kind: "missing" }, NOW)?.place).toMatchObject({
+      ...REF,
       folder: "",
       fileName: "",
       found: false,
@@ -174,7 +187,7 @@ describe("placeAfter", () => {
   });
 
   it("changes nothing after a failed check", () => {
-    expect(placeAfter(PLACE, { kind: "failed", message: "Fehler" }, NOW)).toBeNull();
+    expect(placeAfter(CHECKED, REF, { kind: "failed", message: "Fehler" }, NOW)).toBeNull();
   });
 });
 
@@ -186,6 +199,8 @@ describe("placeChange", () => {
     });
     expect(placeChange(PLACE, PLACE)).toEqual({ moved: false, renamed: false });
     expect(placeChange(null, PLACE)).toEqual({ moved: false, renamed: false });
+    // Dropbox can give the folder in other letters.
+    expect(placeChange(PLACE, { ...PLACE, folder: "/steuer" }).moved).toBe(false);
     // An unknown folder is no move.
     expect(placeChange({ ...PLACE, folder: "" }, { ...PLACE, folder: "/Archiv" })).toEqual({
       moved: false,
@@ -196,8 +211,11 @@ describe("placeChange", () => {
 
 describe("the texts of a place", () => {
   it("names the top folder, and the day of the check of a missing file", () => {
-    expect(folderText("/")).toBe("OneDrive (oberster Ordner)");
-    expect(folderText("/Steuer")).toBe("/Steuer");
+    expect(folderText({ service: "onedrive", folder: "/" })).toBe("OneDrive (oberster Ordner)");
+    expect(folderText({ service: "dropbox", folder: "/Steuer" })).toBe("/Steuer");
+    expect(missingText({ ...PLACE, service: "dropbox", found: false })).toMatch(
+      /^In Dropbox nicht/,
+    );
     expect(missingText({ ...PLACE, found: false })).toMatch(
       /^In OneDrive nicht gefunden \(geprüft am \d\d\.11\.2026\)$/,
     );
@@ -207,15 +225,26 @@ describe("the texts of a place", () => {
 describe("summarize", () => {
   const entry = (id: string, result: CheckedDocument["result"]): CheckedDocument => ({
     item: { document: doc(id), where: "Steuernummer" },
+    service: "onedrive",
     result,
     before: PLACE,
   });
 
   it("puts the documents into groups: gone, moved or renamed, failed, unchanged", () => {
     const gone = entry("a", { kind: "missing" });
-    const moved = entry("b", { kind: "found", fileName: "Bescheid.pdf", folder: "/Archiv" });
+    const moved = entry("b", {
+      kind: "found",
+      fileName: "Bescheid.pdf",
+      folder: "/Archiv",
+      link: "",
+    });
     const failed = entry("c", { kind: "failed", message: "Fehler 503" });
-    const same = entry("d", { kind: "found", fileName: "Bescheid.pdf", folder: "/Steuer" });
+    const same = entry("d", {
+      kind: "found",
+      fileName: "Bescheid.pdf",
+      folder: "/Steuer",
+      link: "",
+    });
 
     const summary = summarize([gone, moved, failed, same]);
 
@@ -223,6 +252,7 @@ describe("summarize", () => {
     expect(summary.changed).toEqual([
       {
         entry: moved,
+        service: "onedrive",
         fileName: "Bescheid.pdf",
         folder: "/Archiv",
         change: { moved: true, renamed: false },
@@ -230,7 +260,7 @@ describe("summarize", () => {
     ]);
     expect(summary.failed).toEqual([{ entry: failed, message: "Fehler 503" }]);
     expect(summary.unchanged).toEqual([
-      { entry: same, fileName: "Bescheid.pdf", folder: "/Steuer" },
+      { entry: same, service: "onedrive", fileName: "Bescheid.pdf", folder: "/Steuer" },
     ]);
   });
 
@@ -238,6 +268,7 @@ describe("summarize", () => {
     const changed = (moved: boolean, renamed: boolean) =>
       changeText({
         entry: entry("a", { kind: "missing" }),
+        service: "onedrive",
         fileName: "Neu.pdf",
         folder: "/",
         change: { moved, renamed },
@@ -251,6 +282,6 @@ describe("summarize", () => {
 
   it("names a place by the file and the folder, and gives nothing without a name", () => {
     expect(placeText(PLACE)).toBe("Bescheid.pdf in /Steuer");
-    expect(placeText({ folder: "", fileName: "" })).toBe("");
+    expect(placeText({ service: "onedrive", folder: "", fileName: "" })).toBe("");
   });
 });

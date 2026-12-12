@@ -34,7 +34,7 @@ const DATA: Business = {
               title: "Schreiben",
               link: "https://www.finanzamt.bayern.de/",
               note: "",
-              oneDrive: null,
+              cloudFile: null,
             },
           ],
         }),

@@ -10,48 +10,61 @@ import {
 import { Upload, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { errorText } from "../error-text.ts";
-import { OneDriveAccess } from "./access.tsx";
-import type { PickedFile } from "./file-dialog.tsx";
-import { useOneDriveFiles } from "./files-context.ts";
+import { CloudAccess } from "./access.tsx";
+import { useCloudFiles } from "./context.ts";
+import { SERVICE_NAMES, type CloudService, type PickedFile } from "./types.ts";
 
-type OneDriveUploadDialogProps = {
+type CloudUploadDialogProps = {
+  service: CloudService;
   /** The file of the device to upload. `null`: the dialog is closed. */
   file: File | null;
-  /** The folder in the app folder, for example "selbstaendig/Dokumente". */
+  /** The folder below "Apps/Pocket Apps", for example "selbstaendig/Dokumente". */
   folder: string;
-  /** The file is in OneDrive: its name, its web address and its folder. The dialog does not close itself. */
+  /** The file is in the cloud. The dialog does not close itself. */
   onUploaded: (file: PickedFile) => void;
   onClose: () => void;
 };
 
-const LOGIN_REASON =
-  "Zum Hochladen braucht die App deine Anmeldung bei OneDrive. Sie schreibt nur in ihren eigenen Ordner. Bei der ersten Anmeldung fragt Microsoft, ob du das erlaubst.";
+/** Why the dialog needs the login, and what the app does with a moved file. */
+const TEXTS: Record<CloudService, { reason: string; moved: string }> = {
+  onedrive: {
+    reason:
+      "Zum Hochladen braucht die App deine Anmeldung bei OneDrive. Sie schreibt nur in ihren eigenen Ordner. Bei der ersten Anmeldung fragt Microsoft, ob du das erlaubst.",
+    moved: "Der Link bleibt gültig.",
+  },
+  dropbox: {
+    reason:
+      "Zum Hochladen braucht die App deine Anmeldung bei Dropbox. Sie schreibt nur in den Ordner „Apps/Pocket Apps“. Bei der ersten Anmeldung fragt Dropbox, ob du das erlaubst, und auch das Lesen der Dateinamen.",
+    moved: "Die App findet sie wieder.",
+  },
+};
 
 /**
- * Uploads a file of the device into a folder of the app folder in OneDrive
- * ("Apps/Pocket Apps/…"), after a click on "Hochladen". The login runs in a window of its own if
- * there is none. It gives the name, the web address and the folder of the new file, as
- * `OneDriveFileDialog` does for a picked file. Tests give a fake OneDrive with
- * `OneDriveFilesContext`.
+ * Uploads a file of the device into a folder below "Apps/Pocket Apps" in OneDrive or Dropbox, after a
+ * click on "Hochladen". The login runs in a window of its own if there is none. It gives the new
+ * file, as `CloudFileDialog` does for a picked file. Tests give a fake cloud with
+ * `CloudFilesContext`.
  */
-export function OneDriveUploadDialog({
+export function CloudUploadDialog({
+  service,
   file,
   folder,
   onUploaded,
   onClose,
-}: OneDriveUploadDialogProps) {
+}: CloudUploadDialogProps) {
+  const cloud = SERVICE_NAMES[service];
   return (
     // The dialog has no trigger. Thus it calls onOpenChange only to close.
     <Dialog open={file !== null} onOpenChange={onClose}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>In OneDrive hochladen</DialogTitle>
+          <DialogTitle>In {cloud} hochladen</DialogTitle>
           <DialogDescription>
-            Die App legt die Datei in OneDrive in den Ordner „Apps/Pocket Apps/{folder}“. Du kannst
-            sie dort später verschieben: Der Link bleibt gültig.
+            Die App legt die Datei in {cloud} in den Ordner „Apps/Pocket Apps/{folder}“. Du kannst
+            sie dort später verschieben: {TEXTS[service].moved}
           </DialogDescription>
         </DialogHeader>
-        {/* The file shows also during the login: the person sees what goes to OneDrive. */}
+        {/* The file shows also during the login: the person sees what goes to the cloud. */}
         {file !== null && (
           <p className="text-sm wrap-anywhere">
             <span className="font-medium">{file.name}</span>{" "}
@@ -59,25 +72,25 @@ export function OneDriveUploadDialog({
           </p>
         )}
         {file !== null && (
-          <OneDriveAccess reason={LOGIN_REASON} login="upload">
+          <CloudAccess service={service} reason={TEXTS[service].reason} login="upload">
             {(loginLost) => (
               <UploadStep
                 // A new file starts a new upload.
                 key={`${file.name}-${String(file.size)}-${String(file.lastModified)}`}
+                service={service}
                 file={file}
                 folder={folder}
                 onUploaded={onUploaded}
                 loginLost={loginLost}
               />
             )}
-          </OneDriveAccess>
+          </CloudAccess>
         )}
       </DialogContent>
     </Dialog>
   );
 }
 
-/** What the upload does. `message` is a German error. */
 /**
  * What the upload does. `sent`: how much of the file is sent, from 0 to 1. `message`: a German
  * error. `stopped`: the person stopped the last upload.
@@ -89,6 +102,7 @@ type UploadState =
   | { kind: "failed"; message: string };
 
 type UploadStepProps = {
+  service: CloudService;
   file: File;
   folder: string;
   onUploaded: (file: PickedFile) => void;
@@ -102,13 +116,14 @@ function sizeText(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toLocaleString("de-DE", { maximumFractionDigits: 1 })} MB`;
 }
 
-function UploadStep({ file, folder, onUploaded, loginLost }: UploadStepProps) {
-  const files = useOneDriveFiles();
+function UploadStep({ service, file, folder, onUploaded, loginLost }: UploadStepProps) {
+  const files = useCloudFiles(service);
+  const cloud = SERVICE_NAMES[service];
   const [upload, setUpload] = useState<UploadState>({ kind: "ready", stopped: false });
   /** Stops the running upload. */
   const stop = useRef<AbortController | null>(null);
 
-  // A dialog that closes stops the upload: then OneDrive keeps no file.
+  // A dialog that closes stops the upload: then the cloud keeps no file.
   useEffect(
     () => () => {
       stop.current?.abort();
@@ -129,7 +144,8 @@ function UploadStep({ file, folder, onUploaded, loginLost }: UploadStepProps) {
       });
       // The app closes the dialog. Until then, a second click must not upload the file again.
       setUpload({ kind: "done" });
-      onUploaded({ name: item.name, link: item.link, folder: item.folder });
+      const { id, name, link, folder: target } = item;
+      onUploaded({ service, id, name, link, folder: target });
     } catch (error) {
       if (controller.signal.aborted) {
         setUpload({ kind: "ready", stopped: true });
@@ -153,8 +169,8 @@ function UploadStep({ file, folder, onUploaded, loginLost }: UploadStepProps) {
       <div className="flex flex-col gap-3">
         <Progress value={percent} aria-label="Fortschritt des Hochladens" />
         <p className="text-sm text-muted-foreground tabular-nums">
-          {/* All bytes are sent: OneDrive still writes the file. */}
-          {upload.sent < 1 ? `Lädt hoch … ${String(percent)} %` : "OneDrive speichert die Datei …"}
+          {/* All bytes are sent: the cloud still writes the file. */}
+          {upload.sent < 1 ? `Lädt hoch … ${String(percent)} %` : `${cloud} speichert die Datei …`}
         </p>
         <Button
           variant="outline"
@@ -179,7 +195,7 @@ function UploadStep({ file, folder, onUploaded, loginLost }: UploadStepProps) {
       )}
       {upload.kind === "ready" && upload.stopped && (
         <p role="status" className="text-sm text-muted-foreground">
-          Abgebrochen. Die Datei ist nicht in OneDrive.
+          Abgebrochen. Die Datei ist nicht in {cloud}.
         </p>
       )}
       <Button

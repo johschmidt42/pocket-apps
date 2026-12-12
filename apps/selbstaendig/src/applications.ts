@@ -241,7 +241,7 @@ export type SentDocumentError = "link" | "title";
 /**
  * The document that the user typed for a new step: the link and the name. Both empty: the step
  * gets no document (`document` is `null`). A link needs a name, and a name needs a link. `known`:
- * the place in OneDrive of the file that the user picked, for its link only.
+ * the place in the cloud of the file that the user picked, for its link only.
  */
 export function sentDocument(
   link: string,
@@ -253,7 +253,7 @@ export function sentDocument(
   if (address === null) return { document: null, error: "link" };
   if (title.trim() === "") return { document: null, error: "title" };
   return {
-    document: { title: title.trim(), link: address, note: "", oneDrive: placeFor(address, known) },
+    document: { title: title.trim(), link: address, note: "", cloudFile: placeFor(address, known) },
     error: null,
   };
 }

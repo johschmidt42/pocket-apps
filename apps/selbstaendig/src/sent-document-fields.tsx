@@ -1,11 +1,11 @@
-import { useOneDriveFiles } from "@pocket-apps/core/onedrive-files";
+import { useCloudFiles } from "@pocket-apps/core/cloud-files";
 import { Input } from "@pocket-apps/ui/components/input";
 import { Field } from "@pocket-apps/ui/field";
 import { useId, type Dispatch, type SetStateAction } from "react";
 import { sentDocumentErrorText, type SentDocumentError } from "./applications.ts";
-import type { KnownPlace } from "./documents.ts";
-import { OneDriveFileCard } from "./onedrive-file-card.tsx";
-import { OneDriveButtons } from "./onedrive-buttons.tsx";
+import { CloudButtons } from "./cloud-buttons.tsx";
+import { CloudFileCard } from "./cloud-file-card.tsx";
+import { fileRef, placeFor, type KnownPlace } from "./documents.ts";
 
 type SentDocumentFieldsProps = {
   /** The start of the IDs of the two inputs. Each form on the page has its own. */
@@ -17,10 +17,10 @@ type SentDocumentFieldsProps = {
   /** The error to show, or `null`. */
   error: SentDocumentError | null;
   onLinkChange: (link: string) => void;
-  /** The user picked a file in OneDrive: its link and its place. */
+  /** The user picked a file in a cloud: its link and its place. */
   onPick: (picked: KnownPlace) => void;
   onTitleChange: Dispatch<SetStateAction<string>>;
-  /** The place in OneDrive of the file that the user picked or uploaded, or `null`. */
+  /** The place in the cloud of the file that the user picked or uploaded, or `null`. */
   known: KnownPlace | null;
 };
 
@@ -39,9 +39,10 @@ export function SentDocumentFields({
   onTitleChange,
   known,
 }: SentDocumentFieldsProps) {
-  const files = useOneDriveFiles();
-  // A file in OneDrive: its name and its link come from OneDrive.
-  const fromOneDrive = files.canFind(link);
+  const oneDrive = useCloudFiles("onedrive");
+  // A file in a cloud: its name and its link come from the cloud.
+  const picked = placeFor(link, known);
+  const ref = fileRef(link, picked, oneDrive.idOf);
   const headingId = useId();
   const hintId = useId();
   const linkError = sentDocumentErrorText(error, "link");
@@ -63,12 +64,13 @@ export function SentDocumentFields({
             : "Zum Beispiel dein Lebenslauf als PDF, so wie ihn der Empfänger bekommen hat. Die App speichert nur den Link. Ein weiteres Dokument fügst du später am Schritt hinzu: „Bearbeiten“, dann der Stift."}
         </p>
       </div>
-      <OneDriveButtons onPick={onPick} onTitleChange={onTitleChange} />
-      {fromOneDrive ? (
-        <OneDriveFileCard
+      <CloudButtons onPick={onPick} onTitleChange={onTitleChange} />
+      {ref !== null ? (
+        <CloudFileCard
+          service={ref.service}
           title={title}
           saved={null}
-          picked={known !== null && known.link === link ? known.place : null}
+          picked={picked}
           onRemove={() => {
             onLinkChange("");
             onTitleChange("");

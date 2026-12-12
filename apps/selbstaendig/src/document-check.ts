@@ -1,7 +1,9 @@
-// The check of the documents of a card in OneDrive: which documents a card has, what a check
-// found, and the texts for the screen. The requests are in `check-documents-dialog.tsx`.
+// The check of the documents of a card in OneDrive and Dropbox: which documents a card has, what
+// a check found, and the texts for the screen. The requests are in `check-documents-dialog.tsx`.
+import { SERVICE_NAMES, type CloudService } from "@pocket-apps/core/cloud-files";
 import { STEP_LABELS } from "./applications.ts";
-import type { Business, DocumentLink, Fact, OneDrivePlace } from "./schema.ts";
+import type { FileRef, KnownPlace } from "./documents.ts";
+import type { Business, DocumentLink, Fact, CloudFile } from "./schema.ts";
 import { formatDay, todayIso } from "./values.ts";
 
 /** A document of a card, and where it is in the card, for example "Steuernummer · früherer Wert". */
@@ -62,37 +64,53 @@ export function missingDocuments(data: Business): CardDocument[] {
   ];
   return cards.flatMap((card) =>
     cardDocuments(data, card.id)
-      .filter(({ document }) => document.oneDrive?.found === false)
+      .filter(({ document }) => document.cloudFile?.found === false)
       .map(({ document, where }) => ({ document, where: `${card.title} › ${where}` })),
   );
 }
 
-/** What OneDrive said about the file of one document. */
+/** What the cloud said about the file of one document. `link`: the web address of today. */
 export type CheckResult =
-  | { kind: "found"; fileName: string; folder: string }
+  | { kind: "found"; fileName: string; folder: string; link: string }
   | { kind: "missing" }
   | { kind: "failed"; message: string };
 
 /**
- * The place of a document after a check at the time `now`. A missing file keeps the folder and
- * the name from the check before: they help the user to find it. `null`: the check failed, the
- * place stays as it was.
+ * The link and the place of a document after a check at the time `now`. Only an address of
+ * Dropbox changes with a move: a link to OneDrive stays as it is. A missing file keeps the folder
+ * and the name from the check before: they help the user to find it. `null`: the check failed,
+ * the document stays as it was.
  */
 export function placeAfter(
-  before: OneDrivePlace | null,
+  document: DocumentLink,
+  ref: FileRef,
   result: CheckResult,
   now: Date,
-): OneDrivePlace | null {
+): KnownPlace | null {
+  const before = document.cloudFile;
   const checkedAt = now.toISOString();
   switch (result.kind) {
     case "found":
-      return { folder: result.folder, fileName: result.fileName, found: true, checkedAt };
+      return {
+        link: ref.service === "dropbox" ? result.link : document.link,
+        place: {
+          ...ref,
+          folder: result.folder,
+          fileName: result.fileName,
+          found: true,
+          checkedAt,
+        },
+      };
     case "missing":
       return {
-        folder: before?.folder ?? "",
-        fileName: before?.fileName ?? "",
-        found: false,
-        checkedAt,
+        link: document.link,
+        place: {
+          ...ref,
+          folder: before?.folder ?? "",
+          fileName: before?.fileName ?? "",
+          found: false,
+          checkedAt,
+        },
       };
     case "failed":
       return null;
@@ -102,48 +120,56 @@ export function placeAfter(
 /** What changed at a file that the check found, since the check before. */
 export type PlaceChange = { moved: boolean; renamed: boolean };
 
-/** A move or a new name. A document without a place before has no change: nothing is known. */
+/**
+ * A move or a new name. A document without a place before has no change: nothing is known. Small
+ * and capital letters of a folder make no move: Dropbox does not always give them the same.
+ */
 export function placeChange(
-  before: OneDrivePlace | null,
-  after: Pick<OneDrivePlace, "folder" | "fileName">,
+  before: CloudFile | null,
+  after: Pick<CloudFile, "folder" | "fileName">,
 ): PlaceChange {
   if (before === null) return { moved: false, renamed: false };
   return {
-    moved: before.folder !== "" && after.folder !== "" && before.folder !== after.folder,
+    moved:
+      before.folder !== "" &&
+      after.folder !== "" &&
+      before.folder.toLowerCase() !== after.folder.toLowerCase(),
     renamed: before.fileName !== "" && before.fileName !== after.fileName,
   };
 }
 
-/** The folder as text for the screen. The top folder of OneDrive is "/". */
-export function folderText(folder: string): string {
-  return folder === "/" ? "OneDrive (oberster Ordner)" : folder;
+/** The folder as text for the screen. The top folder of a cloud is "/". */
+export function folderText({ service, folder }: Pick<CloudFile, "service" | "folder">): string {
+  return folder === "/" ? `${SERVICE_NAMES[service]} (oberster Ordner)` : folder;
 }
 
 /** The day of the last check of a place, for example "09.12.2026", in the time zone of the device. */
-export function checkedDayText(place: OneDrivePlace): string {
+export function checkedDayText(place: CloudFile): string {
   return formatDay(todayIso(new Date(place.checkedAt)));
 }
 
 /** "In OneDrive nicht gefunden (geprüft am 09.12.2026)": the text of a file that the last check missed. */
-export function missingText(place: OneDrivePlace): string {
-  return `In OneDrive nicht gefunden (geprüft am ${checkedDayText(place)})`;
+export function missingText(place: CloudFile): string {
+  return `In ${SERVICE_NAMES[place.service]} nicht gefunden (geprüft am ${checkedDayText(place)})`;
 }
 
 /** "Bescheid.pdf in /Steuer": the name and the folder of a place. "": the name is not known. */
-export function placeText(place: Pick<OneDrivePlace, "folder" | "fileName">): string {
-  return place.fileName === "" ? "" : `${place.fileName} in ${folderText(place.folder)}`;
+export function placeText(place: Pick<CloudFile, "service" | "folder" | "fileName">): string {
+  return place.fileName === "" ? "" : `${place.fileName} in ${folderText(place)}`;
 }
 
-/** A document after the check: what OneDrive said, and its place before the check. */
+/** A document after the check: its cloud, what the cloud said, and its place before the check. */
 export type CheckedDocument = {
   item: CardDocument;
+  service: CloudService;
   result: CheckResult;
-  before: OneDrivePlace | null;
+  before: CloudFile | null;
 };
 
 /** A file that the check found at another place or under another name. */
 export type ChangedDocument = {
   entry: CheckedDocument;
+  service: CloudService;
   fileName: string;
   folder: string;
   change: PlaceChange;
@@ -155,7 +181,7 @@ export type CheckSummary = {
   changed: ChangedDocument[];
   failed: { entry: CheckedDocument; message: string }[];
   /** The files at the same place as before, or without a place before. */
-  unchanged: { entry: CheckedDocument; fileName: string; folder: string }[];
+  unchanged: { entry: CheckedDocument; service: CloudService; fileName: string; folder: string }[];
 };
 
 /** Puts the documents of a check into groups: gone, moved or renamed, failed, unchanged. */
@@ -172,7 +198,8 @@ export function summarize(checked: readonly CheckedDocument[]): CheckSummary {
         break;
       case "found": {
         const change = placeChange(entry.before, result);
-        const file = { entry, fileName: result.fileName, folder: result.folder };
+        const { fileName, folder } = result;
+        const file = { entry, service: entry.service, fileName, folder };
         if (change.moved || change.renamed) summary.changed.push({ ...file, change });
         else summary.unchanged.push(file);
         break;
@@ -183,10 +210,10 @@ export function summarize(checked: readonly CheckedDocument[]): CheckSummary {
 }
 
 /** "Die Datei heißt jetzt Neu.pdf. Sie liegt jetzt in /Archiv.": what changed at a file. */
-export function changeText({ change, fileName, folder }: ChangedDocument): string {
+export function changeText({ change, service, fileName, folder }: ChangedDocument): string {
   return [
     change.renamed ? `Die Datei heißt jetzt ${fileName}.` : "",
-    change.moved ? `Sie liegt jetzt in ${folderText(folder)}.` : "",
+    change.moved ? `Sie liegt jetzt in ${folderText({ service, folder })}.` : "",
   ]
     .filter((part) => part !== "")
     .join(" ");

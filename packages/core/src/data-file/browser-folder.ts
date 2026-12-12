@@ -19,6 +19,7 @@ import {
   type FileSnapshot,
   type FolderHost,
 } from "./folder.ts";
+import { DROPBOX_FILES } from "./dropbox-files-login.ts";
 import { ONEDRIVE_FILES, ONEDRIVE_UPLOAD } from "./onedrive-files-login.ts";
 import { createOneDriveFolder, ONEDRIVE } from "./onedrive-folder.ts";
 import { FOLDER_KEY, indexedDbStore, type KeyValueStore } from "./settings-store.ts";
@@ -162,6 +163,7 @@ export function createCloudStorages(overrides: Partial<CloudDeps> = {}): CloudSt
         ...entries.map((entry) => entry.provider),
         ONEDRIVE_FILES,
         ONEDRIVE_UPLOAD,
+        DROPBOX_FILES,
       ];
       await finishCloudLogin(providers, overrides);
       await startRequestedLogin(providers, overrides);

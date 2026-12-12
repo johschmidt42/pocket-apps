@@ -6,6 +6,7 @@ import {
   documentsOf,
   documentTitleOf,
   photoFileName,
+  fileRef,
   pickedPlace,
   placeFor,
   removeDocument,
@@ -19,7 +20,7 @@ const CONTRACT = {
   title: "Rahmenvertrag",
   link: "https://1drv.ms/b/abc",
   note: "",
-  oneDrive: null,
+  cloudFile: null,
 };
 
 const DATA: Business = {
@@ -67,7 +68,7 @@ const INPUT: DocumentInput = {
   title: "Angebot",
   link: "https://drive.google.com/file/d/1/view",
   note: "Stand 2026",
-  oneDrive: null,
+  cloudFile: null,
 };
 
 describe("documents", () => {
@@ -115,14 +116,14 @@ describe("documents of a fact", () => {
     title: "Schreiben",
     link: "https://1drv.ms/b/neu",
     note: "",
-    oneDrive: null,
+    cloudFile: null,
   };
   const OLD_LETTER = {
     id: "d6",
     title: "Altes Schreiben",
     link: "https://1drv.ms/b/alt",
     note: "",
-    oneDrive: null,
+    cloudFile: null,
   };
   const number = {
     id: "f1",
@@ -212,9 +213,15 @@ describe("documents of a step of an application", () => {
   });
 });
 
-describe("the place of a file in OneDrive", () => {
+describe("the place of a file in a cloud", () => {
   const PICKED = pickedPlace(
-    { name: "Angebot.pdf", link: "https://onedrive.live.com?id=A!s1", folder: "/Kunden" },
+    {
+      service: "onedrive",
+      id: "A!s1",
+      name: "Angebot.pdf",
+      link: "https://onedrive.live.com?id=A!s1",
+      folder: "/Kunden",
+    },
     new Date("2026-12-09T12:00:00.000Z"),
   );
   const PLACE = PICKED.place;
@@ -223,6 +230,8 @@ describe("the place of a file in OneDrive", () => {
     expect(PICKED).toEqual({
       link: "https://onedrive.live.com?id=A!s1",
       place: {
+        service: "onedrive",
+        fileId: "A!s1",
         folder: "/Kunden",
         fileName: "Angebot.pdf",
         found: true,
@@ -234,13 +243,29 @@ describe("the place of a file in OneDrive", () => {
     expect(placeFor("https://onedrive.live.com?id=A!s1", null)).toBeNull();
   });
 
+  it("gives the file for a check: of the place, or else of the ID in the link", () => {
+    const idOf = (link: string) => (link === "https://a.de/mit-id" ? "A!s2" : null);
+    expect(fileRef("https://a.de/mit-id", PLACE, idOf)).toEqual({
+      service: "onedrive",
+      fileId: "A!s1",
+    });
+    expect(fileRef("https://a.de/mit-id", null, idOf)).toEqual({
+      service: "onedrive",
+      fileId: "A!s2",
+    });
+    expect(fileRef("https://a.de/", null, idOf)).toBeNull();
+  });
+
   it("keeps the place of a document while its link stays, and takes the place of a new pick", () => {
-    const withPlace = setPlaces(DATA, new Map([["d1", PLACE]]));
-    expect(withPlace.clients[0]?.documents[0]?.oneDrive).toBe(PLACE);
+    // A check can also give a new link: the address of a file that moved in Dropbox.
+    const checked = setPlaces(DATA, new Map([["d1", { link: "https://a.de/neu", place: PLACE }]]));
+    expect(checked.clients[0]?.documents[0]?.link).toBe("https://a.de/neu");
+    const withPlace = setPlaces(DATA, new Map([["d1", { link: CONTRACT.link, place: PLACE }]]));
+    expect(withPlace.clients[0]?.documents[0]?.cloudFile).toBe(PLACE);
     expect(setPlaces(DATA, new Map())).toEqual(DATA);
 
     const renamed = changeDocument(withPlace, "d1", { ...CONTRACT, title: "Vertrag" }, null);
-    expect(renamed.clients[0]?.documents[0]).toMatchObject({ title: "Vertrag", oneDrive: PLACE });
+    expect(renamed.clients[0]?.documents[0]).toMatchObject({ title: "Vertrag", cloudFile: PLACE });
 
     const other = changeDocument(
       withPlace,
@@ -248,10 +273,10 @@ describe("the place of a file in OneDrive", () => {
       { ...CONTRACT, link: "https://1drv.ms/b/x" },
       null,
     );
-    expect(other.clients[0]?.documents[0]?.oneDrive).toBeNull();
+    expect(other.clients[0]?.documents[0]?.cloudFile).toBeNull();
 
     const picked = changeDocument(DATA, "d1", { ...CONTRACT, link: PICKED.link }, PICKED);
-    expect(picked.clients[0]?.documents[0]?.oneDrive).toBe(PLACE);
+    expect(picked.clients[0]?.documents[0]?.cloudFile).toBe(PLACE);
   });
 });
 

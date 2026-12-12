@@ -1,12 +1,14 @@
+import { SERVICE_NAMES, type CloudService } from "@pocket-apps/core/cloud-files";
 import { Button } from "@pocket-apps/ui/components/button";
 import { FileSearch, X } from "lucide-react";
 import { Fragment, useState, type ReactNode } from "react";
 import { CheckDocumentsDialog } from "./check-documents-dialog.tsx";
 import { checkedDayText, placeText } from "./document-check.ts";
-import { OneDriveLogo } from "./onedrive-logo.tsx";
-import type { DocumentLink, OneDrivePlace } from "./schema.ts";
+import { CloudLogo } from "./cloud-logo.tsx";
+import type { DocumentLink, CloudFile } from "./schema.ts";
 
-type OneDriveFileCardProps = {
+type CloudFileCardProps = {
+  service: CloudService;
   /** The name of the document. */
   title: string;
   /**
@@ -15,16 +17,16 @@ type OneDriveFileCardProps = {
    */
   saved: DocumentLink | null;
   /** The place of a file that the user just picked or uploaded, or `null`. */
-  picked: OneDrivePlace | null;
+  picked: CloudFile | null;
   /** The user takes the file out of the form: the fields for a link of their own show again. */
   onRemove: () => void;
 };
 
 /** The line below the name: where the file is, and for a saved document the last check. */
-function placeLine(saved: DocumentLink | null, picked: OneDrivePlace | null): string {
-  // The logo tells "OneDrive": the line names only the file and its folder.
+function placeLine(saved: DocumentLink | null, picked: CloudFile | null): string {
+  // The logo tells the cloud: the line names only the file and its folder.
   if (saved === null) return picked === null ? "" : placeText(picked);
-  const place = saved.oneDrive;
+  const place = saved.cloudFile;
   if (place === null) return "Die App hat die Datei noch nicht geprüft.";
   const checked = `(geprüft am ${checkedDayText(place)})`;
   if (place.found) return `${placeText(place)} ${checked}`;
@@ -49,25 +51,25 @@ function withBreaks(text: string): ReactNode {
 }
 
 /**
- * The file in OneDrive of a form for a document, in place of the fields "Name" and "Link": the
- * app took the name and the link from OneDrive, so the user does not change them. The user can
+ * The file in a cloud of a form for a document, in place of the fields "Name" and "Link": the
+ * app took the name and the link from the cloud, so the user does not change them. The user can
  * pick another file with the buttons above it, or take the file out ("Datei abwählen"). A saved
- * document also has the button "In OneDrive prüfen". Use it only inside `DataFileProvider`.
+ * document also has the button "In … prüfen". Use it only inside `DataFileProvider`.
  */
-export function OneDriveFileCard({ title, saved, picked, onRemove }: OneDriveFileCardProps) {
+export function CloudFileCard({ service, title, saved, picked, onRemove }: CloudFileCardProps) {
   const [checking, setChecking] = useState(false);
   const line = placeLine(saved, picked);
   return (
     <div
       role="group"
-      aria-label={`Datei in OneDrive: ${title}`}
+      aria-label={`Datei in ${SERVICE_NAMES[service]}: ${title}`}
       className="flex items-start gap-3 rounded-xl bg-muted/50 p-3"
     >
       <span
         aria-hidden
         className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-background"
       >
-        <OneDriveLogo className="size-4" />
+        <CloudLogo service={service} className="size-4" />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-2 text-sm wrap-break-word">
         <div className="flex flex-col">
@@ -75,7 +77,7 @@ export function OneDriveFileCard({ title, saved, picked, onRemove }: OneDriveFil
           {line !== "" && (
             <span
               className={
-                saved?.oneDrive?.found === false
+                saved?.cloudFile?.found === false
                   ? "text-xs text-destructive"
                   : "text-xs text-muted-foreground"
               }
@@ -96,7 +98,7 @@ export function OneDriveFileCard({ title, saved, picked, onRemove }: OneDriveFil
               }}
             >
               <FileSearch data-icon="inline-start" />
-              In OneDrive prüfen
+              In {SERVICE_NAMES[service]} prüfen
             </Button>
           )}
           <Button

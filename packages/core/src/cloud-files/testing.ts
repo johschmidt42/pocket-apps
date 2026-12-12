@@ -1,10 +1,11 @@
-import type { OneDriveFiles, OneDriveItem } from "./files.ts";
+import { dropboxLink } from "./dropbox.ts";
+import type { CloudFiles, CloudItem, CloudService } from "./types.ts";
 
-/** A folder of the fake OneDrive: the names of its files, and its folders by name. */
+/** A folder of the fake cloud: the names of its files, and its folders by name. */
 export type FakeFolder = { files?: readonly string[]; folders?: Record<string, FakeFolder> };
 
-/** The fake OneDrive of a test, and what the test can change. */
-export type FakeOneDriveFiles = OneDriveFiles & {
+/** The fake cloud of a test, and what the test can change. */
+export type FakeCloudFiles = CloudFiles & {
   /** True while the person is logged in. A login in the window sets it, if `loginWorks` is true. */
   access: boolean;
   /** The same for the login of the upload. */
@@ -15,15 +16,17 @@ export type FakeOneDriveFiles = OneDriveFiles & {
   windowOpens: boolean;
   /** A German error message: each request fails with it. `null`: the requests work. */
   failure: string | null;
+  /** Moves a file to another path, as the person does in the cloud. The file keeps its ID. */
+  move: (from: string, to: string) => void;
 };
 
 /** The start of the link of each item of the fake OneDrive. */
 const FAKE_ORIGIN = "https://onedrive.example";
 
-/** The app folder of the fake OneDrive, as in OneDrive. `upload` puts the files below it. */
+/** The app folder of the fake cloud, as in the real one. `upload` puts the files below it. */
 const APP_FOLDER = "/Apps/Pocket Apps";
 
-/** A folder of the fake OneDrive that an upload can change. */
+/** A folder of the fake cloud that an upload can change. */
 type Folder = { files: string[]; folders: Record<string, Folder> };
 
 function copyFolder(folder: FakeFolder): Folder {
@@ -33,6 +36,12 @@ function copyFolder(folder: FakeFolder): Folder {
       Object.entries(folder.folders ?? {}).map(([name, child]) => [name, copyFolder(child)]),
     ),
   };
+}
+
+/** The folder and the name of a path: "/Steuer/Brief.pdf" gives "/Steuer" and "Brief.pdf". */
+function splitPath(path: string): { folder: string; name: string } {
+  const cut = path.lastIndexOf("/");
+  return { folder: path.slice(0, cut), name: path.slice(cut + 1) };
 }
 
 /** A name that the folder does not have yet: "Brief.pdf", else "Brief 1.pdf", "Brief 2.pdf". */
@@ -47,32 +56,38 @@ function freeName(folder: Folder, name: string): string {
 }
 
 /**
- * A OneDrive in memory for unit tests of an app that shows `OneDriveFileDialog` or looks for files
- * with `find`. The ID of an item is its path ("/Dokumente/Vertrag.pdf"), and its link is
- * `https://onedrive.example` plus the path. Thus `find` finds a file only at its path: a test
- * gives a file that the person moved as a file at another path than the path of the old link.
- * `upload` puts a file into `/Apps/Pocket Apps` plus its folder, as OneDrive does.
+ * A cloud in memory for unit tests of an app that shows `CloudFileDialog` or looks for files with
+ * `find`. The ID of an item is its path at the start ("/Dokumente/Vertrag.pdf"); `move` keeps the
+ * ID. The link of an item of OneDrive is `https://onedrive.example` plus the ID, so it stays the
+ * same after a move. The link of Dropbox is the real address with the path of today. `upload`
+ * puts a file into `/Apps/Pocket Apps` plus its folder.
  */
-export function fakeOneDriveFiles(
+export function fakeCloudFiles(
+  service: CloudService,
   tree: FakeFolder,
   options: { access?: boolean; uploadAccess?: boolean } = {},
-): FakeOneDriveFiles {
+): FakeCloudFiles {
   // A copy: an upload changes it, and the tree of the test stays as it is.
   const root = copyFolder(tree);
 
+  /** The IDs of the moved files, by the path of today. */
+  const movedIds = new Map<string, string>();
+
   /** The item `name` of the folder at `path`. */
-  function itemOf(path: string, name: string, kind: OneDriveItem["kind"]): OneDriveItem {
+  function itemOf(path: string, name: string, kind: CloudItem["kind"]): CloudItem {
+    const full = `${path}/${name}`;
+    const id = movedIds.get(full) ?? full;
     return {
-      id: `${path}/${name}`,
+      id,
       name,
       kind,
-      link: `${FAKE_ORIGIN}${encodeURI(`${path}/${name}`)}`,
+      link: service === "dropbox" ? dropboxLink(full, kind) : `${FAKE_ORIGIN}${encodeURI(id)}`,
       folder: path || "/",
     };
   }
 
-  function itemsOf(folder: Folder, path: string): OneDriveItem[] {
-    const item = (name: string, kind: OneDriveItem["kind"]) => itemOf(path, name, kind);
+  function itemsOf(folder: Folder, path: string): CloudItem[] {
+    const item = (name: string, kind: CloudItem["kind"]) => itemOf(path, name, kind);
     return [
       ...Object.keys(folder.folders).map((name) => item(name, "folder")),
       ...folder.files.map((name) => item(name, "file")),
@@ -90,7 +105,7 @@ export function fakeOneDriveFiles(
     return folder;
   }
 
-  function allItems(folder: Folder, path: string): OneDriveItem[] {
+  function allItems(folder: Folder, path: string): CloudItem[] {
     return [
       ...itemsOf(folder, path),
       ...Object.entries(folder.folders).flatMap(([name, child]) =>
@@ -109,7 +124,16 @@ export function fakeOneDriveFiles(
       : Promise.reject(new Error(fake.failure));
   }
 
-  const fake: FakeOneDriveFiles = {
+  const uploadLogin = {
+    hasAccess: () => Promise.resolve(fake.uploadAccess),
+    openLogin: () => {
+      if (fake.windowOpens && fake.loginWorks) fake.uploadAccess = true;
+      return fake.windowOpens;
+    },
+  };
+
+  const fake: FakeCloudFiles = {
+    service,
     access: options.access ?? true,
     uploadAccess: options.uploadAccess ?? true,
     loginWorks: true,
@@ -125,23 +149,22 @@ export function fakeOneDriveFiles(
       answer(() =>
         allItems(root, "").filter((item) => item.name.toLowerCase().includes(text.toLowerCase())),
       ),
-    canFind: (link) => link.startsWith(`${FAKE_ORIGIN}/`),
-    find: (link) =>
-      answer(() => {
-        const path = decodeURI(link.slice(FAKE_ORIGIN.length));
-        const folder = path.slice(0, path.lastIndexOf("/"));
-        return (
-          itemsOf(folderAt(folder), folder).find(
-            (item) => item.kind === "file" && item.id === path,
-          ) ?? null
-        );
-      }),
-    uploadLogin: {
-      hasAccess: () => Promise.resolve(fake.uploadAccess),
-      openLogin: () => {
-        if (fake.windowOpens && fake.loginWorks) fake.uploadAccess = true;
-        return fake.windowOpens;
-      },
+    idOf: (link) =>
+      service === "onedrive" && link.startsWith(`${FAKE_ORIGIN}/`)
+        ? decodeURI(link.slice(FAKE_ORIGIN.length))
+        : null,
+    find: (id) =>
+      answer(
+        () => allItems(root, "").find((item) => item.kind === "file" && item.id === id) ?? null,
+      ),
+    uploadLogin,
+    move: (from, to) => {
+      const [source, target] = [splitPath(from), splitPath(to)];
+      const files = folderAt(source.folder).files;
+      files.splice(files.indexOf(source.name), 1);
+      folderAt(target.folder, true).files.push(target.name);
+      movedIds.set(to, movedIds.get(from) ?? from);
+      movedIds.delete(from);
     },
     upload: (file, folder, { onProgress, signal } = {}) =>
       answer(() => {
