@@ -997,7 +997,6 @@ const ENGLISH = {
     `${name}: ${text} Buy for ${String(pollen)} pollen`,
   buyUpgrade: "Buy",
   upgradeBought: "Bought",
-  /** The spots of Seven in the workshop: his lives. They stay from level to level. */
   /** A way of a fork in the workshop: its name, what it does, and its marks. */
   wayNames: { pierce: "Piercing stones", split: "Splitting stones" } satisfies Record<
     ForkWay,
@@ -1013,10 +1012,12 @@ const ENGLISH = {
   forkHint: "Choose a way for your stones",
   wayFree: "Free",
   wayTaken: "Your way",
-  /** The text of a swap in a workshop after the fork. */
-  swapText: (taken: string) => `They replace your ${taken}.`,
+  /** The text of a swap: the way that the swap replaces. */
+  swapText: (taken: ForkWay) =>
+    `They replace your ${{ pierce: "piercing stones", split: "splitting stones" }[taken]}.`,
   /** A thing on the workbench of the workshop, for a screen reader: a way that the player takes for free. */
   takeWay: (name: string, text: string) => `${name}: ${text} Take it for free`,
+  /** The spots of Seven in the workshop: his lives. They stay from level to level. */
   spotOffer: "A spot",
   spotOfferText:
     "One more spot on your wing covers: one more life. Your spots stay from level to level.",
@@ -2030,7 +2031,7 @@ const GERMAN: Texts = {
     grains:
       "Der Körnerknacker ist erledigt! Während die Ameisen seine Körner auffegen, mache ich deine Waffen besser. Pollen?",
     ahead: "Ich bin vorausgelaufen. Die Königin ist ganz nah: Mach dich stark!",
-    fork: "Zwei Wege für deine Kerne! Wähl einen. Er bleibt bei dir: Ein Tausch kostet später viele Pollen.",
+    fork: "Zwei Wege für deine Kerne! Wähle einen. Er bleibt bei dir: Ein Tausch kostet später viele Pollen.",
   },
   workshopHint: "Kauf ein Upgrade",
   workshopPoor: "Du hast zu wenig Pollen. Sammle mehr in den Leveln.",
@@ -2054,7 +2055,8 @@ const GERMAN: Texts = {
   forkHint: "Wähle einen Weg für deine Kerne",
   wayFree: "Gratis",
   wayTaken: "Dein Weg",
-  swapText: (taken) => `Sie ersetzen deine ${taken}.`,
+  swapText: (taken) =>
+    `Sie ersetzen deine ${{ pierce: "Durchschlag-Kerne", split: "Splitter-Kerne" }[taken]}.`,
   takeWay: (name, text) => `${name}: ${text} Gratis nehmen`,
   spotOffer: "Ein Lebenspunkt",
   spotOfferText:

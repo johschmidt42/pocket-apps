@@ -28,6 +28,7 @@ import {
   canLeave,
   priceOfWay,
   waysIn,
+  wayFreeIn,
   wavesOfLevel,
   type CampaignLevel,
 } from "./campaign.ts";
@@ -163,11 +164,18 @@ describe("the campaign", () => {
     // At the fork: its two ways, and no way to go on before a choice.
     expect(waysIn(fork, start)).toEqual(["pierce", "split"]);
     expect(canLeave(fork, start)).toBe(false);
+    expect(wayFreeIn(fork, start)).toBe(true);
     expect(waysIn(later, start)).toEqual([]);
+    expect(wayFreeIn(later, start)).toBe(false);
     expect(canLeave(later, start)).toBe(true);
     const split = progressAfterWay(start, "split", true);
     expect(split).toMatchObject({ pollen: SWAP_PRICE, forks: { core: "split" } });
     expect(canLeave(fork, split)).toBe(true);
+    // The choice stays free until the player leaves the workshop with "Continue" (a reload keeps it free).
+    expect(wayFreeIn(fork, split)).toBe(true);
+    expect(wayFreeIn(fork, { ...split, cleared: ["fork-workshop"] })).toBe(false);
+    // Back at the fork: its two ways, and no swap twice.
+    expect(waysIn(fork, split)).toEqual(["pierce", "split"]);
     expect(priceOfWay("split", split, true)).toBeNull();
     // A later workshop offers the other way, for `SWAP_PRICE`.
     expect(waysIn(later, split)).toEqual(["pierce"]);

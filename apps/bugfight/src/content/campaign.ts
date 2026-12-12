@@ -648,14 +648,26 @@ export function progressAfterSpot(progress: CampaignProgress): CampaignProgress 
 }
 
 /**
- * The ways that a workshop offers: at its fork the two ways, else the swaps of the ways that the player took
- * (`swapsOf()`).
+ * The ways that a workshop offers: the two ways of its fork (if it has one), and the swaps of the ways that the player
+ * took at the other forks (`swapsOf()`).
  */
 export function waysIn(
   level: Extract<CampaignLevel, { kind: "workshop" }>,
   progress: CampaignProgress,
 ): ForkWay[] {
-  return level.fork === undefined ? swapsOf(progress.forks) : [...level.fork.ways];
+  const own: readonly ForkWay[] = level.fork?.ways ?? [];
+  return [...own, ...swapsOf(progress.forks).filter((way) => !own.includes(way))];
+}
+
+/**
+ * True while the choice at the fork of a workshop is free: until the player leaves the workshop with "Continue" for
+ * the first time. A way that the player took before a reload or a step to the map stays free to change.
+ */
+export function wayFreeIn(
+  level: Extract<CampaignLevel, { kind: "workshop" }>,
+  progress: CampaignProgress,
+): boolean {
+  return level.fork !== undefined && !progress.cleared.includes(level.id);
 }
 
 /** True if the player can leave a workshop: it has no fork, or the player took a way of it. */

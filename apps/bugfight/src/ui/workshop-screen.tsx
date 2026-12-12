@@ -116,8 +116,7 @@ export function WorkshopScreen({
       const price = priceOfWay(way, progress, wayFree);
       // A swap names the way that it replaces.
       const taken = wayAt(progress.forks, forkOf(way));
-      const swap =
-        fork || taken === null || taken === way ? "" : ` ${texts.swapText(texts.wayNames[taken])}`;
+      const swap = wayFree || taken === null || taken === way ? "" : ` ${texts.swapText(taken)}`;
       return {
         item: way,
         name: texts.wayNames[way],

@@ -7,8 +7,8 @@ import { wave } from "./pose.ts";
 // the player buys. A glowing cherry stone for the strength, a drum full of stones for a larger magazine, and a pot of
 // black paint with a brush for a spot of Seven. At a fork, its two ways: the piercing and the splitting stone.
 
-/** The things: the upgrades, a spot and the ways of the forks (the same names as `WorkbenchItem`). */
-type WorkbenchThing = UpgradeName | "spot" | ForkWay;
+/** A thing on the workbench: an upgrade, a spot of Seven, or a way of a fork (`content/forks.ts`). */
+export type WorkbenchItem = UpgradeName | "spot" | ForkWay;
 
 /** A thing on the workbench floats a little: it calls the player. */
 function float(input: FigureInput): FigurePose {
@@ -240,4 +240,4 @@ export const WORKSHOP_ITEMS = {
   spot: item("item-spot", "Farbtopf", paintPot),
   pierce: item("item-pierce", "Durchschlagkern", pierceStone),
   split: item("item-split", "Splitterkern", splitStone),
-} satisfies Record<WorkbenchThing, Figure>;
+} satisfies Record<WorkbenchItem, Figure>;

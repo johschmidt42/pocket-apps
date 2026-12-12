@@ -9,14 +9,14 @@ import {
   type CanvasTexture,
 } from "three";
 import { FIELD } from "../sim/field.ts";
-import type { UpgradeName, Upgrades } from "../content/upgrades.ts";
-import type { ForkWay, Forks } from "../content/forks.ts";
+import type { Upgrades } from "../content/upgrades.ts";
+import { forkOf, type Forks } from "../content/forks.ts";
 import { ARMORY } from "../models/armory.ts";
 import { antSpider } from "../models/antspider.ts";
 import type { Figure } from "../models/model.ts";
 import { ease } from "../models/pose.ts";
 import { spider } from "../models/spider.ts";
-import { WORKSHOP_ITEMS } from "../models/workshop-items.ts";
+import { WORKSHOP_ITEMS, type WorkbenchItem } from "../models/workshop-items.ts";
 import { createStand, type Stand } from "./figure-stand.ts";
 import { createGlowTexture } from "./glow-texture.ts";
 import { createParticles, type Burst } from "./particles.ts";
@@ -34,8 +34,7 @@ import { paintWorkbench, WORKBENCH_PICTURE } from "./workbench-painter.ts";
  * the upgrades lie in the other workshops.
  */
 
-/** A thing on the workbench: an upgrade, a spot of Seven, or a way of a fork (`content/forks.ts`). */
-export type WorkbenchItem = UpgradeName | "spot" | ForkWay;
+export type { WorkbenchItem };
 
 /** What the workbench shows now. */
 export type Workbench = {
@@ -149,7 +148,7 @@ function boughtSince(
       return now.upgrades[item] > before.upgrades[item];
     case "pierce":
     case "split":
-      return now.forks.core === item && before.forks.core !== item;
+      return now.forks[forkOf(item).part] === item && before.forks[forkOf(item).part] !== item;
   }
 }
 

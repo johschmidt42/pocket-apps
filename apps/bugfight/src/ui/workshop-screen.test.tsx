@@ -176,10 +176,25 @@ it("offers the swap of a way in a later workshop, for many pollen", async () => 
     swap,
   );
   const split = screen.getByRole("button", {
-    name: `Splitting stones: Each stone bursts at its hit into two splinters with 50 % of its damage each. Strong against blocks and swarms. They replace your Piercing stones. Buy for ${String(SWAP_PRICE)} pollen`,
+    name: `Splitting stones: Each stone bursts at its hit into two splinters with 50 % of its damage each. Strong against blocks and swarms. They replace your piercing stones. Buy for ${String(SWAP_PRICE)} pollen`,
   });
   expect(split).toHaveAttribute("aria-disabled", "true");
   rerender({ pollen: SWAP_PRICE });
   await userEvent.setup().click(split);
   expect(calls.onTakeWay).toHaveBeenCalledWith("split");
+});
+
+it("names the way that a swap replaces, also in the workshop of the fork after the free choice", () => {
+  const again = {
+    ways: ["pierce", "split"] satisfies ForkWay[],
+    fork: true,
+    wayFree: false,
+    canGo: true,
+  };
+  workshop({ pollen: SWAP_PRICE, forks: { ...NO_FORKS, core: "split" } }, 2, again);
+  expect(
+    screen.getByRole("button", {
+      name: new RegExp(`They replace your splitting stones. Buy for ${String(SWAP_PRICE)} pollen$`),
+    }),
+  ).toBeVisible();
 });
