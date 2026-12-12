@@ -74,7 +74,6 @@ import {
   paintSeedling,
   paintWoodSorrel,
 } from "./plant-brushes.ts";
-import type { ForestForm } from "../content/scenes.ts";
 import type { SceneArt } from "./scene-art.ts";
 import { placeWorkers, type Workers } from "./workers.ts";
 
@@ -314,7 +313,7 @@ function paintFloor(random: () => number): Painting {
  * where the bark fell off and the galleries of the bark beetles show in the pale wood, moss on its top, the splinters
  * of the broken end, and the rings of the sawn end.
  */
-function paintLog(
+export function paintLog(
   context: CanvasRenderingContext2D,
   random: () => number,
   length: number,
@@ -592,7 +591,7 @@ function paintMound(context: CanvasRenderingContext2D, random: () => number, rad
  * Paints a bilberry bush from above: many small oval leaves on thin green stems, lit at their top, and some dark blue
  * berries with the pale bloom of a bilberry and the small crown at their top.
  */
-function paintBilberry(context: CanvasRenderingContext2D, random: () => number, sun: number): void {
+export function paintBilberry(context: CanvasRenderingContext2D, random: () => number, sun: number): void {
   const stems = 5 + Math.floor(random() * 4);
   for (let stem = 0; stem < stems; stem++) {
     const angle = (stem / stems) * FULL + between(random, -0.3, 0.3);
@@ -660,7 +659,7 @@ function paintBilberry(context: CanvasRenderingContext2D, random: () => number, 
 }
 
 /** Paints a pine cone that lies on its side: a dark core, and its scales in rows, each lit at its top left. */
-function paintCone(context: CanvasRenderingContext2D, random: () => number): void {
+export function paintCone(context: CanvasRenderingContext2D, random: () => number): void {
   const length = between(random, 38, 50);
   const wide = length * 0.5;
   const core = Array.from({ length: 12 }, (_, index) => {
@@ -903,7 +902,7 @@ function paintThings(random: () => number): Painting {
  * Paints a branch of a spruce that reaches in from an edge: a twig with side twigs, all dense with short dark needles
  * that are a little lighter at their tips.
  */
-function paintSpruce(sheet: Sheet, random: () => number, start: Point, angle: number): void {
+export function paintSpruce(sheet: Sheet, random: () => number, start: Point, angle: number): void {
   const { context, tile } = sheet;
   const length = between(random, 200, 340);
   const twigs: { from: Point; angle: number; length: number }[] = [{ from: start, angle, length }];
@@ -974,7 +973,7 @@ export const FOREST_LIGHTS: SceneLights = {
 };
 
 /** The speed of the floor and of the things on it, in field units per second. */
-const FLOOR_SPEED = 28;
+export const FLOOR_SPEED = 28;
 
 /**
  * The forest floor: the needles with the flecks of sun, the trunk, the mound and the other things on it, the wood ants
@@ -991,15 +990,4 @@ export const FOREST_ART: SceneArt = {
   haze: new Color(0.03, 0.035, 0.02),
   lights: FOREST_LIGHTS,
   dust: 0.25,
-};
-
-/** The picture of each form of the forest (`FOREST_FORMS`). */
-export const FOREST_ARTS: Record<ForestForm, SceneArt> = {
-  edge: FOREST_ART,
-  deadwood: FOREST_ART,
-  leafroad: FOREST_ART,
-  glade: FOREST_ART,
-  thicket: FOREST_ART,
-  oak: FOREST_ART,
-  sapstump: FOREST_ART,
 };
