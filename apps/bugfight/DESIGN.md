@@ -1195,7 +1195,7 @@ Decision: the group of a block (`AntGroup`) has three fields more. They are pure
   - The ways take 1, 1.7, 0.8 and 1.6 times `entrySeconds`. A member does not attack on its way, as before.
 - **The flights** (`flights`): the block comes in one or more flights, each some rows from the top. A block has at most one flight per row. The patterns use 1 or 2 flights. A flight starts when the last member of the flight before it has done 70 % of its way in. With the snake and the rain, the flights come in turns from the left and from the right. With the corners and the loop, each flight comes from both corners.
 - **Side and order from the place:** the side and the order of the start of a member come from its place in the formation at the start, not from its column. In a ring, the column says nothing about the place: a member from the left corner flies to a place at the left.
-- **The order of the games:** `BLOCK_PATTERNS` in `content/waves.ts` held 8 patterns (20 since 2026-12-10, 36 since 2026-12-11, see "Motions, more formations and more ways in" and "A larger palette of formations" below). Each new game takes the next one, so that each game looks new: the classic block from the corners, the wedge as a snake in 2 flights, the ring with loops, the wings as rain in 2 flights, the block with loops in 2 flights, the wedge as rain, the ring as a snake in 2 flights, and the wings from the corners in 2 flights. Each formation and each way in comes two times, each time with another partner. A fixed order and not chance: each pattern is tested by eye, and no pattern comes two times in a row.
+- **The order of the games:** `BLOCK_PATTERNS` in `content/waves.ts` held 8 patterns (20 since 2026-12-10, 36 since 2026-12-11, 46 since 2026-12-12, see "Motions, more formations and more ways in" and "A larger palette of formations" below). Each new game takes the next one, so that each game looks new: the classic block from the corners, the wedge as a snake in 2 flights, the ring with loops, the wings as rain in 2 flights, the block with loops in 2 flights, the wedge as rain, the ring as a snake in 2 flights, and the wings from the corners in 2 flights. Each formation and each way in comes two times, each time with another partner. A fixed order and not chance: each pattern is tested by eye, and no pattern comes two times in a row.
 - **Only a block alone:** a mixed wave keeps its block (the webs of the weavers are in front of their small block, and "All" puts the other enemies around the block). The campaign can later give each level its own pattern.
 - **Options:** `?formation=ring`, `?entry=loop` and `?flights=2` in the address fix the pattern for each game.
 
@@ -1257,6 +1257,18 @@ The user asked: "Shall we add more formations? We need a much larger palette." A
     - A checker of one row (with few members) is a plain row. Else it was not in the middle, and the bounce took it out of the field at one side.
   - A carpenter ant in the lanes started its rage near the side edge, followed its place out of the field and dived from there. Now a member of the lanes starts an attack only 150 units inside the side edges (`ATTACK_INSET` in `mayAttack()`). The flyby keeps its attacks: with the same rule, only the members over Seven attacked, and the bot lost 2 to 6 spots in the flyby of the brood chambers, not 0 to 2.
 - **The campaign** shows each new part in chapter 1 (CAMPAIGN.md). The first level stays as it was. Measured with the bot (8 games for each level): no level is lost. The fungus garden is a little harder (4.4 spots left, not 5.9: the kamikaze ants drop in as a fountain and dive early). The lanes are in the crumbling roof, with the flying ants and the leafcutter ants: with the carpenter ants that dive, they were too hard (in the storerooms and in the brood chambers, the bot lost a game). The crumbling roof now takes about 190 seconds, not 145: the player waits for the members out of the field.
+
+### Five more ways in (built on 2026-12-12, version 65.0)
+
+The user missed variety in the ways in of chapter 1. The paths are in `PATH_POINTS` in `src/sim/formations.ts`. Each block has 15 ways now:
+
+- `helix`: the two halves come down the middle as two strands that wind around each other, then each one bends out and up.
+- `heart`: the two halves draw a heart, from its notch at the top down to its tip near Seven.
+- `eight`: the two halves fly a large lying eight, in opposite ways. In `helix` and `eight`, the right half comes half a step later and flies through the gaps of the left one.
+- `pincer`: the halves come down along the side edges and close along the bottom edge, as the jaws of an ant. Between them stays a gap in the middle: there, Seven is safe.
+- `burst`: the block comes as one ball that turns, pulls itself together in the middle of the field (the warning), and bursts: each member flies out to its place. Only one block of a wave can have it (`LONE_ENTRIES`).
+- In a mixed wave of the campaign, each kind can have its own way in and its own rows (`own` of `WaveMoves`, `BAND_FORMATIONS`).
+- The free play rotates through 46 patterns: 10 new ones at the end.
 
 ### Variants of a kind (built in version 16.0)
 

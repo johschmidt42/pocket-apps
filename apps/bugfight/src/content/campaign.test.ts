@@ -1,6 +1,12 @@
 import { NO_FORKS, STONE_FORK, SWAP_PRICE } from "./forks.ts";
 import { describe, expect, it } from "vitest";
-import { ANT_QUEEN, BAND_MOTIONS, BLOCK_MOTIONS } from "./enemies.ts";
+import {
+  ANT_QUEEN,
+  BAND_MOTIONS,
+  BLOCK_ENTRIES,
+  BLOCK_MOTIONS,
+  type BlockEntry,
+} from "./enemies.ts";
 import { LEAST_SPOTS, NO_UPGRADES, spotPrice, UPGRADES } from "./upgrades.ts";
 import {
   dropsIn,
@@ -34,7 +40,14 @@ import {
   type CampaignLevel,
 } from "./campaign.ts";
 import { HONEY, NUPTIAL, ROOF } from "./enemies.ts";
-import { blocksIn, BOSS_WAVES } from "./waves.ts";
+import { blocksIn, BOSS_WAVES, type Wave } from "./waves.ts";
+
+/** The ways in of the blocks of a wave. */
+function blockWays(wave: Wave): BlockEntry[] {
+  return Object.values(wave).flatMap((group) =>
+    "entry" in group && "formation" in group ? [group.entry] : [],
+  );
+}
 
 /** The level with this id. */
 function levelOf(id: string): CampaignLevel {
@@ -407,16 +420,22 @@ describe("the campaign", () => {
   it("gives a wave of a level its moves, or the classic block", () => {
     const entrance = levelOf("nest-entrance");
     expect(movesOfWave(entrance, 0)).toEqual({
-      formation: "wings",
-      entry: "sides",
+      formation: "ring",
+      entry: "heart",
       motion: "orbit",
     });
     expect(movesOfWave(entrance, 9)).toBeNull();
     expect(movesOfWave(levelOf("toolbox"), 0)).toBeNull();
     expect(movesOfWave(levelOf("storerooms"), 0)).toBeNull();
     const [first, second] = wavesOfLevel(entrance);
-    expect(first?.ants).toMatchObject({ formation: "wings", entry: "sides", motion: "orbit" });
+    expect(first?.ants).toMatchObject({ formation: "ring", entry: "heart", motion: "orbit" });
     expect(second?.fireants).toMatchObject({ formation: "wheels", entry: "swoop", motion: "sway" });
+    // In a mixed wave, a kind can have its own way in and its own formation.
+    const [, , third] = wavesOfLevel(entrance);
+    expect(third?.ants).toMatchObject({ formation: "block", entry: "sides", motion: "dive" });
+    expect(third?.leafcutters).toMatchObject({ entry: "rain", motion: "dive" });
+    const last = wavesOfLevel(levelOf("tunnels"))[3];
+    expect(last?.carpenters).toMatchObject({ formation: "checker", entry: "sides" });
     // A lesson keeps the classic block.
     expect(wavesOfLevel(levelOf("toolbox"))[0]?.ants).toMatchObject({
       formation: "block",
@@ -436,8 +455,11 @@ describe("the campaign", () => {
       });
       const named = moves.filter((one) => one !== null);
       expect(new Set(named.map((one) => one.motion)).size).toBe(named.length);
-      // A flyby and the lanes have no way in: their entry does not count.
-      const entries = named.flatMap((one) => ("entry" in one ? [one.entry] : []));
+      // Each way in comes one time in a level. A flyby and the lanes have no way in: their entry does not count.
+      const entries = waves.flatMap((wave, index) => {
+        const one = moves[index];
+        return one != null && "entry" in one ? blockWays(wave) : [];
+      });
       expect(new Set(entries).size).toBe(entries.length);
       // A mixed wave keeps the formations of its bands, and its bands move in step.
       waves.forEach((wave, index) => {
@@ -452,9 +474,12 @@ describe("the campaign", () => {
       level.kind === "waves" ? (level.moves ?? []) : [],
     ).filter((one) => one !== null);
     for (const motion of BLOCK_MOTIONS) expect(all.map((one) => one.motion)).toContain(motion);
-    for (const entry of ["rise", "sides", "fountain"] as const)
-      expect(all.map((one) => ("entry" in one ? one.entry : null))).toContain(entry);
-    for (const formation of ["wheels", "squads", "checker", "pillars", "coil"] as const) {
+    const ways = all.flatMap((one) => [
+      ...("entry" in one ? [one.entry] : []),
+      ...Object.values(one.own ?? {}).map((own) => own.entry),
+    ]);
+    for (const entry of BLOCK_ENTRIES) expect(ways).toContain(entry);
+    for (const formation of ["ring", "wheels", "squads", "checker", "pillars", "coil"] as const) {
       expect(all.map((one) => one.formation)).toContain(formation);
     }
   });

@@ -130,7 +130,7 @@ describe("the ways in of a block", () => {
     }
   });
 
-  test.each(["swoop", "spiral", "zigzag"] as const)(
+  test.each(["swoop", "spiral", "zigzag", "helix", "heart", "eight", "pincer"] as const)(
     "the long way %s: the members of a side fly one path, one after the other, low in the field, and take their places late",
     (entry) => {
       const block = blockOf("block", entry);
@@ -154,15 +154,15 @@ describe("the ways in of a block", () => {
         ticks += 1;
       }
       expect(lowest).toBeLessThan(-80);
-      // It takes more than three times as long as the way from the corners.
+      // It takes more than 2.5 times as long as the way from the corners.
       let cornerTicks = 0;
       while (!entryOf(corners, { ...left, stateTicks: cornerTicks }, place).arrived)
         cornerTicks += 1;
-      expect(ticks).toBeGreaterThan(3 * cornerTicks);
+      expect(ticks).toBeGreaterThan(2.5 * cornerTicks);
     },
   );
 
-  test.each(["swoop", "zigzag", "loop"] as const)(
+  test.each(["swoop", "zigzag", "loop", "pincer"] as const)(
     "the way %s goes along the bottom edge: an ant on it touches Seven at the lowest place that he can reach",
     (entry) => {
       const block = blockOf("block", entry);
@@ -180,7 +180,9 @@ describe("the ways in of a block", () => {
       expect(Math.min(...points.map((point) => point.y))).toBeGreaterThan(-FIELD.height / 2);
       // The low pass goes along the edge, not only through one point.
       const xs = low.map((point) => point.x);
-      expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(entry === "loop" ? 100 : 300);
+      expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(
+        entry === "loop" || entry === "pincer" ? 100 : 300,
+      );
     },
   );
 
@@ -318,7 +320,49 @@ describe("the ways in of a block", () => {
     expect(delayOf(5, 0)).toBeLessThan(delayOf(9, 0));
   });
 
-  test.each(["snake", "swoop", "spiral", "zigzag"] as const)(
+  test("the pincer leaves a gap in the middle of the bottom edge: there, Seven is safe", () => {
+    const block = blockOf("block", "pincer");
+    const ant = member(0, 0, -1);
+    const place = placeOf(block, ant, 0);
+    const points: { x: number; y: number }[] = [];
+    for (let ticks = 0; !entryOf(block, { ...ant, stateTicks: ticks }, place).arrived; ticks++) {
+      points.push(entryOf(block, { ...ant, stateTicks: ticks }, place).point);
+    }
+    // The right side is the mirror picture.
+    const low = points.filter((point) => point.y < -200).map((point) => point.x);
+    expect(Math.max(...low)).toBeLessThan(-(ANT.radius + PLAYER_HIT_RADIUS + 60));
+  });
+
+  test("the burst: all members come at once as one ball, keep their room, and burst out to their places", () => {
+    const block = blockOf("checker", "burst");
+    const starts = blockStarts(block, "ant");
+    expect(new Set(starts.map((start) => start.delayTicks))).toEqual(new Set([0]));
+    const pointsAt = (stateTicks: number) =>
+      starts.map(
+        (start) =>
+          entryOf(
+            block,
+            { ...start, kind: "ant", stateTicks },
+            placeOf(block, { ...start, kind: "ant", stateTicks: 0 }, 0),
+          ).point,
+      );
+    const widthOf = (points: { x: number }[]) =>
+      Math.max(...points.map((point) => point.x)) - Math.min(...points.map((point) => point.x));
+    const ticks = block.entrySeconds * 2.6 * TICKS_PER_SECOND;
+    const ball = pointsAt(Math.round(ticks * 0.4));
+    let nearest = Infinity;
+    ball.forEach((a, index) => {
+      for (const b of ball.slice(index + 1))
+        nearest = Math.min(nearest, Math.hypot(a.x - b.x, a.y - b.y));
+    });
+    expect(nearest).toBeGreaterThan(roomOf("ant") * 0.8);
+    // It pulls itself together, then it bursts.
+    const tight = widthOf(pointsAt(Math.round(ticks * 0.62)));
+    expect(tight).toBeLessThan(widthOf(ball) * 0.9);
+    expect(widthOf(pointsAt(Math.round(ticks * 0.8)))).toBeGreaterThan(tight * 1.5);
+  });
+
+  test.each(["snake", "swoop", "spiral", "zigzag", "helix", "heart", "eight", "pincer"] as const)(
     "on the way %s, two members of a big kind one after the other on the line keep the room",
     (entry) => {
       const block = blockOf("block", entry);

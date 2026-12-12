@@ -3,9 +3,11 @@ import {
   ANT_QUEEN,
   BAND_MOTIONS,
   ENTERING_MOTIONS,
+  LONE_ENTRIES,
   BIG_CATERPILLAR,
   BLOCK_KINDS,
   SEED_CRACKER,
+  type BandFormation,
   type BlockEntry,
   type BlockFormation,
   type BlockKind,
@@ -259,6 +261,17 @@ export const BLOCK_PATTERNS: readonly BlockPattern[] = [
   { formation: "pillars", entry: "spiral", flights: 1, motion: "bounce" },
   { formation: "wings", entry: "fountain", flights: 2, motion: "breathe" },
   { formation: "block", entry: "rise", flights: 1, motion: "sweep" },
+  // The new ways in of 2026-12-12 (the user's wish: more variety of the ways in).
+  { formation: "ring", entry: "heart", flights: 1, motion: "orbit" },
+  { formation: "squads", entry: "helix", flights: 1, motion: "figure8" },
+  { formation: "checker", entry: "burst", flights: 1, motion: "ripple" },
+  { formation: "wings", entry: "pincer", flights: 1, motion: "split" },
+  { formation: "pillars", entry: "eight", flights: 1, motion: "bounce" },
+  { formation: "wedge", entry: "burst", flights: 1, motion: "dive" },
+  { formation: "coil", entry: "helix", flights: 1, motion: "breathe" },
+  { formation: "wheels", entry: "pincer", flights: 1, motion: "sway" },
+  { formation: "block", entry: "heart", flights: 2, motion: "pendulum" },
+  { formation: "wheels", entry: "eight", flights: 1, motion: "orbit" },
 ];
 
 /** The group of a wave of each kind of block. */
@@ -319,7 +332,9 @@ function withBandMoves(wave: Wave, pattern: PatternParts): Wave {
   const { entry, motion } = pattern;
   if (motion === undefined || !isOneOf(BAND_MOTIONS, motion)) return wave;
   if (isOneOf(ENTERING_MOTIONS, motion)) return withMoves(wave, { motion });
-  return entry === undefined ? wave : withMoves(wave, { entry, motion });
+  if (entry === undefined) return wave;
+  // Only one block of a wave can come as a ball: here, all blocks have the same way in.
+  return withMoves(wave, { entry: isOneOf(LONE_ENTRIES, entry) ? "corners" : entry, motion });
 }
 
 /**
@@ -327,21 +342,31 @@ function withBandMoves(wave: Wave, pattern: PatternParts): Wave {
  * block alone. A mixed wave has no formation: each block keeps its band (`content/rounds.ts`). Its motion is one of
  * `BAND_MOTIONS`: the bands move in step. A test checks these two rules for each level.
  */
-export type WaveMoves = BlockMoves & { formation?: BlockFormation };
+export type WaveMoves = BlockMoves & {
+  formation?: BlockFormation;
+  /**
+   * In a mixed wave: the own way in and the own formation of one of its blocks (the user's wish, 2026-12-12: more
+   * variety of the ways in). Thus one kind comes from the sides, for example, while the other one rises.
+   */
+  own?: Partial<Record<BlockGroup, { entry?: BlockEntry; formation?: BandFormation }>>;
+};
 
 /**
  * The wave with its moves for each of its blocks: a block alone also gets the formation. The way in and the motion do
- * not change the places of a mixed wave, only the flight to them and the motion of the bands together.
+ * not change the places of a mixed wave, only the flight to them and the motion of the bands together. A block with
+ * its `own` way in or formation keeps it.
  */
 export function withMoves(wave: Wave, moves: WaveMoves): Wave {
-  const { formation, ...rest } = moves;
+  const { formation, own, ...rest } = moves;
   const alone = blockMixOf(wave) === "alone";
   const moved: Wave = { ...wave };
   for (const key of BLOCKS) {
     const block = wave[key];
     if (block === undefined) continue;
     moved[key] =
-      alone && formation !== undefined ? { ...block, ...rest, formation } : { ...block, ...rest };
+      alone && formation !== undefined
+        ? { ...block, ...rest, formation }
+        : { ...block, ...rest, ...own?.[key] };
   }
   return moved;
 }

@@ -127,8 +127,23 @@ export const BLOCK_ENTRIES = [
   "rise",
   "sides",
   "fountain",
+  "helix",
+  "heart",
+  "eight",
+  "pincer",
+  "burst",
 ] as const;
 export type BlockEntry = (typeof BLOCK_ENTRIES)[number];
+
+/**
+ * The ways in for one block of a wave at most: in "burst", the block comes as one ball in the middle of the field. Two
+ * balls would fly in each other.
+ */
+export const LONE_ENTRIES = ["burst"] as const satisfies BlockEntry[];
+
+/** The formations for a block in its band of a mixed wave: straight rows, as high as the plain block. */
+export const BAND_FORMATIONS = ["block", "checker", "pillars"] as const satisfies BlockFormation[];
+export type BandFormation = (typeof BAND_FORMATIONS)[number];
 
 /** The motions of a block at its places: see `sim/motions.ts`. */
 export const BLOCK_MOTIONS = [

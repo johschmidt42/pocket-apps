@@ -56,13 +56,21 @@ const ENTRY: Record<BlockEntry, { time: number; evenSpeed: boolean; gap: number 
   rise: { time: 1.5, evenSpeed: true, gap: 1 },
   sides: { time: 1.3, evenSpeed: false, gap: 1 },
   fountain: { time: 1.4, evenSpeed: true, gap: 1 },
+  helix: { time: 2.9, evenSpeed: true, gap: 1.2 },
+  heart: { time: 3.2, evenSpeed: true, gap: 1.2 },
+  eight: { time: 4, evenSpeed: true, gap: 1.2 },
+  pincer: { time: 2.8, evenSpeed: true, gap: 1.2 },
+  burst: { time: 2.6, evenSpeed: true, gap: 0 },
 };
 
 /** The long ways in: each member follows one long path through the field, and takes its place only at its end. */
-type PathEntry = Extract<BlockEntry, "swoop" | "spiral" | "zigzag">;
+type PathEntry = Extract<
+  BlockEntry,
+  "swoop" | "spiral" | "zigzag" | "helix" | "heart" | "eight" | "pincer"
+>;
 
 /**
- * The height of the low passes of the ways "swoop", "zigzag" and "loop": along the bottom edge. There, an ant on its way
+ * The height of the low passes of the ways "swoop", "zigzag", "loop" and "pincer": along the bottom edge. There, an ant on its way
  * touches Seven even at the lowest place that he can reach. (The user's wish, 2026-12-08: before, Seven was safe from
  * all ways in at the bottom edge.)
  */
@@ -75,6 +83,10 @@ export const LOW_WAYS = [
   "zigzag",
   "loop",
   "rise",
+  "helix",
+  "heart",
+  "eight",
+  "pincer",
 ] as const satisfies BlockEntry[];
 
 /** The middle of the spiral of the way "spiral". */
@@ -89,6 +101,13 @@ const SPIRAL_MIDDLE: Point = { x: 0, y: -30 };
  * - "spiral": from over the middle, around the middle of the field in a spiral that gets smaller, up to the middle.
  * - "zigzag": across the field and back, lower each time, the last time along the bottom edge, then up through the
  *   middle.
+ * - "helix" (with "heart", "eight" and "pincer" new on 2026-12-12; the user missed variety in the ways in): the two
+ *   sides come down the middle as two strands that wind around each other, then each one bends out and up.
+ * - "heart": the two sides draw a heart: from the notch at the top over the round top of their half, down to the tip
+ *   near Seven, and up through its middle.
+ * - "eight": the two sides fly a large lying eight through the field, in opposite ways.
+ * - "pincer": the two sides come down along the side edges as the jaws of an ant, close along the bottom edge and turn
+ *   up in front of the middle. A gap stays between them: there, Seven is safe.
  */
 const PATH_POINTS: Record<PathEntry, { points: Point[]; leave: number }> = {
   swoop: {
@@ -135,12 +154,75 @@ const PATH_POINTS: Record<PathEntry, { points: Point[]; leave: number }> = {
     ],
     leave: 0.86,
   },
+  helix: {
+    points: [
+      // Four half turns around the middle line: the strands cross there.
+      ...Array.from({ length: 17 }, (_, step) => ({
+        x: -130 * Math.cos((step / 16) * 4 * Math.PI),
+        y: 540 - step * 52,
+      })),
+      { x: -230, y: -370 },
+      { x: -430, y: -290 },
+      { x: -500, y: -80 },
+      { x: -400, y: 100 },
+      { x: -220, y: 170 },
+    ],
+    leave: 0.88,
+  },
+  heart: {
+    points: [
+      { x: -30, y: 540 },
+      { x: -30, y: 330 },
+      { x: -60, y: 190 },
+      { x: -160, y: 290 },
+      { x: -330, y: 340 },
+      { x: -500, y: 270 },
+      { x: -570, y: 110 },
+      { x: -480, y: -70 },
+      { x: -290, y: -230 },
+      { x: -70, y: -370 },
+      { x: -25, y: -260 },
+      { x: -25, y: -80 },
+      { x: -40, y: 80 },
+    ],
+    leave: 0.88,
+  },
+  eight: {
+    points: [
+      { x: -920, y: 380 },
+      { x: -700, y: 250 },
+      // One full turn of a lying eight, from its top left.
+      ...Array.from({ length: 33 }, (_, step) => {
+        const angle = (5 / 4 + step / 16) * Math.PI;
+        return { x: 600 * Math.cos(angle), y: -60 + 240 * Math.sin(2 * angle) };
+      }),
+    ],
+    leave: 0.88,
+  },
+  pincer: {
+    points: [
+      { x: -740, y: 540 },
+      { x: -720, y: 250 },
+      { x: -710, y: -60 },
+      { x: -640, y: -300 },
+      { x: -480, y: BOTTOM_PASS },
+      { x: -260, y: BOTTOM_PASS },
+      { x: -150, y: -320 },
+      { x: -130, y: -120 },
+      { x: -170, y: 100 },
+    ],
+    leave: 0.86,
+  },
 };
 
 const SAMPLED: Record<PathEntry, SampledPath> = {
   swoop: samplePath(PATH_POINTS.swoop.points),
   spiral: samplePath(PATH_POINTS.spiral.points),
   zigzag: samplePath(PATH_POINTS.zigzag.points),
+  helix: samplePath(PATH_POINTS.helix.points),
+  heart: samplePath(PATH_POINTS.heart.points),
+  eight: samplePath(PATH_POINTS.eight.points),
+  pincer: samplePath(PATH_POINTS.pincer.points),
 };
 
 /**
@@ -149,10 +231,11 @@ const SAMPLED: Record<PathEntry, SampledPath> = {
  */
 function pathEntryPoint(entry: PathEntry, side: Side, place: Point, part: number): Point {
   const { leave } = PATH_POINTS[entry];
+  const path = SAMPLED[entry];
   const mirror = (point: Point): Point => ({ x: -side * point.x, y: point.y });
-  if (part <= leave) return mirror(alongPath(SAMPLED[entry], part / leave));
-  const end = mirror(alongPath(SAMPLED[entry], 1));
-  const before = mirror(alongPath(SAMPLED[entry], 0.97));
+  if (part <= leave) return mirror(alongPath(path, part / leave));
+  const end = mirror(alongPath(path, 1));
+  const before = mirror(alongPath(path, 0.97));
   const ahead = { x: end.x + (end.x - before.x) * 3, y: end.y + (end.y - before.y) * 3 };
   const t = smooth((part - leave) / (1 - leave));
   const rest = 1 - t;
@@ -633,6 +716,43 @@ const FOUNTAIN = {
   under: 120,
 };
 
+/**
+ * The way "burst": the members come from over the top edge as one ball that turns, down to `middle`. There it pulls
+ * itself together (`tight`, the warning), then it bursts, and each member flies out to its place. The ball is in the
+ * field at the part `arrive` of the way and bursts at `burst`. Its members keep the room of the kind: each one is
+ * `spread` rooms times the root of its number from the middle, a golden angle further than the one before it.
+ */
+const BURST = { middle: 60, arrive: 0.4, burst: 0.62, tight: 0.8, spread: 0.57, turns: 0.6 };
+const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+
+/** The point of a member on the way "burst" (`BURST`). */
+function burstPoint(block: AntGroup, member: InBlock, place: Point, part: number): Point {
+  const { middle, arrive, burst, tight, spread, turns } = BURST;
+  const room = roomOf(member.kind);
+  const radiusOf = (slot: number) => spread * room * Math.sqrt(slot + 0.5);
+  const slot = member.row * block.columns + member.column;
+  const top = FIELD.height / 2 + radiusOf(block.rows * block.columns) + room;
+  const inBall = (at: number): Point => {
+    const down = smooth(Math.min(at / arrive, 1));
+    const pull = smooth(clamp((at - arrive) / (burst - arrive), 0, 1));
+    const radius = radiusOf(slot) * (1 - (1 - tight) * pull);
+    const angle = slot * GOLDEN_ANGLE + 2 * Math.PI * turns * at;
+    return {
+      x: Math.cos(angle) * radius,
+      y: top + (middle - top) * down + Math.sin(angle) * radius,
+    };
+  };
+  if (part <= burst) return inBall(part);
+  const from = inBall(burst);
+  const out = (part - burst) / (1 - burst);
+  // Fast at first, as a burst, and slow at the place.
+  const ease = 1 - (1 - out) ** 3;
+  return { x: from.x + (place.x - from.x) * ease, y: from.y + (place.y - from.y) * ease };
+}
+
+/** The ways in on which the two sides cross each other more than one time. */
+const CROSSING_WAYS = ["helix", "eight"] as const satisfies BlockEntry[];
+
 /** The start of the way "sides": out of the field at its side edge, a little over the height of its place. */
 const sidesStart = (side: Side, place: Point): Point => ({
   x: side * (FIELD.width / 2 + 100),
@@ -646,11 +766,12 @@ const sidesStart = (side: Side, place: Point): Point => ({
  *   chain. Each one leaves the line to its place a little before the line is over its place.
  * - "rain": straight down from over its place, with a small swing.
  * - "loop": from its top corner, a full loop in the field at its side, down to the bottom edge, then up to its place.
- * - "swoop", "spiral", "zigzag": the long ways in (`PATH_POINTS`).
+ * - "swoop", "spiral", "zigzag", "helix", "heart", "eight", "pincer": the long ways in (`PATH_POINTS`).
  * - "rise": from under the bottom edge: the head of each column shows first, then the column rises past Seven as one
  *   train to its places (`RISE`).
  * - "sides": from its side edge, nearly level, on a soft curve to its place.
  * - "fountain": near the middle of the top edge straight down, then out and up to its place (`FOUNTAIN`).
+ * - "burst": in a ball to the middle of the field, then out to its place (`BURST`).
  */
 function entryPoint(block: AntGroup, member: InBlock, place: Point, part: number): Point {
   const side = member.side;
@@ -717,7 +838,13 @@ function entryPoint(block: AntGroup, member: InBlock, place: Point, part: number
     case "swoop":
     case "spiral":
     case "zigzag":
+    case "helix":
+    case "heart":
+    case "eight":
+    case "pincer":
       return pathEntryPoint(block.entry, side, place, part);
+    case "burst":
+      return burstPoint(block, member, place, part);
     case "rise": {
       // The members of a column rise as one train under their places, each row the room of a row behind the row over
       // it: the head of the train peeks, the rest waits under the edge. It moves to the sides with the block.
@@ -802,6 +929,10 @@ function sharedPart(entry: BlockEntry): number {
     case "swoop":
     case "spiral":
     case "zigzag":
+    case "helix":
+    case "heart":
+    case "eight":
+    case "pincer":
       return PATH_POINTS[entry].leave;
     case "fountain":
       return FOUNTAIN.line;
@@ -809,6 +940,7 @@ function sharedPart(entry: BlockEntry): number {
     case "rain":
     case "rise":
     case "sides":
+    case "burst":
       return 0;
   }
 }
@@ -852,12 +984,14 @@ export type BlockStart = {
  * - "snake": each flight comes from one side, in turns from the left and from the right. The members with the
  *   farthest places come first.
  * - "rain": column by column from one side, in turns from the left and from the right.
- * - "swoop", "spiral": as "corners": each half of the block on its own path, as mirror pictures that cross.
+ * - "swoop", "spiral", "helix", "heart", "eight", "pincer": as "corners": each half of the block on its own path, as
+ *   mirror pictures.
  * - "zigzag": as "snake": each flight from one side.
  * - "rise": as "rain", from under the bottom edge; the members of a column come together, one train.
  * - "sides": each half of the block from its own side edge, all rows at the same time, and in each row the inner
  *   member first.
  * - "fountain": each half of each flight on its own line near the middle of the top edge, the farthest place first.
+ * - "burst": all members of a flight at the same time, as one ball.
  * - The ways on which the members fly one after the other on one line ("snake", "loop" and the long ways) keep the
  *   room of the kind between two members (`chainGap()`).
  * - A block whose motion brings it into the field (`ownsEntry()`, the flyby and the lanes) has no way in: all members start at once
@@ -887,8 +1021,13 @@ export function blockStarts(block: AntGroup, kind: BlockKind): BlockStart[] {
       case "loop":
       case "swoop":
       case "spiral":
+      case "helix":
+      case "heart":
+      case "eight":
+      case "pincer":
       case "sides":
       case "fountain":
+      case "burst":
         return cornerSide(member);
       case "snake":
       case "rain":
@@ -910,12 +1049,22 @@ export function blockStarts(block: AntGroup, kind: BlockKind): BlockStart[] {
       case "loop":
       case "swoop":
       case "spiral":
-        // Row by row, and in each row the outer member first at each corner.
-        return rankOf(
-          member,
-          (other) => other.flight === member.flight && sideOf(other) === side,
-          (a, b) => a.inFlight - b.inFlight || Math.abs(b.place.x) - Math.abs(a.place.x),
+      case "helix":
+      case "heart":
+      case "eight":
+      case "pincer":
+        // Row by row, and in each row the outer member first at each corner. Where the two sides cross, the right one
+        // comes half a step later: it flies through the gaps of the left one.
+        return (
+          rankOf(
+            member,
+            (other) => other.flight === member.flight && sideOf(other) === side,
+            (a, b) => a.inFlight - b.inFlight || Math.abs(b.place.x) - Math.abs(a.place.x),
+          ) + (side === 1 && isOneOf(CROSSING_WAYS, block.entry) ? 0.5 : 0)
         );
+      case "burst":
+        // The whole ball comes at once.
+        return 0;
       case "snake":
       case "zigzag":
         // The farthest place first.

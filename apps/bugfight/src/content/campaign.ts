@@ -186,7 +186,7 @@ export type CampaignLevel = {
        * Optional. The moves of the blocks of each wave, in the order of the waves: the way in, the motion at the places
        * and, for a block alone, the formation (null: the classic block from the corners that sways). The user's wishes:
        * long, complex paths first (2026-12-07), and much more variety (2026-12-10): no two waves of a level have the
-       * same motion or the same way in.
+       * same motion or the same way in. In a mixed wave, a kind can have its own way in (`own`, 2026-12-12).
        */
       moves?: (WaveMoves | null)[];
       /** Optional. True if the roof crumbles in each wave: big clods and crumbs fall (`ROOF.waves`). */
@@ -333,13 +333,14 @@ export const CAMPAIGN: CampaignPart[] = [
         kind: "waves",
         form: "entrance",
         waves: [["ants"], ["fireants"], ["ants", "leafcutters"], ["woodants"]],
-        // The wings come from the sides and circle; the wheels of the fire ants turn and drift; the mixed bands dive;
-        // the squads of the wood ants fly a figure eight.
+        // The flying ants draw a heart and turn in rings; the wheels of the fire ants turn and drift; then the flying
+        // ants come from the sides while the leafcutter ants fall as rain; the wood ants come as a helix of two strands,
+        // and their squads fly a figure eight.
         moves: [
-          { formation: "wings", entry: "sides", motion: "orbit" },
+          { formation: "ring", entry: "heart", motion: "orbit" },
           { formation: "wheels", entry: "swoop", motion: "sway" },
-          { entry: "rain", motion: "dive" },
-          { formation: "squads", entry: "zigzag", motion: "figure8" },
+          { entry: "sides", motion: "dive", own: { leafcutters: { entry: "rain" } } },
+          { formation: "squads", entry: "helix", motion: "figure8" },
         ],
         amount: 0.8,
         onlyPrimary: false,
@@ -357,13 +358,18 @@ export const CAMPAIGN: CampaignPart[] = [
           ["fireants", "woodants"],
           ["ants", "carpenters"],
         ],
-        // The pillars of the carpenter ants rise from under the bottom edge and swing; the bands drop in as a fountain
-        // and bounce from the edges; the fire ants and the wood ants fly by from the sides; the last bands circle.
+        // The pillars of the carpenter ants rise from under the bottom edge and swing; the leafcutter ants drop in as a
+        // fountain while the wood ants close around Seven as the jaws of an ant; the fire ants and the wood ants fly by
+        // from the sides; the last flying ants zigzag through the field while the carpenter ants come from the sides.
         moves: [
           { formation: "pillars", entry: "rise", motion: "pendulum" },
-          { entry: "fountain", motion: "bounce" },
+          { entry: "fountain", motion: "bounce", own: { woodants: { entry: "pincer" } } },
           { motion: "flyby" },
-          { entry: "zigzag", motion: "orbit" },
+          {
+            entry: "zigzag",
+            motion: "orbit",
+            own: { carpenters: { entry: "sides", formation: "checker" } },
+          },
         ],
         amount: 0.85,
         onlyPrimary: false,
@@ -399,13 +405,22 @@ export const CAMPAIGN: CampaignPart[] = [
           ["fireants", "carpenters"],
           ["ants", "fireants", "leafcutters"],
         ],
-        // The bands sweep from side to side and come lower at each turn. (The lanes were in the third wave: with the
-        // carpenter ants that dive, they took twice as long for the bot and were too hard after the first workshop.)
+        // The leafcutter ants fly a large lying eight, then the bands sweep from side to side and come lower at each
+        // turn; the fire ants rise while the carpenter ants cross the field as a snake; at the end, three kinds come on
+        // three ways. (The lanes were in the third wave: with the carpenter ants that dive, they took twice as long for
+        // the bot and were too hard after the first workshop.)
         moves: [
           null,
-          { entry: "zigzag", motion: "sweep" },
-          { entry: "rise", motion: "sway" },
-          { entry: "corners", motion: "orbit" },
+          { entry: "eight", motion: "sweep", own: { carpenters: { entry: "corners" } } },
+          { entry: "rise", motion: "sway", own: { carpenters: { entry: "snake" } } },
+          {
+            entry: "loop",
+            motion: "orbit",
+            own: {
+              fireants: { entry: "sides", formation: "checker" },
+              leafcutters: { entry: "rain" },
+            },
+          },
         ],
         amount: 0.9,
         onlyPrimary: false,
@@ -426,10 +441,11 @@ export const CAMPAIGN: CampaignPart[] = [
           ["trapjaws"],
           ["armyants", "carpenters", "ants"],
         ],
-        // The kamikaze ants drop in as a fountain to their staggered rows, and a wave runs through them.
+        // The kamikaze ants come as one ball that bursts in the middle of the field into their staggered rows, and a
+        // wave runs through them; the carpenter ants fly a spiral while the wood ants drop in as a fountain.
         moves: [
-          { formation: "checker", entry: "fountain", motion: "ripple" },
-          { entry: "spiral", motion: "split" },
+          { formation: "checker", entry: "burst", motion: "ripple" },
+          { entry: "spiral", motion: "split", own: { woodants: { entry: "fountain" } } },
           null,
           { motion: "flyby" },
         ],
@@ -463,13 +479,15 @@ export const CAMPAIGN: CampaignPart[] = [
           ["carpenters", "woodants"],
           ["armyants", "fireants"],
         ],
-        // The fire ants turn in coils that get larger and smaller; the rows of the ants and the leafcutter ants slide
-        // through the field as in lanes. (The lanes with the carpenter ants that dive were too hard for the bot.)
+        // The fire ants come as a helix and turn in coils that get larger and smaller; the rows of the ants and the
+        // leafcutter ants slide through the field as in lanes (the lanes with the carpenter ants that dive were too
+        // hard for the bot); the carpenter ants zigzag while the wood ants come from the sides; the last fire ants draw
+        // a heart.
         moves: [
-          { formation: "coil", entry: "loop", motion: "breathe" },
+          { formation: "coil", entry: "helix", motion: "breathe" },
           { motion: "lanes" },
-          { entry: "zigzag", motion: "dive" },
-          { entry: "swoop", motion: "sway" },
+          { entry: "zigzag", motion: "dive", own: { woodants: { entry: "sides" } } },
+          { entry: "heart", motion: "sway" },
         ],
         amount: 0.85,
         onlyPrimary: false,
@@ -488,12 +506,21 @@ export const CAMPAIGN: CampaignPart[] = [
           ["kamikazes", "carpenters", "ants"],
           ["woodants", "leafcutters", "carpenters"],
         ],
+        // The longest level: in each wave with bands, each kind has its own way in.
         moves: [
-          { entry: "spiral", motion: "figure8" },
+          { entry: "spiral", motion: "figure8", own: { woodants: { entry: "rain" } } },
           { motion: "flyby" },
-          { entry: "fountain", motion: "sweep" },
-          { entry: "rise", motion: "split" },
-          { entry: "sides", motion: "sway" },
+          { entry: "fountain", motion: "sweep", own: { leafcutters: { entry: "snake" } } },
+          {
+            entry: "corners",
+            motion: "split",
+            own: { kamikazes: { entry: "burst" }, carpenters: { entry: "rise" } },
+          },
+          {
+            entry: "eight",
+            motion: "sway",
+            own: { woodants: { entry: "sides" }, carpenters: { entry: "pincer" } },
+          },
         ],
         amount: 1,
         onlyPrimary: false,
