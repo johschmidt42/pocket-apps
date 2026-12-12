@@ -7,7 +7,7 @@ import type { SevenColor } from "../content/seven-colors.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { ACTION_FONT } from "./action-font.ts";
 import { CHOICE_ITEM } from "./choice-style.ts";
-import { BOSS_ICONS } from "./enemy-icons.tsx";
+import { BOSS_ICONS, LEVEL_ICONS } from "./enemy-icons.tsx";
 import { fogOf, MAP_PLACES, MAP_SIZES, pathStep, shownSteps } from "./map-places.ts";
 import { SEVEN_COLOR_ICONS } from "./seven-color-icons.tsx";
 import { useTexts } from "./texts.ts";
@@ -17,28 +17,37 @@ import { useUiSound } from "./ui-sound.ts";
 const FOG =
   "absolute grid -translate-1/2 place-items-center rounded-full border-[0.25cqw] border-dashed border-[#b9c4b0]/60 bg-[rgb(8_14_10/0.5)] text-[2.4cqw] font-black text-[#e6d2ad]/80";
 
-/** What stands on the button of a level: the face of a boss, the tool of a workshop, or the number of the level. */
+/** A picture on the button of a level, with a warm glow behind it: a dark figure shows on the dark wood too. */
+function picture(icon: ReactNode): ReactNode {
+  return (
+    <svg
+      viewBox="0 0 40 40"
+      aria-hidden="true"
+      className="size-[78%] drop-shadow-[0_0_0.35cqw_#ffd98a]"
+    >
+      {icon}
+    </svg>
+  );
+}
+
+/**
+ * What stands on the button of a level: the face of a boss, the tool of a workshop, the sign of the level
+ * (`LEVEL_ICONS`), or its number.
+ */
 function signOf(level: CampaignLevel, index: number): ReactNode {
   switch (level.kind) {
     case "boss":
-      return (
-        // A warm glow behind the face: a dark boss shows on the dark wood too.
-        <svg
-          viewBox="0 0 40 40"
-          aria-hidden="true"
-          className="size-[78%] drop-shadow-[0_0_0.35cqw_#ffd98a]"
-        >
-          {BOSS_ICONS[level.boss]}
-        </svg>
-      );
+      return picture(BOSS_ICONS[level.boss]);
     case "workshop": {
       const Icon = level.fork === undefined ? Wrench : Split;
       return <Icon aria-hidden="true" className="size-[2.7cqw]" />;
     }
     case "waves":
     case "lesson":
-    case "hazard":
-      return index + 1;
+    case "hazard": {
+      const icon = LEVEL_ICONS[level.id];
+      return icon === undefined ? index + 1 : picture(icon);
+    }
   }
 }
 

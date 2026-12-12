@@ -1,7 +1,7 @@
 import type { BoostKind } from "./drops.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { waveOfChoices } from "./rounds.ts";
-import { NO_DAMAGE_BONUS, PLAYER } from "./tuning.ts";
+import { ALL_POLLEN_BONUS, NO_DAMAGE_BONUS, PLAYER } from "./tuning.ts";
 import { LEAST_SPOTS, NO_UPGRADES, spotPrice, type UpgradeName } from "./upgrades.ts";
 import {
   forkOf,
@@ -170,7 +170,7 @@ export type CampaignLevel = {
   /**
    * The grains of pollen that the level has in all, when nothing hurts Seven and he gets each one (the user's wish,
    * 2026-12-12: fixed sums, so that the prices of the workshops can fit them). 0 in a workshop. The enemies share them
-   * (`sim/pollen-budget.ts`); the bonus for no damage (`bonusOf()`) comes on top.
+   * (`sim/pollen-budget.ts`); the bonuses (`bonusesOf()`) come on top.
    */
   pollen: number;
 } & (
@@ -649,13 +649,35 @@ export function partOf(level: CampaignLevel): CampaignPart {
   return found.part;
 }
 
-/** The bonus of a level: a part of its pollen, if Seven took no damage. */
-export function bonusOf(pollen: number, hurt: boolean): number {
-  return hurt ? 0 : Math.round(pollen * NO_DAMAGE_BONUS);
+/** The two bonuses of a won level, in grains. Each one is 0 if Seven did not earn it. */
+export type Bonuses = {
+  /** A part of the pollen that he collected, if he took no damage (`NO_DAMAGE_BONUS`). */
+  noDamage: number;
+  /** A part of the pollen of the level, if he collected all of it (`ALL_POLLEN_BONUS`). */
+  allPollen: number;
+};
+
+/** The bonuses of a won level in which Seven collected `pollen` grains. */
+export function bonusesOf(level: CampaignLevel, pollen: number, hurt: boolean): Bonuses {
+  return {
+    noDamage: hurt ? 0 : Math.round(pollen * NO_DAMAGE_BONUS),
+    allPollen: pollen >= level.pollen ? Math.round(level.pollen * ALL_POLLEN_BONUS) : 0,
+  };
+}
+
+/** The pollen of a won level with its bonuses. */
+function withBonuses(level: CampaignLevel, pollen: number, hurt: boolean): number {
+  const { noDamage, allPollen } = bonusesOf(level, pollen, hurt);
+  return pollen + noDamage + allPollen;
+}
+
+/** The most pollen that a level gives: all its pollen and both bonuses. */
+export function mostPollenOf(level: CampaignLevel): number {
+  return withBonuses(level, level.pollen, false);
 }
 
 /**
- * The new grains of a won level: its pollen and its bonus, without the grains that Seven earned in the level before. A
+ * The new grains of a won level: its pollen and its bonuses, without the grains that Seven earned in the level before. A
  * level gives its pollen only one time: a new try gives only what he missed (the sums of the levels are fixed).
  */
 export function newPollen(
@@ -664,7 +686,19 @@ export function newPollen(
   pollen: number,
   hurt: boolean,
 ): number {
-  return Math.max(pollen + bonusOf(pollen, hurt) - (progress.earned[level.id] ?? 0), 0);
+  return Math.max(withBonuses(level, pollen, hurt) - (progress.earned[level.id] ?? 0), 0);
+}
+
+/**
+ * The pollen of Seven while he plays a level: what he has, and the grains of this game that he does not have yet. The
+ * bonuses come only at the end.
+ */
+export function pollenInGame(
+  progress: CampaignProgress,
+  level: CampaignLevel,
+  pollen: number,
+): number {
+  return progress.pollen + Math.max(pollen - (progress.earned[level.id] ?? 0), 0);
 }
 
 /**

@@ -11,7 +11,7 @@ const LINE = "font-bold [text-shadow:0_2px_8px_rgb(0_0_0/0.8)]";
 
 /** The end of a level of the campaign: its pollen, the pollen that Seven has now, and the way back to the map. */
 export type CampaignEnd = {
-  /** The pollen of the won level with its bonus. Null after a lost level. */
+  /** The pollen of the won level with its bonuses. Null after a lost level. */
   result: LevelResult | null;
   /** The pollen that Seven has now. */
   owned: number;
@@ -25,7 +25,7 @@ export type CampaignEnd = {
 
 /**
  * The screen after a game: "won" or "lost". In the free play, a new game or the way back to the title. In the
- * campaign, a won level fills the jar of pollen and shows the bonus, and "Continue" goes to the map; after a lost
+ * campaign, a won level fills the jar of pollen and shows the bonuses, and "Continue" goes to the map; after a lost
  * level, the level starts again.
  */
 export function EndScreen({
@@ -45,25 +45,31 @@ export function EndScreen({
 }) {
   const texts = useTexts();
   if (campaign !== null && won) {
+    const { noDamage = 0, allPollen = 0 } = campaign.result ?? {};
+    const bonuses = [
+      ...(noDamage > 0 ? [texts.noDamageBonus(noDamage)] : []),
+      ...(allPollen > 0 ? [texts.allPollenBonus(allPollen)] : []),
+    ];
     return (
       <ScreenFrame
         title={
           campaign.result?.part == null ? texts.levelWon : texts.partCleared[campaign.result.part]
         }
         dim
+        compact
       >
         <PollenJar
           pollen={score}
           all={campaign.result?.all ?? score}
           after={
             <>
-              {campaign.result !== null && campaign.result.bonus > 0 && (
-                <p className={cn(LINE, "text-[1.7cqw] text-[#ffd83a]")}>
-                  {texts.noDamageBonus(campaign.result.bonus)}
-                </p>
+              {bonuses.length > 0 && (
+                // In one line: the screen with the jar is as high as the field.
+                <p className={cn(LINE, "text-[1.7cqw] text-[#ffd83a]")}>{bonuses.join(" · ")}</p>
               )}
               {campaign.result !== null &&
-                campaign.result.gained < campaign.result.pollen + campaign.result.bonus && (
+                campaign.result.gained <
+                  campaign.result.pollen + campaign.result.noDamage + campaign.result.allPollen && (
                   // Seven played the level before: it gives each grain only one time.
                   <p className={cn(LINE, "text-[1.7cqw] text-[#ffd83a]")}>
                     {texts.newPollen(campaign.result.gained)}

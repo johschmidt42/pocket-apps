@@ -4,7 +4,8 @@ import { DARK_WOOD } from "./wood-style.ts";
 import { useTexts } from "./texts.ts";
 
 /**
- * The score at the top left of the field: the grains of pollen that Seven collected.
+ * The number at the top left of the field (`pollen` in `Hud`): in the campaign all pollen of Seven, in the free play the
+ * grains that he collected in this game.
  * The number pops when it changes.
  */
 export function Score({ score }: { score: number }) {

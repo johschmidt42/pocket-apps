@@ -124,7 +124,7 @@ The parts that each kind of level needs. The lesson, the hazard level and the en
 
 - **The title** has three buttons: "Campaign" ("Kampagne", the main button: the Enter key does the same), "Free Play" ("Freies Spiel", the setup of each game, as before) and "Settings". The free play stays: it has all enemies, bosses and locations (the answer to the open question).
 - **The levels** are in `src/content/campaign.ts`: the parts of the campaign (today the tutorial), each with its location and its levels in their order. A level has an id, its kind and its content. Today the tutorial has the lessons "First Wings" and "The Toolbox" (see "The lesson" below), the shower of rain (see "Hazard levels" below) and the mini boss. The encounter comes later.
-- **The map** (`ui/campaign-screen.tsx`, `ui/level-map.tsx`; the user's wish, 2026-12-12: "the steps of a chapter as a snake; each mini boss is a curve and can be larger; the end boss is very large, in the middle or so"): the path of a part winds from the top left around the map. In chapter 1, the bullet ant sits in the right curve and the seed cracker in the left curve, with their faces, larger than the other levels. The queen sits very large in the middle. A workshop shows a wrench, the fork two arrows. The places are in `ui/map-places.ts`.
+- **The map** (`ui/campaign-screen.tsx`, `ui/level-map.tsx`; the user's wish, 2026-12-12: "the steps of a chapter as a snake; each mini boss is a curve and can be larger; the end boss is very large, in the middle or so"): the path of a part winds from the top left around the map. In chapter 1, the bullet ant sits in the right curve and the seed cracker in the left curve, with their faces, larger than the other levels. The queen sits very large in the middle. A workshop shows a wrench, the fork two arrows. The levels of the tutorial show what the player meets there: an aphid, an ant and a raindrop (the user, 2026-12-12; `LEVEL_ICONS`). The other levels show their numbers. The places are in `ui/map-places.ts`.
   - The map shows the levels that the player won (with a check) and the next level, where a small Seven waits. The level after it is in the fog with a question mark, always in the size of a step: it does not tell that a mini boss comes. The rest of the path is hidden: the player does not see where it goes (the user, 2026-12-01). Only the dark shadow of the end boss waits in the middle from the start: it is the goal.
   - A click on a won level chooses it again. At the bottom left: the name of the chosen level (and "Boss fight" under a boss fight) and its pollen. At the bottom right: "Start", the pollen and the spots of Seven. Between them, Seven waits. The map does not say that a level has waves: the waves are only inside the game (the user's wish). After the last level, the map says "Chapter 1 complete! Chapter 2 comes soon." The scene of the part is behind the map.
 - **A level of the campaign** plays as a game of the free play, with these differences: the weapons are the defaults ("Kernspucker" and the chestnut rocket, until the workshop), the toughness, the pollen and the drops are normal (see "Drops"; no drops by chance before and in the Toolbox, which teaches them). The fire power starts at level 1, and the workshop makes it stronger. A boss drops no drop.
@@ -200,7 +200,7 @@ each part: the tutorial and chapter 1:
 - **A checkpoint:** a won level saves the progress as before, and the next level of the part starts at once: no screen,
   no map, no slow motion, no fanfare. The picture goes on, and Seven keeps his place and his spots; his weapons are
   full again. The sign at the bottom right shows a turning circle with "Checkpoint" for 2 seconds (the user's idea: a spinner, as games show a save), with no sound. It stands for the save too: one sign is enough.
-- **The pollen:** the counter at the top left goes on over all levels. The jar comes once, at the end of the part (after
+- **The pollen:** the counter at the top left shows all pollen of Seven, as in each level of the campaign (the user, 2026-12-12). It grows with each grain that he does not have yet: in a replay, only with the grains that he missed before. A lost game keeps nothing. The jar comes once, at the end of the part (after
   the mini boss), with the pollen of all its levels.
 - **A death:** "Play again" starts at the last checkpoint: the start of the level, with the pollen and the upgrades of
   then.
@@ -364,8 +364,8 @@ All numbers go into `src/content/tuning.ts`, as today: pollen, the bonus, the dr
   In all: 300 before the first workshop of the nest, 240 more before the second, 130 more before the third.
 
 - **How it falls** (`src/sim/pollen-budget.ts`, `dropShare()` in `src/sim/loot.ts`): each wave has the same part of the sum. Its enemies share it by chance, and the last one drops the rest. A boss keeps 60 % for the shower at its death. In the hazard levels, pollen that Seven does not shoot is lost: the nuptial flight, the honey chamber and the rain give all their pollen only to a perfect player.
-- **A level gives its pollen one time:** a replay gives only what the player missed before (`campaign.earned` in the data file). Else the player could play the first level again and again for an upgrade. The map shows "Pollen from this level: 12 of 18": the sum with the bonus for no damage.
-- **Bonus:** a level without damage gives a fifth more pollen. (It was half more until 65.0. Claude lowered it: else the bonus decides about the upgrades more than the pollen of the levels.)
+- **A level gives its pollen one time:** a replay gives only what the player missed before (`campaign.earned` in the data file). Else the player could play the first level again and again for an upgrade. The map shows "Pollen from this level: 12 of 20": the sum with both bonuses.
+- **Bonus:** a level without damage gives a fifth more pollen. (It was half more until 65.0. Claude lowered it: else the bonus decides about the upgrades more than the pollen of the levels.) A level in which Seven collects all pollen gives a tenth more (the user, 2026-12-12). The end screen shows both bonuses in one line.
 - The free play has no sum: there, pollen falls by chance.
 - The player spends pollen in the workshop.
 - **The score is separate.** It comes from the performance and shows at the end of a level: kills, hit rate, no damage. A purchase does not lower the score.
@@ -516,6 +516,7 @@ These points in DESIGN.md do not agree with the campaign. Change them when we bu
 
 ## Wishes for later
 
+- **Seven flies around the chosen level on the map** (the user, 2026-12-12): in place of the small Seven that hops over the next level, Seven flies in circles around the level that the player chose, all the time. Not built yet.
 - **Battle music for each boss** (the user, 2026-12-12: "boss fights brauchen ihre eigene Kampfmusik, also jeder Boss seine eigene"): each boss fight gets its own track, not one shared track. Not built yet.
 
 ## Open questions

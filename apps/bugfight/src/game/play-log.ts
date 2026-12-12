@@ -23,7 +23,7 @@ export type PlayLog = {
    */
   ended: (
     state: GameState,
-    result: Pick<LevelResult, "bonus" | "gained"> | null,
+    result: Pick<LevelResult, "noDamage" | "allPollen" | "gained"> | null,
     progress: CampaignProgress,
   ) => void;
   /** The player bought something in a workshop: an upgrade, a spot or a way. */
@@ -86,7 +86,9 @@ export function createPlayLog(write: (line: string) => void): PlayLog {
     ended(state, result, progress) {
       const counts = `${timeOf(state)}, hits ${String(hits)}, special shots ${String(specials)}, ${pollenOf(state)}`;
       const gain =
-        result === null ? "" : `, bonus ${String(result.bonus)}, new ${String(result.gained)}`;
+        result === null
+          ? ""
+          : `, bonus ${String(result.noDamage)} (no damage) + ${String(result.allPollen)} (all pollen), new ${String(result.gained)}`;
       add(
         `${state.over === null ? "LEFT" : state.over.toUpperCase()} after ${counts}${gain} | has ${kitOf(progress)}`,
       );

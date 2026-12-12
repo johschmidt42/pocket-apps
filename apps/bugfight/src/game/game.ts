@@ -3,7 +3,9 @@ import { DEFAULT_SEVEN_COLOR, type SevenColor } from "../content/seven-colors.ts
 import { DROPS } from "../content/drops.ts";
 import type { CampaignFlow, CampaignProgress, SavedSetup } from "../schema.ts";
 import {
-  bonusOf,
+  bonusesOf,
+  pollenInGame,
+  type Bonuses,
   CAMPAIGN_WEAPONS,
   NEW_PROGRESS,
   CAMPAIGN_LEVELS,
@@ -175,8 +177,10 @@ export type Hud = {
   level: number;
   /** The weapon that Seven carries: his primary weapon or the gas. */
   weapon: WeaponName;
-  /** The grains of pollen that Seven collected. */
+  /** The grains of pollen that Seven collected in this game (in a journey: in all its levels). */
   score: number;
+  /** The number at the top left: in the campaign all pollen of Seven, in the free play the pollen of this game. */
+  pollen: number;
   /** The special weapon: on the right mouse button. */
   special: SpecialWeapon;
   /** True if Seven has only his primary weapon: the cockpit shows no special weapon. */
@@ -213,13 +217,12 @@ export type Hud = {
 export type Mode = "campaign" | "free";
 
 /**
- * The pollen of a won level of the campaign: what Seven collected, all pollen of the level (its fixed sum), the bonus for
- * no damage, and the new grains that he keeps: a level gives its pollen only one time (`newPollen()`).
+ * The pollen of a won level of the campaign: what Seven collected, all pollen of the level (its fixed sum), its bonuses,
+ * and the new grains that he keeps: a level gives its pollen only one time (`newPollen()`).
  */
-export type LevelResult = {
+export type LevelResult = Bonuses & {
   pollen: number;
   all: number;
-  bonus: number;
   gained: number;
   /** The part of the campaign that the player cleared in one journey (`?flow=journey`), or null after one level. */
   part: PartId | null;
@@ -449,7 +452,13 @@ function waitsForPollen(state: GameState, endSeconds: number): boolean {
 }
 
 /** The sums of the pollen at the start of a journey through a part of the campaign. */
-const NO_JOURNEY: Omit<LevelResult, "part"> = { pollen: 0, all: 0, bonus: 0, gained: 0 };
+const NO_JOURNEY: Omit<LevelResult, "part"> = {
+  pollen: 0,
+  all: 0,
+  noDamage: 0,
+  allPollen: 0,
+  gained: 0,
+};
 /** The log of the play notes a picture that came later than this after the one before. */
 const LATE_PICTURE_SECONDS = 0.25;
 /** Seven is at the shop of the mechanic: the workshop opens after this time. */
@@ -748,6 +757,14 @@ export function createGame(
     if (change("pause")) controls.release();
   });
 
+  /**
+   * The number at the top left. In the campaign, all pollen of Seven (the user, 2026-12-12), and it grows while he
+   * collects. A lost game keeps nothing. In the free play, the pollen of this game.
+   */
+  const shownPollen = (): number => {
+    if (mode !== "campaign" || level === null) return state.score;
+    return state.over === "lost" ? progress.pollen : pollenInGame(progress, level, state.score);
+  };
   const readHud = (): Hud => ({
     gauge: hudGaugeOf(state.player),
     spots: state.player.spots,
@@ -755,6 +772,7 @@ export function createGame(
     weapon: state.player.weapon,
     // The journey counts all its pollen.
     score: journey.pollen + state.score,
+    pollen: shownPollen(),
     special: state.player.special,
     onlyPrimary: state.player.onlyPrimary,
     charges: state.player.charges,
@@ -915,18 +933,19 @@ export function createGame(
   const recordWin = () => {
     if (mode !== "campaign" || level === null) return;
     // At the end of a journey, the jar shows the pollen of all its levels.
-    const bonus = bonusOf(state.score, hurt);
+    const bonuses = bonusesOf(level, state.score, hurt);
     const gained = newPollen(progress, level, state.score, hurt);
     result = {
       pollen: journey.pollen + state.score,
       all: journey.all + level.pollen,
-      bonus: journey.bonus + bonus,
+      noDamage: journey.noDamage + bonuses.noDamage,
+      allPollen: journey.allPollen + bonuses.allPollen,
       gained: journey.gained + gained,
       part: journeyOn() && journeyNext() === null ? partOf(level).id : null,
     };
     winLevel(level, state.score, hurt, state.player.spots);
     // The log has one line for each level, also in a journey.
-    log?.ended(state, { bonus, gained }, progress);
+    log?.ended(state, { ...bonuses, gained }, progress);
   };
 
   /** The level counts as won, with its pollen. A new level opens on the map: the sound plays when the map shows it. */

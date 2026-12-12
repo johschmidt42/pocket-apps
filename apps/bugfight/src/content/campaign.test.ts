@@ -12,7 +12,9 @@ import {
   dropsIn,
   movesOfWave,
   formOf,
-  bonusOf,
+  bonusesOf,
+  mostPollenOf,
+  pollenInGame,
   CAMPAIGN,
   CAMPAIGN_LEVELS,
   CAMPAIGN_WEAPONS,
@@ -349,9 +351,22 @@ describe("the campaign", () => {
     ).toThrow();
   });
 
-  it("gives a bonus of a fifth of the pollen for a level without damage", () => {
-    expect(bonusOf(41, false)).toBe(8);
-    expect(bonusOf(41, true)).toBe(0);
+  it("gives a fifth more for no damage, and a tenth of the level more for all its pollen", () => {
+    const level = levelOf("nest-entrance");
+    expect(level.pollen).toBe(40);
+    expect(bonusesOf(level, 39, false)).toEqual({ noDamage: 8, allPollen: 0 });
+    expect(bonusesOf(level, 40, true)).toEqual({ noDamage: 0, allPollen: 4 });
+    expect(mostPollenOf(level)).toBe(52);
+    expect(mostPollenOf(levelOf("workshop"))).toBe(0);
+  });
+
+  it("counts the pollen of Seven in a game: only the grains that he did not earn in this level before", () => {
+    const level = levelOf("rain");
+    const progress = { ...NEW_PROGRESS, pollen: 62, earned: { rain: 14 } };
+    expect(pollenInGame(progress, level, 0)).toBe(62);
+    expect(pollenInGame(progress, level, 14)).toBe(62);
+    expect(pollenInGame(progress, level, 17)).toBe(65);
+    expect(pollenInGame(progress, levelOf("mini-boss"), 5)).toBe(67);
   });
 
   it("skips the tutorial: its levels count as won without pollen, and what the player won stays", () => {
@@ -378,12 +393,12 @@ describe("the campaign", () => {
     // Seven keeps the spots that he has left at the end of the level.
     const worse = progressAfterWin(first, level, 8, true, 4);
     expect(worse).toEqual({ ...first, spots: 4 });
-    // All 15 grains and the bonus of 3: the 8 grains above the first 10 are new.
-    expect(newPollen(worse, level, 15, false)).toBe(8);
+    // All 15 grains and the bonuses of 3 and 2: the 10 grains above the first 10 are new.
+    expect(newPollen(worse, level, 15, false)).toBe(10);
     expect(progressAfterWin(worse, level, 15, false, 7)).toEqual({
       ...first,
-      pollen: 18,
-      earned: { "first-wings": 18 },
+      pollen: 20,
+      earned: { "first-wings": 20 },
     });
   });
 

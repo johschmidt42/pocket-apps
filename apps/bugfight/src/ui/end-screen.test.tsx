@@ -32,7 +32,7 @@ it("after a won level of the campaign, shows its pollen, its bonus and the polle
       won
       score={40}
       campaign={{
-        result: { pollen: 40, all: 52, bonus: 20, gained: 60, part: null },
+        result: { pollen: 40, all: 40, noDamage: 8, allPollen: 4, gained: 52, part: null },
         owned: 75,
         spots: 5,
         onMap,
@@ -43,12 +43,14 @@ it("after a won level of the campaign, shows its pollen, its bonus and the polle
   );
   expect(screen.getByRole("heading", { level: 2, name: "Level cleared!" })).toBeVisible();
   // The jar fills, then the bonus and the pollen of Seven show.
-  expect(screen.getByRole("img", { name: "Pollen collected: 40 of 52" })).toBeVisible();
+  expect(screen.getByRole("img", { name: "Pollen collected: 40 of 40" })).toBeVisible();
   // The lines have their room from the start, but they show only when the jar is full.
-  expect(screen.getByText("No damage bonus: +20")).toBeInTheDocument();
+  expect(screen.getByText("No damage bonus: +8 · All pollen bonus: +4")).toBeInTheDocument();
   expect(screen.queryByRole("group", { name: "Your pollen" })).not.toBeInTheDocument();
   const lines = await screen.findByRole("group", { name: "Your pollen" }, { timeout: 3000 });
-  expect(lines).toHaveTextContent("No damage bonus: +20");
+  expect(lines).toHaveTextContent("No damage bonus: +8");
+  expect(lines).toHaveTextContent("All pollen bonus: +4");
+  expect(lines).not.toHaveTextContent("New for you");
   expect(lines).toHaveTextContent("Your pollen: 75 · Your spots: 5 of 7");
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: "Continue" }));
@@ -65,7 +67,7 @@ it("shows no bonus after a level with damage", () => {
       won
       score={40}
       campaign={{
-        result: { pollen: 40, all: 40, bonus: 0, gained: 5, part: null },
+        result: { pollen: 40, all: 40, noDamage: 0, allPollen: 0, gained: 5, part: null },
         owned: 40,
         spots: 7,
         onMap: vi.fn(),
@@ -75,7 +77,7 @@ it("shows no bonus after a level with damage", () => {
     />,
   );
   expect(screen.getByText("Your pollen: 40 · Your spots: 7 of 7")).toBeInTheDocument();
-  expect(screen.queryByText(/No damage bonus/)).not.toBeInTheDocument();
+  expect(screen.queryByText(/bonus/)).not.toBeInTheDocument();
 });
 
 it("names the part after the last level of a journey", () => {
@@ -84,7 +86,7 @@ it("names the part after the last level of a journey", () => {
       won
       score={90}
       campaign={{
-        result: { pollen: 90, all: 120, bonus: 0, gained: 90, part: "tutorial" },
+        result: { pollen: 90, all: 120, noDamage: 0, allPollen: 0, gained: 90, part: "tutorial" },
         owned: 90,
         spots: 7,
         onMap: vi.fn(),

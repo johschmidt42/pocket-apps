@@ -1104,9 +1104,10 @@ const ENGLISH = {
     chapter1: "Chapter 1 cleared!",
   } satisfies Record<PartId, string>,
   noDamageBonus: (bonus: number) => `No damage bonus: +${String(bonus)}`,
+  allPollenBonus: (bonus: number) => `All pollen bonus: +${String(bonus)}`,
   /** After a new try of a won level: the level gives each grain only one time. */
   newPollen: (gained: number) => `New for you: +${String(gained)}`,
-  /** The map: the pollen that the player has from the chosen level, and the most that it gives, with the bonus. */
+  /** The map: the pollen that the player has from the chosen level, and the most that it gives, with both bonuses. */
   levelPollen: (earned: number, all: number) =>
     `Pollen from this level: ${String(earned)} of ${String(all)}`,
   /** The button of the log of the play (`?log`), and its sign after a click. */
@@ -2156,6 +2157,7 @@ const GERMAN: Texts = {
   levelWon: "Level geschafft!",
   partCleared: { tutorial: "Tutorial geschafft!", chapter1: "Kapitel 1 geschafft!" },
   noDamageBonus: (bonus) => `Bonus ohne Schaden: +${String(bonus)}`,
+  allPollenBonus: (bonus) => `Bonus für alle Pollen: +${String(bonus)}`,
   newPollen: (gained) => `Neu für dich: +${String(gained)}`,
   levelPollen: (earned, all) => `Pollen aus diesem Level: ${String(earned)} von ${String(all)}`,
   copyLog: "Log kopieren",

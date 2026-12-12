@@ -67,7 +67,7 @@ it("shows the won levels and the next level, the chosen level, and the pollen of
   expect(onBack).toHaveBeenCalledOnce();
 });
 
-it("shows how much pollen of the chosen level Seven has, of all that it gives with the bonus", () => {
+it("shows how much pollen of the chosen level Seven has, of all that it gives with both bonuses", () => {
   render(
     <CampaignScreen
       progress={{ ...progressBefore("toolbox"), pollen: 16, earned: { "first-wings": 16 } }}
@@ -79,7 +79,7 @@ it("shows how much pollen of the chosen level Seven has, of all that it gives wi
       onBack={vi.fn()}
     />,
   );
-  expect(screen.getByText(/Pollen from this level: 16 of 18/)).toBeVisible();
+  expect(screen.getByText(/Pollen from this level: 16 of 20/)).toBeVisible();
 });
 
 it("shows an old save game with gaps: the levels keep their numbers, and the fog covers no open level", () => {

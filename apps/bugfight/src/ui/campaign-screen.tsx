@@ -3,7 +3,7 @@ import { cn } from "@pocket-apps/ui/lib/utils";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useId } from "react";
 import {
-  bonusOf,
+  mostPollenOf,
   canSkipTutorial,
   CAMPAIGN,
   levelToShowIn,
@@ -165,10 +165,7 @@ export function CampaignScreen({
               )}
               {level.pollen > 0 && (
                 <p className={SMALL}>
-                  {texts.levelPollen(
-                    progress.earned[level.id] ?? 0,
-                    level.pollen + bonusOf(level.pollen, false),
-                  )}
+                  {texts.levelPollen(progress.earned[level.id] ?? 0, mostPollenOf(level))}
                 </p>
               )}
             </>

@@ -43,6 +43,9 @@ export const NOZZLE = { x: 0, y: 41 };
  */
 export const NO_DAMAGE_BONUS = 0.2;
 
+/** A level in which Seven collects all its pollen gives this part of it once more (the user, 2026-12-12). */
+export const ALL_POLLEN_BONUS = 0.1;
+
 /** The lives of Seven. */
 export const PLAYER = {
   /** Seven starts with this number of spots. One hit costs one spot. */

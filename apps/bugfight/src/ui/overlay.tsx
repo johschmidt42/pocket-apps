@@ -140,7 +140,7 @@ export function Overlay({
       {inGame && info.hud.boss !== null && <BossDisplay boss={info.hud.boss} />}
       {inGame && <Hud hud={info.hud} />}
       {inGame && <BoostTimers boosts={info.hud.boosts} />}
-      {inGame && <Score score={info.hud.score} />}
+      {inGame && <Score score={info.hud.pollen} />}
       {/* The waves are inside a level of the campaign: it shows the way to the goal. */}
       {inGame && info.mode === "free" && <WaveBanner wave={info.hud.wave} />}
       {info.screen === "playing" && info.hud.lesson !== null && (

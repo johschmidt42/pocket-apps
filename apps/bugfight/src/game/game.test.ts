@@ -901,12 +901,17 @@ describe("the campaign", () => {
     );
     const { score } = game.info().hud;
     expect(score).toBeGreaterThan(0);
-    const bonus = Math.round(score * NO_DAMAGE_BONUS);
+    const noDamage = Math.round(score * NO_DAMAGE_BONUS);
+    const allPollen = score === 15 ? 2 : 0;
+    const bonus = noDamage + allPollen;
+    // The number at the top left is what Seven has now, with the bonuses.
+    expect(game.info().hud.pollen).toBe(score + bonus);
     // The level drops exactly its fixed sum of pollen.
     expect(game.info().result).toEqual({
       pollen: score,
       all: 15,
-      bonus,
+      noDamage,
+      allPollen,
       gained: score + bonus,
       part: null,
     });
@@ -1093,10 +1098,13 @@ describe("the campaign", () => {
       return game.info();
     };
     // The saved progress says that the player has all the pollen of the level, with the bonus.
-    const saved = { ...progressBefore("toolbox"), pollen: 18, earned: { "first-wings": 18 } };
+    const saved = { ...progressBefore("toolbox"), pollen: 20, earned: { "first-wings": 20 } };
     const again = await win(saved);
     expect(again.result).toMatchObject({ all: 15, gained: 0 });
     expect(again.progress).toEqual(saved);
+    // Seven has all these grains: the number at the top left stays.
+    expect(again.hud.score).toBeGreaterThan(0);
+    expect(again.hud.pollen).toBe(20);
   }, 30000);
 
   it("counts each level of a journey for itself, in the save game and in the log", async () => {

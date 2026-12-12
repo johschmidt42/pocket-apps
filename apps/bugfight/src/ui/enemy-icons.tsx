@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { LevelId } from "../content/campaign.ts";
 import type { BossChoice, EnemyChoice } from "../content/waves.ts";
 
 // The icons of the enemies on the setup screen, in a box of 40 by 40 units. Each kind has the colors of its figure
@@ -1027,6 +1028,66 @@ export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   argiopes: argiope,
   mothers: mother,
   all,
+};
+
+/** The aphid of the first lesson: the colors of `models/aphid.ts`, with its two small tubes and worried big eyes. */
+const aphid = (
+  <>
+    {both(
+      <>
+        {limb("M14 22 L8 19.5 L5 22", "#4d7a2a")}
+        {limb("M13 27 L7.5 29 L5.5 33", "#4d7a2a")}
+        {limb("M16 6.5 L12 2.5 L7.5 4", "#4d7a2a", 1.4)}
+        {limb("M15.5 34 L13.5 38.5", "#6fae3a", 2)}
+      </>,
+    )}
+    <ellipse cx="20" cy="26" rx="9.6" ry="11" fill="#9ad45a" stroke={OUTLINE} strokeWidth="1.8" />
+    <ellipse cx="16.4" cy="22.5" rx="2.6" ry="4" fill="#c9ec8f" />
+    <circle cx="20" cy="12" r="7.4" fill="#9ad45a" stroke={OUTLINE} strokeWidth="1.8" />
+    {both(
+      <>
+        {eye(16.9, 11.8, 3)}
+        {brow("M13.6 8.6 L18 6.8")}
+      </>,
+    )}
+  </>
+);
+
+/** A big raindrop: the colors of `models/raindrop.ts`. */
+const raindrop = (
+  <>
+    <path
+      d="M20 3 C23 11 32 17.5 32 26 A12 12 0 0 1 8 26 C8 17.5 17 11 20 3 Z"
+      fill="#4fa9ec"
+      stroke={OUTLINE}
+      strokeWidth="2"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M13 25 C13 21 15.5 18 17.5 15.5"
+      fill="none"
+      stroke="#ffffff"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+    />
+    <path
+      d="M15 32.5 A9 9 0 0 0 27 30"
+      fill="none"
+      stroke="#9fd8ff"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+    />
+  </>
+);
+
+/**
+ * The signs of levels on the map, in place of their numbers (the user, 2026-12-12): what the player meets there. A level
+ * without a sign shows its number.
+ */
+export const LEVEL_ICONS: Partial<Record<LevelId, ReactNode>> = {
+  "first-wings": aphid,
+  toolbox: ant,
+  rain: raindrop,
 };
 
 /**

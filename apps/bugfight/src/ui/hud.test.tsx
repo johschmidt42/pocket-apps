@@ -13,6 +13,7 @@ const FULL: HudValues = {
   level: 1,
   weapon: "spray",
   score: 0,
+  pollen: 0,
   special: "rocket",
   onlyPrimary: false,
   charges: 3,
