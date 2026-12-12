@@ -39,6 +39,18 @@ export const MAP_PLACES: Record<LevelId, MapPlace> = {
   "brood-chambers": { x: 44, y: 28.5, place: "top-[28.5cqw] left-[44cqw]", size: "step" },
   "queen-workshop": { x: 51.5, y: 25.5, place: "top-[25.5cqw] left-[51.5cqw]", size: "step" },
   queen: { x: 64.5, y: 27, place: "top-[27cqw] left-[64.5cqw]", size: "end" },
+  // Chapter 2: the other way around. Along the bottom to the giant leafcutter in the right curve, back along the top,
+  // then down to the stag beetle in the middle.
+  "barrel-workshop": { x: 14, y: 38, place: "top-[38cqw] left-[14cqw]", size: "step" },
+  "forest-edge": { x: 27, y: 36, place: "top-[36cqw] left-[27cqw]", size: "step" },
+  "dead-wood": { x: 40, y: 38.5, place: "top-[38.5cqw] left-[40cqw]", size: "step" },
+  "leaf-road": { x: 66, y: 38, place: "top-[38cqw] left-[66cqw]", size: "step" },
+  "giant-leafcutter": { x: 83, y: 30, place: "top-[30cqw] left-[83cqw]", size: "mini" },
+  "leafcutter-workshop": { x: 75, y: 18, place: "top-[18cqw] left-[75cqw]", size: "step" },
+  "mushroom-glade": { x: 61, y: 15, place: "top-[15cqw] left-[61cqw]", size: "step" },
+  "spider-thicket": { x: 33, y: 14.5, place: "top-[14.5cqw] left-[33cqw]", size: "step" },
+  "old-oak": { x: 19, y: 18, place: "top-[18cqw] left-[19cqw]", size: "step" },
+  "beetle-workshop": { x: 25, y: 27, place: "top-[27cqw] left-[25cqw]", size: "step" },
 };
 
 /**

@@ -247,7 +247,7 @@ export function Overlay({
           offers={info.level.offers}
           upTo={info.level.upTo}
           ways={waysIn(info.level, info.progress)}
-          fork={info.level.fork !== undefined}
+          fork={info.level.fork ?? null}
           wayFree={info.wayFree}
           canGo={canLeave(info.level, info.progress)}
           progress={info.progress}

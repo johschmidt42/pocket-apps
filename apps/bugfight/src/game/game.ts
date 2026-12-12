@@ -40,9 +40,9 @@ import {
 import { SEVEN_FIGURES } from "../models/seven.ts";
 import {
   DEFAULT_SCENE,
-  NEST_FORMS,
+  SCENE_FORMS,
   SCENES,
-  type NestForm,
+  type SceneForm,
   type SceneName,
 } from "../content/scenes.ts";
 import { levelOf, MOST_FIRE_POWER } from "../content/tuning.ts";
@@ -109,7 +109,7 @@ import { roundProgress, waveBanner, type WaveBanner } from "../sim/round.ts";
 import { refillCharges } from "../sim/specials.ts";
 import { applyUpgrades, magazineOfPlayer } from "../sim/upgrades.ts";
 import { canBuy, LEAST_SPOTS, priceOf, type UpgradeName } from "../content/upgrades.ts";
-import { FORK_WAYS, NO_FORKS, withWay, type ForkWay } from "../content/forks.ts";
+import { FORK_WAYS, isWayOf, NO_FORKS, withWay, type ForkWay } from "../content/forks.ts";
 import { createState, fullMagazine, type GameState, type Player } from "../sim/state.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { step } from "../sim/step.ts";
@@ -413,7 +413,7 @@ export type GameOptions = {
    * The form of the ant nest at the start of the free play (`?form=fungus`), for example for a boss that the campaign
    * does not have yet. Only the ant nest has forms.
    */
-  form?: NestForm;
+  form?: SceneForm;
   /** The special weapon at the start: the chestnut rocket or the silk bomb. */
   special?: SpecialWeapon;
   /** The kind of the stones of the "Kernspucker" (a prototype of the upgrades): plain, piercing or splitting. */
@@ -520,7 +520,7 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
  * Reads the options from the address:
  * - `?debug`, `?hit`, `?bot`, `?level=5`, `?weapon=spray`, `?spots=1`, `?rows=1`, `?pollen=60`, `?flow=journey`.
  * - `?enemies=mosquitoes`, `?boss=bigcaterpillar` (or another name in `BOSS_CHOICES`).
- * - `?scene=pond` (or another name in `SCENES`), `?form=fungus` (or another name in `NEST_FORMS`).
+ * - `?scene=pond` (or another name in `SCENES`), `?form=fungus` (or another name in `SCENE_FORMS`).
  * - `?campaign=mini-boss` (or another id in `LEVEL_IDS`), `?campaign=all`: all levels are won.
  * - `?log`: a log of the play. It is the only option with which the game still saves (`savesWith()`).
  * - `?formation=ring` (`BLOCK_FORMATIONS`), `?entry=loop` (`BLOCK_ENTRIES`), `?motion=orbit` (`BLOCK_MOTIONS`),
@@ -556,7 +556,7 @@ export function readOptions(search: string): GameOptions {
   const scene = query.get("scene");
   if (scene !== null && isOneOf(SCENES, scene)) options.scene = scene;
   const form = query.get("form");
-  if (form !== null && isOneOf(NEST_FORMS, form)) options.form = form;
+  if (form !== null && isOneOf(SCENE_FORMS, form)) options.form = form;
   const special = query.get("special");
   if (special !== null && isOneOf(SPECIAL_WEAPONS, special)) options.special = special;
   const core = query.get("core");
@@ -1052,12 +1052,12 @@ export function createGame(
         ? {
             workbench: {
               items: [...level.offers, ...waysIn(level, progress), "spot"],
-              fork: level.fork !== undefined,
+              fork: level.fork ?? null,
               forks: progress.forks,
               upgrades: progress.upgrades,
               spots: progress.spots,
               hover: workbenchHover,
-              // The mechanic is in the garden; in the ant nest her sister, an ant-mimic spider.
+              // The mechanic is in the garden and in the forest; in the ant nest her sister, an ant-mimic spider.
               helper:
                 level.shop.stand === "mound" || level.shop.stand === "brood"
                   ? "antspider"
@@ -1296,7 +1296,8 @@ export function createGame(
     takeWay(way) {
       if (screen !== "workshop" || level?.kind !== "workshop") return;
       if (!waysIn(level, progress).includes(way)) return;
-      const next = progressAfterWay(progress, way, wayFreeIn(level, progress));
+      const free = wayFreeIn(level, progress) && isWayOf(way, level.fork ?? null);
+      const next = progressAfterWay(progress, way, free);
       if (next === progress) return;
       log?.bought(way, progress, next);
       progress = next;

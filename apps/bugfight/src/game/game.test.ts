@@ -1411,8 +1411,8 @@ describe("the campaign", () => {
     const { game } = setup(readOptions("?campaign=all"));
     expect(game.info().progress).toMatchObject({
       cleared: [...LEVEL_IDS],
-      upgrades: { strength: 2, magazine: 1 },
-      forks: { core: "pierce" },
+      upgrades: { strength: 3, magazine: 2 },
+      forks: { core: "pierce", barrel: "double" },
     });
     game.openCampaign();
     game.chooseLevel("queen-workshop");
@@ -1454,7 +1454,8 @@ describe("the campaign", () => {
     game.again();
     expect(game.info()).toMatchObject({ screen: "won", replayAsked: false });
     game.toMap();
-    expect(game.info()).toMatchObject({ screen: "campaign", level: null });
+    // Chapter 2 is open: it starts with its fork.
+    expect(game.info()).toMatchObject({ screen: "campaign", level: { id: "barrel-workshop" } });
   });
 
   it("lets a mini boss drop a little heart of one spot: the level waits until Seven took it or it is gone", async () => {

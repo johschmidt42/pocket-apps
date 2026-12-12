@@ -67,7 +67,7 @@ function levelOf(id: string): CampaignLevel {
 
 describe("the campaign", () => {
   it("starts with the tutorial in the garden: two lessons, the shower of rain and the mini boss", () => {
-    expect(CAMPAIGN.map((part) => part.id)).toEqual(["tutorial", "chapter1"]);
+    expect(CAMPAIGN.map((part) => part.id)).toEqual(["tutorial", "chapter1", "chapter2"]);
     expect(CAMPAIGN[0]?.scene).toBe("garden");
     expect(CAMPAIGN_LEVELS.map(({ level }) => level.id)).toEqual(LEVEL_IDS);
     expect(levelOf("mini-boss")).toEqual({
@@ -107,11 +107,13 @@ describe("the campaign", () => {
       greeting: "fork",
       form: "entrance",
     });
-    // No other workshop has a fork.
+    // Each chapter has one fork: its first level.
     const forks = CAMPAIGN_LEVELS.filter(
       ({ level }) => level.kind === "workshop" && level.fork !== undefined,
     );
-    expect(forks.map(({ level }) => level.id)).toEqual(["fork-workshop"]);
+    expect(forks.map(({ level }) => level)).toEqual(
+      CAMPAIGN.slice(1).map((part) => part.levels[0]),
+    );
     // The two mini bosses: the bullet ant first, at least 3 levels before the seed cracker (the user, 2026-12-10).
     const ids = chapter?.levels.map((level) => level.id) ?? [];
     expect(levelOf("bullet-ant")).toMatchObject({ boss: "bulletant", form: "tunnels" });
@@ -121,7 +123,7 @@ describe("the campaign", () => {
     expect(ids[ids.indexOf("seed-cracker") + 1]).toBe("cracker-workshop");
     expect(levelOf("cracker-workshop")).toMatchObject({
       greeting: "grains",
-      upTo: 2,
+      upTo: { strength: 2, magazine: 1 },
       form: "storerooms",
     });
     // The workshops of the nest: high mounds, the second one in the brood chambers with a pupa case. Each has its own
@@ -129,13 +131,13 @@ describe("the campaign", () => {
     expect(levelOf("nest-workshop")).toMatchObject({
       shop: { stand: "mound", trick: "loops" },
       greeting: "disguise",
-      upTo: 2,
+      upTo: { strength: 2, magazine: 1 },
       form: "tunnels",
     });
     expect(levelOf("queen-workshop")).toMatchObject({
       shop: { stand: "brood", trick: "twist" },
       greeting: "ahead",
-      upTo: 2,
+      upTo: { strength: 2, magazine: 1 },
       form: "brood",
     });
     expect(formOf(levelOf("queen-workshop"))).toBe("brood");
@@ -402,6 +404,7 @@ describe("the campaign", () => {
       ["bullet-ant", "little-heart"],
       ["seed-cracker", "little-heart"],
       ["queen", "heart"],
+      ["giant-leafcutter", "little-heart"],
     ]);
   });
 
@@ -484,12 +487,15 @@ describe("the campaign", () => {
       expect(level.pollen > 0).toBe(level.kind !== "workshop");
     }
     // The tutorial sells only spots (the user, 2026-12-12). In chapter 1: at most the fire power 3.
-    expect(levelOf("workshop")).toMatchObject({ offers: [], upTo: 0 });
+    expect(levelOf("workshop")).toMatchObject({ offers: [], upTo: NO_UPGRADES });
     for (const id of ["nest-workshop", "cracker-workshop", "queen-workshop"]) {
-      expect(levelOf(id)).toMatchObject({ offers: ["strength", "magazine"], upTo: 2 });
+      expect(levelOf(id)).toMatchObject({
+        offers: ["strength", "magazine"],
+        upTo: { strength: 2, magazine: 1 },
+      });
     }
-    expect(UPGRADES.strength.prices).toEqual([150, 200]);
-    expect(UPGRADES.magazine.prices).toEqual([150]);
+    expect(UPGRADES.strength.prices).toEqual([150, 200, 300]);
+    expect(UPGRADES.magazine.prices).toEqual([150, 250]);
   });
 
   it("keeps at least 3 spots after a won level, and sells spots in the workshop at rising prices, up to all", () => {
@@ -541,9 +547,9 @@ describe("the campaign", () => {
     });
   });
 
-  it("gives each wave of a level of chapter 1 its own motion and its own way in", () => {
+  it("gives each wave of a level of the chapters its own motion and its own way in", () => {
     for (const { part, level } of CAMPAIGN_LEVELS) {
-      if (part.id !== "chapter1" || level.kind !== "waves") continue;
+      if (part.id === "tutorial" || level.kind !== "waves") continue;
       const waves = wavesOfLevel(level);
       const moves = level.waves.map((_, index) => movesOfWave(level, index));
       // Each wave with a block has its moves.

@@ -1,20 +1,27 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
-import { NO_FORKS, SWAP_PRICE, type ForkWay } from "../content/forks.ts";
+import {
+  BARREL_FORK,
+  NO_FORKS,
+  STONE_FORK,
+  SWAP_PRICE,
+  type Fork,
+  type ForkWay,
+} from "../content/forks.ts";
 import { NEW_PROGRESS } from "../content/campaign.ts";
 import { NO_UPGRADES, type Upgrades } from "../content/upgrades.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { WorkshopScreen } from "./workshop-screen.tsx";
 
 /** The ways of a workshop: at a fork (`fork`), or the swaps of another workshop; and if the choice is free. */
-type Ways = { ways: ForkWay[]; fork: boolean; wayFree: boolean; canGo: boolean };
-const NO_WAYS: Ways = { ways: [], fork: false, wayFree: false, canGo: true };
+type Ways = { ways: ForkWay[]; fork: Fork | null; wayFree: boolean; canGo: boolean };
+const NO_WAYS: Ways = { ways: [], fork: null, wayFree: false, canGo: true };
 
 /** The workshop of the garden with this progress. Its callbacks are mocks. */
 function workshop(
   progress: Partial<CampaignProgress> & { upgrades?: Upgrades } = {},
-  upTo = 1,
+  upTo: Upgrades = { strength: 1, magazine: 1 },
   ways: Ways = NO_WAYS,
 ) {
   const calls = {
@@ -36,7 +43,7 @@ function workshop(
   const view = (next: CampaignProgress, nextWays: Ways) => (
     <WorkshopScreen
       greeting="promise"
-      offers={ways.fork ? [] : ["strength", "magazine"]}
+      offers={ways.fork !== null ? [] : ["strength", "magazine"]}
       upTo={upTo}
       {...nextWays}
       progress={next}
@@ -102,7 +109,13 @@ it("says so when the pollen are too few for each thing, and a click buys nothing
 });
 
 it("sells the next steps in a later workshop: the steps of a workshop before do not count as bought here", () => {
-  workshop({ pollen: 200, upgrades: { strength: 1, magazine: 1 } }, 2);
+  workshop(
+    { pollen: 200, upgrades: { strength: 1, magazine: 1 } },
+    {
+      strength: 2,
+      magazine: 1,
+    },
+  );
   expect(screen.getByRole("button", { name: /^Strength: .* Buy for 200 pollen$/ })).toBeVisible();
   expect(screen.getByRole("button", { name: "Bigger magazine: Bought" })).toBeVisible();
   expect(screen.getByRole("status")).toHaveTextContent("Buy an upgrade");
@@ -118,7 +131,7 @@ it.each([
   render(
     <WorkshopScreen
       offers={["strength", "magazine"]}
-      upTo={2}
+      upTo={{ strength: 2, magazine: 1 }}
       greeting={greeting}
       {...NO_WAYS}
       progress={{
@@ -154,11 +167,11 @@ it("sells a spot of Seven at its rising price; with all spots, none is for sale"
 it("offers the two ways of a fork for free, and shows Continue only after the choice", async () => {
   const fork = {
     ways: ["pierce", "split"] satisfies ForkWay[],
-    fork: true,
+    fork: STONE_FORK,
     wayFree: true,
     canGo: false,
   };
-  const { calls, rerender } = workshop({ pollen: 0 }, 0, fork);
+  const { calls, rerender } = workshop({ pollen: 0 }, NO_UPGRADES, fork);
   expect(screen.getByRole("status")).toHaveTextContent("Choose a way for your stones");
   expect(screen.queryByRole("button", { name: "Continue" })).not.toBeInTheDocument();
   const split = screen.getByRole("button", { name: /^Splitting stones: .* Take it for free$/ });
@@ -178,10 +191,10 @@ it("offers the two ways of a fork for free, and shows Continue only after the ch
 });
 
 it("offers the swap of a way in a later workshop, for many pollen", async () => {
-  const swap = { ways: ["split"] satisfies ForkWay[], fork: false, wayFree: false, canGo: true };
+  const swap = { ways: ["split"] satisfies ForkWay[], fork: null, wayFree: false, canGo: true };
   const { calls, rerender } = workshop(
     { pollen: SWAP_PRICE - 1, forks: { ...NO_FORKS, core: "pierce" } },
-    2,
+    { strength: 2, magazine: 1 },
     swap,
   );
   const split = screen.getByRole("button", {
@@ -193,14 +206,43 @@ it("offers the swap of a way in a later workshop, for many pollen", async () => 
   expect(calls.onTakeWay).toHaveBeenCalledWith("split");
 });
 
+it("offers the two barrels at the fork of the barrel, with the swap of the stones for pollen", () => {
+  const fork = {
+    ways: ["double", "long", "split"] satisfies ForkWay[],
+    fork: BARREL_FORK,
+    wayFree: true,
+    canGo: false,
+  };
+  const progress = { pollen: SWAP_PRICE, forks: { ...NO_FORKS, core: "pierce" } } as const;
+  const { rerender } = workshop(progress, NO_UPGRADES, fork);
+  expect(screen.getByRole("status")).toHaveTextContent("Choose a barrel");
+  expect(
+    screen.getByRole("button", { name: /^Double barrel: .* Take it for free$/ }),
+  ).toBeVisible();
+  expect(screen.getByRole("button", { name: /^Long barrel: .* Take it for free$/ })).toBeVisible();
+  // The fork of the barrel is free, the swap of the stones is not.
+  expect(
+    screen.getByRole("button", {
+      name: /^Splitting stones: .*piercing stones\. Buy for 250 pollen$/,
+    }),
+  ).toBeVisible();
+  rerender(
+    { ...progress, forks: { ...NO_FORKS, core: "pierce", barrel: "double" } },
+    { ways: ["long"], fork: null, wayFree: false, canGo: true },
+  );
+  expect(
+    screen.getByRole("button", { name: /It replaces your double barrel\. Buy for 250 pollen$/ }),
+  ).toBeVisible();
+});
+
 it("names the way that a swap replaces, also in the workshop of the fork after the free choice", () => {
   const again = {
     ways: ["pierce", "split"] satisfies ForkWay[],
-    fork: true,
+    fork: STONE_FORK,
     wayFree: false,
     canGo: true,
   };
-  workshop({ pollen: SWAP_PRICE, forks: { ...NO_FORKS, core: "split" } }, 2, again);
+  workshop({ pollen: SWAP_PRICE, forks: { ...NO_FORKS, core: "split" } }, NO_UPGRADES, again);
   expect(
     screen.getByRole("button", {
       name: new RegExp(`They replace your splitting stones. Buy for ${String(SWAP_PRICE)} pollen$`),
@@ -210,10 +252,10 @@ it("names the way that a swap replaces, also in the workshop of the fork after t
 
 it("shows the strength and the size of the magazine at the weapon, with what the upgrade added", () => {
   const { rerender } = workshop();
-  expect(screen.getByText("Level 1 of 3")).toBeVisible();
+  expect(screen.getByText("Level 1 of 4")).toBeVisible();
   expect(screen.getByText("24 shots")).toBeVisible();
   rerender({ upgrades: { strength: 2, magazine: 1 } });
-  expect(screen.getByText("Level 3 of 3")).toBeVisible();
+  expect(screen.getByText("Level 3 of 4")).toBeVisible();
   expect(screen.getByText("+4")).toBeVisible();
 });
 
@@ -222,7 +264,7 @@ it("says in a workshop without upgrades that Seven can buy a spot, or that he ha
     <WorkshopScreen
       greeting="promise"
       offers={[]}
-      upTo={0}
+      upTo={NO_UPGRADES}
       {...NO_WAYS}
       progress={{ ...NEW_PROGRESS, pollen: 60, spots }}
       onTakeWay={vi.fn()}

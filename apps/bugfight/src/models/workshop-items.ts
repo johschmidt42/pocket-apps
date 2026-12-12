@@ -5,7 +5,8 @@ import { wave } from "./pose.ts";
 
 // The things on the workbench of the workshop (`render/workbench-view.ts`): each offer of the mechanic is a thing that
 // the player buys. A glowing cherry stone for the strength, a drum full of stones for a larger magazine, and a pot of
-// black paint with a brush for a spot of Seven. At a fork, its two ways: the piercing and the splitting stone.
+// black paint with a brush for a spot of Seven. At a fork, its two ways: the piercing and the splitting
+// stone, or the double and the long barrel.
 
 /** A thing on the workbench: an upgrade, a spot of Seven, or a way of a fork (`content/forks.ts`). */
 export type WorkbenchItem = UpgradeName | "spot" | ForkWay;
@@ -221,6 +222,65 @@ const splitStone: Part = {
   ],
 };
 
+/** A barrel of brass that stands on its breech: a tube with rings and a dark mouth at its top. */
+function brassBarrel(name: string, x: number, length: number, radius: number): Part {
+  const ring = (key: string, y: number): Part => ({
+    name: `${name}-${key}`,
+    at: [0, y, 0],
+    turn: [Math.PI / 2, 0, 0],
+    shape: { kind: "torus", radius: radius + 0.3, tube: 1 },
+    color: "#8a5a1c",
+    shine: 0.6,
+  });
+  return {
+    name,
+    at: [x, 0, 0],
+    shape: { kind: "cylinder", radius, length },
+    color: "#d9a441",
+    shine: 0.9,
+    parts: [
+      ring("ring-top", length / 2 - 1),
+      ring("ring-middle", length * 0.12),
+      {
+        name: `${name}-mouth`,
+        at: [0, length / 2 + 0.2, 0],
+        shape: { kind: "cylinder", radius: radius * 0.66, length: 0.6 },
+        color: "#1c0f06",
+        outline: false,
+      },
+    ],
+  };
+}
+
+/** The breech under the barrels: a block of dark wood. */
+function breech(width: number, y: number): Part {
+  return {
+    name: "breech",
+    at: [0, y, 0],
+    shape: { kind: "sphere", size: [width, 5, 5.5] },
+    color: "#6b3f1a",
+    shine: 0.4,
+  };
+}
+
+/** The double barrel (a way of the fork of the barrel): two short barrels side by side on one breech. */
+const doubleBarrel: Part = {
+  name: "body",
+  turn: [0.35, 0, 0.25],
+  parts: [
+    brassBarrel("barrel-left", -5.2, 18, 3.7),
+    brassBarrel("barrel-right", 5.2, 18, 3.7),
+    breech(10.5, -10),
+  ],
+};
+
+/** The long barrel (the other way of the fork of the barrel): one long, thick barrel. */
+const longBarrel: Part = {
+  name: "body",
+  turn: [0.35, 0, 0.45],
+  parts: [brassBarrel("barrel", 0, 29, 4), breech(7, -15)],
+};
+
 /** A thing on the workbench: its figure. */
 function item(name: string, label: string, root: Part): Figure {
   return { name, label, spec: { root }, motions: MOTIONS, pose: float };
@@ -232,4 +292,6 @@ export const WORKSHOP_ITEMS = {
   spot: item("item-spot", "Farbtopf", paintPot),
   pierce: item("item-pierce", "Durchschlagkern", pierceStone),
   split: item("item-split", "Splitterkern", splitStone),
+  double: item("item-double", "Doppellauf", doubleBarrel),
+  long: item("item-long", "Langer Lauf", longBarrel),
 } satisfies Record<WorkbenchItem, Figure>;

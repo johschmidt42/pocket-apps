@@ -8,9 +8,15 @@ import {
   priceOfWay,
   type WorkshopGreeting,
 } from "../content/campaign.ts";
-import { forkOf, wayAt, type ForkWay } from "../content/forks.ts";
+import { forkOf, isWayOf, wayAt, type Fork, type ForkWay } from "../content/forks.ts";
 import { PLAYER } from "../content/tuning.ts";
-import { canBuy, priceOf, spotPrice, type UpgradeName } from "../content/upgrades.ts";
+import {
+  canBuy,
+  priceOf,
+  spotPrice,
+  type UpgradeName,
+  type Upgrades,
+} from "../content/upgrades.ts";
 import { placeOnBench, type WorkbenchItem } from "../render/workbench-view.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { ActionButton } from "./action-button.tsx";
@@ -63,11 +69,12 @@ export function WorkshopScreen({
   /** What the mechanic says. */
   greeting: WorkshopGreeting;
   offers: UpgradeName[];
-  upTo: number;
+  /** The most steps of each upgrade that this workshop sells. */
+  upTo: Upgrades;
   /** The ways that the workshop offers: the two ways of its fork, or the swaps of the ways that the player took. */
   ways: ForkWay[];
-  /** True at a fork. */
-  fork: boolean;
+  /** The fork of the workshop, or null. */
+  fork: Fork | null;
   /** True while the choice at the fork is free. */
   wayFree: boolean;
   /** True if the player can go on: at a fork only after the choice. */
@@ -100,7 +107,7 @@ export function WorkshopScreen({
   const spotFull = progress.spots >= PLAYER.spots;
   /** The hint: what the player can do here. */
   const hint = (): string => {
-    if (!canGo) return texts.forkHint;
+    if (!canGo) return fork === null ? texts.workshopHint : texts.forkHints[fork.part];
     if (cost === 0) return texts.workshopFull;
     if (!affordable) return texts.workshopPoor;
     return offers.length === 0 ? texts.workshopSpotHint : texts.workshopHint;
@@ -121,10 +128,12 @@ export function WorkshopScreen({
       };
     }),
     ...ways.map((way): Offer => {
-      const price = priceOfWay(way, progress, wayFree);
+      // At a fork, only its own ways are free: a swap of another part costs its pollen.
+      const free = wayFree && isWayOf(way, fork);
+      const price = priceOfWay(way, progress, free);
       // A swap names the way that it replaces.
       const taken = wayAt(progress.forks, forkOf(way));
-      const swap = wayFree || taken === null || taken === way ? "" : ` ${texts.swapText(taken)}`;
+      const swap = free || taken === null || taken === way ? "" : ` ${texts.swapText(taken)}`;
       return {
         item: way,
         name: texts.wayNames[way],

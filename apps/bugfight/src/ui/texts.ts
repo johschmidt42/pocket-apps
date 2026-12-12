@@ -1,7 +1,7 @@
 import type { FrameLimit } from "../content/frame-limits.ts";
 import type { Language } from "@pocket-apps/core/language";
 import type { UpgradeName } from "../content/upgrades.ts";
-import type { ForkWay } from "../content/forks.ts";
+import type { Fork, ForkWay } from "../content/forks.ts";
 import { createContext, useContext } from "react";
 import type { SceneName } from "../content/scenes.ts";
 import type { Fight } from "../content/rounds.ts";
@@ -962,6 +962,7 @@ const ENGLISH = {
   partNames: {
     tutorial: "Tutorial · The Garden",
     chapter1: "Chapter 1 · The Ant Nest",
+    chapter2: "Chapter 2 · The Forest Floor",
   } satisfies Record<PartId, string>,
   levelNames: {
     "first-wings": "First Wings",
@@ -985,6 +986,16 @@ const ENGLISH = {
     "cracker-workshop": "Workshop",
     "queen-workshop": "Workshop",
     queen: "The Queen",
+    "barrel-workshop": "The Fork",
+    "forest-edge": "The Forest Edge",
+    "dead-wood": "The Dead Wood",
+    "leaf-road": "The Leaf Road",
+    "giant-leafcutter": "The Giant Leafcutter",
+    "leafcutter-workshop": "Workshop",
+    "mushroom-glade": "The Mushroom Glade",
+    "spider-thicket": "The Spider Thicket",
+    "old-oak": "The Old Oak",
+    "beetle-workshop": "Workshop",
   } satisfies Record<LevelId, string>,
   /** The round arrows at the sides of the map: they go to the part before or after. */
   goToPart: (name: string) => `Go to ${name}`,
@@ -1006,6 +1017,11 @@ const ENGLISH = {
       "The seed cracker is down! While the ants sweep up its grains, I make your weapons better. Pollen?",
     ahead: "I ran ahead. The queen is very near: get strong!",
     fork: "Two ways for your stones! Choose one. It stays with you: a swap later costs many pollen.",
+    barrel:
+      "The queen is beaten? My sisters told me! In the forest, the shells are hard. Choose a new barrel!",
+    leaves:
+      "She cut a whole bush into pieces! I collected the best leaves. Pollen for better weapons?",
+    pincers: "Hear the cracking in the old oak? That is the stag beetle. Get strong, then go!",
   } satisfies Record<WorkshopGreeting, string>,
   workshopHint: "Buy an upgrade",
   /** The hints of a workshop that sells only spots, and of one that has nothing more to sell. */
@@ -1037,23 +1053,38 @@ const ENGLISH = {
   buyUpgrade: "Buy",
   upgradeBought: "Bought",
   /** A way of a fork in the workshop: its name, what it does, and its marks. */
-  wayNames: { pierce: "Piercing stones", split: "Splitting stones" } satisfies Record<
-    ForkWay,
-    string
-  >,
+  wayNames: {
+    pierce: "Piercing stones",
+    split: "Splitting stones",
+    double: "Double barrel",
+    long: "Long barrel",
+  } satisfies Record<ForkWay, string>,
   wayTexts: {
     pierce:
       "Each stone flies through the first enemy and hits the next one with 75 % of its damage. Strong against columns and tough enemies.",
     split:
       "Each stone bursts at its hit into two splinters with 50 % of its damage each. Strong against blocks and swarms.",
+    double:
+      "Two stones side by side with 70 % of the damage each. Strong against swarms and wide blocks.",
+    long: "The stones fly 25 % faster and hit with 140 % of the damage. Strong against shells and bosses.",
   } satisfies Record<ForkWay, string>,
   /** The hint at a fork, the price of a free way, and the mark of the way that the player took. */
-  forkHint: "Choose a way for your stones",
+  forkHints: {
+    core: "Choose a way for your stones",
+    barrel: "Choose a barrel",
+  } satisfies Record<Fork["part"], string>,
   wayFree: "Free",
   wayTaken: "Your way",
   /** The text of a swap: the way that the swap replaces. */
-  swapText: (taken: ForkWay) =>
-    `They replace your ${{ pierce: "piercing stones", split: "splitting stones" }[taken]}.`,
+  swapText: (taken: ForkWay) => {
+    const old = {
+      pierce: "They replace your piercing stones.",
+      split: "They replace your splitting stones.",
+      double: "It replaces your double barrel.",
+      long: "It replaces your long barrel.",
+    } satisfies Record<ForkWay, string>;
+    return old[taken];
+  },
   /** A thing on the workbench of the workshop, for a screen reader: a way that the player takes for free. */
   takeWay: (name: string, text: string) => `${name}: ${text} Take it for free`,
   /** The spots of Seven in the workshop: his lives. They stay from level to level. */
@@ -1116,13 +1147,14 @@ const ENGLISH = {
   /** The pollen that Seven has, at the jar of the workshop. */
   pollenOwned: (pollen: number) => `Your pollen: ${String(pollen)}`,
   /** The map after the last level. */
-  campaignDone: "Chapter 1 complete! Chapter 2 comes soon.",
+  campaignDone: "Chapter 2 complete! Chapter 3 comes soon.",
   /** The end of a won level of the campaign. */
   levelWon: "Level cleared!",
   /** The title after the last level of a part in one journey. */
   partCleared: {
     tutorial: "Tutorial cleared!",
     chapter1: "Chapter 1 cleared!",
+    chapter2: "Chapter 2 cleared!",
   } satisfies Record<PartId, string>,
   noDamageBonus: (bonus: number) => `No damage bonus: +${String(bonus)}`,
   allPollenBonus: (bonus: number) => `All pollen bonus: +${String(bonus)}`,
@@ -2074,7 +2106,11 @@ const GERMAN: Texts = {
   freePlay: "Freies Spiel",
   mapTitle: "Kampagne",
   skipTutorial: "Tutorial überspringen",
-  partNames: { tutorial: "Tutorial · Der Garten", chapter1: "Kapitel 1 · Das Ameisennest" },
+  partNames: {
+    tutorial: "Tutorial · Der Garten",
+    chapter1: "Kapitel 1 · Das Ameisennest",
+    chapter2: "Kapitel 2 · Der Waldboden",
+  },
   levelNames: {
     "first-wings": "Erste Flügel",
     toolbox: "Werkzeugkiste",
@@ -2097,6 +2133,16 @@ const GERMAN: Texts = {
     "cracker-workshop": "Werkstatt",
     "queen-workshop": "Werkstatt",
     queen: "Die Königin",
+    "barrel-workshop": "Die Gabelung",
+    "forest-edge": "Der Waldrand",
+    "dead-wood": "Das Totholz",
+    "leaf-road": "Die Blattstraße",
+    "giant-leafcutter": "Die Riesen-Blattschneiderin",
+    "leafcutter-workshop": "Werkstatt",
+    "mushroom-glade": "Die Pilzlichtung",
+    "spider-thicket": "Das Spinnendickicht",
+    "old-oak": "Die alte Eiche",
+    "beetle-workshop": "Werkstatt",
   },
   goToPart: (name) => `Zu ${name}`,
   bossLevel: "Bosskampf",
@@ -2112,6 +2158,11 @@ const GERMAN: Texts = {
       "Der Körnerknacker ist erledigt! Während die Ameisen seine Körner auffegen, mache ich deine Waffen besser. Pollen?",
     ahead: "Ich bin vorausgelaufen. Die Königin ist ganz nah: Mach dich stark!",
     fork: "Zwei Wege für deine Kerne! Wähle einen. Er bleibt bei dir: Ein Tausch kostet später viele Pollen.",
+    barrel:
+      "Die Königin ist besiegt? Meine Schwestern haben es erzählt! Im Wald sind die Panzer hart. Wähle einen neuen Lauf!",
+    leaves:
+      "Einen ganzen Busch hat sie zerschnitten! Die besten Blätter habe ich eingesammelt. Pollen gegen bessere Waffen?",
+    pincers: "Hörst du das Knacken in der alten Eiche? Das ist der Hirschkäfer. Mach dich stark!",
   },
   workshopHint: "Kauf ein Upgrade",
   workshopSpotHint: "Kauf einen Lebenspunkt",
@@ -2132,18 +2183,31 @@ const GERMAN: Texts = {
   buyOffer: (name, text, pollen) => `${name}: ${text} Kaufen für ${String(pollen)} Pollen`,
   buyUpgrade: "Kaufen",
   upgradeBought: "Gekauft",
-  wayNames: { pierce: "Durchschlag-Kerne", split: "Splitter-Kerne" },
+  wayNames: {
+    pierce: "Durchschlag-Kerne",
+    split: "Splitter-Kerne",
+    double: "Doppellauf",
+    long: "Langer Lauf",
+  },
   wayTexts: {
     pierce:
       "Jeder Kern fliegt durch den ersten Gegner und trifft den nächsten mit 75 % seines Schadens. Stark gegen Kolonnen und zähe Gegner.",
     split:
       "Jeder Kern zerplatzt beim Treffer in zwei Splitter mit je 50 % seines Schadens. Stark gegen Blöcke und Schwärme.",
+    double:
+      "Zwei Kerne nebeneinander mit je 70 % des Schadens. Stark gegen Schwärme und breite Blöcke.",
+    long: "Die Kerne fliegen 25 % schneller und treffen mit 140 % des Schadens. Stark gegen Panzer und Bosse.",
   },
-  forkHint: "Wähle einen Weg für deine Kerne",
+  forkHints: { core: "Wähle einen Weg für deine Kerne", barrel: "Wähle einen Lauf" },
   wayFree: "Gratis",
   wayTaken: "Dein Weg",
   swapText: (taken) =>
-    `Sie ersetzen deine ${{ pierce: "Durchschlag-Kerne", split: "Splitter-Kerne" }[taken]}.`,
+    ({
+      pierce: "Sie ersetzen deine Durchschlag-Kerne.",
+      split: "Sie ersetzen deine Splitter-Kerne.",
+      double: "Er ersetzt deinen Doppellauf.",
+      long: "Er ersetzt deinen langen Lauf.",
+    })[taken],
   takeWay: (name, text) => `${name}: ${text} Gratis nehmen`,
   spotOffer: "Ein Lebenspunkt",
   spotOfferText:
@@ -2194,9 +2258,13 @@ const GERMAN: Texts = {
   levelLabel: (number, name, cleared, full) =>
     `Level ${String(number)}: ${name}${full ? " (geschafft, alle Pollen)" : cleared ? " (geschafft)" : ""}`,
   pollenOwned: (pollen) => `Deine Pollen: ${String(pollen)}`,
-  campaignDone: "Kapitel 1 geschafft! Kapitel 2 kommt bald.",
+  campaignDone: "Kapitel 2 geschafft! Kapitel 3 kommt bald.",
   levelWon: "Level geschafft!",
-  partCleared: { tutorial: "Tutorial geschafft!", chapter1: "Kapitel 1 geschafft!" },
+  partCleared: {
+    tutorial: "Tutorial geschafft!",
+    chapter1: "Kapitel 1 geschafft!",
+    chapter2: "Kapitel 2 geschafft!",
+  },
   noDamageBonus: (bonus) => `Bonus ohne Schaden: +${String(bonus)}`,
   allPollenBonus: (bonus) => `Bonus für alle Pollen: +${String(bonus)}`,
   newPollen: (gained) => `Neu für dich: +${String(gained)}`,

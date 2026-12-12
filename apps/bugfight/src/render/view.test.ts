@@ -585,7 +585,7 @@ describe("the picture of the game", () => {
     expect(shop.visible).toBe(true);
     const workbench: Workbench = {
       items: ["strength", "magazine", "spot"],
-      fork: false,
+      fork: null,
       forks: NO_FORKS,
       upgrades: NO_UPGRADES,
       spots: 4,

@@ -2,10 +2,19 @@ import type { BoostKind, BossHeart } from "./drops.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { waveOfChoices } from "./rounds.ts";
 import { ALL_POLLEN_BONUS, NO_DAMAGE_BONUS, PLAYER } from "./tuning.ts";
-import { LEAST_SPOTS, NO_UPGRADES, spotPrice, UPGRADES, type UpgradeName } from "./upgrades.ts";
+import {
+  LEAST_SPOTS,
+  NO_UPGRADES,
+  spotPrice,
+  UPGRADE_NAMES,
+  type UpgradeName,
+  type Upgrades,
+} from "./upgrades.ts";
 import {
   forkOf,
   NO_FORKS,
+  BARREL_FORK,
+  FORKS,
   STONE_FORK,
   SWAP_PRICE,
   swapsOf,
@@ -15,7 +24,7 @@ import {
   type ForkWay,
 } from "./forks.ts";
 import { FLOOD } from "./flood.ts";
-import type { NestForm, SceneName } from "./scenes.ts";
+import type { SceneForm, SceneName } from "./scenes.ts";
 import { ANT_QUEEN, HONEY, NUPTIAL, ROOF, type EnemyKindName } from "./enemies.ts";
 import {
   BOSS_WAVES,
@@ -29,7 +38,8 @@ import type { PrimaryWeapon, SpecialWeapon } from "./weapons.ts";
 
 /**
  * The campaign (see CAMPAIGN.md): parts one after the other, each at one location, each with its levels. The player
- * plays the levels in their order. Today the campaign has the tutorial in the garden and chapter 1 in the ant nest.
+ * plays the levels in their order. Today the campaign has the tutorial in the garden, chapter 1 in the ant nest and
+ * chapter 2 on the forest floor.
  */
 
 /**
@@ -62,6 +72,16 @@ export const LEVEL_IDS = [
   "brood-chambers",
   "queen-workshop",
   "queen",
+  "barrel-workshop",
+  "forest-edge",
+  "dead-wood",
+  "leaf-road",
+  "giant-leafcutter",
+  "leafcutter-workshop",
+  "mushroom-glade",
+  "spider-thicket",
+  "old-oak",
+  "beetle-workshop",
 ] as const;
 export type LevelId = (typeof LEVEL_IDS)[number];
 
@@ -84,8 +104,9 @@ export type Hazard = (typeof HAZARDS)[number];
  *   2026-12-09). It is high, as the deck of the tree: the workshop is larger than the small ants on the floor.
  * - "brood": the same mound in the brood chambers, just before the queen: redder earth, and the workshop is an empty
  *   pupa case with a curtain of silk.
+ * - "stump": the stump of a tree in the forest, with the workshop on its cut top.
  */
-export const SHOP_STANDS = ["tree", "mark", "mound", "brood"] as const;
+export const SHOP_STANDS = ["tree", "mark", "mound", "brood", "stump"] as const;
 export type ShopStand = (typeof SHOP_STANDS)[number];
 
 /**
@@ -115,13 +136,23 @@ export type ShopPlace = { x: number; y: number; stand?: ShopStand; trick?: Stunt
  * What the mechanic says in a workshop (the user's wish, 2026-12-09: the sister in the nest has her own words):
  * "promise" (the mechanic in the garden), "fork" (her sister at the fork of the stones), "disguise" (her sister in the
  * tunnels, about her false antennas), "grains" (her sister after the seed cracker), "ahead" (her sister just before the
- * queen: she ran ahead).
+ * queen: she ran ahead). In the forest, the mechanic herself: "barrel" (the fork of the barrel), "leaves" (after the giant
+ * leafcutter) and "pincers" (just before the stag beetle).
  */
-export const WORKSHOP_GREETINGS = ["promise", "fork", "disguise", "grains", "ahead"] as const;
+export const WORKSHOP_GREETINGS = [
+  "promise",
+  "fork",
+  "disguise",
+  "grains",
+  "ahead",
+  "barrel",
+  "leaves",
+  "pincers",
+] as const;
 export type WorkshopGreeting = (typeof WORKSHOP_GREETINGS)[number];
 
 /** The ids of the parts of the campaign. */
-export const PART_IDS = ["tutorial", "chapter1"] as const;
+export const PART_IDS = ["tutorial", "chapter1", "chapter2"] as const;
 export type PartId = (typeof PART_IDS)[number];
 
 /**
@@ -186,8 +217,8 @@ export type CampaignLevel = {
       waves: EnemyChoice[][];
       amount: number;
       onlyPrimary: boolean;
-      /** Optional. The form of the scene of its part: the place changes a little with each level (`NEST_FORMS`). */
-      form?: NestForm;
+      /** Optional. The form of the scene of its part: the place changes a little with each level (`SCENE_FORMS`). */
+      form?: SceneForm;
       /**
        * Optional. The moves of the blocks of each wave, in the order of the waves: the way in, the motion at the places
        * and, for a block alone, the formation (null: the classic block from the corners that sways). The user's wishes:
@@ -209,14 +240,14 @@ export type CampaignLevel = {
       /** Optional. Enemies of these kinds do not hold the next wave: they stay and fight on with it. */
       staying?: EnemyKindName[];
     }
-  | { id: LevelId; kind: "hazard"; hazard: "rain"; seconds: number; form?: NestForm }
-  | { id: LevelId; kind: "hazard"; hazard: "nuptial" | "honey" | "flood"; form?: NestForm }
+  | { id: LevelId; kind: "hazard"; hazard: "rain"; seconds: number; form?: SceneForm }
+  | { id: LevelId; kind: "hazard"; hazard: "nuptial" | "honey" | "flood"; form?: SceneForm }
   | {
       id: LevelId;
       kind: "boss";
       boss: BossChoice;
       /** Optional. The form of the scene of its part: the hall of the boss. */
-      form?: NestForm;
+      form?: SceneForm;
       /** Optional. The drops come this many times as often in this fight. Without it, 1. */
       drops?: number;
     }
@@ -225,8 +256,8 @@ export type CampaignLevel = {
       kind: "workshop";
       shop: ShopPlace;
       offers: UpgradeName[];
-      upTo: number;
-      form?: NestForm;
+      upTo: Upgrades;
+      form?: SceneForm;
       /** Optional. What the mechanic says (`WORKSHOP_GREETINGS`); "promise" without it. */
       greeting?: WorkshopGreeting;
       /** Optional. The fork of the workshop: the player takes one of its ways (`content/forks.ts`). */
@@ -236,6 +267,10 @@ export type CampaignLevel = {
 
 /** A part of the campaign: its location and its levels. */
 export type CampaignPart = { id: PartId; scene: SceneName; levels: CampaignLevel[] };
+
+/** The most steps of each upgrade that the workshops of a chapter sell. */
+const CHAPTER_1_UPGRADES: Upgrades = { strength: 2, magazine: 1 };
+const CHAPTER_2_UPGRADES: Upgrades = { strength: 3, magazine: 2 };
 
 export const CAMPAIGN: CampaignPart[] = [
   {
@@ -303,7 +338,7 @@ export const CAMPAIGN: CampaignPart[] = [
         // The entrance of the shop at the foot of the tree, right of the middle.
         shop: { x: 230, y: 60 },
         offers: [],
-        upTo: 0,
+        upTo: NO_UPGRADES,
       },
       { id: "mini-boss", pollen: 40, kind: "boss", boss: "bigcaterpillar" },
     ],
@@ -327,7 +362,7 @@ export const CAMPAIGN: CampaignPart[] = [
         kind: "workshop",
         shop: { x: 480, y: 110, stand: "mound" },
         offers: [],
-        upTo: 0,
+        upTo: NO_UPGRADES,
         form: "entrance",
         greeting: "fork",
         fork: STONE_FORK,
@@ -397,7 +432,7 @@ export const CAMPAIGN: CampaignPart[] = [
         kind: "workshop",
         shop: { x: 480, y: 110, stand: "mound", trick: "loops" },
         offers: ["strength", "magazine"],
-        upTo: 2,
+        upTo: CHAPTER_1_UPGRADES,
         form: "tunnels",
         greeting: "disguise",
       },
@@ -470,7 +505,7 @@ export const CAMPAIGN: CampaignPart[] = [
         kind: "workshop",
         shop: { x: 480, y: 110, stand: "mound", trick: "flip" },
         offers: ["strength", "magazine"],
-        upTo: 2,
+        upTo: CHAPTER_1_UPGRADES,
         form: "storerooms",
         greeting: "grains",
       },
@@ -545,13 +580,180 @@ export const CAMPAIGN: CampaignPart[] = [
         kind: "workshop",
         shop: { x: 480, y: 80, stand: "brood", trick: "twist" },
         offers: ["strength", "magazine"],
-        upTo: 2,
+        upTo: CHAPTER_1_UPGRADES,
         form: "brood",
         greeting: "ahead",
       },
       // The queen fights in her own hall: no other level has its look (the user's wish, 2026-12-08).
       // It is the longest fight: the drops come more often than in the levels (the user's wish, 2026-12-12).
       { id: "queen", pollen: 100, kind: "boss", boss: "antqueen", form: "throne", drops: 1.75 },
+    ],
+  },
+  {
+    // Chapter 2: the forest floor (Claude's plan, 2026-12-13; the user let Claude decide). After the ants of chapter 1,
+    // the other insects come: beetles, caterpillars, stink bugs, spiders. Each level brings kinds that the player has not
+    // met yet. The giant leafcutter is the mini boss: her ants cut the leaves of the forest. The levels get darker from
+    // the sunny edge of the forest to the old oak, where the stag beetle lives. See "Chapter 2" in CAMPAIGN.md.
+    id: "chapter2",
+    scene: "forest",
+    levels: [
+      // The fork of the barrel, the first level of the chapter: a double barrel or a long barrel.
+      {
+        id: "barrel-workshop",
+        pollen: 0,
+        kind: "workshop",
+        shop: { x: 480, y: 110, stand: "stump" },
+        offers: [],
+        upTo: NO_UPGRADES,
+        form: "edge",
+        greeting: "barrel",
+        fork: BARREL_FORK,
+      },
+      // At the sunny edge of the forest: wood ants, rose chafers that drop on Seven, processionary caterpillars that walk
+      // as chains, and the spiny caterpillars of the peacock butterfly.
+      {
+        id: "forest-edge",
+        pollen: 60,
+        kind: "waves",
+        form: "edge",
+        waves: [["woodants"], ["chafers", "ants"], ["processionaries"], ["peacocks", "woodants"]],
+        moves: [
+          { formation: "wheels", entry: "eight", motion: "orbit" },
+          { entry: "fountain", motion: "sway" },
+          null,
+          { entry: "pincer", motion: "sweep" },
+        ],
+        amount: 0.9,
+        onlyPrimary: false,
+      },
+      // Around the fallen trunks: the rhinoceros beetles, the carpenter ants that live in the wood, the earwigs that hide
+      // under the bark, and the first bombardier beetles.
+      {
+        id: "dead-wood",
+        pollen: 70,
+        kind: "waves",
+        form: "deadwood",
+        waves: [
+          ["beetles"],
+          ["carpenters", "earwigs"],
+          ["bombardiers", "fireants"],
+          ["beetles", "carpenters"],
+        ],
+        moves: [
+          null,
+          { entry: "burst", motion: "figure8" },
+          { entry: "rise", motion: "bounce" },
+          { entry: "helix", motion: "sway" },
+        ],
+        amount: 0.9,
+        onlyPrimary: false,
+      },
+      // The road of the leafcutter ants to their mother: they carry leaves, and other insects walk with them.
+      {
+        id: "leaf-road",
+        pollen: 70,
+        kind: "waves",
+        form: "leafroad",
+        waves: [
+          ["leafcutters", "woodants"],
+          ["kamikazes", "chafers"],
+          ["armyants", "peacocks"],
+          ["leafcutters", "bombardiers", "carpenters"],
+        ],
+        moves: [
+          { entry: "heart", motion: "split", own: { woodants: { entry: "sides" } } },
+          { entry: "spiral", motion: "orbit" },
+          null,
+          { entry: "snake", motion: "sweep", own: { carpenters: { entry: "loop" } } },
+        ],
+        amount: 1,
+        onlyPrimary: false,
+      },
+      // The mini boss of the chapter: the giant leafcutter on her road of leaves.
+      {
+        id: "giant-leafcutter",
+        pollen: 70,
+        kind: "boss",
+        boss: "giantcutter",
+        form: "leafroad",
+      },
+      // The workshop just after the giant leafcutter: on a stump at the road.
+      {
+        id: "leafcutter-workshop",
+        pollen: 0,
+        kind: "workshop",
+        shop: { x: 480, y: 110, stand: "stump", trick: "flip" },
+        offers: ["strength", "magazine"],
+        upTo: CHAPTER_2_UPGRADES,
+        form: "leafroad",
+        greeting: "leaves",
+      },
+      // Between the mushrooms: the stink bugs with their clouds, and the mortar beetles.
+      {
+        id: "mushroom-glade",
+        pollen: 70,
+        kind: "waves",
+        form: "glade",
+        waves: [
+          ["stinkbugs"],
+          ["mortars", "ants"],
+          ["caterpillars", "stinkbugs"],
+          ["mortars", "woodants"],
+        ],
+        moves: [
+          null,
+          { entry: "loop", motion: "dive" },
+          null,
+          { entry: "burst", motion: "bounce" },
+        ],
+        amount: 1,
+        onlyPrimary: false,
+      },
+      // In the dark thicket: the webs of the orb weavers, the fireflies and their females, and the spider mothers.
+      {
+        id: "spider-thicket",
+        pollen: 80,
+        kind: "waves",
+        form: "thicket",
+        waves: [["weavers"], ["glowworms"], ["mothers", "peacocks"], ["weavers", "fireflies"]],
+        moves: [{ entry: "rain", motion: "sway" }, null, null, null],
+        amount: 1,
+        onlyPrimary: false,
+      },
+      // At the old oak: the longest level, with nearly all kinds of the chapter.
+      {
+        id: "old-oak",
+        pollen: 90,
+        kind: "waves",
+        form: "oak",
+        waves: [
+          ["bombardiers", "beetles"],
+          ["carpenters", "processionaries"],
+          ["mothers", "woodants"],
+          ["mortars", "stinkbugs"],
+          ["beetles", "chafers", "carpenters"],
+        ],
+        moves: [
+          null,
+          { entry: "zigzag", motion: "dive" },
+          { entry: "swoop", motion: "figure8" },
+          null,
+          { entry: "corners", motion: "orbit" },
+        ],
+        amount: 1,
+        onlyPrimary: false,
+      },
+      // The last workshop, just before the stag beetle.
+      {
+        id: "beetle-workshop",
+        pollen: 0,
+        kind: "workshop",
+        shop: { x: 480, y: 80, stand: "stump", trick: "twist" },
+        offers: ["strength", "magazine"],
+        upTo: CHAPTER_2_UPGRADES,
+        form: "oak",
+        greeting: "pincers",
+      },
     ],
   },
 ];
@@ -602,16 +804,35 @@ export const NEW_PROGRESS: CampaignProgress = {
   earned: {},
 };
 
-/** The progress of a player who won all levels before this level, with no pollen: for tests of a later level. */
+/** The most steps of each upgrade that the workshops among these levels sell. */
+function upgradesSoldIn(levels: CampaignLevel[]): Upgrades {
+  const shops = levels.filter((level) => level.kind === "workshop");
+  const most = (name: UpgradeName) => Math.max(0, ...shops.map(({ upTo }) => upTo[name]));
+  const [strength, magazine] = UPGRADE_NAMES;
+  return { strength: most(strength), magazine: most(magazine) };
+}
+
+/**
+ * The progress of a player who won all levels before this level, with no pollen: for tests of a later level. From the
+ * parts before its part, he has all upgrades. In the part of the level, he has bought nothing. He has the first way of each
+ * fork that he passed: no player can pass a fork without a way.
+ */
 export function progressBefore(id: LevelId): CampaignProgress {
-  const index = CAMPAIGN_LEVELS.findIndex(({ level }) => level.id === id);
+  const index = Math.max(
+    CAMPAIGN_LEVELS.findIndex(({ level }) => level.id === id),
+    0,
+  );
+  const part = CAMPAIGN_LEVELS[index]?.part;
+  const before = CAMPAIGN_LEVELS.slice(0, index);
+  const past = before.filter((entry) => entry.part !== part).map(({ level }) => level);
+  const ways = before.flatMap(({ level }) =>
+    level.kind === "workshop" && level.fork !== undefined ? [level.fork.ways[0]] : [],
+  );
   return {
-    cleared: CAMPAIGN_LEVELS.slice(0, Math.max(index, 0)).map(({ level }) => level.id),
-    pollen: 0,
-    upgrades: NO_UPGRADES,
-    spots: PLAYER.spots,
-    forks: NO_FORKS,
-    earned: {},
+    ...NEW_PROGRESS,
+    cleared: before.map(({ level }) => level.id),
+    upgrades: upgradesSoldIn(past),
+    forks: ways.reduce<typeof NO_FORKS>(withWay, NO_FORKS),
   };
 }
 
@@ -630,11 +851,8 @@ export function progressOfAll(): CampaignProgress {
         mostPollenOf(level),
       ]),
     ),
-    upgrades: {
-      strength: UPGRADES.strength.prices.length,
-      magazine: UPGRADES.magazine.prices.length,
-    },
-    forks: withWay(NO_FORKS, "pierce"),
+    upgrades: upgradesSoldIn(CAMPAIGN_LEVELS.map(({ level }) => level)),
+    forks: FORKS.reduce((forks, fork) => withWay(forks, fork.ways[0]), NO_FORKS),
   };
 }
 
@@ -698,8 +916,8 @@ export function movesOfWave(level: CampaignLevel, index: number): WaveMoves | nu
   return level.kind === "waves" ? (level.moves?.[index] ?? null) : null;
 }
 
-/** The form of the scene of a level, or null: the scene of its part as it is (see `NEST_FORMS`). */
-export function formOf(level: CampaignLevel): NestForm | null {
+/** The form of the scene of a level, or null: the scene of its part as it is (see `SCENE_FORMS`). */
+export function formOf(level: CampaignLevel): SceneForm | null {
   return level.kind === "lesson" ? null : (level.form ?? null);
 }
 

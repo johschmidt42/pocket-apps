@@ -242,6 +242,7 @@ export const SPOTS: Record<ShopStand, { x: number; y: number }> = {
   tree: VISIT.spot,
   mound: { x: -100, y: -52 },
   brood: { x: -100, y: -52 },
+  stump: { x: -100, y: -52 },
   mark: { x: 0, y: 0 },
 };
 
@@ -269,6 +270,7 @@ export const FLIGHTS: Record<ShopStand, { seconds: number; swing: number }> = {
   mark: { seconds: VISIT.flight.seconds, swing: VISIT.flight.swing },
   mound: { seconds: 4, swing: 110 },
   brood: { seconds: 4, swing: 110 },
+  stump: { seconds: 4, swing: 110 },
 };
 
 /**

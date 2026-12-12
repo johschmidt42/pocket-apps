@@ -26,11 +26,17 @@ export const NO_FORKS: Forks = { core: "plain", barrel: "single", drum: "plain" 
  * splitting stone (two splinters: blocks, swarms).
  */
 export const STONE_FORK = { part: "core", ways: ["pierce", "split"] } as const;
-export type Fork = typeof STONE_FORK;
+
+/**
+ * The fork of the barrel, the second fork (chapter 2): a double barrel (two stones side by side: swarms) or a long
+ * barrel (one faster, stronger stone: tough enemies and bosses).
+ */
+export const BARREL_FORK = { part: "barrel", ways: ["double", "long"] } as const;
+export type Fork = typeof STONE_FORK | typeof BARREL_FORK;
 export type ForkWay = Fork["ways"][number];
 
 /** The forks of the campaign, in their order. */
-export const FORKS: readonly Fork[] = [STONE_FORK];
+export const FORKS: readonly Fork[] = [STONE_FORK, BARREL_FORK];
 
 /**
  * The pollen for a swap of a way: very much, more than the pollen of all levels of chapter 1 before the second workshop
@@ -40,7 +46,8 @@ export const SWAP_PRICE = 250;
 
 /** The way that the player took at a fork, or null before the fork. */
 export function wayAt(forks: Forks, fork: Fork): ForkWay | null {
-  return fork.ways.find((way) => forks[fork.part] === way) ?? null;
+  const ways: readonly ForkWay[] = fork.ways;
+  return ways.find((way) => forks[fork.part] === way) ?? null;
 }
 
 /**
@@ -50,7 +57,8 @@ export function wayAt(forks: Forks, fork: Fork): ForkWay | null {
 export function swapsOf(forks: Forks): ForkWay[] {
   return FORKS.flatMap((fork) => {
     const taken = wayAt(forks, fork);
-    return taken === null ? [] : fork.ways.filter((way) => way !== taken);
+    const ways: readonly ForkWay[] = fork.ways;
+    return taken === null ? [] : ways.filter((way) => way !== taken);
   });
 }
 
@@ -58,11 +66,21 @@ export function swapsOf(forks: Forks): ForkWay[] {
 export const FORK_WAYS: readonly ForkWay[] = FORKS.flatMap((fork) => fork.ways);
 
 /** The fork of each way. */
-const FORK_OF: Record<ForkWay, Fork> = { pierce: STONE_FORK, split: STONE_FORK };
+const FORK_OF: Record<ForkWay, Fork> = {
+  pierce: STONE_FORK,
+  split: STONE_FORK,
+  double: BARREL_FORK,
+  long: BARREL_FORK,
+};
 
 /** The fork of a way. */
 export function forkOf(way: ForkWay): Fork {
   return FORK_OF[way];
+}
+
+/** True if a way belongs to this fork. False without a fork. */
+export function isWayOf(way: ForkWay, fork: Fork | null): boolean {
+  return forkOf(way) === fork;
 }
 
 /** The ways with one way taken: the way replaces the way of its part. */

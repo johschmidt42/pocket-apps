@@ -1,9 +1,10 @@
-import type { NestForm, SceneName } from "../content/scenes.ts";
+import { FOREST_FORMS, NEST_FORMS, type SceneForm, type SceneName } from "../content/scenes.ts";
+import { isOneOf } from "@pocket-apps/core/one-of";
 import { ANTNEST_ART, NEST_ARTS } from "./antnest-painter.ts";
 import { AUTUMN_ART } from "./autumn-painter.ts";
 import { CAVE_ART } from "./cave-painter.ts";
 import { CELLAR_ART } from "./cellar-painter.ts";
-import { FOREST_ART } from "./forest-painter.ts";
+import { FOREST_ART, FOREST_ARTS } from "./forest-painter.ts";
 import { GARDEN_ART } from "./garden-painter.ts";
 import { GREENHOUSE_ART } from "./greenhouse-painter.ts";
 import { NIGHT_ART } from "./night-painter.ts";
@@ -30,7 +31,10 @@ export const SCENE_ARTS: Record<SceneName, SceneArt> = {
   night: NIGHT_ART,
 };
 
-/** The picture of a scene in a form (only the ant nest has forms), or of the scene itself with no form. */
-export function artOf(scene: SceneName, form: NestForm | null): SceneArt {
-  return scene === "antnest" && form !== null ? NEST_ARTS[form] : SCENE_ARTS[scene];
+/** The picture of a scene in a form (only the ant nest and the forest have forms), or of the scene itself with no form. */
+export function artOf(scene: SceneName, form: SceneForm | null): SceneArt {
+  if (form === null) return SCENE_ARTS[scene];
+  if (scene === "antnest" && isOneOf(NEST_FORMS, form)) return NEST_ARTS[form];
+  if (scene === "forest" && isOneOf(FOREST_FORMS, form)) return FOREST_ARTS[form];
+  return SCENE_ARTS[scene];
 }

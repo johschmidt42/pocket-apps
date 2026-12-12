@@ -33,10 +33,13 @@ export const NO_UPGRADES: Upgrades = { strength: 0, magazine: 0 };
  * tutorial, 200 more before the first workshop of the nest, 240 more before the second one and 190 more before the queen:
  * 730. The three upgrades cost 500. With about 80 % of the pollen, the player can buy one upgrade in each workshop, and
  * only if he loses few spots.
+ *
+ * Chapter 2 sells one more step of each (Claude, 2026-12-13): the fire power 4 for 300, and the magazine once more for 250.
+ * Its levels have about 350 grains before each of its two workshops with upgrades.
  */
 export const UPGRADES: Record<UpgradeName, { prices: number[] }> = {
-  strength: { prices: [150, 200] },
-  magazine: { prices: [150] },
+  strength: { prices: [150, 200, 300] },
+  magazine: { prices: [150, 250] },
 };
 
 /**
@@ -65,7 +68,7 @@ export function canBuy(
   name: UpgradeName,
   upgrades: Upgrades,
   pollen: number,
-  upTo: number,
+  upTo: Upgrades,
 ): boolean {
   const price = priceOf(name, upgrades, upTo);
   return price !== null && price <= pollen;
@@ -75,9 +78,9 @@ export function canBuy(
  * The price of the next step of an upgrade in a workshop that sells its steps up to `upTo`, or null if the player has
  * all these steps.
  */
-export function priceOf(name: UpgradeName, upgrades: Upgrades, upTo: number): number | null {
+export function priceOf(name: UpgradeName, upgrades: Upgrades, upTo: Upgrades): number | null {
   const step = upgrades[name];
-  return step < upTo ? (UPGRADES[name].prices[step] ?? null) : null;
+  return step < upTo[name] ? (UPGRADES[name].prices[step] ?? null) : null;
 }
 
 /** A magazine with the steps of the upgrade "magazine": more rounds, and the same time to fill one round. */

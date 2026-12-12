@@ -10,7 +10,7 @@ import {
 } from "three";
 import { FIELD } from "../sim/field.ts";
 import type { Upgrades } from "../content/upgrades.ts";
-import { forkOf, type Forks } from "../content/forks.ts";
+import { forkOf, type Fork, type Forks, type ForkWay } from "../content/forks.ts";
 import { ARMORY } from "../models/armory.ts";
 import { antSpider } from "../models/antspider.ts";
 import type { Figure } from "../models/model.ts";
@@ -40,8 +40,8 @@ export type { WorkbenchItem };
 export type Workbench = {
   /** The things that the workshop sells, in their order. */
   items: readonly WorkbenchItem[];
-  /** True at a fork: its two ways lie at the places of the upgrades. */
-  fork: boolean;
+  /** The fork of the workshop, or null: its two ways lie at the places of the upgrades. */
+  fork: Fork | null;
   /** The ways that the player took: a way flies to the weapon when the player takes it. */
   forks: Forks;
   upgrades: Upgrades;
@@ -55,23 +55,24 @@ export type Workbench = {
 };
 
 /**
- * The places of the things on the bench, in field units: two at the left, one near Seven for a spot, and one between
- * the weapon and the helper for the swap of a way. The HTML puts the button of a thing there.
+ * The places of the things on the bench, in field units: two at the left, one near Seven for a spot, one between the
+ * weapon and the helper for the swap of the stones, and one left of the weapon for the swap of the barrel. The HTML puts the button of a thing there.
  */
 export const WORKBENCH_PLACES = {
   top: { x: -560, y: 190, fill: 120 },
   bottom: { x: -580, y: -150, fill: 130 },
   spot: { x: 270, y: -260, fill: 105 },
   swap: { x: 250, y: 200, fill: 110 },
+  barrelSwap: { x: -350, y: 60, fill: 110 },
 } satisfies Record<string, Stand>;
 export type WorkbenchPlace = keyof typeof WORKBENCH_PLACES;
 
 /**
  * The place of a thing on the bench: the strength at the top left, the magazine under it, the spot near Seven. At a
- * fork (`fork`), its first way lies at the top left and its second under it; in another workshop, the way of a swap
- * lies between the weapon and the helper.
+ * fork (`fork`), its first way lies at the top left and its second under it. The way of a swap lies at the place of its
+ * part: the stones right of the weapon, the barrel left of it.
  */
-export function placeOnBench(item: WorkbenchItem, fork: boolean): WorkbenchPlace {
+export function placeOnBench(item: WorkbenchItem, fork: Fork | null): WorkbenchPlace {
   switch (item) {
     case "strength":
       return "top";
@@ -80,10 +81,18 @@ export function placeOnBench(item: WorkbenchItem, fork: boolean): WorkbenchPlace
     case "spot":
       return "spot";
     case "pierce":
-      return fork ? "top" : "swap";
     case "split":
-      return fork ? "bottom" : "swap";
+    case "double":
+    case "long":
+      return placeOfWay(item, fork);
   }
+}
+
+/** The place of a way: at its own fork at the left, else the place of the swaps of its part. */
+function placeOfWay(way: ForkWay, fork: Fork | null): WorkbenchPlace {
+  const { part } = forkOf(way);
+  if (part === fork?.part) return way === fork.ways[0] ? "top" : "bottom";
+  return part === "core" ? "swap" : "barrelSwap";
 }
 
 /** The weapon in the middle, the helper at the top right, Seven at the bottom right. */
@@ -148,6 +157,8 @@ function boughtSince(
       return now.upgrades[item] > before.upgrades[item];
     case "pierce":
     case "split":
+    case "double":
+    case "long":
       return now.forks[forkOf(item).part] === item && before.forks[forkOf(item).part] !== item;
   }
 }
@@ -209,6 +220,7 @@ export function createWorkbenchView(): WorkbenchView {
     bottom: createStand(figures, WORKBENCH_PLACES.bottom, turnOf(1)),
     spot: createStand(figures, WORKBENCH_PLACES.spot, turnOf(2)),
     swap: createStand(figures, WORKBENCH_PLACES.swap, turnOf(3)),
+    barrelSwap: createStand(figures, WORKBENCH_PLACES.barrelSwap, turnOf(4)),
   } satisfies Record<WorkbenchPlace, ReturnType<typeof createStand>>;
 
   let time = 0;

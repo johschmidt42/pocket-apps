@@ -14,4 +14,5 @@ export const OFFER_PLACES: Record<
   bottom: { place: "left-[13.75%] top-[66.67%]", size: "size-[10.56cqw]", tagAbove: false },
   spot: { place: "left-[66.88%] top-[78.89%]", size: "size-[8.53cqw]", tagAbove: true },
   swap: { place: "left-[65.63%] top-[27.78%]", size: "size-[8.94cqw]", tagAbove: false },
+  barrelSwap: { place: "left-[28.12%] top-[43.33%]", size: "size-[8.94cqw]", tagAbove: false },
 };

@@ -1176,6 +1176,12 @@ export const LEVEL_ICONS: Partial<Record<LevelId, ReactNode>> = {
   "crumbling-roof": woodant,
   flood: jetOfWater,
   "brood-chambers": kamikaze,
+  "forest-edge": chafer,
+  "dead-wood": beetle,
+  "leaf-road": leafcutter,
+  "mushroom-glade": stinkbug,
+  "spider-thicket": weaver,
+  "old-oak": mortar,
 };
 
 /**

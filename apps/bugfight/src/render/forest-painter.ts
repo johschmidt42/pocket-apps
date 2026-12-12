@@ -74,6 +74,7 @@ import {
   paintSeedling,
   paintWoodSorrel,
 } from "./plant-brushes.ts";
+import type { ForestForm } from "../content/scenes.ts";
 import type { SceneArt } from "./scene-art.ts";
 import { placeWorkers, type Workers } from "./workers.ts";
 
@@ -990,4 +991,15 @@ export const FOREST_ART: SceneArt = {
   haze: new Color(0.03, 0.035, 0.02),
   lights: FOREST_LIGHTS,
   dust: 0.25,
+};
+
+/** The picture of each form of the forest (`FOREST_FORMS`). */
+export const FOREST_ARTS: Record<ForestForm, SceneArt> = {
+  edge: FOREST_ART,
+  deadwood: FOREST_ART,
+  leafroad: FOREST_ART,
+  glade: FOREST_ART,
+  thicket: FOREST_ART,
+  oak: FOREST_ART,
+  sapstump: FOREST_ART,
 };

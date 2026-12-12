@@ -1,13 +1,13 @@
 import { CircleGeometry, Mesh, type Object3D } from "three";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { NO_FORKS } from "../content/forks.ts";
+import { BARREL_FORK, NO_FORKS, STONE_FORK } from "../content/forks.ts";
 import { NO_UPGRADES } from "../content/upgrades.ts";
 import { SEVEN_FIGURES } from "../models/seven.ts";
-import { createWorkbenchView, type Workbench } from "./workbench-view.ts";
+import { createWorkbenchView, placeOnBench, type Workbench } from "./workbench-view.ts";
 
 const WORKBENCH: Workbench = {
   items: ["strength", "magazine", "split", "spot"],
-  fork: false,
+  fork: null,
   forks: { ...NO_FORKS, core: "pierce" },
   upgrades: NO_UPGRADES,
   spots: 4,
@@ -49,12 +49,31 @@ describe("the workbench of the workshop", () => {
     expect(glowOf(view.object)?.visible).toBe(true);
     // At a fork, the two ways lie at the places of the upgrades.
     view.update(
-      { ...WORKBENCH, items: ["pierce", "split", "spot"], fork: true, hover: "pierce" },
+      { ...WORKBENCH, items: ["pierce", "split", "spot"], fork: STONE_FORK, hover: "pierce" },
       0.1,
     );
     expect(glowOf(view.object)?.position.x).toBe(-560);
     view.update(null, 0.1);
     expect(view.object.visible).toBe(false);
+    view.dispose();
+  });
+
+  it("puts the ways of a fork at the left, and a swap at the place of its part", () => {
+    expect(placeOnBench("long", BARREL_FORK)).toBe("bottom");
+    expect(placeOnBench("double", BARREL_FORK)).toBe("top");
+    expect(placeOnBench("split", BARREL_FORK)).toBe("swap");
+    expect(placeOnBench("pierce", null)).toBe("swap");
+    expect(placeOnBench("long", null)).toBe("barrelSwap");
+    const view = createWorkbenchView();
+    const bench: Workbench = {
+      ...WORKBENCH,
+      items: ["double", "long", "split"],
+      fork: BARREL_FORK,
+    };
+    view.update(bench, 0.1);
+    // A taken barrel flies to the weapon.
+    view.update({ ...bench, forks: { ...bench.forks, barrel: "long" } }, 0.1);
+    expect(view.object.visible).toBe(true);
     view.dispose();
   });
 

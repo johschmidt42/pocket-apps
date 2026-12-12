@@ -15,7 +15,7 @@ import {
   Vector2,
 } from "three";
 import { FIELD } from "../sim/field.ts";
-import type { NestForm, SceneName } from "../content/scenes.ts";
+import type { SceneForm, SceneName } from "../content/scenes.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import type { SceneLights } from "./lights.ts";
 import { paintDot, type Painting } from "./paint-canvas.ts";
@@ -204,7 +204,7 @@ function createLayer(painting: Painting, look: LayerLook, geometry: PlaneGeometr
 export function createBackground(
   scene: SceneName,
   seed: number,
-  form: NestForm | null = null,
+  form: SceneForm | null = null,
 ): Background {
   const random = cosmeticRandom(seed);
   const object = new Group();

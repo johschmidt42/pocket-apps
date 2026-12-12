@@ -34,5 +34,25 @@ export const NEST_FORMS = [
 ] as const;
 export type NestForm = (typeof NEST_FORMS)[number];
 
+/**
+ * The forms of the forest floor: the parts of the forest of chapter 2, from its sunny edge to the old oak. The stag
+ * beetle fights in his own arena (`sapstump`). The free play shows the forest with no form. See `FOREST_ARTS` in
+ * `render/forest-painter.ts`.
+ */
+export const FOREST_FORMS = [
+  "edge",
+  "deadwood",
+  "leafroad",
+  "glade",
+  "thicket",
+  "oak",
+  "sapstump",
+] as const;
+export type ForestForm = (typeof FOREST_FORMS)[number];
+
+/** A form of a scene: the place changes a little from level to level. Only the ant nest and the forest have forms. */
+export const SCENE_FORMS = [...NEST_FORMS, ...FOREST_FORMS] as const;
+export type SceneForm = (typeof SCENE_FORMS)[number];
+
 /** The scene of the first game. */
 export const DEFAULT_SCENE: SceneName = "garden";

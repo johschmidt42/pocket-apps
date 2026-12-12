@@ -2,7 +2,7 @@ import type { SevenColor } from "../content/seven-colors.ts";
 import { supportsWebGL2 } from "@pocket-apps/core/webgl";
 import { Group, type Object3D } from "three";
 import { ANT_QUEEN, type EnemyKindName } from "../content/enemies.ts";
-import type { NestForm, SceneName } from "../content/scenes.ts";
+import type { SceneForm, SceneName } from "../content/scenes.ts";
 import type { SimEvent } from "../sim/events.ts";
 import type { AntQueen, Enemy, GameState } from "../sim/state.ts";
 import { isBoss } from "../sim/boss.ts";
@@ -92,12 +92,12 @@ export type View = {
    * Paints the background of this scene (in this form, for a level of chapter 1) in place of the one before, and
    * changes the lights of the figures to the lights of this scene. It frees the old background.
    */
-  setScene: (scene: SceneName, form?: NestForm | null) => void;
+  setScene: (scene: SceneName, form?: SceneForm | null) => void;
   /**
    * The same as `setScene`, but softly, in the flight of a journey: the floor gets dark, the new picture comes, and the
    * floor gets light again (`passage-view.ts`). Nothing happens when the picture is the same.
    */
-  passTo: (scene: SceneName, form?: NestForm | null) => void;
+  passTo: (scene: SceneName, form?: SceneForm | null) => void;
   /** Gives Seven another color of his back. */
   setSevenColor: (color: SevenColor) => void;
   /**
@@ -151,7 +151,7 @@ function underTree(state: GameState): boolean {
 }
 
 /** Paints the background of a scene, in a form or with none. */
-function backgroundOf(scene: SceneName, form: NestForm | null = null): Background {
+function backgroundOf(scene: SceneName, form: SceneForm | null = null): Background {
   const background = createBackground(scene, COSMETIC_SEED, form);
   background.object.scale.setScalar(SCENE_SCALE);
   return background;
@@ -291,7 +291,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const stage = createStage(container);
 
   let shown = scene;
-  let shownForm: NestForm | null = null;
+  let shownForm: SceneForm | null = null;
   let background = backgroundOf(scene);
   /** The pace of the flight, from 0 to 1: the flight stops in the arena of a boss. */
   let pace = 1;
@@ -796,7 +796,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   };
 
   /** Paints the background of a scene in place of the one before, with its lights. */
-  const paintScene = (next: SceneName, form: NestForm | null) => {
+  const paintScene = (next: SceneName, form: SceneForm | null) => {
     if (next === shown && form === shownForm) return;
     shown = next;
     shownForm = form;
