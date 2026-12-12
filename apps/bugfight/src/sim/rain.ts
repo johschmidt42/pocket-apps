@@ -206,7 +206,7 @@ export function moveRaindrop(_state: GameState, drop: Raindrop): void {
 /**
  * A burst big raindrop always drops its pollen: shooting it pays. In a level with a fixed sum of pollen, the number of
  * the big drops is still chance. Thus the pollen comes in with the time of the rain, and a drop holds what came in and
- * did not fall yet: at least one grain, at most `RAINDROP.mostPollen`.
+ * did not fall yet (at least one grain, while the level has some left). A player who bursts all drops gets the whole sum.
  */
 export function raindropDied(state: GameState, drop: Raindrop): void {
   const { budget } = state.round;
@@ -214,10 +214,5 @@ export function raindropDied(state: GameState, drop: Raindrop): void {
     budget === null
       ? RAINDROP.pollen
       : Math.round(budget * Math.min(rainPart(state) * RAINDROP.pollenAhead, 1)) - state.dropped;
-  dropPollen(
-    state,
-    drop.x,
-    drop.y,
-    Math.min(Math.max(came, RAINDROP.leastPollen), RAINDROP.mostPollen),
-  );
+  dropPollen(state, drop.x, drop.y, Math.max(came, 1));
 }

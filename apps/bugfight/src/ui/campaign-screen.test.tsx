@@ -3,8 +3,14 @@ import { render, screen } from "@testing-library/react";
 import { NO_UPGRADES } from "../content/upgrades.ts";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
-import { CAMPAIGN_LEVELS, LEVEL_IDS, type CampaignLevel } from "../content/campaign.ts";
+import {
+  CAMPAIGN_LEVELS,
+  LEVEL_IDS,
+  progressBefore,
+  type CampaignLevel,
+} from "../content/campaign.ts";
 import { CampaignScreen } from "./campaign-screen.tsx";
+import { MAP_PLACES } from "./map-places.ts";
 
 /** The level with this id. */
 function levelOf(id: string): CampaignLevel {
@@ -58,6 +64,64 @@ it("shows the won levels and the next level, the chosen level, and the pollen of
   expect(onStart).toHaveBeenCalledOnce();
   await user.click(screen.getByRole("button", { name: "← Back" }));
   expect(onBack).toHaveBeenCalledOnce();
+});
+
+it("shows how much pollen of the chosen level Seven has, of all that it gives with the bonus", () => {
+  render(
+    <CampaignScreen
+      progress={{ ...progressBefore("toolbox"), pollen: 16, earned: { "first-wings": 16 } }}
+      level={levelOf("first-wings")}
+      sevenColor="red"
+      onLevel={vi.fn()}
+      onStart={vi.fn()}
+      onBack={vi.fn()}
+    />,
+  );
+  expect(screen.getByText(/Pollen from this level: 16 of 18/)).toBeVisible();
+});
+
+it("shows an old save game with gaps: the levels keep their numbers, and the fog covers no open level", () => {
+  // Levels came between the levels of chapter 1 after the player won these.
+  const cleared: string[] = [
+    ...progressBefore("fork-workshop").cleared,
+    "nest-entrance",
+    "tunnels",
+    "nest-workshop",
+  ];
+  render(
+    <CampaignScreen
+      progress={{ ...progressBefore("fork-workshop"), cleared }}
+      level={levelOf("fork-workshop")}
+      sevenColor="red"
+      onLevel={vi.fn()}
+      onStart={vi.fn()}
+      onBack={vi.fn()}
+    />,
+  );
+  expect(screen.getAllByRole("radio").map((button) => button.textContent)).toEqual([
+    "",
+    "2",
+    "3",
+    "",
+  ]);
+  expect(screen.getByRole("radio", { name: /^Level 6: .*cleared/ })).toBeVisible();
+  // The fog is on the first level that is not open: the nuptial flight, not on an open one.
+  expect(screen.getByText("?")).toHaveClass(...MAP_PLACES["nuptial-flight"].place.split(" "));
+});
+
+it("keeps the shadow of the end boss on the map until the player can play it, also when it is the next one in the fog", () => {
+  render(
+    <CampaignScreen
+      progress={progressBefore("workshop")}
+      level={levelOf("workshop")}
+      sevenColor="red"
+      onLevel={vi.fn()}
+      onStart={vi.fn()}
+      onBack={vi.fn()}
+    />,
+  );
+  expect(screen.queryByText("?")).not.toBeInTheDocument();
+  expect(screen.queryByRole("radio", { name: /^Level 5/ })).not.toBeInTheDocument();
 });
 
 it("says that the part is complete after its last level, and has no button that starts a level", () => {

@@ -8,17 +8,10 @@ import type { CampaignProgress } from "../schema.ts";
 import { ACTION_FONT } from "./action-font.ts";
 import { CHOICE_ITEM } from "./choice-style.ts";
 import { BOSS_ICONS } from "./enemy-icons.tsx";
-import { MAP_PLACES, pathStep, type MapSize } from "./map-places.ts";
+import { fogOf, MAP_PLACES, MAP_SIZES, pathStep, shownSteps } from "./map-places.ts";
 import { SEVEN_COLOR_ICONS } from "./seven-color-icons.tsx";
 import { useTexts } from "./texts.ts";
 import { useUiSound } from "./ui-sound.ts";
-
-/** Each size of a place: as `MAP_DIAMETERS`. */
-const SIZES: Record<MapSize, string> = {
-  step: "size-[5cqw] text-[2.1cqw]",
-  mini: "size-[8cqw]",
-  end: "size-[13cqw]",
-};
 
 /** The look of a place in the fog: the player does not see yet what is there. */
 const FOG =
@@ -79,9 +72,9 @@ export function LevelMap({
   const texts = useTexts();
   const play = useUiSound();
   const places = part.levels.map((level) => MAP_PLACES[level.id]);
-  const fog = part.levels[open.length];
+  const fog = fogOf(part.levels, open);
   const end = part.levels.at(-1);
-  const hidden = end !== undefined && end !== fog && !open.includes(end) ? end : undefined;
+  const hidden = end !== undefined && !open.includes(end) ? end : undefined;
   return (
     <>
       <svg
@@ -89,22 +82,19 @@ export function LevelMap({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 size-full"
       >
-        {part.levels.slice(1, open.length + 1).map((level, index) => {
-          const known = index + 1 < open.length;
-          return (
-            <g key={level.id} fill="none" strokeLinecap="round">
-              {/* A dark bed under the dashes: the path shows on each scene. */}
-              <path d={pathStep(places, index)} stroke="rgb(8 14 10 / 0.55)" strokeWidth={1.5} />
-              <path
-                d={pathStep(places, index)}
-                stroke={known ? "#ffd83a" : "#b9c4b0"}
-                strokeOpacity={known ? 0.9 : 0.5}
-                strokeWidth={0.5}
-                strokeDasharray="1.1 1.3"
-              />
-            </g>
-          );
-        })}
+        {shownSteps(part.levels, open).map(({ id, index, known }) => (
+          <g key={id} fill="none" strokeLinecap="round">
+            {/* A dark bed under the dashes: the path shows on each scene. */}
+            <path d={pathStep(places, index)} stroke="rgb(8 14 10 / 0.55)" strokeWidth={1.5} />
+            <path
+              d={pathStep(places, index)}
+              stroke={known ? "#ffd83a" : "#b9c4b0"}
+              strokeOpacity={known ? 0.9 : 0.5}
+              strokeWidth={0.5}
+              strokeDasharray="1.1 1.3"
+            />
+          </g>
+        ))}
       </svg>
       <ToggleGroup
         type="single"
@@ -119,7 +109,8 @@ export function LevelMap({
           onLevel(id);
         }}
       >
-        {open.map((level, index) => {
+        {open.map((level) => {
+          const index = part.levels.indexOf(level);
           const cleared = progress.cleared.includes(level.id);
           const { place, size } = MAP_PLACES[level.id];
           return (
@@ -131,7 +122,7 @@ export function LevelMap({
                 CHOICE_ITEM,
                 ACTION_FONT,
                 "pointer-events-auto absolute grid -translate-1/2 skew-x-0 place-items-center rounded-full border-[0.25cqw] p-0 not-italic [&_svg:not([class*='size-'])]:size-auto",
-                SIZES[size],
+                MAP_SIZES[size].classes,
                 place,
               )}
             >
@@ -161,12 +152,12 @@ export function LevelMap({
           );
         })}
       </ToggleGroup>
-      {fog !== undefined && (
-        // More levels come, but the player does not see them yet. A plain question mark: the slanted letters of the
-        // game made it look mirrored.
+      {fog !== undefined && fog !== hidden && (
+        // More levels come, but the player does not see them yet: also not that the next one is a mini boss, so the
+        // circle has the size of a step. A plain question mark: the slanted letters of the game made it look mirrored.
         <div
           aria-hidden="true"
-          className={cn(FOG, SIZES[MAP_PLACES[fog.id].size], MAP_PLACES[fog.id].place)}
+          className={cn(FOG, MAP_SIZES.step.classes, MAP_PLACES[fog.id].place)}
         >
           ?
         </div>
@@ -177,7 +168,7 @@ export function LevelMap({
           className={cn(
             FOG,
             "border-[#b9c4b0]/25 bg-[rgb(8_14_10/0.35)]",
-            SIZES[MAP_PLACES[hidden.id].size],
+            MAP_SIZES[MAP_PLACES[hidden.id].size].classes,
             MAP_PLACES[hidden.id].place,
           )}
         >

@@ -8,10 +8,13 @@ import {
 } from "../content/campaign.ts";
 import { HONEY, NUPTIAL } from "../content/enemies.ts";
 import { FIRST_ANTS } from "../content/waves.ts";
+import { startLesson } from "./lesson.ts";
 import { createBot } from "./bot.ts";
-import { TICKS_PER_SECOND } from "./field.ts";
+import { FIELD, TICKS_PER_SECOND } from "./field.ts";
+import { NO_INPUT } from "./input.ts";
 import { dropLoot } from "./loot.ts";
 import { lootersLeft, openGrains } from "./pollen-budget.ts";
+import { raindropDied } from "./rain.ts";
 import { createState, type GameState } from "./state.ts";
 import { step } from "./step.ts";
 
@@ -26,7 +29,9 @@ function levelOf(id: LevelId): CampaignLevel {
 /** A game of this level of the campaign, with its fixed sum of pollen. */
 function gameOf(id: LevelId, seed = 1): GameState {
   const level = levelOf(id);
-  const [first = {}, ...next] = wavesOfLevel(level);
+  // As in the game: a lesson starts with its steps in an empty field, as the first wave.
+  const waves = wavesOfLevel(level);
+  const [first = {}, ...next] = level.kind === "lesson" ? [{}, ...waves] : waves;
   return createState(seed, first, {
     next,
     budget: level.pollen,
@@ -79,6 +84,25 @@ describe("the fixed sum of pollen of a level", () => {
     expect(fallen.at(-1)).toBe(33);
   });
 
+  it("keeps pollen for each group of a lesson: the aphids of the second step drop some too", () => {
+    const level = levelOf("toolbox");
+    if (level.kind !== "lesson") throw new Error("No lesson.");
+    const state = gameOf("toolbox");
+    startLesson(state, level.steps);
+    expect(openGrains(state)).toBe(4);
+    state.dropped = 4;
+    state.lesson!.step = 1;
+    expect(openGrains(state)).toBe(4);
+    // After the lesson, its whole part is open, and the next wave opens its own part.
+    state.lesson!.step = 2;
+    expect(openGrains(state)).toBe(4);
+    state.round.number = 2;
+    expect(openGrains(state)).toBe(13);
+    // A workshop is a lesson without enemies.
+    startLesson(state, [{ kind: "visit", x: 0, y: 0 }]);
+    expect(openGrains(state)).toBe(13);
+  });
+
   test.each(
     CAMPAIGN_LEVELS.flatMap(({ level }) =>
       level.kind === "workshop" || level.kind === "hazard" ? [] : [level.id],
@@ -99,10 +123,21 @@ describe("the fixed sum of pollen of a level", () => {
     expect(levelOf("honey-chamber").pollen).toBe(ants * HONEY.pollen);
   });
 
-  it("comes in with the time in the shower of rain, where the number of the big drops is chance", () => {
-    const rain = playToEnd(gameOf("rain"));
-    expect(rain.over).toBe("won");
-    expect(rain.dropped).toBeGreaterThan(10);
-    expect(rain.dropped).toBeLessThanOrEqual(20);
+  it("comes in with the time in the shower of rain: who bursts each big drop gets the whole sum", () => {
+    for (const seed of [1, 2, 3, 4, 5, 6]) {
+      const state = gameOf("rain", seed);
+      state.player.immortal = true;
+      while (state.over === null) {
+        step(state, NO_INPUT);
+        for (const enemy of state.enemies) {
+          if (enemy.kind !== "raindrop" || enemy.y > FIELD.height / 2 - 60) continue;
+          enemy.hitPoints = 0;
+          raindropDied(state, enemy);
+        }
+        state.enemies = state.enemies.filter((enemy) => enemy.hitPoints > 0);
+      }
+      expect(state.over).toBe("won");
+      expect(state.dropped).toBe(20);
+    }
   });
 });

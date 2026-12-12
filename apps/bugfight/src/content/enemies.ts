@@ -657,12 +657,11 @@ export const RAINDROP = {
   /** The grains of pollen that a burst drop drops. */
   pollen: 2,
   /**
-   * In a level with a fixed sum of pollen: a drop holds between `leastPollen` and `mostPollen` grains. The pollen comes
-   * in `pollenAhead` times as fast as the level: the last big drop falls before the sun is out.
+   * In a level with a fixed sum of pollen, the pollen comes in `pollenAhead` times as fast as the level: thus the last
+   * big drops hold all that is left. (With 1.25, a player who burst each drop got 13 to 19 of the 20 grains in half of
+   * the games.)
    */
-  leastPollen: 1,
-  mostPollen: 5,
-  pollenAhead: 1.25,
+  pollenAhead: 2,
 };
 
 /**

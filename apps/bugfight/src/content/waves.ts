@@ -339,7 +339,8 @@ function withBandMoves(wave: Wave, pattern: PatternParts): Wave {
 
 /**
  * The moves of the blocks of a wave in the campaign: the way in and the motion of each block, and the formation of a
- * block alone. A mixed wave has no formation: each block keeps its band (`content/rounds.ts`). Its motion is one of
+ * block alone. A mixed wave has no formation of all its blocks: each block keeps its band
+ * (`content/rounds.ts`), but `own` can give one kind of enemy its own formation in its band. Its motion is one of
  * `BAND_MOTIONS`: the bands move in step. A test checks these two rules for each level.
  */
 export type WaveMoves = BlockMoves & {

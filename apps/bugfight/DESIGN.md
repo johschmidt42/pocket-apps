@@ -1330,7 +1330,7 @@ The guard ant (`guard`) is the armored carrier of the queen of the ants (see her
 The aphid (`aphid`, "Blattlaus") is the target of the first lesson of the tutorial (see "The lesson" in CAMPAIGN.md): ladybugs eat aphids. It is no choice of the setup. The numbers are in `APHID` in `src/content/enemies.ts`, the logic in `src/sim/aphids.ts`, the figure in `src/models/aphid.ts`.
 
 - **The look:** a winged aphid (the winged form exists in nature, so the rule "who does not fly needs a carrier" holds): a round, soft green back part with a pale belly, two small tubes at its back end, long thin feelers, clear wings, and big worried eyes. It is prey, not an enemy that attacks. The gallery shows it ("Aphid", "Blattlaus").
-- **The play:** the aphids fly in from the top edge and float in a loose row, as the guard ants. A narrow row (`width` in `AphidGroup`) is a swarm for the gas; with `gasOnly`, only the gas hurts it (a stone or a rocket glances off, with sparks). They do nothing: no attack, and their bodies do not hurt Seven. One cherry stone kills one (6 hit points). Each one always drops one grain of pollen, so that the next step of the lesson ("Collect the pollen") has pollen.
+- **The play:** the aphids fly in from the top edge and float in a loose row, as the guard ants. A narrow row (`width` in `AphidGroup`) is a swarm for the gas; with `gasOnly`, only the gas hurts it (a stone or a rocket glances off, with sparks). They do nothing: no attack, and their bodies do not hurt Seven. One cherry stone kills one (6 hit points). Each one drops a grain of pollen until the fixed sum of its group fell, so that the next step of the lesson ("Collect the pollen") has pollen.
 - **Calm ants:** a block of flying ants can be calm (`calm` in `AntGroup`): then its ants never spit. The first lesson ends with a small block of calm ants.
 
 ### The raindrop (built in version 42.0)
@@ -1338,7 +1338,7 @@ The aphid (`aphid`, "Blattlaus") is the target of the first lesson of the tutori
 The big raindrop (`raindrop`, "Regentropfen") falls in the shower of rain, the hazard level of the tutorial (see "Hazard levels" in CAMPAIGN.md). It is no choice of the setup. The numbers are in `RAINDROP` in `src/content/enemies.ts`, the logic in `src/sim/rain.ts`, the figure in `src/models/raindrop.ts`.
 
 - **The look:** a glossy drop of water as a child draws it: a round bottom and a pointed top (a cone that touches the ball all around, so the drop has no edge), a long white shine at the top left and a pale glow at the bottom. It has no face: it is weather, not an enemy. It is as large as Seven. In its fall, the water wobbles. When it bursts, it gets wide and flat, and a splash of blue splinters flies out.
-- **The play:** it falls slowly from the top edge (170 units per second) and sways a little. Its body costs Seven a spot. It has 20 hit points (three stones) and drops 2 grains of pollen. The rain itself is the attack of the kind (`startAttacks`): each tick, new small and big drops can fall.
+- **The play:** it falls slowly from the top edge (170 units per second) and sways a little. Its body costs Seven a spot. It has 20 hit points (three stones) and drops 2 grains of pollen. In the campaign, the sum of the level is fixed: a drop holds what came in with the time and did not fall yet. The rain itself is the attack of the kind (`startAttacks`): each tick, new small and big drops can fall.
 - **The rule "who does not fly needs a carrier"** does not apply to it: it falls.
 
 ### The winged male and the young queen (built in version 57.0)
@@ -1354,7 +1354,7 @@ The enemy of the honey chamber, the second hazard level of the ant nest (see "Th
 
 - **The real animal:** the honeypot ants (Myrmecocystus) keep honey in living pots: workers that fill their back body until it is a clear ball of honey. The skin between their dark plates stretches so far that the plates are only small islands on the ball.
 - **The look:** the figure and the motions of the flying ant, in a sandy brown, with a big golden ball of honey in the place of its back body (`HONEY_BALL`). It shines as a lacquered shell (`shine: 1`), with a bright spot of light. The dark plates are small islands in two rows. (First they were bands across the ball: the ant looked like a bee.) It is 1.7 times as large as a flying ant and always shows the fast flight ("enter"). When it dies, golden splinters of honey fly.
-- **The play:** it flies the path of its pass at its speed and leaves the field at its end. In the field, it lays clutches of drops of honey (see CAMPAIGN.md). Its body costs Seven a spot. It has 100 hit points and drops 3 grains of pollen, and no drop (`lootless`). A hit sounds sticky (`hitHoney`), and it dies with its own burst (`deathHoneypot`). The passes come in the `startAttacks` of the kind "honeypot".
+- **The play:** it flies the path of its pass at its speed and leaves the field at its end. In the field, it lays clutches of drops of honey (see CAMPAIGN.md). Its body costs Seven a spot. It has 100 hit points and drops 2 grains of pollen, and no drop (`lootless`). A hit sounds sticky (`hitHoney`), and it dies with its own burst (`deathHoneypot`). The passes come in the `startAttacks` of the kind "honeypot".
 
 ### The peacock caterpillar (built in version 19.0)
 

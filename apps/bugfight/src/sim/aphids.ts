@@ -60,7 +60,10 @@ export function moveAphid(state: GameState, aphid: Aphid, group: AphidGroup): vo
   }
 }
 
-/** A dead aphid always drops one grain of pollen: the lesson teaches Seven to collect it. */
+/**
+ * A dead aphid drops one grain of pollen: the lesson teaches Seven to collect it. In the campaign, the last aphids of a
+ * group can drop nothing: the group has a fixed sum (`openGrains()`).
+ */
 export function aphidDied(state: GameState, aphid: Aphid): void {
   dropPollen(state, aphid.x, aphid.y, 1);
 }

@@ -17,8 +17,15 @@ export type PlayLog = {
   happened: (events: readonly SimEvent[], state: GameState) => void;
   /** A picture came late: the game stood still for this time. */
   stalled: (seconds: number, state: GameState) => void;
-  /** A game is over. `result`: the pollen of a won level of the campaign. `progress`: after the level. */
-  ended: (state: GameState, result: LevelResult | null, progress: CampaignProgress) => void;
+  /**
+   * A game is over, or the player left it. `result`: the pollen of this one won level of the campaign (not the sums of a
+   * journey). `progress`: after the level.
+   */
+  ended: (
+    state: GameState,
+    result: Pick<LevelResult, "bonus" | "gained"> | null,
+    progress: CampaignProgress,
+  ) => void;
   /** The player bought something in a workshop: an upgrade, a spot or a way. */
   bought: (item: string, before: CampaignProgress, after: CampaignProgress) => void;
   /** All lines so far. */
@@ -58,7 +65,8 @@ export function createPlayLog(write: (line: string) => void): PlayLog {
     happened(events, state) {
       const spots = String(state.player.spots);
       for (const event of events) {
-        if (event.type === "player-hit" || event.type === "player-died") {
+        // A deadly hit is a "player-hit" too: "player-died" comes after it and gets no line.
+        if (event.type === "player-hit") {
           hits += 1;
           add(`  ${timeOf(state)} hit: ${spots} spots left (wave ${String(state.round.number)})`);
         } else if (event.type === "wave-done") {
@@ -80,7 +88,7 @@ export function createPlayLog(write: (line: string) => void): PlayLog {
       const gain =
         result === null ? "" : `, bonus ${String(result.bonus)}, new ${String(result.gained)}`;
       add(
-        `${state.over === "won" ? "WON" : "LOST"} after ${counts}${gain} | has ${kitOf(progress)}`,
+        `${state.over === null ? "LEFT" : state.over.toUpperCase()} after ${counts}${gain} | has ${kitOf(progress)}`,
       );
     },
     bought(item, before, after) {

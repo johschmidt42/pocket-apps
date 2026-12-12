@@ -57,7 +57,7 @@ export function GameStage({
   const fullscreen = useFullscreen();
   const [language, setLanguage] = useState(() => readSavedLanguage(DEFAULT_LANGUAGE));
   const { data, update, hasFolder, chooseFolder, save } = useDataFile();
-  const [plainAddress] = useState(() => savesWith(window.location.search));
+  const [savesHere] = useState(() => savesWith(window.location.search));
   // The game reads the saved setup once, when it starts. Later, the latest data is in the ref: the game changes it.
   // This effect comes before the effect that starts the game: React runs them in this order.
   const latest = useRef(data);
@@ -134,7 +134,7 @@ export function GameStage({
   // A page with options in its address saves nothing (only `?log` does, see `savesWith()`): the options are for tests and the developer, and `?scene=` or
   // a game of the bot must not change the save game.
   useEffect(() => {
-    if (game === null || !hasFolder || !plainAddress) return;
+    if (game === null || !hasFolder || !savesHere) return;
     let screen = game.info().screen;
     let sent = latest.current.setup;
     let progress = game.info().progress;
@@ -158,7 +158,7 @@ export function GameStage({
         campaign: info.progress,
       }));
     });
-  }, [game, update, hasFolder, plainAddress]);
+  }, [game, update, hasFolder, savesHere]);
 
   if (!supported) {
     return (

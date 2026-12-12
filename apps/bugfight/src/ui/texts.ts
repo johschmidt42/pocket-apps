@@ -987,7 +987,7 @@ const ENGLISH = {
   workshopHint: "Buy an upgrade",
   /** The hints of a workshop that sells only spots, and of one that has nothing more to sell. */
   workshopSpotHint: "Buy a spot",
-  workshopFull: "You have everything. Save your pollen for the next workshop.",
+  workshopFull: "You have everything that I sell.",
   /** The label at the weapon: the fire power at the start of a level, and the shots of the magazine. */
   gaugeStrength: "Your strength",
   gaugeLevel: (level: number, most: number) => `Level ${String(level)} of ${String(most)}`,
@@ -1098,9 +1098,9 @@ const ENGLISH = {
   noDamageBonus: (bonus: number) => `No damage bonus: +${String(bonus)}`,
   /** After a new try of a won level: the level gives each grain only one time. */
   newPollen: (gained: number) => `New for you: +${String(gained)}`,
-  /** The map: the pollen that the player has from the chosen level, and all pollen of the level. */
+  /** The map: the pollen that the player has from the chosen level, and the most that it gives, with the bonus. */
   levelPollen: (earned: number, all: number) =>
-    `Pollen in this level: ${String(earned)} of ${String(all)}`,
+    `Pollen from this level: ${String(earned)} of ${String(all)}`,
   /** The button of the log of the play (`?log`), and its sign after a click. */
   copyLog: "Copy log",
   logCopied: "Log copied",
@@ -2063,7 +2063,7 @@ const GERMAN: Texts = {
   },
   workshopHint: "Kauf ein Upgrade",
   workshopSpotHint: "Kauf einen Lebenspunkt",
-  workshopFull: "Du hast alles. Spare deine Pollen für die nächste Werkstatt.",
+  workshopFull: "Du hast alles, was ich verkaufe.",
   gaugeStrength: "Deine Stärke",
   gaugeLevel: (level, most) => `Stufe ${String(level)} von ${String(most)}`,
   gaugeMagazine: "Dein Magazin",
@@ -2142,7 +2142,7 @@ const GERMAN: Texts = {
   partCleared: { tutorial: "Tutorial geschafft!", chapter1: "Kapitel 1 geschafft!" },
   noDamageBonus: (bonus) => `Bonus ohne Schaden: +${String(bonus)}`,
   newPollen: (gained) => `Neu für dich: +${String(gained)}`,
-  levelPollen: (earned, all) => `Pollen in diesem Level: ${String(earned)} von ${String(all)}`,
+  levelPollen: (earned, all) => `Pollen aus diesem Level: ${String(earned)} von ${String(all)}`,
   copyLog: "Log kopieren",
   logCopied: "Log kopiert",
   logNotCopied: "Der Browser hat das Log nicht kopiert",

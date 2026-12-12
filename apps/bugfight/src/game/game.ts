@@ -614,6 +614,11 @@ export function createGame(
   const logStart = () => {
     if (!inWorkshop()) log?.started(mode === "campaign" ? level : null, progress, state);
   };
+  /** Notes in the log that the player leaves a game from the pause: it has no win and no loss. */
+  const logLeft = () => {
+    if (screen === "paused" && state.over === null && !inWorkshop())
+      log?.ended(state, null, progress);
+  };
   /** The thing on the workbench of the workshop under the pointer, or null. */
   let workbenchHover: WorkbenchItem | null = null;
   /** True after Seven lost a spot in this game: a level of the campaign gives no bonus then. */
@@ -904,15 +909,18 @@ export function createGame(
   const recordWin = () => {
     if (mode !== "campaign" || level === null) return;
     // At the end of a journey, the jar shows the pollen of all its levels.
+    const bonus = bonusOf(state.score, hurt);
+    const gained = newPollen(progress, level, state.score, hurt);
     result = {
       pollen: journey.pollen + state.score,
       all: journey.all + level.pollen,
-      bonus: journey.bonus + bonusOf(state.score, hurt),
-      gained: journey.gained + newPollen(progress, level, state.score, hurt),
+      bonus: journey.bonus + bonus,
+      gained: journey.gained + gained,
       part: journeyOn() && journeyNext() === null ? partOf(level).id : null,
     };
     winLevel(level, state.score, hurt, state.player.spots);
-    log?.ended(state, result, progress);
+    // The log has one line for each level, also in a journey.
+    log?.ended(state, { bonus, gained }, progress);
   };
 
   /** The level counts as won, with its pollen. A new level opens on the map: the sound plays when the map shows it. */
@@ -1207,6 +1215,7 @@ export function createGame(
     },
     toMap() {
       if (nextScreen(screen, "map") === screen) return;
+      logLeft();
       level = nextLevel(progress) ?? level;
       showLevel();
       change("map");
@@ -1225,6 +1234,9 @@ export function createGame(
     },
     again() {
       if (nextScreen(screen, "again") === screen) return;
+      logLeft();
+      // After a win, the journey is over and its pollen is saved: the replay counts only its own level.
+      if (state.over === "won") journey = NO_JOURNEY;
       newGame(true);
       change("again");
       controls.lock();
@@ -1235,6 +1247,7 @@ export function createGame(
     },
     quit() {
       if (nextScreen(screen, "quit") === screen) return;
+      logLeft();
       journey = NO_JOURNEY;
       newGame();
       change("quit");

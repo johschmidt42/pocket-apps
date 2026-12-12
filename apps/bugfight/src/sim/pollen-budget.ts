@@ -1,3 +1,4 @@
+import type { LessonStep } from "../content/campaign.ts";
 import { isBoss } from "./boss.ts";
 import { simOf } from "./enemy-kinds.ts";
 import type { Enemy, GameState } from "./state.ts";
@@ -15,15 +16,27 @@ export function hasBoss(state: GameState): boolean {
 }
 
 /**
+ * The waves whose pollen is open now. A lesson is the first wave of its level, and its steps with enemies share the
+ * pollen of this wave: else the first group takes all of it, and the aphids of the later steps drop nothing.
+ */
+function openWaves({ round, lesson }: GameState): number {
+  if (lesson === null) return round.number;
+  const groups = (steps: LessonStep[]) => steps.filter((step) => "wave" in step).length;
+  const all = groups(lesson.steps);
+  if (all === 0) return round.number;
+  return round.number - 1 + groups(lesson.steps.slice(0, lesson.step + 1)) / all;
+}
+
+/**
  * The grains that may still fall now. Without a fixed sum: no limit. Each wave gets the same part of the sum: the grains
  * of the later waves are not open yet. A wave that could not drop all its grains leaves them to the next one.
  */
 export function openGrains(state: GameState): number {
-  const { budget, number, count } = state.round;
+  const { budget, count } = state.round;
   if (budget === null) return Infinity;
   const kept = hasBoss(state)
     ? Math.ceil(budget * BOSS_PART)
-    : budget - Math.round((budget * number) / count);
+    : budget - Math.round((budget * openWaves(state)) / count);
   return Math.max(budget - kept - state.dropped, 0);
 }
 

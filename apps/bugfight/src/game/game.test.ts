@@ -11,7 +11,7 @@ import type { SoundFrame } from "../audio/game-sounds.ts";
 import type { GameState } from "../sim/state.ts";
 import { DEFAULT_ROUND, RANDOM, roundOf, type Round } from "../content/rounds.ts";
 import { createGame, readOptions, savesWith, type Game, type GameOptions } from "./game.ts";
-import type { CampaignProgress } from "../schema.ts";
+import { schema, type CampaignProgress } from "../schema.ts";
 
 let game: Game | undefined;
 
@@ -923,6 +923,15 @@ describe("the campaign", () => {
     expect(game.info().screen).toBe("campaign");
     expect(game.info().level?.id).toBe("toolbox");
     expect(game.info().result).toBeNull();
+    // A save and a reload: the file holds the progress as JSON, and the schema reads it again.
+    const { progress } = game.info();
+    const saved = schema.validate.parse(
+      JSON.parse(JSON.stringify({ ...schema.initial(), campaign: progress })),
+    ).campaign;
+    const reloaded = setup({}, saved).game;
+    reloaded.openCampaign();
+    expect(reloaded.info().progress).toEqual(progress);
+    expect(reloaded.info().level?.id).toBe("toolbox");
   }, 30000);
 
   it("starts at the next level of the saved progress, and lets the player choose only the open levels", () => {
@@ -1089,6 +1098,34 @@ describe("the campaign", () => {
     expect(again.result).toMatchObject({ all: 15, gained: 0 });
     expect(again.progress).toEqual(saved);
   }, 30000);
+
+  it("counts each level of a journey for itself, in the save game and in the log", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const before = { ...progressBefore("first-wings"), pollen: 0 };
+    const { game, state, user } = setup({ bot: true, level: 10, log: true, journey: true }, before);
+    game.setImmortal(true);
+    game.setTimeFactor(40);
+    game.openCampaign();
+    game.start();
+    await vi.waitFor(
+      () => {
+        expect(game.info().level?.id).toBe("rain");
+      },
+      { timeout: 25000 },
+    );
+    const { earned, pollen } = game.info().progress;
+    expect(Object.keys(earned)).toEqual(["first-wings", "toolbox"]);
+    expect(pollen).toBe((earned["first-wings"] ?? 0) + (earned.toolbox ?? 0));
+    const gains = [...(game.playLog() ?? "").matchAll(/^WON .* new (\d+) /gm)].map(([, gain]) =>
+      Number(gain),
+    );
+    expect(gains).toEqual([earned["first-wings"], earned.toolbox]);
+    // The player leaves the level from the pause: the log says so.
+    await untilTick(state, 5);
+    await user.keyboard("{Escape}");
+    game.toMap();
+    expect(game.playLog()).toMatch(/\nLEFT after [^\n]*$/);
+  }, 60000);
 
   it("keeps the spots of Seven from level to level: a level starts with them, and a won level keeps what is left", async () => {
     const { game, state } = setup(

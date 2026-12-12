@@ -1,4 +1,4 @@
-import type { LevelId } from "../content/campaign.ts";
+import type { CampaignLevel, LevelId } from "../content/campaign.ts";
 
 /**
  * The places of the levels on the map of their part (the user's wish, 2026-12-12: "the steps of a chapter as a snake;
@@ -40,8 +40,15 @@ export const MAP_PLACES: Record<LevelId, MapPlace> = {
   queen: { x: 63, y: 27, place: "top-[27cqw] left-[63cqw]", size: "end" },
 };
 
-/** The diameter of each size, in hundredths of the width of the field: as the classes in `level-map.tsx`. */
-export const MAP_DIAMETERS: Record<MapSize, number> = { step: 5, mini: 8, end: 13 };
+/**
+ * Each size of a place: its diameter in hundredths of the width of the field, and the same as Tailwind classes (as
+ * `place`; a test checks that both agree).
+ */
+export const MAP_SIZES: Record<MapSize, { diameter: number; classes: string }> = {
+  step: { diameter: 5, classes: "size-[5cqw] text-[2.1cqw]" },
+  mini: { diameter: 8, classes: "size-[8cqw]" },
+  end: { diameter: 13, classes: "size-[13cqw]" },
+};
 
 /**
  * The step of the path from one level to the next, as the `d` of an SVG path: a smooth curve through the places
@@ -57,4 +64,28 @@ export function pathStep(places: readonly Pick<MapPlace, "x" | "y">[], index: nu
   const first = point(from.x + (to.x - before.x) / 6, from.y + (to.y - before.y) / 6);
   const second = point(to.x - (after.x - from.x) / 6, to.y - (after.y - from.y) / 6);
   return `M ${point(from.x, from.y)} C ${first}, ${second}, ${point(to.x, to.y)}`;
+}
+
+/**
+ * The level in the fog: the first one that the player cannot play yet. An old save game can have won levels after it:
+ * new levels came between its levels.
+ */
+export function fogOf(levels: CampaignLevel[], open: CampaignLevel[]): CampaignLevel | undefined {
+  return levels.find((level) => !open.includes(level));
+}
+
+/**
+ * The steps of the path that the map shows: between two open levels (`known`), and the one from an open level into the
+ * fog. `index` is the level where the step starts.
+ */
+export function shownSteps(
+  levels: CampaignLevel[],
+  open: CampaignLevel[],
+): { id: LevelId; index: number; known: boolean }[] {
+  const fog = fogOf(levels, open);
+  return levels.flatMap((level, index) => {
+    const to = levels[index + 1];
+    if (to === undefined || !open.includes(level)) return [];
+    return open.includes(to) || to === fog ? [{ id: level.id, index, known: to !== fog }] : [];
+  });
 }
