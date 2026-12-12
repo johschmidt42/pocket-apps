@@ -226,6 +226,8 @@ export const SOUND_NAMES = [
   "caveinClod",
   "clodBurst",
   "roofCrack",
+  "jawOpen",
+  "jawDash",
   "jawSnap",
   "thunder",
   "waveStart",
@@ -1049,8 +1051,12 @@ export const SOUNDS = {
   caveinClod: takes("caveinBoom", [0.68, 0.68, 0.66], 0.2), // -28
   clodBurst: takes("clodCrunch", [0.52, 0.47, 0.56], 0.1), // -31
   roofCrack: takes("roofCrack", [0.41, 0.37, 0.46], 0.3), // -33
-  // The snap of a trap-jaw ant.
-  jawSnap: takes("jawSnap", [0.33, 0.34, 0.32], 0.1), // -35
+  // The attack of a trap-jaw ant: it opens its jaws (a warning), jumps in a flash, and snaps. The user did not hear the
+  // attack coming (2026-12-12): the first two are new, and the snap is a louder one ("jawSnap" in the sound library
+  // was a tiny snap at -35).
+  jawOpen: takes("jawOpen", [0.47, 0.42, 0.39], 0.2), // -32
+  jawDash: takes("jawDash", [0.51, 0.63, 0.54], 0.1), // -31
+  jawSnap: takes("jawStrike", [0.61, 0.71, 1.04], 0.1), // -28
   // The thunder after a lightning. It comes a moment after the flash: the light is faster than the sound.
   thunder: later(randomAndTakes("thunder", [0.55, 0.56, 0.54], 3), THUNDER_DELAY), // -29
   beetleRecoil: oneTake("beetleRecoil-2", 0.28, 0.7), // -36

@@ -119,6 +119,7 @@ export function moveTrapjaw(
       ant.fromY = ant.y;
       ({ x: ant.toX, y: ant.toY } = landingNear(state));
       setState(ant, "jumping");
+      events.push({ type: "jaw-dash", x: ant.x, y: ant.y });
       return;
     case "jumping":
       if (jump(ant)) setState(ant, "bracing");
@@ -155,7 +156,12 @@ export function firstTrapjawAttack(): Countdown {
  * The trap-jaw ants snap one after the other. When it is time, a floating one opens its jaws, if not too many attack
  * now. It is the one nearest over Seven. `free` are the trap-jaw ants that are not wrapped.
  */
-export function startTrapjawAttacks(state: GameState, free: Trapjaw[]): void {
+export function startTrapjawAttacks(
+  state: GameState,
+  free: Trapjaw[],
+  _group: TrapjawGroup,
+  events: SimEvent[],
+): void {
   if (state.over !== null) return;
   const attack = state.attacks.trapjaw;
   attack.ticks -= 1;
@@ -175,5 +181,6 @@ export function startTrapjawAttacks(state: GameState, free: Trapjaw[]): void {
     return;
   }
   setState(nearest, "cocking");
+  events.push({ type: "jaw-open", x: nearest.x, y: nearest.y });
   attack.ticks = ticksOf(TRAPJAW.attackEverySeconds);
 }

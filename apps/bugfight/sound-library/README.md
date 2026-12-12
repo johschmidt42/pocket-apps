@@ -647,6 +647,19 @@ targets: −29 for both, as her ram and her spray.
 | `queenHalt-*` | 0.8     | play  | all, A to C | A big flying insect brakes hard in mid air: a short rushing whoosh that stops with a heavy wet thump and a creak of a swelling belly         |
 | `acidWhirl-*` | 2.8     | play  | all, A to C | A giant ant queen spins three hissing jets of acid around her: a long wet sizzling spray that whirls round and round, swooshing and bubbling |
 
+## Prompts of the attack of the trap-jaw ant (2026-12-12)
+
+The user did not hear the attack of the trap-jaw ant coming. Thus its attack got a warning when it opens its jaws
+(`jawOpen`), a sound of its jump (`jawDash`), and a much louder snap (`jawStrike`: the sound `jawSnap` of the game plays
+it; the files `jawSnap-*` stay only in the library). All takes are candidates in the sound lab; candidate A (take 1)
+plays.
+
+| Files         | Seconds | Style | Game                    | Prompt                                                                                                                                                    |
+| ------------- | ------- | ----- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `jawOpen-*`   | 0.7     | play  | all, A to C             | An ant slowly cocks its long jaws wide open like a spring trap: a fast rising ratchet of dry wooden clicks that gets tighter and tighter, a clear warning |
+| `jawDash-*`   | 0.5     | play  | all, A to C             | An insect flings itself through the air in a flash: a very fast sharp whip whoosh that rushes past, with a springy twang at its start                     |
+| `jawStrike-*` | 0.7     | play  | all, A to C (`jawSnap`) | A big steel-hard insect trap snaps shut with full force: one loud crisp crack like a mouse trap, with a short punchy shock wave thump after it            |
+
 ## Prompts of the cave-in (2026-12-07)
 
 The hazard level "Cave-in" of chapter 1 (see "The cave-in" in `CAMPAIGN.md`), and the snap of the trap-jaw ant. All

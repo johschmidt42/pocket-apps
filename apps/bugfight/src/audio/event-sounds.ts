@@ -47,6 +47,8 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "queen-takeoff": "enemyDive",
   "roof-crack": "roofCrack",
   "leaf-cut": "leafCut",
+  "jaw-open": "jawOpen",
+  "jaw-dash": "jawDash",
   "jaw-snap": "jawSnap",
   bombard: "bombard",
   "mortar-shot": "mortarShot",

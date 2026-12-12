@@ -25,9 +25,9 @@ function inPlace(): GameState {
 }
 
 /** The trap-jaw ant over Seven opens its jaws now. */
-function cockNow(state: GameState): Trapjaw {
+function cockNow(state: GameState, events: SimEvent[] = []): Trapjaw {
   state.attacks.trapjaw.ticks = 1;
-  startTrapjawAttacks(state, antsOf(state));
+  startTrapjawAttacks(state, antsOf(state), GROUP, events);
   const ant = antsOf(state).find((one) => one.state === "cocking");
   if (ant === undefined) throw new Error("No trap-jaw ant opens its jaws.");
   state.attacks.trapjaw.ticks = Infinity;
@@ -50,15 +50,19 @@ describe("the trap-jaw ants", () => {
   test("one opens its jaws, jumps near Seven, braces, snaps a ring of shock, rests and jumps back", () => {
     const state = inPlace();
     state.player.x = 200;
-    const ant = cockNow(state);
+    const events: SimEvent[] = [];
+    const ant = cockNow(state, events);
     expect(isSnapping(ant)).toBe(true);
-    runUntil(state, () => ant.state === "bracing", TRAPJAW.cockSeconds + TRAPJAW.jumpSeconds + 0.1);
+    // Each step of the attack has its own event, for its own sound.
+    expect(events).toEqual([{ type: "jaw-open", x: ant.x, y: ant.y }]);
+    while (ant.state === "cocking") events.push(...step(state, NO_INPUT));
+    expect(events.map((event) => event.type)).toContain("jaw-dash");
+    runUntil(state, () => ant.state === "bracing", TRAPJAW.jumpSeconds + 0.1);
     // It landed near Seven.
     const distance = Math.hypot(ant.x - state.player.x, ant.y - state.player.y);
     expect(distance).toBeLessThan(TRAPJAW.landDistance + 10);
     expect(botKeepOf(ant)).not.toBeNull();
     // The snap: an event, and a ring of shock that grows and hurts.
-    const events: SimEvent[] = [];
     while (ant.state === "bracing") events.push(...step(state, NO_INPUT));
     expect(events).toContainEqual({ type: "jaw-snap", x: ant.x, y: ant.y });
     const first = shockOf(ant)!.radius;
@@ -92,7 +96,7 @@ describe("the trap-jaw ants", () => {
     cockNow(state);
     cockNow(state);
     state.attacks.trapjaw.ticks = 1;
-    startTrapjawAttacks(state, antsOf(state));
+    startTrapjawAttacks(state, antsOf(state), GROUP, []);
     expect(antsOf(state).filter(isSnapping)).toHaveLength(TRAPJAW.mostAttacking);
   });
 });
