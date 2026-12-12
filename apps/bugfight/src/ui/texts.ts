@@ -936,6 +936,10 @@ const ENGLISH = {
   lost: "Game Over",
   lostLine: "Not one spot left.",
   again: "Play again",
+  /** The question before a won level starts again, with the spots that Seven has, and its "no". */
+  replayQuestion: (spots: number, most: number) =>
+    `You already won this level. Play it again with your ${String(spots)} of ${String(most)} spots? Lost spots stay lost.`,
+  replayNo: "Cancel",
   pollenCollected: (score: number) => `Pollen collected: ${String(score)}`,
   // The campaign.
   /** The buttons of the title: the campaign and the free play (the setup of each game). */
@@ -1002,6 +1006,8 @@ const ENGLISH = {
   gaugeMagazine: "Your magazine",
   gaugeRounds: (rounds: number) => `${String(rounds)} shots`,
   workshopPoor: "You have too few pollen. Collect more in the levels.",
+  /** Over the button "Continue" of the workshop. */
+  workshopOnce: "You visit each workshop only once.",
   workshopDone: "Continue",
   /** An upgrade of the workshop: its name and what it does. */
   upgradeNames: {
@@ -1092,7 +1098,7 @@ const ENGLISH = {
   /** A level on the map for a screen reader: its number, its name, and if the player won it. */
   levelLabel: (number: number, name: string, cleared: boolean) =>
     `Level ${String(number)}: ${name}${cleared ? " (cleared)" : ""}`,
-  /** The pollen that Seven has, on the map and after a level. */
+  /** The pollen that Seven has, at the jar of the workshop. */
   pollenOwned: (pollen: number) => `Your pollen: ${String(pollen)}`,
   /** The map after the last level. */
   campaignDone: "Chapter 1 complete! Chapter 2 comes soon.",
@@ -1105,6 +1111,8 @@ const ENGLISH = {
   } satisfies Record<PartId, string>,
   noDamageBonus: (bonus: number) => `No damage bonus: +${String(bonus)}`,
   allPollenBonus: (bonus: number) => `All pollen bonus: +${String(bonus)}`,
+  /** After the last level of a part: the next chapter starts with all spots. */
+  healed: "All your spots are back!",
   /** After a new try of a won level: the level gives each grain only one time. */
   newPollen: (gained: number) => `New for you: +${String(gained)}`,
   /** The map: the pollen that the player has from the chosen level, and the most that it gives, with both bonuses. */
@@ -2034,6 +2042,9 @@ const GERMAN: Texts = {
   lost: "Verloren",
   lostLine: "Kein Lebenspunkt mehr übrig.",
   again: "Nochmal",
+  replayQuestion: (spots, most) =>
+    `Du hast dieses Level schon geschafft. Nochmal spielen mit deinen ${String(spots)} von ${String(most)} Lebenspunkten? Verlorene bleiben verloren.`,
+  replayNo: "Abbrechen",
   pollenCollected: (score) => `Pollen gesammelt: ${String(score)}`,
   campaign: "Kampagne",
   freePlay: "Freies Spiel",
@@ -2085,6 +2096,7 @@ const GERMAN: Texts = {
   gaugeMagazine: "Dein Magazin",
   gaugeRounds: (rounds) => `${String(rounds)} Schuss`,
   workshopPoor: "Du hast zu wenig Pollen. Sammle mehr in den Leveln.",
+  workshopOnce: "Du besuchst jede Werkstatt nur einmal.",
   workshopDone: "Weiter",
   upgradeNames: { strength: "Stärke", magazine: "Größeres Magazin" },
   upgradeTexts: {
@@ -2158,6 +2170,7 @@ const GERMAN: Texts = {
   partCleared: { tutorial: "Tutorial geschafft!", chapter1: "Kapitel 1 geschafft!" },
   noDamageBonus: (bonus) => `Bonus ohne Schaden: +${String(bonus)}`,
   allPollenBonus: (bonus) => `Bonus für alle Pollen: +${String(bonus)}`,
+  healed: "Du hast wieder alle Lebenspunkte!",
   newPollen: (gained) => `Neu für dich: +${String(gained)}`,
   levelPollen: (earned, all) => `Pollen aus diesem Level: ${String(earned)} von ${String(all)}`,
   copyLog: "Log kopieren",

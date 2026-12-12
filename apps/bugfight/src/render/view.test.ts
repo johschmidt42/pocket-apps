@@ -59,6 +59,10 @@ import { LAYER } from "./stage.ts";
 import { PART_PLACES } from "./tree-painter.ts";
 import { webglViewFactory, type View } from "./view.ts";
 import { SEED_SHOOTER } from "../content/weapons.ts";
+import { NO_FORKS } from "../content/forks.ts";
+import { NO_UPGRADES } from "../content/upgrades.ts";
+import { SEVEN_FIGURES } from "../models/seven.ts";
+import type { Workbench } from "./workbench-view.ts";
 
 // jsdom has no WebGL. These fakes replace only the parts that talk to the GPU:
 // the renderer and the chain of effects after the render. All other objects are real three.js.
@@ -565,6 +569,32 @@ describe("the picture of the game", () => {
     // It shines brighter and less.
     expect(shines.size).toBeGreaterThan(1);
     view.dispose();
+  });
+
+  it("hides the shop while the workbench covers the picture: its tree and its sign reach through it", () => {
+    fakeCanvas();
+    const { view, scene } = createView();
+    const shop = scene.getObjectByName("shop")!;
+    const state = createState();
+    startLesson(state, [{ kind: "visit", x: 410, y: 120 }]);
+    state.tick = 12;
+    const moment = { seconds: 0.1, alpha: 1, events: [], hitAreas: false };
+    view.update(state, moment);
+    expect(shop.visible).toBe(true);
+    const workbench: Workbench = {
+      items: ["strength", "magazine", "spot"],
+      fork: false,
+      forks: NO_FORKS,
+      upgrades: NO_UPGRADES,
+      spots: 4,
+      hover: null,
+      helper: "spider",
+      seven: SEVEN_FIGURES["black-yellow"],
+    };
+    view.update(state, { ...moment, workbench });
+    expect(shop.visible).toBe(false);
+    view.update(state, moment);
+    expect(shop.visible).toBe(true);
   });
 
   it("shows the shop on a tall tree: the mechanic waves in its entrance on a deck, Seven shows a ?", () => {

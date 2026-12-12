@@ -8,8 +8,10 @@ import {
   type Bonuses,
   CAMPAIGN_WEAPONS,
   NEW_PROGRESS,
-  CAMPAIGN_LEVELS,
-  dropsIn,
+  dropFactorIn,
+  healsAfter,
+  canPlay,
+  isVisited,
   formOf,
   stayingIn,
   nextLevel,
@@ -42,7 +44,7 @@ import {
   type NestForm,
   type SceneName,
 } from "../content/scenes.ts";
-import { levelOf, MOST_FIRE_POWER } from "../content/tuning.ts";
+import { levelOf, MOST_FIRE_POWER, PLAYER } from "../content/tuning.ts";
 import {
   BLOCK_PATTERNS,
   BOSS_CHOICES,
@@ -226,6 +228,8 @@ export type LevelResult = Bonuses & {
   gained: number;
   /** The part of the campaign that the player cleared in one journey (`?flow=journey`), or null after one level. */
   part: PartId | null;
+  /** True if Seven got his lost spots back: he won the last level of a part (`healsAfter()`). */
+  healed: boolean;
 };
 
 /** What the user interface shows. The object is new after each change. */
@@ -238,6 +242,11 @@ export type GameInfo = {
   level: CampaignLevel | null;
   /** True while the choice at the fork of the workshop is free (`wayFreeIn()`): the player can change the way for free. */
   wayFree: boolean;
+  /**
+   * True while the game asks if the player wants to play a won level again, on the map or after the win (`start()`,
+   * `again()`): he starts it with the spots that he has.
+   */
+  replayAsked: boolean;
   /** The pollen of the last won level of the campaign. Null before the end of a level. */
   result: LevelResult | null;
   debug: boolean;
@@ -295,10 +304,15 @@ export type Game = {
   openSettings: () => void;
   /** One step back in the menus: to the title, or from the figures or the sound lab to the settings. */
   back: () => void;
-  /** Starts the game from the setup. Start, again and resume ask for the pointer lock. Call them in a click. */
+  /**
+   * Starts the game from the setup or the map. Start, again and resume ask for the pointer lock. Call them in a click.
+   * A level that the player won before: the first call only asks (`replayAsked`), the second one starts it.
+   */
   start: () => void;
-  /** Starts a new game after a game that is over. */
+  /** Starts a new game after a game that is over. After a won level of the campaign, the first call only asks. */
   again: () => void;
+  /** The player does not want to play the won level again: the question goes away. */
+  cancelReplay: () => void;
   resume: () => void;
   /** Ends the game and shows the title. */
   quit: () => void;
@@ -443,16 +457,17 @@ const END_SECONDS = { won: 1.7, lost: 1.5 };
 const COLLECT_SECONDS = 6;
 
 /** True while a won game still waits for its pollen in the field (`COLLECT_SECONDS`). */
-function waitsForPollen(state: GameState, endSeconds: number): boolean {
+function waitsForPollen(state: GameState, endSeconds: number, endAt: number): boolean {
   return (
     state.over === "won" &&
-    endSeconds < COLLECT_SECONDS &&
-    state.loot.some((piece) => piece.kind === "pollen")
+    // After a boss, the end is later: its pollen falls only when it bursts.
+    endSeconds < COLLECT_SECONDS + Math.max(endAt - END_SECONDS.won, 0) &&
+    (state.showers.length > 0 || state.loot.some((piece) => piece.kind === "pollen"))
   );
 }
 
 /** The sums of the pollen at the start of a journey through a part of the campaign. */
-const NO_JOURNEY: Omit<LevelResult, "part"> = {
+const NO_JOURNEY: Omit<LevelResult, "part" | "healed"> = {
   pollen: 0,
   all: 0,
   noDamage: 0,
@@ -679,7 +694,7 @@ export function createGame(
             toughness: 1,
             pollen: 1,
             budget: level?.pollen ?? null,
-            drops: level !== null && dropsIn(level) ? 1 : 0,
+            drops: level === null ? 0 : dropFactorIn(level),
             staying: level === null ? [] : stayingIn(level),
             rareSpots: true,
           }
@@ -737,6 +752,7 @@ export function createGame(
   let victoryIn: number | null = null;
   /** True after a won level opened a new level, until the map shows it. */
   let unlockPending = false;
+  let replayAsked = false;
   /** The game time after the win at which the game ends: later after the death of a boss. Null before the win. */
   let wonEnd: number | null = null;
   /** The picture shows the newest tick until the next game starts to run. */
@@ -793,6 +809,7 @@ export function createGame(
     progress,
     level,
     wayFree: level?.kind === "workshop" && wayFreeIn(level, progress),
+    replayAsked,
     result,
     debug,
     hitAreas,
@@ -840,9 +857,26 @@ export function createGame(
     const next = nextScreen(screen, event);
     if (next === screen) return false;
     screen = next;
+    replayAsked = false;
     publish();
     return true;
   }
+  /**
+   * Asks before the player plays a won level again. Returns true if the game waits for the answer: the same call again
+   * is the yes.
+   */
+  const asksForReplay = (): boolean => {
+    if (mode !== "campaign" || level === null || replayAsked) return false;
+    if (!progress.cleared.includes(level.id)) return false;
+    replayAsked = true;
+    publish();
+    return true;
+  };
+  const cancelReplay = () => {
+    if (!replayAsked) return;
+    replayAsked = false;
+    publish();
+  };
   /** Puts the sim and the picture back to the start. The option "no damage" stays. `again`: see `stateOfGame()`. */
   const newGame = (again = false) => {
     const { immortal } = state.player;
@@ -875,13 +909,16 @@ export function createGame(
   };
   /** True when a part of the campaign is one flight: by the setting or by the address. */
   const journeyOn = () => flow === "journey" || options.journey === true;
-  /** The level after this one in a journey through its part, or null: then a won level ends as before. */
+  /**
+   * The level after this one in a journey through its part, or null: then a won level ends as before. The journey goes
+   * past a workshop that the player visited before.
+   */
   const journeyNext = (): CampaignLevel | null => {
     if (!journeyOn() || mode !== "campaign" || level === null) return null;
     const { id } = level;
-    const index = CAMPAIGN_LEVELS.findIndex((entry) => entry.level.id === id);
-    const next = CAMPAIGN_LEVELS[index + 1];
-    return next?.part === partOf(level) ? next.level : null;
+    const { levels } = partOf(level);
+    const after = levels.slice(levels.findIndex((one) => one.id === id) + 1);
+    return after.find((one) => !isVisited(one, progress)) ?? null;
   };
   /**
    * A checkpoint of the journey: the next level starts at once. The progress is saved as after each won level, the
@@ -942,6 +979,7 @@ export function createGame(
       allPollen: journey.allPollen + bonuses.allPollen,
       gained: journey.gained + gained,
       part: journeyOn() && journeyNext() === null ? partOf(level).id : null,
+      healed: healsAfter(progress, level) && state.player.spots < PLAYER.spots,
     };
     winLevel(level, state.score, hurt, state.player.spots);
     // The log has one line for each level, also in a journey.
@@ -955,9 +993,10 @@ export function createGame(
     damaged: boolean,
     spots = progress.spots,
   ) => {
-    const opened = openLevels(progress).length;
+    const before = nextLevel(progress);
     progress = progressAfterWin(progress, won, pollen, damaged, spots);
-    if (openLevels(progress).length > opened) unlockPending = true;
+    const next = nextLevel(progress);
+    if (next !== null && next !== before) unlockPending = true;
   };
   /** The enemies that the setup shows at its sides: the enemies of the shown wave, or the boss. */
   const showcaseOf = () =>
@@ -1104,7 +1143,7 @@ export function createGame(
       if (state.over !== null) {
         endSeconds += seconds;
         const endAt = state.over === "won" ? (wonEnd ?? END_SECONDS.won) : END_SECONDS.lost;
-        if (endSeconds >= endAt && !waitsForPollen(state, endSeconds)) {
+        if (endSeconds >= endAt && !waitsForPollen(state, endSeconds, endAt)) {
           // The victory comes at the latest with the end: a fast time of the game must not lose it.
           if (victoryIn !== null) events.push({ type: "wave-cleared" });
           victoryIn = null;
@@ -1183,8 +1222,9 @@ export function createGame(
     chooseLevel(id) {
       if (screen !== "campaign") return;
       const chosen = openLevels(progress).find((open) => open.id === id);
-      if (chosen === undefined || chosen === level) return;
+      if (chosen === undefined || chosen === level || !canPlay(chosen, progress)) return;
       level = chosen;
+      replayAsked = false;
       showLevel();
       publish();
     },
@@ -1265,16 +1305,21 @@ export function createGame(
       change("settings");
     },
     back() {
-      change("back");
+      // First back from the question.
+      if (replayAsked) cancelReplay();
+      else change("back");
     },
+    cancelReplay,
     start() {
-      if (screen === "campaign" && level === null) return;
+      if (screen === "campaign" && (level === null || asksForReplay())) return;
       if (!change("start")) return;
       controls.lock();
       logStart();
     },
     again() {
       if (nextScreen(screen, "again") === screen) return;
+      // After a lost level, he tries it again at once: the screen says with how many spots.
+      if (screen === "won" && asksForReplay()) return;
       logLeft();
       // After a win, the journey is over and its pollen is saved: the replay counts only its own level.
       if (state.over === "won") journey = NO_JOURNEY;

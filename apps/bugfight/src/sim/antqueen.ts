@@ -4,6 +4,7 @@ import {
   type AntQueenGroup,
   type QueenAttack,
   type QueenPhase,
+  type SquadKind,
 } from "../content/enemies.ts";
 import { arrivingBearer, bearersOf, newBearer, placeBearers } from "./bearers.ts";
 import {
@@ -30,7 +31,7 @@ import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { dropShower } from "./loot.ts";
 import { newSoldier } from "./soldiers.ts";
-import { callSquad, squadAlive } from "./squads.ts";
+import { callSquad, squadSize } from "./squads.ts";
 import type { AntQueen, Enemy, GameState } from "./state.ts";
 
 /**
@@ -63,6 +64,7 @@ export function addAntQueen(group: AntQueenGroup, enemies: Enemy[]): void {
     sent: 0,
     squads: 0,
     squadTicks: ticksOf(QUEEN.squadPauseSeconds),
+    squadAge: 0,
     gatherTicks: ticksOf(gather),
     fromHill: gather > 0,
     // In her hall, she and her carriers are not in the picture until she comes up out of the tunnel.
@@ -625,12 +627,10 @@ function command(state: GameState, queen: AntQueen, count: number): void {
   queen.sent += count;
 }
 
-/** She calls the next ants: the kinds of her phase by turns, as many as her phase says. */
-function callNextSquad(state: GameState, queen: AntQueen): void {
-  const { squadKinds, squadColumns } = phaseOf(queen);
-  const kind = squadKinds[queen.squads % squadKinds.length] ?? "ant";
-  callSquad(state, kind, squadColumns);
-  queen.squads += 1;
+/** The kind of her next ants: the kinds of her phase by turns. */
+function nextSquadKind(queen: AntQueen): SquadKind {
+  const { squadKinds } = phaseOf(queen);
+  return squadKinds[queen.squads % squadKinds.length] ?? "ant";
 }
 
 /** The attack number `index` in the order of her phase. */
@@ -698,18 +698,28 @@ export function moveAntQueen(
 /**
  * When none of her ants lives, she calls the next ones after `squadPauseSeconds`, with a chirp: thus each kind of her
  * phase comes. (First she called ants only with her soldiers, once in each round of her attacks: in a real fight,
- * only one kind came in each phase.)
+ * only one kind came in each phase.) When the player lets some ants live, the next ones come after `squadLatestSeconds`,
+ * or at once in a new phase. But not while ants of the same kind live (they move with the group of the wave), and not
+ * when they would be more than `squadMost`.
  */
 function callAnts(state: GameState, queen: AntQueen, events: SimEvent[]): void {
   if (isEntering(queen) || queen.state === "roaring" || state.over !== null) return;
-  if (squadAlive(state)) {
+  const { squadColumns } = phaseOf(queen);
+  const kind = nextSquadKind(queen);
+  const living = squadSize(state);
+  queen.squadAge += 1;
+  if (living > 0) {
     queen.squadTicks = ticksOf(QUEEN.squadPauseSeconds);
-    return;
+    const late = queen.squadAge >= ticksOf(QUEEN.squadLatestSeconds);
+    if (!late || living + squadColumns > QUEEN.squadMost || squadSize(state, kind) > 0) return;
+  } else {
+    queen.squadTicks -= 1;
+    if (queen.squadTicks > 0) return;
+    queen.squadTicks = ticksOf(QUEEN.squadPauseSeconds);
   }
-  queen.squadTicks -= 1;
-  if (queen.squadTicks > 0) return;
-  queen.squadTicks = ticksOf(QUEEN.squadPauseSeconds);
-  callNextSquad(state, queen);
+  queen.squadAge = 0;
+  queen.squads += 1;
+  callSquad(state, kind, squadColumns, living > 0);
   events.push({ type: "queen-command", x: queen.x, y: queen.y });
 }
 
@@ -962,6 +972,8 @@ export function hurtAntQueen(queen: AntQueen, before: number, events: SimEvent[]
   queen.attacks = 0;
   // The first ants of a new phase are of its first kind.
   queen.squads = 0;
+  // They come also while some ants of the last phase live.
+  queen.squadAge = ticksOf(QUEEN.squadLatestSeconds);
   queen.rageFrom = QUEEN_STATES[was].afterRage;
 }
 

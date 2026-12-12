@@ -162,6 +162,10 @@ export function WorkshopScreen({
           {hint()}
         </p>
       )}
+      {/* The map does not open a visited workshop again: the player knows it before he goes on. */}
+      <p className={cn(LINE, "absolute top-[10.2cqw] left-[2.5cqw] text-[1.2cqw] text-[#e6d2ad]")}>
+        {texts.workshopOnce}
+      </p>
       <div className="absolute top-[2cqw] left-[2.5cqw] flex items-center gap-[1.2cqw]">
         <h2 className={cn(ACTION_FONT, FIRE_LETTERS, "text-[4cqw]")}>{texts.workshopTitle}</h2>
         <JarPicture

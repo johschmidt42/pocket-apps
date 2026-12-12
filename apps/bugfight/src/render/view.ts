@@ -497,6 +497,8 @@ function createView(container: HTMLElement, scene: SceneName): View {
       object: shop.object,
       update: (state, moment) => {
         shop.update(state, moment.seconds, background.haze);
+        // The tree and the sign of the shop are tall: they would reach through the workbench that covers the picture.
+        if (moment.workbench !== undefined) shop.object.visible = false;
       },
       reset: shop.reset,
       dispose: shop.dispose,

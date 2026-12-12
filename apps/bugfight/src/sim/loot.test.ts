@@ -1,12 +1,14 @@
 import { expect, test } from "vitest";
 import { DROPS, type DropKind } from "../content/drops.ts";
+import { BOSS_DEATH } from "../content/boss-death.ts";
 import { LOOT } from "../content/tuning.ts";
 import { FIRST_ANTS } from "../content/waves.ts";
+import { ticksOf } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT } from "./input.ts";
 import { startLesson } from "./lesson.ts";
-import { dropLoot, dropShower } from "./loot.ts";
+import { dropLoot, dropShower, moveShowers } from "./loot.ts";
 import { createState, type DropLoot, type GameState, type Loot, type Pollen } from "./state.ts";
 import { step } from "./step.ts";
 
@@ -174,12 +176,40 @@ test("counts the grains of pollen that the enemies dropped", () => {
   expect(state.dropped).toBe(grains);
 });
 
-test("a dead boss drops a shower of pollen and no drop: the fight is over", () => {
+test("a dead boss drops a shower of pollen when it bursts, and no drop: the fight is over", () => {
   const state = createState(1, { ants: FIRST_ANTS });
   dropShower(state, 0, 0, 10);
+  const blast = ticksOf(BOSS_DEATH.blastSeconds);
+  for (let tick = 1; tick < blast; tick++) moveShowers(state);
+  expect(state.loot).toHaveLength(0);
+  moveShowers(state);
+  expect(state.showers).toHaveLength(0);
   expect(state.loot).toHaveLength(10);
   expect(state.loot.every((piece) => piece.kind === "pollen")).toBe(true);
   expect(state.dropped).toBe(grainsIn(state.loot));
+});
+
+test("in the campaign, drops come about two times as often while Seven has 3 spots or fewer", () => {
+  /** The dead ants until a drop comes for sure. */
+  const waitOf = (spots: number, rareSpots: boolean) => {
+    const state = createState(1, { ants: FIRST_ANTS }, { rareSpots });
+    state.player.spots = spots;
+    // Only the luck of the last dead enemy decides: this dice never gives a drop by chance.
+    for (let seed = 1; seed < 50; seed++) {
+      state.seed = seed;
+      state.sinceDrop = 0;
+      let deaths = 0;
+      while (state.loot.every((piece) => piece.kind !== "drop")) {
+        dropLoot(state, 0, 0);
+        deaths += 1;
+      }
+      if (deaths >= DROPS.atLeastEvery / DROPS.fewSpots.chance) return deaths;
+      state.loot = [];
+    }
+    return 0;
+  };
+  const few = waitOf(3, true);
+  expect(few).toBe(DROPS.atLeastEvery / DROPS.fewSpots.chance);
 });
 
 test("a dead ant can drop pollen at its place", () => {

@@ -3,7 +3,7 @@ import { smoothPath, trailAlong, wrap, type Load, type Trail } from "./workers.t
 
 /**
  * The math of the painted ant nest only: the plan of the side chambers and the tunnels, the line of the walls, the
- * outline of the mouth of a tunnel, the trails of the workers, the C shape of a larva, the outline of a grain, a heap
+ * opening of a tunnel, the trails of the workers, the C shape of a larva, the outline of a grain, a heap
  * of small things, a root, and the colors of the earth, the brood, the stores and the fungus. It has no canvas calls.
  * All lengths are in field units. x goes to the right and y goes down, as on a canvas.
  */
@@ -236,31 +236,23 @@ export function root(
 }
 
 /**
- * The mouth of a tunnel, seen from above: an arch that opens to the floor and reaches into the wall. Its base is on the
- * floor, `base` field units from the edge of the field. It is `half` field units high to each side of the middle of the
- * tunnel and reaches `depth` field units into the wall. Returns `corners + 1` points of the arch in field coordinates,
- * from the top end of the base, around the arch, to its bottom end.
+ * How far a tunnel opens the wall at the height `y`: 1 in the middle of the tunnel (the wall is open, the floor goes on
+ * out of the picture), 0 away from it. The corners of the wall at the two sides are round, and no two are the same: the
+ * ants dug the tunnel, it is not a half circle (the user found the round mouths did not fit the wall, 2026-12-12).
  */
-export function tunnelMouth(
-  tunnel: Tunnel,
-  base: number,
-  width: number,
-  half: number,
-  depth: number,
-  corners: number,
-): Point[] {
-  return Array.from({ length: corners + 1 }, (_, index) => {
-    const around = -Math.PI / 2 + (Math.PI * index) / corners;
-    const inset = base - Math.cos(around) * depth;
-    return { x: tunnel.right ? width - inset : inset, y: tunnel.y + Math.sin(around) * half };
-  });
+export function tunnelOpening(y: number, tunnel: Tunnel, tile: number): number {
+  const off = wrap(y - tunnel.y + tile / 2, tile) - tile / 2;
+  // One corner is steep, the other one is long. Which one is the steep one depends on the place of the tunnel.
+  const steepAbove = Math.floor(tunnel.y) % 2 === 0;
+  const reach = tunnel.width * (off < 0 === steepAbove ? 0.62 : 0.95);
+  return Math.exp(-(Math.abs(off / reach) ** 2.6));
 }
 
 /** The distance of the foot of a wall from the edge of the field at the height `y`, at the left or the right side. */
 export type FootAt = (y: number, right: boolean) => number;
 
-/** How far the trails start in a tunnel, behind the foot of the wall, in field units: in the dark of its mouth. */
-export const TRAIL_START = 30;
+/** How far the trails start in a tunnel, behind the foot of the wall, in field units: in the dark of the tunnel. */
+export const TRAIL_START = 130;
 
 /** The load that the workers carry to a side chamber of this kind. */
 function loadFor(kind: ChamberKind): Load | null {
@@ -299,7 +291,7 @@ function nearestChamber(
  * The trails of the workers in the nest. From each tunnel, one trail goes along the wall to the side chamber above it,
  * and one to the side chamber below it: the workers carry grains to the stores and brood to the brood chambers. One
  * trail with few, dim workers crosses the middle of the floor from a tunnel at the left to a tunnel at the right.
- * Each trail starts in the dark of the mouth of a tunnel. The points can be out of the tile: the floor repeats.
+ * Each trail starts in the dark of a tunnel. The points can be out of the tile: the floor repeats.
  */
 export function nestTrails(
   random: () => number,

@@ -1,10 +1,13 @@
 import { DROPS } from "../content/drops.ts";
 import { isLessonRunning } from "./lesson.ts";
+import { BOSS_DEATH } from "../content/boss-death.ts";
 import { LOOT } from "../content/tuning.ts";
+import { LEAST_SPOTS } from "../content/upgrades.ts";
 import { catchDrop, pickDrop, pushDrop } from "./drops.ts";
+import { ticksOf } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
-import { hasBoss, lootersLeft, openGrains } from "./pollen-budget.ts";
+import { bossKeepsPollen, lootersLeft, openGrains } from "./pollen-budget.ts";
 import { random } from "./random.ts";
 import {
   PLAYER_HIT_RADIUS,
@@ -12,6 +15,7 @@ import {
   type GameState,
   type Loot,
   type Pollen,
+  type Shower,
 } from "./state.ts";
 
 /** The number of grains of a new clump. Most clumps are one grain. A big clump is rare. */
@@ -66,7 +70,10 @@ function pushPollen(
  * generator (`lootDice`). Thus a change of the jumps of the pollen does not change the fights.
  */
 export function dropLoot(state: GameState, x: number, y: number): void {
-  const { pollen, drops } = state.round;
+  const { pollen, rareSpots } = state.round;
+  // In the campaign, more drops come while Seven has few spots.
+  const few = rareSpots && state.player.spots <= LEAST_SPOTS;
+  const drops = state.round.drops * (few ? DROPS.fewSpots.chance : 1);
   // A drop comes by chance, and for sure after some enemies without one (bad luck protection).
   if (drops > 0 && !isLessonRunning(state)) {
     state.sinceDrop += 1;
@@ -80,7 +87,7 @@ export function dropLoot(state: GameState, x: number, y: number): void {
       if (state.round.budget === null || lootersLeft(state) > 0) return;
     }
   }
-  if (state.round.budget !== null && !hasBoss(state)) {
+  if (state.round.budget !== null && !bossKeepsPollen(state)) {
     dropShare(state, x, y);
     return;
   }
@@ -144,11 +151,28 @@ export function dropPollen(state: GameState, x: number, y: number, grains: numbe
 }
 
 /**
- * A dead boss drops a shower: `clumps` clumps of pollen that pop up and fly to the sides. The setting "pollen" of the
- * round makes the shower bigger or smaller. No drop: the fight is over. In a level with a fixed sum of pollen, the shower
- * is all pollen that the level has left.
+ * A dead boss drops a shower of `clumps` clumps of pollen. It falls only when the boss bursts (`BOSS_DEATH`): until
+ * then, its body still shakes in the picture (the user's wish, 2026-12-12). No drop: the fight is over.
  */
 export function dropShower(state: GameState, x: number, y: number, clumps: number): void {
+  state.showers.push({ x, y, clumps, ticks: ticksOf(BOSS_DEATH.blastSeconds) });
+}
+
+/** The showers of the dead bosses for one tick: each one falls when its boss bursts. */
+export function moveShowers(state: GameState): void {
+  if (state.showers.length === 0) return;
+  for (const shower of state.showers) shower.ticks -= 1;
+  const due = state.showers.filter(({ ticks }) => ticks <= 0);
+  // First out of the list: the boss keeps its pollen only until its shower falls (`bossKeepsPollen()`).
+  state.showers = state.showers.filter(({ ticks }) => ticks > 0);
+  for (const shower of due) fallShower(state, shower);
+}
+
+/**
+ * The clumps of a shower pop up and fly to the sides. The setting "pollen" of the round makes the shower bigger or
+ * smaller. In a level with a fixed sum of pollen, the shower is all pollen of the level.
+ */
+function fallShower(state: GameState, { x, y, clumps }: Shower): void {
   if (state.round.budget !== null) {
     for (let rest = openGrains(state); rest > 0; rest = openGrains(state)) {
       const pop = popOf(random(state.lootDice), random(state.lootDice));

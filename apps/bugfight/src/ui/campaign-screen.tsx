@@ -1,4 +1,3 @@
-import { PLAYER } from "../content/tuning.ts";
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useId } from "react";
@@ -21,6 +20,8 @@ import { ACTION_FONT, FIRE_LETTERS } from "./action-font.ts";
 import { ActionButton } from "./action-button.tsx";
 import { BackButton } from "./back-button.tsx";
 import { LevelMap } from "./level-map.tsx";
+import { ReplayQuestion } from "./replay-question.tsx";
+import { Score } from "./score.tsx";
 import { useTexts } from "./texts.ts";
 import { useUiSound } from "./ui-sound.ts";
 
@@ -75,7 +76,8 @@ const SMALL = "text-[1.4cqw] font-bold [text-shadow:0_2px_8px_rgb(0_0_0/0.8)]";
  * The map of the campaign. It shows one part at a time (the part of the chosen level), with its path as a snake
  * (`LevelMap`). A click on a won level chooses it again. The round arrows at the sides go to the part before or after,
  * when the player can play a level there. Under the path: the chosen level at the left, and "Start" at the right, which
- * plays it. Between them, Seven waits. After the last level, the map says that the campaign is complete for now.
+ * plays it. For a level that the player won before, it asks first. Between them, Seven waits. At the top left, next to
+ * "Back", the pollen of Seven, as in a level. After the last level, the map says that the campaign is complete for now.
  */
 export function CampaignScreen({
   progress,
@@ -84,6 +86,8 @@ export function CampaignScreen({
   onLevel,
   onSkipTutorial,
   onStart,
+  replayAsked,
+  onCancelReplay,
   onBack,
 }: {
   progress: CampaignProgress;
@@ -94,6 +98,9 @@ export function CampaignScreen({
   /** The tutorial counts as won. The map of the tutorial has a button for it until the player won all its levels. */
   onSkipTutorial: () => void;
   onStart: () => void;
+  /** True while the map asks if the player wants to play the chosen level again (`onStart` is the yes). */
+  replayAsked: boolean;
+  onCancelReplay: () => void;
   onBack: () => void;
 }) {
   const texts = useTexts();
@@ -172,17 +179,28 @@ export function CampaignScreen({
           )}
         </div>
         <div className="absolute right-[5cqw] bottom-[2.5cqw] flex h-[9cqw] w-[32cqw] flex-col items-end justify-center gap-[0.8cqw]">
-          {level !== null && (
-            <ActionButton main sound="uiStart" onClick={onStart}>
-              {texts.start}
-            </ActionButton>
-          )}
-          <p className={SMALL}>
-            {texts.pollenOwned(progress.pollen)} · {texts.spotsOwned(progress.spots, PLAYER.spots)}
-          </p>
+          {level !== null &&
+            (replayAsked ? (
+              <ReplayQuestion
+                spots={progress.spots}
+                side="right"
+                onYes={onStart}
+                onNo={onCancelReplay}
+              />
+            ) : (
+              <ActionButton
+                main
+                // The question has no sound of a start.
+                sound={progress.cleared.includes(level.id) ? "uiClick" : "uiStart"}
+                onClick={onStart}
+              >
+                {texts.start}
+              </ActionButton>
+            ))}
         </div>
       </section>
       <BackButton onBack={onBack} />
+      <Score score={progress.pollen} place="left-[15cqw]" />
       {part?.id === "tutorial" && canSkipTutorial(progress) && (
         <div className="absolute top-[6cqw] right-[2%]">
           <ActionButton onClick={onSkipTutorial}>{texts.skipTutorial}</ActionButton>

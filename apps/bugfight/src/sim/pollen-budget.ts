@@ -7,12 +7,15 @@ import type { Enemy, GameState } from "./state.ts";
 // festlegen, wie viele Pollen es pro Level gibt"). The sums are in `content/campaign.ts` (`pollen` of each level). The
 // free play has no sum (null): there, each dead enemy drops pollen by chance.
 
-/** In a boss fight, the boss keeps this part of the pollen for its shower: its helpers and its seeds share the rest. */
-const BOSS_PART = 0.6;
-
-/** True while a boss lives. */
-export function hasBoss(state: GameState): boolean {
-  return state.enemies.some((enemy) => isBoss(enemy) && enemy.hitPoints > 0);
+/**
+ * True in a boss fight, until the boss bursts and its shower falls: the boss keeps all pollen of the level. Its helpers
+ * and its seeds drop none: else the player lets the boss live and shoots its helpers again and again for their pollen
+ * (the user's wish, 2026-12-12).
+ */
+export function bossKeepsPollen(state: GameState): boolean {
+  return (
+    state.showers.length > 0 || state.enemies.some((enemy) => isBoss(enemy) && enemy.hitPoints > 0)
+  );
 }
 
 /**
@@ -29,15 +32,15 @@ function openWaves({ round, lesson }: GameState): number {
 
 /**
  * The grains that may still fall now. Without a fixed sum: no limit. Each wave gets the same part of the sum: the grains
- * of the later waves are not open yet. A wave that could not drop all its grains leaves them to the next one.
+ * of the later waves are not open yet. A wave that could not drop all its grains leaves them to the next one. A boss
+ * keeps them all (`bossKeepsPollen()`).
  */
 export function openGrains(state: GameState): number {
   const { budget, count } = state.round;
   if (budget === null) return Infinity;
-  const kept = hasBoss(state)
-    ? Math.ceil(budget * BOSS_PART)
-    : budget - Math.round((budget * openWaves(state)) / count);
-  return Math.max(budget - kept - state.dropped, 0);
+  if (bossKeepsPollen(state)) return 0;
+  const open = Math.round((budget * openWaves(state)) / count);
+  return Math.max(open - state.dropped, 0);
 }
 
 /** True if the enemy is alive and drops a share of the pollen of its wave when it dies. */

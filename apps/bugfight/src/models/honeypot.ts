@@ -1,5 +1,12 @@
 import { ant, DARK_RUST, LEG, RUST } from "./ant.ts";
-import { recolorParts, type Figure, type Part } from "./model.ts";
+import {
+  recolorParts,
+  type Figure,
+  type FigureInput,
+  type FigurePose,
+  type Part,
+} from "./model.ts";
+import { addPoses, wave } from "./pose.ts";
 
 // A honeypot ant of the honey chamber: the shape and the motions of the flying ant, in a sandy brown, but its back body
 // (the gaster) is a big ball of honey. As on the real honeypot ant (Myrmecocystus), the skin between its dark plates
@@ -63,8 +70,37 @@ const HONEY_BALL: Part = {
       surface: "flat",
       outline: false,
     },
+    {
+      // The drop that grows under the ball before the ant lays honey. At rest, it is hidden in the ball.
+      name: "honey-drop",
+      at: [0, MIDDLE[1] - 19, MIDDLE[2] + 4],
+      shape: { kind: "sphere", size: [6.5, 8, 6.5] },
+      color: HONEY_COLOR,
+      shine: 1,
+    },
   ],
 };
+
+/**
+ * The motions of the flying ant, and on top of them the warning before the drops of honey (`ripe`): the ball swells,
+ * trembles and blinks faster and faster, and a drop comes out of its end.
+ */
+function pose(input: FigureInput): FigurePose {
+  const base = ant.pose(input);
+  const ripe = input.ripe ?? 0;
+  if (ripe === 0) return { ...base, parts: addPoses(base.parts, { "honey-drop": { grow: 0.01 } }) };
+  const tremble = ripe * wave(input.time, 11) * 0.05;
+  return {
+    parts: addPoses(base.parts, {
+      gaster: {
+        grow: [1 + 0.3 * ripe + tremble, 1 + 0.22 * ripe - tremble, 1 + 0.2 * ripe],
+        turn: [0, 0, ripe * wave(input.time, 9) * 0.07],
+      },
+      "honey-drop": { move: [0, -9 * ripe, 0], grow: 0.3 + 0.7 * ripe },
+    }),
+    flash: Math.max(base.flash, ripe * (0.22 + 0.22 * wave(input.time, 5))),
+  };
+}
 
 /** The parts of the flying ant, with the ball of honey in the place of its back body. */
 function withHoneyBall(part: Part): Part {
@@ -77,4 +113,5 @@ export const honeypot: Figure = {
   name: "honeypot",
   label: "Honigtopfameise",
   spec: { root: withHoneyBall(recolorParts(ant.spec.root, COLORS)) },
+  pose,
 };

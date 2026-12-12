@@ -38,6 +38,8 @@ it("shows the won levels and the next level, the chosen level, and the pollen of
       onLevel={onLevel}
       onSkipTutorial={vi.fn()}
       onStart={onStart}
+      replayAsked={false}
+      onCancelReplay={vi.fn()}
       onBack={onBack}
     />,
   );
@@ -53,7 +55,9 @@ it("shows the won levels and the next level, the chosen level, and the pollen of
   // The waves are inside the level: the map does not name them.
   expect(screen.queryByText("Waves")).not.toBeInTheDocument();
   expect(screen.queryByText("Boss fight")).not.toBeInTheDocument();
-  expect(screen.getByText("Your pollen: 42 · Your spots: 7 of 7")).toBeVisible();
+  // The pollen of Seven at the top left, as in a level. His spots do not show (the user, 2026-12-12).
+  expect(screen.getByLabelText(/42/)).toBeVisible();
+  expect(screen.queryByText(/Your spots/)).not.toBeInTheDocument();
 
   const user = userEvent.setup();
   await user.click(screen.getByRole("radio", { name: "Level 1: First Wings (cleared)" }));
@@ -76,6 +80,8 @@ it("shows how much pollen of the chosen level Seven has, of all that it gives wi
       onLevel={vi.fn()}
       onSkipTutorial={vi.fn()}
       onStart={vi.fn()}
+      replayAsked={false}
+      onCancelReplay={vi.fn()}
       onBack={vi.fn()}
     />,
   );
@@ -98,14 +104,16 @@ it("shows an old save game with gaps: the levels keep their numbers, and the fog
       onLevel={vi.fn()}
       onSkipTutorial={vi.fn()}
       onStart={vi.fn()}
+      replayAsked={false}
+      onCancelReplay={vi.fn()}
       onBack={vi.fn()}
     />,
   );
-  expect(screen.getAllByRole("radio").map((button) => button.textContent)).toEqual([
-    "",
-    "2",
-    "3",
-    "",
+  expect(screen.getAllByRole("radio").map((button) => button.getAttribute("aria-label"))).toEqual([
+    "Level 1: The Fork",
+    "Level 2: The Entrance (cleared)",
+    "Level 3: The Tunnels (cleared)",
+    "Level 6: Workshop (cleared)",
   ]);
   expect(screen.getByRole("radio", { name: /^Level 6: .*cleared/ })).toBeVisible();
   // The fog is on the first level that is not open: the nuptial flight, not on an open one.
@@ -121,6 +129,8 @@ it("keeps the shadow of the end boss on the map until the player can play it, al
       onLevel={vi.fn()}
       onSkipTutorial={vi.fn()}
       onStart={vi.fn()}
+      replayAsked={false}
+      onCancelReplay={vi.fn()}
       onBack={vi.fn()}
     />,
   );
@@ -144,6 +154,8 @@ it("says that the part is complete after its last level, and has no button that 
       onLevel={vi.fn()}
       onSkipTutorial={vi.fn()}
       onStart={vi.fn()}
+      replayAsked={false}
+      onCancelReplay={vi.fn()}
       onBack={vi.fn()}
     />,
   );
@@ -172,6 +184,8 @@ it("shows one part at a time; the arrows at its sides go to the part before or a
       onLevel={onLevel}
       onSkipTutorial={vi.fn()}
       onStart={vi.fn()}
+      replayAsked={false}
+      onCancelReplay={vi.fn()}
       onBack={vi.fn()}
     />,
   );
@@ -192,6 +206,8 @@ it("shows one part at a time; the arrows at its sides go to the part before or a
       onLevel={onLevel}
       onSkipTutorial={vi.fn()}
       onStart={vi.fn()}
+      replayAsked={false}
+      onCancelReplay={vi.fn()}
       onBack={vi.fn()}
     />,
   );
@@ -212,6 +228,8 @@ it("skips the tutorial with a button, until the player won all its levels", asyn
       onLevel={vi.fn()}
       onSkipTutorial={onSkipTutorial}
       onStart={vi.fn()}
+      replayAsked={false}
+      onCancelReplay={vi.fn()}
       onBack={vi.fn()}
     />
   );
@@ -238,8 +256,54 @@ it("says that a level is a boss fight", () => {
       onLevel={vi.fn()}
       onSkipTutorial={vi.fn()}
       onStart={vi.fn()}
+      replayAsked={false}
+      onCancelReplay={vi.fn()}
       onBack={vi.fn()}
     />,
   );
   expect(screen.getByText("Boss fight")).toBeVisible();
+});
+
+it("does not open a visited workshop again, but other won levels", async () => {
+  const onLevel = vi.fn();
+  render(
+    <CampaignScreen
+      progress={progressBefore("mini-boss")}
+      level={levelOf("mini-boss")}
+      sevenColor="red"
+      onLevel={onLevel}
+      onSkipTutorial={vi.fn()}
+      onStart={vi.fn()}
+      replayAsked={false}
+      onCancelReplay={vi.fn()}
+      onBack={vi.fn()}
+    />,
+  );
+  expect(screen.getByRole("radio", { name: "Level 4: Workshop (cleared)" })).toBeDisabled();
+  await userEvent.click(screen.getByRole("radio", { name: /^Level 3: .*cleared/ }));
+  expect(onLevel).toHaveBeenCalledExactlyOnceWith("rain");
+});
+
+it("asks before a won level starts again, with the spots that Seven has", async () => {
+  const onStart = vi.fn();
+  const onCancelReplay = vi.fn();
+  render(
+    <CampaignScreen
+      progress={{ ...progressBefore("rain"), spots: 3 }}
+      level={levelOf("first-wings")}
+      sevenColor="red"
+      onLevel={vi.fn()}
+      onSkipTutorial={vi.fn()}
+      onStart={onStart}
+      replayAsked
+      onCancelReplay={onCancelReplay}
+      onBack={vi.fn()}
+    />,
+  );
+  expect(screen.getByRole("status")).toHaveTextContent("with your 3 of 7 spots?");
+  expect(screen.queryByRole("button", { name: "Start" })).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(onCancelReplay).toHaveBeenCalledOnce();
+  await userEvent.click(screen.getByRole("button", { name: "Play again" }));
+  expect(onStart).toHaveBeenCalledOnce();
 });

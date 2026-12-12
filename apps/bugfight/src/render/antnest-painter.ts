@@ -12,7 +12,7 @@ import {
   root,
   SAND_TONES,
   SEED_TONES,
-  tunnelMouth,
+  tunnelOpening,
   wallFoot,
   type Chamber,
   type ChamberKind,
@@ -270,6 +270,21 @@ function nearInset(right: boolean, look: NestLook): number {
   return shape.kind === "open" && right === (shape.side === "right") ? -shape.out : 0;
 }
 
+/** How far out of the picture the foot of the wall is in the middle of a tunnel, in field units. */
+const TUNNEL_OUT = 60;
+
+/**
+ * The distance of the foot of a wall from the edge of the field at each height, with the tunnels: at a tunnel, the wall
+ * bends away and the floor goes on into the dark.
+ */
+function openInset(tunnels: Tunnel[], right: boolean, look: NestLook): (y: number) => number {
+  const own = tunnels.filter((tunnel) => tunnel.right === right);
+  return (y) => {
+    const open = Math.max(0, ...own.map((tunnel) => tunnelOpening(y, tunnel, TILE)));
+    return footInset(y, right, look) * (1 - open) - TUNNEL_OUT * open;
+  };
+}
+
 /** The place of the foot of a wall at the height `y`, as x in the field. */
 function footX(y: number, right: boolean, look: NestLook): number {
   const inset = footInset(y, right, look);
@@ -282,12 +297,18 @@ function footX(y: number, right: boolean, look: NestLook): number {
  * line where the wall meets the floor. The right wall faces the light from the top left, the left wall faces away
  * from it.
  */
-function paintWallFace(sheet: Sheet, random: () => number, right: boolean, look: NestLook): void {
+function paintWallFace(
+  sheet: Sheet,
+  random: () => number,
+  right: boolean,
+  insetAt: (y: number) => number,
+): void {
   const { context, tile } = sheet;
-  const steps = 64;
+  const steps = 160;
   const line = Array.from({ length: steps + 1 }, (_, step) => {
     const y = (tile * step) / steps;
-    return { x: footX(y, right, look), y };
+    const inset = insetAt(y);
+    return { x: right ? WIDTH - inset : inset, y };
   });
   const edge = right ? WIDTH + 40 : -40;
   const top = line[0]?.x ?? 0;
@@ -319,7 +340,7 @@ function paintWallFace(sheet: Sheet, random: () => number, right: boolean, look:
   }));
   for (let index = 0; index < 1500; index++) {
     const y = random() * tile;
-    const from = right ? WIDTH - footX(y, true, look) : footX(y, false, look);
+    const from = insetAt(y);
     const part = random() ** 0.6;
     const inset = from * part;
     const size = between(random, 6, 15);
@@ -345,8 +366,7 @@ function paintWallFace(sheet: Sheet, random: () => number, right: boolean, look:
   stroke(context, hsl(24, 26, 8, 0.5), 1.6, () => {
     for (let index = 0; index < 50; index++) {
       const y = random() * tile;
-      const inset =
-        (right ? WIDTH - footX(y, true, look) : footX(y, false, look)) * between(random, 0.15, 0.9);
+      const inset = insetAt(y) * between(random, 0.15, 0.9);
       const x = right ? WIDTH - inset : inset;
       const length = between(random, 30, 100);
       for (const shift of wrapShifts(y, length, tile)) {
@@ -363,8 +383,7 @@ function paintWallFace(sheet: Sheet, random: () => number, right: boolean, look:
   // Small stones in the earth of the wall, each with a dark edge.
   for (let index = 0; index < 26; index++) {
     const y = random() * tile;
-    const inset =
-      (right ? WIDTH - footX(y, true, look) : footX(y, false, look)) * between(random, 0.3, 0.9);
+    const inset = insetAt(y) * between(random, 0.3, 0.9);
     const center = { x: right ? WIDTH - inset : inset, y };
     const size = between(random, 4, 9);
     const shape = blob(random, center, size, 0.2, 8, between(random, 0.6, 0.9), random() * FULL);
@@ -381,8 +400,7 @@ function paintWallFace(sheet: Sheet, random: () => number, right: boolean, look:
   // The cut ends of thin roots in the wall: small dark dots with a light ring.
   for (let index = 0; index < 18; index++) {
     const y = random() * tile;
-    const inset =
-      (right ? WIDTH - footX(y, true, look) : footX(y, false, look)) * between(random, 0.2, 0.8);
+    const inset = insetAt(y) * between(random, 0.2, 0.8);
     const center = { x: right ? WIDTH - inset : inset, y };
     const size = between(random, 2, 4);
     for (const shift of wrapShifts(y, size + 2, tile)) {
@@ -411,109 +429,26 @@ function paintWallFace(sheet: Sheet, random: () => number, right: boolean, look:
 }
 
 /**
- * Paints the mouth of a tunnel in a wall: an arch that opens to the floor and leads into the wall. Its rim is crumbly
- * sand, lit at its top, where the light from the top left falls on it. In the mouth, the shade gets darker with the
- * depth. The packed track of the workers leads into it. The mouth is at the foot of the wall, out of the dark frame.
+ * Paints the floor of a tunnel at a side: it goes on from the large chamber, and the dark takes it. The walls come over
+ * it (`paintWallFace`): they bend into the tunnel.
  */
-function paintTunnel(sheet: Sheet, random: () => number, tunnel: Tunnel, look: NestLook): void {
+function paintTunnel(sheet: Sheet, tunnel: Tunnel, look: NestLook): void {
   const { context, tile } = sheet;
-  const half = tunnel.width * 0.6;
-  const depth = half * 1.25;
-  const base = footInset(tunnel.y, tunnel.right, look) + 16;
-  const at = (inset: number, y: number): Point => ({
-    x: tunnel.right ? WIDTH - inset : inset,
-    y,
-  });
-  const arch = tunnelMouth(tunnel, base, WIDTH, half, depth, 24);
-  const rim = tunnelMouth(tunnel, base + 2, WIDTH, half * 1.14, depth * 1.16, 40);
-  const top = arch.slice(0, 13);
-  const bottom = arch.slice(12);
-  const deep = at(base - depth * 0.75, tunnel.y);
-  const middle = at(base - depth * 0.4, tunnel.y);
-  // The crumbs of the rim, lit on the top half of the arch. Each copy at the seam gets the same lumps.
-  const lumps = rim.flatMap((point, index) =>
-    Array.from({ length: 3 }, () => ({
-      center: {
-        x: point.x + between(random, -3, 3),
-        y: point.y + between(random, -3, 3),
-      },
-      size: between(random, 3, 7),
-      angle: random() * FULL,
-      lit: index < rim.length / 2,
-    })),
-  );
-  for (const shift of wrapShifts(tunnel.y, half * 1.7, tile)) {
-    // The wall bends into the tunnel: a soft shade around the mouth.
-    fill(
-      context,
-      glow(context, middle, shift, half * 1.7, [
-        hsl(24, 28, 5, 0.55),
-        hsl(24, 28, 5, 0.25),
-        hsl(24, 28, 5, 0),
-      ]),
-      () => {
-        traceOval(context, middle, depth * 1.6, half * 1.7, 0, shift);
-      },
-    );
-    // The crumbly rim of sand: lit at the top of the arch, darker at its bottom.
-    fill(context, hsl(24, 26, 7, 0.6), () => {
-      for (const lump of lumps) {
-        const under = { x: lump.center.x + 1.2, y: lump.center.y + 1.4 };
-        traceOval(context, under, lump.size, lump.size * 0.75, lump.angle, shift);
-      }
+  const foot = footInset(tunnel.y, tunnel.right, look);
+  const at = (inset: number) => (tunnel.right ? WIDTH - inset : inset);
+  const dark = context.createLinearGradient(at(foot + 70), 0, at(foot - 150), 0);
+  dark.addColorStop(0, hsl(24, 28, 5, 0));
+  dark.addColorStop(0.35, hsl(24, 28, 5, 0.35));
+  dark.addColorStop(0.75, hsl(24, 30, 4, 0.85));
+  dark.addColorStop(1, DEEP);
+  const high = tunnel.width * 1.5;
+  for (const shift of wrapShifts(tunnel.y, high, tile)) {
+    // A soft oval: the dark comes out of the tunnel a little, without an edge on the floor.
+    context.filter = "blur(8px)";
+    fill(context, dark, () => {
+      traceOval(context, { x: at(foot - 150), y: tunnel.y }, 220, high, 0, shift);
     });
-    for (const lit of [true, false]) {
-      const color = lit
-        ? toneColor(SAND_TONES[2] ?? LOAM, 7, 0.95)
-        : toneColor(SAND_TONES[3] ?? LOAM, -4, 0.85);
-      fill(context, color, () => {
-        for (const lump of lumps) {
-          if (lump.lit !== lit) continue;
-          traceOval(context, lump.center, lump.size * 0.85, lump.size * 0.62, lump.angle, shift);
-        }
-      });
-    }
-    // The hole: dark deep in the wall, a little lighter at the floor.
-    fill(
-      context,
-      glow(context, deep, shift, depth * 1.45, [
-        DEEP,
-        hsl(24, 28, 5),
-        hsl(24, 24, 8),
-        toneColor(LOAM, -9),
-      ]),
-      () => {
-        traceLine(context, arch, shift, true);
-      },
-    );
-    // The throat: where the tunnel bends down into the earth, it is nearly black.
-    context.save();
-    context.beginPath();
-    traceLine(context, arch, shift, true);
-    context.clip();
-    const throat = at(base - depth * 0.68, tunnel.y);
-    fill(
-      context,
-      glow(context, throat, shift, half * 0.62, [DEEP, hsl(24, 30, 4, 0.8), hsl(24, 30, 4, 0)]),
-      () => {
-        traceOval(context, throat, depth * 0.45, half * 0.62, 0, shift);
-      },
-    );
-    context.restore();
-    // The packed track of the workers goes on into the tunnel, and the dark takes it.
-    const into = context.createLinearGradient(at(base, 0).x, 0, at(base - depth * 0.6, 0).x, 0);
-    into.addColorStop(0, hsl(30, 12, 22, 0.8));
-    into.addColorStop(1, hsl(30, 12, 12, 0));
-    fill(context, into, () => {
-      traceOval(context, at(base - depth * 0.25, tunnel.y), depth * 0.45, half * 0.38, 0, shift);
-    });
-    // The edge of the arch: lit at its top, in the shade at its bottom.
-    stroke(context, toneColor(SAND_TONES[2] ?? LOAM, 8, 0.8), 3.2, () => {
-      traceLine(context, top, shift);
-    });
-    stroke(context, hsl(24, 30, 4, 0.7), 3, () => {
-      traceLine(context, bottom, shift);
-    });
+    context.filter = "none";
   }
 }
 
@@ -728,7 +663,7 @@ function paintPillar(sheet: Sheet, random: () => number, pillar: Pillar): void {
 /**
  * The far layer: the floor of the large chamber, of packed gray brown loam as short strokes of a brush, with patches
  * of dry sand, of damp loam and of cool gray loam, small cracks and larger stones that lie partly in it. The foot of
- * the walls with layers of sand at the two sides, the worn paths of the workers, the mouths of the tunnels and the
+ * the walls with layers of sand at the two sides, the worn paths of the workers, the tunnels and the
  * hollows of the side chambers, crumbs and grains of sand, and soft areas of light from the holes above. It is a little soft, because it is far from the camera.
  */
 function paintFloor(random: () => number, look: NestLook): Painting {
@@ -801,10 +736,12 @@ function paintFloor(random: () => number, look: NestLook): Painting {
     );
   }
 
-  for (const right of [false, true]) paintWallFace(sheet, random, right, look);
-  for (const pillar of pillarsOf(look)) paintPillar(sheet, random, pillar);
   paintWornPaths(sheet, trailsOf(look));
-  for (const tunnel of plan.tunnels) paintTunnel(sheet, random, tunnel, look);
+  for (const tunnel of plan.tunnels) paintTunnel(sheet, tunnel, look);
+  for (const right of [false, true]) {
+    paintWallFace(sheet, random, right, openInset(plan.tunnels, right, look));
+  }
+  for (const pillar of pillarsOf(look)) paintPillar(sheet, random, pillar);
   for (const chamber of plan.chambers) paintChamberHollow(sheet, random, chamber);
 
   // Crumbs of earth: small and dark. Grains of sand: small and a little lighter, most of them at the walls.

@@ -31,14 +31,16 @@ export function pushDrop(state: GameState, kind: DropKind, x: number, y: number)
 
 /**
  * The weight of each kind that Seven needs now. A kind that he does not need has the weight 0. With `rareSpots` (the
- * campaign: the workshop sells spots), a spot is very rare while Seven has `LEAST_SPOTS` or more.
+ * campaign: the workshop sells spots), a spot is very rare while Seven has more than `LEAST_SPOTS`, and more likely with
+ * fewer (`DROPS.fewSpots`).
  */
 export function dropWeights(player: Player, rareSpots = false): Record<DropKind, number> {
   const lost = PLAYER.spots - player.spots;
-  const rare = rareSpots && player.spots >= LEAST_SPOTS ? DROPS.rareSpot : 1;
+  const few = player.spots <= LEAST_SPOTS;
+  const factor = rareSpots ? (few ? DROPS.fewSpots.weight : DROPS.rareSpot) : 1;
   return {
     // A spot only after a lost one, more likely with each lost spot.
-    spot: lost > 0 ? DROPS.weights.spot * lost * rare : 0,
+    spot: lost > 0 ? DROPS.weights.spot * lost * factor : 0,
     charge: !player.onlyPrimary && player.charges < SPECIAL.charges ? DROPS.weights.charge : 0,
     shield: DROPS.weights.shield,
     rush: DROPS.weights.rush,

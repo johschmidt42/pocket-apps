@@ -30,14 +30,16 @@ describe("the drops", () => {
     expect(dropWeights(player).charge).toBe(0);
   });
 
-  test("in the campaign, a spot is very rare until Seven has fewer than 3 spots", () => {
+  test("in the campaign, a spot is very rare until Seven has 3 spots or fewer, then it is more likely than in the free play", () => {
     const { player } = createState();
+    const { spot } = DROPS.weights;
+    player.spots = LEAST_SPOTS + 1;
+    const lost = PLAYER.spots - player.spots;
+    expect(dropWeights(player, true).spot).toBeCloseTo(spot * lost * DROPS.rareSpot);
+    expect(dropWeights(player).spot).toBeCloseTo(spot * lost);
     player.spots = LEAST_SPOTS;
-    const lost = PLAYER.spots - LEAST_SPOTS;
-    expect(dropWeights(player, true).spot).toBeCloseTo(DROPS.weights.spot * lost * DROPS.rareSpot);
-    expect(dropWeights(player).spot).toBeCloseTo(DROPS.weights.spot * lost);
-    player.spots = LEAST_SPOTS - 1;
-    expect(dropWeights(player, true).spot).toBeCloseTo(DROPS.weights.spot * (lost + 1));
+    expect(dropWeights(player, true).spot).toBeCloseTo(spot * (lost + 1) * DROPS.fewSpots.weight);
+    expect(dropWeights(player).spot).toBeCloseTo(spot * (lost + 1));
   });
 
   test("are picked by their weights", () => {

@@ -56,7 +56,7 @@ describe("the fixed sum of pollen of a level", () => {
     expect(openGrains(createState())).toBe(Infinity);
   });
 
-  it("opens the same part for each wave, and a boss keeps a part for its shower", () => {
+  it("opens the same part for each wave, and a boss keeps all pollen until its shower falls", () => {
     const state = createState(1, { ants: FIRST_ANTS }, { budget: 60, next: [{}, {}] });
     expect(openGrains(state)).toBe(20);
     state.dropped = 15;
@@ -64,8 +64,11 @@ describe("the fixed sum of pollen of a level", () => {
     state.round.number = 2;
     expect(openGrains(state)).toBe(25);
     const boss = gameOf("queen");
-    expect(openGrains(boss)).toBe(40);
+    expect(openGrains(boss)).toBe(0);
     for (const enemy of boss.enemies) enemy.hitPoints = 0;
+    boss.showers.push({ x: 0, y: 0, clumps: 1, ticks: 2 });
+    expect(openGrains(boss)).toBe(0);
+    boss.showers = [];
     expect(openGrains(boss)).toBe(100);
   });
 
@@ -110,6 +113,9 @@ describe("the fixed sum of pollen of a level", () => {
   )("falls in full in the level %s", (id) => {
     const state = playToEnd(gameOf(id));
     expect(state.over).toBe("won");
+    // In a boss fight, only the boss has pollen: its shower falls when it bursts.
+    expect(state.dropped === 0).toBe(levelOf(id).kind === "boss");
+    while (state.showers.length > 0) step(state, NO_INPUT);
     expect(state.dropped).toBe(state.round.budget);
   });
 

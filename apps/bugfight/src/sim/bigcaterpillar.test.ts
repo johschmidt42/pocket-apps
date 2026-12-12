@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { BOSS_DEATH } from "../content/boss-death.ts";
 import { BIG_CATERPILLAR as BOSS, BOSS_RULES } from "../content/enemies.ts";
 import { BOSS_WAVES } from "../content/waves.ts";
 import { entryStart } from "./boss.ts";
@@ -262,12 +263,14 @@ describe("the big caterpillar", () => {
     expect(damageOf(boss, "blast", 50)).toBeCloseTo(50 * BOSS.closedDamage);
   });
 
-  test("bursts into a shower of pollen and a weapon capsule when it dies", () => {
+  test("bursts into a shower of pollen after it dies, when it bursts, and no drop", () => {
     const { state, boss } = afterEntrance();
     state.loot = [];
     const events: SimEvent[] = [];
     expect(hurt(state, boss, boss.hitPoints + 1, events)).toBe(true);
     expect(events.some((event) => event.type === "enemy-died")).toBe(true);
+    expect(state.loot).toHaveLength(0);
+    runUntil(state, () => state.loot.length > 0, BOSS_DEATH.blastSeconds + 0.1);
     expect(state.loot.some((loot) => loot.kind === "drop")).toBe(false);
     expect(state.loot.filter((loot) => loot.kind === "pollen").length).toBeGreaterThanOrEqual(
       BOSS.lootClumps,

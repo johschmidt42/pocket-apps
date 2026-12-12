@@ -104,6 +104,11 @@ function inField(ant: Honeypot): boolean {
   return Math.abs(ant.x) < FIELD.width / 2 && Math.abs(ant.y) < FIELD.height / 2;
 }
 
+/** True near the bottom edge: there the ant lays no honey. */
+function isLow(ant: Honeypot): boolean {
+  return ant.y < HONEY.noLayBottom - FIELD.height / 2;
+}
+
 /**
  * A honeypot ant in the field lays honey: a clutch each `HONEY.laySeconds`, but not near the bottom edge. A clutch is
  * a short line of drops, one each `HONEY.dropSeconds`. Each drop falls straight down. A clutch stops when the ant
@@ -112,7 +117,7 @@ function inField(ant: Honeypot): boolean {
 function layHoney(state: GameState, ant: Honeypot, events: SimEvent[]): void {
   if (!inField(ant)) return;
   if (ant.layTicks > 0) ant.layTicks -= 1;
-  const low = ant.y < HONEY.noLayBottom - FIELD.height / 2;
+  const low = isLow(ant);
   if (low) ant.laying = 0;
   if (ant.laying === 0) {
     if (ant.layTicks > 0 || low) return;
@@ -137,6 +142,16 @@ function layHoney(state: GameState, ant: Honeypot, events: SimEvent[]): void {
   events.push({ type: "honey-laid", x: ant.x, y: ant.y });
   ant.laying -= 1;
   ant.dropTicks = ticksOf(HONEY.dropSeconds) - 1;
+}
+
+/**
+ * How far the warning of a honeypot ant is, from 0 to 1 (`HONEY.warnSeconds`): it grows before a clutch, and while the ant
+ * lays, it gets less with each drop. 0 where it lays no honey.
+ */
+export function honeyWarning(ant: Honeypot): number {
+  if (!inField(ant) || isLow(ant)) return 0;
+  if (ant.laying > 0) return ant.laying / HONEY.clutch;
+  return Math.max(0, 1 - ant.layTicks / ticksOf(HONEY.warnSeconds));
 }
 
 /** Moves a honeypot ant for one tick: after its start, it flies along its path and lays honey in the field. */

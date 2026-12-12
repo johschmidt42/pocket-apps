@@ -914,6 +914,7 @@ describe("the campaign", () => {
       allPollen,
       gained: score + bonus,
       part: null,
+      healed: false,
     });
     expect(game.info().hud.progress).toBe(1);
     expect(game.info().progress).toEqual({
@@ -962,6 +963,35 @@ describe("the campaign", () => {
     game.back();
     game.chooseLevel("toolbox");
     expect(game.info().level?.id).toBe("first-wings");
+  });
+
+  it("asks before it starts a won level again, and does not open a visited workshop again", () => {
+    const { game } = setup({}, { ...progressBefore("mini-boss"), spots: 4 });
+    game.openCampaign();
+    expect(game.info().level?.id).toBe("mini-boss");
+    game.chooseLevel("workshop");
+    expect(game.info().level?.id).toBe("mini-boss");
+    game.chooseLevel("rain");
+    game.start();
+    expect(game.info()).toMatchObject({ screen: "campaign", replayAsked: true });
+    // "Back" and "Cancel" take the question away, and another level too.
+    game.back();
+    expect(game.info()).toMatchObject({ screen: "campaign", replayAsked: false });
+    game.start();
+    game.cancelReplay();
+    expect(game.info().replayAsked).toBe(false);
+    game.cancelReplay();
+    game.start();
+    game.chooseLevel("toolbox");
+    expect(game.info().replayAsked).toBe(false);
+    game.start();
+    game.start();
+    expect(game.info()).toMatchObject({ screen: "playing", replayAsked: false });
+    // The next level needs no question.
+    const next = setup({}, progressBefore("mini-boss")).game;
+    next.openCampaign();
+    next.start();
+    expect(next.info().screen).toBe("playing");
   });
 
   it("shows each level of chapter 1 in its own form of the ant nest", () => {
@@ -1088,6 +1118,9 @@ describe("the campaign", () => {
       game.setTimeFactor(30);
       game.openCampaign();
       game.chooseLevel("first-wings");
+      // He won this level before: the first start only asks.
+      game.start();
+      expect(game.info()).toMatchObject({ screen: "campaign", replayAsked: true });
       game.start();
       await vi.waitFor(
         () => {

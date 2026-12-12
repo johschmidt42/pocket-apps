@@ -8,7 +8,7 @@ import type { SimEvent } from "./events.ts";
 import { FIELD } from "./field.ts";
 import { blastHits, checkWon, playerHits } from "./hits.ts";
 import type { Input } from "./input.ts";
-import { moveLoot } from "./loot.ts";
+import { moveLoot, moveShowers } from "./loot.ts";
 import { moveBoosts } from "./drops.ts";
 import { nextWave } from "./round.ts";
 import { moveCocoons } from "./cocoons.ts";
@@ -64,6 +64,7 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
   moveLesson(state, events);
   checkWon(state, events);
   nextWave(state);
+  moveShowers(state);
   moveLoot(state, events);
   moveBoosts(state.player, events);
   playerHits(state, events);

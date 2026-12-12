@@ -23,7 +23,7 @@ it("says that the game is lost", () => {
   expect(screen.getByText("Not one spot left.")).toBeVisible();
 });
 
-it("after a won level of the campaign, shows its pollen, its bonus and the pollen of Seven, and leads to the map or the main menu", async () => {
+it("after a won level of the campaign, shows its pollen, and its bonus, but not all pollen and the spots of Seven, and leads to the map or the main menu", async () => {
   const onMap = vi.fn();
   const onAgain = vi.fn();
   const onQuit = vi.fn();
@@ -32,9 +32,18 @@ it("after a won level of the campaign, shows its pollen, its bonus and the polle
       won
       score={40}
       campaign={{
-        result: { pollen: 40, all: 40, noDamage: 8, allPollen: 4, gained: 52, part: null },
-        owned: 75,
+        result: {
+          pollen: 40,
+          all: 40,
+          noDamage: 8,
+          allPollen: 4,
+          gained: 52,
+          part: null,
+          healed: false,
+        },
         spots: 5,
+        replayAsked: false,
+        onCancelReplay: vi.fn(),
         onMap,
       }}
       onAgain={onAgain}
@@ -51,7 +60,8 @@ it("after a won level of the campaign, shows its pollen, its bonus and the polle
   expect(lines).toHaveTextContent("No damage bonus: +8");
   expect(lines).toHaveTextContent("All pollen bonus: +4");
   expect(lines).not.toHaveTextContent("New for you");
-  expect(lines).toHaveTextContent("Your pollen: 75 · Your spots: 5 of 7");
+  // All pollen are at the top left (the user, 2026-12-12).
+  expect(lines).not.toHaveTextContent(/Your pollen|spots/);
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: "Continue" }));
   expect(onMap).toHaveBeenCalledOnce();
@@ -67,16 +77,24 @@ it("shows no bonus after a level with damage", () => {
       won
       score={40}
       campaign={{
-        result: { pollen: 40, all: 40, noDamage: 0, allPollen: 0, gained: 5, part: null },
-        owned: 40,
+        result: {
+          pollen: 40,
+          all: 40,
+          noDamage: 0,
+          allPollen: 0,
+          gained: 5,
+          part: null,
+          healed: false,
+        },
         spots: 7,
+        replayAsked: false,
+        onCancelReplay: vi.fn(),
         onMap: vi.fn(),
       }}
       onAgain={vi.fn()}
       onQuit={vi.fn()}
     />,
   );
-  expect(screen.getByText("Your pollen: 40 · Your spots: 7 of 7")).toBeInTheDocument();
   expect(screen.queryByText(/bonus/)).not.toBeInTheDocument();
 });
 
@@ -86,9 +104,18 @@ it("names the part after the last level of a journey", () => {
       won
       score={90}
       campaign={{
-        result: { pollen: 90, all: 120, noDamage: 0, allPollen: 0, gained: 90, part: "tutorial" },
-        owned: 90,
+        result: {
+          pollen: 90,
+          all: 120,
+          noDamage: 0,
+          allPollen: 0,
+          gained: 90,
+          part: "tutorial",
+          healed: false,
+        },
         spots: 7,
+        replayAsked: false,
+        onCancelReplay: vi.fn(),
         onMap: vi.fn(),
       }}
       onAgain={vi.fn()}
@@ -105,7 +132,13 @@ it("after a lost level of the campaign, starts it again or goes to the map or th
     <EndScreen
       won={false}
       score={3}
-      campaign={{ result: null, owned: 10, spots: 3, onMap }}
+      campaign={{
+        result: null,
+        spots: 3,
+        replayAsked: false,
+        onCancelReplay: vi.fn(),
+        onMap,
+      }}
       onAgain={vi.fn()}
       onQuit={onQuit}
     />,
@@ -118,4 +151,66 @@ it("after a lost level of the campaign, starts it again or goes to the map or th
   expect(onMap).toHaveBeenCalledOnce();
   await user.click(screen.getByRole("button", { name: "Main menu" }));
   expect(onQuit).toHaveBeenCalledOnce();
+});
+
+it("asks before the won level starts again: the player starts with the spots that he has", async () => {
+  const onAgain = vi.fn();
+  const onCancelReplay = vi.fn();
+  render(
+    <EndScreen
+      won
+      score={40}
+      campaign={{
+        result: {
+          pollen: 40,
+          all: 40,
+          noDamage: 0,
+          allPollen: 0,
+          gained: 40,
+          part: null,
+          healed: false,
+        },
+        spots: 4,
+        replayAsked: true,
+        onCancelReplay,
+        onMap: vi.fn(),
+      }}
+      onAgain={onAgain}
+      onQuit={vi.fn()}
+    />,
+  );
+  expect(screen.getByRole("status")).toHaveTextContent("with your 4 of 7 spots?");
+  expect(screen.queryByRole("button", { name: "Continue" })).not.toBeInTheDocument();
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(onCancelReplay).toHaveBeenCalledOnce();
+  await user.click(screen.getByRole("button", { name: "Play again" }));
+  expect(onAgain).toHaveBeenCalledOnce();
+});
+
+it("says that all spots are back after the last level of a part", () => {
+  render(
+    <EndScreen
+      won
+      score={40}
+      campaign={{
+        result: {
+          pollen: 40,
+          all: 40,
+          noDamage: 0,
+          allPollen: 0,
+          gained: 40,
+          part: null,
+          healed: true,
+        },
+        spots: 7,
+        replayAsked: false,
+        onCancelReplay: vi.fn(),
+        onMap: vi.fn(),
+      }}
+      onAgain={vi.fn()}
+      onQuit={vi.fn()}
+    />,
+  );
+  expect(screen.getByText("All your spots are back!")).toBeInTheDocument();
 });

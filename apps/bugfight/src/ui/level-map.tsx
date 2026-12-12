@@ -2,7 +2,7 @@ import { ToggleGroup, ToggleGroupItem } from "@pocket-apps/ui/components/toggle-
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { Check, Split, Wrench } from "lucide-react";
 import type { ReactNode } from "react";
-import type { CampaignLevel, CampaignPart } from "../content/campaign.ts";
+import { isVisited, type CampaignLevel, type CampaignPart } from "../content/campaign.ts";
 import type { SevenColor } from "../content/seven-colors.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { ACTION_FONT } from "./action-font.ts";
@@ -53,7 +53,8 @@ function signOf(level: CampaignLevel, index: number): ReactNode {
 
 /**
  * The path of one part of the campaign, as a snake (`MAP_PLACES`). It shows the levels that the player can play: the
- * levels that the player won (with a check), and the next one, where a small Seven waits. The level after it is in the
+ * levels that the player won (with a check), and the next one, where a small Seven waits. A workshop that the player
+ * visited shows too, but it is closed. The level after it is in the
  * fog: a circle with a question mark. The places after that are hidden (the user's idea of the map: the path grows, and
  * the player does not see where it goes), but the shadow of the end boss waits in the middle from the start.
  */
@@ -68,7 +69,7 @@ export function LevelMap({
   onLevel,
 }: {
   part: CampaignPart;
-  /** The levels of the part that the player can play. */
+  /** The levels of the part that the map shows: the won levels and the next one. */
   open: CampaignLevel[];
   next: CampaignLevel | null;
   chosen: CampaignLevel | null;
@@ -126,6 +127,7 @@ export function LevelMap({
             <ToggleGroupItem
               key={level.id}
               value={level.id}
+              disabled={isVisited(level, progress)}
               aria-label={texts.levelLabel(index + 1, texts.levelNames[level.id], cleared)}
               className={cn(
                 CHOICE_ITEM,

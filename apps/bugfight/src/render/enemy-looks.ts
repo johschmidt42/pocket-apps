@@ -61,6 +61,7 @@ import { TICK_SECONDS } from "../sim/field.ts";
 import { glowOf } from "../sim/glowworms.ts";
 import type { Heading, Point } from "../sim/enemy-helpers.ts";
 import { lineOf, type EnemyOf } from "../sim/enemy-kinds.ts";
+import { honeyWarning } from "../sim/honey.ts";
 import { isHornetHunting } from "../sim/hornets.ts";
 import { ANCHOR_TOP } from "../sim/webs.ts";
 import { isHunting } from "../sim/wasps.ts";
@@ -1267,7 +1268,8 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     figure: honeypot,
     motion: byState({ waiting: "enter", flying: "enter" }),
     attackMotions: [],
-    input: null,
+    // The warning before its drops: the ball of honey swells and blinks.
+    input: (ant) => ({ ripe: honeyWarning(ant) }),
     seenFromAbove: null,
     carrier: null,
     lantern: null,

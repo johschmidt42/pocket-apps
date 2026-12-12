@@ -3,7 +3,7 @@ import { HONEY, HONEYPOT, type HoneyPass } from "../content/enemies.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT, type Input } from "./input.ts";
 import { lessonHint } from "./lesson.ts";
-import { honeySeconds, isHoneyRunning, passSeconds } from "./honey.ts";
+import { honeySeconds, honeyWarning, isHoneyRunning, passSeconds } from "./honey.ts";
 import { roundProgress } from "./round.ts";
 import { createState, type Drop, type GameState, type Honeypot } from "./state.ts";
 import { step } from "./step.ts";
@@ -83,6 +83,37 @@ describe("the honey chamber", () => {
       expect(place.y).toBeGreaterThanOrEqual(HONEY.noLayBottom - FIELD.height / 2);
       expect(place.y).toBeLessThan(FIELD.height / 2);
     }
+  });
+
+  test("an ant warns before each clutch, and never near the bottom edge", () => {
+    const state = honeyGame([pass()]);
+    const seen: { warning: number; laid: number; laying: number; y: number }[] = [];
+    runUntil(
+      state,
+      () => {
+        const [ant] = ants(state);
+        if (ant !== undefined) {
+          const laid = honey(state).length;
+          seen.push({ warning: honeyWarning(ant), laid, laying: ant.laying, y: ant.y });
+        }
+        return state.over !== null;
+      },
+      40,
+    );
+    // The warning grows for its whole time before the first drop. The picture shows nothing earlier.
+    const first = seen.findIndex((moment) => moment.laid > 0);
+    const warnTicks = Math.round(HONEY.warnSeconds * TICKS_PER_SECOND);
+    const before = seen.slice(first - warnTicks, first).map((moment) => moment.warning);
+    expect(seen[first - warnTicks - 2]!.warning).toBe(0);
+    expect(before).toEqual([...before].sort((a, b) => a - b));
+    expect(before.at(-1)).toBeGreaterThan(0.9);
+    // It gets less with each drop, and it is over with the last one.
+    expect(seen[first]!.warning).toBeCloseTo((HONEY.clutch - 1) / HONEY.clutch);
+    const last = seen.findIndex((moment, index) => index > first && moment.laying === 0);
+    expect(seen[last]!.warning).toBe(0);
+    const low = seen.filter((moment) => moment.y < HONEY.noLayBottom - FIELD.height / 2);
+    expect(low.length).toBeGreaterThan(0);
+    expect(low.filter((moment) => moment.warning > 0)).toEqual([]);
   });
 
   test("an ant that flies out of the field takes its pollen with it, and the level is won after the last pass", () => {

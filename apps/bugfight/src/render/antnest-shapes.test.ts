@@ -13,7 +13,7 @@ import {
   SAND_TONES,
   SEED_TONES,
   TRAIL_START,
-  tunnelMouth,
+  tunnelOpening,
   wallFoot,
 } from "./antnest-shapes.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
@@ -239,22 +239,28 @@ describe("the shapes of the brood and the stores", () => {
   });
 });
 
-describe("the mouth of a tunnel", () => {
-  it("is an arch that opens to the floor and reaches into the wall, at the left and at the right", () => {
-    const left = tunnelMouth({ y: 500, right: false, width: 90 }, 220, 1600, 50, 60, 24);
-    expect(left).toHaveLength(25);
-    // It starts at the top end of its base and ends at the bottom end.
-    expect(left[0]!.x).toBeCloseTo(220, 9);
-    expect(left[0]!.y).toBeCloseTo(450, 9);
-    expect(left.at(-1)!.x).toBeCloseTo(220, 9);
-    expect(left.at(-1)!.y).toBeCloseTo(550, 9);
-    // Its middle reaches into the wall, to the edge of the field.
-    expect(left[12]!.x).toBeCloseTo(160, 9);
-    expect(left[12]!.y).toBeCloseTo(500, 9);
-    for (const point of left) expect(point.x).toBeLessThanOrEqual(220 + 1e-9);
-    const right = tunnelMouth({ y: 500, right: true, width: 90 }, 220, 1600, 50, 60, 24);
-    expect(right[12]!.x).toBeCloseTo(1600 - 160, 9);
-    for (const point of right) expect(point.x).toBeGreaterThanOrEqual(1600 - 220 - 1e-9);
+describe("the opening of a tunnel in the wall", () => {
+  const tunnel = { y: 500, right: false, width: 90 };
+
+  it("is open in the middle of the tunnel and closed away from it, with a smooth way between", () => {
+    expect(tunnelOpening(500, tunnel, 1600)).toBe(1);
+    expect(tunnelOpening(300, tunnel, 1600)).toBeLessThan(0.01);
+    expect(tunnelOpening(700, tunnel, 1600)).toBeLessThan(0.01);
+    for (let y = 300; y < 700; y++) {
+      const step = tunnelOpening(y + 1, tunnel, 1600) - tunnelOpening(y, tunnel, 1600);
+      expect(Math.abs(step)).toBeLessThan(0.03);
+    }
+  });
+
+  it("has one steep corner and one long corner, by turns above and below", () => {
+    expect(tunnelOpening(440, tunnel, 1600)).toBeLessThan(tunnelOpening(560, tunnel, 1600));
+    const other = { ...tunnel, y: 501 };
+    expect(tunnelOpening(441, other, 1600)).toBeGreaterThan(tunnelOpening(561, other, 1600));
+  });
+
+  it("has no seam at the end of the tile", () => {
+    const low = { ...tunnel, y: 10 };
+    expect(tunnelOpening(1590, low, 1600)).toBeCloseTo(tunnelOpening(-10, low, 1600), 9);
   });
 });
 
@@ -271,7 +277,7 @@ describe("the trails of the workers", () => {
   it("leads from each tunnel to the side chamber above it and to the one below it, at the side of the field", () => {
     expect(sides).toHaveLength(2 * plan.tunnels.length);
     for (const trail of sides) {
-      // The trail starts in the dark of the mouth of a tunnel, behind the foot of the wall.
+      // The trail starts in the dark of a tunnel, behind the foot of the wall.
       const start = trail.loop[0]!;
       const tunnel = plan.tunnels.find(
         (one) => Math.abs(wrap(one.y - start.y + tile / 2, tile) - tile / 2) < 5,

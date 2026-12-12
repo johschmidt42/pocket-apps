@@ -6,9 +6,9 @@ import { useTexts } from "./texts.ts";
 /**
  * The number at the top left of the field (`pollen` in `Hud`): in the campaign all pollen of Seven, in the free play the
  * grains that he collected in this game.
- * The number pops when it changes.
+ * The number pops when it changes. The map of the campaign shows it too, at another `place` (Tailwind classes).
  */
-export function Score({ score }: { score: number }) {
+export function Score({ score, place }: { score: number; place?: string }) {
   const texts = useTexts();
   return (
     <p
@@ -17,6 +17,7 @@ export function Score({ score }: { score: number }) {
         ACTION_FONT,
         DARK_WOOD,
         "absolute top-[2%] left-[1.2%] flex items-center gap-[0.8cqw] rounded-[1cqw] border-[0.2cqw] px-[1.2cqw] py-[0.4cqw] tracking-wider",
+        place,
       )}
     >
       {/* A golden grain of pollen with a light spot, as in the game. */}

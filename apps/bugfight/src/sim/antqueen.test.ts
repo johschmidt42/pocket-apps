@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { BOSS_DEATH } from "../content/boss-death.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import {
   ANT_QUEEN as QUEEN,
@@ -236,6 +237,32 @@ describe("the ant queen", () => {
       }
     }
     expect([...called].sort()).toEqual([...SQUAD_KINDS].sort());
+  });
+
+  test("calls the next kind also while one of her ants lives: after some time, and at once in a new phase", () => {
+    const { state, queen } = fight();
+    const kinds = () =>
+      [...new Set(state.enemies.map((enemy) => enemy.kind))].filter((kind) =>
+        isOneOf(SQUAD_KINDS, kind),
+      );
+    /** The player shoots all her ants of this kind but one. */
+    const leaveOne = (kind: string | undefined) => {
+      const [one] = state.enemies.filter((enemy) => enemy.kind === kind);
+      state.enemies = state.enemies.filter((enemy) => enemy.kind !== kind || enemy === one);
+    };
+    const [first, second] = QUEEN.phases[1].squadKinds;
+    runUntil(state, () => kinds().length > 0, 12);
+    leaveOne(first);
+    for (let tick = 0; tick < (QUEEN.squadLatestSeconds - 1) * TICKS_PER_SECOND; tick++)
+      step(state, NO_INPUT);
+    expect(kinds()).toEqual([first]);
+    runUntil(state, () => kinds().length === 2, 2);
+    expect(kinds()).toContain(second);
+    leaveOne(second);
+    // The new phase: its first kind comes just after her cry.
+    hurtTo(state, queen, QUEEN.phases[2].from - 0.01);
+    runUntil(state, () => kinds().includes("fireant"), 5);
+    expect(kinds()).toHaveLength(3);
   });
 
   test("lets her soldiers fly out, aim, dive at Seven, and come back from the top", () => {
@@ -626,10 +653,12 @@ describe("the ant queen", () => {
     expect(state.player.spots).toBeLessThan(spots);
   });
 
-  test("bursts into a shower of pollen when she dies, and no drop: the fight is over", () => {
+  test("bursts into a shower of pollen after she dies, and no drop: the fight is over", () => {
     const { state, queen } = atFirstPlace();
     state.loot = [];
     expect(hurt(state, queen, queen.hitPoints + 1, [])).toBe(true);
+    expect(state.loot).toHaveLength(0);
+    runUntil(state, () => state.loot.length > 0, BOSS_DEATH.blastSeconds + 0.1);
     expect(state.loot.some((loot) => loot.kind === "drop")).toBe(false);
     expect(state.loot.filter((loot) => loot.kind === "pollen").length).toBeGreaterThanOrEqual(
       QUEEN.lootClumps,

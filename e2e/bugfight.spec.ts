@@ -114,7 +114,7 @@ test.describe("bugfight", () => {
     await page.getByRole("button", { name: "← Back" }).click();
     await page.getByRole("button", { name: "Campaign" }).click();
     await expect(page.getByRole("radio", { name: "Level 1: First Wings" })).toBeChecked();
-    await expect(page.getByText("Your pollen: 0")).toBeVisible();
+    await expect(page.getByLabel("Pollen: 0")).toBeVisible();
 
     // A save game with a won level: the map shows the next level and the pollen of Seven.
     await writeDataFile(
@@ -128,7 +128,7 @@ test.describe("bugfight", () => {
     await page.reload();
     await page.getByRole("button", { name: "Campaign" }).click();
     await expect(page.getByRole("radio", { name: "Level 2: The Toolbox" })).toBeChecked();
-    await expect(page.getByText("Your pollen: 30")).toBeVisible();
+    await expect(page.getByLabel("Pollen: 30")).toBeVisible();
     expect(pageErrors).toEqual([]);
   });
 

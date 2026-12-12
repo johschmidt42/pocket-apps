@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { BOSS_DEATH } from "../content/boss-death.ts";
 import { BIG_SEED, SEED_CRACKER as BOSS } from "../content/enemies.ts";
 import { BOSS_WAVES } from "../content/waves.ts";
 import { bigSeedDied, newBigSeed, tossAngles } from "./bigseeds.ts";
@@ -252,13 +253,15 @@ describe("the seed cracker", () => {
     expect(rows).toBeGreaterThanOrEqual(2);
   });
 
-  test("dies with a shower of pollen", () => {
+  test("dies, and its shower of pollen falls only when it bursts", () => {
     const { state, boss } = afterEntrance();
     const events: SimEvent[] = [];
     hurt(state, boss, boss.hitPoints, events);
     expect(
       events.some((event) => event.type === "enemy-died" && event.kind === "seedcracker"),
     ).toBe(true);
-    expect(state.dropped).toBeGreaterThan(0);
+    expect(state.dropped).toBe(0);
+    state.over = "won";
+    runUntil(state, () => state.dropped > 0, BOSS_DEATH.blastSeconds + 0.1);
   });
 });

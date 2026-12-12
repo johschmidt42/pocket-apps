@@ -1250,6 +1250,8 @@ export type AntQueen = EnemyBase &
     squads: number;
     /** The ticks until she calls her next ants. They run only while none of her ants lives. */
     squadTicks: number;
+    /** The ticks since she called her last ants: after some time, she calls more, also while some of them live. */
+    squadAge: number;
     /** The ticks that she still waits over the field for her court before her entrance (only in her hall). */
     gatherTicks: number;
     /** True in her hall: she comes out of the tunnel of the hill, not in from the top edge. */
@@ -1701,6 +1703,9 @@ export type DropLoot = LootMotion & {
 /** Something that a dead enemy dropped and that Seven collects: pollen or a drop. */
 export type Loot = Pollen | DropLoot;
 
+/** The pollen of a dead boss: it falls at this place in `ticks`, when the boss bursts (`dropShower()`). */
+export type Shower = { x: number; y: number; clumps: number; ticks: number };
+
 /** The full state of the game. `step()` changes it in place. */
 export type GameState = {
   /** The number of ticks since the start of the game. */
@@ -1725,6 +1730,8 @@ export type GameState = {
   /** The crumbs of the crumbling roof that fall now, and the rubble on the floor. */
   falls: Fall[];
   loot: Loot[];
+  /** The pollen of the dead bosses that did not burst yet. */
+  showers: Shower[];
   /** The grains of pollen that Seven collected. */
   score: number;
   /**
@@ -1801,7 +1808,7 @@ export type RoundState = {
   breakTicks: number;
   /** True in a new try of the same game after a death ("Play again"): a boss enters fast. */
   again: boolean;
-  /** True in the campaign: the workshop sells spots, so a spot drop is very rare (`DROPS.rareSpot`). */
+  /** True in the campaign: the workshop sells spots, so a spot drop is very rare, but not with few spots (`DROPS.rareSpot`, `DROPS.fewSpots`). */
   rareSpots: boolean;
   /** The tick at which this wave started. */
   startTick: number;
@@ -1875,6 +1882,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
     drops: [],
     falls: [],
     loot: [],
+    showers: [],
     score: 0,
     dropped: 0,
     lesson: null,

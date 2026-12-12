@@ -844,6 +844,11 @@ export const HONEY = {
    */
   clutch: 3,
   dropSeconds: 0.45,
+  /**
+   * Before each clutch, the ant warns for this time: its ball of honey swells, trembles and blinks, and a drop grows
+   * under it (the user's wish, 2026-12-12: the player must see when the drops come).
+   */
+  warnSeconds: 0.8,
   /** A drop falls straight down at this speed. Its radius is its hit area (12 was too small for the user). */
   dropSpeed: 170,
   dropRadius: 16,
@@ -2254,12 +2259,20 @@ export const ANT_QUEEN = {
   } satisfies Record<PhaseNumber, QueenPhase>,
   /**
    * The ants that she calls (`squadKinds` of her phase). A block is one row over her places, with `squadColumns` of her
-   * phase. She calls new ants when the last ones are dead (`squadPauseSeconds`). (First, she called only the flying ants, the fire ants,
+   * phase. She calls new ants when the last ones are dead (`squadPauseSeconds`), and at the latest after
+   * `squadLatestSeconds`. (First, she called only the flying ants, the fire ants,
    * the leafcutter ants and the carpenter ants, 5 to 7 in a row, and some big clods fell in her last phase. The user
    * wanted all kinds of ants and more of them, and no clods, 2026-12-08.)
    */
   /** When none of her ants lives, she calls the next ones after this time. */
   squadPauseSeconds: 2.5,
+  /**
+   * This long after her last call, she calls the next ants also while some of the last ones live, and a new phase brings
+   * its first ants at once: a player who lets one ant live does not hold up the rest (the user's question, 2026-12-12).
+   * But she never has more than `squadMost` ants. (With 15 seconds, the bot won only half as many fights.)
+   */
+  squadLatestSeconds: 20,
+  squadMost: 18,
   /**
    * In her hall, she comes after her court: all of her workers stand at their places first (the user's wish,
    * 2026-12-08). The court needs this time (`render/court.ts`).

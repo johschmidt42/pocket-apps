@@ -66,7 +66,12 @@ type AntColors = { body: string; shine: string; thorax: string; limbs: string };
  * An ant from the front: a big round head, angry eyes, pale wings and a fat back part. `marks` are the signs of a
  * variant, drawn over the ant.
  */
-function antIcon(colors: AntColors, marks: ReactNode = null): ReactNode {
+function antIcon(
+  colors: AntColors,
+  marks: ReactNode = null,
+  /** The back body in place of the plain one. */
+  back: ReactNode = null,
+): ReactNode {
   return (
     <>
       {both(
@@ -88,16 +93,20 @@ function antIcon(colors: AntColors, marks: ReactNode = null): ReactNode {
           {limb("M17.5 6.5 L15.5 2.5 L11.5 3", colors.limbs, 1.4)}
         </>,
       )}
-      <ellipse
-        cx="20"
-        cy="29.5"
-        rx="6.8"
-        ry="8"
-        fill={colors.body}
-        stroke={OUTLINE}
-        strokeWidth="1.8"
-      />
-      <ellipse cx="17.6" cy="26.5" rx="2" ry="3" fill={colors.shine} />
+      {back ?? (
+        <>
+          <ellipse
+            cx="20"
+            cy="29.5"
+            rx="6.8"
+            ry="8"
+            fill={colors.body}
+            stroke={OUTLINE}
+            strokeWidth="1.8"
+          />
+          <ellipse cx="17.6" cy="26.5" rx="2" ry="3" fill={colors.shine} />
+        </>
+      )}
       <ellipse
         cx="20"
         cy="21"
@@ -1080,14 +1089,83 @@ const raindrop = (
   </>
 );
 
+/** A young queen of the nuptial flight: the colors of `models/princess.ts`, with a small crown. */
+const princess = antIcon(
+  { body: "#d4912e", shine: "#f0bd62", thorax: "#9a5a1c", limbs: "#6b3f18" },
+  <path
+    d="M14.6 6.6 L14 0.9 L17.6 3.6 L20 0.4 L22.4 3.6 L26 0.9 L25.4 6.6 Q20 4.6 14.6 6.6 Z"
+    fill="#ffd83a"
+    stroke={OUTLINE}
+    strokeWidth="1.3"
+    strokeLinejoin="round"
+  />,
+);
+
+/** The honeypot ant: the colors of `models/honeypot.ts`, with its big ball of honey and the dark plates on it. */
+const honeypot = antIcon(
+  { body: "#a8743e", shine: "#c99a62", thorax: "#6e4522", limbs: "#5a3a20" },
+  null,
+  <>
+    <circle cx="20" cy="29" r="10" fill="#f4b947" stroke={OUTLINE} strokeWidth="1.8" />
+    <ellipse
+      cx="14.6"
+      cy="26.4"
+      rx="1.8"
+      ry="3.4"
+      transform="rotate(24 14.6 26.4)"
+      fill="#fff3cc"
+    />
+    <path
+      d="M17.4 30 h1.8 M20.8 30 h1.8 M17.4 34 h1.8 M20.8 34 h1.8"
+      stroke="#6b3e1a"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+    />
+  </>,
+);
+
+/** A big clod of the crumbling roof, with cracks and pebbles, and two crumbs that fall with it. */
+const clod = (
+  <>
+    <path
+      d="M9 12 L16 6.5 L25 7.5 L32 14 L33.5 23 L27.5 31 L17 32.5 L8.5 27 L6 19 Z"
+      fill="#8a6440"
+      stroke={OUTLINE}
+      strokeWidth="1.8"
+      strokeLinejoin="round"
+    />
+    <path d="M10.5 13.5 L16.5 9 L23 9.6 L17 15 L10 18.5 Z" fill="#b08a5e" />
+    <path
+      d="M24 10 L21.5 17 L26 22 L23 30 M21.5 17 L14.5 21.5 L14 28"
+      fill="none"
+      stroke="#4a3018"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <circle cx="29" cy="18" r="1.8" fill="#c9b59a" />
+    <circle cx="18" cy="26" r="1.5" fill="#c9b59a" />
+    <circle cx="7" cy="35" r="2.4" fill="#8a6440" stroke={OUTLINE} strokeWidth="1.2" />
+    <circle cx="33" cy="35.5" r="1.9" fill="#8a6440" stroke={OUTLINE} strokeWidth="1.2" />
+  </>
+);
+
 /**
- * The signs of levels on the map, in place of their numbers (the user, 2026-12-12): what the player meets there. A level
- * without a sign shows its number.
+ * The signs of levels on the map, in place of their numbers (the user, 2026-12-12): the enemy or the hazard that the
+ * player meets there. Each level has another sign. A level without a sign shows its number.
  */
 export const LEVEL_ICONS: Partial<Record<LevelId, ReactNode>> = {
   "first-wings": aphid,
   toolbox: ant,
   rain: raindrop,
+  "nest-entrance": fireant,
+  tunnels: carpenter,
+  "nuptial-flight": princess,
+  storerooms: armyant,
+  "honey-chamber": honeypot,
+  "fungus-garden": trapjaw,
+  "crumbling-roof": clod,
+  "brood-chambers": kamikaze,
 };
 
 /**

@@ -21,8 +21,14 @@ import type { Enemy, GameState } from "./state.ts";
  * of `columns`. The army ants come in two columns of `columns + 2`, the trap-jaw ants in a row of `columns - 2`: they
  * are not blocks.
  */
-function squadOf(kind: SquadKind, columns: number): { wave: Partial<Wave>; members: Enemy[] } {
-  const block = { ...ANT_QUEEN.squad, columns };
+function squadOf(
+  kind: SquadKind,
+  columns: number,
+  below: boolean,
+): { wave: Partial<Wave>; members: Enemy[] } {
+  const { squad } = ANT_QUEEN;
+  const top = below ? squad.top - squad.spacingY : squad.top;
+  const block = { ...squad, top, columns };
   const members: Enemy[] = [];
   switch (kind) {
     case "ant":
@@ -49,7 +55,7 @@ function squadOf(kind: SquadKind, columns: number): { wave: Partial<Wave>; membe
       return { wave: { armyants: army }, members };
     }
     case "trapjaw": {
-      const row = { count: columns - 2, top: ANT_QUEEN.squad.top };
+      const row = { count: columns - 2, top };
       addTrapjaws(row, members);
       return { wave: { trapjaws: row }, members };
     }
@@ -57,11 +63,11 @@ function squadOf(kind: SquadKind, columns: number): { wave: Partial<Wave>; membe
 }
 
 /**
- * The ants of a kind come: the wave gets their group, and they fly in. Call it only while none of them lives
- * (`squadAlive`): they move with the group of the wave.
+ * The ants of a kind come: the wave gets their group, and they fly in. Call it only while none of this kind lives
+ * (`squadSize()`): they move with the group of the wave. `below`: their row is one row lower, under the ants that live.
  */
-export function callSquad(state: GameState, kind: SquadKind, columns: number): void {
-  const { wave, members } = squadOf(kind, columns);
+export function callSquad(state: GameState, kind: SquadKind, columns: number, below = false): void {
+  const { wave, members } = squadOf(kind, columns, below);
   state.wave = { ...state.wave, ...wave };
   for (const member of members) {
     member.id = state.nextId;
@@ -70,7 +76,9 @@ export function callSquad(state: GameState, kind: SquadKind, columns: number): v
   }
 }
 
-/** True while an ant that she called lives. */
-export function squadAlive(state: GameState): boolean {
-  return state.enemies.some((enemy) => isOneOf(SQUAD_KINDS, enemy.kind));
+/** The number of the living ants that she called: of one kind, or of all kinds. */
+export function squadSize(state: GameState, kind?: SquadKind): number {
+  return state.enemies.filter((enemy) =>
+    kind === undefined ? isOneOf(SQUAD_KINDS, enemy.kind) : enemy.kind === kind,
+  ).length;
 }

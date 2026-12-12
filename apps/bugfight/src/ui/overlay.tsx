@@ -87,17 +87,20 @@ export function Overlay({
     function onKeyDown(event: KeyboardEvent): void {
       // The Enter key on a button that has the focus presses this button.
       if (event.key === "Enter" && !(event.target instanceof HTMLButtonElement)) {
-        const { screen, mode } = game.info();
+        // A key that the player holds down does not answer the question before a won level starts again.
+        if (event.repeat) return;
+        const { screen, mode, replayAsked } = game.info();
         if (screen === "title") {
           play("uiClick");
           game.openCampaign();
         }
         if (screen === "campaign" || screen === "setup") {
-          play("uiStart");
           game.start();
+          // On the map, the game can ask first (`replayAsked`).
+          play(game.info().screen === "playing" ? "uiStart" : "uiClick");
         }
         if (screen === "paused") game.resume();
-        if (screen === "won" && mode === "campaign") game.toMap();
+        if (screen === "won" && mode === "campaign" && !replayAsked) game.toMap();
         else if (screen === "won" || screen === "lost") {
           play("uiStart");
           game.again();
@@ -170,6 +173,8 @@ export function Overlay({
           onLevel={game.chooseLevel}
           onSkipTutorial={game.skipTutorial}
           onStart={game.start}
+          replayAsked={info.replayAsked}
+          onCancelReplay={game.cancelReplay}
           onBack={game.back}
         />
       )}
@@ -261,8 +266,9 @@ export function Overlay({
             info.mode === "campaign"
               ? {
                   result: info.result,
-                  owned: info.progress.pollen,
                   spots: info.progress.spots,
+                  replayAsked: info.replayAsked,
+                  onCancelReplay: game.cancelReplay,
                   onMap: game.toMap,
                 }
               : null
