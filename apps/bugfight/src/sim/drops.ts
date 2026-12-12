@@ -1,4 +1,10 @@
-import { DROP_KINDS, DROPS, type BoostKind, type DropKind } from "../content/drops.ts";
+import {
+  CHANCE_DROPS,
+  DROPS,
+  type BoostKind,
+  type ChanceDrop,
+  type DropKind,
+} from "../content/drops.ts";
 import { PLAYER } from "../content/tuning.ts";
 import { LEAST_SPOTS } from "../content/upgrades.ts";
 import { SPECIAL, type MagazineSpec } from "../content/weapons.ts";
@@ -12,8 +18,10 @@ import { magazineOfPlayer } from "./upgrades.ts";
  * last. `loot.ts` drops them and moves them; `hits.ts` asks for the shield; the primary weapons ask for the rush.
  */
 
-/** A drop in its bubble at this place: it sinks and sways. */
-export function pushDrop(state: GameState, kind: DropKind, x: number, y: number): void {
+/** A drop in its bubble at this place: it sinks and sways. The heart comes down in the middle part of the field. */
+export function pushDrop(state: GameState, kind: DropKind, atX: number, y: number): void {
+  const { heart } = DROPS;
+  const x = kind === "heart" ? Math.min(Math.max(atX, -heart.mostX), heart.mostX) : atX;
   state.loot.push({
     kind: "drop",
     drop: kind,
@@ -25,8 +33,13 @@ export function pushDrop(state: GameState, kind: DropKind, x: number, y: number)
     prevY: y,
     speedX: 0,
     speedY: -DROPS.speed,
-    radius: DROPS.radius,
+    radius: kind === "heart" ? heart.radius : DROPS.radius,
   });
+}
+
+/** True while the heart of a dead end boss waits for Seven: the level ends only after he took it. */
+export function heartWaits(state: GameState): boolean {
+  return state.loot.some((piece) => piece.kind === "drop" && piece.drop === "heart");
 }
 
 /** True while Seven has few spots in the campaign (`rareSpots`): more drops come, and more of them are spots. */
@@ -39,7 +52,7 @@ export function hasFewSpots(player: Player, rareSpots: boolean): boolean {
  * campaign: the workshop sells spots), a spot is very rare while Seven has more than `LEAST_SPOTS`, and more likely with
  * that many or fewer (`DROPS.fewSpots`).
  */
-export function dropWeights(player: Player, rareSpots = false): Record<DropKind, number> {
+export function dropWeights(player: Player, rareSpots = false): Record<ChanceDrop, number> {
   const lost = PLAYER.spots - player.spots;
   const few = hasFewSpots(player, rareSpots);
   const factor = few ? DROPS.fewSpots.weight : rareSpots ? DROPS.rareSpot : 1;
@@ -53,11 +66,11 @@ export function dropWeights(player: Player, rareSpots = false): Record<DropKind,
 }
 
 /** The kind of a new drop, by `pick` (0 to 1) and the weights of what Seven needs. */
-export function pickDrop(player: Player, pick: number, rareSpots = false): DropKind {
+export function pickDrop(player: Player, pick: number, rareSpots = false): ChanceDrop {
   const weights = dropWeights(player, rareSpots);
-  const total = DROP_KINDS.reduce((sum, kind) => sum + weights[kind], 0);
+  const total = CHANCE_DROPS.reduce((sum, kind) => sum + weights[kind], 0);
   let rest = pick * total;
-  for (const kind of DROP_KINDS) {
+  for (const kind of CHANCE_DROPS) {
     if (rest < weights[kind]) return kind;
     rest -= weights[kind];
   }
@@ -76,6 +89,9 @@ export function catchDrop(
   switch (kind) {
     case "spot":
       player.spots = Math.min(player.spots + 1, PLAYER.spots);
+      break;
+    case "heart":
+      player.spots = PLAYER.spots;
       break;
     case "charge":
       player.charges = Math.min(player.charges + 1, SPECIAL.charges);

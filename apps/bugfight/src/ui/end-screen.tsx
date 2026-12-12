@@ -15,6 +15,8 @@ export type CampaignEnd = {
   result: LevelResult | null;
   /** The spots of Seven in the save game: his next level or his next try starts with them. */
   spots: number;
+  /** True after a boss: the player beats it only one time, so there is no "Play again". */
+  closed: boolean;
   /** True while the screen asks if the player wants to play the won level again (`onAgain` is the yes). */
   replayAsked: boolean;
   onCancelReplay: () => void;
@@ -74,9 +76,6 @@ export function EndScreen({
                     {texts.newPollen(campaign.result.gained)}
                   </p>
                 )}
-              {campaign.result?.healed === true && (
-                <p className={cn(LINE, "text-[1.7cqw]")}>{texts.healed}</p>
-              )}
             </>
           }
         />
@@ -94,7 +93,7 @@ export function EndScreen({
             </ActionButton>
             {/* Side by side: the screen with the jar is high. The main menu is the way out (the user missed it). */}
             <div className="flex gap-[1.2cqw]">
-              <ActionButton onClick={onAgain}>{texts.again}</ActionButton>
+              {!campaign.closed && <ActionButton onClick={onAgain}>{texts.again}</ActionButton>}
               <ActionButton onClick={onQuit}>{texts.mainMenu}</ActionButton>
             </div>
           </>

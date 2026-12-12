@@ -2,7 +2,7 @@ import type { FrameLimit } from "../content/frame-limits.ts";
 import type { SaveStatus } from "@pocket-apps/core/data-file";
 import { BossDisplay } from "./boss-display.tsx";
 import { WorkshopScreen } from "./workshop-screen.tsx";
-import { canLeave, waysIn } from "../content/campaign.ts";
+import { canLeave, isClosed, waysIn } from "../content/campaign.ts";
 import { WaveBanner } from "./wave-banner.tsx";
 import { SaveIndicator } from "./save-indicator.tsx";
 import { BoostTimers } from "./boost-timers.tsx";
@@ -267,6 +267,7 @@ export function Overlay({
               ? {
                   result: info.result,
                   spots: info.progress.spots,
+                  closed: info.level !== null && isClosed(info.level, info.progress),
                   replayAsked: info.replayAsked,
                   onCancelReplay: game.cancelReplay,
                   onMap: game.toMap,

@@ -325,6 +325,14 @@ const BUBBLE_POP: Burst = {
 };
 /** What the drop gave: sparks around Seven in its colors. */
 const DROP_SPARKS: Record<DropKind, Burst> = {
+  heart: {
+    count: 80,
+    colors: [glow("#ff4a4a"), glow("#ffd83a"), glow("#ffffff")],
+    slowest: 140,
+    fastest: 620,
+    size: 7,
+    seconds: 1.1,
+  },
   spot: {
     count: 20,
     colors: [glow("#ff6a55"), glow("#ffffff")],

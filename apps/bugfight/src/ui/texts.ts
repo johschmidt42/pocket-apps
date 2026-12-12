@@ -1071,6 +1071,7 @@ const ENGLISH = {
     roof: "The roof crumbles: get out of the shadows!",
     honey: "Honeypot ants: shoot them, dodge the honey!",
     catch: "Catch the bubble: a sugar rush!",
+    heart: "Catch the heart!",
   } satisfies Record<LessonHint, string>,
   lessonKeys: {
     fly: "Mouse or WASD",
@@ -1087,6 +1088,7 @@ const ENGLISH = {
     perfect: "Bonus pollen",
     roof: "Golden clods give pollen",
     honey: "Each one bursts into pollen",
+    heart: "It gives you all your spots back",
   } satisfies Record<LessonHint, string>,
   /** The lines under the jar of pollen after a won level (the bonus and the pollen of Seven), for a screen reader. */
   pollenSummary: "Your pollen",
@@ -1112,7 +1114,6 @@ const ENGLISH = {
   noDamageBonus: (bonus: number) => `No damage bonus: +${String(bonus)}`,
   allPollenBonus: (bonus: number) => `All pollen bonus: +${String(bonus)}`,
   /** After the last level of a part: the next chapter starts with all spots. */
-  healed: "All your spots are back!",
   /** After a new try of a won level: the level gives each grain only one time. */
   newPollen: (gained: number) => `New for you: +${String(gained)}`,
   /** The map: the pollen that the player has from the chosen level, and the most that it gives, with both bonuses. */
@@ -2142,6 +2143,7 @@ const GERMAN: Texts = {
     nuptial: "Hochzeitsflug: Schieß die Schwärme ab!",
     perfect: "Perfekt! Der ganze Schwarm!",
     roof: "Die Decke bröckelt: Raus aus den Schatten!",
+    heart: "Fang das Herz!",
     honey: "Honigtopfameisen: Abschießen, dem Honig ausweichen!",
   },
   lessonKeys: {
@@ -2159,6 +2161,7 @@ const GERMAN: Texts = {
     perfect: "Bonus-Pollen",
     roof: "Goldene Brocken geben Pollen",
     honey: "Jede platzt voller Pollen",
+    heart: "Es gibt dir alle Lebenspunkte zurück",
   },
   pollenJar: (pollen, all) => `Pollen gesammelt: ${String(pollen)} von ${String(all)}`,
   levels: "Level",
@@ -2170,7 +2173,6 @@ const GERMAN: Texts = {
   partCleared: { tutorial: "Tutorial geschafft!", chapter1: "Kapitel 1 geschafft!" },
   noDamageBonus: (bonus) => `Bonus ohne Schaden: +${String(bonus)}`,
   allPollenBonus: (bonus) => `Bonus für alle Pollen: +${String(bonus)}`,
-  healed: "Du hast wieder alle Lebenspunkte!",
   newPollen: (gained) => `Neu für dich: +${String(gained)}`,
   levelPollen: (earned, all) => `Pollen aus diesem Level: ${String(earned)} von ${String(all)}`,
   copyLog: "Log kopieren",

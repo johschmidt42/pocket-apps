@@ -197,11 +197,11 @@ it("shows one part at a time; the arrows at its sides go to the part before or a
   expect(screen.queryByRole("button", { name: /Go to Chapter 1/ })).not.toBeInTheDocument();
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: "Go to Tutorial · The Garden" }));
-  expect(onLevel).toHaveBeenCalledWith("mini-boss");
+  expect(onLevel).toHaveBeenCalledWith("rain");
   rerender(
     <CampaignScreen
       progress={progress}
-      level={levelOf("mini-boss")}
+      level={levelOf("rain")}
       sevenColor="red"
       onLevel={onLevel}
       onSkipTutorial={vi.fn()}
@@ -213,6 +213,8 @@ it("shows one part at a time; the arrows at its sides go to the part before or a
   );
   expect(screen.getByText("Tutorial · The Garden")).toBeVisible();
   expect(screen.getAllByRole("radio")).toHaveLength(5);
+  // The player beats a boss only one time.
+  expect(screen.getByRole("radio", { name: /^Level 5: .*cleared/ })).toBeDisabled();
   expect(screen.queryByRole("button", { name: /Go to Tutorial/ })).not.toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Go to Chapter 1 · The Ant Nest" }));
   expect(onLevel).toHaveBeenLastCalledWith("fork-workshop");

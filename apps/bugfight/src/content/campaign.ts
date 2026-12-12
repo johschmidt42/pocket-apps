@@ -158,13 +158,14 @@ export type LessonStep =
  *   honey chamber (`sim/honey.ts`): honeypot ants fly slowly through the field and lay drops of honey; Seven dodges
  *   the drops and shoots the ants. It ends after its last pass.
  * - "boss": a boss fight. Only the boss has pollen: all of it falls when it bursts (`sim/pollen-budget.ts`).
+ *   The player beats each boss only one time (`isClosed()`). The end boss of a part drops a heart (`dropsHeart()`).
  * - "workshop": no enemies, and the player controls nothing: a tree comes in at the right, the mechanic waves out of
  *   her shop, a hollow in it (`shop`, a place in the field), and Seven flies to her by himself. Or only a mark comes
  *   (`shop.stand`). Then the workshop opens: the player buys upgrades (`offers`, see `content/upgrades.ts`) with
  *   pollen, up to the step `upTo` of each. It can name a form of the scene of its part (`form`). A workshop with a
  *   `fork` is the first level of a chapter: the player takes one of the two ways of the fork, for free, and goes on
  *   only with a way. Each other workshop offers the swap of a way that the player took (`SWAP_PRICE`). The player
- *   visits each workshop only one time (the user's wish, 2026-12-12).
+ *   visits each workshop only one time (`isClosed()`).
  * The encounter comes later (see CAMPAIGN.md).
  */
 export type CampaignLevel = {
@@ -630,7 +631,7 @@ export function nextLevel(progress: CampaignProgress): CampaignLevel | null {
 
 /**
  * The levels that the map shows: the levels that the player won, and the next level. He can play them
- * (`canPlay()`), but not a workshop that he visited before.
+ * (`canPlay()`), but not a closed one (`isClosed()`).
  */
 export function openLevels(progress: CampaignProgress): CampaignLevel[] {
   const next = nextLevel(progress);
@@ -639,14 +640,19 @@ export function openLevels(progress: CampaignProgress): CampaignLevel[] {
   );
 }
 
-/** True for a workshop that the player visited: it is closed, he visits each one only one time. */
-export function isVisited(level: CampaignLevel, progress: CampaignProgress): boolean {
-  return level.kind === "workshop" && progress.cleared.includes(level.id);
+/**
+ * True for a workshop that the player visited and for a boss that he beat: both come only one time (the user's wishes,
+ * 2026-12-12). The other levels he plays again for the pollen that he missed.
+ */
+export function isClosed(level: CampaignLevel, progress: CampaignProgress): boolean {
+  return (
+    (level.kind === "workshop" || level.kind === "boss") && progress.cleared.includes(level.id)
+  );
 }
 
-/** True if the player can play the level: the next one, or again a level that he won, but no visited workshop. */
+/** True if the player can play the level: the next one, or again a level that he won and that is not closed. */
 export function canPlay(level: CampaignLevel, progress: CampaignProgress): boolean {
-  return openLevels(progress).includes(level) && !isVisited(level, progress);
+  return openLevels(progress).includes(level) && !isClosed(level, progress);
 }
 
 /** The level that the map shows: the chosen level, or after the last level the last level. */
@@ -749,18 +755,16 @@ export function pollenInGame(
 }
 
 /**
- * True if this win gives Seven all his spots back: he won the last level of a part for the first time, and the next
- * chapter starts with all spots (the user's wish, 2026-12-12). Not again after a replay: else he plays an easy boss again
- * to get spots that the workshops sell.
+ * True for the end boss of a part: it drops the heart that gives Seven all his spots back for the next chapter (the
+ * user's wish, 2026-12-12).
  */
-export function healsAfter(progress: CampaignProgress, level: CampaignLevel): boolean {
-  return partOf(level).levels.at(-1) === level && !progress.cleared.includes(level.id);
+export function dropsHeart(level: CampaignLevel): boolean {
+  return level.kind === "boss" && partOf(level).levels.at(-1) === level;
 }
 
 /**
  * The progress after a won level: the level counts as won, Seven keeps its new pollen (`newPollen()`), and the spots
- * that he has left, but at least `LEAST_SPOTS`: each level starts with them. After the last level of a part, he has all
- * his spots again (`healsAfter()`).
+ * that he has left, but at least `LEAST_SPOTS`: each level starts with them.
  */
 export function progressAfterWin(
   progress: CampaignProgress,
@@ -781,9 +785,7 @@ export function progressAfterWin(
       gain === 0
         ? progress.earned
         : { ...progress.earned, [level.id]: (progress.earned[level.id] ?? 0) + gain },
-    spots: healsAfter(progress, level)
-      ? PLAYER.spots
-      : Math.min(Math.max(spots, LEAST_SPOTS), PLAYER.spots),
+    spots: Math.min(Math.max(spots, LEAST_SPOTS), PLAYER.spots),
   };
 }
 
@@ -794,7 +796,8 @@ export function canSkipTutorial({ cleared }: CampaignProgress): boolean {
 
 /**
  * The progress after the player skips the tutorial: all its levels count as won, without their pollen. He can still play
- * them on the map and earn it (but not visit its workshop). He starts chapter 1 with all spots, as after its boss.
+ * them on the map and earn it, but not its workshop and its boss (`isClosed()`). He starts chapter 1 with all spots, as
+ * with the heart of its boss.
  */
 export function progressAfterSkip(progress: CampaignProgress): CampaignProgress {
   const missing = tutorialLevels().filter((level) => !progress.cleared.includes(level.id));

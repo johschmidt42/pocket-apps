@@ -1703,8 +1703,11 @@ export type DropLoot = LootMotion & {
 /** Something that a dead enemy dropped and that Seven collects: pollen or a drop. */
 export type Loot = Pollen | DropLoot;
 
-/** The pollen of a dead boss: it falls at this place in `ticks`, when the boss bursts (`dropShower()`). */
-export type Shower = { x: number; y: number; clumps: number; ticks: number };
+/**
+ * What a dead boss still drops at this place, in `ticks` (`dropShower()`): its clumps of pollen when it bursts, and a
+ * moment later the heart of an end boss.
+ */
+export type Shower = { x: number; y: number; clumps: number | "heart"; ticks: number };
 
 /** The full state of the game. `step()` changes it in place. */
 export type GameState = {
@@ -1810,6 +1813,8 @@ export type RoundState = {
   again: boolean;
   /** True in the campaign: the workshop sells spots, so a spot drop is very rare, but not with few spots (`DROPS.rareSpot`, `DROPS.fewSpots`). */
   rareSpots: boolean;
+  /** True in the fight with the end boss of a part of the campaign: it drops the heart when it bursts. */
+  heart: boolean;
   /** The tick at which this wave started. */
   startTick: number;
 };
@@ -1830,6 +1835,7 @@ export type RoundRules = {
   staying?: EnemyKindName[];
   again?: boolean;
   rareSpots?: boolean;
+  heart?: boolean;
 };
 
 /**
@@ -1915,6 +1921,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       staying: rules.staying ?? [],
       again: rules.again ?? false,
       rareSpots: rules.rareSpots ?? false,
+      heart: rules.heart ?? false,
       breakTicks: 0,
       startTick: 0,
     },

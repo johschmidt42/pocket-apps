@@ -10,6 +10,7 @@ import {
 import { DROP_KINDS, DROPS, type DropKind } from "../content/drops.ts";
 import { LOOT } from "../content/tuning.ts";
 import { SPECIAL_WEAPONS, type SpecialWeapon } from "../content/weapons.ts";
+import { heartbeat } from "../sim/antqueen.ts";
 import type { Loot } from "../sim/state.ts";
 import { paintBubble, paintContent } from "./drop-painter.ts";
 import { createGlowTexture } from "./glow-texture.ts";
@@ -64,6 +65,11 @@ const HALO_OPACITY = 0.55;
 const HALO_PULSE = 0.2;
 /** What a bubble holds is this part of the bubble. */
 const CONTENT_SIZE = 0.62;
+/**
+ * The heart of an end boss fills its bubble (`content`) and floats over the film, so that its red is clear. It beats: two
+ * short thumps each `seconds`, and it grows by `beat`. Its halo is golden and larger.
+ */
+const HEART = { content: 0.92, beat: 0.16, seconds: 0.9, halo: "#ffc24a", haloSize: 2.6 };
 /** The bubble is this much larger than the area where Seven catches it: it must stand out, as the capsule did. */
 const BUBBLE_SIZE = 1.5;
 
@@ -94,6 +100,8 @@ export function createLootView(): LootView {
     blending: AdditiveBlending,
     depthWrite: false,
   });
+  const heartHalo = haloMaterial.clone();
+  heartHalo.color.set(HEART.halo);
   const bubbleTexture = paintBubble();
   const bubbleMaterial = new MeshBasicMaterial({
     map: bubbleTexture,
@@ -116,7 +124,7 @@ export function createLootView(): LootView {
     }
   }
   /** One picture per piece of loot. The list grows when the sim has more pieces. */
-  const pictures: { group: Group; grains: Group[]; drop: Group; content: Mesh }[] = [];
+  const pictures: { group: Group; grains: Group[]; drop: Group; glow: Mesh; content: Mesh }[] = [];
   let time = 0;
 
   const create = () => {
@@ -149,7 +157,7 @@ export function createLootView(): LootView {
     drop.scale.setScalar(DROPS.radius * BUBBLE_SIZE);
     group.add(drop);
     object.add(group);
-    const picture = { group, grains, drop, content };
+    const picture = { group, grains, drop, glow, content };
     pictures.push(picture);
     return picture;
   };
@@ -159,7 +167,7 @@ export function createLootView(): LootView {
     update(loot, alpha, seconds, special) {
       time += seconds;
       while (pictures.length < loot.length) create();
-      pictures.forEach(({ group, grains, drop, content }, index) => {
+      pictures.forEach(({ group, grains, drop, glow, content }, index) => {
         const piece = loot[index];
         if (piece === undefined) {
           group.visible = false;
@@ -176,7 +184,13 @@ export function createLootView(): LootView {
           content.material = contents.get(contentKey(piece.drop, special)) ?? content.material;
           // A soft film: the bubble gets a little wider and a little less high, and back.
           const wave = Math.sin((time + index * 0.37) * WOBBLES_PER_SECOND * 2 * Math.PI);
-          const size = DROPS.radius * BUBBLE_SIZE;
+          const size = piece.radius * BUBBLE_SIZE;
+          const isHeart = piece.drop === "heart";
+          glow.material = isHeart ? heartHalo : haloMaterial;
+          const beat = isHeart ? HEART.beat * heartbeat((time / HEART.seconds) % 1) : 0;
+          content.scale.setScalar((isHeart ? HEART.content : CONTENT_SIZE) * (1 + beat));
+          content.position.z = isHeart ? 0.8 : 0;
+          glow.scale.setScalar(isHeart ? HEART.haloSize : HALO_SIZE);
           drop.scale.set(size * (1 + 0.04 * wave), size * (1 - 0.04 * wave), size);
           haloMaterial.opacity = HALO_OPACITY * (1 + HALO_PULSE * wave);
         } else {
@@ -200,6 +214,7 @@ export function createLootView(): LootView {
       shine.dispose();
       glowTexture.dispose();
       haloMaterial.dispose();
+      heartHalo.dispose();
       bubbleTexture.dispose();
       bubbleMaterial.dispose();
       for (const material of contents.values()) {

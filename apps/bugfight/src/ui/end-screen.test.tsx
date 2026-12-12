@@ -39,9 +39,9 @@ it("after a won level of the campaign, shows its pollen, and its bonus, but not 
           allPollen: 4,
           gained: 52,
           part: null,
-          healed: false,
         },
         spots: 5,
+        closed: false,
         replayAsked: false,
         onCancelReplay: vi.fn(),
         onMap,
@@ -84,9 +84,9 @@ it("shows no bonus after a level with damage", () => {
           allPollen: 0,
           gained: 5,
           part: null,
-          healed: false,
         },
         spots: 7,
+        closed: false,
         replayAsked: false,
         onCancelReplay: vi.fn(),
         onMap: vi.fn(),
@@ -111,9 +111,9 @@ it("names the part after the last level of a journey", () => {
           allPollen: 0,
           gained: 90,
           part: "tutorial",
-          healed: false,
         },
         spots: 7,
+        closed: false,
         replayAsked: false,
         onCancelReplay: vi.fn(),
         onMap: vi.fn(),
@@ -135,6 +135,7 @@ it("after a lost level of the campaign, starts it again or goes to the map or th
       campaign={{
         result: null,
         spots: 3,
+        closed: false,
         replayAsked: false,
         onCancelReplay: vi.fn(),
         onMap,
@@ -168,9 +169,9 @@ it("asks before the won level starts again: the player starts with the spots tha
           allPollen: 0,
           gained: 40,
           part: null,
-          healed: false,
         },
         spots: 4,
+        closed: false,
         replayAsked: true,
         onCancelReplay,
         onMap: vi.fn(),
@@ -188,22 +189,15 @@ it("asks before the won level starts again: the player starts with the spots tha
   expect(onAgain).toHaveBeenCalledOnce();
 });
 
-it("says that all spots are back after the last level of a part", () => {
+it("has no button to play a beaten boss again", () => {
   render(
     <EndScreen
       won
       score={40}
       campaign={{
-        result: {
-          pollen: 40,
-          all: 40,
-          noDamage: 0,
-          allPollen: 0,
-          gained: 40,
-          part: null,
-          healed: true,
-        },
+        result: { pollen: 40, all: 40, noDamage: 0, allPollen: 0, gained: 40, part: null },
         spots: 7,
+        closed: true,
         replayAsked: false,
         onCancelReplay: vi.fn(),
         onMap: vi.fn(),
@@ -212,5 +206,6 @@ it("says that all spots are back after the last level of a part", () => {
       onQuit={vi.fn()}
     />,
   );
-  expect(screen.getByText("All your spots are back!")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Continue" })).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Play again" })).not.toBeInTheDocument();
 });

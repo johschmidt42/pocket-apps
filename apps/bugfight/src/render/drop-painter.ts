@@ -140,6 +140,47 @@ function paintSpot(context: Context): void {
   context.fill();
 }
 
+/** The heart of an end boss: a glossy red heart with the line and the black spots of a ladybug. */
+function paintHeart(context: Context): void {
+  const outline = () => {
+    context.beginPath();
+    context.moveTo(64, 106);
+    context.bezierCurveTo(22, 78, 16, 52, 24, 38);
+    context.bezierCurveTo(34, 20, 56, 24, 64, 42);
+    context.bezierCurveTo(72, 24, 94, 20, 104, 38);
+    context.bezierCurveTo(112, 52, 106, 78, 64, 106);
+    context.closePath();
+  };
+  const red = context.createRadialGradient(44, 44, 4, 64, 62, 50);
+  red.addColorStop(0, "#ff7a62");
+  red.addColorStop(0.5, "#e3262e");
+  red.addColorStop(1, "#a80f1a");
+  inked(context, outline, red);
+  // The line between the wing covers, and the spots.
+  context.strokeStyle = "#1a0d10";
+  context.lineWidth = 3.5;
+  context.beginPath();
+  context.moveTo(64, 42);
+  context.lineTo(64, 104);
+  context.stroke();
+  context.fillStyle = "#16090b";
+  for (const [x, y, size] of [
+    [46, 56, 7],
+    [82, 56, 7],
+    [53, 80, 5.5],
+    [75, 80, 5.5],
+    [92, 42, 4.5],
+  ] as const) {
+    context.beginPath();
+    context.arc(x, y, size, 0, Math.PI * 2);
+    context.fill();
+  }
+  context.fillStyle = "rgba(255, 255, 255, 0.9)";
+  context.beginPath();
+  context.ellipse(36, 38, 8, 4.5, -0.7, 0, Math.PI * 2);
+  context.fill();
+}
+
 /** A charge of the chestnut rocket: a glossy chestnut with its light base. */
 function paintChestnut(context: Context): void {
   const brown = context.createRadialGradient(54, 54, 4, 64, 66, 32);
@@ -290,6 +331,9 @@ export function paintContent(kind: DropKind, special: SpecialWeapon): CanvasText
     switch (kind) {
       case "spot":
         paintSpot(context);
+        return;
+      case "heart":
+        paintHeart(context);
         return;
       case "charge":
         if (special === "rocket") paintChestnut(context);

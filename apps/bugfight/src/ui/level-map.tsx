@@ -2,7 +2,7 @@ import { ToggleGroup, ToggleGroupItem } from "@pocket-apps/ui/components/toggle-
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { Check, Split, Wrench } from "lucide-react";
 import type { ReactNode } from "react";
-import { isVisited, type CampaignLevel, type CampaignPart } from "../content/campaign.ts";
+import { isClosed, type CampaignLevel, type CampaignPart } from "../content/campaign.ts";
 import type { SevenColor } from "../content/seven-colors.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { ACTION_FONT } from "./action-font.ts";
@@ -53,8 +53,8 @@ function signOf(level: CampaignLevel, index: number): ReactNode {
 
 /**
  * The path of one part of the campaign, as a snake (`MAP_PLACES`). It shows the levels that the player won (with a
- * check), and the next one, where a small Seven waits. The player can choose them, but not a workshop that he visited:
- * it is closed. The level after the next one is in the fog: a circle with a question mark. The places after that are hidden (the user's idea of the map: the path grows, and
+ * check), and the next one, where a small Seven waits. The player can choose them, but not a closed one: a
+ * workshop that he visited, or a boss that he beat. The level after the next one is in the fog: a circle with a question mark. The places after that are hidden (the user's idea of the map: the path grows, and
  * the player does not see where it goes), but the shadow of the end boss waits in the middle from the start.
  */
 export function LevelMap({
@@ -126,11 +126,13 @@ export function LevelMap({
             <ToggleGroupItem
               key={level.id}
               value={level.id}
-              disabled={isVisited(level, progress)}
+              disabled={isClosed(level, progress)}
               aria-label={texts.levelLabel(index + 1, texts.levelNames[level.id], cleared)}
               className={cn(
                 CHOICE_ITEM,
                 ACTION_FONT,
+                // A closed level is dark, not clear: else the path shows through the face of a boss.
+                "disabled:opacity-100 disabled:brightness-50",
                 "pointer-events-auto absolute grid -translate-1/2 skew-x-0 place-items-center rounded-full border-[0.25cqw] p-0 not-italic [&_svg:not([class*='size-'])]:size-auto",
                 MAP_SIZES[size].classes,
                 place,

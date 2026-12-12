@@ -286,7 +286,7 @@ function freeOfDrops(state: GameState, x: number, side: number): number | null {
   );
 }
 
-/** The place that the bot wants in a lesson: the nearest flower, pollen or bubble of a drop. Else null. */
+/** The place that the bot wants in a lesson, or the heart of an end boss: the nearest one. Else null. */
 function lessonGoal(state: GameState): { x: number; y: number } | null {
   const { player } = state;
   const hint = lessonHint(state);
@@ -295,7 +295,7 @@ function lessonGoal(state: GameState): { x: number; y: number } | null {
       ? (state.lesson?.flowers ?? [])
       : hint === "collect"
         ? state.loot.filter((piece) => piece.kind === "pollen")
-        : hint === "catch"
+        : hint === "catch" || hint === "heart"
           ? state.loot.filter((piece) => piece.kind === "drop")
           : [];
   let nearest: { x: number; y: number } | null = null;

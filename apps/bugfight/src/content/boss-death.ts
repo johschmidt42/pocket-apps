@@ -9,10 +9,12 @@
  * - If the boss was the last enemy, the victory (the cheer of Seven and the fanfare) comes `victorySeconds` of real
  *   time after the blast: first the blast, then the victory (the user's wish). The game ends `afterBlastSeconds` of
  *   game time after the blast.
+ * - The heart of an end boss comes `heartSeconds` of game time after the blast: else the light of the blast hides it.
  */
 export const BOSS_DEATH = {
   hitStopSeconds: 0.25,
   blastSeconds: 1.8,
   victorySeconds: 1.2,
   afterBlastSeconds: 2.2,
+  heartSeconds: 1.1,
 };

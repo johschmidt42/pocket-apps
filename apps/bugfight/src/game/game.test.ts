@@ -915,7 +915,6 @@ describe("the campaign", () => {
       allPollen,
       gained: score + bonus,
       part: null,
-      healed: false,
     });
     expect(game.info().hud.progress).toBe(1);
     expect(game.info().progress).toEqual({
@@ -1011,7 +1010,7 @@ describe("the campaign", () => {
     // The fork of the stones comes first, at the entrance of the nest.
     expect(game.info().level?.id).toBe("fork-workshop");
     expect(view.setScene).toHaveBeenLastCalledWith("antnest", "entrance");
-    game.chooseLevel("mini-boss");
+    game.chooseLevel("rain");
     expect(view.setScene).toHaveBeenLastCalledWith("garden", null);
   });
 
@@ -1404,7 +1403,7 @@ describe("the campaign", () => {
       { timeout: 10000, interval: 5 },
     );
     expect(last.dropped).toBe(50);
-    // After the blast, Seven has the same 6 seconds to collect them as after each other level.
+    // After the blast, Seven has time to collect them.
     expect((last.tick - died) / TICKS_PER_SECOND).toBeGreaterThan(1.8 + 5.5);
   });
 
@@ -1419,7 +1418,43 @@ describe("the campaign", () => {
     game.chooseLevel("queen-workshop");
     expect(game.info().level?.id).not.toBe("queen-workshop");
     game.chooseLevel("queen");
-    expect(game.info().level?.id).toBe("queen");
+    expect(game.info().level?.id).not.toBe("queen");
+    game.chooseLevel("tunnels");
+    expect(game.info().level?.id).toBe("tunnels");
+  });
+
+  it("ends the fight with an end boss only after Seven took its heart: he has all his spots again, and the boss is closed", async () => {
+    const { game, state } = setup({}, { ...progressBefore("queen"), spots: 3 });
+    game.openCampaign();
+    game.start();
+    await untilTick(state, 1);
+    const fight = state();
+    expect(fight.round.heart).toBe(true);
+    fight.enemies = [];
+    fight.over = "won";
+    fight.showers = [{ x: 600, y: 250, clumps: 12, ticks: 30 }];
+    fight.player.x = -700;
+    const died = fight.tick;
+    game.setTimeFactor(20);
+    // Much longer than the pollen lies in the field: the heart waits for Seven.
+    await untilTick(state, died + 15 * TICKS_PER_SECOND);
+    expect(game.info()).toMatchObject({ screen: "playing", hud: { lesson: "heart" } });
+    expect(fight.loot.map((piece) => piece.kind)).toEqual(["drop"]);
+    const [heart] = fight.loot;
+    heart!.x = fight.player.x;
+    heart!.y = fight.player.y;
+    await vi.waitFor(
+      () => {
+        expect(game.info().screen).toBe("won");
+      },
+      { timeout: 10000 },
+    );
+    expect(game.info().progress.spots).toBe(7);
+    // "Play again" does nothing: each boss comes only one time.
+    game.again();
+    expect(game.info()).toMatchObject({ screen: "won", replayAsked: false });
+    game.toMap();
+    expect(game.info()).toMatchObject({ screen: "campaign", level: null });
   });
 
   it("forgets the question of a won level when the player skips the tutorial", () => {

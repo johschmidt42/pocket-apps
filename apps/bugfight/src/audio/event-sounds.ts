@@ -116,6 +116,7 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
 /** The sound of each drop when Seven catches it. */
 const DROP_SOUNDS: Record<DropKind, SoundName> = {
   spot: "dropSpot",
+  heart: "dropSpot",
   charge: "dropCharge",
   shield: "dropShield",
   rush: "dropRush",

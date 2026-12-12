@@ -1,5 +1,5 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
-import { Hourglass, Move, ShieldAlert } from "lucide-react";
+import { Heart, Hourglass, Move, ShieldAlert } from "lucide-react";
 import type { ReactNode } from "react";
 import type { LessonHint as Hint } from "../sim/lesson.ts";
 import { ACTION_FONT } from "./action-font.ts";
@@ -53,6 +53,9 @@ const KEYS: Record<Hint, ReactNode> = {
   roof: POLLEN,
   honey: POLLEN,
   catch: BUBBLE,
+  heart: (
+    <Heart aria-hidden="true" className="size-[2cqw] shrink-0 fill-[#e3262e] text-[#ff8a7a]" />
+  ),
 };
 
 /**

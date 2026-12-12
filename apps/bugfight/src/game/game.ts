@@ -9,9 +9,9 @@ import {
   CAMPAIGN_WEAPONS,
   NEW_PROGRESS,
   dropFactorIn,
-  healsAfter,
+  dropsHeart,
   canPlay,
-  isVisited,
+  isClosed,
   formOf,
   stayingIn,
   nextLevel,
@@ -45,7 +45,7 @@ import {
   type NestForm,
   type SceneName,
 } from "../content/scenes.ts";
-import { levelOf, MOST_FIRE_POWER, PLAYER } from "../content/tuning.ts";
+import { levelOf, MOST_FIRE_POWER } from "../content/tuning.ts";
 import {
   BLOCK_PATTERNS,
   BOSS_CHOICES,
@@ -104,6 +104,7 @@ import {
   startLesson,
   type LessonHint,
 } from "../sim/lesson.ts";
+import { heartWaits } from "../sim/drops.ts";
 import { roundProgress, waveBanner, type WaveBanner } from "../sim/round.ts";
 import { refillCharges } from "../sim/specials.ts";
 import { applyUpgrades, magazineOfPlayer } from "../sim/upgrades.ts";
@@ -229,8 +230,6 @@ export type LevelResult = Bonuses & {
   gained: number;
   /** The part of the campaign that the player cleared in one journey (`?flow=journey`), or null after one level. */
   part: PartId | null;
-  /** True if Seven got his lost spots back: he won the last level of a part (`healsAfter()`). */
-  healed: boolean;
 };
 
 /** What the user interface shows. The object is new after each change. */
@@ -459,19 +458,30 @@ const END_SECONDS = { won: 1.7, lost: 1.5 };
  * at most this time (the user, 2026-12-12: more time to collect all pollen after a won level).
  */
 const COLLECT_SECONDS = 6;
+/** After a boss, it waits longer: the player beats a boss only one time, so he cannot come back for its pollen. */
+const COLLECT_BOSS_SECONDS = 9;
+
+/** After Seven took the heart of an end boss, the game runs on for this time: the player sees his spots come back. */
+const HEART_SECONDS = 1.6;
+
+/** True while a dead boss still holds the end of a won game: until it bursts, and until Seven took its heart. */
+function bossHoldsEnd(state: GameState): boolean {
+  return state.showers.length > 0 || heartWaits(state);
+}
 
 /**
- * True while a won game still waits for its pollen in the field (`COLLECT_SECONDS`). `fallenSeconds` is the time since
- * the win, or since the shower of a boss: its pollen falls only when it bursts.
+ * True while a won game still waits for its loot: for the pollen in the field (`COLLECT_SECONDS`), and after the heart of
+ * an end boss. `freeSeconds` is the time since the win, or (`boss`) since a dead boss does not hold the end any more.
  */
-function waitsForPollen(state: GameState, fallenSeconds: number): boolean {
+function waitsForLoot(state: GameState, freeSeconds: number, boss: boolean): boolean {
   if (state.over !== "won") return false;
-  if (state.showers.length > 0) return true;
-  return fallenSeconds < COLLECT_SECONDS && state.loot.some((piece) => piece.kind === "pollen");
+  if (bossHoldsEnd(state) || (state.round.heart && freeSeconds < HEART_SECONDS)) return true;
+  const most = boss ? COLLECT_BOSS_SECONDS : COLLECT_SECONDS;
+  return freeSeconds < most && state.loot.some((piece) => piece.kind === "pollen");
 }
 
 /** The sums of the pollen at the start of a journey through a part of the campaign. */
-const NO_JOURNEY: Omit<LevelResult, "part" | "healed"> = {
+const NO_JOURNEY: Omit<LevelResult, "part"> = {
   pollen: 0,
   all: 0,
   noDamage: 0,
@@ -704,6 +714,7 @@ export function createGame(
             drops: level === null ? 0 : dropFactorIn(level),
             staying: level === null ? [] : stayingIn(level),
             rareSpots: true,
+            heart: level !== null && dropsHeart(level),
           }
         : {
             toughness: FACTORS.toughness[round.settings.toughness],
@@ -744,8 +755,8 @@ export function createGame(
   let picturesPerSecond = 0;
   /** The game time since the game is over. */
   let endSeconds = 0;
-  /** The part of `endSeconds` until the last shower of a boss fell. 0 without a boss. */
-  let showerSeconds = 0;
+  /** The part of `endSeconds` that a dead boss held (`bossHoldsEnd()`). 0 without a boss. */
+  let heldSeconds = 0;
   /** The time factor of the debug panel. */
   let debugFactor = 1;
   /** The real seconds of slow motion that are left. */
@@ -910,7 +921,7 @@ export function createGame(
     result = null;
     emptyPresses = 0;
     endSeconds = 0;
-    showerSeconds = 0;
+    heldSeconds = 0;
     slowSeconds = 0;
     blastIn = null;
     heldCleared = false;
@@ -921,14 +932,14 @@ export function createGame(
   const journeyOn = () => flow === "journey" || options.journey === true;
   /**
    * The level after this one in a journey through its part, or null: then a won level ends as before. The journey goes
-   * past a workshop that the player visited before.
+   * past a closed level (`isClosed()`).
    */
   const journeyNext = (): CampaignLevel | null => {
     if (!journeyOn() || mode !== "campaign" || level === null) return null;
     const { id } = level;
     const { levels } = partOf(level);
     const after = levels.slice(levels.findIndex((one) => one.id === id) + 1);
-    return after.find((one) => !isVisited(one, progress)) ?? null;
+    return after.find((one) => !isClosed(one, progress)) ?? null;
   };
   /**
    * A checkpoint of the journey: the next level starts at once. The progress is saved as after each won level, the
@@ -989,7 +1000,6 @@ export function createGame(
       allPollen: journey.allPollen + bonuses.allPollen,
       gained: journey.gained + gained,
       part: journeyOn() && journeyNext() === null ? partOf(level).id : null,
-      healed: healsAfter(progress, level) && state.player.spots < PLAYER.spots,
     };
     winLevel(level, state.score, hurt, state.player.spots);
     // The log has one line for each level, also in a journey.
@@ -1152,9 +1162,12 @@ export function createGame(
       }
       if (state.over !== null) {
         endSeconds += seconds;
-        if (state.showers.length > 0) showerSeconds = endSeconds;
+        if (bossHoldsEnd(state)) heldSeconds = endSeconds;
         const endAt = state.over === "won" ? (wonEnd ?? END_SECONDS.won) : END_SECONDS.lost;
-        if (endSeconds >= endAt && !waitsForPollen(state, endSeconds - showerSeconds)) {
+        if (
+          endSeconds >= endAt &&
+          !waitsForLoot(state, endSeconds - heldSeconds, heldSeconds > 0)
+        ) {
           // The victory comes at the latest with the end: a fast time of the game must not lose it.
           if (victoryIn !== null) events.push({ type: "wave-cleared" });
           victoryIn = null;
@@ -1309,7 +1322,9 @@ export function createGame(
     toMap() {
       if (nextScreen(screen, "map") === screen) return;
       logLeft();
-      level = nextLevel(progress) ?? level;
+      // After the last level, its boss is closed: the map shows no chosen level.
+      const stays = level !== null && canPlay(level, progress) ? level : null;
+      level = nextLevel(progress) ?? stays;
       showLevel();
       change("map");
     },
@@ -1323,13 +1338,17 @@ export function createGame(
     },
     cancelReplay,
     start() {
-      if (screen === "campaign" && (level === null || askForReplay())) return;
+      if (screen === "campaign" && (level === null || !canPlay(level, progress))) return;
+      if (screen === "campaign" && askForReplay()) return;
       if (!change("start")) return;
       controls.lock();
       logStart();
     },
     again() {
       if (nextScreen(screen, "again") === screen) return;
+      // A boss comes only one time.
+      if (screen === "won" && mode === "campaign" && level !== null && isClosed(level, progress))
+        return;
       // After a lost level, he tries it again at once: the screen says with how many spots.
       if (screen === "won" && askForReplay()) return;
       logLeft();

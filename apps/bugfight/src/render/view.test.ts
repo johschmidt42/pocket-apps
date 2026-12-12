@@ -35,6 +35,7 @@ import {
   type Beetle,
   type Bombardier,
   type Caterpillar,
+  type DropLoot,
   type Earwig,
   type FireAnt,
   type Firefly,
@@ -59,6 +60,7 @@ import { LAYER } from "./stage.ts";
 import { PART_PLACES } from "./tree-painter.ts";
 import { webglViewFactory, type View } from "./view.ts";
 import { SEED_SHOOTER } from "../content/weapons.ts";
+import { DROPS } from "../content/drops.ts";
 import { NO_FORKS } from "../content/forks.ts";
 import { NO_UPGRADES } from "../content/upgrades.ts";
 import { SEVEN_FIGURES } from "../models/seven.ts";
@@ -2495,6 +2497,31 @@ describe("the picture of the game", () => {
     state.loot.length = 0;
     show(view, state, 0.05);
     expect(picture.visible).toBe(false);
+  });
+
+  it("shows the heart of an end boss larger than another drop", () => {
+    const { view, scene } = createView();
+    const state = createState();
+    const drop = (kind: "rush" | "heart", radius: number): DropLoot => ({
+      kind: "drop",
+      drop: kind,
+      x: 0,
+      y: 0,
+      prevX: 0,
+      prevY: 0,
+      speedX: 0,
+      speedY: -95,
+      radius,
+      homeX: 0,
+      age: 0,
+    });
+    state.loot.push(drop("rush", DROPS.radius), drop("heart", DROPS.heart.radius));
+    show(view, state, 0.05, [{ type: "drop-caught", kind: "heart", x: 0, y: 0 }]);
+    const loot = scene.children.find((child) => child.name === "loot")!;
+    const [rush, heart] = loot.children.map((picture) => picture.getObjectByName("drop")!);
+    expect(heart!.scale.x).toBeGreaterThan(rush!.scale.x * 1.3);
+    const haloOf = (picture: Object3D) => (picture.getObjectByName("halo") as Mesh).material;
+    expect(haloOf(heart!)).not.toBe(haloOf(rush!));
   });
 
   it("shows a drop in its bubble, the shield and the rush around Seven, and more barrels at a higher level", () => {

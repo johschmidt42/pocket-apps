@@ -6,7 +6,15 @@
  * - "shield": a shield of dew: nothing hurts Seven for `shieldSeconds`.
  * - "rush": a rush of sugar: the primary weapon fires faster (`rushFactor`) and does not empty for `rushSeconds`.
  */
-export const DROP_KINDS = ["spot", "charge", "shield", "rush"] as const;
+export const CHANCE_DROPS = ["spot", "charge", "shield", "rush"] as const;
+export type ChanceDrop = (typeof CHANCE_DROPS)[number];
+
+/**
+ * All drops. The "heart" never comes by chance: the end boss of a part of the campaign drops it when it bursts, and it
+ * gives Seven all his spots back for the next chapter. The level ends only after Seven took it (the user's wish,
+ * 2026-12-12).
+ */
+export const DROP_KINDS = [...CHANCE_DROPS, "heart"] as const;
 export type DropKind = (typeof DROP_KINDS)[number];
 
 /** The drops that last some seconds: the shield of dew and the rush of sugar. */
@@ -27,7 +35,7 @@ export const DROPS = {
    * charge with all charges (and none in a game with only the primary weapon). A spot is more likely when Seven has
    * fewer spots: its weight grows with each lost spot.
    */
-  weights: { spot: 0.6, charge: 1, shield: 1, rush: 1.2 } satisfies Record<DropKind, number>,
+  weights: { spot: 0.6, charge: 1, shield: 1, rush: 1.2 } satisfies Record<ChanceDrop, number>,
   /**
    * In the campaign, the player buys spots in the workshop: a spot drop is very rare there (`rareSpot` times its
    * weight) while Seven has more than `LEAST_SPOTS` spots (the user's wish, 2026-12-10).
@@ -42,6 +50,8 @@ export const DROPS = {
   speed: 95,
   sway: { width: 18, perSecond: 0.7 },
   radius: 22,
+  /** The heart of an end boss is larger. It sinks (or rises) to the height `y` and waits there for Seven. */
+  heart: { radius: 34, y: -90, mostX: 480 },
   /** The shield of dew and the rush of sugar last this time. */
   shieldSeconds: 5,
   rushSeconds: 6,

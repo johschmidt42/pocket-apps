@@ -15,8 +15,8 @@ import {
   bonusesOf,
   canPlay,
   dropFactorIn,
-  healsAfter,
-  isVisited,
+  dropsHeart,
+  isClosed,
   mostPollenOf,
   pollenInGame,
   CAMPAIGN,
@@ -228,14 +228,14 @@ describe("the campaign", () => {
     expect(openParts(start)).toEqual([tutorial]);
     expect(levelToShowIn(tutorial, start)?.id).toBe("first-wings");
     expect(levelToShowIn(chapter, start)).toBeUndefined();
-    // After the tutorial: the next level is in chapter 1, and the tutorial shows its last level.
+    // After the tutorial: the next level is in chapter 1, and the tutorial shows its last level that is not closed.
     const later = {
       ...start,
       cleared: ["first-wings", "toolbox", "rain", "workshop", "mini-boss"],
     };
     expect(openParts(later)).toEqual([tutorial, chapter]);
     expect(levelToShowIn(chapter, later)?.id).toBe("fork-workshop");
-    expect(levelToShowIn(tutorial, later)?.id).toBe("mini-boss");
+    expect(levelToShowIn(tutorial, later)?.id).toBe("rain");
   });
 
   it("has no gas: no lesson teaches it, and Seven never carries it (the user's choice of 2026-12-10)", () => {
@@ -372,7 +372,7 @@ describe("the campaign", () => {
     const visited = progressBefore("mini-boss");
     const workshop = levelOf("workshop");
     expect(openLevels(visited)).toContain(workshop);
-    expect(isVisited(workshop, visited)).toBe(true);
+    expect(isClosed(workshop, visited)).toBe(true);
     expect(canPlay(workshop, visited)).toBe(false);
     expect(canPlay(workshop, progressBefore("workshop"))).toBe(true);
     // Other won levels can be played again, levels in the fog not.
@@ -380,17 +380,17 @@ describe("the campaign", () => {
     expect(canPlay(levelOf("queen"), visited)).toBe(false);
   });
 
-  it("gives Seven all his spots back after the last level of a part, but not after a replay", () => {
-    const queen = levelOf("queen");
-    const before = { ...progressBefore("queen"), spots: 4 };
-    expect(healsAfter(before, queen)).toBe(true);
-    const after = progressAfterWin(before, queen, 100, true, 2);
-    expect(after.spots).toBe(7);
-    expect(healsAfter(after, queen)).toBe(false);
-    expect(progressAfterWin(after, queen, 100, true, 2).spots).toBe(LEAST_SPOTS);
-    // A mini boss in the middle of a chapter gives nothing back, the big caterpillar at the end of the tutorial does.
-    expect(healsAfter(progressBefore("bullet-ant"), levelOf("bullet-ant"))).toBe(false);
-    expect(healsAfter(progressBefore("mini-boss"), levelOf("mini-boss"))).toBe(true);
+  it("closes a beaten boss, but not the other won levels", () => {
+    const progress = progressBefore("fork-workshop");
+    expect(isClosed(levelOf("mini-boss"), progress)).toBe(true);
+    expect(canPlay(levelOf("mini-boss"), progress)).toBe(false);
+    expect(canPlay(levelOf("mini-boss"), progressBefore("mini-boss"))).toBe(true);
+    expect(canPlay(levelOf("toolbox"), progress)).toBe(true);
+  });
+
+  it("lets only the end boss of a part drop the heart", () => {
+    const bosses = CAMPAIGN_LEVELS.map(({ level }) => level).filter(dropsHeart);
+    expect(bosses.map((level) => level.id)).toEqual(["mini-boss", "queen"]);
   });
 
   it("lets drops come more often in the fight with the queen, and none before the player knows them", () => {

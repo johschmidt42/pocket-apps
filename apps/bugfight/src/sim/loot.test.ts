@@ -1,8 +1,10 @@
 import { expect, test } from "vitest";
 import { DROPS, type DropKind } from "../content/drops.ts";
 import { BOSS_DEATH } from "../content/boss-death.ts";
-import { LOOT } from "../content/tuning.ts";
+import { LOOT, PLAYER } from "../content/tuning.ts";
 import { FIRST_ANTS } from "../content/waves.ts";
+import { createBot } from "./bot.ts";
+import { heartWaits } from "./drops.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
@@ -301,4 +303,45 @@ test("a dead Seven collects nothing", () => {
   state.loot.push(grainAt(state.player.x, state.player.y));
   run(state, 0.2);
   expect(state.score).toBe(0);
+});
+
+test("an end boss drops a heart when it bursts: it waits in the field, and it gives Seven all his spots back", () => {
+  const state = createState(1, { ants: FIRST_ANTS }, { heart: true });
+  state.enemies = [];
+  state.over = "won";
+  state.player.spots = 2;
+  state.player.x = -700;
+  // The boss died out of the field, at the bottom right: the heart comes to the place where Seven can take it.
+  dropShower(state, 900, -500, 3);
+  const heart = () => state.loot.find((piece) => piece.kind === "drop");
+  expect(heartWaits(state)).toBe(false);
+  for (let tick = 0; tick < 30 * TICKS_PER_SECOND; tick++) step(state, NO_INPUT);
+  expect(heartWaits(state)).toBe(true);
+  expect(heart()).toMatchObject({ drop: "heart", radius: DROPS.heart.radius });
+  expect(heart()!.y).toBeCloseTo(DROPS.heart.y);
+  expect(Math.abs(heart()!.x)).toBeLessThan(FIELD.width / 2 - 100);
+  state.player.x = heart()!.x;
+  state.player.y = heart()!.y;
+  const events = step(state, NO_INPUT);
+  expect(events).toContainEqual(expect.objectContaining({ type: "drop-caught", kind: "heart" }));
+  expect(state.player.spots).toBe(PLAYER.spots);
+  expect(heartWaits(state)).toBe(false);
+});
+
+test("a boss in the middle of a chapter drops no heart, and the bot flies to the heart of an end boss", () => {
+  const fight = (heart: boolean) => {
+    const state = createState(1, { ants: FIRST_ANTS }, { heart });
+    state.enemies = [];
+    state.over = "won";
+    dropShower(state, 300, 200, 3);
+    return state;
+  };
+  const plain = fight(false);
+  for (let tick = 0; tick < 5 * TICKS_PER_SECOND; tick++) step(plain, NO_INPUT);
+  expect(plain.loot.every((piece) => piece.kind === "pollen")).toBe(true);
+  const state = fight(true);
+  state.player.spots = 1;
+  const bot = createBot();
+  for (let tick = 0; tick < 15 * TICKS_PER_SECOND; tick++) step(state, bot(state));
+  expect(state.player.spots).toBe(PLAYER.spots);
 });

@@ -1,3 +1,4 @@
+import { clamp } from "./curves.ts";
 import { DROPS } from "../content/drops.ts";
 import { isLessonRunning } from "./lesson.ts";
 import { BOSS_DEATH } from "../content/boss-death.ts";
@@ -14,7 +15,6 @@ import {
   type GameState,
   type Loot,
   type Pollen,
-  type Shower,
 } from "./state.ts";
 
 /** The number of grains of a new clump. Most clumps are one grain. A big clump is rare. */
@@ -151,27 +151,35 @@ export function dropPollen(state: GameState, x: number, y: number, grains: numbe
 
 /**
  * A dead boss drops a shower of `clumps` clumps of pollen. It falls only when the boss bursts (`BOSS_DEATH`): until
- * then, its body still shakes in the picture (the user's wish, 2026-12-12). No drop: the fight is over.
+ * then, its body still shakes in the picture (the user's wish, 2026-12-12). No drop by chance: the fight is over.
  */
 export function dropShower(state: GameState, x: number, y: number, clumps: number): void {
   state.showers.push({ x, y, clumps, ticks: ticksOf(BOSS_DEATH.blastSeconds) });
 }
 
-/** The showers of the dead bosses for one tick: each one falls when its boss bursts. */
+/** The showers of the dead bosses for one tick: each one falls when its boss bursts, and then the heart of an end boss. */
 export function moveShowers(state: GameState): void {
   if (state.showers.length === 0) return;
   for (const shower of state.showers) shower.ticks -= 1;
   const due = state.showers.filter(({ ticks }) => ticks <= 0);
   // First out of the list: the boss keeps its pollen only until its shower falls (`bossKeepsPollen()`).
   state.showers = state.showers.filter(({ ticks }) => ticks > 0);
-  for (const shower of due) fallShower(state, shower);
+  for (const { x, y, clumps } of due) {
+    if (clumps === "heart") {
+      pushDrop(state, "heart", x, y);
+      continue;
+    }
+    fallShower(state, x, y, clumps);
+    if (state.round.heart)
+      state.showers.push({ x, y, clumps: "heart", ticks: ticksOf(BOSS_DEATH.heartSeconds) });
+  }
 }
 
 /**
  * The clumps of a shower pop up and fly to the sides. The setting "pollen" of the round makes the shower bigger or
  * smaller. In a level with a fixed sum of pollen, the shower is all pollen of the level.
  */
-function fallShower(state: GameState, { x, y, clumps }: Shower): void {
+function fallShower(state: GameState, x: number, y: number, clumps: number): void {
   if (state.round.budget !== null) {
     for (let rest = openGrains(state); rest > 0; rest = openGrains(state)) {
       const pop = popOf(random(state.lootDice), random(state.lootDice));
@@ -227,13 +235,17 @@ function fall(clump: Pollen): void {
   }
 }
 
-/** Moves a drop for one tick: it sinks in its bubble and sways around its home. Returns false when it left the field. */
+/**
+ * Moves a drop for one tick: it sinks in its bubble and sways around its home. Returns false when it left the field. The
+ * heart of an end boss does not leave: it goes to its height and waits there (a boss can die near the bottom too).
+ */
 function sink(drop: DropLoot): boolean {
   drop.age += 1;
-  drop.y += drop.speedY * TICK_SECONDS;
+  const way = Math.abs(drop.speedY) * TICK_SECONDS;
+  drop.y -= drop.drop === "heart" ? clamp(drop.y - DROPS.heart.y, -way, way) : way;
   const { width, perSecond } = DROPS.sway;
   drop.x = drop.homeX + Math.sin(drop.age * TICK_SECONDS * perSecond * 2 * Math.PI) * width;
-  return drop.y >= -FIELD.height / 2 - DROPS.radius * 2;
+  return drop.drop === "heart" || drop.y >= -FIELD.height / 2 - DROPS.radius * 2;
 }
 
 /**
