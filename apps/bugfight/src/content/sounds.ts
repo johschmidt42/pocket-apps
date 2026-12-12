@@ -95,6 +95,7 @@ export const SOUND_NAMES = [
   "deathDrone",
   "deathPrincess",
   "deathHoneypot",
+  "deathRaft",
   "hitHoney",
   "honeyDrop",
   "seedCrack",
@@ -226,6 +227,9 @@ export const SOUND_NAMES = [
   "caveinClod",
   "clodBurst",
   "roofCrack",
+  "ambFlood",
+  "jetCrack",
+  "jetBurst",
   "jawOpen",
   "jawDash",
   "jawSnap",
@@ -886,6 +890,7 @@ export const SOUNDS = {
   // sounds; a hit on the ball of honey is sticky, and an ant that lays honey plops. All takes are candidates.
   deathDrone: takes("deathDrone", [0.47, 0.46, 0.58], 0.08), // -36
   deathPrincess: takes("deathPrincess", [0.4, 0.46, 0.42], 0.4), // -33
+  deathRaft: takes("raftBurst", [0.54, 0.54, 0.62], 0.3), // -31
   deathHoneypot: takes("deathHoneypot", [0.68, 0.63, 0.75], 0.4), // -31
   hitHoney: takes("hitHoney", [0.65, 1.02, 0.61], 0.08), // -38
   honeyDrop: takes("honeyDrop", [0.54, 0.55, 0.23], 0.2), // -38
@@ -1051,6 +1056,13 @@ export const SOUNDS = {
   caveinClod: takes("caveinBoom", [0.68, 0.68, 0.66], 0.2), // -28
   clodBurst: takes("clodCrunch", [0.52, 0.47, 0.56], 0.1), // -31
   roofCrack: takes("roofCrack", [0.41, 0.37, 0.46], 0.3), // -33
+  // The flood of chapter 1: the stream under the floor, the wall that cracks, and the jet of water.
+  ambFlood: {
+    a: loopFile("loop-floodLoop-1", 13.4, 0.4),
+    b: loopFile("loop-floodLoop-2", 13.4, 0.4),
+  }, // -38
+  jetCrack: takes("jetCrack", [0.48, 0.46, 0.48], 0.3), // -32
+  jetBurst: takes("jetBurst", [0.59, 0.55, 0.56], 0.2), // -29
   // The attack of a trap-jaw ant: it opens its jaws (a warning), jumps in a flash, and snaps. The user did not hear the
   // attack coming (2026-12-12): the first two are new, and the snap is a louder one ("jawSnap" in the sound library
   // was a tiny snap at -35).

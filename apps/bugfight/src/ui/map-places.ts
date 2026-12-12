@@ -33,11 +33,12 @@ export const MAP_PLACES: Record<LevelId, MapPlace> = {
   "honey-chamber": { x: 40, y: 37, place: "top-[37cqw] left-[40cqw]", size: "step" },
   "fungus-garden": { x: 25, y: 39, place: "top-[39cqw] left-[25cqw]", size: "step" },
   "seed-cracker": { x: 12, y: 28, place: "top-[28cqw] left-[12cqw]", size: "mini" },
-  "cracker-workshop": { x: 23, y: 26, place: "top-[26cqw] left-[23cqw]", size: "step" },
-  "crumbling-roof": { x: 32, y: 28.5, place: "top-[28.5cqw] left-[32cqw]", size: "step" },
-  "brood-chambers": { x: 41, y: 26, place: "top-[26cqw] left-[41cqw]", size: "step" },
-  "queen-workshop": { x: 50, y: 28.5, place: "top-[28.5cqw] left-[50cqw]", size: "step" },
-  queen: { x: 63, y: 27, place: "top-[27cqw] left-[63cqw]", size: "end" },
+  "cracker-workshop": { x: 21.5, y: 25.5, place: "top-[25.5cqw] left-[21.5cqw]", size: "step" },
+  "crumbling-roof": { x: 29, y: 28.5, place: "top-[28.5cqw] left-[29cqw]", size: "step" },
+  flood: { x: 36.5, y: 25.5, place: "top-[25.5cqw] left-[36.5cqw]", size: "step" },
+  "brood-chambers": { x: 44, y: 28.5, place: "top-[28.5cqw] left-[44cqw]", size: "step" },
+  "queen-workshop": { x: 51.5, y: 25.5, place: "top-[25.5cqw] left-[51.5cqw]", size: "step" },
+  queen: { x: 64.5, y: 27, place: "top-[27cqw] left-[64.5cqw]", size: "end" },
 };
 
 /**

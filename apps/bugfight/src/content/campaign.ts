@@ -14,6 +14,7 @@ import {
   type Fork,
   type ForkWay,
 } from "./forks.ts";
+import { FLOOD } from "./flood.ts";
 import type { NestForm, SceneName } from "./scenes.ts";
 import { ANT_QUEEN, HONEY, NUPTIAL, ROOF, type EnemyKindName } from "./enemies.ts";
 import {
@@ -57,6 +58,7 @@ export const LEVEL_IDS = [
   "seed-cracker",
   "cracker-workshop",
   "crumbling-roof",
+  "flood",
   "brood-chambers",
   "queen-workshop",
   "queen",
@@ -65,10 +67,11 @@ export type LevelId = (typeof LEVEL_IDS)[number];
 
 /**
  * The hazards of the hazard levels: the shower of rain, which lasts `seconds`, the nuptial flight, which lasts until
- * its last swarm is gone (`NUPTIAL` in `content/enemies.ts`), and the honey chamber, which lasts until its last pass of
- * honeypot ants is gone (`HONEY`).
+ * its last swarm is gone (`NUPTIAL` in `content/enemies.ts`), the honey chamber, which lasts until its last pass of
+ * honeypot ants is gone (`HONEY`), and the flood, which lasts until its last raft is gone (`FLOOD` in
+ * `content/flood.ts`).
  */
-export const HAZARDS = ["rain", "nuptial", "honey"] as const;
+export const HAZARDS = ["rain", "nuptial", "honey", "flood"] as const;
 export type Hazard = (typeof HAZARDS)[number];
 
 /**
@@ -156,7 +159,8 @@ export type LessonStep =
  *   shoots the big ones for pollen. Or it is the nuptial flight of the ant nest (`sim/nuptial.ts`): swarms of winged
  *   ants fly through the field, and Seven shoots them; it has no `seconds`, it ends after its last swarm. Or it is the
  *   honey chamber (`sim/honey.ts`): honeypot ants fly slowly through the field and lay drops of honey; Seven dodges
- *   the drops and shoots the ants. It ends after its last pass.
+ *   the drops and shoots the ants. It ends after its last pass. Or it is the flood (`sim/flood.ts`): rafts of fire ants
+ *   drift down, and jets of water shoot out of the walls. It ends after its last raft.
  * - "boss": a boss fight. Only the boss has pollen: all of it falls when it bursts (`sim/pollen-budget.ts`).
  *   The player beats each boss only one time (`isClosed()`). Each boss drops a heart (`heartOf()`).
  * - "workshop": no enemies, and the player controls nothing: a tree comes in at the right, the mechanic waves out of
@@ -206,7 +210,7 @@ export type CampaignLevel = {
       staying?: EnemyKindName[];
     }
   | { id: LevelId; kind: "hazard"; hazard: "rain"; seconds: number; form?: NestForm }
-  | { id: LevelId; kind: "hazard"; hazard: "nuptial" | "honey"; form?: NestForm }
+  | { id: LevelId; kind: "hazard"; hazard: "nuptial" | "honey" | "flood"; form?: NestForm }
   | {
       id: LevelId;
       kind: "boss";
@@ -497,6 +501,9 @@ export const CAMPAIGN: CampaignPart[] = [
         onlyPrimary: false,
         roof: true,
       },
+      // The third hazard level (the user's wish, 2026-12-12: at least 3 levels before each boss): after the roof
+      // crumbled, water breaks into the nest. Rafts of fire ants drift down, and jets of water shoot out of the walls.
+      { id: "flood", pollen: 60, kind: "hazard", hazard: "flood", form: "tunnels" },
       // Near the queen: her brood chambers, the longest level.
       {
         id: "brood-chambers",
@@ -944,7 +951,7 @@ export function wavesOfLevel(level: CampaignLevel): Wave[] {
   }
 }
 
-/** The wave of a hazard level: its rain, its nuptial flight or its honeypot ants. */
+/** The wave of a hazard level: its rain, its nuptial flight, its honeypot ants or its flood. */
 function hazardWave(level: Extract<CampaignLevel, { kind: "hazard" }>): Wave {
   switch (level.hazard) {
     case "rain":
@@ -953,6 +960,8 @@ function hazardWave(level: Extract<CampaignLevel, { kind: "hazard" }>): Wave {
       return { nuptial: { swarms: NUPTIAL.swarms } };
     case "honey":
       return { honey: { passes: HONEY.passes } };
+    case "flood":
+      return { flood: { rafts: FLOOD.rafts, jets: FLOOD.jets } };
   }
 }
 

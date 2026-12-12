@@ -188,7 +188,11 @@ export type SimEvent =
   /** Seven hit each member of a swarm of the nuptial flight: its bonus of pollen drops at this place. */
   | { type: "swarm-perfect"; x: number; y: number }
   /** A honeypot ant lays a drop of honey: a soft plop. */
-  | { type: "honey-laid"; x: number; y: number };
+  | { type: "honey-laid"; x: number; y: number }
+  /** The wall cracks at this place, and water dribbles out: a jet of the flood comes. */
+  | { type: "jet-crack"; x: number; y: number }
+  /** A jet of the flood shoots out of the wall at this place. */
+  | { type: "jet-burst"; x: number; y: number };
 
 /**
  * The event of the burst of a special shot. Its type is the name of the special weapon and "-burst". Each special

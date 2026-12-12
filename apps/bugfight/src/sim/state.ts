@@ -1544,6 +1544,18 @@ export type Honeypot = PathFlier & {
   dropTicks: number;
 };
 
+/**
+ * A living raft of fire ants in the flood. See `FLOOD` in `content/flood.ts` and `flood.ts`. It drifts down and sways
+ * around `homeX`.
+ */
+export type Raft = EnemyBase & {
+  kind: "raft";
+  state: "drifting";
+  homeX: number;
+  /** The ticks until its ants spit. */
+  spitTicks: number;
+};
+
 export type Enemy =
   | Ant
   | Carpenter
@@ -1585,6 +1597,7 @@ export type Enemy =
   | Drone
   | Princess
   | Honeypot
+  | Raft
   | SeedCracker
   | BigSeed
   | GiantCutter
@@ -1639,6 +1652,8 @@ export type Attacks = {
   drone: { next: number; perfectTicks: number; perfect: Point | null };
   /** The honey chamber: the number of the next pass of honeypot ants in its list. */
   honeypot: { next: number };
+  /** The flood: the number of the next raft in its list. */
+  raft: { next: number };
 };
 
 /** A burst of a caterpillar in this tick. */

@@ -431,6 +431,21 @@ test("the bot wins the honey chamber with the Kernspucker, and a player that doe
   expect(play(1, () => NO_INPUT, 100, "seeds", wave).state.over).toBe("lost");
 }, 60000);
 
+// The flood of chapter 1: the bot flies out of the jets and shoots the rafts. With the "Kernspucker", it won with each
+// fire power: with 1, it lost 4 of 7 spots, with 2 (a player at this place), 3 spots, with 3, 1 spot. It shot 10 to 14
+// of the 20 rafts. (The first numbers, with 24 jets and calm ants, cost it at most 1 spot: too easy.) A player who does
+// nothing died after about 15 seconds.
+test("the bot wins the flood with the Kernspucker, and a player that does nothing loses", () => {
+  const level = CAMPAIGN_LEVELS.find((entry) => entry.level.id === "flood")?.level;
+  if (level === undefined) throw new Error("No flood.");
+  const [wave = {}] = wavesOfLevel(level);
+  const won = play(2, createBot(), 80, "seeds", wave, 2);
+  expect(won.state.over).toBe("won");
+  expect(won.state.player.spots).toBeGreaterThanOrEqual(2);
+  expect(won.state.score).toBeGreaterThan(5);
+  expect(play(1, () => NO_INPUT, 80, "seeds", wave).state.over).toBe("lost");
+}, 60000);
+
 // The seed cracker, the mini boss of chapter 1: with the "Kernspucker" and the fire power 2 (a player at its place in
 // the chapter), the bot won 5 of 6 games in about 68 seconds and kept 1 or 2 spots; with the fire power 3, 5 of 6 in
 // about 63 seconds (2026-12-10). With the fire power 1, it lost. Then it got 25 % more hit points (1600 -> 2000; the

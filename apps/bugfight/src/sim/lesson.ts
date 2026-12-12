@@ -1,6 +1,7 @@
 import { showsRainHint } from "./rain.ts";
 import { showsNuptialHint, showsPerfectHint } from "./nuptial.ts";
 import { showsRoofHint } from "./cavein.ts";
+import { showsFloodHint } from "./flood.ts";
 import { showsHoneyHint } from "./honey.ts";
 import { TRICK_SECONDS, type LessonStep, type ShopStand, type Trick } from "../content/campaign.ts";
 import type { Wave } from "../content/waves.ts";
@@ -93,6 +94,7 @@ export type LessonHint =
   | "perfect"
   | "roof"
   | "honey"
+  | "flood"
   | "heart";
 
 /** Starts a lesson with its first step. The game calls it for a new game of a lesson. */
@@ -122,8 +124,8 @@ export function isLessonOver(lesson: LessonState): boolean {
 }
 
 /**
- * The hint of the step now, or null without a lesson or after its last step. A shower of rain, a nuptial flight and a
- * honey chamber show their hints in their first seconds, a crumbling roof when its first things fall, and the heart of an
+ * The hint of the step now, or null without a lesson or after its last step. A shower of rain, a nuptial flight, a
+ * honey chamber and a flood show their hints in their first seconds, a crumbling roof when its first things fall, and the heart of an
  * end boss while it waits.
  */
 export function lessonHint(state: GameState): LessonHint | null {
@@ -134,6 +136,7 @@ export function lessonHint(state: GameState): LessonHint | null {
   if (showsNuptialHint(state)) return "nuptial";
   if (showsRoofHint(state)) return "roof";
   if (showsHoneyHint(state)) return "honey";
+  if (showsFloodHint(state)) return "flood";
   if (lesson === null) return null;
   const step = lesson.steps[lesson.step];
   if (step === undefined) return null;

@@ -16,6 +16,7 @@ import {
   type BossInfo,
   type ChapterBossInfo,
 } from "./enemies.ts";
+import type { FloodGroup } from "./flood.ts";
 import {
   BULLET_ANT,
   GIANT_CUTTER,
@@ -125,6 +126,8 @@ export type Wave = {
   nuptial?: NuptialGroup;
   /** The honeypot ants: only in the honey chamber, a hazard level of chapter 1 (see `content/campaign.ts`). */
   honey?: HoneyGroup;
+  /** The flood: only in its hazard level of chapter 1 (see `content/campaign.ts`). */
+  flood?: FloodGroup;
 };
 
 /** The group of a wave that each kind of enemy reads. The nests and the wasps share one group. */
@@ -169,6 +172,7 @@ export const GROUP_OF = {
   drone: "nuptial",
   princess: "nuptial",
   honeypot: "honey",
+  raft: "flood",
   seedcracker: "seedCracker",
   bigseed: "bigSeeds",
   giantcutter: "giantCutter",

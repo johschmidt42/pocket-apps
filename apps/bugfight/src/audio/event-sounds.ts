@@ -83,6 +83,9 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   // A perfect swarm of the nuptial flight: a golden pop, as the confetti of the jar of pollen.
   "swarm-perfect": "confettiPop",
   "honey-laid": "honeyDrop",
+  // The flood: the wall cracks, and a jet of water shoots out of it.
+  "jet-crack": "jetCrack",
+  "jet-burst": "jetBurst",
   "seed-crack": "seedCrack",
   "seed-toss": "seedToss",
   "seed-slam": "seedSlam",
@@ -213,6 +216,8 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   drone: "deathDrone",
   princess: "deathPrincess",
   honeypot: "deathHoneypot",
+  // A raft of fire ants falls apart.
+  raft: "deathRaft",
   // A big seed cracks as the grain in the jaws of the seed cracker.
   bigseed: "seedCrack",
   // A leaf blade of the giant leafcutter tears.

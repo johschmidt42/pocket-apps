@@ -694,6 +694,17 @@ them silly, 2026-12-08): `caveinRoot` and `caveinRootSlam` stay only in the libr
 The music: take 1 has the smaller loudness range (7.5 LU against 9.8). It grew from −18.2 to −14.6 LUFS from its start
 to its end: it was made even with `loudnorm=I=-16:LRA=1` before `make-loop.py`. The loop has −17.5 LUFS integrated.
 
+## Prompts of the flood (2026-12-13)
+
+The hazard level "The Flood" of chapter 1 (see "The flood" in `CAMPAIGN.md`). All takes are candidates in the sound lab.
+
+| Files         | Seconds | Style    | Game                                  | Prompt                                                                                                                                                 |
+| ------------- | ------- | -------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `floodLoop-*` | 14      | ambience | `loop-floodLoop-1`, `-2` (`ambFlood`) | Deep water rushes and gurgles through an underground earth tunnel, steady low flood water stream in a small cave, no music, no voices                  |
+| `jetCrack-*`  | 1.0     | play     | all, A to C                           | An earth wall cracks and cold water squeezes through the crack with a rising pressured hiss and trickling drops, a short tense warning, low and earthy |
+| `jetBurst-*`  | 1.3     | play     | all, A to C                           | A powerful thick jet of water bursts out of an earth wall and roars across a cave, a heavy wet whoosh with deep body, then spray falls                 |
+| `raftBurst-*` | 0.8     | play     | all, A to C (`deathRaft`)             | A floating clump of many tiny ants breaks apart on the water, a wet crunchy splash with small plops and tiny squeaks                                   |
+
 ## The wingbeat of the insects (2026-12-03)
 
 The frequency of the wingbeat is the tone of the buzz of an insect. Values from the research:

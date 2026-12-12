@@ -1124,6 +1124,41 @@ const honeypot = antIcon(
   </>,
 );
 
+/** The flood: a wave of water with a head of foam, and two drops over it. */
+const jetOfWater = (
+  <>
+    <path
+      d="M2 31 C6 13 20 5 31 11 C38 15 38 24 31 26 C26.5 27 24 23 26.5 20 C20.5 20 19 27 25 33 Z"
+      fill="#3f93c9"
+      stroke={OUTLINE}
+      strokeWidth="1.8"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M6.5 29 C10 17 19 10.5 28 13"
+      fill="none"
+      stroke="#a9e2ff"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+    />
+    {[
+      [31, 11.5, 3.6],
+      [35.2, 16.5, 3.2],
+      [34.4, 22.4, 2.9],
+      [25.6, 9, 2.7],
+    ].map(([x, y, r]) => (
+      <circle key={x} cx={x} cy={y} r={r} fill="#f3fbff" stroke={OUTLINE} strokeWidth="1.2" />
+    ))}
+    <path
+      d="M2 32 Q7 28.5 11.5 32 T21 32 T30.5 32 T38 31.5 V36.5 H2 Z"
+      fill="#2c6f9e"
+      stroke={OUTLINE}
+      strokeWidth="1.6"
+      strokeLinejoin="round"
+    />
+  </>
+);
+
 /**
  * The signs of levels on the map, in place of their numbers (the user, 2026-12-12): the enemy or the hazard that the
  * player meets there. Each level has another sign. A level without a sign shows its number.
@@ -1139,6 +1174,7 @@ export const LEVEL_ICONS: Partial<Record<LevelId, ReactNode>> = {
   "honey-chamber": honeypot,
   "fungus-garden": trapjaw,
   "crumbling-roof": woodant,
+  flood: jetOfWater,
   "brood-chambers": kamikaze,
 };
 

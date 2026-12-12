@@ -1347,6 +1347,13 @@ The members of the swarms of the nuptial flight, the hazard level of the ant nes
 - **The look:** the figure and the motions of the flying ant with other colors (`recolorParts()`). The male (`drone`) is almost black, with smoky wings, and a little smaller (0.85). The young queen (`princess`) is warm gold, with wings that shine golden, and 1.45 times as large. Both always show the fast flight ("enter"). Each dies with its own sound (`deathDrone`, `deathPrincess`): each kind of ant has its own death (the user, 2026-12-09).
 - **The play:** they fly the path of their swarm and leave the field at its end. They do not attack. Their bodies cost Seven a spot. A male has 8 hit points (one stone), a young queen 24 (three stones). They drop their own pollen and no drop (`lootless`). The swarms come in the `startAttacks` of the kind "drone".
 
+### The raft of fire ants (built on 2026-12-13)
+
+The enemy of the flood, a hazard level of the ant nest (see "The flood" in CAMPAIGN.md). It is no choice of the setup. The numbers are in `FLOOD` and `RAFT` in `src/content/flood.ts`, the figure is in `src/models/raft.ts`.
+
+- **The look:** a round, flat carpet of red fire ants that hold on to each other, with pale brood in the middle and bubbles of foam at its edge. A few ants look up with bright eyes. From above, it turns slowly on the water.
+- **The warning:** before it spits, the ants rear up and the raft swells a little.
+
 ### The honeypot ant (built in version 58.0)
 
 The enemy of the honey chamber, the second hazard level of the ant nest (see "The honey chamber" in CAMPAIGN.md). It is no choice of the setup. The numbers are in `HONEY` and `HONEYPOT` in `src/content/enemies.ts`, the logic in `src/sim/honey.ts`, the figure in `src/models/honeypot.ts`.

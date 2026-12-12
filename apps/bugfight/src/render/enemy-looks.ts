@@ -30,6 +30,8 @@ import { antQueen } from "../models/antqueen.ts";
 import { soldier } from "../models/soldier.ts";
 import { drone } from "../models/drone.ts";
 import { honeypot } from "../models/honeypot.ts";
+import { raft } from "../models/raft.ts";
+import { RAFT } from "../content/flood.ts";
 import { seedCracker } from "../models/seedcracker.ts";
 import { bigSeed } from "../models/bigseed.ts";
 import { giantCutter } from "../models/giantcutter.ts";
@@ -61,6 +63,7 @@ import { TICK_SECONDS } from "../sim/field.ts";
 import { glowOf } from "../sim/glowworms.ts";
 import type { Heading, Point } from "../sim/enemy-helpers.ts";
 import { lineOf, type EnemyOf } from "../sim/enemy-kinds.ts";
+import { raftWarning } from "../sim/flood.ts";
 import { honeyWarning } from "../sim/honey.ts";
 import { isHornetHunting } from "../sim/hornets.ts";
 import { ANCHOR_TOP } from "../sim/webs.ts";
@@ -1286,6 +1289,33 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     },
     // Much larger than a flying ant: a big, slow target.
     size: () => 1.7,
+  },
+  // A raft of fire ants turns on the water by itself. It loses its outer ants with its hit points, and its ants rear up
+  // before they spit. When it falls apart, water splashes.
+  raft: {
+    figure: raft,
+    motion: () => "drift",
+    attackMotions: [],
+    input: (enemy) => ({
+      wear: 1 - enemy.hitPoints / RAFT.hitPoints,
+      ripe: raftWarning(enemy),
+    }),
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 34,
+      colors: [
+        new Color("#e8481f"),
+        new Color("#2a0f0a"),
+        new Color("#f6ecd2"),
+        new Color("#a8dcf0"),
+      ],
+      size: 7,
+      fastest: 520,
+    },
+    size: () => 1.12,
   },
 };
 

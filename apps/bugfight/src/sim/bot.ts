@@ -10,6 +10,8 @@ import type { Drop, Enemy, GameState } from "./state.ts";
 import { groupOf } from "../content/waves.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { LOW_WAYS } from "./formations.ts";
+import { FLOOD } from "../content/flood.ts";
+import { floodJets } from "./flood.ts";
 import { harmDistanceOf } from "./stink.ts";
 import { isBiting, isWebSpider } from "./weavers.ts";
 
@@ -241,7 +243,7 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     wantX = outOfRisingLanes(state, wantX);
     const away = awayFromStink(state, wantX, wantY);
     wantX = away.x;
-    wantY = away.y;
+    wantY = outOfJets(state, away.y);
 
     const most = SPEED * TICK_SECONDS;
     const dx = wantX - player.x;
@@ -395,6 +397,29 @@ function outOfRisingLanes(state: GameState, wantX: number): number {
     x = Math.abs(wanted) < FIELD.width / 2 - EDGE_KEEP ? wanted : enemy.x - side * (keep + 10);
   }
   return x;
+}
+
+/** The bot keeps this far from the middle of a jet of the flood. */
+const JET_KEEP = FLOOD.jet.half + 55;
+
+/**
+ * The height that the bot wants, out of the jets of the flood that warn or shoot: the nearest free height on its own
+ * side of each jet that shoots.
+ */
+function outOfJets(state: GameState, wantY: number): number {
+  const jets = floodJets(state);
+  const most = FIELD.height / 2 - EDGE_KEEP / 2;
+  const free = (y: number) =>
+    Math.abs(y) <= most &&
+    jets.every(
+      (jet) =>
+        Math.abs(y - jet.y) >= JET_KEEP - 1 &&
+        // It does not cross the water.
+        (jet.power <= 0 || y > jet.y === state.player.y > jet.y),
+    );
+  if (jets.length === 0 || free(wantY)) return wantY;
+  const places = jets.flatMap((jet) => [jet.y - JET_KEEP, jet.y + JET_KEEP]).filter(free);
+  return places.sort((a, b) => Math.abs(a - wantY) - Math.abs(b - wantY))[0] ?? wantY;
 }
 
 /**

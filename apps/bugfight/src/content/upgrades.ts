@@ -30,8 +30,8 @@ export const NO_UPGRADES: Upgrades = { strength: 0, magazine: 0 };
  * 150 (first 20 to 110: he could buy all of them in the first workshop).
  *
  * The pollen of each level is fixed (`pollen` in `content/campaign.ts`). In all, the levels have 100 grains in the
- * tutorial, 200 more before the first workshop of the nest, 240 more before the second one and 130 more before the queen:
- * 670. The three upgrades cost 500. With about 80 % of the pollen, the player can buy one upgrade in each workshop, and
+ * tutorial, 200 more before the first workshop of the nest, 240 more before the second one and 190 more before the queen:
+ * 730. The three upgrades cost 500. With about 80 % of the pollen, the player can buy one upgrade in each workshop, and
  * only if he loses few spots.
  */
 export const UPGRADES: Record<UpgradeName, { prices: number[] }> = {

@@ -1,4 +1,5 @@
 import { NO_FORKS, STONE_FORK, SWAP_PRICE } from "./forks.ts";
+import { FLOOD } from "./flood.ts";
 import { describe, expect, it } from "vitest";
 import {
   ANT_QUEEN,
@@ -77,7 +78,7 @@ describe("the campaign", () => {
     });
   });
 
-  it("goes on with chapter 1 in the ant nest: the fork, waves, two hazard levels, two mini bosses with a workshop after each, then the queen", () => {
+  it("goes on with chapter 1 in the ant nest: the fork, waves, three hazard levels, two mini bosses with a workshop after each, then the queen", () => {
     const chapter = CAMPAIGN[1];
     expect(chapter?.scene).toBe("antnest");
     expect(chapter?.levels.map((level) => level.kind)).toEqual([
@@ -93,6 +94,7 @@ describe("the campaign", () => {
       "boss",
       "workshop",
       "waves",
+      "hazard",
       "waves",
       "workshop",
       "boss",
@@ -141,6 +143,11 @@ describe("the campaign", () => {
     // The honey chamber plays in the storerooms, with its passes of honeypot ants.
     expect(levelOf("honey-chamber")).toMatchObject({ hazard: "honey", form: "storerooms" });
     expect(wavesOfLevel(levelOf("honey-chamber"))).toEqual([{ honey: { passes: HONEY.passes } }]);
+    // After the roof crumbled, water breaks in.
+    expect(levelOf("flood")).toMatchObject({ hazard: "flood", form: "tunnels" });
+    expect(wavesOfLevel(levelOf("flood"))).toEqual([
+      { flood: { rafts: FLOOD.rafts, jets: FLOOD.jets } },
+    ]);
     // The nuptial flight plays in the tunnels of the nest, with its swarms. It took the place of the cave-in.
     expect(levelOf("nuptial-flight")).toMatchObject({ hazard: "nuptial", form: "tunnels" });
     expect(wavesOfLevel(levelOf("nuptial-flight"))).toEqual([
@@ -457,13 +464,22 @@ describe("the campaign", () => {
     });
   });
 
+  it("has at least three levels with fights before each boss of a chapter", () => {
+    for (const part of CAMPAIGN.slice(1)) {
+      const fights = part.levels.filter((level) => level.kind !== "workshop");
+      const bosses = fights.flatMap((level, index) => (level.kind === "boss" ? [index] : []));
+      const before = bosses.map((index, boss) => index - (bosses[boss - 1] ?? -1) - 1);
+      expect(Math.min(...before)).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   it("gives each level a fixed sum of pollen, and no upgrade is for sale in the tutorial", () => {
     const sumOf = (ids: readonly string[]) => ids.reduce((sum, id) => sum + levelOf(id).pollen, 0);
     const before = (id: string) => sumOf(LEVEL_IDS.slice(0, LEVEL_IDS.indexOf(levelOf(id).id)));
     expect(sumOf(["first-wings", "toolbox", "rain", "mini-boss"])).toBe(100);
     expect(before("nest-workshop")).toBe(300);
     expect(before("cracker-workshop")).toBe(540);
-    expect(before("queen-workshop")).toBe(670);
+    expect(before("queen-workshop")).toBe(730);
     for (const { level } of CAMPAIGN_LEVELS) {
       expect(level.pollen > 0).toBe(level.kind !== "workshop");
     }

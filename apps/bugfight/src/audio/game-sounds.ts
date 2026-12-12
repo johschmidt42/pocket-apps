@@ -272,6 +272,7 @@ const LASTING = [
   "ambNight",
   "ambRain",
   "ambCavein",
+  "ambFlood",
   "dragonflyWings",
   "mothFlutter",
   "houseFlyBuzz",
@@ -410,6 +411,8 @@ function levelsOf(state: GameState, screen: Screen, scene: SceneName): Map<Sound
     levels.set("ambRain", level * weather.rain);
     // A crumbling roof rumbles softly over the sound of the place.
     levels.set("ambCavein", level * rumbleOf(state));
+    // The water of the flood rushes through the tunnel.
+    levels.set("ambFlood", state.wave.flood === undefined ? 0 : level);
   };
   if (screen === "paused") setAmbience(PAUSED_AMBIENCE);
   if (screen !== "playing" || state.over !== null) return levels;

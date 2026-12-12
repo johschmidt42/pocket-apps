@@ -52,6 +52,7 @@ import { createLeapMarkView } from "./leap-mark-view.ts";
 import { createBossMarksView } from "./boss-marks-view.ts";
 import { createLeafPileView } from "./leaf-pile-view.ts";
 import { createBurrowView } from "./burrow-view.ts";
+import { createFloodView } from "./flood-view.ts";
 import { createSeedPileView } from "./seed-pile-view.ts";
 import { createLanternsView } from "./lanterns-view.ts";
 import { createLessonView } from "./lesson-view.ts";
@@ -191,6 +192,7 @@ const SCENE_ORDER = [
   "seedPile",
   "leafPile",
   "burrow",
+  "flood",
   "leapMark",
   "bossMarks",
   "enemies",
@@ -203,6 +205,7 @@ const SCENE_ORDER = [
   "bough",
   "blasts",
   "specialBursts",
+  "jets",
   "shells",
   "drops",
   "seeds",
@@ -250,6 +253,7 @@ const UPDATE_ORDER = allLayers([
   "seedPile",
   "leafPile",
   "burrow",
+  "flood",
   "leapMark",
   "bossMarks",
   "enemies",
@@ -262,6 +266,7 @@ const UPDATE_ORDER = allLayers([
   "blasts",
   "specialBursts",
   "specials",
+  "jets",
   "shells",
   "drops",
   "seeds",
@@ -320,6 +325,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const leafPile = createLeafPileView();
   const burrow = createBurrowView();
   const seedPile = createSeedPileView();
+  const flood = createFloodView();
   const drops = createDropsView();
   const seeds = createSeedsView();
   const refills = createRefillsView();
@@ -547,6 +553,25 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: null,
       dispose: burrow.dispose,
+    },
+    // The water of the flood on the floor. It moves the jets too.
+    flood: {
+      object: flood.floor,
+      update: (state, moment) => {
+        flood.update(state, background.groundSpeed * pace * moment.seconds, moment.seconds);
+      },
+      reset: null,
+      dispose: flood.dispose,
+    },
+    jets: {
+      object: flood.jets,
+      update: () => {
+        // Nothing: see the flood.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the flood.
+      },
     },
     // The mark of the leap of the seed cracker, on the floor under the enemies.
     leapMark: {

@@ -524,6 +524,17 @@ const STONE_CHIPS: Burst = { ...GRAIN_SHELLS, count: 6, fastest: 260, size: 4, s
 /** The seed cracker lands from its leap: a big cloud of the pale sand of the storerooms, and chips. */
 const LANDING_DUST: Burst = { ...IMPACT_DUST, count: 34, fastest: 340, size: 16, seconds: 1.1 };
 
+/** A jet of the flood bursts out of the wall: drops and foam. */
+const JET_SPLASH: Burst = {
+  count: 46,
+  colors: [new Color("#e8f8ff"), new Color("#9ad6f0"), new Color("#4f9fc4")],
+  slowest: 120,
+  fastest: 900,
+  size: 9,
+  seconds: 0.6,
+  fall: 500,
+};
+
 /** The roof cracks over the place where a big clod will land: sand trickles down there, pale and soft. */
 const ROOF_SAND: Burst = {
   look: "puff",
@@ -1002,6 +1013,14 @@ export function createEffects(seed: number): Effects {
             break;
           // A honeypot ant lays a drop of honey: the drop itself is the picture. Only its plop sounds.
           case "honey-laid":
+            break;
+          // The flood: water dribbles out of the crack, then the jet bursts out of the wall.
+          case "jet-crack":
+            particles.burst(event.x, event.y, { ...JET_SPLASH, count: 12, fastest: 260 });
+            break;
+          case "jet-burst":
+            particles.burst(event.x, event.y, JET_SPLASH);
+            trauma = Math.max(trauma, TRAUMA.blast * 0.3);
             break;
           // A perfect swarm of the nuptial flight: a small ring of gold pops where its last member fell.
           case "swarm-perfect":

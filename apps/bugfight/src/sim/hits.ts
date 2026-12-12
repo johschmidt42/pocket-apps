@@ -1,6 +1,7 @@
 import { isShowerRunning } from "./rain.ts";
 import { fallHurts } from "./cavein.ts";
 import { isNuptialRunning } from "./nuptial.ts";
+import { floodHurts, isFloodRunning } from "./flood.ts";
 import { isHoneyRunning } from "./honey.ts";
 import { isLessonRunning } from "./lesson.ts";
 import { bodyOf, CATERPILLAR, WEAVER } from "../content/enemies.ts";
@@ -388,9 +389,9 @@ export function blastHits(state: GameState, events: SimEvent[]): void {
  * example when the last enemy burst by itself). In a hazard level, pollen that Seven did not shoot is lost.
  */
 function dropRest(state: GameState): void {
-  const { rain, nuptial, honey } = state.wave;
+  const { rain, nuptial, honey, flood } = state.wave;
   if (state.round.budget === null || rain !== undefined) return;
-  if (nuptial !== undefined || honey !== undefined) return;
+  if (nuptial !== undefined || honey !== undefined || flood !== undefined) return;
   dropClumps(state, 0, FIELD.height * 0.15, openGrains(state));
 }
 
@@ -413,6 +414,8 @@ export function checkWon(state: GameState, events: SimEvent[]): void {
   if (isNuptialRunning(state)) return;
   // The honey chamber is won when the last pass is gone.
   if (isHoneyRunning(state)) return;
+  // The flood is won when the last raft and the last jet are gone.
+  if (isFloodRunning(state)) return;
   if (round.next.length > 0) {
     round.breakTicks = ticksOf(
       state.enemies.length > 0 ? STAYING_BREAK_SECONDS : WAVE_BREAK_SECONDS,
@@ -478,7 +481,8 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   );
   const stink = stinkHurts(state);
   const fall = fallHurts(state);
-  if (drop === -1 && bodies.length === 0 && !blast && !stink && !fall) return;
+  const jet = floodHurts(state);
+  if (drop === -1 && bodies.length === 0 && !blast && !stink && !fall && !jet) return;
 
   // The drop that hit Seven is gone.
   if (drop !== -1) state.drops.splice(drop, 1);

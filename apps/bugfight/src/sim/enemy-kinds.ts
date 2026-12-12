@@ -173,6 +173,8 @@ import {
   nuptialFlies,
   swarmerDied,
 } from "./nuptial.ts";
+import { RAFT } from "../content/flood.ts";
+import { addRafts, firstFloodAttack, floodFlows, moveRaft, raftDied } from "./flood.ts";
 import { addHoneypots, firstHoneyAttack, honeyFlies, honeypotDied, moveHoneypot } from "./honey.ts";
 import {
   addSeedCracker,
@@ -981,6 +983,18 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     lootless: true,
     botWeapon: () => "own",
   },
+  // A living raft of fire ants of the flood (see `flood.ts`). Its kind brings the flood: the rafts and the jets of water.
+  raft: {
+    ...PLAIN,
+    add: addRafts,
+    move: moveRaft,
+    startAttacks: floodFlows,
+    onDeath: raftDied,
+    lootless: true,
+    // The bot aims at a raft, but it does not touch it.
+    botKeep: () => RAFT.radius + 60,
+    botWeapon: () => "own",
+  },
 };
 
 /** The line of the attack of an enemy that attacks in a straight line now (see `inLine`), else `null`. */
@@ -1030,5 +1044,6 @@ export function firstAttacks(): Attacks {
     raindrop: firstLightning(),
     drone: firstNuptialAttack(),
     honeypot: firstHoneyAttack(),
+    raft: firstFloodAttack(),
   };
 }
