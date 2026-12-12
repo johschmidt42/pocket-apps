@@ -140,7 +140,7 @@ test.describe("trainingsbuch in Chrome and Edge", () => {
       );
       await page.getByRole("button", { name: "Alle Workouts" }).click();
     }
-    await page.getByRole("tab", { name: "Listen" }).click();
+    await page.getByRole("tab", { name: "Als Nächstes" }).click();
 
     const list = page.getByRole("list", { name: "Als Nächstes" });
     const grips = list.getByRole("button", { name: /verschieben$/ });
@@ -152,8 +152,9 @@ test.describe("trainingsbuch in Chrome and Edge", () => {
     // Drag "Grace" by its grip onto the upper half of "Fran": it goes before it.
     const grip = list.getByRole("button", { name: "Grace verschieben" });
     await expect(grip).toHaveCSS("cursor", "grab");
-    await grip.dragTo(list.getByRole("button", { name: "Fran", exact: true }), {
-      targetPosition: { x: 5, y: 2 },
+    // Not at the corner: the card is round there, and the point is not on the card.
+    await grip.dragTo(list.getByRole("button", { name: /^Fran Noch nicht gemacht/ }), {
+      targetPosition: { x: 40, y: 10 },
     });
     await expect
       .poll(order)
@@ -168,7 +169,7 @@ test.describe("trainingsbuch in Chrome and Edge", () => {
     expect(saved.data.upNext).toEqual(["grace", "fran", "cindy"]);
 
     await page.reload();
-    await page.getByRole("tab", { name: "Listen" }).click();
+    await page.getByRole("tab", { name: "Als Nächstes" }).click();
     await expect
       .poll(order)
       .toEqual(["Grace verschieben", "Fran verschieben", "Cindy verschieben"]);

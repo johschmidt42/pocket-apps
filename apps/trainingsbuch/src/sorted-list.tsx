@@ -1,12 +1,13 @@
 import { Button } from "@pocket-apps/ui/components/button";
 import { DragHandle } from "@pocket-apps/ui/drag-handle";
 import { useDragSort, type Direction, type DropPosition } from "@pocket-apps/ui/drag-sort";
-import { Trophy, X } from "lucide-react";
+import { X } from "lucide-react";
 import { flushSync } from "react-dom";
-import { LIST_LABELS, type List } from "./lists.ts";
-import type { Result } from "./schema.ts";
-import { bestResult, formatScore } from "./score.ts";
-import { CATEGORY_COLORS, CATEGORY_LABELS, formatLabel, type Workout } from "./workouts.ts";
+import { LIST_LABELS, inListsOf, type List } from "./lists.ts";
+import type { Logbook, Result } from "./schema.ts";
+import type { TextDisplay } from "./units.ts";
+import { WorkoutCard } from "./workout-card.tsx";
+import type { Workout } from "./workouts.ts";
 
 /** Texts for an empty list. */
 const EMPTY_TEXTS: Record<List, string> = {
@@ -19,6 +20,9 @@ export type SortedListProps = {
   /** The workouts of the list, in its order. */
   workouts: readonly Workout[];
   results: readonly Result[];
+  /** The workout IDs of both lists: the cards show the marks of both. */
+  lists: Pick<Logbook, List>;
+  display: TextDisplay;
   onDrop: (draggedId: string, targetId: string, position: DropPosition) => void;
   onStep: (workoutId: string, direction: Direction) => void;
   onRemove: (workoutId: string) => void;
@@ -26,13 +30,16 @@ export type SortedListProps = {
 };
 
 /**
- * One list of the user ("Als Nächstes" or "Favoriten"), with a grip at each row to change the
- * order and a button to take a workout off the list. Render `<SortHint />` once on the page.
+ * One list of the user ("Als Nächstes" or "Favoriten") as workout cards in one column. At the
+ * left of each card: a grip to change the order and a button to take the workout off the list.
+ * Render `<SortHint />` once on the page.
  */
 export function SortedList({
   list,
   workouts,
   results,
+  lists,
+  display,
   onDrop,
   onStep,
   onRemove,
@@ -63,82 +70,59 @@ export function SortedList({
   }
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-3">
-      <div className="flex items-baseline justify-between gap-2">
-        <h3
-          id={headingId}
-          tabIndex={-1}
-          className="text-sm font-bold tracking-widest text-muted-foreground uppercase outline-none"
-        >
-          {label}
-        </h3>
-        <span className="text-sm text-muted-foreground tabular-nums">
-          {workouts.length === 1 ? "1 Workout" : `${String(workouts.length)} Workouts`}
-        </span>
-      </div>
+    <section aria-labelledby={headingId} className="flex flex-col gap-4">
+      <h2 id={headingId} tabIndex={-1} className="sr-only">
+        {label}
+      </h2>
+      <p className="text-sm text-muted-foreground tabular-nums">
+        {workouts.length === 1 ? "1 Workout" : `${String(workouts.length)} Workouts`}
+        {list === "upNext" && " · Ein neues Ergebnis nimmt das Workout von der Liste."}
+      </p>
       {workouts.length === 0 ? (
         <p className="rounded-2xl border border-dashed p-4 text-sm text-muted-foreground">
           {EMPTY_TEXTS[list]}
         </p>
       ) : (
-        <ol aria-label={label} className="flex flex-col gap-2" {...sort.listProps()}>
+        <ol aria-label={label} className="flex flex-col gap-3" {...sort.listProps()}>
           {workouts.map((workout, index) => {
             const id = rowId(workout.id);
-            const best = bestResult(results.filter((result) => result.workoutId === workout.id));
-            const colors = CATEGORY_COLORS[workout.category];
             return (
               <li key={workout.id} {...sort.rowProps(id)} className={sort.rowClass(id)}>
-                <div className="flex items-center gap-1 overflow-hidden rounded-xl border bg-card pr-1">
-                  <span aria-hidden="true" className={`w-1.5 self-stretch ${colors.bg}`} />
-                  <DragHandle name={workout.name} {...sort.handleProps(id)} />
-                  {list === "upNext" && (
-                    <span
-                      aria-hidden="true"
-                      className="w-5 shrink-0 text-center text-sm font-bold text-muted-foreground tabular-nums"
-                    >
-                      {index + 1}
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    aria-labelledby={`${id}-name`}
-                    aria-describedby={`${id}-info`}
-                    className="flex min-w-0 flex-1 flex-col items-start gap-0.5 rounded-md px-1 py-3 text-left focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
-                    onClick={() => {
-                      onOpen(workout.id);
-                    }}
-                  >
-                    <span
-                      id={`${id}-info`}
-                      className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
-                    >
-                      {CATEGORY_LABELS[workout.category]} · {formatLabel(workout)}
-                    </span>
-                    <span
-                      id={`${id}-name`}
-                      className="text-lg leading-tight font-black tracking-tight break-words uppercase"
-                    >
-                      {workout.name}
-                    </span>
-                    {best && (
-                      <span className="flex items-center gap-1 text-sm">
-                        <Trophy aria-hidden="true" className={`size-3.5 ${colors.text}`} />
-                        <span className="sr-only">Bestwert:</span>
-                        <span className="font-bold tabular-nums">{formatScore(best.score)}</span>
+                <div className="flex items-stretch gap-1">
+                  <div className="flex w-8 shrink-0 flex-col items-center gap-1 py-2">
+                    {list === "upNext" && (
+                      <span
+                        aria-hidden="true"
+                        className="text-sm font-bold text-muted-foreground tabular-nums"
+                      >
+                        {index + 1}
                       </span>
                     )}
-                  </button>
-                  <Button
-                    id={`remove-${id}`}
-                    size="icon-sm"
-                    variant="ghost"
-                    aria-label={`${workout.name} aus „${label}“ entfernen`}
-                    onClick={() => {
-                      remove(index, workout.id);
-                    }}
-                  >
-                    <X />
-                  </Button>
+                    <DragHandle name={workout.name} {...sort.handleProps(id)} />
+                    <Button
+                      id={`remove-${id}`}
+                      size="icon-sm"
+                      variant="ghost"
+                      className="mt-auto text-muted-foreground"
+                      aria-label={`${workout.name} aus „${label}“ entfernen`}
+                      onClick={() => {
+                        remove(index, workout.id);
+                      }}
+                    >
+                      <X />
+                    </Button>
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <WorkoutCard
+                      workout={workout}
+                      results={results.filter((result) => result.workoutId === workout.id)}
+                      inLists={inListsOf(lists, workout.id)}
+                      display={display}
+                      onOpen={() => {
+                        onOpen(workout.id);
+                      }}
+                    />
+                  </div>
                 </div>
               </li>
             );
