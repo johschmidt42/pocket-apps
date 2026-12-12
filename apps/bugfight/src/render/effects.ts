@@ -1150,6 +1150,8 @@ export function createEffects(seed: number): Effects {
           case "acid-drip":
           case "frass-drop":
           case "leaf-cut":
+          case "jaw-open": // The figure of the trap-jaw ant shows its open jaws and its jump.
+          case "jaw-dash":
           case "lightning": // The weather view draws the flash of a lightning.
           case "seven-surprised": // The figure of Seven shows his surprise, his trick and his landing.
           case "seven-trick":

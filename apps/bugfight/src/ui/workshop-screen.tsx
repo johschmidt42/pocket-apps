@@ -15,7 +15,7 @@ import { placeOnBench, type WorkbenchItem } from "../render/workbench-view.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { ActionButton } from "./action-button.tsx";
 import { OFFER_PLACES } from "./offer-places.ts";
-import { ACTION_FONT } from "./action-font.ts";
+import { ACTION_FONT, FIRE_LETTERS } from "./action-font.ts";
 import { JarPicture } from "./jar-picture.tsx";
 import { useTexts } from "./texts.ts";
 import { useUiSound } from "./ui-sound.ts";
@@ -163,15 +163,7 @@ export function WorkshopScreen({
         </p>
       )}
       <div className="absolute top-[2cqw] left-[2.5cqw] flex items-center gap-[1.2cqw]">
-        <h2
-          className={cn(
-            ACTION_FONT,
-            // The color of the text is a background. Without room at the sides, it cuts the slanted last letter.
-            "-skew-x-6 bg-[linear-gradient(180deg,#fff9c9_0%,#ffd83a_32%,#ff7a1a_58%,#d0122a_78%,#5a0717_100%)] bg-clip-text px-[0.2em] text-[4cqw] leading-none tracking-wide text-transparent italic drop-shadow-[0_0.05em_0_#1a0508]",
-          )}
-        >
-          {texts.workshopTitle}
-        </h2>
+        <h2 className={cn(ACTION_FONT, FIRE_LETTERS, "text-[4cqw]")}>{texts.workshopTitle}</h2>
         <JarPicture
           share={cost === 0 ? 1 : progress.pollen / cost}
           label={texts.pollenOwned(progress.pollen)}
@@ -198,7 +190,11 @@ export function WorkshopScreen({
           const open = offer.price !== null;
           const free = offer.price === 0;
           return (
-            <li key={offer.item} className={cn("absolute -translate-1/2", place)}>
+            // The open tag of the thing under the pointer is large: it lies over the tags next to it.
+            <li
+              key={offer.item}
+              className={cn("absolute -translate-1/2", shown === offer.item && "z-10", place)}
+            >
               <Button
                 variant="ghost"
                 aria-label={

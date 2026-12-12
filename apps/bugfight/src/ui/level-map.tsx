@@ -1,0 +1,191 @@
+import { ToggleGroup, ToggleGroupItem } from "@pocket-apps/ui/components/toggle-group";
+import { cn } from "@pocket-apps/ui/lib/utils";
+import { Check, Split, Wrench } from "lucide-react";
+import type { ReactNode } from "react";
+import type { CampaignLevel, CampaignPart } from "../content/campaign.ts";
+import type { SevenColor } from "../content/seven-colors.ts";
+import type { CampaignProgress } from "../schema.ts";
+import { ACTION_FONT } from "./action-font.ts";
+import { CHOICE_ITEM } from "./choice-style.ts";
+import { BOSS_ICONS } from "./enemy-icons.tsx";
+import { MAP_PLACES, pathStep, type MapSize } from "./map-places.ts";
+import { SEVEN_COLOR_ICONS } from "./seven-color-icons.tsx";
+import { useTexts } from "./texts.ts";
+import { useUiSound } from "./ui-sound.ts";
+
+/** Each size of a place: as `MAP_DIAMETERS`. */
+const SIZES: Record<MapSize, string> = {
+  step: "size-[5cqw] text-[2.1cqw]",
+  mini: "size-[8cqw]",
+  end: "size-[13cqw]",
+};
+
+/** The look of a place in the fog: the player does not see yet what is there. */
+const FOG =
+  "absolute grid -translate-1/2 place-items-center rounded-full border-[0.25cqw] border-dashed border-[#b9c4b0]/60 bg-[rgb(8_14_10/0.5)] text-[2.4cqw] font-black text-[#e6d2ad]/80";
+
+/** What stands on the button of a level: the face of a boss, the tool of a workshop, or the number of the level. */
+function signOf(level: CampaignLevel, index: number): ReactNode {
+  switch (level.kind) {
+    case "boss":
+      return (
+        // A warm glow behind the face: a dark boss shows on the dark wood too.
+        <svg
+          viewBox="0 0 40 40"
+          aria-hidden="true"
+          className="size-[78%] drop-shadow-[0_0_0.35cqw_#ffd98a]"
+        >
+          {BOSS_ICONS[level.boss]}
+        </svg>
+      );
+    case "workshop": {
+      const Icon = level.fork === undefined ? Wrench : Split;
+      return <Icon aria-hidden="true" className="size-[2.7cqw]" />;
+    }
+    case "waves":
+    case "lesson":
+    case "hazard":
+      return index + 1;
+  }
+}
+
+/**
+ * The path of one part of the campaign, as a snake (`MAP_PLACES`). It shows the levels that the player can play: the
+ * levels that the player won (with a check), and the next one, where a small Seven waits. The level after it is in the
+ * fog: a circle with a question mark. The places after that are hidden (the user's idea of the map: the path grows, and
+ * the player does not see where it goes), but the shadow of the end boss waits in the middle from the start.
+ */
+export function LevelMap({
+  part,
+  open,
+  next,
+  chosen,
+  progress,
+  sevenColor,
+  labelId,
+  onLevel,
+}: {
+  part: CampaignPart;
+  /** The levels of the part that the player can play. */
+  open: CampaignLevel[];
+  next: CampaignLevel | null;
+  chosen: CampaignLevel | null;
+  progress: CampaignProgress;
+  sevenColor: SevenColor;
+  /** The id of the element with the name of the choice. */
+  labelId: string;
+  onLevel: (id: string) => void;
+}) {
+  const texts = useTexts();
+  const play = useUiSound();
+  const places = part.levels.map((level) => MAP_PLACES[level.id]);
+  const fog = part.levels[open.length];
+  const end = part.levels.at(-1);
+  const hidden = end !== undefined && end !== fog && !open.includes(end) ? end : undefined;
+  return (
+    <>
+      <svg
+        viewBox="0 0 100 56.25"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 size-full"
+      >
+        {part.levels.slice(1, open.length + 1).map((level, index) => {
+          const known = index + 1 < open.length;
+          return (
+            <g key={level.id} fill="none" strokeLinecap="round">
+              {/* A dark bed under the dashes: the path shows on each scene. */}
+              <path d={pathStep(places, index)} stroke="rgb(8 14 10 / 0.55)" strokeWidth={1.5} />
+              <path
+                d={pathStep(places, index)}
+                stroke={known ? "#ffd83a" : "#b9c4b0"}
+                strokeOpacity={known ? 0.9 : 0.5}
+                strokeWidth={0.5}
+                strokeDasharray="1.1 1.3"
+              />
+            </g>
+          );
+        })}
+      </svg>
+      <ToggleGroup
+        type="single"
+        aria-labelledby={labelId}
+        // The group covers the field, but only its buttons take the pointer.
+        className="pointer-events-none absolute inset-0 block size-full"
+        value={chosen?.id ?? ""}
+        onValueChange={(id) => {
+          // A click on the chosen level gives no value: the choice stays.
+          if (id === "") return;
+          play("uiChoice");
+          onLevel(id);
+        }}
+      >
+        {open.map((level, index) => {
+          const cleared = progress.cleared.includes(level.id);
+          const { place, size } = MAP_PLACES[level.id];
+          return (
+            <ToggleGroupItem
+              key={level.id}
+              value={level.id}
+              aria-label={texts.levelLabel(index + 1, texts.levelNames[level.id], cleared)}
+              className={cn(
+                CHOICE_ITEM,
+                ACTION_FONT,
+                "pointer-events-auto absolute grid -translate-1/2 skew-x-0 place-items-center rounded-full border-[0.25cqw] p-0 not-italic [&_svg:not([class*='size-'])]:size-auto",
+                SIZES[size],
+                place,
+              )}
+            >
+              {signOf(level, index)}
+              {cleared && (
+                <Check
+                  aria-hidden="true"
+                  className={cn(
+                    "absolute size-[2cqw] rounded-full bg-[#3f9c3a] p-[0.3cqw] text-white",
+                    size === "step"
+                      ? "-top-[0.6cqw] -right-[0.6cqw]"
+                      : "top-[0.2cqw] right-[0.2cqw]",
+                  )}
+                />
+              )}
+              {level === next && (
+                // The small Seven waits on the next level.
+                <svg
+                  viewBox="0 0 40 40"
+                  aria-hidden="true"
+                  className="absolute -top-[3.6cqw] size-[3.4cqw] animate-bounce"
+                >
+                  {SEVEN_COLOR_ICONS[sevenColor]}
+                </svg>
+              )}
+            </ToggleGroupItem>
+          );
+        })}
+      </ToggleGroup>
+      {fog !== undefined && (
+        // More levels come, but the player does not see them yet. A plain question mark: the slanted letters of the
+        // game made it look mirrored.
+        <div
+          aria-hidden="true"
+          className={cn(FOG, SIZES[MAP_PLACES[fog.id].size], MAP_PLACES[fog.id].place)}
+        >
+          ?
+        </div>
+      )}
+      {hidden?.kind === "boss" && (
+        <div
+          aria-hidden="true"
+          className={cn(
+            FOG,
+            "border-[#b9c4b0]/25 bg-[rgb(8_14_10/0.35)]",
+            SIZES[MAP_PLACES[hidden.id].size],
+            MAP_PLACES[hidden.id].place,
+          )}
+        >
+          <svg viewBox="0 0 40 40" className="size-[78%] opacity-60 brightness-0">
+            {BOSS_ICONS[hidden.boss]}
+          </svg>
+        </div>
+      )}
+    </>
+  );
+}

@@ -1,0 +1,60 @@
+import type { LevelId } from "../content/campaign.ts";
+
+/**
+ * The places of the levels on the map of their part (the user's wish, 2026-12-12: "the steps of a chapter as a snake;
+ * each mini boss is a curve and can be larger; the end boss is very large, in the middle or so"). The path of a part
+ * winds from its first level at the top left around the map to its end boss in the middle.
+ *
+ * `x` and `y` are the middle of the place in hundredths of the width of the field (the field is 100 wide and 56.25
+ * high): the path uses them. `place` says the same as Tailwind classes, for the button of the level. (The rules allow
+ * no inline styles and no class names that the code builds.) A test checks that both agree.
+ */
+export type MapPlace = { x: number; y: number; place: string; size: MapSize };
+
+/** The size of a level on the map: a step of the path, a mini boss in its curve, the end boss of the part. */
+export type MapSize = "step" | "mini" | "end";
+
+export const MAP_PLACES: Record<LevelId, MapPlace> = {
+  // The tutorial: a small snake, with the big caterpillar in the middle.
+  "first-wings": { x: 22, y: 19, place: "top-[19cqw] left-[22cqw]", size: "step" },
+  toolbox: { x: 40, y: 15, place: "top-[15cqw] left-[40cqw]", size: "step" },
+  rain: { x: 58, y: 17.5, place: "top-[17.5cqw] left-[58cqw]", size: "step" },
+  workshop: { x: 73, y: 27, place: "top-[27cqw] left-[73cqw]", size: "step" },
+  "mini-boss": { x: 50, y: 32, place: "top-[32cqw] left-[50cqw]", size: "end" },
+  // Chapter 1: along the top to the bullet ant in the right curve, back along the bottom to the seed cracker in the
+  // left curve, then through the middle to the queen.
+  "fork-workshop": { x: 18, y: 15, place: "top-[15cqw] left-[18cqw]", size: "step" },
+  "nest-entrance": { x: 35, y: 17.5, place: "top-[17.5cqw] left-[35cqw]", size: "step" },
+  tunnels: { x: 52, y: 15, place: "top-[15cqw] left-[52cqw]", size: "step" },
+  "nuptial-flight": { x: 69, y: 17, place: "top-[17cqw] left-[69cqw]", size: "step" },
+  "bullet-ant": { x: 85, y: 26, place: "top-[26cqw] left-[85cqw]", size: "mini" },
+  "nest-workshop": { x: 71, y: 37, place: "top-[37cqw] left-[71cqw]", size: "step" },
+  storerooms: { x: 56, y: 39, place: "top-[39cqw] left-[56cqw]", size: "step" },
+  "honey-chamber": { x: 40, y: 37, place: "top-[37cqw] left-[40cqw]", size: "step" },
+  "fungus-garden": { x: 25, y: 39, place: "top-[39cqw] left-[25cqw]", size: "step" },
+  "seed-cracker": { x: 12, y: 28, place: "top-[28cqw] left-[12cqw]", size: "mini" },
+  "cracker-workshop": { x: 23, y: 26, place: "top-[26cqw] left-[23cqw]", size: "step" },
+  "crumbling-roof": { x: 32, y: 28.5, place: "top-[28.5cqw] left-[32cqw]", size: "step" },
+  "brood-chambers": { x: 41, y: 26, place: "top-[26cqw] left-[41cqw]", size: "step" },
+  "queen-workshop": { x: 50, y: 28.5, place: "top-[28.5cqw] left-[50cqw]", size: "step" },
+  queen: { x: 63, y: 27, place: "top-[27cqw] left-[63cqw]", size: "end" },
+};
+
+/** The diameter of each size, in hundredths of the width of the field: as the classes in `level-map.tsx`. */
+export const MAP_DIAMETERS: Record<MapSize, number> = { step: 5, mini: 8, end: 13 };
+
+/**
+ * The step of the path from one level to the next, as the `d` of an SVG path: a smooth curve through the places
+ * (Catmull-Rom). `places` are all places of the part, `index` is the level where the step starts.
+ */
+export function pathStep(places: readonly Pick<MapPlace, "x" | "y">[], index: number): string {
+  const from = places[index];
+  const to = places[index + 1];
+  if (from === undefined || to === undefined) return "";
+  const before = places[index - 1] ?? from;
+  const after = places[index + 2] ?? to;
+  const point = (x: number, y: number) => `${x.toFixed(2)} ${y.toFixed(2)}`;
+  const first = point(from.x + (to.x - before.x) / 6, from.y + (to.y - before.y) / 6);
+  const second = point(to.x - (after.x - from.x) / 6, to.y - (after.y - from.y) / 6);
+  return `M ${point(from.x, from.y)} C ${first}, ${second}, ${point(to.x, to.y)}`;
+}
