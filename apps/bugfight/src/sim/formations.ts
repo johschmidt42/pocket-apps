@@ -235,12 +235,18 @@ function ringRoom(ring: number, room: number): number {
 /** The middle of a block from left to right, in columns. */
 const middleOf = (block: AntGroup): number => (block.columns - 1) / 2;
 
+/** The places in each ring, by the number of members and the room: each member of a ring needs them in each tick. */
+const RING_COUNTS = new Map<string, number[]>();
+
 /**
  * The number of places in each ring of the formation "ring", from the inner ring out, for a room (the room of the
  * flying ant without one). There are as few rings as possible, and an outer ring has more places, in the ratio of its
  * length.
  */
 export function ringCounts(count: number, room = roomOf("ant")): number[] {
+  const key = `${String(count)}:${String(room)}`;
+  const known = RING_COUNTS.get(key);
+  if (known !== undefined) return known;
   const rooms: number[] = [];
   let all = 0;
   while (all < count) {
@@ -257,6 +263,7 @@ export function ringCounts(count: number, room = roomOf("ant")): number[] {
     counts.push(upTo - before);
     before = upTo;
   }
+  RING_COUNTS.set(key, counts);
   return counts;
 }
 

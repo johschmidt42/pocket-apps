@@ -22,7 +22,7 @@ import {
   type Wave,
 } from "../content/waves.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
-import { blockStarts, placeOf } from "./formations.ts";
+import { blockStarts, placeOf, type BlockStart } from "./formations.ts";
 import { FLYBY, LOWEST_BODY } from "./motions.ts";
 
 // The rule of the room (the user, 2026-12-10: the ants were sometimes much too close): no two members of a formation
@@ -39,27 +39,42 @@ const CHOICE_OF = {
   kamikaze: "kamikazes",
 } as const satisfies Record<BlockKind, EnemyChoice>;
 
-/** The places of all members of the blocks of a wave at a tick, each with its kind. */
-function placesOf(wave: Wave, tick: number): { kind: BlockKind; x: number; y: number }[] {
-  return BLOCK_KINDS.flatMap((kind) => {
+/** The blocks of a wave with their places at the start, once for each wave: a test asks for them in each tick. */
+const MEMBERS = new WeakMap<Wave, { kind: BlockKind; block: AntGroup; starts: BlockStart[] }[]>();
+function membersOf(wave: Wave): { kind: BlockKind; block: AntGroup; starts: BlockStart[] }[] {
+  const known = MEMBERS.get(wave);
+  if (known !== undefined) return known;
+  const members = BLOCK_KINDS.flatMap((kind) => {
     const block = groupOf(wave, kind);
-    if (block === undefined) return [];
-    return blockStarts(block, kind).map((start) => ({
-      kind,
-      ...placeOf(block, { ...start, kind, stateTicks: 0 }, tick),
-    }));
+    return block === undefined ? [] : [{ kind, block, starts: blockStarts(block, kind) }];
   });
+  MEMBERS.set(wave, members);
+  return members;
 }
 
-/** The least room between two bodies at their places, over the first `seconds` of the wave: the gap that is left. */
+/** The places of all members of the blocks of a wave at a tick, each with its kind. */
+function placesOf(wave: Wave, tick: number): { kind: BlockKind; x: number; y: number }[] {
+  return membersOf(wave).flatMap(({ kind, block, starts }) =>
+    starts.map((start) => ({ kind, ...placeOf(block, { ...start, kind, stateTicks: 0 }, tick) })),
+  );
+}
+
+/**
+ * The least room between two bodies at their places, over the first `seconds` of the wave: the gap that is left, up to
+ * `BODY_GAP`. Two members that are farther apart from left to right than two of the largest bodies and the gap cannot
+ * be too close: the test compares only nearer members (the places sorted from left to right). Else the test took more
+ * than 5 seconds in the CI.
+ */
+const NEAR = 2 * Math.max(...BLOCK_KINDS.map((kind) => bodyOf(kind).radius)) + BODY_GAP;
 function leastGap(wave: Wave, seconds: number): number {
-  let least = Infinity;
+  let least: number = BODY_GAP;
   for (let tick = 0; tick <= seconds * TICKS_PER_SECOND; tick += TICKS_PER_SECOND / 4) {
-    const places = placesOf(wave, tick);
+    const places = placesOf(wave, tick).sort((a, b) => a.x - b.x);
     for (let index = 0; index < places.length; index++) {
       const one = places[index]!;
       for (let other = index + 1; other < places.length; other++) {
         const two = places[other]!;
+        if (two.x - one.x >= NEAR) break;
         const between = Math.hypot(one.x - two.x, one.y - two.y);
         least = Math.min(least, between - bodyOf(one.kind).radius - bodyOf(two.kind).radius);
       }
