@@ -7,6 +7,7 @@ import { MENU_ITEM, MENU_LABEL } from "./choice-style.ts";
 import { LanguageSwitch } from "./language-switch.tsx";
 import { MenuChoice } from "./menu-choice.tsx";
 import { MenuScreen } from "./menu-screen.tsx";
+import { ResetCampaign } from "./reset-campaign.tsx";
 import { SEVEN_COLOR_ICONS } from "./seven-color-icons.tsx";
 import { useTexts } from "./texts.ts";
 import { useUiSound } from "./ui-sound.ts";
@@ -50,6 +51,8 @@ export function SettingsScreen({
   onVolume,
   flow,
   onFlow,
+  campaignStarted,
+  onResetCampaign,
   frameLimit,
   onFrameLimit,
 }: {
@@ -68,6 +71,9 @@ export function SettingsScreen({
   /** The flow of the campaign: level by level, or one flight through each part. */
   flow: CampaignFlow;
   onFlow: (flow: CampaignFlow) => void;
+  /** True when the player won a level of the campaign: then he can start it again from its first level. */
+  campaignStarted: boolean;
+  onResetCampaign: () => void;
   /** The limit of the frame rate: the rate of the screen, or 60 to save the battery. */
   frameLimit: FrameLimit;
   onFrameLimit: (limit: FrameLimit) => void;
@@ -190,6 +196,7 @@ export function SettingsScreen({
             )}
           </div>
         </div>
+        <ResetCampaign started={campaignStarted} onReset={onResetCampaign} />
       </div>
     </MenuScreen>
   );

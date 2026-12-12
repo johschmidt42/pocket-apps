@@ -28,6 +28,8 @@ import {
   partOf,
   canBuySpot,
   priceOfAllSpots,
+  progressAfterSkip,
+  canSkipTutorial,
   progressAfterSpot,
   progressAfterWay,
   progressAfterWin,
@@ -350,6 +352,15 @@ describe("the campaign", () => {
   it("gives a bonus of a fifth of the pollen for a level without damage", () => {
     expect(bonusOf(41, false)).toBe(8);
     expect(bonusOf(41, true)).toBe(0);
+  });
+
+  it("skips the tutorial: its levels count as won without pollen, and what the player won stays", () => {
+    const before = { ...progressBefore("toolbox"), pollen: 18, earned: { "first-wings": 18 } };
+    expect(canSkipTutorial(before)).toBe(true);
+    const after = progressAfterSkip(before);
+    expect(after).toEqual({ ...before, cleared: progressBefore("fork-workshop").cleared });
+    expect(nextLevel(after)?.id).toBe("fork-workshop");
+    expect(canSkipTutorial(after)).toBe(false);
   });
 
   it("counts a won level one time, and adds its pollen and its bonus; a replay gives only what is new", () => {

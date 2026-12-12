@@ -36,6 +36,7 @@ it("shows the won levels and the next level, the chosen level, and the pollen of
       level={levelOf("toolbox")}
       sevenColor="red"
       onLevel={onLevel}
+      onSkipTutorial={vi.fn()}
       onStart={onStart}
       onBack={onBack}
     />,
@@ -73,6 +74,7 @@ it("shows how much pollen of the chosen level Seven has, of all that it gives wi
       level={levelOf("first-wings")}
       sevenColor="red"
       onLevel={vi.fn()}
+      onSkipTutorial={vi.fn()}
       onStart={vi.fn()}
       onBack={vi.fn()}
     />,
@@ -94,6 +96,7 @@ it("shows an old save game with gaps: the levels keep their numbers, and the fog
       level={levelOf("fork-workshop")}
       sevenColor="red"
       onLevel={vi.fn()}
+      onSkipTutorial={vi.fn()}
       onStart={vi.fn()}
       onBack={vi.fn()}
     />,
@@ -116,6 +119,7 @@ it("keeps the shadow of the end boss on the map until the player can play it, al
       level={levelOf("workshop")}
       sevenColor="red"
       onLevel={vi.fn()}
+      onSkipTutorial={vi.fn()}
       onStart={vi.fn()}
       onBack={vi.fn()}
     />,
@@ -138,6 +142,7 @@ it("says that the part is complete after its last level, and has no button that 
       level={null}
       sevenColor="yellow"
       onLevel={vi.fn()}
+      onSkipTutorial={vi.fn()}
       onStart={vi.fn()}
       onBack={vi.fn()}
     />,
@@ -165,6 +170,7 @@ it("shows one part at a time; the arrows at its sides go to the part before or a
       level={levelOf("fork-workshop")}
       sevenColor="red"
       onLevel={onLevel}
+      onSkipTutorial={vi.fn()}
       onStart={vi.fn()}
       onBack={vi.fn()}
     />,
@@ -184,6 +190,7 @@ it("shows one part at a time; the arrows at its sides go to the part before or a
       level={levelOf("mini-boss")}
       sevenColor="red"
       onLevel={onLevel}
+      onSkipTutorial={vi.fn()}
       onStart={vi.fn()}
       onBack={vi.fn()}
     />,
@@ -193,6 +200,26 @@ it("shows one part at a time; the arrows at its sides go to the part before or a
   expect(screen.queryByRole("button", { name: /Go to Tutorial/ })).not.toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Go to Chapter 1 · The Ant Nest" }));
   expect(onLevel).toHaveBeenLastCalledWith("fork-workshop");
+});
+
+it("skips the tutorial with a button, until the player won all its levels", async () => {
+  const onSkipTutorial = vi.fn();
+  const map = (id: "toolbox" | "fork-workshop", shown: string) => (
+    <CampaignScreen
+      progress={progressBefore(id)}
+      level={levelOf(shown)}
+      sevenColor="red"
+      onLevel={vi.fn()}
+      onSkipTutorial={onSkipTutorial}
+      onStart={vi.fn()}
+      onBack={vi.fn()}
+    />
+  );
+  const { rerender } = render(map("toolbox", "toolbox"));
+  await userEvent.click(screen.getByRole("button", { name: "Skip tutorial" }));
+  expect(onSkipTutorial).toHaveBeenCalledOnce();
+  rerender(map("fork-workshop", "first-wings"));
+  expect(screen.queryByRole("button", { name: "Skip tutorial" })).not.toBeInTheDocument();
 });
 
 it("says that a level is a boss fight", () => {
@@ -209,6 +236,7 @@ it("says that a level is a boss fight", () => {
       level={levelOf("mini-boss")}
       sevenColor="red"
       onLevel={vi.fn()}
+      onSkipTutorial={vi.fn()}
       onStart={vi.fn()}
       onBack={vi.fn()}
     />,

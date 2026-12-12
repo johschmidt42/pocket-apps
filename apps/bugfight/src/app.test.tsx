@@ -589,6 +589,45 @@ describe("the save game", () => {
     expect(await screen.findByRole("radio", { name: "Cave" })).toBeChecked();
   });
 
+  it("skips the tutorial on the map and starts the campaign again in the settings, also over a reload", async () => {
+    window.history.replaceState(null, "", "/");
+    const folder = createMemoryFolder();
+    const host = createMemoryFolderHost({ saved: folder });
+    const saved = async (text: RegExp) => {
+      await vi.waitFor(
+        () => {
+          expect(folder.files.get(FILE)?.text).toMatch(text);
+        },
+        { timeout: 3000 },
+      );
+    };
+    const first = setup({ folderHost: host });
+    await first.user.click(await screen.findByRole("button", { name: "Campaign" }));
+    await first.user.click(await screen.findByRole("button", { name: "Skip tutorial" }));
+    // The map goes on to chapter 1.
+    expect(await screen.findByText("Chapter 1 · The Ant Nest")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Skip tutorial" })).not.toBeInTheDocument();
+    await saved(/"mini-boss"/);
+    first.unmount();
+
+    const second = setup({ folderHost: host });
+    await second.user.click(await screen.findByRole("button", { name: "Settings" }));
+    // The first click only asks.
+    await second.user.click(await screen.findByRole("button", { name: "Restart campaign" }));
+    await second.user.click(screen.getByRole("button", { name: "Cancel" }));
+    await second.user.click(screen.getByRole("button", { name: "Restart campaign" }));
+    expect(screen.getByText(/^Delete all progress of the campaign/)).toBeVisible();
+    await second.user.click(screen.getByRole("button", { name: "Yes, delete" }));
+    expect(screen.getByRole("button", { name: "Restart campaign" })).toBeDisabled();
+    await saved(/"cleared": \[\]/);
+    second.unmount();
+
+    const third = setup({ folderHost: host });
+    await third.user.click(await screen.findByRole("button", { name: "Campaign" }));
+    expect(await screen.findByRole("radio", { name: "Level 1: First Wings" })).toBeChecked();
+    expect(screen.getByRole("button", { name: "Skip tutorial" })).toBeVisible();
+  });
+
   it("saves nothing on a page with options in its address", async () => {
     window.history.replaceState(null, "", "?scene=cave");
     onTestFinished(() => {

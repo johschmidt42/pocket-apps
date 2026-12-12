@@ -168,6 +168,7 @@ export function Overlay({
           level={info.level}
           sevenColor={info.sevenColor}
           onLevel={game.chooseLevel}
+          onSkipTutorial={game.skipTutorial}
           onStart={game.start}
           onBack={game.back}
         />
@@ -203,6 +204,8 @@ export function Overlay({
           onVolume={onVolume}
           flow={flow}
           onFlow={onFlow}
+          campaignStarted={info.progress.cleared.length > 0}
+          onResetCampaign={game.resetCampaign}
           frameLimit={frameLimit}
           onFrameLimit={onFrameLimit}
         />

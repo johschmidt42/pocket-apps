@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useId } from "react";
 import {
   bonusOf,
+  canSkipTutorial,
   CAMPAIGN,
   levelToShowIn,
   nextLevel,
@@ -81,6 +82,7 @@ export function CampaignScreen({
   level,
   sevenColor,
   onLevel,
+  onSkipTutorial,
   onStart,
   onBack,
 }: {
@@ -89,6 +91,8 @@ export function CampaignScreen({
   level: CampaignLevel | null;
   sevenColor: SevenColor;
   onLevel: (id: string) => void;
+  /** The tutorial counts as won. The map of the tutorial has a button for it until the player won all its levels. */
+  onSkipTutorial: () => void;
   onStart: () => void;
   onBack: () => void;
 }) {
@@ -182,6 +186,11 @@ export function CampaignScreen({
         </div>
       </section>
       <BackButton onBack={onBack} />
+      {part?.id === "tutorial" && canSkipTutorial(progress) && (
+        <div className="absolute top-[6cqw] right-[2%]">
+          <ActionButton onClick={onSkipTutorial}>{texts.skipTutorial}</ActionButton>
+        </div>
+      )}
     </>
   );
 }

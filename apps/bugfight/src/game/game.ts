@@ -14,6 +14,8 @@ import {
   onlyPrimaryIn,
   openLevels,
   partOf,
+  progressAfterSkip,
+  canSkipTutorial,
   progressAfterSpot,
   progressAfterWay,
   progressAfterWin,
@@ -269,6 +271,10 @@ export type Game = {
   openSetup: () => void;
   /** The map: chooses a level that the player can play (a won level, or the next level). */
   chooseLevel: (id: string) => void;
+  /** The map: all levels of the tutorial count as won, and the map shows the first level of chapter 1. */
+  skipTutorial: () => void;
+  /** The settings: the campaign starts again from its first level, without pollen, upgrades and ways. */
+  resetCampaign: () => void;
   /** Back to the map of the campaign: from the pause, or after a level. */
   toMap: () => void;
   /** The workshop: buys the next step of an upgrade, if the player has the pollen for it. */
@@ -1161,6 +1167,22 @@ export function createGame(
       if (chosen === undefined || chosen === level) return;
       level = chosen;
       showLevel();
+      publish();
+    },
+    skipTutorial() {
+      if (screen !== "campaign" || !canSkipTutorial(progress)) return;
+      progress = progressAfterSkip(progress);
+      unlockPending = true;
+      level = nextLevel(progress) ?? level;
+      showLevel();
+      publish();
+    },
+    resetCampaign() {
+      if (screen !== "settings") return;
+      progress = NEW_PROGRESS;
+      unlockPending = false;
+      journey = NO_JOURNEY;
+      level = nextLevel(progress);
       publish();
     },
     buyUpgrade(name) {

@@ -694,6 +694,25 @@ export function progressAfterWin(
   };
 }
 
+/** True while the player can skip the tutorial: he has not won all its levels. */
+export function canSkipTutorial({ cleared }: CampaignProgress): boolean {
+  return tutorialLevels().some((level) => !cleared.includes(level.id));
+}
+
+/**
+ * The progress after the player skips the tutorial: all its levels count as won, without their pollen. He can still play
+ * them on the map and earn it.
+ */
+export function progressAfterSkip(progress: CampaignProgress): CampaignProgress {
+  const missing = tutorialLevels().filter((level) => !progress.cleared.includes(level.id));
+  return { ...progress, cleared: [...progress.cleared, ...missing.map((level) => level.id)] };
+}
+
+/** The levels of the tutorial: the first part of the campaign. */
+function tutorialLevels(): CampaignLevel[] {
+  return CAMPAIGN.filter((part) => part.id === "tutorial").flatMap((part) => part.levels);
+}
+
 /** True if Seven can buy a spot in a workshop: he has fewer than all, and enough pollen. */
 export function canBuySpot(progress: CampaignProgress): boolean {
   return progress.spots < PLAYER.spots && progress.pollen >= spotPrice(progress.spots);

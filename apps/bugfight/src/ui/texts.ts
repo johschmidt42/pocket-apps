@@ -675,6 +675,13 @@ const ENGLISH = {
   soundRecording: "Recording",
   /** The settings: the save game in the data folder, and the records. */
   saveGame: "Save game",
+  /** The row that starts the campaign again (`ResetCampaign`). */
+  resetCampaign: "Restart campaign",
+  resetInfo: "Back to the first level, without pollen and upgrades. Your records stay.",
+  resetQuestion: "Delete all progress of the campaign? It does not come back.",
+  resetYes: "Yes, delete",
+  resetNo: "Cancel",
+  resetDone: "The campaign is at its first level.",
   saved: "Saved in your data folder.",
   notSaved: "Not saved. Choose where your data lives.",
   chooseStorage: "Choose storage",
@@ -936,6 +943,7 @@ const ENGLISH = {
   freePlay: "Free Play",
   /** The heading of the map of the campaign. */
   mapTitle: "Campaign",
+  skipTutorial: "Skip tutorial",
   /** The name of each part of the campaign, and of each level. */
   partNames: {
     tutorial: "Tutorial · The Garden",
@@ -1769,6 +1777,12 @@ const GERMAN: Texts = {
   soundCode: "Aus Code",
   soundRecording: "Aufnahme",
   saveGame: "Spielstand",
+  resetCampaign: "Kampagne neu beginnen",
+  resetInfo: "Zurück zum ersten Level, ohne Pollen und Upgrades. Deine Rekorde bleiben.",
+  resetQuestion: "Den ganzen Fortschritt der Kampagne löschen? Er kommt nicht zurück.",
+  resetYes: "Ja, löschen",
+  resetNo: "Abbrechen",
+  resetDone: "Die Kampagne steht am ersten Level.",
   saved: "Gespeichert in deinem Datenordner.",
   notSaved: "Nicht gespeichert. Wähle, wo deine Daten liegen.",
   chooseStorage: "Speicherort wählen",
@@ -2023,6 +2037,7 @@ const GERMAN: Texts = {
   campaign: "Kampagne",
   freePlay: "Freies Spiel",
   mapTitle: "Kampagne",
+  skipTutorial: "Tutorial überspringen",
   partNames: { tutorial: "Tutorial · Der Garten", chapter1: "Kapitel 1 · Das Ameisennest" },
   levelNames: {
     "first-wings": "Erste Flügel",
