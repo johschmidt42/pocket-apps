@@ -197,7 +197,17 @@ export type SimEvent =
   /** A shot puffball bursts into a cloud of spores and its pieces. */
   | { type: "puff-burst"; x: number; y: number; size: PuffSize }
   /** A gust of wind comes: to the right (1) or to the left (-1). */
-  | { type: "gust"; side: 1 | -1 };
+  | { type: "gust"; side: 1 | -1 }
+  /** A thief took an egg of the ladybugs from its leaf. */
+  | { type: "egg-stolen"; x: number; y: number }
+  /** A thief left the field with an egg. */
+  | { type: "egg-lost"; x: number; y: number }
+  /** Seven picked up an egg. */
+  | { type: "egg-caught"; x: number; y: number }
+  /** An egg is back on its leaf. */
+  | { type: "egg-home"; x: number; y: number }
+  /** A saved egg opens at the end of the level and gives its pollen. */
+  | { type: "egg-open"; x: number; y: number };
 
 /**
  * The event of the burst of a special shot. Its type is the name of the special weapon and "-burst". Each special

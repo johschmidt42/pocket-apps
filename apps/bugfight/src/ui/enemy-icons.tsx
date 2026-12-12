@@ -1189,6 +1189,30 @@ const blownPuffball = (
   </>
 );
 
+/** The eggs of the ladybugs: three golden eggs on a green leaf. */
+const goldenEggs = (
+  <>
+    <path
+      d="M3 27 C7 16 25 13 38 24 C31 35 11 37 3 27 Z"
+      fill="#5f9e36"
+      stroke={OUTLINE}
+      strokeWidth="1.8"
+      strokeLinejoin="round"
+    />
+    <path d="M5 27 Q20 22 36 24" fill="none" stroke="#d8f2a8" strokeWidth="1.4" />
+    {[
+      [11.5, 19, -10],
+      [28.5, 18.5, 10],
+      [20, 16.5, 0],
+    ].map(([x, y, turn]) => (
+      <g key={x} transform={`translate(${String(x)} ${String(y)}) rotate(${String(turn)})`}>
+        <ellipse rx="5.6" ry="8.2" fill="#ffc42e" stroke={OUTLINE} strokeWidth="1.6" />
+        <ellipse cx="-1.8" cy="-3.2" rx="1.3" ry="2.2" fill="#fff6d0" />
+      </g>
+    ))}
+  </>
+);
+
 /**
  * The signs of levels on the map, in place of their numbers (the user, 2026-12-12): the enemy or the hazard that the
  * player meets there. Each level has another sign. A level without a sign shows its number.
@@ -1211,6 +1235,7 @@ export const LEVEL_ICONS: Partial<Record<LevelId, ReactNode>> = {
   puffballs: blownPuffball,
   "leaf-road": leafcutter,
   "mushroom-glade": stinkbug,
+  "egg-thieves": goldenEggs,
   "spider-thicket": weaver,
   "old-oak": mortar,
 };

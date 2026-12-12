@@ -1,3 +1,4 @@
+import { eggsOf } from "./egg-thieves.ts";
 import { expect, test, vi } from "vitest";
 import { BOSS_WAVES, FIRST_WAVE, WAVES, type Wave } from "../content/waves.ts";
 import { CAMPAIGN_LEVELS, wavesOfLevel } from "../content/campaign.ts";
@@ -445,6 +446,23 @@ test("the bot wins the puffballs, and a player that does nothing loses spots and
   const idle = play(1, () => NO_INPUT, 80, "seeds", wave).state;
   expect(idle.player.spots).toBeLessThan(6);
   expect(idle.score).toBe(0);
+}, 60000);
+
+// The egg thieves of chapter 2: the bot shoots them, picks up the eggs and brings them back. With the fire power of the
+// level, the thieves took 10 eggs, and the bot saved all but one. With the fire power 1, it lost all eggs: but it did
+// not die (2026-12-13). A player who does nothing dies: the thieves hunt him when there is no egg to take.
+test("the bot saves most eggs from the egg thieves, and a player that does nothing loses", () => {
+  const level = CAMPAIGN_LEVELS.find((entry) => entry.level.id === "egg-thieves")?.level;
+  if (level === undefined) throw new Error("No egg thieves.");
+  const [wave = {}] = wavesOfLevel(level);
+  const state = createState(1, wave);
+  Object.assign(state.player, { weapon: "seeds", primary: "seeds", level: 3 });
+  Object.assign(state.player, { barrel: "double", core: "pierce" });
+  const bot = createBot();
+  while (state.over === null && state.tick < 90 * TICKS_PER_SECOND) step(state, bot(state));
+  expect(state.over).toBe("won");
+  expect(eggsOf(state).filter((egg) => egg.state === "open").length).toBeGreaterThan(5);
+  expect(play(1, () => NO_INPUT, 80, "seeds", wave).state.over).toBe("lost");
 }, 60000);
 
 // The flood of chapter 1: the bot flies out of the jets and shoots the rafts. With the "Kernspucker", it won with each

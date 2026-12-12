@@ -1,4 +1,5 @@
 import { ARRIVAL } from "./tuning.ts";
+import { THIEF } from "./egg-thieves.ts";
 import { RAFT } from "./flood.ts";
 import { PUFFBALL } from "./puffballs.ts";
 import { BULLET_ANT, GIANT_CUTTER, LEAF_BLADE } from "./minibosses.ts";
@@ -51,6 +52,7 @@ export const ENEMY_KINDS = [
   "honeypot",
   "raft",
   "puffball",
+  "thief",
   "seedcracker",
   "bigseed",
   "giantcutter",
@@ -2644,6 +2646,7 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   honeypot: HONEYPOT,
   raft: RAFT,
   puffball: PUFFBALL,
+  thief: THIEF,
 };
 
 /** The size and the hit points of a kind of enemy. */

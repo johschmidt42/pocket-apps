@@ -23,6 +23,7 @@ import {
   type Fork,
   type ForkWay,
 } from "./forks.ts";
+import { EGG_THIEVES } from "./egg-thieves.ts";
 import { FLOOD } from "./flood.ts";
 import { PUFFBALLS } from "./puffballs.ts";
 import type { SceneForm, SceneName } from "./scenes.ts";
@@ -81,6 +82,7 @@ export const LEVEL_IDS = [
   "giant-leafcutter",
   "leafcutter-workshop",
   "mushroom-glade",
+  "egg-thieves",
   "spider-thicket",
   "old-oak",
   "beetle-workshop",
@@ -91,9 +93,10 @@ export type LevelId = (typeof LEVEL_IDS)[number];
  * The hazards of the hazard levels: the shower of rain, which lasts `seconds`, the nuptial flight, which lasts until
  * its last swarm is gone (`NUPTIAL` in `content/enemies.ts`), the honey chamber, which lasts until its last pass of
  * honeypot ants is gone (`HONEY`), the flood, which lasts until its last raft is gone (`FLOOD` in `content/flood.ts`),
- * and the puffballs, which last until none is left (`PUFFBALLS` in `content/puffballs.ts`).
+ * the puffballs, which last until none is left (`PUFFBALLS` in `content/puffballs.ts`), and the egg thieves, which last
+ * until the saved eggs are open (`EGG_THIEVES` in `content/egg-thieves.ts`).
  */
-export const HAZARDS = ["rain", "nuptial", "honey", "flood", "puffballs"] as const;
+export const HAZARDS = ["rain", "nuptial", "honey", "flood", "puffballs", "eggs"] as const;
 export type Hazard = (typeof HAZARDS)[number];
 
 /**
@@ -195,7 +198,8 @@ export type LessonStep =
  *   the drops and shoots the ants. It ends after its last pass. Or it is the flood (`sim/flood.ts`): rafts of fire ants
  *   drift down, and jets of water shoot out of the walls. It ends after its last raft. Or it is the puffballs
  *   (`sim/puffballs.ts`): the wind blows them through the field, and a shot one bursts into smaller ones. It ends when
- *   none is left.
+ *   none is left. Or it is the egg thieves (`sim/egg-thieves.ts`): ground beetles steal the eggs of the ladybugs, and
+ *   Seven brings them back. Each saved egg gives pollen at the end.
  * - "boss": a boss fight. Only the boss has pollen: all of it falls when it bursts (`sim/pollen-budget.ts`).
  *   The player beats each boss only one time (`isClosed()`). Each boss drops a heart (`heartOf()`).
  * - "workshop": no enemies, and the player controls nothing: a tree comes in at the right, the mechanic waves out of
@@ -248,7 +252,7 @@ export type CampaignLevel = {
   | {
       id: LevelId;
       kind: "hazard";
-      hazard: "nuptial" | "honey" | "flood" | "puffballs";
+      hazard: "nuptial" | "honey" | "flood" | "puffballs" | "eggs";
       form?: SceneForm;
     }
   | {
@@ -721,6 +725,9 @@ export const CAMPAIGN: CampaignPart[] = [
         amount: 1,
         onlyPrimary: false,
       },
+      // The second hazard level of the chapter: golden ground beetles steal the eggs of the ladybugs. Seven shoots them and
+      // brings the eggs back. Each saved egg gives pollen.
+      { id: "egg-thieves", pollen: 80, kind: "hazard", hazard: "eggs", form: "thicket" },
       // In the dark thicket: the webs of the orb weavers, the fireflies and their females, and the spider mothers.
       {
         id: "spider-thicket",
@@ -1181,7 +1188,7 @@ export function wavesOfLevel(level: CampaignLevel): Wave[] {
   }
 }
 
-/** The wave of a hazard level: its rain, its nuptial flight, its honeypot ants, its flood or its puffballs. */
+/** The wave of a hazard level: its rain, its nuptial flight, its honeypot ants, its flood, its puffballs or its egg thieves. */
 function hazardWave(level: Extract<CampaignLevel, { kind: "hazard" }>): Wave {
   switch (level.hazard) {
     case "rain":
@@ -1194,6 +1201,8 @@ function hazardWave(level: Extract<CampaignLevel, { kind: "hazard" }>): Wave {
       return { flood: { rafts: FLOOD.rafts, jets: FLOOD.jets } };
     case "puffballs":
       return { puffballs: { balls: PUFFBALLS.balls, gusts: PUFFBALLS.gusts } };
+    case "eggs":
+      return { eggThieves: { thieves: EGG_THIEVES.thieves } };
   }
 }
 

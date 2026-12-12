@@ -89,6 +89,12 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   // The puffballs: a gust comes, and a shot one bursts into a cloud of spores.
   gust: "windGust",
   "puff-burst": "deathPuffball",
+  // The eggs of the ladybugs: the alarm, the catch, the way home, the loss, and the pollen at the end.
+  "egg-stolen": "eggStolen",
+  "egg-caught": "pollen",
+  "egg-home": "eggHome",
+  "egg-lost": "eggLost",
+  "egg-open": "eggHome",
   "seed-crack": "seedCrack",
   "seed-toss": "seedToss",
   "seed-slam": "seedSlam",
@@ -154,6 +160,7 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   eggsac: "sac",
   nest: "paper",
   puffball: "paper",
+  thief: "shell",
   wasp: "wasp",
   hornet: "wasp",
   mosquito: "mosquito",
@@ -224,6 +231,7 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   raft: "deathRaft",
   // The thin skin of a puffball tears. Its burst has its own event ("puff-burst").
   puffball: "hitPaper",
+  thief: "deathThief",
   // A big seed cracks as the grain in the jaws of the seed cracker.
   bigseed: "seedCrack",
   // A leaf blade of the giant leafcutter tears.

@@ -1572,6 +1572,42 @@ export type Puffball = EnemyBase & {
   rollY: number;
 };
 
+/**
+ * A golden ground beetle that steals the eggs of the ladybugs. See `EGG_THIEVES` in `content/egg-thieves.ts` and
+ * `egg-thieves.ts`. `aimX` and `aimY` are the direction of its head.
+ */
+export type Thief = EnemyBase & {
+  kind: "thief";
+  /**
+   * - "running": it runs to its egg. - "grabbing": it stands at the egg and takes it. - "carrying": it carries the egg
+   * up and out of the field. - "hunting": there is no egg to take, it runs after Seven. - "leaving": it runs away.
+   */
+  state: "running" | "grabbing" | "carrying" | "hunting" | "leaving";
+  aimX: number;
+  aimY: number;
+  /** The id of the egg that it wants or carries. */
+  egg: number | null;
+  /** The ticks until it can squirt its acid. */
+  spitTicks: number;
+};
+
+/** A ladybug egg in the level of the egg thieves: it is no enemy. */
+export type Egg = {
+  id: number;
+  homeX: number;
+  homeY: number;
+  x: number;
+  y: number;
+  prevX: number;
+  prevY: number;
+  /**
+   * - "home": on its leaf. - "stolen": in the jaws of a thief. - "lying": on the ground, where a thief lost it.
+   * - "carried": Seven has it. - "returning": it flies to its place on the leaf. - "lost": a thief took it out of the
+   * field. - "open": at the end, it opened and gave its pollen.
+   */
+  state: "home" | "stolen" | "lying" | "carried" | "returning" | "lost" | "open";
+};
+
 export type Enemy =
   | Ant
   | Carpenter
@@ -1615,6 +1651,7 @@ export type Enemy =
   | Honeypot
   | Raft
   | Puffball
+  | Thief
   | SeedCracker
   | BigSeed
   | GiantCutter
@@ -1673,6 +1710,8 @@ export type Attacks = {
   raft: { next: number };
   /** The puffballs: the number of the next big one in its list, and those that burst: their pieces fly out next. */
   puffball: { next: number; bursts: Puffball[] };
+  /** The egg thieves: the number of the next thief in its list, the eggs, and the ticks until the next saved egg opens. */
+  thief: { next: number; openTicks: number; eggs: Egg[] };
 };
 
 /** A burst of a caterpillar in this tick. */
@@ -1723,6 +1762,8 @@ export type Pollen = LootMotion & {
   bounces: number;
   /** 0 while the clump moves. Then the ticks since it lies still. */
   restTicks: number;
+  /** True for pollen that Seven earned already: it flies to him from any distance (`sendPollen()`). */
+  homing?: boolean;
 };
 
 /** A drop in its bubble (`content/drops.ts`). It sinks and sways around `homeX`. */

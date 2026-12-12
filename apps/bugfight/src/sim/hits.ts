@@ -2,6 +2,7 @@ import { isShowerRunning } from "./rain.ts";
 import { fallHurts } from "./cavein.ts";
 import { isNuptialRunning } from "./nuptial.ts";
 import { floodHurts, isFloodRunning } from "./flood.ts";
+import { areEggsInDanger } from "./egg-thieves.ts";
 import { isHoneyRunning } from "./honey.ts";
 import { arePuffballsComing } from "./puffballs.ts";
 import { isLessonRunning } from "./lesson.ts";
@@ -395,9 +396,9 @@ export function blastHits(state: GameState, events: SimEvent[]): void {
  * example when the last enemy burst by itself). In a hazard level, pollen that Seven did not shoot is lost.
  */
 function dropRest(state: GameState): void {
-  const { rain, nuptial, honey, flood, puffballs } = state.wave;
+  const { rain, nuptial, honey, flood, puffballs, eggThieves } = state.wave;
   if (state.round.budget === null || rain !== undefined) return;
-  if ([nuptial, honey, flood, puffballs].some((hazard) => hazard !== undefined)) return;
+  if ([nuptial, honey, flood, puffballs, eggThieves].some((hazard) => hazard !== undefined)) return;
   dropClumps(state, 0, FIELD.height * 0.15, openGrains(state));
 }
 
@@ -424,6 +425,8 @@ export function checkWon(state: GameState, events: SimEvent[]): void {
   if (isFloodRunning(state)) return;
   // The level of the puffballs is won when none is left.
   if (arePuffballsComing(state)) return;
+  // The level of the egg thieves is won when all saved eggs are open.
+  if (areEggsInDanger(state)) return;
   if (round.next.length > 0) {
     round.breakTicks = ticksOf(
       state.enemies.length > 0 ? STAYING_BREAK_SECONDS : WAVE_BREAK_SECONDS,

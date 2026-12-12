@@ -11,6 +11,8 @@ import { groupOf } from "../content/waves.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { LOW_WAYS } from "./formations.ts";
 import { FLOOD } from "../content/flood.ts";
+import { EGG_THIEVES } from "../content/egg-thieves.ts";
+import { eggsOf } from "./egg-thieves.ts";
 import { floodJets } from "./flood.ts";
 import { harmDistanceOf } from "./stink.ts";
 import { isBiting, isWebSpider } from "./weavers.ts";
@@ -19,6 +21,10 @@ import { isBiting, isWebSpider } from "./weavers.ts";
 const SPEED = 700;
 /** The bot flies at this height with the "Kernspucker". Its stones reach each row from here. */
 const HEIGHT = -140;
+/** It guards the eggs of the ladybugs at this height: under the thieves with an egg, and near the leaves. */
+const EGG_HEIGHT = -270;
+/** The bot never goes lower than this when it goes down out of the way of an enemy. */
+const LOWEST = -400;
 /** With the gas, the bot flies this far under the lowest enemy of its column: the gas has a short reach. */
 const GAS_DISTANCE = 230;
 /** Two enemies are in the same column if their x places differ by less than this. */
@@ -107,9 +113,13 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     const all = state.enemies.filter((enemy) => enemy.state !== "waiting" && !botIgnores(enemy));
     // The spiders in their webs first: their webs protect the others. The bot does not follow a spider that bites.
     const spiders = all.filter((enemy) => isWebSpider(enemy) && !isBiting(enemy));
-    const targets = spiders.length > 0 ? spiders : all;
+    // A thief with an egg comes before the others.
+    const robbers = all.filter((enemy) => enemy.kind === "thief" && enemy.state === "carrying");
+    const targets = spiders.length > 0 ? spiders : robbers.length > 0 ? robbers : all;
+    // It guards the eggs of the ladybugs from a lower place.
+    const height = eggsOf(state).length > 0 ? EGG_HEIGHT : HEIGHT;
     let wantX = player.x;
-    let wantY = HEIGHT;
+    let wantY = height;
     let nearest = Infinity;
     let target: Enemy | undefined;
     for (const enemy of targets) {
@@ -120,7 +130,8 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
         target = enemy;
       }
       // An enemy on its way in comes near: go down, out of its way.
-      if (Math.hypot(enemy.x - player.x, enemy.y - player.y) < 110) wantY = HEIGHT - 200;
+      if (Math.hypot(enemy.x - player.x, enemy.y - player.y) < 110)
+        wantY = Math.max(height - 200, LOWEST);
     }
     const hint = lessonHint(state);
     // A lesson asks for the gas: the bot takes it. Without the gas (the campaign), it keeps its primary weapon.
@@ -128,11 +139,15 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
       hint === "gas" || hint === "spray" ? "spray" : weaponFor(target, own, player.primary);
     const weapon = wanted === "spray" && !player.hasGas ? player.primary : wanted;
     const aimed = nearest < 50;
-    if (weapon === "spray" && wantY === HEIGHT) {
+    if (weapon === "spray" && wantY === height) {
       const column = targets.filter((enemy) => Math.abs(enemy.x - wantX) < COLUMN_WIDTH);
       const lowest = Math.min(...column.map((enemy) => enemy.y));
       if (Number.isFinite(lowest)) wantY = lowest - GAS_DISTANCE;
     }
+
+    // An egg on the ground, or the eggs that the bot brings home: it flies there, and it still fires at what is over it.
+    const errand = eggErrand(state, robbers.length > 0);
+    if (errand !== null) ({ x: wantX, y: wantY } = errand);
 
     // A drop that flies at the bot: go to the side of its path. A drop of an ant falls straight down: then the
     // bot only moves to the left or the right.
@@ -397,6 +412,23 @@ function outOfRisingLanes(state: GameState, wantX: number): number {
     x = Math.abs(wanted) < FIELD.width / 2 - EDGE_KEEP ? wanted : enemy.x - side * (keep + 10);
   }
   return x;
+}
+
+/**
+ * Where the bot flies for the eggs of the ladybugs: to the nearest egg on the ground, then to the nearest leaf with the
+ * eggs that it has. Null if there is nothing to do; with a thief that gets away (`alarm`), only an egg nearby counts.
+ */
+function eggErrand(state: GameState, alarm: boolean): { x: number; y: number } | null {
+  const { player } = state;
+  const far = (place: { x: number; y: number }) =>
+    Math.hypot(place.x - player.x, place.y - player.y);
+  const nearest = <T extends { x: number; y: number }>(places: T[]) =>
+    places.sort((a, b) => far(a) - far(b))[0];
+  const eggs = eggsOf(state);
+  const lying = nearest(eggs.filter((egg) => egg.state === "lying"));
+  if (lying !== undefined && (!alarm || far(lying) < 260)) return lying;
+  if (alarm || !eggs.some((egg) => egg.state === "carried")) return null;
+  return nearest([...EGG_THIEVES.leaves]) ?? null;
 }
 
 /** The bot keeps this far from the middle of a jet of the flood. */

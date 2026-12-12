@@ -32,6 +32,8 @@ import { drone } from "../models/drone.ts";
 import { honeypot } from "../models/honeypot.ts";
 import { raft } from "../models/raft.ts";
 import { puffball } from "../models/puffball.ts";
+import { thief } from "../models/thief.ts";
+import { thiefWarning } from "../sim/egg-thieves.ts";
 import { PUFFBALL } from "../content/puffballs.ts";
 import { puffBodyOf } from "../sim/puffballs.ts";
 import { RAFT } from "../content/flood.ts";
@@ -1338,6 +1340,30 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       fastest: 380,
     },
     size: (enemy) => puffBodyOf(enemy.size).radius / PUFFBALL.radius,
+  },
+  // A golden ground beetle runs over the ground: its figure turns with its way. `eggs-view.ts` draws the egg in its jaws.
+  thief: {
+    figure: thief,
+    motion: byState({
+      running: "run",
+      grabbing: "grab",
+      carrying: "carry",
+      hunting: "run",
+      leaving: "run",
+    }),
+    attackMotions: ["grab"],
+    input: (enemy) => ({ ripe: thiefWarning(enemy) }),
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: true }),
+    carrier: null,
+    lantern: null,
+    // Its green and gold covers, its copper neck shield.
+    splinters: {
+      ...SPLINTERS,
+      count: 16,
+      colors: [new Color("#2f9a52"), new Color("#d9a52c"), new Color("#b5622a")],
+      size: 7,
+      fastest: 480,
+    },
   },
 };
 

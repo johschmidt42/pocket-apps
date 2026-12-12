@@ -1,6 +1,7 @@
 import { showsRainHint } from "./rain.ts";
 import { showsNuptialHint, showsPerfectHint } from "./nuptial.ts";
 import { showsRoofHint } from "./cavein.ts";
+import { showsEggHint } from "./egg-thieves.ts";
 import { showsFloodHint } from "./flood.ts";
 import { showsPuffHint } from "./puffballs.ts";
 import { showsHoneyHint } from "./honey.ts";
@@ -97,6 +98,7 @@ export type LessonHint =
   | "honey"
   | "flood"
   | "puffballs"
+  | "eggs"
   | "heart";
 
 /** Starts a lesson with its first step. The game calls it for a new game of a lesson. */
@@ -140,6 +142,7 @@ export function lessonHint(state: GameState): LessonHint | null {
   if (showsHoneyHint(state)) return "honey";
   if (showsFloodHint(state)) return "flood";
   if (showsPuffHint(state)) return "puffballs";
+  if (showsEggHint(state)) return "eggs";
   if (lesson === null) return null;
   const step = lesson.steps[lesson.step];
   if (step === undefined) return null;

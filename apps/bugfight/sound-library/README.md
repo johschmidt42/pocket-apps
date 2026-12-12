@@ -714,6 +714,17 @@ The sounds of the first hazard level of chapter 2. A shot puffball has two sound
 | `puffBurst-*` | 0.7     | play  | all, A to C (`deathPuffball`) | A dry ripe puffball mushroom bursts with a soft papery pop and a short airy puff of dust, light and dry, no voice                                |
 | `windGust-*`  | 2.6     | play  | all, A and B                  | A single strong gust of wind sweeps across a forest clearing from one side to the other, dry leaves rustle and tumble along, then calm, no voice |
 
+## The egg thieves (2026-12-13)
+
+The sounds of the second hazard level of chapter 2. A saved egg that opens at the end of the level sounds as an egg that is back on its leaf.
+
+| File           | Seconds | Style | Used         | Prompt                                                                                                                                  |
+| -------------- | ------- | ----- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `deathThief-*` | 0.7     | play  | all, A to C  | A shiny metal green ground beetle is hit and dies, a crisp hard shell crack with a short angry insect hiss that stops                   |
+| `eggStolen-*`  | 0.8     | play  | all, A and B | A tiny worried alarm chirp of a cute insect, two quick high squeaks, something precious is stolen, cartoon game sound                   |
+| `eggHome-*`    | 0.7     | play  | all, A and B | A soft warm sparkling chime as a precious golden egg is safely back in its nest, two rising notes, gentle and happy, cartoon game sound |
+| `eggLost-*`    | 1.0     | play  | all, A and B | A short sad falling tone of a tiny wooden flute, two notes down, something precious is lost, cartoon game sound                         |
+
 ## The wingbeat of the insects (2026-12-03)
 
 The frequency of the wingbeat is the tone of the buzz of an insect. Values from the research:

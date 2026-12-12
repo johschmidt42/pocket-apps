@@ -150,6 +150,16 @@ export function dropPollen(state: GameState, x: number, y: number, grains: numbe
 }
 
 /**
+ * Pollen that Seven earned already (a saved egg of the ladybugs): the clump pops up and flies to him from any distance.
+ */
+export function sendPollen(state: GameState, x: number, y: number, grains: number): void {
+  const before = state.loot.length;
+  dropPollen(state, x, y, grains);
+  const clump = state.loot[before];
+  if (clump?.kind === "pollen") clump.homing = true;
+}
+
+/**
  * A dead boss drops a shower of `clumps` clumps of pollen. It falls only when the boss bursts (`BOSS_DEATH`): until
  * then, its body still shakes in the picture (the user's wish, 2026-12-12). No drop by chance: the fight is over.
  */
@@ -204,6 +214,11 @@ function collect(state: GameState, piece: Loot, events: SimEvent[]): void {
   }
   state.score += piece.grains;
   events.push({ type: "loot-collected", x: piece.x, y: piece.y, grains: piece.grains });
+}
+
+/** True for pollen that flies to Seven from any distance. First it pops up. */
+export function isHoming(piece: Loot): boolean {
+  return piece.kind === "pollen" && piece.homing === true && piece.speedY < 0;
 }
 
 /** Moves a clump of pollen that falls: it hops at the bottom edge, each time less high, then it lies still. */
@@ -273,7 +288,7 @@ export function moveLoot(state: GameState, events: SimEvent[]): void {
       collect(state, piece, events);
       continue;
     }
-    if (alive && distance < LOOT.magnetDistance) {
+    if (alive && (distance < LOOT.magnetDistance || isHoming(piece))) {
       // The magnet: the piece flies straight to Seven. A drop takes its home with it.
       const part = Math.min((LOOT.magnetSpeed * TICK_SECONDS) / distance, 1);
       piece.x += dx * part;

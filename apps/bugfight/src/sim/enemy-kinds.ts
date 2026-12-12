@@ -173,7 +173,9 @@ import {
   nuptialFlies,
   swarmerDied,
 } from "./nuptial.ts";
+import { THIEF } from "../content/egg-thieves.ts";
 import { RAFT } from "../content/flood.ts";
+import { addThieves, firstThiefAttack, moveThief, thiefDied, thievesCome } from "./egg-thieves.ts";
 import {
   addPuffballs,
   firstPuffAttack,
@@ -1020,6 +1022,18 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     botKeep: (ball) => puffBodyOf(ball.size).radius + 55,
     botWeapon: () => "own",
   },
+  // A golden ground beetle that steals eggs (see `egg-thieves.ts`). Its kind brings the whole level: the thieves and the
+  // eggs.
+  thief: {
+    ...PLAIN,
+    add: addThieves,
+    move: moveThief,
+    startAttacks: thievesCome,
+    onDeath: thiefDied,
+    lootless: true,
+    botKeep: () => THIEF.radius + 50,
+    botWeapon: () => "own",
+  },
 };
 
 /** The line of the attack of an enemy that attacks in a straight line now (see `inLine`), else `null`. */
@@ -1071,5 +1085,6 @@ export function firstAttacks(): Attacks {
     honeypot: firstHoneyAttack(),
     raft: firstFloodAttack(),
     puffball: firstPuffAttack(),
+    thief: firstThiefAttack(),
   };
 }

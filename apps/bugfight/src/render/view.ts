@@ -53,6 +53,7 @@ import { createBossMarksView } from "./boss-marks-view.ts";
 import { createLeafPileView } from "./leaf-pile-view.ts";
 import { createBurrowView } from "./burrow-view.ts";
 import { createFloodView } from "./flood-view.ts";
+import { createEggsView } from "./eggs-view.ts";
 import { createWindView } from "./wind-view.ts";
 import { createSeedPileView } from "./seed-pile-view.ts";
 import { createLanternsView } from "./lanterns-view.ts";
@@ -195,6 +196,7 @@ const SCENE_ORDER = [
   "burrow",
   "flood",
   "wind",
+  "eggs",
   "leapMark",
   "bossMarks",
   "enemies",
@@ -208,6 +210,7 @@ const SCENE_ORDER = [
   "blasts",
   "specialBursts",
   "jets",
+  "carriedEggs",
   "shells",
   "drops",
   "seeds",
@@ -257,6 +260,7 @@ const UPDATE_ORDER = allLayers([
   "burrow",
   "flood",
   "wind",
+  "eggs",
   "leapMark",
   "bossMarks",
   "enemies",
@@ -270,6 +274,7 @@ const UPDATE_ORDER = allLayers([
   "specialBursts",
   "specials",
   "jets",
+  "carriedEggs",
   "shells",
   "drops",
   "seeds",
@@ -330,6 +335,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const seedPile = createSeedPileView();
   const flood = createFloodView();
   const wind = createWindView();
+  const eggs = createEggsView();
   const drops = createDropsView();
   const seeds = createSeedsView();
   const refills = createRefillsView();
@@ -371,7 +377,11 @@ function createView(container: HTMLElement, scene: SceneName): View {
         else if (arriving) {
           const way = arrived === null ? 0 : arrived - left;
           pace = moment.seconds > 0 ? way / (background.groundSpeed * moment.seconds) : 0;
-        } else pace = paceToward(pace, here ? 0 : 1, moment.seconds);
+        } else {
+          // The leaves with the eggs of the ladybugs do not move: the ground stands still there.
+          const stands = here || state.wave.eggThieves !== undefined;
+          pace = paceToward(pace, stands ? 0 : 1, moment.seconds);
+        }
         arrived = arriving ? left : null;
         background.update(moment.seconds, pace);
       },
@@ -557,6 +567,25 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: null,
       dispose: burrow.dispose,
+    },
+    // The eggs of the ladybugs and their leaves. It moves the carried eggs too.
+    eggs: {
+      object: eggs.floor,
+      update: (state, moment) => {
+        eggs.update(state, moment.alpha, moment.seconds);
+      },
+      reset: null,
+      dispose: eggs.dispose,
+    },
+    carriedEggs: {
+      object: eggs.carried,
+      update: () => {
+        // Nothing: see the eggs.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the eggs.
+      },
     },
     wind: {
       object: wind.object,

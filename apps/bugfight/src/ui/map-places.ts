@@ -49,6 +49,7 @@ export const MAP_PLACES: Record<LevelId, MapPlace> = {
   "giant-leafcutter": { x: 83, y: 30, place: "top-[30cqw] left-[83cqw]", size: "mini" },
   "leafcutter-workshop": { x: 75, y: 18, place: "top-[18cqw] left-[75cqw]", size: "step" },
   "mushroom-glade": { x: 61, y: 15, place: "top-[15cqw] left-[61cqw]", size: "step" },
+  "egg-thieves": { x: 47, y: 16, place: "top-[16cqw] left-[47cqw]", size: "step" },
   "spider-thicket": { x: 33, y: 14.5, place: "top-[14.5cqw] left-[33cqw]", size: "step" },
   "old-oak": { x: 19, y: 18, place: "top-[18cqw] left-[19cqw]", size: "step" },
   "beetle-workshop": { x: 25, y: 27, place: "top-[27cqw] left-[25cqw]", size: "step" },

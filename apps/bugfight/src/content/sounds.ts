@@ -97,6 +97,7 @@ export const SOUND_NAMES = [
   "deathHoneypot",
   "deathRaft",
   "deathPuffball",
+  "deathThief",
   "hitHoney",
   "honeyDrop",
   "seedCrack",
@@ -232,6 +233,9 @@ export const SOUND_NAMES = [
   "jetCrack",
   "jetBurst",
   "windGust",
+  "eggStolen",
+  "eggHome",
+  "eggLost",
   "jawOpen",
   "jawDash",
   "jawSnap",
@@ -894,6 +898,7 @@ export const SOUNDS = {
   deathPrincess: takes("deathPrincess", [0.4, 0.46, 0.42], 0.4), // -33
   deathRaft: takes("raftBurst", [0.54, 0.54, 0.62], 0.3), // -31
   deathPuffball: takes("puffBurst", [0.36, 0.4, 0.38], 0.35), // -33
+  deathThief: takes("deathThief", [0.54, 0.41, 0.54], 0.2), // -31
   deathHoneypot: takes("deathHoneypot", [0.68, 0.63, 0.75], 0.4), // -31
   hitHoney: takes("hitHoney", [0.65, 1.02, 0.61], 0.08), // -38
   honeyDrop: takes("honeyDrop", [0.54, 0.55, 0.23], 0.2), // -38
@@ -1066,6 +1071,10 @@ export const SOUNDS = {
   }, // -38
   jetCrack: takes("jetCrack", [0.48, 0.46, 0.48], 0.3), // -32
   jetBurst: takes("jetBurst", [0.59, 0.55, 0.56], 0.2), // -29
+  // The egg thieves of chapter 2: the alarm, an egg on its leaf again, and an egg that is lost.
+  eggStolen: takes("eggStolen", [0.41, 0.42], 0.4), // -31
+  eggHome: takes("eggHome", [0.42, 0.47], 0.1), // -33
+  eggLost: takes("eggLost", [0.38, 0.4], 0.4), // -32
   // The puffballs of chapter 2: a gust of wind with dry leaves.
   windGust: takes("windGust", [0.29, 0.3], 0.2), // -34
   // The attack of a trap-jaw ant: it opens its jaws (a warning), jumps in a flash, and snaps. The user did not hear the

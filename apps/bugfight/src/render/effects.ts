@@ -552,6 +552,19 @@ const SPORE_CLOUDS: Record<PuffSize, Burst> = {
   small: { ...SPORES, count: 9, fastest: 130, size: 9, seconds: 0.7 },
 };
 
+/** Seven picks up an egg: a few golden sparks. */
+const EGG_SPARKS: Burst = {
+  look: "star",
+  count: 8,
+  colors: [glow("#ffe27a"), glow("#ffc02a")],
+  slowest: 60,
+  fastest: 220,
+  size: 8,
+  seconds: 0.5,
+};
+/** A thief takes an egg: red sparks fly from its leaf. The player must look there. */
+const EGG_ALARM: Burst = { ...EGG_SPARKS, count: 12, colors: [glow("#ff5a3a"), glow("#ffb02a")] };
+
 /** The roof cracks over the place where a big clod will land: sand trickles down there, pale and soft. */
 const ROOF_SAND: Burst = {
   look: "puff",
@@ -1042,6 +1055,20 @@ export function createEffects(seed: number): Effects {
           // A puffball bursts: a cloud of brown spores, the larger the puffball, the larger the cloud.
           case "puff-burst":
             particles.burst(event.x, event.y, SPORE_CLOUDS[event.size]);
+            break;
+          // The eggs of the ladybugs: a golden ring where Seven picks one up, where one is home again, and where a saved
+          // one opens. `eggs-view.ts` draws the eggs.
+          case "egg-caught":
+            particles.burst(event.x, event.y, EGG_SPARKS);
+            break;
+          case "egg-home":
+          case "egg-open":
+            particles.burst(event.x, event.y, PERFECT_RING);
+            break;
+          case "egg-stolen":
+            particles.burst(event.x, event.y, EGG_ALARM);
+            break;
+          case "egg-lost":
             break;
           // A gust of wind: `wind-view.ts` draws it.
           case "gust":
