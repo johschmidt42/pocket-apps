@@ -7,13 +7,14 @@ import { OWN, card, fran, openApp, savedData, waitForSave } from "./test-app.tsx
 vi.setConfig({ testTimeout: 15_000 });
 
 describe("Trainingsbuch: favorites and the workouts to do next", () => {
-  it("marks a workout as favorite and as next, and shows it in the tab Listen", async () => {
+  it("marks a workout as favorite and as next, and shows it in both tabs", async () => {
     const { folder, user } = await openApp();
 
-    await user.click(screen.getByRole("tab", { name: "Listen" }));
+    await user.click(screen.getByRole("tab", { name: "Als Nächstes" }));
     expect(
       screen.getByText("Noch nichts geplant. Öffne ein Workout und tippe auf „Als Nächstes“."),
     ).toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: "Favoriten" }));
     expect(
       screen.getByText("Noch keine Favoriten. Öffne ein Workout und tippe auf „Favorit“."),
     ).toBeInTheDocument();
@@ -36,11 +37,11 @@ describe("Trainingsbuch: favorites and the workouts to do next", () => {
     await waitForSave();
     expect(savedData(folder)).toMatchObject({ favorites: ["fran"], upNext: ["fran"] });
 
-    await user.click(screen.getByRole("tab", { name: "Listen" }));
+    // The cards in the list are the cards of the tab Workouts, with all marks.
+    await user.click(screen.getByRole("tab", { name: "Favoriten" }));
     await user.click(
       within(screen.getByRole("list", { name: "Favoriten" })).getByRole("button", {
-        name: "Fran",
-        description: "The Girls · For Time",
+        name: "Fran Noch nicht gemacht, Als Nächstes, Favorit",
       }),
     );
     expect(screen.getByRole("heading", { level: 2, name: "Fran" })).toBeInTheDocument();
@@ -58,7 +59,7 @@ describe("Trainingsbuch: favorites and the workouts to do next", () => {
       favorites: ["cindy", "fran", "own1", "gone"],
       upNext: ["fran"],
     });
-    await user.click(screen.getByRole("tab", { name: "Listen" }));
+    await user.click(screen.getByRole("tab", { name: "Favoriten" }));
 
     const favorites = screen.getByRole("list", { name: "Favoriten" });
     // An ID without a workout does not show.
@@ -80,6 +81,7 @@ describe("Trainingsbuch: favorites and the workouts to do next", () => {
     ).toHaveFocus();
 
     // The last row of a list: the focus goes to the heading.
+    await user.click(screen.getByRole("tab", { name: "Als Nächstes" }));
     await user.click(screen.getByRole("button", { name: "Fran aus „Als Nächstes“ entfernen" }));
     expect(screen.getByRole("heading", { name: "Als Nächstes" })).toHaveFocus();
 

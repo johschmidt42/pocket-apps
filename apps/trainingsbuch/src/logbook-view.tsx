@@ -3,19 +3,28 @@ import { isOneOf } from "@pocket-apps/core/one-of";
 import { useSubPage } from "@pocket-apps/core/sub-page";
 import { Button } from "@pocket-apps/ui/components/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@pocket-apps/ui/components/tabs";
-import { Plus, Sparkles } from "lucide-react";
+import { SortHint } from "@pocket-apps/ui/sort-hint";
+import { Dumbbell, History, ListCheck, PersonStanding, Plus, Sparkles, Star } from "lucide-react";
 import { useState } from "react";
 import { AiEntryDialog, type AiEntryState } from "./ai-entry-dialog.tsx";
 import { NO_EXERCISE_FILTER, type ExerciseFilter } from "./exercise-filter.ts";
 import { ExerciseLibrary } from "./exercise-library.tsx";
 import { HistoryList } from "./history-list.tsx";
-import { inListsOf, toggleInList } from "./lists.ts";
-import { ListsView } from "./lists-view.tsx";
+import {
+  LIST_LABELS,
+  LISTS,
+  inListsOf,
+  moveInList,
+  stepInList,
+  toggleInList,
+  workoutsOf,
+} from "./lists.ts";
 import { ResultDialog, type ResultDraft } from "./result-dialog.tsx";
 import { photoFilesOf } from "./photo-files.ts";
 import { useDataFile, type Result } from "./schema.ts";
 import { WorkoutDetail } from "./workout-detail.tsx";
 import { WorkoutDialog, type WorkoutDialogState } from "./workout-dialog.tsx";
+import { SortedList } from "./sorted-list.tsx";
 import { WorkoutList } from "./workout-list.tsx";
 import {
   allWorkouts,
@@ -30,8 +39,17 @@ import {
   upsertWorkout,
 } from "./workouts.ts";
 
-const TABS = ["workouts", "lists", "history", "exercises"] as const;
+const TABS = ["workouts", "upNext", "favorites", "history", "exercises"] as const;
 type Tab = (typeof TABS)[number];
+
+/** The name and the symbol of each tab. The lists have the symbols of the marks on the cards. */
+const TAB_INFO: Record<Tab, { label: string; Icon: typeof Star }> = {
+  workouts: { label: "Workouts", Icon: Dumbbell },
+  upNext: { label: LIST_LABELS.upNext, Icon: ListCheck },
+  favorites: { label: LIST_LABELS.favorites, Icon: Star },
+  history: { label: "Verlauf", Icon: History },
+  exercises: { label: "Übungen", Icon: PersonStanding },
+};
 
 export type LogbookViewProps = {
   /** Only for tests: a fake for the requests to the AI. */
@@ -68,6 +86,7 @@ export function LogbookView({ ask }: LogbookViewProps) {
 
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-4 p-4">
+      <SortHint />
       {open ? (
         <WorkoutDetail
           workout={open}
@@ -120,11 +139,23 @@ export function LogbookView({ ask }: LogbookViewProps) {
           className="flex flex-col gap-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <TabsList className="grid w-full grid-cols-4 sm:flex sm:w-fit">
-              <TabsTrigger value="workouts">Workouts</TabsTrigger>
-              <TabsTrigger value="lists">Listen</TabsTrigger>
-              <TabsTrigger value="history">Verlauf</TabsTrigger>
-              <TabsTrigger value="exercises">Übungen</TabsTrigger>
+            {/* Five names do not fit on a phone: there, only the open tab shows its name. */}
+            <TabsList className="w-full sm:w-fit">
+              {TABS.map((value) => {
+                const { label, Icon } = TAB_INFO[value];
+                return (
+                  // The label names the tab also where its text does not show.
+                  <TabsTrigger key={value} value={value} aria-label={label} className="group/tab">
+                    <Icon data-icon="inline-start" />
+                    <span
+                      aria-hidden="true"
+                      className="hidden group-data-active/tab:inline sm:inline"
+                    >
+                      {label}
+                    </span>
+                  </TabsTrigger>
+                );
+              })}
             </TabsList>
             <div className="flex flex-wrap gap-2">
               <Button
@@ -166,10 +197,27 @@ export function LogbookView({ ask }: LogbookViewProps) {
             />
           </TabsContent>
 
-          <TabsContent value="lists" className="flex flex-col gap-4">
-            <h2 className="sr-only">Listen</h2>
-            <ListsView onOpen={openWorkout} />
-          </TabsContent>
+          {LISTS.map((list) => (
+            <TabsContent key={list} value={list} className="flex flex-col gap-4">
+              <SortedList
+                list={list}
+                workouts={workoutsOf(data, list, workouts)}
+                results={data.results}
+                lists={data}
+                display={display}
+                onDrop={(draggedId, targetId, position) => {
+                  update((current) => moveInList(current, list, draggedId, targetId, position));
+                }}
+                onStep={(workoutId, direction) => {
+                  update((current) => stepInList(current, list, workoutId, direction));
+                }}
+                onRemove={(workoutId) => {
+                  update((current) => toggleInList(current, list, workoutId));
+                }}
+                onOpen={openWorkout}
+              />
+            </TabsContent>
+          ))}
 
           <TabsContent value="history" className="flex flex-col gap-4">
             <h2 className="sr-only">Verlauf</h2>
