@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { App } from "./app.tsx";
-import { card, chip, openApp, savedData, waitForSave } from "./test-app.tsx";
+import { card, chip, fran, openApp, savedData, waitForSave } from "./test-app.tsx";
 
 // These tests render the whole app with the list of all 360 workouts. See "Longer time limit for
 // the tests of the whole trainingsbuch app" in docs/decisions.md.
@@ -33,6 +33,28 @@ describe("Trainingsbuch: the list of workouts", () => {
     expect(screen.getByRole("button", { name: "Fran Noch nicht gemacht" })).toBeInTheDocument();
     await user.type(screen.getByRole("searchbox", { name: "Suchen" }), " zzz");
     expect(screen.getByText("Kein Workout passt zu „thruster pull zzz“.")).toBeInTheDocument();
+  });
+
+  it("shows The Girls in four groups, in the order of the poster", async () => {
+    await openApp({ workouts: [], results: [fran("r1", 245)] });
+
+    const girls = screen.getByRole("region", { name: "The Girls" });
+    const groups = within(girls).getAllByRole("region");
+    expect(groups.map((group) => group.getAttribute("aria-labelledby"))).toEqual([
+      "group-girls-body",
+      "group-girls-props",
+      "group-girls-mix",
+      "group-girls-heavy",
+    ]);
+    const body = within(girls).getByRole("region", { name: "Just Yo' Body" });
+    expect(within(body).getByText("Nur Übungen mit dem eigenen Körper.")).toBeInTheDocument();
+    expect(within(body).getAllByRole("button")[0]).toHaveAccessibleName(
+      "Barbara Noch nicht gemacht",
+    );
+    // Each group counts its done workouts.
+    const mix = within(girls).getByRole("region", { name: "Mix It Up" });
+    expect(mix).toHaveTextContent("1 von 13 gemacht");
+    expect(within(mix).getByRole("button", { name: "Fran Gemacht" })).toBeInTheDocument();
   });
 
   it("filters the workouts by category", async () => {

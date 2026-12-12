@@ -30,6 +30,7 @@ import {
   groupWorkouts,
   searchWorkouts,
   STATUS_FILTERS,
+  subgroupKey,
   type Filter,
   type StatusFilter,
   type Workout,
@@ -88,15 +89,40 @@ export function WorkoutList({
   const groups = groupWorkouts(found);
   // The progress of a section counts all its workouts, also the ones that a filter hides.
   const done = new Set(results.map((result) => result.workoutId));
+  const count = (list: readonly Workout[]) => ({
+    done: list.filter((workout) => done.has(workout.id)).length,
+    total: list.length,
+  });
+  // A key for each section and for each group of The Girls.
   const progress = new Map(
-    groupWorkouts(workouts).map((group) => [
-      group.key,
-      {
-        done: group.workouts.filter((workout) => done.has(workout.id)).length,
-        total: group.workouts.length,
-      },
+    groupWorkouts(workouts).flatMap((group) => [
+      [group.key, count(group.workouts)] as const,
+      ...(group.subgroups ?? []).map(
+        (subgroup) => [subgroupKey(group, subgroup), count(subgroup.workouts)] as const,
+      ),
     ]),
   );
+
+  /** The cards of some workouts in a grid. */
+  function cardGrid(list: readonly Workout[]) {
+    return (
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {list.map((workout) => (
+          <li key={workout.id}>
+            <WorkoutCard
+              workout={workout}
+              results={results.filter((result) => result.workoutId === workout.id)}
+              inLists={inListsOf(lists, workout.id)}
+              display={display}
+              onOpen={() => {
+                onOpen(workout.id);
+              }}
+            />
+          </li>
+        ))}
+      </ul>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -240,21 +266,29 @@ export function WorkoutList({
               />
             )}
           </div>
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {group.workouts.map((workout) => (
-              <li key={workout.id}>
-                <WorkoutCard
-                  workout={workout}
-                  results={results.filter((result) => result.workoutId === workout.id)}
-                  inLists={inListsOf(lists, workout.id)}
-                  display={display}
-                  onOpen={() => {
-                    onOpen(workout.id);
-                  }}
-                />
-              </li>
-            ))}
-          </ul>
+          {group.subgroups === null
+            ? cardGrid(group.workouts)
+            : group.subgroups.map((subgroup) => {
+                const key = subgroupKey(group, subgroup);
+                return (
+                  <section
+                    key={key}
+                    aria-labelledby={`group-${key}`}
+                    className="mt-2 flex flex-col gap-3"
+                  >
+                    <div className="flex flex-col gap-0.5">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <h4 id={`group-${key}`} className="text-lg font-black tracking-tight">
+                          {subgroup.title}
+                        </h4>
+                        <SectionCount progress={progress.get(key)} />
+                      </div>
+                      <p className="text-sm text-muted-foreground">{subgroup.description}</p>
+                    </div>
+                    {cardGrid(subgroup.workouts)}
+                  </section>
+                );
+              })}
         </section>
       ))}
 
