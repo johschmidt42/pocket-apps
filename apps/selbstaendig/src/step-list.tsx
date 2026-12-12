@@ -1,17 +1,15 @@
-import { Button } from "@pocket-apps/ui/components/button";
 import { cn } from "@pocket-apps/ui/lib/utils";
-import { Pencil } from "lucide-react";
 import { STEP_LABELS, stepsNewestFirst } from "./applications.ts";
 import { DocumentList } from "./document-list.tsx";
 import { MetaLine } from "./meta-line.tsx";
-import { ABOVE_ROW_CLASS, ROW_BUTTON_CLASS } from "./row-button.ts";
+import { EditRowButton } from "./edit-row-button.tsx";
+import { ABOVE_ROW_CLASS } from "./row-button.ts";
 import type { Application } from "./schema.ts";
 import { formatDay } from "./values.ts";
 
 type StepListProps = {
   application: Application;
-  /** True while the user changes the application. Then each step has the button to change it. */
-  editing: boolean;
+  /** Opens the dialog of a step. */
   onEditStep: (stepId: string) => void;
 };
 
@@ -20,7 +18,7 @@ type StepListProps = {
  * and the documents that the other side got. The first step in the list is the status: its dot is
  * filled. Use it only inside `DataFileProvider`.
  */
-export function StepList({ application, editing, onEditStep }: StepListProps) {
+export function StepList({ application, onEditStep }: StepListProps) {
   return (
     <ol
       aria-label={`Verlauf: ${application.title}`}
@@ -46,31 +44,18 @@ export function StepList({ application, editing, onEditStep }: StepListProps) {
                   {formatDay(step.day)}
                 </span>
               </p>
-              {editing && (
-                <Button
-                  size="icon-xs"
-                  variant="outline"
-                  className={cn("pointer-coarse:size-8", ROW_BUTTON_CLASS)}
-                  aria-label={`Schritt ${name} bearbeiten`}
-                  title="Schritt bearbeiten"
-                  onClick={() => {
-                    onEditStep(step.id);
-                  }}
-                >
-                  <Pencil />
-                </Button>
-              )}
+              <EditRowButton
+                label={`Schritt ${name} bearbeiten`}
+                className="-my-1"
+                onClick={() => {
+                  onEditStep(step.id);
+                }}
+              />
             </div>
             <MetaLine time="" note={step.note} />
             {/* No button to add a document here: the dialog of the step adds it. */}
             <div className={ABOVE_ROW_CLASS}>
-              <DocumentList
-                ownerId={step.id}
-                ownerTitle={name}
-                editing={editing}
-                inset
-                add="never"
-              />
+              <DocumentList ownerId={step.id} ownerTitle={name} inset canAdd={false} />
             </div>
           </li>
         );

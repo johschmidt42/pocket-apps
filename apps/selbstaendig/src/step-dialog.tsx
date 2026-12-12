@@ -15,10 +15,12 @@ import { Field } from "@pocket-apps/ui/field";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
-import { sentDocument, STEP_LABELS, type StepInput } from "./applications.ts";
-import type { DocumentInput, KnownPlace } from "./documents.ts";
+import { STEP_LABELS, type StepInput } from "./applications.ts";
+import type { DocumentInput } from "./documents.ts";
+import { NewDocumentFields } from "./new-document-fields.tsx";
 import { STEP_KINDS, type ApplicationStep, type StepKind } from "./schema.ts";
-import { SentDocumentFields } from "./sent-document-fields.tsx";
+import { SENT_DOCUMENT_EXAMPLE, SENT_DOCUMENT_HINT } from "./sent-document-texts.ts";
+import { useNewDocument } from "./use-new-document.ts";
 
 /** What the dialog does. */
 export type StepDialogState =
@@ -65,15 +67,12 @@ function StepForm({ state, onSave, onRemove }: StepFormProps) {
   );
   const [day, setDay] = useState(state.kind === "edit" ? state.step.day : state.today);
   const [note, setNote] = useState(step?.note ?? "");
-  const [link, setLink] = useState("");
-  const [known, setKnown] = useState<KnownPlace | null>(null);
-  const [documentTitle, setDocumentTitle] = useState("");
+  const newDocument = useNewDocument();
   // The errors show only after the first try to save.
   const [triedSave, setTriedSave] = useState(false);
 
   const parsedDay = z.iso.date().safeParse(day);
   const dayError = parsedDay.success ? null : "Wähle einen Tag.";
-  const sent = sentDocument(link, documentTitle, known);
 
   return (
     <form
@@ -82,8 +81,8 @@ function StepForm({ state, onSave, onRemove }: StepFormProps) {
       onSubmit={(event) => {
         event.preventDefault();
         setTriedSave(true);
-        if (!parsedDay.success || sent.error !== null) return;
-        onSave({ kind, day: parsedDay.data, note: note.trim() }, sent.document);
+        if (!parsedDay.success || newDocument.typed.error !== null) return;
+        onSave({ kind, day: parsedDay.data, note: note.trim() }, newDocument.typed.document);
       }}
     >
       <DialogHeader>
@@ -136,19 +135,17 @@ function StepForm({ state, onSave, onRemove }: StepFormProps) {
           }}
         />
       </Field>
-      <SentDocumentFields
+      <NewDocumentFields
         idPrefix="step-document"
-        another={step !== null}
-        link={link}
-        title={documentTitle}
-        error={triedSave ? sent.error : null}
-        onLinkChange={setLink}
-        onPick={(picked) => {
-          setLink(picked.link);
-          setKnown(picked);
-        }}
-        onTitleChange={setDocumentTitle}
-        known={known}
+        heading={step ? "Weiteres Dokument (optional)" : "Gesendetes Dokument (optional)"}
+        hint={
+          step
+            ? "Ein Dokument, das der Empfänger bei diesem Schritt auch bekommen hat. Die App speichert nur den Link."
+            : SENT_DOCUMENT_HINT
+        }
+        titleExample={SENT_DOCUMENT_EXAMPLE}
+        error={triedSave ? newDocument.typed.error : null}
+        {...newDocument.fields}
       />
       <DialogFooter className="sm:justify-between">
         {state.kind === "edit" && state.canRemove ? (

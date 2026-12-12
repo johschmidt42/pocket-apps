@@ -35,6 +35,40 @@ export function placeFor(link: string, known: KnownPlace | null): CloudFile | nu
   return known !== null && known.link === link ? known.place : null;
 }
 
+/** What is wrong with the document that the user typed in a form for another item. */
+export type TypedDocumentError = "link" | "title";
+
+/**
+ * The document that the user typed in the form of a step or of a fact: the link and the name. Both
+ * empty: the item gets no document (`document` is `null`). A link needs a name, and a name needs a
+ * link. `known`: the place in the cloud of the file that the user picked, for its link only.
+ */
+export function typedDocument(
+  link: string,
+  title: string,
+  known: KnownPlace | null = null,
+): { document: DocumentInput | null; error: null } | { document: null; error: TypedDocumentError } {
+  if (link.trim() === "" && title.trim() === "") return { document: null, error: null };
+  const address = documentAddress(link);
+  if (address === null) return { document: null, error: "link" };
+  if (title.trim() === "") return { document: null, error: "title" };
+  return {
+    document: { title: title.trim(), link: address, note: "", cloudFile: placeFor(address, known) },
+    error: null,
+  };
+}
+
+/** The German text for an error of `typedDocument`, for the field `field`, or `null`. */
+export function typedDocumentErrorText(
+  error: TypedDocumentError | null,
+  field: TypedDocumentError,
+): string | null {
+  if (error !== field) return null;
+  return field === "link"
+    ? "Gib die Web-Adresse des Dokuments ein. Sie beginnt mit https://."
+    : "Gib dem Dokument einen Namen.";
+}
+
 /** The file of a document in a cloud, for a question to the cloud. */
 export type FileRef = { service: CloudService; fileId: string };
 

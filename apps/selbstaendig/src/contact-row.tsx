@@ -1,22 +1,25 @@
 import { Badge } from "@pocket-apps/ui/components/badge";
-import { Button } from "@pocket-apps/ui/components/button";
 import { cn } from "@pocket-apps/ui/lib/utils";
-import { Pencil, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import { initials, phoneAddress } from "./contacts.ts";
 import { CopyButton } from "./copy-button.tsx";
 import { LINK_CLASS } from "./link-class.ts";
-import { ABOVE_ROW_CLASS, LINKS_ABOVE_ROW_CLASS, ROW_BUTTON_CLASS } from "./row-button.ts";
+import { EditRowButton } from "./edit-row-button.tsx";
+import { ABOVE_ROW_CLASS, LINKS_ABOVE_ROW_CLASS, NOTE_CLASS } from "./row-button.ts";
 import type { Contact } from "./schema.ts";
+
+// A finger that just misses a link would open the dialog: on a touch screen, the link is as high as
+// its line.
+const CONTACT_LINK_CLASS = cn(LINK_CLASS, "pointer-coarse:py-1.5");
 
 type ContactRowProps = {
   contact: Contact;
-  /** True while the user changes the client. Then the row has the button that opens the dialog. */
-  editing: boolean;
+  /** Opens the dialog of the contact. */
   onEdit: () => void;
 };
 
 /** One person at a client in a `<ul>`: the name, the role, the e-mail address and the phone. */
-export function ContactRow({ contact, editing, onEdit }: ContactRowProps) {
+export function ContactRow({ contact, onEdit }: ContactRowProps) {
   return (
     <li className="relative -mx-2 flex items-start gap-3 rounded-xl px-2 py-2 hover:bg-muted/50">
       <span
@@ -40,7 +43,7 @@ export function ContactRow({ contact, editing, onEdit }: ContactRowProps) {
         {contact.role !== "" && <span className="text-muted-foreground">{contact.role}</span>}
         {contact.email !== "" && (
           <div className="flex items-center gap-1">
-            <a href={`mailto:${contact.email}`} className={LINK_CLASS}>
+            <a href={`mailto:${contact.email}`} className={CONTACT_LINK_CLASS}>
               {contact.email}
             </a>
             <span className={cn("flex shrink-0 text-muted-foreground", ABOVE_ROW_CLASS)}>
@@ -50,7 +53,7 @@ export function ContactRow({ contact, editing, onEdit }: ContactRowProps) {
         )}
         {contact.phone !== "" && (
           <div className="flex items-center gap-1">
-            <a href={`tel:${phoneAddress(contact.phone)}`} className={LINK_CLASS}>
+            <a href={`tel:${phoneAddress(contact.phone)}`} className={CONTACT_LINK_CLASS}>
               {contact.phone}
             </a>
             <span className={cn("flex shrink-0 text-muted-foreground", ABOVE_ROW_CLASS)}>
@@ -59,21 +62,12 @@ export function ContactRow({ contact, editing, onEdit }: ContactRowProps) {
           </div>
         )}
         {contact.note !== "" && (
-          <span className="text-xs text-muted-foreground">{contact.note}</span>
+          <span className={cn("self-start text-xs text-muted-foreground", NOTE_CLASS)}>
+            {contact.note}
+          </span>
         )}
       </div>
-      {editing && (
-        <Button
-          size="icon-sm"
-          variant="outline"
-          className={ROW_BUTTON_CLASS}
-          aria-label={`Kontakt ${contact.name} bearbeiten`}
-          title={`Kontakt ${contact.name} bearbeiten`}
-          onClick={onEdit}
-        >
-          <Pencil />
-        </Button>
-      )}
+      <EditRowButton label={`Kontakt ${contact.name} bearbeiten`} onClick={onEdit} />
     </li>
   );
 }

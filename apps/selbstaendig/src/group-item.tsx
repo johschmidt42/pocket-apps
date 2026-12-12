@@ -6,26 +6,20 @@ import {
 import { Badge } from "@pocket-apps/ui/components/badge";
 import { Button } from "@pocket-apps/ui/components/button";
 import { cn } from "@pocket-apps/ui/lib/utils";
-import { Plus, TextCursorInput, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useId, type ReactNode } from "react";
 import { CardActions } from "./card-actions.tsx";
 import { CheckDocumentsButton } from "./check-documents-button.tsx";
 import { FactRow } from "./fact-row.tsx";
 import { factCountText, hasValue } from "./facts.ts";
 import { GROUP_ICON_CLASSES, GROUP_ICONS, type GroupIconName } from "./group-icon.ts";
+import { GroupMenu } from "./group-menu.tsx";
 import type { Group } from "./schema.ts";
 
 type GroupItemProps = {
   group: Group;
   icon: GroupIconName;
-  /** True while the user changes the group. Then the group shows the buttons to change it. */
-  editing: boolean;
-  onEditingChange: (editing: boolean) => void;
-  /** The names of the buttons that change, rename and remove the group, for a screen reader. */
-  editLabel: string;
-  renameLabel: string;
-  removeLabel: string;
-  /** More content of the open group, between the facts and the buttons. */
+  /** More content of the open group, below the facts. */
   children?: ReactNode;
   /** True on the own page of the item: it is always open. */
   standalone?: boolean;
@@ -35,29 +29,30 @@ type GroupItemProps = {
   onEditFact: (factId: string) => void;
   onRename: () => void;
   onRemove: () => void;
+  /** Starts a new state of the group. `null`: not possible. */
+  onSwitchState: (() => void) | null;
+  /** Adds an earlier state of the group. `null`: the group has no states. */
+  onAddEarlierState: (() => void) | null;
 };
 
 /**
  * One group as a card in the accordion. Closed: the icon, the title, the number of facts, and how
  * many facts have no value. It shows no value: a value can be private, for example the number of a
- * card. Open: "Bearbeiten" at the top, then the facts, to read and to copy. The buttons that change
- * the group and its facts show only after a click on "Bearbeiten". Use it only inside `Accordion`.
+ * card. Open: the buttons at the top, then the facts, to read, to copy and to change. The actions
+ * on the whole group, for example "Umbenennen", are in its menu. Use it only inside `Accordion`.
  */
 export function GroupItem({
   group,
   icon,
-  editing,
-  onEditingChange,
-  editLabel,
   children,
   standalone = false,
   onOpenPage = null,
-  renameLabel,
-  removeLabel,
   onAddFact,
   onEditFact,
   onRename,
   onRemove,
+  onSwitchState,
+  onAddEarlierState,
 }: GroupItemProps) {
   const Icon = GROUP_ICONS[icon];
   const titleId = useId();
@@ -106,40 +101,7 @@ export function GroupItem({
           The fixed height of the component would cut it off. */}
       <AccordionContent className="flex h-auto flex-col gap-2 [&_p:not(:last-child)]:mb-0">
         <CardActions
-          editing={editing}
-          editLabel={editLabel}
-          onEdit={() => {
-            onEditingChange(true);
-          }}
-          onDone={() => {
-            onEditingChange(false);
-          }}
-          pageLabel={`Seite von ${group.title} öffnen`}
-          onOpenPage={standalone ? null : onOpenPage}
-        >
-          <CheckDocumentsButton itemId={group.id} title={group.title} />
-        </CardActions>
-        {group.facts.length === 0 ? (
-          <p className="px-1 text-muted-foreground">
-            Noch keine Angaben. Füge die erste mit „Bearbeiten“ und „Angabe“ hinzu.
-          </p>
-        ) : (
-          <dl className="flex flex-col divide-y">
-            {group.facts.map((fact) => (
-              <FactRow
-                key={fact.id}
-                fact={fact}
-                editing={editing}
-                onEdit={() => {
-                  onEditFact(fact.id);
-                }}
-              />
-            ))}
-          </dl>
-        )}
-        {children}
-        {editing && (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
+          main={
             <Button
               size="sm"
               variant="outline"
@@ -149,30 +111,39 @@ export function GroupItem({
               <Plus data-icon="inline-start" />
               Angabe
             </Button>
-            <div className="flex items-center gap-1">
-              <Button
-                size="icon-sm"
-                variant="ghost"
-                className="text-muted-foreground"
-                aria-label={renameLabel}
-                title={renameLabel}
-                onClick={onRename}
-              >
-                <TextCursorInput />
-              </Button>
-              <Button
-                size="icon-sm"
-                variant="ghost"
-                className="text-muted-foreground"
-                aria-label={removeLabel}
-                title={removeLabel}
-                onClick={onRemove}
-              >
-                <Trash2 />
-              </Button>
-            </div>
-          </div>
+          }
+          menu={
+            <GroupMenu
+              title={group.title}
+              onRename={onRename}
+              onRemove={onRemove}
+              onSwitchState={onSwitchState}
+              onAddEarlierState={onAddEarlierState}
+            />
+          }
+          pageLabel={`Seite von ${group.title} öffnen`}
+          onOpenPage={standalone ? null : onOpenPage}
+        >
+          <CheckDocumentsButton itemId={group.id} title={group.title} />
+        </CardActions>
+        {group.facts.length === 0 ? (
+          <p className="px-1 text-muted-foreground">
+            Noch keine Angaben. Füge die erste mit „Angabe“ hinzu.
+          </p>
+        ) : (
+          <dl className="flex flex-col divide-y">
+            {group.facts.map((fact) => (
+              <FactRow
+                key={fact.id}
+                fact={fact}
+                onEdit={() => {
+                  onEditFact(fact.id);
+                }}
+              />
+            ))}
+          </dl>
         )}
+        {children}
       </AccordionContent>
     </AccordionItem>
   );

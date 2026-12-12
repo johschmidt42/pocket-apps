@@ -89,8 +89,7 @@ export function ProjectListView({ only = null, onOpenEntry, onBack }: ProjectLis
                   setTarget({ kind: "edit", projectId: project.id });
                 }}
               >
-                {/* A project has no edit mode: its documents always show their buttons. */}
-                <DocumentList ownerId={project.id} ownerTitle={project.title} editing />
+                <DocumentList ownerId={project.id} ownerTitle={project.title} />
               </ProjectItem>
             ))}
           </Accordion>

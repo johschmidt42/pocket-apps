@@ -138,9 +138,10 @@ async function openGroup(page: Page, title: string) {
     .click();
 }
 
-/** Shows the buttons that change the open group `title`. */
-async function editGroup(page: Page, title: string) {
-  await page.getByRole("button", { name: `Gruppe ${title} bearbeiten` }).click();
+/** Clicks on an item in the menu of the open group `title`. */
+async function pickInMenu(page: Page, title: string, item: string) {
+  await page.getByRole("button", { name: `Mehr zu ${title}` }).click();
+  await page.getByRole("menuitem", { name: item }).click();
 }
 
 function overflow(page: Page): Promise<number> {
@@ -164,8 +165,6 @@ test.describe("selbstaendig in Chrome and Edge", () => {
     );
     await expect(page.getByRole("button", { name: "Umsatzsteuer-ID bearbeiten" })).toBeHidden();
     await openGroup(page, "Steuer");
-    await expect(page.getByRole("button", { name: "Umsatzsteuer-ID bearbeiten" })).toBeHidden();
-    await editGroup(page, "Steuer");
     await page.getByRole("button", { name: "Umsatzsteuer-ID bearbeiten" }).click();
     const dialog = page.getByRole("dialog", { name: "Angabe bearbeiten" });
     await dialog.getByLabel("Wert", { exact: true }).fill("DE123456789");
@@ -175,14 +174,13 @@ test.describe("selbstaendig in Chrome and Edge", () => {
     const tax = page.getByRole("group", { name: "Steuer", exact: true });
     await expect(tax.getByText("DE123456789")).toBeVisible();
     await expect(tax.getByText("seit 23.01.2024")).toBeVisible();
-    // A fact without documents has the button for its first document in the row.
-    await tax
-      .getByRole("button", { name: "Dokument oder Link zu Umsatzsteuer-ID hinzufügen" })
-      .click();
-    const documentDialog = page.getByRole("dialog", { name: "Dokument oder Link hinzufügen" });
-    await documentDialog.getByLabel("Name").fill("Bescheid");
-    await documentDialog.getByLabel("Link", { exact: true }).fill("https://www.bzst.de/");
-    await documentDialog.getByRole("button", { name: "Speichern" }).click();
+    // The dialog of the fact adds its first document.
+    await tax.getByRole("button", { name: "Umsatzsteuer-ID bearbeiten" }).click();
+    await dialog.getByRole("button", { name: "Dokument oder Link" }).click();
+    await dialog.getByLabel("Link zum Dokument").fill("https://www.bzst.de/");
+    await dialog.getByLabel("Name des Dokuments").fill("Bescheid");
+    await dialog.getByRole("button", { name: "Speichern" }).click();
+    await tax.getByRole("button", { name: "Umsatzsteuer-ID: 1 Link" }).click();
     await expect(tax.getByRole("link", { name: "Bescheid" })).toBeVisible();
     await expect(page.getByText("1 von 18 Angaben eingetragen")).toBeVisible();
     const saved = await savedFile(page);
@@ -201,7 +199,7 @@ test.describe("selbstaendig in Chrome and Edge", () => {
     await expect(tax.getByRole("button", { name: "Umsatzsteuer-ID kopieren" })).toBeHidden();
     await openGroup(page, "Steuer");
     await expect(tax.getByRole("button", { name: "Umsatzsteuer-ID kopieren" })).toBeVisible();
-    await expect(tax.getByRole("button", { name: "Umsatzsteuer-ID bearbeiten" })).toBeHidden();
+    await expect(tax.getByRole("button", { name: "Umsatzsteuer-ID bearbeiten" })).toBeVisible();
     await expect(tax.getByRole("link", { name: "Bescheid" })).toBeHidden();
     await tax.getByRole("button", { name: "Umsatzsteuer-ID: 1 Link" }).click();
     await expect(tax.getByRole("link", { name: "Bescheid" })).toHaveAttribute(
@@ -237,7 +235,6 @@ test.describe("selbstaendig in Chrome and Edge", () => {
     );
 
     await openGroup(page, "Adresse");
-    await editGroup(page, "Adresse");
     await page.getByRole("button", { name: "Wohnadresse bearbeiten" }).click();
     const dialog = page.getByRole("dialog");
     await dialog.getByLabel("Wert", { exact: true }).fill("Neue Straße 7\n12345 Musterstadt");
@@ -259,7 +256,9 @@ test.describe("selbstaendig in Chrome and Edge", () => {
       "href",
       "https://example.com/alter-mietvertrag",
     );
-    await earlier.getByRole("button", { name: /^Früheren Wert Alte Gasse 2/ }).click();
+    await earlier
+      .getByRole("button", { name: /^Früheren Wert Alte Gasse 2[^]* bearbeiten$/ })
+      .click();
     const earlierDialog = page.getByRole("dialog", { name: "Früheren Wert bearbeiten" });
     await earlierDialog.getByLabel("Notiz (optional)").fill("Mietvertrag bis 2026");
     await earlierDialog.getByRole("button", { name: "Speichern" }).click();
@@ -305,16 +304,14 @@ test.describe("selbstaendig in Chrome and Edge", () => {
     await openWithFolder(page, businessFile([office]));
 
     await openGroup(page, "Finanzamt");
-    await editGroup(page, "Finanzamt");
     const card = page.getByRole("group", { name: "Finanzamt" });
-    await card.getByRole("button", { name: "Wechsel bei Finanzamt eintragen" }).click();
+    await pickInMenu(page, "Finanzamt", "Wechsel eintragen");
     const dialog = page.getByRole("dialog", { name: "Wechsel eintragen" });
     await dialog.getByLabel("Neu seit (optional)").fill("2026-10-27");
     await dialog.getByRole("button", { name: "Wechsel eintragen" }).click();
     await card.getByRole("button", { name: "Name bearbeiten" }).click();
     await page.getByLabel("Wert", { exact: true }).fill("Finanzamt Musterstadt");
     await page.getByRole("button", { name: "Speichern" }).click();
-    await card.getByRole("button", { name: "Fertig" }).click();
 
     const saved = await savedFile(page);
     expect(saved.data.groups[0]).toMatchObject({
@@ -436,7 +433,7 @@ test.describe("selbstaendig in Chrome and Edge", () => {
     expect(pageErrors).toEqual([]);
   });
 
-  test("opens the dialog of a row with a click anywhere on it, while the user changes the group", async ({
+  test("opens the dialog of a row with a click anywhere on it", async ({
     page,
     context,
     pageErrors,
@@ -473,19 +470,14 @@ test.describe("selbstaendig in Chrome and Edge", () => {
       await expect(page.getByRole("dialog")).toHaveCount(0);
     };
 
-    // While the user only reads, a click on the row opens nothing.
-    await clickOn("Steuernummer");
-    await expect(page.getByRole("dialog")).toHaveCount(0);
-
-    await editGroup(page, "Steuer");
     await clickOn("Steuernummer");
     await expect(page.getByRole("dialog", { name: "Angabe bearbeiten" })).toBeVisible();
     await close();
-    // The symbol at the start of the row of the document.
-    await card
-      .getByRole("list", { name: "Dokumente: Steuernummer" })
-      .getByRole("listitem")
-      .click({ position: { x: 12, y: 12 }, force: true });
+    // The row of a document opens nothing: a finger that misses the link must not open the dialog.
+    const documents = card.getByRole("list", { name: "Dokumente: Steuernummer" });
+    await documents.getByRole("listitem").click({ position: { x: 12, y: 12 } });
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await documents.getByRole("button", { name: "Dokument Bescheid bearbeiten" }).click();
     await expect(page.getByRole("dialog", { name: "Dokument bearbeiten" })).toBeVisible();
     await close();
     await clickOn("257/999/11111");
@@ -522,6 +514,40 @@ test.describe("selbstaendig in Chrome and Edge", () => {
       title: "Versicherungen",
       facts: [{ label: "Berufshaftpflicht", value: "Musterversicherung, Nr. 12345" }],
     });
+  });
+
+  test("renames and removes a group with its menu", async ({ page, pageErrors }) => {
+    await openWithFolder(page);
+    await openGroup(page, "Kreditkarte");
+
+    await pickInMenu(page, "Kreditkarte", "Umbenennen");
+    const name = page.getByLabel("Name der Gruppe");
+    await expect(name).toBeFocused();
+    await name.fill("Firmenkarte");
+    await page.getByRole("button", { name: "Speichern" }).click();
+    await expect(page.getByRole("group", { name: "Firmenkarte" })).toBeVisible();
+
+    // A tap next to the open menu only closes it: the row below it opens no dialog.
+    const card = page.getByRole("group", { name: "Firmenkarte" });
+    const row = await card.getByText("Noch nicht eingetragen").last().boundingBox();
+    await page.getByRole("button", { name: "Mehr zu Firmenkarte" }).click();
+    await expect(page.getByRole("menu")).toBeVisible();
+    await page.mouse.click((row?.x ?? 0) + 5, (row?.y ?? 0) + 5);
+    await expect(page.getByRole("menu")).toHaveCount(0);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+
+    // A new earlier state is below the facts: the page scrolls to it.
+    await page.setViewportSize({ width: 360, height: 640 });
+    await pickInMenu(page, "Firmenkarte", "Früheren Stand nachtragen");
+    await expect(card.getByRole("button", { name: "Früher", exact: true })).toBeInViewport();
+
+    page.on("dialog", (question) => void question.accept());
+    await pickInMenu(page, "Firmenkarte", "Löschen");
+    await expect(page.getByRole("group", { name: "Firmenkarte" })).toHaveCount(0);
+    // The page reacts again after the menu and the dialogs.
+    await openGroup(page, "Steuer");
+    await expect(page.getByRole("button", { name: "Angabe zu Steuer hinzufügen" })).toBeVisible();
+    expect(pageErrors).toEqual([]);
   });
 });
 
@@ -605,7 +631,7 @@ test.describe("selbstaendig: the clients", () => {
       "href",
       "mailto:anna@example.com",
     );
-    await expect(second.getByRole("button", { name: "Zeitraum bearbeiten" })).toBeHidden();
+    await expect(second.getByRole("button", { name: "Zeitraum bearbeiten" })).toBeVisible();
     expect(await overflow(page)).toBeLessThanOrEqual(0);
     expect(pageErrors).toEqual([]);
   });
@@ -954,7 +980,6 @@ test.describe("selbstaendig: a document from OneDrive", () => {
 
     await page.getByRole("tab", { name: "Kunden" }).click();
     await openGroup(page, "Muster GmbH");
-    await page.getByRole("button", { name: "Kunden Muster GmbH bearbeiten" }).click();
     await page
       .getByRole("button", { name: "Dokument oder Link zu Muster GmbH hinzufügen" })
       .click();
@@ -1012,7 +1037,6 @@ test.describe("selbstaendig: a document from OneDrive", () => {
     ]);
 
     // The check of the card finds the file by its ID, also after a move and a new name.
-    await card.getByRole("button", { name: "Fertig" }).click();
     await card.getByRole("button", { name: "Dokumente von Muster GmbH prüfen" }).click();
     const check = page.getByRole("dialog", { name: "Dokumente prüfen" });
     await expect(check.getByText("1 Dokument geprüft. Alle Dateien sind da.")).toBeVisible();
@@ -1032,7 +1056,6 @@ test.describe("selbstaendig: a document from OneDrive", () => {
       },
     });
     // A file of the device goes into the app folder in OneDrive, and the document gets its link.
-    await card.getByRole("button", { name: "Kunden Muster GmbH bearbeiten" }).click();
     await card
       .getByRole("button", { name: "Dokument oder Link zu Muster GmbH hinzufügen" })
       .click();
@@ -1128,11 +1151,9 @@ test.describe("selbstaendig on a phone", () => {
     await page.getByRole("button", { name: "Website: 1 früherer Wert" }).tap();
     expect(await overflow(page)).toBeLessThanOrEqual(0);
 
-    await page.getByRole("button", { name: /^Gruppe Auftritt im Netz .* bearbeiten$/ }).tap();
-    expect(await overflow(page)).toBeLessThanOrEqual(0);
-    // A tap on the value opens the dialog: the whole row is the button of the pencil. The tap needs `force`: the
-    // button covers the value. Thus the test waits until the value stands still: the rows above opened, and the edit
-    // mode moved the rows. A tap before hit the row above it (seen in the CI, 2026-12-09).
+    // A tap on the value opens the dialog: the whole row is the button of the pencil. The tap needs
+    // `force`: the button covers the value. Thus the test waits until the value stands still: the
+    // rows above opened. A tap before hit the row above it (seen in the CI, 2026-12-09).
     const iban = page.getByText("DE02 1203 0000 0000 2020 51");
     await expect
       .poll(async () => {
@@ -1208,7 +1229,6 @@ test.describe("selbstaendig: a document from Dropbox", () => {
     await openWithFolder(page, businessFile([], [client]));
     await page.getByRole("tab", { name: "Kunden" }).click();
     await openGroup(page, "Muster GmbH");
-    await page.getByRole("button", { name: "Kunden Muster GmbH bearbeiten" }).click();
     await page
       .getByRole("button", { name: "Dokument oder Link zu Muster GmbH hinzufügen" })
       .click();
@@ -1244,7 +1264,6 @@ test.describe("selbstaendig: a document from Dropbox", () => {
     await link.hover();
     const newLink = "https://www.dropbox.com/home/Steuer?preview=Pr%C3%BCfung%202026.pdf";
     await expect(link).toHaveAttribute("href", newLink);
-    await card.getByRole("button", { name: "Fertig" }).click();
     await card.getByRole("button", { name: "Dokumente von Muster GmbH prüfen" }).click();
     const check = page.getByRole("dialog", { name: "Dokumente prüfen" });
     await expect(check.getByRole("list", { name: "Verschoben oder umbenannt" })).toContainText(

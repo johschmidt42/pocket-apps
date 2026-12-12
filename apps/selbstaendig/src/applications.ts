@@ -1,4 +1,3 @@
-import { documentAddress, placeFor, type DocumentInput, type KnownPlace } from "./documents.ts";
 import { documentsText } from "./sources.ts";
 import type { Application, ApplicationStep, Business, StepKind } from "./schema.ts";
 import { formatDay } from "./values.ts";
@@ -231,40 +230,4 @@ export function applicationRemoveQuestion(application: Application): string {
   if (documents !== "") parts.push(documents);
   if (contacts > 0) parts.push(contacts === 1 ? "1 Kontakt" : `${String(contacts)} Kontakte`);
   return `Bewerbung „${application.title}“ löschen? Das löscht auch: ${parts.join(", ")}.`;
-}
-
-// The document of a step
-
-/** What is wrong with the document that the user typed for a new step. */
-export type SentDocumentError = "link" | "title";
-
-/**
- * The document that the user typed for a new step: the link and the name. Both empty: the step
- * gets no document (`document` is `null`). A link needs a name, and a name needs a link. `known`:
- * the place in the cloud of the file that the user picked, for its link only.
- */
-export function sentDocument(
-  link: string,
-  title: string,
-  known: KnownPlace | null = null,
-): { document: DocumentInput | null; error: null } | { document: null; error: SentDocumentError } {
-  if (link.trim() === "" && title.trim() === "") return { document: null, error: null };
-  const address = documentAddress(link);
-  if (address === null) return { document: null, error: "link" };
-  if (title.trim() === "") return { document: null, error: "title" };
-  return {
-    document: { title: title.trim(), link: address, note: "", cloudFile: placeFor(address, known) },
-    error: null,
-  };
-}
-
-/** The German text for an error of `sentDocument`, for the field `field`, or `null`. */
-export function sentDocumentErrorText(
-  error: SentDocumentError | null,
-  field: SentDocumentError,
-): string | null {
-  if (error !== field) return null;
-  return field === "link"
-    ? "Gib die Web-Adresse des Dokuments ein. Sie beginnt mit https://."
-    : "Gib dem Dokument einen Namen.";
 }

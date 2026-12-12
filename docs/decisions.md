@@ -3,6 +3,15 @@
 Short records of why we chose a tool or a pattern. Newest first.
 Read the related entry before you change a decision. Add an entry for each new decision.
 
+## 2026-12-12: No edit mode, and a menu for rare actions (selbstaendig, ui)
+
+- **Context:** In `selbstaendig`, the buttons that change things showed only after "Bearbeiten". The user found this step annoying: they want to change an entry directly. A document could already be added without it, so the mode was also not consistent.
+- **Decision:** There is no edit mode. A tap anywhere on a row opens the dialog of the row. A quiet pencil at the right shows this. The button to copy, the links and the buttons of the details stay above this tap area.
+- **Decision:** In the row of a document, only the pencil opens the dialog: the link is the main purpose of the row, and a finger that misses the link must not open a dialog.
+- **Decision:** Actions that the user needs rarely (rename, remove, a change of the whole entry) are in a menu behind a button "…". It uses the shadcn component `dropdown-menu`. The menu stays modal (the default of Radix): else a tap next to the open menu also hits the row below it and opens its dialog.
+- **Consequence:** The user cannot select the text of a value, because the tap area covers it. The button next to the value copies it. Notes stay above the tap area for a mouse, so the user can select them.
+- **Rejected:** A button for the first document in each row: it makes the list dense. The dialog of a fact adds it, and the document then belongs to the new value. A long press: nobody finds it, and it collides with the selection of text on Android.
+
 ## 2026-12-12: Documents in Dropbox (core, selbstaendig)
 
 - **Context:** The user has documents in OneDrive and in Dropbox. `selbstaendig` could pick, upload and check documents only in OneDrive. Its login ends after 24 hours; a login to Dropbox has no end.

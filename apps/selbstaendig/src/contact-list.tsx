@@ -13,8 +13,6 @@ type ContactTarget = { kind: "closed" } | { kind: "new" } | { kind: "edit"; cont
 type ContactListProps = {
   /** The ID of a client, of a platform or of an application. */
   ownerId: string;
-  /** True while the user changes the owner. Then the list shows the buttons to change it. */
-  editing: boolean;
   /** True for the persons of an application: they have no mark "Referenz". */
   ofApplication?: boolean;
 };
@@ -23,7 +21,7 @@ type ContactListProps = {
  * The persons at one client or platform, or of one application, and the dialog that changes them.
  * It shows nothing for an ID that no such item has. Use it only inside `DataFileProvider`.
  */
-export function ContactList({ ownerId, editing, ofApplication = false }: ContactListProps) {
+export function ContactList({ ownerId, ofApplication = false }: ContactListProps) {
   const { data, update } = useDataFile();
   const [target, setTarget] = useState<ContactTarget>({ kind: "closed" });
   const headingId = useId();
@@ -53,19 +51,17 @@ export function ContactList({ ownerId, editing, ofApplication = false }: Contact
         <h4 id={headingId} className="text-sm font-semibold">
           Kontakte
         </h4>
-        {editing && (
-          <Button
-            size="sm"
-            variant="outline"
-            aria-label={`Kontakt zu ${partner.title} hinzufügen`}
-            onClick={() => {
-              setTarget({ kind: "new" });
-            }}
-          >
-            <Plus data-icon="inline-start" />
-            Kontakt
-          </Button>
-        )}
+        <Button
+          size="sm"
+          variant="outline"
+          aria-label={`Kontakt zu ${partner.title} hinzufügen`}
+          onClick={() => {
+            setTarget({ kind: "new" });
+          }}
+        >
+          <Plus data-icon="inline-start" />
+          Kontakt
+        </Button>
       </div>
       {partner.contacts.length === 0 ? (
         <p className="text-muted-foreground">
@@ -79,7 +75,6 @@ export function ContactList({ ownerId, editing, ofApplication = false }: Contact
             <ContactRow
               key={contact.id}
               contact={contact}
-              editing={editing}
               onEdit={() => {
                 setTarget({ kind: "edit", contactId: contact.id });
               }}

@@ -11,11 +11,9 @@ type AddDocumentButtonProps = {
   ownerId: string;
   /** The name of that item, for the name of the button. */
   ownerTitle: string;
-  /** "xs": a small button below a list. "sm": a button in a row or in a heading. */
+  /** "xs": a small button below a list. "sm": a button next to a heading. */
   size: "xs" | "sm";
   className?: string;
-  /** The user saved the new document. */
-  onAdded?: () => void;
 };
 
 /**
@@ -27,7 +25,6 @@ export function AddDocumentButton({
   ownerTitle,
   size,
   className,
-  onAdded,
 }: AddDocumentButtonProps) {
   const { update } = useDataFile();
   const [open, setOpen] = useState(false);
@@ -51,7 +48,6 @@ export function AddDocumentButton({
           const input = { ...fields, cloudFile: placeFor(fields.link, known) };
           update((business) => addDocument(business, ownerId, newId(), input));
           setOpen(false);
-          onAdded?.();
         }}
         // A new document has no button to remove it.
         onRemove={() => undefined}

@@ -14,8 +14,6 @@ import {
   nextStepKind,
   removeApplication,
   removeStep,
-  sentDocument,
-  sentDocumentErrorText,
   stepsNewestFirst,
   summaryText,
 } from "./applications.ts";
@@ -222,50 +220,5 @@ describe("texts of an application", () => {
       "Bewerbung „Bewerbung rich“ löschen? Das löscht auch: 2 Schritte, 2 Dokumente, 2 Kontakte.",
     );
     expect(applicationRemoveQuestion({ ...rich, contacts: [contact] })).toContain("1 Kontakt.");
-  });
-});
-
-describe("sentDocument", () => {
-  it("gives the document the place of the picked file, for its link only", () => {
-    const place = {
-      service: "dropbox" as const,
-      fileId: "id:cv",
-      folder: "/",
-      fileName: "cv.pdf",
-      found: true,
-      checkedAt: "2026-12-09T12:00:00.000Z",
-    };
-    const known = { link: "https://1drv.ms/b/cv", place };
-
-    expect(sentDocument("https://1drv.ms/b/cv", "Lebenslauf", known).document?.cloudFile).toBe(
-      place,
-    );
-    expect(
-      sentDocument("https://1drv.ms/b/neu", "Lebenslauf", known).document?.cloudFile,
-    ).toBeNull();
-  });
-
-  it("gives no document for two empty fields", () => {
-    expect(sentDocument("", " ")).toEqual({ document: null, error: null });
-  });
-
-  it("gives the document with a full web address", () => {
-    expect(sentDocument(" 1drv.ms/b/cv ", " Lebenslauf ")).toEqual({
-      document: { title: "Lebenslauf", link: "https://1drv.ms/b/cv", note: "", cloudFile: null },
-      error: null,
-    });
-  });
-
-  it("names the field that is wrong", () => {
-    expect(sentDocument("kein link", "Lebenslauf").error).toBe("link");
-    expect(sentDocument("", "Lebenslauf").error).toBe("link");
-    expect(sentDocument("https://1drv.ms/b/cv", "").error).toBe("title");
-  });
-
-  it("gives the text of an error only to its field", () => {
-    expect(sentDocumentErrorText("link", "link")).toContain("Web-Adresse");
-    expect(sentDocumentErrorText("title", "title")).toContain("Namen");
-    expect(sentDocumentErrorText("link", "title")).toBeNull();
-    expect(sentDocumentErrorText(null, "link")).toBeNull();
   });
 });

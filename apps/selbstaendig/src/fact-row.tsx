@@ -1,10 +1,10 @@
 import { Button } from "@pocket-apps/ui/components/button";
 import { cn } from "@pocket-apps/ui/lib/utils";
-import { ChevronDown, History, Link, Paperclip, Pencil } from "lucide-react";
+import { ChevronDown, History, Link, Paperclip } from "lucide-react";
 import { useId, useState } from "react";
-import { AddDocumentButton } from "./add-document-button.tsx";
 import { CopyButton } from "./copy-button.tsx";
-import { ABOVE_ROW_CLASS, LINKS_ABOVE_ROW_CLASS, ROW_BUTTON_CLASS } from "./row-button.ts";
+import { EditRowButton } from "./edit-row-button.tsx";
+import { ABOVE_ROW_CLASS, LINKS_ABOVE_ROW_CLASS } from "./row-button.ts";
 import { DocumentList } from "./document-list.tsx";
 import { EarlierValueList } from "./earlier-value-list.tsx";
 import { FactValue } from "./fact-value.tsx";
@@ -16,21 +16,19 @@ import { copyText, formatDay } from "./values.ts";
 
 type FactRowProps = {
   fact: Fact;
-  /** True while the user changes the group. Then the row has the button that opens the dialog. */
-  editing: boolean;
+  /** Opens the dialog of the fact. */
   onEdit: () => void;
 };
 
 /**
  * One fact in a `<dl>`. The row shows what the user needs most: the label, the value with the
- * button to copy it, since when the value applies, and the note. The documents and the earlier
- * values are the details of the fact: each kind has a button at the right that says how many
- * there are, and shows them below the row. The documents have the button to add a document, also
- * while the user only reads: a new document changes nothing that is there. A fact without
- * documents has this button in the row while the user changes the group. Then a tap anywhere on
- * the row opens the dialog of the fact (see `row-button.ts`). Use it only inside `DataFileProvider`.
+ * button to copy it, since when the value applies, and the note. A tap anywhere on the row opens
+ * the dialog of the fact (see `row-button.ts`). The documents and the earlier values are the
+ * details of the fact: each kind has a button below the value that says how many there are, and
+ * shows them below the row. The dialog of the fact adds the first document. Use it only inside
+ * `DataFileProvider`.
  */
-export function FactRow({ fact, editing, onEdit }: FactRowProps) {
+export function FactRow({ fact, onEdit }: FactRowProps) {
   const [documentsOpen, setDocumentsOpen] = useState(false);
   const [earlierOpen, setEarlierOpen] = useState(false);
   const documentsId = useId();
@@ -47,19 +45,19 @@ export function FactRow({ fact, editing, onEdit }: FactRowProps) {
     ? Paperclip
     : Link;
   const earlierName = `${fact.label}: ${earlierCountText(earlierCount)}`;
-  const addsDocument = documentCount === 0 && editing;
 
   return (
     // The rows: the value, the line with the day and the note, the buttons of the details, the
-    // details. A narrow window has the label in a row of its own above them.
+    // details. A narrow window has the label and the pencil in a row of their own above them: the
+    // value keeps the full width, for example for an IBAN.
     <div className="relative grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 py-3.5 sm:grid-cols-[11rem_minmax(0,1fr)_auto] sm:gap-x-4">
       {/* In a narrow window, the label is above the value: capitals tell it from the note. */}
-      <dt className="col-span-full text-[0.6875rem] font-semibold tracking-wide wrap-break-word text-muted-foreground uppercase sm:col-span-1 sm:row-span-4 sm:pt-1.5 sm:text-sm sm:font-normal sm:tracking-normal sm:normal-case">
+      <dt className="text-[0.6875rem] font-semibold tracking-wide wrap-break-word text-muted-foreground uppercase sm:row-span-4 sm:pt-1.5 sm:text-sm sm:font-normal sm:tracking-normal sm:normal-case">
         {fact.label}
       </dt>
       <dd
         className={cn(
-          "col-start-1 row-start-2 flex min-w-0 items-start gap-1 wrap-anywhere sm:col-start-2 sm:row-start-1",
+          "col-span-full row-start-2 flex min-w-0 items-start gap-1 wrap-anywhere sm:col-[2/3] sm:row-start-1",
           LINKS_ABOVE_ROW_CLASS,
         )}
       >
@@ -76,7 +74,7 @@ export function FactRow({ fact, editing, onEdit }: FactRowProps) {
           </span>
         )}
       </dd>
-      {(documentCount > 0 || earlierCount > 0 || addsDocument) && (
+      {(documentCount > 0 || earlierCount > 0) && (
         // Each kind of details has its own button: the earlier values show only on request. The
         // buttons are below the value: next to it, they would leave too little room for it.
         <dd className="col-span-full row-start-4 mt-2 flex flex-wrap gap-1.5 sm:col-[2/-1] sm:row-start-3">
@@ -102,18 +100,6 @@ export function FactRow({ fact, editing, onEdit }: FactRowProps) {
               />
             </Button>
           )}
-          {addsDocument && (
-            <AddDocumentButton
-              ownerId={fact.id}
-              ownerTitle={fact.label}
-              size="sm"
-              className={cn("font-normal", ABOVE_ROW_CLASS)}
-              // The new document shows at once.
-              onAdded={() => {
-                setDocumentsOpen(true);
-              }}
-            />
-          )}
           {earlierCount > 0 && (
             <Button
               size="sm"
@@ -138,20 +124,10 @@ export function FactRow({ fact, editing, onEdit }: FactRowProps) {
           )}
         </dd>
       )}
-      {editing && (
-        <dd className="col-start-2 row-start-2 sm:col-start-3 sm:row-start-1">
-          <Button
-            size="icon-sm"
-            variant="outline"
-            className={ROW_BUTTON_CLASS}
-            aria-label={`${fact.label} bearbeiten`}
-            title={`${fact.label} bearbeiten`}
-            onClick={onEdit}
-          >
-            <Pencil />
-          </Button>
-        </dd>
-      )}
+      {/* The negative margins: the line of the label does not grow with the button. */}
+      <dd className="col-start-2 row-start-1 -mt-2.5 -mb-1.5 sm:col-start-3 sm:my-0">
+        <EditRowButton label={`${fact.label} bearbeiten`} onClick={onEdit} />
+      </dd>
       {(fact.validFrom !== null || fact.note !== "") && (
         <dd className="col-span-full row-start-3 wrap-anywhere sm:col-[2/-1] sm:row-start-2">
           <MetaLine
@@ -164,13 +140,7 @@ export function FactRow({ fact, editing, onEdit }: FactRowProps) {
         <dd className="relative z-10 col-span-full row-start-5 mt-3 flex flex-col gap-4 rounded-xl bg-muted/50 p-3 text-sm wrap-anywhere sm:col-[2/-1] sm:row-start-4">
           {showsDocuments && (
             <div id={documentsId}>
-              <DocumentList
-                ownerId={fact.id}
-                ownerTitle={fact.label}
-                editing={editing}
-                inset
-                add="always"
-              />
+              <DocumentList ownerId={fact.id} ownerTitle={fact.label} inset />
             </div>
           )}
           {showsEarlier && (
@@ -178,7 +148,7 @@ export function FactRow({ fact, editing, onEdit }: FactRowProps) {
               <p className="text-[0.6875rem] font-semibold tracking-wide text-muted-foreground uppercase">
                 Frühere Werte
               </p>
-              <EarlierValueList fact={fact} editing={editing} />
+              <EarlierValueList fact={fact} />
             </div>
           )}
         </dd>

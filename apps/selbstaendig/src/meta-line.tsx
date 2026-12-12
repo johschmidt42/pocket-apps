@@ -1,3 +1,5 @@
+import { NOTE_CLASS } from "./row-button.ts";
+
 type MetaLineProps = {
   /** When the value applies, for example "seit 27.10.2026", or an empty text. */
   time: string;
@@ -12,7 +14,7 @@ export function MetaLine({ time, note }: MetaLineProps) {
     <p className="text-[0.8125rem] leading-relaxed text-muted-foreground">
       {time !== "" && <span>{time}</span>}
       {time !== "" && note !== "" && <span aria-hidden="true"> · </span>}
-      {note !== "" && <span>{note}</span>}
+      {note !== "" && <span className={NOTE_CLASS}>{note}</span>}
     </p>
   );
 }

@@ -12,11 +12,14 @@ import { Input } from "@pocket-apps/ui/components/input";
 import { Label } from "@pocket-apps/ui/components/label";
 import { Textarea } from "@pocket-apps/ui/components/textarea";
 import { Field } from "@pocket-apps/ui/field";
-import { Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
+import type { DocumentInput } from "./documents.ts";
 import type { FactInput } from "./facts.ts";
+import { NewDocumentFields } from "./new-document-fields.tsx";
 import type { Fact } from "./schema.ts";
+import { useNewDocument } from "./use-new-document.ts";
 import { dayError, dayLimits } from "./values.ts";
 
 /** What the dialog does. */
@@ -29,8 +32,11 @@ export type FactDialogProps = {
   state: FactDialogState;
   /** Today as an ISO day: the first day of a new value after a change. */
   today: string;
-  /** `keepOldValue`: the old value goes into the list of earlier values, with its note. */
-  onSave: (input: FactInput, keepOldValue: boolean) => void;
+  /**
+   * `keepOldValue`: the old value goes into the list of earlier values, with its note and its
+   * documents. `document`: one more document for the value of the form, or `null`.
+   */
+  onSave: (input: FactInput, keepOldValue: boolean, document: DocumentInput | null) => void;
   /** Removes the fact of the dialog. */
   onRemove: () => void;
   onClose: () => void;
@@ -70,6 +76,9 @@ function FactForm({ fact, groupTitle, today, onSave, onRemove }: FactFormProps) 
   // The note that the user typed. `null`: the user did not change the note field.
   const [typedNote, setTypedNote] = useState<string | null>(null);
   const [keepOldValue, setKeepOldValue] = useState(false);
+  // The fields of the document take much room: they show only on request.
+  const [addsDocument, setAddsDocument] = useState(false);
+  const newDocument = useNewDocument();
   // The errors show only after the first try to save.
   const [triedSave, setTriedSave] = useState(false);
 
@@ -103,7 +112,13 @@ function FactForm({ fact, groupTitle, today, onSave, onRemove }: FactFormProps) 
       onSubmit={(event) => {
         event.preventDefault();
         setTriedSave(true);
-        if (errors.label !== null || errors.validFrom !== null) return;
+        if (
+          errors.label !== null ||
+          errors.validFrom !== null ||
+          newDocument.typed.error !== null
+        ) {
+          return;
+        }
         onSave(
           {
             label: label.trim(),
@@ -112,6 +127,7 @@ function FactForm({ fact, groupTitle, today, onSave, onRemove }: FactFormProps) 
             note: note.trim(),
           },
           keep,
+          newDocument.typed.document,
         );
       }}
     >
@@ -191,6 +207,29 @@ function FactForm({ fact, groupTitle, today, onSave, onRemove }: FactFormProps) 
           }}
         />
       </Field>
+      {addsDocument ? (
+        <NewDocumentFields
+          idPrefix="fact-document"
+          heading="Dokument oder Link (optional)"
+          hint="Die App speichert nur den Link."
+          titleExample="z. B. Bescheid"
+          error={triedSave ? newDocument.typed.error : null}
+          {...newDocument.fields}
+        />
+      ) : (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="self-start"
+          onClick={() => {
+            setAddsDocument(true);
+          }}
+        >
+          <Plus data-icon="inline-start" />
+          Dokument oder Link
+        </Button>
+      )}
       <DialogFooter className="sm:justify-between">
         {fact ? (
           <Button type="button" variant="destructive" onClick={onRemove}>

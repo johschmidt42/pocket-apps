@@ -4,8 +4,9 @@ import {
   AccordionTrigger,
 } from "@pocket-apps/ui/components/accordion";
 import { Badge } from "@pocket-apps/ui/components/badge";
+import { Button } from "@pocket-apps/ui/components/button";
 import { cn } from "@pocket-apps/ui/lib/utils";
-import { FolderKanban } from "lucide-react";
+import { FolderKanban, Pencil } from "lucide-react";
 import { useId, type ReactNode } from "react";
 import { CardActions } from "./card-actions.tsx";
 import { CheckDocumentsButton } from "./check-documents-button.tsx";
@@ -94,9 +95,17 @@ export function ProjectItem({
       {/* `h-auto`: the content can grow while the project is open. */}
       <AccordionContent className="flex h-auto flex-col gap-2 [&_p:not(:last-child)]:mb-0">
         <CardActions
-          editing={false}
-          editLabel={`Projekt ${project.title} bearbeiten`}
-          onEdit={onEdit}
+          main={
+            <Button
+              size="sm"
+              variant="outline"
+              aria-label={`Projekt ${project.title} bearbeiten`}
+              onClick={onEdit}
+            >
+              <Pencil data-icon="inline-start" />
+              Bearbeiten
+            </Button>
+          }
           pageLabel={`Seite von ${project.title} öffnen`}
           onOpenPage={
             standalone

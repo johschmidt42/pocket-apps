@@ -9,27 +9,21 @@ import { linkKind } from "./sources.ts";
 /** The document that the dialog changes. The dialog gets it from the data of the moment. */
 type DocumentTarget = { kind: "closed" } | { kind: "edit"; documentId: string };
 
-/**
- * When the list has the button to add a document. "editing": only while the user changes the
- * item. "always": also while the user only reads, because a new document changes nothing that
- * is there. "never": the user adds a document in another place, for example in the dialog of a
- * step of an application.
- */
-export type AddDocument = "editing" | "always" | "never";
-
 type DocumentListProps = {
   /** The ID of the owner: a client, a platform, a project, a fact or an earlier value of a fact. */
   ownerId: string;
   /** The name of that item, for the names of the buttons. */
   ownerTitle: string;
-  /** True while the user can change the documents. Then each document has the button for it. */
-  editing: boolean;
   /**
    * True for the documents of a fact or of an earlier value, inside the details of the fact: the
    * list has no heading and no line above it, and the button to add a document is below it.
    */
   inset?: boolean;
-  add?: AddDocument;
+  /**
+   * False: the list has no button to add a document. The user adds it in another place, for
+   * example in the dialog of a step of an application.
+   */
+  canAdd?: boolean;
 };
 
 /**
@@ -40,16 +34,14 @@ type DocumentListProps = {
 export function DocumentList({
   ownerId,
   ownerTitle,
-  editing,
   inset = false,
-  add = "editing",
+  canAdd = true,
 }: DocumentListProps) {
   const { data, update } = useDataFile();
   const [target, setTarget] = useState<DocumentTarget>({ kind: "closed" });
   const headingId = useId();
 
   const documents = documentsOf(data, ownerId);
-  const canAdd = add === "always" || (add === "editing" && editing);
   if (documents === null || (documents.length === 0 && !canAdd)) return null;
 
   const edited =
@@ -65,7 +57,6 @@ export function DocumentList({
     <DocumentRow
       key={item.id}
       item={item}
-      editing={editing}
       onEdit={() => {
         setTarget({ kind: "edit", documentId: item.id });
       }}

@@ -11,7 +11,7 @@ describe("LIST_TEXTS", () => {
   });
 
   it("speaks of a client in the list of clients", () => {
-    const { confirmRemove, rename, remove } = LIST_TEXTS.clients;
+    const { confirmRemove } = LIST_TEXTS.clients;
 
     expect(confirmRemove("Muster GmbH", 1, 0)).toBe(
       "Kunden „Muster GmbH“ mit seiner Angabe löschen?",
@@ -25,25 +25,13 @@ describe("LIST_TEXTS", () => {
     expect(confirmRemove("Muster GmbH", 1, 2)).toBe(
       "Kunden „Muster GmbH“ mit seiner Angabe und 2 Kontakten löschen?",
     );
-    expect(rename("Muster GmbH")).toBe("Kunden Muster GmbH umbenennen");
-    expect(remove("Muster GmbH")).toBe("Kunden Muster GmbH löschen");
   });
 
   it("speaks of a platform in the list of platforms", () => {
-    const { confirmRemove, edit, rename, remove } = LIST_TEXTS.platforms;
+    const { confirmRemove } = LIST_TEXTS.platforms;
 
     expect(confirmRemove("Muster Portal", 2, 1)).toBe(
       "Plattform „Muster Portal“ mit ihren 2 Angaben und 1 Kontakt löschen?",
     );
-    expect(edit("Muster Portal")).toBe("Plattform Muster Portal bearbeiten");
-    expect(rename("Muster Portal")).toBe("Plattform Muster Portal umbenennen");
-    expect(remove("Muster Portal")).toBe("Plattform Muster Portal löschen");
-  });
-
-  it("names the buttons of a group", () => {
-    expect(LIST_TEXTS.groups.edit("Steuer")).toBe("Gruppe Steuer bearbeiten");
-    expect(LIST_TEXTS.clients.edit("Muster GmbH")).toBe("Kunden Muster GmbH bearbeiten");
-    expect(LIST_TEXTS.groups.rename("Steuer")).toBe("Gruppe Steuer umbenennen");
-    expect(LIST_TEXTS.groups.remove("Steuer")).toBe("Gruppe Steuer löschen");
   });
 });

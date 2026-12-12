@@ -4,6 +4,7 @@ import { Button } from "@pocket-apps/ui/components/button";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { FactDialog, type FactDialogState } from "./fact-dialog.tsx";
+import { addDocument } from "./documents.ts";
 import {
   addFact,
   addGroup,
@@ -27,6 +28,8 @@ import { LIST_TEXTS } from "./list-texts.ts";
 import { PartnerApplications } from "./partner-applications.tsx";
 import { PartnerProjects } from "./partner-projects.tsx";
 import { useDataFile } from "./schema.ts";
+import { StateDayDialog, type StateDayTarget } from "./state-day-dialog.tsx";
+import { addEarlierState } from "./states.ts";
 import { todayIso } from "./values.ts";
 
 /** The name dialog of a group. `groupId` is `null` for a new group. */
@@ -59,8 +62,11 @@ export function FactListView({ list, only = null, onOpenEntry, onBack }: FactLis
   const [naming, setNaming] = useState<GroupNaming | null>(null);
   /** The IDs of the open groups. */
   const [openGroups, setOpenGroups] = useState<string[]>([]);
-  /** The IDs of the groups that the user changes: they show the buttons to change them. */
-  const [editedGroups, setEditedGroups] = useState<string[]>([]);
+  /** The IDs of the open earlier states of the groups. */
+  const [openStates, setOpenStates] = useState<string[]>([]);
+  /** The ID of the earlier state that the user just added: the page scrolls to it. */
+  const [newStateId, setNewStateId] = useState<string | null>(null);
+  const [dayTarget, setDayTarget] = useState<StateDayTarget>({ kind: "closed" });
 
   const texts = LIST_TEXTS[list];
   const groups = only === null ? data[list] : data[list].filter((group) => group.id === only);
@@ -96,7 +102,11 @@ export function FactListView({ list, only = null, onOpenEntry, onBack }: FactLis
           <Accordion
             type="multiple"
             value={only === null ? openGroups : [only]}
-            onValueChange={setOpenGroups}
+            onValueChange={(ids) => {
+              setOpenGroups(ids);
+              // A card that opens again does not scroll to the state that was new before.
+              setNewStateId(null);
+            }}
             className="gap-2 overflow-visible rounded-none border-0"
           >
             {groups.map((group) => (
@@ -111,18 +121,7 @@ export function FactListView({ list, only = null, onOpenEntry, onBack }: FactLis
                       }
                     : null
                 }
-                editing={editedGroups.includes(group.id)}
-                onEditingChange={(editing) => {
-                  setEditedGroups(
-                    editing
-                      ? [...editedGroups, group.id]
-                      : editedGroups.filter((id) => id !== group.id),
-                  );
-                }}
-                editLabel={texts.edit(group.title)}
                 icon={listIconName(list, group.title)}
-                renameLabel={texts.rename(group.title)}
-                removeLabel={texts.remove(group.title)}
                 onAddFact={() => {
                   setTarget({ kind: "new", groupId: group.id, groupTitle: group.title });
                 }}
@@ -139,11 +138,38 @@ export function FactListView({ list, only = null, onOpenEntry, onBack }: FactLis
                   update((business) => removeGroup(business, group.id));
                   if (only !== null) onBack?.();
                 }}
+                onSwitchState={
+                  list === "groups" && group.facts.some(hasValue)
+                    ? () => {
+                        setDayTarget({ kind: "switch", groupId: group.id });
+                      }
+                    : null
+                }
+                onAddEarlierState={
+                  list === "groups"
+                    ? () => {
+                        // The new state opens: the user fills in its facts next.
+                        const id = newId();
+                        update((business) => addEarlierState(business, group.id, id, newId));
+                        setOpenStates([...openStates, id]);
+                        setNewStateId(id);
+                      }
+                    : null
+                }
               >
                 {list === "groups" && (
                   <GroupHistory
                     group={group}
-                    editing={editedGroups.includes(group.id)}
+                    openStates={openStates}
+                    newStateId={newStateId}
+                    onOpenChange={(stateId, open) => {
+                      setOpenStates(
+                        open ? [...openStates, stateId] : openStates.filter((id) => id !== stateId),
+                      );
+                    }}
+                    onChangeDay={(stateId) => {
+                      setDayTarget({ kind: "day", groupId: group.id, stateId });
+                    }}
                     onEditFact={(factId) => {
                       setTarget({ kind: "edit", factId });
                     }}
@@ -158,12 +184,8 @@ export function FactListView({ list, only = null, onOpenEntry, onBack }: FactLis
                 )}
                 {list !== "groups" && (
                   <>
-                    <ContactList ownerId={group.id} editing={editedGroups.includes(group.id)} />
-                    <DocumentList
-                      ownerId={group.id}
-                      ownerTitle={group.title}
-                      editing={editedGroups.includes(group.id)}
-                    />
+                    <ContactList ownerId={group.id} />
+                    <DocumentList ownerId={group.id} ownerTitle={group.title} />
                     {onOpenEntry && (
                       <>
                         <PartnerProjects partnerId={group.id} onOpenEntry={onOpenEntry} />
@@ -192,15 +214,21 @@ export function FactListView({ list, only = null, onOpenEntry, onBack }: FactLis
       <FactDialog
         state={dialog}
         today={todayIso()}
-        onSave={(input, keepOldValue) => {
-          if (target.kind === "new") {
-            const { groupId } = target;
-            update((business) => addFact(business, groupId, newId(), input));
-          } else if (target.kind === "edit") {
-            const { factId } = target;
-            update((business) =>
-              changeFact(business, factId, input, keepOldValue ? newId() : null),
-            );
+        onSave={(input, keepOldValue, document) => {
+          if (target.kind !== "closed") {
+            const factId = target.kind === "edit" ? target.factId : newId();
+            const earlierId = keepOldValue ? newId() : null;
+            const documentId = newId();
+            update((business) => {
+              const changed =
+                target.kind === "edit"
+                  ? changeFact(business, factId, input, earlierId)
+                  : addFact(business, target.groupId, factId, input);
+              // After the change: the document belongs to the new value, not to the old one.
+              return document === null
+                ? changed
+                : addDocument(changed, factId, documentId, document);
+            });
           }
           closeFactDialog();
         }}
@@ -215,6 +243,12 @@ export function FactListView({ list, only = null, onOpenEntry, onBack }: FactLis
         }}
         onClose={closeFactDialog}
       />
+      <StateDayDialog
+        target={dayTarget}
+        onClose={() => {
+          setDayTarget({ kind: "closed" });
+        }}
+      />
       <NameDialog
         request={naming?.request ?? null}
         texts={{
@@ -227,11 +261,10 @@ export function FactListView({ list, only = null, onOpenEntry, onBack }: FactLis
           if (!naming) return;
           const { groupId } = naming;
           if (groupId === null) {
-            // A new group opens with its buttons: the user adds its first fact next.
+            // A new group opens: the user adds its first fact next.
             const id = newId();
             update((business) => addGroup(business, list, id, title));
             setOpenGroups([...openGroups, id]);
-            setEditedGroups([...editedGroups, id]);
           } else {
             update((business) => renameGroup(business, groupId, title));
           }

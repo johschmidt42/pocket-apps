@@ -12,24 +12,29 @@ type EarlierStateItemProps = {
   range: string;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  /** True while the user changes the group. Then the open state shows the buttons to change it. */
-  editing: boolean;
+  /** True for a state that the user just added: the page scrolls to it. */
+  isNew: boolean;
   onEditFact: (factId: string) => void;
   onAddFact: () => void;
   onChangeDay: () => void;
   onRemove: () => void;
 };
 
+/** Scrolls to a new item: the button that adds it is at the top of the card, the item below it. */
+function showItem(item: HTMLLIElement | null) {
+  item?.scrollIntoView({ block: "center" });
+}
+
 /**
  * One earlier state of a group as an item of the time line. Closed: its time and its first values
- * in one line. Open: all its facts, to read and to copy. Use it only inside a list.
+ * in one line. Open: all its facts, to read, to copy and to change. Use it only inside a list.
  */
 export function EarlierStateItem({
   state,
   range,
   isOpen,
   onOpenChange,
-  editing,
+  isNew,
   onEditFact,
   onAddFact,
   onChangeDay,
@@ -38,7 +43,10 @@ export function EarlierStateItem({
   const contentId = useId();
   const values = state.facts.filter(hasValue).map((fact) => previewText(fact.value));
   return (
-    <li className="relative flex flex-col gap-1 before:absolute before:top-3.5 before:-left-[21px] before:size-2.5 before:rounded-full before:border-2 before:border-muted-foreground/60 before:bg-card">
+    <li
+      ref={isNew ? showItem : undefined}
+      className="relative flex flex-col gap-1 before:absolute before:top-3.5 before:-left-[21px] before:size-2.5 before:rounded-full before:border-2 before:border-muted-foreground/60 before:bg-card"
+    >
       <Button
         variant="ghost"
         className="-ml-2 h-auto min-h-10 w-[calc(100%+0.5rem)] justify-between gap-2 px-2 py-1.5 text-left whitespace-normal"
@@ -74,7 +82,6 @@ export function EarlierStateItem({
                 <FactRow
                   key={fact.id}
                   fact={fact}
-                  editing={editing}
                   onEdit={() => {
                     onEditFact(fact.id);
                   }}
@@ -82,39 +89,37 @@ export function EarlierStateItem({
               ))}
             </dl>
           )}
-          {editing && (
-            <div className="flex flex-wrap items-center gap-1">
-              <Button
-                size="sm"
-                variant="outline"
-                aria-label={`Angabe zum Stand ${range} hinzufügen`}
-                onClick={onAddFact}
-              >
-                <Plus data-icon="inline-start" />
-                Angabe
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                className="text-muted-foreground"
-                aria-label={`Beginn des Stands ${range} ändern`}
-                onClick={onChangeDay}
-              >
-                <CalendarDays data-icon="inline-start" />
-                Beginn
-              </Button>
-              <Button
-                size="icon-sm"
-                variant="ghost"
-                className="text-muted-foreground"
-                aria-label={`Stand ${range} löschen`}
-                title={`Stand ${range} löschen`}
-                onClick={onRemove}
-              >
-                <Trash2 />
-              </Button>
-            </div>
-          )}
+          <div className="flex flex-wrap items-center gap-1">
+            <Button
+              size="sm"
+              variant="outline"
+              aria-label={`Angabe zum Stand ${range} hinzufügen`}
+              onClick={onAddFact}
+            >
+              <Plus data-icon="inline-start" />
+              Angabe
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="text-muted-foreground"
+              aria-label={`Beginn des Stands ${range} ändern`}
+              onClick={onChangeDay}
+            >
+              <CalendarDays data-icon="inline-start" />
+              Beginn
+            </Button>
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              className="text-muted-foreground"
+              aria-label={`Stand ${range} löschen`}
+              title={`Stand ${range} löschen`}
+              onClick={onRemove}
+            >
+              <Trash2 />
+            </Button>
+          </div>
         </div>
       )}
     </li>
