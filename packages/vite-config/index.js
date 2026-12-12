@@ -45,7 +45,11 @@ const packageSchema = z.object({
   version: z
     .string()
     .regex(/^\d+\.\d+\.0$/, 'Use "major.minor.0", for example "1.0.0" or "2.3.0".'),
-  description: z.string().min(1),
+  // The text on the launcher card. A long text makes the card tall and the grid uneven.
+  description: z
+    .string()
+    .min(1)
+    .max(90, "Keep the description short: at most 90 characters, one or two sentences."),
   pocketApp: z
     .object({
       title: z.string().min(1),

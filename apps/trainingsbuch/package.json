@@ -1,9 +1,9 @@
 {
   "name": "trainingsbuch",
-  "version": "13.0.0",
+  "version": "13.1.0",
   "private": true,
   "type": "module",
-  "description": "Speichert deine Ergebnisse bei Benchmark-, Hero- und Open-Workouts und deine eigenen Workouts. Auf Wunsch liest die KI sie aus Text oder Foto.",
+  "description": "Deine Ergebnisse bei Benchmark-, Hero-, Open- und eigenen Workouts. Die KI trägt sie ein.",
   "pocketApp": {
     "title": "Trainingsbuch",
     "emoji": "🏋️",
