@@ -498,6 +498,21 @@ describe("the campaign", () => {
     expect(UPGRADES.magazine.prices).toEqual([150, 250]);
   });
 
+  it("has enough pollen in chapter 2 for its two upgrades", () => {
+    const pollenBetween = (from: string, to: string) => {
+      const ids: readonly string[] = LEVEL_IDS;
+      return CAMPAIGN_LEVELS.slice(ids.indexOf(from), ids.indexOf(to)).reduce(
+        (sum, { level }) => sum + level.pollen,
+        0,
+      );
+    };
+    const first = pollenBetween("barrel-workshop", "leafcutter-workshop");
+    const second = pollenBetween("leafcutter-workshop", "beetle-workshop");
+    expect([first, second]).toEqual([342, 320]);
+    // The fire power 4 costs 300, the second step of the magazine 250.
+    expect(levelOf("queen").pollen + first + second).toBeGreaterThan(300 + 250);
+  });
+
   it("keeps at least 3 spots after a won level, and sells spots in the workshop at rising prices, up to all", () => {
     expect(progressAfterWin(NEW_PROGRESS, levelOf("first-wings"), 0, true, 1).spots).toBe(
       LEAST_SPOTS,
