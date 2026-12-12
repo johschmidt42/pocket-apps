@@ -9,6 +9,8 @@ import { AiEntryDialog, type AiEntryState } from "./ai-entry-dialog.tsx";
 import { NO_EXERCISE_FILTER, type ExerciseFilter } from "./exercise-filter.ts";
 import { ExerciseLibrary } from "./exercise-library.tsx";
 import { HistoryList } from "./history-list.tsx";
+import { inListsOf, toggleInList } from "./lists.ts";
+import { ListsView } from "./lists-view.tsx";
 import { ResultDialog, type ResultDraft } from "./result-dialog.tsx";
 import { photoFilesOf } from "./photo-files.ts";
 import { useDataFile, type Result } from "./schema.ts";
@@ -28,7 +30,7 @@ import {
   upsertWorkout,
 } from "./workouts.ts";
 
-const TABS = ["workouts", "history", "exercises"] as const;
+const TABS = ["workouts", "lists", "history", "exercises"] as const;
 type Tab = (typeof TABS)[number];
 
 export type LogbookViewProps = {
@@ -36,7 +38,10 @@ export type LogbookViewProps = {
   ask?: AskAi | undefined;
 };
 
-/** The whole app: the workout list, the history, all exercises and one open workout. */
+/**
+ * The whole app: the workout list, the lists of the user, the history, all exercises and one
+ * open workout.
+ */
 export function LogbookView({ ask }: LogbookViewProps) {
   const { data, update, files } = useDataFile();
   // The open workout is a sub-page: the back button of the browser shows the list again.
@@ -68,6 +73,10 @@ export function LogbookView({ ask }: LogbookViewProps) {
           workout={open}
           results={resultsOf(data, open.id)}
           display={display}
+          inLists={inListsOf(data, open.id)}
+          onToggleList={(list) => {
+            update((current) => toggleInList(current, list, open.id));
+          }}
           onDisplay={(next) => {
             update((current) => ({ ...current, ...next }));
           }}
@@ -111,8 +120,9 @@ export function LogbookView({ ask }: LogbookViewProps) {
           className="flex flex-col gap-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <TabsList>
+            <TabsList className="grid w-full grid-cols-4 sm:flex sm:w-fit">
               <TabsTrigger value="workouts">Workouts</TabsTrigger>
+              <TabsTrigger value="lists">Listen</TabsTrigger>
               <TabsTrigger value="history">Verlauf</TabsTrigger>
               <TabsTrigger value="exercises">Übungen</TabsTrigger>
             </TabsList>
@@ -142,6 +152,7 @@ export function LogbookView({ ask }: LogbookViewProps) {
             <WorkoutList
               workouts={workouts}
               results={data.results}
+              lists={data}
               display={display}
               search={search}
               onSearch={setSearch}
@@ -153,6 +164,11 @@ export function LogbookView({ ask }: LogbookViewProps) {
               onExercises={setExercises}
               onOpen={openWorkout}
             />
+          </TabsContent>
+
+          <TabsContent value="lists" className="flex flex-col gap-4">
+            <h2 className="sr-only">Listen</h2>
+            <ListsView onOpen={openWorkout} />
           </TabsContent>
 
           <TabsContent value="history" className="flex flex-col gap-4">

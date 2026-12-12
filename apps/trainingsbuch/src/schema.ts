@@ -6,6 +6,7 @@ import { toV3 } from "./migrations/to-v3.ts";
 import { toV4 } from "./migrations/to-v4.ts";
 import { toV5 } from "./migrations/to-v5.ts";
 import { toV6 } from "./migrations/to-v6.ts";
+import { toV7 } from "./migrations/to-v7.ts";
 
 /**
  * How a workout is scored:
@@ -123,6 +124,10 @@ const logbookSchema = z.object({
   results: z.array(resultSchema),
   units: z.enum(UNIT_SYSTEMS).default("metric"),
   loadsFor: z.enum(LOADS_FOR),
+  /** The IDs of the favorite workouts (built-in or own), in the order of the user. */
+  favorites: z.array(z.string().min(1)),
+  /** The IDs of the workouts that the user wants to do next, in the order of the user. */
+  upNext: z.array(z.string().min(1)),
 });
 
 export type ScoreType = (typeof SCORE_TYPES)[number];
@@ -141,9 +146,16 @@ export type Logbook = z.infer<typeof logbookSchema>;
 export const schema = defineDataSchema<Logbook>({
   app: "trainingsbuch",
   validate: logbookSchema,
-  initial: () => ({ workouts: [], results: [], units: "metric", loadsFor: "men" }),
+  initial: () => ({
+    workouts: [],
+    results: [],
+    units: "metric",
+    loadsFor: "men",
+    favorites: [],
+    upNext: [],
+  }),
   // Append new migrations at the end. Never change old ones.
-  migrations: [toV2, toV3, toV4, toV5, toV6],
+  migrations: [toV2, toV3, toV4, toV5, toV6, toV7],
 });
 
 export const { DataFileProvider, useDataFile } = createDataFileStore(schema, {

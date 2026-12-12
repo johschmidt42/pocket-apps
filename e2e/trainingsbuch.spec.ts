@@ -121,6 +121,60 @@ test.describe("trainingsbuch in Chrome and Edge", () => {
     expect(pageErrors).toEqual([]);
   });
 
+  test("plans workouts as next, sorts them by drag and drop and keeps the order", async ({
+    page,
+    pageErrors,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    await withDataFolder(page);
+    await page.goto(releaseUrl("trainingsbuch.html"));
+    await page.getByRole("button", { name: "Ordner wählen …" }).click();
+
+    for (const name of ["Fran", "Cindy", "Grace"]) {
+      await page.getByLabel("Suchen").fill(name.toLowerCase());
+      await page.getByRole("button", { name: new RegExp(`^${name} `) }).click();
+      await page.getByRole("button", { name: "Als Nächstes" }).click();
+      await expect(page.getByRole("button", { name: "Als Nächstes" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+      await page.getByRole("button", { name: "Alle Workouts" }).click();
+    }
+    await page.getByRole("tab", { name: "Listen" }).click();
+
+    const list = page.getByRole("list", { name: "Als Nächstes" });
+    const grips = list.getByRole("button", { name: /verschieben$/ });
+    const order = () =>
+      grips.evaluateAll((buttons) => buttons.map((button) => button.getAttribute("aria-label")));
+    await expect
+      .poll(order)
+      .toEqual(["Fran verschieben", "Cindy verschieben", "Grace verschieben"]);
+    // Drag "Grace" by its grip onto the upper half of "Fran": it goes before it.
+    const grip = list.getByRole("button", { name: "Grace verschieben" });
+    await expect(grip).toHaveCSS("cursor", "grab");
+    await grip.dragTo(list.getByRole("button", { name: "Fran", exact: true }), {
+      targetPosition: { x: 5, y: 2 },
+    });
+    await expect
+      .poll(order)
+      .toEqual(["Grace verschieben", "Fran verschieben", "Cindy verschieben"]);
+    const width = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(width).toBeLessThanOrEqual(320);
+
+    await expect(page.getByRole("status")).toHaveText("Gespeichert");
+    const saved = JSON.parse(
+      (await readDataFile(page, "trainingsbuch/trainingsbuch.json")) ?? "",
+    ) as { data: { upNext: string[] } };
+    expect(saved.data.upNext).toEqual(["grace", "fran", "cindy"]);
+
+    await page.reload();
+    await page.getByRole("tab", { name: "Listen" }).click();
+    await expect
+      .poll(order)
+      .toEqual(["Grace verschieben", "Fran verschieben", "Cindy verschieben"]);
+    expect(pageErrors).toEqual([]);
+  });
+
   test("goes back to the list at the same place, also after a bookmark", async ({
     page,
     pageErrors,

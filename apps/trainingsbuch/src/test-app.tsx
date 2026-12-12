@@ -57,8 +57,9 @@ export function fran(id: string, seconds: number, extra: Partial<Result> = {}): 
   };
 }
 
-/** A data file of a test. Without `units` and `loadsFor`: metric, loads for men. */
-type TestData = Omit<Logbook, "units" | "loadsFor"> & Partial<Pick<Logbook, "units" | "loadsFor">>;
+/** A data file of a test. Without `units` and `loadsFor`: metric, loads for men. No lists. */
+type DefaultedKeys = "units" | "loadsFor" | "favorites" | "upNext";
+type TestData = Omit<Logbook, DefaultedKeys> & Partial<Pick<Logbook, DefaultedKeys>>;
 
 /**
  * Opens the app with a data folder. With `data`, the folder has a data file first. With `ask`,
@@ -73,7 +74,7 @@ export async function openApp(data?: TestData, ask?: AskAi) {
         schemaVersion: currentVersion(schema),
         savedWith: "1.0",
         savedAt: "2026-11-17T12:00:00.000Z",
-        data: { loadsFor: "men", ...data },
+        data: { loadsFor: "men", favorites: [], upNext: [], ...data },
       }),
       lastModified: 1,
     });

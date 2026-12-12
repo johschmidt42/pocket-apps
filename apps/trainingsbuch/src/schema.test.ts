@@ -35,13 +35,15 @@ const OWN = {
 };
 
 describe("trainingsbuch schema", () => {
-  it("starts at version 6 with an empty logbook", () => {
-    expect(currentVersion(schema)).toBe(6);
+  it("starts at version 7 with an empty logbook", () => {
+    expect(currentVersion(schema)).toBe(7);
     expect(schema.initial()).toEqual({
       workouts: [],
       results: [],
       units: "metric",
       loadsFor: "men",
+      favorites: [],
+      upNext: [],
     });
   });
 
@@ -80,11 +82,14 @@ describe("trainingsbuch schema", () => {
         },
       ],
       loadsFor: "women",
+      favorites: ["fran", "w1"],
+      upNext: ["w1"],
     };
     // A file without `units` gets the default: metric.
     expect(schema.validate.parse(data)).toEqual({ ...data, units: "metric" });
     expect(schema.validate.parse({ ...data, units: "imperial" }).units).toBe("imperial");
     expect(schema.validate.safeParse({ ...data, units: "stone" }).success).toBe(false);
+    expect(schema.validate.safeParse({ ...data, favorites: [""] }).success).toBe(false);
   });
 
   it("rejects a wrong score, division or exercise", () => {

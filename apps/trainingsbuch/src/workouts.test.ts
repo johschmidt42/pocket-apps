@@ -120,9 +120,18 @@ describe("built-in catalog", () => {
   });
 });
 
+const EMPTY: Logbook = {
+  workouts: [],
+  results: [],
+  units: "metric",
+  loadsFor: "men",
+  favorites: [],
+  upNext: [],
+};
+
 describe("workouts", () => {
   it("joins built-in and own workouts", () => {
-    const data: Logbook = { workouts: [OWN], results: [], units: "metric", loadsFor: "men" };
+    const data: Logbook = { ...EMPTY, workouts: [OWN] };
     const all = allWorkouts(data);
     expect(all).toHaveLength(CATALOG.length + 1);
     expect(all.at(-1)).toEqual({
@@ -175,7 +184,7 @@ describe("workouts", () => {
 
 describe("changes", () => {
   it("adds, replaces and removes results", () => {
-    let data: Logbook = { workouts: [], results: [], units: "metric", loadsFor: "men" };
+    let data: Logbook = EMPTY;
     data = upsertResult(data, result("r1", "fran", "2026-11-01"));
     data = upsertResult(data, result("r2", "fran", "2026-11-03"));
     data = upsertResult(data, { ...result("r1", "fran", "2026-11-01"), notes: "neu" });
@@ -185,6 +194,16 @@ describe("changes", () => {
     ]);
     expect(resultsOf(data, "fran").map((item) => item.id)).toEqual(["r2", "r1"]);
     expect(removeResult(data, "r1").results.map((item) => item.id)).toEqual(["r2"]);
+  });
+
+  it("takes a workout off „Als Nächstes“ with a new result, not with a changed one", () => {
+    let data: Logbook = { ...EMPTY, upNext: ["cindy", "fran"], favorites: ["fran"] };
+    data = upsertResult(data, result("r1", "fran", "2026-11-01"));
+    expect(data.upNext).toEqual(["cindy"]);
+    expect(data.favorites).toEqual(["fran"]);
+    data = { ...data, upNext: ["fran", "cindy"] };
+    data = upsertResult(data, { ...result("r1", "fran", "2026-11-01"), notes: "neu" });
+    expect(data.upNext).toEqual(["fran", "cindy"]);
   });
 
   it("sorts newest first, and the later entry first on the same day", () => {
@@ -198,20 +217,20 @@ describe("changes", () => {
 
   it("adds, replaces and removes own workouts with their results", () => {
     let data: Logbook = {
-      workouts: [],
+      ...EMPTY,
       results: [result("r1", "own1", "2026-11-01")],
-      units: "metric",
-      loadsFor: "men",
+      favorites: ["fran", "own1"],
+      upNext: ["own1", "cindy"],
     };
     data = upsertWorkout(data, OWN);
     data = upsertWorkout(data, { ...OWN, name: "Dienstag" });
     data = upsertResult(data, result("r2", "fran", "2026-11-02"));
     expect(data.workouts.map((item) => item.name)).toEqual(["Dienstag"]);
     expect(removeWorkout(data, "own1")).toEqual({
-      workouts: [],
+      ...EMPTY,
       results: [result("r2", "fran", "2026-11-02")],
-      units: "metric",
-      loadsFor: "men",
+      favorites: ["fran"],
+      upNext: ["cindy"],
     });
   });
 });

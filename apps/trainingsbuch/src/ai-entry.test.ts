@@ -34,7 +34,14 @@ const OWN: OwnWorkout = {
   notes: "Ruhig angehen",
 };
 
-const DATA: Logbook = { workouts: [OWN], results: [], units: "metric", loadsFor: "men" };
+const DATA: Logbook = {
+  workouts: [OWN],
+  results: [],
+  units: "metric",
+  loadsFor: "men",
+  favorites: [],
+  upNext: [],
+};
 
 function workout(id: string): Workout {
   const found = CATALOG.find((item) => item.id === id);

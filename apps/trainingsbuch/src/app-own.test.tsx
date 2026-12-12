@@ -268,6 +268,8 @@ describe("Trainingsbuch: own workouts", () => {
       results: [fran("r2", 200)],
       units: "metric",
       loadsFor: "men",
+      favorites: [],
+      upNext: [],
     });
   });
 
