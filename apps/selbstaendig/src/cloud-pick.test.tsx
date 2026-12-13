@@ -91,7 +91,6 @@ describe("a document from OneDrive", () => {
   it("fills the name and the link of a new document of a client", async () => {
     const { user, folder } = await open("Kunden");
     await user.click(screen.getByRole("button", { name: /^Muster GmbH/ }));
-    await user.click(screen.getByRole("button", { name: "Kunden Muster GmbH bearbeiten" }));
     await user.click(
       screen.getByRole("button", { name: "Dokument oder Link zu Muster GmbH hinzufügen" }),
     );
@@ -135,7 +134,6 @@ describe("a document from OneDrive", () => {
   it("keeps a name that the user typed, and closes the dialog of OneDrive without a file", async () => {
     const { user } = await open("Kunden");
     await user.click(screen.getByRole("button", { name: /^Muster GmbH/ }));
-    await user.click(screen.getByRole("button", { name: "Kunden Muster GmbH bearbeiten" }));
     await user.click(
       screen.getByRole("button", { name: "Dokument oder Link zu Muster GmbH hinzufügen" }),
     );
@@ -159,7 +157,6 @@ describe("a document from OneDrive", () => {
   it("shows the fields again when the user takes the file out, and saves no place then", async () => {
     const { user, folder } = await open("Kunden");
     await user.click(screen.getByRole("button", { name: /^Muster GmbH/ }));
-    await user.click(screen.getByRole("button", { name: "Kunden Muster GmbH bearbeiten" }));
     await user.click(
       screen.getByRole("button", { name: "Dokument oder Link zu Muster GmbH hinzufügen" }),
     );
@@ -220,7 +217,6 @@ describe("a document from OneDrive", () => {
   it("uploads a file of the device into the app folder, and fills the name and the link", async () => {
     const { user, folder } = await open("Kunden");
     await user.click(screen.getByRole("button", { name: /^Muster GmbH/ }));
-    await user.click(screen.getByRole("button", { name: "Kunden Muster GmbH bearbeiten" }));
     await user.click(
       screen.getByRole("button", { name: "Dokument oder Link zu Muster GmbH hinzufügen" }),
     );
@@ -294,7 +290,6 @@ describe("a document from Dropbox", () => {
     const view = await open("Kunden");
     const { user } = view;
     await user.click(screen.getByRole("button", { name: /^Muster GmbH/ }));
-    await user.click(screen.getByRole("button", { name: "Kunden Muster GmbH bearbeiten" }));
     await user.click(
       screen.getByRole("button", { name: "Dokument oder Link zu Muster GmbH hinzufügen" }),
     );

@@ -13,10 +13,6 @@ export type ListTexts = {
   renameTitle: string;
   nameLabel: string;
   namePlaceholder: string;
-  /** The names of the buttons of an item, for a screen reader. */
-  edit: (title: string) => string;
-  rename: (title: string) => string;
-  remove: (title: string) => string;
   /** The question before the removal of an item with this number of facts and of contacts. */
   confirmRemove: (title: string, facts: number, contacts: number) => string;
 };
@@ -43,9 +39,6 @@ export const LIST_TEXTS: Record<ListName, ListTexts> = {
     renameTitle: "Gruppe umbenennen",
     nameLabel: "Name der Gruppe",
     namePlaceholder: "z. B. Versicherungen",
-    edit: (title) => `Gruppe ${title} bearbeiten`,
-    rename: (title) => `Gruppe ${title} umbenennen`,
-    remove: (title) => `Gruppe ${title} löschen`,
     confirmRemove: (title, facts, contacts) =>
       `Gruppe „${title}“ mit ${contentText(facts, contacts, "ihrer", "ihren")} löschen?`,
   },
@@ -57,9 +50,6 @@ export const LIST_TEXTS: Record<ListName, ListTexts> = {
     renameTitle: "Kunden umbenennen",
     nameLabel: "Name des Kunden",
     namePlaceholder: "z. B. Muster GmbH",
-    edit: (title) => `Kunden ${title} bearbeiten`,
-    rename: (title) => `Kunden ${title} umbenennen`,
-    remove: (title) => `Kunden ${title} löschen`,
     confirmRemove: (title, facts, contacts) =>
       `Kunden „${title}“ mit ${contentText(facts, contacts, "seiner", "seinen")} löschen?`,
   },
@@ -72,9 +62,6 @@ export const LIST_TEXTS: Record<ListName, ListTexts> = {
     renameTitle: "Plattform umbenennen",
     nameLabel: "Name der Plattform",
     namePlaceholder: "z. B. freelancermap",
-    edit: (title) => `Plattform ${title} bearbeiten`,
-    rename: (title) => `Plattform ${title} umbenennen`,
-    remove: (title) => `Plattform ${title} löschen`,
     confirmRemove: (title, facts, contacts) =>
       `Plattform „${title}“ mit ${contentText(facts, contacts, "ihrer", "ihren")} löschen?`,
   },

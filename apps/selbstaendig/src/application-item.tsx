@@ -6,7 +6,7 @@ import {
 import { Badge } from "@pocket-apps/ui/components/badge";
 import { Button } from "@pocket-apps/ui/components/button";
 import { cn } from "@pocket-apps/ui/lib/utils";
-import { Pencil, Plus, Send, Trash2 } from "lucide-react";
+import { Pencil, Plus, Send } from "lucide-react";
 import { useId } from "react";
 import { isClosed, latestStep, STEP_LABELS, summaryText } from "./applications.ts";
 import { CardActions } from "./card-actions.tsx";
@@ -27,14 +27,10 @@ type ApplicationItemProps = {
   isOpen: boolean;
   /** True on the own page of the application: it is always open and has no button for its page. */
   standalone: boolean;
-  /** True while the user changes the application. Then it shows the buttons to change it. */
-  editing: boolean;
-  onEditingChange: (editing: boolean) => void;
   /** Shows the own page of a platform or of this application. */
   onOpenEntry: (id: string) => void;
   /** Opens the dialog for the fields of the application. */
   onEdit: () => void;
-  onRemove: () => void;
   onAddStep: () => void;
   onEditStep: (stepId: string) => void;
 };
@@ -42,10 +38,9 @@ type ApplicationItemProps = {
 /**
  * One application as a card in the accordion. Closed: the title, the status, the company, the
  * platform and how long the status is old. Open: the details, the steps as a time line and the
- * contacts. The button for a new step is always there: it is what the user does most. The other
- * buttons that change things show only after a click on "Bearbeiten". A step gets a document in
- * its dialog. Use it only inside
- * `Accordion` and `DataFileProvider`.
+ * contacts. "Bearbeiten" opens the dialog for the fields. A tap on a step or on a contact opens its
+ * dialog. A step gets a document in its dialog. Use it only inside `Accordion` and
+ * `DataFileProvider`.
  */
 export function ApplicationItem({
   application,
@@ -53,11 +48,8 @@ export function ApplicationItem({
   today,
   isOpen,
   standalone,
-  editing,
-  onEditingChange,
   onOpenEntry,
   onEdit,
-  onRemove,
   onAddStep,
   onEditStep,
 }: ApplicationItemProps) {
@@ -116,14 +108,17 @@ export function ApplicationItem({
       {/* `h-auto`: the content grows while the application is open (a new step, a document). */}
       <AccordionContent className="flex h-auto flex-col gap-3 [&_p:not(:last-child)]:mb-0">
         <CardActions
-          editing={editing}
-          editLabel={`Bewerbung ${title} bearbeiten`}
-          onEdit={() => {
-            onEditingChange(true);
-          }}
-          onDone={() => {
-            onEditingChange(false);
-          }}
+          main={
+            <Button
+              size="sm"
+              variant="outline"
+              aria-label={`Bewerbung ${title} bearbeiten`}
+              onClick={onEdit}
+            >
+              <Pencil data-icon="inline-start" />
+              Bearbeiten
+            </Button>
+          }
           pageLabel={`Seite von ${title} öffnen`}
           onOpenPage={
             standalone
@@ -172,34 +167,9 @@ export function ApplicationItem({
               Schritt
             </Button>
           </div>
-          <StepList application={application} editing={editing} onEditStep={onEditStep} />
+          <StepList application={application} onEditStep={onEditStep} />
         </section>
-        {(application.contacts.length > 0 || editing) && (
-          <ContactList ownerId={application.id} editing={editing} ofApplication />
-        )}
-        {editing && (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
-            <Button
-              size="sm"
-              variant="outline"
-              aria-label={`Angaben von ${title} ändern`}
-              onClick={onEdit}
-            >
-              <Pencil data-icon="inline-start" />
-              Angaben
-            </Button>
-            <Button
-              size="icon-sm"
-              variant="ghost"
-              className="text-muted-foreground"
-              aria-label={`Bewerbung ${title} löschen`}
-              title={`Bewerbung ${title} löschen`}
-              onClick={onRemove}
-            >
-              <Trash2 />
-            </Button>
-          </div>
-        )}
+        <ContactList ownerId={application.id} ofApplication />
       </AccordionContent>
     </AccordionItem>
   );

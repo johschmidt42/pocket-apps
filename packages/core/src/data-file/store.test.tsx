@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { testAppInfo } from "../testing.ts";
 import { parseEnvelope, serializeEnvelope } from "./envelope.ts";
@@ -160,6 +160,126 @@ describe("load", () => {
     expect(parseEnvelope(folder.files.get("demo/demo.json")?.text ?? "")).toMatchObject({
       schemaVersion: 2,
       data: { count: 3 },
+    });
+  });
+
+  it("says that it converts the data, and tells it for a moment after the load", async () => {
+    const { folder, host } = readyHost(createMemoryFolder("Dropbox", "dropbox"));
+    folder.files.set("demo/demo.json", { text: dataFile(1, { n: 3 }), lastModified: 1 });
+    const { read, write } = folder;
+    // The first read and the backup wait until the test lets them go on.
+    let goOn: () => void = () => undefined;
+    const pause = () =>
+      new Promise<void>((resolve) => {
+        goOn = resolve;
+      });
+    folder.read = (path) => pause().then(() => read(path));
+    folder.write = (path, content) => {
+      folder.write = write;
+      return pause().then(() => write(path, content));
+    };
+    makeStore({ noticeMs: 100 }).setup(host);
+
+    expect(await screen.findByText("Daten aus Dropbox werden geladen …")).toBeInTheDocument();
+    goOn();
+    expect(
+      await screen.findByText("Daten werden für die neue Version angepasst …"),
+    ).toBeInTheDocument();
+    goOn();
+
+    expect(await screen.findByText(/Deine Daten passen jetzt zur neuen Version/)).toBeVisible();
+    // The note is true: the file has the new shape.
+    expect(fileData(folder)).toEqual({ count: 3 });
+    await waitFor(() => {
+      expect(screen.queryByText(/Deine Daten passen jetzt/)).not.toBeInTheDocument();
+    });
+    expect(screen.getByRole("button", { name: "Zähler 3" })).toBeInTheDocument();
+  });
+
+  describe("a file from a newer version of the app", () => {
+    /** Acts like a page that started from an old copy. The web server has version `server`. */
+    function startFromCopy(server: () => Promise<Response>) {
+      document.head.innerHTML = '<meta name="pocket-app-version" content="1.0">';
+      Object.defineProperty(navigator, "serviceWorker", {
+        configurable: true,
+        value: {
+          controller: {},
+          ready: Promise.resolve({
+            update: () => Promise.resolve(),
+            installing: null,
+            waiting: null,
+          }),
+        },
+      });
+      const reload = vi.fn();
+      vi.stubGlobal("fetch", vi.fn(server));
+      vi.stubGlobal("location", { href: "https://example.org/demo.html", reload });
+      sessionStorage.clear();
+      const { folder, host } = readyHost();
+      const text = dataFile(3, { total: 3 });
+      folder.files.set("demo/demo.json", { text, lastModified: 1 });
+      return { folder, host, reload, text };
+    }
+
+    const newer = () =>
+      Promise.resolve(new Response('<meta name="pocket-app-version" content="2.0"><script>'));
+
+    afterEach(() => {
+      document.head.innerHTML = "";
+      Reflect.deleteProperty(navigator, "serviceWorker");
+    });
+
+    it("loads the new version of the app by itself", async () => {
+      const { folder, host, reload, text } = startFromCopy(newer);
+      setup(host);
+
+      expect(await screen.findByText("Neue Version wird geladen …")).toBeInTheDocument();
+      await waitFor(() => {
+        expect(reload).toHaveBeenCalledOnce();
+      });
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+      expect(folder.files.get("demo/demo.json")?.text).toBe(text);
+    });
+
+    it("also loads the new version for a value that this version does not know", async () => {
+      const { folder, host, reload } = startFromCopy(newer);
+      folder.files.set("demo/demo.json", { text: dataFile(2, { count: "x" }), lastModified: 1 });
+      setup(host);
+
+      await waitFor(() => {
+        expect(reload).toHaveBeenCalledOnce();
+      });
+    });
+
+    it("does not stop an app that works without its file", async () => {
+      const { host, reload } = startFromCopy(newer);
+      const user = makeStore({ folderOptional: true }).setup(host);
+
+      expect(await screen.findByRole("alert")).toHaveTextContent("neueren App-Version");
+      expect(screen.getByRole("button", { name: "Zähler 0" })).toBeInTheDocument();
+      expect(reload).not.toHaveBeenCalled();
+
+      await user.click(screen.getByRole("button", { name: "Erneut laden" }));
+      await waitFor(() => {
+        expect(reload).toHaveBeenCalledOnce();
+      });
+    });
+
+    it("shows the error without a connection, and tries again on request", async () => {
+      let online = false;
+      const { host, reload } = startFromCopy(() =>
+        online ? newer() : Promise.reject(new TypeError("offline")),
+      );
+      const user = setup(host);
+      expect(await screen.findByRole("alert")).toHaveTextContent("neueren App-Version");
+      expect(reload).not.toHaveBeenCalled();
+
+      online = true;
+      await user.click(screen.getByRole("button", { name: "Erneut laden" }));
+
+      await waitFor(() => {
+        expect(reload).toHaveBeenCalledOnce();
+      });
     });
   });
 
@@ -451,9 +571,33 @@ describe("conflict", () => {
     expect(fileData(folder)).toEqual({ count: 6 });
   });
 
+  it("saves a new file on request when the file is gone", async () => {
+    const { folder, user } = await conflict();
+    folder.files.delete("demo/demo.json");
+
+    await user.click(screen.getByRole("button", { name: "Meine Version speichern" }));
+
+    expect(await screen.findByText("Gespeichert")).toBeInTheDocument();
+    expect(fileData(folder)).toEqual({ count: 6 });
+  });
+
+  it("never overwrites a file from a newer version of the app", async () => {
+    const { folder, user } = await conflict();
+    const newer = dataFile(3, { total: 50 });
+    folder.changeElsewhere("demo/demo.json", newer);
+
+    await user.click(screen.getByRole("button", { name: "Meine Version speichern" }));
+
+    expect(await screen.findByText(/mit einer neueren Version der App gespeichert/)).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: "Meine Version speichern" }),
+    ).not.toBeInTheDocument();
+    expect(folder.files.get("demo/demo.json")?.text).toBe(newer);
+  });
+
   it("shows an error when the folder cannot be read for the overwrite", async () => {
     const { folder, user } = await conflict();
-    folder.lastModified = () => Promise.reject(new Error("offline"));
+    folder.read = () => Promise.reject(new Error("offline"));
 
     await user.click(screen.getByRole("button", { name: "Meine Version speichern" }));
 

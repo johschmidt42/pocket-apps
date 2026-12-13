@@ -111,7 +111,7 @@ export function DataFolderGate({
   function content(): ReactNode {
     switch (state.status) {
       case "checking":
-        return <LoadingStatus />;
+        return <LoadingStatus delayed text="Speicherort wird geprüft …" />;
       case "unsupported":
         return optional ? (
           withoutFolder(

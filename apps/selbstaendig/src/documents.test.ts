@@ -11,6 +11,8 @@ import {
   placeFor,
   removeDocument,
   setPlaces,
+  typedDocument,
+  typedDocumentErrorText,
   type DocumentInput,
 } from "./documents.ts";
 import { schema, type Business } from "./schema.ts";
@@ -323,5 +325,50 @@ describe("documentTitleOf", () => {
     expect(documentTitleOf(".gitignore")).toBe(".gitignore");
     expect(documentTitleOf("Brief vom 05.12.2023")).toBe("Brief vom 05.12.2023");
     expect(documentTitleOf("Scan.PDF")).toBe("Scan");
+  });
+});
+
+describe("typedDocument", () => {
+  it("gives the document the place of the picked file, for its link only", () => {
+    const place = {
+      service: "dropbox" as const,
+      fileId: "id:cv",
+      folder: "/",
+      fileName: "cv.pdf",
+      found: true,
+      checkedAt: "2026-12-09T12:00:00.000Z",
+    };
+    const known = { link: "https://1drv.ms/b/cv", place };
+
+    expect(typedDocument("https://1drv.ms/b/cv", "Lebenslauf", known).document?.cloudFile).toBe(
+      place,
+    );
+    expect(
+      typedDocument("https://1drv.ms/b/neu", "Lebenslauf", known).document?.cloudFile,
+    ).toBeNull();
+  });
+
+  it("gives no document for two empty fields", () => {
+    expect(typedDocument("", " ")).toEqual({ document: null, error: null });
+  });
+
+  it("gives the document with a full web address", () => {
+    expect(typedDocument(" 1drv.ms/b/cv ", " Lebenslauf ")).toEqual({
+      document: { title: "Lebenslauf", link: "https://1drv.ms/b/cv", note: "", cloudFile: null },
+      error: null,
+    });
+  });
+
+  it("names the field that is wrong", () => {
+    expect(typedDocument("kein link", "Lebenslauf").error).toBe("link");
+    expect(typedDocument("", "Lebenslauf").error).toBe("link");
+    expect(typedDocument("https://1drv.ms/b/cv", "").error).toBe("title");
+  });
+
+  it("gives the text of an error only to its field", () => {
+    expect(typedDocumentErrorText("link", "link")).toContain("Web-Adresse");
+    expect(typedDocumentErrorText("title", "title")).toContain("Namen");
+    expect(typedDocumentErrorText("link", "title")).toBeNull();
+    expect(typedDocumentErrorText(null, "link")).toBeNull();
   });
 });

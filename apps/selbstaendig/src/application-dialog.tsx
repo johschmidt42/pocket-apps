@@ -12,12 +12,15 @@ import { Input } from "@pocket-apps/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@pocket-apps/ui/components/native-select";
 import { Textarea } from "@pocket-apps/ui/components/textarea";
 import { Field } from "@pocket-apps/ui/field";
+import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
-import { FIRST_STEP_KINDS, sentDocument, type FirstStepKind } from "./applications.ts";
-import type { DocumentInput, KnownPlace } from "./documents.ts";
+import { FIRST_STEP_KINDS, type FirstStepKind } from "./applications.ts";
+import type { DocumentInput } from "./documents.ts";
+import { NewDocumentFields } from "./new-document-fields.tsx";
 import type { Application, Partner } from "./schema.ts";
-import { SentDocumentFields } from "./sent-document-fields.tsx";
+import { SENT_DOCUMENT_EXAMPLE, SENT_DOCUMENT_HINT } from "./sent-document-texts.ts";
+import { useNewDocument } from "./use-new-document.ts";
 
 /** What the dialog does. `today` is the day of the first step at the start. */
 export type ApplicationDialogState =
@@ -51,6 +54,8 @@ export type ApplicationDialogProps = {
   /** The platforms that the user can pick. */
   platforms: readonly Partner[];
   onSave: (result: ApplicationDialogResult) => void;
+  /** Removes the application of the dialog. */
+  onRemove: () => void;
   onClose: () => void;
 };
 
@@ -84,7 +89,7 @@ type ApplicationFormProps = Omit<ApplicationDialogProps, "state" | "onClose"> & 
   state: Exclude<ApplicationDialogState, { kind: "closed" }>;
 };
 
-function ApplicationForm({ state, platforms, onSave }: ApplicationFormProps) {
+function ApplicationForm({ state, platforms, onSave, onRemove }: ApplicationFormProps) {
   const application = state.kind === "edit" ? state.application : null;
   const [title, setTitle] = useState(application?.title ?? "");
   const [company, setCompany] = useState(application?.company ?? "");
@@ -95,15 +100,12 @@ function ApplicationForm({ state, platforms, onSave }: ApplicationFormProps) {
   const [note, setNote] = useState(application?.note ?? "");
   const [firstKind, setFirstKind] = useState<FirstStepKind>("applied");
   const [day, setDay] = useState(state.kind === "new" ? state.today : "");
-  const [link, setLink] = useState("");
-  const [known, setKnown] = useState<KnownPlace | null>(null);
-  const [documentTitle, setDocumentTitle] = useState("");
+  const newDocument = useNewDocument();
   // The errors show only after the first try to save.
   const [triedSave, setTriedSave] = useState(false);
 
   const isNew = application === null;
   const parsedDay = z.iso.date().safeParse(day);
-  const sent = sentDocument(link, documentTitle, known);
   const errors = {
     title: title.trim() === "" ? "Gib einen Titel ein." : null,
     platformTitle:
@@ -111,7 +113,7 @@ function ApplicationForm({ state, platforms, onSave }: ApplicationFormProps) {
         ? "Gib den Namen des Vermittlers ein."
         : null,
     day: isNew && !parsedDay.success ? "Wähle einen Tag." : null,
-    document: isNew ? sent.error : null,
+    document: isNew ? newDocument.typed.error : null,
   };
   const visibleError = (error: string | null) => (triedSave ? error : null);
 
@@ -137,7 +139,7 @@ function ApplicationForm({ state, platforms, onSave }: ApplicationFormProps) {
           note: note.trim(),
           firstStep:
             isNew && parsedDay.success
-              ? { kind: firstKind, day: parsedDay.data, document: sent.document }
+              ? { kind: firstKind, day: parsedDay.data, document: newDocument.typed.document }
               : null,
         });
       }}
@@ -265,22 +267,25 @@ function ApplicationForm({ state, platforms, onSave }: ApplicationFormProps) {
               />
             </Field>
           </div>
-          <SentDocumentFields
+          <NewDocumentFields
             idPrefix="application-document"
-            link={link}
-            title={documentTitle}
+            heading="Gesendetes Dokument (optional)"
+            hint={SENT_DOCUMENT_HINT}
+            titleExample={SENT_DOCUMENT_EXAMPLE}
             error={triedSave ? errors.document : null}
-            onLinkChange={setLink}
-            onPick={(picked) => {
-              setLink(picked.link);
-              setKnown(picked);
-            }}
-            onTitleChange={setDocumentTitle}
-            known={known}
+            {...newDocument.fields}
           />
         </>
       )}
-      <DialogFooter>
+      <DialogFooter className="sm:justify-between">
+        {isNew ? (
+          <span />
+        ) : (
+          <Button type="button" variant="destructive" onClick={onRemove}>
+            <Trash2 data-icon="inline-start" />
+            Bewerbung löschen
+          </Button>
+        )}
         <Button type="submit">Speichern</Button>
       </DialogFooter>
     </form>

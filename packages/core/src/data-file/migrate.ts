@@ -8,6 +8,16 @@ export type LoadResult<T> = {
   migratedFrom: number | null;
 };
 
+/** True if a newer version of the app wrote the file. This version must not change it. */
+export function isFromNewerApp<T>(text: string, schema: DataSchema<T>): boolean {
+  try {
+    return parseEnvelope(text).schemaVersion > currentVersion(schema);
+  } catch {
+    // Not a data file, for example a broken one.
+    return false;
+  }
+}
+
 /** Reads a data file, runs all open migrations and validates the result. */
 export function loadData<T>(text: string, schema: DataSchema<T>): LoadResult<T> {
   const envelope = parseEnvelope(text);
@@ -23,7 +33,7 @@ export function loadData<T>(text: string, schema: DataSchema<T>): LoadResult<T> 
   if (envelope.schemaVersion > target) {
     throw new DataFileError(
       "too-new",
-      `Die Datei wurde mit einer neueren App-Version (${envelope.savedWith}) gespeichert. Bitte verwende die neueste Version der App.`,
+      `Die Datei wurde mit einer neueren App-Version (${envelope.savedWith}) gespeichert. Die App konnte diese Version noch nicht laden. Prüfe deine Internetverbindung und versuche es später noch einmal.`,
     );
   }
 

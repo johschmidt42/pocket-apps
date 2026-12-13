@@ -10,6 +10,7 @@ Most apps use no online services. An app that needs an external API declares thi
 ## Terms
 
 - **App file:** the built HTML file of one app, for example `release/app-ideen.html`.
+- **Copy:** the app file that the service worker keeps on the device. An app starts from it. The copy of an old data file is a **backup**, not a copy.
 - **Launcher:** the start page `release/index.html`. It shows a card for each app, with the version and icons for the data file, the internet and the AI (see `launcher/src/app-card.tsx`). It is also the place to pick the storage. With a folder, the user can change the order of the apps and mark favorites. The launcher keeps them in `launcher/launcher.json` in the data folder. The code is in `launcher/`.
 - **Back link:** the link "Alle Apps" in the header of each app. It opens the launcher.
 - **Installed app:** an app that the user installed from the browser (a PWA). It opens in its own window, without the address bar. It has no back link: each installed app stands alone. The launcher is not installable. See "Apps as installable PWAs" in `docs/decisions.md`.
@@ -58,8 +59,9 @@ Each shared module has JSDoc. The two large modules have a README: read it befor
 apps/<app>/                One app. Vite + React + TypeScript. Builds to dist/index.html.
 launcher/                  The launcher. Builds to release/index.html.
 packages/core/             Shared code:
-  src/app-shell/           AppHeader (back link, title, version, install button, theme switch), the
-                           theme logic and the install events (install.ts).
+  src/app-shell/           AppHeader (back link, title, version, update button, install button, theme
+                           switch), the theme logic, the install events (install.ts) and the search
+                           for a new version (update.ts).
   src/data-file/           Data folder and data file: pick, load, save, migrate, validate. README.md.
   src/ai/                  AI for all apps: useAi(), the settings dialog and the notices. README.md.
   src/numbers.ts           parseNumber() for German number inputs ("1.234,5").
@@ -93,7 +95,7 @@ packages/ui/               UI components (vendor code) and the Tailwind theme (g
   src/sort-hint.tsx        SortHint: the screen reader hint for the grips. Once per page (own code).
 packages/vite-config/      Shared Vite config. Reads app info and pocket-apps.config.json.
   pwa.js                   The PWA files of an app: manifest, icons from the emoji, theme color.
-  service-worker.js        The one service worker of the site (release/sw.js). Network first.
+  service-worker.js        The one service worker of the site (release/sw.js). Apps start from the copy.
 pocket-apps.config.json    Settings for all apps, for example the back link.
 scripts/build-release.mjs  Copies the built files and the service worker to release/.
 scripts/serve-release.mjs  Serves release/ at http://localhost:4173/pocket-apps/ (`pnpm serve`).
@@ -142,10 +144,10 @@ Each app declares its info in its `package.json`:
 - The build also writes the title into `<title>`. It writes name and version into the meta tags `pocket-app-name` and `pocket-app-version`.
 - The build writes a Content Security Policy as the first tag in `<head>`: `connect-src 'self'`, the origins in `pocketApp.connect`, with `"ai": true` the AI providers, and with `"stateful": true` the cloud storages (`STORAGE_ORIGINS` in `packages/vite-config`). The page code can call only these addresses.
 - The build writes the PWA files: `release/<app>.webmanifest`, the icons in `release/icons/` (from the emoji in the Noto set; the build stops if the set has no image for it), the meta tag `theme-color` and a script that registers `release/sw.js`. The launcher gets the icons and the service worker, but no manifest.
-- Every app shows `AppHeader` from `@pocket-apps/core/app-shell` at the top. It holds the back link, the `<h1>`, the version, the button "Installieren" (only when Chrome or Edge can install the app) and the theme switch.
+- Every app shows `AppHeader` from `@pocket-apps/core/app-shell` at the top. It holds the back link, the `<h1>`, the version, the button "Update" (only when the web server has a newer version), the button "Installieren" (only when Chrome or Edge can install the app) and the theme switch.
 - A stateless app renders `<AppHeader app={__POCKET_APP__} />` itself.
 - A stateful app gets the header from `DataFileProvider`. Pass `{ app: __POCKET_APP__ }` to `createDataFileStore()`.
-- `main.tsx` contains only `mountApp(App)` from `@pocket-apps/core/app-shell`. `mountApp` loads the styles, applies the saved theme and renders the app.
+- `main.tsx` contains only `mountApp(App)` from `@pocket-apps/core/app-shell`. `mountApp` loads the styles, applies the saved theme, looks for a new version and renders the app.
 - Light mode is the default. The theme switch must work in every app.
 
 ### Back link
@@ -190,6 +192,7 @@ Read `packages/core/src/ai/README.md` before you write or change an AI feature. 
 - Give the color to an SVG attribute, for example `fill="var(--chart-1)"`, or to the `color` field of a `ChartConfig`. This is not inline `style`. For HTML elements, use the classes `bg-chart-1` and so on.
 - Show the values of a chart as text too: labels, a legend or a list. A tooltip alone is not enough, because it shows only on hover. Some colors have less than 3:1 contrast in light mode.
 - For a calendar, use `DayPicker` from `@pocket-apps/ui/day-picker` (react-day-picker). Give it Tailwind classes through `classNames`. ESLint forbids a direct import of `react-day-picker`. Do not add the shadcn component `calendar`: it does not pass the typecheck. See `apps/schuljahr/src/year-calendar.tsx`.
+- Put actions that the user needs rarely (for example rename or remove a group) into a menu behind a button "…": `DropdownMenu` from `@pocket-apps/ui/components/dropdown-menu`. See `apps/selbstaendig/src/group-menu.tsx`.
 - For a select box, use `NativeSelect` from `@pocket-apps/ui/components/native-select`. It works with the keyboard, on phones and in jsdom tests. For a choice among icons, use `ToggleGroup`, because a native select cannot show icons.
 - You can add components from another library to `packages/ui`. Add a decision entry first. Use one library per kind of component.
 - Do not change vendor components. Change the look only through the theme variables in `globals.css`.
@@ -264,6 +267,7 @@ Rules for the app version:
 - A new app starts at `1.0`.
 - Big change: increase the first number and set the second to 0 (`1.4` → `2.0`). A big change is a new data shape (migration) or a change that the user clearly notices, for example a new screen.
 - Small change or fix: increase the second number (`1.0` → `1.1`). Examples: one new button, a text change, a bug fix.
+- An app starts from its copy on the device. The button "Update" shows only when the app version is higher. Without a new version number, a change comes silently with the next start.
 - Before the first version of an app is on GitHub Pages, the app stays at `1.0`.
 - There is no third number for users. npm needs three parts, so `package.json` has `"1.0.0"`. The third part is always `0`. The build shows `1.0` and stops if the third part is not `0`.
 
@@ -309,6 +313,7 @@ Browser tests:
 - The browser tests run only in Chromium. Edge uses the same engine. We do not support other browsers.
 - `e2e/all-apps.spec.ts` tests every app automatically: start without network, no errors, title and version, Tailwind styles, theme switch, back link, narrow window. It blocks all network requests to other servers. An app with `"network": true` may try requests, but it must start without errors.
 - `e2e/pwa.spec.ts` tests the manifest and the icons of every app, the install button and the start without a connection (service worker).
+- `e2e/update.spec.ts` tests the start from the copy, the button "Update" and a data file that is newer than the app. It changes the copy in the browser. Do not use `route()` for the app file in such a test: Playwright then turns the browser cache off, and each start looks like a reload.
 - `e2e/launcher.spec.ts` tests the launcher.
 - Add `e2e/<app>.spec.ts` for the main flow of a stateful app: pick the folder, change, save, reload. See `e2e/app-ideen.spec.ts`.
 - Use the helpers in `e2e/helpers.ts`. `withDataFolder(page)` before `page.goto()` gives a data folder in the private file system of the browser (OPFS). `withoutFolderAccess(page)` acts like Firefox or Safari: the app offers only the cloud storages. `e2e/onedrive.spec.ts` and `e2e/dropbox.spec.ts` fake the login and the API of the provider with `page.route()`. `writeDataFile()` and `readDataFile()` change and read files in the folder after `page.goto()`.

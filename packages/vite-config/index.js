@@ -152,7 +152,9 @@ function escapeHtml(text) {
 
 /**
  * Sets the <title> and adds the app name and version as meta tags.
- * Then everyone can read the version of an app file without opening it.
+ * Then everyone can read the version of an app file without opening it. The meta tags are at the
+ * start of <head>: the app reads only the start of a new app file to find its version (see
+ * packages/core/src/app-shell/update.ts).
  *
  * @param {import("./index.d.ts").AppInfo} app
  * @returns {import("vite").Plugin}
@@ -164,11 +166,15 @@ function appMetaPlugin(app) {
       return {
         html: html.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(app.title)}</title>`),
         tags: [
-          { tag: "meta", attrs: { name: "pocket-app-name", content: app.name }, injectTo: "head" },
+          {
+            tag: "meta",
+            attrs: { name: "pocket-app-name", content: app.name },
+            injectTo: "head-prepend",
+          },
           {
             tag: "meta",
             attrs: { name: "pocket-app-version", content: app.version },
-            injectTo: "head",
+            injectTo: "head-prepend",
           },
         ],
       };

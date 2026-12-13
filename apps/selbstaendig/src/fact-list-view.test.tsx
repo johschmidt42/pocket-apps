@@ -95,8 +95,8 @@ function fileText(data: Business): string {
 const HEADINGS = { groups: "Stammdaten", clients: "Kunden", platforms: "Plattformen" };
 
 /**
- * Opens the app, then each group, and starts to change each group. Without `data`, the folder has no file: the app shows the
- * preset groups. `closed` leaves the groups as the app shows them first.
+ * Opens the app, then each group. Without `data`, the folder has no file: the app shows the preset
+ * groups. `closed` leaves the groups as the app shows them first.
  */
 async function open(data?: Business, closed?: "closed", list: ListName = "groups") {
   const folder = createMemoryFolder();
@@ -111,11 +111,6 @@ async function open(data?: Business, closed?: "closed", list: ListName = "groups
   if (closed === undefined) {
     for (const heading of screen.queryAllByRole("heading", { level: 3 })) {
       await user.click(within(heading).getByRole("button"));
-    }
-    for (const button of screen.queryAllByRole("button", {
-      name: /^(Gruppe|Kunden|Plattform) .+ bearbeiten$/,
-    })) {
-      await user.click(button);
     }
   }
   return { user, folder };
@@ -145,6 +140,12 @@ function savedFact(folder: ReturnType<typeof createMemoryFolder>, label: string)
 
 async function save(user: UserEvent) {
   await user.click(screen.getByRole("button", { name: "Speichern" }));
+}
+
+/** Opens the menu of a group and clicks on one of its items. */
+async function pickInMenu(user: UserEvent, title: string, item: string) {
+  await user.click(screen.getByRole("button", { name: `Mehr zu ${title}` }));
+  await user.click(await screen.findByRole("menuitem", { name: item }));
 }
 
 describe("FactListView", () => {
@@ -181,7 +182,7 @@ describe("FactListView", () => {
     });
   });
 
-  it("shows the buttons that change a group only after a click on Bearbeiten", async () => {
+  it("shows the buttons that change an open group at once, and the rare actions in its menu", async () => {
     const { user } = await open(DATA, "closed");
     await user.click(screen.getByRole("button", { name: /^Steuer \d/ }));
 
@@ -189,20 +190,20 @@ describe("FactListView", () => {
       group("Steuer").getByRole("button", { name: "Umsatzsteuer-ID kopieren" }),
     ).toBeInTheDocument();
     expect(
-      group("Steuer").getByRole("button", { name: "Umsatzsteuer-ID: 1 Link" }),
+      group("Steuer").getByRole("button", { name: "Umsatzsteuer-ID bearbeiten" }),
     ).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Umsatzsteuer-ID bearbeiten" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Angabe zu Steuer hinzufügen" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Gruppe Steuer löschen" })).toBeNull();
-
-    await user.click(screen.getByRole("button", { name: "Gruppe Steuer bearbeiten" }));
-    expect(screen.getByRole("button", { name: "Umsatzsteuer-ID bearbeiten" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Angabe zu Steuer hinzufügen" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Gruppe Steuer umbenennen" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /löschen/i })).toBeNull();
 
-    await user.click(group("Steuer").getByRole("button", { name: "Fertig" }));
-    expect(screen.queryByRole("button", { name: "Umsatzsteuer-ID bearbeiten" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Gruppe Steuer bearbeiten" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Mehr zu Steuer" }));
+    expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual([
+      "Umbenennen",
+      "Wechsel eintragen",
+      "Früheren Stand nachtragen",
+      "Löschen",
+    ]);
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("menu")).toBeNull();
   });
 
   it("opens a new group, so that the user can add its first fact", async () => {
@@ -280,8 +281,7 @@ describe("FactListView", () => {
     expect(link).toHaveAttribute("href", "https://www.bzst.de/");
     expect(link).toHaveAttribute("target", "_blank");
     expect(documents.getByText("bzst.de · Seite 1")).toBeInTheDocument();
-    // A reader cannot change a document, but can add one: a new document changes nothing.
-    expect(screen.queryByRole("button", { name: "Dokument Bescheid BZSt bearbeiten" })).toBeNull();
+    expect(documents.getByRole("button", { name: "Link Bescheid BZSt bearbeiten" })).toBeVisible();
     await user.click(
       screen.getByRole("button", { name: "Dokument oder Link zu Umsatzsteuer-ID hinzufügen" }),
     );
@@ -347,15 +347,6 @@ describe("FactListView", () => {
     ).toHaveTextContent("1 Link");
     // A fact without documents and earlier values has no details.
     expect(group("Geschäftskonto").queryByRole("button", { name: /^IBAN: / })).toBeNull();
-
-    // While the user changes the group, a fact without details has the button for a document.
-    await user.click(screen.getByRole("button", { name: "Gruppe Geschäftskonto bearbeiten" }));
-    expect(
-      group("Geschäftskonto").getByRole("button", {
-        name: "Dokument oder Link zu IBAN hinzufügen",
-      }),
-    ).toBeInTheDocument();
-    expect(group("Geschäftskonto").queryByRole("button", { name: /^IBAN: / })).toBeNull();
   });
 
   it("opens the documents and the earlier values of a fact each on its own", async () => {
@@ -407,8 +398,7 @@ describe("FactListView", () => {
     expect(list.getByText("bis 01.01.2023")).toBeInTheDocument();
     expect(list.getByText("111/111/11111")).toBeInTheDocument();
     expect(list.queryByRole("list", { name: "Dokumente: Früherer Wert 111/111/11111" })).toBeNull();
-    // A reader adds a document to an earlier value, but cannot change the value or a document.
-    expect(list.queryByRole("button", { name: /bearbeiten$/ })).toBeNull();
+    expect(list.getAllByRole("button", { name: /^Früheren Wert .+ bearbeiten$/ })).toHaveLength(2);
     await user.click(
       list.getByRole("button", {
         name: "Dokument oder Link zu Früherer Wert 111/111/11111 hinzufügen",
@@ -642,21 +632,6 @@ describe("FactListView", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows the button to change an earlier value only while the user changes the group", async () => {
-    const { user } = await open(DATA, "closed");
-    await user.click(screen.getByRole("button", { name: /^Steuer / }));
-    await user.click(
-      group("Steuer").getByRole("button", { name: "Steuernummer: 2 frühere Werte" }),
-    );
-
-    expect(screen.queryByRole("button", { name: /^Früheren Wert .+ bearbeiten$/ })).toBeNull();
-    await user.click(screen.getByRole("button", { name: "Gruppe Steuer bearbeiten" }));
-
-    expect(screen.getAllByRole("button", { name: /^Früheren Wert .+ bearbeiten$/ })).toHaveLength(
-      2,
-    );
-  });
-
   it("adds a document to an earlier value", async () => {
     const { user, folder } = await open(DATA);
     await user.click(
@@ -833,21 +808,21 @@ describe("FactListView", () => {
       ]);
     });
 
-    await user.click(screen.getByRole("button", { name: "Dokument oder Link zu Bank hinzufügen" }));
-    const documentDialog = within(
-      screen.getByRole("dialog", { name: "Dokument oder Link hinzufügen" }),
-    );
-    await user.type(documentDialog.getByLabelText("Name"), "Kontovertrag");
-    await user.type(documentDialog.getByLabelText("Link"), "bank.example.com/vertrag");
+    // The dialog of the fact adds its first document. The fields show only on request.
+    await user.click(screen.getByRole("button", { name: "Bank bearbeiten" }));
+    const editing = within(screen.getByRole("dialog", { name: "Angabe bearbeiten" }));
+    expect(editing.queryByLabelText("Link zum Dokument")).toBeNull();
+    await user.click(editing.getByRole("button", { name: "Dokument oder Link" }));
+    await user.type(editing.getByLabelText("Link zum Dokument"), "bank.example.com/vertrag");
+    await save(user);
+    expect(editing.getByText("Gib dem Dokument einen Namen.")).toBeInTheDocument();
+    await user.type(editing.getByLabelText("Name des Dokuments"), "Kontovertrag");
     await save(user);
 
+    await user.click(group("Geschäftskonto").getByRole("button", { name: "Bank: 1 Link" }));
     expect(group("Geschäftskonto").getByRole("link", { name: "Kontovertrag" })).toHaveAttribute(
       "href",
       "https://bank.example.com/vertrag",
-    );
-    expect(group("Geschäftskonto").getByRole("button", { name: "Bank: 1 Link" })).toHaveAttribute(
-      "aria-expanded",
-      "true",
     );
     await waitFor(() => {
       expect(savedFact(folder, "Bank")?.documents).toMatchObject([
@@ -858,6 +833,47 @@ describe("FactListView", () => {
           cloudFile: null,
         },
       ]);
+    });
+  });
+
+  it("adds a new fact together with its document", async () => {
+    const { user, folder } = await open(DATA);
+
+    await user.click(screen.getByRole("button", { name: "Angabe zu Geschäftskonto hinzufügen" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Neue Angabe" }));
+    await user.type(dialog.getByLabelText("Bezeichnung"), "Bank");
+    await user.click(dialog.getByRole("button", { name: "Dokument oder Link" }));
+    await user.type(dialog.getByLabelText("Link zum Dokument"), "https://bank.example.com/vertrag");
+    await user.type(dialog.getByLabelText("Name des Dokuments"), "Kontovertrag");
+    await save(user);
+
+    await waitFor(() => {
+      expect(savedFact(folder, "Bank")).toMatchObject({
+        value: "",
+        documents: [{ title: "Kontovertrag", link: "https://bank.example.com/vertrag" }],
+      });
+    });
+  });
+
+  it("gives a document from the dialog to the new value, not to the old one", async () => {
+    const { user, folder } = await open(DATA);
+
+    await user.click(screen.getByRole("button", { name: "Umsatzsteuer-ID bearbeiten" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Angabe bearbeiten" }));
+    await user.clear(dialog.getByLabelText("Wert"));
+    await user.type(dialog.getByLabelText("Wert"), "DE987654321");
+    await user.click(dialog.getByLabelText("Alten Wert als früheren Wert behalten"));
+    await user.click(dialog.getByRole("button", { name: "Dokument oder Link" }));
+    await user.type(dialog.getByLabelText("Link zum Dokument"), "https://www.bzst.de/neu");
+    await user.type(dialog.getByLabelText("Name des Dokuments"), "Neuer Bescheid");
+    await save(user);
+
+    await waitFor(() => {
+      expect(savedFact(folder, "Umsatzsteuer-ID")).toMatchObject({
+        value: "DE987654321",
+        documents: [{ title: "Neuer Bescheid" }],
+        earlier: [{ value: "DE123456789", documents: [{ title: "Bescheid BZSt" }] }],
+      });
     });
   });
 
@@ -925,16 +941,14 @@ describe("FactListView", () => {
       "Versicherungen",
     ]);
     expect(
-      group("Versicherungen").getByText(
-        "Noch keine Angaben. Füge die erste mit „Bearbeiten“ und „Angabe“ hinzu.",
-      ),
+      group("Versicherungen").getByText("Noch keine Angaben. Füge die erste mit „Angabe“ hinzu."),
     ).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Gruppe Geschäftskonto umbenennen" }));
+    await pickInMenu(user, "Geschäftskonto", "Umbenennen");
     await user.clear(screen.getByLabelText("Name der Gruppe"));
     await user.type(screen.getByLabelText("Name der Gruppe"), "Konto");
     await save(user);
-    await user.click(screen.getByRole("button", { name: "Gruppe Steuer löschen" }));
+    await pickInMenu(user, "Steuer", "Löschen");
 
     expect(confirm).toHaveBeenCalledWith("Gruppe „Steuer“ mit ihren 2 Angaben löschen?");
     expect(groupTitles()).toEqual(["Konto", "Auftritt im Netz", "Versicherungen"]);
@@ -965,7 +979,7 @@ describe("FactListView", () => {
     });
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
 
-    await user.click(screen.getByRole("button", { name: "Gruppe Adresse löschen" }));
+    await pickInMenu(user, "Adresse", "Löschen");
     expect(confirm).toHaveBeenCalledWith("Gruppe „Adresse“ mit ihrer Angabe löschen?");
     expect(groupTitles()).toEqual(["Adresse"]);
 
@@ -974,7 +988,7 @@ describe("FactListView", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
 
     confirm.mockReturnValue(true);
-    await user.click(screen.getByRole("button", { name: "Gruppe Adresse löschen" }));
+    await pickInMenu(user, "Adresse", "Löschen");
     expect(
       screen.getByText("Noch keine Gruppen. Füge die erste hinzu, zum Beispiel „Steuer“."),
     ).toBeInTheDocument();
@@ -1047,14 +1061,14 @@ describe("FactListView", () => {
     });
     expect(savedData(folder)?.groups).toEqual(DATA.groups);
 
-    await user.click(screen.getByRole("button", { name: "Kunden Muster GmbH umbenennen" }));
+    await pickInMenu(user, "Muster GmbH", "Umbenennen");
     const renaming = within(screen.getByRole("dialog", { name: "Kunden umbenennen" }));
     await user.clear(renaming.getByLabelText("Name des Kunden"));
     await user.type(renaming.getByLabelText("Name des Kunden"), "Muster AG");
     await save(user);
     expect(groupTitles()).toEqual(["Muster AG"]);
 
-    await user.click(screen.getByRole("button", { name: "Kunden Muster AG löschen" }));
+    await pickInMenu(user, "Muster AG", "Löschen");
     expect(confirm).toHaveBeenCalledWith("Kunden „Muster AG“ mit seiner Angabe löschen?");
     expect(groupTitles()).toEqual([]);
     await waitFor(() => {
@@ -1166,7 +1180,7 @@ describe("FactListView", () => {
     });
   });
 
-  it("shows the contacts of a client to read, without the buttons that change them", async () => {
+  it("shows the contacts of a client with the buttons that change them", async () => {
     const { user } = await open(
       {
         groups: DATA.groups,
@@ -1202,8 +1216,8 @@ describe("FactListView", () => {
 
     expect(group("Muster GmbH").getByText("Ben Muster")).toBeInTheDocument();
     expect(group("Muster GmbH").getByText("Referenz")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Kontakt Ben Muster bearbeiten" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Kontakt zu Muster GmbH hinzufügen" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Kontakt Ben Muster bearbeiten" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Kontakt zu Muster GmbH hinzufügen" })).toBeVisible();
   });
 
   it("shows no contacts in the master data", async () => {
@@ -1248,7 +1262,7 @@ describe("FactListView", () => {
     });
     expect(savedData(folder)?.clients).toEqual([]);
 
-    await user.click(screen.getByRole("button", { name: "Plattform Muster Vermittlung löschen" }));
+    await pickInMenu(user, "Muster Vermittlung", "Löschen");
     expect(confirm).toHaveBeenCalledWith(
       "Plattform „Muster Vermittlung“ mit ihrer Angabe und 1 Kontakt löschen?",
     );

@@ -25,7 +25,7 @@ import {
 import { addDocument, type DocumentInput } from "./documents.ts";
 import { addGroup, newId, removeQuestion } from "./facts.ts";
 import { APPLICATIONS_HEADING } from "./list-texts.ts";
-import { useDataFile, type Application, type Business, type DocumentLink } from "./schema.ts";
+import { useDataFile, type Business, type DocumentLink } from "./schema.ts";
 import { StepDialog, type StepDialogState } from "./step-dialog.tsx";
 import { formatDay, todayIso } from "./values.ts";
 
@@ -66,8 +66,6 @@ export function ApplicationListView({
   const [stepTarget, setStepTarget] = useState<StepTarget>({ kind: "closed" });
   /** The IDs of the open applications. */
   const [openIds, setOpenIds] = useState<string[]>([]);
-  /** The IDs of the applications that the user changes: they show the buttons to change them. */
-  const [editedIds, setEditedIds] = useState<string[]>([]);
 
   const today = todayIso();
   const find = (id: string) => data.applications.find((application) => application.id === id);
@@ -145,9 +143,11 @@ export function ApplicationListView({
     closeDialog();
   }
 
-  function remove(application: Application) {
-    if (!window.confirm(applicationRemoveQuestion(application))) return;
-    update((business) => removeApplication(business, application.id));
+  function remove() {
+    if (!edited || !window.confirm(applicationRemoveQuestion(edited))) return;
+    const { id } = edited;
+    update((business) => removeApplication(business, id));
+    closeDialog();
     if (only !== null) onBack?.();
   }
 
@@ -190,20 +190,9 @@ export function ApplicationListView({
                 today={today}
                 isOpen={only !== null || openIds.includes(application.id)}
                 standalone={only !== null}
-                editing={editedIds.includes(application.id)}
-                onEditingChange={(editing) => {
-                  setEditedIds(
-                    editing
-                      ? [...editedIds, application.id]
-                      : editedIds.filter((id) => id !== application.id),
-                  );
-                }}
                 onOpenEntry={onOpenEntry}
                 onEdit={() => {
                   setTarget({ kind: "edit", applicationId: application.id });
-                }}
-                onRemove={() => {
-                  remove(application);
                 }}
                 onAddStep={() => {
                   setStepTarget({ kind: "new", applicationId: application.id });
@@ -232,6 +221,7 @@ export function ApplicationListView({
         state={dialog}
         platforms={data.platforms}
         onSave={save}
+        onRemove={remove}
         onClose={closeDialog}
       />
       <StepDialog
