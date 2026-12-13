@@ -3,7 +3,14 @@ import { FLOOD } from "../content/flood.ts";
 import { FIELD } from "../sim/field.ts";
 import { floodJets, floodPart, type JetNow } from "../sim/flood.ts";
 import type { GameState } from "../sim/state.ts";
-import { paintCrack, paintFoam, paintStream, paintWater, paintWay } from "./flood-painter.ts";
+import {
+  paintCrack,
+  paintFoam,
+  paintStream,
+  paintWater,
+  paintWay,
+  paintWayEnd,
+} from "./flood-painter.ts";
 import { LAYER } from "./stage.ts";
 
 /**
@@ -38,6 +45,9 @@ const FOAM_BALLS = 14;
 const MOST_JETS = 4;
 /** The crack in the wall is this large. */
 const CRACK = 230;
+
+/** The width of the way of a jet that comes, in half widths of the jet. */
+const WAY_WIDTH = 2.2;
 
 function material(map: Texture): MeshBasicMaterial {
   return new MeshBasicMaterial({ map, transparent: true, opacity: 0, depthWrite: false });
@@ -94,11 +104,13 @@ export function createFloodView(): FloodView {
     const foamTexture = paintFoam();
     const crackTexture = paintCrack();
     const wayTexture = paintWay();
+    const wayEnd = paintWayEnd(FLOOD.jet.reach / (FLOOD.jet.half * WAY_WIDTH));
     const jetPictures = Array.from({ length: MOST_JETS }, (): JetPicture => {
       const crack = material(crackTexture);
       const way = copyOf(wayTexture);
       way.repeat.x = FLOOD.jet.reach / WAY_TILE;
       const band = material(way);
+      band.alphaMap = wayEnd;
       const below = new Group();
       const crackMesh = new Mesh(plane, crack);
       crackMesh.scale.set(CRACK, CRACK, 1);
@@ -133,7 +145,7 @@ export function createFloodView(): FloodView {
     return {
       layers,
       jetPictures,
-      textures: [streamTexture, foamTexture, crackTexture, wayTexture],
+      textures: [streamTexture, foamTexture, crackTexture, wayTexture, wayEnd],
     };
   };
 
@@ -153,7 +165,7 @@ export function createFloodView(): FloodView {
     const pulse = 0.5 + 0.5 * Math.sin(time * (10 + 14 * jet.warning));
     picture.band.opacity = shooting ? 0 : (0.35 + 0.65 * jet.warning) * (0.45 + 0.4 * pulse);
     picture.way.offset.x = (-time * WAY_SPEED) / WAY_TILE;
-    picture.bandMesh.scale.set(reach, half * 2.2 * (0.6 + 0.4 * jet.warning), 1);
+    picture.bandMesh.scale.set(reach, half * WAY_WIDTH * (0.6 + 0.4 * jet.warning), 1);
     picture.bandMesh.position.x = reach / 2;
     // While it warns, only a thin dribble comes out.
     const long = shooting ? jet.reach : 70 * jet.warning ** 2;

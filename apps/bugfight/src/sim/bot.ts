@@ -116,7 +116,9 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     const spiders = all.filter((enemy) => isWebSpider(enemy) && !isBiting(enemy));
     // A thief with an egg comes before the others.
     const robbers = all.filter((enemy) => enemy.kind === "thief" && enemy.state === "carrying");
-    const targets = spiders.length > 0 ? spiders : robbers.length > 0 ? robbers : all;
+    // A female of the fireflies is open only for a short time: she comes first then.
+    const callers = all.filter((enemy) => enemy.kind === "glowworm");
+    const targets = [spiders, robbers, callers].find((some) => some.length > 0) ?? all;
     // It guards the eggs of the ladybugs from a lower place.
     const height = eggsOf(state).length > 0 ? EGG_HEIGHT : HEIGHT;
     let wantX = player.x;

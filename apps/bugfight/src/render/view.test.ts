@@ -2540,7 +2540,7 @@ describe("the picture of the game", () => {
     expect(haloOf(heart!)).not.toBe(haloOf(rush!));
   });
 
-  it("shows a drop in its bubble, the shield and the rush around Seven, and more barrels at a higher level", () => {
+  it("shows a drop in its bubble, the shield and the rush around Seven, and only the double barrel gives a second barrel", () => {
     const { view, scene } = createView();
     const state = createState();
     const place = { x: -40, y: 90, prevX: -40, prevY: 90, speedX: 0, speedY: -95, radius: 22 };
@@ -2570,24 +2570,22 @@ describe("the picture of the game", () => {
     state.player.shieldTicks = 0;
     state.player.rushTicks = 0;
 
-    // Seven has one barrel for each stone of a shot: two at level 4.
+    // Seven has one barrel for each stone of a shot: one at each level.
     const figure = seven(scene);
     state.player.weapon = "seeds";
     show(view, state, 0.05);
     const barrels = () =>
-      [1, 2, 3, 4].filter(
-        (number) => figure.getObjectByName(`barrel-${String(number)}`)!.scale.x === 1,
-      );
+      [1, 2].filter((number) => figure.getObjectByName(`barrel-${String(number)}`)!.scale.x === 1);
     expect(barrels()).toEqual([1]);
     state.player.level = 4;
+    show(view, state, 0.05);
+    expect(barrels()).toEqual([1]);
+    // A double barrel has two of them side by side, a long barrel a longer one.
+    state.player.barrel = "double";
     show(view, state, 0.05);
     expect(barrels()).toEqual([1, 2]);
     expect(figure.getObjectByName("barrel-1")!.position.x).toBeLessThan(0);
     expect(figure.getObjectByName("barrel-2")!.position.x).toBeGreaterThan(0);
-    // A double barrel has twice the barrels, a long barrel longer ones.
-    state.player.barrel = "double";
-    show(view, state, 0.05);
-    expect(barrels()).toEqual([1, 2, 3, 4]);
     state.player.barrel = "long";
     show(view, state, 0.05);
     expect(figure.getObjectByName("barrel-1")!.scale.y).toBeGreaterThan(1.5);

@@ -104,9 +104,21 @@ export const STAG_BEETLE = {
   walk: { speed: 250, edge: 170, turn: 0.5, keep: 185 },
   /**
    * At the start of these phases, one drop falls for sure (a spot, a shield or a rush): nothing else in his long fight
-   * can drop help, while the ants of the queen do.
+   * can drop help for sure, while the ants of the queen do.
    */
   helpPhases: [3, 5],
+  /**
+   * Now and then a few rose chafers fly to the sap too, as real ones do (the user's wish, 2026-12-13: "ab und zu ein paar
+   * Käfer"): from phase 2, `count` of them, this long after the last ones died. They float over him, in a row at the
+   * height `top` (`width`: a part of the width of the field), and drop on Seven. They come only while he walks: never in the middle of an attack.
+   */
+  chafers: {
+    top: 390,
+    width: 0.5,
+    firstSeconds: 5,
+    againSeconds: 14,
+    count: { 1: 0, 2: 2, 3: 2, 4: 3, 5: 3 } satisfies Record<PhaseNumber, number>,
+  },
   phases: {
     1: {
       from: 1,

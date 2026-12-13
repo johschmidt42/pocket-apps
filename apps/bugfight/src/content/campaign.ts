@@ -280,11 +280,39 @@ export type CampaignLevel = {
 );
 
 /** A part of the campaign: its location and its levels. */
-export type CampaignPart = { id: PartId; scene: SceneName; levels: CampaignLevel[] };
+export type CampaignPart = {
+  id: PartId;
+  scene: SceneName;
+  /** These kinds of enemies have this many times their hit points in the part: Seven comes with a stronger weapon. */
+  tougher?: Partial<Record<EnemyKindName, number>>;
+  levels: CampaignLevel[];
+};
 
 /** The most steps of each upgrade that the workshops of a chapter sell. */
 const CHAPTER_1_UPGRADES: Upgrades = { strength: 2, magazine: 1 };
 const CHAPTER_2_UPGRADES: Upgrades = { strength: 3, magazine: 2 };
+
+/**
+ * The tougher enemies of chapter 2 (the user, 2026-12-13: the ants, the rhinoceros beetles and the spiders died too fast
+ * with the fire power and the barrel that he had there). One stone of the fire power 3 does not kill an ant any more.
+ */
+const CHAPTER_2_TOUGHER: Partial<Record<EnemyKindName, number>> = {
+  ant: 1.7,
+  fireant: 1.7,
+  leafcutter: 1.7,
+  armyant: 1.7,
+  kamikaze: 1.7,
+  woodant: 1.5,
+  carpenter: 1.5,
+  trapjaw: 1.5,
+  beetle: 2,
+  weaver: 1.5,
+  argiope: 1.5,
+  mother: 1.5,
+  processionary: 1.6,
+  firefly: 1.3,
+  glowworm: 1.5,
+};
 
 export const CAMPAIGN: CampaignPart[] = [
   {
@@ -610,6 +638,7 @@ export const CAMPAIGN: CampaignPart[] = [
     // the sunny edge of the forest to the old oak, where the stag beetle lives. See "Chapter 2" in CAMPAIGN.md.
     id: "chapter2",
     scene: "forest",
+    tougher: CHAPTER_2_TOUGHER,
     levels: [
       // The fork of the barrel, the first level of the chapter: a double barrel or a long barrel.
       {

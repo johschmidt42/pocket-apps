@@ -1,5 +1,5 @@
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
-import type { Enemy } from "./state.ts";
+import type { Enemy, GameState } from "./state.ts";
 
 /** The helpers that all kinds of enemies use. Each kind has its own file: `ants.ts`, `mosquitoes.ts` and so on. */
 
@@ -75,6 +75,15 @@ export function nextInRow<T extends Enemy>(
   }
   attack.ticks = ticksOf(RETRY_SECONDS);
   return undefined;
+}
+
+/** New enemies join a fight that runs: each one gets its id. */
+export function joinFight(state: GameState, members: Enemy[]): void {
+  for (const member of members) {
+    member.id = state.nextId;
+    state.nextId += 1;
+    state.enemies.push(member);
+  }
 }
 
 /** Puts an enemy into a new state. Its time in the state starts at 0. */

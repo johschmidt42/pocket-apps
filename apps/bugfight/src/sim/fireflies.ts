@@ -45,38 +45,65 @@ function passedPeak(before: number, now: number): boolean {
   return Math.floor(now - PEAK) > Math.floor(before - PEAK);
 }
 
+/** A new firefly for a place in the swarm: it waits over the field for this time. */
+function newFirefly(
+  group: FireflyGroup,
+  place: { slot: number; id: number; delaySeconds: number },
+): Firefly {
+  const { slot, id } = place;
+  const offset = startOffset(slot);
+  const home = homeOf(group, slot);
+  return {
+    kind: "firefly",
+    id,
+    x: home.x,
+    y: ABOVE_FIELD,
+    prevX: home.x,
+    prevY: ABOVE_FIELD,
+    hitPoints: FIREFLY.hitPoints,
+    state: "waiting",
+    stateTicks: 0,
+    delayTicks: ticksOf(place.delaySeconds),
+    gasTicks: 0,
+    slot,
+    offset,
+    rhythm: offset,
+    reloadTicks: 0,
+    flareTicks: 0,
+    lure: null,
+    lureTicks: 0,
+    lureX: 0,
+    lureY: 0,
+    pull: 0,
+    // Its head points down at first, to the field.
+    aimX: 0,
+    aimY: -1,
+  };
+}
+
 /** Adds the fireflies of a wave to the list. They wait over the field and come one after the other. */
 export function addFireflies(group: FireflyGroup, enemies: Enemy[]): void {
   for (let slot = 0; slot < group.count; slot++) {
-    const offset = startOffset(slot);
-    const home = homeOf(group, slot);
-    enemies.push({
-      kind: "firefly",
-      id: enemies.length + 1,
-      x: home.x,
-      y: ABOVE_FIELD,
-      prevX: home.x,
-      prevY: ABOVE_FIELD,
-      hitPoints: FIREFLY.hitPoints,
-      state: "waiting",
-      stateTicks: 0,
-      delayTicks: ticksOf(slot * FIREFLY.entryGapSeconds),
-      gasTicks: 0,
-      slot,
-      offset,
-      rhythm: offset,
-      reloadTicks: 0,
-      flareTicks: 0,
-      lure: null,
-      lureTicks: 0,
-      lureX: 0,
-      lureY: 0,
-      pull: 0,
-      // Its head points down at first, to the field.
-      aimX: 0,
-      aimY: -1,
-    });
+    const delaySeconds = slot * FIREFLY.entryGapSeconds;
+    enemies.push(newFirefly(group, { slot, id: enemies.length + 1, delaySeconds }));
   }
+}
+
+/** New males fly in to the free places of the swarm, at most `count`: a female called them. */
+export function bringFireflies(state: GameState, count: number): void {
+  const group = state.wave.fireflies;
+  if (group === undefined) return;
+  const taken = new Set(
+    state.enemies.flatMap((enemy) => (enemy.kind === "firefly" ? [enemy.slot] : [])),
+  );
+  const free = Array.from({ length: group.count }, (_, slot) => slot).filter(
+    (slot) => !taken.has(slot),
+  );
+  free.slice(0, count).forEach((slot, index) => {
+    const delaySeconds = index * FIREFLY.entryGapSeconds;
+    state.enemies.push(newFirefly(group, { slot, id: state.nextId, delaySeconds }));
+    state.nextId += 1;
+  });
 }
 
 /**
@@ -176,6 +203,25 @@ function spit(state: GameState, firefly: Firefly): void {
   firefly.reloadTicks = RELOAD_TICKS;
 }
 
+/** The ticks of the rest of the lure at which the males around a female spit. */
+const LURE_SPITS = GLOWWORM.spitAfterSeconds.map((seconds) =>
+  ticksOf(GLOWWORM.lureSeconds - seconds),
+);
+
+/**
+ * The males around a female spit at Seven together: first their lanterns flash for a moment, then each one spits. They
+ * came at the same time, so they spit at the same time.
+ */
+function spitAroundHer(state: GameState, firefly: Firefly, events: SimEvent[]): void {
+  if (firefly.lure === null || state.over !== null) return;
+  if (LURE_SPITS.some((ticks) => firefly.lureTicks === ticks + FLARE_TICKS)) {
+    firefly.flareTicks = FLARE_TICKS;
+  }
+  if (!LURE_SPITS.includes(firefly.lureTicks)) return;
+  spit(state, firefly);
+  events.push({ type: "enemy-spit", x: firefly.x, y: firefly.y });
+}
+
 /** Moves one firefly for one tick. */
 export function moveFirefly(
   state: GameState,
@@ -199,6 +245,7 @@ export function moveFirefly(
     if (firefly.stateTicks >= entryTicks) setState(firefly, "flying");
   } else {
     followLure(state, firefly);
+    spitAroundHer(state, firefly, events);
     const place = placeOf(firefly, flight, state.tick);
     firefly.x = place.x;
     firefly.y = place.y;
@@ -217,7 +264,7 @@ export function moveFirefly(
   }
   const before = firefly.rhythm;
   firefly.rhythm = swarmRhythm(state.tick) + firefly.offset;
-  // At the peak of each third flash, it spits. A firefly in the rhythm of the swarm waits for the volley.
+  // At the peak of each second flash, it spits. A firefly in the rhythm of the swarm waits for the volley.
   // The number of the flash. It is negative before the first flash of the swarm: the modulo stays positive.
   const flash = Math.floor(firefly.rhythm - PEAK);
   const turn = ((flash % FIREFLY.spitEvery) + FIREFLY.spitEvery) % FIREFLY.spitEvery;

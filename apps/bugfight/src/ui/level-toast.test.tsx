@@ -20,14 +20,10 @@ it("shows the new level and what it gives, and goes away after a moment", async 
   await waitForElementToBeRemoved(() => screen.queryByRole("status"), { timeout: 3000 });
 });
 
-it("names the shot with more stones", async () => {
+it("says at each level that the stones are stronger: no level adds a stone", async () => {
   const { rerender } = render(<LevelToast level={3} weapon="seeds" />);
   rerender(<LevelToast level={4} weapon="seeds" />);
-  expect(await screen.findByRole("status")).toHaveTextContent("Level 4Double shot");
-  rerender(<LevelToast level={7} weapon="seeds" />);
-  expect(await screen.findByText("Triple shot")).toBeVisible();
-  rerender(<LevelToast level={10} weapon="seeds" />);
-  expect(await screen.findByText("Quad shot")).toBeVisible();
+  expect(await screen.findByRole("status")).toHaveTextContent("Level 4Stronger seeds");
 });
 
 it("counts the streams of the gas", async () => {

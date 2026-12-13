@@ -243,6 +243,31 @@ describe("the armor of phase 2", () => {
   });
 });
 
+describe("the rose chafers at his sap", () => {
+  const chafersOf = (state: GameState) => state.enemies.filter((enemy) => enemy.kind === "chafer");
+
+  test("none comes in phase 1", () => {
+    const { state } = afterEntrance();
+    for (let tick = 0; tick < 30 * TICKS_PER_SECOND; tick++) step(state, NO_INPUT);
+    expect(chafersOf(state)).toHaveLength(0);
+  });
+
+  test("from phase 2, a few come while he walks, and the next ones only some time after their death", () => {
+    const { state, boss } = inPhase(2);
+    runUntil(state, () => chafersOf(state).length > 0, 60);
+    expect(boss.state).toBe("walking");
+    expect(chafersOf(state)).toHaveLength(BOSS.chafers.count[2]);
+    // They drop on Seven when he is under them.
+    state.player.x = chafersOf(state)[0]!.x;
+    runUntil(state, () => chafersOf(state).some((enemy) => enemy.state === "dropping"), 20);
+    expect(chafersOf(state)).toHaveLength(BOSS.chafers.count[2]);
+    state.enemies = state.enemies.filter((enemy) => enemy.kind !== "chafer");
+    const start = state.tick;
+    runUntil(state, () => chafersOf(state).length > 0, 90);
+    expect(state.tick - start).toBeGreaterThanOrEqual(BOSS.chafers.againSeconds * TICKS_PER_SECOND);
+  });
+});
+
 describe("the sap", () => {
   test("he flings it up, and heavy drops fall: some at the column of Seven", () => {
     const { state, boss } = inPhase(2);

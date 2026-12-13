@@ -709,6 +709,7 @@ export function createGame(
       mode === "campaign"
         ? {
             toughness: 1,
+            tougher: level === null ? {} : (partOf(level).tougher ?? {}),
             pollen: 1,
             budget: level?.pollen ?? null,
             drops: level === null ? 0 : dropFactorIn(level),

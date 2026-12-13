@@ -33,10 +33,10 @@ export const GUNMETAL = "#4a4f5c";
 const STONE = "#c99a62";
 
 /**
- * Seven has at most this number of barrels: one for each stone of a shot at the highest level, twice as many with the
- * double barrel.
+ * Seven has at most this number of barrels: one, and two with the double barrel. A higher level gives no more barrels
+ * (the user's rule, 2026-12-13).
  */
-const MOST_BARRELS = 8;
+const MOST_BARRELS = 2;
 /** A long barrel is this much longer. */
 const LONG_BARREL = 1.6;
 
@@ -434,8 +434,8 @@ const root: Part = {
     DRUM,
     FEED,
     {
-      // The barrels of the "Kernspucker". Seven has one barrel for each stone of a shot: one at first,
-      // up to four at the highest level. A barrel is longer and thicker than the spray nozzle.
+      // The barrels of the "Kernspucker". Seven has one barrel for each stone of a shot: one, or
+      // two with the double barrel. A barrel is longer and thicker than the spray nozzle.
       name: "barrel",
       at: [0, 26, -1],
       parts: Array.from({ length: MOST_BARRELS }, (_, index): Part => {

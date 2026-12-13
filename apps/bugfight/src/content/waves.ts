@@ -621,8 +621,12 @@ export const BOSS_WAVES: Record<BossChoice, Wave> = {
   bulletant: { bulletAnt: { top: 200 } },
   // Her soldiers come only when she commands them.
   antqueen: { antQueen: { top: 180 }, soldiers: { count: 0 }, bearers: { count: 4 } },
-  // His pieces of bark come only when he throws them.
-  stagbeetle: { stagBeetle: { top: 210 }, stagBranches: { count: 0 } },
+  // His pieces of bark come only when he throws them, and the rose chafers from phase 2.
+  stagbeetle: {
+    stagBeetle: { top: 210 },
+    stagBranches: { count: 0 },
+    chafers: { count: 0, top: STAG_BEETLE.chafers.top },
+  },
 };
 
 /** What the shared parts of a boss know of each boss (see `BossInfo`). A boss of a chapter has all 5 phases. */

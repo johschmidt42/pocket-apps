@@ -9,6 +9,7 @@ import { addKamikazes } from "./kamikazes.ts";
 import { addLeafcutters } from "./leafcutters.ts";
 import { addTrapjaws } from "./trapjaws.ts";
 import { addWoodAnts } from "./woodants.ts";
+import { joinFight } from "./enemy-helpers.ts";
 import type { Enemy, GameState } from "./state.ts";
 
 /**
@@ -69,11 +70,7 @@ function squadOf(
 export function callSquad(state: GameState, kind: SquadKind, columns: number, below = false): void {
   const { wave, members } = squadOf(kind, columns, below);
   state.wave = { ...state.wave, ...wave };
-  for (const member of members) {
-    member.id = state.nextId;
-    state.nextId += 1;
-    state.enemies.push(member);
-  }
+  joinFight(state, members);
 }
 
 /** The number of the living ants that she called: of one kind, or of all kinds. */

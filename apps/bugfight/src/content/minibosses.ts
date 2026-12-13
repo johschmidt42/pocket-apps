@@ -59,7 +59,7 @@ export type GiantCutterPhase = {
 export const GIANT_CUTTER = {
   /** Her body is about 180 units wide: the circle covers her head and her middle. */
   radius: 80,
-  hitPoints: 1250,
+  hitPoints: 1625,
   entrySeconds: ARRIVAL.seconds,
   /** She sits on her pile of cut leaves near the top edge and cuts a leaf, then she sees Seven. */
   entrance: {

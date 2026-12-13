@@ -128,6 +128,19 @@ describe("the settings of a round", () => {
     expect(onlyDrops.loot.length - drops).toBeLessThan(normal.pollen * 1.2);
   });
 
+  test("tougher: only the kinds that the campaign part names take less damage", () => {
+    const tough = createState(1, WAVES.ants, { toughness: 2, tougher: { ant: 1.5 } });
+    const other = createState(1, WAVES.ants, { tougher: { beetle: 2 } });
+    const hit = (state: typeof tough) => {
+      const ant = state.enemies[0]!;
+      const before = ant.hitPoints;
+      hurt(state, ant, 3, []);
+      return before - ant.hitPoints;
+    };
+    expect(hit(tough)).toBeCloseTo(1);
+    expect(hit(other)).toBeCloseTo(3);
+  });
+
   test("toughness: the armor of a beetle takes a part of the damage too", () => {
     const tough = createState(1, WAVES.beetles, { toughness: 2 });
     const beetle = tough.enemies.find((enemy) => enemy.kind === "beetle")!;

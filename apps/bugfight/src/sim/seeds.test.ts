@@ -143,12 +143,12 @@ test("one stone kills an ant, and the last ant wins the game", () => {
   expect(state.over).toBe("won");
 });
 
-test("a higher level makes the stones stronger and adds stones side by side", () => {
+test("a higher level makes the stones stronger and larger, and never adds a stone", () => {
   expect(seedsOf(1)).toEqual({ count: 1, damage: 8, radius: SEED_SHOOTER.radius });
-  expect(seedsOf(3)).toMatchObject({ count: 1, damage: 12 });
-  expect(seedsOf(4).count).toBe(2);
-  expect(seedsOf(7).count).toBe(3);
-  expect(seedsOf(10)).toMatchObject({ count: 4, damage: 26 });
+  for (const level of [2, 3, 4, 10]) {
+    expect(seedsOf(level).count).toBe(1);
+    expect(seedsOf(level).damage).toBeCloseTo(seedsOf(level - 1).damage * 1.25);
+  }
   // A stone gets a little larger with each level.
   expect(seedsOf(2).radius).toBeGreaterThan(seedsOf(1).radius);
   expect(seedsOf(10).radius).toBeCloseTo(SEED_SHOOTER.radius * 1.36);
@@ -156,8 +156,10 @@ test("a higher level makes the stones stronger and adds stones side by side", ()
   const state = withSeeds();
   state.player.x = 500;
   state.player.level = 7;
+  state.player.barrel = "double";
   step(state, FIRE);
-  expect(state.seeds.map((stone) => stone.x)).toEqual([488, 500, 512]);
+  // Two stones at each level: only the barrel gives the number.
+  expect(state.seeds.map((stone) => stone.x)).toEqual([488, 512]);
   expect(state.seeds[0]?.radius).toBe(seedsOf(7).radius);
   expect(state.player.gauges.seeds.rounds).toBe(SEED_SHOOTER.magazine.rounds - 1);
 });

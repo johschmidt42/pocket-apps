@@ -1661,6 +1661,20 @@ describe("the campaign", () => {
     expect(readOptions("?pollen=many")).not.toHaveProperty("pollen");
   });
 
+  it("makes some kinds of enemies tougher in chapter 2, and none in chapter 1", async () => {
+    const start = async (level: string) => {
+      const { game, state } = setup(readOptions(`?campaign=${level}`));
+      game.openCampaign();
+      game.start();
+      await vi.waitFor(() => {
+        expect(state().tick).toBeGreaterThan(0);
+      });
+      return state().round.tougher;
+    };
+    expect(await start("forest-edge")).toMatchObject({ ant: 1.7, beetle: 2 });
+    expect(await start("rain")).toEqual({});
+  });
+
   it("gives the way of the address option to a test start of the campaign: the swap can be tested at once", () => {
     const { game } = setup(readOptions("?campaign=nest-workshop&core=pierce"));
     expect(game.info().progress.forks.core).toBe("pierce");

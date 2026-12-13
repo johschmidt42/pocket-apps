@@ -1,6 +1,7 @@
 import { PROCESSIONARY, type ProcessionaryGroup } from "../content/enemies.ts";
 import { isWrapped } from "./cocoons.ts";
 import { OUT_OF_FIELD, setState, ticksOf, type Heading, type Point } from "./enemy-helpers.ts";
+import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import type { Chain, Enemy, GameState, Processionary, Side, TrailPoint } from "./state.ts";
 
@@ -81,6 +82,7 @@ function startChain(id: number, length: number): Chain {
     // It crawls to the other side.
     side: edge === -1 ? 1 : -1,
     pathTicks: 0,
+    hairTicks: ticksOf(PROCESSIONARY.hairs.firstSeconds),
   };
 }
 
@@ -209,6 +211,50 @@ function trimThread(chain: Chain, members: Processionary[]): void {
   if (firstNeeded > 1) chain.trail.splice(0, firstNeeded - 1);
 }
 
+/** A caterpillar shoots two stinging hairs: one to each side of its body. */
+function shootHairs(state: GameState, { x, y, aimX, aimY }: Processionary): void {
+  const { speed, radius } = PROCESSIONARY.hairs;
+  for (const side of [-1, 1]) {
+    const speedX = -aimY * side * speed;
+    const speedY = aimX * side * speed;
+    state.drops.push({ x, y, prevX: x, prevY: y, speedX, speedY, radius });
+  }
+}
+
+/**
+ * The wave of the stinging hairs of a chain, for one tick: it runs from the head to the end. Each caterpillar in the
+ * field bristles up, and each second one shoots. A wrapped caterpillar takes no part. After the last one, the chain
+ * waits for the next wave. After the end of a game, no hair flies.
+ */
+function waveOfHairs(
+  state: GameState,
+  chain: Chain,
+  members: Processionary[],
+  events: SimEvent[],
+): void {
+  const { againSeconds, bristleSeconds, rippleSeconds, every } = PROCESSIONARY.hairs;
+  chain.hairTicks -= 1;
+  if (chain.hairTicks >= 0 || state.over !== null) return;
+  const since = -chain.hairTicks - 1;
+  const bristle = ticksOf(bristleSeconds);
+  const ripple = ticksOf(rippleSeconds);
+  members.forEach((member, place) => {
+    if (member.state === "waiting" || isWrapped(state, member)) return;
+    const own = since - place * ripple;
+    if (own === 0) setState(member, "bristling");
+    if (own !== bristle || member.state !== "bristling") return;
+    setState(member, "crawling");
+    if (place % every !== 0) return;
+    shootHairs(state, member);
+    // One soft sound for four caterpillars: a long chain would rattle.
+    if (place % (4 * every) === 0) events.push({ type: "enemy-spit", x: member.x, y: member.y });
+  });
+  if (since < members.length * ripple + bristle) return;
+  chain.hairTicks = ticksOf(againSeconds);
+  // A caterpillar that moved up to the front in the wave calms down too.
+  for (const member of members) if (member.state === "bristling") setState(member, "crawling");
+}
+
 /**
  * Moves one caterpillar for one tick. The head of a chain moves the whole chain: it crawls, spins the thread and lets
  * the others close their gaps. Each caterpillar then takes its place on the thread. A wrapped caterpillar stops its
@@ -218,6 +264,7 @@ export function moveProcessionary(
   state: GameState,
   caterpillar: Processionary,
   group: ProcessionaryGroup,
+  events: SimEvent[],
 ): void {
   if (caterpillar.head) {
     // The head of the next chain waits for its time.
@@ -231,6 +278,7 @@ export function moveProcessionary(
     if (!members.some((member) => isWrapped(state, member))) crawlHead(state, chain, caterpillar);
     closeGaps(members);
     trimThread(chain, members);
+    waveOfHairs(state, chain, members, events);
   }
   const chain = chainOf(state, caterpillar.chain);
   if (chain === undefined) return;

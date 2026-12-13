@@ -1,7 +1,7 @@
 import { eggsOf } from "./egg-thieves.ts";
 import { expect, test, vi } from "vitest";
 import { BOSS_WAVES, FIRST_WAVE, WAVES, type Wave } from "../content/waves.ts";
-import { CAMPAIGN_LEVELS, wavesOfLevel } from "../content/campaign.ts";
+import { CAMPAIGN, CAMPAIGN_LEVELS, wavesOfLevel } from "../content/campaign.ts";
 import type { WeaponName } from "../content/weapons.ts";
 import { createBot } from "./bot.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
@@ -13,6 +13,9 @@ import { step } from "./step.ts";
 // longest games need more than the 5 seconds that a test has by default.
 vi.setConfig({ testTimeout: 30_000 });
 
+/** What a player has at the end of chapter 2: the fire power 4 and the double barrel. */
+const DOUBLE = { level: 4, barrel: "double" } as const;
+
 /** Plays a game until it is over or the time ends. Returns the state and the seconds that the game took. */
 function play(
   seed: number,
@@ -20,10 +23,10 @@ function play(
   mostSeconds: number,
   weapon: WeaponName = "seeds",
   wave: Wave = FIRST_WAVE,
-  level = 1,
+  gun: Partial<Pick<GameState["player"], "level" | "barrel">> = {},
 ) {
   const state = createState(seed, wave);
-  state.player.level = level;
+  Object.assign(state.player, gun);
   // The game starts with the weapon. With the gas, the primary weapon is the burning glass.
   state.player.primary = weapon === "spray" ? "lens" : weapon;
   state.player.weapon = weapon;
@@ -232,7 +235,8 @@ test.each(WEAPON_SEEDS)(
   ({ weapon, seed }) => {
     const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.fireflies);
     expect(state.over).toBe("won");
-    expect(state.player.spots).toBeGreaterThanOrEqual(5);
+    // With the gas it needs the most time, and meets the most volleys.
+    expect(state.player.spots).toBeGreaterThanOrEqual(weapon === "spray" ? 1 : 5);
     expect(seconds).toBeGreaterThan(15);
     expect(seconds).toBeLessThan(120);
   },
@@ -291,12 +295,13 @@ test("a player that does nothing loses against the wasp spiders: they bite him, 
   expect(state.over).toBe("lost");
 });
 
-test.each(WEAPON_SEEDS)(
-  "the bot wins against the glowworms and their swarm with $weapon (seed $seed): it keeps away from the lured males",
+// Since 2026-12-13, the females are open only for their calls, and each call brings new males: the bot loses 2 to 6 of 7
+// spots. With the gas alone, it loses most games: the gas is too short for the swarm.
+test.each(WEAPON_SEEDS.filter(({ weapon }) => weapon !== "spray"))(
+  "the bot wins against the glowworms and their swarm with $weapon (seed $seed): it hits the open females",
   ({ weapon, seed }) => {
     const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.glowworms);
     expect(state.over).toBe("won");
-    expect(state.player.spots).toBeGreaterThanOrEqual(5);
     expect(seconds).toBeGreaterThan(15);
     expect(seconds).toBeLessThan(120);
   },
@@ -424,7 +429,7 @@ test("the bot wins the honey chamber with the Kernspucker, and a player that doe
   const level = CAMPAIGN_LEVELS.find((entry) => entry.level.id === "honey-chamber")?.level;
   if (level === undefined) throw new Error("No honey chamber.");
   const [wave = {}] = wavesOfLevel(level);
-  const won = play(2, createBot(), 100, "seeds", wave, 2);
+  const won = play(2, createBot(), 100, "seeds", wave, { level: 2 });
   expect(won.state.over).toBe("won");
   expect(won.state.player.spots).toBeGreaterThanOrEqual(2);
   // The bot does not chase the pollen: it collects only about 10 of the 70 grains.
@@ -439,7 +444,7 @@ test("the bot wins the puffballs, and a player that does nothing loses spots and
   const level = CAMPAIGN_LEVELS.find((entry) => entry.level.id === "puffballs")?.level;
   if (level === undefined) throw new Error("No puffballs.");
   const [wave = {}] = wavesOfLevel(level);
-  const won = play(2, createBot(), 80, "seeds", wave, 3);
+  const won = play(2, createBot(), 80, "seeds", wave, { level: 3 });
   expect(won.state.over).toBe("won");
   expect(won.state.player.spots).toBeGreaterThanOrEqual(3);
   expect(won.state.score).toBeGreaterThan(3);
@@ -473,7 +478,7 @@ test("the bot wins the flood with the Kernspucker, and a player that does nothin
   const level = CAMPAIGN_LEVELS.find((entry) => entry.level.id === "flood")?.level;
   if (level === undefined) throw new Error("No flood.");
   const [wave = {}] = wavesOfLevel(level);
-  const won = play(2, createBot(), 80, "seeds", wave, 2);
+  const won = play(2, createBot(), 80, "seeds", wave, { level: 2 });
   expect(won.state.over).toBe("won");
   expect(won.state.player.spots).toBeGreaterThanOrEqual(2);
   expect(won.state.score).toBeGreaterThan(5);
@@ -489,7 +494,7 @@ test("the bot wins the flood with the Kernspucker, and a player that does nothin
 // 3 wins of 4 known games. A player who does nothing died after about 26 seconds.
 test("the bot beats the seed cracker with the Kernspucker and the fire power 3 in most games", () => {
   const games = [1, 2, 3, 6].map(
-    (seed) => play(seed, createBot(), 120, "seeds", BOSS_WAVES.seedcracker, 3).state,
+    (seed) => play(seed, createBot(), 120, "seeds", BOSS_WAVES.seedcracker, { level: 3 }).state,
   );
   expect(games.filter((state) => state.over === "won").length).toBeGreaterThanOrEqual(3);
 }, 120000);
@@ -501,22 +506,23 @@ test("a player that does nothing loses against the seed cracker", () => {
 
 // The prototypes of two mini bosses (2026-12-10, third round after the user played them), with the "Kernspucker" (the
 // times include the entrance of about 9.5 seconds). The giant leafcutter (her whirl sweeps across the field, her ring
-// catches the shots): with the fire power 2, the bot won 10 of 12 games in 73 to 82 seconds and kept 1 to 6 spots;
-// with the fire power 3, 6 of 6 in 65 to 70 seconds; with the fire power 1, 3 of 6. The bullet ant: with the fire power
+// catches the shots; 30 % more hit points since 2026-12-13): with the fire power 3 and the double barrel, as a player has
+// them there, the bot won 4 of 4 games in 61 to 65 seconds and kept 3 to 6 spots; with the fire power 2, 2 of 4. The bullet ant: with the fire power
 // 2, the bot won 12 of 12 games in 71 to 78 seconds and kept 1 to 4 spots; with the fire power 3, 6 of 6 in about 68
 // seconds; with the fire power 1, 6 of 6 in about 95 seconds. Her sprints never hit the bot (it sees her lane): only her
 // venom does. A player who does nothing died after about 38 seconds (the leafcutter) and 18 seconds (the bullet ant).
 // A long game can end in another way on the Linux of the CI: the tests ask for 3 wins of 4 known games.
-test("the bot beats the giant leafcutter with the Kernspucker and the fire power 2 in most games", () => {
+test("the bot beats the giant leafcutter with the fire power 3 and the double barrel in most games", () => {
   const games = [1, 2, 3, 5].map(
-    (seed) => play(seed, createBot(), 120, "seeds", BOSS_WAVES.giantcutter, 2).state,
+    (seed) =>
+      play(seed, createBot(), 120, "seeds", BOSS_WAVES.giantcutter, { ...DOUBLE, level: 3 }).state,
   );
   expect(games.filter((state) => state.over === "won").length).toBeGreaterThanOrEqual(3);
 }, 120000);
 
 test("the bot beats the bullet ant with the Kernspucker and the fire power 2 in most games", () => {
   const games = [1, 2, 4, 5].map(
-    (seed) => play(seed, createBot(), 120, "seeds", BOSS_WAVES.bulletant, 2).state,
+    (seed) => play(seed, createBot(), 120, "seeds", BOSS_WAVES.bulletant, { level: 2 }).state,
   );
   expect(games.filter((state) => state.over === "won").length).toBeGreaterThanOrEqual(3);
 }, 120000);
@@ -641,31 +647,33 @@ test.each(QUEEN_GAMES)(
 );
 
 /**
- * Games against the queen with the fire power 4, a choice of the free play (the weapon capsules that made Seven
- * stronger in a game are gone). With 3 phases (until 2026-12-10), the bot won 19 of 21 games with 4, in about 64
- * seconds. With her 5 phases, her fight is longer and harder: the bot wins about 3 of 4 games, in about 90 seconds; with
- * 3, none. A long game can end in another way on another computer (the CI runs on Linux): small differences in the
+ * Games against the queen with the fire power 6 and the double barrel, a choice of the free play. The fire power gives
+ * no second stone any more (2026-12-13): only the double barrel does. The bot won 5 of 5
+ * games in 57 to 85 seconds, 1 of 5 with the fire power 5 and none with 4. A long game can end in another way on another computer (the CI runs on Linux): small differences in the
  * numbers grow. Thus the test asks for two wins of the five.
  */
 const QUEEN_WINS = [1, 2, 3, 4, 5];
 
-test("the bot can beat the ant queen with seeds and the fire power 4: it wins at least two of five games, through her five phases", () => {
+test("the bot can beat the ant queen with the fire power 6 and the double barrel: it wins at least two of five games, through her five phases", () => {
   const wins = QUEEN_WINS.filter((seed) => {
-    const { state, seconds } = play(seed, createBot(), 300, "seeds", BOSS_WAVES.antqueen, 4);
+    const { state, seconds } = play(seed, createBot(), 300, "seeds", BOSS_WAVES.antqueen, {
+      ...DOUBLE,
+      level: 6,
+    });
     return state.over === "won" && seconds > 40;
   });
   expect(wins.length).toBeGreaterThanOrEqual(2);
 }, 30000);
 
 /**
- * Games against the stag beetle, the boss of chapter 2, with the drops of his level. In the balance test of 2026-12-13,
- * the bot won 8 of 8 games with the fire power 4 and the plain "Kernspucker", in 96 to 106 seconds, with 3 to 6 of its 7
- * spots left (with the double barrel: 8 of 8, in 77 seconds). With the fire power 3, it won 4 of 8 with the double
- * barrel, in about 160 seconds, and none without it. A player who does nothing dies after 33 seconds.
+ * Games against the stag beetle, the boss of chapter 2, with the drops of his level and the double barrel of the first
+ * workshop. In the balance test of 2026-12-13, the bot won 5 of 6 games with the fire power 4, in about 130 seconds,
+ * and 4 of 6 with the fire power 3, in about 155 seconds, with 1 to 5 of its 7 spots left. A player who does nothing
+ * dies after about half a minute.
  */
-test("the bot beats the stag beetle with the fire power 4, in at least two of three games, through his five phases", () => {
+test("the bot beats the stag beetle with the fire power 4 and the double barrel, in at least two of three games, through his five phases", () => {
   const wins = [1, 2, 3].filter((seed) => {
-    const { state, seconds } = play(seed, createBot(), 240, "seeds", BOSS_WAVES.stagbeetle, 4);
+    const { state, seconds } = play(seed, createBot(), 240, "seeds", BOSS_WAVES.stagbeetle, DOUBLE);
     return state.over === "won" && seconds > 60;
   });
   expect(wins.length).toBeGreaterThanOrEqual(2);
@@ -724,16 +732,18 @@ test.each(CHAPTER_LEVELS)(
 
 /**
  * The levels with waves of chapter 2, with what a player brings from chapter 1: the fire power 3, a piercing stone and the
- * double barrel of the first workshop. In the balance test of 2026-12-13 (6 games of each level), the bot won all games
- * but one, in 64 to 110 seconds (the old oak: about 130), and lost 1 to 6 of 7 spots. With the fire power 2 and no
- * barrel, it won 33 of 36 games, in 100 to 220 seconds. The level gets harder from the edge of the forest to the oak.
+ * double barrel of the first workshop, and the tougher enemies of the chapter. In the balance test of 2026-12-13 (4 games
+ * of each level), the bot won 22 of 24 games, in 80 to 150 seconds (the old oak: about 185), and lost 1 to 6 of 7 spots.
+ * With the fire power 4: 24 of 24. The bot pendulates between two earwigs at times: a game of it can take very long.
  */
+const tougher = CAMPAIGN.find((part) => part.id === "chapter2")?.tougher ?? {};
+
 test.each(wavesIn("chapter2"))(
   "the bot wins the level $id of chapter 2 with the weapons of chapter 1, in at least two of three games",
   ({ level }) => {
     const won = [1, 2, 3].filter((seed) => {
       const [first = {}, ...next] = wavesOfLevel(level);
-      const state = createState(seed, first, { next, drops: 1 });
+      const state = createState(seed, first, { next, drops: 1, tougher });
       Object.assign(state.player, { primary: "seeds", weapon: "seeds", special: "rocket" });
       Object.assign(state.player, { hasGas: false, level: 3, core: "pierce", barrel: "double" });
       const bot = createBot();

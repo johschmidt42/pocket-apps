@@ -68,7 +68,7 @@ import { isArmored } from "../sim/earwigs.ts";
 import { isAngry } from "../sim/fireants.ts";
 import { lightOf } from "../sim/fireflies.ts";
 import { TICK_SECONDS } from "../sim/field.ts";
-import { glowOf } from "../sim/glowworms.ts";
+import { glowOf, openingOf } from "../sim/glowworms.ts";
 import type { Heading, Point } from "../sim/enemy-helpers.ts";
 import { lineOf, type EnemyOf } from "../sim/enemy-kinds.ts";
 import { raftWarning } from "../sim/flood.ts";
@@ -457,9 +457,18 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
   },
   glowworm: {
     figure: glowworm,
-    motion: byState({ waiting: "climb", climbing: "climb", glowing: "glow", calling: "call" }),
+    motion: byState({
+      waiting: "climb",
+      climbing: "climb",
+      glowing: "glow",
+      opening: "glow",
+      calling: "call",
+    }),
     attackMotions: ["call"],
-    input: (enemy) => ({ light: glowOf(enemy, enemy.stateTicks * TICK_SECONDS) }),
+    input: (enemy) => ({
+      light: glowOf(enemy, enemy.stateTicks * TICK_SECONDS),
+      open: openingOf(enemy),
+    }),
     seenFromAbove: null,
     // She sits on the tip of a tall blade of grass.
     carrier: (enemy) => (enemy.state === "waiting" ? null : { kind: "blade" }),
@@ -495,8 +504,8 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
   },
   processionary: {
     figure: processionary,
-    motion: byState({ waiting: "crawl", crawling: "crawl" }),
-    attackMotions: [],
+    motion: byState({ waiting: "crawl", crawling: "crawl", bristling: "bristle" }),
+    attackMotions: ["bristle"],
     // Only the head of a chain has a face.
     input: (caterpillar) => ({ follower: !caterpillar.head }),
     // It follows its thread: its figure turns with the thread at once.

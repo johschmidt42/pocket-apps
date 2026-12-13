@@ -100,6 +100,36 @@ export function paintWay(): CanvasTexture {
   return texture;
 }
 
+/**
+ * The mask over the whole way of a jet: its far end is round and soft. The arrows repeat along the way, the mask does
+ * not. `aspect` is the length of the way in widths of the way.
+ */
+export function paintWayEnd(aspect: number): CanvasTexture {
+  const height = 64;
+  const width = Math.round(height * aspect);
+  return textureOf(width, height, (context) => {
+    context.fillStyle = "#000000";
+    context.fillRect(0, 0, width, height);
+    const radius = height / 2;
+    context.fillStyle = "#ffffff";
+    context.fillRect(0, 0, width - 2 * radius, height);
+    // The round end: its light falls off to its rim, as the band does to its sides.
+    const middle = width - 2 * radius;
+    context.save();
+    context.translate(middle, radius);
+    context.scale(2, 1);
+    const end = context.createRadialGradient(0, 0, 0, 0, 0, radius);
+    end.addColorStop(0, "#ffffff");
+    end.addColorStop(0.45, "#e0e0e0");
+    end.addColorStop(1, "#000000");
+    context.fillStyle = end;
+    context.beginPath();
+    context.rect(0, -radius, radius, height);
+    context.fill();
+    context.restore();
+  });
+}
+
 /** The size of the picture of the stream in pixels. It repeats along the jet. */
 const STREAM = { width: 512, height: 128 };
 

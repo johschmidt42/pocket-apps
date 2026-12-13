@@ -171,4 +171,42 @@ describe("the processionary caterpillars", () => {
     step(state, NO_INPUT);
     expect(state.player.spots).toBe(spots - 1);
   });
+
+  test("a wave runs from the head to the end: they bristle up, and each second one shoots a hair to both sides", () => {
+    const state = inField();
+    const chain = chainOf(state, 0)!;
+    chain.hairTicks = 1;
+    state.drops = [];
+    runUntil(state, () => chainMembers(state, 0)[0]!.state === "bristling", 1);
+    expect(chainMembers(state, 0).filter((member) => member.state === "bristling")).toHaveLength(1);
+    const { hairs } = PROCESSIONARY;
+    const events = runUntil(state, () => state.drops.length > 0, 1);
+    expect(events).toContainEqual(expect.objectContaining({ type: "enemy-spit" }));
+    const [one, other] = state.drops;
+    expect(one!.speedX).toBeCloseTo(-other!.speedX);
+    expect(one!.speedY).toBeCloseTo(-other!.speedY);
+    expect(Math.hypot(one!.speedX, one!.speedY)).toBeCloseTo(hairs.speed);
+    // At the end, all are calm, and the next wave waits.
+    runUntil(state, () => chain.hairTicks > 0, 5);
+    expect(chain.hairTicks).toBeLessThanOrEqual(ticksOf(hairs.againSeconds));
+    expect(chainMembers(state, 0).every((member) => member.state === "crawling")).toBe(true);
+  });
+
+  test("a wrapped caterpillar shoots no hairs, and no hair flies after the end of the game", () => {
+    const state = inField();
+    const chain = chainOf(state, 0)!;
+    state.drops = [];
+    chain.hairTicks = 1;
+    const wrapped = chainMembers(state, 0)[2]!;
+    wrap(state, wrapped);
+    runUntil(state, () => {
+      expect(wrapped.state).toBe("crawling");
+      return state.drops.length >= 4;
+    });
+    state.over = "lost";
+    const shot = state.drops.length;
+    step(state, NO_INPUT);
+    runUntil(state, () => state.drops.length <= shot, 1);
+    expect(chain.hairTicks).toBeLessThan(0);
+  });
 });

@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { GLOWWORM } from "../content/enemies.ts";
 import { WAVES } from "../content/waves.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
-import { glowOf } from "./glowworms.ts";
+import { glowOf, openingOf } from "./glowworms.ts";
 import { hurt } from "./hits.ts";
 import { NO_INPUT } from "./input.ts";
 import { createState, type Firefly, type GameState, type Glowworm } from "./state.ts";
@@ -38,8 +38,8 @@ describe("the females of the fireflies", () => {
     runUntil(state, () => femalesOf(state).every((female) => female.state === "glowing"));
     expect(femalesOf(state).every((female) => female.y === GROUP.top)).toBe(true);
     const glow = glowOf(femalesOf(state)[0]!, 1);
-    expect(glow).toBeGreaterThan(0.4);
-    expect(glow).toBeLessThan(1);
+    expect(glow).toBeGreaterThan(0.2);
+    expect(glow).toBeLessThan(0.4);
   });
 
   test("flash in turn and lure the nearest males: they circle around the female, then go back to the swarm", () => {
@@ -59,7 +59,7 @@ describe("the females of the fireflies", () => {
       expect(distance(male)).toBeGreaterThan(GLOWWORM.orbitRadius * 0.7 - 1);
     }
     // Her flash ends. The next female calls next.
-    runUntil(state, () => female.state === "glowing", 1);
+    runUntil(state, () => female.state === "glowing", GLOWWORM.flashSeconds + 0.1);
     const next = firstCall(state);
     expect(next.slot).toBe(female.slot + 1);
     // After the lure, they go back to the swarm.
@@ -68,6 +68,61 @@ describe("the females of the fireflies", () => {
       () => lured.every((male) => male.lure === null && male.pull === 0),
       GLOWWORM.lureSeconds + 2,
     );
+  });
+
+  test("only a female that opens or calls can be hurt: her closed bud catches each hit", () => {
+    const state = game();
+    runUntil(state, () => femalesOf(state).every((female) => female.state === "glowing"));
+    const bud = femalesOf(state)[1]!;
+    expect(openingOf(bud)).toBe(0);
+    expect(hurt(state, bud, 1000, [])).toBe(false);
+    expect(bud.hitPoints).toBe(GLOWWORM.hitPoints);
+    const opening = femalesOf(state)[0]!;
+    runUntil(state, () => opening.state === "opening");
+    runUntil(state, () => openingOf(opening) > 0.5);
+    expect(hurt(state, opening, 10, [])).toBe(false);
+    expect(opening.hitPoints).toBe(GLOWWORM.hitPoints - 10);
+    // Her leaves close at the end of her call.
+    runUntil(state, () => opening.state === "calling");
+    expect(openingOf(opening)).toBe(1);
+    runUntil(state, () => openingOf(opening) < 0.5, GLOWWORM.flashSeconds);
+    expect(opening.state).toBe("calling");
+  });
+
+  test("the males around a female flash, then spit at Seven together", () => {
+    const state = game();
+    const female = firstCall(state);
+    const lured = malesOf(state).filter((male) => male.lure === female.id);
+    // No drop of the rest of the swarm.
+    state.enemies = state.enemies.filter(
+      (enemy) => enemy.kind !== "firefly" || lured.includes(enemy),
+    );
+    runUntil(state, () => lured.every((male) => male.flareTicks > 0 && male.pull === 1), 3);
+    state.drops = [];
+    runUntil(state, () => state.drops.length >= lured.length, 0.6);
+    const froms = state.drops.map((drop) => Math.hypot(drop.x - female.x, drop.y - female.y));
+    expect(Math.max(...froms)).toBeLessThan(GLOWWORM.orbitRadius * 1.5);
+  });
+
+  test("each call brings new males to the free places of the swarm, but not more than at the start", () => {
+    const state = game();
+    const size = malesOf(state).length;
+    runUntil(state, () => malesOf(state).every((male) => male.state === "flying"));
+    state.enemies = state.enemies.filter((enemy) => enemy.kind !== "firefly" || enemy.slot > 2);
+    expect(malesOf(state)).toHaveLength(size - 3);
+    firstCall(state);
+    expect(malesOf(state)).toHaveLength(size - 3 + GLOWWORM.callBrings);
+    expect(new Set(malesOf(state).map((male) => male.slot)).size).toBe(malesOf(state).length);
+    runUntil(state, () => femalesOf(state).every((female) => female.state === "glowing"));
+    firstCall(state);
+    expect(malesOf(state)).toHaveLength(size);
+  });
+
+  test("without a swarm in the wave, a call brings no males", () => {
+    const state = createState(1, { glowworms: GROUP });
+    state.player.immortal = true;
+    firstCall(state);
+    expect(malesOf(state)).toHaveLength(0);
   });
 
   test("a dead female frees her males at once", () => {

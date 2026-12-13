@@ -11,27 +11,6 @@ import type { LessonHint } from "../sim/lesson.ts";
 import type { BossChoice, EnemyChoice } from "../content/waves.ts";
 import type { SoundName } from "../content/sounds.ts";
 
-/** The numbers of stones in one shot that have a name. */
-export type ShotStones = 2 | 3 | 4;
-
-/** True if a shot with this number of stones has a name. */
-export function isShotStones(stones: number): stones is ShotStones {
-  return stones === 2 || stones === 3 || stones === 4;
-}
-
-/** The names of a shot with 2, 3 and 4 stones. */
-const SHOTS_ENGLISH: Record<ShotStones, string> = {
-  2: "Double shot",
-  3: "Triple shot",
-  4: "Quad shot",
-};
-
-const SHOTS_GERMAN: Record<ShotStones, string> = {
-  2: "Doppelschuss",
-  3: "Dreifachschuss",
-  4: "Vierfachschuss",
-};
-
 /** A list of names by key, for example the names of the figures. The other language must have the same type. */
 function names(list: Record<string, string>): Record<string, string> {
   return list;
@@ -832,13 +811,13 @@ const ENGLISH = {
       "Brown, with spotted wings and two long feelers beside its sting. Its sting has a kink: after a short dive, it turns to you again, blinks and dives on.",
     caterpillar: "Drifts down on a silk thread. Near Seven, it swells, blinks and bursts.",
     glowworm:
-      "The female cannot fly. She sits on a tall blade of grass, and her tail glows. When she flashes, the nearest males leave the swarm and circle around her, low in the field. Shoot her first.",
+      "The female cannot fly. She sits on a tall blade of grass, safe in a bud of leaves. When she opens it and shines, she calls: the nearest males circle around her and spit together, and new males join the swarm. Hit her while she shines.",
     firefly:
       "Blinks in its own rhythm and spits at the peak of a flash. The swarm slowly finds one rhythm: then all flash together and spit a volley. A hit throws a firefly out of the rhythm.",
     peacock:
       "The caterpillar of the peacock butterfly: black, with white dots and spines. Wherever it bursts, it shoots its spines in two rings, and one spine flies at you.",
     processionary:
-      "Crawls nose to tail in a long chain on its own silk thread. The chain closes each gap. Hit the head, and the next caterpillar leads at once.",
+      "Crawls nose to tail in a long chain on its own silk thread. Waves run through it: the caterpillars bristle and shoot stinging hairs to both sides. Do not let them circle you.",
     earwig:
       "Its wing covers are its armor. It opens its fans only to sweep across the field, pincers first.",
     beetle:
@@ -929,6 +908,7 @@ const ENGLISH = {
     chain: "Chain",
     cling: "On the stem",
     crawl: "Crawl",
+    bristle: "Bristle up",
     glow: "Glow",
     ripen: "Ripen",
     call: "Lure",
@@ -1263,8 +1243,6 @@ const ENGLISH = {
   score: (score: number) => `Pollen: ${String(score)}`,
 
   // The words for a new level.
-  shots: SHOTS_ENGLISH,
-  moreSeeds: "More seeds",
   strongerSeeds: "Stronger seeds",
   moreFluff: "More fluff",
   strongerFluff: "Stronger fluff",
@@ -2052,13 +2030,13 @@ const GERMAN: Texts = {
     caterpillar:
       "Schwebt an einem Seidenfaden herab. Nahe bei Seven schwillt sie an, blinkt und platzt.",
     glowworm:
-      "Das Weibchen kann nicht fliegen. Es sitzt auf einem hohen Grashalm, und sein Hinterleib leuchtet. Blitzt es, verlassen die nächsten Männchen den Schwarm und kreisen tief im Feld um es herum. Schieß es zuerst ab.",
+      "Das Weibchen kann nicht fliegen. Es sitzt auf einem hohen Grashalm, sicher in einer Knospe aus Blättern. Öffnet es sie und leuchtet, ruft es: Die nächsten Männchen kreisen um es herum und spucken zusammen, und neue Männchen kommen zum Schwarm. Triff es, während es leuchtet.",
     firefly:
       "Blinkt in seinem eigenen Takt und spuckt, wenn es am hellsten leuchtet. Der Schwarm findet langsam in einen Takt: Dann blitzen alle zusammen und spucken eine Salve. Ein Treffer bringt ein Glühwürmchen aus dem Takt.",
     peacock:
       "Die Raupe des Tagpfauenauges: schwarz, mit weißen Punkten und Dornen. Wo sie auch platzt, sie schießt ihre Dornen in zwei Ringen, und ein Dorn fliegt auf dich zu.",
     processionary:
-      "Kriecht Kopf an Schwanz in einer langen Kette auf ihrem eigenen Seidenfaden. Die Kette schließt jede Lücke. Triff den Kopf, und die nächste Raupe führt sofort.",
+      "Kriecht Kopf an Schwanz in einer langen Kette auf ihrem eigenen Seidenfaden. Wellen laufen durch sie: Die Raupen stellen ihre Brennhaare auf und schießen sie nach beiden Seiten. Lass dich nicht einkreisen.",
     earwig:
       "Seine Flügeldecken sind sein Panzer. Die Fächer öffnet er nur für den Flug quer über das Feld, Zange voran.",
     beetle:
@@ -2149,6 +2127,7 @@ const GERMAN: Texts = {
     chain: "Kette",
     cling: "Am Halm",
     crawl: "Krabbeln",
+    bristle: "Haare aufstellen",
     glow: "Leuchten",
     ripen: "Reifen",
     call: "Locken",
@@ -2427,8 +2406,6 @@ const GERMAN: Texts = {
   firePowerMore: "Mehr Feuerkraft",
   score: (score) => `Pollen: ${String(score)}`,
 
-  shots: SHOTS_GERMAN,
-  moreSeeds: "Mehr Kerne",
   strongerSeeds: "Stärkere Kerne",
   moreFluff: "Mehr Flugsamen",
   strongerFluff: "Stärkere Flugsamen",

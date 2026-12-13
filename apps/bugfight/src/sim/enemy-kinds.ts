@@ -90,6 +90,7 @@ import {
   GLOWWORM_KEEP,
   moveGlowworm,
   startGlowwormCalls,
+  isBud,
 } from "./glowworms.ts";
 import { addFireflies, moveFirefly, startFireflyVolley, stumble } from "./fireflies.ts";
 import { addProcessionaries, moveProcessionary, passTheHead } from "./processionaries.ts";
@@ -537,6 +538,11 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     add: addGlowworms,
     move: moveGlowworm,
     startAttacks: startGlowwormCalls,
+    // The leaves of her bud catch each hit. She is open only for her call.
+    shell: isBud,
+    sparks: isBud,
+    gasProof: isBud,
+    botIgnores: isBud,
     botWeapon: () => "own",
   },
   caterpillar: {

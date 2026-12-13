@@ -21,7 +21,7 @@ import type { Chafer, Enemy, GameState } from "./state.ts";
 /** Adds the rose chafers of a wave to the list. They wait over the top edge, over their places. */
 export function addChafers(group: ChaferGroup, enemies: Enemy[]): void {
   for (let slot = 0; slot < group.count; slot++) {
-    const x = rowX(group.count, CHAFER.rowWidth, slot);
+    const x = rowX(group.count, group.width ?? CHAFER.rowWidth, slot);
     enemies.push({
       kind: "chafer",
       id: enemies.length + 1,
@@ -47,7 +47,7 @@ export function chaferPlaceOf(group: ChaferGroup, chafer: Chafer, tick: number):
   const time = tick * TICK_SECONDS;
   return {
     x:
-      rowX(group.count, CHAFER.rowWidth, chafer.slot) +
+      rowX(group.count, group.width ?? CHAFER.rowWidth, chafer.slot) +
       Math.sin(time * 0.7 + chafer.slot * 1.9) * CHAFER.floatX,
     y: group.top + Math.sin(time * 1.3 + chafer.slot * 2.3) * CHAFER.floatY,
   };

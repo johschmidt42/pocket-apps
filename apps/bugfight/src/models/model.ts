@@ -148,6 +148,8 @@ export type FigureInput = {
   follower?: boolean;
   /** Only the firefly: how bright its lantern is, from 0 (dark) to 1 (the peak of a flash). Without it, the motion decides. */
   light?: number;
+  /** Only the female of the firefly: how far the leaves around her are open, from 0 (a bud) to 1. Without it, 1. */
+  open?: number;
   /**
    * Only the egg sac: how ripe it is, from 0 to 1 (without it, the motion decides). And the honeypot ant: how near its
    * next drops of honey are (without it, 0).

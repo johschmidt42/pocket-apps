@@ -14,10 +14,12 @@ import {
   nextPhase,
   roar,
 } from "./boss.ts";
+import { addChafers, firstChaferAttack } from "./chafers.ts";
 import { exitOf } from "./bulletant.ts";
 import { clamp } from "./curves.ts";
 import {
   aimAt,
+  joinFight,
   setState,
   ticksOf,
   type Circle,
@@ -81,6 +83,7 @@ export function addStagBeetle(_group: StagBeetleGroup, enemies: Enemy[]): void {
     gapSide: 1,
     sapLeft: 0,
     sapTicks: 0,
+    chaferTicks: ticksOf(BOSS.chafers.firstSeconds),
     ...newBossParts(BOSS.hitPoints),
     phase: 1,
   });
@@ -527,6 +530,7 @@ export function moveStagBeetle(
       return;
     case "walking":
       walk(state, boss, group);
+      callChafers(state, boss);
       boss.attackTicks -= 1;
       if (boss.attackTicks <= 0) attack(state, boss, group, events);
       return;
@@ -609,6 +613,21 @@ export function moveStagBeetle(
       if (after(boss, BOSS.flight.foldSeconds)) startWalk(boss, walkSeconds);
       return;
   }
+}
+
+/** Now and then a few rose chafers come to his sap (`chafers` in `STAG_BEETLE`). */
+function callChafers(state: GameState, boss: StagBeetle): void {
+  const { top, width, againSeconds, count } = BOSS.chafers;
+  if (count[boss.phase] === 0 || state.enemies.some((enemy) => enemy.kind === "chafer")) return;
+  boss.chaferTicks -= 1;
+  if (boss.chaferTicks > 0) return;
+  boss.chaferTicks = ticksOf(againSeconds);
+  const chafers = { count: count[boss.phase], top, width };
+  state.wave = { ...state.wave, chafers };
+  state.attacks.chafer = firstChaferAttack();
+  const members: Enemy[] = [];
+  addChafers(chafers, members);
+  joinFight(state, members);
 }
 
 /** At a new phase, he jumps back to at least this height: Seven has room for the next attack. */

@@ -327,6 +327,8 @@ export type Chain = {
   side: Side;
   /** The ticks since the part of the way began. */
   pathTicks: number;
+  /** The ticks to the next wave of its stinging hairs. Below 0, the wave runs: -1 is its first tick. */
+  hairTicks: number;
 };
 
 /** A side of the field: -1 is the left side, 1 is the right side. */
@@ -361,8 +363,9 @@ export type Processionary = EnemyBase & {
   /**
    * - "waiting": out of the field at the side edge, on the thread, before it comes into the field.
    * - "crawling": in the field, on the thread of its chain.
+   * - "bristling": it crawls on, bristles up and blinks. Then it can shoot two stinging hairs.
    */
-  state: "waiting" | "crawling";
+  state: "waiting" | "crawling" | "bristling";
   /** The number of its chain. */
   chain: number;
   /** Its way behind the head of its chain, along the thread. The head has 0. */
@@ -582,9 +585,10 @@ export type Glowworm = EnemyBase & {
    * - "waiting": under the bottom edge, before its start.
    * - "climbing": it climbs up its blade to the tip.
    * - "glowing": at the tip, its tail glows.
-   * - "calling": it flashes and lures the nearest males.
+   * - "opening": its leaves open, and its light grows.
+   * - "calling": it flashes and lures the nearest males. Only now (and while it opens) a weapon hurts it.
    */
-  state: "waiting" | "climbing" | "glowing" | "calling";
+  state: "waiting" | "climbing" | "glowing" | "opening" | "calling";
   /** Its place in the row, from 0 at the left. */
   slot: number;
 };
@@ -1206,6 +1210,8 @@ export type StagBeetle = EnemyBase &
   BossParts<PhaseNumber> &
   FloorWay & {
     kind: "stagbeetle";
+    /** The time to the next rose chafers at his sap. It runs only while none of them lives. */
+    chaferTicks: number;
     /**
      * - "waiting": over the field, before his start.
      * - "entering": he stands at the flow of sap, which comes with the ground, his back to Seven, and licks. Nothing
@@ -1986,6 +1992,11 @@ export type RoundState = {
   startCount: number;
   /** A hit takes `1 / toughness` of its damage from an enemy: the enemies have `toughness` times their hit points. */
   toughness: number;
+  /**
+   * The same factor for some kinds of enemies, on top: the kinds that the player knows are tougher in a later chapter of
+   * the campaign (`tougher` in `content/campaign.ts`). Empty in the free play.
+   */
+  tougher: Partial<Record<EnemyKindName, number>>;
   /** The chance of pollen is `pollen` times as high. */
   pollen: number;
   /**
@@ -2022,6 +2033,7 @@ export const PLAYER_MARGIN = 28;
 export type RoundRules = {
   next?: Wave[];
   toughness?: number;
+  tougher?: Partial<Record<EnemyKindName, number>>;
   pollen?: number;
   budget?: number | null;
   drops?: number;
@@ -2108,6 +2120,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       count: 1 + next.length,
       startCount: enemies.length,
       toughness: rules.toughness ?? 1,
+      tougher: rules.tougher ?? {},
       pollen: rules.pollen ?? 1,
       budget: rules.budget ?? null,
       drops: rules.drops ?? 1,

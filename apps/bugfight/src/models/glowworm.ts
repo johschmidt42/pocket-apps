@@ -4,7 +4,8 @@ import { addPoses, bothSides, ease, keys, wave, type Pose } from "./pose.ts";
 // The female of the firefly: she cannot fly. She looks like a larva: flat, wide segments, dark brown with pale spots at
 // their corners, and a small head under a round shield. She sits upright on the tip of a tall blade of grass (her
 // carrier) and shows her face to the player, as the caterpillar does: +y is up, +z is to the camera. Her last three
-// segments are her lantern: they glow all the time, and fully when she calls the males.
+// segments are her lantern: they glow all the time, and fully when she calls the males. Two leaves of grass close around
+// her as a bud (`open`): they open only for her call.
 
 const BODY = "#4a3a30";
 const DARK = "#2f241e";
@@ -14,6 +15,7 @@ const LANTERN = "#e4e7b0";
 const LIT = "#e8ff6a";
 const BLADE = "#4f8a3a";
 const BLADE_LIGHT = "#6fae4f";
+const LEAF = "#5f9c44";
 const EYE = "#fffdf2";
 const PUPIL = "#14141a";
 
@@ -26,6 +28,30 @@ const SEGMENTS: { y: number; size: [number, number, number]; lantern: boolean }[
   { y: -25.5, size: [9, 4, 5.6], lantern: true },
   { y: -31, size: [6.8, 3.6, 5], lantern: true },
 ];
+
+/** The turn of a leaf to the side when the bud is open, in radians. */
+const LEAF_OPEN = 1.15;
+
+/**
+ * A leaf of the bud (1: the right one, -1: the left one): it grows from the blade under her tail, up over her head and
+ * over her face. The mirror picture of a leaf (`pair()`) would point down: a leaf always goes along +x from its base.
+ */
+function leafOf(side: 1 | -1): Part {
+  const name = side === 1 ? "leaf-right" : "leaf-left";
+  return {
+    name,
+    at: [side * 2, -42, 4],
+    parts: [
+      {
+        name: `${name}-blade`,
+        at: [side * 3, 0, 8 + side * 0.6],
+        turn: [0, 0, Math.PI / 2 + side * 0.06],
+        shape: { kind: "leaf", length: 66, width: 12, fold: 0.25, curl: 0.2, bites: [] },
+        color: LEAF,
+      },
+    ],
+  };
+}
 
 /** One segment. A lantern segment has a light over it, which has no size in the dark. */
 function segment(index: number): Part {
@@ -89,6 +115,8 @@ const root: Part = {
         },
       ],
     },
+    leafOf(1),
+    leafOf(-1),
     {
       name: "torso",
       at: [0, 2, 0],
@@ -171,6 +199,7 @@ function rest(input: FigureInput, light: number): Pose {
       lit[`lit-${String(index + 1)}`] = { grow: light > 0.05 ? 0.97 + 0.06 * light : 0 };
   });
   // She closes her eyes for a moment, about each 4.4 seconds.
+  const open = input.open ?? 1;
   const blink = (time + 1.7) % 4.4 < 0.12 ? 0.15 : 1;
   return addPoses(
     {
@@ -179,6 +208,10 @@ function rest(input: FigureInput, light: number): Pose {
       head: { turn: [0, 0, wave(time, 0.7) * 0.06] },
     },
     lit,
+    // The closed bud trembles a little: she moves in it.
+    bothSides("leaf-right", {
+      turn: [0, 0, -LEAF_OPEN * ease(open) - (1 - open) * 0.02 * wave(time, 1.6)],
+    }),
     bothSides("eye-right", { grow: [1, blink, 1] }),
     bothSides("antenna-right", { turn: [0, 0, wave(time, 1.1) * 0.15] }),
   );

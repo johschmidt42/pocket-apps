@@ -460,6 +460,8 @@ export type ChaferGroup = {
   count: number;
   /** The height of the row. */
   top: number;
+  /** The part of the width of the field that the row uses. Without it, `CHAFER.rowWidth`. */
+  width?: number;
 };
 
 /**
@@ -1005,7 +1007,7 @@ export type FireflyGroup = {
 
 /**
  * The firefly. Each one flies around its own place in the swarm and blinks in its own rhythm. At the peak of a flash,
- * it can spit a slow drop at Seven. The rhythms drift together: after about 18 seconds, most flash at the same time
+ * it can spit a slow drop at Seven. The rhythms drift together: after about 14 seconds, most flash at the same time
  * and spit a volley. A hit throws a firefly out of the rhythm: a player who shoots fast stops the volley. The flash never
  * blinds the player (the user's rule). All lengths are in field units, all times in seconds.
  */
@@ -1025,17 +1027,17 @@ export const FIREFLY = {
   /** One flash and the dark after it take this time. The flash is this part of it. */
   cycleSeconds: 3.6,
   lightShare: 1 / 3,
-  /** A firefly spits at the peak of each third flash: the fireflies spit at different flashes. */
-  spitEvery: 3,
+  /** A firefly spits at the peak of each second flash: the fireflies spit at different flashes. */
+  spitEvery: 2,
   /** The drops are slow: the player sees them come. */
-  dropSpeed: 230,
+  dropSpeed: 250,
   dropRadius: 9,
   /**
    * The rhythm of each firefly differs from the rhythm of the swarm by a part of a cycle, from -0.5 to 0.5. The
    * difference gets smaller: in this time, it falls to 37 %. From the largest difference to `syncedBy`, this takes
-   * about 15 seconds.
+   * about 11 seconds.
    */
-  syncSeconds: 5.5,
+  syncSeconds: 4,
   /** A firefly this close to the rhythm of the swarm is in the rhythm. */
   syncedBy: 0.03,
   /**
@@ -1058,12 +1060,15 @@ export type GlowwormGroup = {
  * The female of the firefly ("Glühwürmchen-Weibchen"). It cannot fly: it sits on a tall blade of grass that grows up
  * from the bottom edge (the carrier of the rule for enemies that do not fly), and its tail glows all the time. From
  * time to time, it flashes and lures the nearest males of the swarm: they leave the swarm and circle around it, low in
- * the field, near Seven. It does not attack. All lengths are in field units, all times in seconds.
+ * the field, near Seven, and spit at him together. Each call also brings new males to the swarm, as long as a female
+ * lives. Two leaves of grass close around it as a bud: no weapon hurts it there. It opens them only for its call. Thus the
+ * player must hit it while it shines (since 2026-12-13: the user found the glowworms no threat). All lengths are in field
+ * units, all times in seconds.
  */
 export const GLOWWORM = {
   radius: 18,
-  /** Four cherry stones at level 1. */
-  hitPoints: 32,
+  /** Seven cherry stones at level 1: less than one call takes. */
+  hitPoints: 56,
   /** The row of the females uses this part of the width of the field. */
   rowWidth: 0.7,
   /** It climbs up its blade from below the bottom edge in this time. The females come one after the other. */
@@ -1074,7 +1079,11 @@ export const GLOWWORM = {
   callEverySeconds: 4,
   /** A call lures this many males: the nearest ones that circle no female yet. Its flash takes this time. */
   callCount: 3,
-  flashSeconds: 0.6,
+  /** The leaves open in this time before the call, with a light that grows. The call then takes `flashSeconds`. */
+  openSeconds: 0.6,
+  flashSeconds: 2.8,
+  /** A call brings this many new males, up to the size of the swarm at the start. */
+  callBrings: 2,
   /**
    * A male circles the female for this time, one turn in `orbitSeconds`: on an oval of this radius to the sides, and
    * 0.7 of it up and down.
@@ -1082,6 +1091,8 @@ export const GLOWWORM = {
   lureSeconds: 7,
   orbitRadius: 120,
   orbitSeconds: 2.6,
+  /** The males around her flash and spit at Seven together, this long after her call. */
+  spitAfterSeconds: [2.4, 5.2],
   /** A male needs this time to leave the swarm for the female, and to come back. */
   pullSeconds: 1,
 };
@@ -1454,8 +1465,8 @@ export const PROCESSIONARY = {
   /** The way between two caterpillars of the chain, along the thread. */
   spacing: 40,
   /** The head crawls at this speed and turns at most this fast (radians per second). */
-  speed: 150,
-  turnSpeed: 3,
+  speed: 175,
+  turnSpeed: 3.4,
   /** A caterpillar behind a gap crawls this much faster, until the gap is closed. */
   catchUp: 160,
   /**
@@ -1473,6 +1484,21 @@ export const PROCESSIONARY = {
   millAhead: 0.5,
   /** The next chain starts this much later. */
   chainGapSeconds: 5,
+  /**
+   * The stinging hairs (the user, 2026-12-13: "the chain is no danger at all"): a wave runs through the chain from the
+   * head to the end, as the real caterpillars jerk all together against an enemy. Each caterpillar bristles up and
+   * blinks for `bristleSeconds`, the next one starts `rippleSeconds` later. Then each `every`th one shoots two hairs:
+   * one to each side of the chain. The first wave comes after `firstSeconds`, the next ones after `againSeconds`.
+   */
+  hairs: {
+    firstSeconds: 2.2,
+    againSeconds: 3.6,
+    bristleSeconds: 0.55,
+    rippleSeconds: 0.07,
+    every: 2,
+    speed: 250,
+    radius: 8,
+  },
 };
 
 /**

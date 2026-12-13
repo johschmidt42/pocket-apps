@@ -258,15 +258,15 @@ export function withDrum(spec: MagazineSpec, drum: SeedDrum): MagazineSpec {
 }
 
 /**
- * The stones of one shot at a level of the fire power. Each level makes a stone stronger.
- * The levels 4, 7 and 10 add one stone that flies beside the others.
- * A stone also gets a little larger with each level: the player sees that it is stronger.
+ * The stones of one shot at a level of the fire power. Each level makes a stone a quarter stronger than the level before.
+ * It never adds a stone: only the barrel does (the user, 2026-12-13: with the double barrel, the level 4 gave four
+ * barrels). A stone also gets a little larger with each level: the player sees that it is stronger.
  */
 export function seedsOf(level: number): Seeds {
   const steps = levelOf(level) - 1;
   return {
-    count: 1 + Math.floor(steps / 3),
-    damage: SEED_SHOOTER.damage * (1 + 0.25 * steps),
+    count: 1,
+    damage: SEED_SHOOTER.damage * 1.25 ** steps,
     radius: SEED_SHOOTER.radius * (1 + 0.04 * steps),
   };
 }
@@ -459,7 +459,7 @@ export const DANDELION = {
 
 /**
  * The seeds of one puff at a level of the fire power. Each level makes a seed stronger and turn a little faster. The
- * levels 4, 7 and 10 add one seed to each puff, as they add a stone to a shot of the "Kernspucker".
+ * levels 4, 7 and 10 add one seed to each puff.
  */
 export function dandelionOf(level: number): { count: number; damage: number; turnRate: number } {
   const steps = levelOf(level) - 1;

@@ -36,6 +36,16 @@ function kindOf(roll: number): LeafKind {
 }
 
 /**
+ * A color of `#rrggbb` with `light` times its brightness. No `context.filter`: the browser makes a layer of the whole
+ * canvas for each piece then, and the game stood still for 1.8 seconds at the start of the fight (2026-12-13).
+ */
+export function withLight(color: string, light: number): string {
+  const channel = (from: number) =>
+    String(Math.min(Math.round(parseInt(color.slice(from, from + 2), 16) * light), 255));
+  return `rgb(${channel(1)}, ${channel(3)}, ${channel(5)})`;
+}
+
+/**
  * Paints one cut piece of a leaf at (x, y), turned by `angle`, `size` times its size, `light` times its brightness: a
  * half moon (the round edge is the edge of the leaf, the straight edge is the cut of the jaws), with a midrib and side
  * veins.
@@ -53,7 +63,6 @@ function paintPiece(
   context.save();
   context.translate(x, y);
   context.rotate(angle);
-  context.filter = `brightness(${light.toFixed(2)})`;
   // Its own small shade on the pieces under it, toward the bottom right.
   context.fillStyle = "rgba(6, 14, 4, 0.35)";
   context.beginPath();
@@ -61,9 +70,9 @@ function paintPiece(
   context.fill();
   // The half moon: a round edge with small teeth, and a cut edge that bends in a little.
   const gradient = context.createLinearGradient(-radius, -radius, radius, radius * 0.3);
-  gradient.addColorStop(0, kind.lit);
-  gradient.addColorStop(0.55, kind.middle);
-  gradient.addColorStop(1, kind.shade);
+  gradient.addColorStop(0, withLight(kind.lit, light));
+  gradient.addColorStop(0.55, withLight(kind.middle, light));
+  gradient.addColorStop(1, withLight(kind.shade, light));
   context.fillStyle = gradient;
   context.strokeStyle = "rgba(12, 24, 8, 0.85)";
   context.lineWidth = 1.5;
@@ -81,7 +90,7 @@ function paintPiece(
   context.fill();
   context.stroke();
   // The midrib from the cut edge to the round edge, and side veins.
-  context.strokeStyle = kind.vein;
+  context.strokeStyle = withLight(kind.vein, light);
   context.globalAlpha = 0.75;
   context.lineWidth = 1.6 * size;
   context.beginPath();
@@ -174,7 +183,6 @@ export function paintLeafPile(context: CanvasRenderingContext2D): void {
 
   // A soft light on the top of the pile, at its side to the light.
   context.save();
-  context.filter = "none";
   context.globalCompositeOperation = "lighter";
   context.translate(middleX - footX * 0.25, middleY - footY * 0.45);
   context.scale(1, footY / footX);

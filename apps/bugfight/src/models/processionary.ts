@@ -145,6 +145,21 @@ function pose(input: FigureInput): FigurePose {
   const follower = input.follower === true;
   const base = addPoses(crawl(input.time), face(follower));
   switch (input.motion) {
+    case "bristle": {
+      // It rears its tufts of hair, arches, and blinks: then it shoots its stinging hairs.
+      const { bristleSeconds } = PROCESSIONARY.hairs;
+      const rise = ease(t / (bristleSeconds * 0.6));
+      const tufts = SEGMENTS.map((_, index) =>
+        bothSides(`tuft-${String(index + 1)}-right`, {
+          grow: 1 + 1.1 * rise,
+          move: [1.6 * rise, 0, 0],
+        }),
+      );
+      return {
+        parts: addPoses(base, { torso: { grow: [1 + 0.16 * rise, 1 - 0.1 * rise, 1] } }, ...tufts),
+        flash: 0.45 * rise * (0.5 + 0.5 * Math.sin(2 * Math.PI * 7 * t)),
+      };
+    }
     case "hit": {
       const squash = 1 - ease(t / 0.25);
       return {
@@ -178,6 +193,7 @@ export const processionary: Figure = {
   spec: { root, shine: 0.12 },
   motions: [
     { name: "crawl", label: "Kriechen", seconds: null },
+    { name: "bristle", label: "Haare aufstellen", seconds: PROCESSIONARY.hairs.bristleSeconds },
     { name: "hit", label: "Treffer", seconds: 0.25 },
     { name: "death", label: "Tod", seconds: 0.5 },
   ],

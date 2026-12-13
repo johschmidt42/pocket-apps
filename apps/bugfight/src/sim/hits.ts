@@ -52,7 +52,7 @@ export function touch(ax: number, ay: number, bx: number, by: number, distance: 
 export function hurt(state: GameState, enemy: Enemy, damage: number, events: SimEvent[]): boolean {
   const sim = simOf(enemy.kind);
   // The toughness of the round: a hit takes a part of its damage, from the armor too.
-  const taken = damage / state.round.toughness;
+  const taken = damage / state.round.toughness / (state.round.tougher[enemy.kind] ?? 1);
   // A cover around the enemy catches the hit (the ring of leaves of the giant leafcutter): it does nothing, and the
   // enemy is not hit.
   const caught = sim.shield?.(state, enemy) ?? null;

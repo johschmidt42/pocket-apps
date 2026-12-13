@@ -10,7 +10,7 @@ const SHOW_MILLISECONDS = 1600;
 
 /**
  * Big words in the middle of the field when the fire power goes up one level, in the look of the title:
- * "Level 4" and what the level gives, for example "Double shot". Seven never loses a level in a game. A new game
+ * "Level 4" and what the level gives, for example "Stronger seeds". Seven never loses a level in a game. A new game
  * sets the level back to 1: that shows no words.
  */
 export function LevelToast({ level, weapon }: { level: number; weapon: WeaponName }) {
