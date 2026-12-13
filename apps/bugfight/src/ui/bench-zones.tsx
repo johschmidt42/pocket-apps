@@ -3,12 +3,15 @@ import type { WorkbenchItem } from "../content/workshop.ts";
 import { matsOf, type BenchLayout, type BenchZone } from "../render/bench-places.ts";
 import { useTexts } from "./texts.ts";
 
-/** The place of the name of each zone: over its mat (`matsOf()`), at the left. */
+/**
+ * The place of the name of each zone: over its mat (`matsOf()`), at the left. The tags of the special weapon hang over the
+ * top edge of the mat of the talismans in the workshop: there the name stands upright at the left edge.
+ */
 const PLACES: Record<BenchLayout, Record<BenchZone, string>> = {
   shop: {
     weapon: "top-[20.6%] left-[2%]",
     special: "top-[20.6%] left-[52.5%]",
-    talisman: "top-[68.8%] left-[66%]",
+    talisman: "top-[76.5%] left-[50.6%] rotate-180 [writing-mode:vertical-rl]",
   },
   gear: {
     weapon: "top-[20.6%] left-[2%]",
