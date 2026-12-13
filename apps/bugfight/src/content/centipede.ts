@@ -139,7 +139,7 @@ export const CENTIPEDE = {
   phases: {
     1: {
       from: 1,
-      attacks: ["venom", "run", "coil"],
+      attacks: ["venom", "coil", "run"],
       crawlSpeed: 560,
       runSpeed: 800,
       sweeps: 1,
@@ -165,7 +165,7 @@ export const CENTIPEDE = {
     },
     3: {
       from: 1 / 3,
-      attacks: ["dive", "venom", "run", "coil"],
+      attacks: ["run", "venom", "dive", "coil"],
       crawlSpeed: 680,
       runSpeed: 960,
       sweeps: 1,
