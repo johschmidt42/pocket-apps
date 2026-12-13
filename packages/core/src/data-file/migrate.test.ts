@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { serializeEnvelope } from "./envelope.ts";
-import { loadData } from "./migrate.ts";
+import { isFromNewerApp, loadData } from "./migrate.ts";
 import { currentVersion, defineDataSchema, type Migration } from "./schema.ts";
 
 // Version 1: { names: string[] }
@@ -30,6 +30,14 @@ function file(app: string, schemaVersion: number, data: unknown, savedWith = "1.
 describe("currentVersion", () => {
   it("is 1 + number of migrations", () => {
     expect(currentVersion(schema)).toBe(3);
+  });
+});
+
+describe("isFromNewerApp", () => {
+  it("is true only for a file with a newer shape", () => {
+    expect(isFromNewerApp(file("demo", 4, {}), schema)).toBe(true);
+    expect(isFromNewerApp(file("demo", 3, {}), schema)).toBe(false);
+    expect(isFromNewerApp("not json", schema)).toBe(false);
   });
 });
 

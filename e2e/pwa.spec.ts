@@ -91,19 +91,29 @@ test("starts an app without a connection after a visit", async ({ page, context 
   await expect(page.getByRole("heading", { level: 1, name: "Zinsrechner" })).toBeVisible();
 });
 
-test("starts an app from the copy when the web server does not answer", async ({
+test("reloads an app from the copy when the web server does not answer", async ({
   page,
   context,
+  request,
 }) => {
-  await page.goto(releaseUrl("zinsrechner.html"));
+  const address = releaseUrl("zinsrechner.html");
+  await page.goto(releaseUrl("attraktor.html"));
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
-  await page.reload();
-  await expect(page.getByRole("heading", { level: 1, name: "Zinsrechner" })).toBeVisible();
+  // The copy of an earlier visit. A copy that the worker saved a moment ago needs no question.
+  const html = await (await request.get(address)).text();
+  await page.evaluate(
+    async ([url = "", body = ""]) => {
+      const copy = new Response(body, { headers: { "content-type": "text/html; charset=utf-8" } });
+      await (await caches.open("pocket-apps-v1")).put(url, copy);
+    },
+    [address, html],
+  );
 
   // A phone after a long pause: the connection is there, but no answer comes. The route also
-  // gets the requests of the service worker. It never answers.
-  await context.route(releaseUrl("zinsrechner.html"), () => undefined);
-  await page.reload({ waitUntil: "commit" });
+  // gets the requests of the service worker. It never answers. With a route, Playwright turns the
+  // browser cache off: then each start is a reload for the worker.
+  await context.route(address, () => undefined);
+  await page.goto(address, { waitUntil: "commit" });
 
   await expect(page.getByRole("heading", { level: 1, name: "Zinsrechner" })).toBeVisible({
     timeout: 8000,

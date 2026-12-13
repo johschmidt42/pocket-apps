@@ -22,6 +22,8 @@ export type DataFileStatusProps = {
   fileName: string;
   save: SaveStatus;
   error: string | null;
+  /** With the save "conflict": a newer version of the app wrote the file. */
+  newerFile: boolean;
   onRetry: () => void;
   onReload: () => void;
   onKeepMine: () => void;
@@ -102,16 +104,19 @@ export function DataFileStatus(props: DataFileStatusProps) {
           <Alert variant="destructive">
             <AlertDescription className="flex flex-col items-start gap-2">
               <span>
-                Jemand hat die Datei woanders geändert, zum Beispiel auf einem anderen Rechner. Die
-                App hat deine Änderungen hier noch nicht gespeichert.
+                {props.newerFile
+                  ? "Ein anderes Gerät hat die Datei mit einer neueren Version der App gespeichert. Diese Version kann sie nicht ändern. Lade neu und trage deine letzte Änderung noch einmal ein."
+                  : "Jemand hat die Datei woanders geändert, zum Beispiel auf einem anderen Rechner. Die App hat deine Änderungen hier noch nicht gespeichert."}
               </span>
               <span className="flex flex-wrap gap-2">
                 <Button size="sm" variant="outline" onClick={props.onReload}>
                   Neu laden (meine Änderungen verwerfen)
                 </Button>
-                <Button size="sm" onClick={props.onKeepMine}>
-                  Meine Version speichern
-                </Button>
+                {!props.newerFile && (
+                  <Button size="sm" onClick={props.onKeepMine}>
+                    Meine Version speichern
+                  </Button>
+                )}
               </span>
             </AlertDescription>
           </Alert>

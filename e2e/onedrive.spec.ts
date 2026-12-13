@@ -1,5 +1,5 @@
 import { expect, type Page, type Route } from "@playwright/test";
-import { releaseUrl, test } from "./helpers.ts";
+import { dataFileText, releaseUrl, test } from "./helpers.ts";
 
 const AUTHORIZE = "https://login.microsoftonline.com/common/oauth2/v2.0/authorize?**";
 const TOKEN = "https://login.microsoftonline.com/common/oauth2/v2.0/token";
@@ -94,5 +94,27 @@ test.describe("data in OneDrive", () => {
     const notFound =
       "console error: Failed to load resource: the server responded with a status of 404 (Not Found)";
     expect(pageErrors.filter((error) => error !== notFound)).toEqual([]);
+  });
+
+  test("says what it loads and converts an old file", async ({ page }) => {
+    const microsoft = await fakeMicrosoft(page);
+    await page.goto(releaseUrl("app-ideen.html"));
+    await page.getByRole("button", { name: "Mit OneDrive verbinden" }).click();
+    await expect(page.getByRole("button", { name: `OneDrive / ${FILE}` })).toBeVisible();
+    const text = dataFileText("trainingsbuch", 1, { workouts: [], results: [], units: "metric" });
+    microsoft.files.set("trainingsbuch/trainingsbuch.json", { text, time: "2026-11-19T12:00:00Z" });
+    // OneDrive answers slowly. Then the test sees each step.
+    await page.route(`${APP_ROOT}**`, async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      await route.fallback();
+    });
+
+    await page.goto(releaseUrl("trainingsbuch.html"));
+
+    await expect(page.getByText("Daten aus OneDrive werden geladen …")).toBeVisible();
+    await expect(page.getByText("Daten werden für die neue Version angepasst …")).toBeVisible();
+    await expect(page.getByText(/Deine Daten passen jetzt zur neuen Version/)).toBeVisible();
+    await expect(page.getByText("Gespeichert", { exact: true })).toBeVisible();
+    expect(microsoft.files.get("trainingsbuch/trainingsbuch.backup-v1.json")?.text).toBe(text);
   });
 });

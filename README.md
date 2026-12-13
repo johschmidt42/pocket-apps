@@ -33,7 +33,7 @@ You can install each app on your phone or computer. Then it has its own icon and
 2. In Chrome and Edge, click "Installieren" in the header. On a phone, the button shows only a download icon. In Safari on an iPhone, tap "Teilen", then "Zum Home-Bildschirm".
 3. Confirm the dialog of the browser.
 
-On Android and on a computer, the installed app uses the same storage choice and login as the browser. On an iPhone, the installed app has its own storage: choose the storage again and log in once. The installed app always loads the newest version. Without a connection, it starts with the version of your last visit. An installed app has no link "Alle Apps": each app stands alone. To find more apps, open the start page in the browser.
+On Android and on a computer, the installed app uses the same storage choice and login as the browser. On an iPhone, the installed app has its own storage: choose the storage again and log in once. The app starts with the version of your last visit, also without a connection. It looks for a new version at the same time (see "Updates"). An installed app has no link "Alle Apps": each app stands alone. To find more apps, open the start page in the browser.
 
 ### Keep your data
 
@@ -109,9 +109,9 @@ The apps block requests to servers that they do not need. This makes it harder f
 
 ### Updates
 
-- A new app version is online about 10 minutes after the developer publishes it. Reload the page to get it. You do not have to do anything else.
+- A new app version is online about 10 minutes after the developer publishes it. An app starts with the version of your last visit. If there is a newer one, the button "Update" shows in the header. Click it, or use the app as it is: the next start has the new version.
 - A new app version can change the data format. Then the app keeps a copy of your old data file in the data folder before it changes anything. The copy has a name like `app-ideen/app-ideen.backup-v1.json`. The number is the old data format, not the app version. Keep the copy until you are sure that the app shows all your data. Then you can delete it.
-- An app in an old browser tab cannot open data from a newer app version (for example from another computer). It shows an error. Reload the page to get the newest version.
+- An old app version cannot open data from a newer app version (for example from another computer). Then the app loads the newest version by itself. If this does not work, for example without a connection, it shows an error and does not change your data.
 
 ## For developers
 

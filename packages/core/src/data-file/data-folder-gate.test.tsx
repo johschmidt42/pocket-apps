@@ -69,7 +69,7 @@ describe("DataFolderGate", () => {
   it("shows the app at once when the remembered folder has access", async () => {
     setup(createMemoryFolderHost({ saved: createMemoryFolder("Daten") }));
 
-    expect(screen.getByRole("status")).toHaveTextContent("Lädt …");
+    expect(screen.getByRole("status")).toHaveTextContent("Speicherort wird geprüft …");
     expect(await screen.findByText("Ordner: Daten")).toBeInTheDocument();
   });
 

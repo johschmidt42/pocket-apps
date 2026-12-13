@@ -9,11 +9,13 @@ const ready: ReadyState<Data> = {
   lastModified: 5,
   save: "saved",
   error: null,
+  migration: "none",
+  newerFile: false,
 };
 
 describe("dataFileReducer", () => {
   it("ignores save actions while no file is loaded", () => {
-    const loading: DataFileState<Data> = { status: "loading" };
+    const loading: DataFileState<Data> = { status: "loading", step: "reading" };
 
     expect(dataFileReducer(loading, { type: "saving" })).toBe(loading);
     expect(dataFileReducer(loading, { type: "updated", updater: (d) => d })).toBe(loading);
@@ -21,11 +23,14 @@ describe("dataFileReducer", () => {
 
   it("marks loaded data as pending when the file does not have it yet", () => {
     const state = dataFileReducer<Data>(
-      { status: "loading" },
-      { type: "loaded", data: { count: 2 }, needsSave: true, lastModified: 1 },
+      { status: "loading", step: "migrating" },
+      { type: "loaded", data: { count: 2 }, migrated: true, lastModified: 1 },
     );
 
-    expect(state).toMatchObject({ status: "ready", save: "pending" });
+    expect(state).toMatchObject({ status: "ready", save: "pending", migration: "converted" });
+    expect(
+      dataFileReducer(state, { type: "saved", data: { count: 2 }, lastModified: 2 }),
+    ).toMatchObject({ migration: "saved" });
   });
 
   it("keeps the status of a running save when the data changes", () => {
