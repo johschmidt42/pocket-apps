@@ -154,24 +154,30 @@ export const SEED_SHOOTER = {
    * it keeps `pierceDamage` of its damage. (With its full damage, it was much stronger than the splitting stone: it
    * hit two ants of a block nearly always. With 75 %, the second hit kills no flying ant at the fire power 1 and 2:
    * the splitting stone is better against blocks of weak ants, the piercing stone against columns and tough enemies.
-   * The user's question, measured with the bot on 2026-12-10.)
+   * The user's question, measured with the bot on 2026-12-10.) Both numbers grow with each step of the way
+   * (`WAY_STEPS` in `content/forks.ts`): with more enemies alone, the steps 2 and 3 changed nearly nothing (the bot,
+   * 2026-12-13).
    */
-  pierceThrough: 1,
-  pierceDamage: 0.75,
+  pierceThrough: [1, 2, 3],
+  pierceDamage: [0.75, 0.85, 1],
   /**
    * A splitting stone (`SeedCore` "split") bursts at its hit into `count` splinters. They fly on up, `angle` (radians)
    * to the left and to the right, at `speed` of the speed of the stone, each with `damage` of its damage and `radius`
-   * of its radius.
+   * of its radius. `count` grows with each step of the way.
    */
-  split: { count: 2, angle: 0.55, speed: 0.85, damage: 0.5, radius: 0.7 },
+  split: { count: [2, 3, 4], angle: 0.55, speed: 0.85, damage: 0.5, radius: 0.7 },
   /**
    * The barrels (`SeedBarrel`): a double barrel shoots twice the stones side by side, `gap` times as far apart, each
    * with `damage` of the damage; a long barrel shoots its stones `speed` times as fast, with `damage` of the damage.
    * Measured with the bot (2026-12-10): the double barrel clears blocks of ants, wasps and the soldiers of the queen
    * faster, the long barrel tough single enemies, fire ants and the seed cracker. With 60 % for each stone of the
    * double barrel, one stone no longer killed a plain ant; with 1.4 times the speed, the long barrel won everywhere.
+   * The damage grows with each step of the way.
    */
-  barrels: { double: { damage: 0.7, gap: 2 }, long: { speed: 1.25, damage: 1.4 } },
+  barrels: {
+    double: { damage: [0.7, 0.8, 0.9], gap: 2 },
+    long: { speed: 1.25, damage: [1.4, 1.6, 1.8] },
+  },
   /**
    * The drums (`SeedDrum`): a big drum holds `rounds` times the stones; a fast drum fills again in `refill` of the
    * time, and starts sooner. Measured with the bot (2026-12-10): both are about equal, 5 to 15 % faster than the plain
@@ -271,14 +277,23 @@ export function seedsOf(level: number): Seeds {
   };
 }
 
+/** The value of a step of a way, from 1. Over the last one, the last one. */
+export function ofStep(values: readonly number[], step: number): number {
+  return values[Math.min(Math.max(step, 1), values.length) - 1] ?? 1;
+}
+
 /** The stones of one shot: how many side by side, and the damage and the radius of each. */
 type Seeds = { count: number; damage: number; radius: number };
 
 /**
  * The stones of one shot through a barrel: a double barrel shoots twice the stones side by side and farther apart, each
- * weaker; a long barrel shoots faster and stronger stones.
+ * weaker; a long barrel shoots faster and stronger stones. Each step of its way (from 1) makes the stones stronger.
  */
-export function barrelOf(barrel: SeedBarrel, seeds: Seeds): Seeds & { speed: number; gap: number } {
+export function barrelOf(
+  barrel: SeedBarrel,
+  seeds: Seeds,
+  step = 1,
+): Seeds & { speed: number; gap: number } {
   const { speed, gap } = SEED_SHOOTER;
   switch (barrel) {
     case "single":
@@ -288,14 +303,19 @@ export function barrelOf(barrel: SeedBarrel, seeds: Seeds): Seeds & { speed: num
       return {
         ...seeds,
         count: seeds.count * 2,
-        damage: seeds.damage * double.damage,
+        damage: seeds.damage * ofStep(double.damage, step),
         speed,
         gap: gap * double.gap,
       };
     }
     case "long": {
       const long = SEED_SHOOTER.barrels.long;
-      return { ...seeds, damage: seeds.damage * long.damage, speed: speed * long.speed, gap };
+      return {
+        ...seeds,
+        damage: seeds.damage * ofStep(long.damage, step),
+        speed: speed * long.speed,
+        gap,
+      };
     }
   }
 }
@@ -343,10 +363,15 @@ export type SpecialWeapon = (typeof SPECIAL_WEAPONS)[number];
 /** The special weapon of a new game: the chestnut rocket. */
 export const DEFAULT_SPECIAL: SpecialWeapon = "rocket";
 
-/** What both special weapons share. */
+/**
+ * What both special weapons share. The upgrades of the workshop make them stronger (`content/upgrades.ts`): each step of
+ * "blast" makes the circle of the burst `blast.radius` larger and its effect `blast.power` stronger (the damage of the
+ * rocket, the time in the cocoon of the silk bomb). Each step of "charges" gives one more charge.
+ */
 export const SPECIAL = {
-  /** The charges at the start of a wave. */
+  /** The charges at the start of a level, without upgrades. */
   charges: 3,
+  blast: { radius: 0.12, power: 0.25 },
   /** After a shot, the next one is possible after this time. Thus a double click does not fire two charges. */
   pauseSeconds: 0.45,
 };

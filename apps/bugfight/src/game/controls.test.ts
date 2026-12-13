@@ -165,6 +165,13 @@ describe("with a free mouse pointer", () => {
     expect(controls.read(0, 0).weapon).toBe("primary");
   });
 
+  it("changes to the next weapon with the key E, for a hand that does not use the wheel", async () => {
+    const { controls, user } = setup();
+    await user.keyboard("e");
+    expect(controls.read(0, 0).weapon).toBe("next");
+    expect(controls.read(0, 0).weapon).toBeNull();
+  });
+
   it("changes to the next weapon with the mouse wheel, one time per notch, and does not scroll the page", async () => {
     const { element, controls, user } = setup();
     const turn = (deltaY: number, deltaMode: number = WheelEvent.DOM_DELTA_PIXEL) => {

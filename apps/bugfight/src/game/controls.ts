@@ -95,7 +95,7 @@ export function createControls(element: HTMLElement, onPause: () => void): Contr
   const onContextMenu = (event: MouseEvent) => {
     event.preventDefault();
   };
-  // The wheel changes the weapon. Over the field, it does not scroll the page.
+  // The wheel changes the weapon (in the campaign, the special weapon). Over the field, it does not scroll the page.
   const onWheel = (event: WheelEvent) => {
     event.preventDefault();
     if (event.timeStamp < wheelQuietUntil) return;
@@ -113,6 +113,8 @@ export function createControls(element: HTMLElement, onPause: () => void): Contr
     if (event.code === "Escape") onPause();
     if (event.code === "Digit1") chosen = "primary";
     if (event.code === "Digit2") chosen = "spray";
+    // The same as the mouse wheel: the next weapon, or in the campaign the next special weapon.
+    if (event.code === "KeyE" && !event.repeat) chosen = "next";
     // A key that the player holds sends more presses. Only the first one fires.
     if (event.code === "KeyF" && !event.repeat) special = true;
     if (!KEYS_OF_THE_GAME.includes(event.code)) return;

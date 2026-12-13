@@ -18,7 +18,7 @@ export type SpecialBurstsView = {
 };
 
 /** One burst in the picture, and its age in seconds. */
-type Burst = { picture: BurstPicture; seconds: number };
+type Burst = { picture: BurstPicture; holder: Group; seconds: number };
 
 export function createSpecialBurstsView(): SpecialBurstsView {
   const object = new Group();
@@ -38,7 +38,7 @@ export function createSpecialBurstsView(): SpecialBurstsView {
   let bursts: Burst[] = [];
 
   const remove = (burst: Burst) => {
-    object.remove(burst.picture.group);
+    object.remove(burst.holder);
     burst.picture.dispose();
   };
   const clear = () => {
@@ -54,8 +54,14 @@ export function createSpecialBurstsView(): SpecialBurstsView {
         for (const kind of SPECIAL_WEAPONS) {
           if (event.type !== burstTypeOf(kind)) continue;
           const picture = lookOf(kind).add(event.x, event.y);
-          object.add(picture.group);
-          bursts.push({ picture, seconds: 0 });
+          // The look moves its group: the upgrade "blast" makes it larger around its middle.
+          const holder = new Group();
+          holder.position.copy(picture.group.position);
+          holder.scale.setScalar(event.size);
+          picture.group.position.set(0, 0, 0);
+          holder.add(picture.group);
+          object.add(holder);
+          bursts.push({ picture, holder, seconds: 0 });
         }
       }
       bursts = bursts.filter((burst) => {

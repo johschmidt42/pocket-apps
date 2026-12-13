@@ -1,15 +1,15 @@
-import { NO_FORKS } from "../content/forks.ts";
 import { render, screen } from "@testing-library/react";
-import { NO_UPGRADES } from "../content/upgrades.ts";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import {
   CAMPAIGN_LEVELS,
   LEVEL_IDS,
   mostPollenOf,
+  NEW_PROGRESS,
   progressBefore,
   type CampaignLevel,
 } from "../content/campaign.ts";
+import type { CampaignProgress } from "../schema.ts";
 import { CampaignScreen } from "./campaign-screen.tsx";
 import { MAP_PLACES } from "./map-places.ts";
 
@@ -26,17 +26,11 @@ it("shows the won levels and the next level, the chosen level, and the pollen of
   const onBack = vi.fn();
   render(
     <CampaignScreen
-      progress={{
-        cleared: ["first-wings"],
-        pollen: 42,
-        upgrades: NO_UPGRADES,
-        spots: 7,
-        forks: NO_FORKS,
-        earned: {},
-      }}
+      progress={{ ...NEW_PROGRESS, cleared: ["first-wings"], pollen: 42, spots: 7 }}
       level={levelOf("toolbox")}
       sevenColor="red"
       onLevel={onLevel}
+      onGear={vi.fn()}
       onSkipTutorial={vi.fn()}
       onStart={onStart}
       replayAsked={false}
@@ -83,6 +77,7 @@ it("shows how much pollen of the chosen level Seven has, of all that it gives wi
       level={levelOf("first-wings")}
       sevenColor="red"
       onLevel={vi.fn()}
+      onGear={vi.fn()}
       onSkipTutorial={vi.fn()}
       onStart={vi.fn()}
       replayAsked={false}
@@ -107,6 +102,7 @@ it("shows an old save game with gaps: the levels keep their numbers, and the fog
       level={levelOf("fork-workshop")}
       sevenColor="red"
       onLevel={vi.fn()}
+      onGear={vi.fn()}
       onSkipTutorial={vi.fn()}
       onStart={vi.fn()}
       replayAsked={false}
@@ -132,6 +128,7 @@ it("keeps the shadow of the end boss on the map until the player can play it, al
       level={levelOf("workshop")}
       sevenColor="red"
       onLevel={vi.fn()}
+      onGear={vi.fn()}
       onSkipTutorial={vi.fn()}
       onStart={vi.fn()}
       replayAsked={false}
@@ -146,17 +143,11 @@ it("keeps the shadow of the end boss on the map until the player can play it, al
 it("says that the part is complete after its last level, and has no button that starts a level", () => {
   render(
     <CampaignScreen
-      progress={{
-        cleared: [...LEVEL_IDS],
-        pollen: 0,
-        upgrades: NO_UPGRADES,
-        spots: 7,
-        forks: NO_FORKS,
-        earned: {},
-      }}
+      progress={{ ...NEW_PROGRESS, cleared: [...LEVEL_IDS], pollen: 0, spots: 7 }}
       level={null}
       sevenColor="yellow"
       onLevel={vi.fn()}
+      onGear={vi.fn()}
       onSkipTutorial={vi.fn()}
       onStart={vi.fn()}
       replayAsked={false}
@@ -174,12 +165,10 @@ it("says that the part is complete after its last level, and has no button that 
 it("shows one part at a time; the arrows at its sides go to the part before or after", async () => {
   const onLevel = vi.fn();
   const progress = {
+    ...NEW_PROGRESS,
     cleared: ["first-wings", "toolbox", "rain", "workshop", "mini-boss"],
     pollen: 0,
-    upgrades: NO_UPGRADES,
     spots: 7,
-    forks: NO_FORKS,
-    earned: {},
   };
   const { rerender } = render(
     <CampaignScreen
@@ -187,6 +176,7 @@ it("shows one part at a time; the arrows at its sides go to the part before or a
       level={levelOf("fork-workshop")}
       sevenColor="red"
       onLevel={onLevel}
+      onGear={vi.fn()}
       onSkipTutorial={vi.fn()}
       onStart={vi.fn()}
       replayAsked={false}
@@ -209,6 +199,7 @@ it("shows one part at a time; the arrows at its sides go to the part before or a
       level={levelOf("rain")}
       sevenColor="red"
       onLevel={onLevel}
+      onGear={vi.fn()}
       onSkipTutorial={vi.fn()}
       onStart={vi.fn()}
       replayAsked={false}
@@ -233,6 +224,7 @@ it("skips the tutorial with a button, until the player won all its levels", asyn
       level={levelOf(shown)}
       sevenColor="red"
       onLevel={vi.fn()}
+      onGear={vi.fn()}
       onSkipTutorial={onSkipTutorial}
       onStart={vi.fn()}
       replayAsked={false}
@@ -251,16 +243,15 @@ it("says that a level is a boss fight", () => {
   render(
     <CampaignScreen
       progress={{
+        ...NEW_PROGRESS,
         cleared: ["first-wings", "toolbox", "rain", "workshop"],
         pollen: 0,
-        upgrades: NO_UPGRADES,
         spots: 7,
-        forks: NO_FORKS,
-        earned: {},
       }}
       level={levelOf("mini-boss")}
       sevenColor="red"
       onLevel={vi.fn()}
+      onGear={vi.fn()}
       onSkipTutorial={vi.fn()}
       onStart={vi.fn()}
       replayAsked={false}
@@ -279,6 +270,7 @@ it("does not open a visited workshop again, but other won levels", async () => {
       level={levelOf("mini-boss")}
       sevenColor="red"
       onLevel={onLevel}
+      onGear={vi.fn()}
       onSkipTutorial={vi.fn()}
       onStart={vi.fn()}
       replayAsked={false}
@@ -300,6 +292,7 @@ it("asks before a won level starts again, with the spots that Seven has", async 
       level={levelOf("first-wings")}
       sevenColor="red"
       onLevel={vi.fn()}
+      onGear={vi.fn()}
       onSkipTutorial={vi.fn()}
       onStart={onStart}
       replayAsked
@@ -330,6 +323,7 @@ it("marks a won level with a check, one with all its pollen with a golden check,
       level={levelOf("storerooms")}
       sevenColor="red"
       onLevel={vi.fn()}
+      onGear={vi.fn()}
       onSkipTutorial={vi.fn()}
       onStart={vi.fn()}
       replayAsked={false}
@@ -350,4 +344,28 @@ it("marks a won level with a check, one with all its pollen with a golden check,
   expect(screen.getAllByTestId("check")).toHaveLength(4);
   expect(screen.getAllByTestId("golden-check")).toHaveLength(2);
   expect(screen.getAllByTestId("cross")).toHaveLength(1);
+});
+
+it("opens the gear as soon as Seven owns more than his first special weapon", async () => {
+  const onGear = vi.fn();
+  const view = (progress: CampaignProgress) => (
+    <CampaignScreen
+      progress={progress}
+      level={levelOf("nest-entrance")}
+      sevenColor="red"
+      onLevel={vi.fn()}
+      onSkipTutorial={vi.fn()}
+      onGear={onGear}
+      onStart={vi.fn()}
+      replayAsked={false}
+      onCancelReplay={vi.fn()}
+      onBack={vi.fn()}
+    />
+  );
+  const progress = progressBefore("nest-entrance");
+  const { rerender } = render(view({ ...progress, ways: {} }));
+  expect(screen.queryByRole("button", { name: "Gear" })).not.toBeInTheDocument();
+  rerender(view(progress));
+  await userEvent.setup().click(screen.getByRole("button", { name: "Gear" }));
+  expect(onGear).toHaveBeenCalledOnce();
 });

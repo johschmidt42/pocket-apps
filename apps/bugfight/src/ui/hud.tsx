@@ -1,7 +1,7 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { PLAYER } from "../content/tuning.ts";
 import type { Hud as HudValues, HudGauge } from "../game/game.ts";
-import { DARK_WOOD, NAILS } from "./wood-style.ts";
+import { DARK_WOOD } from "./wood-style.ts";
 import { SpecialCharges } from "./special-charges.tsx";
 import { useTexts } from "./texts.ts";
 
@@ -50,13 +50,14 @@ export function Hud({ hud }: { hud: HudValues }) {
         <div
           className={cn(
             DARK_WOOD,
-            NAILS,
             "absolute bottom-[2%] left-[1.2%] rounded-[0.8cqw] border-[0.2cqw] px-[1.2cqw] py-[0.5cqw]",
           )}
         >
           <SpecialCharges
             special={hud.special}
             charges={hud.charges}
+            full={hud.fullCharges}
+            spare={hud.spareSpecials}
             emptyPresses={hud.emptyPresses}
           />
         </div>

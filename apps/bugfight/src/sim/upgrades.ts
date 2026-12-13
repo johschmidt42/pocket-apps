@@ -1,8 +1,13 @@
+import { BARREL_FORK, stepAt, STONE_FORK } from "../content/forks.ts";
+import type { Gear } from "../content/gear.ts";
+import { TALISMAN } from "../content/talismans.ts";
 import { MAX_LEVEL } from "../content/tuning.ts";
-import { magazineOf, type Upgrades } from "../content/upgrades.ts";
+import { magazineOf } from "../content/upgrades.ts";
 import {
+  DEFAULT_SPECIAL,
   MAGAZINE_SPECS,
   MAGAZINE_WEAPONS,
+  SPECIAL,
   withDrum,
   type MagazineSpec,
   type MagazineWeapon,
@@ -11,24 +16,53 @@ import { fullMagazine, type GameState, type Player } from "./state.ts";
 
 /**
  * The magazine of a primary weapon of Seven: with the upgrades of the workshop, and for the "Kernspucker" with its
- * drum (a big drum, or a fast one).
+ * drum (a big drum, or a fast one). With the wing of a dragonfly (a talisman), it fills again faster.
  */
 export function magazineOfPlayer(
   weapon: MagazineWeapon,
-  player: Pick<Player, "upgrades" | "drum">,
+  player: Pick<Player, "upgrades" | "drum" | "talismans">,
 ): MagazineSpec {
-  const spec = magazineOf(MAGAZINE_SPECS[weapon], player.upgrades);
-  return weapon === "seeds" ? withDrum(spec, player.drum) : spec;
+  const bought = magazineOf(MAGAZINE_SPECS[weapon], player.upgrades);
+  const spec = weapon === "seeds" ? withDrum(bought, player.drum) : bought;
+  if (!player.talismans.includes("wing")) return spec;
+  const { refill } = TALISMAN.wing;
+  return {
+    ...spec,
+    refillSeconds: spec.refillSeconds * refill,
+    refillDelaySeconds: spec.refillDelaySeconds * refill,
+  };
+}
+
+/** The most charges of each special weapon: more with the upgrade "charges". */
+export function fullCharges({ upgrades }: Pick<Player, "upgrades">): number {
+  return SPECIAL.charges + upgrades.charges;
+}
+
+/** The size of a burst and the strength of its effect, with the steps of the upgrade "blast". */
+export function blastOf({ upgrades }: Pick<Player, "upgrades">): { size: number; power: number } {
+  const { radius, power } = SPECIAL.blast;
+  return { size: 1 + radius * upgrades.blast, power: 1 + power * upgrades.blast };
 }
 
 /**
- * Gives Seven the upgrades of the workshop at the start of a game of the campaign: his fire power starts higher
- * ("strength"), and the magazines of the primary weapons hold more rounds ("magazine"). They start full.
+ * Gives Seven his gear at the start of a level of the campaign: the upgrades (his fire power starts higher, his
+ * magazines hold more rounds and start full), the steps of the ways that he uses, his special weapons with all their
+ * charges, and his talismans. The eggshell is whole again in each level.
  */
-export function applyUpgrades(state: GameState, upgrades: Upgrades): void {
+export function equip(state: GameState, gear: Gear): void {
   const { player } = state;
+  const { upgrades, forks, ways, specials, talismans } = gear;
   player.upgrades = upgrades;
   player.level = Math.min(player.level + upgrades.strength, MAX_LEVEL);
+  player.coreStep = stepAt(forks, ways, STONE_FORK);
+  player.barrelStep = stepAt(forks, ways, BARREL_FORK);
+  player.talismans = talismans.worn;
+  player.eggshell = talismans.worn.includes("eggshell");
+  const charges = fullCharges(player);
+  const [first = DEFAULT_SPECIAL, ...others] = specials.worn;
+  player.special = first;
+  player.charges = charges;
+  player.spareSpecials = others.map((kind) => ({ kind, charges }));
   for (const weapon of MAGAZINE_WEAPONS) {
     player.gauges[weapon] = fullMagazine(magazineOfPlayer(weapon, player));
   }

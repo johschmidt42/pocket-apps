@@ -2,27 +2,20 @@ import type { BoostKind, BossHeart } from "./drops.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { waveOfChoices } from "./rounds.ts";
 import { ALL_POLLEN_BONUS, NO_DAMAGE_BONUS, PLAYER } from "./tuning.ts";
+import { LEAST_SPOTS, NO_UPGRADES, UPGRADE_NAMES, type Upgrades } from "./upgrades.ts";
 import {
-  LEAST_SPOTS,
-  NO_UPGRADES,
-  spotPrice,
-  UPGRADE_NAMES,
-  type UpgradeName,
-  type Upgrades,
-} from "./upgrades.ts";
-import {
-  forkOf,
   NO_FORKS,
   BARREL_FORK,
   FORKS,
   STONE_FORK,
-  SWAP_PRICE,
-  swapsOf,
   wayAt,
   withWay,
   type Fork,
   type ForkWay,
 } from "./forks.ts";
+import { FIRST_SPECIALS } from "./gear.ts";
+import { NO_TALISMANS, TALISMAN, type Talisman } from "./talismans.ts";
+import { ONLY_SPOTS, type Stock } from "./workshop.ts";
 import { EGG_THIEVES } from "./egg-thieves.ts";
 import { FLOOD } from "./flood.ts";
 import { PUFFBALLS } from "./puffballs.ts";
@@ -37,7 +30,7 @@ import {
   type Wave,
   type WaveMoves,
 } from "./waves.ts";
-import type { PrimaryWeapon, SpecialWeapon } from "./weapons.ts";
+import type { PrimaryWeapon } from "./weapons.ts";
 
 /**
  * The campaign (see CAMPAIGN.md): parts one after the other, each at one location, each with its levels. The player
@@ -221,11 +214,11 @@ export type LessonStep =
  *   The player beats each boss only one time (`isClosed()`). Each boss drops a heart (`heartOf()`).
  * - "workshop": no enemies, and the player controls nothing: a tree comes in at the right, the mechanic waves out of
  *   her shop, a hollow in it (`shop`, a place in the field), and Seven flies to her by himself. Or only a mark comes
- *   (`shop.stand`). Then the workshop opens: the player buys upgrades (`offers`, see `content/upgrades.ts`) with
- *   pollen, up to the step `upTo` of each. It can name a form of the scene of its part (`form`). A workshop with a
- *   `fork` is the first level of a chapter: the player takes one of the two ways of the fork, for free, and goes on
- *   only with a way. Each other workshop offers the swap of a way that the player took (`SWAP_PRICE`). The player
- *   visits each workshop only one time (`isClosed()`).
+ *   (`shop.stand`). Then the workshop opens: the player buys things of its `stock` with
+ *   pollen (`content/workshop.ts`). It can name a form of the scene of its part (`form`). A workshop with a `fork` is
+ *   the first level of a chapter: it sells as the others, and the player also takes one of the two ways of the fork,
+ *   for free (the user, 2026-12-13). He goes on only with a way. Each later workshop sells the other way of the fork
+ *   too. The player visits each workshop only one time (`isClosed()`).
  * The encounter comes later (see CAMPAIGN.md).
  */
 export type CampaignLevel = {
@@ -285,8 +278,8 @@ export type CampaignLevel = {
       id: LevelId;
       kind: "workshop";
       shop: ShopPlace;
-      offers: UpgradeName[];
-      upTo: Upgrades;
+      /** What the workshop sells. */
+      stock: Stock;
       form?: SceneForm;
       /** Optional. What the mechanic says (`WORKSHOP_GREETINGS`); "promise" without it. */
       greeting?: WorkshopGreeting;
@@ -305,8 +298,33 @@ export type CampaignPart = {
 };
 
 /** The most steps of each upgrade that the workshops of a chapter sell. */
-const CHAPTER_1_UPGRADES: Upgrades = { strength: 2, magazine: 1 };
-const CHAPTER_2_UPGRADES: Upgrades = { strength: 3, magazine: 2 };
+const CHAPTER_1_UPGRADES: Upgrades = { strength: 2, magazine: 1, blast: 1, charges: 0 };
+const CHAPTER_2_UPGRADES: Upgrades = { strength: 3, magazine: 2, blast: 2, charges: 1 };
+
+/**
+ * The stock of a workshop of chapter 1 with its two talismans. The silk bomb is for sale from the first workshop of the
+ * chapter on (the user, 2026-12-13).
+ */
+function stockOfChapter1(...talismans: [Talisman, Talisman]): Stock {
+  return {
+    upgrades: CHAPTER_1_UPGRADES,
+    waySteps: { core: 1, barrel: 0 },
+    specials: ["silk"],
+    specialPlaces: 1,
+    talismans,
+  };
+}
+
+/** The stock of a workshop of chapter 2: one more step of each thing, and the second place for a special weapon. */
+function stockOfChapter2(...talismans: [Talisman, Talisman]): Stock {
+  return {
+    upgrades: CHAPTER_2_UPGRADES,
+    waySteps: { core: 2, barrel: 1 },
+    specials: ["silk"],
+    specialPlaces: 2,
+    talismans,
+  };
+}
 
 /**
  * The tougher enemies of chapter 2 (the user, 2026-12-13: the ants, the rhinoceros beetles and the spiders died too fast
@@ -397,8 +415,7 @@ export const CAMPAIGN: CampaignPart[] = [
         kind: "workshop",
         // The entrance of the shop at the foot of the tree, right of the middle.
         shop: { x: 230, y: 60 },
-        offers: [],
-        upTo: NO_UPGRADES,
+        stock: ONLY_SPOTS,
       },
       { id: "mini-boss", pollen: 40, kind: "boss", boss: "bigcaterpillar" },
     ],
@@ -421,8 +438,7 @@ export const CAMPAIGN: CampaignPart[] = [
         pollen: 0,
         kind: "workshop",
         shop: { x: 480, y: 110, stand: "mound" },
-        offers: [],
-        upTo: NO_UPGRADES,
+        stock: stockOfChapter1("pouch", "eggshell"),
         form: "entrance",
         greeting: "fork",
         fork: STONE_FORK,
@@ -491,8 +507,7 @@ export const CAMPAIGN: CampaignPart[] = [
         pollen: 0,
         kind: "workshop",
         shop: { x: 480, y: 110, stand: "mound", trick: "loops" },
-        offers: ["strength", "magazine"],
-        upTo: CHAPTER_1_UPGRADES,
+        stock: stockOfChapter1("amber", "wing"),
         form: "tunnels",
         greeting: "disguise",
       },
@@ -564,8 +579,7 @@ export const CAMPAIGN: CampaignPart[] = [
         pollen: 0,
         kind: "workshop",
         shop: { x: 480, y: 110, stand: "mound", trick: "flip" },
-        offers: ["strength", "magazine"],
-        upTo: CHAPTER_1_UPGRADES,
+        stock: stockOfChapter1("clover", "horn"),
         form: "storerooms",
         greeting: "grains",
       },
@@ -639,8 +653,7 @@ export const CAMPAIGN: CampaignPart[] = [
         pollen: 0,
         kind: "workshop",
         shop: { x: 480, y: 80, stand: "brood", trick: "twist" },
-        offers: ["strength", "magazine"],
-        upTo: CHAPTER_1_UPGRADES,
+        stock: stockOfChapter1("eggshell", "wing"),
         form: "brood",
         greeting: "ahead",
       },
@@ -664,8 +677,7 @@ export const CAMPAIGN: CampaignPart[] = [
         pollen: 0,
         kind: "workshop",
         shop: { x: 480, y: 110, stand: "stump" },
-        offers: [],
-        upTo: NO_UPGRADES,
+        stock: stockOfChapter2("pouch", "horn"),
         form: "edge",
         greeting: "barrel",
         fork: BARREL_FORK,
@@ -758,8 +770,7 @@ export const CAMPAIGN: CampaignPart[] = [
         pollen: 0,
         kind: "workshop",
         shop: { x: 480, y: 110, stand: "stump", trick: "flip" },
-        offers: ["strength", "magazine"],
-        upTo: CHAPTER_2_UPGRADES,
+        stock: stockOfChapter2("amber", "eggshell"),
         form: "leafroad",
         greeting: "leaves",
       },
@@ -820,8 +831,7 @@ export const CAMPAIGN: CampaignPart[] = [
         pollen: 0,
         kind: "workshop",
         shop: { x: 480, y: 110, stand: "stump", trick: "twist" },
-        offers: ["strength", "magazine"],
-        upTo: CHAPTER_2_UPGRADES,
+        stock: stockOfChapter2("wing", "clover"),
         form: "litter",
         greeting: "legs",
       },
@@ -883,8 +893,7 @@ export const CAMPAIGN: CampaignPart[] = [
         pollen: 0,
         kind: "workshop",
         shop: { x: 480, y: 80, stand: "stump", trick: "flip" },
-        offers: ["strength", "magazine"],
-        upTo: CHAPTER_2_UPGRADES,
+        stock: stockOfChapter2("eggshell", "horn"),
         form: "oak",
         greeting: "pincers",
       },
@@ -927,12 +936,11 @@ export function dropFactorIn(level: CampaignLevel): number {
 }
 
 /**
- * The weapons of Seven in the campaign: the defaults, until the workshop lets the player change them. The campaign has
- * no gas (`gas`): the user removed it on 2026-12-10, for now. The free play keeps it.
+ * The weapons of Seven in the campaign: always the "Kernspucker". The special weapons are in the progress (`specials`).
+ * The campaign has no gas (`gas`): the user removed it on 2026-12-10, for now. The free play keeps it.
  */
-export const CAMPAIGN_WEAPONS: { primary: PrimaryWeapon; special: SpecialWeapon; gas: boolean } = {
+export const CAMPAIGN_WEAPONS: { primary: PrimaryWeapon; gas: boolean } = {
   primary: "seeds",
-  special: "rocket",
   gas: false,
 };
 
@@ -943,15 +951,31 @@ export const NEW_PROGRESS: CampaignProgress = {
   upgrades: NO_UPGRADES,
   spots: PLAYER.spots,
   forks: NO_FORKS,
+  ways: {},
+  specials: FIRST_SPECIALS,
+  talismans: NO_TALISMANS,
   earned: {},
 };
 
 /** The most steps of each upgrade that the workshops among these levels sell. */
 function upgradesSoldIn(levels: CampaignLevel[]): Upgrades {
   const shops = levels.filter((level) => level.kind === "workshop");
-  const most = (name: UpgradeName) => Math.max(0, ...shops.map(({ upTo }) => upTo[name]));
-  const [strength, magazine] = UPGRADE_NAMES;
-  return { strength: most(strength), magazine: most(magazine) };
+  return UPGRADE_NAMES.reduce<Upgrades>(
+    (most, name) => ({
+      ...most,
+      [name]: Math.max(0, ...shops.map(({ stock }) => stock.upgrades[name])),
+    }),
+    NO_UPGRADES,
+  );
+}
+
+/** The progress with a way that Seven owns and uses, at its first step. */
+function withOwnWay(progress: CampaignProgress, way: ForkWay): CampaignProgress {
+  return {
+    ...progress,
+    ways: { ...progress.ways, [way]: 1 },
+    forks: withWay(progress.forks, way),
+  };
 }
 
 /**
@@ -970,12 +994,11 @@ export function progressBefore(id: LevelId): CampaignProgress {
   const ways = before.flatMap(({ level }) =>
     level.kind === "workshop" && level.fork !== undefined ? [level.fork.ways[0]] : [],
   );
-  return {
+  return ways.reduce<CampaignProgress>(withOwnWay, {
     ...NEW_PROGRESS,
     cleared: before.map(({ level }) => level.id),
     upgrades: upgradesSoldIn(past),
-    forks: ways.reduce<typeof NO_FORKS>(withWay, NO_FORKS),
-  };
+  });
 }
 
 /**
@@ -983,7 +1006,7 @@ export function progressBefore(id: LevelId): CampaignProgress {
  * then, so he has all their upgrades, and a way of the first fork.
  */
 export function progressOfAll(): CampaignProgress {
-  return {
+  const all: CampaignProgress = {
     ...NEW_PROGRESS,
     cleared: [...LEVEL_IDS],
     // All pollen of each second level: the map shows both marks.
@@ -994,8 +1017,8 @@ export function progressOfAll(): CampaignProgress {
       ]),
     ),
     upgrades: upgradesSoldIn(CAMPAIGN_LEVELS.map(({ level }) => level)),
-    forks: FORKS.reduce((forks, fork) => withWay(forks, fork.ways[0]), NO_FORKS),
   };
+  return FORKS.reduce((progress, fork) => withOwnWay(progress, fork.ways[0]), all);
 }
 
 /** The next level to play: the first level that the player has not won. Null after the last level. */
@@ -1133,6 +1156,14 @@ export function newPollen(
 }
 
 /**
+ * The grains that the pollen pouch (`TALISMAN.pouch`) adds to the `gain` of a won level. They do not count in `earned`: the
+ * level still gives its own pollen only one time.
+ */
+export function pouchPollen(progress: CampaignProgress, gain: number): number {
+  return progress.talismans.worn.includes("pouch") ? Math.round(gain * TALISMAN.pouch.extra) : 0;
+}
+
+/**
  * The pollen of Seven while he plays a level: what he has, and the grains of this game that he does not have yet. The
  * bonuses come only at the end.
  */
@@ -1171,7 +1202,7 @@ export function progressAfterWin(
   return {
     ...progress,
     cleared,
-    pollen: progress.pollen + gain,
+    pollen: progress.pollen + gain + pouchPollen(progress, gain),
     earned:
       gain === 0
         ? progress.earned
@@ -1204,40 +1235,6 @@ function tutorialLevels(): CampaignLevel[] {
   return CAMPAIGN.filter((part) => part.id === "tutorial").flatMap((part) => part.levels);
 }
 
-/** True if Seven can buy a spot in a workshop: he has fewer than all, and enough pollen. */
-export function canBuySpot(progress: CampaignProgress): boolean {
-  return progress.spots < PLAYER.spots && progress.pollen >= spotPrice(progress.spots);
-}
-
-/** The pollen for all spots that Seven lacks, one after the other. */
-export function priceOfAllSpots(spots: number): number {
-  let sum = 0;
-  for (let has = spots; has < PLAYER.spots; has++) sum += spotPrice(has);
-  return sum;
-}
-
-/** The progress after Seven bought a spot in a workshop. Without a spot to buy, the same progress. */
-export function progressAfterSpot(progress: CampaignProgress): CampaignProgress {
-  if (!canBuySpot(progress)) return progress;
-  return {
-    ...progress,
-    pollen: progress.pollen - spotPrice(progress.spots),
-    spots: progress.spots + 1,
-  };
-}
-
-/**
- * The ways that a workshop offers: the two ways of its fork (if it has one), and the swaps of the ways that the player
- * took at the other forks (`swapsOf()`).
- */
-export function waysIn(
-  level: Extract<CampaignLevel, { kind: "workshop" }>,
-  progress: CampaignProgress,
-): ForkWay[] {
-  const own: readonly ForkWay[] = level.fork?.ways ?? [];
-  return [...own, ...swapsOf(progress.forks).filter((way) => !own.includes(way))];
-}
-
 /**
  * True while the choice at the fork of a workshop is free: until the player leaves the workshop with "Continue" for
  * the first time. A way that the player took before a reload or a step to the map stays free to change.
@@ -1255,26 +1252,6 @@ export function canLeave(
   progress: CampaignProgress,
 ): boolean {
   return level.fork === undefined || wayAt(progress.forks, level.fork) !== null;
-}
-
-/**
- * The price of a way in a workshop, or null if the player has it: 0 while the choice at the fork is free (`free`, from
- * the arrival at the workshop of the fork until the player leaves it), else `SWAP_PRICE`.
- */
-export function priceOfWay(way: ForkWay, progress: CampaignProgress, free: boolean): number | null {
-  if (progress.forks[forkOf(way).part] === way) return null;
-  return free ? 0 : SWAP_PRICE;
-}
-
-/** The progress after the player took a way in a workshop (see `priceOfWay()`). Without the pollen, the same. */
-export function progressAfterWay(
-  progress: CampaignProgress,
-  way: ForkWay,
-  free: boolean,
-): CampaignProgress {
-  const price = priceOfWay(way, progress, free);
-  if (price === null || price > progress.pollen) return progress;
-  return { ...progress, pollen: progress.pollen - price, forks: withWay(progress.forks, way) };
 }
 
 /** True if Seven has only his primary weapon in the level: no gas and no special weapon. */

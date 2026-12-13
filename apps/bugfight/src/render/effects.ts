@@ -299,6 +299,17 @@ const PLAYER_BITS: Burst = {
   seconds: 0.5,
   fall: 300,
 };
+/** The eggshell around Seven breaks: big cream pieces with a light rim, they fall. */
+const EGGSHELL_BITS: Burst = {
+  count: 26,
+  colors: [new Color("#f6ecd4"), new Color("#e2d0a8"), new Color("#b99a6a")],
+  slowest: 160,
+  fastest: 620,
+  size: 9,
+  seconds: 0.7,
+  fall: 420,
+  look: "chip",
+};
 /** A flower of a lesson bursts into its petals: white and pink, they flutter down slowly. */
 const PETALS: Burst = {
   count: 18,
@@ -1161,6 +1172,10 @@ export function createEffects(seed: number): Effects {
           }
           case "wasp-hatched":
             particles.burst(event.x, event.y, HATCH_DUST);
+            break;
+          case "eggshell-broken":
+            particles.burst(event.x, event.y, EGGSHELL_BITS);
+            trauma += TRAUMA.playerHit * 0.6;
             break;
           case "player-hit":
             particles.burst(player.x, player.y, PLAYER_BITS);

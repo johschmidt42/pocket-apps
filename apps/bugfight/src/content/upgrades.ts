@@ -7,23 +7,28 @@ import type { MagazineSpec } from "./weapons.ts";
  * - "strength": the fire power starts one level higher for each step.
  * - "magazine": the magazine of the primary weapon (the drum of the "Kernspucker", the clock of the "Pusteblume")
  *   holds `extra` more rounds for each step. It fills in the same time per round.
+ * - "blast": the special weapons get stronger (the user's wish, 2026-12-13: "Radius und/oder Stärke"): a larger circle,
+ *   and more damage of the rocket or more time in the cocoon (`SPECIAL.blast`).
+ * - "charges": one more charge of each special weapon for each step.
  */
-export const UPGRADE_NAMES = ["strength", "magazine"] as const;
+export const UPGRADE_NAMES = ["strength", "magazine", "blast", "charges"] as const;
 export type UpgradeName = (typeof UPGRADE_NAMES)[number];
 
 /** The steps of each upgrade that the player bought. The data file keeps them (`schema.ts`). */
 export const upgradesSchema = z.object({
   strength: z.number().int().nonnegative(),
   magazine: z.number().int().nonnegative(),
+  blast: z.number().int().nonnegative(),
+  charges: z.number().int().nonnegative(),
 }) satisfies z.ZodType<Record<UpgradeName, number>>;
 export type Upgrades = z.infer<typeof upgradesSchema>;
 
 /** No upgrade bought: the start of the campaign, and each game of the free play. */
-export const NO_UPGRADES: Upgrades = { strength: 0, magazine: 0 };
+export const NO_UPGRADES: Upgrades = { strength: 0, magazine: 0, blast: 0, charges: 0 };
 
 /**
- * The price of each step in pollen, and the number of steps. A workshop sells the steps up to its `upTo`. A step that the
- * player did not buy in a workshop stays for sale in the next.
+ * The price of each step in pollen, and the number of steps. A workshop sells the steps up to its stock
+ * (`Stock` in `content/workshop.ts`). A step that the player did not buy in a workshop stays for sale in the next.
  *
  * The rules of the user (2026-12-12): the tutorial sells no upgrade, only spots. In chapter 1, Seven starts with the fire
  * power 1 and can buy two steps: at most the fire power 3. The magazine grows only one time, by 15 %. The prices start at
@@ -37,10 +42,15 @@ export const NO_UPGRADES: Upgrades = { strength: 0, magazine: 0 };
  * Chapter 2 sells one more step of each (Claude, 2026-12-13): the fire power 4 for 300, and the magazine once more for 250.
  * Its levels have 342 grains before the first workshop with upgrades, 300 more before the second
  * and 230 more before the third.
+ *
+ * Since 66.0, the pollen do not buy all: the special weapons, the ways of the forks and the talismans want pollen too.
+ * The sums of the levels stay: each player chooses what he wants most.
  */
 export const UPGRADES: Record<UpgradeName, { prices: number[] }> = {
   strength: { prices: [150, 200, 300] },
   magazine: { prices: [150, 250] },
+  blast: { prices: [120, 200] },
+  charges: { prices: [200] },
 };
 
 /**
@@ -60,29 +70,6 @@ export function spotPrice(spots: number): number {
 
 /** The magazine holds this part more rounds for each step of the upgrade "magazine". */
 export const MAGAZINE_EXTRA = 0.15;
-
-/**
- * True if the player can buy the next step of an upgrade in a workshop that sells its steps up to `upTo`: it has one,
- * and the pollen are enough.
- */
-export function canBuy(
-  name: UpgradeName,
-  upgrades: Upgrades,
-  pollen: number,
-  upTo: Upgrades,
-): boolean {
-  const price = priceOf(name, upgrades, upTo);
-  return price !== null && price <= pollen;
-}
-
-/**
- * The price of the next step of an upgrade in a workshop that sells its steps up to `upTo`, or null if the player has
- * all these steps.
- */
-export function priceOf(name: UpgradeName, upgrades: Upgrades, upTo: Upgrades): number | null {
-  const step = upgrades[name];
-  return step < upTo[name] ? (UPGRADES[name].prices[step] ?? null) : null;
-}
 
 /** A magazine with the steps of the upgrade "magazine": more rounds, and the same time to fill one round. */
 export function magazineOf(spec: MagazineSpec, upgrades: Upgrades): MagazineSpec {

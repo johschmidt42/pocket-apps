@@ -1,4 +1,4 @@
-import { NO_FORKS, STONE_FORK, SWAP_PRICE } from "./forks.ts";
+import { NO_FORKS, STONE_FORK } from "./forks.ts";
 import { FLOOD } from "./flood.ts";
 import { describe, expect, it } from "vitest";
 import {
@@ -8,7 +8,9 @@ import {
   BLOCK_MOTIONS,
   type BlockEntry,
 } from "./enemies.ts";
-import { LEAST_SPOTS, NO_UPGRADES, spotPrice, UPGRADES } from "./upgrades.ts";
+import { LEAST_SPOTS, spotPrice, UPGRADES } from "./upgrades.ts";
+import { TALISMANS } from "./talismans.ts";
+import { ONLY_SPOTS, progressAfterBuy } from "./workshop.ts";
 import {
   dropsIn,
   movesOfWave,
@@ -34,17 +36,12 @@ import {
   openLevels,
   openParts,
   partOf,
-  canBuySpot,
-  priceOfAllSpots,
   progressAfterSkip,
   canSkipTutorial,
-  progressAfterSpot,
-  progressAfterWay,
   progressAfterWin,
   progressBefore,
+  progressOfAll,
   canLeave,
-  priceOfWay,
-  waysIn,
   wayFreeIn,
   wavesOfLevel,
   type CampaignLevel,
@@ -104,7 +101,6 @@ describe("the campaign", () => {
     expect(chapter?.levels[0]).toMatchObject({
       id: "fork-workshop",
       fork: STONE_FORK,
-      offers: [],
       greeting: "fork",
       form: "entrance",
     });
@@ -124,7 +120,6 @@ describe("the campaign", () => {
     expect(ids[ids.indexOf("seed-cracker") + 1]).toBe("cracker-workshop");
     expect(levelOf("cracker-workshop")).toMatchObject({
       greeting: "grains",
-      upTo: { strength: 2, magazine: 1 },
       form: "storerooms",
     });
     // The workshops of the nest: high mounds, the second one in the brood chambers with a pupa case. Each has its own
@@ -132,13 +127,11 @@ describe("the campaign", () => {
     expect(levelOf("nest-workshop")).toMatchObject({
       shop: { stand: "mound", trick: "loops" },
       greeting: "disguise",
-      upTo: { strength: 2, magazine: 1 },
       form: "tunnels",
     });
     expect(levelOf("queen-workshop")).toMatchObject({
       shop: { stand: "brood", trick: "twist" },
       greeting: "ahead",
-      upTo: { strength: 2, magazine: 1 },
       form: "brood",
     });
     expect(formOf(levelOf("queen-workshop"))).toBe("brood");
@@ -192,49 +185,64 @@ describe("the campaign", () => {
     expect(onlyPrimaryIn(levelOf("nest-entrance"))).toBe(false);
   });
 
-  it("offers the ways of a fork for free until the player leaves, and a swap of a taken way for many pollen", () => {
+  it("lets the player leave a fork only with a way of it, and the choice stays free until he leaves", () => {
     const fork = levelOf("fork-workshop");
     const later = levelOf("nest-workshop");
     if (fork.kind !== "workshop" || later.kind !== "workshop") throw new Error("no workshop");
-    const start = { ...NEW_PROGRESS, pollen: SWAP_PRICE };
-    // At the fork: its two ways, and no way to go on before a choice.
-    expect(waysIn(fork, start)).toEqual(["pierce", "split"]);
-    expect(canLeave(fork, start)).toBe(false);
-    expect(wayFreeIn(fork, start)).toBe(true);
-    expect(waysIn(later, start)).toEqual([]);
-    expect(wayFreeIn(later, start)).toBe(false);
-    expect(canLeave(later, start)).toBe(true);
-    const split = progressAfterWay(start, "split", true);
-    expect(split).toMatchObject({ pollen: SWAP_PRICE, forks: { core: "split" }, earned: {} });
+    expect(canLeave(fork, NEW_PROGRESS)).toBe(false);
+    expect(wayFreeIn(fork, NEW_PROGRESS)).toBe(true);
+    expect(canLeave(later, NEW_PROGRESS)).toBe(true);
+    expect(wayFreeIn(later, NEW_PROGRESS)).toBe(false);
+    const split = progressAfterBuy(fork, NEW_PROGRESS, "split", true);
+    expect(split).toEqual({
+      ...NEW_PROGRESS,
+      ways: { split: 1 },
+      forks: { ...NO_FORKS, core: "split" },
+    });
     expect(canLeave(fork, split)).toBe(true);
     // The choice stays free until the player leaves the workshop with "Continue" (a reload keeps it free).
     expect(wayFreeIn(fork, split)).toBe(true);
     expect(wayFreeIn(fork, { ...split, cleared: ["fork-workshop"] })).toBe(false);
-    // Back at the fork: its two ways, and no swap twice.
-    expect(waysIn(fork, split)).toEqual(["pierce", "split"]);
-    expect(priceOfWay("split", split, true)).toBeNull();
-    // A later workshop offers the other way, for `SWAP_PRICE`.
-    expect(waysIn(later, split)).toEqual(["pierce"]);
-    expect(priceOfWay("pierce", split, false)).toBe(SWAP_PRICE);
-    const pierce = progressAfterWay(split, "pierce", false);
-    expect(pierce).toMatchObject({ pollen: 0, forks: { core: "pierce" }, earned: {} });
-    // Without the pollen, nothing changes.
-    expect(progressAfterWay(pierce, "split", false)).toBe(pierce);
-    // The way that the player has: nothing to take.
-    expect(progressAfterWay(pierce, "pierce", true)).toBe(pierce);
+  });
+
+  it("sells each talisman at least two times, and the second place for a special weapon only from chapter 2 on", () => {
+    const shops = CAMPAIGN_LEVELS.flatMap(({ part, level }) =>
+      level.kind === "workshop" ? [{ part: part.id, stock: level.stock }] : [],
+    );
+    for (const talisman of TALISMANS) {
+      expect(
+        shops.filter(({ stock }) => stock.talismans.includes(talisman)).length,
+      ).toBeGreaterThan(1);
+    }
+    const places = { tutorial: 1, chapter1: 1, chapter2: 2 };
+    for (const { part, stock } of shops) {
+      expect(stock.specialPlaces).toBe(places[part]);
+      expect(stock.specials).toEqual(part === "tutorial" ? [] : ["silk"]);
+    }
+  });
+
+  it("gives more pollen with the pollen pouch, and does not count it as earned", () => {
+    const level = levelOf("first-wings");
+    const talismans = { owned: ["pouch" as const], worn: ["pouch" as const], places: 1 };
+    const won = progressAfterWin({ ...NEW_PROGRESS, talismans }, level, 10, true, 7);
+    expect(won).toMatchObject({ pollen: 12, earned: { "first-wings": 10 } });
+    // Without the pouch at his neck, it gives nothing.
+    const aside = { ...NEW_PROGRESS, talismans: { ...talismans, worn: [] } };
+    expect(progressAfterWin(aside, level, 10, true, 7).pollen).toBe(10);
+  });
+
+  it("starts a later chapter with the first way of each fork before it, and all levels with both", () => {
+    expect(progressBefore("barrel-workshop").ways).toEqual({ pierce: 1 });
+    expect(progressOfAll()).toMatchObject({
+      ways: { pierce: 1, double: 1 },
+      forks: { core: "pierce", barrel: "double" },
+    });
   });
 
   it("names the parts in which the player can play, and the level that the map shows in each", () => {
     const tutorial = CAMPAIGN[0]!;
     const chapter = CAMPAIGN[1]!;
-    const start = {
-      cleared: [],
-      pollen: 0,
-      upgrades: NO_UPGRADES,
-      spots: 7,
-      forks: NO_FORKS,
-      earned: {},
-    };
+    const start = { ...NEW_PROGRESS, cleared: [] };
     expect(openParts(start)).toEqual([tutorial]);
     expect(levelToShowIn(tutorial, start)?.id).toBe("first-wings");
     expect(levelToShowIn(chapter, start)).toBeUndefined();
@@ -289,12 +297,8 @@ describe("the campaign", () => {
 
   it("gives the progress before a level: all levels before it are won", () => {
     expect(progressBefore("mini-boss")).toEqual({
+      ...NEW_PROGRESS,
       cleared: ["first-wings", "toolbox", "rain", "workshop"],
-      pollen: 0,
-      upgrades: NO_UPGRADES,
-      spots: 7,
-      forks: NO_FORKS,
-      earned: {},
     });
     expect(progressBefore("first-wings")).toEqual(NEW_PROGRESS);
   });
@@ -305,50 +309,18 @@ describe("the campaign", () => {
 
   it("plays the levels in their order: the next level is the first level that the player has not won", () => {
     expect(nextLevel(NEW_PROGRESS)?.id).toBe("first-wings");
-    expect(
-      nextLevel({
-        cleared: ["first-wings"],
-        pollen: 0,
-        upgrades: NO_UPGRADES,
-        spots: 7,
-        forks: NO_FORKS,
-        earned: {},
-      })?.id,
-    ).toBe("toolbox");
+    expect(nextLevel({ ...NEW_PROGRESS, cleared: ["first-wings"] })?.id).toBe("toolbox");
     // An unknown id (for example of a level that is gone) does no harm.
-    expect(
-      nextLevel({
-        cleared: ["old-level", "first-wings"],
-        pollen: 0,
-        upgrades: NO_UPGRADES,
-        spots: 7,
-        forks: NO_FORKS,
-        earned: {},
-      })?.id,
-    ).toBe("toolbox");
-    expect(
-      nextLevel({
-        cleared: [...LEVEL_IDS],
-        pollen: 0,
-        upgrades: NO_UPGRADES,
-        spots: 7,
-        forks: NO_FORKS,
-        earned: {},
-      }),
-    ).toBeNull();
+    expect(nextLevel({ ...NEW_PROGRESS, cleared: ["old-level", "first-wings"] })?.id).toBe(
+      "toolbox",
+    );
+    expect(nextLevel({ ...NEW_PROGRESS, cleared: [...LEVEL_IDS] })).toBeNull();
   });
 
   it("opens the levels that the player won, and the next level", () => {
     expect(openLevels(NEW_PROGRESS).map((level) => level.id)).toEqual(["first-wings"]);
     expect(
-      openLevels({
-        cleared: ["first-wings"],
-        pollen: 0,
-        upgrades: NO_UPGRADES,
-        spots: 7,
-        forks: NO_FORKS,
-        earned: {},
-      }).map((level) => level.id),
+      openLevels({ ...NEW_PROGRESS, cleared: ["first-wings"] }).map((level) => level.id),
     ).toEqual(["first-wings", "toolbox"]);
   });
 
@@ -450,11 +422,9 @@ describe("the campaign", () => {
     const level = levelOf("first-wings");
     const first = progressAfterWin(NEW_PROGRESS, level, 10, true, 7);
     expect(first).toEqual({
+      ...NEW_PROGRESS,
       cleared: ["first-wings"],
       pollen: 10,
-      upgrades: NO_UPGRADES,
-      spots: 7,
-      forks: NO_FORKS,
       earned: { "first-wings": 10 },
     });
     // The player plays a won level again and collects less: nothing new (else, he could collect pollen without end).
@@ -490,11 +460,10 @@ describe("the campaign", () => {
       expect(level.pollen > 0).toBe(level.kind !== "workshop");
     }
     // The tutorial sells only spots (the user, 2026-12-12). In chapter 1: at most the fire power 3.
-    expect(levelOf("workshop")).toMatchObject({ offers: [], upTo: NO_UPGRADES });
-    for (const id of ["nest-workshop", "cracker-workshop", "queen-workshop"]) {
+    expect(levelOf("workshop")).toMatchObject({ stock: ONLY_SPOTS });
+    for (const id of ["fork-workshop", "nest-workshop", "cracker-workshop", "queen-workshop"]) {
       expect(levelOf(id)).toMatchObject({
-        offers: ["strength", "magazine"],
-        upTo: { strength: 2, magazine: 1 },
+        stock: { upgrades: { strength: 2, magazine: 1, blast: 1, charges: 0 } },
       });
     }
     expect(UPGRADES.strength.prices).toEqual([150, 200, 300]);
@@ -525,26 +494,11 @@ describe("the campaign", () => {
     expect(levelOf("queen").pollen + first + second).toBeGreaterThan(300 + 250);
   });
 
-  it("keeps at least 3 spots after a won level, and sells spots in the workshop at rising prices, up to all", () => {
+  it("keeps at least 3 spots after a won level, and each spot costs more than the one before", () => {
     expect(progressAfterWin(NEW_PROGRESS, levelOf("first-wings"), 0, true, 1).spots).toBe(
       LEAST_SPOTS,
     );
     expect([3, 4, 5, 6].map(spotPrice)).toEqual([15, 20, 25, 30]);
-    expect(priceOfAllSpots(3)).toBe(90);
-    expect(priceOfAllSpots(7)).toBe(0);
-    const few = { ...NEW_PROGRESS, spots: 3, pollen: 40 };
-    expect(canBuySpot(few)).toBe(true);
-    const one = progressAfterSpot(few);
-    expect(one).toEqual({ ...few, spots: 4, pollen: 25 });
-    // The next spot costs 20: 25 pollen buy it, then 5 are left, too few for the third one.
-    const two = progressAfterSpot(one);
-    expect(two).toEqual({ ...few, spots: 5, pollen: 5 });
-    expect(canBuySpot(two)).toBe(false);
-    expect(progressAfterSpot(two)).toBe(two);
-    // All spots: nothing to buy.
-    const full = { ...NEW_PROGRESS, pollen: 100 };
-    expect(canBuySpot(full)).toBe(false);
-    expect(progressAfterSpot(full)).toBe(full);
   });
 
   it("gives a wave of a level its moves, or the classic block", () => {

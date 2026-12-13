@@ -78,7 +78,7 @@ describe("the orb weavers", () => {
 
   test("climb out of the net of a silk bomb at once: silk is their own stuff", () => {
     const { state, weaver } = sittingWeaver();
-    state.specialBursts.push({ kind: "silk", x: weaver.x, y: weaver.y });
+    state.specialBursts.push({ kind: "silk", x: weaver.x, y: weaver.y, size: 1, power: 1 });
     specialHits(state, []);
     expect(isWrapped(state, weaver)).toBe(false);
   });

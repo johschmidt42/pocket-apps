@@ -1,19 +1,72 @@
 import { describe, expect, it } from "vitest";
 import { magazineOf, NO_UPGRADES } from "../content/upgrades.ts";
 import { MAX_LEVEL } from "../content/tuning.ts";
-import { DANDELION, SEED_SHOOTER } from "../content/weapons.ts";
+import { DANDELION, SEED_SHOOTER, SPECIAL } from "../content/weapons.ts";
+import { NEW_PROGRESS } from "../content/campaign.ts";
+import type { Gear } from "../content/gear.ts";
+import { TALISMAN, type Talisman } from "../content/talismans.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT } from "./input.ts";
 import { shoot } from "./seeds.ts";
 import { createState } from "./state.ts";
 import { step } from "./step.ts";
-import { applyUpgrades, magazineOfPlayer } from "./upgrades.ts";
+import { equip, magazineOfPlayer } from "./upgrades.ts";
+
+/** The gear of a new game with these parts. */
+const gearWith = (part: Partial<Gear>): Gear => ({ ...NEW_PROGRESS, ...part });
+
+describe("the gear in a game", () => {
+  it("gives Seven the steps of the ways that he uses", () => {
+    const state = createState();
+    equip(
+      state,
+      gearWith({
+        ways: { pierce: 3, split: 2, long: 1 },
+        forks: { core: "split", barrel: "long", drum: "plain" },
+      }),
+    );
+    expect(state.player).toMatchObject({ coreStep: 2, barrelStep: 1 });
+  });
+
+  it("gives him his special weapons, each with all its charges", () => {
+    const state = createState();
+    equip(
+      state,
+      gearWith({
+        upgrades: { ...NO_UPGRADES, charges: 1 },
+        specials: { owned: ["rocket", "silk"], worn: ["silk", "rocket"], places: 2 },
+      }),
+    );
+    const charges = SPECIAL.charges + 1;
+    expect(state.player).toMatchObject({
+      special: "silk",
+      charges,
+      spareSpecials: [{ kind: "rocket", charges }],
+    });
+  });
+
+  it("gives him his talismans: the eggshell is whole, and the wing fills the drum faster", () => {
+    const state = createState();
+    const wear = (talisman: Talisman) => {
+      equip(state, gearWith({ talismans: { owned: [talisman], worn: [talisman], places: 1 } }));
+    };
+    wear("eggshell");
+    expect(state.player.eggshell).toBe(true);
+    const plain = magazineOfPlayer("seeds", state.player);
+    wear("wing");
+    expect(state.player.eggshell).toBe(false);
+    const fast = magazineOfPlayer("seeds", state.player);
+    expect(fast.rounds).toBe(plain.rounds);
+    expect(fast.refillSeconds).toBeCloseTo(plain.refillSeconds * TALISMAN.wing.refill);
+    expect(fast.refillDelaySeconds).toBeCloseTo(plain.refillDelaySeconds * TALISMAN.wing.refill);
+  });
+});
 
 describe("the upgrades in a game", () => {
   it("start the fire power higher and fill larger magazines", () => {
     const state = createState();
-    const upgrades = { strength: 1, magazine: 1 };
-    applyUpgrades(state, upgrades);
+    const upgrades = { ...NO_UPGRADES, strength: 1, magazine: 1 };
+    equip(state, gearWith({ upgrades }));
     expect(state.player.level).toBe(2);
     expect(state.player.gauges.seeds.rounds).toBe(
       magazineOf(SEED_SHOOTER.magazine, upgrades).rounds,
@@ -23,14 +76,14 @@ describe("the upgrades in a game", () => {
     );
     const top = createState();
     top.player.level = MAX_LEVEL;
-    applyUpgrades(top, upgrades);
+    equip(top, gearWith({ upgrades }));
     expect(top.player.level).toBe(MAX_LEVEL);
   });
 
   it("let the drum shoot all its stones before it locks, and fill it again to its new size", () => {
     const state = createState();
     const upgrades = { ...NO_UPGRADES, magazine: 1 };
-    applyUpgrades(state, upgrades);
+    equip(state, gearWith({ upgrades }));
     const full = state.player.gauges.seeds.rounds;
     let shots = 0;
     for (let tick = 0; tick < 20 * TICKS_PER_SECOND && !state.player.gauges.seeds.locked; tick++) {
@@ -49,7 +102,7 @@ describe("the drums of the Kernspucker (a prototype of the upgrades)", () => {
   function emptyAndFill(drum: "plain" | "big" | "fast") {
     const state = createState();
     state.player.drum = drum;
-    applyUpgrades(state, NO_UPGRADES);
+    equip(state, NEW_PROGRESS);
     const full = state.player.gauges.seeds.rounds;
     let shots = 0;
     for (let tick = 0; tick < 20 * TICKS_PER_SECOND && !state.player.gauges.seeds.locked; tick++) {
@@ -79,15 +132,15 @@ describe("the drums of the Kernspucker (a prototype of the upgrades)", () => {
 
   it("change only the magazine of the Kernspucker, also with the upgrades of the workshop", () => {
     const upgrades = { ...NO_UPGRADES, magazine: 2 };
-    expect(magazineOfPlayer("dandelion", { upgrades, drum: "big" })).toEqual(
+    expect(magazineOfPlayer("dandelion", { upgrades, drum: "big", talismans: [] })).toEqual(
       magazineOf(DANDELION.magazine, upgrades),
     );
-    expect(magazineOfPlayer("seeds", { upgrades, drum: "big" }).rounds).toBe(
+    expect(magazineOfPlayer("seeds", { upgrades, drum: "big", talismans: [] }).rounds).toBe(
       Math.round(
         magazineOf(SEED_SHOOTER.magazine, upgrades).rounds * SEED_SHOOTER.drums.big.rounds,
       ),
     );
-    expect(magazineOfPlayer("seeds", { upgrades, drum: "plain" })).toEqual(
+    expect(magazineOfPlayer("seeds", { upgrades, drum: "plain", talismans: [] })).toEqual(
       magazineOf(SEED_SHOOTER.magazine, upgrades),
     );
   });

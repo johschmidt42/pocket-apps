@@ -23,6 +23,34 @@ it("says that the game is lost", () => {
   expect(screen.getByText("Not one spot left.")).toBeVisible();
 });
 
+it("names the pollen that the pollen pouch added", () => {
+  render(
+    <EndScreen
+      won
+      score={40}
+      campaign={{
+        result: {
+          pollen: 40,
+          all: 60,
+          noDamage: 0,
+          allPollen: 0,
+          pouch: 8,
+          gained: 48,
+          part: null,
+        },
+        spots: 5,
+        closed: false,
+        replayAsked: false,
+        onCancelReplay: vi.fn(),
+        onMap: vi.fn(),
+      }}
+      onAgain={vi.fn()}
+      onQuit={vi.fn()}
+    />,
+  );
+  expect(screen.getByText("Pollen pouch: +8")).toBeInTheDocument();
+});
+
 it("after a won level of the campaign, shows its pollen, and its bonus, but not all pollen and the spots of Seven, and leads to the map or the main menu", async () => {
   const onMap = vi.fn();
   const onAgain = vi.fn();
@@ -37,6 +65,7 @@ it("after a won level of the campaign, shows its pollen, and its bonus, but not 
           all: 40,
           noDamage: 8,
           allPollen: 4,
+          pouch: 0,
           gained: 52,
           part: null,
         },
@@ -82,6 +111,7 @@ it("shows no bonus after a level with damage", () => {
           all: 40,
           noDamage: 0,
           allPollen: 0,
+          pouch: 0,
           gained: 5,
           part: null,
         },
@@ -109,6 +139,7 @@ it("names the part after the last level of a journey", () => {
           all: 120,
           noDamage: 0,
           allPollen: 0,
+          pouch: 0,
           gained: 90,
           part: "tutorial",
         },
@@ -167,6 +198,7 @@ it("asks before the won level starts again: the player starts with the spots tha
           all: 40,
           noDamage: 0,
           allPollen: 0,
+          pouch: 0,
           gained: 40,
           part: null,
         },
@@ -195,7 +227,15 @@ it("has no button to play a beaten boss again", () => {
       won
       score={40}
       campaign={{
-        result: { pollen: 40, all: 40, noDamage: 0, allPollen: 0, gained: 40, part: null },
+        result: {
+          pollen: 40,
+          all: 40,
+          noDamage: 0,
+          allPollen: 0,
+          pouch: 0,
+          gained: 40,
+          part: null,
+        },
         spots: 7,
         closed: true,
         replayAsked: false,

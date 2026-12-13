@@ -18,6 +18,7 @@ import {
 import type { BossHeart, DropKind } from "../content/drops.ts";
 import type { ArmyPath, FlightPath } from "../content/enemies.ts";
 import type { EnemyKindName, MiniBossPhase, PhaseNumber } from "../content/enemies.ts";
+import type { Talisman } from "../content/talismans.ts";
 import { NO_UPGRADES, type Upgrades } from "../content/upgrades.ts";
 import type { PuffSize } from "../content/puffballs.ts";
 import type { RollSize } from "../content/rollers.ts";
@@ -112,6 +113,9 @@ export type Player = {
   core: SeedCore;
   /** The barrel of the "Kernspucker" (`SEED_BARRELS`): single, double or long. */
   barrel: SeedBarrel;
+  /** The step of the way of the stones and of the barrel, from 1 (`WAY_STEPS` in `content/forks.ts`). */
+  coreStep: number;
+  barrelStep: number;
   /** The drum of the "Kernspucker" (`SEED_DRUMS`). Its magazine: `magazineOfPlayer()`. */
   drum: SeedDrum;
   /**
@@ -126,13 +130,22 @@ export type Player = {
   hasGas: boolean;
   /** The charges of the special weapon that are left. `refillCharges()` fills them again. */
   charges: number;
+  /** The other special weapons that he carries, each with its own charges. `switchSpecial()` takes the first one. */
+  spareSpecials: SpareSpecial[];
   /** The next special shot is possible after this number of ticks. */
   specialTicks: number;
   /** The shield of dew (a drop, `content/drops.ts`): nothing hurts Seven for this number of ticks. */
   shieldTicks: number;
   /** The rush of sugar (a drop): the primary weapon fires faster and does not empty for this number of ticks. */
   rushTicks: number;
+  /** The talismans that he wears (`content/talismans.ts`). None in the free play. */
+  talismans: readonly Talisman[];
+  /** True while the eggshell (the talisman) is whole: it takes the next hit. */
+  eggshell: boolean;
 };
+
+/** A special weapon that Seven carries and does not use now, with its charges. */
+export type SpareSpecial = { kind: SpecialWeapon; charges: number };
 
 /**
  * A chestnut rocket or a silk bomb in its flight. The rocket flies straight up and gets faster. The silk bomb flies
@@ -153,7 +166,14 @@ export type SpecialShot = {
 };
 
 /** The burst of a special shot in this tick: the burst of a rocket, or the net of a silk bomb. */
-export type SpecialBurst = { kind: SpecialWeapon; x: number; y: number };
+export type SpecialBurst = {
+  kind: SpecialWeapon;
+  x: number;
+  y: number;
+  /** The size of its circle and the strength of its effect: 1 without the upgrade "blast". */
+  size: number;
+  power: number;
+};
 
 /**
  * The silk around a wrapped enemy. While `wrapTicks` is over 0, the enemy does not move and does not attack. Then the
@@ -2270,6 +2290,8 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       special: DEFAULT_SPECIAL,
       core: "plain",
       barrel: "single",
+      coreStep: 1,
+      barrelStep: 1,
       drum: "plain",
       onlyPrimary: false,
       hasGas: true,
@@ -2277,9 +2299,12 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       perched: false,
       heading: 0,
       charges: SPECIAL.charges,
+      spareSpecials: [],
       specialTicks: 0,
       shieldTicks: 0,
       rushTicks: 0,
+      talismans: [],
+      eggshell: false,
     },
     puffs: [],
     seeds: [],

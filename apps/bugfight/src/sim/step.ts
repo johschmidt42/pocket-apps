@@ -14,7 +14,7 @@ import { nextWave } from "./round.ts";
 import { moveCocoons } from "./cocoons.ts";
 import { clamp } from "./curves.ts";
 import { burnEnemies, drySticky } from "./core-effects.ts";
-import { fireSpecial, moveSpecials, specialHits } from "./specials.ts";
+import { fireSpecial, moveSpecials, specialHits, switchSpecial } from "./specials.ts";
 import { PLAYER_MARGIN, type GameState } from "./state.ts";
 import { moveStink } from "./stink.ts";
 import { fireWeapons, moveShots, weaponHits } from "./weapon-kinds.ts";
@@ -39,6 +39,9 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
     if (player.hasGas) {
       if (input.weapon === "next") player.weapon = nextWeapon(player.weapon, player.primary);
       if (input.weapon === "spray") player.weapon = "spray";
+    } else if (input.weapon === "next") {
+      // Then the same input changes the special weapon, if he carries more than one.
+      switchSpecial(player);
     }
     if (input.weapon === "primary") player.weapon = player.primary;
   }

@@ -297,6 +297,14 @@ test("a clump that is far from Seven does not fly to him", () => {
   expect(clump.x).toBe(state.player.x + LOOT.magnetDistance + 60);
 });
 
+test("rubbed amber pulls the clumps from farther away", () => {
+  const state = emptyField();
+  state.player.talismans = ["amber"];
+  state.loot.push(grainAt(state.player.x + LOOT.magnetDistance + 60, state.player.y));
+  run(state, 0.5);
+  expect(state.score).toBe(1);
+});
+
 test("a dead Seven collects nothing", () => {
   const state = emptyField();
   state.over = "lost";

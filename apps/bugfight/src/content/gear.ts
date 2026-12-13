@@ -1,0 +1,56 @@
+import { isOneOf } from "@pocket-apps/core/one-of";
+import type { CampaignProgress } from "../schema.ts";
+import { FORK_WAYS, forkOf, withWay, type ForkWay } from "./forks.ts";
+import { wear, type Slots } from "./slots.ts";
+import { TALISMANS, type Talisman } from "./talismans.ts";
+import { DEFAULT_SPECIAL, SPECIAL_WEAPONS, type SpecialWeapon } from "./weapons.ts";
+
+/**
+ * The gear of Seven: what he owns and what he uses in the next level. The player changes it on the map, for free (the
+ * user's wish, 2026-12-13: with both ways of a fork, he can change between them there whenever he wants).
+ */
+
+/** The part of the progress that Seven takes into a level (`equip()` in `sim/upgrades.ts`). */
+export type Gear = Pick<CampaignProgress, "upgrades" | "forks" | "ways" | "specials" | "talismans">;
+
+/** A thing that Seven can use or put aside. */
+export type GearItem = ForkWay | SpecialWeapon | Talisman;
+
+/** The special weapons at the start of the campaign: the chestnut rocket. */
+export const FIRST_SPECIALS: Slots<SpecialWeapon> = {
+  owned: [DEFAULT_SPECIAL],
+  worn: [DEFAULT_SPECIAL],
+  places: 1,
+};
+
+/** All things that Seven owns and can use, in a fixed order, and if he uses each one now. */
+export function gearOf(progress: CampaignProgress): { item: GearItem; worn: boolean }[] {
+  const { forks, ways, specials, talismans } = progress;
+  return [
+    ...FORK_WAYS.filter((way) => (ways[way] ?? 0) > 0).map((way) => ({
+      item: way,
+      worn: forks[forkOf(way).part] === way,
+    })),
+    ...SPECIAL_WEAPONS.filter((special) => specials.owned.includes(special)).map((special) => ({
+      item: special,
+      worn: specials.worn.includes(special),
+    })),
+    ...TALISMANS.filter((talisman) => talismans.owned.includes(talisman)).map((talisman) => ({
+      item: talisman,
+      worn: talismans.worn.includes(talisman),
+    })),
+  ];
+}
+
+/** Seven uses this thing from now on. The same progress if he does not own it or uses it already. */
+export function progressWearing(progress: CampaignProgress, item: GearItem): CampaignProgress {
+  const found = gearOf(progress).find((one) => one.item === item);
+  if (found === undefined || found.worn) return progress;
+  if (isOneOf(SPECIAL_WEAPONS, item)) {
+    return { ...progress, specials: wear(progress.specials, item) };
+  }
+  if (isOneOf(TALISMANS, item)) {
+    return { ...progress, talismans: wear(progress.talismans, item) };
+  }
+  return { ...progress, forks: withWay(progress.forks, item) };
+}

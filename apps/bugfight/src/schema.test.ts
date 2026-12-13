@@ -4,8 +4,8 @@ import { DEFAULT_ROUND } from "./content/rounds.ts";
 import { schema } from "./schema.ts";
 
 describe("the data file of Bugfight", () => {
-  it("is at schema version 10: the campaign keeps the ways of the forks of the Kernspucker, and the pollen of each level", () => {
-    expect(currentVersion(schema)).toBe(10);
+  it("is at schema version 11: the campaign keeps the ways with their steps, the special weapons and the talismans", () => {
+    expect(currentVersion(schema)).toBe(11);
   });
 
   it("starts with the default setup and no records", () => {
@@ -18,9 +18,12 @@ describe("the data file of Bugfight", () => {
     expect(initial.campaign).toEqual({
       cleared: [],
       pollen: 0,
-      upgrades: { strength: 0, magazine: 0 },
+      upgrades: { strength: 0, magazine: 0, blast: 0, charges: 0 },
       spots: 7,
       forks: { core: "plain", barrel: "single", drum: "plain" },
+      ways: {},
+      specials: { owned: ["rocket"], worn: ["rocket"], places: 1 },
+      talismans: { owned: [], worn: [], places: 1 },
       earned: {},
     });
   });

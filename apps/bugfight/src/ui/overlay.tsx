@@ -2,7 +2,7 @@ import type { FrameLimit } from "../content/frame-limits.ts";
 import type { SaveStatus } from "@pocket-apps/core/data-file";
 import { BossDisplay } from "./boss-display.tsx";
 import { WorkshopScreen } from "./workshop-screen.tsx";
-import { canLeave, highestFirePower, isClosed, waysIn } from "../content/campaign.ts";
+import { canLeave, highestFirePower, isClosed } from "../content/campaign.ts";
 import { WaveBanner } from "./wave-banner.tsx";
 import { SaveIndicator } from "./save-indicator.tsx";
 import { BoostTimers } from "./boost-timers.tsx";
@@ -13,6 +13,7 @@ import type { Screen } from "../game/flow.ts";
 import type { Game } from "../game/game.ts";
 import { DebugPanel } from "./debug-panel.tsx";
 import { CampaignScreen } from "./campaign-screen.tsx";
+import { GearScreen } from "./gear-screen.tsx";
 import { EndScreen } from "./end-screen.tsx";
 import { FullscreenButton } from "./fullscreen-button.tsx";
 import { Hud } from "./hud.tsx";
@@ -172,6 +173,7 @@ export function Overlay({
           sevenColor={info.sevenColor}
           onLevel={game.chooseLevel}
           onSkipTutorial={game.skipTutorial}
+          onGear={game.openGear}
           onStart={game.start}
           replayAsked={info.replayAsked}
           onCancelReplay={game.cancelReplay}
@@ -244,19 +246,23 @@ export function Overlay({
       {info.screen === "workshop" && info.level?.kind === "workshop" && (
         <WorkshopScreen
           greeting={info.level.greeting ?? "promise"}
-          offers={info.level.offers}
-          upTo={info.level.upTo}
+          shop={info.level}
           highest={highestFirePower(info.level)}
-          ways={waysIn(info.level, info.progress)}
-          fork={info.level.fork ?? null}
           wayFree={info.wayFree}
           canGo={canLeave(info.level, info.progress)}
           progress={info.progress}
-          onBuy={game.buyUpgrade}
-          onTakeWay={game.takeWay}
-          onBuySpot={game.buySpot}
+          onBuy={game.buy}
           onHover={game.hoverWorkbench}
           onDone={game.leaveWorkshop}
+        />
+      )}
+      {info.screen === "gear" && info.level !== null && (
+        <GearScreen
+          progress={info.progress}
+          highest={highestFirePower(info.level)}
+          onWear={game.wear}
+          onHover={game.hoverWorkbench}
+          onBack={game.back}
         />
       )}
       {(info.screen === "won" || info.screen === "lost") && (

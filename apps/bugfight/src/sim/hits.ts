@@ -15,7 +15,7 @@ import {
   STAYING_BREAK_SECONDS,
   WAVE_BREAK_SECONDS,
 } from "../content/tuning.ts";
-import { BURNING_GLASS, DANDELION, lensOf, SEED_SHOOTER } from "../content/weapons.ts";
+import { BURNING_GLASS, DANDELION, lensOf, ofStep, SEED_SHOOTER } from "../content/weapons.ts";
 import { isWrapped } from "./cocoons.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import { isLootless, isReachable, simOf, type HitBy } from "./enemy-kinds.ts";
@@ -230,13 +230,13 @@ function flyOn(state: GameState, seed: Seed, enemy: Enemy, events: SimEvent[]): 
     case "piercer":
       if (seed.pierce <= 0) return [];
       seed.pierce -= 1;
-      seed.damage *= SEED_SHOOTER.pierceDamage;
+      seed.damage *= ofStep(SEED_SHOOTER.pierceDamage, state.player.coreStep);
       seed.hit.push(enemy.id);
       events.push({ type: "seed-pierce", x: seed.x, y: seed.y });
       return [seed];
     case "splitter":
       events.push({ type: "seed-split", x: seed.x, y: seed.y });
-      return splintersOf(seed, enemy.id);
+      return splintersOf(seed, enemy.id, state.player.coreStep);
     // A chili stone sets a living enemy on fire, a resin stone sticks it.
     case "chili":
       if (enemy.hitPoints > 0 && ignite(state, enemy, seed.damage)) {
@@ -516,13 +516,19 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
 
   // The drop that hit Seven is gone.
   if (drop !== -1) state.drops.splice(drop, 1);
+  player.safeTicks = Math.round(PLAYER.safeSeconds * TICKS_PER_SECOND);
+  player.stink = 0;
+  // The eggshell (a talisman) takes the first hit of the level, and breaks: Seven loses nothing.
+  if (player.eggshell) {
+    player.eggshell = false;
+    events.push({ type: "eggshell-broken", x: player.x, y: player.y });
+    return;
+  }
   // A hit costs only spots. The fire power stays: the user does not want to lose a level.
   // A burst or the sting of some kinds (the hornet) costs more spots.
   // When several enemies touch him, the most costly sting counts.
   const sting = Math.max(1, ...bodies.map((body) => simOf(body.kind).stingSpots ?? 1));
   player.spots = Math.max(player.spots - (blast ? CATERPILLAR.blastSpots : sting), 0);
-  player.safeTicks = Math.round(PLAYER.safeSeconds * TICKS_PER_SECOND);
-  player.stink = 0;
   events.push({ type: "player-hit" });
   if (player.spots <= 0) {
     state.over = "lost";

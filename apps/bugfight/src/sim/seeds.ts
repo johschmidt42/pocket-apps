@@ -1,10 +1,11 @@
 import { roundsUsed, rushed } from "./drops.ts";
+import { TALISMAN } from "../content/talismans.ts";
 import { MUZZLE_Y } from "../content/tuning.ts";
-import { barrelOf, seedsOf, SEED_SHOOTER, type SeedCore } from "../content/weapons.ts";
+import { barrelOf, ofStep, seedsOf, SEED_SHOOTER, type SeedCore } from "../content/weapons.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { cycleMagazine } from "./magazine.ts";
-import type { Enemy, GameState, Seed } from "./state.ts";
+import type { Enemy, GameState, Player, Seed } from "./state.ts";
 import { magazineOfPlayer } from "./upgrades.ts";
 
 /**
@@ -17,7 +18,11 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
   // In the rush of sugar, it fires faster and does not empty.
   const spec = rushed(magazineOfPlayer("seeds", player), player);
   const result = cycleMagazine(player.gauges.seeds, spec, wanted, (left) => {
-    const { count, damage, radius, speed, gap } = barrelOf(player.barrel, seedsOf(player.level));
+    const { count, damage, radius, speed, gap } = barrelOf(
+      player.barrel,
+      seedsOf(player.level),
+      player.barrelStep,
+    );
     const used = roundsUsed(player, 1);
     // The last shot of the finale drum: blast stones, larger.
     const finale = player.drum === "finale" && used > 0 && left <= used;
@@ -32,9 +37,9 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
         speedX: 0,
         speedY: speed,
         radius: finale ? radius * SEED_SHOOTER.drums.finale.size : radius,
-        damage: damage * DAMAGE_OF_CORE[player.core],
+        damage: damage * DAMAGE_OF_CORE[player.core] * hornFactor(player),
         kind: KIND_OF_CORE[player.core],
-        pierce: player.core === "pierce" ? weapon.pierceThrough : 0,
+        pierce: player.core === "pierce" ? ofStep(weapon.pierceThrough, player.coreStep) : 0,
         finale,
         hit: [],
       });
@@ -49,6 +54,12 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
     events.push(left === 1 ? { type: "finale-ready" } : { type: "finale-tick", left });
   }
   if (result === "emptied") events.push({ type: "drum-empty" });
+}
+
+/** The horn of the rhino beetle (a talisman): with few spots, the stones of Seven hit harder. */
+function hornFactor({ talismans, spots }: Player): number {
+  const { horn } = TALISMAN;
+  return talismans.includes("horn") && spots <= horn.spots ? horn.damage : 1;
 }
 
 /** The finale drum ticks from this number of stones left (the glow of `render/finale-view.ts` starts there too). */
@@ -110,13 +121,14 @@ const DAMAGE_OF_CORE: Record<SeedCore, number> = {
 
 /**
  * The splinters of a splitting stone at its hit on an enemy: they fly on up, to the left and to the right, smaller and
- * weaker. They do not hit this enemy again.
+ * weaker. They do not hit this enemy again. Each step of the way gives one more splinter.
  */
-export function splintersOf(seed: Seed, enemyId: number): Seed[] {
-  const { count, angle, speed, damage, radius } = SEED_SHOOTER.split;
+export function splintersOf(seed: Seed, enemyId: number, step = 1): Seed[] {
+  const { angle, speed, damage, radius } = SEED_SHOOTER.split;
+  const count = ofStep(SEED_SHOOTER.split.count, step);
   const along = Math.hypot(seed.speedX, seed.speedY) * speed;
   return Array.from({ length: count }, (_, index) => {
-    const turn = count > 1 ? angle * (2 * (index / (count - 1)) - 1) : 0;
+    const turn = angle * (2 * (index / (count - 1)) - 1);
     return {
       x: seed.x,
       y: seed.y,

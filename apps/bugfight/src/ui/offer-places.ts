@@ -1,18 +1,24 @@
-import type { WorkbenchPlace } from "../render/workbench-view.ts";
+import type { BenchPlace } from "../render/bench-places.ts";
 
 /**
- * Each place of the workbench (`WORKBENCH_PLACES`) as classes: its middle in percent of the field, and
- * the size of its button (1.3 times the thing), and if its tag hangs over it (a thing near the bottom edge: under it,
- * its tag with its text did not fit). The classes are written out (Tailwind needs whole class names); a
- * test checks them against the places.
+ * Each place of the workbench (`BENCH_PLACES`) as classes: its middle in percent of the field, and the size of its button
+ * (1.2 times the thing). The classes are written out (Tailwind needs whole class names); a test checks them against the
+ * places.
  */
-export const OFFER_PLACES: Record<
-  WorkbenchPlace,
-  { place: string; size: string; tagAbove: boolean }
-> = {
-  top: { place: "left-[15.0%] top-[28.89%]", size: "size-[9.75cqw]", tagAbove: false },
-  bottom: { place: "left-[13.75%] top-[66.67%]", size: "size-[10.56cqw]", tagAbove: false },
-  spot: { place: "left-[66.88%] top-[78.89%]", size: "size-[8.53cqw]", tagAbove: true },
-  swap: { place: "left-[65.63%] top-[27.78%]", size: "size-[8.94cqw]", tagAbove: false },
-  barrelSwap: { place: "left-[28.12%] top-[43.33%]", size: "size-[8.94cqw]", tagAbove: false },
+export const OFFER_PLACES: Record<BenchPlace, { place: string; size: string }> = {
+  a1: { place: "left-[6.88%] top-[33.33%]", size: "size-[6.90cqw]" },
+  b1: { place: "left-[18.75%] top-[33.33%]", size: "size-[6.90cqw]" },
+  a2: { place: "left-[6.88%] top-[57.22%]", size: "size-[6.90cqw]" },
+  b2: { place: "left-[18.75%] top-[57.22%]", size: "size-[6.90cqw]" },
+  a3: { place: "left-[6.88%] top-[81.33%]", size: "size-[6.90cqw]" },
+  b3: { place: "left-[18.75%] top-[81.33%]", size: "size-[6.90cqw]" },
+  c1: { place: "left-[57.50%] top-[33.33%]", size: "size-[6.90cqw]" },
+  d1: { place: "left-[69.38%] top-[33.33%]", size: "size-[6.90cqw]" },
+  c2: { place: "left-[57.50%] top-[57.22%]", size: "size-[6.90cqw]" },
+  d2: { place: "left-[69.38%] top-[57.22%]", size: "size-[6.90cqw]" },
+  e2: { place: "left-[81.25%] top-[57.22%]", size: "size-[6.90cqw]" },
+  c3: { place: "left-[57.50%] top-[81.33%]", size: "size-[6.90cqw]" },
+  d3: { place: "left-[69.38%] top-[81.33%]", size: "size-[6.90cqw]" },
+  e3: { place: "left-[81.25%] top-[81.33%]", size: "size-[6.90cqw]" },
+  spot: { place: "left-[82.50%] top-[83.33%]", size: "size-[6.90cqw]" },
 };

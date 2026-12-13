@@ -1,7 +1,8 @@
 import type { FrameLimit } from "../content/frame-limits.ts";
 import type { Language } from "@pocket-apps/core/language";
-import type { UpgradeName } from "../content/upgrades.ts";
 import type { Fork, ForkWay } from "../content/forks.ts";
+import type { WorkbenchItem } from "../content/workshop.ts";
+import type { BenchZone } from "../render/bench-places.ts";
 import { createContext, useContext } from "react";
 import type { SceneName } from "../content/scenes.ts";
 import type { Fight } from "../content/rounds.ts";
@@ -1021,7 +1022,7 @@ const ENGLISH = {
     night: "Night",
   } satisfies Record<SceneName, string>,
   controls:
-    "Mouse: fly · Left click: fire · Right click or F: special · Wheel, 1 or 2: switch weapon · Esc: pause",
+    "Mouse: fly · Left click: fire · Right click or F: special · Wheel or E: switch weapon · Esc: pause",
   pause: "Paused",
   resume: "Resume",
   mainMenu: "Main menu",
@@ -1106,7 +1107,7 @@ const ENGLISH = {
     grains:
       "The seed cracker is down! While the ants sweep up its grains, I make your weapons better. Pollen?",
     ahead: "I ran ahead. The queen is very near: get strong!",
-    fork: "Two ways for your stones! Choose one. It stays with you: a swap later costs many pollen.",
+    fork: "Two ways for your stones! One is a gift. The other one costs many pollen later. And I sell more things!",
     barrel:
       "The queen is beaten? My sisters told me! In the forest, the shells are hard. Choose a new barrel!",
     leaves:
@@ -1127,30 +1128,39 @@ const ENGLISH = {
   /** Over the button "Continue" of the workshop. */
   workshopOnce: "You visit each workshop only once.",
   workshopDone: "Continue",
-  /** An upgrade of the workshop: its name and what it does. */
-  upgradeNames: {
+  /** The names of the three mats on the workbench. */
+  benchZones: {
+    weapon: "Seed Spitter",
+    special: "Special weapon",
+    talisman: "Talismans",
+  } satisfies Record<BenchZone, string>,
+  /** Each thing on the workbench: its name and what it does. */
+  itemNames: {
     strength: "Strength",
     magazine: "Bigger magazine",
-  } satisfies Record<UpgradeName, string>,
-  upgradeTexts: {
-    strength: "Your fire power starts one level higher.",
-    magazine: "Your primary weapon holds 15 % more shots.",
-  } satisfies Record<UpgradeName, string>,
-  /** The price of an upgrade, the button that buys it, and the mark of an upgrade that the player has. */
-  upgradePrice: (pollen: number) => `${String(pollen)} pollen`,
-  /** A thing on the workbench of the workshop, for a screen reader: its name, its text and its price. */
-  buyOffer: (name: string, text: string, pollen: number) =>
-    `${name}: ${text} Buy for ${String(pollen)} pollen`,
-  buyUpgrade: "Buy",
-  upgradeBought: "Bought",
-  /** A way of a fork in the workshop: its name, what it does, and its marks. */
-  wayNames: {
+    blast: "Blast",
+    charges: "Extra charge",
     pierce: "Piercing stones",
     split: "Splitting stones",
     double: "Double barrel",
     long: "Long barrel",
-  } satisfies Record<ForkWay, string>,
-  wayTexts: {
+    rocket: "Chestnut Rocket",
+    silk: "Silk Bomb",
+    "special-place": "Double holster",
+    pouch: "Pollen pouch",
+    eggshell: "Eggshell",
+    amber: "Amber",
+    wing: "Dragonfly wing",
+    clover: "Lucky clover",
+    horn: "Beetle horn",
+    spot: "A spot",
+  } satisfies Record<WorkbenchItem, string>,
+  itemTexts: {
+    strength: "Your fire power starts one level higher.",
+    magazine: "Your primary weapon holds 15 % more shots.",
+    blast:
+      "Your special weapon reaches 12 % farther and is 25 % stronger: more damage of the rocket, a longer time in the silk.",
+    charges: "One more charge for your special weapon in each level.",
     pierce:
       "Each stone flies through the first enemy and hits the next one with 75 % of its damage. Strong against columns and tough enemies.",
     split:
@@ -1158,32 +1168,65 @@ const ENGLISH = {
     double:
       "Two stones side by side with 70 % of the damage each. Strong against swarms and wide blocks.",
     long: "The stones fly 25 % faster and hit with 140 % of the damage. Strong against shells and bosses.",
-  } satisfies Record<ForkWay, string>,
-  /** The hint at a fork, the price of a free way, and the mark of the way that the player took. */
-  forkHints: {
-    core: "Choose a way for your stones",
-    barrel: "Choose a barrel",
-  } satisfies Record<Fork["part"], string>,
+    rocket: "Flies straight up and bursts at the first enemy: much damage in a big circle.",
+    silk: "Wraps all enemies in its net for 3 seconds. They do not move and do not attack.",
+    "special-place":
+      "Carry two special weapons, each with its own charges. The mouse wheel or the key E changes between them.",
+    pouch: "Each level that you win gives you 20 % more pollen.",
+    eggshell: "You start each level in an eggshell. It takes the first hit, then it breaks.",
+    amber: "Pollen and bubbles fly to you from more than twice as far away.",
+    wing: "Your magazine fills again 40 % faster.",
+    clover: "Enemies drop bubbles more often.",
+    horn: "With one or two spots left, your stones hit 40 % harder.",
+    spot: "One more spot on your wing covers: one more life. Your spots stay from level to level.",
+  } satisfies Record<WorkbenchItem, string>,
+  /** What the steps 2 and 3 of a way do. */
+  wayStepTexts: {
+    pierce: [
+      "Each stone flies through two enemies and keeps 85 % of its damage each time.",
+      "Each stone flies through three enemies with its full damage.",
+    ],
+    split: ["Each stone bursts into three splinters.", "Each stone bursts into four splinters."],
+    double: [
+      "Your two stones hit with 80 % of the damage each.",
+      "Your two stones hit with 90 % of the damage each.",
+    ],
+    long: [
+      "Your stones hit with 160 % of the damage.",
+      "Your stones hit with 180 % of the damage.",
+    ],
+  } satisfies Record<ForkWay, [string, string]>,
+  /** What the next step of a way does. */
+  nextStep: (text: string) => `Next step: ${text}`,
+  /** The marks on the tag of a thing: its price, what Seven lacks, and why there is nothing to buy. */
+  pollenPrice: (pollen: number) => `${String(pollen)} pollen`,
+  pollenMissing: (pollen: number) => `${String(pollen)} too few`,
+  moreLater: "In the next chapter",
+  fullyUpgraded: "Highest step",
+  owned: "Yours",
   wayFree: "Free",
   wayTaken: "Your way",
-  /** The text of a swap: the way that the swap replaces. */
-  swapText: (taken: ForkWay) => {
-    const old = {
-      pierce: "They replace your piercing stones.",
-      split: "They replace your splitting stones.",
-      double: "It replaces your double barrel.",
-      long: "It replaces your long barrel.",
-    } satisfies Record<ForkWay, string>;
-    return old[taken];
-  },
-  /** A thing on the workbench of the workshop, for a screen reader: a way that the player takes for free. */
-  takeWay: (name: string, text: string) => `${name}: ${text} Take it for free`,
-  /** The spots of Seven in the workshop: his lives. They stay from level to level. */
-  spotOffer: "A spot",
-  spotOfferText:
-    "One more spot on your wing covers: one more life. Your spots stay from level to level.",
   spotsFull: "All spots",
   spotsOwned: (spots: number, most: number) => `Your spots: ${String(spots)} of ${String(most)}`,
+  /** The steps of a thing, for a screen reader. */
+  stepsOf: (has: number, all: number) => `Step ${String(has)} of ${String(all)}.`,
+  /** A thing on the workbench, for a screen reader: its name, its text and what the click does. */
+  buyOffer: (name: string, text: string, pollen: number) =>
+    `${name}: ${text} Buy for ${String(pollen)} pollen`,
+  takeWay: (name: string, text: string) => `${name}: ${text} Take it for free`,
+  /** The hint at a fork. */
+  forkHints: {
+    core: "Choose a way for your stones: it is free",
+    barrel: "Choose a barrel: it is free",
+  } satisfies Record<Fork["part"], string>,
+  /** The gear of Seven, from the map: its button and heading, its hint, and the marks on the tags. */
+  gear: "Gear",
+  gearHint: "Click a thing to use it. Changing is free.",
+  worn: "In use",
+  wear: "Use",
+  wearItem: (name: string, text: string) => `${name}: ${text} Use it`,
+  talismanPlaces: (places: number) =>
+    places === 1 ? "You wear one talisman at a time." : `You wear ${String(places)} talismans.`,
   /** After a lost level of the campaign: the spots of the next try. */
   nextTrySpots: (spots: number) => `Your next try starts with ${String(spots)} spots.`,
   /** The bar at the top of a level of the campaign: the way to the goal, for a screen reader. */
@@ -1255,6 +1298,8 @@ const ENGLISH = {
     chapter1: "Chapter 1 cleared!",
     chapter2: "Chapter 2 cleared!",
   } satisfies Record<PartId, string>,
+  /** The grains that the pollen pouch (a talisman) added. */
+  pouchBonus: (bonus: number) => `Pollen pouch: +${String(bonus)}`,
   noDamageBonus: (bonus: number) => `No damage bonus: +${String(bonus)}`,
   allPollenBonus: (bonus: number) => `All pollen bonus: +${String(bonus)}`,
   /** After the last level of a part: the next chapter starts with all spots. */
@@ -2290,7 +2335,7 @@ const GERMAN: Texts = {
     night: "Nacht",
   },
   controls:
-    "Maus: fliegen · Links: Waffe · Rechts oder F: Spezial · Rad, 1, 2: Waffe wechseln · Esc: Pause",
+    "Maus: fliegen · Links: Waffe · Rechts oder F: Spezial · Rad oder E: Waffe wechseln · Esc: Pause",
   pause: "Pause",
   resume: "Weiter",
   mainMenu: "Hauptmenü",
@@ -2364,7 +2409,7 @@ const GERMAN: Texts = {
     grains:
       "Der Körnerknacker ist erledigt! Während die Ameisen seine Körner auffegen, mache ich deine Waffen besser. Pollen?",
     ahead: "Ich bin vorausgelaufen. Die Königin ist ganz nah: Mach dich stark!",
-    fork: "Zwei Wege für deine Kerne! Wähle einen. Er bleibt bei dir: Ein Tausch kostet später viele Pollen.",
+    fork: "Zwei Wege für deine Kerne! Einen schenke ich dir. Der andere kostet später viele Pollen. Und ich verkaufe noch mehr!",
     barrel:
       "Die Königin ist besiegt? Meine Schwestern haben es erzählt! Im Wald sind die Panzer hart. Wähle einen neuen Lauf!",
     leaves:
@@ -2382,22 +2427,33 @@ const GERMAN: Texts = {
   workshopPoor: "Du hast zu wenig Pollen. Sammle mehr in den Leveln.",
   workshopOnce: "Du besuchst jede Werkstatt nur einmal.",
   workshopDone: "Weiter",
-  upgradeNames: { strength: "Stärke", magazine: "Größeres Magazin" },
-  upgradeTexts: {
-    strength: "Deine Feuerkraft startet eine Stufe höher.",
-    magazine: "Deine Hauptwaffe fasst 15 % mehr Schuss.",
-  },
-  upgradePrice: (pollen) => `${String(pollen)} Pollen`,
-  buyOffer: (name, text, pollen) => `${name}: ${text} Kaufen für ${String(pollen)} Pollen`,
-  buyUpgrade: "Kaufen",
-  upgradeBought: "Gekauft",
-  wayNames: {
+  benchZones: { weapon: "Kernspucker", special: "Spezialwaffe", talisman: "Talismane" },
+  itemNames: {
+    strength: "Stärke",
+    magazine: "Größeres Magazin",
+    blast: "Sprengkraft",
+    charges: "Extra-Ladung",
     pierce: "Durchschlag-Kerne",
     split: "Splitter-Kerne",
     double: "Doppellauf",
     long: "Langer Lauf",
+    rocket: "Kastanien-Rakete",
+    silk: "Seidenbombe",
+    "special-place": "Doppelholster",
+    pouch: "Pollenbeutel",
+    eggshell: "Eierschale",
+    amber: "Bernstein",
+    wing: "Libellenflügel",
+    clover: "Glücksklee",
+    horn: "Käferhorn",
+    spot: "Ein Lebenspunkt",
   },
-  wayTexts: {
+  itemTexts: {
+    strength: "Deine Feuerkraft startet eine Stufe höher.",
+    magazine: "Deine Hauptwaffe fasst 15 % mehr Schuss.",
+    blast:
+      "Deine Spezialwaffe reicht 12 % weiter und ist 25 % stärker: mehr Schaden der Rakete, längere Zeit in der Seide.",
+    charges: "Eine Ladung mehr für deine Spezialwaffe in jedem Level.",
     pierce:
       "Jeder Kern fliegt durch den ersten Gegner und trifft den nächsten mit 75 % seines Schadens. Stark gegen Kolonnen und zähe Gegner.",
     split:
@@ -2405,23 +2461,60 @@ const GERMAN: Texts = {
     double:
       "Zwei Kerne nebeneinander mit je 70 % des Schadens. Stark gegen Schwärme und breite Blöcke.",
     long: "Die Kerne fliegen 25 % schneller und treffen mit 140 % des Schadens. Stark gegen Panzer und Bosse.",
+    rocket: "Fliegt geradeaus und platzt am ersten Gegner: viel Schaden in einem großen Kreis.",
+    silk: "Wickelt alle Gegner in ihrem Netz für 3 Sekunden ein. Sie bewegen sich nicht und greifen nicht an.",
+    "special-place":
+      "Trage zwei Spezialwaffen, jede mit eigenen Ladungen. Mit dem Mausrad oder der Taste E wechselst du.",
+    pouch: "Jedes gewonnene Level gibt dir 20 % mehr Pollen.",
+    eggshell:
+      "Du startest jedes Level in einer Eierschale. Sie fängt den ersten Treffer ab und zerspringt.",
+    amber: "Pollen und Blasen fliegen dir aus mehr als doppelt so großer Entfernung zu.",
+    wing: "Dein Magazin füllt sich 40 % schneller.",
+    clover: "Gegner lassen öfter Blasen fallen.",
+    horn: "Mit einem oder zwei Lebenspunkten treffen deine Kerne 40 % härter.",
+    spot: "Ein Punkt mehr auf deinen Flügeldecken: ein Leben mehr. Deine Lebenspunkte bleiben von Level zu Level.",
   },
-  forkHints: { core: "Wähle einen Weg für deine Kerne", barrel: "Wähle einen Lauf" },
+  wayStepTexts: {
+    pierce: [
+      "Jeder Kern fliegt durch zwei Gegner und behält jedes Mal 85 % seines Schadens.",
+      "Jeder Kern fliegt mit vollem Schaden durch drei Gegner.",
+    ],
+    split: ["Jeder Kern zerplatzt in drei Splitter.", "Jeder Kern zerplatzt in vier Splitter."],
+    double: [
+      "Deine zwei Kerne treffen mit je 80 % des Schadens.",
+      "Deine zwei Kerne treffen mit je 90 % des Schadens.",
+    ],
+    long: [
+      "Deine Kerne treffen mit 160 % des Schadens.",
+      "Deine Kerne treffen mit 180 % des Schadens.",
+    ],
+  },
+  nextStep: (text) => `Nächste Stufe: ${text}`,
+  pollenPrice: (pollen) => `${String(pollen)} Pollen`,
+  pollenMissing: (pollen) => `Dir fehlen ${String(pollen)}`,
+  moreLater: "Im nächsten Kapitel",
+  fullyUpgraded: "Höchste Stufe",
+  owned: "Gehört dir",
   wayFree: "Gratis",
   wayTaken: "Dein Weg",
-  swapText: (taken) =>
-    ({
-      pierce: "Sie ersetzen deine Durchschlag-Kerne.",
-      split: "Sie ersetzen deine Splitter-Kerne.",
-      double: "Er ersetzt deinen Doppellauf.",
-      long: "Er ersetzt deinen langen Lauf.",
-    })[taken],
-  takeWay: (name, text) => `${name}: ${text} Gratis nehmen`,
-  spotOffer: "Ein Lebenspunkt",
-  spotOfferText:
-    "Ein Punkt mehr auf deinen Flügeldecken: ein Leben mehr. Deine Lebenspunkte bleiben von Level zu Level.",
   spotsFull: "Alle Lebenspunkte",
   spotsOwned: (spots, most) => `Deine Lebenspunkte: ${String(spots)} von ${String(most)}`,
+  stepsOf: (has, all) => `Stufe ${String(has)} von ${String(all)}.`,
+  buyOffer: (name, text, pollen) => `${name}: ${text} Kaufen für ${String(pollen)} Pollen`,
+  takeWay: (name, text) => `${name}: ${text} Gratis nehmen`,
+  forkHints: {
+    core: "Wähle einen Weg für deine Kerne: Er ist gratis",
+    barrel: "Wähle einen Lauf: Er ist gratis",
+  },
+  gear: "Ausrüstung",
+  gearHint: "Klick auf ein Ding, um es zu benutzen. Wechseln kostet nichts.",
+  worn: "Im Einsatz",
+  wear: "Benutzen",
+  wearItem: (name, text) => `${name}: ${text} Benutzen`,
+  talismanPlaces: (places) =>
+    places === 1
+      ? "Du trägst einen Talisman gleichzeitig."
+      : `Du trägst ${String(places)} Talismane.`,
   nextTrySpots: (spots) => `Dein nächster Versuch beginnt mit ${String(spots)} Lebenspunkten.`,
   levelProgress: "Weg zum Ziel",
   pollenSummary: "Deine Pollen",
@@ -2481,6 +2574,7 @@ const GERMAN: Texts = {
     chapter1: "Kapitel 1 geschafft!",
     chapter2: "Kapitel 2 geschafft!",
   },
+  pouchBonus: (bonus) => `Pollenbeutel: +${String(bonus)}`,
   noDamageBonus: (bonus) => `Bonus ohne Schaden: +${String(bonus)}`,
   allPollenBonus: (bonus) => `Bonus für alle Pollen: +${String(bonus)}`,
   newPollen: (gained) => `Neu für dich: +${String(gained)}`,

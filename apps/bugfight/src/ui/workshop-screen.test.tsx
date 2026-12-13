@@ -1,61 +1,53 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
-import {
-  BARREL_FORK,
-  NO_FORKS,
-  STONE_FORK,
-  SWAP_PRICE,
-  type Fork,
-  type ForkWay,
-} from "../content/forks.ts";
-import { NEW_PROGRESS } from "../content/campaign.ts";
-import { NO_UPGRADES, type Upgrades } from "../content/upgrades.ts";
+import { NEW_PROGRESS, type WorkshopGreeting } from "../content/campaign.ts";
+import { BARREL_FORK, NO_FORKS, STONE_FORK, WAY_PRICE } from "../content/forks.ts";
+import { NO_UPGRADES } from "../content/upgrades.ts";
+import { ONLY_SPOTS, type Shop, type Stock } from "../content/workshop.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { WorkshopScreen } from "./workshop-screen.tsx";
 
-/** The ways of a workshop: at a fork (`fork`), or the swaps of another workshop; and if the choice is free. */
-type Ways = { ways: ForkWay[]; fork: Fork | null; wayFree: boolean; canGo: boolean };
-const NO_WAYS: Ways = { ways: [], fork: null, wayFree: false, canGo: true };
+const STOCK: Stock = {
+  upgrades: { strength: 2, magazine: 1, blast: 1, charges: 0 },
+  waySteps: { core: 1, barrel: 0 },
+  specials: ["silk"],
+  specialPlaces: 1,
+  talismans: ["pouch", "eggshell"],
+};
 
-/** The workshop of the garden with this progress. Its callbacks are mocks. */
-function workshop(
-  progress: Partial<CampaignProgress> & { upgrades?: Upgrades } = {},
-  upTo: Upgrades = { strength: 1, magazine: 1 },
-  ways: Ways = NO_WAYS,
-) {
-  const calls = {
-    onBuy: vi.fn(),
-    onBuySpot: vi.fn(),
-    onTakeWay: vi.fn(),
-    onHover: vi.fn(),
-    onDone: vi.fn(),
+/** What a test can change in the view of the workshop. */
+type View = {
+  progress: Partial<CampaignProgress>;
+  shop: Shop;
+  wayFree: boolean;
+  canGo: boolean;
+  greeting: WorkshopGreeting;
+};
+
+/** A workshop of chapter 1. Seven has 155 pollen and all his spots. The callbacks are mocks. */
+function workshop(first: Partial<View> = {}) {
+  const calls = { onBuy: vi.fn(), onHover: vi.fn(), onDone: vi.fn() };
+  const view = (next: Partial<View>) => {
+    const { progress, ...rest } = { ...first, ...next };
+    return (
+      <WorkshopScreen
+        greeting="promise"
+        shop={{ stock: STOCK }}
+        highest={3}
+        wayFree={false}
+        canGo
+        {...rest}
+        progress={{ ...NEW_PROGRESS, pollen: 155, ...first.progress, ...progress }}
+        {...calls}
+      />
+    );
   };
-  const full: CampaignProgress = {
-    cleared: [],
-    pollen: 155,
-    upgrades: NO_UPGRADES,
-    spots: 7,
-    forks: NO_FORKS,
-    earned: {},
-    ...progress,
-  };
-  const view = (next: CampaignProgress, nextWays: Ways) => (
-    <WorkshopScreen
-      greeting="promise"
-      offers={ways.fork !== null ? [] : ["strength", "magazine"]}
-      upTo={upTo}
-      highest={3}
-      {...nextWays}
-      progress={next}
-      {...calls}
-    />
-  );
-  const { rerender } = render(view(full, ways));
+  const { rerender } = render(view({}));
   return {
     calls,
-    rerender: (next: Partial<CampaignProgress>, nextWays: Partial<Ways> = {}) => {
-      rerender(view({ ...full, ...next }, { ...ways, ...nextWays }));
+    rerender: (next: Partial<View>) => {
+      rerender(view(next));
     },
   };
 }
@@ -63,63 +55,76 @@ function workshop(
 it("shows the things on the workbench with their prices; a click on one buys it, and Continue goes on", async () => {
   const { calls } = workshop();
   expect(screen.getByRole("heading", { name: "Workshop" })).toBeVisible();
+  for (const zone of ["Seed Spitter", "Special weapon", "Talismans"]) {
+    expect(screen.getByRole("heading", { name: zone })).toBeVisible();
+  }
   expect(screen.getByRole("img", { name: "Your pollen: 155" })).toBeVisible();
   expect(screen.getByRole("status")).toHaveTextContent("Buy an upgrade");
-  const magazine = screen.getByRole("button", {
-    name: "Bigger magazine: Your primary weapon holds 15 % more shots. Buy for 150 pollen",
-  });
   const user = userEvent.setup();
-  await user.click(magazine);
+  await user.click(
+    screen.getByRole("button", {
+      name: "Bigger magazine: Step 0 of 2. Your primary weapon holds 15 % more shots. Buy for 150 pollen",
+    }),
+  );
   expect(calls.onBuy).toHaveBeenCalledWith("magazine");
+  await user.click(screen.getByRole("button", { name: /^Silk Bomb: .* Buy for 90 pollen$/ }));
+  expect(calls.onBuy).toHaveBeenLastCalledWith("silk");
+  // After a purchase, the hint is gone: the player knows what to do.
+  expect(screen.queryByRole("status")).not.toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Continue" }));
   expect(calls.onDone).toHaveBeenCalledOnce();
 });
 
-it("tells the picture which thing is under the pointer or has the focus, and shows its text on its tag", async () => {
+it("tells the picture which thing is under the pointer or has the focus, and the bubble says what it does", async () => {
   const { calls } = workshop();
   const user = userEvent.setup();
   const strength = screen.getByRole("button", { name: /^Strength:/ });
-  expect(screen.queryByText("Your fire power starts one level higher.")).not.toBeInTheDocument();
+  const text = "Your fire power starts one level higher.";
+  expect(screen.queryByText(text)).not.toBeInTheDocument();
   await user.hover(strength);
   expect(calls.onHover).toHaveBeenLastCalledWith("strength");
-  expect(screen.getByText("Your fire power starts one level higher.")).toBeInTheDocument();
+  expect(screen.getByText(text)).toBeInTheDocument();
   await user.unhover(strength);
   expect(calls.onHover).toHaveBeenLastCalledWith(null);
   await user.tab();
   expect(calls.onHover).toHaveBeenLastCalledWith("strength");
 });
 
-it("marks a bought upgrade, and hides the hint after a purchase", () => {
-  const { rerender } = workshop();
-  expect(screen.getByRole("status")).toHaveTextContent("Buy an upgrade");
-  rerender({ pollen: 5, upgrades: { strength: 1, magazine: 0 } });
-  expect(screen.getByRole("button", { name: "Strength: Bought" })).toHaveAttribute(
-    "aria-disabled",
-    "true",
-  );
-  expect(screen.queryByRole("status")).not.toBeInTheDocument();
-});
-
-it("says so when the pollen are too few for each thing, and a click buys nothing", async () => {
-  const { calls } = workshop({ pollen: 3, spots: 5 });
-  expect(screen.getByRole("status")).toHaveTextContent("too few pollen");
-  const strength = screen.getByRole("button", { name: /^Strength:/ });
-  expect(strength).toHaveAttribute("aria-disabled", "true");
-  await userEvent.setup().click(strength);
+it("names the pollen that Seven lacks for a thing, and a click on it buys nothing", async () => {
+  const { calls } = workshop();
+  const shell = screen.getByRole("button", {
+    name: /^Eggshell: .* 200 pollen\. 45 too few$/,
+  });
+  expect(shell).toHaveAttribute("aria-disabled", "true");
+  await userEvent.setup().click(shell);
   expect(calls.onBuy).not.toHaveBeenCalled();
 });
 
-it("sells the next steps in a later workshop: the steps of a workshop before do not count as bought here", () => {
-  workshop(
-    { pollen: 200, upgrades: { strength: 1, magazine: 1 } },
-    {
-      strength: 2,
-      magazine: 1,
+it("tells a thing at the end of this chapter from a thing that Seven has in full", () => {
+  workshop({
+    progress: {
+      upgrades: { strength: 2, magazine: 2, blast: 0, charges: 0 },
+      talismans: { owned: ["pouch"], worn: ["pouch"], places: 1 },
     },
-  );
-  expect(screen.getByRole("button", { name: /^Strength: .* Buy for 200 pollen$/ })).toBeVisible();
-  expect(screen.getByRole("button", { name: "Bigger magazine: Bought" })).toBeVisible();
-  expect(screen.getByRole("status")).toHaveTextContent("Buy an upgrade");
+  });
+  for (const name of [
+    "Strength: In the next chapter",
+    "Bigger magazine: Highest step",
+    "Pollen pouch: Yours",
+    "A spot: All spots",
+  ]) {
+    expect(screen.getByRole("button", { name })).toHaveAttribute("aria-disabled", "true");
+  }
+});
+
+it("says so when the pollen are too few for each thing, or when there is nothing more to buy", () => {
+  const { rerender } = workshop({ progress: { pollen: 3, spots: 5 } });
+  expect(screen.getByRole("status")).toHaveTextContent("too few pollen");
+  rerender({ shop: { stock: ONLY_SPOTS }, progress: { pollen: 60 } });
+  expect(screen.getByRole("status")).toHaveTextContent("Buy a spot");
+  expect(screen.queryByRole("button", { name: /^Strength/ })).not.toBeInTheDocument();
+  rerender({ shop: { stock: ONLY_SPOTS }, progress: { spots: 7 } });
+  expect(screen.getByRole("status")).toHaveTextContent("You have everything");
 });
 
 it.each([
@@ -129,58 +134,40 @@ it.each([
   ],
   ["ahead", "I ran ahead. The queen is very near: get strong!"],
 ] as const)("greets with the words of its place: %s", (greeting, words) => {
-  render(
-    <WorkshopScreen
-      offers={["strength", "magazine"]}
-      upTo={{ strength: 2, magazine: 1 }}
-      highest={3}
-      greeting={greeting}
-      {...NO_WAYS}
-      progress={{
-        cleared: [],
-        pollen: 0,
-        upgrades: NO_UPGRADES,
-        spots: 7,
-        forks: NO_FORKS,
-        earned: {},
-      }}
-      onTakeWay={vi.fn()}
-      onBuySpot={vi.fn()}
-      onBuy={vi.fn()}
-      onHover={vi.fn()}
-      onDone={vi.fn()}
-    />,
-  );
+  workshop({ greeting });
   expect(screen.getByText(words)).toBeVisible();
 });
 
-it("sells a spot of Seven at its rising price; with all spots, none is for sale", async () => {
-  const { calls, rerender } = workshop({ pollen: 30, spots: 4 });
+it("sells a spot of Seven at its rising price", async () => {
+  const { calls } = workshop({ progress: { pollen: 30, spots: 4 } });
   // The spot from 4 to 5 costs 20 pollen.
   const spot = screen.getByRole("button", {
     name: /^A spot: .*Your spots: 4 of 7\. Buy for 20 pollen$/,
   });
   await userEvent.setup().click(spot);
-  expect(calls.onBuySpot).toHaveBeenCalledOnce();
-  rerender({ spots: 7 });
-  expect(screen.getByRole("button", { name: "A spot: All spots" })).toBeVisible();
+  expect(calls.onBuy).toHaveBeenCalledWith("spot");
 });
 
-it("offers the two ways of a fork for free, and shows Continue only after the choice", async () => {
-  const fork = {
-    ways: ["pierce", "split"] satisfies ForkWay[],
-    fork: STONE_FORK,
+it("gives one of the two ways of a fork for free and sells the rest; Continue shows only after the choice", async () => {
+  const { calls, rerender } = workshop({
+    shop: { stock: STOCK, fork: STONE_FORK },
     wayFree: true,
     canGo: false,
-  };
-  const { calls, rerender } = workshop({ pollen: 0 }, NO_UPGRADES, fork);
+  });
   expect(screen.getByRole("status")).toHaveTextContent("Choose a way for your stones");
   expect(screen.queryByRole("button", { name: "Continue" })).not.toBeInTheDocument();
-  const split = screen.getByRole("button", { name: /^Splitting stones: .* Take it for free$/ });
-  await userEvent.setup().click(split);
-  expect(calls.onTakeWay).toHaveBeenCalledWith("split");
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("button", { name: /^Strength: .* Buy for 150 pollen$/ }));
+  expect(calls.onBuy).toHaveBeenLastCalledWith("strength");
+  // A purchase is not the choice: the hint stays.
+  expect(screen.getByRole("status")).toHaveTextContent("Choose a way for your stones");
+  await user.click(screen.getByRole("button", { name: /^Splitting stones: .* Take it for free$/ }));
+  expect(calls.onBuy).toHaveBeenLastCalledWith("split");
   // The player took the splitting stones: the other way stays free while the choice is free.
-  rerender({ forks: { ...NO_FORKS, core: "split" } }, { canGo: true });
+  rerender({
+    progress: { ways: { split: 1 }, forks: { ...NO_FORKS, core: "split" } },
+    canGo: true,
+  });
   expect(screen.getByRole("button", { name: "Splitting stones: Your way" })).toHaveAttribute(
     "aria-disabled",
     "true",
@@ -188,99 +175,58 @@ it("offers the two ways of a fork for free, and shows Continue only after the ch
   expect(
     screen.getByRole("button", { name: /^Piercing stones: .* Take it for free$/ }),
   ).toBeVisible();
-  expect(screen.queryByRole("status")).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Continue" })).toBeVisible();
 });
 
-it("offers the swap of a way in a later workshop, for many pollen", async () => {
-  const swap = { ways: ["split"] satisfies ForkWay[], fork: null, wayFree: false, canGo: true };
-  const { calls, rerender } = workshop(
-    { pollen: SWAP_PRICE - 1, forks: { ...NO_FORKS, core: "pierce" } },
-    { strength: 2, magazine: 1 },
-    swap,
-  );
-  const split = screen.getByRole("button", {
-    name: `Splitting stones: Each stone bursts at its hit into two splinters with 50 % of its damage each. Strong against blocks and swarms. They replace your piercing stones. Buy for ${String(SWAP_PRICE)} pollen`,
-  });
-  expect(split).toHaveAttribute("aria-disabled", "true");
-  rerender({ pollen: SWAP_PRICE });
-  await userEvent.setup().click(split);
-  expect(calls.onTakeWay).toHaveBeenCalledWith("split");
-});
-
-it("offers the two barrels at the fork of the barrel, with the swap of the stones for pollen", () => {
-  const fork = {
-    ways: ["double", "long", "split"] satisfies ForkWay[],
-    fork: BARREL_FORK,
-    wayFree: true,
-    canGo: false,
-  };
-  const progress = { pollen: SWAP_PRICE, forks: { ...NO_FORKS, core: "pierce" } } as const;
-  const { rerender } = workshop(progress, NO_UPGRADES, fork);
+it("names the choice of the barrel at its fork", () => {
+  workshop({ shop: { stock: STOCK, fork: BARREL_FORK }, wayFree: true, canGo: false });
   expect(screen.getByRole("status")).toHaveTextContent("Choose a barrel");
-  expect(
-    screen.getByRole("button", { name: /^Double barrel: .* Take it for free$/ }),
-  ).toBeVisible();
   expect(screen.getByRole("button", { name: /^Long barrel: .* Take it for free$/ })).toBeVisible();
-  // The fork of the barrel is free, the swap of the stones is not.
+});
+
+it("sells the other way of a fork and the next steps of a way later, and says what each step does", () => {
+  const { rerender } = workshop({
+    progress: {
+      pollen: WAY_PRICE,
+      ways: { pierce: 1 },
+      forks: { ...NO_FORKS, core: "pierce" },
+    },
+    shop: { stock: { ...STOCK, waySteps: { core: 3, barrel: 1 } } },
+  });
   expect(
     screen.getByRole("button", {
-      name: /^Splitting stones: .*piercing stones\. Buy for 250 pollen$/,
+      name: `Splitting stones: Step 0 of 3. Each stone bursts at its hit into two splinters with 50 % of its damage each. Strong against blocks and swarms. Buy for ${String(WAY_PRICE)} pollen`,
+    }),
+  ).toHaveAttribute("aria-disabled", "false");
+  expect(
+    screen.getByRole("button", {
+      name: "Piercing stones (In use): Step 1 of 3. Next step: Each stone flies through two enemies and keeps 85 % of its damage each time. Buy for 200 pollen",
     }),
   ).toBeVisible();
-  rerender(
-    { ...progress, forks: { ...NO_FORKS, core: "pierce", barrel: "double" } },
-    { ways: ["long"], fork: null, wayFree: false, canGo: true },
-  );
+  rerender({ progress: { ways: { pierce: 2 } } });
   expect(
-    screen.getByRole("button", { name: /It replaces your double barrel\. Buy for 250 pollen$/ }),
+    screen.getByRole("button", {
+      name: /^Piercing stones \(In use\): Step 2 of 3\. Next step: Each stone flies through three enemies with its full damage\./,
+    }),
   ).toBeVisible();
 });
 
-it("names the way that a swap replaces, also in the workshop of the fork after the free choice", () => {
-  const again = {
-    ways: ["pierce", "split"] satisfies ForkWay[],
-    fork: STONE_FORK,
-    wayFree: false,
-    canGo: true,
-  };
-  workshop({ pollen: SWAP_PRICE, forks: { ...NO_FORKS, core: "split" } }, NO_UPGRADES, again);
-  expect(
-    screen.getByRole("button", {
-      name: new RegExp(`They replace your splitting stones. Buy for ${String(SWAP_PRICE)} pollen$`),
-    }),
-  ).toBeVisible();
+it("says what the own step of a way does when this chapter sells no more steps", async () => {
+  workshop({
+    progress: { ways: { split: 2 }, forks: { ...NO_FORKS, core: "split" } },
+    shop: { stock: { ...STOCK, waySteps: { core: 2, barrel: 0 } } },
+  });
+  await userEvent
+    .setup()
+    .hover(screen.getByRole("button", { name: "Splitting stones (In use): In the next chapter" }));
+  expect(screen.getByText("Each stone bursts into three splinters.")).toBeVisible();
 });
 
 it("shows the strength and the size of the magazine at the weapon, with what the upgrade added", () => {
   const { rerender } = workshop();
   expect(screen.getByText("Level 1 of 3")).toBeVisible();
   expect(screen.getByText("24 shots")).toBeVisible();
-  rerender({ upgrades: { strength: 2, magazine: 1 } });
+  rerender({ progress: { upgrades: { ...NO_UPGRADES, strength: 2, magazine: 1 } } });
   expect(screen.getByText("Level 3 of 3")).toBeVisible();
   expect(screen.getByText("+4")).toBeVisible();
-});
-
-it("says in a workshop without upgrades that Seven can buy a spot, or that he has everything", () => {
-  const view = (spots: number) => (
-    <WorkshopScreen
-      greeting="promise"
-      offers={[]}
-      upTo={NO_UPGRADES}
-      highest={3}
-      {...NO_WAYS}
-      progress={{ ...NEW_PROGRESS, pollen: 60, spots }}
-      onTakeWay={vi.fn()}
-      onBuySpot={vi.fn()}
-      onBuy={vi.fn()}
-      onHover={vi.fn()}
-      onDone={vi.fn()}
-    />
-  );
-  const { unmount } = render(view(5));
-  expect(screen.getByRole("status")).toHaveTextContent("Buy a spot");
-  expect(screen.queryByRole("button", { name: /^Strength/ })).not.toBeInTheDocument();
-  unmount();
-  render(view(7));
-  expect(screen.getByRole("status")).toHaveTextContent("You have everything");
 });

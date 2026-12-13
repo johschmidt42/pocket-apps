@@ -9,7 +9,8 @@ import { burstTypeOf, type SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { isReachable, simOf } from "./enemy-kinds.ts";
 import { damageOf, hurt, targetRadiusOf, touch } from "./hits.ts";
-import type { GameState, SpecialBurst, SpecialShot } from "./state.ts";
+import type { GameState, Player, SpecialBurst, SpecialShot } from "./state.ts";
+import { blastOf, fullCharges } from "./upgrades.ts";
 import { mendPlaceOf, tearCell } from "./webs.ts";
 
 /**
@@ -46,8 +47,19 @@ export const SILK_TICKS = ticksOf(SILK_BOMB.seconds);
 const TOP = FIELD.height / 2 + 30;
 
 /** Gives Seven all charges again: the debug panel, and the step "rocket" of a lesson (`sim/lesson.ts`). */
-export function refillCharges(state: GameState): void {
-  state.player.charges = SPECIAL.charges;
+export function refillCharges({ player }: GameState): void {
+  const charges = fullCharges(player);
+  player.charges = charges;
+  player.spareSpecials = player.spareSpecials.map(({ kind }) => ({ kind, charges }));
+}
+
+/** Seven takes the next special weapon that he carries. Each one keeps its charges. With one alone, nothing changes. */
+export function switchSpecial(player: Player): void {
+  const [next, ...others] = player.spareSpecials;
+  if (next === undefined) return;
+  player.spareSpecials = [...others, { kind: player.special, charges: player.charges }];
+  player.special = next.kind;
+  player.charges = next.charges;
 }
 
 /**
@@ -104,7 +116,12 @@ export function specialHits(state: GameState, events: SimEvent[]): void {
         touch(shot.x, shot.y, enemy.x, enemy.y, radius + targetRadiusOf(enemy)),
     );
     if (hits || isAtEnd(shot)) {
-      state.specialBursts.push({ kind: shot.kind, x: shot.x, y: Math.min(shot.y, TOP) });
+      state.specialBursts.push({
+        kind: shot.kind,
+        x: shot.x,
+        y: Math.min(shot.y, TOP),
+        ...blastOf(state.player),
+      });
       continue;
     }
     state.specials[kept] = shot;
@@ -113,7 +130,7 @@ export function specialHits(state: GameState, events: SimEvent[]): void {
   state.specials.length = kept;
 
   for (const burst of state.specialBursts) {
-    events.push({ type: burstTypeOf(burst.kind), x: burst.x, y: burst.y });
+    events.push({ type: burstTypeOf(burst.kind), x: burst.x, y: burst.y, size: burst.size });
     SPECIAL_SIMS[burst.kind].burst(state, burst, events);
   }
 }
@@ -125,7 +142,9 @@ export function specialHits(state: GameState, events: SimEvent[]): void {
  * its circle.
  */
 function rocketBurst(state: GameState, burst: SpecialBurst, events: SimEvent[]): void {
-  const { blastRadius, centerDamage, edgeDamage } = CHESTNUT_ROCKET;
+  const blastRadius = CHESTNUT_ROCKET.blastRadius * burst.size;
+  const centerDamage = CHESTNUT_ROCKET.centerDamage * burst.power;
+  const edgeDamage = CHESTNUT_ROCKET.edgeDamage * burst.power;
   let kept = 0;
   for (const enemy of state.enemies) {
     const distance = Math.hypot(enemy.x - burst.x, enemy.y - burst.y);
@@ -166,15 +185,16 @@ function rocketBurst(state: GameState, burst: SpecialBurst, events: SimEvent[]):
 
 /** The net of a silk bomb. It wraps each enemy in its circle in a cocoon, and catches the enemy shots in it. */
 function silkBurst(state: GameState, burst: SpecialBurst): void {
+  const radius = SILK_BOMB.netRadius * burst.size;
   for (const enemy of state.enemies) {
     const inNet =
       isReachable(enemy) &&
-      touch(burst.x, burst.y, enemy.x, enemy.y, SILK_BOMB.netRadius + targetRadiusOf(enemy));
+      touch(burst.x, burst.y, enemy.x, enemy.y, radius + targetRadiusOf(enemy));
     // A spider in its web climbs out of the silk at once: silk is its own stuff (the user's wish).
     const proof = isWebSpider(enemy) || simOf(enemy.kind).silkProof?.(enemy) === true;
-    if (inNet && !proof) wrap(state, enemy);
+    if (inNet && !proof) wrap(state, enemy, burst.power);
   }
-  clearShots(state, burst, SILK_BOMB.netRadius);
+  clearShots(state, burst, radius);
 }
 
 /** Removes the drops and the stink bombs in a circle. */

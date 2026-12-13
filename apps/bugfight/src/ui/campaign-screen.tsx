@@ -13,7 +13,9 @@ import {
   type CampaignLevel,
   type CampaignPart,
 } from "../content/campaign.ts";
+import { gearOf } from "../content/gear.ts";
 import type { SevenColor } from "../content/seven-colors.ts";
+import { ONLY_SPOTS } from "../content/workshop.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { ACTION_FONT, FIRE_LETTERS } from "./action-font.ts";
 import { ActionButton } from "./action-button.tsx";
@@ -26,11 +28,11 @@ import { useUiSound } from "./ui-sound.ts";
 
 /** The line under the name of a workshop: what the player does there. */
 function workshopLine(
-  { fork, offers }: Extract<CampaignLevel, { kind: "workshop" }>,
+  { fork, stock }: Extract<CampaignLevel, { kind: "workshop" }>,
   texts: ReturnType<typeof useTexts>,
 ): string {
   if (fork !== undefined) return texts.forkLevel;
-  return offers.length === 0 ? texts.spotLevel : texts.workshopLevel;
+  return stock === ONLY_SPOTS ? texts.spotLevel : texts.workshopLevel;
 }
 
 /** A round button at the side of the path: it goes to the part before or after the part on the map. */
@@ -84,6 +86,7 @@ export function CampaignScreen({
   sevenColor,
   onLevel,
   onSkipTutorial,
+  onGear,
   onStart,
   replayAsked,
   onCancelReplay,
@@ -96,6 +99,8 @@ export function CampaignScreen({
   onLevel: (id: string) => void;
   /** The tutorial counts as won. The map of the tutorial has a button for it until the player won all its levels. */
   onSkipTutorial: () => void;
+  /** Opens the gear of Seven: a button for it shows as soon as he owns more than his first special weapon. */
+  onGear: () => void;
   onStart: () => void;
   /** True while the map asks if the player wants to play the chosen level again (`onStart` is the yes). */
   replayAsked: boolean;
@@ -198,6 +203,11 @@ export function CampaignScreen({
       </section>
       <BackButton onBack={onBack} />
       <Score score={progress.pollen} place="left-[15cqw]" />
+      {gearOf(progress).length > 1 && level !== null && (
+        <div className="absolute top-[6cqw] right-[2%]">
+          <ActionButton onClick={onGear}>{texts.gear}</ActionButton>
+        </div>
+      )}
       {part?.id === "tutorial" && canSkipTutorial(progress) && (
         <div className="absolute top-[6cqw] right-[2%]">
           <ActionButton onClick={onSkipTutorial}>{texts.skipTutorial}</ActionButton>

@@ -23,14 +23,17 @@ export function isWrapped(state: GameState, enemy: Enemy): boolean {
   return (cocoonOf(state, enemy.id)?.wrapTicks ?? 0) > 0;
 }
 
-/** Wraps an enemy in silk. A new net on an enemy in a cocoon makes its time full again. */
-export function wrap(state: GameState, enemy: Enemy): void {
+/**
+ * Wraps an enemy in silk, for `power` times the usual time. A new net on an enemy in a cocoon makes its time full again.
+ */
+export function wrap(state: GameState, enemy: Enemy, power = 1): void {
+  const wrapTicks = Math.round(WRAP_TICKS * power);
   const cocoon = cocoonOf(state, enemy.id);
   if (cocoon === undefined) {
-    state.cocoons.push({ id: enemy.id, wrapTicks: WRAP_TICKS, settleTicks: SETTLE_TICKS });
+    state.cocoons.push({ id: enemy.id, wrapTicks, settleTicks: SETTLE_TICKS });
     return;
   }
-  cocoon.wrapTicks = WRAP_TICKS;
+  cocoon.wrapTicks = wrapTicks;
   cocoon.settleTicks = SETTLE_TICKS;
 }
 

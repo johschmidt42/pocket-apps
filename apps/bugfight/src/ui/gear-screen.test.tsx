@@ -1,0 +1,59 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { expect, it, vi } from "vitest";
+import { NEW_PROGRESS } from "../content/campaign.ts";
+import { NO_FORKS } from "../content/forks.ts";
+import type { CampaignProgress } from "../schema.ts";
+import { GearScreen } from "./gear-screen.tsx";
+
+/** Seven with both ways of the stones and two talismans. */
+const PROGRESS: CampaignProgress = {
+  ...NEW_PROGRESS,
+  ways: { pierce: 1, split: 2 },
+  forks: { ...NO_FORKS, core: "split" },
+  talismans: { owned: ["amber", "wing"], worn: ["wing"], places: 1 },
+};
+
+function gear(progress = PROGRESS) {
+  const calls = { onWear: vi.fn(), onHover: vi.fn(), onBack: vi.fn() };
+  render(<GearScreen progress={progress} highest={3} {...calls} />);
+  return calls;
+}
+
+it("shows what Seven owns, marks what he uses, and a click on another thing uses it", async () => {
+  const { onWear, onBack } = gear();
+  expect(screen.getByRole("heading", { name: "Gear" })).toBeVisible();
+  expect(screen.getByRole("heading", { name: "Talismans" })).toBeVisible();
+  const user = userEvent.setup();
+  const used = screen.getByRole("button", { name: "Splitting stones: In use" });
+  expect(used).toHaveAttribute("aria-disabled", "true");
+  await user.click(used);
+  expect(onWear).not.toHaveBeenCalled();
+  await user.click(screen.getByRole("button", { name: /^Piercing stones: .* Use it$/ }));
+  expect(onWear).toHaveBeenCalledWith("pierce");
+  await user.click(screen.getByRole("button", { name: /^Amber: .* Use it$/ }));
+  expect(onWear).toHaveBeenLastCalledWith("amber");
+  await user.click(screen.getByRole("button", { name: /Back/ }));
+  expect(onBack).toHaveBeenCalledOnce();
+});
+
+it("says what the thing under the pointer does, and else how many talismans Seven can wear", async () => {
+  const { onHover } = gear();
+  expect(screen.getByText("You wear one talisman at a time.")).toBeVisible();
+  const user = userEvent.setup();
+  const wing = screen.getByRole("button", { name: "Dragonfly wing: In use" });
+  await user.hover(wing);
+  expect(onHover).toHaveBeenLastCalledWith("wing");
+  expect(screen.getByText("Your magazine fills again 40 % faster.")).toBeVisible();
+  await user.hover(screen.getByRole("button", { name: "Splitting stones: In use" }));
+  // His splitting stones are at their second step.
+  expect(screen.getByText("Each stone bursts into three splinters.")).toBeVisible();
+  await user.hover(wing);
+  await user.unhover(wing);
+  expect(onHover).toHaveBeenLastCalledWith(null);
+});
+
+it("names the number of places when Seven can wear more talismans", () => {
+  gear({ ...PROGRESS, talismans: { ...PROGRESS.talismans, places: 2 } });
+  expect(screen.getByText("You wear 2 talismans.")).toBeVisible();
+});

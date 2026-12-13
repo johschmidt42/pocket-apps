@@ -1,12 +1,13 @@
 import { expect, test } from "vitest";
-import { ANT, BEETLE, CATERPILLAR, EARWIG, NEST, STINK } from "../content/enemies.ts";
+import { ANT, BEETLE, BOMBARDIER, CATERPILLAR, EARWIG, NEST, STINK } from "../content/enemies.ts";
 import { MUZZLE_Y } from "../content/tuning.ts";
 import { CHESTNUT_ROCKET, SILK_BOMB, SPECIAL, type SpecialWeapon } from "../content/weapons.ts";
 import { FIRST_ANTS, WAVES } from "../content/waves.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT, type Input } from "./input.ts";
-import { refillCharges, specialHits } from "./specials.ts";
+import { NO_UPGRADES } from "../content/upgrades.ts";
+import { refillCharges, specialHits, switchSpecial } from "./specials.ts";
 import { createState, type Enemy, type GameState, type SpecialShot } from "./state.ts";
 import { step } from "./step.ts";
 
@@ -118,7 +119,7 @@ test("the burst hurts much in the middle and less at the edge, and it is a blast
   state.specials.push(shotAt("rocket", 0, 0));
   const events: SimEvent[] = [];
   specialHits(state, events);
-  expect(events).toContainEqual({ type: "rocket-burst", x: 0, y: 0 });
+  expect(events).toContainEqual({ type: "rocket-burst", x: 0, y: 0, size: 1 });
   expect(middle.hitPoints).toBe(NEST.hitPoints - CHESTNUT_ROCKET.centerDamage);
   expect(edgeBefore - edge.hitPoints).toBeCloseTo(CHESTNUT_ROCKET.edgeDamage);
   // A stone does a third of its damage to an earwig with closed wing covers. The burst hurts it fully.
@@ -229,9 +230,80 @@ test("the net wraps each enemy in its circle, catches the enemy shots and hurts 
   state.specials.push(shotAt("silk", 0, 0));
   const events: SimEvent[] = [];
   specialHits(state, events);
-  expect(events).toEqual([{ type: "silk-burst", x: 0, y: 0 }]);
+  expect(events).toEqual([{ type: "silk-burst", x: 0, y: 0, size: 1 }]);
   expect(state.cocoons.map((cocoon) => cocoon.id)).toEqual([near.id]);
   expect(state.cocoons.some((cocoon) => cocoon.id === far.id)).toBe(false);
   expect(near.hitPoints).toBe(48);
   expect(state.drops).toHaveLength(0);
+});
+
+test('with the upgrade "blast", the burst has a larger circle and does more damage', () => {
+  /** The burst of a rocket next to a bombardier, with these steps of the upgrade. */
+  const burst = (blast: number, distance: number) => {
+    const state = createState(1, WAVES.all);
+    state.player.upgrades = { ...NO_UPGRADES, blast };
+    const bombardier = enemyAt(state, "bombardier", distance, 0);
+    const before = bombardier.hitPoints;
+    state.specials.push(shotAt("rocket", 0, 0));
+    const events: SimEvent[] = [];
+    specialHits(state, events);
+    return { damage: before - bombardier.hitPoints, events };
+  };
+  const plain = burst(0, 60);
+  const strong = burst(2, 60);
+  expect(plain.damage).toBeGreaterThan(0);
+  expect(strong.damage).toBeGreaterThan(plain.damage * (1 + 2 * SPECIAL.blast.power));
+  expect(strong.events).toContainEqual({
+    type: "rocket-burst",
+    x: 0,
+    y: 0,
+    size: 1 + 2 * SPECIAL.blast.radius,
+  });
+  // A bombardier out of the plain circle is in the larger one.
+  const outside = CHESTNUT_ROCKET.blastRadius * 1.1 + BOMBARDIER.radius;
+  expect(burst(0, outside).damage).toBe(0);
+  expect(burst(2, outside).damage).toBeGreaterThan(0);
+});
+
+test('with the upgrade "blast", the net holds the enemies longer', () => {
+  const state = createState(1, WAVES.all);
+  state.player.upgrades = { ...NO_UPGRADES, blast: 1 };
+  enemyAt(state, "bombardier", 50, 0);
+  state.specials.push(shotAt("silk", 0, 0));
+  specialHits(state, []);
+  expect(state.cocoons[0]?.wrapTicks).toBe(
+    Math.round(Math.round(SILK_BOMB.wrapSeconds * TICKS_PER_SECOND) * (1 + SPECIAL.blast.power)),
+  );
+});
+
+test("Seven changes to the next special weapon that he carries, and each one keeps its charges", () => {
+  const { player } = createState();
+  switchSpecial(player);
+  expect(player).toMatchObject({ special: "rocket", spareSpecials: [] });
+  player.charges = 1;
+  player.spareSpecials = [{ kind: "silk", charges: 3 }];
+  switchSpecial(player);
+  expect(player).toMatchObject({
+    special: "silk",
+    charges: 3,
+    spareSpecials: [{ kind: "rocket", charges: 1 }],
+  });
+});
+
+test("the mouse wheel changes the special weapon in the campaign, where Seven has no gas", () => {
+  const state = createState();
+  state.player.hasGas = false;
+  state.player.spareSpecials = [{ kind: "silk", charges: 2 }];
+  step(state, { ...NO_INPUT, weapon: "next" });
+  expect(state.player).toMatchObject({ special: "silk", charges: 2, weapon: state.player.primary });
+});
+
+test("a refill fills all special weapons, with the charges of the upgrade", () => {
+  const state = createState();
+  state.player.upgrades = { ...NO_UPGRADES, charges: 1 };
+  state.player.charges = 0;
+  state.player.spareSpecials = [{ kind: "silk", charges: 0 }];
+  refillCharges(state);
+  expect(state.player.charges).toBe(SPECIAL.charges + 1);
+  expect(state.player.spareSpecials).toEqual([{ kind: "silk", charges: SPECIAL.charges + 1 }]);
 });

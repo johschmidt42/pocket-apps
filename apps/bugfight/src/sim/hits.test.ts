@@ -134,6 +134,20 @@ test("after a hit, nothing hurts Seven for a time", () => {
   expect(state.player.spots).toBe(PLAYER.spots - 2);
 });
 
+test("the eggshell takes the first hit of the level and breaks: the next hit costs a spot", () => {
+  const { state } = oneAnt();
+  state.player.eggshell = true;
+  state.drops.push(dropAt(state.player.x, state.player.y));
+  expect(step(state, NO_INPUT)).toEqual([
+    { type: "eggshell-broken", x: state.player.x, y: state.player.y },
+  ]);
+  expect(state.player).toMatchObject({ spots: PLAYER.spots, eggshell: false });
+  run(state, PLAYER.safeSeconds + 0.1);
+  state.drops.push(dropAt(state.player.x, state.player.y));
+  expect(step(state, NO_INPUT)).toContainEqual({ type: "player-hit" });
+  expect(state.player.spots).toBe(PLAYER.spots - 1);
+});
+
 test("the body of an ant hurts Seven", () => {
   const { state } = oneAnt();
   state.player.x = PLACE.x + 20;

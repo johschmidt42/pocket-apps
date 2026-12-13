@@ -46,10 +46,11 @@ export function EndScreen({
 }) {
   const texts = useTexts();
   if (campaign !== null && won) {
-    const { noDamage = 0, allPollen = 0 } = campaign.result ?? {};
+    const { noDamage = 0, allPollen = 0, pouch = 0 } = campaign.result ?? {};
     const bonuses = [
       ...(noDamage > 0 ? [texts.noDamageBonus(noDamage)] : []),
       ...(allPollen > 0 ? [texts.allPollenBonus(allPollen)] : []),
+      ...(pouch > 0 ? [texts.pouchBonus(pouch)] : []),
     ];
     return (
       <ScreenFrame

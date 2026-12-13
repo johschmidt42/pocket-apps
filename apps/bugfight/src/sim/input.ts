@@ -6,8 +6,8 @@ export type Input = {
   /** Use the weapon that Seven carries: spray gas or shoot stones. */
   fire: boolean;
   /**
-   * Change to the primary weapon (the key 1), to the gas (the key 2), or to the other one (the mouse wheel). `null`
-   * keeps the weapon.
+   * Change to the primary weapon (the key 1), to the gas (the key 2), or to the other one (the mouse wheel, the key E).
+   * Without the gas, "next" changes the special weapon, if Seven carries more than one. `null` keeps the weapon.
    */
   weapon: "primary" | "spray" | "next" | null;
   /** Fire one charge of the special weapon (the right mouse button or the key F). True only in the tick of the press. */

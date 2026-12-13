@@ -101,7 +101,7 @@ describe("the sounds of the game", () => {
       { type: "enemy-hit", id: 1, kind: "ant" },
       { type: "enemy-died", id: 2, kind: "ant", x: 0, y: 0 },
       { type: "loot-collected", x: 0, y: 0, grains: 3 },
-      { type: "rocket-burst", x: 0, y: 0 },
+      { type: "rocket-burst", x: 0, y: 0, size: 1 },
       { type: "enemy-spit", x: 0, y: 0 },
       { type: "carriers-down", x: 0, y: 0 },
     ]);
@@ -524,7 +524,7 @@ describe("the sounds of the game", () => {
     expect(play.mock.lastCall?.[1].pan).toBeCloseTo(0.35);
     // At the edge, the sound goes only part of the way to the side.
     wait(1);
-    sounds([{ type: "rocket-burst", x: -2000, y: 0 }]);
+    sounds([{ type: "rocket-burst", x: -2000, y: 0, size: 1 }]);
     expect(play.mock.lastCall?.[1].pan).toBeCloseTo(-0.7);
     // A hit knows only its enemy: the sound is where the enemy is. An enemy that is gone gives no place.
     wait(1);

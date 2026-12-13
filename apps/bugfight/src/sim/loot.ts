@@ -1,3 +1,4 @@
+import { TALISMAN } from "../content/talismans.ts";
 import { clamp } from "./curves.ts";
 import { DROPS } from "../content/drops.ts";
 import { isLessonRunning } from "./lesson.ts";
@@ -281,6 +282,9 @@ export function moveLoot(state: GameState, events: SimEvent[]): void {
   // A dead Seven collects nothing.
   const alive = state.over !== "lost";
   const restTicks = Math.round(LOOT.restSeconds * TICKS_PER_SECOND);
+  // Rubbed amber (a talisman) pulls the pieces from farther away.
+  const magnet =
+    LOOT.magnetDistance * (player.talismans.includes("amber") ? TALISMAN.amber.reach : 1);
 
   let kept = 0;
   for (const piece of state.loot) {
@@ -294,7 +298,7 @@ export function moveLoot(state: GameState, events: SimEvent[]): void {
       collect(state, piece, events);
       continue;
     }
-    if (alive && (distance < LOOT.magnetDistance || isHoming(piece))) {
+    if (alive && (distance < magnet || isHoming(piece))) {
       // The magnet: the piece flies straight to Seven. A drop takes its home with it.
       const part = Math.min((LOOT.magnetSpeed * TICK_SECONDS) / distance, 1);
       piece.x += dx * part;

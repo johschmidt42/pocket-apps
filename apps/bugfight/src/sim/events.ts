@@ -213,6 +213,8 @@ export type SimEvent =
   | { type: "drop-caught"; kind: DropKind; x: number; y: number }
   /** The shield of dew or the rush of sugar is over. */
   | { type: "boost-ended"; kind: BoostKind }
+  /** The eggshell around Seven (a talisman) took a hit and broke. He lost nothing. */
+  | { type: "eggshell-broken"; x: number; y: number }
   /** Seven lost a spot. */
   | { type: "player-hit" }
   /** Seven lost his last spot. The game is lost. */
@@ -258,10 +260,11 @@ export type SimEvent =
 
 /**
  * The event of the burst of a special shot. Its type is the name of the special weapon and "-burst". Each special
- * weapon gets its own member of the union: a test can find the event of one of them.
+ * weapon gets its own member of the union: a test can find the event of one of them. `size`: its circle, 1 without the
+ * upgrade "blast".
  */
 export type SpecialBurstEvent = {
-  [S in SpecialWeapon]: { type: `${S}-burst`; x: number; y: number };
+  [S in SpecialWeapon]: { type: `${S}-burst`; x: number; y: number; size: number };
 }[SpecialWeapon];
 
 /** The type of the event of the burst of this special weapon, for example "rocket-burst". */

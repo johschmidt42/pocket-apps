@@ -7,11 +7,11 @@ import {
 } from "../content/drops.ts";
 import { PLAYER } from "../content/tuning.ts";
 import { LEAST_SPOTS } from "../content/upgrades.ts";
-import { SPECIAL, type MagazineSpec } from "../content/weapons.ts";
+import type { MagazineSpec } from "../content/weapons.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import type { GameState, Player } from "./state.ts";
-import { magazineOfPlayer } from "./upgrades.ts";
+import { fullCharges, magazineOfPlayer } from "./upgrades.ts";
 
 /**
  * The drops in the sim (`content/drops.ts`): which one comes, what it gives, and the shield and the rush while they
@@ -65,10 +65,27 @@ export function dropWeights(player: Player, rareSpots = false): Record<ChanceDro
   return {
     // A spot only after a lost one, more likely with each lost spot.
     spot: lost > 0 ? DROPS.weights.spot * lost * factor : 0,
-    charge: !player.onlyPrimary && player.charges < SPECIAL.charges ? DROPS.weights.charge : 0,
+    charge: !player.onlyPrimary && lacksCharge(player) ? DROPS.weights.charge : 0,
     shield: DROPS.weights.shield,
     rush: DROPS.weights.rush,
   };
+}
+
+/** True if one of the special weapons of Seven is not full. */
+function lacksCharge(player: Player): boolean {
+  const full = fullCharges(player);
+  return player.charges < full || player.spareSpecials.some(({ charges }) => charges < full);
+}
+
+/** One more charge: for the special weapon that Seven uses, or for another one if it is full. */
+function addCharge(player: Player): void {
+  const full = fullCharges(player);
+  if (player.charges < full) {
+    player.charges += 1;
+    return;
+  }
+  const spare = player.spareSpecials.find(({ charges }) => charges < full);
+  if (spare !== undefined) spare.charges += 1;
 }
 
 /** The kind of a new drop, by `pick` (0 to 1) and the weights of what Seven needs. */
@@ -101,7 +118,7 @@ export function catchDrop(
       player.spots = PLAYER.spots;
       break;
     case "charge":
-      player.charges = Math.min(player.charges + 1, SPECIAL.charges);
+      addCharge(player);
       break;
     case "shield":
       player.shieldTicks = Math.round(DROPS.shieldSeconds * TICKS_PER_SECOND);

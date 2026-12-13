@@ -6,6 +6,8 @@ import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT, type Input } from "./input.ts";
 import { createState, type GameState } from "./state.ts";
+import { shoot, splintersOf } from "./seeds.ts";
+import { TALISMAN } from "../content/talismans.ts";
 import { step } from "./step.ts";
 
 const FIRE: Input = { ...NO_INPUT, fire: true };
@@ -209,7 +211,10 @@ describe("the kinds of stones (a prototype of the upgrades)", () => {
     expect(hurtAnts(state)).toHaveLength(2);
     expect(count(events, "seed-pierce")).toBe(1);
     const losses = state.enemies.map((ant) => 1000 - ant.hitPoints).sort((a, b) => b - a);
-    expect(losses).toEqual([SEED_SHOOTER.damage, SEED_SHOOTER.damage * SEED_SHOOTER.pierceDamage]);
+    expect(losses).toEqual([
+      SEED_SHOOTER.damage,
+      SEED_SHOOTER.damage * SEED_SHOOTER.pierceDamage[0]!,
+    ]);
   });
 
   test("a splitting stone bursts at its first hit into two weaker splinters that fly on to the sides", () => {
@@ -225,7 +230,7 @@ describe("the kinds of stones (a prototype of the upgrades)", () => {
     }
     expect(count(events, "seed-split")).toBe(1);
     const splinters = state.seeds.filter((seed) => seed.kind === "splinter");
-    expect(splinters).toHaveLength(SEED_SHOOTER.split.count);
+    expect(splinters).toHaveLength(SEED_SHOOTER.split.count[0]!);
     expect(splinters.map((seed) => Math.sign(seed.speedX)).sort()).toEqual([-1, 1]);
     for (const splinter of splinters) {
       expect(splinter.speedY).toBeGreaterThan(0);
@@ -240,6 +245,43 @@ describe("the kinds of stones (a prototype of the upgrades)", () => {
   });
 });
 
+describe("the steps of the way of the stones", () => {
+  test("a piercing stone goes through one more enemy with each step", () => {
+    for (const step of [1, 2, 3]) {
+      const state = withSeeds();
+      state.player.core = "pierce";
+      state.player.coreStep = step;
+      shoot(state, true, []);
+      expect(state.seeds[0]?.pierce).toBe(SEED_SHOOTER.pierceThrough[step - 1]);
+    }
+  });
+
+  test("a splitting stone bursts into one more splinter with each step", () => {
+    const state = withSeeds();
+    state.player.core = "split";
+    shoot(state, true, []);
+    const [seed] = state.seeds;
+    expect([1, 2, 3].map((step) => splintersOf(seed!, 1, step).length)).toEqual(
+      SEED_SHOOTER.split.count,
+    );
+    // Three splinters: one flies straight on.
+    expect(splintersOf(seed!, 1, 2)[1]?.speedX).toBeCloseTo(0);
+  });
+
+  test("the horn of the rhino beetle makes the stones stronger, but only with few spots", () => {
+    const damageWith = (spots: number) => {
+      const state = withSeeds();
+      state.player.talismans = ["horn"];
+      state.player.spots = spots;
+      shoot(state, true, []);
+      return state.seeds[0]?.damage;
+    };
+    const { horn } = TALISMAN;
+    expect(damageWith(horn.spots + 1)).toBe(SEED_SHOOTER.damage);
+    expect(damageWith(horn.spots)).toBe(SEED_SHOOTER.damage * horn.damage);
+  });
+});
+
 describe("the barrels (a prototype of the upgrades)", () => {
   test("a double barrel shoots twice the stones side by side, each weaker", () => {
     const state = withSeeds();
@@ -248,7 +290,7 @@ describe("the barrels (a prototype of the upgrades)", () => {
     expect(state.seeds).toHaveLength(2);
     expect(new Set(state.seeds.map((seed) => seed.x)).size).toBe(2);
     for (const seed of state.seeds) {
-      expect(seed.damage).toBeCloseTo(SEED_SHOOTER.damage * SEED_SHOOTER.barrels.double.damage);
+      expect(seed.damage).toBeCloseTo(SEED_SHOOTER.damage * SEED_SHOOTER.barrels.double.damage[0]!);
       expect(seed.speedY).toBe(SEED_SHOOTER.speed);
     }
   });
@@ -261,10 +303,19 @@ describe("the barrels (a prototype of the upgrades)", () => {
     expect(state.seeds).toEqual([
       expect.objectContaining({
         speedY: SEED_SHOOTER.speed * long.speed,
-        damage: SEED_SHOOTER.damage * long.damage,
+        damage: SEED_SHOOTER.damage * long.damage[0]!,
         radius: SEED_SHOOTER.radius,
       }),
     ]);
+  });
+
+  test("get stronger with each step of their way", () => {
+    const seeds = seedsOf(1);
+    const { double, long } = SEED_SHOOTER.barrels;
+    expect(barrelOf("double", seeds, 2).damage).toBe(seeds.damage * double.damage[1]!);
+    expect(barrelOf("long", seeds, 3).damage).toBe(seeds.damage * long.damage[2]!);
+    // Over the last step, the last one counts.
+    expect(barrelOf("long", seeds, 9)).toEqual(barrelOf("long", seeds, 3));
   });
 
   test("a single barrel gives the stones of the level as they are", () => {

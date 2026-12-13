@@ -20,12 +20,10 @@ import {
   partOf,
   progressAfterSkip,
   canSkipTutorial,
-  progressAfterSpot,
-  progressAfterWay,
   progressAfterWin,
   canLeave,
   newPollen,
-  waysIn,
+  pouchPollen,
   wayFreeIn,
   lessonOf,
   progressBefore,
@@ -86,7 +84,6 @@ import {
   type WeaponName,
 } from "../content/weapons.ts";
 import type { View } from "../render/view.ts";
-import type { WorkbenchItem } from "../render/workbench-view.ts";
 import { BOSS_DEATH } from "../content/boss-death.ts";
 import { bossBar, type BossBar } from "../sim/boss-bar.ts";
 import { isBossKind } from "../sim/boss.ts";
@@ -107,10 +104,31 @@ import {
 import { heartWaits, littleHeartSinks } from "../sim/drops.ts";
 import { roundProgress, waveBanner, type WaveBanner } from "../sim/round.ts";
 import { refillCharges } from "../sim/specials.ts";
-import { applyUpgrades, magazineOfPlayer } from "../sim/upgrades.ts";
-import { canBuy, LEAST_SPOTS, priceOf, type UpgradeName } from "../content/upgrades.ts";
-import { FORK_WAYS, isWayOf, NO_FORKS, withWay, type ForkWay } from "../content/forks.ts";
-import { createState, fullMagazine, type GameState, type Player } from "../sim/state.ts";
+import { equip, fullCharges, magazineOfPlayer } from "../sim/upgrades.ts";
+import { LEAST_SPOTS } from "../content/upgrades.ts";
+import { FORK_WAYS, NO_FORKS, withWay, WAY_STEPS } from "../content/forks.ts";
+import {
+  FIRST_SPECIALS,
+  gearOf,
+  progressWearing,
+  type Gear,
+  type GearItem,
+} from "../content/gear.ts";
+import { gain } from "../content/slots.ts";
+import { TALISMAN, TALISMANS, type Talisman } from "../content/talismans.ts";
+import {
+  offersIn,
+  progressAfterBuy,
+  withFreeWay,
+  type WorkbenchItem,
+} from "../content/workshop.ts";
+import {
+  createState,
+  fullMagazine,
+  type GameState,
+  type Player,
+  type SpareSpecial,
+} from "../sim/state.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { step } from "../sim/step.ts";
 import { createControls, type PointerMode } from "./controls.ts";
@@ -189,8 +207,11 @@ export type Hud = {
   special: SpecialWeapon;
   /** True if Seven has only his primary weapon: the cockpit shows no special weapon. */
   onlyPrimary: boolean;
-  /** The charges of the special weapon that are left. */
+  /** The charges of the special weapon that are left, and the most that it can have. */
   charges: number;
+  fullCharges: number;
+  /** The other special weapons that Seven carries, with their charges: the mouse wheel or the key E takes the next one. */
+  spareSpecials: readonly SpareSpecial[];
   /** The number of presses with no charge left in this game. The cockpit shakes the charges at each one. */
   emptyPresses: number;
   /**
@@ -228,6 +249,8 @@ export type LevelResult = Bonuses & {
   pollen: number;
   all: number;
   gained: number;
+  /** The grains that the pollen pouch (a talisman) added to the new grains (`pouchPollen()`). */
+  pouch: number;
   /** The part of the campaign that the player cleared in one journey (`?flow=journey`), or null after one level. */
   part: PartId | null;
 };
@@ -289,17 +312,15 @@ export type Game = {
   resetCampaign: () => void;
   /** Back to the map of the campaign: from the pause, or after a level. */
   toMap: () => void;
-  /** The workshop: buys the next step of an upgrade, if the player has the pollen for it. */
-  buyUpgrade: (name: UpgradeName) => void;
-  /** Buys one spot of Seven in the workshop: for pollen, up to all his spots. */
-  buySpot: () => void;
-  /**
-   * The workshop: takes a way of a fork, for free at the fork (`wayFree`), else as a swap for pollen (`SWAP_PRICE`).
-   */
-  takeWay: (way: ForkWay) => void;
+  /** The workshop: Seven gets a thing of the workbench, for its price or for free (`offersIn()`), if he can. */
+  buy: (item: WorkbenchItem) => void;
+  /** The map: opens the gear of Seven (`content/gear.ts`). `back()` goes back to the map. */
+  openGear: () => void;
+  /** The gear: Seven uses this thing from the next level on. */
+  wear: (item: GearItem) => void;
   /** The workshop: back to the map. The workshop counts as won. At a fork, only after the player took a way. */
   leaveWorkshop: () => void;
-  /** The workshop: the thing on the workbench under the pointer (or with the focus), or null. It grows and glows. */
+  /** The workshop and the gear: the thing on the workbench under the pointer (or with the focus), or null. It grows and glows. */
   hoverWorkbench: (item: WorkbenchItem | null) => void;
   openSettings: () => void;
   /** One step back in the menus: to the title, or from the figures or the sound lab to the settings. */
@@ -428,6 +449,10 @@ export type GameOptions = {
   barrel?: SeedBarrel;
   /** The drum of the "Kernspucker" (a prototype of the upgrades): plain, big or fast. */
   drum?: SeedDrum;
+  /** The step of the ways of `core` and `barrel`, from 1 to `WAY_STEPS`. */
+  steps?: number;
+  /** A talisman that Seven owns and wears in the campaign. */
+  talisman?: Talisman;
   /** The pattern of the block in each game, in place of the pattern of the order (`BLOCK_PATTERNS`). */
   pattern?: PatternParts;
   /**
@@ -488,6 +513,7 @@ const NO_JOURNEY: Omit<LevelResult, "part"> = {
   noDamage: 0,
   allPollen: 0,
   gained: 0,
+  pouch: 0,
 };
 /** The log of the play notes a picture that came later than this after the one before. */
 const LATE_PICTURE_SECONDS = 0.25;
@@ -526,7 +552,8 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
  * - `?formation=ring` (`BLOCK_FORMATIONS`), `?entry=loop` (`BLOCK_ENTRIES`), `?motion=orbit` (`BLOCK_MOTIONS`),
  *   `?flights=2`. A flyby and the lanes ignore `?entry`.
  * - `?special=silk` (or `rocket`), `?core=pierce` (or `split`, `chili`, `resin`: `SEED_CORES`), `?barrel=double` (or
- *   `long`), `?drum=big` (or `fast`, `refill`, `finale`).
+ *   `long`), `?drum=big` (or `fast`, `refill`, `finale`), `?steps=2` (the step of the ways).
+ * - `?talisman=amber` (or another name in `TALISMANS`): Seven wears it in the campaign.
  */
 export function readOptions(search: string): GameOptions {
   const query = new URLSearchParams(search);
@@ -565,6 +592,10 @@ export function readOptions(search: string): GameOptions {
   if (barrel !== null && isOneOf(SEED_BARRELS, barrel)) options.barrel = barrel;
   const drum = query.get("drum");
   if (drum !== null && isOneOf(SEED_DRUMS, drum)) options.drum = drum;
+  const steps = numberOf(query, "steps");
+  if (steps !== undefined) options.steps = Math.min(Math.max(Math.round(steps), 1), WAY_STEPS);
+  const talisman = query.get("talisman");
+  if (talisman !== null && isOneOf(TALISMANS, talisman)) options.talisman = talisman;
   const pattern: PatternParts = {};
   const formation = query.get("formation");
   if (formation !== null && isOneOf(BLOCK_FORMATIONS, formation)) pattern.formation = formation;
@@ -643,8 +674,21 @@ export function createGame(
   // a swap).
   for (const way of [options.core, options.barrel]) {
     if (options.campaign !== undefined && way !== undefined && isOneOf(FORK_WAYS, way)) {
-      progress = { ...progress, forks: withWay(progress.forks, way) };
+      const { steps = 1 } = options;
+      progress = {
+        ...progress,
+        forks: withWay(progress.forks, way),
+        // As if he took this way at the fork: the other way of the fork is not his.
+        ways: { ...withFreeWay(progress.ways, way), [way]: steps },
+      };
     }
+  }
+  // The same for the special weapon and a talisman: he owns it and carries it.
+  if (options.campaign !== undefined && options.special !== undefined) {
+    progress = { ...progress, specials: gain(progress.specials, options.special) };
+  }
+  if (options.campaign !== undefined && options.talisman !== undefined) {
+    progress = { ...progress, talismans: gain(progress.talismans, options.talisman) };
   }
   if (options.pollen !== undefined) progress = { ...progress, pollen: options.pollen };
   /** The level of the campaign that the map shows: at first the next level. */
@@ -668,13 +712,23 @@ export function createGame(
   };
   /** The thing on the workbench of the workshop under the pointer, or null. */
   let workbenchHover: WorkbenchItem | null = null;
+  /** The last thing that the player bought or put on: it flies over the workbench. */
+  let taken: { item: WorkbenchItem; number: number } | null = null;
+  const take = (item: WorkbenchItem) => {
+    taken = { item, number: (taken?.number ?? 0) + 1 };
+  };
   /** True after Seven lost a spot in this game: a level of the campaign gives no bonus then. */
   let hurt = false;
   /** The highest progress of this game (`roundProgress()`): new enemies in a wave do not move the bar back. */
   let bestProgress = 0;
   /** The weapons of a game: the choices of the setup and the gas, or the weapons of the campaign. */
-  const weaponsOfGame = () =>
-    mode === "campaign" ? CAMPAIGN_WEAPONS : { primary, special, gas: true };
+  const weaponsOfGame = () => (mode === "campaign" ? CAMPAIGN_WEAPONS : { primary, gas: true });
+  /**
+   * The gear of Seven in a level of the campaign. A lesson teaches the chestnut rocket: he has it alone there, also when
+   * he plays the lesson again with another special weapon.
+   */
+  const gearOfLevel = (): Gear =>
+    level?.kind === "lesson" ? { ...progress, specials: FIRST_SPECIALS } : progress;
   /** Each game starts with the primary weapon, or with the gas of the option. */
   const startWeapon = (): WeaponName =>
     options.weapon === "spray" ? "spray" : weaponsOfGame().primary;
@@ -712,7 +766,11 @@ export function createGame(
             tougher: level === null ? {} : (partOf(level).tougher ?? {}),
             pollen: 1,
             budget: level?.pollen ?? null,
-            drops: level === null ? 0 : dropFactorIn(level),
+            drops:
+              level === null
+                ? 0
+                : dropFactorIn(level) *
+                  (progress.talismans.worn.includes("clover") ? TALISMAN.clover.drops : 1),
             staying: level === null ? [] : stayingIn(level),
             rareSpots: true,
             heart: level === null ? null : heartOf(level),
@@ -726,12 +784,14 @@ export function createGame(
     const weapons = weaponsOfGame();
     created.player.primary = weapons.primary;
     created.player.weapon = startWeapon();
-    created.player.special = weapons.special;
+    created.player.special = special;
     // In the campaign, the ways of the forks that the player took (`content/forks.ts`). The address options go on top.
     const forks = mode === "campaign" ? progress.forks : NO_FORKS;
     created.player.core = options.core ?? forks.core;
     created.player.barrel = options.barrel ?? forks.barrel;
     created.player.drum = options.drum ?? forks.drum;
+    created.player.coreStep = options.steps ?? 1;
+    created.player.barrelStep = options.steps ?? 1;
     created.player.gauges.seeds = fullMagazine(magazineOfPlayer("seeds", created.player));
     created.player.onlyPrimary = mode === "campaign" && level !== null && onlyPrimaryIn(level);
     created.player.hasGas = weapons.gas && !created.player.onlyPrimary;
@@ -813,6 +873,8 @@ export function createGame(
     special: state.player.special,
     onlyPrimary: state.player.onlyPrimary,
     charges: state.player.charges,
+    fullCharges: fullCharges(state.player),
+    spareSpecials: state.player.spareSpecials,
     emptyPresses,
     wave: waveBanner(state),
     boss: bossBar(state),
@@ -908,8 +970,8 @@ export function createGame(
     if (mode === "campaign") state.player.spots = Math.max(progress.spots, LEAST_SPOTS);
     if (options.spots !== undefined) state.player.spots = options.spots;
     state.player.level = startLevel();
-    // A game of the campaign has the upgrades that the player bought in the workshop.
-    if (mode === "campaign") applyUpgrades(state, progress.upgrades);
+    // A game of the campaign has the gear that the player bought in the workshops.
+    if (mode === "campaign") equip(state, gearOfLevel());
     state.player.immortal = immortal;
     view.reset();
     resetRun();
@@ -958,7 +1020,7 @@ export function createGame(
     view.passTo(partOf(next).scene, formOf(next));
     Object.assign(state, stateOfGame());
     state.player.level = startLevel();
-    applyUpgrades(state, progress.upgrades);
+    equip(state, gearOfLevel());
     // Each level starts with at least `LEAST_SPOTS`, also a level of the journey.
     Object.assign(state.player, {
       x,
@@ -1000,6 +1062,7 @@ export function createGame(
       noDamage: journey.noDamage + bonuses.noDamage,
       allPollen: journey.allPollen + bonuses.allPollen,
       gained: journey.gained + gained,
+      pouch: journey.pouch + pouchPollen(progress, gained),
       part: journeyOn() && journeyNext() === null ? partOf(level).id : null,
     };
     winLevel(level, state.score, hurt, state.player.spots);
@@ -1048,13 +1111,25 @@ export function createGame(
       showcase,
       ...(screen === "setup" ? { armory: { primary, special } } : {}),
       ...(shot === undefined ? {} : { gallery: shot }),
+      ...(screen === "gear"
+        ? {
+            workbench: {
+              layout: "gear" as const,
+              items: gearOf(progress).map(({ item }) => item),
+              taken,
+              spots: Math.max(progress.spots, LEAST_SPOTS),
+              hover: workbenchHover,
+              helper: null,
+              seven: SEVEN_FIGURES[sevenColor],
+            },
+          }
+        : {}),
       ...(screen === "workshop" && level?.kind === "workshop"
         ? {
             workbench: {
-              items: [...level.offers, ...waysIn(level, progress), "spot"],
-              fork: level.fork ?? null,
-              forks: progress.forks,
-              upgrades: progress.upgrades,
+              layout: "shop" as const,
+              items: offersIn(level, progress, wayFreeIn(level, progress)).map(({ item }) => item),
+              taken,
               spots: progress.spots,
               hover: workbenchHover,
               // The mechanic is in the garden and in the forest; in the ant nest her sister, an ant-mimic spider.
@@ -1270,41 +1345,32 @@ export function createGame(
       level = nextLevel(progress);
       publish();
     },
-    buyUpgrade(name) {
+    buy(item) {
       if (screen !== "workshop" || level?.kind !== "workshop") return;
-      const price = priceOf(name, progress.upgrades, level.upTo);
-      if (price === null || !canBuy(name, progress.upgrades, progress.pollen, level.upTo)) return;
-      const before = progress;
-      progress = {
-        ...progress,
-        pollen: progress.pollen - price,
-        upgrades: { ...progress.upgrades, [name]: progress.upgrades[name] + 1 },
-      };
-      log?.bought(name, before, progress);
-      publish();
-    },
-    buySpot() {
-      if (screen !== "workshop" || level?.kind !== "workshop") return;
-      const next = progressAfterSpot(progress);
+      const next = progressAfterBuy(level, progress, item, wayFreeIn(level, progress));
       if (next === progress) return;
-      log?.bought("spot", progress, next);
+      log?.bought(item, progress, next);
       progress = next;
+      take(item);
       // Seven flies on with his new spot (in the journey, the next level comes after the workshop).
       state.player.spots = progress.spots;
       publish();
     },
-    takeWay(way) {
-      if (screen !== "workshop" || level?.kind !== "workshop") return;
-      if (!waysIn(level, progress).includes(way)) return;
-      const free = wayFreeIn(level, progress) && isWayOf(way, level.fork ?? null);
-      const next = progressAfterWay(progress, way, free);
+    openGear() {
+      if (screen === "campaign") change("gear");
+    },
+    wear(item) {
+      if (screen !== "gear") return;
+      const next = progressWearing(progress, item);
       if (next === progress) return;
-      log?.bought(way, progress, next);
       progress = next;
+      take(item);
+      // The level of the map starts with the new gear.
+      newGame();
       publish();
     },
     hoverWorkbench(item) {
-      workbenchHover = screen === "workshop" ? item : null;
+      workbenchHover = screen === "workshop" || screen === "gear" ? item : null;
     },
     leaveWorkshop() {
       if (screen !== "workshop" || level?.kind !== "workshop" || !canLeave(level, progress)) return;
@@ -1334,6 +1400,7 @@ export function createGame(
       change("settings");
     },
     back() {
+      workbenchHover = null;
       // First back from the question.
       if (replayAsked) cancelReplay();
       else change("back");

@@ -53,6 +53,22 @@ describe("the drops", () => {
     expect(pickDrop(player, 0)).toBe("spot");
   });
 
+  test("fill the special weapon of Seven first, then the other one that he carries", () => {
+    const state = createState();
+    const { player } = state;
+    player.spareSpecials = [{ kind: "silk", charges: SPECIAL.charges - 1 }];
+    player.charges = SPECIAL.charges - 1;
+    catchDrop(state, "charge", 0, 0, []);
+    expect(player.charges).toBe(SPECIAL.charges);
+    expect(dropWeights(player).charge).toBeGreaterThan(0);
+    catchDrop(state, "charge", 0, 0, []);
+    expect(player.spareSpecials[0]?.charges).toBe(SPECIAL.charges);
+    expect(dropWeights(player).charge).toBe(0);
+    // All full: a charge more does nothing.
+    catchDrop(state, "charge", 0, 0, []);
+    expect(player.spareSpecials[0]?.charges).toBe(SPECIAL.charges);
+  });
+
   test("give a spot and a charge, at most up to the full number", () => {
     const state = createState();
     const events: SimEvent[] = [];

@@ -61,8 +61,6 @@ import { PART_PLACES } from "./tree-painter.ts";
 import { webglViewFactory, type View } from "./view.ts";
 import { SEED_SHOOTER } from "../content/weapons.ts";
 import { DROPS } from "../content/drops.ts";
-import { NO_FORKS } from "../content/forks.ts";
-import { NO_UPGRADES } from "../content/upgrades.ts";
 import { SEVEN_FIGURES } from "../models/seven.ts";
 import type { Workbench } from "./workbench-view.ts";
 
@@ -160,6 +158,8 @@ function fakeCanvas(webgl = false) {
     rotate: vi.fn(),
     clip: vi.fn(),
     rect: vi.fn(),
+    roundRect: vi.fn(),
+    setLineDash: vi.fn(),
     createLinearGradient: () => ({ addColorStop: vi.fn() }),
     // The signs over the mechanic and over Seven: letters with an edge.
     fillText: vi.fn(),
@@ -600,10 +600,9 @@ describe("the picture of the game", () => {
     view.update(state, moment);
     expect(shop.visible).toBe(true);
     const workbench: Workbench = {
+      layout: "shop",
       items: ["strength", "magazine", "spot"],
-      fork: null,
-      forks: NO_FORKS,
-      upgrades: NO_UPGRADES,
+      taken: null,
       spots: 4,
       hover: null,
       helper: "spider",
@@ -2389,7 +2388,7 @@ describe("the picture of the game", () => {
     expect(group("specials").children).toHaveLength(0);
     // The flash, the ring and the 18 spines.
     expect(group("special-bursts").children).toHaveLength(1);
-    expect(group("special-bursts").children[0]!.children).toHaveLength(20);
+    expect(group("special-bursts").children[0]!.children[0]!.children).toHaveLength(20);
     show(view, state, 0.2);
     // A strong shake of the screen.
     expect(Math.hypot(camera.position.x, camera.position.y)).toBeGreaterThan(1);
@@ -2400,7 +2399,7 @@ describe("the picture of the game", () => {
     view.update(state, {
       seconds: 0.05,
       alpha: 1,
-      events: [{ type: "rocket-burst", x: 0, y: 0 }],
+      events: [{ type: "rocket-burst", x: 0, y: 0, size: 1 }],
       hitAreas: false,
     });
     view.reset();
@@ -2438,7 +2437,7 @@ describe("the picture of the game", () => {
     while (!burst.some((event) => event.type === "silk-burst"))
       burst.push(...step(state, NO_INPUT));
     view.update(state, { seconds: 0.05, alpha: 1, events: burst, hitAreas: false });
-    const web = group("special-bursts").children[0]!;
+    const web = group("special-bursts").children[0]!.children[0]!;
     expect(web.children).toHaveLength(16);
     expect(instanced(scene, "fade").count).toBeGreaterThan(20);
     show(view, state, 0.3);

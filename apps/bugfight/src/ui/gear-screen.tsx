@@ -1,0 +1,97 @@
+import { isOneOf } from "@pocket-apps/core/one-of";
+import { useState } from "react";
+import { FORK_WAYS } from "../content/forks.ts";
+import { gearOf, type GearItem } from "../content/gear.ts";
+import type { WorkbenchItem } from "../content/workshop.ts";
+import { placed } from "../render/bench-places.ts";
+import type { CampaignProgress } from "../schema.ts";
+import { ActionButton } from "./action-button.tsx";
+import { BenchBubble } from "./bench-bubble.tsx";
+import { BenchHead } from "./bench-head.tsx";
+import { BenchThing, DoneMark } from "./bench-thing.tsx";
+import { BenchZones } from "./bench-zones.tsx";
+import { useTexts } from "./texts.ts";
+import { useUiSound } from "./ui-sound.ts";
+import { wayText } from "./way-text.ts";
+import { WeaponGauges } from "./weapon-gauges.tsx";
+
+/**
+ * The gear of Seven, from the map (the user's wish, 2026-12-13): all ways, special weapons and talismans that he owns lie
+ * on the workbench. A click uses one from now on, for free. The other way of the same fork, or the special weapon or the
+ * talisman without a place, goes back to the bench.
+ */
+export function GearScreen({
+  progress,
+  highest,
+  onWear,
+  onHover,
+  onBack,
+}: {
+  progress: CampaignProgress;
+  /** The highest fire power of this chapter: the label at the weapon shows it. */
+  highest: number;
+  onWear: (item: GearItem) => void;
+  /** The thing under the pointer or with the focus, or null: it grows and glows in the picture. */
+  onHover: (item: WorkbenchItem | null) => void;
+  onBack: () => void;
+}) {
+  const texts = useTexts();
+  const play = useUiSound();
+  const [shown, setShown] = useState<GearItem | null>(null);
+  const gear = gearOf(progress);
+  const worn = new Set(gear.filter((one) => one.worn).map(({ item }) => item));
+  const things = placed(
+    gear.map(({ item }) => item),
+    "gear",
+  );
+  /** What a thing does: a way does it at the step that Seven has. */
+  const textOf = (item: GearItem) =>
+    isOneOf(FORK_WAYS, item)
+      ? wayText(texts, item, progress.ways[item] ?? 1)
+      : texts.itemTexts[item];
+  return (
+    <section className="absolute inset-0">
+      <BenchHead title={texts.gear} hint={null} line={texts.gearHint} />
+      <BenchZones items={things.map(({ item }) => item)} layout="gear" />
+      <WeaponGauges progress={progress} most={highest} />
+      <BenchBubble
+        name={shown === null ? null : texts.itemNames[shown]}
+        text={shown === null ? texts.talismanPlaces(progress.talismans.places) : textOf(shown)}
+      />
+      <ul>
+        {things.map(({ item, place }) => {
+          const name = texts.itemNames[item];
+          const used = worn.has(item);
+          return (
+            <BenchThing
+              key={item}
+              place={place}
+              name={name}
+              label={used ? `${name}: ${texts.worn}` : texts.wearItem(name, textOf(item))}
+              look={used ? "worn" : "open"}
+              onPick={
+                used
+                  ? null
+                  : () => {
+                      play("uiChoice");
+                      onWear(item);
+                    }
+              }
+              onPoint={(on) => {
+                setShown(on ? item : null);
+                onHover(on ? item : null);
+              }}
+            >
+              {used ? <DoneMark>{texts.worn}</DoneMark> : <span>{texts.wear}</span>}
+            </BenchThing>
+          );
+        })}
+      </ul>
+      <div className="absolute bottom-[2cqw] left-[38%] -translate-x-1/2">
+        <ActionButton main sound="uiBack" onClick={onBack}>
+          {texts.back}
+        </ActionButton>
+      </div>
+    </section>
+  );
+}

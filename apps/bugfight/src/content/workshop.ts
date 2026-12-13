@@ -1,0 +1,209 @@
+import { isOneOf } from "@pocket-apps/core/one-of";
+import type { CampaignProgress } from "../schema.ts";
+import {
+  FORKS,
+  forkOf,
+  wayAt,
+  WAY_PRICE,
+  WAY_STEP_PRICES,
+  WAY_STEPS,
+  withWay,
+  type Fork,
+  type ForkWay,
+  type Ways,
+  type WaySteps,
+} from "./forks.ts";
+import { gain, withPlace } from "./slots.ts";
+import { TALISMAN_PRICES, TALISMANS, type Talisman } from "./talismans.ts";
+import { PLAYER } from "./tuning.ts";
+import {
+  NO_UPGRADES,
+  spotPrice,
+  UPGRADE_NAMES,
+  UPGRADES,
+  type UpgradeName,
+  type Upgrades,
+} from "./upgrades.ts";
+import { SPECIAL_WEAPONS, type SpecialWeapon } from "./weapons.ts";
+
+/**
+ * What a workshop sells, and what each thing costs (CAMPAIGN.md "The workshop and the mechanic"). One list for all
+ * things (`offersIn()`) and one purchase (`progressAfterBuy()`): the workbench shows the list, and the game buys from it.
+ */
+
+/**
+ * The stock of a workshop.
+ * - `upgrades`: the most steps of each upgrade that it sells. 0: not for sale.
+ * - `waySteps`: the most steps of the ways of each part.
+ * - `specials`: the special weapons for sale. `specialPlaces`: the most places for them.
+ * - `talismans`: the talismans for sale. Each workshop has its own two.
+ * Each workshop sells spots too, and the second way of each fork that the player passed.
+ */
+export type Stock = {
+  upgrades: Upgrades;
+  waySteps: WaySteps;
+  specials: readonly SpecialWeapon[];
+  specialPlaces: number;
+  talismans: readonly Talisman[];
+};
+
+/** A workshop that sells only spots: the one of the tutorial (the user, 2026-12-12). */
+export const ONLY_SPOTS: Stock = {
+  upgrades: NO_UPGRADES,
+  waySteps: { core: 0, barrel: 0 },
+  specials: [],
+  specialPlaces: 1,
+  talismans: [],
+};
+
+/** The price of each special weapon in pollen. Seven has the rocket from the start. */
+export const SPECIAL_PRICES: Record<SpecialWeapon, number> = { rocket: 90, silk: 90 };
+
+/** The price of the second place for a special weapon (the user's wish of 2026-12-10: one more each 2 chapters). */
+export const SPECIAL_PLACE_PRICE = 250;
+
+/** A thing on the workbench: each thing that a workshop sells, and each thing that Seven can wear. */
+export type WorkbenchItem =
+  UpgradeName | "spot" | ForkWay | SpecialWeapon | "special-place" | Talisman;
+
+/**
+ * The state of an offer. The tag at the thing shows it.
+ * - "free": one of the two ways of the fork, as long as the choice is free.
+ * - "price": for sale. `missing`: the grains that Seven lacks, or 0 if he can buy it.
+ * - "taken": the way that he took at the fork. He can still take the other one.
+ * - "most": he has all steps that this chapter sells. A later chapter sells more.
+ * - "all": there is nothing more to buy.
+ */
+export type OfferState =
+  | { kind: "free" }
+  | { kind: "price"; price: number; missing: number }
+  | { kind: "taken" }
+  | { kind: "most" }
+  | { kind: "all" };
+
+/** The steps of a thing: the steps that Seven `has`, the steps up to `here` in this chapter, and `all` steps. */
+export type Steps = { has: number; here: number; all: number };
+
+/** One offer of a workshop. `steps` is null for a thing without steps. */
+export type Offer = { item: WorkbenchItem; steps: Steps | null; state: OfferState };
+
+/** The part of a workshop level that the offers need: its stock and its fork. */
+export type Shop = { stock: Stock; fork?: Fork };
+
+/**
+ * All offers of a workshop, in the order of the workbench: also the things that Seven cannot buy now. With `free`, the
+ * ways of the fork of the workshop cost nothing (`wayFreeIn()`).
+ */
+export function offersIn(shop: Shop, progress: CampaignProgress, free: boolean): Offer[] {
+  const { stock } = shop;
+  const { pollen, upgrades, ways, specials, talismans, spots } = progress;
+  const priced = (price: number): OfferState => ({
+    kind: "price",
+    price,
+    missing: Math.max(price - pollen, 0),
+  });
+  /** A thing with steps: the price of the next one, or the mark that there is none here. */
+  const stepped = (item: WorkbenchItem, steps: Steps, price: number | undefined): Offer => ({
+    item,
+    steps,
+    state:
+      steps.has >= steps.all || price === undefined
+        ? { kind: "all" }
+        : steps.has >= steps.here
+          ? { kind: "most" }
+          : priced(price),
+  });
+  const single = (item: WorkbenchItem, owned: boolean, price: number): Offer => ({
+    item,
+    steps: null,
+    state: owned ? { kind: "all" } : priced(price),
+  });
+
+  const forUpgrades = UPGRADE_NAMES.filter((name) => stock.upgrades[name] > 0).map((name) => {
+    const { prices } = UPGRADES[name];
+    const has = upgrades[name];
+    return stepped(name, { has, here: stock.upgrades[name], all: prices.length }, prices[has]);
+  });
+
+  const forWays = FORKS.filter(
+    (fork) => fork === shop.fork || wayAt(progress.forks, fork) !== null,
+  ).flatMap((fork) =>
+    fork.ways.map((way): Offer => {
+      const has = ways[way] ?? 0;
+      const steps = { has, here: Math.max(stock.waySteps[fork.part], 1), all: WAY_STEPS };
+      if (free && fork === shop.fork) {
+        return { item: way, steps, state: { kind: has > 0 ? "taken" : "free" } };
+      }
+      return stepped(way, steps, has === 0 ? WAY_PRICE : WAY_STEP_PRICES[has - 1]);
+    }),
+  );
+
+  // The place for a second special weapon lies where the special weapon lay: it makes sense only with two of them.
+  const hasAll = stock.specials.every((special) => specials.owned.includes(special));
+  const forSpecials =
+    hasAll && stock.specialPlaces > 1
+      ? [single("special-place", specials.places >= stock.specialPlaces, SPECIAL_PLACE_PRICE)]
+      : stock.specials.map((special) =>
+          single(special, specials.owned.includes(special), SPECIAL_PRICES[special]),
+        );
+
+  return [
+    ...forUpgrades,
+    ...forWays,
+    ...forSpecials,
+    ...stock.talismans.map((talisman) =>
+      single(talisman, talismans.owned.includes(talisman), TALISMAN_PRICES[talisman]),
+    ),
+    single("spot", spots >= PLAYER.spots, spotPrice(spots)),
+  ];
+}
+
+/** True if Seven can take the offer now: it is free, or he has the pollen for it. */
+export function canTake({ state }: Offer): boolean {
+  return state.kind === "free" || (state.kind === "price" && state.missing === 0);
+}
+
+/** The ways after a free choice at a fork: the new way in place of the other way of the fork. */
+export function withFreeWay(ways: Ways, way: ForkWay): Ways {
+  const others: readonly ForkWay[] = forkOf(way).ways;
+  const kept = Object.entries(ways).filter(([name]) => !others.some((other) => other === name));
+  return { ...Object.fromEntries(kept), [way]: 1 };
+}
+
+/** The progress with a thing that Seven got. He uses it at once: also a way with a new step. */
+function withItem(progress: CampaignProgress, item: WorkbenchItem): CampaignProgress {
+  const { upgrades, forks, ways, specials, talismans } = progress;
+  if (item === "spot") return { ...progress, spots: progress.spots + 1 };
+  if (item === "special-place") return { ...progress, specials: withPlace(specials) };
+  if (isOneOf(UPGRADE_NAMES, item)) {
+    return { ...progress, upgrades: { ...upgrades, [item]: upgrades[item] + 1 } };
+  }
+  if (isOneOf(SPECIAL_WEAPONS, item)) return { ...progress, specials: gain(specials, item) };
+  if (isOneOf(TALISMANS, item)) return { ...progress, talismans: gain(talismans, item) };
+  return {
+    ...progress,
+    ways: { ...ways, [item]: (ways[item] ?? 0) + 1 },
+    forks: withWay(forks, item),
+  };
+}
+
+/** The progress after Seven took an offer of the workshop. Without the offer or the pollen for it, the same progress. */
+export function progressAfterBuy(
+  shop: Shop,
+  progress: CampaignProgress,
+  item: WorkbenchItem,
+  free: boolean,
+): CampaignProgress {
+  const offer = offersIn(shop, progress, free).find((one) => one.item === item);
+  if (offer === undefined || !canTake(offer)) return progress;
+  if (offer.state.kind !== "price") {
+    const way = FORKS.flatMap((fork): readonly ForkWay[] => fork.ways).find((one) => one === item);
+    if (way === undefined) return progress;
+    return {
+      ...progress,
+      ways: withFreeWay(progress.ways, way),
+      forks: withWay(progress.forks, way),
+    };
+  }
+  return withItem({ ...progress, pollen: progress.pollen - offer.state.price }, item);
+}

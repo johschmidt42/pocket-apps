@@ -8,6 +8,7 @@
  * - "settings": the language and the way to the figures.
  * - "figures": the figures of the game in 3D.
  * - "sounds": the sound lab: the candidates of the sounds of the game.
+ * - "gear": the gear of Seven, from the map: he changes the ways, the special weapons and the talismans that he owns.
  * - "workshop": the workshop of the mechanic, after Seven flew to her shop: the player buys upgrades.
  */
 export type Screen =
@@ -18,6 +19,7 @@ export type Screen =
   | "figures"
   | "sounds"
   | "playing"
+  | "gear"
   | "workshop"
   | "paused"
   | "won"
@@ -30,7 +32,9 @@ export type Screen =
  * - "shop": Seven is at the shop of the mechanic: the workshop opens.
  * - "leave": out of the workshop, the journey goes on (the setting "One flight"): the game runs again.
  * - "figures", "sounds": the buttons of the settings that open the figures and the sound lab.
- * - "back": one step back in the menus: to the title, or from the figures or the sound lab to the settings.
+ * - "gear": the button of the map that opens the gear of Seven.
+ * - "back": one step back in the menus: to the title, from the figures or the sound lab to the settings, or from the
+ *   gear to the map.
  * - "start": the button of the setup or of the map. "again": the button after a game. Both start a new game.
  * - "pause", "resume": the Esc key and the button of the pause.
  * - "quit": back to the title, from the pause or after a game.
@@ -52,7 +56,8 @@ export type FlowEvent =
   | "lose"
   | "again"
   | "shop"
-  | "leave";
+  | "leave"
+  | "gear";
 
 /** The next screen after an event. An event that does not fit the screen changes nothing. */
 export function nextScreen(screen: Screen, event: FlowEvent): Screen {
@@ -74,7 +79,10 @@ export function nextScreen(screen: Screen, event: FlowEvent): Screen {
       return screen === "settings" ? "figures" : screen;
     case "sounds":
       return screen === "settings" ? "sounds" : screen;
+    case "gear":
+      return screen === "campaign" ? "gear" : screen;
     case "back":
+      if (screen === "gear") return "campaign";
       if (screen === "figures" || screen === "sounds") return "settings";
       return screen === "setup" || screen === "settings" || screen === "campaign"
         ? "title"

@@ -1,3 +1,5 @@
+import { FIELD } from "../sim/field.ts";
+import type { BenchMat } from "./bench-places.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 
 /**
@@ -8,6 +10,8 @@ import { cosmeticRandom } from "./cosmetic-random.ts";
 
 /** The size of the picture in pixels: the shape of the field. */
 export const WORKBENCH_PICTURE = { width: 1600, height: 900 };
+/** The bench is this many field units wider and higher than the field: no edge shows. */
+export const BENCH_MARGIN = 40;
 
 /** The colors of the planks: each plank has its own tone. */
 const PLANKS = ["#9a6a3c", "#8c5e33", "#a5744a", "#93653a", "#9f6f42"];
@@ -164,8 +168,57 @@ function paintShaving(context: CanvasRenderingContext2D, random: () => number): 
   context.stroke();
 }
 
-/** Paints the whole workbench into a canvas of `WORKBENCH_PICTURE`. */
-export function paintWorkbench(context: CanvasRenderingContext2D): void {
+/**
+ * A mat of felt under the things of a zone: a soft shade under it, the cloth with a fine weave and a light from the top
+ * left, and a seam of stitches along its edge.
+ */
+function paintMat(context: CanvasRenderingContext2D, mat: BenchMat): void {
+  // The picture is a little larger than the field (`BENCH_MARGIN`): a field unit is a little less than a pixel.
+  const scaleX = WORKBENCH_PICTURE.width / (FIELD.width + BENCH_MARGIN);
+  const scaleY = WORKBENCH_PICTURE.height / (FIELD.height + BENCH_MARGIN);
+  const width = mat.width * scaleX;
+  const height = mat.height * scaleY;
+  const left = WORKBENCH_PICTURE.width / 2 + mat.x * scaleX - width / 2;
+  const top = WORKBENCH_PICTURE.height / 2 - mat.y * scaleY - height / 2;
+  context.save();
+  context.fillStyle = "rgba(15, 6, 0, 0.45)";
+  context.beginPath();
+  context.roundRect(left + 6, top + 9, width, height, 26);
+  context.fill();
+  context.fillStyle = mat.color;
+  context.beginPath();
+  context.roundRect(left, top, width, height, 26);
+  context.fill();
+  context.clip();
+  context.lineWidth = 1;
+  for (let line = -height; line < width; line += 7) {
+    context.strokeStyle = "rgba(255, 255, 255, 0.045)";
+    context.beginPath();
+    context.moveTo(left + line, top);
+    context.lineTo(left + line + height, top + height);
+    context.stroke();
+    context.strokeStyle = "rgba(0, 0, 0, 0.08)";
+    context.beginPath();
+    context.moveTo(left + line + height, top);
+    context.lineTo(left + line, top + height);
+    context.stroke();
+  }
+  const light = context.createLinearGradient(left, top, left + width, top + height);
+  light.addColorStop(0, "rgba(255, 235, 200, 0.16)");
+  light.addColorStop(1, "rgba(0, 0, 0, 0.22)");
+  context.fillStyle = light;
+  context.fillRect(left, top, width, height);
+  context.strokeStyle = "rgba(255, 226, 160, 0.55)";
+  context.lineWidth = 2.5;
+  context.setLineDash([11, 8]);
+  context.beginPath();
+  context.roundRect(left + 10, top + 10, width - 20, height - 20, 18);
+  context.stroke();
+  context.restore();
+}
+
+/** Paints the whole workbench with the mats of its zones into a canvas of `WORKBENCH_PICTURE`. */
+export function paintWorkbench(context: CanvasRenderingContext2D, mats: readonly BenchMat[]): void {
   const { width, height } = WORKBENCH_PICTURE;
   const random = cosmeticRandom(91);
   const plankHeight = height / 6;
@@ -179,9 +232,9 @@ export function paintWorkbench(context: CanvasRenderingContext2D): void {
     );
   }
   for (let shaving = 0; shaving < 14; shaving++) paintShaving(context, random);
-  paintSpool(context, 150, 760);
-  paintPin(context, 1240, 790, -0.3, "#2e7bd6");
-  paintPin(context, 1300, 820, -0.45, "#f2c230");
+  paintSpool(context, 690, 770);
+  paintPin(context, 480, 760, -0.3, "#2e7bd6");
+  paintPin(context, 460, 820, -0.45, "#f2c230");
   paintPin(context, 90, 140, 0.4, "#2fa04a");
   // A little pollen, spilled from a jar.
   for (let grain = 0; grain < 60; grain++) {
@@ -192,6 +245,7 @@ export function paintWorkbench(context: CanvasRenderingContext2D): void {
     context.arc(x, y, 2 + random() * 3, 0, Math.PI * 2);
     context.fill();
   }
+  for (const mat of mats) paintMat(context, mat);
   // The soft dark at the edges: the light of the lantern falls on the middle.
   const dark = context.createRadialGradient(
     width / 2,

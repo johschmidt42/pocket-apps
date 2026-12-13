@@ -1,15 +1,15 @@
-import type { ForkWay } from "../content/forks.ts";
-import type { UpgradeName } from "../content/upgrades.ts";
+import type { WorkbenchItem } from "../content/workshop.ts";
+import { SPECIAL_FIGURES } from "./specials.ts";
+import { TALISMAN_PARTS } from "./talismans.ts";
 import type { Figure, FigureInput, FigurePose, Part } from "./model.ts";
 import { wave } from "./pose.ts";
 
 // The things on the workbench of the workshop (`render/workbench-view.ts`): each offer of the mechanic is a thing that
 // the player buys. A glowing cherry stone for the strength, a drum full of stones for a larger magazine, and a pot of
 // black paint with a brush for a spot of Seven. At a fork, its two ways: the piercing and the splitting
-// stone, or the double and the long barrel.
-
-/** A thing on the workbench: an upgrade, a spot of Seven, or a way of a fork (`content/forks.ts`). */
-export type WorkbenchItem = UpgradeName | "spot" | ForkWay;
+// stone, or the double and the long barrel. For the special weapons: a small keg of powder (a stronger burst), a belt with
+// loops for one more charge, the special weapons themselves, and a double holster for a second one. The talismans are in
+// `talismans.ts`.
 
 /** A thing on the workbench floats a little: it calls the player. */
 function float(input: FigureInput): FigurePose {
@@ -281,6 +281,167 @@ const longBarrel: Part = {
   parts: [brassBarrel("barrel", 0, 29, 4), breech(7, -15)],
 };
 
+/** The upgrade "blast": a small keg of powder with brass hoops and a burning fuse. */
+const powderKeg: Part = {
+  name: "body",
+  parts: [
+    {
+      name: "keg",
+      turn: [0.45, 0, 0.12],
+      shape: { kind: "cylinder", radius: 8.5, length: 17 },
+      color: "#7a2f1c",
+      shine: 0.4,
+      parts: [
+        ...[6, -6].map((y): Part => ({
+          name: `hoop-${y > 0 ? "top" : "bottom"}`,
+          at: [0, y, 0],
+          turn: [Math.PI / 2, 0, 0],
+          shape: { kind: "torus", radius: 8.8, tube: 1.2 },
+          color: "#d9a441",
+          shine: 0.8,
+        })),
+        {
+          name: "lid",
+          at: [0, 8.7, 0],
+          shape: { kind: "cylinder", radius: 7, length: 0.8 },
+          color: "#a5482a",
+          outline: false,
+        },
+        {
+          name: "fuse",
+          at: [0, 9, 0],
+          turn: [0, 0, -0.5],
+          shape: { kind: "capsule", radius: 0.9, length: 7 },
+          shapeAt: [0, 3.5, 0],
+          color: "#e8dcc0",
+          parts: [
+            {
+              name: "spark",
+              at: [0, 8.5, 0],
+              shape: { kind: "sphere", size: [2.6, 2.6, 2.6] },
+              color: "#ffb02e",
+              surface: "flat",
+              outline: false,
+              parts: [
+                {
+                  name: "spark-core",
+                  at: [0, 0, 1.6],
+                  shape: { kind: "sphere", size: [1.3, 1.3, 1.3] },
+                  color: "#fff6c8",
+                  surface: "flat",
+                  outline: false,
+                },
+              ],
+            },
+          ],
+        },
+        // The mark on its belly: a star of a burst.
+        {
+          name: "mark",
+          at: [0, 0, 8.4],
+          shape: { kind: "sphere", size: [3.4, 3.4, 0.8] },
+          color: "#ffd27a",
+          surface: "flat",
+          outline: false,
+        },
+      ],
+    },
+  ],
+};
+
+/** A small chestnut in a loop of a belt. */
+function loopedNut(name: string, x: number): Part {
+  return {
+    name,
+    at: [x, 0, 3],
+    shape: { kind: "sphere", size: [3.8, 5, 3.8] },
+    color: "#7a3a17",
+    shine: 0.8,
+    parts: [
+      {
+        name: `${name}-loop`,
+        at: [0, -1, 0],
+        turn: [Math.PI / 2, 0, 0],
+        shape: { kind: "torus", radius: 4, tube: 1 },
+        color: "#c8a26a",
+      },
+    ],
+  };
+}
+
+/** The upgrade "charges": a belt of leather with loops. The last loop holds one more nut, which shines. */
+const chargeBelt: Part = {
+  name: "body",
+  turn: [0.1, 0, 0.18],
+  parts: [
+    {
+      name: "belt",
+      shape: { kind: "sphere", size: [17, 4.6, 2.2] },
+      color: "#8a5430",
+      shine: 0.3,
+    },
+    loopedNut("nut-1", -10),
+    loopedNut("nut-2", 0),
+    loopedNut("nut-3", 10),
+    {
+      name: "plus",
+      at: [10, 10, 4],
+      shape: { kind: "capsule", radius: 1.2, length: 6 },
+      color: "#ffd83a",
+      surface: "flat",
+      outline: false,
+      parts: [
+        {
+          name: "plus-bar",
+          turn: [0, 0, Math.PI / 2],
+          shape: { kind: "capsule", radius: 1.2, length: 6 },
+          color: "#ffd83a",
+          surface: "flat",
+          outline: false,
+        },
+      ],
+    },
+  ],
+};
+
+/** The second place for a special weapon: a double holster of leather with a nut and a ball of silk in it. */
+const doubleHolster: Part = {
+  name: "body",
+  turn: [0.15, 0, 0],
+  parts: [
+    ...[-7.5, 7.5].map((x): Part => ({
+      name: `holster-${x < 0 ? "left" : "right"}`,
+      at: [x, -2, 0],
+      shape: { kind: "cylinder", radius: 6.4, length: 13 },
+      color: "#8a5430",
+      shine: 0.3,
+      parts: [
+        {
+          name: `holster-${x < 0 ? "left" : "right"}-rim`,
+          at: [0, 6.5, 0],
+          turn: [Math.PI / 2, 0, 0],
+          shape: { kind: "torus", radius: 6.4, tube: 1.1 },
+          color: "#5a3418",
+        },
+        {
+          name: `holster-${x < 0 ? "left" : "right"}-ball`,
+          at: [0, 9, 0],
+          shape: { kind: "sphere", size: [5.6, 5.6, 5.6] },
+          color: x < 0 ? "#5d9a2c" : "#f7f4ec",
+          shine: x < 0 ? 0.3 : 0,
+        },
+      ],
+    })),
+    {
+      name: "strap",
+      at: [0, 1, 4],
+      turn: [0, 0, Math.PI / 2],
+      shape: { kind: "capsule", radius: 1.8, length: 26 },
+      color: "#c8a26a",
+    },
+  ],
+};
+
 /** A thing on the workbench: its figure. */
 function item(name: string, label: string, root: Part): Figure {
   return { name, label, spec: { root }, motions: MOTIONS, pose: float };
@@ -294,4 +455,15 @@ export const WORKSHOP_ITEMS = {
   split: item("item-split", "Splitterkern", splitStone),
   double: item("item-double", "Doppellauf", doubleBarrel),
   long: item("item-long", "Langer Lauf", longBarrel),
+  blast: item("item-blast", "Pulverfass", powderKeg),
+  charges: item("item-charges", "Patronengurt", chargeBelt),
+  rocket: item("item-rocket", "Kastanien-Rakete", SPECIAL_FIGURES.rocket.spec.root),
+  silk: item("item-silk", "Seidenbombe", SPECIAL_FIGURES.silk.spec.root),
+  "special-place": item("item-special-place", "Doppelholster", doubleHolster),
+  pouch: item("item-pouch", "Pollenbeutel", TALISMAN_PARTS.pouch),
+  eggshell: item("item-eggshell", "Eierschale", TALISMAN_PARTS.eggshell),
+  amber: item("item-amber", "Bernstein", TALISMAN_PARTS.amber),
+  wing: item("item-wing", "Libellenflügel", TALISMAN_PARTS.wing),
+  clover: item("item-clover", "Kleeblatt", TALISMAN_PARTS.clover),
+  horn: item("item-horn", "Käferhorn", TALISMAN_PARTS.horn),
 } satisfies Record<WorkbenchItem, Figure>;

@@ -17,6 +17,7 @@ import { EGG_THIEVES } from "../content/egg-thieves.ts";
 import { eggsOf } from "./egg-thieves.ts";
 import { floodJets } from "./flood.ts";
 import { harmDistanceOf } from "./stink.ts";
+import { blastOf } from "./upgrades.ts";
 import { isBiting, isWebSpider } from "./weavers.ts";
 
 /** The speed of the bot in field units per second. A person with a mouse is much faster. */
@@ -358,7 +359,9 @@ function groupAhead(state: GameState): number {
   if (first === undefined) return 0;
   const { x, y } = first;
   return state.enemies.filter(
-    (enemy) => settled(enemy) && Math.hypot(enemy.x - x, enemy.y - y) < CHESTNUT_ROCKET.blastRadius,
+    (enemy) =>
+      settled(enemy) &&
+      Math.hypot(enemy.x - x, enemy.y - y) < CHESTNUT_ROCKET.blastRadius * blastOf(player).size,
   ).length;
 }
 

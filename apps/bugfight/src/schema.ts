@@ -10,8 +10,10 @@ import {
   PRIMARY_WEAPONS,
   SPECIAL_WEAPONS,
 } from "./content/weapons.ts";
-import { NO_UPGRADES, upgradesSchema } from "./content/upgrades.ts";
-import { forksSchema, NO_FORKS } from "./content/forks.ts";
+import { upgradesSchema } from "./content/upgrades.ts";
+import { forksSchema, waysSchema } from "./content/forks.ts";
+import { slotsSchema } from "./content/slots.ts";
+import { TALISMANS } from "./content/talismans.ts";
 import { toV2 } from "./migrations/to-v2.ts";
 import { toV3 } from "./migrations/to-v3.ts";
 import { toV4 } from "./migrations/to-v4.ts";
@@ -21,7 +23,8 @@ import { toV7 } from "./migrations/to-v7.ts";
 import { toV8 } from "./migrations/to-v8.ts";
 import { toV9 } from "./migrations/to-v9.ts";
 import { toV10 } from "./migrations/to-v10.ts";
-import { CAMPAIGN_FLOWS } from "./content/campaign.ts";
+import { toV11 } from "./migrations/to-v11.ts";
+import { CAMPAIGN_FLOWS, NEW_PROGRESS } from "./content/campaign.ts";
 import { FRAME_LIMITS } from "./content/frame-limits.ts";
 
 /**
@@ -33,7 +36,8 @@ import { FRAME_LIMITS } from "./content/frame-limits.ts";
  *   `content/campaign.ts`), and the pollen that Seven has. An unknown id does no harm: the game asks only for the ids
  *   of its levels, and the steps of the upgrades of the workshop that the player bought (`content/upgrades.ts`), and the
  *   spots of Seven: they stay from level to level, and the player buys more in the workshop, and the ways of the forks
- *   of the "Kernspucker" (`content/forks.ts`), and `earned`: the grains that he earned in each level, by its id. A level
+ *   of the "Kernspucker" that he uses (`forks`), all ways that he owns with their steps (`ways`, `content/forks.ts`), his
+ *   special weapons and his talismans (`content/slots.ts`: what he owns, what he carries, and the places), and `earned`: the grains that he earned in each level, by its id. A level
  *   gives its pollen only one time.
  * - `sound`: the volume of the music and of the sounds, from 0 to 1, and if the game is muted (the key M).
  * - `flow`: the flow of the campaign, a setting (`CAMPAIGN_FLOWS` in `content/campaign.ts`).
@@ -57,6 +61,9 @@ const campaignSchema = z.object({
   upgrades: upgradesSchema,
   spots: z.number().int().min(1).max(PLAYER.spots),
   forks: forksSchema,
+  ways: waysSchema,
+  specials: slotsSchema(z.enum(SPECIAL_WEAPONS)),
+  talismans: slotsSchema(z.enum(TALISMANS)),
   earned: z.record(z.string(), count),
 });
 
@@ -92,20 +99,13 @@ export const schema = defineDataSchema<BugfightData>({
       firePower: 1,
     },
     records: { games: 0, wins: 0, bestPollen: 0 },
-    campaign: {
-      cleared: [],
-      pollen: 0,
-      upgrades: NO_UPGRADES,
-      spots: PLAYER.spots,
-      forks: NO_FORKS,
-      earned: {},
-    },
+    campaign: NEW_PROGRESS,
     sound: { music: 1, effects: 1, muted: false },
     flow: "levels",
     frameLimit: "60",
   }),
   // Append new migrations at the end. Never change old ones.
-  migrations: [toV2, toV3, toV4, toV5, toV6, toV7, toV8, toV9, toV10],
+  migrations: [toV2, toV3, toV4, toV5, toV6, toV7, toV8, toV9, toV10, toV11],
 });
 
 /**
