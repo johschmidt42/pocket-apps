@@ -60,7 +60,7 @@ export type StagPhase = {
 export const STAG_BEETLE = {
   /** The circle covers his head shield and the front of his wing covers. With the antlers he is about 370 units long. */
   radius: 78,
-  hitPoints: 6900,
+  hitPoints: 7400,
   entrySeconds: ARRIVAL.seconds,
   /**
    * He stands at the flow of sap near the top edge, his back to Seven, and licks it. Then he hears Seven, turns round,
@@ -92,10 +92,11 @@ export const STAG_BEETLE = {
   parts: { antlers: 120, antlersRadius: 48, tail: 72, tailRadius: 62 },
   /**
    * His armor in phase 2: his neck shield and his wing covers close, and shots glance off with sparks. In his weak
-   * moment, each `plateHitPoints` of damage break off one of the three plates. Without plates, he takes the plain
+   * moment, each `plateHitPoints` of damage break off one of the three plates, but the next one not before
+   * `plateSeconds`: one weak moment takes two of them at most. Without plates, he takes the plain
    * damage. At the start of phase 3, the plates that are left break off.
    */
-  armor: { plates: 3, plateHitPoints: 60 },
+  armor: { plates: 3, plateHitPoints: 190, plateSeconds: 1.2 },
   /**
    * His walk: at `speed` to a place over Seven, at least `edge` from the sides of the field. He turns his antlers to
    * Seven, at most `turn` to the side. The bot keeps `keep` from him.
@@ -120,13 +121,13 @@ export const STAG_BEETLE = {
       from: 0.8,
       attacks: ["snap", "sap", "toss", "snap", "toss", "sap"],
       walkSeconds: 0.9,
-      comboSeconds: 0.8,
+      comboSeconds: 1.2,
       openSeconds: 1,
       nextOpenSeconds: 0.7,
       snaps: 1,
-      branches: 3,
+      branches: 2,
       rings: 1,
-      drops: 16,
+      drops: 12,
       lanes: 0,
       trail: 0,
     },
@@ -140,7 +141,7 @@ export const STAG_BEETLE = {
       snaps: 2,
       branches: 3,
       rings: 2,
-      drops: 16,
+      drops: 14,
       lanes: 0,
       trail: 0,
     },
@@ -154,7 +155,7 @@ export const STAG_BEETLE = {
       snaps: 2,
       branches: 3,
       rings: 2,
-      drops: 20,
+      drops: 15,
       lanes: 3,
       trail: 4,
     },
@@ -168,7 +169,7 @@ export const STAG_BEETLE = {
       snaps: 3,
       branches: 3,
       rings: 3,
-      drops: 24,
+      drops: 20,
       lanes: 4,
       trail: 6,
     },

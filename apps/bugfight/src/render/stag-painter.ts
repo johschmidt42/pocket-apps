@@ -102,14 +102,17 @@ export const ARROW_PICTURE = { width: 256, height: 256 };
 /** Paints an arrow of a lane: a small pair of open antlers that points to the right. */
 export function paintArrow(context: Context): void {
   const { width, height } = ARROW_PICTURE;
-  context.translate(width * 0.42, height / 2);
+  context.translate(width * 0.5, height / 2);
   // The antlers of the mark point down: here they point to the right.
   context.rotate(-Math.PI / 2);
   for (const side of [1, -1]) {
     context.save();
     context.scale(side, 1);
-    context.rotate(-0.3);
-    jawOutline(context, 78);
+    // Each antler turns around its joint: the pair is wide open.
+    context.translate(0, -74);
+    context.rotate(-0.28);
+    context.translate(0, 74);
+    jawOutline(context, 74);
     paintMark(context, 7);
     context.restore();
   }
@@ -214,9 +217,9 @@ export function paintSapFlow(context: Context): void {
   context.filter = "none";
   fillPool(context, 5, "#2a1206");
   const deep = context.createLinearGradient(0, 0, width * 0.3, height);
-  deep.addColorStop(0, "#3a1a07");
-  deep.addColorStop(0.55, "#64300c");
-  deep.addColorStop(1, "#7d4312");
+  deep.addColorStop(0, "#2c1305");
+  deep.addColorStop(0.55, "#52270a");
+  deep.addColorStop(1, "#683810");
   fillPool(context, 0, deep);
   // The light goes into the sap: its lower rim glows softly.
   context.filter = "blur(12px)";

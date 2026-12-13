@@ -1275,6 +1275,8 @@ export type StagBeetle = EnemyBase &
     /** The plates of his armor that are left (only in phase 2), and the damage on the next one. */
     plates: number;
     plateDamage: number;
+    /** The ticks until the next plate can break off. */
+    plateTicks: number;
     /** The waves in the year rings now. They run on while he does other things. */
     rings: YearRing[];
     /** The side of the gap of the next wave: 1 or -1. */

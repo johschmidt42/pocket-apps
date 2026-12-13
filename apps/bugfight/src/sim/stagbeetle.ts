@@ -17,7 +17,6 @@ import {
 import { exitOf } from "./bulletant.ts";
 import { clamp } from "./curves.ts";
 import {
-  ABOVE_FIELD,
   aimAt,
   setState,
   ticksOf,
@@ -77,6 +76,7 @@ export function addStagBeetle(_group: StagBeetleGroup, enemies: Enemy[]): void {
     caught: false,
     plates: 0,
     plateDamage: 0,
+    plateTicks: 0,
     rings: [],
     gapSide: 1,
     sapLeft: 0,
@@ -360,6 +360,9 @@ function stamp(state: GameState, boss: StagBeetle, events: SimEvent[]): void {
   events.push({ type: "stag-stamp", x: boss.x, y: boss.y });
 }
 
+/** The sap falls from here: a little over the top edge (a drop farther out of the field is gone). */
+const RAIN_FROM = FIELD.height / 2 + 30;
+
 /** A heavy drop of sap that falls straight down at `speed`. */
 function newSapDrop({ x, y }: Point, speed: number): Drop {
   const { radius } = BOSS.sap;
@@ -377,7 +380,7 @@ function rainSap(state: GameState, boss: StagBeetle): void {
   // The others fall by turns at the left and the right half of the field.
   const half = (boss.sapLeft % 2 === 0 ? 1 : -1) * random(state) * (width / 2);
   const x = atSeven ? state.player.x : half;
-  state.drops.push(newSapDrop({ x, y: ABOVE_FIELD }, speed));
+  state.drops.push(newSapDrop({ x, y: RAIN_FROM }, speed));
   boss.sapLeft -= 1;
   boss.sapTicks = ticksOf(rainSeconds / Math.max(drops, 1));
 }
@@ -504,6 +507,7 @@ export function moveStagBeetle(
 ): void {
   followHit(boss);
   boss.rings = moveRings(boss.rings);
+  boss.plateTicks -= 1;
   rainSap(state, boss);
   const { walkSeconds, comboSeconds, branches, rings, drops, lanes } = phaseOf(boss);
   switch (boss.state) {
@@ -607,12 +611,13 @@ export function moveStagBeetle(
 }
 
 /** At a new phase, he jumps back to at least this height: Seven has room for the next attack. */
-const RAGE_LOW = 40;
+const RAGE_LOW = 110;
 
 /** A plate of his armor breaks off. */
 function breakPlate(boss: StagBeetle, events: SimEvent[]): void {
   boss.plates -= 1;
   boss.plateDamage = 0;
+  boss.plateTicks = ticksOf(BOSS.armor.plateSeconds);
   events.push({ type: "stag-plate", x: boss.x, y: boss.y });
 }
 
@@ -626,7 +631,8 @@ export function hurtStagBeetle(boss: StagBeetle, before: number, events: SimEven
   flinch(boss, before, open);
   if (open && boss.plates > 0) {
     boss.plateDamage += before - boss.hitPoints;
-    if (boss.plateDamage >= BOSS.armor.plateHitPoints) breakPlate(boss, events);
+    if (boss.plateDamage >= BOSS.armor.plateHitPoints && boss.plateTicks <= 0)
+      breakPlate(boss, events);
   }
   if (!nextPhase(boss, events)) return;
   boss.attacks = 0;

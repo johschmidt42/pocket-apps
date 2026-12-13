@@ -581,6 +581,31 @@ describe("the sounds of the game", () => {
     expect(levelOfWhirl("gliding")).toBe(0);
   });
 
+  it("plays the deep drone of the stag beetle in his flight, not while he walks or sticks", () => {
+    const { sustain, frame, state } = setup({ candidates: {}, varied: true });
+    const stag = createState(1, BOSS_WAVES.stagbeetle).enemies.find(
+      (enemy) => enemy.kind === "stagbeetle",
+    )!;
+    state.enemies.push(stag);
+    const levelOfDrone = (now: typeof stag.state) => {
+      stag.state = now;
+      sustain.mockClear();
+      frame({
+        events: [],
+        state,
+        screen: "playing",
+        scene: "forest",
+        bossBlast: false,
+        levelUnlocked: false,
+        ended: false,
+      });
+      return sustain.mock.calls.find(([sound]) => sound === SOUNDS.beetleDrone.a)?.[1];
+    };
+    expect(levelOfDrone("charging")).toBe(1);
+    expect(levelOfDrone("stuck")).toBe(0);
+    expect(levelOfDrone("walking")).toBe(0);
+  });
+
   it.each([
     { boss: "the queen, the boss of a chapter, in phase 4", wave: BOSS_WAVES.antqueen, phase: 4 },
     { boss: "a mini boss in its phase 3", wave: BOSS_WAVES.seedcracker, phase: 3 },

@@ -2,7 +2,8 @@ import { Mesh, ShaderMaterial, type Material } from "three";
 import { describe, expect, it } from "vitest";
 import { ANT_QUEEN } from "../content/enemies.ts";
 import { BOSS_WAVES } from "../content/waves.ts";
-import { createState, type AntQueen } from "../sim/state.ts";
+import { newStagBranch } from "../sim/stagbranches.ts";
+import { createState, type AntQueen, type StagBeetle } from "../sim/state.ts";
 import { runUntil } from "../sim/testing.ts";
 import { createEnemiesView } from "./enemies-view.ts";
 import { outOfTheDark } from "./enemy-looks.ts";
@@ -24,6 +25,26 @@ describe("the figures of the enemies", () => {
     queen.rise = 0.5;
     view.update(state, 1, 0.016, []);
     expect(figure.scale.x).toBeCloseTo(full / 2, 5);
+  });
+});
+
+describe("the figure of the stag beetle", () => {
+  it("wears the plates that he has left, and loses a fork of his antlers in phase 5", () => {
+    const state = createState(1, BOSS_WAVES.stagbeetle);
+    const stag = state.enemies.find((enemy): enemy is StagBeetle => enemy.kind === "stagbeetle")!;
+    Object.assign(stag, { state: "walking", plates: 2, phase: 2, x: 0, y: 200 });
+    state.enemies.push(newStagBranch(99, stag, state.player));
+    const view = createEnemiesView();
+    view.update(state, 1, 0.016, []);
+    const sizeOf = (name: string) => view.object.getObjectByName(name)!.scale.x;
+    expect([sizeOf("plate-left"), sizeOf("plate-right"), sizeOf("plate-neck")]).toEqual([0, 1, 1]);
+    expect(sizeOf("antler-tip-left")).toBeGreaterThan(0);
+    // Phase 5: no armor, and the raw place of the broken fork.
+    Object.assign(stag, { plates: 0, phase: 5 });
+    view.update(state, 1, 0.016, []);
+    expect([sizeOf("plate-neck"), sizeOf("antler-tip-left")]).toEqual([0, 0]);
+    expect(sizeOf("antler-tip-right")).toBeGreaterThan(0);
+    view.dispose();
   });
 });
 

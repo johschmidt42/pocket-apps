@@ -44,8 +44,8 @@ const SHIELD_EDGE = "#4a2a20";
 const COVER = "#8a3b18";
 const COVER_EDGE = "#5a2410";
 const COVER_LIGHT = "#c8713a";
-const PLATE = "#3d2a2c";
-const PLATE_EDGE = "#8d7f86";
+const PLATE = "#4a3a44";
+const PLATE_EDGE = "#a99aa6";
 const SOFT = "#efc3a4";
 const SOFT_RING = "#cf9070";
 const WING = "#d9c29a";
@@ -1075,6 +1075,9 @@ function flinch(hurt: number): Pose {
   );
 }
 
+/** The part of the flash of a hit that he shows. */
+const DIM = 0.7;
+
 /** The pose with its size. A hit flashes him white and makes him flinch (`hurt`). */
 function pose(input: FigureInput): FigurePose {
   const { parts, flash } = motionPose(input);
@@ -1087,7 +1090,8 @@ function pose(input: FigureInput): FigurePose {
       flinch(input.hurt ?? 0),
       { figure: { grow: SIZE } },
     ),
-    flash: bossFlash(flash, input),
+    // His black parts show a flash much more than the light parts of the others: his flash is weaker.
+    flash: bossFlash(flash, { ...input, hurt: (input.hurt ?? 0) * DIM }),
   };
 }
 
