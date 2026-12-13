@@ -36,7 +36,7 @@ import { SPECIAL_WEAPONS, type SpecialWeapon } from "./weapons.ts";
  * - `upgrades`: the most steps of each upgrade that it sells. 0: not for sale.
  * - `waySteps`: the most steps of the ways of each part.
  * - `specials`: the special weapons for sale. `specialPlaces`: the most places for them.
- * - `talismans`: the talismans for sale. Each workshop has its own two.
+ * - `talismans`: the talismans for sale. The game deals them when the workshop opens (`dealTalismans()`).
  * Each workshop sells spots too, and the second way of each fork that the player passed.
  */
 export type Stock = {
@@ -47,13 +47,42 @@ export type Stock = {
   talismans: readonly Talisman[];
 };
 
+/** The stock of a workshop in the plan of the campaign: only the number of its talismans, not which ones. */
+export type PlannedStock = Omit<Stock, "talismans"> & { talismans: number };
+
+/**
+ * The talismans that a workshop sells: a random hand of the ones that Seven does not own yet (the user, 2026-12-13).
+ * The game saves the hand (`shelf`): a reload does not deal again.
+ */
+export function dealTalismans(
+  { talismans: { owned } }: CampaignProgress,
+  count: number,
+  dice: () => number,
+): Talisman[] {
+  const deck = TALISMANS.filter((talisman) => !owned.includes(talisman));
+  const hand: Talisman[] = [];
+  while (hand.length < count && deck.length > 0) {
+    hand.push(...deck.splice(Math.floor(dice() * deck.length), 1));
+  }
+  return hand;
+}
+
+/** A workshop of the campaign as it is now: its planned stock, with the talismans that the game dealt for it. */
+export function shopOf(
+  { stock, fork }: { stock: PlannedStock; fork?: Fork },
+  { shelf }: CampaignProgress,
+): Shop {
+  const shop = { stock: { ...stock, talismans: shelf ?? [] } };
+  return fork === undefined ? shop : { ...shop, fork };
+}
+
 /** A workshop that sells only spots: the one of the tutorial (the user, 2026-12-12). */
-export const ONLY_SPOTS: Stock = {
+export const ONLY_SPOTS: PlannedStock = {
   upgrades: NO_UPGRADES,
   waySteps: { core: 0, barrel: 0 },
   specials: [],
   specialPlaces: 1,
-  talismans: [],
+  talismans: 0,
 };
 
 /** The price of each special weapon in pollen. Seven has the rocket from the start. */
@@ -92,7 +121,7 @@ export type Shop = { stock: Stock; fork?: Fork };
  * The fork at which the player has to choose one of two ways for free, before the workshop sells anything, or null: the
  * workshop has no fork, or he chose already. The choice counts at once: from then on, the other way costs `WAY_PRICE`.
  */
-export function openForkIn({ fork }: Shop, { forks }: CampaignProgress): Fork | null {
+export function openForkIn({ fork }: { fork?: Fork }, { forks }: CampaignProgress): Fork | null {
   return fork !== undefined && wayAt(forks, fork) === null ? fork : null;
 }
 

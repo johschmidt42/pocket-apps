@@ -613,47 +613,21 @@ describe("the game", () => {
     expect(game.info().screen).toBe("settings");
   });
 
-  it("gives Seven the color of the settings: in the game, in the cockpit and in the gallery", async () => {
-    const { game, view, state } = setup();
-    const lastMoment = () => view.update.mock.lastCall![1];
-    expect(game.info().sevenColor).toBe("red");
-    // Only in the settings.
-    game.setSevenColor("yellow");
-    expect(game.info().sevenColor).toBe("red");
-
-    game.openSettings();
-    game.setSevenColor("black-orange");
-    expect(game.info().sevenColor).toBe("black-orange");
-    expect(view.setSevenColor).toHaveBeenCalledExactlyOnceWith("black-orange");
-    // The same color again changes nothing.
-    game.setSevenColor("black-orange");
-    expect(view.setSevenColor).toHaveBeenCalledOnce();
-
-    // The gallery shows Seven in his color.
-    game.openFigures();
-    await vi.waitFor(() => {
-      expect(lastMoment().gallery?.figure.spec.root).toMatchObject({ name: "body" });
-    });
-    const plate = (part: Part): Part | undefined =>
-      part.name === "plate" ? part : part.parts?.map(plate).find((found) => found !== undefined);
-    expect(plate(lastMoment().gallery!.figure.spec.root)?.color).toBe("#1b1b22");
-
-    // The game keeps the color.
-    game.back();
-    game.back();
-    game.openSetup();
-    game.start();
-    await untilTick(state, 3);
-    expect(game.info().sevenColor).toBe("black-orange");
-  });
-
-  it("starts the picture with the color of Seven from the save game", () => {
+  it("starts the picture with the color of Seven from the save game", async () => {
     const { game, view } = setup({}, undefined, {
       ...schema.initial().setup,
       sevenColor: "black-yellow",
     });
     expect(game.info().sevenColor).toBe("black-yellow");
     expect(view.setSevenColor).toHaveBeenCalledExactlyOnceWith("black-yellow");
+    // The gallery shows Seven in his color too.
+    game.openSettings();
+    game.openFigures();
+    const plate = (part: Part): Part | undefined =>
+      part.name === "plate" ? part : part.parts?.map(plate).find((found) => found !== undefined);
+    await vi.waitFor(() => {
+      expect(plate(view.update.mock.lastCall![1].gallery!.figure.spec.root)?.color).toBe("#1b1b22");
+    });
   });
 
   it("goes from the title to the setup or the settings, and back", () => {
@@ -1323,6 +1297,8 @@ describe("the campaign", () => {
       { timeout: 5000 },
     );
     game.setTimeFactor(1);
+    // The workshop dealt two talismans.
+    expect(new Set(game.info().progress.shelf)).toHaveProperty("size", 2);
     // Seven flew to the workshop with his piercing stones.
     expect(state().player.core).toBe("pierce");
     // Only the other way is for sale.
@@ -1338,7 +1314,12 @@ describe("the campaign", () => {
   });
 
   it("sells the upgrades, the silk bomb and the talismans at the fork too", async () => {
-    const before = { ...progressBefore("fork-workshop"), pollen: 600 };
+    // The game dealt the talismans of this workshop before a reload: they stay the same.
+    const before: CampaignProgress = {
+      ...progressBefore("fork-workshop"),
+      pollen: 600,
+      shelf: ["horn", "acorn"],
+    };
     const { game, state } = setup({}, before);
     await openWorkshop(game);
     for (const item of ["split", "strength", "silk", "acorn"] as const) game.buy(item);
@@ -1348,8 +1329,10 @@ describe("the campaign", () => {
       specials: { owned: ["rocket", "silk"], worn: ["silk"], places: 1 },
       talismans: { owned: ["acorn"], worn: ["acorn"], places: 2 },
       forks: { core: "split" },
+      shelf: ["horn", "acorn"],
     });
     game.leaveWorkshop();
+    expect(game.info().progress.shelf).toBeNull();
     // The next level starts with all of it.
     game.start();
     await untilTick(state, 1);

@@ -3,7 +3,7 @@ import type { SaveStatus } from "@pocket-apps/core/data-file";
 import { BossDisplay } from "./boss-display.tsx";
 import { WorkshopScreen } from "./workshop-screen.tsx";
 import { highestFirePower, isClosed, shownLevel } from "../content/campaign.ts";
-import { openForkIn } from "../content/workshop.ts";
+import { openForkIn, shopOf } from "../content/workshop.ts";
 import { WaveBanner } from "./wave-banner.tsx";
 import { SaveIndicator } from "./save-indicator.tsx";
 import { BoostTimers } from "./boost-timers.tsx";
@@ -208,8 +208,6 @@ export function Overlay({
         <SettingsScreen
           language={language}
           onLanguage={onLanguageChange}
-          sevenColor={info.sevenColor}
-          onSevenColor={game.setSevenColor}
           onFigures={game.openFigures}
           onSounds={game.openSounds}
           onBack={game.back}
@@ -266,7 +264,7 @@ export function Overlay({
       {shop !== null && fork === null && (
         <WorkshopScreen
           greeting={shop.greeting ?? "promise"}
-          shop={shop}
+          shop={shopOf(shop, info.progress)}
           highest={highestFirePower(shop)}
           progress={info.progress}
           sevenColor={info.sevenColor}

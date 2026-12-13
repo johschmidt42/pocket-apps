@@ -1,18 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { NEW_PROGRESS } from "./campaign.ts";
 import { NO_FORKS, STONE_FORK, WAY_PRICE, WAY_STEP_PRICES } from "./forks.ts";
-import { TALISMAN_PRICES } from "./talismans.ts";
+import { TALISMAN_PRICES, TALISMANS } from "./talismans.ts";
 import { NO_UPGRADES, UPGRADES } from "./upgrades.ts";
 import {
   canBuy,
   offersIn,
-  ONLY_SPOTS,
   openForkIn,
   progressAfterBuy,
   SPECIAL_PLACE_PRICE,
   SPECIAL_PRICES,
   type Shop,
   type WorkbenchItem,
+  dealTalismans,
+  ONLY_SPOTS,
+  shopOf,
 } from "./workshop.ts";
 import type { CampaignProgress } from "../schema.ts";
 
@@ -26,6 +28,8 @@ const EARLY: Shop = {
     talismans: ["pouch", "acorn"],
   },
 };
+/** The workshop of the tutorial sells only spots. */
+const SPOTS = shopOf({ stock: ONLY_SPOTS }, NEW_PROGRESS);
 /** The same workshop at the fork of the stones. */
 const FORK: Shop = { ...EARLY, fork: STONE_FORK };
 /** A workshop of a later chapter: one more step of each thing, and the second place. */
@@ -47,6 +51,30 @@ const progressWith = (part: Partial<CampaignProgress>): CampaignProgress => ({
 /** The state of the offer of a thing, or undefined: not for sale. */
 const stateOf = (shop: Shop, progress: CampaignProgress, item: WorkbenchItem) =>
   offersIn(shop, progress).find((offer) => offer.item === item)?.state;
+
+describe("the talismans of a workshop", () => {
+  /** Dice that always show the same part of the range. */
+  const always = (value: number) => () => value;
+
+  it("are a random hand of the ones that Seven does not own, and each one comes only once", () => {
+    const owner = progressWith({ talismans: { owned: ["pouch", "horn"], worn: [], places: 2 } });
+    expect(dealTalismans(owner, 2, always(0))).toEqual(["acorn", "amber"]);
+    expect(dealTalismans(owner, 2, always(0.99))).toEqual(["jelly", "clover"]);
+    expect(dealTalismans(owner, 0, always(0))).toEqual([]);
+    const collector = progressWith({
+      talismans: { owned: TALISMANS.filter((one) => one !== "wing"), worn: [], places: 2 },
+    });
+    // He owns nearly all of them: there is only one left.
+    expect(dealTalismans(collector, 2, always(0.5))).toEqual(["wing"]);
+  });
+
+  it("stay the ones that the game dealt", () => {
+    const plan = { stock: { ...EARLY.stock, talismans: 2 }, fork: STONE_FORK };
+    expect(shopOf(plan, NEW_PROGRESS).stock.talismans).toEqual([]);
+    const shop = shopOf(plan, progressWith({ shelf: ["jelly", "wing"] }));
+    expect(shop).toEqual({ ...FORK, stock: { ...EARLY.stock, talismans: ["jelly", "wing"] } });
+  });
+});
 
 describe("the offers of a workshop", () => {
   it("show all things, also the ones that Seven cannot buy now, with the pollen that he lacks", () => {
@@ -85,7 +113,7 @@ describe("the offers of a workshop", () => {
 
   it("are only spots in the tutorial", () => {
     const few = progressWith({ spots: 3, pollen: 20 });
-    expect(offersIn({ stock: ONLY_SPOTS }, few)).toEqual([
+    expect(offersIn(SPOTS, few)).toEqual([
       { item: "spot", steps: null, state: { kind: "price", price: 15, missing: 0 } },
     ]);
   });

@@ -770,7 +770,6 @@ const ENGLISH = {
   records: (games: number, wins: number, pollen: number) =>
     `${String(games)} games, ${String(wins)} won, best: ${String(pollen)} pollen`,
   /** The settings: the choice of the color of Seven. */
-  sevenColor: "Ladybug",
   sevenColorNames: {
     red: "Red",
     yellow: "Yellow",
@@ -2138,7 +2137,6 @@ const GERMAN: Texts = {
   changeStorage: "Speicherort wechseln",
   records: (games: number, wins: number, pollen: number) =>
     `${String(games)} Spiele, ${String(wins)} gewonnen, Bestwert: ${String(pollen)} Pollen`,
-  sevenColor: "Marienkäfer",
   sevenColorNames: {
     red: "Rot",
     yellow: "Gelb",

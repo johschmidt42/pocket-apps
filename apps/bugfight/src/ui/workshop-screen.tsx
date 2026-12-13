@@ -283,7 +283,7 @@ export function WorkshopScreen({
       </ul>
       <WayCoins items={items} layout="shop" progress={progress} onWear={onWear} />
       {/* The workshop of the tutorial sells only spots: Seven has no gear yet. */}
-      {shop.stock.talismans.length > 0 && (
+      {shop.stock.specials.length > 0 && (
         <div className="absolute top-[44.2%] left-[90%] -translate-x-1/2">
           <SevenGear talismans={progress.talismans} onGear={onGear} />
         </div>

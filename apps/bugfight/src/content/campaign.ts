@@ -13,8 +13,8 @@ import {
   type ForkWay,
 } from "./forks.ts";
 import { FIRST_SPECIALS } from "./gear.ts";
-import { NO_TALISMANS, TALISMAN, type Talisman } from "./talismans.ts";
-import { ONLY_SPOTS, type Stock } from "./workshop.ts";
+import { NO_TALISMANS, TALISMAN } from "./talismans.ts";
+import { ONLY_SPOTS, type PlannedStock } from "./workshop.ts";
 import { EGG_THIEVES } from "./egg-thieves.ts";
 import { FLOOD } from "./flood.ts";
 import { PUFFBALLS } from "./puffballs.ts";
@@ -278,7 +278,7 @@ export type CampaignLevel = {
       kind: "workshop";
       shop: ShopPlace;
       /** What the workshop sells. */
-      stock: Stock;
+      stock: PlannedStock;
       form?: SceneForm;
       /** Optional. What the mechanic says (`WORKSHOP_GREETINGS`); "promise" without it. */
       greeting?: WorkshopGreeting;
@@ -300,30 +300,23 @@ export type CampaignPart = {
 const CHAPTER_1_UPGRADES: Upgrades = { strength: 2, magazine: 1, blast: 1, charges: 0 };
 const CHAPTER_2_UPGRADES: Upgrades = { strength: 3, magazine: 2, blast: 2, charges: 1 };
 
-/**
- * The stock of a workshop of chapter 1 with its two talismans. The silk bomb is for sale from the first workshop of the
- * chapter on (the user, 2026-12-13).
- */
-function stockOfChapter1(...talismans: [Talisman, Talisman]): Stock {
-  return {
-    upgrades: CHAPTER_1_UPGRADES,
-    waySteps: { core: 1, barrel: 0 },
-    specials: ["silk"],
-    specialPlaces: 1,
-    talismans,
-  };
-}
+/** The stock of a workshop of chapter 1. The silk bomb is for sale from its first workshop on (the user, 2026-12-13). */
+const STOCK_OF_CHAPTER_1: PlannedStock = {
+  upgrades: CHAPTER_1_UPGRADES,
+  waySteps: { core: 1, barrel: 0 },
+  specials: ["silk"],
+  specialPlaces: 1,
+  talismans: 2,
+};
 
 /** The stock of a workshop of chapter 2: one more step of each thing, and the second place for a special weapon. */
-function stockOfChapter2(...talismans: [Talisman, Talisman]): Stock {
-  return {
-    upgrades: CHAPTER_2_UPGRADES,
-    waySteps: { core: 2, barrel: 1 },
-    specials: ["silk"],
-    specialPlaces: 2,
-    talismans,
-  };
-}
+const STOCK_OF_CHAPTER_2: PlannedStock = {
+  upgrades: CHAPTER_2_UPGRADES,
+  waySteps: { core: 2, barrel: 1 },
+  specials: ["silk"],
+  specialPlaces: 2,
+  talismans: 2,
+};
 
 /**
  * The tougher enemies of chapter 2 (the user, 2026-12-13: the ants, the rhinoceros beetles and the spiders died too fast
@@ -437,7 +430,7 @@ export const CAMPAIGN: CampaignPart[] = [
         pollen: 0,
         kind: "workshop",
         shop: { x: 480, y: 110, stand: "mound" },
-        stock: stockOfChapter1("pouch", "acorn"),
+        stock: STOCK_OF_CHAPTER_1,
         form: "entrance",
         greeting: "fork",
         fork: STONE_FORK,
@@ -506,7 +499,7 @@ export const CAMPAIGN: CampaignPart[] = [
         pollen: 0,
         kind: "workshop",
         shop: { x: 480, y: 110, stand: "mound", trick: "loops" },
-        stock: stockOfChapter1("amber", "wing"),
+        stock: STOCK_OF_CHAPTER_1,
         form: "tunnels",
         greeting: "disguise",
       },
@@ -578,7 +571,7 @@ export const CAMPAIGN: CampaignPart[] = [
         pollen: 0,
         kind: "workshop",
         shop: { x: 480, y: 110, stand: "mound", trick: "flip" },
-        stock: stockOfChapter1("clover", "horn"),
+        stock: STOCK_OF_CHAPTER_1,
         form: "storerooms",
         greeting: "grains",
       },
@@ -652,7 +645,7 @@ export const CAMPAIGN: CampaignPart[] = [
         pollen: 0,
         kind: "workshop",
         shop: { x: 480, y: 80, stand: "brood", trick: "twist" },
-        stock: stockOfChapter1("jelly", "wing"),
+        stock: STOCK_OF_CHAPTER_1,
         form: "brood",
         greeting: "ahead",
       },
@@ -676,7 +669,7 @@ export const CAMPAIGN: CampaignPart[] = [
         pollen: 0,
         kind: "workshop",
         shop: { x: 480, y: 110, stand: "stump" },
-        stock: stockOfChapter2("pouch", "horn"),
+        stock: STOCK_OF_CHAPTER_2,
         form: "edge",
         greeting: "barrel",
         fork: BARREL_FORK,
@@ -769,7 +762,7 @@ export const CAMPAIGN: CampaignPart[] = [
         pollen: 0,
         kind: "workshop",
         shop: { x: 480, y: 110, stand: "stump", trick: "flip" },
-        stock: stockOfChapter2("amber", "acorn"),
+        stock: STOCK_OF_CHAPTER_2,
         form: "leafroad",
         greeting: "leaves",
       },
@@ -830,7 +823,7 @@ export const CAMPAIGN: CampaignPart[] = [
         pollen: 0,
         kind: "workshop",
         shop: { x: 480, y: 110, stand: "stump", trick: "twist" },
-        stock: stockOfChapter2("wing", "clover"),
+        stock: STOCK_OF_CHAPTER_2,
         form: "litter",
         greeting: "legs",
       },
@@ -892,7 +885,7 @@ export const CAMPAIGN: CampaignPart[] = [
         pollen: 0,
         kind: "workshop",
         shop: { x: 480, y: 80, stand: "stump", trick: "flip" },
-        stock: stockOfChapter2("jelly", "horn"),
+        stock: STOCK_OF_CHAPTER_2,
         form: "oak",
         greeting: "pincers",
       },
@@ -953,6 +946,7 @@ export const NEW_PROGRESS: CampaignProgress = {
   ways: {},
   specials: FIRST_SPECIALS,
   talismans: NO_TALISMANS,
+  shelf: null,
   earned: {},
 };
 

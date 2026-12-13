@@ -37,8 +37,9 @@ import { FRAME_LIMITS } from "./content/frame-limits.ts";
  *   of its levels, and the steps of the upgrades of the workshop that the player bought (`content/upgrades.ts`), and the
  *   spots of Seven: they stay from level to level, and the player buys more in the workshop, and the ways of the forks
  *   of the "Kernspucker" that he uses (`forks`), all ways that he owns with their steps (`ways`, `content/forks.ts`), his
- *   special weapons and his talismans (`content/slots.ts`: what he owns, what he carries, and the places), and `earned`: the grains that he earned in each level, by its id. A level
- *   gives its pollen only one time.
+ *   special weapons and his talismans (`content/slots.ts`: what he owns, what he carries, and the places), and `shelf`: the
+ *   talismans that the game dealt for the workshop that he visits now (null: none open, `dealTalismans()`), and
+ *   `earned`: the grains that he earned in each level, by its id. A level gives its pollen only one time.
  * - `sound`: the volume of the music and of the sounds, from 0 to 1, and if the game is muted (the key M).
  * - `flow`: the flow of the campaign, a setting (`CAMPAIGN_FLOWS` in `content/campaign.ts`).
  * - `frameLimit`: the limit of the frame rate, a setting (`content/frame-limits.ts`).
@@ -64,6 +65,7 @@ const campaignSchema = z.object({
   ways: waysSchema,
   specials: slotsSchema(z.enum(SPECIAL_WEAPONS)),
   talismans: slotsSchema(z.enum(TALISMANS)),
+  shelf: z.array(z.enum(TALISMANS)).nullable(),
   earned: z.record(z.string(), count),
 });
 

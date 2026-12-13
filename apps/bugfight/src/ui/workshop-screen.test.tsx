@@ -4,7 +4,7 @@ import { expect, it, vi } from "vitest";
 import { NEW_PROGRESS, type WorkshopGreeting } from "../content/campaign.ts";
 import { NO_FORKS, STONE_FORK, WAY_PRICE } from "../content/forks.ts";
 import { NO_UPGRADES } from "../content/upgrades.ts";
-import { ONLY_SPOTS, type Shop, type Stock } from "../content/workshop.ts";
+import { ONLY_SPOTS, shopOf, type Shop, type Stock } from "../content/workshop.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { WorkshopScreen } from "./workshop-screen.tsx";
 
@@ -15,6 +15,9 @@ const STOCK: Stock = {
   specialPlaces: 1,
   talismans: ["pouch", "acorn"],
 };
+
+/** The workshop of the tutorial sells only spots. */
+const SPOTS = shopOf({ stock: ONLY_SPOTS }, NEW_PROGRESS);
 
 /** What a test can change in the view of the workshop. */
 type View = {
@@ -134,10 +137,10 @@ it("tells a thing at the end of this chapter from a thing that Seven has in full
 it("says so when the pollen are too few for each thing, or when there is nothing more to buy", () => {
   const { rerender } = workshop({ progress: { pollen: 3, spots: 5 } });
   expect(screen.getByRole("status")).toHaveTextContent("too few pollen");
-  rerender({ shop: { stock: ONLY_SPOTS }, progress: { pollen: 60 } });
+  rerender({ shop: SPOTS, progress: { pollen: 60 } });
   expect(screen.getByRole("status")).toHaveTextContent("Buy a spot");
   expect(screen.queryByRole("button", { name: /^More strength/ })).not.toBeInTheDocument();
-  rerender({ shop: { stock: ONLY_SPOTS }, progress: { spots: 7 } });
+  rerender({ shop: SPOTS, progress: { spots: 7 } });
   expect(screen.getByRole("status")).toHaveTextContent("You have everything");
 });
 
@@ -185,7 +188,7 @@ it("shows the empty places for talismans too, but no gear in the workshop of the
   const { rerender } = workshop();
   expect(screen.getByRole("button", { name: "Gear" })).toBeVisible();
   expect(screen.getByRole("img", { name: "Talismans: none (0 of 2 in use)" })).toBeInTheDocument();
-  rerender({ shop: { stock: ONLY_SPOTS } });
+  rerender({ shop: SPOTS });
   expect(screen.queryByRole("button", { name: "Gear" })).not.toBeInTheDocument();
 });
 

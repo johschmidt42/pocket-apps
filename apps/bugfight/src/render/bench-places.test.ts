@@ -3,7 +3,7 @@ import { CAMPAIGN_LEVELS, progressOfAll } from "../content/campaign.ts";
 import { FORK_WAYS, STONE_FORK } from "../content/forks.ts";
 import { gearOf } from "../content/gear.ts";
 import { TALISMANS } from "../content/talismans.ts";
-import { offersIn } from "../content/workshop.ts";
+import { offersIn, shopOf } from "../content/workshop.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { BENCH_PLACES, FORK_MATS, matsOf, placed } from "./bench-places.ts";
 
@@ -20,7 +20,11 @@ describe("the places on the workbench", () => {
     for (const { level } of CAMPAIGN_LEVELS) {
       if (level.kind !== "workshop") continue;
       for (const progress of [progressOfAll(), ALL]) {
-        const items = offersIn(level, progress).map(({ item }) => item);
+        const shop = shopOf(level, {
+          ...progress,
+          shelf: TALISMANS.slice(0, level.stock.talismans),
+        });
+        const items = offersIn(shop, progress).map(({ item }) => item);
         const things = placed(items, "shop");
         expect(things.map(({ item }) => item)).toEqual(items);
         expect(new Set(things.map(({ place }) => place)).size).toBe(items.length);

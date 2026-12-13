@@ -116,8 +116,10 @@ import {
 import { gain } from "../content/slots.ts";
 import { TALISMAN, TALISMANS, type Talisman } from "../content/talismans.ts";
 import {
+  dealTalismans,
   offersIn,
   openForkIn,
+  shopOf,
   progressAfterBuy,
   withFreeWay,
   type Shop,
@@ -347,8 +349,6 @@ export type Game = {
   setScene: (scene: SceneName) => void;
   /** Chooses the primary weapon. Only on the setup screen. */
   setPrimary: (primary: PrimaryWeapon) => void;
-  /** Chooses the color of Seven. Only in the settings. */
-  setSevenColor: (color: SevenColor) => void;
   /**
    * Sets the flow of the campaign (a setting of the save game), on any screen: "journey" makes a part of the campaign
    * one flight. The address option `?flow=journey` makes it a journey too.
@@ -657,6 +657,8 @@ export function createGame(
   /** Each game has another seed. Thus the ants spit at other moments. */
   let games = 1;
   const seedBase = options.seed ?? Math.floor(Math.random() * 1_000_000_000);
+  /** The dice for the talismans of the workshops. */
+  const shelfDice = { seed: seedBase };
   let round: Round = startRound(options, saved);
   /** The wave of the round whose enemies the setup shows. */
   let shownWave = 0;
@@ -1145,7 +1147,7 @@ export function createGame(
       ...(screen === "workshop" && level?.kind === "workshop"
         ? {
             workbench: {
-              ...benchOf(level),
+              ...benchOf(shopOf(level, progress)),
               taken,
               spots: progress.spots,
               hover: workbenchHover,
@@ -1268,6 +1270,12 @@ export function createGame(
           if (state.over === "won" && inWorkshop()) {
             // In the journey, Seven leaves the shop after the workshop: the next level comes when the tree is gone.
             if (secondsSinceLeft(state) === null) {
+              if (level?.kind === "workshop" && progress.shelf === null) {
+                const shelf = dealTalismans(progress, level.stock.talismans, () =>
+                  random(shelfDice),
+                );
+                progress = { ...progress, shelf };
+              }
               change("shop");
               controls.release();
             } else if (departed(state)) continueJourney();
@@ -1366,7 +1374,7 @@ export function createGame(
     },
     buy(item) {
       if (screen !== "workshop" || level?.kind !== "workshop") return;
-      const next = progressAfterBuy(level, progress, item);
+      const next = progressAfterBuy(shopOf(level, progress), progress, item);
       if (next === progress) return;
       log?.bought(item, progress, next);
       progress = next;
@@ -1416,6 +1424,8 @@ export function createGame(
       )
         return;
       workbenchHover = null;
+      // The next workshop deals its own talismans.
+      progress = { ...progress, shelf: null };
       // The workshop counts as won: the next level opens on the map.
       winLevel(level, 0, false);
       // In the journey, the flight goes on: Seven leaves the shop, and the next level comes after it.
@@ -1513,12 +1523,6 @@ export function createGame(
     },
     setFrameLimit(next) {
       frameLimit = next;
-    },
-    setSevenColor(next) {
-      if (screen !== "settings" || next === sevenColor) return;
-      sevenColor = next;
-      view.setSevenColor(sevenColor);
-      publish();
     },
     setScene(next) {
       if (screen !== "setup" || next === scene) return;

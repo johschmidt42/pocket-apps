@@ -185,15 +185,13 @@ describe("the campaign", () => {
     expect(onlyPrimaryIn(levelOf("nest-entrance"))).toBe(false);
   });
 
-  it("sells each talisman at least two times, and the second place for a special weapon only from chapter 2 on", () => {
+  it("deals two talismans in each workshop after the tutorial, enough for all of them, and sells the second place for a special weapon only from chapter 2 on", () => {
     const shops = CAMPAIGN_LEVELS.flatMap(({ part, level }) =>
       level.kind === "workshop" ? [{ part: part.id, stock: level.stock }] : [],
     );
-    for (const talisman of TALISMANS) {
-      expect(
-        shops.filter(({ stock }) => stock.talismans.includes(talisman)).length,
-      ).toBeGreaterThan(1);
-    }
+    const dealt = shops.map(({ stock }) => stock.talismans);
+    expect(dealt).toEqual([0, ...dealt.slice(1).map(() => 2)]);
+    expect(dealt.reduce((sum, count) => sum + count)).toBeGreaterThan(TALISMANS.length);
     const places = { tutorial: 1, chapter1: 1, chapter2: 2 };
     for (const { part, stock } of shops) {
       expect(stock.specialPlaces).toBe(places[part]);

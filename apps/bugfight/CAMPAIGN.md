@@ -549,18 +549,18 @@ The special weapons (the user's decisions of 2026-12-07 and 2026-12-13): the che
 
 The user's wishes of 2026-12-13: the fork workshops sell upgrades too, the ways and the special weapon have steps, and there are talismans. One list gives all offers (`offersIn()` in `src/content/workshop.ts`) and one purchase takes them (`progressAfterBuy()`). The `stock` of each workshop level says what it sells. The workshop of the tutorial still sells only spots.
 
-| Thing                      | Chapter 1      | Chapter 2      | Pollen for each step  |
-| -------------------------- | -------------- | -------------- | --------------------- |
-| Strength                   | steps 1 and 2  | step 3         | 150, 200, 300         |
-| Bigger magazine            | step 1         | step 2         | 150, 250              |
-| Blast (the special weapon) | step 1         | step 2         | 120, 200              |
-| Extra charge               | no             | step 1         | 200                   |
-| The stones (a way)         | step 1         | step 2         | fork or 250, 200, 300 |
-| The barrel (a way)         | no             | step 1         | fork or 250, 200, 300 |
-| Silk bomb                  | yes            | yes            | 90                    |
-| Double holster             | no             | yes            | 250                   |
-| Talismans                  | 2 in each shop | 2 in each shop | 120 to 200            |
-| A spot                     | yes            | yes            | 15 to 30              |
+| Thing                      | Chapter 1     | Chapter 2     | Pollen for each step  |
+| -------------------------- | ------------- | ------------- | --------------------- |
+| Strength                   | steps 1 and 2 | step 3        | 150, 200, 300         |
+| Bigger magazine            | step 1        | step 2        | 150, 250              |
+| Blast (the special weapon) | step 1        | step 2        | 120, 200              |
+| Extra charge               | no            | step 1        | 200                   |
+| The stones (a way)         | step 1        | step 2        | fork or 250, 200, 300 |
+| The barrel (a way)         | no            | step 1        | fork or 250, 200, 300 |
+| Silk bomb                  | yes           | yes           | 90                    |
+| Double holster             | no            | yes           | 250                   |
+| Talismans                  | 2 random ones | 2 random ones | 120 to 200            |
+| A spot                     | yes           | yes           | 15 to 30              |
 
 - **Not all is affordable, on purpose:** the pollen of the levels stay as they are. Chapter 1 gives about 730 pollen and the bonuses. Its things cost about twice as much. Each player builds his own Seven.
 - **The steps of the ways** (`WAY_STEPS`, `WAY_STEP_PRICES` in `src/content/forks.ts`): each chapter sells one more step. The last step of the stones comes in chapter 3, the one of the barrel in chapter 4.
@@ -570,7 +570,7 @@ The user's wishes of 2026-12-13: the fork workshops sell upgrades too, the ways 
   - Measured with the bot: the steps of the stones help against groups (the block of flying ants with piercing stones: 15 s, 11 s, 9 s), not against a single boss. The steps of the barrel help against all.
 - **The special weapon gets stronger** (`SPECIAL.blast`): each step of "Blast" ("Sprengkraft") makes the circle 12 % larger and the effect 25 % stronger: more damage of the rocket, a longer time in the silk. "Extra charge" ("Extra-Ladung") gives 4 charges in place of 3. Both count for each special weapon.
 - **The double holster** (the user's wish of 2026-12-10: places for special weapons): the second place, from chapter 2 on. It shows next to the silk bomb as soon as Seven owns it (first, it took the place of the silk bomb: a double click bought both). Then he carries both weapons, each with its own charges. The mouse wheel or the key E changes between them (`switchSpecial()`). The cockpit shows the other one small. A third place can come two chapters later.
-- **The talismans** (`src/content/talismans.ts`): small things on a ring. Seven wears two at a time from the start (the user, 2026-12-13; first one). Chapter 3 will sell the third place (the data has `places` for it). Each workshop sells two fixed talismans, not random ones: the player can plan.
+- **The talismans** (`src/content/talismans.ts`): small things on a ring. Seven wears two at a time from the start (the user, 2026-12-13; first one). Chapter 3 will sell the third place (the data has `places` for it). Each workshop deals two random talismans that Seven does not own yet (the user, 2026-12-13; first, each workshop had two fixed ones): `dealTalismans()` in `src/content/workshop.ts`. The save game keeps the hand (`shelf`) until Seven leaves the workshop: a reload does not deal again.
   - Pollen pouch ("Pollenbeutel", 120): 15 % more pollen for each won level (the user, 2026-12-13; first 20 %). From chapter 1 to the end of chapter 2, that is about 250 pollen.
   - Acorn cap ("Eichelhut", 200): a helmet on the head of Seven. It takes the first hit of each level and flies off. A level counts as without damage then. (First, it was an eggshell around him. The user: it looks silly and takes too much room.)
   - Amber ("Bernstein", 120): a magnet: pollen and bubbles come to Seven from 2.4 times as far. (The first text spoke of rubbed amber. The user did not understand it.)
@@ -580,7 +580,7 @@ The user's wishes of 2026-12-13: the fork workshops sell upgrades too, the ways 
   - Beetle horn ("Käferhorn", 160): with one or two spots left, the stones hit 40 % harder.
 - **The gear** ("Ausrüstung", `src/content/gear.ts`, `src/ui/gear-screen.tsx`): a button on the map opens the workbench with all that Seven owns. A click uses a thing, for free: the other way of a fork, a special weapon, a talisman. What he buys in a workshop is in use at once, also a way with a new step. A workshop opens the gear too, with the button "Gear" over Seven; "Back" then goes back to the workshop.
 - **The talismans in use are always in view** (the user, 2026-12-13: he did not see where his gear is; `src/ui/talisman-sockets.tsx`): a round socket for each place, with the icon of the talisman or a plus. The map shows them next to Seven with the button "Gear" (not in the tutorial), and so do the workshop, the gear and the pause.
-- **A new color for Seven** (the user, 2026-12-13; `src/ui/paint-pots.tsx`): each workshop shows the six colors at the bottom right. A click paints Seven for 10 pollen (`PAINT_PRICE`). The settings change the color too, for free.
+- **A new color for Seven** (the user, 2026-12-13; `src/ui/paint-pots.tsx`): each workshop shows the six colors at the bottom right. A click paints Seven for 10 pollen (`PAINT_PRICE`). This is the only place for it (the user, 2026-12-13): the settings had the color for free before.
 - **What the player sees** (the user: "Es sollte visuell besser dargestellt werden, was gekauft werden kann und was nicht"): each thing has a tag with its steps (a full light, an empty one, or a lock for a step of a later chapter) and one line about its state (`ThingLook` in `src/ui/bench-thing.tsx`):
   - bright paper with a golden edge and a green price: he can buy it;
   - the thing in the dark, gray paper, the price and a red "45 too few": too few pollen;

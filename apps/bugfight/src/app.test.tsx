@@ -529,11 +529,6 @@ describe("the language", () => {
     await user.click(screen.getByRole("radio", { name: "Deutsch" }));
     expect(screen.getByRole("radio", { name: "Deutsch" })).toBeChecked();
 
-    // The color of Seven has a German name too. A click chooses it.
-    await user.click(screen.getByRole("radio", { name: "Schwarz-Gelb" }));
-    expect(screen.getByRole("radio", { name: "Schwarz-Gelb" })).toBeChecked();
-    expect(screen.getByRole("radio", { name: "Rot" })).not.toBeChecked();
-
     // The setup is in German too.
     await user.click(screen.getByRole("button", { name: "← Zurück" }));
     await user.click(await screen.findByRole("button", { name: "Freies Spiel" }));
