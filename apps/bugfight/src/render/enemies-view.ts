@@ -4,6 +4,7 @@ import { clamp } from "../models/pose.ts";
 import { isBossKind } from "../sim/boss.ts";
 import { isWrapped } from "../sim/cocoons.ts";
 import { speedShare } from "../sim/core-effects.ts";
+import type { Point } from "../sim/enemy-helpers.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { TICKS_PER_SECOND } from "../sim/field.ts";
 import type { Enemy, GameState } from "../sim/state.ts";
@@ -32,6 +33,8 @@ const SPIT_START_TICKS = 30;
  * least this long: else the figure goes back to its base motion and shows again for a moment.
  */
 export const DEATH_SECONDS = 0.5;
+/** How fast an enemy that a blow threw away gets slower. */
+const PUSH_DRAG = 2.2;
 /** A wrapped enemy moves this much slower in its silk: it struggles a little. A hit still shows at full speed. */
 const WRAPPED_SPEED = 0.08;
 /** At this speed to the side (field units per second), an ant leans fully. */
@@ -43,7 +46,15 @@ export function createEnemiesView(): EnemiesView {
   const object = new Group();
   const alive = new Map<number, FigureView>();
   /** The figures of dead enemies. They play their death and go away. */
-  let dying: { figure: FigureView; seconds: number; heading: number; boss: boolean }[] = [];
+  let dying: {
+    figure: FigureView;
+    seconds: number;
+    heading: number;
+    boss: boolean;
+    /** The length of its death, and the speed of the blow that threw it away. */
+    length: number;
+    push: Point;
+  }[] = [];
   /** The direction of each enemy that the player sees from above: the angle of its front, 0 is up. */
   const headings = new Map<number, number>();
   const turnTo = (id: number, facing: Facing, seconds: number): number => {
@@ -95,6 +106,10 @@ export function createEnemiesView(): EnemiesView {
           seconds: 0,
           heading: headings.get(event.id) ?? 0,
           boss: isBossKind(event.kind),
+          length: isBossKind(event.kind)
+            ? BOSS_DEATH_MOTION_SECONDS
+            : (lookOf(event.kind).deathSeconds ?? DEATH_SECONDS),
+          push: event.push ?? { x: 0, y: 0 },
         });
         headings.delete(event.id);
       }
@@ -141,12 +156,16 @@ export function createEnemiesView(): EnemiesView {
 
       dying = dying.filter((entry) => {
         entry.seconds += seconds;
-        if (entry.seconds >= (entry.boss ? BOSS_DEATH_MOTION_SECONDS : DEATH_SECONDS)) {
+        if (entry.seconds >= entry.length) {
           remove(entry.figure);
           return false;
         }
-        // The figure stays where it died, in its direction.
-        const { x, y, z } = entry.figure.object.position;
+        // The figure stays where it died, in its direction. A blow throws it away: it slides on, slower and slower.
+        const { z } = entry.figure.object.position;
+        const x = entry.figure.object.position.x + entry.push.x * seconds;
+        const y = entry.figure.object.position.y + entry.push.y * seconds;
+        const slower = Math.exp(-PUSH_DRAG * seconds);
+        entry.push = { x: entry.push.x * slower, y: entry.push.y * slower };
         // A beetle dies only without its armor: its plates do not come back. A nest dies with all its cracks. A boss
         // dies in its full rage: angry, with its mad face.
         entry.figure.update(seconds, {

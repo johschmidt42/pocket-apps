@@ -175,6 +175,19 @@ import {
 } from "./nuptial.ts";
 import { THIEF } from "../content/egg-thieves.ts";
 import { RAFT } from "../content/flood.ts";
+import { ROLLER } from "../content/rollers.ts";
+import {
+  addRollers,
+  firstRollAttack,
+  isBallComing,
+  isSpent,
+  moveBall,
+  moveRoller,
+  pushBall,
+  rollBodyOf,
+  rollerDied,
+  rollersRoll,
+} from "./rollers.ts";
 import { addThieves, firstThiefAttack, moveThief, thiefDied, thievesCome } from "./egg-thieves.ts";
 import {
   addPuffballs,
@@ -301,6 +314,13 @@ export type EnemyKindSim<K extends EnemyKindName> = {
    * damage, no hit of the enemy. `null`: the kind has no such cover.
    */
   shield: ((state: GameState, enemy: EnemyOf<K>) => Point | null) | null;
+  /**
+   * A hit of a weapon at the place `from` moves the enemy: a ball of the ball rollers rolls away from it. It comes just
+   * before the damage. `null`: a hit does not move it.
+   */
+  push: ((enemy: EnemyOf<K>, from: Point, damage: number, events: SimEvent[]) => void) | null;
+  /** True for a thing that stops each stone: no stone pierces it, and none bursts, burns or sticks on it. */
+  solid: boolean;
   /** A shell that takes a hit before the body. Returns true if it took the hit: then the body is not hurt. */
   shell: ((enemy: EnemyOf<K>, damage: number, events: SimEvent[]) => boolean) | null;
   /** Comes after each hit on the body, also after the last one. `before` is the hit points before the hit. */
@@ -364,6 +384,8 @@ export type EnemyKindSim<K extends EnemyKindName> = {
 const PLAIN = {
   startAttacks: null,
   shield: null,
+  push: null,
+  solid: false,
   shell: null,
   onHurt: null,
   onDeath: null,
@@ -1094,6 +1116,36 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     botKeep: () => THIEF.radius + 50,
     botWeapon: () => "own",
   },
+  // A beetle that rolls a ball (see `rollers.ts`). Its kind brings the whole level: the balls, their pushes and their
+  // knocks.
+  roller: {
+    ...PLAIN,
+    add: addRollers,
+    move: moveRoller,
+    startAttacks: rollersRoll,
+    onDeath: rollerDied,
+    lootless: true,
+    botKeep: () => ROLLER.radius + 55,
+    botWeapon: () => "own",
+  },
+  // A ball of earth and leaves: no weapon breaks it, each hit pushes it.
+  rollball: {
+    ...PLAIN,
+    add: addRollers,
+    move: moveBall,
+    push: pushBall,
+    solid: true,
+    // Earth does not mind a stone: no hit counts, and no web of silk holds it.
+    shell: () => true,
+    silkProof: () => true,
+    harmless: isSpent,
+    lootless: true,
+    targetRadius: (ball) => rollBodyOf(ball.size).radius,
+    bodyRadius: (ball) => rollBodyOf(ball.size).radius,
+    botIgnores: (ball) => !isBallComing(ball),
+    botKeep: (ball) => (isBallComing(ball) ? rollBodyOf(ball.size).radius + 65 : null),
+    botWeapon: () => "own",
+  },
 };
 
 /** The line of the attack of an enemy that attacks in a straight line now (see `inLine`), else `null`. */
@@ -1146,5 +1198,6 @@ export function firstAttacks(): Attacks {
     raft: firstFloodAttack(),
     puffball: firstPuffAttack(),
     thief: firstThiefAttack(),
+    roller: firstRollAttack(),
   };
 }

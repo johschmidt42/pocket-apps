@@ -116,7 +116,9 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     const spiders = all.filter((enemy) => isWebSpider(enemy) && !isBiting(enemy));
     // A thief with an egg comes before the others.
     const robbers = all.filter((enemy) => enemy.kind === "thief" && enemy.state === "carrying");
-    const targets = spiders.length > 0 ? spiders : robbers.length > 0 ? robbers : all;
+    const balls = ballToPush(state, all);
+    const targets =
+      spiders.length > 0 ? spiders : robbers.length > 0 ? robbers : balls.length > 0 ? balls : all;
     // It guards the eggs of the ladybugs from a lower place.
     const height = eggsOf(state).length > 0 ? EGG_HEIGHT : HEIGHT;
     let wantX = player.x;
@@ -434,6 +436,25 @@ function eggErrand(state: GameState, alarm: boolean): { x: number; y: number } |
   if (lying !== undefined && (!alarm || far(lying) < 260)) return lying;
   if (alarm || !eggs.some((egg) => egg.state === "carried")) return null;
   return nearest([...EGG_THIEVES.leaves]) ?? null;
+}
+
+/**
+ * The ball rollers: the ball or the beetle without a ball that comes to the bot first, alone in a list. The bot pushes a
+ * ball back until it ran over its beetles. An empty list in other levels.
+ */
+function ballToPush({ player, enemies }: GameState, targets: Enemy[]): Enemy[] {
+  // A ball without beetles is no danger for long: it rolls out.
+  const pushed = new Set(enemies.map((enemy) => (enemy.kind === "roller" ? enemy.ball : null)));
+  const coming = targets
+    .filter((enemy) =>
+      enemy.kind === "rollball"
+        ? pushed.has(enemy.id)
+        : enemy.kind === "roller" && enemy.ball === null,
+    )
+    .filter((enemy) => enemy.y > player.y + 40)
+    .map((enemy) => ({ enemy, far: enemy.y - player.y + 0.5 * Math.abs(enemy.x - player.x) }))
+    .toSorted((one, other) => one.far - other.far);
+  return coming.slice(0, 1).map(({ enemy }) => enemy);
 }
 
 /** The bot keeps this far from the middle of a jet of the flood. */

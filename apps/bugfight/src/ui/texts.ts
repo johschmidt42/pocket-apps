@@ -761,6 +761,8 @@ const ENGLISH = {
     raft: "Ant Raft",
     puffball: "Puffball",
     thief: "Golden Ground Beetle",
+    roller: "Ball Roller",
+    rollball: "Ball of Earth",
     carpenter: "Carpenter Ant",
     fireant: "Fire Ant",
     leafcutter: "Leafcutter Ant",
@@ -856,6 +858,10 @@ const ENGLISH = {
     raft: "A living raft of fire ants: in a flood, they hold on to each other and float, with their brood in the middle. It drifts down, and its ants spit at Seven. It takes many stones. Then it falls apart, and its pollen falls.",
     thief:
       "A fast hunter of the forest floor, green and gold. It cannot fly: it runs down to the eggs of the ladybugs, takes one in its jaws and runs back up with it. On its way, it squirts acid at Seven. Shoot it: the egg falls. Pick it up and bring it back to a leaf.",
+    roller:
+      "A small dark beetle with very long hind legs. It rolls a ball of earth and leaves backwards down to Seven. Push the ball back: it runs over the beetle. Without its ball, the beetle runs at Seven, and one or two stones stop it.",
+    rollball:
+      "A ball of earth and old leaves that the ball rollers roll. No weapon breaks it, but each hit pushes it away. Hit it left of its middle, and it also rolls to the right. A ball that rolls back runs over all beetles in its way.",
     puffball:
       "A ripe puffball that came loose: the wind blows it through the field, and gusts blow it to the side. A big one bursts into two smaller ones, and each of these into two small ones. Do not touch them. It is a mushroom: only the small ones drop pollen, and the spores do no harm.",
     honeypot:
@@ -1056,6 +1062,7 @@ const ENGLISH = {
     "leafcutter-workshop": "Workshop",
     "mushroom-glade": "The Mushroom Glade",
     "spider-thicket": "The Spider Thicket",
+    "ball-rollers": "The Ball Rollers",
     "old-oak": "The Old Oak",
     "beetle-workshop": "Workshop",
     "stag-beetle": "The Stag Beetle",
@@ -1178,6 +1185,8 @@ const ENGLISH = {
     flood: "Water breaks in: dodge the jets!",
     puffballs: "Puffballs in the wind: big ones burst into smaller ones!",
     eggs: "Protect the eggs! Bring stolen ones back!",
+    rollers: "Shoot the balls back up!",
+    strike: "Strike!",
     catch: "Catch the bubble: a sugar rush!",
     heart: "Catch the heart!",
   } satisfies Record<LessonHint, string>,
@@ -1199,6 +1208,8 @@ const ENGLISH = {
     flood: "Shoot the rafts of fire ants for pollen",
     puffballs: "Only the small ones have pollen",
     eggs: "Each saved egg gives pollen at the end",
+    rollers: "Bowl the beetles over for more pollen",
+    strike: "More pollen for each beetle in a row",
     heart: "It gives you all your spots back",
   } satisfies Record<LessonHint, string>,
   /** The lines under the jar of pollen after a won level (the bonus and the pollen of Seven), for a screen reader. */
@@ -1981,6 +1992,8 @@ const GERMAN: Texts = {
     raft: "Ameisenfloß",
     puffball: "Bovist",
     thief: "Goldlaufkäfer",
+    roller: "Matter Pillenwälzer",
+    rollball: "Erdkugel",
     carpenter: "Rossameise",
     fireant: "Feuerameise",
     leafcutter: "Blattschneiderameise",
@@ -2076,6 +2089,10 @@ const GERMAN: Texts = {
     raft: "Ein lebendes Floß aus Feuerameisen: Bei Hochwasser halten sie sich aneinander fest und schwimmen, die Brut in der Mitte. Es treibt nach unten, und seine Ameisen spucken auf Seven. Es braucht viele Kerne. Dann zerfällt es, und sein Pollen fällt herab.",
     thief:
       "Ein schneller Jäger des Waldbodens, grün und golden. Er kann nicht fliegen: Er läuft hinunter zu den Eiern der Marienkäfer, nimmt eins in die Kiefer und läuft damit wieder hinauf. Unterwegs spritzt er Säure auf Seven. Schieß ihn ab: Das Ei fällt. Heb es auf und bring es zurück auf ein Blatt.",
+    roller:
+      "Ein kleiner dunkler Käfer mit sehr langen Hinterbeinen. Er rollt rückwärts eine Kugel aus Erde und Laub auf Seven zu. Schieb die Kugel zurück: Sie rollt ihn um. Ohne Kugel rennt er auf Seven los. Ein oder zwei Kerne halten ihn auf.",
+    rollball:
+      "Eine Kugel aus Erde und altem Laub, die die Pillenwälzer rollen. Keine Waffe zerbricht sie, aber jeder Treffer schiebt sie weg. Triffst du sie links von der Mitte, rollt sie auch nach rechts. Eine Kugel, die zurückrollt, rollt alle Käfer auf ihrem Weg um.",
     puffball:
       "Ein reifer Bovist, der sich gelöst hat: Der Wind treibt ihn durch das Feld, und Böen blasen ihn zur Seite. Ein großer platzt in zwei kleinere, und jeder davon in zwei kleine. Berühr sie nicht. Er ist ein Pilz: Nur die kleinen lassen Pollen fallen, und die Sporen tun nichts.",
     honeypot:
@@ -2269,6 +2286,7 @@ const GERMAN: Texts = {
     "leafcutter-workshop": "Werkstatt",
     "mushroom-glade": "Die Pilzlichtung",
     "spider-thicket": "Das Spinnendickicht",
+    "ball-rollers": "Die Pillenwälzer",
     "old-oak": "Die alte Eiche",
     "beetle-workshop": "Werkstatt",
     "stag-beetle": "Der Hirschkäfer",
@@ -2365,6 +2383,8 @@ const GERMAN: Texts = {
     flood: "Wassereinbruch: Weich den Strahlen aus!",
     puffballs: "Boviste im Wind: Große platzen in kleinere!",
     eggs: "Beschütz die Eier! Bring gestohlene zurück!",
+    rollers: "Schieß die Kugeln zurück!",
+    strike: "Strike!",
   },
   lessonKeys: {
     fly: "Maus oder WASD",
@@ -2384,6 +2404,8 @@ const GERMAN: Texts = {
     flood: "Schieß die Ameisenflöße ab: Sie tragen Pollen",
     puffballs: "Nur die kleinen haben Pollen",
     eggs: "Jedes gerettete Ei gibt am Ende Pollen",
+    rollers: "Umgerollte Käfer geben mehr Pollen",
+    strike: "Mehr Pollen für jeden Käfer in Folge",
     heart: "Es gibt dir alle Lebenspunkte zurück",
   },
   pollenJar: (pollen, all) => `Pollen gesammelt: ${String(pollen)} von ${String(all)}`,

@@ -1,6 +1,7 @@
 import { EGG_THIEVES } from "../content/egg-thieves.ts";
 import { FLOOD } from "../content/flood.ts";
 import { PUFFBALL_POLLEN, PUFFBALLS } from "../content/puffballs.ts";
+import { beetleCount, ROLLERS } from "../content/rollers.ts";
 import { describe, expect, it, test, vi } from "vitest";
 import {
   CAMPAIGN_LEVELS,
@@ -136,6 +137,7 @@ describe("the fixed sum of pollen of a level", () => {
       EGG_THIEVES.thieves.length * EGG_THIEVES.thief.pollen +
         EGG_THIEVES.homes.length * EGG_THIEVES.egg.pollen,
     );
+    expect(levelOf("ball-rollers").pollen).toBe(beetleCount(ROLLERS) * ROLLERS.pollen.rolled);
     expect(levelOf("rain").pollen).toBe(RAIN.bigDrops * RAINDROP.pollen);
   });
 

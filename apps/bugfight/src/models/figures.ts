@@ -13,6 +13,8 @@ import { honeypot } from "./honeypot.ts";
 import { raft } from "./raft.ts";
 import { puffball } from "./puffball.ts";
 import { thief } from "./thief.ts";
+import { roller } from "./roller.ts";
+import { rollBall } from "./rollball.ts";
 import { seedCracker } from "./seedcracker.ts";
 import { bigSeed } from "./bigseed.ts";
 import { giantCutter } from "./giantcutter.ts";
@@ -74,6 +76,8 @@ export const FIGURES: Figure[] = [
   raft,
   puffball,
   thief,
+  roller,
+  rollBall,
   carpenter,
   fireant,
   leafcutter,

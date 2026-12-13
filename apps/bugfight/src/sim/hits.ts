@@ -5,6 +5,7 @@ import { floodHurts, isFloodRunning } from "./flood.ts";
 import { areEggsInDanger } from "./egg-thieves.ts";
 import { isHoneyRunning } from "./honey.ts";
 import { arePuffballsComing } from "./puffballs.ts";
+import { areRollersComing } from "./rollers.ts";
 import { isLessonRunning } from "./lesson.ts";
 import { bodyOf, CATERPILLAR, WEAVER } from "../content/enemies.ts";
 import {
@@ -98,6 +99,7 @@ export function gasHits(state: GameState, events: SimEvent[]): void {
       );
       if (puff !== undefined) {
         enemy.gasTicks = pause;
+        simOf(enemy.kind).push?.(enemy, puff, puff.damage, events);
         if (hurt(state, enemy, puff.damage, events)) continue;
       }
     }
@@ -188,6 +190,7 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
           events.push({ type: "armor-hit", kind: enemy.kind, x: seed.x, y: seed.y });
         }
         countStone(state, enemy);
+        simOf(enemy.kind).push?.(enemy, seed, seed.damage, events);
         return damageOf(enemy, "stone", strikeOf(seed, enemy));
       },
       caught: (seed) => catchSeed(state, seed, events) || catchInLeaf(state, seed, events),
@@ -220,6 +223,8 @@ function flyOn(state: GameState, seed: Seed, enemy: Enemy, events: SimEvent[]): 
     seed.finale = false;
     finaleBlast(state, seed, events);
   }
+  // A solid thing stops each stone.
+  if (simOf(enemy.kind).solid) return [];
   switch (seed.kind) {
     case "piercer":
       if (seed.pierce <= 0) return [];
@@ -261,6 +266,7 @@ export function fluffHits(state: GameState, events: SimEvent[]): void {
       radius: () => DANDELION.radius,
       strike: (fluff, enemy) => {
         events.push({ type: "fluff-hit", x: fluff.x, y: fluff.y });
+        simOf(enemy.kind).push?.(enemy, fluff, fluff.damage, events);
         return damageOf(enemy, "fluff", fluff.damage);
       },
     },
@@ -349,6 +355,7 @@ export function beamHits(state: GameState, events: SimEvent[]): void {
     return;
   }
   if (enemy === undefined) return;
+  simOf(enemy.kind).push?.(enemy, { x: player.x, y: toY }, burn, events);
   if (hurt(state, enemy, damageOf(enemy, "beam", burn), events)) state.enemies.splice(index, 1);
 }
 
@@ -398,9 +405,10 @@ export function blastHits(state: GameState, events: SimEvent[]): void {
  * example when the last enemy burst by itself). In a hazard level, pollen that Seven did not shoot is lost.
  */
 function dropRest(state: GameState): void {
-  const { rain, nuptial, honey, flood, puffballs, eggThieves } = state.wave;
+  const { rain, nuptial, honey, flood, puffballs, eggThieves, rollers } = state.wave;
   if (state.round.budget === null || rain !== undefined) return;
-  if ([nuptial, honey, flood, puffballs, eggThieves].some((hazard) => hazard !== undefined)) return;
+  const hazards = [nuptial, honey, flood, puffballs, eggThieves, rollers];
+  if (hazards.some((hazard) => hazard !== undefined)) return;
   dropClumps(state, 0, FIELD.height * 0.15, openGrains(state));
 }
 
@@ -414,7 +422,9 @@ export function checkWon(state: GameState, events: SimEvent[]): void {
     round.next.length > 0
       ? state.enemies.filter((enemy) => !round.staying.includes(enemy.kind))
       : state.enemies;
-  if (holding.length > 0 || state.over !== null || round.breakTicks > 0) return;
+  // A ball without its beetles rolls out by itself: it does not hold the end of the level of the ball rollers.
+  const fighting = holding.filter(({ kind }) => kind !== "rollball");
+  if (fighting.length > 0 || state.over !== null || round.breakTicks > 0) return;
   // A lesson waits for its steps: its waves come after them.
   if (isLessonRunning(state)) return;
   // A shower of rain is won when the sun is out again after the rain.
@@ -429,6 +439,8 @@ export function checkWon(state: GameState, events: SimEvent[]): void {
   if (arePuffballsComing(state)) return;
   // The level of the egg thieves is won when all saved eggs are open.
   if (areEggsInDanger(state)) return;
+  // The level of the ball rollers is won when all balls and beetles are gone.
+  if (areRollersComing(state)) return;
   if (round.next.length > 0) {
     round.breakTicks = ticksOf(
       state.enemies.length > 0 ? STAYING_BREAK_SECONDS : WAVE_BREAK_SECONDS,

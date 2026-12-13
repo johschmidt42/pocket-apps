@@ -8,18 +8,27 @@ import type { Pose, Vec3 } from "./pose.ts";
  * - "capsule", "cone", "cylinder": along the y axis, with the center at the joint. The tip of a cone is at +y.
  *   The length of a capsule is the length without its two round ends.
  * - "torus": a ring in the plane of x and y. `tube` is the radius of the ring material.
- * - "leaf": see `LeafShape`. "picture": see `PictureShape`.
+ * - "leaf": see `LeafShape`. "picture": see `PictureShape`. "globe": see `GlobeShape`.
  */
 export type Shape =
   | { kind: "sphere" | "half"; size: Vec3 }
   | { kind: "capsule" | "cone" | "cylinder"; radius: number; length: number }
   | { kind: "torus"; radius: number; tube: number }
   | LeafShape
-  | PictureShape;
+  | PictureShape
+  | GlobeShape;
 
 /** The names of the painted pictures that a figure can show (`render/pictures.ts` paints them). */
 export type PictureName =
-  "caterpillar-perch" | "earth-clod" | "clay-clod" | "humus-clod" | "stone-clod" | "rich-clod";
+  | "caterpillar-perch"
+  | "earth-clod"
+  | "clay-clod"
+  | "humus-clod"
+  | "stone-clod"
+  | "rich-clod"
+  | "roll-ball-1"
+  | "roll-ball-2"
+  | "roll-ball-3";
 
 /**
  * A flat painted picture in the plane of x and y, `width` wide and `height` high, with its center at the joint. It
@@ -27,6 +36,12 @@ export type PictureName =
  * its arena. The light of the figures falls on it: the clouds make it darker, as the figure.
  */
 export type PictureShape = { kind: "picture"; picture: PictureName; width: number; height: number };
+
+/**
+ * A ball with a painted picture around it, as the map of the earth around a globe: the poles are at +y and -y. The balls
+ * of the ball rollers have it. The light of the figures falls on it, and it has an outline.
+ */
+export type GlobeShape = { kind: "globe"; picture: PictureName; radius: number };
 
 /** A bite out of the edge of a leaf: at `at` along the leaf (0 to 1), on one side, round, and `depth` of a circle deep. */
 export type LeafBite = { at: number; side: 1 | -1; radius: number; depth: number };
@@ -158,13 +173,18 @@ export type FigureInput = {
   /** Only the puffball: how far it rolled, in radians, around the axis to the side and around the axis up. */
   rollX?: number;
   rollY?: number;
+  /** Only the ball of the ball rollers: its turn in space, as three angles (around x, then y, then z). */
+  roll?: Vec3;
   /** Only the big clod of the crumbling roof: its turn in radians. Without it, it turns slowly with the time. */
   turn?: number;
-  /** Only the big clod of the crumbling roof: the number of its picture in `CLOD_PICTURES`. Without it, 0. */
+  /**
+   * The big clod of the crumbling roof: the number of its picture in `CLOD_PICTURES`. The ball of the ball rollers: the
+   * number of its skin in `ROLL_PICTURES`. Without it, 0.
+   */
   earth?: number;
   /** Only the big caterpillar: the angle of its twig, in radians (more than 0: its leaf swings to the right). */
   swing?: number;
-  /** Only the big caterpillar: a hit flashes it, from 1 at the hit to 0. Without it, 0. */
+  /** Only the big caterpillar and the ball of the ball rollers: a hit flashes it, from 1 at the hit to 0. Without it, 0. */
   hurt?: number;
   /** Only the queen of the ants: her tilt with her cap, in radians (more than 0: to the left). Without it, 0. */
   /**

@@ -51,7 +51,8 @@ export const MAP_PLACES: Record<LevelId, MapPlace> = {
   "mushroom-glade": { x: 61, y: 15, place: "top-[15cqw] left-[61cqw]", size: "step" },
   "egg-thieves": { x: 47, y: 16, place: "top-[16cqw] left-[47cqw]", size: "step" },
   "spider-thicket": { x: 33, y: 14.5, place: "top-[14.5cqw] left-[33cqw]", size: "step" },
-  "old-oak": { x: 19, y: 18, place: "top-[18cqw] left-[19cqw]", size: "step" },
+  "ball-rollers": { x: 22, y: 16.5, place: "top-[16.5cqw] left-[22cqw]", size: "step" },
+  "old-oak": { x: 14, y: 23, place: "top-[23cqw] left-[14cqw]", size: "step" },
   "beetle-workshop": { x: 25, y: 27, place: "top-[27cqw] left-[25cqw]", size: "step" },
   "stag-beetle": { x: 43, y: 27, place: "top-[27cqw] left-[43cqw]", size: "end" },
 };

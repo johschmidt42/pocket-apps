@@ -56,6 +56,7 @@ import { createLeafPileView } from "./leaf-pile-view.ts";
 import { createBurrowView } from "./burrow-view.ts";
 import { createFloodView } from "./flood-view.ts";
 import { createEggsView } from "./eggs-view.ts";
+import { createRollersView } from "./rollers-view.ts";
 import { createWindView } from "./wind-view.ts";
 import { createSeedPileView } from "./seed-pile-view.ts";
 import { createLanternsView } from "./lanterns-view.ts";
@@ -200,6 +201,7 @@ const SCENE_ORDER = [
   "flood",
   "wind",
   "eggs",
+  "rollers",
   "leapMark",
   "bossMarks",
   "stagMarks",
@@ -266,6 +268,7 @@ const UPDATE_ORDER = allLayers([
   "flood",
   "wind",
   "eggs",
+  "rollers",
   "leapMark",
   "bossMarks",
   "stagMarks",
@@ -344,6 +347,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const flood = createFloodView();
   const wind = createWindView();
   const eggs = createEggsView();
+  const rollers = createRollersView();
   const drops = createDropsView();
   const seeds = createSeedsView();
   const refills = createRefillsView();
@@ -389,8 +393,10 @@ function createView(container: HTMLElement, scene: SceneName): View {
           const way = arrived === null ? 0 : arrived - left;
           pace = moment.seconds > 0 ? way / (background.groundSpeed * moment.seconds) : 0;
         } else {
-          // The leaves with the eggs of the ladybugs do not move: the ground stands still there.
-          const stands = here || state.wave.eggThieves !== undefined;
+          // The leaves with the eggs of the ladybugs do not move, and the balls of the ball rollers roll on the ground: it
+          // stands still there.
+          const { eggThieves, rollers: rolling } = state.wave;
+          const stands = here || eggThieves !== undefined || rolling !== undefined;
           pace = paceToward(pace, stands ? 0 : 1, moment.seconds);
         }
         arrived = arriving ? left : null;
@@ -596,6 +602,15 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: null,
       dispose: eggs.dispose,
+    },
+    // The shades and the tracks of the balls that the ball rollers roll.
+    rollers: {
+      object: rollers.object,
+      update: (state, moment) => {
+        rollers.update(state, moment.alpha, moment.seconds);
+      },
+      reset: rollers.reset,
+      dispose: rollers.dispose,
     },
     carriedEggs: {
       object: eggs.carried,

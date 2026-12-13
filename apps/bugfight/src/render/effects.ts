@@ -21,6 +21,7 @@ import { lookOf, PAPER } from "./enemy-looks.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import { createParticles, type Burst, type Particles } from "./particles.ts";
 import { SPECIAL_LOOKS } from "./special-looks.ts";
+import { isRollEvent, rollEffects } from "./roller-effects.ts";
 import { isStagEvent, stagEffects } from "./stag-effects.ts";
 import { GLOW } from "./stage.ts";
 
@@ -994,6 +995,10 @@ export function createEffects(seed: number): Effects {
         }
         if (isStagEvent(event)) {
           trauma = Math.max(trauma, stagEffects(event, particles));
+          continue;
+        }
+        if (isRollEvent(event)) {
+          trauma = Math.max(trauma, rollEffects(event, particles));
           continue;
         }
         switch (event.type) {
