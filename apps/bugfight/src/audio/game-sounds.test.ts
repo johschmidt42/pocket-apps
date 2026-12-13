@@ -300,6 +300,7 @@ describe("the sounds of the game", () => {
   it("hears the wings of an ant, not of a caterpillar", () => {
     expect(hasWings("ant")).toBe(true);
     expect(hasWings("caterpillar")).toBe(false);
+    for (const kind of ["raft", "puffball", "thief"] as const) expect(hasWings(kind)).toBe(false);
   });
 
   it("changes the candidate of one sound and keeps the others", () => {

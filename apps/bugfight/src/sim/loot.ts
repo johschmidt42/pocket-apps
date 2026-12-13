@@ -95,6 +95,12 @@ export function dropLoot(state: GameState, x: number, y: number): void {
   pushPollen(state, x, y, grains, popOf(random(state), random(state.lootDice)));
 }
 
+/** A sure drop, of a kind that Seven needs: help in a long boss fight. None in a game without drops. */
+export function dropHelp(state: GameState, x: number, y: number): void {
+  const { drops, rareSpots } = state.round;
+  if (drops > 0) pushDrop(state, pickDrop(state.player, random(state.lootDice), rareSpots), x, y);
+}
+
 /** The grains of an average clump. */
 const MEAN_GRAINS = LOOT.clumps.reduce((sum, [grains, share]) => sum + grains * share, 0);
 

@@ -84,7 +84,7 @@ const ENGLISH = {
   bossTitles: {
     bigcaterpillar: "Tutorial · Mini Boss",
     seedcracker: "Chapter 1 · Mini Boss",
-    giantcutter: "Prototype · Mini Boss",
+    giantcutter: "Chapter 2 · Mini Boss",
     bulletant: "Chapter 1 · Mini Boss",
     antqueen: "Chapter 1 · The Ant Nest",
     stagbeetle: "Chapter 2 · The Forest Floor",
@@ -1323,7 +1323,7 @@ const GERMAN: Texts = {
   bossTitles: {
     bigcaterpillar: "Tutorial · Mini-Boss",
     seedcracker: "Kapitel 1 · Mini-Boss",
-    giantcutter: "Prototyp · Mini-Boss",
+    giantcutter: "Kapitel 2 · Mini-Boss",
     bulletant: "Kapitel 1 · Mini-Boss",
     antqueen: "Kapitel 1 · Das Ameisennest",
     stagbeetle: "Kapitel 2 · Der Waldboden",

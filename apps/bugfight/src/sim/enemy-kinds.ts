@@ -921,8 +921,8 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     moreBodies: stagParts,
     // His charge goes along a lane: the bot gets out of it.
     inLine: stagLine,
-    onHurt: (_state, boss, before, events) => {
-      hurtStagBeetle(boss, before, events);
+    onHurt: (state, boss, before, events) => {
+      hurtStagBeetle(state, boss, before, events);
     },
     onDeath: stagBeetleDied,
     lootless: true,

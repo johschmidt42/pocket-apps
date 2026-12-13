@@ -605,8 +605,8 @@ export const CAMPAIGN: CampaignPart[] = [
   },
   {
     // Chapter 2: the forest floor (Claude's plan, 2026-12-13; the user let Claude decide). After the ants of chapter 1,
-    // the other insects come: beetles, caterpillars, stink bugs, spiders. Each level brings kinds that the player has not
-    // met yet. The giant leafcutter is the mini boss: her ants cut the leaves of the forest. The levels get darker from
+    // the other insects come: beetles, caterpillars, stink bugs, spiders. Nearly each level brings kinds that the player has
+    // not met yet. The giant leafcutter is the mini boss: her ants cut the leaves of the forest. The levels get darker from
     // the sunny edge of the forest to the old oak, where the stag beetle lives. See "Chapter 2" in CAMPAIGN.md.
     id: "chapter2",
     scene: "forest",
@@ -808,7 +808,6 @@ export const CAMPAIGN: CampaignPart[] = [
         kind: "boss",
         boss: "stagbeetle",
         form: "sapstump",
-        drops: 1.75,
       },
     ],
   },
@@ -982,6 +981,17 @@ export function partOf(level: CampaignLevel): CampaignPart {
   const found = CAMPAIGN_LEVELS.find((entry) => entry.level === level);
   if (found === undefined) throw new Error(`The level ${level.id} is not in the campaign.`);
   return found.part;
+}
+
+/**
+ * The highest fire power that Seven can have at the end of the part of this level: the workshop shows it. The tutorial
+ * sells no fire power: there, it is the highest one of the next part.
+ */
+export function highestFirePower(level: CampaignLevel): number {
+  const part = CAMPAIGN.indexOf(partOf(level));
+  const soldUpTo = (last: number) =>
+    upgradesSoldIn(CAMPAIGN.slice(0, last + 1).flatMap(({ levels }) => levels)).strength;
+  return 1 + (soldUpTo(part) || soldUpTo(part + 1));
 }
 
 /** The two bonuses of a won level, in grains. Each one is 0 if Seven did not earn it. */

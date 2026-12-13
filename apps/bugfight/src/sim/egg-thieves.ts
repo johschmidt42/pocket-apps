@@ -348,9 +348,17 @@ export function moveThief(
   }
 }
 
+/** A free egg lies at least this far from the edges of the field. */
+const EGG_EDGE = 40;
+
 /** A dead thief drops its pollen, and its egg falls on the ground. */
 export function thiefDied(state: GameState, thief: Thief): void {
   dropPollen(state, thief.x, thief.y, EGG_THIEVES.thief.pollen);
   const egg = eggOf(state, thief);
-  if (egg?.state === "stolen") egg.state = "lying";
+  if (egg?.state !== "stolen") return;
+  egg.state = "lying";
+  // Seven must reach it: at the top edge, the thief is already half out of the field.
+  const { width, height } = FIELD;
+  egg.x = clamp(egg.x, -width / 2 + EGG_EDGE, width / 2 - EGG_EDGE);
+  egg.y = Math.min(egg.y, height / 2 - EGG_EDGE);
 }

@@ -55,6 +55,7 @@ export function WorkshopScreen({
   greeting,
   offers,
   upTo,
+  highest,
   ways,
   fork,
   wayFree,
@@ -71,6 +72,8 @@ export function WorkshopScreen({
   offers: UpgradeName[];
   /** The most steps of each upgrade that this workshop sells. */
   upTo: Upgrades;
+  /** The highest fire power of this chapter: the label at the weapon shows it. */
+  highest: number;
   /** The ways that the workshop offers: the two ways of its fork, or the swaps of the ways that the player took. */
   ways: ForkWay[];
   /** The fork of the workshop, or null. */
@@ -192,7 +195,7 @@ export function WorkshopScreen({
           {progress.pollen}
         </p>
       </div>
-      <WeaponGauges progress={progress} />
+      <WeaponGauges progress={progress} most={highest} />
       {/* The mechanic greets Seven: a bubble at her left, its tail points to her. */}
       <p className="absolute top-[3cqw] right-[22cqw] w-[26cqw] rounded-[1.2cqw] bg-[#fdf6e3] px-[1.4cqw] py-[0.9cqw] text-[1.3cqw] font-bold text-[#2a1405] shadow-[0_0.3cqw_0.8cqw_rgb(0_0_0/0.5)] after:absolute after:top-[2cqw] after:-right-[1.2cqw] after:border-y-[0.8cqw] after:border-l-[1.4cqw] after:border-y-transparent after:border-l-[#fdf6e3] after:content-['']">
         {texts.workshopGreetings[greeting]}

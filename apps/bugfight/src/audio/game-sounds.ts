@@ -85,8 +85,8 @@ export type SoundFrame = {
 };
 
 /**
- * The enemies without wings: the aphids, the caterpillars, the spiders, the nest, the glowworm female, the ant queen, and
- * the raindrops.
+ * The enemies without wings (or with wings that do not buzz): the aphids, the caterpillars, the spiders, the nest, the
+ * glowworm female, the ant queen, the ground beetles, and the things as the raindrops and the puffballs.
  */
 const WINGLESS: ReadonlySet<EnemyKindName> = new Set([
   "aphid",
@@ -108,6 +108,10 @@ const WINGLESS: ReadonlySet<EnemyKindName> = new Set([
   // The stag beetle walks. In his flight, he drones (`isDroning()`).
   "stagbeetle",
   "stagbranch",
+  // The things and the runners of the hazard levels.
+  "raft",
+  "puffball",
+  "thief",
 ]);
 
 /** True if the enemy flies with wings: then the player hears it in the swarm. */

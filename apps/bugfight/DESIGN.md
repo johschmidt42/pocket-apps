@@ -1366,7 +1366,7 @@ The balls of the puffballs, a hazard level of the forest floor (see "The puffbal
 The thief of the egg thieves, a hazard level of the forest floor (see "The egg thieves" in CAMPAIGN.md). It is no choice of the setup. The numbers are in `EGG_THIEVES` and `THIEF` in `src/content/egg-thieves.ts`, the figure is in `src/models/thief.ts`.
 
 - **The real animal:** the golden ground beetle (Carabus auratus) hunts on the ground by day. It is fast and cannot fly. It squirts a burning acid.
-- **The look:** seen from above: long, green and gold covers with three ribs each, a copper neck shield, long red brown legs, long feelers and big curved jaws. It is the only enemy that runs over the ground with no wings. The legs move in two groups of three, as those of a real beetle.
+- **The look:** seen from above: long green covers with a copper rim and three ribs each (nothing on it is gold: gold is for pollen and eggs), a copper neck shield, long red brown legs, long feelers and big curved jaws. It is the only enemy that runs over the ground with no wings. The legs move in two groups of three, as those of a real beetle.
 - **The warning:** before it squirts, it trembles, opens its jaws and blinks. Before it takes an egg, it stands still.
 
 ### The honeypot ant (built in version 58.0)
@@ -1726,7 +1726,7 @@ The boss of the ant nest (CAMPAIGN.md). The numbers are in `ANT_QUEEN` and `SOLD
 4. He flies, three lanes. It gets dark in the forest.
 5. The fork of one antler is broken off, his eyes glow red. Three lunges, three waves, four lanes, almost no pause between two attacks.
 
-**Rules that came out of the tests.** While his antlers stick, while he cries out and while he walks back up, they do not hurt: the player is close under him then, and a hit would be unfair. A new phase clears his waves and his sap and brings him back to the top. One weak moment takes two plates at most: else the armor was gone after one snap.
+**Rules that came out of the tests.** While his antlers stick, while he cries out and while he walks back up, they do not hurt: the player is close under him then, and a hit would be unfair. A new phase clears his waves and his sap and brings him back to the top. One weak moment takes two plates at most: else the armor was gone after one snap. At the start of the phases 3 and 5, one drop (a spot, a shield or a rush) falls for Seven.
 
 **His sounds** are in `sound-library/README.md`: he bellows as a rutting stag, and his flight hums at 42 Hz, as a real rhinoceros beetle.
 

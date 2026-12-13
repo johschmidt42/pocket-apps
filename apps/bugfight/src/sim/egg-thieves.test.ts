@@ -93,6 +93,20 @@ describe("the egg thieves", () => {
     expect(egg).toMatchObject({ x: egg.homeX, y: egg.homeY });
   });
 
+  test("an egg that falls at the top edge lies where Seven can reach it", () => {
+    const state = eggGame([
+      { at: 0, x: 0 },
+      { at: 60, x: 0 },
+    ]);
+    untilStolen(state);
+    runUntil(state, () => thiefOf(state)!.y > 450, 15);
+    const thief = thiefOf(state)!;
+    Object.assign(state.player, { x: thief.x, y: 422, immortal: true });
+    shoot(state, thief);
+    const events = runUntil(state, () => count(state, "carried") === 1, 1);
+    expect(events).toContainEqual(expect.objectContaining({ type: "egg-caught" }));
+  });
+
   test("each saved egg opens at the end, and its pollen flies to Seven", () => {
     const state = eggGame();
     untilStolen(state);

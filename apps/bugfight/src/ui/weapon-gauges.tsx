@@ -1,5 +1,5 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
-import { NO_UPGRADES, UPGRADES } from "../content/upgrades.ts";
+import { NO_UPGRADES } from "../content/upgrades.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { magazineOfPlayer } from "../sim/upgrades.ts";
 import { ACTION_FONT } from "./action-font.ts";
@@ -12,14 +12,13 @@ const VALUE = "-skew-x-6 text-[1.7cqw] leading-none italic";
 
 /**
  * The label at the weapon on the workbench (the user's wish, 2026-12-12: the workshop did not show what Seven has): the
- * fire power at the start of a level, as lights up to the highest one that the workshops sell, and the rounds of the
+ * fire power at the start of a level, as lights up to the highest one of this chapter (`most`), and the rounds of the
  * magazine.
  */
-export function WeaponGauges({ progress }: { progress: CampaignProgress }) {
+export function WeaponGauges({ progress, most }: { progress: CampaignProgress; most: number }) {
   const texts = useTexts();
   const { upgrades, forks } = progress;
   const level = 1 + upgrades.strength;
-  const most = 1 + UPGRADES.strength.prices.length;
   const rounds = magazineOfPlayer("seeds", { upgrades, drum: forks.drum }).rounds;
   const plain = magazineOfPlayer("seeds", { upgrades: NO_UPGRADES, drum: forks.drum }).rounds;
   return (

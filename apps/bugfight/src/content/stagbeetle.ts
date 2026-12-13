@@ -102,6 +102,11 @@ export const STAG_BEETLE = {
    * Seven, at most `turn` to the side. The bot keeps `keep` from him.
    */
   walk: { speed: 250, edge: 170, turn: 0.5, keep: 185 },
+  /**
+   * At the start of these phases, one drop falls for sure (a spot, a shield or a rush): nothing else in his long fight
+   * can drop help, while the ants of the queen do.
+   */
+  helpPhases: [3, 5],
   phases: {
     1: {
       from: 1,

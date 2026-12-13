@@ -45,6 +45,7 @@ function workshop(
       greeting="promise"
       offers={ways.fork !== null ? [] : ["strength", "magazine"]}
       upTo={upTo}
+      highest={3}
       {...nextWays}
       progress={next}
       {...calls}
@@ -132,6 +133,7 @@ it.each([
     <WorkshopScreen
       offers={["strength", "magazine"]}
       upTo={{ strength: 2, magazine: 1 }}
+      highest={3}
       greeting={greeting}
       {...NO_WAYS}
       progress={{
@@ -252,10 +254,10 @@ it("names the way that a swap replaces, also in the workshop of the fork after t
 
 it("shows the strength and the size of the magazine at the weapon, with what the upgrade added", () => {
   const { rerender } = workshop();
-  expect(screen.getByText("Level 1 of 4")).toBeVisible();
+  expect(screen.getByText("Level 1 of 3")).toBeVisible();
   expect(screen.getByText("24 shots")).toBeVisible();
   rerender({ upgrades: { strength: 2, magazine: 1 } });
-  expect(screen.getByText("Level 3 of 4")).toBeVisible();
+  expect(screen.getByText("Level 3 of 3")).toBeVisible();
   expect(screen.getByText("+4")).toBeVisible();
 });
 
@@ -265,6 +267,7 @@ it("says in a workshop without upgrades that Seven can buy a spot, or that he ha
       greeting="promise"
       offers={[]}
       upTo={NO_UPGRADES}
+      highest={3}
       {...NO_WAYS}
       progress={{ ...NEW_PROGRESS, pollen: 60, spots }}
       onTakeWay={vi.fn()}

@@ -19,6 +19,7 @@ import {
   heartOf,
   isClosed,
   mostPollenOf,
+  highestFirePower,
   pollenInGame,
   CAMPAIGN,
   CAMPAIGN_LEVELS,
@@ -497,6 +498,15 @@ describe("the campaign", () => {
     }
     expect(UPGRADES.strength.prices).toEqual([150, 200, 300]);
     expect(UPGRADES.magazine.prices).toEqual([150, 250]);
+  });
+
+  it("names the highest fire power of a chapter, and in the tutorial the one of chapter 1", () => {
+    for (const id of ["workshop", "nest-workshop", "queen-workshop"]) {
+      expect(highestFirePower(levelOf(id))).toBe(3);
+    }
+    for (const id of ["barrel-workshop", "beetle-workshop"]) {
+      expect(highestFirePower(levelOf(id))).toBe(4);
+    }
   });
 
   it("has enough pollen in chapter 2 for its two upgrades", () => {

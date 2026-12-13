@@ -2,12 +2,12 @@ import { pair, type Figure, type FigureInput, type FigurePose, type Part } from 
 import { addPoses, bothSides, ease, keys, wave, type Pose, type Vec3 } from "./pose.ts";
 
 // The golden ground beetle ("Goldlaufkäfer") that steals the eggs of the ladybugs: a long flat runner with shiny green
-// and gold wing covers with three ribs each, a copper neck shield, long red brown legs, long feelers and big curved jaws.
+// wing covers with a copper rim and three ribs each, a copper neck shield, long red brown legs, long feelers and big curved jaws.
 // It has no wings to fly with: it runs over the ground. The player sees it from above: +z is up to the camera, the head
 // is at +y, and the view turns the figure in the direction of its run. No pose moves the top part "body".
 
 const COVER = "#2f9a52";
-const COVER_EDGE = "#d9a52c";
+const COVER_EDGE = "#c4622d";
 const RIB = "#a8e05a";
 const COPPER = "#b5622a";
 const HEAD = "#2a7a46";

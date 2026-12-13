@@ -224,6 +224,23 @@ describe("the armor of phase 2", () => {
     expect(boss.plates).toBe(0);
     expect(stagCry(boss)).toBe(BOSS.rageSeconds);
   });
+
+  test("with his broken armor and his broken antler, one drop falls for Seven", () => {
+    const { state, boss } = inPhase(2);
+    hurtTo(state, boss, BOSS.phases[3].from - 0.001);
+    expect(state.loot.map(({ kind }) => kind)).toEqual(["drop"]);
+    hurtTo(state, boss, BOSS.phases[4].from - 0.001);
+    expect(state.loot).toHaveLength(1);
+    hurtTo(state, boss, BOSS.phases[5].from - 0.001);
+    expect(state.loot).toHaveLength(2);
+  });
+
+  test("no help falls in a game without drops", () => {
+    const { state, boss } = inPhase(2);
+    state.round.drops = 0;
+    hurtTo(state, boss, BOSS.phases[3].from - 0.001);
+    expect(state.loot).toHaveLength(0);
+  });
 });
 
 describe("the sap", () => {
@@ -237,6 +254,22 @@ describe("the sap", () => {
     expect(drops.length).toBeGreaterThanOrEqual(3);
     expect(drops.some((drop) => drop.x === state.player.x)).toBe(true);
     for (const drop of drops) expect(drop.speedX).toBe(0);
+  });
+
+  test("the other drops fall by turns at the left and the right half of the field", () => {
+    const { state, boss } = inPhase(2);
+    startAttack(state, boss, "sap");
+    runUntil(state, () => boss.state === "flinging");
+    const sides: number[] = [];
+    runUntil(state, () => {
+      const newest = state.drops.at(-1);
+      if (newest?.look === "sap" && newest.prevY > 420 && newest.x !== state.player.x) {
+        sides.push(Math.sign(newest.x));
+      }
+      return boss.sapLeft === 0;
+    });
+    expect(sides).toContain(-1);
+    expect(sides).toContain(1);
   });
 });
 

@@ -1309,6 +1309,11 @@ describe("the campaign", () => {
     expect(state().player.core).toBe("split");
   });
 
+  it("starts a level with the ways of the address, also in the progress: a workshop then offers their swap", () => {
+    const { game } = setup({ campaign: "leafcutter-workshop", core: "split", barrel: "long" });
+    expect(game.info().progress.forks).toMatchObject({ core: "split", barrel: "long" });
+  });
+
   it("swaps a way in a later workshop for many pollen", async () => {
     const before = progressBefore("nest-workshop");
     const { game, state } = setup(

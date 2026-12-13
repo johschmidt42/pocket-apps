@@ -27,7 +27,7 @@ import {
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { floorEntrance, moveOnWay } from "./floor-entrance.ts";
-import { dropShower } from "./loot.ts";
+import { dropHelp, dropShower } from "./loot.ts";
 import { random } from "./random.ts";
 import { newStagBranch } from "./stagbranches.ts";
 import {
@@ -378,7 +378,8 @@ function rainSap(state: GameState, boss: StagBeetle): void {
   const { drops } = phaseOf(boss);
   const atSeven = boss.sapLeft % aimed === 0;
   // The others fall by turns at the left and the right half of the field.
-  const half = (boss.sapLeft % 2 === 0 ? 1 : -1) * random(state) * (width / 2);
+  const side = Math.floor(boss.sapLeft / aimed) % 2 === 0 ? 1 : -1;
+  const half = side * random(state) * (width / 2);
   const x = atSeven ? state.player.x : half;
   state.drops.push(newSapDrop({ x, y: RAIN_FROM }, speed));
   boss.sapLeft -= 1;
@@ -624,9 +625,14 @@ function breakPlate(boss: StagBeetle, events: SimEvent[]): void {
 /**
  * After a hit: he flinches. In his weak moment, the damage breaks the plates of his armor. A new phase starts with a cry
  * of rage, and with the first attack of its order. At the start of phase 2, his armor closes. At the start of phase 3,
- * the plates that are left break off.
+ * the plates that are left break off. With his broken armor and with his broken antler, a drop falls for Seven.
  */
-export function hurtStagBeetle(boss: StagBeetle, before: number, events: SimEvent[]): void {
+export function hurtStagBeetle(
+  state: GameState,
+  boss: StagBeetle,
+  before: number,
+  events: SimEvent[],
+): void {
   const open = isStagOpen(boss);
   flinch(boss, before, open);
   if (open && boss.plates > 0) {
@@ -643,6 +649,7 @@ export function hurtStagBeetle(boss: StagBeetle, before: number, events: SimEven
   setWay(boss, clamp(boss.x, -SIDE, SIDE), clamp(boss.y, RAGE_LOW, 230));
   while (boss.plates > 0) breakPlate(boss, events);
   if (boss.phase === 2) boss.plates = BOSS.armor.plates;
+  if (BOSS.helpPhases.includes(boss.phase)) dropHelp(state, boss.x, boss.y);
 }
 
 /** His death: a shower of pollen. */

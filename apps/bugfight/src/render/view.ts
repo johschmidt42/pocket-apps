@@ -93,7 +93,7 @@ export type View = {
   /** Forgets the last game. Call it when a new game starts. */
   reset: () => void;
   /**
-   * Paints the background of this scene (in this form, for a level of chapter 1) in place of the one before, and
+   * Paints the background of this scene (in this form, for a level of a chapter) in place of the one before, and
    * changes the lights of the figures to the lights of this scene. It frees the old background.
    */
   setScene: (scene: SceneName, form?: SceneForm | null) => void;

@@ -410,8 +410,8 @@ export type GameOptions = {
   /** The scene at the start. */
   scene?: SceneName;
   /**
-   * The form of the ant nest at the start of the free play (`?form=fungus`), for example for a boss that the campaign
-   * does not have yet. Only the ant nest has forms.
+   * The form of the scene at the start of the free play (`?form=fungus`), for example for a boss on its own floor. Only
+   * the ant nest and the forest have forms.
    */
   form?: SceneForm;
   /** The special weapon at the start: the chestnut rocket or the silk bomb. */
@@ -639,13 +639,12 @@ export function createGame(
   let progress = savedProgress;
   if (options.campaign === "all") progress = progressOfAll();
   else if (options.campaign !== undefined) progress = progressBefore(options.campaign);
-  // A test start of a level of the campaign with "?core=": the player took this way at its fork (e.g. for a swap).
-  if (
-    options.campaign !== undefined &&
-    options.core !== undefined &&
-    isOneOf(FORK_WAYS, options.core)
-  ) {
-    progress = { ...progress, forks: withWay(progress.forks, options.core) };
+  // A test start of a level of the campaign with "?core=" or "?barrel=": the player took this way at its fork (e.g. for
+  // a swap).
+  for (const way of [options.core, options.barrel]) {
+    if (options.campaign !== undefined && way !== undefined && isOneOf(FORK_WAYS, way)) {
+      progress = { ...progress, forks: withWay(progress.forks, way) };
+    }
   }
   if (options.pollen !== undefined) progress = { ...progress, pollen: options.pollen };
   /** The level of the campaign that the map shows: at first the next level. */
