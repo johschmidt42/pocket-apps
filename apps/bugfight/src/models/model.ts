@@ -155,6 +155,8 @@ export type FigureInput = {
   ripe?: number;
   /** Only the big clod of the crumbling roof: its size, a factor (`CLOD.size`). Without it, 1. */
   size?: number;
+  /** Only the segment of the giant centipede: the steps of its legs so far, in turns. Without it, 0. */
+  gait?: number;
   /** Only the puffball: how far it rolled, in radians, around the axis to the side and around the axis up. */
   rollX?: number;
   rollY?: number;

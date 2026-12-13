@@ -21,6 +21,7 @@ import { lookOf, PAPER } from "./enemy-looks.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import { createParticles, type Burst, type Particles } from "./particles.ts";
 import { SPECIAL_LOOKS } from "./special-looks.ts";
+import { centipedeEffects, isCentipedeEvent, segmentBursts } from "./centipede-effects.ts";
 import { isStagEvent, stagEffects } from "./stag-effects.ts";
 import { GLOW } from "./stage.ts";
 
@@ -634,7 +635,10 @@ const BOSS_SKIN: Burst = {
   fall: 600,
 };
 
-/** A hit on the stag beetle: chips of his chestnut shell. */
+/** The shake of each segment of a dead giant centipede that bursts. */
+const SEGMENT_TRAUMA = 0.3;
+
+/** A hit on the stag beetle or on the giant centipede: chips of the chestnut shell. */
 const SHELL_CHIPS: Burst = {
   ...BOSS_SKIN,
   colors: [new Color("#8a3b18"), new Color("#c8713a"), new Color("#f0cfa0")],
@@ -906,6 +910,8 @@ export function createEffects(seed: number): Effects {
   let time = 0;
   /** The bosses that die now. */
   let dyingBosses: DyingBoss[] = [];
+  /** The segments of a dead giant centipede that still burst, one after the other. */
+  let waiting: { x: number; y: number; seconds: number }[] = [];
   /** The damage of each fire in the last picture: a pulse makes it less. */
   const burned = new Map<number, number>();
 
@@ -987,6 +993,7 @@ export function createEffects(seed: number): Effects {
     particles,
     update(state, events, seconds) {
       const { player } = state;
+      const later = segmentBursts(events);
       for (const event of events) {
         if (isSpecialBurst(event)) {
           emitBurst(event);
@@ -996,11 +1003,20 @@ export function createEffects(seed: number): Effects {
           trauma = Math.max(trauma, stagEffects(event, particles));
           continue;
         }
+        if (isCentipedeEvent(event)) {
+          trauma = Math.max(trauma, centipedeEffects(event, particles));
+          continue;
+        }
         switch (event.type) {
           case "roof-crack":
             particles.burst(event.x, event.y, ROOF_SAND);
             break;
-          case "enemy-died":
+          case "enemy-died": {
+            const wait = later.get(event.id);
+            if (wait !== undefined) {
+              waiting.push({ x: event.x, y: event.y, seconds: wait });
+              break;
+            }
             particles.burst(event.x, event.y, lookOf(event.kind).splinters);
             // A big clod of the crumbling roof breaks apart in chunks and dust.
             if (event.kind === "clod") {
@@ -1029,6 +1045,7 @@ export function createEffects(seed: number): Effects {
               }
             }
             break;
+          }
           // The queen comes up out of her tunnel: earth flies out of it.
           case "queen-emerge":
             trauma = Math.max(trauma, TRAUMA.bang);
@@ -1122,7 +1139,13 @@ export function createEffects(seed: number): Effects {
               // A hit that hurt it: bits of its green skin. A hit on its weak spot, its head up, gives bright sparks
               // at its head too, and the screen jumps a little.
               if (enemy.hitTicks > 0)
-                particles.burst(x, y, enemy.kind === "stagbeetle" ? SHELL_CHIPS : BOSS_SKIN);
+                particles.burst(
+                  x,
+                  y,
+                  enemy.kind === "stagbeetle" || enemy.kind === "centipede"
+                    ? SHELL_CHIPS
+                    : BOSS_SKIN,
+                );
               if (enemy.hitTicks > 0 && enemy.hitWeak) {
                 const mouth = mouthOf(enemy);
                 particles.burst(mouth.x, mouth.y, WEAK_SPOT_SPARKS);
@@ -1393,6 +1416,14 @@ export function createEffects(seed: number): Effects {
         particles.burst(player.x, player.y + MUZZLE_Y, LENS_STEAM);
       }
       dyingBosses = dyingBosses.filter((boss) => advanceDeath(boss, seconds));
+      waiting = waiting.filter((segment) => {
+        segment.seconds -= seconds;
+        if (segment.seconds > 0) return true;
+        particles.burst(segment.x, segment.y, lookOf("centipedesegment").splinters);
+        particles.burst(segment.x, segment.y, DEATH_SPARKS);
+        trauma = Math.max(trauma, SEGMENT_TRAUMA);
+        return false;
+      });
       emitStink(state, seconds);
       emitTrails(state, seconds);
       emitCoreMarks(state, time, seconds, particles, burned);
@@ -1414,6 +1445,7 @@ export function createEffects(seed: number): Effects {
     reset() {
       trauma = 0;
       dyingBosses = [];
+      waiting = [];
       burned.clear();
       particles.reset();
     },

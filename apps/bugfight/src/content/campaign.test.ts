@@ -406,6 +406,7 @@ describe("the campaign", () => {
       ["seed-cracker", "little-heart"],
       ["queen", "heart"],
       ["giant-leafcutter", "little-heart"],
+      ["giant-centipede", "little-heart"],
       ["stag-beetle", "heart"],
     ]);
   });
@@ -519,7 +520,7 @@ describe("the campaign", () => {
     };
     const first = pollenBetween("barrel-workshop", "leafcutter-workshop");
     const second = pollenBetween("leafcutter-workshop", "beetle-workshop");
-    expect([first, second]).toEqual([342, 320]);
+    expect([first, second]).toEqual([342, 390]);
     // The fire power 4 costs 300, the second step of the magazine 250.
     expect(levelOf("queen").pollen + first + second).toBeGreaterThan(300 + 250);
   });

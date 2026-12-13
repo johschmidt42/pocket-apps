@@ -19,6 +19,7 @@ import {
 import type { EggThiefGroup } from "./egg-thieves.ts";
 import type { FloodGroup } from "./flood.ts";
 import type { PuffballGroup } from "./puffballs.ts";
+import { CENTIPEDE, type CentipedeGroup, type CentipedeSegmentGroup } from "./centipede.ts";
 import { STAG_BEETLE, type StagBeetleGroup, type StagBranchGroup } from "./stagbeetle.ts";
 import {
   BULLET_ANT,
@@ -122,6 +123,9 @@ export type Wave = {
   /** The stag beetle: the boss of chapter 2 (see `content/stagbeetle.ts`), and the pieces of bark that he throws. */
   stagBeetle?: StagBeetleGroup;
   stagBranches?: StagBranchGroup;
+  /** The giant centipede: a mini boss of chapter 2 (see `content/centipede.ts`), and the segments of its body. */
+  centipede?: CentipedeGroup;
+  centipedeSegments?: CentipedeSegmentGroup;
   /** The aphids: only in a lesson of the tutorial (see `content/campaign.ts`). */
   aphids?: AphidGroup;
   /** A shower of rain: only in the hazard level of the tutorial (see `content/campaign.ts`). */
@@ -192,6 +196,8 @@ export const GROUP_OF = {
   bulletant: "bulletAnt",
   stagbeetle: "stagBeetle",
   stagbranch: "stagBranches",
+  centipede: "centipede",
+  centipedesegment: "centipedeSegments",
 } as const satisfies Record<EnemyKindName, keyof Wave>;
 
 /** The type of the group of a kind of enemy. */
@@ -583,6 +589,7 @@ export const BOSS_CHOICES = [
   "giantcutter",
   "bulletant",
   "antqueen",
+  "centipede",
   "stagbeetle",
 ] as const;
 
@@ -602,6 +609,7 @@ export const BOSS_KINDS: Record<BossChoice, EnemyKindName[]> = {
   giantcutter: ["giantcutter"],
   bulletant: ["bulletant"],
   antqueen: ["antqueen"],
+  centipede: ["centipede"],
   stagbeetle: ["stagbeetle"],
 };
 
@@ -621,6 +629,8 @@ export const BOSS_WAVES: Record<BossChoice, Wave> = {
   bulletant: { bulletAnt: { top: 200 } },
   // Her soldiers come only when she commands them.
   antqueen: { antQueen: { top: 180 }, soldiers: { count: 0 }, bearers: { count: 4 } },
+  // Its body comes with its head.
+  centipede: { centipede: { top: 165 }, centipedeSegments: { count: CENTIPEDE.body.most } },
   // His pieces of bark come only when he throws them.
   stagbeetle: { stagBeetle: { top: 210 }, stagBranches: { count: 0 } },
 };
@@ -634,5 +644,6 @@ export const BOSS_INFO: {
   giantcutter: GIANT_CUTTER,
   bulletant: BULLET_ANT,
   antqueen: ANT_QUEEN,
+  centipede: CENTIPEDE,
   stagbeetle: STAG_BEETLE,
 };

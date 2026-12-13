@@ -105,6 +105,24 @@ export type SimEvent =
   | { type: "stag-land"; x: number; y: number }
   /** A plate of the armor of the stag beetle broke off here. */
   | { type: "stag-plate"; x: number; y: number }
+  /** The giant centipede uncurls and runs out of its heap of leaves, here. */
+  | { type: "centipede-uncurl"; x: number; y: number }
+  /** The giant centipede starts to run: across the field, or around Seven. */
+  | { type: "centipede-run"; x: number; y: number }
+  /** The giant centipede spits venom from here. */
+  | { type: "centipede-spit"; x: number; y: number }
+  /** The claws of the giant centipede clash in the middle of its ring. */
+  | { type: "centipede-bite"; x: number; y: number }
+  /** The giant centipede digs into the leaves here. */
+  | { type: "centipede-dig"; x: number; y: number }
+  /** The giant centipede is under Seven, under the leaves: it will burst out here. */
+  | { type: "centipede-lurk"; x: number; y: number }
+  /** The giant centipede bursts out of the leaves here. */
+  | { type: "centipede-burst"; x: number; y: number }
+  /** A segment of the giant centipede sheds its spines. */
+  | { type: "centipede-spine"; x: number; y: number }
+  /** The last segment of the giant centipede breaks off here. */
+  | { type: "centipede-break"; x: number; y: number }
   /** A piercing stone of the "Kernspucker" flies on through an enemy. */
   | { type: "seed-pierce"; x: number; y: number }
   /** A splitting stone of the "Kernspucker" bursts into splinters. */

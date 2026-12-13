@@ -1486,6 +1486,54 @@ const stagBeetle = (
   </>
 );
 
+/**
+ * The giant centipede: its round red-brown head with the angry eyes, two long feelers, its poison claws with pink drops,
+ * and its body of plates with many orange legs that winds away behind it.
+ */
+const giantCentipede = (
+  <>
+    {limb("M27 9 L24 3.5", "#d56a26", 1.3)}
+    {limb("M31 13.5 L36 10", "#d56a26", 1.3)}
+    {limb("M30 18.5 L35.5 20.5", "#d56a26", 1.3)}
+    {limb("M19.5 9.5 L17 4", "#d56a26", 1.3)}
+    {limb("M13 11 L9 6.5", "#d56a26", 1.3)}
+    {limb("M9.5 16.5 L4 15.5", "#d56a26", 1.3)}
+    {limb("M10 22 L4.5 24", "#d56a26", 1.3)}
+    {[
+      { x: 28, y: 16.6 },
+      { x: 26, y: 12.6 },
+      { x: 21.4, y: 11 },
+      { x: 16.6, y: 11.6 },
+      { x: 13, y: 14.8 },
+      { x: 12.2, y: 19.4 },
+      { x: 14.6, y: 23.2 },
+    ].map(({ x, y }) => (
+      <circle key={x} cx={x} cy={y} r="4" fill="#97301a" stroke={OUTLINE} strokeWidth="1.2" />
+    ))}
+    {both(
+      <>
+        <path d="M16.6 23.5 Q8 25 5.6 31" fill="none" stroke="#8c3414" strokeWidth="1.5" />
+        <path
+          d="M13.6 30.5 Q10.4 35 14.6 38.4 L18.4 38.8 Q15.6 36.4 17.6 33.4 Z"
+          fill="#d56a26"
+          stroke={OUTLINE}
+          strokeWidth="1.2"
+          strokeLinejoin="round"
+        />
+        <circle cx="18.2" cy="38.6" r="1.3" fill="#ff2e88" />
+      </>,
+    )}
+    <ellipse cx="20" cy="28.5" rx="9" ry="6.6" fill="#b23a1c" stroke={OUTLINE} strokeWidth="1.6" />
+    <path d="M14 25 Q20 22.4 26 25" fill="none" stroke="#ea7f4a" strokeWidth="1.1" />
+    {both(
+      <>
+        {eye(16.2, 29.4, 2.3)}
+        {brow("M12.8 25.8 L18.4 27.8")}
+      </>,
+    )}
+  </>
+);
+
 /** The icon of each boss, in the grid of the bosses on the setup screen. */
 export const BOSS_ICONS: Record<BossChoice, ReactNode> = {
   bigcaterpillar: bigCaterpillar,
@@ -1493,5 +1541,6 @@ export const BOSS_ICONS: Record<BossChoice, ReactNode> = {
   giantcutter: giantCutter,
   bulletant: bulletAnt,
   antqueen: antQueen,
+  centipede: giantCentipede,
   stagbeetle: stagBeetle,
 };

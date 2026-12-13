@@ -121,6 +121,16 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "stag-charge": "beetleRam",
   "stag-land": "leapLand",
   "stag-plate": "plateBreak",
+  // The giant centipede: sounds of other bosses until it has its own.
+  "centipede-uncurl": "spiderScuttle",
+  "centipede-run": "bulletDash",
+  "centipede-spit": "venomSpit",
+  "centipede-bite": "stagSnap",
+  "centipede-dig": "cutterEmerge",
+  "centipede-lurk": "laneWarn",
+  "centipede-burst": "burrowBurst",
+  "centipede-spine": "leafHit",
+  "centipede-break": "plateBreak",
   // The prototype of the stones of the "Kernspucker": a soft tick when a stone flies on through an enemy, a flick when
   // it splits. Own sounds come if the user keeps them.
   "seed-pierce": "fluffHit",
@@ -156,6 +166,7 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   bombardier: "shell",
   mortar: "shell",
   earwig: "shell",
+  centipedesegment: "shell",
   guard: "shell",
   stinkbug: "shell",
   aphid: "soft",
@@ -269,6 +280,7 @@ const BOSS_ROARS: Record<BossChoice, SoundName> = {
   giantcutter: "cutterRoar",
   bulletant: "bulletCry",
   antqueen: "queenRoar",
+  centipede: "crackerRoar",
   stagbeetle: "stagRoar",
 };
 
@@ -279,6 +291,7 @@ const BOSS_RAGES: Record<BossChoice, SoundName> = {
   giantcutter: "cutterRage",
   bulletant: "bulletRage",
   antqueen: "queenRage",
+  centipede: "crackerRage",
   stagbeetle: "stagRage",
 };
 

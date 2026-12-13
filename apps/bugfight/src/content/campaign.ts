@@ -84,6 +84,7 @@ export const LEVEL_IDS = [
   "mushroom-glade",
   "egg-thieves",
   "spider-thicket",
+  "giant-centipede",
   "old-oak",
   "beetle-workshop",
   "stag-beetle",
@@ -765,6 +766,8 @@ export const CAMPAIGN: CampaignPart[] = [
         amount: 1.3,
         onlyPrimary: false,
       },
+      // The second mini boss of the chapter: the giant centipede in its heap of dead leaves (`content/centipede.ts`).
+      { id: "giant-centipede", pollen: 70, kind: "boss", boss: "centipede" },
       // At the old oak: the longest level, with nearly all kinds of the chapter.
       {
         id: "old-oak",

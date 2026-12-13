@@ -105,6 +105,9 @@ const WINGLESS: ReadonlySet<EnemyKindName> = new Set([
   "bigseed",
   "leafblade",
   "antqueen",
+  // The giant centipede runs.
+  "centipede",
+  "centipedesegment",
   // The stag beetle walks. In his flight, he drones (`isDroning()`).
   "stagbeetle",
   "stagbranch",

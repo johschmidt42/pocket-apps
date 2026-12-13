@@ -7,6 +7,7 @@ import { speedShare } from "../sim/core-effects.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { TICKS_PER_SECOND } from "../sim/field.ts";
 import type { Enemy, GameState } from "../sim/state.ts";
+import { segmentBursts } from "./centipede-effects.ts";
 import { lookOf, type Facing } from "./enemy-looks.ts";
 import { createFigureView, type FigureView } from "./figure-view.ts";
 import { between } from "./between.ts";
@@ -43,7 +44,14 @@ export function createEnemiesView(): EnemiesView {
   const object = new Group();
   const alive = new Map<number, FigureView>();
   /** The figures of dead enemies. They play their death and go away. */
-  let dying: { figure: FigureView; seconds: number; heading: number; boss: boolean }[] = [];
+  let dying: {
+    figure: FigureView;
+    seconds: number;
+    heading: number;
+    boss: boolean;
+    /** Only a segment of the giant centipede: the time that it lies stiff before it bursts. */
+    stiff: number;
+  }[] = [];
   /** The direction of each enemy that the player sees from above: the angle of its front, 0 is up. */
   const headings = new Map<number, number>();
   const turnTo = (id: number, facing: Facing, seconds: number): number => {
@@ -83,23 +91,29 @@ export function createEnemiesView(): EnemiesView {
     object,
     update(state, alpha, seconds, events) {
       const hit = new Set<number>();
+      const later = segmentBursts(events);
       for (const event of events) {
         if (event.type === "enemy-hit") hit.add(event.id);
         if (event.type !== "enemy-died") continue;
         const figure = alive.get(event.id);
         if (figure === undefined) continue;
         alive.delete(event.id);
-        figure.play("death");
+        const stiff = later.get(event.id) ?? 0;
+        if (stiff === 0) figure.play("death");
         dying.push({
           figure,
           seconds: 0,
           heading: headings.get(event.id) ?? 0,
           boss: isBossKind(event.kind),
+          stiff,
         });
         headings.delete(event.id);
       }
 
       for (const enemy of state.enemies) {
+        const shown = alive.get(enemy.id);
+        // A segment of the giant centipede can wait again: under the leaves.
+        if (shown !== undefined) shown.object.visible = enemy.state !== "waiting";
         if (enemy.state === "waiting") continue;
         const look = lookOf(enemy.kind);
         const figure = figureOf(enemy);
@@ -140,6 +154,11 @@ export function createEnemiesView(): EnemiesView {
       }
 
       dying = dying.filter((entry) => {
+        if (entry.stiff > 0) {
+          entry.stiff -= seconds;
+          if (entry.stiff <= 0) entry.figure.play("death");
+          return true;
+        }
         entry.seconds += seconds;
         if (entry.seconds >= (entry.boss ? BOSS_DEATH_MOTION_SECONDS : DEATH_SECONDS)) {
           remove(entry.figure);

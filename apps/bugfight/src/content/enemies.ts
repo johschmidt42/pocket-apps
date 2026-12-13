@@ -4,6 +4,7 @@ import { RAFT } from "./flood.ts";
 import { PUFFBALL } from "./puffballs.ts";
 import { BULLET_ANT, GIANT_CUTTER, LEAF_BLADE } from "./minibosses.ts";
 import { STAG_BEETLE, STAG_BRANCH } from "./stagbeetle.ts";
+import { CENTIPEDE, CENTIPEDE_SEGMENT } from "./centipede.ts";
 
 /**
  * The kinds of enemies, in the order in which a wave creates them. The ids of the enemies follow this order: the nests
@@ -61,6 +62,8 @@ export const ENEMY_KINDS = [
   "bulletant",
   "stagbeetle",
   "stagbranch",
+  "centipede",
+  "centipedesegment",
 ] as const;
 
 /** The name of a kind of enemy. */
@@ -2643,6 +2646,8 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   bulletant: BULLET_ANT,
   stagbeetle: STAG_BEETLE,
   stagbranch: STAG_BRANCH,
+  centipede: CENTIPEDE,
+  centipedesegment: CENTIPEDE_SEGMENT,
   aphid: APHID,
   raindrop: RAINDROP,
   clod: CLOD,

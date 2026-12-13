@@ -6,6 +6,7 @@ import { botIgnores, botKeepOf, lineOf, simOf } from "./enemy-kinds.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import type { Input } from "./input.ts";
 import { dodgeWasps, leaveSwarm } from "./bot-wasps.ts";
+import { fightCentipede } from "./bot-centipede.ts";
 import { fightStag } from "./bot-stag.ts";
 import type { Drop, Enemy, GameState } from "./state.ts";
 import { groupOf } from "../content/waves.ts";
@@ -222,6 +223,10 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     // The stag beetle: out of the reach of his antlers, through the gaps of his waves, low under him.
     const fromStag = fightStag(state, { x: wantX, y: wantY });
     if (fromStag !== undefined) ({ x: wantX, y: wantY } = fromStag);
+
+    // The giant centipede: out of its ring, off its way and its body, under its head.
+    const fromCentipede = fightCentipede(state);
+    if (fromCentipede !== undefined) ({ x: wantX, y: wantY } = fromCentipede);
 
     // An earwig that crawls along its edge to the bot: go away from the edge, to the field.
     // An earwig that snaps or sweeps: get out of its line, down if there is room. When it passes over the bot,

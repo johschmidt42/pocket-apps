@@ -39,8 +39,8 @@ export const MAP_PLACES: Record<LevelId, MapPlace> = {
   "brood-chambers": { x: 44, y: 28.5, place: "top-[28.5cqw] left-[44cqw]", size: "step" },
   "queen-workshop": { x: 51.5, y: 25.5, place: "top-[25.5cqw] left-[51.5cqw]", size: "step" },
   queen: { x: 64.5, y: 27, place: "top-[27cqw] left-[64.5cqw]", size: "end" },
-  // Chapter 2: the other way around. Along the bottom to the giant leafcutter in the right curve, back along the top,
-  // then down to the stag beetle in the middle.
+  // Chapter 2: the other way around. Along the bottom to the giant leafcutter in the right curve, back along the top to
+  // the giant centipede in the left curve, then down to the stag beetle in the middle.
   "barrel-workshop": { x: 14, y: 38, place: "top-[38cqw] left-[14cqw]", size: "step" },
   "forest-edge": { x: 27, y: 36, place: "top-[36cqw] left-[27cqw]", size: "step" },
   "dead-wood": { x: 40, y: 38.5, place: "top-[38.5cqw] left-[40cqw]", size: "step" },
@@ -51,8 +51,9 @@ export const MAP_PLACES: Record<LevelId, MapPlace> = {
   "mushroom-glade": { x: 61, y: 15, place: "top-[15cqw] left-[61cqw]", size: "step" },
   "egg-thieves": { x: 47, y: 16, place: "top-[16cqw] left-[47cqw]", size: "step" },
   "spider-thicket": { x: 33, y: 14.5, place: "top-[14.5cqw] left-[33cqw]", size: "step" },
-  "old-oak": { x: 19, y: 18, place: "top-[18cqw] left-[19cqw]", size: "step" },
-  "beetle-workshop": { x: 25, y: 27, place: "top-[27cqw] left-[25cqw]", size: "step" },
+  "giant-centipede": { x: 18, y: 16.5, place: "top-[16.5cqw] left-[18cqw]", size: "mini" },
+  "old-oak": { x: 14.5, y: 27.5, place: "top-[27.5cqw] left-[14.5cqw]", size: "step" },
+  "beetle-workshop": { x: 26, y: 27, place: "top-[27cqw] left-[26cqw]", size: "step" },
   "stag-beetle": { x: 43, y: 27, place: "top-[27cqw] left-[43cqw]", size: "end" },
 };
 

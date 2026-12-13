@@ -1,3 +1,4 @@
+import { isReachable } from "./enemy-kinds.ts";
 import { bodyOf } from "../content/enemies.ts";
 import { SEED_SHOOTER } from "../content/weapons.ts";
 import { isBossKind } from "./boss.ts";
@@ -117,8 +118,7 @@ export function finaleBlast(state: GameState, seed: Seed, events: SimEvent[]): v
   for (const enemy of state.enemies) {
     const near =
       Math.hypot(enemy.x - seed.x, enemy.y - seed.y) < radius + bodyOf(enemy.kind).radius;
-    if (enemy.state !== "waiting" && near && hurt(state, enemy, seed.damage * damage, events))
-      continue;
+    if (isReachable(enemy) && near && hurt(state, enemy, seed.damage * damage, events)) continue;
     state.enemies[kept] = enemy;
     kept += 1;
   }

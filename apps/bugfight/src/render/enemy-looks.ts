@@ -44,6 +44,8 @@ import { leafBlade } from "../models/leafblade.ts";
 import { bulletAnt } from "../models/bulletant.ts";
 import { stagBeetle } from "../models/stagbeetle.ts";
 import { stagBranch } from "../models/stagbranch.ts";
+import { centipede } from "../models/centipede.ts";
+import { centipedeSegment } from "../models/centipedesegment.ts";
 import { STAG_BEETLE } from "../content/stagbeetle.ts";
 import { BULLET_ANT, GIANT_CUTTER } from "../content/minibosses.ts";
 import { princess } from "../models/princess.ts";
@@ -98,7 +100,7 @@ export type Facing = {
 /** The part of the input of the animator that only some kinds have. */
 export type KindInput = Pick<
   FigureInput,
-  "plates" | "wear" | "angry" | "follower" | "light" | "ripe" | "fall" | "rollX" | "rollY"
+  "plates" | "wear" | "angry" | "follower" | "light" | "ripe" | "fall" | "gait" | "rollX" | "rollY"
 >;
 
 /**
@@ -172,6 +174,16 @@ export function outOfTheDark(rise: number): number {
 
 /** The queen deep in her tunnel is only a faint veil. */
 const VEIL = 0.12;
+
+/** The size of a part of the giant centipede at the height `up`: 1 on the floor, smaller while it goes under the leaves. */
+function sizeInLeaves(up: number): number {
+  return 0.84 + 0.16 * up;
+}
+
+/** How clear a part of the giant centipede is at the height `up`: the leaves cover it, then it is out of sight. */
+function clearInLeaves(up: number): number {
+  return clamp((up - 0.3) / 0.35, 0, 1);
+}
 
 /** The lantern of a firefly is this far behind its middle, along its flight. */
 const LANTERN_BACK = 19;
@@ -1133,6 +1145,91 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
         new Color("#e08a3c"),
         new Color("#3d2a2c"),
       ],
+    },
+  },
+  // The head of the giant centipede. Its segments are enemies of their own.
+  centipede: {
+    figure: centipede,
+    motion: byState({
+      waiting: "gnaw",
+      entering: "gnaw",
+      noticing: "notice",
+      rising: "run",
+      roaring: "roar",
+      raging: "roar",
+      returning: "crawl",
+      crawling: "crawl",
+      tensing: "tense",
+      running: "run",
+      rearing: "rear",
+      spitting: "spit",
+      gaping: "gape",
+      eyeing: "tense",
+      circling: "run",
+      closing: "tense",
+      biting: "bite",
+      reeling: "reel",
+      dizzy: "dizzy",
+      digging: "run",
+      hunting: "run",
+      lurking: "run",
+      bursting: "run",
+    }),
+    // No hit hides a motion of the boss: it has no motion "hit". It flinches through its input (`hurt`).
+    attackMotions: centipede.motions.map((motion) => motion.name),
+    input: (boss) => ({ angry: boss.phase > 1, ...bossInput(boss) }),
+    // Its front part rises to the camera: it gets larger. Under the leaves, it is smaller and then out of sight.
+    size: (boss) => (1 + 0.2 * boss.raised) * sizeInLeaves(boss.up),
+    opacity: (boss) => clearInLeaves(boss.up),
+    // Its head lies over its body.
+    depth: (boss) => 14 + 40 * boss.raised,
+    seenFromAbove: (boss) => ({
+      front: { x: boss.x, y: boss.y, aimX: -boss.aimX, aimY: -boss.aimY },
+      atOnce: boss.speed > 200,
+    }),
+    carrier: null,
+    lantern: null,
+    // Pieces of its red-brown armor, its orange legs, and drops of its pink venom.
+    splinters: {
+      ...SPLINTERS,
+      count: 48,
+      size: 10,
+      fastest: 640,
+      seconds: 1.1,
+      colors: [
+        new Color("#b23a1c"),
+        new Color("#7d2413"),
+        new Color("#d56a26"),
+        new Color("#ea7f4a"),
+        new Color("#ff2e88"),
+      ],
+    },
+  },
+  // A segment of its body: it follows the head, its legs move in a wave.
+  centipedesegment: {
+    figure: centipedeSegment,
+    motion: byState({ waiting: "crawl", calm: "crawl", crawling: "crawl" }),
+    attackMotions: ["crawl"],
+    input: (segment) => ({
+      gait: segment.gait,
+      ripe: segment.glow,
+      wear: segment.tail ? 1 : 0,
+    }),
+    size: (segment) => (1 + 0.16 * segment.raised) * sizeInLeaves(segment.up),
+    opacity: (segment) => clearInLeaves(segment.up),
+    // The plates lie over each other as the tiles of a roof: the front one is on top.
+    depth: (segment) => -4 * segment.place + 30 * segment.raised,
+    seenFromAbove: (segment) => ({
+      front: { x: segment.x, y: segment.y, aimX: -segment.aimX, aimY: -segment.aimY },
+      atOnce: true,
+    }),
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 16,
+      size: 8,
+      colors: [new Color("#97301a"), new Color("#4a130c"), new Color("#d56a26")],
     },
   },
   // A piece of bark that the stag beetle throws: it turns along its spin, and it bursts into splinters of wood.

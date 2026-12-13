@@ -3,7 +3,14 @@ import { describe, expect, it } from "vitest";
 import { ANT_QUEEN } from "../content/enemies.ts";
 import { BOSS_WAVES } from "../content/waves.ts";
 import { newStagBranch } from "../sim/stagbranches.ts";
-import { createState, type AntQueen, type StagBeetle } from "../sim/state.ts";
+import type { SimEvent } from "../sim/events.ts";
+import {
+  createState,
+  type AntQueen,
+  type Centipede,
+  type CentipedeSegment,
+  type StagBeetle,
+} from "../sim/state.ts";
 import { runUntil } from "../sim/testing.ts";
 import { createEnemiesView } from "./enemies-view.ts";
 import { outOfTheDark } from "./enemy-looks.ts";
@@ -44,6 +51,58 @@ describe("the figure of the stag beetle", () => {
     view.update(state, 1, 0.016, []);
     expect([sizeOf("plate-neck"), sizeOf("antler-tip-left")]).toEqual([0, 0]);
     expect(sizeOf("antler-tip-right")).toBeGreaterThan(0);
+    view.dispose();
+  });
+});
+
+describe("the figures of the giant centipede", () => {
+  /** A fight with three segments on the floor. */
+  function fight() {
+    const state = createState(1, BOSS_WAVES.centipede);
+    const boss = state.enemies.find((enemy): enemy is Centipede => enemy.kind === "centipede")!;
+    const body = state.enemies
+      .filter((enemy): enemy is CentipedeSegment => enemy.kind === "centipedesegment")
+      .slice(0, 3);
+    Object.assign(boss, { state: "crawling" });
+    for (const segment of body) Object.assign(segment, { state: "crawling" });
+    const view = createEnemiesView();
+    view.update(state, 1, 0.016, []);
+    return { state, boss, body, view };
+  }
+
+  it("lie over each other as the tiles of a roof, the head on top. Under the leaves, a segment is out of sight", () => {
+    const { state, body, view } = fight();
+    const heights = view.object.children.map(({ position }) => position.z);
+    expect(heights).toEqual([...heights].sort((a, b) => b - a));
+    body[1]!.state = "waiting";
+    view.update(state, 1, 0.016, []);
+    expect(view.object.children.map(({ visible }) => visible)).toEqual([true, true, false, true]);
+    body[1]!.state = "crawling";
+    view.update(state, 1, 0.016, []);
+    expect(view.object.children[2]!.visible).toBe(true);
+    view.dispose();
+  });
+
+  it("at its death, its body lies stiff, then one segment bursts after the other, from its tail to its head", () => {
+    const { state, boss, body, view } = fight();
+    const events: SimEvent[] = [boss, ...body].map(({ id, kind }) => ({
+      type: "enemy-died",
+      id,
+      kind,
+      x: 0,
+      y: 0,
+    }));
+    state.enemies = [];
+    view.update(state, 1, 0.016, events);
+    expect(view.object.children).toHaveLength(4);
+    const left: number[] = [];
+    for (let picture = 0; picture < 70; picture++) {
+      view.update(state, 1, 0.016, []);
+      left.push(view.object.children.length);
+    }
+    expect(left[35]).toBe(4);
+    // Only its head still dies.
+    expect([...new Set(left)]).toEqual([4, 3, 2, 1]);
     view.dispose();
   });
 });

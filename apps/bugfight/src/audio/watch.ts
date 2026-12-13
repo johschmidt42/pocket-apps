@@ -71,6 +71,15 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
     panting: "bulletPant",
     rearing: "bulletRear",
   },
+  // The giant centipede: its run, its venom and its burst are events.
+  centipede: {
+    entering: "bossIntro",
+    tensing: "beetleWarn",
+    rearing: "bulletRear",
+    eyeing: "laneWarn",
+    closing: "jawOpen",
+    dizzy: "cutterDizzy",
+  },
   // The stag beetle: most of his moments are events. A lane of his flight has the warning of a lane.
   stagbeetle: {
     entering: "bossIntro",

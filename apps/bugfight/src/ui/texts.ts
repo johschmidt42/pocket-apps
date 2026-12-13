@@ -79,6 +79,7 @@ const ENGLISH = {
     giantcutter: "The Giant Leafcutter",
     bulletant: "The Bullet Ant",
     antqueen: "The Ant Queen",
+    centipede: "The Giant Centipede",
     stagbeetle: "The Stag Beetle",
   } satisfies Record<BossChoice, string>,
   bossTitles: {
@@ -87,6 +88,7 @@ const ENGLISH = {
     giantcutter: "Chapter 2 · Mini Boss",
     bulletant: "Chapter 1 · Mini Boss",
     antqueen: "Chapter 1 · The Ant Nest",
+    centipede: "Chapter 2 · Mini Boss",
     stagbeetle: "Chapter 2 · The Forest Floor",
   } satisfies Record<BossChoice, string>,
   /** The cry of a boss, for a screen reader. */
@@ -797,6 +799,8 @@ const ENGLISH = {
     giantcutter: "Giant Leafcutter",
     leafblade: "Leaf Blade",
     bulletant: "Bullet Ant",
+    centipede: "Giant Centipede",
+    centipedesegment: "Segment of the Centipede",
     stagbeetle: "Stag Beetle",
     stagbranch: "Piece of Bark",
     soldier: "Soldier Ant",
@@ -893,6 +897,10 @@ const ENGLISH = {
       "A sharp leaf blade of the giant leafcutter. It flies in an arc and whirls. Two stones tear it.",
     bulletant:
       "The ant with the most painful sting in the world: big, black and fast. She lurks in her burrow, then she hunts you. A line shows her sprint, then she shoots along it. Her sting costs two spots. She also shoots venom from her sting. The less life she has, the faster she gets. Hit her while she pants after her sprints.",
+    centipede:
+      "A giant centipede, the fast hunter of the night. Its back is armor: hit its head. Pink feet show its way before it runs. It winds a ring around you: fly out through the gap, then it is dizzy. It dives into the leaves and bursts out under you. When it rises and opens its claws, it takes more damage.",
+    centipedesegment:
+      "A segment of the giant centipede with two legs. Shots spark off it. When the centipede loses life, the last segment breaks off, and it gets faster.",
     stagbeetle:
       "The boss of the forest floor, with the biggest antlers in the wood. He opens them, and their reach shows on the floor: fly out of it, and they stick in the wood. Then hit him. He throws pieces of bark, stamps waves into the year rings (fly through the gaps) and flings heavy drops of sap. In his second phase his armor closes: only his weak moments break the plates. Later he flies along marked lanes. Shoot his soft back while his wing covers are open.",
     stagbranch:
@@ -980,6 +988,13 @@ const ENGLISH = {
     unfold: "Open wings",
     fly: "Fly",
     fold: "Fold wings",
+    // The giant centipede.
+    gnaw: "Gnaw at a leaf",
+    tense: "Lie in wait",
+    run: "Run",
+    gape: "Out of breath",
+    reel: "Reel",
+    dizzy: "Dizzy",
     hit: "Hit",
     death: "Death",
   }),
@@ -1056,6 +1071,7 @@ const ENGLISH = {
     "leafcutter-workshop": "Workshop",
     "mushroom-glade": "The Mushroom Glade",
     "spider-thicket": "The Spider Thicket",
+    "giant-centipede": "The Giant Centipede",
     "old-oak": "The Old Oak",
     "beetle-workshop": "Workshop",
     "stag-beetle": "The Stag Beetle",
@@ -1318,6 +1334,7 @@ const GERMAN: Texts = {
     giantcutter: "Die Riesen-Blattschneiderin",
     bulletant: "Die Patronenameise",
     antqueen: "Die Ameisenkönigin",
+    centipede: "Der Riesen-Hundertfüßer",
     stagbeetle: "Der Hirschkäfer",
   },
   bossTitles: {
@@ -1326,6 +1343,7 @@ const GERMAN: Texts = {
     giantcutter: "Kapitel 2 · Mini-Boss",
     bulletant: "Kapitel 1 · Mini-Boss",
     antqueen: "Kapitel 1 · Das Ameisennest",
+    centipede: "Kapitel 2 · Mini-Boss",
     stagbeetle: "Kapitel 2 · Der Waldboden",
   },
   bossCries: (name: string) => `${name} schreit`,
@@ -2017,6 +2035,8 @@ const GERMAN: Texts = {
     giantcutter: "Riesen-Blattschneiderin",
     leafblade: "Blattklinge",
     bulletant: "Patronenameise",
+    centipede: "Riesen-Hundertfüßer",
+    centipedesegment: "Segment des Hundertfüßers",
     stagbeetle: "Hirschkäfer",
     stagbranch: "Rindenstück",
     soldier: "Soldatin",
@@ -2114,6 +2134,10 @@ const GERMAN: Texts = {
       "Eine scharfe Blattklinge der Riesen-Blattschneiderin. Sie fliegt im Bogen und wirbelt. Zwei Kerne zerreißen sie.",
     bulletant:
       "Die Ameise mit dem schmerzhaftesten Stich der Welt: groß, schwarz und schnell. Sie lauert in ihrem Erdloch, dann jagt sie dich. Eine Linie zeigt ihren Sprint, dann schießt sie entlang der Linie. Ihr Stich kostet zwei Lebenspunkte. Sie schießt auch Gift aus ihrem Stachel. Je weniger Leben sie hat, desto schneller wird sie. Triff sie, während sie nach ihren Sprints keucht.",
+    centipede:
+      "Ein riesiger Hundertfüßer, der schnelle Jäger der Nacht. Sein Rücken ist gepanzert: Triff seinen Kopf. Pinke Fußspuren zeigen seinen Weg, bevor er losrennt. Er schlingt einen Ring um dich: Flieg durch die Lücke hinaus, dann ist er schwindelig. Er taucht ins Laub und bricht unter dir heraus. Wenn er sich aufrichtet und die Klauen öffnet, nimmt er mehr Schaden.",
+    centipedesegment:
+      "Ein Segment des Riesen-Hundertfüßers mit zwei Beinen. Schüsse prallen ab. Verliert er Leben, bricht das letzte Segment ab, und er wird schneller.",
     stagbeetle:
       "Der Boss des Waldbodens, mit dem größten Geweih im ganzen Wald. Er öffnet es, und seine Reichweite zeigt sich auf dem Boden: Flieg hinaus, dann steckt es im Holz fest. Jetzt triff ihn. Er wirft Rindenstücke, stampft Wellen in die Jahresringe (flieg durch die Lücken) und schleudert schwere Harztropfen. In seiner zweiten Phase schließt sich sein Panzer: Nur in seinen schwachen Momenten brechen die Platten. Später fliegt er auf markierten Bahnen. Schieß auf seinen weichen Rücken, solange seine Flügeldecken offen sind.",
     stagbranch:
@@ -2200,6 +2224,12 @@ const GERMAN: Texts = {
     unfold: "Flügel öffnen",
     fly: "Flug",
     fold: "Flügel falten",
+    gnaw: "Blatt nagen",
+    tense: "Lauern",
+    run: "Rennen",
+    gape: "Außer Atem",
+    reel: "Taumeln",
+    dizzy: "Schwindelig",
     death: "Tod",
   },
   sceneNames: {
@@ -2269,6 +2299,7 @@ const GERMAN: Texts = {
     "leafcutter-workshop": "Werkstatt",
     "mushroom-glade": "Die Pilzlichtung",
     "spider-thicket": "Das Spinnendickicht",
+    "giant-centipede": "Der Riesen-Hundertfüßer",
     "old-oak": "Die alte Eiche",
     "beetle-workshop": "Werkstatt",
     "stag-beetle": "Der Hirschkäfer",
