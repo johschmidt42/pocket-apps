@@ -40,6 +40,8 @@ import { eggsac } from "./eggsac.ts";
 import { mother } from "./mother.ts";
 import { spiderling } from "./spiderling.ts";
 import { antQueen } from "./antqueen.ts";
+import { centipede } from "./centipede.ts";
+import { centipedeSegment } from "./centipedesegment.ts";
 import { bearer } from "./bearer.ts";
 import { guard } from "./guard.ts";
 import { soldier } from "./soldier.ts";
@@ -116,6 +118,8 @@ export const FIGURES: Figure[] = [
   antQueen,
   bearer,
   soldier,
+  centipede,
+  centipedeSegment,
   stagBeetle,
   stagBranch,
 ];

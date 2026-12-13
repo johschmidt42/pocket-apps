@@ -250,6 +250,13 @@ export const SOUND_NAMES = [
   "plateBreak",
   "branchBreak",
   "stagDeath",
+  "centipedeRoar",
+  "centipedeRage",
+  "centipedeRun",
+  "centipedeBite",
+  "centipedeBurst",
+  "centipedeTrail",
+  "centipedeDeath",
   "jawOpen",
   "jawDash",
   "jawSnap",
@@ -1112,6 +1119,14 @@ export const SOUNDS = {
   plateBreak: takes("plateBreak", [0.66, 0.7, 1.03], 0.3), // -27
   branchBreak: takes("branchBreak", [0.55, 0.57, 0.58], 0.1), // -31
   stagDeath: takes("stagDeath", [0.73, 0.73, 0.74], 2.2), // -26
+  // The giant centipede. Its cry of rage is a cry of its own.
+  centipedeRoar: takes("centipedeRoar", [0.93, 0.93], 2.1), // -24
+  centipedeRage: takes("centipedeRage", [0.94, 0.93], 1.6), // -24
+  centipedeRun: takes("centipedeRun", [0.51, 0.52], 0.6), // -30
+  centipedeBite: takes("centipedeBite", [0.76, 0.72], 0.2), // -27
+  centipedeBurst: takes("centipedeBurst", [0.79, 0.81], 0.2), // -27
+  centipedeTrail: { a: loopFile("loop-centipedeTrail-1", 4, 0.6) }, // -33, a loop
+  centipedeDeath: takes("centipedeDeath", [0.73, 0.74], 2.2), // -26
   // The attack of a trap-jaw ant: it opens its jaws (a warning), jumps in a flash, and snaps. The user did not hear the
   // attack coming (2026-12-12): the first two are new, and the snap is a louder one ("jawSnap" in the sound library
   // was a tiny snap at -35).

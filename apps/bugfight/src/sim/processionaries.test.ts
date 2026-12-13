@@ -182,14 +182,33 @@ describe("the processionary caterpillars", () => {
     const { hairs } = PROCESSIONARY;
     const events = runUntil(state, () => state.drops.length > 0, 1);
     expect(events).toContainEqual(expect.objectContaining({ type: "enemy-spit" }));
-    const [one, other] = state.drops;
-    expect(one!.speedX).toBeCloseTo(-other!.speedX);
-    expect(one!.speedY).toBeCloseTo(-other!.speedY);
-    expect(Math.hypot(one!.speedX, one!.speedY)).toBeCloseTo(hairs.speed);
+    expect(state.drops).toHaveLength(2);
+    for (const hair of state.drops) {
+      expect(Math.hypot(hair.speedX, hair.speedY)).toBeCloseTo(hairs.speed);
+    }
     // At the end, all are calm, and the next wave waits.
     runUntil(state, () => chain.hairTicks > 0, 5);
     expect(chain.hairTicks).toBeLessThanOrEqual(ticksOf(hairs.againSeconds));
     expect(chainMembers(state, 0).every((member) => member.state === "crawling")).toBe(true);
+  });
+
+  test("the hair on the side of Seven turns to him, the other one flies straight to the side", () => {
+    const state = inField();
+    const chain = chainOf(state, 0)!;
+    chain.hairTicks = 1;
+    state.drops = [];
+    // The chain crawls to the right in its first row: Seven is under it, 45 degrees behind its head.
+    runUntil(state, () => chain.hairTicks <= -ticksOf(PROCESSIONARY.hairs.bristleSeconds), 1);
+    const head = chainMembers(state, 0)[0]!;
+    expect(head.aimX).toBeCloseTo(1);
+    state.player.x = head.x - 300;
+    state.player.y = head.y - 300;
+    state.drops = [];
+    runUntil(state, () => state.drops.length > 0, 1);
+    const [down, up] = state.drops.slice(0, 2).sort((a, b) => a.speedY - b.speedY);
+    expect(down!.speedX / down!.speedY).toBeCloseTo(1, 1);
+    expect(up!.speedX).toBeCloseTo(0);
+    expect(up!.speedY).toBeCloseTo(PROCESSIONARY.hairs.speed);
   });
 
   test("a wrapped caterpillar shoots no hairs, and no hair flies after the end of the game", () => {

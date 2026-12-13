@@ -182,6 +182,11 @@ describe("the watcher of the sounds", () => {
     expect(next()).toEqual(["beamGlance"]);
     enemyOf(state, "processionary").state = "crawling";
     expect(next()).toEqual(["processionMarch"]);
+    // It bristles up and calms down again: it did not come in a second time.
+    enemyOf(state, "processionary").state = "bristling";
+    next();
+    enemyOf(state, "processionary").state = "crawling";
+    expect(next()).toEqual([]);
     state.enemies.push(sac);
     expect(next()).toEqual(["webSpin"]);
   });

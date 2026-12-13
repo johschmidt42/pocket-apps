@@ -35,7 +35,8 @@ export const NO_UPGRADES: Upgrades = { strength: 0, magazine: 0 };
  * only if he loses few spots.
  *
  * Chapter 2 sells one more step of each (Claude, 2026-12-13): the fire power 4 for 300, and the magazine once more for 250.
- * Its levels have 342 grains before the first workshop with upgrades and 320 more before the second.
+ * Its levels have 342 grains before the first workshop with upgrades, 300 more before the second
+ * and 230 more before the third.
  */
 export const UPGRADES: Record<UpgradeName, { prices: number[] }> = {
   strength: { prices: [150, 200, 300] },

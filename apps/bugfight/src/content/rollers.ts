@@ -11,11 +11,11 @@ export type RollSize = (typeof ROLL_SIZES)[number];
 
 /**
  * A ball with its beetles comes at `at` seconds: over the top edge at `x`, or out of the left (`side` -1) or the right (1)
- * side at the height `y`, in a curve. `lift` puts it higher over the top edge: the rows of a group. The beetles roll it to
+ * side at the height `y`, in a curve. The beetles roll it to
  * the place `to` at the bottom, or to Seven.
  */
 export type RollStart = { at: number; size: RollSize; to: number | "seven" } & (
-  { x: number; lift?: number } | { side: 1 | -1; y: number }
+  { x: number } | { side: 1 | -1; y: number }
 );
 
 /**

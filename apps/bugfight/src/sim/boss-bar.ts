@@ -6,6 +6,7 @@ import { seedCrackerCry } from "./seedcracker.ts";
 import { cutterCry } from "./giantcutter.ts";
 import { bulletAntCry } from "./bulletant.ts";
 import { stagCry } from "./stagbeetle.ts";
+import { centipedeCry } from "./centipede.ts";
 import { isBoss, isDesperate, isEntering, phaseStarts, type Boss } from "./boss.ts";
 import { TICK_SECONDS } from "./field.ts";
 import type { GameState } from "./state.ts";
@@ -74,6 +75,8 @@ export function cryLengthOf(boss: Boss): number | null {
       return bulletAntCry(boss);
     case "antqueen":
       return antQueenCry(boss);
+    case "centipede":
+      return centipedeCry(boss);
     case "stagbeetle":
       return stagCry(boss);
   }

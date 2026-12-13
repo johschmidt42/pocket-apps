@@ -42,6 +42,7 @@ import { createShowcaseView } from "./showcase-view.ts";
 import { createSpecialBurstsView } from "./special-bursts-view.ts";
 import { createSpecialsView } from "./specials-view.ts";
 import { createStage } from "./stage.ts";
+import { createCentipedeMarksView } from "./centipede-marks-view.ts";
 import { createStagMarksView } from "./stag-marks-view.ts";
 import { createStinkView } from "./stink-view.ts";
 import { createThreadsView } from "./threads-view.ts";
@@ -205,6 +206,7 @@ const SCENE_ORDER = [
   "leapMark",
   "bossMarks",
   "stagMarks",
+  "centipedeMarks",
   "enemies",
   "leaves",
   "falls",
@@ -272,6 +274,7 @@ const UPDATE_ORDER = allLayers([
   "leapMark",
   "bossMarks",
   "stagMarks",
+  "centipedeMarks",
   "enemies",
   "leaves",
   "falls",
@@ -340,6 +343,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const leapMark = createLeapMarkView();
   const bossMarks = createBossMarksView();
   const stagMarks = createStagMarksView();
+  const centipedeMarks = createCentipedeMarksView();
   const leafPile = createLeafPileView();
   const sapStump = createSapStumpView();
   const burrow = createBurrowView();
@@ -676,6 +680,15 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: null,
       dispose: stagMarks.dispose,
+    },
+    // The heap of leaves of the giant centipede, the footprints of its next way, its ring, its burst and its holes.
+    centipedeMarks: {
+      object: centipedeMarks.object,
+      update: (state) => {
+        centipedeMarks.update(state, arrivalOf(state));
+      },
+      reset: centipedeMarks.reset,
+      dispose: centipedeMarks.dispose,
     },
     shells: {
       object: shells.object,

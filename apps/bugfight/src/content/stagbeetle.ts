@@ -110,7 +110,8 @@ export const STAG_BEETLE = {
   /**
    * Now and then a few rose chafers fly to the sap too, as real ones do (the user's wish, 2026-12-13: "ab und zu ein paar
    * Käfer"): from phase 2, `count` of them, this long after the last ones died. They float over him, in a row at the
-   * height `top` (`width`: a part of the width of the field), and drop on Seven. They come only while he walks: never in the middle of an attack.
+   * height `top` (`width`: a part of the width of the field), and drop on Seven.
+   * They come only while he walks: never in the middle of an attack.
    */
   chafers: {
     top: 390,

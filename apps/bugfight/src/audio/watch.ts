@@ -71,6 +71,15 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
     panting: "bulletPant",
     rearing: "bulletRear",
   },
+  // The giant centipede: its run, its venom and its burst are events.
+  centipede: {
+    entering: "bossIntro",
+    tensing: "beetleWarn",
+    rearing: "bulletRear",
+    eyeing: "laneWarn",
+    closing: "jawOpen",
+    dizzy: "cutterDizzy",
+  },
   // The stag beetle: most of his moments are events. A lane of his flight has the warning of a lane.
   stagbeetle: {
     entering: "bossIntro",
@@ -233,7 +242,9 @@ export function createWatcher(): (state: GameState, screen: Screen) => Heard[] {
       const was = before.enemies.get(enemy.id);
       const sound =
         was === undefined ? ARRIVAL_SOUNDS[enemy.kind] : STATE_SOUNDS[enemy.kind]?.[enemy.state];
-      if (sound !== undefined && was !== enemy.state) hear(sound, enemy.x);
+      // A processionary caterpillar that calms down after a wave of hairs does not come in again.
+      const calms = was === "bristling";
+      if (sound !== undefined && was !== enemy.state && !calms) hear(sound, enemy.x);
       // A spider mother swings through the middle under her anchor: there she is fastest, and her thread whooshes.
       const side = now.sides.get(enemy.id);
       const wasSide = before.sides.get(enemy.id);

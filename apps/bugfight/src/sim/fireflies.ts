@@ -75,6 +75,7 @@ function newFirefly(
     lureX: 0,
     lureY: 0,
     pull: 0,
+    called: false,
     // Its head points down at first, to the field.
     aimX: 0,
     aimY: -1,
@@ -89,7 +90,10 @@ export function addFireflies(group: FireflyGroup, enemies: Enemy[]): void {
   }
 }
 
-/** New males fly in to the free places of the swarm, at most `count`: a female called them. */
+/**
+ * New males fly in to the free places of the swarm, at most `count`: a female called them. They
+ * drop no loot: else the player lets her live and shoots her males again and again for their pollen.
+ */
 export function bringFireflies(state: GameState, count: number): void {
   const group = state.wave.fireflies;
   if (group === undefined) return;
@@ -101,7 +105,8 @@ export function bringFireflies(state: GameState, count: number): void {
   );
   free.slice(0, count).forEach((slot, index) => {
     const delaySeconds = index * FIREFLY.entryGapSeconds;
-    state.enemies.push(newFirefly(group, { slot, id: state.nextId, delaySeconds }));
+    const male = newFirefly(group, { slot, id: state.nextId, delaySeconds });
+    state.enemies.push({ ...male, called: true });
     state.nextId += 1;
   });
 }

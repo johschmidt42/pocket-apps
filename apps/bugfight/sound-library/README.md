@@ -754,6 +754,20 @@ The sounds of the boss of chapter 2. The loop of his flight is made with `make-l
 
 **His cry, second version** (2026-12-13; the user: "Der End-Boss-Schrei muss gefährlicher klingen"). The first cry (`stagRoar-*`) was a soft, hollow tone with little bass. `stagCry-1` to `-3` are mixes made with ffmpeg: a take of `stagBellow` (or of `stagRoar`), the same take a third lower, an old `stagRoar` lower too, and the clash of the antlers of `stagRage`, pressed together with a soft distortion. They are rough from the start to the end, with about 10 decibels more below 150 Hz. The target is -22 LUFS, 2 louder than the cries of the other bosses.
 
+## The giant centipede (2026-12-13)
+
+The sounds of the second mini boss of chapter 2. The loop is made with `make-loop.py centipedeTrail-1.mp3 loop-centipedeTrail-1.mp3 --length 4`.
+
+| File               | Seconds | Style | Used         | Prompt                                                                                                                                                                                     |
+| ------------------ | ------- | ----- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `centipedeRoar-*`  | 1.9     | boss  | all, A and B | A giant centipede rears up and cries out: a sharp rising insect hiss that breaks into a fast dry rattle of many hard legs, with a low throaty growl under it, hungry and furious, no words |
+| `centipedeRage-*`  | 1.7     | boss  | all, A and B | A giant centipede flies into a rage: a shrill tearing hiss that gets higher, its whole long body rattles like dry bones, ends with one hard clack of two big poison claws, no words        |
+| `centipedeDeath-*` | 2.4     | boss  | all, A and B | A giant centipede dies: a long falling hiss that runs out of breath, then its body plates crack one after the other, fast, from its tail to its head, like a row of nutshells              |
+| `centipedeRun-*`   | 2.2     | play  | all, A and B | Dozens of hard pointed insect legs run very fast over dry leaves and soil, a wave-like dense pattering rattle that comes near, passes by and goes away, no voice                           |
+| `centipedeBite-*`  | 0.7     | play  | all, A and B | A long armored body tightens with a quick dry creak, then two big hollow poison claws clash together: one hard bright chitin clack with a short wet snap                                   |
+| `centipedeBurst-*` | 1.1     | play  | all, A and B | A giant insect bursts up out of deep dry leaves: a heavy earthy thump, a big rustling splash of leaves and crumbs of soil, a short angry hiss                                              |
+| `centipedeTrail-*` | 6       | loop  | loop-1       | Something long and heavy crawls fast under dry leaves: steady low rustling and scratching of many legs, muffled, tense, no music, no voice                                                 |
+
 ## The wingbeat of the insects (2026-12-03)
 
 The frequency of the wingbeat is the tone of the buzz of an insect. Values from the research:

@@ -238,6 +238,19 @@ import {
 } from "./bulletant.ts";
 import { BULLET_ANT } from "../content/minibosses.ts";
 import {
+  addCentipede,
+  botIgnoresCentipede,
+  centipedeDamage,
+  centipedeDied,
+  centipedeKeep,
+  hurtCentipede,
+  isCentipedeHarmless,
+  isCentipedeHidden,
+  isCentipedeUntouchable,
+  moveCentipede,
+} from "./centipede.ts";
+import { addCentipedeSegments, breakSegments, moveCentipedeSegment } from "./centipede-body.ts";
+import {
   addStagBeetle,
   botIgnoresStag,
   hurtStagBeetle,
@@ -309,6 +322,11 @@ export type EnemyKindSim<K extends EnemyKindName> = {
    */
   startAttacks:
     ((state: GameState, free: EnemyOf<K>[], group: GroupOf<K>, events: SimEvent[]) => void) | null;
+  /**
+   * True while the enemy is out of reach, for example under the leaves: shots fly over it, and no weapon finds it
+   * (`isReachable()`). `null`: every weapon reaches it.
+   */
+  hidden: ((enemy: EnemyOf<K>) => boolean) | null;
   /**
    * A cover around the enemy that catches each hit now, for example the ring of leaves of the giant leafcutter: the
    * place where it catches the hit (at its side to Seven), or null while there is none. A caught hit does nothing: no
@@ -384,6 +402,7 @@ export type EnemyKindSim<K extends EnemyKindName> = {
  */
 const PLAIN = {
   startAttacks: null,
+  hidden: null,
   shield: null,
   push: null,
   solid: false,
@@ -974,6 +993,46 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     botIgnores: () => true,
     botWeapon: () => "own",
   },
+  // The second mini boss of chapter 2 (see `centipede.ts`): its head. Nothing hurts it in its entrance and its cries. Under
+  // the leaves, no weapon finds it. Its claws and its burst have their own check in `hits.ts`.
+  centipede: {
+    ...PLAIN,
+    add: addCentipede,
+    move: moveCentipede,
+    hidden: isCentipedeHidden,
+    damage: (boss, _by, damage) => centipedeDamage(boss, damage),
+    gasProof: isCentipedeUntouchable,
+    silkProof: (boss) => isCentipedeUntouchable(boss) || isCentipedeHidden(boss),
+    harmless: isCentipedeHarmless,
+    onHurt: (state, boss, before, events) => {
+      hurtCentipede(state, boss, before, events);
+    },
+    onDeath: centipedeDied,
+    lootless: true,
+    botIgnores: botIgnoresCentipede,
+    botKeep: centipedeKeep,
+    botWeapon: () => "own",
+  },
+  // The segments of its body (see `centipede-body.ts`): their backs are armor. They follow the head.
+  centipedesegment: {
+    ...PLAIN,
+    add: addCentipedeSegments,
+    move: (state, segment, _group, events) => {
+      moveCentipedeSegment(state, segment, events);
+    },
+    startAttacks: (state, segments, _group, events) => {
+      breakSegments(state, segments, events);
+    },
+    // Its back takes each hit, with sparks.
+    shell: () => true,
+    sparks: () => true,
+    gasProof: () => true,
+    silkProof: () => true,
+    harmless: (segment) => segment.state === "calm",
+    lootless: true,
+    botIgnores: () => true,
+    botWeapon: () => "own",
+  },
   // The soldiers of the queen (see `soldiers.ts`). They dive at Seven in a straight line.
   soldier: {
     ...PLAIN,
@@ -1176,6 +1235,16 @@ export function botIgnores(enemy: Enemy): boolean {
 /** The sim logic of a kind of enemy. */
 export function simOf<K extends EnemyKindName>(kind: K): EnemyKindSim<K> {
   return ENEMY_SIMS[kind];
+}
+
+/** True if a weapon can reach the enemy: it is in the field, and not out of reach (`hidden`). */
+export function isReachable(enemy: Enemy): boolean {
+  return enemy.state !== "waiting" && simOf(enemy.kind).hidden?.(enemy) !== true;
+}
+
+/** True if the enemy drops nothing at its death: its whole kind, or a firefly that a female called. */
+export function isLootless(enemy: Enemy): boolean {
+  return simOf(enemy.kind).lootless || (enemy.kind === "firefly" && enemy.called);
 }
 
 /** The attacks of all kinds at the start of a wave. */

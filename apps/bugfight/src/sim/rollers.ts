@@ -20,8 +20,8 @@ import { PLAYER_HIT_RADIUS, type GameState, type RollBall, type Roller } from ".
 
 // The ball rollers ("Die Pillenwälzer"): a hazard level of the forest floor. Beetles roll balls of earth and leaves down to
 // Seven. No weapon breaks a ball: each hit pushes it away from the point of the hit (`pushBall()`). A ball that rolls back
-// runs over its beetles and over others, and the balls knock into each other. The level is won when no ball and no beetle
-// is left. See `ROLLERS` in `content/rollers.ts`.
+// runs over its beetles and over others, and the balls knock into each other. The level is won when no beetle
+// is left and no more come: the last balls roll out by themselves. See `ROLLERS` in `content/rollers.ts`.
 //
 // `rollersRoll()` does all of it once in each tick: the starts, the pushes, the knocks. Then each ball and each beetle
 // moves by itself (`moveBall()`, `moveRoller()`).
@@ -167,7 +167,7 @@ function startOf(start: RollStart): BallStart {
   }
   return {
     ...{ size: start.size, to, cruise: speed, run: ROLLERS.entry.speed, rushTo: ROLLERS.rush.line },
-    at: { x: start.x, y: TOP + radius + 12 + (start.lift ?? 0) },
+    at: { x: start.x, y: TOP + radius + 12 },
     aim: { x: 0, y: -1 },
   };
 }
@@ -417,8 +417,9 @@ function bowlOver(state: GameState, beetle: Roller, speed: Point, events: SimEve
   director.chain += 1;
   director.chainTicks = ticksOf(pollen.chainSeconds);
   const wanted = Math.min(pollen.rolled + director.chain - 1, pollen.most);
-  // Each beetle that still comes keeps at least the one grain of a shot one.
-  const others = state.enemies.filter((enemy) => isRoller(enemy) && enemy.id !== beetle.id).length;
+  beetle.hitPoints = 0;
+  // Each other beetle that lives or still comes keeps at least the one grain of a shot one.
+  const others = state.enemies.filter((enemy) => isRoller(enemy) && enemy.hitPoints > 0).length;
   const spare = openGrains(state) - (others + director.toCome) * pollen.shot;
   dropPollen(state, beetle.x, beetle.y, Math.max(Math.min(wanted, spare), pollen.shot));
   const { id, x, y } = beetle;

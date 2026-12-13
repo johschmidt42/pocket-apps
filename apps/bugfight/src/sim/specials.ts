@@ -7,7 +7,7 @@ import { wrap } from "./cocoons.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import { burstTypeOf, type SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
-import { simOf } from "./enemy-kinds.ts";
+import { isReachable, simOf } from "./enemy-kinds.ts";
 import { damageOf, hurt, targetRadiusOf, touch } from "./hits.ts";
 import type { GameState, SpecialBurst, SpecialShot } from "./state.ts";
 import { mendPlaceOf, tearCell } from "./webs.ts";
@@ -100,7 +100,7 @@ export function specialHits(state: GameState, events: SimEvent[]): void {
     const { radius } = SPECIAL_SIMS[shot.kind];
     const hits = state.enemies.some(
       (enemy) =>
-        enemy.state !== "waiting" &&
+        isReachable(enemy) &&
         touch(shot.x, shot.y, enemy.x, enemy.y, radius + targetRadiusOf(enemy)),
     );
     if (hits || isAtEnd(shot)) {
@@ -129,7 +129,7 @@ function rocketBurst(state: GameState, burst: SpecialBurst, events: SimEvent[]):
   let kept = 0;
   for (const enemy of state.enemies) {
     const distance = Math.hypot(enemy.x - burst.x, enemy.y - burst.y);
-    if (enemy.state !== "waiting" && distance < blastRadius + targetRadiusOf(enemy)) {
+    if (isReachable(enemy) && distance < blastRadius + targetRadiusOf(enemy)) {
       const part = Math.min(distance / blastRadius, 1);
       const damage = centerDamage - (centerDamage - edgeDamage) * part;
       simOf(enemy.kind).push?.(enemy, burst, damage, events);
@@ -168,7 +168,7 @@ function rocketBurst(state: GameState, burst: SpecialBurst, events: SimEvent[]):
 function silkBurst(state: GameState, burst: SpecialBurst): void {
   for (const enemy of state.enemies) {
     const inNet =
-      enemy.state !== "waiting" &&
+      isReachable(enemy) &&
       touch(burst.x, burst.y, enemy.x, enemy.y, SILK_BOMB.netRadius + targetRadiusOf(enemy));
     // A spider in its web climbs out of the silk at once: silk is its own stuff (the user's wish).
     const proof = isWebSpider(enemy) || simOf(enemy.kind).silkProof?.(enemy) === true;

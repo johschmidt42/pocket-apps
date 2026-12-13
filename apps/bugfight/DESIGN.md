@@ -959,7 +959,7 @@ The user chose the dandelion ("Pusteblume") as a third primary weapon from four 
 - **The clock:** 30 seeds. A puff blows 3 of them in a fan (0.38 radians between two seeds), 3 puffs per second. An empty clock locks the weapon until it has grown back (2.4 seconds), as the drum does. A clock that is not empty grows again after 0.6 second without a puff.
 - **The flight:** a seed starts fast (560 units per second) and slows to its seek speed (330) or, with no target, to a drift (120). It seeks the nearest enemy within 480 units roughly in front of it (at most 0.6 radian off its heading), and turns to it by at most 2.6 radians per second, but only in the first 1.2 seconds of its flight; then it only drifts. The first build saw 620 units and 1.9 radians and steered all its life: the user found that the seeds found each target from each place. Now the player must aim roughly, and the seeds only correct a small miss. A seed loses its target when the target leaves this reach (too far, or more than 0.6 radian to the side): it does not make a U-turn. It flutters to the side. It lives 3.2 seconds. Each seed finds its own target, so a puff often spreads over a group.
 - **The damage:** 4 per seed. A try with 3 together with the narrow view was too weak: the bot lost against all enemies. The closed covers of an earwig take 2/3 of it (as for a stone), the plates of a rhino beetle take half of it. A seed goes through the web of an orb weaver: the fine fluff slips through the mesh, as the gas does.
-- **The levels:** each level makes a seed 15 % stronger and turn 5 % faster. The levels 4, 7 and 10 add a seed to each puff, as they add a stone to a shot. The words of a new level are "More fluff" or "Stronger fluff" ("Mehr Flugsamen", "Stärkere Flugsamen"), and the stripes of these levels are taller.
+- **The levels:** each level makes a seed 15 % stronger and turn 5 % faster. The levels 4, 7 and 10 add a seed to each puff. The words of a new level are "More fluff" or "Stronger fluff" ("Mehr Flugsamen", "Stärkere Flugsamen"), and the stripes of these levels are taller.
 - **On Seven:** a white ball on a green stalk in front of his head (`CLOCK_PART` in `src/models/seven.ts`). The ball gets smaller and loses its tufts while the clock loses its seeds. A bald clock shows only its green head. The stand of the setup screen shows the same clock.
 - **The seeds in the air:** one instanced mesh with a shader (`src/render/fluff-view.ts`): a small brown seed, a thin stalk and a half circle of fine white hairs, turned along the flight. A hit and a bald clock throw soft white hairs (`src/render/effects.ts`).
 - **The cockpit:** until 51.0, a round gauge with the green head and one hair with a white tuft for each seed. Since 52.0, only the clock on Seven shows the seeds.
@@ -1425,8 +1425,8 @@ The user's idea: the oak processionary caterpillar ("Eichenprozessionsspinner"),
 - **The chain:** the real caterpillars crawl nose to tail in a long line. In the game, a chain of 14 crawls on its own silk thread: the head spins it, and the others follow it on the thread (the carrier of the rule above). The choice "Processionaries" ("Prozessionsspinner") has 2 chains: the first comes in from the left edge in the top row, the second 5 seconds later from the right edge in the next row (in one row, the two chains crossed each other).
 - **The way:** only the head picks it. It crawls in a zigzag from one side to the other, one row lower each time (two rows), then in a spiral around Seven that gets smaller in 5 seconds, then back to the top row. The head turns at most 3 radians per second at 150 units per second: the spiral cannot get much smaller than a radius of 100 to 150. Seven escapes through the gap between the head and the end of the chain, or he stops the chain (below). A touch of a caterpillar costs a spot.
 - **The chain stays together.** First draft: a hit in the middle splits the chain into two chains. The user asked whether the chain could stay together, and it is better: the real caterpillars follow the thread of the one in front, and a shorter chain is clear at a glance. When a caterpillar dies, the ones behind it hurry (160 units per second faster) and close the gap.
-- **The head:** only the head has a face, with angry eyes, and it is a little larger. It has 40 hit points, the others 16 (two stones). When the head dies, the next caterpillar is the new head, and the chain crawls on. The first build stopped the chain for 1 second, and the new head looked to both sides (motion "search"). The user did not want the stop: the chain stays a threat after the hit on the head.
-- **The waves of stinging hairs** (2026-12-13; the user: the chain is "absolut keine gefahr"): the real caterpillars have stinging hairs that the wind carries away. The first wave comes after 2.2 seconds, then one each 3.6 seconds. The chain bristles for 0.55 seconds: its hairs stand up, from the head to the end (0.07 seconds from one to the next). Then each second caterpillar shoots a hair to both sides of its way, at 250 units per second: the wave runs along the chain, and the chain is a moving wall of shots. The chain also crawls faster (175 units per second) and turns more sharply. A wrapped or a dead caterpillar leaves a gap in the wave. The numbers are in `hairs` of `PROCESSIONARY`.
+- **The head:** only the head has a face, with angry eyes, and it is a little larger. It has 40 hit points, the others 20 (16 before 2026-12-13). When the head dies, the next caterpillar is the new head, and the chain crawls on. The first build stopped the chain for 1 second, and the new head looked to both sides (motion "search"). The user did not want the stop: the chain stays a threat after the hit on the head.
+- **The waves of stinging hairs** (2026-12-13; the user: the chain is "absolut keine gefahr"): the real caterpillars have stinging hairs that the wind carries away. The first wave comes after 2.2 seconds, then one each 3.6 seconds. The chain bristles for 0.55 seconds: its hairs stand up, from the head to the end (0.07 seconds from one to the next). Then each second caterpillar shoots a hair to both sides of its way, at 270 units per second: the wave runs along the chain, and the chain is a moving wall of shots. The hair on the side of Seven turns to him, at most 0.9 radians: else nearly all hairs flew past a player who stayed under the chain. The chain also crawls faster (175 units per second) and turns more sharply. A wrapped or a dead caterpillar leaves a gap in the wave. The numbers are in `hairs` of `PROCESSIONARY`.
 - **The silk bomb:** a wrapped caterpillar stops its whole chain: the ones behind it cannot pass it on the thread, and the head does not leave them. The first build let the others slide on through a wrapped one.
 - **The sim** (`sim/processionaries.ts`): each chain keeps the way of its head as a list of points (`Chain.trail` in `state.chains`). Each caterpillar has its way `behind` the head and reads its place from the trail. The head moves the chain in its own move: it crawls, adds a point, lets the others close their gaps and drops the points that no caterpillar needs. The chain is in the state, not in the wave group, because it changes in the game.
 - **The look:** each caterpillar is a figure seen from above (`models/processionary.ts`): four grey round segments, each with a dark band, two orange warts and two white tufts (balls, not hairs: see the art direction). The segments move in a wave from the head to the back. A thin pale line along the trail of each chain, from the head to the last caterpillar, is the thread (`render/threads-view.ts`). It shows over a gap too.
@@ -1569,7 +1569,7 @@ The user asked for something that enemies drop and that the player collects: not
 
 ### Weapon capsules and the fire power (built in version 3.0, gone in 49.0)
 
-The weapon capsules are gone since version 49.0 (the user's choice of 2026-12-07): the drops in their soap bubbles took their place (see "Drops" in CAMPAIGN.md). The fire power now comes from the workshop in the campaign, and from a choice on the setup screen in the free play (1 to 5). The text below is the history.
+The weapon capsules are gone since version 49.0 (the user's choice of 2026-12-07): the drops in their soap bubbles took their place (see "Drops" in CAMPAIGN.md). The fire power now comes from the workshop in the campaign, and from a choice on the setup screen in the free play (1 to 7). The text below is the history.
 
 - **What:** a dead enemy sometimes drops a blue capsule that glows. Blue is the color of the capsule only. Seven collects it, and the fire power of both weapons goes up one level.
 - **Look:** since version 9.0, the capsule is a blue dewdrop with a white arrow up in it, 1.5 times the size of its hit area. It fits the garden, and the arrow says "stronger". The user did not like the first look, a blue pill with a white band. A soft blue glow lies behind it and fades smoothly to its edge (the same glow texture as the enemy drops, `render/glow-texture.ts`). It pulses slowly, about once per second (the user's wish): the drop breathes by 3 %, the glow by 6 % in size and by 20 % in light. The first halos were four hard circles, too large and too bright, and their pulse was too aggressive for the user.
@@ -1710,7 +1710,7 @@ The boss of the ant nest (CAMPAIGN.md). The numbers are in `ANT_QUEEN` and `SOLD
 - **The soldiers** (`soldier`, a new kind of enemy): the shape and the motions of the carpenter ant in her dark red. A soldier flies out of her to a place over the field, aims at Seven for 1 second (it opens its jaws: a warning), and dives in a straight line (520 units per second). Out of the field at the bottom, it comes back from the top to a new place (1.5 seconds) and dives again, until a weapon kills it. One cherry stone kills it. She has 2 soldiers at a time in phases 1 to 4, and 3 in phase 5.
 - **The phases:** she is the boss of a chapter: 5 phases (until 2026-12-10 she had 3, as a mini boss). Phases 2 to 5 start at 4/5, 3/5, 2/5 and 1/5 of her life, each with her cry of rage; her bar has 4 notches. In each phase she flies faster (340, 420, 460, 500, 540 units per second) and rams faster (760, 900, 960, 1050, 1100). Her fan has 7 drops in phase 1, 9 in phase 2 and 3, two crossing sweeps of 7 in phase 4 and of 8 in phase 5 (speed 290). Her ring has 14 drops, 16 in phase 2, two rings of 14 in phase 3 and two rings of 16 in phase 4 and 5 (speed 230). Phase 1 to 3 are her old phases, a little softer in phase 3: they are the first part of a longer fight now. Phase 4 brings her smash, phase 5 her whirl and the trembling hall. From phase 4 on she is desperate (`isDesperate()`): her mad face, the faster music, a throbbing bar.
 - **Her death:** a shower of pollen dust, 16 clumps of pollen (since 49.0 no drop: the fight is over). The picture: see "The death of a boss" in "How the effects are built". When a boss dies, all other enemies in the field burst with it, and their shots are gone (the user's wish; `burstWithBoss()` in `sim/boss.ts`): her carriers, her soldiers and her blocks of ants, or the small caterpillars of the big caterpillar. They drop no loot: the boss drops its shower. First they stayed, and the player had to shoot them after the boss.
-- **The balance:** she has 2650 hit points (5/3 of her 1600 with 3 phases): her phases 1 to 3 are as long as before, phases 4 and 5 come on top. She is meant to be hard. With the "Kernspucker" and the fire power 4, the bot won 19 of 21 games with 3 phases, in about 64 seconds; with 5 phases it wins 30 of 41, in about 92 seconds (64 to 142; 1.44 times as long), and phase 4 and 5 take about 20 to 40 seconds. With the fire power 3 it wins none, as before. It dodges worse than a player (`src/sim/play.test.ts`: each fight comes to an end, and the bot wins at least two of five known games: one long game can end in another way on the Linux of the CI). The bot aims only at her, not at her armored carriers (`botIgnores`): their armor would take its stones. It gets out of her ram: her line is wider than the line of a small enemy (`inLine` and the radius of her body), and while she rams, the bot does not aim at her and keeps away from her body (`botIgnores`, `botKeep`). Without that, the bot flew back to her as its target and into her body.
+- **The balance:** she has 2650 hit points (5/3 of her 1600 with 3 phases): her phases 1 to 3 are as long as before, phases 4 and 5 come on top. She is meant to be hard. With the "Kernspucker" and the fire power 4, the bot won 19 of 21 games with 3 phases, in about 64 seconds; with 5 phases it wins 30 of 41, in about 92 seconds (64 to 142; 1.44 times as long), and phase 4 and 5 take about 20 to 40 seconds. With the fire power 3 it wins none, as before. (These numbers are from the time when the fire power 4 gave a second stone. Since 2026-12-13, the bot needs the fire power 6 and the double barrel, see CAMPAIGN.md.) It dodges worse than a player (`src/sim/play.test.ts`: each fight comes to an end, and the bot wins at least two of five known games: one long game can end in another way on the Linux of the CI). The bot aims only at her, not at her armored carriers (`botIgnores`): their armor would take its stones. It gets out of her ram: her line is wider than the line of a small enemy (`inLine` and the radius of her body), and while she rams, the bot does not aim at her and keeps away from her body (`botIgnores`, `botKeep`). Without that, the bot flew back to her as its target and into her body.
 
 ### The stag beetle, the boss of chapter 2 (2026-12-13)
 
@@ -1742,7 +1742,7 @@ The boss of the ant nest (CAMPAIGN.md). The numbers are in `ANT_QUEEN` and `SOLD
 
 **Rules that came out of the tests.** While his antlers stick, while he cries out and while he walks back up, they do not hurt: the player is close under him then, and a hit would be unfair. A new phase clears his waves and his sap and brings him back to the top. One weak moment takes two plates at most: else the armor was gone after one snap. At the start of the phases 3 and 5, one drop (a spot, a shield or a rush) falls for Seven.
 
-**The rose chafers at his sap** (the user, 2026-12-13: "ab und zu ein paar Käfer als Gegner wäre toll! Müssen nicht viele sein"). Real rose chafers come to the sap of oaks too. From phase 2 on, 2 of them fly in over him (3 from phase 4), and drop on Seven when he is under them. The next ones come 14 seconds after the last one died, and only while he walks. Their numbers are in `chafers` of `STAG_BEETLE`.
+**The rose chafers at his sap** (the user, 2026-12-13: "ab und zu ein paar Käfer als Gegner wäre toll! Müssen nicht viele sein"). Real rose chafers come to the sap of oaks too. From phase 2 on, 2 of them fly in over him (3 from phase 4), and drop on Seven when he is under them. The next ones come in his first walk 14 seconds after the last one died: about two to four visits in a fight. Their numbers are in `chafers` of `STAG_BEETLE`.
 
 **His sounds** are in `sound-library/README.md`: he bellows as a rutting stag, and his flight hums at 42 Hz, as a real rhinoceros beetle.
 
@@ -1755,6 +1755,73 @@ The boss of the ant nest (CAMPAIGN.md). The numbers are in `ANT_QUEEN` and `SOLD
 | 3          | double or long | 4 of 6 | 151 to 158 s | 1 to 2     |
 
 A player who does nothing dies after 33 s. A bot that reacts 0.15 s late loses after 56 to 80 s in phase 2 or 3 (against the queen of the ants, a bot that is 0.2 s late loses after 43 to 60 s): for a person, he is about as hard as the queen.
+
+### The giant centipede, the second mini boss of chapter 2 (2026-12-13)
+
+**The animal.** Giant centipedes (Scolopendra) hunt at night. They are flat and very fast. They have one pair of legs on
+each segment, long feelers, and two poison claws under the head. By day they lie under leaves and bark. All attacks of the
+boss come from this. It is also a tribute to the arcade game Centipede: a long body winds through the field. But this
+one hunts.
+
+**The idea of the fight.** The caterpillars of the processionary moth walk in a line and follow the first one. The giant
+centipede is one animal, and it is everywhere in the field. Its body is the moving obstacle. Its back is armor: shots
+spark off it. Only its head takes damage. Thus the player always asks: where is its head, and where is the way out?
+
+**The figure** (`models/centipede.ts`, `models/centipedesegment.ts`). Seen from above: a flat head plate with the eyes of
+the bosses and steep brows, two thick claws with black tips and a pink drop, two long feelers with rings. Each segment is
+a glossy red-brown plate with a pair of orange-brown legs. The legs move in a wave from the tail to the head. The last
+segment has the two long tail legs. The head and the segments are separate enemies on one track. In the gallery, the head
+shows four segments behind it.
+
+**Its entrance.** It lies curled up in a heap of dead leaves and gnaws at a leaf. The heap comes with the ground. Then it
+sees Seven, gets furious, uncurls, runs out of the heap and cries out. Nothing hurts Seven before. The entrance lasts about
+9 seconds. In a new try it is short. The fight needs no form of its own: it works on the plain forest and on each form.
+
+**Its attacks.** All marks have one picture: a pink way with the prints of its legs. An attack never comes two times in a row.
+
+| Attack | Warning                                                                                                 | Danger                                                                                                                                                 | The way out                                                                                                         |
+| ------ | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| Venom  | It rises for 0.75 s and opens its claws.                                                                | It spits fans of pink drops, in phase 3 also a whip: 26 drops, one by one, while its head swings.                                                      | Fly between the drops. Its head is open: the weak moment.                                                           |
+| Run    | For 1.05 s, the mark shows its way in waves from edge to edge.                                          | It runs the way with its whole body. In phase 2 it comes back: the two waves cross. In phase 3 its legs shed spines. They glow pink for 0.45 s before. | Stay in a bend of the wave or under it.                                                                             |
+| Coil   | For 0.75 s, a ring with a gap follows Seven. Arrows show the gap. The ring is fixed for the last 0.2 s. | It runs the ring, waits 0.3 s, and gets tight in 1.05 s. Then its claws clash in the middle.                                                           | Leave through the gap. It is at a side or at the bottom. If the claws miss, it is dizzy for 1.9 s: the weak moment. |
+| Dive   | It digs into the leaves. A trembling trail shows its way. A pink circle is fixed for 0.9 s.             | It bursts out in the circle (88 units) with 8 drops around it. Its body follows, away from Seven.                                                      | Leave the circle.                                                                                                   |
+
+**Its phases** (at 2/3 and 1/3 of its hit points, each with its cry of rage):
+
+1. Venom (3 fans), coil, run.
+2. Dive, venom (4 fans), run (there and back), coil, venom.
+3. Run with spines, venom (2 fans and the whip), dive (it bursts out two times), coil. A sure help drop comes at the start.
+
+Each time it loses a part of its life, its last segment breaks off: from 14 segments down to 6. It gets up to 20 % faster.
+At its death it gets stiff, and its segments burst one after the other from the tail to the head. Segments give no pollen:
+only the boss does.
+
+**Numbers** (`content/centipede.ts`): 2500 hit points. Its head takes 135 % of the damage in a weak moment, else 70 %.
+
+**Rules that came out of the tests.**
+
+- The gap of the ring does not point up. Else Seven leaves the ring over it, and he cannot shoot at its head.
+- After a burst, its body goes away from Seven. Else it ran over him, and no player could get out of the way.
+- Each attack must show early. The coil was the last attack of phases 1 and 3 before: a player with the double barrel
+  never saw it.
+- It is dizzy over Seven, not at the place of the ring: there its head was often beside him or under him.
+
+**Balance** (the bot, 6 games each, 2026-12-13, fire power 3, 7 spots, about 9 s of the time are the entrance):
+
+| Barrel | Won    | Time       | Spots left |
+| ------ | ------ | ---------- | ---------- |
+| single | 6 of 6 | 89 to 98 s | 2 to 6     |
+| double | 6 of 6 | 69 to 83 s | 3 to 5     |
+| long   | 6 of 6 | 71 to 83 s | 2 to 5     |
+
+With the first 1900 hit points, the double barrel ended the fight at the start of phase 3: its last attacks did not come. A bot that reacts 0.07 s late wins too, one that reacts 0.12 s late loses after about 75 s. It is a little easier than the giant leafcutter with the same test. A player who does nothing dies after about 50 s.
+
+**Files.** `content/centipede.ts` (numbers), `sim/centipede.ts` (moves), `sim/centipede-ways.ts` (ways),
+`sim/centipede-body.ts` (segments), `sim/bot-centipede.ts`, `models/centipede.ts`, `models/centipedesegment.ts`,
+`render/centipede-painter.ts`, `render/centipede-marks-view.ts`, `render/centipede-effects.ts`. To play it:
+`?boss=centipede&scene=forest`.
+
+**Its sounds** are its own (`sound-library/README.md`): its two cries, its run, its claws, its burst out of the leaves, its scratching under the leaves and its death. Its venom and its breaking plates borrow the sounds of others.
 
 ### Later
 

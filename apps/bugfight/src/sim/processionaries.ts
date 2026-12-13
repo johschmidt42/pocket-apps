@@ -119,6 +119,11 @@ export function membersOf(state: GameState, chain: number): Processionary[] {
   return members.sort((a, b) => a.behind - b.behind);
 }
 
+/** The same angle, between minus half a turn and half a turn. */
+function turnOf(angle: number): number {
+  return Math.atan2(Math.sin(angle), Math.cos(angle));
+}
+
 /** The point to which the head crawls now, on its part of the way. */
 function targetOf(chain: Chain, head: Point, player: Point): Point {
   const sideX = (side: number) => side * (FIELD.width / 2 - PROCESSIONARY.edge);
@@ -178,9 +183,7 @@ function crawlHead(state: GameState, chain: Chain, head: Processionary): void {
 
   // It turns to its point, at most with its turn speed.
   const wanted = Math.atan2(target.y - head.y, target.x - head.x);
-  let turn = wanted - chain.heading;
-  while (turn > Math.PI) turn -= 2 * Math.PI;
-  while (turn < -Math.PI) turn += 2 * Math.PI;
+  const turn = turnOf(wanted - chain.heading);
   const most = PROCESSIONARY.turnSpeed * TICK_SECONDS;
   chain.heading += Math.max(-most, Math.min(most, turn));
 
@@ -211,12 +214,20 @@ function trimThread(chain: Chain, members: Processionary[]): void {
   if (firstNeeded > 1) chain.trail.splice(0, firstNeeded - 1);
 }
 
-/** A caterpillar shoots two stinging hairs: one to each side of its body. */
+/**
+ * A caterpillar shoots two stinging hairs: one to each side of its body. The hair on the side of Seven turns to him, at
+ * most by `aim` radians: the hairs of a chain come from many places and meet where he is.
+ */
 function shootHairs(state: GameState, { x, y, aimX, aimY }: Processionary): void {
-  const { speed, radius } = PROCESSIONARY.hairs;
+  const { speed, radius, aim } = PROCESSIONARY.hairs;
+  const heading = Math.atan2(aimY, aimX);
+  const toSeven = turnOf(Math.atan2(state.player.y - y, state.player.x - x) - heading);
   for (const side of [-1, 1]) {
-    const speedX = -aimY * side * speed;
-    const speedY = aimX * side * speed;
+    const straight = (side * Math.PI) / 2;
+    const turn = toSeven * side > 0 ? Math.max(-aim, Math.min(aim, toSeven - straight)) : 0;
+    const angle = heading + straight + turn;
+    const speedX = Math.cos(angle) * speed;
+    const speedY = Math.sin(angle) * speed;
     state.drops.push({ x, y, prevX: x, prevY: y, speedX, speedY, radius });
   }
 }

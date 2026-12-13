@@ -1,3 +1,4 @@
+import { isReachable } from "./enemy-kinds.ts";
 import { roundsUsed, rushed } from "./drops.ts";
 import { CLOCK } from "../content/tuning.ts";
 import { DANDELION, dandelionOf } from "../content/weapons.ts";
@@ -57,7 +58,7 @@ function angleBetween(a: number, b: number): number {
 
 /** The distance from a seed to an enemy, or undefined if the enemy is out of its reach: too far, or not in front. */
 function reachOf(fluff: Fluff, enemy: Enemy, heading: number): number | undefined {
-  if (enemy.state === "waiting") return undefined;
+  if (!isReachable(enemy)) return undefined;
   const distance = Math.hypot(enemy.x - fluff.x, enemy.y - fluff.y);
   const away = Math.abs(angleBetween(Math.atan2(enemy.y - fluff.y, enemy.x - fluff.x), heading));
   return distance < DANDELION.seekRange && away <= DANDELION.seekAngle ? distance : undefined;

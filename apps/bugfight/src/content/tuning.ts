@@ -15,9 +15,9 @@ export const MAX_LEVEL = 10;
 
 /**
  * The free play offers the fire power 1 to this number at the start of a game (the setup screen). The weapon capsules
- * that made Seven stronger in a game are gone: the ant queen needs about the level 4.
+ * that made Seven stronger in a game are gone: with the single barrel, the ant queen needs about the level 7.
  */
-export const MOST_FIRE_POWER = 5;
+export const MOST_FIRE_POWER = 7;
 
 /** With this number of spots or fewer, the badge warns the player, and Seven's heart beats. */
 export const FEW_SPOTS = 2;

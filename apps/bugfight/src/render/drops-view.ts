@@ -59,6 +59,9 @@ const SAP_RIM = "#4a1804";
 const SAP_DEEP = "#c9641c";
 const SAP_SHINE = "#ffd9a8";
 
+/** The dark root of a spine of the giant centipede. The rest of it is as pink as the shots of the enemies. */
+const SPINE_ROOT = "#6b1030";
+
 /** A drop of honey looks a little larger than its hit area, as a raindrop. */
 const HONEY_LOOK_SIZE = 1.2;
 
@@ -69,8 +72,8 @@ const TIP = teardropTip(1, 2.2);
 const RAIN_LOOK_SIZE = 1.25;
 
 /**
- * One picture of a drop: the glowing ball of a shot, the teardrop of a raindrop, the teardrop of honey and the grain of
- * the seed cracker and the drop of sap of the stag beetle. A drop shows one of them.
+ * One picture of a drop: the glowing ball of a shot, the teardrop of a raindrop, the teardrop of honey, the grain of the
+ * seed cracker, the drop of sap of the stag beetle and the spine of the giant centipede. A drop shows one of them.
  */
 type DropPicture = {
   group: Group;
@@ -80,6 +83,7 @@ type DropPicture = {
   grain: Group;
   leaf: Group;
   sap: Group;
+  spine: Group;
 };
 
 export function createDropsView(): DropsView {
@@ -124,6 +128,7 @@ export function createDropsView(): DropsView {
   const sapRim = new MeshBasicMaterial({ color: SAP_RIM });
   const sapDeep = new MeshBasicMaterial({ color: SAP_DEEP });
   const sapShine = new MeshBasicMaterial({ color: SAP_SHINE });
+  const spineRoot = new MeshBasicMaterial({ color: SPINE_ROOT });
   /** One picture per drop. The list grows when the sim has more drops. */
   const pictures: DropPicture[] = [];
 
@@ -270,6 +275,27 @@ export function createDropsView(): DropsView {
     return sap;
   };
 
+  /**
+   * A spine of the legs of the giant centipede: a slim needle with a hot core and a dark root, in the pink of the shots
+   * of the enemies. Its point is in front.
+   */
+  const createSpine = (): Group => {
+    const spine = new Group();
+    const halo = new Mesh(square, glow);
+    halo.scale.set(1.9, 3.1, 1);
+    halo.position.z = -2;
+    const body = new Mesh(ball, pink);
+    body.scale.set(0.5, 1.7, 0.5);
+    const core = new Mesh(ball, white);
+    core.scale.set(0.2, 1.15, 0.2);
+    core.position.set(0, -0.25, 1);
+    const root = new Mesh(ball, spineRoot);
+    root.scale.set(0.42, 0.5, 0.3);
+    root.position.set(0, 1.35, 0.9);
+    spine.add(halo, body, core, root);
+    return spine;
+  };
+
   const create = (): DropPicture => {
     const group = new Group();
     const shot = createShot();
@@ -278,9 +304,10 @@ export function createDropsView(): DropsView {
     const grain = createGrain();
     const leaf = createLeaf();
     const sap = createSap();
-    group.add(shot, rain, honey, grain, leaf, sap);
+    const spine = createSpine();
+    group.add(shot, rain, honey, grain, leaf, sap, spine);
     object.add(group);
-    return { group, shot, rain, honey, grain, leaf, sap };
+    return { group, shot, rain, honey, grain, leaf, sap, spine };
   };
 
   return {
@@ -302,6 +329,7 @@ export function createDropsView(): DropsView {
         picture.grain.visible = drop.look === "grain";
         picture.leaf.visible = drop.look === "leaf";
         picture.sap.visible = drop.look === "sap";
+        picture.spine.visible = drop.look === "spine";
       });
     },
     dispose() {
@@ -329,6 +357,7 @@ export function createDropsView(): DropsView {
         sapRim,
         sapDeep,
         sapShine,
+        spineRoot,
       ])
         material.dispose();
     },

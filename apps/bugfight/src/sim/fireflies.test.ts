@@ -69,7 +69,7 @@ describe("the fireflies", () => {
     expect(lights.some((light) => light === 0)).toBe(true);
   });
 
-  test("spit slow drops at Seven at the peak of a flash, each one at each third flash", () => {
+  test("spit slow drops at Seven at the peak of a flash, each one at each second flash", () => {
     const state = swarmGame();
     state.player.x = 300;
     runUntil(state, () => state.drops.length > 0, 4);

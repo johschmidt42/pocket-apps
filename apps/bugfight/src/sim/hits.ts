@@ -18,7 +18,7 @@ import {
 import { BURNING_GLASS, DANDELION, lensOf, SEED_SHOOTER } from "../content/weapons.ts";
 import { isWrapped } from "./cocoons.ts";
 import { ticksOf } from "./enemy-helpers.ts";
-import { simOf, type HitBy } from "./enemy-kinds.ts";
+import { isLootless, isReachable, simOf, type HitBy } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
 import { dropClumps, dropLoot } from "./loot.ts";
@@ -31,6 +31,7 @@ import { finaleBlast, ignite, stick } from "./core-effects.ts";
 import { isBossKind } from "./boss.ts";
 import { stinkHurts } from "./stink.ts";
 import { snapHurts } from "./stagbeetle.ts";
+import { centipedeStrikes } from "./centipede.ts";
 import { ringsHurt } from "./year-rings.ts";
 import { burnLeaf, catchInLeaf, leafInBeam } from "./leafcutters.ts";
 import { catchSeed, tearCell, webInBeam } from "./webs.ts";
@@ -67,7 +68,7 @@ export function hurt(state: GameState, enemy: Enemy, damage: number, events: Sim
   sim.onHurt?.(state, enemy, before, events);
   if (enemy.hitPoints <= 0) {
     events.push({ type: "enemy-died", id: enemy.id, kind: enemy.kind, x: enemy.x, y: enemy.y });
-    if (!sim.lootless) dropLoot(state, enemy.x, enemy.y);
+    if (!isLootless(enemy)) dropLoot(state, enemy.x, enemy.y);
     sim.onDeath?.(state, enemy);
     return true;
   }
@@ -91,7 +92,7 @@ export function gasHits(state: GameState, events: SimEvent[]): void {
   for (const enemy of state.enemies) {
     if (enemy.gasTicks > 0) enemy.gasTicks -= 1;
     const shielded = simOf(enemy.kind).gasProof?.(enemy) === true;
-    if (enemy.state !== "waiting" && enemy.gasTicks === 0 && !shielded) {
+    if (isReachable(enemy) && enemy.gasTicks === 0 && !shielded) {
       // Once per enemy, not once per puff: there can be hundreds of puffs.
       const radius = targetRadiusOf(enemy);
       const puff = state.puffs.find((candidate) =>
@@ -153,7 +154,7 @@ function shotHits<T extends Shot>(
   for (const shot of shots) {
     const index = state.enemies.findIndex(
       (enemy) =>
-        enemy.state !== "waiting" &&
+        isReachable(enemy) &&
         rules.passes?.(shot, enemy) !== true &&
         touch(shot.x, shot.y, enemy.x, enemy.y, rules.radius(shot) + targetRadiusOf(enemy)),
     );
@@ -299,7 +300,7 @@ export function beamHits(state: GameState, events: SimEvent[]): void {
     const inLine = Math.abs(enemy.x - player.x) < radius + lens.halfWidth;
     // The beam stops at the near edge of the body.
     const hitY = enemy.y - radius * 0.6;
-    if (enemy.state === "waiting" || !inLine || enemy.y + radius < fromY || hitY >= toY) return;
+    if (!isReachable(enemy) || !inLine || enemy.y + radius < fromY || hitY >= toY) return;
     index = candidate;
     toY = Math.max(hitY, fromY);
   });
@@ -385,7 +386,7 @@ export function blastHits(state: GameState, events: SimEvent[]): void {
     for (const enemy of state.enemies) {
       // A burst also hurts an earwig with closed armor: the player can use it against the armor.
       const inBlast =
-        enemy.state !== "waiting" &&
+        isReachable(enemy) &&
         touch(blast.x, blast.y, enemy.x, enemy.y, CATERPILLAR.blastRadius + targetRadiusOf(enemy));
       const lightFuse = simOf(enemy.kind).lightFuse;
       if (inBlast && lightFuse !== null) {
@@ -439,7 +440,7 @@ export function checkWon(state: GameState, events: SimEvent[]): void {
   if (arePuffballsComing(state)) return;
   // The level of the egg thieves is won when all saved eggs are open.
   if (areEggsInDanger(state)) return;
-  // The level of the ball rollers is won when all balls and beetles are gone.
+  // The level of the ball rollers is won when all beetles are gone and no more come.
   if (areRollersComing(state)) return;
   if (round.next.length > 0) {
     round.breakTicks = ticksOf(
@@ -509,7 +510,9 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   const jet = floodHurts(state);
   // The stag beetle: a wave in the year rings, or his antlers that snap shut.
   const stag = ringsHurt(state) || snapHurts(state);
-  if (drop === -1 && bodies.length === 0 && !blast && !stink && !fall && !jet && !stag) return;
+  // The giant centipede: its claws clash in its ring, or it bursts out of the leaves.
+  const strike = stag || centipedeStrikes(state);
+  if (drop === -1 && bodies.length === 0 && !blast && !stink && !fall && !jet && !strike) return;
 
   // The drop that hit Seven is gone.
   if (drop !== -1) state.drops.splice(drop, 1);

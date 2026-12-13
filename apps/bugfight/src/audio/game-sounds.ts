@@ -107,6 +107,9 @@ const WINGLESS: ReadonlySet<EnemyKindName> = new Set([
   "bigseed",
   "leafblade",
   "antqueen",
+  // The giant centipede runs.
+  "centipede",
+  "centipedesegment",
   // The stag beetle walks. In his flight, he drones (`isDroning()`).
   "stagbeetle",
   "stagbranch",
@@ -225,15 +228,18 @@ const DUCKS: Partial<Record<SoundName, number>> = {
   cutterRoar: 1.8,
   bulletCry: 1.5,
   stagRoar: 1.8,
+  centipedeRoar: 1.8,
   caterpillarRage: 1.5,
   crackerRage: 1.5,
   queenRage: 1.5,
   cutterRage: 1.5,
   bulletRage: 1.3,
   stagRage: 1.5,
+  centipedeRage: 1.5,
   cutterDeath: 2,
   bulletDeath: 2,
   stagDeath: 2,
+  centipedeDeath: 2,
   bossDied: 2.5,
   carriersDown: 1.5,
   sevenDied: 2,
@@ -298,6 +304,7 @@ const LASTING = [
   "whirlLoop",
   "stagDrone",
   "rollLoop",
+  "centipedeTrail",
 ] as const;
 
 /** The sound of each place: it lasts while the game runs there, under the music. */
@@ -408,6 +415,11 @@ function isDroning(enemy: GameState["enemies"][number]): boolean {
   return enemy.kind === "stagbeetle" && isStagOpen(enemy) && enemy.state !== "stuck";
 }
 
+/** True for a giant centipede under the leaves: the player hears where it is. */
+function isBurrowing(enemy: GameState["enemies"][number]): boolean {
+  return enemy.kind === "centipede" && (enemy.state === "hunting" || enemy.state === "lurking");
+}
+
 /** The level of a group of `count` enemies: one enemy is already a third, else the player hears only many. */
 function groupLevel(count: number, full: number): number {
   return count > 0 ? Math.min(0.3 + (0.7 * count) / full, 1) : 0;
@@ -457,6 +469,8 @@ function levelsOf(state: GameState, screen: Screen, scene: SceneName): Map<Sound
   if (state.enemies.some(isWhirling)) levels.set("whirlLoop", 1);
   // The stag beetle drones as long as his wing covers are open.
   if (state.enemies.some(isDroning)) levels.set("stagDrone", 1);
+  // The giant centipede scratches under the leaves as long as it hunts there.
+  if (state.enemies.some(isBurrowing)) levels.set("centipedeTrail", 1);
   // The balls of the ball rollers roll over the leaves.
   levels.set("rollLoop", groupLevel(count(["rollball"]), FULL_ROLL));
   levels.set("rainLoop", weather.patter);

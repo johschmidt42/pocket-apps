@@ -20,6 +20,9 @@ const PAINTERS: Record<PictureName, () => HTMLCanvasElement> = {
   "roll-ball-3": () => paintRollBall(9851, 2),
 };
 
+/** The pictures that the field shows much smaller than they are: without smaller copies (mipmaps), they flicker. */
+const SHRUNK: ReadonlySet<PictureName> = new Set(["roll-ball-1", "roll-ball-2", "roll-ball-3"]);
+
 /** Each picture is painted one time: all figures share its texture, as they share their shapes. */
 const textures = new Map<PictureName, CanvasTexture>();
 
@@ -29,9 +32,11 @@ export function pictureTexture(name: PictureName): CanvasTexture {
   if (texture === undefined) {
     texture = new CanvasTexture(PAINTERS[name]());
     texture.colorSpace = SRGBColorSpace;
-    // The field shows the picture at about its own size: it needs no smaller copies (mipmaps).
-    texture.generateMipmaps = false;
-    texture.minFilter = LinearFilter;
+    if (!SHRUNK.has(name)) {
+      // The field shows the picture at about its own size: it needs no smaller copies (mipmaps).
+      texture.generateMipmaps = false;
+      texture.minFilter = LinearFilter;
+    }
     textures.set(name, texture);
   }
   return texture;

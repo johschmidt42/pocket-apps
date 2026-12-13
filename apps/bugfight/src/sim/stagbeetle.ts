@@ -513,6 +513,7 @@ export function moveStagBeetle(
   boss.rings = moveRings(boss.rings);
   boss.plateTicks -= 1;
   rainSap(state, boss);
+  boss.chaferTicks = chaferTicksOf(state, boss);
   const { walkSeconds, comboSeconds, branches, rings, drops, lanes } = phaseOf(boss);
   switch (boss.state) {
     case "waiting":
@@ -615,11 +616,16 @@ export function moveStagBeetle(
   }
 }
 
+/** The time to the next rose chafers: it runs in each move of his, but not in phase 1 and not while some live. */
+function chaferTicksOf(state: GameState, boss: StagBeetle): number {
+  const waits =
+    BOSS.chafers.count[boss.phase] === 0 || state.enemies.some((enemy) => enemy.kind === "chafer");
+  return waits ? boss.chaferTicks : boss.chaferTicks - 1;
+}
+
 /** Now and then a few rose chafers come to his sap (`chafers` in `STAG_BEETLE`). */
 function callChafers(state: GameState, boss: StagBeetle): void {
   const { top, width, againSeconds, count } = BOSS.chafers;
-  if (count[boss.phase] === 0 || state.enemies.some((enemy) => enemy.kind === "chafer")) return;
-  boss.chaferTicks -= 1;
   if (boss.chaferTicks > 0) return;
   boss.chaferTicks = ticksOf(againSeconds);
   const chafers = { count: count[boss.phase], top, width };

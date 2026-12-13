@@ -126,6 +126,16 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "stag-charge": "beetleRam",
   "stag-land": "leapLand",
   "stag-plate": "plateBreak",
+  // The giant centipede: some smaller sounds are of other bosses.
+  "centipede-uncurl": "spiderScuttle",
+  "centipede-run": "centipedeRun",
+  "centipede-spit": "venomSpit",
+  "centipede-bite": "centipedeBite",
+  "centipede-dig": "cutterEmerge",
+  "centipede-lurk": "laneWarn",
+  "centipede-burst": "centipedeBurst",
+  "centipede-spine": "leafHit",
+  "centipede-break": "plateBreak",
   // The prototype of the stones of the "Kernspucker": a soft tick when a stone flies on through an enemy, a flick when
   // it splits. Own sounds come if the user keeps them.
   "seed-pierce": "fluffHit",
@@ -161,6 +171,7 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   bombardier: "shell",
   mortar: "shell",
   earwig: "shell",
+  centipedesegment: "shell",
   guard: "shell",
   stinkbug: "shell",
   aphid: "soft",
@@ -267,6 +278,7 @@ const BOSS_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   giantcutter: "cutterDeath",
   bulletant: "bulletDeath",
   stagbeetle: "stagDeath",
+  centipede: "centipedeDeath",
 };
 
 /** The cry of each boss at the end of its entrance (the user's wish, 2026-12-10: each boss has its own cry). */
@@ -276,6 +288,7 @@ const BOSS_ROARS: Record<BossChoice, SoundName> = {
   giantcutter: "cutterRoar",
   bulletant: "bulletCry",
   antqueen: "queenRoar",
+  centipede: "centipedeRoar",
   stagbeetle: "stagRoar",
 };
 
@@ -286,6 +299,7 @@ const BOSS_RAGES: Record<BossChoice, SoundName> = {
   giantcutter: "cutterRage",
   bulletant: "bulletRage",
   antqueen: "queenRage",
+  centipede: "centipedeRage",
   stagbeetle: "stagRage",
 };
 
@@ -351,6 +365,7 @@ export const HIDES: Partial<Record<SoundName, readonly SoundName[]>> = {
   cutterDeath: ["bossHit", "enemyDied"],
   bulletDeath: ["bossHit", "enemyDied"],
   stagDeath: ["bossHit", "enemyDied"],
+  centipedeDeath: ["bossHit", "enemyDied"],
   deathShell: ["hitShell"],
   nestDeath: ["hitPaper"],
 };

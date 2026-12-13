@@ -128,7 +128,7 @@ describe("the ball rollers", () => {
 
   test("a ball that rolls back runs over its beetle: it is out, and a chain gives more pollen", () => {
     const state = rollGame({
-      balls: [0, 1].map((index) => ({ at: 0, size: "middle", x: 100, to: 100, lift: index * 190 })),
+      balls: [0, 1].map((index) => ({ at: index * 1.1, size: "middle", x: 100, to: 100 })),
     });
     run(state, 2.4);
     const ball = firstBall(state);

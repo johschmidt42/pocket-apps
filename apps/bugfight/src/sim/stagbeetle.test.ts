@@ -263,7 +263,8 @@ describe("the rose chafers at his sap", () => {
     expect(chafersOf(state)).toHaveLength(BOSS.chafers.count[2]);
     state.enemies = state.enemies.filter((enemy) => enemy.kind !== "chafer");
     const start = state.tick;
-    runUntil(state, () => chafersOf(state).length > 0, 90);
+    // The time runs in his attacks too: the next ones come in his first walk after it.
+    runUntil(state, () => chafersOf(state).length > 0, BOSS.chafers.againSeconds + 12);
     expect(state.tick - start).toBeGreaterThanOrEqual(BOSS.chafers.againSeconds * TICKS_PER_SECOND);
   });
 });

@@ -220,11 +220,11 @@ test("a player that does nothing loses against the stink bugs: the clouds take h
 });
 
 test.each(WEAPON_SEEDS)(
-  "the bot wins against the processionary caterpillars with $weapon (seed $seed): it keeps away from the chains",
+  "the bot wins against the processionary caterpillars with $weapon (seed $seed): it keeps away from the chains, but their hairs can hit it",
   ({ weapon, seed }) => {
     const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.processionaries);
     expect(state.over).toBe("won");
-    expect(state.player.spots).toBeGreaterThanOrEqual(5);
+    expect(state.player.spots).toBeGreaterThanOrEqual(2);
     expect(seconds).toBeGreaterThan(10);
     expect(seconds).toBeLessThan(120);
   },
@@ -675,8 +675,9 @@ test.each(QUEEN_GAMES)(
 );
 
 /**
- * Games against the queen with the fire power 6 and the double barrel, a choice of the free play. The fire power gives
- * no second stone any more (2026-12-13): only the double barrel does. The bot won 5 of 5
+ * Games against the queen with the fire power 6 and the double barrel: more than a player has in chapter 1, but a
+ * player flies better than the bot. The fire power gives no second stone any more (2026-12-13): only the double barrel
+ * does. The bot won 5 of 5
  * games in 57 to 85 seconds, 1 of 5 with the fire power 5 and none with 4. A long game can end in another way on another computer (the CI runs on Linux): small differences in the
  * numbers grow. Thus the test asks for two wins of the five.
  */
@@ -712,6 +713,30 @@ test("a player who does nothing loses against the stag beetle in 20 to 50 second
   expect(state.over).toBe("lost");
   expect(seconds).toBeGreaterThan(20);
   expect(seconds).toBeLessThan(50);
+});
+
+/**
+ * Games against the giant centipede, the second mini boss of chapter 2. In the balance test of 2026-12-13, the bot won
+ * 18 of 18 games with the fire power 3: in about 93 seconds with the single barrel, and 79 with the double and the long
+ * one (about 9 seconds of them are its entrance), with 2 to 6 of its 7 spots left. A player who does nothing
+ * dies after 50 seconds.
+ */
+test("the bot beats the giant centipede with the fire power 3, in at least one of two games, through its three phases", () => {
+  const wins = [1, 2].filter((seed) => {
+    const { state, seconds } = play(seed, createBot(), 120, "seeds", BOSS_WAVES.centipede, {
+      level: 3,
+      barrel: "double",
+    });
+    return state.over === "won" && seconds > 45;
+  });
+  expect(wins.length).toBeGreaterThanOrEqual(1);
+});
+
+test("a player who does nothing loses against the giant centipede in 30 to 65 seconds", () => {
+  const { state, seconds } = play(1, () => NO_INPUT, 75, "seeds", BOSS_WAVES.centipede);
+  expect(state.over).toBe("lost");
+  expect(seconds).toBeGreaterThan(30);
+  expect(seconds).toBeLessThan(65);
 });
 
 test.each(BOSS_GAMES)(

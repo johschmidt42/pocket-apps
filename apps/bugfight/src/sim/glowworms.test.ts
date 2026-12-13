@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { GLOWWORM } from "../content/enemies.ts";
 import { WAVES } from "../content/waves.ts";
+import { isLootless } from "./enemy-kinds.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { glowOf, openingOf } from "./glowworms.ts";
 import { hurt } from "./hits.ts";
@@ -116,6 +117,16 @@ describe("the females of the fireflies", () => {
     runUntil(state, () => femalesOf(state).every((female) => female.state === "glowing"));
     firstCall(state);
     expect(malesOf(state)).toHaveLength(size);
+  });
+
+  test("a called male drops nothing: its female cannot be a source of endless pollen", () => {
+    const state = game();
+    const first = malesOf(state)[0]!;
+    state.enemies = state.enemies.filter((enemy) => enemy.kind !== "firefly");
+    firstCall(state);
+    expect(malesOf(state)).toHaveLength(GLOWWORM.callBrings);
+    expect(malesOf(state).every(isLootless)).toBe(true);
+    expect(isLootless(first)).toBe(false);
   });
 
   test("without a swarm in the wave, a call brings no males", () => {

@@ -255,16 +255,16 @@ it("shows the name of a step of a setting as a tooltip, and no name next to the 
   expect(screen.getByRole("radio", { name: "Pond" })).not.toHaveAttribute("title");
 });
 
-it("chooses the fire power at the start: from 1 up to 5, with minus and plus", async () => {
+it("chooses the fire power at the start: from 1 up to 7, with minus and plus", async () => {
   const { powers, user } = renderSetup(TEXTS.en);
   const firePower = screen.getByRole("group", { name: "Firepower" });
-  expect(within(firePower).getByRole("img", { name: "Firepower: level 1 of 5" })).toBeVisible();
+  expect(within(firePower).getByRole("img", { name: "Firepower: level 1 of 7" })).toBeVisible();
   expect(within(firePower).getByRole("button", { name: "Less firepower" })).toBeDisabled();
-  for (let step = 0; step < 4; step++) {
+  for (let step = 0; step < 6; step++) {
     await user.click(within(firePower).getByRole("button", { name: "More firepower" }));
   }
-  expect(powers).toEqual([2, 3, 4, 5]);
+  expect(powers).toEqual([2, 3, 4, 5, 6, 7]);
   expect(within(firePower).getByRole("button", { name: "More firepower" })).toBeDisabled();
   await user.click(within(firePower).getByRole("button", { name: "Less firepower" }));
-  expect(powers.at(-1)).toBe(4);
+  expect(powers.at(-1)).toBe(6);
 });

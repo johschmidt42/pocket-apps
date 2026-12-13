@@ -5,6 +5,7 @@ import { PUFFBALL } from "./puffballs.ts";
 import { ROLL_BALL, ROLLER } from "./rollers.ts";
 import { BULLET_ANT, GIANT_CUTTER, LEAF_BLADE } from "./minibosses.ts";
 import { STAG_BEETLE, STAG_BRANCH } from "./stagbeetle.ts";
+import { CENTIPEDE, CENTIPEDE_SEGMENT } from "./centipede.ts";
 
 /**
  * The kinds of enemies, in the order in which a wave creates them. The ids of the enemies follow this order: the nests
@@ -64,6 +65,8 @@ export const ENEMY_KINDS = [
   "bulletant",
   "stagbeetle",
   "stagbranch",
+  "centipede",
+  "centipedesegment",
 ] as const;
 
 /** The name of a kind of enemy. */
@@ -1461,8 +1464,8 @@ export type ProcessionaryGroup = {
 export const PROCESSIONARY = {
   /** 15 in the first build: in the game, a caterpillar was only 22 pixels long, and the chain looked like a zip. */
   radius: 20,
-  /** A caterpillar of the chain dies from two stones. */
-  hitPoints: 16,
+  /** 16 before the play-test of 2026-12-13. */
+  hitPoints: 20,
   /** The head of the chain at the start is tougher. A new head keeps its own hit points. */
   headHitPoints: 40,
   /** The way between two caterpillars of the chain, along the thread. */
@@ -1499,7 +1502,9 @@ export const PROCESSIONARY = {
     bristleSeconds: 0.55,
     rippleSeconds: 0.07,
     every: 2,
-    speed: 250,
+    /** The hair on the side of Seven turns to him, at most by this angle (radians). */
+    aim: 0.9,
+    speed: 270,
     radius: 8,
   },
 };
@@ -2672,6 +2677,8 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   bulletant: BULLET_ANT,
   stagbeetle: STAG_BEETLE,
   stagbranch: STAG_BRANCH,
+  centipede: CENTIPEDE,
+  centipedesegment: CENTIPEDE_SEGMENT,
   aphid: APHID,
   raindrop: RAINDROP,
   clod: CLOD,

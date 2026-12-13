@@ -1,6 +1,6 @@
 import type { LessonStep } from "../content/campaign.ts";
 import { isBoss } from "./boss.ts";
-import { simOf } from "./enemy-kinds.ts";
+import { isLootless } from "./enemy-kinds.ts";
 import type { Enemy, GameState } from "./state.ts";
 
 // The fixed sum of pollen of a level of the campaign (`round.budget`; the user's wish, 2026-12-12: "ich würde gerne fix
@@ -45,7 +45,7 @@ export function openGrains(state: GameState): number {
 
 /** True if the enemy is alive and drops a share of the pollen of its wave when it dies. */
 function sharesPollen(enemy: Enemy): boolean {
-  return enemy.hitPoints > 0 && !simOf(enemy.kind).lootless;
+  return enemy.hitPoints > 0 && !isLootless(enemy);
 }
 
 /**

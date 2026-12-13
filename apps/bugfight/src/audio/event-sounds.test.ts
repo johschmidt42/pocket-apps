@@ -69,6 +69,7 @@ describe("the sound of an event", () => {
     expect(rage("bigcaterpillar")).toBe("caterpillarRage");
     expect(roar("seedcracker")).toBe("crackerRoar");
     expect(rage("seedcracker")).toBe("crackerRage");
+    expect(roar("centipede")).toBe("centipedeRoar");
     expect(roar("antqueen")).toBe("queenRoar");
     expect(rage("antqueen")).toBe("queenRage");
     expect(roar("giantcutter")).toBe("cutterRoar");

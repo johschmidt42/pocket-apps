@@ -85,6 +85,7 @@ export const LEVEL_IDS = [
   "mushroom-glade",
   "egg-thieves",
   "spider-thicket",
+  "giant-centipede",
   "centipede-workshop",
   "leaf-litter",
   "ball-rollers",
@@ -100,7 +101,7 @@ export type LevelId = (typeof LEVEL_IDS)[number];
  * honeypot ants is gone (`HONEY`), the flood, which lasts until its last raft is gone (`FLOOD` in `content/flood.ts`),
  * the puffballs, which last until none is left (`PUFFBALLS` in `content/puffballs.ts`), the egg thieves, which last
  * until the saved eggs are open (`EGG_THIEVES` in `content/egg-thieves.ts`), and the ball rollers, which last until the
- * last ball is gone (`ROLLERS` in `content/rollers.ts`).
+ * last beetle is gone (`ROLLERS` in `content/rollers.ts`).
  */
 export const HAZARDS = [
   "rain",
@@ -215,7 +216,7 @@ export type LessonStep =
  *   (`sim/puffballs.ts`): the wind blows them through the field, and a shot one bursts into smaller ones. It ends when
  *   none is left. Or it is the egg thieves (`sim/egg-thieves.ts`): ground beetles steal the eggs of the ladybugs, and
  *   Seven brings them back. Each saved egg gives pollen at the end. Or it is the ball rollers (`sim/rollers.ts`):
- *   beetles roll balls of earth down, and Seven pushes the balls back over them. It ends when the last ball is gone.
+ *   beetles roll balls of earth down, and Seven pushes the balls back over them. It ends when the last beetle is gone.
  * - "boss": a boss fight. Only the boss has pollen: all of it falls when it bursts (`sim/pollen-budget.ts`).
  *   The player beats each boss only one time (`isClosed()`). Each boss drops a heart (`heartOf()`).
  * - "workshop": no enemies, and the player controls nothing: a tree comes in at the right, the mechanic waves out of
@@ -810,6 +811,8 @@ export const CAMPAIGN: CampaignPart[] = [
         amount: 1.3,
         onlyPrimary: false,
       },
+      // The second mini boss of the chapter: the giant centipede in its heap of dead leaves (`content/centipede.ts`).
+      { id: "giant-centipede", pollen: 70, kind: "boss", boss: "centipede" },
       // The workshop just after the giant centipede.
       {
         id: "centipede-workshop",
