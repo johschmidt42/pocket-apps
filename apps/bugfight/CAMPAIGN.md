@@ -239,6 +239,30 @@ Rules and numbers:
 - **The stag beetle:** see "The stag beetle, the boss of chapter 2" in DESIGN.md.
 - **The map:** the path starts at the bottom left and goes to the giant leafcutter in the right curve, back along the top to the giant centipede in the left curve, and then through the middle. The stag beetle sits in the middle.
 
+## Chapter 3 (plan of 2026-12-13, in work)
+
+The picnic (`picnic`). The user let Claude decide again on 2026-12-13: "Leave all decisions to you again, so far you have a good hand. A variety of enemies is important, places too. Vary the attack formations and the levels." Thus everything here is Claude's choice until the user plays it.
+
+**The idea:** a summer picnic from noon to dusk. The food pulls the guests that nobody invited: hover flies, house flies, fruit flies, greenbottles, harlequin ladybugs and wasps. Nearly no enemy here is an ant: after the blocks of chapter 1 and the crawlers of chapter 2, this is the chapter of the good fliers. The way goes over the lawn, the blankets and the food to the grill at dusk, and then into the paper nest of the wasps.
+
+0. "The Drum" ("Die Trommel"), a workshop with the fork of the drum: a drum that gets stones back from a kill ("refill"), or a drum with a strong last stone ("finale").
+1. "On the Lawn" ("Auf der Wiese"), waves: hover flies, and the first house flies.
+2. "The Picnic Blanket" ("Die Picknickdecke"), waves: house flies, fruit flies, hover flies.
+3. The first hazard level: "The Fly Swatter" ("Die Fliegenklatsche"). A person hits at the flies, and Seven flies among them.
+4. "The Cream Cake" ("Die Sahnetorte"), waves: fruit flies and greenbottles.
+5. The mini boss: "The Lord of the Flies" ("Der Herr der Fliegen"), on the cake.
+6. Workshop 1.
+7. "The Melon" ("Die Melone"), waves: harlequin ladybugs, the rivals of Seven.
+8. "At the Grill" ("Am Grill"), waves in the light of the embers: greenbottles, hornets, harlequins.
+9. The second hazard level: "Popcorn!" ("Popcorn!"): hot kernels fly out of the pan on the grill, and Seven guards the muffins (a tribute to Missile Command).
+10. The second mini boss: "The Harvestman" ("Der Weberknecht"): eight giant legs.
+11. Workshop 2.
+12. "The Jam Jars" ("Die Marmeladengläser"), waves: wasps and cuckoo wasps.
+13. The third hazard level: "The Bottle Run" ("Der Flaschenslalom"): a fast flight between tall bottles.
+14. "The Paper Nest" ("Das Papiernest"), six waves: the longest level.
+15. Workshop 3, just before the queen.
+16. "The Wasp Queen" ("Die Wespenkönigin"): the boss fight, in the hall of combs.
+
 ## The journey (a test since 2026-12-07, a setting since 53.0)
 
 The user's idea: the tutorial is one flight, not a list of levels that the player starts on the map. The levels are only
