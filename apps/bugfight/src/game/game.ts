@@ -323,7 +323,7 @@ export type Game = {
   /** The workshop and the gear: the thing on the workbench under the pointer (or with the focus), or null. It grows and glows. */
   hoverWorkbench: (item: WorkbenchItem | null) => void;
   openSettings: () => void;
-  /** One step back in the menus: to the title, or from the figures or the sound lab to the settings. */
+  /** One step back in the menus: to the title, from the figures or the sound lab to the settings, or from the gear to the map. */
   back: () => void;
   /**
    * Starts the game from the setup or the map. Start, again and resume ask for the pointer lock. Call them in a click.
@@ -670,8 +670,8 @@ export function createGame(
   let progress = savedProgress;
   if (options.campaign === "all") progress = progressOfAll();
   else if (options.campaign !== undefined) progress = progressBefore(options.campaign);
-  // A test start of a level of the campaign with "?core=" or "?barrel=": the player took this way at its fork (e.g. for
-  // a swap).
+  // A test start of a level of the campaign with "?core=" or "?barrel=": the player took this way at its
+  // fork.
   for (const way of [options.core, options.barrel]) {
     if (options.campaign !== undefined && way !== undefined && isOneOf(FORK_WAYS, way)) {
       const { steps = 1 } = options;
@@ -1056,18 +1056,19 @@ export function createGame(
     // At the end of a journey, the jar shows the pollen of all its levels.
     const bonuses = bonusesOf(level, state.score, hurt);
     const gained = newPollen(progress, level, state.score, hurt);
+    const pouch = pouchPollen(progress, gained);
     result = {
       pollen: journey.pollen + state.score,
       all: journey.all + level.pollen,
       noDamage: journey.noDamage + bonuses.noDamage,
       allPollen: journey.allPollen + bonuses.allPollen,
       gained: journey.gained + gained,
-      pouch: journey.pouch + pouchPollen(progress, gained),
+      pouch: journey.pouch + pouch,
       part: journeyOn() && journeyNext() === null ? partOf(level).id : null,
     };
     winLevel(level, state.score, hurt, state.player.spots);
     // The log has one line for each level, also in a journey.
-    log?.ended(state, { ...bonuses, gained }, progress);
+    log?.ended(state, { ...bonuses, gained, pouch }, progress);
   };
 
   /** The level counts as won, with its pollen. A new level opens on the map: the sound plays when the map shows it. */
@@ -1363,6 +1364,7 @@ export function createGame(
       if (screen !== "gear") return;
       const next = progressWearing(progress, item);
       if (next === progress) return;
+      log?.wore(item, next);
       progress = next;
       take(item);
       // The level of the map starts with the new gear.

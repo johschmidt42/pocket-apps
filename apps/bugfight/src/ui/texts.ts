@@ -1169,7 +1169,7 @@ const ENGLISH = {
       "Two stones side by side with 70 % of the damage each. Strong against swarms and wide blocks.",
     long: "The stones fly 25 % faster and hit with 140 % of the damage. Strong against shells and bosses.",
     rocket: "Flies straight up and bursts at the first enemy: much damage in a big circle.",
-    silk: "Wraps all enemies in its net for 3 seconds. They do not move and do not attack.",
+    silk: "Wraps all enemies in its net for some seconds. They do not move and do not attack.",
     "special-place":
       "Carry two special weapons, each with its own charges. The mouse wheel or the key E changes between them.",
     pouch: "Each level that you win gives you 20 % more pollen.",
@@ -2462,7 +2462,7 @@ const GERMAN: Texts = {
       "Zwei Kerne nebeneinander mit je 70 % des Schadens. Stark gegen Schwärme und breite Blöcke.",
     long: "Die Kerne fliegen 25 % schneller und treffen mit 140 % des Schadens. Stark gegen Panzer und Bosse.",
     rocket: "Fliegt geradeaus und platzt am ersten Gegner: viel Schaden in einem großen Kreis.",
-    silk: "Wickelt alle Gegner in ihrem Netz für 3 Sekunden ein. Sie bewegen sich nicht und greifen nicht an.",
+    silk: "Wickelt alle Gegner in ihrem Netz für einige Sekunden ein. Sie bewegen sich nicht und greifen nicht an.",
     "special-place":
       "Trage zwei Spezialwaffen, jede mit eigenen Ladungen. Mit dem Mausrad oder der Taste E wechselst du.",
     pouch: "Jedes gewonnene Level gibt dir 20 % mehr Pollen.",

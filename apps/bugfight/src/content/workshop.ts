@@ -138,14 +138,16 @@ export function offersIn(shop: Shop, progress: CampaignProgress, free: boolean):
     }),
   );
 
-  // The place for a second special weapon lies where the special weapon lay: it makes sense only with two of them.
-  const hasAll = stock.specials.every((special) => specials.owned.includes(special));
-  const forSpecials =
-    hasAll && stock.specialPlaces > 1
+  // The second place for a special weapon makes sense only with two of them. It lies next to the last special weapon, not
+  // in its place: with a double click, the player would buy both.
+  const forSpecials = [
+    ...stock.specials.map((special) =>
+      single(special, specials.owned.includes(special), SPECIAL_PRICES[special]),
+    ),
+    ...(stock.specialPlaces > 1 && specials.owned.length > 1
       ? [single("special-place", specials.places >= stock.specialPlaces, SPECIAL_PLACE_PRICE)]
-      : stock.specials.map((special) =>
-          single(special, specials.owned.includes(special), SPECIAL_PRICES[special]),
-        );
+      : []),
+  ];
 
   return [
     ...forUpgrades,

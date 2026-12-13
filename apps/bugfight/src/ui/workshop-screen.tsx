@@ -18,8 +18,9 @@ import { ACTION_FONT } from "./action-font.ts";
 import { ActionButton } from "./action-button.tsx";
 import { BenchBubble } from "./bench-bubble.tsx";
 import { BenchHead } from "./bench-head.tsx";
-import { BenchThing, DoneMark, type ThingLook } from "./bench-thing.tsx";
+import { BenchThing, type ThingLook } from "./bench-thing.tsx";
 import { BenchZones } from "./bench-zones.tsx";
+import { DoneMark } from "./done-mark.tsx";
 import { JarPicture } from "./jar-picture.tsx";
 import { useTexts } from "./texts.ts";
 import { useUiSound } from "./ui-sound.ts";
@@ -40,8 +41,15 @@ function lookOf({ state }: Offer): ThingLook {
   }
 }
 
+/** The words for a thing of which there is nothing more to buy. */
+function allText({ item, steps }: Offer, texts: ReturnType<typeof useTexts>): string {
+  if (item === "spot") return texts.spotsFull;
+  return steps === null ? texts.owned : texts.fullyUpgraded;
+}
+
 /** The line about the state of an offer on its tag: its price, what Seven lacks, or why there is nothing to buy. */
-function StateLine({ item, steps, state }: Offer) {
+function StateLine({ offer }: { offer: Offer }) {
+  const { state } = offer;
   const texts = useTexts();
   switch (state.kind) {
     case "free":
@@ -69,11 +77,7 @@ function StateLine({ item, steps, state }: Offer) {
         </span>
       );
     case "all":
-      return (
-        <DoneMark>
-          {item === "spot" ? texts.spotsFull : steps === null ? texts.owned : texts.fullyUpgraded}
-        </DoneMark>
-      );
+      return <DoneMark>{allText(offer, texts)}</DoneMark>;
   }
 }
 
@@ -149,7 +153,7 @@ export function WorkshopScreen({
       case "most":
         return `${name}: ${texts.moreLater}`;
       case "all":
-        return `${name}: ${item === "spot" ? texts.spotsFull : steps === null ? texts.owned : texts.fullyUpgraded}`;
+        return `${name}: ${allText(offer, texts)}`;
     }
   };
 
@@ -224,7 +228,7 @@ export function WorkshopScreen({
                 onHover(on ? item : null);
               }}
             >
-              <StateLine {...offer} />
+              <StateLine offer={offer} />
             </BenchThing>
           );
         })}

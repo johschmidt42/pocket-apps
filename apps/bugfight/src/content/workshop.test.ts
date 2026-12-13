@@ -107,7 +107,7 @@ describe("the offers of a workshop", () => {
     expect(stateOf(LATE, NEW_PROGRESS, "special-place")).toBeUndefined();
     const specials = { owned: ["rocket" as const, "silk" as const], worn: [], places: 1 };
     const both = progressWith({ specials });
-    expect(stateOf(LATE, both, "silk")).toBeUndefined();
+    expect(stateOf(LATE, both, "silk")).toEqual({ kind: "all" });
     expect(stateOf(LATE, both, "special-place")).toMatchObject({ price: SPECIAL_PLACE_PRICE });
     expect(
       stateOf(LATE, progressWith({ specials: { ...specials, places: 2 } }), "special-place"),

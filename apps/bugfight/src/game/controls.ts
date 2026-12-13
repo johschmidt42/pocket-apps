@@ -173,8 +173,9 @@ export function createControls(element: HTMLElement, onPause: () => void): Contr
     },
     lock() {
       wantLock = true;
-      // A press in the menus does not fire in the game.
+      // A press in the menus does not fire in the game, and it does not change the weapon.
       special = false;
+      chosen = null;
       void requestLock().then((success) => {
         if (success || !wantLock) return;
         // Until the lock works, the player has a free pointer, and Seven goes to it.

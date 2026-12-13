@@ -11,7 +11,6 @@ import {
 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { bodyOf } from "../content/enemies.ts";
-import { WRAP_TICKS } from "../sim/cocoons.ts";
 import { TICKS_PER_SECOND } from "../sim/field.ts";
 import type { GameState } from "../sim/state.ts";
 import { LAYER } from "./stage.ts";
@@ -69,7 +68,12 @@ function threadsGeometry(): BufferGeometry {
   return merged;
 }
 
-type Wrap = { group: Group; threads: Mesh };
+type Wrap = {
+  group: Group;
+  threads: Mesh;
+  /** The full time of the cocoon in ticks: the most that this picture saw (the upgrade "blast" makes it longer). */
+  full: number;
+};
 
 export function createCocoonsView(): CocoonsView {
   const object = new Group();
@@ -95,7 +99,7 @@ export function createCocoonsView(): CocoonsView {
     const threads = new Mesh(rings, thread);
     group.add(new Mesh(ball, veil), threads);
     object.add(group);
-    return { group, threads };
+    return { group, threads, full: 0 };
   };
 
   return {
@@ -113,7 +117,8 @@ export function createCocoonsView(): CocoonsView {
           wrap = create();
           wraps.set(enemy.id, wrap);
         }
-        const age = (WRAP_TICKS - cocoon.wrapTicks) / TICKS_PER_SECOND;
+        wrap.full = Math.max(wrap.full, cocoon.wrapTicks);
+        const age = (wrap.full - cocoon.wrapTicks) / TICKS_PER_SECOND;
         const left = cocoon.wrapTicks / TICKS_PER_SECOND;
         // The threads close from far out. At the end, they shake and get loose.
         const close = Math.min(age / CLOSE_SECONDS, 1);

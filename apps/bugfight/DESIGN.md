@@ -938,6 +938,7 @@ A new special weapon needs:
 - Its figure in `SPECIAL_FIGURES` (`src/models/specials.ts`). The flight and the stand on the setup screen show it.
 - Its look file in `src/render/` and its entry in `SPECIAL_LOOKS`.
 - Its icon and its used icon in `src/ui/weapon-icons.tsx` (`SPECIAL_ICONS`, `USED_SPECIAL_ICONS`), and its name in `specialNames` in `src/ui/texts.ts`.
+- For the campaign: its price in `SPECIAL_PRICES` and its place in the stock of the workshops (`src/content/workshop.ts`, `src/content/campaign.ts`), its thing in `WORKSHOP_ITEMS`, and its text in `itemTexts`.
 
 The compiler shows each missing part. Only the bot knows the chestnut rocket by name: it fires only rockets.
 
@@ -1949,7 +1950,7 @@ Tools:
 | `pnpm check`                 | Typecheck, lint, format check and unit tests of the repository.                  |
 | `pnpm e2e`                   | Build all apps and run the browser tests. `e2e/bugfight.spec.ts` tests the game. |
 
-Options in the address: `?debug` opens the debug panel, `?hit` shows the hit areas, `?level=5` sets the level of the fire power, `?weapon=spray` (or `lens`, `seeds`, `dandelion`) starts with that weapon, `?spots=1` sets the spots of Seven, `?rows=1` makes the block of ants smaller, `?enemies=mosquitoes` (or `ants`, `caterpillars`, `earwigs`, `beetles`, `bombardiers`, `stinkbugs`, `wasps`, `weavers`, `all`) chooses the enemies, `?scene=pond` (or `garden`, `sunflowers`, `autumn`, `greenhouse`, `cellar`, `antnest`, `night`) chooses the scene, `?special=silk` (or `rocket`) chooses the special weapon, `?bot` lets the bot play, `?log` writes a log of the play (see CAMPAIGN.md). `?hide_ui=true` shows only the location: no screens, menus or cockpit on top, and no figures, shots or effects in the picture (for screenshots of a location, the user's idea; `hideFigures` in `src/render/view.ts`).
+Options in the address: `?debug` opens the debug panel, `?hit` shows the hit areas, `?level=5` sets the level of the fire power, `?weapon=spray` (or `lens`, `seeds`, `dandelion`) starts with that weapon, `?spots=1` sets the spots of Seven, `?rows=1` makes the block of ants smaller, `?enemies=mosquitoes` (or `ants`, `caterpillars`, `earwigs`, `beetles`, `bombardiers`, `stinkbugs`, `wasps`, `weavers`, `all`) chooses the enemies, `?scene=pond` (or `garden`, `sunflowers`, `autumn`, `greenhouse`, `cellar`, `antnest`, `night`) chooses the scene, `?special=silk` (or `rocket`) chooses the special weapon, `?core=`, `?barrel=`, `?drum=`, `?steps=` and `?talisman=` choose the parts of the "Kernspucker", the steps of its ways and a talisman (`readOptions()` in `src/game/game.ts`), `?bot` lets the bot play, `?log` writes a log of the play (see CAMPAIGN.md). `?hide_ui=true` shows only the location: no screens, menus or cockpit on top, and no figures, shots or effects in the picture (for screenshots of a location, the user's idea; `hideFigures` in `src/render/view.ts`).
 
 The model viewer, the frames tool (`tools/frames.mjs`) and the balance tool (`tools/balance.ts`) are on the branch `prototype/bugfight`, in `prototypes/bugfight/`. Its `DESIGN.md` says how to run them.
 

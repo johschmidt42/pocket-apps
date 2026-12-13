@@ -203,7 +203,7 @@ export function CampaignScreen({
       </section>
       <BackButton onBack={onBack} />
       <Score score={progress.pollen} place="left-[15cqw]" />
-      {gearOf(progress).length > 1 && level !== null && (
+      {gearOf(progress).length > 1 && (
         <div className="absolute top-[6cqw] right-[2%]">
           <ActionButton onClick={onGear}>{texts.gear}</ActionButton>
         </div>

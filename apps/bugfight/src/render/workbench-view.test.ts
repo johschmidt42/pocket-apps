@@ -82,6 +82,22 @@ describe("the workbench of the workshop", () => {
     view.dispose();
   });
 
+  it("paints the bench again when the mats have more rows, and keeps each painted bench", () => {
+    const view = createWorkbenchView();
+    const painted = vi.spyOn(HTMLCanvasElement.prototype, "getContext");
+    const early: Workbench = { ...WORKBENCH, items: ["strength", "silk", "pouch"] };
+    // The same zones, but the barrel gives the first mat one more row.
+    const late: Workbench = { ...early, items: ["strength", "double", "silk", "pouch"] };
+    view.update(early, 0.1);
+    const first = painted.mock.calls.length;
+    view.update(late, 0.1);
+    const second = painted.mock.calls.length;
+    expect(second).toBeGreaterThan(first);
+    view.update(early, 0.1);
+    expect(painted.mock.calls.length).toBe(second);
+    view.dispose();
+  });
+
   it("shows the gear of Seven: no helper, and no flight of a thing that he took before the bench opened", () => {
     const view = createWorkbenchView();
     const gear: Workbench = {

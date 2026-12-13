@@ -48,16 +48,6 @@ function StepLights({ steps: { has, here, all } }: { steps: Steps }) {
   );
 }
 
-/** The line with a green check mark: Seven has it. */
-export function DoneMark({ children }: { children: ReactNode }) {
-  return (
-    <span className="flex items-center justify-center gap-[0.3cqw] text-[#9fe07a]">
-      <Check className="size-[1.2cqw]" />
-      {children}
-    </span>
-  );
-}
-
 /**
  * One thing on the workbench: a round button over the thing in the picture (`render/workbench-view.ts`), and a tag of
  * paper on a thread under it with its name, its steps and one line about its state (`children`). What the thing does

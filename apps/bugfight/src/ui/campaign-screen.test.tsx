@@ -348,10 +348,10 @@ it("marks a won level with a check, one with all its pollen with a golden check,
 
 it("opens the gear as soon as Seven owns more than his first special weapon", async () => {
   const onGear = vi.fn();
-  const view = (progress: CampaignProgress) => (
+  const view = (progress: CampaignProgress, level: CampaignLevel | null) => (
     <CampaignScreen
       progress={progress}
-      level={levelOf("nest-entrance")}
+      level={level}
       sevenColor="red"
       onLevel={vi.fn()}
       onSkipTutorial={vi.fn()}
@@ -363,9 +363,12 @@ it("opens the gear as soon as Seven owns more than his first special weapon", as
     />
   );
   const progress = progressBefore("nest-entrance");
-  const { rerender } = render(view({ ...progress, ways: {} }));
+  const { rerender } = render(view({ ...progress, ways: {} }, levelOf("nest-entrance")));
   expect(screen.queryByRole("button", { name: "Gear" })).not.toBeInTheDocument();
-  rerender(view(progress));
+  // Also after the last level, when no level is chosen.
+  rerender(view({ ...progress, cleared: [...LEVEL_IDS] }, null));
+  expect(screen.getByRole("button", { name: "Gear" })).toBeVisible();
+  rerender(view(progress, levelOf("nest-entrance")));
   await userEvent.setup().click(screen.getByRole("button", { name: "Gear" }));
   expect(onGear).toHaveBeenCalledOnce();
 });

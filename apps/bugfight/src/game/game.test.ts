@@ -1156,7 +1156,7 @@ describe("the campaign", () => {
     const { earned, pollen } = game.info().progress;
     expect(Object.keys(earned)).toEqual(["first-wings", "toolbox"]);
     expect(pollen).toBe((earned["first-wings"] ?? 0) + (earned.toolbox ?? 0));
-    const gains = [...(game.playLog() ?? "").matchAll(/^WON .* new (\d+) /gm)].map(([, gain]) =>
+    const gains = [...(game.playLog() ?? "").matchAll(/^WON .* new (\d+), /gm)].map(([, gain]) =>
       Number(gain),
     );
     expect(gains).toEqual([earned["first-wings"], earned.toolbox]);
@@ -1282,12 +1282,12 @@ describe("the campaign", () => {
     expect(state().player.core).toBe("split");
   });
 
-  it("starts a level with the ways of the address, also in the progress: a workshop then offers their swap", () => {
+  it("starts a level with the ways of the address, also in the progress: a workshop then sells the other way", () => {
     const { game } = setup({ campaign: "leafcutter-workshop", core: "split", barrel: "long" });
     expect(game.info().progress.forks).toMatchObject({ core: "split", barrel: "long" });
   });
 
-  it("swaps a way in a later workshop for many pollen", async () => {
+  it("sells the other way of a fork in a later workshop, for many pollen", async () => {
     const before = progressBefore("nest-workshop");
     const { game, state } = setup(
       {},
@@ -1312,7 +1312,7 @@ describe("the campaign", () => {
     expect(game.info().progress.pollen).toBe(WAY_PRICE + 5);
     game.buy("split");
     expect(game.info().progress).toMatchObject({ pollen: 5, forks: { core: "split" } });
-    // Too few pollen for the swap back.
+    // Too few pollen to buy the next step.
     game.buy("pierce");
     expect(game.info().progress.forks.core).toBe("split");
     game.leaveWorkshop();
@@ -1753,7 +1753,7 @@ describe("the campaign", () => {
     expect(await start("rain")).toEqual({});
   });
 
-  it("gives the way of the address option to a test start of the campaign: the swap can be tested at once", () => {
+  it("gives the way of the address option to a test start of the campaign: the second way can be tested at once", () => {
     const { game } = setup(readOptions("?campaign=nest-workshop&core=pierce"));
     expect(game.info().progress.forks.core).toBe("pierce");
     expect(setup(readOptions("?core=pierce")).game.info().progress.forks.core).toBe("plain");

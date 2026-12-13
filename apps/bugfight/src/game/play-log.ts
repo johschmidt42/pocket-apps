@@ -2,6 +2,7 @@ import type { CampaignLevel } from "../content/campaign.ts";
 import type { LevelResult } from "./game.ts";
 import type { CampaignProgress } from "../schema.ts";
 import type { SimEvent } from "../sim/events.ts";
+import { UPGRADE_NAMES } from "../content/upgrades.ts";
 import { TICKS_PER_SECOND } from "../sim/field.ts";
 import type { GameState } from "../sim/state.ts";
 
@@ -23,11 +24,13 @@ export type PlayLog = {
    */
   ended: (
     state: GameState,
-    result: Pick<LevelResult, "noDamage" | "allPollen" | "gained"> | null,
+    result: Pick<LevelResult, "noDamage" | "allPollen" | "gained" | "pouch"> | null,
     progress: CampaignProgress,
   ) => void;
-  /** The player bought something in a workshop: an upgrade, a spot or a way. */
+  /** The player bought something in a workshop. */
   bought: (item: string, before: CampaignProgress, after: CampaignProgress) => void;
+  /** The player changed his gear on the map. */
+  wore: (item: string, after: CampaignProgress) => void;
   /** All lines so far. */
   text: () => string;
 };
@@ -36,9 +39,22 @@ export type PlayLog = {
 const timeOf = (state: GameState): string => `${(state.tick / TICKS_PER_SECOND).toFixed(1)}s`;
 
 /** What Seven has: the same words at the start of each game and after each purchase. */
-function kitOf({ pollen, spots, upgrades, forks }: CampaignProgress): string {
-  const { strength, magazine } = upgrades;
-  return `pollen ${String(pollen)}, spots ${String(spots)}, strength +${String(strength)}, magazine +${String(magazine)}, core ${forks.core}, barrel ${forks.barrel}, drum ${forks.drum}`;
+function kitOf(progress: CampaignProgress): string {
+  const { pollen, spots, upgrades, forks, ways, specials, talismans } = progress;
+  const wayOf = (way: string) => {
+    const step = Object.entries(ways).find(([name]) => name === way)?.[1];
+    return step === undefined ? way : `${way} ${String(step)}`;
+  };
+  return [
+    `pollen ${String(pollen)}`,
+    `spots ${String(spots)}`,
+    ...UPGRADE_NAMES.map((name) => `${name} +${String(upgrades[name])}`),
+    `core ${wayOf(forks.core)}`,
+    `barrel ${wayOf(forks.barrel)}`,
+    `drum ${forks.drum}`,
+    `special ${specials.worn.join(" and ")}`,
+    `talisman ${talismans.worn.length === 0 ? "none" : talismans.worn.join(" and ")}`,
+  ].join(", ");
 }
 
 export function createPlayLog(write: (line: string) => void): PlayLog {
@@ -69,6 +85,8 @@ export function createPlayLog(write: (line: string) => void): PlayLog {
         if (event.type === "player-hit") {
           hits += 1;
           add(`  ${timeOf(state)} hit: ${spots} spots left (wave ${String(state.round.number)})`);
+        } else if (event.type === "eggshell-broken") {
+          add(`  ${timeOf(state)} hit: the eggshell broke, ${spots} spots left`);
         } else if (event.type === "wave-done") {
           add(
             `  ${timeOf(state)} wave ${String(event.number)} of ${String(state.round.count)} done: ${pollenOf(state)}, ${spots} spots`,
@@ -88,13 +106,16 @@ export function createPlayLog(write: (line: string) => void): PlayLog {
       const gain =
         result === null
           ? ""
-          : `, bonus ${String(result.noDamage)} (no damage) + ${String(result.allPollen)} (all pollen), new ${String(result.gained)}`;
+          : `, bonus ${String(result.noDamage)} (no damage) + ${String(result.allPollen)} (all pollen), new ${String(result.gained)}, pouch ${String(result.pouch)}`;
       add(
         `${state.over === null ? "LEFT" : state.over.toUpperCase()} after ${counts}${gain} | has ${kitOf(progress)}`,
       );
     },
     bought(item, before, after) {
       add(`BOUGHT ${item} for ${String(before.pollen - after.pollen)} | has ${kitOf(after)}`);
+    },
+    wore(item, after) {
+      add(`USES ${item} | has ${kitOf(after)}`);
     },
     text: () => lines.join("\n"),
   };

@@ -2,7 +2,7 @@ import type { FrameLimit } from "../content/frame-limits.ts";
 import type { SaveStatus } from "@pocket-apps/core/data-file";
 import { BossDisplay } from "./boss-display.tsx";
 import { WorkshopScreen } from "./workshop-screen.tsx";
-import { canLeave, highestFirePower, isClosed } from "../content/campaign.ts";
+import { canLeave, highestFirePower, isClosed, shownLevel } from "../content/campaign.ts";
 import { WaveBanner } from "./wave-banner.tsx";
 import { SaveIndicator } from "./save-indicator.tsx";
 import { BoostTimers } from "./boost-timers.tsx";
@@ -138,6 +138,8 @@ export function Overlay({
 
   // The displays of the game show in a game, not in the menus.
   const inGame = IN_GAME.includes(info.screen);
+  /** The gear belongs to the chapter of the level on the map. */
+  const gearLevel = shownLevel(info.level);
   return (
     <>
       {/* The boss first: its cry makes the field dark, but not the displays over it. */}
@@ -256,10 +258,10 @@ export function Overlay({
           onDone={game.leaveWorkshop}
         />
       )}
-      {info.screen === "gear" && info.level !== null && (
+      {info.screen === "gear" && gearLevel !== undefined && (
         <GearScreen
           progress={info.progress}
-          highest={highestFirePower(info.level)}
+          highest={highestFirePower(gearLevel)}
           onWear={game.wear}
           onHover={game.hoverWorkbench}
           onBack={game.back}

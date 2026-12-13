@@ -2477,6 +2477,10 @@ describe("the picture of the game", () => {
       hitAreas: false,
     });
     expect(group("cocoons").children).toHaveLength(0);
+    // A stronger silk bomb holds longer: its threads close from the same size.
+    state.cocoons = [{ id: ant.id, wrapTicks: 540, settleTicks: 60 }];
+    view.update(state, { seconds: 0.02, alpha: 1, events: [], hitAreas: false });
+    expect(group("cocoons").children[0]!.children[1]!.scale.x).toBeCloseTo(2.6);
     // A cocoon of an enemy that is gone shows nothing.
     state.cocoons = [{ id: 999, wrapTicks: 100, settleTicks: 60 }];
     view.update(state, { seconds: 0.05, alpha: 1, events: [], hitAreas: false });

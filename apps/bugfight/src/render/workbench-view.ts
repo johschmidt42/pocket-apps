@@ -130,12 +130,15 @@ export function createWorkbenchView(): WorkbenchView {
   const benchMesh = new Mesh(benchPlane, bench);
   benchMesh.position.z = DEPTH.bench;
   object.add(benchMesh);
-  /** The painted bench for each set of mats: painted when the bench shows it the first time. */
+  /**
+   * The painted bench for each set of mats: painted when the bench shows it the first time. A mat is as high as its
+   * rows: the same zones in another chapter have another bench.
+   */
   const benchTextures = new Map<string, CanvasTexture>();
   /** The bench with the mats of the zones that have things. */
   const showBench = ({ items, layout }: Workbench) => {
     const mats = matsOf(items, layout);
-    const key = `${layout} ${mats.map(({ zone }) => zone).join(" ")}`;
+    const key = `${layout} ${mats.map(({ zone, height }) => `${zone} ${String(height)}`).join(" ")}`;
     let texture = benchTextures.get(key);
     if (texture === undefined) {
       const { width, height } = WORKBENCH_PICTURE;

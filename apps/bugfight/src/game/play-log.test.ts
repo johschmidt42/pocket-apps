@@ -29,7 +29,7 @@ it("writes one line for each thing that counts for the balance, and keeps all li
   log.stalled(0.4129, state);
   state.over = "won";
   const after = { ...progressBefore("toolbox"), pollen: 14 };
-  log.ended(state, { noDamage: 2, allPollen: 0, gained: 14 }, after);
+  log.ended(state, { noDamage: 2, allPollen: 0, gained: 14, pouch: 3 }, after);
   log.bought("strength", { ...after, pollen: 160 }, { ...after, pollen: 10 });
   // The deadly hit is one hit.
   log.happened([{ type: "player-hit" }, { type: "player-died" }], state);
@@ -37,6 +37,15 @@ it("writes one line for each thing that counts for the balance, and keeps all li
   log.ended(state, null, after);
   state.over = null;
   log.ended(state, null, after);
+
+  log.happened([{ type: "eggshell-broken", x: 0, y: 0 }], state);
+  log.wore("split", {
+    ...after,
+    ways: { pierce: 1, split: 2 },
+    forks: { core: "split", barrel: "single", drum: "plain" },
+    specials: { owned: ["rocket", "silk"], worn: ["silk", "rocket"], places: 2 },
+    talismans: { owned: ["horn"], worn: ["horn"], places: 1 },
+  });
 
   const lines = log.text().split("\n");
   expect(write.mock.calls.map(([line]) => line)).toEqual(lines);
@@ -46,10 +55,15 @@ it("writes one line for each thing that counts for the balance, and keeps all li
   expect(lines[3]).toBe("  10.0s drop caught: shield");
   expect(lines[4]).toBe("  10.0s PICTURE LATE: 413 ms");
   expect(lines[5]).toMatch(
-    /^WON after 10\.0s, hits 1, special shots 1, pollen 12 of 20 fallen \(level: 40\), bonus 2 \(no damage\) \+ 0 \(all pollen\), new 14 \| has pollen 14/,
+    /^WON after 10\.0s, hits 1, special shots 1, pollen 12 of 20 fallen \(level: 40\), bonus 2 \(no damage\) \+ 0 \(all pollen\), new 14, pouch 3 \| has pollen 14/,
   );
   expect(lines[6]).toMatch(/^BOUGHT strength for 150 \| has pollen 10/);
   expect(lines[7]).toMatch(/^ {2}10\.0s hit/);
   expect(lines[8]).toMatch(/^LOST after 10\.0s, hits 2, .*fallen \(level: 40\) \| has pollen 14/);
   expect(lines[9]).toMatch(/^LEFT after 10\.0s/);
+  expect(lines[10]).toBe("  10.0s hit: the eggshell broke, 6 spots left");
+  expect(lines[0]).toMatch(/blast \+0, charges \+0, core plain, .*special rocket, talisman none$/);
+  expect(lines[11]).toMatch(
+    /^USES split \| .*core split 2, barrel single, drum plain, special silk and rocket, talisman horn$/,
+  );
 });
