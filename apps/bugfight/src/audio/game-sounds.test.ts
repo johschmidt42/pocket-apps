@@ -358,6 +358,7 @@ describe("the sounds of the game", () => {
       [SOUNDS.musicAntnestAlarm.a],
     ]);
     expect(musicAt("forest", 2)).toEqual([SOUNDS.musicForestWild.a]);
+    expect(musicAt("picnic", 1)).toEqual([SOUNDS.musicPicnicDusk.a]);
     // A place with one piece only plays it in each level.
     expect(musicAt("pond", 2)).toEqual([SOUNDS.musicPond.a]);
   });

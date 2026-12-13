@@ -283,6 +283,8 @@ export const SOUND_NAMES = [
   "musicAntnestDeep",
   "musicAntnestAlarm",
   "musicPicnic",
+  "musicPicnicDusk",
+  "musicPicnicWasps",
   "musicForest",
   "musicForestDeep",
   "musicForestWild",
@@ -295,6 +297,9 @@ export const SOUND_NAMES = [
   "musicBossCutter",
   "musicBossCentipede",
   "musicBossStag",
+  "musicBossFly",
+  "musicBossHarvestman",
+  "musicBossWasp",
   "musicRain",
   // The places
   "ambGarden",
@@ -1029,6 +1034,8 @@ export const SOUNDS = {
   musicAntnestDeep: music("loop-musicAntnestDeep-2", 48.082, 0.18), // -34 integrated
   musicAntnestAlarm: music("loop-musicAntnestAlarm-2", 48.082, 0.22), // -34 integrated
   musicPicnic: music("loop-musicPicnic-2", 48.082, 0.16), // -34 integrated
+  musicPicnicDusk: music("loop-musicPicnicDusk-2", 48.082, 0.15), // -34 integrated
+  musicPicnicWasps: music("loop-musicPicnicWasps-1", 48.082, 0.16), // -34 integrated
   musicForest: music("loop-musicForest-1", 48.082, 0.16), // -34 integrated
   musicForestDeep: music("loop-musicForestDeep-1", 48.082, 0.14), // -34 integrated
   musicForestWild: music("loop-musicForestWild-2", 48.082, 0.13), // -34 integrated
@@ -1042,6 +1049,9 @@ export const SOUNDS = {
   musicBossCutter: music("loop-musicBossCutter-2", 48.082, 0.22), // -32 integrated
   musicBossCentipede: music("loop-musicBossCentipede-1", 48.082, 0.32), // -32 integrated
   musicBossStag: music("loop-musicBossStag-3", 48.082, 0.2), // -32 integrated
+  musicBossFly: music("loop-musicBossFly-2", 48.082, 0.19), // -32 integrated
+  musicBossHarvestman: music("loop-musicBossHarvestman-1", 48.082, 0.21), // -32 integrated
+  musicBossWasp: music("loop-musicBossWasp-1", 48.082, 0.22), // -32 integrated
   // The shower of rain: calm music, quiet under the rain (the user's wish).
   musicRain: music("loop-musicRain-1", 48.082, 0.116), // -40 integrated
   // The feedback of the game (group 2 of the list of the missing sounds).

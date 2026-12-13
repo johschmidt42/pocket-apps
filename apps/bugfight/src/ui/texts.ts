@@ -361,6 +361,8 @@ const ENGLISH = {
     musicAntnestDeep: "Music: Ant Nest, deeper",
     musicAntnestAlarm: "Music: Ant Nest, alarm",
     musicPicnic: "Music: Picnic",
+    musicPicnicDusk: "Music: Picnic, dusk",
+    musicPicnicWasps: "Music: Picnic, wasps",
     musicForest: "Music: Forest Floor",
     musicForestDeep: "Music: Forest Floor, deeper",
     musicForestWild: "Music: Forest Floor, wild",
@@ -373,6 +375,9 @@ const ENGLISH = {
     musicBossCutter: "Boss music: Giant Leafcutter",
     musicBossCentipede: "Boss music: Giant Centipede",
     musicBossStag: "Boss music: Stag Beetle",
+    musicBossFly: "Boss music: Lord of the Flies",
+    musicBossHarvestman: "Boss music: Harvestman",
+    musicBossWasp: "Boss music: Wasp Queen",
     heartbeat: "Heartbeat",
     shieldEnd: "Shield ends",
     rocketWhistle: "Rocket flies",
@@ -654,6 +659,8 @@ const ENGLISH = {
     musicAntnestDeep: "The music in the ant nest after the first workshop between the levels.",
     musicAntnestAlarm: "The music in the ant nest after the second workshop between the levels.",
     musicPicnic: "The music of the fight at the picnic. In the pause it is quieter.",
+    musicPicnicDusk: "The music at the picnic after the first workshop between the levels.",
+    musicPicnicWasps: "The music at the picnic after the second workshop between the levels.",
     musicForest: "The music of the fight at the forest floor. In the pause it is quieter.",
     musicForestDeep: "The music in the forest after the first workshop between the levels.",
     musicForestWild: "The music in the forest after the second workshop between the levels.",
@@ -673,6 +680,12 @@ const ENGLISH = {
       "The music of the fight with the giant centipede. In the last phases it plays faster.",
     musicBossStag:
       "The music of the fight with the stag beetle. In the last phases it plays faster.",
+    musicBossFly:
+      "The music of the fight with the Lord of the Flies. In the last phases it plays faster.",
+    musicBossHarvestman:
+      "The music of the fight with the harvestman. In the last phases it plays faster.",
+    musicBossWasp:
+      "The music of the fight with the wasp queen. In the last phases it plays faster.",
     heartbeat: "Seven has few spots left: his heart beats.",
     shieldEnd: "The time after a hit in which nothing hurts Seven ends.",
     rocketWhistle: "A chestnut rocket flies.",
@@ -1723,6 +1736,8 @@ const GERMAN: Texts = {
     musicAntnestDeep: "Musik: Ameisenbau, tiefer",
     musicAntnestAlarm: "Musik: Ameisenbau, Alarm",
     musicPicnic: "Musik: Picknick",
+    musicPicnicDusk: "Musik: Picknick, Abend",
+    musicPicnicWasps: "Musik: Picknick, Wespen",
     musicForest: "Musik: Waldboden",
     musicForestDeep: "Musik: Waldboden, tiefer",
     musicForestWild: "Musik: Waldboden, wild",
@@ -1735,6 +1750,9 @@ const GERMAN: Texts = {
     musicBossCutter: "Boss-Musik: Riesen-Blattschneiderin",
     musicBossCentipede: "Boss-Musik: Riesen-Hundertfüßer",
     musicBossStag: "Boss-Musik: Hirschkäfer",
+    musicBossFly: "Boss-Musik: Herr der Fliegen",
+    musicBossHarvestman: "Boss-Musik: Weberknecht",
+    musicBossWasp: "Boss-Musik: Wespenkönigin",
     heartbeat: "Herzschlag",
     shieldEnd: "Schutz endet",
     rocketWhistle: "Rakete fliegt",
@@ -2025,6 +2043,8 @@ const GERMAN: Texts = {
     musicAntnestDeep: "Die Musik im Ameisenbau nach der ersten Werkstatt zwischen den Leveln.",
     musicAntnestAlarm: "Die Musik im Ameisenbau nach der zweiten Werkstatt zwischen den Leveln.",
     musicPicnic: "Die Musik im Kampf am Ort Picknick. In der Pause ist sie leiser.",
+    musicPicnicDusk: "Die Musik am Picknick nach der ersten Werkstatt zwischen den Leveln.",
+    musicPicnicWasps: "Die Musik am Picknick nach der zweiten Werkstatt zwischen den Leveln.",
     musicForest: "Die Musik im Kampf am Ort Waldboden. In der Pause ist sie leiser.",
     musicForestDeep: "Die Musik im Wald nach der ersten Werkstatt zwischen den Leveln.",
     musicForestWild: "Die Musik im Wald nach der zweiten Werkstatt zwischen den Leveln.",
@@ -2044,6 +2064,12 @@ const GERMAN: Texts = {
       "Die Musik im Kampf mit dem Riesen-Hundertfüßer. In den letzten Phasen läuft sie schneller.",
     musicBossStag:
       "Die Musik im Kampf mit dem Hirschkäfer. In den letzten Phasen läuft sie schneller.",
+    musicBossFly:
+      "Die Musik im Kampf mit dem Herrn der Fliegen. In den letzten Phasen läuft sie schneller.",
+    musicBossHarvestman:
+      "Die Musik im Kampf mit dem Weberknecht. In den letzten Phasen läuft sie schneller.",
+    musicBossWasp:
+      "Die Musik im Kampf mit der Wespenkönigin. In den letzten Phasen läuft sie schneller.",
     heartbeat: "Seven hat nur noch wenige Lebenspunkte: sein Herz schlägt.",
     shieldEnd: "Die Zeit nach einem Treffer, in der Seven nichts schadet, endet.",
     rocketWhistle: "Eine Kastanienrakete fliegt.",
