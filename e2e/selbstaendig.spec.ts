@@ -532,8 +532,12 @@ test.describe("selbstaendig in Chrome and Edge", () => {
     const row = await card.getByText("Noch nicht eingetragen").last().boundingBox();
     await page.getByRole("button", { name: "Mehr zu Firmenkarte" }).click();
     await expect(page.getByRole("menu")).toBeVisible();
-    await page.mouse.click((row?.x ?? 0) + 5, (row?.y ?? 0) + 5);
-    await expect(page.getByRole("menu")).toHaveCount(0);
+    // Radix listens for this click some milliseconds after the menu opens. A test can be faster.
+    await expect(async () => {
+      if ((await page.getByRole("menu").count()) === 0) return;
+      await page.mouse.click((row?.x ?? 0) + 5, (row?.y ?? 0) + 5);
+      await expect(page.getByRole("menu")).toHaveCount(0, { timeout: 500 });
+    }).toPass();
     await expect(page.getByRole("dialog")).toHaveCount(0);
 
     // A new earlier state is below the facts: the page scrolls to it.
