@@ -111,6 +111,19 @@ describe("the workbench of the workshop", () => {
     view.dispose();
   });
 
+  it("ends a flight when the bench changes between the gear and the workshop", () => {
+    const view = createWorkbenchView();
+    const gear: Workbench = { ...WORKBENCH, layout: "gear", items: ["rocket", "silk"] };
+    view.update(gear, 0.1);
+    const worn: Workbench = { ...gear, taken: { item: "silk", number: 1 } };
+    view.update(worn, 0.2);
+    expect(restsAt(view.object, "d1")).toBe(false);
+    // In the workshop, another thing lies at the place of the silk bomb: it does not fly.
+    view.update({ ...worn, layout: "shop", items: ["blast", "charges"] }, 0.1);
+    expect(restsAt(view.object, "d1")).toBe(true);
+    view.dispose();
+  });
+
   it("splashes paint on Seven when the mechanic gives him another color", () => {
     const view = createWorkbenchView();
     view.update(WORKBENCH, 0.1);

@@ -232,7 +232,7 @@ test("in the campaign, drops come about two times as often while Seven has 3 spo
     return longest;
   };
   expect(waitOf(4)).toBe(DROPS.atLeastEvery);
-  expect(waitOf(3)).toBe(DROPS.atLeastEvery / DROPS.fewSpots.chance);
+  expect(waitOf(3)).toBe(Math.ceil(DROPS.atLeastEvery / DROPS.fewSpots.chance));
 });
 
 test("a dead ant can drop pollen at its place", () => {

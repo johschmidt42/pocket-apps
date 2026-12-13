@@ -1147,7 +1147,7 @@ const ENGLISH = {
   gaugeLevel: (level: number, most: number) => `Level ${String(level)} of ${String(most)}`,
   gaugeMagazine: "Your magazine",
   gaugeRounds: (rounds: number) => `${String(rounds)} shots`,
-  workshopPoor: "You have too few pollen. Collect more in the levels.",
+  workshopPoor: "You have too few pollen for these things. Collect more in the levels.",
   /** Over the button "Continue" of the workshop. */
   workshopOnce: "You visit each workshop only once.",
   workshopDone: "Continue",
@@ -2483,7 +2483,7 @@ const GERMAN: Texts = {
   gaugeLevel: (level, most) => `Stufe ${String(level)} von ${String(most)}`,
   gaugeMagazine: "Dein Magazin",
   gaugeRounds: (rounds) => `${String(rounds)} Schuss`,
-  workshopPoor: "Du hast zu wenig Pollen. Sammle mehr in den Leveln.",
+  workshopPoor: "Für diese Sachen hast du zu wenig Pollen. Sammle mehr in den Leveln.",
   workshopOnce: "Du besuchst jede Werkstatt nur einmal.",
   workshopDone: "Weiter",
   benchZones: { weapon: "Kernspucker", special: "Spezialwaffe", talisman: "Talismane" },

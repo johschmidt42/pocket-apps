@@ -31,11 +31,12 @@ export const DROPS = {
   /**
    * This part of the dead enemies drops something (with the setting "drops" of the free play as a factor). A chance
    * with bad luck protection, as in many games: the `atLeastEvery`th dead enemy with no drop before it drops one for
-   * sure. On the average, about each 80th dead enemy drops a spot, a shield or a rush. (All drops together came about each
-   * 16th and each 32nd enemy first: too often for the user, 2026-12-08 and 2026-12-11. Then each 55th, with the charges.)
+   * sure. On the average, about each 65th dead enemy drops a spot, a shield or a rush. (All drops together came about each
+   * 16th and each 32nd enemy first: too often for the user, 2026-12-08 and 2026-12-11. Then each 55th, with the charges:
+   * a spot, a shield or a rush came each 55th with all charges, and each 80th while Seven lacked one.)
    */
-  chance: 0.007,
-  atLeastEvery: 116,
+  chance: 0.0085,
+  atLeastEvery: 95,
   /**
    * The charges of the special weapon have their own chance and their own count (the user, 2026-12-13: a little more
    * often, and not a part of the other drops): while Seven lacks a charge, about each 95th dead enemy drops one. Before,
@@ -56,7 +57,7 @@ export const DROPS = {
   rareSpot: 0.1,
   /**
    * In the campaign, with `LEAST_SPOTS` spots or fewer, the dead enemies drop `chance` times as often, and a spot gets
-   * `weight` times its weight: about each second drop is a spot (the user's wish, 2026-12-12: more help with few lives).
+   * `weight` times its weight: at least about each second drop is a spot (the user's wish, 2026-12-12: more help with few lives).
    */
   fewSpots: { chance: 2, weight: 2 },
   /** The bubble sinks with this speed and sways to the sides; it leaves the field at the bottom. */

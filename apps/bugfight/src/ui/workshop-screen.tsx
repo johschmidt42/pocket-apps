@@ -32,8 +32,8 @@ import { wayText } from "./way-text.ts";
 import { WeaponGauges } from "./weapon-gauges.tsx";
 
 /**
- * After the choice at a fork, "Continue" works only after this time: it comes nearly at the place of the button that takes
- * the way. With a double click there, the player left the workshop at once, and it opens only once.
+ * "Continue" works only after this time: it comes at the place of "Back" in the gear, and nearly at the place of the button
+ * that takes the way of a fork. With a double click there, the player left the workshop at once, and it opens only once.
  */
 const CONTINUE_AFTER_MS = 700;
 
@@ -275,7 +275,7 @@ export function WorkshopScreen({
         <ActionButton
           main
           onClick={() => {
-            if (shop.fork !== undefined && performance.now() - openedAt < CONTINUE_AFTER_MS) return;
+            if (performance.now() - openedAt < CONTINUE_AFTER_MS) return;
             onDone();
           }}
         >

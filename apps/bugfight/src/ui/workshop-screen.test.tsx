@@ -56,6 +56,17 @@ function workshop(first: Partial<View> = {}) {
   };
 }
 
+/** Clicks "Continue" until the workshop closes: it does not work in the first moment. */
+async function leave(user: ReturnType<typeof userEvent.setup>, onDone: () => void) {
+  await vi.waitFor(
+    async () => {
+      await user.click(screen.getByRole("button", { name: "Continue" }));
+      expect(onDone).toHaveBeenCalled();
+    },
+    { timeout: 3000 },
+  );
+}
+
 it("shows the things on the workbench with their prices; a click on one buys it, and Continue goes on", async () => {
   const { calls } = workshop();
   expect(screen.getByRole("heading", { name: "Workshop" })).toBeVisible();
@@ -75,8 +86,7 @@ it("shows the things on the workbench with their prices; a click on one buys it,
   expect(calls.onBuy).toHaveBeenLastCalledWith("silk");
   // After a purchase, the hint is gone: the player knows what to do.
   expect(screen.queryByRole("status")).not.toBeInTheDocument();
-  await user.click(screen.getByRole("button", { name: "Continue" }));
-  expect(calls.onDone).toHaveBeenCalledOnce();
+  await leave(user, calls.onDone);
 });
 
 it("tells the picture which thing is under the pointer or has the focus, and the bubble says what it does", async () => {
@@ -201,23 +211,17 @@ it("shows at the weapon what the next step of the strength and of the magazine g
   expect(screen.queryByText("→ 28")).not.toBeInTheDocument();
 });
 
-it("has other words after the choice at its fork, and a double click there does not leave the workshop", async () => {
+it("has other words after the choice at its fork, and a click right after it opens does not leave the workshop", async () => {
   const { calls } = workshop({
     shop: { stock: STOCK, fork: STONE_FORK },
     progress: { ways: { split: 1 }, forks: { ...NO_FORKS, core: "split" } },
   });
   expect(screen.getByText(/^Good choice!/)).toBeVisible();
   const user = userEvent.setup();
-  const next = screen.getByRole("button", { name: "Continue" });
-  await user.click(next);
+  // The second click of a double click on "I take it!", or on "Back" in the gear.
+  await user.click(screen.getByRole("button", { name: "Continue" }));
   expect(calls.onDone).not.toHaveBeenCalled();
-  await vi.waitFor(
-    async () => {
-      await user.click(next);
-      expect(calls.onDone).toHaveBeenCalled();
-    },
-    { timeout: 3000 },
-  );
+  await leave(user, calls.onDone);
 });
 
 it("sells the other way of a fork and the next steps of a way later, and says what each step does", () => {

@@ -17,7 +17,7 @@ import { wayText } from "./way-text.ts";
 import { WeaponGauges } from "./weapon-gauges.tsx";
 
 /**
- * The gear of Seven, from the map (the user's wish, 2026-12-13): all ways, special weapons and talismans that he owns lie
+ * The gear of Seven, from the map or a workshop (the user's wish, 2026-12-13): all ways, special weapons and talismans that he owns lie
  * on the workbench. A click uses one from now on, for free. The other way of the same fork, or the special weapon or the
  * talisman without a place, goes back to the bench.
  */

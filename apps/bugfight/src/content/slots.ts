@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /**
  * A kind of thing that Seven owns and carries: his special weapons and his talismans. `owned`: all that he bought.
- * `worn`: what he carries now, at most `places` of them. The player changes it on the map ("Gear").
+ * `worn`: what he carries now, at most `places` of them. The player changes it on the map and in a workshop ("Gear").
  */
 export type Slots<T> = { owned: T[]; worn: T[]; places: number };
 

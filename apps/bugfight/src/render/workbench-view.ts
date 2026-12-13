@@ -41,7 +41,7 @@ import { BENCH_MARGIN, paintWorkbench, WORKBENCH_PICTURE } from "./workbench-pai
  * things (`WORKSHOP_ITEMS`) in three zones, each on its mat (`bench-places.ts`): the HTML of the workshop puts a button
  * with a tag over each one (`ui/workshop-screen.tsx`). The thing under the pointer grows and glows. A thing that the
  * player gets flies to the weapon (a spot, a special weapon and a talisman: to Seven), and sparks (or black paint) burst
- * there. The gear of Seven on the map uses the same bench (`ui/gear-screen.tsx`): nobody sells there. At a fork, the two
+ * there. The gear of Seven (from the map or a workshop) uses the same bench (`ui/gear-screen.tsx`): nobody sells there. At a fork, the two
  * ways lie alone on the bench first, without the weapon (`ui/fork-screen.tsx`).
  */
 
@@ -220,6 +220,8 @@ export function createWorkbenchView(): WorkbenchView {
 
   /** The color of Seven in the last picture: with a new one, paint splashes on him. */
   let color: SevenColor | null = null;
+  /** The layout of the last picture. */
+  let layoutBefore: BenchLayout | null = null;
 
   const clear = () => {
     color = null;
@@ -303,6 +305,9 @@ export function createWorkbenchView(): WorkbenchView {
       object.visible = true;
       const { layout } = workbench;
       showBench(workbench);
+      // Another layout has other things at the places: a flight from before would move the wrong thing.
+      if (layout !== layoutBefore) flights.length = 0;
+      layoutBefore = layout;
       time += seconds;
       age += seconds;
       bench.opacity = ease(Math.min(age / FADE_SECONDS, 1));
