@@ -261,16 +261,22 @@ describe("the steps of the way of the stones", () => {
     state.player.core = "split";
     shoot(state, true, []);
     const [seed] = state.seeds;
-    expect([1, 2, 3].map((step) => splintersOf(seed!, 1, step).length)).toEqual(
+    expect([1, 2, 3].map((step) => splintersOf(seed!, state.enemies[0]!, step).length)).toEqual(
       SEED_SHOOTER.split.count,
     );
     // Three splinters: one flies straight on.
-    expect(splintersOf(seed!, 1, 2)[1]?.speedX).toBeCloseTo(0);
+    expect(splintersOf(seed!, state.enemies[0]!, 2)[1]?.speedX).toBeCloseTo(0);
   });
 
-  test.each([1, 3])(
-    "the outer splinters hit the neighbors at a slant of an ant in a block, at step %i",
-    (coreStep) => {
+  // `across`: where the stone hits the ant, from its middle.
+  test.each([
+    { coreStep: 1, across: 0 },
+    { coreStep: 1, across: -22 },
+    { coreStep: 1, across: 22 },
+    { coreStep: 3, across: 12 },
+  ])(
+    "the outer splinters hit the neighbors at a slant of an ant in a block: $coreStep, $across",
+    ({ coreStep, across }) => {
       const state = createState(1, { ants: { ...FIRST_ANTS, swayDistance: 0 } });
       // The whole block is in its place, and no ant dies.
       for (const enemy of state.enemies) {
@@ -283,7 +289,7 @@ describe("the steps of the way of the stones", () => {
       const lowest = Math.min(...state.enemies.map(({ y }) => y));
       const row = state.enemies.filter(({ y }) => Math.abs(y - lowest) < 1);
       const target = row.toSorted((one, other) => Math.abs(one.x) - Math.abs(other.x))[0]!;
-      state.player.x = target.x;
+      state.player.x = target.x + across;
       step(state, { ...FIRE, weapon: "primary" });
       run(state, 1.2, NO_INPUT);
       const hit = state.enemies
@@ -301,6 +307,22 @@ describe("the steps of the way of the stones", () => {
       );
     },
   );
+
+  test("the splinters do not fly to an enemy that no stone can hit", () => {
+    const state = createState(1, { ants: { ...FIRST_ANTS, columns: 2, rows: 1 } });
+    const [hit, other] = state.enemies;
+    Object.assign(hit!, { x: 0, y: 0, state: "formation" });
+    Object.assign(other!, { x: 120, y: 85, state: "formation" });
+    shoot(state, true, []);
+    const seed = { ...state.seeds[0]!, x: 0, y: -20 };
+    const right = () => {
+      const last = splintersOf(seed, hit!, 1, state.enemies).at(-1)!;
+      return Math.atan2(last.speedX, last.speedY);
+    };
+    expect(right()).toBeCloseTo(Math.atan2(120, 105));
+    other!.state = "waiting";
+    expect(right()).toBeCloseTo(SEED_SHOOTER.split.angle);
+  });
 
   test("the horn of the rhino beetle makes the stones stronger, but only with few spots", () => {
     const damageWith = (spots: number) => {

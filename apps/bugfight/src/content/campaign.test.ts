@@ -388,7 +388,7 @@ describe("the campaign", () => {
     };
     expect(canSkipTutorial(before)).toBe(true);
     const after = progressAfterSkip(before);
-    // He starts chapter 1 with all spots, as after the boss of the tutorial, and with pollen for a first upgrade.
+    // He starts chapter 1 with all spots, as after the boss of the tutorial, and with some pollen.
     expect(after).toEqual({
       ...before,
       cleared: progressBefore("fork-workshop").cleared,

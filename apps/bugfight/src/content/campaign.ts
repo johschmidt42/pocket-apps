@@ -1227,8 +1227,8 @@ export function canSkipTutorial({ cleared }: CampaignProgress): boolean {
 }
 
 /**
- * The pollen that Seven has at least after he skips the tutorial (the user, 2026-12-13): the first workshop then has
- * something for him.
+ * The pollen that Seven has at least after he skips the tutorial (the user, 2026-12-13): a start for his first
+ * upgrade. (The cheapest one costs 90.)
  */
 export const SKIP_POLLEN = 50;
 

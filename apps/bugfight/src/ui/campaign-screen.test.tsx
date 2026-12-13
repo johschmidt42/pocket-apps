@@ -368,6 +368,9 @@ it("shows the talismans of Seven and the button of his gear on each map after th
   };
   const { rerender } = render(view(progressBefore("toolbox"), levelOf("toolbox")));
   expect(screen.queryByRole("button", { name: "Gear" })).not.toBeInTheDocument();
+  // He comes back to the tutorial later: his gear works there too.
+  rerender(view(progress, levelOf("first-wings")));
+  expect(screen.getByRole("button", { name: "Gear" })).toBeVisible();
   // Also after the last level, when no level is chosen.
   rerender(view({ ...progress, cleared: [...LEVEL_IDS] }, null));
   expect(screen.getByRole("button", { name: "Gear" })).toBeVisible();

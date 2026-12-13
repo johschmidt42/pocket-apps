@@ -13,6 +13,7 @@ import {
   type CampaignLevel,
   type CampaignPart,
 } from "../content/campaign.ts";
+import { gearOf } from "../content/gear.ts";
 import type { SevenColor } from "../content/seven-colors.ts";
 import { ONLY_SPOTS } from "../content/workshop.ts";
 import type { CampaignProgress } from "../schema.ts";
@@ -99,7 +100,8 @@ export function CampaignScreen({
   onLevel: (id: string) => void;
   /** The tutorial counts as won. The map of the tutorial has a button for it until the player won all its levels. */
   onSkipTutorial: () => void;
-  /** Opens the gear of Seven: a button for it shows next to him, from chapter 1 on. */
+  /** Opens the gear of Seven: a button for it shows next to him, from chapter 1 on, and in the
+   * tutorial when he comes back with more than his first special weapon. */
   onGear: () => void;
   onStart: () => void;
   /** True while the map asks if the player wants to play the chosen level again (`onStart` is the yes). */
@@ -203,8 +205,8 @@ export function CampaignScreen({
       </section>
       <BackButton onBack={onBack} />
       <Score score={progress.pollen} place="left-[15cqw]" />
-      {/* Next to Seven at the bottom. In the tutorial, he owns nothing yet. */}
-      {part?.id !== "tutorial" && (
+      {/* Next to Seven at the bottom. At his first visit of the tutorial, he owns nothing yet. */}
+      {(part?.id !== "tutorial" || gearOf(progress).length > 1) && (
         <div className="absolute bottom-[3cqw] left-[65%] -translate-x-1/2">
           <SevenGear talismans={progress.talismans} onGear={onGear} />
         </div>

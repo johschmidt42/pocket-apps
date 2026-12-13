@@ -5,6 +5,7 @@ import { barrelOf, ofStep, seedsOf, SEED_SHOOTER, type SeedCore } from "../conte
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { cycleMagazine } from "./magazine.ts";
+import { isReachable, simOf } from "./enemy-kinds.ts";
 import type { Enemy, GameState, Player, Seed } from "./state.ts";
 import { magazineOfPlayer } from "./upgrades.ts";
 
@@ -120,29 +121,33 @@ const DAMAGE_OF_CORE: Record<SeedCore, number> = {
 };
 
 /**
- * The turn from straight up to the neighbor of a hit enemy on one side (1: the right), or null: the enemy that stands
- * next to it at a slant, or, with none there, the one beside it.
+ * The turn of a splinter from straight up to the neighbor of a hit enemy on one side (1: the right), or null: the enemy
+ * that stands next to it at a slant, or, with none there, the one beside it. The place of the neighbor counts from the
+ * hit enemy, not from the stone: else a stone that hits its left half takes the enemy right above it for a neighbor on
+ * the right.
  */
 function turnToNeighbor(
   seed: Seed,
-  enemyId: number,
+  hit: Enemy,
   enemies: readonly Enemy[],
   side: 1 | -1,
 ): number | null {
   const { reach, least, slanted, most } = SEED_SHOOTER.split.aim;
   let best: { turn: number; score: number } | null = null;
   for (const enemy of enemies) {
-    if (enemy.id === enemyId || enemy.hitPoints <= 0) continue;
-    const across = (enemy.x - seed.x) * side;
-    const up = enemy.y - seed.y;
+    if (enemy.id === hit.id || enemy.hitPoints <= 0) continue;
+    if (!isReachable(enemy) || simOf(enemy.kind).solid) continue;
+    const across = (enemy.x - hit.x) * side;
+    const up = enemy.y - hit.y;
     const turn = Math.atan2(across, up);
     const distance = Math.hypot(across, up);
     if (distance > reach || turn < least || turn > most) continue;
     // A neighbor at a slant is always better than one beside it.
     const score = distance + (turn > slanted ? reach : 0);
-    if (best === null || score < best.score) best = { turn, score };
+    if (best !== null && score >= best.score) continue;
+    best = { turn: Math.atan2(enemy.x - seed.x, enemy.y - seed.y), score };
   }
-  return best === null ? null : best.turn * side;
+  return best?.turn ?? null;
 }
 
 /**
@@ -152,7 +157,7 @@ function turnToNeighbor(
  */
 export function splintersOf(
   seed: Seed,
-  enemyId: number,
+  hit: Enemy,
   step = 1,
   enemies: readonly Enemy[] = [],
 ): Seed[] {
@@ -162,9 +167,9 @@ export function splintersOf(
   return Array.from({ length: count }, (_, index) => {
     const aimed =
       index === 0
-        ? turnToNeighbor(seed, enemyId, enemies, -1)
+        ? turnToNeighbor(seed, hit, enemies, -1)
         : index === count - 1
-          ? turnToNeighbor(seed, enemyId, enemies, 1)
+          ? turnToNeighbor(seed, hit, enemies, 1)
           : null;
     const turn = aimed ?? angle * (2 * (index / (count - 1)) - 1);
     return {
@@ -179,7 +184,7 @@ export function splintersOf(
       kind: "splinter",
       pierce: 0,
       finale: false,
-      hit: [enemyId],
+      hit: [hit.id],
     };
   });
 }

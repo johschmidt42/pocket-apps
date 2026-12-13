@@ -14,7 +14,7 @@ it("shows the two ways and says that the player gets only one of them for free",
   fork();
   expect(screen.getByRole("heading", { name: "Choose one of two" })).toBeVisible();
   expect(screen.getByRole("status")).toHaveTextContent(
-    "One is yours for free. The other one costs 250 pollen from then on.",
+    "Only one works at a time. The other one costs 250 pollen later.",
   );
   expect(screen.getAllByRole("radio")).toHaveLength(2);
   expect(screen.getAllByText("Free")).toHaveLength(2);

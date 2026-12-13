@@ -236,7 +236,7 @@ function flyOn(state: GameState, seed: Seed, enemy: Enemy, events: SimEvent[]): 
       return [seed];
     case "splitter":
       events.push({ type: "seed-split", x: seed.x, y: seed.y });
-      return splintersOf(seed, enemy.id, state.player.coreStep, state.enemies);
+      return splintersOf(seed, enemy, state.player.coreStep, state.enemies);
     // A chili stone sets a living enemy on fire, a resin stone sticks it.
     case "chili":
       if (enemy.hitPoints > 0 && ignite(state, enemy, seed.damage)) {

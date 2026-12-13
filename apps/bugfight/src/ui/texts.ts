@@ -1250,7 +1250,7 @@ const ENGLISH = {
   /** The choice at a fork: its heading, its rule, the word between the two ways, and the tags of the ways. */
   forkTitle: "Choose one of two",
   forkRule: (pollen: number) =>
-    `One is yours for free. The other one costs ${String(pollen)} pollen from then on.`,
+    `Only one works at a time. The other one costs ${String(pollen)} pollen later.`,
   forkOr: "or",
   forkFree: "Free",
   forkLater: (pollen: number) => `Later ${String(pollen)} pollen`,
@@ -2587,7 +2587,7 @@ const GERMAN: Texts = {
   buyOffer: (name, text, pollen) => `${name}: ${text} Kaufen für ${String(pollen)} Pollen`,
   forkTitle: "Wähle eins von beiden",
   forkRule: (pollen) =>
-    `Eins bekommst du gratis. Das andere kostet danach ${String(pollen)} Pollen.`,
+    `Es wirkt immer nur eins. Das andere kostet später ${String(pollen)} Pollen.`,
   forkOr: "oder",
   forkFree: "Gratis",
   forkLater: (pollen) => `Später ${String(pollen)} Pollen`,
