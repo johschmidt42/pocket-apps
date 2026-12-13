@@ -771,8 +771,8 @@ export const SOUNDS = {
   cutterRoar: takes("cutterRoar", [1.06, 1.05, 1.2], 2.1), // -24
   cutterRage: roarAt("cutterRoar", [1.06, 1.21, 1.35], 1.12, 1.6), // -24
   bulletRage: roarAt("bulletCry", [0.95, 0.95, 1.01], 1.12, 1.6), // -24
-  stagRoar: takes("stagRoar", [0.92, 0.93, 0.93], 2.1), // -24
-  stagRage: roarAt("stagRoar", [0.92, 0.93, 0.93], 1.12, 1.6), // -24
+  stagRoar: takes("stagCry", [1.17, 1.19, 1.16], 2.1), // -22
+  stagRage: roarAt("stagCry", [1.17, 1.17, 1.17], 1.12, 1.6), // -22
   // A call in a phase is no cry (the user's rule): the big caterpillar drums on its twig, the queen chirps.
   // Chosen by measure (the user left it to the agent): take 3 is a steady roll of 9 knocks, 0.1 s apart; take 1 of the
   // command has its clicks and its chirp, with few deep tones (no growl).
