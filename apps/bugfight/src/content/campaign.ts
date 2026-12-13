@@ -810,7 +810,7 @@ export const CAMPAIGN: CampaignPart[] = [
         greeting: "legs",
       },
       // Over the old leaves: the hornets hunt here for the first time. Real ones nest in hollow oaks and come to their sap.
-      // Under the leaves live the earwigs, and the ants walk through them.
+      // Under the leaves lurk the trap-jaw ants and the stink bugs.
       {
         id: "leaf-litter",
         pollen: 70,
@@ -818,10 +818,10 @@ export const CAMPAIGN: CampaignPart[] = [
         form: "thicket",
         waves: [
           ["hornets", "chafers"],
-          ["earwigs", "carpenters"],
+          ["trapjaws", "carpenters"],
           ["armyants", "caterpillars"],
           ["hornets", "kamikazes"],
-          ["beetles", "fireants", "earwigs"],
+          ["beetles", "fireants", "stinkbugs"],
         ],
         moves: [
           null,
