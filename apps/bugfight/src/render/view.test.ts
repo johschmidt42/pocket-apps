@@ -508,6 +508,22 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
+  it("shows a tree stump in the forest with the jumping spider of the tutorial on it, not her sister", () => {
+    const { view, scene } = createView("forest");
+    const shop = scene.getObjectByName("shop")!;
+    const state = createState();
+    startLesson(state, [{ kind: "visit", x: 480, y: 110, stand: "stump" }]);
+    state.tick = 12;
+    view.update(state, { seconds: 0.1, alpha: 1, events: [], hitAreas: false });
+    const stump = shop.getObjectByName("workshop-mound")!;
+    for (const part of ["mound-foot", "mound-slope", "mound-top", "mound-sign", "lantern-light"]) {
+      expect(stump.getObjectByName(part)).toBeDefined();
+    }
+    expect(stump.getObjectByName("mound-pupa-case")).toBeUndefined();
+    expect(shop.getObjectByName("headband")).toBeUndefined();
+    view.dispose();
+  });
+
   it("shows the mound in the brood chambers with the empty pupa case on its top, and a warmer light", () => {
     const { view, scene } = createView("antnest");
     const shop = scene.getObjectByName("shop")!;
