@@ -59,13 +59,13 @@ import { loneSpiders, workersOn } from "./workers.ts";
 
 /** The rotten wood on the floor, from the dark earth to the dry splinters. */
 const MULCH: Tone[] = [
-  { hue: 36, saturation: 20, lightness: 12 },
-  { hue: 38, saturation: 20, lightness: 17 },
-  { hue: 36, saturation: 22, lightness: 22 },
-  { hue: 33, saturation: 24, lightness: 29 },
-  { hue: 34, saturation: 24, lightness: 39 },
+  { hue: 30, saturation: 20, lightness: 16 },
+  { hue: 32, saturation: 21, lightness: 22 },
+  { hue: 31, saturation: 23, lightness: 27 },
+  { hue: 31, saturation: 24, lightness: 34 },
+  { hue: 33, saturation: 24, lightness: 43 },
 ];
-const FLOOR: Tone = { hue: 38, saturation: 20, lightness: 17 };
+const FLOOR: Tone = { hue: 32, saturation: 21, lightness: 22 };
 /** The rotten wood of a trunk: red brown cubes. */
 const ROT: Tone = { hue: 15, saturation: 36, lightness: 22 };
 /** The dust that the beetles push out of their holes: pale and dull. */
@@ -729,7 +729,7 @@ export const DEADWOOD_ART: SceneArt = {
       shade: SHADE,
     }),
   blur: (random) => paintShafts(random, { count: 3, hue: 34, saturation: 50, strength: 0.075 }),
-  haze: new Color(0.03, 0.026, 0.015),
+  haze: new Color(0.042, 0.033, 0.02),
   lights: LIGHTS,
   dust: 0.3,
 };

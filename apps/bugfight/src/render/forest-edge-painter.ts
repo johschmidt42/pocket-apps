@@ -67,13 +67,13 @@ import { smoothPath, trailAlong, workersOn, type Workers } from "./workers.ts";
 
 /** The short grass: from the shade to the sun. */
 const GRASS: Tone[] = [
-  { hue: 92, saturation: 32, lightness: 15 },
-  { hue: 86, saturation: 34, lightness: 20 },
-  { hue: 80, saturation: 36, lightness: 26 },
-  { hue: 74, saturation: 36, lightness: 32 },
+  { hue: 92, saturation: 32, lightness: 19 },
+  { hue: 86, saturation: 34, lightness: 24 },
+  { hue: 80, saturation: 36, lightness: 30 },
+  { hue: 74, saturation: 36, lightness: 36 },
   { hue: 70, saturation: 36, lightness: 38 },
 ];
-const MEADOW: Tone = { hue: 82, saturation: 32, lightness: 21 };
+const MEADOW: Tone = { hue: 82, saturation: 32, lightness: 25 };
 const MOSS: Tone[] = [
   { hue: 78, saturation: 36, lightness: 27 },
   { hue: 88, saturation: 34, lightness: 23 },
@@ -695,7 +695,7 @@ export const EDGE_ART: SceneArt = {
   fliers: fliersOf,
   near: paintNear,
   blur: (random) => paintShafts(random, { count: 5, hue: 52, saturation: 56, strength: 0.085 }),
-  haze: new Color(0.05, 0.06, 0.02),
+  haze: new Color(0.065, 0.078, 0.026),
   lights: LIGHTS,
   dust: 0.25,
 };
