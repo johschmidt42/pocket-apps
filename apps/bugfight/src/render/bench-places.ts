@@ -8,7 +8,7 @@ import type { WorkbenchItem } from "../content/workshop.ts";
  * "Kernspucker" at the left, the special weapon and the talismans between the weapon and Seven. Three layouts use the bench:
  * - "shop": the workshop. The mechanic stands at the top right, Seven at the bottom right.
  * - "gear": the gear of Seven, from the map. Nobody sells there: Seven stands at the top right, and the talismans have
- *   two rows.
+ *   two rows. The button "Gear" of a workshop opens it too.
  * - "fork": the choice at a fork, before the workshop sells anything (the user, 2026-12-13: it has to be clear that he
  *   chooses one of two things). Only the two ways lie on the bench, big, each on its own mat.
  */
@@ -32,10 +32,12 @@ export const BENCH_PLACES = {
   c2: { x: 120, y: -65, fill: 92 },
   d2: { x: 310, y: -65, fill: 92 },
   e2: { x: 500, y: -65, fill: 92 },
+  f2: { x: 690, y: -65, fill: 92 },
   c3: { x: 120, y: -282, fill: 92 },
   d3: { x: 310, y: -282, fill: 92 },
   e3: { x: 500, y: -282, fill: 92 },
-  spot: { x: 520, y: -300, fill: 92 },
+  f3: { x: 690, y: -282, fill: 92 },
+  spot: { x: 512, y: -300, fill: 92 },
   // The two ways of a fork.
   left: { x: -500, y: 110, fill: 190 },
   right: { x: 40, y: 110, fill: 190 },
@@ -58,7 +60,7 @@ export function zoneOf(item: WorkbenchItem): BenchZone | null {
  */
 const ROWS: Record<ZoneLayout, Record<Exclude<BenchZone, "weapon">, readonly BenchPlace[]>> = {
   shop: { special: ["c1", "d1", "c2", "d2"], talisman: ["c3", "d3"] },
-  gear: { special: ["c1", "d1"], talisman: ["c2", "d2", "e2", "c3", "d3", "e3"] },
+  gear: { special: ["c1", "d1"], talisman: ["c2", "d2", "e2", "f2", "c3", "d3", "e3", "f3"] },
 };
 
 /** The fixed place of each other thing in the workshop: a way always lies at the same place. */
@@ -132,7 +134,7 @@ const MAT_COLORS: Record<BenchZone, string> = {
 /** The left and the right edge of the mat of each zone in each layout. */
 const MAT_SIDES: Record<ZoneLayout, Record<BenchZone, [number, number]>> = {
   shop: { weapon: [-788, -402], special: [22, 408], talisman: [22, 408] },
-  gear: { weapon: [-788, -402], special: [22, 408], talisman: [22, 598] },
+  gear: { weapon: [-788, -402], special: [22, 408], talisman: [22, 788] },
 };
 
 /** A mat goes this far over the middle of its first row, and this far under the middle of its last row. */

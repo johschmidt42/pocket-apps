@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { DROPS } from "../content/drops.ts";
+import { TALISMAN } from "../content/talismans.ts";
 import { PLAYER } from "../content/tuning.ts";
 import { LEAST_SPOTS } from "../content/upgrades.ts";
 import { SEED_SHOOTER, SPECIAL } from "../content/weapons.ts";
@@ -10,6 +11,7 @@ import {
   isShielded,
   moveBoosts,
   pickDrop,
+  pickHelp,
   roundsUsed,
   rushed,
 } from "./drops.ts";
@@ -51,6 +53,40 @@ describe("the drops", () => {
     expect(pickDrop(player, 0.999)).toBe("rush");
     player.spots = 1;
     expect(pickDrop(player, 0)).toBe("spot");
+  });
+
+  test("are never a charge by chance, but a sure drop of help can be one", () => {
+    const { player } = createState();
+    player.charges = 0;
+    for (const pick of [0, 0.2, 0.5, 0.99]) expect(pickDrop(player, pick)).not.toBe("charge");
+    expect(pickHelp(player, 0, true)).toBe("charge");
+  });
+
+  test("do more with royal jelly: the boosts last longer, and some charges and spots count twice", () => {
+    const state = createState();
+    const { player } = state;
+    player.talismans = ["jelly"];
+    catchDrop(state, "shield", 0, 0, []);
+    catchDrop(state, "rush", 0, 0, []);
+    const { extra } = TALISMAN.jelly;
+    expect(player.shieldTicks).toBe(
+      Math.round(DROPS.shieldSeconds * (1 + extra) * TICKS_PER_SECOND),
+    );
+    expect(player.rushTicks).toBe(Math.round(DROPS.rushSeconds * (1 + extra) * TICKS_PER_SECOND));
+    let gained = 0;
+    const times = 600;
+    for (let time = 0; time < times; time++) {
+      player.spots = 1;
+      player.charges = 0;
+      catchDrop(state, "spot", 0, 0, []);
+      catchDrop(state, "charge", 0, 0, []);
+      gained += player.spots - 1 + player.charges;
+    }
+    expect(gained / (2 * times)).toBeCloseTo(1 + extra, 1);
+    // The heart of a mini boss is always one spot.
+    player.spots = 1;
+    catchDrop(state, "little-heart", 0, 0, []);
+    expect(player.spots).toBe(2);
   });
 
   test("fill the special weapon of Seven first, then the other one that he carries", () => {

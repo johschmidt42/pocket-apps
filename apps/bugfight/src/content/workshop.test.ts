@@ -105,14 +105,22 @@ describe("the offers of a workshop", () => {
     expect(stateOf(LATE, NEW_PROGRESS, "special-place")).toBeUndefined();
     const specials = { owned: ["rocket" as const, "silk" as const], worn: [], places: 1 };
     const both = progressWith({ specials });
-    expect(stateOf(LATE, both, "silk")).toEqual({ kind: "all" });
+    expect(stateOf(LATE, both, "silk")).toEqual({ kind: "owned", worn: false });
     expect(stateOf(LATE, both, "special-place")).toMatchObject({ price: SPECIAL_PLACE_PRICE });
     expect(
       stateOf(LATE, progressWith({ specials: { ...specials, places: 2 } }), "special-place"),
     ).toEqual({ kind: "all" });
     // Chapter 1 sells no second place: the silk bomb stays there as bought.
-    expect(stateOf(EARLY, both, "silk")).toEqual({ kind: "all" });
+    expect(stateOf(EARLY, both, "silk")).toEqual({ kind: "owned", worn: false });
     expect(stateOf(EARLY, both, "special-place")).toBeUndefined();
+  });
+
+  it("tell the talisman that Seven wears from one that he only owns", () => {
+    const some = progressWith({
+      talismans: { owned: ["pouch", "eggshell"], worn: ["pouch"], places: 1 },
+    });
+    expect(stateOf(EARLY, some, "pouch")).toEqual({ kind: "owned", worn: true });
+    expect(stateOf(EARLY, some, "eggshell")).toEqual({ kind: "owned", worn: false });
   });
 
   it("can be bought when Seven has the pollen", () => {

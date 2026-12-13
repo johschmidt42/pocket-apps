@@ -17,10 +17,12 @@ export const OFFER_PLACES: Record<BenchPlace, { place: string; size: string }> =
   c2: { place: "left-[57.50%] top-[57.22%]", size: "size-[6.90cqw]" },
   d2: { place: "left-[69.38%] top-[57.22%]", size: "size-[6.90cqw]" },
   e2: { place: "left-[81.25%] top-[57.22%]", size: "size-[6.90cqw]" },
+  f2: { place: "left-[93.13%] top-[57.22%]", size: "size-[6.90cqw]" },
   c3: { place: "left-[57.50%] top-[81.33%]", size: "size-[6.90cqw]" },
   d3: { place: "left-[69.38%] top-[81.33%]", size: "size-[6.90cqw]" },
   e3: { place: "left-[81.25%] top-[81.33%]", size: "size-[6.90cqw]" },
+  f3: { place: "left-[93.13%] top-[81.33%]", size: "size-[6.90cqw]" },
   left: { place: "left-[18.75%] top-[37.78%]", size: "size-[14.25cqw]" },
   right: { place: "left-[52.50%] top-[37.78%]", size: "size-[14.25cqw]" },
-  spot: { place: "left-[82.50%] top-[83.33%]", size: "size-[6.90cqw]" },
+  spot: { place: "left-[82.00%] top-[83.33%]", size: "size-[6.90cqw]" },
 };

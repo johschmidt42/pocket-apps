@@ -114,6 +114,26 @@ test("a drop comes by chance, and for sure after some enemies with no drop", () 
   expect(longest).toBe(DROPS.atLeastEvery - 1);
 });
 
+test("a charge has its own chance and its own count, only while Seven lacks one", () => {
+  const state = emptyField();
+  const charges = () =>
+    state.loot.filter((piece) => piece.kind === "drop" && piece.drop === "charge").length;
+  const deaths = 4000;
+  // With all charges, none comes, and none of the other drops is one.
+  for (let death = 0; death < deaths; death++) dropLoot(state, 0, 0);
+  expect(charges()).toBe(0);
+  expect(state.sinceCharge).toBe(0);
+  const others = state.loot.filter((piece) => piece.kind === "drop").length;
+  state.loot = [];
+  state.player.charges = 0;
+  for (let death = 0; death < deaths; death++) dropLoot(state, 0, 0);
+  expect(deaths / charges()).toBeGreaterThan(75);
+  expect(deaths / charges()).toBeLessThan(120);
+  // The other drops come as often as before.
+  const rest = state.loot.filter((piece) => piece.kind === "drop").length - charges();
+  expect(Math.abs(rest - others)).toBeLessThan(others * 0.4);
+});
+
 test("no drop comes by chance while the steps of a lesson run: a lesson brings its own", () => {
   const state = emptyField();
   startLesson(state, [{ kind: "collect" }]);

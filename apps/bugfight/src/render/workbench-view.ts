@@ -9,11 +9,12 @@ import {
   type CanvasTexture,
 } from "three";
 import { FIELD } from "../sim/field.ts";
+import { SHELL_COLORS, type SevenColor } from "../content/seven-colors.ts";
 import type { WorkbenchItem } from "../content/workshop.ts";
 import { ARMORY } from "../models/armory.ts";
 import { antSpider } from "../models/antspider.ts";
-import type { Figure } from "../models/model.ts";
 import { ease } from "../models/pose.ts";
+import { SEVEN_FIGURES } from "../models/seven.ts";
 import { spider } from "../models/spider.ts";
 import { WORKSHOP_ITEMS } from "../models/workshop-items.ts";
 import {
@@ -59,15 +60,15 @@ export type Workbench = {
    * gear of Seven.
    */
   helper: "spider" | "antspider" | null;
-  /** Seven in his color. */
-  seven: Figure;
+  /** The color of Seven. The mechanic can paint him in another one. */
+  seven: SevenColor;
 };
 
 /** The weapon in the middle, the helper at the top right, and Seven: at the bottom right, or in her place in the gear. */
 const WEAPON_STAND: Stand = { x: -190, y: 75, fill: 360 };
 const HELPER_STAND: Stand = { x: 605, y: 190, fill: 270 };
 const SEVEN_STANDS: Record<ZoneLayout, Stand> = {
-  shop: { x: 640, y: -140, fill: 210 },
+  shop: { x: 640, y: -152, fill: 205 },
   gear: { x: 610, y: 200, fill: 250 },
 };
 /** The stand of Seven in a layout: at a fork, he stands as in the workshop that comes after it. */
@@ -217,7 +218,11 @@ export function createWorkbenchView(): WorkbenchView {
   let weaponBounce = Infinity;
   let sevenBounce = Infinity;
 
+  /** The color of Seven in the last picture: with a new one, paint splashes on him. */
+  let color: SevenColor | null = null;
+
   const clear = () => {
+    color = null;
     weapon.clear();
     helper.clear();
     for (const stand of Object.values(sevens)) stand.clear();
@@ -312,11 +317,23 @@ export function createWorkbenchView(): WorkbenchView {
       }
       const seven = sevens[sevenIn(layout)];
       sevens[layout === "gear" ? "shop" : "gear"].clear();
-      seven.update(workbench.seven, seconds, time, {
+      seven.update(SEVEN_FIGURES[workbench.seven], seconds, time, {
         lean: [0, 0],
         look: [-0.4, 0.2],
         spots: workbench.spots,
       });
+      if (color !== null && color !== workbench.seven) {
+        const { x, y } = SEVEN_STANDS[sevenIn(layout)];
+        const { shell, spots } = SHELL_COLORS[workbench.seven];
+        particles.burst(x, y, {
+          ...PAINT,
+          count: 44,
+          colors: [new Color(shell), new Color(spots)],
+        });
+        seven.view()?.play("win");
+        helper.view()?.play("work");
+      }
+      color = workbench.seven;
       const things = placed(workbench.items, layout);
       for (const [place, stand] of stands) {
         if (!things.some((thing) => thing.place === place)) stand.clear();

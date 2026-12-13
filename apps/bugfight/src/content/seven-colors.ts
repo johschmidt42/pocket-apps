@@ -30,5 +30,8 @@ export const SHELL_COLORS: Record<SevenColor, ShellColors> = {
   "black-orange": { shell: BLACK, spots: ORANGE },
 };
 
+/** The mechanic paints Seven in another color for this many pollen (the user's wish, 2026-12-13). */
+export const PAINT_PRICE = 10;
+
 /** Seven starts red, as before the choice. */
 export const DEFAULT_SEVEN_COLOR: SevenColor = "red";

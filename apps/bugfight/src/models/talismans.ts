@@ -219,6 +219,55 @@ const clover: Part = {
   ],
 };
 
+/** The royal jelly: a small cup of honey wax, full of pearly jelly that runs over its rim. */
+const jelly: Part = {
+  name: "body",
+  parts: [
+    loop(11),
+    {
+      name: "cup",
+      at: [0, -4, 0],
+      shape: { kind: "cylinder", radius: 8.6, length: 13 },
+      color: "#d98a1e",
+      shine: 0.5,
+      parts: [
+        {
+          name: "foot",
+          at: [0, -6.4, 0],
+          shape: { kind: "sphere", size: [8.6, 4, 8.6] },
+          color: "#c2761a",
+        },
+        {
+          name: "rim",
+          at: [0, 6.5, 0],
+          turn: [Math.PI / 2, 0, 0],
+          shape: { kind: "torus", radius: 8.4, tube: 1.5 },
+          color: "#f0ab3c",
+        },
+        {
+          name: "jelly",
+          at: [0, 7, 0],
+          shape: { kind: "sphere", size: [7.6, 5.4, 7.6] },
+          color: "#fff2c4",
+          shine: 1,
+        },
+        ...[
+          [-4, 2.4, 7.4, 5],
+          [1.5, 3.6, 8.4, 3.2],
+          [5.4, 2.6, 6.4, 4.4],
+        ].map(([x = 0, y = 0, z = 0, long = 0], index): Part => ({
+          name: `run-${String(index)}`,
+          at: [x, y, z],
+          shape: { kind: "capsule", radius: 1.5, length: long },
+          color: "#fff2c4",
+          shine: 0.8,
+          outline: false,
+        })),
+      ],
+    },
+  ],
+};
+
 /** The horn of a rhino beetle: a black, glossy, bent horn with a fork at its tip, on a brass cap. */
 const horn: Part = {
   name: "body",
@@ -271,5 +320,6 @@ export const TALISMAN_PARTS: Record<Talisman, Part> = {
   amber,
   wing,
   clover,
+  jelly,
   horn,
 };

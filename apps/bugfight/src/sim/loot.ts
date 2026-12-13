@@ -4,7 +4,7 @@ import { DROPS } from "../content/drops.ts";
 import { isLessonRunning } from "./lesson.ts";
 import { BOSS_DEATH } from "../content/boss-death.ts";
 import { LOOT } from "../content/tuning.ts";
-import { catchDrop, hasFewSpots, pickDrop, pushDrop } from "./drops.ts";
+import { catchDrop, hasFewSpots, needsCharge, pickDrop, pickHelp, pushDrop } from "./drops.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
@@ -70,28 +70,51 @@ function pushPollen(
  * generator (`lootDice`). Thus a change of the jumps of the pollen does not change the fights.
  */
 export function dropLoot(state: GameState, x: number, y: number): void {
-  const { pollen, rareSpots } = state.round;
+  const { rareSpots } = state.round;
   // In the campaign, more drops come while Seven has few spots.
   const drops =
     state.round.drops * (hasFewSpots(state.player, rareSpots) ? DROPS.fewSpots.chance : 1);
   // A drop comes by chance, and for sure after some enemies without one (bad luck protection).
   if (drops > 0 && !isLessonRunning(state)) {
     state.sinceDrop += 1;
-    if (
+    const comes =
       random(state) < DROPS.chance * drops ||
-      state.sinceDrop >= Math.round(DROPS.atLeastEvery / drops)
-    ) {
+      state.sinceDrop >= Math.round(DROPS.atLeastEvery / drops);
+    if (comes) {
       state.sinceDrop = 0;
       pushDrop(state, pickDrop(state.player, random(state), state.round.rareSpots), x, y);
-      // The last enemy of a wave still drops the rest of the pollen.
-      if (state.round.budget === null || lootersLeft(state) > 0) return;
     }
+    const charge = dropsCharge(state);
+    if (charge) pushDrop(state, "charge", x, y);
+    // An enemy with a drop has no pollen, but the last enemy of a wave still drops the rest of it.
+    if ((comes || charge) && (state.round.budget === null || lootersLeft(state) > 0)) return;
   }
+  dropPollenOf(state, x, y);
+}
+
+/** True if a dead enemy drops a charge of the special weapon: its own chance, only while Seven lacks one. */
+function dropsCharge(state: GameState): boolean {
+  if (!needsCharge(state.player)) return false;
+  const { chance, atLeastEvery } = DROPS.charge;
+  const { drops } = state.round;
+  state.sinceCharge += 1;
+  if (
+    random(state.lootDice) >= chance * drops &&
+    state.sinceCharge < Math.round(atLeastEvery / drops)
+  ) {
+    return false;
+  }
+  state.sinceCharge = 0;
+  return true;
+}
+
+/** The pollen of a dead enemy: its share of a fixed sum, or a clump by chance. */
+function dropPollenOf(state: GameState, x: number, y: number): void {
   if (state.round.budget !== null && !bossKeepsPollen(state)) {
     dropShare(state, x, y);
     return;
   }
-  if (random(state) >= LOOT.chance * pollen) return;
+  if (random(state) >= LOOT.chance * state.round.pollen) return;
   const grains = grainsOf(random(state));
   pushPollen(state, x, y, grains, popOf(random(state), random(state.lootDice)));
 }
@@ -99,7 +122,7 @@ export function dropLoot(state: GameState, x: number, y: number): void {
 /** A sure drop, of a kind that Seven needs: help in a long boss fight. None in a game without drops. */
 export function dropHelp(state: GameState, x: number, y: number): void {
   const { drops, rareSpots } = state.round;
-  if (drops > 0) pushDrop(state, pickDrop(state.player, random(state.lootDice), rareSpots), x, y);
+  if (drops > 0) pushDrop(state, pickHelp(state.player, random(state.lootDice), rareSpots), x, y);
 }
 
 /** The grains of an average clump. */

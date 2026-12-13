@@ -2159,8 +2159,10 @@ export type GameState = {
   dropped: number;
   /** The lesson of a level of the tutorial (`sim/lesson.ts`): its steps, before its waves. Null without a lesson. */
   lesson: LessonState | null;
-  /** The number of dead enemies since the last drop. */
+  /** The number of dead enemies since the last drop, without the charges. */
   sinceDrop: number;
+  /** The number of dead enemies since the last charge, while Seven lacked one. */
+  sinceCharge: number;
   /** The enemies that the bursts of chestnut rockets killed in this game. The lesson asks for a hit. */
   rocketKills: number;
   /** The next attack of each kind of enemy that attacks in turns. */
@@ -2319,6 +2321,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
     dropped: 0,
     lesson: null,
     sinceDrop: 0,
+    sinceCharge: 0,
     rocketKills: 0,
     attacks: firstAttacks(),
     stinkBombs: [],

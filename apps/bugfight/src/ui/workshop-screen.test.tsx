@@ -25,7 +25,14 @@ type View = {
 
 /** A workshop of chapter 1. Seven has 155 pollen and all his spots. The callbacks are mocks. */
 function workshop(first: Partial<View> = {}) {
-  const calls = { onBuy: vi.fn(), onHover: vi.fn(), onDone: vi.fn() };
+  const calls = {
+    onBuy: vi.fn(),
+    onWear: vi.fn(),
+    onPaint: vi.fn(),
+    onGear: vi.fn(),
+    onHover: vi.fn(),
+    onDone: vi.fn(),
+  };
   const view = (next: Partial<View>) => {
     const { progress, ...rest } = { ...first, ...next };
     return (
@@ -33,6 +40,7 @@ function workshop(first: Partial<View> = {}) {
         greeting="promise"
         shop={{ stock: STOCK }}
         highest={3}
+        sevenColor="red"
         {...rest}
         progress={{ ...NEW_PROGRESS, pollen: 155, ...first.progress, ...progress }}
         {...calls}
@@ -74,8 +82,8 @@ it("shows the things on the workbench with their prices; a click on one buys it,
 it("tells the picture which thing is under the pointer or has the focus, and the bubble says what it does", async () => {
   const { calls } = workshop();
   const user = userEvent.setup();
-  const strength = screen.getByRole("button", { name: /^Strength:/ });
-  const text = "Your fire power starts one level higher.";
+  const strength = screen.getByRole("button", { name: /^More strength:/ });
+  const text = "Your stones hit harder: one more level of strength, with 25 % more damage.";
   expect(screen.queryByText(text)).not.toBeInTheDocument();
   await user.hover(strength);
   expect(calls.onHover).toHaveBeenLastCalledWith("strength");
@@ -104,9 +112,9 @@ it("tells a thing at the end of this chapter from a thing that Seven has in full
     },
   });
   for (const name of [
-    "Strength: In the next chapter",
+    "More strength: In the next chapter",
     "Bigger magazine: Highest step",
-    "Pollen pouch: Yours",
+    "Pollen pouch: In use",
     "A spot: All spots",
   ]) {
     expect(screen.getByRole("button", { name })).toHaveAttribute("aria-disabled", "true");
@@ -118,7 +126,7 @@ it("says so when the pollen are too few for each thing, or when there is nothing
   expect(screen.getByRole("status")).toHaveTextContent("too few pollen");
   rerender({ shop: { stock: ONLY_SPOTS }, progress: { pollen: 60 } });
   expect(screen.getByRole("status")).toHaveTextContent("Buy a spot");
-  expect(screen.queryByRole("button", { name: /^Strength/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /^More strength/ })).not.toBeInTheDocument();
   rerender({ shop: { stock: ONLY_SPOTS }, progress: { spots: 7 } });
   expect(screen.getByRole("status")).toHaveTextContent("You have everything");
 });
@@ -142,6 +150,55 @@ it("sells a spot of Seven at its rising price", async () => {
   });
   await userEvent.setup().click(spot);
   expect(calls.onBuy).toHaveBeenCalledWith("spot");
+});
+
+it("says which talisman Seven wears, puts another one on with a click, and opens his gear", async () => {
+  const { calls } = workshop({
+    progress: { talismans: { owned: ["pouch", "eggshell"], worn: ["eggshell"], places: 1 } },
+  });
+  const user = userEvent.setup();
+  expect(screen.getByText("Talisman: Eggshell")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Eggshell: In use" })).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+  await user.click(screen.getByRole("button", { name: /^Pollen pouch: .* Use it$/ }));
+  expect(calls.onWear).toHaveBeenCalledExactlyOnceWith("pouch");
+  expect(calls.onBuy).not.toHaveBeenCalled();
+  await user.click(screen.getByRole("button", { name: "Gear" }));
+  expect(calls.onGear).toHaveBeenCalledOnce();
+});
+
+it("shows no gear of Seven before he owns more than his first weapon, and no talisman as none", () => {
+  const { rerender } = workshop();
+  expect(screen.queryByRole("button", { name: "Gear" })).not.toBeInTheDocument();
+  rerender({ progress: { specials: { owned: ["rocket", "silk"], worn: ["silk"], places: 1 } } });
+  expect(screen.getByRole("button", { name: "Gear" })).toBeVisible();
+  expect(screen.getByText("Talisman: none")).toBeVisible();
+});
+
+it("paints Seven in another color for 10 pollen, if he has them", async () => {
+  const { calls, rerender } = workshop();
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("button", { name: "Red: In use" }));
+  expect(calls.onPaint).not.toHaveBeenCalled();
+  const yellow = screen.getByRole("button", { name: "Color Yellow: 10 pollen" });
+  await user.hover(yellow);
+  expect(screen.getByText("I paint you in this color for 10 pollen.")).toBeVisible();
+  await user.click(yellow);
+  expect(calls.onPaint).toHaveBeenCalledExactlyOnceWith("yellow");
+  rerender({ progress: { pollen: 9 } });
+  await user.click(yellow);
+  expect(calls.onPaint).toHaveBeenCalledOnce();
+});
+
+it("shows at the weapon what the next step of the strength and of the magazine gives", async () => {
+  workshop();
+  const user = userEvent.setup();
+  await user.hover(screen.getByRole("button", { name: /^Bigger magazine/ }));
+  expect(screen.getByText("→ 28")).toBeVisible();
+  await user.hover(screen.getByRole("button", { name: /^More strength/ }));
+  expect(screen.queryByText("→ 28")).not.toBeInTheDocument();
 });
 
 it("has other words after the choice at its fork, and a double click there does not leave the workshop", async () => {

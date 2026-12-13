@@ -264,7 +264,11 @@ export function Overlay({
           shop={shop}
           highest={highestFirePower(shop)}
           progress={info.progress}
+          sevenColor={info.sevenColor}
           onBuy={game.buy}
+          onWear={game.wear}
+          onPaint={game.paint}
+          onGear={game.openGear}
           onHover={game.hoverWorkbench}
           onDone={game.leaveWorkshop}
         />

@@ -5,11 +5,13 @@ import {
   type ChanceDrop,
   type DropKind,
 } from "../content/drops.ts";
+import { TALISMAN } from "../content/talismans.ts";
 import { PLAYER } from "../content/tuning.ts";
 import { LEAST_SPOTS } from "../content/upgrades.ts";
 import type { MagazineSpec } from "../content/weapons.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
+import { random } from "./random.ts";
 import type { GameState, Player } from "./state.ts";
 import { fullCharges, magazineOfPlayer } from "./upgrades.ts";
 
@@ -65,14 +67,15 @@ export function dropWeights(player: Player, rareSpots = false): Record<ChanceDro
   return {
     // A spot only after a lost one, more likely with each lost spot.
     spot: lost > 0 ? DROPS.weights.spot * lost * factor : 0,
-    charge: !player.onlyPrimary && lacksCharge(player) ? DROPS.weights.charge : 0,
+    charge: needsCharge(player) ? DROPS.weights.charge : 0,
     shield: DROPS.weights.shield,
     rush: DROPS.weights.rush,
   };
 }
 
-/** True if one of the special weapons of Seven is not full. */
-function lacksCharge(player: Player): boolean {
+/** True if Seven can use a charge: one of his special weapons is not full. Never with only the primary weapon. */
+export function needsCharge(player: Player): boolean {
+  if (player.onlyPrimary) return false;
   const full = fullCharges(player);
   return player.charges < full || player.spareSpecials.some(({ charges }) => charges < full);
 }
@@ -88,9 +91,20 @@ function addCharge(player: Player): void {
   if (spare !== undefined) spare.charges += 1;
 }
 
-/** The kind of a new drop, by `pick` (0 to 1) and the weights of what Seven needs. */
+/**
+ * The kind of a new drop, by `pick` (0 to 1) and the weights of what Seven needs. Never a charge: it has its own chance
+ * (`DROPS.charge`).
+ */
 export function pickDrop(player: Player, pick: number, rareSpots = false): ChanceDrop {
-  const weights = dropWeights(player, rareSpots);
+  return pickOf({ ...dropWeights(player, rareSpots), charge: 0 }, pick);
+}
+
+/** The kind of a sure drop that helps Seven: also a charge. */
+export function pickHelp(player: Player, pick: number, rareSpots: boolean): ChanceDrop {
+  return pickOf(dropWeights(player, rareSpots), pick);
+}
+
+function pickOf(weights: Record<ChanceDrop, number>, pick: number): ChanceDrop {
   const total = CHANCE_DROPS.reduce((sum, kind) => sum + weights[kind], 0);
   let rest = pick * total;
   for (const kind of CHANCE_DROPS) {
@@ -98,6 +112,19 @@ export function pickDrop(player: Player, pick: number, rareSpots = false): Chanc
     rest -= weights[kind];
   }
   return "rush";
+}
+
+/** The seconds of the shield of dew or of the rush of sugar: more with royal jelly (a talisman). */
+export function boostSeconds(player: Pick<Player, "talismans">, kind: BoostKind): number {
+  const seconds = kind === "shield" ? DROPS.shieldSeconds : DROPS.rushSeconds;
+  return seconds * (player.talismans.includes("jelly") ? 1 + TALISMAN.jelly.extra : 1);
+}
+
+/** How many times a charge or a spot counts: with royal jelly, two times with a chance. */
+function timesOf(state: GameState): number {
+  return state.player.talismans.includes("jelly") && random(state.lootDice) < TALISMAN.jelly.extra
+    ? 2
+    : 1;
 }
 
 /** Seven catches a drop: it gives what it holds. */
@@ -111,6 +138,8 @@ export function catchDrop(
   const { player } = state;
   switch (kind) {
     case "spot":
+      player.spots = Math.min(player.spots + timesOf(state), PLAYER.spots);
+      break;
     case "little-heart":
       player.spots = Math.min(player.spots + 1, PLAYER.spots);
       break;
@@ -118,13 +147,13 @@ export function catchDrop(
       player.spots = PLAYER.spots;
       break;
     case "charge":
-      addCharge(player);
+      for (let time = timesOf(state); time > 0; time--) addCharge(player);
       break;
     case "shield":
-      player.shieldTicks = Math.round(DROPS.shieldSeconds * TICKS_PER_SECOND);
+      player.shieldTicks = Math.round(boostSeconds(player, "shield") * TICKS_PER_SECOND);
       break;
     case "rush":
-      player.rushTicks = Math.round(DROPS.rushSeconds * TICKS_PER_SECOND);
+      player.rushTicks = Math.round(boostSeconds(player, "rush") * TICKS_PER_SECOND);
       refillPrimary(player);
       // The rush is for the primary weapon: Seven takes it, also when he carries the gas (the user's wish).
       player.weapon = player.primary;

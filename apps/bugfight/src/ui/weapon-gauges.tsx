@@ -1,5 +1,6 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { NO_UPGRADES } from "../content/upgrades.ts";
+import type { WorkbenchItem } from "../content/workshop.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { magazineOfPlayer } from "../sim/upgrades.ts";
 import { ACTION_FONT } from "./action-font.ts";
@@ -10,12 +11,24 @@ const NAME = "text-[1.15cqw] font-bold";
 /** A value on the label. */
 const VALUE = "-skew-x-6 text-[1.5cqw] leading-none italic";
 
+/** The light of the level that the thing under the pointer gives. */
+const GAIN_LIGHT = "animate-pulse border-[#9fe07a] bg-[#9fe07a] shadow-[0_0_0.8cqw_#5fd030]";
+
 /**
  * The label at the weapon on the workbench (the user's wish, 2026-12-12: the workshop did not show what Seven has): the
  * fire power at the start of a level, as lights up to the highest one of this chapter (`most`), and the rounds of the
- * magazine.
+ * magazine. With the pointer on one of these upgrades, it shows in green what the next step gives.
  */
-export function WeaponGauges({ progress, most }: { progress: CampaignProgress; most: number }) {
+export function WeaponGauges({
+  progress,
+  most,
+  next = null,
+}: {
+  progress: CampaignProgress;
+  most: number;
+  /** The thing under the pointer that Seven can buy: the label shows what the strength or the magazine is with it. */
+  next?: WorkbenchItem | null;
+}) {
   const texts = useTexts();
   const { upgrades, forks, talismans } = progress;
   const level = 1 + upgrades.strength;
@@ -24,6 +37,11 @@ export function WeaponGauges({ progress, most }: { progress: CampaignProgress; m
     drum: forks.drum,
     talismans: talismans.worn,
   }).rounds;
+  const { rounds: more } = magazineOfPlayer("seeds", {
+    upgrades: { ...upgrades, magazine: upgrades.magazine + 1 },
+    drum: forks.drum,
+    talismans: [],
+  });
   const plain = magazineOfPlayer("seeds", {
     upgrades: NO_UPGRADES,
     drum: forks.drum,
@@ -42,6 +60,7 @@ export function WeaponGauges({ progress, most }: { progress: CampaignProgress; m
                 className={cn(
                   "h-[1.3cqw] w-[0.7cqw] rounded-[0.2cqw] border-[0.12cqw] border-[#ffd83a]/70",
                   step <= level && "bg-[#ffd83a] shadow-[0_0_0.6cqw_#ff9a1f]",
+                  step === level + 1 && next === "strength" && GAIN_LIGHT,
                 )}
               />
             ))}
@@ -52,7 +71,11 @@ export function WeaponGauges({ progress, most }: { progress: CampaignProgress; m
         <dt className={NAME}>{texts.gaugeMagazine}</dt>
         <dd className={cn(ACTION_FONT, VALUE)}>
           {texts.gaugeRounds(rounds)}
-          {rounds > plain && <span className="text-[#ffd83a]"> +{rounds - plain}</span>}
+          {next === "magazine" ? (
+            <span className="text-[#9fe07a]"> → {more}</span>
+          ) : (
+            rounds > plain && <span className="text-[#ffd83a]"> +{rounds - plain}</span>
+          )}
         </dd>
       </div>
     </dl>

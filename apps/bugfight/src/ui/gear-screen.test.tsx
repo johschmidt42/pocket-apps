@@ -44,7 +44,7 @@ it("says what the thing under the pointer does, and else how many talismans Seve
   const wing = screen.getByRole("button", { name: "Dragonfly wing: In use" });
   await user.hover(wing);
   expect(onHover).toHaveBeenLastCalledWith("wing");
-  expect(screen.getByText("Your magazine fills again 40 % faster.")).toBeVisible();
+  expect(screen.getByText("Your magazine fills again 30 % faster.")).toBeVisible();
   await user.hover(screen.getByRole("button", { name: "Splitting stones: In use" }));
   // His splitting stones are at their second step.
   expect(screen.getByText("Each stone bursts into three splinters.")).toBeVisible();

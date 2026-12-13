@@ -61,7 +61,6 @@ import { PART_PLACES } from "./tree-painter.ts";
 import { webglViewFactory, type View } from "./view.ts";
 import { SEED_SHOOTER } from "../content/weapons.ts";
 import { DROPS } from "../content/drops.ts";
-import { SEVEN_FIGURES } from "../models/seven.ts";
 import type { Workbench } from "./workbench-view.ts";
 
 // jsdom has no WebGL. These fakes replace only the parts that talk to the GPU:
@@ -606,7 +605,7 @@ describe("the picture of the game", () => {
       spots: 4,
       hover: null,
       helper: "spider",
-      seven: SEVEN_FIGURES["black-yellow"],
+      seven: "black-yellow",
     };
     view.update(state, { ...moment, workbench });
     expect(shop.visible).toBe(false);

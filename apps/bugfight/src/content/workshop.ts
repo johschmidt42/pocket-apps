@@ -13,7 +13,7 @@ import {
   type Ways,
   type WaySteps,
 } from "./forks.ts";
-import { gain, withPlace } from "./slots.ts";
+import { gain, withPlace, type Slots } from "./slots.ts";
 import { TALISMAN_PRICES, TALISMANS, type Talisman } from "./talismans.ts";
 import { PLAYER } from "./tuning.ts";
 import {
@@ -70,10 +70,14 @@ export type WorkbenchItem =
  * The state of an offer. The tag at the thing shows it.
  * - "price": for sale. `missing`: the grains that Seven lacks, or 0 if he can buy it.
  * - "most": he has all steps that this chapter sells. A later chapter sells more.
+ * - "owned": a special weapon or a talisman that he owns. `worn`: he carries it now. Else a click puts it on.
  * - "all": there is nothing more to buy.
  */
 export type OfferState =
-  { kind: "price"; price: number; missing: number } | { kind: "most" } | { kind: "all" };
+  | { kind: "price"; price: number; missing: number }
+  | { kind: "most" }
+  | { kind: "owned"; worn: boolean }
+  | { kind: "all" };
 
 /** The steps of a thing: the steps that Seven `has`, the steps up to `here` in this chapter, and `all` steps. */
 export type Steps = { has: number; here: number; all: number };
@@ -116,6 +120,16 @@ export function offersIn({ stock }: Shop, progress: CampaignProgress): Offer[] {
     steps: null,
     state: owned ? { kind: "all" } : priced(price),
   });
+  /** A thing that Seven can carry. */
+  const slotted = <T extends SpecialWeapon | Talisman>(
+    { owned, worn }: Slots<T>,
+    item: T,
+    price: number,
+  ): Offer => ({
+    item,
+    steps: null,
+    state: owned.includes(item) ? { kind: "owned", worn: worn.includes(item) } : priced(price),
+  });
 
   const forUpgrades = UPGRADE_NAMES.filter((name) => stock.upgrades[name] > 0).map((name) => {
     const { prices } = UPGRADES[name];
@@ -134,9 +148,7 @@ export function offersIn({ stock }: Shop, progress: CampaignProgress): Offer[] {
   // The second place for a special weapon makes sense only with two of them. It lies next to the last special weapon, not
   // in its place: with a double click, the player would buy both.
   const forSpecials = [
-    ...stock.specials.map((special) =>
-      single(special, specials.owned.includes(special), SPECIAL_PRICES[special]),
-    ),
+    ...stock.specials.map((special) => slotted(specials, special, SPECIAL_PRICES[special])),
     ...(stock.specialPlaces > 1 && specials.owned.length > 1
       ? [single("special-place", specials.places >= stock.specialPlaces, SPECIAL_PLACE_PRICE)]
       : []),
@@ -146,9 +158,7 @@ export function offersIn({ stock }: Shop, progress: CampaignProgress): Offer[] {
     ...forUpgrades,
     ...forWays,
     ...forSpecials,
-    ...stock.talismans.map((talisman) =>
-      single(talisman, talismans.owned.includes(talisman), TALISMAN_PRICES[talisman]),
-    ),
+    ...stock.talismans.map((talisman) => slotted(talismans, talisman, TALISMAN_PRICES[talisman])),
     single("spot", spots >= PLAYER.spots, spotPrice(spots)),
   ];
 }

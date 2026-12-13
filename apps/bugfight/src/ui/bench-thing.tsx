@@ -13,7 +13,7 @@ import { OFFER_PLACES } from "./offer-places.ts";
  * - "open": the player can have it now. Bright paper with a golden edge.
  * - "poor": he has too few pollen. The thing is in the dark, its paper is gray.
  * - "done": he has it, or there is nothing more to buy here. Dark wood with a green mark.
- * - "worn": he uses it now (the gear). Dark wood with a golden edge.
+ * - "worn": he uses it now. Dark wood with a golden edge.
  */
 export type ThingLook = "open" | "poor" | "done" | "worn";
 

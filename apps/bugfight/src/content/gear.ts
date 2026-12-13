@@ -1,12 +1,13 @@
 import { isOneOf } from "@pocket-apps/core/one-of";
 import type { CampaignProgress } from "../schema.ts";
-import { FORK_WAYS, forkOf, withWay, type ForkWay } from "./forks.ts";
+import { FORK_WAYS, forkOf, withWay } from "./forks.ts";
+import type { WorkbenchItem } from "./workshop.ts";
 import { wear, type Slots } from "./slots.ts";
-import { TALISMANS, type Talisman } from "./talismans.ts";
+import { TALISMANS } from "./talismans.ts";
 import { DEFAULT_SPECIAL, SPECIAL_WEAPONS, type SpecialWeapon } from "./weapons.ts";
 
 /**
- * The gear of Seven: what he owns and what he uses in the next level. The player changes it on the map, for free (the
+ * The gear of Seven: what he owns and what he uses in the next level. The player changes it on the map and in each workshop, for free (the
  * user's wish, 2026-12-13: with both ways of a fork, he can change between them there whenever he wants).
  */
 
@@ -14,7 +15,13 @@ import { DEFAULT_SPECIAL, SPECIAL_WEAPONS, type SpecialWeapon } from "./weapons.
 export type Gear = Pick<CampaignProgress, "upgrades" | "forks" | "ways" | "specials" | "talismans">;
 
 /** A thing that Seven can use or put aside. */
-export type GearItem = ForkWay | SpecialWeapon | Talisman;
+const GEAR_ITEMS = [...FORK_WAYS, ...SPECIAL_WEAPONS, ...TALISMANS] as const;
+export type GearItem = (typeof GEAR_ITEMS)[number];
+
+/** True if a thing of the workbench is a thing that Seven can use or put aside. */
+export function isGearItem(item: WorkbenchItem): item is GearItem {
+  return isOneOf(GEAR_ITEMS, item);
+}
 
 /** The special weapons at the start of the campaign: the chestnut rocket. */
 export const FIRST_SPECIALS: Slots<SpecialWeapon> = {

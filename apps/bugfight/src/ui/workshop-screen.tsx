@@ -14,6 +14,10 @@ import {
 } from "../content/workshop.ts";
 import { placed } from "../render/bench-places.ts";
 import type { CampaignProgress } from "../schema.ts";
+import { PaintPots } from "./paint-pots.tsx";
+import { SevenGear } from "./seven-gear.tsx";
+import { gearOf, isGearItem, type GearItem } from "../content/gear.ts";
+import { PAINT_PRICE, type SevenColor } from "../content/seven-colors.ts";
 import { ACTION_FONT } from "./action-font.ts";
 import { ActionButton } from "./action-button.tsx";
 import { BenchBubble } from "./bench-bubble.tsx";
@@ -38,6 +42,8 @@ function lookOf({ state }: Offer): ThingLook {
   switch (state.kind) {
     case "price":
       return state.missing === 0 ? "open" : "poor";
+    case "owned":
+      return state.worn ? "worn" : "done";
     case "most":
     case "all":
       return "done";
@@ -75,6 +81,17 @@ function StateLine({ offer }: { offer: Offer }) {
           {texts.moreLater}
         </span>
       );
+    case "owned":
+      return state.worn ? (
+        <DoneMark>{texts.worn}</DoneMark>
+      ) : (
+        <>
+          <DoneMark>{texts.owned}</DoneMark>
+          <span className="rounded-full bg-[#ffd84a] px-[0.8cqw] py-[0.1cqw] text-[#2a1405]">
+            {texts.wear}
+          </span>
+        </>
+      );
     case "all":
       return <DoneMark>{allText(offer, texts)}</DoneMark>;
   }
@@ -92,7 +109,11 @@ export function WorkshopScreen({
   shop,
   highest,
   progress,
+  sevenColor,
   onBuy,
+  onWear,
+  onPaint,
+  onGear,
   onHover,
   onDone,
 }: {
@@ -103,8 +124,15 @@ export function WorkshopScreen({
   /** The highest fire power of this chapter: the label at the weapon shows it. */
   highest: number;
   progress: CampaignProgress;
+  sevenColor: SevenColor;
   /** Seven buys this thing. */
   onBuy: (item: WorkbenchItem) => void;
+  /** Seven uses a thing that he owns. */
+  onWear: (item: GearItem) => void;
+  /** The mechanic paints Seven in another color. */
+  onPaint: (color: SevenColor) => void;
+  /** Opens the gear of Seven: all that he owns. */
+  onGear: () => void;
   /** The thing under the pointer or with the focus, or null: it grows and glows in the picture. */
   onHover: (item: WorkbenchItem | null) => void;
   onDone: () => void;
@@ -112,6 +140,8 @@ export function WorkshopScreen({
   const texts = useTexts();
   const play = useUiSound();
   const [shown, setShown] = useState<WorkbenchItem | null>(null);
+  /** The color of the paint pot under the pointer. */
+  const [shownColor, setShownColor] = useState<SevenColor | null>(null);
   const [bought, setBought] = useState(false);
   const [openedAt] = useState(() => performance.now());
   const offers = offersIn(shop, progress);
@@ -141,6 +171,8 @@ export function WorkshopScreen({
           : `${name}: ${text} ${texts.pollenPrice(state.price)}. ${texts.pollenMissing(state.missing)}`;
       case "most":
         return `${name}: ${texts.moreLater}`;
+      case "owned":
+        return state.worn ? `${name}: ${texts.worn}` : texts.wearItem(name, text);
       case "all":
         return `${name}: ${allText(offer, texts)}`;
     }
@@ -181,14 +213,22 @@ export function WorkshopScreen({
         </p>
       </BenchHead>
       <BenchZones items={items} layout="shop" />
-      <WeaponGauges progress={progress} most={highest} />
-      <BenchBubble
-        name={pointed === undefined ? null : texts.itemNames[pointed.item]}
-        text={pointed === undefined ? words : textOf(pointed)}
+      <WeaponGauges
+        progress={progress}
+        most={highest}
+        next={pointed?.state.kind === "price" ? pointed.item : null}
       />
+      {shownColor === null ? (
+        <BenchBubble
+          name={pointed === undefined ? null : texts.itemNames[pointed.item]}
+          text={pointed === undefined ? words : textOf(pointed)}
+        />
+      ) : (
+        <BenchBubble name={texts.sevenColorNames[shownColor]} text={texts.paintText(PAINT_PRICE)} />
+      )}
       <ul>
         {offers.map((offer) => {
-          const { item } = offer;
+          const { item, state } = offer;
           const place = places.get(item);
           if (place === undefined) return null;
           return (
@@ -207,7 +247,12 @@ export function WorkshopScreen({
                       setBought(true);
                       onBuy(item);
                     }
-                  : null
+                  : state.kind === "owned" && !state.worn && isGearItem(item)
+                    ? () => {
+                        play("uiChoice");
+                        onWear(item);
+                      }
+                    : null
               }
               onPoint={(on) => {
                 setShown(on ? item : null);
@@ -219,6 +264,13 @@ export function WorkshopScreen({
           );
         })}
       </ul>
+      {gearOf(progress).length > 1 && <SevenGear worn={progress.talismans.worn} onGear={onGear} />}
+      <PaintPots
+        color={sevenColor}
+        pollen={progress.pollen}
+        onPaint={onPaint}
+        onPoint={setShownColor}
+      />
       <div className="absolute bottom-[2cqw] left-[38%] -translate-x-1/2">
         <ActionButton
           main

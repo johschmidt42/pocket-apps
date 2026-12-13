@@ -1,6 +1,5 @@
-import { CircleGeometry, Mesh, type Object3D } from "three";
+import { CircleGeometry, InstancedMesh, Mesh, type Object3D } from "three";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { SEVEN_FIGURES } from "../models/seven.ts";
 import { BENCH_PLACES, type BenchPlace } from "./bench-places.ts";
 import { createWorkbenchView, type Workbench } from "./workbench-view.ts";
 
@@ -11,7 +10,7 @@ const WORKBENCH: Workbench = {
   spots: 4,
   hover: null,
   helper: "antspider",
-  seven: SEVEN_FIGURES["black-yellow"],
+  seven: "black-yellow",
 };
 
 /** The glow under the thing under the pointer: the mesh of a circle in the workbench. */
@@ -109,6 +108,22 @@ describe("the workbench of the workshop", () => {
     expect(restsAt(view.object, "b2")).toBe(false);
     for (let frame = 0; frame < 20; frame++) view.update(shop, 0.05);
     expect(restsAt(view.object, "b2")).toBe(true);
+    view.dispose();
+  });
+
+  it("splashes paint on Seven when the mechanic gives him another color", () => {
+    const view = createWorkbenchView();
+    view.update(WORKBENCH, 0.1);
+    const drawn = () => {
+      let count = 0;
+      view.object.traverse((child) => {
+        if (child instanceof InstancedMesh) count += child.count;
+      });
+      return count;
+    };
+    const before = drawn();
+    view.update({ ...WORKBENCH, seven: "yellow" }, 0.05);
+    expect(drawn()).toBeGreaterThan(before);
     view.dispose();
   });
 

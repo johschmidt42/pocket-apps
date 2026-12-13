@@ -1,6 +1,5 @@
 import { drawsNow, type FrameLimit } from "../content/frame-limits.ts";
-import { DEFAULT_SEVEN_COLOR, type SevenColor } from "../content/seven-colors.ts";
-import { DROPS } from "../content/drops.ts";
+import { DEFAULT_SEVEN_COLOR, PAINT_PRICE, type SevenColor } from "../content/seven-colors.ts";
 import type { CampaignFlow, CampaignProgress, SavedSetup } from "../schema.ts";
 import {
   bonusesOf,
@@ -100,7 +99,7 @@ import {
   startLesson,
   type LessonHint,
 } from "../sim/lesson.ts";
-import { heartWaits, littleHeartSinks } from "../sim/drops.ts";
+import { boostSeconds, heartWaits, littleHeartSinks } from "../sim/drops.ts";
 import { roundProgress, waveBanner, type WaveBanner } from "../sim/round.ts";
 import { refillCharges } from "../sim/specials.ts";
 import { equip, fullCharges, magazineOfPlayer } from "../sim/upgrades.ts";
@@ -313,16 +312,18 @@ export type Game = {
   toMap: () => void;
   /** The workshop: Seven gets a thing of the workbench, for its price or for free (`offersIn()`), if he can. */
   buy: (item: WorkbenchItem) => void;
-  /** The map: opens the gear of Seven (`content/gear.ts`). `back()` goes back to the map. */
+  /** The map and a workshop: opens the gear of Seven (`content/gear.ts`). `back()` goes back to where he came from. */
   openGear: () => void;
-  /** The gear: Seven uses this thing from the next level on. */
+  /** The gear and a workshop: Seven uses this thing that he owns from the next level on. */
   wear: (item: GearItem) => void;
+  /** A workshop: the mechanic paints Seven in this color for `PAINT_PRICE` pollen. */
+  paint: (color: SevenColor) => void;
   /** The workshop: back to the map. The workshop counts as won. At a fork, only after the player took a way. */
   leaveWorkshop: () => void;
   /** The workshop and the gear: the thing on the workbench under the pointer (or with the focus), or null. It grows and glows. */
   hoverWorkbench: (item: WorkbenchItem | null) => void;
   openSettings: () => void;
-  /** One step back in the menus: to the title, from the figures or the sound lab to the settings, or from the gear to the map. */
+  /** One step back in the menus: to the title, from the figures or the sound lab to the settings, or from the gear to the map or the workshop. */
   back: () => void;
   /**
    * Starts the game from the setup or the map. Start, again and resume ask for the pointer lock. Call them in a click.
@@ -528,8 +529,8 @@ function boostsOf(player: Player): Hud["boosts"] {
   const part = (ticks: number, seconds: number) =>
     Math.round((ticks / (seconds * TICKS_PER_SECOND)) * 50) / 50;
   return {
-    shield: part(player.shieldTicks, DROPS.shieldSeconds),
-    rush: part(player.rushTicks, DROPS.rushSeconds),
+    shield: part(player.shieldTicks, boostSeconds(player, "shield")),
+    rush: part(player.rushTicks, boostSeconds(player, "rush")),
   };
 }
 
@@ -713,6 +714,8 @@ export function createGame(
   };
   /** The thing on the workbench of the workshop under the pointer, or null. */
   let workbenchHover: WorkbenchItem | null = null;
+  /** The screen that opened the gear: `back()` goes back to it. */
+  let gearFrom: Screen = "campaign";
   /** The last thing that the player bought or put on: it flies over the workbench. */
   let taken: { item: WorkbenchItem; number: number } | null = null;
   const take = (item: WorkbenchItem) => {
@@ -1128,7 +1131,7 @@ export function createGame(
               spots: Math.max(progress.spots, LEAST_SPOTS),
               hover: workbenchHover,
               helper: null,
-              seven: SEVEN_FIGURES[sevenColor],
+              seven: sevenColor,
             },
           }
         : {}),
@@ -1144,7 +1147,7 @@ export function createGame(
                 level.shop.stand === "mound" || level.shop.stand === "brood"
                   ? "antspider"
                   : "spider",
-              seven: SEVEN_FIGURES[sevenColor],
+              seven: sevenColor,
             },
           }
         : {}),
@@ -1364,17 +1367,33 @@ export function createGame(
       publish();
     },
     openGear() {
-      if (screen === "campaign") change("gear");
+      // At a fork, the player chooses his way first.
+      if (level?.kind === "workshop" && screen === "workshop" && openForkIn(level, progress))
+        return;
+      gearFrom = screen;
+      workbenchHover = null;
+      change("gear");
     },
     wear(item) {
-      if (screen !== "gear") return;
+      if (screen !== "gear" && screen !== "workshop") return;
       const next = progressWearing(progress, item);
       if (next === progress) return;
       log?.wore(item, next);
       progress = next;
       take(item);
-      // The level of the map starts with the new gear.
-      newGame();
+      // The level of the map starts with the new gear. In a workshop, the next level comes later.
+      if (screen === "gear" && gearFrom === "campaign") newGame();
+      publish();
+    },
+    paint(color) {
+      if (screen !== "workshop" || level?.kind !== "workshop") return;
+      if (openForkIn(level, progress) !== null) return;
+      if (color === sevenColor || progress.pollen < PAINT_PRICE) return;
+      const next = { ...progress, pollen: progress.pollen - PAINT_PRICE };
+      log?.bought(`paint ${color}`, progress, next);
+      progress = next;
+      sevenColor = color;
+      view.setSevenColor(sevenColor);
       publish();
     },
     hoverWorkbench(item) {
@@ -1416,7 +1435,7 @@ export function createGame(
       workbenchHover = null;
       // First back from the question.
       if (replayAsked) cancelReplay();
-      else change("back");
+      else change(screen === "gear" && gearFrom === "workshop" ? "bench" : "back");
     },
     cancelReplay,
     start() {

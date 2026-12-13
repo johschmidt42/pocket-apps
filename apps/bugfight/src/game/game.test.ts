@@ -1394,10 +1394,51 @@ describe("the campaign", () => {
     const reloaded = setup({}, saved).game;
     reloaded.openCampaign();
     expect(reloaded.info().progress).toMatchObject(worn);
-    // The gear opens only from the map.
+    // The gear opens only from the map and from a workshop.
     reloaded.back();
     reloaded.openGear();
     expect(reloaded.info().screen).toBe("title");
+  });
+
+  it("opens the gear from a workshop and goes back to it, and the mechanic paints Seven for 10 pollen", async () => {
+    const owner = { ...progressBefore("nest-workshop"), pollen: 15 };
+    const { game, view } = setup(
+      {},
+      { ...owner, talismans: { owned: ["amber", "wing"], worn: [], places: 1 } },
+    );
+    await openWorkshop(game);
+    game.wear("amber");
+    expect(game.info().progress.talismans.worn).toEqual(["amber"]);
+    game.openGear();
+    expect(game.info().screen).toBe("gear");
+    // Nobody sells or paints in the gear.
+    game.paint("yellow");
+    game.wear("wing");
+    expect(game.info()).toMatchObject({ sevenColor: "red", progress: { pollen: 15 } });
+    game.back();
+    expect(game.info()).toMatchObject({
+      screen: "workshop",
+      progress: { talismans: { worn: ["wing"] } },
+    });
+    game.paint("red");
+    expect(game.info().progress.pollen).toBe(15);
+    game.paint("yellow");
+    expect(view.setSevenColor).toHaveBeenLastCalledWith("yellow");
+    expect(game.info()).toMatchObject({ sevenColor: "yellow", progress: { pollen: 5 } });
+    // Too few pollen for one more color.
+    game.paint("orange");
+    expect(game.info()).toMatchObject({ sevenColor: "yellow", progress: { pollen: 5 } });
+    game.leaveWorkshop();
+    expect(game.info().screen).toBe("campaign");
+  });
+
+  it("opens neither the gear nor the paint pots while the choice at a fork is open", async () => {
+    const { game } = setup({}, { ...progressBefore("fork-workshop"), pollen: 50 });
+    await openWorkshop(game);
+    game.openGear();
+    expect(game.info().screen).toBe("workshop");
+    game.paint("yellow");
+    expect(game.info()).toMatchObject({ sevenColor: "red", progress: { pollen: 50 } });
   });
 
   it("gives Seven the chestnut rocket in a lesson, also when he uses the silk bomb", async () => {

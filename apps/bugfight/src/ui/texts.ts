@@ -1136,7 +1136,7 @@ const ENGLISH = {
   } satisfies Record<BenchZone, string>,
   /** Each thing on the workbench: its name and what it does. */
   itemNames: {
-    strength: "Strength",
+    strength: "More strength",
     magazine: "Bigger magazine",
     blast: "Blast",
     charges: "Extra charge",
@@ -1152,11 +1152,12 @@ const ENGLISH = {
     amber: "Amber",
     wing: "Dragonfly wing",
     clover: "Lucky clover",
+    jelly: "Royal jelly",
     horn: "Beetle horn",
     spot: "A spot",
   } satisfies Record<WorkbenchItem, string>,
   itemTexts: {
-    strength: "Your fire power starts one level higher.",
+    strength: "Your stones hit harder: one more level of strength, with 25 % more damage.",
     magazine: "Your primary weapon holds 15 % more shots.",
     blast:
       "Your special weapon reaches 12 % farther and is 25 % stronger: more damage of the rocket, a longer time in the silk.",
@@ -1172,11 +1173,14 @@ const ENGLISH = {
     silk: "Wraps all enemies in its net for some seconds. They do not move and do not attack.",
     "special-place":
       "Carry two special weapons, each with its own charges. The mouse wheel or the key E changes between them.",
-    pouch: "Each level that you win gives you 20 % more pollen.",
+    pouch: "Each level that you win gives you 15 % more pollen.",
     eggshell: "You start each level in an eggshell. It takes the first hit, then it breaks.",
-    amber: "Pollen and bubbles fly to you from more than twice as far away.",
-    wing: "Your magazine fills again 40 % faster.",
-    clover: "Enemies drop bubbles more often.",
+    amber:
+      "A magnet: it pulls pollen and bubbles to you, from 2.4 times as far away as without it. You do not have to fly to each grain.",
+    wing: "Your magazine fills again 30 % faster.",
+    clover: "Enemies drop bubbles 50 % more often.",
+    jelly:
+      "Bubbles do more: the shield of dew and the sugar rush last 40 % longer. A charge or a spot counts twice with a chance of 40 %.",
     horn: "With one or two spots left, your stones hit 40 % harder.",
     spot: "One more spot on your wing covers: one more life. Your spots stay from level to level.",
   } satisfies Record<WorkbenchItem, string>,
@@ -1222,7 +1226,13 @@ const ENGLISH = {
   forkTake: "I take it!",
   /** The words of the mechanic after the choice: now she sells the other things. */
   forkChosen: "Good choice! It is yours. Do you have some pollen? I sell more things.",
-  /** The gear of Seven, from the map: its button and heading, its hint, and the marks on the tags. */
+  /** The paint pots of a workshop: their name with the price, what one does, and the button of each color. */
+  paintTitle: (pollen: number) => `New color: ${String(pollen)} pollen`,
+  paintText: (pollen: number) => `I paint you in this color for ${String(pollen)} pollen.`,
+  paintColor: (color: string, pollen: number) => `Color ${color}: ${String(pollen)} pollen`,
+  /** The label at Seven in a workshop: the talisman that he wears. */
+  wornTalisman: (names: string[]) => `Talisman: ${names.length === 0 ? "none" : names.join(", ")}`,
+  /** The gear of Seven, from the map and from a workshop: its button and heading, its hint, and the marks on the tags. */
   gear: "Gear",
   gearHint: "Click a thing to use it. Changing is free.",
   worn: "In use",
@@ -2432,7 +2442,7 @@ const GERMAN: Texts = {
   workshopDone: "Weiter",
   benchZones: { weapon: "Kernspucker", special: "Spezialwaffe", talisman: "Talismane" },
   itemNames: {
-    strength: "Stärke",
+    strength: "Mehr Stärke",
     magazine: "Größeres Magazin",
     blast: "Sprengkraft",
     charges: "Extra-Ladung",
@@ -2448,11 +2458,12 @@ const GERMAN: Texts = {
     amber: "Bernstein",
     wing: "Libellenflügel",
     clover: "Glücksklee",
+    jelly: "Gelée royale",
     horn: "Käferhorn",
     spot: "Ein Lebenspunkt",
   },
   itemTexts: {
-    strength: "Deine Feuerkraft startet eine Stufe höher.",
+    strength: "Deine Kerne treffen härter: eine Stufe mehr Stärke, mit 25 % mehr Schaden.",
     magazine: "Deine Hauptwaffe fasst 15 % mehr Schuss.",
     blast:
       "Deine Spezialwaffe reicht 12 % weiter und ist 25 % stärker: mehr Schaden der Rakete, längere Zeit in der Seide.",
@@ -2468,12 +2479,15 @@ const GERMAN: Texts = {
     silk: "Wickelt alle Gegner in ihrem Netz für einige Sekunden ein. Sie bewegen sich nicht und greifen nicht an.",
     "special-place":
       "Trage zwei Spezialwaffen, jede mit eigenen Ladungen. Mit dem Mausrad oder der Taste E wechselst du.",
-    pouch: "Jedes gewonnene Level gibt dir 20 % mehr Pollen.",
+    pouch: "Jedes gewonnene Level gibt dir 15 % mehr Pollen.",
     eggshell:
       "Du startest jedes Level in einer Eierschale. Sie fängt den ersten Treffer ab und zerspringt.",
-    amber: "Pollen und Blasen fliegen dir aus mehr als doppelt so großer Entfernung zu.",
-    wing: "Dein Magazin füllt sich 40 % schneller.",
-    clover: "Gegner lassen öfter Blasen fallen.",
+    amber:
+      "Ein Magnet: Er zieht Pollen und Blasen zu dir, 2,4-mal so weit wie sonst. Du musst nicht mehr zu jedem Korn hinfliegen.",
+    wing: "Dein Magazin füllt sich 30 % schneller.",
+    clover: "Gegner lassen 50 % öfter Blasen fallen.",
+    jelly:
+      "Blasen wirken stärker: Tauschild und Zuckerrausch halten 40 % länger. Ladungen und Lebenspunkte zählen mit 40 % Chance doppelt.",
     horn: "Mit einem oder zwei Lebenspunkten treffen deine Kerne 40 % härter.",
     spot: "Ein Punkt mehr auf deinen Flügeldecken: ein Leben mehr. Deine Lebenspunkte bleiben von Level zu Level.",
   },
@@ -2510,6 +2524,10 @@ const GERMAN: Texts = {
   forkLater: (pollen) => `Später ${String(pollen)} Pollen`,
   forkTake: "Das nehme ich!",
   forkChosen: "Gute Wahl! Das gehört jetzt dir. Hast du noch Pollen? Ich verkaufe noch mehr.",
+  paintTitle: (pollen) => `Neue Farbe: ${String(pollen)} Pollen`,
+  paintText: (pollen) => `Für ${String(pollen)} Pollen male ich dich in dieser Farbe an.`,
+  paintColor: (color, pollen) => `Farbe ${color}: ${String(pollen)} Pollen`,
+  wornTalisman: (names) => `Talisman: ${names.length === 0 ? "keiner" : names.join(", ")}`,
   gear: "Ausrüstung",
   gearHint: "Klick auf ein Ding, um es zu benutzen. Wechseln kostet nichts.",
   worn: "Im Einsatz",
